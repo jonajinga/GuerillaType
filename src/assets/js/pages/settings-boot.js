@@ -30,6 +30,7 @@ import { TAGS } from "../engine/social.js";
 import { patchFirstTest } from "../util/first-test.js";
 import { highlightOf } from "../util/text-look.js";
 import { mountCursorSettings } from "./settings-cursor.js";
+import { CARET_SPEED } from "../util/cursor-look.js";
 import { mountReadingSettings } from "./settings-reading.js";
 import { mountGoalSettings } from "./settings-goal.js";
 import { mountTextLayoutSettings } from "./settings-text-layout.js";
@@ -940,7 +941,7 @@ export async function mountSettings({ signal } = {}) {
        /practice/ picks it up without a reload. */
     const speed = document.getElementById("pref-caretSmoothSpeed");
     if (speed) {
-      speed.value = prefs().caretSmoothSpeed || "slow";
+      speed.value = prefs().caretSmoothSpeed || CARET_SPEED;
     }
     /* Sound preview box: every key typed in it plays the theme as it
        is currently chosen; Backspace plays the error sound. Keystrokes

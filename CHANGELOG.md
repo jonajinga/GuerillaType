@@ -30,6 +30,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (M2): the key answers at once (2026-12-22)
+
+- plans/motion-2.md, M2, by the owner's yes to its questions 1 and 2. .tt-char lost its 60 ms color transition, so a letter is drawn typed in the key's own frame; the look named Fade keeps its own.
+- Cursor glide speed starts at Fast (80 ms), not Slow (180 ms). The profile holds caretSmoothSpeed only once a person has picked a speed, so a choice, Slow included, is kept and only those who never chose move. The default has one name now, CARET_SPEED in util/cursor-look.js.
+- renderer.js places the cursor when the line changes (_lineChanged, from the position cache) and does not slide it back across the text.
+- The run's buttons above the text (.tt-live-acts) are clear before a run, so the first key has nothing to fade away.
+- Gates: motion has a part K, which holds all of this, and no longer allows a typed letter a transition; settings-effects expects 80 ms.
+
 ## Release 706: fifteen faults of motion (2026-12-22)
 
 - The evaluation of the site's motion (plans/motion-2.md) found sixteen plain faults; fifteen are mended here and one was withdrawn (the replay cursor's glide is meant). Changes of look, M2 and after, wait for the owner.

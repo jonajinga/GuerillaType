@@ -1262,22 +1262,36 @@ export class Renderer {
      motion"). It starts in the key's own handler, in the same frame as the
      new left and top, so no frame ever draws the new place with the old
      slide's offset, which showed as a second cursor ("sometimes displays a
-     second cursor when going fast"). */
+     second cursor when going fast").
+     When the line changes the cursor is placed and not slid
+     (plans/motion-2.md, M2): the slide flew back across the whole line,
+     over words already typed. */
   moveCaretTo(i) {
     const c = this.caret;
+    const from = this.cursor;
     const x0 = c ? parseFloat(c.style.left) : NaN, y0 = c ? parseFloat(c.style.top) : NaN;
     const out = this._moveCaretTo(i);
-    this._glide(x0, y0);
+    this._glide(x0, y0, this._lineChanged(from, i));
     return out;
   }
 
-  _glide(x0, y0) {
+  /* Whether two places are on different lines, from the position cache: a
+     comparison, no layout read. Half a letter's height is the allowance,
+     for a letter another font draws a little higher on the same line. */
+  _lineChanged(a, b) {
+    const last = this.chars.length - 1;
+    if (last < 0 || !this._pos) return false;
+    const p = Math.max(0, Math.min(a, last)) * 4, q = Math.max(0, Math.min(b, last)) * 4;
+    return Math.abs(this._pos[p + 1] - this._pos[q + 1]) > (this._pos[q + 3] || 0) / 2;
+  }
+
+  _glide(x0, y0, placed = false) {
     const c = this.caret;
     if (!c || typeof c.animate !== "function") return;
     const ms = GLIDE_MS[document.documentElement.getAttribute("data-caret-smooth")] || 0;
     const x1 = parseFloat(c.style.left), y1 = parseFloat(c.style.top);
     const g = this._glideNow;
-    if (!ms || this._quietMove || !motionAllowed() || !Number.isFinite(x0 + y0 + x1 + y1)) {
+    if (!ms || placed || this._quietMove || !motionAllowed() || !Number.isFinite(x0 + y0 + x1 + y1)) {
       if (g) { g.a.cancel(); this._glideNow = null; }
       return;
     }
