@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The games gate in four parts (2026-12-22)
+
+- games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.
+- The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
+- K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
+- No What's new entry: a visitor sees nothing new.
+
 ## Release 671: five facts on space, corrected (2026-12-22)
 
 - Every fact of space-1 was compared with its Wikipedia article as well as its source. lf-space-0011 said a comet's core was 50 times the size of a typical one, where the article gives 50 times the mass. In 0016, 0027, 0038 and 0050 the two gave different figures, and the figure was left out.

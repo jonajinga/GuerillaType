@@ -67,8 +67,27 @@
    window.__ttGameRate runs game time faster here, so a 60-second Sprint
    ends in 12; nothing else about the round changes.
 
-   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-games.mjs
-          (GAMES=catch,race to run some games only) */
+   One gate until December 22, 2026, when it took 14 minutes alone and more
+   than 15 beside others; now its parts are shared out among gates that run
+   side by side. Each sets GAMES_PARTS and imports this file:
+
+     check-games          catch and boss (with E, G, H, M and P)
+     check-games-words    race (with M and N), words (L, in three games)
+                          and pages (J, and How to play in the guide)
+     check-games-sky      storm, stars and skyline
+     check-games-more     golf, ciphers, fireworks and fire
+     check-games-frames   frames (I), which times frames and runs alone
+
+   A game's part is A to F and K for that game, in every mode and view.
+   Before anything is played, the names in those files are read and
+   compared with PARTS below: a part no gate takes, one that two take, or
+   a name that is no part fails every one of them. A new game is a new
+   part, so it fails until a gate takes it.
+
+   Usage: BASE_URL=http://127.0.0.1:8765 npm run games
+          (and games-words, games-sky, games-more, games-frames;
+          GAMES=catch,race on any of them runs those games only) */
+import { readFileSync, readdirSync } from "node:fs";
 import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import sharp from "sharp";
 import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
@@ -80,11 +99,8 @@ const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 const NEW_ARTICLES = new Set(["fireworks", "keep-the-fire"]);
 const articleOf = async (id) => (NEW_ARTICLES.has(id) ? `/guide/${id}/` : guideHrefAt(id, B));
 const guideIds = new Set([...(await (await fetch(B + GUIDE_ALL)).text()).matchAll(/\sid="?([\w-]+)/g)].map((m) => m[1]));
-/* Part I times frames, so it runs by itself, with nothing beside it on the
-   machine (check-games-frames.mjs, and ALONE in release-check): in the
-   pool with other gates it timed them too, and failed for their work. */
-const FRAMES = process.env.GAMES_PART === "frames";
-const ONLY = FRAMES ? ["frames"] : (process.env.GAMES || "").split(",").filter(Boolean);
+/* The parts this gate takes, when no other gate has named its own. */
+process.env.GAMES_PARTS ||= "catch, boss";
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`); ok ? pass++ : fail++; };
 
@@ -114,7 +130,26 @@ const ALL_GAMES = [
      check-keep-the-fire.mjs. A night runs four minutes or more. */
   { id: "fire", url: "/practice/keep-the-fire/", modes: [["short", "fire-short"], ["long", "fire-long"], ["calm", "fire-calm"]], quit: true, rate: 8 },
 ];
-const GAMES = ALL_GAMES.filter((g) => !ONLY.length || ONLY.includes(g.id));
+/* Every part, once: each game, and the three that are no one game's.
+   Part I times frames, so it runs by itself, with nothing beside it on the
+   machine (check-games-frames.mjs, and ALONE in release-check): in the
+   pool with other gates it timed them too, and failed for their work. */
+const PARTS = [...ALL_GAMES.map((g) => g.id), "words", "pages", "frames"];
+const partsIn = (text) => ((/^process\.env\.GAMES_PARTS (?:\|\|)?= "([^"]*)"/m.exec(text) || [])[1] || "").split(",").map((t) => t.trim()).filter(Boolean);
+{
+  const dir = new URL("./", import.meta.url);
+  const taken = readdirSync(dir).filter((f) => /^check-games(-[a-z]+)?\.mjs$/.test(f)).flatMap((f) => partsIn(readFileSync(new URL(f, dir), "utf8")));
+  const wrong = [...PARTS.filter((x) => taken.filter((t) => t === x).length !== 1), ...taken.filter((t) => !PARTS.includes(t))];
+  chk(wrong.length === 0, `the games' gates take each of the ${PARTS.length} parts once`, [...new Set(wrong)].join(", "));
+}
+/* GAMES=catch,race: those games alone, with the words in them. */
+const ONLY = (process.env.GAMES || "").split(",").map((t) => t.trim()).filter(Boolean);
+const MINE = new Set(ONLY.length ? ONLY : process.env.GAMES_PARTS.split(",").map((t) => t.trim()).filter(Boolean));
+const has = (part) => MINE.has(part);
+const GAMES = ALL_GAMES.filter((g) => has(g.id));
+const gameOf = (id) => GAMES.find((x) => x.id === id);
+/* The games whose words part L reads. */
+const WORDS = ["catch", "race", "boss"].filter((id) => has("words") || (ONLY.length && has(id)));
 const VIEWS = [
   { name: "phone", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
   { name: "computer", viewport: { width: 1280, height: 800 } },
@@ -404,10 +439,10 @@ for (const view of VIEWS) {
 }
 
 /* E: a short round is not kept. */
-if (!ONLY.length || ONLY.includes("catch")) {
+if (has("catch")) {
   console.log("\nshort rounds");
   const { ctx, p } = await newPage(VIEWS[1]);
-  await openGame(p, GAMES[0], "classic");
+  await openGame(p, gameOf("catch"), "classic");
   await p.click("#game-start");
   await waitState(p, "play");
   await p.keyboard.press("Escape");
@@ -421,10 +456,10 @@ if (!ONLY.length || ONLY.includes("catch")) {
 }
 
 /* G: room for the keyboard. */
-if (!ONLY.length || ONLY.includes("catch")) {
+if (has("catch")) {
   console.log("\nkeyboards");
   const { ctx, p } = await newPage(VIEWS[0]);
-  await openGame(p, GAMES[0], "defuse", { preferences: { mobileKeyboard: true } });
+  await openGame(p, gameOf("catch"), "defuse", { preferences: { mobileKeyboard: true } });
   await p.tap("#game-start");
   await waitState(p, "play");
   await p.waitForTimeout(300);
@@ -443,7 +478,7 @@ if (!ONLY.length || ONLY.includes("catch")) {
   await ctx.close();
 
   const { ctx: c2, p: p2 } = await newPage(VIEWS[0]);
-  await openGame(p2, GAMES[0], "classic");
+  await openGame(p2, gameOf("catch"), "classic");
   await p2.tap("#game-start");
   await waitState(p2, "play");
   await p2.setViewportSize({ width: 390, height: 500 });
@@ -466,7 +501,6 @@ if (!ONLY.length || ONLY.includes("catch")) {
 }
 
 /* M: the round's end. */
-const gameOf = (id) => GAMES.find((x) => x.id === id);
 if (gameOf("race")) {
   console.log("\nthe round's end");
   for (const view of VIEWS) {
@@ -685,10 +719,10 @@ if (gameOf("race")) {
 }
 
 /* H: reduced motion. */
-if (!ONLY.length || ONLY.includes("catch")) {
+if (has("catch")) {
   console.log("\nreduced motion");
   const { ctx, p } = await newPage(VIEWS[1], { reduced: true });
-  await openGame(p, GAMES[0], "defuse");
+  await openGame(p, gameOf("catch"), "defuse");
   await p.click("#game-start");
   await waitState(p, "play");
   const word = (await snap(p)).words[0].text;
@@ -700,7 +734,7 @@ if (!ONLY.length || ONLY.includes("catch")) {
 
 /* I: frame time under a slowed CPU. */
 for (const gid of ["catch", "storm"]) {
-  if (!FRAMES) continue;
+  if (!has("frames")) continue;
   console.log(`\nframes, ${gid}`);
   const g = ALL_GAMES.find((x) => x.id === gid);
   const { ctx, p } = await newPage(VIEWS[0]);
@@ -729,7 +763,7 @@ for (const gid of ["catch", "storm"]) {
 }
 
 /* J: the games page. */
-if (!ONLY.length) {
+if (has("pages")) {
   console.log("\nthe games page");
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + "/games/", { waitUntil: "load" });
@@ -768,7 +802,7 @@ if (!ONLY.length) {
 
 /* How to play in the guide: each game is an article of its own, which opens
    with a paragraph under its heading; the start screen's link leads to it. */
-if (!ONLY.length) {
+if (has("pages")) {
   console.log("\nHow to play in the guide");
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
@@ -783,15 +817,15 @@ if (!ONLY.length) {
 
 /* L: the words' language. Played on a computer, typing each target
    with its accents taken off: the plain letters must type it. */
-{
+if (WORDS.length) {
   console.log("\nL. the words follow the word list's language");
   const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
   const seen = (s) => (s.game === "race" ? s.text.split(" ") : s.game === "boss" ? [s.word] : (s.words || []).filter((w) => !w.power).map((w) => w.text)).filter(Boolean);
   const view = VIEWS[1];
   let accented = 0;
   for (const [id, mode, lang, want] of [["catch", "classic", "es-1k", "es"], ["race", "easy", "es-1k", "es"], ["boss", "battle", "es-1k", "es"], ["boss", "battle", "en-1k", "en"], ["boss", "battle", "vi-1k", "vi"], ["catch", "classic", "vi-1k", "en"], ["race", "easy", "vi-1k", "vi"]]) {
-    const g = GAMES.find((x) => x.id === id);
-    if (!g) continue;
+    if (!WORDS.includes(id)) continue;
+    const g = ALL_GAMES.find((x) => x.id === id);
     const { ctx, p } = await newPage(view);
     await openGame(p, g, mode, { settings: { language: lang } });
     await p.waitForFunction(() => { const e = document.getElementById("gx-words"); return e && (!e.hidden || window.__gtWordsChecked); }, null, { timeout: 3000 }).catch(() => {});
@@ -830,7 +864,7 @@ if (!ONLY.length) {
     chk(p.errors.length === 0, `L. ${tag}: no console errors`, p.errors.join(" | "));
     await ctx.close();
   }
-  if (!ONLY.length || ["catch", "race", "boss"].every((x) => ONLY.includes(x))) chk(accented > 0, "L. some of those words had accents, typed with plain letters", `${accented} accented letters`);
+  if (WORDS.length === 3) chk(accented > 0, "L. some of those words had accents, typed with plain letters", `${accented} accented letters`);
 }
 
 /* K: the targets can be seen. */
@@ -841,14 +875,16 @@ const TARGETS = { catch: [".gx-fall", 2], storm: [".gx-fall", 2], boss: [".gx-bl
   golf: [".gx-golf__c:not(.is-space)", 2],
   /* Fireworks: the letters of the line under the sky. */
   fireworks: [".gx-fw__w:not(.is-done) span:not(.is-cur)", 2],
-  /* Ciphers: the cipher letters, the puzzle itself. */
-  ciphers: [".gx-ciph__cell:not(.is-space):not(.is-mark) .gx-ciph__c", 2] };
+  /* Ciphers: the cipher letters, the puzzle itself. They are small, and
+     drawn whole an I has 9 pixels of ink, an L 13 and a J 14, under the
+     15 asked for below, so the letters measured are the first others. */
+  ciphers: [".gx-ciph__cell:not(.is-space):not(.is-mark) .gx-ciph__c", 2, "ILJ"] };
 for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g of GAMES) {
   /* Star Shooter and Skyline Guard draw their words on a canvas, which
      has no elements to measure; their own gates read the ink from the
      pixels. */
   if (!TARGETS[g.id]) continue;
-  const [sel, need] = TARGETS[g.id];
+  const [sel, need, thin = ""] = TARGETS[g.id];
   const ctx = await newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", colorScheme: scheme });
   const p = await ctx.newPage();
   await openGame(p, g, g.modes[0][0]);
@@ -865,33 +901,35 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g o
      word had left its box. */
   await p.evaluate(() => { window.requestAnimationFrame = () => 0; });
   await p.waitForTimeout(100);
-  const items = await p.evaluate(([sel]) => {
+  const items = await p.evaluate(([sel, thin]) => {
     const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
     const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > 0.5)) return c.slice(0, 3); } return [255, 255, 255]; };
     const ar = document.getElementById("gx-arena").getBoundingClientRect();
     const stage = document.getElementById("gx-stage").getBoundingClientRect();
     const box = { left: Math.max(ar.left, 0), top: Math.max(ar.top, 0), right: Math.min(ar.right, innerWidth), bottom: Math.min(ar.bottom, innerHeight) };
-    return [...document.querySelectorAll("#gx-stage " + sel + ", #gx-line " + sel)].slice(0, 4).map((e) => {
+    return [...document.querySelectorAll("#gx-stage " + sel + ", #gx-line " + sel)].filter((e) => !thin || !thin.includes(e.textContent.trim())).slice(0, 4).map((e) => {
       const r = e.getBoundingClientRect();
       let op = 1; for (let x = e; x; x = x.parentElement) op *= Number(getComputedStyle(x).opacity);
       const cs = getComputedStyle(e);
       return { text: e.textContent.trim().slice(0, 16), x: r.left, y: r.top, w: r.width, h: r.height, op, vis: cs.visibility, color: rgb(cs.color).slice(0, 3), bg: bgOf(e), arenaBg: bgOf(document.getElementById("gx-arena")),
         inside: r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.width > 0 && r.height > 0, inStage: r.top < stage.bottom };
     });
-  }, [sel]);
+  }, [sel, thin]);
   const tag = `${g.id} (${view.name}, ${scheme})`;
   const shown = items.filter((i) => i.inside && i.op > 0.9 && i.vis === "visible" && ratio(i.color, i.bg) >= 4.5 && ratio(i.color, i.arenaBg) >= 4.5);
   chk(items.length >= need && shown.length >= need, `K. ${tag}: ${need} or more targets inside the arena, opaque, at 4.5:1 against it`, JSON.stringify(items.map((i) => ({ t: i.text, inside: i.inside, op: i.op, c: +ratio(i.color, i.bg).toFixed(1), a: +ratio(i.color, i.arenaBg).toFixed(1) }))));
   /* The pixels: in each target's box, ink at 3:1 or more from its own background. */
   let inked = 0;
+  const inks = [];
   for (const i of shown.slice(0, need)) {
     const buf = await p.screenshot({ clip: { x: Math.max(0, i.x), y: Math.max(0, i.y), width: Math.max(1, Math.min(i.w, view.viewport.width - i.x)), height: Math.max(1, i.h) } });
     const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
     let n = 0;
     for (let k = 0; k < data.length; k += info.channels) if (ratio([data[k], data[k + 1], data[k + 2]], i.bg) >= 3) n++;
     if (n >= 15) inked++;
+    inks.push(`${i.text} ${n}`);
   }
-  chk(inked >= need, `K. ${tag}: the screenshot shows their ink`, `${inked} of ${need}`);
+  chk(inked >= need, `K. ${tag}: the screenshot shows their ink`, `${inked} of ${need}: ${inks.join(", ")} pixels`);
   await ctx.close();
 }
 
