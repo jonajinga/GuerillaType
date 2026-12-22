@@ -36,7 +36,7 @@ export const THEMES = {
   "bats": ["Bats","nature","en nl de id pl ru sci","en sci"],
   "birds": ["Birds","nature","en ar nl fr de id it pl pt ru es tr sci","en ar nl fr de id pl pt ru es tr sci"],
   "songbirds": ["Songbirds","nature","en ar nl fr de id it pl pt ru es tr sci","en nl fr pl pt sci"],
-  "parrots": ["Parrots","nature","en ar nl fr de id pl pt ru es tr sci"],
+  "parrots": ["Parrots","nature","en ar nl fr de id pl pt ru es sci"],
   "fish": ["Fish","nature","en ar nl fr de id pl pt ru es tr sci","en es sci"],
   "sharks-rays": ["Sharks and rays","nature","en ar nl de id ru es sci","sci"],
   "reptiles": ["Reptiles","nature","en ar nl fr de id pl pt ru es sci","en sci"],
