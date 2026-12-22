@@ -276,6 +276,8 @@ html[data-age13="no"] .signin-under{display:flex}
 .inbox__report{flex:1 0 100%;margin:0 0 var(--space-2);padding-left:0;font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
 .inbox__report p{margin:0 0 var(--space-2)}
 .inbox__report p:last-child{margin-bottom:0}
+/* With no words beside them, Open and Delete stand together. */
+.inbox__body:has(> .inbox__report) > .glist__label:empty{display:none}
 .inbox__report kbd{font-family:var(--font-mono)}
 
 

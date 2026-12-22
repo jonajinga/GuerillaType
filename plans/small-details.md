@@ -1,6 +1,8 @@
 # Small details
 
-Written December 22, 2026. The owner liked the release number set as a maker's plate at the foot of the page and asked: "is there anywhere else we can make those small but impactful improvements in throughout the site?" This is the evaluation. **Nothing here is built, and nothing is decided until the owner has chosen.** The drawings, before and after, are on the owner's private page.
+Written December 22, 2026. The owner liked the release number set as a maker's plate at the foot of the page and asked: "is there anywhere else we can make those small but impactful improvements in throughout the site?" This is the evaluation. The drawings, before and after, are on the owner's private page.
+
+**The owner's answer, December 22, 2026:** "I approve the entire fifteen small changes plan and also want it to fix the things it found wrong and evacuate what it couldn't see to be thorough". So all fifteen are built, in small releases; the faults are mended first; and what was not seen is evaluated, with any new look put to the owner before it is built. Two earlier decisions change by this answer: the field report, "written as a briefing" (November 22, 2026), becomes a ledger (number 2); and "plain text links" (plans/apple-sitewide.md, rule 4) no longer holds for a link or a button that stands alone (number 3).
 
 The site was built with accounts on and looked at page by page at 390 and 1440 px, in a mix of the light and dark themes, as a new visitor and as a person with a year of runs, against a local account service with made-up people. Every drawing but the one of About was also tried at 320 px. Word counts are of the whole page as that person sees it at 390 px; the ceilings in `scripts/lib/calm/ceilings/` are taken as a new visitor.
 
@@ -61,7 +63,7 @@ Left alone at the owner's word: Quarters and pets, Ask the guide, and the work i
 - Challenges: the tick and the number in the Days row do not sit on one line.
 - Inbox, 390 px: an open field report puts Open and the bin on two lines, one at each side.
 - Stats, Library, 390 px: "1 h 51 min" breaks onto two lines.
-- Leaderboards: How boards work is a pill of words where every other page has the i button.
+- Withdrawn: How boards work on Leaderboards is a pill of words by the owner's own drawing (December 1, 2026), not a fault.
 - Trades (work in hand, so only named): Shop is an underlined link under the coins.
 
 ## Not seen

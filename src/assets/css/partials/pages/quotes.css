@@ -301,6 +301,8 @@ html[data-author-view] .lc-head .page-title__heading{grid-column:1 / -1;font-siz
 .riddle-show:hover{color:var(--fg-0)}
 .riddle-show:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius)}
 .riddle-answer{margin:0 0 var(--space-1);color:var(--fg-0)}
+/* Short and Long facts stand clear of the search under them. */
+#facts-kind{margin-bottom:var(--space-3)}
 /* The explanation in a list's i box (the proverbs and the riddles). */
 .corpus-about p{max-width:none;font-size:var(--fs-200);line-height:1.6}
 .corpus-about p:last-child{margin-bottom:0}

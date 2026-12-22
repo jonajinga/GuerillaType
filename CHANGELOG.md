@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): six small faults (2026-12-22)
+
+- Found while the site was looked at page by page for plans/small-details.md. All are style alone: no markup and no words change.
+- board.css: a vote's Open or Closed keeps its width, so the question wraps and not the word. totals.css: Type on the site's book loses a margin of its own, and the pair gets one under it. stats-summary.css: the four library figures stand two by two under 480 px. challenges.css: the check in a finished ladder sits on the text's line. profile.css: a field report's empty label no longer pushes Delete to a second line. quotes.css: room under the facts' Short and Long.
+- The evaluation also named How boards work on Leaderboards. That is no fault: the owner drew it so on December 1, 2026.
+- Gate: small-details, new, measures each one at 390 px.
+
 ## The games gate in four parts (2026-12-22)
 
 - games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.

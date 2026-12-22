@@ -75,7 +75,7 @@
    up with the rows; the year's text adds its best after a dot, and
    nothing while there is none (owner, December 12, 2026: "poor
    presentation here"). */
-.ch-period .glist__value .icon{display:inline-block}
+.ch-period .glist__value .icon{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.27em}
 .ch-period .glist__value{white-space:nowrap}
 /* Each goal has a slim bar along the foot of its row, filling as it
    comes, green once it is met; the year's countdown sits beside its

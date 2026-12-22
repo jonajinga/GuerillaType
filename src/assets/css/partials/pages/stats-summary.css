@@ -451,6 +451,8 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-sitting[hidden]{display:none}
 /* Library: three figures, the longest book, then what was finished. */
 .stats-lib__figs{margin-bottom:var(--space-3);grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3)}
+/* A time such as "1 h 51 min" needs half a phone to stay on one line. */
+@media (max-width:479.98px){.stats-lib__figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:900px){.stats-lib__figs{grid-template-columns:minmax(0,1fr)}}
 .stats-lib__longest{margin:0 0 var(--space-2)}
 .stats-lib__row{gap:var(--space-3)}

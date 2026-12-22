@@ -7,7 +7,7 @@ The owner, 22 November 2026: "Yes I want the apple design everywhere on the site
 1. One idea per screen: the page opens on the one thing most people came for, in large type.
 2. The rest in small type below. Nothing is removed; every link and setting stays.
 3. Two equal buttons where there is a choice (Continue and Read; Next test and Share).
-4. Plain text links: no chips, boxes or arrows unless something opens a list.
+4. Plain text links inside a sentence or a list: no chips, boxes or arrows unless something opens a list. A link or a button that stands alone and does something is the plain button, not underlined words (the owner, December 22, 2026; plans/small-details.md, number 3).
 5. Shown, not hidden: a book's description and an author's note are prose on the page, not behind an info button.
 6. On a phone, the same in one column; every target at least 44 px; no sideways scroll.
 7. Unchanged: every page, link and setting; the site's colors and dark theme; the header (search, Settings gear, user icon); keyboard and screen reader use.

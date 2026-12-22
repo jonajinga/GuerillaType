@@ -37,6 +37,8 @@
    same number. Your own answer has a check, kept on this device. */
 .board-vote[hidden],.board-vote-page [hidden]{display:none}
 .board-vote{margin-bottom:var(--space-4)}
+/* Open or Closed is one word: the question wraps beside it. */
+.board-vote .glist__value{flex:none;max-width:none;overflow-wrap:normal}
 .board-vote-page{display:grid;gap:var(--space-3)}
 .board-vote-page > .board-line,.board-vote__form > .board-line{margin:0}
 .board-vote__form{display:grid;gap:var(--space-3)}
