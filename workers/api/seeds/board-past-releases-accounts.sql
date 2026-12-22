@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 306 new posts, one feature each, oldest first.
+-- 310 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1873,3 +1873,27 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-595' AND title = 'Rated songs' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'After a run: stay put, a clean stretch, and your rating', 'Move to the results, in Settings under After a run, starts on. Turn it off and the page stays where it is when a run ends; while the results are out of view, a line at the foot of the window leads to them. A run''s details in Stats and a shared replay show the longest stretch you typed without a mistake. A ranked run''s card says what it added to your rating and where it stands among your runs, such as "+14 to your rating, your 12th best run."', 'live', '["typing-test","settings","stats","compete"]', NULL, NULL, 'release-596', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-596' AND title = 'After a run: stay put, a clean stretch, and your rating');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-596' AND title = 'After a run: stay put, a clean stretch, and your rating' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Find a name on a board, and the Flags board', 'Every board has a field, Find a codename. Type a whole codename, in any case, and the board shows that person''s place with the two above and the two below. Your place takes you to your own row. The Flags board, under Leaderboards in Everything in Compete, lists the flags people fly with their average rating. Open a flag to see who flies it. A flag says nothing about where a person lives, and only people who fly one appear; take it off and you leave the board at once. The rating list leaves out people you blocked, as every other board does.', 'live', '["compete","profiles"]', NULL, NULL, 'release-598', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-598' AND title = 'Find a name on a board, and the Flags board');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-598' AND title = 'Find a name on a board, and the Flags board' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Live races: your averages, idle racers, and Follow', 'Between live races, the lobby and the finish show your average over your last 10, 25, and 50 races, and how many you raced today. A racer who types nothing for 20 seconds is moved to watching, and is told why. Their run counts nowhere. Watching a live race, Follow picks the racer whose cursor the text follows and whose speed the line shows. It starts on the leader.', 'live', '["compete"]', NULL, NULL, 'release-600', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-600' AND title = 'Live races: your averages, idle racers, and Follow');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-600' AND title = 'Live races: your averages, idle racers, and Follow' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Best runs show their difficulty and length', 'On a public profile, a verified best run that counts toward the rating shows its text''s difficulty and length under its name, such as "Difficulty 1.04, 272 characters."', 'live', '["profiles","compete"]', NULL, NULL, 'release-601', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-601' AND title = 'Best runs show their difficulty and length');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-601' AND title = 'Best runs show their difficulty and length' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
