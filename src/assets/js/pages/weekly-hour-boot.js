@@ -17,7 +17,7 @@
    every result here is the service's own. */
 
 import { ordinal } from "../lb/boards.js";
-import { codenameBits } from "../social/rank-tag.js";
+import { codenameBits, PROVEN } from "../social/rank-tag.js";
 import { cardView, closedLine, countLine, failText, startedText, RANKED_URL, UNRANKED_URL } from "../lb/hour.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { mountFindField } from "../lb/find-field.js";
@@ -106,7 +106,7 @@ function paintResults(data) {
   const entries = Array.isArray(res.entries) ? res.entries : [];
   const me = signedIn() ? account.getAccount().user.handle : null;
   el.entries.replaceChildren(...entries.map((e) => {
-    const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], speed(e.wpm));
+    const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN)], speed(e.wpm));
     li.dataset.handle = e.handle;
     if (me && e.handle === me) li.classList.add("is-me");
     return li;

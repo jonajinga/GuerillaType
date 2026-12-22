@@ -355,6 +355,23 @@ console.log("\n## H. Lists held back stay off the site, and the people who used 
    served build (BASE_URL), the browser half: the default list opens
    nothing, the group of another list opens, Tab and Enter open a group, and a search
    opens every group it finds and clearing it puts them back. */
+console.log("\nI. A list in another script says which keyboard it needs");
+{
+  const { ALL_LISTS } = await import("../lib/wordlist-registry.js");
+  const other = ALL_LISTS.filter((l) => !l.hidden && l.script && l.script !== "Latn");
+  const wrong = ALL_LISTS.filter((l) => !!l.keyboard !== !!(l.script && l.script !== "Latn"));
+  chk(other.length > 0 && wrong.length === 0, `each of the ${other.length} lists in another script names a keyboard, and no list in the Latin script does`, wrong.slice(0, 5).map((l) => l.id).join(", "));
+  const page = (l) => { const f = `_site/wordlists/${l.id}/index.html`; return existsSync(f) ? readFileSync(f, "utf8") : ""; };
+  const built = ALL_LISTS.filter((l) => !l.hidden && page(l));
+  if (built.length) {
+    const flat = (h) => h.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+    const silent = built.filter((l) => l.keyboard && !flat(page(l)).includes(`You need a keyboard set to ${l.keyboard}, on your device or with Emulate this layout.`));
+    chk(silent.length === 0, "and its page says so under its name", silent.slice(0, 5).map((l) => l.id).join(", "));
+    const coded = built.filter((l) => /language (?:"|&quot;|“)[a-z]{2,3}(?:"|&quot;|”)/.test(page(l)));
+    chk(coded.length === 0, "no list's page gives a language as a code, such as nb", coded.slice(0, 5).map((l) => l.id).join(", "));
+  } else console.log("  SKIP  no built list pages");
+}
+
 console.log("\nThe page of every list, folded");
 {
   const ML = (await import("../src/_data/modeLists.js")).default.wordlists;

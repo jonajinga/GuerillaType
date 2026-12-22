@@ -28,6 +28,10 @@ Search looks through every page, each lesson, drill, challenge and game, every s
 
 A page, a book, a poem, an idiom or a fable opens its own page, where you can read it and type it. A quote, a song, a rhyme, a tongue twister, a self-talk line or a fact opens in the reader. The search page groups its results by kind: pages, authors, quotes, books, short stories, speeches, poems, songs, encyclopedia articles, rhymes, tongue twisters, self-talk lines, facts, letters, myths, fables, idioms and dictionary words.
 
+### Asking a question
+
+You can type a question or a phrase instead of a name. "Learn to type" finds the lessons, "typing games" the games, and "what is wpm" the page that says what the site's words mean. A page's own name puts that page first. When a whole question finds nothing, Search leaves out its small words and looks again.
+
 ### When you misspell a word
 
 A title or an author matches letters in order, so "chrstmas" still finds A Christmas Carol. Words match in any order, a plural matches its singular, and the site's other words for the same thing find it too. When nothing matches as typed, Search sets a misspelled word right, and a line above the list says what it searched for.

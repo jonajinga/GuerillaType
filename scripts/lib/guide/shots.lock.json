@@ -3595,17 +3595,17 @@
     "file": "first-lines-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 71308,
-    "sha": "136331fc8a6068427e3237e2c3bb01b0fa70901ac4ef1e3c26af3cd9b144211b",
+    "bytes": 71392,
+    "sha": "5b33fabad00c258a5357236747da74d0bcdd8020c85a67cb33ae4564ca970db4",
     "fp": {
       "off": {
-        "hash": "d4b058557375bdd662c8d20df7d8cd75545a50f568ab55946615ab33a75f0039",
+        "hash": "844d2d90da18fd915589ab8cd294832b47a36e18d913cf7b060f24dda7901412",
         "n": 59,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,270 lines",
+          "1,269 lines",
           "Filters",
           "First and last lines",
           "First lines",
@@ -3622,13 +3622,13 @@
         ]
       },
       "on": {
-        "hash": "5a4b13964159a9585bff2dbb24684c38ece82e2e7780c7221ac6919b7967b13e",
+        "hash": "3a1595099c05f4c6dac61bf2636b089c72b2aee8face2d4bea525db369a30085",
         "n": 59,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,270 lines",
+          "1,269 lines",
           "Filters",
           "First and last lines",
           "First lines",
@@ -3650,17 +3650,17 @@
     "file": "first-lines-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 73158,
-    "sha": "09d6522f8132d5bced3e6675b8d3700f954dcb856d9408d2cbaaaff0462e72a1",
+    "bytes": 73246,
+    "sha": "4d3dd339fcd7c2e933c4088567c4bd9ad2da2b6d066d930d83e5ab02832fbff5",
     "fp": {
       "off": {
-        "hash": "449bcb19c48ca11d525193a31ff72dec7b2733a206711b018714a373e423e083",
+        "hash": "b2cbd1fc4c1ec462a024a0de3e88f5432b85fc4da17c743d64c2f9e399775990",
         "n": 59,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,270 lines",
+          "1,269 lines",
           "Filters",
           "First and last lines",
           "First lines",
@@ -3677,13 +3677,13 @@
         ]
       },
       "on": {
-        "hash": "873afe48f056dfb87ad96568086b9a98d2ef8f182ad287386c226a78af444616",
+        "hash": "42a8ea045c1d89d2cb216aecf97fc457ac9095ffe76be5067a315fa0a3f6cee6",
         "n": 59,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,270 lines",
+          "1,269 lines",
           "Filters",
           "First and last lines",
           "First lines",
@@ -3705,18 +3705,18 @@
     "file": "first-lines-phone-dark.webp",
     "width": 585,
     "height": 1181,
-    "bytes": 56524,
-    "sha": "bcdae53c566d65c2e7270cf04a89f09f734764225dd4605a2b1733b9cbe80f77",
+    "bytes": 56574,
+    "sha": "23a281601156503ef4eaa7d6d01633199ac15061b3c4e6396658ca7ff874c976",
     "fp": {
       "off": {
-        "hash": "5eb05b40ae3314ccd900f2b39bd38304d2b0d83a3e5c90cdbebd1fbd50b03bca",
+        "hash": "f5e2b02fa94cc8c6fbcc3570b5baefee8f5112b7d94447cc1a7b4b92c3a51405",
         "n": 59,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
           ", A. E. W. Mason · 1910",
-          "1,270 lines",
+          "1,269 lines",
           "At the Villa Rose",
           "Filters",
           "First and last lines",
@@ -3734,14 +3734,14 @@
         ]
       },
       "on": {
-        "hash": "5eb05b40ae3314ccd900f2b39bd38304d2b0d83a3e5c90cdbebd1fbd50b03bca",
+        "hash": "f5e2b02fa94cc8c6fbcc3570b5baefee8f5112b7d94447cc1a7b4b92c3a51405",
         "n": 59,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
           ", A. E. W. Mason · 1910",
-          "1,270 lines",
+          "1,269 lines",
           "At the Villa Rose",
           "Filters",
           "First and last lines",
@@ -3764,18 +3764,18 @@
     "file": "first-lines-phone-light.webp",
     "width": 585,
     "height": 1181,
-    "bytes": 57742,
-    "sha": "94b00550d201886e0da253f6c9377a0fee03df44ec8cc98b11233dfc67e44863",
+    "bytes": 57790,
+    "sha": "560363089450801f4eba37e4381b0715d821b613f8994c12f578e379f6cc0a6e",
     "fp": {
       "off": {
-        "hash": "ad343bac176a26d52f7923cab489c6de5e4cc3405dc88648cbeef5405ccf1caa",
+        "hash": "5c47f8851a2cd4e8a30cc2e48f3a7f3fd91b8a685acd1e5b07faf2a0f7a484a2",
         "n": 59,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
           ", A. E. W. Mason · 1910",
-          "1,270 lines",
+          "1,269 lines",
           "At the Villa Rose",
           "Filters",
           "First and last lines",
@@ -3793,14 +3793,14 @@
         ]
       },
       "on": {
-        "hash": "ad343bac176a26d52f7923cab489c6de5e4cc3405dc88648cbeef5405ccf1caa",
+        "hash": "5c47f8851a2cd4e8a30cc2e48f3a7f3fd91b8a685acd1e5b07faf2a0f7a484a2",
         "n": 59,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
           ", A. E. W. Mason · 1910",
-          "1,270 lines",
+          "1,269 lines",
           "At the Villa Rose",
           "Filters",
           "First and last lines",
@@ -5160,9 +5160,9 @@
   "hand-guide-computer-dark": {
     "file": "hand-guide-computer-dark.webp",
     "width": 760,
-    "height": 314,
-    "bytes": 5088,
-    "sha": "93c4fb7eaa73b2cbf23a86626d70449265398a06f3544fa69756150e145da1b8",
+    "height": 316,
+    "bytes": 5150,
+    "sha": "4ac1b2c2db57e00e1abc836f1d6dabed3d148143b16025b0b13439d6357efb9f",
     "fp": {
       "off": {
         "hash": "4a864842d4957eba457258d3f103f5004ec2862a7a1d44079f119b4eaf6b8e9e",
@@ -5183,9 +5183,9 @@
   "hand-guide-computer-light": {
     "file": "hand-guide-computer-light.webp",
     "width": 760,
-    "height": 314,
-    "bytes": 5408,
-    "sha": "063b3dfb7e13b024dab60553cfab603f98d8c049c4178090405b223f56a897b9",
+    "height": 316,
+    "bytes": 5394,
+    "sha": "801ef7645399cd42367f40ee414a46c57123b33bce742384c6d86b47e630acf8",
     "fp": {
       "off": {
         "hash": "28e66a829092af30824a79ae813bf264ce0e473204d56370f6df252d6e00a03e",
@@ -5207,8 +5207,8 @@
     "file": "hand-guide-phone-dark.webp",
     "width": 520,
     "height": 218,
-    "bytes": 3414,
-    "sha": "c4893103b8852160018656dd64403cf7c65abd501a6d43e47ad88320b9c0d638",
+    "bytes": 3402,
+    "sha": "8d5846cbffd5c39917f2b8db07fd401be4f989fc12c9d3b4daed0f40641424bf",
     "fp": {
       "off": {
         "hash": "08086206558203783f12a10e27f5b756ead58eec2fef6ad0b7da09fe234d20de",
@@ -5230,8 +5230,8 @@
     "file": "hand-guide-phone-light.webp",
     "width": 520,
     "height": 218,
-    "bytes": 3580,
-    "sha": "43bd14e93daa94f36db96e731b155776f045e2b7d3736b539182bba0117699b4",
+    "bytes": 3548,
+    "sha": "a3f0af68049e755af3eb2bc714496c665e9396b6993f073c4c7e179857d107e8",
     "fp": {
       "off": {
         "hash": "693c34974560e716aae6318c917da7ce1095aad38029a03653e0ce3f6f599f8d",
@@ -5693,31 +5693,33 @@
     "file": "lesson-page-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 25466,
-    "sha": "c502cf5bd2ed7bdb211188572e639ee3db022f0dbddc41794dc17f6db7653be1",
+    "bytes": 27486,
+    "sha": "55916ad6c8e6eefe8fdd40cb9e4bb3067b98bf90a0d97f73ae6e6660d024c0fb",
     "fp": {
       "off": {
-        "hash": "3c3afe0f3e2f0eb5045acb6ad1a184aa19b6d302fc087d6f5617516e86d54484",
-        "n": 200,
+        "hash": "ed4a7682c6e66a2cadf5b39dc461be3b0abb5f403f788bfd011ced65bde95730",
+        "n": 260,
         "texts": [
           "Back to lessons",
           "Lesson 1: F key drill",
           "Options",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       },
       "on": {
-        "hash": "1e13ef8736d206e608a70e58b85bd7303272c7ee8d5262cec1fd83a691966170",
-        "n": 200,
+        "hash": "222393e4e95b31435aafd3d314fba0c0baf513d2bcb94995c66bb2a351d5ccc4",
+        "n": 260,
         "texts": [
           "Back to lessons",
           "Lesson 1: F key drill",
           "Options",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       }
     }
@@ -5726,31 +5728,33 @@
     "file": "lesson-page-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 26078,
-    "sha": "1cdda3a64e6e8fbe4be6ee767d15efce82b00700c7c51ae089cfd60072028251",
+    "bytes": 28570,
+    "sha": "7da5e0767c08b4f9eaa8465bebeb1c56feb56af5ae4e4e5e263223ad8e899e88",
     "fp": {
       "off": {
-        "hash": "fd9b079d34df3a07277163df57a871254b6a300a6fc61621ecb948149bdf6900",
-        "n": 200,
+        "hash": "e42bd6af0de7e09e6661e970b75cf54f10f3224c6425793052ee91b713b6b0cb",
+        "n": 260,
         "texts": [
           "Back to lessons",
           "Lesson 1: F key drill",
           "Options",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       },
       "on": {
-        "hash": "cd0397e59ce3dc13f433b84623b0f0b25206dc89991e03ae30bbeaebed0ad224",
-        "n": 200,
+        "hash": "3fb376c7caa449dbd3e79990b07775fa33189efa407a0765522b95182b9112a0",
+        "n": 260,
         "texts": [
           "Back to lessons",
           "Lesson 1: F key drill",
           "Options",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       }
     }
@@ -5759,27 +5763,29 @@
     "file": "lesson-page-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 17514,
-    "sha": "c552f61b9ab291c37ab6a6cc1175df102a8f8cc65cba9c72963b156eaf6c1df4",
+    "bytes": 22396,
+    "sha": "301c0f95197503d9d676de4909412ddb4c52af0a1f16845a1174d2c55dad9a21",
     "fp": {
       "off": {
-        "hash": "3a9c41c7cdaff3d814bad6e46296d24d1d02b3e76fc67c66901b90266778dbb4",
-        "n": 178,
+        "hash": "374261bb0df4788a9ede6efa1a017b1d9ea284f3e0616e6b89ef50204f188993",
+        "n": 282,
         "texts": [
           "Lesson 1: F key drill",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       },
       "on": {
-        "hash": "3a9c41c7cdaff3d814bad6e46296d24d1d02b3e76fc67c66901b90266778dbb4",
-        "n": 178,
+        "hash": "374261bb0df4788a9ede6efa1a017b1d9ea284f3e0616e6b89ef50204f188993",
+        "n": 282,
         "texts": [
           "Lesson 1: F key drill",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       }
     }
@@ -5788,27 +5794,29 @@
     "file": "lesson-page-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 17884,
-    "sha": "f4c15f1c5c035e12a3b80d613a3f4b2eeefefd753705303a24ae82cca76dac47",
+    "bytes": 23282,
+    "sha": "efd02c794ef7288b1c3346016b6a91ddfe9a6e94890819d8e145e9520a434f55",
     "fp": {
       "off": {
-        "hash": "180a431628aa96fc43eb695fb4dc56bc39c1299b225f869239a5130adc62b573",
-        "n": 178,
+        "hash": "3c281bac5630242c485221054f91509210691a2bc3990a03076bcb5c2a437b28",
+        "n": 282,
         "texts": [
           "Lesson 1: F key drill",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       },
       "on": {
-        "hash": "180a431628aa96fc43eb695fb4dc56bc39c1299b225f869239a5130adc62b573",
-        "n": 178,
+        "hash": "3c281bac5630242c485221054f91509210691a2bc3990a03076bcb5c2a437b28",
+        "n": 282,
         "texts": [
           "Lesson 1: F key drill",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       }
     }
@@ -6021,14 +6029,14 @@
     "file": "library-computer-dark.webp",
     "width": 1536,
     "height": 875,
-    "bytes": 71646,
-    "sha": "017e8dda5cdc1c7cca4496d8bf1010a2a4da57eef2a3ee19b6b2187bd2153ac8",
+    "bytes": 71620,
+    "sha": "20eafdb2aee2a45475c8ea34cc93d740cae52e3c168ef96d5ec59c0141aef299",
     "fp": {
       "off": {
-        "hash": "a1bd36cd2767bb21cde2f360f929a1de271fbbd06f4305b5c519263879dca269",
+        "hash": "417ee8f0b6ce94f0f218711ad93c51b372661b141eabc14f4c0ed4e299ebddce",
         "n": 71,
         "texts": [
-          "1,566 books",
+          "1,565 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Bartleby",
@@ -6043,10 +6051,10 @@
         ]
       },
       "on": {
-        "hash": "4074aaf883bb8a1d7cd06dc9c98744c501bee5af6b3726733926b7c925fbb498",
+        "hash": "b7b8878eafa1171e01829a49437327f24cd86553322d6eb67e893773e2d15161",
         "n": 71,
         "texts": [
-          "1,566 books",
+          "1,565 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Bartleby",
@@ -6066,14 +6074,14 @@
     "file": "library-computer-light.webp",
     "width": 1536,
     "height": 875,
-    "bytes": 72282,
-    "sha": "cc6a1ed18b09d029769a63ea793907a1352662b27ac599f4998340c44a955b7b",
+    "bytes": 72284,
+    "sha": "e266212ad54e9d06899a8cf011c35909afe29d2b07a79c27727c3b157b314960",
     "fp": {
       "off": {
-        "hash": "51b4bcbb3fa50170de0849fb1c67f761a10f39f3e8513286694a2d415986919f",
+        "hash": "673b2513fb51e175d72756d1f758f8b74fea2abfefd39c92fb152412b572bcc8",
         "n": 71,
         "texts": [
-          "1,566 books",
+          "1,565 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Bartleby",
@@ -6088,10 +6096,10 @@
         ]
       },
       "on": {
-        "hash": "2c8815cdd4e8cee9c7d880d3f6acfb572a0af724ef057e04f37931803a967600",
+        "hash": "e46786b51de30fe8ebf8dff55b09517d0c1881424e41a65fa5c7e770649cbbc4",
         "n": 71,
         "texts": [
-          "1,566 books",
+          "1,565 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Bartleby",
@@ -6111,14 +6119,14 @@
     "file": "library-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 56084,
-    "sha": "713412bc9dd0e188beb94f709450cb403aa1a4f2fa9c14bb83b004ed00c746da",
+    "bytes": 56006,
+    "sha": "2b4a12102348bef43b900447c97807ebfc952e5e5ec27d1395d8528ffd8fe443",
     "fp": {
       "off": {
-        "hash": "42ea8130c7bcf34264a80c0af7aa3fc27bb633eda305cde21716223c8b36897c",
+        "hash": "06b883ee4de7f062c1e5ac32adb88b7fc27aaf0e51fbf00f50c8efe8a63b6a14",
         "n": 83,
         "texts": [
-          "1,566 books",
+          "1,565 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Books",
@@ -6137,10 +6145,10 @@
         ]
       },
       "on": {
-        "hash": "42ea8130c7bcf34264a80c0af7aa3fc27bb633eda305cde21716223c8b36897c",
+        "hash": "06b883ee4de7f062c1e5ac32adb88b7fc27aaf0e51fbf00f50c8efe8a63b6a14",
         "n": 83,
         "texts": [
-          "1,566 books",
+          "1,565 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Books",
@@ -6164,14 +6172,14 @@
     "file": "library-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 57232,
-    "sha": "91cf968aec508560cf7ee4300928e34b7c1954911d38ea8f513786fd51b46a4a",
+    "bytes": 57358,
+    "sha": "caac6640cbd092cf755884300173f7ea1ea2e31fc4c0666ab9fb9b8ad1df7589",
     "fp": {
       "off": {
-        "hash": "dc2427419cb07b3962246cb9f001b4160e5aaec03406da3046a9f8ef383c27a6",
+        "hash": "747cfef15fe3481a5000b63e1bf0abe760cf7aa414247dacacdfd92dbda8c9ef",
         "n": 83,
         "texts": [
-          "1,566 books",
+          "1,565 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Books",
@@ -6190,10 +6198,10 @@
         ]
       },
       "on": {
-        "hash": "dc2427419cb07b3962246cb9f001b4160e5aaec03406da3046a9f8ef383c27a6",
+        "hash": "747cfef15fe3481a5000b63e1bf0abe760cf7aa414247dacacdfd92dbda8c9ef",
         "n": 83,
         "texts": [
-          "1,566 books",
+          "1,565 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Books",
@@ -6217,12 +6225,12 @@
     "file": "list-mix-computer-dark.webp",
     "width": 1024,
     "height": 1152,
-    "bytes": 29902,
-    "sha": "4af835afc23d773f11c4647085d4cfaa22d75519536cc442ca847208bd51e577",
+    "bytes": 30098,
+    "sha": "d9c313f8f6ad59a35c7a020c93f653ed873bbbe86890a2b84cfe083822778044",
     "fp": {
       "off": {
-        "hash": "06542ec8d4ba0960e6adbb78c3f8759b32edccae70134365f8994da5304191fb",
-        "n": 505,
+        "hash": "e42f50a6c8f8337cc82238d9e9dd6c9a5ef76b8aaa2aebaa54e2097fdd8f5d6a",
+        "n": 508,
         "texts": [
           "1,000 words",
           "1,079 words",
@@ -6250,21 +6258,22 @@
           "196 words",
           "2 lists chosen",
           "2,678 words",
-          "2,707 words",
+          "2,705 words",
           "20,000 words",
           "203 words",
           "204 words",
           "228 words",
           "241 words",
           "274 words",
-          "280 words",
+          "279 words",
           "29 words",
+          "297 words",
+          "3,816 words",
           "300 words",
           "341 words",
-          "4,020 words",
           "400 words",
           "429 words",
-          "480 words",
+          "476 words",
           "5,000 words",
           "50,000 words",
           "517 words",
@@ -6276,19 +6285,18 @@
           "7,603 words",
           "77 words",
           "82 words",
-          "848 words",
+          "830 words",
           "873 words",
           "88 words",
           "9,584 words",
           "93 words",
           "945 words",
-          "95 words",
-          "97 words"
+          "95 words"
         ]
       },
       "on": {
-        "hash": "06542ec8d4ba0960e6adbb78c3f8759b32edccae70134365f8994da5304191fb",
-        "n": 505,
+        "hash": "e42f50a6c8f8337cc82238d9e9dd6c9a5ef76b8aaa2aebaa54e2097fdd8f5d6a",
+        "n": 508,
         "texts": [
           "1,000 words",
           "1,079 words",
@@ -6316,21 +6324,22 @@
           "196 words",
           "2 lists chosen",
           "2,678 words",
-          "2,707 words",
+          "2,705 words",
           "20,000 words",
           "203 words",
           "204 words",
           "228 words",
           "241 words",
           "274 words",
-          "280 words",
+          "279 words",
           "29 words",
+          "297 words",
+          "3,816 words",
           "300 words",
           "341 words",
-          "4,020 words",
           "400 words",
           "429 words",
-          "480 words",
+          "476 words",
           "5,000 words",
           "50,000 words",
           "517 words",
@@ -6342,14 +6351,13 @@
           "7,603 words",
           "77 words",
           "82 words",
-          "848 words",
+          "830 words",
           "873 words",
           "88 words",
           "9,584 words",
           "93 words",
           "945 words",
-          "95 words",
-          "97 words"
+          "95 words"
         ]
       }
     }
@@ -6358,12 +6366,12 @@
     "file": "list-mix-computer-light.webp",
     "width": 1024,
     "height": 1152,
-    "bytes": 30890,
-    "sha": "a6c50d180f78a282442faa9751faf967adedbc64d52f537792be119d5bb05d4a",
+    "bytes": 31320,
+    "sha": "892dc478775d8e43055e17aded29b6c7f84d8bc3e5d0c40081288b06a531555b",
     "fp": {
       "off": {
-        "hash": "dae404c243bbfde3982bdabb7cd41bbbbf071f8596d15967fd3e7f8cffa23393",
-        "n": 505,
+        "hash": "d3bdde19b051d58354c206e4276eaf80dceb2c739ddd2cef375014bff4ad321f",
+        "n": 508,
         "texts": [
           "1,000 words",
           "1,079 words",
@@ -6391,21 +6399,22 @@
           "196 words",
           "2 lists chosen",
           "2,678 words",
-          "2,707 words",
+          "2,705 words",
           "20,000 words",
           "203 words",
           "204 words",
           "228 words",
           "241 words",
           "274 words",
-          "280 words",
+          "279 words",
           "29 words",
+          "297 words",
+          "3,816 words",
           "300 words",
           "341 words",
-          "4,020 words",
           "400 words",
           "429 words",
-          "480 words",
+          "476 words",
           "5,000 words",
           "50,000 words",
           "517 words",
@@ -6417,19 +6426,18 @@
           "7,603 words",
           "77 words",
           "82 words",
-          "848 words",
+          "830 words",
           "873 words",
           "88 words",
           "9,584 words",
           "93 words",
           "945 words",
-          "95 words",
-          "97 words"
+          "95 words"
         ]
       },
       "on": {
-        "hash": "dae404c243bbfde3982bdabb7cd41bbbbf071f8596d15967fd3e7f8cffa23393",
-        "n": 505,
+        "hash": "d3bdde19b051d58354c206e4276eaf80dceb2c739ddd2cef375014bff4ad321f",
+        "n": 508,
         "texts": [
           "1,000 words",
           "1,079 words",
@@ -6457,21 +6465,22 @@
           "196 words",
           "2 lists chosen",
           "2,678 words",
-          "2,707 words",
+          "2,705 words",
           "20,000 words",
           "203 words",
           "204 words",
           "228 words",
           "241 words",
           "274 words",
-          "280 words",
+          "279 words",
           "29 words",
+          "297 words",
+          "3,816 words",
           "300 words",
           "341 words",
-          "4,020 words",
           "400 words",
           "429 words",
-          "480 words",
+          "476 words",
           "5,000 words",
           "50,000 words",
           "517 words",
@@ -6483,14 +6492,13 @@
           "7,603 words",
           "77 words",
           "82 words",
-          "848 words",
+          "830 words",
           "873 words",
           "88 words",
           "9,584 words",
           "93 words",
           "945 words",
-          "95 words",
-          "97 words"
+          "95 words"
         ]
       }
     }
@@ -6499,12 +6507,12 @@
     "file": "list-mix-phone-dark.webp",
     "width": 780,
     "height": 1486,
-    "bytes": 34096,
-    "sha": "326ebb6b2dd4b0408fe6bf13d3ec54a21f8a2d4b15feb891931bb04961050208",
+    "bytes": 35028,
+    "sha": "6f2966271d1b12ed05f7cc70a9d6c74ec769798d7c94ae76df72100300425f12",
     "fp": {
       "off": {
-        "hash": "f83f3fb3a71fb93003d4cd8d6395ac04139926f9d0952c2ccd07667d36553e54",
-        "n": 505,
+        "hash": "10fb8616e048718c5d890d5a2f9d474b2b4bc66c38f7ed6b5f383097f9370230",
+        "n": 509,
         "texts": [
           "1,000 words",
           "1,079 words",
@@ -6532,21 +6540,22 @@
           "196 words",
           "2 lists chosen",
           "2,678 words",
-          "2,707 words",
+          "2,705 words",
           "20,000 words",
           "203 words",
           "204 words",
           "228 words",
           "241 words",
           "274 words",
-          "280 words",
+          "279 words",
           "29 words",
+          "297 words",
+          "3,816 words",
           "300 words",
           "341 words",
-          "4,020 words",
           "400 words",
           "429 words",
-          "480 words",
+          "476 words",
           "5,000 words",
           "50,000 words",
           "517 words",
@@ -6558,19 +6567,18 @@
           "7,603 words",
           "77 words",
           "82 words",
-          "848 words",
+          "830 words",
           "873 words",
           "88 words",
           "9,584 words",
           "93 words",
           "945 words",
-          "95 words",
-          "97 words"
+          "95 words"
         ]
       },
       "on": {
-        "hash": "f83f3fb3a71fb93003d4cd8d6395ac04139926f9d0952c2ccd07667d36553e54",
-        "n": 505,
+        "hash": "10fb8616e048718c5d890d5a2f9d474b2b4bc66c38f7ed6b5f383097f9370230",
+        "n": 509,
         "texts": [
           "1,000 words",
           "1,079 words",
@@ -6598,21 +6606,22 @@
           "196 words",
           "2 lists chosen",
           "2,678 words",
-          "2,707 words",
+          "2,705 words",
           "20,000 words",
           "203 words",
           "204 words",
           "228 words",
           "241 words",
           "274 words",
-          "280 words",
+          "279 words",
           "29 words",
+          "297 words",
+          "3,816 words",
           "300 words",
           "341 words",
-          "4,020 words",
           "400 words",
           "429 words",
-          "480 words",
+          "476 words",
           "5,000 words",
           "50,000 words",
           "517 words",
@@ -6624,14 +6633,13 @@
           "7,603 words",
           "77 words",
           "82 words",
-          "848 words",
+          "830 words",
           "873 words",
           "88 words",
           "9,584 words",
           "93 words",
           "945 words",
-          "95 words",
-          "97 words"
+          "95 words"
         ]
       }
     }
@@ -6640,12 +6648,12 @@
     "file": "list-mix-phone-light.webp",
     "width": 780,
     "height": 1486,
-    "bytes": 35726,
-    "sha": "b4b294ae24715495001994d6b746b714c2072d810a1936d4861d639a44522ab1",
+    "bytes": 36602,
+    "sha": "56906e42964969f079739c1eb3d74b8a728bf2edf914745e3ca9cc8a37c742de",
     "fp": {
       "off": {
-        "hash": "dcd3916504fbcd3a05d20402bcda285ce443f752080f877ae94c31f9af378d85",
-        "n": 505,
+        "hash": "d4f3dca435c606725a028f7d6e75a1d7f8f1fbffca731845208ec0ae82ebcad2",
+        "n": 509,
         "texts": [
           "1,000 words",
           "1,079 words",
@@ -6673,21 +6681,22 @@
           "196 words",
           "2 lists chosen",
           "2,678 words",
-          "2,707 words",
+          "2,705 words",
           "20,000 words",
           "203 words",
           "204 words",
           "228 words",
           "241 words",
           "274 words",
-          "280 words",
+          "279 words",
           "29 words",
+          "297 words",
+          "3,816 words",
           "300 words",
           "341 words",
-          "4,020 words",
           "400 words",
           "429 words",
-          "480 words",
+          "476 words",
           "5,000 words",
           "50,000 words",
           "517 words",
@@ -6699,19 +6708,18 @@
           "7,603 words",
           "77 words",
           "82 words",
-          "848 words",
+          "830 words",
           "873 words",
           "88 words",
           "9,584 words",
           "93 words",
           "945 words",
-          "95 words",
-          "97 words"
+          "95 words"
         ]
       },
       "on": {
-        "hash": "dcd3916504fbcd3a05d20402bcda285ce443f752080f877ae94c31f9af378d85",
-        "n": 505,
+        "hash": "d4f3dca435c606725a028f7d6e75a1d7f8f1fbffca731845208ec0ae82ebcad2",
+        "n": 509,
         "texts": [
           "1,000 words",
           "1,079 words",
@@ -6739,21 +6747,22 @@
           "196 words",
           "2 lists chosen",
           "2,678 words",
-          "2,707 words",
+          "2,705 words",
           "20,000 words",
           "203 words",
           "204 words",
           "228 words",
           "241 words",
           "274 words",
-          "280 words",
+          "279 words",
           "29 words",
+          "297 words",
+          "3,816 words",
           "300 words",
           "341 words",
-          "4,020 words",
           "400 words",
           "429 words",
-          "480 words",
+          "476 words",
           "5,000 words",
           "50,000 words",
           "517 words",
@@ -6765,14 +6774,13 @@
           "7,603 words",
           "77 words",
           "82 words",
-          "848 words",
+          "830 words",
           "873 words",
           "88 words",
           "9,584 words",
           "93 words",
           "945 words",
-          "95 words",
-          "97 words"
+          "95 words"
         ]
       }
     }
@@ -11705,16 +11713,16 @@
     "file": "shelves-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 22442,
-    "sha": "c2598aa4de667dfd35aa7fc6d5c16286c9556bb1d16916e95fd938f0800892f6",
+    "bytes": 22490,
+    "sha": "e0636a762d308b12846d1b8b8b868a3f564dfe033197ff4983e7c602a3821ff6",
     "fp": {
       "off": {
-        "hash": "92c4ff1e9544fdd2f3272213f375d128ca52acd812f6cd25ae7881f461ad514f",
+        "hash": "2e8ca97b6fd2f2d70e96b5bac6bd945e009461549c9a694bb64e92132a8664fb",
         "n": 80,
         "texts": [
           "110",
           "142",
-          "151",
+          "150",
           "229",
           "30",
           "36",
@@ -11734,12 +11742,12 @@
         ]
       },
       "on": {
-        "hash": "54b2f90542a0e51e44a8a8d176152afb7aff5a7a95421e77e37dd61cfb1494df",
+        "hash": "8f9c5eb2cacddbd1869b8c45497d21f91920efc6046eef1f8f2e4cb929ed0d92",
         "n": 80,
         "texts": [
           "110",
           "142",
-          "151",
+          "150",
           "229",
           "30",
           "36",
@@ -11764,16 +11772,16 @@
     "file": "shelves-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 22478,
-    "sha": "ea16f49b88781fcdae6f9713178f992478a476900ac5297b7c5e111eef4484d2",
+    "bytes": 22536,
+    "sha": "80e59f1be817c903253f863717292d12f1be3ec0b212aca4aa7a9dc156f47082",
     "fp": {
       "off": {
-        "hash": "f7116cf4190239636efe531469823f082dfe534aef32e3d27b2ef0c139fb4154",
+        "hash": "46eadc96a0612ba35c81e9e20c8e69a429dd73c21c83fed406157b05fd24337f",
         "n": 80,
         "texts": [
           "110",
           "142",
-          "151",
+          "150",
           "229",
           "30",
           "36",
@@ -11793,12 +11801,12 @@
         ]
       },
       "on": {
-        "hash": "53dceda9f676df39bfc4e286bc86a13e0b3b865dfa665fe5dc205e112a0341a4",
+        "hash": "867cf8c96509ab040656ba0f2aa12cfc422e633c8fea8ca642e63c7e6e379a02",
         "n": 80,
         "texts": [
           "110",
           "142",
-          "151",
+          "150",
           "229",
           "30",
           "36",
@@ -11823,17 +11831,17 @@
     "file": "shelves-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 24396,
-    "sha": "89043c984596e75f05d75d80befa9529e963a9f5214233bedbfc1957679f31de",
+    "bytes": 24452,
+    "sha": "11e1eb7a981d554c096570648b43bff964190c9dc7cadb60f7d1153e53589dc8",
     "fp": {
       "off": {
-        "hash": "2281b988e83564ee8c1fc93dd0f209d3dd9d9027a532fd1d48712248aa2eae39",
+        "hash": "4926b6b0044ce8a25582d2fabfc40273dbc81b6a1224eeb7b485ec0cd861539d",
         "n": 93,
         "texts": [
           "110",
           "142",
           "15 to 30 minutes",
-          "151",
+          "150",
           "229",
           "30",
           "36",
@@ -11857,13 +11865,13 @@
         ]
       },
       "on": {
-        "hash": "2281b988e83564ee8c1fc93dd0f209d3dd9d9027a532fd1d48712248aa2eae39",
+        "hash": "4926b6b0044ce8a25582d2fabfc40273dbc81b6a1224eeb7b485ec0cd861539d",
         "n": 93,
         "texts": [
           "110",
           "142",
           "15 to 30 minutes",
-          "151",
+          "150",
           "229",
           "30",
           "36",
@@ -11892,17 +11900,17 @@
     "file": "shelves-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 24972,
-    "sha": "51f25517e59b748a8e9fcfc8977aef93052c42b5127f73ab3b5313c127b80b5a",
+    "bytes": 25022,
+    "sha": "264bf5e2473597940e3c057729bd7eda2141bfc779ff193b9b22e19d27c6b375",
     "fp": {
       "off": {
-        "hash": "04566df6a3f970ce010ff0b6db7951be0863d1c200933487bb7ca0dbaa29de0e",
+        "hash": "1d61e15cc3cbaf40714c9ae63a27abaf57b3036227f63690a75ebe7dec1f8d2d",
         "n": 93,
         "texts": [
           "110",
           "142",
           "15 to 30 minutes",
-          "151",
+          "150",
           "229",
           "30",
           "36",
@@ -11926,13 +11934,13 @@
         ]
       },
       "on": {
-        "hash": "04566df6a3f970ce010ff0b6db7951be0863d1c200933487bb7ca0dbaa29de0e",
+        "hash": "1d61e15cc3cbaf40714c9ae63a27abaf57b3036227f63690a75ebe7dec1f8d2d",
         "n": 93,
         "texts": [
           "110",
           "142",
           "15 to 30 minutes",
-          "151",
+          "150",
           "229",
           "30",
           "36",
@@ -12961,8 +12969,8 @@
     "file": "stories-computer-dark.webp",
     "width": 1382,
     "height": 787,
-    "bytes": 68780,
-    "sha": "3740453f72d4cd48fab2c9282a12a5e38209988c85e345023ac1887ba892a696",
+    "bytes": 68650,
+    "sha": "a2c746f1417896568458f6c5fb09eb5f8a37fe4541fa0342d7d114d1e330c817",
     "fp": {
       "off": {
         "hash": "572eb5b9f014ec193a163c3bcf2330ad5cb9345d86f30a58c0499a3253f2c736",
@@ -13004,19 +13012,14 @@
           "“The Cats of Ulthar”"
         ]
       }
-    },
-    "onFile": "stories-computer-dark-on.webp",
-    "onWidth": 1382,
-    "onHeight": 787,
-    "onBytes": 68778,
-    "onSha": "ade7e10596430adf4d3509c9f069dbdfd3b0f65aa825e35ac0c72ebdc17ba94f"
+    }
   },
   "stories-computer-light": {
     "file": "stories-computer-light.webp",
     "width": 1382,
     "height": 787,
-    "bytes": 69776,
-    "sha": "5b32b145e79381a5e0e28063a910eebe848049f2bd447606b210cb47ef4e630c",
+    "bytes": 69536,
+    "sha": "df8206cb2a0d264c8af6a4372e115921933e542198a2491fd01faafee953d937",
     "fp": {
       "off": {
         "hash": "e19d93123e56d4d8173d1d3e64674f93b3d27caf75cbf258cc4c2bbc80289a69",
@@ -13058,22 +13061,17 @@
           "“The Cats of Ulthar”"
         ]
       }
-    },
-    "onFile": "stories-computer-light-on.webp",
-    "onWidth": 1382,
-    "onHeight": 787,
-    "onBytes": 69868,
-    "onSha": "b3a947c9dec9f33db8eae732deedec46728849afc446fa9e3325514bac860eb9"
+    }
   },
   "stories-phone-dark": {
     "file": "stories-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 57594,
-    "sha": "da481d274cdca48f435408373e8255b8e3a564211bb9fe4d3e1148dc8e82e19d",
+    "bytes": 57020,
+    "sha": "e53b8279563ac1fec61662256ba03a0ad9a8b17f10d00963fd6e47e1314eb2d4",
     "fp": {
       "off": {
-        "hash": "20df1039f219ff73587971eddbd3006e0e2ec20e7b274e9e54c8527fb1593ada",
+        "hash": "a810ccbb2458e72bfd3c32612753390b02f71bf1a3172ef8e28169d33fcf5bcd",
         "n": 85,
         "texts": [
           "2.5 hr",
@@ -13140,8 +13138,8 @@
     "file": "stories-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 58614,
-    "sha": "30448245148297a5bee303de29408af80ab6a2752c60f7dff3118648104db336",
+    "bytes": 58042,
+    "sha": "0eda2632abb4ebda556dde95c376a4a05d19eb34e6dcdf7afb07de78cd91bb4a",
     "fp": {
       "off": {
         "hash": "53fa6ead3b9aaebc8c6cbd9a99b6bfa6fa284e8d91cdc5225fb27cc48a8fcc48",
@@ -13859,15 +13857,15 @@
     "file": "tour-computer-dark.webp",
     "width": 2048,
     "height": 1280,
-    "bytes": 47028,
-    "sha": "bc47efe78347c7c17ba6ccc6175163b3d3f96f3d02f1f533fe6a31aa9af63ce6",
+    "bytes": 68218,
+    "sha": "9c8d44dedef1ab0a4551a031066dbe98c6e26fadee920a4c6ddbe396d325a77d",
     "fp": {
       "off": {
-        "hash": "6f69617d5b2acf1fde1906e4f03194ded603d02c485e77cfcbf84907597ed562",
+        "hash": "472c973beb6b011cd1b72b05ad484128523c2bf0f5eb92362c48a5de46c82d21",
         "n": 633,
         "texts": [
           "/",
-          "1/12",
+          "1/7",
           "120",
           "15",
           "30",
@@ -13891,7 +13889,7 @@
           "Practice",
           "Search",
           "Seconds",
-          "Step 1 of 12",
+          "Step 1 of 7",
           "Tab",
           "The typing test",
           "This is the test, ready to type. It star",
@@ -13926,11 +13924,11 @@
         ]
       },
       "on": {
-        "hash": "bd1a3ca0e8bf780a8981952b7aab2ab933f6a53796e6eaa9d7513f67650a6ee9",
+        "hash": "6de4e5e70f88a35a58589556e71ee91f0a207a27a978b5bced3101cc3b349880",
         "n": 633,
         "texts": [
           "/",
-          "1/14",
+          "1/8",
           "120",
           "15",
           "30",
@@ -13954,7 +13952,7 @@
           "Practice",
           "Search",
           "Seconds",
-          "Step 1 of 14",
+          "Step 1 of 8",
           "Tab",
           "The typing test",
           "This is the test, ready to type. It star",
@@ -13992,22 +13990,22 @@
     "onFile": "tour-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 47474,
-    "onSha": "39e517f6e915fba153995b3b4ed0eb5eb511ce6af95d0d2dea4d55f58bc8504f"
+    "onBytes": 68634,
+    "onSha": "fe7b5822e55242cd9ff721b34d2083dde743063667ec712949cc76e2267c67c0"
   },
   "tour-computer-light": {
     "file": "tour-computer-light.webp",
     "width": 2048,
     "height": 1280,
-    "bytes": 49306,
-    "sha": "0192348817294f8bd5051ca644721675d7b69b468e00e2c0b6054b6c86494c23",
+    "bytes": 69646,
+    "sha": "1ed91dda0f68e0c48e21c51794cc01dfed68f6294defd62d924c4c47b9386be8",
     "fp": {
       "off": {
-        "hash": "d498bbd0a289b4e50f4e58257ca9b9a0917a977414bd0c6b358c19ece9afb54d",
+        "hash": "0bfff2ab4baa4fa02edbed440396a10b9240973beecaaad233cffe00b7bf4cc5",
         "n": 633,
         "texts": [
           "/",
-          "1/12",
+          "1/7",
           "120",
           "15",
           "30",
@@ -14031,7 +14029,7 @@
           "Practice",
           "Search",
           "Seconds",
-          "Step 1 of 12",
+          "Step 1 of 7",
           "Tab",
           "The typing test",
           "This is the test, ready to type. It star",
@@ -14066,11 +14064,11 @@
         ]
       },
       "on": {
-        "hash": "6e073f11c12ddd8bf4462b2f458e8c0677cca8d2a4263f38adbca1c5926f941e",
+        "hash": "336751992c83437a8d3c5a7cece11fbbc20098c65be7c69e3aaabaa7368f7318",
         "n": 633,
         "texts": [
           "/",
-          "1/14",
+          "1/8",
           "120",
           "15",
           "30",
@@ -14094,7 +14092,7 @@
           "Practice",
           "Search",
           "Seconds",
-          "Step 1 of 14",
+          "Step 1 of 8",
           "Tab",
           "The typing test",
           "This is the test, ready to type. It star",
@@ -14132,21 +14130,21 @@
     "onFile": "tour-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 49648,
-    "onSha": "1e784e8c5b5cf8f2acb9edd277bcb009c0b7e767c7021489f88bc383d8f49628"
+    "onBytes": 70194,
+    "onSha": "d68abdb2ada9e0f55177e94f785c70ab237ebf2468977d2f036848ff69eb4ae7"
   },
   "tour-phone-dark": {
     "file": "tour-phone-dark.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 38406,
-    "sha": "c79c77db94dce606acb6f81f021682cf0c7d43bb52a261cc9688312487fd2950",
+    "bytes": 41254,
+    "sha": "c17d5601cf2b8bb04afa436892daf7342f43042af3d7ea972302816417aa440f",
     "fp": {
       "off": {
-        "hash": "61f758284b8e3ea2b1b4a4a0dc684aba09065487b550b41849fa4a87c1e63b5c",
+        "hash": "3968615217afe7a6c2840ba4b546117ee21dc86ba3922af2cef164191810de9b",
         "n": 627,
         "texts": [
-          "1/12",
+          "1/7",
           "Back",
           "Learn",
           "Leave",
@@ -14156,9 +14154,9 @@
           "Next",
           "Play",
           "Practice",
-          "Step 1 of 12",
+          "Step 1 of 7",
           "The typing test",
-          "This is the test, ready to type. It star",
+          "This is the test. Tap the words to open ",
           "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -14189,10 +14187,10 @@
         ]
       },
       "on": {
-        "hash": "20acfe6008b168ae8826cd5e2a60fad877ee58e48bc56b6af8ddc8d2b117d3e7",
+        "hash": "1300c3d12c8196cd9ec741f0596bb23b28d7f88b844c1ca68530cd158b9d1884",
         "n": 631,
         "texts": [
-          "1/14",
+          "1/8",
           "Back",
           "Compete",
           "Learn",
@@ -14202,9 +14200,9 @@
           "New here?",
           "Next",
           "Practice",
-          "Step 1 of 14",
+          "Step 1 of 8",
           "The typing test",
-          "This is the test, ready to type. It star",
+          "This is the test. Tap the words to open ",
           "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -14238,21 +14236,21 @@
     "onFile": "tour-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 39064,
-    "onSha": "1d44eedb236387a406ee08264de2b1e921db9a1705324c848785f7b104d3aedc"
+    "onBytes": 41792,
+    "onSha": "b984aefab5f16a95fed4e2ccf6e07af3cd7110857e3b9e839d9a75aaeba4c735"
   },
   "tour-phone-light": {
     "file": "tour-phone-light.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 40180,
-    "sha": "a8dde1ce011baccdcb7d5a2f6a8282fc88f78c0071631bbdebe01c074eb852a2",
+    "bytes": 43012,
+    "sha": "0b3053bdf832d63b815820f824fc141a97e6cdb7b11239959cd64d9695a681b6",
     "fp": {
       "off": {
-        "hash": "6f7bcede38c0c9d424223469adf095db668fa1d511ba522df9e0088737150f91",
+        "hash": "2801fdab7d8ab371acdf749f7ef7e0f050bd9cd494c6164c7be088d23c3d2977",
         "n": 627,
         "texts": [
-          "1/12",
+          "1/7",
           "Back",
           "Learn",
           "Leave",
@@ -14262,9 +14260,9 @@
           "Next",
           "Play",
           "Practice",
-          "Step 1 of 12",
+          "Step 1 of 7",
           "The typing test",
-          "This is the test, ready to type. It star",
+          "This is the test. Tap the words to open ",
           "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -14295,10 +14293,10 @@
         ]
       },
       "on": {
-        "hash": "c4f21ed539762fc2e800b6424d47b8ca66cfbc7bcb1f46ce29229df34a067ce2",
+        "hash": "7d810bb8fb36001ecba49b76d56cc618570fae12808666031bcce684b0b2abfa",
         "n": 631,
         "texts": [
-          "1/14",
+          "1/8",
           "Back",
           "Compete",
           "Learn",
@@ -14308,9 +14306,9 @@
           "New here?",
           "Next",
           "Practice",
-          "Step 1 of 14",
+          "Step 1 of 8",
           "The typing test",
-          "This is the test, ready to type. It star",
+          "This is the test. Tap the words to open ",
           "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -14344,8 +14342,8 @@
     "onFile": "tour-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 40574,
-    "onSha": "b5600aa52616033a667822b7902f6f3a1796169cdc99cde5f088f0c9678085bf"
+    "onBytes": 43406,
+    "onSha": "244d3fb4d0c18630eeb42050f88511b7cb054dfc8acf75225f56d0d290842692"
   },
   "training-computer-dark": {
     "file": "training-computer-dark.webp",
@@ -15041,7 +15039,7 @@
     "sha": "1b06cd4ec7ef1a02cf6c3cef4d25679761bc6d124217b182e6326488dfbf882c",
     "fp": {
       "off": {
-        "hash": "c828d9b2935b21f461d09ec51dfceed2c9e62750f05fbd1e8a34f5c2d72be23a",
+        "hash": "d52de40c96eb3115ce0f16d9653a0b40438b542f51b06606d23682292fa0768e",
         "n": 208,
         "texts": [
           "1,000 words",
@@ -15049,11 +15047,11 @@
           "10,000 words",
           "131 word lists",
           "18 lists",
-          "2,707 words",
+          "2,705 words",
           "20,000 words",
           "23 lists",
           "29 lists",
-          "480 words",
+          "476 words",
           "5,000 words",
           "50,000 words",
           "61 lists",
@@ -15107,7 +15105,7 @@
         ]
       },
       "on": {
-        "hash": "c828d9b2935b21f461d09ec51dfceed2c9e62750f05fbd1e8a34f5c2d72be23a",
+        "hash": "d52de40c96eb3115ce0f16d9653a0b40438b542f51b06606d23682292fa0768e",
         "n": 208,
         "texts": [
           "1,000 words",
@@ -15115,11 +15113,11 @@
           "10,000 words",
           "131 word lists",
           "18 lists",
-          "2,707 words",
+          "2,705 words",
           "20,000 words",
           "23 lists",
           "29 lists",
-          "480 words",
+          "476 words",
           "5,000 words",
           "50,000 words",
           "61 lists",
@@ -15182,7 +15180,7 @@
     "sha": "ead6f75cb5ca8c8b62de3c0086b453b9e5b697e408783a645482b10853eadfef",
     "fp": {
       "off": {
-        "hash": "1ae3ebab921ddfd387fa968ba3aadf6a96f4ac35aff1d888eb92c7711213618f",
+        "hash": "968763b1d579774aed830861cc96a83ead8bccb4ee2297a1c8314f26a157ef5d",
         "n": 208,
         "texts": [
           "1,000 words",
@@ -15190,11 +15188,11 @@
           "10,000 words",
           "131 word lists",
           "18 lists",
-          "2,707 words",
+          "2,705 words",
           "20,000 words",
           "23 lists",
           "29 lists",
-          "480 words",
+          "476 words",
           "5,000 words",
           "50,000 words",
           "61 lists",
@@ -15248,7 +15246,7 @@
         ]
       },
       "on": {
-        "hash": "1ae3ebab921ddfd387fa968ba3aadf6a96f4ac35aff1d888eb92c7711213618f",
+        "hash": "968763b1d579774aed830861cc96a83ead8bccb4ee2297a1c8314f26a157ef5d",
         "n": 208,
         "texts": [
           "1,000 words",
@@ -15256,11 +15254,11 @@
           "10,000 words",
           "131 word lists",
           "18 lists",
-          "2,707 words",
+          "2,705 words",
           "20,000 words",
           "23 lists",
           "29 lists",
-          "480 words",
+          "476 words",
           "5,000 words",
           "50,000 words",
           "61 lists",
@@ -15589,12 +15587,12 @@
     "file": "workbench-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 30526,
-    "sha": "0a1e6bf57aad277ef889a2eb3bbe876e8d7b6dcd5d611835f664e131607ffdd8",
+    "bytes": 30228,
+    "sha": "220c9718e1be621e6b4865815192014b165b745735937b79afd8ceff4cb84c87",
     "fp": {
       "off": {
-        "hash": "69177a11c77736440b344be1201a6fd2d84d647963bc62e033fb948ca1462f39",
-        "n": 241,
+        "hash": "da8083f024cf15938777645740d170b785e1b9fc50bba176537f471fd63b7ab1",
+        "n": 242,
         "texts": [
           "'",
           ",",
@@ -15613,21 +15611,22 @@
           "9",
           ";",
           "=",
+          "Board",
           "Everyday",
           "Everyday: Staggered form; linear switche",
           "Fn",
-          "Form",
           "Large",
           "Legends",
           "Linear, normal",
           "Medium",
           "Medium, center",
           "P",
+          "Plain",
           "Save a picture",
           "Settings",
           "Size",
           "Small",
-          "Staggered",
+          "Standard, 50 GuerillaCoin",
           "Switches",
           "Type here to try your keyboard",
           "Type on it",
@@ -15654,13 +15653,12 @@
           "n",
           "o",
           "p",
-          "q",
-          "r"
+          "q"
         ]
       },
       "on": {
-        "hash": "445611243601b0c0bc0af84802bb5e3599791df6b22b8b4e9e65c5c676cdefd9",
-        "n": 241,
+        "hash": "0bb31a33703d2d95950a69c455b2dd5179eb108a16ae9dbe2b9c17559776da51",
+        "n": 242,
         "texts": [
           "'",
           ",",
@@ -15679,21 +15677,22 @@
           "9",
           ";",
           "=",
+          "Board",
           "Everyday",
           "Everyday: Staggered form; linear switche",
           "Fn",
-          "Form",
           "Large",
           "Legends",
           "Linear, normal",
           "Medium",
           "Medium, center",
           "P",
+          "Plain",
           "Save a picture",
           "Settings",
           "Size",
           "Small",
-          "Staggered",
+          "Standard, 50 GuerillaCoin",
           "Switches",
           "Type here to try your keyboard",
           "Type on it",
@@ -15720,8 +15719,7 @@
           "n",
           "o",
           "p",
-          "q",
-          "r"
+          "q"
         ]
       }
     }
@@ -15730,12 +15728,12 @@
     "file": "workbench-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 32000,
-    "sha": "2272901c47c71e61417341bcd79e88aa9ec973d38df88ebe216435c0fea4c238",
+    "bytes": 31434,
+    "sha": "afea6d58b1e7e165de474b1bad64b23034c0dfc149bc8be133985de1d8c9f3ef",
     "fp": {
       "off": {
-        "hash": "55fcfd7dd09c201a86bd510cee9013e6b4755287939ef6bd9f7e470c90c10f43",
-        "n": 241,
+        "hash": "6c158a80def4cddd86f7a9ce961e9dde2dee85841800c71e3b26b2ff50ad1898",
+        "n": 242,
         "texts": [
           "'",
           ",",
@@ -15754,21 +15752,22 @@
           "9",
           ";",
           "=",
+          "Board",
           "Everyday",
           "Everyday: Staggered form; linear switche",
           "Fn",
-          "Form",
           "Large",
           "Legends",
           "Linear, normal",
           "Medium",
           "Medium, center",
           "P",
+          "Plain",
           "Save a picture",
           "Settings",
           "Size",
           "Small",
-          "Staggered",
+          "Standard, 50 GuerillaCoin",
           "Switches",
           "Type here to try your keyboard",
           "Type on it",
@@ -15795,13 +15794,12 @@
           "n",
           "o",
           "p",
-          "q",
-          "r"
+          "q"
         ]
       },
       "on": {
-        "hash": "9993949d6035e3009e2462f33a9c4af895541486796cb2dc7ca3f37cb850bfbf",
-        "n": 241,
+        "hash": "3f3664fb597d4f020cd65d1433ee7707e54f907a0b4c843d4dca10ba6dcd1235",
+        "n": 242,
         "texts": [
           "'",
           ",",
@@ -15820,21 +15818,22 @@
           "9",
           ";",
           "=",
+          "Board",
           "Everyday",
           "Everyday: Staggered form; linear switche",
           "Fn",
-          "Form",
           "Large",
           "Legends",
           "Linear, normal",
           "Medium",
           "Medium, center",
           "P",
+          "Plain",
           "Save a picture",
           "Settings",
           "Size",
           "Small",
-          "Staggered",
+          "Standard, 50 GuerillaCoin",
           "Switches",
           "Type here to try your keyboard",
           "Type on it",
@@ -15861,8 +15860,7 @@
           "n",
           "o",
           "p",
-          "q",
-          "r"
+          "q"
         ]
       }
     }

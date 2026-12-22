@@ -28,9 +28,10 @@
  *            not printable ASCII: accents, CJK, tab, newline)
  *   op 0x20-0x7E  that ASCII character, as itself
  *
- * `delta` is stored as round(ms / quantum), so a coarser quantum is
- * how the budget ladder buys space: it costs timing precision and
- * nothing else. Deltas are small, repeated and highly skewed, which is
+ * `delta` is the difference of two times since the start, each stored
+ * as round(ms / quantum), so a coarser quantum is how the budget ladder
+ * buys space: it costs timing precision and nothing else, and the whole
+ * is never more than half a quantum out. Deltas are small, repeated and highly skewed, which is
  * exactly what deflate is good at -- a 100-word run compresses to
  * roughly a third.
  *
@@ -167,6 +168,10 @@ export function encodeLog(keylog, options = {}) {
   const skips = entries.some((e) => e && e[0] === MARK_SKIP);
   const out = [skips ? VERSION_SKIPS : VERSION, quantum];
   pushVarint(out, entries.length);
+  /* What is rounded is the time since the start, not each gap on its
+     own (release 612c): at a coarser quantum the gaps' errors added up,
+     and the run played back faster or slower than it was typed. */
+  let at = 0, sent = 0;
   for (const entry of entries) {
     const ch = entry && entry[0];
     const delta = entry ? entry[1] : 0;
@@ -182,7 +187,10 @@ export function encodeLog(keylog, options = {}) {
       out.push(OP_UNICODE);
       pushVarint(out, cp);
     }
-    pushVarint(out, Math.round(Math.max(0, Number(delta) || 0) / quantum));
+    at += Math.max(0, Number(delta) || 0);
+    const upTo = Math.round(at / quantum);
+    pushVarint(out, upTo - sent);
+    sent = upTo;
   }
   return Uint8Array.from(out);
 }

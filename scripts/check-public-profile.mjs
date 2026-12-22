@@ -334,7 +334,7 @@ console.log("\n## A1. The build a profile carries (release K7)");
   const pb = await import(pathToFileURL(join(ROOT, "src/assets/js/keyboards/public-build.js")).href);
   const pt = await import(pathToFileURL(join(ROOT, "src/assets/js/keyboards/parts.js")).href);
   const prefs = { keyboard: { active: "b2", builds: [{ id: "b1", name: "Everyday", parts: [], settings: {} }, { id: "b2", name: "Sprint", parts: ["keyboard-caps-navy", "keyboard-case-silver", "keyboard-voice-deep"], settings: { feel: "clicky", form: "split" } }] } };
-  const got = pb.publicBuildOf(prefs, new Set(["keyboard-caps-navy", "keyboard-voice-deep"]), pt.partOf);
+  const got = pb.publicBuildOf(prefs.keyboard, new Set(["keyboard-caps-navy", "keyboard-voice-deep"]), pt.pieceOf);
   chk(JSON.stringify(got) === JSON.stringify({ name: "Sprint", settings: { form: "split", feel: "clicky" }, parts: ["keyboard-caps-navy", "keyboard-voice-deep"] }), "only the active build, with only the parts the person owns", JSON.stringify(got));
   chk(pb.publicBuildOf({}, new Set(), pt.partOf) === null, "a person who has made no build shows none");
   chk(pb.cleanPublicBuild({ name: "Typed by hand", settings: {}, parts: [] }, pt.partOf) === null, "a name that is not on the site's list is no build: nothing typed can show");
@@ -549,8 +549,9 @@ try {
      opens on, for the places in G3 (release 36). */
   const { periodOf } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked.js")).href);
   const insWeek = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
-    `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed) VALUES ('time-60', '${periodOf("week", Date.now())}', '${userId}', 88.5, 90.1, 98.2, 80, 60000, '${new Date().toISOString()}', NULL, 12345)`]);
-  chk(insWeek.status === 0, "and on this week's board", (insWeek.stderr || "").slice(-200));
+    `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed) VALUES ('time-60', '${periodOf("week", Date.now())}', '${userId}', 88.5, 90.1, 98.2, 80, 60000, '${new Date().toISOString()}', NULL, 12345);
+     INSERT INTO kept_ranks (user_id, rank_no, updated_at, proven_no) VALUES ('${userId}', 6, '${new Date().toISOString()}', 6) ON CONFLICT (user_id) DO UPDATE SET rank_no = 6, proven_no = 6`]);
+  chk(insWeek.status === 0, "and on this week's board, with the rank the account keeps", (insWeek.stderr || "").slice(-200));
   await sleep(300);
   const withV = await (await fetch(`${API}/u/${handle}`)).json();
   chk(withV.verified && withV.verified["time-60"] && withV.verified["time-60"].wpm === 88.5, "and the API reports it as verified", JSON.stringify(withV.verified));
@@ -576,7 +577,7 @@ try {
   console.log("\n## E. The page, as production serves it, to a visitor with no session");
   const fnOut = await runFunction(`/u/${handle}`);
   chk(fnOut.status === 200, "the Function answers 200", fnOut.status);
-  /* Level 13 published: Marksman, before the codename (ranks). */
+  /* Marksman, the rank the account keeps, before the codename (ranks). */
   chk(titleOf(fnOut.html) === `Marksman ${handle} on GuerillaType`, "the title is rewritten to the rank and codename", titleOf(fnOut.html));
   chk(metaContent(fnOut.html, "property", "og:title") === `Marksman ${handle} on GuerillaType` && /Level 13 on QWERTY \(US\) · 61\.20 wpm measured speed · 3-day streak · best 88\.50 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
     "the preview tags carry the numbers", metaContent(fnOut.html, "property", "og:description"));
@@ -1215,13 +1216,13 @@ try {
   console.log("\n## G5. The build on the page, and Play (release K7)");
   /* The owner has made a build, owns one of its two parts, and a made-up id
      rides in the list. Show my keyboard is on from the start. */
-  const BUILD = { id: "b1", name: "Evening", parts: ["keyboard-caps-olive", "keyboard-case-walnut", "keyboard-nothing"], settings: { feel: "tactile", light: { mode: "press" }, legend: { size: "large" } } };
+  const BUILD = { id: "b1", name: "Evening", parts: ["keyboard-caps-olive", "keyboard-form-75", "keyboard-case-walnut", "keyboard-nothing"], settings: { feel: "tactile", light: { mode: "press" }, legend: { size: "large" } } };
   await page.goto(B + "/stats/", { waitUntil: "load" });
   await page.waitForTimeout(1200);
   await page.evaluate(([b]) => {
     const ps = JSON.parse(localStorage.getItem("tt:profiles"));
     ps[0].preferences = { ...(ps[0].preferences || {}), keyboard: { active: b.id, builds: [b] } };
-    ps[0].depot = { ...(ps[0].depot || {}), bought: { ...((ps[0].depot || {}).bought || {}), "keyboard-caps-olive": { at: "2026-11-01T00:00:00.000Z" } } };
+    ps[0].depot = { ...(ps[0].depot || {}), bought: { ...((ps[0].depot || {}).bought || {}), "keyboard-caps-olive": { at: "2026-11-01T00:00:00.000Z" }, "keyboard-form-75": { at: "2026-11-01T00:00:00.000Z" } } };
     localStorage.setItem("tt:profiles", JSON.stringify(ps));
   }, [BUILD]);
   const [buildPut] = await Promise.all([
@@ -1231,9 +1232,9 @@ try {
   chk(buildPut.status() === 200, "a build made after the page was published republishes it", buildPut.status());
   await sleep(800);
   const withB = await (await fetch(`${API}/u/${handle}`)).json();
-  const wantBuild = { name: "Evening", settings: { feel: "tactile", light: { mode: "press" }, legend: { size: "large" } }, parts: ["keyboard-caps-olive"] };
+  const wantBuild = { name: "Evening", settings: { feel: "tactile", light: { mode: "press" }, legend: { size: "large" } }, parts: ["keyboard-caps-olive", "keyboard-form-75"] };
   const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
-  chk(canon(withB.summary.build) === canon(wantBuild), "the public summary carries the active build: its name, its choices and the parts it wears that the owner owns", JSON.stringify(withB.summary.build));
+  chk(canon(withB.summary.build) === canon(wantBuild), "the public summary carries the active build: its name, its choices, and its board and the parts it wears that the owner owns", JSON.stringify(withB.summary.build));
   chk(JSON.stringify(withB.summary.build).length < 1024, "well under 1 KB", JSON.stringify(withB.summary.build).length);
 
   /* A visitor, with the verified run given a proof, and the proof answered
@@ -1267,7 +1268,7 @@ try {
     const host = document.getElementById("tt-live-keyboard");
     const sec = document.getElementById("u-build");
     return {
-      shown: !sec.hidden, heading: document.getElementById("u-build-h").textContent, name: document.getElementById("u-build-name").textContent,
+      shown: !sec.hidden, heading: document.getElementById("u-build-h").textContent, name: document.getElementById("u-build-name").textContent, what: document.getElementById("u-build-what").textContent, sections: [...document.querySelectorAll('[data-u-part="keyboard"]')].filter((x) => !x.hidden).length,
       keys: document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key").length, feel: host.dataset.feel, legend: host.dataset.legendSize, skin: host.getAttribute("data-skin") || "",
       still: host.hasAttribute("data-still"), light: host.dataset.light,
       label: document.getElementById("u-build-fig").getAttribute("aria-label"),
@@ -1276,7 +1277,7 @@ try {
       typedHidden: document.getElementById("u-build-typed").hidden,
     };
   });
-  chk(built.shown && built.heading === "Workbench" && built.name === "Evening", "the build shows under a heading, with its name", JSON.stringify(seen));
+  chk(built.shown && built.heading === "Keyboard" && built.sections === 1 && built.name === "Evening" && built.what === "75 percent board, olive and sand keycaps.", "the keyboard is one section, with the build's name and what it is made of", JSON.stringify(built));
   chk(built.keys > 40 && built.feel === "tactile" && built.legend === "large" && /olive/.test(built.skin) && built.light === "press", "drawn as the owner built it: the keys, the feel, big legends, the olive caps they own and the light they chose", JSON.stringify(seen));
   chk(built.still, "in a still frame, until Play");
   /* The colors, the flag and the figures as drawn (the profile's repairs, December 22, 2026). The page once lacked

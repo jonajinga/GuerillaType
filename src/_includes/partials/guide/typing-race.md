@@ -21,7 +21,7 @@ Choose a ghost and press **Start**. After the countdown the ghost starts, and yo
 
 ### How Typing Race is scored
 
-Your score is your speed over the whole race, in whole wpm, so the time before your first key counts against you. Only a win sets a best. A lost race sets none, but it is still saved when it had enough right keys.
+Your score is your speed over the whole race, so the time before your first key counts against you. The last screen shows it exactly, and your best is kept in whole wpm. Only a win sets a best. A lost race sets none, but it is still saved when it had enough right keys.
 
 ### The modes of Typing Race
 

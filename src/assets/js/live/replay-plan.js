@@ -17,6 +17,7 @@ import { FLAG_WPM } from "../engine/limits.js";
 import { nobodyLeads } from "../engine/places.js";
 /* For the watching view, which reaches the engine's folder only through here. */
 export { nobodyLeads };
+import { exactTime, tenthTime } from "../util/exact-time.js";
 
 /* A log played to the end: { times, cursors, wrong, end }, or null when it
    cannot be read or does not reach the end of the text (the racer then
@@ -83,7 +84,7 @@ export function standings(racers, t, total) {
   const over = t >= total;
   if (over) {
     return [...racers].sort((a, b) => a.place - b.place).map((r) => ({
-      n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: r.you, rec: !!r.rec, wpm: r.wpm, i: r.length || 0,
+      n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: r.you, rec: !!r.rec, wpm: r.wpm, ms: r.ms, tied: !!r.tied, i: r.length || 0,
       gone: false, fin: r.tl ? r.tl.end : 0, place: r.place, final: true,
     }));
   }
@@ -124,6 +125,13 @@ export const clockLine = (t, total) => {
   const f = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   return `${f(now)} / ${f(all)}`;
 };
+/* The replay's own clock: tenths while it plays, which is all an eye can
+   follow, and the exact time when it rests. `end` is the slowest racer's
+   time as the service keeps it, which is what the list says too. */
+export const replayClock = (t, total, playing, end = total) =>
+  `${t >= total ? exactTime(end) : playing ? tenthTime(t) : exactTime(t)} / ${exactTime(end)}`;
+/* The slowest time among the racers the replay plays, or the clock's length. */
+export const endOf = (racers, total) => racers.reduce((m, r) => (r.tl ? Math.max(m, Math.round(Number(r.ms) || 0)) : m), 0) || total;
 /* "9 seconds of 17", for a screen reader. */
 export const clockWords = (t, total) => {
   const all = Math.max(1, Math.ceil(total / 1000));

@@ -1344,6 +1344,68 @@
    "id": "Q108899092",
    "label": "Kleeblattschaedel",
    "why": "not a human disease in English, or a trade name or an untidy label"
+  },
+  {
+   "id": "Q179630",
+   "label": "syndrome",
+   "why": "not a disease, or not fit for a classroom"
+  },
+  {
+   "id": "Q1035226",
+   "label": "Caput medusae",
+   "why": "not a disease, or not fit for a classroom"
+  },
+  {
+   "id": "Q98483463",
+   "label": "Highlander Syndrome",
+   "why": "not a disease, or not fit for a classroom"
+  },
+  {
+   "id": "Q141756607",
+   "label": "transvestic disorder",
+   "why": "not a disease, or not fit for a classroom"
+  },
+  {
+   "id": "Q387082",
+   "label": "Ataxia-Telangiectasia",
+   "why": "misspelled, or not Spanish",
+   "lang": "es"
+  },
+  {
+   "id": "Q7937231",
+   "label": "Vitreoretinopathy",
+   "why": "misspelled, or not Spanish",
+   "lang": "es"
+  },
+  {
+   "id": "Q5958765",
+   "label": "Hochempfindlichkeit",
+   "why": "not of the theme, or not its name",
+   "lang": "de"
+  },
+  {
+   "id": "Q29982021",
+   "label": "Bauchglatze",
+   "why": "not of the theme, or not its name",
+   "lang": "de"
+  },
+  {
+   "id": "Q474994",
+   "label": "axenfeld rieger",
+   "why": "misspelled, or not of the theme",
+   "lang": "es"
+  },
+  {
+   "id": "Q975705",
+   "label": "Enfermedad de Menetrier",
+   "why": "misspelled, or not of the theme",
+   "lang": "es"
+  },
+  {
+   "id": "Q17141939",
+   "label": "Hereditäre Neuralgische Amyotrophie",
+   "why": "misspelled, or not of the theme",
+   "lang": "de"
   }
  ],
  "medicines": [
@@ -2161,6 +2223,58 @@
    "id": "Q1047468",
    "label": "chlorobutanol",
    "why": "not a medicine"
+  },
+  {
+   "id": "Q409978",
+   "label": "Rescinnamina",
+   "why": "misspelled, or not Spanish",
+   "lang": "es"
+  },
+  {
+   "id": "Q411377",
+   "label": "linezolida",
+   "why": "misspelled, or not Spanish",
+   "lang": "es"
+  },
+  {
+   "id": "Q27078867",
+   "label": "latanoprost acid",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q75163056",
+   "label": "rac-miconazole",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q2313471",
+   "label": "Dicloxacilinas",
+   "why": "misspelled, or not of the theme",
+   "lang": "es"
+  },
+  {
+   "id": "Q409981",
+   "label": "metaraminol",
+   "why": "misspelled, or not of the theme",
+   "lang": "fr"
+  },
+  {
+   "id": "Q416507",
+   "label": "thiotepa",
+   "why": "misspelled, or not of the theme",
+   "lang": "fr"
+  },
+  {
+   "id": "Q419944",
+   "label": "moxon",
+   "why": "misspelled, or not of the theme",
+   "lang": "fr"
+  },
+  {
+   "id": "Q27084209",
+   "label": "melagatran",
+   "why": "misspelled, or not of the theme",
+   "lang": "fr"
   }
  ],
  "medical-procedures": [
@@ -3018,6 +3132,12 @@
    "id": "Q6742920",
    "label": "male chest reconstruction",
    "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q1062210",
+   "label": "Lamaze",
+   "why": "not of the theme, or not its name",
+   "lang": "de"
   }
  ],
  "medical-instruments": [
@@ -4210,6 +4330,26 @@
    "id": "Q2278297",
    "label": "artificial womb",
    "why": "not an instrument"
+  },
+  {
+   "id": "Q3040056",
+   "label": "dental material",
+   "why": "not an instrument, or not its name"
+  },
+  {
+   "id": "Q5788009",
+   "label": "Braille keyboard",
+   "why": "not an instrument, or not its name"
+  },
+  {
+   "id": "Q30892284",
+   "label": "Implant for paralyzed limbs",
+   "why": "not an instrument, or not its name"
+  },
+  {
+   "id": "Q44580140",
+   "label": "drain device",
+   "why": "not an instrument, or not its name"
   }
  ],
  "symptoms": [
@@ -4822,6 +4962,108 @@
    "id": "Q4419855",
    "label": "collar of stokes",
    "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q18767",
+   "label": "primary progressive aphasia",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q83030",
+   "label": "dementia",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q177190",
+   "label": "sleep disorder",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q372236",
+   "label": "acephalgic migraine",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q470427",
+   "label": "refractive error",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q594660",
+   "label": "aortic dissection",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q616003",
+   "label": "aortic aneurysm",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q673083",
+   "label": "gingivitis",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q735652",
+   "label": "mitral valve prolapse",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q847583",
+   "label": "cardiomyopathy",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q1282114",
+   "label": "speech disorder",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q1963588",
+   "label": "hematopoietic system disease",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q3799243",
+   "label": "pulmonary valve insufficiency",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q5104989",
+   "label": "chorditis",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q64513386",
+   "label": "bulimia nervosa",
+   "why": "a disease, kept in that list"
+  },
+  {
+   "id": "Q5958765",
+   "label": "Hochempfindlichkeit",
+   "why": "not of the theme, or not its name",
+   "lang": "de"
+  },
+  {
+   "id": "Q107215484",
+   "label": "Raketen-Zeichen",
+   "why": "not of the theme, or not its name",
+   "lang": "de"
+  },
+  {
+   "id": "Q4215775",
+   "label": "metal poisoning",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q7074721",
+   "label": "Ober's test",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q7903697",
+   "label": "uveoparotitis",
+   "why": "misspelled, or not of the theme"
   }
  ],
  "medical-specialties": [
@@ -5004,6 +5246,11 @@
    "id": "Q3510806",
    "label": "symptomatology",
    "why": "not a specialty of medicine"
+  },
+  {
+   "id": "Q43387060",
+   "label": "psychiatric semiology",
+   "why": "a subject of study, not a specialty"
   }
  ],
  "anatomy": [
@@ -6376,6 +6623,193 @@
    "id": "Q2044369",
    "label": "intergluteal cleft",
    "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q37748",
+   "label": "chromosome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q42244",
+   "label": "ribosome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q45948",
+   "label": "organelle",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q61333",
+   "label": "X chromosome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q83181",
+   "label": "Golgi apparatus",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q83330",
+   "label": "lysosome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q138639",
+   "label": "peroxisome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q180951",
+   "label": "chromatin",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q186380",
+   "label": "autosome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q189933",
+   "label": "microtubule",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q190769",
+   "label": "centrosome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q202771",
+   "label": "Y chromosome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q271794",
+   "label": "nucleosome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q329638",
+   "label": "actin filament",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q421987",
+   "label": "intermediate filament",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q837783",
+   "label": "heterochromatin",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q846957",
+   "label": "desmosome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q901955",
+   "label": "phagosome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q910324",
+   "label": "euchromatin",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q962115",
+   "label": "neurofilament",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q1065756",
+   "label": "melanosome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q1604780",
+   "label": "hemidesmosome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q2602751",
+   "label": "dorsal",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q3429717",
+   "label": "ventral",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q6947920",
+   "label": "myofilament",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q21234507",
+   "label": "mitochondrial ribosome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q21972314",
+   "label": "mitochondrial respirasome",
+   "why": "a part of a cell, or no structure of the body"
+  },
+  {
+   "id": "Q9606",
+   "label": "médula espinala",
+   "why": "misspelled, or not Spanish",
+   "lang": "es"
+  },
+  {
+   "id": "Q2070480",
+   "label": "Lemmnisco medial",
+   "why": "misspelled, or not Spanish",
+   "lang": "es"
+  },
+  {
+   "id": "Q2915470",
+   "label": "sinus",
+   "why": "misspelled, or not Spanish",
+   "lang": "es"
+  },
+  {
+   "id": "Q1867507",
+   "label": "вентральный",
+   "why": "an adjective, not a structure",
+   "lang": "ru"
+  },
+  {
+   "id": "Q407976",
+   "label": "proteoglycan",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q12046616",
+   "label": "musculus gluteus superficialis",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q677253",
+   "label": "colon signoide",
+   "why": "misspelled, or not of the theme",
+   "lang": "es"
+  },
+  {
+   "id": "Q928150",
+   "label": "Platter Knochen",
+   "why": "misspelled, or not of the theme",
+   "lang": "de"
+  },
+  {
+   "id": "Q1978117",
+   "label": "Nervus saphenush",
+   "why": "misspelled, or not of the theme",
+   "lang": "de"
   }
  ],
  "muscles": [
@@ -6453,6 +6887,21 @@
    "id": "Q126107378",
    "label": "rotator",
    "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q1414096",
+   "label": "muscle spindle",
+   "why": "a receptor, not a muscle"
+  },
+  {
+   "id": "Q3328354",
+   "label": "set of rhomboids",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q12046616",
+   "label": "musculus gluteus superficialis",
+   "why": "misspelled, or not of the theme"
   }
  ],
  "bones": [
@@ -6545,6 +6994,12 @@
    "id": "Q104420412",
    "label": "beef bones",
    "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q928150",
+   "label": "Platter Knochen",
+   "why": "misspelled, or not of the theme",
+   "lang": "de"
   }
  ],
  "cell-types": [
@@ -6682,6 +7137,12 @@
    "id": "Q122169174",
    "label": "bulbourethral gland cell",
    "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q1363810",
+   "label": "Glóbulos rojos empacados",
+   "why": "misspelled, or not Spanish",
+   "lang": "es"
   }
  ],
  "enzymes": [
@@ -6799,6 +7260,24 @@
    "id": "Q12646483",
    "label": "Spermosin",
    "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q412902",
+   "label": "glucoproteina p",
+   "why": "misspelled, or not Spanish",
+   "lang": "es"
+  },
+  {
+   "id": "Q9113936",
+   "label": "Molibdopterin molbdotransferasa",
+   "why": "misspelled, or not of the theme",
+   "lang": "es"
+  },
+  {
+   "id": "Q425812",
+   "label": "Transkriptionsfaktor IIB",
+   "why": "misspelled, or not of the theme",
+   "lang": "de"
   }
  ],
  "rocks": [
