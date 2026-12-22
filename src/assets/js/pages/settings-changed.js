@@ -70,7 +70,7 @@ function valueOf(what, state) {
   return names[v] || (what === "set-language" ? themedName(v) : "");
 }
 
-const FRACTIONS = new Set(["soundVolume", "bgVolume", "keyboardSize", "speechRate", "speechVolume"]);
+const FRACTIONS = new Set(["soundVolume", "gameSoundVolume", "bgVolume", "keyboardSize", "speechRate", "speechVolume"]);
 /* What a group's page marks as changed, for the settings the command
    line cannot read (a slider, a number, a color). */
 function otherChanged(row) {

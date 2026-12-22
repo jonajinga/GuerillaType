@@ -1790,6 +1790,10 @@ function mergeGameStats(a, b) {
     if (x.bestCount != null || y.bestCount != null) e.bestCount = max(x.bestCount, y.bestCount);
     if (x.wins != null || y.wins != null) e.wins = max(x.wins, y.wins);
     if (x.bestAcc != null || y.bestAcc != null) e.bestAcc = max(x.bestAcc, y.bestAcc);
+    /* The highest pace won (games/pace.js). */
+    if (x.topPace != null || y.topPace != null) e.topPace = max(x.topPace, y.topPace);
+    /* And the rounds won at a hard pace. */
+    if (x.hardWins != null || y.hardWins != null) e.hardWins = max(x.hardWins, y.hardWins);
     const lp = laterStr(x.lastPlayedAt, y.lastPlayedAt);
     if (lp) e.lastPlayedAt = lp; else delete e.lastPlayedAt;
     byMode[m] = e;
