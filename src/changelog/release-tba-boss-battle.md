@@ -1,7 +1,7 @@
 ---
 release: tba
 date: 2026-12-22
-order: 647
+order: 649
 title: "Boss Battle, rebuilt"
 labels: [games]
 ---
@@ -10,3 +10,6 @@ labels: [games]
 - New: One at a time is Boss Battle with no clock and no hearts. Every word waits for you, and it can be played with a screen reader.
 - Better: The bosses are drawn fresh, and you can see when each is about to strike.
 - Better: After your first win the bosses come in a new order each round. Bests from Normal and Hard are kept in Stats, under Retired.
+{% if site.accounts.enabled -%}
+- New: Boss Battle has one leaderboard, for Battle, and it starts afresh, since old and new scores cannot be compared.
+{% endif -%}

@@ -70,7 +70,7 @@ export const LINE_KEYS = 4.5;        // how long the counter's line lasts
 /* What a guard allows beyond seeing, choosing and its own keys, in keys.
    It grows with the pace, since a slip of attention costs a quick
    typist more keys than a slow one. Found by measuring. */
-export const spareKeys = (pace) => 0.025 * pace - 0.35;
+export const spareKeys = (pace) => 0.0275 * pace - 0.4;
 
 /* The times of a round at a pace. */
 export function times(pace) {
@@ -85,9 +85,11 @@ export function times(pace) {
 }
 
 export const mult = (combo) => 1 + Math.min(combo, COMBO_MOST) / 10;
-/* A letter's damage: the same typing effort does the same harm at every
-   pace, which is also what lets a slow and a quick player share a boss. */
-export const letterWorth = (pace) => 50 / pace;
+/* A letter's damage: the same effort does the same harm at every pace,
+   which is also what lets a slow and a quick player share a boss. The
+   effort is a word's: its keys, and the moment to take the word in. */
+const wordMs = (pace) => 5 * keyMs(pace) + Math.max(keyMs(pace), seeMs(pace) * 0.6);
+export const letterWorth = (pace) => wordMs(pace) / wordMs(50);
 /* A harder pace pays in proportion. */
 export const paceWeight = (pace) => pace / 50;
 
@@ -109,12 +111,18 @@ export function bossOrder(rand, shuffled) {
      order      from bossOrder
      capitals   may The Stuck Shift ask for a word all in capitals
      calm       One at a time
-     on         (name, detail) => what happened, as it happens */
-export function makeBattle({ pace, rand, word, guard, sentences, same = (a, b) => a === b, order = [0, 1, 2, 3, 4], capitals = true, calm = false, on = () => {} }) {
+     on         (name, detail) => what happened, as it happens
+     raid       a seat in a raid (games/raid-rules.js): { strikes }, where
+                strikes(boss, i) is the ms from the fight's start to its
+                strike i. The room holds the boss's health, who is down
+                and what falls when; this seat's words, choices and
+                combo are its own. The room's word comes in by health(),
+                hearts(), stagger(), fall() and next(). */
+export function makeBattle({ raid = null, pace, rand, word, guard, sentences, same = (a, b) => a === b, order = [0, 1, 2, 3, 4], capitals = true, calm = false, on = () => {} }) {
   const T = times(pace), worth = letterWorth(pace);
   const s = {
     t: 0, phase: "arrive", left: ARRIVE_MS, at: 0,
-    hearts: calm ? 0 : HEARTS, hp: 0, hpMax: 1,
+    hearts: calm ? 0 : HEARTS, hp: 0, hpMax: 1, strikeNo: 0, safe: false,
     clock: 0, span: 1, wind: false, windMs: 0, guardLen: 0, winding: 0, stagger: 0, grow: 0,
     word: "", typed: 0, next: "", clean: true,
     guard: "", guarded: 0, target: "word",
@@ -150,6 +158,14 @@ export function makeBattle({ pace, rand, word, guard, sentences, same = (a, b) =
   /* ---- a boss ---- */
   /* The next wind-up lasts as long as its guard word asks for. */
   function ready() {
+    if (raid) {
+      const [a, b] = guardLengths(pace);
+      s.guardLen = a + Math.floor(rand() * (b - a + 1));
+      s.windMs = T.wind(s.guardLen);
+      s.span = raid.strikes(order[s.at], s.strikeNo);
+      s.quiet = Math.max(0, s.span - s.windMs);
+      return;
+    }
     const [a, b] = guardLengths(pace);
     s.guardLen = a + Math.floor(rand() * (b - a + 1));
     s.windMs = T.wind(s.guardLen);
@@ -170,6 +186,7 @@ export function makeBattle({ pace, rand, word, guard, sentences, same = (a, b) =
       s.hpMax = b.health;
       s.quiet = T.rest(b);
     }
+    s.strikeNo = 0; s.safe = false;
     ready();
     s.hp = s.hpMax;
     on("arrive", { boss: b, line: calm && b.calm ? b.calm : b.rule });
@@ -177,6 +194,12 @@ export function makeBattle({ pace, rand, word, guard, sentences, same = (a, b) =
   /* The clock after a strike met or landed: from nothing, or for The
      Deadline back by one rest, since its bar is long. */
   function rewind() {
+    if (raid) {
+      /* The clock is everyone's, and runs on: this seat is safe until the
+         strike has passed. */
+      s.wind = false; s.winding = 0; s.guard = ""; s.guarded = 0; s.target = "word"; s.idle = 0;
+      return;
+    }
     ready();
     s.wind = false; s.winding = 0; s.guard = ""; s.guarded = 0; s.target = "word"; s.since = 0; s.idle = 0;
     s.clock = is("dead") ? Math.max(0, s.quiet - T.rest(boss())) : 0;
@@ -190,16 +213,27 @@ export function makeBattle({ pace, rand, word, guard, sentences, same = (a, b) =
     s.guarded = 0;
     on("wind", { guard: s.guard, word: s.word, ms: s.windMs, line: T.line });
   }
-  function stagger() { rewind(); s.stagger = STAGGER_MS; on("stagger"); }
+  function stagger() {
+    rewind();
+    if (raid) { s.safe = true; return; }
+    s.stagger = STAGGER_MS;
+    on("stagger");
+  }
   function loseHeart(why) {
     s.hearts--; s.combo = 0; s.strikes++;
     if (why === "pause") s.pauses++;
     s.lost.push({ boss: boss().id, why, length: [...s.word].length });
-    if (s.hearts <= 0) { s.phase = "over"; s.over = "lost"; }
+    if (s.hearts <= 0 && !raid) { s.phase = "over"; s.over = "lost"; }
     on("strike", { why, hearts: s.hearts });
     if (s.over) on("over", { won: false });
   }
   function hurt(points, counter) {
+    if (raid) {
+      s.dealt += points;
+      s.hp = Math.max(0, s.hp - points);
+      on("hit", { points, counter, combo: s.combo, staggered: s.stagger > 0 });
+      return false;
+    }
     const d = Math.min(points, s.hp);
     s.hp -= d; s.dealt += d;
     s.grow = Math.max(0, s.grow - 0.5);
@@ -222,11 +256,14 @@ export function makeBattle({ pace, rand, word, guard, sentences, same = (a, b) =
     const by = spoiled ? 0 : counter ? COUNTER : s.stagger > 0 ? STAGGER : 1;
     /* The Deadline's health is its sentences, so a combo adds nothing. */
     const points = n * worth * by * (is("dead") ? 1 : mult(s.combo));
+    if (counter && raid) s.safe = true;
     if (calm && s.wind) rewind(); else if (counter) rewind();
     s.since++;
     if (is("dead")) { s.place++; if (s.place >= s.lines[s.line].length) { s.place = 0; s.line++; } }
     if (spoiled) on("spoiled");
-    const down = hurt(is("dead") && !lineWord(0) ? s.hp : points, counter);
+    /* A raid's Deadline has more sentences for as long as it stands. */
+    if (raid && is("dead") && !lineWord(0)) { s.lines = sentences(60).map((x) => x.split(" ")); s.line = 0; s.place = 0; }
+    const down = hurt(is("dead") && !raid && !lineWord(0) ? s.hp : points, counter);
     /* With no clock, a stagger lasts for one word. */
     if (calm) s.stagger = 0;
     if (!down) { deal(); if (calm && !s.wind && s.since >= CALM_WORDS) windUp(); }
@@ -238,7 +275,7 @@ export function makeBattle({ pace, rand, word, guard, sentences, same = (a, b) =
     boss,
     /* One key: "ok", "done" (a word is finished), "bad", or "ignore". */
     key(ch) {
-      if (!fighting() || !s.word) return "ignore";
+      if (!fighting() || !s.word || (raid && s.hearts <= 0)) return "ignore";
       s.idle = 0;
       const letters = [...s.word];
       if (ch === " " && !s.typed && !s.guarded) return "ignore";
@@ -276,7 +313,7 @@ export function makeBattle({ pace, rand, word, guard, sentences, same = (a, b) =
       s.t += dt;
       if (s.phase !== "fight") {
         s.left -= dt;
-        if (s.left > 0) return;
+        if (s.left > 0 || (raid && s.phase === "fall")) return;
         if (s.phase === "arrive") { s.phase = "fight"; on("fight"); deal(); return; }
         if (s.at === order.length - 1) { s.phase = "over"; s.over = "won"; on("over", { won: true }); return; }
         s.at++;
@@ -286,10 +323,18 @@ export function makeBattle({ pace, rand, word, guard, sentences, same = (a, b) =
       if (calm) return;
       if (s.stagger > 0) s.stagger = Math.max(0, s.stagger - dt);
       s.clock += dt;
-      if (s.wind) s.winding += dt;
+      if (raid) {
+        if (s.wind) s.winding += dt;
+        else if (!s.safe && s.hearts > 0 && s.clock >= s.quiet) windUp();
+        if (s.clock >= s.span) {
+          const hit = !s.safe && s.hearts > 0;
+          rewind(); s.safe = false; s.strikeNo++; ready();
+          if (hit) loseHeart("strike");
+        }
+      } else if (s.wind) s.winding += dt;
       else if (s.clock >= s.quiet) windUp();
-      if (s.wind && s.clock >= s.span) { rewind(); loseHeart("strike"); if (s.over) return; }
-      if (is("slow") && !s.wind) {
+      if (!raid && s.wind && s.clock >= s.span) { rewind(); loseHeart("strike"); if (s.over) return; }
+      if (is("slow") && !s.wind && s.hearts > 0) {
         if (s.t - s.reading > GRACE_MS) s.idle += dt;
         if (s.idle > T.patience) { s.idle = 0; loseHeart("pause"); if (s.over) return; }
       }
@@ -298,6 +343,12 @@ export function makeBattle({ pace, rand, word, guard, sentences, same = (a, b) =
         if (s.bite >= T.bite) { s.bite = 0; const eats = s.typed >= BITE_FROM; if (eats) s.typed -= BITE; on("bite", { eats }); }
       }
     },
+    /* The room's word, in a raid. */
+    health(hp, max) { s.hp = hp; if (max) s.hpMax = max; },
+    hearts(n) { const was = s.hearts; s.hearts = n; if (was <= 0 && n > 0) { s.typed = 0; s.idle = 0; s.target = "word"; if (fighting() && !s.word) deal(); } },
+    stagger() { s.stagger = STAGGER_MS; on("stagger"); },
+    fall() { if (s.phase === "fall") return; s.beaten++; Object.assign(s, { phase: "fall", left: FALL_MS, wind: false, guard: "", word: "", next: "", typed: 0 }); on("beaten", { boss: boss(), last: s.at === order.length - 1 }); },
+    next() { s.at++; arrive(); },
     /* 10 a point of a boss's health, 250 a counter, 50 a guard, 500 a
        heart, 20 a second under three minutes, times the pace. Health
        won back is not paid twice. */
