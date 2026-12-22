@@ -1,7 +1,7 @@
 ---
 release: tba
 date: 2026-12-22
-order: 709
+order: 723
 title: "The record, in Typing Race"
 labels: [games]
 accounts: true
