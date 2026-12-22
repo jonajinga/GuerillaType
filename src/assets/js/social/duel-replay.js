@@ -16,7 +16,8 @@
 
    With the replay comes the chart of the two runs, word by word (release
    RR8; viz/race-chart.js), open under the button: it follows the replay,
-   and a press on a word takes an open replay there. */
+   and a press on a word takes an open replay there. "duel-chart" on `box`
+   says it is drawn, so the list above wears the lines' marks. */
 
 import { speedText, speedUnit } from "../util/speed-unit.js";
 
@@ -61,6 +62,7 @@ export async function offerDuelReplay(box, load, { id = "duel-replay" } = {}) {
     chart = createRaceChart({ id: `${id}-chart`, story, onWord: (w) => { if (view) view.seek(race.timeOf(story, w)); } });
     chartHost.replaceChildren(chart.el);
     chart.redraw();
+    box.dispatchEvent(new Event("duel-chart"));
   })().catch(() => {});
   const close = () => {
     if (view) { view.destroy(); view = null; }

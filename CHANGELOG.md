@@ -19,7 +19,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release RR8: the chart on a duel (number to come) (2026-12-22)
 
-- `social/duel-replay.js` draws the race's chart of a duel's two runs under Watch the replay, from the answer it already asks for, so no new request. It follows the replay, and a press on a word moves an open one.
+- `social/duel-replay.js` draws the race's chart of a duel's two runs under Watch the replay, from the answer it already asks for, so no new request. It follows the replay, and a press on a word moves an open one. The list above then wears the lines' marks (`duel-chart` on the box, `pages/duel-run.js`), since a phone's chart names no line.
 - A camp's race has no chart: it keeps no keystrokes (migration 0022), and the plan now says so.
 
 ## Release 661: Race now without an account (number to come) (2026-12-22)

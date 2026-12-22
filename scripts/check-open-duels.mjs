@@ -342,6 +342,7 @@ console.log("\n## M. Duels, one page (the source; release 417, D6)");
     && /duelReplay\(d, box, loadApi\)/.test(runPage) && /openReplay\(d, box, loadApi\)/.test(runPage) && /Watch the replay/.test(read("src/assets/js/social/duel-replay.js")),
     "a duel's page offers Watch the replay with the live replay's own view");
   chk(/createRaceChart\(\{ id: `\$\{id\}-chart`, story/.test(read("src/assets/js/social/duel-replay.js")) && /story\.racers\.length < 2\) return/.test(read("src/assets/js/social/duel-replay.js")), "and the race's own chart of the two runs, only when both can be drawn (RR8)");
+  chk(/chart\.redraw\(\);\n    box\.dispatchEvent\(new Event\("duel-chart"\)\)/.test(read("src/assets/js/social/duel-replay.js")) && /addEventListener\("duel-chart"/.test(read("src/assets/js/pages/duel-run.js")) && /mark: r\.you \? 0 : 1/.test(read("src/assets/js/pages/duel-run.js")), "and the list above it wears the lines' marks, the only key to them on a phone");
   chk(/Watch the duel of \$\{dateText\(x\.at\)\}/.test(sheet) && /glist__chevron/.test(sheet), "the sheet names each link row for what it opens");
 }
 
