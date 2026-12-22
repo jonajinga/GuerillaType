@@ -568,6 +568,8 @@ await p.waitForTimeout(400);
 await setPrefs(p, { showVirtualKeyboard: true });
 await p.goto(BASE + "/practice/");
 await p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 0, null, { timeout: 15000 });
+/* the keycaps are drawn a moment after the text: waited for, then read */
+await p.waitForFunction(() => { const h = document.getElementById("tt-live-keyboard"); return h && h.hasAttribute("data-skin") && h.querySelector(".live-kb__artisan"); }, null, { timeout: 10000 }).catch(() => {});
 await p.waitForTimeout(500);
 const under3 = await p.evaluate(() => { const h = document.getElementById("tt-live-keyboard"); return { hidden: h.hidden, profile: h.dataset.profile, skin: h.getAttribute("data-skin"), artisan: !!h.querySelector(".live-kb__artisan"), artisanKey: h.querySelector('[data-code="Backquote"]') && h.querySelector('[data-code="Backquote"]').getAttribute("data-artisan"), kept: JSON.parse(localStorage.getItem("tt:kb-skin") || "null") }; });
 chk(!under3.hidden && under3.profile === "sculpted" && /walnut/.test(under3.skin || "") && under3.artisanKey === "gorilla" && under3.kept && under3.kept.v === 3 && under3.kept.artisan === "gorilla", "M. the typing page wears the build's keycaps, case, artisan key and profile, and keeps the skin for the first paint", JSON.stringify(under3));
