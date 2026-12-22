@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release tba: Typing Race, three lines on a phone and the race drawn (2026-12-22)
+
+G8 of plans/games.md.
+
+- Under 480 px the tape's cells are laid as lines of whole words, three in view, the one being typed in the middle (linesOf in games/race-look.js). It showed 17 characters ahead of the cursor; now it shows the rest of the line and all of the next. A stage too short for three lines keeps the tape.
+- The end card draws the race: your place and the ghost's against the time, with how far apart you were at the end, in the place of the shell's strip of speeds (chase, in the same file).
+- The one speed on the end card, item 1 of the plan, came with G1. The record, item 4, waits for the session that plans the races.
+
 ## Release tba: Star Shooter, a full Sprint and plates beside the asteroids (2026-12-22)
 
 G12 of plans/games.md.
