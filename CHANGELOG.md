@@ -17,6 +17,27 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 657: your picture, the same everywhere (2026-12-22)
+
+- One source says what a person's picture wears, social/worn.js: your own from this browser, anyone else's from the account service. fillDisc asks it whenever a page passes no list, so every list, board, race, duel, replay cursor and page that drew a person draws them dressed. The You button draws from the same list.
+- A picture under 96 px left off hats, glasses, neck and back gear. It draws everything now (outfit-core.js); a small picture that wears nothing past the circle is byte for byte as it was. A disc too small for a flagpole beside it flies the flag inside the picture. A list keeps its column: a small picture's gear leans into the space around it, and takes no room.
+- In the header, the tab bar and the heading of Stats the dressed picture sits in the middle of its place, in a box just larger than the disc, so gear stays clear of the word or the line under it. The depot gate measures it.
+- Your own discs follow a change of outfit, in every open tab. The script that draws the You button before the first paint reads the kept drawing's masks and flag, which it refused before, so a framed picture no longer shows the default one first.
+- Migration 0119 adds users.worn. PUT /me/worn takes ids of the Shop's list; every answer that carries a person's picture carries `worn` beside it, for what trade_holdings shows the account holds (social/worn.ts, wornShown); an earned frame cannot be checked there, so others never see it. A live race sends it and the flag in a message of its own, look, before the room or the arrival, since a page drops a message with a field it does not know and one left open across the release must keep its race.
+- Show what I wear, in Your items, starts on (preferences.showWorn). The privacy page and the guide say what is sent, to whom, and how to stop it.
+- Weight: only the drawings worn are loaded, and the header keeps its finished drawing, so it loads none on most pages. A long list measures its discs together and draws four at a time (person.js): fifty dressed pictures on a phone slowed four times hold the page 173 ms at the longest, and scroll at 60 frames a second.
+- The share card draws the picture dressed, but for a country flag, which is a file of its own. Link previews show no person's picture, and did not before.
+
+## Release 656: gear and coins reach the account by themselves (2026-12-22)
+
+- A signed-in browser hands its count to the account service about three seconds after a clean sync (src/assets/js/social/hand-over.js, mayStart), once, from an account's only profile. The owner approved it, achievements included, on December 22, 2026. The calls 612a made before publishing a page or sending a flag are gone: this one trigger covers them.
+- One switch, HANDS_OVER_EARLY in social/hand-over-switch.js, turns on the late addition below as well; SENDS_LATE is gone.
+- Set HANDS_OVER_SINCE there to the day it goes live. RECORD_NEEDED (workers/api/src/social/holds.ts) stays off until four weeks after.
+- Order: migration 0116, the Worker, then the site.
+- POST /trade/add: a profile that joined an account after its purse had started adds its own count, once (trade_additions, migration 0116, additive, also made on first use). It is checked and paced as the first count is; a credit the account has pays nothing again, and an item it holds is neither charged nor added. Sales back in it are not charged, since the first count may have charged them already. The browser reads its session again before each is sent, and one that is refused does not hold back the others.
+- The browser's side is social/late-addition.js, under the hand-over's switch.
+- sync/engine.js says when a profile is folded into another (gt:profile-joined), before its copy is deleted.
+
 ## Release 655: the site and the account service read runs of both rules (2026-12-22)
 
 - The owner's decision: a slip spoils only its own word (plans/slips.md). This release changes nothing a visitor sees and no figure of any run. It teaches every reader of a keystroke log the rule that comes next, so that a run typed by it can be shared, replayed and judged the day it is switched on. `LINES_UP` in engine/word-line.js is the switch, and is off.
@@ -138,7 +159,6 @@ G9 of plans/games.md.
 - A seat keeps its mark while it is there, whoever comes or goes.
 
 ## Release 642: Pace, and the end card's line and strip (2026-12-22)
-## Release (to be numbered): Pace, and the end card's line and strip (2026-12-22)
 
 - plans/games.md, G4, under the owner's rule 5 of December 22, 2026: "A game that has a pace shows it as one stepper on the start screen; the page's ceiling of first-screen controls rises by one for it." games/pace.js says at its top how a game uses it. A mode asks for it with `pace: true` in src/_data/games.js; none does yet, so no ceiling rises here.
 - The pace chosen is preferences.gamePace, by the mode's key; the first is the middle of the last ten runs, or 40. A win keeps gameStats.byMode[key].topPace, which merges by the higher value, and the end card offers the next pace beside Play again.
@@ -156,19 +176,6 @@ G9 of plans/games.md.
 - practice-boot.js: each boot takes a turn, and one that a later choice overtook draws nothing, so a late quote no longer replaces the words chosen after it.
 - Custom in a menu: the length is read before the first text is drawn (early-data.njk for a plain number, takeAskedLength for the rest), where it used to be applied afterward over a test already begun.
 - New gate, mode-switch, in both builds: it switches every way with late replies, types at once, and holds that one page is opened at most, the text is drawn once, and no key is lost. Its part D runs Chromium with the back-forward cache on.
-## Release 612e (placeholder number): gear and coins reach the account by themselves (2026-12-22)
-
-- A signed-in browser hands its count to the account service about three seconds after a clean sync (src/assets/js/social/hand-over.js, mayStart), once, from an account's only profile. The owner approved it, achievements included, on December 22, 2026. The calls 612a made before publishing a page or sending a flag are gone: this one trigger covers them.
-- One switch, HANDS_OVER_EARLY in social/hand-over-switch.js, turns on the late addition below as well; SENDS_LATE is gone.
-- Set HANDS_OVER_SINCE there to the day it goes live. RECORD_NEEDED (workers/api/src/social/holds.ts) stays off until four weeks after.
-- Order: migration 0116, the Worker, then the site.
-
-## Release TBA (late-addition): a profile that joins later adds its count (2026-12-22)
-
-- POST /trade/add: a profile that joined an account after its purse had started adds its own count, once (trade_additions, migration 0116, additive, also made on first use). It is checked and paced as the first count is; a credit the account has pays nothing again, and an item it holds is neither charged nor added. Sales back in it are not charged, since the first count may have charged them already. The browser reads its session again before each is sent, and one that is refused does not hold back the others.
-- The browser's side is social/late-addition.js, under the hand-over's switch.
-- sync/engine.js says when a profile is folded into another (gt:profile-joined), before its copy is deleted.
-
 ## Release 639: a first result that explains itself (2026-12-22)
 
 - The first run of a setup beat nothing, so its badge is "Your first result" (practice-boot.js, firstResult). What it sets is unchanged: it is the best to beat, the fireworks play, and a shared link still carries it.
@@ -195,6 +202,7 @@ G9 of plans/games.md.
 - 46 were not renewed: the source edition says that a renewal was looked for and not found, or the renewal records from 1958 to 1978, as Project Gutenberg transcribed them, hold none under the title. 3 are older works with a later printing's year. For 12, Project Gutenberg gives its edition as in the public domain in the United States, without the reason.
 - check-later-books fails when a later work has no basis, and when the 12 grow in number. The importer carries the basis over. The index sent to browsers leaves it out, so no page is heavier.
 - LICENSES.md, docs/your-own-copy.md, docs/data.md and the license page say this in place of "by its date".
+
 ## Release 635: the coins on the results card match the Shop's (2026-12-22)
 
 - The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".
@@ -442,6 +450,7 @@ The rest of phase 2 of plans/word-lists.md.
 - The privacy page and the guide's short version are corrected on Share with friends, the font service, and what is kept.
 - A race room's idle check is set at least a second ahead, so its alarm cannot ring over and over (release 600). It showed only in the tests, whose clock stands still.
 - service-limits.test.ts, push.test.ts and live.test.ts cover each of these.
+
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.

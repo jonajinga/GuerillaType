@@ -1,0 +1,95 @@
+import { assertTrustedOrigin, HttpError, json } from "../http.js";
+import { requireUser } from "../auth/session.js";
+import { HANDLE_RE, limitUser, readJsonObject } from "./common.js";
+import { itemById, cleanWorn } from "../../../../src/assets/js/engine/depot.js";
+import type { Env } from "../env.js";
+
+/* What a person's picture wears, beside their picture.
+
+   The browser sends the ids of what the open profile's picture wears
+   (PUT /me/worn) while its switch, Show what I wear, is on, and an empty
+   list when it is off or nothing is worn. The switch starts on (the
+   owner's rule: every feature starts on, and each can be turned off).
+   Only ids from the Shop's own list are kept, and only the kinds a
+   picture wears; the country flag travels with the codename
+   (social/codename-flag.ts).
+
+   Wherever this service names a person beside their picture, the list
+   goes with it (social/ranks.ts, withRanks): `worn` beside a `handle`,
+   `fromWorn` beside a `from`, `withWorn` beside a `with`. An object with
+   no picture gets none, so a person whose picture is kept from a viewer
+   (a block; social/pictures.ts) keeps their gear from them too.
+
+   Owned. A thing shows only while the account holds it, by the service's
+   own record (trade_holdings); an account with no record there yet shows
+   nothing worn. wornShown is the one place that decides.
+   An earned frame (engine/depot.js, FEATS) is read from the profile in
+   the browser, which this service cannot check, so others never see it.
+
+   It never fails an answer: if the lookup fails (the column missing
+   before its migration, say), the answer goes out without it. */
+
+type Item = { id: string; slot: string; country?: string };
+const KINDS = new Set(["frame", "bandana", "head", "face", "neck", "back", "flag", "look"]);
+const MAX_WORN = 24;
+const item = (id: unknown): Item | null => (typeof id === "string" ? (itemById(id) as Item | null) : null);
+const pictureItem = (id: unknown): id is string => { const it = item(id); return !!it && KINDS.has(it.slot) && !it.country; };
+
+/* The ids of a list a picture may wear, by the wearing rules (one of each
+   group, four pieces of gear). */
+export function cleanWornIds(v: unknown): string[] {
+  const ids = (Array.isArray(v) ? v.slice(0, MAX_WORN) : []).filter(pictureItem);
+  return cleanWorn(ids, ids) as string[];
+}
+
+const notReady = (e: unknown) => /no such (column|table)/i.test(String((e as Error)?.message ?? e));
+
+/* PUT /me/worn { worn: [ids] } -> { worn }. */
+export async function putWorn(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 2048, "That is not a list of things worn.");
+  if (!Array.isArray(body.worn)) throw new HttpError(400, "bad_worn", "That is not a list of things worn.");
+  const worn = cleanWornIds(body.worn);
+  try {
+    await env.DB.prepare(`UPDATE users SET worn = ? WHERE id = ?`).bind(worn.length ? JSON.stringify(worn) : "", user.id).run();
+  } catch (e) {
+    if (notReady(e)) throw new HttpError(503, "not_ready", "What you wear can't be shown to others yet. Try again later.");
+    throw e;
+  }
+  return json({ worn }, request, env);
+}
+
+/* What of `worn` others see: what the account is known to hold. */
+export const wornShown = (worn: string[], held: ReadonlySet<string>): string[] => worn.filter((id) => held.has(id));
+
+const CHUNK = 90; // D1 binds at most 100 values a statement
+const parse = (s: string): unknown => { try { return JSON.parse(s); } catch { return null; } };
+
+/* Handles -> what each one's picture wears, for those that wear anything. */
+export async function wornByHandle(env: Env, handles: Iterable<string>): Promise<Map<string, string[]>> {
+  const list = [...new Set(handles)].filter((h) => HANDLE_RE.test(h)).slice(0, 600);
+  const out = new Map<string, string[]>();
+  if (!list.length) return out;
+  const stmts = [];
+  for (let i = 0; i < list.length; i += CHUNK) {
+    const part = list.slice(i, i + CHUNK);
+    stmts.push(env.DB.prepare(
+      `SELECT u.handle AS handle, u.worn AS worn,
+              (SELECT json_group_array(h.item) FROM trade_holdings h
+                WHERE h.user_id = u.id AND h.item IN (SELECT value FROM json_each(u.worn))) AS held
+         FROM users u
+        WHERE u.worn IS NOT NULL AND u.worn <> '' AND u.handle IN (${part.map(() => "?").join(", ")})`,
+    ).bind(...part));
+  }
+  const res = await env.DB.batch<{ handle: string; worn: string; held: string | null }>(stmts);
+  for (const r of res) {
+    for (const row of r.results ?? []) {
+      const held = new Set((parse(row.held ?? "[]") as string[] | null) ?? []);
+      const worn = wornShown(cleanWornIds(parse(row.worn)), held);
+      if (worn.length) out.set(row.handle, worn);
+    }
+  }
+  return out;
+}

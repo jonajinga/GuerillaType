@@ -32,6 +32,7 @@ import * as service from "./lb/service.js";
 import * as social from "./social/routes.js";
 import * as pictures from "./social/pictures.js";
 import * as codenameFlag from "./social/codename-flag.js";
+import * as worn from "./social/worn.js";
 import * as inbox from "./social/inbox.js";
 import * as friendAsks from "./social/friend-asks.js";
 import * as duels from "./social/duels.js";
@@ -159,6 +160,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "PUT" && pathname === "/me/picture") return pictures.putPicture(request, env, ctx);
   // A country flag beside the codename (release flags). See src/social/codename-flag.ts.
   if (m === "PUT" && pathname === "/me/flag") return codenameFlag.putFlag(request, env, ctx);
+  if (m === "PUT" && pathname === "/me/worn") return worn.putWorn(request, env, ctx);
   // The rank this browser has kept, folded into the account's (phase 2 of plans/ranks-and-honors.md). See src/social/ranks.ts.
   if (m === "PUT" && pathname === "/me/rank") return putMyRank(request, env, ctx);
   const u = match(pathname, "/u/:handle");
