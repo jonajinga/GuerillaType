@@ -354,6 +354,8 @@ console.log("\n## 7. Sprint and Daily");
   const m = ((await profile(p)).gameStats.byMode || {})["ciphers-sprint"] || {};
   /* The clock is read every 250 ms at eight times game speed, so its
      last reading may be up to 2 seconds of game time before the end. */
+  const ms = (await snap(p)).gameMs;
+  chk(ms >= 60000 && ms <= 60401, "Sprint lasts 60 seconds, the pause after a dispatch among them", Math.round(ms));
   chk(ended && s.sprintLeft <= 2500 && m.bestCount >= 1 && m.rounds === 1, "Sprint ends at 60 seconds of game time, with the dispatches decoded kept", JSON.stringify({ left: s.sprintLeft, m }));
   chk(errors.length === 0, "Sprint: no console errors", errors.join(" | "));
   await ctx.close();

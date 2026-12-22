@@ -69,6 +69,7 @@
 .gx-end__board[data-accepted="1"]{color:var(--fg-0);font-weight:var(--fw-medium)}
 .gx-end__board[data-accepted="0"]{color:var(--fg-0)}
 .gx-end__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin-top:var(--space-5)}
+.gx-end__actions ~ :not([hidden]){margin-top:var(--space-5)}
 .gx-end__actions .btn{min-height:48px}
 
 /* ── The arena: fixed to the visible screen while a round is up ── */
@@ -143,7 +144,8 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-hud__mode,.gx-hud__best{display:none}
   .gx-stats{gap:var(--space-4);justify-content:space-around}
   .gx-end{padding:var(--space-5) var(--space-4)}
-  .gx-end__actions .btn{flex:1 1 100%;justify-content:center}
+  .gx-end__actions .btn{flex:1 1 0;padding-inline:var(--space-2);justify-content:center}
+  .gx-end__actions #gx-again{flex-basis:100%}
 }
 
 /* ── Catch the Word ─────────────────────────────────────────────── */
@@ -197,8 +199,9 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-arena[data-compact] .gx-race__car .icon{width:26px;height:26px}
 .gx-arena[data-compact] .gx-race__note{display:none}
 .gx-typed--tape{padding:0;position:relative}
+.gx-tape__win{flex:0 0 auto;width:calc(var(--gx-cell, 14px) * var(--gx-cols, 20));margin:0 auto;overflow:hidden}
 .gx-tape{display:flex;white-space:pre;font-size:var(--gx-tape,22px);will-change:transform}
-.gx-tape__c{color:var(--fg-2)}
+.gx-tape__c{flex:0 0 var(--gx-cell, 14px);width:var(--gx-cell, 14px);text-align:center;color:var(--fg-2)}
 .gx-tape__c.is-done{color:var(--fg-0)}
 .gx-tape__c.is-cur{color:var(--fg-0);box-shadow:inset 0 -3px 0 var(--fg-0)}
 .gx-tape__c.is-bad{color:var(--bad);box-shadow:inset 0 -3px 0 var(--bad);background:var(--bg-3)}
@@ -355,7 +358,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
    best and the service points as two soft chips, the best on soft gold
    when the round set it, each figure in bold; and Won in the good
    color. A chip wraps; it is never cut. */
-.gx-end__best{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem}
+.gx-end__best{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4rem}
 .gx-end__best .results__chip{display:inline-block;max-width:100%;padding:.25em .85em;border-radius:.95em;line-height:1.4;background:color-mix(in oklab, var(--fg-0) 6%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--fg-0) 8%, transparent)}
 .gx-end__best .results__chip.is-new{background:color-mix(in oklab, #c9a227 20%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, #c9a227 34%, transparent)}
 .gx-end__best .results__chip-k{color:var(--fg-2)}

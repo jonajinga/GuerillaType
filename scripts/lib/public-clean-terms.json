@@ -1,78 +1,196 @@
 {
   "_about": [
     "The terms scripts/check-public-clean.mjs keeps out of the public repository and the built site.",
-    "This file is the one list. Add a term to the group it belongs to; the gate reads it on every run. The file itself is never scanned.",
-    "A term is matched without regard to case. A space inside a term stands for one optional space, dot, hyphen or underscore, so \"monkey type\" also catches MonkeyType and monkey-type. A term starts and ends on a word boundary, unless it starts or ends with *, which stands for any letters or digits there: \"donation*\" catches donation and donations; \"*ajinga\" catches the name inside a web address.",
-    "scope \"all\" is scanned everywhere, third-party texts and the bytes of binary files included. scope \"own\" is scanned only in the project's own files: what is in thirdParty is skipped, so a public-domain book may say donation, and a character in a novel may be called Jon."
+    "This file is the one list. A group that names no one holds its terms as words. A group that holds names holds them as hashes, under \"hashed\", so that this file does not itself say what it keeps out. When the gate finds one, it prints the file, the line and the words it found there.",
+    "To add a term: node scripts/public-clean-term.mjs \"<group>\" \"<term>\". The file itself is never scanned. The maintainer keeps the readable list of the hashed groups outside the repository.",
+    "A term is matched without regard to case. A space inside a term stands for one optional space, dot, hyphen or underscore. A term starts and ends on a word boundary, unless it starts or ends with *, which stands for any letters or digits there: \"donation*\" catches donation and donations. How a hash is made and read is in scripts/lib/public-clean.mjs.",
+    "scope \"all\" is scanned everywhere, third-party texts and the bytes of binary files included. scope \"own\" is scanned only in the project's own files: what is in thirdParty is skipped, so a public-domain book may say donation, and a character in a novel may share a person's first name."
   ],
+  "salt": "d5eef348399bbdd7f8df71f204fe46ab",
   "groups": [
     {
       "name": "owner",
       "why": "The repository names no person and no business. Its own address on GitHub is allowed (see allowed).",
       "scope": "all",
-      "terms": ["*ajinga*", "pikes peak web*", "pikespeakweb*", "inspector prime*", "inspectorprime*"]
+      "hashed": [
+        "6|**|26b3|e91446f9eb0256c41b1d6f646cd7d014ab9a4f7e38f12c70f60cad838c78cc9f",
+        "5.4.3|-*|6afd|9ad4daa33e0b4daae24a7c66e376d84721716f93d4a7eaee3f88bc8159e746fe",
+        "12|-*|ae93|36feda6ecf4ee3e205f02d1c3c9238c153ebf441a8fa490486099cb0d55453b3",
+        "9.5|-*|3d3c|6ab733c654274ce287b20d4e7257d043b7c421499a9b5b1347f852c507bc4ac9",
+        "14|-*|f56c|40de9c94dddcb5a627e914aee407948d5024c1995d1c5dff76c37d9d225c07d3"
+      ]
     },
     {
       "name": "owner, own files",
       "why": "The owner's first name, and the place name in the business's name, are common enough in books to be checked only in the project's own files.",
       "scope": "own",
-      "terms": ["jon", "pikes peak"]
+      "hashed": [
+        "3|--|220b|674da5e5db475d3b5e6f95d6f4f79245ece6242fd59956f9233240b907a348d3",
+        "5.4|--|6afd|4a38e5c9b7e0f32ad0c7b0b3e07c23db000b15511bbbea14e2bda72d6b78ac60"
+      ]
     },
     {
       "name": "other typing sites",
       "why": "The repository names no other typing site or tool, and none of their trademarked feature names.",
       "scope": "own",
-      "terms": [
-        "monkey type", "monkeytypegame", "funbox*",
-        "keybr", "typers guild", "enter trained", "typelit",
-        "typegg", "type gg", "type racer", "10 fast fingers", "ten fast fingers", "10ff",
-        "typing.com", "typing club", "edclub", "ratatype", "nitro type", "klavaro",
-        "keyhero", "typequicker", "toipe", "typing.io", "typing-speed-test",
-        "mavis beacon", "tipp10", "gtypist", "gnu typist", "typesy", "typing master",
-        "speed typing online", "ztype", "keymash", "typings.gg"
+      "hashed": [
+        "6.4|--|a3f7|997836eb6108f5ebfaa5aaf84e4f512c8bb5ec8efdee84b70dab57c6b1993a37",
+        "14|--|923c|196d824e681004713248d74cb9b2707664d2a0f1d40618e2e8e6ec9e942decfe",
+        "6|-*|b3b2|c4196389d08f9c2c22f2b4be88ec63306e8dc87eba34d81eb2186a8374a02896",
+        "5|--|4a5f|85121270c180801bb9622699b459d798770088bd982cc04619bd317a2188bb47",
+        "6.5|--|fe35|fa4538864df209d454b6fcc68ae2298bd8eca71c0f3a2e95bc625ae636fff100",
+        "5.7|--|e147|8a387655ac3af76b0fd0175fa3235c649762bdc235dc1fb532745e8ddcced295",
+        "7|--|eba8|b8e574eb54d38d054adbf42d740efc5e951f93d6c07510082ec81d3904f541ff",
+        "6|--|ac54|6b99b12d2d8f5181c6cd2125705ccf51cfcce7a842c28db0b813b8d145aea20e",
+        "4.2|--|ea33|e5c76e86600f793d6bdb5c021f4f10d1d479a4d07009e37e39e1052415afcbd0",
+        "4.5|--|ea33|9dbe86e18f30e20c23c84cc95d3bf6fbf703c38303c237598b35ae663c2b6cfb",
+        "2.4.7|--|aeef|73e21507b3f70b65a623b92da5ed144034534bcdcc004583ef86c92a6b441cae",
+        "3.4.7|--|589e|561b9af5d1f3ac178450f2ae361238761072dbeb504409d5c2f53e4af3c6b67a",
+        "4|--|7683|03c44ba2365c489215daf5aaf70d79f5fb1c5d0b6174eef1c3aaa2a5f1e36f1e",
+        "10|--|c133|82ba40a7599a3d0f2af0c1f1649ec9a8289110f265b6aaa5e278923fe07002ba",
+        "6.4|--|252d|694bdc448d850f5290f07790b93662d4c2e828b0494be6c39f3ddf6a519bc557",
+        "6|--|dbc5|f55eca4195585d2f2ec68981fe5bd724c5c3ea210c1705b6b04d7fc630b0a484",
+        "8|--|f258|1cc62c71e0439dce7bac7bee0a6c298c14d56e143b139cfa4fd50857a3c3dd76",
+        "5.4|--|e7a9|7c03971b4831b7c87d21c41b981735e83fd9e98bcdd177d3c7a441ec630b9ac0",
+        "7|--|52c7|312f56c1b26d141b57862641c8ead135cfc0d3eb68e63319bf790d7f949720a1",
+        "7|--|ba46|6fa66845cce51a7b4ae328ef524d051194e71a8b60261f873b8c4db9b7a8c2f5",
+        "11|--|7e8a|6c746ed86c20818899cbfc3e1de0a5d48b8809d85a0b24c2b7eab232373c93b8",
+        "5|--|0c52|878ac77a23cc9cda7013846d5f3352d8537824a04b256fe45b1bcf75cd6abba3",
+        "9|--|16f2|e7d4044f286512c27d8bfb856fa2adb37e12a3bb05c3be77cbb0be5371c7b23b",
+        "17|--|969b|b9ea0c7c05ad3a2ad61ab7f29946b6877aff400156c56ba0276b57269f607160",
+        "5.6|--|6b94|a28a22948736eae92903c7187735862e0705bab62df8b7742fda0de4fdc958be",
+        "6|--|0812|64cd3c9e8dcc83a96fde3430601b5ca1d4286f1f82a60dccbfcff30fc6667b9d",
+        "7|--|f050|c46881f8a7699f799850f790fa33a3352cb1dd868db6420d4008f748f5ec7fd6",
+        "3.6|--|10f7|1dc8ff7563f6504a2719f0960bde77d0f12ff14e4f033b1606ea8b4fb2a1dbfd",
+        "6|--|d7e5|a1337d40c7d742c7ba03153aba7c89f48dfaa2d1b865a917f8809b1aaac476d2",
+        "6.6|--|252d|63f32dfa7914b41c1580de3c2ec3d56720e7daf0b3b16c33d9ad289d4c119123",
+        "5.6.6|--|d61b|06cbf617310c92665795ef301635100ea048aa255ab418ea90b62bb921519c94",
+        "5|--|ec6f|1a69801bdeb35186cff5458017d7993552883ac137fb148452515a852a5a67ed",
+        "7|--|5837|53e87099fd2b186e90ac4ab52f00f817e79388e0f2a57480bb7456957a2bdb76",
+        "10|--|ebad|32c58fb6de49b1a5e779022a7c7b548c45dd88135dcc735a3a9d98c9397cd59b"
       ]
     },
     {
       "name": "other typing sites, described",
       "why": "The owner, December 20, 2026: nothing alludes to other typing sites \"directly or indirectly; just speak to features and capabilities.\" These phrases describe another product without naming it. Write what GuerillaType does instead. They pass only in the comparison's files and the support files, which stand by the owner's earlier leave.",
       "scope": "own",
-      "exceptIn": ["compare", "support"],
+      "exceptIn": [
+        "compare",
+        "support"
+      ],
       "exceptFiles": [
-        { "path": "PARITY.md", "why": "Release 581 removes this file; take this line out once it ships." }
+        {
+          "path": "PARITY.md",
+          "why": "Release 581 removes this file; take this line out once it ships."
+        }
       ],
       "terms": [
-        "typing sites", "typing site's", "other typing site*", "other typing test*", "other typing tutor*", "other typing app*", "other typing tool*", "another typing site*", "another typing test*", "another typing tutor*", "another typing app*", "another typing tool*", "any typing site", "typing tools", "typing programs", "typing curricula", "school typing",
-        "other sites", "other tutors", "other products",
-        "quote site*", "racing site*", "race site*", "book site*", "lesson site*", "code typing site*", "book typing site*", "quote typing", "quote racing",
-        "competitive quote*", "configurable test*", "configurable typing test*", "parity"
+        "typing sites",
+        "typing site's",
+        "other typing site*",
+        "other typing test*",
+        "other typing tutor*",
+        "other typing app*",
+        "other typing tool*",
+        "another typing site*",
+        "another typing test*",
+        "another typing tutor*",
+        "another typing app*",
+        "another typing tool*",
+        "any typing site",
+        "typing tools",
+        "typing programs",
+        "typing curricula",
+        "school typing",
+        "other sites",
+        "other tutors",
+        "other products",
+        "quote site*",
+        "racing site*",
+        "race site*",
+        "book site*",
+        "lesson site*",
+        "code typing site*",
+        "book typing site*",
+        "quote typing",
+        "quote racing",
+        "competitive quote*",
+        "configurable test*",
+        "configurable typing test*",
+        "parity"
       ]
+    },
+    {
+      "name": "keyboard and switch makers",
+      "why": "The repository names no business, and a partner's name is served by the account service and never written here (CLAUDE.md, Partner keyboards). Only the phrases that can mean nothing but a maker: a cherry tree in a book is not one.",
+      "scope": "own",
+      "terms": ["cherry mx", "cherry kc", "cherry board*", "cherry switch*"]
     },
     {
       "name": "money",
       "why": "The repository does not talk about money: no donations, processors, sponsors, supporters, paid tiers or revenue. The one gift link to Ko-fi (owner, December 10, 2026) is named only in the files under support, below.",
       "scope": "own",
       "terms": [
-        "donate", "donated", "donates", "donating", "donation*", "donor*", "sponsor*", "supporter*", "patreon", "ko fi", "stripe",
-        "paypal", "liberapay", "open collective", "buy me a coffee", "buymeacoffee",
-        "tip jar", "paid tier*", "premium tier*", "paywall*",
-        "revenue*", "monetiz*", "monetis*", "funding", "affiliate link*", "patrons circle"
+        "donate",
+        "donated",
+        "donates",
+        "donating",
+        "donation*",
+        "donor*",
+        "sponsor*",
+        "supporter*",
+        "patreon",
+        "ko fi",
+        "stripe",
+        "paypal",
+        "liberapay",
+        "open collective",
+        "buy me a coffee",
+        "buymeacoffee",
+        "tip jar",
+        "paid tier*",
+        "premium tier*",
+        "paywall*",
+        "revenue*",
+        "monetiz*",
+        "monetis*",
+        "funding",
+        "affiliate link*",
+        "patrons circle"
       ]
     },
-    {"name": "emergency standards bodies", "why": "The dispatcher mode follows the national 911 standards but names no organization and no document number (plans/modes.md, item 2).", "scope": "own", "terms": ["nena", "apco", "nfpa", "number association", "communications officials", "fire protection association"]},
+    {
+      "name": "emergency standards bodies",
+      "why": "The dispatcher mode follows the national 911 standards but names no organization and no document number (plans/modes.md, item 2).",
+      "scope": "own",
+      "hashed": [
+        "4|--|f159|b89785f6771e835168f9b2235f3c91fc066d77e1b5ad4f571eb877558af490ae",
+        "4|--|07ea|f75c375e8b84ab7c095ed37de49833487e52c74ab2b2edb30a5bacae03468e17",
+        "4|--|1892|69737309e14c0ac2b27a20e55da55430dbec0f8ea6b9e65ff8e725f1320aaa69",
+        "6.11|--|b282|8e489a7f8ae8464566922780ad1cb59abba694ef93ab531b05e948e89b2ebf95",
+        "14.9|--|d17f|6a4e98a407eb6913ada8355d16c0e9715ccb8e0e396ef0e0fb7a0dfd3db1fed7",
+        "4.10.11|--|9813|9e366fdedab8f81025eff8485c176890a540e4a13e4f2cb436f961acac6c7ede"
+      ]
+    },
     {
       "name": "license history",
       "why": "The project's own work is dedicated to the public domain, and the repository says nothing of any license it had before. Third-party licenses (MIT among them) are not caught: these are the phrases the project used about itself.",
       "scope": "own",
       "terms": [
-        "relicens*", "proprietary", "licence change*", "license change*",
-        "were mit licensed", "was mit licensed", "published under the mit license",
-        "released before october 6, 2026", "released before 6 october 2026"
+        "relicens*",
+        "proprietary",
+        "licence change*",
+        "license change*",
+        "were mit licensed",
+        "was mit licensed",
+        "published under the mit license",
+        "released before october 6, 2026",
+        "released before 6 october 2026"
       ]
     }
   ],
   "support": {
     "_about": "Giving (the owner, December 10, 2026; CLAUDE.md and plans/support.md, \"Files\"). Ko-fi's name and the gift wording are allowed only in these files: the ones that draw the support places, the two that record the rule, and the gate that checks them. In them, a hit on one of these terms is let through; every other term of every group still fails. Elsewhere the terms fail as before, so a Ko-fi name on any other page or file is caught. A glob here must name a support file or folder by name: the gate refuses a glob that could reach the whole repository or the whole site.",
-    "terms": ["ko fi"],
     "repo": [
       "CLAUDE.md",
       "plans/support.md",
@@ -89,30 +207,100 @@
       "support/thanks/index.html",
       "assets/support/**",
       "privacy/index.html"
+    ],
+    "hashed": [
+      "2.2|--|1734|0b7e41e922dcafb8b891168f83bdf5c6be24618d4c1f56688b82bea02b96ab38"
     ]
   },
   "compare": {
     "_about": "The comparison (the owner, December 13, 2026; CLAUDE.md and plans/compare.md). The names of other typing sites are allowed only in these files: the ones that draw the comparison and the About page's small table, and the two that record the rule. In them, a hit on one of these names is let through; every other term of every group still fails. Elsewhere the names fail as before. A glob here must name a comparison file or folder, or the About page, by name.",
-    "terms": ["monkey type", "keybr", "10 fast fingers", "typers guild", "type gg", "typelit", "type racer", "typing.com", "ratatype", "typing club", "edclub", "nitro type"],
-    "repo": ["CLAUDE.md", "plans/compare.md", "plans/compare-sources.md", "src/_data/compare.js", "src/_data/compareSites/**", "src/compare.njk", "src/compare-site.njk", "src/about.njk"],
-    "site": ["compare/**", "about/index.html",
-      "about/index.md"]
+    "repo": [
+      "CLAUDE.md",
+      "plans/compare.md",
+      "plans/compare-sources.md",
+      "src/_data/compare.js",
+      "src/_data/compareSites/**",
+      "src/compare.njk",
+      "src/compare-site.njk",
+      "src/about.njk"
+    ],
+    "site": [
+      "compare/**",
+      "about/index.html",
+      "about/index.md"
+    ],
+    "hashed": [
+      "6.4|--|a3f7|997836eb6108f5ebfaa5aaf84e4f512c8bb5ec8efdee84b70dab57c6b1993a37",
+      "5|--|4a5f|85121270c180801bb9622699b459d798770088bd982cc04619bd317a2188bb47",
+      "2.4.7|--|aeef|73e21507b3f70b65a623b92da5ed144034534bcdcc004583ef86c92a6b441cae",
+      "6.5|--|fe35|fa4538864df209d454b6fcc68ae2298bd8eca71c0f3a2e95bc625ae636fff100",
+      "4.2|--|ea33|e5c76e86600f793d6bdb5c021f4f10d1d479a4d07009e37e39e1052415afcbd0",
+      "7|--|eba8|b8e574eb54d38d054adbf42d740efc5e951f93d6c07510082ec81d3904f541ff",
+      "4.5|--|ea33|9dbe86e18f30e20c23c84cc95d3bf6fbf703c38303c237598b35ae663c2b6cfb",
+      "10|--|c133|82ba40a7599a3d0f2af0c1f1649ec9a8289110f265b6aaa5e278923fe07002ba",
+      "8|--|f258|1cc62c71e0439dce7bac7bee0a6c298c14d56e143b139cfa4fd50857a3c3dd76",
+      "6.4|--|252d|694bdc448d850f5290f07790b93662d4c2e828b0494be6c39f3ddf6a519bc557",
+      "6|--|dbc5|f55eca4195585d2f2ec68981fe5bd724c5c3ea210c1705b6b04d7fc630b0a484",
+      "5.4|--|e7a9|7c03971b4831b7c87d21c41b981735e83fd9e98bcdd177d3c7a441ec630b9ac0"
+    ]
   },
   "allowed": [
-    { "text": "I have no plans to monetize it or to lock anything behind a paywall", "why": "the About page's Why I made it, in the owner's words of December 15, 2026: no plans to monetize or lock anything behind a paywall" },
-    { "text": "/compare/monkeytype/", "why": "the address of one comparison page, which the calm gate measures as its kind's example (plans/compare.md)" },
-    { "text": "github.com/jonajinga/GuerillaType", "why": "the repository's own address, where the site links to its source (on GitHub it is jonajinga/GuerillaType; the match ignores case)" },
-    { "text": "github.com:jonajinga/GuerillaType", "why": "the same address, as git writes it for SSH" },
-    { "text": "jonajinga/GuerillaType", "why": "the same address, as the gh tool writes it" },
-    { "text": "Q1 Revenue: $1,234,567.89", "why": "a lesson's sample business report: about a made-up firm, not the site" },
-    { "text": "federal funding through Sept. 30", "why": "a lesson's sample news story: about a made-up bill, not the site" },
-    { "text": "SUM(o.total) AS revenue", "why": "a lesson's sample SQL query" },
-    { "text": "ORDER BY revenue DESC", "why": "a lesson's sample SQL query" },
-    { "text": "budget revenue profit invoice", "why": "a lesson's list of office words" },
-    { "text": "\"The Funding Bill\"", "why": "the title of a painting by Eastman Johnson, used for a book cover and credited" },
-    { "text": "/supporters", "why": "the old address of a page that is gone, redirected so old links still work, and its source files, which gates check are gone" },
-    { "text": "Revenue à moi", "why": "French, from a public-domain novel quoted in a gate's fixture" },
-    { "text": "gutenberg\\.org\\/(license|donate|contact)", "why": "the book ingester's pattern for Project Gutenberg's boilerplate, which it strips" }
+    {
+      "text": "I have no plans to monetize it or to lock anything behind a paywall",
+      "why": "the About page's Why I made it, in the owner's words of December 15, 2026: no plans to monetize or lock anything behind a paywall"
+    },
+    {
+      "text": "/compare/monkeytype/",
+      "why": "the address of one comparison page, which the calm gate measures as its kind's example (plans/compare.md)"
+    },
+    {
+      "text": "github.com/jonajinga/GuerillaType",
+      "why": "the repository's own address, where the site links to its source (on GitHub it is jonajinga/GuerillaType; the match ignores case)"
+    },
+    {
+      "text": "github.com:jonajinga/GuerillaType",
+      "why": "the same address, as git writes it for SSH"
+    },
+    {
+      "text": "jonajinga/GuerillaType",
+      "why": "the same address, as the gh tool writes it"
+    },
+    {
+      "text": "Q1 Revenue: $1,234,567.89",
+      "why": "a lesson's sample business report: about a made-up firm, not the site"
+    },
+    {
+      "text": "federal funding through Sept. 30",
+      "why": "a lesson's sample news story: about a made-up bill, not the site"
+    },
+    {
+      "text": "SUM(o.total) AS revenue",
+      "why": "a lesson's sample SQL query"
+    },
+    {
+      "text": "ORDER BY revenue DESC",
+      "why": "a lesson's sample SQL query"
+    },
+    {
+      "text": "budget revenue profit invoice",
+      "why": "a lesson's list of office words"
+    },
+    {
+      "text": "\"The Funding Bill\"",
+      "why": "the title of a painting by Eastman Johnson, used for a book cover and credited"
+    },
+    {
+      "text": "/supporters",
+      "why": "the old address of a page that is gone, redirected so old links still work, and its source files, which gates check are gone"
+    },
+    {
+      "text": "Revenue à moi",
+      "why": "French, from a public-domain novel quoted in a gate's fixture"
+    },
+    {
+      "text": "gutenberg\\.org\\/(license|donate|contact)",
+      "why": "the book ingester's pattern for Project Gutenberg's boilerplate, which it strips"
+    }
   ],
   "thirdParty": {
     "_about": "Paths, as globs, whose words are not the project's to change: public-domain books, the day's picks on /today/ (data/daily: each pick's title, its name where it is named by its own words, and how it opens, all taken from the texts as written), the books' descriptions from their Standard Ebooks editions (CC0), stories, speeches, songs, rhymes, tongue twisters, self-talk lines, poems, parables, quotes (and the files of the authors' pages, which carry each author's first quotes; their notes are checked in src/_data/authorNotes.json) and idioms, word lists' own words, the 1911 encyclopedia's articles (src/data/eb1911, public domain), vendored libraries, dependency lock files and fixtures copied from books. Only scope \"all\" is scanned in them.",
@@ -120,7 +308,14 @@
       "src/data/**",
       "src/_data/bookDescriptions.json",
       "src/content/**",
-      "src/assets/js/engine/ranked-words/**", "src/assets/js/engine/ranked-year-texts.js", "workers/api/src/totals/site-names.ts", "src/assets/js/engine/ranked-quotes.js", "src/assets/js/engine/ranked-dialogue.js", "src/assets/js/engine/ranked-songs.js", "src/assets/js/engine/ranked-passages.js", "src/assets/vendor/**",
+      "src/assets/js/engine/ranked-words/**",
+      "src/assets/js/engine/ranked-year-texts.js",
+      "workers/api/src/totals/site-names.ts",
+      "src/assets/js/engine/ranked-quotes.js",
+      "src/assets/js/engine/ranked-dialogue.js",
+      "src/assets/js/engine/ranked-songs.js",
+      "src/assets/js/engine/ranked-passages.js",
+      "src/assets/vendor/**",
       "src/assets/fonts/licenses/**",
       "**/package-lock.json",
       "scripts/fixtures/*lejournal*",
@@ -170,7 +365,9 @@
       "plays/**",
       "songs/**",
       "self-talk/**",
-      "rhymes/**", "first-lines/**", "last-lines/**",
+      "rhymes/**",
+      "first-lines/**",
+      "last-lines/**",
       "tongue-twisters/**",
       "poetry/**",
       "parables/**",
@@ -178,7 +375,13 @@
       "idioms/**",
       "wordlists/**",
       "wikipedia/**",
-      "assets/js/engine/ranked-words/**", "assets/js/engine/ranked-year-texts.js", "assets/js/engine/ranked-quotes.js", "assets/js/engine/ranked-dialogue.js", "assets/js/engine/ranked-songs.js", "assets/js/engine/ranked-passages.js", "assets/vendor/**",
+      "assets/js/engine/ranked-words/**",
+      "assets/js/engine/ranked-year-texts.js",
+      "assets/js/engine/ranked-quotes.js",
+      "assets/js/engine/ranked-dialogue.js",
+      "assets/js/engine/ranked-songs.js",
+      "assets/js/engine/ranked-passages.js",
+      "assets/vendor/**",
       "assets/fonts/licenses/**"
     ]
   }

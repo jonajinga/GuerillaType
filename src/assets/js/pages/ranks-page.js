@@ -13,6 +13,7 @@ import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
 import { nextRank, rankFloorWpm, keptProgress, gradeOf } from "../engine/rank.js";
 import { ownShown } from "../engine/kept-rank.js";
+import { ownStanding, waitLine } from "../social/own-standing.js";
 import { insigniaSvg } from "../og/rank-art.js";
 import { speedUnit, floorText, gapText, ruleText } from "../util/speed-unit.js";
 
@@ -63,6 +64,9 @@ export function paintRanks(root = document, profile = getActive()) {
   const heldEl = card.querySelector("[data-ranks-you-held]");
   heldEl.textContent = prog && reached ? `${fmt(prog.runs)} of ${fmt(prog.of)} runs toward ${prog.rank.name}` : "";
   heldEl.hidden = !heldEl.textContent;
+  /* A rank others do not see yet says when they will. */
+  const wait = card.querySelector("[data-ranks-you-wait]");
+  if (wait) { wait.textContent = waitLine(ownStanding(), rank.n); wait.hidden = !wait.textContent; }
   return rank;
 }
 

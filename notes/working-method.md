@@ -92,7 +92,7 @@ The owner, November 28, 2026: always pose questions and improvements as the work
 ## Commits and pushes
 
 - Commit to the session's branch as work is done, so nothing lives only in the container; push only to that branch.
-- Nothing goes to main without the owner's word, since main goes live within minutes.
+- Nothing goes to main without the owner's word, since main goes live within minutes. When several sessions work at once, one of them, the coordinating session, does the merging and gives each release its number, order and date.
 - Delete a `task/` branch once it is merged, so old branches do not pile up in public.
 - The account service (`workers/api`) deploys and applies its own migrations on every push to main, as the site does. Nothing is run by hand: never write a `npx wrangler deploy` or a `d1 migrations apply` step for the owner (the owner, December 1, 2026; the old steps are in `notes/todo-archive-2026-12-01.md`).
 - Model names stay out of everything pushed: commit messages, code, and notes. The required co-author lines are the exception.

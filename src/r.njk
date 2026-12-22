@@ -55,6 +55,11 @@ hidePageHeader: true
           without a name, in both builds. share-boot.js shows it. -#}
       <span class="disc disc--big results__pic" id="tt-shared-pic" aria-hidden="true" hidden></span>
       <h1 class="results__heading" id="tt-shared-heading">Someone typed this</h1>
+      {%- if site.accounts.enabled %}
+      {#- Shown for a run that names somebody, until the account service
+          vouches for it (release 612c; share-boot.js). -#}
+      <p class="results__sub" id="tt-shared-unchecked" hidden></p>
+      {%- endif %}
       <p class="results__sub" id="tt-shared-sub" hidden></p>
     </header>
     {#- Whose run it is, with their picture and Add friend (plans/quiet.md,

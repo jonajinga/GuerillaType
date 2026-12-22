@@ -855,9 +855,14 @@ html[data-backdrop-dim="0"] .tt-caret:not(.tt-caret--none){box-shadow:0 0 0 1px 
 
 /* On a computer the line above the text says how to start
    (.tt-focus-prompt, test-bar.css), and on a phone one tap on the text
-   opens the keyboard. The prompt shows only before a run, and only
+   opens the keyboard, which the same line says until a first run has
+   begun there (html[data-tap-hint]). The prompt shows only before a run, and only
    where a key can start one. */
 .tt-focus-prompt{display:none}
+.tt-focus-prompt__tap,
+html[data-touch="true"] .tt-focus-prompt__click{display:none}
+html[data-touch="true"] .tt-focus-prompt__tap{display:inline}
+@media (max-width:767.98px){html[data-tap-hint] .tt-stage[data-focused="false"][data-state="ready"] .tt-focus-prompt{display:block}}
 html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="running"]):not([data-state="done"]) .tt-focus-prompt{display:block}
 /* The words blur until the text has the keyboard (release 221; the
    owner, November 29, 2026: "when the user cursor isn't focused on the

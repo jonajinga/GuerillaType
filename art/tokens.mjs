@@ -132,6 +132,14 @@ export const ITEM_MATERIALS = {
   plum: ["#4A3460", "#6E5290"], teal: ["#1F8585", "#2B9C9C"], cream: ["#F2EAD6", "#E4D9BE"],
   aurGreen: ["#3FBF7F", "#55D990"], aurTeal: ["#2FA8B0", "#47C4CB"], aurViolet: ["#7A5CC8", "#977BE2"],
   firefly: ["#E4F07A", "#EEF79A"], marigold: ["#E89A2A", "#F0A63A"], denim: ["#3C5E8C", "#5478AA"],
+  // the nameplates and the words on them: a made thing with words on it, so
+  // each keeps one color in both themes, chosen so that its words read at
+  // 4.5:1 or better at their worst point (scripts/check-nameplate-fit.mjs)
+  plateBrass: ["#CFA032", "#CFA032"], plateIron: ["#7F93AA", "#7F93AA"], plateWood: ["#A47A48", "#A47A48"], plateTeal: ["#156262", "#156262"],
+  plateOlive: ["#4B552E", "#4B552E"], plateTape: ["#B9A06A", "#B9A06A"], plateSlip: ["#F2EAD6", "#F2EAD6"],
+  cutBrass: ["#1F1604", "#1F1604"], cutLight: ["#EBCF85", "#EBCF85"], cutIron: ["#111820", "#111820"], burnt: ["#1A0E06", "#1A0E06"],
+  chalk: ["#F7F1E3", "#F7F1E3"], chalkSand: ["#E9DBB4", "#E9DBB4"], penBlack: ["#10131F", "#10131F"], penBrown: ["#2A1A10", "#2A1A10"],
+  typeInk: ["#1F2436", "#1F2436"], typeRed: ["#A3221E", "#A3221E"],
   // the depot's metal: a blued steel, so its shade never turns gray
   iron: ["#7F93AA", "#7489A2"],
   // personal best smoke, in its four colors

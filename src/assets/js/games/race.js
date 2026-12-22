@@ -7,8 +7,10 @@
 
    The text runs through the typed line as a tape: one line that moves
    under a cursor that stays put, so it fits a phone above its
-   keyboard. Each character is a span drawn once; a key changes the
-   classes of two of them and the tape's transform. */
+   keyboard. Each character is a cell a whole number of pixels wide and
+   the window over the tape a whole number of cells, so no letter is cut
+   at either end. Each is a span drawn once; a key changes the classes
+   of two of them and the tape's transform. */
 
 import { loadWords, makePicker, typesLetter } from "./words.js";
 import { getActive } from "../profiles.js";
@@ -60,7 +62,7 @@ export default {
     const stage = api.stage;
     const typed = document.getElementById("gx-typed");
     let cursor = 0, words = 0;
-    let W = api.width, cw = 13, tapeFs = 22;
+    let W = api.width, cw = 14, cols = 20, tapeFs = 22;
     let finishedAt = 0, quarter = 0;
 
     stage.classList.add("gx-race");
@@ -75,9 +77,9 @@ export default {
     const road = stage.querySelector(".gx-race__road");
     let roadW = 200;
 
-    typed.innerHTML = `<div class="gx-tape">${[...text].map((c) => `<span class="gx-tape__c">${c === " " ? " " : esc(c)}</span>`).join("")}</div>`;
+    typed.innerHTML = `<div class="gx-tape__win"><div class="gx-tape">${[...text].map((c) => `<span class="gx-tape__c">${c === " " ? " " : esc(c)}</span>`).join("")}</div></div>`;
     typed.classList.add("gx-typed--tape");
-    const tape = typed.firstElementChild;
+    const tape = typed.querySelector(".gx-tape");
     const chars = tape.children;
     chars[0].classList.add("is-cur");
 
@@ -85,9 +87,8 @@ export default {
     const wpm = () => (api.gameMs > 500 ? (cursor / 5) / (api.gameMs / 60000) : 0);
     const pct = (n) => Math.floor((n / N) * 100) + "%";
 
-    let lineW = W;
     function moveTape() {
-      const x = Math.round(lineW * 0.35 - cursor * cw);
+      const x = (Math.floor(cols * 0.35) - cursor) * cw;
       tape.style.transform = `translate3d(${x}px, 0, 0)`;
     }
     function moveCars() {
@@ -105,10 +106,12 @@ export default {
       resize(w) {
         W = w;
         tapeFs = W < 480 ? 22 : 26;
-        cw = tapeFs * 0.6;
+        cw = Math.ceil(tapeFs * 0.6);
         typed.style.setProperty("--gx-tape", tapeFs + "px");
         roadW = Math.max(40, (road.clientWidth || W - 80) - 34);
-        lineW = typed.clientWidth || W;
+        cols = Math.max(1, Math.floor((typed.clientWidth || W) / cw));
+        typed.style.setProperty("--gx-cell", cw + "px");
+        typed.style.setProperty("--gx-cols", String(cols));
         moveTape(); moveCars();
       },
       frame() {
@@ -157,11 +160,12 @@ export default {
       summary(out) {
         const won = !!out.won;
         const ms = finishedAt || api.gameMs;
-        /* The board keeps a race's speed whole, as its score
-           (games/game-check.js checks it); the card shows it exact. */
+        /* The board and the best keep a race's speed whole, as its score
+           (games/game-check.js checks it); the card shows it exact, the
+           shell's one speed for the round. */
         const speed = ms > 0 ? (cursor / 5) / (ms / 60000) : 0;
         return {
-          score: Math.round(speed), wpm: speed, won, counts: won, count: words,
+          score: Math.round(speed), won, counts: won, count: words,
           title: out.quit ? "Race ended" : won ? "You won" : "The ghost won",
           rows: [
             ["Result", won ? "Won" : `${pct(cursor)} of the way`],

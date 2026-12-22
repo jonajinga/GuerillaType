@@ -39,6 +39,17 @@ chk(dupT.length === 0, "no poem appears twice",
 const texts = a.map((p) => String(p.text || "").replace(/\s+/g, " ").trim().toLowerCase().slice(0, 120));
 const dupX = texts.filter((t, i) => texts.indexOf(t) !== i);
 chk(dupX.length === 0, "no poem text is duplicated", dupX.length ? `${dupX.length}` : "");
+/* Nor under another title, cut shorter, or with other commas: four stood
+   twice that way until December 22, 2026. A poem's opening is its first
+   sixty letters. */
+const opening = a.map((p) => String(p.text || "").normalize("NFD").toLowerCase().replace(/[^a-z]/g, "").slice(0, 60));
+const again = a.filter((p, i) => opening.indexOf(opening[i]) !== i);
+chk(again.length === 0, "no poem opens as another does", again.map((p) => p.id).join(", "));
+/* The id of a copy that went leads to the poem that stayed. */
+const redirects = readFileSync(resolve("src/_redirects"), "utf8");
+const was = a.flatMap((p) => (p.was || []).map((w) => [w, p.id]));
+const lost = was.filter(([w, id]) => ids.includes(w) || !redirects.includes(`/poetry/${w}/ /poetry/${id}/ 301`));
+chk(was.length >= 4 && lost.length === 0, "an id a poem was listed under before goes to that poem", lost.map(([w]) => w).join(", "));
 
 /* This is a typing tutor. A poem keeps its real dashes, curly quotes
    and accents, and the plain key types each of them (plans/copy.md,
@@ -77,7 +88,8 @@ chk(tooRecent.length === 0, `nothing published after ${PD_CUTOFF}`,
     ? tooRecent.map((p) => `${yearOf(p)} ${p.author} — ${p.title}`).join("; ")
     : `cutoff advances each January`);
 
-chk(a.length >= 271, "corpus has not shrunk unexpectedly", `${a.length}`);
+/* A copy taken off is counted through the poem that keeps its id. */
+chk(a.length + a.reduce((n, p) => n + (p.was || []).length, 0) >= 271, "corpus has not shrunk unexpectedly", `${a.length}`);
 
 /* The poems typed whole from a Standard Ebooks edition
    (scripts/import-poems.mjs, from 21 November 2026: Shakespeare's

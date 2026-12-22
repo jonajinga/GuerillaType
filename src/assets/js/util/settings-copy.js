@@ -650,7 +650,7 @@ const WHILE_YOU_TYPE = {
       page: "live-numbers-more",
       title: null,
       sub: null,
-      footnote: "Until you choose a strength, the timer and numbers go to half strength while you type.",
+      footnote: "Until you choose a strength, the timer and numbers go to 75% while you type.",
       beside: "one level down",
       guide: "while-you-type-settings",
       controls: {

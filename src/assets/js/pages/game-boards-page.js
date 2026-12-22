@@ -15,7 +15,7 @@
    Every number is the service's own. */
 
 import { GAME_BOARDS, gameBoard } from "../games/game-boards.js";
-import { codenameBits } from "../social/rank-tag.js";
+import { codenameBits, PROVEN } from "../social/rank-tag.js";
 import { ordinal, scoreText } from "../lb/game-post.js";
 import { speedUnit, speedText, ruleText } from "../util/speed-unit.js";
 import { wholeAccuracy } from "../util/number-look.js";
@@ -95,7 +95,7 @@ function row(label, value) {
 
 /* A place on the board; yours is marked. */
 function place(e) {
-  const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], scoreText(board, e.score));
+  const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN)], scoreText(board, e.score));
   li.dataset.handle = e.handle;
   if (myHandle() && e.handle === myHandle()) li.classList.add("is-me");
   return li;
