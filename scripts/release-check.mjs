@@ -416,7 +416,7 @@ const NETWORK = {
    (release 247), the screen reader
    tour, the menus, the results card, the copy rules, and calm (the whole
    site held to its ceilings: plans/quiet.md). */
-const CORE = ["course", "lesson-keys", "screen-reader", "menu-coverage", "results-card", "results-card-screens", "results-card-layout", "results-card-best", "results-card-whole", "voice", "calm"];
+const CORE = ["course", "lesson-keys", "screen-reader", "menu-coverage", "results-card", "results-card-screens", "results-card-layout", "results-card-best", "results-card-whole", "results-card-back", "voice", "calm"];
 
 /* ── choosing gates for --changed ─────────────────────────────────── */
 const git = (...a) => spawnSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 });
@@ -609,7 +609,7 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
   /* 15 minutes a gate; quarters gets 20. Its sections M and M2 (the outsides, a page each) run four pages at a time since December 10,
      2026: alone it takes about 700 s, where it took 1,085 s one page at a time (it timed out twice at 1,200 s on a loaded machine). */
   /* results-card, which ran an hour's allowance until December 22, 2026,
-     is five gates now, and each fits the 15 minutes. */
+     is six gates now, and each fits the 15 minutes. */
   /* guide-media visits every guide article at two widths since the guide became a wiki (release 506): about 17 minutes alone. */
   /* shop-previews opens about 2,350 Shop sheets in four views at once (release 531): 735 s alone without accounts, under 25 minutes with. */
   const LONG = { quarters: 20, "guide-media": 25, "shop-previews": 25 };

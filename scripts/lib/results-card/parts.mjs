@@ -84,17 +84,18 @@
 
    Until December 22, 2026 this was one gate, check-results-card.mjs, that
    typed well over a hundred runs one after another and took 25 to 40
-   minutes. The checks are the same, word for word; five gates run them,
+   minutes. The checks are the same, word for word; six gates run them,
    side by side, and each takes the parts named in its own file:
 
      check-results-card          A to F, J and K at 320x568 and 360x640
      check-results-card-screens  A to G, J and K at 390x844 and 1440x900
      check-results-card-layout   L (both sizes), M, N, H, I and U (both sizes)
      check-results-card-best     P (every width and theme) and Q
-     check-results-card-whole    R (every width and theme), S and T
+     check-results-card-whole    R (every width and theme) and S
+     check-results-card-back     T (both sizes)
 
    A gate sets RESULTS_CARD_PARTS and imports this file. Before anything
-   is typed, the names in the five files are read and compared with PARTS
+   is typed, the names in the six files are read and compared with PARTS
    below: a part no gate takes, one that two take, or a name that is no
    part fails every one of them, so no check can fall between two gates.
 
@@ -1277,9 +1278,11 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
    Enter goes on to the second again, and the Previous text button does
    what Shift + Enter does. The same for two word tests, which the page
    keeps in its own history. Before the first key a text taller than its
-   box moves with the wheel, and the first key brings it back at once. */
-for (const size of [{ name: "390", w: 390, h: 844, phone: true }, { name: "1440", w: 1440, h: 900, phone: false }]) {
-  if (!want(`T ${size.name}`)) continue;
+   box moves with the wheel, and the first key brings it back at once.
+   The two sizes run side by side, each in a window of its own: one after
+   the other they took 13 minutes. */
+await Promise.all([{ name: "390", w: 390, h: 844, phone: true }, { name: "1440", w: 1440, h: 900, phone: false }].map(async (size) => {
+  if (!want(`T ${size.name}`)) return;
   console.log(`\nT. back to a text and scroll ahead, ${size.name} px`);
   const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, isMobile: size.phone, hasTouch: size.phone, serviceWorkers: "block", reducedMotion: "reduce" });
   const p = await ctx.newPage();
@@ -1369,7 +1372,7 @@ for (const size of [{ name: "390", w: 390, h: 844, phone: true }, { name: "1440"
   chk(back === "none" || back === "matrix(1, 0, 0, 1, 0, 0)", `T. ${size.name}: the first key brings the text back to the start at once`, back);
   chk(errs.length === 0, `T. ${size.name}: no page errors`, errs.join(" | "));
   await ctx.close();
-}
+}));
 
 /* ── U. A first run, and what a beginner is told ────────────────────────
    The first run of a setup is Your first result, and a later best is a
