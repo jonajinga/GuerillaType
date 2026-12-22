@@ -213,6 +213,10 @@ The rest of phase 2 of plans/word-lists.md.
 - A word list in another script names the keyboard it needs, on its page and under the test (lib/wordlist-registry.js, `keyboard`). Its source line names the language in words, not by a code such as nb. check-word-lists, I.
 - Four poems listed twice are listed once: `was` on the poem that stays keeps the other's id, so old links, collections and the reader find it. check-poetry compares how poems open, not their titles alone. Yeats and Housman are each written one way.
 - A stray | in three books. check-typeable-census fails on one in any book the site offers.
+## Release 904: where the gorilla began (2026-12-22)
+
+- The license page and art/STANDARD.md say in one line that the gorilla began as a machine-made picture that was then drawn over. The picture itself (2 MB, used by no page) moved from src/assets/img/ to design/brand/source/first-picture.png, so it is no longer in the built site.
+- Documents put in step with the owner's decisions: TODO.md no longer orders contributions through the contact forms (they come through GitHub since December 20), CONTRIBUTING.md says that everything starts on and can be turned off, and CLAUDE.md and the working method say that the coordinating session merges to main.
 
 ## Release 610a: the Options menu under its button (2026-12-22)
 

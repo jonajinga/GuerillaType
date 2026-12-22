@@ -12,7 +12,7 @@ cta:
 
 ## Public domain
 
-Everything GuerillaType made is dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/), as [Standard Ebooks](https://standardebooks.org/) does for its website. That covers the site's code; its own words: the guide and every other page, the lessons and drills the site wrote, the challenges, and the words on every button, label and message; the name GuerillaType; and the gorilla, the avatars, the keyboards and every other picture drawn for the site.
+Everything GuerillaType made is dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/), as [Standard Ebooks](https://standardebooks.org/) does for its website. That covers the site's code; its own words: the guide and every other page, the lessons and drills the site wrote, the challenges, and the words on every button, label and message; the name GuerillaType; and the gorilla, the avatars, the keyboards and every other picture drawn for the site. The gorilla began as a machine-made picture, which was then drawn over.
 
 The code is on [GitHub](https://github.com/jonajinga/GuerillaType), and anyone may help build it: report a bug, suggest an idea, or send a change.
 
