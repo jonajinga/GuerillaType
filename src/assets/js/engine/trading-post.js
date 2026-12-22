@@ -116,13 +116,6 @@ export function termsText(t) {
   return coinsText(t.coins);
 }
 
-/* A Unique item's place in its run, "14 of 250". No item has a number
-   yet: Unique runs are not sold or dropped (plans/boards.md, "The
-   Trading Post", Next), so this is "" until one has. */
-export function numberText(serial, of) {
-  const s = Number(serial), o = Number(of);
-  return Number.isInteger(s) && Number.isInteger(o) && s >= 1 && s <= o ? `${n(s)} of ${n(o)}` : "";
-}
 export const gradeName = (id) => {
   const it = itemById(id);
   if (it) return GRADE_NAMES[it.grade];

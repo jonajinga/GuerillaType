@@ -16,7 +16,7 @@
    (social/my-outfit.js): there is nothing to save. */
 
 import { getActive } from "../profiles.js";
-import { itemById, ownedIds, MAX_GEAR, gearCount } from "../engine/depot.js";
+import { itemById, ownedIds, MAX_GEAR, gearCount, SLOTS, setsOf, setText } from "../engine/depot.js";
 import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag, setShowWorn, myLedger } from "../social/my-outfit.js";
 import { showWornOn } from "../social/worn.js";
 import { mountItemSheet, sellBackWhereKept, isUsed } from "../social/item-sheet.js";
@@ -54,6 +54,8 @@ const GROUPS = [
   { title: "Your picture", slots: ["frame", "bandana", "background", "nameplate"] },
   { title: "Typing", slots: ["cursor", "effect"] },
 ];
+/* Each kind's name, as the Shop's shelves have it. */
+const SLOT_NAMES = { ...Object.fromEntries(SLOTS.map((s) => [s.id, s.name])), look: "Looks", effect: "Effects" };
 /* The switch: shared with the Supply Depot, and named by an address. */
 const PART_KEY = "tt:thing-part";
 const PARTS = QUARTERS ? ["you", "keyboards", "quarters"] : ["you", "keyboards"];
@@ -107,6 +109,10 @@ function paint() {
   const w = wearer() || { who: "gorilla", face: "original", band: "own" };
   const itemsEl = q("[data-cache-items]");
   const focusId = document.activeElement && itemsEl.contains(document.activeElement) ? document.activeElement.dataset.more : "";
+  /* A set held whole is said under its group, and nothing is said of one
+     that is not. */
+  const sets = new Map(setsOf(p).map((s) => [s.id, s]));
+  const setsDone = (kinds) => { const t = kinds.filter(([id]) => sets.has(id) && sets.get(id).done).map(([id, name]) => setText(name, sets.get(id))).join(" "); return t ? `<p class="glist__footnote">${htmlEscape(t)}</p>` : ""; };
   itemsEl.innerHTML = GROUPS.map((grp) => {
     const ids = grp.slots.flatMap((slot) => owned.filter((id) => itemById(id).slot === slot));
     if (!ids.length) return "";
@@ -120,7 +126,7 @@ function paint() {
         + `<span class="glist__value cache-row__state">${on ? (isUsed(it) ? "In use" : "Worn") : `<span class="visually-hidden">${isUsed(it) ? "Not in use" : "Not worn"}</span>`}</span></button></li>`;
     }).join("");
     const gid = `cache-${grp.title.toLowerCase().replace(/[^a-z]+/g, "-")}-h`;
-    return `<section class="glist ap-rows cache-group" aria-labelledby="${gid}"><div class="glist__group"><h2 class="glist__title" id="${gid}">${htmlEscape(grp.title)}</h2><ul class="glist__rows">${rows}</ul></div></section>`;
+    return `<section class="glist ap-rows cache-group" aria-labelledby="${gid}"><div class="glist__group"><h2 class="glist__title" id="${gid}">${htmlEscape(grp.title)}</h2><ul class="glist__rows">${rows}</ul>${setsDone(grp.slots.map((slot) => [slot, SLOT_NAMES[slot]]).concat(grp.slots.includes("flag") ? [["country", "Country flags"]] : []))}</div></section>`;
   }).join("");
   if (focusId) { const b = itemsEl.querySelector(`[data-more="${CSS.escape(focusId)}"]`); if (b) b.focus(); }
   q("[data-cache-empty]").hidden = gearOwned.length > 0 || part !== "you";
@@ -139,7 +145,7 @@ function paint() {
         + `<span class="cache-row__art cache-row__art--kb kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="portrait" data-kb-width="48" aria-hidden="true"></span>`
         + `<span class="glist__label cache-row__name">${htmlEscape(e.name)}</span>`
         + `<span class="glist__value cache-row__state">${st.placed ? (QUARTERS ? "On your desk" : "In use") : `<span class="visually-hidden">${QUARTERS ? "Not on your desk" : "Not in use"}</span>`}</span></button></li>`; }).join("")
-      + `</ul></div></section>`;
+      + `</ul>${setsDone([[sec.group, sec.head]])}</div></section>`;
   }).join("");
   q("[data-cache-keyboards-empty]").hidden = mineK.length > 0 || part !== "keyboards";
   if (kFocus) { const b = kEl.querySelector(`[data-keyboard="${CSS.escape(kFocus)}"]`); if (b) b.focus(); }

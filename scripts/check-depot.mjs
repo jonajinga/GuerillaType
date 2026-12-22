@@ -246,6 +246,20 @@ chk(L.earned.every((e) => e.coins === D.REWARDS[e.kind]) && new Set(L.earned.map
   const has = (p) => D.featsEarned(p).filter((id) => /flare|streak/.test(id)).length;
   chk(has({ daily: gaps(100) }) === 2 && has({ daily: gaps(99) }) === 0 && has({ achievements: ["streak-100"] }) === 2 && has({ lifetime: { streakDays: 100 } }) === 2, "100 days of practice earn the frame and the keyboard, in a row or not, and a streak of 100 kept from before still does");
 }
+/* Sets, and the marks a keyboard earns by use (engine/board-time.js). */
+{
+  const heads = D.ITEMS.filter((i) => i.slot === "head"), at = "2026-11-01T00:00:00Z";
+  const own = (list) => D.setsOf({ depot: { bought: Object.fromEntries(list.map((i) => [i.id, { at, price: 50 }])) } }).find((s) => s.id === "head");
+  const all = own(heads), most = own(heads.slice(1));
+  chk(all.done && all.have === heads.length && D.setText("Head", all) === `Head, ${heads.length} of ${heads.length}. Complete.` && !most.done && D.setText("Head", most) === `Head, ${heads.length - 1} of ${heads.length}.`, "a set says how many are held, and Complete only when it is", JSON.stringify([all, most]));
+  chk(D.setsOf({}).reduce((a, s) => a + s.of, 0) === D.ITEMS.length && D.setsOf({}).every((s) => s.have === 0 && !s.done), "every thing is in one set, and nothing owned completes none");
+  const B = await import("../src/assets/js/engine/board-time.js");
+  const board = D.ITEMS.find((i) => i.group === "boards").id, H = 3600000;
+  const p = (prefs = {}) => ({ preferences: { quarters: { places: { keyboard: board } }, ...prefs } });
+  const typed = (h) => B.addBoardTime(p(), h * H);
+  chk(B.boardMs(B.addBoardTime(typed(4), 6 * H), board) === 10 * H && !B.addBoardTime(p({ plainKeyboard: true }), H).boardTime && !B.addBoardTime({}, H).boardTime && !B.addBoardTime(p(), 0).boardTime, "a run's time goes to the keyboard in use, and to none when the plain one is");
+  chk([0.001, 0.5, 1, 9.99, 10, 12, 50, 250].map((h) => B.boardTimeText(typed(h), board)).join("|") === "|Typed on for 30 minutes.|Typed on for 1 hour.|Typed on for 9 hours.|Typed on for 10 hours, the 10-hour mark.|Typed on for 12 hours, past the 10-hour mark.|Typed on for 50 hours, the 50-hour mark.|Typed on for 250 hours, past the 100-hour mark.", "the marks: 10, 50 and 100 hours", [10, 250].map((h) => B.boardTimeText(typed(h), board)).join(" "));
+}
 const item = D.catalogNow(NOW)[0];
 const b1 = D.buy(P, item.id, NOW);
 const b2 = D.buy(b1.profile, item.id, NOW);

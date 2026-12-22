@@ -24,6 +24,10 @@ For a thing of your room, **Place in your room** puts it in its place, and a thi
 
 A whole keyboard has **Use it** on its sheet, and **Stop using it** once it is the one in use. One is in use at a time, and your gorilla keeps its own. A part, such as a set of keycaps, has **Fit it on the workbench**, which opens [the workbench](/guide/the-workbench/) at that part.{% endif %}
 
+### When you own a whole set
+
+Once you own everything of one kind, a line under its group says so, such as "Head, {{ depotSets.head }} of {{ depotSets.head }}. Complete." A thing sold only in its season counts too, and comes back every year.
+
 ### Saving an outfit
 
 Save what you wear as a kit to put it on again with one press. [Kits](/guide/kits/) tells how.

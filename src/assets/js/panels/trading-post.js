@@ -22,7 +22,7 @@ import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { $, $$, htmlEscape } from "../util/dom.js";
 import { getActive } from "../profiles.js";
 import { ITEMS, itemById } from "../engine/depot.js";
-import { MAX_COINS, capLine, coinCap, GRADE_NAMES, LISTING_CAP, arrivesText, audienceText, cooldownText, daysUntil, numberText, ready, termsText, tradable } from "../engine/trading-post.js";
+import { MAX_COINS, capLine, coinCap, GRADE_NAMES, LISTING_CAP, arrivesText, audienceText, cooldownText, daysUntil, ready, termsText, tradable } from "../engine/trading-post.js";
 import { codenameNode, codenameText } from "../social/rank-tag.js";
 import { parsePicture } from "../og/picture.js";
 import { itemArtSvg } from "../og/outfit.js";
@@ -100,11 +100,9 @@ function start(root, opts, scope) {
   /* What a thing of either kind is: { name, grade, slot } or null. */
   const known = (id) => { const it = itemById(id); if (it) return { name: it.name, grade: it.grade, slot: it.slot }; const e = isQ(id) ? infoOfKey(id) : null; return e ? { name: e.name, grade: e.grade, slot: e.slot, where: e.line } : null; };
   const nameOf = (id) => { const k = known(id); return k ? k.name : "An item this site no longer has"; };
-  const gradeHtml = (id, serial, of) => {
+  const gradeHtml = (id) => {
     const it = known(id);
-    if (!it) return "";
-    const num = numberText(serial, of);
-    return `<span class="depot-grade">${mark(it.grade)}<span>${GRADE_NAMES[it.grade]}${num ? `, ${num}` : ""}</span></span>`;
+    return it ? `<span class="depot-grade">${mark(it.grade)}<span>${GRADE_NAMES[it.grade]}</span></span>` : "";
   };
   /* Everything of yours that is held, gear and quarters things alike. */
   const heldAll = () => [...((box && box.items) || []), ...(((box && box.things) || []).map((t) => ({ id: t.key, gotAt: t.gotAt, readyAt: t.readyAt, how: t.how, listed: t.listed, waits: t.waits })))];
@@ -164,7 +162,7 @@ function start(root, opts, scope) {
       list.append(row({
         id: `listing-${l.id}`, attr: ["data-listing", l.id], item: l.item, title: nameOf(l.item),
         lines: [`Wants ${termsHtml(l.want)}`, byLine(l.handle, l.rankNo) + (l.offered ? " <span class=\"trading-row__flag\">Your offer waits</span>" : "")],
-        value: gradeHtml(l.item, l.serial),
+        value: gradeHtml(l.item),
       }));
     }
     fillCodenames(list);
@@ -397,12 +395,7 @@ function start(root, opts, scope) {
   /* What the sheet shows of an item and what is asked or given for it:
      coins are the price with the coin drawing, an item is words. */
   const priceOf = (t) => (t && t.coins ? { price: t.coins } : { price: null, priceText: t && t.item ? `The ${nameOf(t.item)}` : "" });
-  const gradeText = (id, serial, of) => {
-    const it = known(id);
-    if (!it) return "";
-    const num = numberText(serial, of);
-    return `${GRADE_NAMES[it.grade]}${num ? `, ${num}` : ""}`;
-  };
+  const gradeText = (id) => { const it = known(id); return it ? GRADE_NAMES[it.grade] : ""; };
   const whereOf = (id) => { const it = itemById(id); if (it) return whereOfGear(it); const k = known(id); return (k && k.where) || ""; };
 
   /* A listing of someone else's, or of yours. */
@@ -434,7 +427,7 @@ function start(root, opts, scope) {
       capOn(offerForm, l.item, "offer-kind");
     }
     core.show({
-      name: nameOf(l.item), grade: gradeText(l.item, l.serial), ...priceOf(l.want), where: whereOf(l.item),
+      name: nameOf(l.item), grade: gradeText(l.item), ...priceOf(l.want), where: whereOf(l.item),
       state: own ? "Your listing" : l.offered ? "Your offer waits" : "Not yours yet", line,
       pic: picOf(l.item, 160, "ts"), wide: isKeyboardId(l.item), buttons, extra: formOpen ? offerForm : null,
       focus: formOpen ? "#trading-offer-form input:checked" : "",

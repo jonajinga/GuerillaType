@@ -28,6 +28,10 @@ A keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} show
 {% endif %}
 [Use the plain keyboard](/settings/keyboard/#pref-plainKeyboard), in Settings, turns the {% if site.quarters.on %}desk {% else %}{% endif %}keyboard off for the keyboard under your typing text and the key map. A part your build wears comes first, then its board, then the plain keyboard.
 
+### Marks a keyboard earns
+
+A keyboard's sheet, in [Your items](/you/items/), says how long you have typed on it while it was the one {% if site.quarters.on %}on your desk{% else %}in use{% endif %}, and marks {{ boardMarks | join(", ") | replace(", 100", " and 100") }} hours. A mark is earned by typing alone. It pays nothing and is never lost, and a keyboard you sell back keeps its hours in case you buy it again. The time is counted from December 2026 on.
+
 ### Parts you own
 
 A keyboard you own gives its parts to every build in the workbench. If you own "Keycaps, olive and sand", any build can wear olive caps. A whole keyboard, such as the 75 percent, is a board and not a part: any build can be made on it.

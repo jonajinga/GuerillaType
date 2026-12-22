@@ -39,6 +39,7 @@ import { sheetCore, balanceLine } from "../social/item-sheet.js";
 import { writePreference } from "../util/pref-write.js";
 import { sheetPic, isBoard } from "../keyboards/draw.js";
 import { partOf, wornFor } from "../keyboards/parts.js";
+import { boardTimeText } from "../engine/board-time.js";
 import { quartersShown } from "../util/quarters-switch.js";
 
 /* site.quarters.shown (put away on December 20, 2026): with the room away,
@@ -130,6 +131,8 @@ export function openKeyboard(e, ctx, said = "") {
   let sale = null;
   if (e.mine) {
     const st = stateOf(e, p);
+    /* What it has earned by use (engine/board-time.js). */
+    if (isBoard(e.id)) spec.where = [spec.where, boardTimeText(p, e.id)].filter(Boolean).join(" ");
     spec.state = st.text;
     const R = quartersShown();
     const part = partOf(e.id);

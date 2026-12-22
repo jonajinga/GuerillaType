@@ -632,6 +632,12 @@ G9 of plans/games.md.
 - A signed-out browser's day of joins is counted by network (`clientKey`), as every other limit is.
 - The privacy page and the guide's live duels article said a day and 30 days; both are kept. Comments that still said 30 days, a daily limit, or 10 and 25 words are put right, and the three settings that limit nothing are marked unused.
 
+## Release TBA (long-goals): sets, and marks earned by use (2026-12-22)
+
+- Number 19 of the build order for the Shop, the profile, Your items, Trades and keyboards. The time typed on each whole keyboard in use is kept with the profile (boardTime, engine/board-time.js), summed across devices, and its sheet marks 10, 50 and 100 hours. Nothing is paid for a mark.
+- setsOf in engine/depot.js counts what is held of each kind; Your items says so under a group once a kind is complete, and says nothing of one that is not.
+- The promise of numbered runs is withdrawn from the guide and the code: nothing is scarce on purpose.
+
 ## Release TBA (coins): how coins are earned (2026-12-22)
 
 - Number 18 of the build order for the Shop, the profile, Your items, Trades and keyboards; plans/coins.md has the table and the reasons. Every figure on the pages is read from the rewards table.

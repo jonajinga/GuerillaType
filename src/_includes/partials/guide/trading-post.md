@@ -20,7 +20,7 @@ Both sides confirm: the trader by listing or countering, and you by pressing Tra
 
 ### The grades of an item
 
-Every item carries its grade's mark: Standard, Rare, Unique or Revolutionary. Standard, Rare and Unique gear is sold in the Shop; Revolutionary gear is earned by feats, never sold: the Signal flare frame for 100 days of practice, the Aurora effect for reaching Legend rank, and the three keyboard things named in [Gear you earn](/guide/gear-you-earn/). A Unique item will show its number in its run, such as 14 of 250, once numbered runs come.
+Every item carries its grade's mark: Standard, Rare, Unique or Revolutionary. Standard, Rare and Unique gear is sold in the Shop; Revolutionary gear is earned by feats, never sold: the Signal flare frame for 100 days of practice, the Aurora effect for reaching Legend rank, and the three keyboard things named in [Gear you earn](/guide/gear-you-earn/). No item is numbered or made scarce: everyone may have any of them.
 
 ### How to take a listing down
 

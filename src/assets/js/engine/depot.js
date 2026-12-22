@@ -354,6 +354,23 @@ export const FEATS = Object.freeze({
   "keyboard-streak-100": { how: "Earned with 100 days of practice", test: hundredDays },
   "keyboard-lights-afterglow": { how: "Earned with a spotless run at 80 wpm", test: (p) => hasBadge(p, "clean-80-100") },
 });
+/* A set: every thing of one kind this build has, and how many of them are
+   held, { name, have, of, done }. What a season sells counts too, since
+   the season comes round every year; the country flags are a set of their
+   own, and a partner's things are in none. */
+export function setsOf(profile) {
+  const own = new Set(ownedIds(profile)), sets = new Map();
+  for (const it of ITEMS) {
+    const id = it.country ? "country" : it.slot === "keyboard" ? it.group : it.slot;
+    if (!sets.has(id)) sets.set(id, { id, have: 0, of: 0 });
+    const s = sets.get(id);
+    s.of++;
+    if (own.has(it.id)) s.have++;
+  }
+  return [...sets.values()].map((s) => ({ ...s, done: s.have === s.of }));
+}
+/* "Head, 17 of 17. Complete." */
+export const setText = (name, s) => `${name}, ${s.have.toLocaleString("en-US")} of ${s.of.toLocaleString("en-US")}.${s.done ? " Complete." : ""}`;
 /* The Revolutionary items this profile has earned. */
 export const featsEarned = (profile) => Object.keys(FEATS).filter((id) => itemById(id) && FEATS[id].test(obj(profile)));
 

@@ -13,7 +13,7 @@
         default; only catalog items tradable, the berets too; the one import keeps only
         Standard items and credits from the calendar, at the table's
         reward; a later credit only from the day before the import; a
-        Unique number reads "14 of 250"; the profile's trades decide
+        thing is numbered; the profile's trades decide
         what is owned, add their coins, and fold as a union.
      B. The account service: migration 0065's tables, each gone with its
         account, the swap's guard (trade_log.ok CHECK (ok = 1)) written
@@ -139,7 +139,7 @@ console.log("\n## A. The rules");
     && T.arrivesText(new Date(now + 3600000).toISOString(), now) === "Arrives in 1 day" && T.arrivesText(new Date(now - 1).toISOString(), now) === "",
   "a trade's coins wait for nothing; what a new account's days bring is said as Arrives in N days");
   chk(T.importAllowance(0) === 1000 && T.importAllowance(86400000 * 2.5) === 1500 && T.IMPORT_START_COINS === 1000 && T.IMPORT_DAY_COINS === 250, "a new account's import: 1,000 at first, 250 more each day");
-  chk(T.numberText(14, 250) === "14 of 250" && T.numberText(null, 250) === "" && T.numberText(300, 250) === "", "a Unique item's number reads 14 of 250, and nothing without one");
+  chk(!("numberText" in T) && !/numbered runs|\d+ of \d+, once/.test(read("src/_includes/partials/guide/trading-post.md")), "no thing is numbered, and the guide promises none");
   chk(T.ready(new Date(now).toISOString(), now) && T.cooldownText(new Date(now).toISOString(), now) === "", "no wait: gear just received can be listed at once (the owner, December 13, 2026)");
   chk(T.dispatchText("offer", "Scout BrassKestrel482", "frame-rope") === "Scout BrassKestrel482 made an offer for your Rope frame."
     && T.dispatchText("counter", "Scout BrassKestrel482", "frame-rope") === "Scout BrassKestrel482 countered your offer for the Rope frame."
