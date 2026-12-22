@@ -64,6 +64,17 @@ describe("GET /desk/reports", () => {
     expect(typeof runs[0].last).toBe("string");
   });
 
+  it("keeps two entries whose last reports share an instant in a steady order, the later report first", async () => {
+    const a = await signIn(), b = await signIn(), r = await signIn();
+    await entry(a.u.id, "time-60", "all", 120);
+    await entry(b.u.id, "time-60", "all", 130);
+    const at = "2026-12-22T00:00:00.000Z";
+    const put = (target: string) => env.DB.prepare("INSERT INTO lb_flags (board, period, user_id, reporter_id, reason, at) VALUES ('time-60', 'all', ?, ?, 'bot', ?)").bind(target, r.u.id, at).run();
+    await put(a.u.id);
+    await put(b.u.id);
+    for (let i = 0; i < 3; i++) expect((await list()).map((x) => x.handle)).toEqual([b.u.handle, a.u.handle]);
+  });
+
   it("leaves out a report whose entry is gone", async () => {
     const a = await signIn(), r = await signIn();
     await entry(a.u.id, "time-60", "all", 120);
