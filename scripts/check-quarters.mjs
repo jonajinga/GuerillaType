@@ -482,7 +482,12 @@ if (B && built && !QON) {
     chk(v.h1 === "Your room" && /Your room is away for a while as I rework it\./.test(v.text) && v.back && !v.scene, `at ${width} px the room's address shows its title, its line and a link to You, and no room`, JSON.stringify(v).slice(0, 200));
     await ctx.close();
   }
-  chk(!asked.some((u) => /quarters/.test(u)), "the away page asks for no room script or style", asked.filter((u) => /quarters/.test(u)).join(", "));
+  /* The room's own page, art, styles and panels. The engine's quarters
+     modules are not among them: keyboards/skin.js reads which keyboard a
+     person uses from them, and that keyboard skins the live keyboard on
+     every page, this one too. */
+  const ROOM_OWN = /\/(pages\/quarters-page|social\/my-quarters|panels\/depot-quarters|panels\/quarters-part)\.js|\/quarters\/|\/css\/pages?\/?quarters[^/]*\.css|page-profile\.css/;
+  chk(!asked.some((u) => ROOM_OWN.test(u)), "the away page asks for no room script or style", asked.filter((u) => ROOM_OWN.test(u)).join(", "));
   chk(!errors.length, "no page or console errors on the away page", errors.slice(0, 5).join(" | "));
   await browser.close();
 } else if (B && built && QON) {
