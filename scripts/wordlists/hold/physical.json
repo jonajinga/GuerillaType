@@ -131,6 +131,76 @@
    "id": "Q15850659",
    "label": "Thermal Imaging Stand-Alone System",
    "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q822109",
+   "label": "Stamp tongs",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q862458",
+   "label": "fusor",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q898610",
+   "label": "reflux",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1469010",
+   "label": "dish drying cabinet",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1540282",
+   "label": "honey extractor",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2319665",
+   "label": "infra-red search and track",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2882329",
+   "label": "minimal media",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7435551",
+   "label": "Scotch hands",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q25111856",
+   "label": "clumped isotopes",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q30891896",
+   "label": "hooded dryer",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q94701483",
+   "label": "killing cone",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q104679224",
+   "label": "Worm hotel",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q112665749",
+   "label": "vacuum flask cooker",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q130320174",
+   "label": "Differential media",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "alloys": [
@@ -708,6 +778,151 @@
    "id": "Q126285862",
    "label": "Slavutych",
    "why": "a trade name"
+  },
+  {
+   "id": "Q26709",
+   "label": "hollow structural section",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q419673",
+   "label": "titanium hydride",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q420675",
+   "label": "titanium carbide",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q423265",
+   "label": "tungsten carbide",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1107164",
+   "label": "steel coil",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1143336",
+   "label": "cuivre poli",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1308291",
+   "label": "interstitial compound",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1570543",
+   "label": "Wilder Damask",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2502197",
+   "label": "Urushibara nickel",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2592216",
+   "label": "sodium tungsten bronze",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2823335",
+   "label": "acier cémenté",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3552130",
+   "label": "uranium rhodium germanium",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3575560",
+   "label": "zinc alloy electoplating",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3814946",
+   "label": "khamrabaevite",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4093407",
+   "label": "boron-carbon-silicon",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4229029",
+   "label": "kolchugalyuminy",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q5113830",
+   "label": "Chromium hydride",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q8072746",
+   "label": "Zirconium hydride",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q9397388",
+   "label": "Żelgruda",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11744481",
+   "label": "Kowar",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12549485",
+   "label": "cobalt-chromium melt",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q17104845",
+   "label": "nickel hydride",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q17125970",
+   "label": "scandium hydride",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q20668292",
+   "label": "regule",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q20827301",
+   "label": "Zores section",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q25326955",
+   "label": "ceria-zirconia",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q25508165",
+   "label": "nickel messing",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q56352412",
+   "label": "precipitation hardening stainless teel",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q125516189",
+   "label": "morlaàs",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "dyes-pigments": [
@@ -765,6 +980,36 @@
    "id": "Q125936351",
    "label": "Oregon Green",
    "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q424580",
+   "label": "accessory pigments",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2446717",
+   "label": "tornasol",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4009912",
+   "label": "verderame",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q9364467",
+   "label": "ugier",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q16219389",
+   "label": "Nigrosene",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q65085565",
+   "label": "vat dyes",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "units": [
@@ -822,6 +1067,206 @@
    "id": "Q11836170",
    "label": "Standard Build Unit",
    "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q5962",
+   "label": "Boltzmann constant",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6158",
+   "label": "permittivity of vacuum",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6203",
+   "label": "Avogadro constant",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q122894",
+   "label": "Planck constant",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q186218",
+   "label": "dry measure",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q192819",
+   "label": "Faraday constant",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q319686",
+   "label": "speed of gravity",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q335272",
+   "label": "solar constant",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q394143",
+   "label": "driven",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q452412",
+   "label": "Weinberg angle",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q658065",
+   "label": "Rydberg constant",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q712816",
+   "label": "thyroid's secretory capacity",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1045852",
+   "label": "string of cash coins",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1456308",
+   "label": "Position sensitive device",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1499468",
+   "label": "monetary unit",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1515261",
+   "label": "magnetic constant",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1618549",
+   "label": "dimensionless unit",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1869496",
+   "label": "typographic unit",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2031181",
+   "label": "Hubble's constant",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2123266",
+   "label": "quinquennat",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2171398",
+   "label": "Rpeak",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2216184",
+   "label": "Salzmass",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2560447",
+   "label": "speaker coverage angle",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3278265",
+   "label": "main",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3888975",
+   "label": "pagoda",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3927985",
+   "label": "qīrāt",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7351621",
+   "label": "data-rate unit",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q9078026",
+   "label": "Catalan time system",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q10691602",
+   "label": "Tc",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q13168504",
+   "label": "Jıŋ",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q15808700",
+   "label": "Esterling",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q20417984",
+   "label": "labneh",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q20827190",
+   "label": "pied carré",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q26268053",
+   "label": "chandoo",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q69189081",
+   "label": "Avogadro number",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q92605166",
+   "label": "Josephson constant",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q98436329",
+   "label": "Melo Heseiṭ",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q106645176",
+   "label": "Doppelzentner",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q107103307",
+   "label": "Oxford time",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q114895364",
+   "label": "SPINA-GBeta",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "physics-quantities": [
@@ -1039,6 +1484,356 @@
    "id": "Q124421791",
    "label": "Hill Women",
    "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q531",
+   "label": "light-year",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12638",
+   "label": "gross domestic product",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q58257",
+   "label": "shruti",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66100",
+   "label": "exchange rate",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q143077",
+   "label": "areostationary orbit",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q188419",
+   "label": "life expectancy",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q193566",
+   "label": "incubation period",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q203516",
+   "label": "birth rate",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q281096",
+   "label": "candela per square metre",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q620587",
+   "label": "apotome",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q719602",
+   "label": "prevalence",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q724178",
+   "label": "cent",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q772624",
+   "label": "diesis",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q813841",
+   "label": "time control",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q859031",
+   "label": "stimulus",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q870344",
+   "label": "electricity price",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q901464",
+   "label": "basic reproduction number",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q939134",
+   "label": "return on investment",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q996490",
+   "label": "wolf",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1055865",
+   "label": "overcast",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1230327",
+   "label": "ditone",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1302471",
+   "label": "unit of volume",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1309692",
+   "label": "effect",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1346214",
+   "label": "window period",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1371562",
+   "label": "unit of area",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1377101",
+   "label": "magnon",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1400227",
+   "label": "hunting year",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1613416",
+   "label": "population size",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1618549",
+   "label": "dimensionless unit",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1757079",
+   "label": "word size",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1801206",
+   "label": "period of lactation",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2063640",
+   "label": "cruise",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2142347",
+   "label": "environmental factor",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2231510",
+   "label": "col",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2331108",
+   "label": "septimal minor third",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2360980",
+   "label": "unit of amount",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2625603",
+   "label": "population",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2640962",
+   "label": "minor seventh",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2755356",
+   "label": "inflation rate",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3315513",
+   "label": "rest",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3884966",
+   "label": "cytherocentric orbit",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3927888",
+   "label": "augmented fifth",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4173969",
+   "label": "unit of pressure",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4441377",
+   "label": "stationary orbit",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q5167379",
+   "label": "cool early Earth",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q5277372",
+   "label": "diminished octave",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q5597405",
+   "label": "grasping",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6073119",
+   "label": "prepathogenic period",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6738339",
+   "label": "major fourth",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7003016",
+   "label": "neutral seventh",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q8034324",
+   "label": "word count",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q9091467",
+   "label": "unit of dynamic viscosity",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q10387685",
+   "label": "unit of mass density",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q10387689",
+   "label": "unit of power",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12472160",
+   "label": "Angstrom star",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q13587321",
+   "label": "unit of plane angle",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q15222637",
+   "label": "unit of speed",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q15976022",
+   "label": "unit of force",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q16604158",
+   "label": "unit of electric charge",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q17993626",
+   "label": "caudel",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q20593206",
+   "label": "Llain-y-gawsai",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q21162604",
+   "label": "unit of frequency",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q30314433",
+   "label": "drug disposal",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q56759471",
+   "label": "metachronal rhythm",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q61002583",
+   "label": "Complexo Deodoro",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q68723978",
+   "label": "unit of thermodynamic temperature",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q71129391",
+   "label": "exercise tolerance",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q98118544",
+   "label": "half life",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q111212048",
+   "label": "unit of solid angle",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q126900030",
+   "label": "unit of voltage",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "shapes": [
@@ -1091,6 +1886,51 @@
    "id": "Q116059498",
    "label": "Red Cross",
    "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q94491",
+   "label": "Weierstrass function",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q273176",
+   "label": "normal",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q588975",
+   "label": "Universal Transverse Mercator",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q824547",
+   "label": "Newton's rings",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1549067",
+   "label": "pompeblêd",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3077477",
+   "label": "shape of postage stamps",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4240773",
+   "label": "area under graph",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q60194099",
+   "label": "divertabah",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q117479905",
+   "label": "discrete global grid system",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "spacecraft": [
@@ -1128,6 +1968,216 @@
    "id": "Q46845259",
    "label": "Elon Musk's Tesla Roadster",
    "why": "fiction, a person's name, or not a craft"
+  },
+  {
+   "id": "Q20052",
+   "label": "Raptor",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q30128",
+   "label": "reusable launch vehicle",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q68881",
+   "label": "Tactical Satellite Program",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q118509",
+   "label": "Penetrator",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q177407",
+   "label": "flypast space probe",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q185349",
+   "label": "Ikar",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q219166",
+   "label": "Blok D",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q275450",
+   "label": "space debris",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q533666",
+   "label": "Briz",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q593091",
+   "label": "Transtage",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q621882",
+   "label": "Project West Ford",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q656145",
+   "label": "Future Imagery Architecture",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q761888",
+   "label": "Centaur",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q967349",
+   "label": "Delta Cryogenic Second Stage",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1093627",
+   "label": "Falcon Heavy",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1182618",
+   "label": "Defense Meteorological Satellite Program",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1424161",
+   "label": "Payload Assist Module",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1453740",
+   "label": "Fregat",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1662192",
+   "label": "Inertial Upper Stage",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2254729",
+   "label": "SS Botany Bay",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2891866",
+   "label": "Battlestar",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4075513",
+   "label": "Baikal-Angara",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4179500",
+   "label": "embryo space colonization",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6514453",
+   "label": "Project Orbiter",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7336608",
+   "label": "Transfer Orbit Stage",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11560042",
+   "label": "deep planetary exploring",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12090276",
+   "label": "Volga",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q15891247",
+   "label": "Briz-M",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q18609085",
+   "label": "crewed spaceship",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q20871633",
+   "label": "Yuanzheng",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q21721399",
+   "label": "Astris",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q26869616",
+   "label": "New Glenn",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q41305015",
+   "label": "Big Falcon Rocket",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q65515867",
+   "label": "Bhaskara I",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66370532",
+   "label": "Lunar Microsatellite Project",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q98549164",
+   "label": "RFA One",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q104860501",
+   "label": "Shuttle-Centaur",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q105722174",
+   "label": "Neutron",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q107159079",
+   "label": "Terran R",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q108399251",
+   "label": "Firefly Eclipse",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q110438065",
+   "label": "Iridium flare",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q112152326",
+   "label": "Pampilhosa da Serra Observatory",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "theorems": [
@@ -1160,6 +2210,141 @@
    "id": "Q137273352",
    "label": "Esse est percipi",
    "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q906979",
+   "label": "shape factor",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1037308",
+   "label": "Hoffman-theorem",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1049280",
+   "label": "normal family",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1935689",
+   "label": "Dynkin system",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1972209",
+   "label": "Doob martingale",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2154318",
+   "label": "Ruki sound law",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2226748",
+   "label": "Mackey topology",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3258307",
+   "label": "Carreau fluid",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3258532",
+   "label": "logit-normal distribution",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3527199",
+   "label": "normal basis",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3615690",
+   "label": "Sundbärg index",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4274653",
+   "label": "level ancestor problem",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4287804",
+   "label": "slowly varying function",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4677985",
+   "label": "acyclic model",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4691766",
+   "label": "Fredholm kernel",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4942215",
+   "label": "Bonnet theorem",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q5141141",
+   "label": "Cognate linkage",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6795830",
+   "label": "maximum-margin hyperplane",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6960251",
+   "label": "Nakamura number",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7089964",
+   "label": "Omega-categorical theory",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7558851",
+   "label": "Solovay model",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q9363325",
+   "label": "partition of unity",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11352023",
+   "label": "vitali convergence theorem",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q20660712",
+   "label": "Gerschgorin theorem",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q25351846",
+   "label": "Frobenius's theorem",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q48835561",
+   "label": "Cubical complex",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q55641721",
+   "label": "Separating equilibrium",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "math-terms": [
@@ -1172,6 +2357,21 @@
    "id": "Q7394685",
    "label": "STAR model",
    "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q41364",
+   "label": "wavelength",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q184421",
+   "label": "harmony",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q189088",
+   "label": "von Neumann architecture",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "moon-craters": [
@@ -1179,6 +2379,50 @@
    "id": "Q2032512",
    "label": "Osama",
    "why": "not a member of the theme, or not its English name"
+  }
+ ],
+ "minerals": [
+  {
+   "id": "Q3643919",
+   "label": "braunite II",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3855549",
+   "label": "metauranocircite II",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q19810662",
+   "label": "baumhauerite II",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q19862118",
+   "label": "rathite-IV",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q19862130",
+   "label": "uranocircite-I",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  }
+ ],
+ "geologic-time": [
+  {
+   "id": "Q3073430",
+   "label": "iron catastrophe",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q65304026",
+   "label": "Vaalbarian",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q124372919",
+   "label": "Mars carbonate catastrophe",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ]
 }

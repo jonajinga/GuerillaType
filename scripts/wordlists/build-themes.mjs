@@ -407,6 +407,21 @@ function peopleOfNames() {
   if (!people) people = new Set(THEMES.filter((x) => x.common).flatMap((t) => loadSnapshot(t.slug).items.flatMap((i) => [...(i.labels.en || "").matchAll(/(\p{Lu}[\p{L}]{2,})'s?(?= |$)/gu)].map((m) => m[1].toLowerCase()))));
   return people;
 }
+/* The sciences' own habits, language by language, found when the lists were
+   read (December 22, 2026). */
+const FIRST_SMALL = { fr: /^(?:Programme|Pierre|Station|Sonde|Satellite|Navette|Mission|Marbre) (?=\p{L})/u, it: /^(?:Marmo|Pietra|Programma|Stazione|Missione|Sonda) (?=\p{L})/u, pt: /^(?:Missão|Programa|Estação|Sonda|Satélite) (?=\p{L})/u };
+const UNIT_NAMES = /^(?:Einstein|Darcy|Rayleigh|Clausius|Lambert|Poiseuille|Langmuir|Kelvin|Fresnel|Rydberg|Hartree|Pascal|Curie|Gauss|Debye|Gilbert|Newton|Henry|Prony)$/;
+function ofScience(word, theme, lang) {
+  if (theme.family !== "science") return word;
+  /* Dutch minerals and rocks end in "-iet". */
+  if (lang === "nl" && /^(?:minerals|rocks)$/.test(theme.slug)) word = word.replace(/(\p{L}{3,})ite(?=$| )/gu, "$1iet").replace(/^\p{Lu}(?=\p{Ll}+iet$)/u, (c) => c.toLowerCase());
+  /* Polish writes an age small ("lochkow", "późna kreda"). */
+  if (lang === "pl" && theme.slug === "geologic-time") word = word.toLowerCase();
+  if (theme.slug === "units" && lang !== "de" && UNIT_NAMES.test(word)) word = word.toLowerCase();
+  if (lang === "fr") word = word.replace(/(^| )de (?=[aeiouàâéèêëîïôûAEIOUÉÈÎÔ])(?!onz)/gu, "$1d'");
+  const first = FIRST_SMALL[lang];
+  return first && first.test(word) ? word[0].toLowerCase() + word.slice(1) : word;
+}
 export function evenCase(out, theme, lang) {
   /* A variety is a name in any language ("Spartan", "Kalterer Böhmer"), and
      so is a family of plants. A fruit that the language writes small in the
