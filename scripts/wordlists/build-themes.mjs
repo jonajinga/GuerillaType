@@ -328,11 +328,13 @@ function namesInTerms(family) {
    with an adjective's ending before a noun is one; these are not. */
 const DE_KEEP = new Set("aldolase carboxypeptidase computer culture dyschondrosteose exekutive foster germacren glutathiontransferase muskeldystrophie phospholipase platter proteinkinase reverse ribonukleasen sandifer stibophen tyrosinkinase upper achondrogenesie afrikanische amerikanische australische brasilianische boettcherische deutsche europäische japanische norwegische omsker pacchionische siamesische spanisches spanische südamerikanischen südamerikanische venezolanische".split(" "));
 const DE_NAMED = /[^i]sche[rsn]?$/;
-function germanFirst(word, family) {
+function germanFirst(word, family, slug) {
   const [first, next, ...rest] = word.split(" ");
   const adjectives = /^\p{Ll}[\p{Ll}-]+(?:e|er|es|en)$/u.test(next || "") && rest.some((w) => /^\p{Lu}/u.test(w));
   if (!next || !(adjectives || /^\p{Lu}/u.test(next)) || !/^\p{Lu}[\p{Ll}-]+(?:e|er|es|en)$/u.test(first)) return word;
   const person = /^(.+?)(?:i?sch)(?:e|er|es|en)$/.exec(first.toLowerCase());
+  /* "Cetechowitzer Marmor": a stone by its place. */
+  if ((slug === "rocks" && /er$/.test(first) && !/^(?:grauer|roter|gelber|weißer|schwarzer|grüner|blauer|brauner|harter|weicher|.*(?:isch|ig|lich|iert)er)$/i.test(first)) || /(?:meter|liter|kilogramm)$/i.test(first)) return word;
   if (DE_KEEP.has(first.toLowerCase()) || DE_NAMED.test(first) || (person && [person[1], person[1] + "i", person[1] + "e"].some((w) => namesInTerms(family).has(w)))) return word;
   return first[0].toLowerCase() + word.slice(1);
 }
@@ -356,7 +358,7 @@ function smallIn(lang) {
   return out;
 }
 export function evenCase(out, theme, lang) {
-  if (lang === "de" && theme.terms) return out.map((e) => ({ ...e, word: germanFirst(e.word, theme.family) }));
+  if (lang === "de" && theme.terms) return out.map((e) => ({ ...e, word: germanFirst(e.word, theme.family, theme.slug) }));
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
   for (const { word } of out) for (const w of word.split(/[ -]/)) if (w && w === w.toLocaleLowerCase(lang)) small.add(w);
