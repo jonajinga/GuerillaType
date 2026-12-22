@@ -299,6 +299,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   let t = 0;
   let rate = 1;
   let playing = false;
+  let begun = false;
   let frame = 0;
   let last = 0;
   let alive = true;
@@ -334,7 +335,9 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     }
     if (force || now - lastPaint >= 250) {
       lastPaint = now;
-      wv.showRows(standings(racers, t, total));
+      /* Before Play the race is over, so the places are the last ones; every
+         racer wore place 1 until it began (plans/motion-2.md, M8). */
+      wv.showRows(begun ? standings(racers, t, total) : standings(racers, total, total));
     }
     paintClock();
     if (onTime) onTime(t, total);
@@ -360,6 +363,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     if (!racers.length) return;
     if (on && t >= total) { t = 0; spoke = false; draw(true); }
     playing = on;
+    if (on) begun = true;
     paintPlay();
     cancelAnimationFrame(frame);
     frame = 0;
@@ -368,6 +372,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   }
   function seek(ms) {
     t = Math.max(0, Math.min(total, ms));
+    begun = true;
     if (t < total) spoke = false;
     draw(true);
     paintPlay();

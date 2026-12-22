@@ -30,6 +30,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (M8): the races and the games (2026-12-22)
+
+- plans/motion-2.md, M8. In a live race the other cursor closes the difference between a guess and the place that arrives over 150 ms (live-run.js, theirShown); it hopped 9 to 40 px twice a second. At the finish the line about the racer beside you and the line between races have their room from the first paint, so Race again stays where it is. A replay not yet begun shows the final places, where every racer wore place 1.
+- games/shell.js plays a late frame in pieces of 50 ms and draws once, so a round's clock keeps real time on a slow phone: with every frame held up 90 ms it ran at 0.52 to 0.54 of it in Fireworks, Keep the Fire and Star Shooter, and at 1.00 to 1.01 now. A frame more than a quarter of a second late is still not made up.
+- Keep the Fire: a creature thrown back goes out over some 200 ms, with its word; the plates and the keeper ease by time and not by the frame.
+- Typing Race's strip shows a whole speed four times a second. A game's end card arrives as the results card does, and the score alone counts.
+- Ciphers reads the layout once for each letter shown, not once a cell. Catch, Storm and Star Shooter move by opacity and transform; --gx-hit and --gx-gone take in eight hand-written times.
+- Gate: motion has a part G. On the train it fails all six.
+
 ## Release TBA (M7): letting go of a sheet (2026-12-22)
 
 - plans/motion-2.md, M7. util/sheet-swipe.js is one helper for the page, wired once in main.js, in place of three (its own, the test's setup, your picture's menu) and eight calls. Every sheet that rises from the bottom of a phone can be pulled, where most had a grip that did nothing.
