@@ -339,6 +339,8 @@ const BOTH_BUILDS = ["share-page", "race-first-frame", "pd-year", "texts-remove"
   /* Word ladder and Recipes (release 263): the mode in both builds, the
      ladder's board only with accounts. */
   "ladders", "recipes",
+  /* The race chart (plans/race-results.md, RR4): drawn from a made-up race. */
+  "race-chart",
   /* Endless runs (plans/boards.md, "Endless runs"): the page in both
      builds, its boards only with accounts. */
   "sequences",

@@ -14,7 +14,7 @@ You see who is in the seats, with a check beside each person who is ready, and t
 
 ### The race
 
-The other person's cursor moves through the same text, with their picture on it. A list of the two of you shows who is ahead. Fix every mistake to finish: typing stops at a wrong letter until you fix it with Backspace. Your accuracy still counts every wrong key. When you finish, the list becomes the result. **Race again** starts another on a fresh text. **Leave** asks once, and a run you leave does not count.
+The other person's cursor moves through the same text, under their mark. Each racer in a live race has a mark, a small shape in a color: you are always the circle, and the others are a square, a triangle, a diamond, and then the same shapes hollow. The lobby shows whose mark is whose, and the lists and the replay use the same ones. A list of the two of you shows who is ahead. Fix every mistake to finish: typing stops at a wrong letter until you fix it with Backspace. Your accuracy still counts every wrong key. When you finish, the list becomes the result. **Race again** starts another on a fresh text. **Leave** asks once, and a run you leave does not count.
 
 ### The limits of a live duel
 
