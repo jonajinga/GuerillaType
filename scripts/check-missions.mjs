@@ -732,7 +732,7 @@ console.log("## R350. Missions on the results card (release 350)");
   /* The rows as HTML (util/results-missions.js). */
   const H = await import("../src/assets/js/util/results-missions.js");
   const html = H.missionRowsHtml({ rows: r.rows, arrow: "<svg></svg>" });
-  chk((html.match(/results__mission-finish/g) || []).length === 1 && (html.match(/class="results__row results__mission"/g) || []).length === 3 && (html.match(/role="img"/g) || []).length === 3 && /<a href="\/you\/missions\/">See all missions<\/a>/.test(html), "the HTML: three rows, each bar a picture with a label, one finishing link, and the foot link to Missions");
+  chk((html.match(/results__mission-finish/g) || []).length === 1 && (html.match(/class="results__row results__mission"/g) || []).length === 3 && (html.match(/role="img"/g) || []).length === 3 && /<a class="btn [^"]*" href="\/you\/missions\/">See all missions<\/a>/.test(html), "the HTML: three rows, each bar a picture with a label, one finishing link, and the foot button to Missions");
   chk(/aria-label="Type 15 minutes: 14 of 15 minutes, up 2 this run, 1 to go\."/.test(html) && /results__mission-gain" aria-hidden="true">\+2</.test(html) && /1 to go<\/span>/.test(html), "a bar's label says the figures, this run's part and how many are left; +N and the tag are drawn", html.slice(0, 700));
   const figs = [...html.matchAll(/results__mission-fig">([^<]*)</g)].map((m) => m[1]);
   chk(figs.length === r.rows.length && figs.every((f) => f === "Done" || /^\d[\d,]*\/\d[\d,]*$/.test(f)) && figs.includes("14/15"), "every figure is whole digits in the count form, \"14/15\", with no decimal point", JSON.stringify(figs));
@@ -768,9 +768,9 @@ console.log("## R350. Missions on the results card (release 350)");
   const css = read("src/assets/css/partials/pages/profile.css");
   chk(/\.missions-head--rows\{padding-right:0\}/.test(css) && /\.missions-head--rows > \.glist__title\{padding-inline:0\}/.test(css), "Missions: This week and This month line up with Today and the campaign");
   const boot = read("src/assets/js/pages/practice-boot.js");
-  chk(/missionsSnapBefore = missionSnap\(getActive\(\)/.test(boot) && /!result\.failed && rec\.saved !== false/.test(boot) && /r\._campaignDay && !r\.failed && !r\._notSaved/.test(boot) && /missions: earnedOk && r\._missionMoves/.test(boot), "the page takes the snapshot before the run is saved, and shows nothing for a failed or unsaved run");
+  chk(/missionsSnapBefore = missionSnap\(getActive\(\)/.test(boot) && /!result\.failed && rec\.saved !== false/.test(boot) && /const saved = !r\.failed && !r\._notSaved;/.test(boot) && /r\._campaignDay && saved \?/.test(boot) && /const missions = earnedOk && [^\n]*r\._missionMoves/.test(boot), "the page takes the snapshot before the run is saved, and shows nothing for a failed or unsaved run");
   const lay = await import("../src/assets/js/util/results-layout.js");
-  chk(lay.SECTIONS.join() === "coaching,earned,missions,words,chart,keys,compared,run" && lay.SECTION_NAMES.missions === "Missions" && /RESULT_SECTIONS = \[\["coaching", "Coaching"\], \["earned", "Earned"\], \["missions", "Missions"\]/.test(read("src/assets/js/util/results-card-view.js")) && /RESULT_SECTIONS\b.*from "\.\.\/util\/results-card-view\.js"/.test(boot) && /pref-cardSection-missions/.test(read("src/_includes/partials/settings/after-a-run.njk")) && /"pref-cardSection-missions": true/.test(read("src/assets/js/util/settings-meta.js")), "Missions is a section of its own after Earned (Coaching comes first since release 430, by the owner's choice), and Settings can hide it like the rest");
+  chk(lay.SECTIONS.join() === "coaching,compared,chart,words,replay,earned,run" && lay.SECTION_PARTS.earned.join() === "earned,missions" && lay.hiddenParts({ cardSections: ["missions"] }).has("missions") && !lay.hiddenSections({ cardSections: ["missions"] }).length && /RESULT_SECTIONS\b.*from "\.\.\/util\/results-card-view\.js"/.test(boot) && /pref-cardSection-earned/.test(read("src/_includes/partials/settings/after-a-run.njk")) && !/pref-cardSection-missions/.test(read("src/_includes/partials/settings/after-a-run.njk")), "Missions is the last part of Earned (the owner, December 22, 2026): one switch for both, and a person who had hidden Missions still has them hidden");
 }
 
 /* Release 391 (the owner, December 10, 2026: "Finish 5 runs" and
@@ -955,20 +955,19 @@ if (B && built) {
     const { getActive } = await import("/assets/js/profiles.js");
     const accounts = !!document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in");
     const expected = m.moves(window.__m350, m.missionSnap(getActive(), new Date(), { accounts }));
-    const sec = document.getElementById("results-sec-missions");
+    const sec = document.getElementById("results-missions"), earned = sec && sec.closest(".results__section");
     /* Opened, so its parts have a size. */
-    if (sec) { const d = document.getElementById("tt-results-details"); if (d) d.open = true; sec.open = true; await new Promise((r) => setTimeout(r, 250)); }
+    if (sec) { const d = document.getElementById("tt-results-details"); if (d) d.open = true; earned.open = true; await new Promise((r) => setTimeout(r, 250)); }
     const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
     const day = document.getElementById("tt-campaign-day");
     const rows = sec ? [...sec.querySelectorAll(".results__mission")] : [];
     return {
       expected: { rows: expected.rows.map((r) => ({ name: r.name, figure: r.met ? r.figure : `${Math.floor(r.count).toLocaleString("en-US")}/${r.n.toLocaleString("en-US")}`, gain: r.gain, said: r.said })), finish: expected.rows.filter((r) => r.finish).map((r) => r.finish), more: expected.more },
       got: sec ? {
-        hidden: sec.hidden,
-        afterEarned: !!sec.previousElementSibling && sec.previousElementSibling.id === "results-sec-earned",
-        title: t(sec.querySelector(".results__section-title")),
-        mark: !!sec.querySelector(".results__section-title svg, .results__section-mark"),
-        chevron: !!sec.querySelector("summary > .results__icon"),
+        hidden: earned.hidden || !sec.getClientRects().length,
+        lastOfEarned: earned.id === "results-sec-earned" && !sec.nextElementSibling,
+        title: t(sec.querySelector("h4")),
+        mark: !!sec.querySelector("h4 svg"),
         rows: rows.map((r) => ({ name: t(r.querySelector(".results__mission-name")), figure: t(r.querySelector(".results__mission-fig")), gain: (t(r.querySelector(".results__mission-gain")).match(/\d+/) || [0])[0] * 1, said: (r.querySelector('[role="img"]') || { getAttribute: () => "" }).getAttribute("aria-label"), tag: t(r.querySelector(".results__mission-tag")), gainBar: !!r.querySelector(".results__mission-bar-gain"), barH: Math.round(r.querySelector(".results__mission-bar").getBoundingClientRect().height) })),
         finish: [...sec.querySelectorAll(".results__mission-finish")].map((a) => ({ text: t(a), href: a.getAttribute("href"), arrow: !!a.querySelector("svg"), under: !!a.closest(".results__mission") })),
         foot: sec.querySelector(".results__mission-foot a") ? sec.querySelector(".results__mission-foot a").getAttribute("href") + " " + t(sec.querySelector(".results__mission-foot a")) : "",
@@ -1214,22 +1213,22 @@ if (B && built) {
       /* One line when the daily alone was finished ("Wednesday's campaign day done."); both lines when other missions finished too, or the campaign did. */
       const only = new RegExp(`^${weekday}'s campaign day done\\.`).test(cr.noteText);
       chk(only ? !cr.day : cr.day && cr.day.text === `${weekday}'s campaign day done.` && cr.day.href === "/you/missions/" && /^Daily and |Campaign complete/.test(cr.noteText), `the card: the daily alone finished is one line, "${weekday}'s campaign day done.", and no second line; with other missions or the campaign finished, both lines`, JSON.stringify([cr.noteText, cr.day]));
-      chk(JSON.stringify(cr.got ? cr.got.rows.map((x) => [x.name, x.figure, x.gain, x.said]) : []) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && (!cr.got || (cr.got.rows.length <= 3 && cr.got.finish.length <= 1 && cr.got.title === "Missions" && cr.got.afterEarned && !cr.got.mark)) && (cr.expected.rows.length > 0) === !!cr.got,
-        "the card: the Missions section is there when the run moved a mission, with the engine's rows, three at most, one link at most, and none when it moved none", JSON.stringify(cr));
+      chk(JSON.stringify(cr.got ? cr.got.rows.map((x) => [x.name, x.figure, x.gain, x.said]) : []) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && (!cr.got || (cr.got.rows.length <= 3 && cr.got.finish.length <= 1 && cr.got.title === "Missions" && cr.got.lastOfEarned && !cr.got.mark)) && (cr.expected.rows.length > 0) === !!cr.got,
+        "the card: the Missions part of Earned is there when the run moved a mission, with the engine's rows, three at most, one link at most, and none when it moved none", JSON.stringify(cr));
       const note = await p.evaluate(() => {
         const el = document.getElementById("tt-mission-note");
         if (!el) return null;
-        const a = el.querySelector("a"), lh = parseFloat(getComputedStyle(el).lineHeight) || 24;
+        const a = el.querySelector("a");
         const img = el.querySelector('.results__coins svg[role="img"]');
-        return { text: el.textContent.trim(), link: a && a.textContent.trim(), href: a && a.getAttribute("href"), lines: Math.round(el.getBoundingClientRect().height / lh), coin: img && img.getAttribute("aria-label"), n: (el.querySelector(".results__coins") || { textContent: "" }).textContent.trim() };
+        return { text: el.textContent.trim(), link: a && a.textContent.trim(), href: a && a.getAttribute("href"), lines: (() => { const s = a && a.querySelector("span"), rg = document.createRange(); if (!s) return 9; rg.selectNodeContents(s); return new Set([...rg.getClientRects()].map((x) => Math.round(x.top))).size; })(), row: a ? Math.round(a.getBoundingClientRect().height) : 0, chevron: !!(a && a.querySelector(".icon")), whole: !!a && a.contains(img), coin: img && img.getAttribute("aria-label"), n: (el.querySelector(".results__coins") || { textContent: "" }).textContent.trim() };
       });
       /* Release 223 (M1, item 6): beside the line, the coins it earns,
          the drawing and the number, from the rewards table. */
       const rewards = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).REWARDS);
       chk(note && note.coin === "GuerillaCoin" && Number(note.n.replace(/,/g, "")) >= rewards.daily && Number(note.n.replace(/,/g, "")) % 10 === 0 && !/coin/i.test(note.text.replace(note.link, "")),
         `the card's mission line: the coin drawing and what the missions earn, from the table`, JSON.stringify(note));
-      chk(note && /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)'s campaign day done\.|^Daily (and weekly )?missions? done|^Daily mission done\. Campaign complete/.test(note.text) && !/^Daily mission done: \d of 7 days/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1,
-        `the card (task ${t.t} ${n}): one line, linking to Missions`, JSON.stringify(note));
+      chk(note && /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)'s campaign day done\.|^Daily (and weekly )?missions? done|^Daily mission done\. Campaign complete/.test(note.text) && !/^Daily mission done: \d of 7 days/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1 && note.row >= 44 && note.chevron && note.whole,
+        `the card (task ${t.t} ${n}): one line, the whole of it a row to press that leads to Missions`, JSON.stringify(note));
       /* Release 201 (the owner's approval of 28 November 2026): a run that raises the coin balance shows one line under the numbers, the coin drawing, "+N" and the reason, in both builds. */
       const coin = await p.evaluate(() => {
         const el = document.getElementById("tt-coins");
@@ -1240,8 +1239,8 @@ if (B && built) {
         const c = el.cloneNode(true); c.querySelectorAll(".visually-hidden").forEach((e) => e.remove());
         return { text: b && b.getAttribute("aria-label"), figs, shown: c.textContent.replace(/\s+/g, " ").trim() };
       });
-      chk(coin && coin.drop || coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )([\d,]+ (service points?|achievements?)|[\d.,]+ [a-z]+ measured speed))*\.$/.test(coin.text) && /^[\d,]+ GuerillaCoin$/.test((coin.figs[0] || {}).tip || "") && coin.figs.every((f) => f.said === f.tip) && !/Earned|GuerillaCoin/.test(coin.shown),
-        `the card (task ${t.t} ${n}): the earned row, the coin's figure named "N GuerillaCoin" for a screen reader and a tooltip, and no word written`, JSON.stringify(coin));
+      chk(coin && coin.drop || coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )([\d,]+ (service points?|achievements?)|[\d.,]+ [a-z]+ measured speed))*\.$/.test(coin.text) && /^[\d,]+ GuerillaCoin$/.test((coin.figs[0] || {}).tip || "") && coin.figs.every((f) => f.said === f.tip) && /^Earned/.test(coin.shown) && !/GuerillaCoin/.test(coin.shown),
+        `the card (task ${t.t} ${n}): the earned row, the coin's figure named "N GuerillaCoin" for a screen reader and a tooltip, and the one word Earned written before the figures`, JSON.stringify(coin));
       await shot(p, `results-card-390-light${API ? "" : "-no-accounts"}`);
       if (SHOTS) {
         /* The same card at 1440 px, and both in the dark theme. */
@@ -1293,23 +1292,24 @@ if (B && built) {
     await typeRun(p, "/practice/?mode=words&words=25");
     const cr = await cardRow(p);
     const g = cr.got;
-    chk(g && !g.hidden && g.afterEarned && g.title === "Missions" && !g.mark && g.chevron && g.rows.length === 3 && g.foot === "/you/missions/ See all missions" && g.rows.every((x) => x.barH === 6 && x.said),
-      "a run that moves missions: a Missions section after Earned, its heading just the word Missions, with no icon, and its chevron, three rows each with a slim bar, and the foot link to Missions", JSON.stringify(cr));
+    chk(g && !g.hidden && g.lastOfEarned && g.title === "Missions" && !g.mark && g.rows.length === 3 && g.foot === "/you/missions/ See all missions" && g.rows.every((x) => x.barH === 6 && x.said),
+      "a run that moves missions: Missions stands last in Earned, its title just the word Missions, with no icon, three rows each with a slim bar, and the foot link to Missions", JSON.stringify(cr));
     chk(g && g.rows[0].name === "Type 10 minutes" && g.rows[0].figure === "9/10" && g.rows[0].gain === 1 && !g.rows[0].tag && g.rows[0].said === "Type 10 minutes: 9 of 10 minutes, up 1 this run, 1 to go." && g.rows[1].name === "Set 3 personal bests" && g.rows[1].figure === "1/3" && g.rows[1].gain === 1 && !g.rows[1].tag && g.rows[2].name === "Finish 20 runs" && g.rows[2].figure === "18/20" && g.rows.every((x) => x.gainBar),
       "the rows: the close one first, with the finishing link and no chip, each in the page's words and units, each with a +N and this run's part on its bar", JSON.stringify(g && g.rows));
     chk(g && g.finish.length === 1 && g.finish[0].text === "Take a 1-minute test" && g.finish[0].href === "/practice/?mode=time&duration=60" && g.finish[0].arrow && g.finish[0].under, "exactly one finishing link, a small button with an arrow under the nearest done, for a test of a minute", JSON.stringify(g && g.finish));
     chk(JSON.stringify(g && g.rows.map((x) => [x.name, x.figure, x.gain, x.said])) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && cr.expected.more === 2 && !cr.day && !cr.note, "the section is what the engine says (two more moved), and the run finished no mission, so no face note and no campaign day");
     const order = await p.evaluate(() => { const r = document.querySelector(".results__mission"), f = document.querySelector(".results__mission-finish"); return !!f && f.closest(".results__mission") === r && r.querySelector(".results__mission-bar").compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING; });
     chk(order, "the link sits under the row's bar");
-    /* The fuller card: Missions is the one section such a run adds. */
+    /* The fuller card: such a run adds no section. */
     const secs = await p.evaluate(() => [...document.querySelectorAll("#tt-results-details .results__section-title")].filter((e) => e.closest("details").getClientRects().length).map((e) => e.textContent.trim()));
-    chk(secs.join() === "Earned,Missions,Words,Chart,This run", "Missions stands between Earned and Words, and no other section is new", secs.join());
+    /* Compared with you holds the time typed today (December 22, 2026). */
+    chk(secs.join() === "Compared with you,Chart,Words,Replay,Earned,This run", "the sections are in the order of a person's questions, and Missions is not one of them", secs.join());
     /* Opening and closing the section is remembered, as the other sections are (release 342). */
-    await p.evaluate(() => { const d = document.getElementById("tt-results-details"); d.open = true; document.getElementById("results-sec-missions").open = true; });
+    await p.evaluate(() => { const d = document.getElementById("tt-results-details"); d.open = true; document.getElementById("results-sec-earned").open = true; });
     await p.waitForTimeout(200);
     const kept = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences.resultSections);
-    chk(kept && kept.missions === true, "the section's open state is remembered with the others", JSON.stringify(kept));
-    await p.evaluate(() => { document.getElementById("results-sec-missions").scrollIntoView({ block: "start" }); });
+    chk(kept && kept.earned === true, "the section's open state is remembered with the others", JSON.stringify(kept));
+    await p.evaluate(() => { document.getElementById("results-missions").scrollIntoView({ block: "start" }); });
     await shot(p, `results-missions-390-light${API ? "" : "-no-accounts"}`);
     if (SHOTS) {
       await p.evaluate(() => { document.documentElement.setAttribute("data-theme", "dark"); });
@@ -1346,7 +1346,7 @@ if (B && built) {
     await p.keyboard.type(t.slice(0, 8), { delay: 90 });
     await p.keyboard.type(t[8] === "x" ? "q" : "x");
     await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
-    const failed = await p.evaluate(() => ({ failed: !!document.getElementById("tt-failed") && !document.getElementById("tt-failed").classList.contains("sr-only"), row: !!document.getElementById("results-sec-missions"), day: !!document.getElementById("tt-campaign-day"), note: !!document.getElementById("tt-mission-note"), earned: !!document.getElementById("results-sec-earned") }));
+    const failed = await p.evaluate(() => ({ failed: !!document.getElementById("tt-failed") && !document.getElementById("tt-failed").classList.contains("sr-only"), row: !!document.getElementById("results-missions"), day: !!document.getElementById("tt-campaign-day"), note: !!document.getElementById("tt-mission-note"), earned: !!document.getElementById("results-sec-earned") }));
     chk(failed.failed && !failed.row && !failed.day && !failed.note && !failed.earned, "a failed run shows no Missions section, no face note and no campaign day", JSON.stringify(failed));
     await ctx.close();
   }

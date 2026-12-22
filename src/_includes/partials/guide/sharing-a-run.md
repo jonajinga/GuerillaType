@@ -13,7 +13,7 @@ Sharing a run sends someone a link to it, a picture of its card, or a video of i
 {% endguideTab %}
 {% endguideTabs %}
 
-Press **Share** and a sheet opens with the card as others will see it: your speed and the other numbers, the test, and your picture, and your name unless you share without it. Choose **Wide**, **Square** or **Story**, the tall size for a story, which also carries a QR code to the run. **More ways to share** holds **Copy link**, **Copy the image**, **Save the image**, and **Make a video** for a run with a replay. On a phone, **Share** opens your phone's own share menu with the card.
+Press **Share** and a sheet opens with the card as others will see it: your speed and the other numbers, the test, and your picture, and your name unless you share without it. Choose **Wide**, **Square** or **Story**, the tall size for a story, which also carries a QR code to the run. **More ways to share** holds **Copy link**, **Copy the image**, **Save the image**, and **Make a video** for a run with a replay. On a phone, **Share…** in the sheet opens your phone's own share menu with the card.
 
 Whoever opens the link sees the run's card, and can watch the run typed again. **Type this test** types the same words, with the sharer's cursor as a ghost, when the link carries the text. When it does not, **Try this yourself** opens a test of the same kind. **More** holds **Share this** and **Your own stats**.
 
@@ -43,7 +43,7 @@ The words of one of your texts travel in the part of the link after the `#`. {% 
 
 ### Share this test and Share this setup
 
-**Share this test**, in the results card's More, and **Share this setup**, in the test bar's [Pinned and recent](/guide/pinned-and-recent/) menu, send a link to the test as you set it up, and nothing about you or the run. A timed, word or quote test with its length, word list, punctuation, numbers and modifiers can be shared, and so can letter practice. A quote can be one of a length or today's quote. It is a short address such as `/practice/?setup=words/25/en-1k`.
+**Share this test**, under **More ways to share** when you press Share on the results card, and **Share this setup**, in the test bar's [Pinned and recent](/guide/pinned-and-recent/) menu, send a link to the test as you set it up, and nothing about you or the run. A timed, word or quote test with its length, word list, punctuation, numbers and modifiers can be shared, and so can letter practice. A quote can be one of a length or today's quote. It is a short address such as `/practice/?setup=words/25/en-1k`.
 
 Whoever opens it types that test, and their own settings stay as they are, test rules included, unless they press **Keep these settings**; **Pin this setup** is beside it. The rules are never in the link, so it cannot switch on anyone's assists. A link that cannot be read opens their usual test and says so. A test of your own text or word list, zen and adaptive practice cannot be shared this way.
 

@@ -38,7 +38,7 @@ import { keepsPlain, resolveBuild, ALIVE_KINDS } from "./build.js";
 import { wornFor } from "./parts.js";
 
 export const SKIN_KEY = "tt:kb-skin";
-const VERSION = 2;
+const VERSION = 3;
 const MIN = 4.6;
 const INKS = ["#161616", "#FAFAF7"];
 /* The ten finger tints of live-aids.css, mixed 22% into the cap. */
@@ -86,6 +86,10 @@ export function boardIdOf(p = getActive(), build) {
   const id = wornFor(p, build).ids.board;
   return id && isKeyboardId(id) ? id : "";
 }
+
+/* How the active build's board is drawn ("75", "split"), or "" for the plain
+   keyboard. */
+export const boardFormOf = (p = getActive()) => wornFor(p).form || "";
 
 /* What is alive in the board (release K8): "daylight", "carriage" or
    "rhythm", or "" for none. It follows the board as its colors do, and "Use
@@ -153,6 +157,9 @@ export function skinFor(def, th, kit, tok) {
   out.case = bg;
   out.edge = C.two && bg === t.paper ? tok.mix(t.paper, t.ink, 0.25) : C.case[2];
   out.caseInk = inkOn(null, [bg], contrast);
+  /* Ink caps in a paper case: a ring in the case's ink cannot be told from the
+     cap, so the next key is turned over, paper with its letter in ink. */
+  out.next = C.two ? { cap: out.caps.a.ink, ink: out.caps.a.cap } : null;
   return out;
 }
 
@@ -161,6 +168,7 @@ export function skinVars(def, kit, tok) {
   const L = skinFor(def, "light", kit, tok), D = skinFor(def, "dark", kit, tok);
   const both = (a, b) => `light-dark(${a}, ${b})`;
   const v = { "--kbs-case": both(L.case, D.case), "--kbs-edge": both(L.edge, D.edge), "--kbs-case-ink": both(L.caseInk, D.caseInk) };
+  if (L.next && D.next) { v["--kbs-next"] = both(L.next.cap, D.next.cap); v["--kbs-next-ink"] = both(L.next.ink, D.next.ink); }
   for (const k of ["a", "m", "x", "s"]) {
     const l = L.caps[k], d = D.caps[k];
     v[`--kbs-${k}`] = both(l.cap, d.cap);
@@ -209,7 +217,8 @@ export async function skinLater(p = getActive()) {
   const have = skinNow(p);
   if (have) return have;
   const rec = await skinOf(p);
-  if (rec) keep(rec);
+  /* its form too, so the key map in Stats has it from its first drawing */
+  if (rec) { rec.form = boardFormOf(p); keep(rec); }
   return rec;
 }
 /* What a build (the active one by default) wears, worked out and not kept:

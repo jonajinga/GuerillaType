@@ -898,8 +898,9 @@ function paintKbLegend() {
   }
 }
 let kbSkin = null;
+let kbForm = "";   // how the build's board is drawn, or "" for the plain keyboard
 function paintKb() {
-  renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer, focusKey: kbKey, skin: kbSkin });
+  renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer, focusKey: kbKey, skin: kbSkin, form: kbForm });
   /* A layout with no letter keys (the number pad) has no mastery to
      show: the choice is not offered, and Errors is drawn in its place
      (the owner, November 30, 2026). */
@@ -909,9 +910,11 @@ function paintKb() {
   if (!lettered && kbMetric === "mastery") {
     kbMetric = "errorRate";
     document.querySelectorAll(".kb-toggle__btn").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.metric === kbMetric)));
-    renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer, focusKey: kbKey, skin: kbSkin });
+    renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer, focusKey: kbKey, skin: kbSkin, form: kbForm });
   }
   if (kbLayerBox) kbLayerBox.hidden = !kbSvg.dataset.layered;
+  const formNote = document.getElementById("kb-form-note");
+  if (formNote) formNote.hidden = !kbSvg.dataset.form;
   if (kbSum) {
     const total = parseInt(kbSvg.dataset.totalSamples || "0", 10);
     const keys = parseInt(kbSvg.dataset.keysWithData || "0", 10);
@@ -928,19 +931,20 @@ function paintKb() {
   const shown = kbKey != null ? kbGroupOf(kbKey) : null;
   if (shown) for (const g of kbGroups()) g.setAttribute("tabindex", g === shown ? "0" : "-1");
 }
-/* The keyboard on your desk gives the key map its case and its keycap
+/* Your board gives the key map its form, its case and its keycap
    rims (release 306; keyboards/skin.js, stats/viz-keyboard.js). The skin
    kept at the last visit paints with the board at once; the module then
    checks it against the desk and the "Use the plain keyboard" switch, and
    the board is drawn again only if the answer differs. */
 try {
   const kept = JSON.parse(localStorage.getItem("tt:kb-skin") || "null");
-  if (kept && kept.v === 2 && kept.vars && Object.keys(kept.vars).length && typeof kept.id === "string" && (!keepsPlain((getActive() || {}).preferences || {}) || listsParts((getActive() || {}).preferences || {}))) kbSkin = kept;
+  if (kept && kept.v === 3 && kept.vars && Object.keys(kept.vars).length && typeof kept.id === "string" && (!keepsPlain((getActive() || {}).preferences || {}) || listsParts((getActive() || {}).preferences || {}))) { kbSkin = kept; kbForm = typeof kept.form === "string" ? kept.form : ""; }
 } catch { /* none kept */ }
 import("../keyboards/skin.js").then(async (m) => {
   const p = getActive();
   const s = m.skinNow(p) || (await m.skinLater(p));
-  if ((s ? s.id : "") !== (kbSkin ? kbSkin.id : "")) { kbSkin = s; part("#kb-svg", paintKb); }
+  const form = m.boardFormOf(p);
+  if ((s ? s.id : "") !== (kbSkin ? kbSkin.id : "") || form !== kbForm) { kbSkin = s; kbForm = form; part("#kb-svg", paintKb); }
 }).catch(() => { /* the key map stays plain */ });
 part("#kb-svg", paintKb);
 document.querySelectorAll(".kb-toggle__btn").forEach((b) => {

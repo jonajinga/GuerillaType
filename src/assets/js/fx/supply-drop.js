@@ -4,21 +4,23 @@
    it opening to reveal the guerilla coin. no need to write the supply
    drop text. animate it nicely").
 
-   Under the card's numbers, in a stage of its own fixed height, so
-   nothing on the card moves: a small cargo aircraft crosses the stage's
-   top, a wooden crate with two straps falls from it under a parachute,
-   lands on the card's axis and its lid opens (December 7, 2026: its coins
-   are counted in the card's earned line, so none rise out). About 2.1 seconds, with the browser's own
-   Web Animations; no library.
+   Over the card, on a stage that takes no room (December 22, 2026: the
+   drop kept 96 px for as long as the card was up, and showed a second
+   coin figure that read as extra): a small cargo aircraft crosses, a
+   wooden crate with two straps falls from it under a parachute, lands on
+   the Earned button over its coin figure, its lid opens, and what it held
+   sinks into that figure, which counts it already. Then the stage is
+   gone. About 2.7 seconds, with the browser's own Web Animations; no
+   library.
 
    The aircraft, the parachute and the crate are pictures, not icons:
    ink and paper are the theme's (currentColor, --bg-0), and only the
    coin keeps its brass. The stage says nothing to a screen reader and
    takes no pointer or focus; one plain sentence beside it ("Supply
-   drop: 23 coins.") is in the page from the start. The page is drawn in
-   its last state (the crate open, the coin out), and the motion plays
-   over it, so with reduced motion, or if anything fails, the open crate
-   simply shows. Under automation it moves only when a gate asks
+   drop: 23 coins.") is in the page from the start and stays. The page is
+   drawn in its last state, which has no stage, so with reduced motion, or
+   if anything fails, the Earned button simply holds the coins, and its
+   section says how many came from the drop. Under automation it moves only when a gate asks
    (window.__ttDrop), as the count-up does. */
 
 import { reducedMotion } from "../util/motion.js";
@@ -80,7 +82,8 @@ export function dropNode(n) {
   /* What the drop brought (December 9, 2026): the GuerillaCoin drawing and
      "+N" above the open crate, from the same number the sentence says. It
      is a picture for the eye, so the sentence stays the one thing a
-     screen reader hears; it shows when the lid is open. */
+     screen reader hears; it shows when the lid is open, and sinks into
+     the coin figure. */
   const got = document.createElement("span");
   got.className = "drop__got";
   const mark = coinMark();
@@ -97,26 +100,38 @@ export function dropNode(n) {
 
 const reduced = () => reducedMotion();
 
-/* Play the drop once. `still` draws it at once, as with reduced motion. */
+/* Play the drop once, over the coin figure of the button under it.
+   `still` leaves the card as it is, as with reduced motion. */
 export function openDrop(box, still = false) {
   const stage = box && box.querySelector(".drop__stage");
   if (!stage) return;
-  const done = () => { box.dataset.open = "true"; };
+  const done = () => { box.dataset.open = "true"; stage.remove(); };
   if (still || reduced() || (navigator.webdriver && !window.__ttDrop) || typeof stage.animate !== "function") { done(); return; }
   const q = (s) => stage.querySelector(s);
-  const plane = q(".drop__plane"), fall = q(".drop__fall"), chute = q(".drop__chute"), body = q(".drop__box"), lid = q(".drop__lid");
-  const sr = stage.getBoundingClientRect();
-  const w = sr.width || 320;
-  const pw = plane.getBoundingClientRect().width || 80;
-  /* How far the crate falls: from under the aircraft to the ground. */
-  const fallBy = Math.max(24, (sr.height || 96) - 41 - 22);
+  const plane = q(".drop__plane"), fall = q(".drop__fall"), chute = q(".drop__chute"), body = q(".drop__box"), lid = q(".drop__lid"), got = q(".drop__got");
   box.dataset.open = "moving";
   window.__ttDropAnimated = true;
-  /* The aircraft crosses in 1.1 s; the crate leaves it as it passes the
-     middle, where the crate already stands. */
+  const sr = stage.getBoundingClientRect();
+  const w = sr.width || 320;
+  /* Where the crate comes down: on the coin figure. */
+  const to = box.parentElement && box.parentElement.querySelector(".results__fig--coins");
+  const aim = () => {
+    if (!to || !stage.isConnected) return;
+    const r = to.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    stage.style.setProperty("--at", `${Math.max(30, Math.min(w - 30, r.left + r.width / 2 - s.left)).toFixed(1)}px`);
+    requestAnimationFrame(aim);
+  };
+  /* The figure moves when a later one joins the button (the service
+     points), so the crate keeps its aim. */
+  aim();
+  const pw = plane.getBoundingClientRect().width || 80;
+  /* How far the crate falls: from under the aircraft to the button. */
+  const fallBy = Math.max(24, (sr.height || 96) - 41 - 22);
+  const at = to ? parseFloat(stage.style.getPropertyValue("--at")) : w / 2;
+  /* The aircraft crosses in 1.1 s; the crate leaves it as it passes over. */
   plane.animate([
-    { transform: `translateX(${-pw / 2 - w / 2 - 4}px)`, opacity: 1 },
-    { transform: `translateX(${w / 2 + pw / 2 + 4}px)`, opacity: 1 },
+    { transform: `translateX(${-at - pw / 2 - 4}px)`, opacity: 1 },
+    { transform: `translateX(${w - at + pw / 2 + 4}px)`, opacity: 1 },
   ], { duration: 1100, easing: "linear", fill: "backwards" });
   fall.animate([
     { transform: `translateY(${-fallBy}px)`, opacity: 0, offset: 0 },
@@ -132,12 +147,19 @@ export function openDrop(box, still = false) {
   body.animate([
     { transform: "none" }, { transform: "scale(1.05,.9)", offset: 0.4 }, { transform: "none" },
   ], { duration: 220, delay: 1400, easing: "ease-out" });
-  const opened = lid.animate([
+  lid.animate([
     { transform: "none" },
     { transform: "translate(-3px,-9px) rotate(-28deg)", offset: 0.35 },
     { transform: "translate(-40px,18px) rotate(-12deg)" },
-  ], { duration: 520, delay: 1520, easing: "ease-in", fill: "backwards" });
-  /* The coins are counted in the card's earned line, so nothing rises
-     from the crate: the drop is done when its lid is open. */
-  opened.finished.then(done, done);
+  ], { duration: 420, delay: 1520, easing: "ease-in", fill: "backwards" });
+  /* The coins show over the open crate, then sink into the figure, and
+     the crate goes. */
+  got.animate([
+    { opacity: 0, transform: "translateY(10px)", offset: 0 },
+    { opacity: 1, transform: "none", offset: 0.25 },
+    { opacity: 1, transform: "none", offset: 0.6 },
+    { opacity: 0, transform: "translateY(62px)", offset: 1 },
+  ], { duration: 900, delay: 1780, easing: "ease-in-out", fill: "both" });
+  const last = fall.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 2420, easing: "ease-in", fill: "forwards" });
+  last.finished.then(done, done);
 }

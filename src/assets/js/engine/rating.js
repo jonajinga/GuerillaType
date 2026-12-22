@@ -344,7 +344,7 @@ export function placeText(place, of) {
 export function ratingRunLine(r) {
   if (!r || typeof r !== "object") return "";
   const place = Math.floor(Number(r.runPlace));
-  if (!(place >= 1)) return r.improved === false ? "Your rating keeps your earlier run of this text, which scored more." : "";
+  if (!(place >= 1)) return r.improved === false ? "Your earlier run of this text scored more." : "";
   const added = Math.max(0, Math.floor(Number(r.added) || 0));
   const best = place === 1 ? "your best run" : `your ${ordinalOf(place)} best run`;
   if (added >= 1) return `+${added.toLocaleString("en-US")} to your rating, ${best}.`;

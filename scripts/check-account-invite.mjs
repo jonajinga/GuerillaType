@@ -83,7 +83,12 @@ if (!ON) {
   const errs = [];
   ctx.on("weberror", (e) => errs.push(String(e.error())));
   let p = await run(ctx);
+  chk((await card(p)) === null, "a person's first run of all ends with no card: the result stands alone");
+  await p.close();
+  p = await run(ctx);
   const a = await card(p);
+  const place = await p.evaluate(() => { const c = document.getElementById("tt-account-invite"), r = document.getElementById("tt-results"); return !!c && !r.contains(c) && c.previousElementSibling === r && c.getBoundingClientRect().top >= r.getBoundingClientRect().bottom - 1; });
+  chk(place, "it stands under the results, not in them");
   chk(!!a && a.text === "Create an account" && a.dismiss && a.href.startsWith("/you/account/?from=%2Fpractice%2F"), "signed out, a good run ends with the card, and its link carries the page", JSON.stringify(a));
   await p.click("#tt-account-invite [data-invite-dismiss]");
   chk((await card(p)) === null, "Not now puts it away");

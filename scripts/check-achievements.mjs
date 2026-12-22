@@ -1075,6 +1075,8 @@ if (!B) {
   chk(JSON.stringify(seen(both)) === JSON.stringify(seen(plain)) && M.indexProfile(both).sorted.length === 1, "nor to a mission", JSON.stringify([seen(both), seen(plain)]));
   chk(M.indexProfile(both, { all: true }).sorted.length === 2 && D.ledgerOf(marked).earnedTotal === 0 && D.dropFor(marked, marked.sessions[0], { newBest: true }) === null && D.dropFor(plain, plain.sessions[0], { newBest: true }) !== null, "it brings no coins and no drop, a report still counts it, and the day's drop waits for the next run");
   chk(marked.daily[day].sessions === 1 && marked.lifetime.chars === 500 && paidView(marked).daily[day].sessions === 1, "the profile itself is not changed, and the day still counts for the streak");
+  const RC = await import("../src/assets/js/engine/race-coins.js");
+  chk(RC.raceIdsEarned(of(run({ vs: "live" }))).size === 1 && RC.raceIdsEarned(of(run({ vs: "live", un: 1 }))).size === 0, "nor a live race's coins");
   chk(["bot", "bot_even", "copied", "too_quick"].every(uncounted) && ["accuracy", "short", "stopped", "settings", "posting_off", "ticket_expired", "mismatch", "speed", "offline", undefined].every((r) => !uncounted(r)), "only a run that was not typed, or not by this person, is marked");
 }
 

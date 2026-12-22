@@ -558,8 +558,8 @@ try {
     await settle(500);
     const today = await phone.page.evaluate(async () => {
       const g = await import("/assets/js/engine/daily-goal.js");
-      const el = document.querySelector("#tt-results .results__today");
-      return { shown: el ? el.textContent : null, want: g.typedTodayText() };
+      const el = document.getElementById("results-today");
+      return { shown: el ? el.textContent : null, want: g.typedTodayText().replace(/ today$/, "") };
     });
     const P1 = await profiles(phone);
     const day = Object.keys(P1[0].daily).sort().pop();

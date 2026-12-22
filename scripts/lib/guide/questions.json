@@ -176,7 +176,7 @@
   { "q": "How many setups can I pin at once?", "article": "pinned-and-recent" },
   { "q": "Which key combination starts the test over?", "article": "restart-keys" },
   { "q": "Can I make Escape restart the test?", "article": "restart-keys" },
-  { "q": "What do the sections under More about this run show?", "article": "the-results-card" },
+  { "q": "What do the sections of Details on the results card show?", "article": "the-results-card" },
   { "q": "Why does my results card say too short to count?", "article": "the-results-card" },
   { "q": "Why did my fast test not count as a personal best?", "article": "personal-bests" },
   { "q": "Does every length and word list keep its own best?", "article": "personal-bests" },
