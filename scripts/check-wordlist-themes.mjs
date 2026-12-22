@@ -189,7 +189,7 @@ console.log("\n## G. Find a list, in the typing test and in Settings");
 {
   for (const [p, id] of [["src/_includes/partials/practice/shell/test-bar.njk", "in the test"], ["src/_includes/partials/settings/typing-test.njk", "in Settings"]]) {
     const tpl = read(p);
-    chk(/<option value="" data-find>Find a list<\/option>\s*\{% for g in wordlistGroups %\}/.test(tpl) && /\{% for w in wordlistsPlain %\}/.test(tpl),
+    chk(/<option value="" data-find>Find a list<\/option>\s*\{% for g in wordlistPlainGroups %\}/.test(tpl) && /\{% for w in wordlistsPlain %\}/.test(tpl),
       `the word list menu ${id} opens with Find a list, whose empty value is never a list, and does not carry the themed lists`);
   }
   const idx = (await import("../src/_data/wordlistIndexes.js")).default;

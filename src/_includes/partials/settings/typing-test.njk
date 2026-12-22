@@ -21,7 +21,7 @@
           {#- Find a list searches every list, the themed ones included,
               which this menu does not carry (pages/settings-boot.js). -#}
           <option value="" data-find>Find a list</option>
-          {% for g in wordlistGroups %}
+          {% for g in wordlistPlainGroups %}
           <optgroup label="{{ g }}">
             {% for w in wordlistsPlain %}{% if w.group == g %}
             <option value="{{ w.id }}"{% if w.id == "en-1k" %} selected{% endif %}{% if w.flavor %} title="{{ w.name }}: {{ w.flavor }}"{% endif %}>{{ w.name }}</option>
