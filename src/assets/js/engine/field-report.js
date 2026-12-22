@@ -114,7 +114,7 @@ export function fieldReport(profile, monday, { speed = (w) => wpmText(w), unit =
   const p = profile && typeof profile === "object" ? profile : {};
   const days = daysFrom(monday, localDayIso(addDays(dayOf(monday), 6)));
   const daily = p.daily && typeof p.daily === "object" ? p.daily : {};
-  const ix = idx || indexProfile(p);
+  const ix = idx || indexProfile(p, { all: true });
   let ms = 0, runs = 0, games = 0, active = 0;
   for (const d of days) {
     const b = daily[d];
@@ -211,7 +211,7 @@ function runKind(mode) {
 export function fieldReports(profile, { speed, unit, now = new Date() } = {}) {
   if (!reportOn(profile)) return [];
   const gone = goneOf(profile);
-  const idx = indexProfile(profile);
+  const idx = indexProfile(profile, { all: true });
   const out = [];
   const thisWeek = weekStart(now);
   for (let w = addDays(thisWeek, -7); (now - addDays(w, 7)) / 86400000 < KEEP_DAYS; w = addDays(w, -7)) {

@@ -37,6 +37,29 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Words to practice: a letter too many marks the word it follows, and a word is never marked for keys that were meant for its neighbor. A missed space marks no word.
 - The adaptive model learns a word at a time in such a run, when its space falls (typing-engine.js, _feedWord). One letter too many or too few used to blame every letter after it. Sounds, the ticker and the keyboard still follow every key (`onKey`).
 
+## Release 664: what a ranked run earns waits for its answer (2026-12-22)
+
+- A ranked run is posted before its results are saved, and waits up to a second for the answer (pages/ranked-run.js, judge). One that is not counted is kept with `un: 1` and earns nothing; missions, achievements and coins read the profile through engine/paid.js, paidView. History, stats, the level and the streak are as before.
+- Leaving the page, starting again, a lost connection or a slow answer ends the wait, and the run is saved and earns as any run does.
+- The service moves an account's service clock past such a run (lb/service.ts, passService).
+
+## Release 663: the chart on a duel (2026-12-22)
+
+- `social/duel-replay.js` draws the race's chart of a duel's two runs under Watch the replay, from the answer it already asks for, so no new request. It follows the replay, and a press on a word moves an open one. The list above then wears the lines' marks (`duel-chart` on the box, `pages/duel-run.js`), since a phone's chart names no line.
+- A camp's race has no chart: it keeps no keystrokes (migration 0022), and the plan now says so.
+## Release 662: the old test is held before the sheet closes (2026-12-22)
+
+- Found by mode-switch, once in several runs. In the phone's sheet, a mode with a page of its own (mental math, a proverb and the rest) closed the sheet, waited for the history to settle (44 ms in the middle, 213 at the longest, on a slowed processor), and only then stopped the old test, which took a key in between: 3 of 36 slowed trials lost one, and 0 of 36 after. holdForLeaving comes first now (practice-boot.js, chooseModeRow), and mode-switch, C, reads the page at the moment the sheet closes.
+
+## Release 661: Race now without an account (2026-12-22)
+
+- `workers/api/src/live/guest-race.ts`: POST /live/guest-race answers a text, up to three recordings with their logs, and a signed note good for ten minutes; POST /live/guest-race/run replays the run against the note and places it. No room and no row for the race. The candidates are read once in five minutes.
+- `workers/api/src/guests/rules.ts` holds the visitor's rules and knows nothing of races: 60 a day for one network, and past 5,000 a day for the site (`GUEST_RACE_DAILY`, wrangler.jsonc) the contact form's check, never a closed door. Counts are in help_counts under a hashed key.
+- `live/solo-race.js` stands where the room and its routes stand, so the race page draws a visitor's race as any other: the track, the results page, the chart and the replay. The countdown is three seconds.
+- Let visitors race my recordings, in Settings under Privacy, on from the start (an opt_outs row, `visitor_races`; no migration), read at every race and not only when the candidates are.
+- The privacy page and the guide say what a visitor's race sends, what is counted, and that a block cannot hold against somebody with no account.
+- A recording's picture is dressed as in any other race (657): the answer carries `worn`, and the race page is told by a `look` before the room, as a room tells it.
+
 ## Release 660: the Games page, one link for each game (2026-12-22)
 
 The owner's choice of December 22, 2026, of two drawings.
@@ -56,7 +79,6 @@ The owner's choice of December 22, 2026, of two drawings.
 - Numbers is a fourth mode (storm-numbers), of 90 seconds only. Every storm now asks for a round in each of the four modes, in either length; whoever has earned it keeps it.
 - No ligatures on any game's stage or line, in the drills' lists of keys, or on the keyboard page's typing line (the typing test and every drill had none already): the typing font drew <= as one sign and -> as an arrow, so the storm asked for keys it did not show.
 - The balance gate, first written for Boss Battle, plays the storm at four paces in every mode: a typist 15 percent under the pace mostly loses, one at it wins between a third and nine in ten, one 15 percent over mostly wins. The typist is a script; no person has played it yet.
-
 ## Release 658: links between modes change in place (2026-12-22)
 
 - On /practice/, a link to a plain test (time, words, quote, dialogue, dictionary, zen) starts it with no page load (practice-boot.js, goInPlace). The address is the link's own, one more entry in the history (history.state.ttTest), and Back and Forward start the test of the entry they reach (onEntry). Measured before it was built, from the press to the new text: 183 ms to 25 for words on a computer, 1,036 to 149 on a slow phone, on a local server.
@@ -101,6 +123,7 @@ The owner's choice of December 22, 2026, of two drawings.
 - The batch flight-1, signed off by the owner on December 22, 2026 (notes/long-facts/flight-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/flight-1.js behind a board of its own, fact-flight-1. No migration.
 - Flight is a topic of its own wherever a fact's topic is named: the Facts page, the reader, the search, and the guide. check-long-facts, section D, fails if a long fact's topic is missing from one of them.
 - The Long list on the Facts page was one run of every batch. It is now a fold for each topic with its count, the first one open, as on Lessons and Dialogue.
+- Before the batch went live, each fact was compared with its Wikipedia article as well as its source. Where the two gave different figures, the figure was left out: five facts changed, listed in notes/long-facts/flight-1.md, and the frozen file was written again. `npm run long-facts -- --compare=<batch>` prints the comparison, which is now a step for every batch, before the owner's sample (plans/rating-and-competition.md).
 
 ## Release 653: several word lists at once (2026-12-22)
 
@@ -119,9 +142,10 @@ The owner, today: "allow people to choose multiple word lists at a time", and "Y
 
 The owner, today: the medical words were 203, "surely we could come up with THOUSANDS", and "expand upon those word lists to really make them larger and more robust."
 
-- Eleven themes in a family of their own (scripts/wordlists/themes/earthlife.mjs): 17,867 English entries, 17,374 of them different, all by Wikidata's own labels (CC0). No source with conditions is used. MeSH, ICD-10-CM and NASA's thesaurus were read and left out. ITIS (CC0) adds common names for living things (fetch-itis.mjs), first to birds of prey.
+- Eleven themes in a family of their own (scripts/wordlists/themes/earthlife.mjs): 17,698 English entries, 17,225 of them different, all by Wikidata's own labels (CC0). No source with conditions is used. MeSH, ICD-10-CM and NASA's thesaurus were read and left out. ITIS (CC0) adds common names for living things (fetch-itis.mjs), first to birds of prey.
 - A list past 1,000 entries is offered twice from one file: its first 300, "<id>-top", and all of it (engine/themed-lists.js, wordsFor). A theme's page is built with the 300, and the rest is read when it is asked for.
-- Two hundred random entries of each big list were read and the errors counted, then the causes taken out and a fresh two hundred read. Procedures erred in about one of six at first, for brands, questionnaires and the management of things, and in about one of twenty-two after. The rest were at three or four in a hundred or under. The causes left after that were taken out too. A theme now has `keep` and `drop` patterns on the English name, and hold/ keeps single entries with the reason. Symptoms was read whole.
+- Two hundred random entries of each big list were read and the errors counted, then the causes taken out and a fresh two hundred read. Procedures erred in about one of six at first, for brands, questionnaires and the management of things, and in about one of twenty-two after. The rest were at three or four in a hundred or under. The causes left after that were taken out too. A theme now has `keep` and `drop` patterns on the English name, and hold/ keeps single entries with the reason. Symptoms was read whole. In English and Spanish, and where a second reading still found more than 5 errors in 100 (Indonesian, Turkish, Dutch and Portuguese), a reader then went through every entry, and what was found is in scripts/wordlists/mend, one file a language; the next 200 had two errors at most (notes/word-list-readings.md). No medical list names self-harm, and check-wordlist-themes holds it so.
+- The names check (check-public-clean) reads a file's bytes in one pass and makes text of it only where a term may stand: 20 seconds of work for the repository, where it took 126.
 - English terms take American spelling (VarCon's map and the medical roots) and a small letter unless they are names. In every language but German a term begins small unless it begins with a person's or a place's name: about one foreign entry in five had a capital that was only Wikidata's habit.
 - Snapshots of the new themes are compressed (.json.gz), and hold the labels of the twelve languages built.
 - /wordlists/#group-medicine-and-the-body opens the family; "medical" in site search finds it.
@@ -178,6 +202,7 @@ G9 of plans/games.md.
 - The batch earth-1, signed off by the owner on December 22, 2026 (notes/long-facts/earth-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/earth-1.js behind a board of its own, fact-earth-1. No migration.
 - The rated batches are one list, engine/ranked-facts/batches.js, which the boards, the picker, the hub and Ranked runs read; all.js loads them for the account service and the checks. check-rating, section F, runs once for each batch and pins each. A batch is 50 facts.
 - Ranked runs, Another run: the switch for punctuation and numbers, and the length under Songs, were marked hidden and drawn all the same, since a row's own display won. check-leaderboards, H2, holds it.
+- Before the batch went live, each fact was compared with its Wikipedia article as well as its source. Where the two gave different figures, the figure was left out: eleven facts changed, listed in notes/long-facts/earth-1.md, and the frozen file was written again.
 ## Release 646: the start, and where the race was won (2026-12-22)
 
 - Migration 0115: `live_race_runs.start_ms`, from Go to the arrival of a racer's first position by the room's clock. The room already kept that arrival, so no message changes. It is shown to a tenth and decides nothing.
@@ -224,6 +249,9 @@ G9 of plans/games.md.
 - practice-boot.js: each boot takes a turn, and one that a later choice overtook draws nothing, so a late quote no longer replaces the words chosen after it.
 - Custom in a menu: the length is read before the first text is drawn (early-data.njk for a plain number, takeAskedLength for the rest), where it used to be applied afterward over a test already begun.
 - New gate, mode-switch, in both builds: it switches every way with late replies, types at once, and holds that one page is opened at most, the text is drawn once, and no key is lost. Its part D runs Chromium with the back-forward cache on.
+- Added after the owner's report ("custom cursors from the shop don't align properly", the Brass cursor, in races and in standard tests): a Shop cursor is worn over the shape chosen before it, and that shape's transform, clip-path, mask and hiding reached it. Over Underline, Dot, Wedge and Spark it hung about 35 px low, Bracket masked its middle, Wedge and Spark cut it, None hid it. The Shop cursor's rule in typing-surface.css now clears all four, and cursor-fit has part H, every shape under the Brass cursor, in lines and on the tape.
+- live-run.js: "with 1 other", where it said "with 1 others".
+
 ## Release 639: a first result that explains itself (2026-12-22)
 
 - The first run of a setup beat nothing, so its badge is "Your first result" (practice-boot.js, firstResult). What it sets is unchanged: it is the best to beat, the fireworks play, and a shared link still carries it.
@@ -322,8 +350,9 @@ G9 of plans/games.md.
 
 - `release-check -- --changed`, and so the check on a pull request, chooses a gate by what it opens, reads and imports (scripts/lib/pick-gates.mjs), not by a changed file's bare name found anywhere in its source. Nine files, the privacy page among them, choose 97 gates where such a change chose 218. About fifty of those hold a sentence of that page. A page that everyone opens and a file that everyone uses count only for the gates that say they are about them. package.json chooses the gates whose commands changed, not all of them. check-gate-picker holds it.
 - `--shard=2/3` takes a share of the gates chosen, dealt out by how long each takes; the pull request check runs three shares on three machines.
-- results-card, one gate that typed for 25 to 40 minutes, is five that run side by side: results-card, results-card-screens, results-card-layout, results-card-best and results-card-whole. The checks are the same, word for word, in scripts/lib/results-card/parts.mjs, which says which gate takes which part. Each of the five fails if a part is taken by none of them or by two.
+- results-card, one gate that typed for 25 to 40 minutes, is six that run side by side: results-card, results-card-screens, results-card-layout, results-card-best, results-card-whole and results-card-back. The checks are the same, word for word, in scripts/lib/results-card/parts.mjs, which says which gate takes which part. Each of the six fails if a part is taken by none of them or by two.
 - Five gates failed on a loaded machine for their own waiting. games timed its frames beside other gates: that part is games-frames, which runs alone. brackets and settings-page read the page after a fixed wait: they read until the page has drawn. account-invite typed before the test could take a key. texts-remove read a deleted text's words before the delete had finished. No check was changed or taken out. `readUntil` is in scripts/lib/settled.mjs for the next one.
+- calm failed now and then on the results card's Details at 390 px, five controls against four. A font whose request failed left the card in the fallback, where the speed is 22 px shorter, and Chart, whose row is a third of a pixel short of half in view, was counted. A page whose font did not load is now opened once more, and a font that fails twice is reported by name. No ceiling moved, and nothing is measured another way.
 - No What's new entry: a visitor sees nothing new.
 
 ## Release 627: the board is the first row of the build (2026-12-22)
@@ -442,33 +471,6 @@ G9 of plans/games.md.
 - The contact form sends the number of the page the person has loaded, as `release`. The service keeps a whole number of one to five digits in messages.site_release (migration 0110, which must be applied before the service is deployed) and leaves anything else out; a page loaded before this release sends none and goes through as before. The desk shows it beside when the message was sent. The sender's own thread does not carry it.
 - The form and the privacy page say so, and the guide's page on What's new says where the number is.
 - check-changelog holds every page's footer to the newest entry; check-messages holds what the form sends and what the desk shows.
-
-## Release 616: several word lists at once (2026-12-22)
-
-The owner, today: "allow people to choose multiple word lists at a time", and "Yes, up to 10 lists."
-
-- A mix is an id made of its lists' ids, "mix.en-bones.es-1k", in one order (engine/list-mix.js). So an address, a run's record, its best, its repeat, its replay and its shared card all say what was typed, with no new field and no change to the account service.
-- Each list gives one word in each round, so the shares are equal whatever the lengths. A word in two lists stays with the shorter one.
-- Find a list has a checkbox before each name and a bar at its foot. Named mixes are preferences.wordMixes (word-mixes.js), settled one by one between devices (engine/keyed-lists.js).
-- A mix sets personal bests of its own, one for each set of lists. It counts for no achievement about how many lists or languages a person has typed, and for a language in the reports only when every list is in it.
-- The modifier Mixed languages is gone. Its lists become the person's mix, once (carryMixedLanguages); an old address or run that names it opens as the mix; its settings' ids lead to Word list.
-- Only the chosen lists are fetched. One that does not load is left out, the page says so, and the run's record names the lists that were typed.
-- Lists that run both ways go in one test: the text takes its direction from its words and each word keeps its own. Lists in two alphabets are said in the bar.
-- npm run list-mix checks it.
-
-## Release 615: medicine and the body (2026-12-22)
-
-The owner, today: the medical words were 203, "surely we could come up with THOUSANDS", and "expand upon those word lists to really make them larger and more robust."
-
-- Eleven themes in a family of their own (scripts/wordlists/themes/earthlife.mjs): 17,862 English entries, 17,369 of them different, all by Wikidata's own labels (CC0). No source with conditions is used. MeSH, ICD-10-CM and NASA's thesaurus were read and left out. ITIS (CC0) adds common names for living things (fetch-itis.mjs), first to birds of prey.
-- A list past 1,000 entries is offered twice from one file: its first 300, "<id>-top", and all of it (engine/themed-lists.js, wordsFor). A theme's page is built with the 300, and the rest is read when it is asked for.
-- Two hundred random entries of each big list were read and the errors counted, then the causes taken out and a fresh two hundred read. Procedures erred in about one of six at first, for brands, questionnaires and the management of things, and in about one of twenty-two after. The rest were at three or four in a hundred or under. The causes left after that were taken out too. A theme now has `keep` and `drop` patterns on the English name, and hold/ keeps single entries with the reason. Symptoms was read whole.
-- English terms take American spelling (VarCon's map and the medical roots) and a small letter unless they are names. In every language but German a term begins small unless it begins with a person's or a place's name: about one foreign entry in five had a capital that was only Wikidata's habit.
-- Snapshots of the new themes are compressed (.json.gz), and hold the labels of the twelve languages built.
-- /wordlists/#group-medicine-and-the-body opens the family; "medical" in site search finds it.
-- Report a word is under every themed list's words, beside an empty search, and in About as before.
-- A theme's page shows its first 240 names and a More button; a search looks through all of them. Birds of prey went from 251 names to 598, and its page had grown to twice its ceiling (npm run calm).
-- The earth's themes (minerals, rocks, landforms, weather, geologic time, the branches of science) are made and wait for the next release.
 
 ## Release 614: one page for each theme (2026-12-22)
 

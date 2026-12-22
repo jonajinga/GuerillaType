@@ -44,6 +44,14 @@ export const getDailySwitch = () => apiFetch("/live/daily-switch", { quiet: true
 export const setDailySwitch = (on) => apiFetch("/live/daily-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 export const getOnlineSwitch = () => apiFetch("/live/online-switch", { quiet: true });
 export const setOnlineSwitch = (on) => apiFetch("/live/online-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+/* Race now without an account (release RR7; live/solo-race.js):
+   POST /live/guest-race { wpm?, not?, token? } -> { note, key, board, seed,
+   recs }, POST /live/guest-race/run { note, log } -> { ok, wpm, acc, ms,
+   place, of }; and the switch Let visitors race my recordings. */
+export const startGuestRace = ({ wpm, not = [], token = "" } = {}) => apiFetch("/live/guest-race", { method: "POST", body: JSON.stringify({ ...(Number(wpm) > 0 ? { wpm: Math.round(Number(wpm)) } : {}), ...(not.length ? { not } : {}), ...(token ? { token } : {}) }) });
+export const sendGuestRun = (note, log) => apiFetch("/live/guest-race/run", { method: "POST", body: JSON.stringify({ note, log }) });
+export const getVisitorsSwitch = () => apiFetch("/live/visitors-switch", { quiet: true });
+export const setVisitorsSwitch = (on) => apiFetch("/live/visitors-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 /* Between races (S5): GET /live/mine?since=<start of the local day> ->
    { last: [{ n, wpm }], today }, the averages of your last 10, 25 and 50
    races (the larger only once you have them) and today's count. */

@@ -2390,6 +2390,15 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
+        /* Release RR7 (plans/race-results.md, section 7): kept by the
+           account service (GET and PUT /live/visitors-switch). */
+        "privacy-visitors": {
+          label: "Let visitors race my recordings",
+          hint: "On, a run you posted to a leaderboard can be a recording in a race started by someone who is not signed in, with your codename and picture unless Show my codename on others' result cards is off. A visitor cannot be told from any other, so a block cannot hold against one. Off, your runs are kept out of visitors' races.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
         /* Online now (release 539; plans/races-more.md, changes 2 and 4),
            kept by the account service (GET and PUT /live/online-switch and
            /live/challenge-switch). */

@@ -668,7 +668,7 @@ export function sellBack(profile, id, now = new Date()) {
    and only a personal best counts. */
 export const DROP_ACC = 96, DROP_CHARS = 100;
 export function goodRun(profile, run, meta = {}) {
-  if (!run || run.suspect || !(Number(run.chars) >= DROP_CHARS) || typeof run.at !== "string") return false;
+  if (!run || run.suspect || run.un === 1 || !(Number(run.chars) >= DROP_CHARS) || typeof run.at !== "string") return false;
   if (meta && meta.newBest) return true;
   const day = localDayIso(new Date(run.at));
   const usual = usualSpeed(indexProfile(profile), day);

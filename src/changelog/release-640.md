@@ -11,3 +11,7 @@ labels: [typing-test]
 - Better: When a test is slow to arrive, the page says so.
 - Fixed: A custom length chosen in a menu starts once, at that length.
 - Fixed: A test left paused in another tab is still there when you come back, even after an update to the site.
+- Fixed: The cursors from the Shop stand on the line you are typing, whichever cursor shape you had chosen before. Over Underline, Dot, Wedge, or Spark they hung almost a line too low.
+{% if site.accounts.enabled -%}
+- Fixed: A live race with one other person says "with 1 other".
+{% endif -%}
