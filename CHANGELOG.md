@@ -32,13 +32,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A test or a quote that posts itself is still judged one place at a time until January 1, 2027. Where that changes its speed or accuracy, or keeps it off the board, the card says so in one line (lb/boards.js, ruleNote). From the day tickets name the rule, the line is never wanted again. Which board a test qualifies for does not ask whether it lines up (lb/qualifying.js). A quote run with a slip left in it is not offered as a duel.
 - Back on track and From the pit ask for a run at 80% to come back from (60% before): one slip no longer brings a run that low.
 
-## Release TBA (slips S2): what a run says of its slips, under both rules (2026-12-22)
-
-- Still nothing a visitor sees: no new run lines up yet. What the site makes of a run that does is now right, so S3 can turn it on.
-- Word by word: a word shows the letters held after it, a stray space where it was struck, and what was typed of a word left early; two words run together say so in place of a speed. Kinds of mistake: a space left out is a letter missed, a stray or a second space one too many, and each slip is counted once.
-- Words to practice: a letter too many marks the word it follows, and a word is never marked for keys that were meant for its neighbor. A missed space marks no word.
-- The adaptive model learns a word at a time in such a run, when its space falls (typing-engine.js, _feedWord). One letter too many or too few used to blame every letter after it. Sounds, the ticker and the keyboard still follow every key (`onKey`).
-
 ## Release (to be numbered): Tug of War (2026-12-22)
 
 - plans/games.md, G14. The rules are games/tug-rules.js, run by the page, the service's room and `balance`. A heave comes every 3.8 seconds. Words are sized by measuring each person's hands, the time to the first key and the time a key, and not by a grip that rises and falls, so the long word is sometimes a letter longer and sometimes far more: judging it wins 99 matches in 100 against the habit of always taking one or the other.
