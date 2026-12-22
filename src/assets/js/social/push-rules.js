@@ -81,6 +81,8 @@ export const KIND_GROUP = Object.freeze({
   open_duel_more: "duels",
   /* A friend asks you to race now (release 479, L2). */
   live_duel: "duels",
+  /* A friend asks you to play together (workers/api/src/play). */
+  play_ask: "duels",
   /* The daily race starts within the hour (release 542). */
   daily_race: "reminders",
   /* People raced your past race (release 546), one notice a day. */
@@ -274,6 +276,7 @@ export function lineFor(n, who) {
       if (d.what === "counter") return `${by} countered your offer.`;
       if (d.what === "done") return `Your trade with ${by === "Someone" ? "another trader" : by} is done.`;
       return "Something new in Trades.";
+    case "play_ask": return `${by} asks you to play ${d.game === "tug" ? "Tug of War" : "Boss raid"} now.`;
     case "live_duel": return `${by} asks you to race now.`;
     case "daily_race": return "The daily race starts within the hour.";
     case "past_race": {

@@ -139,7 +139,9 @@ crumbs:
 {% include "partials/guide/keep-the-fire.md" %}
 {% include "partials/guide/why-games.md" %}
 {% include "partials/guide/game-bests.md" %}
-{% if site.accounts.enabled %}{% include "partials/guide/game-boards.md" %}
+{% if site.accounts.enabled %}{% if site.playRooms %}{% include "partials/guide/boss-raid.md" %}
+{% include "partials/guide/tug-of-war.md" %}
+{% endif %}{% include "partials/guide/game-boards.md" %}
 {% endif %}
 {% include "partials/guide/library.md" %}
 {% include "partials/guide/plays.md" %}

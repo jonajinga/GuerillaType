@@ -344,12 +344,15 @@ await category("Typing test", async () => {
     const e = await eng();
     return [e.cursor === 2 && e.errors === 1, "a space inside a word is a mistake on that letter, and the cursor stays in the word", JSON.stringify(e)];
   } });
-  await setting("Strict matching", "pref-strictMatching", { click: true }, { path: "p.strictMatching", value: true, before: async () => {
+  {
+    await openSettings();
+    await settle();
     await setPrefs({ strictSpace: false });
     await openPractice(); await useText("the cat sat"); await keys(["t", "h", "e", "e", " ", "c", "a"]);
     const e = await eng();
-    chk(e.cursor === 6 && e.errors === 1, "off, a letter too many spoils its own word and the next lines up", JSON.stringify(e));
-  }, effect: async () => {
+    chk(e.cursor === 6 && e.errors === 1, "Strict matching off: a letter too many spoils its own word and the next lines up", JSON.stringify(e));
+  }
+  await setting("Strict matching", "pref-strictMatching", { click: true }, { path: "p.strictMatching", value: true, effect: async () => {
     await openPractice(); await useText("the cat sat"); await keys(["t", "h", "e", "e", " ", "c", "a"]);
     const e = await eng();
     const word = await page.evaluate(() => document.getElementById("tt-rules-word").textContent);

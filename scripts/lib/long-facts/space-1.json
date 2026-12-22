@@ -166,7 +166,7 @@
     "id": "lf-space-0011",
     "topic": "space",
     "band": "medium",
-    "text": "In 2022, the Hubble Space Telescope measured the largest icy comet nucleus ever seen. The solid core of comet C/2014 UN271 is about 80 miles wide, bigger than the state of Rhode Island and about 50 times the size of a typical comet's heart. Its closest pass by the Sun, in 2031, will still be 1 billion miles away.",
+    "text": "In 2022, the Hubble Space Telescope measured the largest icy comet nucleus ever seen. The solid core of comet C/2014 UN271 is about 80 miles wide, bigger than the state of Rhode Island and far larger than a typical comet's heart. Its closest pass by the Sun, in 2031, will still be 1 billion miles away.",
     "article": {
       "title": "Hubble Space Telescope",
       "revision": "1392461383"
@@ -248,7 +248,7 @@
     "id": "lf-space-0016",
     "topic": "space",
     "band": "long",
-    "text": "Cassini took a long and winding road to Saturn. After its launch from Florida on October 15, 1997, it swung past Venus twice and then past Earth on August 18, 1999, at a height of 727 miles. A pass by Jupiter on December 30, 2000, came next, and each flyby added speed. It finally reached Saturn on July 1, 2004, and on December 24 that year it let go of the Huygens probe, which landed on the hazy moon Titan on January 14, 2005.",
+    "text": "Cassini took a long and winding road to Saturn. After its launch from Florida on October 15, 1997, it swung past Venus twice and then past Earth on August 18, 1999, at a height of 727 miles. A pass by Jupiter on December 30, 2000, came next, and each flyby added speed. It finally reached Saturn on July 1, 2004, and late in December that year it let go of the Huygens probe, which landed on the hazy moon Titan on January 14, 2005.",
     "article": {
       "title": "Cassini–Huygens",
       "revision": "1388209805"
@@ -424,7 +424,7 @@
     "id": "lf-space-0027",
     "topic": "space",
     "band": "long",
-    "text": "On December 7, 1995, a probe released by the Galileo spacecraft fell into the atmosphere of Jupiter and opened a parachute. The probe weighed 743 pounds and had been let go by the main spacecraft on July 13, 1995, when the two were still about 50 million miles from Jupiter. It sent back data for 58 minutes. Just after it hit the air, it slowed so hard that it felt 228 times the pull of gravity at Earth's surface, and the heat outside reached about 16,000 degrees Celsius.",
+    "text": "On December 7, 1995, a probe released by the Galileo spacecraft fell into the atmosphere of Jupiter and opened a parachute. The main spacecraft had let it go on July 13, 1995, when the two were still about 50 million miles from Jupiter. It sent back data for 58 minutes. Just after it hit the air, it slowed so hard that it felt 228 times the pull of gravity at Earth's surface, and the heat outside reached about 16,000 degrees Celsius.",
     "article": {
       "title": "Galileo (spacecraft)",
       "revision": "1390011994"
@@ -599,8 +599,8 @@
   {
     "id": "lf-space-0038",
     "topic": "space",
-    "band": "long",
-    "text": "On September 26, 2022, NASA flew its DART spacecraft into Dimorphos, a small asteroid that circles a larger one called Didymos, to see whether a hit could change an asteroid's path. Before the crash, Dimorphos took 11 hours and 55 minutes to go around its partner. Afterward the trip took 11 hours and 23 minutes, a change of 32 minutes. NASA had set a change of 73 seconds as the mark of success, so DART beat it by more than 25 times.",
+    "band": "medium",
+    "text": "On September 26, 2022, NASA flew its DART spacecraft into Dimorphos, a small asteroid that circles a larger one called Didymos, to see whether a hit could change an asteroid's path. The crash shortened the trip Dimorphos makes around its partner by about half an hour. NASA had set a change of 73 seconds as the mark of success, so DART beat it by more than 25 times.",
     "article": {
       "title": "Double Asteroid Redirection Test",
       "revision": "1391658918"
@@ -792,7 +792,7 @@
     "id": "lf-space-0050",
     "topic": "space",
     "band": "short",
-    "text": "Thousands of scientists, engineers, and technicians from 14 countries helped build and test the James Webb Space Telescope. Of the 258 companies, agencies, and universities that took part, 142 were American, 12 were Canadian, and 104 came from 12 nations in Europe.",
+    "text": "Thousands of scientists, engineers, and technicians from many countries helped build and test the James Webb Space Telescope. Of the 258 companies, agencies, and universities that took part, 142 were American, 12 were Canadian, and 104 came from 12 nations in Europe.",
     "article": {
       "title": "James Webb Space Telescope",
       "revision": "1390692397"

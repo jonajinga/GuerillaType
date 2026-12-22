@@ -11,7 +11,7 @@ A free typing tutor at guerillatype.com: an Eleventy 3 static site with pages an
 - Plan, review every diff and decide in the session's own model; agents on smaller models write code from exact briefs and run gates. Do small jobs directly.
 - Pose questions as the work goes, each with a reason and a recommended choice.
 - Keep the handoff current, and show the owner the work with screenshots on a private page.
-- In a cloud container, run `npm ci` at the root and in `workers/api`, and set `GT_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+- In a cloud container, run `npm ci` at the root and in `workers/api`, and set `GT_CHROMIUM_PATH=/opt/pw-browsers/chromium`. Never print the environment's variables or their values (`env`, `printenv`, `set`): test for one by its name, as in `[ -n "$NAME" ]`.
 
 ## Commands
 

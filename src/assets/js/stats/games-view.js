@@ -7,7 +7,8 @@
 
    `games` is the games' entries (src/_data/games.js) as the page carries
    them (stats.njk, game-stats-names): id, title, url, wins (a game whose
-   rounds can be won), and its modes with their keys and labels. A
+   rounds can be won), scores (false for one that keeps no score, as the
+   games played together), and its modes with their keys and labels. A
    retired game's bests stay in the profile and are listed last, under
    Retired, so the rounds in the table add up to the Games row's
    (release 242). A round
@@ -102,7 +103,7 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
     wrap.setAttribute("role", "region");
     wrap.setAttribute("aria-labelledby", head.id);
     const table = make("table", "chart-table game-stats__table");
-    const cols = ["Mode", "Best score", "Rounds", ...(game.wins ? ["Wins"] : []), "Last played"];
+    const cols = ["Mode", ...(game.scores === false ? [] : ["Best score"]), "Rounds", ...(game.wins ? ["Wins"] : []), "Last played"];
     const thead = make("thead");
     const htr = make("tr");
     cols.forEach((c, i) => {
@@ -119,7 +120,7 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
       name.scope = "row";
       const score = !row.best ? "None yet" : game.id === "race" ? speedText(row.best, unit) : Math.round(row.best).toLocaleString();
       const cells = [
-        score,
+        ...(game.scores === false ? [] : [score]),
         row.rounds.toLocaleString(),
         ...(game.wins ? [row.wins.toLocaleString()] : []),
         row.at ? dateText(row.at) : "Not recorded",

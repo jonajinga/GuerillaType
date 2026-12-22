@@ -1,6 +1,6 @@
 <h2 id="collections">Collections</h2>
 
-A collection is a list of quotes, poems, idioms, and parables that you choose, typed in the order you set. [Your collections](/you/collections/), under You, holds them, and a link can share one.
+A collection is one list of quotes, poems, idioms, and parables that you choose, such as several of your favorite poems, typed one after another in the order you set. [Your collections](/you/collections/), under You, holds them, and a link can share one.
 
 ### Making a collection
 

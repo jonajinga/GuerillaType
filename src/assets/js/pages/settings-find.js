@@ -65,6 +65,16 @@ export function mountFind({ signal } = {}) {
   const changedSwitch = document.querySelector(".settings-hub__head .page-title__actions");
   if (!search || !list) return { refresh() {}, settle() {}, reveal() {} };
   let items = null;
+  /* Enter pressed before the settings were here: the first match opens
+     when they are. One pressed before this ran is marked on the field
+     (settings.njk). */
+  let enter = search.hasAttribute("data-enter");
+  function openFirst() {
+    enter = false;
+    search.removeAttribute("data-enter");
+    const a = search.value.trim() ? list.querySelector("a") : null;
+    if (a) a.click();
+  }
   let announceTimer = 0;
   if (signal) signal.addEventListener("abort", () => clearTimeout(announceTimer));
   const chevron = (groupsList && groupsList.querySelector(".glist__chevron")) || null;
@@ -73,6 +83,7 @@ export function mountFind({ signal } = {}) {
     loadSettingsData().then((d) => {
       items = d.find.map((it) => ({ ...it, n: normalize(it.name), all: normalize(it.name + " " + it.where + " " + it.words) }));
       if (search.value.trim()) apply();
+      if (enter) openFirst();
     }).catch(() => {
       if (search.value.trim()) say("The settings did not load. Check your connection, then try again.", true);
     });
@@ -136,7 +147,7 @@ export function mountFind({ signal } = {}) {
   }
 
   search.addEventListener("focus", load);
-  search.addEventListener("input", () => apply());
+  search.addEventListener("input", () => { enter = false; apply(); });
   search.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && search.value) {
       e.preventDefault();
@@ -144,8 +155,8 @@ export function mountFind({ signal } = {}) {
       clear();
     } else if (e.key === "Enter") {
       e.preventDefault();
-      const a = list.querySelector("a");
-      if (a && search.value.trim()) a.click();
+      if (items) openFirst();
+      else enter = !!search.value.trim();
     }
   });
   clearButton.addEventListener("click", () => { clear(); search.focus(); });

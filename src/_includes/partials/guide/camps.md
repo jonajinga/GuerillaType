@@ -30,6 +30,12 @@ Reading together, in each camp, is a book the camp types one chapter a week: the
 
 A camp can also race, play a bracket or a relay, fight a shared boss, and enter the camp league. [Camp races, brackets, and relays](/guide/camp-races-brackets-and-relays/), [A shared boss](/guide/a-shared-boss/) and [Camp league](/guide/camp-league/) say how.
 
+{% if site.playRooms -%}
+### Play together in a camp
+
+**Play together**, in each camp, opens Boss raid and Tug of War. Press **Invite the camp**, and everyone in the camp sees that a room is open, on its Play together row. One room is open at a time, and nobody is sent anything. [Boss raid](/guide/boss-raid/#play-a-raid-with-friends) says how a room works.
+
+{% endif -%}
 ### Leave a camp
 
 Anyone can leave. The person who made the camp can remove someone or close it, which deletes it.

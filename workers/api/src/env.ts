@@ -171,6 +171,11 @@ export interface Env {
   CHAT_DAILY_SIGNED_IN?: string;
   CHAT_DAILY_SIGNED_OUT?: string;
 
+  /* Games played together (plans/games.md, section 7; src/play/). One
+     GameRoom for each room, named by its code. PLAY_ON "1" opens them;
+     "0" or unset answers every /play/ route as an unknown route. */
+  GAME_ROOM?: DurableObjectNamespace<import("./play/room.js").GameRoom>;
+  PLAY_ON?: string;
   /* Live races (plans/duels-and-live-races.md, B13 and B17; src/live/).
      One RaceRoom for each race, named by the duel's code. LIVE_ON "1"
      opens every room; "0" or unset answers every /live/ route as an

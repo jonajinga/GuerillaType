@@ -251,6 +251,11 @@ const FRAG = new URLSearchParams(FULL_URL.split("#")[1] || "");
 const QUERY = new URLSearchParams(new URL(FULL_URL.split("#")[0]).search);
 chk(FRAG.get("t") === TARGET, "A. the fragment carries the target, whole", (FRAG.get("t") || "").slice(0, 40));
 const LOG = await codec.unpackLog({ r: FRAG.get("r"), ru: FRAG.get("ru") });
+/* The log says first that its run lines up at each space (plans/slips.md).
+   That mark is no key: the player does not play it, and nothing below
+   counts it. */
+chk(!!LOG && codec.linesUp(LOG.entries), "A. the log says which rule the run was typed by");
+if (LOG) LOG.entries = codec.withoutRule(LOG.entries);
 chk(!!LOG && LOG.entries.length === TARGET.length + 2,
   "A. and a keystroke log of every key pressed, the backspace included",
   LOG ? `${LOG.entries.length} entries for ${TARGET.length} chars + 1 retype + 1 backspace` : "did not decode");
@@ -863,6 +868,7 @@ console.log("\nH. a run is played to its last keystroke, or it does not claim to
   chk(timedQ.get("mode") === "time" && Number(timedQ.get("dur")) >= 4,
     "H. it really was a timed run", `mode=${timedQ.get("mode")} dur=${timedQ.get("dur")}`);
   if (!timedLog) await bail("H. the timed run's log has to decode");
+  timedLog.entries = codec.withoutRule(timedLog.entries);
 
   /* dur one second short: the rounding that happens for real whenever
      a run's length lands just above a whole second. */
@@ -945,7 +951,7 @@ console.log("\nI. a pause in the log holds the clock, and says so");
   const withPause = LOG.entries.slice();
   const PAUSE_AT = Math.min(20, withPause.length - 2);
   withPause.splice(PAUSE_AT, 0, [codec.MARK_PAUSE, 0]);
-  const packed = await codec.packLog(withPause, { quantum: 1 });
+  const packed = await codec.packLog([[codec.MARK_RULE, 0], ...withPause], { quantum: 1 });
   const url = `${FULL_URL.split("#")[0]}#v=1&t=${encodeURIComponent(TARGET)}&${packed.key}=${packed.value}`;
   const ctxP = await mkContext();
   const pageP = await ctxP.newPage();

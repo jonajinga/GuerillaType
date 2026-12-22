@@ -26,7 +26,7 @@ Under **Changed before you type**, the page lists each change and how many it ma
 - special spaces and tabs are made into ordinary spaces,
 - invisible characters, control characters, and characters from a file's own fonts are taken out,
 - emoji are taken out, since no key types them,
-- HTML tags are taken out, and HTML codes such as `&amp;` become their characters, and
+- in a web page, an EPUB, or a word processor's file, HTML tags are taken out and HTML codes such as `&amp;` become their characters, while a paste, a plain text, and a Markdown file keep theirs, and
 - each ellipsis character is spelled as three dots, one key each.
 
 ### Chapters
@@ -48,4 +48,4 @@ A scan that went through a text-recognition (OCR) app often leaves marks that ar
 
 A PDF added as a file loses its running heads and page numbers. Text copied out of a PDF loses the page numbers between its lines, but a running head stays, so take it out of the box before you save.
 
-A scanned PDF with no text in it cannot be read. Run it through a text-recognition app first, and add the result.
+A scanned PDF holds only pictures of its pages. The page can read the words from the pictures, on your device: see [Your texts](/guide/your-texts/).
