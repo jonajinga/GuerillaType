@@ -9,11 +9,13 @@ import { getActive, updateActive } from "../profiles.js";
 import { settledKeyboard, mirrorBoard, boardIn, withBoard, wornFor } from "../keyboards/parts.js";
 import { myLedger, buyItem, recordBought } from "./my-outfit.js";
 import { priceOf } from "../engine/depot.js";
+import { withToday } from "../keyboards/life.js";
 import { isFreeId, readPlaces, cleanFree, know, FREE_MAX } from "../viz/free-board.js";
 import { BUILDS_MAX, buildsOf, defaultBuild, nextName, withActive, withNewBuild } from "../keyboards/build.js";
 
 /* The event the desk of a room listens for (social/my-quarters.js). */
 const announce = () => { try { window.dispatchEvent(new CustomEvent("gt:quarters")); } catch { /* no window */ } };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const copy = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 
 /* The builds as they stand, the one default build where there are none. */
@@ -50,6 +52,8 @@ export function saveKeyboard(next, also) {
     p.preferences = p.preferences || {};
     p.preferences.keyboard = next;
     mirrorBoard(p.preferences);
+    /* What it looks like today, for the keyboard's life (keyboards/life.js). */
+    p.preferences.keyboardLife = withToday(p.preferences.keyboardLife, next, (p.settings || {}).layout, today());
     if (also) also(p.preferences);
     return p;
   });

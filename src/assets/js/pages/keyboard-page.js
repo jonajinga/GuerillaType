@@ -21,8 +21,9 @@ import { getActive } from "../profiles.js";
 import { writePreference, writeSetting } from "../util/pref-write.js";
 import { setSoundPrefs, soundPrefsOf, previewKeyboardKey, playMistake } from "../engine/sounds.js";
 import { keyboardLook, drawnLayout } from "../viz/keyboard-geometry.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat, setKeyboardAlive, dressKeyboard, keyboardChange, seekKeyboard } from "../viz/live-keyboard.js";
-import { LAYOUT_LIST, LAYOUT_FAMILIES, layoutTitle } from "../engine/layouts.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat, setKeyboardAlive, dressKeyboard, keyboardChange, seekKeyboard, setKeyboardWear } from "../viz/live-keyboard.js";
+import { cleanLife, canPlay } from "../keyboards/life.js";
+import { LAYOUT_LIST, LAYOUT_FAMILIES, layoutTitle, getLayout } from "../engine/layouts.js";
 import { heatLetters } from "../viz/key-fade.js";
 import { mountFnLayer, mountKnob } from "../keyboards/fn-layer.js";
 import { JOBS, JOB_GROUPS, KNOBS, MAX_JOBS, keyJobsOf, withKeyJobs, actsAlone, canHold, isKey, keyTitle, jobsText, cleanKeyJobs } from "../keyboards/jobs.js";
@@ -37,6 +38,8 @@ import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, BOARDS, partOf, partsOfK
 import { buildsNow, saveKeyboard, keyboardMark, restoreKeyboard, buyForKeyboard, coinsNow, readyCoins } from "../social/my-keyboard.js";
 import { isFreeId } from "../viz/free-board.js";
 import { freeNow } from "../social/my-keyboard.js";
+import { wearNow, cleanWear } from "../keyboards/wear.js";
+import { motionAllowed } from "../util/motion.js";
 import { mountFree } from "./keyboard-free.js";
 import { canFeel, openMeasure } from "../keyboards/hand-measure.js";
 import { stripPic, boardPic, lightPic, wearVars } from "../keyboards/swatches.js";
@@ -59,6 +62,7 @@ const UNDO_MAX = 20;
 
 const root = document.querySelector("[data-workbench]");
 let editId = null;           // the build being made
+let lifeDay = null;          // a day of the keyboard's life, while it is played
 let trial = null;            // what is being tried and not owned: { kind, id }
 let undo = [];               // what to put back, newest last (social/my-keyboard.js keyboardMark)
 let boardId = "";            // the board of the build being made, or "" for the plain one
@@ -94,6 +98,7 @@ function viewer() {
 }
 /* The build being made, with the trial laid over it. */
 function shownBuild() {
+  if (lifeDay) return { ...current(), parts: lifeDay.parts, settings: { ...current().settings, form: lifeDay.form || undefined } };
   const b = current();
   if (!trial) return b;
   let k = { active: b.id, builds: [b] };
@@ -328,6 +333,53 @@ function partChoices(kind, r, picOf) {
   for (const p of [...all.filter((x) => owned.has(x.id)), ...all.filter((x) => !owned.has(x.id))]) out.push({ kind, v: p.id, id: p.id, name: short(p), on: now === p.id, pic: picOf(p), pick: () => choose(kind, p.id, short(p), () => wear(kind, p.id, `${PART_NAMES[kind]}: ${short(p)}.`)) });
   return out;
 }
+/* The build as a solid thing, turned in the light (keyboards/depth.js), in the
+   colors the drawing has now. Its code loads when it is asked for. */
+let depth = null;
+const DEPTH_VIEWS = { above: [0, 1.5], typing: [0, 0.62], side: [-1.15, 0.32] };
+function depthButton() {
+  const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-depth-open", text: "See it in the light" });
+  b.addEventListener("click", openDepth);
+  return b;
+}
+async function openDepth() {
+  const svg = $("tt-live-keyboard-svg"), dlg = $("wb-depth"), who = viewer(), p = who.preferences || {}, w = seen(), base = keyboardLook(p);
+  const fill = (sel, dflt) => { const e = svg.querySelector(sel); return e ? getComputedStyle(e).fill : dflt; };
+  const a = fill(".live-kb__key--char .live-kb__cap"), colors = { a, m: fill(".live-kb__key--mod .live-kb__cap", a), s: fill(".live-kb__key--space .live-kb__cap", a), x: fill('.live-kb__key[data-accent] .live-kb__cap, .live-kb__key[data-key="_enter"] .live-kb__cap', a), case: fill(".live-kb__case", "#888") };
+  const look = { ...buildLook(p, { ...base, keys: base.keys === "letters" ? "numbers" : base.keys }, shownBuild(), w), labels: "lower" };
+  readCase();
+  dlg.showModal();
+  let mod = null;
+  try { mod = await import("../keyboards/depth.js"); } catch { /* said below */ }
+  if (!dlg.open) return;
+  depth = mod && mod.mountDepth($("wb-depth-glass"), { layout: drawnLayout(p, layoutNow()), look, colors, material: caseKind, mat: w.values.mat ? getComputedStyle($("tt-live-keyboard")).getPropertyValue("--kb-mat").trim() || "#444" : "", ground: matchMedia("(prefers-color-scheme: dark)").matches || /dark/.test(getComputedStyle(document.documentElement).colorScheme.split(" ")[0]) ? 0.16 : 0.8 }, { still: !motionAllowed() });
+  if (!depth) { dlg.close(); say("This browser cannot draw it in depth. The flat drawing shows every color.", true); return; }
+  $("wb-depth-glass").focus({ preventScroll: true });
+}
+$("wb-depth").addEventListener("close", () => { if (depth) depth.close(); depth = null; const old = $("wb-depth-glass"), fresh = old.cloneNode(false); old.replaceWith(fresh); });
+for (const b of document.querySelectorAll("[data-depth-view]")) b.addEventListener("click", () => depth && depth.view(...DEPTH_VIEWS[b.dataset.depthView]));
+/* Its life, from the first day it was changed to now: each day's keyboard in
+   turn, moving into the next (keyboards/life.js, viz/morph.js). */
+let lifeRun = 0;
+async function playLife() {
+  const mine = ++lifeRun, days = cleanLife(prefs().keyboardLife), wait = (ms) => new Promise((r) => setTimeout(r, ms)), told = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  $("wb-life").setAttribute("aria-pressed", "true");
+  for (const day of days) { if (mine !== lifeRun) return; lifeDay = day; drawKeyboard(); say(`${told(day.d)}.`, false); $("wb-life-day").textContent = told(day.d); await wait(1500); }
+  if (mine === lifeRun) stopLife("That is your keyboard today.");
+}
+function stopLife(words) { lifeRun++; lifeDay = null; drawKeyboard(); const b = $("wb-life"); if (b) { b.setAttribute("aria-pressed", "false"); $("wb-life-day").textContent = ""; } if (words) say(words); }
+function lifeField() {
+  if (!canPlay(prefs().keyboardLife)) return null;
+  const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-life", "aria-pressed": lifeDay ? "true" : "false", text: "Play its life" });
+  b.addEventListener("click", () => (lifeDay ? stopLife("Stopped.") : playLife()));
+  return h("div", { class: "wb-pair" }, b, h("span", { class: "wb-note wb-life-day", id: "wb-life-day", "aria-hidden": "true" }));
+}
+/* The same caps, new again. */
+function freshCaps() {
+  const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-wear-new", text: "Make them new again" });
+  b.addEventListener("click", () => { writePreference("capWear", null, { quiet: true }); say("Your keycaps are new again."); refresh(); });
+  return b;
+}
 /* A strip of three caps in a case, in the colors the choice would give. */
 function capsStrip(over) {
   const v = seen().values, r = seenBuild(), pic = stripPic();
@@ -339,12 +391,14 @@ const lowFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
 const PARTS = {
   board: { value: (r) => (boardId ? boardShort(boardId) : r.form === "staggered" ? OWN_NAMES.board : FORM_NAMES[r.form]), body: () => boardChoices() },
-  case: { value: () => valueOf("case"), body: (r) => [grid("Case", partChoices("case", r, (p) => capsStrip({ case: p ? p.value : "" })))] },
+  case: { value: () => valueOf("case"), body: (r) => [grid("Case", partChoices("case", r, (p) => capsStrip({ case: p ? p.value : "" }))), h("div", { class: "wb-pair" }, depthButton()), lifeField()] },
   keycaps: {
     value: (r) => (worn().ids.keycaps ? valueOf("keycaps") : ownCaps(r) ? BOARD_CAPS : "Ink and paper") + (worn().ids.profile ? `, ${lowFirst(valueOf("profile"))}` : ""),
     body: (r) => [
       grid("Colors", partChoices("keycaps", r, (p, own) => capsStrip(p ? { keycaps: p.value } : { keycaps: "", board: own === "board" ? boardId : "" }))),
       grid("Profile", partChoices("profile", r, (p) => (p ? portrait(p.id) : nothing()))),
+      switchRow("wb-wear", "Let the keycaps wear", prefs().capWearOff !== true, (on) => { writePreference("capWearOff", !on, { quiet: true }); say(on ? "Your keycaps take a slight shine where you type most." : "Your keycaps stay as new."); refresh(); }),
+      Object.keys(cleanWear(prefs().capWear).n).length ? h("div", { class: "wb-pair" }, freshCaps()) : null,
     ],
   },
   legends: {
@@ -545,7 +599,7 @@ function drawKeyboard() {
   /* Every legend shows here: the fading keyboard needs a run's learning.
      The number row always shows, since the settings keys live on it. */
   const look = { ...buildLook(p, { ...base, keys: base.keys === "letters" ? "numbers" : base.keys }, b, w), stage: stageFor(w.values), labels: base.labels === "fading" ? "lower" : base.labels };
-  const layout = drawnLayout(p, layoutNow());
+  const layout = lifeDay && getLayout(lifeDay.layout) ? lifeDay.layout : drawnLayout(p, layoutNow());
   mountLiveKeyboard(layout, look);
   /* Heat reads the profile's key numbers once, as a run does. */
   try { setKeyboardHeat(heatLetters(getActive(), layout)); } catch { setKeyboardHeat({}); }
@@ -559,6 +613,8 @@ function drawKeyboard() {
   /* What is alive in the board (release K8): it plays here between runs. */
   setKeyboardAlive(aliveOf(who, b));
   colorExtras($("tt-live-keyboard"), w.values);
+  /* Caps that are only being tried are new. */
+  setKeyboardWear(trial && ["board", "keycaps", "profile"].includes(trial.kind) ? null : wearNow(p, w));
   showLiveKeyboard(true);
   highlightChar(LINE[pos] || null);
   drawFn();
@@ -712,12 +768,12 @@ function drawLine() {
 /* The sound of the build being made (release K4), when Sound is on: the
    feel is the build's and the case is its board's. The code that reads them
    loads here, once, and the case is read again as the page redraws. */
-let caseKind = "plastic", feelNow = "linear", toneNow = "", voiceMod = null;
-const heard = () => ({ feel: feelNow, material: caseKind, tone: toneNow });
+let caseKind = "plastic", feelNow = "linear", toneNow = "", makeNow = {}, voiceMod = null;
+const heard = () => ({ feel: feelNow, material: caseKind, tone: toneNow, make: makeNow });
 /* The case is the build's own where it wears one, else its board's;
    the voice is the one the build wears (release K5). */
 function readCase() {
-  if (voiceMod) { try { const v = voiceMod.voiceOf(viewer(), shownBuild()); caseKind = v.material; toneNow = v.tone; } catch { caseKind = "plastic"; toneNow = ""; } }
+  if (voiceMod) { try { const v = voiceMod.voiceOf(viewer(), shownBuild()); caseKind = v.material; toneNow = v.tone; makeNow = v.make; } catch { caseKind = "plastic"; toneNow = ""; } }
 }
 /* Can the keys be heard here? The games' own sounds do not count. */
 function keysHeard() { const p = prefs(); return !soundMuted(p) && !!p.soundTheme && p.soundTheme !== "off"; }
@@ -811,6 +867,8 @@ function askDelete() {
 
 /* ---- all of it ---- */
 function refresh() {
+  /* A change while its life is played ends the playing. */
+  if (lifeDay) { lifeRun++; lifeDay = null; }
   if (!current()) return;
   editId = current().id;
   owned = ownedSet(getActive());

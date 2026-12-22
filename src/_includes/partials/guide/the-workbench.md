@@ -63,9 +63,19 @@ Anything else shows its price, or how it is earned, and you can still try it. Pr
 
 A trial is seen only on this page. It is not saved, no one else sees it, and it does not go with you to a test.
 
+### Seeing it in the light
+
+**See it in the light**, under Case, shows your keyboard as a solid thing: the grain of the wood, the sheen of the metal, the shape of the caps, and its shadow. Drag to turn it, or use the arrow keys. It needs a browser that can draw in depth, as nearly all can.
+
+**Play its life** shows your keyboard as it was, from the first day you changed it to today. The button comes once it has changed on two days.
+
+### Caps that wear
+
+Keycaps take a slight shine where you type most, as real ones do. It is counted from your own presses with a keyboard, so no two people's caps look alike. A new set starts clean. **Let the keycaps wear**, under Keycaps, turns this off, and **Make them new again** takes the shine off.
+
 ### Hearing it
 
-The keyboard sounds when Sound is on. While Sound is off, a switch under the keyboard turns it on. **Hear it in your tests too**, under Voice, gives your tests the sound of this keyboard.
+The keyboard sounds when Sound is on. While Sound is off, a switch under the keyboard turns it on. What you hear follows the whole build: the case, the shape of the caps, the size of the board, and a mat under it. **Hear it in your tests too**, under Voice, gives your tests the sound of this keyboard.
 
 ### Which choice wins
 

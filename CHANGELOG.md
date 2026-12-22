@@ -39,6 +39,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (wear and depth): a keyboard you can turn in the light, that ages as you use it (2026-12-22)
+
+- keyboards/depth.js draws the build in depth with WebGL 2 and no library, from the same keys, forms, and colors as the flat drawing: caps by their profile, wood, metal, and clear plastic, one lamp, and its shadow. Its code loads when its window opens, and it draws only while something moves.
+- keyboards/wear.js counts the presses of each key since a set of caps was put on, when a run is over, and viz/live-keyboard.js draws a slight shine on the top edge of the most used, never under a letter. preferences.capWearOff turns it off.
+- engine/sounds.js: the shape of the caps, a mat, and the size of the board color the sound, as the case has done. It is worked out when the build is read, never at a key.
+- keyboards/life.js keeps how the build looked on each day it changed, eighty at most, and the workbench plays them through the morph.
+- New gate: keyboard-wear.
+
 ## Release TBA (own layout): a layout of your own, judged by your own typing (2026-12-22)
 
 - engine/own-layout.js: a layout with keys that traded places has an address, "qwerty~own~adfj", from which engine/layouts.js makes it anywhere, as it makes a step of the bridge. The same layout has one address only. The bridge can lead to it.

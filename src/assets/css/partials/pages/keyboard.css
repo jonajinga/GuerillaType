@@ -126,10 +126,16 @@
 /* The jobs of the keys, and the layout: lists and buttons as wide as a hand needs. */
 .wb-select{width:100%;max-width:28rem;min-height:var(--tap-target);margin:0}
 .wb-range{width:100%;max-width:28rem;min-height:var(--tap-target);margin:0;accent-color:var(--accent)}
+/* The keyboard in depth (keyboards/depth.js). */
+.wb-depth{width:min(100%,64rem);max-width:64rem}
+.wb-depth__glass{display:block;width:100%;height:min(62vh,34rem);border-radius:var(--radius);touch-action:none;cursor:grab}
+.wb-depth__glass:focus-visible{outline:2px solid var(--ring, var(--accent));outline-offset:2px}
+.wb-depth .wb-note{margin-block:var(--space-3)}
 /* The glass a hand is laid on, and a mark under each finger. */
 .hand-glass{position:relative;width:100%;height:min(60vh,30rem);margin-block:var(--space-3);border:2px dashed var(--fg-3,var(--rule));border-radius:var(--radius);touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden}
 .hand-dot{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:var(--accent);opacity:.55}
 .wb-hands{max-width:46rem;width:min(100%,46rem)}
+.wb-life-day{align-self:center}
 .wb-link{display:inline-flex;align-items:center;min-height:var(--tap-target);align-self:flex-start}
 .wb-listen{align-self:flex-start;min-height:var(--tap-target)}
 .wb-pair{display:flex;flex-wrap:wrap;gap:var(--space-2)}

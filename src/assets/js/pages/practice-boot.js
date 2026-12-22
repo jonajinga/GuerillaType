@@ -43,6 +43,7 @@ import { charStats } from "../engine/metrics.js";
 import { errorKinds } from "../engine/error-kinds.js";
 import { keyFor, LIBRARY_MODES, typeableChar } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
+import { wearNow } from "../keyboards/wear.js";
 import { heldMark } from "../keyboards/jobs-keys.js";
 import { fingerForKey, keyCellFor, layoutTitle } from "../engine/layouts.js";
 import { LANG_SCRIPT, LAYOUT_LANG } from "../engine/layout-langs.js";
@@ -85,7 +86,7 @@ import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, ke
 import { weakestKeys } from "../engine/weak-keys.js";
 import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardTaught, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardEffects, setKeyboardHeat, setKeyboardAlive } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardTaught, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardEffects, setKeyboardHeat, setKeyboardAlive, setKeyboardWear } from "../viz/live-keyboard.js";
 import { resolveBuild, buildLook, keepsPlain } from "../keyboards/build.js";
 import { wornFor } from "../keyboards/parts.js";
 import { blankLetters, heatLetters } from "../viz/key-fade.js";
@@ -4417,6 +4418,7 @@ function startEngine(target) {
        hidden board waits for the run's first key. */
     setKeyboardFade(look.labels === "fading" ? blankLetters(freshProfile || profile, drawnLayout(prefs, runLayout())) : null);
     setKeyboardTaught(taughtKeys(prefs));
+    setKeyboardWear(wearNow(prefs, worn));
     setKeyboardHidden(prefs.keyboardHidden === true);
     /* The build's board, as colors (release 306; keyboards/skin.js); its form came with the look:
        the kept skin at once, or worked out and put on when its code has
@@ -5188,6 +5190,8 @@ function handleFinish(result) {
   if (state.mode === "letters" && !result._notSaved) {
     try { result._letters = saveLettersRun(); } catch (err) { console.warn("[letters]", err); }
   }
+  /* The presses of a run, on the caps they wore (keyboards/wear.js). */
+  if (!result._notSaved && !isMobileLike()) { const typed = runPresses, on = state.layout; import("./wear-run.js").then((m) => m.noteWearRun(typed, on)).catch(() => {}); }
   /* A run typed on a step of the bridge: its letters into the record of the crossing. */
   if (!result._notSaved && String(state.layout).includes("~")) { const typed = runPresses; import("./bridge-run.js").then((m) => m.noteBridgeRun(typed, state.layout)).catch(() => {}); }
   // Challenge: evaluate goal and update bests.

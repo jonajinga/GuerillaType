@@ -118,6 +118,13 @@ hidePageHeader: true
     </div>
   {% endcall %}
 
+  {#- The keyboard in depth (keyboards/depth.js). -#}
+  {% call apple.sheet("wb-depth", "Your keyboard in the light", { cls: "wb-depth" }) %}
+    <canvas class="wb-depth__glass" id="wb-depth-glass" tabindex="0" role="img" aria-label="Your keyboard, drawn as a solid thing. The arrow keys turn it."></canvas>
+    <p class="wb-note">Drag to turn it, or use the arrow keys.</p>
+    <div class="wb-pair"><button type="button" class="btn" data-depth-view="above">From above</button><button type="button" class="btn" data-depth-view="typing">From your chair</button><button type="button" class="btn" data-depth-view="side">From the side</button></div>
+  {% endcall %}
+
   {#- Measure my hands (keyboards/hand-measure.js), where a screen can feel five
       fingers. Only the shape they give is kept. -#}
   {% call apple.sheet("wb-hands", "Measure your hands", { cls: "wb-hands" }) %}

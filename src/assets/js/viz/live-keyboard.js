@@ -515,6 +515,23 @@ function paintLabels(shift, caps) {
   });
 }
 
+/* WEAR (keyboards/wear.js): the caps a person types on most take a slight shine,
+   a light on the top edge of the cap and never under its letter. `map` is
+   { code: 0 to 1 }, or null for caps with none. Drawn with the keys, so it
+   costs a keypress nothing. */
+let wearMap = null;
+export function setKeyboardWear(map) { wearMap = map && typeof map === "object" ? map : null; paintWear(); }
+function paintWear() {
+  if (!svg) return;
+  svg.querySelectorAll(".live-kb__shine").forEach((n) => n.remove());
+  if (!wearMap) return;
+  for (const [code, v] of Object.entries(wearMap)) for (const g of caps.get(code) || []) {
+    const cap = g.querySelector("rect.live-kb__cap"); if (!cap) continue;
+    const n = (a) => Number(cap.getAttribute(a)), w = n("width"), s = el("rect", { x: n("x") + w * 0.16, y: n("y") + 3, width: w * 0.68, height: 5, rx: 2.5, ry: 2.5, class: "live-kb__shine", "fill-opacity": (Math.min(1, v) * 0.8).toFixed(2) });
+    cap.after(s);
+  }
+}
+
 /* THE MORPH (viz/morph.js). A keyboard that is on the page and is drawn again
    in another layout or form moves there: in Settings, on the workbench, and
    under the typing text between runs. Never during a run, never while a page
@@ -849,6 +866,7 @@ function buildSvg(layoutName) {
     svg.appendChild(g);
   }
   paintArtisan();
+  paintWear();
   if (lights) lights.rebuild(placedKeys, placedW);
   if (alive) alive.rebuild();
 }
