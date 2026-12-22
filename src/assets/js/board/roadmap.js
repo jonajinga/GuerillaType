@@ -54,6 +54,10 @@ export function roadmapGroups(posts, now = Date.now()) {
   };
 }
 
+/* Has the board more Live posts than Live lately shows? */
+export const roadmapMore = (posts, now = Date.now()) =>
+  (Array.isArray(posts) ? posts : []).filter((p) => p.status === "live").length > roadmapGroups(posts, now).live.length;
+
 /* A row's line under its title: its labels, and for a Live post the day
    it went live. */
 export function roadmapSub(p, labelName) {

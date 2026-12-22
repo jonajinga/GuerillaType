@@ -30,7 +30,7 @@ Open a post to read its summary, my response with its date, and my dated updates
 
 ### The roadmap
 
-[The roadmap](/roadmap/) is the same posts in three lists: Planned, Building, and Live lately, which holds the newest of what went live in the last 60 days. Each row opens its post, and a Live row also links to its entry in What's new. At the foot, **Everything live** opens every Live post on the board, and **Every idea and problem** opens the whole board.
+[The roadmap](/roadmap/) is the same posts in three lists: Planned, Building, and Live lately, which holds the newest of what went live in the last 60 days. Each row opens its post, and a Live row also links to its entry in What's new. When more is live than that, **Everything live** under the list opens every Live post. **Every idea and problem** at the foot opens the whole board.
 
 {% if site.accounts.enabled %}
 ### How a vote works

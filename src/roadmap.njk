@@ -52,13 +52,16 @@
         </li>
         {%- endfor %}
       </ul>
+      {%- if g.id == "live" %}
+      {#- Only when the board has more than the list shows. #}
+      <a class="glist__row roadmap__all" id="roadmap-all" href="/board/?status=live"{% if not (boardPosts.posts | roadmapMore) %} hidden{% endif %}><span class="glist__label">Everything live</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+      {%- endif %}
     </div></div>
     <p class="roadmap__empty" id="roadmap-empty-{{ g.id }}"{% if groups[g.id].length or not copy %} hidden{% endif %}>{{ g.empty }}</p>
   </section>
 {%- endfor %}
 </div>
 <div class="glist roadmap__board"><div class="glist__group"><ul class="glist__rows">
-  <li><a class="glist__row" href="/board/?status=live"><span class="glist__label">Everything live</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
   <li><a class="glist__row" href="/board/"><span class="glist__label">Every idea and problem</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
 </ul></div></div>
 </div>
