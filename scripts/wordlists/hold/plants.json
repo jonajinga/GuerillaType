@@ -1,0 +1,1890 @@
+{
+ "flowering-plants": [
+  {
+   "id": "Q26726",
+   "label": "hemp",
+   "why": "a plant or a part of one grown for a drug"
+  },
+  {
+   "id": "Q2936421",
+   "label": "Cannabis indica",
+   "why": "a plant or a part of one grown for a drug"
+  },
+  {
+   "id": "Q3655396",
+   "label": "Cannabis ruderalis",
+   "why": "a plant or a part of one grown for a drug"
+  },
+  {
+   "id": "Q158018",
+   "label": "coca",
+   "why": "a plant or a part of one grown for a drug"
+  },
+  {
+   "id": "ITIS506806",
+   "label": "Colombian coca",
+   "why": "a plant or a part of one grown for a drug"
+  },
+  {
+   "id": "Q131584",
+   "label": "opium poppy",
+   "why": "a plant or a part of one grown for a drug"
+  },
+  {
+   "id": "Q271937",
+   "label": "peyote",
+   "why": "a cactus taken as a drug"
+  },
+  {
+   "id": "Q146961",
+   "label": "Lophophora diffusa",
+   "why": "a cactus taken as a drug"
+  },
+  {
+   "id": "Q92830863",
+   "label": "Lophophora alberto-vojtechii",
+   "why": "a cactus taken as a drug"
+  },
+  {
+   "id": "Q17244307",
+   "label": "Lophophora fricii",
+   "why": "a cactus taken as a drug"
+  },
+  {
+   "id": "Q191514",
+   "label": "suicide tree",
+   "why": "a grim name for a classroom"
+  },
+  {
+   "id": "Q465934",
+   "label": "makrut lime",
+   "why": "a name that uses a people's name demeaningly",
+   "lang": "de"
+  },
+  {
+   "id": "Q1368577",
+   "label": "Hottentot fig",
+   "why": "a name that uses a people's name demeaningly",
+   "lang": "nl"
+  },
+  {
+   "id": "Q147991",
+   "label": "pellitory",
+   "why": "a name that uses a people's name demeaningly",
+   "lang": "ar"
+  },
+  {
+   "id": "Q601079",
+   "label": "wandering plant",
+   "why": "a name that uses a people's name demeaningly",
+   "lang": "ar"
+  },
+  {
+   "id": "Q1353278",
+   "label": "Genipa americana",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q137455",
+   "label": "Schefflera arboricola",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q3029378",
+   "label": "Costus igneus",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q311186",
+   "label": "Asclepias physocarpa",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q310244",
+   "label": "Greenovia aurea",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q135188",
+   "label": "Rhipsalis salicornioides",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q767706",
+   "label": "Salvia africana-lutea",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q161153",
+   "label": "Orchis bouffon",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q157442",
+   "label": "Orchis moucheron",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q158946",
+   "label": "Silene viscaria",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q311186",
+   "label": "Asclepias physocarpa",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q767706",
+   "label": "Salvia africana-lutea",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1807157",
+   "label": "Tephroseris palustris",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q3338174",
+   "label": "Panicum colonum",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q164865",
+   "label": "Jovibarba globifera",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15571171",
+   "label": "Vernonia cinerea",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q106906298",
+   "label": "Schefflera actinophylla",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q767706",
+   "label": "Salvia africana-lutea",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q3374770",
+   "label": "Cenchrus longisetus",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q159534",
+   "label": "Hibiscus rosa-sinensis",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q146136",
+   "label": "Rhamnus frangula",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q157557",
+   "label": "Ranunculus ficaria",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q157960",
+   "label": "Aria edulis",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q161162",
+   "label": "Anthoxanthum nitens",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1281072",
+   "label": "Chenopodium foliosum",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q158946",
+   "label": "Silene viscaria",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q780123",
+   "label": "Sedum spurium",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q134266",
+   "label": "Rhodocactus grandifolius",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1028271",
+   "label": "Melaleuca citrina",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1807157",
+   "label": "Tephroseris palustris",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q4463328",
+   "label": "Koeleria spicata",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q912252",
+   "label": "Nardostachys grandiflora",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1302761",
+   "label": "Thymus capitatus",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1314804",
+   "label": "Dactylorhiza lapponica rhaetica",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1664523",
+   "label": "Dermatophyllum secundiflorum",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q685946",
+   "label": "Achillea herba-rota",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q3125999",
+   "label": "Cistus halimifolius",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q159534",
+   "label": "Hibiscus rosa-sinensis",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q161717",
+   "label": "Polygonum persicaria",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q112917",
+   "label": "Polygonum bistorta",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q157557",
+   "label": "Ranunculus ficaria",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q157650",
+   "label": "Acacia americana",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q157569",
+   "label": "Polygonum amphibium",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q635916",
+   "label": "Aster tripolium",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q159076",
+   "label": "Polygonum lapathifolium",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q158946",
+   "label": "Silene viscaria",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q702175",
+   "label": "Sapium sebiferum",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1717986",
+   "label": "Polygonum minus",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15210043",
+   "label": "Matricaria maritima",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q311186",
+   "label": "Asclepias physocarpa",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q3109451",
+   "label": "Pseudognaphalium luteo-album",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q144262",
+   "label": "Polygonum capitatum",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1780814",
+   "label": "Asteriscus maritimus",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q17579576",
+   "label": "Abutilon pictum",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q159534",
+   "label": "Hibiscus rosa-sinensis",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q146136",
+   "label": "Rhamnus frangula",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q161717",
+   "label": "Polygonum persicaria",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q112917",
+   "label": "Polygonum bistorta",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q157557",
+   "label": "Ranunculus ficaria",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q288558",
+   "label": "Sophora japonica",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q157569",
+   "label": "Polygonum amphibium",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q792835",
+   "label": "Cnicus benedictus",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q635916",
+   "label": "Aster tripolium",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q159076",
+   "label": "Polygonum lapathifolium",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1281072",
+   "label": "Chenopodium foliosum",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q158946",
+   "label": "Silene viscaria",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q174701",
+   "label": "Desmodium motorium",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q811643",
+   "label": "Asclepias fruticosa",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q780123",
+   "label": "Sedum spurium",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q311186",
+   "label": "Asclepias physocarpa",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q144262",
+   "label": "Polygonum capitatum",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q310244",
+   "label": "Greenovia aurea",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q767706",
+   "label": "Salvia africana-lutea",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1807157",
+   "label": "Tephroseris palustris",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1302761",
+   "label": "Thymus capitatus",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q2151255",
+   "label": "Tabebuia serratifolia",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "ITIS517038",
+   "label": "Spiranthes lucayana",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "ITIS517039",
+   "label": "Spiranthes multiflora",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "ITIS504017",
+   "label": "Oncidium cuerno-de-cabra",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "ITIS518608",
+   "label": "Spiranthes adnada",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q80708332",
+   "label": "Delphinium staphisagria",
+   "lang": "tr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1894641",
+   "label": "Aster altissimus",
+   "lang": "tr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q134266",
+   "label": "Rhodocactus grandifolius",
+   "lang": "tr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q42729497",
+   "label": "Aloe barberiae",
+   "lang": "tr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q8559911",
+   "label": "Panicum adscendens",
+   "lang": "tr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q43374227",
+   "label": "Merremia tuberosa",
+   "lang": "tr",
+   "why": "a Latin name in place of a common one"
+  }
+ ],
+ "plant-parts": [
+  {
+   "id": "Q14468784",
+   "label": "coca leaf",
+   "why": "a plant or a part of one grown for a drug"
+  },
+  {
+   "id": "Q6830151",
+   "label": "cannabis seed",
+   "why": "a plant or a part of one grown for a drug"
+  },
+  {
+   "id": "Q165199",
+   "label": "chili pepper",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q16587531",
+   "label": "potato",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q3621199",
+   "label": "peanut",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q99548274",
+   "label": "beet",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q5339237",
+   "label": "gourd",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q38645",
+   "label": "watermelon",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q2751465",
+   "label": "quince",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q5869893",
+   "label": "breadfruit",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q6648683",
+   "label": "sugar-apple",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q13179",
+   "label": "raspberry",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q15544951",
+   "label": "Adenophora triphylla",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q16131953",
+   "label": "sumac",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q3229775",
+   "label": "caper",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q1648541",
+   "label": "rudraksha",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q12058630",
+   "label": "tentacle",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q12044462",
+   "label": "banner",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q12819383",
+   "label": "baraka",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q121029318",
+   "label": "top",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q20755203",
+   "label": "head",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q7680557",
+   "label": "tamagushi",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q3944506",
+   "label": "Sacra Spina",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q1587547",
+   "label": "Grains of Selim",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q104093225",
+   "label": "red clover",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q112585939",
+   "label": "Bigleaf maple shoot",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q1474652",
+   "label": "flowering tea",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q1576780",
+   "label": "cut flowers",
+   "why": "a food, a species, or not a part of a plant"
+  },
+  {
+   "id": "Q1867071",
+   "label": "context",
+   "why": "a food, a species, or not a part of a plant"
+  }
+ ],
+ "cacti": [
+  {
+   "id": "Q271937",
+   "label": "peyote",
+   "why": "a cactus taken as a drug"
+  },
+  {
+   "id": "Q146961",
+   "label": "Lophophora diffusa",
+   "why": "a cactus taken as a drug"
+  },
+  {
+   "id": "Q92830863",
+   "label": "Lophophora alberto-vojtechii",
+   "why": "a cactus taken as a drug"
+  },
+  {
+   "id": "Q17244307",
+   "label": "Lophophora fricii",
+   "why": "a cactus taken as a drug"
+  },
+  {
+   "id": "Q310244",
+   "label": "Greenovia aurea",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q135188",
+   "label": "Rhipsalis salicornioides",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q164865",
+   "label": "Jovibarba globifera",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q780123",
+   "label": "Sedum spurium",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q134266",
+   "label": "Rhodocactus grandifolius",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q780123",
+   "label": "Sedum spurium",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q310244",
+   "label": "Greenovia aurea",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q337698",
+   "label": "Echinopsis glaucina",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q2364340",
+   "label": "Rebutia caineana",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q134266",
+   "label": "Rhodocactus grandifolius",
+   "lang": "tr",
+   "why": "a Latin name in place of a common one"
+  }
+ ],
+ "fruits": [
+  {
+   "id": "Q465934",
+   "label": "makrut lime",
+   "why": "a name that uses a people's name demeaningly",
+   "lang": "de"
+  },
+  {
+   "id": "Q2391283",
+   "label": "Tamarindus indica",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q22975490",
+   "label": "Citrus natsudaidai",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q119334608",
+   "label": "Araucaria angustifolia nut",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q141516032",
+   "label": "Araucaria araucana nut",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q3899625",
+   "label": "Pera cocomerina",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q107028807",
+   "label": "Fragaria ananassa",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q932314",
+   "label": "Rubus caesius",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q3899632",
+   "label": "Pera ercolina",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q2897046",
+   "label": "Pyrus communis",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q415622",
+   "label": "Passiflora mollissima",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q932314",
+   "label": "Rubus caesius",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q2897046",
+   "label": "Pyrus communis",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  }
+ ],
+ "herbs-spices": [
+  {
+   "id": "Q136238704",
+   "label": "medicinal wood",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q2223873",
+   "label": "Angelica in phytotherapy",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q141221265",
+   "label": "Maggie",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q6504870",
+   "label": "Lawry's",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q6382843",
+   "label": "Keen's",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q113077616",
+   "label": "Wybert",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q2602077",
+   "label": "Emmenagogue",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q6986243",
+   "label": "Nederwiet",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q115136624",
+   "label": "Gisovu Tea",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q188840",
+   "label": "medicinal plant",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q1686195",
+   "label": "medicinal mushrooms",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q11254",
+   "label": "table salt",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q5257988",
+   "label": "Spice rub",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q2423291",
+   "label": "Hot snack",
+   "why": "not an herb or a spice, or a brand or drug"
+  },
+  {
+   "id": "Q1963621",
+   "label": "Pimenta dioica",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1963621",
+   "label": "Pimenta dioica",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1963621",
+   "label": "Pimenta dioica",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  }
+ ],
+ "vegetables": [
+  {
+   "id": "Q5532938",
+   "label": "Genetically modified tomato",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q3395980",
+   "label": "genetically modified potato",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q3270297",
+   "label": "unusually shaped vegetable",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q7321533",
+   "label": "rhubarb diet",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q28401536",
+   "label": "Chicago-style relish",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q11277584",
+   "label": "Heshiko",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q24898830",
+   "label": "nuka nishin",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q43669693",
+   "label": "leek pie",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q134989868",
+   "label": "boiled potatoes",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q115136624",
+   "label": "Gisovu Tea",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q47307136",
+   "label": "Shikrarpuri Achar",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q12415107",
+   "label": "Aamer mishti achaar",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q16860995",
+   "label": "Hillbilly",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q122908649",
+   "label": "prepared vegetable",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q11381421",
+   "label": "traditional vegetable",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q5338003",
+   "label": "edible plant stem",
+   "why": "a dish, a product, or a heading, not a vegetable"
+  },
+  {
+   "id": "Q12047207",
+   "label": "Abelmoschus esculentus",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q645199",
+   "label": "Cucurbita maxima",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q12047207",
+   "label": "Abelmoschus esculentus",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q645199",
+   "label": "Cucurbita maxima",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q12047207",
+   "label": "Abelmoschus esculentus",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  }
+ ],
+ "mosses": [
+  {
+   "id": "Q796552",
+   "label": "United Stammemos",
+   "why": "not an English name"
+  },
+  {
+   "id": "Q5474514",
+   "label": "Kalkkimieronsammal",
+   "why": "not an English name"
+  }
+ ],
+ "trees": [
+  {
+   "id": "Q3111728",
+   "label": "Magnolia liliifera obovata",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q2721040",
+   "label": "Acer opalus obtusatum",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q7879426",
+   "label": "Ulmus minor canescens",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  }
+ ],
+ "orchids": [
+  {
+   "id": "Q5256732",
+   "label": "Coelogyne bracteosa",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q5571912",
+   "label": "Caladenia minorata",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q161153",
+   "label": "Orchis bouffon",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q157442",
+   "label": "Orchis moucheron",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q151219",
+   "label": "Gastrochilus retrocallus",
+   "lang": "de",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1314804",
+   "label": "Dactylorhiza lapponica rhaetica",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q886767",
+   "label": "Dactylorhiza incarnata cruenta",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q7092053",
+   "label": "Oncidium hydrophilum",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q10340921",
+   "label": "Oncidium nubigenum",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q7092053",
+   "label": "Oncidium hydrophilum",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "ITIS517038",
+   "label": "Spiranthes lucayana",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "ITIS517039",
+   "label": "Spiranthes multiflora",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "ITIS504017",
+   "label": "Oncidium cuerno-de-cabra",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "ITIS518608",
+   "label": "Spiranthes adnada",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  }
+ ],
+ "daisies": [
+  {
+   "id": "Q468566",
+   "label": "Centaurea americana",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q971214",
+   "label": "Chrysanthemum pacificum",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q2114638",
+   "label": "Venidium fastuosum",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15602045",
+   "label": "Senecio glanduloso-pilosus",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15226772",
+   "label": "Artemisia duthreuil-de-rhinsi",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15586561",
+   "label": "Achillea huber-morathii",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1807157",
+   "label": "Tephroseris palustris",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q971214",
+   "label": "Chrysanthemum pacificum",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q2711745",
+   "label": "Eupatorium sordidum",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15602045",
+   "label": "Senecio glanduloso-pilosus",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q3514919",
+   "label": "Tanacetum tibeticum",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q5609414",
+   "label": "Grindelia fraxino-pratensis",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15226772",
+   "label": "Artemisia duthreuil-de-rhinsi",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15586561",
+   "label": "Achillea huber-morathii",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15602045",
+   "label": "Senecio glanduloso-pilosus",
+   "lang": "de",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15226772",
+   "label": "Artemisia duthreuil-de-rhinsi",
+   "lang": "de",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15586561",
+   "label": "Achillea huber-morathii",
+   "lang": "de",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15571171",
+   "label": "Vernonia cinerea",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q56646846",
+   "label": "Senecio serpens",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q7122951",
+   "label": "Senecio ceratophyllus",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15602045",
+   "label": "Senecio glanduloso-pilosus",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q106907604",
+   "label": "Senecio amygdalifolius",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1807157",
+   "label": "Tephroseris palustris",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q685946",
+   "label": "Achillea herba-rota",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q2711745",
+   "label": "Eupatorium sordidum",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15602045",
+   "label": "Senecio glanduloso-pilosus",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1323751",
+   "label": "Jacobaea erucifolia",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q5609414",
+   "label": "Grindelia fraxino-pratensis",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15226772",
+   "label": "Artemisia duthreuil-de-rhinsi",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15586561",
+   "label": "Achillea huber-morathii",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q635916",
+   "label": "Aster tripolium",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15210043",
+   "label": "Matricaria maritima",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q3109451",
+   "label": "Pseudognaphalium luteo-album",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1780814",
+   "label": "Asteriscus maritimus",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15602045",
+   "label": "Senecio glanduloso-pilosus",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q9628413",
+   "label": "Argyranthemum pinnatifidum montanum",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15226772",
+   "label": "Artemisia duthreuil-de-rhinsi",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15586561",
+   "label": "Achillea huber-morathii",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q792835",
+   "label": "Cnicus benedictus",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q635916",
+   "label": "Aster tripolium",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1807157",
+   "label": "Tephroseris palustris",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q669582",
+   "label": "Chrysothamnus nauseosus",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q5760499",
+   "label": "Gnaphalium pensylvanicum",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q11180064",
+   "label": "Gnaphalium purpureum",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15602045",
+   "label": "Senecio glanduloso-pilosus",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q5609414",
+   "label": "Grindelia fraxino-pratensis",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15226772",
+   "label": "Artemisia duthreuil-de-rhinsi",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q931453",
+   "label": "Aster bellidiastrum",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15586561",
+   "label": "Achillea huber-morathii",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1894641",
+   "label": "Aster altissimus",
+   "lang": "tr",
+   "why": "a Latin name in place of a common one"
+  }
+ ],
+ "legumes": [
+  {
+   "id": "Q1664523",
+   "label": "Dermatophyllum secundiflorum",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q157650",
+   "label": "Acacia americana",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q56698",
+   "label": "Abarema bigemina",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q691530",
+   "label": "Acacia bahamensis",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q525223",
+   "label": "Acacia berteriana",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q288558",
+   "label": "Sophora japonica",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q174701",
+   "label": "Desmodium motorium",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  }
+ ],
+ "grasses": [
+  {
+   "id": "Q292978",
+   "label": "Arundinaria variegata",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q2938499",
+   "label": "Carex faux-rubanier",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q292978",
+   "label": "Arundinaria variegata",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q2827251",
+   "label": "Elymus spicatus",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q50346687",
+   "label": "Spartina alterniflora",
+   "lang": "de",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q3338174",
+   "label": "Panicum colonum",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q3374770",
+   "label": "Cenchrus longisetus",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q7900800",
+   "label": "Panicum helopus",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q2399723",
+   "label": "Carex montis-everesti",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q161162",
+   "label": "Anthoxanthum nitens",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q4463328",
+   "label": "Koeleria spicata",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q292978",
+   "label": "Arundinaria variegata",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q17362907",
+   "label": "Thinopyrum acutum",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q292978",
+   "label": "Arundinaria variegata",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q8559911",
+   "label": "Panicum adscendens",
+   "lang": "tr",
+   "why": "a Latin name in place of a common one"
+  }
+ ],
+ "ferns": [
+  {
+   "id": "Q6528160",
+   "label": "Leptolepia novae-zealandiae",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q10905913",
+   "label": "Pteris occidentali-sinica",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q10872306",
+   "label": "Arachniodes sino-rhomboidea",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1802734",
+   "label": "Osmunda cinnamomea",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q10905913",
+   "label": "Pteris occidentali-sinica",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q10872306",
+   "label": "Arachniodes sino-rhomboidea",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q10905913",
+   "label": "Pteris occidentali-sinica",
+   "lang": "de",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q10872306",
+   "label": "Arachniodes sino-rhomboidea",
+   "lang": "de",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15250753",
+   "label": "Huperzia squarrosa",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q11181919",
+   "label": "Huperzia carinata",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q5197534",
+   "label": "Alsophila costularis",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q10905913",
+   "label": "Pteris occidentali-sinica",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q10872306",
+   "label": "Arachniodes sino-rhomboidea",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q2824384",
+   "label": "Cheilanthes microphylla",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q5197534",
+   "label": "Alsophila costularis",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q10905913",
+   "label": "Pteris occidentali-sinica",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q10872306",
+   "label": "Arachniodes sino-rhomboidea",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  }
+ ],
+ "rose-family": [
+  {
+   "id": "Q5554821",
+   "label": "Geum radiatum",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15288636",
+   "label": "Alchemilla frost-olseni",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15288636",
+   "label": "Alchemilla frost-olseni",
+   "lang": "de",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q157960",
+   "label": "Aria edulis",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15288636",
+   "label": "Alchemilla frost-olseni",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15288636",
+   "label": "Alchemilla frost-olseni",
+   "lang": "pt",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15288636",
+   "label": "Alchemilla frost-olseni",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  }
+ ],
+ "mint-family": [
+  {
+   "id": "Q767706",
+   "label": "Salvia africana-lutea",
+   "lang": "nl",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q767706",
+   "label": "Salvia africana-lutea",
+   "lang": "fr",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q15345437",
+   "label": "Pseudodictamnus mediterraneus",
+   "lang": "de",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q767706",
+   "label": "Salvia africana-lutea",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1302761",
+   "label": "Thymus capitatus",
+   "lang": "it",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q767706",
+   "label": "Salvia africana-lutea",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q1302761",
+   "label": "Thymus capitatus",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q769852",
+   "label": "Salvia africana-caerulea",
+   "lang": "es",
+   "why": "a Latin name in place of a common one"
+  }
+ ],
+ "lilies": [
+  {
+   "id": "Q837026",
+   "label": "Scilla lilio-hyacinthus",
+   "lang": "en",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q60433588",
+   "label": "Manfreda maculosa",
+   "lang": "de",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q5636934",
+   "label": "Zephyranthes robusta",
+   "lang": "id",
+   "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q16760362",
+   "label": "Yucca de-smetiana",
+   "lang": "tr",
+   "why": "a Latin name in place of a common one"
+  }
+ ]
+}
