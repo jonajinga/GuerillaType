@@ -12,22 +12,10 @@ export const SPRINT_MS = 60000;
    two when it is destroyed. Each piece keeps at least PIECE_MIN letters. */
 export const SPLIT_MIN = 7;
 export const PIECE_MIN = 3;
-/* Survival's power-ups: every EVERY asteroids destroyed, one comes as a
-   special asteroid, shield and slow in turn. */
-export const POWER = {
-  EVERY: 8,
-  SLOW_MS: 6000,
-  SLOW_FACTOR: 0.5,
-  CYCLE: ["shield", "slow"],
-  WORDS: { shield: "shield", slow: "slow" },
-};
-/* Survival builds this much faster than Classic and Sprint. */
-export const SURVIVAL_PACE = 1.5;
 
 /* Difficulty is a function of time alone, never of how well you play.
-   `t` is seconds of pressure: game seconds, times SURVIVAL_PACE in
-   Survival. Words get longer every 20 seconds, asteroids come more
-   often, and the trip from the edge to the ship gets shorter. */
+   `t` is the round's own seconds. Words get longer every 20 seconds,
+   asteroids come more often, and the trip from the edge to the ship gets shorter. */
 export const LENGTHS = [[3, 6], [3, 8], [4, 10], [5, 12]];
 export const lengths = (t) => LENGTHS[Math.min(LENGTHS.length - 1, Math.floor(t / 20))];
 export const gapMs = (t) => Math.max(1000, 2600 - t * 20);

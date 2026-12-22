@@ -64,7 +64,7 @@ const SEED = {
 /* Every page, with the containers whose children are its cards. */
 const PAGES = [
   { name: "the library's shelves", url: "/library/", rows: ".shelf__row", wait: ".shelf__row > *" },
-  { name: "Games", url: "/games/", rows: ".game-grid, .game-modes", wait: ".game-grid > *" },
+  { name: "Games", url: "/games/", rows: ".game-grid", wait: ".game-grid > *" },
   { name: "Achievements", url: "/stats/#achievements-grid", rows: ".lad-grid, .ach-list, .rib-grid, .rib-rack", wait: "#achievements-grid .ach-group", seed: true,
     open: () => { for (const d of document.querySelectorAll("#achievements-grid details.ach-group, #achievements-ribbons details")) d.open = true; } },
   { name: "the boards", url: "/leaderboards/", rows: ".lb-yours__list, .rk-standing", wait: "#lb-rows tr", boards: true, accounts: true },

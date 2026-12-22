@@ -801,7 +801,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
       show(title, body, backOf(d), kind.details ? kind.details(d) : "");
       /* The duel of the day, typed: the same list the finish ends on. */
       const p = kind.closedList && kind.places ? kind.places(d) : null;
-      if (p) { const { rows } = await placeRows(p); drawList(panel.querySelector(".ranked-panel__body"), p, rows); }
+      if (p) { const { rows } = await placeRows(p); drawList(panel, panel.querySelector(".ranked-panel__body"), p, rows); }
       if (kind.after) kind.after(d, panel, loadApi);
       return null;
     }
@@ -879,13 +879,25 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
   }
   /* The list after `anchor`, and drawn again when the two season ratings
      (social/ratings-of.js) arrive after it, so a name shows its rating
-     without the finish waiting for it. */
-  function drawList(anchor, p, rows) {
+     without the finish waiting for it. And again when the chart of the two
+     runs is drawn below (social/duel-replay.js says so on `box`): then each
+     row wears its line's mark, since on a phone the list is the chart's
+     only key. You are the circle and the other the square, as there. */
+  function drawList(box, anchor, p, rows) {
+    let marked = false;
+    const worn = (rs) => (marked ? rs.map((r) => ({ ...r, mark: r.you ? 0 : 1 })) : rs);
     let ol = placeList(rows);
     anchor.after(ol);
+    box.addEventListener("duel-chart", () => {
+      marked = true;
+      const next = placeList(worn(rows));
+      ol.replaceWith(next);
+      ol = next;
+    }, { once: true });
     wantRatings(rows.filter((r) => !(r.you && r.handle === "You")).map((r) => r.handle), async () => {
       if (!ol.isConnected) return;
-      const next = placeList((await placeRows(p)).rows);
+      rows = (await placeRows(p)).rows;
+      const next = placeList(worn(rows));
       if (!ol.isConnected) return;
       ol.replaceWith(next);
       ol = next;
@@ -896,7 +908,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     const { rows, faster } = await placeRows(p);
     verdict.classList.add("visually-hidden");
     verdict.textContent = faster === "tie" ? "Dead even." : faster === "me" ? "You were faster." : `${p.them.handle} was faster.`;
-    const ol = drawList(verdict, p, rows);
+    const ol = drawList(box, verdict, p, rows);
     /* Verified, once at the list's head; each row says it too. */
     if (p.verified) ol.before(verifiedMark({ link: false }));
     if (p.notCounted) {

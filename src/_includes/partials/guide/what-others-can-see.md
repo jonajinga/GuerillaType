@@ -26,7 +26,7 @@ Numbers from your browser are labeled as recorded there, because the server does
 
 ### What your friends see
 
-Your friends see your picture always, beside your codename. They also see what you share with friends, under **Share with friends** on Friends. [What friends did](/guide/what-friends-did/) lists the kinds.
+Your friends see your picture always, beside your codename, with what it wears while **Show what I wear** is on in [your items](/guide/your-cache/). They also see what you share with friends, under **Share with friends** on Friends. [What friends did](/guide/what-friends-did/) lists the kinds.
 
 ### What anyone can see on a board
 

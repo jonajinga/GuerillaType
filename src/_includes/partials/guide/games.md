@@ -1,6 +1,6 @@
 <h2 id="typing-games">Games</h2>
 
-The [games page](/games/) holds the site's {{ games.length }} typing games, under {% if site.accounts.enabled %}Compete{% else %}Play{% endif %} in the menu. Each game has a tile that lists its modes, with your best in each. Press **Play a random game** if you cannot choose.
+The [games page](/games/) holds the site's {{ games.length }} typing games, under {% if site.accounts.enabled %}Compete{% else %}Play{% endif %} in the menu. Each game has a tile that opens it, with your best on it. Press **Play a random game** if you cannot choose.
 
 ### The games and their modes
 
@@ -16,14 +16,14 @@ The [games page](/games/) holds the site's {{ games.length }} typing games, unde
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "games", "phone", "The games page on a phone: a Play a random game button and a card for each game with its modes.", "The games page on a phone." %}
+{% guideShot "games", "phone", "The games page on a phone: a Play a random game button and a tile for each game with its picture and name, two to a row.", "The games page on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "games", "computer", "The games page on a computer: a Play a random game button and a grid of cards, one for each game with its modes.", "The games page on a computer." %}
+{% guideShot "games", "computer", "The games page on a computer: a Play a random game button and a tile for each game with its picture and name, five to a row.", "The games page on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
-Each mode under a game is a link that opens the game in that mode, and shows **Best** and your score once you have one. A game's tile shows **Your best**, the highest of its modes. **Play a random game** opens one of the games at random.{% if site.accounts.enabled %} Signed in, a tile also shows your best place on the game's boards: see [Game boards](/guide/game-boards/).{% endif %}
+Press a tile to open its game. The game's first screen has its modes as tabs, each with your best in it. The tile shows **Best** and your highest score in any mode, once you have one. [Search](/guide/search/) finds a mode by its name, such as "Ciphers, Sprint". **Play a random game** opens one of the games at random.{% if site.accounts.enabled %} Signed in, a tile also shows your best place on the game's boards: see [Game boards](/guide/game-boards/).{% endif %}
 
 ### How a game round runs
 
@@ -66,6 +66,6 @@ A round with fewer than 10 right keys is not kept, and the last screen says so. 
 
 ### Which language the game words are in
 
-Catch the Word, Typing Race, Boss Battle, Star Shooter, and Skyline Guard use the common words of your [word list's](/guide/word-lists/) language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}. The game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too.
+Catch the Word, Typing Race, Boss Battle, Star Shooter, Skyline Guard, and Keep the Fire use the common words of your [word list's](/guide/word-lists/) language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}. The game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too.
 
-Punctuation Storm has its own fragments, Typing Golf plays proverbs and quotes, and Ciphers decodes proverbs and short lines of its own. All three are in English.
+Punctuation Storm has its own fragments, Typing Golf plays proverbs and quotes, Ciphers decodes proverbs and short lines of its own, and Fireworks has its own sentences. All four are in English, and so are the Elder's phrases in Keep the Fire.

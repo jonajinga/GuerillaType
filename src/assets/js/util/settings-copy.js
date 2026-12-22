@@ -559,10 +559,6 @@ const MODIFIERS = {
       guide: "test-modifiers",
       controls: {
         "pref-modLetter": { label: "Letter held back", hint: null, guide: "test-modifiers", oldNames: ["A letter held back: the letter"], choicesFrom: "src/_data/modifiers.js" },
-        "pref-modList1": { label: "Mixed languages, list 1", hint: null, guide: "test-modifiers", oldNames: ["Mixed languages: word list 1"], choicesFrom: "the word list picker, filled in by util/mods-pref.js" },
-        "pref-modList2": { label: "Mixed languages, list 2", hint: null, guide: "test-modifiers", oldNames: ["Mixed languages: word list 2"], choicesFrom: "the word list picker, filled in by util/mods-pref.js" },
-        "pref-modList3": { label: "Mixed languages, list 3", hint: null, guide: "test-modifiers", oldNames: ["Mixed languages: word list 3"], choicesFrom: "the word list picker, filled in by util/mods-pref.js" },
-        "pref-modList4": { label: "Mixed languages, list 4", hint: null, guide: "test-modifiers", oldNames: ["Mixed languages: word list 4"], choicesFrom: "the word list picker, filled in by util/mods-pref.js" },
       },
     },
     {
@@ -825,6 +821,14 @@ const WHILE_YOU_TYPE = {
         "pref-focusBlur": { label: "Blur the text until it has focus", hint: null, guide: "while-you-type-settings", oldNames: [] },
         "pref-showKeyTips": { label: "Key tips", hint: null, guide: "while-you-type-settings", oldNames: [] },
         "pref-showTicker": { label: "Ticker of your last keys", hint: null, guide: "while-you-type-settings", oldNames: ["Show ticker"] },
+        "pref-raceTrack": {
+          label: "Race track", hint: null, guide: "while-you-type-settings", oldNames: [], accountsOnly: true,
+          choices: [
+            { value: "lanes", label: "Lanes" },
+            { value: "strip", label: "Strip" },
+            { value: "off", label: "Off" },
+          ],
+        },
       },
     },
     {
@@ -2382,6 +2386,15 @@ const PRIVACY = {
         "privacy-live-names": {
           label: "Show my codename on others' result cards",
           hint: "On, your codename shows in the replay of a race you were in, and in the video someone makes of it. Off, your row in someone else's replay or video reads A racer, with no picture. You always see your own name.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
+        /* Release RR7 (plans/race-results.md, section 7): kept by the
+           account service (GET and PUT /live/visitors-switch). */
+        "privacy-visitors": {
+          label: "Let visitors race my recordings",
+          hint: "On, a run you posted to a leaderboard can be a recording in a race started by someone who is not signed in, with your codename and picture unless Show my codename on others' result cards is off. A visitor cannot be told from any other, so a block cannot hold against one. Off, your runs are kept out of visitors' races.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,

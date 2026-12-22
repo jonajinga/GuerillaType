@@ -168,6 +168,26 @@ export function runGame(game) {
   const alias = (data.aliases || {})[params.get("mode")];
   let mode = modeIds.includes(params.get("mode")) ? params.get("mode") : alias || data.modes[0].id;
   const modeOf = (id) => data.modes.find((m) => m.id === id) || data.modes[0];
+  /* A mode may have an endless form (`endlessOf`): the tabs name the
+     modes, and one list under them says which form is played. */
+  const tabOf = (id) => modeOf(id).endlessOf || id;
+  const endlessOf = (id) => (data.modes.find((m) => m.endlessOf === tabOf(id)) || {}).id || null;
+  const lengthBox = $("gx-length");
+  /* Which form opens: the one the address names (an endless mode, or
+     length=90); else the one last chosen (preferences.gameLength, by
+     game); else endless for a person whose only bests here are endless, so
+     that theirs is in view; else 90 seconds. */
+  function firstLength() {
+    if (modeOf(mode).endlessOf) return true;
+    if (params.get("length") === "90") return false;
+    const p = getActive() || {}, kept = ((p.preferences || {}).gameLength || {})[game.id];
+    if (kept === "endless" || kept === "90") return kept === "endless";
+    const has = (m) => ((((p.gameStats || {}).byMode || {})[m.key]) || {}).highScore > 0;
+    return data.modes.some((m) => m.endlessOf && has(m)) && !data.modes.some((m) => !m.endlessOf && has(m));
+  }
+  let endless = firstLength();
+  const formOf = (tab) => (endless && endlessOf(tab)) || tab;
+  mode = formOf(tabOf(mode));
   const keyOf = (id) => modeOf(id).key;
 
   /* Save results (release 517): off, a round is shown and then
@@ -186,7 +206,7 @@ export function runGame(game) {
   const scoreText = (n) => (game.formatScore ? game.formatScore(n, UNIT) : n.toLocaleString());
   function paintModes() {
     el.modes.forEach((b) => {
-      const id = b.dataset.gxMode;
+      const id = formOf(b.dataset.gxMode);
       const on = id === mode;
       b.setAttribute("aria-pressed", on ? "true" : "false");
       const block = game.modeBlocked && game.modeBlocked(id, { readBest });
@@ -197,6 +217,10 @@ export function runGame(game) {
       if (slot && slot.innerHTML !== html) slot.innerHTML = html;
     });
     const block = game.modeBlocked && game.modeBlocked(mode, { readBest });
+    if (lengthBox) {
+      lengthBox.hidden = !endlessOf(mode);
+      $("gx-length-in").value = modeOf(mode).endlessOf ? "endless" : "90";
+    }
     paintPace();
     el.modeLine.textContent = block || "";
     el.modeLine.hidden = !block;
@@ -230,13 +254,22 @@ export function runGame(game) {
     paceBox.querySelectorAll("[data-gx-pace-step]").forEach((b) => b.addEventListener("click", () => setPace(Number(paceIn.value) + Number(b.dataset.gxPaceStep) * PACE.step)));
   }
 
-  el.modes.forEach((b) => b.addEventListener("click", () => {
-    mode = b.dataset.gxMode;
+  if (lengthBox) $("gx-length-in").addEventListener("change", (e) => {
+    endless = e.target.value === "endless";
+    const kept = ((getActive() || {}).preferences || {}).gameLength;
+    writePreference("gameLength", { ...(kept && typeof kept === "object" ? kept : {}), [game.id]: endless ? "endless" : "90" }, { quiet: true });
+    choose(tabOf(mode));
+  });
+  el.modes.forEach((b) => b.addEventListener("click", () => choose(b.dataset.gxMode)));
+  function choose(tab) {
+    mode = formOf(tab);
     paintModes();
     const u = new URL(location.href);
     if (mode === data.modes[0].id) u.searchParams.delete("mode"); else u.searchParams.set("mode", mode);
+    /* So a pin or a bookmark opens the form it was made on. */
+    if (endlessOf(mode) && !modeOf(mode).endlessOf) u.searchParams.set("length", "90"); else u.searchParams.delete("length");
     history.replaceState(history.state, "", u);
-  }));
+  }
   paintModes();
 
   /* ---- the words' language ----
@@ -823,6 +856,8 @@ export function runGame(game) {
           m.totalCaught = (m.totalCaught || 0) + (sum.count || 0);
           m.lastPlayedAt = new Date().toISOString();
           p.gameStats.byMode[k] = m;
+          /* What a game keeps of its own (Fireworks' shells). */
+          if (sum.keep) sum.keep(p);
           p.gameStats.rounds = (p.gameStats.rounds || 0) + 1;
           p.gameStats.totalCaught = (p.gameStats.totalCaught || 0) + (sum.count || 0);
           /* The round counts toward the daily goal (engine/daily-goal.js):
@@ -949,7 +984,7 @@ export function runGame(game) {
     const boardId = boardOfMode(game.id, mode);
     if (boardBox && boardStart && boardId && kept && save) {
       const roundLog = { t: log.t, k: log.k, r: log.r };
-      const claimed = { score, ms: Math.round(gameMs), won: !!sum.won, count: Number(sum.count) || 0, quit: !!outcome.quit };
+      const claimed = { score, ms: Math.round(gameMs), won: !!sum.won, count: Number(sum.count) || 0, quit: !!outcome.quit, ...(api.pace ? { pace: api.pace } : {}) };
       /* A race's mode is its ghost's speed, in the reader's unit. */
       const name = `${data.title}, ${modeOf(mode).ghost ? ruleText(modeOf(mode).ghost, UNIT) : modeOf(mode).label}`;
       const notCounted = game.notCounted ? game.notCounted(mode) : "";
@@ -957,6 +992,8 @@ export function runGame(game) {
         .then((m) => m.postRound(boardBox, boardStart, { board: boardId, name, log: roundLog, claimed, texts: sum.texts || null, counts, notCounted }))
         .catch(() => {});
     }
+    /* What a game adds under its end card (Fireworks' shells). */
+    if (game.afterEnd) { try { game.afterEnd({ mode, root: el.end }); } catch {} }
     try { el.input.blur(); } catch {}
     el.end.scrollIntoView({ block: "start", behavior: "instant" });
     /* On a short screen, no further than brings Play again clear of the
@@ -1021,7 +1058,7 @@ export function runGame(game) {
     root.dataset.state = "start";
     state = "start";
     paintModes();
-    const cur = root.querySelector(`[data-gx-mode="${mode}"]`);
+    const cur = root.querySelector(`[data-gx-mode="${tabOf(mode)}"]`);
     if (cur) cur.focus({ preventScroll: true });
     el.start.scrollIntoView({ block: "start" });
   });

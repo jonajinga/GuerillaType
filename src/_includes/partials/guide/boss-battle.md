@@ -50,7 +50,7 @@ A hit is worth more with a combo: each word typed without a mistake adds a tenth
 {% for g in games %}{% if g.id == "boss" %}{% for m in g.modes %}| {{ m.label }} | {{ m.line }} |
 {% endfor %}{% endif %}{% endfor %}
 
-### One at a time
+### Boss Battle, one at a time
 
 One at a time is the same five bosses with no clock and no hearts. It suits anyone who would rather not race a bar, and it can be played by ear: a screen reader hears each word, its capitals, and both choices at a wind-up.
 

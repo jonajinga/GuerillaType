@@ -21,7 +21,7 @@
 (function(){try{if(localStorage.getItem("tt:bg"))document.documentElement.setAttribute("data-bg-sound","");}catch(e){}})();
 {% endminscript %}</script>
 {#- A live race's address (/practice/?live=<code>, the rule practice-boot.js
-    uses for liveParam): <html> is marked is-live-boot before the first
+    uses for liveParam, and /practice/?race=now, its soloParam): <html> is marked is-live-boot before the first
     paint, so the ordinary test is never drawn and then swapped for the
     race (the owner, December 19, 2026: "it shows a standard test then
     flashes to the race screen"). pages/live-run.js takes the mark off once
@@ -29,9 +29,18 @@
     after a few seconds whatever happens. #}
 {% if site.accounts.enabled -%}
 <script>{% minscript %}
-(function(){try{var q=new URLSearchParams(location.search);if(!q.get("live"))return;var o=["duel","grouprace","bracket","relay","open","dailyduel"];for(var i=0;i<o.length;i++)if(q.get(o[i]))return;var h=document.documentElement;h.classList.add("is-live-boot");setTimeout(function(){h.classList.remove("is-live-boot");},6000);}catch(e){}})();
+(function(){try{var q=new URLSearchParams(location.search);if(!q.get("live")&&q.get("race")!=="now")return;var o=["duel","grouprace","bracket","relay","open","dailyduel"];for(var i=0;i<o.length;i++)if(q.get(o[i]))return;var h=document.documentElement;h.classList.add("is-live-boot");setTimeout(function(){h.classList.remove("is-live-boot");},6000);}catch(e){}})();
 {% endminscript %}</script>
 {%- endif %}
+{#- Custom in a menu (/practice/?mode=time&custom=duration&length=45;
+    release 409): a plain number becomes the address of that very test,
+    before anything reads the address, so the bar and the text are its
+    own from the first paint. practice-boot.js (takeAskedLength) keeps it
+    as the person's own length, and reads any other way of writing one.
+    The limits are engine/custom-length.js CUSTOM_LIMITS: change both. #}
+<script>{% minscript %}
+(function(){try{var q=new URLSearchParams(location.search),k=q.get("custom"),n=q.get("length")||"";if(!/^(duration|words)$/.test(k||"")||!/^[1-9]\d{0,8}$/.test(n)||(k==="duration"?+n<5:+n>1000))return;history.replaceState(history.state,"",location.pathname+"?mode="+(k==="duration"?"time":"words")+"&"+k+"="+n);window.__ttAskedLength=true;}catch(e){}})();
+{% endminscript %}</script>
 {#- A test link (release 45; engine/shared-test.js has the rules, and
     reads a link the same way): ?shared=1 on a timed, word, letters or quote test
     marks <html> data-test-link="test", so the line above the text

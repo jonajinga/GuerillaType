@@ -58,6 +58,7 @@
    the whole sheet as it always has.
 */
 
+import { ownWorn, showWornOn } from "../social/worn.js";
 import { speedFigure } from "../util/speed-figure.js";
 import { toast } from "../util/dom.js";
 import { Analytics } from "../analytics.js";
@@ -276,13 +277,16 @@ function runCardFor(c, size) {
     series: r.series, rawSeries: r.rawSeries, unit: r.unit, text: r.text, speed: r.speed, raw: r.raw,
     handle: c.named ? c.handle : "",
     pic: c.named ? linkPicture(c) : "",
+    /* What your picture wears, while Show what I wear is on. A country
+       flag is a file of its own, which a picture made here cannot hold. */
+    worn: c.named && showWornOn() ? ownWorn().filter((id) => !id.startsWith("flag-cc-")) : [],
     rank: c.named ? shareRank() : null,
     url: (c.short && c.short.url) || c.shortUrl || "",
     size: size || c.size || "wide",
     theme: themeNow(),
   };
 }
-const runCardKey = (r) => (r ? ["run", r.size, r.theme, r.stats, r.handle, r.pic, r.rank, r.url, r.text, r.unit, r.speed, r.raw, r.series.join(","), r.rawSeries.join(",")].join("\n") : "");
+const runCardKey = (r) => (r ? ["run", r.size, r.theme, r.stats, r.handle, r.pic, r.worn.join(" "), r.rank, r.url, r.text, r.unit, r.speed, r.raw, r.series.join(","), r.rawSeries.join(",")].join("\n") : "");
 
 /* The card's picture in the sheet, at the size chosen, with words for a
    screen reader. Drawn when the sheet opens and again when the size or

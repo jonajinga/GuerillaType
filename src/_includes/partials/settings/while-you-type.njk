@@ -87,6 +87,10 @@
       {{ row.toggle("pref-focusBlur", { checked: true }) }}
       {{ row.toggle("pref-showKeyTips", { checked: true }) }}
       {{ row.toggle("pref-showTicker") }}
+      {%- if site.accounts.enabled %}
+      {#- The race track (live/track.js), only where there are races. -#}
+      {{ row.select("pref-raceTrack", { selected: "lanes" }) }}
+      {%- endif %}
     {{ row.endgroup("around-advanced") }}
   {{ row.endsubpage() }}
 </section>

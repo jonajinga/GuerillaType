@@ -39,6 +39,7 @@ export async function openShot(browser, base, shot, size, theme) {
   }
   for (const [kind, a, b] of shot.steps || []) {
     if (kind === "click") await page.click(a);
+    else if (kind === "select") await page.selectOption(a, b);
     else if (kind === "type") await page.fill(a, b);
     else if (kind === "wait") await page.waitForTimeout(a);
     else if (kind === "waitFor") await page.waitForSelector(a);

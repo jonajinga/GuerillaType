@@ -25,6 +25,8 @@ const SWITCHES = [
   /* Release 483: Let others replay my races (GET and PUT /live/replay-switch). */
   { id: "privacy-live-replay", read: (m) => m.getLiveReplaySwitch, write: (m) => m.setLiveReplaySwitch, api: "../net/live-api.js" },
   /* Release 484: Show my codename on others' result cards (GET and PUT /live/names-switch). */
+  /* Release RR7: Let visitors race my recordings (GET and PUT /live/visitors-switch). */
+  { id: "privacy-visitors", read: (m) => m.getVisitorsSwitch, write: (m) => m.setVisitorsSwitch, api: "../net/live-api.js" },
   { id: "privacy-live-names", read: (m) => m.getLiveNamesSwitch, write: (m) => m.setLiveNamesSwitch, api: "../net/live-api.js" },
   /* Release 539: Online now's two switches. */
   { id: "privacy-online", read: (m) => m.getOnlineSwitch, write: (m) => m.setOnlineSwitch, api: "../net/live-api.js" },

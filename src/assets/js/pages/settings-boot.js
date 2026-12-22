@@ -7,7 +7,7 @@
    starts that is not part of that markup, a listener on the window or a
    timer, ends when `signal` aborts, as the dialog closes. */
 
-import { themeOption } from "../engine/themed-lists.js";
+import { listOption, carryMixedLanguages } from "../word-mixes.js";
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor, runningProfileId } from "../profiles.js";
 import { listWordLists } from "../engine/own-lists.js";
 import { ownedIds, itemById } from "../engine/depot.js";
@@ -302,7 +302,7 @@ export async function mountSettings({ signal } = {}) {
     /* Each group is a page of its own (release 128): a control on
        another group's page is not here. */
     if (setLang) {
-      themeOption(setLang, p.settings.language);
+      listOption(setLang, p.settings.language);
       setLang.value = p.settings.language;
       // A list held back is not an option here; the practice page moves the
       // profile to English 1k with a note, and this shows what it will use.
@@ -330,7 +330,7 @@ export async function mountSettings({ signal } = {}) {
     e.stopImmediatePropagation();
     syncSettings();
     import("./wordlist-find.js").then(({ openFind }) => openFind((id) => {
-      if (!themeOption(setLang, id) && ![...setLang.options].some((o) => o.value === id)) return;
+      if (!listOption(setLang, id) && ![...setLang.options].some((o) => o.value === id)) return;
       setLang.value = id;
       setLang.dispatchEvent(new Event("change", { bubbles: true }));
     }, ((getActive() || {}).settings || {}).language));
@@ -435,6 +435,7 @@ export async function mountSettings({ signal } = {}) {
     /* M7a look and feel. */
     "errorSound", "timeWarning", "timerStyle", "caretSmoothSpeed", "paceCaret",
     /* Test behaviour card. */
+    "raceTrack",  // the track in a live race (RR6)
     "difficulty", "confidenceMode", "indicateTypos", "quickRestart", "paragraphRestart",
     /* Delete on error: off, the letter, or the word (typing-engine.js). */
     "deleteOnError",

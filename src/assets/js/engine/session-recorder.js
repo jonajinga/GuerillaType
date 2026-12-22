@@ -26,6 +26,7 @@ import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
 import { runWpm } from "../util/speed-unit.js";
 import { cleanTags } from "./social.js";
+import { PREF_MASK_MAX } from "../share/codec.js";
 /* The kinds of word practice a run may be marked as (entry.pk). */
 export const PRACTICE_KINDS = ["missed", "slow", "mixups", "review"];
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
@@ -74,7 +75,8 @@ function linkRecord(result, link) {
     out[key] = value;
   };
   put("mode", str(l.mode, 40));
-  put("lang", str(l.language, 40));
+  /* A mix of ten lists is ten ids long (engine/list-mix.js). */
+  put("lang", str(l.language, 900));
   put("lay", str(l.layout, 40));
   put("words", intOrNull(l.words));
   put("dur", intOrNull(l.duration));
@@ -102,9 +104,10 @@ function linkRecord(result, link) {
      read off today's preferences, because a run typed a month ago with
      stopOnError on is not replayable under whatever is set now. */
   const prefs = intOrNull(l.prefs);
-  /* 127 = every bit of PREF_BITS in share/codec.js (it was 31 when
-     there were five). */
-  if (prefs != null) out.prefs = Math.max(0, Math.min(127, prefs));
+  /* Held to the mask's own size: a fixed 127 here cut off the eighth bit
+     (Quick end off, 128), and what was left read as the seven others all
+     on. */
+  if (prefs != null) out.prefs = prefs & PREF_MASK_MAX;
   /* A fingerprint of the target, so a text looked up later can be
      checked against the one that was actually typed. Not the text. */
   put("th", str(l.textHash, 60));
@@ -412,6 +415,8 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
   /* A live race or a duel (release 538): "live" or "duel", so Stats
      shows races and duels as kinds of their own. Only on a run of the
      ranked context, which is the only kind a race or a duel is. */
+  /* A ranked run that was not counted earns nothing (engine/paid.js). */
+  if (result.context === "ranked" && result.uncounted) entry.un = 1;
   if (result.context === "ranked" && (result.vs === "live" || result.vs === "duel")) entry.vs = result.vs;
 
   /* The time a run adds to the totals (release 311): its active time,
@@ -857,8 +862,9 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     // fire retroactively on unrelated sessions whenever they're newly
     // added to the catalog.
     /* Never for a suspect run; and what evaluate() hands back always
-       contains what the profile held before, so nothing is taken away. */
-    if (!entry.suspect) {
+       contains what the profile held before, so nothing is taken away.
+       Nor for a run that earns nothing (engine/paid.js). */
+    if (!entry.suspect && entry.un !== 1) {
       const ach = evaluateAchievements(p, judgedRun(entry, result), before);
       p.achievements = ach.unlocked;
       stampUnlocks(p, ach.added, now);

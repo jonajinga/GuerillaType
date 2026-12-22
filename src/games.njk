@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Games"
-description: "Typing games for when drills start to feel like chores: falling words, a race against a ghost, a boss battle, a storm of punctuation, asteroids to shoot down, nine holes of golf, cities to guard from the sky, and dispatches to decode. Each keeps your personal best."
+description: "Typing games for when drills start to feel like chores: falling words, a race against a ghost, a boss battle, a storm of punctuation, asteroids to shoot down, nine holes of golf, cities to guard from the sky, dispatches to decode, fireworks to launch, and a campfire to keep until dawn. Each keeps your personal best."
 permalink: /games/
 pageSlug: games
 ---
@@ -12,20 +12,15 @@ pageSlug: games
     a Play button of its own; the owner: "for games I don't want a huge
     ciphers card anywhere", so it is a tile like the rest, in the games'
     own order. A game's best is its highest score in any mode (a race's is
-    a speed), from this browser's profile; the modes stay links of their
-    own under each game, each with its best, so every link of the page
-    before stays. Why the games exist, and how each is played, is in the
-    guide, behind the information button. The games are src/_data/games.js,
-    shared with each game's page and the site map. With accounts, a signed-in person's place on the game's
-    boards this week shows on its tile, when there is one
+    a speed), from this browser's profile. Each tile is one link, to the
+    game, whose start screen has the modes as tabs, each with its best. A
+    link for every mode here had made forty controls of ten games. The
+    search finds each mode by its name (src/search-pages.njk). Why the
+    games exist, and how each is played, is in the guide, behind the
+    information button. The games are src/_data/games.js, shared with
+    each game's page and the site map. With accounts, a signed-in
+    person's place on the game's boards this week shows on its tile, when there is one
     (pages/games-places.js; plans/boards.md, "Game boards"). -#}
-{%- macro modes(g) -%}
-<ul class="game-modes" aria-label="{{ g.title }} modes">
-  {%- for m in g.modes %}
-  <li><a class="game-mode" href="{{ g.url }}{% if not loop.first %}?mode={{ m.id }}{% endif %}"><span class="game-mode__name">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.short or m.label }}{% endif %}</span><span class="game-mode__best" data-game-best="{{ m.key }}"{% if g.id == "race" %} data-game-speed{% endif %}></span></a></li>
-  {%- endfor %}
-</ul>
-{%- endmacro %}
 <div class="games-page">
   <header class="page-title ap-title">
     {#- With accounts the games are Compete's last group (the owner,
@@ -43,12 +38,12 @@ pageSlug: games
   </header>
   <div class="game-grid">
     {%- for g in games %}
-    <section class="game-item game-tile" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" aria-labelledby="game-title-{{ g.id }}">
-      <h2 class="game-tile__title"><a href="{{ g.url }}" id="game-title-{{ g.id }}" data-tip="{{ g.hook }}">{{ g.title }}</a></h2>
-      <p class="game-tile__best" data-game-top="{{ g.id }}" hidden></p>
-      {%- if site.accounts.enabled %}<p class="game-item__place" data-game-place="{{ g.id }}" hidden></p>{% endif %}
-      {{ modes(g) }}
-    </section>
+    <a class="game-item game-tile" href="{{ g.url }}" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" data-game-keys="{% for m in g.modes %}{{ m.key }}{% if not loop.last %} {% endif %}{% endfor %}"{% if g.id == "race" %} data-game-speed{% endif %}>
+      <span class="game-tile__icon" aria-hidden="true">{% inlineSvg g.icon %}</span>
+      <span class="game-tile__title">{{ g.title }}</span>
+      <span class="game-tile__best" data-game-top="{{ g.id }}" hidden></span>
+      {%- if site.accounts.enabled %}<span class="game-item__place" data-game-place="{{ g.id }}" hidden></span>{% endif %}
+    </a>
     {%- endfor %}
   </div>
 </div>
@@ -59,21 +54,13 @@ import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVers
 const p = getActive() || {};
 const byMode = ((p.gameStats || {}).byMode) || {};
 const unit = speedUnit(p);
-/* Each mode's best, and each game's: its highest in any mode. */
-const top = {};
-document.querySelectorAll("[data-game-best]").forEach((el) => {
-  const m = byMode[el.dataset.gameBest];
-  const best = m && Number(m.highScore);
+/* Each game's best: its highest in any mode. */
+document.querySelectorAll("[data-game-keys]").forEach((tile) => {
+  const best = Math.max(0, ...tile.dataset.gameKeys.split(" ").map((k) => Number((byMode[k] || {}).highScore) || 0));
   if (!best) return;
-  const speed = el.hasAttribute("data-game-speed");
-  const text = speed ? speedText(best, unit) : best.toLocaleString();
-  el.textContent = "Best " + text;
-  const id = el.closest("[data-game-id]").dataset.gameId;
-  if (!top[id] || best > top[id].best) top[id] = { best, text: speed ? text : `${text} ${best === 1 ? "point" : "points"}` };
-});
-document.querySelectorAll("[data-game-top]").forEach((el) => {
-  const t = top[el.dataset.gameTop];
-  if (t) { el.textContent = `Your best: ${t.text}`; el.hidden = false; }
+  const el = tile.querySelector("[data-game-top]");
+  el.textContent = `Best ${tile.hasAttribute("data-game-speed") ? speedText(best, unit) : best.toLocaleString()}`;
+  el.hidden = false;
 });
 const cards = Array.from(document.querySelectorAll(".game-item"));
 const btn = document.getElementById("games-random");

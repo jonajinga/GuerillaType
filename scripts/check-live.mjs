@@ -162,7 +162,21 @@ console.log("\n## B. The messages (B12)");
   const fromBrowser = types(b12.slice(0, split)), fromRoom = types(b12.slice(split));
   const mod = await import(pathToFileURL(join(ROOT, MESSAGES)).href);
   chk(fromBrowser.length === 14 && JSON.stringify(mod.CLIENT_TYPES) === JSON.stringify(fromBrowser), "the browser's fourteen types are B12's (eleven, L4's start, and L5's watch and sit), in its order", `${fromBrowser} vs ${mod.CLIENT_TYPES}`);
-  chk(fromRoom.length === 12 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's twelve types are B12's (ten, L5's watching, and release 552's wait), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
+  chk(fromRoom.length === 13 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's thirteen types are B12's (ten, L5's watching, release 552's wait, and look), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
+  /* A visitor's race speaks as a room does, so its recordings are drawn
+     dressed too: `look` comes before the seats (RR7 with release 657). */
+  {
+    const had = globalThis.sessionStorage, recs = [{ handle: "AmberRaven706", pic: "m:head:grin:teal", worn: ["head-cap"], wpm: 60, acc: 99, ms: 40000, log: "x" }];
+    const kept = new Map([["tt:solo-race", JSON.stringify({ note: "n", board: "words-50", seed: 1, recs, at: Date.now() })]]);
+    Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) } });
+    const { client } = await (await import(pathToFileURL(join(ROOT, "src/assets/js/live/solo-race.js")).href)).createSolo({});
+    const heard = [];
+    for (const t of ["look", "room", "start"]) client.on(t, (m) => heard.push([t, m]));
+    client.connect();
+    await new Promise((r) => setTimeout(r, 30));
+    Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: had });
+    chk(heard.map((x) => x[0]).join() === "look,room,start" && JSON.stringify(heard[0][1].list[0].worn) === '["head-cap"]', "a visitor's race says what the recordings' pictures wear before anyone is drawn, as a room does", JSON.stringify(heard.map((x) => x[0])));
+  }
   const keysOf = (s) => Object.fromEntries([...s.matchAll(/^\| `([a-z]+)` \|\s*([^|]*?)\s*\|/gm)].filter((m) => m[1] !== "t").map((m) => [m[1], [...m[2].matchAll(/`([a-z]+)`/g)].map((k) => k[1])]));
   const planBrowser = keysOf(b12.slice(0, split));
   const shapes = mod.clientShapes();
@@ -269,7 +283,7 @@ console.log("\n## F. The words");
   const at = priv.indexOf("**Live duels.**");
   chk(at > priv.indexOf('<h2 id="site-totals">') && at < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "and it sits inside the accounts build's condition");
   chk(/It is the duel sheet's \*\*Live\*\* switch, and it starts on\./.test(guide) && /\*\*Type it now\*\*, which leaves the lobby and types the duel as a recording\./.test(guide) && /Turn \*\*Live\*\* off on the sheet, and any duel is a recorded one\./.test(guide), "the guide says what Live does, and that any duel can be a recorded one");
-  chk(/You do not need an account to race a live duel\./.test(guide) && /gives you a codename for that visit/.test(guide) && /It is tied to no account\./.test(guide) && /There is no \*\*Add friend\*\* for a codename made for a visit\./.test(guide) && /nothing you type is ever sent/.test(guide) && /Say is not there while you race\./.test(guide), "the guide says how to join signed out and what Say is");
+  chk(/You do not need an account to race\. \*\*Race now\*\* races you against recordings at once/.test(guide) && /it keeps none of them\. It counts your races for a day by your network, up to 60/.test(guide) && /gives you a codename for that visit/.test(guide) && /It is tied to no account\./.test(guide) && /There is no \*\*Add friend\*\* for a codename made for a visit\./.test(guide) && /nothing you type is ever sent/.test(guide) && /Say is not there while you race\./.test(guide), "the guide says how to join signed out and what Say is");
   chk(/Signed out, you can join a live duel from its link\. The site makes a codename for that visit\. Your run is kept under that codename, so the race can be watched again, and is tied to no account\./.test(priv) && /Say sends one of the site's own phrases by its number and nothing else/.test(priv) && priv.indexOf("Signed out, you can join a live duel") < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "the privacy page says what a signed-out visit keeps, inside the accounts condition");
   const room4 = read("workers/api/src/live/room.ts").replace(/\/\*[\s\S]*?\*\//g, "");
   const liveApi = read("src/assets/js/net/live-api.js");
@@ -415,6 +429,18 @@ console.log("\n## F3. Replays (L5, second half, release 483)");
   const css = read("src/assets/css/partials/pages/practice.css");
   const cssBlock = css.slice(css.indexOf(".live-replay{"), css.indexOf(".tt-pace-caret__who{"));
   chk(/\.live-replay__controls\{display:flex;flex-wrap:wrap/.test(cssBlock) && !/text-overflow:ellipsis/.test(cssBlock) && /prefers-reduced-motion:reduce\)\{\s*\.live-watch--driven \.live-watch__cursor\{transition:none\}/.test(cssBlock) && /\[data-wrong="1"\]\{border-left-width:5px;border-left-style:dotted\}/.test(cssBlock), "the replay's controls wrap and nothing is cut, with no ellipsis; reduced motion has no glide; a mistake is told by a heavier dotted line");
+  /* Race now without an account (RR7) is a race's address too: no ordinary
+     test is drawn first for it, and none takes its keys. */
+  chk(/"dailyduel", "live", "race"\]/.test(read("src/_includes/partials/practice/typing-shell.njk")) && /q\.get\("race"\)!=="now"/.test(read("src/_includes/partials/practice/early-data.njk")) && /soloParam = [^\n]*params\.get\("race"\) === "now"/.test(read("src/assets/js/pages/practice-boot.js")), "?race=now is known to the early script and to the first paint, as ?live= is");
+  /* The track (RR6). */
+  {
+    const T = read("src/assets/js/live/track.js"), scp = read("src/assets/js/util/settings-copy.js");
+    const fn = new Function(`${T.slice(T.indexOf("export const TRACK_CHOICES"), T.indexOf("const MARK")).replace(/export /g, "")}; return trackForm;`)();
+    chk(fn("lanes", 4, true) === "lanes" && fn("lanes", 5, true) === "strip" && fn("lanes", 2, false) === "strip" && fn("strip", 2, true) === "strip" && fn("off", 2, true) === "" && fn(undefined, 2, true) === "lanes" && fn("lanes", 1, true) === "", "the track: lanes for four or fewer on a wide screen, the strip otherwise, and none when it is off");
+    chk(/import\("\.\.\/live\/track\.js"\)/.test(run) && !/from "\.\.\/live\/track\.js"/.test(run) && !/style\.(left|width|top)/.test(T) && /translateX/.test(T) && /setAttribute\("aria-hidden", "true"\)/.test(T), "it loads with a race alone, moves by transform alone, and is hidden from a screen reader");
+    chk(/tr\.fin !== null && ms >= tr\.fin\) \{ trk\.finish\(t\.n, tr\.fin\)/.test(run) && /room - SHORT/.test(T), "a rival takes the flag only when the room has said they finished, and stands short of it until then");
+    chk(/"pref-raceTrack": \{\s+label: "Race track"[^}]*accountsOnly: true/.test(scp) && /raceTrack: "lanes"/.test(read("src/assets/js/profiles.js")), "Race track starts on Lanes, in the build with accounts");
+  }
   chk(!/tt-lr-replay[^"']*ellipsis/.test(run) && /\.js-replay-open/.test(run), "the replay's page ids keep the tt-lr prefix");
 }
 
@@ -807,6 +833,11 @@ async function browserHalf() {
     chk(s1.every((x) => x && x.who) && s1[0].t !== s2[0].t && s1[1].t !== s2[1].t, "each sees the other's cursor move, with the other's picture on it", JSON.stringify([s1, s2]));
     const mid = await pA.evaluate(() => ({ rows: [...document.querySelectorAll("#tt-lr-places .place-list__row")].map((r) => r.getAttribute("aria-label")), you: document.querySelectorAll("#tt-lr-places [data-you]").length, barLeave: !!document.getElementById("tt-lr-leave-race") }));
     chk(mid.rows.length === 2 && mid.you === 1 && mid.barLeave && mid.rows.every((r) => /^\d(st|nd|rd|th), .+, ([\d.]+ wpm|no speed yet)$/.test(r)), "the place list has two rows, each in words, with Leave beside it", JSON.stringify(mid));
+    /* The track (RR6; live/track.js). */
+    const trackOf = (p) => p.evaluate(() => { const t = document.getElementById("tt-lr-track"); if (!t) return null; const l = t.querySelector(".race-track__line").getBoundingClientRect(); return { strip: t.classList.contains("race-track--strip"), hidden: t.getAttribute("aria-hidden"), h: Math.round(t.getBoundingClientRect().height), marks: [...t.querySelectorAll(".race-track__mark")].map((m) => ({ x: Math.round(m.getBoundingClientRect().left - l.left), in: m.getBoundingClientRect().right <= l.right + 1 })), figure: t.querySelector(".race-track__figure").textContent, above: t.getBoundingClientRect().bottom <= document.getElementById("tt-text").getBoundingClientRect().top + 1 }; });
+    const k1 = await trackOf(pA); await sleep(900); const k2 = await trackOf(pA);
+    chk(k1 && k1.strip && k1.hidden === "true" && k1.h <= 44 && k1.marks.length === 2 && k1.above && /^\d+ wpm$/.test(k1.figure), "on a phone the track is one strip above the text, with both marks and your speed, and a screen reader is spared it", JSON.stringify(k1));
+    chk(k2 && k1.marks.every((m, i) => k2.marks[i].x > m.x && m.in), "and each mark moves toward the flag", JSON.stringify([k1, k2]));
     chk((await fits(pA, "#tt-stage")).length === 0, "the race fits at 390 px with nothing cut off", (await fits(pA, "#tt-stage")).join(", "));
     await Promise.all([typingA, typingB]);
 
@@ -1709,6 +1740,37 @@ async function browserHalf() {
           const after = await at();
           chk(before.length >= 2 && before.every((x, k) => x !== after[k]), "every seat's cursor moves as the replay plays, the recording's too", JSON.stringify({ before, after }));
           await ctxN.close();
+          /* Race now without an account (RR7): the Race page's one button,
+             a race against the recording with no lobby, a result the
+             service worked out, the chart and the replay, and nothing kept. */
+          console.log("  Race now, signed out");
+          const kept = async () => JSON.parse(wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--json", "--command", "SELECT (SELECT COUNT(*) FROM live_races) AS races, (SELECT COUNT(*) FROM live_race_runs) AS runs, (SELECT COUNT(*) FROM race_now) AS now"]).stdout)[0].results[0];
+          const k0 = await kept();
+          const ctxG = await newCtx();
+          const pG = await ctxG.newPage();
+          watchErrors("G", pG);
+          await pG.goto(BASE + "/race/", { waitUntil: "load" });
+          await pG.waitForSelector("#race-actions:not([hidden]) #race-now", { timeout: 15000 });
+          const door = await pG.evaluate(() => { const vis = (id) => { const e = document.getElementById(id); return !!e && e.checkVisibility(); }; return { line: document.getElementById("race-now-line").checkVisibility() && document.getElementById("race-now-line").textContent, primaries: [...document.querySelectorAll("#race-root .btn--primary")].filter((b) => b.checkVisibility()).length, make: vis("race-make"), signin: vis("race-signin"), h: Math.round(document.getElementById("race-now").getBoundingClientRect().height) }; });
+          chk(door.line === "No account needed. You race recordings of real runs." && door.primaries === 1 && !door.make && door.signin && door.h >= 44, "signed out, the Race page has Race now, the only filled button, and says what it is", JSON.stringify(door));
+          chk((await fits(pG, "#race-root")).length === 0, "and fits at 390 px", (await fits(pG, "#race-root")).join(", "));
+          await pG.click("#race-now");
+          await pG.waitForURL((u) => /[?&]race=now/.test(String(u)), { timeout: 20000 });
+          await pG.waitForFunction(() => document.querySelectorAll("#tt-text .tt-char").length > 0 && document.getElementById("tt-stage").dataset.liveGo, null, { timeout: 40000 });
+          const mid = await pG.evaluate(() => ({ marks: document.querySelectorAll("#tt-lr-track .race-track__mark").length, carets: document.querySelectorAll(".tt-pace-caret").length }));
+          chk(mid.marks === 2 && mid.carets === 1, "the race starts by itself, with the recording on the track and in the text", JSON.stringify(mid));
+          await typeIt(pG, 60, 140);
+          await pG.waitForFunction(() => /^You finished/.test((document.getElementById("tt-lr-verdict") || {}).textContent || ""), null, { timeout: 60000 });
+          await pG.waitForSelector("#tt-lr-chart", { timeout: 20000 });
+          const g = await pG.evaluate(() => ({ rows: [...document.querySelectorAll("#tt-lr-list .place-list__row")].map((r) => r.getAttribute("aria-label")), verdict: document.getElementById("tt-lr-verdict").textContent, again: document.getElementById("tt-lr-again").textContent, note: document.getElementById("tt-lr-solo-note").textContent, href: document.getElementById("tt-lr-solo-in").getAttribute("href"), lines: document.querySelectorAll("#tt-lr-chart .race-chart__line").length }));
+          chk(g.rows.length === 2 && g.rows.filter((r) => /, recording, /.test(r)).length === 1 && /^You finished (1st|2nd) of 2\.$/.test(g.verdict) && g.again === "Race again" && g.lines === 2, "it ends on the same results page, with Race again and the chart", JSON.stringify(g));
+          chk(g.note === "This race is not kept. Sign in and your races are kept, rated, and counted. Sign in" && g.href === "/you/account/", "and one line says it is not kept and what an account adds", JSON.stringify(g));
+          chk((await fits(pG, "#tt-lr-result")).length === 0, "and it fits at 390 px", (await fits(pG, "#tt-lr-result")).join(", "));
+          await pG.click("#tt-lr-replay-open");
+          await pG.waitForFunction(() => { const r = document.getElementById("tt-lr-replay"); return r && r.dataset.state === "paused" && document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2; }, null, { timeout: 20000 });
+          chk(true, "the replay plays from what the page holds");
+          chk(JSON.stringify(await kept()) === JSON.stringify(k0), "and the service kept no race, no run and no room", JSON.stringify([k0, await kept()]));
+          await ctxG.close();
         }
       }
     }
