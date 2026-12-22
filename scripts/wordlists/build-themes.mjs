@@ -216,10 +216,29 @@ const AS_WRITTEN = {
   "Japanese Meridian Therapy": "Japanese meridian therapy"
 };
 const ENGLISH = new Set(JSON.parse(readFileSync(join(ROOT, "src/data/words/en-50k.json"), "utf8")).words);
+/* Places and peoples that stand last in some name. */
+const LIVING_NAMES = new Set([]);
+let livingSmall = null;
+function smallAmongLiving() {
+  if (livingSmall) return livingSmall;
+  livingSmall = new Set();
+  for (const t of THEMES.filter((x) => x.common)) for (const i of loadSnapshot(t.slug).items) for (const w of (i.labels.en || "").split(/[ -]/)) if (/^\p{Ll}{3,}$/u.test(w)) livingSmall.add(w);
+  /* The last word of a species' name is its kind ("Slaty-backed
+     Forktail"), and one word alone is a kind too ("Whinchat"). */
+  for (const t of THEMES.filter((x) => x.common)) for (const i of loadSnapshot(t.slug).items) {
+    const en = i.labels.en || "", last = en.split(/[ -]/).at(-1);
+    if (/^\p{Lu}\p{Ll}{2,}$/u.test(last) && en !== i.taxon && !/ (?:of|de|du|del|la|San|Santa|Saint) /.test(en)) livingSmall.add(last.toLowerCase());
+  }
+  for (const w of "plumbeous fulvous ferruginous olivaceous glaucous citrine ochraceous isabelline vinous flavescent violaceous boreal tricolored bicolored bicoloured unicolored buffy greyish hispid diademed crestless lidless limbless undulated lineated bronzy ursine stygian sulphur crag bunchgrass bushveld sandveld largescale lightbulb neotropical equatorial roundnose finesnout capricorn southeast haplo montane".split(" ")) livingSmall.add(w);
+  for (const w of LIVING_NAMES) livingSmall.delete(w);
+  return livingSmall;
+}
 export function evenCase(out, theme, lang) {
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
   for (const { word } of out) for (const w of word.split(/[ -]/)) if (w && w === w.toLocaleLowerCase(lang)) small.add(w);
+  /* A species' words, written small in any list of living things. */
+  if (lang === "en" && theme.common) for (const w of smallAmongLiving()) small.add(w);
   /* English terms: American spelling, a word small unless it is a name,
      and a letter after a name ("penicillin G") in capitals. */
   if (lang === "en" && theme.terms) {

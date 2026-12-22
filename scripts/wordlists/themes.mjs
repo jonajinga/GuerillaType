@@ -54,6 +54,7 @@
 
 import first from "./themes/first.mjs";
 import earthlife from "./themes/earthlife.mjs";
+import animals from "./themes/animals.mjs";
 
 /* English, the ten main languages of the plan's first tier, and Arabic
    (plans/word-lists.md, section 5.2). A theme is built in each of them
@@ -83,7 +84,7 @@ export const CLOSED_SHARE = 0.7; // another language keeps a closed set at 70 pe
    same name. */
 /* Medicine ships by itself (release 615); the earth's themes, in the same
    file, follow. */
-export const THEMES = [...earthlife.filter((t) => t.family === "medicine"), ...first];
+export const THEMES = [...earthlife.filter((t) => t.family === "medicine"), ...first, ...animals];
 
 /* Element symbols: one list, the same in every language, made from the
    elements snapshot (its ?sym), in the order of their atomic numbers. */
