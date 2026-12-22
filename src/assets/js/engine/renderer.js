@@ -1215,16 +1215,36 @@ export class Renderer {
       this._glyphChanged(i);
     }
   }
-  insertExtra(i, ch) {
-    // Render an extra (typed but not in target) char inline.
-    const c = this.chars[i]; if (!c) return null;
-    const sp = document.createElement("span");
-    sp.className = "tt-char tt-char--extra";
-    sp.textContent = ch;
-    c.el.parentNode.insertBefore(sp, c.el);
-    return sp;
+  /* The letters held after the word that ends at place i (engine/
+     word-line.js), drawn in the line before its space. A space held
+     before a word draws nothing: the cursor waits there. Not drawn, and
+     the space tinted instead, where a wrong key shows no letter
+     (Show a wrong key, Off; Hide extra letters); nothing at all where
+     mistakes are hidden. The text after them moves, so it is measured
+     again from the word on. */
+  setExtras(i, list) {
+    const c = this.chars[i];
+    if (!c) return;
+    const letters = c.isSpace ? list.filter((ch) => /\S/.test(ch)) : [];
+    const tint = !this.blind && letters.length > 0 && (this.typos === "off" || this.hideExtra);
+    c.el.classList.toggle("tt-char--gap", tint);
+    const show = this.blind || tint ? [] : letters;
+    const had = c.extras || [];
+    if (!had.length && !show.length) return;
+    while (had.length > show.length) had.pop().remove();
+    show.forEach((ch, k) => {
+      if (had[k]) { if (had[k].textContent !== ch) had[k].textContent = ch; return; }
+      const sp = document.createElement("span");
+      sp.className = "tt-char tt-char--extra";
+      sp.textContent = ch;
+      c.el.parentNode.insertBefore(sp, c.el);
+      had.push(sp);
+    });
+    c.extras = had;
+    let w = i;
+    while (w > 0 && this.chars[w - 1] && !this.chars[w - 1].isSpace) w--;
+    if (w < this._posCount) this._posCount = w;
   }
-  removeExtra(extraEl) { if (extraEl && extraEl.parentNode) extraEl.parentNode.removeChild(extraEl); }
 
   /* The cursor's glide (Smooth cursor motion). The cursor is placed with
      left and top, as before, and then slid from where it was drawn with a

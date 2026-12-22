@@ -26,6 +26,7 @@ import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
 import { runWpm } from "../util/speed-unit.js";
 import { cleanTags } from "./social.js";
+import { PREF_MASK_MAX } from "../share/codec.js";
 /* The kinds of word practice a run may be marked as (entry.pk). */
 export const PRACTICE_KINDS = ["missed", "slow", "mixups", "review"];
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
@@ -103,9 +104,10 @@ function linkRecord(result, link) {
      read off today's preferences, because a run typed a month ago with
      stopOnError on is not replayable under whatever is set now. */
   const prefs = intOrNull(l.prefs);
-  /* 127 = every bit of PREF_BITS in share/codec.js (it was 31 when
-     there were five). */
-  if (prefs != null) out.prefs = Math.max(0, Math.min(127, prefs));
+  /* Held to the mask's own size: a fixed 127 here cut off the eighth bit
+     (Quick end off, 128), and what was left read as the seven others all
+     on. */
+  if (prefs != null) out.prefs = prefs & PREF_MASK_MAX;
   /* A fingerprint of the target, so a text looked up later can be
      checked against the one that was actually typed. Not the text. */
   put("th", str(l.textHash, 60));

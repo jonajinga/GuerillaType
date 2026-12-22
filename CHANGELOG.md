@@ -348,6 +348,15 @@ G9 of plans/games.md.
 - The page's replayed runs follow Show my best runs, and the ribbon counts take only people with a run on a board.
 - Two switches for later steps, HANDS_OVER_EARLY (src/assets/js/social/hand-over.js) and RECORD_NEEDED (holds.ts), are off; each says there what it waits for.
 
+## Release TBA (slips S1): the site and the account service read runs of both rules (2026-12-22)
+
+- The owner's decision: a slip spoils only its own word (plans/slips.md). This release changes nothing a visitor sees and no figure of any run. It teaches every reader of a keystroke log the rule that comes next, so that a run typed by it can be shared, replayed and judged the day it is switched on. `LINES_UP` in engine/word-line.js is the switch, and is off.
+- engine/word-line.js holds the rule once: the engine, the walk (metrics.js), the judge (verify.js) and a board's link all drive it. A run typed by it begins its log with a mark (share/codec.js, MARK_RULE, version 3 of the log). A log without the mark is read as it always was: 2,700 runs typed by the engine before this change read the same, figure for figure and byte for byte.
+- The judge refuses a marked log unless the rule was offered, and always in a race or a duel. The fingerprint that stops a log being posted twice leaves the mark out.
+- Mended: a stored run's settings were cut at 127, so a run with End on the last letter off (128) was kept as if the seven other settings were on, and its replay from Stats read wrong. A stored 127 is now read as what it was.
+- Mended: the random numbers of twelve gates multiplied past what a number holds and began again after about 15,000 draws. They use util/rng.js now. The made-up year of runs in the Stats and Coach pictures came from one of them, so those eight pictures (the About page and the guide) are taken again. scripts/lib/typist.mjs is a typist who goes on typing after a slip, as a person does; the gates' typists always pressed the key the cursor waited for, which is why none ever saw one extra letter spoil a run.
+- Gate: `npm run word-line`.
+
 ## Release 612c: one run, one speed (2026-12-22)
 
 - A run's log kept each gap between keys rounded to a millisecond on its own, and the roundings added up, so the time the replay and the account service read from the log was not the card's: one run could show 125.72 and 125.81. engine/typing-engine.js `_klog` now rounds the time since the start and logs the difference of two of those, and the run's own time is the same whole millisecond, so speed, raw, accuracy, and consistency are the same numbers everywhere. A run that a skip ends is timed to the skip, where its log ends. Logs made before read as they did.
