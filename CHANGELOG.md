@@ -35,9 +35,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release (to be numbered): game sounds (2026-12-22)
 
 - plans/games.md, G3, under the owner's rule 1 of December 22, 2026: "Game sounds start on, at a low volume, in games only. They begin with the first key after Start, the switch is on every start screen, and the site's mute silences them."
+- Held back until the owner has heard them: GAME_SOUNDS in games/sounds-on.js is false, and with it nothing plays, no switch or setting shows, and the guide does not name them. The What's new entry waits in notes/held/.
 - games/sounds.js makes the shared fifteen sounds as they play, through a limiter, at most twelve at once, each a little off in pitch, a hit rising with the combo. A game calls api.sound(id), and names sounds of its own on its module.
 - The shell plays wrong, countdown, go, pause, resume, win, lose and best. A person's own error sound takes the place of the game's tick, and the site's finish sound plays only with game sounds off.
 - preferences.gameSounds (on) and gameSoundVolume (0.3). Turning game sounds on ends Mute all sounds, as choosing any sound does.
+- The Sound switch in the menu counts the games' sounds: it reads on when anything will play, turns them off with the rest, and brings back what was on. On with nothing to hear at all still chooses Click, and so does the keyboard page's own key for sound.
 - New gate, game-sounds: every sound of every game is rendered and held to its length and loudness.
 
 ## Release (to be numbered): a rule line on every game's start screen (2026-12-22)
@@ -53,7 +55,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - "New personal best", its gold chip and its fireworks need a best to beat or a round won. The score of a lost first round is still kept as the best to beat.
 - The end card's order is the score, the numbers, the best, the buttons, then the achievements and the table. On a phone Change mode and All games share a row.
 - Typing Race's cells are a whole number of pixels wide and its window a whole number of cells, so no letter is cut at either end.
-- Ciphers' Sprint runs on the round's own clock. The account service's replay (games/ciphers-rules.js) and the board's limit (games/game-boards.js) hold it to 60 seconds in the same commit, so the service must deploy with the site. Scores already kept, on devices and on the board, are as they were.
+- Ciphers' Sprint runs on the round's own clock. The account service's replay (games/ciphers-rules.js) and the board's limit (games/game-boards.js) hold it to 60 seconds in the same commit, and still judge a longer round from a page opened before the change by the old rule: the person keeps it, and it stays off the board. That part (oldClock) is to be removed after January 5, 2027. Scores already kept, on devices and on the board, are as they were.
 - check-games holds each of these (C, M and N), and check-ciphers holds Sprint's length.
 
 ## Release 617: the release number, shown quietly (2026-12-22)

@@ -1475,7 +1475,9 @@ export const ALL_ACHIEVEMENTS = [
   { id: "boss-first", name: "First boss down", desc: "Defeat a boss in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, keysOfGame("boss"), "bestCount") >= 1, requires: fromGame },
   { id: "boss-three", name: "Three bosses down", desc: "Defeat three bosses in one round of Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, keysOfGame("boss"), "bestCount") >= 3, requires: fromGame },
   { id: "boss-wins-5", name: "Five gauntlets", desc: "Defeat all five bosses in five rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, keysOfGame("boss"), "wins") >= 5, requires: fromGame },
-  { id: "boss-hard-5", name: "Five hard gauntlets", desc: "Defeat all five bosses on Hard in five rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, ["boss-hard"], "wins") >= 5, requires: fromGame },
+  { id: "boss-hard-5", name: "Five hard gauntlets", desc: "Defeat all five bosses at pace 70 or higher in five rounds of Boss Battle.", group: "Boss Battle",
+    /* A win on Hard, as Boss Battle was until its rebuilding, counts too. */
+    test: (p) => gameSum(p, ["boss-hard"], "wins") + gameSum(p, ["boss-battle"], "hardWins") >= 5, requires: fromGame },
   { id: "boss-combo-30", name: "Combo of 30", desc: "Reach a combo of 30 in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, keysOfGame("boss"), "bestStreak") >= 30, requires: fromGame },
   { id: "boss-rounds-25", name: "Twenty-five battles", desc: "Finish 25 rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, keysOfGame("boss"), "rounds") >= 25, requires: fromGame },
 

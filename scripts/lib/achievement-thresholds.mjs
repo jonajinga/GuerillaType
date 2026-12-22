@@ -426,7 +426,7 @@ row("game-boss-hard", "a round of Boss Battle won at pace 70", ...pp(() => games
 gmax("boss-first", "a boss defeated in Boss Battle", GAME_KEYS.boss, "bestCount", 1, ["stars-classic"]);
 gmax("boss-three", "three bosses defeated in one round of Boss Battle", GAME_KEYS.boss, "bestCount", 3, ["stars-classic"]);
 gtot("boss-wins-5", "5 wins in Boss Battle", GAME_KEYS.boss, "wins", 5);
-gtot("boss-hard-5", "5 wins in Boss Battle on Hard", ["boss-hard"], "wins", 5);
+row("boss-hard-5", "5 wins in Boss Battle at pace 70 or higher, a win on the old Hard among them", ...pp(() => games({ "boss-hard": { rounds: 2, wins: 2 }, "boss-battle": { rounds: 3, wins: 3, hardWins: 3 } }), () => games({ "boss-hard": { rounds: 2, wins: 2 }, "boss-battle": { rounds: 20, wins: 20, hardWins: 2 } })));
 gmax("boss-combo-30", "a combo of 30 in Boss Battle", GAME_KEYS.boss, "bestStreak", 30, ["stars-classic"]);
 gtot("boss-rounds-25", "25 rounds of Boss Battle", GAME_KEYS.boss, "rounds", 25);
 gmax("game-storm-30", "30 fragments in one round of Punctuation Storm", GAME_KEYS.storm, "bestCount", 30, ["stars-classic"]);
