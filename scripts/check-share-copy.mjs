@@ -353,7 +353,7 @@ const MUST = [
   ["/privacy/", "the end of the race offers them Tell, and nothing is sent unless they press it.", "on"],
   ["/privacy/", "Your inbox names the sender only if you are friends; anyone else shows as Someone.", "on"],
   ["/privacy/", "Race notices are on until you turn them off in the inbox.", "on"],
-  ["/privacy/", "Duels, runs from friends, reactions and phrases, and suggestions from friends are on until you turn them off in the inbox (phrases come with Reactions), and only friends can send them.", "on"],
+  ["/privacy/", "Duels, reactions and phrases, and suggestions from friends are on until you turn them off in the inbox (phrases come with Reactions), and only friends can send them.", "on"],
   /* Suggest to a friend (release 57): what a suggestion keeps, and its
      own daily cap. */
   ["/privacy/", "Your inbox names it by the site's own title for it, and shows nothing it cannot find.", "on"],

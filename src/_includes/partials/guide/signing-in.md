@@ -13,10 +13,10 @@ Signing in brings you back to the page you were on.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "sign-in", "phone", "The Account page on a phone: Create an account, or sign in, with three lines on what an account adds, and the question Are you 13 or older with two buttons.", "The Account page before you answer the age question, on a phone." %}
+{% guideShot "sign-in", "phone", "The Account page on a phone: Create an account, or sign in, with three lines on what an account adds, a line about your public page, and the question Are you 13 or older with two buttons.", "The Account page before you answer the age question, on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "sign-in", "computer", "The Account page on a computer: Create an account, or sign in, with three lines on what an account adds, and the question Are you 13 or older with two buttons.", "The Account page before you answer the age question, on a computer." %}
+{% guideShot "sign-in", "computer", "The Account page on a computer: Create an account, or sign in, with three lines on what an account adds, a line about your public page, and the question Are you 13 or older with two buttons.", "The Account page before you answer the age question, on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 

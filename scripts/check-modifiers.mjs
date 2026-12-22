@@ -371,7 +371,7 @@ try {
       reason: (document.getElementById("tt-no-best") || {}).dataset?.reason,
       text: (document.getElementById("tt-no-best") || {}).textContent,
       setup: document.getElementById("tt-results").textContent.match(/10 words[^\n]*?with backward, mirrored/),
-      pb: /New personal best/.test(document.getElementById("tt-results").textContent),
+      pb: /New personal best|Your first result/.test(document.getElementById("tt-results").textContent),
     }));
     const words = t.split(" ");
     chk(words.every((w) => en.includes([...w].reverse().join(""))), "the run typed English 1k backward", words.slice(0, 4).join(" "));

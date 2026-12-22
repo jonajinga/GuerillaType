@@ -28,7 +28,7 @@ An entry you have typed is marked as done, and one you have read to the end in t
 A quote test keeps two personal bests: one for its length and one for that quote. See the [Quote test](/guide/quote-test/).
 
 {% if site.accounts.enabled %}
-A quote typed with the plain keys has a [leaderboard](/guide/how-ranking-works/) of its own. Signed in, a run of it posts itself to that board when it ends, if the server would take it and Post my runs to the boards is on, and its results card says where it went or why it was not posted.
+Many of the quotes, {{ quoteFacets.boards | num }} of them, have a [leaderboard](/guide/how-ranking-works/) of their own. Signed in, a run of one posts itself to its board when it ends, if the server would take it and Post my runs to the boards is on, and its results card says where it went or why it was not posted.
 {% endif %}
 
 <details class="article-more">

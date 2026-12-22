@@ -181,7 +181,6 @@ const DESCRIBE = {
   "POST /inbox/seen": "Marks every notice seen.",
   "PUT /inbox/prefs": "Sets which kinds of notice the account receives.",
   "POST /inbox/race": "Tells a person how a race against their shared run went.",
-  "POST /inbox/run": "Sends a run to a friend.",
   "POST /inbox/phrase": "Sends a short phrase to a friend.",
   "DELETE /inbox/:id": "Deletes one notice.",
   "POST /inbox/:id/reply": "Sends a phrase back on a notice.",

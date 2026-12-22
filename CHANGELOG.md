@@ -24,6 +24,33 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - At any speed, a link to a modifier (190 addresses) landed on a closed group, and a link to a row that waits for another choice reached nothing. reveal (settings-page.js) opens the group, and standIn finds the setting the row waits for. A link to part of a section now scrolls to that part, where it scrolled to the section, and gives focus to something that is drawn.
 - check-settings-page: section P holds the scripts back and slows them; ready() waits for the page's own sign (data-mounted), so the gate can be run against a slow site.
 
+## Release TBA (guide-repairs): the guide, put right (2026-12-22)
+
+- Faults found while the board's posts were checked against the code. The guide: a scanned PDF is read (since 513), HTML tags stay in a paste, a plain text and a Markdown file, the code lists hold words and signs and no blocks of code, a parable's row has a picture only where there is one, the daily race counts toward the rating, and Earned holds coins, measured speed, service points and achievements.
+- How ranking works and Quotes count the quotes with a board from the data (quoteFacets.boards): the boards' list has been frozen since release 37, so a quote added later has none.
+- Self-talk's Writer filter took a name for each book, so a writer of four books was there four times.
+- Runs from friends: the button left in release 402, but the inbox's switch, the guide, the privacy page and POST /inbox/run stayed. All are gone. The account service still draws a notice it has kept, and keeps `runs` among the switches for a page loaded before.
+- Stats, Progress: with no lesson typed, Lessons showed for a moment and went once its script had come. It is hidden in the page now, and the script shows it.
+
+## Release 640: a switch of modes happens once (2026-12-22)
+
+- The owner: "sometimes when i switch modes it switches then reloads which throws users off and interrupts typing." Four faults, each measured before it was mended.
+- pwa.js: since release 383 an open page of an older build waits until it is hidden, then reloads. A page is hidden, too, as it is left for another, and the back-forward cache keeps it alive: its reload took the tab back from the new mode to the old one. A page being left never reloads now; one that is only hidden waits a second first, and never reloads once anything is begun on it (a run, a round of a game, words in a form) or over a race. No gate saw this, because Playwright starts Chromium with the back-forward cache off.
+- practice-boot.js: a choice in the bar or the phone's sheet changed the bar at once but left the old text live until the new one had been fetched, and what was typed into it was lost. The old text is now set aside at the choice (setTextAside, data-swap on the stage). A link to another test holds the page the same way until the new page comes, for ten seconds at most (holdForLeaving). After three seconds the line under the text says that the test is slow to arrive.
+- practice-boot.js: each boot takes a turn, and one that a later choice overtook draws nothing, so a late quote no longer replaces the words chosen after it.
+- Custom in a menu: the length is read before the first text is drawn (early-data.njk for a plain number, takeAskedLength for the rest), where it used to be applied afterward over a test already begun.
+- New gate, mode-switch, in both builds: it switches every way with late replies, types at once, and holds that one page is opened at most, the text is drawn once, and no key is lost. Its part D runs Chromium with the back-forward cache on.
+
+## Release 639: a first result that explains itself (2026-12-22)
+
+- The first run of a setup beat nothing, so its badge is "Your first result" (practice-boot.js, firstResult). What it sets is unchanged: it is the best to beat, the fireworks play, and a shared link still carries it.
+- "Words with a mistake left in do not count toward your speed." shows when a wrong character still stood at the end and the speed is both 3 wpm and a fifth under the raw speed (leftInLine). A mistake that was fixed costs time, not credit, so it does not bring the line.
+- Under 25 wpm or 90% accuracy a plain time or words test offers Start the lessons (Go on with the lessons once one is passed) after Repeat, where Duel stands otherwise, in both builds.
+- The very first run's card shows its coins alone. Its achievements, service points and mission line are saved at once as ever; the card's copy of them is held beside the profile (tt:first-rewards) and added to the second run's card, which says that it has both (holdFirstRewards).
+- Esc before the first key opens no card and lets go of the text, so Tab moves on. End test, on a phone, still ends a test that has not begun.
+- Gates: results-card has a section for all of it (Q); achievements, best-fireworks, stats-additions, test-config and five others know the new words. scripts/lib/not-first-run.mjs starts a gate's profile after its first run.
+- With accounts, on a 320 by 568 phone, a repeated run's card with both Previous text and Duel had three rows of quiet buttons, and More ran 8 px under the screen. The coin line takes 8 px less above it there.
+
 ## Release 638: the results card counts every coin a lesson brings (2026-12-22)
 
 - pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.

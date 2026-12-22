@@ -4,15 +4,19 @@ The results card opens when a test or a run ends. It shows your speed and accura
 
 ### What the card shows
 
-At the top, a line names the run, such as "15 seconds · English 1k". When the run set a personal best, the words **New personal best** show above it. Your speed is in large type. Under it are your accuracy, your raw speed, and the time of the run, with the time you have typed today in small text beneath. A line of coins, service points and achievements shows what the run earned, with a [supply drop](/guide/supply-drops/) when the run found one.
+At the top, a line names the run, such as "15 seconds · English 1k". The first time you type a test, the words **Your first result** show above it; when a later run beats your best, they are **New personal best**. Your speed is in large type. Under it are your accuracy, your raw speed, and the time of the run, with the time you have typed today in small text beneath. A line of coins, measured speed, service points, and achievements shows what the run earned, with a [supply drop](/guide/supply-drops/) when the run found one.
 
-A run you end early shows the same card. One with fewer than 20 keystrokes, or under 5 seconds of typing, says **Too short to count**.
+Your very first run shows the coins alone. The rest is yours at once, and the card of your second run shows it with its own.
+
+When your speed is far below your raw speed because words were left with a mistake in them, a line says so: "Words with a mistake left in do not count toward your speed." Fix the mistake before the end, and the word counts.
+
+Pressing `Esc` before the first key opens no card. A run you end early shows the same card. One with fewer than 20 keystrokes, or under 5 seconds of typing, says **Too short to count**.
 
 ### The buttons
 
 **Next test**, the first button, is the one `Enter` presses. On another kind of run it says what comes next: **Next quote**, **Next passage**, **Next word**, **Next lesson**, **Drill again**, **New words**, **Try again** or **Continue**. Where only the same text can come next, it is **Repeat**.
 
-**Share** makes a link, a picture and, for some runs, a video; see [Sharing a run](/guide/sharing-a-run/). **Repeat** types the same words again. **Practice my mistakes** is a short run of the words you hit a wrong key in; after a run with none, **Practice slow words** takes its place. [Practice my mistakes](/guide/practice-my-mistakes/) tells the rest.
+**Share** makes a link, a picture and, for some runs, a video; see [Sharing a run](/guide/sharing-a-run/). **Repeat** types the same words again. **Practice my mistakes** is a short run of the words you hit a wrong key in; after a run with none, **Practice slow words** takes its place. After a run under 25 wpm or 90% accuracy, **Start the lessons** opens the course. [Practice my mistakes](/guide/practice-my-mistakes/) tells the rest.
 
 **More** holds **Edit this card**, which opens the card's settings, and other actions such as **Practice weak keys**. When this tab has a text to go back to, **Previous text** sits after **Next** and types it again; **Shift + Enter** does the same.
 
@@ -25,7 +29,7 @@ The sections, in order:
 | Section | What it shows |
 | --- | --- |
 | **Coaching** | Your most missed key in the run, with a button to drill it. |
-| **Earned** | The coins, service points and achievements the run earned, and what each was for. |
+| **Earned** | The coins, measured speed, service points, and achievements the run earned, and what each was for. |
 | **Missions** | How far the run moved your missions. |
 | **Words** | Your mistakes and characters, the speed of each word, and the words you missed. |
 | **Chart** | Your speed through the run, with the raw line and the mistakes marked. |
