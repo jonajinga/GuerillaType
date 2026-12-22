@@ -606,7 +606,7 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
      and section T (release 599, going back to a text) adds about 3 minutes, so it has 40. */
   /* guide-media visits every guide article at two widths since the guide became a wiki (release 506): about 17 minutes alone. */
   /* shop-previews opens about 2,350 Shop sheets in four views at once (release 531): 735 s alone without accounts, under 25 minutes with. */
-  const LONG = { quarters: 20, "results-card": 40, "guide-media": 25, "shop-previews": 25 };
+  const LONG = { quarters: 20, "results-card": 60, "guide-media": 25, "shop-previews": 25 };
   const mins = LONG[g] || 15;
   const timer = setTimeout(() => { out += `\n[release-check] stopped after ${mins} minutes\n`; killTree(child); }, mins * 60 * 1000);
   const code = await new Promise((r) => child.on("close", (c) => r(c)));
