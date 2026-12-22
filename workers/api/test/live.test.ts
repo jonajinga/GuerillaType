@@ -1116,6 +1116,25 @@ describe("a signed-out guest", () => {
     expect([eleventh.status, eleventh.body.error]).toEqual([429, "daily_limit"]);
     expect((await call("POST", "/live/guest", { h: { "CF-Connecting-IP": "203.0.113.10" }, body: { code } })).status).toBe(200);
   });
+
+  it("counts a signed-out browser by its network, so a fresh address on one IPv6 network is the same visitor", async () => {
+    const a = await signIn();
+    const { code } = await makeRoom(a);
+    const over = { LIVE_GUEST_DAILY: "2" };
+    const from = (ip: string) => call("POST", "/live/guest", { h: { "CF-Connecting-IP": ip }, body: { code }, envOver: over });
+    expect((await from("2001:db8:5:6::1")).status).toBe(200);
+    expect((await from("2001:db8:5:6:aaaa::2")).status).toBe(200);
+    expect((await from("2001:db8:5:6:bbbb:1:2:3")).status).toBe(429);
+    expect((await from("2001:db8:5:7::1")).status).toBe(200);
+  });
+
+  it("tells whose duel a room is to a session that asks, and nothing of it to anyone else", async () => {
+    const a = await signIn(), b = await signIn();
+    const { code } = await makeRoom(a);
+    expect((await call("GET", `/live/race/${code}`, { h: a.h })).body.mine).toBe(true);
+    expect((await call("GET", `/live/race/${code}`, { h: b.h })).body.mine).toBe(false);
+    expect("mine" in (await call("GET", `/live/race/${code}`)).body).toBe(false);
+  });
 });
 
 describe("sockets are let in by the Worker", () => {

@@ -5,7 +5,7 @@
 
    placeList(rows) -> <ol class="place-list">. A row is
      { place, handle, pic, rankNo, you, wpm, acc, won, note, rating }
-   `place` is the number (a tie gives both rows 1), `you` marks the
+   `place` is the number (a tie gives both rows 1; 0 is no place yet), `you` marks the
    viewer's own row with the word "You", `won` puts the trophy on the
    row, and `note` is one short line under the row, or nothing.
    `rating` is the person's season rating when it is known and shown
@@ -34,6 +34,9 @@ export function ordinal(n) {
   const suffix = t >= 11 && t <= 13 ? "th" : { 1: "st", 2: "nd", 3: "rd" }[k % 10] || "th";
   return `${k}${suffix}`;
 }
+/* The start of a row's label, "2nd, ", or nothing while nobody leads and
+   a row has no place yet (0). */
+export const placeWord = (n) => (n > 0 ? `${ordinal(n)}, ` : "");
 /* 98.4%, and 100% rather than 100.0%. */
 export const accText = (acc) => `${Math.round((Number(acc) || 0) * 10) / 10}%`;
 
@@ -58,12 +61,12 @@ export function placeList(rows) {
     if (r.won) li.dataset.won = "";
     const rated = Number.isFinite(Number(r.rating)) && Number(r.rating) > 0 ? Math.round(Number(r.rating)) : 0;
     const ratedText = rated ? rated.toLocaleString("en-US") : "";
-    li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${rated ? `, rating ${ratedText}` : ""}, ${speed}, ${accText(r.acc)}${r.verified ? ", verified" : ""}`);
+    li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${rated ? `, rating ${ratedText}` : ""}, ${speed}, ${accText(r.acc)}${r.verified ? ", verified" : ""}`);
 
     const place = document.createElement("span");
     place.className = "place-list__place";
     place.setAttribute("aria-hidden", "true");
-    place.textContent = String(r.place);
+    place.textContent = r.place > 0 ? String(r.place) : "";
     if (r.place >= 1 && r.place <= 3 && rows.length > 1) place.dataset.medal = String(r.place);
 
     const who = document.createElement("span");
