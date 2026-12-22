@@ -977,5 +977,9 @@ html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="f
   .letter-strip__key--focus .letter-strip__ch{color:Highlight}
 }
 /* A Supply Depot cursor, on the practice stage and in Settings' preview (util/depot-cursor.js); the rule and its notes began in pages/practice.css. */
-:is(.tt-stage,.settings-preview__text)[data-depot-cursor] .tt-caret.tt-caret.tt-caret{--dc-h:calc(var(--dc-s, var(--tt-gh, 1.2em)) * var(--dc-k,1.1));width:calc(var(--dc-h) / 2);height:var(--dc-h);margin-top:calc(var(--dc-y, var(--tt-gt, 0em)) - var(--dc-h) * var(--dc-t,.1515));translate:-50% 0;background:var(--tt-cursor-img) center/contain no-repeat;border:0;box-shadow:none;outline:0;border-radius:0}
+:is(.tt-stage,.settings-preview__text)[data-depot-cursor] .tt-caret.tt-caret.tt-caret{--dc-h:calc(var(--dc-s, var(--tt-gh, 1.2em)) * var(--dc-k,1.1));width:calc(var(--dc-h) / 2);height:var(--dc-h);margin-top:calc(var(--dc-y, var(--tt-gt, 0em)) - var(--dc-h) * var(--dc-t,.1515));translate:-50% 0;transform:none;clip-path:none;-webkit-mask-image:none;mask-image:none;background:var(--tt-cursor-img) center/contain no-repeat;border:0;box-shadow:none;outline:0;border-radius:0}
+/* The shape chosen before it passes nothing on: not its shift down, its
+   outline or its mask (the rule above), nor None's hiding. A text being
+   peeked at still hides its cursor. */
+:is(.tt-stage,.settings-preview__text)[data-depot-cursor] .tt-caret--none:not([data-peek] > *){visibility:visible}
 :is(.tt-stage,.settings-preview__text)[data-depot-cursor-behind] .tt-caret.tt-caret{z-index:-1}

@@ -2165,7 +2165,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     board: null,
     get label() { return group() ? "Live race" : "Live duel"; },
     get caption() {
-      if (group()) return `Live race: ${S.words} words, with ${Math.max(0, others().length)} others.`;
+      if (group()) {
+        const n = others().length;
+        return `Live race: ${S.words} words, with ${n === 1 ? "1 other" : `${n} others`}.`;
+      }
       return them() ? `Live duel: ${S.words} words, with ${them().handle}.` : `Live duel: ${S.words} words.`;
     },
     /* With the board's rule for accented letters, as the server's replay

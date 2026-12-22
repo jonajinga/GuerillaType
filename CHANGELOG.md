@@ -25,6 +25,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - practice-boot.js: each boot takes a turn, and one that a later choice overtook draws nothing, so a late quote no longer replaces the words chosen after it.
 - Custom in a menu: the length is read before the first text is drawn (early-data.njk for a plain number, takeAskedLength for the rest), where it used to be applied afterward over a test already begun.
 - New gate, mode-switch, in both builds: it switches every way with late replies, types at once, and holds that one page is opened at most, the text is drawn once, and no key is lost. Its part D runs Chromium with the back-forward cache on.
+- Added after the owner's report ("custom cursors from the shop don't align properly", the Brass cursor, in races and in standard tests): a Shop cursor is worn over the shape chosen before it, and that shape's transform, clip-path, mask and hiding reached it. Over Underline, Dot, Wedge and Spark it hung about 35 px low, Bracket masked its middle, Wedge and Spark cut it, None hid it. The Shop cursor's rule in typing-surface.css now clears all four, and cursor-fit has part H, every shape under the Brass cursor, in lines and on the tape.
+- live-run.js: "with 1 other", where it said "with 1 others".
 
 ## Release 639: a first result that explains itself (2026-12-22)
 
