@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 639: a first result that explains itself (2026-12-22)
+
+- The first run of a setup beat nothing, so its badge is "Your first result" (practice-boot.js, firstResult). What it sets is unchanged: it is the best to beat, the fireworks play, and a shared link still carries it.
+- "Words with a mistake left in do not count toward your speed." shows when a wrong character still stood at the end and the speed is both 3 wpm and a fifth under the raw speed (leftInLine). A mistake that was fixed costs time, not credit, so it does not bring the line.
+- Under 25 wpm or 90% accuracy a plain time or words test offers Start the lessons (Go on with the lessons once one is passed) after Repeat, where Duel stands otherwise, in both builds.
+- The very first run's card shows its coins alone. Its achievements, service points and mission line are saved at once as ever; the card's copy of them is held beside the profile (tt:first-rewards) and added to the second run's card, which says that it has both (holdFirstRewards).
+- Esc before the first key opens no card and lets go of the text, so Tab moves on. End test, on a phone, still ends a test that has not begun.
+- Gates: results-card has a section for all of it (Q); achievements, best-fireworks, stats-additions, test-config and five others know the new words. scripts/lib/not-first-run.mjs starts a gate's profile after its first run.
+- With accounts, on a 320 by 568 phone, a repeated run's card with both Previous text and Duel had three rows of quiet buttons, and More ran 8 px under the screen. The coin line takes 8 px less above it there.
+
 ## Release 638: the results card counts every coin a lesson brings (2026-12-22)
 
 - pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.
@@ -207,16 +217,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - With accounts, /r/ says "Shared under the name X" and "This name has not been checked." It says X typed the run, with the rank the account service gives, only when the service keeps that run under that name. Watch on a public page names the board and period after the `#`, and the page compares the kept run's keys and text with the link's (GET /lb/:board/proof/:handle, as it was; no change to the Worker). The preview's title and description say shared under the name, not checked, and leave the rank out; the card drawn on demand says "shared as".
 - The replay's note when numbers differ reads "Replay differs from the numbers it was shared with". The privacy page and the guide's Sharing a run say all of this.
 - check-metrics drives the engine with a clock that has fractions, 300 runs for each way a run ends, and check-verify does the same over every board: equal, with no tolerance. check-share-page section K holds the shared run page. No migration.
-
-## Release TBA: a first result that explains itself (2026-12-22)
-
-- The first run of a setup beat nothing, so its badge is "Your first result" (practice-boot.js, firstResult). What it sets is unchanged: it is the best to beat, the fireworks play, and a shared link still carries it.
-- "Words with a mistake left in do not count toward your speed." shows when a wrong character still stood at the end and the speed is both 3 wpm and a fifth under the raw speed (leftInLine). A mistake that was fixed costs time, not credit, so it does not bring the line.
-- Under 25 wpm or 90% accuracy a plain time or words test offers Start the lessons (Go on with the lessons once one is passed) after Repeat, where Duel stands otherwise, in both builds.
-- The very first run's card shows its coins alone. Its achievements, service points and mission line are saved at once as ever; the card's copy of them is held beside the profile (tt:first-rewards) and added to the second run's card, which says that it has both (holdFirstRewards).
-- Esc before the first key opens no card and lets go of the text, so Tab moves on. End test, on a phone, still ends a test that has not begun.
-- Gates: results-card has a section for all of it (Q); achievements, best-fireworks, stats-additions, test-config and five others know the new words. scripts/lib/not-first-run.mjs starts a gate's profile after its first run.
-- With accounts, on a 320 by 568 phone, a repeated run's card with both Previous text and Duel had three rows of quiet buttons, and More ran 8 px under the screen. The coin line takes 8 px less above it there.
 
 ## Release 617: the release number, shown quietly (2026-12-22)
 
