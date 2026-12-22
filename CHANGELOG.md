@@ -41,7 +41,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 699: the release number on a line of its own (2026-12-22)
 
-- partials/footer/site-footer.njk: the number leaves the closing sentence and becomes the last line of the footer, a plate with the word reversed out of ink and the number beside it. The whole plate is the link to that entry, 44 px tall.
+- partials/footer/site-footer.njk: the number leaves the closing sentence and becomes the last line of the footer, a plate with the word reversed out of ink and the number beside it. The whole plate is the link to that entry, 44 px tall. The gap above the footer goes from 104 to 72 px, which pays for the line, so no page's ceiling moves.
 - On a phone every group of the footer starts closed on every page. Until now the group of the page's own section stood open, written so by the build and, for an address with a query, by nav.js; both are gone.
 - components/bg-sound.css: while the sound's button floats in the corner, the footer keeps room under its last line, so the button rests on nothing.
 - Gates: changelog reads the plate on every page, and that no group of the footer is written open; menu-coverage opens and closes a group in a browser, on addresses with and without a query.

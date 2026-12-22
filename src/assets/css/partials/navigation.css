@@ -615,7 +615,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
    data-rows; without it every group stays open). Every link keeps a
    44 px tall target. */
 .site-footer{position:relative;
-  margin-top:var(--space-12);
+  margin-top:var(--space-10);
   padding:var(--space-2) max(var(--gutter), env(safe-area-inset-right)) var(--space-2) max(var(--gutter), env(safe-area-inset-left));
   border-top:1px solid var(--rule-soft);background:var(--bg-1);color:var(--fg-2);
   font-family:var(--font-sans);font-size:var(--fs-200);text-align:left;
