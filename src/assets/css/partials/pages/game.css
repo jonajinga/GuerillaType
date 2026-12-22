@@ -50,6 +50,7 @@
 @media (max-width:639.98px){
   .gx-end__stats:has(> :nth-child(4):last-child),
   .gx-end__stats:has(> :nth-child(5):last-child),
+  .gx-end__stats:has(> :nth-child(6):last-child),
   .gx-end__stats:has(> :nth-child(7):last-child),
   .gx-end__stats:has(> :nth-child(8):last-child){--cols:2}
   .gx-end__stats:has(> :nth-child(5):last-child) > :last-child,
@@ -72,6 +73,33 @@
 .gx-end__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin-top:var(--space-5)}
 .gx-end__actions ~ :not([hidden]){margin-top:var(--space-5)}
 .gx-end__actions .btn{min-height:48px}
+
+/* Pace: one stepper. The range input fills the middle, unseen, under its
+   own number, so a press, a drag and the arrow keys all reach it. */
+.gx-pace[hidden]{display:none}
+.gx-pace{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:var(--space-2) var(--space-4)}
+.gx-pace__name{font-weight:var(--fw-medium)}
+.gx-pace__box{display:flex;justify-self:end;width:min(100%,16rem);border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-1)}
+.gx-pace__box:focus-within{outline:2px solid var(--fg-0);outline-offset:2px}
+.gx-pace__step{flex:0 0 48px;height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.gx-pace__step .icon{width:20px;height:20px}
+.gx-pace__step[data-end]{color:var(--fg-2);cursor:default}
+.gx-pace__mid{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center}
+.gx-pace__in{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.gx-pace__out{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;pointer-events:none}
+.gx-pace__top{grid-column:1 / -1;margin:0;text-align:right;font-size:var(--fs-200);color:var(--fg-2)}
+.gx-pace__top[hidden]{display:none}
+/* The end card's line and strip. One series, in the ink. */
+.gx-end__tip{max-width:32rem;margin:0 auto;color:var(--fg-1);text-wrap:balance}
+.gx-strip{max-width:32rem;margin:0 auto var(--space-4)}
+.gx-strip[hidden]{display:none}
+.gx-strip__bars{position:relative;display:flex;align-items:flex-end;gap:2px;height:56px;border-bottom:1px solid var(--rule)}
+.gx-strip__bar{flex:1 1 0;min-width:0;height:max(1px, calc(var(--h) * 100%));background:var(--fg-2);border-radius:2px 2px 0 0}
+.gx-strip__bar:hover{background:var(--fg-0)}
+.gx-strip__mark{position:absolute;left:calc(var(--x) * 100%);bottom:-5px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px var(--bg-0);pointer-events:none}
+.gx-strip__cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-1) var(--space-4);margin-top:var(--space-3);font-size:var(--fs-200);color:var(--fg-2)}
+.gx-strip__key{display:inline-block;width:9px;height:9px;margin-right:.4em;border-radius:50%;background:var(--bad)}
+@media (forced-colors:active){.gx-strip__bar,.gx-strip__mark,.gx-strip__key{forced-color-adjust:none;background:CanvasText}}
 
 /* ── The arena: fixed to the visible screen while a round is up ── */
 html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
@@ -149,6 +177,9 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-end{padding:var(--space-5) var(--space-4)}
   .gx-end__actions .btn{flex:1 1 0;padding-inline:var(--space-2);justify-content:center}
   .gx-end__actions #gx-again{flex-basis:100%}
+  /* With the next pace offered, two rows of two. */
+  .gx-end__actions:has(#gx-next:not([hidden])) .btn{flex:1 1 calc(50% - var(--space-2) / 2)}
+  .gx-end__actions:has(#gx-next:not([hidden])) #gx-again{flex-basis:calc(50% - var(--space-2) / 2)}
 }
 
 /* ── Catch the Word ─────────────────────────────────────────────── */

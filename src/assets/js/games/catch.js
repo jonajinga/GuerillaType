@@ -225,6 +225,7 @@ export default {
       remove(w, "miss");
       if (wasTarget) api.setBuffer("");
       if (mode !== "sprint") lives--;
+      api.lost(w.text);
       api.sound("life", { soft: mode === "sprint" ? 0.5 : 1 });
       ground.classList.remove("is-hit");
       if (!api.reduced) { void ground.offsetWidth; ground.classList.add("is-hit"); }
@@ -299,6 +300,7 @@ export default {
         draw(w, buf.length + 1);
         return "ok";
       },
+      want: (buf) => (target && !target.gone ? target.text[buf.length] : null),
       afterKey(buf) {
         api.nextKey(target && !target.gone ? target.text[buf.length] : null);
         if (!buf && single) { const w = live.find((o) => !o.gone); if (w) api.nextKey(w.text[0]); }

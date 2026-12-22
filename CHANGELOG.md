@@ -26,6 +26,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The modes are Battle (boss-battle) and One at a time (boss-calm). Bests under boss-normal and boss-hard stay in the profile, show in Stats under Retired, and still count toward the achievements. The game board is boss-battle, whose score is weighed by pace; the entries of the two before it stay in the database, no round posts to them, and their addresses lead to the new board (REPLACED_BOARDS, games/game-boards.js). The service reads the same list, so it deploys with the site.
 - New gates: `balance` (node only) and `boss` (the rules in node; both modes played to the end in a browser).
 
+## Release (to be numbered): Pace, and the end card's line and strip (2026-12-22)
+
+- plans/games.md, G4, under the owner's rule 5 of December 22, 2026: "A game that has a pace shows it as one stepper on the start screen; the page's ceiling of first-screen controls rises by one for it." games/pace.js says at its top how a game uses it. A mode asks for it with `pace: true` in src/_data/games.js; none does yet, so no ceiling rises here.
+- The pace chosen is preferences.gamePace, by the mode's key; the first is the middle of the last ten runs, or 40. A win keeps gameStats.byMode[key].topPace, which merges by the higher value, and the end card offers the next pace beside Play again.
+- The end card says one thing to try next, worked out from the round, and draws the speed through it, with a mark where something was lost (games/end-lines.js). Both come under the buttons.
+
 ## Release (to be numbered): game sounds (2026-12-22)
 
 - plans/games.md, G3, under the owner's rule 1 of December 22, 2026: "Game sounds start on, at a low volume, in games only. They begin with the first key after Start, the switch is on every start screen, and the site's mute silences them."

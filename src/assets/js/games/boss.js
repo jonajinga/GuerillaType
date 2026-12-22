@@ -13,14 +13,13 @@
 
 import { loadWords, makePicker, typesLetter } from "./words.js";
 import { baseLetter } from "../engine/plain-keys.js";
+import { PACE } from "./pace.js";
 import { getActive } from "../profiles.js";
 import { makeBattle, bossOrder, BOSSES, HEARTS, mult } from "./boss-rules.js";
 import { guardFor, sentencesFor } from "./boss-words.js";
 import { bossSvg } from "./boss-art.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-/* The pace where the start screen offers none. */
-const PACE = 40;
 const CALM = "calm";
 
 function hasWon() {
@@ -75,7 +74,7 @@ export default {
      stands (a rally). */
   async create(api, mode, seat = null) {
     const calm = mode === CALM;
-    const pace = Number(api.pace) || PACE;
+    const pace = api.pace || PACE.start;
     const { words, lang } = await loadWords("boss");
     const pick = makePicker(words, { lang });
     const guards = makePicker(words, { lang, useMissed: false });
@@ -199,7 +198,7 @@ export default {
       if (!points || api.reduced) return;
       const n = document.createElement("span");
       n.className = "gx-boss__pop" + (big ? " is-big" : "");
-      n.textContent = String(Math.max(1, Math.round(points * 10 * (pace / 50))));
+      n.textContent = String(Math.max(1, Math.round(points * 10 * api.weight)));
       n.style.left = 30 + Math.random() * 40 + "%";
       ring.append(n);
       n.addEventListener("animationend", () => n.remove());
@@ -255,6 +254,7 @@ export default {
         pose("strike", 420);
         say(why === "pause" ? "You paused" : "Struck", 1100, "bad");
         sound("life");
+        api.lost(s.word);
         if (!api.reduced) { stage.classList.remove("is-struck"); void stage.offsetWidth; stage.classList.add("is-struck"); }
         paintHud();
         api.say(`${why === "pause" ? "You paused. " : ""}${battle.boss().name} strikes. ${hearts ? `${plural(hearts, "heart")} left. ${spoken(s.word)}` : seat ? "You are down." : "No hearts left."}`);
@@ -319,8 +319,6 @@ export default {
             ["Bosses beaten", `${s.beaten} of ${BOSSES.length}`],
             ...(calm ? [] : [["Hearts left", String(Math.max(0, s.hearts))]]),
             ["Counters", String(s.counters)],
-            ["Guards", String(s.guards)],
-            ["Longest combo", String(s.bestCombo)],
           ],
         };
       },

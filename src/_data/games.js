@@ -8,7 +8,8 @@
    game's `howto` (HTML) are How to play, in the guide (partials/guide/games.md), which
    the start screen's information button opens. `words` marks a game
    whose words come from the language of the person's word list
-   (games/words.js); `wins` one whose rounds can be won; `newest` the
+   (games/words.js); a mode's `pace: true` gives it the stepper
+   (games/pace.js); `wins` one whose rounds can be won; `newest` the
    one game that came last. /games/ showed it large until December 10,
    2026 (the owner: no large card for any game); it is a tile like the
    rest now, and the mark is kept for whatever names the newest game. */
@@ -71,12 +72,12 @@ export default [
     icon: "swords",
     words: true,
     wins: true,
-    rule: "Type to hit. Guard or counter each strike.",
+    rule: "Type to hit. Guard or counter.",
     goal: "Defeat five bosses in a row before they defeat you.",
     hook: "Five bosses, each with a rule of its own. Type to hit them, and guard when they strike.",
     why: "It trains you to stay accurate with a clock running, to keep an even rhythm, and to judge how long a word will take.",
     modes: [
-      { id: "battle", key: "boss-battle", label: "Battle", line: "Three hearts. Each boss strikes on its own clock." },
+      { id: "battle", key: "boss-battle", label: "Battle", pace: true, line: "Three hearts. Each boss strikes on its own clock." },
       { id: "calm", key: "boss-calm", label: "One at a time", line: "No clock and no hearts. Every word waits for you, and nothing can be lost." },
     ],
     aliases: { normal: "battle", hard: "battle" },

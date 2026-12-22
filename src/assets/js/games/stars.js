@@ -302,6 +302,7 @@ export default {
         return;
       }
       missed++;
+      api.lost(r.text);
       api.sound("life", { soft: sprint ? 0.5 : 1 });
       ring("hit");
       if (!sprint) lives--;
@@ -498,6 +499,7 @@ export default {
         r.typed = buf.length + 1;
         return "ok";
       },
+      want: (buf) => (target ? [...target.text][buf.length] : null),
       afterKey(buf) { api.nextKey(target ? [...target.text][buf.length] : null); draw(); },
       onBuffer(buf) {
         if (!target) return;

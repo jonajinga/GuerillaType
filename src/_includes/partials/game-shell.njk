@@ -49,6 +49,18 @@
           person's list could not serve this game (games/words.js). #}
       <p class="gx-start__words" id="gx-words" hidden></p>
       {%- endif %}
+      {#- Pace (the owner, December 22, 2026; plans/games.md, section 9,
+          rule 5): one stepper, shown in a mode that has a pace. Its name is
+          words and no label to press, so the stepper is one control. -#}
+      <div class="gx-pace" id="gx-pace" hidden>
+        <span class="gx-pace__name" id="gx-pace-name">Pace</span>
+        <div class="gx-pace__box">
+          <span class="gx-pace__step" data-gx-pace-step="-1" aria-hidden="true">{% inlineSvg "minus" %}</span>
+          <span class="gx-pace__mid"><input type="range" class="gx-pace__in" id="gx-pace-in" aria-labelledby="gx-pace-name" min="15" max="130" step="5" value="40"><output class="gx-pace__out" id="gx-pace-out" for="gx-pace-in" aria-hidden="true">40 wpm</output></span>
+          <span class="gx-pace__step" data-gx-pace-step="1" aria-hidden="true">{% inlineSvg "plus" %}</span>
+        </div>
+        <p class="gx-pace__top" id="gx-pace-top" hidden></p>
+      </div>
       <button type="button" class="btn btn--primary btn--big gx-start__go" id="game-start">{% inlineSvg "play" %}Start</button>
     </div>
   </section>
@@ -90,9 +102,16 @@
     <p class="gx-end__note" id="gx-end-note" hidden></p>
     <div class="gx-end__actions">
       <button type="button" class="btn btn--primary btn--big" id="gx-again">{% inlineSvg "rotate-ccw" %}Play again</button>
+      <button type="button" class="btn btn--big" id="gx-next" hidden></button>
       <button type="button" class="btn btn--big" id="gx-change">Change mode</button>
       <a class="btn btn--big btn--ghost" href="/games/">All games</a>
     </div>
+    {#- What to try next, and the round drawn (games/end-lines.js). -#}
+    <p class="gx-end__tip" id="gx-end-tip" hidden></p>
+    <figure class="gx-strip" id="gx-end-strip" hidden>
+      <div class="gx-strip__bars" id="gx-strip-bars" role="img"></div>
+      <figcaption class="gx-strip__cap"><span>Your speed, start to end</span><span id="gx-strip-lost" hidden><span class="gx-strip__key" aria-hidden="true"></span><span></span></span><span id="gx-strip-top"></span></figcaption>
+    </figure>
     {#- What the round earned and its table come under the buttons, so Play
         again is on a phone's first screen whatever the round was. #}
     <ul class="gx-end__ach" id="gx-end-ach" aria-label="Achievements earned" hidden></ul>
