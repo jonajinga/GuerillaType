@@ -68,7 +68,7 @@
   </div>
   <p class="depot-found" role="status" data-depot-found></p>
   <div class="depot-new" data-depot-new hidden>
-    <p>Coins come from typing: missions, achievements, and supply drops. The first things here cost {{ depotArt.cheapest }}.</p>
+    <p>Coins come from typing. Your first run brings {{ rewards.first }}, and the first things here cost {{ depotArt.cheapest }}.</p>
     <a class="btn btn--primary" href="/">Type a test</a>
   </div>
   <p class="depot-none" data-depot-none hidden></p>
@@ -121,9 +121,9 @@
 
   {%- set depotHelp = [
     ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and nothing on the site costs money. They buy gear for your picture" ~ (" and your room" if site.quarters.on else " and keyboards") ~ ", and nothing they buy changes how the site works."],
-    ["Earning", "A daily mission 10, a weekly 50, a monthly 200, the year's 1,000, a week's campaign 100, and an achievement 10. Each counts once."],
-    ["Supply drops", "Now and then after a good run, a crate on the results card holds 5 to 25 coins: at most one a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words."],
-    ["Prices", "Standard gear costs 50, Rare 150, and Unique 400. Holiday gear is sold only in season."],
+    ["Earning", "Your first run " ~ rewards.first ~ ", a daily mission " ~ rewards.daily ~ ", a weekly " ~ rewards.weekly ~ ", a monthly " ~ rewards.monthly ~ ", your year's " ~ (rewards.annual | num) ~ ", a week's campaign " ~ rewards.campaign ~ ", an achievement " ~ rewards.achievement ~ (", a live race " ~ raceCoins.coins if site.accounts.enabled else "") ~ ", and a service milestone " ~ service.milestoneCoins ~ ". Each counts once."],
+    ["Supply drops", "Now and then after a good run, a crate on the results card holds " ~ rewards.drop ~ " coins: at most one a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words."],
+    ["Prices", "Standard gear costs " ~ depotPrices.standard ~ ", Rare " ~ depotPrices.rare ~ ", and Unique " ~ depotPrices.unique ~ ". Holiday gear is sold only in season."],
     ["Selling back", "Sell back what you bought for half its price, rounded down. " ~ ("Kinds, styles, and anything earned" if site.quarters.on else "What you earned") ~ " can't be sold back."],
     ["Keyboards", "A keyboard stays in your items, and one at a time" ~ (" sits on the desk in your room" if site.quarters.on else " dresses the keyboard under your typing text") ~ "."],
     ["Country flags", "Every country and territory in the ISO 3166-1 list, to fly in place of a camp flag. A flag says nothing about where you live."]

@@ -14,9 +14,10 @@
    Trading Post is ever sold for money (CLAUDE.md). Pure: no DOM, no
    storage. */
 
-import { itemById, neverSold, idKind, REWARDS, DROP_MIN, DROP_MAX, PRICES, SOLD_GRADES, GRADE_NAMES, SLOTS } from "./depot.js";
+import { itemById, neverSold, idKind, REWARDS, dropCoinsOn, PRICES, SOLD_GRADES, GRADE_NAMES, SLOTS } from "./depot.js";
 import { priceOfKey, sellPriceOfKey, isSellableKey, SELL_SHARE, THINGS, FRAMES } from "./quarters.js";
 import { serviceIdEnd } from "./service.js";
+import { YEAR_OWN_FROM } from "./missions.js";
 import { quartersShown, isQuartersId } from "../util/quarters-switch.js";
 
 export { GRADE_NAMES, SLOTS };
@@ -135,14 +136,15 @@ export const ready = (gotAt, now = Date.now()) => Number.isFinite(Date.parse(got
 
 /* The last day of a mission's period: daily:<day> its day, weekly and
    campaign:<Monday> the Sunday after, monthly:<yyyy-mm> the month's last
-   day, annual:<yyyy> December 31. */
+   day, annual:<yyyy> the last day of the next year, since a person's own
+   year begins on their own day (engine/missions.js, yearPeriod). */
 export function periodEnd(id) {
   const [kind, key] = String(id).split(":");
   const utc = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
   if (kind === "daily") return key;
   if (kind === "weekly" || kind === "campaign") { const [y, m, d] = key.split("-").map(Number); return utc(y, m - 1, d + 6); }
   if (kind === "monthly") { const [y, m] = key.split("-").map(Number); return utc(y, m, 0); }
-  if (kind === "annual") return `${key}-12-31`;
+  if (kind === "annual") return `${Number(key) + (Number(key) >= YEAR_OWN_FROM ? 1 : 0)}-12-31`;
   /* A Service milestone, service:<week>:<n> (release 311): its week's
      Sunday. */
   if (kind === "service") return serviceIdEnd(id);
@@ -174,13 +176,15 @@ export function creditOf(kind, value, o = {}) {
     /* An achievement (ach:<id>, release 206) has no period: it pays once,
        whenever it is reported, since an account that started before
        achievements paid was never credited for them. The service's own
-       record of each ref keeps it to once. */
-    if (!k || (k !== "achievement" && !(periodEnd(value) >= from))) return null;
+       record of each ref keeps it to once. The first run finished
+       (first:run) is the same. */
+    if (!k || (k !== "achievement" && k !== "first" && !(periodEnd(value) >= from))) return null;
     return { ref: String(value), coins: REWARDS[k] };
   }
   if (kind === "drop") {
-    const c = Math.round(Number(coins));
-    if (!DAY_RE.test(String(value)) || value > latest || value < from || !(c >= DROP_MIN && c <= DROP_MAX)) return null;
+    if (!DAY_RE.test(String(value)) || value > latest || value < from) return null;
+    const c = dropCoinsOn(value, coins);
+    if (c == null) return null;
     return { ref: `drop:${value}`, coins: c };
   }
   return null;

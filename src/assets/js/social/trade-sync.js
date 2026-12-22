@@ -22,7 +22,7 @@
      the service once the ledger has started. */
 
 import { getActive, updateActive } from "../profiles.js";
-import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase } from "../engine/depot.js";
+import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase, FIRST_RUN } from "../engine/depot.js";
 import { priceOfKey, isSellableKey, sellPriceOfKey, heldKeys, withKey, purchasesQ, salesQ } from "../engine/quarters.js";
 import { comingOf, periodEnd, sinceImport } from "../engine/trading-post.js";
 import { comingLine, forgetPurse, keepPurse, keptPurse, uid } from "./purse-kept.js";
@@ -60,11 +60,13 @@ export function countOf(p, now = new Date()) {
 }
 
 /* What to report after the import: the missions whose period the
-   service can still credit, then every achievement counted. */
+   service can still credit, then the first run finished and every
+   achievement counted, which have no period. */
 export function earnable(here, view) {
   const from = view && typeof view.importedAt === "string" ? sinceImport(view.importedAt) : "";
-  const ach = here.earned.filter((id) => id.startsWith("ach:"));
-  const missions = here.earned.filter((id) => !id.startsWith("ach:") && (!from || periodEnd(id) >= from));
+  const once = (id) => id === FIRST_RUN || id.startsWith("ach:");
+  const ach = here.earned.filter(once);
+  const missions = here.earned.filter((id) => !once(id) && (!from || periodEnd(id) >= from));
   return [...missions, ...ach];
 }
 

@@ -2,7 +2,8 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { runSwap, sweepArrivals } from "../src/social/trading-post.js";
 import { HttpError } from "../src/http.js";
-import { COOLDOWN_MS, LISTING_CAP, importPlan, tradable } from "../../../src/assets/js/engine/trading-post.js";
+import { COOLDOWN_MS, LISTING_CAP, creditOf, importPlan, tradable } from "../../../src/assets/js/engine/trading-post.js";
+import { dropCoinsOn, REWARDS } from "../../../src/assets/js/engine/depot.js";
 import { ACHIEVEMENT_IDS } from "../../../src/assets/js/engine/achievement-ids.js";
 import { call, clearAll, signIn } from "./social-helpers.js";
 
@@ -127,12 +128,13 @@ describe("the one import", () => {
     await start(a, { earned: dailies(3) });
     expect(await coins(a)).toBe(30);
     const r = await (await call("POST", "/trade/earn", a.h, { earned: [`daily:${day(0)}`, `daily:${day(0)}`, `daily:${day(1)}`, `daily:${day(6)}`, "daily:2099-01-01"], drops: { [day(0)]: { n: 12 }, [day(1)]: { n: 99 } } })).json<any>();
-    // Today's daily (10) and today's drop (12). daily:yesterday was imported; six days ago is before the import.
-    expect(r.credited).toBe(22);
-    expect(r.coins).toBe(52);
+    // Today's daily (10) and today's drop, as the table counts it. daily:yesterday was imported; six days ago is before the import.
+    const all = 10 + (dropCoinsOn(day(0), 12) as number);
+    expect(r.credited).toBe(all);
+    expect(r.coins).toBe(30 + all);
     const twice = await (await call("POST", "/trade/earn", a.h, { earned: [`daily:${day(0)}`], drops: { [day(0)]: { n: 12 } } })).json<any>();
     expect(twice.credited).toBe(0);
-    expect(twice.coins).toBe(52);
+    expect(twice.coins).toBe(30 + all);
   });
 
   it("a day's drop is the larger of those reported, topped up once (release 243)", async () => {
@@ -141,16 +143,39 @@ describe("the one import", () => {
     expect(await coins(a)).toBe(30);
     // Device B's 7 reaches the service first, then device A's 20 for the same day.
     const b = await (await call("POST", "/trade/earn", a.h, { drops: { [day(0)]: { n: 7 } } })).json<any>();
-    expect(b.credited).toBe(7);
+    const small = dropCoinsOn(day(0), 7) as number, big = dropCoinsOn(day(0), 20) as number;
+    expect(b.credited).toBe(small);
     const up = await (await call("POST", "/trade/earn", a.h, { drops: { [day(0)]: { n: 20 } } })).json<any>();
-    expect(up.credited).toBe(13);
-    expect(up.coins).toBe(50);
+    expect(up.credited).toBe(big - small);
+    expect(up.coins).toBe(30 + big);
     // Reported again, or smaller, it changes nothing; past the largest drop it is refused.
     for (const n of [20, 7, 900]) {
       const again = await (await call("POST", "/trade/earn", a.h, { drops: { [day(0)]: { n } } })).json<any>();
       expect(again.credited).toBe(0);
-      expect(again.coins).toBe(50);
+      expect(again.coins).toBe(30 + big);
     }
+  });
+
+  it("from December 28, 2026 every drop is 15, whatever is reported; an older one keeps its own", () => {
+    const of = (d: string, n: unknown) => creditOf("drop", d, { nowMs: Date.UTC(2027, 0, 5), coins: n })?.coins;
+    expect([of("2026-12-27", 23), of("2026-12-28", 23), of("2027-01-04", 5), of("2027-01-04", 900), of("2027-01-04", undefined)]).toEqual([23, 15, 15, undefined, undefined]);
+  });
+
+  it("the first run finished pays 50, once, whenever it is reported", async () => {
+    const a = await signIn();
+    await start(a, { earned: dailies(3) });
+    for (const credited of [REWARDS.first, 0]) expect((await (await call("POST", "/trade/earn", a.h, { earned: ["first:run", "first:run", "first:two"] })).json<any>()).credited).toBe(credited);
+    expect(await coins(a)).toBe(80);
+    const b = await signIn();
+    expect((await start(b, { earned: ["first:run"] })).coins).toBe(50);
+    expect((await (await call("POST", "/trade/earn", b.h, { earned: ["first:run"] })).json<any>()).credited).toBe(0);
+  });
+
+  it("a year's mission is credited while a person's own year may still run", () => {
+    const at = Date.UTC(2027, 5, 1);
+    expect(creditOf("mission", "annual:2026", { from: "2027-05-01", nowMs: at })?.coins).toBe(1000);
+    expect(creditOf("mission", "annual:2026", { from: "2028-01-01", nowMs: Date.UTC(2028, 0, 2) })).toBeNull();
+    expect(creditOf("mission", "annual:2028", { nowMs: at })).toBeNull();
   });
 
   it("a purchase is checked: on sale, the coins there, bought once", async () => {

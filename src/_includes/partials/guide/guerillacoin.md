@@ -1,16 +1,16 @@
 ## GuerillaCoin
 
-Missions, campaigns, achievements, [Service](/guide/service/) milestones,{% if site.accounts.enabled %} live races,{% endif %} and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and nothing on the site costs money. They buy gear for your picture and {% if site.quarters.on %}things for your room{% else %}keyboards{% endif %} in the [Shop](/you/shop/), in You, and nothing they buy changes how the site works.
+Your first run, missions, campaigns, achievements, [Service](/guide/service/) milestones,{% if site.accounts.enabled %} live races,{% endif %} and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and nothing on the site costs money. They buy gear for your picture and {% if site.quarters.on %}things for your room{% else %}keyboards{% endif %} in the [Shop](/you/shop/), in You, and nothing they buy changes how the site works.
 
 ### How coins are earned
 
-A daily mission earns {{ rewards.daily | num }} coins, a weekly mission {{ rewards.weekly | num }}, a monthly mission {{ rewards.monthly | num }}, the year's mission {{ rewards.annual | num }}, and a week's campaign {{ rewards.campaign | num }} ([Missions](/guide/missions/) has them as a table). Each mission counts once. Each achievement earns {{ rewards.achievement | num }} coins, once, and the ones you earned before count too. Service milestones earn coins each week, as [Service](/guide/service/) tells.{% if site.accounts.enabled %} Each live race you finish earns {{ raceCoins.coins | num }} coins, for up to {{ raceCoins.dayMax | num }} races a day, whatever your place.{% endif %}
+The first run you finish earns {{ rewards.first | num }} coins, once, at any speed. If you had typed before this began, you are paid it too. A daily mission earns {{ rewards.daily | num }} coins, a weekly mission {{ rewards.weekly | num }}, a monthly mission {{ rewards.monthly | num }}, your year's mission {{ rewards.annual | num }}, and a week's campaign {{ rewards.campaign | num }} ([Missions](/guide/missions/) has them as a table). Each mission counts once. Each achievement earns {{ rewards.achievement | num }} coins, once, and the ones you earned before count too. Service milestones earn coins each week, as [Service](/guide/service/) tells.{% if site.accounts.enabled %} Each live race you finish earns {{ raceCoins.coins | num }} coins, for up to {{ raceCoins.dayMax | num }} races a day, whatever your place.{% endif %}
 
-{% guideChart "What each mission earns", [["A daily mission", rewards.daily], ["A weekly mission", rewards.weekly], ["A week's campaign", rewards.campaign], ["A monthly mission", rewards.monthly], ["The year's mission", rewards.annual]], "coins", "What you finish" %}
+{% guideChart "What each mission earns", [["A daily mission", rewards.daily], ["A weekly mission", rewards.weekly], ["A week's campaign", rewards.campaign], ["A monthly mission", rewards.monthly], ["Your year's mission", rewards.annual]], "coins", "What you finish" %}
 
 ### Coins from a supply drop
 
-Now and then after a good run, a crate on the results card holds some coins, at most once a day. [Supply drops](/guide/supply-drops/) tells what counts as a good run and how many coins a crate holds.
+Now and then after a good run, a crate on the results card holds {{ rewards.drop }} coins, at most once a day. [Supply drops](/guide/supply-drops/) tells what counts as a good run.
 
 ### How your coins are worked out
 

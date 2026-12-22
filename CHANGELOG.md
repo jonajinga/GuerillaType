@@ -632,6 +632,16 @@ G9 of plans/games.md.
 - A signed-out browser's day of joins is counted by network (`clientKey`), as every other limit is.
 - The privacy page and the guide's live duels article said a day and 30 days; both are kept. Comments that still said 30 days, a daily limit, or 10 and 25 words are put right, and the three settings that limit nothing are marked unused.
 
+## Release TBA (coins): how coins are earned (2026-12-22)
+
+- Number 18 of the build order for the Shop, the profile, Your items, Trades and keyboards; plans/coins.md has the table and the reasons. Every figure on the pages is read from the rewards table.
+- A campaign is any five of a week's seven daily missions, from the week of December 21, 2026. The Missions page says how many are done, and the week's dispatches no longer speak of seven days.
+- The first run finished pays 50 coins once (first:run in the ledger), paid to everyone who had typed before it, and the first results card says what the coins are for. The account service credits it once.
+- A supply drop is 15 coins, from December 28, 2026 in the ledger and in the service; an older one keeps its own.
+- The year's mission runs from a person's first day; 2026 counts from January 1 and runs on to that day in 2027.
+- Two feats ask for 100 days of practice in place of a 100-day streak. Nobody who has them loses them.
+- The mission log no longer counts live races as missions.
+
 ## Release TBA (shop-goods): the Shop with its goods in view (2026-12-22)
 
 - Number 10 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Shop no longer hides its shelves behind headings: each part draws every shelf with its first four items (six on a computer) and a button for the rest in place. The parts are You, Typing and Keyboards.

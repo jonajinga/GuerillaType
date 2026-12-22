@@ -23,7 +23,7 @@
         (banked) survive the cap on runs; a false or future id earns
         nothing; the fold across devices is a union, idempotent and
         commutative.
-     D. Supply drops: the same run always gives the same coins, 5 to 25;
+     D. Supply drops: 15 coins each, and an older one keeps its own;
         at most one a day; only for a good run (a personal best, or the
         usual speed at 96% or better, 100 characters or more); never for
         a flagged or short run.
@@ -225,13 +225,27 @@ function practice(days = 21, { wpm = 60, acc = 97, today = true } = {}) {
 const P = practice();
 const done = D.missionIdsDone(P, NOW);
 const L = D.ledgerOf(P, NOW);
-const want = [...done].reduce((a, id) => a + D.REWARDS[id.split(":")[0]], 0);
-chk(done.size > 5 && L.earnedTotal === want && L.balance === want, `earned is the reward of each mission done, once (${done.size} done, ${want})`, `${L.earnedTotal} ${want}`);
+const want = [...done].reduce((a, id) => a + D.REWARDS[id.split(":")[0]], 0) + D.REWARDS.first;
+chk(done.size > 5 && L.earnedTotal === want && L.balance === want, `earned is the reward of each mission done, and of the first run, once (${done.size} done, ${want})`, `${L.earnedTotal} ${want}`);
 const direct = new Set();
 const idx = M.indexProfile(P);
 for (const d of Object.keys(P.daily)) if (M.progressOf(M.missionOf({ kind: "daily", key: d, id: `daily:${d}`, from: d, to: d }), idx, d === dayStr(NOW) ? NOW : null).done) direct.add(`daily:${d}`);
 chk([...direct].every((id) => done.has(id)) && [...done].filter((id) => id.startsWith("daily:")).length === direct.size, "the daily missions done are the ones engine/missions.js counts");
 chk(L.earned.every((e) => e.coins === D.REWARDS[e.kind]) && new Set(L.earned.map((e) => e.id)).size === L.earned.length, "each id once, at the table's reward");
+/* The first run a person finishes, at any speed: 50, once. */
+{
+  const one = (o = {}) => D.ledgerOf({ daily: { [dayStr(NOW)]: { sessions: 1, timeMs: 15000, chars: 40, ...o } }, sessions: [], achievements: [] }, NOW).earned.filter((e) => e.kind === "first");
+  chk(D.REWARDS.first === 50 && one().length === 1 && one()[0].coins === 50 && one()[0].id === D.FIRST_RUN && D.PRICES.standard <= D.REWARDS.first, "the first run finished pays 50, enough for a Standard thing");
+  chk(!one({ short: 1 }).length && !one({ sessions: 0, games: 3 }).length && !D.ledgerOf({}, NOW).earned.length, "a run too short to count, a day of games alone, and no run at all pay no such coins");
+  const e = D.coinsEarned(D.ledgerOf({}, NOW), D.ledgerOf({ daily: { [dayStr(NOW)]: { sessions: 1, timeMs: 15000, chars: 40 } }, achievements: ["first"] }, NOW));
+  chk(e && e.n >= 50 && /for your first run/.test(e.reason), "the card's reason names the first run", JSON.stringify(e));
+}
+/* A hundred days of practice, not in a row. */
+{
+  const gaps = (n) => Object.fromEntries(Array.from({ length: n }, (_, k) => [new Date(Date.UTC(2026, 0, 1 + k * 3)).toISOString().slice(0, 10), { sessions: 1 }]));
+  const has = (p) => D.featsEarned(p).filter((id) => /flare|streak/.test(id)).length;
+  chk(has({ daily: gaps(100) }) === 2 && has({ daily: gaps(99) }) === 0 && has({ achievements: ["streak-100"] }) === 2 && has({ lifetime: { streakDays: 100 } }) === 2, "100 days of practice earn the frame and the keyboard, in a row or not, and a streak of 100 kept from before still does");
+}
 const item = D.catalogNow(NOW)[0];
 const b1 = D.buy(P, item.id, NOW);
 const b2 = D.buy(b1.profile, item.id, NOW);
@@ -464,10 +478,8 @@ const today = dayStr(NOW);
 const run = { id: "sx", at: new Date(2026, 10, 23, 16).toISOString(), mode: "time", wpm: 90, acc: 98, chars: 300 };
 const withRun = { ...P, sessions: [run, ...P.sessions] };
 const d1 = D.dropFor(withRun, run, {}), d2 = D.dropFor(withRun, run, {});
-chk(d1 && d2 && d1.n === d2.n && d1.day === today && d1.n >= 5 && d1.n <= 25, "the same run always brings the same coins, 5 to 25", JSON.stringify(d1));
-const ns = new Set();
-for (let k = 0; k < 400; k++) ns.add(D.dropCoins({ ...run, at: new Date(Date.UTC(2026, 10, 23, 0, k)).toISOString() }));
-chk([...ns].every((n) => n >= 5 && n <= 25) && ns.size >= 15, `drops spread over 5 to 25 (${ns.size} amounts in 400 runs)`);
+chk(d1 && d2 && d1.n === d2.n && d1.day === today && d1.n === D.DROP_COINS && D.DROP_COINS === 15, "a drop brings 15 coins, whatever the run", JSON.stringify(d1));
+chk(D.dropCoinsOn("2026-12-27", 23) === 23 && D.dropCoinsOn(D.DROP_EVEN_FROM, 23) === 15 && D.dropCoinsOn(D.DROP_EVEN_FROM, 5) === 15 && D.dropCoinsOn("2026-12-27", 26) === null && D.dropCoinsOn(D.DROP_EVEN_FROM, 4) === null, "a drop found before December 28, 2026 keeps its own coins, 5 to 25; one after it is 15 whatever is kept");
 const after = D.withDrop(withRun, d1);
 const run2 = { ...run, id: "sy", at: new Date(2026, 10, 23, 17).toISOString() };
 chk(after && D.dropFor({ ...after, sessions: [run2, ...after.sessions] }, run2, { newBest: true }) === null && D.withDrop(after, d1) === null, "at most one drop a day");
@@ -515,7 +527,8 @@ chk(money.every((s) => /never (sold|bought)|is ever sold for money/i.test(s)), "
 chk(!/\b(pay|payment|purchase with|price in dollars|\$\d)/i.test(words.join(" ").replace(/What each mission pays/g, "").replace(/\bPay book\b/g, "").replace(/\]\([^)]*\)/g, "]")), "no other word of payment (the page's name, Pay book, is the one exception, and the address a link goes to is not a word)");
 chk(!/\bsession\b/i.test(words.slice(0, 3 + guideParts.length).join(" ")), "test or run, never session");
 const helpDepot = read("src/you-depot.njk");
-chk(/\["Earning", "A daily mission 10, a weekly 50, a monthly 200, the year's 1,000, a week's campaign 100, and an achievement 10\. Each counts once\./.test(helpDepot), "the Shop's help names the rewards the ledger pays");
+const help = helpDepot.slice(helpDepot.indexOf('["Earning"'), helpDepot.indexOf('["Supply drops"'));
+chk(["first", "daily", "weekly", "monthly", "annual", "campaign", "achievement"].every((k) => help.includes(`rewards.${k}`)) && /raceCoins\.coins if site\.accounts\.enabled/.test(help) && help.includes("service.milestoneCoins") && !/\d/.test(help) && /holds " ~ rewards\.drop ~ " coins/.test(helpDepot), "the Shop's help names every reward the ledger pays, each from its table");
 chk(/96% accuracy or better, of at least 20 words/.test(helpDepot) && D.DROP_ACC === 96 && D.DROP_CHARS === 100, "the help's good run is the engine's");
 
 /* ------------------------------------------------------------ build */
@@ -659,7 +672,7 @@ if (B && built) {
     const at = () => p.evaluate(() => { const t = (s) => { const e = document.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { news: t("[data-depot-new]"), none: t("[data-depot-none]"), heads: [...document.querySelectorAll("[data-depot-panel]:not([hidden]) .depot-sec__title")].map((h) => h.firstChild.textContent.trim()), more: document.querySelectorAll(".depot-item__price + .depot-item__short").length, priced: document.querySelectorAll(".depot-item__price").length }; });
     await set("x.sessions = []; x.daily = {}; x.achievements = []; x.depot = {}; x.service = {}; x.lifetime = {};");
     const n0 = await at();
-    chk(/^Coins come from typing: missions, achievements, and supply drops\. The first things here cost 50\. ?Type a test$/.test(n0.news) && !n0.none && n0.heads[0] !== "Within your coins" && n0.priced > 0 && n0.more === n0.priced, "a newcomer sees how coins come, the way to a test, and goods in view with what each still takes", JSON.stringify(n0));
+    chk(/^Coins come from typing\. Your first run brings 50, and the first things here cost 50\. ?Type a test$/.test(n0.news) && !n0.none && n0.heads[0] !== "Within your coins" && n0.priced > 0 && n0.more === n0.priced, "a newcomer sees how coins come, the way to a test, and goods in view with what each still takes", JSON.stringify(n0));
     await shot(p, "depot-newcomer-390-light");
     await set("const at = new Date(Date.now() - 864e5).toISOString(); x.depot = { bought: Object.fromEntries(d.ITEMS.filter((i) => d.forSale(i)).map((i) => [i.id, { at, price: d.priceOf(i) }])), trades: { tr0000: { at: '2026-11-01T00:00:00Z', in: [], out: [], coins: 100000 } } };");
     const all = await at();
@@ -782,7 +795,7 @@ if (B && built) {
         chk(kb.bench === "Build your keyboard|Free|/keyboard/|true", "the Keyboards part ends with one row, Build your keyboard, that opens the workbench, a 44 px target (D25, item 1)", kb.bench);
         chk(kb.shown && kb.heads.join("|") === "Within your coins|Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Mats|Earned, never sold" && kb.cards === 49 && kb.art === 49 && kb.prices, "Keyboards holds ten shelves, 46 keyboards on sale and three that are earned, each drawn, each with its price beside the coin", JSON.stringify(kb));
         /* Release K8: three Unique keyboards at 400, and three things earned, never sold, each with how to earn it and no Buy. */
-        chk(kb.unique.join() === "400,400,400" && kb.earnedPrice === 0 && kb.later.join("|") === "Keyboard, the hundred-day board: Earned with a 100-day streak|Keycaps, gold: Earned by clearing every lesson of the course|Lights, afterglow: Earned with a spotless run at 80 wpm", "three Unique keyboards are 400 GuerillaCoin, and the three earned things have no Buy and say how they are earned", JSON.stringify([kb.uniqueBuys, kb.earnedBuy, kb.later]));
+        chk(kb.unique.join() === "400,400,400" && kb.earnedPrice === 0 && kb.later.join("|") === "Keyboard, the hundred-day board: Earned with 100 days of practice|Keycaps, gold: Earned by clearing every lesson of the course|Lights, afterglow: Earned with a spotless run at 80 wpm", "three Unique keyboards are 400 GuerillaCoin, and the three earned things have no Buy and say how they are earned", JSON.stringify([kb.uniqueBuys, kb.earnedBuy, kb.later]));
         /* Keyboards made with partners (release 307, WQ8): with accounts, the list is read when the page loads and a shelf of its own appears, the maker's name only on the keyboard's own sheet; with accounts off, nothing is asked and nothing shows. Only the made-up maker of art/keyboards/partners is used. */
         {
           const fx = JSON.parse(readFileSync(join(ROOT, "art/keyboards/partners/example-keyworks-basecamp.json"), "utf8"));

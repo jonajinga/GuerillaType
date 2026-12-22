@@ -30,6 +30,7 @@
    Pure: no DOM, no storage. scripts/check-books.mjs tests it in node. */
 
 import { ledgerOf, depotOf, itemById, bankedAt, cleanTrade, paidOf } from "./depot.js";
+import { indexProfile, firstDayOf, yearPeriod } from "./missions.js";
 import { quartersShown } from "../util/quarters-switch.js";
 import { purchasesQ, salesQ, priceOfKey, thingById, kindById, styleById, frameById, PREFIX as Q } from "./quarters.js";
 import { weeksOf, weekOf, weekStart, totalsOf, milestonesOf, weekCoins, nextMilestone, parseServiceId, MILESTONE_POINTS, MILESTONE_COINS, WEEK_COIN_CAP, MILESTONES_A_WEEK } from "./service.js";
@@ -91,13 +92,14 @@ function anyName(id) {
 const the = (name) => (name ? `the ${name}` : "an item");
 const listOf = (xs) => (xs.length <= 2 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}`);
 
-/* When a mission's period ends, as ISO (local time), or now if it runs on. */
-function periodEnd(kind, key, now) {
+/* When a mission's period ends, as ISO (local time), or now if it runs
+   on. `first` is the person's first day, for their year. */
+function periodEnd(kind, key, now, first) {
   let end;
   if (kind === "daily") end = endOfDay(key);
   else if (kind === "weekly" || kind === "campaign") { const d = dayOf(key); end = endOfDay(localDayIso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6))); }
   else if (kind === "monthly") { const [y, m] = key.split("-").map(Number); end = endOfDay(localDayIso(new Date(y, m, 0))); }
-  else end = endOfDay(`${key}-12-31`);
+  else end = endOfDay(yearPeriod(key, first).to);
   return Date.parse(end) > +now ? new Date(now).toISOString() : end;
 }
 
@@ -137,7 +139,7 @@ export function payBook(profile, now = new Date(), { names = {}, modeName, accou
   const dep = depotOf(p);
   const runs = Array.isArray(p.sessions) ? p.sessions.filter((s) => s && typeof s.at === "string") : [];
   const runAt = new Map(runs.map((s) => [s.at, s]));
-  const out = [];
+  const out = [], first = firstDayOf(indexProfile(p));
   const push = (e) => out.push({ sub: "", href: "", run: "", ...e });
 
   for (const e of l.earned) {
@@ -145,6 +147,9 @@ export function payBook(profile, now = new Date(), { names = {}, modeName, accou
     if (e.kind === "achievement") {
       const id = e.id.slice(4);
       push({ key: e.id, kind: "achievement", at, coins: e.coins, what: `Achievement: ${names[id] || id.replace(/-/g, " ")}`, href: "/stats/#achievements" });
+    } else if (e.kind === "first") {
+      /* The first run finished, paid once: dated when it was counted. */
+      push({ key: e.id, kind: "mission", at, coins: e.coins, what: "Your first run", href: "/stats/" });
     } else if (e.kind === "race") {
       /* A live race finished (release 543), at the end of its day when
          it was banked later. */
@@ -160,7 +165,7 @@ export function payBook(profile, now = new Date(), { names = {}, modeName, accou
     } else {
       const key = e.id.slice(e.kind.length + 1);
       /* Likewise a mission is done inside its period. */
-      const endAt = periodEnd(e.kind, key, now);
+      const endAt = periodEnd(e.kind, key, now, first);
       const when = at && at <= endAt ? at : endAt;
       push({ key: e.id, kind: "mission", at: when, coins: e.coins, what: missionWhat(e.kind, key, when), href: "/you/missions/" });
     }
