@@ -91,10 +91,14 @@ function clone(se, dir) {
    them out (eleventy.config.js). */
 export function writeLibraryIndex() {
   const files = fs.readdirSync(BOOKS).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
+  /* Why a work later than the cutoff year may be here (`basis`) is
+     written by hand into the index, from records no edition holds, so it
+     is carried over (docs/data.md, scripts/check-later-books.mjs). */
+  const basis = new Map((fs.existsSync(INDEX) ? JSON.parse(fs.readFileSync(INDEX, "utf8")) : []).filter((b) => b.basis).map((b) => [b.slug, b.basis]));
   const index = files.map((s) => {
     const b = readBook(s);
     const f = bookFacts(b, bookMeta[s]);
-    return { slug: s, title: b.title, author: b.author, year: b.year, pubYear: f.pubYear, genre: f.genre, chapterCount: b.chapters.length, paragraphCount: b.chapters.reduce((n, c) => n + c.paragraphs.length, 0), charCount: b.chapters.reduce((n, c) => n + c.paragraphs.reduce((m, p) => m + p.text.length, 0), 0) };
+    return { slug: s, title: b.title, author: b.author, year: b.year, pubYear: f.pubYear, genre: f.genre, chapterCount: b.chapters.length, paragraphCount: b.chapters.reduce((n, c) => n + c.paragraphs.length, 0), charCount: b.chapters.reduce((n, c) => n + c.paragraphs.reduce((m, p) => m + p.text.length, 0), 0), ...(basis.has(s) ? { basis: basis.get(s) } : {}) };
   }).sort((a, b) => (a.author || "").localeCompare(b.author || "") || (a.title || "").localeCompare(b.title || ""));
   fs.writeFileSync(INDEX, JSON.stringify(index, null, 2));
   return index.length;

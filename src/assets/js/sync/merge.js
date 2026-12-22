@@ -1790,6 +1790,10 @@ function mergeGameStats(a, b) {
     if (x.bestCount != null || y.bestCount != null) e.bestCount = max(x.bestCount, y.bestCount);
     if (x.wins != null || y.wins != null) e.wins = max(x.wins, y.wins);
     if (x.bestAcc != null || y.bestAcc != null) e.bestAcc = max(x.bestAcc, y.bestAcc);
+    /* The highest pace won (games/pace.js). */
+    if (x.topPace != null || y.topPace != null) e.topPace = max(x.topPace, y.topPace);
+    /* And the rounds won at a hard pace. */
+    if (x.hardWins != null || y.hardWins != null) e.hardWins = max(x.hardWins, y.hardWins);
     const lp = laterStr(x.lastPlayedAt, y.lastPlayedAt);
     if (lp) e.lastPlayedAt = lp; else delete e.lastPlayedAt;
     byMode[m] = e;
@@ -1800,7 +1804,17 @@ function mergeGameStats(a, b) {
     highScore: max(a.highScore, b.highScore),
     bestStreak: max(a.bestStreak, b.bestStreak),
     byMode,
+    ...(a.fireworks || b.fireworks ? { fireworks: mergeFireworks(a.fireworks, b.fireworks) } : {}),
   };
+}
+/* Fireworks' shells and what counts toward them (games/
+   fireworks-rules.js, cleanCareer): a shell earned on either device is
+   earned, and so is a place or a pace played; the two counts take the
+   higher, so nothing is counted twice. */
+function mergeFireworks(a, b) {
+  const x = obj(a), y = obj(b);
+  const both = (k) => [...new Set([...(Array.isArray(x[k]) ? x[k] : []), ...(Array.isArray(y[k]) ? y[k] : [])])].sort((m, n) => (m < n ? -1 : m > n ? 1 : 0));
+  return { shells: both("shells"), clean: max(x.clean, y.clean), beat: max(x.beat, y.beat), places: both("places"), paces: both("paces") };
 }
 
 /* What a person would call "their profile": everything except this

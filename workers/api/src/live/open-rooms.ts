@@ -90,7 +90,7 @@ export async function openRaces(request: Request, env: Env, ctx: ExecutionContex
   const list = live.slice(0, OPEN_LIST);
   const pics = list.length ? await picturesFor(env, user.id, list.map((r) => r.handle)) : new Map<string, string | null>();
   const races = list.map(({ i: _i, ...r }) => ({ ...r, pic: pics.get(r.handle) ?? null }));
-  return withRanks(json({ races }, request, env, { headers: NO_STORE }), env);
+  return withRanks(json({ races }, request, env, { headers: NO_STORE }), env, true);
 }
 
 async function makerOf(env: Env, rawCode: string, userId: string): Promise<string> {

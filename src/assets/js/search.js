@@ -50,7 +50,7 @@
    setting's name or value offers to change it there. Those results
    are rows like the rest, saying what Enter will do; the module and
    its index arrive the first time the dialog opens. */
-import { pageEntry, makeIndex, readFiles, readTitles, textEntries, titleEntries, answer, weak, WEAK, KINDS, low, stem } from "./search-core.js";
+import { pageEntry, pagesOf, makeIndex, readFiles, readTitles, textEntries, titleEntries, answer, weak, WEAK, KINDS, low, stem } from "./search-core.js";
 import { getActive } from "./profiles.js";
 import { icon } from "./util/icons.js";
 import { dataUrl, dataBase } from "./engine/data-url.js";
@@ -83,8 +83,7 @@ function loadPages() {
   pagesAsking = fetch("/data/search-pages.json")
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
-      const pages = d && Array.isArray(d.pages) ? d.pages : [];
-      pageList = pages.filter((p) => p && p.title && p.url);
+      pageList = pagesOf(d);
       synonyms = d && Array.isArray(d.synonyms) ? d.synonyms.filter((s) => Array.isArray(s) && s[0] && s[1]) : [];
       pageIdx = null;
       lessonTitles = null;

@@ -564,5 +564,15 @@
   "duel-typed-10",
   "duel-typed-50",
   "duel-typed-100"
+ ],
+ "2026-12-22, fireworks": [
+  "fireworks-shells-4",
+  "fireworks-shells-12",
+  "fireworks-all-modes"
+ ],
+ "2026-12-22, keep the fire": [
+  "fire-dawn",
+  "fire-dawn-10",
+  "fire-all-modes"
  ]
 }

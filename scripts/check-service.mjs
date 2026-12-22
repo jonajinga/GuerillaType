@@ -568,7 +568,7 @@ if (B && built) {
       await sleep(200);
       const s = await state(p);
       chk(s.place.startsWith("Today: 640 service points, 3rd of 41. This week: 5,400 service points."), "with your day from the service, the card's first sentence is Today's", s.place);
-      const me = await p.evaluate(() => { const tr = document.querySelector("#svc-rows tr.is-me"); return tr ? { n: document.querySelectorAll("#svc-rows tr.is-me").length, cur: tr.getAttribute("aria-current"), who: tr.querySelector("td.lb__who").textContent.trim(), you: !!tr.querySelector(".lb__who .lb__you") } : null; });
+      const me = await p.evaluate(() => { const tr = document.querySelector("#svc-rows tr.is-me"); const who = tr && tr.querySelector("td.lb__who").cloneNode(true); if (who) who.querySelectorAll(".svc__sub").forEach((x) => x.remove()); /* the time typed, under the name on a phone */ return tr ? { n: document.querySelectorAll("#svc-rows tr.is-me").length, cur: tr.getAttribute("aria-current"), who: who.textContent.trim(), you: !!tr.querySelector(".lb__who .lb__you") } : null; });
       chk(me && me.n === 1 && me.cur === "true" && me.you && /\(you\)$/.test(me.who) && me.who.startsWith("SwiftWren"), "your row is marked: is-me, aria-current, and (you) after your name", JSON.stringify(me));
       await ctx.close();
     }

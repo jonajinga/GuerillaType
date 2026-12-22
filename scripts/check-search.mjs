@@ -791,13 +791,19 @@ console.log("\nM. forgiving");
     ["caret", "(rows) => rows.slice(0, 3).some((x) => /^Cursor/.test(x.title))", (r) => top3(r).some((t) => /^Cursor/.test(t)), "a result starting Cursor among the first three" + (cursorHere ? "" : " (this build's commands name no Cursor setting)")],
     ["dashboard", "(rows) => rows.slice(0, 3).some((x) => /^(Your )?stats$/i.test(x.title))", (r) => top3(r).some((t) => /^(Your )?stats$/i.test(t)), "Stats among the first three"],
     ["carol christmas", "(rows) => rows.slice(0, 3).some((x) => x.title === 'A Christmas Carol')", (r) => top3(r).includes("A Christmas Carol"), "A Christmas Carol among the first three"],
+    /* What a newcomer asks (src/_data/searchAsks.js), each with its page
+       first; and a page's own name puts that page above a setting. */
+    ...[["learn to type", "Lessons"], ["how to type", "Lessons"], ["typing lessons", "Lessons"], ["typing games", "All games"], ["is it free", "Free"], ["what is wpm", "Words the site uses"], ["games", "All games"], ["lessons", "Lessons"], ["settings", "Settings"]]
+      .map(([q, title]) => [q, `(rows) => rows.length && rows[0].title === ${JSON.stringify(title)}`, (r) => top3(r)[0] === title, `${title} first`]),
+    /* A question's small words are left out when the whole finds nothing. */
+    ["what is a pangram", "(rows) => rows.slice(0, 3).some((x) => /Pangram/.test(x.title))", (r) => top3(r).some((t) => /Pangram/.test(t)), "a pangram among the first three"],
     ["home row", "(rows) => rows.some((x) => /^(Lesson|Drill)/.test(x.sub))", (r) => r.rows.some((x) => /^(Lesson|Drill)/.test(x.sub)), "a lesson or a drill"],
   ];
   for (const [q, want, ok, label] of CASES) {
     const r = await find(q, want);
     chk(ok(r) && !r.note, `M. "${q}" finds ${label}, with no note`, JSON.stringify({ top: top3(r), sub: r.rows.slice(0, 3).map((x) => x.sub), note: r.note }));
   }
-  for (const [q, title, fixedTo] of [["chirstmas carol", "A Christmas Carol", "christmas carol"], ["setings", "Settings", "settings"]]) {
+  for (const [q, title, fixedTo] of [["chirstmas carol", "A Christmas Carol", "christmas carol"], ["setings", "Settings", "settings"], ["frankenstien", "Frankenstein", "frankenstein"]]) {
     const r = await find(q, `(rows, note) => !!note && rows.slice(0, 3).some((x) => x.title === ${JSON.stringify(title)})`);
     await p.waitForFunction(() => { const n = document.querySelector("#site-search .site-search__note"); return !n.hidden && document.querySelector("#site-search [role=status]").textContent === n.textContent; }, null, { timeout: 4000 }).catch(() => {});
     r.status = (await read()).status;
@@ -934,6 +940,12 @@ const pagesFile = searchData.pages;
   else chk(!pagesFile.some((x) => x.url === "/you/room/" || /^your room$/i.test(x.title || "")) && !syn("quarters", "room") && !syn("your quarters", "your room"), "O. with Your room put away, the search lists no room and has no word for one");
   const tr = at("/you/trades/");
   chk(!tr.url || (tr.title === "Trades" && /trading post/.test(words(tr)) && /\btrade\b/.test(words(tr))), "O. Trades, where the build has it, is found by Trading Post and trade", words(tr).slice(0, 80));
+  {
+    const asks = searchData.asks || {}, urls = new Set(searchData.pages.map((p) => p.url));
+    const lost = Object.keys(asks).filter((u) => !urls.has(u)), all = Object.values(asks).flat();
+    const twice = all.filter((a, i) => all.indexOf(a) !== i), shape = all.filter((a) => a !== a.toLowerCase().trim() || /[?!.,]/.test(a));
+    chk(all.length > 20 && !lost.length && !twice.length && !shape.length, "O. every phrase a newcomer types leads to one page, which is in the index", JSON.stringify({ lost, twice, shape }));
+  }
   chk(syn("supply depot", "shop") && syn("depot", "shop") && syn("store", "shop") && syn("cache", "items") && syn("your cache", "your items") && syn("inventory", "your items") && (!QUARTERS_SHOWN || (syn("quarters", "room") && syn("your quarters", "your room"))), "O. the table of other words has the old names of Shop and Your items, and of Your room while it is shown");
   chk(pagesFile.every((x) => !/^\/you\/(depot|cache|quarters|trading-post)\//.test(x.url)), "O. no search entry opens an old address");
 }

@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-golf", "phone", "The Typing Golf start screen on a phone: a Games link, the title with a pin button and an information button, two mode tabs named Short course and Long course with Short course chosen, and a wide Start button.", "The Typing Golf start screen on a phone." %}
+{% guideShot "game-golf", "phone", "The Typing Golf start screen on a phone: a Games link, the title with a pin button and an information button, three mode tabs named Short, Long, and Daily with Short chosen, and a wide Start button.", "The Typing Golf start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-golf", "computer", "The Typing Golf start screen on a computer: a Games link, the title with a pin button and an information button, two mode tabs named Short course and Long course with Short course chosen, and a wide Start button.", "The Typing Golf start screen on a computer." %}
+{% guideShot "game-golf", "computer", "The Typing Golf start screen on a computer: a Games link, the title with a pin button and an information button, three mode tabs named Short, Long, and Daily with Short chosen, and a wide Start button.", "The Typing Golf start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -19,7 +19,7 @@ Every right key is a stroke, and so is every Backspace. Type a hole without a mi
 
 ### How a round of Typing Golf begins and ends
 
-Choose a course and press **Start**. There is no clock. A hole ends on its last character, with nothing to press after it, and its result shows for a moment before the next hole begins. After the ninth hole a scorecard shows each hole's par, your strokes, and the result, with the totals. Pause, then **End round**, ends the round early.
+Choose a course and press **Start**. There is no clock. A hole ends on its last character, with nothing to press after it, and its result shows for a moment before the next hole begins. After the ninth hole a scorecard shows each hole's par, your strokes, and the result, with the totals. On it, E is even with par and +1 is one stroke over. Pause, then **End round**, ends the round early.
 
 ### How Typing Golf is scored
 
@@ -34,6 +34,16 @@ A hole scores 3 points at par, 2 at one over (a bogey), 1 at two over (a double 
 {% for g in games %}{% if g.id == "golf" %}{% for m in g.modes %}| {{ m.label }} | {{ m.line }} |
 {% endfor %}{% endif %}{% endfor %}
 
+### The daily course of Typing Golf
+
+The daily course is nine proverbs chosen by the date, the same for everyone. It changes at midnight UTC. Its last screen says how far over par you were.
+
+Only the first round of a day that you play to its ninth hole on a device counts toward your best. After it, **Play again** plays the same nine holes for practice, and the round counts toward no best.
+
+{% if site.accounts.enabled %}
+Signed in, the day's course has a [board](/guide/game-boards/) of its own, and an account has one round a day for it: the first one you start. If you are in a [camp](/camps/), a card under the buttons shows how each member did today, the fewest strokes first. Each person plays when they like. A member whose round is not on the board shows as "No card yet". To stay off the card, turn off [Post my runs to the boards](/you/account/#post-runs) before you play.
+{% endif %}
+
 ### The keys in Typing Golf
 
 {% guideTabs "Device" %}
@@ -47,4 +57,4 @@ Type on your keyboard. <kbd>Backspace</kbd> takes back one character for one str
 
 ### What Typing Golf saves and counts
 
-Each course keeps your highest score on it as its personal best. The texts are in English, whatever your word list. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or measured speed, and it counts toward missions that ask for rounds of Typing Golf.
+Each of the three courses keeps your highest score on it as its personal best. The texts are in English, whatever your word list. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or measured speed, and it counts toward missions that ask for rounds of Typing Golf.

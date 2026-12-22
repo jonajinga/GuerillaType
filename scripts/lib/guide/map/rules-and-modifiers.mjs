@@ -66,9 +66,9 @@ export default {
       },
       {
         slug: "word-modifiers", title: "Word modifiers",
-        summary: "The modifiers that change the words of a test, with the letter held back, mixed languages, generated words, poems and Wikipedia.",
-        asks: ["backward words", "random capitals", "more punctuation", "morse code test", "binary typing", "mixed languages", "type poems in a test", "letter held back"],
-        covers: ["modifier:backward", "modifier:randomCaps", "modifier:capitals", "modifier:morePunct", "modifier:moreNumbers", "modifier:madeUp", "modifier:growing", "modifier:shrinking", "modifier:noLetter", "modifier:mixed", "modifier:allCaps", "modifier:altCase", "modifier:plain", "modifier:doubled", "modifier:rot13", "modifier:morse", "modifier:commonFirst", "modifier:weakKeys", "modifier:randomLetters", "modifier:symbols", "modifier:randomChars", "modifier:binary", "modifier:hex", "modifier:ipv4", "modifier:ipv6", "modifier:arrows", "modifier:poems", "modifier:wiki", "setting:pref-modLetter", "setting:pref-modList1", "setting:pref-modList2", "setting:pref-modList3", "setting:pref-modList4"],
+        summary: "The modifiers that change the words of a test, with the letter held back, generated words, poems and Wikipedia.",
+        asks: ["backward words", "random capitals", "more punctuation", "morse code test", "binary typing", "type poems in a test", "letter held back"],
+        covers: ["modifier:backward", "modifier:randomCaps", "modifier:capitals", "modifier:morePunct", "modifier:moreNumbers", "modifier:madeUp", "modifier:growing", "modifier:shrinking", "modifier:noLetter", "modifier:allCaps", "modifier:altCase", "modifier:plain", "modifier:doubled", "modifier:rot13", "modifier:morse", "modifier:commonFirst", "modifier:weakKeys", "modifier:randomLetters", "modifier:symbols", "modifier:randomChars", "modifier:binary", "modifier:hex", "modifier:ipv4", "modifier:ipv6", "modifier:arrows", "modifier:poems", "modifier:wiki", "setting:pref-modLetter"],
         also: ["test-modifiers", "view-modifiers", "layout-modifiers", "runs-that-set-no-best"],
         open: [{ label: "Open Settings, Modifiers", href: "/settings/typing-test/#modifiers" }],
       },

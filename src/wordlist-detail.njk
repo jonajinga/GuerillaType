@@ -19,17 +19,31 @@ eleventyComputed:
   <h1 class="page-title__heading">{{ list.name }}</h1>
   <div class="page-title__actions"><a class="info-btn" href="/guide/word-lists/" aria-label="About this list" aria-haspopup="dialog" data-opens="wordlist-about" data-tip="About this list">{% inlineSvg "info" %}</a></div>
   <div class="wordlist-detail__meta">
-    <p><span id="wordlist-size">{{ list.count | num }}</span> words · {{ list.flavor }}</p>
+    <p><span id="wordlist-size">{{ (list.versions[0].top if list.versions and list.versions[0].top else list.count) | num }}</span> words{% if not list.theme %} · {{ list.flavor }}{% endif %}</p>
+    {%- if list.keyboard or list.versions and list.versions.length > 1 %}
+    <p id="wordlist-keyboard"{% if not list.keyboard %} hidden{% endif %}>You need a keyboard set to <span id="wordlist-keyboard-name">{{ list.keyboard }}</span>, on your device or with <a href="/settings/keyboard/#pref-layoutEmulate">Emulate this layout</a>.</p>
+    {%- endif %}
   </div>
   <div class="wordlist-detail__actions">
-    <a class="btn btn--primary" id="wordlist-practice" href="{{ list.practiceUrl }}">Practice this list</a>
+    <a class="btn btn--primary" id="wordlist-practice" href="{{ list.practiceUrl }}{% if list.versions and list.versions[0].top %}-top{% endif %}">Practice this list</a>
   </div>
   {#- One page for a theme, whatever its languages (plans/word-lists.md,
       5.7): the words below are the chosen language's, kept for the next
       theme and for Find a list (pages/wordlist-page.js). -#}
+  {#- A deep theme (over 1,000 entries) opens on its best known; All of it
+      is read when it is asked for (release 615). -#}
+  {%- set deep = [] %}{% for v in list.versions or [] %}{% if v.top %}{% set deep = (deep.push(v), deep) %}{% endif %}{% endfor %}
+  {%- if deep.length %}
+  <label class="wordlist-detail__lang lc-field" id="wordlist-depth-row">
+    <span class="visually-hidden">Words</span>
+    <select class="lib-select" id="wordlist-depth" autocomplete="off">
+      <option value="top">Best known words</option><option value="all">All words</option>
+    </select>
+  </label>
+  {%- endif %}
   {%- if list.versions and list.versions.length > 1 %}
   <label class="wordlist-detail__lang lc-field">
-    <span class="lc-field__label">Language</span>
+    <span class="visually-hidden">Language</span>
     <select class="lib-select" id="wordlist-lang" autocomplete="off">
       {%- for v in list.versions %}<option value="{{ v.code }}">{{ v.name }}</option>{% endfor %}
     </select>
@@ -65,12 +79,12 @@ eleventyComputed:
   {% set src = list.source %}
   {% if src %}<p class="wordlist-detail__source"><span class="wordlist-detail__term">Source:</span>
   {%- if src.type == "tatoeba" %} sentences by {{ src.attribution }}, <a href="{{ src.homeUrl }}" rel="noopener">tatoeba.org</a> ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl or src.licenceUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType counted, filtered and ranked the words; no sentence is reproduced.
-  {%- elif src.type == "wordfreq" %} <a href="{{ src.homeUrl }}" rel="noopener">wordfreq</a> by {{ src.attribution }} ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>, which draws on {{ src.includes }}. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
+  {%- elif src.type == "wordfreq" %} <a href="{{ src.homeUrl }}" rel="noopener">wordfreq</a> by {{ src.attribution }} ({{ src.said }}), licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>, which draws on {{ src.includes }}. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
   {%- elif src.type == "frequencywords" %} <a href="{{ src.homeUrl }}" rel="noopener">FrequencyWords</a> by {{ src.attribution }} ({{ src.name }}), counted from {{ src.includes }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
   {%- elif src.type == "wikipedia" %} most of the words are from Wikipedia's <a href="{{ src.url }}" rel="noopener">Commonly misspelled English words</a>, by {{ src.attribution }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType chose the words and added some, and this list is shared under {{ src.licence }}.
   {%- elif src.type == "webster" %} the headwords of <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913), in the public domain, from the text of <a href="{{ src.homeUrl }}" rel="noopener">Project Gutenberg</a> (ebook #29765). GuerillaType kept the words that the library’s Standard Ebooks editions still print in lower case, so the dictionary’s 1913 spellings stay out, and those the word filter allows.
   {%- elif src.type == "every" %} the headwords of <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913), in the public domain, from the text of <a href="{{ src.homeUrl }}" rel="noopener">Project Gutenberg</a> (ebook #29765); the words of English 20k and 50k, ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a> by Robyn Speer, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>; and the words of English 1k to 10k, counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">tatoeba.org</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>. GuerillaType joined them, keeping a headword, or a plural or other form of any of the words, only when the library’s Standard Ebooks editions print it in lower case, and took out the words the word filter blocks. This list is shared under {{ src.licence }}.
-  {%- elif src.type == "wikidata" %} the names these items carry in <a href="{{ src.homeUrl }}" rel="noopener">Wikidata</a>, by {{ src.attribution }}, read on {{ src.retrieved | readableDate }} and dedicated to the public domain under <a href="{{ src.licenceTextUrl }}" rel="noopener">CC0 1.0</a>. GuerillaType kept the names that pass its checks and put them in order.
+  {%- elif src.type == "wikidata" %} the names these items carry in <a href="{{ src.homeUrl }}" rel="noopener">Wikidata</a>, by {{ src.attribution }}, read on {{ src.retrieved | readableDate }} and dedicated to the public domain under <a href="{{ src.licenceTextUrl }}" rel="noopener">CC0 1.0</a>. {% if src.also %}Common names of species it lacks are from the <a href="{{ src.also.homeUrl }}" rel="noopener">{{ src.also.fullName }}</a> (ITIS), read on {{ src.also.retrieved | readableDate }}, also CC0 1.0. {% endif %}GuerillaType kept the names that pass its checks and put them in order.
   {%- else %} <a href="{{ src.licenceUrl or src.url }}" rel="noopener">{{ src.name }}</a>, {{ src.licence }}. Filtered and ranked by GuerillaType.
   {%- endif %}{% if "BY-SA" in src.licence %} The list's file, <a href="/data/words/{{ list.id }}.json">{{ list.id }}.json</a>, carries the same license.{% endif %}</p>{% endif %}
   {#- A themed list (plans/word-lists.md, the owner's decision of
@@ -78,7 +92,7 @@ eleventyComputed:
       reader who finds a wrong or missing word reports it here. The form
       opens on Report a problem with this page filled in. -#}
   {%- if list.report %}
-  <p class="wordlist-detail__report"><a id="wordlist-report" href="/contact/?about=problem&amp;page={{ page.url }}">Report a word</a> that is wrong, missing or misspelled.</p>
+  <p class="wordlist-detail__report"><a id="wordlist-report" data-report href="/contact/?about=problem&amp;page={{ page.url }}">Report a word</a> that is wrong, missing or misspelled.</p>
   {%- endif %}
   {#- Favorite (release 614), kept with the poems' (engine/social.js): it
       puts the list at the head of Find a list and of /wordlists/. Here,
@@ -94,20 +108,35 @@ eleventyComputed:
     <label class="lib-search">
       {% inlineSvg "search" %}
       <span class="visually-hidden">Search the words</span>
-      <input type="search" id="wordlist-filter" placeholder="Search the words" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input type="search" id="wordlist-filter" placeholder="Search words" autocomplete="off" autocapitalize="off" spellcheck="false">
     </label>
     <p class="wordlist-detail__count" id="wordlist-count" aria-live="polite"></p>
+    {%- if list.report %}<a class="wordlist-detail__none" id="wordlist-none" data-report href="/contact/?about=problem&amp;page={{ page.url }}" hidden>Report a missing word</a>{% endif %}
   </div>
   {#- A word longer than a column takes two or three, so no word is split
       and the columns stay as narrow as they were. -#}
   {%- set wide = (list.lang or "") in ["zh", "ja", "ko"] or (list.lang or "").startsWith("zh") %}
   {%- set per = 1.1 if wide else 0.75 %}
-  <ul class="wordlist-detail__list" id="wordlist-words" translate="no"{% if list.lang %} lang="{{ list.lang }}"{% endif %}{% if list.dir %} dir="{{ list.dir }}"{% endif %}>
-    {% for w in list.words %}{% set span = ((w.length * per / 6.4) | round(0, "ceil")) %}<li class="wordlist-detail__word{% if span > 1 %} wordlist-detail__word--w{{ 3 if span > 3 else span }}{% endif %}">{{ w }}</li>{% endfor %}
+  {#- A theme of more than 240 names shows the first 240, and the rest at a
+      press or as soon as something is searched for (release 615), so the
+      page stays short enough to read. They are in the page all along. -#}
+  {%- set shownNow = list.versions[0].top or list.count if list.versions else 0 %}
+  <ul class="wordlist-detail__list" id="wordlist-words"{% if list.theme and shownNow > 240 %} data-folded{% endif %} translate="no"{% if list.lang %} lang="{{ list.lang }}"{% endif %}{% if list.dir %} dir="{{ list.dir }}"{% endif %}>
+    {% for w in (list.words | head(list.versions[0].top) if list.versions and list.versions[0].top else list.words) %}{% set span = ((w.length * per / 6.4) | round(0, "ceil")) %}<li class="wordlist-detail__word{% if span > 1 %} wordlist-detail__word--w{{ 3 if span > 3 else span }}{% endif %}">{{ w }}</li>{% endfor %}
   </ul>
+  {%- if list.theme %}
+  <button type="button" class="btn btn--quiet wordlist-detail__more" id="wordlist-more"{% if shownNow <= 240 %} hidden{% endif %} aria-label="More: show all {{ shownNow | num }} words"><span>More</span>{% inlineSvg "chevron-down" %}</button>
+  <noscript><style>.wordlist-detail__list[data-folded] .wordlist-detail__word{display:list-item}.wordlist-detail__more{display:none}</style></noscript>
+  {%- endif %}
+  {#- In plain sight under a themed list's words (the owner, December 22,
+      2026), and beside a search that finds nothing (wordlist-page.js);
+      the information sheet has it too. -#}
+  {%- if list.report %}
+  <p class="wordlist-detail__foot"><a data-report href="/contact/?about=problem&amp;page={{ page.url }}">Report a word</a></p>
+  {%- endif %}
 </section>
 
-{%- if list.versions and list.versions.length > 1 %}
+{%- if list.versions and (list.versions.length > 1 or list.versions[0].top) %}
 <script type="application/json" id="wordlist-versions">{{ list.versions | dump | safe }}</script>
 {#- An address that names a language (?in=es) shows no English first: the
     words wait, in their own room, for the script, four seconds at most. -#}

@@ -134,9 +134,10 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rename
 import { resolve, dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { get as httpGet } from "node:http";
-import { chromium, settingsAsBuilt } from "./lib/gate-browser.mjs";
+import { chromium, settingsAsBuilt, keyCardAsBuilt } from "./lib/gate-browser.mjs";
 /* Settings is measured as a visitor has it: one group at a time. */
 settingsAsBuilt();
+keyCardAsBuilt();
 import { PAGES, STATES, CONTENT, BAR, MAX_BAR_TABS, MAX_DEPTH, MENU_PAGE, MAX_PRESSES, ONE_SCREEN_PAGE, MAX_MENU_SCREENS } from "./lib/calm/pages.mjs";
 import { CARD_RULES, SIZES, BASE_SIZES, DAY, BROWSER_ARGS, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
 import { FIXTURE, EXPECT, TEXT, textFixture } from "./lib/calm/fixture.mjs";
@@ -379,7 +380,8 @@ async function measure(task) {
   try {
     let depth = 0;
     for (const step of task.steps || []) {
-      if (step.run) await typeTheTest(page);
+      if (step.comes) { await page.waitForSelector(step.comes, { state: "visible", timeout: 8000 }); depth += 1; }
+      else if (step.run) await typeTheTest(page);
       else {
         /* A key (Ctrl K for search) where `key` is set, else a press. A
            step that `closes` what was opened before it (All settings in
@@ -635,14 +637,15 @@ console.log("\nF. the menus");
      bar (Compete, All games, the game); the site's search reaches each
      in one step, and check-menu-coverage holds that each is on Games.
      They are exactly the items marked searchOnly, and exactly the games
-     of src/_data/games.js after the first two; nothing else may be
+     of src/_data/games.js after the first two (without accounts, the two
+     past the fourth row of a block of Play's menu); nothing else may be
      farther than two presses. */
   const games = (await import(pathToFileURL(join(ROOT, "src", "_data", "games.js")).href)).default;
   const viaGames = all.filter((i) => i.searchOnly);
-  const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : [];
-  const gamesHeld = !viaGames.length || presses.get("/games/") === 2;
+  const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : games.filter((g) => ["fireworks", "fire"].includes(g.id)).map((g) => g.url);
+  const gamesHeld = !viaGames.length || presses.get("/games/") <= 2;
   chk(JSON.stringify(viaGames.map((i) => i.href)) === JSON.stringify(sixGames) && gamesHeld,
-    `the links search alone names in a menu are ${sixGames.length ? "the six games Compete leaves to All games, which is two presses away" : "none"} (release 385)`, viaGames.map((i) => i.href).join(" "));
+    `the links search alone names in a menu are ${sixGames.length ? `the games the menu leaves to All games, which is two presses away at most (${sixGames.length})` : "none"} (release 385)`, viaGames.map((i) => i.href).join(" "));
   for (const i of viaGames) presses.set(i.href, 3);
   const far = all.filter((i) => !(presses.get(i.href) <= MAX_REST_PRESSES));
   const at = (n) => all.filter((i) => presses.get(i.href) === n).length;

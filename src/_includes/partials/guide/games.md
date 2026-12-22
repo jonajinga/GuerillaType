@@ -1,6 +1,6 @@
 <h2 id="typing-games">Games</h2>
 
-The [games page](/games/) holds the site's {{ games.length }} typing games, under {% if site.accounts.enabled %}Compete{% else %}Play{% endif %} in the menu. Each game has a tile that lists its modes, with your best in each. Press **Play a random game** if you cannot choose.
+The [games page](/games/) holds the site's {{ games.length }} typing games, under {% if site.accounts.enabled %}Compete{% else %}Play{% endif %} in the menu. Each game has a tile that opens it, with your best on it. Press **Play a random game** if you cannot choose.
 
 ### The games and their modes
 
@@ -16,23 +16,25 @@ The [games page](/games/) holds the site's {{ games.length }} typing games, unde
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "games", "phone", "The games page on a phone: a Play a random game button and a card for each game with its modes.", "The games page on a phone." %}
+{% guideShot "games", "phone", "The games page on a phone: a Play a random game button and a tile for each game with its picture and name, two to a row.", "The games page on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "games", "computer", "The games page on a computer: a Play a random game button and a grid of cards, one for each game with its modes.", "The games page on a computer." %}
+{% guideShot "games", "computer", "The games page on a computer: a Play a random game button and a tile for each game with its picture and name, five to a row.", "The games page on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
-Each mode under a game is a link that opens the game in that mode, and shows **Best** and your score once you have one. A game's tile shows **Your best**, the highest of its modes. **Play a random game** opens one of the games at random.{% if site.accounts.enabled %} Signed in, a tile also shows your best place on the game's boards: see [Game boards](/guide/game-boards/).{% endif %}
+Press a tile to open its game. The game's first screen has its modes as tabs, each with your best in it. The tile shows **Best** and your highest score in any mode, once you have one. [Search](/guide/search/) finds a mode by its name, such as "Ciphers, Sprint". **Play a random game** opens one of the games at random.{% if site.accounts.enabled %} Signed in, a tile also shows your best place on the game's boards: see [Game boards](/guide/game-boards/).{% endif %}
 
 ### How a game round runs
 
 1. Open a game and choose its mode.
 2. Press **Start**. A countdown of 3, 2, 1 runs, and then the round begins.
 3. Type. The bar above the round shows your score, your lives or time, and your **Best**.
-4. When the round ends, the last screen shows your score, your accuracy, and your speed, with a few numbers of the round. Press **Play again** for another round, **Change mode** to choose another, or **All games**.
+4. When the round ends, the last screen shows your score, your accuracy, and your speed, with a few numbers of the round. Press **Play again** for another round, **Change mode** to choose another, or **All games**. Under the buttons is one thing to try next, and a small chart of your speed from start to end, with a dot where you lost a life, a heart, or a city. The last screen ignores your keys for a moment, so a key you were still typing cannot start a new round.
 
 A round pauses when you press <kbd>Escape</kbd> or the Pause button, when you leave the page, and when you close a phone's keyboard. The pause menu has **Resume**, which counts down from 3, **Restart**, and **End round**. <kbd>Tab</kbd>, then <kbd>Enter</kbd>, starts the round again. While a round is up the page cannot scroll or be pinched, so nothing moves under you.
+
+{% if site.gameSounds %}The games make sounds of their own: a hit, a word destroyed, a life lost, a win. They start on, at a low volume, and begin with the first key you type in a round. The speaker button on the start screen, and **Game sounds** in the pause menu, turn them off and on. [Game volume](/settings/sound/#pref-gameSoundVolume) sets how loud they are.{% endif %}
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -45,7 +47,7 @@ The round sits under the site's header, and you type on your keyboard. <kbd>Esca
 
 ### Wrong keys, accuracy, and speed in games
 
-In every game but Typing Golf, a wrong key is counted and not typed, so there is nothing to delete. In Typing Golf a wrong key stays until you press <kbd>Backspace</kbd>, and that is the game. Accuracy is your right keys out of all your keys. In the games of falling words, speed runs from a word's first letter to its last. In Typing Race it is the whole race, and in Typing Golf and Ciphers it runs from the first key of a hole or a dispatch to its last.
+In every game but Typing Golf, a wrong key is counted and not typed, so there is nothing to delete. In Typing Golf a wrong key stays until you press <kbd>Backspace</kbd>, and that is the game. Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. The countdown and any pause do not.
 
 ### What a kept game round counts toward
 
@@ -64,6 +66,6 @@ A round with fewer than 10 right keys is not kept, and the last screen says so. 
 
 ### Which language the game words are in
 
-Catch the Word, Typing Race, Boss Battle, Star Shooter, and Skyline Guard use the common words of your [word list's](/guide/word-lists/) language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}. The game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too.
+Catch the Word, Typing Race, Boss Battle, Star Shooter, Skyline Guard, and Keep the Fire use the common words of your [word list's](/guide/word-lists/) language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}. The game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too.
 
-Punctuation Storm has its own fragments, Typing Golf plays proverbs and quotes, and Ciphers decodes proverbs and short lines of its own. All three are in English.
+Punctuation Storm has its own fragments, Typing Golf plays proverbs and quotes, Ciphers decodes proverbs and short lines of its own, and Fireworks has its own sentences. All four are in English, and so are the Elder's phrases in Keep the Fire.

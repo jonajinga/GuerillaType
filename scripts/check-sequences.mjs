@@ -241,7 +241,7 @@ console.log("\n## F. The site's source");
   chk(/new PaceCaret\(/.test(run) && /import\("\.\.\/lb\/seq-post\.js"\)/.test(run) && /seqBestKey\(seq\.id, rule, layoutId\(\)\)/.test(run) && /replaySeq\(/.test(run) && /const GROUP = 10;/.test(run),
     "the run reuses the pace cursor for its ghost, posts to its board as before, keeps its best under its key, counts by the replay, and groups digits by ten");
   const boot = read("src/assets/js/pages/practice-boot.js");
-  chk(/if \(seqTest\(\)\) \{ await bootEndless\(\); return; \}/.test(boot) && /import\("\.\/endless-mode\.js"\)/.test(boot), "the practice page hands the typing area to the run, and loads it only when one is chosen");
+  chk(/if \(seqTest\(\)\) \{ await bootEndless\(turn\); return turn === bootTurn; \}/.test(boot) && /import\("\.\/endless-mode\.js"\)/.test(boot), "the practice page hands the typing area to the run, and loads it only when one is chosen");
   /* Release 185 (art/more-modes/plan.md, decisions 2, 3 and 14): More
      modes is one grouped list, with an Endless runs group led by pi,
      then Counting and Sprints; a row a run, its from-memory and

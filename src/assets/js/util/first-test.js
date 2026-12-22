@@ -10,7 +10,7 @@ import { getActive, liveSpeedOn } from "../profiles.js";
 import { firstPaintLook } from "./text-look.js";
 import { firstPaintCursor } from "./cursor-look.js";
 
-const FIRST_PAINT_KEYS = ["v", "a", "z", "f", "r", "h", "b", "c", "x", "xc", "tm", "lc", "lo", "g", "hg"];
+const FIRST_PAINT_KEYS = ["v", "a", "z", "f", "nf", "r", "h", "b", "c", "x", "xc", "tm", "lc", "lo", "g", "hg"];
 
 export function patchFirstTest() {
   try {

@@ -252,15 +252,15 @@ console.log("\n## C. The drawings");
 console.log("\n## D. The account service");
 {
   const ranks = read("workers/api/src/social/ranks.ts"), index = read("workers/api/src/index.ts"), ts = read("workers/api/src/lb/time-skill.ts");
-  chk(/await withRanks\(response, env\)/.test(index), "every answer that names a person goes through withRanks");
+  chk(/await withRanks\(response, env, provenPlace\(pathname\)\)/.test(index), "every answer that names a person goes through withRanks");
   chk(/handle: "rankNo", from: "fromRankNo", with: "withRankNo"/.test(ranks), "beside a codename under handle, from and with");
-  chk(/FROM lb_skill s WHERE s\.user_id = u\.id/.test(ranks) && /json_extract\(p\.summary, '\$\.skill\.level'\)/.test(ranks) && /return response;\s*\}\s*\}\s*$/.test(ranks.trim() + "\n"),
-    "from the measured Skill level first, the published level second, and never failing an answer");
+  chk(/k\.proven_no AS proven/.test(ranks) && !/p\.summary/.test(ranks) && /return response;\s*\}\s*\}\s*$/.test(ranks.trim() + "\n"),
+    "from the account's own row, by practice or proven, never from a published level, and never failing an answer");
   chk(/const level = levelFor\(s\.wpm, before\);/.test(ts) && existsSync(join(ROOT, "workers/api/migrations/0061_rank_level.sql")) && /ALTER TABLE lb_skill ADD COLUMN level INTEGER/.test(read("workers/api/migrations/0061_rank_level.sql")),
     "a Skill track keeps its level with the grace (migration 0061)");
-  chk(existsSync(join(ROOT, "workers/api/test/ranks.test.ts")) && ["where a rank comes from", "a Skill track's level keeps the level's grace", "answers carry rankNo beside each codename"].every((d) => read("workers/api/test/ranks.test.ts").includes(`describe("${d}"`)),
+  chk(existsSync(join(ROOT, "workers/api/test/ranks.test.ts")) && ["where a rank comes from", "a rank by practice that rises", "migration 0112 gives every account its two ranks", "a Skill track's level keeps the level's grace", "answers carry rankNo beside each codename"].every((d) => read("workers/api/test/ranks.test.ts").includes(`describe("${d}"`)),
     "the Worker's tests are there (workers/api/test/ranks.test.ts)");
-  chk(/ensureKeptRanks/.test(ranks) && /putMyRank/.test(ranks) && /\/me\/rank/.test(index) && /keepRankStep\(env, userId, level\)/.test(ts) && /LEFT JOIN kept_ranks k/.test(ranks),
+  chk(/ensureKeptRanks/.test(ranks) && /putMyRank/.test(ranks) && /\/me\/rank/.test(index) && /keepRankStep\(env, userId, level\)/.test(ts) && /JOIN kept_ranks k/.test(ranks),
     "the kept rank is kept by the account service (kept_ranks), raised by ranked runs and by a device's report, and goes beside the codename");
   const mig = existsSync(join(ROOT, "workers/api/migrations/0081_kept_rank.sql")) ? read("workers/api/migrations/0081_kept_rank.sql") : "";
   chk(/CREATE TABLE IF NOT EXISTS kept_ranks/.test(mig) && /INSERT OR IGNORE INTO kept_ranks/.test(mig) && !/\b(DROP|DELETE FROM|UPDATE|ALTER)\b/.test(mig.replace(/--.*$/gm, "")),
@@ -291,6 +291,8 @@ console.log("\n## E. The words");
   const P = ["Wherever the site shows your codename, to you or to anyone else, it shows your rank with it: its name, before the codename or, on the leaderboards, after it, and its insignia once, before the name or as a patch on your picture.",
     "you earn one with ten runs at its first level or above, and you keep it.", "The rank comes from the account: the server keeps the highest rank that your ranked runs on the boards and your devices have earned,", "Only the rank is sent with your codename, never the level or the speed under it."];
   chk(P.every((s) => priv.includes(s)), "the privacy page says the rank is earned and kept, shows wherever the codename does, and comes from the account", P.filter((s) => !priv.includes(s)).join(" | "));
+  const V = "A rank comes from your own practice; Verified means the service replayed the runs";
+  chk(guide.includes(V) && priv.includes(V), "the guide and the privacy page say what a rank comes from and what Verified means");
   const where = priv.indexOf("**Your rank.**"), on = priv.indexOf('<h2 id="site-totals">'), end = priv.indexOf("{% endif %}## Cookies");
   chk(where > on && where < end, "and only in the build with accounts");
   const entry = existsSync(join(ROOT, "src/changelog/release-141.md")) ? read("src/changelog/release-141.md") : "";
@@ -394,6 +396,44 @@ if (B && built) {
   }), sel);
   const legible = (tags) => tags.every((t) => t.w === 16 && t.h === 16 && (t.ink === null || t.ink >= 4.5) && (t.brass === null || t.brass >= 3));
   const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: false }); };
+
+  /* Ranked places show the rank ranked runs earned, your own row too;
+     your own pages keep yours (release 612d). */
+  if (API) {
+    const { ctx, p } = await open("/privacy/", { width: 390, level: 15, kept: { n: 10, held: {} } });
+    const showsAt = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), new Date(now).getDate() + 5, 12).getTime();
+    await p.route(`${API}/lb/**`, (r) => (r.request().method() === "GET" ? json(r, { ...BOARD, board: new URL(r.request().url()).pathname.slice(4), entries: [entry(1, "BraveFinch", 160.4, 12), entry(2, ME, 81.2, 3), entry(3, "NewLynx", 21.0)], total: 3 }) : r.fallback()));
+    await p.route(`${API}/me/rank`, (r) => (r.request().method() === "PUT" ? json(r, { rankNo: 10, held: {}, provenNo: 3, showsAt }) : r.fallback()));
+    let proven = 3;
+    await p.route(`${API}/u/**`, (r) => json(r, { handle: "BrassKestrel482", rankNo: 11, ...(proven ? { provenNo: proven } : {}), since: "2026-10-01", updatedAt: "2026-11-16", pic: null, summary: {}, verified: {}, badges: [] }));
+    await p.goto(`${B}/leaderboards/`, { waitUntil: "load" });
+    await p.waitForSelector(".lb__row .lb__open", { timeout: 15000 }).catch(() => {});
+    const rows = await p.evaluate(() => [...document.querySelectorAll(".lb__row .lb__open")].map((x) => x.textContent.replace(/\s+/g, " ").trim()));
+    chk(rows.some((x) => x.includes(ME) && x.includes("Scout")) && !rows.some((x) => x.includes("Field Commander")) && rows.includes("NewLynx"), "a ranked board shows the rank ranked runs earned, on your own row too, and the codename alone with none", rows.join(" | "));
+    for (const [path, sel, name] of [["/stats/", "[data-rank-own-wait]", "[data-rank-own-name]"], ["/ranks/", "[data-ranks-you-wait]", "[data-ranks-you-name]"]]) {
+      await p.evaluate((s) => sessionStorage.setItem("tt:kept-rank-sent.v1", JSON.stringify({ u: "u-1", id: "x", json: "", at: Date.now(), provenNo: 3, showsAt: s })), showsAt);
+      await p.goto(B + path, { waitUntil: "load" });
+      await p.waitForSelector(`${sel}:not([hidden])`, { timeout: 15000 }).catch(() => {});
+      const got = await p.evaluate(([a, b]) => ({ wait: document.querySelector(a)?.textContent, name: document.querySelector(b)?.textContent }), [sel, name]);
+      const day = new Date(showsAt).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+      chk(got.name === "Field Commander" && got.wait === `Your rank shows to others from ${day}. Ranked runs prove it sooner.`, `${path} shows your own rank and the day others see it`, JSON.stringify(got));
+    }
+    const standing = async () => {
+      await p.goto(`${B}/u/BrassKestrel482/`, { waitUntil: "load" });
+      await p.waitForFunction(() => /BrassKestrel482/.test(document.querySelector("#u-handle")?.textContent || ""), null, { timeout: 15000 }).catch(() => {});
+      await p.waitForTimeout(400);
+      return p.evaluate(() => { const s = document.querySelector("#u-standing-h").closest("section"), row = document.querySelector("#u-rank-row"); return { head: document.querySelector("#u-handle").textContent.trim(), shown: !s.hidden && !row.hidden, rank: row.querySelector("dd").textContent.trim(), icon: !!row.querySelector("svg"), note: document.querySelector("#u-standing-note").textContent }; });
+    };
+    const two = await standing();
+    chk(/^Commander BrassKestrel482/.test(two.head) && two.shown && two.rank === "Scout Verified" && two.icon && two.note === "Rank by practice: Commander. Verified in ranked runs: Scout.", "a public page shows both ranks when they differ, the proven one with the Verified mark", JSON.stringify(two));
+    proven = 11;
+    const same = await standing();
+    chk(same.shown && same.rank === "Commander Verified" && !/practice/.test(same.note), "one rank, and no line, when they agree", JSON.stringify(same));
+    proven = 0;
+    const none = await standing();
+    chk(/^Commander /.test(none.head) && !none.shown, "no rank in Standing with none proven, and nothing said of it", JSON.stringify(none));
+    await ctx.close();
+  }
 
   for (const theme of ["light", "dark"]) {
     for (const width of [390, 1440]) {
