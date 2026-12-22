@@ -595,9 +595,11 @@ for (const size of [
   chk(!!qlines.note && !!qlines.why && [qlines.note, qlines.why].every((b) => b.top >= s5.floor - 1 && b.bottom <= s5.vh + 1), `K. ${size.name}: both lines are on the first screen`, JSON.stringify([qlines.note, qlines.why, s5.floor, s5.vh]));
   /* As in A: on a phone under 600 px tall (320 by 568), More about this
      run, under the actions that hold to the foot of the screen, may be
-     one scroll away. */
+     one scroll away. With accounts, a quote with a board of its own has
+     Duel as well, once the board's check has read the run (release 476),
+     so the card must fit with it and without it. */
   const qlowest = Math.max(...Object.entries(s5.parts).filter(([n, b]) => b && !(size.phone && size.viewport.height < 600 && n === "More about this run")).map(([, b]) => b.bottom));
-  chk(qlowest <= s5.vh + 1 && s5.labels.filter((l) => l !== "Previous text").length === 4 && (!s5.labels.includes("Previous text") || s5.labels.indexOf("Previous text") === 2) && !!s5.parts.More && s5.cardH <= s5.vh, `K. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(qlowest), vh: s5.vh, labels: s5.labels, cardH: Math.round(s5.cardH) }));
+  chk(qlowest <= s5.vh + 1 && s5.labels.filter((l) => l !== "Previous text" && !(s5.api && l === "Duel")).length === 4 && (!s5.labels.includes("Previous text") || s5.labels.indexOf("Previous text") === 2) && !!s5.parts.More && s5.cardH <= s5.vh, `K. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(qlowest), vh: s5.vh, labels: s5.labels, cardH: Math.round(s5.cardH) }));
 
   // ── G. The failed and too-short states, once ─────────────────────
   if (!size.phone) {
