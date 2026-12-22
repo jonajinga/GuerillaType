@@ -22,6 +22,7 @@
 
 import { mainTrack, daysSince, masteryTarget, parseTrackId, keyMastery, listMastery, describeChanges, listLanguage, langScript, runTrack, trackLang, PARAMS } from "../engine/skill.js";
 import { isOwnList, getWordList, ownListName } from "../engine/own-lists.js";
+import { themedName } from "../engine/themed-lists.js";
 import { loadReference, referenceList } from "../engine/skill-ref.js";
 import { trackLabel, bandWords, toNext, levelMeterHtml, effSpeed, languageName } from "./xp-view.js";
 import { speedText, speedValue, speedUnit, ruleText } from "../util/speed-unit.js";
@@ -172,7 +173,7 @@ function listNamer(root) {
     const el = (root && root.ownerDocument || document).getElementById("mode-bests-names");
     names = (JSON.parse(el.textContent) || {}).lists || {};
   } catch {}
-  return (id) => names[id] || ownListName(id) || id;
+  return (id) => names[id] || themedName(id) || ownListName(id) || id;
 }
 
 /* Fill the section. `root` is the <section>; returns a promise that

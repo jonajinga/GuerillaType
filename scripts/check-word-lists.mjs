@@ -194,7 +194,8 @@ for (const w of sourced) {
   if (!LICENCE_OK.test(s.licence || "") || LICENCE_BAD.test(s.licence || "")) problems.push(`licence "${s.licence}" is not on the allowed list`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s.retrieved || "")) problems.push("no retrieval date");
   if (s.url && !NOTICES.includes(s.url)) problems.push("source URL not in THIRD-PARTY-NOTICES.md");
-  if (!NOTICES.includes(`\`${w.id}\``)) problems.push("list id not in THIRD-PARTY-NOTICES.md");
+  /* A themed list is named there by its theme, whatever its language. */
+  if (!NOTICES.includes(`\`${w.theme || w.id}\``)) problems.push("list id not in THIRD-PARTY-NOTICES.md");
   /* The licence asks for the credit where the work is offered, and the
      repo is private: the list pages print these fields, so they must be
      there (2026-10-06 licence review). */
@@ -425,7 +426,7 @@ console.log("\nThe page of every list, folded");
     await page.goto(B + "/wordlists/", { waitUntil: "load" });
     f = await folds();
     chk(f.every((x) => !x.open), `a profile on the default list (${ML.defaultList}) sees every group closed too`, JSON.stringify(f));
-    const code = ML.groups.find((g) => g.label === "Code");
+    const code = ML.groups.find((g) => g.label === "Code and drills");
     await page.evaluate(async (id) => {
       const m = await import("/assets/js/profiles.js");
       m.updateActive((p) => { p.settings = { ...(p.settings || {}), language: id }; return p; });

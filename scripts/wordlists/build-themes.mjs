@@ -24,7 +24,8 @@
 
    It writes src/data/words/<lang>-<slug>.json (and element-symbols.json),
    lib/wordlist-themes.json (the catalog the registry reads),
-   lib/og/theme-labels.js (the names on link previews) and
+   lib/og/theme-labels.js (the names on link previews),
+   src/assets/js/engine/theme-names.js (the names in the browser) and
    notes/data/wordlist-report.json (what each step dropped, and how far
    each theme's labels reach in every language of src/_data/languages.js).
 
@@ -34,7 +35,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, rmSync } from "no
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { THEMES, SYMBOLS, SCIENTIFIC, LANGS, LANG_NAMES, MIN, CLOSED_MIN, CLOSED_SHARE, WIKIDATA_CODE } from "./themes.mjs";
+import { THEMES, SYMBOLS, SCIENTIFIC, FAMILIES, LANGS, LANG_NAMES, MIN, CLOSED_MIN, CLOSED_SHARE, WIKIDATA_CODE } from "./themes.mjs";
 import { isBlocked } from "../../src/assets/js/engine/wordfilter.js";
 import { BLOCKED_BY_LANG } from "../../src/assets/js/engine/wordfilter-langs.js";
 import LANGUAGES from "../../src/_data/languages.js";
@@ -213,7 +214,29 @@ export function build() {
     });
   }
   files["lib/wordlist-themes.json"] = "[\n" + catalog.map((c) => JSON.stringify(c)).join(",\n") + "\n]\n";
-  files["lib/og/theme-labels.js"] = "/* Written by scripts/wordlists/build-themes.mjs: the name of each themed\n   word list on a link preview's chip. Do not edit by hand. */\nexport const THEME_LABELS = " + JSON.stringify(Object.fromEntries(catalog.map((c) => [c.id, c.short])), null, 2) + ";\n";
+  /* The browser's table: each theme's name, its family and the languages
+     it comes in (engine/themed-lists.js reads it), so a page names any
+     themed list without carrying them all. */
+  const bySlug = new Map();
+  for (const c of catalog) {
+    if (c.id === SYMBOLS.id) { bySlug.set(c.id, { name: c.name, short: c.short, family: c.family, langs: [] }); continue; }
+    const t = THEMES.find((x) => x.slug === c.theme);
+    const e = bySlug.get(c.theme) || { name: t.name, short: t.short, family: t.family, langs: [] };
+    e.langs.push(c.lang);
+    bySlug.set(c.theme, e);
+  }
+  const table = (f) => [...bySlug].map(([slug, e]) => `  ${JSON.stringify(slug)}: ${JSON.stringify(f(e))},`).join("\n");
+  files["src/assets/js/engine/theme-names.js"] = "/* Written by scripts/wordlists/build-themes.mjs. Do not edit by hand.\n   Each themed word list: its name, its family and the languages it comes\n   in (engine/themed-lists.js). */\n"
+    + `export const FAMILIES = ${JSON.stringify(FAMILIES)};\n`
+    + `export const LIST_LANGS = ${JSON.stringify({ ...LANG_NAMES, [SCIENTIFIC.code]: SCIENTIFIC.name })};\n`
+    + `export const THEMES = {\n${table((e) => [e.name, e.family, e.langs.join(" ")])}\n};\n`;
+  files["lib/og/theme-labels.js"] = "/* Written by scripts/wordlists/build-themes.mjs: the name of each themed\n   word list on a link preview's chip, and the languages it comes in. Do\n   not edit by hand. */\n"
+    + `const SHORT = {\n${table((e) => [e.short, e.langs.join(" ")])}\n};\n`
+    + "export const THEME_LABELS = {};\nfor (const [slug, [short, langs]] of Object.entries(SHORT)) {\n  if (!langs) THEME_LABELS[slug] = short;\n  for (const l of langs ? langs.split(\" \") : []) THEME_LABELS[`${l}-${slug}`] = l === \"en\" ? short : `${short} (${l === \"sci\" ? \"Latin\" : l})`;\n}\n";
+  /* The notices name every theme, between two marks. */
+  const notices = readFileSync(join(ROOT, "THIRD-PARTY-NOTICES.md"), "utf8");
+  if (!/<!-- themes -->/.test(notices)) throw new Error("THIRD-PARTY-NOTICES.md has lost its <!-- themes --> marks");
+  files["THIRD-PARTY-NOTICES.md"] = notices.replace(/<!-- themes -->[\s\S]*?<!-- \/themes -->/, `<!-- themes -->${[...bySlug.keys()].map((x) => "`" + x + "`").join(", ")}<!-- /themes -->`);
   files["notes/data/wordlist-report.json"] = JSON.stringify(report, null, 1) + "\n";
   return files;
 }

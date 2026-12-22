@@ -65,7 +65,7 @@ const DATA = {
   challenges: new Set((await imp("src/_data/challenges.js")).map((c) => c.ladder)).size,
   drills: (await imp("src/_data/drills.js")).length,
   lessons: (await imp("src/_data/lessons.js")).length,
-  wordlists: (await imp("src/_data/wordlists.js")).length,
+  wordlists: (await imp("src/_data/wordlistPages.js")).length,
   quotes: (await imp("src/_data/quotes.js")).length,
   poetry: (await imp("src/_data/poems.js")).length,
   idioms: (await imp("src/_data/idioms.js")).length,

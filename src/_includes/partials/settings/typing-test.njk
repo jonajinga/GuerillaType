@@ -18,10 +18,13 @@
        registered in src/_data/wordlists.js shows up here without
        a second source-of-truth. #}
     {% call row.select("set-language") %}
+          {#- Find a list searches every list, the themed ones included,
+              which this menu does not carry (pages/settings-boot.js). -#}
+          <option value="" data-find>Find a list</option>
           {% for g in wordlistGroups %}
           <optgroup label="{{ g }}">
-            {% for w in wordlists %}{% if w.group == g %}
-            <option value="{{ w.id }}"{% if w.flavor %} title="{{ w.name }}: {{ w.flavor }}"{% endif %}>{{ w.name }}</option>
+            {% for w in wordlistsPlain %}{% if w.group == g %}
+            <option value="{{ w.id }}"{% if w.id == "en-1k" %} selected{% endif %}{% if w.flavor %} title="{{ w.name }}: {{ w.flavor }}"{% endif %}>{{ w.name }}</option>
             {% endif %}{% endfor %}
           </optgroup>
           {% endfor %}
