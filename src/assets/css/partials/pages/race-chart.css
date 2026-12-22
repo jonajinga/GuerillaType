@@ -1,0 +1,49 @@
+/* The race, word by word (viz/race-chart.js; plans/race-results.md, section
+   6). The readout is in the page's flow, so it is never cut off: above the
+   chart by touch, under it where there is a pointer; the drawing is made at the width it has. A racer brought forward
+   is heavier and the rest are faint, and every line ends in its mark, so
+   nothing is told by color alone. */
+.race-chart{display:flex;flex-direction:column;margin:var(--space-4) 0 0;text-align:left;font-family:var(--font-sans)}
+.race-chart__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3)}
+.race-chart__name-row{display:flex;align-items:center;min-width:0}
+.race-chart__name-row .info-btn{margin-left:-6px}
+.race-chart__name-row .race-chart__table-btn{margin-left:-8px}
+.race-chart__title{margin:0;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
+.race-chart__read{min-height:44px;margin:var(--space-2) 0 0;padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.race-chart__read[data-rest]{visibility:hidden}
+@media (hover:none), (max-width:47.99em){.race-chart__read[data-rest]{display:none}}
+@media (hover:hover){.race-chart__why{order:1}.race-chart__read{order:2;margin:0}.race-chart__table{order:3}}
+.race-chart__read p{margin:0;font-weight:var(--fw-semibold);color:var(--fg-0);overflow-wrap:anywhere}
+.race-chart__word{font-family:var(--font-mono, ui-monospace, monospace);font-weight:var(--fw-regular, 400)}
+.race-chart__read ul{list-style:none;margin:var(--space-1) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:2px var(--space-5)}
+.race-chart__read li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--space-3);color:var(--fg-0)}
+.race-chart__read li[data-front]{font-weight:var(--fw-semibold)}
+.race-chart__who{display:inline-flex;align-items:center;gap:.4rem;min-width:0;overflow-wrap:anywhere}
+.race-chart__fig{color:var(--fg-1);margin-left:auto;text-align:right}
+.race-chart__box{margin:var(--space-2) 0 0;border-radius:var(--radius);touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.race-chart__box:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.race-chart__svg{display:block;width:100%;font-family:var(--font-sans);overflow:visible}
+.race-chart__tick{fill:var(--fg-2);font-size:12px;font-variant-numeric:tabular-nums}
+.race-chart__name{fill:var(--fg-0);font-size:12.5px}
+.race-chart__name[data-you]{font-weight:var(--fw-bold)}
+.race-chart__grid{stroke:var(--sep);stroke-width:1}
+.race-chart__axis{stroke:var(--rule);stroke-width:1}
+.race-chart__rule{stroke:var(--fg-0);stroke-width:1;stroke-dasharray:3 3}
+.race-chart__line > path{stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+.race-chart__line[data-you] > path{stroke-width:2.5}
+.race-chart__line > .race-chart__slip{stroke-width:2}
+.race-chart__line[data-thin]:not([data-front]) > path{stroke:var(--fg-2);stroke-width:1;opacity:.45}
+.race-chart__line[data-back]{opacity:.4}
+.race-chart__line[data-front] > path:first-child{stroke-width:3}
+.race-chart__dot{fill:var(--bg-0);stroke:currentColor;stroke-width:2}
+.race-chart__why{margin:0 0 var(--space-2);font-size:var(--fs-200);color:var(--fg-2);overflow-wrap:anywhere}
+.race-chart__table{overflow-x:auto;margin:var(--space-1) 0 0}
+.race-chart__table[hidden]{display:none}
+.race-chart__table:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.race-chart__table table{border-collapse:collapse;width:100%;font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.race-chart__table caption{text-align:left;padding:0 0 var(--space-1);color:var(--fg-2)}
+.race-chart__table :is(th,td){padding:var(--space-1) var(--space-2);border-top:1px solid var(--sep);text-align:right;vertical-align:top;font-weight:var(--fw-regular, 400)}
+.race-chart__table tr > :first-child{text-align:left;padding-left:0}
+.race-chart__table thead th{font-weight:var(--fw-semibold);overflow-wrap:anywhere}
+.race-chart__slipped{display:block;color:var(--fg-2)}
+@media (forced-colors:active){.race-chart__line{forced-color-adjust:none;color:CanvasText!important}}

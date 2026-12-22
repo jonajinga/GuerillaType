@@ -780,6 +780,7 @@ if (!B) {
     const out = await p.evaluate(() => ({
       failed: document.getElementById("tt-stage") && document.getElementById("tt-stage").dataset.failed || "",
       heading: (document.getElementById("tt-failed") || {}).textContent || "",
+      card: !(document.getElementById("tt-results") || { hidden: true }).hidden,
       sessions: (JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || { sessions: [] }).sessions.length,
       lines: [...document.querySelectorAll("#tt-achievements .results__achievement-name")].map((e) => e.textContent.trim()),
     }));
@@ -787,9 +788,9 @@ if (!B) {
     return out;
   };
   const none = await attempt(0, 0);
-  chk(none.failed === "short" && none.sessions === 0, "Escape before typing: shown, not saved", JSON.stringify(none));
-  chk(/Too short to count/.test(none.heading), "and the card says why", none.heading);
+  chk(none.failed === "" && none.sessions === 0 && !none.card, "Escape before typing: nothing to end, no card and nothing saved", JSON.stringify(none));
   const two = await attempt(2, 100);
+  chk(/Too short to count/.test(two.heading), "and the card says why", two.heading);
   chk(two.failed === "short" && two.sessions === 0, "two keys then Escape: not saved", JSON.stringify(two));
   const real = await attempt(30, 6000);
   chk(!real.failed && real.sessions === 1, "thirty keys over six seconds then Escape: saved", JSON.stringify(real));

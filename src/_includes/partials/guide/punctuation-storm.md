@@ -19,7 +19,7 @@ Fragments such as `("wait,")` and `x = {a: 1};` fall in lanes. Type one exactly 
 
 Choose a mode and a pace, and press **Start**. After the countdown the first fragment falls. For 20 seconds they come one at a time, and short, with the hardest key shown large beside each. A fragment that reaches the gutter costs a shield, and you have 3. When the third is gone the storm wins and the round ends. Keep one for 90 seconds and you have outlasted the storm.
 
-**Endless**, beside **90 seconds** under the modes, is the storm as it was before December 22, 2026: no pace, no gentle opening, and no end but losing your third shield. Mixed, Prose, and Code have it. A best you set before that day is an endless best, and **Endless** is chosen for you while those are the only bests you have here. After that the page remembers the length you chose last. Pause, then **End round**, ends it early.
+**Length**, under the modes, is **90 seconds** or **Endless**. Endless is the storm as it was before December 22, 2026: no pace, no gentle opening, and no end but losing your third shield. Mixed, Prose, and Code have it. A best you set before that day is an endless best, and **Endless** is chosen for you while those are the only bests you have here. After that the page remembers the length you chose last. Pause, then **End round**, ends it early.
 
 ### How Punctuation Storm is scored
 

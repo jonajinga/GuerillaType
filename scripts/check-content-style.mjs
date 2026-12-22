@@ -29,6 +29,7 @@
 import { GENRES } from "./lib/book-facts.mjs";
 import { chromium } from "./lib/gate-browser.mjs";
 import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
+import { typedOnce } from "./lib/not-first-run.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -564,6 +565,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
   await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
   await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
+  await typedOnce(p);
   await p.goto(B + "/practice/?mode=time&duration=15", { waitUntil: "domcontentloaded" });
   await p.waitForSelector(".tt-char", { timeout: 15000 });
   await p.click(".tt-stage").catch(() => {});

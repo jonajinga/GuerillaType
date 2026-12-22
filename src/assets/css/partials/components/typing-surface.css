@@ -936,6 +936,12 @@ html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="f
 /* When zen mode (no end), the mask still applies but caret stays put. */
 .tt-stage[data-mode="zen"] .tt-text{mask-image:none;-webkit-mask-image:none;height:auto;max-height:30vh}
 
+/* Another test was chosen and its text is still on its way (practice-
+   boot.js, setTextAside): the old text and what is said of it go from the
+   screen, and keep their room, so nothing moves until the new text is
+   here. */
+.tt-stage[data-swap] :is(.tt-text, .tt-caption, .tt-focus-prompt){visibility:hidden}
+
 /* When session is done, fade text but keep visible. */
 .tt-stage[data-state="done"] .tt-text{opacity:.55;pointer-events:none}
 

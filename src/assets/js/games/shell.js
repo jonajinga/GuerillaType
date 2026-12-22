@@ -169,7 +169,7 @@ export function runGame(game) {
   let mode = modeIds.includes(params.get("mode")) ? params.get("mode") : alias || data.modes[0].id;
   const modeOf = (id) => data.modes.find((m) => m.id === id) || data.modes[0];
   /* A mode may have an endless form (`endlessOf`): the tabs name the
-     modes, and one switch under them says which form is played. */
+     modes, and one list under them says which form is played. */
   const tabOf = (id) => modeOf(id).endlessOf || id;
   const endlessOf = (id) => (data.modes.find((m) => m.endlessOf === tabOf(id)) || {}).id || null;
   const lengthBox = $("gx-length");
@@ -219,7 +219,7 @@ export function runGame(game) {
     const block = game.modeBlocked && game.modeBlocked(mode, { readBest });
     if (lengthBox) {
       lengthBox.hidden = !endlessOf(mode);
-      lengthBox.querySelectorAll("[data-gx-length]").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.gxLength === "endless") === !!modeOf(mode).endlessOf ? "true" : "false"));
+      $("gx-length-in").value = modeOf(mode).endlessOf ? "endless" : "90";
     }
     paintPace();
     el.modeLine.textContent = block || "";
@@ -254,12 +254,12 @@ export function runGame(game) {
     paceBox.querySelectorAll("[data-gx-pace-step]").forEach((b) => b.addEventListener("click", () => setPace(Number(paceIn.value) + Number(b.dataset.gxPaceStep) * PACE.step)));
   }
 
-  if (lengthBox) lengthBox.querySelectorAll("[data-gx-length]").forEach((b) => b.addEventListener("click", () => {
-    endless = b.dataset.gxLength === "endless";
+  if (lengthBox) $("gx-length-in").addEventListener("change", (e) => {
+    endless = e.target.value === "endless";
     const kept = ((getActive() || {}).preferences || {}).gameLength;
     writePreference("gameLength", { ...(kept && typeof kept === "object" ? kept : {}), [game.id]: endless ? "endless" : "90" }, { quiet: true });
     choose(tabOf(mode));
-  }));
+  });
   el.modes.forEach((b) => b.addEventListener("click", () => choose(b.dataset.gxMode)));
   function choose(tab) {
     mode = formOf(tab);

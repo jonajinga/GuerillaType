@@ -53,10 +53,11 @@
       <p class="gx-start__words" id="gx-words" hidden></p>
       {%- endif %}
       {%- if tabs.length < g.modes.length %}
-      {#- 90 seconds, or the endless form of the mode chosen. -#}
-      <div class="tabs gx-length" id="gx-length" role="group" aria-label="Length" hidden>
-        <button type="button" class="tabs__btn" data-gx-length="" aria-pressed="true">90 seconds</button>
-        <button type="button" class="tabs__btn" data-gx-length="endless" aria-pressed="false">Endless</button>
+      {#- 90 seconds, or the endless form of the mode chosen: one pop-up
+          button, so it is one control. -#}
+      <div class="gx-length" id="gx-length" hidden>
+        <span class="gx-length__name" id="gx-length-name">Length</span>
+        <span class="gx-length__box"><select id="gx-length-in" aria-labelledby="gx-length-name"><option value="90">90 seconds</option><option value="endless">Endless</option></select>{% inlineSvg "chevron-down" %}</span>
       </div>
       {%- endif %}
       {#- Pace (the owner, December 22, 2026; plans/games.md, section 9,

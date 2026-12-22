@@ -10,7 +10,7 @@
    whose words come from the language of the person's word list
    (games/words.js); a mode's `pace: true` gives it the stepper
    (games/pace.js), and `endlessOf` makes it the endless form of another,
-   chosen by the switch under the tabs instead of a tab of its own (`length` is what a
+   chosen from the list under the tabs instead of a tab of its own (`length` is what a
    link to the timed form adds, `&length=90`); `wins` one whose rounds can be won; `newest` the
    one game that came last. /games/ showed it large until December 10,
    2026 (the owner: no large card for any game); it is a tile like the

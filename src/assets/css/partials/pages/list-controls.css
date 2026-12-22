@@ -172,6 +172,7 @@ span.lib-item__title:hover{text-decoration:none}
 /* The dot ends a fact, so a line that wraps ends on one rather than
    starting with one. */
 .lc-meta > :not(:last-child)::after{content:"·";margin:0 .45rem;color:var(--fg-2)}
+.lc-keys{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0,"calt" 0,"dlig" 0}
 .lc-keys{display:inline;overflow-wrap:break-word;white-space:normal;font-family:var(--font-mono);letter-spacing:.04em;color:var(--fg-1)}
 
 /* A row's group, said only when the rows are not under their groups. */
