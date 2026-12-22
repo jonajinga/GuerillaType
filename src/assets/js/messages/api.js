@@ -150,6 +150,10 @@ export const deskChatHandle = (handle) => call("PUT", "/desk/chat/handle", { han
 /* Coins for testing (workers/api/src/social/test-coins.ts), the owner's. */
 export const deskTestCoins = () => call("GET", "/desk/test-coins");
 export const deskTestCoinsGive = (handle, coins) => call("POST", "/desk/test-coins", coins ? { handle, coins } : { handle });
+/* Badges the owner gives by hand (workers/api/src/profile/badges.ts). */
+export const deskBadges = () => call("GET", "/desk/badges");
+export const deskBadgeGive = (handle) => call("POST", "/desk/badges", { handle, badge: "contributor" });
+export const deskBadgeTake = (handle) => call("DELETE", "/desk/badges", { handle, badge: "contributor" });
 export const deskTestCoinsRemove = (handle) => call("POST", "/desk/test-coins/remove", { handle });
 export const deskKeyboardActive = (id, on) => call("POST", `/desk/partner-keyboards/${encodeURIComponent(id)}/${on ? "restore" : "retire"}`, {});
 /* The desk's Planner (release 126): a draft post a day, with the owner's

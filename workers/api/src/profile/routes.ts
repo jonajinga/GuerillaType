@@ -1,6 +1,7 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { publicRating } from "../lb/rating.js";
 import { publicHonors } from "../lb/honors.js";
+import { givenBadgesOf } from "./badges.js";
 import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso } from "../crypto.js";
 import { PROFILE_RE } from "../sync/routes.js";
@@ -41,11 +42,11 @@ const MAX_PUBLIC_BYTES = 16 * 1024;
 const MAX_BESTS = 16;
 const ACTIVITY_DAYS = 365;
 
-/* Badge ids the Worker knows. There is one, Early adopter, worked out
-   from the account's age; no badge is granted by hand (the owner's
-   decision of 8 November 2026; migration 0010 drops the table that held
-   them). */
-export const KNOWN_BADGES = ["early-adopter"] as const;
+/* Badge ids the Worker knows. Early adopter is worked out from the
+   account's age. Contributor is given by the owner, by hand, from the
+   desk (profile/badges.ts; migration 0108): it marks help with building
+   the site and is never a gift of money. */
+export const KNOWN_BADGES = ["early-adopter", "contributor"] as const;
 
 /* The keyboard layouts a level may be on: the site's own list
    (engine/layout-registry.js), plus the numeric pad. */
@@ -361,8 +362,8 @@ export async function getMyPublic(request: Request, env: Env, ctx: ExecutionCont
     : { public: false, off: await optedOut(env, user.id, "public_page"), handle: user.handle }, request, env);
 }
 
-/* The badges an account holds: Early adopter, worked out from the
-   account's age, and nothing else. Nothing is read from the database. */
+/* Early adopter, worked out from the account's age. Nothing is read
+   from the database. */
 export function badgesFor(env: Env, createdAt: string): { id: string; grantedAt: string }[] {
   const cutoff = Date.parse(env.EARLY_ADOPTER_BEFORE ?? "");
   return Number.isFinite(cutoff) && Date.parse(createdAt) < cutoff ? [{ id: "early-adopter", grantedAt: createdAt }] : [];
@@ -373,7 +374,7 @@ export async function myBadges(request: Request, env: Env, ctx: ExecutionContext
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const u = await env.DB.prepare(`SELECT created_at FROM users WHERE id = ?`).bind(user.id).first<{ created_at: string }>();
-  return json({ badges: badgesFor(env, u?.created_at ?? nowIso()) }, request, env);
+  return json({ badges: [...badgesFor(env, u?.created_at ?? nowIso()), ...await givenBadgesOf(env, user.id)] }, request, env);
 }
 
 /* The leaderboard bests the server verified itself: each all-time board,
@@ -453,7 +454,7 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   let summary: Summary;
   try { summary = cleanSummary(JSON.parse(row.summary)); } catch { summary = cleanSummary({}); }
   const verified = await verifiedFor(env, row.id, row.handle);
-  const badges = badgesFor(env, row.created_at);
+  const badges = [...badgesFor(env, row.created_at), ...await givenBadgesOf(env, row.id)];
   /* Places on the boards (release 36), only when the owner chose them:
      the server's own count, like the verified runs, never the
      browser's. */
