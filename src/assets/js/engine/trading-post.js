@@ -25,20 +25,19 @@ export { GRADE_NAMES, SLOTS };
 export const LISTING_CAP = 10;         // open listings per person (the owner, December 13, 2026)
 export const OFFER_CAP = 10;           // offers a person has waiting at once
 /* An item just received waited a day before it could be listed; the owner
-   dropped the wait (December 13, 2026). Coins still wait (HOLD_DAYS). */
+   dropped the wait (December 13, 2026), and on December 22, 2026 the wait
+   of three days on the coins a trade brings: they arrive with the trade. */
 export const COOLDOWN_HOURS = 0;       // an item just received waits this long
 export const COOLDOWN_MS = COOLDOWN_HOURS * 3600 * 1000;
-/* Gear a trade brought still waits a day before it is sold back to the
-   Shop, so a trade cannot turn gear into coins at once and step around
-   the coins' own wait (HOLD_DAYS). */
+/* Gear a trade brought waits a day before it is sold back to the Shop. It
+   can be listed or traded at once. */
 export const SELLBACK_HOURS = 24;
 export const SELLBACK_MS = SELLBACK_HOURS * 3600 * 1000;
-export const MAX_COINS = 10000;        // the most a listing may ask, or an offer give
-/* Coins a trade brings arrive this many days later, and only then can
-   be spent or traded again (release 246), so coins cannot be passed on
-   from account to account as fast as accounts are made. */
-export const HOLD_DAYS = 3;
-export const HOLD_MS = HOLD_DAYS * 86400 * 1000;
+/* The most coins a trade may move for a thing: this many times what the
+   Shop asks for it (coinCap), said beside every amount. MAX_COINS is that
+   for the dearest grade. */
+export const PRICE_TIMES = 2;
+export const MAX_COINS = PRICE_TIMES * Math.max(...Object.values(PRICES).filter(Boolean));
 /* The one import, by the account's age (release 246): a new account is
    given at most IMPORT_START_COINS of the coins its browser counted, and
    IMPORT_DAY_COINS more each day it is old, until all have arrived.
@@ -72,6 +71,19 @@ export function tradable(id) {
   const it = itemById(id);
   return !!it && !neverSold(it);
 }
+
+/* What the Shop asks for a thing that can change hands, in or out of its
+   season, or null. */
+export function shopPrice(id) {
+  if (!tradable(id)) return null;
+  const it = itemById(id);
+  return (it ? PRICES[it.grade] : sellPriceOfKey(id)) ?? null;
+}
+/* The most coins that may change hands for it. */
+export const coinCap = (id) => { const p = shopPrice(id); return p ? p * PRICE_TIMES : MAX_COINS; };
+/* The two figures, in a line: beside an amount being typed, and as the
+   service's answer to one that is over. */
+export const capLine = (id) => { const p = shopPrice(id); return p ? `The Shop price is ${n(p)}. A trade can bring up to ${n(coinCap(id))} coins for it.` : ""; };
 
 /* What a listing wants, or what an offer gives: one item, or an amount
    of GuerillaCoin. Anything else is null. */

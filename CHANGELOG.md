@@ -632,6 +632,12 @@ G9 of plans/games.md.
 - A signed-out browser's day of joins is counted by network (`clientKey`), as every other limit is.
 - The privacy page and the guide's live duels article said a day and 30 days; both are kept. Comments that still said 30 days, a daily limit, or 10 and 25 words are put right, and the three settings that limit nothing are marked unused.
 
+## Release TBA (coins-at-once): coins from a trade arrive at once (2026-12-22)
+
+- The owner's words of December 22, 2026: nobody "should need to wait to get coins from trades". The coins of a trade reach the trader's purse in the trade's own batch. What still waited from older trades is given at the account's next request, or by the hourly sweep, whatever day it was due. The first count of a new account is another matter and stays as it is.
+- A trade moves at most twice the Shop's price of the thing it is for, in coins (coinCap, engine/trading-post.js), checked by the account service when a thing is listed, offered for, countered and traded. The three forms say the Shop price and the limit beside the amount. Terms agreed before are held to it when they are taken.
+- No migration: trade_arrivals stays, and empties itself.
+
 ## Release TBA (finish-purchase): the sheet finishes the job (2026-12-22)
 
 - Number 4 of the build order. social/item-sheet.js says the coins before and after a purchase (balanceLine) or how many more it takes, and offers Wear it, or Use it for a cursor, a background, a nameplate or an effect, right after Buy. This is the one place the Shop shows a thing you own, narrowly, as approved.

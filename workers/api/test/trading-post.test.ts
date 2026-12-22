@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { runSwap } from "../src/social/trading-post.js";
+import { runSwap, sweepArrivals } from "../src/social/trading-post.js";
 import { HttpError } from "../src/http.js";
 import { COOLDOWN_MS, LISTING_CAP, importPlan, tradable } from "../../../src/assets/js/engine/trading-post.js";
 import { ACHIEVEMENT_IDS } from "../../../src/assets/js/engine/achievement-ids.js";
@@ -190,15 +190,8 @@ describe("a fair trade", () => {
     expect(typeof after.traded).toBe("string");
     expect(await holdings(a)).toEqual(["head-cap"]);
     expect(await holdings(b)).toEqual(["frame-rope", "neck-tags"]);
-    /* The coins leave B at once and reach A three days later (release 246). */
-    expect(await coins(a)).toBe(100);
+    /* The coins leave B and reach A in the trade itself. */
     expect(await coins(b)).toBe(150 - 30);
-    const waiting = await view(a);
-    expect(waiting.coins).toBe(100);
-    expect(waiting.holdDays).toBe(3);
-    expect(waiting.arriving).toEqual([{ coins: 30, due: expect.any(String), trade: after.traded }]);
-    expect(Date.parse(waiting.arriving[0].due) - Date.now()).toBeGreaterThan(3 * 86_400_000 - 60_000);
-    await env.DB.prepare("UPDATE trade_arrivals SET due = ? WHERE user_id = ?").bind(new Date(Date.now() - 1000).toISOString(), a.u.id).run();
     expect((await view(a)).coins).toBe(100 + 30);
     expect(await coins(a)).toBe(100 + 30);
     expect((await view(a)).arriving).toEqual([]);
@@ -206,6 +199,33 @@ describe("a fair trade", () => {
     expect((await view(a)).trades[0]).toMatchObject({ in: [], out: ["frame-rope"], coins: 30, handle: b.u.handle });
     expect(await dispatches(a)).toEqual(["done"]);
     expect((await view(b)).listings.find((l: any) => l.id === lid)).toBeUndefined();
+  });
+
+  it("coins left waiting by an older trade arrive at the next request, whatever day they were due", async () => {
+    const { a } = await traders();
+    await view(a);
+    await env.DB.prepare("INSERT INTO trade_arrivals (id, user_id, coins, due, ref, at) VALUES ('old1', ?1, 25, '2099-01-01T00:00:00Z', 'T', '2026-12-20T00:00:00Z'), ('old2', ?1, 5, '2099-01-01T00:00:00Z', 'T', '2026-12-20T00:00:00Z')").bind(a.u.id).run();
+    expect(await Promise.all([view(a), view(a)]).then(() => coins(a))).toBe(130);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM trade_arrivals").first<any>()).n).toBe(0);
+    await env.DB.prepare("INSERT INTO trade_arrivals (id, user_id, coins, due, ref, at) VALUES ('old3', ?1, 7, '2099-01-01T00:00:00Z', 'T', '2026-12-20T00:00:00Z')").bind(a.u.id).run();
+    await sweepArrivals(env);
+    expect(await coins(a)).toBe(137);
+  });
+
+  it("a trade moves at most twice the Shop's price in coins, however it is made", async () => {
+    const { a, b } = await traders();
+    const over = async (r: Response) => { const j = await r.json<any>(); return [r.status, j.error, j.message]; };
+    const said = [400, "over_cap", "The Shop price is 50. A trade can bring up to 100 coins for it."];
+    expect(await over(await listIt(a, "frame-rope", { coins: 101 }))).toEqual(said);
+    const lid = (await (await listIt(a, "frame-rope", { coins: 100 })).json<any>()).mine[0].id;
+    expect(await over(await offer(b, lid, { coins: 101 }))).toEqual(said);
+    const oid = (await (await offer(b, lid, { coins: 90 })).json<any>()).offered;
+    expect(await over(await answer(a, oid, "counter", { ask: { coins: 101 } }))).toEqual(said);
+    /* Terms agreed before there was a limit. */
+    await env.DB.prepare("UPDATE trade_offers SET give_coins = 140 WHERE id = ?").bind(oid).run();
+    expect(await over(await answer(a, oid, "accept"))).toEqual(said);
+    expect(await holdings(a)).toEqual(["frame-rope", "head-cap"]);
+    expect(await coins(b)).toBe(150);
   });
 
   it("the Trading Post switch off: the trade still happens, and no dispatch is made", async () => {
@@ -238,14 +258,13 @@ describe("a fair trade", () => {
     expect(await holdings(a)).toEqual(["frame-rope"]);
     expect(await holdings(b)).toEqual(["head-cap", "neck-tags"]);
     expect(await coins(b)).toBe(150 - 40);
-    expect(await coins(a)).toBe(100);
-    expect((await view(a)).arriving.map((x: any) => x.coins)).toEqual([40]);
+    expect(await coins(a)).toBe(140);
     expect(await dispatches(a)).toEqual(["offer", "done"]);
   });
 
   it("an offer taken by the trader swaps the items, and decline ends one", async () => {
     const { a, b } = await traders();
-    const lid = (await (await listIt(a, "frame-rope", { coins: 500 })).json<any>()).mine[0].id;
+    const lid = (await (await listIt(a, "frame-rope", { coins: 100 })).json<any>()).mine[0].id;
     const oid = (await (await offer(b, lid, { item: "neck-tags" })).json<any>()).offered;
     const done = await (await answer(a, oid, "accept")).json<any>();
     expect(typeof done.traded).toBe("string");
@@ -253,7 +272,7 @@ describe("a fair trade", () => {
     expect(await holdings(b)).toEqual(["frame-rope"]);
     expect(await dispatches(b)).toEqual(["done"]);
 
-    const lid2 = (await (await listIt(a, "head-cap", { coins: 500 })).json<any>()).mine[0].id;
+    const lid2 = (await (await listIt(a, "head-cap", { coins: 100 })).json<any>()).mine[0].id;
     const oid2 = (await (await offer(b, lid2, { coins: 20 })).json<any>()).offered;
     expect((await answer(a, oid2, "decline")).status).toBe(200);
     expect((await answer(b, oid2, "accept")).status).toBe(404);
@@ -271,7 +290,8 @@ describe("ownership the service checks", () => {
     const o = await offer(b, lid, { item: "head-cap" });
     expect(o.status).toBe(409);
     expect((await o.json<any>()).error).toBe("not_owned");
-    const rich = await offer(b, lid, { coins: 9999 });
+    await env.DB.prepare("UPDATE trade_purses SET coins = 40 WHERE user_id = ?").bind(b.u.id).run();
+    const rich = await offer(b, lid, { coins: 100 });
     expect((await rich.json<any>()).error).toBe("short");
     expect(await holdings(a)).toEqual(["frame-rope", "head-cap"]);
   });

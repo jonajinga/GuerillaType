@@ -47,12 +47,11 @@
 
     <p class="you-notice" id="trading-status" role="status" hidden></p>
 
-    {#- Coins on their way (release 246): a trade's arrive {{ tradingRules.holdDays }} days after it. -#}
+    {#- What a new account's days are still to bring (release 246). A trade's own coins come with it. -#}
     <section class="glist ap-rows trading-group" id="trading-way" aria-labelledby="trading-way-h" hidden>
       <div class="glist__group">
         <h2 class="glist__title" id="trading-way-h">Coins on the way</h2>
         <ul class="glist__rows" data-trading-way-rows></ul>
-        <p class="glist__footnote">Coins you receive in a trade arrive {{ tradingRules.holdDays }} days later, and until then they cannot be spent or traded.</p>
       </div>
     </section>
 
@@ -129,6 +128,7 @@
           <label class="glist__row" data-kind-coins hidden><span class="glist__label">Coins</span><input type="number" id="trading-offer-coins" name="trading-offer-coins" min="1" max="{{ tradingRules.maxCoins }}" step="1" inputmode="numeric"></label>
         </div>
       </fieldset>
+      <p class="trading-form__note" data-cap-line hidden></p>
       <p class="trading-form__error" role="alert" data-form-error hidden></p>
       <button type="submit" class="btn btn--primary btn--block">Send the offer</button>
     </form>
@@ -142,6 +142,7 @@
           <label class="glist__row" data-kind-item hidden><span class="glist__label">Item</span><select id="trading-counter-item" name="trading-counter-item"></select></label>
         </div>
       </fieldset>
+      <p class="trading-form__note" data-cap-line hidden></p>
       <p class="trading-form__error" role="alert" data-form-error hidden></p>
       <button type="submit" class="btn btn--primary btn--block">Send the counter</button>
     </form>
@@ -174,6 +175,7 @@
         </div>
       </fieldset>
       <p class="trading-form__note" data-new-note hidden></p>
+      <p class="trading-form__note" data-cap-line hidden></p>
       <p class="trading-form__error" role="alert" data-form-error hidden></p>
       <button type="submit" class="btn btn--primary btn--block">List it</button>
     </form>
@@ -190,7 +192,7 @@
     ["Trades", "Trade your gear with other people, item for item or item for GuerillaCoin. Coins are earned, never bought, and nothing here is ever sold for money."],
     ["A listing", "One item of yours, what you want for it, and whether everyone or only friends see it. Others see the item, what you want, and your codename and rank. Up to " + tradingRules.cap + " open at once."],
     ["Offers", "Take a listing as it is, or offer something else. The trader accepts, counters once, or declines."],
-    ["The trade", "Both sides confirm, and the items change hands at once. Coins you receive arrive " + tradingRules.holdDays + " days later."],
+    ["The trade", "Both sides confirm, and the items and the coins change hands at once. A trade can bring up to twice the Shop price in coins."],
     ["Grades", "Standard, Rare, Unique and Revolutionary, each with its mark."],
     ["Counted by the service", "Soon after your profile first syncs, your gear and coins move to your account, and from then on the account service keeps them. A new account gets up to " + tradingRules.importStart + " of those coins at first, and " + tradingRules.importDay + " more each day. Achievements and the longer missions it earns after that share the same amount, so many at once arrive over the days that follow. None is lost."]
   ] %}

@@ -8,15 +8,15 @@ Soon after your profile first syncs to your account, the gear and coins your bro
 
 ### How to list an item
 
-Press List an item, or List in Trades in the sheet of an item you own. Choose one of your items, what you want for it (another item, or an amount of coins), and who sees it: everyone, or friends only. Everyone is the choice to start with. Only those you list it for see it: every other signed-in person for Everyone, or your friends for Friends only, and nobody who has blocked you or whom you have blocked. Nobody sees what else you own. A listing shows the item, its grade, what you want, and your codename and rank. You can have 10 listings open at once.
+Press List an item, or List in Trades in the sheet of an item you own. Choose one of your items, what you want for it (another item, or an amount of coins, up to twice the Shop price), and who sees it: everyone, or friends only. Everyone is the choice to start with. Only those you list it for see it: every other signed-in person for Everyone, or your friends for Friends only, and nobody who has blocked you or whom you have blocked. Nobody sees what else you own. A listing shows the item, its grade, what you want, and your codename and rank. You can have 10 listings open at once.
 
 ### How offers work
 
-Open offers lists what others have listed, filtered by slot and grade. Press one to open its sheet, then Take it to trade on its terms at once, or Offer: an item of yours, or coins. An offer made to you opens the same sheet, with Take it and Decline. The trader takes your offer, counters it once with an item or an amount of coins, or declines, and you take a counter or decline it. There is no chat. A notice in your inbox tells you of an offer on your listing, a counter to your offer, and a finished trade.
+Open offers lists what others have listed, filtered by slot and grade. Press one to open its sheet, then Take it to trade on its terms at once, or Offer: an item of yours, or coins, up to twice the Shop price of the item. An offer made to you opens the same sheet, with Take it and Decline. The trader takes your offer, counters it once with an item or an amount of coins, or declines, and you take a counter or decline it. There is no chat. A notice in your inbox tells you of an offer on your listing, a counter to your offer, and a finished trade.
 
 ### How a trade is made
 
-Both sides confirm: the trader by listing or countering, and you by pressing Trade. The account service then swaps the items at once, all together or not at all, after checking that each side still owns what it gives. Coins you receive in a trade arrive 3 days later, and until then they cannot be spent or traded; Trades shows them under Coins on the way.
+Both sides confirm: the trader by listing or countering, and you by pressing Trade. The account service then swaps the items at once, all together or not at all, after checking that each side still owns what it gives. Coins you receive are yours at once, to spend or to trade.
 
 ### The grades of an item
 

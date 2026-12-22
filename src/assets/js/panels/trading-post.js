@@ -22,7 +22,7 @@ import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { $, $$, htmlEscape } from "../util/dom.js";
 import { getActive } from "../profiles.js";
 import { ITEMS, itemById } from "../engine/depot.js";
-import { GRADE_NAMES, LISTING_CAP, arrivesText, audienceText, cooldownText, daysUntil, numberText, ready, termsText, tradable } from "../engine/trading-post.js";
+import { MAX_COINS, capLine, coinCap, GRADE_NAMES, LISTING_CAP, arrivesText, audienceText, cooldownText, daysUntil, numberText, ready, termsText, tradable } from "../engine/trading-post.js";
 import { codenameNode, codenameText } from "../social/rank-tag.js";
 import { parsePicture } from "../og/picture.js";
 import { itemArtSvg } from "../og/outfit.js";
@@ -194,8 +194,9 @@ function start(root, opts, scope) {
   function paint() {
     if (!box || !box.started) return;
     q("[data-trading-coins]").textContent = n(box.coins);
-    /* Coins on the way (release 246): each trade's, and what of the
-       import is still to come, each with when it arrives. */
+    /* Coins on the way (release 246): what a new account's days are still
+       to bring, with when the last of it arrives. A trade's coins come
+       with the trade. */
     const wayRows = q("[data-trading-way-rows]");
     const way = $("#trading-way");
     if (wayRows && way) {
@@ -207,7 +208,6 @@ function start(root, opts, scope) {
           + `<span class="glist__value">${htmlEscape(arrivesText(due))}</span>`;
         wayRows.append(li);
       };
-      for (const a of box.arriving || []) coinRow(a.coins, "From a trade", a.due);
       if (box.carried && box.carried.coins > 0) coinRow(box.carried.coins, `Coins you earned, ${n(box.carried.perDay)} a day while your account is new`, box.carried.due);
       way.hidden = !wayRows.children.length;
     }
@@ -383,6 +383,17 @@ function start(root, opts, scope) {
   /* A form's own error, under its fields, said to a screen reader. */
   const formError = (form, text) => { const el = form.querySelector("[data-form-error]"); el.textContent = text || ""; el.hidden = !text; };
 
+  /* Beside an amount: what the Shop asks for the thing, and the most a
+     trade can bring for it (engine/trading-post.js coinCap). Shown with
+     the coins field only. */
+  const capOn = (form, id, name) => {
+    const el = form.querySelector("[data-cap-line]"), coins = form.querySelector(`input[name="${name}"]:checked`).value === "coins";
+    el.textContent = id && coins ? capLine(id) : "";
+    el.hidden = !el.textContent;
+    form.querySelector('[data-kind-coins] input').max = String(id ? coinCap(id) : MAX_COINS);
+  };
+  const overCap = (id, t) => (t && t.coins > coinCap(id) ? capLine(id) : "");
+
   /* What the sheet shows of an item and what is asked or given for it:
      coins are the price with the coin drawing, an item is words. */
   const priceOf = (t) => (t && t.coins ? { price: t.coins } : { price: null, priceText: t && t.item ? `The ${nameOf(t.item)}` : "" });
@@ -420,6 +431,7 @@ function start(root, opts, scope) {
       options($("#trading-offer-item"), readyItems(l.item).map((h) => h.id));
       if (!readyItems(l.item).length) offerForm.querySelector('input[value="coins"]').checked = true;
       pickOffer();
+      capOn(offerForm, l.item, "offer-kind");
     }
     core.show({
       name: nameOf(l.item), grade: gradeText(l.item, l.serial), ...priceOf(l.want), where: whereOf(l.item),
@@ -442,8 +454,8 @@ function start(root, opts, scope) {
     e.preventDefault();
     const { l } = current;
     const give = termsFrom(offerForm, "offer-kind", $("#trading-offer-item"), $("#trading-offer-coins"));
-    formError(offerForm, give ? "" : "Choose an item of yours, or type an amount of GuerillaCoin.");
-    if (!give) return;
+    formError(offerForm, give ? overCap(l.item, give) : "Choose an item of yours, or type an amount of GuerillaCoin.");
+    if (!give || overCap(l.item, give)) return;
     act((m) => m.makeOffer(l.id, give), (v) => (v.traded ? `Traded. The ${nameOf(l.item)} is in your items.` : `Offer sent: ${termsText(give)} for the ${nameOf(l.item)}. You hear in your inbox when it is answered.`), closeCore, (t) => formError(offerForm, t));
   });
 
@@ -467,6 +479,7 @@ function start(root, opts, scope) {
       const ids = CATALOG.filter((id) => id !== o.item && id !== (o.give && o.give.item));
       options($("#trading-counter-item"), ids);
       pickCounter();
+      capOn(counterForm, o.item, "counter-kind");
     }
     core.show({
       name: nameOf(o.item), grade: gradeText(o.item), ...priceOf(mineOut && o.state === "countered" ? o.counter : o.give), where: whereOf(o.item),
@@ -490,8 +503,8 @@ function start(root, opts, scope) {
     e.preventDefault();
     const { o } = currentOffer;
     const ask2 = termsFrom(counterForm, "counter-kind", $("#trading-counter-item"), $("#trading-counter-coins"));
-    formError(counterForm, ask2 ? "" : "Type an amount of GuerillaCoin, or choose an item of theirs.");
-    if (!ask2) return;
+    formError(counterForm, ask2 ? overCap(o.item, ask2) : "Type an amount of GuerillaCoin, or choose an item of theirs.");
+    if (!ask2 || overCap(o.item, ask2)) return;
     act((m) => m.counterOffer(o.id, ask2), `Counter sent: you ask ${termsText(ask2)}. They can take it or decline.`, closeCore, (t) => formError(counterForm, t));
   });
 
@@ -515,6 +528,7 @@ function start(root, opts, scope) {
     const wantSel = $("#trading-new-want");
     options(wantSel, CATALOG);
     pickWant();
+    capOn(newForm, first && sel.value, "want-kind");
     /* With nothing of yours to list, the way to something, in place of the
        form; and why each of what you have must wait, when it must. */
     newForm.hidden = !items.length;
@@ -528,14 +542,17 @@ function start(root, opts, scope) {
     (first ? sel : newSheet.querySelector(".dialog__close")).focus();
   }
   scope.on($("#trading-new-open"), "click", () => showNew());
+  scope.on(offerForm, "change", () => { if (current) capOn(offerForm, current.l.item, "offer-kind"); });
+  scope.on(counterForm, "change", () => { if (currentOffer) capOn(counterForm, currentOffer.o.item, "counter-kind"); });
+  scope.on(newForm, "change", () => capOn(newForm, $("#trading-new-item").value, "want-kind"));
   scope.on($("#trading-empty-list"), "click", () => showNew());
   scope.on(newForm, "submit", (e) => {
     e.preventDefault();
     const item = $("#trading-new-item").value;
     const want = termsFrom(newForm, "want-kind", $("#trading-new-want"), $("#trading-new-coins"));
     const audience = newForm.querySelector('input[name="audience"]:checked').value;
-    formError(newForm, item && want ? "" : newForm.querySelector('input[name="want-kind"]:checked').value === "item" ? "Choose the item you want for it." : "Type how many coins you want for it, 1 or more.");
-    if (!item || !want) return;
+    formError(newForm, item && want ? overCap(item, want) : newForm.querySelector('input[name="want-kind"]:checked').value === "item" ? "Choose the item you want for it." : "Type how many coins you want for it, 1 or more.");
+    if (!item || !want || overCap(item, want)) return;
     act((m) => m.listItem(item, want, audience), `Listed: the ${nameOf(item)}, for ${termsText(want)}. ${audience === "friends" ? "Your friends" : "Everyone"} can see it.`, () => newSheet.close(), (t) => formError(newForm, t));
   });
 
