@@ -374,6 +374,37 @@ if (B && built && API) {
     chk(back === "posted" && bodies.length === 2 && bodies[1].ticket === `t-${SEED + 1}.sig`, "when the connection returns, it posts, once", JSON.stringify({ back, n: bodies.length }));
     await ctx.close();
   }
+  /* A slip, before the boards line up at each space (January 1, 2027):
+     the page scores the run by one rule and the board by another, and
+     the card says so (lb/boards.js, ruleNote). One letter too many, at
+     the first word's end after `after` ms. */
+  for (const [board, path, after, posts] of [["time-15", "/?mode=time&duration=15", 2000, false], ["time-60", "/?mode=time&duration=60", 58200, true]]) {
+    const { ctx, p, bodies } = await open(path);
+    await ready(p);
+    await p.waitForFunction(() => { try { return !!JSON.parse(localStorage.getItem("gt:qualifying-tickets") || "null"); } catch { return false; } }, null, { timeout: 10000 }).catch(() => {});
+    await restart(p);
+    const text = rankedText(board, SEED);
+    chk((await targetOf(p)).startsWith(text), `${board}, with a slip: the ticket's text`);
+    let slipped = false;
+    const t0 = Date.now(), rnd = mulberry32(12);
+    for (const ch of Array.from(text)) {
+      if (await p.evaluate(() => document.getElementById("tt-stage").dataset.state === "done").catch(() => true)) break;
+      if (!slipped && ch === " " && Date.now() - t0 > after) { slipped = true; await p.keyboard.type("e"); await p.waitForTimeout(110); }
+      await p.keyboard.type(ch);
+      await p.waitForTimeout(80 + Math.floor(rnd() * 80));
+    }
+    await p.waitForSelector("#tt-ranked-result", { timeout: 20000 }).catch(() => {});
+    await p.waitForTimeout(2500);
+    const card = await p.evaluate(() => {
+      const t = (q) => ((document.querySelector(q) || {}).textContent || "").trim(), box = document.getElementById("tt-ranked-result");
+      return { verdict: t("#tt-ranked-verdict"), rule: t(".ranked-result__rule"), wide: box ? box.scrollWidth > box.clientWidth + 1 : null };
+    });
+    if (posts) chk(slipped && bodies.length === 1 && card.rule.startsWith(`The board reads this run as ${bodies[0].claimed.wpm.toFixed(2)} wpm at `) && card.rule.endsWith("Until January 1, 2027, it compares each key with the text one place at a time.") && !card.wide,
+      "a slip near the end: the run is posted, and the card gives the board's own figures and why they differ", JSON.stringify({ card, claimed: bodies[0] && bodies[0].claimed }));
+    else chk(slipped && !bodies.length && card.verdict === "Not posted: until January 1, 2027, the boards compare each key with the text one place at a time, and a slip put this run's later keys out of place." && !card.wide,
+      "a slip near the start: the run is not posted, and the card says why", JSON.stringify({ card, n: bodies.length }));
+    await ctx.close();
+  }
   {
     const { ctx, p, asked } = await open("/?mode=words&words=10", { ticketDelay: 30000 });
     await ready(p);
