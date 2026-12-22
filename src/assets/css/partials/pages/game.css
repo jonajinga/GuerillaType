@@ -269,7 +269,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-race__note{margin:0;font-size:var(--fs-200);color:var(--fg-2);text-align:center}
 /* The record: whose run the ghost is, over the race and on the end card. */
 .gx-race__note:has(.icon),.gx-race__whose{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;overflow-wrap:anywhere}
-.gx-race__whose{margin:var(--space-3) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+.gx-race__whose{margin:var(--space-3) 0;font-size:var(--fs-200);color:var(--fg-2)}
 .gx-race__note .icon,.gx-race__whose .icon{flex:none;width:16px;height:16px;margin-inline-end:var(--space-2)}
 .gx-arena[data-compact] .gx-race__road{height:34px}
 .gx-arena[data-compact] .gx-race__car .icon{width:26px;height:26px}
