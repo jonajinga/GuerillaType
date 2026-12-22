@@ -12,6 +12,9 @@
   },
 }
 ---
+{#- Drawn only where it is built: its guide articles are not there either
+    until rooms are open. -#}
+{%- if site.accounts.enabled and site.playRooms %}
 {#- The games played together (plans/games.md, section 7): Boss raid.
     Built only with accounts, and only once rooms are
     open (site.playRooms), since a room is the account service's. The
@@ -24,7 +27,7 @@
   <section class="gx-start" id="tg-start" aria-labelledby="tg-title">
     <header class="page-title ap-title gx-start__head">
       <a class="page-title__back" href="/games/">{% inlineSvg "chevron-left" %}<span>Games</span></a>
-      <h1 class="page-title__heading" id="tg-title">Boss raid</h1>
+      <h1 class="page-title__heading" id="tg-title">Play together</h1>
       <div class="page-title__actions">
         {%- if site.gameSounds %}
         <button type="button" class="btn btn--quiet btn--icon" id="tg-sound" aria-pressed="true" aria-label="Game sounds" data-tip="Game sounds"><span id="tg-sound-icon">{% inlineSvg "volume-2" %}</span></button>
@@ -108,3 +111,4 @@
 </div>
 <script type="application/json" id="tg-abouts">{ "raid": { "line": "Beat the five bosses together, before all of you are down at once.", "href": "{{ 'boss-raid' | guideHref }}" }, "tug": { "line": "Pull the rope over your line twice before they pull it over theirs.", "href": "{{ 'tug-of-war' | guideHref }}" } }</script>
 <script type="module" src="/assets/js/pages/together-page.js?v={{ cssVersion }}"></script>
+{%- endif %}
