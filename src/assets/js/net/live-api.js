@@ -52,6 +52,9 @@ export const startGuestRace = ({ wpm, not = [], token = "" } = {}) => apiFetch("
 export const sendGuestRun = (note, log) => apiFetch("/live/guest-race/run", { method: "POST", body: JSON.stringify({ note, log }) });
 export const getVisitorsSwitch = () => apiFetch("/live/visitors-switch", { quiet: true });
 export const setVisitorsSwitch = (on) => apiFetch("/live/visitors-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+/* The record, Typing Race's ghost (games/race-record.js): POST /live/record
+   { not? } -> { key, text, rec: { handle, wpm, ms, log, mine } | null }. */
+export const getRecord = (not = []) => apiFetch("/live/record", { method: "POST", quiet: true, body: JSON.stringify(not.length ? { not } : {}) });
 /* Between races (S5): GET /live/mine?since=<start of the local day> ->
    { last: [{ n, wpm }], today }, the averages of your last 10, 25 and 50
    races (the larger only once you have them) and today's count. */

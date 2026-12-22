@@ -522,7 +522,9 @@ export function entries(theme, snap, lang) {
     return name && /^\p{Lu}/u.test(name) && name.toLowerCase() === e.word.toLowerCase() ? { ...e, word: name } : e;
   });
   const mended = evened.flatMap((e) => {
-    const right = mends.get(e.word.toLocaleLowerCase(lang));
+    /* A mended form that a later reader mended again goes on to the last. */
+    let right = mends.get(e.word.toLocaleLowerCase(lang));
+    for (let hops = 0; right && hops < 4; hops += 1) { const next = mends.get(right.toLocaleLowerCase(lang)); if (next === undefined || next === right) break; right = next; }
     if (right === "") { dropped["left out by a reader"] = (dropped["left out by a reader"] || 0) + 1; return []; }
     return right ? [{ ...e, word: right }] : [e];
   });

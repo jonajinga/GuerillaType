@@ -4109,8 +4109,8 @@
       "no label": 442,
       "a hurtful word": 2,
       "another script": 1,
-      "left out by a reader": 3,
-      "past the maximum": 32
+      "left out by a reader": 11,
+      "past the maximum": 24
      },
      "shipped": true
     },
@@ -4123,8 +4123,8 @@
       "a mark": 5,
       "no label": 382,
       "a duplicate": 1,
-      "left out by a reader": 2,
-      "past the maximum": 63
+      "left out by a reader": 7,
+      "past the maximum": 58
      },
      "shipped": true
     },
@@ -4162,20 +4162,21 @@
       "no label": 370,
       "a duplicate": 1,
       "a mark": 2,
-      "left out by a reader": 6,
-      "past the maximum": 63
+      "left out by a reader": 18,
+      "past the maximum": 51
      },
      "shipped": true
     },
     "pl-dog-breeds": {
-     "count": 386,
+     "count": 377,
      "floor": 100,
      "dropped": {
       "no label": 496,
       "too long": 6,
       "a hurtful word": 1,
       "a mark": 1,
-      "a duplicate": 3
+      "a duplicate": 3,
+      "left out by a reader": 9
      },
      "shipped": true
     },
@@ -4188,7 +4189,8 @@
       "a hurtful word": 2,
       "a mark": 1,
       "a duplicate": 1,
-      "past the maximum": 32
+      "left out by a reader": 5,
+      "past the maximum": 27
      },
      "shipped": true
     },
@@ -4200,7 +4202,8 @@
       "no label": 407,
       "too long": 6,
       "another script": 4,
-      "past the maximum": 72
+      "left out by a reader": 7,
+      "past the maximum": 64
      },
      "shipped": true
     },
@@ -4213,8 +4216,8 @@
       "a mark": 2,
       "another script": 1,
       "a duplicate": 1,
-      "left out by a reader": 1,
-      "past the maximum": 84
+      "left out by a reader": 8,
+      "past the maximum": 77
      },
      "shipped": true
     },
@@ -4555,23 +4558,23 @@
      "shipped": false
     },
     "nl-cat-breeds": {
-     "count": 104,
+     "count": 100,
      "floor": 100,
      "dropped": {
       "no label": 37,
       "a duplicate": 1,
-      "left out by a reader": 1
+      "left out by a reader": 5
      },
      "shipped": true
     },
     "fr-cat-breeds": {
-     "count": 104,
+     "count": 100,
      "floor": 100,
      "dropped": {
       "no label": 34,
       "a mark": 2,
       "a duplicate": 1,
-      "left out by a reader": 2
+      "left out by a reader": 6
      },
      "shipped": true
     },
@@ -15785,6 +15788,40 @@
      },
      "shipped": true
     },
+    "ar-horse-breeds": {
+     "count": 74,
+     "floor": 100,
+     "dropped": {
+      "no label": 552,
+      "held": 1,
+      "a mark": 1,
+      "another script": 10
+     },
+     "shipped": false
+    },
+    "nl-horse-breeds": {
+     "count": 271,
+     "floor": 100,
+     "dropped": {
+      "no label": 354,
+      "held": 1,
+      "a mark": 1,
+      "left out by a reader": 11
+     },
+     "shipped": true
+    },
+    "fr-horse-breeds": {
+     "count": 617,
+     "floor": 100,
+     "dropped": {
+      "a hurtful word": 1,
+      "too long": 7,
+      "a duplicate": 2,
+      "no label": 6,
+      "left out by a reader": 5
+     },
+     "shipped": true
+    },
     "de-horse-breeds": {
      "count": 278,
      "floor": 100,
@@ -15795,6 +15832,83 @@
       "too long": 1
      },
      "shipped": true
+    },
+    "id-horse-breeds": {
+     "count": 28,
+     "floor": 100,
+     "dropped": {
+      "no label": 610
+     },
+     "shipped": false
+    },
+    "it-horse-breeds": {
+     "count": 138,
+     "floor": 100,
+     "dropped": {
+      "no label": 489,
+      "a hurtful word": 1,
+      "a mark": 2,
+      "a duplicate": 2,
+      "too long": 1,
+      "left out by a reader": 5
+     },
+     "shipped": true
+    },
+    "pl-horse-breeds": {
+     "count": 176,
+     "floor": 100,
+     "dropped": {
+      "no label": 442,
+      "a mark": 7,
+      "held": 1,
+      "a duplicate": 3,
+      "too long": 1,
+      "left out by a reader": 8
+     },
+     "shipped": true
+    },
+    "pt-horse-breeds": {
+     "count": 68,
+     "floor": 100,
+     "dropped": {
+      "no label": 564,
+      "a hurtful word": 1,
+      "a mark": 5
+     },
+     "shipped": false
+    },
+    "ru-horse-breeds": {
+     "count": 117,
+     "floor": 100,
+     "dropped": {
+      "a mark": 3,
+      "a duplicate": 1,
+      "held": 1,
+      "no label": 504,
+      "too long": 1,
+      "another script": 11
+     },
+     "shipped": true
+    },
+    "es-horse-breeds": {
+     "count": 130,
+     "floor": 100,
+     "dropped": {
+      "a mark": 3,
+      "no label": 499,
+      "held": 1,
+      "too long": 2,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "tr-horse-breeds": {
+     "count": 46,
+     "floor": 100,
+     "dropped": {
+      "no label": 592
+     },
+     "shipped": false
     }
    },
    "coverage": {
