@@ -13,14 +13,13 @@
 
 import { loadWords, makePicker, typesLetter } from "./words.js";
 import { baseLetter } from "../engine/plain-keys.js";
+import { PACE } from "./pace.js";
 import { getActive } from "../profiles.js";
 import { makeBattle, bossOrder, BOSSES, HEARTS, mult } from "./boss-rules.js";
 import { guardFor, sentencesFor } from "./boss-words.js";
 import { bossSvg } from "./boss-art.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-/* The pace where the start screen offers none. */
-const PACE = 40;
 const CALM = "calm";
 
 function hasWon() {
@@ -55,6 +54,13 @@ export default {
   ownsLine: true,
   needed: "abcdefghijklmnopqrstuvwxyz",
   consts: { BOSSES, HEARTS },
+  /* Its own three (games/sounds.js): a wind-up that climbs, the ring of a
+     guard held, and a jaw. */
+  sounds: {
+    windup: { ms: 390, make: (v) => { v.tone({ from: 180, to: 520, ms: 380, peak: 0.34, wave: "triangle" }); v.noise({ band: 900, ms: 380, peak: 0.12 }); } },
+    guard: { ms: 340, make: (v) => { v.tone({ from: 740, ms: 320, peak: 0.24, wave: "triangle" }); v.tone({ from: 1110, ms: 240, peak: 0.14 }); v.noise({ band: 3200, ms: 40, peak: 0.16 }); } },
+    bite: { ms: 140, make: (v) => { v.noise({ band: 1500, ms: 45, peak: 0.4 }); v.noise({ band: 800, ms: 60, peak: 0.34, at: 60 }); } },
+  },
   hud: (mode) => [
     ...(mode === CALM ? [] : [{ id: "hearts", label: "Hearts", hearts: true }]),
     { id: "boss", label: "Boss" },
@@ -64,13 +70,13 @@ export default {
 
   async create(api, mode) {
     const calm = mode === CALM;
-    const pace = Number(api.pace) || PACE;
+    const pace = api.pace || PACE.start;
     const { words, lang } = await loadWords("boss");
     const pick = makePicker(words, { lang });
     const guards = makePicker(words, { lang, useMissed: false });
     const rand = api.rand || Math.random;
     const phone = matchMedia("(pointer: coarse)").matches || api.width < 600;
-    const sound = (name, opts) => { if (api.sound) api.sound(name, opts); };
+    const sound = (name, opts) => api.sound(name, opts);
     const { stage } = api;
     const line = document.getElementById("gx-typed");
 
@@ -179,7 +185,7 @@ export default {
       if (!points || api.reduced) return;
       const n = document.createElement("span");
       n.className = "gx-boss__pop" + (big ? " is-big" : "");
-      n.textContent = String(Math.max(1, Math.round(points * 10 * (pace / 50))));
+      n.textContent = String(Math.max(1, Math.round(points * 10 * api.weight)));
       n.style.left = 30 + Math.random() * 40 + "%";
       ring.append(n);
       n.addEventListener("animationend", () => n.remove());
@@ -217,24 +223,25 @@ export default {
       word({ word }) { api.say(spoken(word)); },
       wind({ guard: g, word }) {
         pose("wind");
-        sound("windup", { ms: s.windMs });
+        sound("windup");
         const left = [...word].slice(s.typed).join("");
         api.say(calm ? `It winds up. Finish ${spoken(word)} without a mistake to counter, or type ${g} to guard.` : `Guard: ${g}. Or finish ${left}.`);
       },
-      guard() { say("Guarded", 900, "good"); sound("power"); },
+      guard() { say("Guarded", 900, "good"); sound("guard"); },
       stagger() { pose("dazed"); },
       hit({ points, counter }) {
         pop(points, counter);
-        if (counter) { say("Counter", 1000, "good"); pose("reel", 420); sound("destroy"); }
+        if (counter) { say("Counter", 1000, "good"); pose("reel", 420); sound("destroyBig"); }
         else { if (!s.wind && s.stagger <= 0) pose("hit", 180); sound("hit", { combo: s.combo }); }
       },
       spoiled() { say("Not clean. No harm done.", 1200); },
       heal() { pose("heal", 260); },
-      bite({ eats }) { if (eats || calm) { say("Bitten", 700, "bad"); sound("wrong"); } },
+      bite({ eats }) { if (eats || calm) { say("Bitten", 700, "bad"); sound("bite"); } },
       strike({ why, hearts }) {
         pose("strike", 420);
         say(why === "pause" ? "You paused" : "Struck", 1100, "bad");
         sound("life");
+        api.lost(s.word);
         if (!api.reduced) { stage.classList.remove("is-struck"); void stage.offsetWidth; stage.classList.add("is-struck"); }
         paintHud();
         api.say(`${why === "pause" ? "You paused. " : ""}${battle.boss().name} strikes. ${hearts ? `${plural(hearts, "heart")} left. ${spoken(s.word)}` : "No hearts left."}`);
@@ -242,7 +249,7 @@ export default {
       beaten({ boss, last: end }) {
         pose("fall");
         say(end ? "All five are beaten" : `${boss.name} is beaten`, 1400, "good");
-        sound(end ? "win" : "destroy", { long: true });
+        sound("destroyBig");
         api.say(`${boss.name} is beaten.`);
       },
       over({ won }) { ended = true; api.end({ won }); },
@@ -273,7 +280,6 @@ export default {
       },
       key(ch) {
         const got = battle.key(ch);
-        if (got === "bad") sound("wrong");
         api.streak(s.combo);
         return got;
       },
@@ -294,8 +300,6 @@ export default {
             ["Bosses beaten", `${s.beaten} of ${BOSSES.length}`],
             ...(calm ? [] : [["Hearts left", String(Math.max(0, s.hearts))]]),
             ["Counters", String(s.counters)],
-            ["Guards", String(s.guards)],
-            ["Longest combo", String(s.bestCombo)],
           ],
         };
       },

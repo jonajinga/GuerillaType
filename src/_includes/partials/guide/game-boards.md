@@ -9,7 +9,7 @@ The [game boards](/leaderboards/games/), under Compete, hold a leaderboard for e
 {% for g in gameBoards %}| {{ g.title }} | {% for b in g.boards %}{{ b.label }}{% if not loop.last %}, {% endif %}{% endfor %} |
 {% endfor %}
 
-Each board is kept for this week and for all time. Ciphers' Daily is kept for today and for all time. Typing Race's **Your best** has no board, since each person's ghost there is their own. Word chain and Word ladder are modes of the typing test, and each has a board of its own: see [More modes](/guide/more-modes/).
+Each board is kept for this week and for all time. Ciphers' Daily is kept for today and for all time. Typing Race's **Your best** has no board, since each person's ghost there is their own. Boss Battle's **One at a time** has none, since nothing in it is timed. Word chain and Word ladder are modes of the typing test, and each has a board of its own: see [More modes](/guide/more-modes/).
 
 ### How a round gets onto a board
 

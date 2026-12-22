@@ -229,7 +229,7 @@ export function replayCiphers({ mode, seed, day, pool, events }) {
   const total = daily ? 1 : sprint ? 0 : lines.length;
   let n = -1, b = null, between = false, over = false;
   let points = 0, decoded = 0, found = 0, wrongs = 0, hints = 0, rights = 0;
-  let startAt = 0, finishAt = 0, used = 0, last = 0;
+  let startAt = 0, finishAt = 0, last = 0;
   function start(t) {
     n++;
     let d;
@@ -248,6 +248,9 @@ export function replayCiphers({ mode, seed, day, pool, events }) {
   for (const [t, k] of events) {
     if (!(t >= last)) { flags.push("bad_log"); break; }
     last = t;
+    /* Sprint ends on the first frame at or past its 60 seconds, the
+       pauses between its dispatches counted. */
+    if (sprint && t > SPRINT_MS + 2) { flags.push("overtime"); break; }
     if (k === MARK) {
       if (!between || over || t < finishAt + NEXT_MS - 2 || t > finishAt + NEXT_MS + MARK_SLACK_MS) { flags.push("bad_mark"); break; }
       start(t);
@@ -257,8 +260,6 @@ export function replayCiphers({ mode, seed, day, pool, events }) {
       if (!over && t > finishAt + NEXT_MS + MARK_SLACK_MS) { flags.push("bad_mark"); break; }
       continue;
     }
-    /* Sprint ends on the first frame its 60 seconds are used. */
-    if (sprint && used + (t - startAt) > SPRINT_MS + 2) { flags.push("overtime"); break; }
     if (k === "\n") { if (b.hint()) hints++; continue; }
     if (k === "?" || k === "\b" || k === "\u007f") continue;
     const res = b.step(k);
@@ -270,7 +271,6 @@ export function replayCiphers({ mode, seed, day, pool, events }) {
     if (b.done) {
       const ms = t - startAt;
       if (!sprint) points += speedPoints(ms);
-      else used += ms;
       decoded++;
       between = true;
       finishAt = t;

@@ -102,7 +102,6 @@
 .gx-arena[data-tiny] .gx-bl__row{height:52px}
 
 /* Reduced motion: the poses change, and nothing moves. */
-.gx[data-reduced] .gx-typed--boss *,.gx[data-reduced] .gx-boss__hplag,.gx[data-reduced] .ba-brow{transition:none!important}
+.gx[data-reduced] :is(.gx-typed--boss *,.gx-boss__hplag,.ba-brow){transition:none!important}
 @media (prefers-reduced-motion:reduce){.gx-boss__fig,.gx-boss.is-struck,.gx-boss__pop{animation:none!important}}
-:root[data-motion="off"] .gx-boss__fig,:root[data-motion="off"] @keyframes gx-struck{from{box-shadow:inset 0 0 0 4px var(--bad)}to{box-shadow:inset 0 0 0 0 var(--bad)}}
-.gx-boss.is-struck{animation:none!important}
+:root[data-motion="off"] .gx-boss__fig,:root[data-motion="off"] .gx-boss.is-struck{animation:none!important}

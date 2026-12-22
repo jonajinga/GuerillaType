@@ -40,16 +40,19 @@
    `over` marks a board whose score is LADDER_TOP less the steps over
    the shortest, shown as steps over (lb/game-post.js scoreText).
 
-   Pure: no imports, nothing that touches a page. */
+   Pure: nothing that touches a page. */
+
+import { PACE, paceWeight } from "./pace.js";
+
+/* What a point is worth at the hardest pace (games/pace.js). */
+const HARDEST = paceWeight(PACE.max);
 
 const WEEK = ["week", "all"];
 const DAY = ["day", "all"];
 
 export const GAME_BOARDS = Object.freeze({
   "ciphers-classic": { game: "ciphers", mode: "classic", check: "replay", windows: WEEK },
-  /* Sprint's 60 seconds stop while a decoded dispatch is shown, so the
-     round is longer than its clock: the replay holds it to its 60. */
-  "ciphers-sprint": { game: "ciphers", mode: "sprint", check: "replay", windows: WEEK },
+  "ciphers-sprint": { game: "ciphers", mode: "sprint", check: "replay", windows: WEEK, timed: 60000 },
   "ciphers-daily": { game: "ciphers", mode: "daily", check: "replay", windows: DAY, daily: true },
   "golf-short": { game: "golf", mode: "short", check: "replay", windows: WEEK },
   "golf-long": { game: "golf", mode: "long", check: "replay", windows: WEEK },
@@ -66,11 +69,11 @@ export const GAME_BOARDS = Object.freeze({
   "skyline-classic": { game: "skyline", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
   "skyline-sprint": { game: "skyline", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
   /* Boss Battle, rebuilt: its score is weighed by the pace, so it has a
-     board of its own and shares none with the modes before it. At the
-     highest pace, 130, a right key's hit is worth at most 60 and can
-     bring a counter's 650; a win adds the hearts and the time. One at a
+     board of its own and shares none with the modes before it. Before
+     the weight a right key earns at most 90 and its share of a counter,
+     and a win adds 5,100 for the hearts and the time. One at a
      time keeps a person's own best and has no board. */
-  "boss-battle": { game: "boss", mode: "battle", check: "bounds", windows: WEEK, perKey: 260, bonus: 13300, max: 48000 },
+  "boss-battle": { game: "boss", mode: "battle", check: "bounds", windows: WEEK, perKey: 100 * HARDEST, bonus: 5100 * HARDEST, max: 18400 * HARDEST },
   "storm": { game: "storm", mode: "mixed", check: "bounds", windows: WEEK, storm: true },
   "storm-prose": { game: "storm", mode: "prose", check: "bounds", windows: WEEK, storm: true },
   "storm-code": { game: "storm", mode: "code", check: "bounds", windows: WEEK, storm: true },
@@ -84,6 +87,10 @@ export const GAME_BOARDS = Object.freeze({
 
 export const GAME_BOARD_IDS = Object.freeze(Object.keys(GAME_BOARDS));
 export const gameBoard = (id) => (typeof id === "string" && Object.prototype.hasOwnProperty.call(GAME_BOARDS, id) ? GAME_BOARDS[id] : null);
+/* A board that was replaced, by the one its address leads to now. Its
+   entries stay in the database, and no round posts to it. */
+export const REPLACED_BOARDS = Object.freeze({ "boss-normal": "boss-battle", "boss-hard": "boss-battle" });
+export const currentBoard = (id) => (Object.prototype.hasOwnProperty.call(REPLACED_BOARDS, id) ? REPLACED_BOARDS[id] : id);
 /* The board of a game's mode, or null. */
 export const boardOfMode = (game, mode) => GAME_BOARD_IDS.find((id) => GAME_BOARDS[id].game === game && GAME_BOARDS[id].mode === mode) || null;
 /* The window a board opens on: today for Daily, else this week. */

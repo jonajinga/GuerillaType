@@ -422,7 +422,7 @@ gtot("race-wins-10", "10 wins in Typing Race", GAME_KEYS.race, "wins", 10);
 gtot("race-wins-50", "50 wins in Typing Race", GAME_KEYS.race, "wins", 50);
 gtot("race-rounds-25", "25 races in Typing Race", GAME_KEYS.race, "rounds", 25);
 row("game-boss-win", "a round of Boss Battle won (all five bosses)", ...pp(() => games({ "boss-normal": { rounds: 1, wins: 1, bestCount: 5 } }), () => games({ "boss-normal": { rounds: 3, wins: 0, bestCount: 4 }, "race-easy": { wins: 5 } })));
-row("game-boss-hard", "a round of Boss Battle on Hard won", ...pp(() => games({ "boss-hard": { rounds: 1, wins: 1, bestCount: 5 } }), () => games({ "boss-hard": { rounds: 3, wins: 0, bestCount: 4 }, "boss-normal": { wins: 5 } })));
+row("game-boss-hard", "a round of Boss Battle won at pace 70", ...pp(() => games({ "boss-battle": { rounds: 1, wins: 1, bestCount: 5, topPace: 70 } }), () => games({ "boss-hard": { rounds: 3, wins: 0, bestCount: 4 }, "boss-normal": { wins: 5 }, "boss-battle": { wins: 9, topPace: 65 } })));
 gmax("boss-first", "a boss defeated in Boss Battle", GAME_KEYS.boss, "bestCount", 1, ["stars-classic"]);
 gmax("boss-three", "three bosses defeated in one round of Boss Battle", GAME_KEYS.boss, "bestCount", 3, ["stars-classic"]);
 gtot("boss-wins-5", "5 wins in Boss Battle", GAME_KEYS.boss, "wins", 5);

@@ -22,9 +22,39 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - plans/games.md, G5. The rules are games/boss-rules.js, with no page and no clock of their own: games/boss.js draws them and scripts/check-balance.mjs plays them. Boss raid is to use the same file.
 - Every time in a round is made of two parts, what eyes need and what keys take, worked out from a pace of 15 to 130. The counter has a time of its own, four and a half keys, shorter than the guard's: with one time for both, a quick typist could always finish the word and had nothing to choose.
-- Measured (300 rounds a cell, eight paces, one wrong key in 30): at 0.85 of the pace a typist wins 15 to 33 percent of rounds, at the pace 62 to 88, at 1.15 of it 85 to 96. Judging each wind-up scores a tenth or more over always guarding, and always pressing on loses.
-- The modes are Battle (boss-battle) and One at a time (boss-calm). Bests under boss-normal and boss-hard stay in the profile, show in Stats under Retired, and still count toward the achievements. The game board is boss-battle, whose score is weighed by pace; the two before it take no more rounds. The service reads the same list, so it deploys with the site.
+- Measured (300 rounds a cell, eight paces, one wrong key in 30): at 0.85 of the pace a typist wins 24 to 38 percent of rounds, at the pace 72 to 87, at 1.15 of it 89 to 97. Judging each wind-up scores a tenth or more over always guarding, and always pressing on loses.
+- The modes are Battle (boss-battle) and One at a time (boss-calm). Bests under boss-normal and boss-hard stay in the profile, show in Stats under Retired, and still count toward the achievements. The game board is boss-battle, whose score is weighed by pace; the entries of the two before it stay in the database, no round posts to them, and their addresses lead to the new board (REPLACED_BOARDS, games/game-boards.js). The service reads the same list, so it deploys with the site.
 - New gates: `balance` (node only) and `boss` (the rules in node; both modes played to the end in a browser).
+
+## Release (to be numbered): Pace, and the end card's line and strip (2026-12-22)
+
+- plans/games.md, G4, under the owner's rule 5 of December 22, 2026: "A game that has a pace shows it as one stepper on the start screen; the page's ceiling of first-screen controls rises by one for it." games/pace.js says at its top how a game uses it. A mode asks for it with `pace: true` in src/_data/games.js; none does yet, so no ceiling rises here.
+- The pace chosen is preferences.gamePace, by the mode's key; the first is the middle of the last ten runs, or 40. A win keeps gameStats.byMode[key].topPace, which merges by the higher value, and the end card offers the next pace beside Play again.
+- The end card says one thing to try next, worked out from the round, and draws the speed through it, with a mark where something was lost (games/end-lines.js). Both come under the buttons.
+
+## Release (to be numbered): game sounds (2026-12-22)
+
+- plans/games.md, G3, under the owner's rule 1 of December 22, 2026: "Game sounds start on, at a low volume, in games only. They begin with the first key after Start, the switch is on every start screen, and the site's mute silences them."
+- games/sounds.js makes the shared fifteen sounds as they play, through a limiter, at most twelve at once, each a little off in pitch, a hit rising with the combo. A game calls api.sound(id), and names sounds of its own on its module.
+- The shell plays wrong, countdown, go, pause, resume, win, lose and best. A person's own error sound takes the place of the game's tick, and the site's finish sound plays only with game sounds off.
+- preferences.gameSounds (on) and gameSoundVolume (0.3). Turning game sounds on ends Mute all sounds, as choosing any sound does.
+- New gate, game-sounds: every sound of every game is rendered and held to its length and loudness.
+
+## Release (to be numbered): a rule line on every game's start screen (2026-12-22)
+
+- plans/games.md, G2, under the owner's rule 4 of December 22, 2026: "A game's start screen carries one rule line of at most 14 words under its title; the page's ceiling rises by that count, once." The lines are `rule` in src/_data/games.js.
+- The seven game pages with a calm ceiling had their words raised by the line's own count, by hand, and nothing else raised. check-games holds the line to the data and to 14 words.
+
+## Release (to be numbered): the games' shared faults (2026-12-22)
+
+- The first part of plans/games.md, G1. games/shell.js drops every key from the moment a round is over until the end card has been up for 600 ms and the typing has stopped (2 seconds at most), and any key held down since the round. Play again had focus, so a Space or an Enter still being typed pressed it.
+- One speed for all eight games: right keys, five to a word, over the round's time. It was the letters of finished words after their first, over the time from a word's first key to its last, so waits were left out and a round with no word finished read 0. That figure is still worked out, and is held to the flag limit for Service; no card shows it.
+- Typing Race's score is its speed, so its card says it once, exact, with no Speed row. Its best and its board stay in whole wpm. A round as fast as the best to the whole wpm says it is level with it.
+- "New personal best", its gold chip and its fireworks need a best to beat or a round won. The score of a lost first round is still kept as the best to beat.
+- The end card's order is the score, the numbers, the best, the buttons, then the achievements and the table. On a phone Change mode and All games share a row.
+- Typing Race's cells are a whole number of pixels wide and its window a whole number of cells, so no letter is cut at either end.
+- Ciphers' Sprint runs on the round's own clock. The account service's replay (games/ciphers-rules.js) and the board's limit (games/game-boards.js) hold it to 60 seconds in the same commit, so the service must deploy with the site. Scores already kept, on devices and on the board, are as they were.
+- check-games holds each of these (C, M and N), and check-ciphers holds Sprint's length.
 
 ## Release 617: the release number, shown quietly (2026-12-22)
 
