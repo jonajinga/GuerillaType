@@ -53,8 +53,10 @@ const loadApi = () => (api ||= import("../net/families-api.js"));
 export async function sendSummary() {
   const place = keptPlace();
   if (!place) return null;
-  const m = await loadApi();
+  /* Read with the place, before anything is waited for: another profile
+     may be open by the time the service's code or its answer is here. */
   const profile = getActive();
+  const m = await loadApi();
   const put = (work) => {
     const s = buildSummary(profile, work, FAMILY_FIELDS);
     return place.account ? m.putMine(place.family, s) : m.putKeyed(place, s);

@@ -506,7 +506,9 @@ const keptIn = (p, kind) => p.evaluate((k) => {
         await p.focus("#tt-input");
         const t = await p.evaluate(() => { const x = window.__tt.target; return Array.isArray(x) ? x.join(" ") : String(x); });
         const had = (await profiles()).reduce((n, x) => n + x.runs, 0), sent = puts.length;
-        await p.keyboard.type(t, { delay: 25 });
+        /* At a pace a person types: a run faster than anyone's is kept
+           out of the numbers (stats/class-summary.js, suspect). */
+        for (let i = 0; i < t.length; i++) { await p.keyboard.type(t[i]); await p.waitForTimeout(80 + (i * 37) % 60); }
         await p.waitForFunction((n) => JSON.parse(localStorage.getItem("tt:profiles") || "[]").reduce((k, x) => k + (x.sessions || []).length, 0) > n, had, { timeout: 15000 }).catch(() => {});
         for (let i = 0; i < 100 && puts.length === sent; i++) await p.waitForTimeout(100);
         return puts.slice(sent);
