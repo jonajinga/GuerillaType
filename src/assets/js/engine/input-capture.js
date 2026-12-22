@@ -149,8 +149,9 @@ export function attachInput(inputEl, host, handlers) {
     if (!(typeof e.key === "string" && (e.key.length === 1 || e.key === "Dead"))) return;
     /* And never from inside a menu, a dialog or an open section panel
        of the header (or its button while it is open): a letter typed
-       there is meant for them. */
-    if (t && t.closest && t.closest('dialog, [role="dialog"], [role="menu"], [role="listbox"], .section-panel, .section-nav__item[data-open="true"]')) return;
+       there is meant for them. The tour's card, where it points at the
+       text (tour/tour.js, data-keys-through), lets a letter through. */
+    if (t && t.closest && !(e.key !== " " && t.closest("[data-keys-through]")) && t.closest('dialog, [role="dialog"], [role="menu"], [role="listbox"], .section-panel, .section-nav__item[data-open="true"]')) return;
     /* And never once the run is over. The engine takes no more keys
        then, so focus on the input bought nothing, and it cost a jump:
        a key or two typed past the end of a timed test pulled focus

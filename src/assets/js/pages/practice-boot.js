@@ -4058,7 +4058,7 @@ function startEngine(target) {
     },
     onFinish: handleFinish,
     onRunning: markRunning,
-    onBegin: () => { runProfileId = getActiveId(); if (savingOn()) noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; beginKeyboardVeil(); },
+    onBegin: () => { if (document.documentElement.hasAttribute("data-tap-hint")) { document.documentElement.removeAttribute("data-tap-hint"); try { localStorage.setItem("tt:tapped", "1"); } catch {} } runProfileId = getActiveId(); if (savingOn()) noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; beginKeyboardVeil(); },
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {

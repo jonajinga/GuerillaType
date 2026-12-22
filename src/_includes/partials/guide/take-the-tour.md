@@ -28,19 +28,15 @@ Each card has a title, a sentence or two, and a link, **More in the guide**, to 
 3. **Your results.** Type ten words to see your results card.
 4. **Lessons.** The course, which nothing locks.
 5. **The library.** Public-domain books to type.
-6. **A book.** A book's page, with Continue and Read.
-7. **Your texts.** Where you paste or choose a text to type.
-8. **Games.** The games and their modes.
-9. **Stats.** Your speed, accuracy and streak.
-10. **Settings.** The groups of settings, and Find a setting.
-11. **Your menu.** Settings, Sound, what is yours, and search.
+6. **Stats.** Your speed, accuracy and streak.
 {%- if site.accounts.enabled %}
-12. **An account, if you want one.** What signing in adds.
-13. **Leaderboards.** The boards for each test and language.
-14. **The guide.** Search it, or press an information button.
+7. **An account, if you want one.** What signing in adds.
+8. **The guide.** Where the rest is told, and how to search.
 {%- else %}
-12. **The guide.** Search it, or press an information button.
+7. **The guide.** Where the rest is told, and how to search.
 {%- endif %}
+
+On the first card, and on the card for your results, you can start typing at once: a letter goes to the test, even while the card has the keyboard. On a phone, tap the words first, and your keyboard opens.
 
 ### Leaving it and coming back
 

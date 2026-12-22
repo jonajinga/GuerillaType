@@ -620,12 +620,19 @@ for (const path of ["/", "/practice/"]) {
   await ready(p);
   const bubble = await p.evaluate(() => {
     const pr = document.querySelector("#tt-stage .tt-focus-prompt");
-    return { prompt: pr && getComputedStyle(pr).display !== "none" ? pr.textContent : "", filter: getComputedStyle(document.getElementById("tt-text")).filter, caret: getComputedStyle(document.querySelector("#tt-text .tt-caret")).display };
+    return { prompt: pr && getComputedStyle(pr).display !== "none" ? pr.textContent : "", shown: pr ? pr.innerText.trim() : "", filter: getComputedStyle(document.getElementById("tt-text")).filter, caret: getComputedStyle(document.querySelector("#tt-text .tt-caret")).display };
   });
-  chk(!bubble.prompt && (bubble.filter === "none" || !bubble.filter) && bubble.caret !== "none", "I. on a phone: no bubble and no blur, and the cursor shows", JSON.stringify(bubble));
+  chk(/^Tap the words to start$/.test(bubble.prompt.replace(/^Click or press a key to start/, "")) && bubble.shown === "Tap the words to start", "I. on a phone nobody has typed on, the line above the text says to tap the words", JSON.stringify(bubble));
+  chk((bubble.filter === "none" || !bubble.filter) && bubble.caret !== "none", "I. and there is no blur, and the cursor shows", JSON.stringify(bubble));
   await p.tap("#tt-text");
   await p.waitForTimeout(200);
   chk(await p.evaluate(() => document.activeElement && document.activeElement.id === "tt-input"), "I. one tap on the text gives it the keyboard");
+  chk(await p.evaluate(() => getComputedStyle(document.querySelector("#tt-stage .tt-focus-prompt")).display === "none"), "I. and the line that said so is gone");
+  /* Once a run has begun on this phone, it does not say so again. */
+  await p.evaluate(() => localStorage.setItem("tt:tapped", "1"));
+  await p.reload({ waitUntil: "load" });
+  await ready(p);
+  chk(await p.evaluate(() => getComputedStyle(document.querySelector("#tt-stage .tt-focus-prompt")).display === "none"), "I. a phone that has typed is not told again");
   await p.evaluate(() => document.activeElement.blur());
 
   const isOpen = () => p.evaluate(() => document.getElementById("tt-mode-sheet").open);
