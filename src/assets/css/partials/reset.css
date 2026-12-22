@@ -15,7 +15,7 @@ input,button,textarea,select{font:inherit;color:inherit}
 button{background:transparent;border:0;cursor:pointer;color:inherit}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
 ul,ol{list-style:none}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:0}
+:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:0}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }

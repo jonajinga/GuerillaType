@@ -37,7 +37,7 @@
 .article-body .gw-tabs{margin:var(--space-4) 0}
 .gw-tabs__list{display:inline-flex}
 .gw-tabs__panel{padding-top:var(--space-3)}
-.gw-tabs__panel:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:var(--radius)}
+.gw-tabs__panel:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:4px;border-radius:var(--radius)}
 .gw-tabs__name{font-family:var(--font-sans);font-size:1rem;font-weight:var(--fw-semibold);color:var(--fg-0);margin:0 0 var(--space-2)}
 .gw-tabs[data-ready] .gw-tabs__name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .gw-tabs:not([data-ready]) .gw-tabs__list{display:none}

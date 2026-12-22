@@ -66,7 +66,7 @@ html:has(.dialog[open]),html:has(.rules-dialog[open]),html:has(.sheet[open]),htm
   border:0;border-radius:999px;background:var(--bg-2);color:var(--fg-0);cursor:pointer;
 }
 .dialog__close:hover,.sheet__close:hover,.rules-dialog__close:hover,.shortcuts-overlay__close:hover,.mode-sheet__close:hover{background:var(--rule-soft)}
-.dialog__close:focus-visible,.sheet__close:focus-visible,.rules-dialog__close:focus-visible,.shortcuts-overlay__close:focus-visible,.mode-sheet__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.dialog__close:focus-visible,.sheet__close:focus-visible,.rules-dialog__close:focus-visible,.shortcuts-overlay__close:focus-visible,.mode-sheet__close:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .dialog__close .icon,.sheet__close .icon,.rules-dialog__close .icon,.shortcuts-overlay__close .icon,.mode-sheet__close .icon{width:20px;height:20px}
 .dialog__body,.sheet__body,.rules-dialog__body,.mode-sheet__body{
   padding:0 max(var(--space-4), env(safe-area-inset-right)) var(--space-4) max(var(--space-4), env(safe-area-inset-left));

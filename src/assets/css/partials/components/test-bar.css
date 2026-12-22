@@ -240,7 +240,7 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-pick__row .icon{flex:none;width:16px;height:16px;color:var(--accent);visibility:hidden}
 .mode-pick__row[aria-current="true"] .icon{visibility:visible}
 .mode-pick__row:hover{background:var(--bg-1)}
-.mode-pick__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.mode-pick__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .mode-pick__row[aria-current="true"]{font-weight:var(--fw-medium)}
 @media (pointer:coarse){.mode-pick__row{height:var(--tap-target)}}
 .mode-pick__foot{margin:0;padding:var(--space-2) .5rem var(--space-1);border-top:1px solid var(--rule-soft);font-size:var(--fs-150);color:var(--fg-2)}
@@ -274,7 +274,7 @@ html[data-bg-sound] .test-bar__sound{display:none}
   transition:color var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease);
 }
 .mode-bar__opt:hover{color:var(--fg-0);background-color:var(--bg-1)}
-.mode-bar__opt:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:-3px}
+.mode-bar__opt:focus-visible{color:var(--fg-0);outline:2px solid var(--ring,var(--focus));outline-offset:-3px}
 .mode-bar__opt[aria-checked="true"],
 .mode-bar__opt[aria-expanded="true"]{color:var(--accent);background-color:var(--bg-2)}
 /* Forced colors take the fill away and draw every option's clear border,
@@ -329,7 +329,7 @@ html[data-bg-sound] .test-bar__sound{display:none}
 }
 .mode-bar input.mode-bar__custom::placeholder{color:var(--fg-2);opacity:1}
 .mode-bar input.mode-bar__custom:hover{background-color:var(--bg-1)}
-.mode-bar input.mode-bar__custom:focus{background-color:var(--bg-0);color:var(--fg-0);outline:2px solid var(--focus);outline-offset:-3px}
+.mode-bar input.mode-bar__custom:focus{background-color:var(--bg-0);color:var(--fg-0);outline:2px solid var(--ring,var(--focus));outline-offset:-3px}
 .mode-bar input.mode-bar__custom:focus::placeholder{color:transparent}
 .mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){color:var(--accent);background-color:var(--bg-2)}
 /* The line under the field (release 516): what it takes while it has
@@ -380,7 +380,7 @@ html[data-bg-sound] .test-bar__sound{display:none}
   border:0;border-radius:var(--radius-sm);background-color:transparent;color:var(--fg-2);
   font:inherit;text-align:right;cursor:pointer;
 }
-.mode-bar select.mode-bar__select:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:-2px}
+.mode-bar select.mode-bar__select:focus-visible{color:var(--fg-0);outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .mode-bar__select option,.mode-bar__select optgroup{color:var(--fg-0);background:var(--bg-0)}
 /* Open, the list looks like the header's menus (the owner's request of
    1 November 2026): a tinted panel with a faint shadow, small grey group
@@ -435,7 +435,7 @@ html[data-bg-sound] .test-bar__sound{display:none}
   touch-action:manipulation;
 }
 .test-bar__summary:hover{background:var(--bg-2)}
-.test-bar__summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.test-bar__summary:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .test-bar__summary-text{min-width:0;overflow-wrap:break-word;line-height:1.25;text-align:left}
 .test-bar__summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
 @media (max-width:1023.98px){
@@ -456,7 +456,7 @@ html[data-bg-sound] .test-bar__sound{display:none}
 }
 .test-bar__btn .icon{width:18px;height:18px}
 .test-bar__btn:hover{color:var(--fg-0);background:var(--bg-1)}
-.test-bar__btn:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:1px}
+.test-bar__btn:focus-visible{color:var(--fg-0);outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .test-bar__btn[aria-pressed="true"],
 .test-bar__btn[aria-expanded="true"]{color:var(--accent);background:var(--bg-2)}
 /* The actions of this kind of text (typing-shell.njk, #tt-mode-acts):
@@ -537,7 +537,7 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
   font:inherit;text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap;
 }
 .more-menu__item:hover,.more-menu__item:focus{background:var(--bg-1);color:var(--fg-0);outline:none}
-.more-menu__item:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.more-menu__item:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .more-menu__item[aria-disabled="true"]{color:var(--fg-2);cursor:not-allowed}
 .more-menu__icon{display:inline-flex;color:var(--fg-2)}
 .more-menu__icon .icon{width:18px;height:18px}
@@ -579,7 +579,7 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .rules-levels{margin:0;padding:0;border:0;min-width:0}
 .rules-dialog [hidden]{display:none}
 .rules-level input{flex:none;width:20px;height:20px;margin:0 0 0 auto;accent-color:var(--fg-0);cursor:pointer}
-.rules-level input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rules-level input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .rules-level:has(input:disabled){cursor:default;color:var(--fg-2)}
 .rules-level input:disabled{opacity:.35;cursor:default}
 .rules-level:has(input:disabled):hover{background:none}
@@ -592,7 +592,7 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .quote-search__body{padding:0 var(--space-4) var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300)}
 .quote-search__label{display:block;margin:0 0 4px;color:var(--fg-1);font-size:var(--fs-200)}
 .quote-search__box{box-sizing:border-box;width:100%;height:44px;padding:0 .75rem;border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:max(16px, var(--fs-300))}
-.quote-search__box:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.quote-search__box:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .quote-search__keys{margin:4px 0 0;color:var(--fg-2);font-size:var(--fs-200)}
 @media (hover:none) and (pointer:coarse){.quote-search__keys{display:none}}
 .quote-search__filters{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);margin:var(--space-3) 0 0}
@@ -605,7 +605,7 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .quote-search__list li{border-bottom:1px solid var(--rule-soft)}
 .quote-search__item{display:flex;flex-direction:column;gap:4px;width:100%;margin:0;padding:var(--space-2) var(--space-2);border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer}
 .quote-search__item:hover{background:var(--bg-1)}
-.quote-search__item:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;background:var(--bg-1)}
+.quote-search__item:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;background:var(--bg-1)}
 .quote-search__text{font-family:var(--font-reading);line-height:1.45}
 .quote-search__by{color:var(--fg-2);font-size:var(--fs-200)}
 .quote-search__more{margin:var(--space-3) 0 0}
@@ -712,7 +712,7 @@ html[data-bg-sound] .tt-live-acts .test-bar__bg{display:inline-flex}
 .tt-live-end{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-2);cursor:pointer;transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}
 .tt-live-end .icon{width:18px;height:18px}
 .tt-live-end:hover{color:var(--fg-0);background:var(--bg-1)}
-.tt-live-end:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:1px}
+.tt-live-end:focus-visible{color:var(--fg-0);outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 /* On a phone the header holds Restart, Pause, End test and sound. End
    test stays here on a touch screen for Hide UI, which takes the
    header's away (a phone has no Esc key); with Hide UI on a computer

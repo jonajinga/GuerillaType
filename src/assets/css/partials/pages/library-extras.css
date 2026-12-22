@@ -42,7 +42,7 @@
 /* ── A picture, larger (only the library's lists and item pages have
    covers and pictures to open) (util/picture-viewer.js) ───────────────────── */
 .item-cover__open{display:block;width:fit-content;max-width:100%;margin:0 auto;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--radius-sm)}
-.item-cover__open:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.item-cover__open:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:3px}
 .lib-item__cover[data-cover]{cursor:zoom-in}
 dialog.pv{max-width:min(56rem,96vw);width:auto;max-height:96vh;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
 dialog.pv::backdrop{background:rgba(0,0,0,.8)}
@@ -61,7 +61,7 @@ dialog.pv::backdrop{background:rgba(0,0,0,.8)}
 .pv__credit i{font-style:italic}
 .pv__close{position:absolute;top:var(--space-2);right:var(--space-2);display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--bg-1);color:var(--fg-0);cursor:pointer}
 .pv__close:hover{background:var(--bg-2)}
-.pv__close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pv__close:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
 .pv__close .icon,.pv__close svg{width:20px;height:20px}
 @media (prefers-reduced-motion:no-preference){
   dialog.pv[open] .pv__inner{animation:pv-in var(--t-fast) var(--ease)}
@@ -118,7 +118,7 @@ dialog.pv::backdrop{background:rgba(0,0,0,.8)}
 .lib-item__pic--mat{box-sizing:border-box;padding:3px;object-fit:contain;background-color:var(--mat)}
 .myth-pic{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);margin:0 auto var(--space-5);max-width:100%}
 .myth-pic__open{display:block;max-width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--radius-sm)}
-.myth-pic__open:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.myth-pic__open:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:3px}
 .myth-pic__img{display:block;max-width:100%;max-height:26rem;width:auto;height:auto;object-fit:contain;border-radius:var(--radius-sm);background:var(--bg-1)}
 /* The picture's box from its width and height in the list (release 435):
    as wide as the picture, the column, or 26rem of height allow, so the

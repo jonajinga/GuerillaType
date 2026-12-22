@@ -723,4 +723,6 @@ else if (notes.canLower) console.log(`${notes.canLower} ${notes.canLower === 1 ?
 console.log(`${tasks.length} measurements in ${Math.round(took / 1000)} s`);
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail && !WRITE) console.log("A page over its ceiling: a ceiling only goes down, and a contributor never raises one. Make the page no busier than before, or say in your pull request what you added and why, and the maintainer decides (docs/rules.md, \"Calm pages\").");
-process.exit(fail ? 1 : 0);
+/* Leave only when the last line is out: into a pipe, leaving at once lost
+   the FAIL lines. */
+process.stdout.write("", () => process.exit(fail ? 1 : 0));

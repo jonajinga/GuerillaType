@@ -342,10 +342,13 @@ const parts = {
   async J() {
     const p = await open();
     await p.goto(B + "/practice/?mode=words&words=10");
+    /* The ring is for a person who moves by keyboard (partials/base.css). */
+    await p.evaluate(() => sessionStorage.setItem("gt:keys", "1"));
+    await p.reload();
     await type(p);
     await card(p);
-    const ring = await p.evaluate(() => { const c = document.getElementById("tt-results"), s = getComputedStyle(c); return { in: c.contains(document.activeElement), w: parseFloat(s.outlineWidth), style: s.outlineStyle }; });
-    chk(ring.in && ring.style !== "none" && ring.w >= 2, "J. when the card opens after typing, a ring on it shows that the keyboard is there", JSON.stringify(ring));
+    const ring = await p.evaluate(() => { const c = document.getElementById("tt-results"), s = getComputedStyle(c); return { in: c.contains(document.activeElement), w: parseFloat(s.outlineWidth), style: s.outlineStyle, clear: /^(transparent|rgba\(.*, 0\))$/.test(s.outlineColor) }; });
+    chk(ring.in && !ring.clear && ring.style !== "none" && ring.w >= 2, "J. when the card opens after typing, a ring on it shows that the keyboard is there", JSON.stringify(ring));
     await p.keyboard.press("Tab");
     const off = await p.evaluate(() => getComputedStyle(document.getElementById("tt-results")).outlineStyle);
     chk(off === "none", "J. and the ring moves on with Tab", off);

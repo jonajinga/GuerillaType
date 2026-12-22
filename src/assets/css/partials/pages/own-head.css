@@ -15,7 +15,7 @@
   transition:color var(--t-fast),background var(--t-fast);
 }
 .tt-chapmenu__btn:hover,.tt-chapmenu__btn[aria-expanded="true"]{color:var(--fg-0);background:var(--bg-1)}
-.tt-chapmenu__btn:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.tt-chapmenu__btn:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .tt-chapmenu__chev{display:inline-flex;flex:none;color:var(--fg-2)}
 .tt-chapmenu__chev .icon{width:16px;height:16px}
 .tt-chapmenu__menu{right:auto;left:0;width:max-content;max-width:min(26rem, calc(100vw - 2rem));max-height:min(70vh, 28rem)}

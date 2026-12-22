@@ -219,7 +219,7 @@ console.log("\nE. Settings switches and text fields");
   const unnamed = names.filter((n) => !n.name);
   chk(names.length >= 35, "the switches are all there", `${names.length}`);
   chk(unnamed.length === 0, "every switch has a name, its visible label", unnamed.map((n) => n.id).join(", "));
-  await p.keyboard.press("Shift");
+  await p.keyboard.press("Tab");
   const ring = await p.evaluate(() => {
     const el = document.getElementById("pref-blindMode") || document.querySelector(".toggle input");
     el.focus();
@@ -591,6 +591,40 @@ console.log("\nM. a text's own page, by keyboard");
   await p.focus("#tp-show-more");
   await p.keyboard.press("Enter");
   chk(await p.evaluate(() => document.querySelectorAll("#tp-rows a").length === 67), "Show more is a button, and Enter adds rows");
+  await ctx.close();
+}
+
+console.log("\nN. the focus ring is for the keyboard, and a click or a tap leaves none");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(B + "/games/", { waitUntil: "load" });
+  /* Can the ring round whatever holds focus be seen? */
+  const seen = () => p.evaluate(() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0 && !/^(transparent|rgba\(.*, 0\))$/.test(s.outlineColor); });
+  /* focusVisible: true is the case some browsers make of any focus a
+     script moves, which is how the ring outlived a click. */
+  const put = (sel) => p.evaluate((q) => document.querySelector(q).focus({ focusVisible: true }), sel);
+  const link = ".site-footer__stamp a, .site-footer a";
+  await p.mouse.click(5, 300);
+  await put(link);
+  chk(!(await seen()), "after a click, a control a script focuses shows no ring");
+  await p.keyboard.press("a");
+  await put(link);
+  chk(!(await seen()), "nor after a letter is typed");
+  await p.keyboard.press("Tab");
+  chk(await seen(), "Tab shows it");
+  await p.goto(B + "/drills/", { waitUntil: "load" });
+  await put(link);
+  chk(await seen(), "and it goes on showing on the next page");
+  await p.mouse.click(5, 300);
+  await put(link);
+  chk(!(await seen()), "until the next click");
+  await p.keyboard.press("ArrowDown");
+  chk(await seen(), "an arrow key shows it too, on what already has focus");
+  await p.mouse.click(5, 300);
+  await p.goto(B + "/library/", { waitUntil: "load" });
+  await put('main input[type="search"], main input[type="text"], main input:not([type])');
+  chk(await seen(), "a field to write in keeps its ring after a click");
   await ctx.close();
 }
 

@@ -9,14 +9,14 @@
 .contrib__legend{display:flex;justify-content:flex-end;gap:.4rem;align-items:center;font-size:var(--fs-200);color:var(--fg-2);margin-top:var(--space-2)}
 .contrib__legend-cell{width:11px;height:11px}
 .contrib__cell[role="button"]{cursor:pointer;transition:stroke var(--t-fast), filter var(--t-fast)}
-.contrib__cell[role="button"]:hover, .contrib__cell[role="button"]:focus-visible{stroke:var(--fg-0);stroke-width:1.5}
+.contrib__cell[role="button"]:hover, .contrib__cell[role="button"]:focus-visible{stroke:var(--ring,var(--fg-0));stroke-width:1.5}
 .contrib__cell--lg{stroke-width:1.5}
 /* The d3 calendar's squares (viz-contribution-d3.js). One of them holds
    the grid's tab stop; the arrow keys move it, and the ring shows where
    it is. Drawn as a stroke, which every browser paints on SVG. */
 .contrib__day{outline:none}
 .contrib__day:hover{stroke:var(--fg-2);stroke-width:1}
-.contrib__day:focus-visible{stroke:var(--focus, var(--fg-0));stroke-width:2}
+.contrib__day:focus-visible{stroke:var(--ring,var(--focus, var(--fg-0)));stroke-width:2}
 
 /* Year, 12 weeks or 2 weeks: .contrib-toggle is the segmented control
    (components/segmented.css). */
@@ -63,7 +63,7 @@
 }
 .day-run__details[open] > .day-run__summary::after{transform:rotate(-135deg) translateY(-2px)}
 .day-run__summary:hover{color:var(--fg-0)}
-.day-run__summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.day-run__summary:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .day-run__time{grid-area:time;color:var(--fg-2);font-size:var(--fs-150, .8125rem)}
 .day-run__kind{grid-area:kind;color:var(--fg-0);min-width:0;overflow-wrap:break-word}
 .day-run__wpm{grid-area:wpm;white-space:nowrap;text-align:right}

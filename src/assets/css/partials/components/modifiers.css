@@ -167,7 +167,7 @@
 .mods__search .icon{position:absolute;left:var(--space-3);width:18px;height:18px;color:var(--fg-2);pointer-events:none}
 .mods__search input{box-sizing:border-box;width:100%;height:var(--tap-target);margin:0;padding:0 var(--space-3) 0 2.6rem;border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit}
 .mods__search input::placeholder{color:var(--fg-2)}
-.mods__search input:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.mods__search input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 /* The modifiers that are on: quiet rows (grouped-list.css), each its
    name and Turn off, on the same tinted surface as the groups. */
 .mods__on[hidden]{display:none}
@@ -184,7 +184,7 @@
 .mods__count{flex:none;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .mods__toggle .icon{flex:none;width:18px;height:18px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
 .mods__toggle[aria-expanded="true"] .icon{transform:rotate(180deg)}
-.mods__toggle:focus-visible,.mods__name:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.mods__toggle:focus-visible,.mods__name:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}
 /* Closed by the script (data-mods-ready): with scripts off every group is open. */
 .mods[data-mods-ready] .mods__group:not([data-open]) > .mods__panel{display:none}
 .mods__panel{padding:0 0 var(--space-2) var(--space-3)}
@@ -201,7 +201,7 @@
 .mods .mods__opt{padding-left:var(--space-5);border-top:0}
 .mods__opt-name{flex:1 1 auto;min-width:0;margin:0;color:var(--fg-1);font:inherit;font-size:var(--fs-200)}
 .mods__opt select{flex:0 1 auto;width:auto;min-width:4.75rem;max-width:100%;height:var(--tap-target);min-height:var(--tap-target);margin:0 0 0 auto;padding:0 .25rem 0 var(--space-2);border:0;border-radius:var(--radius-sm);background-color:transparent;justify-content:flex-end;color:var(--fg-1);font:inherit;cursor:pointer}
-.mods__opt select:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.mods__opt select:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .mods__footnote{padding:var(--space-2) var(--space-3) var(--space-1)}
 @media (pointer:coarse){
   .mods__toggle,.mods__row,.mods__opt,.mods__name{min-height:var(--tap-row)}

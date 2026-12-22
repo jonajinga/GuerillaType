@@ -30,6 +30,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release 705: no outline after a click (2026-12-22)
+
+- The owner's report: a blue outline stayed on a button or a link after a click. The styles used :focus-visible alone, and some browsers match it on whatever a script focuses, whatever the person used; about 460 places in the site's scripts move focus.
+- layouts/base.njk keeps data-pointer on the root: on from the start and after a pointerdown, off after Tab, an arrow, Home, End or a page key, and kept from page to page in sessionStorage (gt:keys). partials/base.css sets --ring to transparent under it, and every ring in the styles now takes var(--ring, its color). A field to write in keeps its ring. The outline stays in place, clear, so forced colors still paint it.
+- Gates: keyboard-paths has a part N; results-faults J reads the results card's ring as a person who moves by keyboard.
+
 ## Release 704: a quote board's answer stays under the card's buttons (2026-12-22)
 
 - util/results-layout.js, arrangeCard: the answer (.results__quote-result, lb/quote-board.js) is put in after the buttons, and the next time the card was laid out it went to the end with whatever had no place of its own, below Details. It now follows the buttons, as the Assembly's line does. check-leaderboards already asks for it there, and failed or passed by which came first.

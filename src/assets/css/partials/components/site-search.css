@@ -151,7 +151,7 @@
   width:auto;min-height:44px;
 }
 .guide-search .guide-search__input:focus{border:0}
-.guide-search .guide-search__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.guide-search .guide-search__input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 
 /* Chromium paints ::-webkit-search-cancel-button in the system accent
    (bright blue). Repaint it as an ink glyph so the only color in the
