@@ -298,6 +298,13 @@ G9 of plans/games.md.
 
 - plans/games.md, G2, under the owner's rule 4 of December 22, 2026: "A game's start screen carries one rule line of at most 14 words under its title; the page's ceiling rises by that count, once." The lines are `rule` in src/_data/games.js.
 - The seven game pages with a calm ceiling had their words raised by the line's own count, by hand, and nothing else raised. check-games holds the line to the data and to 14 words.
+## Release TBA (settings-slow): Settings answers at once (2026-12-22)
+
+- On /settings/, "/" opened the site's search until pages/settings-find.js had run: the head's early script (base.njk) took it before any script came, and shortcuts.js took it after that. A script beside the field (settings.njk) now has it first, by the same rule (window.__gtSlashSearch), and leaves it alone when search has been asked for already.
+- An Enter in Find a setting before /data/settings.json has come did nothing. It is kept, and the first match opens.
+- At any speed, a link to a modifier (190 addresses) landed on a closed group, and a link to a row that waits for another choice reached nothing. reveal (settings-page.js) opens the group, and standIn finds the setting the row waits for. A link to part of a section now scrolls to that part, where it scrolled to the section, and gives focus to something that is drawn.
+- check-settings-page: section P holds the scripts back and slows them; ready() waits for the page's own sign (data-mounted), so the gate can be run against a slow site.
+
 ## Release TBA (guide-repairs): the guide, put right (2026-12-22)
 
 - Faults found while the board's posts were checked against the code. The guide: a scanned PDF is read (since 513), HTML tags stay in a paste, a plain text and a Markdown file, the code lists hold words and signs and no blocks of code, a parable's row has a picture only where there is one, the daily race counts toward the rating, and Earned holds coins, measured speed, service points and achievements.

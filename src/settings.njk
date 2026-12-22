@@ -105,6 +105,29 @@ try { if (sessionStorage.getItem("tt:settings-changed-only") === "1") document.d
     <button type="button" class="settings-search__clear" id="settings-search-clear" aria-label="Clear search" data-tip="Clear search" hidden>{% inlineSvg "x" %}</button>
   </div>
 </div>
+{#- "/" is this field's on this page, from the moment the field is here.
+    pages/settings-find.js says so too, but arrives with the scripts, and
+    until then "/" opened the site's search: the head's script takes it
+    first (base.njk), then shortcuts.js. On window, so it comes before
+    both. An Enter pressed before the settings are here is kept, and
+    settings-find.js opens the first match once it has them. -#}
+<script>
+(function () {
+  var f = document.getElementById("settings-search"), k = document.getElementById("settings-search-key"), slash = window.__gtSlashSearch;
+  if (!f || !slash) return;
+  if (!slash.off()) { k.hidden = false; f.setAttribute("aria-keyshortcuts", "/"); }
+  addEventListener("keydown", function (e) {
+    var s = window.openSearch;
+    if (!slash(e) || (s && s.asked && s.asked())) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    f.focus();
+    f.select();
+  }, true);
+  f.addEventListener("keydown", function (e) { if (e.key === "Enter") f.setAttribute("data-enter", ""); });
+  f.addEventListener("input", function () { f.removeAttribute("data-enter"); });
+})();
+</script>
 <p class="settings-status" id="settings-search-status" role="status"></p>
 <div class="glist settings-results" id="settings-results" hidden>
   <div class="glist__group"><ul class="glist__rows" id="settings-results-list" aria-label="Matching settings"></ul></div>
