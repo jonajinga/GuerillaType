@@ -150,6 +150,7 @@ The pipeline and its gate, first:
 
 - The games' one live region (games/shell.js, say) waited 30 ms before it wrote a line, and a line that came in that time took its place, so the first was never read. In Ciphers a letter that finished a dispatch always lost its line to "Decoded: ...", and a key pressed just after a dispatch began could lose the dispatch with its cipher. A line that comes in that time now joins the one waiting, and words once written stay 150 ms before others follow. The round's last line still takes the place of what waits, since it says it all.
 - check-ciphers failed on it now and then. It now counts every line of a round: five dispatches, each letter found or shown, five sentences decoded.
+- Removed texts (pages/custom-boot.js): the delete question gives focus back to Delete as it closes, and the page gave it back a second time on the dialog's close event, which undid a Shift + Tab pressed in between; Enter then asked about deleting again instead of putting the text back. The page now does so only when focus is on nothing. check-texts-remove holds it without relying on timing.
 
 ## Release 587: fewer picture files (2026-12-21)
 
