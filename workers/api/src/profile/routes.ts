@@ -20,7 +20,7 @@ import { weekOf } from "../../../../src/assets/js/engine/service.js";
 import { loadPartnerKeyboards } from "../social/partner-keyboards.js";
 import { shownOf } from "../social/holds.js";
 import { cleanPublicBuild } from "../../../../src/assets/js/keyboards/public-build.js";
-import { partOf } from "../../../../src/assets/js/keyboards/parts.js";
+import { pieceOf } from "../../../../src/assets/js/keyboards/parts.js";
 import { cleanPublicRibbons } from "../../../../src/assets/js/engine/ribbons.js";
 import type { Env } from "../env.js";
 
@@ -248,7 +248,7 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
      build's own schema and the parts the site sells. Whether they are the
      person's to show is asked at each read (onlyHeld, below). */
   if (out.show?.keyboard) {
-    const build = cleanPublicBuild(s.build, partOf as (id: string) => { kind: string } | null);
+    const build = cleanPublicBuild(s.build, pieceOf as (id: string) => { kind: string } | null);
     if (build) out.build = build;
   }
   const pic = cleanPicture(s.pic);

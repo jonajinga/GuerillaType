@@ -423,9 +423,9 @@ describe("public profile: the active build (release K7)", () => {
     const b = build(true, { name: "Everyday", settings: { form: "triangle", feel: "clicky", extra: "x", legend: { size: "huge", position: "front", shifted: "yes" }, light: { mode: "disco", color: "pink", brightness: "bright" }, underglow: 5 }, parts: [] })!;
     expect(b.settings).toEqual({ feel: "clicky", legend: { position: "front" }, light: { brightness: "bright" } });
   });
-  it("keeps only parts the site sells, one of each kind, and no ids that are not parts", () => {
-    const b = build(true, { name: "Everyday", settings: {}, parts: ["keyboard-caps-olive", "keyboard-caps-navy", "keyboard-form-60", "frame-rope", "keyboard-nothing", 7, "<b>", "keyboard-case-silver"] })!;
-    expect(b.parts).toEqual(["keyboard-caps-olive", "keyboard-case-silver"]);
+  it("keeps one board and only parts the site sells, one of each kind, and nothing else", () => {
+    const b = build(true, { name: "Everyday", settings: {}, parts: ["keyboard-caps-olive", "keyboard-caps-navy", "keyboard-form-60", "keyboard-form-75", "frame-rope", "keyboard-nothing", 7, "<b>", "keyboard-case-silver"] })!;
+    expect(b.parts).toEqual(["keyboard-caps-olive", "keyboard-form-60", "keyboard-case-silver"]);
   });
   it("reads a sold light the build does not wear as Steady", () => {
     const b = build(true, { name: "Everyday", settings: { light: { mode: "ripple", color: "blue" } }, parts: [] })!;

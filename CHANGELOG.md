@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 627: the board is the first row of the build (2026-12-22)
+
+- There were two keyboards: the one placed in Your items (`preferences.quarters.places.keyboard`) and the build (`preferences.keyboard`). A build now holds its board among its `parts`, as an id, with `board-plain` for the plain one chosen on purpose. The account service and older pages keep an id they do not know, so there is no migration.
+- `settledKeyboard` (keyboards/parts.js) reads the old record into the new one on every read, and writes nothing: a visitor's profile changes only when they change their keyboard. It may run any number of times. Every change goes through social/my-keyboard.js, which also writes the board in use to the old place, so an old tab or a device not yet updated shows the same keyboard; a board chosen there later is followed, on the build in use alone.
+- A part that had been put in a keyboard's place becomes that part of the build. Use this keyboard puts a board on a build that is still as it came, and otherwise on a build of its own while there is room, so a build a person made is never written over.
+- The public page has one Keyboard section: the board, the build's name and its parts. What a person hid stays hidden.
+- check-keyboards holds the step from the old records, run twice, with an old tab and with another device; check-workbench holds the Board row, Undo and the way in from Your items.
+
 ## Release 626: places and ties (2026-12-22)
 
 - "Only the exact same time" (the owner, December 22): the room orders racers by the service's time in whole milliseconds, and two share a place only when it is the same. The page shows the places it is sent. A recording is placed by its speed, tying at the same speed to two decimals; today's duel, typed against a leaderboard run, is judged the same way.
