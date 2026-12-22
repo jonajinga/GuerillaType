@@ -39,6 +39,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
 
+## Release 697: the words of science (2026-12-22)
+
+- Eighteen themes (scripts/wordlists/themes/earthlife.mjs and physical.mjs): six of the earth and twelve of physics, mathematics and the sky. 23,639 English entries, 23,319 of them different, 190 lists in all, by Wikidata's own labels (CC0). Chemical compounds, acids and bases are left out, as the owner decided; a mineral stays.
+- Read whole in English, Spanish, Turkish and Indonesian, and by samples of 200 in every language. The last sample had 1 error in English, none in Spanish, and 6 at most in any language (notes/word-list-readings.md).
+- What was held out by cause, in every language: landforms people built, constants listed as units, "unit of" entries, rockets and programs among the spacecraft. A political slogan slipped into a Turkish label at the source was found by reading and left out.
+- Each language's habits are in ofScience (build-themes.mjs): Dutch minerals end in "-iet", Polish ages are small, a unit is small when it is named for a person.
+
 ## Release 696: Your items is a fitting page (2026-12-22)
 
 - src/you-cache.njk and panels/cache.js, rebuilt. The picture is a column that stays in view from 1024 px, and a slim bar under the header below that, which takes no room in the page, so nothing moves as it comes and goes. Then Wearing now, In use, Kits as cards, one line of Find, Kind and Sort, and the collection in groups by kind.
@@ -48,6 +55,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The sheet says what a thing would take the place of before the press, and the sale question says whether it is worn and which kits hold it. A thing listed in Trades says Listed, and offers neither sale nor a second listing.
 - Both switches on what others see moved to the foot. The switch of You and Keyboards is gone: a keyboard is one of the kinds. With the room shown, a switch of You and Room comes back.
 - Gates: depot, section H, reads the new page; workbench finds a part without the switch.
+- Take off, Stop using it and Workbench, in Wearing now and In use, are small quiet buttons and no longer underlined words. Each is 34 px high and takes a press over 44.
+- Kind and Sort are wide enough on a computer for their arrows to stand clear of the edge.
 
 ## Release 695: public pages, put in order (2026-12-22)
 

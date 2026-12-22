@@ -418,6 +418,32 @@
   "Vegeta": "",
   "ciguë aquatique": ""
  },
+ "physics-quantities": {
+  "vecteur vitesse rotationelle": "vecteur vitesse rotationnelle"
+ },
+ "units": {
+  "vinchon": "",
+  "retty": ""
+ },
+ "spacecraft": {
+  "Maneuverable reentry vehicle": "véhicule de rentrée manœuvrable",
+  "Dépôt de propergols": "dépôt de propergols",
+  "Arctic weather satellite": "Arctic Weather Satellite"
+ },
+ "landforms": {
+  "terrassement": ""
+ },
+ "dyes-pigments": {
+  "Delta-Carotène": "delta-carotène",
+  "kermes": "kermès",
+  "jaune de plomb étain": "jaune de plomb-étain"
+ },
+ "lab-equipment": {
+  "pipette à vin": ""
+ },
+ "alloys": {
+  "matériau pour ressort": ""
+ },
  "diseases": {
   "amoebose": "amœbose",
   "hématochromatose": "hémochromatose",
