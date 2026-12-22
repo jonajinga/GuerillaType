@@ -23,7 +23,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A common-name list holds common names. Latin ones are dropped, not put in their place; they have lists of their own.
 - One rule for capitals in English: every word small but a name's (living-case.mjs, living-names.mjs, and proper-names.json, made from Wikidata's places and demonyms). In the other languages the first word is small unless it is a name (livingFirst); German keeps its large nouns.
 - A search in Find a list puts the list with more of a word first: "eagle" finds Birds of prey before Birds.
-- Every language was read by sample, and Spanish, Turkish and Indonesian from end to end; in English every word used once or not among the common ones was read in its place (notes/word-list-readings.md, scripts/wordlists/mend). Salts are out of the herbs and spices, and Latin names spelled in Arabic letters are out of the Arabic lists.
+- Every language was read by sample, and Spanish, French, Italian, Dutch, Turkish and Indonesian from end to end; in English every word used once or not among the common ones was read in its place (notes/word-list-readings.md, scripts/wordlists/mend). Names built on a slur are out in every language, and the check holds them out. Salts are out of the herbs and spices, and Latin names spelled in Arabic letters are out of the Arabic lists.
 - Not here: insects, moths, beetles, spiders, and mollusks, whose queries timed out; mushrooms, with only twenty English names; palms and nuts, too few.
 
 ## Release 660: the Games page, one link for each game (2026-12-22)

@@ -42,7 +42,7 @@ export const THEMES = {
   "reptiles": ["Reptiles","nature","en ar nl fr de id pl pt ru es sci","en sci"],
   "snakes": ["Snakes","nature","en ar nl de id pl ru es sci","en sci"],
   "amphibians": ["Frogs and other amphibians","nature","en ar nl de pl ru es sci","en sci"],
-  "butterflies": ["Butterflies","nature","en fr sci","sci"],
+  "butterflies": ["Butterflies","nature","en sci","sci"],
   "dragonflies": ["Dragonflies and damselflies","nature","en nl de sci","sci"],
   "dinosaurs": ["Dinosaurs","nature","en ar nl fr de id it pl pt ru es tr","en nl fr de id it pl pt es tr"],
   "horse-breeds": ["Horse and pony breeds","nature","en nl fr de it pl ru es"],

@@ -39,7 +39,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
-const { build, withItis, itemsHash, loadSnapshot, floorOf, entries, HOLD, MEND } = await import("./wordlists/build-themes.mjs");
+const { build, withItis, itemsHash, loadSnapshot, floorOf, entries, HOLD, MEND, HURTFUL } = await import("./wordlists/build-themes.mjs");
 const { THEMES, SYMBOLS, FAMILIES, SCIENTIFIC, MIN } = await import("./wordlists/themes.mjs");
 const { ALL_LISTS, LIST_PAGES } = await import("../lib/wordlist-registry.js");
 const { themedList } = await import("../src/assets/js/engine/themed-lists.js");
@@ -163,20 +163,22 @@ console.log("\n## D2. The classes that made an entry wrong (two hundred of each 
   const HARM = /suicid|suïcid|selbstmord|selbsttöt|selbstverletz|selbstverstümm|zelfmoord|zelfdoding|zelfverminking|zelfbeschadig|bunuh diri|melukai diri|menyakiti diri|intihar|kendine zarar|kendini yarala|samobój|samookalecz|samouszkodz|самоуб|самоповрежд|самокалеч|суицид|انتحار|إيذاء النفس|إيذاء الذات|تشويه الذات|\bself-?(?:harm|injur|mutilat|enucleat|surger|cut|castrat|amputat|immolat|poison|strangl|asphyx|starv)|\bauto-?(?:mutila|automutil|les[ãioó]|lésion|agres|enucle|castra|amputa|cannibal|canibal|cirug|chirurg|asfi|asphyx)|enucleat|énucléat|enucleaci|enucleaz|enukleat|harakiri|seppuku|euthan|eutan|эвтан|القتل الرحيم|\bhanging\b|strangulation|drowning|overdose|sobredosis|surdose|überdosis|overdosis|alcohol enema|ferjol|ferżol|factitious|facti[ct]i[aeo]|m[uü]n[ck]h+ausen|^masochi[sz]\w*$/iu;
   const found = catalog.filter((c) => c.family === "medicine").flatMap((c) => JSON.parse(files[`src/data/words/${c.id}.json`]).filter((w) => HARM.test(w)).map((w) => `${c.id}: ${w}`));
   chk(found.length === 0, "no medical list names self-harm or an instruction to it", few(found, 40));
-  /* A mend that no longer meets its entry mends nothing. */
+  const unkind = catalog.filter((c) => c.lang !== SCIENTIFIC.code).flatMap((c) => JSON.parse(files[`src/data/words/${c.id}.json`]).filter((w) => HURTFUL.test(w)).map((w) => `${c.id}: ${w}`));
+  chk(unkind.length === 0, "no themed list holds a hurtful word for a people or a body", few(unkind, 20));
+  /* The wrong form must be gone. The right one may be gone too, when its
+     entry was held or its list grew too short to keep. */
   const idle = [];
   for (const [lang, themes] of Object.entries(MEND)) for (const [slug, list] of Object.entries(themes)) {
     if (slug[0] === "_") continue;
     if (slug === "*") {
       const all = new Set(catalog.filter((c) => c.lang === lang).flatMap((c) => JSON.parse(files[`src/data/words/${c.id}.json`])));
-      /* A right form may have gone with a list too short to keep. */
       for (const was of Object.keys(list)) if (all.has(was)) idle.push(`${lang}: ${was}`);
       continue;
     }
     const words = new Set((catalog.some((c) => c.id === `${lang}-${slug}`) ? JSON.parse(files[`src/data/words/${lang}-${slug}.json`]) : []));
-    for (const [was, right] of Object.entries(list)) if (words.has(was) || (right && !words.has(right))) idle.push(`${lang}-${slug}: ${was}`);
+    for (const was of Object.keys(list)) if (words.has(was)) idle.push(`${lang}-${slug}: ${was}`);
   }
-  chk(idle.length === 0, "every slip a reader mended is mended in its list", few(idle, 20));
+  chk(idle.length === 0, "no slip a reader mended stands in its list", few(idle, 20));
 }
 
 console.log("\n## E. Facts");

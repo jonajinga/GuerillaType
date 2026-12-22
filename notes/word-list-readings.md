@@ -40,14 +40,16 @@ Errors in 200, reading after reading:
 | Indonesian | 50, 7, 0 | Read whole: 573 entries. | People and places in small letters, English names. |
 | Turkish | 20, 9, 1 | Read whole: 340 entries. | The same. |
 | Arabic | 12, 10, 7, 4 | A search for Latin names spelled in Arabic letters, and for endings: 307 entries. | Those two. |
-| Dutch | 14, 6, 3, 5, 6, 3 | By cause: adjectives of place keep their capital. | Capitals, and compounds in two words. |
-| French | 3, 4, 5, 4 | By cause: a bird's second word is small. | Capitals, prepared foods among the vegetables. |
+| Dutch | 14, 6, 3, 5, 6, 3, 5 | By cause, then read whole: 591 entries. | Capitals, and compounds in two words. |
+| French | 3, 4, 5, 4, 5 | Read whole: 412 entries. | Capitals, prepared foods among the vegetables. |
 | German | 5, 2 | By cause: compounds take their hyphen. | Compounds in two words. |
-| Italian | 6, 7 | Read whole: 291 entries, and 273 dinosaurs cut to their genus. | Page titles left as they came: Latin, French, capitals. |
+| Italian | 6, 7, 0 | Read whole: 291 entries, and 273 dinosaurs cut to their genus. | Page titles left as they came: Latin, French, capitals. |
 | Russian, Portuguese, Polish | 4, 3, 0 | By cause. | Single labels. |
+
+The Dutch reader found names built on slurs for a people ("kaffer-", "hottentot-", "neger-"). Their roots were then looked for in every language, and entries with one are left out everywhere (HURTFUL in build-themes.mjs, held by `npm run wordlist-themes`). The scientific names are fixed by a code and stay.
 
 "Herbs and spices" holds named blends, since its page calls them seasonings; salts are out, and so is a language whose list then fell under 100 entries.
 
 ## What a reading is for
 
-A sample measures a list; it does not mend one. Where a sample finds more than 5 errors in 200, a reader goes through the whole list, writes what is wrong and how it should be, and the file goes in `scripts/wordlists/mend/<language>.json`. Then someone else reads 200 fresh entries. A mend that no longer meets its entry fails `npm run wordlist-themes`, so the file cannot go stale when a snapshot is read again.
+A sample measures a list; it does not mend one. Where a sample finds more than 5 errors in 200, a reader goes through the whole list, writes what is wrong and how it should be, and the file goes in `scripts/wordlists/mend/<language>.json`. Then someone else reads 200 fresh entries. `npm run wordlist-themes` fails if a form a reader struck comes back, as it might when a snapshot is read again.
