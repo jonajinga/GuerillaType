@@ -206,7 +206,8 @@
   "Pseudoaminopterin syndrome": "pseudoaminopterin syndrome",
   "mycoplasma infection": "Mycoplasma infection",
   "mycoplasma pneumonia": "Mycoplasma pneumonia",
-  "toxicodendron dermatitis": "Toxicodendron dermatitis"
+  "toxicodendron dermatitis": "Toxicodendron dermatitis",
+  "femur fibula ulna syndrome": "femur-fibula-ulna syndrome"
  },
  "medicines": {
   "aciclovir": "acyclovir",
@@ -377,7 +378,8 @@
   "rejection sensitive dysphoria": "rejection-sensitive dysphoria",
   "high frequency QRS": "high-frequency QRS",
   "sandwich vertebrae": "",
-  "nostrils distended": "distended nostrils"
+  "nostrils distended": "distended nostrils",
+  "breathing crisis": ""
  },
  "medical-specialties": {
   "adaptive radiation therapy": "",
@@ -530,7 +532,8 @@
   "enteric glia cell": "enteric glial cell",
   "Bergmann glia cell": "Bergmann glial cell",
   "conditional reprogrammed cells": "conditionally reprogrammed cells",
-  "human rosehip neuron": "rosehip neuron"
+  "human rosehip neuron": "rosehip neuron",
+  "stem cell line": ""
  },
  "enzymes": {
   "janus kinases": "Janus kinases",
