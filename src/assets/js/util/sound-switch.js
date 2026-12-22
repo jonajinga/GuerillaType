@@ -8,9 +8,10 @@
 
    What it holds: true is muted. Anything else is not, so a profile from
    before the switch sounds as it did. The switch shows on only when
-   there is also something to hear (a key sound, the error sound alone,
-   or a background sound), since a new profile has chosen none. Turned
-   on with nothing chosen, it chooses the first key sound, Click.
+   there is also something to hear: a key sound, the error sound alone,
+   a background sound, or the games' sounds, which a new profile has on
+   (games/sounds.js). Turned on with nothing to hear, it chooses the
+   first key sound, Click.
    Choosing a sound anywhere while muted ends the mute (pref-write.js).
 
    What it silences is read in two places: engine/sounds.js
@@ -26,10 +27,16 @@ export const FIRST_KEY_SOUND = "click";
 
 const chosen = (v) => typeof v === "string" && v !== "" && v !== "off";
 
-/* Is there anything to hear, were nothing muted? */
-export function soundChosen(prefs) {
+/* Is there anything to hear outside the games, were nothing muted? */
+export function typingSoundChosen(prefs) {
   const p = prefs || {};
   return chosen(p.soundTheme) || chosen(p.bgSound) || (p.errorSoundAlone === true && p.errorSound !== "off");
+}
+/* Is there anything to hear at all? The games' sounds count: on unless
+   turned off, or their volume is at nothing. */
+export function soundChosen(prefs) {
+  const p = prefs || {};
+  return typingSoundChosen(p) || (p.gameSounds !== false && p.gameSoundVolume !== 0);
 }
 
 /* Has the person turned every sound off? */
@@ -43,15 +50,17 @@ export function soundIsOn(prefs) {
 }
 
 /* Turn every sound on or off, inside the press that asked. Resolves to
-   what the switch now shows. */
-export async function setSoundOn(on) {
+   what the switch now shows. `typing`: from a place where only the keys
+   can be heard (the keyboard page), so Click is chosen there though the
+   games have sounds. */
+export async function setSoundOn(on, { typing = false } = {}) {
   const [{ writePreference, applyPreference }, { getActive }] = await Promise.all([
     import("./pref-write.js"), import("../profiles.js"),
   ]);
   const before = ((getActive() || {}).preferences) || {};
   if (!writePreference("soundMuted", !on)) return soundIsOn(before);
   let picked = false;
-  if (on && !soundChosen(before)) picked = writePreference("soundTheme", FIRST_KEY_SOUND);
+  if (on && !(typing ? typingSoundChosen(before) : soundChosen(before))) picked = writePreference("soundTheme", FIRST_KEY_SOUND);
   const now = ((getActive() || {}).preferences) || {};
   try {
     await applyPreference("soundMuted", now);
