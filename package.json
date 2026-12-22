@@ -223,6 +223,7 @@
     "skyline-guard": "node scripts/check-skyline-guard.mjs",
     "typing-golf": "node scripts/check-typing-golf.mjs",
     "ciphers": "node scripts/check-ciphers.mjs",
+    "fireworks": "node scripts/check-fireworks.mjs",
     "ocr-cleanup": "node scripts/check-ocr-cleanup.mjs",
     "typeable-census": "node scripts/check-typeable-census.mjs",
     "word-lists": "node scripts/check-word-lists.mjs",

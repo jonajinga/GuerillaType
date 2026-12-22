@@ -97,6 +97,7 @@ export const PAGES = [
   { slug: "star-shooter", url: "/practice/star-shooter/", builds: BOTH },
   { slug: "skyline-guard", url: "/practice/skyline-guard/", builds: BOTH },
   { slug: "ciphers", url: "/practice/ciphers/", builds: BOTH },
+  { slug: "fireworks", url: "/practice/fireworks/", builds: BOTH },
   { slug: "typing-golf", url: "/practice/typing-golf/", builds: BOTH },
   /* Library */
   /* Today's picks, a page of their own since 14 November 2026. */

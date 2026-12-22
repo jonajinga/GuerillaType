@@ -189,10 +189,6 @@ export default [
   {
     id: "ciphers",
     title: "Ciphers",
-    /* The newest game. One game only carries the mark; check-games
-       holds that. Ciphers took it from Skyline Guard
-       (plans/guerrilla-theme.md, item 9). */
-    newest: true,
     url: "/practice/ciphers/",
     icon: "key-round",
     rule: "Type the hidden sentence. A letter you find shows everywhere it stands.",
@@ -211,6 +207,36 @@ export default [
       "The key under the sentence lists the pairs found so far. Press <kbd>Enter</kbd> to show the hidden letter at the cursor, for no points, and <kbd>?</kbd> to hear the word at the cursor read aloud.",
       "A wrong key costs 5 points and nothing moves. Each right key scores 10 points, and each letter you decode yourself 25 more. In Classic and Daily a dispatch also scores up to 100 points for speed, 2 fewer for each second it takes.",
       "Daily's dispatch changes at midnight UTC. Only your first round of each day's dispatch on a device counts toward your best; play it again for practice.",
+    ],
+  },
+  {
+    id: "fireworks",
+    title: "Fireworks",
+    /* The newest game. One game only carries the mark; check-games
+       holds that. Fireworks took it from Ciphers (plans/games.md). */
+    newest: true,
+    url: "/practice/fireworks/",
+    icon: "sparkles",
+    wins: true,
+    rule: "Each clean word launches a rocket. Set them off before the fuse runs out.",
+    goal: "Type the line. Each word with no wrong key launches a rocket.",
+    hook: "Every clean word is a rocket. Hold them in the sky, and choose when to set them off.",
+    why: "It trains you to carry your speed across the gap between words, and to type each word cleanly.",
+    modes: [
+      { id: "square", key: "fireworks-square", label: "Town square", pace: true, line: "The square, the streets and the rooftops of a small town." },
+      { id: "harbor", key: "fireworks-harbor", label: "Harbor", pace: true, line: "The pier, the boats and the far shore, over still water." },
+      { id: "fair", key: "fireworks-fair", label: "Hill fair", pace: true, line: "The climb, the fair and the way home, under a big wheel." },
+    ],
+    aliases: {},
+    howto: [
+      "A show is three acts of plain sentences and a finale, about 90 seconds. It cannot be lost.",
+      "A word typed with no wrong key launches a rocket on its last letter. The space after it may be typed or skipped.",
+      "A rocket that bursts while the last one still hangs joins it, and together they are a volley. The fuse under the sky shows the time left to join.",
+      "A volley's points are held, not scored. Press <kbd>Enter</kbd> or <b>Set off</b> to bank them, times a multiplier that grows with each rocket, up to 3 at ten rockets. If the fuse runs out, or a word has a wrong key in it, you keep only a quarter of them.",
+      "Six clean words in a row light six fuses, and each fuse makes the next bursts worth more. A sentence's period fires a salute.",
+      "The finale is ten seconds in which every right key is a rocket.",
+      "The pace sets how fast the fuse burns, and a harder pace pays more for each rocket that joins in time. Finish a show at your pace or faster and the next one is offered.",
+      "Twelve shells are there to earn, each a burst of its own shape. An earned shell joins your later shows and is yours for good.",
     ],
   },
 ];

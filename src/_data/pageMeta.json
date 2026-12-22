@@ -164,7 +164,7 @@
  },
  "/games/": {
   "title": "Typing games",
-  "description": "Play typing games with falling words, a ghost race, boss battles, asteroids, golf, and ciphers; each mode keeps your personal best."
+  "description": "Play typing games with falling words, a ghost race, boss battles, asteroids, golf, ciphers, and fireworks; each keeps your personal best."
  },
  "/guide/": {
   "title": "Guide",
@@ -441,6 +441,10 @@
  "/practice/ciphers/": {
   "title": "Ciphers typing game",
   "description": "Decode a short sentence in cipher by typing its letters, in Classic, Sprint, or Daily mode."
+ },
+ "/practice/fireworks/": {
+  "title": "Fireworks typing game",
+  "description": "Type sentences to launch rockets, hold a volley in the sky, and choose when to set it off, over a town, a harbor, or a fair."
  },
  "/practice/game/": {
   "title": "Catch the Word typing game",

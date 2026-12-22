@@ -420,3 +420,62 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-end__best .results__chip-v{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
 .gx-end__stat--won dd{color:var(--good)}
 @media (forced-colors:active){.gx-end__best .results__chip{outline:1px solid CanvasText}}
+
+/* ── Fireworks (games/fireworks.js): a night sky of its own in both
+   themes, the typed line under it in ink and paper ──
+   The five stage colors, --fw-1 to --fw-5, are each 3 to 1 or better on
+   --fw-sky and --fw-ground (check-fireworks holds them to it). */
+.gx-fw,.gx-shells__sky{--fw-sky:#0c1220;--fw-ground:#04060c;--fw-edge:#33415f;--fw-sea:#0a1322;--fw-1:#eebb45;--fw-2:#ee6a50;--fw-3:#55c08d;--fw-4:#86b4f4;--fw-5:#f7f4ea}
+.gx-arena > .gx-fw{max-width:none;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));width:auto;background:var(--fw-sky)}
+.gx-fw__sky{position:absolute;inset:0;display:block;width:100%;height:100%}
+.gx-fw__title{position:absolute;left:0;right:0;top:var(--space-4);max-width:none;margin:0;padding:0 var(--space-4);text-align:center;font-size:var(--fs-500);font-weight:var(--fw-semibold);color:var(--fw-5);opacity:0;transition:opacity .25s ease-out}
+.gx-fw__title.is-on{opacity:1}
+.gx-fw-line .gx-typed{display:block;min-height:0;padding:0;border:0;border-radius:0;background:none;white-space:normal;overflow:visible}
+.gx-fw__held{display:flex;align-items:center;gap:var(--space-3);min-height:44px;font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.gx-fw__held > :first-child{flex:1 1 auto;white-space:nowrap}
+.gx-fw__held > :last-child{min-width:5rem;white-space:nowrap;text-align:right;font-weight:var(--fw-semibold)}
+.gx-fw__fuses{display:inline-flex;flex:0 0 auto;gap:3px}
+.gx-fw__fuses i{width:6px;height:14px;border:1.5px solid var(--fg-2);border-radius:2px}
+.gx-fw__fuses i.is-lit{background:var(--fg-0);border-color:var(--fg-0)}
+.gx-fw__fuse{height:5px;border-radius:3px;background:var(--bg-3);overflow:hidden}
+.gx-fw__fuse i{display:block;height:100%;background:var(--fg-0);transform:scaleX(0);transform-origin:left}
+.gx-fw-line[data-low] .gx-fw__fuse i{background:var(--bad)}
+.gx-fw__now{margin-top:var(--space-3);min-height:1.5em;font-size:clamp(1.25rem,2.6vw,1.75rem);line-height:1.5;text-align:center;color:var(--fg-0)}
+.gx-fw__w{display:inline-block;border-bottom:3px solid transparent}
+.gx-fw__w.is-now{border-bottom-color:var(--fg-0)}
+.gx-fw__w.is-done,.gx-fw__w .is-done{color:var(--fg-2)}
+.gx-fw__w.is-dud{text-decoration:line-through;text-decoration-thickness:2px}
+.gx-fw__w .is-cur{background:var(--fg-0);color:var(--bg-0)}
+.gx-fw-line[data-bad] .gx-fw__w .is-cur{background:var(--bad)}
+.gx-fw__next{min-height:1.5em;margin-top:var(--space-1);font-size:1rem;line-height:1.5;text-align:center;color:var(--fg-2)}
+.gx-fw-line .gx-fw__off{position:absolute;z-index:1;right:0;top:var(--space-2);min-height:44px}
+.gx-fw-line .gx-fw__off[hidden]{display:none}
+.gx-fw-line .gx-fw__off kbd{margin-left:var(--space-2)}
+.gx-fw-line .gx-fw__held{padding-right:11rem}
+@media (max-width:640px){
+  .gx-fw-line .gx-fw__off kbd{display:none}
+  .gx-fw-line .gx-fw__held{padding-right:6.25rem;gap:var(--space-2);font-size:var(--fs-200)}
+  .gx-fw__held > :last-child{min-width:4.25rem}
+  .gx-fw-line .gx-fw__off{padding-inline:var(--space-3)}
+  .gx-fw__fuses{gap:2px}
+  .gx-fw__fuses i{width:5px}
+  .gx-fw__now,.gx-fw__next{min-height:3em;text-align:left}
+}
+.gx-arena[data-compact] .gx-fw__next,.gx-arena[data-compact] .gx-fw__title{display:none}
+.gx-arena[data-compact] .gx-fw__now{margin-top:var(--space-1)}
+/* The shells, under the end card's buttons. */
+.gx-shells{max-width:32rem;margin-inline:auto;text-align:left}
+.gx-shells__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.gx-shells__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.gx-shells__sky{position:relative;height:min(46vh,20rem);margin-top:var(--space-3);border-radius:var(--radius);overflow:hidden;background:var(--fw-sky)}
+.gx-shells__sky[hidden]{display:none}
+.gx-shells__row{margin:var(--space-4) 0 var(--space-2);font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-1)}
+.gx-shells__list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2);list-style:none;margin:0;padding:0}
+.gx-shell{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);text-align:center;color:var(--fg-2)}
+.gx-shell svg{width:48px;height:48px;border:1.5px solid var(--rule);border-radius:50%}
+.gx-shell.is-mine{color:var(--fg-0)}
+.gx-shell.is-mine svg{background:var(--fg-0);border-color:var(--fg-0);color:var(--bg-0)}
+.gx-shell.is-new svg{box-shadow:0 0 0 2px var(--bg-0),0 0 0 4px var(--fg-0)}
+.gx-shell.is-new .gx-shell__name{font-weight:var(--fw-semibold)}
+.gx-shell__name{font-size:var(--fs-200);line-height:1.3}
+:root[data-motion="off"] .gx-fw__title,.gx[data-reduced] .gx-fw__title{transition:none}

@@ -4207,6 +4207,162 @@
       }
     }
   },
+  "game-fireworks-computer-dark": {
+    "file": "game-fireworks-computer-dark.webp",
+    "width": 1536,
+    "height": 700,
+    "bytes": 18308,
+    "sha": "2f8eabc8609909ede64003054339b488c8a8fb4a74cc987c60edc715ed93c042",
+    "fp": {
+      "off": {
+        "hash": "af607f0fc0c9b897987b757e98025b2fa63ae5ccd23057dea0156baa9bc1d11a",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Each clean word launches a rocket. Set t",
+          "Fireworks",
+          "Games",
+          "Harbor",
+          "Hill fair",
+          "Pace",
+          "Start",
+          "Town square"
+        ]
+      },
+      "on": {
+        "hash": "af607f0fc0c9b897987b757e98025b2fa63ae5ccd23057dea0156baa9bc1d11a",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Each clean word launches a rocket. Set t",
+          "Fireworks",
+          "Games",
+          "Harbor",
+          "Hill fair",
+          "Pace",
+          "Start",
+          "Town square"
+        ]
+      }
+    }
+  },
+  "game-fireworks-computer-light": {
+    "file": "game-fireworks-computer-light.webp",
+    "width": 1536,
+    "height": 700,
+    "bytes": 19064,
+    "sha": "638cc29f5b1044437c45b976229a20141f2efe73e774890c6479ddd8a0e6593f",
+    "fp": {
+      "off": {
+        "hash": "a82cd5acc48b543eb93fc502df6a43b438dec74c590a444913f8458bd115077e",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Each clean word launches a rocket. Set t",
+          "Fireworks",
+          "Games",
+          "Harbor",
+          "Hill fair",
+          "Pace",
+          "Start",
+          "Town square"
+        ]
+      },
+      "on": {
+        "hash": "a82cd5acc48b543eb93fc502df6a43b438dec74c590a444913f8458bd115077e",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Each clean word launches a rocket. Set t",
+          "Fireworks",
+          "Games",
+          "Harbor",
+          "Hill fair",
+          "Pace",
+          "Start",
+          "Town square"
+        ]
+      }
+    }
+  },
+  "game-fireworks-phone-dark": {
+    "file": "game-fireworks-phone-dark.webp",
+    "width": 716,
+    "height": 754,
+    "bytes": 16856,
+    "sha": "e6499bef995629a402d244f2be0c286de4660a4c61005aa4fdbbab2ec20bac9b",
+    "fp": {
+      "off": {
+        "hash": "212e06386618ff36ad120730672e64eef3d1bb25f733c98b81712b0c501b91f5",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Each clean word launches a rocket. Set t",
+          "Fireworks",
+          "Games",
+          "Harbor",
+          "Hill fair",
+          "Pace",
+          "Start",
+          "Town square"
+        ]
+      },
+      "on": {
+        "hash": "212e06386618ff36ad120730672e64eef3d1bb25f733c98b81712b0c501b91f5",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Each clean word launches a rocket. Set t",
+          "Fireworks",
+          "Games",
+          "Harbor",
+          "Hill fair",
+          "Pace",
+          "Start",
+          "Town square"
+        ]
+      }
+    }
+  },
+  "game-fireworks-phone-light": {
+    "file": "game-fireworks-phone-light.webp",
+    "width": 716,
+    "height": 754,
+    "bytes": 17536,
+    "sha": "4e7005e7eaa6a9f26268b3ade7000939cd7cb7d2e8cdb63e41f2d4cc03b447d9",
+    "fp": {
+      "off": {
+        "hash": "012652bc0384ad2d490b1b84e6c67c8a2fc70fa65c47efdbc822f3b8cb17af31",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Each clean word launches a rocket. Set t",
+          "Fireworks",
+          "Games",
+          "Harbor",
+          "Hill fair",
+          "Pace",
+          "Start",
+          "Town square"
+        ]
+      },
+      "on": {
+        "hash": "012652bc0384ad2d490b1b84e6c67c8a2fc70fa65c47efdbc822f3b8cb17af31",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Each clean word launches a rocket. Set t",
+          "Fireworks",
+          "Games",
+          "Harbor",
+          "Hill fair",
+          "Pace",
+          "Start",
+          "Town square"
+        ]
+      }
+    }
+  },
   "game-golf-computer-dark": {
     "file": "game-golf-computer-dark.webp",
     "width": 1536,
@@ -4887,12 +5043,12 @@
     "file": "games-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 40330,
-    "sha": "f0113ed8690292d69d70c0e1ef5e941747b93819aa99faaf74b82c782741f605",
+    "bytes": 44066,
+    "sha": "ecf57db4a04228346b781d96676ec2accee09cf9bcc2a94d0f8ec99877bcb37d",
     "fp": {
       "off": {
-        "hash": "c1d3011d5f4093ab174abc6be8515a93524534d42dda604a469ee8670ecbfe26",
-        "n": 127,
+        "hash": "6c8d890f4f8bde50c9dcf6793100ab61c6af2940b7b671580d8ed8a421e41885",
+        "n": 140,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4905,8 +5061,11 @@
           "Code",
           "Daily",
           "Defuse",
+          "Fireworks",
           "Games",
+          "Harbor",
           "Hard",
+          "Hill fair",
           "Long",
           "Mixed",
           "Normal",
@@ -4918,14 +5077,15 @@
           "Sprint",
           "Star Shooter",
           "Survival",
+          "Town square",
           "Typing Golf",
           "Typing Race",
           "Your best"
         ]
       },
       "on": {
-        "hash": "932bb24be8fa03d9bdeda4dcbd1b28b90adb76448bac1cdc775f11046b9efcab",
-        "n": 126,
+        "hash": "bc962bd2af1a6872602fc247c696d5e70a50c5b301b1d2e264549cdf7272bd96",
+        "n": 136,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4939,6 +5099,7 @@
           "Compete",
           "Daily",
           "Defuse",
+          "Fireworks",
           "Games",
           "Hard",
           "Long",
@@ -4961,19 +5122,19 @@
     "onFile": "games-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 37840,
-    "onSha": "81bb66774164982617a6332bece729493cd11281a5f13226c7b8f7e68d67aacc"
+    "onBytes": 39190,
+    "onSha": "3f4cff80f2a5a8d1c9c21e07b32f6a1bde85e0379426c6156a27f3f0daa48b5e"
   },
   "games-computer-light": {
     "file": "games-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 41324,
-    "sha": "cd5f9b788f0b7fe9077acdbbfdc99b630e596ba75e16902815a0b2c6c133b3d9",
+    "bytes": 45136,
+    "sha": "d224ec2789fd9402704d2e83cfe041b01c14c38ed57e974cde21dbcef7299051",
     "fp": {
       "off": {
-        "hash": "56909e4238eb2f371c1054928e1e9386048a70729f6116cb37f5f25006967e7e",
-        "n": 127,
+        "hash": "63c6911a3c968ac6e4c77663e754481c96c768671db26883ef793c5a4df83ee3",
+        "n": 140,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4986,8 +5147,11 @@
           "Code",
           "Daily",
           "Defuse",
+          "Fireworks",
           "Games",
+          "Harbor",
           "Hard",
+          "Hill fair",
           "Long",
           "Mixed",
           "Normal",
@@ -4999,14 +5163,15 @@
           "Sprint",
           "Star Shooter",
           "Survival",
+          "Town square",
           "Typing Golf",
           "Typing Race",
           "Your best"
         ]
       },
       "on": {
-        "hash": "6d5f7105c9679a7691cf9a12d1ab43346ffa5dc34c9f3ce0b5135af1492fdc65",
-        "n": 126,
+        "hash": "10f1fe60cbf264d5ada9c3764b88042e2a95fe11312cdd8f168d43f36df061d8",
+        "n": 136,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -5020,6 +5185,7 @@
           "Compete",
           "Daily",
           "Defuse",
+          "Fireworks",
           "Games",
           "Hard",
           "Long",
@@ -5042,8 +5208,8 @@
     "onFile": "games-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 38866,
-    "onSha": "d6212c8290f05b1eb0a8eb71991b23501a7fc7e26af625e8a9ed7f8bf942669c"
+    "onBytes": 40250,
+    "onSha": "e7ac62fd4154d315b6b4e033ae9527981afb7eb730067b761592a38611f4124c"
   },
   "games-phone-dark": {
     "file": "games-phone-dark.webp",
@@ -5053,7 +5219,7 @@
     "sha": "b7d93e7935acd0fc4bee46fc78e82a466ec422f4433d9d9f89beb58b9a5eb8f9",
     "fp": {
       "off": {
-        "hash": "528ab186b8782b7b03dc0479723725035fc24ca382dc2b9e01be8a54ab194313",
+        "hash": "f206fca9ea8af3ff1a1ea1079eaebdc8bed9a95c74e2bed8d715c5e2920eb28a",
         "n": 76,
         "texts": [
           "100 wpm",
@@ -5078,7 +5244,7 @@
         ]
       },
       "on": {
-        "hash": "16c6c1c16be4caf407e60d2a87f45e63ab9251ff47aa78c53699861194232597",
+        "hash": "af5fd1e9170b848670c903956b80fcb36966bd7934a8e354bdc243d4863f118d",
         "n": 79,
         "texts": [
           "100 wpm",
@@ -5118,7 +5284,7 @@
     "sha": "d52bdaf35465aa466cb29eae4fa2c588bdf2e02550ee78bcaf6bd4e4bbf3a555",
     "fp": {
       "off": {
-        "hash": "d9d694be296d61cb3a39ba0f48940cad23e8461316dd36454f8426b17dd980b0",
+        "hash": "ed9477437851f382159952111a00bf7e684b5b9799137642716632db3ac0f82a",
         "n": 76,
         "texts": [
           "100 wpm",
@@ -5143,7 +5309,7 @@
         ]
       },
       "on": {
-        "hash": "82b835d3688ca568ca9f22f2d8db8039c3dda5b54b7e832c0048bd4744807e21",
+        "hash": "d23ed18f3c84657b5873d2c9d5d142e53b87f4564c1a20384467b3a07014299f",
         "n": 79,
         "texts": [
           "100 wpm",

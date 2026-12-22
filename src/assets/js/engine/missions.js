@@ -98,6 +98,7 @@ export const GAMES = Object.freeze({
   golf: { name: "Typing Golf", href: "/practice/typing-golf/" },
   skyline: { name: "Skyline Guard", href: "/practice/skyline-guard/" },
   ciphers: { name: "Ciphers", href: "/practice/ciphers/" },
+  fireworks: { name: "Fireworks", href: "/practice/fireworks/" },
 });
 export const gameField = (id) => `g_${id}`;
 export const GAME_FIELDS = Object.freeze(Object.keys(GAMES).map(gameField));
@@ -279,6 +280,8 @@ export const POOLS = {
     [T("pb", 8), T("minutes", 300)],
     [T("game", 8, { game: "skyline" }), T("game", 8, { game: "storm" })],
     [T("game", 10, { game: "race" }), T("days", 15)],
+    /* From February 2027 (ERAS): the games that came in December 2026. */
+    [T("game", 8, { game: "fireworks" }), T("days", 12)],
   ],
   annual: [
     [T("days", 100), T("minutes", 1800), T("campaigns", 4)],
@@ -344,7 +347,7 @@ export const ERAS = Object.freeze({
   /* The days from a Monday, so no week mixes two pools. */
   daily: Object.freeze([{ from: "2026-12-07", n: 12 }, { from: "2026-12-14", n: 30 }]),
   weekly: Object.freeze([{ from: "2026-11-30", n: 8 }, { from: "2026-12-07", n: 10 }]),
-  monthly: Object.freeze([{ from: "2026-12", n: 6 }, { from: "2027-01", n: 8 }]),
+  monthly: Object.freeze([{ from: "2026-12", n: 6 }, { from: "2027-01", n: 8 }, { from: "2027-02", n: 18 }]),
   annual: Object.freeze([{ from: "2027", n: 3 }]),
 });
 const indexOf = (kind, key) => {

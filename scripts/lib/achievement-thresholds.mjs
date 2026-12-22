@@ -458,6 +458,10 @@ gall("skyline-all-modes", "a round in each mode of Skyline Guard", GAME_KEYS.sky
 gmax("ciphers-sprint-4", "four dispatches decoded in one Sprint round of Ciphers", ["ciphers-sprint"], "bestCount", 4, ["ciphers-classic"]);
 gtot("ciphers-total-50", "50 dispatches decoded in all in Ciphers", GAME_KEYS.ciphers, "totalCaught", 50);
 gall("ciphers-all-modes", "a round in each mode of Ciphers", GAME_KEYS.ciphers);
+const SHELL_IDS = ["ring", "willow", "palm", "crown", "comet", "lantern", "cross", "pinwheel", "star", "flower", "moon", "bell"];
+const shellsP = (n) => P({ gameStats: { rounds: 1, byMode: {}, fireworks: { shells: SHELL_IDS.slice(0, n) } } });
+for (const n of [4, 12]) row(`fireworks-shells-${n}`, `${n} shells of Fireworks earned`, ...pp(() => shellsP(n), () => shellsP(n - 1)));
+gall("fireworks-all-modes", "a show in each place of Fireworks", GAME_KEYS.fireworks);
 /* Retired with their games (release 127): the test still says what it
    says; evaluate() never grants them anew. */
 gmax("game-stack-10", "10 rows in one round of Word Stack (retired)", RETIRED_GAME_KEYS.stack, "bestCount", 10, ["stars-classic"]);

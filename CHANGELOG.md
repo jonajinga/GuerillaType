@@ -18,6 +18,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release tba: Fireworks (2026-12-22)
+
+G10 of plans/games.md, under rule 2 (a stage may keep a ground of its own in both themes, with up to five stage colors).
+
+- A ninth game, /practice/fireworks/, in the shared shell: three places as modes, each with a pace. games/fireworks-rules.js holds the rules with no page in them, fireworks-sky.js the canvas (a pool of 1,200 sparks, batched), fireworks-places.js the skylines, fireworks-shapes.js the bursts in dots, fireworks-lines.js the 126 sentences, and fireworks-sounds.js its twelve sounds.
+- Changed from the sketch, by measuring: a wrong key loses the held volley at once, where the sketch waited for the word's end and Enter could save it; a lapse keeps a quarter, not a half; the multiplier grows by 0.2 a rocket and stops at 3, so ten rockets is the most worth waiting for; and the fuse is nearly all in step with the pace. Waiting for the fuse to run low now earns 39 to 61 percent of the best plan at every pace, where on the sketch's slower settings it did about as well as any.
+- The pace's weight counts only for rockets that joined in time. With it on every rocket, a 25 wpm typist scored most by naming pace 130. Now the best pace is close to one's own speed: naming a higher one gains 11 percent at the most.
+- A show has no loss. One finished at its pace or faster counts as won there, which keeps topPace and offers the next.
+- Twelve shells, kept in gameStats.fireworks with what counts toward them and merged across devices by union and by the higher count (sync/merge.js). None is for a day or a streak.
+- The shell gains two small things a game may use: summary().keep(profile), run as a kept round is saved, and afterEnd({ mode, root }), called once the end card is drawn.
+- New gate, fireworks: the rules, the balance at eight paces, the sentences, the drawings and colors in Node; a whole show in each place, the frame, reduced motion, a phone and the screen reader in a browser.
+- Three achievements, as every game has its own: four shells, all twelve, and a show in each place. In the build without accounts, it is reached through All games and by search, since a block of Play's menu holds four rows. A monthly mission from February 2027 names it.
+- It has no game board: the plan names none.
+
 ## Release tba: Typing Golf's daily course and the camp's card (2026-12-22)
 
 G9 of plans/games.md.

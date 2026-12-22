@@ -273,8 +273,9 @@ console.log("\n## 8. A phone");
     const vk = document.getElementById("tt-vkbd");
     return { on: !!vk, top: vk ? Math.round(vk.getBoundingClientRect().top) : 0, arena: Math.round(document.getElementById("gx-arena").getBoundingClientRect().bottom) };
   });
-  /* The first word, by its keys: a capital through the shift key. */
-  const first = plainText(s0.text).split(" ")[0].replace(/[^A-Za-z]/g, "");
+  /* The first letters, up to an apostrophe or a space, by their keys: a
+     capital through the shift key. */
+  const first = plainText(s0.text).match(/^[A-Za-z]+/)[0];
   let typed = 0;
   for (const ch of first) {
     const sel = `#tt-vkbd [data-k="${ch}"]`;

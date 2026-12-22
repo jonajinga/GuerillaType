@@ -1473,13 +1473,14 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
   /* With accounts the group shows the first two games and All games (Missions
      left it for You, release 407); the other games are marked searchOnly,
      and no other item anywhere is. */
+  const PAST_FOUR = ["fireworks", "fire"];
   const quiet = panelItems.filter((i) => i.searchOnly).map((i) => i.href);
-  chk(JSON.stringify(quiet) === JSON.stringify(site.accounts.enabled ? want.slice(2).map((g) => g.url) : []), "G. the only items kept off a section's page are Compete's games after the first two, which All games holds (release 385)", quiet.join(" "));
+  chk(JSON.stringify(quiet) === JSON.stringify(site.accounts.enabled ? want.slice(2).map((g) => g.url) : want.filter((g) => PAST_FOUR.includes(g.id)).map((g) => g.url)), "G. the only items kept off a section's page are Compete's games after the first two, and Play's past the fourth of a block, which All games holds (release 385)", quiet.join(" "));
   chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && !inPlay.includes("/you/missions/") && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
     `G. ${HOLDER === "play" ? "Play's" : "Compete's"} Games holds every game, in games.js's order, and All games, and not Missions, which is You's now (release 407; the owner, December 10, 2026), and Learn holds none (release 125)`, gamesRows.join(", "));
   /* What the header's menu shows of the games (release 407): Compete's Games
      block is Catch the Word, Typing Race and All games, three rows; Play's two
-     blocks, Arcade and Race and puzzle, hold the eight games in games.js's
+     blocks, Arcade and Race and puzzle, hold four games each, by games.js's
      titles and end with All games. */
   const holder = nav.sectionPages.find((x) => x.id === HOLDER);
   const blockRows = (id) => JSON.stringify(holder.page.panel.blocks.filter((b) => id.includes(b.id)).map((b) => [b.id, b.label, b.items.map((i) => i.panelLabel || i.label)]));
@@ -1487,8 +1488,8 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
     ? [["games", "Games", ["Catch the Word", "Typing Race", "All games"]]]
     : [["arcade", "Arcade", ["Catch the Word", "Star Shooter", "Skyline Guard", "Punctuation Storm"]], ["race-and-puzzle", "Race and puzzle", ["Typing Race", "Boss Battle", "Typing Golf", "Ciphers"]]];
   chk(blockRows(wantBlocks.map((b) => b[0])) === JSON.stringify(wantBlocks)
-    && (HOLDER === "compete" ? holder.page.panel.last.href === holder.page.all : games.length === 8 && games.every((g) => wantBlocks.flatMap((b) => b[2]).includes(g.title)) && holder.page.panel.last.href === "/games/" && holder.page.panel.last.label === "All games"),
-    `G. ${HOLDER === "play" ? "Play's menu holds the eight games in two blocks, Arcade and Race and puzzle, and ends with All games" : "Compete's menu shows its Games as three rows: Catch the Word, Typing Race and All games, which holds the rest"} (release 407)`, blockRows(wantBlocks.map((b) => b[0])));
+    && (HOLDER === "compete" ? holder.page.panel.last.href === holder.page.all : games.every((g) => PAST_FOUR.includes(g.id) !== wantBlocks.flatMap((b) => b[2]).includes(g.title)) && holder.page.panel.last.href === "/games/" && holder.page.panel.last.label === "All games"),
+    `G. ${HOLDER === "play" ? "Play's menu holds eight games in two blocks, Arcade and Race and puzzle, and ends with All games" : "Compete's menu shows its Games as three rows: Catch the Word, Typing Race and All games, which holds the rest"} (release 407)`, blockRows(wantBlocks.map((b) => b[0])));
 }
 chk(!panelItems.some((i) => ["/camps/race/"].includes(i.href)) && !panelItems.some((i) => i.href === "/totals/") && !panelItems.some((i) => i.section === "you" && i.href === "/you/rival/") && nav.sections.some((s) => s.id === "compete") === !!site.accounts.enabled,
   `G. Camp race is not a menu row (M.4), Site totals is in the footer (the owner, 22 November 2026), ${site.accounts.enabled ? "Your rival is Compete's, and Compete is a section" : "and there is no Compete"}`);

@@ -271,6 +271,7 @@ export const GAME_KEYS = {
   golf: ["golf-short", "golf-long", "golf-daily"],
   skyline: ["skyline-classic", "skyline-sprint"],
   ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
+  fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair"],
 };
 const ALL_GAME_KEYS = Object.values(GAME_KEYS).flat();
 /* The modes of the games that were retired (Word Stack and Word Snake,
@@ -285,6 +286,7 @@ const countWord = (n) => ["no", "one", "two", "three", "four", "five", "six", "s
 const keysRe = (keys) => new RegExp(`^(?:${keys.join("|")})$`);
 const gameSum = (p, keys, field) => gameModes(p, keysRe(keys)).reduce((t, [, m]) => t + (Number(m[field]) || 0), 0);
 const gameMax = (p, keys, field) => gameModes(p, keysRe(keys)).reduce((t, [, m]) => Math.max(t, Number(m[field]) || 0), 0);
+const shellCount = (p) => { const f = ((p && p.gameStats) || {}).fireworks; return f && Array.isArray(f.shells) ? new Set(f.shells).size : 0; };
 const playedAll = (p, keys) => keys.every((k) => gameSum(p, [k], "rounds") > 0);
 const gameDays = (p) => Object.values((p && p.daily) || {}).filter((b) => b && Number(b.games) > 0).length;
 const gameHours = (p) => Object.values((p && p.daily) || {}).reduce((t, b) => t + (Number(b && b.gameMs) || 0), 0) / 3600000;
@@ -1518,6 +1520,11 @@ export const ALL_ACHIEVEMENTS = [
   { id: "ciphers-sprint-4", name: "Quick decoder", desc: "Decode four dispatches in one Sprint round of Ciphers.", group: "Ciphers", test: (p) => gameMax(p, ["ciphers-sprint"], "bestCount") >= 4, requires: fromGame },
   { id: "ciphers-total-50", name: "Fifty dispatches", desc: "Decode 50 dispatches in all in Ciphers.", group: "Ciphers", test: (p) => gameSum(p, GAME_KEYS.ciphers, "totalCaught") >= 50, requires: fromGame },
   { id: "ciphers-all-modes", name: "Every channel", desc: `Finish a round in each of the ${countWord(GAME_KEYS.ciphers.length)} modes of Ciphers.`, group: "Ciphers", test: (p) => playedAll(p, GAME_KEYS.ciphers), requires: fromGame },
+  /* Fireworks: the shells a profile has earned (games/fireworks-rules.js),
+     kept in gameStats.fireworks. */
+  { id: "fireworks-shells-4", name: "Four shells", desc: "Earn four of the twelve shells of Fireworks.", group: "Fireworks", test: (p) => shellCount(p) >= 4, requires: fromGame },
+  { id: "fireworks-shells-12", name: "The full box", desc: "Earn all twelve shells of Fireworks.", group: "Fireworks", test: (p) => shellCount(p) >= 12, requires: fromGame },
+  { id: "fireworks-all-modes", name: "Every sky", desc: `Finish a show in each of the ${countWord(GAME_KEYS.fireworks.length)} places of Fireworks.`, group: "Fireworks", test: (p) => playedAll(p, GAME_KEYS.fireworks), requires: fromGame },
 ];
 
 /* An achievement marked `accounts` is about a part of the site that only

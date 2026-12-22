@@ -49,6 +49,8 @@
   { "q": "What is a perfect score in Typing Golf?", "article": "typing-golf" },
   { "q": "How many cities do I defend in Skyline Guard, and can I win one back?", "article": "skyline-guard" },
   { "q": "How long does a round of Skyline Guard last?", "article": "skyline-guard" },
+  { "q": "When should I set off a volley of rockets?", "article": "fireworks" },
+  { "q": "How do I earn a new shell for my shows?", "article": "fireworks" },
   { "q": "How do I decode a sentence that is written in cipher?", "article": "ciphers" },
   { "q": "Does the daily dispatch change at midnight where I live?", "article": "ciphers" },
   { "q": "Do the games bring back the words I get wrong in tests?", "article": "why-games" },
