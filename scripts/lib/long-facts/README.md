@@ -44,7 +44,15 @@ batch or any other, and never changed once the batch is rated.
 1. A session with a network writes the batch file, about 200 facts by topic.
 2. `node scripts/import-long-facts.mjs --fetch` fetches each fact's article at
    its revision and its source page into `.cache/long-facts/` (never into the
-   repository), once. Offline, the gate reads that cache.
+   repository), once, and writes the batch's record,
+   `evidence/<batch>.json`: for each fact, the hashes of its text and of the
+   two pages, the article's revision, how many of its 8-word runs the article
+   holds, and each number with the few words around it in the source. The
+   record is committed with the batch. Where the pages are fetched, the gate
+   reads them and wants the record to match them exactly; on a machine that
+   has not fetched them (a fresh clone), it checks the record alone and says
+   so. A fact whose text changes needs the pages and a new record
+   (`--evidence` writes it from pages already fetched).
 3. `npm run long-facts-check` until it passes.
 4. `npm run long-facts -- --sample=<batch>` prints 20 facts, drawn by a seed
    from the batch id, for the owner's read.

@@ -12,14 +12,21 @@
      node scripts/import-long-facts.mjs                  build
      node scripts/import-long-facts.mjs --fetch          first fetch each fact's article (at its
                                                          revision) and its source page into
-                                                         .cache/long-facts/, once; needs a network
+                                                         .cache/long-facts/, once; needs a network;
+                                                         then writes each batch's record
+     node scripts/import-long-facts.mjs --evidence       write each batch's record from pages
+                                                         already fetched
      npm run long-facts -- --sample=<batch>              print 20 facts for the owner's read
 
    The fetched pages are the gate's evidence (scripts/check-long-facts.mjs
-   reads them offline). They are never written into the repository. */
+   reads them offline). They are never written into the repository; a
+   small record made from them is, scripts/lib/long-facts/evidence/
+   <batch>.json, so the gate can check a batch on a machine that has not
+   fetched its pages (scripts/lib/long-facts-rules.mjs). */
 
 import fs from "node:fs";
 import path from "node:path";
+import { EVIDENCE_DIR, evidenceFile, batchEvidence } from "./lib/long-facts-rules.mjs";
 import { typesetProse } from "./lib/typeset.mjs";
 import { SHORTS, longShard } from "../src/assets/js/shorts/data.js";
 
@@ -166,6 +173,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         try { const d = await fetchFact(name, f); if (d.length) console.log(`${name}/${f.id}: fetched ${d.join(" and ")}`); }
         catch (e) { console.error(`${name}/${f.id}: ${e.message}`); process.exitCode = 1; }
       }
+    }
+  }
+  if (process.argv.includes("--fetch") || process.argv.includes("--evidence")) {
+    fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
+    for (const name of batchNames()) {
+      const rec = batchEvidence(name, readBatch(name), cacheFile);
+      if (!rec) { console.error(`${name}: a page is not fetched, so its record is left as it was`); process.exitCode = 1; continue; }
+      fs.writeFileSync(evidenceFile(name), JSON.stringify(rec, null, 1) + "\n");
+      console.log(`${name}: record written to ${evidenceFile(name)}`);
     }
   }
   const names = signedBatches();

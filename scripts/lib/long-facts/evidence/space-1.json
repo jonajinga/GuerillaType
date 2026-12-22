@@ -1,0 +1,1434 @@
+{
+ "batch": "space-1",
+ "facts": {
+  "lf-space-0001": {
+   "text": "66369656cbda25a46173740acb1e90a4535edd69911ffd85cee8d3c517d8c597",
+   "revision": "1391898710",
+   "article": "df0042dd64887030f40f7967a491136c10e93ba8c2723faf3a5cc81c60fa22bf",
+   "source": "6243e575c93e2965a2a9a93a8adc2d3faa6e7e25f3ca32190daf6b9ce02a7985",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "18",
+     "quote": "Voyager 1 reached on Wednesday, Nov. 18, 2026, at 5:16:07 a.m. EST. How"
+    },
+    {
+     "in": "2026",
+     "quote": "1 reached on Wednesday, Nov. 18, 2026, at 5:16:07 a.m. EST. How Far"
+    },
+    {
+     "in": "50",
+     "quote": "Voyager 1 spacecraft, traveling for nearly 50 years, has crossed a mile marker"
+    },
+    {
+     "in": "1977",
+     "quote": "though the spacecraft, in flight since 1977, is cruising at nearly 38,000 mph"
+    },
+    {
+     "in": "1",
+     "quote": "2 is on pace to be one light-day away from Earth in nine"
+    },
+    {
+     "in": "24",
+     "quote": "particle of light can travel in 24 hours, equaling about 16 billion miles"
+    },
+    {
+     "in": "186,000 miles",
+     "quote": "than light. Moving through space about 186,000 miles every second, it crosses enormous distances"
+    },
+    {
+     "in": "16 billion miles",
+     "quote": "travel in 24 hours, equaling about 16 billion miles (about 26 billion kilometers), a point"
+    },
+    {
+     "in": "445",
+     "quote": "3888 , also known as Gliese 445. It’s an obscure star now in"
+    },
+    {
+     "in": "17",
+     "quote": "direction of a star more than 17 light-years away from Earth called AC"
+    },
+    {
+     "in": "2",
+     "quote": "to visit Uranus and Neptune. Voyager 2 is on pace to be one"
+    },
+    {
+     "in": "2035",
+     "quote": "in nine more years, in November 2035. Why measure with light? Nothing in"
+    }
+   ]
+  },
+  "lf-space-0002": {
+   "text": "c32ae1d68010a59e5f2cb85b6830519ca465cf85f538984f712841ff45c7d74f",
+   "revision": "1392583801",
+   "article": "1d4169833ab53fd280195d3f34e4ec284f7360172497ac83b3ab4393ef3cf669",
+   "source": "3500c34912ebc2fc558f1d38dce170ed9e2055e316f2ce1ee0f484b6fdcfdc75",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "5",
+     "quote": "the solar wind particles on Nov. 5. Since that date, the plasma instrument"
+    },
+    {
+     "in": "2018",
+     "quote": "2 entered interstellar space in November 2018. Credits: NASA/JPL-Caltech/MIT “There is still a"
+    },
+    {
+     "in": "2",
+     "quote": "this boundary in 2012, but Voyager 2 carries a working instrument that will"
+    },
+    {
+     "in": "2",
+     "quote": "this boundary in 2012, but Voyager 2 carries a working instrument that will"
+    },
+    {
+     "in": "11 billion miles",
+     "quote": "2 now is slightly more than 11 billion miles (18 billion kilometers) from Earth. Mission"
+    },
+    {
+     "in": "16.5",
+     "quote": "speed of light – takes about 16.5 hours to travel from the spacecraft"
+    },
+    {
+     "in": "eight",
+     "quote": "traveling from the Sun takes about eight minutes to reach Earth. The most"
+    }
+   ]
+  },
+  "lf-space-0003": {
+   "text": "1fc34defefea073b2fcbb9a47cbe1835f83e5949c7a3d8eba901e56d0cdd969e",
+   "revision": "1392583801",
+   "article": "1d4169833ab53fd280195d3f34e4ec284f7360172497ac83b3ab4393ef3cf669",
+   "source": "9907eae2e97dfe0d54178c1ec7d3674789eb348e5cfb390835079175f265b13b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2",
+     "quote": "to, and receive data from, Voyager 2 as it heads south almost 13"
+    },
+    {
+     "in": "43",
+     "quote": "Image Article NASA Deep Space Station 43 ( DSS-43 ), a 230-foot-wide (70-meter-wide)"
+    },
+    {
+     "in": "70",
+     "quote": "43 ( DSS-43 ), a 230-foot-wide (70-meter-wide) radio antenna at NASA’s Deep Space"
+    }
+   ]
+  },
+  "lf-space-0004": {
+   "text": "e5e04ded6538af1e142379caf768424a5278aefe5688e26a9484877c69f2502d",
+   "revision": "1392583801",
+   "article": "1d4169833ab53fd280195d3f34e4ec284f7360172497ac83b3ab4393ef3cf669",
+   "source": "ea2f678f5ae067445146512fd47fdad3ba074863e164551e9a827633b9dcb293",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2024",
+     "quote": "Accomplishes Tricky Thruster Swap September 10, 2024 Next Post After Pause, NASA’s Voyager"
+    },
+    {
+     "in": "2",
+     "quote": "Off Science Instrument to Save Voyager 2 Power Engineers work on NASAâs Voyager"
+    },
+    {
+     "in": "4",
+     "quote": "by decaying plutonium and lose about 4 watts of power each year. After"
+    },
+    {
+     "in": "26",
+     "quote": "monitored . Monitoring Results On Sept. 26, engineers issued the command to turn"
+    },
+    {
+     "in": "19",
+     "quote": "and the return signal took another 19 hours to reach Earth. Mission engineers"
+    },
+    {
+     "in": "19",
+     "quote": "and the return signal took another 19 hours to reach Earth. Mission engineers"
+    },
+    {
+     "in": "Four",
+     "quote": "by decaying plutonium and lose about 4 watts of power each year. After"
+    }
+   ]
+  },
+  "lf-space-0005": {
+   "text": "21d93ab44ca8313874babea94c9cf71464cba5737529233258d50dbbda7fa8a6",
+   "revision": "1392583801",
+   "article": "1d4169833ab53fd280195d3f34e4ec284f7360172497ac83b3ab4393ef3cf669",
+   "source": "74d09178683c17e7359a3a161352acb0d3e1b1dd2b125b6f7723b28964516e69",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2",
+     "quote": "planet on Jan. 24, 1986. Voyager 2 sent back stunning images of the"
+    },
+    {
+     "in": "24",
+     "quote": "mysterious, distant, gaseous planet on Jan. 24, 1986. Voyager 2 sent back stunning"
+    },
+    {
+     "in": "1986",
+     "quote": "distant, gaseous planet on Jan. 24, 1986. Voyager 2 sent back stunning images"
+    },
+    {
+     "in": "5.5",
+     "quote": "the flyby, which allowed for about 5.5 hours of close study. The spacecraft"
+    },
+    {
+     "in": "50,600 miles",
+     "quote": "close study. The spacecraft got within 50,600 miles (81,500 kilometers) of Uranus during that"
+    },
+    {
+     "in": "10",
+     "quote": "landscapes. Credits: NASA/JPL-Caltech Voyager 2 discovered 10 new moons during its encounter with"
+    },
+    {
+     "in": "two",
+     "quote": "planet on Jan. 24, 1986. Voyager 2 sent back stunning images of the"
+    }
+   ]
+  },
+  "lf-space-0006": {
+   "text": "a1c95b48b3f3b8ae567c7c2a82c34037fa90431cc8c66ffb9b0416a1f3e8ed7b",
+   "revision": "1391898710",
+   "article": "925e608a2d0734019afca8bfe3e4cecacd43e1ad9de105603fb33feee91a2791",
+   "source": "57916aa9c7fed0d466d40f3ed71587760b8c2598bebfe3f5a9228fd4e99d697e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2025",
+     "quote": "NASA Science Editorial Team May 14, 2025 12:13PM Categories Heliophysics Heliosphere Jet Propulsion"
+    },
+    {
+     "in": "1",
+     "quote": "set of thrusters aboard the Voyager 1 spacecraft that had been considered inoperable"
+    },
+    {
+     "in": "2004",
+     "quote": "that had been considered inoperable since 2004. Fixing the thrusters required creativity and"
+    },
+    {
+     "in": "two",
+     "quote": "in 2004 after losing power in two small internal heaters. Engineers determined the"
+    }
+   ]
+  },
+  "lf-space-0007": {
+   "text": "896a69ce9669b15138fa73fe739d93738d4d3ccbdd39b8bb0ade12ab41dfbeca",
+   "revision": "1392583801",
+   "article": "1d4169833ab53fd280195d3f34e4ec284f7360172497ac83b3ab4393ef3cf669",
+   "source": "5afc29bf9d8546a3e6b7a90b5c4b38b1d7199140bafd44d35a597c24fbb55227",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2026",
+     "quote": "Voyager 2 before the end of 2026. The savings should provide power to"
+    },
+    {
+     "in": "2",
+     "quote": "successfully freed up power on Voyager 2, extending how long the spacecraft can"
+    },
+    {
+     "in": "three",
+     "quote": "should provide power to keep its three instruments operating for at least an"
+    }
+   ]
+  },
+  "lf-space-0008": {
+   "text": "2ce0003de96b2e74789e0fc95717aeb107f7237044fd545e855dc4ffbccb14a7",
+   "revision": "1390692397",
+   "article": "b87b9d0c11e60308b3ce8b445f0885be384963e623010d06c28d91c353e45629",
+   "source": "35fcafd388de8681369f35b810c289ab7a57aad0407fcf6d481e83a58eae62aa",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "50",
+     "quote": "lotion generally has an SPF of 8-50). In addition to providing a cold"
+    },
+    {
+     "in": "1,000,000",
+     "quote": "sun protection factor or SPF of 1,000,000 (suntan lotion generally has an SPF"
+    },
+    {
+     "in": "8",
+     "quote": "lotion generally has an SPF of 8-50). In addition to providing a cold"
+    },
+    {
+     "in": "50",
+     "quote": "lotion generally has an SPF of 8-50). In addition to providing a cold"
+    },
+    {
+     "in": "five",
+     "quote": "is the largest part of the observatory—five layers of thin membrane that must"
+    }
+   ]
+  },
+  "lf-space-0009": {
+   "text": "454c8112d280a19fada6bcb9e88fbbaed964e3a7ea310bc25686272efeaf8020",
+   "revision": "1390692397",
+   "article": "85d252b9ec6db1040334b46f13836ad21fb0b1063f30334629cf00defb0969ff",
+   "source": "51dcc232ac9008881f2b95527d023a51bf783586d8c8dcfd10d501d38c8e88ed",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "11",
+     "quote": "a White House event Monday, July 11 Webb's image covers a patch of"
+    },
+    {
+     "in": "2022",
+     "quote": "Goddard Space Flight Center Jul 12, 2022 Article Thousands of galaxies flood this"
+    }
+   ]
+  },
+  "lf-space-0010": {
+   "text": "dcbb0622ce7120276fe45c5323829797b0d641f0e6ad77f698064811f8f74d9a",
+   "revision": "1392461383",
+   "article": "f43ed63e73feec0df805745778e3cbe73d78c8500f88e9b3ad6f3039f9c41e2e",
+   "source": "34e2bd4d7ae77d80eb9cdf44c65e8023b6dbc336e8e58320cd430ea1c219dbe9",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0011": {
+   "text": "2298c0315e6ab0d34242dfe83a52192ad6a363c1c1461b10c5cc0f848f7905be",
+   "revision": "1392461383",
+   "article": "f43ed63e73feec0df805745778e3cbe73d78c8500f88e9b3ad6f3039f9c41e2e",
+   "source": "4cc9a51cc9265a132059a1b61fb0f78e2d5864f28c7c37801bc0a1b200f72d6f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2022",
+     "quote": "of the comet on January 8, 2022. The challenge in measuring this comet"
+    },
+    {
+     "in": "2014",
+     "quote": "the icy, solid nucleus of comet C/2014 UN271 (Bernardinelli-Bernstein) to several other comets."
+    },
+    {
+     "in": "80 miles",
+     "quote": "big! With a diameter of approximately 80 miles across, it’s about 50 times larger"
+    },
+    {
+     "in": "50",
+     "quote": "Rhode Island. The nucleus is about 50 times larger than found at the"
+    },
+    {
+     "in": "2031",
+     "quote": "that won't be until the year 2031. The behemoth comet, C/2014 UN271 (Bernardinelli-Bernstein)"
+    },
+    {
+     "in": "1 billion miles",
+     "quote": "It will never get closer than 1 billion miles away from the Sun, which is"
+    }
+   ]
+  },
+  "lf-space-0012": {
+   "text": "987b076f726cd86c2c26a01976baf19a427dfc22cabe7e3e5baaa456cb354891",
+   "revision": "1392461383",
+   "article": "f43ed63e73feec0df805745778e3cbe73d78c8500f88e9b3ad6f3039f9c41e2e",
+   "source": "8c26ca483ed06971c836cff379c45dcc076478aabeac189c7143c029f6932788",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2022",
+     "quote": "Goddard Space Flight Center Mar 30, 2022 Article Contents Highlights When Stars Align"
+    },
+    {
+     "in": "12.9 billion",
+     "quote": "away that its light has taken 12.9 billion years to reach Earth, appearing to"
+    }
+   ]
+  },
+  "lf-space-0013": {
+   "text": "eae9731a831bfb20d9e424ef617ddc646fbd02f010965330c343abda6d8c0d06",
+   "revision": "1388209805",
+   "article": "8d36d5ba5b32a9ac6f795cf796224fec56e8c5ec7b3bb05954698a84f5eed21c",
+   "source": "8fe6b40c7672a0a6dce924911b7126f1787b8dd5eb22eb59540e6841cbddd2bc",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "15",
+     "quote": "Saturn. Its fateful plunge on Sept. 15 is a foregone conclusion—an April 22"
+    },
+    {
+     "in": "2017",
+     "quote": "NASA Science Editorial Team Aug 29, 2017 Article On Sept. 15, high above"
+    },
+    {
+     "in": "12",
+     "quote": "contact is lost, eight of Cassini's 12 science instruments will be operating. In"
+    },
+    {
+     "in": "Eight",
+     "quote": "way down, before contact is lost, eight of Cassini's 12 science instruments will"
+    }
+   ]
+  },
+  "lf-space-0014": {
+   "text": "5858c6ad88767b17745a98b55d002bc5e0d646b706145cf2313493127a46203b",
+   "revision": "1388209805",
+   "article": "8d36d5ba5b32a9ac6f795cf796224fec56e8c5ec7b3bb05954698a84f5eed21c",
+   "source": "4318d61d31299ea6990afba2dc3762170b39e2825ef463c7f76a15897c9c622d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "616,400",
+     "quote": "A Digital Video Disk (DVD) bearing 616,400 digitized signatures of people from nations"
+    },
+    {
+     "in": "81",
+     "quote": "the flags from 28 of the 81 nations whose citizens sent signatures for"
+    },
+    {
+     "in": "28",
+     "quote": "Charley Kohlhase, shows the flags from 28 of the 81 nations whose citizens"
+    }
+   ]
+  },
+  "lf-space-0015": {
+   "text": "fde69445dd5c35e8d512ef73ac9ce1b39d28725794db99dead02bc032af34871",
+   "revision": "1388209805",
+   "article": "8d36d5ba5b32a9ac6f795cf796224fec56e8c5ec7b3bb05954698a84f5eed21c",
+   "source": "3558d722737cfd32b0cad5c0e0257774e6efa2356884d4ce226a3495ced1912d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "26",
+     "quote": "Saturn and its rings on April 26, 2017. The spacecraft is in the"
+    },
+    {
+     "in": "2017",
+     "quote": "and its rings on April 26, 2017. The spacecraft is in the process"
+    },
+    {
+     "in": "1,900 miles",
+     "quote": "the gap, Cassini came within about 1,900 miles (3,000 kilometers) of Saturn's cloud tops"
+    },
+    {
+     "in": "200 miles",
+     "quote": "at sea level) and within about 200 miles (300 kilometers) of the innermost visible"
+    },
+    {
+     "in": "22",
+     "quote": "per week, making a total of 22 dives between the rings and the"
+    },
+    {
+     "in": "13",
+     "quote": "used its large, dish-shaped high-gain antenna (13 feet or 4 meters across) as"
+    }
+   ]
+  },
+  "lf-space-0016": {
+   "text": "6d82a2a81eb5e55315f309960e4dd99318af0b4dc940133c8eaae6ee2c5f57d0",
+   "revision": "1388209805",
+   "article": "8d36d5ba5b32a9ac6f795cf796224fec56e8c5ec7b3bb05954698a84f5eed21c",
+   "source": "d97a14cdb075f9b865cf41d1a20c65bbd69f0e56636542966eca2911cfbce02c",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "15",
+     "quote": "20 year mission. MILESTONES Launch: Oct. 15, 1997, from Cape Canaveral Air Force"
+    },
+    {
+     "in": "1997",
+     "quote": "year mission. MILESTONES Launch: Oct. 15, 1997, from Cape Canaveral Air Force Station,"
+    },
+    {
+     "in": "18",
+     "quote": "miles (600 kilometers) Earth flyby: Aug. 18, 1999, at 727 miles (1,171 kilometers)"
+    },
+    {
+     "in": "1999",
+     "quote": "(600 kilometers) Earth flyby: Aug. 18, 1999, at 727 miles (1,171 kilometers) Jupiter"
+    },
+    {
+     "in": "727 miles",
+     "quote": "Earth flyby: Aug. 18, 1999, at 727 miles (1,171 kilometers) Jupiter flyby: Dec. 30,"
+    },
+    {
+     "in": "30",
+     "quote": "miles (1,171 kilometers) Jupiter flyby: Dec. 30, 2000, at 6 million miles (10"
+    },
+    {
+     "in": "2000",
+     "quote": "(1,171 kilometers) Jupiter flyby: Dec. 30, 2000, at 6 million miles (10 mil-"
+    },
+    {
+     "in": "1",
+     "quote": "890 million miles (1.43 billion kilometers) One-way speed-of-light time from Saturn to Earth"
+    },
+    {
+     "in": "2004",
+     "quote": "Huygens Probe: Titan Release Dec. 24, 2004; Titan Descent Jan. 14, 2005 CASSINI"
+    },
+    {
+     "in": "24",
+     "quote": "PDT) Huygens Probe: Titan Release Dec. 24, 2004; Titan Descent Jan. 14, 2005"
+    },
+    {
+     "in": "14",
+     "quote": "Dec. 24, 2004; Titan Descent Jan. 14, 2005 CASSINI ORBITER Dimensions: 22 feet"
+    },
+    {
+     "in": "2005",
+     "quote": "24, 2004; Titan Descent Jan. 14, 2005 CASSINI ORBITER Dimensions: 22 feet (6.7"
+    }
+   ]
+  },
+  "lf-space-0017": {
+   "text": "308269c5cd370171d7201c1f10c71223f388be25e5a1061e05ec52cecc8572f6",
+   "revision": "1391980003",
+   "article": "186cc49cabc6aba4bb3207ed7135943eb36a064a83dac6a976d18f48273a74a4",
+   "source": "72345efafca45a75376c716968e409688269a971f166709ea19233d34a14de6f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "29",
+     "quote": "spacecraft during a flyby on Sept. 29, 2022. At closest approach, the spacecraft"
+    },
+    {
+     "in": "2022",
+     "quote": "during a flyby on Sept. 29, 2022. At closest approach, the spacecraft came"
+    },
+    {
+     "in": "219 miles",
+     "quote": "NASA’s Galileo came within 218 miles (351 kilometers) of the surface. Europa is the"
+    },
+    {
+     "in": "2000",
+     "quote": "provided at Europa since Jan. 3, 2000, when NASA’s Galileo came within 218"
+    }
+   ]
+  },
+  "lf-space-0018": {
+   "text": "0cd5be72c73d63270d7a45d535a2e7d37f5ac71e589a38b49e903008815eccf8",
+   "revision": "1391980003",
+   "article": "186cc49cabc6aba4bb3207ed7135943eb36a064a83dac6a976d18f48273a74a4",
+   "source": "d0cc28d5022946158384093ecd3355487844f28b1e266cd03ebf98538c13856b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "7",
+     "quote": "Through Life article 2 weeks ago 7 min read What Is the Moon"
+    },
+    {
+     "in": "2021",
+     "quote": "Ganymede Jet Propulsion Laboratory Jun 03, 2021 Article Contents Three Cameras, Two Jobs"
+    },
+    {
+     "in": "645 miles",
+     "quote": "NASA’s Juno spacecraft will come within 645 miles (1,038 kilometers) of the surface of"
+    },
+    {
+     "in": "2000",
+     "quote": "close approach back on May 20, 2000. Along with striking imagery, the solar-powered"
+    }
+   ]
+  },
+  "lf-space-0019": {
+   "text": "0045b593364e7f42c9204d34cb534a9a8f5082ade31edc7d37b3882a62e8a68f",
+   "revision": "1392668326",
+   "article": "a72654dfd1951b3abd6abe9079a9846a751fe71d3f17aefc1c3bd45ffcd2f1de",
+   "source": "dcae1d62ab81bc28b5641f914ebeb4dd809b0f393d56228432308d47a9692930",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "14",
+     "quote": "closest approach to Pluto on July 14. The color image has been combined"
+    },
+    {
+     "in": "2015",
+     "quote": "Horizons spacecraft, taken on July 13, 2015 when the spacecraft was 476,000 miles"
+    },
+    {
+     "in": "7,750 miles",
+     "quote": "closest approach to Pluto Tuesday, about 7,750 miles above the surface — roughly the"
+    },
+    {
+     "in": "1,000 miles",
+     "quote": "named the “heart,” which measures approximately 1,000 miles (1,600 kilometers) across. The heart borders"
+    }
+   ]
+  },
+  "lf-space-0020": {
+   "text": "92c577327b7a1eb5d6b4f26acee460e4e26d6160fc6b0bba1add584065f28fb6",
+   "revision": "1392668326",
+   "article": "a72654dfd1951b3abd6abe9079a9846a751fe71d3f17aefc1c3bd45ffcd2f1de",
+   "source": "64441ee57baeafefc5a4ddd28b658e469760743187a16762d11df07d34aa8dff",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "25",
+     "quote": "its approach to Pluto. “The feeling 25 years ago was that this was"
+    },
+    {
+     "in": "2014",
+     "quote": "Historic Pluto Encounter NASA Aug 25, 2014 RELEASE 14-228 NASA’s Pluto-bound New Horizons"
+    },
+    {
+     "in": "25",
+     "quote": "its approach to Pluto. “The feeling 25 years ago was that this was"
+    },
+    {
+     "in": "2",
+     "quote": "in 1989. Many remember how Voyager 2’s approach images of Neptune and its"
+    },
+    {
+     "in": "1989",
+     "quote": "spacecraft with Neptune on Aug. 25, 1989. “It’s a cosmic coincidence that connects"
+    },
+    {
+     "in": "2006",
+     "quote": "piano-sized spacecraft, which launched in January 2006, reached Neptune’s orbit — nearly 2.75"
+    },
+    {
+     "in": "2.75 billion miles",
+     "quote": "2006, reached Neptune’s orbit — nearly 2.75 billion miles from Earth — in a record"
+    },
+    {
+     "in": "eight",
+     "quote": "from Earth — in a record eight years and eight months. New Horizons’"
+    },
+    {
+     "in": "eight",
+     "quote": "from Earth — in a record eight years and eight months. New Horizons’"
+    }
+   ]
+  },
+  "lf-space-0021": {
+   "text": "92b6431b1b2b44e931349069924a79ed793c0619448546dffa15177c6f97044c",
+   "revision": "1392668326",
+   "article": "a72654dfd1951b3abd6abe9079a9846a751fe71d3f17aefc1c3bd45ffcd2f1de",
+   "source": "bd86dbec8edc6754e0b60fba85b67940a3b24dc51d29526694269c001906baf3",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2020",
+     "quote": "Parallax Experiment Tricia Talbert Jun 10, 2020 Article For the first time, a"
+    },
+    {
+     "in": "359",
+     "quote": "“closest” stars, Proxima Centauri and Wolf 359, showing just how they appear in"
+    },
+    {
+     "in": "two",
+     "quote": "distances to stars. New Horizons This two-frame animation of Proxima Centauri blinks back"
+    },
+    {
+     "in": "four",
+     "quote": "we’d see from Earth. More than four billion miles from home and speeding"
+    }
+   ]
+  },
+  "lf-space-0022": {
+   "text": "4438b5a9b03fb527eed27bccd4f083af378a8e0d88217572e39409cabcae501c",
+   "revision": "1392668326",
+   "article": "a72654dfd1951b3abd6abe9079a9846a751fe71d3f17aefc1c3bd45ffcd2f1de",
+   "source": "a27fdaeadffb33e8e26518967824c87d30fb38eada8bc06c71f849318b9b4442",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "25",
+     "quote": "at 5:48 a.m. EDT on Oct. 25. The downlink came via NASA’s Deep"
+    },
+    {
+     "in": "2016",
+     "quote": "to Earth Jermaine Walker Oct 27, 2016 Article NASA’s New Horizons mission reached"
+    },
+    {
+     "in": "15",
+     "quote": "by New Horizons over the past 15 months. “The Pluto system data that"
+    },
+    {
+     "in": "50",
+     "quote": "It was the last of the 50-plus total gigabits of Pluto system data"
+    }
+   ]
+  },
+  "lf-space-0023": {
+   "text": "2f3c58962a9cb2ca99cc20f8bd8f117155af4f493842f07a715b20131666f544",
+   "revision": "1387930988",
+   "article": "d74fc705888fa590d6f210709d508adae5444564d848161782d2e3932dc09bd3",
+   "source": "5e9f4dd4eeb48c7e0633bc55ea9d8cfcdf895fb940a3d8c9314b62265dea3744",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "20",
+     "quote": "task. The test took place April 20, the 60th Martian day, or sol,"
+    },
+    {
+     "in": "2021",
+     "quote": "from Red Planet NASA Apr 21, 2021 RELEASE 21-044 Technicians at NASA’s Jet"
+    },
+    {
+     "in": "5",
+     "quote": "production was quite modest – about 5 grams, equivalent to about 10 minutes"
+    },
+    {
+     "in": "10",
+     "quote": "about 5 grams, equivalent to about 10 minutes worth of breathable oxygen for"
+    }
+   ]
+  },
+  "lf-space-0024": {
+   "text": "15e0702610af3ff54c81a18219da30c10dbe7255748953eeb4991ba6446a26fc",
+   "revision": "1387930988",
+   "article": "d74fc705888fa590d6f210709d508adae5444564d848161782d2e3932dc09bd3",
+   "source": "0cb2c05a089fe4339381fc40c2f79f471c9911f981b063488a787739b962dfe4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2022",
+     "quote": "Camera (Hazcam), acquired on April 19, 2022 (Sol 413). Perseverance’s pet rock has"
+    },
+    {
+     "in": "5.3 miles",
+     "quote": "ride, it’s been transported more than 5.3 miles (8.5 km). This rock isn’t doing"
+    },
+    {
+     "in": "Four",
+     "quote": "it chooses you. For the past 4 months, Perseverance has had an unexpected"
+    }
+   ]
+  },
+  "lf-space-0025": {
+   "text": "78a81cd006839705df6ccd12707dec1699e7ca6c78f993fe2c0589ea649e928e",
+   "revision": "1384520767",
+   "article": "fb760f49dcabf479f50b1e314ddc58266ab538c7d37eb08d3f95bf0be9af4c60",
+   "source": "a13a48145d7e5a3bebcf8b04befcebded9bf215ea1a6281d8cb3ba7ae3e9c1b9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "30",
+     "quote": "to five experimental test flights over 30 days, the first aircraft on another"
+    },
+    {
+     "in": "72",
+     "quote": "surface for almost three years, performed 72 flights, and flew more than 14"
+    },
+    {
+     "in": "2024",
+     "quote": "its 72nd flight on Jan. 18, 2024, NASA’s Ingenuity Mars Helicopter captured this"
+    },
+    {
+     "in": "five",
+     "quote": "technology demonstration to perform up to five experimental test flights over 30 days,"
+    },
+    {
+     "in": "three",
+     "quote": "from the Martian surface for almost three years, performed 72 flights, and flew"
+    }
+   ]
+  },
+  "lf-space-0026": {
+   "text": "693d4f0b0dc51667f89f73a668744ce3547233f9f7dfe4be282a1c438ccc24b9",
+   "revision": "1390387666",
+   "article": "eb0948762501bbdb65dd87624b07fb8a3bd613200db3df80dce5ff6aa20b40ef",
+   "source": "444af75c9504bce327399af1c92d5b1e525371d5675f4a44ed9040aa945d7d2e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1.2 million",
+     "quote": "submitted from the public. More than 1.2 million names were submitted on our web"
+    },
+    {
+     "in": "20,000",
+     "quote": "over a one year period! Some 20,000 visitors to NASA's Jet Propulsion Laboratory,"
+    },
+    {
+     "in": "two",
+     "quote": "and reproduced at microscopic scale onto two chips the size of a dime."
+    },
+    {
+     "in": "two",
+     "quote": "and reproduced at microscopic scale onto two chips the size of a dime."
+    }
+   ]
+  },
+  "lf-space-0027": {
+   "text": "232a9535cbeb2b9ee516bf2c71045b4b81f72189873dd4c341514225406f23b7",
+   "revision": "1390011994",
+   "article": "bcf14953c749e751372ecfd2be6c5885cc3f10ceb812883b33be672deec9ab48",
+   "source": "85a2ed31230b7ca85af8bd54688747d5c605ac755fe0c41b3b528e50beebbf20",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "7",
+     "quote": "released from the Galileo spacecraft Dec. 7, 1995: Probe penetrated Jupiter's atmosphere In"
+    },
+    {
+     "in": "1995",
+     "quote": "probe that was released July 13, 1995, when the main spacecraft was still"
+    },
+    {
+     "in": "743",
+     "quote": "Galileo Jupiter Atmospheric Probe Spacecraft Mass 743 pounds (337 kilograms) Mission Design and"
+    },
+    {
+     "in": "13",
+     "quote": "Venus multi-probe. It was released July 13, 1995, when the main Galileo spacecraft"
+    },
+    {
+     "in": "1995",
+     "quote": "probe that was released July 13, 1995, when the main spacecraft was still"
+    },
+    {
+     "in": "50 million miles",
+     "quote": "main Galileo spacecraft was still about 50 million miles (80 million kilometers) from Jupiter. The"
+    },
+    {
+     "in": "58",
+     "quote": "The probe returned valuable data for 58 minutes as it plunged into the"
+    },
+    {
+     "in": "228",
+     "quote": "It endured a maximum deceleration of 228 Gs about a minute after entry"
+    },
+    {
+     "in": "16,000 degrees Celsius",
+     "quote": "entry when temperatures scaled up to 28,832 degrees Fahrenheit (16,000 degrees Celsius). The probe’s transmitter"
+    },
+    {
+     "in": "two",
+     "quote": "Surface of Jupiter’s Moon Europa Blog 2 Min Read NASA’s Galileo Mission Points"
+    }
+   ]
+  },
+  "lf-space-0028": {
+   "text": "d4104c1970a7f9a41e63f7663f45c9badfb7cdc307f18c01d134795d38b0df7f",
+   "revision": "1389748616",
+   "article": "ce422a6810bd41ccf60188821a86f88dbc1dae8f8d984eaa0a9350f1b7d1c0bd",
+   "source": "71d2f38451cecd6c09365d4a5d37b3f5606b8e2950f8805033bbaa7ebe5ca7b1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1,137,202",
+     "quote": "in space. A memory card containing 1,137,202 names submitted by the public to"
+    },
+    {
+     "in": "18",
+     "quote": "installed on the spacecraft on May 18, 2018, three months before the scheduled"
+    },
+    {
+     "in": "2018",
+     "quote": "on the spacecraft on May 18, 2018, three months before the scheduled launch"
+    },
+    {
+     "in": "1958",
+     "quote": "and a copy of his groundbreaking 1958 scientific paper . Parker proposed a"
+    },
+    {
+     "in": "seven",
+     "quote": "May 21, 2018 Article Throughout its seven-year mission, NASA’s Parker Solar Probe will"
+    },
+    {
+     "in": "three",
+     "quote": "the spacecraft on May 18, 2018, three months before the scheduled launch on"
+    }
+   ]
+  },
+  "lf-space-0029": {
+   "text": "3b91a90b24ed8a56f2e916b0da2c176fe9879542bdc2e5bd852a1c1ba3876ff0",
+   "revision": "1389748616",
+   "article": "ce422a6810bd41ccf60188821a86f88dbc1dae8f8d984eaa0a9350f1b7d1c0bd",
+   "source": "07d7a4c3066881cf69e3dd04b67e701c9b630a81bd079218a829bd5f19f3fe6e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1958",
+     "quote": "Department of Astronomy and Astrophysics. In 1958, Parker — then a young professor"
+    }
+   ]
+  },
+  "lf-space-0030": {
+   "text": "1156a4d2eac2eeee3dd8f474753f9279af928152fc7ab98ebd0e24d8365ba8dd",
+   "revision": "1391145865",
+   "article": "a6a69f62a7f03ade925fc5d21b504279b81863d58598ae05b07b9d2afb9fe716",
+   "source": "47b69f71791d290a18e9124bef9705a31b1f94278f800d0eba46c9e5525eb396",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "8",
+     "quote": "Apollo Zone of Interest. On February 8, 1968, after two years of study"
+    },
+    {
+     "in": "1968",
+     "quote": "Zone of Interest. On February 8, 1968, after two years of study NASA’s"
+    },
+    {
+     "in": "3",
+     "quote": "lunar landing. Each of the five 3 by 5-mile landing areas, chosen from"
+    },
+    {
+     "in": "5 miles",
+     "quote": "Each of the five 3 by 5-mile landing areas, chosen from an original"
+    },
+    {
+     "in": "30",
+     "quote": "chosen from an original list of 30 candidate sites, satisfied certain criteria in"
+    },
+    {
+     "in": "11",
+     "quote": "read NASA Announces New Awards for 11 Innovative Aerospace Concepts article 3 days"
+    },
+    {
+     "in": "two",
+     "quote": "Interest. On February 8, 1968, after two years of study NASA’s Apollo Site"
+    },
+    {
+     "in": "five",
+     "quote": "Each of the five 3 by 5-mile landing areas, chosen from an original"
+    },
+    {
+     "in": "five",
+     "quote": "Each of the five 3 by 5-mile landing areas, chosen from an original"
+    },
+    {
+     "in": "Two",
+     "quote": "Interest. On February 8, 1968, after two years of study NASA’s Apollo Site"
+    }
+   ]
+  },
+  "lf-space-0031": {
+   "text": "3783860000844a3e81643f323802da63ae7d08c61497e75d18a347c9f1355d55",
+   "revision": "1391758333",
+   "article": "b2af27851602e341703f31504e39fa6bb8ae77af5fa6e6ceeb925f7d252dae7e",
+   "source": "90461bbd98a2f2e454ad549e1897ff28b232bf612ea022b3bfea450172666b57",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "13",
+     "quote": "was a “hack,” which the Apollo 13 astronauts built to use the Command"
+    }
+   ]
+  },
+  "lf-space-0032": {
+   "text": "47ed18a9812740f88ce1b76969367aec1fd5fd006c7a1ec547e27650c575d380",
+   "revision": "1387228021",
+   "article": "fe612c4d124f1d279266f1910c8b86e6971a0bd036eb19bb7230030cbeccc009",
+   "source": "11461d17d2e4ca28f70cf89e05455ff939bd4c908462fceca5aa2e4f5f6c1610",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "6",
+     "quote": "carried out between 7 May and 6 August, reducing the spacecraft’s velocity with"
+    },
+    {
+     "in": "2014",
+     "quote": "at 18:18 GMT on 20 January 2014, nine million kilometres from comet 67P/Churyumov–Gerasimenko."
+    },
+    {
+     "in": "405 million kilometers",
+     "quote": "Comet 67P/Churyumov–Gerasimenko and Rosetta now lie 405 million kilometres from Earth, about half way between"
+    },
+    {
+     "in": "three",
+     "quote": "in 2004, Rosetta had to make three gravity-assist flybys of Earth and one"
+    },
+    {
+     "in": "two",
+     "quote": "date 0 Views Comet activity on 2 August 2014 The comet began to"
+    }
+   ]
+  },
+  "lf-space-0033": {
+   "text": "72ead194eb3d10f0c376498b4525455cfe326879637dc7bf696f8a0b78ff87b3",
+   "revision": "1387228021",
+   "article": "fe612c4d124f1d279266f1910c8b86e6971a0bd036eb19bb7230030cbeccc009",
+   "source": "84656fed7c212be84f6039b531199473790787e2e27041b5e48a9da8eb63919c",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "30",
+     "quote": "the surface of its comet on 30 September. Read article Media modal copy"
+    },
+    {
+     "in": "2016",
+     "quote": "to comet ARCHIVE CONTENT 30 SEP. 2016 publication date ESA’s historic Rosetta mission"
+    },
+    {
+     "in": "19 kilometers",
+     "quote": "comet from an altitude of about 19 km. Rosetta had targeted a region on"
+    },
+    {
+     "in": "two",
+     "quote": "had been investigating for more than two years. Confirmation of the end of"
+    },
+    {
+     "in": "two",
+     "quote": "had been investigating for more than two years. Confirmation of the end of"
+    }
+   ]
+  },
+  "lf-space-0034": {
+   "text": "7f7cb724a6a2e2001e4662d45526802b66f0ccf796aad79ebd302b59bad49441",
+   "revision": "1387228021",
+   "article": "fe612c4d124f1d279266f1910c8b86e6971a0bd036eb19bb7230030cbeccc009",
+   "source": "6c9f59ced4057e898102b709a74c45750984b6793eb69a421add0dfe305de634",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "8",
+     "quote": "Final shut-down command sent today At 08:00 UT (10:00 CEST) today, Rosetta automatically"
+    },
+    {
+     "in": "2011",
+     "quote": "deep space ARCHIVE CONTENT 08 JUN. 2011 publication date The final command placing"
+    },
+    {
+     "in": "31",
+     "quote": "the probe will now coast for 31 months until waking up in 2014"
+    },
+    {
+     "in": "70",
+     "quote": "\"We sent the command via NASA's 70 m Deep Space Network station in"
+    },
+    {
+     "in": "549 million kilometers",
+     "quote": "to reach Rosetta, which is now 549 million km from Earth,\" said ESA's Spacecraft Operations"
+    }
+   ]
+  },
+  "lf-space-0035": {
+   "text": "032238a2d4fbc2cafcba776eb354a948e85f5f015b01775341e0ae98ed65a7a8",
+   "revision": "1379979152",
+   "article": "a1df9229d5cc4b75b93c14557626e1c1b8a745fd518b9a932777aa65a9f93bb0",
+   "source": "afa3121fc5c58cdce51076ccf8e957c2e24bdd8c9448a7d7d232f94964bb98c9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "12",
+     "quote": "Germany at 16:03 GMT/17:03 CET on 12 November. Since then, scientists, flight dynamics"
+    },
+    {
+     "in": "2014",
+     "quote": "Rosetta’s lander ARCHIVE CONTENT 14 NOV. 2014 publication date After achieving touchdown on"
+    },
+    {
+     "in": "1",
+     "quote": "from the surface again – for 1 hour 50 minutes. During that time,"
+    },
+    {
+     "in": "50",
+     "quote": "surface again – for 1 hour 50 minutes. During that time, it travelled"
+    },
+    {
+     "in": "1 kilometer",
+     "quote": "from the surface again – for 1 hour 50 minutes. During that time,"
+    },
+    {
+     "in": "28",
+     "quote": "(comet time – it takes over 28 minutes for the signal to reach"
+    },
+    {
+     "in": "seven",
+     "quote": "landing in its final resting place seven minutes later. The touchdown signal generated"
+    },
+    {
+     "in": "three",
+     "quote": "down on Comet 67P/Churyumov–Gerasimenko once, but three times. Media modal copy url 0"
+    }
+   ]
+  },
+  "lf-space-0036": {
+   "text": "7dc60c497b0d05844f36c48a1857210d0c996a9c99e514919a3453bbb79cad9f",
+   "revision": "1379979152",
+   "article": "a1df9229d5cc4b75b93c14557626e1c1b8a745fd518b9a932777aa65a9f93bb0",
+   "source": "46b0e3ae2fbfa12f09bee18bedc97b243c6990e015fa811ec69cc655ce21da51",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2",
+     "quote": "body of the lander, along with two of its three legs. The images"
+    },
+    {
+     "in": "2016",
+     "quote": "Philae found! ARCHIVE CONTENT 05 SEP. 2016 publication date Less than a month"
+    },
+    {
+     "in": "2014",
+     "quote": "following its landing on 12 November 2014. Media modal copy url 0 favorites"
+    },
+    {
+     "in": "two",
+     "quote": "body of the lander, along with two of its three legs. The images"
+    },
+    {
+     "in": "three",
+     "quote": "lander, along with two of its three legs. The images also provide proof"
+    }
+   ]
+  },
+  "lf-space-0037": {
+   "text": "c8e9f54c6770d8237903148c2930a100868296ec2385ad9acf35e42221094a5d",
+   "revision": "1379979152",
+   "article": "a1df9229d5cc4b75b93c14557626e1c1b8a745fd518b9a932777aa65a9f93bb0",
+   "source": "865ed712608e9e3cd4fdd078b81d78a7095775d3f8714ba3a41cba890c8f9e0e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2015",
+     "quote": "a comet ARCHIVE CONTENT 30 JUL. 2015 publication date Complex molecules that could"
+    },
+    {
+     "in": "16",
+     "quote": "grains. This revealed a suite of 16 organic compounds comprising numerous carbon and"
+    },
+    {
+     "in": "Four",
+     "quote": "numerous carbon and nitrogen-rich compounds, including four compounds – methyl isocyanate, acetone, propionaldehyde"
+    }
+   ]
+  },
+  "lf-space-0038": {
+   "text": "b7c2dabd7cefb688bc9aba919f8753cc4104e693c47b06cb8dd859538677f6bf",
+   "revision": "1391658918",
+   "article": "e4935439a633980f6b29446874f0b6cb500d5e44291430550af2bab11fd20898",
+   "source": "34a4e8cd18536fe0fb925c5b83635a25f7739d1196aa8af9cd096fa300308354",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "26",
+     "quote": "by NASA’s DART spacecraft on Sept. 26. The shape of that tail has"
+    },
+    {
+     "in": "2022",
+     "quote": "in Space Roxana Bardan Oct 11, 2022 RELEASE 22-105 This imagery from NASA’s"
+    },
+    {
+     "in": "11",
+     "quote": "to DART’s impact, it took Dimorphos 11 hours and 55 minutes to orbit"
+    },
+    {
+     "in": "55",
+     "quote": "it took Dimorphos 11 hours and 55 minutes to orbit its larger parent"
+    },
+    {
+     "in": "11",
+     "quote": "to DART’s impact, it took Dimorphos 11 hours and 55 minutes to orbit"
+    },
+    {
+     "in": "23",
+     "quote": "55-minute orbit to 11 hours and 23 minutes. This measurement has a margin"
+    },
+    {
+     "in": "32",
+     "quote": "altered Dimorphos’ orbit around Didymos by 32 minutes, shortening the 11 hour and"
+    },
+    {
+     "in": "73",
+     "quote": "change of Dimorphos as change of 73 seconds or more. This early data"
+    },
+    {
+     "in": "25",
+     "quote": "this minimum benchmark by more than 25 times. “This result is one important"
+    }
+   ]
+  },
+  "lf-space-0039": {
+   "text": "62fd777a6d993b77e2a387b615b1552d3927e4a322ff40b7836249bbe79cbf02",
+   "revision": "1389836562",
+   "article": "0108d36826c351e16b2fc3690dedf213cc930d4e0eed3af0fbdfef1c825bb444",
+   "source": "63650cd143115718687635e0ac9da7cffa45217bc5185d90bda41d5adbefbaa2",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "24",
+     "quote": "down in the desert, Sunday, Sept. 24, 2023, at the Department of Defense’s"
+    },
+    {
+     "in": "2023",
+     "quote": "in Clean Room NASA Sep 24, 2023 RELEASE 23-109 The sample return capsule"
+    },
+    {
+     "in": "2020",
+     "quote": "from the asteroid Bennu in October 2020 by NASA’s OSIRIS-REx spacecraft. Credits: NASA/Keegan"
+    },
+    {
+     "in": "63,000 miles",
+     "quote": "(4:42 a.m. MDT). The spacecraft was 63,000 miles (102,000 kilometers) from Earth’s surface at"
+    },
+    {
+     "in": "27,650 miles",
+     "quote": "Earth to the Moon. Traveling at 27,650 mph (44,500 kph), the capsule pierced"
+    },
+    {
+     "in": "11 miles",
+     "quote": "the capsule down to a gentle 11 mph (18 kph) at touchdown. “The"
+    },
+    {
+     "in": "two",
+     "quote": "the military range. Along the way, two parachutes successfully deployed to stabilize and"
+    }
+   ]
+  },
+  "lf-space-0040": {
+   "text": "4b534e4d450e1d0dc1684245f19ef853819d956bd626f599812a1b66e44c7014",
+   "revision": "1389836562",
+   "article": "0108d36826c351e16b2fc3690dedf213cc930d4e0eed3af0fbdfef1c825bb444",
+   "source": "cbffa30545d63444601b48f3cc0a06bb024707d956bedb39e3b81a5d060f6a4d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2019",
+     "quote": "Asteroid Sample Return NASA Aug 12, 2019 RELEASE 19-066 Pictured are the four"
+    },
+    {
+     "in": "four",
+     "quote": "2019 RELEASE 19-066 Pictured are the four candidate sample collection sites on asteroid"
+    }
+   ]
+  },
+  "lf-space-0041": {
+   "text": "2df18cc7be2c113c0ab1943adea50d49034cdf861a8eff43bd5385aa8aa16d65",
+   "revision": "1391467857",
+   "article": "f3753288185f2a0d3e0b063d173592c20081d0398cc4767a1baee06237b6b5fd",
+   "source": "c83776efa999e910edb270555bb59a34de3a225f59a520d12e502f8c1d9a76a4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2018",
+     "quote": "Comes to End NASA Nov 01, 2018 RELEASE 18-087 NASA’s Dawn spacecraft turned"
+    },
+    {
+     "in": "11",
+     "quote": "to recharge. The Dawn spacecraft launched 11 years ago to visit the two"
+    },
+    {
+     "in": "two",
+     "quote": "11 years ago to visit the two largest objects in the main asteroid"
+    }
+   ]
+  },
+  "lf-space-0042": {
+   "text": "9d13fb49da214f409b27257e264a0a1d5f2fe93b939dac1088178bbc6799fe56",
+   "revision": "1389840884",
+   "article": "035060b6e176602618536f89f4e5f6d919b9653629371d39169eca5a1e1188a2",
+   "source": "18512d49f1cb198e7b60da868bd06dbcce0e9946f0559ae2c4eac26a50d63e61",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "7",
+     "quote": "about 1 millimeter thick and about 7 by 11 inches (18 by 28"
+    },
+    {
+     "in": "11",
+     "quote": "millimeter thick and about 7 by 11 inches (18 by 28 centimeters), is"
+    },
+    {
+     "in": "103",
+     "quote": "of the word for water in 103 spoken languages, extending from a central"
+    },
+    {
+     "in": "2.6 million",
+     "quote": "Poet Laureate Ada Limón. Credit: NASA/JPL-Caltech 2.6 Million Names in a Cosmic Message Bottle"
+    }
+   ]
+  },
+  "lf-space-0043": {
+   "text": "91d9f5f8ce05ba9783e1ac51d0dfdc127c99b033a1be123fa016058072c7202a",
+   "revision": "1389420107",
+   "article": "1e658dbf6f09aa45befbb964aa5da8b54a758256c2f4de070d7c190b3a2a1e31",
+   "source": "5e31f84b33f650de3c64b318242fdd6ed83cd04eac0fa4614e4d12f7dc8053fc",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1",
+     "quote": "position a few minutes later at 1 p.m. EDT (1700 UTC), and the"
+    },
+    {
+     "in": "2023",
+     "quote": "first asteroid encounter on Nov. 1, 2023, the team was surprised to discover"
+    },
+    {
+     "in": "two",
+     "quote": "that is, it is made of two smaller objects touching each other. This"
+    }
+   ]
+  },
+  "lf-space-0044": {
+   "text": "447aa2984dfc00426c0a888fc3a22d0c59a746d9b0d65beed75df310f0482ba8",
+   "revision": "1389420107",
+   "article": "1e658dbf6f09aa45befbb964aa5da8b54a758256c2f4de070d7c190b3a2a1e31",
+   "source": "750295104a37fcc58734dcfb11acbded8489c79eb04063ac44c683411305015a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "20",
+     "quote": "from the asteroid Donaldjohanson on April 20, 2025. The asteroid Donaldjohanson as seen"
+    },
+    {
+     "in": "2025",
+     "quote": "the asteroid Donaldjohanson on April 20, 2025. The asteroid Donaldjohanson as seen by"
+    },
+    {
+     "in": "600 miles",
+     "quote": "as it flew approximately 600 miles (960 km) from the asteroid Donaldjohanson on April"
+    },
+    {
+     "in": "150 million",
+     "quote": "of an asteroid that formed about 150 million years ago. The spacecraft has begun"
+    },
+    {
+     "in": "two",
+     "quote": "the two lobes, which looks like two nested ice cream cones. “Asteroid Donaldjohanson"
+    },
+    {
+     "in": "two",
+     "quote": "the two lobes, which looks like two nested ice cream cones. “Asteroid Donaldjohanson"
+    }
+   ]
+  },
+  "lf-space-0045": {
+   "text": "1f9c822dc50def0067c138fb716bb8c0b4d6cd00be33aecbda413ce2e6cb454a",
+   "revision": "1384652311",
+   "article": "3e026eff0be7ba4d51134aaedd0c4948e1d24ccd54830ef3e6afcc46794bb9aa",
+   "source": "b6aa80abe65409aba87d14fa722da4bc3e6f9bf22b7e3cd64858d2399b1f7c58",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2025",
+     "quote": "from Earth (grey), on 23 March 2025. At the time, Solar Orbiter was"
+    },
+    {
+     "in": "23",
+     "quote": "the one from Earth (grey), on 23 March 2025. At the time, Solar"
+    },
+    {
+     "in": "2025",
+     "quote": "from Earth (grey), on 23 March 2025. At the time, Solar Orbiter was"
+    },
+    {
+     "in": "17",
+     "quote": "the Sun from an angle of 17° below the solar equator, enough to"
+    }
+   ]
+  },
+  "lf-space-0046": {
+   "text": "a8936e0d86e426c3a343b02cc9267c4e36c0d87d038524713e60fc96aa4f6aed",
+   "revision": "1390240384",
+   "article": "c49845e23b8e02995ae0052a275b732c1cccfe1a9955a82a63413eb80bd595ac",
+   "source": "743399f2ed893025fe77e4ead733f0b341d3e26ec2c82bf9f1ae605d23746c8d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2026",
+     "quote": "by NASA’s Psyche on May 3, 2026. The spacecraft is approaching the Red"
+    },
+    {
+     "in": "2,800 miles",
+     "quote": "on Friday, May 15, passing just 2,800 miles (4,500 kilometers) from the planet’s surface"
+    },
+    {
+     "in": "2029",
+     "quote": "orbiting the asteroid Psyche in late 2029. Observations from the spacecraft are already"
+    }
+   ]
+  },
+  "lf-space-0047": {
+   "text": "a8c71968c217bf27efb10a1582fffbf5f54580cd4bf2aa1759d8c0756d118059",
+   "revision": "1391424106",
+   "article": "dbc2f1dd20eeaacd86311cfff6937161d6b03a86469d6428a4f38dc8860025c7",
+   "source": "f227f12b6011f9e480742c4eab9481405678195f988ab6e22fa6bf0ec281b1ef",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "15",
+     "quote": "starlight for ground-breaking Gaia ARCHIVE CONTENT 15 JAN. 2025 publication date The European"
+    },
+    {
+     "in": "2025",
+     "quote": "ground-breaking Gaia ARCHIVE CONTENT 15 JAN. 2025 publication date The European Space Agency’s"
+    },
+    {
+     "in": "19",
+     "quote": "galaxy and cosmic neighbourhood. Launched on 19 December 2013, Gaia’s fuel tank is"
+    },
+    {
+     "in": "2013",
+     "quote": "cosmic neighbourhood. Launched on 19 December 2013, Gaia’s fuel tank is now approaching"
+    },
+    {
+     "in": "three",
+     "quote": "its mission, racking up more than three trillion observations of about two billion"
+    },
+    {
+     "in": "two",
+     "quote": "than three trillion observations of about two billion stars and other objects over"
+    }
+   ]
+  },
+  "lf-space-0048": {
+   "text": "e6d7870a311fd7daa6b6937d0ae893c42fbcf4fb5dde962ecab2a7444be29c96",
+   "revision": "1391424106",
+   "article": "dbc2f1dd20eeaacd86311cfff6937161d6b03a86469d6428a4f38dc8860025c7",
+   "source": "4aa0bab48bcc358af23c91a8c4ba1f1b2b976ba0e70e5fc36abf164b5ae6112f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2024",
+     "quote": "Milky Way ARCHIVE CONTENT 21 MAR. 2024 publication date ESA’s Gaia space telescope"
+    },
+    {
+     "in": "12 billion",
+     "quote": "that formed and wove together over 12 billion years ago. The two streams, named"
+    },
+    {
+     "in": "10 million",
+     "quote": "stream contains the mass of about 10 million Suns, with stars of 12 to"
+    },
+    {
+     "in": "two",
+     "quote": "over 12 billion years ago. The two streams, named Shakti and Shiva, helped"
+    }
+   ]
+  },
+  "lf-space-0049": {
+   "text": "c3f9dd942e32ff93d9098cf309759868bebd3e0330b8e3bbea319fb4ea5f93e3",
+   "revision": "1388678919",
+   "article": "4933f569089ccad86bc74cced8071708927f7df6612982dcaf16856e8b1b22c5",
+   "source": "a51df87361e23641051c98127fdadcb0221a8ba61b5bea549e9724ff93c7687d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "six",
+     "quote": "side. The group had less than six weeks to come up with a"
+    }
+   ]
+  },
+  "lf-space-0050": {
+   "text": "5f72928535d7f143199b28c1749f0bf04d1292ff4bc3d532b6080486f098c3af",
+   "revision": "1390692397",
+   "article": "85d252b9ec6db1040334b46f13836ad21fb0b1063f30334629cf00defb0969ff",
+   "source": "62e3534157fe08ab784974106edcbdf21a07430ea333a73e531336737b26024d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "14",
+     "quote": "of scientists, engineers, and technicians from 14 countries, 29 U.S. states, and Washington,"
+    },
+    {
+     "in": "258",
+     "quote": "test, and integrate Webb. In total, 258 distinct companies, agencies, and universities participated"
+    },
+    {
+     "in": "142",
+     "quote": "companies, agencies, and universities participated – 142 from the United States, 104 from"
+    },
+    {
+     "in": "12",
+     "quote": "104 from 12 European nations, and 12 from Canada. “The Webb international partnerships"
+    },
+    {
+     "in": "104",
+     "quote": "– 142 from the United States, 104 from 12 European nations, and 12"
+    },
+    {
+     "in": "12",
+     "quote": "104 from 12 European nations, and 12 from Canada. “The Webb international partnerships"
+    }
+   ]
+  }
+ }
+}

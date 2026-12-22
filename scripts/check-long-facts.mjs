@@ -14,6 +14,11 @@
      article    no run of 8 words or more shared with the article's text
                 at its revision (.cache/long-facts/, fetched once by
                 import-long-facts.mjs --fetch)
+     evidence   each fact has its record in
+                scripts/lib/long-facts/evidence/<batch>.json, which stands
+                in for the pages on a machine that has not fetched them,
+                and which must be exactly what the pages give where they
+                are fetched (scripts/lib/long-facts-rules.mjs)
      duplicate  shares no more than 30% of its 4-word runs with another
                 long fact or with any of the short facts
      numbers    every number is in the cited source's page, as written
@@ -53,6 +58,9 @@ import { plainKey, baseLetter } from "../src/assets/js/engine/plain-keys.js";
 import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
 import { problems } from "./lib/voice-rules.mjs";
 import { STALE } from "./lib/stale-words.mjs";
+import { words, runs, numbers, numberFound, evidenceOf, evidenceFaults, evidenceFile, readEvidence } from "./lib/long-facts-rules.mjs";
+
+export { numbers, numberFound };
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -60,56 +68,20 @@ const some = (list) => list.slice(0, 3).join(", ") + (list.length > 3 ? ` (+${li
 
 /* ── the rules ─────────────────────────────────────────────────────── */
 
-const words = (t) => String(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-const runs = (ws, n) => { const out = new Set(); for (let i = 0; i + n <= ws.length; i++) out.add(ws.slice(i, i + n).join(" ")); return out; };
-
 export const sentenceCount = (t) => t.replace(/\b(?:[A-Z]\.){1,3}|\b(?:Mr|Mrs|Dr|St|Mt|vs)\./g, "x").split(/(?<=[.!?])["”’)]*\s+(?=[A-Z"“])/).length;
-
-const SMALL = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };
-const TENS = "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety";
-const ONES = "one|two|three|four|five|six|seven|eight|nine";
-const WORD_NUM = new RegExp(`\\b(?:(${TENS})[- ](${ONES})|${Object.keys(SMALL).join("|")})\\b`, "gi");
-const DIGIT_NUM = /(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?:\s+(thousand|million|billion|trillion))?(?:\s*(km|kilomet(?:er|re)s?|miles?|mi|°\s?[CF]|degrees\s+(?:Celsius|Fahrenheit)))?(?![A-Za-z\d])/gi;
-const SCALE = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 };
-const unitOf = (u) => {
-  if (!u) return "";
-  const l = u.toLowerCase();
-  return /^(km|kilomet)/.test(l) ? "km" : /^mi/.test(l) ? "mi" : /celsius|c$/.test(l) ? "C" : "F";
-};
-
-/* Every number in a text, as { v: value, unit: "" | "km" | "mi" | "C" | "F" }.
-   For a fact, "one" is not counted; for a source it is. */
-export function numbers(text, { keepOne = false } = {}) {
-  const out = [];
-  for (const m of String(text).matchAll(DIGIT_NUM)) {
-    const v = Number(m[1].replace(/,/g, "") + (m[2] || "")) * (m[3] ? SCALE[m[3].toLowerCase()] : 1);
-    out.push({ v, unit: unitOf(m[4]) });
-  }
-  for (const m of String(text).matchAll(WORD_NUM)) {
-    const w = m[0].toLowerCase();
-    if (w === "one" && !keepOne) continue;
-    out.push({ v: m[1] ? SMALL[m[1].toLowerCase()] + SMALL[m[2].toLowerCase()] : SMALL[w], unit: "" });
-  }
-  return out;
-}
-
-export function numberFound(n, have) {
-  const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
-  return have.some((s) =>
-    same(s.v, n.v)
-    || (n.unit === "mi" && s.unit === "km" && Math.abs(s.v * 0.621371 - n.v) <= 0.03 * n.v)
-    || (n.unit === "km" && s.unit === "mi" && Math.abs(s.v * 1.609344 - n.v) <= 0.03 * n.v)
-    || (n.unit === "F" && s.unit === "C" && Math.abs(s.v * 9 / 5 + 32 - n.v) <= 1)
-    || (n.unit === "C" && s.unit === "F" && Math.abs((s.v - 32) * 5 / 9 - n.v) <= 1));
-}
 
 const REQUIRED = ["id", "topic", "band", "text", "article", "source", "checked"];
 
 /* The faults of one fact: a list of rule names, empty when it is sound.
    ctx = { article, source (their text, or null when not fetched),
+           evidence (the fact's committed record, or null when there is
+           none; left out, as in the fixtures, it is not compared),
            others: [{ id, text }] the other long facts and the short ones }.
-   "evidence" is a fault of its own: a fact whose pages are not in the
-   cache cannot be checked, and is not sound. */
+   With the pages, the rules read them, and the record must be exactly
+   what they give. Without them, the record stands in for them
+   (scripts/lib/long-facts-rules.mjs). "evidence" is a fault of its own:
+   a fact with neither its pages nor a sound record cannot be checked,
+   and is not sound. */
 export function faults(f, ctx) {
   const out = [];
   const bad = (rule) => { if (!out.includes(rule)) out.push(rule); };
@@ -134,13 +106,15 @@ export function faults(f, ctx) {
   if (!typedOk(typeset) || [...typeset].some((ch) => !/^[\x20-\x7E]$/.test(baseLetter(plainKey(ch))))) bad("typeable");
   if (STALE.test(t) && !(Number.isInteger(f.year) && t.includes(String(f.year)))) bad("stale");
   if (f.year != null && !t.includes(String(f.year))) bad("stale");
-  if (ctx.article == null || ctx.source == null) { bad("evidence"); }
-  else {
+  if (ctx.article != null && ctx.source != null) {
     const mine = runs(words(t), 8), theirs = runs(words(ctx.article), 8);
     if ([...mine].some((r) => theirs.has(r))) bad("article");
     const have = numbers(ctx.source, { keepOne: true });
     if (numbers(t).some((x) => !numberFound(x, have))) bad("numbers");
-  }
+    if (ctx.evidence !== undefined && JSON.stringify(ctx.evidence) !== JSON.stringify(evidenceOf(f, ctx.article, ctx.source))) bad("evidence");
+  } else if (ctx.evidence) {
+    for (const rule of evidenceFaults(f, ctx.evidence)) bad(rule);
+  } else bad("evidence");
   const g = runs(words(t), 4);
   if (g.size) for (const o of ctx.others || []) {
     if (o.id === f.id) continue;
@@ -196,6 +170,17 @@ console.log("\n## A. The rules, on fixtures (made up; never built)");
   chk(!faults(fixture({ text: FIX_TEXT.replace("140 steps", "twenty-five steps") }), { ...FIX_CTX, source: FIX_SOURCE + " There are 25 landings." }).includes("numbers"), "numbers: a word is found as digits");
   chk(!faults(fixture({ text: FIX_TEXT.replace("grew warm near the lamp in summer", "reached 88 degrees Fahrenheit near the lamp") }), FIX_CTX).includes("numbers"), "numbers: 88 degrees Fahrenheit is found as 31 Celsius");
   rule("evidence (nothing fetched)", fixture(), { ...FIX_CTX, article: null }, "evidence");
+  const REC = evidenceOf(fixture(), FIX_ARTICLE, FIX_SOURCE);
+  const OFF = { ...FIX_CTX, article: null, source: null };
+  chk(faults(fixture(), { ...OFF, evidence: REC }).length === 0, "evidence: the record stands in for pages not fetched", faults(fixture(), { ...OFF, evidence: REC }).join(", "));
+  chk(REC.numbers.every((x) => typeof x.quote === "string" && x.quote.split(" ").length <= 16), "evidence: each number keeps a few words of the source", REC.numbers.map((x) => x.quote).join(" | "));
+  rule("evidence (nothing fetched and no record)", fixture(), { ...OFF, evidence: null }, "evidence");
+  rule("evidence (the text changed after the record)", fixture({ text: FIX_TEXT.replace("small museum", "little museum") }), { ...OFF, evidence: REC }, "evidence");
+  rule("evidence (another revision)", fixture({ article: { title: "FIXTURE", revision: "2" } }), { ...OFF, evidence: REC }, "evidence");
+  rule("evidence (a record unlike the pages)", fixture(), { ...FIX_CTX, evidence: { ...REC, source: "0".repeat(64) } }, "evidence");
+  rule("article (by the record: 8 words shared)", fixture(), { ...OFF, evidence: { ...REC, shared8: 1 } }, "article");
+  rule("numbers (by the record: a number with no quote)", fixture(), { ...OFF, evidence: { ...REC, numbers: REC.numbers.slice(1) } }, "numbers");
+  rule("numbers (by the record: a quote without the number)", fixture(), { ...OFF, evidence: { ...REC, numbers: REC.numbers.map((x, i) => (i ? x : { ...x, quote: "the lamp was lit" })) } }, "numbers");
 }
 
 /* ── the real batches ──────────────────────────────────────────────── */
@@ -220,12 +205,18 @@ if (!names.length) {
     chk(Array.isArray(facts) && facts.length > 0, `${b}: a list of facts`, `${facts.length}`);
     const others = (f) => [...all.filter((x) => x.f.id !== f.id).map((x) => ({ id: x.f.id, text: x.f.text })), ...shortFacts];
     const bad = [];
+    const rec = readEvidence(b);
+    chk(!!rec && rec.batch === b && Object.keys(rec.facts || {}).join(" ") === facts.map((f) => f.id).join(" "), `${b}: its record holds every fact, in order`, evidenceFile(b));
+    let fetched = 0;
     for (const f of facts) {
-      const ctx = { article: read(cacheFile(b, f.id, "article")), source: read(cacheFile(b, f.id, "source")), others: others(f) };
+      const ctx = { article: read(cacheFile(b, f.id, "article")), source: read(cacheFile(b, f.id, "source")), evidence: (rec && rec.facts && rec.facts[f.id]) || null, others: others(f) };
+      if (ctx.article != null && ctx.source != null) fetched++;
       const w = faults(f, ctx);
       if (w.length) bad.push(`${f.id} (${w.join(" ")})`);
     }
     chk(bad.length === 0, `${b}: every fact keeps every rule`, some(bad));
+    if (fetched === facts.length) console.log(`  (${b}: checked against the fetched pages, and the record matches them)`);
+    else console.log(`  (${b}: ${facts.length - fetched} of ${facts.length} facts checked against the committed record alone, since their pages are not fetched here; the comparison with the pages was skipped. To make it too: node scripts/import-long-facts.mjs --fetch)`);
     const so = signOff(b);
     console.log(`  ${so.ok ? "(signed off " + so.day + ")" : "(not built: " + so.why + ")"}`);
   }
