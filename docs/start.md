@@ -32,7 +32,7 @@ This page takes you from nothing to a pull request. It assumes you know Git and 
    npm test
    ```
 
-   That runs the gates a first change most often needs, in Node alone: `licenses`, `public-clean`, `voice`, `changelog` and `anchors`. They read the built site in `_site` too, so build first (`GT_SMALL=1 npm run build`). If your change is to a page's behavior or layout, also run the gates for the files you changed, which open the site in a browser:
+   That runs the gates a first change most often needs, in Node alone: `licenses`, `lockfile`, `rules`, `accounts-api`, `public-clean`, `voice`, `changelog` and `anchors`. They read the built site in `_site` too, so build first (`GT_SMALL=1 npm run build`). If your change is to a page's behavior or layout, also run the gates for the files you changed, which open the site in a browser:
 
    ```sh
    npx playwright install chromium     # once
@@ -43,7 +43,7 @@ This page takes you from nothing to a pull request. It assumes you know Git and 
 
 5. **Say what a visitor would notice.** If a visitor would notice your change, write one or two lines for What's new in the pull request form, each starting `New:`, `Better:` or `Fixed:`. Do not add a file or a release number; the maintainer does that at merge.
 
-6. **Open the pull request.** Fill in its form, with the gates you ran and what they said. The maintainer runs the checks again before merging.
+6. **Open the pull request.** Fill in its form. The checks run by themselves.
 
 ## A lighter clone
 
@@ -56,11 +56,12 @@ git sparse-checkout set --no-cone '/*' '!/src/data/books/*' '!/src/data/eb1911/a
   '/src/data/books/pride-and-prejudice.json' '/src/data/books/frankenstein.json' '/src/data/books/dracula.json' \
   '/src/data/books/a-christmas-carol.json' '/src/data/books/treasure-island.json' '/src/data/books/the-time-machine.json' \
   '/src/data/books/peter-pan.json' '/src/data/books/heart-of-darkness.json' '/src/data/books/hamlet.json' \
-  '/src/data/books/romeo-and-juliet.json' '/src/data/books/the-call-of-cthulhu.json' '/src/data/books/a-modest-proposal.json'
+  '/src/data/books/romeo-and-juliet.json' '/src/data/books/the-call-of-cthulhu.json' '/src/data/books/a-modest-proposal.json' \
+  '/src/data/books/alice-in-wonderland.json'
 git checkout main
 ```
 
-The books are the twelve `lib/small.js` names. Git fetches a file's history only when a command needs it. In this checkout only the small build works; for a full build, `git sparse-checkout disable` brings every file back. `--filter=blob:limit=1m` alone saves only the history, since the checkout still downloads every current file.
+The books are the twelve `lib/small.js` names and the site's book this season (`src/assets/js/engine/site-book-season.js`), which changes every few months: if the build says that book is not in the library, add its file the same way. Git fetches a file's history only when a command needs it. In this checkout only the small build works; for a full build, `git sparse-checkout disable` brings every file back. `--filter=blob:limit=1m` alone saves only the history, since the checkout still downloads every current file.
 
 ## Seeing a build
 

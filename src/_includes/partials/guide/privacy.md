@@ -8,9 +8,12 @@ This is the short version of what the site keeps, what it counts and what leaves
 
 ### What the site counts
 
-The one thing running in the background is analytics: the pages you open and, for each run, what kind it was and how it went, such as your speed and accuracy, with no personal data and nothing you typed. The site counts page views with Umami, cookieless and without personal data, and it does not follow you from site to site. It also counts each run: its kind, your speed and accuracy, and a few brackets, such as how many runs you have done.
+{% if site.umami.enabled %}The one thing running in the background is analytics: the pages you open and, for each run, what kind it was and how it went, such as your speed and accuracy, with no personal data and nothing you typed. The site counts page views with Umami, cookieless and without personal data, and it does not follow you from site to site. It also counts each run: its kind, your speed and accuracy, and a few brackets, such as how many runs you have done.
 
 [Count my visits](/settings/profile-and-data/#pref-countVisits), in Settings under Privacy, turns the counting off for your device. Then the page does not load Umami at all. Wikipedia searches and article names never reach the analytics, and the page that opens a shared run loads none.
+{% else %}
+This copy of the site runs no analytics. It counts no visits and reports nothing about them to anyone.
+{% endif %}
 
 ### Cookies and accounts
 
@@ -22,7 +25,9 @@ An article you look up is asked of Wikipedia by this site, without saying who as
 
 ### Turning things off
 
+{% if site.umami.enabled or site.accounts.enabled %}
 - [Count my visits](/settings/profile-and-data/#pref-countVisits) turns off the counting.
+{% endif %}
 - [Recent searches](/settings/accessibility/#pref-recentSearches) stops Search from keeping the last results you opened.
 - [Delete everything](/guide/delete-everything/) clears what this browser keeps, and [Backups](/guide/backups/) saves a copy first.
 {% if site.accounts.enabled %}- Every part of your account that shows you to others starts on, and each has its own switch. The privacy page lists them under Your data, your call.

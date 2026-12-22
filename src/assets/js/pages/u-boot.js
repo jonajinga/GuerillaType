@@ -70,7 +70,7 @@ const BOARDS = [
   { board: "time-60", key: "time:60" },
   { board: "words-50", key: "words:50" },
 ];
-const BADGE_NAMES = { "early-adopter": "Early adopter" };
+const BADGE_NAMES = { "early-adopter": "Early adopter", "contributor": "Contributor" };
 
 function handleFromPath() {
   const m = /^\/u\/([^/]+)\/?$/.exec(location.pathname);

@@ -258,7 +258,7 @@ export async function makeRunVideo({ url, onProgress } = {}) {
     ctx.textAlign = "left";
     ctx.fillText(label, PAD, SIZE - 64);
     ctx.textAlign = "right";
-    ctx.fillText("guerillatype.com", SIZE - PAD, SIZE - 64);
+    ctx.fillText(typeof location !== "undefined" && location.host ? location.host : "guerillatype.com", SIZE - PAD, SIZE - 64);
     ctx.textAlign = "left";
   }
 

@@ -3,12 +3,11 @@
    Each reads the repository; voice, anchors, changelog and public-clean
    also read the built site in _site when there is one, so build first
    for the whole check. The gates that open a browser are not here:
-   npm run release-check -- --changed runs those (CONTRIBUTING.md,
-   "Checks"). */
+   npm run release-check -- --changed runs those (docs/gates.md). */
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 
-const GATES = ["licenses", "public-clean", "voice", "changelog", "anchors"];
+const GATES = ["licenses", "lockfile", "rules", "accounts-api", "public-clean", "voice", "changelog", "anchors"];
 if (!existsSync("_site")) console.log("test: no _site yet, so the gates read the repository only. Build first (GT_SMALL=1 npm run build) to check the built pages too.\n");
 const failed = [];
 for (const g of GATES) {

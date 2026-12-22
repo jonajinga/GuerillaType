@@ -29,6 +29,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import * as online from "../lib/online/count.js";
+import { TEST_UMAMI_ID } from "./lib/test-identity.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = process.env.BASE_URL ? process.env.BASE_URL.replace(/\/$/, "") : "";
@@ -42,6 +43,10 @@ function chk(ok, label, detail = "") {
 /* ---------------------------------------------------------------- A */
 console.log("A. The Function");
 const KEY = "test-key-not-real";
+/* The Function names no site of its own: the id comes from its
+   environment (UMAMI_WEBSITE_ID), so every handler here is given the
+   test one (scripts/lib/test-identity.mjs). */
+const handlerOf = (o) => online.makeHandler({ websiteId: TEST_UMAMI_ID, ...o });
 const visitorReq = (method = "GET") => new Request("https://guerillatype.com/api/online", {
   method,
   headers: { cookie: "gt=secret", "user-agent": "Visitor/1.0", "cf-connecting-ip": "203.0.113.9", referer: "https://guerillatype.com/" },
@@ -72,7 +77,7 @@ const later = (p) => pending.push(p);
 
 {
   const f = upstream([{ visitors: 12 }]);
-  const h = online.makeHandler({ fetch: f, key: "" });
+  const h = handlerOf({ fetch: f, key: "" });
   const res = await h(visitorReq());
   chk(res.status === 200 && (await body(res)) === null && f.calls.length === 0, "no key: { online: null }, and Umami is not asked");
 }
@@ -80,11 +85,11 @@ const later = (p) => pending.push(p);
   let t = 1_000_000;
   const f = upstream([{ visitors: 12 }]);
   const cache = memoryCache();
-  const h = online.makeHandler({ fetch: f, key: KEY, cache, waitUntil: later, now: () => t, state: online.makeState() });
+  const h = handlerOf({ fetch: f, key: KEY, cache, waitUntil: later, now: () => t, state: online.makeState() });
   const res = await h(visitorReq());
   const text = await res.clone().text();
   chk((await body(res)) === 12, "with a key: Umami's count", text);
-  chk(f.calls.length === 1 && f.calls[0].url === `https://api.umami.is/v1/websites/${online.WEBSITE_ID}/active`, "asks Umami's active-visitors endpoint for this site", f.calls[0] && f.calls[0].url);
+  chk(f.calls.length === 1 && f.calls[0].url === `https://api.umami.is/v1/websites/${TEST_UMAMI_ID}/active`, "asks Umami's active-visitors endpoint for this site", f.calls[0] && f.calls[0].url);
   const sent = f.calls[0] ? Object.keys(f.calls[0].init.headers).map((k) => k.toLowerCase()).sort() : [];
   chk(JSON.stringify(sent) === JSON.stringify(["accept", "x-umami-api-key"]) && f.calls[0].init.headers["x-umami-api-key"] === KEY, "sends the key and nothing from the visitor's request", sent.join(" "));
   const heads = [...res.headers].map(([k, v]) => k + ":" + v).join(" ");
@@ -95,7 +100,7 @@ const later = (p) => pending.push(p);
   t += 30_000;
   await h(visitorReq());
   chk(f.calls.length === 1, "asked again within a minute: Umami is not asked");
-  const h2 = online.makeHandler({ fetch: f, key: KEY, cache, waitUntil: later, now: () => t, state: online.makeState() });
+  const h2 = handlerOf({ fetch: f, key: KEY, cache, waitUntil: later, now: () => t, state: online.makeState() });
   const r2 = await h2(visitorReq());
   chk((await body(r2)) === 12 && f.calls.length === 1, "another instance takes the count from the cache");
 }
@@ -103,7 +108,7 @@ const later = (p) => pending.push(p);
   let t = 5_000_000;
   const f = upstream([{ visitors: 9 }, 500, 500]);
   const st = online.makeState();
-  const h = online.makeHandler({ fetch: f, key: KEY, now: () => t, state: st });
+  const h = handlerOf({ fetch: f, key: KEY, now: () => t, state: st });
   await h(visitorReq());
   t += 2 * 60_000;
   const r1 = await h(visitorReq());
@@ -112,20 +117,34 @@ const later = (p) => pending.push(p);
   const r2 = await h(visitorReq());
   chk((await body(r2)) === null, "Umami fails for over five minutes: null, never a made-up count");
   const f3 = upstream([new Error("offline")]);
-  const r3 = await online.makeHandler({ fetch: f3, key: KEY, state: online.makeState() })(visitorReq());
+  const r3 = await handlerOf({ fetch: f3, key: KEY, state: online.makeState() })(visitorReq());
   chk((await body(r3)) === null, "Umami unreachable and no count before: null");
 }
 {
   const shapes = [[{ visitors: 7 }, 7], [{ x: 3 }, 3], [[{ x: 4 }], 4], [{ visitors: 0 }, 0], [{ visitors: -1 }, null], [{ visitors: "lots" }, null], [{ visitors: 2.5 }, null], [{}, null], [null, null], ["12", null]];
   const bad = shapes.filter(([b, want]) => online.readCount(b) !== want);
   chk(bad.length === 0, "reads { visitors }, { x } and [{ x }], and nothing else, as a count", JSON.stringify(bad));
-  const r = await online.makeHandler({ fetch: upstream([{ visitors: 1 }]), key: KEY })(visitorReq("POST"));
+  const r = await handlerOf({ fetch: upstream([{ visitors: 1 }]), key: KEY })(visitorReq("POST"));
   chk(r.status === 405, "GET and HEAD only");
 }
 {
-  const site = (await import(pathToFileURL(join(ROOT, "src", "_data", "site.js")).href)).default;
-  const s = typeof site === "function" ? await site() : site;
-  chk(s.umami && s.umami.websiteId === online.WEBSITE_ID, "the website id is the tracker's (src/_data/site.js)");
+  const siteUrl = pathToFileURL(join(ROOT, "src", "_data", "site.js")).href;
+  /* The tracker's id is the build's (GT_UMAMI_ID); the Function's is
+     UMAMI_WEBSITE_ID on the Pages project, the same id. A build given
+     none has no tracker, and the Function with no id asks Umami nothing. */
+  const was = process.env.GT_UMAMI_ID;
+  process.env.GT_UMAMI_ID = TEST_UMAMI_ID;
+  const s = (await import(`${siteUrl}?with-id`)).default;
+  delete process.env.GT_UMAMI_ID;
+  const plain = (await import(`${siteUrl}?plain`)).default;
+  if (was !== undefined) process.env.GT_UMAMI_ID = was;
+  chk(s.umami && s.umami.enabled === true && s.umami.websiteId === TEST_UMAMI_ID, "the tracker's website id is the build's (GT_UMAMI_ID)");
+  chk(plain.umami && plain.umami.enabled === false && plain.umami.websiteId === "", "a build given no id has no tracker (src/_data/site.js)");
+  {
+    const f = upstream([{ visitors: 12 }]);
+    const r = await online.makeHandler({ fetch: f, key: KEY })(visitorReq());
+    chk(f.calls.length === 0 && (await body(r)) === null, "with a key but no website id, nothing is asked and the count is null");
+  }
   chk(s.online && Number.isInteger(s.online.min) && s.online.min >= 1, "the threshold lives in site.online.min", s.online && s.online.min);
   const routes = JSON.parse(readFileSync(join(ROOT, "src", "_routes.json"), "utf8"));
   chk(routes.include.includes("/api/online"), "src/_routes.json sends /api/online to the Function");
@@ -134,6 +153,7 @@ const later = (p) => pending.push(p);
   const fn = readFileSync(join(ROOT, "functions", "api", "online.js"), "utf8");
   const lib = readFileSync(join(ROOT, "lib", "online", "count.js"), "utf8");
   chk(/env\.UMAMI_API_KEY/.test(fn), "the key comes from the UMAMI_API_KEY secret");
+  chk(/env\.UMAMI_WEBSITE_ID/.test(fn), "the website id comes from UMAMI_WEBSITE_ID, not from the code");
   chk(!/console\./.test(fn + lib), "no console call, so no log");
 }
 

@@ -12,7 +12,7 @@
 
    Node only, on the source and the built site (_site):
      A. The shape (D.1 A, then 190): Write a post as a button, then the
-        places (Today, Messages, Chat, Board, Planner, Keyboards, Test coins, Stats), the list and the
+        places (Today, Messages, Chat, Board, Planner, Keyboards, Test coins, Badges, Stats), the list and the
         open item, the places as quiet rows; the lists'
         filters and sort are segmented switches on one line (.seg,
         role="group"); the figures of Stats and of a post are tiles
@@ -158,12 +158,12 @@ console.log("## A. The shape (D.1 A)");
   const [pl, li, it] = ["desk-places", "desk-list-pane", "desk-item-pane"].map(byId);
   chk(!!pl && !!li && !!it && pl.index < li.index && li.index < it.index, "the places, the list and the open item, in that order");
   const placeNames = within(pl).filter((t) => hasClass(t, "desk-place")).map((t) => text(inner(t)));
-  chk(placeNames.join(" ") === "Today Messages Chat Board Planner Keyboards Test coins Stats", "the places are Today, Messages, Chat, Board, Planner, Keyboards, Test coins and Stats, in that order (releases 190 and 307)", placeNames.join(" "));
+  chk(placeNames.join(" ") === "Today Messages Chat Board Planner Keyboards Test coins Badges Stats", "the places are Today, Messages, Chat, Board, Planner, Keyboards, Test coins, Badges and Stats, in that order (releases 190 and 307, and the Contributor badge)", placeNames.join(" "));
   const write = byId("desk-write");
   chk(!!write && write.name === "a" && write.attrs.href === "#new" && hasClass(write, "btn") && text(inner(write)) === "Write a post" && !within(pl).some((t) => hasClass(t, "desk-place") && t.attrs["data-place"] === "new") && write.index < within(pl).find((t) => hasClass(t, "desk-place")).index,
     "Write a post is a button above the places, not a place (release 190)");
   const pick = byId("desk-placepick");
-  chk(!!pick && pick.name === "button" && pick.attrs["data-opens"] === "desk-places-sheet" && !!byId("desk-places-sheet") && within(byId("desk-places-sheet")).filter((t) => t.attrs["data-sheet-place"]).map((t) => t.attrs["data-sheet-place"]).join() === "today,messages,chat,board,planner,keyboards,testcoins,stats",
+  chk(!!pick && pick.name === "button" && pick.attrs["data-opens"] === "desk-places-sheet" && !!byId("desk-places-sheet") && within(byId("desk-places-sheet")).filter((t) => t.attrs["data-sheet-place"]).map((t) => t.attrs["data-sheet-place"]).join() === "today,messages,chat,board,planner,keyboards,testcoins,badges,stats",
     "on a phone the places are one button that opens a list, Today first (no chips)");
   for (const id of ["desk-status-chips", "desk-board-sort", "desk-board-show"]) {
     const t = byId(id);
@@ -178,7 +178,7 @@ console.log("## A. The shape (D.1 A)");
   const head = TAGS.find((t) => !t.close && t.name === "header" && hasClass(t, "ap-title"));
   chk(!!head && within(head).some((t) => t.name === "h1" && t.attrs.id === "desk-title"), "the large title holds Desk (ap-title)");
   const placeRows = within(pl).filter((t) => hasClass(t, "desk-place"));
-  chk(hasClass(byId("desk-places").parent || within(pl).find((t) => hasClass(t, "desk-places__list")), "glist") && placeRows.length === 8 && placeRows.every((t) => hasClass(t, "glist__row")), "the places are quiet rows (glist)", placeRows.length);
+  chk(hasClass(byId("desk-places").parent || within(pl).find((t) => hasClass(t, "desk-places__list")), "glist") && placeRows.length === 9 && placeRows.every((t) => hasClass(t, "glist__row")), "the places are quiet rows (glist)", placeRows.length);
   {
     const t = byId("desk-figures");
     const tiles = within(t).filter((x) => hasClass(x, "ap-tile"));
@@ -757,7 +757,7 @@ try {
       await t.click("#desk-placepick");
       await t.waitForSelector("#desk-places-sheet[open]", { timeout: 5000 });
       const sheet = await t.$$eval("#desk-places-sheet a.glist__row", (as) => as.map((a) => [...a.querySelectorAll("span")].map((x) => x.textContent.trim()).filter(Boolean).join(" ")));
-      chk(sheet.join("|") === "Today 6|Messages 1 new|Chat|Board 3|Planner 3|Keyboards|Test coins|Stats", `${w}: the list holds Today first, then the others, each with its count`, sheet.join("|"));
+      chk(sheet.join("|") === "Today 6|Messages 1 new|Chat|Board 3|Planner 3|Keyboards|Test coins|Badges|Stats", `${w}: the list holds Today first, then the others, each with its count`, sheet.join("|"));
       await t.click('#desk-places-sheet a[data-sheet-place="messages"]');
       await t.waitForFunction(() => location.hash === "#messages" && document.getElementById("desk-placepick-name").textContent === "Messages" && !document.getElementById("desk-places-sheet").open, null, { timeout: 5000 }).catch(() => {});
       /* Sheets close with a short animation since Motion (release 442). */

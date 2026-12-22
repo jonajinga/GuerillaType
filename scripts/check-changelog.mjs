@@ -105,8 +105,11 @@ const WAITING = [268];
    page, never linked. 478 is the race room, L1 of live races (plans/
    duels-and-live-races.md, B19): in the account service and switched
    off, so a visitor sees nothing, and its entry in CHANGELOG.md says so;
-   the first release a visitor sees of it (L2, release 479) has the entry. */
-const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478, 585, 587];
+   the first release a visitor sees of it (L2, release 479) has the entry.
+   607 takes the live site's identity from the build's settings, and 608
+   the thresholds of suspicion from the account service's
+   (plans/open-source.md): the live site reads as before. */
+const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478, 585, 587, 607, 608];
 
 /* Numbers that were never used. None at present: every placeholder is
    renumbered at ship (git log, "Renumber at ship"). */

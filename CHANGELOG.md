@@ -18,6 +18,32 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 609: a badge for contributors (2026-12-22)
+
+- The owner's answer to question 7 of plans/open-source.md: a person who helps build the site gets a Contributor badge on their account, given by the owner from the desk to their generated handle. It marks help with the work, never a gift of money.
+- Migration 0108 adds given_badges (user, badge, given at, given by), removed with the account by ON DELETE CASCADE. GET, POST and DELETE /desk/badges, owner only, give and take back a badge by handle; only "contributor" is given by hand, and Early adopter stays worked out from the account's date. /me/badges and /u/:handle list it with its date; the public page names it. The desk gains a Badges place, on the pattern of Test coins. The privacy page says what the badge shows, inside What is stored, in the build with accounts. What's new: src/changelog/release-609.md, order 637, accounts only.
+- badges.test.ts covers give, list, take back, a refused non-owner, an unknown badge or handle, the profile, and the table emptied with the account.
+
+## Release 608: the thresholds of suspicion become settings (2026-12-22)
+
+- No What's new entry: nothing changes until a setting is given another value. The account service reads each number that sets off suspicion in a ranked run or a game round from a JUDGE_ setting (workers/api/src/judge.ts), with today's value as the default when it is unset or not valid (plans/open-source.md, question 8). The judging stays public, and the rules a player must know stay in the code.
+
+## Release 607: a plain build is no one's site (2026-12-22)
+
+- No What's new entry: the live site reads as before. The site's identity (its analytics, the owner's handle, the account service and the gift address) comes from the build's settings alone, each empty unless given (plans/open-source.md, OS6; docs/your-own-copy.md). A plain build reports to no one and claims to be no one.
+- Every sentence stays true without them: the words about counting show only with the analytics on, and a copy with no account service says that it has no contact form. New gates: check-identity, and check-rules, which keeps docs/rules.md and CLAUDE.md's list the same.
+
+## Release 606: the Scrabble trainer, from public-domain lists (2026-12-22)
+
+- The coordinating session's answer of December 21, 2026 (plans/open-source.md, OS3): rebuild the Scrabble trainer rather than record it. A word stays only if it is in ENABLE (public domain) or among the headwords of Webster's 1913 (public domain): 1,720 from ENABLE and 4 from Webster's (mam, puh, ren, soc), 1,724 in all. 38 words in neither went (qi, za, email, vid and the like), and 31 repeated entries. The list's rights line, THIRD-PARTY-NOTICES.md and notes/wordlist-sources.md say so; check-word-lists no longer pins the list as one that repeats. What's new: src/changelog/release-606.md, order 634.
+- en-advanced is recorded as the project's own selection, every word of it in ENABLE; duplexer, a build-time package with no license in the lockfile, is recorded as MIT from its LICENCE file.
+
+## Release 605: the name, free to use (2026-12-22)
+
+- The owner's answers of December 21, 2026 to questions 1 and 2 of plans/open-source.md: no trademark claim on the name, with a request (not a condition) that a public copy say it is not the site at guerillatype.com; and the promise of no patent. CC0 waives copyright alone (its section 4a), so the dedication of release 581 did not yet say this. The words are on /license/ and in LICENSES.md, which also says which folders hold work under which license, since GitHub's one label reads CC0 for all of it, and that the texts' public domain is the United States'.
+- /license/: the paragraph after the dedication now points to Third-party assets instead of listing a dozen of them again, which keeps the page no longer than before with the new paragraph. /terms/ no longer says only the "own words" are in the public domain. /privacy/ gains one line in Export, import, and delete (closed by default, so the page is no taller): the code is public, so anyone can read what it does with your data. The terms' paragraph on the license is shorter than before, since the page sits at its calm ceiling on a phone.
+- LICENSES.md and the gate check-licenses (`npm run licenses`, node only) went ahead of this release, unnumbered, with the files contributors read: every package in both lockfiles carries a license on an allowed list, with GPL and AGPL refused; every folder under src/assets/vendor/ has its license file; every word list from a ShareAlike source (wordfreq, FrequencyWords, Wikipedia, English every word, and the chain and ladder lists) says CC BY-SA 4.0 in its own file; every recorded sound and every picture in the data carries its credit. duplexer, a build-time package whose lockfile entry names no license, is recorded as MIT from its own LICENCE file. release-check picks the gate when those files change.
+
 ## Release 604: the first rated batch of long facts (2026-12-22)
 
 - Plans/rating-and-competition.md, P8, after the owner signed off the trial batch space-1 on December 22, 2026 (notes/long-facts/space-1.md; no fault in the sample of 20). `npm run long-facts` builds its 50 facts into src/data/long-facts/, so /facts/ shows Short and Long in both builds, each long fact with its source named. scripts/build-ranked-facts.mjs writes the frozen file engine/ranked-facts/space-1.js: the 50 facts in id order, each { id, topic, band, text, source: { title, publisher, url } }, the text as the site shows it. It writes only a signed batch and refuses to rewrite a file. Its checksum is pinned in check-rating, section F (first lf-space-0001, last lf-space-0050, sha256 69d3af2ca0e803b13ee3450f7a56226242c87dbca68edc8b358c159c6bf47ca4).

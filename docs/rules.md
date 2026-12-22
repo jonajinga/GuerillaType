@@ -1,0 +1,62 @@
+# The rules, and why
+
+GuerillaType keeps a short list of standing rules. This page gives each one in a sentence, the reason for it, what checks it, and one of two marks:
+
+- **The owner's decision.** It changes only when the site's owner says so. An issue that asks to change one is answered kindly and closed.
+- **Open to a better idea.** How the rule is measured, a gate's number, a word in the glossary: argue for a change in an issue.
+
+The same rules, in the form the maintainer's coding sessions read, are in `CLAUDE.md`, "Rules that never bend". Each rule below names the words it starts with there, and `npm run rules` fails if one file has a rule the other lacks.
+
+## The owner's decisions
+
+**Free for everyone.** Every feature is there for everyone, and nothing is ever bought, unlocked or marked by money. The one exception is a single gift link, shown in one yearly campaign, which buys nothing. *Why:* a typing site should be open to anyone who wants to learn. *Checked by:* `npm run support`, `npm run public-clean`. (CLAUDE.md: "Free, with one gift link")
+
+**Accounts are optional, and lock nothing.** Everything works without signing in, and handles are generated, never typed. *Why:* no one should have to hand over an address to practice, and a generated handle cannot be used to insult or impersonate. *Checked by:* the gates that run in both builds. (CLAUDE.md: "Accounts are optional and lock")
+
+**Everything starts on, and each part can be turned off.** Every feature and notification starts on, including what shows a person to others; each has its own switch, and the privacy page says where. *Why:* a site full of switches that start off is a site nobody finds; a switch that works is the person's control. *Checked by:* the gates of each feature, and the privacy page. (CLAUDE.md: "Every feature and notification starts")
+
+**Write every line yourself.** Never copy code from elsewhere, and never from any GPL or AGPL source; learn from ideas and write fresh. *Why:* the project is in the public domain, and copied code would not be ours to give. *Checked by:* review, and `npm run licenses` for packages. (CLAUDE.md: "Never copy code from other")
+
+**What's new never names Apple.** The design rules the site follows have a working name in the plans, which stays there. *Why:* the site speaks of its own features. *Checked by:* review. (CLAUDE.md: "What's new never names Apple")
+
+**The roadmap and What's new are public; the owner's desk is not.** *Why:* people deserve to see what is coming and what changed; internal figures are not theirs to read. *Checked by:* `npm run changelog`. (CLAUDE.md: "The roadmap and the changelog")
+
+**Every sentence is true in every build.** The site is built with accounts on and with accounts off, and each sentence must be true in both. *Why:* a sentence that is false in one build misleads everyone who sees that build. *Checked by:* every gate that runs in both builds. (CLAUDE.md: "Every sentence on the site")
+
+**A sentence a gate pins changes with the gate.** *Why:* a gate that pins old words fails, and weakening it instead hides the rule it held. *Checked by:* the gates themselves. (CLAUDE.md: "A sentence that a gate")
+
+**Icons are Lucide only, and there is no color emoji.** A drawing that shows something, such as the mascot, is a picture and is allowed. *Why:* one family of icons reads as one site. *Checked by:* review. (CLAUDE.md: "Icons are Lucide only")
+
+**Colors a person chooses read in both themes.** Avatars and the things in a person's quarters may take any color offered, and every color offered must read on light and dark. *Why:* a choice should never make something unreadable. *Checked by:* `art/STANDARD.md`, and the art gates. (CLAUDE.md: "Avatars and quarters items may")
+
+**The beret keeps its red and gold.** *Why:* it is one of the site's unique items. *Checked by:* the shop's gates. (CLAUDE.md: "The beret (release 135) keeps")
+
+**The repository names no person and no business, and does not talk about money.** *Why:* the project is about typing, and a public repository is read by everyone. *Checked by:* `npm run public-clean`, with its terms in `scripts/lib/public-clean-terms.json`. (CLAUDE.md: "The repository is public")
+
+**Keyboards are earned with coins, never money.** A keyboard maker may partner with the site, but its keyboard is bought with the site's coins and is open to everyone, and no partner's name is written into the repository. *Why:* the same rule as above: free, and no talk of money. *Checked by:* review. (CLAUDE.md: "Partner keyboards (owner, 28 November")
+
+**The G board is the one in the gorilla.** A keyboard a person owns sits on their desk and skins the live keyboard; the gorilla always holds the G board. *Why:* it is the one that looks right there. *Checked by:* the art gates. (CLAUDE.md: "Keyboards are owned, not worn")
+
+**Text is never cut off.** No ellipsis or clipping on words a person reads; a long name or label wraps onto another line. Only text a person typed into a field may scroll inside it. *Why:* a word you cannot read is a word the site did not say. *Checked by:* `npm run no-cut`. (CLAUDE.md: "Text is never cut off")
+
+**One way to reach the owner.** The contact form, and live chat while the founder is online. No email address on the site, ever. *Why:* one place to answer keeps the answers kept. *Checked by:* `npm run contact`. (CLAUDE.md: "The contact form and live")
+
+**Everything the project made is in the public domain.** The code, the words, the name and the pictures are CC0; what came from others keeps its license. Speak only to GuerillaType's own features and what they do. *Why:* the owner's wish, and the clearest way to let anyone build on the work. *Checked by:* `npm run licenses`, `npm run public-clean`. (CLAUDE.md: "Open to contributors (owner, December")
+
+**The word filter stops at literature.** It cleans word lists, lessons, drills and games, and never touches public-domain books, quotes, poems or a person's own texts. *Why:* a filter has no business rewriting Dickens or your own words. *Checked by:* `npm run word-filter`. (CLAUDE.md: "The word filter (`src/assets/js/engine/wordfilter.js`)")
+
+**Some things are never public.** The owner's desk, internal figures and the owner's notes stay off the public site and out of the repository. Please do not propose adding them.
+
+## Open to a better idea
+
+**Calm pages.** Each page is measured against a standard (`plans/quiet.md`) and has a ceiling for each measure in `scripts/lib/calm/ceilings/`. A ceiling only goes down. If your change needs a page to grow, say in your pull request what you added and why; the maintainer decides. *Checked by:* `npm run calm`.
+
+**The voice.** Plain words, short sentences, active voice, American spelling, no em or en dashes in the site's own words, and one word for one thing (`plans/copy.md`). The words of the glossary can be argued. *Checked by:* `npm run voice`.
+
+**Ids that people link to are kept.** An id on Settings or a heading in the guide is never lost without an alias. *Checked by:* `npm run anchors`.
+
+**Every change a visitor would notice has a line in What's new.** *Checked by:* `npm run changelog`.
+
+**A browser that used the site keeps working after a release.** *Checked by:* `npm run upgrade`.
+
+**How each gate measures.** A gate that seems wrong can be argued in an issue. A gate is never weakened in a pull request to make that pull request pass.

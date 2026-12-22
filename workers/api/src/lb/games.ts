@@ -6,6 +6,7 @@ import { boardHeaders, cleanPicture, limitClient, limitUser, readJsonObject } fr
 import { postingOff } from "./posting.js";
 import { periodEnd, periodOf, utcDay } from "../../../../src/assets/js/engine/ranked.js";
 import { GAME_BOARDS, GAME_BOARD_IDS, GAME_TICKET_MS, gameBoard, openWindow } from "../../../../src/assets/js/games/game-boards.js";
+import { judgeOf } from "../judge.js";
 import { checkRound } from "../../../../src/assets/js/games/game-check.js";
 import { cipherPool, golfShortPool } from "../../../../src/assets/js/games/pools.js";
 import PROVERBS from "../../../../src/data/proverbs.json";
@@ -203,7 +204,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   const periods = periodsOf(board, t.i);
   const v = checkRound({
     board, seed: t.s, day: t.d, log: body.log, claimed: body.claimed, pools: POOLS,
-    texts: (Array.isArray(body.texts) ? body.texts : null), wallMs: now - t.i,
+    texts: (Array.isArray(body.texts) ? body.texts : null), wallMs: now - t.i, limits: judgeOf(env).game,
   });
   const computed = { score: v.score, ms: v.ms, acc: v.acc };
   if (!v.ok) return json({ accepted: false, reason: v.reason, flags: v.flags, computed, board, period: periods[0] }, request, env);

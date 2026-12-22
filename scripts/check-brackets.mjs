@@ -156,11 +156,11 @@ console.log("\n## B. The account service");
   chk(/firstRound\(shuffled\(members, rand\)\)/.test(br) && /shuffled\(members, rand\)/.test(rl), "seeding and the relay's order are drawn at random (68.1 A, 68.3 A)");
   chk(/body\.handicap === true \? 1 : 0/.test(br), "the handicap is off unless the maker asks for it (68.4 A)");
   const run = rl.slice(rl.indexOf("export async function run"), rl.indexOf("/* POST /relays/:id/leave"));
-  chk(/const \{ ms \} = checkedRun\(r\.board, r\.seed, body\.log, gone, partTexts\(r\)\[cur\.idx\]\)/.test(run) && !/body\.ms|body\.time|claimed/.test(run),
+  chk(/const \{ ms \} = checkedRun\(r\.board, r\.seed, body\.log, gone, partTexts\(r\)\[cur\.idx\], env\)/.test(run) && !/body\.ms|body\.time|claimed/.test(run),
     "a relay's part is replayed against its own slice, and its time is the replay's, never the browser's");
   chk(/totalMs: totalMs\(parts\.filter\(\(p\) => p\.at\)\)/.test(rl), "the relay's time is the sum of the parts typed (the plan's gate)");
   chk(/if \(!cur \|\| cur\.user_id !== user\.id\) throw new HttpError\(409, "not_turn"/.test(run), "only the member whose turn it is types the part open now");
-  chk(/const \{ wpm, acc, correctChars \} = checkedRun\(m\.board, m\.seed, body\.log, gone\)/.test(br), "a bracket's duel is replayed as a duel is");
+  chk(/const \{ wpm, acc, correctChars \} = checkedRun\(m\.board, m\.seed, body\.log, gone, undefined, env\)/.test(br), "a bracket's duel is replayed as a duel is");
   chk(/target \?\? rankedText\(board, seed\)/.test(read("workers/api/src/social/replay.ts")), "the replay takes a part of the text when given one");
   chk(/export async function memberGroup[\s\S]*?throw groupGone\(\)/.test(gg) && (br.match(/memberGroup\(/g) || []).length >= 3 && (rl.match(/memberGroup\(/g) || []).length >= 3, "members only");
   chk(/if \(g\.owner_id !== user\.id\) throw notMaker\(\)/.test(br) && /if \(g\.owner_id !== user\.id\) throw notMaker\(\)/.test(rl), "only the group's maker starts one");

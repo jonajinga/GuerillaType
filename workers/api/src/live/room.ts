@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { hmacSha256, nowIso, sha256Hex, timingSafeEqual } from "../crypto.js";
 import type { Env } from "../env.js";
 import { rankedText } from "../../../../src/assets/js/engine/ranked.js";
-import { FLAG_WPM } from "../../../../src/assets/js/engine/limits.js";
+import { judgeOf } from "../judge.js";
 import { PHRASES } from "../../../../src/assets/js/social/phrases.js";
 import { parseClient } from "../../../../src/assets/js/live/messages.js";
 import { recordResult } from "../social/duel-record.js";
@@ -651,7 +651,7 @@ export class RaceRoom extends DurableObject<Env> {
     /* A position past the end of the text, or faster than the ceiling
        allows (B8), counts against the socket. Ten characters of slack
        cover a burst at the start. */
-    if (i > r.chars || e > r.chars || i > (FLAG_WPM * 5 / 60) * (ms / 1000) + 10) { this.strike(ws, att, "bad_message"); return; }
+    if (i > r.chars || e > r.chars || i > (judgeOf(this.env).flagWpm * 5 / 60) * (ms / 1000) + 10) { this.strike(ws, att, "bad_message"); return; }
     if (s.first_at == null) this.run(`UPDATE seat SET first_at = ? WHERE n = ?`, this.now(), s.n);
     this.lastP.set(s.n, this.now());
     this.pos.set(s.n, { i, ms, e });

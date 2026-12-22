@@ -18,7 +18,10 @@
                                              read from /guide/all/
 
    Each file has "ids" (on the page in both builds), "accountsOn" and
-   "accountsOff" (on the page in that build only), and "aliases".
+   "accountsOff" (on the page in that build only), "visits" (on the page
+   only in a build that counts visits: with analytics, GT_UMAMI_ID, or
+   with accounts; a plain build of a copy has neither; plans/
+   open-source.md, OS6), and "aliases".
 
    What must hold, for the build in _site:
      A. The lists and the built pages are read (floors, so a reader that
@@ -143,6 +146,8 @@ function read(site, page) {
   const root = parse(readFileSync(file, "utf8"));
   /* The build says whether accounts are on through the API tag in its head. */
   const accounts = [...inside(root)].some((n) => n.tag === "meta" && n.attrs.name === "gt-api");
+  /* And whether it counts visits: the analytics' tag (partials/analytics/umami.njk), or accounts. */
+  const visits = accounts || [...inside(root)].some((n) => n.attrs && n.attrs.id === "gt-umami");
   const ids = page.ids(root);
   /* The pages in the folders beside it (Settings' group pages). */
   if (page.also) {
@@ -152,7 +157,7 @@ function read(site, page) {
       if (d.isDirectory() && existsSync(f)) ids.push(...page.ids(parse(readFileSync(f, "utf8"))));
     }
   }
-  return { ids: [...new Set(ids)], accounts };
+  return { ids: [...new Set(ids)], accounts, visits };
 }
 const load = (page) => {
   const f = join(LISTS, page.file);
@@ -170,7 +175,7 @@ if (add !== -1) {
     const a = read(off, page), b = read(on, page);
     if (!a || !b || a.accounts || !b.accounts) { console.error(`check-anchors: ${page.path} must be in both builds, the first with accounts off and the second with accounts on.`); process.exit(2); }
     const list = load(page);
-    const known = new Set([...list.ids, ...list.accountsOn, ...list.accountsOff]);
+    const known = new Set([...list.ids, ...list.accountsOn, ...list.accountsOff, ...(list.visits || [])]);
     const before = known.size;
     const inOn = new Set(b.ids), inOff = new Set(a.ids);
     for (const id of a.ids) if (!known.has(id)) { (inOn.has(id) ? list.ids : list.accountsOff).push(id); known.add(id); }
@@ -201,9 +206,9 @@ const work = [];
 for (const page of PAGES) {
   const list = load(page);
   const built = read(SITE, page);
-  const kept = list.ids.length + list.accountsOn.length + list.accountsOff.length;
+  const kept = list.ids.length + list.accountsOn.length + list.accountsOff.length + (list.visits || []).length;
   chk(list.ids.length >= page.floor, `the list for ${page.name} is read (${list.ids.length} ids, ${list.accountsOn.length} more with accounts on, ${list.accountsOff.length} with accounts off)`);
-  chk(new Set([...list.ids, ...list.accountsOn, ...list.accountsOff]).size === kept, `and names no id twice`);
+  chk(new Set([...list.ids, ...list.accountsOn, ...list.accountsOff, ...(list.visits || [])]).size === kept, `and names no id twice`);
   chk(!!built && built.ids.length >= page.floor, `the built page is read (${built ? `${built.ids.length} ids, accounts ${built.accounts ? "on" : "off"}` : `no ${page.path} in ${SITE}: build the site first`})`);
   if (built) work.push({ page, list, built });
 }
@@ -223,7 +228,7 @@ chk(toc.includes(`return String(s || "").toLowerCase().replace(/[^\\w\\s-]/g, ""
 console.log("\nB. every id kept is on its page, or has an alias that is");
 for (const { page, list, built } of work) {
   const here = new Set(built.ids);
-  const want = [...list.ids, ...(built.accounts ? list.accountsOn : list.accountsOff)];
+  const want = [...list.ids, ...(built.accounts ? list.accountsOn : list.accountsOff), ...(built.visits ? list.visits || [] : [])];
   const gone = [], astray = [];
   let byAlias = 0;
   for (const id of want) {
@@ -235,7 +240,7 @@ for (const { page, list, built } of work) {
   chk(gone.length === 0, `${page.name}: each of the ${want.length} ids kept for this build is on the page${byAlias ? `, ${byAlias} through an alias` : ""}`,
     gone.length ? `gone: ${few(gone)}. Put the id back, or list it under "aliases" in scripts/lib/anchors/${page.file} with the id its address now leads to.` : "");
   chk(astray.length === 0, `${page.name}: every alias leads to an id on the page`, few(astray));
-  const kept = new Set([...list.ids, ...list.accountsOn, ...list.accountsOff]);
+  const kept = new Set([...list.ids, ...list.accountsOn, ...list.accountsOff, ...(list.visits || [])]);
   const stray = Object.keys(list.aliases).filter((id) => !kept.has(id));
   chk(stray.length === 0, `${page.name}: every alias is for an id in the list`, few(stray));
 }

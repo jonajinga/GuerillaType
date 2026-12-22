@@ -1,61 +1,67 @@
-# Launch plans
+# Plans
 
-Six plans for making GuerillaType ready for launch, written on 15 October 2026 from a survey of the code on main and the `task/polish-and-plans` branch. Decided work belongs in [TODO.md](../TODO.md); these plans explain the larger efforts behind several of its items, and each one will feed TODO.md a section at a time as its phases are agreed.
+One file for each larger effort, written before the work and kept as its record. A plan says what was decided and by whom, and `TODO.md` holds the work chosen from it. The status after each line is what the file itself says; where it does not say, it reads "see the plan".
 
-| Plan | What it covers |
-|---|---|
-| [Accessibility](accessibility.md) | Keyboard, screen readers, low vision, motion, themes, games, and the tests that keep it all true. |
-| [Achievements](achievements.md) | Finishing the inspection, fixing the defects, one honest catalog, a display worth looking at. |
-| [Lessons](lessons.md) | A new course: cumulative, layout-aware, graded, adaptive, and never memorized. |
-| [Design system and style guide](design-system.md) | Brand, tokens, components, layout, clean-up, and a living style guide. |
-| [Icons](icons.md) | One icon set, one meaning per symbol, complete app icons. |
-| [Copy](copy.md) | The voice, a glossary, and a revision of every word on the site. |
-| [Minimal UI](minimal-ui.md) | Four sections, a home page that is the test, a mode bar, focus mode, and a flatter look; two clicks to anywhere. Decided 17 October 2026. |
-| [Challenges and drills](challenges-drills.md) | What the 38 challenges and 72 drills do today, and a plan to grow them into large catalogs made from data: challenge ladders, daily and weekly challenges, drills that follow every layout, weak-key drills; monthly and yearly challenges and a text of the year (added 12 November). Written 8 November 2026; twelve decisions open. |
-| [Leaderboards](leaderboards.md) | Growing the boards: time windows, languages, layouts, a board per quote, a rating of our own, racing the board's replays, percentiles without an account, seasons and tiers, private group boards, a reset countdown for each language's daily board, and a design for the boards that leads the field. Written 9 November 2026, extended 12 November; five decisions open. |
-| [Modes and content](content-modes.md) | Growing what there is to type: plays, letters, founding documents, myths, recipes and science writing; numbers, code and technical text; dictation, typing along with recordings, from memory, proofreading, definitions, flashcards and translation pairs; courses, a children's path, reading programs, new games, daily picks and themed shelves. Written 9 November 2026; five decisions open. |
-| [Social, without moderation](social.md) | Where the gorilla mascot appears (avatars, badges, tiers, empty pages, the results card), and social features built only from fixed choices: reactions, preset phrases, "beat my run" links, duels, typing a book together, study buddies, groups, a friends feed, a profile showcase, community goals and seasons, with caps, mute and mutual friends. Written 9 November 2026; five decisions open. |
-| [Endurance mode](endurance.md) | Long runs from 5 minutes to 2 hours or a whole book: splits, fatigue, keys that tire first, a speed-duration curve of best sustained speeds, breaks and stretches, runs that survive a closed tab, stamina training, intervals and tempo runs, records and boards. Written 9 November 2026; four decisions open. |
-| [Adaptive training](adaptive-training.md) | A course that builds itself, beside the scripted one: letters in a sensible order for each language and layout, confidence for every key, one letter unlocked at a time with the weakest in every word, made-up then real words, short lessons with a summary, then capitals, punctuation, numbers and symbols. Written 12 November 2026; four decisions open. |
-| [Stats, profiles and site totals](stats-and-profiles.md) | Accuracy that means something (best accuracy removed), a Stats page that says what changed and what to work on, public profiles built only from the site's own data, and a page of totals for the whole site that never points to a person. Written 12 November 2026; four decisions open. |
-| [The quiet redesign](quiet.md) | The whole interface made calm, by the owner's decisions of 13 November 2026 and the answers on four design boards: five bar tabs, each opening a section page, Settings in ten groups, a calmer test bar and results card, stats as today and trend, and centered profiles. Sets the standard for every page (44 px targets, 12 px text, two levels at most) and the calm gate that holds each phase to it. Phases 0 to 4 and 6 done and live on 14 November 2026; phase 7 built, its proof still to come. Phase 8, the sweep of every remaining page and mode, is next (section 7). |
-| [Sharing, friends and duels](sharing-friends-duels.md) | The roadmap's five posts (time typed today, vote and follow counts, reset countdowns with seconds, starred boards, on this day), a share card drawn for every run with the handle and full stats in three sizes, invite links, QR codes and friend codes, and open duels anyone can take from a link. Releases 91 to 99. Written 21 November 2026; every question answered the same day. |
-| [Languages](languages.md) | The site in other languages, and typing in them: what exists (44 typing languages, 70 layouts), what is English only, how the engine compares keystrokes in each script, sources for texts, extracting every string without moving an English page, translation that is never stale, the account service, the first languages (Spanish, Portuguese, French, German) and what each costs. Written December 11, 2026. Stage 1, the site made safe for a browser's own translator, shipped as release 417; everything else is held by the owner; fifteen decisions open. |
-| [Your texts](your-texts.md) | Your own texts made the best place to type them: an audit of 34 findings, a page that opens on your texts, one place in each text, a page for each text with its stats, folders, search, edit, export, removal with a way back, sync of the whole text, and sending a text by link or file. Written December 12, 2026; fourteen releases, thirteen decisions open. |
-
-## What "best in class" means here
-
-It is not a slogan. Each plan names the standard it must meet and the automated check (a gate, in this project's terms) that fails the build if the work slips back.
-
-## The order across plans
-
-The plans depend on one another, so the work should go in this order.
-
-1. **Accessibility, phase 1.** The home page traps keyboard users, and closed menus, unlabelled switches and hidden file inputs shut people out today. These are failures of the most basic level of the accessibility standard, and they are live.
-2. **Achievements, phase 1.** Earned achievements are taken away on later runs, and a run with no typing can unlock a dozen. This corrupts people's records every day it stays.
-3. **Copy, phase 0.** The style sheet and glossary. Every later piece of writing, in every plan, is written against it, so it comes before any large rewrite.
-4. **Design system, phases 1 and 2.** The brand decision and the tokens. Icons, components and the style guide all build on them.
-5. **Icons.** One set, built on the design tokens.
-6. **Lessons.** The largest piece of work. It needs the glossary, the components, and the accessible typing surface from accessibility phase 2.
-7. **Everything else in parallel.** The later phases of achievements, copy, accessibility and design can run side by side once the foundations above are in.
-
-## Rules every plan follows
-
-These are your standing decisions, and nothing in any plan may break them.
-
-- Free, with no payments of any kind. Every feature is there for everyone.
-- Accounts are optional and lock nothing.
-- Every feature and notification starts on, including what shows a person to others; each can be turned off, and the privacy page says how (owner, 23 November 2026).
-- Generated handles only, and no free text from one person that another can see.
-- Never copy code, data or wording from another project unless its license allows it and it is credited; never from GPL or AGPL sources. Learn what a feature does and write every line fresh.
-- Every sentence on the site must be true in both builds, with accounts switched on and without.
-- A sentence that a gate pins is changed in the same commit as the gate.
-- Behind-the-scenes pages stay off the public site.
-
-## Decisions waiting on you
-
-Each plan ends with the decisions only you can make, with a recommendation for each. Decided on 15 October: American spelling for all site copy; Lucide icons only, and no color emoji; a run counts only with at least 20 keystrokes and 5 seconds of typing. Decided on 16 October: the copy plan's glossary and rules as written (see [Copy](copy.md#decisions-for-you)); the analytics sentence; the word filter keeps mild everyday words (damn, hell, bloody, balls, screw, naked); and a screen reader reads each word during a test, with mistakes off unless the person turns them on. The ones still open that block the most work are these.
-
-- **Brand:** which mark is the logo: the gorilla, the serif "G", or a new one. ([Design system](design-system.md#decisions-for-you))
-- **Lessons:** how lessons are graded, and the speed and accuracy targets. ([Lessons](lessons.md#decisions-for-you))
-- **Icons:** stroke width, share-sheet logos and arrows in links. (The set is decided: Lucide only, and no color emoji.) ([Icons](icons.md#decisions-for-you))
+- [about.md](about.md): the About page and the home page's link to it. See the plan.
+- [accessibility.md](accessibility.md): keyboard, screen readers, low vision, motion and themes. See the plan.
+- [achievement-families.md](achievement-families.md): the eleven families of the achievements page. See the plan.
+- [achievements.md](achievements.md): one honest catalog of achievements. In work: phase 1 is on main, phase 2 has begun.
+- [adaptive-training.md](adaptive-training.md): a course that builds itself beside the scripted one. Waiting: only the letters mode is built.
+- [app.md](app.md): making the site feel like an app on a phone and a computer. See the plan.
+- [apple-sitewide.md](apple-sitewide.md): the owner's design rules for every page. See the plan.
+- [board.md](board.md): the board of ideas, messages, the roadmap and What's new. See the plan.
+- [boards.md](boards.md): the design boards for releases 30 to 40 and the owner's answers. Done.
+- [challenges-drills.md](challenges-drills.md): growing the challenges and drills from data. In work: phases 0 and 1 are done.
+- [coach.md](coach.md): the Coach, which turns stats into advice. In work: C2, C3 and C5 have shipped.
+- [coins.md](coins.md): GuerillaCoin from achievements, challenges and boards. Done in release 270.
+- [compare-sources.md](compare-sources.md): the sources behind the comparison pages. See the plan.
+- [compare.md](compare.md): the comparison pages and the About page's small table. See the plan.
+- [content-modes.md](content-modes.md): plans for growing what there is to type. See the plan.
+- [copy.md](copy.md): the voice and every word on the site. In work: phases 1 and 2 are done; `npm run voice -- --report` lists the rest.
+- [design-system.md](design-system.md): brand, tokens, components and a living style guide. See the plan.
+- [dialogue.md](dialogue.md): a page for dialogue and a "dialogue only" choice for books. See the plan.
+- [dictionary.md](dictionary.md): the whole dictionary, A to Z. Done: release 236.
+- [duels-and-live-races.md](duels-and-live-races.md): duels and live races. In work: releases 476 to 484 have shipped.
+- [endurance.md](endurance.md): long runs from five minutes to a whole book. See the plan.
+- [guerrilla-theme.md](guerrilla-theme.md): the owner's decisions of November 22, 2026, item by item. In work: several items are built.
+- [guide-wiki.md](guide-wiki.md): the guide built as a wiki. In work: part of it has shipped.
+- [icons.md](icons.md): one icon set, one meaning for each symbol. See the plan.
+- [keyboards.md](keyboards.md): a keyboard a person builds. See the plan.
+- [languages.md](languages.md): the site in other languages, and typing in them. In work: the first releases have shipped.
+- [leaderboards.md](leaderboards.md): growing the boards. See the plan.
+- [lessons.md](lessons.md): a course from the first key to steady typing. In work: phase 1 is done.
+- [menu-overhaul.md](menu-overhaul.md): the header, the bottom bar and the You menu. See the plan.
+- [menus.md](menus.md): menus that never scroll. In work: four answers shipped, Settings in short pages is to come.
+- [minimal-ui.md](minimal-ui.md): a quieter site, two clicks to anywhere. See the plan.
+- [missions.md](missions.md): missions widened. In work: release 270 is done, and the file ends with what is not.
+- [modes.md](modes.md): the new modes the owner chose on November 29, 2026. In work: some are built.
+- [motion.md](motion.md): smooth transitions and what draws them. Waiting: nothing is built.
+- [navigation.md](navigation.md): how a person moves around the site. See the plan.
+- [open-source.md](open-source.md): opening the project to everyone. In work: the plan lists each release and its state.
+- [options.md](options.md): the owner's decisions of November 1, 2026 on test settings. See the plan.
+- [quarters.md](quarters.md): Your quarters, the plan to ship it. See the plan.
+- [quiet.md](quiet.md): the quiet redesign and the standard every page meets. In work: its first phases shipped on November 14, 2026.
+- [race-and-replay-polish.md](race-and-replay-polish.md): twelve items for races, replays, boards and stats. See the plan.
+- [races-more.md](races-more.md): more live races and duels. See the plan.
+- [ranks-and-honors.md](ranks-and-honors.md): ranks, grades and honors. In work: phases 3 and 4 have shipped.
+- [rating-and-competition.md](rating-and-competition.md): the rating rebuilt and one meaning for each standing system. See the plan.
+- [search.md](search.md): smart options when someone opens search. See the plan.
+- [service-mark-and-books.md](service-mark-and-books.md): the service mark and its two books. Waiting: the file says nothing is built.
+- [sharing-friends-duels.md](sharing-friends-duels.md): share cards, finding friends and open duels, releases 91 to 99. See the plan.
+- [shop-items.md](shop-items.md): the Supply Depot's items, an audit and a standard. Waiting: the file says nothing is built on the site.
+- [social.md](social.md): social features without moderation, and where the mascot appears. See the plan.
+- [stats-and-profiles.md](stats-and-profiles.md): Stats, public profiles and site totals. See the plan.
+- [support.md](support.md): one gift link, once a year. See the plan.
+- [test-coins.md](test-coins.md): coins for testing, an owner's desk tool. See the plan.
+- [todays-picks.md](todays-picks.md): the Today page. See the plan.
+- [transcription.md](transcription.md): typing books from page scans. Waiting: held, an idea only.
+- [wave-quarters-words.md](wave-quarters-words.md): draft words for the Quarters wave and the keyboards. See the plan.
+- [wave-quarters.md](wave-quarters.md): the Quarters wave, cut into releases. See the plan.
+- [world-town.md](world-town.md): GuerillaTown, phases 3 to 6. Retired on December 11, 2026.
+- [world.md](world.md): the world around the quarters. Retired on December 11, 2026.
+- [wq10-build.md](wq10-build.md): how the new view inside Quarters is built. See the plan.
+- [wq10-phase3.md](wq10-phase3.md): the house for a person. See the plan.
+- [wq10-phase45.md](wq10-phase45.md): one grid, and the page behind `?iso=1`. See the plan.
+- [wq10-phase6.md](wq10-phase6.md): the keyboard and the pets in the house. See the plan.
+- [wq10-phase7-outside.md](wq10-phase7-outside.md): Field's outside in the new drawing. In work: phase 7b and several steps are done.
+- [your-texts.md](your-texts.md): Your texts, an audit and a plan. See the plan.
