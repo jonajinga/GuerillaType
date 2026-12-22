@@ -50,6 +50,7 @@ import { setProfileShare } from "../share/profile-share.js";
 import { fillDisc } from "../social/person.js";
 import { setCodename } from "../social/rank-tag.js";
 import { noteFlags } from "../social/name-flags.js";
+import { noteWorn } from "../social/worn.js";
 import { rankByNo } from "../engine/rank.js";
 import { verifiedMark } from "../lb/verified.js";
 import { mountAddFriend, signedInHandle } from "../social/add-friend.js";
@@ -122,8 +123,8 @@ function tag(kind) {
 
 function paint(data) {
   /* A profile that came inside the page never passed through net/api.js,
-     which notes the flags of every other answer. */
-  try { noteFlags(data); } catch { /* the page stands without it */ }
+     which notes the flag and the gear of every other answer. */
+  try { noteFlags(data); noteWorn(data); } catch { /* the page stands without them */ }
   const s = data.summary || {};
   /* The rank before the codename, when the account service knows it
      (rankNo; plans/guerrilla-theme.md). */

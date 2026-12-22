@@ -6,17 +6,17 @@
       "sideways": 0,
       "small": 0,
       "tiny": 0,
-      "words": 86,
-      "first": 15,
-      "screens": 1.7
+      "words": 108,
+      "first": 17,
+      "screens": 2.4
     },
     "1440": {
       "sideways": 0,
       "small": 0,
       "tiny": 0,
-      "words": 116,
-      "first": 13,
-      "screens": 1.6
+      "words": 173,
+      "first": 19,
+      "screens": 2.0
     }
   }
 }

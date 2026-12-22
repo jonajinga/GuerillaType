@@ -21,7 +21,7 @@ export const MAX_LOG_CHARS = 64 * 1024;
    the result shows it. */
 /* "held" (release 563): a key past a mistake left in, which the engine
    refuses in a race or a duel. */
-const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed", "cursor", "held"]);
+const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed", "cursor", "held", "rule"]);
 
 /* The log `log` on `board` with `seed` -> { wpm, acc, ms, correctChars, entries }:
    the speed and accuracy to two places, the time in whole milliseconds,

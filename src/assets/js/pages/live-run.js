@@ -84,7 +84,8 @@ import { verifiedMark } from "../lb/verified.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url } from "../share/codec.js";
 import { createLiveClient } from "../live/client.js";
-import { placeList, ordinal, placeWord } from "../social/place-list.js";
+import { markColor, markName, markNode, marksFor } from "../util/racer-mark.js";
+import { placeList, ordinal, placeWord, markWord } from "../social/place-list.js";
 import { markTies, nobodyLeads, placeRows } from "../engine/places.js";
 import { setCodename, PROVEN } from "../social/rank-tag.js";
 import { discNode } from "../social/person.js";
@@ -93,6 +94,7 @@ import { duelUrl } from "../social/open-duels.js";
 import { normalizeInvite } from "../social/invites.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { speedFigure } from "../util/speed-figure.js";
+import { reducedMotion } from "../util/motion.js";
 import { exactTime, spokenTime } from "../util/exact-time.js";
 import { icon } from "../util/icons.js";
 import { PHRASES } from "../social/phrases.js";
@@ -102,6 +104,8 @@ import { createWatchRace } from "../live/watch-view.js";
 import { timelineOf } from "../live/replay-plan.js";
 import { betweenLine, localDayStart } from "../live/between-races.js";
 import { signedInHandle } from "../social/add-friend.js";
+import { noteFlags } from "../social/name-flags.js";
+import { noteWorn } from "../social/worn.js";
 
 /* The replay (release 483, L5; B4a). The finish, for a racer and for a
    watcher, has Watch the replay: the watching view played from each racer's
@@ -191,7 +195,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
        the end of this text, with their tracks made. */
     rn: null,
     /* Between races (S5): the line for a signed-in racer, "" until it is read. */
-    between: "", betweenAt: 0,
+    starts: new Map(), between: "", betweenEnd: "", betweenAt: 0,
     /* A racer moved to watching for 20 seconds without a key (S5). */
     idleNote: "",
   };
@@ -208,6 +212,17 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   /* The other seats racing this round, by seat number. A duel's one other
      seat always races; a group's are the ones that were ready at the start. */
   const others = () => [...[...S.seats.values()].filter((x) => x.n !== S.me && (!S.racers || S.racers.has(x.n))).sort((a, b) => a.n - b.n), ...(S.rn && S.rn.live ? S.rn.live : [])];
+  /* Each racer's mark (util/racer-mark.js), by seat: you are the circle, a
+     recording's comes after the people's, and nobody's changes while they
+     are here. */
+  let marks = new Map();
+  let markSig = "";
+  const markOf = (n) => {
+    const ns = [...[...S.seats.keys()].sort((a, b) => a - b), ...((S.rn && S.rn.recs) || []).map((r) => r.n)];
+    const sig = `${S.me}|${ns.join()}`;
+    if (sig !== markSig) { markSig = sig; marks = marksFor(ns, S.me >= 0 ? S.me : null, marks); }
+    return marks.get(n);
+  };
   const caretOf = new Map();
   function dropCarets() {
     for (const c of caretOf.values()) { if (c.pc) c.pc.destroy(); else if (c.el && c.el.parentNode) c.el.remove(); }
@@ -282,8 +297,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
      on a phone (B3). */
   function placeBar() {
     const text = stage.querySelector("#tt-text");
-    if (!text || !text.parentNode) { if (!bar.isConnected) stage.prepend(bar); if (!places.isConnected) bar.after(places); return; }
+    if (!text || !text.parentNode) { if (!bar.isConnected) stage.prepend(bar); if (!places.isConnected) bar.after(places); bar.after(trackHost); return; }
     text.parentNode.insertBefore(bar, text);
+    text.parentNode.insertBefore(trackHost, text);
     if (wide.matches) text.parentNode.insertBefore(places, text);
     else text.after(places);
   }
@@ -397,7 +413,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const who = el("span", "live-seat__who");
     const name = el("span", "live-seat__name");
     setCodename(name, s.handle, s.rank || undefined, PROVEN);
-    who.append(discNode(s.handle, "live-seat__disc", s.pic, s.rank || undefined, { patch: false, proven: true }), name);
+    const mark = markOf(n);
+    who.append(discNode(s.handle, "live-seat__disc", s.pic, s.rank || undefined, { patch: false, proven: true }));
+    if (mark !== undefined) { who.append(markNode(mark, "live-seat__mark")); name.append(el("span", "visually-hidden", `, ${markName(mark)}`)); }
+    who.append(name);
     if (n === S.me) name.append(el("span", "live-seat__you", " (you)"));
     wantOf(s);
     const pts = ratingOf(s);
@@ -557,20 +576,23 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
      lobby and again when a result comes, and drawn wherever one stands. */
   const betweenOn = () => !S.guest && !S.watchOnly && !!signedInHandle();
   function betweenNode(id) {
-    const p = el("p", "live-between", S.between);
+    const p = el("p", "live-between", id.endsWith("-finish") ? S.betweenEnd : S.between);
     p.id = id;
-    p.hidden = !S.between;
+    p.hidden = !p.textContent;
     return p;
   }
   function paintBetween() {
-    for (const p of document.querySelectorAll(".live-between")) { p.textContent = S.between; p.hidden = !S.between; }
+    for (const p of document.querySelectorAll(".live-between")) { p.textContent = p.id.endsWith("-finish") ? S.betweenEnd : S.between; p.hidden = !p.textContent; }
   }
   async function loadBetween(force) {
     if (!betweenOn() || (!force && S.betweenAt)) return;
     S.betweenAt = Date.now();
     try {
       if (!S.api) S.api = await import("../net/live-api.js");
-      S.between = betweenLine(await S.api.getMyRaces(localDayStart()));
+      const mine = await S.api.getMyRaces(localDayStart());
+      S.between = betweenLine(mine);
+      /* On a finish one race's average is the speed in the list above it. */
+      S.betweenEnd = betweenLine(mine, undefined, { finish: true });
       paintBetween();
     } catch { /* the page stands without the line */ }
   }
@@ -955,7 +977,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const m = meSeat();
     const mine = S.engine ? S.engine.cursor : 0;
     const rows = [
-      { n: S.me, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: myWpm(), i: mine, rating: ratingOf(m) },
+      { n: S.me, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, mark: markOf(S.me), you: true, wpm: myWpm(), i: mine, rating: ratingOf(m) },
     ];
     const runMs = S.engine && S.engine.startTs ? S.engine.now() - S.engine.startTs : 0;
     for (const t of others()) {
@@ -964,10 +986,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
         /* A recording (release 540): where it stood this far into the run,
            and its speed so far, never its final one. */
         const i = runMs > 0 ? Math.floor(theirChars(runMs, tr)) : 0;
-        rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: runMs > 0 ? (i / 5) / (runMs / 60000) : 0, i, rec: true, rating: ratingOf(t) });
+        rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: runMs > 0 ? (i / 5) / (runMs / 60000) : 0, i, rec: true, rating: ratingOf(t) });
         continue;
       }
-      rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: theirWpm(tr), i: tr.samples.length ? tr.samples[tr.samples.length - 1].i : 0, gone: !t.here, rating: ratingOf(t) });
+      rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: theirWpm(tr), i: tr.samples.length ? tr.samples[tr.samples.length - 1].i : 0, gone: !t.here, rating: ratingOf(t) });
     }
     rows.sort((a, b) => b.i - a.i || (a.you ? -1 : b.you ? 1 : a.n - b.n));
     if (nobodyLeads(rows)) return rows.map((r) => ({ ...r, place: 0 }));
@@ -995,7 +1017,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       const acc = li.querySelector(".place-list__acc");
       if (acc) acc.remove();
       const r = shown[k];
-      li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${ratingTail(r)}${r.rec ? ", recording" : ""}, ${speed(r.wpm)}`);
+      li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${markWord(r)}${ratingTail(r)}${r.rec ? ", recording" : ""}, ${speed(r.wpm)}`);
       /* On its own line under the name, beside the speed, so a codename
          keeps the row's width (the owner, December 20, 2026). */
       if (r.rec) li.append(recMark());
@@ -1018,6 +1040,62 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
   }
 
+  /* ---- the track (release RR6; live/track.js) ---- */
+  let trk = null, trkAt = 0;
+  const trackHost = el("div", "live-track-host");
+  trackHost.id = `${P}-track-host`;
+  trackHost.setAttribute("aria-hidden", "true");
+  let trackKit = null, trackPrefs = {};
+  async function openTrack() {
+    dropTrack();
+    const seq = S.startSeq;
+    try { [trackKit, trackPrefs] = await Promise.all([import("../live/track.js"), import("../profiles.js").then((m) => (m.getActive() || {}).preferences || {})]); } catch { return; }
+    if (seq !== S.startSeq || (S.phase !== "countdown" && S.phase !== "racing")) return;
+    const m = meSeat();
+    const racers = [{ n: S.me, name: m ? m.handle : "You", mark: markOf(S.me), you: true }, ...others().map((t) => ({ n: t.n, name: t.handle, mark: markOf(t.n), rec: !!track(t.n).rec }))];
+    const choice = trackPrefs.raceTrack;
+    const build = () => {
+      const form = trackKit.trackForm(choice, racers.length, wide.matches);
+      if (trk && trk.form === form) return;
+      if (trk) trk.destroy();
+      trk = form ? trackKit.createTrack({ id: `${P}-track`, racers, form, reduced: reducedMotion() }) : null;
+      trkAt = 0;
+      if (trk) { trackHost.replaceChildren(trk.el); trk.measure(); moveTrack(); }
+    };
+    trackBuild = build;
+    build();
+  }
+  let trackBuild = null;
+  function dropTrack() { if (trk) trk.destroy(); trk = null; trackBuild = null; trackHost.replaceChildren(); }
+  if (wide.addEventListener) wide.addEventListener("change", () => { if (trackBuild) trackBuild(); });
+  /* Everyone on your own run's clock, as their cursors are. A rival takes
+     the flag when the room has said they finished, and not before. */
+  function moveTrack() {
+    if (!trk || !S.text) return;
+    const e = S.engine;
+    const ms = S.own ? performance.now() - S.ownAt : e && e.startTs ? e.now() - e.startTs : 0;
+    const total = Math.max(1, S.text.length);
+    const now = performance.now();
+    const tell = now - trkAt >= SEND_GAP_MS;
+    if (tell) trkAt = now;
+    const tag = (w) => `${speedFigure(w, 0)} ${speedUnit()}`;
+    if (S.own) trk.finish(S.me, S.own.ms);
+    else { trk.move(S.me, e ? e.cursor / total : 0); if (tell) trk.figure(S.me, tag(myWpm())); }
+    for (const t of others()) {
+      const tr = track(t.n);
+      if (ms > 0 && tr.fin !== null && ms >= tr.fin) { trk.finish(t.n, tr.fin); continue; }
+      const i = ms > 0 ? theirChars(ms, tr) : 0;
+      trk.move(t.n, i / total);
+      if (tell) trk.figure(t.n, tag(tr.rec ? (ms > 0 ? (i / 5) / (ms / 60000) : 0) : theirWpm(tr)));
+    }
+  }
+  /* After your last key the others keep moving, until the result comes. */
+  function trackOn() {
+    if (!trk || !trackHost.isConnected || S.result || !S.own) return;
+    moveTrack();
+    requestAnimationFrame(trackOn);
+  }
+
   /* ---- the run: positions go out from the frame, never from a key ---- */
   function frame() {
     S.frame = 0;
@@ -1034,13 +1112,18 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
     if (S.phase === "racing" || S.phase === "countdown") drawRaceList(false);
     if (group() && S.phase === "racing") showNearest();
+    if (S.phase === "racing") moveTrack();
     S.frame = requestAnimationFrame(frame);
   }
 
   /* ---- what the room says ---- */
   function newRound() {
     closeReplay(false);
+    dropChart();
+    dropTrack();
     S.tracks = new Map();
+    S.starts = new Map();
+    ownRun = null;
     S.result = null;
     S.own = null;
     S.send = null;
@@ -1058,6 +1141,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   }
   function settle(v) { const w = S.waiters; S.waiters = []; for (const f of w) f(v); }
 
+  /* Flags and gear come over the socket here, not through net/api.js: a
+     message just before the room or the arrival it is about. */
+  const onLook = (m) => { try { noteFlags(m.list); noteWorn(m.list); } catch { /* the seats show without them */ } };
   function onRoom(m) {
     if (typeof m.startsAt === "number") { if (!S.rn) S.rn = { startsAt: m.startsAt, recs: null, live: null }; else S.rn.startsAt = m.startsAt; }
     S.board = m.board;
@@ -1102,99 +1188,154 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   const replayHost = el("div", "live-replay-host");
   replayHost.id = `${P}-replay-host`;
   let rview = null;
+  /* The race, word by word (RR4; viz/race-chart.js): under the finish's
+     buttons, and under the replay while one is open. The race's logs are
+     asked for once, a moment after the result, and the replay reads the
+     same answer. */
+  const chartHost = el("div", "live-chart-host");
+  chartHost.id = `${P}-chart-host`;
+  let chart = null, story = null, asked = null;
+  /* Where the race was won, between the buttons and the chart (RR5b). */
+  const wonHost = el("div", "race-won-host");
+  wonHost.id = `${P}-won-host`;
+  let ownCosts = null;
+  async function paintWon() {
+    const [{ wonAt }, { wonLine }] = await Promise.all([import("../live/race-data.js"), import("../live/won-line.js")]);
+    const list = S.result && !S.replayPageOn ? S.result : [];
+    const w = story && wonLine({ won: wonAt(story), story, some: list.some((r) => r.state === "did not finish"), costs: ownCosts });
+    if (!w) { wonHost.replaceChildren(); return; }
+    const row = el("div", "race-won");
+    const p = el("p", "race-won__text", w.text);
+    p.id = `${P}-won`;
+    row.append(p);
+    if (w.button) {
+      const b = btn(`${P}-won-play`, w.button, "btn race-won__play");
+      b.setAttribute("aria-describedby", p.id);
+      b.addEventListener("click", () => playFrom(w.at, true, w.rate));
+      row.append(b);
+    }
+    wonHost.replaceChildren(row);
+  }
+  function dropChart() { if (chart) chart.destroy(); chart = null; story = null; asked = null; ownCosts = null; chartHost.replaceChildren(); wonHost.replaceChildren(); }
+  /* The marks worn on this page, by codename. */
+  const wornMark = (r) => (r.you && S.me >= 0 ? 0 : ([...S.seats.values(), ...((S.rn && S.rn.recs) || [])].filter((x) => x.handle === r.handle).map((x) => markOf(x.n))[0]));
+  /* The latest round's answer, or `round`'s; the service writes a race's
+     places a moment after it sends the result, so a first try that finds
+     nothing yet is made again. */
+  async function raceData(round, tries = 3) {
+    if (!S.api) S.api = await import("../net/live-api.js");
+    if (asked && (round === undefined || asked.round === round)) return asked;
+    try {
+      const data = await S.api.getLiveReplay(S.code, { round, guestToken: guestTokenNow() });
+      return data;
+    } catch (e) {
+      if (e && e.status === 404 && tries > 0 && !round) { await new Promise((r) => setTimeout(r, 1200)); return raceData(round, tries - 1); }
+      throw e;
+    }
+  }
+  async function showChart(data) {
+    const [{ prepareRace, storyOf, timeOf }, { createRaceChart }] = await Promise.all([import("../live/race-data.js"), import("../viz/race-chart.js")]);
+    await prepareRace(data, wornMark);
+    if (chart && asked === data) return;
+    dropChart();
+    asked = data;
+    story = storyOf(data);
+    if (!story.racers.length) return;
+    /* A racer who did not finish has no kept log. Only the page that saw
+       the race knows of them. */
+    const list = S.result && !S.replayPageOn ? S.result : [];
+    const named = (n) => { const s = seatOf(n); return n === S.me ? "You" : s ? s.handle : "A racer"; };
+    chart = createRaceChart({
+      id: `${P}-chart`, story,
+      unfinished: list.filter((r) => r.state === "did not finish").map((r) => named(r.n)),
+      hidden: story.missing.length + list.filter((r) => r.state === "not counted").length,
+      onWord: (w) => { if (rview) rview.seek(timeOf(story, w)); },
+    });
+    chartHost.replaceChildren(chart.el);
+    chart.redraw();
+    paintStarts(data);
+    await paintWon();
+  }
+  /* At a finish: a moment after the result, once for each round. Quiet when
+     there is nothing to draw; the finish stands without it. */
+  function chartSoon() {
+    const seq = S.startSeq;
+    setTimeout(() => { if (seq === S.startSeq && !rview) raceData().then((d) => (seq === S.startSeq ? showChart(d) : null)).catch(() => {}); }, 600);
+  }
   const guestTokenNow = () => (S.guest && S.guest.token) || (storedGuest(S.code) || {}).token || "";
   /* Every Watch the replay button on the page, shown while no replay is open. */
   const replayButtons = () => [...document.querySelectorAll(".js-replay-open")];
-  function setReplayButtons(open) { for (const b of replayButtons()) b.hidden = open; }
-  function replayButton(label = "Watch the replay") {
+  /* On a results page the button opens the replay in place and shuts it. */
+  function setReplayButtons(open) {
+    for (const b of replayButtons()) {
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      const l = b.querySelector("span");
+      if (l) l.textContent = open ? "Close replay" : "Replay";
+      const i = b.querySelector("svg");
+      if (i) i.outerHTML = icon(open ? "x" : "play");
+      b.setAttribute("aria-label", open ? "Close replay" : "Watch the replay");
+    }
+  }
+  function replayButton() {
     const b = btn(`${P}-replay-open`, "", "btn js-replay-open");
-    if (label === "Watch the replay") b.textContent = label;
-    else { b.innerHTML = `${icon("play")}<span>${label}</span>`; b.setAttribute("aria-label", "Watch the replay"); }
-    b.addEventListener("click", () => openReplay());
-    b.hidden = !!rview;
+    b.innerHTML = `${icon("play")}<span>Replay</span>`;
+    b.setAttribute("aria-label", "Watch the replay");
+    b.setAttribute("aria-controls", replayHost.id);
+    b.setAttribute("aria-expanded", "false");
+    b.addEventListener("click", () => { if (rview) closeReplay(true); else openReplay(S.replayRound || undefined); });
     return b;
-  }
-  /* While the replay is open on the finish, the finish's own place list
-     steps aside: the replay's list ends on the same result, and the race
-     was shown twice (the owner, December 17, 2026). */
-  /* The finish's result list (#tt-lr-list) as well as the race's own:
-     release 562 hid only the second, and the result still showed above
-     the replay (found in the survey of December 19, 2026). */
-  let placesWere = null;
-  const resultList = () => document.getElementById(`${P}-list`);
-  function hidePlaces() {
-    if (placesWere !== null) return;
-    const r = resultList();
-    placesWere = { places: places.hidden, result: r ? r.hidden : null };
-    places.hidden = true;
-    if (r) r.hidden = true;
-  }
-  function showPlaces() {
-    if (placesWere === null) return;
-    places.hidden = placesWere.places;
-    const r = resultList();
-    if (r && placesWere.result !== null) r.hidden = placesWere.result;
-    placesWere = null;
   }
   function closeReplay(refocus) {
     if (rview) { rview.destroy(); rview = null; }
     replayHost.replaceChildren();
+    if (chart) chart.setWord(null);
     setReplayButtons(false);
-    showPlaces();
-    if (box) box.classList.remove("is-replaying");
-    const rec = document.getElementById(`${P}-recorded`);
-    if (rec && !S.replayPageOn) rec.hidden = false;
     if (refocus) { const b = replayButtons()[0]; if (b) b.focus({ preventScroll: true }); }
+  }
+  /* Play the race from a moment: a mistake pressed, a word of the chart. */
+  async function playFrom(t, play = true, rate = 1) {
+    if (!rview) await openReplay(S.replayRound || undefined);
+    if (!rview) return;
+    rview.setRate(rate);
+    rview.seek(Math.max(0, t));
+    rview.play(play);
+    replayHost.scrollIntoView({ block: "nearest" });
   }
   /* Fetch the replay and play it where `replayHost` stands. The service
      writes the places a moment after the finish, so a first try that finds
      nothing yet is made again. */
-  async function openReplay(round, tries = 0) {
-    /* On a finish the replay has the way back, Result, and its own
-       heading; where the room is gone it is the panel's, with the
-       recorded duel among its buttons (release 565). */
-    const closed = S.view === "closed";
+  async function openReplay(round) {
     if (!S.api) S.api = await import("../net/live-api.js");
     if (rview) { rview.destroy(); rview = null; }
-    setReplayButtons(true);
     const loading = el("p", "ranked-panel__status", "Loading the replay…");
     loading.id = `${P}-replay-loading`;
     loading.setAttribute("role", "status");
     replayHost.replaceChildren(loading);
     let data;
     try {
-      data = await S.api.getLiveReplay(S.code, { round, guestToken: guestTokenNow() });
+      data = await raceData(round);
     } catch (e) {
-      if (e && e.status === 404 && tries < 3 && !round) { await new Promise((r) => setTimeout(r, 1200)); return openReplay(round, tries + 1); }
       const msg = e && e.status === 404 ? "There is no replay of this race." : S.api.liveErrorText(e);
       const p = el("p", "ranked-panel__status", msg);
       p.id = `${P}-replay-error`;
       p.setAttribute("role", "status");
       replayHost.replaceChildren(p);
       setReplayButtons(false);
-      showPlaces();
       return;
     }
-    const { createReplayView } = await import("../live/replay-view.js");
+    const [{ createReplayView }, { wordAt }] = await Promise.all([import("../live/replay-view.js"), import("../live/race-data.js")]);
+    await showChart(data).catch(() => {});
     S.replayRound = data.round;
     rview = createReplayView({
-      id: `${P}-replay`, data, speed, say,
-      back: closed ? "" : "Result", title: !S.replayPageOn,
-      duelHref: closed ? `/d/${encodeURIComponent(S.code)}` : "",
+      id: `${P}-replay`, data, speed, say, inline: true,
       link: `${location.origin}/d/${encodeURIComponent(S.code)}`,
-      onRound: (r) => openReplay(r),
-      onClose: () => closeReplay(true),
-      onRace: (await signedIn()) && !S.guest ? (r, b, note) => racePastNow(S.code, r, b, note) : null,
-      /* Not where the finish already offers Race again. */
-      onAgain: (await signedIn()) && !S.guest && !document.getElementById(`${P}-again`) ? (r, b, note) => raceAgainWith(S.code, r, b, note) : null,
+      marks: wornMark,
+      /* The chart's rule follows the replay, and rests with it. */
+      onTime: (t, total) => { if (chart) chart.setWord(t <= 0 || t >= total ? null : wordAt(story, t)); },
+      onRound: (n) => { if (S.replayPageOn) replayPage(n, true); else openReplay(n); },
     });
     replayHost.replaceChildren(rview.el);
-    hidePlaces();
-    /* The replay stands in the finish's place while it is open, and the
-       recorded duel is one of its buttons (release 565). */
-    if (box && box.contains(replayHost)) box.classList.add("is-replaying");
-    const rec = document.getElementById(`${P}-recorded`);
-    if (closed && rec && !S.replayPageOn) rec.hidden = true;
+    setReplayButtons(true);
     await rview.ready;
     rview.focus();
   }
@@ -1203,8 +1344,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function offerReplay(why) {
     if (S.view !== "closed") return;
     const acts = panel.querySelector(".ranked-panel__actions");
-    if (!acts || acts.querySelector(".js-replay-open")) return;
-    const b = replayButton();
+    if (!acts || acts.querySelector(".js-replay-page")) return;
+    const b = btn(`${P}-replay-open`, "See the race", "btn js-replay-page");
+    b.addEventListener("click", () => replayPage());
     const rec = acts.querySelector(`#${P}-recorded`);
     if (rec) rec.classList.remove("btn--primary");
     b.classList.add("btn--primary");
@@ -1215,7 +1357,6 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (t) t.textContent = "This race is over";
       if (body) body.textContent = "You can watch it again. The duel is still there, recorded.";
     }
-    if (!panel.contains(replayHost)) panel.append(replayHost);
   }
   function probeReplay(why) {
     if (S.hasReplay) { offerReplay(why); return; }
@@ -1227,37 +1368,203 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       offerReplay(why);
     }, () => { S.replayProbed = false; });
   }
-  /* /practice/?live=<code>&replay=1: the race's link, opened on its replay. */
-  async function replayPage() {
+  /* A past race (/practice/?live=<code>&replay=1, or See the race where the
+     room is gone): the same page as a finish, drawn from the kept answer. */
+  async function replayPage(round = Number(new URLSearchParams(location.search).get("round")) || undefined, playing = false) {
     S.view = "closed";
-    settle(null);
-    panel.replaceChildren();
-    const h = el("h2", "ranked-panel__title", "The replay");
-    h.id = `${P}-title`;
-    const acts = el("p", "ranked-panel__actions");
-    acts.append(link(`${P}-recorded`, `/d/${encodeURIComponent(S.code)}`, "Open the duel"));
-    acts.hidden = true;
     S.replayPageOn = true;
-    panel.append(h, replayHost, acts);
+    settle(null);
+    closeReplay(false);
+    dropChart();
+    show("", "Opening the race…");
+    let data;
+    try { data = await raceData(round); } catch (e) {
+      const gone = e && e.status === 404;
+      show(gone ? "There is no replay" : "The race could not open",
+        gone ? "A replay is kept for a race that was open to watch or that you were in. The duel is still there, recorded." : S.api.liveErrorText(e),
+        [link(`${P}-recorded`, `/d/${encodeURIComponent(S.code)}`, "Open the duel", "btn btn--primary")]);
+      return;
+    }
+    const who = await signedIn();
+    const { prepareRace } = await import("../live/race-data.js");
+    await prepareRace(data, wornMark);
+    asked = data;
+    S.replayRound = data.round;
+    S.text = data.text;
+    paintStarts(data);
+    const me = data.racers.find((r) => r.you);
+    const rows = markTies(data.racers.map((r) => ({ n: r.n, place: r.place, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, mark: r.mark, you: !!r.you, rec: !!r.rec, wpm: r.wpm, acc: r.acc, ms: r.ms, startMs: r.startMs, counted: true })));
+    const words = data.text.split(" ").length;
+    const day = new Date(data.endedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    panel.replaceChildren();
+    panel.classList.add("live-panel--results");
+    box = el("section", "ranked-result live-result");
+    box.id = `${P}-result`;
+    box.setAttribute("aria-labelledby", `${P}-title`);
+    const eyebrow = el("p", "ranked-result__eyebrow");
+    eyebrow.innerHTML = `${icon("radio")}<span>${data.kind === "group" ? "Live race" : "Live duel"}, ${words} words, ${day}</span>`;
+    const mine = rows.find((r) => r.you);
+    const first = rows.filter((r) => r.place === 1).map((r) => r.handle);
+    verdict = el("h2", "ranked-result__verdict live-result__verdict", mine ? `You ${mine.tied ? "tied for" : "finished"} ${ordinal(mine.place)} of ${rows.length}.`
+      : first.length > 1 ? `${first.slice(0, -1).join(", ")} and ${first[first.length - 1]} tied for 1st.` : `${first[0] || "Nobody"} won.`);
+    verdict.id = `${P}-title`;
+    const list = el("div", "live-list");
+    list.id = `${P}-list`;
+    list.append(...resultList(rows));
+    /* The buttons: Race this is the one primary, signed in; the race again
+       with the same people, the video and the recorded duel are in More. */
+    const row = el("div", "ranked-result__actions live-actions");
+    row.id = `${P}-actions`;
+    const note = el("p", "ranked-result__friend-note");
+    note.id = `${P}-again-note`;
+    note.setAttribute("role", "status");
+    if (who && !S.guest) {
+      const rt = btn(`${P}-race-this`, "Race this", "btn btn--primary live-actions__main");
+      rt.addEventListener("click", () => { rt.disabled = true; racePastNow(S.code, data.round, rt, note); });
+      row.append(rt);
+    }
+    const share = btn(`${P}-share`, "", "btn live-actions__share");
+    share.innerHTML = `${icon("link")}<span>Copy link</span>`;
+    const copy = async () => { try { await navigator.clipboard.writeText(`${location.origin}/practice/?live=${encodeURIComponent(S.code)}&replay=1`); note.textContent = "Link copied."; } catch { note.textContent = "The link could not be copied."; } };
+    share.addEventListener("click", copy);
+    row.append(replayButton(), share, moreButton(() => {
+      const out = [];
+      const phone = btn(`${P}-more-share`, "Copy link"); phone.dataset.phone = ""; phone.addEventListener("click", copy); out.push(phone);
+      if (who && !S.guest && me && data.racers.some((r) => !r.you && !r.guest && !r.rec)) {
+        const ab = btn(`${P}-race-with`, "Race again with these people");
+        ab.addEventListener("click", () => raceAgainWith(S.code, data.round, ab, note));
+        out.push(ab);
+      }
+      out.push(videoRow(), link(`${P}-duel`, `/d/${encodeURIComponent(S.code)}`, "The recorded duel"));
+      return { rows: out };
+    }));
+    box.append(eyebrow, verdict, gapNode(rows), list, row, note, wonHost, replayHost, partsNode());
+    panel.append(box);
     panel.hidden = false;
     stage.hidden = true;
     bar.hidden = true;
     places.hidden = true;
     if (hintEl) hintEl.textContent = "";
-    await openReplay(Number(new URLSearchParams(location.search).get("round")) || undefined);
-    const err = replayHost.querySelector(`#${P}-replay-error`);
-    /* The recorded duel is The duel among the replay's buttons; without a
-       replay it stands here alone. */
-    if (err) {
-      acts.hidden = false;
-      h.textContent = "There is no replay";
-      const p = replayHost.querySelector(`#${P}-replay-error`);
-      p.textContent = "A replay is kept for a race that was open to watch or that you were in. The duel is still there, recorded.";
+    if (data.rounds && data.rounds.length > 1) {
+      const g = el("div", "seg race-rounds");
+      g.id = `${P}-rounds`;
+      g.setAttribute("role", "group");
+      g.setAttribute("aria-label", "Round");
+      for (const x of data.rounds) {
+        const b = btn(`${P}-round-${x.round}`, `Round ${x.round}`, "seg__opt");
+        b.setAttribute("aria-pressed", x.round === data.round ? "true" : "false");
+        b.addEventListener("click", () => { if (x.round !== data.round) replayPage(x.round); });
+        g.append(b);
+      }
+      eyebrow.after(g);
     }
+    const kept = asked; asked = null; await showChart(kept).catch(() => {});
+    if (me && me.log) showRun({ wpm: me.wpm, acc: me.acc, ms: me.ms, startMs: me.startMs, log: me.log }).catch(() => {});
+    if (playing) openReplay(data.round);
   }
 
+  /* ---- the parts of a results page (RR5a; live/race-results.js) ---- */
+  /* The list, with its columns named from 768 px. */
+  function resultList(rows) {
+    const ol = finishList(rows);
+    ol.classList.add("place-list--finish");
+    /* A race just run has its starts a moment later, and an old one none. */
+    const started = !S.replayPageOn || S.starts.size > 0;
+    ol.querySelectorAll(".place-list__row").forEach((li, k) => {
+      const r = rows[k];
+      if (!r) return;
+      if (Number.isInteger(r.n)) li.dataset.n = String(r.n);
+      const sub = started && li.querySelector(".place-list__sub");
+      if (sub) { sub.append(el("small", "place-list__start")); writeStart(li, r); }
+      if (!r.rec) return;
+      li.append(recMark());
+      li.setAttribute("aria-label", li.getAttribute("aria-label").replace(/^((?:Tied for )?\w+, [^,]+(?:, [a-z ]+)?)/, "$1, recording"));
+    });
+    const head = el("div", "place-head");
+    head.setAttribute("aria-hidden", "true");
+    for (const t of ["", "Racer", "Speed", "Accuracy", "Time", ...(started ? ["Start"] : [])]) head.append(el("span", "", t));
+    return [...(rows.some((r) => r.verified) ? [verifiedMark({ link: false })] : []), head, ol];
+  }
+  function gapNode(rows) {
+    const p = el("p", "live-result__gap");
+    p.id = `${P}-gap`;
+    import("../live/race-results.js").then((m) => { p.textContent = m.gapLine(rows); }).catch(() => {});
+    return p;
+  }
+  /* The chart, your run beside it, and the rows that open in place. */
+  function partsNode() {
+    const parts = el("div", "race-parts");
+    parts.id = `${P}-parts`;
+    const two = el("div", "race-two");
+    two.append(chartHost, el("div", "race-two__side"));
+    parts.append(two, el("div", "race-folds"));
+    return parts;
+  }
+  /* Your own run, from its log: `log` as kept, or `entries` as typed here. */
+  async function showRun({ wpm, acc, ms, startMs, log, entries, more = null }) {
+    const parts = document.getElementById(`${P}-parts`);
+    if (!parts) return;
+    const m = await import("../live/race-results.js");
+    const mineAt = S.starts.get(true);
+    if (startMs === undefined || startMs === null) startMs = mineAt === undefined ? null : mineAt;
+    const typed = entries || (await import("../share/codec.js").then((c) => c.decodeLog(c.fromBase64Url(log)).entries));
+    const facts = m.runFacts({ entries: typed, text: S.text, ms });
+    const onAt = (t) => playFrom(t - 1000);
+    /* Drawn again when the starts come: what was open stays open, and the
+       focus stays where it was. */
+    const open = [...parts.querySelectorAll('.race-fold__row[aria-expanded="true"]')].map((b) => b.id);
+    const at = document.activeElement && parts.contains(document.activeElement) ? document.activeElement.id : "";
+    parts.querySelector(".race-two__side").replaceChildren(m.yourRun({ id: `${P}-your-run`, wpm, acc, ms, startMs, facts, more }));
+    const kb = m.keysBySpeed({ id: `${P}-keys`, facts });
+    parts.querySelector(".race-folds").replaceChildren(m.mistakes({ id: `${P}-mistakes`, facts, onAt }), ...(kb ? [kb] : []));
+    for (const id of open) { const b = document.getElementById(id); if (b && b.getAttribute("aria-expanded") === "false") b.click(); }
+    if (at) { const b = document.getElementById(at); if (b && b !== document.activeElement) b.focus({ preventScroll: true }); }
+    if (chart) chart.redraw();
+    ownCosts = facts.costs;
+    if (story) await paintWon();
+    ownRun = { wpm, acc, ms, entries: typed, more };
+  }
+  /* Start, from Go to each racer's first key, comes with the kept race a
+     moment after the result: into its column, each row's label, and Your
+     run. A recording has none. */
+  let ownRun = null;
+  const startOf = (r) => (r.rec ? undefined : S.starts.get(r.you ? true : r.handle));
+  function writeStart(li, r) {
+    const t = startOf(r);
+    const cell = li.querySelector(".place-list__start");
+    if (!cell || t === undefined || cell.textContent) return;
+    import("../live/race-results.js").then((m) => {
+      if (cell.textContent) return;
+      cell.textContent = m.startText(t);
+      li.setAttribute("aria-label", `${li.getAttribute("aria-label")}, ${m.startWords(t)}`);
+    }).catch(() => {});
+  }
+  function paintStarts(data) {
+    S.starts = new Map(data.racers.filter((r) => Number.isFinite(r.startMs) && r.startMs !== null && !r.rec && (r.you || r.handle !== "A racer")).map((r) => [r.you ? true : r.handle, r.startMs]));
+    if (S.replayPageOn) return;
+    document.querySelectorAll(`#${P}-list .place-list__row`).forEach((li, k) => { if (finishRows[k]) writeStart(li, finishRows[k]); });
+    if (ownRun && S.starts.has(true)) showRun(ownRun).catch(() => {});
+  }
+  /* More: one icon button, whose sheet says the rest. */
+  function moreButton(items) {
+    const b = btn(`${P}-more`, "", "btn live-actions__more");
+    b.innerHTML = icon("ellipsis");
+    b.setAttribute("aria-label", "More");
+    b.setAttribute("aria-haspopup", "dialog");
+    b.addEventListener("click", async () => {
+      const { openRaceMore } = await import("../live/race-more.js");
+      openRaceMore({ id: `${P}-more-sheet`, opener: b, ...items() });
+    });
+    return b;
+  }
+  const videoRow = () => {
+    const v = btn(`${P}-video`, "Make a video");
+    v.addEventListener("click", async () => { if (!rview) await openReplay(S.replayRound || undefined); if (rview) rview.openVideo(); });
+    return v;
+  };
+
   /* ---- watching (L5) ---- */
-  const watchRacers = () => [...S.seats.values()].filter((x) => !S.racers || S.racers.has(x.n)).sort((a, b) => a.n - b.n);
+  const watchRacers = () => [...S.seats.values()].filter((x) => !S.racers || S.racers.has(x.n)).sort((a, b) => a.n - b.n).map((x) => ({ ...x, mark: markOf(x.n) }));
   function startWatchRound(board, seed, at) {
     /* A quote or a passage (Race now, P5) is loaded first. */
     if (!boardTextsReady(board)) { ensureBoardTexts(board).then(() => startWatchRound(board, seed, at)).catch(() => {}); return; }
@@ -1330,8 +1637,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     } else if (state === "finished" && S.result) {
       const holder = el("div", "live-list");
       holder.id = `${P}-watch-list`;
-      holder.append(...markedList(rowsFromResult()));
-      panel.append(holder, replayHost);
+      holder.append(...resultList(rowsFromResult()));
+      panel.append(holder, replayHost, chartHost);
     } else {
       panel.append(seatList());
     }
@@ -1460,6 +1767,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     /* A new round starts from nobody ready: the room cleared the flags. */
     S.seats = new Map([...S.seats].map(([n, x]) => [n, { ...x, ready: false }]));
     if (S.wrOn) stopWatchRound();
+    chartSoon();
     if (watcher()) { paintWatch(); return; }
     if (S.phase === "countdown" || S.phase === "racing") {
       /* The room's clock ran out under this person. */
@@ -1536,7 +1844,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function connect() {
     const { liveSocketUrl } = S.api;
     const c = createLiveClient({ code: S.code, url: liveSocketUrl(S.code, S.guest && S.guest.token, S.watchOnly), storage: (() => { try { return sessionStorage; } catch { return null; } })() });
-    c.on("room", (m) => { S.everOpen = true; onRoom(m); })
+    c.on("look", onLook).on("room", (m) => { S.everOpen = true; onRoom(m); })
       .on("seat", onSeat).on("start", onStart).on("p", onPos).on("fin", onFin).on("result", onResult)
       .on("again", onAgain).on("say", onSayMsg).on("watching", onWatching).on("wait", onWait).on("err", onErr).on("closed", onClosed)
       .on("status", (s) => {
@@ -1712,11 +2020,12 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       for (const t of others()) {
         if (caretOf.has(t.n)) continue;
         const pc = new PaceCaret(engine, 40, "line", (ms) => theirChars(ms, track(t.n)));
-        pc.el.append(discNode(t.handle, "tt-pace-caret__who", t.pic, t.rank || undefined, { patch: false }));
+        wearMark(pc.el, t.n);
         caretOf.set(t.n, { el: pc.el, pc });
       }
     }
     drawRaceList(true);
+    openTrack();
     tickCountdown();
     cancelAnimationFrame(S.frame);
     S.frame = requestAnimationFrame(frame);
@@ -1738,8 +2047,15 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     document.body.classList.add("is-ranked");
   }
 
+  /* A cursor in its racer's color, under their mark. */
+  function wearMark(node, n) {
+    const k = markOf(n) || 0;
+    node.style.background = markColor(k);
+    node.append(markNode(k, "tt-pace-caret__who"));
+  }
+
   /* The other cursor: this run's own clock (practice-boot.js draws it with
-     the pace cursor), with their picture riding on it. */
+     the pace cursor), under their mark. */
   function ghost() {
     if (S.phase !== "countdown" && S.phase !== "racing") return null;
     const t = group() ? others()[0] || null : them();
@@ -1749,8 +2065,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       charsAt: (ms) => theirChars(ms, track(t ? t.n : themN())),
       decorate: (node) => {
         if (!t || !node) return;
-        const d = discNode(t.handle, "tt-pace-caret__who", t.pic, t.rank || undefined, { patch: false });
-        node.append(d);
+        wearMark(node, t.n);
         if (group()) caretOf.set(t.n, { el: node, pc: null });
       },
     };
@@ -1764,9 +2079,21 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
      list, by the room's own rule (engine/places.js). */
   function rowsWithRecs() {
     const real = rowsFromResult();
-    const recs = (S.rn && S.rn.live ? S.rn.live : []).map((r) => ({ n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: false, wpm: r.wpm, acc: r.acc, ms: r.ms, rec: true, rating: ratingFor(r.handle) }));
+    const recs = (S.rn && S.rn.live ? S.rn.live : []).map((r) => ({ n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, mark: markOf(r.n), you: false, wpm: r.wpm, acc: r.acc, ms: r.ms, rec: true, rating: ratingFor(r.handle) }));
     wantRatings(recs.map((r) => r.handle), redrawRatings);
     return placeRows([...real, ...recs].map((r) => ({ ...r, counted: r.figures !== false })));
+  }
+  /* ", 19 of 25 words": how far a racer who did not finish was last seen,
+     from the positions this page drew. Nothing where it saw none, as on a
+     page opened after the race. */
+  function howFar(n) {
+    const last = S.tracks.has(n) ? S.tracks.get(n).samples.at(-1) : null;
+    const i = n === S.me ? S.lastI : last ? last.i : -1;
+    const words = S.text ? S.text.split(" ") : [];
+    if (!(i >= 0) || !words.length) return "";
+    let end = -1, done = 0;
+    for (const w of words) { end += w.length + 1; if (end <= i) done++; }
+    return `, ${done} of ${words.length} words`;
   }
   function rowsFromResult() {
     const list = S.result || [];
@@ -1777,12 +2104,12 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       wantOf(s);
       const row = {
         n: r.n, place: r.place, handle: s ? s.handle : "A racer", pic: s ? s.pic : null,
-        rankNo: s && s.rank ? s.rank : undefined, you: r.n === S.me, wpm: r.wpm, acc: r.acc, ms: r.state === "counted" ? r.ms : 0,
+        rankNo: s && s.rank ? s.rank : undefined, mark: markOf(r.n), you: r.n === S.me, wpm: r.wpm, acc: r.acc, ms: r.state === "counted" ? r.ms : 0,
         won: r.won, tied: r.tied,
         rating: ratingOf(s),
       };
       if (r.state === "not counted") { row.note = "Not counted"; row.figures = false; }
-      else if (r.state === "did not finish") { row.note = "Did not finish"; row.figures = false; }
+      else if (r.state === "did not finish") { row.note = `Did not finish${howFar(r.n)}`; row.figures = false; }
       /* A counted run of a signed-in racer on a rated text is rated, and
          the service replayed it (P5): the row says Verified. */
       else if (r.state === "counted" && s && !s.guest && raceKindOf(S.board) !== null) row.verified = true;
@@ -1797,7 +2124,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (rows[k].figures === false) {
         const f = li.querySelector(".place-list__figures");
         if (f) f.remove();
-        li.setAttribute("aria-label", `${ordinal(rows[k].place)}, ${rows[k].handle}${ratingTail(rows[k])}, ${rows[k].note}`);
+        li.setAttribute("aria-label", `${ordinal(rows[k].place)}, ${rows[k].handle}${markWord(rows[k])}${ratingTail(rows[k])}, ${rows[k].note}`);
       }
     });
     return ol;
@@ -1812,23 +2139,41 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function ownRow(note) {
     const m = meSeat();
     const own = S.own || {};
-    return { n: S.me, place: 1, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: own.wpm || 0, acc: own.acc || 0, ms: own.ms || 0, note, rating: ratingOf(m) };
+    return { n: S.me, place: 1, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, mark: markOf(S.me), you: true, wpm: own.wpm || 0, acc: own.acc || 0, ms: own.ms || 0, note, rating: ratingOf(m) };
   }
+
+  let finishRows = [];
+  /* Each other racer with something to offer: their sheet (release 564),
+     from More. */
+  const racerRows = () => finishRows.flatMap((r) => {
+    const s = r && Number.isInteger(r.n) ? seatOf(r.n) : null;
+    if (!s || r.n === S.me || S.me < 0 || r.rec) return [];
+    const named = !s.guest && /^[A-Za-z0-9-]{3,64}$/.test(s.handle);
+    const canRace = !!S.result && named && !S.guest && (group() || S.rn);
+    const canFriend = !!S.result && named && !S.guest;
+    if (!S.client && !canRace && !canFriend) return [];
+    return [{ handle: s.handle, pic: s.pic, rankNo: s.rank || undefined, mark: markOf(r.n), onOpen: (opener) => openRacer(r, s, { canRace, canFriend, named }, opener) }];
+  });
 
   function renderFinish() {
     if (!box) return;
-    const holder = box.querySelector(`#${P}-list`) || (() => { const d = el("div", "live-list"); d.id = `${P}-list`; verdict.after(d); return d; })();
+    const holder = box.querySelector(`#${P}-list`) || (() => { const d = el("div", "live-list"); d.id = `${P}-list`; (box.querySelector(`#${P}-gap`) || verdict).after(d); return d; })();
+    /* Until the result comes, the track stands above the list and the
+       others keep moving on it. */
+    if (S.result) dropTrack();
+    else if (trk && trackHost.nextSibling !== holder) { holder.before(trackHost); trk.measure(); requestAnimationFrame(trackOn); }
     let ol, rowsNow;
     const keep = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : "";
+    let head = [];
     if (S.result) {
       const rows = S.rn ? rowsWithRecs() : rowsFromResult();
       rowsNow = rows;
-      ol = finishList(rows);
-      ol.querySelectorAll(".place-list__row").forEach((li, k) => {
-        if (!rows[k] || !rows[k].rec) return;
-        li.append(recMark());
-        li.setAttribute("aria-label", `${rows[k].tied ? "Tied for " : ""}${ordinal(rows[k].place)}, ${rows[k].handle}${ratingTail(rows[k])}, recording, ${speed(rows[k].wpm)}${rows[k].ms > 0 ? `, ${spokenTime(rows[k].ms)}` : ""}`);
-      });
+      const made = resultList(rows);
+      ol = made[made.length - 1];
+      head = made.slice(0, -1);
+      const gap = gapNode(rows);
+      box.querySelector(`#${P}-gap`)?.remove();
+      verdict.after(gap);
       const mine = (S.result || []).find((r) => r.n === S.me);
       const myRow = rows.find((r) => r.you);
       if (mine) {
@@ -1845,37 +2190,26 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       wantOf(meSeat(), ...others());
       for (const t of others()) {
         const tr = track(t.n);
-        rows.push({ n: t.n, place: rows.length + 1, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: theirWpm(tr), acc: 0, note: tr.fin !== null ? "Finished" : "Still typing", rating: ratingOf(t) });
+        rows.push({ n: t.n, place: 0, fin: tr.fin, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: theirWpm(tr), acc: 0, note: tr.fin !== null ? "Finished" : "Still typing", rating: ratingOf(t) });
+      }
+      /* Your place so far, among those who have finished; a racer still
+         typing has none yet. */
+      if (!(S.own && S.own.refused)) {
+        const ms = (r) => (r.you ? (S.own ? S.own.ms : Infinity) : r.fin === null || r.fin === undefined ? Infinity : r.fin);
+        rows.sort((x, y) => (ms(x) === ms(y) ? 0 : ms(x) - ms(y)));
+        rows.forEach((r) => { r.place = ms(r) === Infinity ? 0 : 1 + rows.filter((q) => ms(q) < ms(r)).length; });
       }
       ol = placeList(rows);
       ol.querySelectorAll(".place-list__row").forEach((li, k) => {
-        if (k >= 1) { const a = li.querySelector(".place-list__acc"); if (a) a.remove(); if (!theirWpm(track(rows[k].n))) { const f = li.querySelector(".place-list__figures"); if (f) f.remove(); } }
+        if (!rows[k].you) { const a = li.querySelector(".place-list__acc"); if (a) a.remove(); if (!theirWpm(track(rows[k].n))) { const f = li.querySelector(".place-list__figures"); if (f) f.remove(); } }
       });
     }
     ol.classList.add("place-list--finish");
     /* Each row is its seat's: a phrase from that person shows beside it.
-       What concerns one other racer (Race, Send my run, Add friend, and
-       Show their phrases) opens from their row as their sheet (release
-       564; the duels and race board), so the rows stay one line each. */
-    ol.querySelectorAll(".place-list__row").forEach((li, k) => {
-      const r = rowsNow[k];
-      if (!r || !Number.isInteger(r.n)) return;
-      li.dataset.n = String(r.n);
-      const s = seatOf(r.n);
-      if (!s || r.n === S.me || S.me < 0 || r.rec) return;
-      const named = !s.guest && /^[A-Za-z0-9-]{3,64}$/.test(s.handle);
-      const canRace = !!S.result && named && !S.guest && (group() || S.rn);
-      const canFriend = !!S.result && named && !S.guest;
-      if (!S.client && !canRace && !canFriend) return;
-      const more = btn(`${P}-more-${r.n}`, "", "place-list__more");
-      more.setAttribute("aria-label", `More for ${s.handle}`);
-      more.setAttribute("aria-haspopup", "dialog");
-      more.innerHTML = icon("ellipsis");
-      more.addEventListener("click", () => openRacer(r, s, { canRace, canFriend, named }, more));
-      li.classList.add("place-list__row--more");
-      li.append(more);
-    });
-    holder.replaceChildren(...(rowsNow.some((r) => r.verified) ? [verifiedMark({ link: false }), ol] : [ol]));
+       The rows are not controls: what concerns one racer opens from More. */
+    ol.querySelectorAll(".place-list__row").forEach((li, k) => { const r = rowsNow[k]; if (r && Number.isInteger(r.n)) li.dataset.n = String(r.n); });
+    finishRows = rowsNow;
+    holder.replaceChildren(...head, ol);
     renderActions();
     paintSaid();
     if (keep && keep !== document.activeElement.id) { const again = document.getElementById(keep); if (again) again.focus({ preventScroll: true }); }
@@ -2033,51 +2367,49 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (S.rn) { raceNowAgain(again); return; }
       raceAgain();
     });
-    const quiet = el("div", "live-actions__quiet");
-    const rep = replayButton("Replay");
+    /* Share is the run's own Share on the card, which is folded away. */
+    const canShare = !!document.getElementById("tt-share");
+    const pressShare = () => { const b = document.getElementById("tt-share"); if (b) b.click(); };
     const share = btn(`${P}-share`, "", "btn live-actions__share");
     share.innerHTML = `${icon("share-2")}<span>Share</span>`;
-    share.addEventListener("click", () => { const b = document.getElementById("tt-share"); if (b) b.click(); });
-    share.hidden = !document.getElementById("tt-share");
-    quiet.append(rep, share, sayCtl.el);
-    row.append(again, quiet);
-    box.append(row, replayHost);
+    share.addEventListener("click", pressShare);
+    share.hidden = !canShare;
+    row.append(again, replayButton(), share, moreButton(() => {
+      const out = [];
+      if (canShare) { const p = btn(`${P}-more-share`, "Share"); p.dataset.phone = ""; p.addEventListener("click", pressShare); out.push(p); }
+      out.push(videoRow());
+      return { rows: out, say: S.client && S.me >= 0 ? sayCtl.el : null, racers: racerRows() };
+    }));
+    (box.querySelector(".live-between") || box.querySelector(`#${P}-list`)).after(row);
+    const parts = box.querySelector(`#${P}-parts`);
+    row.after(wonHost, replayHost);
+    if (parts) replayHost.after(parts);
     const note = el("p", "ranked-result__friend-note");
     note.id = `${P}-again-note`;
     note.setAttribute("role", "status");
     if (!group() && S.againFrom >= 0 && t) note.textContent = `${t.handle} wants to race again.`;
-    box.append(note);
-    if (runRow && runRow.isConnected) box.append(runRow.parentNode.parentNode);
+    row.after(note);
     again.focus({ preventScroll: false });
   }
 
-  /* Your run (release 564): at a race's finish the run's own card (its
-     speed, Next test, Share and its details) folds into one row, so the
-     finish shows one speed for the run, the service's, and one Share. The
-     row opens the card where it always was. */
-  let runRow = null;
-  function foldCard(resultsEl, r) {
+  /* Your run (release 564; RR5a): at a race's finish the run's own card
+     (its speed, Next test, Share and its details) is folded away, so the
+     finish shows one speed for the run, the service's, and one Share. Your
+     run has its figures, and More about this run opens the card. */
+  function foldCard(resultsEl) {
     resultsEl.classList.add("is-live-folded", "is-head-to-head");
-    const g = el("div", "glist live-run-fold");
-    const rows = el("div", "glist__rows");
-    runRow = btn(`${P}-your-run`, "", "glist__row live-run-fold__row");
-    runRow.setAttribute("aria-expanded", "false");
-    runRow.setAttribute("aria-controls", resultsEl.id || "tt-results");
-    const label = el("span", "glist__label", "Your run");
-    const setup = resultsEl.querySelector("#tt-setup-line");
-    const secs = Math.round((Number(r && r.ms) || 0) / 1000);
-    const sub = el("span", "glist__sub", [setup ? setup.textContent.trim() : "", secs > 0 ? `${secs} ${secs === 1 ? "second" : "seconds"}` : ""].filter(Boolean).join(", "));
-    label.append(sub);
-    const chev = el("span", "glist__chevron");
-    chev.innerHTML = icon("chevron-down");
-    runRow.append(label, chev);
-    runRow.addEventListener("click", () => {
+    box.append(partsNode());
+  }
+  function cardButton(resultsEl) {
+    const b = btn(`${P}-run-card`, "More about this run", "btn btn--quiet race-run-card");
+    b.setAttribute("aria-expanded", "false");
+    b.setAttribute("aria-controls", resultsEl.id || "tt-results");
+    b.addEventListener("click", () => {
       const open = resultsEl.classList.toggle("is-live-folded") === false;
-      runRow.setAttribute("aria-expanded", open ? "true" : "false");
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) { const h = resultsEl.querySelector(".results__head"); if (h) h.scrollIntoView({ block: "start" }); }
     });
-    rows.append(runRow);
-    g.append(rows);
-    box.append(g);
+    return b;
   }
   /* The card's large speed takes the service's figure once it answers,
      so the run has one speed on the page (release 564: it showed 53.44 on
@@ -2134,17 +2466,20 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
     const ms = Math.max(0, Math.round(Number(r.ms) || 0));
     S.own = { wpm: Number(r.wpm) || v.wpm || 0, acc: Number(r.accuracy) || v.acc || 0, ms };
+    S.ownAt = performance.now() - ms;
     /* Send my run (release 550): the keystrokes of this run, kept for the tab. */
     S.ownKeys = keylog;
     if (!S.doneSent && S.client) { S.client.done(ms); S.doneSent = true; }
     verdict.textContent = "Sending your run…";
-    foldCard(resultsEl, r);
+    foldCard(resultsEl);
     renderFinish();
+    const runParts = () => showRun({ wpm: S.own.wpm, acc: S.own.acc, ms: S.own.ms, startMs: S.own.startMs, entries: keylog, more: cardButton(resultsEl) }).catch(() => {});
     (async () => {
       try {
         const out = await S.api.sendLiveRun(S.code, toBase64Url(encodeLog(keylog, { quantum: 1 })), S.guest && S.guest.token);
         S.own = { wpm: out.wpm, acc: out.acc, ms: out.ms };
         endSaid(S.own);
+        runParts();
         cardSpeedFrom(resultsEl, out.wpm);
         const exact = resultsEl.querySelector("#results-exact-time");
         if (exact && out.ms > 0) exact.textContent = exactTime(out.ms);
@@ -2153,6 +2488,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       } catch (e) {
         S.own = { ...S.own, refused: true };
         endSaid(null);
+        runParts();
         verdict.textContent = e && (e.code === "refused" || e.status === 422 || e.status === 400)
           ? "Your run was not counted."
           : S.api.liveErrorText(e);

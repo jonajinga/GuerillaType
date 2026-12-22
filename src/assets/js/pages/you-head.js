@@ -295,7 +295,7 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
   /* Every later change to the head (a drawing that arrives, the rack, the
      plate) is kept too, once the head has been still a moment. */
   new MutationObserver(() => keepSoon(head)).observe(head, { subtree: true, childList: true, attributes: true, characterData: true });
-  for (const ev of [PICTURE_EVENT, OUTFIT_EVENT, "gt:profiles-saved", "gt:synced", "gt:account"]) window.addEventListener(ev, paint);
+  for (const ev of [PICTURE_EVENT, OUTFIT_EVENT, "gt:profiles-saved", "gt:synced", "gt:account", "gt:purse"]) window.addEventListener(ev, paint);
   window.addEventListener("storage", paint);
 }
 

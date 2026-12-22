@@ -1,3 +1,5 @@
+import { wornByHandle } from "../social/worn.js";
+import { flagsByHandle } from "../social/codename-flag.js";
 import { raceNow, recordings, recordingsOf, waitLonger } from "./now.js";
 import { racePast, recentRaces } from "./past.js";
 import { raceAgain } from "./again.js";
@@ -224,14 +226,20 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
   if (who.user && who.user !== duel.maker_id && (await blockedEitherWay(env, who.user, duel.maker_id))) throw notOpen();
   let pic: string | null = null;
   let rank: number | null = null;
+  let worn: string[] = [];
+  let flag = "";
   if (who.user) {
     pic = await pictureFor(env, who.user, who.handle);
     rank = (await ranksByHandle(env, [who.handle], true)).get(who.handle) ?? null;
+    /* The seat's picture is dressed as it is everywhere else, with its flag. */
+    if (pic) worn = (await wornByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? [];
+    flag = (await flagsByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? "";
   }
   const h = new Headers({ Upgrade: "websocket" });
   const set = (k: string, v: string) => h.set(k, encodeURIComponent(v));
   set("X-Live-Key", who.key); set("X-Live-User", who.user); set("X-Live-Handle", who.handle);
   set("X-Live-Pic", pic ?? ""); set("X-Live-Rank", rank ? String(rank) : ""); h.set("X-Live-Guest", who.guest ? "1" : "0");
+  set("X-Live-Worn", worn.join(",")); set("X-Live-Flag", flag);
   for (const k of ["Sec-WebSocket-Key", "Sec-WebSocket-Version", "Sec-WebSocket-Extensions", "Sec-WebSocket-Protocol"]) {
     const v = request.headers.get(k);
     if (v) h.set(k, v);
@@ -382,7 +390,7 @@ async function setWatch(request: Request, env: Env, ctx: ExecutionContext): Prom
 
 /* GET /live/replay/<code> (B4a). */
 type RoundRow = { id: string; round: number; kind: string; board: string; seed: number; maker_id: string | null; ended_at: string; open_watch: number };
-type RunRow = { user_id: string | null; guest_id: string | null; handle: string; place: number; wpm: number; acc: number; ms: number; log: string };
+type RunRow = { user_id: string | null; guest_id: string | null; handle: string; place: number; wpm: number; acc: number; ms: number; start_ms: number | null; log: string };
 
 async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode: string): Promise<Response> {
   await limitClient(env, request);
@@ -423,7 +431,7 @@ async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode
   }
   if (!pick) throw notFound();
   const runs = ((await env.DB.prepare(
-    `SELECT user_id, guest_id, handle, place, wpm, acc, ms, log FROM live_race_runs WHERE race_id = ? AND place IS NOT NULL AND removed_at IS NULL ORDER BY place`,
+    `SELECT user_id, guest_id, handle, place, wpm, acc, ms, start_ms, log FROM live_race_runs WHERE race_id = ? AND place IS NOT NULL AND removed_at IS NULL ORDER BY place`,
   ).bind(pick.id).all<RunRow>()).results ?? []);
   const viewerId = who && who.user ? who.user : "";
   const racers: Record<string, unknown>[] = [];
@@ -440,7 +448,7 @@ async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode
     const named = you || !r.user_id || !(await optedOut(env, r.user_id, "live_names"));
     racers.push({
       handle: named ? r.handle : "A racer", pic: named && r.user_id ? pics.get(r.handle) ?? null : null, rank: named && r.user_id ? ranks.get(r.handle) ?? null : null,
-      guest: !r.user_id, place: r.place, wpm: r.wpm, acc: r.acc, ms: r.ms, you, shown, log: shown ? r.log : null,
+      guest: !r.user_id, place: r.place, wpm: r.wpm, acc: r.acc, ms: r.ms, startMs: r.start_ms, you, shown, log: shown ? r.log : null,
     });
   }
   /* A Race now, a race of a past race, or the daily race: its recordings

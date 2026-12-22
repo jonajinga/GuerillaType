@@ -22,6 +22,7 @@
       exists for exactly that. */
 
 import { getMe } from "./net/api.js";
+import { HANDS_OVER_EARLY } from "./social/hand-over-switch.js";
 import { readSession, writeSession, clearSession, resolveStartup } from "./auth/session.js";
 import { KEY_PUBLIC } from "./storage.js";
 import { inGroupFor } from "./social/in-group.js";
@@ -45,6 +46,8 @@ function set(session, opts) {
   followWithPicture();
   followWithFacts();
   followWithKeptRank();
+  followWithHandOver();
+  followWithLateAddition();
   for (const fn of listeners) { try { fn(current); } catch { /* one bad listener must not stop the rest */ } }
   /* For what follows sign-in without loading this module: the You
      button (social/you-button.js) and the You page's head. */
@@ -80,6 +83,19 @@ function followWithFacts() {
   }
 }
 
+/* The gear and coins this browser counted, handed to the account once,
+   after a clean sync (social/hand-over.js). */
+let handOver = null;
+function followWithHandOver() {
+  const session = current;
+  if (session) {
+    if (!handOver) handOver = import("./social/hand-over.js").catch(() => { handOver = null; return null; });
+    handOver.then((m) => { if (m && current === session) m.startHandOver(session.user); });
+  } else if (handOver) {
+    handOver.then((m) => { if (m && !current) m.stopHandOver(); });
+  }
+}
+
 /* The kept rank (engine/rank.js): this browser's rank and the account's
    folded after each sync, so the higher stands on both
    (social/kept-rank-sync.js). Fetched only while somebody is signed in. */
@@ -91,6 +107,21 @@ function followWithKeptRank() {
     keptRankSync.then((m) => { if (m && current === session) m.startKeptRank(session.user); });
   } else if (keptRankSync) {
     keptRankSync.then((m) => { if (m && !current) m.stopKeptRank(); });
+  }
+}
+
+/* A profile that joins after the account's purse has started adds its own
+   count once (social/late-addition.js), under the hand-over's switch.
+   Fetched only while somebody is signed in. */
+let lateAddition = null;
+function followWithLateAddition() {
+  if (!HANDS_OVER_EARLY) return;
+  const session = current;
+  if (session) {
+    if (!lateAddition) lateAddition = import("./social/late-addition.js").catch(() => { lateAddition = null; return null; });
+    lateAddition.then((m) => { if (m && current === session) m.startLateAddition(session.user); });
+  } else if (lateAddition) {
+    lateAddition.then((m) => { if (m && !current) m.stopLateAddition(); });
   }
 }
 

@@ -17,12 +17,13 @@ export function listOfRun(s) {
   return l.lang || s.lang || null;
 }
 export function recentLists(profile, n = RECENT_LISTS) {
+  /* A mix is not a list: the ones you named have a place of their own. */
   const seen = new Set();
   const runs = Array.isArray(profile && profile.sessions) ? [...profile.sessions] : [];
   runs.sort((a, b) => (Date.parse(b && b.at) || 0) - (Date.parse(a && a.at) || 0));
   for (const s of runs) {
     const id = listOfRun(s);
-    if (id && id !== "missed") seen.add(id);
+    if (id && id !== "missed" && !id.startsWith("mix.")) seen.add(id);
     if (seen.size >= n + 20) break;
   }
   return [...seen];

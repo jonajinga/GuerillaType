@@ -192,6 +192,7 @@ export default {
       ptsHere += speed;
       if (firstAt >= 0) { typingMs += Math.max(0, lastAt - firstAt); chars += Math.max(0, keysHere - 1); }
       decoded++;
+      api.sound("power");
       card.push({ text: d.text, ms, wrong: wrongHere, points: Math.max(0, ptsHere), hints: b.hinted.size });
       if (mode === "daily" && !replay) writeDay(day);
       between = true;
@@ -281,6 +282,7 @@ export default {
           found++;
           points += POINTS.decode; ptsHere += POINTS.decode;
           reveal(want);
+          api.sound("hit", { soft: 0.7 });
           paintKey();
           const places = b.places(want);
           api.say(`${d.key[want].toUpperCase()} is ${want}: ${places} ${places === 1 ? "place" : "places"}.`);

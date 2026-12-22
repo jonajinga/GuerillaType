@@ -50,7 +50,6 @@ import { getMyPublic, putMyPublic, deleteMyPublic } from "../net/api.js";
 import { buildSummary } from "../engine/public-summary.js";
 import { withQuarters } from "../engine/quarters-public.js";
 import { readSession } from "../auth/session.js";
-import { HANDS_OVER_EARLY } from "../social/hand-over.js";
 
 export function readPublic(accountId) {
   try {
@@ -89,18 +88,8 @@ async function summaryToSend(profileId, now = new Date()) {
    "missing" (no such profile here), "off", or "failed". Never throws:
    it runs in the background, and a failure here must never be what a
    person typing on the practice page finds out about. */
-/* Does this summary show anything bought in the Supply Depot? */
-const showsBought = (s) => !!(s && (s.keyboard || (s.build && s.build.parts && s.build.parts.length) || (s.quarters && s.quarters.places && (s.quarters.places.keyboard || s.quarters.places.flag))));
-/* Then the service is handed this browser's items first, once, so it can
-   tell they are yours (social/trade-sync.js, handOver). Whatever comes of
-   it, the page is published. */
-async function handOverFor(summary, afterSync) {
-  if (!HANDS_OVER_EARLY || !showsBought(summary)) return;
-  try { await (await import("../social/trade-sync.js")).handOver({ afterSync }); } catch { /* the page goes out all the same */ }
-}
-
 let sending = null;
-export async function publishIfChanged(user, { force = false, afterSync = false } = {}) {
+export async function publishIfChanged(user, { force = false } = {}) {
   if (!user || !user.id) return "off";
   /* The session cache is re-read before anything is sent, as the sync
      engine does: another tab may have signed out, or signed somebody
@@ -112,11 +101,10 @@ export async function publishIfChanged(user, { force = false, afterSync = false 
   const summary = await summaryToSend(st.profileId);
   if (!summary) return "missing";
   const json = JSON.stringify(summary);
-  await handOverFor(summary, afterSync);
   if (!force && json === st.sent) return "same";
   // One request at a time per tab; a second call waits for the first and
   // then compares against what it sent.
-  if (sending) { await sending.catch(() => {}); return publishIfChanged(user, { force, afterSync }); }
+  if (sending) { await sending.catch(() => {}); return publishIfChanged(user, { force }); }
   /* A republish is the browser's own (auto): the service refuses it once
      the person has turned the page off on another device, and this
      browser learns that it is off. */
@@ -216,7 +204,7 @@ function onSynced() {
   if (!current) return;
   if (timer) clearTimeout(timer);
   const who = current;
-  timer = setTimeout(() => { timer = null; if (current === who) publishIfChanged(who, { afterSync: true }); }, 1500);
+  timer = setTimeout(() => { timer = null; if (current === who) publishIfChanged(who); }, 1500);
 }
 export function startPublisher(user) {
   if (!user || !user.id) return;

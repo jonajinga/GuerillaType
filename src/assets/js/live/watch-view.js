@@ -3,7 +3,7 @@
    place list. A watcher has no cursor of their own and no input, so this is
    drawn by hand and not by the typing engine: the text is a paragraph of
    letters, each racer's cursor is a small mark laid over the letter they
-   have reached, with their picture riding on it, and the place list is the
+   have reached, in the color of their mark and under it, and the place list is the
    same one the race itself uses.
 
    The clock. A racer's positions are stamped on that racer's own run clock,
@@ -26,8 +26,8 @@
    worked out. The view runs no clock of its own then: live/replay-view.js
    owns the replay's clock and plays the kept keystroke logs through it. */
 
-import { placeList, placeWord } from "../social/place-list.js";
-import { discNode } from "../social/person.js";
+import { placeList, placeWord, markWord } from "../social/place-list.js";
+import { markColor, markNode } from "../util/racer-mark.js";
 import { icon } from "../util/icons.js";
 import { speedFigure } from "../util/speed-figure.js";
 import { liveSpeed, nobodyLeads } from "./replay-plan.js";
@@ -73,7 +73,7 @@ export function charsAt(tr, t, total) {
 /* createWatchRace({ id, speed, racers, say, goAt }):
      id      the element id prefix (tt-lr-watch)
      speed   (wpm) -> "58 wpm", in the person's own unit
-     racers  () -> [{ n, handle, pic, rank, here }], the seats racing
+     racers  () -> [{ n, handle, pic, rank, here, mark }], the seats racing
      say     (text) -> the page's polite region
      goAt    () -> the start, as this browser's own clock (Date.now), or 0
      follow  true for a live race that is watched (release S5, item 9): a
@@ -162,7 +162,8 @@ export function createWatchRace({ id, speed, racers, say, goAt, follow = false }
     node.dataset.n = String(seat.n);
     node.style.setProperty("--n", String(seat.n));
     node.setAttribute("aria-hidden", "true");
-    node.append(discNode(seat.handle, "tt-pace-caret__who", seat.pic, seat.rank || undefined, { patch: false }));
+    node.style.borderLeftColor = markColor(seat.mark || 0);
+    node.append(markNode(seat.mark || 0, "tt-pace-caret__who"));
     textEl.append(node);
     c = { node };
     cursors.set(seat.n, c);
@@ -179,7 +180,7 @@ export function createWatchRace({ id, speed, racers, say, goAt, follow = false }
       const last = a.length ? a[a.length - 1] : null;
       const chars = tr.fin !== null ? text.length : last ? last.i : 0;
       const wpm = last ? liveSpeed(last.i, last.ms) : null;
-      return { n: s.n, handle: s.handle, pic: s.pic, rankNo: s.rank || undefined, wpm, i: chars, gone: s.here === false, fin: tr.fin };
+      return { n: s.n, handle: s.handle, pic: s.pic, rankNo: s.rank || undefined, mark: s.mark, wpm, i: chars, gone: s.here === false, fin: tr.fin };
     });
     out.sort((a, b) => b.i - a.i || a.n - b.n);
     if (nobodyLeads(out)) return out.map((r) => ({ ...r, place: 0 }));
@@ -235,7 +236,7 @@ export function createWatchRace({ id, speed, racers, say, goAt, follow = false }
          The result keeps the run's own figure, to the person's places. */
       const shown = none ? "" : r.final ? speed(r.wpm) : runningSpeed(r.wpm);
       if (wEl) wEl.textContent = shown;
-      li.setAttribute("aria-label", `${r.tied ? "Tied for " : ""}${placeWord(r.place)}${r.handle}${r.rec ? ", recording" : ""}, ${fin ? "finished, " : ""}${none ? "no speed yet" : shown}${r.final && Number(r.ms) > 0 ? `, ${spokenTime(r.ms)}` : ""}`);
+      li.setAttribute("aria-label", `${r.tied ? "Tied for " : ""}${placeWord(r.place)}${r.handle}${markWord(r)}${r.rec ? ", recording" : ""}, ${fin ? "finished, " : ""}${none ? "no speed yet" : shown}${r.final && Number(r.ms) > 0 ? `, ${spokenTime(r.ms)}` : ""}`);
       if (r.rec) li.append(recMarkNode());
       if (r.gone) {
         const w = el("span", "live-seat__state");

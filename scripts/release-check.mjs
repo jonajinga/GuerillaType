@@ -326,6 +326,9 @@ const BOTH_BUILDS = ["share-page", "race-first-frame", "pd-year", "texts-remove"
   "skyline-guard",
   /* Ciphers (plans/guerrilla-theme.md, item 9), in both builds, as asked. */
   "ciphers",
+  /* Typing Golf (plans/games.md, G9): the game in both builds, and the
+     camp's card only with accounts, against a stand-in service. */
+  "typing-golf",
   /* The Trading Post (plans/guerrilla-theme.md), as teams and open
      duels are: with accounts against a stand-in service, and without
      them that nothing of it is built or said. */
@@ -342,6 +345,8 @@ const BOTH_BUILDS = ["share-page", "race-first-frame", "pd-year", "texts-remove"
   /* Word ladder and Recipes (release 263): the mode in both builds, the
      ladder's board only with accounts. */
   "ladders", "recipes",
+  /* The race chart (plans/race-results.md, RR4): drawn from a made-up race. */
+  "race-chart",
   /* Endless runs (plans/boards.md, "Endless runs"): the page in both
      builds, its boards only with accounts. */
   "sequences",

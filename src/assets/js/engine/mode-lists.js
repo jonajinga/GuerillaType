@@ -295,7 +295,7 @@ export function wordlistList(lists, groups, languages) {
   for (const l of languages || []) nameOf[l.code] = l.name;
   /* A theme is one row, with every language it comes in. */
   const rows = lists.map((l, i) => ({
-    ...(l.versions ? { versions: l.versions.map((v) => `${v.code}:${v.id}:${v.count}`).join(" ") } : {}), id: l.id, name: l.name, line: l.summary, href: l.permalink, practice: l.practiceUrl, count: l.count,
+    ...(l.versions ? { versions: l.versions.map((v) => `${v.code}:${v.id}:${v.count}${v.top ? `:${v.top}` : ""}`).join(" ") } : {}), id: l.id, name: l.name, line: l.summary, href: l.permalink, practice: l.practiceUrl + (l.versions && l.versions[0].top ? "-top" : ""), count: l.count,
     group: l.group, kind: listKind(l), lang: l.versions ? l.versions.filter((v) => v.code !== "sci").map((v) => v.lang).join(" ") : l.lang || "", size: listSize(l.count || 0), added: i,
   }));
   const langs = [...new Set(rows.flatMap((r) => r.lang.split(" ")).filter(Boolean))]

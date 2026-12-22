@@ -101,6 +101,7 @@
 
 /* The hours of the day, for quiet hours (release 78): each hour's minute
    after midnight, and its name. */
+import { GAME_SOUNDS } from "../games/sounds-on.js";
 const HOURS = Array.from({ length: 24 }, (_, h) => ({
   value: String(h * 60),
   label: h === 0 ? "Midnight" : h === 12 ? "Noon" : `${h % 12} ${h < 12 ? "AM" : "PM"}`,
@@ -558,10 +559,6 @@ const MODIFIERS = {
       guide: "test-modifiers",
       controls: {
         "pref-modLetter": { label: "Letter held back", hint: null, guide: "test-modifiers", oldNames: ["A letter held back: the letter"], choicesFrom: "src/_data/modifiers.js" },
-        "pref-modList1": { label: "Mixed languages, list 1", hint: null, guide: "test-modifiers", oldNames: ["Mixed languages: word list 1"], choicesFrom: "the word list picker, filled in by util/mods-pref.js" },
-        "pref-modList2": { label: "Mixed languages, list 2", hint: null, guide: "test-modifiers", oldNames: ["Mixed languages: word list 2"], choicesFrom: "the word list picker, filled in by util/mods-pref.js" },
-        "pref-modList3": { label: "Mixed languages, list 3", hint: null, guide: "test-modifiers", oldNames: ["Mixed languages: word list 3"], choicesFrom: "the word list picker, filled in by util/mods-pref.js" },
-        "pref-modList4": { label: "Mixed languages, list 4", hint: null, guide: "test-modifiers", oldNames: ["Mixed languages: word list 4"], choicesFrom: "the word list picker, filled in by util/mods-pref.js" },
       },
     },
     {
@@ -824,6 +821,14 @@ const WHILE_YOU_TYPE = {
         "pref-focusBlur": { label: "Blur the text until it has focus", hint: null, guide: "while-you-type-settings", oldNames: [] },
         "pref-showKeyTips": { label: "Key tips", hint: null, guide: "while-you-type-settings", oldNames: [] },
         "pref-showTicker": { label: "Ticker of your last keys", hint: null, guide: "while-you-type-settings", oldNames: ["Show ticker"] },
+        "pref-raceTrack": {
+          label: "Race track", hint: null, guide: "while-you-type-settings", oldNames: [], accountsOnly: true,
+          choices: [
+            { value: "lanes", label: "Lanes" },
+            { value: "strip", label: "Strip" },
+            { value: "off", label: "Off" },
+          ],
+        },
       },
     },
     {
@@ -1448,6 +1453,21 @@ const SOUND = {
           guide: "sound-settings",
           oldNames: [],
         },
+        /* Held until the owner has heard them (games/sounds-on.js). */
+        ...(GAME_SOUNDS ? {
+        "pref-gameSounds": {
+          label: "Game sounds",
+          hint: "The sounds of the games: a hit, a word destroyed, a life lost, a win. They begin with the first key you type in a round. Mute all sounds silences them too.",
+          guide: "sound-settings",
+          oldNames: [],
+        },
+        "pref-gameSoundVolume": {
+          label: "Game volume",
+          hint: null,
+          guide: "sound-settings",
+          oldNames: [],
+        },
+        } : {}),
       },
     },
     {

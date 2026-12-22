@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 import { STAGES, COURSE_STAGES } from "../../src/assets/js/engine/course.js";
 import { monthlyGoal } from "../../src/assets/js/engine/periodic.js";
 import { CHALLENGE_ALIASES } from "../../src/assets/js/engine/catalog.js";
-import { GAME_KEYS, RETIRED_GAME_KEYS } from "../../src/assets/js/engine/achievements.js";
+import { GAME_KEYS, RETIRED_GAME_KEYS, RETIRED_MODE_KEYS } from "../../src/assets/js/engine/achievements.js";
 import { KINDS as PUZZLE_KINDS } from "../../src/assets/js/puzzles/kinds.js";
 
 const P = (o = {}) => ({ lifetime: {}, sessions: [], daily: {}, hourly: {}, achievements: [], ...o });
@@ -432,23 +432,23 @@ gtot("boss-rounds-25", "25 rounds of Boss Battle", GAME_KEYS.boss, "rounds", 25)
 gmax("game-storm-30", "30 fragments in one round of Punctuation Storm", GAME_KEYS.storm, "bestCount", 30, ["stars-classic"]);
 gmax("storm-15", "15 fragments in one round of Punctuation Storm", GAME_KEYS.storm, "bestCount", 15, ["stars-classic"]);
 gmax("storm-60", "60 fragments in one round of Punctuation Storm", GAME_KEYS.storm, "bestCount", 60, ["stars-classic"]);
-gmax("storm-prose-30", "30 fragments in one Prose round", ["storm-prose"], "bestCount", 30, ["storm"]);
-gmax("storm-code-30", "30 fragments in one Code round", ["storm-code"], "bestCount", 30, ["storm"]);
+gmax("storm-prose-30", "30 fragments in one Prose round", ["storm-prose", "storm-prose-90"], "bestCount", 30, ["storm"]);
+gmax("storm-code-30", "30 fragments in one Code round", ["storm-code", "storm-code-90"], "bestCount", 30, ["storm"]);
 gmax("storm-combo-25", "a combo of 25 in Punctuation Storm", GAME_KEYS.storm, "bestStreak", 25, ["stars-classic"]);
 gtot("storm-total-500", "500 fragments in all in Punctuation Storm", GAME_KEYS.storm, "totalCaught", 500);
-gall("storm-all-modes", "a round in each mode of Punctuation Storm", GAME_KEYS.storm);
+gall("storm-all-modes", "a round in each mode of Punctuation Storm, in either length", ["storm-numbers", "storm-mixed-90", "storm-prose", "storm-code-90"]);
 gmax("stars-20", "20 asteroids in one round of Star Shooter", GAME_KEYS.stars, "bestCount", 20, notStars);
 gmax("game-stars-40", "40 asteroids in one round of Star Shooter", GAME_KEYS.stars, "bestCount", 40, notStars);
 gmax("stars-80", "80 asteroids in one round of Star Shooter", GAME_KEYS.stars, "bestCount", 80, notStars);
 gmax("stars-sprint-50", "50 asteroids in one Sprint round", ["stars-sprint"], "bestCount", 50, ["stars-classic"]);
-gmax("stars-survival-60", "60 asteroids in one Survival round", ["stars-survival"], "bestCount", 60, ["stars-classic"]);
+gmax("stars-survival-60", "60 asteroids in one Survival round (retired)", RETIRED_MODE_KEYS.stars, "bestCount", 60, ["stars-classic"]);
 gmax("stars-combo-30", "a combo of 30 in Star Shooter", GAME_KEYS.stars, "bestStreak", 30, notStars);
 gtot("stars-total-1000", "1,000 asteroids in all in Star Shooter", GAME_KEYS.stars, "totalCaught", 1000);
 gall("stars-all-modes", "a round in each mode of Star Shooter", GAME_KEYS.stars);
 gmax("game-golf-clean", "all nine holes of a round of Typing Golf at par", GAME_KEYS.golf, "bestCount", 9, ["stars-classic"]);
 gmax("golf-par-5", "five holes of a round of Typing Golf at par", GAME_KEYS.golf, "bestCount", 5, ["stars-classic"]);
 gtot("golf-total-100", "100 holes at par in all in Typing Golf", GAME_KEYS.golf, "totalCaught", 100);
-gall("golf-all-modes", "a round on each course of Typing Golf", GAME_KEYS.golf);
+gall("golf-all-modes", "a round on the short and the long course of Typing Golf", ["golf-short", "golf-long"]);
 gmax("skyline-20", "20 words shot down in one round of Skyline Guard", GAME_KEYS.skyline, "bestCount", 20, ["stars-classic"]);
 gmax("skyline-80", "80 words shot down in one round of Skyline Guard", GAME_KEYS.skyline, "bestCount", 80, ["stars-classic"]);
 gmax("skyline-sprint-60", "60 in one Sprint round of Skyline Guard", ["skyline-sprint"], "bestCount", 60, ["skyline-classic"]);
@@ -458,6 +458,13 @@ gall("skyline-all-modes", "a round in each mode of Skyline Guard", GAME_KEYS.sky
 gmax("ciphers-sprint-4", "four dispatches decoded in one Sprint round of Ciphers", ["ciphers-sprint"], "bestCount", 4, ["ciphers-classic"]);
 gtot("ciphers-total-50", "50 dispatches decoded in all in Ciphers", GAME_KEYS.ciphers, "totalCaught", 50);
 gall("ciphers-all-modes", "a round in each mode of Ciphers", GAME_KEYS.ciphers);
+const SHELL_IDS = ["ring", "willow", "palm", "crown", "comet", "lantern", "cross", "pinwheel", "star", "flower", "moon", "bell"];
+const shellsP = (n) => P({ gameStats: { rounds: 1, byMode: {}, fireworks: { shells: SHELL_IDS.slice(0, n) } } });
+for (const n of [4, 12]) row(`fireworks-shells-${n}`, `${n} shells of Fireworks earned`, ...pp(() => shellsP(n), () => shellsP(n - 1)));
+gall("fireworks-all-modes", "a show in each place of Fireworks", GAME_KEYS.fireworks);
+gtot("fire-dawn", "a night of Keep the Fire kept until dawn (wins)", GAME_KEYS.fire, "wins", 1);
+gtot("fire-dawn-10", "ten nights of Keep the Fire kept until dawn", GAME_KEYS.fire, "wins", 10);
+gall("fire-all-modes", "a night in each mode of Keep the Fire", GAME_KEYS.fire);
 /* Retired with their games (release 127): the test still says what it
    says; evaluate() never grants them anew. */
 gmax("game-stack-10", "10 rows in one round of Word Stack (retired)", RETIRED_GAME_KEYS.stack, "bestCount", 10, ["stars-classic"]);

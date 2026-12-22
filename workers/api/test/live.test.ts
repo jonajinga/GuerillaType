@@ -440,6 +440,28 @@ async function seated(code: string, p: Person) {
   return { s, first };
 }
 
+describe("what a seat's picture wears", () => {
+  it("comes in a message of its own, just before the room and the arrival, and leaves a seat's row as it was", async () => {
+    const a = await signIn(), b = await signIn();
+    await env.DB.prepare("UPDATE users SET pic = 'm:head:grin:teal', worn = '[\"head-cap\",\"frame-rope\"]', flag = 'jp' WHERE id = ?").bind(a.u.id).run();
+    await env.DB.prepare("INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, 'head-cap', NULL, ?, 'buy')").bind(a.u.id, new Date().toISOString()).run();
+    const { code } = await makeRoom(a);
+    const A = await join(code, a);
+    send(A, { t: "hello", v: 1 });
+    const own = await A.next("look");
+    const row = { handle: a.u.handle, pic: "m:head:grin:teal", worn: ["head-cap"], flagCc: "jp" };
+    expect(own).toEqual({ t: "look", list: [row] });
+    expect(isServerMessage(own)).toBe(true);
+    const roomA = await A.next("room");
+    expect(isServerMessage(roomA)).toBe(true);
+    expect(Object.keys(roomA.seats[0]).sort()).toEqual(["away", "guest", "handle", "here", "n", "pic", "rank", "ready"]);
+    const B = await join(code, b);
+    send(B, { t: "hello", v: 1 });
+    expect((await B.next("look")).list).toEqual([row]);
+    await B.next("room");
+  });
+});
+
 /* Both seated, both ready, the countdown called and passed. */
 async function startDuel() {
   const a = await signIn(), b = await signIn();
@@ -523,7 +545,7 @@ describe("the switch and the routes", () => {
 describe("the message shapes (B12)", () => {
   it("lists the plan's types, in its order", () => {
     expect([...CLIENT_TYPES]).toEqual(["hello", "sync", "ready", "start", "p", "done", "say", "mute", "again", "away", "snap", "leave", "watch", "sit"]);
-    expect([...SERVER_TYPES]).toEqual(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err", "wait"]);
+    expect([...SERVER_TYPES]).toEqual(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err", "wait", "look"]);
   });
 
   it("accepts every message of B12 and refuses the rest", () => {
@@ -1905,6 +1927,31 @@ describe("L5, second half: replays (B4a)", () => {
     expect((await fetchReplay(x.code, undefined, "?round=x")).status).toBe(404);
     expect((await fetchReplay("ZZZZ-ZZZ2")).status).toBe(404);
     expect((await fetchReplay("not a code")).status).toBe(404);
+  });
+
+  it("keeps each racer's start: Go to their first position, by the room's clock, and none where no position came", async () => {
+    const x = await startDuel();
+    const ra = runOf(x.text, x.board, 1), rb = runOf(x.text, x.board, 2);
+    tick(640);
+    send(x.A, { t: "p", i: 1, ms: 12, e: 0 });
+    await x.B.next("p");
+    /* A later position moves nothing. */
+    tick(ra.ms);
+    send(x.A, { t: "p", i: 5, ms: ra.ms, e: 0 });
+    await x.B.next("p");
+    send(x.A, { t: "done", ms: 1 });
+    tick(Math.max(0, rb.ms - ra.ms));
+    send(x.B, { t: "done", ms: 1 });
+    expect(await submit(x.code, x.a, ra.log)).toMatchObject({ status: 200 });
+    expect(await submit(x.code, x.b, rb.log)).toMatchObject({ status: 200 });
+    const res = await x.A.next("result");
+    /* Not in the room's result: a page from before this would refuse it. */
+    expect(res.list.every((r: any) => !("startMs" in r))).toBe(true);
+    await settle();
+    const r = await fetchReplay(x.code, x.a);
+    const by = Object.fromEntries(r.body.racers.map((q: any) => [q.handle, q.startMs]));
+    expect(by[x.a.u.handle]).toBe(690);
+    expect(by[x.b.u.handle]).toBe(null);
   });
 
   it("holds several rounds, the latest by default, each by its number", async () => {

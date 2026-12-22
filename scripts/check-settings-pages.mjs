@@ -48,6 +48,7 @@
 
    Usage: node scripts/check-settings-pages.mjs                 (node half)
           BASE_URL=http://127.0.0.1:8765 npm run settings-pages  (both) */
+import { GAME_SOUNDS } from "../src/assets/js/games/sounds-on.js";
 import { helpInBuilt, coachAskInBuilt } from "./lib/help-switch.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -97,6 +98,8 @@ const later = {
     "privacy-daily-race"] : []),
     /* Presets of all your settings (release 518) */
     "setting-preset-name"],
+  /* The race track, on the build with accounts, which has the races (release RR6) */
+  "while-you-type": [...(ACCOUNTS ? ["pref-raceTrack"] : [])],
   "after-a-run": [ /* The Coaching section of the results card (e4dfe824, 11 December 2026) */
     "pref-coachCard", "pref-cardSection-coaching",
     /* Save results and your own tags (release 517) */
@@ -106,15 +109,20 @@ const later = {
   "account": [...(ACCOUNTS ? ["push-reminders"] : [])],
   "accessibility": [ /* Recent searches in Find a setting (release 413, 6006db98), the Motion switch (6ec4ddd5, 11 December 2026) */
     "pref-recentSearches", "pref-motion"],
+  "sound": [ /* The games' own sounds and their volume (plans/games.md, G3; December 22, 2026) */
+    ...(GAME_SOUNDS ? ["pref-gameSounds"] : [])],
 };
 /* The ids that come with a later setting besides its own and its name's. */
 const LATER_WITH = {
   "pref-motion": ["pref-motion-note", "motion"],
+  "pref-gameSounds": ["pref-gameSoundVolume"],
   "pref-saveResults": ["result-saving"],
   "own-tag-new": ["own-tags", "own-tag-add", "own-tags-status"],
   "setting-preset-name": ["setting-presets", "setting-preset-save", "setting-presets-note", "setting-presets-status"],
 };
-const laterIds = (g) => (later[g] || []).flatMap((id) => [id, `${id}-name`, ...(LATER_WITH[id] || [])]);
+/* A menu's name is a plain <label>, with no id of its own; a switch's has one. */
+const LATER_MENUS = new Set(["pref-raceTrack"]);
+const laterIds = (g) => (later[g] || []).flatMap((id) => [id, ...(LATER_MENUS.has(id) ? [] : [`${id}-name`]), ...(LATER_WITH[id] || [])]);
 chk(JSON.stringify(groups) === JSON.stringify(Object.keys(before[BUILD])), "the groups are the ones the one page had, in its order", `${groups.join(" ")} | ${Object.keys(before[BUILD]).join(" ")}`);
 /* The owner, November 22, 2026: no line under a group's name on the
    list. A group keeps a description for its page's meta tags only. */

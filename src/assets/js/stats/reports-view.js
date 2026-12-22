@@ -14,6 +14,7 @@
 
 import { KINDS, runKinds } from "../engine/error-kinds.js";
 import { themedTag } from "../engine/themed-lists.js";
+import { mixLists } from "../engine/list-mix.js";
 import { modeName } from "./mode-names.js";
 import { rangeStart, rangeCut, counted } from "./kept-range.js";
 
@@ -204,7 +205,9 @@ function keyOf(view, s, names) {
   if (view === "text") { const k = textKindOf(s); return k ? TEXT_NAMES[k] : null; }
   if (view === "language") {
     if (!(fromList(s) || s.mode === "adaptive" || s.mode === "letters" || s.dict)) return null;
-    const code = (names.langs && names.langs[s.lang]) || themedTag(s.lang);
+    /* A mix counts for a language when all its lists are in it. */
+    const codes = new Set(mixLists(s.lang).map((id) => (names.langs && names.langs[id]) || themedTag(id)));
+    const code = codes.size === 1 ? [...codes][0] : "";
     return code ? (names.language ? names.language(code) : code) : null;
   }
   if (view === "layout") return s.layout ? (names.layouts && names.layouts[s.layout]) || s.layout : null;

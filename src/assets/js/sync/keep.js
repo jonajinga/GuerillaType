@@ -75,6 +75,7 @@ import { putRecord as putTextRecord } from "../engine/texts-db.js";
 import { cleanFolderName, FOLDERS_MAX } from "../engine/text-folders.js";
 import { getSegments as idbSegments, getChapters as idbChapters, putSegments as idbPut, putWords, deleteSegments as idbDelete, idbSupported } from "../engine/texts-io.js";
 import { list as listReplays, get as getReplay, saveBest, markBests } from "../engine/replay-store.js";
+import { linesUp } from "../share/codec.js";
 import { progressView, foldProgress } from "../social/progress-keys.js";
 
 /* A short link's code and deletion token, as lib/og/short-run.js has
@@ -962,7 +963,9 @@ async function replaysCycle(ctx, budget, needMore) {
         try {
           const res = await apiRaw(`/sync/${enc(p.id)}/replays/${enc(id)}`, { quiet: true });
           const rec = JSON.parse(await unpack(await res.arrayBuffer()));
-          if (rec && rec.id === id && await saveBest(rec)) local.add(id);
+          /* 2: a run that lined up at each space (share/codec.js, MARK_RULE).
+             A version this page does not know is left where it is. */
+          if (rec && rec.id === id && !(Number(rec.v) > 2) && await saveBest(rec)) local.add(id);
         } catch (e) {
           if (!(e instanceof ApiError && e.status === 404)) throw e;
         }
@@ -970,7 +973,7 @@ async function replaysCycle(ctx, budget, needMore) {
         const rec = await getReplay(id);
         if (!rec || !Array.isArray(rec.keylog) || !rec.keylog.length) continue;
         if (budget-- <= 0) { needMoreHere(); return budget; }
-        const body = await pack(JSON.stringify({ v: 1, id: rec.id, at: rec.at, keylog: rec.keylog, textHash: rec.textHash || null, prefs: rec.prefs || 0, text: rec.text || null }));
+        const body = await pack(JSON.stringify({ v: linesUp(rec.keylog) ? 2 : 1, id: rec.id, at: rec.at, keylog: rec.keylog, textHash: rec.textHash || null, prefs: rec.prefs || 0, text: rec.text || null }));
         try {
           await apiRaw(`/sync/${enc(p.id)}/replays/${enc(id)}`, {
             method: "PUT", body, quiet: true,
