@@ -28,7 +28,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - PLAY_ON is "1", by the owner's yes. The site's build reads the same line, so Play together, its two guide articles and the links from Games, Camps, Stats and the privacy page come with it, in the build with accounts alone.
 - Ceilings, by the owner's yes: Play together keeps its first ceiling of 18 controls. The rise allowed for Games was not needed, since Skyline Guard's link had left the page.
 - docs/runbook.md says how to shut the rooms again.
-- Boss raid and Tug of War share one entry in What's new, four lines for the two games.
+- Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
 ## Release (to be numbered): Tug of War (2026-12-22)
 
