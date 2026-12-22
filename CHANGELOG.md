@@ -18,6 +18,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release TBA (late-addition): a profile that joins later adds its count (2026-12-22)
+
+- POST /trade/add: a profile that joined an account after its purse had started adds its own count, once (trade_additions, migration 0116, additive, also made on first use). It is checked and paced as the first count is; a credit the account has pays nothing again, and an item it holds is neither charged nor added.
+- The browser's side, social/late-addition.js, is written and off (SENDS_LATE). When 612a's social/hand-over.js is here, HANDS_OVER_EARLY takes its place, so one switch turns on both. The guide's and the privacy page's words, and the What's new entry, go with the switch.
+- sync/engine.js says when a profile is folded into another (gt:profile-joined), before its copy is deleted.
+
 ## Release TBA (coin-row): the coins on the results card match the Shop's (2026-12-22)
 
 - The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".

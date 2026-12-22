@@ -495,6 +495,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/trade") return tradingPost.get(request, env, ctx);
   if (m === "POST" && pathname === "/trade/start") return tradingPost.start(request, env, ctx);
   if (m === "POST" && pathname === "/trade/earn") return tradingPost.earn(request, env, ctx);
+  if (m === "POST" && pathname === "/trade/add") return tradingPost.add(request, env, ctx);
   if (m === "POST" && pathname === "/trade/buy") return tradingPost.buy(request, env, ctx);
   if (m === "POST" && pathname === "/trade/quarters") return tradingPost.buyQuarters(request, env, ctx);
   if (m === "POST" && pathname === "/trade/sell") return tradingPost.sell(request, env, ctx);
