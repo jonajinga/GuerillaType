@@ -298,6 +298,14 @@ G9 of plans/games.md.
 
 - plans/games.md, G2, under the owner's rule 4 of December 22, 2026: "A game's start screen carries one rule line of at most 14 words under its title; the page's ceiling rises by that count, once." The lines are `rule` in src/_data/games.js.
 - The seven game pages with a calm ceiling had their words raised by the line's own count, by hand, and nothing else raised. check-games holds the line to the data and to 14 words.
+## Release TBA (guide-repairs): the guide, put right (2026-12-22)
+
+- Faults found while the board's posts were checked against the code. The guide: a scanned PDF is read (since 513), HTML tags stay in a paste, a plain text and a Markdown file, the code lists hold words and signs and no blocks of code, a parable's row has a picture only where there is one, the daily race counts toward the rating, and Earned holds coins, measured speed, service points and achievements.
+- How ranking works and Quotes count the quotes with a board from the data (quoteFacets.boards): the boards' list has been frozen since release 37, so a quote added later has none.
+- Self-talk's Writer filter took a name for each book, so a writer of four books was there four times.
+- Runs from friends: the button left in release 402, but the inbox's switch, the guide, the privacy page and POST /inbox/run stayed. All are gone. The account service still draws a notice it has kept, and keeps `runs` among the switches for a page loaded before.
+- Stats, Progress: with no lesson typed, Lessons showed for a moment and went once its script had come. It is hidden in the page now, and the script shows it.
+
 ## Release 640: a switch of modes happens once (2026-12-22)
 
 - The owner: "sometimes when i switch modes it switches then reloads which throws users off and interrupts typing." Four faults, each measured before it was mended.

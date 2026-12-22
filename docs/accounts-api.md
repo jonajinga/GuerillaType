@@ -197,7 +197,6 @@ To run the service on your own machine, read `workers/api/README.md`.
 | POST | `/inbox/phrase` | Sends a short phrase to a friend. |
 | PUT | `/inbox/prefs` | Sets which kinds of notice the account receives. |
 | POST | `/inbox/race` | Tells a person how a race against their shared run went. |
-| POST | `/inbox/run` | Sends a run to a friend. |
 | POST | `/inbox/seen` | Marks every notice seen. |
 | DELETE | `/push/subscription` | Turns notifications off for this device. |
 | GET | `/push/subscription` | This device's notification settings and the public key a browser needs to subscribe. |
