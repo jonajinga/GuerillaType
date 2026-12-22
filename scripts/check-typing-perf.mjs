@@ -260,7 +260,7 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   try {
-    await page.goto(BASE + "/practice/", { waitUntil: "networkidle" });
+    await page.goto(BASE + "/practice/", { waitUntil: "domcontentloaded" });
     await page.evaluate(async ({ prefs, desk, learned, own, earn }) => {
       const m = await import("/assets/js/profiles.js");
       const d = desk ? await import("/assets/js/engine/depot.js") : null;
@@ -337,7 +337,11 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
 /* Enough keys that the 99th percentile is not the single slowest one. The
    first key of a run is left out of the timings: it starts the run (the
    timer, the run's record), which it does with the keyboard off as well. */
-const KB_CASES = [{ ...CASES[0], type: 300 }, { ...LONG_CASE, name: "words (long passage)" }, { ...CASES[2], type: 110 }];
+/* The quote is one long one, the same each time, and 420 keys of it are
+   timed: of a hundred keys the 99th percentile was the slowest key alone,
+   and a different case failed on every run (December 22, 2026). */
+const LONG_QUOTE = "/practice/?mode=quote&qid=p-bellamy-with-a-view-to-these-two-ends-the-in";
+const KB_CASES = [{ ...CASES[0], type: 300 }, { ...LONG_CASE, name: "words (long passage)" }, { ...CASES[2], url: LONG_QUOTE, type: 420 }];
 /* "sound" runs it with Your keyboard as the key sound (release K4): a clicky build on a walnut case, with the sound on at half volume and the release sound on. The keypress costs what it did, and the keys do sound. */
 const SOUND_PREFS = { soundTheme: "keyboard", soundVolume: 0.5, soundRelease: true, keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [], settings: { feel: "clicky" } }] } };
 /* "skin" runs the same with a keyboard on the desk (release 306): the colors are custom properties on the box, so the keypress costs what it did. */
@@ -374,6 +378,7 @@ for (const c of KB_CASES) {
       if (!readsOk) why.push(`${perKey.toFixed(2)} layout reads a key, ${perKeyOff.toFixed(2)} with the keyboard off, ${on.kbReads} from the keyboard`);
       if (!(on.dx < 3)) why.push(`caret off by ${on.dx.toFixed(1)}px`);
       if (on.errors.length) why.push(on.errors.join(" | "));
+      if (c.url === LONG_QUOTE && on.keys < 400) why.push(`only ${on.keys} keys of the long quote were typed`);
       if (!(hs.length >= on.keys * 0.9)) why.push(`only ${hs.length} key events`);
       const ok = why.length === 0;
       console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, keyboard on (${skin ? "react, with a keyboard on the desk" : sound ? "react, Your keyboard sounding, clicky on walnut" : fx ? `${lights}, fastest, with Effects and the underglow on` : lights}), ${on.keys} keys: keydown p50=${pctOf(hs, 0.5).toFixed(2)} p99=${p99.toFixed(2)} ms (off: ${off.hs ? `p50=${pctOf(off.hs.slice(1), 0.5).toFixed(2)} p99=${pctOf(off.hs.slice(1), 0.99).toFixed(2)}` : "n/a"}; must be <= ${limit.toFixed(1)}), frame callbacks p99=${raf99.toFixed(2)} ms (off: ${off.raf ? pctOf(off.raf, 0.99).toFixed(2) : "n/a"}), layout reads ${perKey.toFixed(2)}/key (off: ${perKeyOff.toFixed(2)}), caret dx=${on.dx.toFixed(2)}px, ${on.sounds} sound nodes, ${on.shown} caps, ${on.marks} home bumps${why.length ? "  WHY: " + why.join("; ") : ""}`);
