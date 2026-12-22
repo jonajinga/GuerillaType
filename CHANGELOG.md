@@ -20,7 +20,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release TBA: a public page that looks right (2026-12-22)
 
-- The flag on a public page: its pole was drawn and then clipped, because social.css's .disc[data-pic] comes after apple.css's .disc[data-pole] in every page bundle. The pole's rule now wins by naming the class twice. Every picture drawn with a pole and no rank patch gains by it.
+- The flag on a public page: its pole was drawn and then clipped, because social.css's .disc[data-pic] comes after apple.css's .disc[data-pole] in every page bundle. The pole's rule now wins by naming the class twice. Every picture drawn with a pole and no rank patch gains by it. A profile that comes inside the page, as it does on the live site, never told the page its flag; pages/u-boot.js reads it now.
 - The build on a public page was solid black: the profile bundle never carried the live keyboard's stylesheet. /u/ has a bundle of its own now, public, with live-aids.css, and with the room's two sheets only while the room is shown. The reader's own finger colors no longer tint somebody else's keyboard (main.js).
 - Best speed is never broken inside its number, and All best runs fits a phone: a label may take two lines, and Watch is its mark alone there, with its spoken name unchanged.
 - Your items: a cursor, an effect, a nameplate and a background are used, not worn (In use, Use it, Stop using it). A keyboard part no longer offers to be the whole keyboard; its button opens the workbench. A part chosen as the keyboard before this still says In use and can be put down. A kit's Wear stays on one line at 390 px.
