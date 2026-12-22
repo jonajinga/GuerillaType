@@ -25,14 +25,31 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release (to be numbered): Boss raid, and the room for games (2026-12-22)
 
-- plans/games.md, G13. The service has a second kind of room, GameRoom (workers/api/src/play/), on a base that holds only seats: tokens, takeover, return, blocks, phrases, strikes. The race room is not touched; it can come to stand on that base in a change of its own.
+- plans/games.md, G13. The service has a second kind of room, GameRoom (workers/api/src/play/), on a base that holds only seats: tokens, takeover, return, blocks, phrases, strikes. The race room is not touched here.
 - The room runs the site's own rules modules through together/acts.js and decides the seed, the start, the state and the result. It has no tick: one alarm rings at the next strike or beat. A copy of the state is stored at most every five seconds, so a room put to sleep wakes where it was.
 - It needs a Durable Object class (migration tag play-v1), migration 0122 and the var PLAY_ON. PLAY_ON is "0" for now: every route answers as an unknown one, and the build, which reads the same line (scripts/lib/rooms-switch.mjs), leaves out the Play together page, its two guide articles and every link to it until then.
 - Camps: one room at a time for a camp, seen by its members on the camp's Play together row (src/play/camps.ts, table camp_rooms: the room's code and when, for a day). Nobody is sent anything.
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
 
-## Release (to be numbered): Boss Battle rebuilt (2026-12-22)
+## Release 671: five facts on space, corrected (2026-12-22)
+
+- Every fact of space-1 was compared with its Wikipedia article as well as its source. lf-space-0011 said a comet's core was 50 times the size of a typical one, where the article gives 50 times the mass. In 0016, 0027, 0038 and 0050 the two gave different figures, and the figure was left out.
+- The words are corrected on the Facts page and on the board fact-space-1, whose frozen file is written again: no run, ticket, duel or race stood on it. The new checksum is pinned in check-rating with the reason. A later batch that has runs needs the longer way in plans/rating-and-competition.md, "Correcting a batch that is live".
+- A run on a long facts board that the page found whole and the service's replay does not is refused with the error `old_text`, "It was typed on a page from another version of the site. Reload the page and type it again." It is an error and not a reason code because a page from before this release prints an error's own sentence, and has no words for a new code. The Worker goes live before the site or with it.
+
+## Release 670: fifty long facts on the history of the United States (2026-12-22)
+
+- The batch history-1, signed off by the owner on December 22, 2026 (notes/long-facts/history-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/history-1.js behind a board of its own, fact-history-1. No migration.
+- 33 medium and 17 long, none short. Its sources are pages of the National Archives, the Library of Congress and the National Park Service.
+- History is a new topic, named wherever a fact's topic is: the Facts page, the reader, the search and the guide.
+
+## Release 669: fifty long facts on animals (2026-12-22)
+
+- The batch animals-1, signed off by the owner on December 22, 2026 (notes/long-facts/animals-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/animals-1.js behind a board of its own, fact-animals-1. No migration.
+- It leans to the longer bands: 4 short, 26 medium, 20 long. Where a source and the Wikipedia article gave different figures, the figure was left out. Its sources are pages of the fisheries service, the ocean service, the national zoo, and the park service.
+
+## Release 668: Boss Battle rebuilt (2026-12-22)
 
 - plans/games.md, G5. The rules are games/boss-rules.js, with no page and no clock of their own: games/boss.js draws them and scripts/check-balance.mjs plays them. Boss raid is to use the same file.
 - Every time in a round is made of two parts, what eyes need and what keys take, worked out from a pace of 15 to 130. The counter has a time of its own, four and a half keys, shorter than the guard's: with one time for both, a quick typist could always finish the word and had nothing to choose.
@@ -40,6 +57,38 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The modes are Battle (boss-battle) and One at a time (boss-calm). Bests under boss-normal and boss-hard stay in the profile, show in Stats under Retired, and still count toward the achievements. The game board is boss-battle, whose score is weighed by pace; the entries of the two before it stay in the database, no round posts to them, and their addresses lead to the new board (REPLACED_BOARDS, games/game-boards.js). The service reads the same list, so it deploys with the site.
 - New gates: `balance` (node only) and `boss` (the rules in node; both modes played to the end in a browser).
 
+## Release 667: Typing Race, three lines on a phone and the race drawn (2026-12-22)
+
+G8 of plans/games.md.
+
+- Under 480 px the tape's cells are laid as lines of whole words, three in view, the one being typed in the middle (linesOf in games/race-look.js). It showed 17 characters ahead of the cursor; now it shows the rest of the line and all of the next. A stage too short for three lines keeps the tape.
+- The end card draws the race: your place and the ghost's against the time, with how far apart you were at the end, in the place of the shell's strip of speeds (chase, in the same file).
+- The one speed on the end card, item 1 of the plan, came with G1. The record, item 4, waits for the session that plans the races.
+
+## Release 666: Star Shooter, a full Sprint and plates beside the asteroids (2026-12-22)
+
+G12 of plans/games.md.
+
+- Sprint no longer runs on the clock: three asteroids are kept in the sky, the next coming a quarter second after the last at the soonest (SPRINT_KEEP and SPRINT_GAP_MS in games/stars-rules.js). With a scripted typist, 60 rounds a cell: 40, 70 and 110 wpm score 1,486, 2,859 and 4,317, where they scored 1,279, 2,181 and 2,510; the idle time at 110 wpm goes from 24 seconds of the minute to none; and at 15 wpm 14 asteroids get through where 22 did. Four or five at once made no one faster and cost a slow typist hits.
+- A word stands beside its asteroid, not over it (placePlates, pure, so the gate places plates in Node). Eight sides are weighed; a plate keeps its side until another is clearly better, and glides when it changes.
+- Sprint's board and best keep their keys. A key still earns what it did, so the board's bound holds, but a quick typist will now beat scores set on the old clock.
+
+## Release 665: the games have sounds (2026-12-22)
+
+- plans/games.md, G3, under the owner's rule 1 of December 22, 2026: "Game sounds start on, at a low volume, in games only. They begin with the first key after Start, the switch is on every start screen, and the site's mute silences them."
+- The owner heard them and turned them on in every game on December 22, 2026. GAME_SOUNDS in games/sounds-on.js is the one switch: false, nothing plays, no switch or setting shows, and the guide does not name them.
+- games/sounds.js makes the shared fifteen sounds as they play, through a limiter, at most twelve at once, each a little off in pitch, a hit rising with the combo. A game calls api.sound(id), and names sounds of its own on its module.
+- The shell plays wrong, countdown, go, pause, resume, win, lose and best. A person's own error sound takes the place of the game's tick, and the site's finish sound plays only with game sounds off.
+- preferences.gameSounds (on) and gameSoundVolume (0.3). Turning game sounds on ends Mute all sounds, as choosing any sound does.
+- The Sound switch in the menu counts the games' sounds: it reads on when anything will play, turns them off with the rest, and brings back what was on. On with nothing to hear at all still chooses Click, and so does the keyboard page's own key for sound.
+- New gate, game-sounds: every sound of every game is rendered and held to its length and loudness.
+
+## The slips, step two (no release number; nothing a visitor sees): what a run says of its slips, under both rules (2026-12-22)
+
+- Still nothing a visitor sees: no new run lines up yet. What the site makes of a run that does is now right, so S3 can turn it on.
+- Word by word: a word shows the letters held after it, a stray space where it was struck, and what was typed of a word left early; two words run together say so in place of a speed. Kinds of mistake: a space left out is a letter missed, a stray or a second space one too many, and each slip is counted once.
+- Words to practice: a letter too many marks the word it follows, and a word is never marked for keys that were meant for its neighbor. A missed space marks no word.
+- The adaptive model learns a word at a time in such a run, when its space falls (typing-engine.js, _feedWord). One letter too many or too few used to blame every letter after it. Sounds, the ticker and the keyboard still follow every key (`onKey`).
 ## Release 664: what a ranked run earns waits for its answer (2026-12-22)
 
 - A ranked run is posted before its results are saved, and waits up to a second for the answer (pages/ranked-run.js, judge). One that is not counted is kept with `un: 1` and earns nothing; missions, achievements and coins read the profile through engine/paid.js, paidView. History, stats, the level and the streak are as before.
@@ -62,7 +111,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Let visitors race my recordings, in Settings under Privacy, on from the start (an opt_outs row, `visitor_races`; no migration), read at every race and not only when the candidates are.
 - The privacy page and the guide say what a visitor's race sends, what is counted, and that a block cannot hold against somebody with no account.
 - A recording's picture is dressed as in any other race (657): the answer carries `worn`, and the race page is told by a `look` before the room, as a room tells it.
-
 ## Release 660: the Games page, one link for each game (2026-12-22)
 
 The owner's choice of December 22, 2026, of two drawings.
@@ -286,16 +334,6 @@ G9 of plans/games.md.
 
 - The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".
 - A note beside both price lists: before a price is raised, the import must charge what was paid.
-
-## Release TBA (games sounds): the games have sounds (2026-12-22)
-
-- plans/games.md, G3, under the owner's rule 1 of December 22, 2026: "Game sounds start on, at a low volume, in games only. They begin with the first key after Start, the switch is on every start screen, and the site's mute silences them."
-- The owner heard them and turned them on in every game on December 22, 2026. GAME_SOUNDS in games/sounds-on.js is the one switch: false, nothing plays, no switch or setting shows, and the guide does not name them.
-- games/sounds.js makes the shared fifteen sounds as they play, through a limiter, at most twelve at once, each a little off in pitch, a hit rising with the combo. A game calls api.sound(id), and names sounds of its own on its module.
-- The shell plays wrong, countdown, go, pause, resume, win, lose and best. A person's own error sound takes the place of the game's tick, and the site's finish sound plays only with game sounds off.
-- preferences.gameSounds (on) and gameSoundVolume (0.3). Turning game sounds on ends Mute all sounds, as choosing any sound does.
-- The Sound switch in the menu counts the games' sounds: it reads on when anything will play, turns them off with the rest, and brings back what was on. On with nothing to hear at all still chooses Click, and so does the keyboard page's own key for sound.
-- New gate, game-sounds: every sound of every game is rendered and held to its length and loudness.
 
 ## Release 634: the games' shared faults (2026-12-22)
 

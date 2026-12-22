@@ -93,6 +93,7 @@ async function raid() {
   const offered = await G.evaluate(() => [window.__offered[0], document.getElementById("tg-note").textContent]);
   chk(offered[0] === "Join as a guest" && /or sign in/.test(offered[1]), "B. a link offers nothing to press until the page knows who opened it", offered);
   await look(G, "2-asked");
+  await must(A, () => document.querySelectorAll(".tg-seat__note").length === 3 && [...document.querySelectorAll(".tg-seat__note")].filter((e) => e.textContent !== "Played by the game").length === 2);
   const before = (await seats(A)).filter((x) => x[1] !== "Played by the game").length;
   await G.click("#tg-go");
   const all = await wait(A, () => ![...document.querySelectorAll(".tg-seat__note")].some((e) => e.textContent === "Played by the game"));

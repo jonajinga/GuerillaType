@@ -252,7 +252,8 @@ for (const tapeOn of [false, true]) {
       window.__tt.renderer.setCaretStyle(s);
       await new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q)));
       const e = t.querySelector(".tt-caret:not(.tt-caret--trail)"), q = e.getBoundingClientRect(), cs = getComputedStyle(e);
-      out[s] = { x: q.left, y: q.top, w: q.width, h: q.height, seen: cs.visibility === "visible" && cs.display !== "none", cut: cs.clipPath !== "none" || (cs.maskImage || "none") !== "none", img: /url\(/.test(cs.backgroundImage) };
+      const at = [...t.querySelectorAll(".tt-char")][window.__tt.cursor || 0].getBoundingClientRect().left;
+      out[s] = { off: (q.left + q.right) / 2 - at, x: q.left, y: q.top, w: q.width, h: q.height, seen: cs.visibility === "visible" && cs.display !== "none", cut: cs.clipPath !== "none" || (cs.maskImage || "none") !== "none", img: /url\(/.test(cs.backgroundImage) };
     }
     return out;
   }, [CURSOR_SHAPES, tapeOn]);
@@ -260,6 +261,7 @@ for (const tapeOn of [false, true]) {
   for (const s of CURSOR_SHAPES) {
     const q = got[s];
     if (["x", "y", "w", "h"].some((k) => Math.abs(q[k] - want[k]) > 0.5)) bad.push(`over ${s} it is ${(q.y - want.y).toFixed(1)}px down and ${(q.x - want.x).toFixed(1)}px across`);
+    if (Math.abs(q.off) > 1) bad.push(`over ${s} its middle is ${q.off.toFixed(1)}px from the letter's edge`);
     if (!q.seen) bad.push(`over ${s} it is hidden`);
     if (q.cut) bad.push(`over ${s} it is cut`);
     if (!q.img) bad.push(`over ${s} its drawing is not there`);

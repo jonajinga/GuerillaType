@@ -639,6 +639,51 @@ if (gameOf("race")) {
   }
 }
 
+/* N, on a phone: the text is three lines, and the end card draws the race
+   (games/race-look.js; plans/games.md, section 4). */
+if (gameOf("race")) {
+  const L = await import("../src/assets/js/games/race-look.js");
+  const text = "the quick brown fox jumps over a lazy dog and then it goes home again to sleep";
+  const whole = [12, 20, 25, 33].every((cols) => { const s = L.linesOf(text, cols), parts = s.map((f, i) => text.slice(f, s[i + 1] ?? text.length)); return parts.join("") === text && parts.every((x) => x.length <= cols) && parts.slice(0, -1).every((x) => x.endsWith(" ")); });
+  chk(whole, "N. the lines hold whole words, none longer than the line, and nothing is lost");
+  const race = (n, step, more) => L.chase({ places: Array.from({ length: n }, (_, i) => [(i + 1) * step, i + 1]), N: 160, ghostPerMs: 0.005, ...more });
+  const won = race(160, 150, { ms: 24000, won: true }), lost = race(100, 320, { ms: 32000 });
+  chk(won.line === "8.0 seconds ahead" && lost.line === "60 characters behind" && race(3, 100, { ms: 32000 }) === null && won.you.length < 70, "N. the drawing says how far apart you were at the end, and is not drawn for a race hardly begun", `${won.line}; ${lost.line}`);
+  for (const [width, height] of [[360, 640], [390, 844]]) {
+    const { ctx, p } = await newPage({ viewport: { width, height }, isMobile: true, hasTouch: true });
+    await openGame(p, gameOf("race"), "easy");
+    await press(p, "#game-start", true);
+    await waitState(p, "play");
+    const looks = [];
+    for (let i = 0; i < 24; i++) {
+      const s = await snap(p);
+      if (s.state !== "play") break;
+      await p.keyboard.type(s.text.slice(s.cursor, s.cursor + 6), { delay: 4 });
+      await p.waitForTimeout(180);
+      looks.push(await p.evaluate(() => {
+        const win = document.querySelector(".gx-tape__win").getBoundingClientRect(), cur = document.querySelector(".gx-tape__c.is-cur");
+        if (!cur) return null;
+        const line = cur.closest(".gx-tape__line"), l = line.getBoundingClientRect(), next = line.nextElementSibling, n = next && next.getBoundingClientRect();
+        return { mid: Math.abs((l.top + l.bottom) / 2 - (win.top + win.bottom) / 2) < 3, next: !next || (n.bottom <= win.bottom + 1 && n.right <= win.right + 1), ahead: line.textContent.length + (next ? next.textContent.length : 0), wide: l.right <= win.right + 1, inView: win.bottom <= innerHeight };
+      }));
+    }
+    const seen = looks.filter(Boolean);
+    chk(seen.length >= 20 && seen.every((x) => x.mid && x.next && x.wide && x.inView), `N. ${width} by ${height}: the line being typed is in the middle, and the next stands whole under it`, JSON.stringify(seen.find((x) => !(x.mid && x.next && x.wide && x.inView)) || { looks: seen.length }));
+    for (let i = 0; i < 40; i++) { const s = await snap(p); if (s.state !== "play") break; await p.keyboard.type(s.text.slice(s.cursor, s.cursor + 9), { delay: 4 }); }
+    await waitState(p, "end", 8000);
+    await p.waitForTimeout(300);
+    const e = await p.evaluate(() => { const f = document.querySelector(".gx-chase"), svg = f && f.querySelector("svg"); return { one: document.querySelectorAll(".gx-chase").length, strip: document.getElementById("gx-end-strip").hidden, cap: f && f.textContent.replace(/\s+/g, " ").trim(), label: svg && svg.getAttribute("aria-label"), tall: svg && svg.getBoundingClientRect().height, side: document.documentElement.scrollWidth <= innerWidth, speeds: (document.getElementById("gx-end").textContent.match(/wpm/g) || []).length }; });
+    chk(e.one === 1 && e.strip && /You ?Ghost ?[\d.]+ seconds ahead/.test(e.cap) && /You finished/.test(e.label) && e.tall > 80 && e.side, `N. ${width} by ${height}: the end card draws you and the ghost, in place of the strip`, JSON.stringify(e));
+    await ctx.close();
+  }
+  const { ctx, p } = await newPage(VIEWS[1]);
+  await openGame(p, gameOf("race"), "easy");
+  await press(p, "#game-start", false);
+  await waitState(p, "play");
+  chk((await snap(p)).lines === null && await p.evaluate(() => !document.querySelector(".gx-tape__line")), "N. a computer keeps the one moving line");
+  await ctx.close();
+}
+
 /* H: reduced motion. */
 if (!ONLY.length || ONLY.includes("catch")) {
   console.log("\nreduced motion");

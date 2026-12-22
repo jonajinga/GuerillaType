@@ -13,7 +13,7 @@ import path from "node:path";
 const MANIFEST = path.resolve("scripts/lib/facts.json");
 const DIR = path.resolve("src/data/facts");
 const LONG_DIR = path.resolve("src/data/long-facts");
-const TOPICS = ["space", "body", "animals", "plants", "earth", "oceans", "physics", "chemistry", "numbers", "language", "inventions", "flight", "geography"];
+const TOPICS = ["space", "body", "animals", "plants", "earth", "oceans", "physics", "chemistry", "numbers", "language", "inventions", "flight", "geography", "history"];
 
 /* The long facts (plans/rating-and-competition.md, "Long facts"), built
    by scripts/import-long-facts.mjs from the batches the owner has signed

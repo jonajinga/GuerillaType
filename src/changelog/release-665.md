@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 665
 date: 2026-12-22
-order: 648
+order: 697
 title: "The games have sounds"
 labels: [games, look-and-sound]
 ---
