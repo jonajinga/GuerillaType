@@ -1,4 +1,4 @@
--- The board brought up to date: 284 posts (scripts/board-now.mjs, from board-now.json; do not edit by hand).
+-- The board brought up to date: 282 posts (scripts/board-now.mjs, from board-now.json; do not edit by hand).
 -- The account service must be release 613 or newer first: an older one cannot list more than 100 posts.
 -- Safe to apply twice. In workers/api:
 --   npx wrangler d1 execute guerillatype --remote --file=seeds/board-now.sql
@@ -1689,20 +1689,8 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:14:00.000Z' FROM board_posts
   WHERE title = 'Only the dialogue of a book' AND created_at = '2026-12-22T12:14:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
 INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
-  SELECT 'type', 'Origins of words and phrases', 'Type where a word or a phrase was said to come from, one entry at a time, from Brewer''s Dictionary of Phrase and Fable of 1898. Every entry will be shown as Brewer''s own account, since some of his stories were later disproved.', 'planned', '["typing-test","library"]', NULL, 0, '2026-12-22T12:15:00.000Z', '2026-12-22T12:15:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Origins of words and phrases'));
-INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:15:00.000Z' FROM board_posts
-  WHERE title = 'Origins of words and phrases' AND created_at = '2026-12-22T12:15:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
-INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
-  SELECT 'type', 'Themed word lists on more subjects', 'More themes will join the constellations, the birds of prey, and the rest, starting with the sciences and living things. Each will come in every language where enough of its names are known.', 'planned', '["typing-test","languages"]', NULL, 0, '2026-12-22T12:16:00.000Z', '2026-12-22T12:16:00.000Z'
+  SELECT 'type', 'Themed word lists on more subjects', 'More themes will join the constellations, the birds of prey, and the rest, starting with the sciences and living things. Each will come in every language where enough of its names are known.', 'planned', '["typing-test","languages"]', NULL, 0, '2026-12-22T12:15:00.000Z', '2026-12-22T12:15:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Themed word lists on more subjects'));
 INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:16:00.000Z' FROM board_posts
-  WHERE title = 'Themed word lists on more subjects' AND created_at = '2026-12-22T12:16:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
-INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
-  SELECT 'ideas', 'Your room, back again', 'The room you furnish with things you earn is away while it is being reworked. What you own is kept, and it will be in the room when it returns.', 'planned', '["profiles"]', NULL, 0, '2026-12-22T12:17:00.000Z', '2026-12-22T12:17:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Your room, back again'));
-INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:17:00.000Z' FROM board_posts
-  WHERE title = 'Your room, back again' AND created_at = '2026-12-22T12:17:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
+  SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:15:00.000Z' FROM board_posts
+  WHERE title = 'Themed word lists on more subjects' AND created_at = '2026-12-22T12:15:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
