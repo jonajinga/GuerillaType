@@ -429,8 +429,10 @@ for (const size of [
     const det = document.getElementById("tt-results-details"), sec = document.querySelector('#tt-results-details .results__section[data-section="earned"]');
     const was = [det.open, sec.open]; det.open = true; sec.open = true;
     const out = [...document.querySelectorAll("#tt-achievements .results__achievement-name, #tt-achievements .results__achievement-more, #results-achievements-row .results__tally-fig")].map((e) => {
-      const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.4;
-      return { t: e.textContent.trim().slice(0, 40), lines: Math.round(e.getBoundingClientRect().height / lh), clipped: e.scrollWidth > e.clientWidth + 1 };
+      /* The lines the words stand on, not the box, which may be a tall one to press. */
+      const rg = document.createRange(); rg.selectNodeContents(e);
+      const mids = [...rg.getClientRects()].filter((x) => x.width > 1).map((x) => (x.top + x.bottom) / 2).sort((a, b) => a - b);
+      return { t: e.textContent.trim().slice(0, 40), lines: mids.filter((y, i) => !i || y - mids[i - 1] > 8).length, clipped: e.scrollWidth > e.clientWidth + 1 };
     });
     det.open = was[0]; sec.open = was[1];
     return out;
@@ -578,7 +580,7 @@ for (const size of [
   const held2 = await achievementsHeld(p);
   chk(r2.open, `E. ${size.name}: the next run's Details is open, as it was left`);
   const freshIds = held2.filter((id) => !held1.includes(id));
-  const want2 = await p.evaluate(async (ids) => (await import("/assets/js/engine/achievement-tiers.js")).runLines(ids, "wpm").lines.map((l) => l.text), freshIds);
+  const want2 = await p.evaluate(async (ids) => (await import("/assets/js/engine/achievement-tiers.js")).runLines(ids, "wpm").lines.map((l) => l.text + (l.count > 1 ? ` (${l.count} new)` : "")), freshIds);
   chk(JSON.stringify(r2.names) === JSON.stringify(want2) && r2.names.length <= 3, `C. ${size.name}: a later run lists only achievements it earned, none held before it`, JSON.stringify([r2.names, want2]));
   chk(!(await p.$("#tt-achievements")) || r2.names.length > 0, `C. ${size.name}: no achievements list without an achievement`);
   await p.click("#tt-results-details > summary");
