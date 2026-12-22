@@ -415,7 +415,10 @@ if (viewRemoved) viewRemoved.addEventListener("click", async (e) => {
       confirmLabel: "Delete for good",
       danger: true,
     });
-    if (!ok) { btn.focus(); return; }
+    /* The question gave focus back to Delete as it closed; only where it
+       could not (focus is on nothing) is it put there, so a Tab pressed
+       since then is not undone. */
+    if (!ok) { if (!document.activeElement || document.activeElement === document.body) btn.focus(); return; }
     if (deleteSaved(id) === false) {
       toast("The text was not deleted, and is still here. This browser would not save the change. Reload the page and try again.", "bad");
       btn.focus();
