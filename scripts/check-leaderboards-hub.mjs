@@ -817,7 +817,7 @@ if (B && built && API) {
           const box = (e) => { if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 ? { l: r.left, r: r.right, t: r.top, b: r.bottom } : null; };
           const inline = tr.querySelector(".name-flag");
           const pole = tr.querySelector(".disc__pole");
-          const flag = inline && !inline.hasAttribute("data-on-pole") ? box(inline) : pole && getComputedStyle(pole).display !== "none" ? box(pole.querySelector("img")) : null;
+          const flag = inline && !inline.hasAttribute("data-on-pole") ? box(inline) : pole && getComputedStyle(pole).display !== "none" ? box(pole.querySelector("svg")) : null;
           const cn = tr.querySelector(".codename");
           const range = document.createRange();
           range.selectNodeContents(cn.firstChild);
