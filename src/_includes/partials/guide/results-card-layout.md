@@ -48,18 +48,19 @@ The chart shows your run second by second. [Speed line on the chart](/settings/a
 
 ### Show or hide the sections of Details
 
-**Details** has eight sections, and a switch for each shows or hides it. They are not part of a layout: every layout that shows Details shows the same sections. Minimal leaves Details out. [The results card](/guide/the-results-card/) tells what each holds.
+**Details** has seven sections, and a switch for each shows or hides it. They are not part of a layout: every layout that shows Details shows the same sections. Minimal leaves Details out. [The results card](/guide/the-results-card/) tells what each holds.
 
 | Section | Switch |
 | --- | --- |
 | Coaching | [Coaching](/settings/after-a-run/#pref-cardSection-coaching) |
-| Earned | [Earned](/settings/after-a-run/#pref-cardSection-earned) |
-| Missions | [Missions](/settings/after-a-run/#pref-cardSection-missions) |
-| Words | [Words](/settings/after-a-run/#pref-cardSection-words) |
-| Chart | [Chart](/settings/after-a-run/#pref-cardSection-chart) |
-| Keys | [Keys](/settings/after-a-run/#pref-cardSection-keys) |
 | Compared with you | [Compared with you](/settings/after-a-run/#pref-cardSection-compared) |
+| Chart | [Chart](/settings/after-a-run/#pref-cardSection-chart) |
+| Words | [Words](/settings/after-a-run/#pref-cardSection-words) |
+| Replay | [Replay](/settings/after-a-run/#pref-cardSection-replay) |
+| Earned | [Earned](/settings/after-a-run/#pref-cardSection-earned) |
 | This run | [This run](/settings/after-a-run/#pref-cardSection-run) |
+
+Keys and Missions had switches of their own once. If you hid one of them, it is still hidden. To bring it back, turn Coaching or Earned off and on again.
 
 ### What it does not change
 

@@ -85,7 +85,7 @@ import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, se
 import { resolveBuild, buildLook, keepsPlain } from "../keyboards/build.js";
 import { wornFor } from "../keyboards/parts.js";
 import { blankLetters, heatLetters } from "../viz/key-fade.js";
-import { slowKeyboardHtml } from "../viz/results-keyboard.js";
+import { slowKeyboardHtml, keyNumbers } from "../viz/results-keyboard.js";
 import { skinNow, skinLater, aliveOf } from "../keyboards/skin.js";
 import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown, lessonKeyboardWanted } from "../viz/hand-guide.js";
@@ -484,10 +484,11 @@ import { writePreference } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
 import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, tickText, toUnit, UNIT_NAMES, speedBelow, runWpm, unitValueText } from "../util/speed-unit.js";
 import { tipButton } from "../util/tip-button.js";
+import { trendHtml } from "../viz/trend-line.js";
 import { middleOf, shownGap, gainOver, againstUsual } from "../util/results-verdict.js";
 import { readSession } from "../auth/session.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
-import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
+import { hiddenParts, hiddenSections, cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
@@ -6332,26 +6333,27 @@ function rememberResultDetails(open) {
   });
 }
 
-/* The sections of Details, in order (December 7, 2026; Missions joined them in release 350, after Earned).
-   Each is a <details>; whether it opens when the card is drawn is kept
-   per section in the preference resultSections ({ id: true|false }), except
-   Coaching, which starts closed each time and is not kept, and
-   a section can be hidden for good in Settings, After a run, Results card
-   (cardSections, the ids hidden). */
+/* The sections of Details, in order (December 7, 2026; seven of them
+   since December 22, 2026). Each is a <details>; whether it opens when
+   the card is drawn is kept per section in the preference resultSections
+   ({ id: true|false }), except Coaching, and a section can be hidden for
+   good in Settings, After a run, Results card (cardSections:
+   util/results-layout.js, hiddenParts). */
 /* RESULT_SECTIONS: util/results-card-view.js. */
 const resultPrefs = () => ((getActive() || profile || {}).preferences) || {};
-function sectionOpen(id) {
-  /* Coaching starts closed each time, like the rest, and its open state is
-     not kept (the owner, December 12, 2026; release 430 had it open). */
-  if (id === "coaching") return false;
+/* Under this accuracy a run is one that Coaching was made for. */
+const ROUGH_ACC = 90;
+function sectionOpen(id, r) {
+  /* Coaching is not kept (the owner, December 12, 2026; release 430 had it
+     open): it starts closed, and open after a rough run (December 22). */
+  if (id === "coaching") return !!r && !r.failed && Number(r.accuracy) < ROUGH_ACC;
   const v = resultPrefs().resultSections;
-  if (v && typeof v === "object" && typeof v[id] === "boolean") return v[id];
-  return false;
+  if (!v || typeof v !== "object") return false;
+  if (typeof v[id] === "boolean") return v[id];
+  /* Missions was a section of its own until it joined Earned. */
+  return id === "earned" && v.missions === true;
 }
-function cardSectionHidden(id) {
-  const v = resultPrefs().cardSections;
-  return Array.isArray(v) && v.includes(id);
-}
+const cardSectionHidden = (id) => hiddenSections(resultPrefs()).includes(id);
 function rememberSection(id, open) {
   if (id === "coaching") return;
   if (sectionOpen(id) === !!open) return;
@@ -7159,20 +7161,24 @@ function renderResults(r) {
     service: r._servicePoints > 0 && Number.isFinite(r._serviceAll) && Number.isFinite(r._serviceWeek) ? { allBefore: r._serviceAll - r._servicePoints, all: r._serviceAll, week: r._serviceWeek, gain: r._servicePoints } : null,
     honor: Number.isFinite(r._achTotal) && earned.length ? { before: Math.max(0, r._achTotal - earned.length), after: r._achTotal, ...runLines(earned.map((a) => a.id), unitNow), ribbons: (() => { try { return runRibbons(earned.map((a) => a.id), getActive()); } catch { return []; } })() } : null,
   }) : "";
-  const weakRow = weak.length ? `<div class="results__row"><h4 class="results__row-title"><strong class="results__weaklabel">Keys that slowed you down</strong></h4><div class="results__row-body"><div class="results__weakkeys">${weak.map((k) => {
-          const name = htmlEscape(keyLabel(k.ch));
-          /* Its numbers, in a few words (plans/quiet.md, decision 3);
-             the line under the keys gives the average of them all. */
-          const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
-          return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
-        }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : "";
+  /* Keys to work on: the last row of Coaching. A keyboard with the keys
+     marked, each with its own numbers in a tooltip; a layout or a text the
+     board cannot draw gets the keys as a row of their own. */
+  const offParts = hiddenParts(resultPrefs());
+  const weakBoard = weak.length ? slowKeyboardHtml(weak, drawnLayout(prefs, runLayout())) : "";
+  const weakList = weakBoard ? "" : `<div class="results__weakkeys">${weak.map((k) => {
+    const name = htmlEscape(keyLabel(k.ch));
+    return `<span class="results__weakkey" data-tip="'${name}': ${keyNumbers(k)}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
+  }).join("")}</div>`;
+  const weakTip = `${weakBoard ? "The warmer the key, the more it slowed you down. A dashed edge means you missed it. Press a marked key for its numbers. " : ""}The average leaves out pauses over ${KEY_PAUSE_MS / 1000} seconds.`;
+  const weakRow = weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-head"><h4 class="results__row-title results__weaklabel">Keys to work on</h4>${tipButton(weakTip, "About these keys")}</div><div class="results__row-body">${weakBoard}${weakList}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run.</p></div></div>` : "";
   /* Coaching (release 408): up to three items from this run's saved
      record and its own keys, none for a failed or unsaved run, nor with
      the switch off; a short or lesson run has only its place in the week's
      plan, when it is one of its steps. */
   let coachItems = [];
   try {
-    const rec = earnedOk && r._sessionId && resultPrefs().coachCard !== false
+    const rec = earnedOk && r._sessionId && !offParts.has("coaching")
       ? ((getActive() || profile || {}).sessions || []).find((x) => x && x.id === r._sessionId) : null;
     if (rec) coachItems = runCoaching(rec, getActive() || profile, { now: Date.now(), unit: unitNow, words: !ownMode, runKeys: weak.map((k) => ({ k: k.ch, ms: k.ms, n: k.n, missed: k.missed })) });
   } catch { coachItems = []; }
@@ -7194,12 +7200,13 @@ function renderResults(r) {
   /* A run that does not count has no chart, no words and no replay: six
      keys have no shape, and the card says what happened and what to do. */
   const counted = !r.failed;
+  const missions = earnedOk && !offParts.has("missions") && r._missionMoves && r._missionMoves.rows.length
+    ? `<div class="results__missions" id="results-missions"><h4 class="results__row-title">Missions</h4>${missionRowsHtml({ rows: r._missionMoves.rows, arrow: ICONS.next })}</div>` : "";
   const sectionRows = {
-    coaching: coachItems.length ? [`<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(coachItems)}</div></div>`] : [],
-    earned: [tallies, xpRow],
-    /* Release 350: a row for each mission task this run moved, and
-       nothing at all (no section) when it moved none. */
-    missions: earnedOk && r._missionMoves && r._missionMoves.rows.length ? [missionRowsHtml({ rows: r._missionMoves.rows, arrow: ICONS.next })] : [],
+    coaching: [coachItems.length ? `<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(coachItems)}</div></div>` : "", weakRow],
+    /* What the run earned, then a row for each mission task it moved
+       (release 350), under a small title of their own. */
+    earned: [...(offParts.has("earned") ? [] : [tallies, xpRow]), missions],
     words: !counted ? [] : [
       detailRow("Mistakes", `
           <div class="results__metrics">
@@ -7226,17 +7233,16 @@ function renderResults(r) {
             <div class="results__metric"><span class="results__value">${consistencyHtml(r.consistency, showDecimals(prefs))}</span><span class="results__label">consistency</span></div>
           </div>`),
     ],
-    keys: [weak.length ? weakRow : ""],
     compared: [...comparedRows(r, meta, detailRow), todayRow(r, detailRow)],
+    replay: counted ? [`<div class="results__row results__row--wide" id="results-replay-row" hidden><div class="results__row-body"><div class="results__replay" id="tt-results-replay"></div></div></div>`] : [],
     run: [
-      counted ? detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`) : "",
       r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`,
       resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : "",
       credits.length ? detailRow("Source", credits.join(""), `id="results-source-row"`) : "",
       /* The run's time to the thousandth (plans/race-results.md, section 2);
          a timed test's is its clock, and is left out. */
       state.mode !== "time" && Number(r.ms) > 0 ? detailRow("Exact time", `<span class="results__value tabular" id="results-exact-time">${exactTime(r.ms)}</span>`) : "",
-      detailRow("More", `<div class="results__more">${more.join("")}</div>`),
+      detailRow("Also", `<div class="results__more">${more.join("")}</div>`),
     ],
   };
   const sectionsHtml = RESULT_SECTIONS.map(([id, title]) => {
@@ -7245,7 +7251,7 @@ function renderResults(r) {
        accounts: the lines that arrive after the card is drawn (the
        rank, the crowd) are added to it (toCompared). */
     if (!rows.length && !(id === "compared" && document.querySelector('meta[name="gt-api"]'))) return "";
-    return sectionHtml({ id, title, rows, open: sectionOpen(id), hidden: cardSectionHidden(id) });
+    return sectionHtml({ id, title, rows, open: sectionOpen(id, r), hidden: cardSectionHidden(id) });
   }).join("");
   resultsEl.innerHTML = `
     <header class="results__intro">
@@ -7549,10 +7555,10 @@ function renderResults(r) {
   if (replayRow) replayRow.hidden = !canReplay;
   syncSections();
   const details = document.getElementById("tt-results-details");
-  const runSec = document.getElementById("results-sec-run");
+  const replaySec = document.getElementById("results-sec-replay");
   let replayAsked = false;
   const mountReplayHere = async () => {
-    if (!canReplay || replayAsked || !details || !details.open || !details.isConnected || (runSec && !runSec.open)) return;
+    if (!canReplay || replayAsked || !details || !details.open || !details.isConnected || (replaySec && !replaySec.open)) return;
     replayAsked = true;
     try {
       const { mountReplay } = await import("../share/replay.js");
@@ -7566,7 +7572,7 @@ function renderResults(r) {
         model: { mode: r.mode, dur: (r.mode === "time" || r.mode === "tape") ? r.duration : Math.round(secs), lang: r.lang },
         own: true,
       });
-    } catch (e) { console.warn("[results] replay", e); resultsReplay = null; replayRow.hidden = true; }
+    } catch (e) { console.warn("[results] replay", e); resultsReplay = null; replayRow.hidden = true; syncSections(); }
   };
   if (details) {
     details.addEventListener("toggle", () => {
@@ -7768,7 +7774,7 @@ function paintServiceLine(r) {
 function syncSections() {
   const secs = [...resultsEl.querySelectorAll(".results__section")];
   for (const sec of secs) {
-    const rows = [...sec.querySelectorAll(":scope > .results__section-body > .results__row")];
+    const rows = [...sec.querySelectorAll(":scope > .results__section-body > :is(.results__row, .results__missions)")];
     const empty = !rows.some((row) => !row.hidden && !(row.id === "tt-run-tags" && !row.children.length));
     sec.hidden = empty || cardSectionHidden(sec.dataset.section);
   }
@@ -8121,40 +8127,26 @@ function comparedRows(r, meta, detailRow) {
   if (r.failed || r._notSaved) return [];
   const rows = [];
   const prev = Number(meta.prevBest);
-  if (meta.bestKey && prev > 0 && !meta.noBest) {
-    let line = "";
-    const g = meta.newBest ? bestGain(r, meta) : null;
-    if (g) line = `${g.gap} ${g.rest}`;
-    else if (!meta.newBest && prev > exactWpm(r)) line = `${unitValueText(shownGap(prev, exactWpm(r), unitNow), unitNow)} ${unitNow} under your best of ${spv(prev)}`;
-    if (line) rows.push(detailRow("Personal best", `<p class="results__note" id="tt-compare-best">${htmlEscape(line)}</p>`, `id="results-best-row"`));
+  /* A new best is the line under the speed, gain and all: not said twice. */
+  if (meta.bestKey && !meta.newBest && !meta.noBest && prev > exactWpm(r)) {
+    const line = `${unitValueText(shownGap(prev, exactWpm(r), unitNow), unitNow)} ${unitNow} under your best of ${spv(prev)}`;
+    rows.push(detailRow("Personal best", `<p class="results__note" id="tt-compare-best">${htmlEscape(line)}</p>`, `id="results-best-row"`));
   }
   const recent = recentRunsOfTest(r, meta);
   if (recent.length >= USUAL_MIN) {
-    const decimals = showDecimals(resultPrefs());
+    /* The last runs of this test, oldest first, with this one at the end. */
     const speeds = recent.map((s) => runWpm(s, unitNow));
+    rows.push(detailRow("Speed", trendHtml({ before: speeds.slice().reverse(), now: exactWpm(r), usual: middleOf(speeds), say: spv, unit: unitNow }), `id="results-recent-row"`));
     const accs = recent.map((s) => Number(s.acc)).filter((v) => Number.isFinite(v));
-    const parts = [];
-    const bar = (what, vals, now, fmt) => {
-      const lo = Math.min(...vals, now), hi = Math.max(...vals, now);
-      const at = (v) => (hi > lo ? (v - lo) / (hi - lo) : 0.5).toFixed(4);
-      const avg = middleOf(vals);
-      const label = `${what} of your last ${vals.length} runs, from ${fmt(Math.min(...vals))} to ${fmt(Math.max(...vals))}, usually ${fmt(avg)}. This run: ${fmt(now)}.`;
-      return `<span class="results__range"><span class="results__range-end" aria-hidden="true">${htmlEscape(fmt(lo))}</span><span class="results__range-bar" role="img" aria-label="${htmlEscape(label)}"><span class="results__range-span" style="--from:${at(Math.min(...vals))};--to:${at(Math.max(...vals))}"></span><span class="results__range-avg" style="--at:${at(avg)}"></span><span class="results__range-now" style="--at:${at(now)}"></span></span><span class="results__range-end" aria-hidden="true">${htmlEscape(fmt(hi))}</span></span>`;
-    };
-    {
-      const now = exactWpm(r), avg = middleOf(speeds), d = now - avg, gap = shownGap(now, avg, unitNow);
-      const text = !gap ? `Speed: level with your usual ${spv(avg)}.` : `Speed: ${unitValueText(gap, unitNow)} ${unitNow} ${d > 0 ? "over" : "under"} your usual ${spv(avg)}.`;
-      parts.push(`<div class="results__compare" id="tt-compare-speed"><p class="results__note">${htmlEscape(text)}</p>${bar("Speed", speeds, now, sp)}</div>`);
-    }
     if (accs.length >= USUAL_MIN) {
-      const now = Number(r.accuracy) || 0, avg = middleOf(accs), d = now - avg;
-      const shown = (v) => `${shownAccuracy(v, decimals)}%`;
+      const decimals = showDecimals(resultPrefs());
+      /* From the two figures as shown, so the reader's subtraction agrees. */
+      const usual = shownAccuracy(middleOf(accs), decimals);
+      const d = Number(shownAccuracy(r.accuracy, decimals)) - Number(usual);
       const gap = decimals ? Math.abs(d).toFixed(1) : String(Math.round(Math.abs(d)));
-      const flat = Number(gap) === 0;
-      const text = flat ? `Accuracy: level with your usual ${shown(avg)}.` : `Accuracy: ${gap} ${gap === "1" ? "point" : "points"} ${d > 0 ? "over" : "under"} your usual ${shown(avg)}.`;
-      parts.push(`<div class="results__compare" id="tt-compare-accuracy"><p class="results__note">${htmlEscape(text)}</p>${bar("Accuracy", accs, now, shown)}</div>`);
+      const text = Number(gap) === 0 ? `Level with your usual ${usual}%` : `${gap} ${Number(gap) === 1 ? "point" : "points"} ${d > 0 ? "over" : "under"} your usual ${usual}%`;
+      rows.push(detailRow("Accuracy", `<p class="results__note" id="tt-compare-accuracy">${htmlEscape(text)}</p>`, `id="results-accuracy-row"`));
     }
-    rows.push(detailRow("Your usual", `${parts.join("")}<p class="results__note results__note--quiet">Your last ${recent.length} runs of this test.</p>`, `id="results-recent-row"`));
   }
   return rows;
 }

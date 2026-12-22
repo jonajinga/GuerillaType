@@ -41,7 +41,7 @@
      G. (at 1440x900) A failed run and a run too short to count keep
         their own words, in a heading above the numbers: what happened,
         that it was not saved, no Share.
-     H. (at 1440x900) Keys that slowed you down come from this run and
+     H. (at 1440x900) Keys to work on come from this run and
         show why (the owner's request of 1 November 2026): a key typed
         slowly carries its time in ms, a key missed says how often, its
         tooltip gives its numbers in a few words, and the line under
@@ -527,7 +527,7 @@ for (const size of [
       xpBar: !!d.querySelector("#results-xp-row .xp-meter__fill"),
       xpFace: [...document.querySelectorAll("#tt-coins .results__fig")].map((e) => e.getAttribute("data-tip")).find((t) => / measured speed$/.test(t || "")) || "",
       words: d.querySelectorAll(".run-words__word").length,
-      weak: [...d.querySelectorAll(".results__weaklabel")].some((e) => e.textContent.trim() === "Keys that slowed you down" && e.checkVisibility()),
+      weak: [...d.querySelectorAll(".results__weaklabel")].some((e) => e.textContent.trim() === "Keys to work on" && e.checkVisibility()),
       tags: d.querySelectorAll("#tt-run-tags .tag-chip").length,
       replay: drawn("[data-replay]") && drawn("#tt-replay-play"),
       more,
@@ -552,7 +552,7 @@ for (const size of [
   chk(xpN
     ? det.xp && det.xpGain === `+${xpN} wpm` && det.xpBar && /^Measured speed on .+: [\d.,]+ wpm before this run, [\d.,]+ wpm now\.( New level\.)? Level \d+ on .+: \d+ up to \d+ wpm\./.test(det.xpTip) && !/\bXP\b/.test(det.xpTip)
     : !det.xp, `E. ${size.name}: the measured speed tally, with its level bar and its words, when the run raised it, and none when it did not`, JSON.stringify([det.xp, det.xpGain, det.xpTip, det.xpFace]));
-  chk(det.words === 10 && (det.weak || !firstRun.keysShown), `E. ${size.name}: each word and the keys that slowed you down (once three keys have five presses, release 247)`, JSON.stringify([det.words, det.weak, firstRun.keysShown]));
+  chk(det.words === 10 && (det.weak || !firstRun.keysShown), `E. ${size.name}: each word and the keys that slowed you down (once three keys have five presses, release 247), under Coaching`, JSON.stringify([det.words, det.weak, firstRun.keysShown]));
   chk(det.tags > 0, `E. ${size.name}: the run's tags`, String(det.tags));
   chk(det.replay, `E. ${size.name}: and a replay of the run`);
   for (const a of ["View stats", "Send feedback", "Leave a review", "Practice weak keys", "Edit this card"]) {
@@ -697,25 +697,29 @@ if (want("H")) {
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   const row = await p.evaluate(() => {
     const keys = [...document.querySelectorAll(".results__weakkey")].map((k) => ({
-      key: k.querySelector(".results__weakkey-key")?.textContent.trim(),
-      ms: k.querySelector(".results__weakkey-ms")?.textContent.trim(),
-      missed: k.querySelector(".results__weakkey-miss")?.textContent.trim() || "",
+      key: (/^'(.+?)':/.exec(k.dataset.tip || "") || [])[1],
+      ms: (/(\d+ ms)/.exec(k.dataset.tip || "") || [])[1],
+      missed: (/missed (\d+ of \d+)/.exec(k.dataset.tip || "") || [])[1] || "",
+      said: k.getAttribute("aria-label"), tab: k.getAttribute("tabindex"), board: !!k.closest("svg.results__slowkb"),
       tip: k.dataset.tip || "",
     }));
-    return { keys, avg: document.querySelector(".results__weakavg")?.textContent.trim() || "" };
+    return { keys, avg: document.querySelector(".results__weakavg")?.textContent.trim() || "", info: (document.querySelector("#results-keys-row .info-btn") || { getAttribute: () => "" }).getAttribute("data-tip") || "", inCoaching: !!document.querySelector("#results-sec-coaching #results-keys-row") };
   });
   const o = row.keys.find((k) => k.key === "o");
   const e = row.keys.find((k) => k.key === "e");
   /* A key is named after five presses (release 247). */
   const hasO = (t.match(/o/g) || []).length >= 5, hasE = (t.match(/e/g) || []).length >= 5;
   chk(!hasO || (o && /^\d+ ms$/.test(o.ms) && parseInt(o.ms, 10) >= 300), "H. a key typed slowly is listed with its time in ms", JSON.stringify(o || row));
-  chk(!hasE || (e && /^\d+ missed$/.test(e.missed) && /missed \d+ of \d+/.test(e.tip)), "H. a key missed says how often", JSON.stringify(e || row));
+  chk(!hasE || (e && /^\d+ of \d+$/.test(e.missed)), "H. a key missed says how often", JSON.stringify(e || row));
   /* A tooltip gives a few words (plans/quiet.md, decision 3): the key's
      own time and misses. The run's average is the line under the keys. */
   chk(row.keys.every((k) => /^'.+': (\d+ ms, )?(missed \d+ of \d+|\d+ typed, none missed)$/.test(k.tip) && k.tip.split(" ").length <= 7), "H. each tooltip is the key's numbers in a few words", JSON.stringify(row.keys.map((k) => k.tip)));
   /* Every keystroke's time, spaces included, leaving out pauses over
      2 seconds (release 241), and it says so. */
-  chk(/^Your keys averaged \d+ ms in this run, not counting pauses over 2 seconds\.$/.test(row.avg), "H. the line under them names the run's average, and what it leaves out", row.avg);
+  chk(/^Your keys averaged \d+ ms in this run\.$/.test(row.avg) && /The average leaves out pauses over 2 seconds\./.test(row.info) && /A dashed edge means you missed it\./.test(row.info), "H. the line under them names the run's average; what it leaves out, and what the marks mean, are behind the i", JSON.stringify([row.avg, row.info]));
+  /* December 22, 2026: the keyboard is the list. Each marked key takes
+     focus and shows its numbers; there is no second row of the same keys. */
+  chk(row.keys.length > 0 && row.keys.every((k) => k.board && k.tab === "0" && k.said === k.tip) && row.inCoaching, "H. the keys are on the keyboard in Coaching, each with the numbers it shows and says", JSON.stringify(row));
   chk(row.keys.every((k) => k.key && k.key.trim() !== ""), "H. no space or line end is listed: a pause before a word is reading", JSON.stringify(row.keys.map((k) => k.key)));
   await ctx.close();
 }
@@ -1076,10 +1080,9 @@ if (want("P effect")) {
 }
 
 /* Q. Compared with you (December 8, 2026): this run beside the personal
-   best for the same test, and beside the average of the last ten runs of
-   it (speed and accuracy, each with a small bar), once three earlier
-   runs of the test are kept. The replay is in This run, not here. A first
-   run has nothing to compare, so the section is left out. */
+   best for the same test, and beside its last ten runs (a line, with the
+   usual across it), once three earlier runs of the test are kept. A
+   first run has nothing to compare. */
 if (want("Q")) {
   console.log("\nQ. Compared with you");
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
@@ -1110,19 +1113,20 @@ if (want("Q")) {
     return {
       shown: !!sec && !sec.hidden,
       best: q("#tt-compare-best"),
-      speed: q("#tt-compare-speed .results__note"),
-      acc: q("#tt-compare-accuracy .results__note"),
-      bars: [...document.querySelectorAll("#results-recent-row .results__range-bar")].map((b) => ({ role: b.getAttribute("role"), label: b.getAttribute("aria-label") })),
-      replayIn: run ? !!run.querySelector("#tt-results-replay") : false,
+      speed: q("#tt-compare-speed .results__trend-key"),
+      acc: q("#tt-compare-accuracy"),
+      head: q("#tt-results .results__title-num"), verdict: q("#tt-verdict"),
+      line: (() => { const s = document.querySelector("#tt-compare-speed svg"); return s ? { role: s.getAttribute("role"), label: s.getAttribute("aria-label"), points: s.querySelector("polyline").getAttribute("points").trim().split(/\s+/).length, at: s.querySelector("circle").getAttribute("cx") === s.querySelector("polyline").getAttribute("points").trim().split(/\s+/).pop().split(",")[0] } : null; })(),
+      replayIn: !!document.querySelector("#results-sec-replay #tt-results-replay") && !(run && run.querySelector("#tt-results-replay")),
       replayInCompared: sec ? !!sec.querySelector("#tt-results-replay") : false,
       title: [...document.querySelectorAll("#results-sec-compared .results__row-title")].map((e) => e.textContent.trim()),
     };
   });
-  chk(c.shown && JSON.stringify(c.title) === '["Personal best","Your usual","Today"]', "Q. with earlier runs, Compared with you has Personal best, Your usual, and Today", JSON.stringify(c.title));
+  chk(c.shown && JSON.stringify(c.title) === '["Personal best","Speed","Accuracy","Today"]', "Q. with earlier runs, Compared with you has Personal best, Speed, Accuracy, and Today", JSON.stringify(c.title));
   chk(/^\d+\.\d\d wpm under your best of 400\.00$/.test(c.best || ""), "Q. the personal best row says how far under the best this run was, in the person's unit and decimals", c.best);
-  chk(/^Speed: \d+\.\d\d wpm (over|under) your usual \d+\.\d\d\.$/.test(c.speed || "") && /^Accuracy: .* your usual \d+\.\d%\.$/.test(c.acc || ""), "Q. the Your usual row has a line for speed and one for accuracy", JSON.stringify([c.speed, c.acc]));
-  chk(c.bars.length === 2 && c.bars.every((b) => b.role === "img" && /of your last \d+ runs, from .* to .*, usually .*\. This run: /.test(b.label)), "Q. each has a bar with a text alternative: the range, the usual and this run", JSON.stringify(c.bars));
-  chk(c.replayIn && !c.replayInCompared, "Q. the replay is in This run, not in Compared with you");
+  chk(new RegExp(`^Usual \\d+\\.\\d\\d This run ${(c.head || "").replace(".", "\\.")}$`).test(c.speed || "") && (c.verdict === "About your usual" || (c.verdict || "").includes((/Usual ([\d.]+)/.exec(c.speed || "") || [0, "none"])[1])) && /^(Level with|\d+\.\d points (over|under)) your usual \d+\.\d%$/.test(c.acc || ""), "Q. the key names the usual and this run with the figures on the card, and a line says the accuracy against the usual", JSON.stringify([c.speed, c.acc, c.head, c.verdict]));
+  chk(!!c.line && c.line.role === "img" && c.line.at && c.line.points === (/oldest first: ([^a-z]+) wpm/.exec(c.line.label) || [0, ""])[1].split(", ").length + 1 && /^Your last \d+ runs of this test before this one, oldest first: .+ wpm\. Your usual is \d+\.\d\d, and this run is \d+\.\d\d\.$/.test(c.line.label), "Q. the last runs are one line, this run its last, marked point, and a screen reader hears each of them, the usual, and this run", JSON.stringify(c.line));
+  chk(c.replayIn && !c.replayInCompared, "Q. the replay has a section of its own");
   await ctx.close();
 }
 
@@ -1131,7 +1135,7 @@ if (want("Q")) {
    shown (Everything) and every section of Details open, at
    320, 390, 768 and 1440 px, light and dark, in a words test, a lesson
    and a quote. No word breaks inside itself; at 390 px and wider every
-   name and row title is one line ("Keys that slowed you down" wrapped
+   name and row title is one line ("Keys that slowed you down", as it was then, wrapped
    at 768 px); the page never scrolls sideways; XP is said once, in the
    Earned section, as its tally or as one row, and never on the card's
    face; Missed words is a row of the Words section, a count such as

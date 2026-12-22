@@ -314,6 +314,7 @@
     "results-card-layout": "node scripts/check-results-card-layout.mjs",
     "results-card-best": "node scripts/check-results-card-best.mjs",
     "results-card-whole": "node scripts/check-results-card-whole.mjs",
+    "results-details": "node scripts/check-results-details.mjs",
     "results-faults": "node scripts/check-results-faults.mjs",
     "results-verdict": "node scripts/check-results-verdict.mjs",
     "ribbons": "node scripts/check-ribbons.mjs",

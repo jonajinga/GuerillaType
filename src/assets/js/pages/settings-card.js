@@ -93,19 +93,18 @@ function sampleSections(xpTip) {
       coins: { before: 1654, after: 1666, reasons: [] },
       xp: { speed: `${speedValue(72, unit)} ${unit}`, gain: `+${speedValue(0.6, unit)} ${unit}`, tip: xpTip, bar: { from: 40, to: 46 } },
       service: { allBefore: 52320, all: 52340, week: 2196, gain: 20 },
-      honor: { before: 34, after: 35, lines: [{ text: "Steady hands", desc: "Type a run at 95% accuracy or more." }] },
-    })],
-    /* Two tasks this run moved: one near done, and one with the link
-       that starts the exact test that finishes it (release 357). */
-    missions: [missionRowsHtml({ rows: [
+      honor: { before: 34, after: 35, lines: [{ text: "Steady hands", count: 1, desc: "Type a run at 95% accuracy or more." }] },
+    }), `<div class="results__missions"><h4 class="results__row-title">Missions</h4>${missionRowsHtml({ rows: [
+      /* Two tasks this run moved: one near done, and one with the link
+         that starts the exact test that finishes it (release 357). */
       { id: "sample-runs", name: "Type 15 runs", count: 12, n: 15, before: 11, gain: 1, near: true, left: 3, said: "Type 15 runs: 12/15, up 1 this run, 3 to go." },
       { id: "sample-time", name: "Type 10 minutes", count: 7, n: 10, before: 6, gain: 1, near: true, left: 3, said: "Type 10 minutes: 7/10, up 1 this run, 3 to go.", finish: { text: "Take a 3-minute test", href: "/practice/?mode=time&duration=180" } },
-    ], arrow: RESULT_ICONS.next })],
+    ], arrow: RESULT_ICONS.next })}</div>`],
     words: [detailRowHtml("Mistakes", fig("4", "mistakes"), "data-errors-row"), detailRowHtml("Missed words", missedCountHtml(SAMPLE_MISSED, SAMPLE_MISSED.length, 15))],
     chart: [detailRowHtml("Speed", fig(speedValue(76, speedUnit()), "raw"))],
-    keys: [detailRowHtml("Keys that slowed you down", "")],
     compared: [],
-    run: [detailRowHtml("More", "")],
+    replay: [],
+    run: [detailRowHtml("Also", "")],
   };
   return RESULT_SECTIONS.map(([id, title]) => (rows[id].length ? sectionHtml({ id, title, rows: rows[id] }) : "")).join("");
 }

@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (results-details): Details in the order of the questions (2026-12-22)
+
+- Release E of the results card's evaluation, first of three; the owner accepted questions 7 and 8. Seven sections: Coaching, Compared with you, Chart, Words, Replay, Earned, This run. Keys is the last row of Coaching, Missions the last part of Earned.
+- cardSections keeps the ids it always had (util/results-layout.js, SECTION_PARTS), so "keys" and "missions" stored by an older version hide those parts, and "run" hides the replay too unless the list was written since (the mark "sections:7"). coachCard false reads as "coaching" hidden, and is set true when the switch is turned on. A section's switch is on while any part of it shows. An older version on another device drops the mark and the replay, which it does not know.
+- resultSections: Missions left open opens Earned. Coaching is still not kept; it opens under 90% accuracy (ROUGH_ACC).
+- viz/trend-line.js takes the place of the two range bars. viz/results-keyboard.js: a marked cap takes focus and carries its numbers, so the row of key tiles is drawn only where there is no keyboard to draw.
+- pref-coachCard, pref-cardSection-keys, and pref-cardSection-missions lead to the switches that hold them (settings-page.js, ALIASES).
+- check-results-details is new. Changed with it: check-results-card, E, H, and Q; check-coach; check-missions; check-onscreen-keyboard; check-content-style; check-engine-math; check-share-replay; check-results-settings; check-results-faults; check-settings-pages; and the guide's map.
+
 ## Release TBA (results-earned): Earned as one button (2026-12-22)
 
 - Release D of the results card's evaluation; the owner accepted questions 7 and 8. The earned line is a button with the word Earned, a ground, and a chevron, 44 px tall at every width (fx/coin-line.js).

@@ -234,9 +234,9 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
   await p.selectOption("#pref-cardHead1", "errors");
   await p.waitForTimeout(150);
   chk((await shape()).title === "errors", `E. ${w} px: the first number of the top row is the preview's large one`);
-  await p.click("label.toggle:has(#pref-cardSection-missions)");
+  await p.click("label.toggle:has(#pref-cardSection-earned)");
   await p.waitForTimeout(150);
-  chk(!(await shape()).sections.includes("Missions"), `E. ${w} px: a section turned off leaves the preview's Details`, JSON.stringify((await shape()).sections));
+  chk(!(await shape()).sections.includes("Earned"), `E. ${w} px: a section turned off leaves the preview's Details`, JSON.stringify((await shape()).sections));
   chk(errs.length === 0, `${w} px: no page errors`, errs.join(" | "));
   await ctx.close();
 }

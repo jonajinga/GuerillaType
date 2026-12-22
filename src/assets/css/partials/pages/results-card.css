@@ -335,9 +335,6 @@
 @media (max-width:639.98px){
   .results__row{grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
 }
-/* The weak-keys title is the one other label on the card with words
-   of its own; it reads exactly as the rest. */
-.results__weaklabel{font:inherit;color:inherit;text-transform:none;letter-spacing:normal}
 .results__weakkeys{display:flex;flex-wrap:wrap;gap:.4rem}
 .results__weakkey{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-width:3.5rem;padding:.35rem .6rem;color:var(--fg-0);background:var(--bg-2);border:0;border-radius:var(--radius-sm)}
 /* Each key carries its own evidence (the owner's request of 1 November
@@ -345,11 +342,19 @@
 .results__weakkey-key{font-family:var(--font-mono);font-size:var(--fs-300);line-height:1.2}
 .results__weakkey-ms,.results__weakkey-miss{font-family:var(--font-sans);font-size:.75rem;line-height:1.2;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .results__weakkey-miss{color:var(--bad)}
-.results__weakavg,.results__slowkb-note{margin:.5rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+.results__weakavg{margin:.5rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+/* A row's title with an i beside it. The i keeps its 44 px and adds no height. */
+.results__row-head{display:flex;align-items:center;gap:var(--space-1)}
+.results__row-head .info-btn{margin-block:-12px}
+/* Missions, the last rows of Earned, under a small title of their own. */
+.results__missions{display:grid;gap:var(--space-3)}
 /* The keys where you slowed or slipped, on a small keyboard (release 312;
    viz/results-keyboard.js): warmer the more a key cost, dashed when it
    was missed. Heat only, no lights. */
-.results__slowkb{display:block;width:100%;max-width:560px;height:auto;margin:.6rem 0 0}
+.results__slowkb{display:block;width:100%;max-width:560px;height:auto;margin:0}
+/* A marked key shows its numbers when pointed at, tapped or focused. */
+.results__slowkb .results__weakkey{display:inline;padding:0;background:none;cursor:help;outline:none}
+.results__slowkb .results__weakkey:focus-visible .results__slowkb-cap{stroke:var(--focus);stroke-width:5;stroke-dasharray:none}
 .results__slowkb-cap{fill:var(--bg-2);stroke:var(--rule);stroke-width:1.5}
 .results__slowkb-lbl{font-family:var(--font-mono);font-size:30px;fill:var(--fg-1);text-anchor:middle;dominant-baseline:central}
 .results__slowkb [data-heat] .results__slowkb-lbl{fill:var(--fg-0);font-weight:700}
@@ -704,20 +709,21 @@
    column count comes from how many there are: --cols), and one short
    line. The detail it used to hold is a row of Details. */
 
-/* Compared with you: this run against your recent runs of the same test.
-   A bar from the lowest to the highest of them, a tick at their average
-   and a dot where this run falls; the numbers at its ends and the
-   sentence above it say the same in words. */
-.results__compare + .results__compare{margin-top:var(--space-3)}
-.results__compare .results__note{margin:0 0 .35rem}
-.results__note--quiet{margin:var(--space-2) 0 0;color:var(--fg-2)}
-.results__range{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-100,.75rem);line-height:1.3;color:var(--fg-2)}
-.results__range-end{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
-.results__range-bar{position:relative;flex:1 1 5rem;min-width:0;height:20px}
-.results__range-bar::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--rule-soft)}
-.results__range-span{position:absolute;top:50%;height:6px;margin-top:-3px;left:calc(7px + (100% - 14px) * var(--from));width:calc((100% - 14px) * (var(--to) - var(--from)));min-width:2px;border-radius:3px;background:var(--bg-3, var(--bg-2))}
-.results__range-avg{position:absolute;top:3px;bottom:3px;width:2px;margin-left:-1px;left:calc(7px + (100% - 14px) * var(--at));background:var(--fg-2)}
-.results__range-now{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;left:calc(7px + (100% - 14px) * var(--at));border-radius:50%;background:var(--accent, var(--fg-0));box-shadow:0 0 0 2px var(--bg-1)}
+/* Compared with you: the last runs of the same test as a line, the usual
+   speed dashed across it and this run its last, marked point
+   (viz/trend-line.js), with a key that names both and gives their figures. */
+.results__trend{max-width:26rem}
+.results__trend-line{display:block;width:100%;height:auto;overflow:visible}
+.results__trend-runs{fill:none;stroke:var(--fg-2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.results__trend-usual{stroke:var(--fg-1);stroke-width:1.5;stroke-dasharray:5 4}
+.results__trend-now{fill:var(--fg-0)}
+.results__trend-key{display:flex;flex-wrap:wrap;gap:.25rem var(--space-4);margin:.35rem 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.results__trend-item{display:inline-flex;align-items:center;gap:.4rem}
+.results__trend-item b{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.results__trend-item::before{content:"";flex:none}
+.results__trend-item--usual::before{width:16px;border-top:2px dashed var(--fg-1)}
+.results__trend-item--now::before{width:10px;height:10px;border-radius:50%;background:var(--fg-0)}
+@media (forced-colors:active){.results__trend-runs,.results__trend-usual{stroke:CanvasText}.results__trend-now{fill:Highlight}.results__trend-item--now::before{forced-color-adjust:none;background:Highlight}}
 
 /* The duel sheet (social/duel-sheet.js, D1): the test it would be, and
    the sentence a signed-out visitor reads. */

@@ -16,10 +16,10 @@
                    its id and ":off" when it is hidden.
      cardHead      the custom layout's top row: four places, each a
                    measure's id or "" for none.
-     cardSections  the ids of the sections of Details that are
-                   hidden (earned, missions, words, chart, keys, compared, run);
-                   all are shown when it is missing. Not part of a
-                   layout: a preset or Custom shows the same sections.
+     cardSections  what is hidden in Details, by id (SECTION_PARTS
+                   below, and NOW); all is shown when it is missing.
+                   Not part of a layout: a preset or Custom shows the
+                   same sections.
      cardChart     the custom layout's chart: { speed, raw, errors }
                    switches for its three lines, smooth ("off", "light"
                    or "strong") and height ("short", "medium", "tall").
@@ -144,15 +144,33 @@ export const headMeasures = (layout) => layout.head.filter((m) => m && (!NUMBER_
 
 /* ---------------- writing ---------------- */
 
-/* The sections of Details (practice-boot.js), in order, each
-   with its name; Settings can show or hide each. */
-export const SECTIONS = ["coaching", "earned", "missions", "words", "chart", "keys", "compared", "run"];
-export const SECTION_NAMES = { earned: "Earned", missions: "Missions", words: "Words", chart: "Chart", keys: "Keys", compared: "Compared with you", run: "This run" };
+/* The sections of Details (practice-boot.js), in order, each with its
+   name; Settings can show or hide each. */
+export const SECTIONS = ["coaching", "compared", "chart", "words", "replay", "earned", "run"];
+export const SECTION_NAMES = { coaching: "Coaching", compared: "Compared with you", chart: "Chart", words: "Words", replay: "Replay", earned: "Earned", run: "This run" };
+/* What each holds that can be hidden. Until December 22, 2026 Keys and
+   Missions were sections with switches of their own, and the replay was
+   in This run. What a person hid then stays hidden: Keys in Coaching,
+   Missions in Earned, and the replay with This run. A section's switch
+   is on while any of it shows, and moves all of it. */
+export const SECTION_PARTS = { coaching: ["coaching", "keys"], compared: ["compared"], chart: ["chart"], words: ["words"], replay: ["replay"], earned: ["earned", "missions"], run: ["run"] };
+const HIDEABLE = SECTIONS.flatMap((id) => SECTION_PARTS[id]);
+/* Written with the list since the replay left This run: a list without it
+   is an older one, whose "run" means the replay too. */
+const NOW = "sections:7";
+export function hiddenParts(prefs) {
+  const v = prefs && Array.isArray(prefs.cardSections) ? prefs.cardSections : [];
+  const out = new Set(HIDEABLE.filter((id) => v.includes(id)));
+  if (out.has("run") && !v.includes(NOW)) out.add("replay");
+  /* Coaching had a second switch, under Numbers and charts. */
+  if (prefs && prefs.coachCard === false) out.add("coaching");
+  return out;
+}
 export const hiddenSections = (prefs) => {
-  const v = prefs && prefs.cardSections;
-  return Array.isArray(v) ? SECTIONS.filter((id) => v.includes(id)) : [];
+  const off = hiddenParts(prefs);
+  return SECTIONS.filter((id) => SECTION_PARTS[id].every((p) => off.has(p)));
 };
-const CARD_KEYS = ["resultsCard", "cardParts", "cardHead", "cardChart", "cardSections"];
+const CARD_KEYS = ["resultsCard", "cardParts", "cardHead", "cardChart", "cardSections", "coachCard"];
 const encodeParts = (list) => list.map((p) => (p.on ? p.id : `${p.id}:off`));
 function save(mut) {
   return !!updateActive((p) => {
@@ -172,9 +190,10 @@ export function writeCardPreset(name) {
 export function writeCardSection(id, on) {
   if (!SECTIONS.includes(id)) return false;
   return save((pr) => {
-    const hidden = hiddenSections(pr).filter((x) => x !== id);
-    if (!on) hidden.push(id);
-    if (hidden.length) pr.cardSections = SECTIONS.filter((x) => hidden.includes(x)); else delete pr.cardSections;
+    const hidden = hiddenParts(pr);
+    for (const part of SECTION_PARTS[id]) { if (on) hidden.delete(part); else hidden.add(part); }
+    if (id === "coaching" && on && pr.coachCard === false) pr.coachCard = true;
+    if (hidden.size) pr.cardSections = [...HIDEABLE.filter((x) => hidden.has(x)), NOW]; else delete pr.cardSections;
   });
 }
 /* A change to the layout in use, which becomes the custom one. `mut`

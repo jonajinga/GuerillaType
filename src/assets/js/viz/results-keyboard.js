@@ -40,14 +40,15 @@ export function pressKeyboard(layoutId) {
   return { caps, svg };
 }
 
-/* What the picture says, in words: each key, its time and its misses. */
+/* A key's own numbers, in a few words: "90 ms, missed 3 of 12". */
+export const keyNumbers = (k) => [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
+/* What the picture says, in words; each marked key says its own numbers. */
 export function slowKeysSentence(keys) {
-  const one = (k) => `${nameOf(k.ch)}${k.ms ? `, ${k.ms} ms` : ""}${k.missed ? `, missed ${k.missed} of ${k.n}` : ""}`;
-  return `Keyboard with the keys that slowed you down marked, the warmer the slower: ${keys.map(one).join("; ")}.`;
+  return `Keyboard with the keys to work on marked: ${keys.map((k) => nameOf(k.ch)).join(", ")}.`;
 }
 
 /* keys: [{ ch, ms, n, missed, score }], best first, as slowKeysOfRun
-   gives them. Returns the picture and its caption as HTML, or "" when
+   gives them. Returns the picture as HTML, or "" when
    there is nothing to draw (no keys, or the numpad). */
 export function slowKeyboardHtml(keys, layoutId) {
   if (!Array.isArray(keys) || !keys.length || layoutId === "numpad") return "";
@@ -61,18 +62,21 @@ export function slowKeyboardHtml(keys, layoutId) {
     if (!cap) continue;
     found++;
     const have = byCap.get(cap);
-    if (!have) byCap.set(cap, { score: k.score, missed: k.missed });
-    else { have.score = Math.max(have.score, k.score); have.missed += k.missed; }
+    if (!have) byCap.set(cap, { score: k.score, missed: k.missed, of: [k] });
+    else { have.score = Math.max(have.score, k.score); have.missed += k.missed; have.of.push(k); }
   }
   /* Most of the keys have no cap here (an Arabic run on a Latin layout):
      no picture, rather than one that leaves them out. */
   if (!byCap.size || found * 2 < keys.length) return "";
   const top = Math.max(...[...byCap.values()].map((v) => v.score), 0);
   const heat = (v) => { const t = top > 0 ? v.score / top : 1; return t >= 0.75 ? 3 : t >= 0.4 ? 2 : 1; };
+  /* A marked key takes the pointer, a tap and the keyboard's focus, and
+     shows its numbers in a tooltip. */
   const parts = caps.map((cap) => {
     const mark = byCap.get(cap);
-    return capGroup(cap, mark ? ` data-heat="${heat(mark)}"${mark.missed ? ' data-slip="true"' : ""}` : "", "results__slowkb");
+    if (!mark) return capGroup(cap, "", "results__slowkb");
+    const say = mark.of.map((k) => `'${nameOf(k.ch)}': ${keyNumbers(k)}`).join("; ");
+    return capGroup(cap, ` class="results__weakkey" tabindex="0" role="img" data-tip="${esc(say)}" data-tip-quiet aria-label="${esc(say)}" data-heat="${heat(mark)}"${mark.missed ? ' data-slip="true"' : ""}`, "results__slowkb");
   });
-  return `<svg class="results__slowkb" viewBox="${viewBoxFor(layoutId, LOOK)}" role="img" aria-label="${esc(slowKeysSentence(keys))}" focusable="false">${parts.join("")}</svg>`
-    + `<p class="results__slowkb-note" id="results-slowkb-note">The warmer the key, the more it slowed you down. A dashed edge means you missed it.</p>`;
+  return `<svg class="results__slowkb" viewBox="${viewBoxFor(layoutId, LOOK)}" role="group" aria-label="${esc(slowKeysSentence(keys))}" focusable="false">${parts.join("")}</svg>`;
 }

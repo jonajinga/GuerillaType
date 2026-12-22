@@ -1313,7 +1313,7 @@ console.log("\nL. a timed run replays only the words it reached");
 
   /* The results card's replay, in the This run section of Details
      (December 8, 2026: it was under Compared with you). */
-  await page.evaluate(() => { const d = document.getElementById("tt-results-details"); if (d) d.open = true; const sec = document.getElementById("results-sec-run"); if (sec) sec.open = true; });
+  await page.evaluate(() => { const d = document.getElementById("tt-results-details"); if (d) d.open = true; const sec = document.getElementById("results-sec-replay"); if (sec) sec.open = true; });
   await waitOr((t) => page.waitForSelector("#tt-results-replay [data-replay-surface] .tt-char", { state: "attached", timeout: t }),
     "L. the results card's replay mounted");
   const cardWords = wordsOf(await surfaceText(page, "#tt-results-replay [data-replay-surface]"));

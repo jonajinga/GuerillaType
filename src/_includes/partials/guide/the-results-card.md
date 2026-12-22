@@ -18,20 +18,19 @@ A run you end early shows the same card. One with fewer than 20 keystrokes, or u
 
 ### Details
 
-Press **Details** under the buttons. Open as many of its sections as you like: the card opens them again on later runs, and keeps closed the ones you closed. Only Coaching starts closed each time.
+Press **Details** under the buttons. Open as many of its sections as you like: the card opens them again on later runs, and keeps closed the ones you closed. Coaching alone is not remembered: it starts closed, and open after a run under 90% accuracy.
 
 The sections, in order:
 
 | Section | What it shows |
 | --- | --- |
-| **Coaching** | Up to three things to work on, each with a button to practice it: how far mistakes kept you under your raw speed, the key you missed most, mistakes that came late, or a finish slower than the start. |
-| **Earned** | The coins, service points and achievements the run earned, and what each was for. |
-| **Missions** | How far the run moved your missions. |
-| **Words** | Your mistakes and characters, the speed of each word, and the words you missed. |
+| **Coaching** | Up to three things to work on, each with a button to practice it: how far mistakes kept you under your raw speed, the key you missed most, mistakes that came late, or a finish slower than the start. Then **Keys to work on**, on a keyboard. A key is warm because it was slow or because you missed it, and a dashed edge means you missed it; press one for its numbers. |
+| **Compared with you** | The run against your own runs of the same test: how far it was under your personal best and, once you have 3, a line of your last 10 with your usual speed across it, and your accuracy against your usual. Your usual is the middle of those runs. **Today** is the time you have typed today{% if site.accounts.enabled %}, with lines about other typists{% endif %}. |
 | **Chart** | Your speed through the run, with the raw line and the mistakes marked. |
-| **Keys** | The keys that slowed you down, on a keyboard. A key is warm because it was slow or because you missed it; a dashed edge means you missed it. |
-| **Compared with you** | The run against your own runs of the same test: the gap to your personal best, and your speed and accuracy against your usual, the middle of your last 10 runs, once you have 3. **Today** is the time you have typed today{% if site.accounts.enabled %}, with lines about other typists{% endif %}. |
-| **This run** | A replay you can play at 0.5x to 4x, tags for the run, a quote's heart and stars, where the text comes from, and more actions, such as **Practice weak keys**. |
+| **Words** | Your mistakes and characters, the speed of each word, and the words you missed. |
+| **Replay** | Your run again, at 0.5x to 4x. |
+| **Earned** | The coins, service points and achievements the run earned, and what each was for. Then your missions, and how far the run moved them. |
+| **This run** | Tags for the run, a quote's heart and stars, where the text comes from, and more actions, such as **Practice weak keys**. |
 
 The replay colors each letter by how fast you typed it against the rest of the run; Replay speed colors, in Settings under After a run, switches it to whole words. Under the text, a keyboard warms as keys are pressed, and a list of your mistakes shows what each one cost you; press one to jump the replay to it.
 

@@ -1834,24 +1834,10 @@ const AFTER_A_RUN = {
           spoken: " in Details",
           hint: "Sections of Details.",
           guide: "after-a-run-settings",
-          oldNames: [],
+          oldNames: ["Coaching on the results card", "Keys"],
         },
-        "pref-cardSection-earned": {
-          label: "Earned",
-          spoken: " in Details",
-          hint: "Sections of Details.",
-          guide: "after-a-run-settings",
-          oldNames: [],
-        },
-        "pref-cardSection-missions": {
-          label: "Missions",
-          spoken: " in Details",
-          hint: "Sections of Details.",
-          guide: "after-a-run-settings",
-          oldNames: [],
-        },
-        "pref-cardSection-words": {
-          label: "Words",
+        "pref-cardSection-compared": {
+          label: "Compared with you",
           spoken: " in Details",
           hint: "Sections of Details.",
           guide: "after-a-run-settings",
@@ -1864,19 +1850,26 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
         },
-        "pref-cardSection-keys": {
-          label: "Keys",
+        "pref-cardSection-words": {
+          label: "Words",
           spoken: " in Details",
           hint: "Sections of Details.",
           guide: "after-a-run-settings",
           oldNames: [],
         },
-        "pref-cardSection-compared": {
-          label: "Compared with you",
+        "pref-cardSection-replay": {
+          label: "Replay",
           spoken: " in Details",
           hint: "Sections of Details.",
           guide: "after-a-run-settings",
           oldNames: [],
+        },
+        "pref-cardSection-earned": {
+          label: "Earned",
+          spoken: " in Details",
+          hint: "Sections of Details.",
+          guide: "after-a-run-settings",
+          oldNames: ["Missions"],
         },
         "pref-cardSection-run": {
           label: "This run",
@@ -2058,12 +2051,6 @@ const AFTER_A_RUN = {
             { value: "letters", label: "Letters" },
             { value: "words", label: "Words" },
           ],
-        },
-        "pref-coachCard": {
-          label: "Coaching on the results card",
-          hint: "A section in Details that says how far a run's mistakes kept you under your raw speed and which key you missed most, with a button to practice each. It reads only the run you just typed, and sends nothing. On by default.",
-          guide: "after-a-run-settings",
-          oldNames: [],
         },
         "pref-glarses": {
           label: "Results in the console",

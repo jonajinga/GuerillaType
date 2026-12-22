@@ -489,7 +489,7 @@ if (!B) {
       const d = window.__tt.keylog.slice(1).map((x) => x[1]).filter((ms) => ms > 0 && ms <= 2000);
       return { line, want: d.length ? Math.round(d.reduce((a, b) => a + b, 0) / d.length) : 0 };
     });
-    const m = /^Your keys averaged (\d+) ms in this run, not counting pauses over 2 seconds\.$/.exec(got.line);
+    const m = /^Your keys averaged (\d+) ms in this run\.$/.exec(got.line);
     chk(!got.line || (m && Math.abs(Number(m[1]) - got.want) <= 2), "the slow keys' line is the true average of every key, and says so", JSON.stringify(got));
     await ctx.close();
   } catch (e) { chk(false, "the slow keys' line", String(e && e.message || e)); }
