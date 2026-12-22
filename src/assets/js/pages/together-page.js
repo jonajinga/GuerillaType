@@ -11,7 +11,8 @@
    (together/local-room.js), and nothing is sent. */
 import game from "../games/boss.js";
 import { gamePlayer } from "../games/sounds.js";
-import { HEARTS, PACE_MIN, PACE_MAX, PACE_STEP } from "../games/boss-rules.js";
+import { HEARTS } from "../games/boss-rules.js";
+import { PACE, clampPace, paceOf, paceWeight } from "../games/pace.js";
 import { localRoom } from "../together/local-room.js";
 import { raidSeat } from "../together/raid-seat.js";
 import { attachInput } from "../engine/input-capture.js";
@@ -25,6 +26,7 @@ import { getActive, updateActive } from "../profiles.js";
 import { reducedMotion } from "../util/motion.js";
 import { setRunning } from "../util/run-state.js";
 import { icon } from "../util/icons.js";
+import { ruleText, speedUnit } from "../util/speed-unit.js";
 
 const $ = (id) => document.getElementById(id);
 const root = $("tg");
@@ -41,22 +43,26 @@ const prefs = (getActive() || {}).preferences || {};
 setSoundPrefs(soundPrefsOf(prefs));
 const kept = () => (((getActive() || {}).gameStats || {}).byMode || {})[KEY] || {};
 let seats = 2;
-let pace = (() => {
-  const p = getActive() || {}, by = (p.gameStats || {}).byMode || {};
-  const known = Number(kept().pace) || Number((by["boss-battle"] || {}).topPace) || Number((p.lifetime || {}).bestTestWpm) * 0.85 || 40;
-  return Math.max(PACE_MIN, Math.min(PACE_MAX, Math.round(known / PACE_STEP) * PACE_STEP));
-})();
-const nameOf = (n) => (n === 0 ? "You" : `Seat ${n + 1}`);
+let pace = paceOf(getActive(), KEY);
+const nameOf = (n) => (n === 0 ? "You" : `Seat\u00a0${n + 1}`);
 function paintStart() {
   document.querySelectorAll("[data-tg-seats]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.tgSeats) === seats)));
-  $("tg-pace").textContent = String(pace);
-  $("tg-slower").disabled = pace <= PACE_MIN;
-  $("tg-faster").disabled = pace >= PACE_MAX;
+  const text = ruleText(pace, speedUnit());
+  $("tg-pace-in").value = String(pace);
+  $("tg-pace-in").setAttribute("aria-valuetext", text);
+  $("tg-pace").textContent = text;
+  document.querySelectorAll("[data-tg-pace-step]").forEach((b) => b.toggleAttribute("data-end", Number(b.dataset.tgPaceStep) < 0 ? pace <= PACE.min : pace >= PACE.max));
   $("tg-seats").innerHTML = Array.from({ length: seats }, (_, n) => `<li class="tg-seat">${mark(n)}<span class="tg-seat__name">${nameOf(n)}</span><span class="tg-seat__note">${n ? "Played by the game" : "Ready"}</span></li>`).join("");
 }
 document.querySelectorAll("[data-tg-seats]").forEach((b) => b.addEventListener("click", () => { seats = Number(b.dataset.tgSeats); paintStart(); }));
-$("tg-slower").addEventListener("click", () => { pace = Math.max(PACE_MIN, pace - PACE_STEP); paintStart(); });
-$("tg-faster").addEventListener("click", () => { pace = Math.min(PACE_MAX, pace + PACE_STEP); paintStart(); });
+/* Kept as every game's pace is (preferences.gamePace, by the key). */
+function setPace(n) {
+  pace = clampPace(n);
+  updateActive((p) => { p.preferences = { ...(p.preferences || {}), gamePace: { ...((p.preferences || {}).gamePace || {}), [KEY]: pace } }; return p; });
+  paintStart();
+}
+$("tg-pace-in").addEventListener("input", () => setPace($("tg-pace-in").value));
+document.querySelectorAll("[data-tg-pace-step]").forEach((b) => b.addEventListener("click", () => setPace(pace + Number(b.dataset.tgPaceStep) * PACE.step)));
 paintStart();
 
 /* ---- sound ---- */
@@ -97,7 +103,8 @@ function hud(id, value, max) {
   else v.innerHTML = Array.from({ length: max }, (_, i) => `<span class="gx-heart${i < value ? " is-full" : ""}">${icon("heart")}</span>`).join("") + `<span class="visually-hidden">${value} of ${max}</span>`;
 }
 const api = {
-  stage, reduced, hud, say, rand: null,
+  stage, reduced, hud, say, rand: null, lost() {},
+  get weight() { return paceWeight(pace); },
   get pace() { return pace; }, get width() { return W; }, get height() { return H; }, get gameMs() { return ms; },
   sound: (name, opts) => player.play(name, opts),
   nextKey(ch) { if (vkbd) highlightNextKey(ch == null ? null : /^[a-z]$/.test(baseLetter(ch)) ? baseLetter(ch) : ch); },
@@ -239,7 +246,7 @@ function finish({ won = false, quit = false }) {
     updateActive((p) => {
       p.gameStats = p.gameStats || { rounds: 0, totalCaught: 0 };
       const by = (p.gameStats.byMode = p.gameStats.byMode || {}), m = by[KEY] || { highScore: 0, rounds: 0 };
-      m.rounds = (m.rounds || 0) + 1; m.pace = pace; m.lastPlayedAt = new Date().toISOString();
+      m.rounds = (m.rounds || 0) + 1; m.lastPlayedAt = new Date().toISOString();
       m.bestCount = Math.max(m.bestCount || 0, s.beaten);
       if (won) { m.wins = (m.wins || 0) + 1; m.topPace = Math.max(m.topPace || 0, pace); }
       by[KEY] = m;

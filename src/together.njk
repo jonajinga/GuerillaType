@@ -36,11 +36,13 @@
         <button type="button" class="tabs__btn gx-mode" data-tg-seats="{{ n }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="gx-mode__label">{{ n }} seats</span></button>
         {%- endfor %}
       </div>
-      <div class="tg-pace" role="group" aria-labelledby="tg-pace-label">
-        <span class="tg-pace__label" id="tg-pace-label">Your pace</span>
-        <button type="button" class="btn btn--icon" id="tg-slower" aria-label="Slower">{% inlineSvg "minus" %}</button>
-        <output class="tg-pace__n" id="tg-pace">40</output>
-        <button type="button" class="btn btn--icon" id="tg-faster" aria-label="Faster">{% inlineSvg "plus" %}</button>
+      <div class="gx-pace">
+        <span class="gx-pace__name" id="tg-pace-name">Pace</span>
+        <div class="gx-pace__box">
+          <span class="gx-pace__step" data-tg-pace-step="-1" aria-hidden="true">{% inlineSvg "minus" %}</span>
+          <span class="gx-pace__mid"><input type="range" class="gx-pace__in" id="tg-pace-in" aria-labelledby="tg-pace-name" min="15" max="130" step="5" value="40"><output class="gx-pace__out" id="tg-pace" for="tg-pace-in" aria-hidden="true">40 wpm</output></span>
+          <span class="gx-pace__step" data-tg-pace-step="1" aria-hidden="true">{% inlineSvg "plus" %}</span>
+        </div>
       </div>
       <ul class="tg-seats" id="tg-seats" aria-label="Seats in this raid"></ul>
       <button type="button" class="btn btn--primary btn--big gx-start__go" id="tg-go">{% inlineSvg "play" %}Start</button>

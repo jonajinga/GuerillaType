@@ -20,7 +20,8 @@
    their pace would, and are always named for what they
    are. They act at times drawn from the seed, so nothing runs for them. */
 
-import { BOSSES, HEARTS, letterWorth, keyMs, seeMs, ARRIVE_MS, FALL_MS, STAGGER_MS, STAGGER, COUNTER, HEAL } from "./boss-rules.js";
+import { BOSSES, HEARTS, letterWorth, seeMs, ARRIVE_MS, FALL_MS, STAGGER_MS, STAGGER, COUNTER, HEAL } from "./boss-rules.js";
+import { keyMs } from "./pace.js";
 
 export const SEATS = [2, 4];
 export const SETTLE_MS = 2000;

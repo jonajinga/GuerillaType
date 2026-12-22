@@ -1,9 +1,5 @@
 /* Play together (pages/together-page.js). The arena, the start and the
    end card are the games' (game.css); here is the party. */
-.tg-pace{display:flex;align-items:center;justify-content:center;gap:var(--space-4);padding:var(--space-3);background:var(--bg-1);border-radius:var(--radius)}
-.tg-pace__label{flex:1 1 auto;color:var(--fg-1)}
-.tg-pace__n{min-width:4rem;text-align:center;font-size:var(--fs-700);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
-.tg-pace .btn{min-width:44px;min-height:44px}
 .tg-seats{list-style:none;margin:0;padding:0}
 .tg-seat{display:flex;align-items:center;gap:var(--space-3);min-height:52px;border-bottom:1px solid var(--rule-soft)}
 .tg-seat__name{flex:1 1 auto;font-weight:var(--fw-medium)}
@@ -26,7 +22,7 @@
 #tg-end-card{overflow-x:visible}
 @media (max-width:479.98px){
   .tg .gx-end__actions #tg-again{flex-basis:100%}
-  #tg-end-card .gx-end__table{font-size:var(--fs-200)}
-  #tg-end-card .gx-end__table th,#tg-end-card .gx-end__table td{padding-inline:3px}
-  #tg-end-card tbody th{white-space:nowrap}
+  #tg-end-card{margin-inline:calc(-1 * var(--space-3))}
+  #tg-end-card .gx-end__table{font-size:.8125rem}
+  #tg-end-card .gx-end__table th,#tg-end-card .gx-end__table td{padding-inline:2px}
 }
