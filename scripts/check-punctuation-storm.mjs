@@ -221,7 +221,7 @@ console.log("\n## 7. The storm");
   chk(L.every((x, i) => !i || x > L[i - 1]) && L[0] < 0.4 && L[4] > 1.2 && R.loadAt(300000, 40) === L[4], "it asks for more with time, from under half of what the typist can do to more than all", L.map((x) => x.toFixed(2)).join(" "));
   chk([20, 40, 80].every((p, i, a) => !i || R.gapMs("(a, b, c)", 50000, p) < R.gapMs("(a, b, c)", 50000, a[i - 1])) && R.fallMs("(sic!)", 80000, 40) < R.fallMs("(sic!)", 0, 40), "a higher pace brings them closer together, and they fall faster toward the end");
   const { ctx, p } = await game("mixed", { rate: 6, prefs: { gamePace: { "storm-mixed-90": 40 } } });
-  let most = 0, long = 0, hints = 0, wrongKey = [], late = null;
+  let most = 0, long = 0, hints = 0, wrongKey = [];
   for (;;) {
     const s = await snap(p);
     if (s.state !== "play" || s.gameMs >= 19000) break;
@@ -229,7 +229,7 @@ console.log("\n## 7. The storm");
     if (s.fragments[0]) {
       const t = s.fragments[0].text;
       if (R.costOf(t) > R.STORM.SHORT) long++;
-      const key = await p.evaluate(() => { const k = document.querySelector(".gx-storm__hint kbd"), f = document.querySelector("[data-frag]"); if (!k || !f) return null; const a = k.getBoundingClientRect(), b = f.getBoundingClientRect(), st = document.getElementById("gx-stage").getBoundingClientRect(); return { ch: k.textContent, hand: document.querySelector(".gx-storm__hint span")?.textContent || "", px: parseFloat(getComputedStyle(k).fontSize), clear: a.left >= b.right - 1 || a.right <= b.left + 1, inside: a.left >= st.left - 1 && a.right <= st.right + 1 }; });
+      const key = await p.evaluate(() => { const k = document.querySelector(".gx-storm__hint kbd"), f = document.querySelector("[data-frag]:not(.is-caught)"); if (!k || !f) return null; /* not one still fading */ const a = k.getBoundingClientRect(), b = f.getBoundingClientRect(), st = document.getElementById("gx-stage").getBoundingClientRect(); return { ch: k.textContent, hand: document.querySelector(".gx-storm__hint span")?.textContent || "", px: parseFloat(getComputedStyle(k).fontSize), clear: a.left >= b.right - 1 || a.right <= b.left + 1, inside: a.left >= st.left - 1 && a.right <= st.right + 1 }; });
       if (key) { hints++; if (!t.includes(key.ch) || !/[^A-Za-z0-9 ]/.test(key.ch) || !/^(left|right) hand$/.test(key.hand) || key.px < 24 || !key.clear || !key.inside) wrongKey.push([t, key]); }
       await p.keyboard.type(t, { delay: 3 });
     }
@@ -237,8 +237,20 @@ console.log("\n## 7. The storm");
   }
   chk(most === 1 && long === 0, "the first 20 seconds bring one short fragment at a time", JSON.stringify({ most, long }));
   chk(hints >= 3 && !wrongKey.length, "its hardest key stands beside it, large, over nothing, with the hand that reaches it", JSON.stringify({ hints, wrong: wrongKey.slice(0, 2) }));
-  late = await until(p, (s) => s.gameMs > 30000 || s.state !== "play", 20000);
-  chk(!!late && late.hint === "", "and after them it is gone", late && late.hint);
+  /* The opening's last piece keeps its key until it is typed; no later
+     piece has one. */
+  let withKey = 0, seen = 0;
+  for (;;) {
+    const s = await snap(p);
+    if (s.state !== "play" || s.gameMs > 45000) break;
+    if (s.gameMs > 21000 && s.fragments[0]) {
+      if (seen && s.hint) withKey++;
+      seen++;
+    }
+    if (s.fragments[0]) await p.keyboard.type(s.fragments[0].text, { delay: 1 });
+    await p.waitForTimeout(60);
+  }
+  chk(seen >= 4 && withKey === 0, "and after them no piece has one", JSON.stringify({ seen, withKey }));
   /* Type on to the end: a fast hand outlasts pace 40. */
   for (;;) {
     const s = await snap(p);
