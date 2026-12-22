@@ -88,7 +88,7 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e", "587a", "610a"];
    it off this list (November 30, 2026). 243 landed with its entry.
    257 is built beside 258 and lands with its entry, which takes it off
    this list (December 1, 2026). */
-const WAITING = [268, 615, 616];
+const WAITING = [268, 616];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site
