@@ -35,7 +35,7 @@
         Catch the Word and Punctuation Storm, typed while they fall,
         stays at 60 frames a second, and the game's own work in a frame
      stays under 4 ms at the 95th percentile.
-     J. The games page: eight cards, every mode's personal best computed
+     J. The games page: a tile for each game, one link, its best computed
         from the profile, and the retired games gone from it.
      L. The words' language (games/words.js): with Spanish chosen, Catch
         the Word, Typing Race and Boss Battle draw from Spanish 1k, say
@@ -695,19 +695,26 @@ if (!ONLY.length) {
     heights: [...document.querySelectorAll(".game-grid > .game-tile .game-tile__title")].map((e) => Math.round(parseFloat(getComputedStyle(e).fontSize))),
     tops: Object.fromEntries([...document.querySelectorAll("[data-game-top]")].map((e) => [e.dataset.gameTop, e.textContent])),
     tiles: document.querySelectorAll(".game-grid > .game-tile").length,
-    sprint: document.querySelector('[data-game-best="catch-sprint"]').textContent,
-    race: document.querySelector('[data-game-best="race-medium"]').textContent,
-    none: document.querySelector('[data-game-best="boss-normal"]').textContent,
+    /* Since release 660 a tile is one link, to the game, whose start
+       screen has the modes; it reads its best from every mode's key. */
+    links: [...document.querySelectorAll(".game-grid a")].map((a) => a.getAttribute("href")),
+    keys: Object.fromEntries([...document.querySelectorAll("[data-game-keys]")].map((e) => [e.dataset.gameId, e.dataset.gameKeys])),
     /* Word Stack and Word Snake came back as new games in releases 121
        and 122, and were retired in release 127. */
     retired: /Hangman|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids|Word Stack|Word Snake/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
   const GAMES = (await import("../src/_data/games.js")).default;
-  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire" && j.sprint === "Best 1,234" && j.race === "Best 64.00 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. every game, in the games' own order; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire" && j.links.join() === GAMES.map((g) => g.url).join() && GAMES.every((g) => j.keys[g.id] === g.modes.map((m) => m.key).join(" ")) && !j.retired && !j.overflowX, "J. every game, in the games' own order, one link each, with every mode's key to read a best from; no retired game", JSON.stringify(j));
   chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
-  chk(j.feature === 0 && j.tiles === GAMES.length && new Set(j.heights).size === 1 && j.tops.catch === "Your best: 1,234 points" && j.tops.race === "Your best: 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
+  chk(j.feature === 0 && j.tiles === GAMES.length && new Set(j.heights).size === 1 && j.tops.catch === "Best 1,234" && j.tops.race === "Best 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
     "J. every game a tile of one size, none large, with its best from any mode, or nothing while unplayed", JSON.stringify({ feature: j.feature, tiles: j.tiles, heights: j.heights, tops: j.tops }));
+  /* The best of each mode, which the tile no longer lists, is on the
+     game's own start screen, and nothing beside a mode with none. */
+  await p.tap('.game-tile[data-game-id="catch"]');
+  await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 10000 }).catch(() => {});
+  const tabs = await p.evaluate(() => ({ at: location.pathname, bests: Object.fromEntries([...document.querySelectorAll("[data-gx-mode]")].map((b) => [b.dataset.gxMode, b.querySelector("[data-gx-best]").textContent])) }));
+  chk(tabs.at === "/practice/game/" && /1,234$/.test(tabs.bests.sprint || "") && tabs.bests.classic === "" && tabs.bests.defuse === "", "J. a tile opens its game, whose tabs have each mode's best, and nothing beside a mode with none", JSON.stringify(tabs));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();
 }

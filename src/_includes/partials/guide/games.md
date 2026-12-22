@@ -1,6 +1,6 @@
 <h2 id="typing-games">Games</h2>
 
-The [games page](/games/) holds the site's {{ games.length }} typing games, under {% if site.accounts.enabled %}Compete{% else %}Play{% endif %} in the menu. Each game has a tile that lists its modes, with your best in each. Press **Play a random game** if you cannot choose.
+The [games page](/games/) holds the site's {{ games.length }} typing games, under {% if site.accounts.enabled %}Compete{% else %}Play{% endif %} in the menu. Each game has a tile that opens it, with your best score in the game once you have one. Press **Play a random game** if you cannot choose.
 
 ### The games and their modes
 
@@ -16,14 +16,14 @@ The [games page](/games/) holds the site's {{ games.length }} typing games, unde
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "games", "phone", "The games page on a phone: a Play a random game button and a card for each game with its modes.", "The games page on a phone." %}
+{% guideShot "games", "phone", "The games page on a phone: a Play a random game button and a tile for each game.", "The games page on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "games", "computer", "The games page on a computer: a Play a random game button and a grid of cards, one for each game with its modes.", "The games page on a computer." %}
+{% guideShot "games", "computer", "The games page on a computer: a Play a random game button and a grid of tiles, one for each game.", "The games page on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
-Each mode under a game is a link that opens the game in that mode, and shows **Best** and your score once you have one. A game's tile shows **Your best**, the highest of its modes. **Play a random game** opens one of the games at random.{% if site.accounts.enabled %} Signed in, a tile also shows your best place on the game's boards: see [Game boards](/guide/game-boards/).{% endif %}
+A tile opens its game, whose start screen has the modes as tabs, each with your best in it. The tile shows **Best**, the highest of them, once you have one. **Play a random game** opens one of the games at random.{% if site.accounts.enabled %} Signed in, a tile also shows your best place on the game's boards: see [Game boards](/guide/game-boards/).{% endif %}
 
 ### How a game round runs
 
