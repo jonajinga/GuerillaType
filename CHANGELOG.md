@@ -111,9 +111,10 @@ The owner, today: "allow people to choose multiple word lists at a time", and "Y
 
 The owner, today: the medical words were 203, "surely we could come up with THOUSANDS", and "expand upon those word lists to really make them larger and more robust."
 
-- Eleven themes in a family of their own (scripts/wordlists/themes/earthlife.mjs): 17,867 English entries, 17,374 of them different, all by Wikidata's own labels (CC0). No source with conditions is used. MeSH, ICD-10-CM and NASA's thesaurus were read and left out. ITIS (CC0) adds common names for living things (fetch-itis.mjs), first to birds of prey.
+- Eleven themes in a family of their own (scripts/wordlists/themes/earthlife.mjs): 17,698 English entries, 17,225 of them different, all by Wikidata's own labels (CC0). No source with conditions is used. MeSH, ICD-10-CM and NASA's thesaurus were read and left out. ITIS (CC0) adds common names for living things (fetch-itis.mjs), first to birds of prey.
 - A list past 1,000 entries is offered twice from one file: its first 300, "<id>-top", and all of it (engine/themed-lists.js, wordsFor). A theme's page is built with the 300, and the rest is read when it is asked for.
-- Two hundred random entries of each big list were read and the errors counted, then the causes taken out and a fresh two hundred read. Procedures erred in about one of six at first, for brands, questionnaires and the management of things, and in about one of twenty-two after. The rest were at three or four in a hundred or under. The causes left after that were taken out too. A theme now has `keep` and `drop` patterns on the English name, and hold/ keeps single entries with the reason. Symptoms was read whole.
+- Two hundred random entries of each big list were read and the errors counted, then the causes taken out and a fresh two hundred read. Procedures erred in about one of six at first, for brands, questionnaires and the management of things, and in about one of twenty-two after. The rest were at three or four in a hundred or under. The causes left after that were taken out too. A theme now has `keep` and `drop` patterns on the English name, and hold/ keeps single entries with the reason. Symptoms was read whole. In English and Spanish, and where a second reading still found more than 5 errors in 100 (Indonesian, Turkish, Dutch and Portuguese), a reader then went through every entry, and what was found is in scripts/wordlists/mend, one file a language; the next 200 had two errors at most (notes/word-list-readings.md). No medical list names self-harm, and check-wordlist-themes holds it so.
+- The names check (check-public-clean) reads a file's bytes in one pass and makes text of it only where a term may stand: 20 seconds of work for the repository, where it took 126.
 - English terms take American spelling (VarCon's map and the medical roots) and a small letter unless they are names. In every language but German a term begins small unless it begins with a person's or a place's name: about one foreign entry in five had a capital that was only Wikidata's habit.
 - Snapshots of the new themes are compressed (.json.gz), and hold the labels of the twelve languages built.
 - /wordlists/#group-medicine-and-the-body opens the family; "medical" in site search finds it.
@@ -438,33 +439,6 @@ G9 of plans/games.md.
 - The contact form sends the number of the page the person has loaded, as `release`. The service keeps a whole number of one to five digits in messages.site_release (migration 0110, which must be applied before the service is deployed) and leaves anything else out; a page loaded before this release sends none and goes through as before. The desk shows it beside when the message was sent. The sender's own thread does not carry it.
 - The form and the privacy page say so, and the guide's page on What's new says where the number is.
 - check-changelog holds every page's footer to the newest entry; check-messages holds what the form sends and what the desk shows.
-
-## Release 616: several word lists at once (2026-12-22)
-
-The owner, today: "allow people to choose multiple word lists at a time", and "Yes, up to 10 lists."
-
-- A mix is an id made of its lists' ids, "mix.en-bones.es-1k", in one order (engine/list-mix.js). So an address, a run's record, its best, its repeat, its replay and its shared card all say what was typed, with no new field and no change to the account service.
-- Each list gives one word in each round, so the shares are equal whatever the lengths. A word in two lists stays with the shorter one.
-- Find a list has a checkbox before each name and a bar at its foot. Named mixes are preferences.wordMixes (word-mixes.js), settled one by one between devices (engine/keyed-lists.js).
-- A mix sets personal bests of its own, one for each set of lists. It counts for no achievement about how many lists or languages a person has typed, and for a language in the reports only when every list is in it.
-- The modifier Mixed languages is gone. Its lists become the person's mix, once (carryMixedLanguages); an old address or run that names it opens as the mix; its settings' ids lead to Word list.
-- Only the chosen lists are fetched. One that does not load is left out, the page says so, and the run's record names the lists that were typed.
-- Lists that run both ways go in one test: the text takes its direction from its words and each word keeps its own. Lists in two alphabets are said in the bar.
-- npm run list-mix checks it.
-
-## Release 615: medicine and the body (2026-12-22)
-
-The owner, today: the medical words were 203, "surely we could come up with THOUSANDS", and "expand upon those word lists to really make them larger and more robust."
-
-- Eleven themes in a family of their own (scripts/wordlists/themes/earthlife.mjs): 17,862 English entries, 17,369 of them different, all by Wikidata's own labels (CC0). No source with conditions is used. MeSH, ICD-10-CM and NASA's thesaurus were read and left out. ITIS (CC0) adds common names for living things (fetch-itis.mjs), first to birds of prey.
-- A list past 1,000 entries is offered twice from one file: its first 300, "<id>-top", and all of it (engine/themed-lists.js, wordsFor). A theme's page is built with the 300, and the rest is read when it is asked for.
-- Two hundred random entries of each big list were read and the errors counted, then the causes taken out and a fresh two hundred read. Procedures erred in about one of six at first, for brands, questionnaires and the management of things, and in about one of twenty-two after. The rest were at three or four in a hundred or under. The causes left after that were taken out too. A theme now has `keep` and `drop` patterns on the English name, and hold/ keeps single entries with the reason. Symptoms was read whole.
-- English terms take American spelling (VarCon's map and the medical roots) and a small letter unless they are names. In every language but German a term begins small unless it begins with a person's or a place's name: about one foreign entry in five had a capital that was only Wikidata's habit.
-- Snapshots of the new themes are compressed (.json.gz), and hold the labels of the twelve languages built.
-- /wordlists/#group-medicine-and-the-body opens the family; "medical" in site search finds it.
-- Report a word is under every themed list's words, beside an empty search, and in About as before.
-- A theme's page shows its first 240 names and a More button; a search looks through all of them. Birds of prey went from 251 names to 598, and its page had grown to twice its ceiling (npm run calm).
-- The earth's themes (minerals, rocks, landforms, weather, geologic time, the branches of science) are made and wait for the next release.
 
 ## Release 614: one page for each theme (2026-12-22)
 
