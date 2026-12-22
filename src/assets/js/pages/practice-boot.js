@@ -65,6 +65,7 @@ import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { paintOwnHead, paintOwnBar } from "./own-head.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
+import { GONE_BOOK, goneBook } from "../engine/gone-books.js";
 /* Dialogue mode (release 82): a passage of spoken lines from a book or
    a short story on the site. */
 import { DIALOGUE_CHOICES, dialogueById, randomDialogue, dialogueBucket, dialogueHref } from "../engine/dialogue.js";
@@ -3092,7 +3093,9 @@ async function buildText() {
            which does not exist. */
         if (!state._book) {
           state._bookMissing = true;
-          return "There is no book at this address in the library. Choose one from the library.";
+          return goneBook(state.bookSlug)
+            ? `${GONE_BOOK} Choose another from the library. What you typed in it still counts in your stats.`
+            : "There is no book at this address in the library. Choose one from the library.";
         }
       }
     }

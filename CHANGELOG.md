@@ -18,6 +18,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 625: one book leaves the library (2026-12-22)
+
+- Uller Uprising is withdrawn until its basis is recorded: its text, cover, passages and rows are out of the data. src/assets/js/engine/gone-books.js names it, so an old link, a shared run, the practice page and the reader say it is gone, and the Library report still counts what was typed in it. To put it back, revert this release's commit. check-book-drafts, section E.
+
 ## Release 624: help that helps (2026-12-22)
 
 - The tour's card held the keyboard on the step that says the test starts with your first key, so nothing typed there counted, and on a computer the words were blurred besides. Where a step points at the text (steps.js, types), the card carries data-keys-through: input-capture.js lets a letter past the dialog rule and into the test, and tour.css keeps the words sharp. Enter, Space and the arrows stay the card's.
