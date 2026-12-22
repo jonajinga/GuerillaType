@@ -46,6 +46,15 @@ The rest of phase 2 of plans/word-lists.md.
 - GET /board answered 500 with more than 100 posts: updatesFor and countsFor bound one value for each post, and D1 takes 100 in a query. The numbers go as one JSON value now, with a test of 400 posts.
 - The board: the list controls start on the build's copy at once and read the rows again when the latest comes (list-controls.js, reread), keeping what was typed and the row in focus; 50 rows at a time; a status is never broken across lines on a phone; the switch of four boards is as wide as the list. A post's page carries its own entry's title in place of every entry's, about 40 KB less. The roadmap's Live lately shows the 12 newest, with Everything live under them when the board has more. The contact page's copy for similar posts holds 140 characters of a summary, where it held 300. GT_BOARD=<file>.json builds the pages from a file.
 
+## Release 612: limits on the totals and sign-in routes (2026-12-22)
+
+- Limits on the totals and sign-in routes. The public reads that are the same for everyone keep their answers in the Cache API (workers/api/src/kept.ts), and a read that finds nothing kept counts toward READ_LIMIT. A record is counted under the names the site has (workers/api/src/totals/site-names.ts, written by scripts/build-site-names.mjs; run it after adding a mode, a list, a layout or a text, and check-site-totals says when it is stale).
+- The emailed sign-in link uses the contact form's check (src/assets/js/util/person-check.js and workers/api/src/person-check.ts), and MAIL_NETWORK_DAILY is a new setting beside MAIL_DAILY_LIMIT. EMAIL_CHECK_ON is "0" at first; turn it on once the site is live with its key. A second ask for a rematch or to race now, while the first waits for an answer, takes its place and is not sent to the phone again.
+- Migration 0109 adds mail_networks and tidies the race tables. Deleting an account takes its entry out of race_now, race_past and live_open.
+- The privacy page and the guide's short version are corrected on Share with friends, the font service, and what is kept.
+- A race room's idle check is set at least a second ahead, so its alarm cannot ring over and over (release 600). It showed only in the tests, whose clock stands still.
+- service-limits.test.ts, push.test.ts and live.test.ts cover each of these.
+
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.

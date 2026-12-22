@@ -1,9 +1,10 @@
-import { DAY_MS, isoIn, nowIso, randomToken, sha256Hex } from "../crypto.js";
+import { DAY_MS, hmacSha256, isoIn, nowIso, randomToken, sha256Hex } from "../crypto.js";
 import { HttpError, assertTrustedOrigin, json, readBodyCapped } from "../http.js";
 import { devLinksAllowed, type Env } from "../env.js";
 import { resolveUser } from "../db.js";
 import { mintSession, sessionCookie } from "./session.js";
-import { landing, limit, safeRedirectPath } from "./routes.js";
+import { clientKey, landing, limit, safeRedirectPath } from "./routes.js";
+import { checkPerson } from "../person-check.js";
 import { sweepExpiredLinks } from "../sweep.js";
 
 /* Sign-in by emailed link.
@@ -37,15 +38,27 @@ import { sweepExpiredLinks } from "../sweep.js";
 
    And what it costs. Every request for a link is a database write and,
    past the throttles, an outbound mail that somebody pays for. Anyone can
-   ask, for any address, from a script. So there are four limits, from
-   the narrowest out: 3 unused links per address per 15 minutes, 5 per
-   address per day, 20 requests a minute per client network (routes.ts,
-   limit), and a global number of mails per UTC day (MAIL_DAILY_LIMIT),
-   kept below the mail provider's quota so that a flood spends this
-   Worker's budget and not the provider's, which would fail every real
-   person for the rest of the day. The first two answer as if they had
-   sent, so they reveal nothing; the global one answers 503, which says
-   nothing about any address.
+   ask, for any address. So the page's check that a person is asking comes
+   first (person-check.ts), while EMAIL_CHECK_ON is "1" and
+   TURNSTILE_SECRET is set, and then the
+   limits, from the narrowest out: 3 unused links per address per 15
+   minutes, 5 per address per day, 20 requests a minute and
+   MAIL_NETWORK_DAILY links a UTC day per client network, and a global
+   number of mails per UTC day (MAIL_DAILY_LIMIT), kept below the mail
+   provider's quota. The first two answer as if they had sent, so they
+   reveal nothing; the last two are the same for every address.
+
+   A third of the day's mails is kept for addresses that already have an
+   account. Once the rest is spent, everyone is answered alike
+   ({ ok, limited: true }), and the page says that a link comes only if
+   the address has an account. The mail is then sent after the answer, so
+   the time it takes says nothing either. A page from before release 612,
+   kept open or kept by a service worker, sends no `token` field and
+   cannot say that, so it is told that email sign-in is not available.
+
+   A network's day is counted under a keyed hash of its address and the
+   day, never the address, and the count is deleted once the day is over
+   (src/sweep.ts).
 
    Retention. A row holds the address a link was sent to. A used link is
    deleted as soon as it has expired (fifteen minutes after it was sent;
@@ -58,6 +71,7 @@ const LINK_TTL_MINUTES = 15;
 const MAX_LINKS_PER_WINDOW = 3;
 const MAX_LINKS_PER_DAY = 5;
 const DEFAULT_MAIL_DAILY_LIMIT = 90;
+const DEFAULT_MAIL_NETWORK_DAILY = 15;
 // Both bodies are a few dozen bytes: an address and a path, or a token.
 const MAX_BODY_BYTES = 4096;
 // Rows removed per sweep. Bounded so that a sweep can never be a scan of
@@ -75,14 +89,14 @@ export function normaliseEmail(raw: unknown): string | null {
   return email;
 }
 
-/* POST /auth/email  { email, redirect } */
+/* POST /auth/email  { email, redirect, token } */
 export async function requestLink(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   await limit(env, request);
 
   // Read with a byte limit: this endpoint is open to anyone, and an
   // unlimited body would be parsed whole before anything looked at it.
-  let body: { email?: unknown; redirect?: unknown };
+  let body: { email?: unknown; redirect?: unknown; token?: unknown };
   const raw = await readBodyCapped(request, MAX_BODY_BYTES, "That request is too large.");
   try { body = JSON.parse(new TextDecoder().decode(raw)) ?? {}; } catch { throw new HttpError(400, "bad_request", "Expected a JSON body."); }
   if (typeof body !== "object") throw new HttpError(400, "bad_request", "Expected a JSON body.");
@@ -92,7 +106,24 @@ export async function requestLink(request: Request, env: Env, ctx: ExecutionCont
   // about whether an account exists.
   if (!email) throw new HttpError(400, "bad_email", "That does not look like an email address.");
   const redirect = safeRedirectPath(typeof body.redirect === "string" ? body.redirect : null);
+  if (env.EMAIL_CHECK_ON === "1" && env.TURNSTILE_SECRET) {
+    await checkPerson(env, body.token,
+      "The check that you are a person did not finish. Reload the page and try again, or sign in with Google, GitHub or a passkey.",
+      "The check that you are a person could not be reached. Try again shortly, or sign in with Google, GitHub or a passkey.");
+  }
 
+  // How much of the day's mail is spent decides the answer, before
+  // anything about this address is looked at.
+  const cap = countOf(env.MAIL_DAILY_LIMIT, DEFAULT_MAIL_DAILY_LIMIT);
+  const open = cap - Math.floor(cap / 3);
+  const day = nowIso().slice(0, 10);
+  const spent = (await env.DB.prepare(`SELECT sent FROM mail_budget WHERE day = ?`).bind(day).first<{ sent: number }>())?.sent ?? 0;
+  if (spent >= cap) throw mailSpent();
+  const limited = spent >= open;
+  if (limited && !("token" in body)) throw mailSpent();
+  const done = (extra: Record<string, unknown> = {}) => json({ ok: true, ...(limited ? { limited: true } : {}), ...extra }, request, env);
+
+  await spendNetwork(env, request, day);
   // Per-address throttles, so nobody can use this endpoint to bury a
   // stranger's inbox. Over either limit we answer exactly as if we had
   // sent. Both counts come from one read of the (email, created_at) index.
@@ -106,52 +137,83 @@ export async function requestLink(request: Request, env: Env, ctx: ExecutionCont
        FROM magic_links WHERE email = ? AND created_at > ?`,
   ).bind(isoIn(-LINK_TTL_MINUTES * 60_000), email, isoIn(-DAY_MS)).first<{ recent: number; today: number }>();
   if ((counts?.recent ?? 0) >= MAX_LINKS_PER_WINDOW || (counts?.today ?? 0) >= MAX_LINKS_PER_DAY) {
-    return json({ ok: true }, request, env);
+    return done();
   }
 
-  await spendMailBudget(env);
+  if (limited) {
+    const known = await env.DB.prepare(`SELECT 1 FROM users WHERE email = ?`).bind(email).first();
+    if (!known) return done();
+  }
 
-  const token = randomToken(32);
-  await env.DB.prepare(
-    `INSERT INTO magic_links (id, email, redirect, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`,
-  ).bind(await sha256Hex(token), email, redirect, nowIso(), isoIn(LINK_TTL_MINUTES * 60_000)).run();
+  const send = async (): Promise<string> => {
+    await spendMailBudget(env, day, cap);
+    const token = randomToken(32);
+    await env.DB.prepare(
+      `INSERT INTO magic_links (id, email, redirect, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`,
+    ).bind(await sha256Hex(token), email, redirect, nowIso(), isoIn(LINK_TTL_MINUTES * 60_000)).run();
 
-  // Old rows are swept here, off the response path, and only when a row
-  // was just added: the table cannot grow without this running, and a
-  // request that was throttled or refused does no work at all. The
-  // sweep reads the expires_at index and removes at most SWEEP_BATCH
-  // rows. It used to run on every request and read the whole table each
-  // time, so a day's reads grew with the square of a day's requests. The
-  // hourly sweep (src/sweep.ts) covers quiet days.
-  ctx.waitUntil(sweepExpiredLinks(env, SWEEP_BATCH).then(() => {}, () => {}));
+    // Old rows are swept here, off the response path, and only when a row
+    // was just added: the table cannot grow without this running, and a
+    // request that was throttled or refused does no work at all. The
+    // sweep reads the expires_at index and removes at most SWEEP_BATCH
+    // rows. It used to run on every request and read the whole table each
+    // time, so a day's reads grew with the square of a day's requests. The
+    // hourly sweep (src/sweep.ts) covers quiet days.
+    ctx.waitUntil(sweepExpiredLinks(env, SWEEP_BATCH).then(() => {}, () => {}));
 
-  const link = `${new URL(request.url).origin}/auth/callback/email?token=${encodeURIComponent(token)}`;
-  await deliver(env, request, email, link);
-
+    const link = `${new URL(request.url).origin}/auth/callback/email?token=${encodeURIComponent(token)}`;
+    await deliver(env, request, email, link);
+    return link;
+  };
   // The link itself is returned ONLY by a Worker that is local on every
   // count: http:// app origin, DEV_LINKS=1, and a request that reached it
   // on a loopback address (env.ts, devLinksAllowed). That is what lets
   // sign-in be exercised end to end without a mail provider. It used to
   // take only the first of those, so one config value turned a deployed
   // Worker into one that signed anyone in as anyone.
-  return json(devLinksAllowed(env, request) ? { ok: true, devLink: link } : { ok: true }, request, env);
+  const dev = devLinksAllowed(env, request);
+  if (limited && !dev) {
+    ctx.waitUntil(send().then(() => {}, (e) => console.error("[guerillatype-api] a sign-in link was not sent", e instanceof HttpError ? e.code : e)));
+    return done();
+  }
+  const link = await send();
+  return done(dev ? { devLink: link } : {});
 }
 
 /* Count one mail against today's global budget, or refuse. One statement,
    so concurrent requests cannot both take the last one: the update only
    happens while the count is under the limit, and RETURNING says whether
    it did. The day is UTC, which is also when the provider resets. */
-async function spendMailBudget(env: Env): Promise<void> {
-  const configured = Number(env.MAIL_DAILY_LIMIT);
-  const cap = Number.isFinite(configured) && configured > 0 ? configured : DEFAULT_MAIL_DAILY_LIMIT;
+async function spendMailBudget(env: Env, day: string, cap: number): Promise<void> {
   const row = await env.DB.prepare(
     `INSERT INTO mail_budget (day, sent) VALUES (?, 1)
      ON CONFLICT (day) DO UPDATE SET sent = sent + 1 WHERE sent < ?
      RETURNING sent`,
-  ).bind(nowIso().slice(0, 10), cap).first<{ sent: number }>();
+  ).bind(day, cap).first<{ sent: number }>();
+  if (!row) throw mailSpent();
+}
+
+const countOf = (set: string | undefined, usual: number) => {
+  const n = Number(set);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : usual;
+};
+const mailSpent = () => {
+  console.error("[guerillatype-api] daily sign-in mail budget is spent");
+  return new HttpError(503, "email_unavailable", "Email sign-in is not available right now. Try again tomorrow, or sign in with Google, GitHub or a passkey.");
+};
+
+/* One link asked for from this client network today, or a refusal, the
+   same whatever the address. A 403, since the page answers every 429
+   with "Wait a minute", which is not true of a day. */
+async function spendNetwork(env: Env, request: Request, day: string): Promise<void> {
+  const who = (await hmacSha256(env.STATE_SECRET, `mail-network:${day}:${clientKey(request.headers.get("CF-Connecting-IP"))}`)).slice(0, 32);
+  const row = await env.DB.prepare(
+    `INSERT INTO mail_networks (day, who, n) VALUES (?, ?, 1)
+     ON CONFLICT (day, who) DO UPDATE SET n = n + 1 WHERE n < ?
+     RETURNING n`,
+  ).bind(day, who, countOf(env.MAIL_NETWORK_DAILY, DEFAULT_MAIL_NETWORK_DAILY)).first<{ n: number }>();
   if (!row) {
-    console.error("[guerillatype-api] daily sign-in mail budget is spent");
-    throw new HttpError(503, "email_unavailable", "Email sign-in is not available right now. Try again tomorrow, or sign in with Google or GitHub.");
+    throw new HttpError(403, "network_limit", "Too many sign-in links were asked for from your network today. Try again tomorrow, or sign in with Google, GitHub or a passkey.");
   }
 }
 

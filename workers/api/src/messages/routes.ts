@@ -6,6 +6,7 @@ import { clientKey } from "../auth/routes.js";
 import { escapeHtml, sendMail } from "../auth/email.js";
 import { DAY_MS, isoIn, nowIso, randomToken, sha256Hex, timingSafeEqual } from "../crypto.js";
 import { isDev, isLoopbackRequest, type Env } from "../env.js";
+import { checkPerson } from "../person-check.js";
 import { cacheHeaders, limitClient, readJsonObject } from "../social/common.js";
 import { putNotice } from "../social/inbox.js";
 import { pushNotice } from "../push/send.js";
@@ -144,32 +145,18 @@ async function newRef(env: Env): Promise<string> {
 }
 
 /* The spam challenge (46.7): Cloudflare Turnstile's token, checked once
-   with the secret. Without the secret, a local Worker lets messages
-   through so the gates and a local copy of the site can send; a deployed
-   one refuses them all with 503, and the form falls back to the old form
-   service (plans/board.md, release 46, Deploy order). */
+   with the secret (person-check.ts). Without the secret, a local Worker
+   lets messages through so the gates and a local copy of the site can
+   send; a deployed one refuses them all with 503, and the form falls back
+   to the old form service (plans/board.md, release 46, Deploy order). */
 async function passChallenge(env: Env, request: Request, token: unknown): Promise<void> {
   if (!env.TURNSTILE_SECRET) {
     if (isDev(env) && isLoopbackRequest(request)) return;
     console.error("[guerillatype-api] TURNSTILE_SECRET is not set; refusing new messages");
     throw new HttpError(503, "messages_unavailable", "Messages cannot be sent here yet.");
   }
-  const refuse = () => new HttpError(400, "challenge", "The check that you are a person did not finish. Wait a moment, then press Send again.");
-  if (typeof token !== "string" || !token || token.length > 4096) throw refuse();
-  let ok = false;
-  try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      // No client address: the check works without it, and it is not ours to pass on.
-      body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token }),
-    });
-    const out = (await res.json().catch(() => null)) as { success?: unknown } | null;
-    ok = res.ok && !!out && out.success === true;
-  } catch {
-    throw new HttpError(503, "challenge_unavailable", "The check that you are a person could not be reached. Try again shortly.");
-  }
-  if (!ok) throw refuse();
+  await checkPerson(env, token, "The check that you are a person did not finish. Wait a moment, then press Send again.",
+    "The check that you are a person could not be reached. Try again shortly.");
 }
 
 /* The owner's alert (46.8): the topic, the reference and the desk's link,
