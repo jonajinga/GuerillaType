@@ -1,5 +1,5 @@
 ---
-release: tba
+release: 691
 date: 2026-12-22
 order: 723
 title: "The record, in Typing Race"

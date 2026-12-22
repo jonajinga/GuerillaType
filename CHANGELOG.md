@@ -17,15 +17,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release (to be numbered): The record, a ghost of Typing Race (2026-12-22)
-
-- plans/games.md, G15. `POST /live/record` (workers/api/src/live/record.ts) answers a ranked text and the fastest counted run on it that the asker may race: the text, and the run's codename, speed, time and log, with no picture and no rank. No migration. A visitor's asks are counted for the day in help_counts, 60 for one network.
-- The texts are the short and medium quotes, wherever a run on them was posted (the length's board or the quote's own, any window, any age), then the day's Daily and 50 words while no quote has a run. The switches are Race now's, and a run left out by a switch or a block gives its place to the next fastest.
-- games/race-record.js plays the log once through the typing engine (live/replay-plan.js) and the ghost reads where the cursor stood. The end card draws that line in place of a straight one.
-- The mode is in the build with accounts alone (`accounts` in src/_data/games.js). Its key, race-record, counts toward Typing Race's rounds and wins, no achievement asks for it, and its best does not set the speed of Your best, since a quote is not words.
-- A game may now decline to start a round (`api.instead` in games/shell.js): the start screen comes back with another mode chosen and the reason said.
-- The planner's drafts say Guard where they said Skyline Guard, and no longer state how many games there are.
-
 ## The games gate in four parts (2026-12-22)
 
 - games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.
@@ -46,6 +37,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Camps: one room at a time for a camp, seen by its members on the camp's Play together row (src/play/camps.ts, table camp_rooms: the room's code and when, for a day). Nobody is sent anything.
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
+
+## Release 691: The record, a ghost of Typing Race (2026-12-22)
+
+- plans/games.md, G15. `POST /live/record` (workers/api/src/live/record.ts) answers a ranked text and the fastest counted run on it that the asker may race: the text, and the run's codename, speed, time and log, with no picture and no rank. No migration. A visitor's asks are counted for the day in help_counts, 60 for one network.
+- The texts are the short and medium quotes, wherever a run on them was posted (the length's board or the quote's own, any window, any age), then the day's Daily and 50 words while no quote has a run. The switches are Race now's, and a run left out by a switch or a block gives its place to the next fastest.
+- games/race-record.js plays the log once through the typing engine (live/replay-plan.js) and the ghost reads where the cursor stood. The end card draws that line in place of a straight one.
+- The mode is in the build with accounts alone (`accounts` in src/_data/games.js). Its key, race-record, counts toward Typing Race's rounds and wins, no achievement asks for it, and its best does not set the speed of Your best, since a quote is not words.
+- A game may now decline to start a round (`api.instead` in games/shell.js): the start screen comes back with another mode chosen and the reason said.
+- The planner's drafts say Guard where they said Skyline Guard, and no longer state how many games there are.
 
 ## Release 690: living things (2026-12-22)
 
