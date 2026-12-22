@@ -31,6 +31,3 @@ A friend also finds two more in the run page's More: **Send a phrase**, and, for
 
 After a race against a run that names its sharer, **Tell** with their codename sends them your speed and theirs, and your accuracy. It is sent only when you press it, never on your own run. Their inbox names you only if you are friends; anyone else is Someone. [The inbox](/guide/the-inbox/) lists race notices.
 
-### Runs a friend sends you
-
-A friend can send you one of their runs to race. It arrives in your inbox as **Runs from friends**, and **Race** there opens the run.

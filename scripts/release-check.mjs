@@ -617,7 +617,9 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
      is six gates now, and each fits the 15 minutes. */
   /* guide-media visits every guide article at two widths since the guide became a wiki (release 506): about 17 minutes alone. */
   /* shop-previews opens about 2,350 Shop sheets in four views at once (release 531): 735 s alone without accounts, under 25 minutes with. */
-  const LONG = { quarters: 20, "guide-media": 25, "shop-previews": 25 };
+  /* results-card-whole types whole long facts key by key, and had passed every part it reached when it was stopped at 15 minutes
+     (December 22, 2026). games, which grew past 15 beside other gates, is four gates since then, each under five side by side. */
+  const LONG = { "results-card-whole": 25, quarters: 20, "guide-media": 25, "shop-previews": 25 };
   const mins = LONG[g] || 15;
   const timer = setTimeout(() => { out += `\n[release-check] stopped after ${mins} minutes\n`; killTree(child); }, mins * 60 * 1000);
   const code = await new Promise((r) => child.on("close", (c) => r(c)));

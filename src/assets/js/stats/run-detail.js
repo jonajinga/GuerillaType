@@ -227,8 +227,13 @@ function apart(word) {
    wrong, "59 wpm, 1 wrong key: typed "actualy"", in the reader's unit. */
 function wordDetail(w, unit) {
   const speed = w.burst ? speedText(w.burst, unit) : "not finished";
-  if (!w.errors) return speed;
   const keys = `${w.errors} wrong ${w.errors === 1 ? "key" : "keys"}`;
+  /* Two words with no space between them have no speed of their own, and
+     neither has a word left before its end (metrics.js, `how`). */
+  const run = w.how === "joined" ? "no space after it" : w.how === "after" ? "no space before it" : "";
+  if (run) return `${run}${w.errors ? `, ${keys}` : ""}${w.typed === w.word ? "" : `: typed ${apart(JSON.stringify(w.typed))}`}`;
+  if (w.how === "early" || w.how === "stray") return `${keys}: typed ${apart(JSON.stringify(w.typed))}`;
+  if (!w.errors) return speed;
   return w.typed === w.word ? `${speed}, ${keys}, fixed` : `${speed}, ${keys}: typed ${apart(JSON.stringify(w.typed))}`;
 }
 /* /r/ refuses every script it does not need, tooltips included. */

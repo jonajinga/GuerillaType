@@ -2,7 +2,7 @@
 /* build-ranked-facts: write the frozen file of one rated batch of long
    facts (rating plan, P8), src/assets/js/engine/ranked-facts/<batch>.js.
 
-   A batch is rated once the owner has signed off its sample (decision
+   A batch is rated once its sample is signed off (decision
    10): notes/long-facts/<batch>.md, read by signOff() in
    scripts/import-long-facts.mjs. A batch that is not signed off is
    never written.

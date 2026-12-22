@@ -8,7 +8,7 @@ Race now matches you by your [rating](/guide/rating/): your rating divided by th
 
 ### Wait longer
 
-**Wait longer**, in the lobby, puts the start off by 20 seconds at each press, up to a minute, so more people can come. While it waits, the race is listed under Open races on the [Race page](/race/), where anyone signed in can join it.
+**Wait longer**, in the lobby, puts the start off by 20 seconds at each press, up to a minute, so more people can come. While it waits, the race is listed under Open races on the [Race page](/race/), where anyone signed in can join it. The [daily race](/guide/the-daily-race/) has no **Wait longer**: it starts at the same moment for everyone.
 
 ### Recordings
 

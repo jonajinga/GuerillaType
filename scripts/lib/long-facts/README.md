@@ -55,8 +55,8 @@ batch or any other, and never changed once the batch is rated.
    (`--evidence` writes it from pages already fetched).
 3. `npm run long-facts-check` until it passes.
 4. `npm run long-facts -- --sample=<batch>` prints 20 facts, drawn by a seed
-   from the batch id, for the owner's read.
-5. The owner's verdict on each goes in `notes/long-facts/<batch>.md`, ending
+   from the batch id, for the read before it is built.
+5. The verdict on each, and who gave it, goes in `notes/long-facts/<batch>.md`, ending
    with two lines the build reads:
 
        Signed off: 2027-01-05
@@ -66,5 +66,5 @@ batch or any other, and never changed once the batch is rated.
    in full and signed again.
 6. `npm run long-facts` builds `src/data/long-facts/<n>.json` from every signed
    batch. The page /facts/ then shows its Short and Long switch.
-7. A batch is rated only when the owner has signed off its sample, and then it
+7. A batch is rated only when its sample is signed off, and then it
    is frozen in `engine/ranked-facts/<batch>.js`, never rewritten.

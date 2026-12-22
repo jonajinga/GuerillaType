@@ -11,4 +11,6 @@ Approved drawings, kept here so the builds that wire them into the site have the
 
 - `more-modes/`: the design board and plan for More modes in the typing test (24 November 2026): `more-modes-board-a.png` to `-k.png`, drawn by `draw.cjs` from built pages with a mock in the site's tokens, and `plan.md` with the numbered decisions. Records of the design, not served; the PNGs stay in the owner's gallery, and `draw.cjs` redraws them.
 
+- `films/`: the scripts that film the introduction video and the short films from a local build, with their captions and the words for their posts (22 December 2026). No video file is kept here; `films/README.md` says how to run them.
+
 All drawn fresh for the site; the site's own work is dedicated to the public domain.

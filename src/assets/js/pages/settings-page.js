@@ -339,31 +339,53 @@ export function mountSettingsPage({ signal } = {}) {
   }
   /* Show the sub-page that holds it, scroll it clear of the header, put
      focus on it and, for a setting or a box, light it up briefly. */
+  const drawn = (el) => !!el && el.getClientRects().length > 0;
+  const FOCUSABLE = "input:not([type=hidden]):not([hidden]):not([aria-hidden='true']), select:not([aria-hidden='true']), textarea, button:not(.settings-reset), a[href], summary";
+  /* A setting that is not drawn, since it waits for another: a
+     modifier's choice for its modifier, a picture's dimming for a
+     picture. The address leads to the setting it waits for: the
+     modifier's own row, the Picture row, or the last row drawn before it. */
+  function standIn(target) {
+    const row = target.closest(".settings__row") || target;
+    const picture = /^pref-background(Dim|Blur|Brightness|Saturation|Opacity|Fit)\b/.test(target.id) && document.getElementById("pref-background-open");
+    if (picture && drawn(picture)) return picture;
+    if (drawn(row)) return row.querySelector(FOCUSABLE) || row;
+    const mod = row.dataset.optsFor && main.querySelector(`[data-mod-row="${CSS.escape(row.dataset.optsFor)}"]`);
+    if (drawn(mod)) return mod.querySelector("input");
+    const home = row.closest("[data-settings-sub], .settings-section") || main;
+    const before = [...home.querySelectorAll(".settings__row")].filter((r) => drawn(r) && r.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
+    return before ? before.querySelector(FOCUSABLE) || before : target;
+  }
   function reveal(target, { focus = true, flash: doFlash = true, smooth = false } = {}) {
     if (!target || !document.contains(target)) return;
     for (let d = target.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
     const page = target.closest("[data-settings-sub]");
     if (page !== sub) show(page, { top: false });
+    /* A group of modifiers is closed until it is pressed (mods-picker.js). */
+    const mods = target.closest("[data-mods-group]");
+    const toggle = mods && mods.querySelector(".mods__toggle[aria-expanded='false']");
+    if (toggle) toggle.click();
+    if (mods && !target.closest(".settings__row")) target = mods.querySelector(".mods__toggle") || target;
+    if (!drawn(target)) target = standIn(target);
     const isPane = target === pane;
     const isSub = target === page;
     const section = target.matches(".settings-section") ? target : null;
     /* The first category of the page is the page: from its top. */
     const first = isPane || isSub || (section && pane && section === pane.querySelector(".settings-section"));
-    const box = section || isPane || isSub ? null : target.closest(".settings__row, .settings-card, .settings-group, .settings-section");
+    const box = section || isPane || isSub ? null : target.closest(".settings__row, .settings-card, .settings-group");
     const anchor = first ? (isSub ? page : pane) : section || box || target;
     const y = (first ? shell : anchor).getBoundingClientRect().top + scroller.top - obscuredTop() - (first ? 0 : 12);
     if (!first || scroller.top > y) scroller.to(y, smooth && !reduceMotion() ? "smooth" : "auto");
     if (focus) {
-      const FOCUSABLE = "input:not([type=hidden]):not([hidden]):not([aria-hidden='true']), select:not([aria-hidden='true']), textarea, button:not(.settings-reset), a[href], summary";
       let f = target;
       if (first || section || !target.matches(FOCUSABLE + ", [tabindex]")) {
         f = (box && box.matches(".settings__row") && box.querySelector(FOCUSABLE))
-          || anchor.querySelector(":scope > .settings-sub__title, h2[tabindex], h3, h2") || anchor;
+          || [...anchor.querySelectorAll(":scope > .settings-sub__title, h2[tabindex], h3, h2")].find(drawn) || (drawn(anchor) ? anchor : target);
         if (!f.matches(FOCUSABLE + ", [tabindex]")) f.setAttribute("tabindex", "-1");
       }
       try { f.focus({ preventScroll: true }); } catch {}
     }
-    if (doFlash && box && !box.matches(".settings-section")) flash(box);
+    if (doFlash && box) flash(box);
   }
   /* The element an address names: the id itself, or the one an id that
      has left the page now leads to. */

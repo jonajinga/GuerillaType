@@ -3915,6 +3915,11 @@ function startEngine(target) {
       if (!ok) e.missed++;
       if (ms > 0 && ms <= KEY_PAUSE_MS) { e.timed++; e.sumMs += ms; }
     }
+  };
+  /* Every key as it falls: what is seen and heard. What is learned from
+     it comes through onCharShared, which a run that lines up at each space
+     calls a word at a time (engine/typing-engine.js, _feedWord). */
+  const onKeyShared = (ch, ok, ms) => {
     recordKeystroke(ok, ms);
     // The last-run strip belongs to the gap between runs; the first
     // keystroke of the new one clears it.
@@ -3943,7 +3948,7 @@ function startEngine(target) {
   };
 
   const adaptiveStream = state.mode === "adaptive" || state.mode === "zen" ? {
-    onChar: onCharShared,
+    onChar: onCharShared, onKey: onKeyShared,
     nextWords: (n) => {
       if (changesWords(state._mods)) return modText(n, modPicker());
       const more = moreOfMix(n);
@@ -3956,14 +3961,14 @@ function startEngine(target) {
   } : state.mode === "time" && activeChallenge && state._challengePool ? {
     /* A timed challenge streams its own list's words (or symbols), as a
        timed test streams the bar's list. */
-    onChar: onCharShared,
+    onChar: onCharShared, onKey: onKeyShared,
     nextWords: (n) => testText(state._challengePool, n),
   } : state.mode === "time" && !activeChallenge && !ranked ? {
     /* A timed test streams more words as the cursor nears the end, so a
        120-second test (or a custom hour) never runs out of text. The
        same draw as its first words: the list, shuffled, with
        punctuation and numbers if they are on. */
-    onChar: onCharShared,
+    onChar: onCharShared, onKey: onKeyShared,
     nextWords: (n) => {
       if (changesWords(state._mods)) return modText(n);
       const more = moreOfMix(n);
@@ -3976,7 +3981,7 @@ function startEngine(target) {
       return engine && engine.target ? testText(engine.target.split(" "), n) : null;
     },
   } : {
-    onChar: onCharShared,
+    onChar: onCharShared, onKey: onKeyShared,
   };
 
   const rc = runConfig();

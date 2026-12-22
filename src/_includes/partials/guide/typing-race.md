@@ -13,7 +13,7 @@
 
 ### What you do in Typing Race
 
-You and the ghost type the same 30 words, a car for each of you on its own lane. Your car moves with every right key. The ghost types at exactly its speed, counting five characters as a word, as every speed on the site does, and it never makes a mistake. The text runs along one line under your cursor.
+You and the ghost type the same 30 words, a car for each of you on its own lane. Your car moves with every right key. The ghost types at exactly its speed, counting five characters as a word, as every speed on the site does, and it never makes a mistake. On a computer the text runs along one line under your cursor. On a phone it is three lines, with the one you are typing in the middle and the next under it.
 
 ### How a round of Typing Race begins and ends
 
@@ -21,7 +21,7 @@ Choose a ghost and press **Start**. After the countdown the ghost starts, and yo
 
 ### How Typing Race is scored
 
-Your score is your speed over the whole race, so the time before your first key counts against you. The last screen shows it exactly, and your best is kept in whole wpm. Only a win sets a best. A lost race sets none, but it is still saved when it had enough right keys.
+Your score is your speed over the whole race, so the time before your first key counts against you. The last screen shows it exactly, and your best is kept in whole wpm. A drawing there shows your place and the ghost's through the race, and how far apart you were at the end. Only a win sets a best. A lost race sets none, but it is still saved when it had enough right keys.
 
 ### The modes of Typing Race
 
@@ -36,7 +36,7 @@ Your score is your speed over the whole race, so the time before your first key 
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-Type on your phone's keyboard, or on the site's own typing keyboard if you turned it on under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard). The text runs along one line, so it fits above the keyboard. A wrong key is counted and not typed: type the right one to go on. The Pause button at the start of the bar above the race pauses, and closing the keyboard pauses too.
+Type on your phone's keyboard, or on the site's own typing keyboard if you turned it on under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard). Three lines of the text stand above the keyboard, or one when the screen is short. A wrong key is counted and not typed: type the right one to go on. The Pause button at the start of the bar above the race pauses, and closing the keyboard pauses too.
 {% endguideTab %}
 {% guideTab "On a computer" %}
 Type on your keyboard. A wrong key is counted and not typed: type the right one to go on. <kbd>Backspace</kbd> and <kbd>Enter</kbd> do nothing here, since your car never goes back. <kbd>Escape</kbd> pauses, and so does leaving the window.

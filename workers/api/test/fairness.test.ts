@@ -1,5 +1,6 @@
 import { env, createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
+import { roomInMinute } from "./minute.js";
 import worker from "../src/index.js";
 import { placeLeagues } from "../src/lb/leagues.js";
 import { correlation, REVIEW_WPM } from "../src/lb/fairness.js";
@@ -256,6 +257,7 @@ describe("submits are limited per account and board (F3)", () => {
     const { u, h } = await signIn();
     let last: Response | null = null;
     let ticket = "";
+    await roomInMinute();
     for (let i = 0; i < 11; i++) {
       const t = await ticketFor(u.id, "words-10");
       ticket = t.ticket;
