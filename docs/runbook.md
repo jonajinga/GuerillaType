@@ -34,6 +34,8 @@ Start with what changed last, and whether it is the site or the service.
 **The caps and switches.** Each is a variable in `workers/api/wrangler.jsonc` under `vars`. Change it and push.
 
 - `MAIL_DAILY_LIMIT`, `ALERT_DAILY_LIMIT`: sign-in mails and the owner's alerts a day.
+- `MAIL_NETWORK_DAILY`: sign-in links one client network may ask for in a day.
+- `EMAIL_CHECK_ON`: `"1"` asks for the check that a person is asking before a sign-in link is mailed. The site needs `TURNSTILE_SITE_KEY` first.
 - `GUIDE_ON` and `GUIDE_DAILY_*`, `COACH_ON` and `COACH_DAILY_*`: the help and coach model calls. `"0"` stops them at once. Past the total, answers are links alone.
 - `CHAT_DAILY_*`: chat messages a day.
 - `LIVE_ON`, `LIVE_ROOMS_DAILY`, `LIVE_RACES_DAILY`, `LIVE_GUEST_DAILY`, `CHALLENGE_DAILY`, `RACE_NOW_DAILY`: live races. With `LIVE_ON` at `"0"`, every `/live/` route answers as unknown.

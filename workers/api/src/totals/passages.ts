@@ -1,6 +1,8 @@
 import { HttpError, assertTrustedOrigin, json, readBodyCapped } from "../http.js";
 import { clientKey } from "../auth/routes.js";
 import type { Env } from "../env.js";
+import { keptAnswer } from "../kept.js";
+import { isKnownBook, isKnownPassage } from "./names.js";
 import { countRow, topAnswer, isSiteBook, TOP } from "../../../../src/assets/js/engine/popular-passages.js";
 
 /* Popular passages (release 74; src/assets/js/engine/popular-passages.js
@@ -51,8 +53,11 @@ export async function count(request: Request, env: Env): Promise<Response> {
   try { rec = JSON.parse(new TextDecoder().decode(body)); } catch { rec = null; }
   const row = countRow(rec) as { book: string; ch: number; paras: number[] } | null;
   if (!row) throw new HttpError(400, "bad_count", "That is not a count this site sends.");
+  /* Only passages the book has (./names.ts). */
+  const paras = row.paras.filter((p) => isKnownPassage(row.book, row.ch, p));
+  if (!paras.length) return json({ ok: true }, request, env);
   await ensureTable(env);
-  const writes = () => env.DB.batch(row.paras.map((p) => env.DB.prepare(
+  const writes = () => env.DB.batch(paras.map((p) => env.DB.prepare(
     `INSERT INTO popular_passages (book, ch, para, n) VALUES (?, ?, ?, 1) ON CONFLICT (book, ch, para) DO UPDATE SET n = n + 1`,
   ).bind(row.book, row.ch, p)));
   try {
@@ -71,6 +76,11 @@ export async function count(request: Request, env: Env): Promise<Response> {
    request is kept. */
 export async function top(request: Request, env: Env, book: string): Promise<Response> {
   if (!isSiteBook(book)) throw new HttpError(404, "not_found", "No such book.");
+  if (!isKnownBook(book)) return json({ passages: [] }, request, env, { headers: { "Cache-Control": "public, max-age=300" } });
+  return keptAnswer(request, env, "passages:" + book, 300, () => topOf(env, book));
+}
+
+async function topOf(env: Env, book: string) {
   type Row = { ch: number; para: number; n: number };
   let rows: Row[] = [];
   try {
@@ -81,5 +91,5 @@ export async function top(request: Request, env: Env, book: string): Promise<Res
     if (!noTable(e)) throw e;
   }
   const answer = topAnswer as unknown as (rows: Row[]) => { passages: Array<{ c: number; p: number; n: number }> };
-  return json(answer(rows), request, env, { headers: { "Cache-Control": "public, max-age=300" } });
+  return answer(rows);
 }

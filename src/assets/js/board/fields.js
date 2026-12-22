@@ -171,8 +171,11 @@ export function estimateLine(p, now = new Date()) {
    before Send. Up to five, best first; only posts in the copy, which
    holds only published posts. */
 export const SIMILAR_MAX = 5;
+/* What the match reads of a summary: its first words say what a post is
+   about, and the contact page carries every post (300 until release 613). */
+export const SIMILAR_CHARS = 140;
 export const similarIndex = (posts) => cleanPublicPosts(posts).map((p) => ({
-  n: p.n, title: p.title, summary: p.summary.slice(0, 300), status: p.status,
+  n: p.n, title: p.title, summary: p.summary.slice(0, SIMILAR_CHARS), status: p.status,
 }));
 const SIMILAR_STOP = new Set(("a an and are as at be by can do does for from has have how i if in is it its me my no not of on or so " +
   "than that the their them then there this to too was what when where which who why will with would you your").split(" "));

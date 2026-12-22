@@ -23,9 +23,6 @@
  *
  * What one release run does, and why it is faster than the old script:
  *
- *  0. The board's seeds of past releases are written again from the
- *     What's new entries (scripts/board-past-releases.mjs), so check-board
- *     finds them current; commit them when the run says they changed.
  *  1. Two builds at once. _site is the normal build WITH every link-preview
  *     card, drawn through a card cache (OG_CACHE=.cache/og-cards, see
  *     scripts/gen-og-images.mjs), so only cards whose inputs changed are
@@ -283,7 +280,7 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", 
    races: the race room's wiring in the account service, B12's message
    types, B11's numbers, that no page's first load holds live code, and
    with accounts, two signed-in browsers against wrangler dev. */
-const BOTH_BUILDS = ["race-first-frame", "pd-year", "texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "coach", "equal-height", "ribbons", "workbench", "panels", "page-meta", "seo", "agent-search", "markdown", "agent-discovery", "indexnow", "llms", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
+const BOTH_BUILDS = ["share-page", "race-first-frame", "pd-year", "texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "coach", "equal-height", "ribbons", "workbench", "panels", "page-meta", "seo", "agent-search", "markdown", "agent-discovery", "indexnow", "llms", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "custom-lengths", "zen-bests", "keyboard-paths", "calm", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "changelog", "pinned",
   "shop-previews", "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "rating", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",
   /* Giving (plans/support.md): off, nothing of it is in the build; on, in a
@@ -721,23 +718,6 @@ let failedEarly = null;
 try {
   for (const p of [PORT_OFF, PORT_ON, PORT_API]) {
     if (!(await portFree(p))) throw new Error(`port ${p} is taken. Free it, or pick other ports with --ports=A-B.`);
-  }
-
-  /* 0. The seeds of past releases (scripts/board-past-releases.mjs):
-     written from today's What's new entries before the builds and the
-     accounts copy, so check-board finds them current. They were stale
-     on almost every release until someone ran the script by hand. They
-     stay committed (the owner applies them by hand), so a run that
-     changes them says so. */
-  {
-    const seeds = ["workers/api/seeds/board-past-releases.sql", "workers/api/seeds/board-past-releases-accounts.sql"];
-    const before = seeds.map((f) => (existsSync(join(ROOT, f)) ? readFileSync(join(ROOT, f), "utf8") : ""));
-    const r = spawnSync(process.execPath, [join(ROOT, "scripts", "board-past-releases.mjs")], { cwd: ROOT, encoding: "utf8" });
-    if (r.status !== 0) stamp(`seeds of past releases: NOT written, so board will fail: ${(r.stderr || r.stdout).trim().split("\n")[0]}`);
-    else {
-      const changed = seeds.filter((f, i) => readFileSync(join(ROOT, f), "utf8") !== before[i]);
-      stamp(changed.length ? `seeds of past releases: written again; commit ${changed.join(" and ")}` : "seeds of past releases: current");
-    }
   }
 
   /* 1. builds, side by side */

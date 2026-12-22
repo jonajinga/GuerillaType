@@ -49,7 +49,7 @@ import recipes from "./recipes.js";
 import myths from "./myths.js";
 import correspondence from "./correspondence.js";
 import selfTalk from "./selfTalk.js";
-import wordlists from "./wordlists.js";
+import wordlistPages from "./wordlistPages.js";
 import dictionaryAz from "./dictionaryAz.js";
 import eb1911 from "./eb1911.js";
 import authorIndex from "./authorIndex.js";
@@ -241,7 +241,7 @@ const pages = [];
       ]),
       ...modeGroups.map((g) => group(MODE_IDS[g.id] || `modes-${g.id}`, g.title, g.rows.map((m) => row(m.name, m.href, m.icon, m.line, m.count ? { count: fig(m.count) } : {})))),
       group("settings", "Settings", [
-        nav("library", "/wordlists/", { count: fig(wordlists.length) }),
+        nav("library", "/wordlists/", { count: fig(wordlistPages.length) }),
         ...["typing-test", "while-you-type", "after-a-run", "keyboard", "sound"].map((id) => { const g = settingsGroups.groups.find((x) => x.id === id); return row(settingsCopy.title(id), g.href, g.icon, g.description); }),
       ]),
     ],
@@ -333,7 +333,7 @@ if (ACCOUNTS) {
       ]),
       group("words", "References", [
         nav("library", "/library/dictionary/", { count: fig(dictionaryAz.entries) }),
-        nav("library", "/wordlists/", { count: fig(wordlists.length) }),
+        nav("library", "/wordlists/", { count: fig(wordlistPages.length) }),
         nav("library", "/facts/", { count: fig(facts.list.length) }),
         nav("library", "/recipes/", { count: fig(recipes.items.length) }),
       ]),

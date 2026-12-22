@@ -65,15 +65,20 @@ export const quietRenderer = () => ({ setText() {}, appendText() {}, moveCaretTo
 
 /* `seconds` makes it a timed test; `engine` is options of the engine's own. */
 export function play(TypingEngine, text, keys, { seconds = 0, engine = {}, renderer = quietRenderer() } = {}) {
-  let clock = 100000, result = null;
+  let clock = 100000.37, result = null;
   const e = new TypingEngine({
     host: el(), inputEl: null, textEl: el(), capture: false, mode: seconds ? "time" : "words", durationSec: seconds || 30,
     now: () => clock, freedom: true, onFinish: (r) => { result = r; }, ...engine,
   });
   e.renderer = renderer;
   e.start(text);
-  for (const [k, g] of keys) {
+  /* A browser's clock has fractions of a millisecond, and a whole one hides
+     a rounding that adds up (release 612c), so each gap is up to half a
+     millisecond off, by its number. */
+  let n = 0;
+  for (const [k, whole] of keys) {
     if (e.finished) break;
+    const g = whole + ((++n * 0.6180339887) % 1) - 0.5;
     if (seconds && e.running && clock + g - e.startTs >= seconds * 1000) break;
     clock += g;
     if (k === "<") e.onBackspace(false);
