@@ -361,6 +361,15 @@ if (B && built) {
            imports), so the flags it knows are the page's. */
         const url = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/social\/person\.js/.test(u)) || "/assets/js/social/person.js";
         const person = await import(url);
+        /* Wait until the flag seeded into this browser reads back (rank-tag.js,
+           flagFor) before drawing: under load the page's own start may still
+           be settling the profile, and a disc drawn then has no pole. */
+        {
+          const rtUrl = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/social\/rank-tag\.js/.test(u)) || "/assets/js/social/rank-tag.js";
+          const rt = await import(rtUrl);
+          const who = typeof me === "string" ? me : (me && me.me) || "";
+          for (let t = 0; t < 100 && !rt.flagFor(who); t++) await new Promise((r) => setTimeout(r, 100));
+        }
         const host = document.createElement("div");
         host.style.cssText = "position:absolute;left:0;top:0;width:100%;padding:60px 0 20px 0;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;background:var(--bg-0);z-index:9999";
         document.body.append(host);
@@ -409,6 +418,15 @@ if (B && built) {
       const got = await p.evaluate(async (me) => {
         const url = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/social\/person\.js/.test(u)) || "/assets/js/social/person.js";
         const person = await import(url);
+        /* Wait until the flag seeded into this browser reads back (rank-tag.js,
+           flagFor) before drawing: under load the page's own start may still
+           be settling the profile, and a disc drawn then has no pole. */
+        {
+          const rtUrl = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/social\/rank-tag\.js/.test(u)) || "/assets/js/social/rank-tag.js";
+          const rt = await import(rtUrl);
+          const who = typeof me === "string" ? me : (me && me.me) || "";
+          for (let t = 0; t < 100 && !rt.flagFor(who); t++) await new Promise((r) => setTimeout(r, 100));
+        }
         const t = document.createElement("table");
         t.className = "lb-grid";
         t.style.cssText = "position:absolute;left:0;top:0;width:100%;background:var(--bg-0);z-index:9999";
@@ -459,6 +477,15 @@ if (B && built) {
         const got = await p.evaluate(async ({ me, kinds }) => {
           const url = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/social\/person\.js/.test(u)) || "/assets/js/social/person.js";
           const person = await import(url);
+        /* Wait until the flag seeded into this browser reads back (rank-tag.js,
+           flagFor) before drawing: under load the page's own start may still
+           be settling the profile, and a disc drawn then has no pole. */
+        {
+          const rtUrl = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/social\/rank-tag\.js/.test(u)) || "/assets/js/social/rank-tag.js";
+          const rt = await import(rtUrl);
+          const who = typeof me === "string" ? me : (me && me.me) || "";
+          for (let t = 0; t < 100 && !rt.flagFor(who); t++) await new Promise((r) => setTimeout(r, 100));
+        }
           const host = document.createElement("div");
           host.style.cssText = "position:absolute;left:0;top:0;width:100%;padding:60px 20px 20px 70px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:70px;background:var(--bg-0);z-index:9999";
           document.body.append(host);
@@ -502,6 +529,15 @@ if (B && built) {
       const got = await p.evaluate(async ({ me, wrap, cls, px }) => {
         const url = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/social\/person\.js/.test(u)) || "/assets/js/social/person.js";
         const person = await import(url);
+        /* Wait until the flag seeded into this browser reads back (rank-tag.js,
+           flagFor) before drawing: under load the page's own start may still
+           be settling the profile, and a disc drawn then has no pole. */
+        {
+          const rtUrl = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/social\/rank-tag\.js/.test(u)) || "/assets/js/social/rank-tag.js";
+          const rt = await import(rtUrl);
+          const who = typeof me === "string" ? me : (me && me.me) || "";
+          for (let t = 0; t < 100 && !rt.flagFor(who); t++) await new Promise((r) => setTimeout(r, 100));
+        }
         const host = document.createElement("div");
         host.style.cssText = "position:absolute;left:0;top:0;width:100%;padding:60px 20px 20px 120px;display:flex;background:var(--bg-0);z-index:9999";
         document.body.append(host);
