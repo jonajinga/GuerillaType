@@ -1,0 +1,662 @@
+{
+ "batch": "oceans-1",
+ "facts": {
+  "lf-oceans-0001": {
+   "text": "8d2c2940913649066645b6722f9646cb2409e6f677f2ca970edab48e346a7bb3",
+   "revision": "1391477089",
+   "article": "8115b362615e3df4ec2a450bfb4ae79f2c9d2ed4e002e03760ccfae415eed7a0",
+   "source": "5e3b2ec8f06ae16afc13434760ec8753d18eda21c76f7cff0b65632232f55aee",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "100 million",
+     "quote": "one gram of gold for every 100 million metric tons of ocean water in"
+    },
+    {
+     "in": "two",
+     "quote": "to emphasize a key word or two--> Yes, there is gold in the"
+    }
+   ]
+  },
+  "lf-oceans-0002": {
+   "text": "c1650f5e4302b8fd9375f7bee7eaf6950f7502ff2c7610fc341ca7cfd89885b5",
+   "revision": "1390640602",
+   "article": "8a63b2c03802610a9642ba5eddd8d52be17e423f99da8ed7f0279b163364e2a2",
+   "source": "6a32f44f28423f85a96c440f1ae67f8e3594b43a3697d6bd59abbd3bf93e7a90",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0003": {
+   "text": "5dbf56822b8295e2b6fa731da2854f337aa4ce771903afb74d1a998c77b7543f",
+   "revision": "1392662093",
+   "article": "c887fba696205f4b712e44b841afa523d472307a8c0b8fc710a244cddf7c31e3",
+   "source": "0c458627d1f6fd614336e4fd93a5952e42c47f1e604d4afd8c65d158b5a0e238",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0004": {
+   "text": "d53cc5d6cc8f6a3245c0feecbbe02f54a3c75d77f467ced4765d09525041c6b1",
+   "revision": "1390219477",
+   "article": "df651e88bf7226284237bd0e04205b16f6eca5c45aa59a95427f56169b99dda8",
+   "source": "0480551be35e9068df97e911e36224011891f66f39e3171b15fc41d532c4c76c",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1997",
+     "quote": "rumble recorded in the ocean in 1997 is now known to have originated"
+    }
+   ]
+  },
+  "lf-oceans-0005": {
+   "text": "9c71106c23765dae47672edbf6592929865a662161689bb707c90adadaa3bb19",
+   "revision": "1391204360",
+   "article": "52bd62eb055ce6a1a6b72858a6bcb0c93afb7c94d890f63b17dc609c1f0b48fe",
+   "source": "966f0e30b19476c2afe7ed463c41eba29a9883e5cb1bdb46099a266094c71776",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0006": {
+   "text": "c29ad0b88a203431ca505f3b8ae27058f370b809e88b7d64b01118c5a4bb559a",
+   "revision": "1390415779",
+   "article": "02ca83df03e60c464b361649c12e6c3db569d6aad5bb415c9e6740789d57cbad",
+   "source": "15b66ed44041c1d80e35a1b4d0c657d50756497c9bb4ad9bb95460b4418380bc",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0007": {
+   "text": "a415b8b819defb10a1a7f2cc27004fe7b83336d6c93198f5a671f0cb6c608db7",
+   "revision": "1392077589",
+   "article": "33eef654adfea16bca5d73c5b1fe91ddabb73054b6dc831682038326ec079eff",
+   "source": "492f91500b1dd32fd49b94ed5bc2ff90c4a05a26feb2a2d6f621a8a9642988c6",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0008": {
+   "text": "190fe941f288c878f4edb418fb34deff173ac99d11efd95b301c30aa0aa4b154",
+   "revision": "1389190961",
+   "article": "5f0969faab02dce9e9d2649030c1c91599c0f59a59fbdbd1ba5fc9072ab261c6",
+   "source": "7ac65e03ceae0afbffd5155ddbb2d8b8e248e3572b2c93be7fb8d46a57f9741c",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1977",
+     "quote": "Scientists first discovered hydrothermal vents in 1977 while exploring an oceanic spreading ridge"
+    },
+    {
+     "in": "700 degrees Fahrenheit",
+     "quote": "vents may reach temperatures of over 700&deg; Fahrenheit . Hot seawater in hydrothermal"
+    }
+   ]
+  },
+  "lf-oceans-0009": {
+   "text": "0865e411055c6231acf07cdc61853ec7f4618d47a7fae98bc60bc9f08ef52802",
+   "revision": "1390419029",
+   "article": "4959c0600fd2f90a158bf65fb4e55e57ebefa5a205c6e74f022890a9625abdf9",
+   "source": "e01e526333e670f3dbe714a0ea9db97ba08916b7fc528238718b8fbc2c5b6b92",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0010": {
+   "text": "b4b7b9f5d187f6c8fa7533046d399d099bc62820b40cabdfe561ef3c24588632",
+   "revision": "1392795120",
+   "article": "c28320fac7a4c84bc09cdb353bb27cd2744425cd3321d7d816fdfd33ea4434ce",
+   "source": "83c05272a0def12155f1cb65ad8da6abcfefcf1d4f2d07b42b58a286e68cf238",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0011": {
+   "text": "37801187c057b67f2cdfccd8119ac80aa152b8534a077ff0f38e76414289911f",
+   "revision": "1390422775",
+   "article": "ed98a18a20299fd15ea84e0e1c107c7a32c5e97487f04a9d69bbfe71f4179549",
+   "source": "ea804152b4ee4c0f0fdab03d8125b1a72275540ea5c8edab2a3fe98b97855c6d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "further decomposed through biological activity. About three-quarters of the deep ocean floor is"
+    }
+   ]
+  },
+  "lf-oceans-0012": {
+   "text": "02a9b9cd128b2d1631814a54417c81609299eeac091a2951100eb71b0bb7f73d",
+   "revision": "1390423130",
+   "article": "48b354b667adfa98f2faec3b340dac2222740fd3bb03935bf56e6a0ea30fa3b2",
+   "source": "dc7efa5aa5efa085ce8a72b1f412c53000c40d5827d33e1f2dd4c4556d2483bc",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "6",
+     "quote": "been observed to reach heights of 6 feet or more. They occur in"
+    }
+   ]
+  },
+  "lf-oceans-0013": {
+   "text": "0e8bd4aaecba74d9d3555e7d6a3ea52c6cb4ea66ba22ab6d4e9cf238aabd25c4",
+   "revision": "1391266608",
+   "article": "ffd0bb5d1dd826332b882d8cee660211327a8dba357e982c5d458c734026dd12",
+   "source": "14dd1ed2b1730d2be850f3a5c6665ab59e43cb749932d3bea9ded1a30e02ee7a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "20",
+     "quote": "this little bacteria produces up to 20% of the oxygen in our entire"
+    }
+   ]
+  },
+  "lf-oceans-0014": {
+   "text": "1643fc204ec7a2b88194dff2e4a91e92482e5b9a840e1eee973ec548bbaada66",
+   "revision": "1392624324",
+   "article": "6cee4353925021c5afd68a9f7088b3616f6aeffb203884649adc8a5541f69574",
+   "source": "99a8edb208c5abf75cb31740fe2149a6b867035a3b04d8a034cade57ae091bdf",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1875",
+     "quote": "the depths of the trench in 1875. More Information Volumes of the Earth's"
+    },
+    {
+     "in": "two",
+     "quote": "to emphasize a key word or two--> The average ocean depth is 3,682"
+    }
+   ]
+  },
+  "lf-oceans-0015": {
+   "text": "03b0c946b5cef1e8d5f1c9139783d93a3438a8108f2f171bc94a4fd3f892c49f",
+   "revision": "1391986048",
+   "article": "184861ae23da69066a1c27057953fa0cc64d04fa448ccbbd732f967091b177a2",
+   "source": "03fddc334efc47d8d95406f1d00c9b118bfb1d669137dadcfb714a7864a9ec8f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "four",
+     "quote": "Lures Get Social Social Last updated: 1/04/21 Author: NOAA How to cite this"
+    }
+   ]
+  },
+  "lf-oceans-0016": {
+   "text": "272a70d82002dcd103a3b5c1bf9c463993de3e738995a999c2247a0844b37a8b",
+   "revision": "1392624324",
+   "article": "6cee4353925021c5afd68a9f7088b3616f6aeffb203884649adc8a5541f69574",
+   "source": "b5fdfdc01f5ad75704afeb24afca767daebad72d2043fd96ca0e7fafdc913e23",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "212 degrees Fahrenheit",
+     "quote": "gas until the Earth cooled below 212 degrees Fahrenheit . At this time, about 3.8"
+    }
+   ]
+  },
+  "lf-oceans-0017": {
+   "text": "343db712546a85b20bd8ff1cf666b2e4c19012ede3d3f2411086d0f131c51d6f",
+   "revision": "1392478163",
+   "article": "6dbd024aea419583d0ffb19a4703d55034704cef4ab30b7b76725545126e34b2",
+   "source": "54791a265eb3ab544eba54197286a203b4e366d2a2947760e8f2cf173df3c826",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1,670 miles",
+     "quote": "located at coordinates 48°52.6′S 123°23.6′W, about 2,688 kilometers from the nearest land&mdash;Ducie Island, part"
+    }
+   ]
+  },
+  "lf-oceans-0018": {
+   "text": "cf31c0f6f51150a63da0b86af6c58f6a1f795f16aa48a605c640b6bb8443a598",
+   "revision": "1390423244",
+   "article": "18c53c1bd50b7a7e8697961d43e6e7c0700b34bffe08432a3c514f83fe68e44c",
+   "source": "a59b97d88da328a7e5ca495ce14d329973bb70d0e21752c1b04c74423815c7d4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "90",
+     "quote": "it's truly a global landmark. About 90 percent of the mid-ocean ridge system"
+    }
+   ]
+  },
+  "lf-oceans-0019": {
+   "text": "ef1a50b7541bd54b22a7221e24a8e0730513e4caa15995ec8b0971e553a98410",
+   "revision": "1392624324",
+   "article": "6cee4353925021c5afd68a9f7088b3616f6aeffb203884649adc8a5541f69574",
+   "source": "f47bf5bee1bda8d76477830c1eb91af797450c33c73f4f42359b48b7d08475a8",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "15",
+     "quote": "use as drinking water. At least 15 percent of the ocean is covered"
+    }
+   ]
+  },
+  "lf-oceans-0020": {
+   "text": "9df8a5a28e6ab06012693115fcfe1d6ae80aa05eccbc020e08374fd8e93c1d90",
+   "revision": "1388439376",
+   "article": "95e5c220c26d2141c734031d971fe58886a1a5a85da13ed07bd4216d8c0fd1fb",
+   "source": "b32ea274619b6bc1e87d450105dbac0666720069235a634b3f832174a5a53989",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0021": {
+   "text": "5acbdd608486280d266f9c5f258b2f4dc8092ea71a2369ff2dec693467088147",
+   "revision": "1390661809",
+   "article": "1e4a49709c546c0dfa275586987d94b6e5f204b6a55b32f81257b08a33e045e5",
+   "source": "e304cb9ae64e8fed5e502e3f0f2e4add759fc0af25295a2223fce839c49a32ff",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0022": {
+   "text": "e02a8f74f2895961eac26895a1ceeb2a977ce8be4d03c1d75c3f797ae4543fcb",
+   "revision": "1390659013",
+   "article": "ba673a3d27e983400e1fb43501cf9b0abbac5f6d3704e4ab5c3ad54bab07b9d6",
+   "source": "5418f4d633f41c27c4e37ef5ca3ac3c4235a15519e24e100919c811f2a6a4fe8",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1,000",
+     "quote": "and sometimes float in legions of 1,000 or more! Resembling an 18th-century Portuguese"
+    },
+    {
+     "in": "six",
+     "quote": "or pink and rises up to six inches above the water line. Image"
+    }
+   ]
+  },
+  "lf-oceans-0023": {
+   "text": "b0cdf6e9bbe22b854852c689a52335159d688a62d82a28aca824e606fafd7011",
+   "revision": "1388219838",
+   "article": "13064874459dff80035e94d348160e078d945a0372fbf20b0999fb371e3a9f3b",
+   "source": "e458de4e54b983808f0a87c7889ee2e65b981a80a136ac6c19a8567c73edb169",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2007",
+     "quote": "a seabird die-offs off California in 2007 and in the Pacific Northwest in"
+    }
+   ]
+  },
+  "lf-oceans-0024": {
+   "text": "3173532453d0a678173ce61e8999662d27aa010003233056ee8a0c70f8500c25",
+   "revision": "1390222115",
+   "article": "339081ca0cede996df35400fd63738e1387d6693525389b5d764df0e31066725",
+   "source": "9c425bdaf5ec1e7b5248b565f736b477dab8a907cc627b7b7c6d1f5f1742a45f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "33",
+     "quote": "pushing down on you. For every 33 feet (10.06 meters) you go down,"
+    },
+    {
+     "in": "7,000",
+     "quote": "for giant squid at depths of 7,000 feet or more. Search Our Facts"
+    }
+   ]
+  },
+  "lf-oceans-0025": {
+   "text": "42b5a37b0e73ac53e63242c96435163087ba88d59a006d0473d0b60333e03f40",
+   "revision": "1390660295",
+   "article": "55da32180f245d75ca1ee67d627acb00439390c8841aac3cf09ff65d31dc93a6",
+   "source": "aee56a6e2d2ecfa9ee297148ef9891ba17397e0eafd6f6810d84adc019c6ce79",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0026": {
+   "text": "646f4ce7096160f6d22ffba55b8e64140761947108893859efbe8b4d01d00643",
+   "revision": "1391415276",
+   "article": "8ddba6e92a702cb54c584e52d0af8726c9257b690f0ce18fa994bbb4a8b13547",
+   "source": "c07c7944a2adbbd4e004673d0102081fb479c32dfbbc760b98ed03a3ef97015f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "30",
+     "quote": "with tidal ranges that average around 30 feet . Tidal highs and lows"
+    }
+   ]
+  },
+  "lf-oceans-0027": {
+   "text": "cf6ccbf89fbe6469f520689fbbc6a92a970ec5d9faf5c874022459388bee04bd",
+   "revision": "1391729617",
+   "article": "b8e153a72806040ff61e002671e8d24f3fd770e1e45d394b717890962ff85873",
+   "source": "4bb1ffe54c45ecc5f46fd50419c33ff066e23da4634e158d70f620b338af64a4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2",
+     "quote": "to emphasize a key word or two--> Water levels in the Great Lakes"
+    }
+   ]
+  },
+  "lf-oceans-0028": {
+   "text": "b461dd4f96d6d27e9b5bbdcf8034bc8c151584e7ba3f0e18cd1c1fa78a9ea539",
+   "revision": "1391860815",
+   "article": "35350b6763b9cb0371616c739e703c776c5f15a198182cb0a4ff9d716a167227",
+   "source": "2a169f668b32402ed5b4aa256ccdd7982d41af4d940423b3c6f55507fe66f05c",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "of the sun. Now consider these two cases: The Effect of a Full"
+    }
+   ]
+  },
+  "lf-oceans-0029": {
+   "text": "b92312dbf89efc7e141277ded20f1581265404751f0b03e637d0963c964aef5b",
+   "revision": "1379834468",
+   "article": "de4640ba0520a03fca4b282d900c71317b06b156bd3c96a64db02a0dcc674e0c",
+   "source": "519790a49c1dd2a5a8d72a883bcb9b90b9d269c84ddfdacb386a309e11c71e75",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0030": {
+   "text": "6b89e112482e70e96c7f9f1ffeb8eb2ade69368a68a20f5c55d45ff912d4f3f6",
+   "revision": "1390592716",
+   "article": "5c1c8d980d0b30752e720b3ab8e31d89a208fe1e0aed2fc624ead7a0d72d1e96",
+   "source": "32d31f07f055c2ab1e8f8ee7e689654fde1206063dde9dd6a54b74a8377504d1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2,000",
+     "quote": "inhabiting the dark ocean depths from 2,000-3,000 feet . If threatened, this defensive"
+    },
+    {
+     "in": "3,000",
+     "quote": "inhabiting the dark ocean depths from 2,000-3,000 feet . If threatened, this defensive"
+    }
+   ]
+  },
+  "lf-oceans-0031": {
+   "text": "d6dcecaa74218634ce2ceec504fb6b443ac09c27f5dbfde56bae2c9766ded9b9",
+   "revision": "1390643920",
+   "article": "f03e31ed91ca88b503a6de89f751764534c95966c21c7bfb871dac1e7645a9d1",
+   "source": "9e05097e4227641cb34358c26c3ca9eba8158f25f16a1274baff7e6ce908d9d1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "3",
+     "quote": "which is a waterproof tube about 3 feet long and 10 inches wide,"
+    },
+    {
+     "in": "four",
+     "quote": "extend out from the body as four pairs of cloth or vinyl &ldquo;arms&rdquo;"
+    }
+   ]
+  },
+  "lf-oceans-0032": {
+   "text": "8f265eed37682094640d88e6f39e576af0bb834a04e9a2be8f870094ed7aef81",
+   "revision": "1390424729",
+   "article": "32e16a1883fe44436f39ea1db5602390301fa8a1b7c418ec12079c3a6d9238a2",
+   "source": "51f3530bc8585b5101171685e843fc1de72e0a504a45fca01723c0ee82b7a988",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0033": {
+   "text": "e06d3da146c685f86d7821604219e77055afdb53b41d0b9ce4355b5736a8771f",
+   "revision": "1390424729",
+   "article": "32e16a1883fe44436f39ea1db5602390301fa8a1b7c418ec12079c3a6d9238a2",
+   "source": "7df84fced353897f0543e25f41e59ed2529ca56ea7ef68c65477ba3ce38484c9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "five",
+     "quote": "not present (Ross, 1995). There are five major ocean-wide gyres&mdash;the North Atlantic, South"
+    },
+    {
+     "in": "two",
+     "quote": "to emphasize a key word or two--> Currents Tutorial Global winds drag on"
+    },
+    {
+     "in": "two",
+     "quote": "to emphasize a key word or two--> Currents Tutorial Global winds drag on"
+    }
+   ]
+  },
+  "lf-oceans-0034": {
+   "text": "9d9f909b2a362339c08b0075a44b7c8a9712ecad739c6af77497f987276fe38f",
+   "revision": "1391060098",
+   "article": "e9124583d6f0293349cf383a0dfe68507f043e65c23753474fccb5011be69d63",
+   "source": "45e5918350dffc3d68e4c6fe9ec546cbe2ffe53e0200b5cd7bc24500ee639496",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0035": {
+   "text": "e690c8f62e63c01d184860d26ffac3f32062e05e6c5f4049919fc3ea2c0b27ef",
+   "revision": "1391263713",
+   "article": "dd4604b7398f38ad4dc7f12dc40b4829aa9edb7deacb8adab76b6f9bf7f00b5f",
+   "source": "1dbd8092dcdbebe32667c8ccc51f7f588d0b8731e0a08c3d70daba62aafb7ef6",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "seventy",
+     "quote": "shell. Coastal geologists have estimated that seventy percent of the beach is bits"
+    }
+   ]
+  },
+  "lf-oceans-0036": {
+   "text": "fa057b5818061c82643a3264422cace9eb14ef936ea1d8fdcb70a60afd78d37d",
+   "revision": "1391198868",
+   "article": "252d3b5cd992b0e28d69a65e18472f4517776b8a2b5cc1ce339883f12504641a",
+   "source": "fc4a7d1d92272413691fbb0957e1b78416efa53b0b27f842f906c6edc415b59a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "and La Ni&ntilde;a events occur every two to seven years, on average, but"
+    },
+    {
+     "in": "seven",
+     "quote": "Ni&ntilde;a events occur every two to seven years, on average, but they don’t"
+    }
+   ]
+  },
+  "lf-oceans-0037": {
+   "text": "21d47585da6df8d2e99c50e2382b8717ed3436d482a8c7cadf255001fd98ef08",
+   "revision": "1383203545",
+   "article": "27f63de040dde7eb8b05c9c8fdd6f176d7a78f97c8c23b821ccd2d7fd6ab6867",
+   "source": "01d190a41e6471d704c1ad1095462f5962a87c48c2f51a60508b5a5072cd26cc",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1870",
+     "quote": "to be Moved When completed in 1870, the Cape Hatteras lighthouse was located"
+    },
+    {
+     "in": "1,500",
+     "quote": "Hatteras lighthouse was located a safe 1,500 feet from the ocean. Even then,"
+    },
+    {
+     "in": "1970",
+     "quote": "it on the sound side. By 1970, this process, which has caused the"
+    },
+    {
+     "in": "120",
+     "quote": "10,000 years, left the lighthouse just 120 feet from the ocean’s edge and"
+    },
+    {
+     "in": "1999",
+     "quote": "the new site. NPS Photo In 1999, the Cape Hatteras Light Station, which"
+    },
+    {
+     "in": "6",
+     "quote": "and the system lifted again to 6 feet. At this point it was"
+    },
+    {
+     "in": "5",
+     "quote": "the track pulled the frame forward 5 feet at a time. The lighthouse"
+    },
+    {
+     "in": "2,900",
+     "quote": "moved along to its new location 2,900 feet to the southwest on steel"
+    }
+   ]
+  },
+  "lf-oceans-0038": {
+   "text": "c01f69281aa65993423be372fb9e7b6647de83da4eabfdd09631ade20a53976a",
+   "revision": "1383203545",
+   "article": "27f63de040dde7eb8b05c9c8fdd6f176d7a78f97c8c23b821ccd2d7fd6ab6867",
+   "source": "01d190a41e6471d704c1ad1095462f5962a87c48c2f51a60508b5a5072cd26cc",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "hundred",
+     "quote": "the indomitable ocean waves for another 100 years. Cape Hatteras Lighthouse viewed from"
+    }
+   ]
+  },
+  "lf-oceans-0039": {
+   "text": "810309625b4d54797ad51032a6aae35420f7233c0eb90f3aa8712d65d70401f6",
+   "revision": "1392536729",
+   "article": "97a18151ace4b2a03c88fcce2b5ea0ecf9edaf62a1126d014b452f891446e090",
+   "source": "3b2f920b53fe004cd53161994aedccd1af8c587878745f04d2670950a538ed98",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2017",
+     "quote": "the Musicians Seamounts) On September 8, 2017, this bright-red sea toad or coffinfish"
+    },
+    {
+     "in": "two",
+     "quote": "a mystery for now. There are two genera in the Chaunacidae family. Chaunax"
+    }
+   ]
+  },
+  "lf-oceans-0040": {
+   "text": "bdac58903f20bd6638be6f5cc9bb5a4a594040c1dc0286f461d553fd51abc495",
+   "revision": "1385990132",
+   "article": "f9f772347e1ec8a43cb39b8f6e115dff8dfbab589eb8b88958806ebac3b550e3",
+   "source": "0beca560fa067e383cb692c196fdc8c3a49f8d93ff1cc756eb5128bbefa3a1b7",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1853",
+     "quote": "the shores of Anacapa Island in 1853. The Winfield Scott was owned by"
+    }
+   ]
+  },
+  "lf-oceans-0041": {
+   "text": "33aaa7291adc4f9eb3219298a939e3f1abaa4e1927ac94347570c6121c1de628",
+   "revision": "1389723712",
+   "article": "7528a81bd3bc27ec3fbe3bc66a0487516bab52800d557f419fefeff942448409",
+   "source": "1c0f125e7a161f1dcc4c0c7c0540fa47645da0788ea697e283c4b5b58bdb7c01",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1865",
+     "quote": "capital of Raleigh on April 13, 1865. There Union troops found the Fresnel"
+    },
+    {
+     "in": "1867",
+     "quote": "order Fresnel lens on March 18, 1867. The lens was probably reinstalled by"
+    }
+   ]
+  },
+  "lf-oceans-0042": {
+   "text": "9ff68e35abbcdedb1271a3d6437fd84b8a217aed3f18eb37e5301ced43b2ae71",
+   "revision": "1390646691",
+   "article": "8b9a47466517ef2f71eab1966cb2b19e16d0a205935c4bdec868694b5fd626d9",
+   "source": "acd3ce9ba0a4ed86b8950dd80618b4b7d998e78fcdd01fa146663188740297ce",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "kept a continuous lookout. At night, two men from each station walked the"
+    }
+   ]
+  },
+  "lf-oceans-0043": {
+   "text": "cf79a9a4fb22b7146f8b6bc8356249f27fa8223ac581b2e2d373f386ad009cb8",
+   "revision": "1390646691",
+   "article": "8b9a47466517ef2f71eab1966cb2b19e16d0a205935c4bdec868694b5fd626d9",
+   "source": "acd3ce9ba0a4ed86b8950dd80618b4b7d998e78fcdd01fa146663188740297ce",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0044": {
+   "text": "a548ea9bdce0d58f08118c0dd5f6d127a108ceda033bb6788aa675a642026eeb",
+   "revision": "1368563007",
+   "article": "997f114de98ca28c61e452cfd7fe34fb3ef9b593a66ad88f38e3876f81e80bf5",
+   "source": "48c72d0747c7f505eae522da35a939fe985f69d0bce4788ca374b4f5a68e6e32",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1877",
+     "quote": "bill implied. The deficiencies of the 1877-78 season were the same ones that"
+    },
+    {
+     "in": "1878",
+     "quote": "transfer of the Life-Saving Service in 1878 from the Treasury Department to the"
+    },
+    {
+     "in": "1915",
+     "quote": "sea and storm. Between 1871 and 1915, when the Life-Saving Service reioined the"
+    },
+    {
+     "in": "two",
+     "quote": "was defeated by a margin of two to one. 77 The bill that"
+    }
+   ]
+  },
+  "lf-oceans-0045": {
+   "text": "712cf816d976c303e331434eeb8cb2016547a4bc1f48ff8c3bc6fee1a85f8f3a",
+   "revision": "1384377430",
+   "article": "84dd6b0c2e00d7bdf0894674ec2257d29c991b13d7a1d5bff8bda1eb197fe734",
+   "source": "d55ac46a1065c282dcf8cc221e5bcab8900fa42df6686935ba81fc1856f56a20",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "18",
+     "quote": "Station was ready, and on January 18, 1903, Marconi staged another world's first"
+    },
+    {
+     "in": "1903",
+     "quote": "was ready, and on January 18, 1903, Marconi staged another world's first (and"
+    }
+   ]
+  },
+  "lf-oceans-0046": {
+   "text": "07862ca12acce732cb5f0d580c525a13b8c171cba2e76dc2a3f898179f80fe92",
+   "revision": "1390972616",
+   "article": "5206f6ba1e47eb1fe1270d381540935844eafcabea24fe9f88da7bceb62b62bd",
+   "source": "0b5407113aae4396e48261f8c42a7d429011804297a979e3879a9b9ca425a10a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0047": {
+   "text": "59a2ffaed79ece74dc4320e529ec28b7f156aa2df4002c7090c4bccf8e369e62",
+   "revision": "1391214141",
+   "article": "52c8d932c9ea7911f0a6ecba1ca7ff65ffc85e320779bf1f4c42eb2f9a2300f7",
+   "source": "9e81377fc00688ccda2ba2f89e2e3983250ee46fe3cc2463db8a20352c6a1492",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0048": {
+   "text": "7073a142ea9dd64685f5a02c7fdddd48935fedc903a9a12ced2e2ce7eea235c7",
+   "revision": "1390458797",
+   "article": "5b4c6c25f4b9d455d29297ad2ef43b503296f4c5af5c444f881c970bff734c73",
+   "source": "4c06473bf502213846e38b4a5aa95f65d4d8a6aac44425e41aa4f9cf72aa1c04",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "250 million",
+     "quote": "to exist. NPS Photo 280 to 250 million years ago During this era, the"
+    }
+   ]
+  },
+  "lf-oceans-0049": {
+   "text": "e7429ddcb0cc8333fc6a8234366867325bdf2cdace5402b7ccc27c1ae37a34e6",
+   "revision": "1391686706",
+   "article": "c6e10b9ceaef3dc8067e9f868c1fe0c4a616b3857fbcb93fd027cdb74694b610",
+   "source": "3d2ad4e4ab3607125df388d19d848e6c5383ab86684f73bcf570d0251648b145",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0050": {
+   "text": "ecb3fcb0c3b49e864967d1f8538bda286e1fbd995ebf4f75e247fc115a5be06a",
+   "revision": "1390972616",
+   "article": "5206f6ba1e47eb1fe1270d381540935844eafcabea24fe9f88da7bceb62b62bd",
+   "source": "d8b7786bd4e79f068cc7e0814c65c645f264ead0c4929146fce9d211b8a825df",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "50",
+     "quote": "single oyster can filter up to 50 gallons of water per day, removing"
+    }
+   ]
+  }
+ }
+}
