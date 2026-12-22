@@ -279,6 +279,7 @@ console.log("B. The hands on the practice page");
       return {
         open: d.open, title: d.querySelector("h2").textContent, text: d.querySelector("ul").textContent, focus: document.activeElement.textContent.trim(),
         filled: [...d.querySelectorAll('[data-key-card="new"] text')].map((t) => t.textContent).join(""), home: [...d.querySelectorAll('[data-key-card="home"] text')].map((t) => t.textContent).join(" "), bumps: d.querySelectorAll(".key-card__bump").length,
+        labels: kb ? [...kb.querySelectorAll(".live-kb__key--char .live-kb__lbl")].filter((t) => getComputedStyle(t).opacity !== "0").map((t) => t.textContent).join("") : "", caps: kb ? kb.querySelectorAll(".live-kb__key--char").length : 0, ridges: kb ? kb.querySelectorAll(".live-kb__bump").length : 0,
         small: [...d.querySelectorAll("button")].filter((b) => r(b).width < 43.5 || r(b).height < 43.5).length, whole: d.scrollHeight <= d.clientHeight + 1 && r(d).top >= 0 && r(d).bottom <= innerHeight + 1 && d.scrollWidth <= d.clientWidth,
         worst: Math.round(worst * 10) / 10, kb: !!kb && !kb.hidden, sideways: document.documentElement.scrollWidth - innerWidth,
       };
@@ -288,7 +289,7 @@ console.log("B. The hands on the practice page");
     chk(k.open && k.title === "Where your hands go" && /home keys/.test(k.text) && /bumps/.test(k.text) && /thumbs over Space/.test(k.text) && /Press it with your left index finger/.test(k.text), `${at}: Lesson 1 opens on the home position, the bumps, the thumbs and the finger for F`, JSON.stringify([k.title, k.text]));
     chk(k.filled === "F" && k.home === "A S D J K L ; Space" && k.bumps === 2, `${at}: its keyboard fills F, outlines the home keys and Space, and draws both bumps`, JSON.stringify([k.filled, k.home, k.bumps]));
     chk(k.focus === "Start" && !k.small && k.whole && k.worst >= 4.5 && k.sideways <= 0, `${at}: Start has focus, each button is 44 px, nothing is cut, and every key reads at 4.5 to 1`, JSON.stringify(k));
-    chk(k.kb, `${at}: and the on-screen keyboard is under the text`);
+    chk(k.kb && k.labels === "f" && k.caps > 30 && k.ridges === 2, `${at}: and the on-screen keyboard is under the text, every cap drawn, F alone labeled, the bumps on F and J`, JSON.stringify([k.labels, k.caps, k.ridges]));
     /* A letter closes it and counts. */
     await q.keyboard.type("f f", { delay: 90 });
     const typed = await q.evaluate(() => ({ card: !!document.getElementById("tt-key-card"), cursor: window.__tt.cursor, state: document.getElementById("tt-stage").dataset.state }));
@@ -297,6 +298,7 @@ console.log("B. The hands on the practice page");
     await openLesson(4);
     k = await seen();
     chk(k.title === "New keys: E and I" && k.filled === "EI" && /left middle finger/.test(k.text) && /right middle finger/.test(k.text) && !/bumps/.test(k.text), `${at}: a later lesson names its new keys and their fingers alone`, JSON.stringify([k.title, k.text, k.filled]));
+    chk([...k.labels].sort().join("") === ";adefghijkls", `${at}: and its keyboard labels those and the keys taught before them`, k.labels);
     await q.keyboard.press("Enter");
     await q.waitForTimeout(400);
     chk(await q.evaluate(() => !document.getElementById("tt-key-card") && document.activeElement.id === "tt-input"), `${at}: Enter presses Start, and the text has the keyboard`);

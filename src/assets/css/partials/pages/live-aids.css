@@ -145,6 +145,8 @@
    reduced, by the device or by Keep the keyboard still. It is shown at
    most once in two seconds (the flash guard). */
 .live-kb__key[data-fade="blank"] .live-kb__lbl{opacity:0}
+/* In a lesson, a key not taught yet: its cap, and no legend. */
+.live-kb__key[data-untaught] .live-kb__lbl,.live-kb__key[data-untaught] .live-kb__shifted{opacity:0}
 .live-kb{transition:opacity .15s ease}
 .live-kb[data-veil="hidden"]{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease, visibility 0s linear .3s}
 @media (prefers-reduced-motion: reduce){

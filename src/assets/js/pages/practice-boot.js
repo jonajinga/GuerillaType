@@ -77,7 +77,7 @@ import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, ke
 import { weakestKeys } from "../engine/weak-keys.js";
 import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardEffects, setKeyboardHeat, setKeyboardAlive } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardTaught, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardEffects, setKeyboardHeat, setKeyboardAlive } from "../viz/live-keyboard.js";
 import { resolveBuild, buildLook, keepsPlain } from "../keyboards/build.js";
 import { wornFor } from "../keyboards/parts.js";
 import { blankLetters, heatLetters } from "../viz/key-fade.js";
@@ -4322,6 +4322,7 @@ function startEngine(target) {
        same numbers the key map in Stats reads (viz/key-fade.js). The
        hidden board waits for the run's first key. */
     setKeyboardFade(look.labels === "fading" ? blankLetters(freshProfile || profile, drawnLayout(prefs, runLayout())) : null);
+    setKeyboardTaught(taughtKeys(prefs));
     setKeyboardHidden(prefs.keyboardHidden === true);
     /* The keyboard on the desk, as colors (release 306; keyboards/skin.js):
        the kept skin at once, or worked out and put on when its code has
@@ -8506,6 +8507,7 @@ function cycleStep() {
     setKeyboardBuild(resolveBuild(pr, undefined, wornNow));
     setKeyboardSize(pr.keyboardSize);
     setKeyboardFade(keyboardLook(pr).labels === "fading" ? blankLetters(getActive() || profile, drawnLayout(pr, next)) : null);
+    setKeyboardTaught(taughtKeys(pr));
     showLiveKeyboard(true);
   }
   if (handGuideShown()) {
@@ -8688,6 +8690,13 @@ function writeFirstTest() {
    a lesson not passed yet, once a visit, where the hand guide shows, and
    never over a run that has begun. Its code is asked for only then. */
 const cardsShown = new Set();
+/* The keys a lesson's own keyboard labels: those taught so far. Null, for
+   every label, with On-screen keyboard on, where the person has asked for
+   the whole of it, and on a layout the course does not type. */
+function taughtKeys(prefs) {
+  const lesson = state.mode === "lesson" && !prefs.showVirtualKeyboard ? state._lesson : null;
+  return lesson && lesson.tk && Letters.courseTypes(state.layout) ? lesson.tk : null;
+}
 function offerKeyCard(typingKb) {
   const lesson = state.mode === "lesson" ? state._lesson : null;
   const id = state.lessonId;

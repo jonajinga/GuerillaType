@@ -914,7 +914,9 @@ for (const l of LESSONS) l.pass = passRule(l.id);
    asked for before, in the lessons that teach the keys (the hand guide's
    stages). The practice page shows a card for them before the lesson
    (assets/js/viz/key-card.js). Worked out here from the texts and the key
-   sets, so a lesson moved or changed takes its keys with it. */
+   sets, so a lesson moved or changed takes its keys with it.
+   tk: every key taught up to and with this lesson, which are the keys the
+   lesson's keyboard labels (viz/live-keyboard.js, setKeyboardTaught). */
 const BY_ID = new Map(LESSONS.map((l) => [l.id, l])), KNOWN = new Set();
 for (const id of ORDER) {
   const l = BY_ID.get(id);
@@ -922,6 +924,7 @@ for (const id of ORDER) {
   const fresh = [...uses].filter((c) => !KNOWN.has(c));
   for (const c of fresh) KNOWN.add(c);
   if (fresh.length && handGuideLesson(id)) l.nk = fresh.join("");
+  if (handGuideLesson(id)) l.tk = [...KNOWN].join("");
 }
 
 export default LESSONS;

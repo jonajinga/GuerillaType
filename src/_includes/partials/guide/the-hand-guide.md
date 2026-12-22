@@ -21,7 +21,7 @@ By default it shows in the lessons that teach where the keys are:
 
 {% for s in lessonStages %}{% if s.chip in ["home", "rows", "key", "alphabet", "digit", "reach"] %}- Stage {{ s.num }}, {{ s.name }}
 {% endif %}{% endfor %}
-Later lessons are about words and speed, and the guide stays out of the way. In these lessons the [on-screen keyboard](/guide/on-screen-keyboard/) shows above the hands, so you can see where each key is. In any other test the hands show with or without it.
+Later lessons are about words and speed, and the guide stays out of the way. In these lessons the [on-screen keyboard](/guide/on-screen-keyboard/) shows above the hands, so you can see where each key is. It labels the keys the lessons have taught so far, and the rest are blank; turn on **On-screen keyboard** in Settings to see every label. In any other test the hands show with or without it.
 
 ### The card before a new key
 
