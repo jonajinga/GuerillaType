@@ -399,8 +399,10 @@ const redirects = readFileSync(resolve("src/_redirects"), "utf8");
 chk(pagesFile.ids.length === 199, "199 quotes had a page of their own", String(pagesFile.ids.length));
 const lost = pagesFile.ids.filter((id) => !a.some((q) => q.id === id) && !gone.has(id));
 chk(lost.length === 0, "every one is still on the site, by the same id", lost.slice(0, 3).join(", "));
-const unsent = pagesFile.ids.filter((id) => !redirects.includes(`\n/quotes/${id} /read/?quote=${id} 301\n`) || !redirects.includes(`\n/quotes/${id}/ /read/?quote=${id} 301\n`));
-chk(unsent.length === 0, "each old page, with and without its slash, is sent to the quote in the reader (301)", unsent.slice(0, 3).join(", "));
+/* One taken off the site since goes to the quotes list instead
+   (check-item-pages holds that). */
+const unsent = pagesFile.ids.filter((id) => !gone.has(id)).filter((id) => !redirects.includes(`\n/quotes/${id} /read/?quote=${id} 301\n`) || !redirects.includes(`\n/quotes/${id}/ /read/?quote=${id} 301\n`));
+chk(unsent.length === 0, "each old page of a quote still here, with and without its slash, is sent to the quote in the reader (301)", unsent.slice(0, 3).join(", "));
 const newSent = a.filter((q) => !older.has(q.id) && redirects.includes(`/quotes/${q.id}`));
 chk(newSent.length === 0, "no quote added since has a rule of its own: it never had a page", newSent.slice(0, 3).map((q) => q.id).join(", "));
 

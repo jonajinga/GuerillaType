@@ -6092,7 +6092,7 @@ function scriptLine() {
   if (!script || script === "Latn" || script === (LAYOUT_LANG[state.layout || "qwerty"] || LAYOUT_LANG.qwerty).script) return "";
   let name = "";
   try { name = new Intl.DisplayNames(["en"], { type: "language" }).of(lang); } catch {}
-  return name && name !== lang ? `These words need a keyboard set to ${name}.` : "";
+  return name && name !== lang ? `Keyboard needed: ${name}.` : "";
 }
 function renderCaption() {
   const cap = document.getElementById("tt-caption");
