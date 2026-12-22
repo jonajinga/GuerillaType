@@ -504,11 +504,12 @@ export const STATES = [
     } },
   /* Share this test (release 45): the share sheet, for the test as it
      is set up, at the end of the ways to share a run. The sheet turns to
-     the test in place, so it is two levels down, as it was in the menu. */
+     the test in place and folds the run's ways away, which is the one it
+     closes, so it is two levels down, as it was in the menu. */
   { slug: "open-share-test", name: "Share this test's sheet", url: TEN_WORDS, builds: BOTH, test: true, scope: "#share-sheet",
     at: {
-      390: { depth: 2, steps: [{ run: true }, ...cardShare, { press: "#tt-share-test", opens: "#share-sheet[open][data-flow='page']" }] },
-      1440: { depth: 2, steps: [{ run: true }, ...cardShare, { press: "#tt-share-test", opens: "#share-sheet[open][data-flow='page']" }] },
+      390: { depth: 2, steps: [{ run: true }, ...cardShare, { press: "#tt-share-test", opens: "#share-sheet[open][data-flow='page']", closes: 1 }] },
+      1440: { depth: 2, steps: [{ run: true }, ...cardShare, { press: "#tt-share-test", opens: "#share-sheet[open][data-flow='page']", closes: 1 }] },
     } },
   { slug: "open-settings", name: "Settings, opened over the page", url: "/practice/", builds: BOTH, test: true, scope: "#gt-panel",
     at: {
