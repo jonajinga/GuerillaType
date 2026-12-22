@@ -118,7 +118,7 @@ try { if (sessionStorage.getItem("tt:settings-changed-only") === "1") document.d
   if (!slash.off()) { k.hidden = false; f.setAttribute("aria-keyshortcuts", "/"); }
   addEventListener("keydown", function (e) {
     var s = window.openSearch;
-    if (!slash(e) || (s && s.asked && s.asked())) return;
+    if (!f.isConnected || !slash(e) || (s && s.asked && s.asked())) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     f.focus();
