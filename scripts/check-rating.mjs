@@ -309,6 +309,7 @@ const FACT_PINS = {
   "flight-1": ["lf-flight-0001", "lf-flight-0050", "934f40f39e6b3bd882a9bd457f3d74642a2d6ddfbdb01fc80e088a6bb22123ad"],
   "animals-1": ["lf-animals-0001", "lf-animals-0050", "2d991e5f208671780103e279660c11feec63d51510fc44ea665807b4a458b878"],
   "history-1": ["lf-history-0001", "lf-history-0050", "84c94c8bc9107c9292d877a952aae2c77161575dc5588f042b7e8a9fffcafbde"],
+  "oceans-1": ["lf-oceans-0001", "lf-oceans-0050", "9166a5fe58941249fe6379dad7efbc5a756f74c96ebc59539b87d6426eef75fa"],
 };
 chk(FACT_BATCHES.map(([b]) => b).join() === Object.keys(ALL_FACTS).join() && FACT_BATCHES.map(([b]) => b).join() === Object.keys(FACT_PINS).join(), "every rated batch is listed (batches.js), loaded (all.js) and pinned here");
 for (const [batch] of FACT_BATCHES) {
