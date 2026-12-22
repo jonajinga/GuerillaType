@@ -154,6 +154,7 @@ export default {
         }
         return "ok";
       },
+      want: () => text[cursor] || null,
       afterKey() { api.nextKey(cursor < N ? text[cursor] : null); },
       paintLine(buf, bad) { document.getElementById("gx-line").toggleAttribute("data-bad", bad); },
       enter() { return "handled"; },

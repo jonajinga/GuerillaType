@@ -113,6 +113,11 @@ const toWind = (g) => { let k = 0; while (!g.s.wind && k++ < 5000) { g.b.step(10
   chk(g.s.over === "won" && !g.s.lost.length, "C. it is always won, and no heart is lost");
 }
 {
+  const g = start("typo"); g.word();
+  const part = g.b.score(); g.run(60000);
+  chk(g.s.over === "lost" && part > 0 && g.b.score() >= part, "B. a round that is lost keeps the points of the boss still standing", `${part}, then ${g.b.score()}`);
+}
+{
   const orders = Array.from({ length: 60 }, (_, i) => bossOrder(mulberry(i + 1), true));
   chk(orders.every((o) => o[4] === 4 && [...o].sort().join() === "0,1,2,3,4") && new Set(orders.map(String)).size > 10 && bossOrder(Math.random, false).join() === "0,1,2,3,4", "D. The Deadline is always last; the rest shuffle after a first win");
 }

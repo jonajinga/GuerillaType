@@ -41,6 +41,10 @@
    gives its game api.sound(id). The switch on the start screen and in the
    pause menu is the Settings switch, Game sounds.
 
+   PACE (games/pace.js, whose top says how a game uses it). A mode marked
+   `pace` in the data has a stepper on the start screen. The round reads
+   api.pace and api.weight, and a win keeps topPace and offers the next.
+
    THE BOARDS (plans/boards.md, "Game boards"). In a build with accounts,
    a signed-in person's round asks for a ticket from the account service
    as it begins (lb/game-post.js), and the shell keeps a log of the
@@ -59,6 +63,8 @@ import { gameField, GAME_FIELDS } from "../engine/missions.js";
 import { plainKey } from "../engine/plain-keys.js";
 import { setSoundPrefs, soundPrefsOf, getSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { gamePlayer, GAME_VOLUME } from "./sounds.js";
+import { PACE, clampPace, nextPace, paceOf, paceWeight, topPaceOf } from "./pace.js";
+import { tipFor, strip } from "./end-lines.js";
 import { writePreference } from "../util/pref-write.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey } from "../engine/virtual-keyboard.js";
 import { getActive, updateActive } from "../profiles.js";
@@ -127,7 +133,7 @@ export function runGame(game) {
     pauseMenu: $("gx-pause-menu"), resumeBtn: $("gx-resume"), restartBtn: $("gx-restart"), quitBtn: $("gx-quit"),
     count: $("gx-count"), live: $("gx-live"), hint: $("gx-hint"),
     endTitle: $("gx-end-title"), endScore: $("gx-end-score"), endStats: $("gx-end-stats"), endBest: $("gx-end-best"),
-    endNote: $("gx-end-note"), endAch: $("gx-end-ach"), endQuiet: $("gx-end-quiet"), endCard: $("gx-end-card"), againBtn: $("gx-again"), changeBtn: $("gx-change"),
+    endNote: $("gx-end-note"), endAch: $("gx-end-ach"), endQuiet: $("gx-end-quiet"), endCard: $("gx-end-card"), againBtn: $("gx-again"), changeBtn: $("gx-change"), nextBtn: $("gx-next"), endTip: $("gx-end-tip"), endStrip: $("gx-end-strip"),
   };
   const profile = getActive() || {};
   const prefs = profile.preferences || {};
@@ -191,10 +197,39 @@ export function runGame(game) {
       if (slot && slot.innerHTML !== html) slot.innerHTML = html;
     });
     const block = game.modeBlocked && game.modeBlocked(mode, { readBest });
+    paintPace();
     el.modeLine.textContent = block || "";
     el.modeLine.hidden = !block;
     el.startBtn.disabled = !!block;
   }
+  /* ---- the pace ----
+     A range input under the number, so it is one control for the keyboard
+     and a screen reader; the two ends are larger places to press. */
+  const paceBox = $("gx-pace"), paceIn = $("gx-pace-in"), paceOut = $("gx-pace-out"), paceTop = $("gx-pace-top");
+  const hasPace = (id) => modeOf(id).pace === true;
+  function setPace(n) {
+    const v = clampPace(n), key = keyOf(mode);
+    const kept = ((getActive() || {}).preferences || {}).gamePace;
+    writePreference("gamePace", { ...(kept && typeof kept === "object" ? kept : {}), [key]: v }, { quiet: true });
+    paintPace();
+  }
+  function paintPace() {
+    if (!paceBox) return;
+    paceBox.hidden = !hasPace(mode);
+    if (paceBox.hidden) return;
+    const p = getActive(), v = paceOf(p, keyOf(mode)), top = topPaceOf(p, keyOf(mode));
+    paceIn.value = String(v);
+    paceIn.setAttribute("aria-valuetext", ruleText(v, UNIT));
+    paceOut.textContent = ruleText(v, UNIT);
+    paceTop.textContent = top ? `Highest won: ${ruleText(top, UNIT)}` : "";
+    paceTop.hidden = !top;
+    paceBox.querySelectorAll("[data-gx-pace-step]").forEach((b) => b.toggleAttribute("data-end", Number(b.dataset.gxPaceStep) < 0 ? v <= PACE.min : v >= PACE.max));
+  }
+  if (paceBox) {
+    paceIn.addEventListener("input", () => setPace(paceIn.value));
+    paceBox.querySelectorAll("[data-gx-pace-step]").forEach((b) => b.addEventListener("click", () => setPace(Number(paceIn.value) + Number(b.dataset.gxPaceStep) * PACE.step)));
+  }
+
   el.modes.forEach((b) => b.addEventListener("click", () => {
     mode = b.dataset.gxMode;
     paintModes();
@@ -264,6 +299,11 @@ export function runGame(game) {
     get buffer() { return buffer; },
     unit: UNIT,
     hud,
+    /* The round's pace in wpm, or null, and what a point is worth at it. */
+    pace: null,
+    weight: 1,
+    /* A life, a heart or a word lost: the strip marks it, the tip counts it. */
+    lost(text) { if (tally) tally.lost.push({ t: gameMs, text: text || "" }); },
     sound: (id, how) => sounds.play(id, how),
     say,
     setBuffer(s) { buffer = s; bad = false; paintLine(); },
@@ -402,11 +442,14 @@ export function runGame(game) {
        which stands still while the game is paused. */
     if (clock) clock.key(gameMs);
     sounds.key();
+    /* The key the round wanted, where it can say, for the tip. */
+    const want = round.want ? round.want(buffer) : null;
     const res = round.key(ch, buffer);
     logEvent(ch, res === "bad" ? "x" : res === "ignore" || !res ? "-" : "r");
     if (res === "ignore" || !res) return;
     if (res === "bad") {
       tally.wrong++;
+      if (want) tally.missed[want] = (tally.missed[want] || 0) + 1;
       bad = true;
       playMistake();
       /* The person's own error sound, where they chose one, is enough. */
@@ -415,6 +458,7 @@ export function runGame(game) {
       return;
     }
     tally.right++;
+    tally.rights.push(gameMs);
     if (!buffer) tally.burstAt = gameMs;
     playKey();
     bad = false;
@@ -561,7 +605,9 @@ export function runGame(game) {
     el.arena.querySelector(".gx-hud__mode").textContent = modeOf(mode).label;
     el.hudBest.textContent = readBest(mode).score ? (game.formatScore ? game.formatScore(readBest(mode).score, UNIT) : readBest(mode).score.toLocaleString()) : "None yet";
     buffer = ""; bad = false;
-    tally = { right: 0, wrong: 0, typedChars: 0, typingMs: 0, burstAt: 0, bestStreak: 0, events: {} };
+    tally = { right: 0, wrong: 0, typedChars: 0, typingMs: 0, burstAt: 0, bestStreak: 0, events: {}, rights: [], lost: [], missed: {} };
+    api.pace = hasPace(mode) ? paceOf(getActive(), keyOf(mode)) : null;
+    api.weight = paceWeight(api.pace);
     /* The round's active time (release 311; engine/active-time.js). */
     clock = activeClock();
     gameMs = 0;
@@ -684,6 +730,24 @@ export function runGame(game) {
     begin();
   }
 
+  /* What to try next, and the round drawn: the speed in each part of it,
+     and a mark where something was lost. */
+  function paintLook(sum) {
+    const tip = sum.tip != null ? String(sum.tip) : tipFor({ ...tally, won: !!sum.won });
+    el.endTip.textContent = tip;
+    el.endTip.hidden = !tip;
+    const s = strip({ rights: tally.rights, lost: tally.lost, ms: gameMs });
+    el.endStrip.hidden = !s;
+    if (!s) return;
+    const n = s.marks.length;
+    $("gx-strip-bars").innerHTML = s.bars.map((b) => `<span class="gx-strip__bar" style="--h:${(s.top ? b.wpm / s.top : 0).toFixed(3)}" title="${esc(`${Math.round(b.from / 1000)} to ${Math.round(b.to / 1000)} s: ${speedText(b.wpm, UNIT)}`)}"></span>`).join("")
+      + s.marks.map((x) => `<span class="gx-strip__mark" style="--x:${x.toFixed(4)}"></span>`).join("");
+    $("gx-strip-bars").setAttribute("aria-label", `Your speed through the round, ${speedText(Math.min(...s.bars.map((b) => b.wpm)), UNIT)} at the slowest and ${speedText(s.top, UNIT)} at the fastest.${n ? ` ${n} lost.` : ""}`);
+    $("gx-strip-top").textContent = `Fastest ${speedText(s.top, UNIT)}`;
+    $("gx-strip-lost").hidden = !n;
+    $("gx-strip-lost").lastElementChild.textContent = `${n} lost`;
+  }
+
   async function finish(outcome) {
     cancelAnimationFrame(raf); raf = 0;
     clearTimeout(countTimer);
@@ -750,6 +814,8 @@ export function runGame(game) {
           if (tally.bestStreak > (m.bestStreak || 0)) m.bestStreak = tally.bestStreak;
           m.bestCount = Math.max(Number(m.bestCount) || 0, sum.count || 0);
           if (sum.won) m.wins = (m.wins || 0) + 1;
+          /* The highest pace won (games/pace.js), beside the best. */
+          if (sum.won && api.pace) m.topPace = Math.max(Number(m.topPace) || 0, api.pace);
           /* The best accuracy of a kept round, for Stats (stats/games-view.js). */
           if (keys) m.bestAcc = Math.max(Number(m.bestAcc) || 0, acc);
           m.rounds = (m.rounds || 0) + 1;
@@ -807,6 +873,12 @@ export function runGame(game) {
     ];
     /* A round won says so in the good color (December 12, 2026). */
     el.endStats.innerHTML = rows.map(([k, v]) => `<div class="gx-end__stat${k === "Result" && v === "Won" ? " gx-end__stat--won" : ""}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+    /* A win at a pace offers the next, beside Play again. */
+    const next = sum.won && api.pace ? nextPace(api.pace) : null;
+    el.nextBtn.hidden = !next;
+    if (next) { el.nextBtn.dataset.pace = String(next); el.nextBtn.textContent = `Try ${ruleText(next, UNIT)}`; }
+    if (api.pace) el.endStats.insertAdjacentHTML("beforeend", `<div class="gx-end__stat"><dt>Pace</dt><dd>${esc(ruleText(api.pace, UNIT))}</dd></div>`);
+    paintLook(sum);
     /* A game may add a table of its round (Typing Golf's scorecard):
        { caption, head, rows, foot }, text only. */
     if (el.endCard) {
@@ -941,6 +1013,7 @@ export function runGame(game) {
   el.restartBtn.addEventListener("click", restart);
   el.quitBtn.addEventListener("click", quit);
   el.againBtn.addEventListener("click", () => begin());
+  el.nextBtn.addEventListener("click", () => { setPace(el.nextBtn.dataset.pace); begin(); });
   el.changeBtn.addEventListener("click", () => {
     el.end.hidden = true;
     el.start.hidden = false;
@@ -961,7 +1034,7 @@ export function runGame(game) {
     get mode() { return mode; },
     snapshot() {
       return {
-        game: game.id, mode, state, gameMs, buffer, bad,
+        game: game.id, mode, state, gameMs, buffer, bad, pace: api.pace, weight: api.weight, lostAt: tally ? tally.lost.length : 0,
         right: tally ? tally.right : 0, wrong: tally ? tally.wrong : 0,
         ...(round && round.snapshot ? round.snapshot() : {}),
       };

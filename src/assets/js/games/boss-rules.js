@@ -30,8 +30,9 @@
    and not time: a counter must be typed without a wrong key, or it does
    nothing. */
 
+import { keyMs, paceWeight } from "./pace.js";
+
 export const HEARTS = 3;
-export const PACE_MIN = 15, PACE_MAX = 130, PACE_STEP = 5;
 export const COMBO_MOST = 10;
 export const COUNTER = 3;            // a counter's hit, in ordinary hits
 export const STAGGER = 1.5;          // a hit on a staggered boss
@@ -45,8 +46,7 @@ export const CAPS_EVERY = 6;         // The Stuck Shift: every sixth word all ca
 export const CALM_WORDS = 3;         // One at a time: words between wind-ups
 export const PAR_MS = 180000;        // a win quicker than this scores for it
 
-/* What a key takes, and what seeing something new takes, at a pace. */
-export const keyMs = (pace) => 12000 / pace;
+/* What seeing something new takes, at a pace; pace.js has what a key takes. */
 export const seeMs = (pace) => 800 * Math.pow(20 / pace, 0.48);
 
 /* `health` is in letters typed at pace 50, `rest` the ms from one
@@ -90,8 +90,6 @@ export const mult = (combo) => 1 + Math.min(combo, COMBO_MOST) / 10;
    effort is a word's: its keys, and the moment to take the word in. */
 const wordMs = (pace) => 5 * keyMs(pace) + Math.max(keyMs(pace), seeMs(pace) * 0.6);
 export const letterWorth = (pace) => wordMs(pace) / wordMs(50);
-/* A harder pace pays in proportion. */
-export const paceWeight = (pace) => pace / 50;
 
 /* The five in their order; after a first win, shuffled, with The
    Deadline always last. */
@@ -355,7 +353,7 @@ export function makeBattle({ raid = null, pace, rand, word, guard, sentences, sa
     score() {
       let gone = 0;
       for (let i = 0; i < s.beaten; i++) gone += BOSSES[order[i]].health || 100;
-      if (s.phase === "fight") gone += (s.hpMax - s.hp) * (is("dead") ? 100 / s.hpMax : 1);
+      if (s.over !== "won" && s.phase !== "fall") gone += (s.hpMax - s.hp) * (is("dead") ? 100 / s.hpMax : 1);
       if (calm) return Math.round(gone * 10 + s.counters * 100 + s.spotless * 500);
       const won = s.over === "won";
       return Math.round((gone * 10 + s.counters * 250 + s.guards * 50 + (won ? s.hearts * 500 + Math.max(0, (PAR_MS - s.t) / 1000) * 20 : 0)) * paceWeight(pace));

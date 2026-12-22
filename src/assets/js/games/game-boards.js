@@ -40,7 +40,12 @@
    `over` marks a board whose score is LADDER_TOP less the steps over
    the shortest, shown as steps over (lb/game-post.js scoreText).
 
-   Pure: no imports, nothing that touches a page. */
+   Pure: nothing that touches a page. */
+
+import { PACE, paceWeight } from "./pace.js";
+
+/* What a point is worth at the hardest pace (games/pace.js). */
+const HARDEST = paceWeight(PACE.max);
 
 const WEEK = ["week", "all"];
 const DAY = ["day", "all"];
@@ -64,11 +69,11 @@ export const GAME_BOARDS = Object.freeze({
   "skyline-classic": { game: "skyline", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
   "skyline-sprint": { game: "skyline", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
   /* Boss Battle, rebuilt: its score is weighed by the pace, so it has a
-     board of its own and shares none with the modes before it. At the
-     highest pace, 130, a right key's hit is worth at most 60 and can
-     bring a counter's 650; a win adds the hearts and the time. One at a
+     board of its own and shares none with the modes before it. Before
+     the weight a right key earns at most 90 and its share of a counter,
+     and a win adds 5,100 for the hearts and the time. One at a
      time keeps a person's own best and has no board. */
-  "boss-battle": { game: "boss", mode: "battle", check: "bounds", windows: WEEK, perKey: 260, bonus: 13300, max: 48000 },
+  "boss-battle": { game: "boss", mode: "battle", check: "bounds", windows: WEEK, perKey: 100 * HARDEST, bonus: 5100 * HARDEST, max: 18400 * HARDEST },
   "storm": { game: "storm", mode: "mixed", check: "bounds", windows: WEEK, storm: true },
   "storm-prose": { game: "storm", mode: "prose", check: "bounds", windows: WEEK, storm: true },
   "storm-code": { game: "storm", mode: "code", check: "bounds", windows: WEEK, storm: true },
