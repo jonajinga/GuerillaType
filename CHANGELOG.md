@@ -45,6 +45,23 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The seven colors are in `pages/racer-mark.css`, in the practice page's stylesheet alone, each a hue for light themes and one for dark, mixed 30 percent toward the ink. `check-racer-marks` measures them on all 190 themes: 3.06 to 1 at the lowest, on the page and on every panel.
 - A seat keeps its mark while it is there, whoever comes or goes.
 
+## Release 638: the results card counts every coin a lesson brings (2026-12-22)
+
+- pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.
+- check-depot, K: a lesson passed, signed out, signed in, and with a kept balance; the card's coins are the ledger's growth.
+
+## Release 637: a card before a new key (2026-12-22)
+
+- viz/key-card.js, loaded only when it is needed: before a lesson that brings in keys the course has not asked for (nk, worked out by the build in src/_data/lessons.js: 32 lessons, all in the hand guide's stages), the site's dialog with a keyboard, the finger for each new key, and Start. Before Lesson 1 it teaches the home position too: the resting keys, the bumps on F and J, the thumbs over Space. Keys, fingers and bumps come from the layout, so it is right on Dvorak. It shows until the lesson is passed, once a visit, never on a restart, and never with the hand guide off. A letter closes it and counts in the test.
+- The on-screen keyboard shows in those same lessons with the hands, whatever its own setting says, and is drawn 600 px wide there on a computer, so the hands under it stay in view (lessonKeyboardWanted; the early script keeps its room from the first paint). It labels only the keys taught so far (tk in src/_data/lessons.js; setKeyboardTaught): the other caps are drawn and blank, and the bumps on F and J stay.
+- Gates: check-hand-guide holds the card at 390 and 1440 px in both themes. gate-browser.mjs presses Start for every gate that only means to type a lesson, unless it calls keyCardAsBuilt(). check-calm measures the card as a page of its own.
+
+## Release 636: why each later book is free (2026-12-22)
+
+- 61 books of the library are dated after the cutoff year, and every document said that each text is free by its date. The owner's decision: keep every book, and record why each is free. Each now has a `basis` in src/data/library.json: its kind, why, the source read, and the day.
+- 46 were not renewed: the source edition says that a renewal was looked for and not found, or the renewal records from 1958 to 1978, as Project Gutenberg transcribed them, hold none under the title. 3 are older works with a later printing's year. For 12, Project Gutenberg gives its edition as in the public domain in the United States, without the reason.
+- check-later-books fails when a later work has no basis, and when the 12 grow in number. The importer carries the basis over. The index sent to browsers leaves it out, so no page is heavier.
+- LICENSES.md, docs/your-own-copy.md, docs/data.md and the license page say this in place of "by its date".
 ## Release 635: the coins on the results card match the Shop's (2026-12-22)
 
 - The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".
@@ -255,7 +272,6 @@ The rest of phase 2 of plans/word-lists.md.
 - The privacy page and the guide's short version are corrected on Share with friends, the font service, and what is kept.
 - A race room's idle check is set at least a second ahead, so its alarm cannot ring over and over (release 600). It showed only in the tests, whose clock stands still.
 - service-limits.test.ts, push.test.ts and live.test.ts cover each of these.
-
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.

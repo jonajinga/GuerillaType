@@ -48,6 +48,8 @@
         crate under a parachute and the coin with "+N", on the card's axis
         in a stage that holds its height; with reduced motion drawn open
         at once; one sentence for a screen reader.
+     K. A lesson's coins on the results card: every coin the ledger gained,
+        the achievements its best earns included, signed out and in.
 
    Run: node scripts/check-depot.mjs
         BASE_URL=http://127.0.0.1:8765 node scripts/check-depot.mjs
@@ -1298,6 +1300,42 @@ if (B && built) {
     const keys = await q.evaluate(() => Object.keys(localStorage));
     chk(keys.length === 0, "J. a plain visit to Settings stores nothing in localStorage", JSON.stringify(keys));
     await ctx2.close();
+  }
+
+  /* K. A lesson's coins on the card. A lesson's
+     best is written after the run is recorded, and the achievements that
+     read it are judged after that; the card must count what they pay too.
+     The ledger either side of the run is the measure, signed out and, with
+     accounts, signed in and with the balance the account service keeps. */
+  for (const who of API ? ["signed out", "signed in", "a kept balance"] : ["signed out"]) {
+    const { ctx, p } = await open("/privacy/");
+    await p.evaluate((who) => {
+      if (who === "signed out") localStorage.removeItem("tt:session.v1");
+      if (who === "a kept balance") localStorage.setItem("tt:trade-purse", JSON.stringify({ uid: "u-1", coins: 500, at: new Date().toISOString() }));
+    }, who);
+    if (API && who === "signed out") await p.route(`${API}/auth/me`, (r) => json(r, { error: "unauthenticated" }, 401));
+    await p.goto(`${B}/practice/?lesson=1`, { waitUntil: "load" });
+    await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 30000 });
+    await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent), null, { timeout: 60000 });
+    const held = () => p.evaluate(async () => {
+      const d = await import("/assets/js/engine/depot.js"), a = (await import("/assets/js/profiles.js")).getActive();
+      const kept = JSON.parse(localStorage.getItem("tt:trade-purse") || "null");
+      return { earned: d.ledgerOf(a).earnedTotal, kept: kept && kept.coins, cleared: (a.achievements || []).includes("lesson-first") };
+    });
+    const was = await held();
+    await p.click(".tt-stage").catch(() => {});
+    const text = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+    for (const ch of text) await p.keyboard.type(ch, { delay: 85 });
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 30000 });
+    await p.waitForSelector("#tt-coins", { state: "attached", timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(500);
+    const now2 = await held();
+    const card = await p.evaluate(() => ({ line: Number((document.getElementById("tt-coins") || { dataset: {} }).dataset.coins), row: (document.querySelector("#results-coins-row .results__tally-gain") || {}).textContent || "" }));
+    const grew = now2.earned - was.earned;
+    chk(!was.cleared && now2.cleared && grew > 0 && card.line === grew && card.row === `+${grew.toLocaleString("en-US")}`,
+      `K. a lesson passed, ${who}: the card counts every coin the lesson brought, its first pass included`, JSON.stringify({ was, now: now2, grew, card }));
+    if (who === "a kept balance") chk(now2.kept - was.kept === grew, "K. and the kept balance grows by the same", JSON.stringify({ was, now: now2 }));
+    await ctx.close();
   }
 
   chk(!errors.length, "no page errors", errors.slice(0, 4).join(" | "));

@@ -81,14 +81,14 @@ import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, ke
 import { weakestKeys } from "../engine/weak-keys.js";
 import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardEffects, setKeyboardHeat, setKeyboardAlive } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardTaught, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardEffects, setKeyboardHeat, setKeyboardAlive } from "../viz/live-keyboard.js";
 import { resolveBuild, buildLook, keepsPlain } from "../keyboards/build.js";
 import { wornFor } from "../keyboards/parts.js";
 import { blankLetters, heatLetters } from "../viz/key-fade.js";
 import { slowKeyboardHtml } from "../viz/results-keyboard.js";
 import { skinNow, skinLater, aliveOf } from "../keyboards/skin.js";
 import { knowDeskPartner } from "../keyboards/desk-partner.js";
-import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown } from "../viz/hand-guide.js";
+import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown, lessonKeyboardWanted } from "../viz/hand-guide.js";
 import { keyboardLook, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
@@ -4315,12 +4315,13 @@ function startEngine(target) {
   const firstCh = hintKey(keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode) || !!ownWay()));
   /* The typing keyboard takes the drawing's place: it marks the next
      key itself, and two keyboards would only push the text up. */
-  if (prefs.showVirtualKeyboard && !typingKb) {
+  if ((prefs.showVirtualKeyboard || lessonKeyboardWanted(prefs.handGuide, { mode: state.mode, lessonId: state.lessonId })) && !typingKb) {
     /* Its shape, labels and key count (Settings > Keyboard), with the
        active build's form and legends over them (keyboards/build.js). */
     const worn = wornFor(freshProfile);
     const look = buildLook(prefs, keyboardLook(prefs), undefined, worn);
     mountLiveKeyboard(drawnLayout(prefs, runLayout()), look);
+    document.getElementById("tt-live-keyboard")?.toggleAttribute("data-lesson", !prefs.showVirtualKeyboard);
     /* What it lights and how a key feels (the build, where it chose, and
        Settings > Keyboard where it did not), and how wide it is. Calm or
        Effects says which lights play during the run, and Heat reads the
@@ -4334,6 +4335,7 @@ function startEngine(target) {
        same numbers the key map in Stats reads (viz/key-fade.js). The
        hidden board waits for the run's first key. */
     setKeyboardFade(look.labels === "fading" ? blankLetters(freshProfile || profile, drawnLayout(prefs, runLayout())) : null);
+    setKeyboardTaught(taughtKeys(prefs));
     setKeyboardHidden(prefs.keyboardHidden === true);
     /* The keyboard on the desk, as colors (release 306; keyboards/skin.js):
        the kept skin at once, or worked out and put on when its code has
@@ -4368,6 +4370,7 @@ function startEngine(target) {
   } else {
     showHandGuide(false);
   }
+  offerKeyCard(typingKb);
   if (prefs.showTicker) {
     mountLiveTicker();
     showLiveTicker(true);
@@ -5035,26 +5038,6 @@ function handleFinish(result) {
       if (drop && updateActive((p) => { const w = withDrop(p, drop); if (w) p.depot = w.depot; return p; })) result._drop = drop;
     }
   } catch { result._drop = null; }
-  result._coins = null;
-  try {
-    if (!result.failed && purseBefore) {
-      const purseAfter = ledgerOf(getActive());
-      result._coins = coinsEarned(purseBefore, purseAfter);
-      /* The balance either side of the run, for the card's Earned section. */
-      result._purse = { before: purseBefore.balance, after: purseAfter.balance };
-      /* Once the account service keeps the coins, the balance is its own
-         (social/purse-kept.js), with what this run earned. */
-      if (purseKept) {
-        const had = new Set(purseBefore.earned.map((e) => e.id)), hadDrop = new Set(purseBefore.drops.map((d) => d.day));
-        const got = [...purseAfter.earned.filter((e) => !had.has(e.id)), ...purseAfter.drops.filter((d) => !hadDrop.has(d.day)).map((d) => ({ id: `drop:${d.day}`, coins: d.coins }))];
-        result._purse = purseKept.earnedHere(got) || result._purse;
-      }
-      /* Bank what this run completed (engine/depot.js, banked), so a
-         mission done today stays done when a later run changes what it
-         was counted from (a personal best beaten again, say). */
-      if (purseAfter.fresh.length) updateActive((p) => { const dep = depotOf(p); const at = bankStamp(); for (const f of purseAfter.fresh) if (!dep.banked[f]) dep.banked[f] = at; p.depot = dep; return p; });
-    }
-  } catch { result._coins = null; }
   /* Site totals (engine/site-totals.js): an anonymous record, without
      credentials, unless Count my visits is off or the browser asks not
      to be tracked. A run flagged as faster than a person types is not
@@ -5199,6 +5182,29 @@ function handleFinish(result) {
       earnedIds = [...new Set([...earnedIds, ...more])];
     } catch (e) { console.warn("[achievements] recheck", e); }
   }
+  /* The coins the run brought, counted last: a challenge's, a drill's and
+     a lesson's best, and the achievements they earn, are in the profile
+     only now (scripts/check-depot.mjs, K). */
+  result._coins = null;
+  try {
+    if (!result.failed && purseBefore) {
+      const purseAfter = ledgerOf(getActive());
+      result._coins = coinsEarned(purseBefore, purseAfter);
+      /* The balance either side of the run, for the card's Earned section. */
+      result._purse = { before: purseBefore.balance, after: purseAfter.balance };
+      /* Once the account service keeps the coins, the balance is its own
+         (social/purse-kept.js), with what this run earned. */
+      if (purseKept) {
+        const had = new Set(purseBefore.earned.map((e) => e.id)), hadDrop = new Set(purseBefore.drops.map((d) => d.day));
+        const got = [...purseAfter.earned.filter((e) => !had.has(e.id)), ...purseAfter.drops.filter((d) => !hadDrop.has(d.day)).map((d) => ({ id: `drop:${d.day}`, coins: d.coins }))];
+        result._purse = purseKept.earnedHere(got) || result._purse;
+      }
+      /* Bank what this run completed (engine/depot.js, banked), so a
+         mission done today stays done when a later run changes what it
+         was counted from (a personal best beaten again, say). */
+      if (purseAfter.fresh.length) updateActive((p) => { const dep = depotOf(p); const at = bankStamp(); for (const f of purseAfter.fresh) if (!dep.banked[f]) dep.banked[f] = at; p.depot = dep; return p; });
+    }
+  } catch { result._coins = null; }
   // Pass freshly-earned achievements through to the results card so
   // they render INSIDE the modal instead of as drifting toasts.
   result._earnedAchievements = earnedIds
@@ -8573,13 +8579,14 @@ function cycleStep() {
     mountVirtualKeyboard({ ...typingKbOpts, layout: next });
     const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
     if (ch) vkbdNext(ch);
-  } else if (pr.showVirtualKeyboard) {
+  } else if (pr.showVirtualKeyboard || lessonKeyboardWanted(pr.handGuide, { mode: state.mode, lessonId: state.lessonId })) {
     const wornNow = wornFor(getActive() || profile);
     mountLiveKeyboard(drawnLayout(pr, next), buildLook(pr, keyboardLook(pr), undefined, wornNow));
     if (resolveBuild(pr, undefined, wornNow).light.mode === "heat") setKeyboardHeat(heatLetters(getActive() || profile, drawnLayout(pr, next)));
     setKeyboardBuild(resolveBuild(pr, undefined, wornNow));
     setKeyboardSize(pr.keyboardSize);
     setKeyboardFade(keyboardLook(pr).labels === "fading" ? blankLetters(getActive() || profile, drawnLayout(pr, next)) : null);
+    setKeyboardTaught(taughtKeys(pr));
     showLiveKeyboard(true);
   }
   if (handGuideShown()) {
@@ -8769,10 +8776,35 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo && !out.g && !out.hg && !out.nm;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.nf && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo && !out.g && !out.hg && !out.nm;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
+}
+
+/* The card before a lesson that brings in new keys (viz/key-card.js):
+   where the hands rest, the finger for each new key, and a keyboard. For
+   a lesson not passed yet, once a visit, where the hand guide shows, and
+   never over a run that has begun. Its code is asked for only then. */
+const cardsShown = new Set();
+/* The keys a lesson's own keyboard labels: those taught so far. Null, for
+   every label, with On-screen keyboard on, where the person has asked for
+   the whole of it, and on a layout the course does not type. */
+function taughtKeys(prefs) {
+  const lesson = state.mode === "lesson" && !prefs.showVirtualKeyboard ? state._lesson : null;
+  return lesson && lesson.tk && Letters.courseTypes(state.layout) ? lesson.tk : null;
+}
+function offerKeyCard(typingKb) {
+  const lesson = state.mode === "lesson" ? state._lesson : null;
+  const id = state.lessonId;
+  if (!lesson || !lesson.nk || typingKb || cardsShown.has(id) || getLessonBest(id)) return;
+  if (!lessonKeyboardWanted(((getActive() || profile).preferences || {}).handGuide, { mode: "lesson", lessonId: id }) || !Letters.courseTypes(state.layout)) return;
+  const mine = engine;
+  const untyped = () => engine === mine && stage.dataset.state === "ready" && !mine.totalKeystrokes;
+  import("../viz/key-card.js").then((m) => {
+    if (!untyped()) return;
+    if (m.openKeyCard({ keys: lesson.nk, first: lesson.n === 1, layoutId: runLayout(), start: () => { if (engine && engine.capture) engine.capture.focus(); } })) cardsShown.add(id);
+  }).catch((err) => console.warn("[lesson]", err));
 }
 
 /* The keyboard's drawing box depends on the layout (an ISO board, the
