@@ -212,12 +212,12 @@ console.log("\n## 3. A word fixed after a backspace counts once");
     ...["c", "c", " ", "d", "d", " ", "e", "e"].map((k) => ({ k, wait: 100 })),
   ];
   const { result: r } = drive("aa bb cc dd ee", steps);
-  chk(r.perWordWpm.length === 4, "engine: four finished words, four speeds", JSON.stringify(r.perWordWpm.map((x) => +x.toFixed(1))));
+  chk(r.perWordWpm.length === 5, "engine: five finished words, five speeds", JSON.stringify(r.perWordWpm.map((x) => +x.toFixed(1))));
   chk(r.consistency !== null && near(r.consistency, 100, 1e-6), "engine: the fixed word is timed from its own start, so consistency is 100", String(r.consistency));
   const log = r.keylog.map(([op, d]) => [op, d]);
   const w = engineWordWpm(log, "aa bb cc dd ee");
-  chk(w.length === 4 && near(consistency(w), 100, 1e-6), "verify: the same four speeds", JSON.stringify(w.map((x) => +x.toFixed(1))));
-  chk(JSON.stringify(r.perWordAt) === JSON.stringify([2, 5, 8, 11]), "engine: each speed knows its word (the place of its space)", JSON.stringify(r.perWordAt));
+  chk(w.length === 5 && near(consistency(w), 100, 1e-6), "verify: the same five speeds", JSON.stringify(w.map((x) => +x.toFixed(1))));
+  chk(JSON.stringify(r.perWordAt) === JSON.stringify([2, 5, 8, 11, 14]), "engine: each speed knows its word (the place of its space, or the end of the text)", JSON.stringify(r.perWordAt));
 }
 
 console.log("\n## 4. Consistency needs two finished words");
@@ -292,8 +292,8 @@ console.log("\n## 8. One speed per word");
 {
   const { result: r } = drive("the cat sat", keys("the cat sat"), {}, 100);
   const a = analyseRun(r.keylog, "the cat sat", { ms: r.ms });
-  const strip = a.words.filter((x) => x.b < 11).map((x) => x.burst);
-  chk(r.perWordWpm.length === 2 && strip.length === 2 && r.perWordWpm.every((x, i) => near(x, strip[i], 1e-6)), "the engine's per-word speeds are the word strip's", `${JSON.stringify(r.perWordWpm)} vs ${JSON.stringify(strip)}`);
+  const strip = a.words.map((x) => x.burst);
+  chk(r.perWordWpm.length === 3 && strip.length === 3 && r.perWordWpm.every((x, i) => near(x, strip[i], 1e-6)), "the engine's per-word speeds are the word strip's", `${JSON.stringify(r.perWordWpm)} vs ${JSON.stringify(strip)}`);
   chk(near(r.perWordWpm[1], (4 / 5) / (400 / 60000)), "\"cat \" in 400 ms: four characters, 120 wpm", String(r.perWordWpm[1]));
   /* The burst minimum judges the same figure. */
   const b = drive("the cat sat", keys("the cat sat"), { minBurst: 130 }, 100);
@@ -346,9 +346,54 @@ console.log("\n## 10 and 11. The words that describe them");
 console.log("\n## 13. A word timed at 0 ms has no per-word speed");
 {
   const { result: r } = drive("ab cd ef gh", [{ k: "a", wait: 0 }, { k: "b", wait: 0 }, { k: " ", wait: 0 }, ...keys("cd ef gh").map((k) => ({ k, wait: 100 }))]);
-  chk(r.perWordWpm.length === 2 && r.perWordWpm.every((x) => x > 50), "engine: the word typed in one tick is left out, not scored at a few wpm", JSON.stringify(r.perWordWpm));
+  chk(r.perWordWpm.length === 3 && r.perWordWpm.every((x) => x > 50), "engine: the word typed in one tick is left out, not scored at a few wpm", JSON.stringify(r.perWordWpm));
   const w = engineWordWpm(r.keylog, "ab cd ef gh");
-  chk(w.length === 2, "verify: the same", JSON.stringify(w));
+  chk(w.length === 3, "verify: the same", JSON.stringify(w));
+}
+
+console.log("\n## 14. The last word of a finished text counts in consistency (December 22, 2026)");
+{
+  /* Three even words and a slow last one: 100 without it, less with it. */
+  const slow = [...keys("aa bb cc "), { k: "d", wait: 600 }, { k: "d", wait: 600 }];
+  const { result: r } = drive("aa bb cc dd", slow, {}, 100);
+  chk(r.perWordWpm.length === 4 && near(r.perWordWpm[3], (2 / 5) / (1200 / 60000)) && r.consistency < 90, "engine: the last word is timed to its last letter, and moves the figure", JSON.stringify([r.perWordWpm, r.consistency]));
+  chk(near(consistency(engineWordWpm(r.keylog, "aa bb cc dd")), r.consistency, 1e-9), "verify: the same figure");
+  const old = engineWordWpm(r.keylog, "aa bb cc dd", 0, { last: false });
+  chk(old.length === 3 && old.every((x, i) => near(x, r.perWordWpm[i], 1e-9)), "verify: without it, for a page opened before, the figure that page showed", JSON.stringify(old));
+  /* Not finished: stopped inside the last word. */
+  const cut = drive("aa bb cc dd", [...keys("aa bb cc d"), "END"], {}, 100).result;
+  chk(cut.perWordWpm.length === 3 && engineWordWpm(cut.keylog, "aa bb cc dd").length === 3, "a run that ends inside a word leaves that word out", JSON.stringify(cut.perWordWpm));
+  const bell = drive("aa bb cc dd", keys("aa bb cc d"), { mode: "time", durationSec: 15 }, 100).result;
+  chk(bell.perWordWpm.length === 3, "a timed run, whose clock ends it, does too", JSON.stringify(bell.perWordWpm));
+  /* Two words have a figure, where there was a dash. */
+  const two = drive("aa bb", keys("aa bb"), {}, 100).result;
+  chk(two.consistency != null, "a run of two words has a figure", String(two.consistency));
+  /* The last word put right at the very end, by either rule of typing. */
+  let far = 0, n = 0, seed = 7;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let i = 0; i < 400; i++) {
+    const text = "the cat sat on a mat", steps = [];
+    for (const c of text) {
+      if (rnd() < 0.12) steps.push({ k: "x", wait: 60 + Math.floor(rnd() * 200) }, { k: "BS", wait: 90 });
+      if (rnd() < 0.05) { steps.push({ k: "x", wait: 80 }); continue; }
+      steps.push({ k: c, wait: 60 + Math.floor(rnd() * 300) });
+    }
+    if (rnd() < 0.5) steps.push({ k: "WBS", wait: 300 }, ...keys("mat").map((k) => ({ k, wait: 90 })), { k: " ", wait: 90 });
+    for (const lineUp of [false, true]) {
+      const q = drive(text, steps, { quickEnd: false, lineUp }).result;
+      const a = analyseRun(q.keylog, text, { ms: q.ms });
+      const theirs = consistency(lineUp ? a.wordSpeeds : engineWordWpm(q.keylog, text));
+      n++;
+      if ((theirs === null) !== (q.consistency === null) || (theirs !== null && !near(theirs, q.consistency, 1e-9))) far++;
+    }
+  }
+  chk(far === 0, `the engine and the judge agree on ${n} runs with slips, corrections, and a last word typed again`, far);
+  const boards = readFileSync(join(ROOT, "src/assets/js/lb/boards.js"), "utf8"), routes = readFileSync(join(ROOT, "workers/api/src/lb/routes.ts"), "utf8");
+  chk(/lastWord: true,/.test(boards) && /\.lastWord === true;/.test(routes) && /verifyRun\(\{ target, log: entries, board, lastWord,/.test(routes), "a page says in its claim that it counts the last word, and the service judges a page that does not by the figure it showed");
+  /* Finished, no word is left: the replay ended on "1 word left". */
+  const seen = [];
+  const left = drive("aa bb cc", keys("aa bb cc").flatMap((k) => [k, { fn: (e) => seen.push(e._wordsLeft()), wait: 0 }]), { words: 3 }, 100);
+  chk(seen.join() === "3,3,2,2,2,1,1" && left.eng._wordsLeft() === 0, "three words, then two, then one, and none at the end", `${seen.join()} ${left.eng._wordsLeft()}`);
 }
 
 console.log("\n## 5b. History works out every unit from the run's characters and time");

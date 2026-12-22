@@ -1,6 +1,6 @@
 # Counting the last word in consistency
 
-**Decided.** The owner said yes on December 22, 2026: new words, quote, and book runs count the last word in consistency, and old runs keep their figures. It is one release, and it is built after the slips work has landed. A two-word run showing a figure where it showed a dash is fine.
+**Decided.** The owner said yes on December 22, 2026: new words, quote, and book runs count the last word in consistency, and old runs keep their figures. It is one release, built on December 22, 2026, after the slips work. A two-word run showing a figure where it showed a dash is fine.
 
 ## Now
 
@@ -22,13 +22,13 @@ They stay. A stored run keeps only its figure, and most have no record of keys t
 
 ## The account service
 
-It works consistency out itself (`engine/verify.js`, `engineWordWpm`) and never compares a claimed one, so no run is refused while an old page meets a new service. Every board is ordered by speed and then date, so no place moves. Rows already on a board keep their figure; worked out again from their records they would differ slightly, which is not a fault.
+It works consistency out itself (`engine/verify.js`, `engineWordWpm`) and never compares a claimed one, so no run is refused while an old page meets a new service. A new page says in its claim that it counts the last word (`lastWord`); a page opened before does not, and the service keeps the figure that page showed, so the card and the board agree for a run of either age. Every board is ordered by speed and then date, so no place moves. Rows already on a board keep their figure; worked out again from their records they would differ slightly, which is not a fault.
 
 ## Steps, in one release
 
 1. `typing-engine.js` scores the last word when the text is finished.
 2. `verify.js` does the same, and so do the slips work's own word speeds (`wordSpeeds`).
-3. The word chart, and the replay's "1 word left".
+3. The word chart gains the last word, and a replay ends on "0 words left", where it said "1 word left".
 4. One line in the guide's Consistency article.
 5. What's new says in plain words that short tests may read a point or two differently.
 

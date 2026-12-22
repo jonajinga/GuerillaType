@@ -181,8 +181,9 @@ async function press(p, sel, touch) { if (touch) await p.tap(sel); else await p.
 function nextText(s) {
   if (!s) return "";
   if (s.game === "race") return s.text.slice(s.cursor, s.cursor + 24);
-  /* The guard word once it is begun, else the word in hand. */
-  if (s.game === "boss") return s.between ? "" : s.target === "guard" ? s.guard.slice(s.guarded) : s.word.slice(s.typed);
+  /* The guard word once it is begun, else the word in hand; none as the
+     round ends. */
+  if (s.game === "boss") return s.between || s.word == null ? "" : s.target === "guard" ? s.guard.slice(s.guarded) : s.word.slice(s.typed);
   if (s.game === "catch") {
     if (s.target) { const w = s.words.find((x) => x.text === s.target); return w ? w.text.slice(s.buffer.length) : ""; }
     const w = s.words.filter((x) => !x.power).sort((a, b) => b.p - a.p)[0] || s.words[0];
