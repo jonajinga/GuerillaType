@@ -18,6 +18,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release (to be numbered): the games' shared faults (2026-12-22)
+
+- The first part of plans/games.md, G1. games/shell.js drops every key from the moment a round is over until the end card has been up for 600 ms and the typing has stopped (2 seconds at most), and any key held down since the round. Play again had focus, so a Space or an Enter still being typed pressed it.
+- One speed for all eight games: right keys, five to a word, over the round's time. It was the letters of finished words after their first, over the time from a word's first key to its last, so waits were left out and a round with no word finished read 0. That figure is still worked out, and is held to the flag limit for Service; no card shows it.
+- Typing Race's score is its speed, so its card says it once, exact, with no Speed row. Its best and its board stay in whole wpm. A round as fast as the best to the whole wpm says it is level with it.
+- "New personal best", its gold chip and its fireworks need a best to beat or a round won. The score of a lost first round is still kept as the best to beat.
+- The end card's order is the score, the numbers, the best, the buttons, then the achievements and the table. On a phone Change mode and All games share a row.
+- Typing Race's cells are a whole number of pixels wide and its window a whole number of cells, so no letter is cut at either end.
+- Ciphers' Sprint runs on the round's own clock. The account service's replay (games/ciphers-rules.js) and the board's limit (games/game-boards.js) hold it to 60 seconds in the same commit, so the service must deploy with the site. Scores already kept, on devices and on the board, are as they were.
+- check-games holds each of these (C, M and N), and check-ciphers holds Sprint's length.
+
 ## Release 617: the release number, shown quietly (2026-12-22)
 
 - The closing line of every page's footer ends with "Release 617", a link to that entry in What's new. The number is worked out at build from the newest numbered entry of that build (lib/release.js), so the builds with and without accounts may differ, and nobody types it. Lettered and named entries are passed over.

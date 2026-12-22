@@ -79,18 +79,20 @@
     <h2 class="gx-end__title" id="gx-end-title">Round over</h2>
     <p class="gx-end__score" id="gx-end-score"></p>
     <dl class="gx-end__stats" id="gx-end-stats"></dl>
-    {#- A table of the round, for a game that has one (Typing Golf's scorecard). #}
-    <div class="gx-end__card" id="gx-end-card" hidden></div>
     <p class="gx-end__best" id="gx-end-best"></p>
     <p class="gx-end__note" id="gx-end-note" hidden></p>
-    <ul class="gx-end__ach" id="gx-end-ach" aria-label="Achievements earned" hidden></ul>
-    {#- One line for the achievements the history had already earned, added quietly. #}
-    <p class="gx-end__quiet" id="gx-end-quiet" hidden></p>
     <div class="gx-end__actions">
       <button type="button" class="btn btn--primary btn--big" id="gx-again">{% inlineSvg "rotate-ccw" %}Play again</button>
       <button type="button" class="btn btn--big" id="gx-change">Change mode</button>
       <a class="btn btn--big btn--ghost" href="/games/">All games</a>
     </div>
+    {#- What the round earned and its table come under the buttons, so Play
+        again is on a phone's first screen whatever the round was. #}
+    <ul class="gx-end__ach" id="gx-end-ach" aria-label="Achievements earned" hidden></ul>
+    {#- One line for the achievements the history had already earned, added quietly. #}
+    <p class="gx-end__quiet" id="gx-end-quiet" hidden></p>
+    {#- A table of the round, for a game that has one (Typing Golf's scorecard). #}
+    <div class="gx-end__card" id="gx-end-card" hidden></div>
     {%- if site.accounts.enabled %}
     {#- The game board's line (plans/boards.md, "Game boards";
         lb/game-post.js): where a signed-in person's round went, why it

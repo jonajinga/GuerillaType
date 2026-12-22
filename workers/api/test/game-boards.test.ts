@@ -104,27 +104,28 @@ describe("Ciphers, replayed from the seed", () => {
     expect(res.accepted).toBe(false);
   });
 
-  it("accepts a Sprint, whose clock stops between dispatches, and refuses keys past its 60 seconds", async () => {
+  it("accepts a Sprint of 60 seconds, the pauses between dispatches among them, and refuses keys past them", async () => {
     const { u, h } = await signIn();
     const sprint = (seed: number, extra: number) => {
       const rand = seeded(seed);
       let lines = sprintLines(CIPHERS, rand);
       const events: Ev[] = [];
-      let t = 0, used = 0, n = 0;
+      let t = 0, n = 0;
       for (;;) {
         if (n >= lines.length) lines = lines.concat(sprintLines(CIPHERS, rand));
         const b = cipherBoard(dispatch(lines[n], GIVEN.sprint[0]!, rand));
-        const start = t;
         let done = true;
         for (const ch of b.rest()) {
           /* The key's own step, so an honest round never types past the bell. */
           const step = 110 + (events.length % 5) * 30;
-          if (used + (t + step - start) >= 60_000 + extra) { done = false; break; }
+          if (t + step >= 60_000 + extra) { done = false; break; }
           t += step;
           events.push([t, ch, "r"]);
         }
         if (!done) return { events, ms: t + 16 };
-        used += t - start; n++;
+        n++;
+        /* The bell may ring in the pause, before the next dispatch. */
+        if (t + NEXT_MS + 16 >= 60_000 + extra) return { events, ms: 60_000 + extra + 16 };
         t += NEXT_MS + 16;
         events.push([t, MARK, "-"]);
       }
@@ -132,7 +133,7 @@ describe("Ciphers, replayed from the seed", () => {
     const a = await issueGameTicket(env, u.id, "ciphers-sprint", Date.now() - 10 * 60_000);
     const fair = sprint(a.seed, 0);
     const rep = replayCiphers({ mode: "sprint", seed: a.seed, day: "", pool: CIPHERS, events: fair.events.map(([x, k]) => [x, k]) });
-    expect(fair.ms).toBeGreaterThan(61_000);
+    expect(fair.ms).toBeLessThanOrEqual(60_016);
     const ok = await (await submit(h, { ticket: a.ticket, log: pack(fair.events), claimed: { score: rep.points, ms: fair.ms } })).json<any>();
     expect(ok.accepted).toBe(true);
     const b = await issueGameTicket(env, u.id, "ciphers-sprint", Date.now() - 10 * 60_000);
