@@ -4,6 +4,16 @@ Where the work stands on the evening of December 5, 2026. It sits beside the Qua
 
 The owner is away until the morning of December 6 and accepted all recommendations in advance ("I will accept all of your recommendations going forward"). Choices made in their place are listed under "Decided while the owner was away".
 
+## Where it stands: December 22, 2026
+
+- **Live:** everything to 609, on main at 3c39c1001 (deploy confirmed; migrations 0105 to 0108 applied). 587a to 609 shipped as one.
+- **610, on task/ship-610:** the Test sheet's side margin on a phone, which 600 changed by mistake, and the guide's pictures of Facts and Word lists. It waits only on the Word lists picture, retaken after 606 made the Scrabble trainer shorter.
+- **611, on task/build-time (the file limit session):** a faster cold build. The ship above took Cloudflare 24 minutes, since a change to every page misses the HTML cache; the limit is 20.
+- **The evaluation and the introduction video** started on December 22, on the owner's word ("Yes begin fable evaluation"), without waiting for January. It reports findings and builds nothing until the owner approves. Its report is private and never goes in the repository.
+- **Next:** the one history rewrite, once no session holds unmerged work and before any announcement. Rating part nine from January 1. More long-facts batches, each with a sample of 20 for the owner. Word lists beyond 603.
+- **Waiting on the owner:** whether to delete old side branches; whether to load the board's past releases into the live database; the GitHub settings and the organization.
+- **Known and small:** a text removed and a reload in the same instant can leave the browser's second copy unmarked (engine/custom-text.js, removeSaved, the write that is not waited for). results-card needs up to 60 minutes; it should be split. typing-perf's slowest one in a hundred runs slightly over 4 ms in containers on every version.
+
 ## Queued by the owner for after every tracked release (December 22, 2026)
 
 Once every release now tracked has shipped (586, the images, Quarters, rating P2 to P8, polish S1 to S6, word lists P1 and P2, OS1 to OS8, question 8 and the badge), start one Fable session. The owner gave permission for this one in these words: "run a fable agent who will run teams of agents to conduct a full evaluation of this project". Its work:
