@@ -41,7 +41,7 @@
      "shipped": true
     },
     "nl-diseases": {
-     "count": 1780,
+     "count": 1750,
      "floor": 100,
      "dropped": {
       "a digit": 28,
@@ -54,7 +54,8 @@
       "not of the theme": 50,
       "no label": 5604,
       "a duplicate": 15,
-      "another script": 1
+      "another script": 1,
+      "left out by a reader": 30
      },
      "shipped": true
     },
@@ -155,7 +156,7 @@
      "shipped": true
     },
     "pt-diseases": {
-     "count": 3534,
+     "count": 3489,
      "floor": 100,
      "dropped": {
       "a digit": 268,
@@ -169,7 +170,8 @@
       "a mark": 161,
       "an acronym alone": 6,
       "the word filter": 2,
-      "another script": 1
+      "another script": 1,
+      "left out by a reader": 45
      },
      "shipped": true
     },
@@ -337,7 +339,7 @@
      "shipped": true
     },
     "nl-medicines": {
-     "count": 1381,
+     "count": 1377,
      "floor": 100,
      "dropped": {
       "held": 117,
@@ -347,7 +349,8 @@
       "the English name": 164,
       "no label": 1446,
       "an acronym alone": 2,
-      "too long": 1
+      "too long": 1,
+      "left out by a reader": 4
      },
      "shipped": true
     },
@@ -610,7 +613,7 @@
      "shipped": true
     },
     "nl-medical-procedures": {
-     "count": 266,
+     "count": 259,
      "floor": 100,
      "dropped": {
       "not of the theme": 163,
@@ -621,7 +624,8 @@
       "too long": 4,
       "a duplicate": 1,
       "an acronym alone": 1,
-      "a digit": 1
+      "a digit": 1,
+      "left out by a reader": 7
      },
      "shipped": true
     },
@@ -701,7 +705,7 @@
      "shipped": true
     },
     "pt-medical-procedures": {
-     "count": 306,
+     "count": 302,
      "floor": 100,
      "dropped": {
       "not of the theme": 179,
@@ -711,7 +715,8 @@
       "a mark": 1,
       "an acronym alone": 6,
       "the English name": 2,
-      "a duplicate": 2
+      "a duplicate": 2,
+      "left out by a reader": 4
      },
      "shipped": true
     },
@@ -871,7 +876,7 @@
      "shipped": true
     },
     "nl-medical-instruments": {
-     "count": 127,
+     "count": 124,
      "floor": 100,
      "dropped": {
       "held": 59,
@@ -882,7 +887,8 @@
       "too long": 1,
       "not of the theme": 10,
       "a mark": 1,
-      "an acronym alone": 1
+      "an acronym alone": 1,
+      "left out by a reader": 3
      },
      "shipped": true
     },
@@ -965,7 +971,7 @@
      "shipped": true
     },
     "pt-medical-instruments": {
-     "count": 104,
+     "count": 103,
      "floor": 100,
      "dropped": {
       "a mark": 3,
@@ -976,7 +982,8 @@
       "not of the theme": 8,
       "too long": 1,
       "the English name": 7,
-      "an acronym alone": 1
+      "an acronym alone": 1,
+      "left out by a reader": 1
      },
      "shipped": true
     },
@@ -1137,7 +1144,7 @@
      "shipped": true
     },
     "nl-symptoms": {
-     "count": 229,
+     "count": 224,
      "floor": 100,
      "dropped": {
       "held": 42,
@@ -1146,7 +1153,8 @@
       "not of the theme": 5,
       "too long": 2,
       "a mark": 2,
-      "another script": 1
+      "another script": 1,
+      "left out by a reader": 5
      },
      "shipped": true
     },
@@ -1222,7 +1230,7 @@
      "shipped": true
     },
     "pt-symptoms": {
-     "count": 292,
+     "count": 289,
      "floor": 100,
      "dropped": {
       "held": 50,
@@ -1232,7 +1240,8 @@
       "a duplicate": 2,
       "too long": 4,
       "not of the theme": 1,
-      "another script": 1
+      "another script": 1,
+      "left out by a reader": 3
      },
      "shipped": true
     },
@@ -1384,13 +1393,14 @@
      "shipped": true
     },
     "nl-medical-specialties": {
-     "count": 117,
+     "count": 113,
      "floor": 100,
      "dropped": {
       "held": 13,
       "no label": 183,
       "the English name": 5,
-      "a mark": 1
+      "a mark": 1,
+      "left out by a reader": 4
      },
      "shipped": true
     },
@@ -1455,7 +1465,7 @@
      "shipped": true
     },
     "pt-medical-specialties": {
-     "count": 135,
+     "count": 134,
      "floor": 100,
      "dropped": {
       "held": 15,
@@ -1464,7 +1474,8 @@
       "too long": 3,
       "an acronym alone": 1,
       "the word filter": 1,
-      "the English name": 1
+      "the English name": 1,
+      "left out by a reader": 1
      },
      "shipped": true
     },
@@ -1619,7 +1630,7 @@
      "shipped": true
     },
     "nl-anatomy": {
-     "count": 1240,
+     "count": 1218,
      "floor": 100,
      "dropped": {
       "held": 124,
@@ -1632,7 +1643,8 @@
       "too long": 12,
       "a duplicate": 2,
       "a digit": 4,
-      "a mark": 3
+      "a mark": 3,
+      "left out by a reader": 22
      },
      "shipped": true
     },
@@ -1728,7 +1740,7 @@
      "shipped": true
     },
     "pt-anatomy": {
-     "count": 1501,
+     "count": 1489,
      "floor": 100,
      "dropped": {
       "held": 161,
@@ -1741,7 +1753,8 @@
       "too long": 63,
       "the English name": 22,
       "a mark": 2,
-      "a digit": 4
+      "a digit": 4,
+      "left out by a reader": 12
      },
      "shipped": true
     },
@@ -1900,13 +1913,14 @@
      "shipped": true
     },
     "nl-muscles": {
-     "count": 210,
+     "count": 206,
      "floor": 100,
      "dropped": {
       "held": 8,
       "no label": 105,
       "too long": 9,
-      "the English name": 14
+      "the English name": 14,
+      "left out by a reader": 4
      },
      "shipped": true
     },
@@ -1972,14 +1986,15 @@
      "shipped": true
     },
     "pt-muscles": {
-     "count": 175,
+     "count": 171,
      "floor": 100,
      "dropped": {
       "held": 9,
       "too long": 39,
       "no label": 121,
       "a number": 1,
-      "the English name": 1
+      "the English name": 1,
+      "left out by a reader": 4
      },
      "shipped": true
     },
@@ -2122,12 +2137,13 @@
      "shipped": true
     },
     "nl-bones": {
-     "count": 106,
+     "count": 105,
      "floor": 100,
      "dropped": {
       "held": 6,
       "the English name": 5,
-      "no label": 117
+      "no label": 117,
+      "left out by a reader": 1
      },
      "shipped": true
     },
@@ -2341,7 +2357,7 @@
      "shipped": true
     },
     "nl-cell-types": {
-     "count": 314,
+     "count": 309,
      "floor": 100,
      "dropped": {
       "held": 16,
@@ -2350,7 +2366,8 @@
       "the English name": 4,
       "a duplicate": 2,
       "an acronym alone": 1,
-      "too long": 2
+      "too long": 2,
+      "left out by a reader": 5
      },
      "shipped": true
     },
@@ -2417,7 +2434,7 @@
      "shipped": true
     },
     "pt-cell-types": {
-     "count": 236,
+     "count": 229,
      "floor": 100,
      "dropped": {
       "held": 15,
@@ -2425,7 +2442,8 @@
       "no label": 320,
       "a digit": 2,
       "too long": 4,
-      "the English name": 1
+      "the English name": 1,
+      "left out by a reader": 7
      },
      "shipped": true
     },
@@ -2585,7 +2603,7 @@
      "shipped": true
     },
     "nl-enzymes": {
-     "count": 287,
+     "count": 266,
      "floor": 100,
      "dropped": {
       "held": 15,
@@ -2597,7 +2615,8 @@
       "a mark": 57,
       "an acronym alone": 18,
       "a duplicate": 36,
-      "not of the theme": 8
+      "not of the theme": 8,
+      "left out by a reader": 21
      },
      "shipped": true
     },
@@ -2690,7 +2709,7 @@
      "shipped": true
     },
     "pt-enzymes": {
-     "count": 274,
+     "count": 273,
      "floor": 100,
      "dropped": {
       "held": 9,
@@ -2702,7 +2721,8 @@
       "an acronym alone": 9,
       "a mark": 5,
       "another script": 1,
-      "a duplicate": 2
+      "a duplicate": 2,
+      "left out by a reader": 1
      },
      "shipped": true
     },

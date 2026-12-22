@@ -318,7 +318,7 @@ export function evenCase(out, theme, lang) {
   if (theme.terms && lang !== "en") {
     const even = out.map((e) => ({ ...e, word: insideSmall(beginsSmall(e.word, lang), lang) }));
     /* Portuguese says whose syndrome it is: "síndrome de Omenn". */
-    if (lang === "pt") return even.map((e) => ({ ...e, word: e.word.replace(/^síndrome (?=\p{Lu}\p{Ll})/u, "síndrome de ") }));
+    if (lang === "pt") return even.map((e) => ({ ...e, word: e.word.replace(/^síndrome (?=\p{Lu}\p{Ll}+(?:[ -]|$))(?!Micro$)/u, "síndrome de ") }));
     /* Indonesian and Turkish labels are often in title case. One that still
        has a capital inside, on no name we know, is left out. */
     return lang === "id" || lang === "tr" ? even.filter((e) => !e.word.split(" ").slice(1).some((w) => /^\p{Lu}\p{Ll}+$/u.test(w) && !namesInTerms().has(w.toLowerCase()))) : even;
