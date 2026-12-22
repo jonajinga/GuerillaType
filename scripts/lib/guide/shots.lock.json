@@ -4210,15 +4210,16 @@
   "game-golf-computer-dark": {
     "file": "game-golf-computer-dark.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 9148,
-    "sha": "893aa89f6ed2c27534211cef30f27089e0b6d75f246fa50c7e29fc75e87dcff7",
+    "height": 568,
+    "bytes": 13142,
+    "sha": "afd459a665c65437f587dd7a5ecbfec187e23c260730ecbc7432655aee14eb0f",
     "fp": {
       "off": {
-        "hash": "a4ad4245ed9edcc2eaccf176803025ca7f2f250b082718386a39b65095a3d312",
-        "n": 25,
+        "hash": "f3cd1b3c7e0cc6b692514f59f9988c39d0272c600705a47cb96d2a594e987eca",
+        "n": 32,
         "texts": [
           "Daily",
+          "Every key is a stroke. Par is a clean ty",
           "Games",
           "Long",
           "Short",
@@ -4227,10 +4228,11 @@
         ]
       },
       "on": {
-        "hash": "a4ad4245ed9edcc2eaccf176803025ca7f2f250b082718386a39b65095a3d312",
-        "n": 25,
+        "hash": "f3cd1b3c7e0cc6b692514f59f9988c39d0272c600705a47cb96d2a594e987eca",
+        "n": 32,
         "texts": [
           "Daily",
+          "Every key is a stroke. Par is a clean ty",
           "Games",
           "Long",
           "Short",
@@ -4243,15 +4245,16 @@
   "game-golf-computer-light": {
     "file": "game-golf-computer-light.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 9230,
-    "sha": "f975ce1474da15bbfbf46a1c230610943a43c8b486be3ef1831eff3239420573",
+    "height": 568,
+    "bytes": 13888,
+    "sha": "cc85addf9152a864f2cef798ce2943199b572c3c18d0b287d6a51a06a17edf82",
     "fp": {
       "off": {
-        "hash": "e47b342b35ebc128aad25efd93ed957aa64a545f99d8757384597efacfcd16fd",
-        "n": 25,
+        "hash": "4f3766ee17b3c640e1e68d2ee7d849e891868a6e580b5d0d0960998c8f180a68",
+        "n": 32,
         "texts": [
           "Daily",
+          "Every key is a stroke. Par is a clean ty",
           "Games",
           "Long",
           "Short",
@@ -4260,10 +4263,11 @@
         ]
       },
       "on": {
-        "hash": "e47b342b35ebc128aad25efd93ed957aa64a545f99d8757384597efacfcd16fd",
-        "n": 25,
+        "hash": "4f3766ee17b3c640e1e68d2ee7d849e891868a6e580b5d0d0960998c8f180a68",
+        "n": 32,
         "texts": [
           "Daily",
+          "Every key is a stroke. Par is a clean ty",
           "Games",
           "Long",
           "Short",
@@ -4276,15 +4280,16 @@
   "game-golf-phone-dark": {
     "file": "game-golf-phone-dark.webp",
     "width": 716,
-    "height": 480,
-    "bytes": 7830,
-    "sha": "3ae2257f83b68d21b271ebc0a2f0c8c8363fa4bf0d6410144ae740137ecc3e1a",
+    "height": 568,
+    "bytes": 11966,
+    "sha": "8962e89b981888f911c05d8026f5a4d4a8028deb598a55d07e83b56ad6bbd02c",
     "fp": {
       "off": {
-        "hash": "d69c7d0f7c035820c3a4278b451146ca70ef047c25f8203dede61584aea4fb49",
-        "n": 25,
+        "hash": "32dadf2952db4f55ea7e6445b0f11670eedcc6b90bc8718c2a07a7fcf1d9cb9a",
+        "n": 32,
         "texts": [
           "Daily",
+          "Every key is a stroke. Par is a clean ty",
           "Games",
           "Long",
           "Short",
@@ -4293,10 +4298,11 @@
         ]
       },
       "on": {
-        "hash": "d69c7d0f7c035820c3a4278b451146ca70ef047c25f8203dede61584aea4fb49",
-        "n": 25,
+        "hash": "32dadf2952db4f55ea7e6445b0f11670eedcc6b90bc8718c2a07a7fcf1d9cb9a",
+        "n": 32,
         "texts": [
           "Daily",
+          "Every key is a stroke. Par is a clean ty",
           "Games",
           "Long",
           "Short",
@@ -4309,15 +4315,16 @@
   "game-golf-phone-light": {
     "file": "game-golf-phone-light.webp",
     "width": 716,
-    "height": 480,
-    "bytes": 8068,
-    "sha": "d4d461756504b1571c7d83db8e02a973d9ede81110586714f09911cb80e11def",
+    "height": 568,
+    "bytes": 12212,
+    "sha": "5b083e2d0d16adab1c80bbfcaaf50aa31175815d84d7329cbdb502130ecdab94",
     "fp": {
       "off": {
-        "hash": "7c132a29e74d21b5424860ee3d125097b725dc1310293a5a4c7bf7b7815762f6",
-        "n": 25,
+        "hash": "e4779ae7517f6ba1d6f8c603260a9b17fa1d09f2dd1aa6bf62311de4ac4dc529",
+        "n": 32,
         "texts": [
           "Daily",
+          "Every key is a stroke. Par is a clean ty",
           "Games",
           "Long",
           "Short",
@@ -4326,10 +4333,11 @@
         ]
       },
       "on": {
-        "hash": "7c132a29e74d21b5424860ee3d125097b725dc1310293a5a4c7bf7b7815762f6",
-        "n": 25,
+        "hash": "e4779ae7517f6ba1d6f8c603260a9b17fa1d09f2dd1aa6bf62311de4ac4dc529",
+        "n": 32,
         "texts": [
           "Daily",
+          "Every key is a stroke. Par is a clean ty",
           "Games",
           "Long",
           "Short",
