@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 384 new posts, one feature each, oldest first.
+-- 386 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -2341,3 +2341,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-599' AND title = 'Read ahead, and go back to a text' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Themed word lists', 'Themed word lists, each the names of one theme: the elements, the constellations, the planets and their moons, dog and cat breeds, birds of prey, instruments, programming languages, the Greek and Roman gods, the world''s languages, and sports. Each theme comes in English, and all but cat breeds come in Spanish and German too, such as Constellations in German, from Orion to Großer Bär, or Birds of prey in Spanish, from Águila real to cóndor californiano and beyond. Element symbols, all 118 from H to Og, for the shift key. In every themed list the best known names come first, and a whole set, such as the 118 elements or the 88 constellations, is there in full, in every language it comes in. Choose Themes under Kind on the word lists page to see them all, or open English and Other languages. A themed list''s page has Report a word, in its i, for a name that is wrong, missing or misspelled, and says where its names come from.', 'live', '["typing-test","library"]', NULL, NULL, 'release-602', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-602' AND title = 'Themed word lists');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-602' AND title = 'Themed word lists' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Find a list, and themed lists in French and Arabic', 'Find a list, the first choice in Word list under Options, searches every word list by its name, its theme or a word it holds: type eagle and Birds of prey comes first. Accents and capitals need not be typed. The themed word lists come in French too, every one of them, from the chemical elements and the constellations to the dog and cat breeds, birds of prey from Aigle royal on, instruments, programming languages, the gods, the world''s languages and sports. Nine of the themes come in Arabic, the first themed lists written right to left: the elements from هيدروجين on, the constellations, the planets and moons, birds of prey, instruments, programming languages, the gods, languages and sports. The Arabic lists leave out the vowel marks and the stretching stroke, so each name is typed as it is usually written. Choose Themes under Kind on the word lists page to see every themed list in every language.', 'live', '["typing-test","library"]', NULL, NULL, 'release-603', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-603' AND title = 'Find a list, and themed lists in French and Arabic');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-603' AND title = 'Find a list, and themed lists in French and Arabic' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
