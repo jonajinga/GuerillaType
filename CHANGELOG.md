@@ -18,7 +18,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
-## Release RATING-P2: The rating everywhere (2026-12-21)
+## Release 589: The rating everywhere (2026-12-22)
 
 - Plans/rating-and-competition.md, P2. A public profile's Rating and Service sections become one section, Standing: the Performance card (Rating with the season's best run, Measured speed with the personal best, Accuracy over the runs counted, Place, and Place by flag while the person shows a flag), What makes the rating (each kind's points and runs counted), then Rank and Service, and a footnote of one sentence for each part shown. Show my rating hides the card and the breakdown; Show my service points hides Service.
 - The best run opens its replay when the board still keeps a proof of that run (lb_entries, the same board and speed); otherwise it is plain words. The replay opening is shared with Watch (u-boot.js, openReplay).

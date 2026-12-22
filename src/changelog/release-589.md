@@ -1,7 +1,7 @@
 ---
-release: RATING-P2
-date: 2026-12-21
-order: RATING-P2-ORDER
+release: 589
+date: 2026-12-22
+order: 617
 title: "Your rating on your profile and beside your name"
 labels: [compete, profiles]
 accounts: true
