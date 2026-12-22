@@ -347,7 +347,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-row,.depot-later__list{list-style:none;position:relative;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
 .depot-later__list{margin-top:var(--space-3)}
 .depot-sec__all{position:absolute;top:-8px;right:0;display:flex;align-items:center;gap:var(--space-2);min-height:44px;margin:0;padding:0 var(--space-2);border:0;border-radius:var(--radius);background:none;color:var(--fg-1);font:inherit;cursor:pointer}
-.depot-sec:has(.depot-sec__all) .depot-sec__title{padding-right:7.5rem}
+.depot-sec--long .depot-sec__title{padding-right:7.5rem}
 .depot-sec__all:hover{background:var(--bg-2)}
 .depot-sec__all svg{flex:none;width:18px;height:18px;color:var(--fg-1);transition:transform var(--t-fast) var(--ease)}
 .depot-sec__all[aria-expanded="true"] svg{transform:rotate(180deg)}

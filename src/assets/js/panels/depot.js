@@ -231,7 +231,7 @@ const SLICE = 16;
 function shelfHtml(sh, bal) {
   const open = allOpen.has(sh.id);
   const list = open ? sh.list.slice(0, SLICE) : sh.list.slice(0, PER_SHELF);
-  return `<section class="depot-sec" id="depot-sec-${sh.id}" data-slot="${sh.id}" aria-labelledby="depot-${sh.id}-h">`
+  return `<section class="depot-sec${sh.all || sh.list.length > PER_SHELF ? " depot-sec--long" : ""}" id="depot-sec-${sh.id}" data-slot="${sh.id}" aria-labelledby="depot-${sh.id}-h">`
     + `<h2 class="depot-sec__title" id="depot-${sh.id}-h" tabindex="-1">${htmlEscape(sh.head)}${sh.count ? ` <span class="depot-sec__count">${n(sh.list.length)}</span>` : ""}</h2>`
     + (sh.sub ? `<p class="depot-sec__sub">${htmlEscape(sh.sub)}</p>` : "")
     + `<ul class="depot-row" id="depot-row-${sh.id}"${open ? " data-open" : ""} data-calm-content>${list.map((e) => cardHtml(e, bal, sh.named)).join("")}</ul>`
@@ -350,10 +350,37 @@ function paintGoods(p, bal, whole = false) {
     : shelves.length ? "" : show === "coins" ? `Nothing here is within your ${n(bal)} coins yet.` : "Nothing here to show. Choose Everything to see the rest.";
   none.hidden = !none.textContent;
 }
+/* A part's shelves go on the page a few at a time, the first at once, so a
+   slow phone is never held. What is still to come is put in place at once
+   when the shelves are drawn again, or a link names a card. */
+const AT_ONCE = 2;
+const toCome = new WeakMap();
+function lay(cat, shelves, bal, arts, whole) {
+  let at = 0;
+  const put = (k) => {
+    const t = document.createElement("template");
+    t.innerHTML = shelves.slice(at, at + k).map((sh) => shelfHtml(sh, bal)).join("");
+    at += k;
+    keepArts(t.content, arts);
+    cat.append(t.content);
+    watchArt(cat);
+  };
+  const all = () => { toCome.delete(cat); if (at < shelves.length) put(shelves.length); };
+  const next = () => { if (toCome.get(cat) !== all) return; put(AT_ONCE); if (at < shelves.length) scope.later(next, 0); else all(); };
+  cat.textContent = "";
+  if (whole) { all(); return; }
+  toCome.set(cat, all);
+  next();
+}
+/* A drawing made before goes on its new card. */
+function keepArts(host, arts) {
+  for (const el of host.querySelectorAll("[data-art]:not([data-drawn])")) { const svg = arts.get(el.dataset.art); if (svg) { arts.delete(el.dataset.art); el.dataset.drawn = "1"; el.append(svg); } }
+}
 function draw(cat, shelves, bal, whole = false) {
   const keys = shelves.map((s) => JSON.stringify([s.id, bal, allOpen.has(s.id), s.list.map((e) => e.key + (e.on ? "" : "-"))]));
   const was = painted.get(cat), same = !!was && was.ids.join() === shelves.map((s) => s.id).join();
-  if (same && keys.every((k, i) => k === was.keys[i])) { if (whole) fillRest(cat, shelves, bal, true); return; }
+  if (same && keys.every((k, i) => k === was.keys[i])) { if (whole) { toCome.get(cat)?.(); fillRest(cat, shelves, bal, true); } return; }
+  toCome.get(cat)?.();
   painted.set(cat, { keys, ids: shelves.map((s) => s.id) });
   const a = document.activeElement;
   const had = a && cat.contains(a) ? selOf(a) : "";
@@ -362,9 +389,8 @@ function draw(cat, shelves, bal, whole = false) {
   /* The same shelves in the same order: only those that changed are drawn
      again, so opening one costs no more than that one. */
   if (same) shelves.forEach((sh, i) => { if (keys[i] !== was.keys[i]) { const t = document.createElement("template"); t.innerHTML = shelfHtml(sh, bal); cat.children[i].replaceWith(t.content); } });
-  else cat.innerHTML = shelves.map((sh) => shelfHtml(sh, bal)).join("");
-  for (const el of cat.querySelectorAll("[data-art]:not([data-drawn])")) { const svg = arts.get(el.dataset.art); if (svg) { arts.delete(el.dataset.art); el.dataset.drawn = "1"; el.append(svg); } }
-  watchArt(cat);
+  else lay(cat, shelves, bal, arts, whole || !!had || shelves.some((sh) => allOpen.has(sh.id)));
+  if (same) { keepArts(cat, arts); watchArt(cat); }
   fillRest(cat, shelves, bal, whole);
   if (had) cat.querySelector(had)?.focus({ preventScroll: true });
 }
@@ -688,6 +714,7 @@ function openFromHash(hash) {
   /* A shelf, by its old or its new name: #depot-sec-q-kind opens the shelf of kinds and styles. */
   const m = /^#depot-sec-(q-[a-z0-9-]+|k-[a-z0-9-]+|[a-z0-9]+)$/.exec(hash);
   if (!m || (!QUARTERS && m[1].startsWith("q-"))) return;
+  paintGoods(getActive(), balanceNow(), true);
   document.getElementById(`depot-sec-${m[1].startsWith("q-") ? shelfOf(m[1]) : m[1]}`)?.scrollIntoView({ block: "start" });
 }
 
