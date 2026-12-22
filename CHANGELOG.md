@@ -28,6 +28,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Timed as Pages builds it, with accounts: 140 seconds with every page cached, 149 when only the number and its entry change, with 4 of 4,738 pages minified again.
 - check-changelog holds every page's footer to the newest entry; check-messages holds what the form sends and what the desk shows.
 
+## Release 610a: the Options menu under its button (2026-12-22)
+
+- From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.
+- The rating's line on the results card had a width of 62ch and no auto margins, so it stood at the left. Verified is set on the baseline of its line, not its middle. The picture and nameplate count the flag's 18 px overhang, so the three are centered together.
+- check-mode-bar holds both: the panel inside the window and under its button, and the ranked lines on the card's axis.
+
 ## Release 611: a build that stays under the limit (2026-12-22)
 
 - Cloudflare Pages may stop a build at 20 minutes, and the deploy of 587a to 609 took 24 in its build stage. A change to the layout changes every page, so none is found in the minifier's cache (scripts/lib/html-min-cache.mjs), and some 4,700 pages were minified one after another in the main thread.

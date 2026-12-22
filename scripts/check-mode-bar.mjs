@@ -291,6 +291,19 @@ for (const path of ["/", "/practice/"]) {
     await p.click("#tt-options");
     await p.mouse.click(700, 600);
     chk(await p.evaluate(() => document.getElementById("tt-options-panel").hidden), "C. and so does a press outside it");
+    /* Alone at the left of the bar, as in a ranked run, the panel opens to
+       the right, inside the window (the owner's screenshot, December 22,
+       2026). */
+    const mode = await p.evaluate(() => { const b = document.getElementById("tt-mode-bar"), m = b.dataset.mode; b.dataset.mode = ""; return m; });
+    await p.click("#tt-options");
+    const alone = await p.evaluate(() => {
+      const b = document.getElementById("tt-options").getBoundingClientRect(), r = document.getElementById("tt-options-panel").getBoundingClientRect();
+      return { button: [b.left, b.bottom], panel: [r.left, r.top, r.right], wide: innerWidth };
+    });
+    chk(alone.panel[0] >= 0 && alone.panel[2] <= alone.wide && Math.abs(alone.panel[0] - alone.button[0]) <= 1 && alone.panel[1] - alone.button[1] >= 0 && alone.panel[1] - alone.button[1] <= 12,
+      "C. alone in the bar, Options opens its panel under itself, inside the window", JSON.stringify(alone));
+    await p.keyboard.press("Escape");
+    await p.evaluate((m) => { document.getElementById("tt-mode-bar").dataset.mode = m; }, mode);
   }
   chk(roles.selName === "Word list" && roles.custom.every((n) => /^Custom /.test(n || "")), "C. the word list and the custom fields have names", JSON.stringify(roles));
   chk(roles.before, "C. every control of the bar comes before the text in the Tab order");
@@ -549,6 +562,21 @@ for (const path of ["/", "/practice/"]) {
     cardTop: document.getElementById("tt-results").getBoundingClientRect().top + scrollY,
   }));
   chk(!res.textShown && Math.abs(res.cardTop - textTop) < 120, "K. the results card takes the text's place", JSON.stringify({ ...res, textTop }));
+  /* A ranked run's lines (lb/verified.js, pages/ranked-run.js), as they are
+     written there: each on the card's axis, Verified level with its line. */
+  const lines = await p.evaluate(() => {
+    const card = document.getElementById("tt-results");
+    const box = document.createElement("div");
+    box.className = "ranked-result";
+    box.innerHTML = '<p class="ranked-result__verdict" data-accepted="1"><a class="ranked-result__verified" href="#"><svg viewBox="0 0 24 24"></svg><span>Verified</span></a> <span>Posted to the daily board.</span></p><p class="ranked-result__rating">+12 to your rating, your 28th best run.</p>';
+    (card.matches(".results--run") ? card : card.querySelector(".results--run") || card).prepend(box);
+    const text = (el) => { const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); return { mid: (b.left + b.right) / 2, bottom: b.bottom }; };
+    const c = box.getBoundingClientRect(), spans = box.querySelectorAll("p span");
+    const out = { axis: (c.left + c.right) / 2, verdict: text(box.querySelector(".ranked-result__verdict")).mid, rating: text(box.querySelector(".ranked-result__rating")).mid, level: text(spans[0]).bottom - text(spans[1]).bottom };
+    box.remove();
+    return out;
+  });
+  chk(Math.abs(lines.verdict - lines.axis) <= 2 && Math.abs(lines.rating - lines.axis) <= 2 && Math.abs(lines.level) <= 1.5, "K. a ranked run's lines stand on the card's axis, Verified level with the rest", JSON.stringify(lines));
   await p.waitForTimeout(800);
   await p.focus("#tt-results").catch(() => {});
   await p.keyboard.press("Enter");
