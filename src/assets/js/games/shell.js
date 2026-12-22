@@ -307,7 +307,17 @@ export function runGame(game) {
     if (max != null) {
       v.innerHTML = Array.from({ length: max }, (_, i) => `<span class="gx-heart${i < value ? " is-full" : ""}">${icon("heart")}</span>`).join("")
         + `<span class="visually-hidden">${value} of ${max}</span>`;
-    } else v.textContent = String(value);
+    } else {
+      /* The figure's own text is changed in place where it has one
+         (plans/motion-2.md, fault 15). Setting textContent swaps the text
+         node for a new one, and each swap made the browser check the
+         page's :has() rules again, and so every element under them: in
+         Typing Race, whose speed changes on every frame, 415 elements a
+         frame and over half of each second on a slow phone. */
+      const t = v.firstChild;
+      if (t && t.nodeType === 3 && !t.nextSibling) t.nodeValue = String(value);
+      else v.textContent = String(value);
+    }
   }
 
   /* ---- state ---- */
