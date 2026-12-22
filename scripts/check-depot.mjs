@@ -1277,8 +1277,8 @@ if (B && built) {
     await p.waitForTimeout(200);
     await p.goto(B + "/you/items/", { waitUntil: "load" });
     await p.waitForSelector(".cache-row", { timeout: 10000 });
-    const cache = await p.evaluate(() => [...document.querySelectorAll("[data-cache-items] .cache-row")].filter((b) => b.querySelector(".cache-row__state").textContent === "Worn").map((b) => b.dataset.more).sort());
-    chk(cache.includes("cursor-brass") && !cache.includes("cursor-pencil"), "J. a cursor chosen in Settings shows as worn in Your items", JSON.stringify(cache));
+    const cache = await p.evaluate(() => [...document.querySelectorAll("[data-cache-items] .cache-row")].filter((b) => b.querySelector(".cache-row__state").textContent.match(/^(?:Worn|In use)$/)).map((b) => b.dataset.more).sort());
+    chk(cache.includes("cursor-brass") && !cache.includes("cursor-pencil"), "J. a cursor chosen in Settings shows as in use in Your items", JSON.stringify(cache));
     await p.goto(B + "/settings/", { waitUntil: "load" });
     await p.waitForSelector("#set-caret optgroup[data-depot]", { state: "attached", timeout: 10000 });
     chk((await view()).select === "cursor-brass", "J. and it is still the choice in Settings after a reload");
@@ -1286,7 +1286,7 @@ if (B && built) {
     await p.waitForTimeout(200);
     await p.goto(B + "/you/items/", { waitUntil: "load" });
     await p.waitForSelector(".cache-row", { timeout: 10000 });
-    const cache2 = await p.evaluate(() => [...document.querySelectorAll("[data-cache-items] .cache-row")].filter((b) => b.querySelector(".cache-row__state").textContent === "Worn").map((b) => b.dataset.more));
+    const cache2 = await p.evaluate(() => [...document.querySelectorAll("[data-cache-items] .cache-row")].filter((b) => b.querySelector(".cache-row__state").textContent.match(/^(?:Worn|In use)$/)).map((b) => b.dataset.more));
     chk(!cache2.some((id) => id.startsWith("cursor-")), "J. a shape chosen in Settings shows no Shop cursor worn in Your items", JSON.stringify(cache2));
     await ctx.close();
     /* A plain visit stores nothing until the first save. */
