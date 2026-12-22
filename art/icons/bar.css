@@ -1,0 +1,56 @@
+/* The bottom bar as keys: four ways, laid over the bar the site has. For the boards only.
+   --cap a key's top, --side its front edge, --on the current page's key and --on-ink its words. */
+:root{--cap:#fff;--side:#B9B9B5;--plate:#DEDEDB;--on:#111;--on-side:#000;--on-ink:#fff;--travel:3px}
+:root[data-theme="dark"]{--cap:#333335;--side:#050505;--plate:#1C1C1E;--on:#EDEDED;--on-side:#9A9A9A;--on-ink:#111}
+[data-keys] .tab-bar__tab{position:relative}
+[data-keys]:not([data-keys="today"]) .tab-bar__label{overflow-wrap:normal}
+[data-keys]:not([data-keys="today"]) .tab-bar__tab{transition:transform 60ms ease-out,box-shadow 60ms ease-out}
+
+/* 1. Caps on a plate: five keycaps; the page you are on is held down and lit. */
+:is([data-keys="caps"],[data-keys="quiet"],[data-keys="owned"]) .tab-bar{gap:4px;padding:5px 5px 8px;border-radius:18px;background:var(--plate);backdrop-filter:none;border-color:var(--side)}
+:is([data-keys="caps"],[data-keys="quiet"],[data-keys="owned"]) .tab-bar__tab{min-height:51px;padding:3px 0;border-radius:10px;background:var(--cap);color:var(--fg-0);box-shadow:0 4px 0 var(--side)}
+:is([data-keys="caps"],[data-keys="quiet"],[data-keys="owned"]) .tab-bar__tab[aria-current]{background:var(--on);color:var(--on-ink);transform:translateY(var(--travel));box-shadow:0 1px 0 var(--on-side)}
+:is([data-keys="caps"],[data-keys="quiet"],[data-keys="owned"]) .tab-bar__tab[aria-current] .icon{color:var(--on-ink)!important}
+
+/* 1b. The same, with the page you are on held down but not lit. */
+[data-keys="quiet"] .tab-bar__tab[aria-current]{background:var(--plate);color:var(--fg-0);box-shadow:inset 0 2px 0 var(--side),0 0 0 1px var(--side)}
+[data-keys="quiet"] .tab-bar__tab[aria-current] .icon{color:var(--fg-0)!important}
+/* 1c. The same, in the colors of a keyboard a person owns (Navy and brass, art/tokens.mjs). */
+:root[data-keys="owned"][data-theme]{--plate:#1C2A47;--side:#101B33;--cap:#3A5286;--on:#CFA032;--on-side:#7E5F14;--on-ink:#1C2A47}
+[data-keys="owned"] .tab-bar__tab:not([aria-current]),[data-keys="owned"] .tab-bar__tab:not([aria-current]) .icon{color:#E9D9A8!important}
+
+/* 2. One long key, divided into five; the part you are on is pressed in. */
+[data-keys="long"] .tab-bar{padding:0;border:0;border-radius:16px;background:var(--cap);backdrop-filter:none;box-shadow:0 5px 0 var(--side),0 0 0 1px var(--side),0 12px 26px rgba(0,0,0,.18);bottom:calc(15px + env(safe-area-inset-bottom))}
+[data-keys="long"] .tab-bar__tab{min-height:56px;border-radius:0;color:var(--fg-0)}
+[data-keys="long"] .tab-bar__tab + .tab-bar__tab{border-left:1px solid var(--side)}
+[data-keys="long"] .tab-bar__tab:first-child{border-radius:16px 0 0 16px}[data-keys="long"] .tab-bar__tab:last-child{border-radius:0 16px 16px 0}
+[data-keys="long"] .tab-bar__tab[aria-current]{background:var(--plate);box-shadow:inset 0 3px 0 var(--side)}
+
+/* 3. Flat keys with only a lower edge, and no plate behind them. */
+[data-keys="flat"] .tab-bar{gap:6px;padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;box-shadow:none}
+[data-keys="flat"] .tab-bar__tab{min-height:56px;padding:3px 0 5px;border-radius:12px;border:1px solid var(--side);border-bottom-width:4px;background:var(--cap);color:var(--fg-0);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+[data-keys="flat"] .tab-bar__tab[aria-current]{background:var(--on);color:var(--on-ink);border-color:var(--on)}
+[data-keys="flat"] .tab-bar__tab[aria-current] .icon{color:var(--on-ink)!important}
+
+/* 4. Today's bar, with one key in it: the page you are on. Nothing else changes. */
+[data-keys="pressed"] .tab-bar{border-radius:20px}
+[data-keys="pressed"] .tab-bar__tab{border-radius:15px;color:var(--fg-0)}
+[data-keys="pressed"] .tab-bar__tab[aria-current]{background:var(--cap);box-shadow:inset 0 0 0 1px var(--side),inset 0 -4px 0 var(--side)}
+
+/* Larger text on a small phone: two rows, three keys and two, as a keyboard has rows. */
+[data-rows="2"] .tab-bar{display:flex!important;flex-wrap:wrap}
+[data-rows="2"] .tab-bar__tab{flex:1 1 30%}
+[data-rows="2"] .tab-bar__label{font-size:min(.75rem,6.4vw)}
+[data-rows="2"]:is([data-keys="caps"],[data-keys="quiet"],[data-keys="owned"]) .tab-bar{row-gap:8px}
+[data-rows="2"][data-keys="long"] .tab-bar{overflow:hidden}
+[data-rows="2"][data-keys="long"] .tab-bar__tab{border-radius:0!important}
+[data-rows="2"][data-keys="long"] .tab-bar__tab:nth-child(n+4){border-top:1px solid var(--side)}
+
+/* The press, held for the picture: Library is under the thumb. */
+[data-press]:is([data-keys="caps"],[data-keys="quiet"],[data-keys="owned"]) [data-tab="library"]{transform:translateY(var(--travel));box-shadow:0 1px 0 var(--side)}
+[data-press][data-keys="long"] [data-tab="library"]{background:var(--plate);box-shadow:inset 0 3px 0 var(--side)}
+[data-press][data-keys="flat"] [data-tab="library"]{transform:translateY(3px);border-bottom-width:1px;padding-bottom:8px;box-shadow:none}
+[data-press][data-keys="pressed"] [data-tab="library"]{background:var(--plate);transform:translateY(1px)}
+[data-press][data-keys="today"] [data-tab="library"]{background:color-mix(in srgb,var(--fg-0) 7%,transparent)}
+@media (prefers-reduced-motion:reduce){[data-keys] .tab-bar__tab{transition:none!important}}
+@media (forced-colors:active){[data-keys] .tab-bar__tab{border:1px solid ButtonText}[data-keys] .tab-bar__tab[aria-current]{background:Highlight;color:HighlightText;forced-color-adjust:none}}
