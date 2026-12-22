@@ -49,7 +49,6 @@ reason "modified"), and earns no speed achievement.
 | Growing words | words | Each 25 words go from short to long. | none |
 | Shrinking words | words | Each 25 words go from long to short. | none |
 | A letter held back | words | No word uses the chosen letter, with or without an accent. | none |
-| Mixed languages | words | Each word from one of two to four chosen lists, in turn. | none |
 | Words fade | view | A word fades once the cursor has left it. | a 0.6 s fade; none with reduced motion |
 | Next words hidden | view | Only the word you are on and 0 to 3 after it show. | none |
 | One word at a time | view | Only the word you are on shows. | none |
@@ -99,7 +98,7 @@ reason "modified"), and earns no speed achievement.
 Pairs that cannot be on together also include: any two that make all
 of a test's words (random letters, symbols, characters, binary, hex,
 the two addresses, arrows, poems, Wikipedia, weak keys, common words
-more often), each of those with made-up words, mixed languages or a
+more often), each of those with made-up words or a
 letter held back; any two that decide every letter's case; Morse code
 with anything that changes case, marks or numbers; hear each word with
 listen only; no spaces with underscores; mirrored keys with layout
@@ -165,7 +164,7 @@ undoes itself or hides every word.
 | No capitals and no punctuation | No capitals or marks | Built, beside the assists that ignore them. |
 | Underscores for spaces | Underscores for spaces | The space stays in the text; the underscore key types it. |
 | All capitals | All capitals | Built. |
-| Words from several languages | Mixed languages | Two to four word lists of your choice, a word from each in turn. |
+| Words from several languages | Find a list | Up to ten word lists chosen at once (release 616), a word from each in turn. Until then it was the modifier Mixed languages. |
 | Sign-language letters | left out | Needs a fingerspelling font, and none was found under a license that allows it to be shipped (OFL, Apache, CC0, CC BY or public domain): the house rule on third-party content. |
 | Letters shifted by 13 | Letters shifted by 13 | Built; the filter reads each new word. |
 | No restart or quit | No restart | Restart is refused during a run; Esc and End test still end it, because a run must always be easy to leave (no keyboard trap). |

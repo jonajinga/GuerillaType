@@ -32,6 +32,7 @@
    those facts.
 */
 
+import { mixLists, mixWhole } from "../engine/list-mix.js";
 import { loadLinks, linkText } from "../util/work-links.js";
 import { validate } from "../og/validate.js";
 import { MODES, LANGS, LAYOUTS, KIND_EYEBROW, durationLabel } from "../og/labels.js";
@@ -197,7 +198,8 @@ function paintNumbers(model) {
   if (model.modeLabel) meta.push(model.modeLabel);
   if (model.mode === "words" && model.w) meta.push(`${model.w} words`);
   if (model.dur) meta.push(durationLabel(model.dur));
-  if (model.langLabel) meta.push(model.langLabel);
+  if (model.langLists) meta.push(mixWhole(model.lang, (id) => model.langLists[mixLists(model.lang).indexOf(id)]));
+  else if (model.langLabel) meta.push(model.langLabel);
   if (model.layLabel && model.lay !== "qwerty") meta.push(model.layLabel);
   if (model.date) meta.push(model.date);
   setText("meta", meta.join(" · "));

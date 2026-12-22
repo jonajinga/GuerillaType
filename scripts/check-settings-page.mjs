@@ -88,7 +88,7 @@ console.log("\nS. the source");
     .concat([...page.matchAll(/\{\{ part\("[^"]+", "([^"]+)"\) \}\}/g)].map((m) => m[1]))
     .concat([...page.matchAll(/\{\{ slider\("([^"]+)"/g)].map((m) => m[1]))
     /* the picker's own opt("for", "modAhead") writes pref-modAhead, and
-       opt("mixed", "modList" + n) one for each slot */
+       opt("layouts", "modLayout" + n) one for each slot */
     .concat([...page.matchAll(/\bopt\("[^"]+", "(\w+)"( \+ n)?/g)].map((m) => `pref-${m[1]}${m[2] ? "{{ n }}" : ""}`));
   const ids = new Set([...written, ...byMacro].flatMap((id) => expand(id)).filter((id) => !/[{}]/.test(id)));
   const defaults = js.slice(js.indexOf("const DEFAULTS = {"), js.indexOf("};", js.indexOf("const DEFAULTS = {")));

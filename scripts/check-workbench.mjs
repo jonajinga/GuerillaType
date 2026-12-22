@@ -53,7 +53,8 @@
         of its kind out; the caps, case, artisan key and profile show on the
         keyboard and the cable, rest and mat round it; a part no longer
         owned reads as the site's own with its id kept; every legend still
-        holds 4.5 to 1 on every colorway in both themes.
+        holds 4.5 to 1 on every colorway in both themes. A part's sheet in
+        Your items leads to its row here, and offers no Use this keyboard.
 
    Usage: node scripts/check-workbench.mjs                      (node half)
           BASE_URL=http://127.0.0.1:8765 npm run workbench      (both) */
@@ -165,7 +166,7 @@ if (!BASE) {
 if (!existsSync(join(SITE, "keyboard", "index.html"))) { console.log("  FAIL  the workbench is built"); process.exit(1); }
 
 /* ---- the browser ---- */
-const { chromium } = await import("./lib/gate-browser.mjs");
+const { chromium, THIRD_PARTY_HOSTS } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 const errors = [];
 const newPage = async (opts = {}) => {
@@ -601,6 +602,47 @@ chk((await kbOf(p)).builds[0].settings.keycaps === undefined, "M. a set of keyca
 await open(p, "case");
 await p.locator("#wb-part-case [data-v=\"own\"]").click();
 chk(!(await kbOf(p)).builds[0].parts.includes(ALL_PARTS.case), "M. the site's own takes a part out");
+
+/* A part's own sheet in Your items: a part is not a keyboard, so it leads
+   here, to its row, and never offers Use this keyboard. A whole keyboard
+   does. One put in a keyboard's place while parts still offered that can
+   be taken back out. */
+{
+  const board = "keyboard-form-60", mat = ALL_PARTS.mat, caps = ALL_PARTS.keycaps;
+  await own(p, [board, mat, caps]);
+  await setPrefs(p, { quarters: { places: { keyboard: caps } }, keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [], settings: {} }] } });
+  /* With accounts on, Your items asks the account service for the partner keyboards; there is no service here, so it is answered with none. */
+  await p.route("**/keyboards/partners", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": new URL(BASE).origin, "access-control-allow-credentials": "true" }, body: JSON.stringify({ keyboards: [] }) }));
+  /* A page that answers one request answers the outside hosts too (lib/gate-browser.mjs). */
+  await p.route((u) => THIRD_PARTY_HOSTS.has(u.hostname), (r) => r.fulfill({ status: 200, contentType: r.request().resourceType() === "stylesheet" ? "text/css" : "text/javascript", headers: { "access-control-allow-origin": "*" }, body: "" }));
+  const sheetOf = async (id) => {
+    /* a load of its own each time: a change of the hash alone would leave the last sheet open */
+    await p.goto("about:blank");
+    await p.goto(BASE + "/you/items/");
+    await p.locator('#cache-part [data-part="keyboards"], [data-part="keyboards"]').first().click().catch(() => {});
+    await p.locator(`[data-keyboard="${id}"]`).click();
+    await p.waitForTimeout(120);
+    const r = await p.evaluate(() => ({ text: document.getElementById("item-sheet").innerText, bs: [...document.querySelectorAll("[data-item-buttons] > *")].map((b) => ({ t: b.textContent.trim(), href: b.getAttribute("href"), h: Math.round(b.getBoundingClientRect().height) })) }));
+    return r;
+  };
+  const m1 = await sheetOf(mat);
+  chk(m1.bs.length === 1 && m1.bs[0].t === "Fit it on the workbench" && m1.bs[0].href === "/keyboard/#wb-part-mat" && m1.bs[0].h >= 44 && /Not on your keyboard/.test(m1.text) && !/Use this keyboard|Use it/.test(m1.text), "M. a part's sheet in Your items leads to its row on the workbench and never offers Use this keyboard", JSON.stringify(m1));
+  await p.locator("[data-item-buttons] > a").click();
+  await settled(p);
+  await p.waitForFunction(() => document.activeElement === document.querySelector("#wb-part-mat summary"), null, { timeout: 5000 }).catch(() => {});
+  chk(await p.evaluate(() => document.getElementById("wb-part-mat").open && document.activeElement === document.querySelector("#wb-part-mat summary")), "M. the way there opens the part's row and puts the focus on it");
+  await p.locator(`#wb-part-mat [data-v="${mat}"]`).click();
+  const m2 = await sheetOf(mat);
+  chk(m2.bs.length === 1 && m2.bs[0].t === "Open the workbench" && /On your keyboard/.test(m2.text), "M. a part the build wears says it is on your keyboard", JSON.stringify(m2));
+  const b1 = await sheetOf(board);
+  chk(b1.bs.length === 1 && (QUARTERS_SHOWN ? b1.bs[0].t === "Put on your desk" : b1.bs[0].t === "Use it"), "M. a whole keyboard still offers to be used", JSON.stringify(b1));
+  const c1 = await sheetOf(caps);
+  chk(c1.bs.length === 2 && c1.bs[1].t === (QUARTERS_SHOWN ? "Take off your desk" : "Stop using it"), "M. a part put in a keyboard's place before can be taken back out", JSON.stringify(c1));
+  await p.locator('[data-item-buttons] [data-act="away"]').click();
+  await p.waitForTimeout(100);
+  chk(!((await prefsOf(p)).quarters.places || {}).keyboard, "M. and it is out");
+  await setPrefs(p, { quarters: {} });
+}
 
 /* contrast, on every colorway the person can own, in both themes */
 const CAPS = ["olive", "navy", "retro", "white", "bumble", "matcha", "lavender", "carbon"].map((c) => "keyboard-caps-" + c);

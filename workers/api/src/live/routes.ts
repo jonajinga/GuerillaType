@@ -35,8 +35,9 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        refuses a pair one of whom blocked the other, and passes the socket
        on with the person's number, codename, picture and rank in headers
        a browser cannot set.
-     GET  /live/race/<code> -> { open, kind, state, seats, cap, here, watching }
-       The public facts for the page.
+     GET  /live/race/<code> -> { open, kind, state, seats, cap, here, watching, mine? }
+       The public facts for the page; `mine`, whether the duel is the
+       asker's own, only when a session asks.
      POST /live/race/<code>/run { log, g? } -> { ok, wpm, acc, ms }
        The Worker replays the log (checkedRun), then tells the room the
        result in one call. The replay runs here and not in the room, so the
@@ -96,7 +97,7 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        (live_races.open_watch, migration 0094) is served only to a person
        who raced it, by their session or their guest token. A run the
        replay refused was never kept, so it is never served. The results
-       and their logs go together at 30 days (sweepLive).
+       and their logs are kept (sweepLive).
      GET and PUT /live/replay-switch -> { on }
        (Release 483.) Let others replay my races, on from the start (an
        opt_outs row, live_replay, only when turned off). Off, the person's
@@ -244,7 +245,10 @@ async function facts(request: Request, env: Env, rawCode: string): Promise<Respo
   const f = await roomOf(env, code).facts();
   /* No room and no duel of that code: not open, so a page need not try a socket. */
   if (f.state === null && !(await duelOf(env, code))) throw notOpen();
-  return json(f, request, env, { headers: NO_STORE });
+  /* Asked with a session, the facts say whether the duel is theirs. */
+  const s = await authenticate(request, env).catch(() => null);
+  const mine = s ? (await duelOf(env, code))?.maker_id === s.user.id : false;
+  return json({ ...f, ...(s ? { mine } : {}) }, request, env, { headers: NO_STORE });
 }
 
 /* POST /live/race/<code>/run */
@@ -258,8 +262,6 @@ async function run(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   const room = roomOf(env, code);
   const t = await room.target(who.key);
   if (!t) throw new HttpError(409, "no_race", "There is no race to send that to. It may have ended.");
-  if (who.user) {
-  }
   let checked;
   try {
     checked = checkedRun(t.board, t.seed, body.log, () => new HttpError(404, "not_found", "That race is gone."), undefined, env);
@@ -271,7 +273,7 @@ async function run(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   /* The run is kept before the room hears of it: the last run in ends the
      race, and the room writes each place onto the rows that are there. A
      run the room then refuses (B8) takes its row back. Kept beside the
-     result for the replay (B4a), 30 days; a guest's row carries the
+     result for the replay (B4a), for good; a guest's row carries the
      codename made for the visit and is tied to no account. */
   const row = () => env.DB.prepare(
     `INSERT OR REPLACE INTO live_race_runs (race_id, user_id, guest_id, handle, wpm, acc, ms, log) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,

@@ -54,7 +54,9 @@ function nextDay(iso) {
 }
 /* The highest level ever shown on any track (engine/skill.js). */
 const peakLevel = (p) => Number(p.skill && p.skill.peak) || 0;
-const langs = (p) => new Set(runList(p).map((s) => s.lang).filter(Boolean));
+/* The word lists typed. A mix (engine/list-mix.js) is no list of its
+   own, and typing one word from each of ten is not typing ten lists. */
+const langs = (p) => new Set(runList(p).map((s) => s.lang).filter((l) => l && !/^mix\./.test(l)));
 /* A run whose speed is no fair measure: a test ended early (a sprint of
    a few seconds can be very fast) or paused (two short runs with a rest
    between). It is saved and listed, and earns no speed achievement
@@ -1044,7 +1046,7 @@ export const ALL_ACHIEVEMENTS = [
       return required.every((m) => modes.has(m));
     } },
   { id: "langs-3", name: "Polyglot starter", desc: "Practice in three different word sources.", group: "Variety", retired: true, sameAs: "variety-langs-3",
-    test: (p) => new Set(runList(p).map((s) => s.lang).filter(Boolean)).size >= 3 },
+    test: (p) => langs(p).size >= 3 },
   /* Authors by full name (engine/quote-authors.js; the owner, November
      22, 2026): it went by the word a quote's id begins with, so John
      Adams and John Quincy Adams were one author, and William Blake and

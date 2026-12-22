@@ -10,7 +10,6 @@
                      auto-advance switches (sync/merge.js, lwwFields).
      modLayouts      the layouts layout cycling goes through, in order;
      modLayoutEvery  every how many words it moves on, 0 for once a run;
-     modLists        the word lists Mixed languages draws from;
      modAhead        how many words Next words hidden still shows;
      modReadAhead    how many words Read ahead hides;
      modLetter       the letter A letter held back leaves out.
@@ -20,7 +19,6 @@
 import { getActive, updateActive } from "../profiles.js";
 import { Analytics } from "../analytics.js";
 import { LAYOUT_LIST } from "../engine/layouts.js";
-import { dirForList } from "../engine/text-direction.js";
 import { THEMES } from "../engine/themed-lists.js";
 import { setFromPrefs, turnOn, SLOTS } from "../engine/modifiers.js";
 
@@ -70,21 +68,19 @@ export function writeModifier(id, on) {
   return res.off;
 }
 
-/* One choice. A layout or list slot is written into its list at its
+/* One choice. A layout slot is written into the list at its
    place (slot 1 to SLOTS), and the list is kept without gaps or
    repeats; the rest are numbers, or the letter. */
 export function writeModOption(name, value) {
-  const slot = /^(modLayout|modList)(\d)$/.exec(name || "");
+  const slot = /^modLayout(\d)$/.exec(name || "");
   updateActive((p) => {
     p.preferences = p.preferences || {};
     if (slot) {
-      const key = slot[1] === "modLayout" ? "modLayouts" : "modLists";
-      const set = profileMods(p);
-      const cur = slotValues(key === "modLayouts" ? set.layouts : set.lists);
-      cur[Number(slot[2]) - 1] = String(value || "");
+      const cur = slotValues(profileMods(p).layouts);
+      cur[Number(slot[1]) - 1] = String(value || "");
       const out = [];
       for (const v of cur) if (v && !out.includes(v)) out.push(v);
-      p.preferences[key] = out;
+      p.preferences.modLayouts = out;
     } else if (name === "modLetter") {
       p.preferences.modLetter = String(value || "e");
     } else if (name === "modLayoutEvery" || name === "modAhead" || name === "modReadAhead") {
@@ -102,30 +98,12 @@ export function slotValues(list) {
   return out;
 }
 
-/* Fill a slot select with the choices it offers: the word lists (copied
-   from the page's own list picker, groups and all) or the layouts. A
-   third or fourth slot also offers None. Once only. */
+/* Fill a slot select with the layouts it offers. A third or fourth slot
+   also offers None. Once only. */
 export function fillSlotSelect(sel) {
   if (!sel || sel.options.length) return;
   if (sel.hasAttribute("data-none")) sel.add(new Option("None", ""));
-  if (sel.dataset.fill === "layouts") {
-    for (const l of LAYOUT_LIST) if (l.id !== "numpad") sel.add(new Option(l.name, l.id));
-    return;
-  }
-  const src = document.querySelector("#tt-wordlist, #set-language");
-  if (!src) return;
-  for (const child of src.children) {
-    const copy = child.cloneNode(true);
-    /* A list written right to left cannot share a line with one written
-       left to right, so Mixed languages does not offer it. */
-    /* Find a list opens a search, and is no list. */
-    if (copy.tagName === "OPTION" && copy.hasAttribute("data-find")) continue;
-    if (copy.tagName === "OPTION" && dirForList(copy.value) === "rtl") continue;
-    for (const o of copy.querySelectorAll ? [...copy.querySelectorAll("option")] : []) if (dirForList(o.value) === "rtl") o.remove();
-    for (const o of copy.querySelectorAll ? copy.querySelectorAll("option") : []) o.removeAttribute("selected");
-    if (copy.tagName === "OPTION") copy.removeAttribute("selected");
-    sel.appendChild(copy);
-  }
+  for (const l of LAYOUT_LIST) if (l.id !== "numpad") sel.add(new Option(l.name, l.id));
 }
 
 /* Store a whole set as the person's own: every switch, and every
@@ -141,7 +119,6 @@ export function writeWholeSet(set) {
     p.preferences.modifiers = map;
     p.preferences.modLayouts = set.layouts.slice();
     p.preferences.modLayoutEvery = set.every;
-    p.preferences.modLists = set.lists.slice();
     p.preferences.modAhead = set.ahead;
     p.preferences.modReadAhead = set.hidden;
     p.preferences.modLetter = set.letter;

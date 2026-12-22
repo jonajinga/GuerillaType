@@ -554,6 +554,23 @@ try {
   await sleep(300);
   const withV = await (await fetch(`${API}/u/${handle}`)).json();
   chk(withV.verified && withV.verified["time-60"] && withV.verified["time-60"].wpm === 88.5, "and the API reports it as verified", JSON.stringify(withV.verified));
+  /* Show my best runs, off (release 612a): neither kind of best run is in
+     the answer, nor the address of one, and the board keeps its entry. */
+  {
+    const setRecords = (on) => page.evaluate(async ([a, on]) => {
+      const p = await import("/assets/js/sync/publish.js"), s = await import("/assets/js/auth/session.js");
+      const me = s.readSession().user, st = p.readPublic(me.id), sum = p.summaryFor(st.profileId);
+      sum.show = { ...sum.show, records: on };
+      const r = await fetch(a + "/me/public", { method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profileId: st.profileId, summary: sum }) });
+      return r.status;
+    }, [API, on]);
+    chk((await setRecords(false)) === 200, "the page is saved with Show my best runs off");
+    const off = await (await fetch(`${API}/u/${handle}`)).json();
+    chk(JSON.stringify(off.verified) === "{}" && JSON.stringify(off.summary.bests) === "{}" && !/88\.5|\/proof\//.test(JSON.stringify({ ...off, ranks: null, placesOver: null })), "off, the page's answer has no best run of either kind, nor the address of one", JSON.stringify([off.verified, off.summary.bests]));
+    const lb = await (await fetch(`${API}/lb/time-60`)).json();
+    chk(JSON.stringify(lb).includes("88.5"), "and the leaderboard keeps the entry", JSON.stringify(lb).slice(0, 200));
+    chk((await setRecords(true)) === 200, "and it is turned on again");
+  }
 
   /* ---- E ---- */
   console.log("\n## E. The page, as production serves it, to a visitor with no session");
@@ -1262,6 +1279,47 @@ try {
   chk(built.shown && built.heading === "Workbench" && built.name === "Evening", "the build shows under a heading, with its name", JSON.stringify(seen));
   chk(built.keys > 40 && built.feel === "tactile" && built.legend === "large" && /olive/.test(built.skin) && built.light === "press", "drawn as the owner built it: the keys, the feel, big legends, the olive caps they own and the light they chose", JSON.stringify(seen));
   chk(built.still, "in a still frame, until Play");
+  /* The colors, the flag and the figures as drawn (the profile's repairs, December 22, 2026). The page once lacked
+     the live keyboard's stylesheet, and every key was solid black with nothing here to see it. */
+  {
+    const flagged = patched.replace(/(<script type="application\/json" id="gt-u-data">)([\s\S]*?)(<\/script>)/, (m, a, json, c) => a + JSON.stringify({ ...JSON.parse(json), flagCc: "fr", pic: "m:head:grin:teal" }).replace(/</g, "\\u003c") + c);
+    const look = async (theme, width, olive) => {
+      const cx = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" });
+      await cx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
+      const pg = await cx.newPage();
+      const body = olive ? flagged : flagged.replace('"parts":["keyboard-caps-olive"]', '"parts":[]');
+      await pg.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body }));
+      await pg.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+      await pg.waitForSelector("#tt-live-keyboard-svg .live-kb__key", { timeout: 15000 });
+      await pg.waitForSelector("#u-disc .disc__pole svg", { timeout: 5000 }).catch(() => {});
+      await pg.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+      await pg.waitForTimeout(400);
+      const r = await pg.evaluate(() => {
+        const lum = (c) => { const v = (c.match(/[\d.]+/g) || []).slice(0, 3).map((x) => { const y = Number(x) / 255; return y <= 0.04045 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+        const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+        const keys = [...document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key")].map((k) => [k.querySelector(".live-kb__cap"), k.querySelector(".live-kb__lbl")]).filter(([c, l]) => c && l && l.textContent.trim());
+        const worst = Math.min(...keys.map(([c, l]) => ratio(getComputedStyle(c).fill, getComputedStyle(l).fill)));
+        const pole = document.querySelector("#u-disc .disc__pole"), best = document.querySelector('[data-u="best"]');
+        const range = document.createRange(); range.selectNodeContents(best);
+        const tile = best.closest(".ap-tile").getBoundingClientRect(), num = range.getBoundingClientRect();
+        const dlg = document.getElementById("u-all-bests"); dlg.showModal();
+        const over = [dlg, ...dlg.querySelectorAll(".dialog__body")].map((e) => e.scrollWidth - e.clientWidth);
+        const cut = [...dlg.querySelectorAll("th, td")].filter((c) => c.getClientRects().length && c.getBoundingClientRect().right > dlg.getBoundingClientRect().right + 0.5).length;
+        return { keys: keys.length, worst: Math.round(worst * 10) / 10, cap: getComputedStyle(keys[0][0]).fill, clip: getComputedStyle(document.getElementById("u-disc")).overflowX, pole: !!pole && pole.getBoundingClientRect().width > 10, lines: range.getClientRects().length, best: best.textContent, inTile: num.right <= tile.right - 8, tints: document.documentElement.hasAttribute("data-finger-colors"), over: Math.max(...over), cut };
+      });
+      await cx.close();
+      return r;
+    };
+    const looks = await Promise.all([["light", 390, true], ["dark", 390, false], ["light", 1440, false], ["dark", 1440, true]].map(async (a) => [a, await look(...a)]));
+    for (const [[theme, width, olive], r] of looks) {
+      const where = `${theme}, ${width} px`;
+      chk(r.keys > 40 && r.worst >= 3 && (!olive || r.cap !== "rgb(0, 0, 0)"), `${where}: every key's legend stands out from its cap (3 to 1 or more), ${olive ? "in the olive caps" : "in the plain caps"}`, JSON.stringify(r));
+      chk(r.pole && r.clip === "visible", `${where}: the flag flies on its pole beside the picture, not clipped to the circle`, JSON.stringify(r));
+      chk(r.lines === 1 && r.inTile, `${where}: Best speed is on one line, inside its tile`, JSON.stringify(r));
+      chk(!r.tints, `${where}: the reader's own finger colors stay off somebody else's keyboard`);
+      chk(r.over <= 0 && r.cut === 0, `${where}: All best runs fits its sheet, with no column cut off`, JSON.stringify(r));
+    }
+  }
   chk(/Evening/.test(built.label) && /tactile/.test(built.label), "a screen reader is told which keyboard it is", built.label);
   chk(built.hear && built.play && !built.soundOn && built.typedHidden, "Hear it, Play and Sound with Play (off) are there, and nothing plays by itself", JSON.stringify(seen));
   chk(kJs.length === 1, "the drawing's code was fetched once, when the part came on screen", kJs.length);

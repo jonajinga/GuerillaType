@@ -75,13 +75,29 @@ console.log("\n## A. The rules");
     earned: ["daily:2026-11-20", "daily:2026-11-20", "weekly:2026-11-16", "daily:2099-01-01", "daily:2001-05-05", "bonus:2026"],
     drops: { "2026-11-21": { n: 12 }, "2026-11-22": { n: 99 } },
   }, now);
-  chk(JSON.stringify(plan.items.map((i) => i.id)) === '["frame-rope","frame-brass","neck-tags"]' && plan.items[2].at === new Date(now).toISOString(), "the import keeps the items the Shop sells (every grade but Revolutionary, the brass frame Unique), never an id outside the catalog, and no purchase after now", JSON.stringify(plan.items));
-  chk(plan.earned === 10 + 50 + 12 && plan.spent === 50 + 400 + 50 && plan.coins === 0 && plan.credits.length === 3, "each mission once at the table's reward, a drop of 5 to 25, nothing in the future or before 2025; coins never below zero", JSON.stringify(plan));
+  chk(JSON.stringify(plan.items.map((i) => i.id)) === '["frame-rope"]' && plan.left === 2, "the import keeps the items the Shop sells only while the credits pay for them, in the order bought, and never an id outside the catalog", JSON.stringify(plan.items));
+  chk(plan.earned === 10 + 50 + 12 && plan.spent === 50 && plan.coins === 22 && plan.credits.length === 3, "each mission once at the table's reward, a drop of 5 to 25, nothing in the future or from before the site", JSON.stringify(plan));
+  const paid = T.importPlan({ bought: { "frame-brass": { at: "2026-11-20T00:00:00Z" }, "neck-tags": { at: "2030-01-01T00:00:00Z" } }, earned: ["monthly:2026-08", "monthly:2026-09", "monthly:2026-10"] }, now);
+  chk(JSON.stringify(paid.items.map((i) => i.id)) === '["frame-brass","neck-tags"]' && paid.items[1].at === new Date(now).toISOString() && paid.coins === 150, "an honest count keeps all of it (every grade but Revolutionary, the brass frame Unique), and dates no purchase after now", JSON.stringify(paid.items));
+  chk(T.importPlan({ earned: ["daily:2026-05-05", "monthly:2026-04", "daily:2026-05-07"] }, now).earned === 10, "nothing counts from before the site's first release");
+  /* Release 612b: an imported item waits for the account's age, and what is earned later shares the allowance. */
+  const dearer = { depot: { bought: { "frame-rope": { at: "2026-11-20T00:00:00Z", price: 30 }, "neck-tags": { at: "2026-11-20T00:00:00Z" }, "q:desk-mug": { at: "2026-11-20T00:00:00Z", price: 20 } }, banked: Object.fromEntries(Array.from({ length: 20 }, (_, k) => [`daily:2026-10-${String(k + 1).padStart(2, "0")}`, 1])), drops: {} } };
+  const dl = D.ledgerOf(dearer, new Date(now));
+  chk(dl.spentTotal === 30 + 50 + 20 && dl.balance === 100 && D.sellable(dearer, "frame-rope", new Date(now)).coins === 15 && D.sellable(dearer, "neck-tags", new Date(now)).coins === 25, "the browser's ledger counts the price paid, gear and room things alike, or today's where none was kept, and a sale back gives half of it", JSON.stringify([dl.spentTotal, dl.balance]));
+  chk(/await onRecord\(env, user\.id, /.test(read("workers/api/src/social/trading-post.ts")) && (read("workers/api/src/social/trading-post.ts").match(/await onRecord\(/g) || []).length === 2, "the import and every later report ask one check of the service's own records");
+  const way = T.comingOf({ arriving: [{ coins: 10, due: "2026-11-27T00:00:00Z" }], carried: { coins: 4500, due: "2026-12-12T20:00:00Z" } });
+  chk(way.coins === 4510 && T.comingText(way, { nowMs: now }).replace(/\u00a0/g, " ") === `4,510 more coins are on the way. The last arrive by ${new Date(way.due).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.` && /^4,510 more by [A-Z][a-z]+\u00a0\d+,\u00a0\d{4}$/.test(T.comingText(way, { short: true, nowMs: now })) && T.comingOf({ arriving: [], carried: null }) === null && T.comingText(way, { nowMs: Date.parse("2027-01-01") }) === "",
+    "the line under a balance counts every coin on the way and the day the last arrives, and ends that day", JSON.stringify(way));
+  const holds = T.importHolds([{ id: "frame-brass", price: 400 }, { id: "q:kind-tree", price: 150 }, { id: "neck-tags", price: 50 }, { id: "back-cape", price: 700 }].filter((x) => T.tradable(x.id) || x.id.startsWith("q:")), 600, now, now);
+  chk(holds.length >= 1 && holds[0].item === "neck-tags" && holds[0].due === new Date(now + 86400000).toISOString() && !holds.some((h) => h.item === "q:kind-tree") && T.importHolds([{ id: "frame-brass", price: 400 }], 1000, now - 60 * 86400000, now).length === 0,
+    "an item from the first count waits for the day the allowance reaches it, in the order bought; an account of some age has no wait", JSON.stringify(holds));
+  chk(["daily:2026-11-20", "weekly:2026-11-16", "campaign:2026-11-16", "drop:2026-11-20"].every((r) => T.earnedPace(r) === "now") && ["ach:x", "monthly:2026-11", "annual:2026"].every((r) => T.earnedPace(r) === "age") && ["service:2026-11-16:1", "race:2026-11-20:1"].every((r) => T.earnedPace(r) === "checked"),
+    "a day's or a week's coins show at once, achievements and the longer missions arrive with a new account's age, and what the service counts itself is outside the allowance");
   /* Your quarters (engine/quarters.js): what they cost is spent before
      the coins carry over, at the tables' price, so the service starts
      from the coins the device showed; nothing of them is an item. */
   const qp = T.importPlan({ bought: { "q:step-2": { at: "2026-11-20T00:00:00Z", price: 1 }, "q:shelf-brass": { at: "2026-11-20T00:00:00Z" }, "q:nothing": {}, "frame-rope": { at: "2026-11-20T00:00:00Z" } }, earned: Array.from({ length: 50 }, (_, k) => `daily:${new Date(Date.UTC(2026, 9, 1 + k)).toISOString().slice(0, 10)}`) }, now);
-  const qProfile = { depot: { bought: { "q:step-2": { at: "2026-11-20T00:00:00Z", price: 1 }, "q:shelf-brass": { at: "2026-11-20T00:00:00Z", price: 150 }, "frame-rope": { at: "2026-11-20T00:00:00Z", price: 50 } }, banked: Object.fromEntries(Array.from({ length: 50 }, (_, k) => [`daily:${new Date(Date.UTC(2026, 9, 1 + k)).toISOString().slice(0, 10)}`, 1])), drops: {} } };
+  const qProfile = { depot: { bought: { "q:step-2": { at: "2026-11-20T00:00:00Z", price: 250 }, "q:shelf-brass": { at: "2026-11-20T00:00:00Z", price: 150 }, "frame-rope": { at: "2026-11-20T00:00:00Z", price: 50 } }, banked: Object.fromEntries(Array.from({ length: 50 }, (_, k) => [`daily:${new Date(Date.UTC(2026, 9, 1 + k)).toISOString().slice(0, 10)}`, 1])), drops: {} } };
   const devBal = D.ledgerOf(qProfile, new Date(now)).balance;
   chk(qp.spent === 250 + 150 + 50 && qp.coins === 500 - 450 && qp.coins === devBal && JSON.stringify(qp.items.map((i) => i.id)) === '["frame-rope"]' && qp.quarters.length === 2,
     "the import counts your room's steps and things as spent, at the tables' price, so the coins carried over are the device's", JSON.stringify({ spent: qp.spent, coins: qp.coins, devBal }));
@@ -133,6 +149,20 @@ console.log("\n## A. The rules");
   chk(["src/assets/js/panels/depot.js", "src/assets/js/panels/cache.js"].every((f) => { const t = read(f); return /refreshFromService\(\)/.test(t) && /visibilitychange/.test(t); }), "the Shop and Your items ask the service when they open and when they come back into view");
 }
 
+/* The hand-over (release 612a): once, after a sync, never while another
+   profile here has bought anything, and before a page that shows
+   something bought is published. */
+{
+  const ts = read("src/assets/js/social/trade-sync.js"), pub = read("src/assets/js/sync/publish.js"), pic = read("src/assets/js/social/picture-account.js"), holds = read("workers/api/src/social/holds.ts");
+  chk(/export function handOver\(\{ afterSync = false \} = \{\}\)/.test(ts) && /if \(keptPurse\(\)\) return Promise\.resolve\(true\);/.test(ts) && /if \(!afterSync \|\| !open \|\| getProfiles\(\)\.some\(\(p\) => p && p\.id !== open\.id && Object\.keys\(depotOf\(p\)\.bought\)\.length > 0\)\) return Promise\.resolve\(false\);/.test(ts),
+    "a browser hands its items over once, after a sync, and not while another profile in it has bought anything");
+  chk(pub.indexOf("await handOverFor(summary, afterSync);") > 0 && pub.indexOf("await handOverFor(summary, afterSync);") < pub.indexOf("sending = putMyPublic(") && pic.indexOf("handOver({ afterSync: true })") > 0 && pic.indexOf("handOver({ afterSync: true })") < pic.indexOf("await api.putMyFlag(flag)"), "before it publishes a page or a flag that shows one");
+  const early = /export const HANDS_OVER_EARLY = true;/.test(read("src/assets/js/social/hand-over.js"));
+  chk(/if \(!HANDS_OVER_EARLY \|\| !uid\(\)\) return Promise\.resolve\(false\);/.test(ts) && /if \(!HANDS_OVER_EARLY \|\| !showsBought\(summary\)\) return;/.test(pub) && /if \(HANDS_OVER_EARLY && flag && synced\)/.test(pic), "and only while its switch is on (social/hand-over.js); off, opening Trades alone hands over");
+  chk(/show something you bought on your public page/.test(read("src/privacy.md")) === early, `the privacy page says when a browser hands its items over: ${early ? "a page or a flag that shows one, too" : "the first time you open Trades"}`);
+  chk(early || /export const RECORD_NEEDED: boolean = false;/.test(holds), "RECORD_NEEDED waits for HANDS_OVER_EARLY");
+}
+
 console.log("\n## B. The account service");
 {
   const mig = existsSync(join(ROOT, "workers/api/migrations/0065_trading_post.sql")) ? read("workers/api/migrations/0065_trading_post.sql") : "";
@@ -153,7 +183,7 @@ console.log("\n## B. The account service");
   chk(sw === "ALTER TABLE inbox_prefs ADD COLUMN trades INTEGER NOT NULL DEFAULT 1;", "migration 0066 adds Trades switch, on, and nothing else");
   chk((src.match(/await putNotice\(/g) || []).length === 1 && (src.match(/await tradeNotice\(/g) || []).length === 4 && /if \(!\(await prefsOf\(env, to\)\)\.trades\) return;/.test(src), "every trade dispatch waits on its recipient's switch");
   chk(/data-inbox-pref="trades"/.test(read("src/you-inbox.njk")) && /turn off Trades under What can reach you/.test(read("src/privacy.md")), "the inbox has the switch, and the privacy page says how to turn it off");
-  chk(/importPlan\(body, nowMs\)/.test(src) && /if \(await purseOf\(env, user\.id\)\) return json\(await view/.test(src), "the import is the shared rule's, once");
+  chk(/importPlan\(body, nowMs, \{ counts: \(ref: string\) => !refused\.has\(ref\), extra: grant \}\)/.test(src) && /if \(await purseOf\(env, user\.id\)\) return json\(await view/.test(src), "the import is the shared rule's, once");
   chk(/creditOf\("mission", id, \{ from, nowMs \}\)/.test(src) && /forSale\(it, new Date\(nowMs\)\)/.test(src), "a credit and a purchase are checked by the shared rules");
   chk(/audience = 'everyone' OR \(SELECT COUNT\(\*\) FROM follows/.test(src) && /NOT EXISTS \(SELECT 1 FROM blocks/.test(src), "a listing is seen by everyone, or by friends only, never across a block");
   const idx = read("workers/api/src/index.ts");
@@ -166,7 +196,15 @@ console.log("\n## B. The account service");
   /* Release 246: the coins a trade brings wait in trade_arrivals, in the
      swap's one batch, and never go straight to the purse. */
   chk(/INSERT INTO trade_arrivals/.test(swap) && !/SET coins = coins \+/.test(swap) && /HOLD_MS/.test(swap), "a trade's coins set out for the purse and arrive three days later");
-  chk(/importAllowance\(await ageOf\(env, user\.id, nowMs\)\)/.test(src) && /await settle\(env, user\.id\)/.test(src), "the import is capped by the account's age, and what is due arrives before every route");
+  chk(/const age = await ageOf\(env, user\.id, nowMs\);/.test(src) && /Math\.min\(plan\.coins, importAllowance\(age\)\)/.test(src) && /await settle\(env, user\.id\)/.test(src), "the import is capped by the account's age, and what is due arrives before every route");
+  /* Release 612b. */
+  const hm = existsSync(join(ROOT, "workers/api/migrations/0111_import_holds.sql")) ? read("workers/api/migrations/0111_import_holds.sql").replace(/--.*$/gm, "") : "";
+  chk(/^\s*CREATE TABLE IF NOT EXISTS trade_import_holds \([\s\S]*ON DELETE CASCADE[\s\S]*\) WITHOUT ROWID;\s*$/.test(hm) && (hm.match(/;/g) || []).length === 1, "migration 0111 adds one table and changes nothing else");
+  chk((src.match(/await holdOf\(/g) || []).length === 2 && /await settle\(env, user\.id, nowMs\);/.test(src.slice(src.indexOf("export async function earn"), src.indexOf("export async function buy"))), "a waiting item is neither traded nor sold back, and what is earned later is paid through the allowance");
+  chk((src.match(/\) < \$\{(LISTING|OFFER)_CAP\}/g) || []).length === 2 && !/>= (LISTING|OFFER)_CAP/.test(src), "both caps are counted in the statement that writes the row");
+  chk(!/They (already )?(have|do not have|received)/.test(src) && [...src.matchAll(/await (?:canGive|mustNotHold)\(env, ([\w.]+),/g)].length === 6 && [...src.matchAll(/await (?:canGive|mustNotHold)\(env, ([\w.]+),/g)].every((m) => m[1] === "user.id"), "a refusal is only ever about the person asking, so none says what the other side owns");
+  chk(/import \{ ROOM_SHOWN \} from "\.\.\/assets\/js\/util\/quarters-switch\.js"/.test(read("src/_data/site.js")) && /ROOM_SHOWN, isQuartersId/.test(src) && !/GT_QUARTERS/.test(read("workers/api/wrangler.jsonc")), "the site and the service read one switch for the room");
+  chk(/whereCoinsAre\(waiting\)/.test(read("src/assets/js/panels/depot.js")) && /whereCoinsAre\(\)/.test(read("src/assets/js/social/item-sheet.js")), "the Shop knows who keeps the coins before it buys or sells back");
 }
 
 console.log("\n## C. The site's source");
@@ -252,7 +290,7 @@ if (B && built && API) {
     ],
     mine: [], offersToMe: [], myOffers: [], trades: [],
   });
-  const viewOf = (s) => (s.started ? { started: true, cap: 10, offerCap: 10, cooldownHours: 0, coins: s.coins, holdDays: 3, arriving: s.arriving || [], carried: null, importedAt: s.imported, items: s.items, things: s.things || [], listings: s.listings, mine: s.mine, offersToMe: s.offersToMe, myOffers: s.myOffers, trades: s.trades, version: 1 } : { started: false, cap: 5, offerCap: 10, cooldownHours: 24, version: 1 });
+  const viewOf = (s) => (s.started ? { started: true, cap: 10, offerCap: 10, cooldownHours: 0, coins: s.coins, holdDays: 3, arriving: s.arriving || [], carried: s.carried || null, importedAt: s.imported, items: s.items, things: s.things || [], listings: s.listings, mine: s.mine, offersToMe: s.offersToMe, myOffers: s.myOffers, trades: s.trades, version: 1 } : { started: false, cap: 5, offerCap: 10, cooldownHours: 24, version: 1 });
 
   async function open({ signedIn = true, width = 390, theme = "light", state = fresh(), url = "/you/trades/" } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: "block" });
@@ -271,6 +309,8 @@ if (B && built && API) {
       if (u.pathname.startsWith("/trade")) {
         asked.push(`${req.method()} ${u.pathname}${body ? " " + JSON.stringify(body) : ""}`);
         const s = state;
+        if (u.pathname === "/trade" && s.down) return json(r, { error: "server_error", message: "server_error" }, 500);
+        if (u.pathname === "/trade" && s.slowMs) await new Promise((ok) => setTimeout(ok, s.slowMs));
         if (u.pathname === "/trade") return json(r, viewOf(s));
         if (u.pathname === "/trade/start") {
           if (!s.started) {
@@ -407,6 +447,22 @@ if (B && built && API) {
       chk((await txt(p, "#trading-status")) === "Traded. The Field cap is in your items.", "the trade is said");
       const owned = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ownedIds((await import("/assets/js/profiles.js")).getActive()).sort());
       chk(owned.includes("head-cap"), "and the profile keeps the trade, so Your items shows it", JSON.stringify(owned));
+      /* What a trade takes away leaves the stored outfit and every kit, since the header and the test read the outfit as stored (December 22, 2026). An id this browser only does not know of yet is kept: it may arrive with the next sync. */
+      const left = await p.evaluate(async () => {
+        const prof = await import("/assets/js/profiles.js"), sync = await import("/assets/js/social/trade-sync.js");
+        const was = JSON.parse(JSON.stringify(prof.getActive()));
+        prof.updateActive((q) => {
+          q.depot = { ...q.depot, bought: { ...(q.depot || {}).bought, "neck-scarf": { at: "2026-11-01T00:00:00.000Z", price: 50 } } };
+          q.preferences = { ...q.preferences, outfit: ["neck-scarf", "head-cap", "head-straw"], kits: [{ name: "Patrol", worn: ["neck-scarf", "head-cap"] }] };
+          return q;
+        });
+        const at = new Date().toISOString();
+        sync.fold({ started: true, trades: [{ id: "T1yyyyyyyyyyyyyy", at, handle: "MossyHeron107", in: [], out: ["neck-scarf"], coins: 40 }] });
+        const now = prof.getActive().preferences, out = { outfit: now.outfit, kit: now.kits[0].worn };
+        prof.updateActive((q) => { q.depot = was.depot; q.preferences = was.preferences; return q; });
+        return out;
+      });
+      chk(JSON.stringify(left) === '{"outfit":["head-cap","head-straw"],"kit":["head-cap"]}', "a thing traded away leaves the stored outfit and the kits, and nothing else does", JSON.stringify(left));
     } else {
       await p.keyboard.press("Escape");
     }
@@ -494,6 +550,83 @@ if (B && built && API) {
     await p.waitForSelector("#item-sheet [data-item-pic] svg", { timeout: 5000 }).catch(() => {});
     const sh = await p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { name: t("#item-sheet-title"), meta: t("[data-item-meta]"), price: t("[data-item-price]"), where: t("[data-item-where]"), state: t("[data-item-state]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), svg: d.querySelectorAll("[data-item-pic] svg").length }; });
     chk(sh.name === "Brass rail shelf" && sh.meta === "Rare" && sh.price === "80" && sh.where === "For the trophy shelf place." && sh.state === "Not yours yet" && JSON.stringify(sh.buttons) === '["Take it","Offer"]' && sh.svg === 1, "a quarters thing's listing opens the one sheet: its name, grade, price, where it goes, and its drawing", JSON.stringify(sh));
+    await ctx.close();
+  }
+  /* Release 612b: signed in, the Shop learns who keeps the coins before
+     it buys, and says so; with no answer nothing is bought, here or
+     there. */
+  for (const [how, over] of [["slow", { slowMs: 2500 }], ["down", { down: true }]]) {
+    const st = Object.assign(fresh(), { started: true, imported: hoursAgo(72), coins: 300 }, over);
+    const { ctx, p, asked } = await open({ state: st, url: "/you/shop/#item-head-cap" });
+    await p.click('#item-head-cap [data-buy="head-cap"]');
+    await p.waitForSelector("#item-sheet[open] [data-act=buy]", { timeout: 5000 }).catch(() => {});
+    await p.click("#item-sheet [data-act=buy]");
+    if (how === "slow") {
+      const line = await txt(p, "#item-sheet [data-item-line]");
+      chk(/^Asking your account how many coins you have\. One moment\.$/.test(line) && !asked.some((a) => a.startsWith("POST /trade/buy")), "Buy, pressed before the purse is known, waits for it and says so", line);
+      if (SHOTS) await p.screenshot({ path: `${SHOTS}/shop-wait-390.png` });
+      await p.waitForFunction(() => /Bought/.test(document.querySelector("#item-sheet [data-item-state]").textContent), null, { timeout: 8000 }).catch(() => {});
+      chk(asked.some((a) => a === 'POST /trade/buy {"item":"head-cap"}') && /Bought/.test(await txt(p, "#item-sheet [data-item-state]")), "and then buys through the service", asked.join(" | "));
+    } else {
+      await p.waitForFunction(() => /Nothing was spent/.test(document.querySelector("#item-sheet [data-item-line]").textContent), null, { timeout: 8000 }).catch(() => {});
+      const line = await txt(p, "#item-sheet [data-item-line]");
+      const kept = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return Object.keys(m.getActive().depot.bought).sort(); });
+      chk(/Try again\. Nothing was spent\.$/.test(line) && !kept.includes("head-cap") && !asked.some((a) => a.startsWith("POST /trade/buy")), "with no answer from the service nothing is bought in this browser either, and the sheet says so", JSON.stringify([line, kept]));
+      if (SHOTS) await p.screenshot({ path: `${SHOTS}/shop-down-390.png` });
+    }
+    await ctx.close();
+  }
+  /* An item that waits for a new account's days is shown so, and cannot
+     be chosen; what is still to come is a row under Coins on the way. */
+  for (const width of [390, 1440]) {
+    const st = Object.assign(fresh(), { started: true, imported: hoursAgo(1), coins: 1000, carried: { coins: 2000, perDay: 250, due: new Date(Date.now() + 8 * 864e5).toISOString() } });
+    st.items = [{ id: "frame-brass", serial: null, gotAt: hoursAgo(72), readyAt: "", how: "import", listed: null, waits: new Date(Date.now() + 4.5 * 864e5).toISOString() }, { id: "neck-tags", serial: null, gotAt: hoursAgo(72), readyAt: "", how: "import", listed: null, waits: null }];
+    const { ctx, p } = await open({ state: st, width, url: "/you/trades/#list-frame-brass" });
+    await p.waitForSelector("#trading-new[open]", { timeout: 5000 }).catch(() => {});
+    const o = await p.evaluate(() => { const s = document.getElementById("trading-new-item"); return { value: s.value, all: [...s.options].map((x) => `${x.textContent}|${x.disabled}`), note: document.querySelector("[data-new-note]").textContent }; });
+    chk(o.value === "neck-tags" && o.all.includes("Brass frame (in 5 days)|true") && o.all.includes("Dog tags|false") && /came from your browser/.test(o.note), `${width}: an item that waits is listed with its days and cannot be chosen, and the note says why`, JSON.stringify(o));
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/trades-wait-${width}.png` });
+    await p.keyboard.press("Escape");
+    const way = await txt(p, "[data-trading-way-rows]");
+    chk(/2,000/.test(way) && /Coins you earned, 250 a day while your account is new/.test(way) && /Arrives in 8 days/.test(way), `${width}: what is still to come shows under Coins on the way`, way);
+    if (SHOTS) { await p.evaluate(() => document.getElementById("trading-way").scrollIntoView({ block: "center" })); await p.screenshot({ path: `${SHOTS}/trades-way-${width}.png` }); }
+    await ctx.close();
+  }
+  /* Wherever the balance shows, a line says how many coins are still on
+     the way and by when; with none, there is no line. */
+  for (const width of [390, 1440]) {
+    const due = new Date(Date.now() + 18 * 864e5);
+    const day = due.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    const full = `4,510 more coins are on the way. The last arrive by ${day}.`;
+    const st = Object.assign(fresh(), { started: true, imported: hoursAgo(1), coins: 1000, arriving: [{ coins: 10, due: new Date(Date.now() + 2 * 864e5).toISOString(), trade: "T1zzzzzzzzzzzzzz" }], carried: { coins: 4500, perDay: 250, due: due.toISOString() } });
+    const { ctx, p } = await open({ state: st, width, url: "/you/shop/" });
+    await p.waitForSelector("[data-depot-coming]", { timeout: 8000 }).catch(() => {});
+    chk(await txt(p, "[data-depot-balance]") === "1,000" && await txt(p, "[data-depot-coming]") === full, `${width}: the Shop says what can be spent and what is on the way`, await txt(p, "[data-depot-coming]"));
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/coming-shop-${width}.png` });
+    await p.goto(`${B}/you/pay/`, { waitUntil: "load" });
+    await p.waitForSelector("[data-pay-coming]", { timeout: 8000 }).catch(() => {});
+    chk(await txt(p, "[data-pay-coming]") === `You can spend 1,000 now. ${full}`, `${width}: so does the Pay book, whose balance counts all that was earned`, await txt(p, "[data-pay-coming]"));
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/coming-pay-${width}.png` });
+    /* With no runs the head shows no counts, so no line; with a run, both. */
+    await p.goto(`${B}/menu/you/`, { waitUntil: "load" });
+    await p.waitForSelector("[data-you-coming]", { state: "attached", timeout: 8000 }).catch(() => {});
+    chk(!(await p.isVisible("[data-you-coins]")) && !(await p.isVisible("[data-you-coming]")), `${width}: with no runs the head of You shows neither the count nor the line`);
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.sessions = [{ at: new Date().toISOString(), mode: "words", wpm: 60, raw: 61, acc: 98, chars: 250, ms: 50000, layout: "qwerty" }]; x.lifetime = { ...(x.lifetime || {}), sessions: 1 }; return x; }); });
+    await p.reload({ waitUntil: "load" });
+    await p.waitForSelector("[data-you-coming]:not([hidden])", { timeout: 8000 }).catch(() => {});
+    chk(await p.isVisible("[data-you-coins]") && await p.isVisible("[data-you-coming]") && await txt(p, "[data-you-coins]") === "1,000" && await txt(p, "[data-you-coming]") === full, `${width}: so does the head of You`, await txt(p, "[data-you-coming]"));
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/coming-you-${width}.png` });
+    await p.goto(`${B}/you/shop/`, { waitUntil: "load" });
+    await p.evaluate(() => document.querySelector('[aria-controls="picture-menu"]').click());
+    await p.waitForFunction(() => document.querySelector(".pm-card[data-painted] [data-pm-coming]"), null, { timeout: 5000 }).catch(() => {});
+    chk(await txt(p, "[data-pm-coming]") === `4,510 more by ${day}`, `${width}: and the picture menu, in few words`, await txt(p, "[data-pm-coming]"));
+    const nameLines = await p.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector(".pm-card__name")); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; });
+    chk(nameLines === 1, `${width}: and the codename beside it stays on one line`, String(nameLines));
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/coming-menu-${width}.png` });
+    st.carried = null; st.arriving = [];
+    await p.goto(`${B}/you/shop/`, { waitUntil: "load" });
+    await p.waitForTimeout(1500);
+    chk(!(await p.$("[data-depot-coming]")), `${width}: with none on the way there is no line`);
     await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));
