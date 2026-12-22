@@ -17,6 +17,7 @@
 
    Node-only: `node scripts/check-verify.mjs` (npm run verify). */
 
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { verifyRun, timingFlags, VERIFY_LIMITS } from "../src/assets/js/engine/verify.js";
@@ -123,8 +124,7 @@ globalThis.requestAnimationFrame = globalThis.requestAnimationFrame || (() => 1)
 globalThis.cancelAnimationFrame = globalThis.cancelAnimationFrame || (() => {});
 const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js");
 
-let seed = 20261008;
-const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const rnd = mulberry32(20261008);
 const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 

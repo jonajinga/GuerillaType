@@ -4,6 +4,7 @@
    word strip against what the engine would have done with the same
    keys. Node-only: `node scripts/check-metrics.mjs`. */
 
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { analyseRun, mistakeCosts, perSecondSeries, charStats, wordHistory, smoothSeries, consistency, wordCredit, makeWordCredit } from "../src/assets/js/engine/metrics.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END } from "../src/assets/js/share/codec.js";
 import { plainKey } from "../src/assets/js/engine/plain-keys.js";
@@ -189,8 +190,7 @@ console.log("\n## The real engine and analyseRun agree on random runs (every set
   globalThis.cancelAnimationFrame = globalThis.cancelAnimationFrame || (() => {});
   const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js");
 
-  let seed = 20261008;
-  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const rnd = mulberry32(20261008);
   const pick = (a) => a[Math.floor(rnd() * a.length)];
   const POOL = ["the", "cat", "Dog", "café", "naïve", "über", "I", "it's", "well-known", "end.", "yes,", "why?", "go!", "İstanbul", "kız", "niño", "a", "to", "and", "Hello,", "x;", "say:", "\"quote\"", "12", "ok", "Ama", "Été", "no", "be", "Is",
     /* Literature's own characters, each typed with its plain key
@@ -470,10 +470,9 @@ console.log("\n## Whole-word credit (release 561)");
   const text = Array.from("one two  three four");
   for (let seed = 1; seed < 400 && agree; seed++) {
     const c = makeWordCredit(text), on = new Array(text.length).fill(false);
-    let x = seed;
+    const rnd = mulberry32(seed);
     for (let k = 0; k < 60; k++) {
-      x = (x * 1103515245 + 12345) % 2147483648;
-      const i = x % text.length, v = (x >> 8) % 3 !== 0;
+      const i = Math.floor(rnd() * text.length), v = rnd() < 2 / 3;
       c.set(i, v); on[i] = v;
       if (c.total !== wordCredit(text, (j) => on[j])) { agree = false; break; }
     }

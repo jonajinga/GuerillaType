@@ -398,6 +398,8 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 .tt-text .tt-char.tt-char--skipped{color:var(--fg-2) !important;text-decoration:line-through;text-decoration-color:var(--fg-2);text-decoration-thickness:1px}
 .tt-char--space{position:relative}
 .tt-char--space.tt-char--incorrect{background:color-mix(in oklab, var(--bad) 15%, transparent)}
+/* A letter too many that is not drawn: its space carries the mark. */
+.tt-char--gap{background:color-mix(in oklab, var(--bad) 15%, transparent)}
 /* Indicate typos: "below" (Settings -> Test behaviour). The target glyph
    stays put and what was typed hangs under it. Absolutely positioned,
    so it takes no room in the line and cannot move a character: the

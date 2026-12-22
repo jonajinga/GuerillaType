@@ -1,7 +1,8 @@
 import { consistency } from "../util/stats-math.js";
 import { sameIgnoringCase } from "./case-fold.js";
-import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "../share/codec.js";
+import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP, MARK_RULE, linesUp } from "../share/codec.js";
 import { typesAs, plainKey, baseLetter, LIBRARY_MODES } from "./plain-keys.js";
+import { WordLine } from "./word-line.js";
 
 const STD_WORD = 5; // chars per "word" by convention
 
@@ -111,6 +112,10 @@ export function wordCredit(arr, credited) {
      locale    the list locale for case folding (engine/case-fold.js).
      smooth    width, in seconds, of the centred moving average over
                the raw series. 1 (the default) leaves it alone.
+     lines     true for a log typed by the rule that lines up at each
+               space (engine/word-line.js) whose mark was taken off first,
+               as the replay player does; a log with its mark says so
+               itself.
      deadline  a timed test's duration in ms. A timed test ends on time
                (release 241): the engine refuses a key at or after the
                bell, so a key logged later than the bell (with
@@ -158,6 +163,17 @@ function makeSame(f, locale, plainLetters) {
     }
     return f.ignoreCapitalization ? sameIgnoringCase(a, b, locale) : false;
   };
+}
+
+/* The state of a run that lines up at each space, for text `arr` under
+   the settings `opts` names (as analyseRun takes them). */
+export function lineFor(arr, opts = {}, on = {}) {
+  const f = flagsFrom(opts.prefs);
+  const plainLetters = opts.plainLetters !== undefined ? !!opts.plainLetters : LIBRARY_MODES.has(opts.mode);
+  return new WordLine(arr, makeSame(f, opts.locale, plainLetters), {
+    forgive: f.forgiveErrors, strictSpace: f.strictSpace,
+    free: f.skipPunctuation ? (c) => PUNCT.test(c) : null,
+  }, on);
 }
 
 /* Walk the log once and return everything the views need. The result
@@ -249,9 +265,70 @@ export function analyseRun(keylog, target, opts = {}) {
      first item is a string; share/replay.js), so seek(k) lands just
      before the key that event came from. */
   let kSeen = 0;
+  /* A run that lines up at each space is walked by the state the engine
+     typed it with; the places it sets are kept here as every run's are. */
+  const line = opts.lines || linesUp(log) ? lineFor(arr, opts, {
+    set: (i, rec) => { put(i, rec || undefined); if (rec && line.spoiled.has(i)) wc.set(i, false); },
+    spoil: (i) => wc.set(i, !line.spoiled.has(i) && !!(typed[i] && typed[i].credit)),
+  }) : null;
+  /* The last `n` keys that were called wrong were right after all: the
+     look-back at a space has found where they belong. */
+  const absolve = (n) => {
+    for (let q = events.length - 1; q >= 0 && n > 0; q--) {
+      const e = events[q];
+      if (e.bs || e.ok) continue;
+      e.ok = true;
+      n--;
+      const s = slips.findIndex((x) => x.ev === e);
+      if (s >= 0) slips.splice(s, 1);
+    }
+  };
+  const lineKey = (ch, k) => {
+    const from = cursor;
+    const ev = { t, ok: true, pos: from, c0: wc.total, k };
+    events.push(ev);
+    if (wordFirstT == null && from === wordStartPos && ch !== " ") wordFirstT = t;
+    const r = line.key(ch);
+    const exp = arr[r.at];
+    ev.pos = r.at;
+    ev.ok = r.ok && !r.missed;
+    if (r.kind === "past") { ev.ok = true; return; }
+    if (r.kind === "joined" || r.kind === "parted") {
+      ev.ok = true;
+      const last = r.kind === "joined" && r.end >= arr.length;
+      /* A run's last word lines up on its last letter, which was one of
+         the keys called wrong. */
+      if (last) ev.ok = false;
+      absolve(r.turn.judged);
+      if (!ev.ok) slips.push({ pos: r.at, ch, exp, t, how: "extra", ev });
+      /* A letter typed on the wrong word is no mistake of that word's. */
+      if (r.kind === "parted") for (let i = r.turn.after; i <= r.turn.at; i++) erroredAt.delete(i);
+    } else if (!ev.ok) {
+      const pos = r.missed ? r.at - 1 : r.at;
+      erroredAt.add(Math.min(pos, arr.length - 1));
+      const slip = { pos, ch, exp: arr[pos], t, how: r.missed ? "missed" : r.kind, ev };
+      if (r.missed) slip.hole = true;
+      slips.push(slip);
+      if (!r.missed) lastSlip = slip;
+    }
+    cursor = line.cursor;
+    if (r.kind === "space") closeWord(r.end, burstOf(r.end - wordStartPos + 1, t - wordStartT));
+    else if (r.kind === "early") closeWord(r.end, null);
+    else if (r.kind === "joined") {
+      closeWord(r.at, null);
+      closeWord(r.end, null);
+    } else if (r.kind !== "parted") { if (cursor >= arr.length && doneAt < 0) doneAt = t; return; }
+    wordStartPos = cursor;
+    wordStartT = t;
+    wordFirstT = null;
+    /* The space itself was the letter passed over: its key began the word. */
+    if (r.kind === "space" && r.at > r.end) wordStartPos = r.at;
+    if (cursor >= arr.length && doneAt < 0) doneAt = t;
+  };
   for (const entry of log) {
     if (!Array.isArray(entry)) continue;
     const op = entry[0];
+    if (op === MARK_RULE) continue;
     const k = kSeen;
     if (typeof op === "string") kSeen++;
     t += Math.max(0, Number(entry[1]) || 0);
@@ -265,7 +342,8 @@ export function analyseRun(keylog, target, opts = {}) {
        starts again after the skip, as the engine's word clock does. */
     if (op === MARK_SKIP) {
       const n = Math.max(0, Math.floor(Number(entry[2]) || 0));
-      for (let s = 0; s < n && cursor < arr.length; s++) {
+      if (line) { line.skip(n); cursor = line.cursor; }
+      else for (let s = 0; s < n && cursor < arr.length; s++) {
         put(cursor, { ch: "", ok: true, skipped: true });
         cursor++;
       }
@@ -277,12 +355,13 @@ export function analyseRun(keylog, target, opts = {}) {
     }
     if (op === MARK_BACKSPACE || op === MARK_WORD_BACKSPACE) {
       lastSlip = null;
-      if (cursor === 0) continue;
+      if (cursor === 0 && !(line && line.held().length)) continue;
       /* A backspace is no key of speed or accuracy, but it can take
          credit back; the chart's net line must follow it down. */
       events.push({ t, bs: true, ok: true, pos: cursor, c0: wc.total, k });
       let steps = 1;
-      if (op === MARK_WORD_BACKSPACE) {
+      if (line) { line.back(op === MARK_WORD_BACKSPACE); cursor = line.cursor; steps = 0; }
+      else if (op === MARK_WORD_BACKSPACE) {
         steps = 0;
         let i = cursor - 1;
         while (i >= 0 && arr[i] === " ") { steps++; i--; }
@@ -318,8 +397,9 @@ export function analyseRun(keylog, target, opts = {}) {
       for (let j = Math.min(cursor, arr.length) - 1; j >= 0; j--) { const x = typed[j]; if (x && !x.ok) { heldBroken = true; break; } }
     }
     totalKeys++;
-    if (wordFirstT == null && cursor === wordStartPos) wordFirstT = t;
+    if (!line && wordFirstT == null && cursor === wordStartPos) wordFirstT = t;
     if (lastSlip) { lastSlip.next = ch; lastSlip = null; }
+    if (line) { lineKey(ch, k); continue; }
     let expected = arr[cursor];
     /* `c0` is the count of correct characters before this key. After
        the walk each event learns how many characters it CREDITED (the
@@ -421,6 +501,16 @@ export function analyseRun(keylog, target, opts = {}) {
     if (cursor >= arr.length && doneAt < 0 && (!f.fixToFinish || allOk())) doneAt = t;
   }
 
+  if (line) {
+    correctKeys = line.right;
+    wrongKeys = line.wrong;
+    autoKeys = line.auto;
+    for (const s of slips) delete s.ev;
+  }
+  /* The per-word speeds the consistency is made of, of a run that lines
+     up: the words a right space ended, as the engine keeps them. */
+  const wordSpeeds = line ? words.filter((w) => w.burst != null).map((w) => w.burst) : null;
+
   /* What each key credited (see `c0` above): the last event runs to the
      final count. */
   for (let i = 0; i < events.length; i++) {
@@ -491,11 +581,14 @@ export function analyseRun(keylog, target, opts = {}) {
        one, so raw is never below speed. */
     raw: rawWpm(totalKeys + autoKeys, ms),
     accuracy: accuracy(correctKeys - autoKeys, totalKeys),
-    chars: charClasses(arr, typed, cursor),
+    chars: charClasses(arr, typed, cursor, line),
     series: bucketSeries(events, ms, opts.smooth),
-    words: words.map((w) => describeWord(arr, typed, erroredAt, w)),
+    words: words.map((w) => describeWord(arr, typed, erroredAt, w, line)),
     slips,
     freedom,
+    /* Did the run line up at each space, and the speeds of its words? */
+    lines: !!line,
+    wordSpeeds,
     cleanStretch,
     halves: halvesOf(events, ms),
     quarters: quartersOf(events, ms),
@@ -604,12 +697,14 @@ function burstOf(chars, msTaken) {
      correct    the right character is there;
      incorrect  a wrong character is there;
      extra      a letter where the text had a space, meaning the word
-                ran long into the gap after it;
+                ran long into the gap after it; in a run that lines up
+                at each space, every key held after a word or before it,
+                and a stray space inside one;
      missed     a position the caret passed without the character
                 being typed: a space struck inside a word, a letter the
                 forgiving setting let you drop, a hole left behind when
                 space jumped you to the next word. */
-function charClasses(arr, typed, cursor) {
+function charClasses(arr, typed, cursor, line) {
   const out = { correct: 0, incorrect: 0, extra: 0, missed: 0 };
   const end = Math.min(cursor, arr.length);
   for (let i = 0; i < end; i++) {
@@ -622,6 +717,7 @@ function charClasses(arr, typed, cursor) {
     if (t.ch === " ") { out.missed++; continue; }
     out.incorrect++;
   }
+  if (line) out.extra += line.extraCount();
   return out;
 }
 
@@ -685,7 +781,8 @@ export function smoothSeries(series, w) {
   });
 }
 
-function describeWord(arr, typed, erroredAt, w) {
+const arrEndsWord = (arr, i) => arr[i] === " ";
+function describeWord(arr, typed, erroredAt, w, line) {
   let got = "";
   let errors = 0;
   let clean = true;
@@ -696,6 +793,12 @@ function describeWord(arr, typed, erroredAt, w) {
     if (!t || t.hole) { got += "·"; clean = false; continue; }
     got += t.ch;
     if (!t.ok) clean = false;
+  }
+  if (line) {
+    /* The extras held after the word are part of what was typed. */
+    const extra = line.held(w.b);
+    if (arrEndsWord(arr, w.b) && extra.length) { got += extra.join(""); errors += extra.length; clean = false; }
+    if (line.spoiled.has(w.b - 1)) clean = false;
   }
   /* `lead`: the pause before the word, in ms, from the key that closed
      the word before it to this word's first key; null for the text's

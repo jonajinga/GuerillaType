@@ -32,7 +32,7 @@ import { cleanPublicBuild, buildOfPublic } from "./public-build.js";
 import { wornOf, partOf, PART_KINDS, PART_NAMES } from "./parts.js";
 import { skinOfValues } from "./skin.js";
 import { caseKindOf } from "./voice.js";
-import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP, decodeLog, fromBase64Url } from "../share/codec.js";
+import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP, decodeLog, fromBase64Url, withoutRule } from "../share/codec.js";
 
 /* The longest the player waits between two keys, in milliseconds, and how
    long a key stays down. */
@@ -118,7 +118,8 @@ export function typedAfter(text, ch) {
 
 /* Play the log on the drawing. `o`: sound ({ heard, s } or null), speed (1),
    onText (the text so far), onEnd. Returns { stop(), playing() }. */
-export function play(entries, o = {}) {
+export function play(log, o = {}) {
+  const entries = withoutRule(log);
   const speed = o.speed > 0 ? o.speed : 1;
   let i = 0, text = "", timer = 0, over = false;
   const down = new Map();

@@ -1,6 +1,10 @@
 # Slips: a mistake spoils only its own word
 
-The owner's decision (December 22, 2026): a slip spoils "Only its own word". Space moves on to the next word and typing lines up again. Today's rule stays as a Strict option. This plan settles the rule, the figures, the old runs, and the releases. Nothing in it is built.
+The owner's decision (December 22, 2026): a slip spoils "Only its own word". Space moves on to the next word and typing lines up again. Today's rule stays as a Strict option. This plan settles the rule, the figures, the old runs, and the releases.
+
+**The owner's answer (December 22, 2026): "yes build the slips plan",** as described: an extra letter shows in the line, after its word; ranked runs change on January 1, 2027, at 00:00 UTC, and every old entry stands; Strict matching is not for ranked runs; Space skips words becomes the rule and its setting retires; lessons and letter practice line up too; today's rule stays for practice as Strict matching.
+
+**Built:** S1 (`task/slips-s1`).
 
 What is said here was tried. A throwaway prototype of the rule was put into the real engine, the replay's walk, the renderer, and the replay page, and typed in Chromium at 390 and 1440 px in both themes. It is not in the repository. Where something was only read in the code, or is a judgment, the text says so.
 
@@ -206,6 +210,8 @@ With S5, inside the accounts mark:
 > - Better: Live races and duels are judged as before: they stop at a mistake until you fix it.
 
 ## 7. Questions for the owner
+
+All five were answered as recommended (December 22, 2026).
 
 1. **Should an extra letter show in the line, or under the gap?** Recommended: in the line. It reads at once and the cursor follows it; the cost is that the words after it shift by a letter.
 2. **When should ranked runs change, and do old entries stand?** Recommended: January 1, 2027 at 00:00 UTC, with every entry standing.

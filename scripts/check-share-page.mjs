@@ -40,6 +40,7 @@
    Usage:
      npm run build && npm run share-page
 */
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
@@ -170,8 +171,7 @@ chk((await M.unpackLog({})) === null, "A. no replay parameter at all decodes to 
 /* The ladder. A deliberately incompressible log, because a synthetic
    one made of repeated keys deflates to nothing and would let a broken
    ladder pass. */
-let seed = 20260916;
-const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const rnd = mulberry32(20260916);
 const BIG_LOG = [];
 while (M.encodeLog(BIG_LOG, { quantum: 1 }).length < 20480) {
   BIG_LOG.push([String.fromCharCode(32 + Math.floor(rnd() * 95)), Math.floor(30 + rnd() * 500)]);
