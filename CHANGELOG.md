@@ -32,6 +32,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Word by word: a word shows the letters held after it, a stray space where it was struck, and what was typed of a word left early; two words run together say so in place of a speed. Kinds of mistake: a space left out is a letter missed, a stray or a second space one too many, and each slip is counted once.
 - Words to practice: a letter too many marks the word it follows, and a word is never marked for keys that were meant for its neighbor. A missed space marks no word.
 - The adaptive model learns a word at a time in such a run, when its space falls (typing-engine.js, _feedWord). One letter too many or too few used to blame every letter after it. Sounds, the ticker and the keyboard still follow every key (`onKey`).
+## Release (to be numbered): Boss Battle rebuilt (2026-12-22)
+
+- plans/games.md, G5. The rules are games/boss-rules.js, with no page and no clock of their own: games/boss.js draws them and scripts/check-balance.mjs plays them. Boss raid is to use the same file.
+- Every time in a round is made of two parts, what eyes need and what keys take, worked out from a pace of 15 to 130. The counter has a time of its own, four and a half keys, shorter than the guard's: with one time for both, a quick typist could always finish the word and had nothing to choose.
+- Measured (300 rounds a cell, eight paces, one wrong key in 30): at 0.85 of the pace a typist wins 24 to 38 percent of rounds, at the pace 72 to 87, at 1.15 of it 89 to 97. Judging each wind-up scores a tenth or more over always guarding, and always pressing on loses.
+- The modes are Battle (boss-battle) and One at a time (boss-calm). Bests under boss-normal and boss-hard stay in the profile, show in Stats under Retired, and still count toward the achievements. The game board is boss-battle, whose score is weighed by pace; the entries of the two before it stay in the database, no round posts to them, and their addresses lead to the new board (REPLACED_BOARDS, games/game-boards.js). The service reads the same list, so it deploys with the site.
+- New gates: `balance` (node only) and `boss` (the rules in node; both modes played to the end in a browser).
 
 ## Release 664: what a ranked run earns waits for its answer (2026-12-22)
 
