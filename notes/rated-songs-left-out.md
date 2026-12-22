@@ -12,7 +12,7 @@ Add one line for each stanza under "Left out": a hyphen, a space, the id in back
 
 ## Left out
 
-Read once each on December 21, 2026, by two readers of 600 stanzas, with the rule above; where a reader was unsure, the stanza was left out. Seven entries left out were not verses of the song: six were notes the printings set after a song, and one is a verse with a line the printing marks missing. The notes have since been taken out of the songs themselves (release RATING-P7, notes/songs.md); the gapped verse stays on the Songs page without the marker and stays out of the rated pool, since a racer would type a verse with a line gone.
+Read once each on December 21, 2026, by two readers of 600 stanzas, with the rule above; where a reader was unsure, the stanza was left out. Seven entries left out were not verses of the song: six were notes the printings set after a song, and one is a verse with a line the printing marks missing. The notes have since been taken out of the songs themselves (release 595, notes/songs.md); the gapped verse stays on the Songs page without the marker and stays out of the rated pool, since a racer would type a verse with a line gone.
 
 - `the-white-cockade.0.2`: a death told in gore; unsure, so left out.
 - `the-last-longhorn.0.1`: a crude term; unsure, so left out.

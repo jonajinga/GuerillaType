@@ -1,7 +1,7 @@
 ---
-release: RATING-P7
-date: 2026-12-21
-order: RATING-P7-ORDER
+release: 595
+date: 2026-12-22
+order: 623
 title: "Rated songs"
 labels: [compete]
 accounts: true
