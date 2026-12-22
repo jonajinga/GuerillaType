@@ -1,0 +1,448 @@
+{
+ "star-names": [
+  {
+   "id": "Q13423",
+   "label": "Pleiades",
+   "why": "not a single named star"
+  },
+  {
+   "id": "Q65042498",
+   "label": "helium-weak star",
+   "why": "not a single named star"
+  }
+ ],
+ "lab-equipment": [
+  {
+   "id": "Q15004",
+   "label": "hair dryer",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q383441",
+   "label": "spaghetti tongs",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q386300",
+   "label": "septic tank",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q785162",
+   "label": "cheese cloche",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q950375",
+   "label": "muddler",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q1047095",
+   "label": "Onsite sewage facility",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q1364965",
+   "label": "obstetrical forceps",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q1376406",
+   "label": "constructed wetland",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q2141629",
+   "label": "compost bin",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q2320437",
+   "label": "frosting spatula",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q2527200",
+   "label": "compost heap",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q5134453",
+   "label": "clitoral pump",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q6659496",
+   "label": "Living machines",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q7236012",
+   "label": "powder horn",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q7783077",
+   "label": "thermal weapon sight",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q17996656",
+   "label": "dough scraper",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q18131125",
+   "label": "kitchen spatula",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q3502640",
+   "label": "penis pump",
+   "why": "unfit for a classroom screen"
+  }
+ ],
+ "alloys": [
+  {
+   "id": "Q1475698",
+   "label": "segregation",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q5170558",
+   "label": "coring",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q7753433",
+   "label": "The Net",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q8560011",
+   "label": "Coins of Aragon",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q13509984",
+   "label": "DARVA-Glass",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q28402045",
+   "label": "Ajaokuta Steel Mill",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q56313189",
+   "label": "Slavyanov's glass",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q105676682",
+   "label": "Green steel in Ukraine",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q111975743",
+   "label": "substitutional defect",
+   "why": "not an alloy"
+  }
+ ],
+ "dyes-pigments": [
+  {
+   "id": "Q4930150",
+   "label": "Blue rinse",
+   "why": "a product or not a dye"
+  },
+  {
+   "id": "Q6417962",
+   "label": "Kitchen Bouquet",
+   "why": "a product or not a dye"
+  },
+  {
+   "id": "Q7336453",
+   "label": "Rit",
+   "why": "a product or not a dye"
+  },
+  {
+   "id": "Q11330958",
+   "label": "Beautylabo",
+   "why": "a product or not a dye"
+  },
+  {
+   "id": "Q11428978",
+   "label": "filler",
+   "why": "a product or not a dye"
+  },
+  {
+   "id": "Q12356334",
+   "label": "Vajdo",
+   "why": "a product or not a dye"
+  }
+ ],
+ "units": [
+  {
+   "id": "Q319604",
+   "label": "passenger",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q1349828",
+   "label": "construction point",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q1777293",
+   "label": "meh",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q1790144",
+   "label": "unit of time",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q1978718",
+   "label": "unit of length",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q16054678",
+   "label": "blank",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q28051230",
+   "label": "coffee bag",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q115626554",
+   "label": "Ibrahim Maiga",
+   "why": "a class of units or not a unit"
+  }
+ ],
+ "physics-quantities": [
+  {
+   "id": "Q11188",
+   "label": "world population",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q38994",
+   "label": "Human Development Index",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q80994",
+   "label": "adult organism",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q131774",
+   "label": "adolescence",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q176224",
+   "label": "unison",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q185836",
+   "label": "age of a person",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q188403",
+   "label": "quantum chemistry",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q214519",
+   "label": "track gauge",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q276258",
+   "label": "childhood",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q375508",
+   "label": "where-to-be-born index",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q444844",
+   "label": "lowest published toxic dose",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q711849",
+   "label": "median lethal dose",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q738785",
+   "label": "semitone",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q1790144",
+   "label": "unit of time",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q1978718",
+   "label": "unit of length",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q2245471",
+   "label": "Wrench size",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q2916980",
+   "label": "unit of energy",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q3364767",
+   "label": "diminished seventh",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q3550873",
+   "label": "unit of information",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q3647172",
+   "label": "unit of mass",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q11495366",
+   "label": "eighteen years or older",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q11498817",
+   "label": "approval rating",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q13221615",
+   "label": "whole tone",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q17452439",
+   "label": "major seventh",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q85793197",
+   "label": "Phrygian Pentapolis",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q126734856",
+   "label": "unit of electric current",
+   "why": "not a physical quantity"
+  }
+ ],
+ "shapes": [
+  {
+   "id": "Q11199",
+   "label": "underscore",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q28354",
+   "label": "stop codon",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q166764",
+   "label": "exclamation mark",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q184914",
+   "label": "newline",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q427676",
+   "label": "interrobang",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q427968",
+   "label": "decimal separator",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q659994",
+   "label": "radome",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1854186",
+   "label": "start codon",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1931528",
+   "label": "Nominal Pipe Size",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q116059498",
+   "label": "Red Cross",
+   "why": "not a shape, or unfit for a classroom screen"
+  }
+ ],
+ "spacecraft": [
+  {
+   "id": "Q20068",
+   "label": "Battlestar Galactica",
+   "why": "fiction, a person's name, or not a craft"
+  },
+  {
+   "id": "Q649489",
+   "label": "Argos System",
+   "why": "fiction, a person's name, or not a craft"
+  },
+  {
+   "id": "Q1225100",
+   "label": "Digitized Sky Survey",
+   "why": "fiction, a person's name, or not a craft"
+  },
+  {
+   "id": "Q4938353",
+   "label": "boilerplate",
+   "why": "fiction, a person's name, or not a craft"
+  },
+  {
+   "id": "Q6160892",
+   "label": "space expedition",
+   "why": "fiction, a person's name, or not a craft"
+  },
+  {
+   "id": "Q27051608",
+   "label": "ISRO Pad Abort Test",
+   "why": "fiction, a person's name, or not a craft"
+  },
+  {
+   "id": "Q46845259",
+   "label": "Elon Musk's Tesla Roadster",
+   "why": "fiction, a person's name, or not a craft"
+  }
+ ]
+}
