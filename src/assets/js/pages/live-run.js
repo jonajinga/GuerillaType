@@ -1055,6 +1055,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   /* ---- what the room says ---- */
   function newRound() {
     closeReplay(false);
+    dropChart();
     S.tracks = new Map();
     S.result = null;
     S.own = null;
@@ -1117,6 +1118,57 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   const replayHost = el("div", "live-replay-host");
   replayHost.id = `${P}-replay-host`;
   let rview = null;
+  /* The race, word by word (RR4; viz/race-chart.js): under the finish's
+     buttons, and under the replay while one is open. The race's logs are
+     asked for once, a moment after the result, and the replay reads the
+     same answer. */
+  const chartHost = el("div", "live-chart-host");
+  chartHost.id = `${P}-chart-host`;
+  let chart = null, story = null, asked = null;
+  function dropChart() { if (chart) chart.destroy(); chart = null; story = null; asked = null; chartHost.replaceChildren(); }
+  /* The marks worn on this page, by codename. */
+  const wornMark = (r) => (r.you && S.me >= 0 ? 0 : ([...S.seats.values(), ...((S.rn && S.rn.recs) || [])].filter((x) => x.handle === r.handle).map((x) => markOf(x.n))[0]));
+  /* The latest round's answer, or `round`'s; the service writes a race's
+     places a moment after it sends the result, so a first try that finds
+     nothing yet is made again. */
+  async function raceData(round, tries = 3) {
+    if (!S.api) S.api = await import("../net/live-api.js");
+    if (asked && (round === undefined || asked.round === round)) return asked;
+    try {
+      const data = await S.api.getLiveReplay(S.code, { round, guestToken: guestTokenNow() });
+      return data;
+    } catch (e) {
+      if (e && e.status === 404 && tries > 0 && !round) { await new Promise((r) => setTimeout(r, 1200)); return raceData(round, tries - 1); }
+      throw e;
+    }
+  }
+  async function showChart(data) {
+    const [{ prepareRace, storyOf, timeOf }, { createRaceChart }] = await Promise.all([import("../live/race-data.js"), import("../viz/race-chart.js")]);
+    await prepareRace(data, wornMark);
+    if (chart && asked === data) return;
+    dropChart();
+    asked = data;
+    story = storyOf(data);
+    if (!story.racers.length) return;
+    /* A racer who did not finish has no kept log. Only the page that saw
+       the race knows of them. */
+    const list = S.result && !S.replayPageOn ? S.result : [];
+    const named = (n) => { const s = seatOf(n); return n === S.me ? "You" : s ? s.handle : "A racer"; };
+    chart = createRaceChart({
+      id: `${P}-chart`, story,
+      unfinished: list.filter((r) => r.state === "did not finish").map((r) => named(r.n)),
+      hidden: story.missing.length + list.filter((r) => r.state === "not counted").length,
+      onWord: (w) => { if (rview) rview.seek(timeOf(story, w)); },
+    });
+    chartHost.replaceChildren(chart.el);
+    chart.redraw();
+  }
+  /* At a finish: a moment after the result, once for each round. Quiet when
+     there is nothing to draw; the finish stands without it. */
+  function chartSoon() {
+    const seq = S.startSeq;
+    setTimeout(() => { if (seq === S.startSeq && !rview) raceData().then((d) => (seq === S.startSeq ? showChart(d) : null)).catch(() => {}); }, 600);
+  }
   const guestTokenNow = () => (S.guest && S.guest.token) || (storedGuest(S.code) || {}).token || "";
   /* Every Watch the replay button on the page, shown while no replay is open. */
   const replayButtons = () => [...document.querySelectorAll(".js-replay-open")];
@@ -1154,6 +1206,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function closeReplay(refocus) {
     if (rview) { rview.destroy(); rview = null; }
     replayHost.replaceChildren();
+    if (box && box.contains(replayHost)) { replayHost.after(chartHost); if (chart) { chart.setWord(null); chart.redraw(); } }
     setReplayButtons(false);
     showPlaces();
     if (box) box.classList.remove("is-replaying");
@@ -1164,7 +1217,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   /* Fetch the replay and play it where `replayHost` stands. The service
      writes the places a moment after the finish, so a first try that finds
      nothing yet is made again. */
-  async function openReplay(round, tries = 0) {
+  async function openReplay(round) {
     /* On a finish the replay has the way back, Result, and its own
        heading; where the room is gone it is the panel's, with the
        recorded duel among its buttons (release 565). */
@@ -1178,9 +1231,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     replayHost.replaceChildren(loading);
     let data;
     try {
-      data = await S.api.getLiveReplay(S.code, { round, guestToken: guestTokenNow() });
+      data = await raceData(round);
     } catch (e) {
-      if (e && e.status === 404 && tries < 3 && !round) { await new Promise((r) => setTimeout(r, 1200)); return openReplay(round, tries + 1); }
       const msg = e && e.status === 404 ? "There is no replay of this race." : S.api.liveErrorText(e);
       const p = el("p", "ranked-panel__status", msg);
       p.id = `${P}-replay-error`;
@@ -1190,22 +1242,25 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       showPlaces();
       return;
     }
-    const { createReplayView } = await import("../live/replay-view.js");
+    const [{ createReplayView }, { wordAt }] = await Promise.all([import("../live/replay-view.js"), import("../live/race-data.js")]);
+    await showChart(data).catch(() => {});
     S.replayRound = data.round;
     rview = createReplayView({
       id: `${P}-replay`, data, speed, say,
       back: closed ? "" : "Result", title: !S.replayPageOn,
       duelHref: closed ? `/d/${encodeURIComponent(S.code)}` : "",
       link: `${location.origin}/d/${encodeURIComponent(S.code)}`,
-      /* The marks worn on this page, by codename, for the round just raced. */
-      marks: (r) => (r.you && S.me >= 0 ? 0 : ([...S.seats.values(), ...((S.rn && S.rn.recs) || [])].filter((x) => x.handle === r.handle).map((x) => markOf(x.n))[0])),
+      marks: wornMark,
+      /* The chart's rule follows the replay, and rests with it. */
+      onTime: (t, total) => { if (chart && wordAt) chart.setWord(t <= 0 || t >= total ? null : wordAt(story, t)); },
       onRound: (r) => openReplay(r),
       onClose: () => closeReplay(true),
       onRace: (await signedIn()) && !S.guest ? (r, b, note) => racePastNow(S.code, r, b, note) : null,
       /* Not where the finish already offers Race again. */
       onAgain: (await signedIn()) && !S.guest && !document.getElementById(`${P}-again`) ? (r, b, note) => raceAgainWith(S.code, r, b, note) : null,
     });
-    replayHost.replaceChildren(rview.el);
+    replayHost.replaceChildren(rview.el, chartHost);
+    if (chart) chart.redraw();
     hidePlaces();
     /* The replay stands in the finish's place while it is open, and the
        recorded duel is one of its buttons (release 565). */
@@ -1349,6 +1404,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       holder.id = `${P}-watch-list`;
       holder.append(...markedList(rowsFromResult()));
       panel.append(holder, replayHost);
+      if (!rview) panel.append(chartHost);
     } else {
       panel.append(seatList());
     }
@@ -1477,6 +1533,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     /* A new round starts from nobody ready: the room cleared the flags. */
     S.seats = new Map([...S.seats].map(([n, x]) => [n, { ...x, ready: false }]));
     if (S.wrOn) stopWatchRound();
+    chartSoon();
     if (watcher()) { paintWatch(); return; }
     if (S.phase === "countdown" || S.phase === "racing") {
       /* The room's clock ran out under this person. */
@@ -2064,7 +2121,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     share.hidden = !document.getElementById("tt-share");
     quiet.append(rep, share, sayCtl.el);
     row.append(again, quiet);
-    box.append(row, replayHost);
+    box.append(row, replayHost, chartHost);
     const note = el("p", "ranked-result__friend-note");
     note.id = `${P}-again-note`;
     note.setAttribute("role", "status");

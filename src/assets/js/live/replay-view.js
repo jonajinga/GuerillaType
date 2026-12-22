@@ -18,6 +18,7 @@
      onRound  (round) when a round is chosen; onClose when the replay is shut
      marks    (racer) -> the mark that racer wears on the page already
               (util/racer-mark.js), or undefined
+     onTime   (t, total) at each drawing, so the chart's rule follows it
      onRace   (round, button, note) for Race this (release 546): given only
               to a person signed in; the button goes beside Play's line
      onAgain  (round, button, note) for Race again with these people
@@ -49,14 +50,12 @@
    a browser that cannot record is told in the run's own sentence. */
 
 import { createWatchRace } from "./watch-view.js";
-import { timelineOf, positionAt, standings, totalOf, replayClock, endOf, clockWords } from "./replay-plan.js";
-import { rankedText } from "../engine/ranked.js";
-import { ensureBoardTexts } from "../engine/board-texts.js";
+import { prepareRace } from "./race-data.js";
+import { positionAt, standings, totalOf, replayClock, endOf, clockWords } from "./replay-plan.js";
 import { popupButton } from "../util/popup-button.js";
 import { icon } from "../util/icons.js";
 import { ordinal } from "../social/place-list.js";
 import { markTies } from "../engine/places.js";
-import { marksFor } from "../util/racer-mark.js";
 import { videoTiming } from "../share/video-common.js";
 
 const SPEEDS = [{ value: "0.5", label: "0.5x" }, { value: "1", label: "1x" }, { value: "2", label: "2x" }];
@@ -70,7 +69,7 @@ const el = (tag, cls, text) => {
   return n;
 };
 
-export function createReplayView({ id, data, speed, say, onRound, onClose, onRace, onAgain, back = "Result", title: titled = true, duelHref = "", link = "", marks = null }) {
+export function createReplayView({ id, data, speed, say, onRound, onClose, onRace, onAgain, back = "Result", title: titled = true, duelHref = "", link = "", marks = null, onTime = null }) {
   const root = el("section", "live-replay");
   root.id = id;
   root.setAttribute("aria-label", "Replay of the race");
@@ -332,6 +331,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
       wv.showRows(standings(racers, t, total));
     }
     paintClock();
+    if (onTime) onTime(t, total);
     if (t >= total && !spoke) {
       spoke = true;
       const first = [...racers].sort((a, b) => a.place - b.place)[0];
@@ -529,25 +529,14 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
 
   /* The logs are played once, and the page is ready to play. */
   const ready = (async () => {
-    /* A duel made from a run's own words (release 583) brings its text. */
-    if (!(typeof data.text === "string" && data.text)) await ensureBoardTexts(data.board);
-    text = typeof data.text === "string" && data.text ? data.text : rankedText(data.board, data.seed);
-    const list = Array.isArray(data.racers) ? data.racers : [];
-    const built = await Promise.all(list.map(async (r, k) => ({
-      n: k + 1, handle: r.handle, pic: r.pic || null, rank: r.rank || null, you: !!r.you, rec: !!r.rec,
-      place: r.place, wpm: r.wpm, acc: r.acc, ms: r.ms,
-      length: Array.from(text).length,
-      tl: r.shown !== false && r.log ? await timelineOf({ log: r.log, text, board: data.board }).catch(() => null) : null,
-    })));
+    /* The logs are played once for everything on the page (race-data.js). */
+    await prepareRace(data, marks);
+    text = data.text;
+    const length = Array.from(text).length;
+    const built = data.racers.map((r) => ({ n: r.n, handle: r.handle, pic: r.pic || null, rank: r.rank || null, you: !!r.you, rec: !!r.rec, place: r.place, wpm: r.wpm, acc: r.acc, ms: r.ms, mark: r.mark, length, tl: r.tl }));
     if (!alive) return;
     dockPlace();
     /* The list ends as the finish did, ties and all (engine/places.js). */
-    /* Each racer's mark: the one they wore on the finish it opened from,
-       or, on a race's own link, by the list's order. */
-    const kept = new Map(built.map((r) => [r.n, marks ? marks(r) : undefined]).filter(([, k]) => k !== undefined && k !== null));
-    const mine = built.find((r) => r.you);
-    const worn = marksFor(built.map((r) => r.n), mine ? mine.n : null, kept);
-    for (const r of built) r.mark = worn.get(r.n);
     racers = markTies(built.map((r) => ({ ...r, counted: true })));
     total = Math.max(totalOf(racers), 1);
     end = endOf(racers, total);

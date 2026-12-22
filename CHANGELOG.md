@@ -18,6 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release RR4: the race, word by word (number to come) (2026-12-22)
+
+- `engine/race-story.js` turns the kept logs into each racer's time and speed at each word, their mistakes, the gaps and each change of the lead; `viz/race-chart.js` draws them by hand as SVG, 18 KB, loaded only at a finish or a replay. One stop for the keyboard (a slider), drag by touch, a table.
+- `live/race-data.js`: a race's logs are asked for once, 0.6 seconds after the result, and the chart and the replay read the same answer. That is one more request for each racer who sees a result.
+- The readout has its room under the chart where there is a pointer, so nothing moves; by touch it stands above the chart and the page moves with it. At rest it is empty: how to read the chart is behind the i beside its name (the owner, December 22, 2026: less text on cards).
+- New gate `race-chart`: the figures in node, and the chart in a browser at both sizes and themes, by pointer, keys and touch.
+
 ## Release RR3: a mark for each racer (number to come) (2026-12-22)
 
 - `util/racer-mark.js`: eight marks by seat, four shapes filled and then hollow; you are the filled circle in the theme's ink. It knows nothing of races, so a game can use it. The mark takes the picture's place on a cursor and stands beside it in every row, named in the row's label.

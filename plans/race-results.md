@@ -167,6 +167,7 @@ One line for each racer across the words of the text.
 - **At each line's end** on a wide screen, the racer's mark and codename; on a phone, the mark alone, since the list above is the legend.
 - **A second view, Gap**, by a segmented control of **Speed** and **Gap**: each racer's time behind the leader at each word. Where two lines cross, the lead changed hands. This is the chart that shows how a race was won.
 - **Under the pointer:** a rule at the nearest word and a readout above the chart, never a floating box that can be cut off: "Word 14 of 25, before", then each racer's speed and gap there, in place order. Pointing at a line brings it forward and thins the rest.
+- **A recording** has its seconds behind at a word like any other racer, as the boards draw it. The rule of section 2 is about results: no verdict and no sentence states a time against a recording.
 - **By touch:** a press sets the rule; a drag along the chart moves it; a press on a line's end mark brings that line forward. The page still scrolls up and down.
 - **By keyboard:** the chart is one stop. Left and right move a word, Home and End jump, up and down choose the racer brought forward, and the readout is spoken: "Word 14, before. You, 82 wpm, leading. CedarHeron219, square, 77 wpm, 0.8 seconds behind."
 - **As a table:** "Show as a table" under the chart, the site's pattern: a row for each word, a column for each racer.
