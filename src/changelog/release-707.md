@@ -1,7 +1,7 @@
 ---
-release: tba-keyboard-motion
+release: 707
 date: 2026-12-22
-order: 906
+order: 739
 title: "Keys that sink when you press them"
 labels: [look-and-sound]
 ---

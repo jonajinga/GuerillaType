@@ -17,15 +17,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release TBA (keyboard motion): keys that sink, and light that spreads (2026-12-22)
-
-- Every key stands on a base (viz/live-keyboard.js PROFILE), so a press sinks into something and comes up a little past its place (keyboards/build.js PRESS). Low, the free profile, was flat. Sculpted now tilts by its row and has a scooped top, and Round is taller, rounder, and domed, so that the two stay worth buying. Whoever owns them has the new drawing.
-- A key that went down and up inside one frame stayed down until another key came up, since its release was dropped. It is now shown down for that frame and comes up in the next.
-- Ripple and Afterglow answer a press, so they are drawn at the screen's own rate, and at 30 frames a second on a device where a drawing takes more than 3 ms. The ring is wider and slows as it goes out. The flash guard is unchanged.
-- On the workbench, new colors cross the keyboard from left to right, and the keys of another board come up in the same order (dressKeyboard). Nothing moves on the first drawing or with less motion asked for.
-- A thing bought in the Shop lands in its sheet, once (social/item-sheet.js), and its drawing no longer empties while the sheet changes its words. check-depot holds it.
-- check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
-
 ## The games gate in four parts (2026-12-22)
 
 - games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.
@@ -47,6 +38,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Ceilings, by the owner's yes: Play together keeps its first ceiling of 18 controls. The rise allowed for Games was not needed, since Skyline Guard's link had left the page.
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
+
+## Release 707: keys that sink, and light that spreads (2026-12-22)
+
+- Every key stands on a base (viz/live-keyboard.js PROFILE), so a press sinks into something and comes up a little past its place (keyboards/build.js PRESS). Low, the free profile, was flat. Sculpted now tilts by its row and has a scooped top, and Round is taller, rounder, and domed, so that the two stay worth buying. Whoever owns them has the new drawing.
+- A key that went down and up inside one frame stayed down until another key came up, since its release was dropped. It is now shown down for that frame and comes up in the next.
+- Ripple and Afterglow answer a press, so they are drawn at the screen's own rate, and at 30 frames a second on a device where a drawing takes more than 3 ms. The ring is wider and slows as it goes out. The flash guard is unchanged.
+- On the workbench, new colors cross the keyboard from left to right, and the keys of another board come up in the same order (dressKeyboard). Nothing moves on the first drawing or with less motion asked for.
+- A thing bought in the Shop lands in its sheet, once (social/item-sheet.js), and its drawing no longer empties while the sheet changes its words. check-depot holds it.
+- check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
 
 ## Release 706: fifteen faults of motion (2026-12-22)
 
