@@ -311,7 +311,7 @@ td .session-row__link{justify-content:flex-end}
 .history__table th[aria-sort="descending"] .history__sort::after{content:" \25BC";font-size:.7em}
 .history__table tbody td{white-space:nowrap;font-variant-numeric:tabular-nums}
 .history__wpm{color:var(--accent);font-weight:600}
-.history__cs{font-family:var(--font-mono);color:var(--fg-2)}
+.history__cs{font-variant-numeric:tabular-nums;color:var(--fg-2)}
 .history__pb{display:inline-block;font-family:var(--font-sans);font-size:var(--fs-100);padding:.1em .45em;border:1px solid var(--good, var(--accent));color:var(--good, var(--accent));text-transform:none;letter-spacing:normal}
 .history__table tr[data-pb] td:first-child{box-shadow:inset 3px 0 0 var(--good, var(--accent))}
 .history__pager{display:flex;align-items:center;gap:1rem;justify-content:center;margin-top:var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}

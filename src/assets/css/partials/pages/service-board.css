@@ -50,7 +50,7 @@
 .svc .lb__table td.lb__who{width:auto;white-space:normal;overflow-wrap:anywhere}
 .svc .lb__table th.lb__who{width:auto}
 .svc .lb__table td.lb__num,.svc .lb__table th.lb__num{text-align:right}
-.svc .lb__table td.lb__num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:var(--fs-150)}
+.svc .lb__table td.lb__num{font-variant-numeric:tabular-nums;font-size:var(--fs-150)}
 .svc .lb__table th.lb__num{white-space:normal}
 .svc .lb__table td.lb__wpm{font-size:var(--fs-200)}
 .svc .lb__table tr.is-me{background:var(--bg-1)}
@@ -62,8 +62,8 @@
 /* Your card. */
 .svc__mine{padding:var(--space-5);border-radius:var(--radius);background:var(--fg-0);color:var(--bg-0)}
 .svc__label{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--svc-soft)}
-.svc__big{margin:var(--space-2) 0 var(--space-3);max-width:none;font-family:var(--font-mono);font-size:3.5rem;font-weight:var(--fw-bold);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--bg-0);overflow-wrap:anywhere}
-.svc__last{margin:0 0 var(--space-4);font-family:var(--font-mono);font-size:var(--fs-200);color:var(--bg-0)}
+.svc__big{margin:var(--space-2) 0 var(--space-3);max-width:none;font-size:3.5rem;font-weight:var(--fw-bold);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--bg-0);overflow-wrap:anywhere}
+.svc__last{margin:0 0 var(--space-4);font-size:var(--fs-200);color:var(--bg-0)}
 .svc__rows{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-1) var(--space-4);margin:0;padding:var(--space-3) 0;border-top:1px solid color-mix(in srgb, var(--bg-0) 25%, var(--fg-0));border-bottom:1px solid color-mix(in srgb, var(--bg-0) 25%, var(--fg-0))}
 .svc__rows dt{margin:0;color:var(--svc-soft)}
 .svc__rows dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}

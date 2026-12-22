@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): marks and figures you can find at a glance (2026-12-22)
+
+- plans/small-details.md, numbers 10, 11 and 13.
+- A lesson's pass mark is two bold figures at the end of the caption. The sentence stays for a screen reader, so the caption still describes the typing field as it did. One line of practice-boot.js.
+- Figures are in Inter, each as wide as the next, in every report of Stats, on the leaderboards on a phone, on the Service board, and in the countdown: the typing face is for what is typed (P6, November 14, 2026).
+- The site's book: site-book-boot.js draws the share and the count as figures and the state of each chapter as an icon with its word kept for a screen reader.
+- Gates: small-details (book, figures, lesson), site-book, stats-reports, course.
+
 ## Release (to be numbered): where you stand, in figures (2026-12-22)
 
 - plans/small-details.md, numbers 4 and 7. lb/standing.js gapFigures gives the gaps gapLine says in words. A ranked card draws the first; the leaderboards draw both, with the time left. Both sentences stay for a screen reader.

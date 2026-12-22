@@ -456,7 +456,7 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .lb-stand__side{display:flex;flex-direction:column;justify-content:center;gap:var(--space-1);flex:1 1 14rem;min-width:0;padding:var(--space-4) var(--space-5);border:1px solid var(--bg-3);border-radius:calc(var(--radius) * 1.5);background:var(--bg-0)}
 .lb-stand__when{margin:0;max-width:none;font-size:var(--fs-300);color:var(--fg-2)}
 .lb-stand__when[hidden]{display:none}
-.lb-stand .lb__reset{flex:none;margin:0;max-width:none;font-family:var(--font-mono);font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;color:var(--fg-0);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lb-stand .lb__reset{flex:none;margin:0;max-width:none;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;color:var(--fg-0);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .lb-stand .lb__reset::before{content:none}
 .lb-stand__last{margin:0;max-width:none;font-size:var(--fs-300);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media (max-width:639.98px){
@@ -502,7 +502,6 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
   .lb-grid tbody tr.is-me > *{border-color:var(--fg-0);background:var(--bg-2)}
   .lb__card .lb__table .lb__rank{padding-left:var(--space-3)}
   .lb__card .lb__table tr > :last-child{padding-right:var(--space-3)}
-  .lb-grid td.lb__wpm{font-family:var(--font-mono)}
   .lb__detail{display:block;margin-left:calc(2rem + .6rem);font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
 }
 @media (max-width:479.98px){

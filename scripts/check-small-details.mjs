@@ -313,6 +313,46 @@ const PARTS = {
       await done();
     }
   },
+
+  /* Number 10: the site's book, a share and a lock. */
+  async book() {
+    if (!ACCOUNTS) return;
+    const total = 140694;
+    for (const width of [320, 390, 1440]) for (const scheme of width === 390 ? ["light", "dark"] : ["light"]) {
+      const { p, done } = await open("/site-book/", { width, scheme, answers: { "/totals/book": { season: "2026-Q4", slug: "alice-in-wonderland", open: 2, typed: 23000, total, pct: 16, chapterPct: 40 } } });
+      await seen(p, "[data-sb-figs]:not([hidden])");
+      const r = await p.evaluate(() => { const rows = [...document.querySelectorAll("[data-sb-ch]")]; return { figs: document.querySelector("[data-sb-figs]").textContent, line: document.querySelector("[data-sb-line]").textContent, said: rows.slice(0, 4).map((x) => x.textContent.replace(/\s+/g, " ").trim()), icons: rows.map((x) => !!x.querySelector("[data-sb-state] svg")), left: new Set(rows.map((x) => Math.round(x.querySelector(".glist__label > :last-child").getBoundingClientRect().left))).size, wide: document.documentElement.scrollWidth > innerWidth }; });
+      const at = `The site's book, ${width} px, ${scheme}`;
+      chk(r.figs === "16%23,000/140,694 characters" && r.line === "16% of the book. 23,000 of 140,694 characters.", `${at}: the share is large, the sentence kept for a screen reader`, r);
+      chk(/^Chapter 1, .*Done$/.test(r.said[0]) && /Open$/.test(r.said[2]) && /Not yet open$/.test(r.said[3]) && r.icons.join() === "true,true,false,true,true,true,true,true,true,true,true,true", `${at}: a check, Open, or a lock, each said in words`, r);
+      chk(r.left === 1 && !r.wide, `${at}: the titles start on one line`, r);
+      await done();
+    }
+  },
+
+  /* Number 11: figures in Inter, and By kind of typing in two columns. */
+  async figures() {
+    for (const width of [390, 1440]) {
+      const { p, done } = await open("/stats/#by-kind", { width, heavy: true });
+      await seen(p, "#by-kind-list .kind-pair");
+      const r = await p.evaluate(() => { const f = (e) => getComputedStyle(e).fontFamily, body = f(document.querySelector("#by-kind-title")); return { head: document.getElementById("by-kind-head").textContent, text: document.querySelector("#by-kind-list .glist__value").textContent, right: [...document.querySelectorAll("#by-kind-list .kind-pair b")].map((e) => Math.round(e.getBoundingClientRect().right)), odd: [...document.querySelectorAll(".stats-view .glist__value, .slow-keys__value")].filter((e) => f(e) !== body).length }; });
+      chk(r.head === "wpmAccuracy" && /^\d+\.\d\d wpm, \d+%$/.test(r.text) && new Set(r.right).size === 1, `Stats, By kind, ${width} px: speed and accuracy in two columns, named once, and whole to a screen reader`, r);
+      chk(r.odd === 0, `Stats, ${width} px: every report's figures are in Inter`, `${r.odd} are not`);
+      await done();
+    }
+  },
+
+  /* Number 13: a lesson's pass mark. */
+  async lesson() {
+    for (const width of [320, 390, 1440]) for (const id of [1, 9]) {
+      const { p, done } = await open(`/practice/?lesson=${id}`, { width });
+      await seen(p, ".tt-lesson-pass b");
+      const r = await p.evaluate(() => { const c = document.getElementById("tt-caption"), m = c.querySelector(".tt-lesson-pass"), a = c.getBoundingClientRect(), b = m.getBoundingClientRect(); return { said: m.querySelector(".sr-only").textContent, seen: [...m.querySelectorAll("[aria-hidden]")].map((x) => x.textContent).join(" "), right: Math.round(a.right - parseFloat(getComputedStyle(c).paddingRight) - b.right), wide: document.documentElement.scrollWidth > innerWidth }; });
+      chk(/^Pass at \d+ wpm and \d+% accuracy\.$/.test(r.said) && /^To pass \d+ wpm \d+%$/.test(r.seen), `Lesson ${id}, ${width} px: two figures to see, and the sentence to hear`, r);
+      chk(Math.abs(r.right) <= 1 && !r.wide && (await lines(p, ".tt-lesson-pass b")).every((n) => n === 1), `Lesson ${id}, ${width} px: at the end of the caption, on one line`, r);
+      await done();
+    }
+  },
 };
 
 for (const [name, part] of Object.entries(PARTS)) {

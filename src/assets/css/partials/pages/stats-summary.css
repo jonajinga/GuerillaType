@@ -158,11 +158,13 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-section__actions{margin-top:var(--space-3)}
 .stats-section .glist + .glist,.stats-section .glist__rows + .glist__rows{margin-top:var(--space-3)}
 .stats-section .glist{gap:0}
-/* A figure's row: the value in full, in the figures' own face. */
-.stats-view div.glist__row > .glist__value{flex:none;max-width:none;overflow:visible;color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200)}
+/* A figure's row: the value in full. Figures are in Inter, each as wide
+   as the next, everywhere on the site (P6, November 14, 2026, and
+   plans/small-details.md, number 11); the typing face is for what is
+   typed: words, keys and code. */
+.stats-view div.glist__row > .glist__value{flex:none;max-width:none;overflow:visible;color:var(--fg-0);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 
 /* This month against last: how far a figure moved, before it. */
-#now .glist__value{font-family:var(--font-sans);font-variant-numeric:tabular-nums}
 .stats-move > [aria-hidden]{display:inline-flex;align-items:center;gap:2px;margin-right:var(--space-3);color:var(--fg-2);font-size:var(--fs-150);font-weight:var(--fw-semibold)}
 .stats-move[data-dir="up"] > [aria-hidden]{color:var(--good)}
 .stats-move .icon{width:14px;height:14px}
@@ -259,7 +261,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .slow-keys__bar{position:relative;height:6px;border-radius:3px;background:var(--bg-3)}
 .slow-keys__bar > span{display:block;height:100%;border-radius:3px;background:var(--fg-0)}
 .slow-keys__bar > i{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--fg-2)}
-.slow-keys__value{min-width:4.5rem;font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-0);text-align:right;font-variant-numeric:tabular-nums}
+.slow-keys__value{min-width:4.5rem;font-size:var(--fs-200);color:var(--fg-0);text-align:right;font-variant-numeric:tabular-nums}
 .slow-keys__all{border-top:1px solid var(--sep)}
 .slow-keys__go{margin-top:var(--space-3)}
 .slow-keys__go[hidden]{display:none}
@@ -433,6 +435,15 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
   .stats-fig dd{font-size:var(--fs-300);font-weight:var(--fw-regular);color:var(--fg-1);text-align:right}
 }
 
+/* By kind of typing: speed and accuracy in two columns, named once at
+   the top. */
+.kind-head{display:flex;gap:var(--space-4);justify-content:flex-end;padding:var(--space-2) var(--space-4) 0;font-size:var(--fs-150);color:var(--fg-2)}
+.kind-head[hidden]{display:none}
+.kind-head > :last-child,.kind-pair > :last-child{min-width:4.5rem;text-align:right}
+.kind-pair{display:inline-flex;align-items:baseline;gap:var(--space-4)}
+.glist__row:has(.kind-pair){flex-wrap:wrap}
+.glist__row:has(.kind-pair) > .glist__label{flex:1 1 6rem}
+.kind-pair b{font-weight:var(--fw-bold)}
 /* ---- The reports of release 30 (stats/reports-paint.js) ---- */
 .stats-range{margin-bottom:var(--space-4)}
 .stats-report__empty{margin:var(--space-3) 0;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
@@ -441,7 +452,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 /* Errors: a kind is a row with its share and a bar under it; a kind
    with mistakes kept opens them. */
 .stats-kind{flex-wrap:wrap;row-gap:6px;padding-bottom:10px}
-.stats-kind .glist__value{color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200)}
+.stats-kind .glist__value{color:var(--fg-0);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 .stats-kind__meter{order:9;flex:1 0 100%;display:block;height:6px;border-radius:3px;background:var(--bg-3);overflow:hidden}
 .stats-kind__meter > span{display:block;height:100%;border-radius:3px;background:var(--fg-0)}
 .stats-kind__more > summary{list-style:none;cursor:pointer}
