@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 658: links between modes change in place (2026-12-22)
+
+- On /practice/, a link to a plain test (time, words, quote, dialogue, dictionary, zen) starts it with no page load (practice-boot.js, goInPlace). The address is the link's own, one more entry in the history (history.state.ttTest), and Back and Forward start the test of the entry they reach (onEntry). Measured before it was built, from the press to the new text: 183 ms to 25 for words on a computer, 1,036 to 149 on a slow phone, on a local server.
+- A page is loaded as ever for a lesson, a book, a race, a shared setup, a name in the address the page does not know, a link pressed during a run, and on a page of an older build (window.__gtOldBuild, pwa.js), so an entry reached after a deploy brings the new build. The home page's links load a page too.
+- Back during a run goes back at once. The run is set aside in memory for its entry, its words and its keys with their times, and Forward types them into a new engine and pauses it. The browser's kept copy of a page did this before, when it kept one. Nothing is counted, heard or learned twice. A run left this way counts as one left with its page, not as a restart.
+- Page views: a link in place sends one by hand (Analytics.testInPlace), so the count means what it meant. The tracker's own code could not be read from where this was built. The call rests on a description of it, that it drops the query and sends an address only when what is left has changed, and mode-switch checks it against a stand-in written to that description. Compare the live counts after it ships. Back and Forward send none.
+- The test's name is said once to a screen reader (#tt-test-said), as a page load reads its title.
+- mode-switch: part G holds all of this in both builds.
+
 ## Release 657: your picture, the same everywhere (2026-12-22)
 
 - One source says what a person's picture wears, social/worn.js: your own from this browser, anyone else's from the account service. fillDisc asks it whenever a page passes no list, so every list, board, race, duel, replay cursor and page that drew a person draws them dressed. The You button draws from the same list.
@@ -124,15 +133,6 @@ G9 of plans/games.md.
 - A rival's mark stops just short of the flag until the room says they finished. After your last key the track stands above the list and the others keep moving until the result.
 - Race track, in While you type, Around the text, Advanced: Lanes, Strip or Off. Only in the build with accounts, as races are.
 - While you wait, the list gives your place among those who have finished, and none to a racer still typing. It had put you first until the result came.
-## Release TBA: links between modes change in place (2026-12-22)
-
-- On /practice/, a link to a plain test (time, words, quote, dialogue, dictionary, zen) starts it with no page load (practice-boot.js, goInPlace). The address is the link's own, one more entry in the history (history.state.ttTest), and Back and Forward start the test of the entry they reach (onEntry). Measured before it was built, from the press to the new text: 183 ms to 25 for words on a computer, 1,036 to 149 on a slow phone, on a local server.
-- A page is loaded as ever for a lesson, a book, a race, a shared setup, a name in the address the page does not know, a link pressed during a run, and on a page of an older build (window.__gtOldBuild, pwa.js), so an entry reached after a deploy brings the new build. The home page's links load a page too.
-- Back during a run goes back at once. The run is set aside in memory for its entry, its words and its keys with their times, and Forward types them into a new engine and pauses it. The browser's kept copy of a page did this before, when it kept one. Nothing is counted, heard or learned twice. A run left this way counts as one left with its page, not as a restart.
-- Page views: a link in place sends one by hand (Analytics.testInPlace), so the count means what it meant. The tracker's own code could not be read from where this was built. The call rests on a description of it, that it drops the query and sends an address only when what is left has changed, and mode-switch checks it against a stand-in written to that description. Compare the live counts after it ships. Back and Forward send none.
-- The test's name is said once to a screen reader (#tt-test-said), as a page load reads its title.
-- mode-switch: part G holds all of this in both builds.
-
 ## Release 647: fifty long facts on the Earth (2026-12-22)
 
 - The batch earth-1, signed off by the owner on December 22, 2026 (notes/long-facts/earth-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/earth-1.js behind a board of its own, fact-earth-1. No migration.

@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 658
 date: 2026-12-22
-order: 0
+order: 690
 title: "From one test to the next, at once"
 labels: [typing-test]
 ---
