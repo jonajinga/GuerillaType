@@ -30,7 +30,6 @@
    - On a phone, Settings and Sound open in the sheet's own place
      (picture-menu-windows.js); Escape then goes back to the menu. */
 
-import { afterClose } from "./util/close-after-fade.js";
 
 const doc = document;
 const menu = doc.getElementById("picture-menu");
@@ -114,13 +113,11 @@ export function openPictureMenu({ search = false } = {}) {
 export function closePictureMenu() { if (menu && menu.open) menu.close(); }
 
 /* Dismissed by the person, it goes as every dialog does, a fade from where
-   it is (components/sheet.css): from the middle of its opening, or from
-   where a drag has carried the sheet, whose place the drag wrote and the
-   end of the fade clears. */
+   it is (components/sheet.css); pulled down on a phone, it carries on down
+   (util/sheet-swipe.js). */
 export function dismissPictureMenu() {
   if (!menu || !menu.open) return;
   menu.close();
-  afterClose(menu, () => { if (!menu.open) menu.style.removeProperty("transform"); });
 }
 window.openPictureMenu = openPictureMenu;
 window.closePictureMenu = closePictureMenu;
@@ -262,37 +259,6 @@ if (menu && button) {
     }
     if (next) { e.preventDefault(); next.focus(); }
   });
-
-  /* On a phone the sheet can be dragged down by its top, the grabber's
-     strip (release 370): it follows the finger, and let go past a third
-     of its height, or flicked, it closes; otherwise it settles back.
-     Never the only way: Close, Escape and a press outside stay. */
-  const grab = menu.querySelector(".pm__top");
-  if (grab) {
-    let drag = null;
-    grab.addEventListener("pointerdown", (e) => {
-      if (wide.matches || !e.isPrimary || e.button > 0 || e.target.closest("button")) return;
-      drag = { y: e.clientY, t: e.timeStamp, dy: 0, id: e.pointerId };
-      try { grab.setPointerCapture(e.pointerId); } catch {}
-      menu.style.transition = "none";
-    });
-    grab.addEventListener("pointermove", (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      drag.dy = Math.max(0, e.clientY - drag.y);
-      menu.style.transform = `translateY(${drag.dy}px)`;
-    });
-    const end = (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const { dy, t } = drag;
-      drag = null;
-      const flick = dy > 24 && dy / Math.max(1, e.timeStamp - t) > 0.5;
-      menu.style.removeProperty("transition");
-      if (e.type === "pointerup" && (dy > menu.offsetHeight / 3 || flick)) { dismissPictureMenu(); return; }
-      menu.style.removeProperty("transform");
-    };
-    grab.addEventListener("pointerup", end);
-    grab.addEventListener("pointercancel", end);
-  }
 }
 
 /* Your picture pressed before this ran (layouts/base.njk). */

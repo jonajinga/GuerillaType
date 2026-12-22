@@ -72,7 +72,6 @@ import { confirmModal } from "../util/modal.js";
 import { getActive } from "../profiles.js";
 import { pinsOf } from "../engine/pins.js";
 import { speedUnit, speedValue, speedText, fillUnitLabels } from "../util/speed-unit.js";
-import { swipeToClose } from "../util/sheet-swipe.js";
 import { icon } from "../util/icons.js";
 import { shownAccuracy } from "../util/number-look.js";
 import { exactTime } from "../util/exact-time.js";
@@ -1278,7 +1277,6 @@ function wire() {
     if (ev.target === f.sheet || ev.target.closest("[data-lb-close]")) closeFilters();
   });
   f.sheet.addEventListener("close", () => { try { el.open.focus({ preventScroll: true }); } catch {} });
-  swipeToClose(f.sheet, closeFilters);
   f.win.addEventListener("change", () => { win = f.win.value; period = null; go(); });
   f.layout.addEventListener("change", () => { layout = isRankedLayout(f.layout.value) ? f.layout.value : ""; go(); });
   f.who.addEventListener("change", () => { friends = f.who.value === "friends" && signedIn(); go(); });

@@ -30,6 +30,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (M7): letting go of a sheet (2026-12-22)
+
+- plans/motion-2.md, M7. util/sheet-swipe.js is one helper for the page, wired once in main.js, in place of three (its own, the test's setup, your picture's menu) and eight calls. Every sheet that rises from the bottom of a phone can be pulled, where most had a grip that did nothing.
+- The sheet follows the finger and its dim goes by the distance. Past a third of its height (120 px at most), or flicked, it carries on down, solid; short of that it settles on the spring. What follows the finger is the stylesheet's rule (sheet.css, "Under the finger"), so there is no timer and nothing left written on the sheet.
+- It closes as Escape does, by a cancel event the sheet may keep. A field, a sheet that is scrolled down, and the test's list of modes keep the finger to themselves.
+- Gates: motion has a part P; picture-menu pulls by touch and not by pointer events, which is how the sheet is pulled now.
+
 ## Release TBA (M6): one set of times (2026-12-22)
 
 - plans/motion-2.md, M6 and its section 5. --t-count (600 ms) joins the set and --ease-elastic and --move-near leave it. Every hand-written time in the interface's stylesheets takes a token; the blink, a time to read by, and the step between two places a script writes have names (--blink, --read, --step) in the rule that uses them. Twenty-four transitions that gave no curve take --ease.

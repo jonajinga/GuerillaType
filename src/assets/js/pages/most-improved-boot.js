@@ -23,7 +23,6 @@ import { gainText, mineView, failText } from "../lb/improved.js";
 import { boardFor, boardLang, boardTest, testHasLanguages } from "../engine/ranked.js";
 import { isImprovedBoard } from "../engine/improved.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
-import { swipeToClose } from "../util/sheet-swipe.js";
 import { mountFindField } from "../lb/find-field.js";
 
 const $ = (id) => document.getElementById(id);
@@ -196,7 +195,6 @@ function wire() {
     if (ev.target === f.sheet || ev.target.closest("[data-mi-close]")) closeFilters();
   });
   f.sheet.addEventListener("close", () => { try { el.open.focus({ preventScroll: true }); } catch {} });
-  swipeToClose(f.sheet, closeFilters);
   f.test.addEventListener("change", () => {
     if (isImprovedBoard(f.test.value)) test = f.test.value;
     go();
