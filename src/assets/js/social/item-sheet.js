@@ -9,8 +9,9 @@
    drawing; a line on where it goes; its state ("You own this", "Worn",
    "On your desk", "Not placed"); at most two equal buttons that fit the
    state; and under them plain links (Sell back, List on the Trading
-   Post). Paired buttons may wrap to two lines; text is never cut off. The
-   sheet never shows a balance after a purchase: the page has it.
+   Post). Paired buttons may wrap to two lines; text is never cut off. A
+   thing for sale says the coins you have and what is left after, or how
+   many more it takes.
 
    This file has two layers.
 
@@ -23,10 +24,11 @@
                        or Take off, Sell back, List on the Trading Post),
                        and the steps after each, in the same sheet.
                        The Supply Depot passes keepOut: it shows only
-                       what is for sale, so a thing bought is not shown
-                       as owned there; the sheet says it is in Your
-                       cache and offers the way there. A thing you own,
-                       pressed there, goes to Your cache.
+                       what is for sale, so a thing bought leaves its
+                       shelf; the sheet says what coins are left and
+                       offers Wear it or Use it, once, right after the
+                       purchase. A thing you own, pressed there, goes to
+                       Your cache.
 
    A spec: { name, pic (html, or a function giving a promise of it),
    wide (a scene, not a square), ring (dashed: only tried on), grade,
@@ -45,6 +47,10 @@ import { htmlEscape } from "../util/dom.js";
 import { quartersShown } from "../util/quarters-switch.js";
 
 const n = (v) => Number(v).toLocaleString("en-US");
+/* Your coins before and after a purchase, or how many more it takes: the
+   sheet says it before the press (gear here, keyboards in panels/
+   depot-keyboards.js). */
+export const balanceLine = (bal, price) => (bal >= price ? `You have ${n(bal)} coins. After this, ${n(bal - price)}.` : `You have ${n(bal)} coins. You need ${n(price - bal)} more.`);
 const lower = (s) => s.replace(/^./, (c) => c.toLowerCase());
 const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
 const list = (names) => (names.length > 2 ? `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}` : names.join(" and "));
@@ -219,14 +225,15 @@ export function mountItemSheet(o) {
     if (instead.length) parts.push(`In place of ${list(instead)}.`);
     const buttons = [];
     if (wearable && !trying) buttons.push({ label: "Try on", act: "try" });
-    const over = { state: trying ? "Trying on" : "Not yours yet" };
+    const over = { state: trying ? "Trying on" : "" };
     if (!forSale(it, new Date())) {
       parts.push(FEATS[id] ? `${FEATS[id].how}, never sold.` : "Not on sale today.");
       over.price = null; over.priceText = "";
-    } else if (bal < price) {
-      parts.push(`You have ${n(bal)}.`, (o.comingNow && o.comingNow()) || "Missions, achievements, and supply drops earn more.");
-      buttons.push({ label: "Missions", act: "missions" });
-    } else buttons.push({ label: "Buy", act: "buy" });
+    } else {
+      parts.push(balanceLine(bal, price));
+      if (bal < price && o.comingNow && o.comingNow()) parts.push(o.comingNow());
+      buttons.unshift(bal < price ? { label: "Earn coins", act: "missions" } : { label: `Buy for ${n(price)}`, act: "buy" });
+    }
     if (!buttons.length) buttons.push({ label: "Close", act: "close" });
     core.show(base(it, {
       ...over, line: parts.join(" "), buttons,
@@ -293,6 +300,19 @@ export function mountItemSheet(o) {
     if (act === "missions") { location.href = "/you/missions/"; return; }
     if (act === "keep") { ownIt(cur.id); return; }
     if (act === "sell") { askSell(); return; }
+    /* Right after a purchase: worn or used from here, in the same sheet,
+       which then shows it on. */
+    if (act === "wearnow") {
+      const text = wearIt(cur.id);
+      const ok = myWorn().includes(cur.id);
+      if (ok && o.say) o.say(text);
+      core.show(base(it, {
+        state: ok ? (isUsed(it) ? "In use" : "Worn") : "Bought", price: null, priceText: "", line: text, pic: () => afterPic(it),
+        buttons: [ok ? { label: "Done", act: "done" } : { label: isUsed(it) ? "Use it" : "Wear it", act: "wearnow" }], links: [{ label: "Your items", href: `/you/items/#${it.id}` }], focus: "[data-act=done]",
+      }));
+      if (o.onChange) o.onChange();
+      return;
+    }
     if (act === "wear" || act === "off") {
       const r = act === "wear" ? wearIt(cur.id) : toggleItem(cur.id);
       const text = act === "wear" ? r : r.ok ? `${isUsed(it) ? "Stopped using" : "Took off"} ${yourItem(it)}.` : "This browser could not save that. Try again.";
@@ -314,9 +334,11 @@ export function mountItemSheet(o) {
       if (o.keepOut) {
         if (o.say) o.say(`Bought ${theItem(it)}. It is in Your items.`);
         cur = { id: it.id, mode: "after" };
+        const off = tryOn(myWorn(), it.id, ownedIds(getActive())).replaced.map((x) => yourItem(itemById(x)));
         core.show(base(it, {
-          state: "Bought", price: null, priceText: "", line: "It is in Your items.",
-          buttons: [{ label: "Your items", href: `/you/items/#${it.id}` }, { label: "Done", act: "done" }],
+          state: `Bought. You have ${n(o.balanceNow())} coins.`, price: null, priceText: "", pic: () => afterPic(it),
+          line: `It is in Your items. ${isUsed(it) ? "Use" : "Wear"} it now${off.length ? `, in place of ${list(off)},` : ""} or leave it for later.`,
+          buttons: [{ label: isUsed(it) ? "Use it" : "Wear it", act: "wearnow" }, { label: "Done", act: "done" }], focus: "[data-act=wearnow]",
         }));
         if (o.onChange) o.onChange();
         return;
@@ -338,6 +360,9 @@ export function mountItemSheet(o) {
       if (o.onChange) o.onChange();
     }
   }
+
+  /* After a purchase: on you, when it is worn; alone, when it is used. */
+  const afterPic = (it) => (IN_PICTURE.has(it.slot) ? o.picture(tryOn(myWorn(), it.id, ownedIds(getActive())).worn, { size: 200, seed: "is" }) : o.art(it.id, { size: 160, seed: "is" }));
 
   /* Wear it, by the wearing rules: a fifth piece of gear takes the place
      of the last one (B13), and the line names what came off. */

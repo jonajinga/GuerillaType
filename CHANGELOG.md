@@ -632,6 +632,13 @@ G9 of plans/games.md.
 - A signed-out browser's day of joins is counted by network (`clientKey`), as every other limit is.
 - The privacy page and the guide's live duels article said a day and 30 days; both are kept. Comments that still said 30 days, a daily limit, or 10 and 25 words are put right, and the three settings that limit nothing are marked unused.
 
+## Release TBA (finish-purchase): the sheet finishes the job (2026-12-22)
+
+- Number 4 of the build order. social/item-sheet.js says the coins before and after a purchase (balanceLine) or how many more it takes, and offers Wear it, or Use it for a cursor, a background, a nameplate or an effect, right after Buy. This is the one place the Shop shows a thing you own, narrowly, as approved.
+- A whole keyboard offers Use it, and a part leads to the workbench. The first keyboard used in a browser (tt:board-shown) turns the keyboard under the typing text on when it was off, says so, and is hidden in one press.
+- The one sheet and the flags' list are a box in the middle from 640 px (components/sheet.css). The Pay book has a Shop row.
+- check-depot pinned "It is in Your items." with no Wear, and a sheet with no balance; it now pins the new sheet.
+
 ## Release TBA (trades-repairs): small repairs to Trades (2026-12-22)
 
 - The Trades part of number 3 of the build order. Three empty states, each true: nothing of anyone's, nothing but your own, and nothing to trade yet, with Missions and Shop.

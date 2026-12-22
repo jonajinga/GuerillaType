@@ -37,7 +37,8 @@ import { boardNow, useBoard, boardArrived } from "../social/my-keyboard.js";
 import { mySellable } from "../social/my-outfit.js";
 import { tradable } from "../engine/trading-post.js";
 import { listedHere } from "../social/purse-kept.js";
-import { sheetCore } from "../social/item-sheet.js";
+import { sheetCore, balanceLine } from "../social/item-sheet.js";
+import { writePreference } from "../util/pref-write.js";
 import { sheetPic, isBoard, fillKeyboards } from "../keyboards/draw.js";
 import { partOf, wornFor } from "../keyboards/parts.js";
 import { htmlEscape } from "../util/dom.js";
@@ -101,6 +102,20 @@ function deskLine(p) {
   return `Your desk shows it from the ${(kind.steps && kind.steps[DESK_FROM - 1]) || STEPS[DESK_FROM - 1].name}.`;
 }
 
+/* A keyboard put in use: the first time in this browser, the keyboard
+   under the typing text comes on with it, so what was bought is seen; the
+   sheet says so and turns it off in one press. A keyboard that already
+   shows, or a later one, changes nothing there. */
+const SHOWN_KEY = "tt:board-shown";
+function typeOn(id) {
+  const first = (() => { try { return !localStorage.getItem(SHOWN_KEY); } catch { return false; } })();
+  const off = ((getActive() || {}).preferences || {}).showVirtualKeyboard !== true;
+  const ok = useBoard(id);
+  if (!ok) return { ok, shown: false };
+  try { localStorage.setItem(SHOWN_KEY, "1"); } catch { /* storage off */ }
+  return { ok, shown: first && off && !!writePreference("showVirtualKeyboard", true) };
+}
+
 /* ctx: { balanceNow, say, buy(it), sell(it), changed(), onClose } where
    buy is given only on the Supply Depot, the one place a keyboard is
    bought, and sell(it) sells one back: { ok, coins, reason, text }. */
@@ -138,14 +153,14 @@ export function openKeyboard(e, ctx, said = "") {
       spec.note = `Just received in a trade. It can be sold back ${new Date(sale.ready).toDateString() === new Date().toDateString() ? "later today" : `on ${new Date(sale.ready).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`}.`;
     }
   } else {
-    spec.state = "Not yours yet";
+    spec.state = e.earn || !forSale(it, new Date()) || !ctx.buy ? "Not yours yet" : "";
     if (e.earn) { spec.line = `${e.earn}, never sold.`; spec.buttons.push({ label: "See achievements", href: "/stats/#achievements" }); }
     else if (!forSale(it, new Date())) spec.line = "Not on sale today.";
     else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Shop", href: `/you/shop/#item-${e.key}` });
-    else if (balance < price) {
-      spec.line = `You have ${n(balance)}. Missions, achievements, and supply drops earn more.`;
-      spec.buttons.push({ label: "Missions", href: "/you/missions/" });
-    } else spec.buttons.push({ label: "Buy", act: "buy" });
+    else {
+      spec.line = balanceLine(balance, price);
+      spec.buttons.push(balance < price ? { label: "Earn coins", href: "/you/missions/" } : { label: `Buy for ${n(price)}`, act: "buy" });
+    }
   }
   if (!spec.note && it && it.partner) spec.note = buildNoteOf(e.id);
   let busy = false;
@@ -172,6 +187,24 @@ export function openKeyboard(e, ctx, said = "") {
       if (ctx.changed) await ctx.changed();
       return;
     }
+    if (act === "hide") {
+      writePreference("showVirtualKeyboard", false);
+      core.set({ line: "It no longer shows under your typing text. The workbench turns it on again.", links: [], focus: "[data-act=done]" });
+      return;
+    }
+    if (act === "use" || (act === "place" && !quartersShown())) {
+      const r = typeOn(e.id);
+      const line = r.ok ? `The ${low(e.name)} is your keyboard now${r.shown ? ", and shows under your typing text" : ""}.` : "This browser could not save that. Try again.";
+      ctx.say(line);
+      if (act === "use" || r.shown) {
+        core.show({
+          ...spec, state: r.ok ? "In use" : spec.state, price: null, priceText: "", note: "", line, buttons: [{ label: "Done", act: "done" }],
+          links: r.shown ? [{ label: "Hide it while I type", act: "hide" }] : [], focus: "[data-act=done]",
+        });
+      } else core.close();
+      if (ctx.changed) await ctx.changed();
+      return;
+    }
     if (act === "place" || act === "away") {
       const ok = useBoard(act === "place" ? e.id : null);
       ctx.say(ok ? (act === "place" ? (quartersShown() ? `The ${low(e.name)} is on your desk.` : `The ${low(e.name)} is your keyboard now.`) : (quartersShown() ? "Your desk is clear." : `You stopped using the ${low(e.name)}.`)) : "This browser could not save that. Try again.");
@@ -189,8 +222,9 @@ export function openKeyboard(e, ctx, said = "") {
       ctx.say(`Bought: the ${low(e.name)}. It is in Your items.`);
       if (ctx.changed) await ctx.changed();
       core.show({
-        ...spec, state: "Bought", price: null, priceText: "", note: "", links: [], line: "It is in Your items.",
-        buttons: [{ label: "Your items", href: `/you/items/#${e.key}` }, { label: "Done", act: "done" }],
+        ...spec, state: `Bought. You have ${n(ctx.balanceNow())} coins.`, price: null, priceText: "", note: "", links: [],
+        line: isBoard(e.id) ? "It is in Your items. Use it now or leave it for later." : "It is in Your items. Fit it to your keyboard on the workbench now or leave it for later.",
+        buttons: [isBoard(e.id) ? { label: quartersShown() ? "Put on your desk" : "Use it", act: "use" } : { label: "Workbench", href: "/keyboard/" }, { label: "Done", act: "done" }], focus: "[data-item-buttons] .btn",
       });
       return;
     }

@@ -598,6 +598,50 @@ if (B && built) {
     return { ctx, p };
   }
 
+  /* Finish the purchase: the sheet is a box on a computer; a thing out of reach says how many more coins it takes; a whole keyboard bought is used from the same sheet, and the first one shows under the typing text, with one press to hide it; a part leads to the workbench; the Pay book leads to the Shop. */
+  {
+    const { ctx, p } = await open("/you/shop/#item-keyboard-form-60", { width: 1440, seedWith: { own: [], worn: [] } });
+    const sheet = () => p.evaluate(async () => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.trim() : ""; }, r = d.getBoundingClientRect(); const { getActive } = await import("/assets/js/profiles.js"); return { box: r.width < 620 && r.top > 20 && r.bottom < innerHeight - 20 && Math.abs(r.left + r.width / 2 - innerWidth / 2) < 12, state: t("[data-item-state]"), line: t("[data-item-line]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((b) => b.textContent.trim()), under: getActive().preferences.showVirtualKeyboard === true }; });
+    const settle = () => p.waitForFunction(() => document.getElementById("item-sheet").getAnimations({ subtree: true }).every((a) => a.playState !== "running")).catch(() => {});
+    await p.waitForSelector('[data-buy-k="keyboard-form-60"]', { timeout: 10000 });
+    await p.click('[data-buy-k="keyboard-form-60"]');
+    await p.waitForSelector("#item-sheet[open]"); await settle();
+    const k0 = await sheet();
+    chk(k0.box && /^You have [\d,]+ coins\. After this, [\d,]+\.$/.test(k0.line) && /^Buy for \d+$/.test(k0.buttons.join()), "on a computer the sheet is a box in the middle; a keyboard says the coins before and after", JSON.stringify(k0));
+    await p.click("#item-sheet [data-act='buy']"); await p.waitForTimeout(400);
+    const k1 = await sheet();
+    chk(/^Bought\. You have [\d,]+ coins\.$/.test(k1.state) && JSON.stringify(k1.buttons) === '["Use it","Done"]' && !k1.under, "a whole keyboard bought offers Use it", JSON.stringify(k1));
+    await p.click("#item-sheet [data-act='use']"); await p.waitForTimeout(400);
+    const k2 = await sheet();
+    chk(k2.state === "In use" && /shows under your typing text\.$/.test(k2.line) && k2.under && JSON.stringify(k2.links) === '["Hide it while I type"]', "the first one used shows under the typing text, and says so", JSON.stringify(k2));
+    await p.click("#item-sheet [data-act='hide']"); await p.waitForTimeout(200);
+    const k3 = await sheet();
+    chk(!k3.under && /no longer shows/.test(k3.line) && JSON.stringify(k3.buttons) === '["Done"]', "one press hides it again", JSON.stringify(k3));
+    await p.click("#item-sheet [data-act='done']");
+    await p.evaluate(() => { for (const d of document.querySelectorAll("[data-depot-panel=keyboards] details")) d.open = true; });
+    await p.waitForSelector('[data-buy-k^="keyboard-caps-"]', { timeout: 4000 }).catch(() => {});
+    const part = await p.evaluate(() => document.querySelector('[data-buy-k^="keyboard-caps-"]').dataset.buyK).catch(() => "");
+    if (part) {
+      await p.click(`[data-buy-k="${part}"]`); await p.waitForSelector("#item-sheet[open]");
+      await p.click("#item-sheet [data-act='buy']"); await p.waitForTimeout(400);
+      const k4 = await sheet();
+      chk(JSON.stringify(k4.buttons) === '["Workbench","Done"]' && (await p.getAttribute("#item-sheet [data-item-buttons] a", "href")) === "/keyboard/", "a keyboard part bought leads to the workbench", JSON.stringify(k4));
+      await p.click("#item-sheet [data-act='done']");
+    } else chk(false, "a keycap set on sale to buy");
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.depot.trades.tr0000.coins = 0; x.sessions = []; x.daily = {}; x.depot.bought = {}; x.depot.buys = {}; x.depot.banked = {}; return x; }); });
+    await p.goto(`${B}/you/shop/#item-frame-brass`, { waitUntil: "load" });
+    await p.waitForSelector('[data-buy="frame-brass"]', { timeout: 10000 });
+    await p.click('[data-buy="frame-brass"]'); await p.waitForSelector("#item-sheet[open]");
+    const s0 = await sheet();
+    chk(/^You have \d+ coins\. You need \d+ more\.$/.test(s0.line) && s0.buttons[0] === "Earn coins" && !s0.buttons.some((b) => /^Buy/.test(b)), "out of reach: how many more coins it takes, and Earn coins", JSON.stringify(s0));
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await open("/you/pay/", { seedWith: { own: ["frame-rope"] } });
+    chk(await p.isVisible('.book-shop a[href="/you/shop/"]'), "the Pay book leads to the Shop");
+    await ctx.close();
+  }
+
   /* G. The Depot (release 196: the redesign board, B1 to B20). */
   const ORDER = ["Head", "Face", "Neck", "Back", "Flag", "Looks", "Frame", "Bandana", "Background", "Nameplate", "Cursor", "Effects"];
   const GROUP_ORDER = ["You", "Your picture", "Typing"];
@@ -840,12 +884,13 @@ if (B && built) {
           const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.trim() : ""; };
           return { name: t("#item-sheet-title"), meta: t("[data-item-meta]"), price: t("[data-item-price]"), coin: !!d.querySelector('[data-item-price] svg.coin[role="img"][aria-label="GuerillaCoin"]'), where: t("[data-item-where]"), state: t("[data-item-state]"), line: t("[data-item-line]"), note: t("[data-item-note]"), ring: d.querySelector("[data-item-pic]").classList.contains("item-sheet__pic--try"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((b) => b.textContent.trim()), layers: document.querySelectorAll("dialog[open]").length, pic: !!d.querySelector("[data-item-pic] svg") };
         });
+        const num = (s) => (s.match(/\d[\d,]*/g) || []).map((x) => Number(x.replace(/,/g, "")));
         const t0 = await sheetOf();
-        chk(t0.name !== "" && /^(Standard|Rare|Unique|Revolutionary)/.test(t0.meta) && /^\d/.test(t0.price) && t0.coin && /^Frames your picture\./.test(t0.where) && t0.state === "Not yours yet" && !t0.ring && t0.pic && JSON.stringify(t0.buttons) === '["Try on","Buy"]' && !t0.links.length && t0.layers === 1, "a card opens the one sheet: the thing large, its name, its grade in words, its price with the coin, where it goes, its state, Try on and Buy", JSON.stringify(t0));
+        chk(t0.name !== "" && /^(Standard|Rare|Unique|Revolutionary)/.test(t0.meta) && /^\d/.test(t0.price) && t0.coin && /^Frames your picture\./.test(t0.where) && t0.state === "" && !t0.ring && t0.pic && /^You have [\d,]+ coins\. After this, [\d,]+\.$/.test(t0.line) && num(t0.line)[0] - num(t0.line)[1] === num(t0.price)[0] && JSON.stringify(t0.buttons) === JSON.stringify([`Buy for ${t0.price}`, "Try on"]) && !t0.links.length && t0.layers === 1, "a card opens the one sheet: the thing large, its name, its grade in words, its price with the coin, where it goes, the coins you have and what is left after, Buy for its price and Try on", JSON.stringify(t0));
         await p.click("#item-sheet [data-act='try']");
         await p.waitForTimeout(300);
         const t1 = await sheetOf();
-        chk(t1.state === "Trying on" && t1.ring && /In place of your rope frame\./.test(t1.line) && !/left|would have|You will have/.test(t1.line + t1.note) && /Only a preview/.test(t1.note) && JSON.stringify(t1.buttons) === '["Buy"]', "Try on puts it on you inside the dashed ring, says what it replaces, shows no balance after, and leaves Buy", JSON.stringify(t1));
+        chk(t1.state === "Trying on" && t1.ring && /In place of your rope frame\./.test(t1.line) && /You have [\d,]+ coins\. After this, [\d,]+\./.test(t1.line) && /Only a preview/.test(t1.note) && JSON.stringify(t1.buttons) === JSON.stringify([`Buy for ${t0.price}`]), "Try on puts it on you inside the dashed ring, says what it replaces and the coins before and after, and leaves Buy", JSON.stringify(t1));
         await p.keyboard.press("Escape");
         await p.waitForTimeout(200);
         const after = await p.evaluate(async () => ({ worn: (await import("/assets/js/social/my-outfit.js")).myWorn(), focus: document.activeElement && document.activeElement.dataset.try }));
@@ -857,7 +902,7 @@ if (B && built) {
         await p.keyboard.press("Enter");
         await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
         const focusBuy = await p.evaluate(() => document.activeElement && document.activeElement.dataset.act === "buy" && document.activeElement.textContent.trim());
-        chk(focusBuy === "Buy", "a card's Buy opens the sheet with its Buy in focus", String(focusBuy));
+        chk(focusBuy === `Buy for ${cost}`, "a card's Buy opens the sheet with its Buy in focus", String(focusBuy));
         await shot(p, "depot-try-390-light");
         await p.keyboard.press("Enter");
         await p.waitForTimeout(300);
@@ -868,9 +913,16 @@ if (B && built) {
           return { owns: d.owns(getActive(), id), status: st.hidden ? "" : st.textContent, role: st.getAttribute("role"), balance: d.ledgerOf(getActive()).balance };
         }, buyId);
         const t2 = await sheetOf();
-        chk(res.owns && res.balance === want.balance - cost && t2.state === "Bought" && t2.line === "It is in Your items." && JSON.stringify(t2.buttons) === '["Your items","Done"]' && !t2.links.length && !/left|Wear|Sell back/.test(t2.line + t2.note + t2.buttons.join()) && /^Bought .+\. It is in Your items\.$/.test(res.status) && res.role === "status", "bought: its price spent once, the sheet says it is in Your items and offers the way there (no Wear, no Sell back in the Shop), and the status says the same", JSON.stringify({ res, t2 }));
-        const toCache = await p.$eval("#item-sheet [data-item-buttons] a.btn", (a) => a.getAttribute("href"));
+        chk(res.owns && res.balance === want.balance - cost && t2.state === `Bought. You have ${res.balance.toLocaleString("en-US")} coins.` && /^It is in Your items\. Wear it now.* or leave it for later\.$/.test(t2.line) && JSON.stringify(t2.buttons) === '["Wear it","Done"]' && !t2.links.length && !/Sell back/.test(t2.line + t2.note + t2.buttons.join()) && /^Bought .+\. It is in Your items\.$/.test(res.status) && res.role === "status", "bought: its price spent once, the sheet says the coins left, that it is in Your items, and offers Wear it (no Sell back in the Shop), and the status says the same", JSON.stringify({ res, t2 }));
+        /* Wear it, in the same sheet: on you, with the way to Your items under it. Taken off again, so what follows starts from the thing unworn. */
+        await p.click("#item-sheet [data-act='wearnow']");
+        await p.waitForTimeout(300);
+        const t3 = await sheetOf();
+        const wornNow = await p.evaluate(async () => (await import("/assets/js/social/my-outfit.js")).myWorn());
+        chk(wornNow.includes(buyId) && t3.state === "Worn" && /^Wearing /.test(t3.line) && JSON.stringify(t3.buttons) === '["Done"]' && JSON.stringify(t3.links) === '["Your items"]' && t3.layers === 1, "Wear it puts it on at once, in the same sheet, and says so", JSON.stringify({ wornNow, t3 }));
+        const toCache = await p.$eval("#item-sheet [data-item-more] a", (a) => a.getAttribute("href"));
         chk(toCache === `/you/items/#${buyId}`, "the way there is Your items, at that thing", toCache);
+        await p.evaluate(async (id) => { (await import("/assets/js/social/my-outfit.js")).toggleItem(id); }, buyId);
         await p.click("#item-sheet [data-act='done']");
         await p.waitForTimeout(300);
         const gone = await p.evaluate((id) => { const a = document.activeElement; return { card: !!document.getElementById(`item-${id}`), inShelf: !!(a && a.closest("#depot-sec-neck")), what: a ? (a.dataset.buy || (a.tagName === "SUMMARY" ? "summary" : a.tagName)) : "" }; }, buyId);

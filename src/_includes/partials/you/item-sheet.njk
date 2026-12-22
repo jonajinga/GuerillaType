@@ -7,13 +7,14 @@
       the thing large (inside a dashed ring while it is only tried on),
       its name, its grade in words (a room has none), its price with the
       coin drawing, a line on where it goes, its state ("You own this",
-      "Worn", "On your desk", "Not placed"), then at most two equal
+      "Worn", "On your desk", "Not placed"; a thing not yet yours says
+      only the coins you have, and what is left after), then at most two equal
       buttons that fit the state, and under them plain links.
 
     A box in the middle on a computer, a sheet from the bottom on a phone
     (dialog.css, sheet.css). A page that needs a form inside the sheet (the
     Trading Post's offer) puts it in data-item-extra. -#}
-<dialog class="sheet dialog item-sheet" id="item-sheet" aria-labelledby="item-sheet-title" aria-describedby="item-sheet-state">
+<dialog class="sheet dialog item-sheet" id="item-sheet" aria-labelledby="item-sheet-title" aria-describedby="item-sheet-state item-sheet-line">
   <div class="sheet__grip" aria-hidden="true"></div>
   <div class="sheet__head dialog__head">
     <h2 class="sheet__title dialog__title" id="item-sheet-title" tabindex="-1" data-item-name>A thing</h2>
