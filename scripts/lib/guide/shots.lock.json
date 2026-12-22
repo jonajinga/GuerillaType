@@ -12647,11 +12647,11 @@
     "file": "test-options-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 30632,
-    "sha": "ff949efe2c08e81420d6feefbe00cb1af340072bacc689463074efea44b5e4c4",
+    "bytes": 30716,
+    "sha": "af50961c4892543811f5d5a74fe9fb79de3a2a02c426e758e7b52d5fbcd3a201",
     "fp": {
       "off": {
-        "hash": "24a67a4e9d13e2dd2ac51b36e46fd5d3123a78bdfe539488b894276ae3c68c47",
+        "hash": "fdc0dd1b33d47071782a1a145d1b92f55f88e2e6673f244f71215e4e045b3875",
         "n": 610,
         "texts": [
           "120",
@@ -12709,7 +12709,7 @@
         ]
       },
       "on": {
-        "hash": "24a67a4e9d13e2dd2ac51b36e46fd5d3123a78bdfe539488b894276ae3c68c47",
+        "hash": "fdc0dd1b33d47071782a1a145d1b92f55f88e2e6673f244f71215e4e045b3875",
         "n": 610,
         "texts": [
           "120",
@@ -12772,11 +12772,11 @@
     "file": "test-options-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 31914,
-    "sha": "19e1f0f8d54f86964b371ae173615109f453a77ff6fc03eb11bbf5e160dc3d7f",
+    "bytes": 32282,
+    "sha": "879305ae8496df071f90f4bb5767855673a09b39c01675efcbc063d9a3750877",
     "fp": {
       "off": {
-        "hash": "7e960e4f0e5b8920d75f6c1f8fd4ecb6041e37470beac347d8c175021d55a26a",
+        "hash": "a8c874dbd1253be2efcd110164533ba8b822a655e7161851dcebc001a0a6e0a2",
         "n": 610,
         "texts": [
           "120",
@@ -12834,7 +12834,7 @@
         ]
       },
       "on": {
-        "hash": "7e960e4f0e5b8920d75f6c1f8fd4ecb6041e37470beac347d8c175021d55a26a",
+        "hash": "a8c874dbd1253be2efcd110164533ba8b822a655e7161851dcebc001a0a6e0a2",
         "n": 610,
         "texts": [
           "120",
