@@ -380,6 +380,7 @@
     "cls": "node scripts/check-cls.mjs",
     "motion": "node scripts/check-motion.mjs",
     "first-second": "node scripts/check-first-second.mjs",
+    "mode-switch": "node scripts/check-mode-switch.mjs",
     "anchors": "node scripts/check-anchors.mjs",
     "info-sheets": "node scripts/check-info-sheets.mjs",
     "guide-media": "node scripts/check-guide-media.mjs",

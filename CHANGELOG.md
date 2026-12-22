@@ -18,6 +18,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release TBA: a switch of modes happens once (2026-12-22)
+
+- The owner: "sometimes when i switch modes it switches then reloads which throws users off and interrupts typing." Four faults, each measured before it was mended.
+- pwa.js: since release 383 an open page of an older build waits until it is hidden, then reloads. A page is hidden, too, as it is left for another, and the back-forward cache keeps it alive: its reload took the tab back from the new mode to the old one. A page being left never reloads now; one that is only hidden waits a second first, and never reloads over a run, paused or not, or a results card. No gate saw this, because Playwright starts Chromium with the back-forward cache off.
+- practice-boot.js: a choice in the bar or the phone's sheet changed the bar at once but left the old text live until the new one had been fetched, and what was typed into it was lost. The old text is now set aside at the choice (setTextAside, data-swap on the stage). A link to another test holds the page the same way until the new page comes, for ten seconds at most (holdForLeaving).
+- practice-boot.js: each boot takes a turn, and one that a later choice overtook draws nothing, so a late quote no longer replaces the words chosen after it.
+- Custom in a menu: the length is read before the first text is drawn (early-data.njk for a plain number, takeAskedLength for the rest), where it used to be applied afterward over a test already begun.
+- New gate, mode-switch, in both builds: it switches every way with late replies, types at once, and holds that one page is opened at most, the text is drawn once, and no key is lost. Its part D runs Chromium with the back-forward cache on.
+
 ## Release 617: the release number, shown quietly (2026-12-22)
 
 - The closing line of every page's footer ends with "Release 617", a link to that entry in What's new. The number is worked out at build from the newest numbered entry of that build (lib/release.js), so the builds with and without accounts may differ, and nobody types it. Lettered and named entries are passed over.

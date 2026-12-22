@@ -139,7 +139,10 @@ const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboar
 /* And release 479's live duel: the accounts-off half holds that the build
    has no live code, link or sentence; the accounts-on half starts the
    Worker with live races on and drives two signed-in browsers. */
-const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", "live"];
+/* And mode-switch (December 22, 2026): both halves switch a test every way
+   and type at once; the accounts-on half also starts the Worker, signs in,
+   and does it with the account's settings on their way. */
+const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", "live", "mode-switch"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for
