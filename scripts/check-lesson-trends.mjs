@@ -209,6 +209,8 @@ chk(!g.rows.length && !g.boxShown && !g.tableShown && g.empty === "" && !g.secSh
   const held = [];
   await p.route(/viz-lesson-trends\.js/, (r) => { held.push(r); });
   await p.goto(B + "/stats/#progress", { waitUntil: "domcontentloaded" });
+  /* Stats is open already, so the address alone loads nothing. */
+  await p.reload({ waitUntil: "domcontentloaded" });
   await p.waitForFunction(() => { const v = document.querySelector("#progress"); return v && v.getClientRects().length > 0; }, null, { timeout: 15000 }).catch(() => {});
   for (let i = 0; i < 100 && !held.length; i++) await p.waitForTimeout(100);
   const early = await read();
