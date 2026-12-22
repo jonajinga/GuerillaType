@@ -367,7 +367,7 @@ function mount() {
     threadView.dataset.id = m.id || "";
     item(threadView, `${m.ref}, ${(TOPICS[m.topic] || {}).name || "Message"}`, origin ? "Today" : "Messages", origin ? "#today" : "#messages");
     showMore("desk-more", "More: close, archive, mark as about security, delete");
-    $("desk-meta").textContent = [`Sent ${msgs.dateText(m.at)}. ${DESK_STATUS[m.status] || ""}${m.archived ? ", archived" : ""}.`, m.handle ? `From ${m.handle}.` : "Sent signed out."].join(" ");
+    $("desk-meta").textContent = [`Sent ${msgs.dateText(m.at)}. ${DESK_STATUS[m.status] || ""}${m.archived ? ", archived" : ""}.`, m.handle ? `From ${m.handle}.` : "Sent signed out.", m.release ? `Release ${m.release}.` : ""].filter(Boolean).join(" ");
     const entries = $("desk-entries");
     entries.textContent = "";
     entries.append(fieldsBox(shownFields(m.topic, m.fields)));

@@ -12,6 +12,8 @@
    service's answer for it (GET /totals?period= or ?from=&to=;
    engine/site-totals.js, summarizeSpan). Each answer is asked once a
    page visit. */
+import { themedName } from "../engine/themed-lists.js";
+
 
 const root = document.querySelector("[data-totals]");
 const MODES = {
@@ -94,7 +96,7 @@ function paint(t) {
   paintRuns(t);
   const label = {
     modes: (id) => MODES[id] || "Other",
-    langs: (id) => N.lists[id] || "Other",
+    langs: (id) => N.lists[id] || themedName(id) || "Other",
     layouts: (id) => N.layouts[id] || "Other",
     wpm: (b) => (b === "150" ? "150 wpm and faster" : `${b} to ${Number(b) + 9} wpm`),
     acc: (b) => (b === "0" ? "Under 80%" : b === "99" ? "99% and over" : `${b}% to under ${({ 80: 85, 85: 90, 90: 92, 92: 94, 94: 95, 95: 96, 96: 97, 97: 98, 98: 99 })[b]}%`),

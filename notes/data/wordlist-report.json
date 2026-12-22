@@ -10,13 +10,13 @@
      "dropped": {},
      "shipped": true
     },
-    "es-elements": {
+    "ar-elements": {
      "count": 118,
      "floor": 83,
      "dropped": {},
      "shipped": true
     },
-    "de-elements": {
+    "nl-elements": {
      "count": 118,
      "floor": 83,
      "dropped": {},
@@ -28,7 +28,49 @@
      "dropped": {},
      "shipped": true
     },
-    "ar-elements": {
+    "de-elements": {
+     "count": 118,
+     "floor": 83,
+     "dropped": {},
+     "shipped": true
+    },
+    "id-elements": {
+     "count": 118,
+     "floor": 83,
+     "dropped": {},
+     "shipped": true
+    },
+    "it-elements": {
+     "count": 118,
+     "floor": 83,
+     "dropped": {},
+     "shipped": true
+    },
+    "pl-elements": {
+     "count": 118,
+     "floor": 83,
+     "dropped": {},
+     "shipped": true
+    },
+    "pt-elements": {
+     "count": 118,
+     "floor": 83,
+     "dropped": {},
+     "shipped": true
+    },
+    "ru-elements": {
+     "count": 118,
+     "floor": 83,
+     "dropped": {},
+     "shipped": true
+    },
+    "es-elements": {
+     "count": 118,
+     "floor": 83,
+     "dropped": {},
+     "shipped": true
+    },
+    "tr-elements": {
      "count": 118,
      "floor": 83,
      "dropped": {},
@@ -342,13 +384,13 @@
      "dropped": {},
      "shipped": true
     },
-    "es-constellations": {
+    "ar-constellations": {
      "count": 88,
      "floor": 62,
      "dropped": {},
      "shipped": true
     },
-    "de-constellations": {
+    "nl-constellations": {
      "count": 88,
      "floor": 62,
      "dropped": {},
@@ -360,7 +402,51 @@
      "dropped": {},
      "shipped": true
     },
-    "ar-constellations": {
+    "de-constellations": {
+     "count": 88,
+     "floor": 62,
+     "dropped": {},
+     "shipped": true
+    },
+    "id-constellations": {
+     "count": 86,
+     "floor": 62,
+     "dropped": {
+      "no label": 2
+     },
+     "shipped": true
+    },
+    "it-constellations": {
+     "count": 88,
+     "floor": 62,
+     "dropped": {},
+     "shipped": true
+    },
+    "pl-constellations": {
+     "count": 88,
+     "floor": 62,
+     "dropped": {},
+     "shipped": true
+    },
+    "pt-constellations": {
+     "count": 88,
+     "floor": 62,
+     "dropped": {},
+     "shipped": true
+    },
+    "ru-constellations": {
+     "count": 88,
+     "floor": 62,
+     "dropped": {},
+     "shipped": true
+    },
+    "es-constellations": {
+     "count": 88,
+     "floor": 62,
+     "dropped": {},
+     "shipped": true
+    },
+    "tr-constellations": {
      "count": 88,
      "floor": 62,
      "dropped": {},
@@ -680,25 +766,23 @@
      },
      "shipped": true
     },
-    "es-planets-moons": {
-     "count": 191,
+    "ar-planets-moons": {
+     "count": 176,
      "floor": 100,
      "dropped": {
-      "a digit": 78,
-      "another script": 1,
-      "a number": 4,
-      "no label": 67
+      "a digit": 30,
+      "another script": 7,
+      "no label": 127,
+      "too long": 1
      },
      "shipped": true
     },
-    "de-planets-moons": {
-     "count": 184,
+    "nl-planets-moons": {
+     "count": 175,
      "floor": 100,
      "dropped": {
-      "a number": 1,
-      "a digit": 116,
-      "another script": 1,
-      "no label": 39
+      "a digit": 40,
+      "no label": 126
      },
      "shipped": true
     },
@@ -713,14 +797,87 @@
      },
      "shipped": true
     },
-    "ar-planets-moons": {
-     "count": 176,
+    "de-planets-moons": {
+     "count": 184,
      "floor": 100,
      "dropped": {
-      "a digit": 30,
-      "another script": 7,
-      "no label": 127,
-      "too long": 1
+      "a number": 1,
+      "a digit": 116,
+      "another script": 1,
+      "no label": 39
+     },
+     "shipped": true
+    },
+    "id-planets-moons": {
+     "count": 177,
+     "floor": 100,
+     "dropped": {
+      "a digit": 39,
+      "no label": 107,
+      "a number": 18
+     },
+     "shipped": true
+    },
+    "it-planets-moons": {
+     "count": 180,
+     "floor": 100,
+     "dropped": {
+      "a digit": 84,
+      "no label": 76,
+      "a number": 1
+     },
+     "shipped": true
+    },
+    "pl-planets-moons": {
+     "count": 181,
+     "floor": 100,
+     "dropped": {
+      "a digit": 34,
+      "another script": 1,
+      "no label": 121,
+      "a number": 4
+     },
+     "shipped": true
+    },
+    "pt-planets-moons": {
+     "count": 174,
+     "floor": 100,
+     "dropped": {
+      "a digit": 44,
+      "another script": 1,
+      "a number": 3,
+      "no label": 119
+     },
+     "shipped": true
+    },
+    "ru-planets-moons": {
+     "count": 193,
+     "floor": 100,
+     "dropped": {
+      "a digit": 46,
+      "no label": 102
+     },
+     "shipped": true
+    },
+    "es-planets-moons": {
+     "count": 191,
+     "floor": 100,
+     "dropped": {
+      "a digit": 78,
+      "another script": 1,
+      "a number": 4,
+      "no label": 67
+     },
+     "shipped": true
+    },
+    "tr-planets-moons": {
+     "count": 157,
+     "floor": 100,
+     "dropped": {
+      "a digit": 20,
+      "no label": 159,
+      "another script": 1,
+      "a number": 4
      },
      "shipped": true
     }
@@ -1039,16 +1196,37 @@
      },
      "shipped": true
     },
-    "es-dog-breeds": {
+    "ar-dog-breeds": {
+     "count": 97,
+     "floor": 100,
+     "dropped": {
+      "a mark": 8,
+      "no label": 779,
+      "another script": 9
+     },
+     "shipped": false
+    },
+    "nl-dog-breeds": {
      "count": 400,
      "floor": 100,
      "dropped": {
-      "too long": 43,
-      "no label": 361,
-      "a mark": 2,
+      "a duplicate": 4,
+      "too long": 9,
+      "no label": 442,
       "another script": 1,
+      "past the maximum": 37
+     },
+     "shipped": true
+    },
+    "fr-dog-breeds": {
+     "count": 400,
+     "floor": 100,
+     "dropped": {
+      "too long": 38,
+      "a mark": 5,
+      "no label": 382,
       "a duplicate": 1,
-      "past the maximum": 85
+      "past the maximum": 67
      },
      "shipped": true
     },
@@ -1065,27 +1243,84 @@
      },
      "shipped": true
     },
-    "fr-dog-breeds": {
-     "count": 400,
+    "id-dog-breeds": {
+     "count": 127,
      "floor": 100,
      "dropped": {
-      "too long": 38,
-      "a mark": 5,
-      "no label": 382,
-      "a duplicate": 1,
-      "past the maximum": 67
+      "a mark": 2,
+      "no label": 763,
+      "too long": 1
      },
      "shipped": true
     },
-    "ar-dog-breeds": {
-     "count": 97,
+    "it-dog-breeds": {
+     "count": 400,
      "floor": 100,
      "dropped": {
-      "a mark": 8,
-      "no label": 779,
-      "another script": 9
+      "too long": 50,
+      "no label": 370,
+      "a duplicate": 1,
+      "a mark": 2,
+      "past the maximum": 70
      },
-     "shipped": false
+     "shipped": true
+    },
+    "pl-dog-breeds": {
+     "count": 387,
+     "floor": 100,
+     "dropped": {
+      "no label": 496,
+      "too long": 6,
+      "a mark": 1,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "pt-dog-breeds": {
+     "count": 400,
+     "floor": 100,
+     "dropped": {
+      "too long": 33,
+      "no label": 424,
+      "a mark": 1,
+      "a duplicate": 1,
+      "past the maximum": 34
+     },
+     "shipped": true
+    },
+    "ru-dog-breeds": {
+     "count": 400,
+     "floor": 100,
+     "dropped": {
+      "a mark": 4,
+      "no label": 407,
+      "too long": 6,
+      "another script": 4,
+      "past the maximum": 72
+     },
+     "shipped": true
+    },
+    "es-dog-breeds": {
+     "count": 400,
+     "floor": 100,
+     "dropped": {
+      "too long": 43,
+      "no label": 361,
+      "a mark": 2,
+      "another script": 1,
+      "a duplicate": 1,
+      "past the maximum": 85
+     },
+     "shipped": true
+    },
+    "tr-dog-breeds": {
+     "count": 150,
+     "floor": 100,
+     "dropped": {
+      "no label": 742,
+      "too long": 1
+     },
+     "shipped": true
     }
    },
    "coverage": {
@@ -1400,23 +1635,25 @@
      },
      "shipped": true
     },
-    "es-cat-breeds": {
-     "count": 91,
+    "ar-cat-breeds": {
+     "count": 83,
      "floor": 100,
      "dropped": {
-      "no label": 48,
-      "too long": 3,
-      "a mark": 1
+      "no label": 49,
+      "a mark": 1,
+      "too long": 1,
+      "another script": 9
      },
      "shipped": false
     },
-    "de-cat-breeds": {
-     "count": 98,
+    "nl-cat-breeds": {
+     "count": 105,
      "floor": 100,
      "dropped": {
-      "no label": 45
+      "no label": 37,
+      "a duplicate": 1
      },
-     "shipped": false
+     "shipped": true
     },
     "fr-cat-breeds": {
      "count": 106,
@@ -1428,14 +1665,76 @@
      },
      "shipped": true
     },
-    "ar-cat-breeds": {
-     "count": 83,
+    "de-cat-breeds": {
+     "count": 98,
      "floor": 100,
      "dropped": {
-      "no label": 49,
+      "no label": 45
+     },
+     "shipped": false
+    },
+    "id-cat-breeds": {
+     "count": 120,
+     "floor": 100,
+     "dropped": {
+      "no label": 22,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "it-cat-breeds": {
+     "count": 87,
+     "floor": 100,
+     "dropped": {
+      "no label": 55,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "pl-cat-breeds": {
+     "count": 77,
+     "floor": 100,
+     "dropped": {
+      "no label": 64,
+      "a mark": 2
+     },
+     "shipped": false
+    },
+    "pt-cat-breeds": {
+     "count": 61,
+     "floor": 100,
+     "dropped": {
+      "too long": 4,
       "a mark": 1,
-      "too long": 1,
-      "another script": 9
+      "no label": 77
+     },
+     "shipped": false
+    },
+    "ru-cat-breeds": {
+     "count": 87,
+     "floor": 100,
+     "dropped": {
+      "another script": 14,
+      "no label": 41,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "es-cat-breeds": {
+     "count": 91,
+     "floor": 100,
+     "dropped": {
+      "no label": 48,
+      "too long": 3,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "tr-cat-breeds": {
+     "count": 52,
+     "floor": 100,
+     "dropped": {
+      "no label": 91
      },
      "shipped": false
     }
@@ -1742,40 +2041,11 @@
    "items": 585,
    "lists": {
     "en-birds-of-prey": {
-     "count": 251,
+     "count": 250,
      "floor": 100,
      "dropped": {
-      "the Latin name": 328,
+      "the Latin name": 329,
       "a duplicate": 5,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "es-birds-of-prey": {
-     "count": 232,
-     "floor": 100,
-     "dropped": {
-      "the Latin name": 348,
-      "a mark": 2,
-      "a duplicate": 3
-     },
-     "shipped": true
-    },
-    "de-birds-of-prey": {
-     "count": 219,
-     "floor": 100,
-     "dropped": {
-      "the Latin name": 365,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "fr-birds-of-prey": {
-     "count": 262,
-     "floor": 100,
-     "dropped": {
-      "the Latin name": 316,
-      "a duplicate": 6,
       "a mark": 1
      },
      "shipped": true
@@ -1789,300 +2059,399 @@
       "a mark": 1
      },
      "shipped": true
+    },
+    "nl-birds-of-prey": {
+     "count": 263,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 313,
+      "a duplicate": 3,
+      "the English name": 5,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "fr-birds-of-prey": {
+     "count": 258,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 320,
+      "a duplicate": 6,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "de-birds-of-prey": {
+     "count": 219,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 365,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "id-birds-of-prey": {
+     "count": 139,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 442,
+      "a duplicate": 3,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "it-birds-of-prey": {
+     "count": 9,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 575,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "pl-birds-of-prey": {
+     "count": 262,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 317,
+      "a duplicate": 5,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "pt-birds-of-prey": {
+     "count": 215,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 365,
+      "a duplicate": 4,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "ru-birds-of-prey": {
+     "count": 128,
+     "floor": 100,
+     "dropped": {
+      "another script": 454,
+      "a duplicate": 2,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "es-birds-of-prey": {
+     "count": 231,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 349,
+      "a mark": 2,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "tr-birds-of-prey": {
+     "count": 99,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 483,
+      "a duplicate": 2,
+      "a mark": 1
+     },
+     "shipped": false
     }
    },
    "coverage": {
     "en": {
-     "labels": 251,
-     "of": 251,
+     "labels": 250,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
-     "labels": 202,
-     "of": 251,
+     "labels": 200,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "pt": {
-     "labels": 197,
-     "of": 251,
+     "labels": 194,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "fr": {
-     "labels": 233,
-     "of": 251,
+     "labels": 228,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "de": {
      "labels": 192,
-     "of": 251,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "it": {
-     "labels": 17,
-     "of": 251,
+     "labels": 7,
+     "of": 250,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 227,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 1
     },
-    "nl": {
-     "labels": 233,
-     "of": 251,
-     "sharedName": 0,
-     "sameAsEnglish": 6
-    },
     "pl": {
-     "labels": 235,
-     "of": 251,
+     "labels": 231,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "sv": {
-     "labels": 244,
-     "of": 251,
+     "labels": 243,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 1
     },
     "da": {
-     "labels": 227,
-     "of": 251,
-     "sharedName": 1,
+     "labels": 226,
+     "of": 250,
+     "sharedName": 0,
      "sameAsEnglish": 1
     },
     "no": {
-     "labels": 229,
-     "of": 251,
-     "sharedName": 1,
+     "labels": 228,
+     "of": 250,
+     "sharedName": 0,
      "sameAsEnglish": 0
     },
     "fi": {
-     "labels": 215,
-     "of": 251,
+     "labels": 214,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "cs": {
-     "labels": 223,
-     "of": 251,
-     "sharedName": 1,
+     "labels": 221,
+     "of": 250,
+     "sharedName": 0,
      "sameAsEnglish": 0
     },
     "hu": {
-     "labels": 223,
-     "of": 251,
-     "sharedName": 1,
+     "labels": 221,
+     "of": 250,
+     "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ro": {
-     "labels": 20,
-     "of": 251,
+     "labels": 19,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "tr": {
-     "labels": 91,
-     "of": 251,
-     "sharedName": 1,
+     "labels": 89,
+     "of": 250,
+     "sharedName": 0,
      "sameAsEnglish": 0
     },
     "id": {
-     "labels": 124,
-     "of": 251,
-     "sharedName": 1,
+     "labels": 121,
+     "of": 250,
+     "sharedName": 0,
      "sameAsEnglish": 1
     },
     "tl": {
-     "labels": 12,
-     "of": 251,
-     "sharedName": 3,
+     "labels": 8,
+     "of": 250,
+     "sharedName": 1,
      "sameAsEnglish": 0
     },
     "vi": {
-     "labels": 77,
-     "of": 251,
+     "labels": 74,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "lt": {
-     "labels": 91,
-     "of": 251,
-     "sharedName": 2,
-     "sameAsEnglish": 0
-    },
-    "lv": {
-     "labels": 91,
-     "of": 251,
-     "sharedName": 3,
-     "sameAsEnglish": 0
-    },
-    "et": {
-     "labels": 221,
-     "of": 251,
-     "sharedName": 2,
-     "sameAsEnglish": 0
-    },
-    "sk": {
-     "labels": 235,
-     "of": 251,
+     "labels": 90,
+     "of": 250,
      "sharedName": 1,
      "sameAsEnglish": 0
     },
+    "lv": {
+     "labels": 89,
+     "of": 250,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "et": {
+     "labels": 219,
+     "of": 250,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "sk": {
+     "labels": 234,
+     "of": 250,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
     "hr": {
-     "labels": 41,
-     "of": 251,
-     "sharedName": 3,
+     "labels": 39,
+     "of": 250,
+     "sharedName": 1,
      "sameAsEnglish": 0
     },
     "ca": {
-     "labels": 223,
-     "of": 251,
+     "labels": 222,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "gl": {
-     "labels": 43,
-     "of": 251,
-     "sharedName": 2,
+     "labels": 42,
+     "of": 250,
+     "sharedName": 1,
      "sameAsEnglish": 0
     },
     "eu": {
-     "labels": 235,
-     "of": 251,
+     "labels": 233,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "oc": {
-     "labels": 8,
-     "of": 251,
-     "sharedName": 3,
+     "labels": 5,
+     "of": 250,
+     "sharedName": 1,
      "sameAsEnglish": 0
     },
     "is": {
-     "labels": 27,
-     "of": 251,
-     "sharedName": 4,
+     "labels": 24,
+     "of": 250,
+     "sharedName": 1,
      "sameAsEnglish": 0
     },
     "nn": {
-     "labels": 45,
-     "of": 251,
-     "sharedName": 3,
+     "labels": 43,
+     "of": 250,
+     "sharedName": 1,
      "sameAsEnglish": 0
     },
     "az": {
-     "labels": 72,
-     "of": 251,
-     "sharedName": 2,
+     "labels": 64,
+     "of": 250,
+     "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ms": {
-     "labels": 50,
-     "of": 251,
-     "sharedName": 2,
+     "labels": 47,
+     "of": 250,
+     "sharedName": 0,
      "sameAsEnglish": 0
     },
     "sw": {
-     "labels": 8,
-     "of": 251,
-     "sharedName": 4,
+     "labels": 5,
+     "of": 250,
+     "sharedName": 1,
      "sameAsEnglish": 0
     },
     "eo": {
-     "labels": 221,
-     "of": 251,
+     "labels": 219,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "la": {
-     "labels": 6,
-     "of": 251,
+     "labels": 0,
+     "of": 250,
      "sharedName": 0,
-     "sameAsEnglish": 1
+     "sameAsEnglish": 0
     },
     "sl": {
-     "labels": 48,
-     "of": 251,
-     "sharedName": 3,
+     "labels": 46,
+     "of": 250,
+     "sharedName": 1,
      "sameAsEnglish": 0
     },
     "sq": {
-     "labels": 19,
-     "of": 251,
+     "labels": 18,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "bs": {
-     "labels": 7,
-     "of": 251,
-     "sharedName": 4,
+     "labels": 4,
+     "of": 250,
+     "sharedName": 1,
      "sameAsEnglish": 0
     },
     "ru": {
      "labels": 118,
-     "of": 251,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "uk": {
      "labels": 56,
-     "of": 251,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "bg": {
      "labels": 117,
-     "of": 251,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "sr": {
      "labels": 46,
-     "of": 251,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "mk": {
      "labels": 49,
-     "of": 251,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "be": {
      "labels": 35,
-     "of": 251,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "el": {
      "labels": 49,
-     "of": 251,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
      "labels": 206,
-     "of": 251,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "he": {
-     "labels": 204,
-     "of": 251,
+     "labels": 203,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "fa": {
-     "labels": 237,
-     "of": 251,
+     "labels": 236,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ur": {
      "labels": 15,
-     "of": 251,
+     "of": 250,
      "sharedName": 0,
      "sameAsEnglish": 0
     }
@@ -2101,14 +2470,35 @@
      },
      "shipped": true
     },
-    "es-instruments": {
-     "count": 236,
+    "ar-instruments": {
+     "count": 178,
      "floor": 100,
      "dropped": {
-      "held": 50,
-      "a duplicate": 1,
-      "too long": 3,
+      "held": 42,
+      "no label": 64,
+      "a duplicate": 3,
+      "another script": 7,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "nl-instruments": {
+     "count": 238,
+     "floor": 100,
+     "dropped": {
+      "held": 51,
       "no label": 4,
+      "a digit": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "fr-instruments": {
+     "count": 239,
+     "floor": 100,
+     "dropped": {
+      "held": 53,
+      "a duplicate": 2,
       "a digit": 2
      },
      "shipped": true
@@ -2124,25 +2514,90 @@
      },
      "shipped": true
     },
-    "fr-instruments": {
-     "count": 239,
+    "id-instruments": {
+     "count": 165,
      "floor": 100,
      "dropped": {
-      "held": 53,
-      "a duplicate": 2,
+      "held": 40,
+      "no label": 84,
+      "a mark": 4,
+      "a digit": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "it-instruments": {
+     "count": 237,
+     "floor": 100,
+     "dropped": {
+      "held": 50,
+      "a duplicate": 1,
+      "no label": 5,
+      "too long": 1,
       "a digit": 2
      },
      "shipped": true
     },
-    "ar-instruments": {
-     "count": 178,
+    "pl-instruments": {
+     "count": 222,
+     "floor": 100,
+     "dropped": {
+      "held": 50,
+      "a mark": 3,
+      "no label": 19,
+      "a digit": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "pt-instruments": {
+     "count": 218,
+     "floor": 100,
+     "dropped": {
+      "held": 51,
+      "a duplicate": 3,
+      "no label": 21,
+      "a mark": 1,
+      "too long": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "ru-instruments": {
+     "count": 233,
      "floor": 100,
      "dropped": {
       "held": 42,
-      "no label": 64,
-      "a duplicate": 3,
-      "another script": 7,
+      "too long": 3,
+      "another script": 11,
+      "a duplicate": 2,
+      "no label": 2,
+      "a digit": 1,
       "a mark": 2
+     },
+     "shipped": true
+    },
+    "es-instruments": {
+     "count": 236,
+     "floor": 100,
+     "dropped": {
+      "held": 50,
+      "a duplicate": 1,
+      "too long": 3,
+      "no label": 4,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "tr-instruments": {
+     "count": 179,
+     "floor": 100,
+     "dropped": {
+      "held": 45,
+      "no label": 66,
+      "a duplicate": 3,
+      "a mark": 2,
+      "a digit": 1
      },
      "shipped": true
     }
@@ -2461,29 +2916,28 @@
      },
      "shipped": true
     },
-    "es-programming-languages": {
-     "count": 328,
+    "ar-programming-languages": {
+     "count": 184,
      "floor": 100,
      "dropped": {
-      "too long": 2,
-      "held": 15,
-      "a mark": 15,
-      "a digit": 12,
-      "no label": 14,
-      "a duplicate": 1,
-      "another script": 1
+      "held": 9,
+      "a mark": 21,
+      "a digit": 7,
+      "another script": 37,
+      "no label": 127,
+      "too long": 3
      },
      "shipped": true
     },
-    "de-programming-languages": {
-     "count": 338,
+    "nl-programming-languages": {
+     "count": 325,
      "floor": 100,
      "dropped": {
       "held": 17,
-      "a mark": 14,
-      "a digit": 11,
-      "too long": 2,
-      "no label": 4,
+      "a mark": 15,
+      "too long": 1,
+      "a digit": 12,
+      "no label": 16,
       "a duplicate": 1,
       "another script": 1
      },
@@ -2503,16 +2957,104 @@
      },
      "shipped": true
     },
-    "ar-programming-languages": {
+    "de-programming-languages": {
+     "count": 338,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "a mark": 14,
+      "a digit": 11,
+      "too long": 2,
+      "no label": 4,
+      "a duplicate": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "id-programming-languages": {
+     "count": 167,
+     "floor": 100,
+     "dropped": {
+      "held": 10,
+      "a mark": 10,
+      "no label": 194,
+      "too long": 1,
+      "a digit": 6
+     },
+     "shipped": true
+    },
+    "it-programming-languages": {
+     "count": 319,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "a mark": 14,
+      "a digit": 10,
+      "too long": 1,
+      "no label": 25,
+      "a duplicate": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "pl-programming-languages": {
+     "count": 259,
+     "floor": 100,
+     "dropped": {
+      "held": 14,
+      "a mark": 10,
+      "a digit": 10,
+      "no label": 94,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "pt-programming-languages": {
+     "count": 325,
+     "floor": 100,
+     "dropped": {
+      "held": 18,
+      "a mark": 17,
+      "no label": 16,
+      "a digit": 10,
+      "too long": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ru-programming-languages": {
+     "count": 29,
+     "floor": 100,
+     "dropped": {
+      "another script": 313,
+      "a mark": 19,
+      "a digit": 13,
+      "no label": 14
+     },
+     "shipped": false
+    },
+    "es-programming-languages": {
+     "count": 328,
+     "floor": 100,
+     "dropped": {
+      "too long": 2,
+      "held": 15,
+      "a mark": 15,
+      "a digit": 12,
+      "no label": 14,
+      "a duplicate": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "tr-programming-languages": {
      "count": 184,
      "floor": 100,
      "dropped": {
-      "held": 9,
-      "a mark": 21,
-      "a digit": 7,
-      "another script": 37,
-      "no label": 127,
-      "too long": 3
+      "held": 12,
+      "a mark": 18,
+      "no label": 167,
+      "a digit": 7
      },
      "shipped": true
     }
@@ -2829,25 +3371,22 @@
      },
      "shipped": true
     },
-    "es-gods": {
-     "count": 353,
+    "ar-gods": {
+     "count": 124,
      "floor": 100,
      "dropped": {
-      "held": 1,
       "a mark": 8,
-      "no label": 73,
-      "a duplicate": 1,
-      "the word filter": 1
+      "no label": 284,
+      "another script": 21
      },
      "shipped": true
     },
-    "de-gods": {
-     "count": 343,
+    "nl-gods": {
+     "count": 313,
      "floor": 100,
      "dropped": {
-      "no label": 87,
+      "no label": 120,
       "held": 1,
-      "a mark": 3,
       "a duplicate": 2,
       "another script": 1
      },
@@ -2865,13 +3404,99 @@
      },
      "shipped": true
     },
-    "ar-gods": {
-     "count": 124,
+    "de-gods": {
+     "count": 343,
      "floor": 100,
      "dropped": {
+      "no label": 87,
+      "held": 1,
+      "a mark": 3,
+      "a duplicate": 2,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "id-gods": {
+     "count": 132,
+     "floor": 100,
+     "dropped": {
+      "no label": 300,
+      "a mark": 3,
+      "a duplicate": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "it-gods": {
+     "count": 357,
+     "floor": 100,
+     "dropped": {
+      "no label": 74,
+      "held": 1,
+      "a duplicate": 3,
+      "a mark": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "pl-gods": {
+     "count": 255,
+     "floor": 100,
+     "dropped": {
+      "a mark": 4,
+      "another script": 1,
+      "no label": 173,
+      "held": 1,
+      "too long": 1,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "pt-gods": {
+     "count": 271,
+     "floor": 100,
+     "dropped": {
+      "no label": 154,
       "a mark": 8,
-      "no label": 284,
-      "another script": 21
+      "held": 1,
+      "a duplicate": 1,
+      "the word filter": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ru-gods": {
+     "count": 300,
+     "floor": 100,
+     "dropped": {
+      "another script": 6,
+      "no label": 116,
+      "held": 1,
+      "a mark": 9,
+      "too long": 2,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "es-gods": {
+     "count": 353,
+     "floor": 100,
+     "dropped": {
+      "held": 1,
+      "a mark": 8,
+      "no label": 73,
+      "a duplicate": 1,
+      "the word filter": 1
+     },
+     "shipped": true
+    },
+    "tr-gods": {
+     "count": 337,
+     "floor": 100,
+     "dropped": {
+      "no label": 91,
+      "a mark": 7,
+      "a duplicate": 2
      },
      "shipped": true
     }
@@ -3183,12 +3808,29 @@
      "dropped": {},
      "shipped": true
     },
-    "es-languages": {
-     "count": 420,
+    "ar-languages": {
+     "count": 384,
      "floor": 100,
      "dropped": {
-      "a duplicate": 2,
-      "no label": 7
+      "a mark": 1,
+      "no label": 42,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "nl-languages": {
+     "count": 418,
+     "floor": 100,
+     "dropped": {
+      "no label": 11
+     },
+     "shipped": true
+    },
+    "fr-languages": {
+     "count": 428,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 1
      },
      "shipped": true
     },
@@ -3201,21 +3843,65 @@
      },
      "shipped": true
     },
-    "fr-languages": {
-     "count": 428,
+    "id-languages": {
+     "count": 385,
      "floor": 100,
      "dropped": {
-      "a duplicate": 1
+      "no label": 42,
+      "a mark": 1,
+      "another script": 1
      },
      "shipped": true
     },
-    "ar-languages": {
-     "count": 384,
+    "it-languages": {
+     "count": 422,
      "floor": 100,
      "dropped": {
-      "a mark": 1,
-      "no label": 42,
-      "another script": 2
+      "no label": 7
+     },
+     "shipped": true
+    },
+    "pl-languages": {
+     "count": 418,
+     "floor": 100,
+     "dropped": {
+      "a mark": 2,
+      "no label": 8,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "pt-languages": {
+     "count": 422,
+     "floor": 100,
+     "dropped": {
+      "no label": 7
+     },
+     "shipped": true
+    },
+    "ru-languages": {
+     "count": 428,
+     "floor": 100,
+     "dropped": {
+      "too short": 1
+     },
+     "shipped": true
+    },
+    "es-languages": {
+     "count": 420,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 2,
+      "no label": 7
+     },
+     "shipped": true
+    },
+    "tr-languages": {
+     "count": 410,
+     "floor": 100,
+     "dropped": {
+      "no label": 18,
+      "a duplicate": 1
      },
      "shipped": true
     }
@@ -3530,25 +4216,26 @@
      },
      "shipped": true
     },
-    "es-sports": {
-     "count": 250,
+    "ar-sports": {
+     "count": 237,
      "floor": 100,
      "dropped": {
-      "a digit": 6,
-      "a duplicate": 1,
-      "too long": 10,
-      "no label": 9
+      "no label": 31,
+      "a digit": 1,
+      "too long": 4,
+      "another script": 1,
+      "a mark": 2
      },
      "shipped": true
     },
-    "de-sports": {
-     "count": 261,
+    "nl-sports": {
+     "count": 252,
      "floor": 100,
      "dropped": {
-      "a digit": 3,
-      "no label": 9,
-      "a mark": 1,
-      "a duplicate": 2
+      "a duplicate": 2,
+      "a digit": 4,
+      "no label": 16,
+      "too long": 2
      },
      "shipped": true
     },
@@ -3563,15 +4250,90 @@
      },
      "shipped": true
     },
-    "ar-sports": {
-     "count": 237,
+    "de-sports": {
+     "count": 261,
      "floor": 100,
      "dropped": {
-      "no label": 31,
+      "a digit": 3,
+      "no label": 9,
+      "a mark": 1,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "id-sports": {
+     "count": 190,
+     "floor": 100,
+     "dropped": {
+      "no label": 82,
+      "a duplicate": 1,
       "a digit": 1,
-      "too long": 4,
-      "another script": 1,
       "a mark": 2
+     },
+     "shipped": true
+    },
+    "it-sports": {
+     "count": 249,
+     "floor": 100,
+     "dropped": {
+      "a digit": 8,
+      "too long": 4,
+      "no label": 14,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "pl-sports": {
+     "count": 229,
+     "floor": 100,
+     "dropped": {
+      "no label": 41,
+      "a digit": 1,
+      "too long": 2,
+      "a mark": 1,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "pt-sports": {
+     "count": 229,
+     "floor": 100,
+     "dropped": {
+      "too long": 8,
+      "no label": 36,
+      "a digit": 3
+     },
+     "shipped": true
+    },
+    "ru-sports": {
+     "count": 254,
+     "floor": 100,
+     "dropped": {
+      "too long": 4,
+      "a digit": 5,
+      "another script": 2,
+      "no label": 11
+     },
+     "shipped": true
+    },
+    "es-sports": {
+     "count": 250,
+     "floor": 100,
+     "dropped": {
+      "a digit": 6,
+      "a duplicate": 1,
+      "too long": 10,
+      "no label": 9
+     },
+     "shipped": true
+    },
+    "tr-sports": {
+     "count": 217,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 3,
+      "no label": 55,
+      "a digit": 1
      },
      "shipped": true
     }

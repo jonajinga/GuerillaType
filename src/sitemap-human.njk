@@ -225,8 +225,8 @@ description: "Every page and section on GuerillaType, in one list."
     {% for g in wordlistGroups %}
     <h3>Word lists: {{ g }}</h3>
     <ul>
-      {% for list in wordlists %}{% if list.group == g %}
-      <li><a href="{{ list.permalink }}">{{ list.name }}</a>: {{ list.count }} words.</li>
+      {% for list in wordlistPages %}{% if list.group == g %}
+      <li><a href="{{ list.permalink }}">{{ list.name }}</a>: {{ list.count }} words{% if list.versions and list.versions.length > 1 %}, in {{ list.versions.length }} versions{% endif %}.</li>
       {% endif %}{% endfor %}
     </ul>
     {% endfor %}

@@ -7,6 +7,7 @@
    starts that is not part of that markup, a listener on the window or a
    timer, ends when `signal` aborts, as the dialog closes. */
 
+import { themeOption } from "../engine/themed-lists.js";
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor, runningProfileId } from "../profiles.js";
 import { listWordLists } from "../engine/own-lists.js";
 import { ownedIds, itemById } from "../engine/depot.js";
@@ -301,6 +302,7 @@ export async function mountSettings({ signal } = {}) {
     /* Each group is a page of its own (release 128): a control on
        another group's page is not here. */
     if (setLang) {
+      themeOption(setLang, p.settings.language);
       setLang.value = p.settings.language;
       // A list held back is not an option here; the practice page moves the
       // profile to English 1k with a note, and this shows what it will use.
@@ -320,6 +322,19 @@ export async function mountSettings({ signal } = {}) {
       writeSetting(key, parse(el.type === "checkbox" ? el.checked : el.value));
     });
   }
+  /* Find a list, the menu's first choice, opens the search over every
+     list, the themed ones included (pages/wordlist-find.js); it is
+     wired first, so the empty value is never written. */
+  if (setLang) setLang.addEventListener("change", (e) => {
+    if (setLang.value) return;
+    e.stopImmediatePropagation();
+    syncSettings();
+    import("./wordlist-find.js").then(({ openFind }) => openFind((id) => {
+      if (!themeOption(setLang, id) && ![...setLang.options].some((o) => o.value === id)) return;
+      setLang.value = id;
+      setLang.dispatchEvent(new Event("change", { bubbles: true }));
+    }, ((getActive() || {}).settings || {}).language));
+  });
   bindSetting(setLang, "language");
   bindSetting(setLayout, "layout");
   if (setCaret) {

@@ -50,6 +50,9 @@ const { validate } = await import("../lib/og/validate.js");
 const { keyFor } = await import("../src/assets/js/engine/plain-keys.js");
 const { readFileSync } = await import("node:fs");
 // Resolves its word files off the working directory: run from the repo root.
+/* The picker carries every list but the themed ones, which Find a list
+   finds (release 614; src/_data/wordlistsPlain.js). */
+const PLAIN_COUNT = (await import("../src/_data/wordlistsPlain.js")).default.length;
 const WORDLIST_COUNT = (await import("../src/_data/wordlists.js")).default.length;
 
 const EXPECTED = ["qwerty", "qwerty-uk", "azerty", "qwertz", "spanish", "italian", "abnt2", "nordic", "danish", "norwegian", "polish", "czech", "hungarian", "turkish-q", "russian", "ukrainian", "dvorak", "dvorak-l", "dvorak-r", "dvorak-prog", "colemak", "colemak-dh", "workman", "norman", "halmak", "engram", "graphite", "canary", "gallium", "sturdy", "semimak", "numpad",
@@ -397,8 +400,8 @@ try {
   /* The first option is Find a list (plans/word-lists.md, phase 2),
      which opens a search and is never a list. */
   const picker = await page.$eval("#tt-wordlist", (s) => ({ n: s.querySelectorAll("optgroup option").length, find: s.options[0] && s.options[0].hasAttribute("data-find") && s.options[0].value === "", groups: s.querySelectorAll("optgroup").length, value: s.value, hidden: s.closest("label").hidden }));
-  chk(picker.n === WORDLIST_COUNT && picker.n > 60 && picker.find && picker.groups === 4 && picker.value === "es-1k" && !picker.hidden,
-    `the toolbar word-list picker opens with Find a list, lists all ${WORDLIST_COUNT} registered lists in four groups and shows the current one`, JSON.stringify(picker));
+  chk(picker.n === PLAIN_COUNT && picker.n > 60 && picker.find && picker.groups === 4 && picker.value === "es-1k" && !picker.hidden,
+    `the toolbar word-list picker opens with Find a list, lists all ${PLAIN_COUNT} lists that are not themed in four groups and shows the current one`, JSON.stringify(picker));
   /* A list's credit (the owner's request of 7 November 2026): nothing
      about the source shows on the page while its words are typed, and
      the results card's Details names it, with the licence deed, and

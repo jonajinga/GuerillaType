@@ -34,6 +34,8 @@
    Usage: node scripts/check-site-totals.mjs
           BASE_URL=http://127.0.0.1:8765 [GT_ACCOUNTS=1] node scripts/check-site-totals.mjs */
 
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { makeRecord, recordRows, summarize, summarizeSpan, askedSpan, periodSpan, stepOf, barsOf, PERIODS, mayCount, sendRecord } from "../src/assets/js/engine/site-totals.js";
 
 const B = process.env.BASE_URL || "";
@@ -53,6 +55,12 @@ chk(rec.w === "60" && rec.a === "97" && rec.s === 61, "speed and accuracy go as 
 chk(JSON.stringify(makeRecord({ outcome: "restart", mode: "time" })) === '{"o":"restart"}', "a restart says only that");
 chk(makeRecord({ outcome: "failed" }) === null, "a run that failed sends nothing");
 chk(makeRecord({ ...RUN, lang: "My <script> list" }).l === "other", "a name that is not an id goes as \"other\"");
+
+/* The names the service counts a record under (workers/api/src/totals/site-names.ts), written from the site's data. */
+{
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL("./build-site-names.mjs", import.meta.url)), "--check"], { encoding: "utf8" });
+  chk(r.status === 0, "the service's list of the site's names is current", (r.stderr || r.stdout).trim());
+}
 
 console.log("\n## B. What the service takes");
 chk(Array.isArray(recordRows(rec)) && recordRows(rec).length === 10 && JSON.stringify(recordRows(rec).at(-1)) === '["typed",61]', "a record of the site's is taken: nine counters, and time typed (release 311: its seconds, from a page that sends no active time)", JSON.stringify(recordRows(rec)));
