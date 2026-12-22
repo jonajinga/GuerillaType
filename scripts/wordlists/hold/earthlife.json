@@ -8710,6 +8710,316 @@
    "id": "Q124373672",
    "label": "pouring concrete",
    "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q11927208",
+   "label": "Jasper from Tortosa",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q108542115",
+   "label": "Sandstone Molieres aus Estavayer",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q664990",
+   "label": "Baetylus",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q697394",
+   "label": "béton brut",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q943302",
+   "label": "Fruchtschiefer",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q944070",
+   "label": "artificial stone",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q965254",
+   "label": "silt marsh",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1122603",
+   "label": "ashlar",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1208600",
+   "label": "diamond ashlar",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1398981",
+   "label": "faxe kalk",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1425891",
+   "label": "Vetőagyag",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1437086",
+   "label": "suseok",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1437772",
+   "label": "Formstone",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1669357",
+   "label": "Kapustino",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1756797",
+   "label": "loose chippings",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2058755",
+   "label": "granulite facies",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2106459",
+   "label": "tholeiitic magma series",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2238019",
+   "label": "sedimentary facies",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2289636",
+   "label": "sinter terraces",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2381508",
+   "label": "sieidi",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2401193",
+   "label": "tectonic scale",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2500036",
+   "label": "uranium mica",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2556930",
+   "label": "White tub",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3144221",
+   "label": "Hypertufa",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3898904",
+   "label": "Pelle di leopardo",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4008685",
+   "label": "Varata",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4369982",
+   "label": "multimetal ore",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4856842",
+   "label": "Bann flake",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q5029195",
+   "label": "Canaanean blade",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q5202370",
+   "label": "Granoblastic",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q5585345",
+   "label": "lithological assemblage",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6410362",
+   "label": "saruj",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6823459",
+   "label": "Meteorite find",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6941042",
+   "label": "Dêrîşî",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7012221",
+   "label": "Japanese garden stone",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7259304",
+   "label": "Pulhamite",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7833385",
+   "label": "tranchet flake",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q9394821",
+   "label": "combustible schist",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q10495323",
+   "label": "Finery forge",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11419521",
+   "label": "sinter cone",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11702637",
+   "label": "peridotite group",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11766237",
+   "label": "magnesite",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12122904",
+   "label": "metauranite",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12373713",
+   "label": "regional rock",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q13668049",
+   "label": "labradorite",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q16715324",
+   "label": "samorod",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q16724301",
+   "label": "glockerite",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q17075870",
+   "label": "pozzolana",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q17112143",
+   "label": "Ksar Akil flake",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q20553160",
+   "label": "Oppdal schist",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q25400755",
+   "label": "Nero Assoluto Z",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q25496070",
+   "label": "meta rock",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q43082799",
+   "label": "AirCrete",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q65396495",
+   "label": "pumice foot-scrubbing stone",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q96406683",
+   "label": "Sulfate nitrates",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q118799184",
+   "label": "Plattensandstein",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q131158690",
+   "label": "kutsunugi-ishi",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q131566597",
+   "label": "niban-ishi",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q131566798",
+   "label": "sanban-ishi",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q131567200",
+   "label": "yaku-ishi",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q134614184",
+   "label": "Rumburg granite",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q138036243",
+   "label": "phonolitic-foidite",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "landforms": [
@@ -9377,6 +9687,781 @@
    "id": "Q132255187",
    "label": "cat islands in Japan",
    "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q846393",
+   "label": "Kitora Tomb",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q2184221",
+   "label": "Oxycocco-Sphagnetea",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q2204129",
+   "label": "Vibro stone column",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q10879219",
+   "label": "Fujimi-zaka",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q13728234",
+   "label": "Sphagnetalia magellanici",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q21282285",
+   "label": "Steppe Geoglyph",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q41597660",
+   "label": "Choo-Ha",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q5737",
+   "label": "burial mound",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q18783",
+   "label": "Pacific Ring of Fire",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q45791",
+   "label": "geoglyph",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q91759",
+   "label": "crannog",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q92383",
+   "label": "ringfort",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q156104",
+   "label": "nasal cavity",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q244326",
+   "label": "salt evaporation pond",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q301869",
+   "label": "inundation",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q381634",
+   "label": "inner bailey",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q388227",
+   "label": "glacial cirque",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q388774",
+   "label": "rock-cut architecture in India",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q401972",
+   "label": "hōraisan",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q402729",
+   "label": "roji",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q444677",
+   "label": "bathing lake",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q452212",
+   "label": "cursus",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q461542",
+   "label": "Helvetic nappes",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q514999",
+   "label": "alpine subgroup",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q542495",
+   "label": "Danube Sinkhole",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q573958",
+   "label": "chieftain's tomb",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q648379",
+   "label": "solifluction",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q806861",
+   "label": "winter dike",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q967448",
+   "label": "bell barrow",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1038563",
+   "label": "andisol",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1141225",
+   "label": "kofun",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1195705",
+   "label": "rocca",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1228360",
+   "label": "disc barrow",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1260913",
+   "label": "moot hill",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1349587",
+   "label": "earthworks",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1376406",
+   "label": "constructed wetland",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1401281",
+   "label": "outer bailey",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1413117",
+   "label": "retention basin",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1430430",
+   "label": "launches",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1434085",
+   "label": "underground hangar",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1437459",
+   "label": "non-geologically related mountain range",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1471571",
+   "label": "island castle",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1492017",
+   "label": "gallows hill",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1525891",
+   "label": "typhoon shelter",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1540776",
+   "label": "Trench shoring",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1568089",
+   "label": "hafir",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1591004",
+   "label": "Hausberg",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1652352",
+   "label": "long barrow",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1712253",
+   "label": "mill pond",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1787688",
+   "label": "Rondel enclosure",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1792880",
+   "label": "Kuppe",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1903418",
+   "label": "Pole dike",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1907312",
+   "label": "mass rock",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2027640",
+   "label": "sleeper dike",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2046310",
+   "label": "bowl barrow",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2046325",
+   "label": "round barrow",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2141230",
+   "label": "tumulus above cremated remains",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2185059",
+   "label": "outport",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2220733",
+   "label": "sand mine",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2339413",
+   "label": "Steilhang",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2451979",
+   "label": "treudd",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2527200",
+   "label": "compost heap",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2535020",
+   "label": "Vrchovina",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2585006",
+   "label": "powder snow",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2697967",
+   "label": "Bordering lakes",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2882088",
+   "label": "Vlaamse banken",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2914829",
+   "label": "Great capes",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2918952",
+   "label": "hill figure",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2943244",
+   "label": "cavana",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3497366",
+   "label": "whaling station",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3541624",
+   "label": "tsubo-niwa",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3543043",
+   "label": "quay",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3571304",
+   "label": "yagura",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3589374",
+   "label": "Cut and fill",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3632569",
+   "label": "settling basin",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3634310",
+   "label": "bank barrow",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3659047",
+   "label": "chinki",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3693417",
+   "label": "cordonata",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3696707",
+   "label": "cratoneurion",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3775635",
+   "label": "alpine major sector",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3777462",
+   "label": "alpine group",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3958626",
+   "label": "alpine section",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3965305",
+   "label": "alpine subsection",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3977906",
+   "label": "alpine supergroup",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4086881",
+   "label": "bioswale",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4150347",
+   "label": "Garden and park grottoes",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4356478",
+   "label": "effigy mound",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4750800",
+   "label": "manure lagoon",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4839857",
+   "label": "backyard",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4994812",
+   "label": "fire-fighting pond",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q5409910",
+   "label": "steep road",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6447542",
+   "label": "kuruwa",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6957834",
+   "label": "nadir",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7096321",
+   "label": "Open and closed lakes",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7167171",
+   "label": "Percolation trench",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7202294",
+   "label": "platform mound",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7354874",
+   "label": "rock temple",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7577057",
+   "label": "spider hole",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7900097",
+   "label": "urban beach",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7920645",
+   "label": "Venus snow",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q10315777",
+   "label": "wastewater lagoon",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q10383863",
+   "label": "Tōge",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q10396778",
+   "label": "fishing ground",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q10505824",
+   "label": "thoroughfare embankment",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11268718",
+   "label": "zenpō-kōen-fun",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11286995",
+   "label": "honmaru",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11358496",
+   "label": "round-topped burial mound",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11391751",
+   "label": "octagonal kofun",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11394747",
+   "label": "circular kofun",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11397225",
+   "label": "Zenpō-kōhō-fun",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11480883",
+   "label": "scallop-shaped kofun",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11504353",
+   "label": "square kofun",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11580291",
+   "label": "shiraito falls",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11587139",
+   "label": "rock-cut architecture",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11691105",
+   "label": "dry set masonry",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11815167",
+   "label": "archipelagic state",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11908133",
+   "label": "Baradān",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12168083",
+   "label": "communication trench",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q13426151",
+   "label": "Tatra lakes",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q13530412",
+   "label": "Viereckschanze",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q15310171",
+   "label": "seaport",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q16521369",
+   "label": "kunhalom",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q16670103",
+   "label": "Fertility rocks",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q16867834",
+   "label": "shell grotto",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q17093190",
+   "label": "lake ball",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q17412974",
+   "label": "unchambered long barrow",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q18511737",
+   "label": "traverse",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q18575846",
+   "label": "snowpack",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q20111375",
+   "label": "hiyokuzuka",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q20183967",
+   "label": "foxhole",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q23640843",
+   "label": "Beth Daraye",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q45100427",
+   "label": "Grotto-heavens",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q55716487",
+   "label": "propast",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q55809999",
+   "label": "Flood embankment",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q64627814",
+   "label": "estate",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q65134076",
+   "label": "animal divot",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66486514",
+   "label": "runoff",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q87193797",
+   "label": "tjern",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q108626680",
+   "label": "ballastière",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q13691",
+   "label": "artificial island",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q34023",
+   "label": "tumulus",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q505963",
+   "label": "artificial dwelling hill",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q662806",
+   "label": "dike",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q750176",
+   "label": "chinampa",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q755017",
+   "label": "tell",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q819511",
+   "label": "spoil tip",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q985843",
+   "label": "artificial reef",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q1584134",
+   "label": "mound",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q1595289",
+   "label": "sacred mountain",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q3215290",
+   "label": "artificial lake",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q10460934",
+   "label": "artificial hill",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q11880367",
+   "label": "earthworks",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q12053053",
+   "label": "artificial waterfall",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q12529452",
+   "label": "human-made landform",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q16680889",
+   "label": "Role of Nantes in the slave trade",
+   "why": "not a landform, and hurtful"
   }
  ],
  "weather": [
@@ -9589,6 +10674,131 @@
    "id": "Q135114588",
    "label": "snow in Saudi Arabia",
    "why": "not a weather word"
+  },
+  {
+   "id": "Q221616",
+   "label": "pyroclastic flow",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q568567",
+   "label": "Anraum",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q734898",
+   "label": "snowball",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1099015",
+   "label": "nuée ardente",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3400874",
+   "label": "Gibli",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6943049",
+   "label": "Ecac",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q9141643",
+   "label": "Afefe",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q10604946",
+   "label": "Nysnö",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11396578",
+   "label": "first snowfall",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11629988",
+   "label": "westerly wind drifts",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11794258",
+   "label": "Nyk",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11837637",
+   "label": "Wardarak",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12302889",
+   "label": "Barfrost",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12714688",
+   "label": "Floing",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12716000",
+   "label": "Kalme",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12717959",
+   "label": "Rennesnø",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12794346",
+   "label": "Krivec",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12950007",
+   "label": "Plujal",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q21043960",
+   "label": "halla",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q28692590",
+   "label": "yakumo",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q60750723",
+   "label": "block and ash flow",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q104453729",
+   "label": "Taos",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q109536930",
+   "label": "Stratocumulus castellanus cloud",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q140322496",
+   "label": "Ganjaoba",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q140766125",
+   "label": "extreme heat day",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "branches-of-science": [
@@ -9766,6 +10976,46 @@
    "id": "Q131844097",
    "label": "Permacomputing",
    "why": "not a branch of science"
+  },
+  {
+   "id": "Q529618",
+   "label": "Polizeiwissenschaft",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q193627",
+   "label": "logical positivism",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2101402",
+   "label": "political leadership",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11790208",
+   "label": "forest sciences",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q13053737",
+   "label": "branch of psychotherapy",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q15305550",
+   "label": "carbon sequestration",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q56320670",
+   "label": "source to sink",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q129265953",
+   "label": "momiology",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ]
 }

@@ -96,7 +96,7 @@ export default [
     /* Every kind and variety of fruit, without what is made of one and
        without the registered regional products. */
     select: "?i wdt:P279+ wd:Q3314483; wikibase:sitelinks ?s . ?i rdfs:label ?en . FILTER(LANG(?en) = \"en\") FILTER(?s >= 1 && !REGEX(?en, \"PDO|PGI|IGP| PAT$|^(dried|canned|frozen|roasted|preserved|grated|pickled|marinated|stuffed|sliced) | (chips?|jam|juice|paste|spur type)$\", \"i\")) OPTIONAL { ?i wdt:P225 ?taxon }",
-    max: 10000, common: true, terms: true, varieties: true,
+    max: 10000, langs: ["en", "ar", "nl", "fr", "de", "id", "it", "pl", "pt", "ru", "es"], common: true, terms: true, varieties: true,
     facts: { has: { en: "apple" }, not: "carrot" },
   },
   {
