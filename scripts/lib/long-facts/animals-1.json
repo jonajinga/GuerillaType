@@ -1,0 +1,805 @@
+[
+  {
+    "id": "lf-animals-0001",
+    "topic": "animals",
+    "band": "medium",
+    "text": "An alligator has between 74 and 80 teeth in its mouth at a time. As they wear down, new ones take their place, so that it may go through 3,000 in its life. To tell it from a crocodile, look at its mouth when it is shut. The large fourth tooth of an alligator's lower jaw fits into a socket in the upper jaw and cannot be seen, while a crocodile's shows.",
+    "article": {
+      "title": "American alligator",
+      "revision": "1392357318"
+    },
+    "source": {
+      "title": "American alligator",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/animals/reptilesamphibians/facts/factsheets/americanalligator.cfm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0002",
+    "topic": "animals",
+    "band": "long",
+    "text": "A female alligator lays her eggs in a nest of plants up to 10 feet across and covers them over, and about 65 days later high-pitched noises begin to come from inside the eggs. They tell the mother that it is time to clear the nest away. The hatchlings are only 6 to 8 inches long, and most of them will be eaten by birds, raccoons, fish, or larger alligators. The mother guards them fiercely for their first few years, which few other reptiles do.",
+    "article": {
+      "title": "American alligator",
+      "revision": "1392357318"
+    },
+    "source": {
+      "title": "American alligator",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/animals/reptilesamphibians/facts/factsheets/americanalligator.cfm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0003",
+    "topic": "animals",
+    "band": "short",
+    "text": "An alligator does not hibernate, but it does lie dormant when the weather turns cold. It may dig a tunnel into the mud, as long as 65 feet, which fills with water and shelters it from great heat and great cold. When the builder moves out, many other animals move in.",
+    "article": {
+      "title": "American alligator",
+      "revision": "1392357318"
+    },
+    "source": {
+      "title": "American alligator",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/animals/reptilesamphibians/facts/factsheets/americanalligator.cfm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0004",
+    "topic": "animals",
+    "band": "medium",
+    "text": "A crocodile that lies in the sun with its mouth wide open is not making a threat. It has to warm and cool itself by moving between sun and water, and an open mouth helps to keep its body at the right heat. The American crocodile is a shy animal. When one splashes noisily into the water, it has been frightened, for it normally slips in quietly.",
+    "article": {
+      "title": "American crocodile",
+      "revision": "1390421154"
+    },
+    "source": {
+      "title": "American Crocodile: Species Profile: Everglades National Park",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/ever/learn/nature/crocodile.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0005",
+    "topic": "animals",
+    "band": "medium",
+    "text": "The pika, a small relative of the rabbit, lives among broken rocks in the mountains of western North America. Its thick fur and fast metabolism carry it through freezing winters, but they make summer a danger. Just two hours in heat above 82 degrees Fahrenheit can kill it. So it depends on the spaces under the rocks, where the temperature changes little all year.",
+    "article": {
+      "title": "American pika",
+      "revision": "1389932614"
+    },
+    "source": {
+      "title": "American Pika at Mount Rainier National Park: Keeping an eye on one of Mount Rainier's most climate sensitive species",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/articles/american-pika-at-mount-rainier.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0006",
+    "topic": "animals",
+    "band": "medium",
+    "text": "There are 13 kinds of otter, and none is as small as the Asian small-clawed otter, which weighs less than 10 pounds. It finds its food by touch, feeling under rocks and in muddy water with its forepaws instead of snapping with its mouth. To get at a clam or a mussel, it crushes the shell by hand, or it leaves the shell in the sun until the heat opens it.",
+    "article": {
+      "title": "Asian small-clawed otter",
+      "revision": "1392621223"
+    },
+    "source": {
+      "title": "Asian small-clawed otter",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/animals/asian-small-clawed-otter"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0007",
+    "topic": "animals",
+    "band": "medium",
+    "text": "People believed that the black-footed ferret had died out in the 1970s, until a small group was found in 1981. One of that group, a ferret called Willa, died without having young, and her genes would have been lost, but samples of her tissue had been stored. More than 30 years later, scientists made clones of her. In 2024 one of the clones, Antonia, had young of her own, and the next year they had young in their turn.",
+    "article": {
+      "title": "Black-footed ferret",
+      "revision": "1390390356"
+    },
+    "source": {
+      "title": "New Kits Born in Black-footed Ferret Cloning Research",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/news/new-kits-born-black-footed-ferret-cloning-research"
+    },
+    "checked": "2026-12-22",
+    "year": 2024
+  },
+  {
+    "id": "lf-animals-0008",
+    "topic": "animals",
+    "band": "long",
+    "text": "By 1982 there were only 22 California condors left in the world, and in 1987 the last wild one was caught so that all of them could be bred in safety. A pair will lay only a single egg every year or two. So the keepers took each egg as it was laid, and the birds usually laid another. They raised the chicks with a hand puppet shaped like a condor's head, so that the young birds would not grow up taking people for their own kind.",
+    "article": {
+      "title": "California condor",
+      "revision": "1391243137"
+    },
+    "source": {
+      "title": "California Condor Reintroduction & Recovery",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/articles/california-condor-recovery.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0009",
+    "topic": "animals",
+    "band": "medium",
+    "text": "With its hooked beak and broad wings, the California condor looks like a giant bird of prey, and people have told tales of condors that killed farm animals and flew off with them. It could not be done. A condor's feet are flat, like big chicken feet, and are too weak to seize or lift even a small animal. It eats only what is already dead.",
+    "article": {
+      "title": "California condor",
+      "revision": "1391243137"
+    },
+    "source": {
+      "title": "Condor Myths & Facts: California Condors",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/subjects/condors/condor-myths-facts.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0010",
+    "topic": "animals",
+    "band": "medium",
+    "text": "No other crocodile has so small a range as the Cuban crocodile, which lives in less than 200 square miles of swamp. It walks well on land, and in the water it can leap. With hard thrusts of its tail below the surface, it drives itself up into the air to snatch birds and climbing animals from the branches overhead.",
+    "article": {
+      "title": "Cuban crocodile",
+      "revision": "1387677650"
+    },
+    "source": {
+      "title": "Cuban crocodile",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/animals/cuban-crocodile"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0011",
+    "topic": "animals",
+    "band": "long",
+    "text": "A desert tortoise carries its water inside it. The bladder works like a canteen: it stores water, and the body draws on it when there is none to drink. In this way a grown tortoise can live for more than a year without a drink. But a frightened tortoise may empty its bladder to defend itself, and the loss of that store can kill it, so people who meet one in the desert are asked to keep their distance and never to pick one up.",
+    "article": {
+      "title": "Desert tortoise",
+      "revision": "1388466970"
+    },
+    "source": {
+      "title": "Desert Tortoise (Gopherus agassizii): Mojave National Preserve",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/moja/learn/nature/desert-tortoise.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0012",
+    "topic": "animals",
+    "band": "long",
+    "text": "The Devils Hole pupfish lives in the upper 80 feet of a single flooded cavern in Nevada, the smallest range of any animal with a backbone. Divers have counted the fish since 1972, going down more than 100 feet, while other people count those at the surface. In the spring of 2022 they found 175, the most in 22 years, though the lowest count of all had been only 35. The divers were surprised to see how many of the fish were young.",
+    "article": {
+      "title": "Devils Hole pupfish",
+      "revision": "1389722610"
+    },
+    "source": {
+      "title": "Devils Hole 2022 count: Death Valley National Park",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/deva/learn/news/devils-hole-2022-count.htm"
+    },
+    "checked": "2026-12-22",
+    "year": 2022
+  },
+  {
+    "id": "lf-animals-0013",
+    "topic": "animals",
+    "band": "long",
+    "text": "In 1968, wells on nearby land began to lower the water in Devils Hole, a deep pool in the Nevada desert that is home to a rare pupfish. The drop threatened to bare the rock shelf where the fish feeds and lays its eggs. People hung another shelf in the pool, with lamps to light it, but the fish never used it. In 1976 the Supreme Court found that the pool had a right to its water, and the pumping was held to a level that kept the shelf covered.",
+    "article": {
+      "title": "Devils Hole pupfish",
+      "revision": "1389722610"
+    },
+    "source": {
+      "title": "Devils Hole: Death Valley National Park",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/deva/learn/nature/devils-hole.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0014",
+    "topic": "animals",
+    "band": "long",
+    "text": "In the Great Smoky Mountains lives a firefly that keeps time with its neighbors. The males flash five to eight times together, go dark for eight seconds, and begin again, so that whole stretches of the forest blink as one. The females answer in the dark pause with a much dimmer light. Scientists have looked for the reason and do not yet fully understand it, but the females seem to answer only when the males give enough light.",
+    "article": {
+      "title": "Firefly",
+      "revision": "1390962123"
+    },
+    "source": {
+      "title": "Synchronous Fireflies: Great Smoky Mountains National Park",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/grsm/learn/nature/fireflies.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0015",
+    "topic": "animals",
+    "band": "medium",
+    "text": "The Gila monster, a lizard up to 22 inches long, can eat up to a third of its own weight in a single meal, and it stores the fat in its tail. Three or four large meals may give it all the food it needs for a year. The rest of the time it can stay out of sight underground. It has little need to hurry, and its top speed is only 1.5 miles per hour.",
+    "article": {
+      "title": "Gila monster",
+      "revision": "1392470697"
+    },
+    "source": {
+      "title": "Gila monster",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/animals/gila-monster"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0016",
+    "topic": "animals",
+    "band": "short",
+    "text": "A roadrunner has two toes that point forward and two that point backward, so each footprint looks like an X. It can fly a short way, but it would rather run, and it can reach 20 miles per hour. It hunts on the ground and eats almost anything it can catch, including scorpions and rattlesnakes.",
+    "article": {
+      "title": "Greater roadrunner",
+      "revision": "1390936300"
+    },
+    "source": {
+      "title": "Greater Roadrunner: White Sands National Park",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/whsa/learn/nature/roadrunner.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0017",
+    "topic": "animals",
+    "band": "short",
+    "text": "People who hear a roadrunner often think it is a dove, for it coos. It begins with its head pointed at the ground and gives six to eight coos, each lower than the last. As the notes go down, the head goes up. By the last coo, the beak points straight at the sky.",
+    "article": {
+      "title": "Greater roadrunner",
+      "revision": "1390936300"
+    },
+    "source": {
+      "title": "Greater Roadrunner: White Sands National Park",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/whsa/learn/nature/roadrunner.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0018",
+    "topic": "animals",
+    "band": "medium",
+    "text": "The age of most sharks can be told from bands of growth in the spine, much like the rings of a tree. The Greenland shark is too soft inside to have any. Scientists found the answer in its eyes, which hold proteins that form before birth and never break down. By dating these, they put the age of one female, 5 meters long, at between 272 and 512 years.",
+    "article": {
+      "title": "Greenland shark",
+      "revision": "1392633686"
+    },
+    "source": {
+      "title": "How long do Greenland sharks live?",
+      "publisher": "NOAA National Ocean Service",
+      "url": "https://oceanservice.noaa.gov/facts/greenland-shark.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0019",
+    "topic": "animals",
+    "band": "long",
+    "text": "When a snake brought to Guam had eaten nearly all of the island's kingfishers, the last few were caught and taken to zoos to breed. There some of the new chicks disappeared from their nests. Most zoos were feeding the birds on newborn mice, and scientists feared that some parents mistook their own blind, naked chicks for food. The zoos changed the menu to small lizards and insects, in the hope that the birds would raise more of their young.",
+    "article": {
+      "title": "Guam kingfisher",
+      "revision": "1361081937"
+    },
+    "source": {
+      "title": "Guam kingfisher (sihek)",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/animals/guam-kingfisher"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0020",
+    "topic": "animals",
+    "band": "medium",
+    "text": "The brown tree snake is thought to have come to Guam by accident, aboard military cargo ships after World War II. The island's birds had never known such a hunter, and it killed off 10 of the 12 kinds that lived in the forest. With few birds left to carry seeds, the forest grew thinner. Spiders multiplied, and the snakes climbed the power lines and put out the lights.",
+    "article": {
+      "title": "Guam rail",
+      "revision": "1390294832"
+    },
+    "source": {
+      "title": "Conserving the Last of Guam's Avifauna: The Recovery of the Guam Rail",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/center-species-survival/news/conserving-last-guams-avifauna-recovery-guam-rail"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0021",
+    "topic": "animals",
+    "band": "long",
+    "text": "The Guam rail was once a common bird on its island, until a snake brought there by ship all but ended it. In the early 1980s, biologists caught the last 17 and began to breed them. Beginning in 1989, they set birds free on Rota, a nearby island without the snake, and in time the birds there raised chicks of their own. At the end of 2019, the Guam rail became the second bird ever to come back after it was extinct in the wild, and the first was the California condor.",
+    "article": {
+      "title": "Guam rail",
+      "revision": "1390294832"
+    },
+    "source": {
+      "title": "Conserving the Last of Guam's Avifauna: The Recovery of the Guam Rail",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/center-species-survival/news/conserving-last-guams-avifauna-recovery-guam-rail"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0022",
+    "topic": "animals",
+    "band": "long",
+    "text": "The Kemp's ridley is the only sea turtle that nests mostly by day, which may make it harder for raccoons and other hunters of the night to find the eggs. In the nest, the eggs at the center are warmer than those at the edge, because the eggs around them give off heat. The warmth decides what hatches. The eggs at the center are more likely to hatch as females, and those at the edge as males, so a single nest usually gives some of both.",
+    "article": {
+      "title": "Kemp's ridley sea turtle",
+      "revision": "1390419040"
+    },
+    "source": {
+      "title": "Kemp's ridley sea turtles: Padre Island National Seashore",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/pais/learn/nature/kridley.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0023",
+    "topic": "animals",
+    "band": "long",
+    "text": "There were no mountain goats in the Olympic Mountains of Washington until the 1920s, when a group of sportsmen let 12 of them go there. By 1983 there were more than 1,000, and they were wearing away the soil and harming rare plants. They also sought out people for salt, which those mountains lack. Between 2018 and 2020, 325 goats were caught, flown out in slings, and driven in cooled trucks to the Cascade Range, where goats belong.",
+    "article": {
+      "title": "Mountain goat",
+      "revision": "1387347597"
+    },
+    "source": {
+      "title": "Mountain Goat Capture and Translocation: Olympic National Park",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/olym/planyourvisit/mountain-goat-capture-and-translocation.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0024",
+    "topic": "animals",
+    "band": "medium",
+    "text": "Among mountain goats, the females have the upper hand. In summer, when there is plenty to eat, they may put up with the grown males, but in the hard months of winter the leading females take the best places for themselves. Life on the cliffs is dangerous even so. Between 60 and 70 percent of the young die in their first year, from falls, avalanches, and hard winters, or taken by cougars and eagles.",
+    "article": {
+      "title": "Mountain goat",
+      "revision": "1387347597"
+    },
+    "source": {
+      "title": "Mountain Goats: North Cascades National Park",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/noca/learn/nature/mountain-goats.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0025",
+    "topic": "animals",
+    "band": "long",
+    "text": "Some beaver teeth found near Dayville, Oregon, are between 7 and 7.3 million years old, and they are almost the same as the teeth of a living beaver. The first true beavers known come from Germany and lived about 10 to 12 million years ago. From there they spread across Asia and crossed into North America by the land bridge that once joined them. The find was a fitting one, for Oregon calls itself the Beaver State, and the beaver is its state animal.",
+    "article": {
+      "title": "North American beaver",
+      "revision": "1392604128"
+    },
+    "source": {
+      "title": "North America's Earliest Beaver Discovered: John Day Fossil Beds National Monument",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/joda/learn/news/earliest-beaver.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0026",
+    "topic": "animals",
+    "band": "medium",
+    "text": "A porcupine cannot throw its quills, whatever people say. It has about 30,000 of them, so loosely fixed in its skin that they come away when an enemy touches them. Once in the enemy's skin, they work their way deeper at 1 millimeter an hour. The porcupine would rather run, but if it is cornered, it raises its quills, turns its back, and lashes out with its tail.",
+    "article": {
+      "title": "North American porcupine",
+      "revision": "1387276746"
+    },
+    "source": {
+      "title": "North American porcupine",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/animals/north-american-porcupine"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0027",
+    "topic": "animals",
+    "band": "medium",
+    "text": "When a North American river otter dives, its ears and nostrils close, and a third eyelid covers each eye and lets it see under the water. Its stiff whiskers help it find its prey. Its strong tail, as much as 40 percent of its length, drives it along at up to 8 miles per hour. It can whistle, chuckle, chirp, and growl, and when it is frightened it gives a scream that can be heard 1.5 miles away across the water.",
+    "article": {
+      "title": "North American river otter",
+      "revision": "1390502692"
+    },
+    "source": {
+      "title": "North American river otter",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/animals/north-american-river-otter"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0028",
+    "topic": "animals",
+    "band": "long",
+    "text": "Between 1969 and 1977, 95 oryx were let loose in the desert of New Mexico to give hunters more large animals to hunt. The law did not allow wild animals from other countries to be set free, so these were the young of oryx brought from the Kalahari Desert in Africa. They found plenty to eat in their new desert, and they multiplied into the thousands. In 1996 the park at White Sands put up a fence 67 miles long to keep them out.",
+    "article": {
+      "title": "Oryx",
+      "revision": "1386755168"
+    },
+    "source": {
+      "title": "African Oryx: White Sands National Park",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/whsa/learn/nature/african-oryx.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0029",
+    "topic": "animals",
+    "band": "long",
+    "text": "A poison frog most likely owes its poison to its dinner. Scientists believe that the poison comes from ants and other insects that the frog eats, and that the insects most likely get it from plants. In a zoo, where the frogs live on crickets and fruit flies, they are not poisonous at all. People speak of poison dart frogs, but only three species are known to have been used on arrows, among them the golden poison frog, the most poisonous frog of all.",
+    "article": {
+      "title": "Poison dart frog",
+      "revision": "1388533762"
+    },
+    "source": {
+      "title": "Poison frogs",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/Animals/Amazonia/Facts/fact-poisondartfrog.cfm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0030",
+    "topic": "animals",
+    "band": "medium",
+    "text": "When the eggs of a poison frog hatch, the parent sits down in what is left of their jelly, and the tadpoles wriggle up its back legs and onto its back. It carries them to water. In some species the mother gives each tadpole a pool of its own, held in the leaves of a plant. She comes back again and again to lay eggs that will never hatch, and the tadpole eats them.",
+    "article": {
+      "title": "Poison dart frog",
+      "revision": "1388533762"
+    },
+    "source": {
+      "title": "Poison frogs",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/Animals/Amazonia/Facts/fact-poisondartfrog.cfm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0031",
+    "topic": "animals",
+    "band": "long",
+    "text": "The Portuguese man o' war looks like a jellyfish, but it is not even a single animal. It is a colony of clones, each with work of its own, such as catching prey or breeding, and it goes where the winds and currents take it. Its float stands up to six inches above the water and looks like an old warship under full sail. The tentacles below may reach about 100 feet, and they can sting a person on the beach even weeks after it has washed ashore.",
+    "article": {
+      "title": "Portuguese man o' war",
+      "revision": "1390659013"
+    },
+    "source": {
+      "title": "What is a Portuguese Man o' War?",
+      "publisher": "NOAA National Ocean Service",
+      "url": "https://oceanservice.noaa.gov/facts/portuguese-man-o-war.html"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0032",
+    "topic": "animals",
+    "band": "long",
+    "text": "The horses that run free on the plains of the American West are not wild in the strict sense. Their ancestors were tame horses that got away from ranches and farms. Przewalski's horse, a small, stocky animal with a dark mane that stands up like a zebra's, was last seen in the wild in the Gobi Desert in the 1960s. It lived on where people kept it, and in later years herds were set free again in Mongolia, China, and Kazakhstan.",
+    "article": {
+      "title": "Przewalski's horse",
+      "revision": "1392390627"
+    },
+    "source": {
+      "title": "Przewalski's horse",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/animals/przewalskis-horse"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0033",
+    "topic": "animals",
+    "band": "medium",
+    "text": "In 2019, scientists reported which large land animals travel the farthest. Caribou make the longest migrations, with round trips of more than 745 miles. But over a whole year the gray wolf goes farther than the animals it hunts, because it has to search for them. One wolf in Mongolia covered 4,503 miles in a year, about as far as a walk from Washington, DC, to Los Angeles and back.",
+    "article": {
+      "title": "Reindeer",
+      "revision": "1392700072"
+    },
+    "source": {
+      "title": "Who goes farthest of them all? The world's longest wild animal terrestrial migrations and movements",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/articles/worldmigration.htm"
+    },
+    "checked": "2026-12-22",
+    "year": 2019
+  },
+  {
+    "id": "lf-animals-0034",
+    "topic": "animals",
+    "band": "long",
+    "text": "Caribou and reindeer are the same species, but in Alaska the caribou is a wild animal and the reindeer is livestock. A minister named Sheldon Jackson brought reindeer there from Siberia in 1892, to give the people of western Alaska a steady supply of food. Reindeer come in many colors and have been bred to wander less, and they belong to the people who herd them. All the same, if a wild herd comes by, they are apt to run off with it.",
+    "article": {
+      "title": "Reindeer",
+      "revision": "1392700072"
+    },
+    "source": {
+      "title": "Caribou vs. Reindeer",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/articles/000/reinderrvscaribou.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0035",
+    "topic": "animals",
+    "band": "medium",
+    "text": "Sea otters help forests to grow under the sea. Sea urchins graze on kelp, the tall seaweed that makes up those forests, and otters eat the urchins, so where there are otters the kelp does well. Small numbers of them reached the mouth of Glacier Bay, Alaska, by the early 1990s. By 2012 the bay had more than 8,000, a rise so fast that some of them must have come in from outside.",
+    "article": {
+      "title": "Sea otter",
+      "revision": "1391187791"
+    },
+    "source": {
+      "title": "A Keystone Species, the Sea Otter, Colonizes Glacier Bay: Glacier Bay National Park & Preserve",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/glba/blogs/a-keystone-species-the-sea-otter-colonizes-glacier-bay.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0036",
+    "topic": "animals",
+    "band": "long",
+    "text": "A sockeye salmon is silver and blue in the sea, where it spends 2 or 3 years. When it goes back to fresh water to breed, its body turns bright red and its head turns green, and the male grows a hump and a hooked jaw. The female digs a nest in the gravel with her tail and lays between 2,000 and 4,500 eggs. Within a few weeks the parents die, and what is left of them feeds the river and helps the newly hatched salmon to grow.",
+    "article": {
+      "title": "Sockeye salmon",
+      "revision": "1390660817"
+    },
+    "source": {
+      "title": "Sockeye Salmon",
+      "publisher": "NOAA Fisheries",
+      "url": "https://www.fisheries.noaa.gov/species/sockeye-salmon"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0037",
+    "topic": "animals",
+    "band": "medium",
+    "text": "The pale fur on a wolverine's chest makes a pattern that no other wolverine shares. In 2018, scientists set up cameras at Mount Rainier, in Washington, placed so that they would photograph the chest of any wolverine that came by. In 2020 the cameras helped them find a mother with two young. She was the first known to have raised young in the park in more than 100 years.",
+    "article": {
+      "title": "Wolverine",
+      "revision": "1387278378"
+    },
+    "source": {
+      "title": "Wolverines Return to Mount Rainier National Park After More Than 100 Years: Mount Rainier National Park",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/mora/learn/news/wolverines-return-to-mount-rainier-national-park-after-more-than-100-years.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0038",
+    "topic": "animals",
+    "band": "short",
+    "text": "When settlers from Europe saw a large deer in North America, they called it an elk. In Europe that is the word for a moose, and visitors have been confused ever since. The deer has another name, wapiti, which comes from the Shawnee people. It means white deer, or white-rumped deer.",
+    "article": {
+      "title": "Elk",
+      "revision": "1390147146"
+    },
+    "source": {
+      "title": "Elk: Yellowstone National Park",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/yell/learn/nature/elk.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0039",
+    "topic": "animals",
+    "band": "medium",
+    "text": "A California sea lion can catch a fish in total darkness. Its whiskers swing forward and feel the slight stir that a fish makes as it swims by. In bright light at the surface, its pupils shrink to pinholes to protect its eyes. On a hot beach its trouble is keeping cool, so it flips sand over its back or rests with a flipper in the water.",
+    "article": {
+      "title": "Sea lion",
+      "revision": "1390427804"
+    },
+    "source": {
+      "title": "California sea lion",
+      "publisher": "Smithsonian's National Zoo",
+      "url": "https://nationalzoo.si.edu/animals/california-sea-lion"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0040",
+    "topic": "animals",
+    "band": "medium",
+    "text": "A lobster has to shed its shell in order to grow, and it does so about 20 to 25 times before it is old enough to breed. Then it often eats the old shell, which gives back the calcium that it needs to harden the new one. Since the shell is lost each time, nothing is left to show a lobster's age. Scientists believe that some may live to be 100.",
+    "article": {
+      "title": "American lobster",
+      "revision": "1392419414"
+    },
+    "source": {
+      "title": "American Lobster",
+      "publisher": "NOAA Fisheries",
+      "url": "https://www.fisheries.noaa.gov/species/american-lobster"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0041",
+    "topic": "animals",
+    "band": "long",
+    "text": "The Atlantic sturgeon is a giant with five rows of bony plates along its body, and it can grow to 14 feet and live for 60 years. It is said to have been the chief food that saved the settlers of Jamestown in 1607. In the late 1800s, people hurried to the East Coast to grow rich on its eggs, which were sold as caviar. They called it the Black Gold Rush, and by the early 1900s the fish that had once been so many had grown scarce.",
+    "article": {
+      "title": "Atlantic sturgeon",
+      "revision": "1390409064"
+    },
+    "source": {
+      "title": "Atlantic Sturgeon",
+      "publisher": "NOAA Fisheries",
+      "url": "https://www.fisheries.noaa.gov/species/atlantic-sturgeon"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0042",
+    "topic": "animals",
+    "band": "long",
+    "text": "The bowhead whale has a skull more than 16.5 feet long, about a third of its whole length, and it uses it to break ice. It can come up through sea ice 8 inches thick, and native hunters in Alaska have told of whales that broke through 2 feet. A layer of blubber 17 to 19 inches thick, more than any other whale has, keeps out the cold. The ice leaves scars on the whale's body, and scientists use them to tell the animals apart.",
+    "article": {
+      "title": "Bowhead whale",
+      "revision": "1390410398"
+    },
+    "source": {
+      "title": "Bowhead Whale",
+      "publisher": "NOAA Fisheries",
+      "url": "https://www.fisheries.noaa.gov/species/bowhead-whale"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0043",
+    "topic": "animals",
+    "band": "medium",
+    "text": "The giant manta ray is bigger than any other ray, up to 26 feet from tip to tip, and it lives mostly on tiny animals that drift in the sea. It curls the fins in front of its mouth into the shape of an O and funnels the water in. Where food is thick, it may turn somersault after somersault to eat as much as it can. Each ray has its own pattern of spots on its belly.",
+    "article": {
+      "title": "Giant oceanic manta ray",
+      "revision": "1384755103"
+    },
+    "source": {
+      "title": "Giant Manta Ray",
+      "publisher": "NOAA Fisheries",
+      "url": "https://www.fisheries.noaa.gov/species/giant-manta-ray"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0044",
+    "topic": "animals",
+    "band": "medium",
+    "text": "The bonnethead is a small member of the hammerhead family, and it is a shark that eats grass. Along with crabs, shrimp, and fish, it grazes on seagrass in shallow water. It is also the only shark with a head of one shape for the male and another for the female. The front of a grown female's head is evenly round, while a grown male's has a bulge in the middle.",
+    "article": {
+      "title": "Hammerhead shark",
+      "revision": "1390802492"
+    },
+    "source": {
+      "title": "Bonnethead Shark",
+      "publisher": "NOAA Fisheries",
+      "url": "https://www.fisheries.noaa.gov/species/bonnethead-shark"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0045",
+    "topic": "animals",
+    "band": "medium",
+    "text": "Right whales got their name from the men who hunted them. They were the right whales to hunt, because they floated when they were dead, and by the early 1890s few were left in the North Atlantic. Each one has patches of rough skin on its head, which look white because whale lice cover them. No two whales have the same pattern, so scientists know each whale by its face.",
+    "article": {
+      "title": "North Atlantic right whale",
+      "revision": "1390424501"
+    },
+    "source": {
+      "title": "North Atlantic Right Whale",
+      "publisher": "NOAA Fisheries",
+      "url": "https://www.fisheries.noaa.gov/species/north-atlantic-right-whale"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0046",
+    "topic": "animals",
+    "band": "medium",
+    "text": "A ringed seal can live where the sea is wholly covered with ice. With the strong claws on its front flippers, it keeps holes open to breathe through, even in ice 6 feet thick. In winter it digs a cave in the snow above such a hole. There the mother gives birth to a single pup of about 10 pounds, hidden from polar bears and out of the worst of the cold.",
+    "article": {
+      "title": "Ringed seal",
+      "revision": "1389438096"
+    },
+    "source": {
+      "title": "Ringed Seal",
+      "publisher": "NOAA Fisheries",
+      "url": "https://www.fisheries.noaa.gov/species/ringed-seal"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0047",
+    "topic": "animals",
+    "band": "medium",
+    "text": "The smalltooth sawfish looks like a shark, but it is a ray, with its mouth and gills on the underside of its body. Its long, flat snout has 22 to 29 teeth along each side. It swings the saw from side to side through a school of fish to stun or spear them. The saw is also a sense organ, and it can feel the faint electricity that other animals give off.",
+    "article": {
+      "title": "Smalltooth sawfish",
+      "revision": "1391466950"
+    },
+    "source": {
+      "title": "Smalltooth Sawfish",
+      "publisher": "NOAA Fisheries",
+      "url": "https://www.fisheries.noaa.gov/species/smalltooth-sawfish"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0048",
+    "topic": "animals",
+    "band": "medium",
+    "text": "A horseshoe crab has 10 eyes. Two large ones on its shell help it find a mate, and the other eight, some of them on its tail, sense light and help it keep its bearings. It has no teeth, so small spines on its legs crush its food before it reaches the mouth. If it lands on its back, it uses its long tail to turn itself over.",
+    "article": {
+      "title": "Atlantic horseshoe crab",
+      "revision": "1391402379"
+    },
+    "source": {
+      "title": "Northeast Coastal and Barrier Network Species Spotlight: Atlantic Horseshoe Crab",
+      "publisher": "National Park Service",
+      "url": "https://www.nps.gov/articles/ncbn-species-spotlight-atlantic-horseshoe-crab.htm"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0049",
+    "topic": "animals",
+    "band": "long",
+    "text": "The white abalone is a sea snail that clings to the rocks off southern California and Mexico, deeper than any other abalone. People on that coast ate abalone for thousands of years, and some of the heaps of shell they left are 7,400 years old. Their shells were traded as far as the country east of the Mississippi River. There were once millions of white abalone, but by the time fishing for them was stopped in 1997, very few were left.",
+    "article": {
+      "title": "Haliotis sorenseni",
+      "revision": "1390416067"
+    },
+    "source": {
+      "title": "White Abalone",
+      "publisher": "NOAA Fisheries",
+      "url": "https://www.fisheries.noaa.gov/species/white-abalone"
+    },
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "lf-animals-0050",
+    "topic": "animals",
+    "band": "long",
+    "text": "The vaquita is a shy porpoise about 5 feet long, with dark patches around its eyes and lips. It lives only in the northern part of the Gulf of California, and no other marine mammal has so small a range. Many drowned in nets, most of them set for shrimp, and the count fell from about 600 in 1997 to about 200 in 2008. Around 2011, more people began to set nets against the law for the totoaba, a fish of about the same size, and the vaquita began to lose close to half its number every year.",
+    "article": {
+      "title": "Vaquita",
+      "revision": "1390761197"
+    },
+    "source": {
+      "title": "Vaquita",
+      "publisher": "NOAA Fisheries",
+      "url": "https://www.fisheries.noaa.gov/species/vaquita"
+    },
+    "checked": "2026-12-22"
+  }
+]
