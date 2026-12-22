@@ -370,3 +370,5 @@ Standing, with a gate each:
 **And four more answers (December 22, 2026).** The owner said yes to each. Punctuation Storm: controls in the first screen 15 to 18, and seven more words. The Race page for a visitor with no account: controls in the first screen 12 to 13, at both sizes, for Race now and what it stands beside. Catch the Word, with Guard as a tab: 15 to 18, and seven more words. The Games page shows one link for each game, and its ceilings fell.
 
 **And the games' sounds, turned on (December 22, 2026).** The owner heard them and said yes. The switch is the one control more on each start screen approved that morning: Fireworks and Keep the Fire 15 to 16, Typing Golf 14 to 15, at both sizes.
+
+**And the workbench (December 22, 2026).** The owner said yes to its controls in the first screen: 15 to 18 at 390 and 15 to 22 at 1440, in both builds. The keyboard is held in view while the choices move, so more of them stand beside it. In return the page's words fall by seven and its height from 2.6 screens to 2.3 and from 2.2 to 1.7.
