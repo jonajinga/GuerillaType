@@ -18,6 +18,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 611: a build that stays under the limit (2026-12-22)
+
+- Cloudflare Pages may stop a build at 20 minutes, and the deploy of 587a to 609 took 24 in its build stage. A change to the layout changes every page, so none is found in the minifier's cache (scripts/lib/html-min-cache.mjs), and some 4,700 pages were minified one after another in the main thread.
+- A page that misses the cache now goes to a worker thread, one for each processor, each held to 384 MB. HTML_MIN_JOBS sets another number, and 0 is the old way. A worker that dies hands its page to the main thread. The cache and its key are as they were.
+- An inline script is minified once a build and remembered: minscript ran 29,247 times, nearly always on the same few scripts.
+- The ids inside the drawings of the coin, the logbook and the medal were numbered across the whole build, so one new page changed the ids, and so the cached copy, of every page drawn after it. They now come from the page's own address (lib/drawing-ids.js).
+- Measured alone on a machine of four processors, as Pages builds it: with nothing cached, 412 seconds before and 199 after; with every page cached, 125. The most memory held is the same, 6.5 GB. All 17,496 files of the two builds are equal once the version stamp, the build's dates and the drawings' ids are set aside.
+- What is left is mostly the pages' own drawing, about a minute and a half; finding the dialogue takes 35 seconds here (98 on a slower machine) and is left as it is.
+- check-minify holds the workers to the plugin's own answer, a dead worker's page to being minified, and the ids to their rules. No What's new entry: a visitor sees nothing new.
+
 ## Release 610: The Test sheet lines up again (2026-12-22)
 
 - practice.css: release 600 gave both .mode-sheet__body rules overflow-x:hidden and padding-inline:var(--space-2) by mistake; they were meant for .live-watch--follow .live-watch__text alone. The padding halved dialog.css's side margin and overrode its safe-area insets. Both declarations are gone from the sheet.

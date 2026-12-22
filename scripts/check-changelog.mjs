@@ -108,8 +108,9 @@ const WAITING = [268];
    the first release a visitor sees of it (L2, release 479) has the entry.
    607 takes the live site's identity from the build's settings, and 608
    the thresholds of suspicion from the account service's
-   (plans/open-source.md): the live site reads as before. */
-const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478, 585, 587, 607, 608];
+   (plans/open-source.md): the live site reads as before. 611 builds the
+   same pages in less time. */
+const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478, 585, 587, 607, 608, 611];
 
 /* Numbers that were never used. None at present: every placeholder is
    renumbered at ship (git log, "Renumber at ship"). */

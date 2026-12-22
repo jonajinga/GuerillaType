@@ -12,6 +12,7 @@ import { COMPASS_SVG } from "../../lib/og/xp-art.js";
 import { HONOR_SVG } from "../../lib/og/honor-art.js";
 import { COUNTRIES } from "../assets/js/engine/countries.js";
 import crypto from "node:crypto";
+import { mark } from "../../lib/drawing-ids.js";
 
 /* The coin as a file of its own (src/coin-file.njk), for the coin on
    every page: the one in the You menu. Inline it weighed 9 KB on each
@@ -23,7 +24,9 @@ const COIN_FILE = `/assets/img/coin-${crypto.createHash("sha1").update(COIN_FILE
 
 const style = "--ink-c:var(--fg-0);--paper-c:var(--bg-0)";
 /* Each coin drawn gets its own gradient and clip ids, so a page with
-   several coins never has an id twice (check-info-sheets). */
+   several coins never has an id twice (check-info-sheets). What is
+   written here is a mark; the page's last transform makes the id of it
+   (lib/drawing-ids.js). */
 let coins = 0;
 let books = 0;
 let honors = 0;
@@ -41,12 +44,12 @@ export default {
   coinFile: { path: COIN_FILE, svg: COIN_FILE_SVG },
   /* The coin from its file, as an image; `label` as for coin(). */
   coinImg: (size = 20, label = "") => `<img class="coin" src="${COIN_FILE}" width="${size}" height="${size}" alt="${label}" decoding="async">`,
-  coin: (size = 20, label = "") => `<svg class="coin" viewBox="0 0 100 100" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${COIN_SVG.split("§").join(`pg${++coins}`)}</svg>`,
+  coin: (size = 20, label = "") => `<svg class="coin" viewBox="0 0 100 100" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${COIN_SVG.split("§").join(mark("pg", ++coins))}</svg>`,
   /* The service mark, the field logbook (plans/service-mark-and-books.md):
      a picture, not an icon, in its own colors in both themes. With `label`
      it is an image named for a screen reader; without, it is hidden from
      one, because words beside it say what it is. */
-  logbook: (size = 20, label = "") => { const d = drawn(size), g = d === 96 ? 48 : d; return `<svg class="logbook" viewBox="0 0 ${g} ${g}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${LOGBOOK_SVG[d].split("§").join(`lb${++books}`)}</svg>`; },
+  logbook: (size = 20, label = "") => { const d = drawn(size), g = d === 96 ? 48 : d; return `<svg class="logbook" viewBox="0 0 ${g} ${g}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${LOGBOOK_SVG[d].split("§").join(mark("lb", ++books))}</svg>`; },
   /* The XP mark, the brass compass with a red needle (release 344): a
      picture in its own colors, drawn as the logbook is. */
   compass: (size = 20, label = "") => { const d = drawn(size), g = d === 96 ? 48 : d; return `<svg class="logbook compass" viewBox="0 0 ${g} ${g}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${COMPASS_SVG[d]}</svg>`; },
@@ -54,7 +57,7 @@ export default {
      346, plans/earned-tallies.md): the plain enamel face at 16 and 24 px,
      the gorilla head struck in brass at 48 and up. Drawn as the logbook
      is, its ids new for each copy. */
-  honor: (size = 20, label = "") => { const d = drawn(size), g = d === 96 ? 48 : d; return `<svg class="logbook honor" viewBox="0 0 ${g} ${g}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${HONOR_SVG[d].split("§").join(`h${++honors}`)}</svg>`; },
+  honor: (size = 20, label = "") => { const d = drawn(size), g = d === 96 ? 48 : d; return `<svg class="logbook honor" viewBox="0 0 ${g} ${g}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${HONOR_SVG[d].split("§").join(mark("h", ++honors))}</svg>`; },
   grade: (g, size = 16) => `<svg class="grade-mark" viewBox="0 0 16 16" width="${size}" height="${size}" style="${style}" aria-hidden="true" focusable="false">${GRADE_SVG[g] || ""}</svg>`,
   flags: COUNTRIES.length,
 };

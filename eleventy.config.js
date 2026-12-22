@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
+import { drawingIds } from "./lib/drawing-ids.js";
 import * as lightningcss from "lightningcss";
 import { writeBookParts } from "./scripts/lib/book-parts.mjs";
 import { dialogueCollector, writeDialogue, dialogueWorkList } from "./scripts/lib/dialogue.mjs";
@@ -978,6 +979,14 @@ export default function (eleventyConfig) {
     return guideStructuredData(content, { url: page.url, siteUrl: process.env.SITE_URL || "https://guerillatype.com" });
   });
 
+  /* The ids inside the coin's, the logbook's and the medal's drawings
+     (src/_data/depotArt.js), last before the minifier: made from the
+     page's own address, so a page is the same whatever order the pages
+     are drawn in, and its minified copy is found in the cache. */
+  eleventyConfig.addTransform("drawing-ids", function (content) {
+    return typeof content === "string" ? drawingIds(content, String((this.page && this.page.outputPath) || "")) : content;
+  });
+
   // Plugins
   /* The small build (lib/small.js) leaves the HTML as written: minifying
      the pages is most of a build's time, and a first build has no cache
@@ -998,7 +1007,7 @@ export default function (eleventyConfig) {
       const dir = /^(1|true|yes)$/i.test(htmlMinCache) ? ".cache/html-min" : htmlMinCache;
       eleventyConfig.addPlugin(cachedMinifier(pluginTinyHtml, dir, () => BUILD_VERSION));
     } else {
-      eleventyConfig.addPlugin(pluginTinyHtml);
+      eleventyConfig.addPlugin(cachedMinifier(pluginTinyHtml, "", () => BUILD_VERSION));
     }
   }
 
@@ -1837,14 +1846,22 @@ export default function (eleventyConfig) {
      (partials/practice/typing-shell.njk) are in every load of "/" and
      "/practice/", and carry the comments that explain them; the page
      needs neither the comments nor the spaces. Syntax is left as it is
-     (no target), and a script esbuild cannot read ships as written. */
+     (no target), and a script esbuild cannot read ships as written.
+     Most are the same on every page, so each is minified once a build
+     and remembered: some 29,000 calls were 50 seconds of one. */
+  const minscripts = new Map();
+  eleventyConfig.on("eleventy.before", () => minscripts.clear());
   eleventyConfig.addPairedShortcode("minscript", (content) => {
+    const known = minscripts.get(content);
+    if (known !== undefined) return known;
+    let out = content;
     try {
-      return esbuild.transformSync(content, { loader: "js", minify: true, legalComments: "none" }).code.trim();
+      out = esbuild.transformSync(content, { loader: "js", minify: true, legalComments: "none" }).code.trim();
     } catch (e) {
       console.warn("[minscript] left as written:", e && e.message ? e.message.split("\n")[0] : e);
-      return content;
     }
+    minscripts.set(content, out);
+    return out;
   });
 
   return {

@@ -1,4 +1,5 @@
-/* The HTML minifier, with a cache: HTML_MIN_CACHE=<dir> in the build.
+/* The HTML minifier, in worker threads and with a cache:
+ * HTML_MIN_CACHE=<dir> in the build.
  *
  * Minifying every page (@sardine/eleventy-plugin-tinyhtml, html-minifier)
  * is three quarters of a build: 227 of 291 seconds in a release run on
@@ -21,12 +22,25 @@
  * build has it on by default (CF_PAGES, eleventy.config.js), in the .cache
  * that Pages keeps between builds once its Build cache is on.
  *
- * Usage (eleventy.config.js):
+ * A change to the layout changes every page, so every page misses. One
+ * after another in the main thread, that was 60% of such a build, and a
+ * deploy of December 22, 2026 took 24 minutes where Cloudflare Pages may
+ * stop one at 20. So a page that misses is sent to a worker thread
+ * (html-min-worker.mjs), one for each processor (HTML_MIN_JOBS sets
+ * another number; 0 minifies in the main thread, as before). Eleventy
+ * runs the templates side by side and each template's pages in turn, so
+ * no more pages wait here than there are templates, and memory stays
+ * bounded. A worker that dies hands its page to the main thread: a
+ * build never fails, or ships a page unminified, for want of a worker.
+ *
+ * Usage (eleventy.config.js); an empty dir means workers and no cache:
  *   eleventyConfig.addPlugin(cachedMinifier(pluginTinyHtml, dir, () => BUILD_VERSION)); */
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, renameSync, readdirSync, statSync, rmSync, utimesSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { createRequire } from "node:module";
+import { Worker } from "node:worker_threads";
+import { availableParallelism } from "node:os";
 
 const require_ = createRequire(import.meta.url);
 
@@ -40,13 +54,83 @@ function versionOf(pkg) {
   return "unknown";
 }
 
-export function cachedMinifier(plugin, dir, version) {
+/* The plugin's own transform, taken by handing it a stand-in config. */
+export function transformOf(plugin) {
   let transform = null;
   plugin({
     namespace: (_name, fn) => fn(),
     addTransform: (_name, fn) => { transform = fn; },
   });
   if (typeof transform !== "function") throw new Error("html-min-cache: the minifier plugin added no transform");
+  return transform;
+}
+
+/* The workers. run(html, outputPath) answers with the page minified. A
+   page waits in a queue until a worker is free; the workers start with
+   the first page and stop with close(). */
+/* The most memory a worker's pages may hold: a page needs a tenth of it,
+   and without a bound each worker let its garbage grow. */
+const WORKER_MB = 384;
+const WORKER = new URL("./html-min-worker.mjs", import.meta.url);
+export function minifierPool(transform, jobs, worker = WORKER) {
+  const idle = [], waiting = [], busy = new Map();
+  let started = 0;
+  const drop = (w) => {
+    const job = busy.get(w);
+    busy.delete(w);
+    const i = idle.indexOf(w);
+    if (i >= 0) idle.splice(i, 1);
+    if (!w.gone) { w.gone = true; started--; }
+    if (job) finish(job);
+    next();
+  };
+  /* In the main thread, for a page whose worker failed. */
+  const finish = (job) => { try { job.done(transform(job.html, job.outputPath)); } catch (e) { job.fail(e); } };
+  const start = () => {
+    const w = new Worker(worker, { resourceLimits: { maxOldGenerationSizeMb: WORKER_MB } });
+    started++;
+    w.unref();
+    w.on("message", ({ out, error }) => {
+      const job = busy.get(w);
+      busy.delete(w);
+      if (!busy.size) for (const x of idle) x.unref();
+      w.unref();
+      idle.push(w);
+      if (job) { if (error == null) job.done(out); else finish(job); }
+      next();
+    });
+    w.on("error", (e) => { console.warn("[html-min] a worker stopped:", e && e.message ? e.message : e); drop(w); });
+    w.on("exit", () => drop(w));
+    return w;
+  };
+  const next = () => {
+    while (waiting.length) {
+      const w = idle.pop() || (started < jobs ? start() : null);
+      if (!w) return;
+      const job = waiting.shift();
+      busy.set(w, job);
+      w.ref();
+      w.postMessage({ html: job.html, outputPath: job.outputPath });
+    }
+  };
+  return {
+    run: (html, outputPath) => (jobs < 1 ? transform(html, outputPath) : new Promise((done, fail) => { waiting.push({ html, outputPath, done, fail }); next(); })),
+    close: () => { for (const w of idle.splice(0)) w.terminate(); },
+  };
+}
+
+export function cachedMinifier(plugin, dir, version) {
+  const transform = transformOf(plugin);
+  const asked = process.env.HTML_MIN_JOBS;
+  const jobs = asked && /^\d+$/.test(asked) ? Number(asked) : Math.max(1, availableParallelism());
+  const pool = minifierPool(transform, jobs);
+  const isPage = (content, outputPath) => !!outputPath && String(outputPath).endsWith(".html") && typeof content === "string";
+  if (!dir) {
+    return (eleventyConfig) => {
+      eleventyConfig.addTransform("tinyHTML", (content, outputPath) => (isPage(content, outputPath) ? pool.run(content, outputPath) : content));
+      eleventyConfig.on("eleventy.after", () => pool.close());
+    };
+  }
 
   const root = resolve(dir);
   mkdirSync(root, { recursive: true });
@@ -67,11 +151,11 @@ export function cachedMinifier(plugin, dir, version) {
 
   let hits = 0, misses = 0;
   return (eleventyConfig) => {
-    eleventyConfig.addTransform("tinyHTML", (content, outputPath) => {
-      if (!outputPath || !outputPath.endsWith(".html") || typeof content !== "string") return transform(content, outputPath);
+    eleventyConfig.addTransform("tinyHTML", async (content, outputPath) => {
+      if (!isPage(content, outputPath)) return content;
       const v = String(version());
       const stand = "9".repeat(v.length);
-      if (!/^\d+$/.test(v) || content.includes(stand)) return transform(content, outputPath);
+      if (!/^\d+$/.test(v) || content.includes(stand)) return pool.run(content, outputPath);
       const plain = content.split(v).join(stand);
       const key = createHash("sha256").update(salt).update(plain).digest("hex");
       const file = join(root, key.slice(0, 2), `${key}.html`);
@@ -82,7 +166,7 @@ export function cachedMinifier(plugin, dir, version) {
         try { utimesSync(file, now, now); } catch {}
         hits++;
       } catch {
-        out = transform(plain, outputPath);
+        out = await pool.run(plain, outputPath);
         misses++;
         try {
           mkdirSync(dirname(file), { recursive: true });
@@ -94,7 +178,8 @@ export function cachedMinifier(plugin, dir, version) {
       return out.split(stand).join(v);
     });
     eleventyConfig.on("eleventy.after", () => {
-      console.log(`[html-min-cache] ${hits} pages from the cache, ${misses} minified`);
+      pool.close();
+      console.log(`[html-min-cache] ${hits} pages from the cache, ${misses} minified (${jobs} workers)`);
     });
   };
 }
