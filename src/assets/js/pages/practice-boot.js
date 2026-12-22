@@ -8982,6 +8982,7 @@ async function bootEndless(turn) {
     try { endlessRun = await endlessLoading; } catch (err) {
       console.error(err);
       endlessLoading = null;
+      clearTimeout(slowTimer);
       hintEl.textContent = "This run did not load. Check your connection and reload the page.";
       return;
     }
@@ -9169,6 +9170,7 @@ async function bootQuiz(turn) {
     try { quizRun = await quizLoading; } catch (err) {
       console.error(err);
       quizLoading = null;
+      clearTimeout(slowTimer);
       hintEl.textContent = "This quiz did not load. Check your connection and reload the page.";
       return;
     }
@@ -10214,12 +10216,23 @@ function setTextAside() {
   state._lastTarget = null;
   stage.dataset.state = "idle";
   stage.setAttribute("data-swap", "");
+  saySlow();
   /* A press on the bar leaves the keyboard with the page, where Space
      would scroll it. */
   if (!isMobileLike() && !document.querySelector("dialog[open]") && document.activeElement === document.body) inputEl.focus({ preventScroll: true });
 }
+/* A text a few seconds late says so, in the line under it, rather than
+   leave the place blank with no word. */
+const SLOW_TEXT = "This test is slow to arrive. Wait a little, or choose another.";
+let slowTimer = 0;
+function saySlow() {
+  clearTimeout(slowTimer);
+  slowTimer = setTimeout(() => { if (stage.hasAttribute("data-swap")) hintEl.textContent = SLOW_TEXT; }, 3000);
+}
 /* The new text is up. */
 function textIsHere() {
+  clearTimeout(slowTimer);
+  if (hintEl.textContent === SLOW_TEXT) hintEl.textContent = "";
   stage.removeAttribute("data-swap");
   /* Letters pressed while nothing was there belong to no test. */
   if (inputEl.value) inputEl.value = "";
@@ -10250,6 +10263,7 @@ function holdForLeaving() {
   if (ranked || rankedParam || !engine || engine._destroyed || stage.dataset.state === "done") return;
   engine._ignoreUntil = Infinity;
   stage.setAttribute("data-swap", "");
+  saySlow();
   clearTimeout(leavingTimer);
   leavingTimer = setTimeout(stayHere, 10000);
 }
@@ -10307,6 +10321,7 @@ async function boot() {
     let target = ranked ? await ranked.nextText() : await textForTurn(turn);
     if (turn !== bootTurn && !counted) return false;
     if (target == null) {
+      clearTimeout(slowTimer);
       hintEl.textContent = state._missingText || "";
       if (puzzle && puzzle.refusal) refuseRun();
       return;
@@ -10360,6 +10375,7 @@ async function boot() {
   } catch (err) {
     if (turn !== bootTurn && !counted) return false;
     console.error(err);
+    clearTimeout(slowTimer);
     hintEl.textContent = "This test did not load. Reload the page to try again.";
   }
   return turn === bootTurn;

@@ -15,15 +15,17 @@
      - every key that met the new text is in its run.
 
    A. The bar on a computer, by mouse and by keyboard, and the sheet on a
-      phone, with the new mode's words half a second late.
+      phone, with the new mode's words half a second late; then four
+      seconds late, and never.
    B. Two choices, the second before the first one's words are here: the
       last one stays, though the first arrives later.
    C. The ways that open a page: a link (a pin and the results card's
       are the same), a menu's own, a mode of the list that has a page
       load, the random mode, Custom in a menu, Back and Forward, with the
       page or its scripts late.
-   D. After a deploy, in a browser that keeps the page left for Back, as
-      every phone and computer does and Playwright alone does not: a page
+   D. After a deploy (every part but the plain Back and Forward runs in a
+      browser that keeps the page left for Back, as every phone and
+      computer does and Playwright alone does not): a page
       of the old build, left by a link, never takes the tab back; Back
       still works; and a run left paused in a hidden tab is still there.
    E. With accounts, signed in, the account's settings not the browser's
@@ -120,11 +122,13 @@ const WATCH = () => {
 const COMPUTER = { viewport: { width: 1280, height: 900 } };
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const TIME = "/practice/?mode=time&duration=30";
-/* The gates' browser, and one that keeps a page for Back. */
+/* A browser that keeps a page for Back, as a visitor's does; and the
+   gates' usual one, which loads it again, as a browser short of memory
+   does. */
+const keeping = await chromium.launch({ ignoreDefaultArgs: ["--disable-back-forward-cache"] });
 const browser = await chromium.launch();
-const keeping = ONLY.has("D") ? await chromium.launch({ ignoreDefaultArgs: ["--disable-back-forward-cache"] }) : null;
 
-async function open(s, { device = COMPUTER, from = TIME, worker = "block", storageState, br = browser } = {}) {
+async function open(s, { device = COMPUTER, from = TIME, worker = "block", storageState, br = keeping } = {}) {
   const ctx = await br.newContext({ ...device, serviceWorkers: worker, ...(storageState ? { storageState } : {}) });
   const p = await ctx.newPage();
   const log = [];
@@ -213,6 +217,41 @@ if (ONLY.has("A")) {
     (s) => once("quote, by the keyboard", s, { go: byKeys("quote"), late: lateWords, mode: "quote", wait: 1800 }),
     (s) => once("quote, on a phone", s, { device: PHONE, go: sheet("quote"), late: lateWords, mode: "quote", wait: 1800 }),
     (s) => once("words, on a phone", s, { device: PHONE, go: sheet("words"), late: lateWords, mode: "words", wait: 1200 }),
+    async (s) => {
+      /* Four seconds late: the page says so, and the clock waits for the
+         first key on the new text. */
+      const o = await open(s);
+      const see = () => o.p.evaluate(() => ({ hint: document.getElementById("tt-hint").textContent.trim(), text: getComputedStyle(document.getElementById("tt-text")).visibility, state: document.getElementById("tt-stage").dataset.state, tall: Math.round(document.getElementById("tt-text").getBoundingClientRect().height), top: Math.round(document.getElementById("tt-bar").getBoundingClientRect().top) }));
+      const was = await see();
+      s.late = (p) => (/^\/data\/quotes/.test(p) ? 4200 : 0);
+      await bar("quote")(o.p);
+      await type(o.p, 5);
+      const early = await see();
+      await o.p.waitForTimeout(3000);
+      const slow = await see();
+      await o.p.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 }).catch(() => {});
+      const here = { ...(await see()), begun: await o.p.evaluate(() => window.__tt.startTs || window.__tt.totalKeystrokes) };
+      chk(early.text === "hidden" && early.tall === was.tall && early.top === was.top, "the old text goes and its room stays", JSON.stringify({ was, early }));
+      chk(/slow to arrive/.test(slow.hint), "a text more than three seconds late: the page says so", JSON.stringify(slow));
+      chk(here.text === "visible" && here.hint === "" && here.begun === 0, "and the text comes, the line goes, and the clock has not begun", JSON.stringify(here));
+      s.late = () => 0;
+      await o.ctx.close();
+    },
+    async (s) => {
+      const o = await open(s);
+      await o.ctx.route(/\/data\/quotes/, (r) => r.abort());
+      await bar("quote")(o.p);
+      await o.p.waitForTimeout(3600);
+      const r = await o.p.evaluate(() => document.getElementById("tt-hint").textContent.trim());
+      chk(/did not load/.test(r), "a text that cannot be fetched: the page says so and what to do", r);
+      await o.ctx.unroute(/\/data\/quotes/);
+      await bar("words")(o.p);
+      await o.p.waitForTimeout(500);
+      await type(o.p, 5);
+      const next = await o.p.evaluate(() => ({ mode: window.__tt.mode, typed: window.__tt.totalKeystrokes, hint: document.getElementById("tt-hint").textContent.trim() }));
+      chk(next.mode === "words" && next.typed === 5 && !next.hint, "and another choice starts as ever", JSON.stringify(next));
+      await o.ctx.close();
+    },
     (s) => once("pi, in the bar", s, { go: bar("pi"), late: lateScripts, url: /mode=pi/, words: false }),
   ]);
 }
@@ -253,8 +292,8 @@ if (ONLY.has("C")) {
     (s) => once("Custom in a menu, 40 words", s, { go: link("/practice/?mode=words&custom=words&length=40"), pages: 1, mode: "words", url: /words=40/, keys: 24, wait: 1500 }),
     (s) => once("Custom written by hand, 1m30s", s, { go: link("/practice/?mode=time&custom=duration&length=1m30s"), pages: 1, mode: "time", url: /duration=90/, keys: 24, wait: 1500 }),
     (s) => once("Custom in a menu, 0", s, { go: link("/practice/?mode=time&custom=duration&length=0"), pages: 1, mode: "zen", url: /mode=zen/, keys: 24, wait: 1500 }),
-    (s) => once("Back", s, { before: (p) => ready(p, s, W), go: (p) => p.goBack({ waitUntil: "commit" }), late: lateScripts, pages: 1, mode: "time", wait: 1800 }),
-    (s) => once("Forward", s, { before: async (p) => { await ready(p, s, W); await p.goBack({ waitUntil: "load" }); await p.waitForTimeout(600); }, go: (p) => p.goForward({ waitUntil: "commit" }), late: lateScripts, pages: 1, mode: "words", wait: 1800 }),
+    (s) => once("Back", s, { br: browser, before: (p) => ready(p, s, W), go: (p) => p.goBack({ waitUntil: "commit" }), late: lateScripts, pages: 1, mode: "time", wait: 1800 }),
+    (s) => once("Forward", s, { br: browser, before: async (p) => { await ready(p, s, W); await p.goBack({ waitUntil: "load" }); await p.waitForTimeout(600); }, go: (p) => p.goForward({ waitUntil: "commit" }), late: lateScripts, pages: 1, mode: "words", wait: 1800 }),
     async (s) => {
       /* A link that leads nowhere gives the test back. */
       const o = await open(s);
@@ -279,7 +318,7 @@ if (ONLY.has("D")) {
   console.log("\nD. just after a deploy, a page of the old build open");
   const deployed = async (s, device) => {
     s.build = BUILD;
-    const o = await open(s, { device, worker: "allow", br: keeping });
+    const o = await open(s, { device, worker: "allow" });
     await o.p.evaluate(() => navigator.serviceWorker.ready);
     await o.p.waitForTimeout(800);
     await o.p.reload({ waitUntil: "load" });
@@ -411,6 +450,6 @@ if (ONLY.has("E") && ACCOUNTS) {
 }
 
 await browser.close();
-if (keeping) await keeping.close();
+await keeping.close();
 console.log(`\nmode-switch: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
