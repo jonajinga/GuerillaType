@@ -266,6 +266,10 @@ const DESCRIBE = {
   "PUT /live/replay-switch": "Turns that on or off.",
   "GET /live/names-switch": "Whether the codename shows on others' result cards.",
   "PUT /live/names-switch": "Turns that on or off.",
+  "GET /live/visitors-switch": "Whether visitors may race the account's posted runs.",
+  "PUT /live/visitors-switch": "Turns that on or off.",
+  "POST /live/guest-race": "A race against recordings for someone who is not signed in. Keeps a day's count and nothing else.",
+  "POST /live/guest-race/run": "Replays that race's run and answers its place.",
   "GET /live/open-switch": "Whether the account's races are open by default.",
   "PUT /live/open-switch": "Turns that on or off.",
 

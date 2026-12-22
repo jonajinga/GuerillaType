@@ -143,6 +143,11 @@ function latinNames() {
   return latin;
 }
 
+/* Words for a people, or for a person's body, that are hurtful and still
+   stand in the common names of animals and plants (found December 22, 2026,
+   when the Dutch lists were read whole). An entry with one is left out in
+   every language. The scientific names are fixed by a code and stay. */
+export const HURTFUL = /kaffer|kafir(?!i)|(?<![\p{L}])caf(?:re|fre)s?(?![\p{L}])|кафрск|hott?entot|hotentot|готтентот|(?<!stej|[cs]e)neger|joo?denvis|judenfisch|jewfish|eskimo|esquimau|esquim[oó](?![\p{L}])|gyps(?:y|ies)|zigeuner|(?<![\p{L}])gitan[oa](?![\p{L}])|(?<![\p{L}])mohren(?!heim)|moriaan|mulat[oa]s?(?![\p{L}])|mulâtre|squaw|harelip|bec-de-lièvre|kannib|mental(?:e|er)? retard/iu;
 /* One label, cleaned, or the reason it is dropped. */
 export function clean(label, lang, item, theme) {
   if (!label) return { why: "no label" };
@@ -155,6 +160,7 @@ export function clean(label, lang, item, theme) {
   /* The theme's own rule for what belongs in it, by the English name. */
   const inEnglish = item.labels.en || item.labels.mul || "";
   if (inEnglish && ((theme.keep && !theme.keep.test(inEnglish)) || [theme.drop].flat().some((d) => d && d.test(inEnglish)))) return { why: "not of the theme" };
+  if (HURTFUL.test(s)) return { why: "a hurtful word" };
   /* An acronym alone ("MORB") is a code to a reader, not a name. */
   if (theme.terms && /^[\p{Lu}-]{2,}$/u.test(s)) return { why: "an acronym alone" };
   const marks = theme.marks || "";

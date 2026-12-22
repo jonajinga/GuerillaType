@@ -16,6 +16,9 @@
                                                          then writes each batch's record
      node scripts/import-long-facts.mjs --evidence       write each batch's record from pages
                                                          already fetched
+     npm run long-facts -- --compare=<batch>             for each fact, the numbers its article does
+                                                         not have, and what the article says
+                                                         nearest to it (needs the fetched pages)
      npm run long-facts -- --sample=<batch>              print 20 facts for the owner's read
 
    The fetched pages are the gate's evidence (scripts/check-long-facts.mjs
@@ -26,7 +29,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { EVIDENCE_DIR, evidenceFile, batchEvidence } from "./lib/long-facts-rules.mjs";
+import { EVIDENCE_DIR, evidenceFile, batchEvidence, numbers, numberSpans, numberFound, words } from "./lib/long-facts-rules.mjs";
 import { typesetProse } from "./lib/typeset.mjs";
 import { SHORTS, longShard } from "../src/assets/js/shorts/data.js";
 
@@ -154,6 +157,24 @@ export function sample(name, n = 20) {
   return pool.slice(0, n);
 }
 
+/* What the article says of a fact, for the reading that comes before the
+   owner's (the plan, "The comparison"): the fact's numbers the article
+   does not have, and the four sentences of the article that share most
+   with it, a word counting for more the rarer it is there. A number the
+   article lacks may be right; one it gives differently is a dispute. It
+   judges nothing: a person reads the two side by side. */
+export function compareWithArticle(f, article) {
+  const have = numbers(article, { keepOne: true });
+  const missing = numberSpans(f.text).filter((n) => !numberFound(n, have)).map((n) => n.text);
+  const mine = new Set(words(f.text).filter((w) => w.length > 3));
+  const said = article.split(/(?<=[.!?])\s+(?=[A-Z])/).filter((s) => s.length > 40 && s.length < 700 && !/"wt"|\{\{/.test(s))
+    .map((s) => ({ s, shared: [...new Set(words(s))].filter((w) => mine.has(w)) }));
+  const seen = {};
+  for (const x of said) for (const w of x.shared) seen[w] = (seen[w] || 0) + 1;
+  const score = (x) => x.shared.reduce((n, w) => n + 1 / Math.sqrt(seen[w]), 0) * (/\d/.test(x.s) ? 1.3 : 1);
+  return { missing, near: said.sort((a, b) => score(b) - score(a)).slice(0, 4).map((x) => x.s.replace(/\s+/g, " ").slice(0, 330)) };
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const arg = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || "").slice(k.length + 3);
   const want = arg("sample");
@@ -166,6 +187,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     });
     console.log(`Write the verdict on each in ${NOTES_DIR}/${want}.md, then "Signed off: <date>" and "Faults in the sample of 20: <n>".`);
     process.exit(0);
+  }
+  const against = arg("compare");
+  if (against) {
+    if (!batchNames().includes(against)) { console.error(`no batch "${against}" in ${BATCH_DIR}/`); process.exit(1); }
+    for (const f of readBatch(against)) {
+      const p = cacheFile(against, f.id, "article");
+      if (!fs.existsSync(p)) { console.error(`${f.id}: its article is not fetched (--fetch)`); process.exitCode = 1; continue; }
+      const c = compareWithArticle(f, fs.readFileSync(p, "utf8"));
+      console.log(`${f.id}, against "${f.article.title}"\n  ${f.text}\n  Not in the article: ${c.missing.join("; ") || "nothing"}\n${c.near.map((s) => `    ${s}`).join("\n")}\n`);
+    }
+    process.exit(process.exitCode || 0);
   }
   if (process.argv.includes("--fetch")) {
     for (const name of batchNames()) {
