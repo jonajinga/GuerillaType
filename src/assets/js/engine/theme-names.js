@@ -9,7 +9,7 @@ export const THEMES = {
   "planets-moons": ["Planets and moons","science","en ar nl fr de id it pl pt ru es tr"],
   "dog-breeds": ["Dog breeds","nature","en nl fr de id it pl pt ru es tr"],
   "cat-breeds": ["Cat breeds","nature","en nl fr id"],
-  "birds-of-prey": ["Birds of prey","nature","en ar nl fr de id pl pt ru es"],
+  "birds-of-prey": ["Birds of prey","nature","en ar nl fr de id pl pt ru es sci"],
   "instruments": ["Musical instruments","culture","en ar nl fr de id it pl pt ru es tr"],
   "programming-languages": ["Programming languages","culture","en ar nl fr de id it pl pt es tr"],
   "gods": ["Gods of Greece and Rome","culture","en ar nl fr de id it pl pt ru es tr"],

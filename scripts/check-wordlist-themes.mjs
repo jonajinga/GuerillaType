@@ -39,7 +39,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
-const { build, itemsHash, loadSnapshot, floorOf, entries, HOLD } = await import("./wordlists/build-themes.mjs");
+const { build, withItis, itemsHash, loadSnapshot, floorOf, entries, HOLD } = await import("./wordlists/build-themes.mjs");
 const { THEMES, SYMBOLS, FAMILIES, SCIENTIFIC, MIN } = await import("./wordlists/themes.mjs");
 const { ALL_LISTS, LIST_PAGES } = await import("../lib/wordlist-registry.js");
 const { themedList } = await import("../src/assets/js/engine/themed-lists.js");
@@ -134,7 +134,7 @@ for (const c of catalog) {
     if (words.some((w) => !/^\p{Lu}\p{Ll}+ \p{Ll}[\p{Ll}-]+$/u.test(w))) bad.push("an entry that is not a genus and a species");
     if (words.length < MIN || words.length > SCIENTIFIC.max) bad.push(`${words.length} entries`);
   } else if (t) {
-    const snap = loadSnapshot(t.slug);
+    const snap = withItis(t, loadSnapshot(t.slug));
     /* By item, not by name: French "alto" is the viola, which stays,
        though the voice of that name is held. */
     const heldIds = new Set((HOLD[t.slug] || []).filter((h) => !h.lang || h.lang === c.lang).map((h) => h.id));
