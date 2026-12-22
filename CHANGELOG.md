@@ -26,7 +26,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The ids inside the drawings of the coin, the logbook and the medal were numbered across the whole build, so one new page changed the ids, and so the cached copy, of every page drawn after it. They now come from the page's own address (lib/drawing-ids.js).
 - Measured alone on a machine of four processors, as Pages builds it: with nothing cached, 412 seconds before and 199 after; with every page cached, 125. The most memory held is the same, 6.5 GB. All 17,496 files of the two builds are equal once the version stamp, the build's dates and the drawings' ids are set aside.
 - What is left is mostly the pages' own drawing, about a minute and a half; finding the dialogue takes 35 seconds here (98 on a slower machine) and is left as it is.
-- check-minify holds the workers to the plugin's own answer, a dead worker's page to being minified, and the ids to their rules. No What's new entry: a visitor sees nothing new.
+- check-minify holds the workers to the plugin's own answer, a dead worker's page to being minified, and the ids to their rules.
+- check-info-sheets knew an article only by the guide's table of old addresses, so with accounts it called /race/'s link to the newer Live duels article dead. It now takes an article's own heading in the built guide too, and holds that an address the guide lacks still names nothing. release-check runs it in both builds.
+- No What's new entry: a visitor sees nothing new.
 
 ## Release 610: The Test sheet lines up again (2026-12-22)
 
