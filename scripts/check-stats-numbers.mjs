@@ -735,6 +735,7 @@ console.log("\n## K. Games: each game and mode, from gameStats");
 {
   const at = "2026-11-02T10:00:00.000Z";
   const byMode = {
+    "stars-classic": { highScore: 610, bestStreak: 4, rounds: 2, totalCaught: 20, bestCount: 12, lastPlayedAt: at, bestAcc: 91 },
     "catch-classic": { highScore: 4210, bestStreak: 18, rounds: 7, totalCaught: 160, bestCount: 41, lastPlayedAt: at, bestAcc: 96.4 },
     "race-medium": { highScore: 72, rounds: 3, wins: 2, bestCount: 30, lastPlayedAt: at, bestAcc: 98.04 },
     "race-pro": { highScore: 0, rounds: 1, wins: 0, bestCount: 12, lastPlayedAt: at, bestAcc: 91 },
@@ -756,11 +757,11 @@ console.log("\n## K. Games: each game and mode, from gameStats");
   const g = (id) => v.games.find((x) => x.id === id) || { cols: [], rows: [] };
   /* Since release 242 a retired game's rounds are listed last, under
      Retired, so the table adds up to the Games row. */
-  chk(v.games.map((x) => x.id).join() === "catch,race,boss,retired", "the games played are shown, in the games' order, then Retired; Punctuation Storm, never played, is not", v.games.map((x) => x.id).join());
+  chk(v.games.map((x) => x.id).join() === "catch,race,boss,stars,retired", "the games played are shown, in the games' order, then Retired; Punctuation Storm, never played, is not", v.games.map((x) => x.id).join());
   chk(g("retired").title === "Retired" && g("retired").href === null && JSON.stringify(g("retired").rows.map((r) => r.slice(0, 4))) === JSON.stringify([["hangman", "Hangman", "999", "4"]]), "Hangman, retired, is listed under Retired with its rounds, and links nowhere", JSON.stringify(g("retired")));
   chk(g("catch").title === "Catch the Word" && g("catch").href === "/practice/game/", "each game is named and links to it", JSON.stringify(g("catch")));
-  chk(g("catch").cols.join("|") === "Mode|Best score|Rounds|Last played" && g("race").cols.join("|") === "Mode|Best score|Rounds|Wins|Last played", "Wins is a column only in the games that can be won", g("catch").cols.join("|") + " / " + g("race").cols.join("|"));
-  chk(JSON.stringify(g("catch").rows) === JSON.stringify([["catch-classic", "Classic", "4,210", "7", day]]), "Catch the Word's Classic: the profile's numbers, and no row for a mode never played", JSON.stringify(g("catch").rows));
+  chk(g("stars").cols.join("|") === "Mode|Best score|Rounds|Last played" && g("catch").cols.join("|") === "Mode|Best score|Rounds|Wins|Last played" && g("race").cols.join("|") === "Mode|Best score|Rounds|Wins|Last played", "Wins is a column only in the games that can be won", g("catch").cols.join("|") + " / " + g("race").cols.join("|"));
+  chk(JSON.stringify(g("catch").rows) === JSON.stringify([["catch-classic", "Classic, endless", "4,210", "7", "0", day]]), "Catch the Word's endless Classic: the profile's numbers, and no row for a mode never played", JSON.stringify(g("catch").rows));
   chk(JSON.stringify(g("race").rows) === JSON.stringify([["race-medium", "Ghost at 60 wpm", "72.00 wpm", "3", "2", day], ["race-pro", "Ghost at 100 wpm", "None yet", "1", "0", day]]), "Typing Race: a best speed in wpm, and None yet with no win", JSON.stringify(g("race").rows));
   chk(JSON.stringify(g("boss").rows) === JSON.stringify([["boss-hard", "Hard", "3,120", "2", "1", day]]), "Boss Battle: its score, rounds and wins", JSON.stringify(g("boss").rows));
   const i = v.order.indexOf("games");

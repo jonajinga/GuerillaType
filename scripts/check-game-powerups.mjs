@@ -67,7 +67,7 @@ async function untilPower(p, kind, ms = 40000) {
 const consts = { EVERY: 8, FREEZE_MS: 5000, CLEAR_PAYOUT: 0.5 };
 {
   console.log("\nA and B. freeze, then clear (Classic)");
-  const { ctx, p, errors } = await open("classic");
+  const { ctx, p, errors } = await open("classic-endless");
   const pc = await p.evaluate(() => window.__ttGame.consts.POWER);
   chk(pc && pc.EVERY === consts.EVERY && pc.FREEZE_MS === consts.FREEZE_MS && pc.CYCLE.join() === "freeze,clear" && pc.MODES.join() === "classic,sprint", "the rule as the page states it: every 8 catches, freeze then clear, in Classic and Sprint", JSON.stringify(pc));
   const s0 = await untilPower(p, "freeze");
@@ -134,7 +134,7 @@ const consts = { EVERY: 8, FREEZE_MS: 5000, CLEAR_PAYOUT: 0.5 };
 
 {
   console.log("\nD. Defuse has none");
-  const { ctx, p } = await open("defuse");
+  const { ctx, p } = await open("defuse-endless");
   let seen = false;
   const t0 = Date.now();
   while (Date.now() - t0 < 25000) {
@@ -151,7 +151,7 @@ const consts = { EVERY: 8, FREEZE_MS: 5000, CLEAR_PAYOUT: 0.5 };
 
 for (const scheme of ["light", "dark"]) {
   console.log(`\nE. the box, ${scheme}`);
-  const { ctx, p } = await open("classic", scheme);
+  const { ctx, p } = await open("classic-endless", scheme);
   const s0 = await untilPower(p, "freeze");
   const e = s0 && await p.evaluate(() => {
     const el = document.querySelector(".gx-fall--power");

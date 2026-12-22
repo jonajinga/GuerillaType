@@ -225,7 +225,7 @@
     "alignment": "node scripts/check-alignment.mjs",
     "punctuation-storm": "node scripts/check-punctuation-storm.mjs",
     "star-shooter": "node scripts/check-star-shooter.mjs",
-    "skyline-guard": "node scripts/check-skyline-guard.mjs",
+    "guard": "node scripts/check-guard.mjs",
     "typing-golf": "node scripts/check-typing-golf.mjs",
     "ciphers": "node scripts/check-ciphers.mjs",
     "fireworks": "node scripts/check-fireworks.mjs",

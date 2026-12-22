@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): Catch the Word gains Guard, and a pace (2026-12-22)
+
+- plans/games.md, G7. The rules of Catch the Word are now games/catch-rules.js, one round for its seven forms, with no page in it, so the balance gate and check-guard play what the page plays. games/catch.js draws it.
+- Guard is Skyline Guard's whole game as a fourth mode, over six towers, not the five of the plan, so that every old best can still be reached (the reason is in the plan). It is drawn as Catch the Word is, with no canvas and no launcher. The keys, boards and achievements are the ones it had (skyline-sprint for 2 minutes, skyline-classic for Endless), and a day's rounds are still counted in g_skyline, so a mission begun on the old page is finished here.
+- /practice/skyline-guard/ and its guide article redirect for good. There are nine games, and check-guard has a check for each thing carried over: the address, the bests, the boards, the achievements, and the missions.
+- Classic and Defuse take a pace and last 90 seconds, on keys and boards of their own (catch-classic-90, catch-defuse-90). As they were, they are Endless, on the keys they had (catch-classic, catch-defuse). The balance gate plays both at four paces, Classic with a phone's room too.
+- Sprint brings the next word when one is caught, no sooner than a quarter of a second after the last. It scored the same at 40, 70 and 110 wpm, since words came on the clock; the scripted typist now scores 1,904, 3,109 and 3,904. It keeps its key and its board, so scores there will run higher than they did.
+- Which length opens is asked of each mode by itself: a person with a best in Guard's Endless and none in Classic finds Guard on Endless and Classic on 90 seconds. A length chosen by hand holds for the whole game, as before.
+- Every way to catch asks for the four modes, and Every mode of every game counts a mode of two lengths once. Whoever has earned either keeps it. The six achievements of Skyline Guard are listed under Catch the Word.
+
 ## Release (to be numbered): Punctuation Storm, a fair first minute (2026-12-22)
 
 - plans/games.md, G6. The storm asked a 40 wpm typist for 5.4 keys a second from its first second, and they were out in 16 to 19. Its rules are now games/storm-rules.js: one short fragment at a time for 20 seconds, its hardest key shown beside it with the hand that reaches it, then more and faster by the round's pace.

@@ -36,7 +36,7 @@ const DEFAULT_PREFERENCES = {
   // A profile made before this keeps the value it has stored.
   showVirtualKeyboard: false, keyboardFingerColors: true,
   haptics: false,       // a buzz on a mistake, where the phone supports it (decision 38)
-  gameLength: {},       // "90" or "endless", by game, where a game has both (games/shell.js); empty until chosen
+  gameLength: {},       // "timed" or "endless", by game, where a game has both (games/shell.js); empty until chosen
   gamePace: {},         // the pace chosen in each game's mode, by the mode's key; empty, near your own speed (games/pace.js)
   gameSounds: true, gameSoundVolume: 0.3,   // the games' own sounds, on at a low volume (games/sounds.js; the owner, December 22, 2026)
   soundRelease: true,   // with the key sound Your keyboard: the quieter sound as a key comes up (release K4)

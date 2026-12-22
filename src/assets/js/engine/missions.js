@@ -96,11 +96,19 @@ export const GAMES = Object.freeze({
   storm: { name: "Punctuation Storm", href: "/practice/storm/" },
   stars: { name: "Star Shooter", href: "/practice/star-shooter/" },
   golf: { name: "Typing Golf", href: "/practice/typing-golf/" },
-  skyline: { name: "Skyline Guard", href: "/practice/skyline-guard/" },
   ciphers: { name: "Ciphers", href: "/practice/ciphers/" },
   fireworks: { name: "Fireworks", href: "/practice/fireworks/" },
   fire: { name: "Keep the Fire", href: "/practice/keep-the-fire/" },
+  /* Guard, a mode of Catch the Word, was a game of its own, Skyline
+     Guard, until December 22, 2026. Its rounds keep the field they always
+     had, so a mission begun there is finished here. `of`: a round of it
+     is a round of that game too, and it is no game of its own. */
+  skyline: { name: "Guard in Catch the Word", href: "/practice/game/?mode=guard", of: "catch" },
 });
+/* The games alone, for a mission of different games. */
+export const GAME_KINDS = Object.freeze(Object.keys(GAMES).filter((g) => !GAMES[g].of));
+const kindOfGame = (g) => (GAMES[g] || {}).of || g;
+const roundsOf = (b, game) => Object.keys(b.perGame).reduce((n, g) => n + (g === game || (GAMES[g] || {}).of === game ? b.perGame[g] : 0), 0);
 export const gameField = (id) => `g_${id}`;
 export const GAME_FIELDS = Object.freeze(Object.keys(GAMES).map(gameField));
 /* The accuracy a run needs for `lastacc` when last week has fewer than
@@ -291,7 +299,7 @@ export const POOLS = {
     [T("days", 120), T("minutes", 2400), T("campaigns", 6)],
     /* From 2027 (ERAS). */
     [T("days", 150), T("pb", 20), T("campaigns", 4)],
-    [T("gameKinds", Object.keys(GAMES).length), T("minutes", 2100), T("dailies", 50)],
+    [T("gameKinds", GAME_KINDS.length), T("minutes", 2100), T("dailies", 50)],
     [T("dailies", 100), T("games", 200)],
     [T("days", 100), T("campaigns", 8), T("words", 150000)],
     [T("pb", 30), T("runs", 1200), T("days", 120)],
@@ -541,7 +549,7 @@ export function taskLong(task) {
     case "dict": return `Type ${n === 1 ? "a dictation" : `${num(n)} dictations`}`;
     case "code": return `Finish ${n === 1 ? "a timed or word test" : `${num(n)} timed or word tests`} on a code word list`;
     case "game": return `Play ${n === 1 ? "a round" : `${num(n)} rounds`} of ${(GAMES[task.game] || { name: "a game" }).name}`;
-    case "gameKinds": return n >= Object.keys(GAMES).length ? `Play all ${num(n)} games` : `Play ${num(n)} different games`;
+    case "gameKinds": return n >= GAME_KINDS.length ? `Play all ${num(n)} games` : `Play ${num(n)} different games`;
     case "weak": return `Practice your weak keys ${n === 1 ? "once" : n === 2 ? "twice" : `${num(n)} times`}`;
     case "lastacc": return `Finish ${n === 1 ? "a run" : `${num(n)} runs`} at last week's accuracy or better`;
     case "pb": return n === 1 ? "Set a personal best" : `Set ${num(n)} personal bests`;
@@ -587,7 +595,7 @@ export function taskText(task) {
     case "dict": return n === 1 ? "Type a dictation" : `Type ${fig(n)} dictations`;
     case "code": return `Finish ${fig(n)} code ${plural(n, "test", "tests")}`;
     case "game": return `${(GAMES[task.game] || { name: "A game" }).name}, ${fig(n)} ${plural(n, "round", "rounds")}`;
-    case "gameKinds": return n >= Object.keys(GAMES).length ? `Play all ${fig(n)} games` : `Play ${fig(n)} games`;
+    case "gameKinds": return n >= GAME_KINDS.length ? `Play all ${fig(n)} games` : `Play ${fig(n)} games`;
     case "weak": return `Weak keys, ${n === 1 ? "once" : n === 2 ? "twice" : `${fig(n)} times`}`;
     case "lastacc": return `Last week's accuracy, ${fig(n)} ${plural(n, "run", "runs")}`;
     case "pb": return n === 1 ? "Set a personal best" : `Set ${fig(n)} personal bests`;
@@ -876,10 +884,10 @@ function countTask(task, period, idx, now) {
     case "campaigns": return { count: campaignsIn(idx, period.from, period.to, now) };
     case "dict": return { count: runsIn().filter((s) => s.dict).length };
     case "code": return { count: runsIn().filter((s) => (s.mode === "time" || s.mode === "words") && s.lang.startsWith("code-")).length };
-    case "game": return { count: sum((b) => b.perGame[task.game] || 0) };
+    case "game": return { count: sum((b) => roundsOf(b, task.game)) };
     case "gameKinds": {
       const games = new Set();
-      for (const d of days) for (const g of Object.keys((idx.days.get(d) || { perGame: {} }).perGame)) games.add(g);
+      for (const d of days) for (const g of Object.keys((idx.days.get(d) || { perGame: {} }).perGame)) games.add(kindOfGame(g));
       return { count: games.size, games: [...games] };
     }
     /* Each run that set a best (the day's `pbs`, release 243), so three
@@ -1149,7 +1157,7 @@ export function missionSnap(profile, now = new Date(), { accounts = false } = {}
   const list = KINDS.map((k) => {
     const m = progressOf(missionOf(per[k], accounts, idx), idx, now);
     const played = new Set();
-    for (const d of daysFrom(m.from, m.to < today ? m.to : today)) for (const g of Object.keys((idx.days.get(d) || { perGame: {} }).perGame)) played.add(g);
+    for (const d of daysFrom(m.from, m.to < today ? m.to : today)) for (const g of Object.keys((idx.days.get(d) || { perGame: {} }).perGame)) played.add(kindOfGame(g));
     return {
       id: m.id, kind: k, done: m.done, played: [...played],
       tasks: m.tasks.map((t) => ({ t: t.t, mode: t.mode, game: t.game, acc: t.acc, n: t.n, count: t.count, met: t.met, text: t.text, progress: t.progress })),
@@ -1193,7 +1201,7 @@ function finishOf(task, left, played) {
   if (task.acc && (task.t === "acc" || (task.t === "mode" && task.mode === "quote"))) return { text: `Type a quote at ${task.acc}% accuracy`, href: "/practice/?mode=quote" };
   if (task.t === "game" && GAMES[task.game]) return { text: `Play ${GAMES[task.game].name}`, href: GAMES[task.game].href };
   if (task.t === "games" || task.t === "gameKinds") {
-    const next = Object.keys(GAMES).find((g) => !played.includes(g));
+    const next = GAME_KINDS.find((g) => !played.includes(g));
     return next ? { text: `Play ${GAMES[next].name}`, href: GAMES[next].href } : null;
   }
   return null;

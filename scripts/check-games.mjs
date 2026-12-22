@@ -88,7 +88,7 @@ let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`); ok ? pass++ : fail++; };
 
 const ALL_GAMES = [
-  { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse"]] },
+  { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic-90"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse-90"], ["guard", "skyline-sprint"], ["classic-endless", "catch-classic"], ["defuse-endless", "catch-defuse"], ["guard-endless", "skyline-classic"]] },
   { id: "race", url: "/practice/race/", modes: [["easy", "race-easy"], ["medium", "race-medium"], ["hard", "race-hard"], ["pro", "race-pro"], ["best", "race-best"]] },
   { id: "boss", url: "/practice/boss/", modes: [["normal", "boss-normal"], ["hard", "boss-hard"]] },
   { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm-mixed-90"], ["prose", "storm-prose-90"], ["code", "storm-code-90"], ["numbers", "storm-numbers"], ["mixed-endless", "storm"]], rate: 8 },
@@ -98,10 +98,6 @@ const ALL_GAMES = [
      longer than the other games' rounds, so it is ended from the pause
      menu too. */
   { id: "golf", url: "/practice/typing-golf/", modes: [["short", "golf-short"], ["long", "golf-long"], ["daily", "golf-daily"]], quit: true },
-  /* Release 127; its own gate is check-skyline-guard.mjs. Classic ends
-     when six words have landed, and Sprint lasts two minutes, so game
-     time runs faster here. */
-  { id: "skyline", url: "/practice/skyline-guard/", modes: [["classic", "skyline-classic"], ["sprint", "skyline-sprint"]], rate: 8 },
   /* Ciphers (plans/guerrilla-theme.md, item 9); its own gate is
      check-ciphers.mjs. Five dispatches take a while, so Classic is ended
      from the pause menu too; Daily is one dispatch. */
@@ -120,7 +116,7 @@ const VIEWS = [
 ];
 
 const browser = await chromium.launch();
-/* A stand-in for the account service's /totals/run, as in check-skyline-
+/* A stand-in for the account service's /totals/run, as in check-
    guard. With accounts, a finished round posts its anonymous totals there
    (engine/site-totals.js); this gate starts no service, and Chromium
    reports a refused connection in the console. The one address is answered
@@ -159,11 +155,6 @@ function nextText(s) {
     if (s.target) { const r = s.rocks.find((x) => x.text === s.target); return r ? r.text.slice(s.buffer.length) : ""; }
     const r = s.rocks.slice().sort((a, b) => b.p - a.p)[0];
     return r ? r.text : "";
-  }
-  if (s.game === "skyline") {
-    if (s.target) { const w = s.words.find((x) => x.text === s.target); return w ? w.text.slice(s.buffer.length) : ""; }
-    const w = s.words.slice().sort((a, b) => b.p - a.p)[0];
-    return w ? w.text : "";
   }
   /* Ciphers: the keys left in the dispatch, hidden letters too. */
   if (s.game === "ciphers") return s.between ? "" : s.rest.slice(0, 12);
@@ -704,7 +695,7 @@ if (!ONLY.length) {
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
   const GAMES = (await import("../src/_data/games.js")).default;
-  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire" && j.sprint === "Best 1,234" && j.race === "Best 64.00 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. every game, in the games' own order; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,ciphers,fireworks,fire" && j.sprint === "Best 1,234" && j.race === "Best 64.00 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. every game, in the games' own order; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
   chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
   chk(j.feature === 0 && j.tiles === GAMES.length && new Set(j.heights).size === 1 && j.tops.catch === "Your best: 1,234 points" && j.tops.race === "Your best: 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
     "J. every game a tile of one size, none large, with its best from any mode, or nothing while unplayed", JSON.stringify({ feature: j.feature, tiles: j.tiles, heights: j.heights, tops: j.tops }));
@@ -719,7 +710,7 @@ if (!ONLY.length) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "ciphers", "fireworks", "keep-the-fire"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
   await p.goto(B + GUIDE_ALL + "#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { top: Math.round(r.top) }; });

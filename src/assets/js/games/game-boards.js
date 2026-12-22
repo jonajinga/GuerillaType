@@ -66,16 +66,19 @@ export const GAME_BOARDS = Object.freeze({
   "race-medium": { game: "race", mode: "medium", check: "race", windows: WEEK, ghost: 60, speed: true },
   "race-hard": { game: "race", mode: "hard", check: "race", windows: WEEK, ghost: 80, speed: true },
   "race-pro": { game: "race", mode: "pro", check: "race", windows: WEEK, ghost: 100, speed: true },
-  "catch-classic": { game: "catch", mode: "classic", check: "bounds", windows: WEEK, perKey: 60 },
+  "catch-classic-90": { game: "catch", mode: "classic", check: "bounds", windows: WEEK, perKey: 60, paced: true, timed: 90000 },
   "catch-sprint": { game: "catch", mode: "sprint", check: "bounds", windows: WEEK, perKey: 60, timed: 60000 },
-  "catch-defuse": { game: "catch", mode: "defuse", check: "bounds", windows: WEEK, perKey: 45 },
+  "catch-defuse-90": { game: "catch", mode: "defuse", check: "bounds", windows: WEEK, perKey: 45, paced: true, timed: 90000 },
+  /* Guard, which was Skyline Guard: the same rounds on the same boards. */
+  "skyline-sprint": { game: "catch", mode: "guard", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
+  "catch-classic": { game: "catch", mode: "classic-endless", check: "bounds", windows: WEEK, perKey: 60 },
+  "catch-defuse": { game: "catch", mode: "defuse-endless", check: "bounds", windows: WEEK, perKey: 45 },
+  "skyline-classic": { game: "catch", mode: "guard-endless", check: "bounds", windows: WEEK, perKey: 31 },
   "stars-classic": { game: "stars", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
   "stars-sprint": { game: "stars", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 60000 },
   /* Closed: Survival gave way to Keep the Fire. No round starts on this
      board now; the scores on it stay, and can be read, of all time. */
   "stars-survival": { game: "stars", mode: "survival", check: "bounds", windows: ["all"], perKey: 31, closed: true },
-  "skyline-classic": { game: "skyline", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
-  "skyline-sprint": { game: "skyline", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
   "boss-normal": { game: "boss", mode: "normal", check: "bounds", windows: WEEK, perKey: 20, bonus: 3300, max: 5820 },
   "boss-hard": { game: "boss", mode: "hard", check: "bounds", windows: WEEK, perKey: 20, bonus: 3300, max: 5820 },
   /* The endless storms keep the boards they always had; the storms of 90
