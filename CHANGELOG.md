@@ -632,6 +632,12 @@ G9 of plans/games.md.
 - A signed-out browser's day of joins is counted by network (`clientKey`), as every other limit is.
 - The privacy page and the guide's live duels article said a day and 30 days; both are kept. Comments that still said 30 days, a daily limit, or 10 and 25 words are put right, and the three settings that limit nothing are marked unused.
 
+## Release TBA (room-away): the room stays away everywhere (2026-12-22)
+
+- Number 2 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Trades half came with release 612b; this is the rest, on the same switch (ROOM_SHOWN, util/quarters-switch.js).
+- A public page carries no room, pet or room switch, whatever was stored before. The switch a person chose stays in their own profile.
+- The Pay book says "A purchase", "A sale back" and "an item" for the room's old lines, among the Shop's own, with no drawing and no link. The inbox names no room thing. The Shop's help no longer speaks of kinds and styles.
+
 ## Release 612b: the purse's first import and its earnings are checked (2026-12-22)
 
 - engine/trading-post.js importPlan keeps a purchase only while the credits pay for it, in the order bought, gear and room things alike; coins for testing count as credits. No credit is older than the site's first release (IMPORT_FROM).

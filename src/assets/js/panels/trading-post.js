@@ -38,8 +38,8 @@ import { isKeyboardId, sheetPic, fillKeyboards } from "../keyboards/draw.js";
 /* site.quarters.shown (put away on December 20, 2026): the room's drawings
    are loaded only while the room is shown. With it off, every listing,
    offer and held thing that is a room thing or pet ("q:") is left out of
-   what this page shows, counts and offers; the account service still
-   holds them, and nothing is deleted or withdrawn. */
+   what this page shows, counts and offers. The account service leaves
+   them out too, and counts none toward the ten listings. */
 const QUARTERS = quartersShown();
 const infoOfKey = (k) => room.mod.infoOfKey(k);
 const drawEntry = (e, n) => room.mod.drawEntry(e, n);
@@ -49,8 +49,7 @@ const isRoomRow = (x) => isQuartersId(x.item) || isRoomTerms(x.want) || isRoomTe
 const withoutRoom = (v) => {
   if (QUARTERS || !v) return v;
   const keep = (l) => (Array.isArray(l) ? l.filter((x) => !isRoomRow(x)) : l);
-  const mine = keep(v.mine);
-  return { ...v, listings: keep(v.listings), mine, offersToMe: keep(v.offersToMe), myOffers: keep(v.myOffers), things: [], hiddenMine: (v.mine || []).length - (mine || []).length };
+  return { ...v, listings: keep(v.listings), mine: keep(v.mine), offersToMe: keep(v.offersToMe), myOffers: keep(v.myOffers), things: [] };
 };
 
 let api = null;
@@ -236,7 +235,7 @@ function start(root, opts, scope) {
       }));
     }
     fillQ(mineRows);
-    $("#trading-new-open").disabled = ((box.mine || []).length + (box.hiddenMine || 0)) >= LISTING_CAP;
+    $("#trading-new-open").disabled = (box.mine || []).length >= LISTING_CAP;
 
     /* Your offers. */
     const outRows = q("[data-trading-out-rows]");
@@ -484,7 +483,7 @@ function start(root, opts, scope) {
   const pickWant = kindSwitch(newForm, "want-kind");
   function showNew(preselect) {
     if (!box) return;
-    if (((box.mine || []).length + (box.hiddenMine || 0)) >= LISTING_CAP) { say(`You have ${LISTING_CAP} listings open, the most at once. Withdraw one to list another.`); return; }
+    if ((box.mine || []).length >= LISTING_CAP) { say(`You have ${LISTING_CAP} listings open, the most at once. Withdraw one to list another.`); return; }
     const sel = $("#trading-new-item");
     sel.textContent = "";
     const items = heldAll().filter((h) => known(h.id) && !h.listed);

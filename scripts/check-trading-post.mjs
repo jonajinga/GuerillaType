@@ -91,7 +91,7 @@ console.log("\n## A. The rules");
   /* A late addition: who is sent, and when. */
   {
     chk((read("src/assets/js/account.js").match(/if \(!HANDS_OVER_EARLY\) return;/g) || []).length === 1 && !/SENDS_LATE/.test(read("src/assets/js/account.js") + read("src/assets/js/social/late-addition.js")) && /soon after each of the others, once, as is any profile you add later/.test(read("src/privacy.md")), "a profile that joins later sends its count under the hand-over's switch, and the privacy page says so");
-    const store = new Map();
+    const store = new Map(), lent = ["localStorage", "document", "window"].filter((k) => globalThis[k] === undefined);
     globalThis.localStorage ??= { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
     globalThis.document ??= { querySelector: () => null };
     globalThis.window ??= { addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) };
@@ -103,6 +103,7 @@ console.log("\n## A. The rules");
       && now2({ profiles: [of("p1", { joining: true }), { id: "p2" }, of("p3", { account: "v" })] }) === "" && now2({ count: () => none }) === ""
       && now2({ result: { failed: [1], offers: [] } }) === "" && now2({ result: { failed: [], offers: [1] } }) === "" && now2({ result: null }) === "" && now2({ uid: "" }) === "",
       "it sends each of the account's own profiles once, after a clean sync, with a folded one's kept count first");
+    for (const k of lent) delete globalThis[k];   // the checks after this one read the room as node does, with no page at all
   }
   const holds = T.importHolds([{ id: "frame-brass", price: 400 }, { id: "q:kind-tree", price: 150 }, { id: "neck-tags", price: 50 }, { id: "back-cape", price: 700 }].filter((x) => T.tradable(x.id) || x.id.startsWith("q:")), 600, now, now);
   chk(holds.length >= 1 && holds[0].item === "neck-tags" && holds[0].due === new Date(now + 86400000).toISOString() && !holds.some((h) => h.item === "q:kind-tree") && T.importHolds([{ id: "frame-brass", price: 400 }], 1000, now - 60 * 86400000, now).length === 0,
@@ -143,6 +144,13 @@ console.log("\n## A. The rules");
   chk(T.dispatchText("offer", "Scout BrassKestrel482", "frame-rope") === "Scout BrassKestrel482 made an offer for your Rope frame."
     && T.dispatchText("counter", "Scout BrassKestrel482", "frame-rope") === "Scout BrassKestrel482 countered your offer for the Rope frame."
     && T.dispatchText("done", "", "frame-rope") === "Your trade with Someone for the Rope frame is done.", "the dispatches' words");
+  /* In node there is no page, so the room counts as shown; a stand-in page with no gt-quarters meta says it is away. */
+  const hadDoc = globalThis.document;
+  globalThis.document = { querySelector: () => null };
+  try {
+    chk(["offer", "counter", "done"].every((w) => !/mug|room/i.test(T.dispatchText(w, "BrassKestrel482", "q:desk-mug"))) && T.dispatchText("done", "BrassKestrel482", "q:desk-mug") === "Your trade with BrassKestrel482 is done."
+      && T.dispatchText("done", "BrassKestrel482", "frame-rope") === "Your trade with BrassKestrel482 for the Rope frame is done.", "with the room put away, the inbox names no room thing, and names the rest as before");
+  } finally { if (hadDoc === undefined) delete globalThis.document; else globalThis.document = hadDoc; }
   /* The profile follows the service. */
   const P = { depot: { bought: { "frame-rope": { at: "2026-11-20T00:00:00Z", price: 50 } }, banked: {}, drops: {}, trades: {
     t1aaaaa: { at: "2026-11-22T00:00:00Z", in: ["neck-tags"], out: ["frame-rope"], coins: 0 },
@@ -524,12 +532,13 @@ if (B && built && API) {
     const st = fresh();
     st.started = true; st.imported = hoursAgo(72); st.coins = 300;
     st.listings = [{ id: "L5eeeeeeeeeeeeee", item: "q:shelf-brass", serial: null, want: { coins: 80 }, audience: "everyone", at: hoursAgo(3), handle: "BrassKestrel482", rankNo: 4, offered: null }, { id: "L6ffffffffffffff", item: "q:animal-dog", serial: null, want: { item: "q:shelf-brass" }, audience: "everyone", at: hoursAgo(2), handle: "BrassKestrel482", rankNo: 4, offered: null }, ...st.listings.slice(0, 1)];
-    st.mine = [...(st.mine || []), { id: "L7gggggggggggggg", item: "q:desk-mug", want: { coins: 60 }, audience: "everyone", at: hoursAgo(5), offers: 0 }];
+    st.mine = Array.from({ length: 10 }, (_, k) => ({ id: `L7gggggggggggg0${k}`, item: "q:desk-mug", want: { coins: 60 }, audience: "everyone", at: hoursAgo(5), offers: 0 }));
     st.things = [{ key: "q:desk-mug", gotAt: hoursAgo(48), readyAt: "", how: "buy", listed: "L7gggggggggggggg" }, { key: "q:animal-cat", gotAt: hoursAgo(48), readyAt: "", how: "buy", listed: null }];
     const { ctx, p } = await open({ state: st, url: "/you/trades/#list-q:animal-cat" });
     await p.waitForSelector("[data-trading-list] .trading-row", { timeout: 8000 }).catch(() => {});
     await p.waitForSelector("#trading-new[open]", { timeout: 5000 }).catch(() => {});
     const off = await p.evaluate(() => ({
+      canList: !document.getElementById("trading-new-open").disabled,
       rows: [...document.querySelectorAll("[data-trading-list] .trading-row")].map((b) => b.querySelector(".trading-row__name").textContent),
       mine: [...document.querySelectorAll("[data-trading-mine-rows] .trading-row")].map((b) => b.querySelector(".trading-row__name").textContent),
       slots: [...document.querySelectorAll("#trading-slot optgroup")].map((g) => g.label),
@@ -539,7 +548,7 @@ if (B && built && API) {
       links: document.querySelectorAll('a[href^="/you/room"]').length,
       text: /\bfor your room\b|\bRoom\b/.test(document.querySelector("[data-trading]").textContent),
     }));
-    chk(off.rows.length === 1 && off.rows[0] === "Field cap" && !off.mine.length && JSON.stringify(off.slots) === '["You","Your picture","Typing","Keyboards"]' && off.qSlots === 0 && off.wants === 0 && !/^q:/.test(off.chosen) && !off.links && !off.text, "the room put away: Trades lists no room thing or pet (not in the open offers, not in your listings, not to list or to ask for), has no Room group in Slot, and no link or word for the room", JSON.stringify(off));
+    chk(off.rows.length === 1 && off.rows[0] === "Field cap" && !off.mine.length && JSON.stringify(off.slots) === '["You","Your picture","Typing","Keyboards"]' && off.qSlots === 0 && off.wants === 0 && !/^q:/.test(off.chosen) && !off.links && !off.text && off.canList, "the room put away: Trades lists no room thing or pet (not in the open offers, not in your listings, not to list or to ask for), has no Room group in Slot, counts none toward the ten, and no link or word for the room", JSON.stringify(off));
     await ctx.close();
   }
   /* Release 302 (WQ5): a quarters thing in the Trading Post. */

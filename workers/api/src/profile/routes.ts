@@ -13,6 +13,7 @@ import { deletePlaceDays, placeHistory } from "../lb/history.js";
 import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
 import { THINGS, KINDS, STYLES, PLACES, OUTSIDE, KEYBOARD_PLACE, FLAG_PLACE, ART_PLACE, PET_PLACE, petOfThing, petLook } from "../../../../src/assets/js/engine/quarters.js";
+import { ROOM_SHOWN } from "../../../../src/assets/js/util/quarters-switch.js";
 import { cleanArt } from "../../../../src/assets/js/engine/quarters-art.js";
 import { itemById } from "../../../../src/assets/js/engine/depot.js";
 import { ensureService } from "../lb/service.js";
@@ -81,7 +82,7 @@ export interface Summary {
      Every one is ids from the site's own lists and numbers: a book slug,
      an achievement id, a layout id, a language code, a modifier id. The
      page shows only ids it knows, so nothing here can be free text. */
-  show?: Record<(typeof SHOW_PARTS)[number], boolean>;
+  show?: Partial<Record<(typeof SHOW_PARTS)[number], boolean>>;
   library?: { s: string; n: number; r?: true }[];
   ach?: string[];
   pinned?: string[];
@@ -256,6 +257,17 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
   return out;
 }
 
+/* While Your room is put away (util/quarters-switch.js), a summary holds
+   none of it: not the room, its pet, or its switch. One stored before
+   then loses them here, on its way out. The switch a person chose stays
+   in their own profile, for when the room is back. */
+export function withoutRoom(env: Env, summary: Summary): Summary {
+  if (env.GT_QUARTERS ? env.GT_QUARTERS === "1" : ROOM_SHOWN) return summary;
+  const { quarters: _room, ...out } = summary;
+  if (out.show) { const { quarters: _switch, ...show } = out.show; out.show = show; }
+  return out;
+}
+
 /* Your quarters: a step from 1 to 5, a kind and a style from the lists,
    each place holding a thing of that place (the desk's Keyboard a Depot
    keyboard, the Country flag a Depot country flag, the Art place its
@@ -342,7 +354,7 @@ export async function putPublic(request: Request, env: Env, ctx: ExecutionContex
   }
   if (!isPlainObject(body.summary)) throw new HttpError(400, "bad_summary", "A summary object is required.");
   await loadPartnerKeyboards(env);
-  const summary = cleanSummary(body.summary);
+  const summary = withoutRoom(env, cleanSummary(body.summary));
   const ts = nowIso();
   if (body.auto === true && (await optedOut(env, user.id, "public_page"))) {
     return json({ public: false, off: true, handle: user.handle }, request, env);
@@ -482,7 +494,7 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   await loadPartnerKeyboards(env);
   let summary: Summary;
   try { summary = cleanSummary(JSON.parse(row.summary)); } catch { summary = cleanSummary({}); }
-  summary = await onlyHeld(env, row.id, summary);
+  summary = await onlyHeld(env, row.id, withoutRoom(env, summary));
   /* The runs the service replayed are best runs too, so they show only
      while Show my best runs is on. A page from before the parts had
      switches shows them, as it shows its bests. */

@@ -66,9 +66,12 @@ export function runName(s, modeName = (m) => m) {
 }
 
 /* site.quarters.shown (put away on December 20, 2026): a past room purchase
-   or sale stays as a line, a true record, but with the room away it
-   links nowhere. */
-const roomHref = () => (quartersShown() ? "/you/room/" : "");
+   or sale stays as a line at its price, a true record the balance needs,
+   but with the room away it names nothing, draws nothing and links
+   nowhere: "A purchase", "A sale back", listed with the Shop's own. A
+   trade says "an item". */
+const roomKind = (what, awayWhat, item) => (quartersShown() ? { kind: "quarters", what, href: "/you/room/", item } : { kind: "depot", what: awayWhat, href: "", item: "" });
+const isRoom = (id) => typeof id === "string" && id.startsWith(Q);
 
 /* A quarters key's name: a thing's, a kind's, a style's or a frame's. */
 function quartersName(key) {
@@ -178,22 +181,24 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
     if (!price) return;
     seenQ.add(key);
     const n = quartersName(item);
-    push({ key: `buy:${key}`, kind: "quarters", at: typeof obj(r).at === "string" ? r.at : "", coins: -paidOf(r, price), what: n.step ? `Built step ${n.step} of your room` : `Bought ${the(n.name)} for your room`, href: roomHref(), item: n.step ? "" : item });
+    push({ key: `buy:${key}`, at: typeof obj(r).at === "string" ? r.at : "", coins: -paidOf(r, price), ...roomKind(n.step ? `Built step ${n.step} of your room` : `Bought ${the(n.name)} for your room`, "A purchase", n.step ? "" : item) });
   };
   for (const [k, r] of Object.entries(dep.bought)) if (k.startsWith(Q)) qBuy(k, k, r);
   for (const b of purchasesQ(p)) if (b.key !== b.id && !seenQ.has(b.key)) qBuy(b.key, b.id, dep.buys[b.key]);
   for (const x of salesQ(p)) {
     const n = quartersName(x.id);
-    push({ key: `sold:${x.key}`, kind: "quarters", at: x.at, coins: x.coins, what: `Sold back ${the(n.name)} from your room`, href: roomHref(), item: x.id });
+    push({ key: `sold:${x.key}`, at: x.at, coins: x.coins, ...roomKind(`Sold back ${the(n.name)} from your room`, "A sale back", x.id) });
   }
   /* Trades that moved coins (the Trading Post, with accounts). */
   for (const [tid, raw] of Object.entries(dep.trades)) {
     const t = cleanTrade(tid, raw);
     if (!t || !t.coins) continue;
-    const gave = t.out.map(anyName).filter(Boolean).map((n) => `the ${n}`);
-    const got = t.in.map(anyName).filter(Boolean).map((n) => `the ${n}`);
+    const hide = !quartersShown();
+    const said = (ids) => ids.map((id) => (hide && isRoom(id) ? "an item" : anyName(id) ? the(anyName(id)) : "")).filter(Boolean);
+    const gave = said(t.out), got = said(t.in);
+    const moved = [...t.in, ...t.out].find((id) => !(hide && isRoom(id))) || "";
     const sub = [gave.length ? `Gave ${listOf(gave)}` : "", got.length ? `${gave.length ? "got" : "Got"} ${listOf(got)}` : ""].filter(Boolean).join(", ");
-    push({ key: `trade:${tid}`, kind: "trade", at: t.at, coins: t.coins, what: t.handle ? `Trade with ${t.handle}` : "Trade", sub, href: "/you/trades/", item: t.in[0] || t.out[0] || "" });
+    push({ key: `trade:${tid}`, kind: "trade", at: t.at, coins: t.coins, what: t.handle ? `Trade with ${t.handle}` : "Trade", sub, href: "/you/trades/", item: moved });
   }
 
   /* Newest first; an undated entry last. Entries at the same moment keep

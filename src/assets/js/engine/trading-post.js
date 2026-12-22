@@ -17,6 +17,7 @@
 import { itemById, neverSold, idKind, REWARDS, DROP_MIN, DROP_MAX, PRICES, SOLD_GRADES, GRADE_NAMES, SLOTS } from "./depot.js";
 import { priceOfKey, sellPriceOfKey, isSellableKey, SELL_SHARE, THINGS, FRAMES } from "./quarters.js";
 import { serviceIdEnd } from "./service.js";
+import { quartersShown, isQuartersId } from "../util/quarters-switch.js";
 
 export { GRADE_NAMES, SLOTS };
 
@@ -342,10 +343,16 @@ export const capText = (open) => `${open} of ${LISTING_CAP} listings open`;
 /* A dispatch in the Field Post (workers/api/src/social/inbox.ts, kind
    "trade"): an offer on your listing, a counter to your offer, or a
    finished trade. `by` is the other trader's codename, `item` the
-   listed item's id. */
+   listed item's id. While your room is put away (util/quarters-switch.js)
+   a room thing is not named. */
 export function dispatchText(what, by, item) {
   const name = termsText({ item }) || "your item";
   const who = by || "Someone";
+  if (isQuartersId(item) && !quartersShown()) {
+    if (what === "offer") return `${who} made an offer on a listing of yours.`;
+    if (what === "counter") return `${who} countered an offer of yours.`;
+    if (what === "done") return `Your trade with ${who} is done.`;
+  }
   if (what === "offer") return `${who} made an offer for your ${name}.`;
   if (what === "counter") return `${who} countered your offer for the ${name}.`;
   if (what === "done") return `Your trade with ${who} for the ${name} is done.`;
