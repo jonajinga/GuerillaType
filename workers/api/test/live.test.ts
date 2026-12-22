@@ -1579,11 +1579,11 @@ describe("L5: watching", () => {
     expect(counts(W1)).toEqual([2]);
     expect((await call("GET", `/live/race/${code}`)).body.watching).toBe(2);
     send(W1, { t: "leave" });
-    await settle();
-    expect(counts(A)).toEqual([1, 2, 1]);
+    /* Waited for, not timed: with the whole suite running, the room can take
+       longer than settle() to hear that a socket closed. */
+    await vi.waitFor(() => expect(counts(A)).toEqual([1, 2, 1]), { timeout: 3000 });
     W2.ws.close(1000, "bye");
-    await settle();
-    expect(counts(A)).toEqual([1, 2, 1, 0]);
+    await vi.waitFor(() => expect(counts(A)).toEqual([1, 2, 1, 0]), { timeout: 3000 });
     expect((await call("GET", `/live/race/${code}`)).body.watching).toBe(0);
 
     /* In the race a racer is told nothing; at the finish the count comes back. */
