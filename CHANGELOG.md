@@ -34,11 +34,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The batch animals-1, signed off by the owner on December 22, 2026 (notes/long-facts/animals-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/animals-1.js behind a board of its own, fact-animals-1. No migration.
 - It leans to the longer bands: 4 short, 26 medium, 20 long. Where a source and the Wikipedia article gave different figures, the figure was left out. Its sources are pages of the fisheries service, the ocean service, the national zoo, and the park service.
 
+## Release 664: what a ranked run earns waits for its answer (2026-12-22)
+
+- A ranked run is posted before its results are saved, and waits up to a second for the answer (pages/ranked-run.js, judge). One that is not counted is kept with `un: 1` and earns nothing; missions, achievements and coins read the profile through engine/paid.js, paidView. History, stats, the level and the streak are as before.
+- Leaving the page, starting again, a lost connection or a slow answer ends the wait, and the run is saved and earns as any run does.
+- The service moves an account's service clock past such a run (lb/service.ts, passService).
+
 ## Release 663: the chart on a duel (2026-12-22)
 
 - `social/duel-replay.js` draws the race's chart of a duel's two runs under Watch the replay, from the answer it already asks for, so no new request. It follows the replay, and a press on a word moves an open one. The list above then wears the lines' marks (`duel-chart` on the box, `pages/duel-run.js`), since a phone's chart names no line.
 - A camp's race has no chart: it keeps no keystrokes (migration 0022), and the plan now says so.
-
 ## Release 662: the old test is held before the sheet closes (2026-12-22)
 
 - Found by mode-switch, once in several runs. In the phone's sheet, a mode with a page of its own (mental math, a proverb and the rest) closed the sheet, waited for the history to settle (44 ms in the middle, 213 at the longest, on a slowed processor), and only then stopped the old test, which took a key in between: 3 of 36 slowed trials lost one, and 0 of 36 after. holdForLeaving comes first now (practice-boot.js, chooseModeRow), and mode-switch, C, reads the page at the moment the sheet closes.
