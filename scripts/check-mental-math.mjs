@@ -218,7 +218,7 @@ if (B) {
       },
     });
     const c = await card(p);
-    chk(c.kind === "math" && c.title === "Mental math" && c.notes.some((n) => /^10 of 10 problems right in /.test(n)), "the card counts the problems right and the time", c.notes.join(" | "));
+    chk(c.kind === "math" && c.setup === "Mental math · multiplication and division, one digit · 10 problems" && c.notes.some((n) => /^10 of 10 problems right in /.test(n)), "the card counts the problems right and the time", c.notes.join(" | "));
     const head = await p.evaluate(() => ({
       num: (document.querySelector(".results__head .results__title-num") || {}).textContent || "",
       unit: (document.querySelector(".results__head .results__title-unit") || {}).textContent || "",
@@ -229,7 +229,7 @@ if (B) {
     await p.waitForTimeout(1500);
     head.num = await p.evaluate(() => (document.querySelector(".results__head .results__title-num") || {}).textContent || "");
     chk(head.measure === "speed" && head.unit === "problems a minute" && /^\d+(\.\d)?$/.test(head.num) && Number(head.num) > 0, "the card's large figure is problems right a minute, styled as the speed is", JSON.stringify(head));
-    chk(head.acc.some(([v, l]) => v === "100%" && l === "answers right") && /^Typed at [\d.,]+ wpm, with [\d.]+% of keys right\.$/.test(head.typing), "beside it the share of answers right, and the typing speed is a small line under them", JSON.stringify(head));
+    chk(head.acc.some(([v, l]) => v === "100%" && l === "answers right") && /^Typed at [\d.,]+ wpm, [\d.]+% of keys right\.$/.test(head.typing) && !head.acc.some(([, l]) => /wpm/.test(l)), "beside it the share of answers right, and the one typing speed is a small line under them", JSON.stringify(head));
     const s1 = await session(p);
     const key = "math:mul.div-1-p-n10:standard";
     chk(s1.mode === "math" && s1.bests[key] && s1.bests[key].right === 10 && s1.bests[key].ppm > 0 && c.notes.some((n) => /^Your first best for these choices: [\d.]+ problems a minute\.$/.test(n)), "the run is kept as mental math, with a best for its choices by problems right a minute", JSON.stringify(s1.bests));

@@ -245,7 +245,7 @@ console.log("H. Fading, blank and hidden");
   chk(stats === F.blankLetters(prof(all(100, 1)), "qwerty").sort().join(""), "H. the blank letters are the mastered ones of the key map in Stats");
   const keys = [{ ch: "e", ms: 310, n: 14, missed: 2, score: 0.5 }, { ch: "R", ms: 280, n: 9, missed: 0, score: 0.2 }, { ch: "?", ms: 400, n: 6, missed: 1, score: 0.1 }];
   const svg = R.slowKeyboardHtml(keys, "qwerty");
-  chk(/role="img"/.test(svg) && /aria-label="Keyboard with the keys that slowed you down marked/.test(svg) && /e, 310 ms, missed 2 of 14/.test(svg) && /R, 280 ms/.test(svg), "H. the small keyboard on the results says its keys in words for a screen reader");
+  chk(/role="group"/.test(svg) && /aria-label="Keyboard with the keys to work on marked: e, R, \?\."/.test(svg) && /tabindex="0" role="img"[^>]*aria-label="'e': 310 ms, missed 2 of 14"/.test(svg) && /aria-label="'R': 280 ms, 9 typed, none missed"/.test(svg), "H. the small keyboard on the results names its keys for a screen reader, and each marked key takes focus and says its numbers");
   chk((svg.match(/data-heat="3"/g) || []).length === 1 && (svg.match(/data-slip/g) || []).length === 2 && (svg.match(/data-heat/g) || []).length === 3, "H. three keys are marked on it (a capital marks its own key and a mark its Shift key), the worst at the top heat, the missed ones dashed", String((svg.match(/data-heat="\d"/g) || []).join(" ")));
   chk(R.slowKeyboardHtml(keys, "numpad") === "" && R.slowKeyboardHtml([], "qwerty") === "" && R.slowKeyboardHtml([{ ch: "é", ms: 1, n: 5, missed: 1, score: 1 }], "dvorak") === "", "H. there is none for the numpad, no keys, or a key the board does not draw");
   const P = await import("../src/assets/js/profiles.js");
@@ -1165,13 +1165,13 @@ console.log("H. Fading, blank and hidden, in a browser");
   const res = await p.evaluate(() => {
     const svg = document.querySelector("#tt-results .results__slowkb");
     if (!svg) return null;
-    const chips = [...document.querySelectorAll("#tt-results .results__weakkey-key")].map((e) => e.textContent.trim());
+    const chips = [...svg.querySelectorAll(".results__weakkey")].map((e) => (/^'(.+?)':/.exec(e.getAttribute("data-tip") || "") || [])[1] || "");
     const marked = [...svg.querySelectorAll("[data-heat]")].map((g) => g.querySelector("text").textContent);
     const r = svg.getBoundingClientRect();
-    return { label: svg.getAttribute("aria-label"), role: svg.getAttribute("role"), chips, marked, w: Math.round(r.width), h: Math.round(r.height), vw: innerWidth, note: (document.getElementById("results-slowkb-note") || {}).textContent, slip: svg.querySelectorAll("[data-slip]").length, caps: svg.querySelectorAll("rect").length };
+    return { label: svg.getAttribute("aria-label"), role: svg.getAttribute("role"), chips, marked, w: Math.round(r.width), h: Math.round(r.height), vw: innerWidth, note: (document.querySelector("#results-keys-row .info-btn") || { getAttribute: () => "" }).getAttribute("data-tip"), slip: svg.querySelectorAll("[data-slip]").length, caps: svg.querySelectorAll("rect").length };
   });
-  chk(!!res && res.role === "img" && res.marked.length >= 1 && res.caps >= 40 && res.w > 200 && res.w <= res.vw, "H. after a run, the card's keys that slowed you down are shown on a small keyboard", JSON.stringify(res));
-  chk(!!res && res.chips.every((c) => res.marked.includes(c.toLowerCase()) || !/^[a-z]$/i.test(c) && true) && res.label.includes("Keyboard with the keys that slowed you down") && res.chips.every((c) => res.label.includes(c)), "H. every key in the list is marked on it and named in its label, which is its text for a screen reader", JSON.stringify({ chips: res && res.chips, marked: res && res.marked }));
+  chk(!!res && res.role === "group" && /The warmer the key, the more it slowed you down\. A dashed edge means you missed it\./.test(res.note) && res.marked.length >= 1 && res.caps >= 40 && res.w > 200 && res.w <= res.vw, "H. after a run, the card's keys to work on are shown on a small keyboard, and an i says what its marks mean", JSON.stringify(res));
+  chk(!!res && res.chips.every((c) => res.marked.includes(c.toLowerCase()) || !/^[a-z]$/i.test(c) && true) && res.label.includes("Keyboard with the keys to work on marked") && res.chips.every((c) => res.label.includes(c)), "H. every key in the list is marked on it and named in its label, which is its text for a screen reader", JSON.stringify({ chips: res && res.chips, marked: res && res.marked }));
   const heatRead = (theme) => p.evaluate((t) => {
     document.documentElement.setAttribute("data-theme", t);
     const cvs = document.createElement("canvas"); cvs.width = cvs.height = 1;

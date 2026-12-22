@@ -45,6 +45,7 @@ import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
 import { localeForList } from "../engine/case-fold.js";
 import { DEADLINE_SLACK, analyseRun, mistakeCosts } from "../engine/metrics.js";
 import { drawnLayout } from "../viz/keyboard-geometry.js";
+import { tipButton } from "../util/tip-button.js";
 import { pressKeyboard } from "../viz/results-keyboard.js";
 import { speedFigure } from "../util/speed-figure.js";
 import { shownAccuracy } from "../util/number-look.js";
@@ -117,14 +118,14 @@ const CSS = `
 .replay__eyebrow{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:600;color:var(--fg-1)}
 .replay__stage{margin:var(--space-3) auto;padding:var(--space-3) 0;min-height:4em}
 .replay__controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-3)}
-.replay__speeds{display:flex;gap:.25rem}
+.replay__speeds{display:flex;flex-wrap:wrap;gap:.25rem}
 .replay__speed{min-width:3rem;min-height:2.5rem;padding:.3rem .5rem;font-family:var(--font-mono);font-size:var(--fs-200);background:var(--bg-2);color:var(--fg-1);border:0;border-radius:var(--radius);cursor:pointer}
 .replay__speed[aria-pressed="true"]{background:var(--accent);color:var(--bg-0);border-color:var(--accent)}
-.replay__scrub{flex:1 1 12rem;display:flex;align-items:center;gap:var(--space-2);min-width:8rem}
+.replay__scrub{flex:1 1 min(12rem,100%);display:flex;align-items:center;gap:var(--space-2);min-width:min(8rem,100%)}
 /* 44 px of vertical hit area, which is the smallest target worth
    shipping for a finger, without touching the track's look: a range
    input draws its track centred in whatever box it is given. */
-.replay__scrub input{flex:1 1 auto;width:100%;height:44px;margin:0;cursor:pointer}
+.replay__scrub input{flex:1 1 auto;min-width:0;width:100%;height:44px;margin:0;cursor:pointer}
 .replay__count{font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-2);white-space:nowrap}
 .replay__badge{font-family:var(--font-mono);font-size:var(--fs-200);color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
 .replay__verdict{margin:var(--space-3) 0 0;font-size:var(--fs-200)}
@@ -635,7 +636,11 @@ export class ReplayPlayer {
         const counts = new Array(kb.caps.length).fill(0);
         for (const c of this.capOf) if (c >= 0) counts[c]++;
         this.kbTop = counts.reduce((m, n) => Math.max(m, n), 0);
-        if (this.kbTop > 0) this.kb = kb;
+        /* A keyboard that lacks most of the letters typed (an Arabic run on
+           a Latin layout) would warm at the space bar alone: none is drawn. */
+        const letters = this.events.filter((e) => !markers.includes(e[0]) && /\S/.test(e[0]));
+        const found = letters.filter((e) => capFor(e[0]) >= 0).length;
+        if (this.kbTop > 0 && found * 2 >= letters.length) this.kb = kb;
       }
     } catch { this.kb = null; }
   }
@@ -685,11 +690,11 @@ export class ReplayPlayer {
           <span class="visually-hidden replay__count" data-replay-count></span>
           <input type="range" min="0" step="1" value="0" data-replay-scrub aria-label="Scrub through the replay">
         </label>
-        <button type="button" class="btn" data-replay-restart aria-label="Restart the replay from the first keystroke">Restart</button>
+        <button type="button" class="btn" data-replay-restart aria-label="Restart">Restart</button>
         <span class="replay__badge" data-replay-badge hidden>${this.own ? "You paused here" : "They paused here"}</span>
       </div>
       <p class="replay__verdict" data-replay-verdict aria-live="polite" hidden></p>
-      <p class="replay__hint">Space plays or pauses. Left and right step ten keystrokes; Home and End jump to the ends.</p>
+      ${this.own ? "" : `<p class="replay__hint">Space plays or pauses. Left and right step ten keystrokes; Home and End jump to the ends.</p>`}
     `;
     this.root.appendChild(wrap);
     this.wrap = wrap;
@@ -705,10 +710,20 @@ export class ReplayPlayer {
     this._buildKeyboard(doc);
     this._buildColors(doc);
     this._buildCosts(doc);
+    /* On the results card the figures of the run are above, so the replay
+       shows its own only once it moves, under the controls, where they
+       push nothing a finger is on; and what the tint and the keys mean is
+       behind an i. A shared run's page keeps the sentence: it draws no
+       tooltips. */
+    if (this.own) {
+      const controls = wrap.querySelector(".replay__controls");
+      controls.after(wrap.querySelector(".replay__head"));
+      const tinted = this.surface.hasAttribute("aria-describedby");
+      controls.insertAdjacentHTML("afterbegin", tipButton(`${tinted ? `The stronger the tint on a ${this.colorWords ? "word" : "letter"}, the faster you typed it. ` : ""}Space plays or pauses. The left and right arrow keys step ten keystrokes, and Home and End jump to the ends.`, "About the replay"));
+    }
 
-    /* The toggle. One button, two jobs, and the aria-label says which
-       job it is doing right now -- a screen reader that is told "Play"
-       while the thing is playing is being lied to. */
+    /* The toggle. One button, two jobs, and its words say which job it is
+       doing right now, to the eye and to a screen reader alike. */
     this.button = btn;
     btn.hidden = false;
     /* The button outlives the player: r.njk ships it, and every
@@ -730,7 +745,7 @@ export class ReplayPlayer {
       b.className = "replay__speed";
       b.textContent = `${s}x`;
       b.setAttribute("data-replay-speed", String(s));
-      b.setAttribute("aria-label", `Play at ${s} times speed`);
+      b.setAttribute("aria-label", `${s}x speed`);
       b.setAttribute("aria-pressed", s === 1 ? "true" : "false");
       b.addEventListener("click", () => this.setSpeed(s));
       this.speedsEl.appendChild(b);
@@ -827,9 +842,13 @@ export class ReplayPlayer {
       b.setAttribute("data-replay-cost", String(m.k));
       /* A figure keeps its unit on its line: "3.2 wpm", never "3.2" above "wpm". */
       const nb = (t) => String(t).replace(/ /g, "\u00a0");
-      b.textContent = `${m.word}: ${nb(secs(m.notice))} to notice, ${nb(secs(m.fix))} to fix, ${nb(speedText(m.cost, this.unit, 1))}.`;
+      /* The word stands apart, so one written from the right does not turn
+         the figures after it around. */
+      const word = doc.createElement("bdi");
+      word.textContent = m.word;
+      b.append(word, `: ${nb(secs(m.notice))} to notice, ${nb(secs(m.fix))} to fix, ${nb(speedText(m.cost, this.unit, 1))}.`);
       /* Every replay control says what it does (check-share-replay, B). */
-      b.setAttribute("aria-label", `Go to your mistake in ${m.word}: ${secs(m.notice)} to notice, ${secs(m.fix)} to fix, ${speedText(m.cost, this.unit, 1)}`);
+      b.setAttribute("aria-label", `${m.word}: ${secs(m.notice)} to notice, ${secs(m.fix)} to fix, ${speedText(m.cost, this.unit, 1)}. Go to this mistake`);
       b.addEventListener("click", () => { this.pause(); this.seek(m.k); });
       li.appendChild(b);
       list.appendChild(li);
@@ -1226,13 +1245,14 @@ export class ReplayPlayer {
     if (this.button) {
       const playing = this.playing;
       this.button.textContent = playing ? "Pause" : (this.finishedRun ? "Play again" : "Play this run");
-      this.button.setAttribute("aria-label", playing ? "Pause the replay" : "Play the replay");
+      this.button.setAttribute("aria-label", this.button.textContent);
       this.button.setAttribute("aria-pressed", playing ? "true" : "false");
     }
     if (this.scrub && document.activeElement !== this.scrub) this.scrub.value = String(this.idx);
     if (this.scrub) this.scrub.setAttribute("aria-valuetext", `keystroke ${this.idx} of ${total}`);
     if (this.countEl) this.countEl.textContent = `${this.idx} / ${total}`;
     if (this.wrap) this.wrap.dataset.playing = this.playing ? "true" : "false";
+    if (this.own && this.liveEl) this.liveEl.hidden = !this.playing && !this.idx;
     this._paintTint();
     this._paintKeys();
   }

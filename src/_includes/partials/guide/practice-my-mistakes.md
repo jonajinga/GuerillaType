@@ -6,13 +6,13 @@
 
 After a run, the words in it that had a wrong key are collected. Practice my mistakes lays them out as a short run: each word three times, at least 12 words and at most 40, in a shuffled order, with no word twice in a row when there is more than one word. It is typed as a words test.
 
-It is practice. It sets no [personal best](/guide/personal-bests/), but it is saved and counts toward your stats, measured speed, and streak.
+It is practice. It sets no [personal best](/guide/personal-bests/), but it is saved and counts toward your stats, measured speed, and streak. **Next test** after it brings back the test you were typing, as long as it was.
 
 ### When the button changes
 
-After a run with no wrong key, there are no words to collect, so **Practice slow words** takes its place: a short run of the words you typed slowest. After a run with mistakes, **Practice slow words** is in More.
+After a run with no wrong key, there are no words to collect, so **Practice slow words** takes its place: a short run of the words you typed slowest. Both are under **Details**, too: in **Words**, each stands beside the words it practices.
 
-**Practice weak keys**, in More after a plain test, opens adaptive practice, which gives you more of the keys that slow you down. [Adaptive practice](/guide/adaptive-practice/) describes it.
+**Practice weak keys**, under **Details** in **This run** after a plain test, opens adaptive practice, which gives you more of the keys that slow you down. [Adaptive practice](/guide/adaptive-practice/) describes it.
 
 ### Other places to practice mistakes
 
