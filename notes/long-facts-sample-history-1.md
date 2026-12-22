@@ -1,6 +1,6 @@
 # Sample of 20 from the batch history-1
 
-For the owner's read and sign-off (plans/rating-and-competition.md, "Long facts"). The batch is on the history of the United States: small stories from its records, its monuments, and the lives of its people. It leans to the longer facts, as asked: none short, 33 medium, and 17 long. History would be a new topic on the site. It holds 50 facts, in scripts/lib/long-facts/history-1.json. These 20 were drawn by a seed taken from the batch's name (`npm run long-facts -- --sample=history-1`). Nothing from the batch is built or shown on the site until the sign-off.
+For the owner's read and sign-off (plans/rating-and-competition.md, "Long facts"). The batch is on the history of the United States: small stories from its records, its monuments, and the lives of its people. It leans to the longer facts, as asked: none short, 34 medium, and 16 long. History would be a new topic on the site. It holds 50 facts, in scripts/lib/long-facts/history-1.json. These 20 were drawn by a seed taken from the batch's name (`npm run long-facts -- --sample=history-1`). Nothing from the batch is built or shown on the site until the sign-off.
 
 Every fact is written fresh. Each names its Wikipedia article, at the revision it was checked against, and one page that the article cites. Every number in a fact is in that page, and the gate checks it. No source is a page written before the event it tells of. The titles below are for this read only.
 
@@ -98,9 +98,9 @@ On November 14, 1902, Theodore Roosevelt went hunting in Mississippi and could n
 
 ## 10. Saving the portrait (lf-history-0009)
 
-On August 24, 1814, British troops were marching on Washington, and Dolley Madison pointed to a tall portrait of George Washington in the White House. She told Paul Jennings, an enslaved servant who was 15 years old, to save it if he could and to destroy it if he could not. Time ran short, so the frame was broken and the canvas taken out, and friends carted it away to a farmhouse. Jennings later gained his freedom, and in 1865 he told the story in a book.
+On August 24, 1814, British troops were marching on Washington, and Dolley Madison pointed to a tall portrait of George Washington in the White House. She told Paul Jennings, an enslaved servant who was 15 years old, to save it if he could and to destroy it if he could not. Time ran short, so the frame was broken and the canvas taken out, and friends carted it away to a farmhouse. Jennings later gained his freedom, and in 1865 he published a book about his years in the White House.
 
-- Length: long, 459 characters, 87 words.
+- Length: long, 486 characters, 91 words.
 - Article: "Dolley Madison", revision 1385139694.
 - Source: Summer 1814: Dolley Madison saves Washington's portrait, with some help, National Park Service, https://www.nps.gov/articles/dolley-madison-washingtons-portrait.htm
 - Numbers: all 4 found in that source.
@@ -118,12 +118,12 @@ In 1944, before he broke the color line in major league baseball, Jackie Robinso
 
 ## 12. The years with two Thanksgivings (lf-history-0037)
 
-In 1939, Franklin Roosevelt moved Thanksgiving a week earlier to give people more days to shop before Christmas. Sixteen states refused to go along, while 32 followed him, and so for two years the country kept the holiday on two different Thursdays. Congress put an end to the muddle in 1941. It settled on the fourth Thursday in November, and there it has stayed.
+In 1939, Franklin Roosevelt moved Thanksgiving a week earlier to give people more days to shop before Christmas. Some states followed him and others refused, and so for two years the country kept the holiday on two different Thursdays. Congress put an end to the muddle in 1941. It settled on the fourth Thursday in November, and there it has stayed.
 
-- Length: medium, 364 characters, 64 words.
+- Length: medium, 350 characters, 61 words.
 - Article: "Thanksgiving (United States)", revision 1391741341.
 - Source: Congress Establishes Thanksgiving, National Archives, https://www.archives.gov/legislative/features/thanksgiving/
-- Numbers: all 6 found in that source.
+- Numbers: all 4 found in that source.
 - Checked: 2026-12-22.
 
 ## 13. The locked door (lf-history-0033)
@@ -158,12 +158,12 @@ A Frenchman recorded sound 20 years before Thomas Edison made his phonograph. Ed
 
 ## 16. The line on the monument (lf-history-0018)
 
-The Washington Monument changes color part of the way up. Work stopped in 1854, when the society that was building it ran out of money, and it stood unfinished for twenty-five years. The government then built the upper two-thirds with marble from another quarry. The two kinds of stone matched well at first, but wind and rain have worn them in different ways.
+The Washington Monument changes color part of the way up. Work stopped in 1854, when the society that was building it ran out of money, and it stood unfinished through the Civil War and for years afterward. The government then built the upper two-thirds with marble from another quarry. The two kinds of stone matched well at first, but wind and rain have worn them in different ways.
 
-- Length: medium, 360 characters, 65 words.
+- Length: medium, 384 characters, 69 words.
 - Article: "Washington Monument", revision 1391430663.
 - Source: Frequently Asked Questions: Washington Monument, National Park Service, https://www.nps.gov/wamo/faqs.htm
-- Numbers: all 4 found in that source.
+- Numbers: all 3 found in that source.
 - Checked: 2026-12-22.
 
 ## 17. A hole in her sleeve (lf-history-0035)
@@ -198,9 +198,9 @@ In 1849 Henry Brown, who was enslaved in Virginia, had himself shipped to freedo
 
 ## 20. The island and the name (lf-history-0049)
 
-Ellis Island is named for Samuel Ellis, who tried to sell it in 1785 and found no buyer. In his will he left it to the child his daughter was expecting, but only if the child was a boy and was named Samuel Ellis. She had a boy and gave him the name, but he died as a baby. The island had had other names before that, and one of them was Gibbet Island, because pirates were hanged there.
+Ellis Island is named for Samuel Ellis, who tried to sell it in 1785 and found no buyer. In his will he left it to the child his daughter was expecting, but only if the child was a boy and was named Samuel Ellis. She had a boy and gave him the name, but he died as a baby. The island had had other names before that, and one of them was Gibbet Island, after a pirate who was hanged there.
 
-- Length: medium, 386 characters, 79 words.
+- Length: medium, 388 characters, 81 words.
 - Article: "Ellis Island", revision 1391548054.
 - Source: Ellis Island Chronology: Ellis Island Part of Statue of Liberty National Monument, National Park Service, https://www.nps.gov/elis/learn/historyculture/ellis-island-chronology.htm
 - Numbers: all 1 found in that source.
