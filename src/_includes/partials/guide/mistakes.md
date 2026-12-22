@@ -22,7 +22,11 @@ Typing lines up again at every space, so one slip never makes the rest of a test
 
 Backspace takes back one key at a time, whatever that key did. A speed counts whole right words, so a word you leave with a mistake adds nothing until you go back and fix it. If you skip a whole word or type one twice, the test cannot tell, and you must go back.
 
+<<<<<<< HEAD
 [Live races](/guide/typing-race/) and [duels](/guide/duels/) stop at a mistake until you fix it. The number pad and the modes that hide their text compare each key with the text one place at a time. Until January 1, 2027, ranked runs do too.
+=======
+{% if site.accounts.enabled %}[Live races](/guide/typing-race/) and [duels](/guide/duels/) stop at a mistake until you fix it. Ranked runs, the number pad,{% else %}The number pad{% endif %} and the modes that hide their text compare each key with the text one place at a time.
+>>>>>>> origin/task/slips-s3
 
 **[Strict matching](/settings/typing-test/#pref-strictMatching)** does that in every test. One letter too many or too few makes the keys after it wrong until you go back and fix it. Every test worked this way before December 2026. It starts off, and it never changes a test's [level](/guide/rule-levels/).{% if site.accounts.enabled %} From January 1, 2027, a test typed with it on does not post itself to a board.{% endif %}
 

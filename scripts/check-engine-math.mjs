@@ -483,8 +483,8 @@ if (!B) {
   try {
     const { ctx, p } = await open("/practice/?mode=words&words=10");
     const t = await text(p);
-    /* Every letter right, every space wrong: no word is finished. */
-    for (const ch of t) { await p.keyboard.type(ch === " " ? "x" : ch); await p.waitForTimeout(40); }
+    /* Every word begun with a wrong letter: none is finished. */
+    for (let i = 0; i < t.length; i++) { await p.keyboard.type(i === 0 || t[i - 1] === " " ? (t[i] === "x" ? "z" : "x") : t[i]); await p.waitForTimeout(40); }
     if (!(await p.evaluate(() => window.__tt.finished))) await p.keyboard.press("Space");
     await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
     const card = await p.evaluate(() => {

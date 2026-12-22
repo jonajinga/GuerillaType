@@ -2,6 +2,7 @@
    is careful about; each has a test here. */
 import { SELF, createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { roomInMinute } from "./minute.js";
 import { resolveUser } from "../src/db.js";
 import { requestLink } from "../src/auth/email.js";
 import { sha256Hex } from "../src/crypto.js";
@@ -122,6 +123,7 @@ describe("asking for a link", () => {
     // Different mailboxes each time, so this is the per-ADDRESS limiter
     // and not the per-mailbox throttle above.
     const statuses: number[] = [];
+    await roomInMinute();
     for (let i = 0; i < 24; i++) statuses.push((await ask(`person${i}@example.com`)).status);
     expect(statuses.slice(0, 20).every((s) => s === 200)).toBe(true);
     expect(statuses.slice(20).every((s) => s === 429)).toBe(true);
@@ -254,6 +256,7 @@ describe("what asking for links can cost", () => {
   it("an IPv6 client is limited by its /64, not by each address in it", async () => {
     const net = `2001:db8:${testNo.toString(16)}:7`;
     const statuses: number[] = [];
+    await roomInMinute();
     for (let i = 0; i < 22; i++) {
       const r = await ask(`v6person${i}@example.com`, { Origin: APP, "CF-Connecting-IP": `${net}::${(i + 1).toString(16)}` });
       statuses.push(r.status);

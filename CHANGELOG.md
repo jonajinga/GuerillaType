@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The games gate in four parts (2026-12-22)
+
+- games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.
+- The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
+- K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
+- No What's new entry: a visitor sees nothing new.
 ## Release TBA (slips S5): ranked runs line up from January 1, 2027 (2026-12-22)
 
 - Ranked runs follow at 00:00 UTC on January 1, 2027, when the day, the month, the season and the year turn over together (the owner, December 22, 2026). It may be joined any time before: the date turns it on (`RANKED_LINES_FROM`, engine/ranked.js).
@@ -40,6 +46,104 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Words to practice: a letter too many marks the word it follows, and a word is never marked for keys that were meant for its neighbor. A missed space marks no word.
 - The adaptive model learns a word at a time in such a run, when its space falls (typing-engine.js, _feedWord). One letter too many or too few used to blame every letter after it. Sounds, the ticker and the keyboard still follow every key (`onKey`).
 
+## Release (to be numbered): Tug of War (2026-12-22)
+
+- plans/games.md, G14. The rules are games/tug-rules.js, run by the page, the service's room and `balance`. A heave comes every 3.8 seconds. Words are sized by measuring each person's hands, the time to the first key and the time a key, and not by a grip that rises and falls, so the long word is sometimes a letter longer and sometimes far more: judging it wins 99 matches in 100 against the habit of always taking one or the other.
+- Measured against a typist at 50 wpm: 15 to 130 wpm win 40 to 54 percent alone and 35 to 51 in teams, and typing slowly on purpose wins at most 53. A match lasts about 140 seconds.
+- The rope's sides are turned for a person on the second side, whose own side is always on the left.
+
+## Release (to be numbered): Boss raid, and the room for games (2026-12-22)
+
+- plans/games.md, G13. The service has a second kind of room, GameRoom (workers/api/src/play/), on a base that holds only seats: tokens, takeover, return, blocks, phrases, strikes. The race room is not touched here.
+- The room runs the site's own rules modules through together/acts.js and decides the seed, the start, the state and the result. It has no tick: one alarm rings at the next strike or beat. A copy of the state is stored at most every five seconds, so a room put to sleep wakes where it was.
+- It needs a Durable Object class (migration tag play-v1), migration 0122 and the var PLAY_ON. PLAY_ON is "0" for now: every route answers as an unknown one, and the build, which reads the same line (scripts/lib/rooms-switch.mjs), leaves out the Play together page, its two guide articles and every link to it until then.
+- Camps: one room at a time for a camp, seen by its members on the camp's Play together row (src/play/camps.ts, table camp_rooms: the room's code and when, for a day). Nobody is sent anything.
+- No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
+- New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
+
+## Release 675: Race now, before the daily race (2026-12-22)
+
+- The daily race's lobby is a row of race_now for its ten minutes (16:50 to 17:00 UTC), and POST /live/now took it for a waiting Race now, so a person who pressed Race now waited for the daily race, with no recording if none of the day's runs was kept. It is left out by race_daily, as a race of a past race is by race_past. It has been so since release 542.
+- The live gate can fail on this in those ten minutes alone, and one run did fail as this fault would make it. A Worker test holds the clock in the lobby's ten minutes.
+- Wait longer is gone from the daily race's lobby, where one person could put the start off for everyone by a minute. The room is made with `onHour`, says so in its facts, and refuses a wait in words (409 on_the_hour), whatever the page's age.
+
+## Release 674: fifty long facts about the sea (2026-12-22)
+
+- The batch oceans-1, approved by the owner on December 22, 2026 (notes/long-facts/oceans-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/oceans-1.js behind a board of its own, fact-oceans-1. No migration.
+- 7 short, 32 medium and 11 long. Its sources are pages of the National Ocean Service, the fisheries service, the National Park Service and the National Archives.
+- The comparison with the articles now covers causes and origins as well as figures. From the next batch on, the coordinating session reads the sample and signs, by the owner's standing answer of the same day (plans/rating-and-competition.md, "The read").
+
+## Release 673: Settings answers at once (2026-12-22)
+
+- On /settings/, "/" opened the site's search until pages/settings-find.js had run: the head's early script (base.njk) took it before any script came, and shortcuts.js took it after that. A script beside the field (settings.njk) now has it first, by the same rule (window.__gtSlashSearch), and leaves it alone when search has been asked for already.
+- An Enter in Find a setting before /data/settings.json has come did nothing. It is kept, and the first match opens.
+- At any speed, a link to a modifier (190 addresses) landed on a closed group, and a link to a row that waits for another choice reached nothing. reveal (settings-page.js) opens the group, and standIn finds the setting the row waits for. A link to part of a section now scrolls to that part, where it scrolled to the section, and gives focus to something that is drawn.
+- check-settings-page: section P holds the scripts back and slows them; ready() waits for the page's own sign (data-mounted), so the gate can be run against a slow site.
+
+## Release 672: the guide, put right (2026-12-22)
+
+- Faults found while the board's posts were checked against the code. The guide: a scanned PDF is read (since 513), HTML tags stay in a paste, a plain text and a Markdown file, the code lists hold words and signs and no blocks of code, a parable's row has a picture only where there is one, the daily race counts toward the rating, and Earned holds coins, measured speed, service points and achievements.
+- How ranking works and Quotes count the quotes with a board from the data (quoteFacets.boards): the boards' list has been frozen since release 37, so a quote added later has none.
+- Self-talk's Writer filter took a name for each book, so a writer of four books was there four times.
+- Runs from friends: the button left in release 402, but the inbox's switch, the guide, the privacy page and POST /inbox/run stayed. All are gone. The account service still draws a notice it has kept, and keeps `runs` among the switches for a page loaded before.
+- Stats, Progress: with no lesson typed, Lessons showed for a moment and went once its script had come. It is hidden in the page now, and the script shows it.
+## Release 671: five facts on space, corrected (2026-12-22)
+
+- Every fact of space-1 was compared with its Wikipedia article as well as its source. lf-space-0011 said a comet's core was 50 times the size of a typical one, where the article gives 50 times the mass. In 0016, 0027, 0038 and 0050 the two gave different figures, and the figure was left out.
+- The words are corrected on the Facts page and on the board fact-space-1, whose frozen file is written again: no run, ticket, duel or race stood on it. The new checksum is pinned in check-rating with the reason. A later batch that has runs needs the longer way in plans/rating-and-competition.md, "Correcting a batch that is live".
+- A run on a long facts board that the page found whole and the service's replay does not is refused with the error `old_text`, "It was typed on a page from another version of the site. Reload the page and type it again." It is an error and not a reason code because a page from before this release prints an error's own sentence, and has no words for a new code. The Worker goes live before the site or with it.
+
+## Release 670: fifty long facts on the history of the United States (2026-12-22)
+
+- The batch history-1, signed off by the owner on December 22, 2026 (notes/long-facts/history-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/history-1.js behind a board of its own, fact-history-1. No migration.
+- 33 medium and 17 long, none short. Its sources are pages of the National Archives, the Library of Congress and the National Park Service.
+- History is a new topic, named wherever a fact's topic is: the Facts page, the reader, the search and the guide.
+
+## Release 669: fifty long facts on animals (2026-12-22)
+
+- The batch animals-1, signed off by the owner on December 22, 2026 (notes/long-facts/animals-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/animals-1.js behind a board of its own, fact-animals-1. No migration.
+- It leans to the longer bands: 4 short, 26 medium, 20 long. Where a source and the Wikipedia article gave different figures, the figure was left out. Its sources are pages of the fisheries service, the ocean service, the national zoo, and the park service.
+
+## Release 668: Boss Battle rebuilt (2026-12-22)
+
+- plans/games.md, G5. The rules are games/boss-rules.js, with no page and no clock of their own: games/boss.js draws them and scripts/check-balance.mjs plays them. Boss raid is to use the same file.
+- Every time in a round is made of two parts, what eyes need and what keys take, worked out from a pace of 15 to 130. The counter has a time of its own, four and a half keys, shorter than the guard's: with one time for both, a quick typist could always finish the word and had nothing to choose.
+- Measured (300 rounds a cell, eight paces, one wrong key in 30): at 0.85 of the pace a typist wins 24 to 38 percent of rounds, at the pace 72 to 87, at 1.15 of it 89 to 97. Judging each wind-up scores a tenth or more over always guarding, and always pressing on loses.
+- The modes are Battle (boss-battle) and One at a time (boss-calm). Bests under boss-normal and boss-hard stay in the profile, show in Stats under Retired, and still count toward the achievements. The game board is boss-battle, whose score is weighed by pace; the entries of the two before it stay in the database, no round posts to them, and their addresses lead to the new board (REPLACED_BOARDS, games/game-boards.js). The service reads the same list, so it deploys with the site.
+- New gates: `balance` (node only) and `boss` (the rules in node; both modes played to the end in a browser).
+
+## Release 667: Typing Race, three lines on a phone and the race drawn (2026-12-22)
+
+G8 of plans/games.md.
+
+- Under 480 px the tape's cells are laid as lines of whole words, three in view, the one being typed in the middle (linesOf in games/race-look.js). It showed 17 characters ahead of the cursor; now it shows the rest of the line and all of the next. A stage too short for three lines keeps the tape.
+- The end card draws the race: your place and the ghost's against the time, with how far apart you were at the end, in the place of the shell's strip of speeds (chase, in the same file).
+- The one speed on the end card, item 1 of the plan, came with G1. The record, item 4, waits for the session that plans the races.
+
+## Release 666: Star Shooter, a full Sprint and plates beside the asteroids (2026-12-22)
+
+G12 of plans/games.md.
+
+- Sprint no longer runs on the clock: three asteroids are kept in the sky, the next coming a quarter second after the last at the soonest (SPRINT_KEEP and SPRINT_GAP_MS in games/stars-rules.js). With a scripted typist, 60 rounds a cell: 40, 70 and 110 wpm score 1,486, 2,859 and 4,317, where they scored 1,279, 2,181 and 2,510; the idle time at 110 wpm goes from 24 seconds of the minute to none; and at 15 wpm 14 asteroids get through where 22 did. Four or five at once made no one faster and cost a slow typist hits.
+- A word stands beside its asteroid, not over it (placePlates, pure, so the gate places plates in Node). Eight sides are weighed; a plate keeps its side until another is clearly better, and glides when it changes.
+- Sprint's board and best keep their keys. A key still earns what it did, so the board's bound holds, but a quick typist will now beat scores set on the old clock.
+
+## Release 665: the games have sounds (2026-12-22)
+
+- plans/games.md, G3, under the owner's rule 1 of December 22, 2026: "Game sounds start on, at a low volume, in games only. They begin with the first key after Start, the switch is on every start screen, and the site's mute silences them."
+- The owner heard them and turned them on in every game on December 22, 2026. GAME_SOUNDS in games/sounds-on.js is the one switch: false, nothing plays, no switch or setting shows, and the guide does not name them.
+- games/sounds.js makes the shared fifteen sounds as they play, through a limiter, at most twelve at once, each a little off in pitch, a hit rising with the combo. A game calls api.sound(id), and names sounds of its own on its module.
+- The shell plays wrong, countdown, go, pause, resume, win, lose and best. A person's own error sound takes the place of the game's tick, and the site's finish sound plays only with game sounds off.
+- preferences.gameSounds (on) and gameSoundVolume (0.3). Turning game sounds on ends Mute all sounds, as choosing any sound does.
+- The Sound switch in the menu counts the games' sounds: it reads on when anything will play, turns them off with the rest, and brings back what was on. On with nothing to hear at all still chooses Click, and so does the keyboard page's own key for sound.
+- New gate, game-sounds: every sound of every game is rendered and held to its length and loudness.
+
+## The slips, step two (no release number; nothing a visitor sees): what a run says of its slips, under both rules (2026-12-22)
+
+- Still nothing a visitor sees: no new run lines up yet. What the site makes of a run that does is now right, so S3 can turn it on.
+- Word by word: a word shows the letters held after it, a stray space where it was struck, and what was typed of a word left early; two words run together say so in place of a speed. Kinds of mistake: a space left out is a letter missed, a stray or a second space one too many, and each slip is counted once.
+- Words to practice: a letter too many marks the word it follows, and a word is never marked for keys that were meant for its neighbor. A missed space marks no word.
+- The adaptive model learns a word at a time in such a run, when its space falls (typing-engine.js, _feedWord). One letter too many or too few used to blame every letter after it. Sounds, the ticker and the keyboard still follow every key (`onKey`).
 ## Release 664: what a ranked run earns waits for its answer (2026-12-22)
 
 - A ranked run is posted before its results are saved, and waits up to a second for the answer (pages/ranked-run.js, judge). One that is not counted is kept with `un: 1` and earns nothing; missions, achievements and coins read the profile through engine/paid.js, paidView. History, stats, the level and the streak are as before.
@@ -62,7 +166,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Let visitors race my recordings, in Settings under Privacy, on from the start (an opt_outs row, `visitor_races`; no migration), read at every race and not only when the candidates are.
 - The privacy page and the guide say what a visitor's race sends, what is counted, and that a block cannot hold against somebody with no account.
 - A recording's picture is dressed as in any other race (657): the answer carries `worn`, and the race page is told by a `look` before the room, as a room tells it.
-
 ## Release 660: the Games page, one link for each game (2026-12-22)
 
 The owner's choice of December 22, 2026, of two drawings.
@@ -286,16 +389,6 @@ G9 of plans/games.md.
 
 - The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".
 - A note beside both price lists: before a price is raised, the import must charge what was paid.
-
-## Held, and switched off: game sounds (2026-12-22)
-
-- plans/games.md, G3, under the owner's rule 1 of December 22, 2026: "Game sounds start on, at a low volume, in games only. They begin with the first key after Start, the switch is on every start screen, and the site's mute silences them."
-- Held back until the owner has heard them: GAME_SOUNDS in games/sounds-on.js is false, and with it nothing plays, no switch or setting shows, and the guide does not name them. The What's new entry waits in notes/held/.
-- games/sounds.js makes the shared fifteen sounds as they play, through a limiter, at most twelve at once, each a little off in pitch, a hit rising with the combo. A game calls api.sound(id), and names sounds of its own on its module.
-- The shell plays wrong, countdown, go, pause, resume, win, lose and best. A person's own error sound takes the place of the game's tick, and the site's finish sound plays only with game sounds off.
-- preferences.gameSounds (on) and gameSoundVolume (0.3). Turning game sounds on ends Mute all sounds, as choosing any sound does.
-- The Sound switch in the menu counts the games' sounds: it reads on when anything will play, turns them off with the rest, and brings back what was on. On with nothing to hear at all still chooses Click, and so does the keyboard page's own key for sound.
-- New gate, game-sounds: every sound of every game is rendered and held to its length and loudness.
 
 ## Release 634: the games' shared faults (2026-12-22)
 

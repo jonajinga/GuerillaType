@@ -105,9 +105,11 @@ const WATCH = () => {
   window.__switchWatch = true;
   const say = (o) => console.debug("SWITCH " + JSON.stringify({ t: performance.timeOrigin + performance.now(), ...o }));
   say({ k: "page", url: location.pathname + location.search });
+  /* A letter too many is drawn after its word and is no part of the text
+     (plans/slips.md). */
   const words = () => {
     const t = document.getElementById("tt-text");
-    return t ? [...t.querySelectorAll(".tt-char")].slice(0, 40).map((c) => c.textContent).join("") : "";
+    return t ? [...t.querySelectorAll(".tt-char:not(.tt-char--extra)")].slice(0, 40).map((c) => c.textContent).join("") : "";
   };
   /* The text a key would meet: on the screen, before or during a run. */
   const shown = () => {
