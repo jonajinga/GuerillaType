@@ -25,6 +25,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - GET /board answered 500 with more than 100 posts: updatesFor and countsFor bound one value for each post, and D1 takes 100 in a query. The numbers go as one JSON value now, with a test of 400 posts.
 - The board: the list controls start on the build's copy at once and read the rows again when the latest comes (list-controls.js, reread), keeping what was typed and the row in focus; 50 rows at a time; a status is never broken across lines on a phone; the switch of four boards is as wide as the list. A post's page carries its own entry's title in place of every entry's, about 40 KB less. The roadmap's Live lately shows the 12 newest, with Everything live under them when the board has more. The contact page's copy for similar posts holds 140 characters of a summary, where it held 300. GT_BOARD=<file>.json builds the pages from a file.
 
+## Release 610a: the Options menu under its button (2026-12-22)
+
+- From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.
+- The rating's line on the results card had a width of 62ch and no auto margins, so it stood at the left. Verified is set on the baseline of its line, not its middle. The picture and nameplate count the flag's 18 px overhang, so the three are centered together.
+- check-mode-bar holds both: the panel inside the window and under its button, and the ranked lines on the card's axis.
+
 ## Release 611: a build that stays under the limit (2026-12-22)
 
 - Cloudflare Pages may stop a build at 20 minutes, and the deploy of 587a to 609 took 24 in its build stage. A change to the layout changes every page, so none is found in the minifier's cache (scripts/lib/html-min-cache.mjs), and some 4,700 pages were minified one after another in the main thread.
@@ -33,7 +39,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The ids inside the drawings of the coin, the logbook and the medal were numbered across the whole build, so one new page changed the ids, and so the cached copy, of every page drawn after it. They now come from the page's own address (lib/drawing-ids.js).
 - Measured alone on a machine of four processors, as Pages builds it: with nothing cached, 412 seconds before and 199 after; with every page cached, 125. The most memory held is the same, 6.5 GB. All 17,496 files of the two builds are equal once the version stamp, the build's dates and the drawings' ids are set aside.
 - What is left is mostly the pages' own drawing, about a minute and a half; finding the dialogue takes 35 seconds here (98 on a slower machine) and is left as it is.
-- check-minify holds the workers to the plugin's own answer, a dead worker's page to being minified, and the ids to their rules. No What's new entry: a visitor sees nothing new.
+- check-minify holds the workers to the plugin's own answer, a dead worker's page to being minified, and the ids to their rules.
+- check-info-sheets knew an article only by the guide's table of old addresses, so with accounts it called /race/'s link to the newer Live duels article dead. It now takes an article's own heading in the built guide too, and holds that an address the guide lacks still names nothing. release-check runs it in both builds.
+- No What's new entry: a visitor sees nothing new.
 
 ## Release 610: The Test sheet lines up again (2026-12-22)
 

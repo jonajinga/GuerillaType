@@ -115,7 +115,10 @@ const guideHtml = existsSync(guideFile) ? readFileSync(guideFile, "utf8") : "";
 chk(!!guideHtml, `the built whole guide is read (${SITE})`, "build the site first");
 /* An article's address, and the section of the whole guide it names: the
    id after the #, or, for the article's own page, the id the front
-   page's table (script#guide-moved) sends to it with no # of its own. */
+   page's table (script#guide-moved) sends to it with no # of its own. The
+   table holds the old addresses alone, so an article newer than it
+   (live-duels) is named by its own slug, when the built guide has that
+   heading; an address the guide does not have still names nothing. */
 const frontFile = join(SITE, "guide", "index.html");
 const table = existsSync(frontFile) ? guideTable(readFileSync(frontFile, "utf8")) : {};
 const ARTICLE = /^\/guide\/([\w-]+)\/(?:#([\w-]+))?$/;
@@ -130,7 +133,11 @@ const idsOfArticle = (slug) => {
 const guideIds = new Set([...guideHtml.matchAll(/\sid=(?:"([^"]+)"|([^\s>"]+))/g)].map((m) => m[1] || m[2]));
 const firstOf = new Map();
 for (const [id, v] of Object.entries(table)) if (typeof v === "string" && !v.includes("#") && guideIds.has(id)) firstOf.set(v, id);
-const sectionOf = (href) => { const m = ARTICLE.exec(href); return m ? (m[2] || firstOf.get(m[1]) || null) : null; };
+const sectionOf = (href) => { const m = ARTICLE.exec(href); return m ? (m[2] || firstOf.get(m[1]) || (guideIds.has(m[1]) ? m[1] : null)) : null; };
+{
+  const gone = "no-such-article";
+  chk(!guideIds.has(gone) && sectionOf(`/guide/${gone}/`) === null, "an address the built guide does not have names no section, so a dead link fails");
+}
 /* The minifier may write the attributes in either order. */
 const builtAccounts = /<meta\b[^>]*\bname="?gt-api\b/.test(guideHtml);
 chk(builtAccounts === ACCOUNTS, `the build is the one asked for (accounts ${ACCOUNTS ? "on" : "off"})`, `the built guide is from a build with accounts ${builtAccounts ? "on" : "off"}`);

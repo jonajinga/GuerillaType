@@ -352,8 +352,12 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-bar__panel{
   position:absolute;right:0;top:calc(100% + 4px);z-index:var(--z-popover);
   box-sizing:border-box;width:19rem;max-width:calc(100vw - 2 * var(--space-4));gap:var(--space-2);padding:var(--space-2);
-  background:var(--bg-0);border-radius:var(--radius);box-shadow:var(--shadow-2);
+  background:var(--bg-0);border:1px solid var(--sep);border-radius:var(--radius);box-shadow:var(--shadow-2);
 }
+/* Alone at the left of the bar (a ranked run, a quote's link), Options
+   opens its panel to the right, or it would run off the window's edge
+   (the owner's screenshot, December 22, 2026). */
+#tt-mode-bar[data-mode=""] .mode-bar__panel{left:0;right:auto}
 /* A row that is a button looks as a row does. */
 .mode-bar__panel button.glist__row{appearance:none;font:inherit;font-size:inherit}
 .mode-bar__panel .glist__value{text-transform:capitalize}
