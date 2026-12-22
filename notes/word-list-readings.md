@@ -8,19 +8,23 @@ The readers here were language models working from knowledge, with a few points 
 
 Errors in 200:
 
-| Language | First reading | After the mends | What was wrong |
-|---|---|---|---|
-| English | 6 | 6 | Diseases filed as symptoms, single labels. |
-| Spanish | 11 | 8 | Misspellings in the source, cells filed as anatomy. |
-| German | 14 | 4 | Capitals on adjectives. |
-| French | not read | 4 | Medicines without their accents. |
-| Russian | 1 and 3 | not read again | Single labels. |
-| Italian | 1 | not read again | |
-| Portuguese | 6 | not read again | Single labels. |
-| Dutch | 6 | not read again | English endings on medicines, now left out. |
-| Polish | 2 | not read again | |
-| Turkish | 11 | not read again | Latin spelling kept; entries still in title case, now left out. |
-| Indonesian | 19 | not read again | The same two causes. |
-| Arabic | 7 | not read again | Medicines spelled out with letters lost. |
+| Language | First reading | Second | Read whole | After that | What was wrong |
+|---|---|---|---|---|---|
+| English | 6 | 6 | under way | | Diseases filed as symptoms, single labels. |
+| Spanish | 11 | 8 | under way | | Misspellings in the source, cells filed as anatomy. |
+| German | 14 | 4 | no | | Capitals on adjectives. |
+| French | 4 | not read again | no | | Medicines without their accents. |
+| Russian | 1 and 3 | not read again | no | | Single labels. |
+| Italian | 1 | not read again | no | | |
+| Polish | 2 | not read again | no | | |
+| Arabic | 7 | 8 | no | | Medicines spelled out with letters lost, a missing hamza. |
+| Portuguese | 6 | 13 | 399 mended | 1 | A syndrome without its "de", accents, old hyphens. |
+| Dutch | 6 | 16 | 594 mended | 2 | English endings on medicines, English enzyme names, single words. |
+| Turkish | 11 | 17 | 252 mended | 1 | English and Latin spelling kept, names in small letters. |
+| Indonesian | 19 | 14 | 287 mended | 1 | The same, and Spanish endings on medicines. |
 
-The second column holds the last reading. What it found was mended after it, and that mending was not measured.
+A second reading does not measure the first mending alone: the reader's standard grew stricter between the two (a Portuguese syndrome without its "de" was doubtful the first time and an error the second).
+
+## What a reading is for
+
+A sample measures a list; it does not mend one. Where a sample finds more than 5 errors in 200, a reader goes through the whole list, writes what is wrong and how it should be, and the file goes in `scripts/wordlists/mend/<language>.json`. Then someone else reads 200 fresh entries. A mend that no longer meets its entry fails `npm run wordlist-themes`, so the file cannot go stale when a snapshot is read again.

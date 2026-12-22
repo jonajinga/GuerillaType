@@ -163,7 +163,9 @@
   "sensorimotore obsessie": "sensomotorische obsessie",
   "oncologische ulcus": "oncologisch ulcus",
   "stompstaartkat": "",
-  "katwijkse ziekte": "Katwijkse ziekte"
+  "katwijkse ziekte": "Katwijkse ziekte",
+  "concentratiekampsyndroom": "",
+  "identificatiesyndroom": ""
  },
  "medicines": {
   "D-Glucosamine": "D-glucosamine",
@@ -372,7 +374,8 @@
   "cane": "wandelstok",
   "nebulizer": "vernevelaar",
   "dubbel-J katheter": "dubbel-J-katheter",
-  "Wade-Dahl-Till shunt": "Wade-Dahl-Till-shunt"
+  "Wade-Dahl-Till shunt": "Wade-Dahl-Till-shunt",
+  "sealing": ""
  },
  "symptoms": {
   "fatigue": "vermoeidheid",
@@ -450,7 +453,8 @@
   "cellulaire component": "",
   "segmentatie": "",
   "linker menselijk oog": "linkeroog",
-  "rechter menselijk oog": "rechteroog"
+  "rechter menselijk oog": "rechteroog",
+  "mediorotatie": ""
  },
  "muscles": {
   "sinusknoop": "",

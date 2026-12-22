@@ -107,7 +107,8 @@
   "subfertility": "subfertilitas",
   "pengawalemakan": "",
   "squamous intraepithelial lesion": "lesi intraepitel skuamosa",
-  "zisinyoi": ""
+  "zisinyoi": "",
+  "radang otak bawaan caplak": ""
  },
  "medicines": {
   "calsium carbonat": "kalsium karbonat",
@@ -275,7 +276,8 @@
   "ischium": "iskium",
   "cairan interstitial": "cairan interstisial",
   "ampulla Vater": "ampula Vater",
-  "neurita": "neurit"
+  "neurita": "neurit",
+  "otot subscapularis": "otot subskapularis"
  },
  "cell-types": {
   "sel IPS": "sel iPS",

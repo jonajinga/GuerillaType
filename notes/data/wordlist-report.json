@@ -41,7 +41,7 @@
      "shipped": true
     },
     "nl-diseases": {
-     "count": 1750,
+     "count": 1748,
      "floor": 100,
      "dropped": {
       "a digit": 28,
@@ -55,7 +55,7 @@
       "no label": 5604,
       "a duplicate": 15,
       "another script": 1,
-      "left out by a reader": 30
+      "left out by a reader": 32
      },
      "shipped": true
     },
@@ -99,7 +99,7 @@
      "shipped": true
     },
     "id-diseases": {
-     "count": 1026,
+     "count": 1025,
      "floor": 100,
      "dropped": {
       "a digit": 11,
@@ -114,7 +114,7 @@
       "not of the theme": 34,
       "the word filter": 1,
       "another script": 1,
-      "left out by a reader": 21
+      "left out by a reader": 22
      },
      "shipped": true
     },
@@ -156,7 +156,7 @@
      "shipped": true
     },
     "pt-diseases": {
-     "count": 3489,
+     "count": 3488,
      "floor": 100,
      "dropped": {
       "a digit": 268,
@@ -171,7 +171,7 @@
       "an acronym alone": 6,
       "the word filter": 2,
       "another script": 1,
-      "left out by a reader": 45
+      "left out by a reader": 46
      },
      "shipped": true
     },
@@ -210,7 +210,7 @@
      "shipped": true
     },
     "tr-diseases": {
-     "count": 1474,
+     "count": 1473,
      "floor": 100,
      "dropped": {
       "a digit": 22,
@@ -224,7 +224,7 @@
       "an acronym alone": 7,
       "a duplicate": 13,
       "another script": 1,
-      "left out by a reader": 18
+      "left out by a reader": 19
      },
      "shipped": true
     }
@@ -751,7 +751,7 @@
      "shipped": true
     },
     "tr-medical-procedures": {
-     "count": 196,
+     "count": 194,
      "floor": 100,
      "dropped": {
       "not of the theme": 92,
@@ -761,7 +761,7 @@
       "too long": 5,
       "an acronym alone": 1,
       "the English name": 3,
-      "left out by a reader": 4
+      "left out by a reader": 6
      },
      "shipped": true
     }
@@ -876,7 +876,7 @@
      "shipped": true
     },
     "nl-medical-instruments": {
-     "count": 124,
+     "count": 123,
      "floor": 100,
      "dropped": {
       "held": 59,
@@ -888,7 +888,7 @@
       "not of the theme": 10,
       "a mark": 1,
       "an acronym alone": 1,
-      "left out by a reader": 3
+      "left out by a reader": 4
      },
      "shipped": true
     },
@@ -1630,7 +1630,7 @@
      "shipped": true
     },
     "nl-anatomy": {
-     "count": 1218,
+     "count": 1217,
      "floor": 100,
      "dropped": {
       "held": 124,
@@ -1644,7 +1644,7 @@
       "a duplicate": 2,
       "a digit": 4,
       "a mark": 3,
-      "left out by a reader": 22
+      "left out by a reader": 23
      },
      "shipped": true
     },
