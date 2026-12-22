@@ -1,6 +1,6 @@
 ---
 date: 2026-12-22
-order: 725
+order: 726
 title: "The words of science"
 labels: [typing-test, library]
 ---
