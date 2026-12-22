@@ -30,9 +30,9 @@
    panels/depot-quarters.js's. */
 
 import { getActive } from "../profiles.js";
-import { ITEMS, PRICES, GRADE_NAMES, SEASON_NAMES, SEASON_WHEN, FEATS, catalogNow, inSeason, priceOf, owns, ownedIds, itemById } from "../engine/depot.js";
-import { myLedger, buyItem, recordBought, myWorn } from "../social/my-outfit.js";
-import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
+import { ITEMS, PRICES, GRADE_NAMES, SEASON_NAMES, SEASON_WHEN, FEATS, catalogNow, inSeason, priceOf, owns, ownedIds, itemById, tryOn } from "../engine/depot.js";
+import { myLedger, buyItem, recordBought, myWorn, setWorn } from "../social/my-outfit.js";
+import { mountItemSheet, sellBackWhereKept, balanceLine } from "../social/item-sheet.js";
 import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { portraitSvg } from "../util/shop-portrait.js";
@@ -296,12 +296,13 @@ function paint() {
   for (const el of root.querySelectorAll("[data-depot-balance]")) el.textContent = n(bal);
   paintComing();
   paintGranted(l.granted);
-  const worn = myWorn(p), key = JSON.stringify([wearer(), worn]);
+  const worn = stageWorn(p), key = JSON.stringify([wearer(), worn]);
   if (key !== drawnMe) {
     drawnMe = key;
     drawWorn(worn, { size: 240, seed: "dme" }).then((svg) => { if (drawnMe === key) q("[data-depot-me]").innerHTML = svg; }).catch(() => {});
     drawWorn(worn, { size: 96, seed: "dbar" }).then((svg) => { if (drawnMe === key) q("[data-depot-bar-pic]").innerHTML = svg; }).catch(() => {});
   }
+  paintStage(bal);
   goods = stock(p);
   paintGoods(p, bal);
 }
@@ -460,6 +461,98 @@ async function sellVia(it) {
   return r;
 }
 
+/* ---- Trying on ----
+   The picture is the stage: a thing kept on from its sheet stays there,
+   with what you wear, so several can be tried together and bought at once.
+   What is tried is kept while the page is open and nowhere else, and
+   nothing you wear changes until you choose it. */
+let tried = [], done = null, buying = false, trouble = "";
+/* `list` over what is worn, by the wearing rules (engine/depot.js tryOn). */
+function outfitWith(p, list) {
+  const own = [...ownedIds(p), ...list];
+  return list.reduce((worn, id) => tryOn(worn, id, own).worn, myWorn(p));
+}
+function stageWorn(p = getActive()) {
+  tried = tried.filter((id) => !owns(p, id));
+  return outfitWith(p, [...tried, ...(done ? done.ids : [])]);
+}
+const stage = {
+  worn: () => stageWorn(), ids: () => tried, has: (id) => tried.includes(id),
+  keep(id) {
+    done = null; trouble = "";
+    const p = getActive(), worn = tryOn(stageWorn(p), id, [...ownedIds(p), ...tried]).worn;
+    tried = [...tried.filter((x) => x !== id && worn.includes(x)), id];
+    say(`Trying on ${listed(tried.map(nameIn))}.`);
+    paint();
+  },
+  drop(id) { tried = tried.filter((x) => x !== id); say(tried.length ? `Trying on ${listed(tried.map(nameIn))}.` : "Your picture is as it was."); paint(); },
+};
+const nameIn = (id) => { const it = itemById(id); return it.country ? flagOfText(it.country) : `the ${it.name.replace(/^./, (c) => c.toLowerCase())}`; };
+const listed = (xs) => (xs.length > 2 ? `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}` : xs.join(" and "));
+const allOf = (k) => (k === 1 ? "it" : k === 2 ? "both" : `all ${k}`);
+function paintStage(bal) {
+  const box = q("[data-depot-try]"), open = tried.length > 0 || !!done;
+  q("[data-depot-me]").toggleAttribute("data-trying", tried.length > 0);
+  const chip = q("[data-depot-bar-try]");
+  if (chip) { chip.hidden = !open; chip.textContent = !open ? "" : tried.length ? `Trying on ${tried.length}` : "Bought"; }
+  box.hidden = !open;
+  if (!open) return;
+  q("[data-try-title]").textContent = done ? "Bought" : "Trying on";
+  q("[data-try-list]").innerHTML = (done ? done.ids : tried).map((id) => {
+    const it = itemById(id), name = it.country ? cap(flagOfText(it.country).replace(/^the /, "")) : it.name;
+    return `<li class="depot-try__row"><span class="depot-try__name">${htmlEscape(name)}</span>${done ? "" : `<span class="depot-try__price">${mark("coin")}<span>${n(priceOf(it))}</span></span><button type="button" class="depot-try__off" data-try-off="${htmlEscape(id)}" aria-label="Take off ${htmlEscape(nameIn(id))}">${icon("x")}</button>`}</li>`;
+  }).join("");
+  const total = tried.reduce((a, id) => a + priceOf(itemById(id)), 0);
+  q("[data-try-line]").textContent = [trouble, done ? done.line : balanceLine(bal, total)].filter(Boolean).join(" ");
+  const k = done ? done.ids.length : tried.length;
+  q("[data-try-buttons]").innerHTML = done ? (done.ids.length ? `<button type="button" class="btn btn--primary" data-try-act="wear">Wear ${k === 1 ? "it" : "them"}</button><button type="button" class="btn" data-try-act="done">Done</button>` : `<button type="button" class="btn" data-try-act="done">Done</button>`)
+    : `${total > bal ? `<a class="btn btn--primary" href="/you/missions/">Earn coins</a>` : `<button type="button" class="btn btn--primary" data-try-act="buy"${buying ? " disabled" : ""}>Buy ${allOf(k)} for ${n(total)}</button>`}<button type="button" class="btn" data-try-act="clear">Take ${k === 1 ? "it" : "them"} off</button>`;
+}
+/* Bought one after another by the one road, so a purchase that cannot be
+   made stops the rest and spends nothing more. */
+async function buyTried() {
+  if (buying) return;
+  buying = true; trouble = "";
+  paintStage(balanceNow());
+  const want = [...tried], got = [];
+  let bad = null;
+  for (const id of want) {
+    const r = await buyVia(itemById(id));
+    if (!r.ok) { bad = { id, r }; break; }
+    got.push(id);
+  }
+  buying = false;
+  if (!scope || !scope.alive) return;
+  tried = want.filter((id) => !got.includes(id));
+  const bal = balanceNow();
+  const why = bad ? ` ${cap(nameIn(bad.id))} was not bought${bad.r.reason === "short" ? ": there are not enough coins" : ""}.${bad.r.text ? ` ${bad.r.text}` : ""}` : "";
+  trouble = why.trim();
+  if (got.length && !bad) done = { ids: got, line: `You have ${n(bal)} coins.` };
+  say(`${got.length ? `Bought ${listed(got.map(nameIn))}. You have ${n(bal)} coins.` : ""}${why}`.trim());
+  paint();
+  focusStage();
+}
+const focusStage = () => { const el = q("[data-try-buttons] .btn"); if (el) el.focus(); };
+function wireStage() {
+  scope.on(q("[data-depot-try]"), "click", (e) => {
+    const off = e.target.closest("[data-try-off]"), b = e.target.closest("[data-try-act]");
+    if (off) { stage.drop(off.dataset.tryOff); (q("[data-try-off]") || q("#depot-show")).focus(); return; }
+    if (!b) return;
+    const act = b.dataset.tryAct;
+    if (act === "buy") { buyTried(); return; }
+    if (act === "wear") {
+      const ids = done.ids, ok = setWorn(outfitWith(getActive(), ids));
+      trouble = ok ? "" : "This browser could not save that. Try again.";
+      say(ok ? `Wearing ${listed(ids.map(nameIn))}.` : trouble);
+      if (!ok) { paint(); return; }
+    }
+    if (act === "clear") { tried = []; say("Your picture is as it was."); }
+    done = null; trouble = "";
+    paint();
+    q("#depot-show").focus({ preventScroll: true });
+  });
+}
+
 let sheet = null;
 /* A thing bought leaves its shelf, so the card that was pressed is gone
    when the sheet closes. Where the focus goes then is worked out when the
@@ -491,12 +584,13 @@ const sheetSpec = () => ({
   art: (id, o) => drawItem(id, o),
   picture: (worn, o) => drawWorn(worn, o),
   balanceNow, buyVia, sellVia, say,
-  keepOut: true,
+  keepOut: true, stage,
   onChange: () => paint(),
   onClose: sheetClosed,
 });
 function wireSheet() {
   sheet = mountItemSheet(sheetSpec());
+  wireStage();
   scope.add(() => { if (sheet && sheet.core && sheet.core.open) sheet.core.close(); });
   scope.on(root, "click", (e) => {
     const b = e.target.closest("[data-try], [data-see-q], [data-buy-q], [data-see-k]");

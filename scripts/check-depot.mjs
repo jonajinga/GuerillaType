@@ -679,6 +679,65 @@ if (B && built) {
     chk(/^You have \d+ coins\. You need \d+ more\.$/.test(s0.line) && s0.buttons[0] === "Earn coins" && !s0.buttons.some((b) => /^Buy/.test(b)), "out of reach: how many more coins it takes, and Earn coins", JSON.stringify(s0));
     await ctx.close();
   }
+  /* The fitting room: several things tried together, bought at once, worn at once; and what the other kinds do. */
+  {
+    const errs = [];
+    const { ctx, p } = await open("/you/shop/", { seedWith: { own: ["frame-rope"], worn: ["frame-rope"] } });
+    p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.depot = { ...x.depot, trades: { ...(x.depot || {}).trades, tr0000: { at: "2026-11-01T00:00:00Z", in: [], out: [], coins: 3000 } } }; return x; }); });
+    await p.reload({ waitUntil: "load" });
+    await p.waitForSelector("#depot-sec-head [data-try]");
+    const press = async (id) => { await p.evaluate((i) => { const f = document.getElementById("depot-find"); f.value = ""; f.dispatchEvent(new Event("input", { bubbles: true })); location.hash = ""; location.hash = `#item-${i}`; }, id); await p.waitForSelector(`#item-${id} [data-try], #item-${id} [data-see-k]`); await p.click(`#item-${id} button`); await p.waitForSelector("#item-sheet[open] [data-item-buttons] .btn"); };
+    const stageNow = () => p.evaluate(async () => { const t = (s) => { const e = document.querySelector(s); return e && !e.hidden && !e.closest("[hidden]") ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; const m = await import("/assets/js/social/my-outfit.js"); return { title: t("[data-try-title]"), rows: [...document.querySelectorAll(".depot-try__row .depot-try__name")].map((e) => e.textContent), line: t("[data-try-line]"), buttons: [...document.querySelectorAll("[data-depot-try]:not([hidden]) [data-try-buttons] .btn")].map((b) => b.textContent.trim()), ring: document.querySelector("[data-depot-me]").hasAttribute("data-trying"), chip: t("[data-depot-bar-try]"), worn: m.myWorn(), coins: m.myLedger().balance, small: [...document.querySelectorAll("[data-depot-try]:not([hidden]) button, [data-depot-try]:not([hidden]) a")].filter((b) => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length }; });
+    const buyable = (slot) => D.catalogNow(new Date()).filter((i) => i.slot === slot && i.grade === "standard" && !i.country && !i.season).map((i) => i.id);
+    const [h1, h2] = buyable("head"), [neck] = buyable("neck");
+    const keep = async (id) => { await press(id); await p.click("#item-sheet [data-act='try']"); await p.waitForSelector("#item-sheet [data-act='keepon']"); await p.click("#item-sheet [data-act='keepon']"); await p.waitForTimeout(150); };
+    const nameOf = (id) => D.itemById(id).name;
+    await keep(h1);
+    const s1 = await stageNow();
+    chk(s1.title === "Trying on" && s1.rows.join() === nameOf(h1) && s1.buttons.join("|") === "Buy it for 50|Take it off" && s1.ring && s1.chip === "Trying on 1" && s1.worn.join() === "frame-rope" && !s1.small, "Keep it on leaves the thing on the stage, listed with its price, and what is worn does not change", JSON.stringify(s1));
+    await keep(h2); await keep(neck);
+    const s2 = await stageNow();
+    chk(s2.rows.join() === [nameOf(h2), nameOf(neck)].join() && s2.buttons.join("|") === "Buy both for 100|Take them off" && new RegExp(`^You have ${s2.coins.toLocaleString("en-US")} coins\\. After this, ${(s2.coins - 100).toLocaleString("en-US")}\\.$`).test(s2.line), "a second hat takes the first one's place, and two things are bought together", JSON.stringify(s2));
+    await shot(p, "depot-stage-390-light");
+    await p.click("[data-try-act='buy']"); await p.waitForFunction(() => document.querySelector("[data-try-title]").textContent === "Bought", null, { timeout: 5000 }).catch(() => {});
+    const s3 = await stageNow();
+    chk(s3.title === "Bought" && s3.coins === s2.coins - 100 && s3.buttons.join("|") === "Wear them|Done" && s3.worn.join() === "frame-rope" && !s3.ring, "both are bought, each once, and nothing is worn until Wear them", JSON.stringify(s3));
+    await p.click("[data-try-act='wear']"); await p.waitForTimeout(150);
+    const s4 = await stageNow();
+    chk([h2, neck, "frame-rope"].every((id) => s4.worn.includes(id)) && s4.worn.length === 3 && !s4.title, "Wear them puts both on, over what was worn", JSON.stringify(s4.worn));
+    /* What each other kind does. */
+    const play = async (id, label, seen) => {
+      await press(id);
+      const b = await p.$eval("#item-sheet [data-item-buttons] .btn:last-child", (e) => e.textContent.trim());
+      await p.click("#item-sheet [data-act='preview']").catch(() => {});
+      const ok = seen ? await p.waitForSelector(`#item-sheet ${seen}`, { timeout: 6000 }).then(() => true, () => false) : true;
+      await p.waitForTimeout(600);
+      const line = await p.$eval("[data-item-line]", (e) => (e.hidden ? "" : e.textContent));
+      const wide = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return d.scrollWidth > d.clientWidth + 1; });
+      chk(b === label && ok && !wide, `${id}: ${label}`, JSON.stringify({ b, ok, wide, line }));
+      return line;
+    };
+    const one = (f) => D.catalogNow(new Date()).find(f).id;
+    await play(one((i) => i.slot === "cursor" && !i.season), "See it move", "[data-item-pic] .try-line__ch[data-typed]");
+    await shot(p, "depot-cursor-390-light");
+    await p.keyboard.press("Escape");
+    await play(one((i) => i.slot === "effect" && !i.season), "Play it once", '[data-item-pic] svg[data-fx="play"]');
+    await p.keyboard.press("Escape");
+    await play(one((i) => i.slot === "background" && !i.season), "See it behind you", "[data-item-pic] .try-head__pic svg");
+    await p.keyboard.press("Escape");
+    await play(one((i) => i.slot === "nameplate" && !i.season), "See your name on it", "[data-item-pic] svg text");
+    await p.keyboard.press("Escape");
+    await play(one((i) => i.group === "keycaps"), "See it on your keyboard", "[data-item-pic].item-sheet__pic--wide svg");
+    await p.keyboard.press("Escape");
+    await play(one((i) => i.group === "lights"), "See it lit", "[data-item-pic] .live-kb__lights rect");
+    await shot(p, "depot-lights-390-light");
+    await p.keyboard.press("Escape");
+    const quiet = await play(one((i) => i.group === "voices"), "Hear it", "");
+    chk(quiet === "Sound is off. Turn it on to hear this voice." && (await p.$$eval("#item-sheet [data-item-more] a", (as) => as.map((a) => a.getAttribute("href")).join())) === "/settings/sound/#pref-soundTheme", "with sound off, a voice says so, with the way to Sound", quiet);
+    chk(!errs.length, "the fitting room: no page errors", errs.join(" | "));
+    await ctx.close();
+  }
   /* A newcomer's note, and owning everything. */
   {
     const { ctx, p } = await open("/you/shop/", { seedWith: { own: [], worn: [], runsToday: 0 } });
@@ -976,7 +1035,7 @@ if (B && built) {
         await p.click("#item-sheet [data-act='try']");
         await p.waitForTimeout(300);
         const t1 = await sheetOf();
-        chk(t1.state === "Trying on" && t1.ring && /In place of your rope frame\./.test(t1.line) && /You have [\d,]+ coins\. After this, [\d,]+\./.test(t1.line) && /Only a preview/.test(t1.note) && JSON.stringify(t1.buttons) === JSON.stringify([`Buy for ${t0.price}`]), "Try on puts it on you inside the dashed ring, says what it replaces and the coins before and after, and leaves Buy", JSON.stringify(t1));
+        chk(t1.state === "Trying on" && t1.ring && /In place of your rope frame\./.test(t1.line) && /You have [\d,]+ coins\. After this, [\d,]+\./.test(t1.line) && /Only a preview/.test(t1.note) && JSON.stringify(t1.buttons) === JSON.stringify([`Buy for ${t0.price}`, "Keep it on"]), "Try on puts it on you inside the dashed ring, says what it replaces and the coins before and after, and offers Buy and Keep it on", JSON.stringify(t1));
         await p.keyboard.press("Escape");
         await p.waitForTimeout(200);
         const after = await p.evaluate(async () => ({ worn: (await import("/assets/js/social/my-outfit.js")).myWorn(), focus: document.activeElement && document.activeElement.dataset.try }));

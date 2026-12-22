@@ -632,6 +632,12 @@ G9 of plans/games.md.
 - A signed-out browser's day of joins is counted by network (`clientKey`), as every other limit is.
 - The privacy page and the guide's live duels article said a day and 30 days; both are kept. Comments that still said 30 days, a daily limit, or 10 and 25 words are put right, and the three settings that limit nothing are marked unused.
 
+## Release TBA (fitting-room): trying things on (2026-12-22)
+
+- Number 11 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Shop's picture is a stage: Keep it on leaves a thing on it, Trying on lists what is there with its price, and one button buys all of it, one purchase after another by the one road, so the account service checks each. What is tried lives in the open page alone.
+- social/try-preview.js shows what the other kinds do, each on a press in the thing's own sheet. Its code, the drawings and the sounds come only when asked for, and with less motion asked for nothing moves of itself.
+- On a phone the slim bar shows the outfit being tried and links back to the list.
+
 ## Release TBA (long-goals): sets, and marks earned by use (2026-12-22)
 
 - Number 19 of the build order for the Shop, the profile, Your items, Trades and keyboards. The time typed on each whole keyboard in use is kept with the profile (boardTime, engine/board-time.js), summed across devices, and its sheet marks 10, 50 and 100 hours. Nothing is paid for a mark.

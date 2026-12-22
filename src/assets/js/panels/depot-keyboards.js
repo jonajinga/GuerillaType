@@ -25,6 +25,7 @@
    the Trading Post. The purchase and the sale go by the same roads as
    gear's, which the page hands in. */
 
+import { previewLabel } from "../social/try-preview.js";
 import { getActive } from "../profiles.js";
 import { mount as mountDepot } from "./depot.js";
 import { partnerItems, partnerDef } from "../engine/partner-keyboards.js";
@@ -160,6 +161,7 @@ export function openKeyboard(e, ctx, said = "") {
     else {
       spec.line = balanceLine(balance, price);
       spec.buttons.push(balance < price ? { label: "Earn coins", href: "/you/missions/" } : { label: `Buy for ${n(price)}`, act: "buy" });
+      if (previewLabel(e.id)) spec.buttons.push({ label: previewLabel(e.id), act: "preview" });
     }
   }
   if (!spec.note && it && it.partner) spec.note = buildNoteOf(e.id);
@@ -167,6 +169,7 @@ export function openKeyboard(e, ctx, said = "") {
   spec.onAct = async (act) => {
     if (busy) return;
     if (act === "keep") { openKeyboard(e, ctx); return; }
+    if (act === "preview") { await core.play(e.id); return; }
     if (act === "sell" && sale && sale.ok) {
       const placed = stateOf(e, getActive()).placed;
       core.show({

@@ -37,6 +37,7 @@
    { text }], extra (an element the page keeps its form in), focus (a
    selector inside the sheet), onAct(act), onClose() }. */
 
+import { previewLabel, playPreview, stopPreview, SOUND_OFF } from "./try-preview.js";
 import { getActive } from "../profiles.js";
 import { itemById, priceOf, forSale, owns, ownedIds, tryOn, depotOf, purchasesOf, cleanTrade, SEASON_NAMES, SEASON_WHEN, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { tradable } from "../engine/trading-post.js";
@@ -109,6 +110,8 @@ export function sheetCore() {
 
   async function drawPic(s) {
     const t = ++ticket;
+    stopPreview();
+    pic.classList.remove("item-sheet__pic--wide");
     pic.classList.toggle("item-sheet__pic--try", !!s.ring);
     pic.classList.toggle("item-sheet__pic--scene", !!s.wide);
     pic.innerHTML = "";
@@ -156,7 +159,7 @@ export function sheetCore() {
   }
   /* The way back is kept as a selector too: the page may draw its
      cards again while the sheet is open. */
-  const KEYS = ["try", "buy", "more", "wear", "seeQ", "buyQ", "qSee", "thing"];
+  const KEYS = ["try", "seeK", "buy", "more", "wear", "seeQ", "buyQ", "qSee", "thing"];
   function selectorOf(a) {
     if (!a || !a.dataset) return "";
     const k = KEYS.find((x) => a.dataset[x] != null);
@@ -164,8 +167,20 @@ export function sheetCore() {
     return a.id ? `#${CSS.escape(a.id)}` : "";
   }
   function close() { if (dlg.open) dlg.close(); }
+  /* What a thing does (social/try-preview.js), in the picture's place. The
+     button pressed keeps the focus, so it can be pressed again. */
+  async function play(id, o) {
+    const s = spec, t = ++ticket;
+    pic.classList.remove("item-sheet__pic--try", "item-sheet__pic--scene");
+    let said = "";
+    try { said = await playPreview(id, pic, o); } catch { said = "That could not be shown. Try again."; }
+    if (t !== ticket || spec !== s) return;
+    if (said === SOUND_OFF) { show({ ...s, line: said, links: [{ label: "Sound settings", href: "/settings/sound/#pref-soundTheme" }], focus: "[data-act=preview]" }); return; }
+    if (said) text(lineEl, said);
+  }
   dlg.addEventListener("close", () => {
     ticket++;
+    stopPreview();
     pic.innerHTML = "";
     parkExtra();
     const s = spec, was = opener;
@@ -183,7 +198,7 @@ export function sheetCore() {
     if (act === "close" || act === "done") { close(); return; }
     if (spec.onAct) await spec.onAct(act, b);
   });
-  const core = { show, close, el: dlg, get open() { return dlg.open; }, get spec() { return spec; }, set: (patch) => { if (spec) show({ ...spec, ...patch }); } };
+  const core = { show, close, play, el: dlg, get open() { return dlg.open; }, get spec() { return spec; }, set: (patch) => { if (spec) show({ ...spec, ...patch }); } };
   cores.set(dlg, core);
   return core;
 }
@@ -218,13 +233,20 @@ export function mountItemSheet(o) {
     }
     cur = { id, mode: "try" };
     const wearable = IN_PICTURE.has(it.slot);
-    const r = tryOn(myWorn(p), id, ownedIds(p));
+    /* On the stage of the Shop (o.stage), with what is kept on there. */
+    const stage = o.stage, kept = !!stage && stage.has(id);
+    if (kept) trying = true;
+    const r = kept ? { worn: stage.worn(), replaced: [] } : tryOn(stage ? stage.worn() : myWorn(p), id, stage ? [...ownedIds(p), ...stage.ids()] : ownedIds(p));
     const price = priceOf(it), bal = o.balanceNow();
     const instead = trying ? r.replaced.map((x) => yourItem(itemById(x))) : [];
     const parts = [];
     if (instead.length) parts.push(`In place of ${list(instead)}.`);
     const buttons = [];
+    const shows = previewLabel(id);
     if (wearable && !trying) buttons.push({ label: "Try on", act: "try" });
+    else if (kept) buttons.push({ label: "Take it off", act: "unkeep" });
+    else if (trying && stage) buttons.push({ label: "Keep it on", act: "keepon" });
+    else if (shows) buttons.push({ label: shows, act: "preview" });
     const over = { state: trying ? "Trying on" : "" };
     if (!forSale(it, new Date())) {
       parts.push(FEATS[id] ? `${FEATS[id].how}, never sold.` : "Not on sale today.");
@@ -238,8 +260,8 @@ export function mountItemSheet(o) {
     core.show(base(it, {
       ...over, line: parts.join(" "), buttons,
       ring: trying, pic: trying ? () => o.picture(r.worn, { size: 200, seed: "is" }) : alone(it),
-      note: trying ? "Only a preview: your picture is as it was until you choose to wear it." : "",
-      focus: ready || trying ? "[data-act=buy]" : "",
+      note: trying ? (stage && !kept ? "Only a preview. Keep it on to try more things with it." : "Only a preview: your picture is as it was until you choose to wear it.") : "",
+      focus: trying && stage ? "[data-item-buttons] .btn:last-child" : ready || trying ? "[data-act=buy]" : "",
     }));
   }
 
@@ -297,6 +319,12 @@ export function mountItemSheet(o) {
     if (!cur || busy) return;
     const it = itemById(cur.id);
     if (act === "try") { tryIt(cur.id, false, true); return; }
+    if (act === "keepon" || act === "unkeep") {
+      if (act === "keepon") o.stage.keep(cur.id); else o.stage.drop(cur.id);
+      core.close();
+      return;
+    }
+    if (act === "preview") { await core.play(cur.id, { picture: () => o.picture(myWorn(), { size: 96, seed: "tp" }) }); return; }
     if (act === "missions") { location.href = "/you/missions/"; return; }
     if (act === "keep") { ownIt(cur.id); return; }
     if (act === "sell") { askSell(); return; }

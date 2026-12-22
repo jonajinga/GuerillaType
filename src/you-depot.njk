@@ -37,6 +37,15 @@
     <p class="depot-purse__count">{{ depotArt.coin(36, "GuerillaCoin") | safe }}<span class="depot-purse__num" data-depot-balance>0</span></p>
   </section>
 
+  {#- What is tried on, and what it costs together (panels/depot.js,
+      "Trying on"). Hidden until something is kept on. -#}
+  <section class="depot-try" id="depot-try" aria-labelledby="depot-try-h" data-depot-try hidden>
+    <h2 class="depot-try__title" id="depot-try-h" data-try-title>Trying on</h2>
+    <ul class="depot-try__list" data-try-list aria-labelledby="depot-try-h"></ul>
+    <p class="depot-try__line" data-try-line></p>
+    <div class="ap-pair ap-pair--wrap depot-try__pair" data-try-buttons></div>
+  </section>
+
   <div class="glist depot-rows">
     <div class="glist__rows">
       <a class="glist__row" href="/you/missions/">
@@ -115,7 +124,7 @@
 
   {#- The slim bar a phone keeps under the header once the picture has
       scrolled away; the same picture and coins, so it is not read twice. -#}
-  <div class="depot-bar" data-depot-bar aria-hidden="true"><span class="depot-bar__pic" data-depot-bar-pic></span>{{ depotArt.coin(22) | safe }}<b data-depot-balance>0</b> coins</div>
+  <div class="depot-bar" data-depot-bar><span class="depot-bar__me" aria-hidden="true"><span class="depot-bar__pic" data-depot-bar-pic></span>{{ depotArt.coin(22) | safe }}<b data-depot-balance>0</b> coins</span><a class="depot-bar__try" href="#depot-try" data-depot-bar-try hidden></a></div>
 
   {% include "partials/you/item-sheet.njk" %}
 

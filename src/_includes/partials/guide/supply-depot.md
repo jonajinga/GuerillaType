@@ -33,7 +33,13 @@ A part starts with **Within your coins**, a mix of what you can buy now, and the
 
 ### How to buy an item
 
-Press an item and one sheet opens, the same sheet wherever you press a thing: the item large, its name, its grade, its price, and a line on where it goes. Try on shows an item on your character, and nothing is saved until you buy it. Buy spends the coins at once, and the thing leaves the shelf and goes to your items.
+Press an item and one sheet opens, the same sheet wherever you press a thing: the item large, its name, its grade, its price, and a line on where it goes. Buy spends the coins at once, and the thing leaves the shelf and goes to your items.
+
+### Trying things on
+
+**Try on** shows an item on your character, over what you wear. **Keep it on** leaves it on the picture at the top of the Shop, so you can try more with it: a hat, then a frame, then a flag. Under the picture, **Trying on** lists what is on it and what it comes to, with one button that buys all of it and one that takes it all off. Once you have bought it, **Wear them** puts it on. Nothing you wear changes until then, and what you try is forgotten when you leave the page.
+
+What a picture cannot wear is shown another way. A cursor moves along a line of words, a personal best effect plays once, a background goes behind your picture, and a nameplate takes your own rank and name. A keyboard's part shows on the keyboard you use, its lights shine, and **Hear it** sounds a voice while Sound is on.
 
 ### What else the Shop sells for your picture
 
