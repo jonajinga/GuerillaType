@@ -1,7 +1,7 @@
 ---
-release: 658a
+release: 664
 date: 2026-12-22
-order: 695
+order: 696
 title: "What a ranked run earns waits for its answer"
 labels: [compete]
 accounts: true
