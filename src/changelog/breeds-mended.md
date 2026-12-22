@@ -1,6 +1,6 @@
 ---
 date: 2026-12-22
-order: 724
+order: 725
 title: "Breeds, spelled right in seven languages"
 labels: [typing-test, library]
 ---
