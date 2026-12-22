@@ -190,6 +190,13 @@ The rest of phase 2 of plans/word-lists.md.
 - The privacy page and the guide's short version are corrected on Share with friends, the font service, and what is kept.
 - A race room's idle check is set at least a second ahead, so its alarm cannot ring over and over (release 600). It showed only in the tests, whose clock stands still.
 - service-limits.test.ts, push.test.ts and live.test.ts cover each of these.
+## Release 905: checks that fit the work (2026-12-22)
+
+- `release-check -- --changed`, and so the check on a pull request, chooses a gate by what it opens, reads and imports (scripts/lib/pick-gates.mjs), not by a changed file's bare name found anywhere in its source. Nine files, the privacy page among them, choose 97 gates where such a change chose 218. About fifty of those hold a sentence of that page. A page that everyone opens and a file that everyone uses count only for the gates that say they are about them. package.json chooses the gates whose commands changed, not all of them. check-gate-picker holds it.
+- `--shard=2/3` takes a share of the gates chosen, dealt out by how long each takes; the pull request check runs three shares on three machines.
+- results-card, one gate that typed for 25 to 40 minutes, is five that run side by side: results-card, results-card-screens, results-card-layout, results-card-best and results-card-whole. The checks are the same, word for word, in scripts/lib/results-card/parts.mjs, which says which gate takes which part. Each of the five fails if a part is taken by none of them or by two.
+- Five gates failed on a loaded machine for their own waiting. games timed its frames beside other gates: that part is games-frames, which runs alone. brackets and settings-page read the page after a fixed wait: they read until the page has drawn. account-invite typed before the test could take a key. texts-remove read a deleted text's words before the delete had finished. No check was changed or taken out. `readUntil` is in scripts/lib/settled.mjs for the next one.
+- No What's new entry: a visitor sees nothing new.
 
 ## Release 610a: the Options menu under its button (2026-12-22)
 
