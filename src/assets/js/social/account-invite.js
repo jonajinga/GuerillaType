@@ -1,9 +1,11 @@
 /* What an account adds, said once after a good run (release 106).
 
-   A quiet card at the foot of the results: a heading with its tip and two
-   links, Create an account and Not now. It shows only in the build with
-   accounts, only signed out, only after a finished run of at least 10 wpm
-   at 90% accuracy or better, and at most once a week. Not now puts it
+   A quiet card under the results, and not in them (December 22, 2026), so
+   the results stay as short as they are without it: a heading with its
+   tip and two links, Create an account and Not now. It shows only in the
+   build with accounts, only signed out, never on a person's first run of
+   all, only after a finished run of at least 10 wpm at 90% accuracy or
+   better, and at most once a week. It goes when the results do. Not now puts it
    away for good, on this browser. Nothing is sent anywhere: the two keys
    it keeps stay in this browser (tt:account-invite). */
 
@@ -21,18 +23,21 @@ function write(v) {
 
 /* Whether the card may show for this run, at this moment. Exported for
    check-account-invite. */
-export function inviteDue(r, { now = Date.now(), state = read(), accounts, signedIn } = {}) {
+export function inviteDue(r, { now = Date.now(), state = read(), accounts, signedIn, runs = 2 } = {}) {
   const on = accounts ?? !!document.querySelector('meta[name="gt-api"]');
   const inNow = signedIn ?? document.documentElement.hasAttribute("data-signed-in");
-  if (!on || inNow || !r || r.failed) return false;
+  if (!on || inNow || !r || r.failed || runs < 2) return false;
   if (!(Number(r.wpm) >= 10 && Number(r.accuracy) >= 90)) return false;
   if (state.dismissed) return false;
   if (Number(state.last) > 0 && now - Number(state.last) < WEEK) return false;
   return true;
 }
 
-export function offerAccount(resultsEl, r) {
-  if (!resultsEl || resultsEl.querySelector("#tt-account-invite") || !inviteDue(r)) return;
+export function offerAccount(resultsEl, r, { runs } = {}) {
+  if (!resultsEl) return;
+  const was = document.getElementById("tt-account-invite");
+  if (was) was.remove();
+  if (!inviteDue(r, { runs })) return;
   const here = location.pathname + location.search;
   const card = document.createElement("aside");
   card.className = "account-invite";
@@ -51,5 +56,5 @@ export function offerAccount(resultsEl, r) {
     card.remove();
     resultsEl.focus({ preventScroll: true });
   });
-  resultsEl.appendChild(card);
+  resultsEl.after(card);
 }

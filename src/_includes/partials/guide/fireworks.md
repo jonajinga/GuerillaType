@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-fireworks", "phone", "The Fireworks start screen on a phone: a Games link, the title with a pin button and an information button, a line that says what to do, three mode tabs named Town square, Harbor, and Hill fair with Town square chosen, a control for the pace, and a wide Start button.", "The Fireworks start screen on a phone." %}
+{% guideShot "game-fireworks", "phone", "The Fireworks start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, three mode tabs named Town square, Harbor, and Hill fair with Town square chosen, a control for the pace, and a wide Start button.", "The Fireworks start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-fireworks", "computer", "The Fireworks start screen on a computer: a Games link, the title with a pin button and an information button, a line that says what to do, three mode tabs named Town square, Harbor, and Hill fair with Town square chosen, a control for the pace, and a wide Start button.", "The Fireworks start screen on a computer." %}
+{% guideShot "game-fireworks", "computer", "The Fireworks start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, three mode tabs named Town square, Harbor, and Hill fair with Town square chosen, a control for the pace, and a wide Start button.", "The Fireworks start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 

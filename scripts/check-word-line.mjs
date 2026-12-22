@@ -46,8 +46,7 @@ const parts = (r, opts = {}) => {
   if (!near(a.series.wpm.at(-1), r.wpm)) out.push(`last point ${a.series.wpm.at(-1)} ${r.wpm}`);
   if (linesUp(r.keylog)) {
     const x = r.perWordWpm, y = a.wordSpeeds;
-    /* The last word of a text has a burst of its own on the strip, and is
-       no part of the consistency. */
+    /* The last word of a text typed to its end is one of them. */
     if (x.length !== y.length || x.some((v, i) => !near(v, y[i], 0.001))) out.push(`word speeds ${x.length} ${y.length}`);
     const wrongEvents = a.slips.length;
     if (wrongEvents > a.wrongKeys) out.push(`slips ${wrongEvents} ${a.wrongKeys}`);
@@ -325,7 +324,7 @@ console.log("\n## F3. A practice run on a board that reads one place at a time (
   chk(clean.ok && !clean.ruled && note(clean) === "", "no slip: it is posted, and the card says nothing of a rule");
   const early = keys.slice(); early.splice(sp, 0, ["e", 140]);
   const er = run(T, early), e = go(er);
-  chk(er.accuracy >= 95 && !e.ok && e.ruled && note(e).startsWith("Not posted: until January 1, 2027"), "a slip the board would refuse the run for: the card says it was not posted, and why", JSON.stringify([er.accuracy, e.ok, e.reason, e.ruled]));
+  chk(er.accuracy >= 95 && !e.ok && e.ruled && note(e).startsWith("Not posted. Until January 1, 2027"), "a slip the board would refuse the run for: the card says it was not posted, and why", JSON.stringify([er.accuracy, e.ok, e.reason, e.ruled]));
   /* A time test, stopped by its clock: the slip is in its last words. */
   const TT = rankedText("time-60", 11), tk = typist(TT, { rate: 0, rnd: mulberry32(8) }).keys;
   let ms = 0, end = 0; while (end < tk.length && ms + tk[end][1] < 60000) ms += tk[end++][1];

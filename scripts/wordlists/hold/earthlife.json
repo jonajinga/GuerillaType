@@ -3404,6 +3404,31 @@
    "label": "ectomy",
    "why": "misspelled, doubled, or not a procedure",
    "lang": "en"
+  },
+  {
+   "id": "Q1138885",
+   "label": "Cranio-corpography",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4379504",
+   "label": "Rouvielois-Gregoire test",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12350567",
+   "label": "cataract operation",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q18206888",
+   "label": "ethnic plastic surgery",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q138326984",
+   "label": "myelogram",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "medical-instruments": [
@@ -4628,6 +4653,46 @@
    "label": "مقياس موضوع صورة",
    "why": "garbled",
    "lang": "ar"
+  },
+  {
+   "id": "Q196722",
+   "label": "nebuliser",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q977260",
+   "label": "artificial brain",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4653955",
+   "label": "ARTag",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4766085",
+   "label": "ankle replacement",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11607704",
+   "label": "complete denture prosthodontics",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q25387412",
+   "label": "total disc arthroplasty",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q109020203",
+   "label": "Ventriculo-peritoneal shunt",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q130632727",
+   "label": "Microneedles",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "symptoms": [
@@ -5360,6 +5425,196 @@
    "label": "Fasiasi",
    "why": "misspelled, or not of the theme",
    "lang": "id"
+  },
+  {
+   "id": "Q12167",
+   "label": "malnutrition",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q68833",
+   "label": "bone fracture",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q127724",
+   "label": "cataract",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q170518",
+   "label": "burn",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q181754",
+   "label": "heart failure",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q183134",
+   "label": "sepsis",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q203601",
+   "label": "pneumothorax",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q338802",
+   "label": "clinically isolated syndrome",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q339054",
+   "label": "Seidel test",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q970208",
+   "label": "liver failure",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q988594",
+   "label": "eczema",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1350326",
+   "label": "frostbite",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1484330",
+   "label": "Hirschberg test",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1540168",
+   "label": "neuroticism",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1729978",
+   "label": "straight leg raise",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1981783",
+   "label": "pathognomonic",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2141836",
+   "label": "chemical burn",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2163996",
+   "label": "fasciation",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2568913",
+   "label": "blue baby syndrome",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2844600",
+   "label": "muscular atrophy",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3025277",
+   "label": "abdominojugular test",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3099410",
+   "label": "schizotypy",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3519053",
+   "label": "Noble's test",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3534628",
+   "label": "Arneth count",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3803575",
+   "label": "sea-blue histiocytosis",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3954329",
+   "label": "Simmonds' test",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q5442933",
+   "label": "Femoral nerve stretch test",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7238779",
+   "label": "Pratt Test",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7577100",
+   "label": "Spiegelberg criteria",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7922940",
+   "label": "vertiginous epilepsy",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q9333215",
+   "label": "spontaneous intracranial hypotension",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11832448",
+   "label": "navel cancer",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12021165",
+   "label": "hypostatic pneumonia",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12122651",
+   "label": "meningism signs",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q12643772",
+   "label": "heat exhaustion",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q56233235",
+   "label": "spatula test",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q56343002",
+   "label": "sandwich vertebrae",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q114240379",
+   "label": "Strumpell's symptom",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "medical-specialties": [
@@ -7267,6 +7522,286 @@
    "id": "Q66563549",
    "label": "alpha actinin",
    "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q561",
+   "label": "human tooth",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q9604",
+   "label": "human skull",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q252509",
+   "label": "set of teeth",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q289472",
+   "label": "biogenic substance",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q308502",
+   "label": "abduction",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q353399",
+   "label": "adduction",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q430024",
+   "label": "human eye",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q492038",
+   "label": "human brain",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q522806",
+   "label": "the scapula",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1046513",
+   "label": "am",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1251960",
+   "label": "Greg pouch",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1370895",
+   "label": "human mouth",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1384981",
+   "label": "extension",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1591384",
+   "label": "gland in skin",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1852341",
+   "label": "caudal",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1867507",
+   "label": "anterior",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1880977",
+   "label": "external rotation",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1951981",
+   "label": "cranial",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2072063",
+   "label": "patent ductus arteriosus",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2099751",
+   "label": "rostral",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2132510",
+   "label": "posterior",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2190617",
+   "label": "internal rotation",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2357310",
+   "label": "structural gene",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2640512",
+   "label": "human lung",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2673594",
+   "label": "human nose",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2685072",
+   "label": "lateral",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2781779",
+   "label": "coronal",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2943363",
+   "label": "human body cavities",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q3409626",
+   "label": "human head",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4752310",
+   "label": "Anatomy of the cerebellum",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4973055",
+   "label": "kai shot",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q5058355",
+   "label": "cellular component",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q5121727",
+   "label": "circumduction",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q5773169",
+   "label": "histone octamer",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q6077718",
+   "label": "horizontal body cut",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7446273",
+   "label": "segmental innervation",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q10590728",
+   "label": "set of muscles",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11124070",
+   "label": "human pelvis",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q11392181",
+   "label": "human nervous system",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q15650150",
+   "label": "pair of human eyes",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q20645683",
+   "label": "human reproductive system",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q24960869",
+   "label": "radice",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q49257364",
+   "label": "infancy stage",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q56303159",
+   "label": "medial",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66500683",
+   "label": "superior epigastric veins",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66506376",
+   "label": "segmentation",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66543262",
+   "label": "incisive foramina",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66568754",
+   "label": "middle meningeal veins",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66569122",
+   "label": "sesamoid bones of hand",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66569447",
+   "label": "brachial nodes",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66571821",
+   "label": "occipital",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66571836",
+   "label": "basal",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66571848",
+   "label": "ulnar",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66590381",
+   "label": "nephrocyte",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q66591893",
+   "label": "biological molecular complex",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q106491132",
+   "label": "Kambu",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "muscles": [
@@ -7359,6 +7894,26 @@
    "id": "Q12046616",
    "label": "musculus gluteus superficialis",
    "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q286020",
+   "label": "sinoatrial node",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q509053",
+   "label": "atrioventricular node",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1577202",
+   "label": "atrioventricular bundle",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2014587",
+   "label": "subendocardial branches",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "bones": [
@@ -7457,6 +8012,21 @@
    "label": "Platter Knochen",
    "why": "misspelled, or not of the theme",
    "lang": "de"
+  },
+  {
+   "id": "Q19544",
+   "label": "glenoid fossa",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q780355",
+   "label": "pterygopalatine fossa",
+   "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q116312081",
+   "label": "tarsal sinus",
+   "why": "not of the theme, or a double, by a reader of the whole list"
   }
  ],
  "cell-types": [

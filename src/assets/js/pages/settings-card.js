@@ -21,7 +21,7 @@ import { speedUnit, speedValue, unitTip } from "../util/speed-unit.js";
 import { showDecimals, shownAccuracy, shownNumber } from "../util/number-look.js";
 import { MARK_BACKSPACE } from "../share/codec.js";
 import { runCoaching } from "../engine/coach/run.js";
-import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedCountHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, detailRowHtml, sectionHtml, missedCountHtml, partsHtml, earnedStackNode, wordsRowHtml, namesHtml } from "../util/results-card-view.js";
 import { talliesHtml } from "../fx/tallies.js";
 import { missionRowsHtml } from "../util/results-missions.js";
 
@@ -64,7 +64,7 @@ function sampleCard() {
       raw: { value: speedValue(76, unit), label: `${unit} raw` },
       consistency: { value: `${shownNumber(81.2, dec)}%`, label: "consistency" },
       errors: { value: "4", label: "mistakes", sub: "4 fixed" },
-      time: { value: "30s", label: "time", sub: "12 min today" },
+      time: { value: "30s", label: "time" },
       xp: { value: speedValue(72, unit), label: `${unit} measured speed`, tip: `Up ${speedValue(0.6, unit)} ${unit}` },
     },
     pbHtml: `<span class="results__pr results__pr--lifetime">New personal best</span>`,
@@ -81,11 +81,10 @@ function sampleCoaching() {
   return runCoaching({ wpm: 66, raw: 76, acc: 92, ms: 30000, chars: 190, mode: "time", eh: [4, 3, 3, 6] },
     {}, { now: Date.now(), unit: speedUnit(), runKeys: [{ k: "d", ms: 310, n: 9, missed: 3 }, { k: "m", ms: 280, n: 7, missed: 2 }, { k: "a", ms: 250, n: 12, missed: 2 }] });
 }
-/* The sample's sections of More about this run, closed, as the card
+/* The sample's sections of Details, closed, as the card
    draws them. */
 function sampleSections(xpTip) {
   const unit = speedUnit();
-  const fig = (v, label) => `<div class="results__metrics"><div class="results__metric"><span class="results__value">${v}</span><span class="results__label">${label}</span></div></div>`;
   const rows = {
     /* A sample run's three items, as the card draws them. */
     coaching: [`<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(sampleCoaching())}</div></div>`],
@@ -93,19 +92,18 @@ function sampleSections(xpTip) {
       coins: { before: 1654, after: 1666, reasons: [] },
       xp: { speed: `${speedValue(72, unit)} ${unit}`, gain: `+${speedValue(0.6, unit)} ${unit}`, tip: xpTip, bar: { from: 40, to: 46 } },
       service: { allBefore: 52320, all: 52340, week: 2196, gain: 20 },
-      honor: { before: 34, after: 35, lines: [{ text: "Steady hands", desc: "Type a run at 95% accuracy or more." }] },
-    })],
-    /* Two tasks this run moved: one near done, and one with the link
-       that starts the exact test that finishes it (release 357). */
-    missions: [missionRowsHtml({ rows: [
+      honor: { before: 34, after: 35, lines: [{ text: "Steady hands", count: 1, desc: "Type a run at 95% accuracy or more." }] },
+    }), `<div class="results__missions"><h4 class="results__row-title">Missions</h4>${missionRowsHtml({ rows: [
+      /* Two tasks this run moved: one near done, and one with the link
+         that starts the exact test that finishes it (release 357). */
       { id: "sample-runs", name: "Type 15 runs", count: 12, n: 15, before: 11, gain: 1, near: true, left: 3, said: "Type 15 runs: 12/15, up 1 this run, 3 to go." },
       { id: "sample-time", name: "Type 10 minutes", count: 7, n: 10, before: 6, gain: 1, near: true, left: 3, said: "Type 10 minutes: 7/10, up 1 this run, 3 to go.", finish: { text: "Take a 3-minute test", href: "/practice/?mode=time&duration=180" } },
-    ], arrow: RESULT_ICONS.next })],
-    words: [detailRowHtml("Mistakes", fig("4", "mistakes"), "data-errors-row"), detailRowHtml("Missed words", missedCountHtml(SAMPLE_MISSED, SAMPLE_MISSED.length, 15))],
-    chart: [detailRowHtml("Speed", fig(speedValue(76, speedUnit()), "raw"))],
-    keys: [detailRowHtml("Keys that slowed you down", "")],
+    ], arrow: RESULT_ICONS.next })}</div>`],
+    words: [detailRowHtml("Missed words", wordsRowHtml({ lead: missedCountHtml(SAMPLE_MISSED, SAMPLE_MISSED.length, 15), names: namesHtml(SAMPLE_MISSED) })), detailRowHtml("Characters", `<p class="run-detail__chars" data-errors-row><span class="run-detail__stat"><strong>4</strong> mistakes</span></p>`)],
+    chart: [`<div class="results__row results__row--wide"><div class="results__row-body results__facts"><span>Raw <b class="results__fig">${speedValue(76, speedUnit())}</b></span></div></div>`],
     compared: [],
-    run: [detailRowHtml("More", "")],
+    replay: [],
+    run: [detailRowHtml("Also", "")],
   };
   return RESULT_SECTIONS.map(([id, title]) => (rows[id].length ? sectionHtml({ id, title, rows: rows[id] }) : "")).join("");
 }
@@ -163,7 +161,6 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
       actionHtml(RESULT_ICONS.share, "Share", { attrs: "data-main" }),
       actionHtml(RESULT_ICONS.repeat, "Repeat", {}),
       actionHtml(RESULT_ICONS.target, "Practice my mistakes", {}),
-      moreMenuHtml([]),
     ];
     stage.innerHTML = `<div class="results results--run results--preview"><div class="results__head"></div>${partsHtml({
       actions,
@@ -176,7 +173,7 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
     if (!stage) return;
     const card = stage.querySelector(".results--preview");
     if (!card) return;
-    /* The chart is drawn in the Chart section of More about this run,
+    /* The chart is drawn in the Chart section of Details,
        which is closed here, as on the card. */
     arrangeCard(card, layout, data);
     for (const el of card.querySelectorAll(".results__head [id]")) el.removeAttribute("id");

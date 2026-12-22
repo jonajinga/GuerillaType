@@ -86,9 +86,13 @@ const sides = ["t", "r", "b", "l"];
    starts to watch, before that disc is first painted. */
 const resized = typeof ResizeObserver === "function" ? new ResizeObserver((rows) => { for (const give of rows.map((r) => measureRoom(r.target))) if (give) give(); }) : null;
 const hostOf = (el) => (el.parentElement && el.parentElement.matches(ROOM_HOST) && el.parentElement.children.length === 1 ? el.parentElement : el);
-function clearRoom(el) {
+/* `keep`: the disc still shows the picture its room was made for, so the
+   room stays on it until the new drawing is measured, and nothing under
+   it moves. */
+function clearRoom(el, keep = false) {
   roomOf.delete(el);
   if (resized) resized.unobserve(el);
+  if (keep) return;
   for (const n of [el, hostOf(el)]) {
     if (!n.hasAttribute("data-gear-room")) continue;
     n.removeAttribute("data-gear-room");
@@ -226,7 +230,7 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = f
   /* Kept while the held drawing shows, so a second paint before the new
      one is ready holds it too. */
   if (!held) delete el.dataset.held;
-  clearRoom(el);
+  clearRoom(el, held);
   if (!held) {
     el.removeAttribute("style");
     delete el.dataset.pic;

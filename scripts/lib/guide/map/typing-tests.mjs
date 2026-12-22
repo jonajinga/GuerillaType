@@ -115,7 +115,7 @@ export default {
     { title: "After a test", articles: [
       {
         slug: "the-results-card", title: "The results card",
-        summary: "What the card shows after a run, its buttons, the sections under More about this run, and how to choose its layout.",
+        summary: "What the card shows after a run, its buttons, the sections of Details, and how to choose its layout.",
         asks: ["results card", "what does raw wpm mean", "more about this run", "what is the chart", "next test button", "edit the results card", "too short to count"],
         also: ["personal-bests", "practice-my-mistakes", "supply-drops", "sharing-a-run"],
         open: [{ label: "Open Settings, After a run", href: "/settings/after-a-run/" }],

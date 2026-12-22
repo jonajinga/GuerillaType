@@ -193,6 +193,7 @@ export class TypingEngine {
     this.lastTs = 0;
     this.lastWordStartTs = 0;
     this.perWordWpm = [];
+    this._lastWordMs = 0;
     this._wordMarks = [];
     /* The place of the space that ended each word in perWordWpm, so a
        page can tell which word each speed belongs to. */
@@ -651,6 +652,7 @@ export class TypingEngine {
     this.wrongShift = 0;
     this.shiftJudged = 0;
     this.perWordWpm = [];
+    this._lastWordMs = 0;
     this._wordMarks = [];
     /* The place of the space that ended each word in perWordWpm, so a
        page can tell which word each speed belongs to. */
@@ -1058,6 +1060,10 @@ export class TypingEngine {
        one; at the end of the text that ends the run. */
     this._passKeyless();
     if (this.finished) return;
+
+    /* How long the last word took, when this key finished the text: no
+       space comes after it to time it by (finish, _scoreLastWord). */
+    if (this.cursor >= this.targetArr.length) this._lastWordMs = Math.round(this._lastKeyAt - this.startTs) - Math.round(this.lastWordStartTs - this.startTs);
 
     // Check end conditions. Adaptive mode is bounded (a 60-word session
     // generated from your weak keys); zen mode is endless and only ends
@@ -1909,10 +1915,7 @@ export class TypingEngine {
             put(tlb, secs === 1 ? "second left" : "seconds left");
           }
         } else if (this.mode === "words") {
-          /* The words left (plans/app.md, decision 15): the words not yet
-             finished, the one under the cursor included. */
-          const wordsDone = this.targetArr.slice(0, this.cursor).join("").split(/\s+/).filter(Boolean).length;
-          const left = Math.max(0, this.wordsTarget - wordsDone + (this.cursor > 0 && this.targetArr[this.cursor - 1] !== " " ? 1 : 0));
+          const left = this._wordsLeft();
           put(tel, String(Math.min(this.wordsTarget, left)));
           put(tlb, left === 1 ? "word left" : "words left");
         } else if (isPuzzleMode(this.mode) || this.mode === "quote" || this.mode === "dialogue" || this.mode === "dictionary" || this.mode === "custom" || this.mode === "lesson" || this.mode === "drill" || this.mode === "challenge" || this.mode === "adaptive" || this.mode === "letters" || this.mode === "book" || this.mode === "idiom" || this.mode === "poem" || this.mode === "parable") {
@@ -1937,6 +1940,29 @@ export class TypingEngine {
       }
       setFill(this.timerEl, pct);
     }
+  }
+
+  /* The words left (plans/app.md, decision 15): the words not yet
+     finished, the one under the cursor included. At the end of the text
+     there is none: a replay stopped there on "1 word left". */
+  _wordsLeft() {
+    const begun = this.targetArr.slice(0, this.cursor).join("").split(/\s+/).filter(Boolean).length;
+    const inside = this.cursor > 0 && this.cursor < this.targetArr.length && this.targetArr[this.cursor - 1] !== " ";
+    return Math.max(0, this.wordsTarget - begun + (inside ? 1 : 0));
+  }
+
+  /* The last word of a text typed to its end is a word like the others,
+     timed to its last letter, though no space follows it (the owner,
+     December 22, 2026; plans/consistency-last-word.md). A run that ends
+     inside a word, as a timed one does, has none. The judge does the same
+     (verify.js, engineWordWpm). */
+  _scoreLastWord() {
+    const end = this.targetArr.length;
+    if (this.cursor < end || !(this._lastWordMs > 0)) return;
+    let letters = 0;
+    for (let i = end - 1; i >= 0 && this.targetArr[i] !== " "; i--) letters++;
+    const wpm = (letters / 5) / (this._lastWordMs / 60000);
+    if (letters > 0 && wpm < 400) { this.perWordWpm.push(wpm); this._perWordAt.push(end); }
   }
 
   finish() {
@@ -1977,6 +2003,7 @@ export class TypingEngine {
        one, so raw is never below speed (release 241). */
     const r = rawWpm(this.totalKeystrokes + this.autoCorrect, ms);
     const acc = accuracy(this.correctKeys - this.autoCorrect, this.totalKeystrokes);
+    this._scoreLastWord();
     /* null with fewer than two finished words (util/stats-math.js). */
     const cons = consistency(this.perWordWpm);
     /* The last word of a text has no space after it, so nothing above

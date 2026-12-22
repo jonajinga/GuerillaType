@@ -62,7 +62,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { openCardMore } from "./lib/test-bar.mjs";
+import { openShareAlso } from "./lib/test-bar.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -369,10 +369,10 @@ try {
      24 keys over about 5.5 seconds. */
   await pA.keyboard.type(String(await pA.evaluate(() => (Array.isArray(window.__tt.target) ? window.__tt.target.join(" ") : window.__tt.target))).slice(0, 24), { delay: 230 });
   await pA.keyboard.press("Escape");
-  await openCardMore(pA);
+  await openShareAlso(pA);
   await pA.waitForTimeout(100);
-  const sugRow = await pA.evaluate(() => { const r = document.getElementById("tt-suggest"); const share = document.getElementById("tt-share"); return { shown: !!r && r.getClientRects().length > 0, inCard: !!r && !!r.closest("#tt-card-menu"), afterShare: !!r && !!share && !!(share.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
-  chk(sugRow.shown && sugRow.inCard && sugRow.afterShare, "the results card's More has Suggest to a friend, after Share", JSON.stringify(sugRow));
+  const sugRow = await pA.evaluate(() => { const r = document.getElementById("tt-suggest"); return { shown: !!r && r.getClientRects().length > 0, inCard: !!r && !!r.closest("#share-sheet [data-share-also]") }; });
+  chk(sugRow.shown && sugRow.inCard, "the sheet the card's Share opens has Suggest to a friend, among the ways to share", JSON.stringify(sugRow));
   await pA.click("#tt-suggest");
   await pA.waitForSelector("#suggest-sheet[open]");
   await pA.waitForFunction(() => !/Finding your friends/.test(document.getElementById("suggest-status").textContent), null, { timeout: 10000 });

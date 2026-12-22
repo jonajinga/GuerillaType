@@ -193,7 +193,7 @@ export function createQualifying() {
        no longer be the board's text. Rare, on a code list: not offered. */
     if (!text || text[0] === "/") { want(board); return null; }
     current = { board, ticket: t, text };
-    import("./ranked-run.js").catch(() => {});
+    import("./ranked-run.js").then((m) => { card = m; }).catch(() => {});
     /* The next test with these settings has its ticket waiting. */
     want(board);
     return { board, text, extras: boardExtras(board) };
@@ -217,20 +217,25 @@ export function createQualifying() {
      run was typed on a board's text with its settings unchanged and the
      service would take it; else nothing at all. A ticket serves one
      card. */
-  function decorate(resultsEl, r, { stopped = false, setup } = {}) {
+  let card = null;
+  function decorate(resultsEl, r, { stopped = false, setup, place } = {}) {
     const c = current;
     current = null;
     const mine = ++shown;
     if (!c || !resultsEl || !typedOn(c, r) || qualifyingBoard(setup) !== c.board) return;
     const check = preflight({ board: c.board, text: c.text, result: r, stopped, expiresAt: c.ticket.expiresAt, lines: !!c.ticket.lines });
     if (!check.ok && !check.ruled) return;
-    import("./ranked-run.js").then((m) => {
-      if (mine !== shown || resultsEl.hidden || resultsEl.querySelector("#tt-ranked-result")) return;
+    const paint = (m) => {
+      if (mine !== shown || resultsEl.querySelector("#tt-ranked-result")) return;
       const run = m.createRankedRun({ board: c.board, quiet: true });
       if (!run) return;
       run.adopt(c.ticket, c.text);
-      run.decorateResults(resultsEl, r, { stopped });
-    }).catch(() => {});
+      run.decorateResults(resultsEl, r, { stopped, place });
+    };
+    /* Loaded while the run was typed (take, above), so its lines are on the
+       card from the first paint. */
+    if (card) paint(card);
+    else import("./ranked-run.js").then((m) => { if (!resultsEl.hidden) paint(m); }).catch(() => {});
   }
 
   return { take, prepare, holds, decorate };

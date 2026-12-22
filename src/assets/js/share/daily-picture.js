@@ -6,14 +6,14 @@
    scripts/check-daily-result.mjs): the site's name and "daily run", the
    UTC day of the Daily and its language when it is not English, the
    speed in the person's unit, the accuracy, one block for each word,
-   filled for a clean word and hollow for a missed one, a line that says
+   filled for a word left right and hollow for one left wrong, a line that says
    so, and the site's address. No handle, no name and none of the words
    of the run: the model below has no place for them. The blocks are
    drawn as shapes, never typed as characters, so there is no emoji.
 
-   A word is missed when it was wrong as you moved on (the board's
+   A word is hollow when it was wrong as you moved on (the board's
    56.3): any letter of it typed wrong and not put right, or skipped.
-   A mistake put right before the next word leaves it clean.
+   A mistake put right before the next word leaves it filled.
 
    The look is the share cards' (lib/og/theme.js, copied to
    /assets/js/og/ by the build and loaded with the picture): ink on
@@ -27,12 +27,12 @@
 
 export const SIZE = 1080;
 export const MAX_BLOCKS = 200;
-export const LEGEND = "Filled: a clean word. Hollow: a missed word.";
+export const LEGEND = "Filled: a word left right. Hollow: a word left wrong.";
 export const TITLE = "GuerillaType daily run";
 const PAD = 72;
 const FONT = "GT Daily Picture";
 
-/* Clean (true) or missed (false), one for each word of the text, in
+/* Left right (true) or left wrong (false), one for each word of the text, in
    order. `typed` is the engine's result.typed (a skipped place reads as
    its own letter there), `skipped` its result.skippedSpans. */
 export function wordBlocks(target, typed, skipped) {
@@ -87,7 +87,7 @@ export function dailyModel({ speed, acc, blocks, day, lang } = {}) {
 /* The words a reader hears for the picture. */
 export function pictureAlt(m) {
   const clean = m.blocks.filter(Boolean).length;
-  return `Your daily run, ${m.date}: ${m.speed}, ${m.accuracy} accuracy, ${clean} of ${m.blocks.length} words clean.`;
+  return `Your daily run, ${m.date}: ${m.speed}, ${m.accuracy} accuracy, ${clean} of ${m.blocks.length} words left right.`;
 }
 
 /* Where the blocks go: up to 10 a row, as large as fits the space. */
