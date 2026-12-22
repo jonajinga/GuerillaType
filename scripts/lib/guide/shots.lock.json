@@ -12397,8 +12397,8 @@
     "file": "stories-computer-dark.webp",
     "width": 1382,
     "height": 787,
-    "bytes": 68780,
-    "sha": "3740453f72d4cd48fab2c9282a12a5e38209988c85e345023ac1887ba892a696",
+    "bytes": 68650,
+    "sha": "a2c746f1417896568458f6c5fb09eb5f8a37fe4541fa0342d7d114d1e330c817",
     "fp": {
       "off": {
         "hash": "572eb5b9f014ec193a163c3bcf2330ad5cb9345d86f30a58c0499a3253f2c736",
@@ -12440,19 +12440,14 @@
           "“The Cats of Ulthar”"
         ]
       }
-    },
-    "onFile": "stories-computer-dark-on.webp",
-    "onWidth": 1382,
-    "onHeight": 787,
-    "onBytes": 68778,
-    "onSha": "ade7e10596430adf4d3509c9f069dbdfd3b0f65aa825e35ac0c72ebdc17ba94f"
+    }
   },
   "stories-computer-light": {
     "file": "stories-computer-light.webp",
     "width": 1382,
     "height": 787,
-    "bytes": 69776,
-    "sha": "5b32b145e79381a5e0e28063a910eebe848049f2bd447606b210cb47ef4e630c",
+    "bytes": 69536,
+    "sha": "df8206cb2a0d264c8af6a4372e115921933e542198a2491fd01faafee953d937",
     "fp": {
       "off": {
         "hash": "e19d93123e56d4d8173d1d3e64674f93b3d27caf75cbf258cc4c2bbc80289a69",
@@ -12494,22 +12489,17 @@
           "“The Cats of Ulthar”"
         ]
       }
-    },
-    "onFile": "stories-computer-light-on.webp",
-    "onWidth": 1382,
-    "onHeight": 787,
-    "onBytes": 69868,
-    "onSha": "b3a947c9dec9f33db8eae732deedec46728849afc446fa9e3325514bac860eb9"
+    }
   },
   "stories-phone-dark": {
     "file": "stories-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 57594,
-    "sha": "da481d274cdca48f435408373e8255b8e3a564211bb9fe4d3e1148dc8e82e19d",
+    "bytes": 57020,
+    "sha": "e53b8279563ac1fec61662256ba03a0ad9a8b17f10d00963fd6e47e1314eb2d4",
     "fp": {
       "off": {
-        "hash": "20df1039f219ff73587971eddbd3006e0e2ec20e7b274e9e54c8527fb1593ada",
+        "hash": "a810ccbb2458e72bfd3c32612753390b02f71bf1a3172ef8e28169d33fcf5bcd",
         "n": 85,
         "texts": [
           "2.5 hr",
@@ -12576,8 +12566,8 @@
     "file": "stories-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 58614,
-    "sha": "30448245148297a5bee303de29408af80ab6a2752c60f7dff3118648104db336",
+    "bytes": 58042,
+    "sha": "0eda2632abb4ebda556dde95c376a4a05d19eb34e6dcdf7afb07de78cd91bb4a",
     "fp": {
       "off": {
         "hash": "53fa6ead3b9aaebc8c6cbd9a99b6bfa6fa284e8d91cdc5225fb27cc48a8fcc48",

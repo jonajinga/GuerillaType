@@ -1663,6 +1663,13 @@ export default function (eleventyConfig) {
      null when it has none; partials/cover.njk draws it. */
   const COVERS = loadCovers();
   eleventyConfig.addFilter("cover", (item) => coverOf(item, COVERS));
+  /* A shelf's cover, small (scripts/shelf-covers.mjs): the copy in
+     assets/img/shelf/ when there is one, else the cover as it was given. */
+  const SHELF_COVERS = new Set(fs.existsSync("src/assets/img/shelf") ? fs.readdirSync("src/assets/img/shelf") : []);
+  eleventyConfig.addFilter("shelfCover", (url) => {
+    const name = String(url || "").split("/").pop();
+    return SHELF_COVERS.has(name) ? `/assets/img/shelf/${name}` : url;
+  });
   /* Every picture a list's thumbnail can open larger
      (util/picture-viewer.js; src/covers-data.njk): by "book:<slug>",
      "story:<slug>" or "parable:<id>", [address, width, height, alt,

@@ -137,6 +137,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - A post's page, and a vote's, is a grid, where the title's automatic margins shrank it to its words and centered it. It takes the whole column now (board.css). The vote's page had two links back to Feedback, the page's own and the breadcrumb: the breadcrumb is gone, as on a post's page.
 - The board's file of posts follows releases 614 and 617: Themed word lists names its languages, the Planned post about more languages is Live, a new one is about more subjects, Word lists to type names favorites, and The release you are using is new: 284 posts, 278 of them Live. The board already held the first file, so board-now-614.sql corrects the three posts there; board-now.sql applied again then adds only the two new ones.
+## Release TBA: letters marked from the first key (2026-12-22)
+
+- On a slow first visit the words are on the screen seconds before the engine is, and keys typed meanwhile were kept but not shown. The early script (typing-shell.njk) now marks each one as the engine will: right or wrong, the wrong key under its letter, the cursor moved on, Backspace undone. It does so only under the standard rules: nm in tt:first-test says a rule or a look is chosen that it does not know (practice-boot.js, plainMarks), and an untouched browser has none. When the engine arrives it types the same keys again, as before, so the run and its numbers are unchanged.
+- A phone keyboard that names no key ("Unidentified") and only writes in the field lost what it wrote before the engine loaded; the early script takes those letters from the field now.
+- The shelves of the library, the stories and the plays show small copies of their covers, 270 by 405 (scripts/shelf-covers.mjs, src/assets/img/shelf/, the shelfCover filter), in place of files 1,000 px wide.
+- Gates: check-early-paint compares the early marks with the engine's; check-covers holds one small copy for each shelf cover.
 
 ## Release 617: the release number, shown quietly (2026-12-22)
 

@@ -93,7 +93,7 @@ import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWp
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
-import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun } from "../engine/test-rules.js";
+import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun, ASSISTS } from "../engine/test-rules.js";
 import { leftIn } from "../stats/accuracy-view.js";
 import { slowScore } from "../engine/slow-words.js";
 import { parsePairs, confusionDrill, seedOf, runPairs, drillHref } from "../engine/confusions.js";
@@ -8669,6 +8669,16 @@ function summaryShort() {
    reaches the next first paint; but a visit stores nothing until there
    is something to keep (profiles.js holds the same rule), so with
    nothing chosen and every setting at its default it writes nothing. */
+/* Whether a letter typed under this person's rules is judged and drawn
+   as it is for someone who changed nothing. The rules that never touch
+   a letter (the failing ones, how a restart works, the extras) are left
+   out, and what is left is compared with an untouched profile's. */
+const NOT_MARKS = ["difficulty", "minWpm", "minAcc", "minBurst", "minBurstMode", "failRulesAlso", "quickEnd", "quickRestart", "paragraphRestart", "repeatQuotes", "punctuation", "numbers"];
+function plainMarks(p) {
+  const kept = (who) => { const c = testConfig(who); for (const k of NOT_MARKS) delete c[k]; return JSON.stringify(c); };
+  const pr = p.preferences || {};
+  return kept(p) === kept({ preferences: {}, settings: {} }) && !ASSISTS.some((k) => !!pr[k]) && !pr.layoutEmulate && !pr.hideExtraLetters;
+}
 function writeFirstTest() {
   const p = getActive() || profile;
   const set = p.settings || {};
@@ -8704,6 +8714,10 @@ function writeFirstTest() {
      this module, which draws them through the modifiers. (Not x, which
      is the cursor's look.) */
   if (profileMods(p).on.length) out.mo = 1;
+  /* nm: a rule or a look is chosen that changes how a typed letter is
+     judged or drawn, so the first paint, which marks the keys typed
+     before this module loads, marks none (typing-shell.njk). */
+  if (!plainMarks(p)) out.nm = 1;
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
@@ -8715,7 +8729,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo && !out.g && !out.hg;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo && !out.g && !out.hg && !out.nm;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
