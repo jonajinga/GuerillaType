@@ -57,6 +57,15 @@ export const bossHealth = (boss, seats) => (BOSSES[boss].health || DEADLINE_HEAL
    counter at full combo. */
 export const mostDamage = (pace, ms, keysPerSec) => Math.max(1, ms / 1000) * keysPerSec * letterWorth(pace) * COUNTER * 2;
 
+/* What everyone in the room is told: small, whole, and the same for all. */
+export function raidState({ s }) {
+  return {
+    v: s.version, at: s.at, phase: s.phase, since: Math.round(s.since), hp: Math.round(s.hp * 10) / 10, max: Math.round(s.hpMax * 10) / 10,
+    strike: s.strike, stagger: Math.round(s.stagger), rallies: s.rallies, over: s.over,
+    seats: s.seats.map((x) => [x.hearts, x.game ? 1 : 0, x.counters, x.guards, x.rallies, x.lost, Math.round(x.dealt)]),
+  };
+}
+
 /* A raid. `seats` is [{ pace, game }], `order` the bosses', `start` the
    ms at which the first walks in. Times given to it only ever go on. */
 export function makeRaid({ seed, seats, order = [0, 1, 2, 3, 4], start = 0, keysPerSec = 25 }) {
@@ -87,8 +96,8 @@ export function makeRaid({ seed, seats, order = [0, 1, 2, 3, 4], start = 0, keys
   }
   function settle(t) {
     /* Everyone standing who neither guarded nor countered. */
-    const there = up(), safe = there.filter((x) => x.safe === s.strike);
-    for (const x of there) if (x.safe !== s.strike) loseHeart(x, t);
+    const there = up(), safe = there.filter((x) => x.safe >= s.strike);
+    for (const x of there) if (x.safe < s.strike) loseHeart(x, t);
     if (s.over) return;
     if (safe.length * 2 >= there.length) { s.stagger = t + STAGGER_MS; }
     s.strike++; s.version++;
@@ -100,7 +109,7 @@ export function makeRaid({ seed, seats, order = [0, 1, 2, 3, 4], start = 0, keys
     x.n++;
     if (x.hearts <= 0) { x.next = t + 500; return; }
     const strike = fightFrom() + strikeAt(seed, boss(), s.strike), wind = seeMs(x.pace) + 220 + 5 * keyMs(x.pace);
-    const winding = t >= strike - wind && t < strike && x.safe !== s.strike;
+    const winding = t >= strike - wind && t < strike && x.safe < s.strike;
     const fallen = s.rallies > 0 && s.seats.find((y) => y.hearts <= 0 && t - y.down > 3500 && !(y.helper >= 0 && y.helper !== i && t - y.helped < 4000));
     if (winding) {
       /* Nine in ten, a counter or a guard comes off. */
@@ -138,7 +147,7 @@ export function makeRaid({ seed, seats, order = [0, 1, 2, 3, 4], start = 0, keys
       const due = fightFrom() + strikeAt(seed, boss(), s.strike);
       let who = -1;
       s.seats.forEach((x, i) => { if (x.game && x.next <= t && (who < 0 || x.next < s.seats[who].next)) who = i; });
-      const people = s.seats.some((x) => !x.game && x.hearts > 0 && x.safe !== s.strike);
+      const people = s.seats.some((x) => !x.game && x.hearts > 0 && x.safe < s.strike);
       const settleAt = due + (people ? SETTLE_MS : 0);
       if (who >= 0 && s.seats[who].next <= settleAt) { play(s.seats[who], who, s.seats[who].next); continue; }
       if (t >= settleAt) { settle(due); continue; }
@@ -176,7 +185,10 @@ export function makeRaid({ seed, seats, order = [0, 1, 2, 3, 4], start = 0, keys
     safe(i, { at, n, counter }, t) {
       to(t);
       const x = s.seats[i];
-      if (!x || x.hearts <= 0 || at !== s.at || n !== s.strike || s.phase !== "fight" || x.safe === n) return false;
+      if (!x || x.hearts <= 0 || at !== s.at || s.phase !== "fight" || x.safe >= n) return false;
+      /* The strike on its way, or the one after it while the last is still
+         being settled. */
+      if (n !== s.strike && n !== s.strike + 1) return false;
       if (t < fightFrom() + strikeAt(seed, boss(), n) - 9000) return false;
       x.safe = n; if (counter) x.counters++; else x.guards++;
       s.version++;
