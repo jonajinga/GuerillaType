@@ -39,6 +39,7 @@ import { getActive } from "../profiles.js";
 import { itemById, priceOf, forSale, owns, ownedIds, tryOn, depotOf, purchasesOf, cleanTrade, SEASON_NAMES, SEASON_WHEN, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { tradable } from "../engine/trading-post.js";
 import { myWorn, mySellable, setWorn, toggleItem } from "./my-outfit.js";
+import { listedHere } from "./purse-kept.js";
 import { flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
 import { quartersShown } from "../util/quarters-switch.js";
@@ -245,10 +246,15 @@ export function mountItemSheet(o) {
     const on = worn.includes(id);
     const s = mySellable(id);
     const links = [];
-    if (s.ok) links.push({ label: `Sell back for ${n(s.coins)} GuerillaCoin`, act: "sell" });
-    if (ACCOUNTS && tradable(id)) links.push({ label: "List in Trades", href: `/you/trades/#list-${id}` });
+    /* A thing in an open listing is not sold back, and is not listed
+       twice; what was earned is never listed. */
+    const listed = ACCOUNTS && listedHere(id);
+    if (s.ok && !listed) links.push({ label: `Sell back for ${n(s.coins)} GuerillaCoin`, act: "sell" });
+    if (listed) links.push({ label: "See your listing", href: "/you/trades/" });
+    else if (ACCOUNTS && tradable(id) && (s.ok || s.reason === "cooldown")) links.push({ label: "List in Trades", href: `/you/trades/#list-${id}` });
     let note = "";
-    if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
+    if (listed) note = "Listed in Trades. Withdraw the listing to sell it back.";
+    else if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
     core.show(base(it, {
       state: on ? (isUsed(it) ? "In use" : "Worn") : "You own this", line: said || cameHow(p, it), note,
       pic: () => (IN_PICTURE.has(it.slot) ? o.picture(on ? worn : tryOn(worn, id, ownedIds(p)).worn, { size: 200, seed: "is" }) : o.art(it.id, { size: 160, seed: "is" })),

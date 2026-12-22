@@ -632,6 +632,14 @@ G9 of plans/games.md.
 - A signed-out browser's day of joins is counted by network (`clientKey`), as every other limit is.
 - The privacy page and the guide's live duels article said a day and 30 days; both are kept. Comments that still said 30 days, a daily limit, or 10 and 25 words are put right, and the three settings that limit nothing are marked unused.
 
+## Release TBA (trades-repairs): small repairs to Trades (2026-12-22)
+
+- The Trades part of number 3 of the build order. Three empty states, each true: nothing of anyone's, nothing but your own, and nothing to trade yet, with Missions and Shop.
+- An offer, a counter and a new listing keep their sheet open until the service answers, and say an error inside it (role="alert"), where it was written on the page behind.
+- Another item starts at "Choose an item". The blank choice was never added, so a listing asked for the first thing in the catalog.
+- social/trade-kept.js keeps the service's last word on coins and open listings. A thing's sheet offers List in Trades only when it can be listed, and See your listing when it is.
+- The signed-out row of a You page takes the address to come back to; Trades is the first to give it.
+
 ## Release TBA (room-away): the room stays away everywhere (2026-12-22)
 
 - Number 2 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Trades half came with release 612b; this is the rest, on the same switch (ROOM_SHOWN, util/quarters-switch.js).

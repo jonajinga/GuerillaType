@@ -36,6 +36,7 @@ import { kindOf, stepOf, STEPS } from "../engine/quarters.js";
 import { boardNow, useBoard, boardArrived } from "../social/my-keyboard.js";
 import { mySellable } from "../social/my-outfit.js";
 import { tradable } from "../engine/trading-post.js";
+import { listedHere } from "../social/purse-kept.js";
 import { sheetCore } from "../social/item-sheet.js";
 import { sheetPic, isBoard, fillKeyboards } from "../keyboards/draw.js";
 import { partOf, wornFor } from "../keyboards/parts.js";
@@ -124,7 +125,11 @@ export function openKeyboard(e, ctx, said = "") {
     else spec.buttons.push(st.placed ? { label: R ? "Take off your desk" : "Stop using it", act: "away" } : { label: R ? "Put on your desk" : "Use it", act: "place" });
     spec.line = said || deskLine(p);
     sale = mySellable(e.id);
-    if (sale.ok && ctx.sell) {
+    /* Listed, sold back or earned: as gear's own sheet has it (social/item-sheet.js). */
+    if (withAccounts() && listedHere(e.id)) {
+      spec.links.push({ label: "See your listing", href: "/you/trades/" });
+      spec.note = "Listed in Trades. Withdraw the listing to sell it back.";
+    } else if (sale.ok && ctx.sell) {
       spec.links.push({ label: `Sell back for ${n(sale.coins)} GuerillaCoin`, act: "sell" });
       if (withAccounts() && tradable(e.id)) spec.links.push({ label: "List in Trades", href: `/you/trades/#list-${e.id}` });
     } else if (!sale.ok && sale.reason === "earned") {

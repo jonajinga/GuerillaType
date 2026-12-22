@@ -36,7 +36,7 @@
 <div class="you-page trading-page" data-account-root data-you-page="trading-post" data-trading>
   {{ you.title("Trades", "You", "/menu/you/", "trading-help", "How Trades works", "trading-post") }}
 
-  {{ you.signedOut("Gear changes hands between accounts, so Trades needs one. The Shop and your items work without.") }}
+  {{ you.signedOut("Gear changes hands between accounts, so Trades needs one. The Shop and your items work without.", "/you/trades/") }}
 
   <div id="account-signed-in" class="glist trading-body" hidden>
     {% call apple.tiles({ cls: "trading-tiles", id: "trading-tiles" }) %}
@@ -81,7 +81,11 @@
         <p class="glist__footnote" data-trading-list-note hidden></p>
       </div>
     </section>
-    {{ apple.empty("Nothing is listed yet. List a piece of your gear and see what others offer for it.", "List an item", { button: "trading-empty-list", hidden: true, cls: "ap-empty--in trading-empty", attrs: "data-trading-empty" }) }}
+    {{ apple.empty("Nothing is listed today. List something of yours, and others can take it or make an offer.", "List an item", { button: "trading-empty-list", hidden: true, cls: "ap-empty--in trading-empty", attrs: "data-trading-empty" }) }}
+    <div class="ap-empty ap-empty--in trading-empty" data-trading-none hidden>
+      <p class="ap-empty__line">Nothing is listed today, and you have nothing to trade yet.</p>
+      <div class="ap-pair"><a class="btn" href="/you/missions/">Missions</a><a class="btn btn--primary" href="/you/shop/">Shop</a></div>
+    </div>
 
     <section class="glist ap-rows trading-group" id="trading-mine" aria-labelledby="trading-mine-h">
       <div class="glist__group">
@@ -125,6 +129,7 @@
           <label class="glist__row" data-kind-coins hidden><span class="glist__label">Coins</span><input type="number" id="trading-offer-coins" name="trading-offer-coins" min="1" max="{{ tradingRules.maxCoins }}" step="1" inputmode="numeric"></label>
         </div>
       </fieldset>
+      <p class="trading-form__error" role="alert" data-form-error hidden></p>
       <button type="submit" class="btn btn--primary btn--block">Send the offer</button>
     </form>
     <form class="trading-form" id="trading-counter-form" hidden>
@@ -137,6 +142,7 @@
           <label class="glist__row" data-kind-item hidden><span class="glist__label">Item</span><select id="trading-counter-item" name="trading-counter-item"></select></label>
         </div>
       </fieldset>
+      <p class="trading-form__error" role="alert" data-form-error hidden></p>
       <button type="submit" class="btn btn--primary btn--block">Send the counter</button>
     </form>
   </div>
@@ -167,9 +173,14 @@
           <label class="glist__row"><span class="glist__label">Friends only</span><input type="radio" name="audience" value="friends"></label>
         </div>
       </fieldset>
-      <p class="trading-form__note" data-new-note></p>
+      <p class="trading-form__note" data-new-note hidden></p>
+      <p class="trading-form__error" role="alert" data-form-error hidden></p>
       <button type="submit" class="btn btn--primary btn--block">List it</button>
     </form>
+    <div class="trading-form" data-new-none hidden>
+      <p class="trading-form__note">You have nothing to trade yet. Missions earn coins, and the Shop sells gear for them.</p>
+      <div class="ap-pair"><a class="btn" href="/you/missions/">Missions</a><a class="btn btn--primary" href="/you/shop/">Shop</a></div>
+    </div>
   {% endcall %}
 
   {#- Both sides confirm: this is the second. -#}

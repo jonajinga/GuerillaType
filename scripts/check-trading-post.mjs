@@ -353,6 +353,7 @@ if (B && built && API) {
         }
         if (u.pathname === "/trade/earn") return json(r, { coins: s.coins, credited: 0 });
         const off = u.pathname.match(/^\/trade\/listings\/([^/]+)\/offer$/);
+        if (off && state.refuse) return json(r, { error: "they_have_it", message: "They already have that item." }, 409);
         if (off) {
           const l = s.listings.find((x) => x.id === off[1]);
           if (body.give.coins === (l.want.coins ?? null) || body.give.item === l.want.item) {
@@ -418,6 +419,7 @@ if (B && built && API) {
     const { ctx, p, asked } = await open({ signedIn: false });
     chk(await vis(p, "#account-signed-out") && !(await vis(p, "#trading-tiles")), "signed out: the Sign in row, and nothing of Trades");
     chk(!asked.length, "and nothing asked of the service", asked.join(" | "));
+    chk((await p.getAttribute("#account-signed-out a", "href")) === "/you/account/?from=%2Fyou%2Ftrades%2F" || (await p.getAttribute("#account-signed-out a", "href")) === "/you/account/?from=/you/trades/", "Sign in comes back to Trades", await p.getAttribute("#account-signed-out a", "href"));
     await ctx.close();
   }
   for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1440, "dark"]]) {
@@ -526,6 +528,48 @@ if (B && built && API) {
       chk((await txt(p, "[data-trading-open]")) === "1" && /Friends only/.test(await txt(p, "[data-trading-mine-rows]")), "and Your listings shows it");
     }
     await ctx.close();
+  }
+  /* What Trades says when nothing is listed, true for each person; errors said inside the sheet. */
+  {
+    const st = fresh();
+    st.started = true; st.imported = hoursAgo(72); st.coins = 300; st.listings = [];
+    const newcomer = await open({ state: st });
+    const say = (p) => p.waitForSelector("[data-trading-list]:not([aria-busy])", { state: "attached" }).then(() => p.evaluate(() => { const t = (s) => { const e = document.querySelector(s); return e && e.offsetParent ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { some: t("[data-trading-empty]"), none: t("[data-trading-none]"), note: t("[data-trading-list-note]") }; }));
+    const s0 = await say(newcomer.p);
+    chk(!s0.some && !s0.note && /^Nothing is listed today, and you have nothing to trade yet\./.test(s0.none) && (await newcomer.p.$$eval("[data-trading-none] a", (as) => as.map((a) => a.getAttribute("href")).join())) === "/you/missions/,/you/shop/", "a newcomer with nothing listed: said plainly, with Missions and Shop", JSON.stringify(s0));
+    await newcomer.p.click("#trading-new-open");
+    chk(await newcomer.p.evaluate(() => document.getElementById("trading-new-form").hidden && !document.querySelector("[data-new-none]").hidden && !!document.querySelector('[data-new-none] a[href="/you/shop/"]')), "List an item with nothing to list: the way to the Shop and Missions, never an empty menu");
+    await newcomer.ctx.close();
+    const st2 = { ...fresh(), started: true, imported: hoursAgo(72), coins: 300, listings: [] };
+    st2.items = [{ id: "frame-rope", serial: null, gotAt: hoursAgo(48), readyAt: "", how: "import", listed: "M1xxxxxxxxxxxxxx" }, { id: "neck-tags", serial: null, gotAt: hoursAgo(48), readyAt: "", how: "import", listed: null }];
+    const own = await open({ state: st2 });
+    const s1 = await say(own.p);
+    chk(!s1.none && !s1.note && /^Nothing is listed today\. List something of yours/.test(s1.some), "with gear and nothing listed: List an item", JSON.stringify(s1));
+    st2.mine = [{ id: "M1xxxxxxxxxxxxxx", item: "frame-rope", want: { coins: 40 }, audience: "everyone", at: hoursAgo(2), offers: 0 }];
+    await own.p.reload({ waitUntil: "load" });
+    await own.p.waitForSelector("[data-mine]");
+    const s2 = await say(own.p);
+    chk(!s2.none && !s2.some && s2.note === "Nobody else is listing today. Your own listing is below.", "a person with a listing of their own is never told that nothing is listed", JSON.stringify(s2));
+    await own.p.click("#trading-new-open");
+    await own.p.check('#trading-new-form input[name="want-kind"][value="item"]');
+    chk((await own.p.$eval("#trading-new-want", (e) => `${e.value}|${e.selectedOptions[0].textContent}`)) === "|Choose an item", "Another item starts with nothing chosen");
+    await own.p.click('#trading-new-form button[type="submit"]');
+    const err = await own.p.evaluate(() => { const e = document.querySelector("#trading-new-form [data-form-error]"); return { t: e.textContent, seen: !!e.offsetParent, role: e.getAttribute("role"), open: document.getElementById("trading-new").open }; });
+    chk(err.t === "Choose the item you want for it." && err.seen && err.role === "alert" && err.open && !own.asked.some((a) => a.startsWith("POST /trade/listings")), "an error is said inside the open sheet, and nothing is sent", JSON.stringify(err));
+    await own.ctx.close();
+    const st3 = { ...fresh(), started: true, imported: hoursAgo(72), coins: 300, refuse: true };
+    const r3 = await open({ state: st3 });
+    await r3.p.waitForSelector(".trading-row");
+    await r3.p.click('[data-listing="L1aaaaaaaaaaaaaa"]');
+    await r3.p.click("#item-sheet [data-act='offer']");
+    await r3.p.check('#trading-offer-form input[value="coins"]');
+    await r3.p.fill("#trading-offer-coins", "7");
+    await r3.p.click('#trading-offer-form button[type="submit"]');
+    await r3.p.waitForTimeout(400);
+    const ref = await r3.p.evaluate(() => { const e = document.querySelector("#trading-offer-form [data-form-error]"); return { t: e.textContent, seen: !!e.offsetParent, open: document.getElementById("item-sheet").open }; });
+    chk(ref.t === "They already have that item." && ref.seen && ref.open, "the service's refusal is said inside the sheet, which stays open", JSON.stringify(ref));
+    await shot(r3.p, "trading-refused-390-light");
+    await r3.ctx.close();
   }
   /* site.quarters.shown (put away on December 20, 2026): the room's things and pets are left out of what the page shows, counts and offers, though the service still holds them. */
   if (!QUARTERS_SHOWN) {
@@ -668,9 +712,9 @@ if (B && built && API) {
       const k = await import("/assets/js/social/purse-kept.js"), t = await import("/assets/js/fx/tallies.js");
       const out = [];
       const show = (e) => { const d = document.createElement("div"); d.innerHTML = t.talliesHtml({ coins: { ...e, reasons: [] } }); return `${d.querySelector(".results__tally-n").textContent}|${d.querySelector(".results__tally-gain").textContent}`; };
-      k.keepPurse(1000);
+      k.keepPurse(1000, { coming: null });
       out.push(show(k.earnedHere([{ id: "daily:2026-12-01", coins: 10 }, { id: "ach:x", coins: 10 }])));
-      k.keepPurse(1000, { coins: 500, due: new Date(Date.now() + 9e8).toISOString() });
+      k.keepPurse(1000, { coming: { coins: 500, due: new Date(Date.now() + 9e8).toISOString() } });
       out.push(show(k.earnedHere([{ id: "daily:2026-12-01", coins: 10 }, { id: "ach:x", coins: 20 }])));
       out.push(show(k.earnedHere([{ id: "ach:y", coins: 10 }])));
       const p2 = k.keptPurse();

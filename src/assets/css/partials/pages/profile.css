@@ -463,7 +463,8 @@ html[data-age13="no"] .signin-under{display:flex}
 .trading-form .glist__row > input[type="radio"]{flex:none;margin-left:auto;width:22px;height:22px}
 .trading-form .glist__row > input[type="number"]{flex:0 1 8rem;margin-left:auto;min-height:44px;padding:0 var(--space-2);border:1px solid var(--sep);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit;text-align:right}
 .trading-form__note{margin:0;color:var(--fg-1)}
-.trading-form__note:empty{display:none}
+.trading-form__error{margin:0;color:var(--bad);font-weight:var(--fw-semibold)}
+.trading-form__error[hidden],.trading-form[hidden]{display:none}
 .trading-who{color:var(--fg-1)}
 .trading-page [hidden]:not(#account-signed-in),.trading-sheet [hidden]{display:none !important}
 

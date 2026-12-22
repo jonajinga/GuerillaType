@@ -18,7 +18,7 @@
      profile's depot.trades (engine/depot.js), so the Cache, the Depot
      and your picture follow what moved, on every device, by sync.
    - The service's count of your coins is kept for this account in this
-     browser (tt:trade-purse), so the Depot can show it and buy through
+     browser (social/purse-kept.js), so the Depot can show it and buy through
      the service once the ledger has started. */
 
 import { getActive, updateActive } from "../profiles.js";
@@ -92,7 +92,10 @@ export function fold(view) {
   /* Your quarters' purchases the service kept (plans/quarters.md, Q2b),
      each into depot.bought as the browser keeps them. */
   const quarters = (view && Array.isArray(view.quarters)) ? view.quarters : [];
-  if (view && Number.isInteger(view.coins)) keepPurse(view.coins, comingOf(view));
+  if (view && Number.isInteger(view.coins)) keepPurse(view.coins, {
+    listed: [...items.filter((i) => i && i.listed).map((i) => i.id), ...(Array.isArray(view.things) ? view.things : []).filter((t) => t && t.listed).map((t) => t.key)],
+    coming: comingOf(view),
+  });
   const p = getActive();
   if (!p || (!list.length && !items.length && !quarters.length && !(view && Array.isArray(view.things) && view.things.length))) return false;
   const dep0 = depotOf(p);
