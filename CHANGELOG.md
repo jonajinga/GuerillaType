@@ -17,13 +17,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release (to be numbered): the words of science (2026-12-22)
-
-- Eighteen themes (scripts/wordlists/themes/earthlife.mjs and physical.mjs): six of the earth and twelve of physics, mathematics and the sky. 23,639 English entries, 23,319 of them different, 190 lists in all, by Wikidata's own labels (CC0). Chemical compounds, acids and bases are left out, as the owner decided; a mineral stays.
-- Read whole in English, Spanish, Turkish and Indonesian, and by samples of 200 in every language. The last sample had 1 error in English, none in Spanish, and 6 at most in any language (notes/word-list-readings.md).
-- What was held out by cause, in every language: landforms people built, constants listed as units, "unit of" entries, rockets and programs among the spacecraft. A political slogan slipped into a Turkish label at the source was found by reading and left out.
-- Each language's habits are in ofScience (build-themes.mjs): Dutch minerals end in "-iet", Polish ages are small, a unit is small when it is named for a person.
-
 ## The games gate in four parts (2026-12-22)
 
 - games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.
@@ -45,6 +38,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Camps: one room at a time for a camp, seen by its members on the camp's Play together row (src/play/camps.ts, table camp_rooms: the room's code and when, for a day). Nobody is sent anything.
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
+
+## Release 697: the words of science (2026-12-22)
+
+- Eighteen themes (scripts/wordlists/themes/earthlife.mjs and physical.mjs): six of the earth and twelve of physics, mathematics and the sky. 23,639 English entries, 23,319 of them different, 190 lists in all, by Wikidata's own labels (CC0). Chemical compounds, acids and bases are left out, as the owner decided; a mineral stays.
+- Read whole in English, Spanish, Turkish and Indonesian, and by samples of 200 in every language. The last sample had 1 error in English, none in Spanish, and 6 at most in any language (notes/word-list-readings.md).
+- What was held out by cause, in every language: landforms people built, constants listed as units, "unit of" entries, rockets and programs among the spacecraft. A political slogan slipped into a Turkish label at the source was found by reading and left out.
+- Each language's habits are in ofScience (build-themes.mjs): Dutch minerals end in "-iet", Polish ages are small, a unit is small when it is named for a person.
 
 ## Release 696: Your items is a fitting page (2026-12-22)
 
