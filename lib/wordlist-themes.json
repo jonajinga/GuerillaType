@@ -1,938 +1,123 @@
 [
- {
-  "id": "en-elements",
-  "theme": "elements",
-  "lang": "en",
-  "name": "Chemical elements",
-  "short": "Elements",
-  "about": "chemical elements",
-  "count": 118,
-  "closed": 118,
-  "order": "fixed",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/elements.json",
-  "snapshotSha256": "089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623",
-  "facts": {
-   "has": "oxygen",
-   "not": "kryptonite"
-  }
- },
- {
-  "id": "es-elements",
-  "theme": "elements",
-  "lang": "es",
-  "name": "Chemical elements in Spanish",
-  "short": "Elements (es)",
-  "about": "chemical elements",
-  "count": 118,
-  "closed": 118,
-  "order": "fixed",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/elements.json",
-  "snapshotSha256": "089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623",
-  "facts": {
-   "has": "oxígeno",
-   "not": "kryptonite"
-  }
- },
- {
-  "id": "de-elements",
-  "theme": "elements",
-  "lang": "de",
-  "name": "Chemical elements in German",
-  "short": "Elements (de)",
-  "about": "chemical elements",
-  "count": 118,
-  "closed": 118,
-  "order": "fixed",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/elements.json",
-  "snapshotSha256": "089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623",
-  "facts": {
-   "has": "Sauerstoff",
-   "not": "kryptonite"
-  }
- },
- {
-  "id": "fr-elements",
-  "theme": "elements",
-  "lang": "fr",
-  "name": "Chemical elements in French",
-  "short": "Elements (fr)",
-  "about": "chemical elements",
-  "count": 118,
-  "closed": 118,
-  "order": "fixed",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/elements.json",
-  "snapshotSha256": "089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623",
-  "facts": {
-   "has": "oxygène",
-   "not": "kryptonite"
-  }
- },
- {
-  "id": "ar-elements",
-  "theme": "elements",
-  "lang": "ar",
-  "name": "Chemical elements in Arabic",
-  "short": "Elements (ar)",
-  "about": "chemical elements",
-  "count": 118,
-  "closed": 118,
-  "order": "fixed",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/elements.json",
-  "snapshotSha256": "089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623",
-  "facts": {
-   "has": "أكسجين",
-   "not": "kryptonite"
-  }
- },
- {
-  "id": "en-constellations",
-  "theme": "constellations",
-  "lang": "en",
-  "name": "Constellations",
-  "short": "Constellations",
-  "about": "constellations",
-  "count": 88,
-  "closed": 88,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/constellations.json",
-  "snapshotSha256": "167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3",
-  "facts": {
-   "has": "Orion",
-   "not": "Argo Navis"
-  }
- },
- {
-  "id": "es-constellations",
-  "theme": "constellations",
-  "lang": "es",
-  "name": "Constellations in Spanish",
-  "short": "Constellations (es)",
-  "about": "constellations",
-  "count": 88,
-  "closed": 88,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/constellations.json",
-  "snapshotSha256": "167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3",
-  "facts": {
-   "has": "Orión",
-   "not": "Argo Navis"
-  }
- },
- {
-  "id": "de-constellations",
-  "theme": "constellations",
-  "lang": "de",
-  "name": "Constellations in German",
-  "short": "Constellations (de)",
-  "about": "constellations",
-  "count": 88,
-  "closed": 88,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/constellations.json",
-  "snapshotSha256": "167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3",
-  "facts": {
-   "has": "Orion",
-   "not": "Argo Navis"
-  }
- },
- {
-  "id": "fr-constellations",
-  "theme": "constellations",
-  "lang": "fr",
-  "name": "Constellations in French",
-  "short": "Constellations (fr)",
-  "about": "constellations",
-  "count": 88,
-  "closed": 88,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/constellations.json",
-  "snapshotSha256": "167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3",
-  "facts": {
-   "has": "Orion",
-   "not": "Argo Navis"
-  }
- },
- {
-  "id": "ar-constellations",
-  "theme": "constellations",
-  "lang": "ar",
-  "name": "Constellations in Arabic",
-  "short": "Constellations (ar)",
-  "about": "constellations",
-  "count": 88,
-  "closed": 88,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/constellations.json",
-  "snapshotSha256": "167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3",
-  "facts": {
-   "has": "الجبار",
-   "not": "Argo Navis"
-  }
- },
- {
-  "id": "en-planets-moons",
-  "theme": "planets-moons",
-  "lang": "en",
-  "name": "Planets and moons",
-  "short": "Planets and moons",
-  "about": "planets, dwarf planets and their named moons",
-  "count": 204,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/planets-moons.json",
-  "snapshotSha256": "5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6",
-  "facts": {
-   "has": "Jupiter",
-   "not": "Sun"
-  }
- },
- {
-  "id": "es-planets-moons",
-  "theme": "planets-moons",
-  "lang": "es",
-  "name": "Planets and moons in Spanish",
-  "short": "Planets and moons (es)",
-  "about": "planets, dwarf planets and their named moons",
-  "count": 191,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/planets-moons.json",
-  "snapshotSha256": "5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6",
-  "facts": {
-   "has": "Júpiter",
-   "not": "Sun"
-  }
- },
- {
-  "id": "de-planets-moons",
-  "theme": "planets-moons",
-  "lang": "de",
-  "name": "Planets and moons in German",
-  "short": "Planets and moons (de)",
-  "about": "planets, dwarf planets and their named moons",
-  "count": 184,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/planets-moons.json",
-  "snapshotSha256": "5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6",
-  "facts": {
-   "has": "Jupiter",
-   "not": "Sun"
-  }
- },
- {
-  "id": "fr-planets-moons",
-  "theme": "planets-moons",
-  "lang": "fr",
-  "name": "Planets and moons in French",
-  "short": "Planets and moons (fr)",
-  "about": "planets, dwarf planets and their named moons",
-  "count": 194,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/planets-moons.json",
-  "snapshotSha256": "5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6",
-  "facts": {
-   "has": "Jupiter",
-   "not": "Sun"
-  }
- },
- {
-  "id": "ar-planets-moons",
-  "theme": "planets-moons",
-  "lang": "ar",
-  "name": "Planets and moons in Arabic",
-  "short": "Planets and moons (ar)",
-  "about": "planets, dwarf planets and their named moons",
-  "count": 176,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/planets-moons.json",
-  "snapshotSha256": "5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6",
-  "facts": {
-   "has": "المشتري",
-   "not": "Sun"
-  }
- },
- {
-  "id": "en-dog-breeds",
-  "theme": "dog-breeds",
-  "lang": "en",
-  "name": "Dog breeds",
-  "short": "Dog breeds",
-  "about": "dog breeds",
-  "count": 400,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/dog-breeds.json",
-  "snapshotSha256": "f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513",
-  "facts": {
-   "has": "beagle",
-   "not": "Siamese"
-  }
- },
- {
-  "id": "es-dog-breeds",
-  "theme": "dog-breeds",
-  "lang": "es",
-  "name": "Dog breeds in Spanish",
-  "short": "Dog breeds (es)",
-  "about": "dog breeds",
-  "count": 400,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/dog-breeds.json",
-  "snapshotSha256": "f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513",
-  "facts": {
-   "has": "beagle",
-   "not": "Siamese"
-  }
- },
- {
-  "id": "de-dog-breeds",
-  "theme": "dog-breeds",
-  "lang": "de",
-  "name": "Dog breeds in German",
-  "short": "Dog breeds (de)",
-  "about": "dog breeds",
-  "count": 400,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/dog-breeds.json",
-  "snapshotSha256": "f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513",
-  "facts": {
-   "has": "Beagle",
-   "not": "Siamese"
-  }
- },
- {
-  "id": "fr-dog-breeds",
-  "theme": "dog-breeds",
-  "lang": "fr",
-  "name": "Dog breeds in French",
-  "short": "Dog breeds (fr)",
-  "about": "dog breeds",
-  "count": 400,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/dog-breeds.json",
-  "snapshotSha256": "f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513",
-  "facts": {
-   "has": "beagle",
-   "not": "Siamese"
-  }
- },
- {
-  "id": "en-cat-breeds",
-  "theme": "cat-breeds",
-  "lang": "en",
-  "name": "Cat breeds",
-  "short": "Cat breeds",
-  "about": "cat breeds",
-  "count": 134,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/cat-breeds.json",
-  "snapshotSha256": "1dfcc30ef2fd933f67e3812c347bc4167531b2ac53cf6f280358ecba50d61fb9",
-  "facts": {
-   "has": "Siamese",
-   "not": "Beagle"
-  }
- },
- {
-  "id": "fr-cat-breeds",
-  "theme": "cat-breeds",
-  "lang": "fr",
-  "name": "Cat breeds in French",
-  "short": "Cat breeds (fr)",
-  "about": "cat breeds",
-  "count": 106,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/cat-breeds.json",
-  "snapshotSha256": "1dfcc30ef2fd933f67e3812c347bc4167531b2ac53cf6f280358ecba50d61fb9",
-  "facts": {
-   "has": "Siamois",
-   "not": "Beagle"
-  }
- },
- {
-  "id": "en-birds-of-prey",
-  "theme": "birds-of-prey",
-  "lang": "en",
-  "name": "Birds of prey",
-  "short": "Birds of prey",
-  "about": "birds of prey: eagles, hawks, falcons, owls and their kin",
-  "count": 251,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/birds-of-prey.json",
-  "snapshotSha256": "3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188",
-  "facts": {
-   "has": "Golden Eagle",
-   "not": "Sparrow"
-  }
- },
- {
-  "id": "es-birds-of-prey",
-  "theme": "birds-of-prey",
-  "lang": "es",
-  "name": "Birds of prey in Spanish",
-  "short": "Birds of prey (es)",
-  "about": "birds of prey: eagles, hawks, falcons, owls and their kin",
-  "count": 232,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/birds-of-prey.json",
-  "snapshotSha256": "3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188",
-  "facts": {
-   "has": "Águila real",
-   "not": "Sparrow"
-  }
- },
- {
-  "id": "de-birds-of-prey",
-  "theme": "birds-of-prey",
-  "lang": "de",
-  "name": "Birds of prey in German",
-  "short": "Birds of prey (de)",
-  "about": "birds of prey: eagles, hawks, falcons, owls and their kin",
-  "count": 219,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/birds-of-prey.json",
-  "snapshotSha256": "3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188",
-  "facts": {
-   "has": "Steinadler",
-   "not": "Sparrow"
-  }
- },
- {
-  "id": "fr-birds-of-prey",
-  "theme": "birds-of-prey",
-  "lang": "fr",
-  "name": "Birds of prey in French",
-  "short": "Birds of prey (fr)",
-  "about": "birds of prey: eagles, hawks, falcons, owls and their kin",
-  "count": 262,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/birds-of-prey.json",
-  "snapshotSha256": "3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188",
-  "facts": {
-   "has": "Aigle royal",
-   "not": "Sparrow"
-  }
- },
- {
-  "id": "ar-birds-of-prey",
-  "theme": "birds-of-prey",
-  "lang": "ar",
-  "name": "Birds of prey in Arabic",
-  "short": "Birds of prey (ar)",
-  "about": "birds of prey: eagles, hawks, falcons, owls and their kin",
-  "count": 238,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/birds-of-prey.json",
-  "snapshotSha256": "3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188",
-  "facts": {
-   "has": "عقاب ذهبية",
-   "not": "Sparrow"
-  }
- },
- {
-  "id": "en-instruments",
-  "theme": "instruments",
-  "lang": "en",
-  "name": "Musical instruments",
-  "short": "Instruments",
-  "about": "musical instruments",
-  "count": 241,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/instruments.json",
-  "snapshotSha256": "65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f",
-  "facts": {
-   "has": "violin",
-   "not": "microphone"
-  }
- },
- {
-  "id": "es-instruments",
-  "theme": "instruments",
-  "lang": "es",
-  "name": "Musical instruments in Spanish",
-  "short": "Instruments (es)",
-  "about": "musical instruments",
-  "count": 236,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/instruments.json",
-  "snapshotSha256": "65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f",
-  "facts": {
-   "has": "violín",
-   "not": "microphone"
-  }
- },
- {
-  "id": "de-instruments",
-  "theme": "instruments",
-  "lang": "de",
-  "name": "Musical instruments in German",
-  "short": "Instruments (de)",
-  "about": "musical instruments",
-  "count": 238,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/instruments.json",
-  "snapshotSha256": "65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f",
-  "facts": {
-   "has": "Violine",
-   "not": "microphone"
-  }
- },
- {
-  "id": "fr-instruments",
-  "theme": "instruments",
-  "lang": "fr",
-  "name": "Musical instruments in French",
-  "short": "Instruments (fr)",
-  "about": "musical instruments",
-  "count": 239,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/instruments.json",
-  "snapshotSha256": "65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f",
-  "facts": {
-   "has": "violon",
-   "not": "microphone"
-  }
- },
- {
-  "id": "ar-instruments",
-  "theme": "instruments",
-  "lang": "ar",
-  "name": "Musical instruments in Arabic",
-  "short": "Instruments (ar)",
-  "about": "musical instruments",
-  "count": 178,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/instruments.json",
-  "snapshotSha256": "65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f",
-  "facts": {
-   "has": "كمان",
-   "not": "microphone"
-  }
- },
- {
-  "id": "en-programming-languages",
-  "theme": "programming-languages",
-  "lang": "en",
-  "name": "Programming languages",
-  "short": "Coding languages",
-  "about": "programming languages",
-  "count": 341,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/programming-languages.json",
-  "snapshotSha256": "599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3",
-  "facts": {
-   "has": "C++",
-   "not": "English"
-  }
- },
- {
-  "id": "es-programming-languages",
-  "theme": "programming-languages",
-  "lang": "es",
-  "name": "Programming languages in Spanish",
-  "short": "Coding languages (es)",
-  "about": "programming languages",
-  "count": 328,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/programming-languages.json",
-  "snapshotSha256": "599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3",
-  "facts": {
-   "has": "C++",
-   "not": "English"
-  }
- },
- {
-  "id": "de-programming-languages",
-  "theme": "programming-languages",
-  "lang": "de",
-  "name": "Programming languages in German",
-  "short": "Coding languages (de)",
-  "about": "programming languages",
-  "count": 338,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/programming-languages.json",
-  "snapshotSha256": "599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3",
-  "facts": {
-   "has": "C++",
-   "not": "English"
-  }
- },
- {
-  "id": "fr-programming-languages",
-  "theme": "programming-languages",
-  "lang": "fr",
-  "name": "Programming languages in French",
-  "short": "Coding languages (fr)",
-  "about": "programming languages",
-  "count": 334,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/programming-languages.json",
-  "snapshotSha256": "599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3",
-  "facts": {
-   "has": "C++",
-   "not": "English"
-  }
- },
- {
-  "id": "ar-programming-languages",
-  "theme": "programming-languages",
-  "lang": "ar",
-  "name": "Programming languages in Arabic",
-  "short": "Coding languages (ar)",
-  "about": "programming languages",
-  "count": 184,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/programming-languages.json",
-  "snapshotSha256": "599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3",
-  "facts": {
-   "has": "سي++",
-   "not": "English"
-  }
- },
- {
-  "id": "en-gods",
-  "theme": "gods",
-  "lang": "en",
-  "name": "Gods of Greece and Rome",
-  "short": "Greek, Roman gods",
-  "about": "gods and goddesses of Greece and Rome",
-  "count": 429,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/gods.json",
-  "snapshotSha256": "f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd",
-  "facts": {
-   "has": "Zeus",
-   "not": "Odin"
-  }
- },
- {
-  "id": "es-gods",
-  "theme": "gods",
-  "lang": "es",
-  "name": "Gods of Greece and Rome in Spanish",
-  "short": "Greek, Roman gods (es)",
-  "about": "gods and goddesses of Greece and Rome",
-  "count": 353,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/gods.json",
-  "snapshotSha256": "f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd",
-  "facts": {
-   "has": "Zeus",
-   "not": "Odin"
-  }
- },
- {
-  "id": "de-gods",
-  "theme": "gods",
-  "lang": "de",
-  "name": "Gods of Greece and Rome in German",
-  "short": "Greek, Roman gods (de)",
-  "about": "gods and goddesses of Greece and Rome",
-  "count": 343,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/gods.json",
-  "snapshotSha256": "f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd",
-  "facts": {
-   "has": "Zeus",
-   "not": "Odin"
-  }
- },
- {
-  "id": "fr-gods",
-  "theme": "gods",
-  "lang": "fr",
-  "name": "Gods of Greece and Rome in French",
-  "short": "Greek, Roman gods (fr)",
-  "about": "gods and goddesses of Greece and Rome",
-  "count": 384,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/gods.json",
-  "snapshotSha256": "f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd",
-  "facts": {
-   "has": "Zeus",
-   "not": "Odin"
-  }
- },
- {
-  "id": "ar-gods",
-  "theme": "gods",
-  "lang": "ar",
-  "name": "Gods of Greece and Rome in Arabic",
-  "short": "Greek, Roman gods (ar)",
-  "about": "gods and goddesses of Greece and Rome",
-  "count": 124,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/gods.json",
-  "snapshotSha256": "f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd",
-  "facts": {
-   "has": "زيوس",
-   "not": "Odin"
-  }
- },
- {
-  "id": "en-languages",
-  "theme": "languages",
-  "lang": "en",
-  "name": "Languages of the world",
-  "short": "World languages",
-  "about": "languages of the world",
-  "count": 429,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/languages.json",
-  "snapshotSha256": "5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858",
-  "facts": {
-   "has": "Swahili",
-   "not": "Python"
-  }
- },
- {
-  "id": "es-languages",
-  "theme": "languages",
-  "lang": "es",
-  "name": "Languages of the world in Spanish",
-  "short": "World languages (es)",
-  "about": "languages of the world",
-  "count": 420,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/languages.json",
-  "snapshotSha256": "5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858",
-  "facts": {
-   "has": "suajili",
-   "not": "Python"
-  }
- },
- {
-  "id": "de-languages",
-  "theme": "languages",
-  "lang": "de",
-  "name": "Languages of the world in German",
-  "short": "World languages (de)",
-  "about": "languages of the world",
-  "count": 426,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/languages.json",
-  "snapshotSha256": "5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858",
-  "facts": {
-   "has": "Swahili",
-   "not": "Python"
-  }
- },
- {
-  "id": "fr-languages",
-  "theme": "languages",
-  "lang": "fr",
-  "name": "Languages of the world in French",
-  "short": "World languages (fr)",
-  "about": "languages of the world",
-  "count": 428,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/languages.json",
-  "snapshotSha256": "5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858",
-  "facts": {
-   "has": "swahili",
-   "not": "Python"
-  }
- },
- {
-  "id": "ar-languages",
-  "theme": "languages",
-  "lang": "ar",
-  "name": "Languages of the world in Arabic",
-  "short": "World languages (ar)",
-  "about": "languages of the world",
-  "count": 384,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/languages.json",
-  "snapshotSha256": "5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858",
-  "facts": {
-   "has": "السواحلية",
-   "not": "Python"
-  }
- },
- {
-  "id": "en-sports",
-  "theme": "sports",
-  "lang": "en",
-  "name": "Sports",
-  "short": "Sports",
-  "about": "sports",
-  "count": 274,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/sports.json",
-  "snapshotSha256": "bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0",
-  "facts": {
-   "has": "tennis",
-   "not": "violin"
-  }
- },
- {
-  "id": "es-sports",
-  "theme": "sports",
-  "lang": "es",
-  "name": "Sports in Spanish",
-  "short": "Sports (es)",
-  "about": "sports",
-  "count": 250,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/sports.json",
-  "snapshotSha256": "bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0",
-  "facts": {
-   "has": "tenis",
-   "not": "violin"
-  }
- },
- {
-  "id": "de-sports",
-  "theme": "sports",
-  "lang": "de",
-  "name": "Sports in German",
-  "short": "Sports (de)",
-  "about": "sports",
-  "count": 261,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/sports.json",
-  "snapshotSha256": "bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0",
-  "facts": {
-   "has": "Tennis",
-   "not": "violin"
-  }
- },
- {
-  "id": "fr-sports",
-  "theme": "sports",
-  "lang": "fr",
-  "name": "Sports in French",
-  "short": "Sports (fr)",
-  "about": "sports",
-  "count": 268,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/sports.json",
-  "snapshotSha256": "bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0",
-  "facts": {
-   "has": "tennis",
-   "not": "violin"
-  }
- },
- {
-  "id": "ar-sports",
-  "theme": "sports",
-  "lang": "ar",
-  "name": "Sports in Arabic",
-  "short": "Sports (ar)",
-  "about": "sports",
-  "count": 237,
-  "closed": null,
-  "order": "sitelinks",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/sports.json",
-  "snapshotSha256": "bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0",
-  "facts": {
-   "has": "كرة المضرب",
-   "not": "violin"
-  }
- },
- {
-  "id": "element-symbols",
-  "theme": "element-symbols",
-  "lang": null,
-  "name": "Element symbols",
-  "short": "Element symbols",
-  "about": "chemical element symbols",
-  "count": 118,
-  "closed": 118,
-  "order": "fixed",
-  "retrieved": "2026-12-21",
-  "snapshot": "scripts/wordlists/snapshots/elements.json",
-  "snapshotSha256": "089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623",
-  "facts": {
-   "has": "O",
-   "not": "Kr2"
-  }
- }
+{"id":"en-elements","theme":"elements","family":"science","lang":"en","name":"Chemical elements","short":"Elements","about":"chemical elements","count":118,"closed":118,"order":"fixed","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/elements.json","snapshotSha256":"089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623","facts":{"has":"oxygen","not":"kryptonite"}},
+{"id":"ar-elements","theme":"elements","family":"science","lang":"ar","name":"Chemical elements in Arabic","short":"Elements (ar)","about":"chemical elements","count":118,"closed":118,"order":"fixed","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/elements.json","snapshotSha256":"089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623","facts":{"has":"أكسجين","not":"kryptonite"}},
+{"id":"nl-elements","theme":"elements","family":"science","lang":"nl","name":"Chemical elements in Dutch","short":"Elements (nl)","about":"chemical elements","count":118,"closed":118,"order":"fixed","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/elements.json","snapshotSha256":"089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623","facts":{"has":"zuurstof","not":"kryptonite"}},
+{"id":"fr-elements","theme":"elements","family":"science","lang":"fr","name":"Chemical elements in French","short":"Elements (fr)","about":"chemical elements","count":118,"closed":118,"order":"fixed","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/elements.json","snapshotSha256":"089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623","facts":{"has":"oxygène","not":"kryptonite"}},
+{"id":"de-elements","theme":"elements","family":"science","lang":"de","name":"Chemical elements in German","short":"Elements (de)","about":"chemical elements","count":118,"closed":118,"order":"fixed","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/elements.json","snapshotSha256":"089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623","facts":{"has":"Sauerstoff","not":"kryptonite"}},
+{"id":"id-elements","theme":"elements","family":"science","lang":"id","name":"Chemical elements in Indonesian","short":"Elements (id)","about":"chemical elements","count":118,"closed":118,"order":"fixed","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/elements.json","snapshotSha256":"089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623","facts":{"has":"oksigen","not":"kryptonite"}},
+{"id":"it-elements","theme":"elements","family":"science","lang":"it","name":"Chemical elements in Italian","short":"Elements (it)","about":"chemical elements","count":118,"closed":118,"order":"fixed","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/elements.json","snapshotSha256":"089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623","facts":{"has":"ossigeno","not":"kryptonite"}},
+{"id":"pl-elements","theme":"elements","family":"science","lang":"pl","name":"Chemical elements in Polish","short":"Elements (pl)","about":"chemical elements","count":118,"closed":118,"order":"fixed","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/elements.json","snapshotSha256":"089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623","facts":{"has":"tlen","not":"kryptonite"}},
+{"id":"pt-elements","theme":"elements","family":"science","lang":"pt","name":"Chemical elements in Portuguese","short":"Elements (pt)","about":"chemical elements","count":118,"closed":118,"order":"fixed","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/elements.json","snapshotSha256":"089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623","facts":{"has":"oxigénio","not":"kryptonite"}},
+{"id":"ru-elements","theme":"elements","family":"science","lang":"ru","name":"Chemical elements in Russian","short":"Elements (ru)","about":"chemical elements","count":118,"closed":118,"order":"fixed","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/elements.json","snapshotSha256":"089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623","facts":{"has":"кислород","not":"kryptonite"}},
+{"id":"es-elements","theme":"elements","family":"science","lang":"es","name":"Chemical elements in Spanish","short":"Elements (es)","about":"chemical elements","count":118,"closed":118,"order":"fixed","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/elements.json","snapshotSha256":"089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623","facts":{"has":"oxígeno","not":"kryptonite"}},
+{"id":"tr-elements","theme":"elements","family":"science","lang":"tr","name":"Chemical elements in Turkish","short":"Elements (tr)","about":"chemical elements","count":118,"closed":118,"order":"fixed","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/elements.json","snapshotSha256":"089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623","facts":{"has":"oksijen","not":"kryptonite"}},
+{"id":"en-constellations","theme":"constellations","family":"science","lang":"en","name":"Constellations","short":"Constellations","about":"constellations","count":88,"closed":88,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/constellations.json","snapshotSha256":"167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3","facts":{"has":"Orion","not":"Argo Navis"}},
+{"id":"ar-constellations","theme":"constellations","family":"science","lang":"ar","name":"Constellations in Arabic","short":"Constellations (ar)","about":"constellations","count":88,"closed":88,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/constellations.json","snapshotSha256":"167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3","facts":{"has":"الجبار","not":"Argo Navis"}},
+{"id":"nl-constellations","theme":"constellations","family":"science","lang":"nl","name":"Constellations in Dutch","short":"Constellations (nl)","about":"constellations","count":88,"closed":88,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/constellations.json","snapshotSha256":"167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3","facts":{"has":"Orion","not":"Argo Navis"}},
+{"id":"fr-constellations","theme":"constellations","family":"science","lang":"fr","name":"Constellations in French","short":"Constellations (fr)","about":"constellations","count":88,"closed":88,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/constellations.json","snapshotSha256":"167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3","facts":{"has":"Orion","not":"Argo Navis"}},
+{"id":"de-constellations","theme":"constellations","family":"science","lang":"de","name":"Constellations in German","short":"Constellations (de)","about":"constellations","count":88,"closed":88,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/constellations.json","snapshotSha256":"167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3","facts":{"has":"Orion","not":"Argo Navis"}},
+{"id":"id-constellations","theme":"constellations","family":"science","lang":"id","name":"Constellations in Indonesian","short":"Constellations (id)","about":"constellations","count":86,"closed":88,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/constellations.json","snapshotSha256":"167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3","facts":{"has":"Orion","not":"Argo Navis"}},
+{"id":"it-constellations","theme":"constellations","family":"science","lang":"it","name":"Constellations in Italian","short":"Constellations (it)","about":"constellations","count":88,"closed":88,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/constellations.json","snapshotSha256":"167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3","facts":{"has":"Orione","not":"Argo Navis"}},
+{"id":"pl-constellations","theme":"constellations","family":"science","lang":"pl","name":"Constellations in Polish","short":"Constellations (pl)","about":"constellations","count":88,"closed":88,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/constellations.json","snapshotSha256":"167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3","facts":{"has":"Orion","not":"Argo Navis"}},
+{"id":"pt-constellations","theme":"constellations","family":"science","lang":"pt","name":"Constellations in Portuguese","short":"Constellations (pt)","about":"constellations","count":88,"closed":88,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/constellations.json","snapshotSha256":"167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3","facts":{"has":"Orion","not":"Argo Navis"}},
+{"id":"ru-constellations","theme":"constellations","family":"science","lang":"ru","name":"Constellations in Russian","short":"Constellations (ru)","about":"constellations","count":88,"closed":88,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/constellations.json","snapshotSha256":"167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3","facts":{"has":"Орион","not":"Argo Navis"}},
+{"id":"es-constellations","theme":"constellations","family":"science","lang":"es","name":"Constellations in Spanish","short":"Constellations (es)","about":"constellations","count":88,"closed":88,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/constellations.json","snapshotSha256":"167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3","facts":{"has":"Orión","not":"Argo Navis"}},
+{"id":"tr-constellations","theme":"constellations","family":"science","lang":"tr","name":"Constellations in Turkish","short":"Constellations (tr)","about":"constellations","count":88,"closed":88,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/constellations.json","snapshotSha256":"167705a3208d25a6a7d2bc691861a8476e0c19f97e8a7f86e13c7d6b6db776d3","facts":{"has":"Orion","not":"Argo Navis"}},
+{"id":"en-planets-moons","theme":"planets-moons","family":"science","lang":"en","name":"Planets and moons","short":"Planets and moons","about":"planets, dwarf planets and their named moons","count":204,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/planets-moons.json","snapshotSha256":"5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6","facts":{"has":"Jupiter","not":"Sun"}},
+{"id":"ar-planets-moons","theme":"planets-moons","family":"science","lang":"ar","name":"Planets and moons in Arabic","short":"Planets and moons (ar)","about":"planets, dwarf planets and their named moons","count":176,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/planets-moons.json","snapshotSha256":"5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6","facts":{"has":"المشتري","not":"Sun"}},
+{"id":"nl-planets-moons","theme":"planets-moons","family":"science","lang":"nl","name":"Planets and moons in Dutch","short":"Planets and moons (nl)","about":"planets, dwarf planets and their named moons","count":175,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/planets-moons.json","snapshotSha256":"5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6","facts":{"has":"Jupiter","not":"Sun"}},
+{"id":"fr-planets-moons","theme":"planets-moons","family":"science","lang":"fr","name":"Planets and moons in French","short":"Planets and moons (fr)","about":"planets, dwarf planets and their named moons","count":194,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/planets-moons.json","snapshotSha256":"5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6","facts":{"has":"Jupiter","not":"Sun"}},
+{"id":"de-planets-moons","theme":"planets-moons","family":"science","lang":"de","name":"Planets and moons in German","short":"Planets and moons (de)","about":"planets, dwarf planets and their named moons","count":184,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/planets-moons.json","snapshotSha256":"5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6","facts":{"has":"Jupiter","not":"Sun"}},
+{"id":"id-planets-moons","theme":"planets-moons","family":"science","lang":"id","name":"Planets and moons in Indonesian","short":"Planets and moons (id)","about":"planets, dwarf planets and their named moons","count":177,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/planets-moons.json","snapshotSha256":"5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6","facts":{"has":"Yupiter","not":"Sun"}},
+{"id":"it-planets-moons","theme":"planets-moons","family":"science","lang":"it","name":"Planets and moons in Italian","short":"Planets and moons (it)","about":"planets, dwarf planets and their named moons","count":180,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/planets-moons.json","snapshotSha256":"5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6","facts":{"has":"Giove","not":"Sun"}},
+{"id":"pl-planets-moons","theme":"planets-moons","family":"science","lang":"pl","name":"Planets and moons in Polish","short":"Planets and moons (pl)","about":"planets, dwarf planets and their named moons","count":181,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/planets-moons.json","snapshotSha256":"5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6","facts":{"has":"Jowisz","not":"Sun"}},
+{"id":"pt-planets-moons","theme":"planets-moons","family":"science","lang":"pt","name":"Planets and moons in Portuguese","short":"Planets and moons (pt)","about":"planets, dwarf planets and their named moons","count":174,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/planets-moons.json","snapshotSha256":"5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6","facts":{"has":"Júpiter","not":"Sun"}},
+{"id":"ru-planets-moons","theme":"planets-moons","family":"science","lang":"ru","name":"Planets and moons in Russian","short":"Planets and moons (ru)","about":"planets, dwarf planets and their named moons","count":193,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/planets-moons.json","snapshotSha256":"5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6","facts":{"has":"Юпитер","not":"Sun"}},
+{"id":"es-planets-moons","theme":"planets-moons","family":"science","lang":"es","name":"Planets and moons in Spanish","short":"Planets and moons (es)","about":"planets, dwarf planets and their named moons","count":191,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/planets-moons.json","snapshotSha256":"5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6","facts":{"has":"Júpiter","not":"Sun"}},
+{"id":"tr-planets-moons","theme":"planets-moons","family":"science","lang":"tr","name":"Planets and moons in Turkish","short":"Planets and moons (tr)","about":"planets, dwarf planets and their named moons","count":157,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/planets-moons.json","snapshotSha256":"5d17529725a98a726cb48b302cd051308ee92654d8aeed1b254e8e4abab633f6","facts":{"has":"Jüpiter","not":"Sun"}},
+{"id":"en-dog-breeds","theme":"dog-breeds","family":"nature","lang":"en","name":"Dog breeds","short":"Dog breeds","about":"dog breeds","count":400,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/dog-breeds.json","snapshotSha256":"f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513","facts":{"has":"beagle","not":"Siamese"}},
+{"id":"nl-dog-breeds","theme":"dog-breeds","family":"nature","lang":"nl","name":"Dog breeds in Dutch","short":"Dog breeds (nl)","about":"dog breeds","count":400,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/dog-breeds.json","snapshotSha256":"f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513","facts":{"has":"beagle","not":"Siamese"}},
+{"id":"fr-dog-breeds","theme":"dog-breeds","family":"nature","lang":"fr","name":"Dog breeds in French","short":"Dog breeds (fr)","about":"dog breeds","count":400,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/dog-breeds.json","snapshotSha256":"f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513","facts":{"has":"beagle","not":"Siamese"}},
+{"id":"de-dog-breeds","theme":"dog-breeds","family":"nature","lang":"de","name":"Dog breeds in German","short":"Dog breeds (de)","about":"dog breeds","count":400,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/dog-breeds.json","snapshotSha256":"f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513","facts":{"has":"Beagle","not":"Siamese"}},
+{"id":"id-dog-breeds","theme":"dog-breeds","family":"nature","lang":"id","name":"Dog breeds in Indonesian","short":"Dog breeds (id)","about":"dog breeds","count":127,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/dog-breeds.json","snapshotSha256":"f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513","facts":{"has":"Beagle","not":"Siamese"}},
+{"id":"it-dog-breeds","theme":"dog-breeds","family":"nature","lang":"it","name":"Dog breeds in Italian","short":"Dog breeds (it)","about":"dog breeds","count":400,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/dog-breeds.json","snapshotSha256":"f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513","facts":{"has":"beagle","not":"Siamese"}},
+{"id":"pl-dog-breeds","theme":"dog-breeds","family":"nature","lang":"pl","name":"Dog breeds in Polish","short":"Dog breeds (pl)","about":"dog breeds","count":387,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/dog-breeds.json","snapshotSha256":"f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513","facts":{"has":"Beagle","not":"Siamese"}},
+{"id":"pt-dog-breeds","theme":"dog-breeds","family":"nature","lang":"pt","name":"Dog breeds in Portuguese","short":"Dog breeds (pt)","about":"dog breeds","count":400,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/dog-breeds.json","snapshotSha256":"f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513","facts":{"has":"beagle","not":"Siamese"}},
+{"id":"ru-dog-breeds","theme":"dog-breeds","family":"nature","lang":"ru","name":"Dog breeds in Russian","short":"Dog breeds (ru)","about":"dog breeds","count":400,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/dog-breeds.json","snapshotSha256":"f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513","facts":{"has":"Бигль","not":"Siamese"}},
+{"id":"es-dog-breeds","theme":"dog-breeds","family":"nature","lang":"es","name":"Dog breeds in Spanish","short":"Dog breeds (es)","about":"dog breeds","count":400,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/dog-breeds.json","snapshotSha256":"f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513","facts":{"has":"beagle","not":"Siamese"}},
+{"id":"tr-dog-breeds","theme":"dog-breeds","family":"nature","lang":"tr","name":"Dog breeds in Turkish","short":"Dog breeds (tr)","about":"dog breeds","count":150,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/dog-breeds.json","snapshotSha256":"f99f303a38805e64d9230a4459851749c668cea2146bbad5f4f95c2c3d5a9513","facts":{"has":"Beagle","not":"Siamese"}},
+{"id":"en-cat-breeds","theme":"cat-breeds","family":"nature","lang":"en","name":"Cat breeds","short":"Cat breeds","about":"cat breeds","count":134,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/cat-breeds.json","snapshotSha256":"1dfcc30ef2fd933f67e3812c347bc4167531b2ac53cf6f280358ecba50d61fb9","facts":{"has":"Siamese","not":"Beagle"}},
+{"id":"nl-cat-breeds","theme":"cat-breeds","family":"nature","lang":"nl","name":"Cat breeds in Dutch","short":"Cat breeds (nl)","about":"cat breeds","count":105,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/cat-breeds.json","snapshotSha256":"1dfcc30ef2fd933f67e3812c347bc4167531b2ac53cf6f280358ecba50d61fb9","facts":{"has":"Siamees","not":"Beagle"}},
+{"id":"fr-cat-breeds","theme":"cat-breeds","family":"nature","lang":"fr","name":"Cat breeds in French","short":"Cat breeds (fr)","about":"cat breeds","count":106,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/cat-breeds.json","snapshotSha256":"1dfcc30ef2fd933f67e3812c347bc4167531b2ac53cf6f280358ecba50d61fb9","facts":{"has":"Siamois","not":"Beagle"}},
+{"id":"id-cat-breeds","theme":"cat-breeds","family":"nature","lang":"id","name":"Cat breeds in Indonesian","short":"Cat breeds (id)","about":"cat breeds","count":120,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/cat-breeds.json","snapshotSha256":"1dfcc30ef2fd933f67e3812c347bc4167531b2ac53cf6f280358ecba50d61fb9","facts":{"has":"Kucing Siam","not":"Beagle"}},
+{"id":"en-birds-of-prey","theme":"birds-of-prey","family":"nature","lang":"en","name":"Birds of prey","short":"Birds of prey","about":"birds of prey: eagles, hawks, falcons, owls and their kin","count":250,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/birds-of-prey.json","snapshotSha256":"3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188","facts":{"has":"Golden Eagle","not":"Sparrow"}},
+{"id":"ar-birds-of-prey","theme":"birds-of-prey","family":"nature","lang":"ar","name":"Birds of prey in Arabic","short":"Birds of prey (ar)","about":"birds of prey: eagles, hawks, falcons, owls and their kin","count":238,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/birds-of-prey.json","snapshotSha256":"3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188","facts":{"has":"عقاب ذهبية","not":"Sparrow"}},
+{"id":"nl-birds-of-prey","theme":"birds-of-prey","family":"nature","lang":"nl","name":"Birds of prey in Dutch","short":"Birds of prey (nl)","about":"birds of prey: eagles, hawks, falcons, owls and their kin","count":263,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/birds-of-prey.json","snapshotSha256":"3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188","facts":{"has":"steenarend","not":"Sparrow"}},
+{"id":"fr-birds-of-prey","theme":"birds-of-prey","family":"nature","lang":"fr","name":"Birds of prey in French","short":"Birds of prey (fr)","about":"birds of prey: eagles, hawks, falcons, owls and their kin","count":258,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/birds-of-prey.json","snapshotSha256":"3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188","facts":{"has":"Aigle royal","not":"Sparrow"}},
+{"id":"de-birds-of-prey","theme":"birds-of-prey","family":"nature","lang":"de","name":"Birds of prey in German","short":"Birds of prey (de)","about":"birds of prey: eagles, hawks, falcons, owls and their kin","count":219,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/birds-of-prey.json","snapshotSha256":"3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188","facts":{"has":"Steinadler","not":"Sparrow"}},
+{"id":"id-birds-of-prey","theme":"birds-of-prey","family":"nature","lang":"id","name":"Birds of prey in Indonesian","short":"Birds of prey (id)","about":"birds of prey: eagles, hawks, falcons, owls and their kin","count":139,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/birds-of-prey.json","snapshotSha256":"3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188","facts":{"has":"Elang Emas","not":"Sparrow"}},
+{"id":"pl-birds-of-prey","theme":"birds-of-prey","family":"nature","lang":"pl","name":"Birds of prey in Polish","short":"Birds of prey (pl)","about":"birds of prey: eagles, hawks, falcons, owls and their kin","count":262,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/birds-of-prey.json","snapshotSha256":"3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188","facts":{"has":"Orzeł przedni","not":"Sparrow"}},
+{"id":"pt-birds-of-prey","theme":"birds-of-prey","family":"nature","lang":"pt","name":"Birds of prey in Portuguese","short":"Birds of prey (pt)","about":"birds of prey: eagles, hawks, falcons, owls and their kin","count":215,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/birds-of-prey.json","snapshotSha256":"3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188","facts":{"has":"águia-real","not":"Sparrow"}},
+{"id":"ru-birds-of-prey","theme":"birds-of-prey","family":"nature","lang":"ru","name":"Birds of prey in Russian","short":"Birds of prey (ru)","about":"birds of prey: eagles, hawks, falcons, owls and their kin","count":128,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/birds-of-prey.json","snapshotSha256":"3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188","facts":{"has":"беркут","not":"Sparrow"}},
+{"id":"es-birds-of-prey","theme":"birds-of-prey","family":"nature","lang":"es","name":"Birds of prey in Spanish","short":"Birds of prey (es)","about":"birds of prey: eagles, hawks, falcons, owls and their kin","count":231,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/birds-of-prey.json","snapshotSha256":"3bad77d01563b9353c5c390fd1d150de34c561254d48434c7659a94cb02fa188","facts":{"has":"Águila real","not":"Sparrow"}},
+{"id":"en-instruments","theme":"instruments","family":"culture","lang":"en","name":"Musical instruments","short":"Instruments","about":"musical instruments","count":241,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/instruments.json","snapshotSha256":"65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f","facts":{"has":"violin","not":"microphone"}},
+{"id":"ar-instruments","theme":"instruments","family":"culture","lang":"ar","name":"Musical instruments in Arabic","short":"Instruments (ar)","about":"musical instruments","count":178,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/instruments.json","snapshotSha256":"65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f","facts":{"has":"كمان","not":"microphone"}},
+{"id":"nl-instruments","theme":"instruments","family":"culture","lang":"nl","name":"Musical instruments in Dutch","short":"Instruments (nl)","about":"musical instruments","count":238,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/instruments.json","snapshotSha256":"65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f","facts":{"has":"viool","not":"microphone"}},
+{"id":"fr-instruments","theme":"instruments","family":"culture","lang":"fr","name":"Musical instruments in French","short":"Instruments (fr)","about":"musical instruments","count":239,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/instruments.json","snapshotSha256":"65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f","facts":{"has":"violon","not":"microphone"}},
+{"id":"de-instruments","theme":"instruments","family":"culture","lang":"de","name":"Musical instruments in German","short":"Instruments (de)","about":"musical instruments","count":238,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/instruments.json","snapshotSha256":"65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f","facts":{"has":"Violine","not":"microphone"}},
+{"id":"id-instruments","theme":"instruments","family":"culture","lang":"id","name":"Musical instruments in Indonesian","short":"Instruments (id)","about":"musical instruments","count":165,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/instruments.json","snapshotSha256":"65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f","facts":{"has":"biola","not":"microphone"}},
+{"id":"it-instruments","theme":"instruments","family":"culture","lang":"it","name":"Musical instruments in Italian","short":"Instruments (it)","about":"musical instruments","count":237,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/instruments.json","snapshotSha256":"65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f","facts":{"has":"violino","not":"microphone"}},
+{"id":"pl-instruments","theme":"instruments","family":"culture","lang":"pl","name":"Musical instruments in Polish","short":"Instruments (pl)","about":"musical instruments","count":222,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/instruments.json","snapshotSha256":"65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f","facts":{"has":"skrzypce","not":"microphone"}},
+{"id":"pt-instruments","theme":"instruments","family":"culture","lang":"pt","name":"Musical instruments in Portuguese","short":"Instruments (pt)","about":"musical instruments","count":218,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/instruments.json","snapshotSha256":"65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f","facts":{"has":"violino","not":"microphone"}},
+{"id":"ru-instruments","theme":"instruments","family":"culture","lang":"ru","name":"Musical instruments in Russian","short":"Instruments (ru)","about":"musical instruments","count":233,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/instruments.json","snapshotSha256":"65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f","facts":{"has":"скрипка","not":"microphone"}},
+{"id":"es-instruments","theme":"instruments","family":"culture","lang":"es","name":"Musical instruments in Spanish","short":"Instruments (es)","about":"musical instruments","count":236,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/instruments.json","snapshotSha256":"65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f","facts":{"has":"violín","not":"microphone"}},
+{"id":"tr-instruments","theme":"instruments","family":"culture","lang":"tr","name":"Musical instruments in Turkish","short":"Instruments (tr)","about":"musical instruments","count":179,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/instruments.json","snapshotSha256":"65d188541ce051bd4945b0db9b3572ecc49e097da71d3852ded9a97717c8003f","facts":{"has":"keman","not":"microphone"}},
+{"id":"en-programming-languages","theme":"programming-languages","family":"culture","lang":"en","name":"Programming languages","short":"Coding languages","about":"programming languages","count":341,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/programming-languages.json","snapshotSha256":"599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3","facts":{"has":"C++","not":"English"}},
+{"id":"ar-programming-languages","theme":"programming-languages","family":"culture","lang":"ar","name":"Programming languages in Arabic","short":"Coding languages (ar)","about":"programming languages","count":184,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/programming-languages.json","snapshotSha256":"599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3","facts":{"has":"سي++","not":"English"}},
+{"id":"nl-programming-languages","theme":"programming-languages","family":"culture","lang":"nl","name":"Programming languages in Dutch","short":"Coding languages (nl)","about":"programming languages","count":325,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/programming-languages.json","snapshotSha256":"599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3","facts":{"has":"C++","not":"English"}},
+{"id":"fr-programming-languages","theme":"programming-languages","family":"culture","lang":"fr","name":"Programming languages in French","short":"Coding languages (fr)","about":"programming languages","count":334,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/programming-languages.json","snapshotSha256":"599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3","facts":{"has":"C++","not":"English"}},
+{"id":"de-programming-languages","theme":"programming-languages","family":"culture","lang":"de","name":"Programming languages in German","short":"Coding languages (de)","about":"programming languages","count":338,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/programming-languages.json","snapshotSha256":"599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3","facts":{"has":"C++","not":"English"}},
+{"id":"id-programming-languages","theme":"programming-languages","family":"culture","lang":"id","name":"Programming languages in Indonesian","short":"Coding languages (id)","about":"programming languages","count":167,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/programming-languages.json","snapshotSha256":"599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3","facts":{"has":"C++","not":"English"}},
+{"id":"it-programming-languages","theme":"programming-languages","family":"culture","lang":"it","name":"Programming languages in Italian","short":"Coding languages (it)","about":"programming languages","count":319,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/programming-languages.json","snapshotSha256":"599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3","facts":{"has":"C++","not":"English"}},
+{"id":"pl-programming-languages","theme":"programming-languages","family":"culture","lang":"pl","name":"Programming languages in Polish","short":"Coding languages (pl)","about":"programming languages","count":259,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/programming-languages.json","snapshotSha256":"599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3","facts":{"has":"C++","not":"English"}},
+{"id":"pt-programming-languages","theme":"programming-languages","family":"culture","lang":"pt","name":"Programming languages in Portuguese","short":"Coding languages (pt)","about":"programming languages","count":325,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/programming-languages.json","snapshotSha256":"599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3","facts":{"has":"C++","not":"English"}},
+{"id":"es-programming-languages","theme":"programming-languages","family":"culture","lang":"es","name":"Programming languages in Spanish","short":"Coding languages (es)","about":"programming languages","count":328,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/programming-languages.json","snapshotSha256":"599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3","facts":{"has":"C++","not":"English"}},
+{"id":"tr-programming-languages","theme":"programming-languages","family":"culture","lang":"tr","name":"Programming languages in Turkish","short":"Coding languages (tr)","about":"programming languages","count":184,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/programming-languages.json","snapshotSha256":"599d730ededdab1ffc3c2c8d2fb47e1e02957417bbef58c47637ba626b83cca3","facts":{"has":"C++","not":"English"}},
+{"id":"en-gods","theme":"gods","family":"culture","lang":"en","name":"Gods of Greece and Rome","short":"Greek, Roman gods","about":"gods and goddesses of Greece and Rome","count":429,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/gods.json","snapshotSha256":"f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd","facts":{"has":"Zeus","not":"Odin"}},
+{"id":"ar-gods","theme":"gods","family":"culture","lang":"ar","name":"Gods of Greece and Rome in Arabic","short":"Greek, Roman gods (ar)","about":"gods and goddesses of Greece and Rome","count":124,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/gods.json","snapshotSha256":"f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd","facts":{"has":"زيوس","not":"Odin"}},
+{"id":"nl-gods","theme":"gods","family":"culture","lang":"nl","name":"Gods of Greece and Rome in Dutch","short":"Greek, Roman gods (nl)","about":"gods and goddesses of Greece and Rome","count":313,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/gods.json","snapshotSha256":"f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd","facts":{"has":"Zeus","not":"Odin"}},
+{"id":"fr-gods","theme":"gods","family":"culture","lang":"fr","name":"Gods of Greece and Rome in French","short":"Greek, Roman gods (fr)","about":"gods and goddesses of Greece and Rome","count":384,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/gods.json","snapshotSha256":"f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd","facts":{"has":"Zeus","not":"Odin"}},
+{"id":"de-gods","theme":"gods","family":"culture","lang":"de","name":"Gods of Greece and Rome in German","short":"Greek, Roman gods (de)","about":"gods and goddesses of Greece and Rome","count":343,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/gods.json","snapshotSha256":"f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd","facts":{"has":"Zeus","not":"Odin"}},
+{"id":"id-gods","theme":"gods","family":"culture","lang":"id","name":"Gods of Greece and Rome in Indonesian","short":"Greek, Roman gods (id)","about":"gods and goddesses of Greece and Rome","count":132,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/gods.json","snapshotSha256":"f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd","facts":{"has":"Zeus","not":"Odin"}},
+{"id":"it-gods","theme":"gods","family":"culture","lang":"it","name":"Gods of Greece and Rome in Italian","short":"Greek, Roman gods (it)","about":"gods and goddesses of Greece and Rome","count":357,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/gods.json","snapshotSha256":"f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd","facts":{"has":"Zeus","not":"Odin"}},
+{"id":"pl-gods","theme":"gods","family":"culture","lang":"pl","name":"Gods of Greece and Rome in Polish","short":"Greek, Roman gods (pl)","about":"gods and goddesses of Greece and Rome","count":255,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/gods.json","snapshotSha256":"f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd","facts":{"has":"Zeus","not":"Odin"}},
+{"id":"pt-gods","theme":"gods","family":"culture","lang":"pt","name":"Gods of Greece and Rome in Portuguese","short":"Greek, Roman gods (pt)","about":"gods and goddesses of Greece and Rome","count":271,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/gods.json","snapshotSha256":"f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd","facts":{"has":"Zeus","not":"Odin"}},
+{"id":"ru-gods","theme":"gods","family":"culture","lang":"ru","name":"Gods of Greece and Rome in Russian","short":"Greek, Roman gods (ru)","about":"gods and goddesses of Greece and Rome","count":300,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/gods.json","snapshotSha256":"f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd","facts":{"has":"Зевс","not":"Odin"}},
+{"id":"es-gods","theme":"gods","family":"culture","lang":"es","name":"Gods of Greece and Rome in Spanish","short":"Greek, Roman gods (es)","about":"gods and goddesses of Greece and Rome","count":353,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/gods.json","snapshotSha256":"f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd","facts":{"has":"Zeus","not":"Odin"}},
+{"id":"tr-gods","theme":"gods","family":"culture","lang":"tr","name":"Gods of Greece and Rome in Turkish","short":"Greek, Roman gods (tr)","about":"gods and goddesses of Greece and Rome","count":337,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/gods.json","snapshotSha256":"f4fbc56d49de139deda3667450ea62fce868341daaa346d7ae99fec94ce93fbd","facts":{"has":"Zeus","not":"Odin"}},
+{"id":"en-languages","theme":"languages","family":"culture","lang":"en","name":"Languages of the world","short":"World languages","about":"languages of the world","count":429,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/languages.json","snapshotSha256":"5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858","facts":{"has":"Swahili","not":"Python"}},
+{"id":"ar-languages","theme":"languages","family":"culture","lang":"ar","name":"Languages of the world in Arabic","short":"World languages (ar)","about":"languages of the world","count":384,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/languages.json","snapshotSha256":"5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858","facts":{"has":"السواحلية","not":"Python"}},
+{"id":"nl-languages","theme":"languages","family":"culture","lang":"nl","name":"Languages of the world in Dutch","short":"World languages (nl)","about":"languages of the world","count":418,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/languages.json","snapshotSha256":"5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858","facts":{"has":"Swahili","not":"Python"}},
+{"id":"fr-languages","theme":"languages","family":"culture","lang":"fr","name":"Languages of the world in French","short":"World languages (fr)","about":"languages of the world","count":428,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/languages.json","snapshotSha256":"5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858","facts":{"has":"swahili","not":"Python"}},
+{"id":"de-languages","theme":"languages","family":"culture","lang":"de","name":"Languages of the world in German","short":"World languages (de)","about":"languages of the world","count":426,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/languages.json","snapshotSha256":"5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858","facts":{"has":"Swahili","not":"Python"}},
+{"id":"id-languages","theme":"languages","family":"culture","lang":"id","name":"Languages of the world in Indonesian","short":"World languages (id)","about":"languages of the world","count":385,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/languages.json","snapshotSha256":"5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858","facts":{"has":"bahasa Swahili","not":"Python"}},
+{"id":"it-languages","theme":"languages","family":"culture","lang":"it","name":"Languages of the world in Italian","short":"World languages (it)","about":"languages of the world","count":422,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/languages.json","snapshotSha256":"5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858","facts":{"has":"swahili","not":"Python"}},
+{"id":"pl-languages","theme":"languages","family":"culture","lang":"pl","name":"Languages of the world in Polish","short":"World languages (pl)","about":"languages of the world","count":418,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/languages.json","snapshotSha256":"5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858","facts":{"has":"język suahili","not":"Python"}},
+{"id":"pt-languages","theme":"languages","family":"culture","lang":"pt","name":"Languages of the world in Portuguese","short":"World languages (pt)","about":"languages of the world","count":422,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/languages.json","snapshotSha256":"5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858","facts":{"has":"Língua suaíli","not":"Python"}},
+{"id":"ru-languages","theme":"languages","family":"culture","lang":"ru","name":"Languages of the world in Russian","short":"World languages (ru)","about":"languages of the world","count":428,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/languages.json","snapshotSha256":"5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858","facts":{"has":"суахили","not":"Python"}},
+{"id":"es-languages","theme":"languages","family":"culture","lang":"es","name":"Languages of the world in Spanish","short":"World languages (es)","about":"languages of the world","count":420,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/languages.json","snapshotSha256":"5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858","facts":{"has":"suajili","not":"Python"}},
+{"id":"tr-languages","theme":"languages","family":"culture","lang":"tr","name":"Languages of the world in Turkish","short":"World languages (tr)","about":"languages of the world","count":410,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/languages.json","snapshotSha256":"5e8afa1607d9d83e480ab88b757a79f2891c1e3c966c3741a0b9952583a54858","facts":{"has":"Sevahilice","not":"Python"}},
+{"id":"en-sports","theme":"sports","family":"culture","lang":"en","name":"Sports","short":"Sports","about":"sports","count":274,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/sports.json","snapshotSha256":"bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0","facts":{"has":"tennis","not":"violin"}},
+{"id":"ar-sports","theme":"sports","family":"culture","lang":"ar","name":"Sports in Arabic","short":"Sports (ar)","about":"sports","count":237,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/sports.json","snapshotSha256":"bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0","facts":{"has":"كرة المضرب","not":"violin"}},
+{"id":"nl-sports","theme":"sports","family":"culture","lang":"nl","name":"Sports in Dutch","short":"Sports (nl)","about":"sports","count":252,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/sports.json","snapshotSha256":"bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0","facts":{"has":"tennis","not":"violin"}},
+{"id":"fr-sports","theme":"sports","family":"culture","lang":"fr","name":"Sports in French","short":"Sports (fr)","about":"sports","count":268,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/sports.json","snapshotSha256":"bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0","facts":{"has":"tennis","not":"violin"}},
+{"id":"de-sports","theme":"sports","family":"culture","lang":"de","name":"Sports in German","short":"Sports (de)","about":"sports","count":261,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/sports.json","snapshotSha256":"bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0","facts":{"has":"Tennis","not":"violin"}},
+{"id":"id-sports","theme":"sports","family":"culture","lang":"id","name":"Sports in Indonesian","short":"Sports (id)","about":"sports","count":190,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/sports.json","snapshotSha256":"bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0","facts":{"has":"tenis","not":"violin"}},
+{"id":"it-sports","theme":"sports","family":"culture","lang":"it","name":"Sports in Italian","short":"Sports (it)","about":"sports","count":249,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/sports.json","snapshotSha256":"bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0","facts":{"has":"tennis","not":"violin"}},
+{"id":"pl-sports","theme":"sports","family":"culture","lang":"pl","name":"Sports in Polish","short":"Sports (pl)","about":"sports","count":229,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/sports.json","snapshotSha256":"bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0","facts":{"has":"tenis","not":"violin"}},
+{"id":"pt-sports","theme":"sports","family":"culture","lang":"pt","name":"Sports in Portuguese","short":"Sports (pt)","about":"sports","count":229,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/sports.json","snapshotSha256":"bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0","facts":{"has":"ténis","not":"violin"}},
+{"id":"ru-sports","theme":"sports","family":"culture","lang":"ru","name":"Sports in Russian","short":"Sports (ru)","about":"sports","count":254,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/sports.json","snapshotSha256":"bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0","facts":{"has":"теннис","not":"violin"}},
+{"id":"es-sports","theme":"sports","family":"culture","lang":"es","name":"Sports in Spanish","short":"Sports (es)","about":"sports","count":250,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/sports.json","snapshotSha256":"bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0","facts":{"has":"tenis","not":"violin"}},
+{"id":"tr-sports","theme":"sports","family":"culture","lang":"tr","name":"Sports in Turkish","short":"Sports (tr)","about":"sports","count":217,"closed":null,"order":"sitelinks","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/sports.json","snapshotSha256":"bb3fe4083edc8fb6da829859a3183e5ca672a38d3b0e5d1be21f6663013502a0","facts":{"has":"tenis","not":"violin"}},
+{"id":"element-symbols","theme":"element-symbols","family":"science","lang":null,"name":"Element symbols","short":"Element symbols","about":"chemical element symbols","count":118,"closed":118,"order":"fixed","retrieved":"2026-12-21","snapshot":"scripts/wordlists/snapshots/elements.json","snapshotSha256":"089c47e7a1af060b945ef3354d6eb231aedb89ee9f1876f02373a2bedaf99623","facts":{"has":"O","not":"Kr2"}}
 ]

@@ -35,7 +35,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
-const { build, itemsHash, loadSnapshot, floorOf, entries } = await import("./wordlists/build-themes.mjs");
+const { build, itemsHash, loadSnapshot, floorOf, entries, HOLD } = await import("./wordlists/build-themes.mjs");
 const { THEMES, SYMBOLS, LANGS: THEME_LANGS, LANG_NAMES } = await import("./wordlists/themes.mjs");
 const { ALL_LISTS } = await import("../lib/wordlist-registry.js");
 const { isBlocked } = await import("../src/assets/js/engine/wordfilter.js");
@@ -109,7 +109,6 @@ const byId = new Map(ALL_LISTS.map((l) => [l.id, l]));
 }
 
 console.log("\n## D. The checks a list must pass to ship");
-const HOLD = JSON.parse(read("scripts/wordlists/hold.json"));
 const SCRIPT_RE = { Latn: /^[\p{Script=Latin} '+#-]+$/u, Cyrl: /^[\p{Script=Cyrillic} '-]+$/u, Grek: /^[\p{Script=Greek} '-]+$/u, Arab: /^[\p{Script=Arabic}\u200c '+#-]+$/u, Hebr: /^[\p{Script=Hebrew} '-]+$/u };
 for (const c of catalog) {
   const words = JSON.parse(read(`src/data/words/${c.id}.json`));

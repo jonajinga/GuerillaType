@@ -4,7 +4,8 @@
 
    For each theme in themes.mjs: one query for the items (their sitelinks,
    and a fixed order, symbol or taxon name where the theme asks), then
-   their labels in English and in every language of src/_data/languages.js,
+   their labels in each language of themes.mjs (LANGS; the first eleven
+   snapshots hold every language of src/_data/languages.js),
    a few hundred items a request. The answer is written, sorted and with
    nothing of the moment in it but the date, to
    scripts/wordlists/snapshots/<slug>.json, with the queries that made it
@@ -20,8 +21,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { THEMES, WIKIDATA_CODE } from "./themes.mjs";
-import LANGUAGES from "../../src/_data/languages.js";
+import { THEMES, LANGS } from "./themes.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENDPOINT = "https://query.wikidata.org/sparql";
@@ -30,7 +30,7 @@ const PREFIX = "PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http:/
 /* "mul" is Wikidata's label for a name written the same in every
    language ("Python", "C++"); an item that has one often has no label of
    its own in each language, so the build falls back to it. */
-const CODES = ["mul", "en", ...LANGUAGES.map((l) => WIKIDATA_CODE[l.code] || l.code)];
+const CODES = ["mul", ...LANGS];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function sparql(query) {
@@ -87,10 +87,11 @@ for (const t of THEMES.filter((x) => !wanted.length || wanted.includes(x.slug)))
     retrieved: today,
     itemsQuery: itemsQuery(t),
     labelsQuery: labelsQuery(["<each item>"]).replace("wd:<each item>", "<each item, 300 at a time>"),
+    langs: LANGS,
     sha256: itemsHash(items),
-    items,
   };
-  writeFileSync(join(HERE, "snapshots", `${t.slug}.json`), JSON.stringify(snap, null, 1) + "\n");
+  /* The items one to a line, so a refreshed snapshot shows what changed. */
+  writeFileSync(join(HERE, "snapshots", `${t.slug}.json`), JSON.stringify(snap, null, 1).replace(/\n\}$/, `,\n "items": [\n${items.map((i) => JSON.stringify(i)).join(",\n")}\n ]\n}\n`));
   console.log(`${t.slug}: ${items.length} items, ${items.filter((i) => i.labels.en).length} with an English label`);
   await sleep(3000);
 }
