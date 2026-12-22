@@ -308,7 +308,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet .mode-bar__options{display:block}
 .mode-sheet .mode-bar__options-btn{display:none}
 .mode-sheet .mode-bar__panel,
-.mode-sheet .mode-bar__panel[hidden]{display:flex;position:static;width:auto;max-width:none;gap:var(--space-4);padding:0;background:none;border-radius:0;box-shadow:none}
+.mode-sheet .mode-bar__panel[hidden]{display:flex;position:static;width:auto;max-width:none;gap:var(--space-4);padding:0;background:none;border-radius:0;box-shadow:none;border:0}
 .mode-sheet .mode-bar[data-mode] .mode-bar__panel [data-for][hidden]{display:none}
 /* Done, at the foot: the one dark button, as wide as the sheet. */
 /* The sheet's two pages (release 189; Mode Picker Design, approved
