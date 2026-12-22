@@ -48,6 +48,7 @@ import { attachTestReader, readAloudLevel } from "../a11y/test-reader.js";
 import { prefsMask } from "./codec.js";
 import { speedUnit, speedValue, speedNumber } from "../util/speed-unit.js";
 import { lookTokens, readableAccent, highlightOf } from "../util/text-look.js";
+import { reducedMotion } from "../util/motion.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake } from "../engine/sounds.js";
 import { HeadlessRun, reachTimes } from "./replay.js";
 import { saveRunReplay } from "./session-link.js";
@@ -478,7 +479,14 @@ export class GhostTest {
     if (!n) return;
     const i = Math.min(this.ghost.cursor, n);
     if (r._dirty || Math.min(i, n - 1) >= r._posCount) return;
-    const k = Math.min(i, n - 1) * 4;
+    let at = Math.min(i, n - 1);
+    /* With less motion nothing glides: the ghost stands at the start of
+       its word until it reaches the next one (plans/motion-2.md, fault 9). */
+    if (i < n && reducedMotion()) {
+      const a = this.engine.targetArr;
+      while (at > 0 && a[at - 1] !== " " && a[at - 1] !== "\n") at--;
+    }
+    const k = at * 4;
     const x = r._pos[k] + (i >= n ? r._pos[k + 2] : 0);
     const y = r._pos[k + 1];
     let left = (r._innerOffX || 0) + x;

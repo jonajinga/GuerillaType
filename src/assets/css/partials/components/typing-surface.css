@@ -302,7 +302,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
 .tt-back-link .icon{flex:none;width:18px;height:18px}
 .tt-back-link__label{min-width:0;overflow-wrap:anywhere}
 .tt-back-link:hover,.tt-back-link:focus-visible{color:var(--fg-0);background:var(--bg-1)}
-.tt-back-link:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.tt-back-link:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .tt-back-link[hidden]{display:none}
 @media (hover:none) and (pointer:coarse){.tt-back-link{min-height:44px}}
 

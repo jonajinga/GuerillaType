@@ -42,7 +42,7 @@
 
 .dict-row{grid-template-columns:minmax(0,1fr) auto auto auto;align-items:start;scroll-margin-top:calc(var(--header-h, 64px) + 8px)}
 .dict-row:focus{outline:none}
-.dict-row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.dict-row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .dict-row__head{margin:0;max-width:none;line-height:1.4;overflow-wrap:anywhere}
 .dict-row__w{font-style:normal;font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
 .dict-row__p{font-size:var(--fs-200);font-style:italic;color:var(--fg-2)}
@@ -54,7 +54,7 @@
 .dict-row__fav[aria-pressed="true"]{color:var(--accent, var(--fg-0))}
 .dict-row__fav[aria-pressed="true"] .icon{fill:currentColor}
 @media (hover:hover){.dict-row__fav:hover{background:var(--bg-2);color:var(--fg-0)}}
-.dict-row__fav:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.dict-row__fav:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 
 .dict-more{max-width:none;margin:var(--space-4) 0;text-align:center}
 .dict-more[hidden]{display:none}
@@ -72,7 +72,7 @@
 .dict-index__a--none{color:var(--fg-3, var(--fg-2));opacity:.45;cursor:default}
 .dict-index__l{font-weight:var(--fw-semibold)}
 .dict-index__n{font-size:var(--fs-100);color:var(--fg-2)}
-a.dict-index__a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+a.dict-index__a:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 @media (hover:hover){a.dict-index__a:hover{background:var(--bg-1);color:var(--fg-0)}}
 
 @media (min-width:768px){
@@ -114,7 +114,7 @@ a.dict-index__a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px
    typed and Type, its opening paragraph. */
 .eb-row__t{display:inline-block;padding:12px 0;margin:-12px 0;color:var(--fg-0);text-decoration:none}
 @media (hover:hover){.eb-row__t:hover{text-decoration:underline}}
-.eb-row__t:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.eb-row__t:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .eb-row__meta{margin:2px 0 0;font-size:var(--fs-200);color:var(--fg-2)}
 .eb-row__pct{font-size:var(--fs-100);color:var(--fg-2);font-variant-numeric:tabular-nums}
 

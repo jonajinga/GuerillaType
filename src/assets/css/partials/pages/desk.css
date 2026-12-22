@@ -65,7 +65,7 @@
 .desk-rows > li.desk-rows__none{border:0}
 .desk-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-3);align-items:center;min-height:var(--tap-target);padding:var(--space-3) var(--space-2);color:var(--fg-0);text-decoration:none}
 .desk-row:hover{background:var(--bg-1)}
-.desk-row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.desk-row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .desk-row[aria-current]{background:var(--bg-1);box-shadow:inset 3px 0 0 var(--fg-0)}
 .desk-row__dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--rule)}
 .desk-row--new .desk-row__dot{background:var(--fg-0);border-color:var(--fg-0)}
@@ -185,7 +185,7 @@
 .desk-hbar__track i{display:block;height:100%;border-radius:4px;background:var(--fg-0)}
 /* The cohort table: each week's new accounts and the share active in each week after. */
 .desk-cohort-wrap{overflow-x:auto;max-width:100%;border-radius:var(--radius)}
-.desk-cohort-wrap:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.desk-cohort-wrap:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .desk-cohort{border-collapse:separate;border-spacing:2px;font-size:var(--fs-200);font-variant-numeric:tabular-nums;width:100%;min-width:34rem}
 .desk-cohort th{font-weight:var(--fw-medium);color:var(--fg-2);text-align:right;white-space:nowrap;padding:var(--space-1) var(--space-2)}
 .desk-cohort th:first-child,.desk-cohort tbody th{text-align:left;color:var(--fg-0)}

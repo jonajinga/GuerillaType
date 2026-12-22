@@ -883,7 +883,7 @@ if (B && built) {
           bench: (() => { const a = document.querySelector('[data-depot-panel="keyboards"] a#depot-workbench'); return a ? `${a.querySelector(".glist__label").textContent}|${a.querySelector(".glist__value").textContent}|${a.getAttribute("href")}|${a.getBoundingClientRect().height >= 44}` : ""; })(),
           heads: [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.firstChild.textContent.trim()),
           cards: document.querySelectorAll("[data-depot-keyboards] [id^=item-]").length,
-          art: document.querySelectorAll("[data-depot-keyboards] [id^=item-] [data-art] svg").length,
+          art: [...document.querySelectorAll("[data-depot-keyboards] [id^=item-]")].filter((c) => c.querySelector("[data-art] svg")).length,
           prices: [...document.querySelectorAll("[data-depot-keyboards] .depot-item__price")].every((x) => /^(50|150|400)$/.test(x.textContent.trim()) && !!x.querySelector('svg[role="img"][aria-label="GuerillaCoin"]')),
           later: [...document.querySelectorAll("#depot-sec-earned-keyboards .depot-item")].map((li) => `${li.querySelector(".depot-item__name").textContent}: ${li.querySelector(".depot-item__short").textContent}`),
           earnedPrice: document.querySelectorAll("#depot-sec-earned-keyboards .depot-item__price").length,

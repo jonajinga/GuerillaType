@@ -43,7 +43,7 @@
 .board-vote__form fieldset{border:0;margin:0;padding:0;min-width:0}
 .board-vote__choice input{flex:none;width:20px;height:20px;margin:0 0 0 auto;accent-color:var(--fg-0);cursor:pointer}
 .board-vote__choice:has(input:checked){font-weight:var(--fw-semibold)}
-.board-vote__choice:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.board-vote__choice:has(input:focus-visible){outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}
 .glist__rows > li.board-vote__share{display:grid;gap:.4rem;padding:var(--space-3) var(--space-4);border-top:1px solid var(--sep)}
 .glist__rows > li.board-vote__share:first-child{border-top:0}
 .board-vote__top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:1.5rem}

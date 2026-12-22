@@ -18,7 +18,7 @@
 .help-fab{display:inline-flex;flex:none}
 .help-fab__button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:transparent;cursor:pointer}
 .help-fab__button:hover{background:var(--bg-1)}
-.help-fab__button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.help-fab__button:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .help-fab__button{position:relative}
 .help-fab__mark{display:inline-flex;color:var(--fg-1)}
 .help-fab__mark .icon{width:20px;height:20px}

@@ -337,7 +337,9 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet[data-page="mode"] .mode-sheet__page{transform:none;visibility:visible}
 .mode-sheet[data-page="mode"] .mode-sheet__main{transform:translateX(-100%)}
 @media (prefers-reduced-motion:no-preference){
-  .mode-sheet:not([data-still]){transition:height 250ms var(--ease)}
+  /* The sheet's own height is not eased (plans/motion-2.md, fault 4): a
+     transition here outranked the shared closing fade of sheet.css, so the
+     sheet people open most left in one frame, and it moved layout. */
   .mode-sheet:not([data-still]) .mode-sheet__main{transition:transform 250ms var(--ease)}
   .mode-sheet:not([data-still]) .mode-sheet__page{transition:transform 250ms var(--ease),visibility 0s 250ms}
   .mode-sheet[data-page="mode"]:not([data-still]) .mode-sheet__page{transition:transform 250ms var(--ease),visibility 0s}
@@ -346,7 +348,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet__pagetitle{margin:0;font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-bold);line-height:1.25}
 .mode-sheet__back{position:absolute;left:var(--space-1);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:2px;min-width:44px;min-height:44px;padding:0 var(--space-2) 0 var(--space-1);border:0;background:none;color:var(--accent);font:inherit;font-size:var(--fs-300);white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .mode-sheet__back .icon{width:22px;height:22px}
-.mode-sheet__back:focus-visible,.mode-list__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.mode-sheet__back:focus-visible,.mode-list__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .mode-sheet__list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--space-2) max(var(--space-4), env(safe-area-inset-right)) max(var(--space-4), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left))}
 .mode-list__title{margin:var(--space-3) 0 var(--space-1) var(--space-3);font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--fg-2);line-height:1.5}
 .mode-list__group:first-child .mode-list__title{margin-top:0}
@@ -693,7 +695,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .place-list__more::after{content:"";position:absolute;inset:0;border-radius:inherit}
 .place-list__more .icon{width:20px;height:20px}
 .place-list__more:focus-visible{outline:none}
-.place-list__row--more:has(.place-list__more:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.place-list__row--more:has(.place-list__more:focus-visible){outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .place-list__row--more:hover{background:var(--bg-3)}
 .racer-sheet__title{display:flex;align-items:center;gap:var(--space-3)}
 .racer-sheet__disc{width:40px;height:40px;flex:none}
@@ -733,7 +735,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-follow__stats{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-2);overflow-wrap:anywhere}
 /* The followed text scrolls inside a window of about five lines, with the cursor; text that fits does not scroll. */
 .live-watch--follow .live-watch__text{max-height:calc(var(--fs-400, 1.125rem) * 15);overflow-y:auto;overflow-x:hidden;padding-inline:var(--space-2);overscroll-behavior:contain}
-.live-watch--follow .live-watch__text:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.live-watch--follow .live-watch__text:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){
   .live-watch--follow .live-watch__text{scroll-behavior:smooth}
 }
@@ -848,7 +850,8 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-count:empty{display:none}
 @media (prefers-reduced-motion:no-preference){
   .tt-stage.is-live-hold #tt-text{transition:opacity 200ms var(--ease)}
-  .live-count{animation:live-count-pop 900ms var(--ease) infinite}
+  /* Once for each digit, not on a loop of its own (plans/motion-2.md, fault 12). */
+  .live-count.is-tick{animation:live-count-pop var(--t-enter) var(--ease-spring)}
 }
 @keyframes live-count-pop{from{transform:scale(1.15);opacity:.6}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){
@@ -871,7 +874,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 #tt-flags-save{color:var(--fg-1)}
 .tt-flags__btn{display:inline;margin:0;padding:0;border:0;background:none;font:inherit;color:var(--fg-1);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
 .tt-flags__btn:hover{color:var(--fg-0)}
-.tt-flags__btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.tt-flags__btn:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px;border-radius:2px}
 /* The tags dialog (partials/practice/shell/tags.njk). */
 .tags-dialog__about,.tags-dialog__status{margin:0;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
 .tags-dialog__status:empty{display:none}

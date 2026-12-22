@@ -28,7 +28,7 @@ export const KEYBOARDS = Object.freeze([
   {"id":"keyboard-case-blue","name":"Case, anodized blue","group":"cases","grade":"rare","def":{"form":"60","keycaps":{"colorway":"white"},"case":{"material":"blue"}}},
   {"id":"keyboard-case-acrylic","name":"Case, clear acrylic","group":"cases","grade":"rare","def":{"form":"60","keycaps":{"colorway":"white"},"case":{"material":"acrylic"}}},
   {"id":"keyboard-case-walnut","name":"Case, walnut with dovetails","group":"cases","grade":"unique","def":{"form":"60","keycaps":{"colorway":"retro"},"case":{"material":"walnut"}}},
-  {"id":"keyboard-artisan-gorilla","name":"Artisan key, the gorilla","group":"artisan","grade":"unique","def":{"form":"60","keycaps":{"colorway":"olive"},"artisan":{"shape":"gorilla"}}},
+  {"id":"keyboard-artisan-gorilla","name":"Artisan key, your picture","group":"artisan","grade":"unique","def":{"form":"60","keycaps":{"colorway":"olive"},"artisan":{"shape":"gorilla"}}},
   {"id":"keyboard-artisan-banana","name":"Artisan key, a banana","group":"artisan","grade":"rare","def":{"form":"60","keycaps":{"colorway":"olive"},"artisan":{"shape":"banana"}}},
   {"id":"keyboard-artisan-coin","name":"Artisan key, a GuerillaCoin","group":"artisan","grade":"rare","def":{"form":"60","keycaps":{"colorway":"navy"},"artisan":{"shape":"coin"}}},
   {"id":"keyboard-artisan-leaf","name":"Artisan key, a jungle leaf","group":"artisan","grade":"standard","def":{"form":"60","keycaps":{"colorway":"matcha"},"artisan":{"shape":"leaf"}}},

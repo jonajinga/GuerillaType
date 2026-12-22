@@ -16,6 +16,7 @@
    Escape close it, and so does a letter, which goes to the test: a person
    who knows the keys can just type. */
 import { icon } from "../util/icons.js";
+import { afterClose } from "../util/close-after-fade.js";
 import { homeKeys, handTarget } from "./hand-guide.js";
 import { layoutRows } from "../engine/layouts.js";
 import { keyboardCaps, homeBumps, CELL_H, GAP, PITCH_X, PITCH_Y } from "./keyboard-geometry.js";
@@ -142,7 +143,7 @@ export function openKeyCard({ keys, first, layoutId, start }) {
     d.close();
     start();
   });
-  d.addEventListener("close", () => { d.remove(); start(); }, { once: true });
+  d.addEventListener("close", () => { afterClose(d, () => d.remove()); start(); }, { once: true });
   document.body.append(d);
   d.showModal();
   return d;

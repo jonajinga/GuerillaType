@@ -107,7 +107,7 @@ html[data-reading-font="typing"] .reader__text{font-family:var(--font-typing)}
 .reader__body[data-reserve]{min-height:100vh;min-height:100svh}
 .reader__para{position:relative;margin:0 0 var(--text-para-gap, .95em);scroll-margin-top:calc(var(--header-h, 56px) + var(--space-4))}
 .reader__para:focus{outline:none}
-.reader__para:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:4px}
+.reader__para:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:4px;border-radius:4px}
 .reader__p{margin:0;text-wrap:pretty;hyphens:auto}
 /* A paragraph typed to its end (a book's or an article's typed mark), on
    the reader page: a quiet check in the margin, as on a book's page. */
@@ -237,7 +237,7 @@ html[data-zen] .reader__zen-exit .icon{width:20px;height:20px}
 html[data-zen][data-zen-awake] .reader__zen-exit,
 html[data-zen] .reader__zen-exit:focus{opacity:1;pointer-events:auto}
 html[data-zen] .reader__zen-exit:hover{background:var(--bg-1)}
-html[data-zen] .reader__zen-exit:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+html[data-zen] .reader__zen-exit:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){html[data-zen] .reader__zen-exit{transition:opacity var(--t-fast, .15s) ease}}
 /* On a phone the corners' buttons sit over the text's column, so a band
    as tall as them stays clear at the top of the screen: the text starts
@@ -283,7 +283,7 @@ html[data-zen] .bg-corner[aria-pressed="true"]{color:var(--accent)}
 html[data-zen][data-zen-awake] .bg-corner,
 html[data-zen] .bg-corner:hover,
 html[data-zen] .bg-corner:focus{opacity:1}
-html[data-zen] .bg-corner:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+html[data-zen] .bg-corner:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){html[data-zen] .bg-corner{transition:opacity var(--t-fast, .15s) ease}}
 @media (forced-colors:active){html[data-zen] .bg-corner{opacity:1}}
 @media print{.reader__bg,.bg-corner{display:none !important}}
@@ -408,7 +408,7 @@ html[data-zen][data-read-mode] .test-bar{display:none !important}
 /* Plain links (answer 7), 44 px tall, as the item pages' Previous and Next. */
 .reader__other-link{display:inline-flex;align-items:center;gap:var(--space-1);min-height:44px;padding:0 var(--space-1);color:var(--fg-1);text-decoration:none;border-radius:var(--radius-sm)}
 .reader__other-link:hover{color:var(--fg-0);text-decoration:underline;text-underline-offset:3px}
-.reader__other-link:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.reader__other-link:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .reader__other-link .icon{width:18px;height:18px}
 /* A fact's source under it (read-boot.js openShort): quiet, in the
    site's own type, as the wiki credit is. */
