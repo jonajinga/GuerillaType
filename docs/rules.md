@@ -31,7 +31,7 @@ The same rules, in the form the maintainer's coding sessions read, are in `CLAUD
 
 **The beret keeps its red and gold.** *Why:* it is one of the site's unique items. *Checked by:* the shop's gates. (CLAUDE.md: "The beret (release 135) keeps")
 
-**The repository names no person and no business, and does not talk about money.** *Why:* the project is about typing, and a public repository is read by everyone. *Checked by:* `npm run public-clean`, with its terms in `scripts/lib/public-clean-terms.json`. (CLAUDE.md: "The repository is public")
+**The repository names no person and no business, and does not talk about money.** *Why:* the project is about typing, and a public repository is read by everyone. *Checked by:* `npm run public-clean`, with its terms in `scripts/lib/public-clean-terms.json`, the names among them as hashes. A hit prints the words it found, so you can mend it without knowing the list. (CLAUDE.md: "The repository is public")
 
 **Keyboards are earned with coins, never money.** A keyboard maker may partner with the site, but its keyboard is bought with the site's coins and is open to everyone, and no partner's name is written into the repository. *Why:* the same rule as above: free, and no talk of money. *Checked by:* review. (CLAUDE.md: "Partner keyboards (owner, 28 November")
 
