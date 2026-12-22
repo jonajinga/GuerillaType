@@ -25,6 +25,16 @@ Found in every game, so listed once. Each is in release G1 or G2 (section 10).
 7. **No game has a sound of its own.** They play the site's key, mistake and finish sounds, which start off.
 8. **One difficulty for everyone.** A mode is too hard at 20 wpm and cannot be lost at 110. Catch the Word's Classic ends in 37 seconds at 20 wpm and was unhurt at six minutes at 110.
 
+### Three repairs, to be made before any redesign
+
+These are faults, not designs. A building session mends them first, each with its check in the `games` gate.
+
+1. **A key pressed as a round ends starts the next round.** Cause: the end screen puts focus on Play again as soon as it is drawn (`src/assets/js/games/shell.js`, line 779, `el.againBtn.focus`), and a button answers Space and Enter, so the next key of a person still typing presses it. Mend: ignore keys for 600 ms after the card is drawn, and let Play again answer only a key that went down after the card appeared. Check: a round is ended with a key held and another pressed within 300 ms; the state stays at the end screen.
+2. **A lost first round is headed "New personal best".** Cause: the heading is chosen by `isBest` alone (`shell.js`, line 691), and any first score beats no score. Mend: the heading is "New personal best" only when an earlier best was beaten or the round was won; a first round that was lost says "Round over" and shows its score as the best to beat. Check: a first round lost is headed "Round over".
+3. **The end card's speed is about twice the round's true speed.** Cause: speed is typed characters over `tally.typingMs`, which counts only the time from the first to the last key of each word (`shell.js`, lines 378 to 379 and 613), so waiting for a target is left out. The number is true to that meaning, but the card calls it Speed. Mend: show right keys over the round's time as Speed, and keep the other, if at all, as "While typing" behind the information button. Check: the card's speed equals right keys over game time to within 1 wpm.
+
+With them, in the same release: Typing Race prints its speed twice, once rounded and once exact (`src/assets/js/games/race.js`, line 164); the phone's tab bar covers the end card's buttons; and Boss Battle shows 0.00 wpm after ten right keys.
+
 What held: every game loaded without a page error, paused properly, and kept a steady frame (a median of 16.7 ms everywhere; at four times slower only Typing Race's 95th percentile rose, to 33 ms, and Ciphers had single frames of 67 to 83 ms). No control was under 44 px and no text was cut off, with one exception in Typing Race (section 4).
 
 ## 3. The slate
@@ -44,7 +54,7 @@ Better five great games than fifteen fair ones. The attack on the first slate wa
 | Punctuation Storm | Keep. A new first minute. Gains Numbers. |
 | Star Shooter | Keep Classic and Sprint. Survival gives way to Keep the Fire. |
 | Typing Golf | Keep as it is. Gains a daily course and a camp's card. |
-| Skyline Guard | Merge into Catch the Word. Its page retires. |
+| Skyline Guard | Proposed: merge into Catch the Word as Guard. The owner's question. |
 | Ciphers | Keep. Small fixes. |
 | Fireworks | New. |
 | Keep the Fire | New: the survivors idea. |
@@ -97,7 +107,7 @@ Lengths are seconds at 20, 40, 70 and 110 wpm at 1440 px unless said.
 - **Evidence.** Classic lasts 37, 45 to 66, 71 and 91. Survival at 20 wpm lasts 26 to 40. Sprint does not separate 70 from 110 wpm (2,110 and 1,795; 1,730 and 2,360; 2,085 and 2,380 over three seeds). Word plates overlap in up to a tenth of samples at 390 px. Its plates cover most of each asteroid, and at 1440 px three or four targets in a wide dark field look sparse. It is the handsomest of the eight in motion, but this is a judgment and the stills do not prove it.
 - **Teaches.** Finding a word anywhere on the screen.
 - **Improve.** (1) Sprint as in Catch the Word: the next asteroid when one is destroyed. (2) Plates beside the asteroid, not over it, and never over each other. (3) Pace. (4) Survival retires when Keep the Fire is live, since both are a long defense from every side with help chosen along the way, and Keep the Fire does it better. Its best stays in profiles; its address leads to Keep the Fire.
-- **Open.** Whether Star Shooter and Keep the Fire should both stay is decision 2 in section 11.
+- **Open.** Whether Star Shooter and Keep the Fire should both stay is decision 3 in section 11.
 
 ### Typing Golf: keep as it is
 
@@ -105,7 +115,16 @@ Lengths are seconds at 20, 40, 70 and 110 wpm at 1440 px unless said.
 - **Teaches.** Typing cleanly.
 - **Improve.** (1) The daily course: nine proverbs chosen by the date, the same for everyone, the first round of the day counting, as Ciphers' Daily does. (2) A camp's card: with accounts on, the end card of the daily course shows the totals of the player's camp for the day, each person having played when they liked. No clock, no room, no waiting. (3) The scorecard box fits "Even". (4) The rule line: "Every key is a stroke. Par is a clean typing."
 
-### Skyline Guard: merge
+### Skyline Guard: merge, if the owner agrees
+
+This takes a game off the list, so it is the owner's question (decision 2 in section 11), not a decision of this plan. What would happen to what people have:
+
+- **Bests.** Nothing is lost. Bests under `skyline-classic` and `skyline-sprint` stay in every profile and show under Guard.
+- **Achievements.** The six stay earned by everyone who holds them, keep their names and pictures, and are earned in Guard from then on. None is marked retired.
+- **Links.** `/practice/skyline-guard/` answers with a permanent redirect to Catch the Word with Guard chosen, as the retired modes' addresses do today. A pinned game follows it.
+- **Boards and missions.** Its game boards keep their ids and standings; a mission that names it names Guard.
+- **If the owner says no,** Skyline Guard stays a game of its own and takes the fixes Catch the Word takes: a Sprint that follows the player, Pace, the rule line.
+
 
 - **Evidence.** The decision each key is the decision of Catch the Word and Star Shooter: which word next, the first letter picks, the same scoring. Classic lasts 85, 183, 221 and 299 seconds, and at 70 wpm on a phone was still going at six minutes. Sprint shows at most one word at a time and does not separate 70 from 110 wpm. What is its own is the stakes (section 4, Guard).
 - **The move.** Its page answers with a permanent redirect to Catch the Word's Guard. Bests under `skyline-*` stay in profiles and show under Guard. Its six achievements stay earned and are earned in Guard from then on. Its boards carry over under their own ids. The games gate's count of cards changes in the same commit.
@@ -166,7 +185,7 @@ The owner's idea of a survivors game: the player in the middle, creatures closin
 - **Motion.** One canvas. The fire sways, the ring flickers, and the ground pales toward dawn over the last wave. With reduced motion nothing flickers or sways and creatures still glide.
 - **Phone.** At most three word creatures and one bunch of gnats; plates sit on the outer side of their creature and never over the fire.
 - **Data.** Words from the person's list through the word filter, as the other games draw them.
-- **Doubts.** The sketch has a rule its numbers lean on: a wave with no log lost makes the next 5 percent quicker, and each log lost eases it 7 percent. That is difficulty changing with how the round goes, which the site has not done. Decision 4 in section 11. The upgrade table was measured before that rule and must be measured again. On a phone the crowd is thinner (a peak of 9 targets against 20).
+- **Doubts.** The sketch has a rule its numbers lean on: a wave with no log lost makes the next 5 percent quicker, and each log lost eases it 7 percent. That is difficulty changing with how the round goes, which the site has not done. Decision 5 in section 11. The upgrade table was measured before that rule and must be measured again. On a phone the crowd is thinner (a peak of 9 targets against 20).
 
 ## 7. Playing together
 
@@ -275,14 +294,15 @@ Not asked: games still feed no XP; nothing is sold; nothing asks a person to com
 ## 11. Decisions open
 
 1. **Approve the slate** of section 3. **Recommended:** yes.
-2. **Star Shooter and Keep the Fire both, or one.** The attack said to retire Star Shooter whole once Keep the Fire is proven, since both are words from every side. **Recommended:** keep Star Shooter's two short modes for now, retire Survival, and decide after a month of both, on which is played. The owner asked for Star Shooter by name a month ago.
-3. **Typing Race beside the live races.** The attack said the ghost game is one race too many. **Recommended:** keep it: it is the race a visitor without an account can run, and the only place a chosen speed can be felt.
-4. **Whether a night may lean** (Keep the Fire, section 6). **Recommended:** no. Hold the site's rule that a round does not change with how it goes, and let Pace in steps of 5 do the work; measure again without the lean.
-5. **The five rules** of section 9. **Recommended:** 1, 2 and 4 as worded; 3 for Keep the Fire alone; 5 as worded.
-6. **Music.** **Recommended:** none at launch.
-7. **The order** of section 13. **Recommended:** as listed, the faults first.
-8. **Names.** Keep the Fire, Fireworks, Tug of War, Boss raid, Guard, The record, One at a time, Pace. **Recommended:** as listed. "Night Watch" was the working name of Keep the Fire and is already an achievement's name.
-9. **Play now for strangers** in the game rooms at the start, or friends and camps only. **Recommended:** friends and camps first, since the game fills empty seats either way; strangers when the rooms have been used for a month.
+2. **Skyline Guard into Catch the Word as Guard, or a game of its own.** Section 4 says what happens to bests, achievements and links. **Recommended:** merge; nothing a person holds is lost, and the list has one falling-word game where it had two.
+3. **Star Shooter and Keep the Fire both, or one.** The attack said to retire Star Shooter whole once Keep the Fire is proven, since both are words from every side. **Recommended:** keep Star Shooter's two short modes for now, retire Survival, and decide after a month of both, on which is played. The owner asked for Star Shooter by name a month ago.
+4. **Typing Race beside the live races.** The attack said the ghost game is one race too many. **Recommended:** keep it: it is the race a visitor without an account can run, and the only place a chosen speed can be felt.
+5. **Whether a night may lean** (Keep the Fire, section 6). **Recommended:** no. Hold the site's rule that a round does not change with how it goes, and let Pace in steps of 5 do the work; measure again without the lean.
+6. **The five rules** of section 9. **Recommended:** 1, 2 and 4 as worded; 3 for Keep the Fire alone; 5 as worded.
+7. **Music.** **Recommended:** none at launch.
+8. **The order** of section 13. **Recommended:** as listed, the faults first.
+9. **Names.** Keep the Fire, Fireworks, Tug of War, Boss raid, Guard, The record, One at a time, Pace. **Recommended:** as listed. "Night Watch" was the working name of Keep the Fire and is already an achievement's name.
+10. **Play now for strangers** in the game rooms at the start, or friends and camps only. **Recommended:** friends and camps first, since the game fills empty seats either way; strangers when the rooms have been used for a month.
 
 ## 12. Not verified
 
@@ -310,7 +330,7 @@ S is a day or less of building, M two or three, L a week. Each is one release wi
 | G8 | Typing Race: the phone's text, the end card's chart | S | G1 |
 | G9 | Typing Golf: the daily course; the camp's card | M | nothing |
 | G10 | Fireworks | L | G3, rule 2 |
-| G11 | Keep the Fire; Star Shooter's Survival retires | L | G3, G4, rule 2, decision 4 |
+| G11 | Keep the Fire; Star Shooter's Survival retires | L | G3, G4, rule 2, decision 5 |
 | G12 | Star Shooter: Sprint, the plates | S | G4 |
 | G13 | The shared room base and `GameRoom`; Boss raid | L | G5 |
 | G14 | Tug of War | M | G13, hands on the sketch |
