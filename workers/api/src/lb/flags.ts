@@ -1,3 +1,4 @@
+import { mayShowSql } from "../social/holds.js";
 import { HttpError, json } from "../http.js";
 import { authenticate } from "../auth/session.js";
 import { boardHeaders, limitClient, limitUser } from "../social/common.js";
@@ -29,8 +30,7 @@ const BOARD_SIZE = 100;
 /* The people who wear a flag they hold, as the codename's flag is shown
    (flagsByHandle), read from the user row `u`. */
 const WEARING = `u.flag IS NOT NULL AND u.flag <> ''
-  AND (NOT EXISTS (SELECT 1 FROM trade_purses p WHERE p.user_id = u.id)
-       OR EXISTS (SELECT 1 FROM trade_holdings h WHERE h.user_id = u.id AND h.item = '${FLAG_PREFIX}' || u.flag))`;
+  AND ${mayShowSql("u.id", `'${FLAG_PREFIX}' || u.flag`)}`;
 
 /* GET /lb/flags?season= -> { season, flags: [{ cc, people, avg }], total }
 

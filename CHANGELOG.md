@@ -70,6 +70,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Shop, and Sell back, settle who keeps the coins before anything is written (trade-sync.js whereCoinsAre), with a line that says so; with no answer, nothing is bought.
 - Apply migration 0111, then deploy the Worker, then the site. Each works with the older of the others.
 
+## Release 612a: a page shows what the account holds (2026-12-22)
+
+- workers/api/src/social/holds.ts says what an account may show of the Shop: a keyboard, a build's parts, the keyboard and flag in the quarters, and the flag beside a codename. It is asked at each read, so nothing kept needed a change.
+- The page's replayed runs follow Show my best runs, and the ribbon counts take only people with a run on a board.
+- Two switches for later steps, HANDS_OVER_EARLY (src/assets/js/social/hand-over.js) and RECORD_NEEDED (holds.ts), are off; each says there what it waits for.
+
 ## Release 617: the release number, shown quietly (2026-12-22)
 
 - The closing line of every page's footer ends with "Release 617", a link to that entry in What's new. The number is worked out at build from the newest numbered entry of that build (lib/release.js), so the builds with and without accounts may differ, and nobody types it. Lettered and named entries are passed over.
