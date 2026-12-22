@@ -156,12 +156,12 @@ function paint() {
   /* Wearing now, and In use: a row for each slot that holds something. */
   const row = (it, act, label) => `<li class="glist__row cache-now"><span class="cache-row__art" aria-hidden="true">${artOf(it, 40)}</span>`
     + `<span class="glist__label cache-row__name">${htmlEscape(itemName(it))}<span class="glist__sub">${htmlEscape(slotName(it))}</span></span>`
-    + `<button type="button" class="cache-now__act" data-${act}="${htmlEscape(it.id)}" aria-label="${label}: ${htmlEscape(itemName(it))}">${label}</button></li>`;
+    + `<button type="button" class="btn btn--quiet btn--small cache-now__act" data-${act}="${htmlEscape(it.id)}" aria-label="${label}: ${htmlEscape(itemName(it))}">${label}</button></li>`;
   rows(q("[data-cache-now]"), on.map((id) => row(itemById(id), "off", "Take off")));
   rows(q("[data-cache-using]"), [
     ...using.map((id) => row(itemById(id), "off", "Stop using it")),
     ...(board ? [`<li class="glist__row cache-now"><span class="cache-row__art kb-art" data-kb="${htmlEscape(board.key)}" data-kb-view="portrait" data-kb-width="40" aria-hidden="true"></span>`
-      + `<span class="glist__label cache-row__name">${htmlEscape(board.name)}<span class="glist__sub">Keyboard</span></span><a class="cache-now__act" href="/keyboard/">Workbench</a></li>`] : []),
+      + `<span class="glist__label cache-row__name">${htmlEscape(board.name)}<span class="glist__sub">Keyboard</span></span><a class="btn btn--quiet btn--small cache-now__act" href="/keyboard/">Workbench</a></li>`] : []),
   ]);
 
   paintKits(p, worn, gearOwned.length > 0);

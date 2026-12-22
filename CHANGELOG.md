@@ -48,6 +48,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The sheet says what a thing would take the place of before the press, and the sale question says whether it is worn and which kits hold it. A thing listed in Trades says Listed, and offers neither sale nor a second listing.
 - Both switches on what others see moved to the foot. The switch of You and Keyboards is gone: a keyboard is one of the kinds. With the room shown, a switch of You and Room comes back.
 - Gates: depot, section H, reads the new page; workbench finds a part without the switch.
+- Take off, Stop using it and Workbench, in Wearing now and In use, are small quiet buttons and no longer underlined words. Each is 34 px high and takes a press over 44.
+- Kind and Sort are wide enough on a computer for their arrows to stand clear of the edge.
 
 ## Release 695: public pages, put in order (2026-12-22)
 
