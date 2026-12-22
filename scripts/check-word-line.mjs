@@ -171,6 +171,19 @@ console.log("\n## B. The engine and the walk agree");
   }
   chk(bad === 0, `${runs} random runs under every setting that changes what a key means`, `${bad} part: ${first}`);
 }
+/* A phrase the keyboard has no keys for is passed whole, its spaces with
+   it, and a slip beside it still spoils one word. */
+console.log("\n## B2. A phrase passed whole");
+{
+  const T = "he said \u03bc\u1fc6\u03bd\u03b9\u03bd \u1f04\u03b5\u03b9\u03b4\u03b5, \u03b8\u03b5\u03ac and went on to the end of it", greek = (c) => /[\u0370-\u03ff\u1f00-\u1fff]/.test(c);
+  const bad = [];
+  for (const [name, typed, errors] of [["no slip", "he said  and went on to the end of it", 0], ["a letter too many before it", "he saidd  and went on to the end of it", 1], ["a space early before it", "he sai  and went on to the end of it", 1], ["a letter too few after it", "he said  ad went on to the end of it", 2], ["a letter after it", "he said x and went on to the end of it", 1]]) {
+    const r = play(TypingEngine, T, keysOf(typed), { engine: { autoSkip: greek, lineUp: true } }), w = analyseRun(r.keylog, T, { ms: r.ms });
+    if (r.errors !== errors || !near(w.wpm, r.wpm) || !near(w.accuracy, r.accuracy)) bad.push(`${name}: ${r.errors} wrong, ${r.wpm} and ${w.wpm} wpm`);
+  }
+  chk(!bad.length, "a slip beside a phrase with no keys spoils one word, and the walk agrees", bad.join("; "));
+}
+
 {
   const rnd = mulberry32(7);
   let runs = 0, bad = 0, first = "", clean = 0, moved = 0, cascOld = 0, cascNew = 0, slipped = 0;
