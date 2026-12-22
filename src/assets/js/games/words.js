@@ -60,6 +60,8 @@ export const WORD_NEEDS = {
   stars: [[3, 6], [3, 8], [4, 10], [5, 12]],
   /* Skyline Guard: skyline-rules.js LENGTHS. */
   skyline: [[3, 5], [3, 6], [4, 7], [4, 8], [5, 9]],
+  /* Keep the Fire: fire-rules.js KINDS. */
+  fire: [[2, 4], [5, 7], [8, 10]],
 };
 export const NEED_PER_RANGE = 40;
 
