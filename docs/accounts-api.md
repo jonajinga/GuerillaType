@@ -74,6 +74,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/me/public` | Whether the public profile is on, and which profile it shows. |
 | PUT | `/me/public` | Publishes a profile summary. The summary is checked and cut to size. |
 | PUT | `/me/rank` | Folds the rank a browser has kept into the account's. |
+| PUT | `/me/worn` | me/worn { worn: [ids] } -> { worn }. |
 | GET | `/ribbons/rarity` | How many people hold each ribbon. |
 | GET | `/u/:handle` | A public profile by handle: summary, badges, rank and more. 404 unless the profile is on. Cached for a minute. |
 
@@ -88,6 +89,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/lb/flags` | The Flags board: each flag flown by someone with a rating, with how many people and their average. |
 | GET | `/lb/flags/:cc` | The people who fly one flag, by rating. |
 | GET | `/lb/games/:board` | One game board. |
+| GET | `/lb/games/golf-daily/camps` | Today's Typing Golf course in each of your camps: every member's strokes over par, or none yet. |
 | GET | `/lb/games/hub` | Every game board at once: its count and its leader. |
 | POST | `/lb/games/submit` | Sends a game run's log. The service replays it and ranks the score. |
 | POST | `/lb/games/ticket` | Starts a ranked game run and returns its signed ticket. |
@@ -253,6 +255,8 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/live/daily-switch` | Whether the daily race reminder is on. |
 | PUT | `/live/daily-switch` | Turns it on or off. |
 | POST | `/live/guest` | A guest token, so a person without an account can join a race. |
+| POST | `/live/guest-race` | A race against recordings for someone who is not signed in. Keeps a day's count and nothing else. |
+| POST | `/live/guest-race/run` | Replays that race's run and answers its place. |
 | GET | `/live/mine` | Your averages over your last races, and how many you raced today. |
 | GET | `/live/names-switch` | Whether the codename shows on others' result cards. |
 | PUT | `/live/names-switch` | Turns that on or off. |
@@ -279,6 +283,8 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/live/replay/:id` | A finished race, to play back. |
 | GET | `/live/status` | Answers yes when live races are on. Every live route answers 404 when they are off. |
 | GET | `/live/today` | Today's count and any race on now. |
+| GET | `/live/visitors-switch` | Whether visitors may race the account's posted runs. |
+| PUT | `/live/visitors-switch` | Turns that on or off. |
 | GET | `/live/watch` | Whether others may watch the account's races. |
 | PUT | `/live/watch` | Turns that on or off. |
 
@@ -358,6 +364,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 |---|---|---|
 | GET | `/keyboards/partners` | The partner keyboards on sale. Public. |
 | GET | `/trade` | The Trading Post as the account sees it: coins, items, listings, offers and trades. |
+| POST | `/trade/add` | Adds, once, the count of a profile that joined the account after its ledger had started. |
 | POST | `/trade/buy` | Buys an item from the Supply Depot with coins. |
 | POST | `/trade/earn` | Credits coins for missions and achievements earned. |
 | POST | `/trade/listings` | Lists an item for trade. |

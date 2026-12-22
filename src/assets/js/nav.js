@@ -109,6 +109,8 @@ function markCurrent() {
 }
 markCurrent();
 window.addEventListener("hashchange", markCurrent);
+/* The typing page went to another test in place (practice-boot.js). */
+window.addEventListener("gt:test-in-place", markCurrent);
 
 /* The footer's group of this page's section opens on a phone. The build
    opens it by the path; an address whose query decides the section (a

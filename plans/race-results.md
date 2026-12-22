@@ -117,7 +117,7 @@ Above the text sits a track that shows where everyone is. It has two forms.
 - **Lanes:** a row for each racer, the mark and picture sliding from left to a flag at the right, the codename at the left, and the racer's speed so far at the right. Up to four lanes.
 - **The strip:** one line, 28 px tall, with every racer's mark on it. It holds two racers or eight in the same height.
 
-**Recommended default:** lanes when the race has four racers or fewer and the screen is at least 640 px wide; the strip otherwise, which means every phone and every large group race. A setting, **Race track**, in Settings under Typing test, a segmented control of **Lanes**, **Strip** and **Off**, starts on Lanes. The strip was measured on a 390 by 844 phone with 300 px taken by the phone's keyboard: the race bar, the strip, six lines of text and the speed line fit above it (board 4).
+**Recommended default:** lanes when the race has four racers or fewer and the screen is at least 640 px wide; the strip otherwise, which means every phone and every large group race. A setting, **Race track**, of **Lanes**, **Strip** and **Off**, starts on Lanes. (As built it is under While you type, Around the text, one level down with the ticker, so the page's first level grows by nothing, and is a menu, as every setting of several choices is.) The strip was measured on a 390 by 844 phone with 300 px taken by the phone's keyboard: the race bar, the strip, six lines of text and the speed line fit above it (board 4).
 
 Why not lanes everywhere: eight lanes are 224 px above the text, and a phone with its keyboard up has about 500 px for everything. Why not cursors alone, as today: a racer far ahead or behind is off the line you are reading, and the place list is hidden, so a sighted racer cannot tell whether they are winning. Why lanes at all: a first-time racer reads four lanes at a glance, and Race now is four seats.
 
@@ -180,7 +180,7 @@ It is drawn by hand as SVG, as the run chart is, with no charting library: `viz/
 
 **Data and cost.** The logs are already kept and already served by one request, the one Replay makes today. The results page makes that request once when the result arrives, and the chart, the replay, the mistakes and the line below all read it. That is one request for each racer who sees a result, and no new storage. The request reads about three D1 rows for each racer and, for a Race now, each recording's proof from R2. The room writes a race's places just after it sends the result, so the page asks a moment later and once more if the race is not there yet. A racer whose switch Let others replay my races is off has no line for others, and the chart says "One racer is not shown."
 
-**Where the same chart goes:** a past race (the same page); a duel, with two lines, since a duel's result already carries both logs; a camp's race, if RR8 finds its logs are kept (not checked for this plan); and later a run against your own best.
+**Where the same chart goes:** a past race (the same page); a duel, with two lines, since a duel's result already carries both logs; a camp's race has none: checked in RR8, it keeps each run's speed and accuracy and not its keystrokes (`workers/api/migrations/0022_group_races.sql`), and keeping them would be a new promise to make on the privacy page; and later a run against your own best.
 
 ### Where the race was won (starting plan E)
 
@@ -237,7 +237,7 @@ Four sentences are true today and would not be:
 | At 5,000 guest races a day | 10,000 Worker requests of the 100,000 the service may make in a day; no Durable Object use |
 | Script | none on first load. The race code today is built around a room and a socket (`pages/live-run.js`); a race with no room is a second, smaller driver beside it, about 6 KB, sharing the track, the list and the chart. |
 
-Recordings are posted leaderboard runs. Whether a signed-out visitor can already replay such a run from a board is to be checked at the start of RR7; if not, option 1 above is what makes serving them right.
+Recordings are posted leaderboard runs. Checked at the start of RR7: a signed-out visitor can already replay such a run from its board, so a race shows them nothing new; option 1's switch still lets a person keep out of these races. As built the race page is the same one, with a stand-in for the room (`live/solo-race.js`) rather than a second driver, so there is one race page to keep right.
 
 ### Guests among people, later
 
@@ -246,6 +246,8 @@ Seating a guest in a waiting Race now room with signed-in people is a separate, 
 ## 8. The phases
 
 Small releases, in order. Sizes: S is a day, M two to three, L about a week. Every release runs `voice`, `changelog` and `public-clean`; the gates named are the ones it needs besides.
+
+**Where it stands (December 22, 2026):** RR0 to RR8 are built, each on its own branch, and each takes its release number as it joins main. RR9 waits for the owner's decision, two weeks after RR7 goes live (decision 12). Where a release was built otherwise than written here, the section says "as built".
 
 | Release | What ships | Size | Files | Data and cost | Gates |
 |---|---|---|---|---|---|

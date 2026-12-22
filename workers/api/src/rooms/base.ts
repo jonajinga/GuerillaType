@@ -57,8 +57,9 @@ export abstract class RoomBase<Att extends BaseAtt> extends DurableObject<Env> {
   /* ---- the way in ---- */
   /* Is there a room to come into? */
   protected abstract isOpen(): boolean;
-  /* What a socket of this person starts with. */
-  protected abstract attOf(who: Person): Att;
+  /* What a socket of this person starts with. `header` reads one more thing
+     the Worker passed, or "": what only one kind of room keeps. */
+  protected abstract attOf(who: Person, header: (name: string) => string): Att;
 
   async fetch(request: Request): Promise<Response> {
     if (request.headers.get("Upgrade") !== "websocket") return new Response(null, { status: 404 });
@@ -69,7 +70,7 @@ export abstract class RoomBase<Att extends BaseAtt> extends DurableObject<Env> {
       key: text("X-Live-Key"), user: text("X-Live-User"), handle: text("X-Live-Handle").slice(0, 40),
       pic: text("X-Live-Pic").slice(0, 80) || null, rank: Number.isInteger(rank) && rank > 0 && rank < 100 ? rank : null,
       guest: h.get("X-Live-Guest") === "1",
-    });
+    }, text);
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     if (!att.key || !att.handle || !this.isOpen()) {

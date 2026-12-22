@@ -145,7 +145,10 @@ const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboar
 /* And release 479's live duel: the accounts-off half holds that the build
    has no live code, link or sentence; the accounts-on half starts the
    Worker with live races on and drives two signed-in browsers. */
-const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", "live"];
+/* And mode-switch (December 22, 2026): both halves switch a test every way
+   and type at once; the accounts-on half also starts the Worker, signs in,
+   and does it with the account's settings on their way. */
+const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", "live", "mode-switch"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for
@@ -286,7 +289,7 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", 
    races: the race room's wiring in the account service, B12's message
    types, B11's numbers, that no page's first load holds live code, and
    with accounts, two signed-in browsers against wrangler dev. */
-const BOTH_BUILDS = ["share-page", "race-first-frame", "pd-year", "texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "coach", "equal-height", "ribbons", "workbench", "panels", "page-meta", "seo", "agent-search", "markdown", "agent-discovery", "indexnow", "llms", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
+const BOTH_BUILDS = ["share-page", "race-first-frame", "pd-year", "texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "coach", "equal-height", "ribbons", "workbench", "panels", "page-meta", "seo", "agent-search", "markdown", "agent-discovery", "indexnow", "llms", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "service", "layouts", "picture-menu", "search", "site-totals", "text-page", "typing-golf", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "custom-lengths", "zen-bests", "keyboard-paths", "calm", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "changelog", "pinned",
   "shop-previews", "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "rating", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",
   /* Giving (plans/support.md): off, nothing of it is in the build; on, in a
@@ -323,6 +326,9 @@ const BOTH_BUILDS = ["share-page", "race-first-frame", "pd-year", "texts-remove"
   "skyline-guard",
   /* Ciphers (plans/guerrilla-theme.md, item 9), in both builds, as asked. */
   "ciphers",
+  /* Typing Golf (plans/games.md, G9): the game in both builds, and the
+     camp's card only with accounts, against a stand-in service. */
+  "typing-golf",
   /* The Trading Post (plans/guerrilla-theme.md), as teams and open
      duels are: with accounts against a stand-in service, and without
      them that nothing of it is built or said. */
@@ -415,7 +421,7 @@ const NETWORK = {
    (release 247), the screen reader
    tour, the menus, the results card, the copy rules, and calm (the whole
    site held to its ceilings: plans/quiet.md). */
-const CORE = ["course", "lesson-keys", "screen-reader", "menu-coverage", "results-card", "results-card-screens", "results-card-layout", "results-card-best", "results-card-whole", "voice", "calm"];
+const CORE = ["course", "lesson-keys", "screen-reader", "menu-coverage", "results-card", "results-card-screens", "results-card-layout", "results-card-best", "results-card-whole", "results-card-back", "voice", "calm"];
 
 /* ── choosing gates for --changed ─────────────────────────────────── */
 const git = (...a) => spawnSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 });
@@ -608,7 +614,7 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
   /* 15 minutes a gate; quarters gets 20. Its sections M and M2 (the outsides, a page each) run four pages at a time since December 10,
      2026: alone it takes about 700 s, where it took 1,085 s one page at a time (it timed out twice at 1,200 s on a loaded machine). */
   /* results-card, which ran an hour's allowance until December 22, 2026,
-     is five gates now, and each fits the 15 minutes. */
+     is six gates now, and each fits the 15 minutes. */
   /* guide-media visits every guide article at two widths since the guide became a wiki (release 506): about 17 minutes alone. */
   /* shop-previews opens about 2,350 Shop sheets in four views at once (release 531): 735 s alone without accounts, under 25 minutes with. */
   const LONG = { quarters: 20, "guide-media": 25, "shop-previews": 25 };

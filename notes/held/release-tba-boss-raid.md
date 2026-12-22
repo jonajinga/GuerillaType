@@ -1,7 +1,7 @@
 ---
 release: tba
 date: 2026-12-22
-order: 680
+order: 699
 title: "Boss raid, with friends"
 labels: [games]
 accounts: true

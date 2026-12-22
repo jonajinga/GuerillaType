@@ -12,6 +12,7 @@
    then include the other device's work, the next upload hands that work
    back as its own, and the account inflates a little on every round
    trip. Nothing in a single-device or two-blob test shows it. */
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -251,8 +252,7 @@ test("the old XP: a backup that has it brings none back", () => {
 const REF = buildReference("the of and to in is you that it he was for on are as with his they at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part".split(" "));
 /* A device's runs on one track, from a seed: keys at about `ms` each. */
 function practise(track, { seed, runs = 6, ms = 220, at = Date.parse("2026-05-01T10:00:00Z") }) {
-  let x = seed;
-  const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  const rnd = mulberry32(seed);
   let t = track || newTrack();
   for (let r = 0; r < runs; r++) {
     const keys = [];
@@ -1258,7 +1258,7 @@ test("248 a map taken whole keeps its parts' times", () => {
 });
 
 test("248 quarters: the fold is idempotent, commutative and convergent over random histories", () => {
-  let seed = 7; const rnd = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+  const next = mulberry32(7), rnd = (n) => Math.floor(next() * n);
   const PL = ["desk", "wall", "roof", "shelf"], TH = { desk: ["desk-mug", "desk-fan"], wall: ["wall-fern", "wall-map"], roof: ["roof-birdhouse", "roof-vane"], shelf: ["shelf-crate", "shelf-bamboo"] };
   for (let trial = 0; trial < 200; trial++) {
     const devs = ["d1", "d2", "d3"].map((id) => device(id));

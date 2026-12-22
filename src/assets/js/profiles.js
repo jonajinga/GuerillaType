@@ -36,6 +36,7 @@ const DEFAULT_PREFERENCES = {
   // A profile made before this keeps the value it has stored.
   showVirtualKeyboard: false, keyboardFingerColors: true,
   haptics: false,       // a buzz on a mistake, where the phone supports it (decision 38)
+  gameLength: {},       // "90" or "endless", by game, where a game has both (games/shell.js); empty until chosen
   gamePace: {},         // the pace chosen in each game's mode, by the mode's key; empty, near your own speed (games/pace.js)
   gameSounds: true, gameSoundVolume: 0.3,   // the games' own sounds, on at a low volume (games/sounds.js; the owner, December 22, 2026)
   soundRelease: true,   // with the key sound Your keyboard: the quieter sound as a key comes up (release K4)
@@ -238,7 +239,6 @@ const DEFAULT_PREFERENCES = {
   modifiers: {},
   modLayouts: ["qwerty", "dvorak", "colemak"],
   modLayoutEvery: 10,
-  modLists: ["en-1k", "es-1k", "fr-1k", "de-1k"],
   modAhead: 1,
   modReadAhead: 1,
   modLetter: "e",
@@ -288,6 +288,9 @@ const DEFAULT_PREFERENCES = {
   /* Ghosts on the daily text (release 59; engine/crowd.js): faint
      cursors of earlier runs of the daily text from today. On. */
   crowdGhosts: true,
+  /* The track above the text in a live race (live/track.js): lanes | strip
+     | off. Lanes are a strip on a small screen or past four racers. */
+  raceTrack: "lanes",
   /* Ask the guide's button (plans/live-help.md, L1; help/switch.js), in
      the build with accounts. On. */
   helpButton: true,
@@ -342,6 +345,7 @@ export function testConfig(profile) {
     oppositeShift: prefs.oppositeShift === true,
     deleteOnError: oneOf(prefs.deleteOnError, ["off", "letter", "letterBefore", "letterHard", "word", "wordHard"], "off"),
     blindMode: !!(prefs.blindMode || settings.blindMode),
+    raceTrack: oneOf(prefs.raceTrack, ["lanes", "strip", "off"], "lanes"),
     indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "both", "off"], "below"),
     quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),
     paragraphRestart: oneOf(prefs.paragraphRestart, ["tab", "off"], "tab"),
@@ -1149,7 +1153,7 @@ const KEEP_ON_RESET = {
      leaves it as it is, and the settings file leaves it out. So with
      what it wears from the Supply Depot and the kits saved (social/
      my-outfit.js), which name items the profile owns. */
-  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits", "quarters", "keyboard",
+  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits", "showWorn", "quarters", "keyboard",
     /* Your own tags (release 517) are words you wrote, not a setting:
        Reset keeps them. The tags on now and Save results go back to none
        and on, as settings do. */
@@ -1189,7 +1193,7 @@ export function resetSettings() {
    (own-picture.js): with it chosen, the file names no picture and says
    why in its `note`. */
 export const SETTINGS_FILE_KIND = "guerillatype-settings";
-const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "resultSections", "picture", "outfit", "kits", "keyboard", "settingPresets"];
+const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "resultSections", "picture", "outfit", "kits", "showWorn", "keyboard", "settingPresets"];
 /* A preset (setting-presets.js, release 518) holds what the file holds,
    less three things that are not how the site looks, sounds or tests:
    your own tags, the tags on now, and whether results are saved. A

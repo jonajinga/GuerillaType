@@ -22,6 +22,7 @@
    and the site's typing keyboard has plain letters. The accented key
    itself is right too. */
 
+import { oneOfMix } from "../engine/list-mix.js";
 import { isBlocked } from "../engine/wordfilter.js";
 import { getActive } from "../profiles.js";
 import { typesAs, baseLetter } from "../engine/plain-keys.js";
@@ -60,6 +61,8 @@ export const WORD_NEEDS = {
   stars: [[3, 6], [3, 8], [4, 10], [5, 12]],
   /* Skyline Guard: skyline-rules.js LENGTHS. */
   skyline: [[3, 5], [3, 6], [4, 7], [4, 8], [5, 9]],
+  /* Keep the Fire: fire-rules.js KINDS. */
+  fire: [[2, 4], [5, 7], [8, 10]],
 };
 export const NEED_PER_RANGE = 40;
 
@@ -118,10 +121,11 @@ function wordsOf(lang) {
   return lists.get(lang);
 }
 
-/* The person's word list, from the active profile. */
+/* The person's word list, from the active profile; of a mix, the first
+   list in a language. */
 export function chosenList() {
   const p = getActive() || {};
-  return (p.settings && p.settings.language) || "en-1k";
+  return oneOfMix((p.settings && p.settings.language) || "en-1k", (id) => /^[a-z]{2}-/.test(id));
 }
 
 /* The words for one game ("catch", "race", "boss", "stars" or "skyline"): { words, lang,

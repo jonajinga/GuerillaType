@@ -19,6 +19,8 @@ const post = (path, body) => apiFetch(path, { method: "POST", body: JSON.stringi
 export const getTrade = () => loadPartnerKeyboards().then(() => apiFetch("/trade", { quiet: true })).then(noteRetiredKeyboards);
 /* POST /trade/start { bought, earned, drops }: the one import, the first time. */
 export const startTrade = (body) => post("/trade/start", body);
+/* POST /trade/add { profile, bought, sold, earned, drops }: the count of a profile that joined later, once. */
+export const addTrade = (body) => post("/trade/add", body);
 /* POST /trade/earn { earned, drops } -> { coins, credited } */
 export const earnTrade = (body) => post("/trade/earn", body);
 /* POST /trade/buy { item }: a Depot purchase, checked by the service. */

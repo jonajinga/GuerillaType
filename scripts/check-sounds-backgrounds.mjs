@@ -490,8 +490,8 @@ if (!BASE) {
       /* Six strokes of each, every one in a context of its own, and
          their mean: a recorded set plays a different cut each time, and
          some themes pick a note at random. */
-      const real = Math.random; let seed = 12345;
-      Math.random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+      const real = Math.random;
+      { let s = 12345 >>> 0; Math.random = () => { s = (s + 0x6D2B79F5) >>> 0; let q = Math.imul(s ^ (s >>> 15), 1 | s); q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q; return ((q ^ (q >>> 14)) >>> 0) / 4294967296; }; }
       for (const t of list) {
         let total = 0;
         for (let k = 0; k < 6; k++) {

@@ -16,13 +16,13 @@ import type { Env } from "../env.js";
      counted from the profile, which the service does not read, and the
      hand-over leaves them out.
    - every item of an account that has not handed its items over, which a
-     browser does when the person opens Trades.
+     browser does soon after its first clean sync, or when the person
+     opens Trades.
 
    THE SECOND STEP. With RECORD_NEEDED true, an account with no record
    shows only what is free. It stays false until browsers have handed
    their items over by themselves for four weeks
-   (src/assets/js/social/hand-over.js, HANDS_OVER_EARLY, which is off and
-   says when it goes on): before then it would take a keyboard or a flag
+   (src/assets/js/social/hand-over-switch.js, HANDS_OVER_SINCE): before then it would take a keyboard or a flag
    from people who bought it and never opened Trades. */
 export const RECORD_NEEDED: boolean = false;
 

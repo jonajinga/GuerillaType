@@ -1,0 +1,296 @@
+#!/usr/bin/env node
+/* Fireworks (plans/games.md, section 6; games/fireworks.js and its
+   rules, sky, places, shapes and lines): gate the game as it is played.
+
+   In Node, with no page:
+     1. The rules: a clean word joins the volley and its points are held;
+        setting it off banks them times the volley's number; a wrong key
+        or a burnt-out fuse keeps a quarter, at once, so a volley cannot
+        be saved by setting it off after the slip.
+     2. The balance, at paces from 15 to 130 with a scripted typist: a
+        show lasts about 90 seconds at every pace; a person near their
+        pace keeps most words joined; and hold or set it off is a real
+        choice, so the best plan beats setting off at once, waiting for
+        the fuse to run low, and never choosing.
+     3. The shells: each can be earned, and across shows the career
+        counts what it should and nothing for a day.
+     4. The sentences: letters, spaces and a period, nothing the word
+        filter blocks, none twice, enough for the fastest pace.
+     5. Every shell has a drawing of its own; the stage colors are five
+        and each is 3 to 1 or better on its ground.
+   In a browser:
+     6. A whole show in each place, at 1440 and at 390: words launch,
+        Enter and the Set off button bank a volley, the finale and the
+        end come by themselves, the shells are kept, and no error.
+     7. The frame: under 4 ms of the round's own work at the 95th
+        percentile, with never more than the pool's sparks.
+     8. Reduced motion: no spark and no rocket, a still burst for a word.
+     9. A phone: the line at 20 px or more and inside the screen, Set off
+        44 px tall, and pressing it leaves the round running.
+    10. Screen readers hear each line, a volley set off and one lost.
+    11. Watch it again plays the sky back under the card.
+
+   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-fireworks.mjs */
+import { chromium } from "./lib/gate-browser.mjs";
+import { pathToFileURL, fileURLToPath } from "node:url";
+import { dirname, resolve, join } from "node:path";
+import { readFileSync } from "node:fs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+let pass = 0, fail = 0;
+const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
+const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
+const R = await mod("src/assets/js/games/fireworks-rules.js");
+const L = await mod("src/assets/js/games/fireworks-lines.js");
+const S = await mod("src/assets/js/games/fireworks-shapes.js");
+const { blockedIn } = await mod("src/assets/js/engine/wordfilter.js");
+const { mulberry32 } = await mod("src/assets/js/util/rng.js");
+const avg = (a) => a.reduce((n, x) => n + x, 0) / a.length;
+
+/* A show with a typist: `wpm`, one wrong key in 1/err, a freeze of a
+   third of a second on every ninth word, and a plan: set off at `aim`
+   rockets, or when the fuse is under `low`. */
+function typeShow({ pace, wpm = pace, err = 1 / 30, aim = 0, low = 0, seed = 1, place = 0, stop = Infinity, log = null }) {
+  const rand = mulberry32(seed), hand = mulberry32(seed * 31 + 7), key = 12 / wpm;
+  const game = R.show({ pace, rand, acts: L.PLACES[place].acts.map((a) => a.lines), finale: L.FINALE_WORDS, on: (k, o) => log && log.push([k, o]) });
+  const s = game.state;
+  game.start();
+  let at = 0.8, spaces = 0;
+  while (s.phase !== "end" && s.t < stop) {
+    game.advance(1 / 60);
+    if (s.phase === "acts" && s.volley && ((aim && s.volley >= aim) || (low && s.volley > 1 && s.t > s.burstAt && game.fuse() < low))) game.setOff();
+    while (at <= s.t && s.words[s.wi]) {
+      const want = s.gap ? " " : s.words[s.wi].text[s.ci];
+      if (!s.gap && hand() < err) { game.key(want === "q" ? "z" : "q"); at += key * 1.6; continue; }
+      const space = s.gap;
+      game.key(want);
+      at += key * (0.62 + 0.76 * hand()) + (space && ++spaces % 9 === 0 ? 0.35 : 0);
+    }
+  }
+  return s;
+}
+const plain = () => { const log = []; const g = R.show({ pace: 50, rand: mulberry32(3), acts: L.PLACES[0].acts.map((a) => a.lines), finale: L.FINALE_WORDS, on: (k, o) => log.push([k, o]) }); g.start(); return { g, s: g.state, log }; };
+const word = ({ g, s }) => { if (s.gap) g.key(" "); for (const c of s.words[s.wi].text.slice(s.ci)) g.key(c); };
+
+console.log("\n## 1. The rules");
+{
+  const a = plain();
+  for (let i = 0; i < 3; i++) word(a);
+  const held = a.s.held;
+  chk(a.s.volley === 3 && held > 0 && a.s.score === 0, "three clean words hold a volley of 3, and score nothing yet", JSON.stringify({ volley: a.s.volley, held }));
+  a.g.setOff();
+  chk(a.s.volley === 0 && a.s.held === 0 && a.s.score === Math.round(held * 1.6), "set off, they score what was held times 1.6");
+  const b = plain();
+  for (let i = 0; i < 3; i++) word(b);
+  const h = b.s.held;
+  if (b.s.gap) b.g.key(" ");
+  b.g.key(b.s.words[b.s.wi].text[0] === "q" ? "z" : "q");
+  chk(b.s.volley === 0 && b.s.score === Math.round(h * 0.25) && !b.g.setOff(), "a wrong key keeps a quarter at once, and there is nothing left to set off");
+  word(b);
+  chk(b.s.duds === 1 && b.s.volley === 0 && b.s.chain === 0 && b.log.some(([k, o]) => k === "launch" && !o.clean), "the word it was in is a dud, and puts the fuses out");
+  const c = plain();
+  word(c); word(c);
+  for (let i = 0; i < 60 * 12; i++) c.g.advance(1 / 60);
+  chk(c.s.volley === 0 && c.log.some(([k, o]) => k === "lapse" && !o.dud), "a fuse that burns out loses the volley the same way");
+  const d = plain();
+  for (const ch of d.s.words[0].text) d.g.key(ch.toUpperCase());
+  const next = d.s.words[1].text[0];
+  chk(d.s.clean === 1 && d.g.key(" ") === "ok" && d.g.key(" ") === "ignore" && d.g.key(next) === "ok", "a capital counts as its letter, and a second space costs nothing");
+  chk(R.multOf(5) === 2 && R.multOf(10) === 3 && R.multOf(30) === 3, "the number is 2 at five rockets and 3 at ten, and goes no higher");
+}
+
+console.log("\n## 2. The balance");
+{
+  const N = 40, PACES = [15, 25, 40, 50, 70, 90, 110, 130];
+  const run = (o) => Array.from({ length: N }, (_, i) => typeShow({ ...o, seed: i + 1 }));
+  const score = (o) => avg(run(o).map((s) => s.score));
+  const rows = PACES.map((pace) => {
+    const plans = Object.fromEntries([2, 4, 6, 8, 10, 14, 18].map((aim) => [aim, score({ pace, aim, low: 0.3 })]));
+    const best = Object.entries(plans).reduce((a, b) => (b[1] > a[1] ? b : a));
+    const at = run({ pace, aim: 8, low: 0.3 });
+    return { pace, aim: Number(best[0]), best: best[1], once: score({ pace, aim: 1 }) / best[1], wait: score({ pace, low: 0.3 }) / best[1], never: score({ pace }) / best[1], secs: avg(at.map((s) => s.t)), join: avg(at.map((s) => s.joins / Math.max(1, s.total))), slow: score({ pace, wpm: pace * 0.85, aim: 8, low: 0.3 }) / best[1], fast: score({ pace, wpm: pace * 1.15, aim: 8, low: 0.3 }) / best[1] };
+  });
+  for (const r of rows) console.log(`        pace ${String(r.pace).padStart(3)}: ${Math.round(r.best).toLocaleString("en-US").padStart(6)} points at ${r.aim} rockets; at once ${Math.round(r.once * 100)}%, waiting ${Math.round(r.wait * 100)}%, never ${Math.round(r.never * 100)}%; ${r.secs.toFixed(0)} s; ${Math.round(r.join * 100)}% joined; 0.85 of pace ${Math.round(r.slow * 100)}%, 1.15 ${Math.round(r.fast * 100)}%`);
+  chk(rows.every((r) => r.secs >= 80 && r.secs <= 112), "a show lasts 80 to 112 seconds at every pace");
+  chk(rows.every((r) => r.join >= 0.55 && r.join <= 0.9), "a typist at the pace joins most words, and not all");
+  chk(rows.every((r) => r.once <= 0.93), "holding beats setting off at once, at every pace", rows.map((r) => r.once.toFixed(2)).join());
+  chk(rows.every((r) => r.wait <= 0.75), "choosing beats waiting for the fuse to run low, at every pace", rows.map((r) => r.wait.toFixed(2)).join());
+  chk(rows.every((r) => r.never <= 0.6), "never choosing earns under six tenths of the best plan", rows.map((r) => r.never.toFixed(2)).join());
+  chk(rows.every((r) => r.slow < r.fast), "a faster typist scores more at the same pace");
+  chk(rows.every((r, i) => !i || r.best > rows[i - 1].best), "a harder pace pays more");
+  /* The pace has to be earned: past a person's own, it pays little more. */
+  const own = [25, 50, 90].map((wpm) => {
+    const at = PACES.concat([35, 60, 75]).map((pace) => [pace, Math.max(...[1, 4, 8].map((aim) => score({ pace, wpm, aim, low: 0.3 })))]);
+    const mine = at.find((x) => x[0] === wpm)[1], over = at.filter((x) => x[0] > wpm).reduce((a, b) => (b[1] > a[1] ? b : a));
+    return { wpm, pace: over[0], gain: over[1] / mine };
+  });
+  chk(own.every((o) => o.gain <= 1.2), "naming a pace past one's own gains a fifth at the most", own.map((o) => `${o.wpm} wpm at pace ${o.pace}: ${Math.round((o.gain - 1) * 100)}%`).join(", "));
+}
+
+console.log("\n## 3. The shells");
+{
+  const seen = new Set();
+  for (let i = 0; i < 12; i++) for (const id of typeShow({ pace: 50, err: 0, aim: 4 + i, seed: i + 1 }).shells) seen.add(id);
+  chk(R.SHELLS.length === 12 && R.SHELLS.filter((k) => k.row < 2).every((k) => seen.has(k.id)), "the eight for one show can be earned in one", [...seen].join());
+  let c = R.cleanCareer(null), best = 0;
+  const got = [];
+  for (const [place, pace, score] of [["square", 40, 100], ["harbor", 45, 200], ["fair", 50, 300], ["fair", 50, 400]]) { const r = R.afterShow(c, { place, pace, noDuds: true, score, best }); c = r.career; got.push(...r.got); best = Math.max(best, score); }
+  chk(got.sort().join() === "bell,flower,moon,star", "and four come across shows: three with no duds, each place, three paces, three bests running", got.join());
+  chk(R.afterShow(c, { place: "square", pace: 40, noDuds: false, score: 1, best: 400 }).career.shells.length === 4, "a poor show takes nothing back");
+  chk(JSON.stringify(R.cleanCareer({ shells: ["ring", "nope"], clean: -3, places: 4, paces: [40, "x", 999] })) === '{"shells":["ring"],"clean":0,"beat":0,"places":[],"paces":[40]}', "a profile that does not read as it should counts as none");
+  const M = await mod("src/assets/js/sync/merge.js").catch(() => null);
+  chk(!!M, "the sync module loads");
+  chk(R.SHELLS.every((k) => R.shellFeat(k.id, 50)), "each says what earns it");
+}
+
+console.log("\n## 4. The sentences");
+{
+  const all = L.PLACES.flatMap((p) => p.acts.flatMap((a) => a.lines));
+  chk(L.PLACES.length === 3 && L.PLACES.every((p) => p.acts.length === 3 && p.acts.every((a) => a.lines.length >= 14)), "three places of three acts, 14 sentences or more in each", all.length);
+  const odd = all.filter((t) => !/^[A-Z][A-Za-z ]+\.$/.test(t) || t.split(" ").length < 5 || t.split(" ").length > 9 || t.length > 52);
+  chk(!odd.length, "each is five to nine words of letters and one period", odd.join(" | "));
+  chk(new Set(all).size === all.length, "none comes twice");
+  const bad = [...all, ...L.FINALE_WORDS].filter((t) => blockedIn(t).length);
+  chk(!bad.length, "the word filter passes them all", bad.join(" | "));
+  /* What an act needs at the fastest pace: 130 wpm for 24 seconds. */
+  chk(L.PLACES.every((p) => p.acts.every((a) => a.lines.join(" ").length >= (130 * 5 * R.ACT_S) / 60)), "an act never runs out of new sentences at pace 130");
+}
+
+console.log("\n## 5. The drawings and the colors");
+{
+  chk(R.SHELLS.every((k) => S.SHAPE_IDS.includes(k.id)) && new Set(R.SHELLS.map((k) => JSON.stringify(S.shapeOf(k.id).dots))).size === 12, "each shell has a drawing of its own");
+  chk(S.SHAPE_IDS.every((id) => S.shapeOf(id).dots.length <= 60 && S.shapeOf(id).dots.every((d) => d.length === 3 && Math.hypot(d[0], d[1]) <= 1.45)), "every drawing is sixty dots or fewer, near its circle", S.SHAPE_IDS.map((id) => `${id} ${S.shapeOf(id).dots.length}`).join(", "));
+  const css = readFileSync(join(ROOT, "src/assets/css/partials/pages/game.css"), "utf8");
+  const v = Object.fromEntries([...css.matchAll(/--fw-([a-z0-9]+):(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
+  const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const stage = Object.keys(v).filter((k) => /^\d$/.test(k));
+  const low = stage.flatMap((k) => ["sky", "ground"].map((g) => [k, g, ratio(v[k], v[g])])).filter((x) => x[2] < 3);
+  chk(stage.length === 5 && !low.length, "five stage colors, each 3 to 1 or better on the sky and the ground", stage.map((k) => `${v[k]} ${ratio(v[k], v.sky).toFixed(1)}`).join(", "));
+}
+
+if (!B) { console.log(`\n(no BASE_URL: the browser half is skipped)\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
+
+const browser = await chromium.launch();
+const snap = (p) => p.evaluate(() => (window.__ttGame ? window.__ttGame.snapshot() : null));
+async function open(mode, { view = { width: 1440, height: 900 }, mobile = false, reduced = false, scheme = "light", rate = 1 } = {}) {
+  const ctx = await browser.newContext({ viewport: view, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", colorScheme: scheme });
+  const p = await ctx.newPage(), errors = [];
+  p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
+  p.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
+  await p.goto(`${B}/practice/fireworks/${mode === "square" ? "" : `?mode=${mode}`}`, { waitUntil: "load" });
+  await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
+  await p.evaluate((r) => {
+    window.__ttGameRate = r; window.__gtLive = [];
+    new MutationObserver((recs) => { for (const x of recs) for (const n of x.addedNodes) if (n.textContent.trim()) window.__gtLive.push(n.textContent); }).observe(document.getElementById("gx-live"), { childList: true, subtree: true });
+  }, rate);
+  if (mobile) await p.tap("#game-start"); else await p.click("#game-start");
+  await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 });
+  return { ctx, p, errors };
+}
+/* Type the next word in the page, one real key at a time. */
+async function typeWord(p, slip = false) {
+  const s = await snap(p);
+  if (!s || s.state !== "play" || !s.word) return s;
+  if (slip) { if (s.gap) await p.keyboard.type(" "); await p.keyboard.type(s.word[0].toLowerCase() === "q" ? "z" : "q"); await p.keyboard.type(s.word); }
+  else await p.keyboard.type((s.gap ? " " : "") + s.word.slice(s.gap ? 0 : s.at));
+  return snap(p);
+}
+
+console.log("\n## 6, 10, 11. A show in each place");
+await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["harbor", { width: 390, height: 844 }, true, "dark"], ["fair", { width: 1440, height: 900 }, false, "dark"]].map(async ([place, view, mobile, scheme]) => {
+  const { ctx, p, errors } = await open(place, { view, mobile, scheme });
+  for (let i = 0; i < 3; i++) await typeWord(p);
+  const a = await snap(p);
+  chk(a.volley >= 1 && a.held > 0 && a.clean === 3, `${place}: clean words are held in a volley`, JSON.stringify({ volley: a.volley, held: a.held }));
+  if (mobile) await p.tap(".gx-fw__off"); else await p.keyboard.press("Enter");
+  const b = await snap(p);
+  chk(b.volley === 0 && b.points > a.points && b.offs === 1 && b.state === "play", `${place}: ${mobile ? "the Set off button" : "Enter"} banks it, and the round goes on`, JSON.stringify({ points: b.points, state: b.state }));
+  await typeWord(p); await typeWord(p, true);
+  const d = await snap(p);
+  chk(d.duds === 1 && d.volley === 0, `${place}: a wrong key makes a dud and loses the volley`, JSON.stringify({ duds: d.duds, lost: d.lost }));
+  /* The rest of the show in less time. The checks above run at true
+     speed, so that a slow machine does not let the fuse run out. */
+  await p.evaluate(() => { window.__ttGameRate = 3; });
+  let most = 0, finale = false;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 70000) {
+    const s = await typeWord(p);
+    if (!s || s.state !== "play") break;
+    most = Math.max(most, s.sparks);
+    if (s.phase === "finale") finale = true;
+    if (!s.word) await p.waitForTimeout(60);
+    else if (s.volley >= 6) await p.keyboard.press("Enter");
+  }
+  const ended = await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 15000 }).then(() => true, () => false);
+  const e = await p.evaluate(() => ({
+    title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, shells: document.querySelectorAll(".gx-shell").length, mine: document.querySelectorAll(".gx-shell.is-mine").length,
+    tip: document.getElementById("gx-end").textContent, wide: document.documentElement.scrollWidth > innerWidth, said: window.__gtLive.slice(),
+    kept: (JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats,
+  }));
+  chk(ended && finale && /Largest volley/.test(e.stats) && /Best set off/.test(e.stats), `${place}: the finale and the end come by themselves`, e.title);
+  const mode = (e.kept.byMode || {})[`fireworks-${place}`] || {};
+  chk(mode.highScore > 0 && e.kept.fireworks && e.kept.fireworks.places.join() === place && e.kept.fireworks.shells.length === e.mine, `${place}: its best and the shells are kept in the profile`, JSON.stringify(e.kept.fireworks));
+  chk(e.shells === 12 && /earns the|All twelve/.test(e.tip) && !e.wide, `${place}: the card shows the twelve shells and names the nearest one left`);
+  chk(most <= 1200, `${place}: the sky never holds more than its pool`, `${most} sparks at most`);
+  chk(e.said.some((t) => t === a.line || /^[A-Z][a-z A-Z]+\.$/.test(t)) && e.said.some((t) => /^Set off\. [\d,]+ points?\.$/.test(t)) && e.said.includes("Volley lost.") && e.said.some((t) => /finale/i.test(t)), `${place}: a screen reader hears the lines, a volley set off, one lost, and the finale`, JSON.stringify(e.said.slice(0, 5)));
+  await p.click("[data-fw-replay]");
+  await p.waitForTimeout(1500);
+  const again = await p.evaluate(() => { const c = document.querySelector(".gx-shells__sky canvas"); if (!c || !c.offsetParent) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, Math.floor(c.height * 0.6)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 420) n++; return n; });
+  chk(again > 50, `${place}: Watch it again plays the sky back`, `${again} bright pixels`);
+  chk(!errors.length, `${place}: no console errors`, errors.join(" | "));
+  await ctx.close();
+}));
+
+console.log("\n## 7. The frame, one show alone");
+{
+  /* The harbor, whose water costs the most, by a quick typist, from the
+     second act through the finale. Nothing else of this gate runs. */
+  const { ctx, p } = await open("harbor", { rate: 3 });
+  const t0 = Date.now();
+  let from = false;
+  while (Date.now() - t0 < 45000) {
+    const s = await typeWord(p);
+    if (!s || s.state !== "play") break;
+    if (!from && s.act >= 1) { from = true; await p.evaluate(() => window.__ttGame.resetCosts()); }
+    if (!s.word) await p.waitForTimeout(40); else if (s.volley >= 10) await p.keyboard.press("Enter");
+  }
+  const c = await p.evaluate(() => window.__ttGame.frameCosts().sort((x, y) => x - y));
+  const at = (q) => c[Math.floor(c.length * q)];
+  chk(from && c.length > 200 && at(0.95) < 4, "the round's own work is under 4 ms a frame at the 95th percentile", `median ${at(0.5).toFixed(2)}, 95th ${at(0.95).toFixed(2)} ms, ${c.length} frames`);
+  await ctx.close();
+}
+
+console.log("\n## 8. Reduced motion");
+{
+  const { ctx, p, errors } = await open("harbor", { reduced: true });
+  let sparks = 0, stills = 0, rockets = 0;
+  for (let i = 0; i < 6; i++) { await typeWord(p); await p.waitForTimeout(150); const s = await snap(p); sparks += s.sparks; rockets += s.rockets; stills = Math.max(stills, s.stills); }
+  await p.keyboard.press("Enter");
+  chk(sparks === 0 && rockets === 0 && stills >= 3, "nothing flies, and each word lights a still burst", JSON.stringify({ sparks, rockets, stills }));
+  chk(!errors.length, "no console errors", errors.join(" | "));
+  await ctx.close();
+}
+
+console.log("\n## 9. A phone");
+{
+  const { ctx, p } = await open("square", { view: { width: 390, height: 844 }, mobile: true });
+  await typeWord(p);
+  const u = await p.evaluate(() => {
+    const now = document.querySelector(".gx-fw__now"), off = document.querySelector(".gx-fw__off").getBoundingClientRect(), r = now.getBoundingClientRect();
+    const words = [...now.children].map((w) => w.getBoundingClientRect());
+    return { font: parseFloat(getComputedStyle(now).fontSize), inside: words.every((w) => w.left >= 0 && w.right <= innerWidth) && r.bottom <= innerHeight, off: [off.width, off.height, off.right], sky: document.getElementById("gx-stage").getBoundingClientRect().height, wide: document.documentElement.scrollWidth > innerWidth };
+  });
+  chk(u.font >= 20 && u.inside && !u.wide, "the line at 20 px or more, whole and on the screen", JSON.stringify(u));
+  chk(u.off[1] >= 44 && u.off[2] <= 390, "Set off is 44 px tall and on the screen", u.off.join());
+  await p.setViewportSize({ width: 390, height: 500 });
+  await p.waitForTimeout(200);
+  const k = await p.evaluate(() => { const n = document.querySelector(".gx-fw__now").getBoundingClientRect(), st = document.getElementById("gx-stage").getBoundingClientRect(); return { bottom: n.bottom, sky: st.height, h: innerHeight }; });
+  chk(k.bottom <= k.h && k.sky >= 150, "with a phone's keyboard up, the sky keeps 150 px and the line stays in view", JSON.stringify(k));
+  await ctx.close();
+}
+
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

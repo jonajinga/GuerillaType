@@ -1,3 +1,5 @@
+import { wornByHandle } from "../social/worn.js";
+import { flagsByHandle } from "../social/codename-flag.js";
 import { raceNow, recordings, recordingsOf, waitLonger } from "./now.js";
 import { racePast, recentRaces } from "./past.js";
 import { raceAgain } from "./again.js";
@@ -15,6 +17,7 @@ import { ranksByHandle } from "../social/ranks.js";
 import { ensureOpenDuels } from "../social/open-duels.js";
 import { isDuelBoard } from "../social/duels.js";
 import { MAX_LOG_CHARS, checkedRun } from "../social/replay.js";
+import { getVisitorsSwitch, guestRace, guestRun, setVisitorsSwitch } from "./guest-race.js";
 import { recordRatedRace } from "../lb/rating.js";
 import { generateHandle } from "../auth/handle.js";
 import { normalizeInvite } from "../../../../src/assets/js/social/invites.js";
@@ -72,6 +75,9 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        today (UTC), and the code of the newest race under way that is open
        to watch, or null, for the Race page's quiet line. Public: it names
        nobody. Cached for a minute.
+     POST /live/guest-race and /live/guest-race/run, and GET and PUT
+       /live/visitors-switch: Race now for someone not signed in, and Let
+       visitors race my recordings (release RR7, guest-race.ts).
      GET  /live/status -> { on: true }
        (L2.) Whether live races are on, for the Duel sheet, which asks it
        once. It answers as an unknown route does while LIVE_ON is not "1".
@@ -224,14 +230,20 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
   if (who.user && who.user !== duel.maker_id && (await blockedEitherWay(env, who.user, duel.maker_id))) throw notOpen();
   let pic: string | null = null;
   let rank: number | null = null;
+  let worn: string[] = [];
+  let flag = "";
   if (who.user) {
     pic = await pictureFor(env, who.user, who.handle);
     rank = (await ranksByHandle(env, [who.handle], true)).get(who.handle) ?? null;
+    /* The seat's picture is dressed as it is everywhere else, with its flag. */
+    if (pic) worn = (await wornByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? [];
+    flag = (await flagsByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? "";
   }
   const h = new Headers({ Upgrade: "websocket" });
   const set = (k: string, v: string) => h.set(k, encodeURIComponent(v));
   set("X-Live-Key", who.key); set("X-Live-User", who.user); set("X-Live-Handle", who.handle);
   set("X-Live-Pic", pic ?? ""); set("X-Live-Rank", rank ? String(rank) : ""); h.set("X-Live-Guest", who.guest ? "1" : "0");
+  set("X-Live-Worn", worn.join(",")); set("X-Live-Flag", flag);
   for (const k of ["Sec-WebSocket-Key", "Sec-WebSocket-Version", "Sec-WebSocket-Extensions", "Sec-WebSocket-Protocol"]) {
     const v = request.headers.get(k);
     if (v) h.set(k, v);
@@ -506,6 +518,10 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (parts[0] !== "live") return null;
   if (m === "POST" && parts.length === 2 && parts[1] === "race") return make(request, env, ctx);
   if (m === "POST" && parts.length === 2 && parts[1] === "guest") return guest(request, env);
+  if (m === "POST" && parts.length === 2 && parts[1] === "guest-race") return guestRace(request, env);
+  if (m === "POST" && parts.length === 3 && parts[1] === "guest-race" && parts[2] === "run") return guestRun(request, env);
+  if (parts.length === 2 && parts[1] === "visitors-switch" && m === "GET") return getVisitorsSwitch(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "visitors-switch" && m === "PUT") return setVisitorsSwitch(request, env, ctx);
   if (m === "GET" && parts.length === 2 && parts[1] === "status") return status(request, env);
   if (m === "GET" && parts.length === 2 && parts[1] === "today") return today(request, env);
   if (m === "GET" && parts.length === 2 && parts[1] === "online") return online(request, env, ctx);

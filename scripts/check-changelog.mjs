@@ -89,7 +89,7 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e", "587a", "610a", "612a", "61
    it off this list (November 30, 2026). 243 landed with its entry.
    257 is built beside 258 and lands with its entry, which takes it off
    this list (December 1, 2026). */
-const WAITING = [268, 615, 616];
+const WAITING = [268];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site
@@ -114,9 +114,10 @@ const WAITING = [268, 615, 616];
    same pages in less time. */
 const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478, 585, 587, 607, 608, 611, 905];
 
-/* Numbers that were never used. None at present: every placeholder is
-   renumbered at ship (git log, "Renumber at ship"). */
-const UNUSED = [];
+/* Numbers that were never used: 615 and 616 were promised to the word
+   lists and the list mixes, which shipped later as 652 and 653. Every
+   other placeholder is renumbered at ship (git log, "Renumber at ship"). */
+const UNUSED = [615, 616];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */

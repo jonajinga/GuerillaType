@@ -85,7 +85,7 @@ console.log("\n## C. Where it loads");
   const users = (re) => files.filter((f) => re.test(read(f)));
   const statics = users(/^import [^;]*(viz\/race-chart|\/race-data|engine\/race-story)\.js/m).sort().join();
   chk(statics === "src/assets/js/live/race-data.js,src/assets/js/live/replay-view.js,src/assets/js/viz/race-chart.js", "only the chart, the logs' module and the replay import them outright", statics);
-  chk(users(/import\("[^"]*(viz\/race-chart|live\/race-data)\.js"\)/).join() === "src/assets/js/pages/live-run.js", "and a page reaches them by import(), at a finish or a replay", users(/import\("[^"]*viz\/race-chart\.js"\)/).join());
+  chk(users(/import\("[^"]*(viz\/race-chart|live\/race-data)\.js"\)/).sort().join() === "src/assets/js/pages/live-run.js,src/assets/js/social/duel-replay.js", "and a page reaches them by import(), at a finish or a replay", users(/import\("[^"]*viz\/race-chart\.js"\)/).join());
   chk(!/d3|chart\.js/.test(read("src/assets/js/viz/race-chart.js").replace(/race-chart\.js/g, "")), "it is drawn by hand, with no charting library");
   chk((read("src/assets/js/pages/live-run.js").match(/getLiveReplay\(/g) || []).length === 1, "the race's logs are asked for in one place, so the chart and the replay share one answer");
 }

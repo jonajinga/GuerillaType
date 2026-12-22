@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-boss", "phone", "The Boss Battle start screen on a phone: a Games link, the title with a pin button and an information button, a line that says how to play, two mode tabs named Battle and One at a time with Battle chosen, a Pace of 40 wpm with a minus and a plus, and a wide Start button.", "The Boss Battle start screen on a phone." %}
+{% guideShot "game-boss", "phone", "The Boss Battle start screen on a phone: a Games link, the title with a pin button, a sound button and an information button, a line that says how to play, two mode tabs named Battle and One at a time with Battle chosen, a Pace of 40 wpm with a minus and a plus, and a wide Start button.", "The Boss Battle start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-boss", "computer", "The Boss Battle start screen on a computer: a Games link, the title with a pin button and an information button, a line that says how to play, two mode tabs named Battle and One at a time with Battle chosen, a Pace of 40 wpm with a minus and a plus, and a wide Start button.", "The Boss Battle start screen on a computer." %}
+{% guideShot "game-boss", "computer", "The Boss Battle start screen on a computer: a Games link, the title with a pin button, a sound button and an information button, a line that says how to play, two mode tabs named Battle and One at a time with Battle chosen, a Pace of 40 wpm with a minus and a plus, and a wide Start button.", "The Boss Battle start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -50,7 +50,7 @@ A hit is worth more with a combo: each word typed without a mistake adds a tenth
 {% for g in games %}{% if g.id == "boss" %}{% for m in g.modes %}| {{ m.label }} | {{ m.line }} |
 {% endfor %}{% endif %}{% endfor %}
 
-### One at a time
+### Boss Battle, one at a time
 
 One at a time is the same five bosses with no clock and no hearts. It suits anyone who would rather not race a bar, and it can be played by ear: a screen reader hears each word, its capitals, and both choices at a wind-up.
 

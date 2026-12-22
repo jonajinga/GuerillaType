@@ -333,6 +333,8 @@ async function open(task) {
     await cdp.send("Fetch.enable", { patterns: [{ urlPattern: `${API}/*` }] });
   }
   const quiet = watchNetwork(page);
+  const lost = [];
+  page.on("requestfailed", (r) => { if (r.resourceType() === "font" && !/ABORTED/.test((r.failure() || {}).errorText || "")) lost.push(r.url().replace(/^.*\/|\?.*$/g, "")); });
   /* A page that is shown with something on it (Achievements, Missions):
      the profile is written first, in the page's own storage. */
   if (task.seed) {
@@ -355,7 +357,7 @@ async function open(task) {
      Wait for the bar to stop moving; a typed task's clock is stopped, so
      it is left as it is. */
   if ((task.test || task.url.startsWith("/practice/")) && !task.typed) await settled(page, { boxes: "#site-header, main, #tt-text, #tt-bar, #tt-mode-bar" });
-  return { ctx, page, quiet };
+  return { ctx, page, quiet, lost };
 }
 
 const press = (page, task, sel) => (SIZES[task.size].hasTouch ? page.tap(sel, { timeout: 8000 }) : page.click(sel, { timeout: 8000 }));
@@ -377,7 +379,7 @@ async function typeTheTest(page) {
 }
 
 async function measure(task) {
-  const { ctx, page, quiet } = await open(task);
+  const { ctx, page, quiet, lost } = await open(task);
   try {
     let depth = 0;
     for (const step of task.steps || []) {
@@ -397,6 +399,12 @@ async function measure(task) {
     await page.evaluate(scrollThrough, task.land ? { scope: task.scope || null, land: true } : task.scope || null);
     await rest(page, quiet, task.typed);
     if (task.steady) await page.evaluate((m) => { for (const [sel, text] of Object.entries(m)) for (const el of document.querySelectorAll(sel)) el.textContent = text; }, task.steady);
+    /* A font whose request failed (a crowded machine) leaves the text in
+       the fallback for good: the results card's speed is then 22 px
+       shorter, and a fifth row of Details comes into view (December 22,
+       2026). Such a page is not the page: it is opened once more, and a
+       font that fails twice is reported. */
+    if (lost.length) throw new Error(`a font did not load: ${lost.join(", ")}`);
     const m = await measureAtRest(page, { content: CONTENT, cardRules: CARD_RULES, bar: BAR, scope: task.scope || null, keep: WORST });
     if (m.error) throw new Error(m.error);
     if (task.state) m.depth = depth;
@@ -640,15 +648,15 @@ console.log("\nF. the menus");
      bar (Compete, All games, the game); the site's search reaches each
      in one step, and check-menu-coverage holds that each is on Games.
      They are exactly the items marked searchOnly, and exactly the games
-     of src/_data/games.js after the first two; nothing else may be
+     of src/_data/games.js after the first two (without accounts, the two
+     past the fourth row of a block of Play's menu); nothing else may be
      farther than two presses. */
   const games = (await import(pathToFileURL(join(ROOT, "src", "_data", "games.js")).href)).default;
   const viaGames = all.filter((i) => i.searchOnly);
-  /* And Play together, a game of the same page, once rooms are open. */
-  const sixGames = BUILD === "on" ? [...games.slice(2).map((g) => g.url), ...(ROOMS_ON ? ["/games/together/"] : [])] : [];
-  const gamesHeld = !viaGames.length || presses.get("/games/") === 2;
+  const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : games.filter((g) => ["fireworks", "fire"].includes(g.id)).map((g) => g.url);
+  const gamesHeld = !viaGames.length || presses.get("/games/") <= 2;
   chk(JSON.stringify(viaGames.map((i) => i.href)) === JSON.stringify(sixGames) && gamesHeld,
-    `the links search alone names in a menu are ${sixGames.length ? "the games Compete leaves to All games, which is two presses away" : "none"} (release 385)`, viaGames.map((i) => i.href).join(" "));
+    `the links search alone names in a menu are ${sixGames.length ? `the games the menu leaves to All games, which is two presses away at most (${sixGames.length})` : "none"} (release 385)`, viaGames.map((i) => i.href).join(" "));
   for (const i of viaGames) presses.set(i.href, 3);
   const far = all.filter((i) => !(presses.get(i.href) <= MAX_REST_PRESSES));
   const at = (n) => all.filter((i) => presses.get(i.href) === n).length;

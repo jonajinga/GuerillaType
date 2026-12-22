@@ -24,6 +24,9 @@
 @media (min-width:48em){.race-more__phone{display:none}}
 .live-result .ranked-result__friend-note{text-align:left;margin:var(--space-2) 0 0}
 .live-result .ranked-result__friend-note:empty{display:none}
+/* What an account adds, under a visitor's race. */
+.race-solo-note{margin:var(--space-3) 0 0;text-align:left;color:var(--fg-1)}
+.race-solo-note a{display:inline-flex;align-items:center;min-height:44px;margin-block:-12px;font-weight:var(--fw-semibold)}
 .race-more__say{margin-top:var(--space-4)}
 .race-more__say .live-say,.race-more__say .live-say__btn{width:100%}
 /* From 640 px the phrases open in the sheet itself, which scrolls, so none

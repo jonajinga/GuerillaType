@@ -30,7 +30,7 @@ The game plays every empty seat, on both sides, and each is marked "Played by th
 
 ### Playing by ear
 
-Tug of War goes by a beat that everyone shares, so it cannot wait for a word to be read out. If you play with a screen reader, [Boss Battle](/guide/boss-battle/#one-at-a-time) has One at a time, where every word waits for you.
+Tug of War goes by a beat that everyone shares, so it cannot wait for a word to be read out. If you play with a screen reader, [Boss Battle](/guide/boss-battle/#boss-battle-one-at-a-time) has One at a time, where every word waits for you.
 
 ### What Tug of War saves and counts
 

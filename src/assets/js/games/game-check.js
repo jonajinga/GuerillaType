@@ -49,10 +49,11 @@
    laddersOf). */
 
 import { gameBoard, GAME_MIN_KEYS } from "./game-boards.js";
+import { paceWeight } from "./pace.js";
 import { replayChain } from "../puzzles/chain.js";
 import { replayLadder, ladderOfDay, ladderScore, LADDER_TOP } from "../puzzles/ladder.js";
 import { replayCiphers, seeded } from "./ciphers-rules.js";
-import { replayGolf, course, HOLES } from "./golf-rules.js";
+import { replayGolf, course, HOLES, dailyCourse, dailyScore } from "./golf-rules.js";
 import { golfOk, GOLF_LONG } from "./pools.js";
 import { timingFlags } from "../engine/verify.js";
 import { FLAG_WPM } from "../engine/limits.js";
@@ -98,7 +99,7 @@ export function reasonFor(flags) {
 const num = (x) => typeof x === "number" && Number.isFinite(x);
 
 /* checkRound({ board, seed, day, log, claimed, pools, texts, wallMs })
-     claimed  { score, ms, won?, count?, quit? }: the card's
+     claimed  { score, ms, won?, count?, quit?, pace? }: the card's
      pools    { ciphers, golfShort }: games/pools.js, and { chainWords }
               for Word chain, with { ladders } for Word ladder
      texts    Typing Golf's long course: the round's nine holes
@@ -168,6 +169,7 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
   } else if (spec.check === "replay" && spec.game === "golf") {
     let holes;
     if (spec.mode === "short") holes = course(pools.golfShort || [], seeded(seed >>> 0));
+    else if (spec.mode === "daily") holes = dailyCourse(pools.golfShort || [], day);
     else {
       const ok = Array.isArray(texts) && texts.length === HOLES && new Set(texts).size === HOLES && texts.every((t) => golfOk(t, ...GOLF_LONG));
       if (!ok) { flags.push("bad_holes"); return out(0, 0, 0, ms); }
@@ -177,7 +179,9 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
     flags.push(...rep.flags);
     rights = rep.rights; wrongs = rep.wrongs;
     if (c.score !== rep.points) flags.push("mismatch");
-    score = rep.points;
+    /* The daily course counts whole, by its strokes over par. */
+    if (spec.par && rep.holes !== HOLES) flags.push("not_finished");
+    score = spec.par ? dailyScore(rep.over) : rep.points;
   } else if (spec.check === "chain") {
     const rep = replayChain({ seed, events: events.map(([t, k]) => [t, k]), words: pools.chainWords || new Set() });
     flags.push(...rep.flags);
@@ -210,9 +214,12 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
       if (spec.storm) {
         const n = Number.isInteger(c.count) ? c.count : -1;
         if (n < 0 || n > rights) flags.push("mismatch");
-        most = Math.ceil(11 * rights * (1 + 0.1 * Math.max(0, n - 1)));
-      } else most = spec.perKey * rights + (spec.bonus || 0);
-      if (spec.max != null) most = Math.min(most, spec.max);
+        most = Math.ceil(11 * rights * (1 + 0.1 * Math.max(0, n - 1)) * (spec.paced && num(c.pace) ? paceWeight(c.pace) : 1) + n);
+      } else {
+        const weight = spec.paced && num(c.pace) ? paceWeight(c.pace) : 1;
+        most = Math.ceil((spec.perKey * rights + (spec.bonus || 0)) * weight);
+        if (spec.max != null) most = Math.min(most, Math.ceil(spec.max * weight));
+      }
       if (c.score > most) flags.push("score_bound");
     }
   }

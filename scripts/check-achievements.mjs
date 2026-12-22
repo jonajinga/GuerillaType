@@ -261,7 +261,7 @@ console.log("\nH. a run that is not a test earns no best and no speed badge");
 }
 
 console.log("\nI. every group holds two or more, and every id stays");
-const { ALL_ACHIEVEMENTS, catalogFor, GAME_KEYS, RETIRED_GAME_KEYS, offered } = await mod("src/assets/js/engine/achievements.js");
+const { ALL_ACHIEVEMENTS, catalogFor, GAME_KEYS, RETIRED_GAME_KEYS, RETIRED_MODE_KEYS, offered } = await mod("src/assets/js/engine/achievements.js");
 const SHIPPED = JSON.parse(readFileSync(resolve(ROOT, "scripts/lib/achievement-ids.json"), "utf8"));
 const NEW_IDS = new Set(SHIPPED["2026-11-22"]);
 {
@@ -293,10 +293,18 @@ const NEW_IDS = new Set(SHIPPED["2026-11-22"]);
   /* Word Stack and Word Snake were retired in release 127. A profile
      that earned one of their achievements keeps it; no profile earns
      one anew, and only a profile holding one is shown it, with its group. */
-  const retired = ALL_ACHIEVEMENTS.filter((a) => a.retired && !a.sameAs);
+  const ofModes = ALL_ACHIEVEMENTS.filter((a) => a.retired && !a.sameAs && a.group in { "Star Shooter": 1 });
+  const retired = ALL_ACHIEVEMENTS.filter((a) => a.retired && !a.sameAs && !ofModes.includes(a));
   const retiredGroups = [...new Set(retired.map((a) => a.group))];
   chk(retired.length === 10 && retiredGroups.join() === "Word Stack,Word Snake" && retired.every((a) => shipped.includes(a.id)), `the ${retired.length} achievements of Word Stack and Word Snake are kept in the catalog, marked retired`, retired.map((a) => a.id).join(","));
   chk(retiredGroups.every((g) => ALL_ACHIEVEMENTS.filter((a) => a.group === g).every((a) => a.retired)) && !offered(catalogFor(true)).some((a) => retiredGroups.includes(a.group)), "their groups are not offered, in either build");
+  /* Star Shooter's Survival gave way to Keep the Fire: its one achievement
+     is kept for whoever earned it, and its rounds still count toward the
+     game's own. */
+  const sur = { achievements: [], gameStats: { byMode: { "stars-survival": { rounds: 9, bestCount: 90, totalCaught: 1200, bestStreak: 40 } } }, lifetime: {}, sessions: [], daily: {} };
+  const afterSur = evaluate(sur, { game: "stars", mode: "stars-classic" }).unlocked;
+  chk(ofModes.map((a) => a.id).join() === "stars-survival-60" && shipped.includes("stars-survival-60") && !GAME_KEYS.stars.includes("stars-survival") && RETIRED_MODE_KEYS.stars.join() === "stars-survival", "Survivor, of Star Shooter's Survival, is kept in the catalog, marked retired", ofModes.map((a) => a.id).join());
+  chk(!afterSur.includes("stars-survival-60") && ["stars-20", "stars-80", "stars-combo-30", "stars-total-1000"].every((id) => afterSur.includes(id)) && evaluate({ ...sur, achievements: ["stars-survival-60"] }, null).unlocked.includes("stars-survival-60"), "no profile earns it anew, one that holds it keeps it, and Survival's rounds still count toward Star Shooter's own", afterSur.join());
   /* The owner, November 22, 2026: of each pair of achievements that asked
      the same thing, one is retired (`sameAs` names the one kept). */
   const PAIRS = [["first-1k-chars", "vol-1k"], ["ten-k-chars", "vol-10k"], ["hundred-k-chars", "vol-100k"], ["million-chars", "vol-1m"], ["five-million-chars", "chars-5m"], ["ten-million-chars", "chars-10m"],
@@ -312,6 +320,14 @@ const NEW_IDS = new Set(SHIPPED["2026-11-22"]);
   chk(!sTo2(catalogFor(false), { achievements: [] }).some((a) => a.sameAs) && sTo2(catalogFor(false), { achievements: ["first-1k-chars"] }).some((a) => a.id === "first-1k-chars"), "Stats shows a retired one only to a profile that holds it");
   chk(Object.keys(RETIRED_GAME_KEYS).every((g) => !(g in GAME_KEYS)), "the retired games' modes are no longer among the games' modes", Object.keys(GAME_KEYS).join());
   const full = { achievements: [], gameStats: { byMode: { "stack-classic": { rounds: 9, bestCount: 99, totalCaught: 999, bestStreak: 9 }, "stack-sprint": { rounds: 1 }, "snake-classic": { rounds: 9, bestCount: 99, totalCaught: 999 }, "snake-calm": { rounds: 1 } } }, lifetime: {}, sessions: [], daily: {} };
+  /* Every storm asked for three modes until Numbers came (December 22,
+     2026), and asks for four of whoever has not earned it. */
+  {
+    const three = { storm: { rounds: 4 }, "storm-prose": { rounds: 2 }, "storm-code": { rounds: 1 } };
+    const at = (achievements) => evaluate({ achievements, sessions: [], lifetime: {}, daily: {}, gameStats: { rounds: 7, byMode: three } }, { game: "storm", mode: "storm" });
+    const had = at(["storm-all-modes"]), hadNot = at([]);
+    chk(had.unlocked.includes("storm-all-modes") && !had.earned.includes("storm-all-modes") && !hadNot.unlocked.includes("storm-all-modes") && !byId("storm-all-modes").retired && /four modes/.test(byId("storm-all-modes").desc), "whoever earned Every storm in three modes keeps it, and it asks four of anyone else");
+  }
   const anew = evaluate(full, { game: "stack", mode: "stack-classic" });
   chk(!anew.unlocked.some((id) => retired.some((a) => a.id === id)), "a profile with every retired best earns none of their achievements anew", anew.unlocked.filter((id) => retired.some((a) => a.id === id)).join(","));
   const holder = evaluate({ ...full, achievements: ["stack-rows-3", "snake-words-10"] }, null);
@@ -401,8 +417,8 @@ console.log("\nJ. each new check does what its sentence says");
   both("collection-kinds", P({ collections: [{ id: "c", items: ["quote", "poem", "idiom", "parable"].map((k) => ({ kind: k, id: "x1" })) }] }), P({ collections: [{ id: "c", items: ["quote", "poem", "idiom"].map((k) => ({ kind: k, id: "x1" })) }, { id: "d", items: [{ kind: "parable", id: "x1" }] }] }), "all four kinds in one collection");
   both("pins-5", P({ pins: Object.fromEntries([...Array(5).keys()].map((i) => [`p${i}`, { at: "x", kind: "test", url: "/" }])) }), P({ pins: Object.fromEntries([...Array(5).keys()].map((i) => [`p${i}`, i ? { at: "x", kind: "test", url: "/" } : { at: "x", deleted: true }])) }), "five pins kept; an unpinned one is not a pin");
   const games = (byMode) => ({ gameStats: { rounds: 0, byMode } });
-  both("games-every-game", P(games({ "catch-sprint": { rounds: 1 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, storm: { rounds: 1 }, "stars-classic": { rounds: 1 }, "golf-short": { rounds: 1 }, "skyline-sprint": { rounds: 1 }, "ciphers-daily": { rounds: 1 } })), P(games({ "catch-sprint": { rounds: 3 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, "storm-code": { rounds: 1 } })), "a round of each game");
-  both("storm-all-modes", P(games({ storm: { rounds: 1 }, "storm-prose": { rounds: 1 }, "storm-code": { rounds: 1 } })), P(games({ storm: { rounds: 2 }, "storm-prose": { rounds: 1 } })), "all three modes of Punctuation Storm, the Mixed one kept as \"storm\"");
+  both("games-every-game", P(games({ "catch-sprint": { rounds: 1 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, storm: { rounds: 1 }, "stars-classic": { rounds: 1 }, "golf-short": { rounds: 1 }, "skyline-sprint": { rounds: 1 }, "ciphers-daily": { rounds: 1 }, "fireworks-harbor": { rounds: 1 }, "fire-calm": { rounds: 1 } })), P(games({ "catch-sprint": { rounds: 3 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, "storm-code": { rounds: 1 } })), "a round of each game");
+  both("storm-all-modes", P(games({ storm: { rounds: 1 }, "storm-prose-90": { rounds: 1 }, "storm-code": { rounds: 1 }, "storm-numbers": { rounds: 1 } })), P(games({ storm: { rounds: 2 }, "storm-mixed-90": { rounds: 2 }, "storm-prose": { rounds: 1 }, "storm-code": { rounds: 1 } })), "all four modes of Punctuation Storm, in either length");
   both("catch-defuse-30", P(games({ "catch-defuse": { rounds: 1, bestCount: 30 } })), P(games({ "catch-classic": { rounds: 1, bestCount: 90 }, "catch-defuse": { rounds: 1, bestCount: 29 } })), "thirty in Defuse, whatever Classic holds");
   both("race-wins-10", P(games({ "race-easy": { wins: 6 }, "race-pro": { wins: 4 } })), P(games({ "race-easy": { wins: 9, rounds: 30 } })), "ten wins across the ghosts");
   both("boss-three", P(games({ "boss-normal": { bestCount: 3 } })), P(games({ "boss-normal": { bestCount: 2 }, storm: { bestCount: 60 } })), "three bosses in one round");
@@ -1031,6 +1047,29 @@ if (!B) {
     await ctx.close();
   }
   await browser.close();
+}
+
+/* ---- A run that earns nothing (engine/paid.js) ---- */
+{
+  console.log("\n## A run that earns nothing");
+  const { paidView, uncounted } = await import("../src/assets/js/engine/paid.js");
+  const A = await import("../src/assets/js/engine/achievements.js"), M = await import("../src/assets/js/engine/missions.js"), D = await import("../src/assets/js/engine/depot.js"), F = await import("../src/assets/js/util/format.js");
+  const at = new Date(), day = F.localDayIso(at), hour = F.localHourKey(at);
+  const run = (o = {}) => ({ id: "r1", at: at.toISOString(), mode: "words", wpm: 70, acc: 100, ms: 60000, chars: 500, correctChars: 500, noBest: "ranked", rb: "words-50", ...o });
+  const of = (...runs) => {
+    const sum = (k) => runs.reduce((n, r) => n + r[k], 0), n = runs.length;
+    const b = { sessions: n, timeMs: sum("ms"), chars: sum("chars"), ranked: n, perfect: n };
+    return { sessions: runs, lifetime: { sessions: n, chars: sum("chars"), correctChars: sum("correctChars"), totalMs: sum("ms"), bestTestWpm: 0, bestTestAcc: 0 }, daily: { [day]: b }, hourly: { [hour]: { sessions: n, timeMs: sum("ms"), chars: sum("chars") } }, achievements: [], depot: {} };
+  };
+  const plain = of(run()), marked = of(run({ un: 1 })), both = of(run({ id: "r2" }), run({ un: 1, chars: 90000, correctChars: 90000, ms: 5400000 }));
+  chk(paidView(plain) === plain && A.passing(plain).size > 0, "a profile with none is read as it is", [...A.passing(plain)].join(","));
+  chk(A.passing(marked).size === 0 && A.evaluate(marked, null).unlocked.length === 0, "a marked run proves no achievement, then or later", [...A.passing(marked)].join(","));
+  chk(JSON.stringify([...A.passing(both)].sort()) === JSON.stringify([...A.passing(plain)].sort()), "and adds nothing to a day with a run that counts", [...A.passing(both)].filter((x) => !A.passing(plain).has(x)).join(","));
+  const seen = (p) => { const x = M.indexProfile(p).days.get(day); return [x.runs - x.short, x.words, x.minutes, x.ranked]; };
+  chk(JSON.stringify(seen(both)) === JSON.stringify(seen(plain)) && M.indexProfile(both).sorted.length === 1, "nor to a mission", JSON.stringify([seen(both), seen(plain)]));
+  chk(M.indexProfile(both, { all: true }).sorted.length === 2 && D.ledgerOf(marked).earnedTotal === 0 && D.dropFor(marked, marked.sessions[0], { newBest: true }) === null && D.dropFor(plain, plain.sessions[0], { newBest: true }) !== null, "it brings no coins and no drop, a report still counts it, and the day's drop waits for the next run");
+  chk(marked.daily[day].sessions === 1 && marked.lifetime.chars === 500 && paidView(marked).daily[day].sessions === 1, "the profile itself is not changed, and the day still counts for the streak");
+  chk(["bot", "bot_even", "copied", "too_quick"].every(uncounted) && ["accuracy", "short", "stopped", "settings", "posting_off", "ticket_expired", "mismatch", "speed", "offline", undefined].every((r) => !uncounted(r)), "only a run that was not typed, or not by this person, is marked");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
