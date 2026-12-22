@@ -101,6 +101,7 @@
 
 /* The hours of the day, for quiet hours (release 78): each hour's minute
    after midnight, and its name. */
+import { GAME_SOUNDS } from "../games/sounds-on.js";
 const HOURS = Array.from({ length: 24 }, (_, h) => ({
   value: String(h * 60),
   label: h === 0 ? "Midnight" : h === 12 ? "Noon" : `${h % 12} ${h < 12 ? "AM" : "PM"}`,
@@ -1448,6 +1449,8 @@ const SOUND = {
           guide: "sound-settings",
           oldNames: [],
         },
+        /* Held until the owner has heard them (games/sounds-on.js). */
+        ...(GAME_SOUNDS ? {
         "pref-gameSounds": {
           label: "Game sounds",
           hint: "The sounds of the games: a hit, a word destroyed, a life lost, a win. They begin with the first key you type in a round. Mute all sounds silences them too.",
@@ -1460,6 +1463,7 @@ const SOUND = {
           guide: "sound-settings",
           oldNames: [],
         },
+        } : {}),
       },
     },
     {

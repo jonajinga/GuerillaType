@@ -22,9 +22,11 @@
         {#- Pin (release 43): the game with the mode chosen, under You,
             then Pinned. Shown by pin-here.js; pressed while pinned. -#}
         <button type="button" class="btn btn--quiet btn--icon pin-btn" id="gx-pin" aria-pressed="false" aria-label="Pin {{ g.title }} with this mode" data-tip="Pin" data-pin-here data-pin-name="#gx-title" data-pin-also=".gx-mode[aria-pressed='true'] .gx-mode__label" hidden>{% inlineSvg "pin" %}</button>
+        {%- if site.gameSounds %}
         {#- Game sounds (games/sounds.js): the Settings switch, here and in
             the pause menu. The script paints whether it is on. -#}
         <button type="button" class="btn btn--quiet btn--icon" id="gx-sound" aria-pressed="true" aria-label="Game sounds" data-tip="Game sounds" data-gx-sound><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span></button>
+        {%- endif %}
         <a class="info-btn" href="{{ g.title | slugify | guideHref }}" aria-label="How to play {{ g.title }}" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
       </div>
     </header>
@@ -74,7 +76,9 @@
         <div class="gx-pause__actions">
           <button type="button" class="btn btn--primary" id="gx-resume">{% inlineSvg "play" %}Resume</button>
           <button type="button" class="btn" id="gx-restart">{% inlineSvg "rotate-ccw" %}Restart</button>
+          {%- if site.gameSounds %}
           <button type="button" class="btn" id="gx-pause-sound" aria-pressed="true" data-gx-sound><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span>Game sounds</button>
+          {%- endif %}
           <button type="button" class="btn" id="gx-quit">{% inlineSvg "flag" %}End round</button>
         </div>
       </div>

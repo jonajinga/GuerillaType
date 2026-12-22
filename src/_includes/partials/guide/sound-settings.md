@@ -1,6 +1,6 @@
 <h2 id="sound-settings">Sound</h2>
 
-These settings give each key you press a sound, put a steady sound under your typing and reading, and set the sounds of the games. Key sounds and the background sound start off, and the games' sounds start on. A background sound never starts by itself: you press **Play**.
+These settings give each key you press a sound, and put a steady sound under your typing and reading. Sound starts off.{% if site.gameSounds %} The games are the exception: their own sounds start on.{% endif %} A background sound never starts by itself: you press **Play**.
 
 ### Key sounds and the error sound
 
@@ -14,9 +14,9 @@ These settings give each key you press a sound, put a steady sound under your ty
 | **[Volume](/settings/sound/#pref-soundVolume)** | How loud the key sounds are. | A slider. Starts at 50%. |
 | **[Time warning](/settings/sound/#pref-timeWarning)** | A soft double tick, once in a run, before a timed test ends. It needs a sound theme other than Off. | Off; 5 seconds before a timed test ends; 10 seconds before; 15 seconds before. Starts at Off. |
 | **[Buzz on a mistake](/settings/sound/#pref-haptics)** | A short buzz when you press a wrong key, on a phone that can buzz, with or without sound. With Your keyboard as the key sound, each key buzzes in a short pattern for its feel. | On or off. Starts off. |
-| **[Game sounds](/settings/sound/#pref-gameSounds)** | The sounds of the [games](/guide/games/): a hit, a word destroyed, a life lost, a win. They begin with the first key you type in a round. The same switch is on every game's start screen and in its pause menu. | On or off. Starts on. |
+{% if site.gameSounds %}| **[Game sounds](/settings/sound/#pref-gameSounds)** | The sounds of the [games](/guide/games/): a hit, a word destroyed, a life lost, a win. They begin with the first key you type in a round. The same switch is on every game's start screen and in its pause menu. | On or off. Starts on. |
 | **[Game volume](/settings/sound/#pref-gameSoundVolume)** | How loud the games' sounds are, apart from the key sounds. | A slider. Starts at 30%. |
-
+{% endif %}
 ### The steady sound under your typing
 
 | Setting | What it does | Choices |
