@@ -17,6 +17,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): Continue reading shows its covers with the page (2026-12-22)
+
+- Continue reading waited in turn for its module, for /data/library-list.json, for /data/library-covers.json, and then for the covers, which come from the data host. pages/library-shelves.js now keeps the cards it drew (tt:library-reading: the profile, and each card's address, title, cover and length), and a script beside the shelf draws them with the page, how much is typed reckoned from the profile as it is now. The module leaves the cards that are right where they are.
+- On a first visit the list of covers is asked for beside the list of books, not after it. The first four covers are not lazy.
+- deleteProfile takes the kept cards with it, and the page drops cards kept for another profile.
+- Gate: library-shelves, C6 and C7, with both lists held back.
+
+## Release (to be numbered): the release number on a line of its own (2026-12-22)
+
+- partials/footer/site-footer.njk: the number leaves the closing sentence and becomes the last line of the footer, a plate with the word reversed out of ink and the number beside it. The whole plate is the link to that entry, 36 px drawn and 44 px to press.
+- On a phone every group of the footer starts closed on every page. Until now the group of the page's own section stood open, written so by the build and, for an address with a query, by nav.js; both are gone.
+- components/bg-sound.css: while the sound's button floats in the corner, the footer keeps room under its last line, so the button rests on nothing.
+- Gates: changelog reads the plate on every page, and that no group of the footer is written open; menu-coverage opens and closes a group in a browser, on addresses with and without a query.
+
 ## The games gate in four parts (2026-12-22)
 
 - games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.
