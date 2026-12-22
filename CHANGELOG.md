@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): medicine read whole in Italian, Polish, and Russian (2026-12-22)
+
+- The medical lists of these three languages, 21,693 entries, were read from end to end, the last of the twelve. 752 entries were respelled or left out, and a fresh reading of 200 in each found 1 error in Italian and none in Polish or Russian (notes/word-list-readings.md).
+- Held out in every language: seven conditions and tests of the genitals or of sex, and three names that demean the people who have the condition. "Leprechaun", "harelip", and "eunuch" join the words no list may hold (HURTFUL).
+
 ## Release (to be numbered): the words of science (2026-12-22)
 
 - Eighteen themes (scripts/wordlists/themes/earthlife.mjs and physical.mjs): six of the earth and twelve of physics, mathematics and the sky. 23,639 English entries, 23,319 of them different, 190 lists in all, by Wikidata's own labels (CC0). Chemical compounds, acids and bases are left out, as the owner decided; a mineral stays.

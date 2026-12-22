@@ -1577,7 +1577,8 @@
   "mycoplasma infection": "Mycoplasma infection",
   "mycoplasma pneumonia": "Mycoplasma pneumonia",
   "toxicodendron dermatitis": "Toxicodendron dermatitis",
-  "femur fibula ulna syndrome": "femur-fibula-ulna syndrome"
+  "femur fibula ulna syndrome": "femur-fibula-ulna syndrome",
+  "Celosomia": "celosomia"
  },
  "medicines": {
   "aciclovir": "acyclovir",
@@ -1657,7 +1658,8 @@
   "Tomayer's test": "Thomayer's test",
   "de Lee maneuver": "DeLee maneuver",
   "chromocytoscopy": "chromocystoscopy",
-  "minimal invasive spine surgery": "minimally invasive spine surgery"
+  "minimal invasive spine surgery": "minimally invasive spine surgery",
+  "intimate examination": "gynecological examination"
  },
  "medical-instruments": {
   "automated insulin delivery systems": "automated insulin delivery system",

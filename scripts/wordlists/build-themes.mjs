@@ -147,7 +147,7 @@ function latinNames() {
    stand in the common names of animals and plants (found December 22, 2026,
    when the Dutch lists were read whole). An entry with one is left out in
    every language. The scientific names are fixed by a code and stay. */
-export const HURTFUL = /kaffer|kafir(?!i)|(?<![\p{L}])caf(?:re|fre)s?(?![\p{L}])|кафрск|hott?entot|hotentot|готтентот|(?<!stej|[cs]e)neger|joo?denvis|judenfisch|jewfish|eskimo|esquimau|esquim[oó](?![\p{L}])|gyps(?:y|ies)|zigeuner|(?<![\p{L}])gitan[oa](?![\p{L}])|(?<![\p{L}])mohren(?!heim)|moriaan|mulat[oa]s?(?![\p{L}])|mulâtre|squaw|harelip|bec-de-lièvre|kannib|mongolo[iï]d|mongolism|монголизм|mental(?:e|er)? retard/iu;
+export const HURTFUL = /leprech?aun|лепр[еи]кон|leporin(?!us)|заячь|zajęcz[ae] warg|eunuch|евнух|eunuc|kaffer|kafir(?!i)|(?<![\p{L}])caf(?:re|fre)s?(?![\p{L}])|кафрск|hott?entot|hotentot|готтентот|(?<!stej|[cs]e)neger|joo?denvis|judenfisch|jewfish|eskimo|esquimau|esquim[oó](?![\p{L}])|gyps(?:y|ies)|zigeuner|(?<![\p{L}])gitan[oa](?![\p{L}])|(?<![\p{L}])mohren(?!heim)|moriaan|mulat[oa]s?(?![\p{L}])|mulâtre|squaw|harelip|bec-de-lièvre|kannib|mongolo[iï]d|mongolism|монголизм|mental(?:e|er)? retard/iu;
 /* One label, cleaned, or the reason it is dropped. */
 export function clean(label, lang, item, theme) {
   if (!label) return { why: "no label" };

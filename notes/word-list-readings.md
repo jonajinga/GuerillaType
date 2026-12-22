@@ -14,9 +14,9 @@ Errors in 200:
 | Spanish | 11 | 8 | 408 mended | 2 | Misspellings in the source, cells filed as anatomy. |
 | German | 14 | 4 | 319 mended | 2 | Capitals on adjectives. |
 | French | 4 | not read again | 571 mended | 1 | Medicines without their accents. |
-| Russian | 1 and 3 | not read again | no | | Single labels. |
-| Italian | 1 | not read again | no | | |
-| Polish | 2 | not read again | no | | |
+| Russian | 1 and 3 | not read again | 283 mended | 0 | Single labels. |
+| Italian | 1 | not read again | 268 mended | 1 | Foreign labels, medicines without their Italian ending. |
+| Polish | 2 | not read again | 201 mended | 0 | The same, and second forms. |
 | Arabic | 7 | 8 | 330 mended | 2 | Medicines spelled out with letters lost, a missing hamza. |
 | Portuguese | 6 | 13 | 399 mended | 1 | A syndrome without its "de", accents, old hyphens. |
 | Dutch | 6 | 16 | 594 mended | 2 | English endings on medicines, English enzyme names, single words. |
@@ -26,6 +26,8 @@ Errors in 200:
 A second reading does not measure the first mending alone: the reader's standard grew stricter between the two (a Portuguese syndrome without its "de" was doubtful the first time and an error the second).
 
 "Mended" counts entries respelled and entries left out. One or two errors in 200, or none, does not mean the list has none: the true rate could still be 2 to 4 in 100.
+
+Italian, Polish, and Russian were read whole later the same day, so every language now has been. What the readers there found unfit for a classroom was looked up at its source and is held out in all of them.
 
 A search by word had said that no entry named self-harm but two. The whole reading found a third, a syndrome known by a character's name. A search finds only what it is told to look for.
 
