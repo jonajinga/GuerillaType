@@ -387,6 +387,7 @@ export class GhostTest {
       adaptive: { onChar: (prev, ch, ok, ms, prev2) => {
         this.model.record(prev, ch, ok, ms, prev2);
         if (typeof ch === "string" && ch.length === 1 && this.presses.length < 20000) this.presses.push({ prev: typeof prev === "string" && prev.length === 1 ? prev : null, ch, ok: !!ok, ms });
+      }, onKey: (ch, ok) => {
         if (ok) playKey(); else playMistake();
         if (this.cycle && this.mods.every) requestAnimationFrame(() => this._cycleStep());
       } },

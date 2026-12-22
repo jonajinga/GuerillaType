@@ -154,6 +154,16 @@ export class WordLine {
     if (!chars.slice(a).every((c, k) => ok(c, a + 1 + k))) return null;
     return { recs: places.map((_, k) => (k < a ? good(chars[k]) : k === a ? { ch: "", ok: false, hole: true } : good(chars[k - 1]))), wrong: 0, over: 0 };
   }
+  /* Do `chars` spell `places` with exactly one letter too many or too few?
+     { at }: which one; or null. */
+  fits(chars, places) {
+    if (Math.abs(chars.length - places.length) !== 1 || Math.min(chars.length, places.length) < 2) return null;
+    const ok = (c, k) => this.same(c, this.arr[places[k]]);
+    let a = 0;
+    while (a < chars.length && a < places.length && ok(chars[a], a)) a++;
+    const rest = chars.length > places.length ? chars.slice(a + 1).every((c, k) => ok(c, a + k)) : chars.slice(a).every((c, k) => ok(c, a + 1 + k));
+    return rest ? { at: a } : null;
+  }
   /* The same, when the first of `list` may be a key struck in place of
      the space (or, `flip`, the space a key struck in place of the first
      of `places`). The closest reading first. */
@@ -181,7 +191,7 @@ export class WordLine {
        space belonged. The rest were right keys after all, but for a slip
        the fit allowed. */
     const judged = Math.max(0, ex.length - 1 - r.fit.wrong);
-    const t = { kind: "joined", at, end: at, ex, judged, over: r.fit.over, free: 0, after: b };
+    const t = { kind: "joined", at, end: at, sub: r.sub, ex, judged, over: r.fit.over, free: 0, after: b };
     this._hold(at, []);
     this._set(at, r.sub ? { ch: ex[0], ok: false } : { ch: "", ok: false, hole: true });
     this.right += judged;
@@ -224,7 +234,7 @@ export class WordLine {
     if (!r) return null;
     const judged = Math.max(0, own.filter((x) => !x.ok).length + ex.length - r.fit.wrong);
     const was = this.typed.slice(s, at);
-    const t = { kind: "parted", after: s, at, end: s - 1, was, ex, judged, places: [t0.at, s - 1], over: (r.sub ? 0 : 1) + r.fit.over, free: 0 };
+    const t = { kind: "parted", sub: r.sub, after: s, at, end: s - 1, was, ex, judged, places: [t0.at, s - 1], over: (r.sub ? 0 : 1) + r.fit.over, free: 0 };
     if (ex.length) this._hold(at, []);
     this._clear(s, at);
     /* The letters were right keys after all, and so is this space. */

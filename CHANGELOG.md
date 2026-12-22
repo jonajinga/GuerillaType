@@ -26,6 +26,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - preferences.gameSounds (on) and gameSoundVolume (0.3). Turning game sounds on ends Mute all sounds, as choosing any sound does.
 - The Sound switch in the menu counts the games' sounds: it reads on when anything will play, turns them off with the rest, and brings back what was on. On with nothing to hear at all still chooses Click, and so does the keyboard page's own key for sound.
 - New gate, game-sounds: every sound of every game is rendered and held to its length and loudness.
+## Release TBA (slips S2): what a run says of its slips, under both rules (2026-12-22)
+
+- Still nothing a visitor sees: no new run lines up yet. What the site makes of a run that does is now right, so S3 can turn it on.
+- Word by word: a word shows the letters held after it, a stray space where it was struck, and what was typed of a word left early; two words run together say so in place of a speed. Kinds of mistake: a space left out is a letter missed, a stray or a second space one too many, and each slip is counted once.
+- Words to practice: a letter too many marks the word it follows, and a word is never marked for keys that were meant for its neighbor. A missed space marks no word.
+- The adaptive model learns a word at a time in such a run, when its space falls (typing-engine.js, _feedWord). One letter too many or too few used to blame every letter after it. Sounds, the ticker and the keyboard still follow every key (`onKey`).
 
 ## Release 664: what a ranked run earns waits for its answer (2026-12-22)
 

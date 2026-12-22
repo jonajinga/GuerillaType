@@ -74,6 +74,10 @@ export function classifySlips(slips, target, { freedom = true, layout = "qwerty"
     }
     shift = null;
     let k;
+    /* A run that lines up at each space knows what some slips were
+       (metrics.js, `how`): a space left out, a stray one, one too many. */
+    if (s.how === "gap") { out.push(K.missed); continue; }
+    if (s.how === "stray" || s.how === "lead") { out.push(K.extra); continue; }
     if (s.hole) k = K.missed;
     else if (e === undefined) k = K.other;
     else if (isCaseOf(c, e)) k = K.case;
