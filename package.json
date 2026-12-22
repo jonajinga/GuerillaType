@@ -170,6 +170,7 @@
     "reading-schedules": "node scripts/check-reading-schedules.mjs",
     "teams": "node scripts/check-teams.mjs",
     "trading-post": "node scripts/check-trading-post.mjs",
+    "wishlist": "node scripts/check-wishlist.mjs",
     "camps": "node scripts/check-camps.mjs",
     "quizzes": "node scripts/check-quizzes.mjs",
     "ladders": "node scripts/check-ladders.mjs",

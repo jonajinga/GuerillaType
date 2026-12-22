@@ -235,6 +235,7 @@ export const PAGES = [
   /* The bridge to another layout, before one is begun. */
   { slug: "lessons-layout", url: "/lessons/layout/", builds: BOTH },
   { slug: "you-cache", url: "/you/items/", builds: BOTH },
+  { slug: "you-wishlist", url: "/you/wishlist/", builds: BOTH },
   /* Your quarters (plans/quarters.md, Q1), in both builds, as a new
      visitor meets it: before a first run, nothing bought. */
   /* Left out while Your room is put away (site.quarters.shown false; December 20, 2026), as Ask the guide's are: its address

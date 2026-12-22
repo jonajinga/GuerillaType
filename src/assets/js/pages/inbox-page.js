@@ -43,7 +43,7 @@ import { sharesLine, verdictLine, replayNote } from "../social/handicap.js";
 import { browserAverage } from "../social/my-average.js";
 import { earnedLine } from "../social/shared-achievements.js";
 import { seriesLine } from "../social/best-of.js";
-import { dispatchText } from "../engine/trading-post.js";
+import { dispatchText, termsText } from "../engine/trading-post.js";
 
 /* Your average for a handicap duel you were asked to (release 58): the
    one the account service recorded from replayed runs, or this
@@ -462,6 +462,9 @@ export function noticeText(n, titles, names) {
       /* The Trading Post: an offer on your listing, a counter to your
          offer, or a trade finished by the other side. */
       return [dispatchText(d.what, from, d.item), sub("Trades", day)];
+    case "wish":
+      /* A thing on your wishlist is listed: which, and what is wanted. */
+      return [`From your wishlist, now listed in Trades: ${termsText({ item: d.item }) || "a thing"}.`, sub(Number(d.coins) > 0 ? `Wants ${Number(d.coins).toLocaleString("en-US")} coins.` : "", day)];
     case "lb_reset": {
       /* Starred boards reset (release 95): one notice for every starred
          board that reset in that hour, named. */
@@ -730,6 +733,8 @@ export function mountInbox() {
       const at = typeof n.trade === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(n.trade) && n.data && n.data.what !== "done"
         ? `#${n.data.what === "counter" ? "out" : "offer"}-${encodeURIComponent(n.trade)}` : "";
       box.append(action("Open", "open", { href: `/you/trades/${at}`, aria: "Open Trades" }));
+    } else if (n.kind === "wish") {
+      box.append(action("See it", "open", { href: `/you/trades/${typeof n.trade === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(n.trade) ? `#listing-${encodeURIComponent(n.trade)}` : ""}`, aria: "See the listing in Trades" }));
     } else if (n.kind === "lb_reset") {
       box.append(action("Open", "open", { href: "/leaderboards/", aria: "Open the leaderboards" }));
     } else if (n.kind === "shared") {

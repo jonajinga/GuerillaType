@@ -198,7 +198,7 @@ const guide = read("src/_includes/partials/guide/country-flags.md");
 const depot = read("src/you-depot.njk");
 chk(guide.includes(NOWHERE) && /in the ISO 3166-1 list/.test(guide), "the guide: every place in the ISO 3166-1 list, and a flag says nothing about where you live");
 chk(/\{% if site\.accounts\.enabled %\} While you wear one, a small flag shows beside your codename[^{]*Turn off Show my flag beside my codename[^{]*\{% endif %\}/.test(guide), "the guide says how to turn the flag beside the codename off, with accounts only");
-chk(read("src/assets/js/panels/depot.js").includes("in the ISO 3166-1 list. A flag says nothing about where you live.") && /\["Country flags", "[^"]*A flag says nothing about where you live/.test(depot), "the Shop's shelf of country flags and its help say it");
+chk(read("src/assets/js/panels/depot.js").includes("in ISO 3166-1. A flag says nothing about where you live.") && /\["Country flags", "[^"]*A flag says nothing about where you live/.test(depot), "the Shop's shelf of country flags and its help say it");
 chk(/\["Country flags", "[^"]*A flag says nothing about where you live/.test(cache), "Your items' help says it");
 chk(/flags: COUNTRIES\.length/.test(read("src/_data/depotArt.js")) && /byName\(\)/.test(read("src/assets/js/panels/depot.js")), "the Shop's country flags are the list's own");
 const priv = read("src/privacy.md");

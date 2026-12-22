@@ -99,7 +99,7 @@ const SHELVES = {
   you: [["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flag"], ["country", "Country flags"], ["look", "Looks"], ["frame", "Frame"], ["bandana", "Bandana"], ["background", "Background"], ["nameplate", "Nameplate"]],
   typing: [["cursor", "Cursor"], ["effect", "Effects"]],
 };
-const COUNTRY_NOTE = "Every country and territory in the ISO 3166-1 list. A flag says nothing about where you live.";
+const COUNTRY_NOTE = "Every country and territory in ISO 3166-1. A flag says nothing about where you live.";
 
 /* The character the cards are drawn on. */
 function wearer() {

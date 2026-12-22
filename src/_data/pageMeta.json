@@ -985,6 +985,10 @@
   "description": "Get paired each week with a typist near your speed, and see their speed and whether they practiced today.",
   "accounts": true
  },
+ "/you/wishlist/": {
+  "title": "Wishlist",
+  "description": "The things from the Shop you would like, in your own order, with what each still takes."
+ },
  "/you/service/": {
   "title": "Service book",
   "description": "See your service points run by run and week by week, the last twelve weeks as a chart, and download them as a CSV file."

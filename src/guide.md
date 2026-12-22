@@ -191,6 +191,7 @@ crumbs:
 {% include "partials/guide/supply-depot.md" %}
 {% guideRest %}
 {% include "partials/guide/selling-back.md" %}
+{% include "partials/guide/the-wishlist.md" %}
 {% include "partials/guide/country-flags.md" %}
 {% include "partials/guide/your-cache.md" %}
 {% include "partials/guide/kits.md" %}

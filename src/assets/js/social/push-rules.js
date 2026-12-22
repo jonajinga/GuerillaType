@@ -97,6 +97,8 @@ export const KIND_GROUP = Object.freeze({
   owner_friend: "replies",
   /* The Trading Post: an offer on your listing, a counter, a trade done. */
   trade: "asks",
+  /* A thing on your wishlist is listed in Trades. */
+  wish: "asks",
   /* The yearly campaign's letter (plans/support.md), put in your own Field
      Post once a year. No push is ever sent for it (support/routes.ts), so
      it is in a group for completeness only, like the welcome. */
@@ -277,6 +279,7 @@ export function lineFor(n, who) {
       if (d.what === "done") return `Your trade with ${by === "Someone" ? "another trader" : by} is done.`;
       return "Something new in Trades.";
     case "play_ask": return `${by} asks you to play ${d.game === "tug" ? "Tug of War" : "Boss raid"} now.`;
+    case "wish": return "A thing on your wishlist is listed in Trades.";
     case "live_duel": return `${by} asks you to race now.`;
     case "daily_race": return "The daily race starts within the hour.";
     case "past_race": {

@@ -336,6 +336,8 @@ const BOTH_BUILDS = ["small-details", "share-page", "race-first-frame", "pd-year
      duels are: with accounts against a stand-in service, and without
      them that nothing of it is built or said. */
   "trading-post",
+  /* The Wishlist: in both builds, with a service to answer in one. */
+  "wishlist",
   /* Country flags (release flags): the flag beside a codename and its
      switch are built only with accounts, the flags on sale in both. */
   "flags",

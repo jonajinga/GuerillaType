@@ -12,6 +12,7 @@ import { ROOM_SHOWN, isQuartersId } from "../../../../src/assets/js/util/quarter
 import { MILESTONE_POINTS, parseServiceId, serviceIdOf, shiftWeek, weekOf } from "../../../../src/assets/js/engine/service.js";
 import { priceOfKey, sellPriceOfKey, isSellableKey } from "../../../../src/assets/js/engine/quarters.js";
 import { milestoneCounted, weekPointsOf } from "../lb/service.js";
+import { tellWishers } from "./wishlist.js";
 import { loadPartnerKeyboards, retiredHeldBy } from "./partner-keyboards.js";
 import { applyGrant, testCoinsOf } from "./test-coins.js";
 import type { Env } from "../env.js";
@@ -987,17 +988,20 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     if (await env.DB.prepare(`SELECT 1 FROM trade_listings WHERE user_id = ? AND item = ? AND closed_at IS NULL`).bind(user.id, item).first()) throw new HttpError(409, "listed", "That item is listed already.");
     /* The cap is counted in the statement that lists, so two asked at
        once cannot both take the last place. */
+    const listingId = randomToken(12);
     let made;
     try {
       made = await env.DB.prepare(`INSERT INTO trade_listings (id, user_id, item, want_item, want_coins, audience, created_at)
         SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7
          WHERE (SELECT COUNT(*) FROM trade_listings l WHERE l.user_id = ?2 AND l.closed_at IS NULL${aside(env, ...LISTING_COLS)}) < ${LISTING_CAP}`)
-        .bind(randomToken(12), user.id, item, "item" in want ? want.item : null, "coins" in want ? want.coins : null, audience, iso(nowMs)).run();
+        .bind(listingId, user.id, item, "item" in want ? want.item : null, "coins" in want ? want.coins : null, audience, iso(nowMs)).run();
     } catch (e) {
       if (/UNIQUE/i.test(String((e as Error)?.message ?? e))) throw new HttpError(409, "listed", "That item is listed already.");
       throw e;
     }
-    if (!made.meta.changes) throw new HttpError(409, "cap", `You have ${LISTING_CAP} listings open, the most at once. Withdraw one to list another.`);
+    if (!made.meta.changes) throw new HttpError(409, "cap", `You have ${LISTING_CAP} listings open, the most at once. Take one down to list another.`);
+    /* Those who wish for it hear of it, after the answer (social/wishlist.ts). */
+    ctx.waitUntil(tellWishers(env, listingId).catch((e) => console.error("[guerillatype-api] could not tell those who wish for a listing", e)));
     return json(await view(env, user.id, nowMs), request, env);
   });
 }

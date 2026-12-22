@@ -36,6 +36,7 @@ import { boardNow, useBoard, boardArrived } from "../social/my-keyboard.js";
 import { mySellable } from "../social/my-outfit.js";
 import { tradable } from "../engine/trading-post.js";
 import { listedHere } from "../social/purse-kept.js";
+import { wishButton } from "../social/wishlist-kept.js";
 import { sheetCore } from "../social/item-sheet.js";
 import { buyRows } from "../social/ledger.js";
 import { writePreference } from "../util/pref-write.js";
@@ -170,6 +171,7 @@ export function openKeyboard(e, ctx, said = "") {
       if (previewLabel(e.id)) spec.buttons.push({ label: previewLabel(e.id), act: "preview" });
     }
   }
+  if (!e.mine) { const w = wishButton(e.id); if (w) spec.buttons.push(w); }
   if (it && it.partner) spec.about.push(buildNoteOf(e.id));
   let busy = false;
   spec.onAct = async (act) => {

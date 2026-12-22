@@ -32,6 +32,7 @@ import { parsePicture } from "../og/picture.js";
 import { itemArtSvg } from "../og/outfit.js";
 import { hasPortrait, portraitSvg, portraitMark, fillPortraits } from "../util/shop-portrait.js";
 import { fold, openTradingPost } from "../social/trade-sync.js";
+import { myWishes, wishButton } from "../social/wishlist-kept.js";
 import { sheetCore, whereOfGear, tryButton } from "../social/item-sheet.js";
 import { buyRows } from "../social/ledger.js";
 import { THINGS, FRAMES, PREFIX } from "../engine/quarters.js";
@@ -206,9 +207,11 @@ function start(root, opts, scope) {
 
     /* What asks for something of yours that can go now. */
     const mine = new Set(readyItems().map((h) => h.id));
-    const you = all.filter((l) => l.want && l.want.item && mine.has(l.want.item) && !l.offered && !heldAll().some((h) => h.id === l.item)).slice(0, 5);
+    /* A listing of a thing on your wishlist comes first, then those that ask for something you have. */
+    const wish = new Set(myWishes()), wished = (l) => wish.has(l.item);
+    const you = all.filter((l) => (wished(l) || (l.want && l.want.item && mine.has(l.want.item))) && !l.offered && !heldAll().some((h) => h.id === l.item)).sort((a, b) => wished(b) - wished(a)).slice(0, 5);
     const forYou = q("[data-trading-for-you]");
-    forYou.replaceChildren(...you.map((l) => row({ id: `for-${l.id}`, attr: ["data-listing", l.id], item: l.item, title: nameOf(l.item), lines: [htmlEscape(wantText(l.want, true)), `${gradeText(l.item)}. ${shopText(l.item)}`] })));
+    forYou.replaceChildren(...you.map((l) => row({ id: `for-${l.id}`, attr: ["data-listing", l.id], item: l.item, title: nameOf(l.item), lines: [htmlEscape(wantText(l.want, !!(l.want && l.want.item && mine.has(l.want.item)))), `${gradeText(l.item)}. ${shopText(l.item)}`] })));
     fillQ(forYou);
     $("#trading-for-you").hidden = !you.length;
 
@@ -449,7 +452,7 @@ function start(root, opts, scope) {
     const buttons = formOpen ? []
       : own ? [{ label: "Change the price", act: "price", icon: "pencil" }, { label: "Take it down", act: "withdraw" }]
       : has || l.offered ? tries(l.item)
-      : [...(cannot ? [] : [{ label: "Trade", act: "take" }]), { label: "Make an offer", act: "offer" }, ...tries(l.item)];
+      : [...(cannot ? [] : [{ label: "Trade", act: "take" }]), { label: "Make an offer", act: "offer" }, ...tries(l.item), ...[wishButton(l.item)].filter(Boolean)];
     const over = l.want.coins > coinCap(l.item);
     const line = own ? (over ? `Shown only to you. ${capLine(l.item)}` : "")
       : l.offered ? "Your offer is waiting for an answer."

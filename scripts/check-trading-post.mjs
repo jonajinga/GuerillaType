@@ -460,7 +460,7 @@ if (B && built && API) {
     if (width === 390 && theme === "light") {
       const sh = await sheetNow();
       chk(sh.name === "Field cap" && sh.meta === "" && !sh.price && sh.ledger === `Wants:40|You have:${state.coins.toLocaleString("en-US")}|Left after:${(state.coins - 40).toLocaleString("en-US")}` && sh.coin && sh.info && sh.about[0] === "Standard. Goes on your head." && sh.about[1] === "Shop price 50. Sells back for 25." && sh.by === "BrassKestrel482" && (await p.getAttribute("[data-item-by] a", "href")) === "/u/BrassKestrel482", "a listing opens the one sheet: the item, a ledger of what is wanted, your coins and what is left after, the way to the trader's page, and behind the i its grade, where it goes, the Shop price and what it sells back for", JSON.stringify(sh));
-      chk(JSON.stringify(sh.buttons) === '["Trade","Make an offer","Try on"]' && sh.line === "This cannot be undone.", "Trade, Make an offer and Try on, and that a trade cannot be undone", JSON.stringify(sh));
+      chk(JSON.stringify(sh.buttons) === '["Trade","Make an offer","Try on","Add to wishlist"]' && sh.line === "This cannot be undone.", "Trade, Make an offer, Try on and Add to wishlist, and that a trade cannot be undone", JSON.stringify(sh));
     }
     const sheetSmall = (await layout(p)).small;
     chk(!sheetSmall.length, `${tag}: the sheet's buttons are 44 px or more`, JSON.stringify(sheetSmall));

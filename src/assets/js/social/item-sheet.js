@@ -35,9 +35,10 @@
    ({ name, href }: whose it is), lead (a word before the price), price
    (coins), priceText (words instead of coins),
    state, line, about [lines behind the i], buttons [{ label, act, href,
-   icon, on }], ledger (its rows over the buttons, social/ledger.js
-   buyRows), rows [{ label, href }] (places to go, on a sheet that is
-   only read), extra (an element the page keeps its form in), focus (a
+   icon, on, wish }], wish (the thing's id, when no button carries it),
+   ledger (its rows over the buttons, social/ledger.js buyRows), rows
+   [{ label, href }] (places to go, on a sheet that is only read),
+   extra (an element the page keeps its form in), focus (a
    selector inside the sheet), onAct(act), onClose() }. */
 
 import { previewLabel, playPreview, stopPreview, SOUND_OFF } from "./try-preview.js";
@@ -46,6 +47,7 @@ import { itemById, priceOf, forSale, owns, ownedIds, tryOn, depotOf, purchasesOf
 import { tradable } from "../engine/trading-post.js";
 import { myWorn, myKits, mySellable, setWorn, toggleItem } from "./my-outfit.js";
 import { listedHere } from "./purse-kept.js";
+import { toggleWish, wishButton } from "./wishlist-kept.js";
 import { flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
 import { buyRows, ledgerHtml } from "./ledger.js";
@@ -61,7 +63,7 @@ const ICONS = {
   take: "arrow-left-right", offer: "hand-coins", accept: "check", counter: "hand-coins", decline: "x", withdraw: "undo-2",
 };
 const PLACES = [["/you/trades/", "store"], ["/you/missions/", "target"], ["/you/shop/", "shopping-bag"], ["/you/items/", "package"], ["/you/room/", "house"], ["/stats/", "trophy"], ["/keyboard/", "keyboard"], ["/settings/sound/", "volume-2"]];
-const iconOf = (b) => b.icon || ICONS[b.act] || (PLACES.find(([h]) => (b.href || "").startsWith(h)) || [])[1] || "chevron-right";
+const iconOf = (b) => b.icon || (b.act === "wish" ? "heart" : "") || ICONS[b.act] || (PLACES.find(([h]) => (b.href || "").startsWith(h)) || [])[1] || "chevron-right";
 const lower = (s) => s.replace(/^./, (c) => c.toLowerCase());
 const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
 const list = (names) => (names.length > 2 ? `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}` : names.join(" and "));
@@ -146,6 +148,19 @@ export function sheetCore() {
     pic.classList.toggle("item-sheet__pic--got", /^Bought/.test(s.state || ""));
   }
 
+  /* Behind the i, with accounts: how many people wish for a thing, once
+     three do. */
+  async function tellCount(s) {
+    const id = s.wish || (s.buttons || []).map((x) => x.wish).find(Boolean);
+    if (!id || !document.querySelector('meta[name="gt-api"]')) return;
+    const c = (await (await import("../net/wishlist-api.js")).wishCounts())[id];
+    if (!c || spec !== s) return;
+    const p = document.createElement("p");
+    p.textContent = `${n(c)} people wish for this.`;
+    about.append(p);
+    info.hidden = false;
+  }
+
   /* Fill the sheet from a spec and open it, or change what it shows. */
   function show(next) {
     spec = next;
@@ -179,6 +194,7 @@ export function sheetCore() {
     const to = spec.rows || [];
     rows.innerHTML = to.map((r) => `<li><a class="glist__row" href="${htmlEscape(r.href)}"><span class="glist__label">${htmlEscape(r.label)}</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a></li>`).join("");
     rows.hidden = !to.length;
+    tellCount(spec);
     drawPic(spec);
     if (!dlg.open) {
       const a = document.activeElement;
@@ -227,6 +243,15 @@ export function sheetCore() {
     const b = e.target.closest("[data-act]");
     if (!b || !spec) return;
     const act = b.dataset.act;
+    /* On the wishlist, or off it, from any thing's sheet. */
+    if (act === "wish") {
+      const at = spec.buttons.findIndex((x) => x.act === "wish"), id = at < 0 ? "" : spec.buttons[at].wish, r = toggleWish(id);
+      if (!r.ok) { text(lineEl, r.text); return; }
+      spec.buttons[at] = wishButton(id);
+      b.setAttribute("aria-pressed", String(r.on));
+      b.querySelector("span").textContent = spec.buttons[at].label;
+      return;
+    }
     if (act === "close" || act === "done") { close(); return; }
     if (spec.onAct) await spec.onAct(act, b);
   });
@@ -286,12 +311,14 @@ export function mountItemSheet(o) {
       if (bal < price && o.comingNow && o.comingNow()) over.line = o.comingNow();
       buttons.unshift(bal < price ? { label: "Earn coins", act: "missions" } : { label: "Buy", act: "buy" });
     }
+    const w = wishButton(id);
+    if (w) buttons.push(w);
     if (!buttons.length) buttons.push({ label: "Close", act: "close" });
     if (trying) about.push(stage && !kept ? "Only a preview. Keep it on to try more things with it." : "Only a preview: your picture is as it was until you choose to wear it.");
     core.show(base(it, {
       ...over, about, buttons,
       ring: trying, pic: trying ? () => o.picture(r.worn, { size: 200, seed: "is" }) : alone(it),
-      focus: trying && stage ? "[data-item-buttons] .btn:last-child" : ready || trying ? "[data-act=buy]" : "",
+      focus: trying && stage ? "[data-act=keepon], [data-act=unkeep]" : ready || trying ? "[data-act=buy]" : "",
     }));
   }
 

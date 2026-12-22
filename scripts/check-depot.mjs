@@ -653,7 +653,7 @@ if (B && built) {
     await p.click('[data-see-k="keyboard-form-60"]');
     await p.waitForSelector("#item-sheet[open]"); await settle();
     const k0 = await sheet();
-    chk(k0.box && /^Price:[\d,]+\|You have:[\d,]+\|Left after:[\d,]+$/.test(k0.ledger.join("|")) && k0.buttons.join() === "Buy", "on a computer the sheet is a box in the middle; a keyboard says the coins before and after", JSON.stringify(k0));
+    chk(k0.box && /^Price:[\d,]+\|You have:[\d,]+\|Left after:[\d,]+$/.test(k0.ledger.join("|")) && k0.buttons.join() === "Buy,Add to wishlist", "on a computer the sheet is a box in the middle; a keyboard says the coins before and after", JSON.stringify(k0));
     await p.click("#item-sheet [data-act='buy']"); await p.waitForTimeout(400);
     const k1 = await sheet();
     chk(k1.state === "Bought" && /^You have [\d,]+$/.test(k1.price) && JSON.stringify(k1.buttons) === '["Use it","Done"]' && !k1.under, "a whole keyboard bought offers Use it", JSON.stringify(k1));
@@ -710,7 +710,7 @@ if (B && built) {
     /* What each other kind does. */
     const play = async (id, label, seen) => {
       await press(id);
-      const b = await p.$eval("#item-sheet [data-item-buttons] .btn:last-child", (e) => e.textContent.trim());
+      const b = await p.$eval("#item-sheet [data-item-buttons] [data-act='preview']", (e) => e.textContent.trim());
       await p.click("#item-sheet [data-act='preview']").catch(() => {});
       const ok = seen ? await p.waitForSelector(`#item-sheet ${seen}`, { timeout: 6000 }).then(() => true, () => false) : true;
       await p.waitForTimeout(600);
@@ -1059,11 +1059,11 @@ if (B && built) {
         });
         const num = (s) => (s.match(/\d[\d,]*/g) || []).map((x) => Number(x.replace(/,/g, "")));
         const t0 = await sheetOf();
-        chk(t0.name !== "" && /^(Standard|Rare|Unique|Revolutionary)/.test(t0.meta) && !t0.price && t0.coin && t0.said && /^Price:[\d,]+\|You have:[\d,]+\|Left after:[\d,]+$/.test(t0.ledger.join("|")) && t0.info && t0.about[0] === "Frames your picture." && t0.state === "" && !t0.ring && t0.pic && t0.line === "" && num(t0.ledger[1])[0] === want.balance && want.balance - num(t0.ledger[0])[0] === num(t0.ledger[2])[0] && JSON.stringify(t0.buttons) === '["Buy","Try on"]' && t0.layers === 1, "a card opens the one sheet: the thing large, its name, its grade in words, a ledger of its price, the coins you have and what is left after, Buy and Try on, and where it goes behind the i", JSON.stringify(t0));
+        chk(t0.name !== "" && /^(Standard|Rare|Unique|Revolutionary)/.test(t0.meta) && !t0.price && t0.coin && t0.said && /^Price:[\d,]+\|You have:[\d,]+\|Left after:[\d,]+$/.test(t0.ledger.join("|")) && t0.info && t0.about[0] === "Frames your picture." && t0.state === "" && !t0.ring && t0.pic && t0.line === "" && num(t0.ledger[1])[0] === want.balance && want.balance - num(t0.ledger[0])[0] === num(t0.ledger[2])[0] && JSON.stringify(t0.buttons) === '["Buy","Try on","Add to wishlist"]' && t0.layers === 1, "a card opens the one sheet: the thing large, its name, its grade in words, a ledger of its price, the coins you have and what is left after, Buy and Try on, and where it goes behind the i", JSON.stringify(t0));
         await p.click("#item-sheet [data-act='try']");
         await p.waitForTimeout(300);
         const t1 = await sheetOf();
-        chk(t1.state === "Trying on" && t1.ring && t1.about.includes("In place of your rope frame.") && t1.ledger.join() === t0.ledger.join() && /Only a preview/.test(t1.about.join(" ")) && JSON.stringify(t1.buttons) === '["Buy","Keep it on"]', "Try on puts it on you inside the dashed ring, keeps the ledger, says behind the i what it replaces, and offers Buy and Keep it on", JSON.stringify(t1));
+        chk(t1.state === "Trying on" && t1.ring && t1.about.includes("In place of your rope frame.") && t1.ledger.join() === t0.ledger.join() && /Only a preview/.test(t1.about.join(" ")) && JSON.stringify(t1.buttons) === '["Buy","Keep it on","Add to wishlist"]', "Try on puts it on you inside the dashed ring, keeps the ledger, says behind the i what it replaces, and offers Buy and Keep it on", JSON.stringify(t1));
         await p.keyboard.press("Escape");
         await p.waitForTimeout(200);
         const after = await p.evaluate(async () => ({ worn: (await import("/assets/js/social/my-outfit.js")).myWorn(), focus: document.activeElement && document.activeElement.dataset.try }));
@@ -1273,7 +1273,7 @@ if (B && built) {
     const held = await p.evaluate(() => { const see = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }; return { bar: see(document.querySelector("[data-cache-bar-pic]")), stage: see(document.querySelector("[data-cache-preview]")), words: document.querySelector(".cache-bar__text").innerText.replace(/\s+/g, " ").trim(), sy: scrollY }; });
     chk(held.sy > 0 && (width === 1440 ? held.stage && !held.bar : held.bar && !held.stage && held.words === "Wearing 4 Gear 2 of 4"), width === 1440 ? "scrolled to the end, the picture is still in view" : "scrolled to the end, the slim bar holds the picture and how much it wears", JSON.stringify(held));
     await p.evaluate(() => scrollTo(0, 0));
-    chk(JSON.stringify(g1.foot) === JSON.stringify(API ? ["Shop /you/shop/ true", "Trades /you/trades/ true"] : ["Shop /you/shop/ true"]), "the foot leads to the Shop, and with accounts to Trades, each with a chevron right", JSON.stringify(g1.foot));
+    chk(JSON.stringify(g1.foot) === JSON.stringify(["Wishlist /you/wishlist/ true", "Shop /you/shop/ true", ...(API ? ["Trades /you/trades/ true"] : [])]), "the foot leads to the Wishlist and the Shop, and with accounts to Trades, each with a chevron right", JSON.stringify(g1.foot));
     await shot(p, `cache-${width}-${theme}-${who}`);
     if (theme === "light" && width === 390) {
       /* The same picture everywhere, at once (December 22, 2026): the header's small one and the page's large one wear the same things, here and in another tab, after Wear, a sale and a trade, and the header's first paint has them with no script but its own. */

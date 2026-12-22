@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (wishlist): the wishlist (2026-12-22)
+
+- The owner: "build a wishlist feature where people can add things to a their wishlist, could be made public as well", approved as redrawn. Add to wishlist on any thing's card in the Shop and Trades; a page at /you/wishlist/ in the person's own order, with the price and the coins still to go; a section on the public page, on to begin with, with a switch; one notice for each thing when one is listed in Trades; and, behind the i, how many people wish for a thing, from three up. Nothing earned and nothing of the room can be on it, and a thing leaves it when it is owned.
+- The list is a preference, so it syncs as a setting does; signed in, the browser sends it to the account service whole (PUT /wishlist). Migration 0118 must run before the Worker. Listings of things on the wishlist come first in For you, in Trades.
+
 ## Release TBA (one-card): the one card (2026-12-22)
 
 - The owner's answer to the drawings of gifts: "We need less explanatory text on these types of cards, use i modals when necessary", and plain underlined text made into buttons. The one sheet for every thing now holds the name, the picture, the grade, the price with the coins left after or still to go, one short line before a press that cannot be undone, and its buttons, two to a row, each with a Lucide icon. Where a thing goes, how it came, and the Shop's price are behind an i beside Close, in the same sheet.

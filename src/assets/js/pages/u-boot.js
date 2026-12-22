@@ -214,6 +214,7 @@ function paint(data) {
   /* Your room is put away while site.quarters.shown is false (December 20,
      2026): the room is not drawn and its script never loads. */
   if (quartersShown()) parts.push(paintQuarters(s, data, sh).catch(() => { $("u-trophies").hidden = true; $("u-quarters-h").closest("section").hidden = true; }));
+  if (Array.isArray(data.wishlist) && data.wishlist.length) parts.push(import("../social/public-wishlist.js").then((m) => m.paintWishlist(data)).catch(() => { $("u-wishlist").hidden = true; }));
   Promise.all(parts).then(() => settle(data, since, Object.values(sh).every((v) => v !== false)));
 }
 
