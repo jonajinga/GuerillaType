@@ -299,6 +299,18 @@ if (ONLY.has("C")) {
     (s) => once("a menu's own link", s, { go: async (p) => { await p.click("#section-button-practice"); await p.click('#section-panel-practice a[href="/practice/?mode=words&words=50"]'); }, late: lateScripts, pages: 0, mode: "words", wait: 1800 }),
     (s) => once("mental math, in the bar", s, { go: bar("math"), late: (p) => (p === "/practice/" ? 500 : 0), pages: 1, mode: "math", wait: 1800 }),
     (s) => once("mental math, on a phone", s, { device: PHONE, go: sheet("math"), late: (p) => (p === "/practice/" ? 500 : 0), pages: 1, mode: "math", wait: 1800 }),
+    async (s) => {
+      /* The moment the sheet closes, before the history has settled and the
+         page is asked for: a key pressed then met the old test. */
+      const o = await open(s, { device: PHONE });
+      s.late = (p) => (p === "/practice/" ? 1500 : 0);
+      await o.p.evaluate(() => { document.getElementById("tt-mode-sheet").addEventListener("close", () => { console.debug("SWITCH " + JSON.stringify({ t: 0, k: "shut", see: getComputedStyle(document.getElementById("tt-text")).visibility, takes: window.__tt._ignoreUntil !== 0 && !!window.__tt._ignoreUntil })); }); });
+      await sheet("math")(o.p);
+      await sleep(600);
+      const shut = o.log.find((x) => x.k === "shut");
+      chk(shut && shut.see === "hidden" && shut.takes, "mental math, on a phone: the old test takes no key from the moment the sheet closes", JSON.stringify(shut));
+      await o.ctx.close();
+    },
     (s) => once("the random mode", s, { go: (p) => p.evaluate(() => { window.ttRandomMode(); }), late: (p) => (p === "/practice/" ? 400 : 0), pages: 1, wait: 2200 }),
     (s) => once("Custom in a menu, 45 seconds", s, { go: link("/practice/?mode=time&custom=duration&length=45"), late: lateScripts, pages: 1, mode: "time", url: /duration=45/, keys: 24, wait: 1800 }),
     (s) => once("Custom in a menu, 40 words", s, { go: link("/practice/?mode=words&custom=words&length=40"), pages: 1, mode: "words", url: /words=40/, keys: 24, wait: 1500 }),
