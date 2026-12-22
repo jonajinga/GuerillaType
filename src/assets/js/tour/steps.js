@@ -92,7 +92,7 @@ export const STEPS = Object.freeze([
     path: "/games/",
     targets: [".game-item"],
     title: "Games",
-    text: "Press a game to open it and choose its mode. Your personal best shows on its tile.",
+    text: "Each game is a list of its modes. Press a mode to play it; your personal best shows beside it.",
     guide: "/guide/games/",
   },
   {
