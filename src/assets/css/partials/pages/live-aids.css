@@ -12,7 +12,14 @@
 .live-kb[hidden]{display:none}
 /* Shown by a lesson that teaches the keys, not by the setting: small
    enough on a computer that the hands under it are in view too. */
-@media (min-width:768px){.live-kb[data-lesson]{max-width:560px;padding:var(--space-3)}}
+@media (min-width:768px){
+  .live-kb[data-lesson]{max-width:600px;padding:var(--space-3);margin-top:var(--space-3)}
+  .live-kb[data-lesson] .live-kb__lbl,.live-kb[data-lesson] [data-key="_space"] .live-kb__lbl--mod{font-size:26px}
+}
+/* The hands beside it light the finger, in its key's color, so the names
+   of the fingers over the keys and the line under them would only repeat it. */
+.live-kb[data-lesson] .live-kb__legend,.live-kb[data-lesson] .live-kb__finger{display:none}
+.live-kb[data-lesson] + .hands{margin-top:var(--space-2)}
 /* --kb-scale: Settings > Visual aids > Keyboard size, a fraction of the
    full width (live-keyboard.js setKeyboardSize; the inline script in
    typing-shell.njk sets it before the first paint, so the keyboard's
