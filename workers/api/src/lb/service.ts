@@ -109,6 +109,21 @@ export async function recordService(env: Env, userId: string, body: unknown, now
   return { points: b.points, week, why: b.why };
 }
 
+/* Move the account's clock to `atMs`: time before it is counted already
+   or not at all, so a post for it is an overlap. Never back, and never
+   an error: what called it has its own answer to give. */
+export async function passService(env: Env, userId: string, atMs: number): Promise<void> {
+  try {
+    await ensureService(env);
+    await env.DB.prepare(
+      `INSERT INTO service_clock (user_id, until) SELECT ?1, ?2 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?1)
+       ON CONFLICT (user_id) DO UPDATE SET until = MAX(service_clock.until, excluded.until)`,
+    ).bind(userId, atMs).run();
+  } catch (e) {
+    console.error("[guerillatype-api] moving the service clock failed", e);
+  }
+}
+
 /* POST /service/run */
 export async function postRun(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
