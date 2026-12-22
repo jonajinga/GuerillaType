@@ -1,7 +1,7 @@
 ---
-release: 640
+release: 642
 date: 2026-12-22
-order: 672
+order: 674
 title: "What to try next, after every game"
 labels: [games]
 ---

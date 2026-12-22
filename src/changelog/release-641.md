@@ -1,7 +1,7 @@
 ---
-release: 639
+release: 641
 date: 2026-12-22
-order: 671
+order: 673
 title: "What a key does, before you press Start"
 labels: [games]
 ---
