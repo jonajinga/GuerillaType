@@ -169,7 +169,8 @@ console.log("\n## D2. The classes that made an entry wrong (two hundred of each 
     if (slug[0] === "_") continue;
     if (slug === "*") {
       const all = new Set(catalog.filter((c) => c.lang === lang).flatMap((c) => JSON.parse(files[`src/data/words/${c.id}.json`])));
-      for (const [was, right] of Object.entries(list)) if (all.has(was) || (right && !all.has(right))) idle.push(`${lang}: ${was}`);
+      /* A right form may have gone with a list too short to keep. */
+      for (const was of Object.keys(list)) if (all.has(was)) idle.push(`${lang}: ${was}`);
       continue;
     }
     const words = new Set((catalog.some((c) => c.id === `${lang}-${slug}`) ? JSON.parse(files[`src/data/words/${lang}-${slug}.json`]) : []));

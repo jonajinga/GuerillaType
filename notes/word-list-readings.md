@@ -29,6 +29,25 @@ A second reading does not measure the first mending alone: the reader's standard
 
 A search by word had said that no entry named self-harm but two. The whole reading found a third, a syndrome known by a character's name. A search finds only what it is told to look for.
 
+## Living things, December 22, 2026
+
+Errors in 200, reading after reading:
+
+| Language | Readings | How it was mended | What was wrong |
+|---|---|---|---|
+| English | 5, 7, 6, 6, 5, 0 | Every word used once, and every uncommon one used more often, was read in its place: 1,358 entries. Then two-word places and lost hyphens were searched for. | Place names in small letters, misspellings in the source databases, foreign words. |
+| Spanish | 7, 7, 5, 6, 1 | Read whole: 541 entries. | Stray capitals, missing accents, whole binomials among the dinosaurs. |
+| Indonesian | 50, 7, 0 | Read whole: 573 entries. | People and places in small letters, English names. |
+| Turkish | 20, 9, 1 | Read whole: 340 entries. | The same. |
+| Arabic | 12, 10, 7, 4 | A search for Latin names spelled in Arabic letters, and for endings: 307 entries. | Those two. |
+| Dutch | 14, 6, 3, 5, 6, 3 | By cause: adjectives of place keep their capital. | Capitals, and compounds in two words. |
+| French | 3, 4, 5, 4 | By cause: a bird's second word is small. | Capitals, prepared foods among the vegetables. |
+| German | 5, 2 | By cause: compounds take their hyphen. | Compounds in two words. |
+| Italian | 6, 7 | Read whole: 291 entries, and 273 dinosaurs cut to their genus. | Page titles left as they came: Latin, French, capitals. |
+| Russian, Portuguese, Polish | 4, 3, 0 | By cause. | Single labels. |
+
+"Herbs and spices" holds named blends, since its page calls them seasonings; salts are out, and so is a language whose list then fell under 100 entries.
+
 ## What a reading is for
 
 A sample measures a list; it does not mend one. Where a sample finds more than 5 errors in 200, a reader goes through the whole list, writes what is wrong and how it should be, and the file goes in `scripts/wordlists/mend/<language>.json`. Then someone else reads 200 fresh entries. A mend that no longer meets its entry fails `npm run wordlist-themes`, so the file cannot go stale when a snapshot is read again.
