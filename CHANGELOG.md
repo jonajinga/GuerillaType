@@ -319,6 +319,7 @@ The owner's choice of December 22, 2026, of two drawings.
 - Show what I wear, in Your items, starts on (preferences.showWorn). The privacy page and the guide say what is sent, to whom, and how to stop it.
 - Weight: only the drawings worn are loaded, and the header keeps its finished drawing, so it loads none on most pages. A long list measures its discs together and draws four at a time (person.js): fifty dressed pictures on a phone slowed four times hold the page 173 ms at the longest, and scroll at 60 frames a second.
 - The share card draws the picture dressed, but for a country flag, which is a file of its own. Link previews show no person's picture, and did not before.
+- The room around You's picture stays while a kept picture is drawn again (social/person.js, clearRoom). It was given up for a moment, so the head moved 43 px and back on every visit after the first. The ribbons gate found it.
 
 ## Release 656: gear and coins reach the account by themselves (2026-12-22)
 
