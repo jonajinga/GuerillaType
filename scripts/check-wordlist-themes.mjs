@@ -36,7 +36,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
 const { build, itemsHash, loadSnapshot, floorOf, entries } = await import("./wordlists/build-themes.mjs");
-const { THEMES, SYMBOLS } = await import("./wordlists/themes.mjs");
+const { THEMES, SYMBOLS, LANGS: THEME_LANGS, LANG_NAMES } = await import("./wordlists/themes.mjs");
 const { ALL_LISTS } = await import("../lib/wordlist-registry.js");
 const { isBlocked } = await import("../src/assets/js/engine/wordfilter.js");
 const { BLOCKED_BY_LANG } = await import("../src/assets/js/engine/wordfilter-langs.js");
@@ -90,6 +90,16 @@ const byId = new Map(ALL_LISTS.map((l) => [l.id, l]));
     if (!LANGS[c.id]) bad.push(`${c.id} has no link-preview label`);
     else if (LANGS[c.id].length > 22) bad.push(`${c.id}'s preview label is over 22 characters`);
   }
+  /* The page title is "<name> word list | GuerillaType", and page-meta
+     holds every title to 60 characters. Check each theme in each of its
+     languages, shipped or not, so a list that later passes its floor
+     cannot bring a long title with it. */
+  const longTitles = [];
+  for (const t of [...THEMES, SYMBOLS]) for (const lang of (t === SYMBOLS ? ["en"] : THEME_LANGS)) {
+    const title = `${lang === "en" ? t.name : `${t.name} in ${LANG_NAMES[lang]}`} word list | GuerillaType`;
+    if (title.length > 60) longTitles.push(`${lang}-${t.slug || t.id} (${title.length}) ${title}`);
+  }
+  chk(longTitles.length === 0, "every themed list's page title, in every language, is 60 characters or fewer", few(longTitles));
   chk(bad.length === 0, `all ${catalog.length} themed lists are registered from Wikidata under CC0 1.0, as plain arrays, in their language's group, each with a preview label`, few(bad));
   const stray = ALL_LISTS.filter((l) => l.source && l.source.type === "wikidata" && !catalog.some((c) => c.id === l.id)).map((l) => l.id);
   chk(stray.length === 0, "and nothing else claims a Wikidata source", few(stray));
