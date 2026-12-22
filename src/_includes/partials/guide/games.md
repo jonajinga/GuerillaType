@@ -30,9 +30,11 @@ Each mode under a game is a link that opens the game in that mode, and shows **B
 1. Open a game and choose its mode.
 2. Press **Start**. A countdown of 3, 2, 1 runs, and then the round begins.
 3. Type. The bar above the round shows your score, your lives or time, and your **Best**.
-4. When the round ends, the last screen shows your score, your accuracy, and your speed, with a few numbers of the round. Press **Play again** for another round, **Change mode** to choose another, or **All games**. The last screen ignores your keys for a moment, so a key you were still typing cannot start a new round.
+4. When the round ends, the last screen shows your score, your accuracy, and your speed, with a few numbers of the round. Press **Play again** for another round, **Change mode** to choose another, or **All games**. Under the buttons is one thing to try next, and a small chart of your speed from start to end, with a dot where you lost a life, a heart, or a city. The last screen ignores your keys for a moment, so a key you were still typing cannot start a new round.
 
 A round pauses when you press <kbd>Escape</kbd> or the Pause button, when you leave the page, and when you close a phone's keyboard. The pause menu has **Resume**, which counts down from 3, **Restart**, and **End round**. <kbd>Tab</kbd>, then <kbd>Enter</kbd>, starts the round again. While a round is up the page cannot scroll or be pinched, so nothing moves under you.
+
+{% if site.gameSounds %}The games make sounds of their own: a hit, a word destroyed, a life lost, a win. They start on, at a low volume, and begin with the first key you type in a round. The speaker button on the start screen, and **Game sounds** in the pause menu, turn them off and on. [Game volume](/settings/sound/#pref-gameSoundVolume) sets how loud they are.{% endif %}
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}

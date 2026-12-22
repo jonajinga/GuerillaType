@@ -17,12 +17,58 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release TBA (long-facts-earth): fifty long facts on the Earth (2026-12-22)
+## Release 647: fifty long facts on the Earth (2026-12-22)
 
 - The batch earth-1, signed off by the owner on December 22, 2026 (notes/long-facts/earth-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/earth-1.js behind a board of its own, fact-earth-1. No migration.
 - The rated batches are one list, engine/ranked-facts/batches.js, which the boards, the picker, the hub and Ranked runs read; all.js loads them for the account service and the checks. check-rating, section F, runs once for each batch and pins each. A batch is 50 facts.
 - Ranked runs, Another run: the switch for punctuation and numbers, and the length under Songs, were marked hidden and drawn all the same, since a row's own display won. check-leaderboards, H2, holds it.
 
+## Release 646: the start, and where the race was won (2026-12-22)
+
+- Migration 0115: `live_race_runs.start_ms`, from Go to the arrival of a racer's first position by the room's clock. The room already kept that arrival, so no message changes. It is shown to a tenth and decides nothing.
+- Start is a column from 768 px and a figure in Your run. It comes with the kept race a moment after the result, never in the room's own message, which an older page would refuse whole.
+- `engine/race-story.js` wonAt and `live/won-line.js`: one line on who led and from which word, with Play from there or Watch the finish. Left out for a tie, a recording, or a racer with no line; with somebody who did not finish it speaks only of those who did.
+- The privacy page says the start is kept.
+
+## Release 645: a race's results page (2026-12-22)
+
+- One page for a race just ended and for a past one (`pages/live-run.js`): the verdict and the gap, the list with named columns from 768 px, one row of buttons, the chart with Your run beside it, then Mistakes and Keyboard, closed. `live/race-results.js` draws your own run from its log and `live/race-more.js` the More sheet; both load at a finish or a past race, never with the typing page.
+- The replay opens in place, in the page, with no heading or list of its own; its standings stay for a screen reader. It no longer replaces the finish.
+- A racer who did not finish shows how many words they had typed, from the positions the page drew. The room's message is unchanged, so a page open from before the release still reads its result.
+- The chart says less: its cross is explained behind the i and nowhere else, and Show as a table is an icon beside the i, so the line under the chart is gone.
+- Calm: the finish and the replay state are the same page now, and their ceilings rise with the chart and the three rows under it. The figures are in the commit.
+
+## Release 644: the race, word by word (2026-12-22)
+
+- `engine/race-story.js` turns the kept logs into each racer's time and speed at each word, their mistakes, the gaps and each change of the lead; `viz/race-chart.js` draws them by hand as SVG, 18 KB, loaded only at a finish or a replay. One stop for the keyboard (a slider), drag by touch, a table.
+- `live/race-data.js`: a race's logs are asked for once, 0.6 seconds after the result, and the chart and the replay read the same answer. That is one more request for each racer who sees a result.
+- The readout has its room under the chart where there is a pointer, so nothing moves; by touch it stands above the chart and the page moves with it. At rest it is empty: how to read the chart is behind the i beside its name (the owner, December 22, 2026: less text on cards).
+- New gate `race-chart`: the figures in node, and the chart in a browser at both sizes and themes, by pointer, keys and touch.
+
+## Release 643: a mark for each racer (2026-12-22)
+
+- `util/racer-mark.js`: eight marks by seat, four shapes filled and then hollow; you are the filled circle in the theme's ink. It knows nothing of races, so a game can use it. The mark takes the picture's place on a cursor and stands beside it in every row, named in the row's label.
+- The seven colors are in `pages/racer-mark.css`, in the practice page's stylesheet alone, each a hue for light themes and one for dark, mixed 30 percent toward the ink. `check-racer-marks` measures them on all 190 themes: 3.06 to 1 at the lowest, on the page and on every panel.
+- A seat keeps its mark while it is there, whoever comes or goes.
+
+## Release 642: Pace, and the end card's line and strip (2026-12-22)
+
+- plans/games.md, G4, under the owner's rule 5 of December 22, 2026: "A game that has a pace shows it as one stepper on the start screen; the page's ceiling of first-screen controls rises by one for it." games/pace.js says at its top how a game uses it. A mode asks for it with `pace: true` in src/_data/games.js; none does yet, so no ceiling rises here.
+- The pace chosen is preferences.gamePace, by the mode's key; the first is the middle of the last ten runs, or 40. A win keeps gameStats.byMode[key].topPace, which merges by the higher value, and the end card offers the next pace beside Play again.
+- The end card says one thing to try next, worked out from the round, and draws the speed through it, with a mark where something was lost (games/end-lines.js). Both come under the buttons.
+
+## Release 641: a rule line on every game's start screen (2026-12-22)
+
+- plans/games.md, G2, under the owner's rule 4 of December 22, 2026: "A game's start screen carries one rule line of at most 14 words under its title; the page's ceiling rises by that count, once." The lines are `rule` in src/_data/games.js.
+- The seven game pages with a calm ceiling had their words raised by the line's own count, by hand, and nothing else raised. check-games holds the line to the data and to 14 words.
+## Release 640: a switch of modes happens once (2026-12-22)
+
+- The owner: "sometimes when i switch modes it switches then reloads which throws users off and interrupts typing." Four faults, each measured before it was mended.
+- pwa.js: since release 383 an open page of an older build waits until it is hidden, then reloads. A page is hidden, too, as it is left for another, and the back-forward cache keeps it alive: its reload took the tab back from the new mode to the old one. A page being left never reloads now; one that is only hidden waits a second first, and never reloads once anything is begun on it (a run, a round of a game, words in a form) or over a race. No gate saw this, because Playwright starts Chromium with the back-forward cache off.
+- practice-boot.js: a choice in the bar or the phone's sheet changed the bar at once but left the old text live until the new one had been fetched, and what was typed into it was lost. The old text is now set aside at the choice (setTextAside, data-swap on the stage). A link to another test holds the page the same way until the new page comes, for ten seconds at most (holdForLeaving). After three seconds the line under the text says that the test is slow to arrive.
+- practice-boot.js: each boot takes a turn, and one that a later choice overtook draws nothing, so a late quote no longer replaces the words chosen after it.
+- Custom in a menu: the length is read before the first text is drawn (early-data.njk for a plain number, takeAskedLength for the rest), where it used to be applied afterward over a test already begun.
+- New gate, mode-switch, in both builds: it switches every way with late replies, types at once, and holds that one page is opened at most, the text is drawn once, and no key is lost. Its part D runs Chromium with the back-forward cache on.
 ## Release 639: a first result that explains itself (2026-12-22)
 
 - The first run of a setup beat nothing, so its badge is "Your first result" (practice-boot.js, firstResult). What it sets is unchanged: it is the best to beat, the fireworks play, and a shared link still carries it.
@@ -32,7 +78,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Esc before the first key opens no card and lets go of the text, so Tab moves on. End test, on a phone, still ends a test that has not begun.
 - Gates: results-card has a section for all of it (Q); achievements, best-fireworks, stats-additions, test-config and five others know the new words. scripts/lib/not-first-run.mjs starts a gate's profile after its first run.
 - With accounts, on a 320 by 568 phone, a repeated run's card with both Previous text and Duel had three rows of quiet buttons, and More ran 8 px under the screen. The coin line takes 8 px less above it there.
-
 ## Release 638: the results card counts every coin a lesson brings (2026-12-22)
 
 - pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.
@@ -54,6 +99,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".
 - A note beside both price lists: before a price is raised, the import must charge what was paid.
+
+## Held, and switched off: game sounds (2026-12-22)
+
+- plans/games.md, G3, under the owner's rule 1 of December 22, 2026: "Game sounds start on, at a low volume, in games only. They begin with the first key after Start, the switch is on every start screen, and the site's mute silences them."
+- Held back until the owner has heard them: GAME_SOUNDS in games/sounds-on.js is false, and with it nothing plays, no switch or setting shows, and the guide does not name them. The What's new entry waits in notes/held/.
+- games/sounds.js makes the shared fifteen sounds as they play, through a limiter, at most twelve at once, each a little off in pitch, a hit rising with the combo. A game calls api.sound(id), and names sounds of its own on its module.
+- The shell plays wrong, countdown, go, pause, resume, win, lose and best. A person's own error sound takes the place of the game's tick, and the site's finish sound plays only with game sounds off.
+- preferences.gameSounds (on) and gameSoundVolume (0.3). Turning game sounds on ends Mute all sounds, as choosing any sound does.
+- The Sound switch in the menu counts the games' sounds: it reads on when anything will play, turns them off with the rest, and brings back what was on. On with nothing to hear at all still chooses Click, and so does the keyboard page's own key for sound.
+- New gate, game-sounds: every sound of every game is rendered and held to its length and loudness.
 
 ## Release 634: the games' shared faults (2026-12-22)
 

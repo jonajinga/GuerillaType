@@ -1,7 +1,7 @@
 ---
-release: tba-long-facts-earth
+release: 647
 date: 2026-12-22
-order: 9004
+order: 679
 title: "Long facts about the Earth"
 labels: [library, compete]
 ---

@@ -20,9 +20,9 @@ export function localDayStart(now = new Date()) {
 }
 
 /* The line for what the service said, or "" when there is nothing to say. */
-export function betweenLine(data, unit = speedUnit()) {
+export function betweenLine(data, unit = speedUnit(), { finish = false } = {}) {
   if (!data || typeof data !== "object") return "";
-  const last = Array.isArray(data.last) ? data.last.filter((x) => x && Number.isInteger(x.n) && x.n > 0 && Number.isFinite(Number(x.wpm))) : [];
+  const last = Array.isArray(data.last) ? data.last.filter((x) => x && Number.isInteger(x.n) && x.n > 0 && Number.isFinite(Number(x.wpm)) && !(finish && x.n === 1)) : [];
   const parts = [];
   last.forEach((x, k) => {
     const speed = k === 0 ? speedText(Number(x.wpm), unit) : speedValue(Number(x.wpm), unit);

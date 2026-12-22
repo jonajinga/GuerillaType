@@ -12,6 +12,7 @@
    with a new profile and fails if any setting shows as changed, so this
    table cannot drift from the profile's defaults unnoticed. A control
    that is not listed simply has no marker and no Reset. */
+import { GAME_SOUNDS } from "../games/sounds-on.js";
 export const AUTO = "auto";   // a size the stylesheet decides; Reset presses Automatic
 /* The choice the page's own markup starts on: the option marked
    selected, or the first. For lists whose choices come from data (the
@@ -178,6 +179,8 @@ export const DEFAULTS = {
   "pref-soundRelease": true,
   "pref-timeWarning": "0",
   "pref-soundVolume": "50",
+  /* The games' sounds (games/sounds.js): on, at 30%. */
+  ...(GAME_SOUNDS ? { "pref-gameSounds": true, "pref-gameSoundVolume": "30" } : {}),
   /* The background sound (bg-sound-ui.js): off, 30%, and not with the
      first key. */
   "pref-bgSound": "off",
@@ -445,6 +448,7 @@ export const KEYWORDS = {
   "pref-soundTheme": "sound click audio noise",
   "pref-errorSound": "sound mistake audio",
   "pref-soundVolume": "sound loud quiet audio",
+  ...(GAME_SOUNDS ? { "pref-gameSounds": "game sound effects games audio mute", "pref-gameSoundVolume": "game sound loud quiet audio games" } : {}),
   "pref-bgSound": "ambient ambience noise white noise brown noise pink noise rain fan waves cafe forest music lofi lo-fi piano focus",
   "pref-bgVolume": "background sound loud quiet music noise",
   "pref-bgFirstKey": "autoplay start background sound music noise",
