@@ -26,7 +26,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - "New personal best", its gold chip and its fireworks need a best to beat or a round won. The score of a lost first round is still kept as the best to beat.
 - The end card's order is the score, the numbers, the best, the buttons, then the achievements and the table. On a phone Change mode and All games share a row.
 - Typing Race's cells are a whole number of pixels wide and its window a whole number of cells, so no letter is cut at either end.
-- Ciphers' Sprint runs on the round's own clock. The account service's replay (games/ciphers-rules.js) and the board's limit (games/game-boards.js) hold it to 60 seconds in the same commit, so the service must deploy with the site. Scores already kept, on devices and on the board, are as they were.
+- Ciphers' Sprint runs on the round's own clock. The account service's replay (games/ciphers-rules.js) and the board's limit (games/game-boards.js) hold it to 60 seconds in the same commit, and still judge a longer round from a page opened before the change by the old rule: the person keeps it, and it stays off the board. That part (oldClock) is to be removed after January 5, 2027. Scores already kept, on devices and on the board, are as they were.
 - check-games holds each of these (C, M and N), and check-ciphers holds Sprint's length.
 
 ## Release 617: the release number, shown quietly (2026-12-22)
