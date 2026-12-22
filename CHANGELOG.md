@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): living things (2026-12-22)
+
+- Eighteen themes of animals and eighteen of plants (scripts/wordlists/themes/animals.mjs, plants.mjs): LIVINGCOUNTS. Wikidata's own labels (CC0), and ITIS (CC0) for the common names it lacks.
+- A common-name list holds common names. Latin ones are dropped, not put in their place; they have lists of their own.
+- One rule for capitals in English: every word small but a name's (living-case.mjs, living-names.mjs, and proper-names.json, made from Wikidata's places and demonyms). In the other languages the first word is small unless it is a name (livingFirst); German keeps its large nouns.
+- A search in Find a list puts the list with more of a word first: "eagle" finds Birds of prey before Birds.
+- Every language was read by sample, and Spanish, Turkish and Indonesian from end to end; in English every word used once or not among the common ones was read in its place (notes/word-list-readings.md, scripts/wordlists/mend). Salts are out of the herbs and spices, and Latin names spelled in Arabic letters are out of the Arabic lists.
+- Not here: insects, moths, beetles, spiders, and mollusks, whose queries timed out; mushrooms, with only twenty English names; palms and nuts, too few.
+
 ## Release 660: the Games page, one link for each game (2026-12-22)
 
 The owner's choice of December 22, 2026, of two drawings.
@@ -205,16 +214,6 @@ G9 of plans/games.md.
 - practice-boot.js: each boot takes a turn, and one that a later choice overtook draws nothing, so a late quote no longer replaces the words chosen after it.
 - Custom in a menu: the length is read before the first text is drawn (early-data.njk for a plain number, takeAskedLength for the rest), where it used to be applied afterward over a test already begun.
 - New gate, mode-switch, in both builds: it switches every way with late replies, types at once, and holds that one page is opened at most, the text is drawn once, and no key is lost. Its part D runs Chromium with the back-forward cache on.
-
-## Release 640: living things (2026-12-22)
-
-The number is a placeholder until the release is joined.
-
-- Eighteen themes of animals and eighteen of plants (scripts/wordlists/themes/animals.mjs, plants.mjs): 72,505 English entries, 56,512 of them different, 294 lists in all. Wikidata's own labels (CC0), and ITIS (CC0) for the common names it lacks.
-- A common-name list holds common names. Latin ones are dropped, not put in their place; they have lists of their own.
-- One rule for capitals in English: every word small but a name's (living-case.mjs, living-names.mjs, and proper-names.json, made from Wikidata's places and demonyms). In the other languages the first word is small unless it is a name (livingFirst); German keeps its large nouns.
-- A search in Find a list puts the list with more of a word first: "eagle" finds Birds of prey before Birds.
-- Not here: insects, moths, beetles, spiders, and mollusks, whose queries timed out; mushrooms, with only twenty English names; palms and nuts, too few.
 
 ## Release 639: a first result that explains itself (2026-12-22)
 
