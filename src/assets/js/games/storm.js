@@ -5,7 +5,8 @@
    there is no key to press after. A key that starts no fragment on
    screen is counted and not typed. A fragment in the gutter costs a
    shield and the combo; three shields, and the storm wins. Whoever
-   outlasts its 90 seconds has won. When fragments come and how long they
+   outlasts its 90 seconds has won. Endless, chosen beside 90 seconds, is
+   the storm as it was before, with its own bests. When fragments come and how long they
    fall is games/storm-rules.js, by the round's pace.
 
    For the first 20 seconds one short fragment falls at a time, with its
@@ -17,7 +18,7 @@
 
 import { MODE_POOLS, scoreFor } from "../engine/punct-fragments.js";
 import { fingerForKey } from "../engine/layouts.js";
-import { STORM, SHIFTED, loadAt, makeStorm } from "./storm-rules.js";
+import { STORM, SHIFTED, loadAt, makeEndless, makeStorm } from "./storm-rules.js";
 import { getActive } from "../profiles.js";
 
 const nFragments = (n) => `${n} ${n === 1 ? "fragment" : "fragments"}`;
@@ -32,6 +33,7 @@ export function hardestKey(text) {
   const rank = (c) => (COMMON.includes(c) ? COMMON.indexOf(c) : 40) + (SHIFTED.test(c) ? 20 : 0);
   return list.sort((a, b) => rank(b) - rank(a))[0];
 }
+const isEndless = (mode) => /-endless$/.test(mode);
 const KEY_NAMES = { ",": "comma", ".": "period", "'": "apostrophe", '"': "quotation mark", "-": "hyphen", "_": "underscore", ":": "colon", ";": "semicolon", "`": "backtick" };
 
 /* The start screen's notice, when Skip punctuation is on. */
@@ -43,20 +45,24 @@ export default {
   needed: "abcdefghijklmnopqrstuvwxyz0123456789 .,;:'\"!?()[]{}<>-_=+*/\\&%$#@~|^",
   consts: { STORM },
   lineHint: "Type a fragment exactly",
-  hud: [
-    { id: "time", label: "Time" },
+  hud: (mode) => [
+    ...(isEndless(mode) ? [] : [{ id: "time", label: "Time" }]),
     { id: "score", label: "Score" },
     { id: "shields", label: "Shields", hearts: true },
     { id: "combo", label: "Combo" },
   ],
-  startSay: () => "Fragments fall for 90 seconds. Type each one exactly.",
+  startSay: (mode) => (isEndless(mode) ? "Fragments fall. Type each one exactly." : "Fragments fall for 90 seconds. Type each one exactly."),
 
   create(api, mode) {
-    const pool = MODE_POOLS[mode] || MODE_POOLS.mixed;
+    const endless = isEndless(mode);
+    const pool = MODE_POOLS[mode.replace("-endless", "")] || MODE_POOLS.mixed;
     const stage = api.stage;
     let W = api.width, H = api.height, fs = 18, lanes = 2, gutterH = 44;
     let score = 0, cleared = 0, combo = 0, bestCombo = 0, leaks = 0, won = false;
-    const storm = makeStorm({ pace: api.pace, pool, on: (what, f) => { if (what === "spawn") spawned(f); else if (what === "leak") leak(f); else outlasted(); } });
+    const on = (what, f) => { if (what === "spawn") spawned(f); else if (what === "leak") leak(f); else outlasted(); };
+    const storm = endless
+      ? makeEndless({ pool, on, room: () => new Set(storm.live.filter((o) => o.p < 0.25).map((o) => o.lane)).size < lanes })
+      : makeStorm({ pace: api.pace, pool, on });
     /* A hand is named only where there is a keyboard under it. */
     const hands = matchMedia("(any-pointer: fine)").matches && !matchMedia("(pointer: coarse)").matches;
     const layout = ((getActive() || {}).settings || {}).layout || "qwerty";
@@ -69,7 +75,7 @@ export default {
 
     function paintHud() {
       api.hud("score", score.toLocaleString());
-      api.hud("time", Math.max(0, Math.ceil((STORM.LENGTH_MS - api.gameMs) / 1000)) + "s");
+      if (!endless) api.hud("time", Math.max(0, Math.ceil((STORM.LENGTH_MS - api.gameMs) / 1000)) + "s");
       api.hud("shields", storm.shields, STORM.SHIELDS);
       api.hud("combo", String(combo));
     }
@@ -118,7 +124,7 @@ export default {
       el.dataset.frag = f.text;
       Object.assign(f, { lane: from[Math.floor(Math.random() * from.length)], el, n: -1 });
       stage.appendChild(el);
-      const key = api.gameMs < STORM.OPENING_MS ? showHint(f) : "";
+      const key = !endless && api.gameMs < STORM.OPENING_MS ? showHint(f) : "";
       paintMatch(api.buffer);
       place(f);
       api.say(f.text.split("").join(" ") + (key ? `. Hardest key: ${key}.` : ""));
@@ -189,7 +195,7 @@ export default {
       onBuffer(buf) { paintMatch(buf); },
       summary(out) {
         return {
-          score, count: cleared, won,
+          score, count: cleared, ...(endless ? { lost: !out.quit } : { won }),
           title: out.title || (out.quit ? "Round ended" : "Round over"),
           rows: [["Cleared", nFragments(cleared)], ["Leaks", nFragments(leaks)], ["Longest combo", String(bestCombo)]],
         };

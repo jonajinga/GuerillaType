@@ -74,6 +74,9 @@
 .gx-end__actions ~ :not([hidden]){margin-top:var(--space-5)}
 .gx-end__actions .btn{min-height:48px}
 
+.gx-length{display:flex;width:100%}
+.gx-length[hidden]{display:none}
+.gx-length .tabs__btn{flex:1 1 0;min-height:44px}
 /* Pace: one stepper. The range input fills the middle, unseen, under its
    own number, so a press, a drag and the arrow keys all reach it. */
 .gx-pace[hidden]{display:none}

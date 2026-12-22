@@ -32,6 +32,10 @@
      9. Lanes: two on a phone, three on a tablet, four on a computer,
         and every fragment fits its lane at 16 px or more.
 
+     11. Endless, the storm as it was before December 22, 2026: its own
+        curve, no pace and no end, under the keys it always had, so an
+        old best is an endless best and is compared with nothing else.
+
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-punctuation-storm.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -105,7 +109,7 @@ console.log("\n## 1. The page");
 
 console.log("\n## 3. Typing a fragment exactly");
 {
-  const { ctx, p, errors } = await game("mixed", { prefs: { gamePace: { storm: 40 } } });
+  const { ctx, p, errors } = await game("mixed", { prefs: { gamePace: { "storm-mixed-90": 40 } } });
   /* Clear the opening, 20 seconds of one at a time, then let two gather. */
   await p.evaluate(() => { window.__ttGameRate = 5; });
   for (let i = 0; i < 40; i++) {
@@ -203,8 +207,8 @@ console.log("\n## 6. Leaks, and the end of a round");
   const end = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, focus: document.activeElement.id, stage: document.querySelectorAll("#gx-stage [data-frag]").length }));
   chk(ended && /storm wins|personal best/i.test(end.title) && end.focus === "gx-again", "three leaks end the round: the storm wins, and Play again has focus", JSON.stringify(end));
   const prof = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0]);
-  const m = ((prof.gameStats || {}).byMode || {})["storm-code"];
-  chk(!!m && m.rounds === 1 && m.highScore === before.score && m.bestCount === before.cleared && typeof m.lastPlayedAt === "string", "the round is kept under storm-code, with its score and its count", JSON.stringify(m));
+  const m = ((prof.gameStats || {}).byMode || {})["storm-code-90"];
+  chk(!!m && m.rounds === 1 && m.highScore === before.score && m.bestCount === before.cleared && typeof m.lastPlayedAt === "string", "the round is kept under storm-code-90, with its score and its count", JSON.stringify(m));
   await ctx.close();
 }
 
@@ -213,7 +217,7 @@ console.log("\n## 7. The storm");
   const L = [0, 10, 30, 60, 90].map((t) => R.loadAt(t * 1000, 40));
   chk(L.every((x, i) => !i || x > L[i - 1]) && L[0] < 0.4 && L[4] > 1.2 && R.loadAt(300000, 40) === L[4], "it asks for more with time, from under half of what the typist can do to more than all", L.map((x) => x.toFixed(2)).join(" "));
   chk([20, 40, 80].every((p, i, a) => !i || R.gapMs("(a, b, c)", 50000, p) < R.gapMs("(a, b, c)", 50000, a[i - 1])) && R.fallMs("(sic!)", 80000, 40) < R.fallMs("(sic!)", 0, 40), "a higher pace brings them closer together, and they fall faster toward the end");
-  const { ctx, p } = await game("mixed", { rate: 6, prefs: { gamePace: { storm: 40 } } });
+  const { ctx, p } = await game("mixed", { rate: 6, prefs: { gamePace: { "storm-mixed-90": 40 } } });
   let most = 0, long = 0, hints = 0, wrongKey = [], late = null;
   for (;;) {
     const s = await snap(p);
@@ -240,7 +244,7 @@ console.log("\n## 7. The storm");
     if (f) await p.keyboard.type(f.text, { delay: 1 }); else await p.waitForTimeout(20);
   }
   await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 8000 }).catch(() => {});
-  const w = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, ms: window.__ttGame.snapshot().gameMs, m: JSON.parse(localStorage.getItem("tt:profiles"))[0].gameStats.byMode.storm, next: document.getElementById("gx-next").textContent }));
+  const w = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, ms: window.__ttGame.snapshot().gameMs, m: JSON.parse(localStorage.getItem("tt:profiles"))[0].gameStats.byMode["storm-mixed-90"], next: document.getElementById("gx-next").textContent }));
   chk(w.m && w.m.wins === 1 && w.m.topPace === 40 && w.ms >= 90000 && w.ms <= 90301 && w.next === "Try 45 wpm", "whoever keeps a shield for 90 seconds has outlasted it, and is offered the next pace", JSON.stringify(w));
   await ctx.close();
   const ph = await game("mixed", { view: { width: 390, height: 844 }, mobile: true });
@@ -293,8 +297,52 @@ console.log("\n## 10. The pace, in the points and on the board");
   const { checkRound } = await import(pathToFileURL(resolve(ROOT, "src/assets/js/games/game-check.js")).href);
   const gaps = [130, 170, 230, 270], n = 200;
   const log = { t: Array.from({ length: n }, (_, i) => gaps[i % 4]), k: "a".repeat(n), r: "r".repeat(n) };
-  const judge = (score, pace) => checkRound({ board: "storm", log, claimed: { score, ms: 41000, count: 1, ...(pace ? { pace } : {}) } });
-  chk(judge(2200).ok && !judge(2300).ok && judge(4400, 80).ok && !judge(4500, 80).ok && !judge(20000, 9999).ok, "the board takes a score its keys could earn at its pace, and no more; a round with no pace counts at one", JSON.stringify([judge(2200), judge(2300), judge(4400, 80), judge(4500, 80)].map((x) => x.reason)));
+  const judge = (score, pace, board = "storm-mixed-90") => checkRound({ board, log, claimed: { score, ms: 41000, count: 1, ...(pace ? { pace } : {}) } });
+  chk(judge(2200).ok && !judge(2300).ok && judge(4400, 80).ok && !judge(4500, 80).ok && !judge(20000, 9999).ok && judge(2200, 130, "storm").ok && !judge(2300, 130, "storm").ok, "the board takes a score its keys could earn at its pace, and no more; a round with no pace, and every endless one, counts at one", JSON.stringify([judge(2200), judge(2300), judge(4400, 80), judge(4500, 80)].map((x) => x.reason)));
+}
+
+console.log("\n## 11. Endless");
+{
+  chk(R.endlessGapMs(0) === 2000 && R.endlessGapMs(45000) === 1370 && R.endlessGapMs(600000) === 700 && R.endlessFallMs(0) === 10000 && R.endlessFallMs(40000) === 7800 && R.endlessFallMs(600000) === 5000, "it keeps its curve: 2 seconds apart to 0.7, and 10 seconds of fall to 5");
+  let done = "";
+  const e = R.makeEndless({ on: (what) => { if (what !== "spawn") done = what; } });
+  for (let t = 0; t < 600000; t += 20) { e.step(20, t); for (const f of e.live.slice()) if (f.p > 0.5) e.clear(f); }
+  chk(!e.over && !done, "with every fragment cleared it is still going after ten minutes");
+  const old = { storm: { highScore: 5120, bestStreak: 30, bestCount: 41, rounds: 7, totalCaught: 200, lastPlayedAt: "2026-12-01T00:00:00.000Z" } };
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  await p.addInitScript((old) => {
+    if (localStorage.getItem("tt:profiles")) return;
+    localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: {}, settings: {}, sessions: [], gameStats: { rounds: 7, byMode: old } }]));
+    localStorage.setItem("tt:active-profile", JSON.stringify("p_gate"));
+  }, old);
+  await p.goto(B + "/practice/storm/", { waitUntil: "load" });
+  await p.waitForFunction(() => !!window.__ttGame);
+  const face = () => p.evaluate(() => ({ best: document.querySelector('[data-gx-mode="mixed"] [data-gx-best]').textContent, on: document.querySelector('[data-gx-mode][aria-pressed="true"]').dataset.gxMode, length: document.querySelector('[data-gx-length][aria-pressed="true"]').textContent, shown: !document.getElementById("gx-length").hidden, pace: !document.getElementById("gx-pace").hidden, h: Math.min(...[...document.querySelectorAll("[data-gx-length]")].map((b) => b.getBoundingClientRect().height)), url: location.search }));
+  const a = await face();
+  await p.tap('[data-gx-length="endless"]');
+  const b = await face();
+  await p.tap('[data-gx-mode="numbers"]');
+  const n = await p.evaluate(() => ({ mode: window.__ttGame.mode, hidden: document.getElementById("gx-length").hidden }));
+  await p.tap('[data-gx-mode="mixed"]');
+  chk(a.length === "90 seconds" && a.pace && a.best === "" && a.h >= 44, "90 seconds is chosen first, and an old best is not shown as one of its own", JSON.stringify(a));
+  chk(b.length === "Endless" && b.on === "mixed" && !b.pace && /5,120/.test(b.best) && b.url === "?mode=mixed-endless", "Endless shows the old best, and has no pace", JSON.stringify(b));
+  chk(n.mode === "numbers" && n.hidden, "Numbers has no endless form, and offers none", JSON.stringify(n));
+  await p.evaluate(() => { window.__ttGameRate = 4; });
+  await p.tap("#game-start");
+  await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 8000 });
+  const s0 = await until(p, (s) => s.fragments.length >= 1, 8000);
+  await p.keyboard.type(s0.fragments[0].text, { delay: 3 });
+  const s1 = await until(p, (s) => s.fragments.length >= 1, 8000);
+  if (s1) await p.keyboard.type(s1.fragments[0].text, { delay: 3 });
+  const mid = { pace: s0.pace, weight: s0.weight, hud: await p.evaluate(() => [...document.querySelectorAll("#gx-stats [data-hud]")].map((e) => e.dataset.hud).join()) };
+  await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 40000 }).catch(() => {});
+  const by = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].gameStats.byMode);
+  chk(mid.pace === null && mid.weight === 1 && mid.hud === "score,shields,combo" && by.storm.rounds === 8 && by.storm.highScore === 5120 && !("storm-mixed-90" in by), "an endless round has no clock, and is kept beside the old rounds with the old best still standing", JSON.stringify({ mid, by }));
+  await p.goto(B + "/games/", { waitUntil: "load" });
+  const tile = await p.evaluate(() => { const r = [...document.querySelectorAll('[data-game-id="storm"] li')].filter((l) => l.getClientRects().length); return r.map((l) => l.textContent.trim()); });
+  chk(tile.length === 5 && /Mixed, endless.*5,120/.test(tile.join("|")), "the games page lists the four modes, and an endless one you have a best in", tile.join("|"));
+  await ctx.close();
 }
 
 await browser.close();

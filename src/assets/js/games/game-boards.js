@@ -65,12 +65,17 @@ export const GAME_BOARDS = Object.freeze({
   "skyline-sprint": { game: "skyline", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
   "boss-normal": { game: "boss", mode: "normal", check: "bounds", windows: WEEK, perKey: 20, bonus: 3300, max: 5820 },
   "boss-hard": { game: "boss", mode: "hard", check: "bounds", windows: WEEK, perKey: 20, bonus: 3300, max: 5820 },
-  /* A point is worth more at a higher pace (games/pace.js): the round
-     claims its pace, and the bound is taken times its weight. */
-  "storm": { game: "storm", mode: "mixed", check: "bounds", windows: WEEK, storm: true },
-  "storm-prose": { game: "storm", mode: "prose", check: "bounds", windows: WEEK, storm: true },
-  "storm-code": { game: "storm", mode: "code", check: "bounds", windows: WEEK, storm: true },
-  "storm-numbers": { game: "storm", mode: "numbers", check: "bounds", windows: WEEK, storm: true },
+  /* The endless storms keep the boards they always had; the storms of 90
+     seconds have their own. `paced`: a point is worth more at a higher
+     pace (games/pace.js), so the round claims its pace, the bound is
+     taken times its weight, and it can last no longer than the storm. */
+  "storm": { game: "storm", mode: "mixed-endless", check: "bounds", windows: WEEK, storm: true },
+  "storm-prose": { game: "storm", mode: "prose-endless", check: "bounds", windows: WEEK, storm: true },
+  "storm-code": { game: "storm", mode: "code-endless", check: "bounds", windows: WEEK, storm: true },
+  "storm-mixed-90": { game: "storm", mode: "mixed", check: "bounds", windows: WEEK, storm: true, paced: true, timed: 90000 },
+  "storm-prose-90": { game: "storm", mode: "prose", check: "bounds", windows: WEEK, storm: true, paced: true, timed: 90000 },
+  "storm-code-90": { game: "storm", mode: "code", check: "bounds", windows: WEEK, storm: true, paced: true, timed: 90000 },
+  "storm-numbers": { game: "storm", mode: "numbers", check: "bounds", windows: WEEK, storm: true, paced: true, timed: 90000 },
   /* Word chain (release quizzes): the longest chain, in words. */
   "chain": { game: "chain", mode: "chain", check: "chain", windows: WEEK, unit: "word" },
   /* Word ladder (release 263): today's ladder, once a day an account, as

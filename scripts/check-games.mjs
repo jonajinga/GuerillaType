@@ -83,7 +83,7 @@ const GAMES = [
   { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse"]] },
   { id: "race", url: "/practice/race/", modes: [["easy", "race-easy"], ["medium", "race-medium"], ["hard", "race-hard"], ["pro", "race-pro"], ["best", "race-best"]] },
   { id: "boss", url: "/practice/boss/", modes: [["normal", "boss-normal"], ["hard", "boss-hard"]] },
-  { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm"], ["prose", "storm-prose"], ["code", "storm-code"], ["numbers", "storm-numbers"]], rate: 8 },
+  { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm-mixed-90"], ["prose", "storm-prose-90"], ["code", "storm-code-90"], ["numbers", "storm-numbers"], ["mixed-endless", "storm"]], rate: 8 },
   /* Release 110; its own gate is check-star-shooter.mjs. */
   { id: "stars", url: "/practice/star-shooter/", modes: [["classic", "stars-classic"], ["sprint", "stars-sprint"], ["survival", "stars-survival"]] },
   /* Release 123; its own gate is check-typing-golf.mjs. Nine holes take
@@ -254,7 +254,7 @@ for (const view of VIEWS) {
           small, startInView: document.getElementById("game-start").getBoundingClientRect().bottom <= innerHeight,
         };
       }, mode);
-      chk(a.title && a.pressed.length === 1 && a.pressed[0] === mode && a.start, `A. ${tag}: start screen, the mode pressed, Start ready`, JSON.stringify(a));
+      chk(a.title && a.pressed.length === 1 && a.pressed[0] === mode.replace("-endless", "") && a.start, `A. ${tag}: start screen, the mode pressed, Start ready`, JSON.stringify(a));
       if (mode === g.modes[0][0]) chk(a.small.length === 0 && a.startInView, `A. ${tag}: no control under 44 px, Start on the first screen`, JSON.stringify(a.small));
       /* Release 379: the game's goal is the first line of the
          information window. Under the title is the one rule line (the

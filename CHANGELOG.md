@@ -22,8 +22,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - plans/games.md, G6. The storm asked a 40 wpm typist for 5.4 keys a second from its first second, and they were out in 16 to 19. Its rules are now games/storm-rules.js: one short fragment at a time for 20 seconds, its hardest key shown beside it with the hand that reaches it, then more and faster by the round's pace.
 - What a fragment costs counts the moment to read it as well as its keys, since that does not shrink with speed. The spare time in a fall is an amount, not a multiple, since a typist who falls behind falls behind by the same seconds at any speed.
-- The storm ends after 90 seconds, and whoever still has a shield has won. Until now it could only be lost. Points are worth the pace, and the board takes its bound times the pace's weight; a round that claims no pace counts at one.
-- Numbers is a fourth mode, with its own best and board (storm-numbers). Every storm now asks for a round in each of four modes; it stays earned by whoever has it.
+- A storm ends after 90 seconds, and whoever still has a shield has won. Until now it could only be lost, so a pace had nothing to offer next. These rounds have keys and boards of their own (storm-mixed-90, storm-prose-90, storm-code-90). Points are worth the pace, and the board takes its bound times the pace's weight.
+- Endless, beside 90 seconds under the tabs, is the storm as it was, curve and all (makeEndless). It keeps the old keys and boards (storm, storm-prose, storm-code), so every best kept until now is an endless best and is compared with nothing else. No best was changed or moved.
+- Numbers is a fourth mode (storm-numbers), of 90 seconds only. Every storm now asks for a round in each of the four modes, in either length; whoever has earned it keeps it.
 - The balance gate, first written for Boss Battle, plays the storm at four paces in every mode: a typist 15 percent under the pace mostly loses, one at it wins between a third and nine in ten, one 15 percent over mostly wins. The typist is a script; no person has played it yet.
 
 ## Release (to be numbered): Pace, and the end card's line and strip (2026-12-22)

@@ -13,7 +13,11 @@
    the next comes; nothing piles up while the keys are being found.
 
    THE END. The storm blows out after 90 seconds: whoever still has a
-   shield has outlasted it, and won. */
+   shield has outlasted it, and won.
+
+   ENDLESS (makeEndless) is the storm as it was until December 22, 2026,
+   kept as it was for whoever plays it, and so that its bests go on
+   meaning what they meant: no pace, no gentle opening and no end. */
 import { FRAGMENTS, pickFragment } from "../engine/punct-fragments.js";
 import { PACE, clampPace, keyMs } from "./pace.js";
 
@@ -99,6 +103,50 @@ export function makeStorm({ pace = null, pool = FRAGMENTS, on = () => {}, pick =
       if (!live.length) next = Math.min(next, STORM.EMPTY_MS);
       next -= dt;
       if (next <= 0 && live.length < most) spawn(now);
+    },
+    clear(f) { live = live.filter((o) => o !== f); },
+  };
+}
+
+/* The endless storm: a fragment on the clock, whatever is on screen,
+   closer together and falling faster for a minute and a half, and then
+   held there until the third shield goes. */
+export const ENDLESS = Object.freeze({
+  SPAWN_START_MS: 2000, SPAWN_RAMP_MS_PER_SEC: 14, SPAWN_FLOOR_MS: 700,
+  FALL_START_MS: 10000, FALL_RAMP_MS_PER_SEC: 55, FALL_FLOOR_MS: 5000,
+});
+const secsOf = (ms) => Math.max(0, Number(ms) || 0) / 1000;
+export const endlessGapMs = (ms) => Math.max(ENDLESS.SPAWN_FLOOR_MS, ENDLESS.SPAWN_START_MS - secsOf(ms) * ENDLESS.SPAWN_RAMP_MS_PER_SEC);
+export const endlessFallMs = (ms) => Math.max(ENDLESS.FALL_FLOOR_MS, ENDLESS.FALL_START_MS - secsOf(ms) * ENDLESS.FALL_RAMP_MS_PER_SEC);
+
+/* `room()` says whether a lane is free; with none, the fragment is
+   passed over, as it always was. */
+export function makeEndless({ pool = FRAGMENTS, on = () => {}, pick = pickFragment, room = () => true } = {}) {
+  let live = [], next = 0, shields = STORM.SHIELDS, over = false;
+  return {
+    get live() { return live; },
+    get shields() { return shields; },
+    get over() { return over; },
+    step(dt, now, most = STORM.MAX_ON_SCREEN) {
+      if (over) return;
+      for (const f of live.slice()) {
+        f.p += dt / f.fallMs;
+        if (f.p < 1) continue;
+        live = live.filter((o) => o !== f);
+        shields--;
+        over = shields <= 0;
+        on("leak", f);
+        if (over) return;
+      }
+      next -= dt;
+      if (next > 0) return;
+      next = endlessGapMs(now);
+      if (live.length >= most || !room()) return;
+      const text = pick(live.map((f) => f.text), pool);
+      if (!text) return;
+      const f = { text, p: 0, fallMs: endlessFallMs(now) };
+      live.push(f);
+      on("spawn", f);
     },
     clear(f) { live = live.filter((o) => o !== f); },
   };

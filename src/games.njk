@@ -22,7 +22,7 @@ pageSlug: games
 {%- macro modes(g) -%}
 <ul class="game-modes" aria-label="{{ g.title }} modes">
   {%- for m in g.modes %}
-  <li><a class="game-mode" href="{{ g.url }}{% if not loop.first %}?mode={{ m.id }}{% endif %}"><span class="game-mode__name">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="game-mode__best" data-game-best="{{ m.key }}"{% if g.id == "race" %} data-game-speed{% endif %}></span></a></li>
+  <li{% if m.endlessOf %} data-game-row hidden{% endif %}><a class="game-mode" href="{{ g.url }}{% if not loop.first %}?mode={{ m.id }}{% endif %}"><span class="game-mode__name">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="game-mode__best" data-game-best="{{ m.key }}"{% if g.id == "race" %} data-game-speed{% endif %}></span></a></li>
   {%- endfor %}
 </ul>
 {%- endmacro %}
@@ -68,6 +68,9 @@ document.querySelectorAll("[data-game-best]").forEach((el) => {
   const speed = el.hasAttribute("data-game-speed");
   const text = speed ? speedText(best, unit) : best.toLocaleString();
   el.textContent = "Best " + text;
+  /* The endless form of a mode has a row here once you have a best in it. */
+  const row = el.closest("[data-game-row]");
+  if (row) row.hidden = false;
   const id = el.closest("[data-game-id]").dataset.gameId;
   if (!top[id] || best > top[id].best) top[id] = { best, text: speed ? text : `${text} ${best === 1 ? "point" : "points"}` };
 });

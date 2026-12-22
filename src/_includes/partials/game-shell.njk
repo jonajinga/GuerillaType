@@ -39,7 +39,8 @@
     {% if gameNotice %}<p class="gx-notice" id="gx-notice" role="status" hidden>{{ gameNotice | safe }}</p>{% endif %}
     <div class="gx-start__panel">
       <div class="tabs gx-modes" role="group" aria-label="Mode">
-        {%- for m in g.modes %}
+        {%- set tabs = [] %}{% for m in g.modes %}{% if not m.endlessOf %}{% set tabs = (tabs.push(m), tabs) %}{% endif %}{% endfor %}
+        {%- for m in tabs %}
         <button type="button" class="tabs__btn gx-mode" data-gx-mode="{{ m.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="gx-mode__label">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="gx-mode__best" data-gx-best></span></button>
         {%- endfor %}
       </div>
@@ -50,6 +51,13 @@
       {#- Which language the words are in, when it is not English or the
           person's list could not serve this game (games/words.js). #}
       <p class="gx-start__words" id="gx-words" hidden></p>
+      {%- endif %}
+      {%- if tabs.length < g.modes.length %}
+      {#- 90 seconds, or the endless form of the mode chosen. -#}
+      <div class="tabs gx-length" id="gx-length" role="group" aria-label="Length" hidden>
+        <button type="button" class="tabs__btn" data-gx-length="" aria-pressed="true">90 seconds</button>
+        <button type="button" class="tabs__btn" data-gx-length="endless" aria-pressed="false">Endless</button>
+      </div>
       {%- endif %}
       {#- Pace (the owner, December 22, 2026; plans/games.md, section 9,
           rule 5): one stepper, shown in a mode that has a pace. -#}

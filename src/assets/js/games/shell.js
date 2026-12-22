@@ -168,6 +168,13 @@ export function runGame(game) {
   const alias = (data.aliases || {})[params.get("mode")];
   let mode = modeIds.includes(params.get("mode")) ? params.get("mode") : alias || data.modes[0].id;
   const modeOf = (id) => data.modes.find((m) => m.id === id) || data.modes[0];
+  /* A mode may have an endless form (`endlessOf`): the tabs name the
+     modes, and one switch under them says which form is played. */
+  const tabOf = (id) => modeOf(id).endlessOf || id;
+  const endlessOf = (id) => (data.modes.find((m) => m.endlessOf === tabOf(id)) || {}).id || null;
+  const lengthBox = $("gx-length");
+  let endless = !!modeOf(mode).endlessOf;
+  const formOf = (tab) => (endless && endlessOf(tab)) || tab;
   const keyOf = (id) => modeOf(id).key;
 
   /* Save results (release 517): off, a round is shown and then
@@ -186,7 +193,7 @@ export function runGame(game) {
   const scoreText = (n) => (game.formatScore ? game.formatScore(n, UNIT) : n.toLocaleString());
   function paintModes() {
     el.modes.forEach((b) => {
-      const id = b.dataset.gxMode;
+      const id = formOf(b.dataset.gxMode);
       const on = id === mode;
       b.setAttribute("aria-pressed", on ? "true" : "false");
       const block = game.modeBlocked && game.modeBlocked(id, { readBest });
@@ -197,6 +204,10 @@ export function runGame(game) {
       if (slot && slot.innerHTML !== html) slot.innerHTML = html;
     });
     const block = game.modeBlocked && game.modeBlocked(mode, { readBest });
+    if (lengthBox) {
+      lengthBox.hidden = !endlessOf(mode);
+      lengthBox.querySelectorAll("[data-gx-length]").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.gxLength === "endless") === !!modeOf(mode).endlessOf ? "true" : "false"));
+    }
     paintPace();
     el.modeLine.textContent = block || "";
     el.modeLine.hidden = !block;
@@ -230,13 +241,18 @@ export function runGame(game) {
     paceBox.querySelectorAll("[data-gx-pace-step]").forEach((b) => b.addEventListener("click", () => setPace(Number(paceIn.value) + Number(b.dataset.gxPaceStep) * PACE.step)));
   }
 
-  el.modes.forEach((b) => b.addEventListener("click", () => {
-    mode = b.dataset.gxMode;
+  if (lengthBox) lengthBox.querySelectorAll("[data-gx-length]").forEach((b) => b.addEventListener("click", () => {
+    endless = b.dataset.gxLength === "endless";
+    choose(tabOf(mode));
+  }));
+  el.modes.forEach((b) => b.addEventListener("click", () => choose(b.dataset.gxMode)));
+  function choose(tab) {
+    mode = formOf(tab);
     paintModes();
     const u = new URL(location.href);
     if (mode === data.modes[0].id) u.searchParams.delete("mode"); else u.searchParams.set("mode", mode);
     history.replaceState(history.state, "", u);
-  }));
+  }
   paintModes();
 
   /* ---- the words' language ----
@@ -1021,7 +1037,7 @@ export function runGame(game) {
     root.dataset.state = "start";
     state = "start";
     paintModes();
-    const cur = root.querySelector(`[data-gx-mode="${mode}"]`);
+    const cur = root.querySelector(`[data-gx-mode="${tabOf(mode)}"]`);
     if (cur) cur.focus({ preventScroll: true });
     el.start.scrollIntoView({ block: "start" });
   });
