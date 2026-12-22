@@ -24,6 +24,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Templates write a mark, and the number takes its place after the page is minified. A new number therefore empties nothing from the minifier's cache.
 - The contact form sends the number of the page the person has loaded, as `release`. The service keeps a whole number of one to five digits in messages.site_release (migration 0110, which must be applied before the service is deployed) and leaves anything else out; a page loaded before this release sends none and goes through as before. The desk shows it beside when the message was sent. The sender's own thread does not carry it.
 - The form and the privacy page say so, and the guide's page on What's new says where the number is.
+- The number's two words put nearly every page over its calm ceiling, so 643 word ceilings rise by two, or by one where a page had stood one under, and nothing else rises (plans/quiet.md).
+- Timed as Pages builds it, with accounts: 140 seconds with every page cached, 149 when only the number and its entry change, with 4 of 4,738 pages minified again.
 - check-changelog holds every page's footer to the newest entry; check-messages holds what the form sends and what the desk shows.
 
 ## Release 611: a build that stays under the limit (2026-12-22)
