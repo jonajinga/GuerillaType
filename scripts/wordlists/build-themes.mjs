@@ -62,6 +62,14 @@ export function loadSnapshot(slug) {
 export const HOLD = Object.assign({}, ...readdirSync(join(HERE, "hold")).filter((f) => f.endsWith(".json")).sort()
   .map((f) => JSON.parse(readFileSync(join(HERE, "hold", f), "utf8"))));
 
+/* What readers mended, one file a language: { theme: { "as the label
+   comes out of the rules": "as it should be", or "" to leave it out } },
+   and under "*" what is mended in every theme that has it.
+   The rules above it mend a cause; this holds the single slips a person
+   found by reading a list from end to end. */
+export const MEND = Object.fromEntries(readdirSync(join(HERE, "mend")).filter((f) => f.endsWith(".json")).sort()
+  .map((f) => [f.replace(".json", ""), JSON.parse(readFileSync(join(HERE, "mend", f), "utf8"))]));
+
 /* A theme's Wikidata items with ITIS's common names joined to them, by the
    species' scientific name: an ITIS name fills an item that has none of
    its own in a language, and a species Wikidata's query did not return
@@ -116,6 +124,7 @@ function kindOfAnimal(word) {
    word and no kind of animal in it ("Plagiotremus laudandus"). */
 function notEnglish(s, item) {
   const [first, ...rest] = s.toLowerCase().split(" ");
+  if (/(?:^| )(?:de la|de las|de los|con|sin) /.test(s.toLowerCase()) || /^(?:sapito|tlaconete|lagrimas|bao li|culebra|hierba|yerba mala|flor|palo|pez) /.test(s.toLowerCase() + " ")) return "another language";
   if (s.toLowerCase() === "golden shower") return "unfit for a classroom";
   if (!rest.length) return null;
   if (/^(?:anil|bejuco|limoncillo|uvero|paralejo|zarzabacoa|flor|helecho|cascabelillo|manazanilla|tibey|amor|wahini) |(?<!monito) del? (?:monte|san juan|santiago|pasto|cresta|ramón|hoz)$|^(?:palo de|yerba de|achicoria|capim|retama prieta|maçã|castanha|amêndoa|citrinos|ananás|maracujá)/i.test(s)) return "another language";
@@ -141,7 +150,7 @@ export function clean(label, lang, item, theme) {
   /* Arabic script: no vowel marks (harakat, the dagger alef) and no
      tatweel, the stretching stroke; the forms of alef and hamza are
      spelling and stay (plans/word-lists.md, section 5.6). */
-  if (SCRIPT_OF[lang] === "Arab") s = s.replace(/[\u064b-\u065f\u0670\u0640]/g, "").replace(/\s+/g, " ").trim();
+  if (SCRIPT_OF[lang] === "Arab") s = s.replace(/ ?- ?/g, "-").replace(/[\u064b-\u065f\u0670\u0640]/g, "").replace(/\s+/g, " ").trim();
   if (theme.strip && theme.strip[lang]) s = s.replace(new RegExp(theme.strip[lang], "iu"), "");
   /* The theme's own rule for what belongs in it, by the English name. */
   const inEnglish = item.labels.en || item.labels.mul || "";
@@ -176,6 +185,13 @@ export function clean(label, lang, item, theme) {
     const parts = s.toLowerCase().split(" ");
     if (parts.length > 1 && latinNames().has(parts.slice(0, 2).join(" "))) return { why: "the Latin name" };
     if (s.toLowerCase() === (item.labels.en || "").toLowerCase() && /(?:root|wort|fish|bird|grass|weed|berry|flower|vine|bush|tail|cistern|devil)$/i.test(s)) return { why: "the English name" };
+  }
+  /* An English label left in a language that spells the term its own way:
+     Indonesian and Turkish write "f", "t" and "k" for "ph", "th" and a hard
+     "c", and Dutch ends a medicine in "-ine" or "-aat". */
+  if (theme.terms && lang !== "en" && s.toLowerCase() === (item.labels.en || "").toLowerCase()) {
+    const foreign = { id: /ph|th|x|q|y[lnr]|c(?=[aouklrt]|$)|amide$|ine$|ide$|ate$/i, tr: /ph|th|x|q|w|[aeiou]c[aou]|c[lrkt]|y[st]|ous$|ate$|ide$/i, nl: theme.slug === "medicines" ? /(?:in|ate)$/i : /(?:ary|ies|ous|ic) |drome$/i }[lang];
+    if (foreign && foreign.test(s)) return { why: "the English name" };
   }
   if ((theme.common || theme.terms) && lang !== "en" && /[ ]/.test(s) && item.labels.en && s.toLowerCase() === item.labels.en.toLowerCase()) return { why: "the English name" };
   const code = lang === "no" ? "no" : lang;
@@ -296,6 +312,11 @@ const AS_WRITTEN = {
   "Patient Specific Talus Spacer": "patient-specific talus spacer",
   "Morgan Lens": "Morgan lens",
   "Fakir's Crutch": "fakir's crutch",
+  "Yergason's Test": "Yergason's test",
+  "Post-Intensive Care Unit Rehabilitation": "post-intensive care unit rehabilitation",
+  "OCT Biomicroscopy": "OCT biomicroscopy",
+  "Pre-Descemet's Endothelial Keratoplasty": "pre-Descemet's endothelial keratoplasty",
+  "hayling and Brixton tests": "Hayling and Brixton tests",
   "Cribriforme Fascia": "cribriform fascia",
   "Debakey forceps": "DeBakey forceps",
   "Japanese Meridian Therapy": "Japanese meridian therapy"
@@ -323,6 +344,22 @@ function namesInTerms(family) {
   for (const w of "anemia edema test sulcus nevo doença syndrome post pre corpo costa disease arhinia celosomia blok kapur tissue la human hantavirus couvade resistência mesocardia camera pompe malate fruttosio ferro glucosio".split(" ")) termNames.delete(w);
   return termNames;
 }
+/* Inside a term, a word this language writes small in two other terms or
+   more is small here too: "efor testi", "hernia inguinalis". */
+const termWords = new Map();
+function smallInTerms(lang, family) {
+  const key = `${lang} ${family}`;
+  if (termWords.has(key)) return termWords.get(key);
+  const n = new Map();
+  for (const t of THEMES.filter((x) => x.terms && x.family === family)) for (const i of loadSnapshot(t.slug).items) for (const w of new Set((i.labels[lang] || "").split(" ").slice(1))) if (/^\p{Ll}{3,}$/u.test(w)) n.set(w, (n.get(w) || 0) + 1);
+  const out = new Set([...n].filter(([, k]) => k >= 2).map(([w]) => w));
+  termWords.set(key, out);
+  return out;
+}
+const insideSmall = (word, lang, family) => word.split(" ").map((w, i, all) => {
+  const low = w.toLocaleLowerCase(lang);
+  return i && /^\p{Lu}\p{Ll}{2,}$/u.test(w) && smallInTerms(lang, family).has(low) && !namesInTerms(family).has(low) && !/^(?:de|del|des|di|du|da|do|von|van)$/.test(all[i - 1]) ? low : w;
+}).join(" ");
 /* German writes its nouns large and an adjective small, unless it is made
    from a person's or a place's name ("Henlesche Schleife"). A first word
    with an adjective's ending before a noun is one; these are not. */
@@ -357,7 +394,25 @@ function smallIn(lang) {
   smallWords.set(lang, out);
   return out;
 }
+/* The kinds of fruit, vegetable and spice: the first word of a label whose
+   English is an ordinary word written small. */
+const foods = new Map();
+function kindsOfFood(lang) {
+  if (!foods.has(lang)) foods.set(lang, new Set(THEMES.filter((x) => x.varieties).flatMap((t) => loadSnapshot(t.slug).items.filter((i) => /^\p{Ll}/u.test(i.labels.en || "") || ENGLISH.has((i.labels.en || "").toLowerCase())).map((i) => (i.labels[lang] || "").split(" ")[0].toLocaleLowerCase(lang)))));
+  return foods.get(lang);
+}
+/* The people in the English names of living things: "Wallace's". */
+let people = null;
+function peopleOfNames() {
+  if (!people) people = new Set(THEMES.filter((x) => x.common).flatMap((t) => loadSnapshot(t.slug).items.flatMap((i) => [...(i.labels.en || "").matchAll(/(\p{Lu}[\p{L}]{2,})'s?(?= |$)/gu)].map((m) => m[1].toLowerCase()))));
+  return people;
+}
 export function evenCase(out, theme, lang) {
+  /* A variety is a name in any language ("Spartan", "Kalterer Böhmer"), and
+     so is a family of plants. A fruit that the language writes small in the
+     names of other plants is no variety. */
+  if (theme.varieties && lang !== "en") return lang === "de" ? out : out.map((e) => { const [w] = e.word.split(" "), low = w.toLocaleLowerCase(lang); return smallIn(lang).has(low) || kindsOfFood(lang).has(low) ? { ...e, word: low + e.word.slice(w.length) } : e; });
+  if (theme.slug === "plant-families") return out.map((e) => ({ ...e, word: e.word[0].toLocaleUpperCase(lang) + e.word.slice(1) }));
   if (lang === "de" && theme.terms) return out.map((e) => ({ ...e, word: germanFirst(e.word, theme.family, theme.slug) }));
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
@@ -384,10 +439,17 @@ export function evenCase(out, theme, lang) {
       return { ...e, word: settled(done) };
     });
   }
-  if (theme.terms && lang !== "en") return out.map((e) => ({ ...e, word: beginsSmall(e.word, lang, theme.family) }));
+  if (theme.terms && lang !== "en") {
+    const even = out.map((e) => ({ ...e, word: insideSmall(beginsSmall(e.word, lang, theme.family), lang, theme.family) }));
+    /* Portuguese says whose syndrome it is: "síndrome de Omenn". */
+    if (lang === "pt") return even.map((e) => ({ ...e, word: e.word.replace(/^síndrome (?=\p{Lu}\p{Ll}+(?:[ -]|$))(?!Micro$)/u, "síndrome de ") }));
+    /* Indonesian and Turkish labels are often in title case. One that still
+       has a capital inside, on no name we know, is left out. */
+    return lang === "id" || lang === "tr" ? even.filter((e) => !e.word.split(" ").slice(1).some((w) => /^\p{Lu}\p{Ll}+$/u.test(w) && !namesInTerms(theme.family).has(w.toLowerCase()))) : even;
+  }
   /* English common names of living things: living-case.mjs. */
   if (lang === "en" && theme.common) return out.map((e) => ({ ...e, word: livingCase(e.word, american, PLANTS.has(theme.slug)) }));
-  if (theme.common) return out.map((e) => ({ ...e, word: livingFirst(e.word, lang, smallIn(lang)) }));
+  if (theme.common) return out.map((e) => ({ ...e, word: livingFirst(e.word, lang, smallIn(lang), lang === "id" || lang === "tr" ? peopleOfNames() : null) })).filter((e) => e.word);
   return out.map((e) => {
     const [first] = e.word.split(/[ -]/), low = first.toLocaleLowerCase(lang);
     if (first === low || !/^\p{Lu}\p{Ll}+$/u.test(first) || !small.has(low)) return e;
@@ -417,7 +479,13 @@ export function entries(theme, snap, lang) {
   }
   /* Two spellings of one word are one entry once they are made even. */
   const once = new Set();
-  const even = evenCase(out, theme, lang).filter((e) => { const k = e.word.toLocaleLowerCase(lang); return !once.has(k) && once.add(k); });
+  const mends = { ...(MEND[lang] || {})["*"], ...(MEND[lang] || {})[theme.slug] };
+  const mended = evenCase(out, theme, lang).flatMap((e) => {
+    const right = mends[e.word];
+    if (right === "") { dropped["left out by a reader"] = (dropped["left out by a reader"] || 0) + 1; return []; }
+    return right ? [{ ...e, word: right }] : [e];
+  });
+  const even = mended.filter((e) => { const k = e.word.toLocaleLowerCase(lang); return !once.has(k) && once.add(k); });
   const kept = even.slice(0, theme.max);
   if (even.length > kept.length) dropped["past the maximum"] = even.length - kept.length;
   return { kept, dropped };

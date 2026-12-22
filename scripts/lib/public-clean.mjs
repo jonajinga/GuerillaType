@@ -101,13 +101,11 @@ function scannerOf(salt) {
 }
 const scanners = new Map();
 
-function hashedMatcher(lines, salt) {
-  if (!scanners.has(salt)) scanners.set(salt, scannerOf(salt));
-  const scanner = scanners.get(salt);
-  const terms = lines.map(parse);
-  terms.forEach(scanner.mark);
+/* Where a hashed term ends if it stands at i of a text, or -1. */
+const endings = new Map();
+function endsAt(salt) {
+  if (endings.has(salt)) return endings.get(salt);
   const known = new Map();
-  /* Where the term ends if it stands at i, or -1. */
   function endAt(text, i, t) {
     let at = i;
     const words = [];
@@ -125,6 +123,16 @@ function hashedMatcher(lines, salt) {
     if (t.trail) while (at < text.length && isWord(text.charCodeAt(at))) at++;
     return at;
   }
+  endings.set(salt, endAt);
+  return endAt;
+}
+
+function hashedMatcher(lines, salt) {
+  if (!scanners.has(salt)) scanners.set(salt, scannerOf(salt));
+  const scanner = scanners.get(salt);
+  const terms = lines.map(parse);
+  terms.forEach(scanner.mark);
+  const endAt = endsAt(salt);
   /* As a search reads: from the left, the first term of the list that
      stands at a word, and on from its end. */
   return (text) => {
@@ -154,6 +162,73 @@ function readableMatcher(terms) {
 
 /* Finds a list's terms in a text: { index, text } for each, in order. */
 export const matcherOf = (list, salt) => (list.hashed ? hashedMatcher(list.hashed, salt) : readableMatcher(list.terms || []));
+/* Do these bytes hold any of these lists' hashed terms? One pass over a
+   file's bytes, with no text made of them, and a no is certain: a term's
+   words are letters and signs of one byte each, so they stand in the bytes
+   as they do in the text. Where a first word's short check answers, the few
+   bytes there are made text and held against the terms themselves. A list
+   written in words is not asked about here. */
+const WORD = new Uint8Array(256), LOW = new Uint8Array(256);
+for (let c = 0; c < 256; c++) { WORD[c] = isWord(c) ? 1 : 0; LOW[c] = low(c); }
+export function quickCheckOf(lists, salt) {
+  const terms = lists.flatMap((l) => (l.hashed || []).map(parse));
+  const base = baseOf(salt);
+  /* A kind for each length of a first word, open at its beginning or not. */
+  const kinds = [...new Set(terms.map((t) => `${t.lead ? "*" : "-"}${t.lens[0]}`))].sort();
+  const lens = Int32Array.from(kinds, (k) => +k.slice(1)), L = kinds.length;
+  const powers = Int32Array.from(lens, (k) => { let p = 1; for (let i = 0; i < k; i++) p = Math.imul(p, base); return p; });
+  const marks = new Uint8Array(65536 * L);
+  for (const t of terms) marks[65536 * kinds.indexOf(`${t.lead ? "*" : "-"}${t.lens[0]}`) + t.first] = 1;
+  const open = kinds.filter((k) => k[0] === "*").length;   // "*" sorts before "-"
+  const endAt = endsAt(salt), longest = 4 * Math.max(0, ...terms.map((t) => t.lens.reduce((a, b) => a + b + 1, 1)));
+  const stands = (buf, at, j, f) => {
+    const piece = buf.toString("utf8", at, at + longest);
+    return terms.some((t) => t.first === f && t.lens[0] === lens[j] && t.lead === j < open && endAt(piece, 0, t) >= 0);
+  };
+  /* Two rooms kept from file to file: every sum to a place, and the places
+     where a word begins. Both are filled with no branch on what a letter
+     is, which is most of what this costs. */
+  let room = new Int32Array(1 << 16), starts = new Int32Array(1 << 16);
+  const fill = (buf, n, roll, at, by, low, word) => {
+    let h = 0, count = 0, before = 0;
+    for (let i = 0; i < n; i++) {
+      const c = buf[i], w = word[c];
+      h = (Math.imul(h, by) + low[c]) | 0;
+      roll[i + 1] = h;
+      at[count] = i;
+      count += w & (before ^ 1);
+      before = w;
+    }
+    return count;
+  };
+  const anywhere = (buf, n, roll, word, seen, j, k, power, from) => {
+    for (let at = 0, end = k; end <= n; at++, end++) {
+      let f = (roll[end] - Math.imul(roll[at], power)) | 0;
+      f = Math.imul(f ^ (f >>> 15), 0x9e3779b1); f = (f ^ (f >>> 16)) & 0xffff;
+      if (seen[from + f] === 1 && word[buf[at]] === 1 && stands(buf, at, j, f)) return true;
+    }
+    return false;
+  };
+  const atStarts = (buf, n, roll, at, count, seen, j, k, power, from) => {
+    for (let i = 0; i < count; i++) {
+      const a = at[i], end = a + k;
+      if (end > n) break;
+      let f = (roll[end] - Math.imul(roll[a], power)) | 0;
+      f = Math.imul(f ^ (f >>> 15), 0x9e3779b1); f = (f ^ (f >>> 16)) & 0xffff;
+      if (seen[from + f] === 1 && stands(buf, a, j, f)) return true;
+    }
+    return false;
+  };
+  return (buf) => {
+    const n = buf.length;
+    if (room.length <= n) { room = new Int32Array(n * 2); starts = new Int32Array(n * 2); }
+    const count = fill(buf, n, room, starts, base, LOW, WORD);
+    for (let j = 0; j < L; j++) {
+      if (j < open ? anywhere(buf, n, room, WORD, marks, j, lens[j], powers[j], 65536 * j) : atStarts(buf, n, room, starts, count, marks, j, lens[j], powers[j], 65536 * j)) return true;
+    }
+    return false;
+  };
+}
 /* Is this text one of the list's terms, whole? */
 export function wholeOf(list, salt) {
   const find = matcherOf(list, salt);

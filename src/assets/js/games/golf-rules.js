@@ -9,9 +9,11 @@
    does, so a higher score is better: 3 at par, 2 one over, 1 two over, and
    none for more.
 
-   No imports that touch the page: plain-keys.js is pure. */
+   No imports that touch the page: plain-keys.js and ciphers-rules.js
+   are pure. */
 
 import { typesAs } from "../engine/plain-keys.js";
+import { hash, seeded } from "./ciphers-rules.js";
 
 export const HOLES = 9;
 /* The pause between one hole and the next. */
@@ -33,15 +35,41 @@ export function resultName(over) {
 /* Strokes over par as a golfer writes them: "Even", "+3". */
 export const overText = (over) => (over <= 0 ? "Even" : `+${over}`);
 
-/* Nine holes from a pool, none twice. */
-export function course(pool, rand = Math.random) {
-  const list = Array.isArray(pool) ? pool.slice() : [];
+function shuffled(pool, rand) {
+  const list = pool.slice();
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [list[i], list[j]] = [list[j], list[i]];
   }
-  return list.slice(0, HOLES);
+  return list;
 }
+/* Nine holes from a pool, none twice. */
+export const course = (pool, rand = Math.random) => shuffled(Array.isArray(pool) ? pool : [], rand).slice(0, HOLES);
+
+/* ---- The daily course (plans/games.md, section 4) ----
+
+   Nine holes from the short course's proverbs, chosen by the UTC date
+   and the same for everyone. The pool is shuffled once for each run of
+   days it can fill (ten, with ninety proverbs) and dealt out nine at a
+   time, so no proverb comes twice within a run. */
+export function dailyCourse(pool, day) {
+  const list = Array.isArray(pool) ? pool : [];
+  const date = Date.parse(`${day}T00:00:00Z`);
+  if (list.length < HOLES || !Number.isFinite(date)) return [];
+  const n = Math.round(date / 86400000), days = Math.floor(list.length / HOLES);
+  const run = Math.floor(n / days), at = n - run * days;
+  return shuffled(list, seeded(hash("golf-daily-v1:" + run))).slice(at * HOLES, (at + 1) * HOLES);
+}
+/* The daily course's board and a camp's card count strokes over par, not
+   points: two cards of 20 points can be 7 over and 30 over. On a board a
+   higher score is better, so it is this number less the strokes over. */
+export const DAILY_TOP = 10000;
+export const dailyScore = (over) => Math.max(0, DAILY_TOP - Math.max(0, over | 0));
+export const dailyOver = (score) => Math.max(0, DAILY_TOP - (Number(score) || 0));
+/* In words, for a heading: "even par", "2 over par". */
+export const overWords = (over) => (over <= 0 ? "even par" : `${over} over par`);
+/* On a scorecard, where a hole has a narrow column: "E", "+1". */
+export const overShort = (over) => (over <= 0 ? "E" : `+${over}`);
 
 /* Where Backspace with a modifier (a word at a time) goes back to: the
    start of the word the cursor is in, or of the one before it. */
@@ -59,6 +87,7 @@ export function wordStart(text, pos) {
    browser sends the keys it took, each with its time in the round, and
    this plays them again on the same rules. The holes are the ticket's:
    the short course is drawn from seeded(seed) as the page draws it; the
+   daily course from the ticket's day; the
    long course's holes are the ones the browser names, which the caller
    has checked against the course's shape.
 

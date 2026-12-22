@@ -43,6 +43,11 @@
     {{ row.range("pref-soundVolume", { min: 0, max: 100, step: 5, value: 50 }) }}
     {{ row.select("pref-timeWarning") }}
     {{ row.toggle("pref-haptics") }}
+    {#- The games' own sounds (games/sounds.js), with a volume of their own. -#}
+    {%- if site.gameSounds %}
+    {{ row.toggle("pref-gameSounds", { checked: true }) }}
+    {{ row.range("pref-gameSoundVolume", { min: 0, max: 100, step: 5, value: 30 }) }}
+    {%- endif %}
   {{ row.endgroup("sounds") }}
 
   {#- The background sound (notes/reading-features-plan.md, part C; the

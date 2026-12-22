@@ -46,7 +46,7 @@ import { excerptOf } from "../share/result-link.js";
 /* Read directly, and only to answer one question: is a write from a
    run that has just finished still in the air? See settleReplays(). */
 import { get as getReplay, list as listReplays, idbSupported, KEEP as REPLAYS_KEPT } from "../engine/replay-store.js";
-import { prefsFromMask } from "../share/codec.js";
+import { prefsFromMask, storedMask } from "../share/codec.js";
 import { localeForList } from "../engine/case-fold.js";
 import { parseTestKey, parseQuoteKey, quoteBestWords, setupWords, QUOTE_LENGTHS, lifetimeBest } from "../engine/test-rules.js";
 import { ZEN_BESTS, cleanZenBests, zenTimeText } from "../engine/zen-bests.js";
@@ -698,7 +698,7 @@ async function mountDayRun(li) {
         keylog: replay.keylog,
         target: replay.text,
         ms: Number(s.ms) || undefined,
-        prefs: s.link && s.link.prefs != null ? prefsFromMask(s.link.prefs) : {},
+        prefs: s.link && s.link.prefs != null ? prefsFromMask(storedMask(s.link.prefs)) : {},
         locale: localeForList(s.lang),
         unit: UNIT,
         fromZero,

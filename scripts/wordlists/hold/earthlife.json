@@ -1406,6 +1406,120 @@
    "label": "Hereditäre Neuralgische Amyotrophie",
    "why": "misspelled, or not of the theme",
    "lang": "de"
+  },
+  {
+   "id": "Q190831",
+   "label": "Центральная окклюзия вен сетчатки",
+   "why": "misspelled, or not of the theme",
+   "lang": "ru"
+  },
+  {
+   "id": "Q6708266",
+   "label": "Carcinoma linfoepitelial-like",
+   "why": "misspelled, or not of the theme",
+   "lang": "pt"
+  },
+  {
+   "id": "Q55780397",
+   "label": "Máculas café-com-leite isoladas familiar",
+   "why": "misspelled, or not of the theme",
+   "lang": "pt"
+  },
+  {
+   "id": "Q2438516",
+   "label": "reactive airways dysfunction syndrome",
+   "why": "misspelled, or not of the theme",
+   "lang": "nl"
+  },
+  {
+   "id": "Q852094",
+   "label": "Zespół Kuwady",
+   "why": "misspelled, or not of the theme",
+   "lang": "pl"
+  },
+  {
+   "id": "Q9390250",
+   "label": "Zespół Hoffmana",
+   "why": "misspelled, or not of the theme",
+   "lang": "pl"
+  },
+  {
+   "id": "Q974928",
+   "label": "Pycnodysostosis",
+   "why": "misspelled, or not of the theme",
+   "lang": "tr"
+  },
+  {
+   "id": "Q3725646",
+   "label": "Oculoauriculofrontonasal sendrom",
+   "why": "misspelled, or not of the theme",
+   "lang": "tr"
+  },
+  {
+   "id": "Q4463723",
+   "label": "kavernöz sinus trombozu",
+   "why": "misspelled, or not of the theme",
+   "lang": "tr"
+  },
+  {
+   "id": "Q55783173",
+   "label": "Oculoauriculofrontonasal sendrom",
+   "why": "misspelled, or not of the theme",
+   "lang": "tr"
+  },
+  {
+   "id": "Q105434",
+   "label": "hypochondriacs",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
+  },
+  {
+   "id": "Q203601",
+   "label": "Pneumothoraks",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
+  },
+  {
+   "id": "Q467635",
+   "label": "sel mieloma",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
+  },
+  {
+   "id": "Q1131786",
+   "label": "Cor pulmonal",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
+  },
+  {
+   "id": "Q1327700",
+   "label": "Reaktif Artritis",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
+  },
+  {
+   "id": "Q2113512",
+   "label": "بروتيوباثي",
+   "why": "misspelled, or not of the theme",
+   "lang": "ar"
+  },
+  {
+   "id": "Q4117969",
+   "label": "أمراض متوسطة التمنيع",
+   "why": "misspelled, or not of the theme",
+   "lang": "ar"
+  },
+  {
+   "id": "Q580754",
+   "label": "Masochismus",
+   "why": "unfit for a classroom",
+   "lang": "de"
+  },
+  {
+   "id": "Q580754",
+   "label": "Masochizm",
+   "why": "unfit for a classroom",
+   "lang": "pl"
   }
  ],
  "medicines": [
@@ -2275,6 +2389,66 @@
    "label": "melagatran",
    "why": "misspelled, or not of the theme",
    "lang": "fr"
+  },
+  {
+   "id": "Q418274",
+   "label": "копаксон",
+   "why": "misspelled, or not of the theme",
+   "lang": "ru"
+  },
+  {
+   "id": "Q430675",
+   "label": "Plantago afra",
+   "why": "misspelled, or not of the theme",
+   "lang": "it"
+  },
+  {
+   "id": "Q170617",
+   "label": "Glucagon",
+   "why": "misspelled, or not of the theme",
+   "lang": "tr"
+  },
+  {
+   "id": "Q408801",
+   "label": "Celecoxib",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
+  },
+  {
+   "id": "Q411175",
+   "label": "Mifamurtida",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
+  },
+  {
+   "id": "Q420626",
+   "label": "glibenclamide",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
+  },
+  {
+   "id": "Q10860583",
+   "label": "Trimetilglisina",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
+  },
+  {
+   "id": "Q239569",
+   "label": "أموياكوين",
+   "why": "misspelled, or not of the theme",
+   "lang": "ar"
+  },
+  {
+   "id": "Q263713",
+   "label": "نيفاربين",
+   "why": "misspelled, or not of the theme",
+   "lang": "ar"
+  },
+  {
+   "id": "Q423586",
+   "label": "بينتا غاسترين",
+   "why": "misspelled, or not of the theme",
+   "lang": "ar"
   }
  ],
  "medical-procedures": [
@@ -3138,6 +3312,73 @@
    "label": "Lamaze",
    "why": "not of the theme, or not its name",
    "lang": "de"
+  },
+  {
+   "id": "Q1345833",
+   "label": "enucleation of the eyes",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q5380863",
+   "label": "Enucleation",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q7448220",
+   "label": "self-surgery",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q8098773",
+   "label": "Self-enucleation",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q2668225",
+   "label": "eletroflotação",
+   "why": "misspelled, or not of the theme",
+   "lang": "pt"
+  },
+  {
+   "id": "Q760348",
+   "label": "Oftalmoloji",
+   "why": "misspelled, or not of the theme",
+   "lang": "tr"
+  },
+  {
+   "id": "Q1344645",
+   "label": "Ileoustomy",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
+  },
+  {
+   "id": "Q15847787",
+   "label": "alcohol enema",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q11830386",
+   "label": "Schwatrz's test",
+   "why": "misspelled, doubled, or not a procedure",
+   "lang": "en"
+  },
+  {
+   "id": "Q12019648",
+   "label": "hiporehabilitation",
+   "why": "misspelled, doubled, or not a procedure",
+   "lang": "en"
+  },
+  {
+   "id": "Q56312307",
+   "label": "blood tests",
+   "why": "misspelled, doubled, or not a procedure",
+   "lang": "en"
+  },
+  {
+   "id": "Q15636234",
+   "label": "ectomy",
+   "why": "misspelled, doubled, or not a procedure",
+   "lang": "en"
   }
  ],
  "medical-instruments": [
@@ -4350,6 +4591,18 @@
    "id": "Q44580140",
    "label": "drain device",
    "why": "not an instrument, or not its name"
+  },
+  {
+   "id": "Q3663556",
+   "label": "قسطر فولي",
+   "why": "misspelled, or not of the theme",
+   "lang": "ar"
+  },
+  {
+   "id": "Q1469893",
+   "label": "مقياس موضوع صورة",
+   "why": "garbled",
+   "lang": "ar"
   }
  ],
  "symptoms": [
@@ -5064,6 +5317,24 @@
    "id": "Q7903697",
    "label": "uveoparotitis",
    "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q3491504",
+   "label": "bruit",
+   "why": "misspelled, or not of the theme",
+   "lang": "pt"
+  },
+  {
+   "id": "Q203601",
+   "label": "Pneumothoraks",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
+  },
+  {
+   "id": "Q2163996",
+   "label": "Fasiasi",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
   }
  ],
  "medical-specialties": [
@@ -5251,6 +5522,12 @@
    "id": "Q43387060",
    "label": "psychiatric semiology",
    "why": "a subject of study, not a specialty"
+  },
+  {
+   "id": "Q110591990",
+   "label": "omurga ameliyatı",
+   "why": "misspelled, or not of the theme",
+   "lang": "tr"
   }
  ],
  "anatomy": [
@@ -6810,6 +7087,161 @@
    "label": "Nervus saphenush",
    "why": "misspelled, or not of the theme",
    "lang": "de"
+  },
+  {
+   "id": "Q2663245",
+   "label": "proximal",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q2764039",
+   "label": "distal",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q558363",
+   "label": "зрение",
+   "why": "misspelled, or not of the theme",
+   "lang": "ru"
+  },
+  {
+   "id": "Q12383338",
+   "label": "acrticulação carpometacarpal",
+   "why": "misspelled, or not of the theme",
+   "lang": "pt"
+  },
+  {
+   "id": "Q707703",
+   "label": "Short gastric arteries",
+   "why": "misspelled, or not of the theme",
+   "lang": "nl"
+  },
+  {
+   "id": "Q214275",
+   "label": "common carotid arter",
+   "why": "misspelled, or not of the theme",
+   "lang": "tr"
+  },
+  {
+   "id": "Q868506",
+   "label": "vili intestinium",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
+  },
+  {
+   "id": "Q238516",
+   "label": "5-HT receptor",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q410134",
+   "label": "dynein",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q410568",
+   "label": "adrenergic receptor",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q410974",
+   "label": "myelin basic protein",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q415496",
+   "label": "dopamine receptor",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q416781",
+   "label": "ryanodine receptor",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q417662",
+   "label": "ribonucleoprotein complex",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q420927",
+   "label": "protein complex",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q423107",
+   "label": "rhodopsin",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q830806",
+   "label": "beta adrenergic receptor",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q911125",
+   "label": "human leukocyte antigen",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q1102066",
+   "label": "microtubule-associated proteins",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q1187783",
+   "label": "neurotransmitter receptor",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q1903925",
+   "label": "tenascin",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q1976174",
+   "label": "fibrous protein",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q2383767",
+   "label": "motor protein",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q5649486",
+   "label": "neurophysin",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q21100804",
+   "label": "clathrin complex",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q21125262",
+   "label": "signal recognition particle receptor complex",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q24774223",
+   "label": "calsequestrin",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q60791872",
+   "label": "fodrin",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q66563066",
+   "label": "cytoskeletal proteins",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q66563549",
+   "label": "alpha actinin",
+   "why": "a molecule, not a part of the body"
   }
  ],
  "muscles": [
@@ -7143,6 +7575,12 @@
    "label": "Glóbulos rojos empacados",
    "why": "misspelled, or not Spanish",
    "lang": "es"
+  },
+  {
+   "id": "Q2619679",
+   "label": "Acineto",
+   "why": "misspelled, or not of the theme",
+   "lang": "tr"
   }
  ],
  "enzymes": [
@@ -7278,6 +7716,18 @@
    "label": "Transkriptionsfaktor IIB",
    "why": "misspelled, or not of the theme",
    "lang": "de"
+  },
+  {
+   "id": "Q2912732",
+   "label": "Polyvinyl-alcohol dehydrogenase",
+   "why": "misspelled, or not of the theme",
+   "lang": "nl"
+  },
+  {
+   "id": "Q903924",
+   "label": "bcr",
+   "why": "misspelled, or not of the theme",
+   "lang": "id"
   }
  ],
  "rocks": [

@@ -1,0 +1,24 @@
+/* The race track (live/track.js; plans/race-results.md, section 4). Lanes:
+   the codename, the line to the flag, and the figure, 32 px a racer. The
+   strip: one line 28 px tall with every mark on it, and your figure. The
+   marks move by transform alone. */
+.race-track{font-family:var(--font-sans);font-size:var(--fs-200);font-variant-numeric:tabular-nums;margin:var(--space-3) 0}
+.race-track--lanes{display:grid;grid-template-columns:fit-content(45%) minmax(0,1fr) 6.5rem;column-gap:var(--space-5);align-items:center;padding-top:var(--space-2)}
+.race-track--strip{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--space-4);align-items:center;min-height:28px;padding-top:var(--space-2)}
+.race-track__who{display:flex;align-items:center;gap:var(--space-2);min-height:32px;min-width:0;color:var(--fg-0)}
+.race-track__name{min-width:0;overflow-wrap:anywhere;font-weight:var(--fw-semibold)}
+.race-track__rec{display:inline-flex;color:var(--fg-2)}
+.race-track__rec .icon{width:14px;height:14px}
+.race-track__line{position:relative;height:28px}
+.race-track__line::before{content:"";position:absolute;inset:auto 0 auto 0;top:50%;border-top:1px solid color-mix(in oklab, var(--rule) 55%, transparent)}
+.race-track__line::after{content:"";position:absolute;right:0;top:4px;bottom:4px;border-right:2px solid var(--fg-0)}
+.race-track__flag{position:absolute;right:-1px;top:-11px;color:var(--fg-0);line-height:0}
+.race-track__flag .icon{width:14px;height:14px}
+.race-track--lanes .race-track__line:not(:nth-child(2)) .race-track__flag{display:none}
+.race-track__mark{position:absolute;left:0;top:7px;width:14px;height:14px;will-change:transform}
+.race-track__mark :is(svg,.racer-mark){display:block;width:14px;height:14px}
+.race-track__mark[data-you]{z-index:1}
+.race-track__figure{text-align:right;color:var(--fg-0);white-space:nowrap;min-width:4.5rem}
+.race-track__figure[data-time]{font-weight:var(--fw-semibold)}
+/* The race's bar keeps to the text's column, as the track does. */
+.tt-stage .live-bar{max-width:none}

@@ -1,7 +1,7 @@
 ---
-release: 616
+release: 653
 date: 2026-12-22
-order: 644
+order: 685
 title: "Several word lists at once"
 labels: [typing-test]
 ---

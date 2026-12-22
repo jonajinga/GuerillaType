@@ -157,12 +157,16 @@ export function livingCase(entry, american, plant) {
    "Şili flamingosu"), so a word that is a name, or a Dutch one that ends
    as an adjective of a place or a possessive does, keeps its capital.
    German writes its nouns large and is left alone. */
-const PLACE_TR = new Set("amerika amerikan afrika afrikalı asya avrupa avustralya hindistan hint çin japon şili kıbrıs mısır anadolu akdeniz karadeniz kafkas arap iran suriye türk halep girit rusya sibirya brezilya meksika kanada kaliforniya ispanya italya fransız ingiliz alman macar yunan hazar himalaya filipin filipinler endonezya malezya tayland vietnam kore moğol tibet nepal seylan madagaskar güney kuzey doğu batı atlas pasifik galapagos hawaii yeni komodo nil kongo gabon kenya somali etiyopya cezayir fas tunus libya sudan arjantin peru bolivya ekvador kolombiya venezuela guyana küba jamaika haiti finike van kızılırmak sumatra java cava borneo bali".split(" "));
+const PLACE_TR = new Set("amerika amerikan afrika afrikalı asya avrupa avustralya hindistan hint çin japon şili kıbrıs mısır anadolu akdeniz karadeniz kafkas arap iran suriye türk halep girit rusya sibirya brezilya meksika kanada kaliforniya ispanya italya fransız ingiliz alman macar yunan hazar himalaya filipin filipinler endonezya malezya tayland vietnam kore moğol tibet nepal seylan madagaskar atlas pasifik galapagos hawaii yeni komodo nil kongo gabon kenya somali etiyopya cezayir fas tunus libya sudan arjantin peru bolivya ekvador kolombiya venezuela guyana küba jamaika haiti finike van kızılırmak sumatra java cava borneo bali".split(" "));
 /* Turkish words that are also a place: island, walrus. */
 const TR_WORDS = new Set(["ada", "mors"]);
+/* Words of the language that are also some English name. */
+const WORDS_TOO = { id: new Set("batu bukit gunung sungai manta marca major para pampas perak rosa sultan tarbagan vanga hazel dent amazon boke lang".split(" ")), tr: new Set("biber kral lori maki sultan kaplan kakadu saint".split(" ")) };
+const PLACE_ID = new Set("enggano ladakh rote indocina etiopia nubia hatinh kerinci krakatau sahul arfak britania inggris belanda jawa sumatera sumatra sulawesi kalimantan maluku papua bali flores timor lombok sumba sumbawa eropa afrika amerika asia australia filipina jepang cina tiongkok india jerman rusia siberia melayu malaya malaysia thailand vietnam kuba jamaika brazil peru chili meksiko madagaskar selandia hawaii halmahera sangihe tanimbar bangka peleng kalao mentawai nias simeulue buru seram aru ambon biak yapen borneo tenggara irian christmas tenasserim assam himalaya nepal tibet kongo gabon kenya tanzania angola ethiopia somalia mesir arab persia turki kaspia mediterania atlantik pasifik kanada alaska kalifornia florida texas kolombia venezuela guyana ekuador bolivia argentina paraguay galapagos lompobattang manchuria korea taiwan formosa hainan kashmir burma myanmar laos kamboja andaman nikobar seychelles komoro karibia haiti bahama georgia".split(" "));
+const PLACE_TR_MORE = new Set("seyşeller tasmanya formoza balear gürcü türkmen türkistan hispanyola serrado kap gat nikobar andaman sulavesi seram buru halmahera tanimbar yemen umman mozambik angola zanzibar kanarya azor korsika sardinya sicilya balkan alp karpat ural sahra yeniçağ".split(" "));
 /* Dutch adjectives of a place that a source writes small. */
 const NL_PLACES = new Set("egeïsche europese aziatische afrikaanse amerikaanse chinese japanse indische australische siberische perzische turkse griekse spaanse franse duitse engelse italiaanse russische mexicaanse braziliaanse canadese noorse zweedse arabische".split(" "));
-export function livingFirst(entry, lang, small = new Set()) {
+export function livingFirst(entry, lang, small = new Set(), people = null) {
   if (lang === "es") entry = entry.replace(/^(\p{L}+)-de /u, "$1 de ");
   if (lang === "de") return entry;
   const words = entry.split(" ");
@@ -182,6 +186,26 @@ export function livingFirst(entry, lang, small = new Set()) {
     if (lang === "es" && /^(?:Sur|Norte|Este|Oeste)$/.test(w) && words[i - 1] === "del") words[i] = low;
     else if (/^\p{Lu}\p{Ll}+$/u.test(w) && !after && small.has(low) && !NAMES.has(low)) words[i] = low;
     else if (/^\p{Ll}{4,}$/u.test(w) && /^(?:de|del|di|do|da)$/.test(words[i - 1]) && NAMES.has(low) && small.has("^" + low)) words[i] = upper(w);
+  }
+  /* Indonesian and Turkish sources write many places and people small. */
+  if (people) {
+    const all = [head, ...words.slice(1)];
+    const place = (low) => (lang === "id" ? PLACE_ID.has(low) : PLACE_TR.has(low) || PLACE_TR_MORE.has(low));
+    let lost = false;
+    const out = all.map((w, k) => {
+      const low = w.toLocaleLowerCase(lang), large = low[0].toLocaleUpperCase(lang) + low.slice(1);
+      const next = (all[k + 1] || "").toLocaleLowerCase(lang), last = (all[k - 1] || "").toLocaleLowerCase(lang);
+      if (lang === "tr" && /^(?:kuzey|güney|doğu|batı|orta|yeni)$/.test(low)) return place(next) || NAMES.has(next) ? large : low;
+      if (lang === "id" && /^(?:utara|selatan|timur|barat|tengah|baru)$/.test(low)) return place(last) ? large : low;
+      if (place(low)) return large;
+      const named = people.has(low) || NAMES.has(low);
+      if (/^\p{Ll}{4,}$/u.test(w)) return named && !WORDS_TOO[lang].has(low) ? large : w;
+      if (k && /^\p{Lu}\p{Ll}+$/u.test(w) && small.has(low)) return low;
+      /* A capital on no name we know: a label in title case, or English. */
+      if (k && /^\p{Lu}\p{Ll}+$/u.test(w) && !named) lost = true;
+      return w;
+    }).join(" ");
+    return lost ? "" : out;
   }
   return [head, ...words.slice(1)].join(" ");
 }

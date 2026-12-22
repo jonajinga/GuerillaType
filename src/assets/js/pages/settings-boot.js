@@ -426,6 +426,8 @@ export async function mountSettings({ signal } = {}) {
     "errorSoundAlone", "teasing",
     /* The quieter sound as a key comes up, with Your keyboard (release K4), on. */
     "soundRelease",
+    /* The games' sounds (games/sounds.js), on. */
+    "gameSounds",
     /* Mute all sounds (util/sound-switch.js), off. */
     "soundMuted",
   ];
@@ -433,6 +435,7 @@ export async function mountSettings({ signal } = {}) {
     /* M7a look and feel. */
     "errorSound", "timeWarning", "timerStyle", "caretSmoothSpeed", "paceCaret",
     /* Test behaviour card. */
+    "raceTrack",  // the track in a live race (RR6)
     "difficulty", "confidenceMode", "indicateTypos", "quickRestart", "paragraphRestart",
     /* Delete on error: off, the letter, or the word (typing-engine.js). */
     "deleteOnError",
@@ -553,7 +556,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "saveResults", "coachCard", "resultsJump", "recentSearches", "crowdGhosts", "helpButton", "askCoach", "focusBlur", "soundRelease", "motion"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "saveResults", "coachCard", "resultsJump", "recentSearches", "crowdGhosts", "helpButton", "askCoach", "focusBlur", "soundRelease", "gameSounds", "motion"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;
@@ -588,6 +591,8 @@ export async function mountSettings({ signal } = {}) {
     const vol = document.getElementById("pref-soundVolume");
     /* 0 is a volume (silence), not a missing one. */
     if (vol) vol.value = Math.round((typeof prefs.soundVolume === "number" ? prefs.soundVolume : 0.5) * 100);
+    const gameVol = document.getElementById("pref-gameSoundVolume");
+    if (gameVol) gameVol.value = Math.round((typeof prefs.gameSoundVolume === "number" ? prefs.gameSoundVolume : 0.3) * 100);
     /* Highlight was a switch: a profile's true is the current word
        (util/text-look.js highlightOf). */
     const hlSel = document.getElementById("pref-highlightWord");
@@ -705,6 +710,7 @@ export async function mountSettings({ signal } = {}) {
   let pageForCard = null;
   const cardSettings = mountCardSettings({ signal, changed: () => { if (pageForCard) pageForCard.refresh(); } });
   bindPreference(document.getElementById("pref-soundVolume"), "soundVolume", (v) => parseInt(v, 10) / 100);
+  bindPreference(document.getElementById("pref-gameSoundVolume"), "gameSoundVolume", (v) => parseInt(v, 10) / 100);
   Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => {
     const n = SPEED_FLOORS.has(k) ? inputWpm(parseFloat(v), speedUnit()) : parseInt(v, 10);
     return Number.isFinite(n) && n > 0 ? Math.min(PREF_FLOORS[k], n) : 0;
