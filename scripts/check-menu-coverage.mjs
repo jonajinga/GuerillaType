@@ -980,7 +980,10 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     if (!p) { if (s.id !== "play") bad.held.push(`${s.id} has no Everything page`); continue; }
     const pn = s.page.panel || {};
     const menus = [...s.page.links.map((i) => i.href), ...(pn.blocks || []).flatMap((b) => b.items.map((i) => i.href)), ...(pn.first ? [pn.first.href] : []), ...(pn.quick ? pn.quick.rows.flatMap((r) => r.chips.map((c) => c[1])) : [])];
-    const lost = [...new Set(menus)].filter((h) => !p.links.includes(h));
+    /* Everything in Compete names Games once, and no game (December 22,
+       2026): a game its menu names is held by Games, which that row opens. */
+    const games = s.id === "compete" && p.links.includes("/games/") ? s.groups.find((g) => g.id === "games").items.map((i) => i.href) : [];
+    const lost = [...new Set(menus)].filter((h) => !p.links.includes(h) && !games.includes(h));
     if (lost.length) bad.held.push(`${s.id}: ${lost.join(" ")}`);
   }
   chk(bad.h1.length === 0, `J. each of the ${secPages.length} section pages and the ${evPages.length - 1} other Everything pages has one h1: the section's name, or the page's own ("Everything in the Library")`, bad.h1.slice(0, 3).join(" | "));
@@ -1604,11 +1607,14 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
     const there = hrefsIn(html);
     /* A searchOnly item (a game Compete's page leaves to All games) is
        on Games, the page its group's last row opens, so no link is
-       left out: it is one press further. */
+       left out: it is one press further. Since December 22, 2026
+       Everything in Compete names Games once and no game, so that it does
+       not grow with every game: each of Compete's games is on Games. */
+    const viaGames = (s, g, i) => i.searchOnly || (s.id === "compete" && g.id === "games" && i.href !== "/games/");
     const onGames = hrefsIn(await readFile(join(ROOT, "games", "index.html"), "utf8"));
     for (const g of sec.groups) for (const i of g.items) {
       seen++;
-      if (i.panelOnly ? !there.has(i.href) : i.searchOnly ? !(onGames.has(i.href) && there.has("/games/")) : i.href !== sec.page.href && !there.has(i.href)) missingFrom.push(`${i.searchOnly ? "/games/" : sec.page.all || sec.page.href} lacks ${i.label} (${i.href})`);
+      if (i.panelOnly ? !there.has(i.href) : viaGames(sec, g, i) ? !(onGames.has(i.href) && there.has("/games/")) : i.href !== sec.page.href && !there.has(i.href)) missingFrom.push(`${viaGames(sec, g, i) ? "/games/" : sec.page.all || sec.page.href} lacks ${i.label} (${i.href})`);
     }
   }
   chk(seen === total && missingFrom.length === 0, `G. every item of every section (${seen} in this build) is on its section's Everything page (/menu/<section>/all/; You's and Play's own page), or, a game with accounts, on Games, which that page opens`, missingFrom.slice(0, 4).join(" | "));

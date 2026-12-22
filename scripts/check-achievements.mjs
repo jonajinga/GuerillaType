@@ -320,6 +320,14 @@ const NEW_IDS = new Set(SHIPPED["2026-11-22"]);
   chk(!sTo2(catalogFor(false), { achievements: [] }).some((a) => a.sameAs) && sTo2(catalogFor(false), { achievements: ["first-1k-chars"] }).some((a) => a.id === "first-1k-chars"), "Stats shows a retired one only to a profile that holds it");
   chk(Object.keys(RETIRED_GAME_KEYS).every((g) => !(g in GAME_KEYS)), "the retired games' modes are no longer among the games' modes", Object.keys(GAME_KEYS).join());
   const full = { achievements: [], gameStats: { byMode: { "stack-classic": { rounds: 9, bestCount: 99, totalCaught: 999, bestStreak: 9 }, "stack-sprint": { rounds: 1 }, "snake-classic": { rounds: 9, bestCount: 99, totalCaught: 999 }, "snake-calm": { rounds: 1 } } }, lifetime: {}, sessions: [], daily: {} };
+  /* Every storm asked for three modes until Numbers came (December 22,
+     2026), and asks for four of whoever has not earned it. */
+  {
+    const three = { storm: { rounds: 4 }, "storm-prose": { rounds: 2 }, "storm-code": { rounds: 1 } };
+    const at = (achievements) => evaluate({ achievements, sessions: [], lifetime: {}, daily: {}, gameStats: { rounds: 7, byMode: three } }, { game: "storm", mode: "storm" });
+    const had = at(["storm-all-modes"]), hadNot = at([]);
+    chk(had.unlocked.includes("storm-all-modes") && !had.earned.includes("storm-all-modes") && !hadNot.unlocked.includes("storm-all-modes") && !byId("storm-all-modes").retired && /four modes/.test(byId("storm-all-modes").desc), "whoever earned Every storm in three modes keeps it, and it asks four of anyone else");
+  }
   const anew = evaluate(full, { game: "stack", mode: "stack-classic" });
   chk(!anew.unlocked.some((id) => retired.some((a) => a.id === id)), "a profile with every retired best earns none of their achievements anew", anew.unlocked.filter((id) => retired.some((a) => a.id === id)).join(","));
   const holder = evaluate({ ...full, achievements: ["stack-rows-3", "snake-words-10"] }, null);
@@ -410,7 +418,7 @@ console.log("\nJ. each new check does what its sentence says");
   both("pins-5", P({ pins: Object.fromEntries([...Array(5).keys()].map((i) => [`p${i}`, { at: "x", kind: "test", url: "/" }])) }), P({ pins: Object.fromEntries([...Array(5).keys()].map((i) => [`p${i}`, i ? { at: "x", kind: "test", url: "/" } : { at: "x", deleted: true }])) }), "five pins kept; an unpinned one is not a pin");
   const games = (byMode) => ({ gameStats: { rounds: 0, byMode } });
   both("games-every-game", P(games({ "catch-sprint": { rounds: 1 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, storm: { rounds: 1 }, "stars-classic": { rounds: 1 }, "golf-short": { rounds: 1 }, "skyline-sprint": { rounds: 1 }, "ciphers-daily": { rounds: 1 }, "fireworks-harbor": { rounds: 1 }, "fire-calm": { rounds: 1 } })), P(games({ "catch-sprint": { rounds: 3 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, "storm-code": { rounds: 1 } })), "a round of each game");
-  both("storm-all-modes", P(games({ storm: { rounds: 1 }, "storm-prose": { rounds: 1 }, "storm-code": { rounds: 1 } })), P(games({ storm: { rounds: 2 }, "storm-prose": { rounds: 1 } })), "all three modes of Punctuation Storm, the Mixed one kept as \"storm\"");
+  both("storm-all-modes", P(games({ storm: { rounds: 1 }, "storm-prose-90": { rounds: 1 }, "storm-code": { rounds: 1 }, "storm-numbers": { rounds: 1 } })), P(games({ storm: { rounds: 2 }, "storm-mixed-90": { rounds: 2 }, "storm-prose": { rounds: 1 }, "storm-code": { rounds: 1 } })), "all four modes of Punctuation Storm, in either length");
   both("catch-defuse-30", P(games({ "catch-defuse": { rounds: 1, bestCount: 30 } })), P(games({ "catch-classic": { rounds: 1, bestCount: 90 }, "catch-defuse": { rounds: 1, bestCount: 29 } })), "thirty in Defuse, whatever Classic holds");
   both("race-wins-10", P(games({ "race-easy": { wins: 6 }, "race-pro": { wins: 4 } })), P(games({ "race-easy": { wins: 9, rounds: 30 } })), "ten wins across the ghosts");
   both("boss-three", P(games({ "boss-normal": { bestCount: 3 } })), P(games({ "boss-normal": { bestCount: 2 }, storm: { bestCount: 60 } })), "three bosses in one round");

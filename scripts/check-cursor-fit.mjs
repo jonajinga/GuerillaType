@@ -34,7 +34,8 @@
    every shape that has ink there is painted, compared on the screen. And
    on a phone with its keyboard open, the cursor's line and the next line
    stay whole in view, and one cursor shows (F). And at the start of the
-   text, in every font and every cursor height, no shape is cut (G).
+   text, in every font and every cursor height, no shape is cut (G). A cursor from the Shop
+   stands in one place and whole over every shape (H).
 
    A family from fonts.bunny.net that the machine cannot reach is drawn
    in the fallback stack, and is measured as drawn; the count of faces
@@ -229,6 +230,41 @@ for (const id of ["jetbrains-mono", "inter"].filter((x) => fonts.some((f) => f.i
   const m = await p.evaluate(MEASURE, { shapes: ["line", "block", "outline", "underline"], depot: "cursor-pencil" });
   const bad = tape ? verdict(m) : ["the tape was not on"];
   chk(!bad.length, `B. ${id}: the tape's cursors stand on the letters`, bad.slice(0, 4).join("; "));
+  await ctx.close();
+}
+
+/* H. a cursor from the Shop is worn over a shape, and that shape passes
+   nothing on: not its shift down, its cut or mask, nor None's hiding (the
+   owner's report of December 22, 2026: the Brass cursor hung almost a line
+   low over Underline). Every shape, in lines and on the tape. */
+console.log("H. A Shop cursor over every shape");
+for (const tapeOn of [false, true]) {
+  const { ctx, p } = await openPractice(1440);
+  await settle(p, "jetbrains-mono", 1.8);
+  const got = await p.evaluate(async ([shapes, tapeOn]) => {
+    const stage = document.getElementById("tt-stage"), t = document.getElementById("tt-text");
+    if (tapeOn) t.classList.add("tt-text--tape");
+    const D = await import("/assets/js/util/depot-cursor.js");
+    D.showDepotCursor(stage, "cursor-brass");
+    for (let i = 0; i < 80 && !(stage.hasAttribute("data-depot-cursor") && stage.style.getPropertyValue("--dc-k")); i++) await new Promise((q) => setTimeout(q, 50));
+    const out = {};
+    for (const s of shapes) {
+      window.__tt.renderer.setCaretStyle(s);
+      await new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q)));
+      const e = t.querySelector(".tt-caret:not(.tt-caret--trail)"), q = e.getBoundingClientRect(), cs = getComputedStyle(e);
+      out[s] = { x: q.left, y: q.top, w: q.width, h: q.height, seen: cs.visibility === "visible" && cs.display !== "none", cut: cs.clipPath !== "none" || (cs.maskImage || "none") !== "none", img: /url\(/.test(cs.backgroundImage) };
+    }
+    return out;
+  }, [CURSOR_SHAPES, tapeOn]);
+  const want = got.line, bad = [];
+  for (const s of CURSOR_SHAPES) {
+    const q = got[s];
+    if (["x", "y", "w", "h"].some((k) => Math.abs(q[k] - want[k]) > 0.5)) bad.push(`over ${s} it is ${(q.y - want.y).toFixed(1)}px down and ${(q.x - want.x).toFixed(1)}px across`);
+    if (!q.seen) bad.push(`over ${s} it is hidden`);
+    if (q.cut) bad.push(`over ${s} it is cut`);
+    if (!q.img) bad.push(`over ${s} its drawing is not there`);
+  }
+  chk(!bad.length, `H. the Brass cursor stands in one place, whole, over each of the ${CURSOR_SHAPES.length} shapes${tapeOn ? ", on the tape" : ""}`, bad.join("; "));
   await ctx.close();
 }
 

@@ -21,7 +21,7 @@
 (function(){try{if(localStorage.getItem("tt:bg"))document.documentElement.setAttribute("data-bg-sound","");}catch(e){}})();
 {% endminscript %}</script>
 {#- A live race's address (/practice/?live=<code>, the rule practice-boot.js
-    uses for liveParam): <html> is marked is-live-boot before the first
+    uses for liveParam, and /practice/?race=now, its soloParam): <html> is marked is-live-boot before the first
     paint, so the ordinary test is never drawn and then swapped for the
     race (the owner, December 19, 2026: "it shows a standard test then
     flashes to the race screen"). pages/live-run.js takes the mark off once
@@ -29,7 +29,7 @@
     after a few seconds whatever happens. #}
 {% if site.accounts.enabled -%}
 <script>{% minscript %}
-(function(){try{var q=new URLSearchParams(location.search);if(!q.get("live"))return;var o=["duel","grouprace","bracket","relay","open","dailyduel"];for(var i=0;i<o.length;i++)if(q.get(o[i]))return;var h=document.documentElement;h.classList.add("is-live-boot");setTimeout(function(){h.classList.remove("is-live-boot");},6000);}catch(e){}})();
+(function(){try{var q=new URLSearchParams(location.search);if(!q.get("live")&&q.get("race")!=="now")return;var o=["duel","grouprace","bracket","relay","open","dailyduel"];for(var i=0;i<o.length;i++)if(q.get(o[i]))return;var h=document.documentElement;h.classList.add("is-live-boot");setTimeout(function(){h.classList.remove("is-live-boot");},6000);}catch(e){}})();
 {% endminscript %}</script>
 {%- endif %}
 {#- Custom in a menu (/practice/?mode=time&custom=duration&length=45;

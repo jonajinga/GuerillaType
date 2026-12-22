@@ -89,6 +89,40 @@ const PROSE = [
   'half-past 2:15',
 ];
 
+// Figures, for the Numbers mode: sums, times, prices, fractions, dates.
+const NUMBERS = [
+  '7 + 8 = 15',
+  '12 x 4 = 48',
+  '90 / 6 = 15',
+  '100 - 37 = 63',
+  '(6 + 3) x 2',
+  '8:45',
+  '10:30 a.m.',
+  '6:15 p.m.',
+  '23:59:59',
+  '7:00-9:30',
+  '$4.99',
+  '$1,250.00',
+  '2 for $5',
+  '$19.95 each',
+  '25% off',
+  '1/2',
+  '3/4 cup',
+  '2 1/3',
+  '5/8 + 1/8',
+  '0.625',
+  '3.14159',
+  '7/4/1976',
+  '12/31',
+  'May 8, 1945',
+  'No. 10',
+  '#42',
+  '555-0142',
+  '98.6 F',
+  '-40',
+  '1,000,000',
+];
+
 export const FRAGMENT_GROUPS = { QUOTED, PARENS, BRACKETS, CODE, PROSE };
 
 export const FRAGMENTS = [...QUOTED, ...PARENS, ...BRACKETS, ...CODE, ...PROSE];
@@ -127,49 +161,16 @@ export const MODE_POOLS = {
   mixed: FRAGMENTS,
   prose: FRAGMENTS.filter((f) => !isCodeLike(f)),
   code: FRAGMENTS.filter(isCodeLike),
+  numbers: NUMBERS,
 };
-
-/* THE STORM. Difficulty is a function of elapsed time only -- not of
-   how well you are playing. Two reasons. A player who is clearing fast
-   should not be punished for it, and a rate that depends on the
-   player's own actions cannot be measured by a test without the test's
-   own typing speed becoming part of the result.
-
-   Gentler than the first version (November 8, 2026), which reached its
-   fastest rate, a fragment every 0.42 seconds, after 21 seconds: past
-   that no one could keep up, least of all on a phone, where every
-   bracket is behind the symbols key. Now the storm builds over 90
-   seconds. A fall is measured in time from the top to the gutter, so it
-   is the same on a phone as on a wide screen. */
-export const STORM = {
-  SPAWN_START_MS: 2000,
-  SPAWN_RAMP_MS_PER_SEC: 14,
-  SPAWN_FLOOR_MS: 700,
-  FALL_START_MS: 10000,
-  FALL_RAMP_MS_PER_SEC: 55,
-  FALL_FLOOR_MS: 5000,
-  MAX_ON_SCREEN: 8,
-  SHIELDS: 3,
-};
-
-export function spawnIntervalMs(elapsedSec) {
-  const t = Math.max(0, Number(elapsedSec) || 0);
-  return Math.max(STORM.SPAWN_FLOOR_MS, STORM.SPAWN_START_MS - t * STORM.SPAWN_RAMP_MS_PER_SEC);
-}
-
-/* How long a fragment takes to fall from the top to the gutter. */
-export function fallMs(elapsedSec) {
-  const t = Math.max(0, Number(elapsedSec) || 0);
-  return Math.max(STORM.FALL_FLOOR_MS, STORM.FALL_START_MS - t * STORM.FALL_RAMP_MS_PER_SEC);
-}
 
 /* Pick a fragment, avoiding whatever is already on screen and any
    fragment that starts another on screen or is started by one, so the
    player never has two targets the same keys could clear. */
-export function pickFragment(excluded = [], pool = FRAGMENTS) {
+export function pickFragment(excluded = [], pool = FRAGMENTS, rand = Math.random) {
   const taken = [...excluded];
   const clash = (f) => taken.some((t) => t === f || t.startsWith(f) || f.startsWith(t));
   const free = pool.filter((f) => !clash(f));
   if (!free.length) return null;
-  return free[Math.floor(Math.random() * free.length)];
+  return free[Math.floor(rand() * free.length)];
 }
