@@ -43,7 +43,7 @@ Each board is kept for this week, this month, this season and all time. Weeks st
 
 ### Quote boards
 
-Each quote typed with the plain keys, with no curly quotes or dashes, also has a board of its own, kept for all time. Signed in, a run of the quote typed anywhere on the site posts itself to its board when it ends, if the server would take it and Post my runs to the boards is on, and its results card says where it went or why it was not posted. See the board, in the quote's More in the reader and in the card's More, opens its board.
+Each quote typed with the plain keys, with no curly quotes or dashes, also has a board of its own, kept for all time. Signed in, a run of the quote typed anywhere on the site posts itself to its board when it ends, if the server would take it and Post my runs to the boards is on, and its results card says where it went or why it was not posted. See the board, in the quote's More in the reader and in Details on the card, opens its board.
 
 ### Racing a run is practice
 

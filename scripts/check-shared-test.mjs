@@ -230,15 +230,13 @@ const boot = read("src/assets/js/pages/practice-boot.js");
    sitewide.md, phase 3); Share this test leads the card's More menu.
    Since release 403 More holds no Send to a friend (Duel took its place
    on the card), so Suggest to a friend follows it. */
-/* The menu itself is drawn by util/results-card-view.js (moreMenuHtml,
-   December 9, 2026), with the card's items first and Edit this card
-   last; the card hands it its items in order. */
-const view = read("src/assets/js/util/results-card-view.js");
-const menuAt = view.indexOf('id="tt-card-menu"');
-const menuCall = (boot.match(/moreMenuHtml\(\[([^\]]*)\]\)/) || [])[1] || "";
-chk(menuAt > 0 && view.indexOf("items.filter(Boolean)", menuAt) > menuAt && view.indexOf("items.filter(Boolean)", menuAt) < view.indexOf('"Edit this card"', menuAt)
-  && /^\s*shareTestBtn\s*,\s*suggestBtn\s*$/.test(menuCall) && !/\b(shareBtn|sendBtn)\b/.test(menuCall) && /row\.splice\(1, 0, shareBtn\)/.test(boot), "Share this test leads the card's More menu, and Share stands beside the first action", menuCall);
-chk(/menuItem\(ICONS\.link, "Share this test", "button", `id="tt-share-test" type="button"`\)/.test(boot) && /testLinkOffer\(pinTarget\(\)\)/.test(boot), "an item of the menu, offered by the test as Pin keeps it");
+/* Since December 22, 2026 the card has no More menu: Share this test is
+   the first of what the Share sheet does besides sharing the run
+   (share/share.js, setRunAlso), and Suggest to a friend follows it. On a
+   card with no Share it is one of Details' buttons. */
+const also = (boot.match(/setRunAlso\(\[([\s\S]*?)\]\.filter\(Boolean\)\)/) || [])[1] || "";
+chk(also.indexOf('"tt-share-test"') > 0 && also.indexOf('"tt-share-test"') < also.indexOf('"tt-suggest"') && /row\.splice\(1, 0, shareBtn\)/.test(boot), "Share this test leads what else the Share sheet does, and Share stands beside the first action", also);
+chk(/label: "Share this test", closes: testOffer === "refuse"/.test(boot) && /if \(testOffer && !shareBtn\) more\.push\(moreBtn\("Share this test"/.test(boot) && /testLinkOffer\(pinTarget\(\)\)/.test(boot), "offered by the test as Pin keeps it, and in Details on a card with no Share");
 chk(/function rewriteAddress\(\) \{\n  \/\*[^\n]*\*\/\n  syncTestLink\(\{ choice: true \}\);/.test(boot) && /function handleFinish\(result\) \{\n  flushStarted\(\);\n  testLinkRunEnded\(\);/.test(boot), "the line goes at a choice in the bar, or after its run");
 const shell = pageSource("src/_includes/partials/practice/typing-shell.njk").replace(/\r\n/g, "\n");
 const line = (shell.match(/<div class="tt-test-link" id="tt-test-link">[\s\S]*?<\/div>/) || [""])[0];
@@ -258,7 +256,7 @@ const PINNED = [
   ["src/_includes/partials/practice/typing-shell.njk", ". Your own settings stay as they are."],
   ["src/_includes/partials/practice/typing-shell.njk", "That link named someone's own text or word list, which cannot be shared. This is your usual test."],
   ["src/_includes/partials/practice/typing-shell.njk", "That setup link could not be read, so this is your usual test. Ask for the link again to try the setup."],
-  ["src/_includes/partials/guide/sharing-a-run.md", "**Share this test**, in the results card's More, and **Share this setup**, in the test bar's [Pinned and recent](/guide/pinned-and-recent/) menu, send a link to the test as you set it up"],
+  ["src/_includes/partials/guide/sharing-a-run.md", "**Share this test**, under **More ways to share** when you press Share on the results card, and **Share this setup**, in the test bar's [Pinned and recent](/guide/pinned-and-recent/) menu, send a link to the test as you set it up"],
   ["src/assets/js/pages/test-link.js", "Kept. This setup is your own now."],
 ];
 const lost = PINNED.filter(([f, s]) => !read(f).includes(s));
@@ -282,7 +280,7 @@ if (prHtml) {
 if (B) {
   const { chromium } = await import("./lib/gate-browser.mjs");
   const { storeDefault } = await import("./lib/stored-profile.mjs");
-  const { openCardMore } = await import("./lib/test-bar.mjs");
+  const { openShareAlso } = await import("./lib/test-bar.mjs");
   const tag = ((built("settings/index.html") || "").match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0] || "";
   const val = (tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i) || []).slice(1).find(Boolean);
   const API = val ? new URL(val).origin : null;
@@ -421,13 +419,11 @@ if (B) {
         await p.goto(B + "/practice/?mode=words&words=10&lang=en-1k&punctuation=0&numbers=1", { waitUntil: "load" });
         const typedAt = await p.evaluate(() => location.pathname + location.search);
         await typeRun(p);
-        await openCardMore(p);
-        const rows = await p.evaluate(() => [...document.querySelectorAll("#tt-card-menu .more-menu__item")].filter((i) => i.getClientRects().length).map((i) => [i.id, i.textContent.trim(), Math.round(i.getBoundingClientRect().height)]));
-        /* Share is a button beside Next test since the board's card
-           (plans/apple-sitewide.md, phase 3): Share this test leads More. */
-        chk(rows[0] && rows[0][0] === "tt-share-test" && rows[0][1] === "Share this test" && rows[0][2] >= 44 && await p.isVisible("#tt-results .results__actions > #tt-share"), "the card's More holds Share this test, first, 44 px, and Share is beside Next test", JSON.stringify(rows));
+        await openShareAlso(p);
+        const rows = await p.evaluate(() => [...document.querySelectorAll("#share-sheet [data-share-also] button")].filter((i) => i.getClientRects().length).map((i) => [i.id, i.textContent.trim(), Math.round(i.getBoundingClientRect().height)]));
+        chk(rows[0] && rows[0][0] === "tt-share-test" && rows[0][1] === "Share this test" && rows[0][2] >= 44 && await p.isVisible("#tt-results .results__actions > #tt-share"), "the card's Share opens a sheet whose ways to share hold Share this test, 44 px", JSON.stringify(rows));
         await p.click("#tt-share-test");
-        await p.waitForSelector("dialog.share-sheet[open]", { timeout: 5000 });
+        await p.waitForSelector("dialog.share-sheet[open][data-flow='page']", { timeout: 5000 });
         const sheet = await p.evaluate(() => {
           const d = document.querySelector("dialog.share-sheet");
           const tg = d.querySelector('[data-share-target="telegram"]');
@@ -451,7 +447,7 @@ if (B) {
         await p.evaluate(() => localStorage.setItem("tt:custom-texts", JSON.stringify([{ id: "c_gate", title: "Gate text", createdAt: new Date().toISOString(), bytes: 40, segCount: 1, lastSeg: 0, segments: ["one two three four five six"], meta: null }])));
         await p.goto(B + "/practice/?mode=custom&custom=c_gate&seg=0", { waitUntil: "load" });
         await typeRun(p);
-        await openCardMore(p);
+        await openShareAlso(p);
         chk(await p.isVisible("#tt-share-test"), "Share this test is there for a test of your own text");
         await p.click("#tt-share-test");
         await p.waitForTimeout(400);

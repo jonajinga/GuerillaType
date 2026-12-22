@@ -1298,7 +1298,8 @@ if (B && built) {
     chk(order, "the link sits under the row's bar");
     /* The fuller card: Missions is the one section such a run adds. */
     const secs = await p.evaluate(() => [...document.querySelectorAll("#tt-results-details .results__section-title")].filter((e) => e.closest("details").getClientRects().length).map((e) => e.textContent.trim()));
-    chk(secs.join() === "Earned,Missions,Words,Chart,This run", "Missions stands between Earned and Words, and no other section is new", secs.join());
+    /* Compared with you holds the time typed today (December 22, 2026). */
+    chk(secs.join() === "Earned,Missions,Words,Chart,Compared with you,This run", "Missions stands between Earned and Words, and no other section is new", secs.join());
     /* Opening and closing the section is remembered, as the other sections are (release 342). */
     await p.evaluate(() => { const d = document.getElementById("tt-results-details"); d.open = true; document.getElementById("results-sec-missions").open = true; });
     await p.waitForTimeout(200);

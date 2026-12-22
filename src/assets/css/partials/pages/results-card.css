@@ -12,8 +12,8 @@
    The first screen, at 360 by 640 and up (plans/quiet.md, S8; the
    board's card, plans/apple-sitewide.md, phase 3): a short line of what
    the run was, the speed very large, three numbers under it, the chart,
-   Next test and Share side by side and equal, a quiet row of the other
-   actions and More, and More about this run, which opens Details. The
+   Next test and Share side by side and equal, a row of the other actions
+   under them, and Details, which opens the rest. The
    practice page's card and the preview in Settings carry .results--run;
    /r/ keeps the rules above it (the last section of this file). */
 
@@ -88,14 +88,11 @@
 .results__metric{display:flex;flex-direction:column;gap:.15rem;min-width:0}
 .results__value{font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-semibold);line-height:1.05;letter-spacing:-.02em;color:var(--fg-0);font-variant-numeric:tabular-nums;white-space:nowrap}
 .results__label{font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.3;color:var(--fg-2);text-transform:none;letter-spacing:normal}
-/* A smaller line under a measure's name: the time typed today under the
-   run's time (release 91). The side's numbers then align at the top, so
-   accuracy and time still read along one line. */
-/* A line under a number: .results__today, the time typed today under
-   Time, which a sync brings up to date; .results__fixed, how many
-   mistakes were fixed, under Mistakes (release 256). */
-.results__today,.results__fixed{font-family:var(--font-sans);font-size:var(--fs-100);line-height:1.3;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
-.results__side:has(.results__today,.results__fixed){align-items:flex-start}
+/* A smaller line under a number: .results__fixed, how many mistakes were
+   fixed, under Mistakes (release 256). The side's numbers then align at
+   the top, so they still read along one line. */
+.results__fixed{font-family:var(--font-sans);font-size:var(--fs-100);line-height:1.3;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.results__side:has(.results__fixed){align-items:flex-start}
 .results__meta{grid-column:1 / -1;margin:var(--space-1) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
 .results__progress{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);text-transform:none;letter-spacing:normal;font-variant-numeric:tabular-nums}
 .results__head > .results__progress{grid-column:1 / -1}
@@ -108,12 +105,12 @@
      they are, or they reach above the card's top under the header. */
   .results__title{grid-column:1;grid-row:1;line-height:1.1}
   .results__side{grid-column:1;grid-row:2;justify-self:stretch;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:var(--space-4);align-items:start}
-  .results__today,.results__fixed{white-space:normal}
+  .results__fixed{white-space:normal}
   .results__head > .results__pr{grid-column:1 / -1;grid-row:3;margin-top:0}
-  /* Each number on one line with its name ("100% accuracy"), the today
-     line under them, so the second line stays one line tall. */
+  /* Each number on one line with its name ("100% accuracy"), any line
+     under it so the second line stays one line tall. */
   .results__side .results__metric{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:.4rem;row-gap:0}
-  .results__side :is(.results__today,.results__fixed){flex-basis:100%}
+  .results__side .results__fixed{flex-basis:100%}
   .results__value{font-size:var(--fs-600)}
   .results__meta{margin-top:0}
 }
@@ -145,7 +142,7 @@
 /* The best and what it beat, side by side with a gap, as in the line
    over the speed (release 275). */
 .results__pb{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .75rem;margin:0 0 var(--space-3)}
-/* A short figure in a row of More about this run (XP in Earned, Missed
+/* A short figure in a row of Details (XP in Earned, Missed
    words in Words), its words in its tooltip. One line at 390 px; it
    wraps before it is ever cut. */
 .results__figure{display:inline-block;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere;cursor:help}
@@ -170,10 +167,6 @@
 .results__note{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1)}
 /* A teasing remark (Settings, off by default): a quiet line. */
 .results__tease{color:var(--fg-2);font-style:italic}
-/* The Assembly, once a day under the actions (the owner, 22 November
-   2026): one quiet line, no box. */
-.results__assembly{margin:var(--space-2) auto 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);text-align:center}
-.results__assembly a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
 /* Results in the console (Settings, off by default): the numbers, the
    chart and the parts that show them are hidden; the actions stay. */
 .results[data-glarses] .results__head,
@@ -211,7 +204,7 @@
   .results__chart .run-detail__legend{margin-top:0}
 }
 
-/* ---- Three actions, and More ---- */
+/* ---- The actions ---- */
 .results__actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:0}
 .results__btn{
   display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
@@ -229,20 +222,9 @@
   color:inherit;background:color-mix(in oklab, currentColor 18%, transparent);border:0;border-radius:4px;box-shadow:none;
 }
 @media (max-width:639.98px), (hover:none) and (pointer:coarse){.results__key{display:none}}
-/* More, at the far end, and its menu (the test bar's .more-menu), which
-   opens upward so that it is in view wherever the card ends. */
-.results__more-wrap{position:relative;margin-left:auto}
-.results .results__menu{top:auto;bottom:calc(100% + 4px)}
-/* On a phone too it stays on the card, above More and as wide as it:
-   the card arrives with an animation, and a box fixed to the screen
-   inside an animated one is placed by that box, under the tab bar. */
-@media (max-width:639.98px){
-  .results .results__menu{position:absolute;left:0;right:0;bottom:calc(100% + 4px);max-height:none;padding:4px;border-top:0;border-radius:var(--radius);animation:none}
-}
 /* On a phone the actions stack, the first one first. */
 @media (max-width:639.98px){
   .results__actions{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
-  .results__more-wrap{margin-left:0;display:flex;flex-direction:column}
 }
 
 /* ---- Two disclosures: new achievements, and Details ---- */
@@ -272,7 +254,7 @@
 .results__achievements + .results__details{margin-top:0;padding-top:0;border-top:0}
 .results__details-body{display:grid;gap:0;padding:var(--space-2) 0 var(--space-3)}
 
-/* More about this run, in six sections (December 7, 2026): each a
+/* Details, in six sections (December 7, 2026): each a
    disclosure of its own, its title an h3 in the summary. */
 .results__section[hidden]{display:none}
 .results__section + .results__section{border-top:1px solid var(--rule-soft)}
@@ -462,8 +444,8 @@
    in it; the speed is very large with its unit beside it; three numbers
    sit under it; the card's notes are quiet lines under them. Next test
    and Share are the two main buttons, equal; Repeat, Practice my
-   mistakes, Next lesson and the like and More are a quiet row of words
-   under them; More about this run opens Details. The same on a phone,
+   mistakes, Next lesson and the like are a row of smaller buttons under
+   them; Details opens the rest. The same on a phone,
    in one column, every target 44 px. */
 .results--run{text-align:center}
 .results--run .results__intro{display:flex;flex-direction:column;align-items:center}
@@ -502,7 +484,7 @@
 .results--run .results__side .results__metric,
 .results--run .results__numbers .results__metric{flex-direction:column;align-items:center;gap:.2rem;min-width:5.5rem}
 .results--run .results__side .results__value{font-size:var(--fs-700)}
-.results--run .results__side :is(.results__today,.results__fixed){white-space:nowrap}
+.results--run .results__side .results__fixed{white-space:nowrap}
 .results--run .results__head > .results__meta{margin:var(--space-3) 0 0}
 .results--run .results__head > .results__meta + .results__meta{margin-top:var(--space-1)}
 /* The room for the one line that arrives after the card is drawn (the
@@ -517,7 +499,7 @@
 .results--run .results__pb{display:flex;justify-content:center}
 /* The card's notes: quiet lines under the numbers. */
 .results--run .results__note{max-width:62ch;margin-inline:auto;color:var(--fg-2)}
-/* Inside More about this run every row body starts at its left edge, as
+/* Inside Details every row body starts at its left edge, as
    the rows' titles do (December 8, 2026). */
 .results--run .results__section-body .results__note{max-width:none;margin-inline:0}
 /* The challenge or drill line sits centered under the earned tallies,
@@ -554,19 +536,9 @@
   font-size:var(--fs-400);font-weight:var(--fw-semibold);
 }
 .results--run .results__actions > :not(.btn--primary):not([data-main]){order:2}
-.results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]),
-.results--run .results__more-toggle{
-  flex:0 0 auto;padding:.5rem .7rem;background:transparent;color:var(--fg-1);
-  font-size:var(--fs-200);font-weight:var(--fw-medium);
-}
-@media (hover:hover){
-  .results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]):hover,
-  .results--run .results__more-toggle:hover{background:var(--bg-2);color:var(--fg-0)}
-}
-.results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]) :is(.results__icon, .results__key),
-.results--run .results__more-toggle .results__icon{display:none}
-.results--run .results__more-wrap{margin-left:0}
-/* More about this run, and the new achievements: quiet words, centered;
+/* Alone, on a card with nothing to share, the main button has the row. */
+.results--run .results__actions:not(:has(> [data-main])) > .btn--primary{flex-basis:100%}
+/* Details, and the new achievements: quiet words, centered;
    opened, Details reads from the left under a hairline. */
 .results--run :is(.results__achievements, .results__details){margin:var(--space-1) 0 0;padding-top:0;border-top:0}
 .results--run :is(.results__achievements, .results__details) > summary{
@@ -585,26 +557,9 @@
   .results--run .results__side{display:flex;flex-wrap:wrap;justify-content:center}
   .results--run .results__side .results__metric{flex:1 1 0;min-width:min-content}
   .results--run .results__side .results__value{font-size:var(--fs-600)}
-  .results--run .results__side :is(.results__today,.results__fixed){white-space:normal}
+  .results--run .results__side .results__fixed{white-space:normal}
   .results--run .results__actions{max-width:none}
   .results--run .results__actions > :is(.btn--primary, [data-main]){min-height:48px;padding:.5rem .6rem;white-space:nowrap}
-  /* Repeat, Practice my mistakes and More on one line at 360 px. */
-  .results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]),
-  .results--run .results__more-toggle{padding:.5rem .45rem}
-  /* More's menu: as wide as the actions, over them. */
-  .results--run .results__more-wrap{position:static;display:block}
-}
-/* The smallest phones, 320 by 568 (release 213): Repeat, Practice my
-   mistakes and More stay on one line, in the smallest type; on a
-   screen under 600 px tall, below, the chart and the space around it
-   give a little more, so the card is one screen. */
-@media (max-width:359.98px){
-  .results--run .results__actions{gap:var(--space-2) 0}
-  .results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]),
-  .results--run .results__more-toggle{padding:.5rem .35rem;font-size:var(--fs-100)}
-  /* A short word in a narrow face still leaves a 44 px target. */
-  .results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]),
-  .results--run .results__more-toggle{min-width:44px}
 }
 /* On a phone, Next test and Share are always on the screen (the owner,
    23 November 2026: "On mobile devices next test and share should always
@@ -657,7 +612,7 @@
 .duel-share__actions .btn{flex:1 1 0;min-width:0;max-width:12rem;min-height:var(--tap-target);white-space:nowrap}
 .duel-share__status{min-height:1.5em;font-size:var(--fs-200);color:var(--fg-2);text-align:center}
 /* Since release 186 the fullest card, a quote's Repeat on the day's first
-   card, fits 360 by 640 with More about this run in view
+   card, fits 360 by 640 with Details in view
    (check-results-card, K): the gaps closer, the words of why it set no
    best a size smaller, and the speed at its 52 px least. */
 @media (max-width:639.98px) and (max-height:700px){
@@ -672,7 +627,6 @@
   .results--run .results__side{margin-top:var(--space-2)}
   .results--run .results__side .results__value{font-size:var(--fs-500)}
   .results--run :is(.results__achievements, .results__details){margin-top:0}
-  .results--run .results__assembly{margin-top:var(--space-1)}
   .results--run #tt-quote-best{margin-bottom:var(--space-1)}
   .results--run .results__note{margin-bottom:var(--space-2)}
   .results--run .results__actions{row-gap:6px}
@@ -729,7 +683,8 @@
    alone would not override. */
 #tt-results [data-break-hid]{display:none}
 /* What an account adds, once a week after a good run (release 106). */
-.account-invite{text-align:center;margin-top:var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--border);border-radius:var(--radius)}
+.results[hidden] + .account-invite{display:none}
+.account-invite{box-sizing:border-box;max-width:880px;text-align:center;margin:0 auto var(--space-6);padding:var(--space-3) var(--space-4);border:1px solid var(--border);border-radius:var(--radius)}
 .account-invite__head{display:flex;align-items:center;justify-content:center;gap:var(--space-1);margin:0 0 var(--space-1)}
 .account-invite__title{margin:0;font-size:var(--fs-400);color:var(--fg-0)}
 .account-invite__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
@@ -745,7 +700,7 @@
    November 2026): one centered block like the rest of the card. Its
    title, every letter of the alphabet in rows of equal length (the
    column count comes from how many there are: --cols), and one short
-   line. The detail it used to hold is a row of More about this run. */
+   line. The detail it used to hold is a row of Details. */
 
 /* Compared with you: this run against your recent runs of the same test.
    A bar from the lowest to the highest of them, a tick at their average
@@ -769,18 +724,25 @@
 .duel-sheet__mark{min-width:18px;min-height:18px;color:var(--fg-0)}
 .duel-sheet__needs{margin:0 0 var(--space-3);line-height:1.5;color:var(--fg-1)}
 
-/* The quiet row, one kind of button (the owner, December 10, 2026: "these
+/* The second row, one kind of button (the owner, December 10, 2026: "these
    buttons are different sizes and different alignment and one uses an
-   icon and the rest don't"). Repeat, Duel, Practice my mistakes, More and
-   their like are the same button: words only, one size, no border, in
-   two equal columns that line up under Next test and Share. An odd one
-   out takes the whole line, centered. */
+   icon and the rest don't"). Repeat, Duel, Practice my mistakes and their
+   like are the same button: words only, one size, on a button's own
+   ground, so they look like what they are (the owner, December 22, 2026),
+   in two equal columns that line up under Next test and Share. An odd one
+   out takes the whole line. */
 :is(#tt-results, .results--run) .results__actions > :not(.btn--primary):not([data-main]){flex:1 1 calc(50% - var(--space-2));min-width:0;margin:0}
-:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]),
-:is(#tt-results, .results--run) .results__more-wrap > .results__more-toggle{display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--tap-target);padding:.15rem 2px;border:0;border-radius:var(--radius);background:none;box-shadow:none;font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.2;color:var(--fg-0);text-align:center;white-space:normal;overflow-wrap:anywhere}
-:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]) svg,
-:is(#tt-results, .results--run) .results__more-wrap > .results__more-toggle svg{display:none}
-@media (hover:hover){:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]):hover,:is(#tt-results, .results--run) .results__more-wrap > .results__more-toggle:hover{background:var(--bg-2)}}
+:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]){display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--tap-target);padding:.15rem 2px;box-shadow:none;font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.2;color:var(--fg-0);text-align:center;white-space:normal;overflow-wrap:break-word}
+:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]) svg{display:none}
+@media (max-width:359.98px){:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]){font-size:var(--fs-100)}}
+/* A run that does not count: its figures small and gray, under the
+   sentence that says what happened. */
+.results--run .results__head[data-uncounted] .results__title{font-size:1.75rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
+.results--run .results__head[data-uncounted] .results__title-unit{font-size:var(--fs-200)}
+.results--run .results__head[data-uncounted] .results__side{margin-top:var(--space-2)}
+.results--run .results__head[data-uncounted] .results__value{font-size:var(--fs-400);color:var(--fg-2)}
+/* The i at the end of the setup line, a full target that adds no height. */
+.results--run .results__lead > .info-btn{margin:-13px -10px -13px -.9rem}
 /* The Coaching section (release 408; plans/coach.md, section 4): each
    item a name, one figure and one press, all on one line. From 640 px
    the three share a row; under it the name and the figure stack at the

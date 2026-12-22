@@ -16,7 +16,7 @@
                    its id and ":off" when it is hidden.
      cardHead      the custom layout's top row: four places, each a
                    measure's id or "" for none.
-     cardSections  the ids of the sections of More about this run that are
+     cardSections  the ids of the sections of Details that are
                    hidden (earned, missions, words, chart, keys, compared, run);
                    all are shown when it is missing. Not part of a
                    layout: a preset or Custom shows the same sections.
@@ -39,7 +39,7 @@ import { Analytics } from "../analytics.js";
 /* XP change and Missed words were parts until the owner's word of
    December 12, 2026 ("XP belongs in the earned section of the results
    card and missed words belongs in the word section"): XP is now a row
-   of Earned and Missed words a row of Words, in More about this run.
+   of Earned and Missed words a row of Words, in Details.
    A stored layout that names them reads without them (readParts). */
 export const PARTS = ["speed", "accuracy", "raw", "consistency", "time", "pb", "details", "actions"];
 export const NUMBER_PARTS = new Set(["speed", "accuracy", "raw", "consistency", "time"]);
@@ -64,12 +64,11 @@ const parts = (order, off) => order.map((id) => ({ id, on: !off.includes(id) }))
 /* Standard is the board's card (plans/apple-sitewide.md, phase 3; 22
    November 2026): what the run was and the personal best in one small
    line, the speed very large, three numbers under it (accuracy, raw
-   speed and time), the chart, the actions, and More about this run
+   speed and time), the chart, the actions, and Details
    (Details). Release 201 (the owner's approval of 28 November 2026):
    time takes mistakes' place under the speed, and Mistakes is the first
-   row of Details. The time typed today shows in small text under the
-   time, in every layout (release 346); consistency stays in Details,
-   and XP is in its Earned section. */
+   row of Details. The time typed today is a row of Compared with you;
+   consistency stays in Details, and XP is in its Earned section. */
 const STANDARD_ORDER = ["speed", "pb", "accuracy", "raw", "time", "actions", "consistency", "details"];
 const LAYOUTS = {
   standard: {
@@ -145,7 +144,7 @@ export const headMeasures = (layout) => layout.head.filter((m) => m && (!NUMBER_
 
 /* ---------------- writing ---------------- */
 
-/* The sections of More about this run (practice-boot.js), in order, each
+/* The sections of Details (practice-boot.js), in order, each
    with its name; Settings can show or hide each. */
 export const SECTIONS = ["coaching", "earned", "missions", "words", "chart", "keys", "compared", "run"];
 export const SECTION_NAMES = { earned: "Earned", missions: "Missions", words: "Words", chart: "Chart", keys: "Keys", compared: "Compared with you", run: "This run" };
@@ -169,7 +168,7 @@ export function writeCardPreset(name) {
   Analytics.prefToggled({ key: "resultsCard", value: v });
   return ok;
 }
-/* Show or hide one section of More about this run. */
+/* Show or hide one section of Details. */
 export function writeCardSection(id, on) {
   if (!SECTIONS.includes(id)) return false;
   return save((pr) => {
@@ -248,18 +247,14 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
 /* One number: `m` is { value, label }, already in the person's unit and
    with their decimals. It shows its name, so it has no tooltip
    (plans/quiet.md, decision 3); a caller that still passes `tip` gets
-   one. `sub` is a smaller line under the name, such as the time typed
-   today under a run's time (release 91). `valueHtml`, when given, is
+   one. `sub` is a smaller line under the name. `valueHtml`, when given, is
    trusted markup for the value: the dash, with its words for a screen
    reader, of a consistency a run does not have (release 241). The
    line under Mistakes, how many were fixed (release 256), is
    .results__fixed, after a comma only a screen reader hears ("1
-   mistake, 1 fixed"), so a sync that brings the time typed today up to
-   date (.results__today) leaves it alone. */
+   mistake, 1 fixed"), so it reads as one phrase. */
 export function metricHtml(id, m) {
-  const sub = !m.sub ? "" : id === "errors"
-    ? `<span class="visually-hidden">,</span> <span class="results__fixed">${esc(m.sub)}</span>`
-    : `<span class="results__today">${esc(m.sub)}</span>`;
+  const sub = m.sub ? `<span class="visually-hidden">,</span> <span class="results__fixed">${esc(m.sub)}</span>` : "";
   return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${m.valueHtml || esc(m.value)}</span><span class="results__label">${esc(m.label)}</span>${sub}</div>`;
 }
 /* The top row (the board's card, phase 3): a short line of what the run
@@ -280,8 +275,7 @@ function headHtml(layout, data, pbInHead) {
      run set no best comes under the figures (data.whyHtml). */
   const lead = data.leadHtml || "";
   const best = pbInHead && data.pbHtml ? data.pbHtml : "";
-  /* The time typed today shows under the time in every layout (release
-     346). Mistakes fixed (release 256) stays in Details in Standard. */
+  /* Mistakes fixed (release 256) stays in Details in Standard. */
   const measureOf = (id) => (id === "errors" && layout.preset === "standard" ? { ...data.measures[id], sub: "" } : data.measures[id]);
   return (data.who ? `<div class="results__who" data-who></div>` : "")
     + (lead ? `<div class="results__lead">${lead}</div>` : "")
@@ -320,6 +314,7 @@ export function arrangeCard(card, layout, data) {
   const pbAt = layout.parts.findIndex((p) => p.id === "pb");
   const pbInHead = partOn(layout, "pb") && layout.parts.slice(0, pbAt).every((p) => !visible(p) || !blockShown(card, p.id, data));
   head.innerHTML = headHtml(layout, data, pbInHead);
+  head.toggleAttribute("data-uncounted", !!data.uncounted);
   /* The person who typed it, and the coins the run earned, are live
      nodes (practice-boot.js: their picture draws late and their number
      counts up), kept across a new layout. The editor's preview, drawn
@@ -387,7 +382,7 @@ export function arrangeCard(card, layout, data) {
   }
   /* The chart's height (results-card.css); its lines and smoothing are
      the chart's own (chartInput). The chart is drawn in the Chart section
-     of More about this run (practice-boot.js), no longer on the card's
+     of Details (practice-boot.js), no longer on the card's
      face, so the Chart part below has no node here to place. */
   if (layout.chart.height !== "medium") card.setAttribute("data-chart-height", layout.chart.height); else card.removeAttribute("data-chart-height");
   /* Mistakes is the first row of Details, unless the top row shows it. */

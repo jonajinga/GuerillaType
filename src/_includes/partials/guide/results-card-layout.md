@@ -4,7 +4,7 @@ The results card's layout is what the card shows when a run ends, in what order,
 
 ### Open the editor
 
-Press **Results card** in Settings, After a run. You can also press **Edit this card** in the **More** menu of a results card, and Settings opens over the card. The preview shows that run, or a sample run when no card is open. A change shows in the preview at once, and a card under the window follows it.
+Press **Results card** in Settings, After a run. You can also press **Edit this card**, the last button in Details on a results card, and Settings opens over the card. The preview shows that run, or a sample run when no card is open. A change shows in the preview at once, and a card under the window follows it.
 
 ### Choose a layout
 
@@ -46,9 +46,9 @@ The chart shows your run second by second. [Speed line on the chart](/settings/a
 
 [**Chart smoothing**](/settings/after-a-run/#pref-cardChartSmooth) sets how much the raw line is evened out: Off draws each second as it was, Light averages over three seconds, and Strong over seven. Light is the first choice. [**Chart height**](/settings/after-a-run/#pref-cardChartHeight) is Short, Medium or Tall, and Medium is the first choice.
 
-### Show or hide the sections of More about this run
+### Show or hide the sections of Details
 
-**More about this run** has eight sections, and a switch for each shows or hides it. They are not part of a layout: every layout that shows Details shows the same sections. Minimal leaves Details out. [The results card](/guide/the-results-card/) tells what each holds.
+**Details** has eight sections, and a switch for each shows or hides it. They are not part of a layout: every layout that shows Details shows the same sections. Minimal leaves Details out. [The results card](/guide/the-results-card/) tells what each holds.
 
 | Section | Switch |
 | --- | --- |

@@ -441,18 +441,17 @@ if (!B) {
     const t = await surfaceText();
     await page.keyboard.type(t, { delay: 90 });
     await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
-    /* The card's More is a menu button; its menu holds Share this test
-       (release 45: a word test is one a link can set up) and Edit this
-       card (plans/quiet.md, S8). Share is a button of its own beside Next
-       test, and More about this run opens Details (the board's card,
-       plans/apple-sitewide.md, phase 3). */
+    /* Share is a button of its own beside Next test. Since December 22,
+       2026 there is no More menu: Edit this card is a link in Details,
+       and one i by the test's name says what the figures count. */
     chk(await page.getByRole("button", { name: "Share", exact: true }).and(page.locator("#tt-results .results__actions > #tt-share")).count() === 1, "the card's Share is a button named Share, beside Next test");
-    const more = page.getByRole("button", { name: "More", exact: true }).and(page.locator("#tt-card-more"));
-    chk(await more.count() === 1 && await more.getAttribute("aria-haspopup") === "menu" && await more.getAttribute("aria-expanded") === "false", "the card's More is a button that says it opens a menu, closed");
-    await more.click();
-    const menu = page.getByRole("menu", { name: "More" }).and(page.locator("#tt-card-menu"));
-    const edit = menu.getByRole("menuitem", { name: "Edit this card" });
-    chk(await menu.count() === 1 && await menu.getByRole("menuitem").count() === 2 && await menu.getByRole("menuitem", { name: "Share this test" }).count() === 1 && await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "its menu is named More and holds two items, Share this test and Edit this card; Edit this card leads to the card's layout in Settings");
+    chk(await page.locator("#tt-results [role='menu'], #tt-results [aria-haspopup='menu']").count() === 0, "the card has no menu");
+    const what = page.getByRole("button", { name: "What the figures mean" }).and(page.locator("#tt-results .info-btn"));
+    chk(await what.count() === 1, "its one i is a button that says what it explains");
+    await page.locator("#tt-results-details > summary").click();
+    await page.locator("#results-sec-run > summary").click();
+    const edit = page.getByRole("link", { name: "Edit this card" }).and(page.locator("#tt-results-details a"));
+    chk(await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "Edit this card, in Details, is a link to the card's layout in Settings");
   }
 
   console.log("\nQ. Your room, the flat picture");

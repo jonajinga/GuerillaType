@@ -1,12 +1,12 @@
 <h2 id="the-results-card">The results card</h2>
 
-The results card opens when a test or a run ends. It shows your speed and accuracy, what the run earned, and the buttons for what to do next. Everything else about the run is under **More about this run**.
+The results card opens when a test or a run ends. It shows your speed and accuracy, what the run earned, and the buttons for what to do next. Everything else about the run is under **Details**.
 
 ### What the card shows
 
-At the top, a line names the run, such as "15 seconds · English 1k". Your speed is in large type. One line under it says how the run went for you: **New personal best** and what it beat, or how far the run was under or over your usual speed, such as "3.20 wpm over your usual, 68.40 wpm". Within two percent it says "About your usual". Your usual is the middle of your last 10 runs of that test, and the line waits until you have typed 3. Then come your accuracy, your raw speed, and the time of the run, with the time you have typed today in small text beneath. A line of coins, service points and achievements shows what the run earned, with a [supply drop](/guide/supply-drops/) when the run found one.
+At the top, a line names the run, such as "15 seconds · English 1k". Your speed is in large type. One line under it says how the run went for you: **New personal best** and what it beat, or how far the run was under or over your usual speed, such as "3.20 wpm over your usual, 68.40 wpm". Within two percent it says "About your usual". Your usual is the middle of your last 10 runs of that test, and the line waits until you have typed 3. Then come your accuracy, your raw speed, and the time of the run. The <strong>i</strong> beside the run's name says what each counts. A line of coins, service points and achievements shows what the run earned, with a [supply drop](/guide/supply-drops/) when the run found one.
 
-A run you end early shows the same card. One with fewer than 20 keystrokes, or under 5 seconds of typing, says **Too short to count**.
+A run you end early shows the same card. One with fewer than 20 keystrokes, or under 5 seconds of typing, says **Too short to count**, and its figures are small and gray, as they are on a run that failed.
 
 ### The buttons
 
@@ -14,11 +14,11 @@ A run you end early shows the same card. One with fewer than 20 keystrokes, or u
 
 **Share** makes a link, a picture and, for some runs, a video; see [Sharing a run](/guide/sharing-a-run/). **Repeat** types the same words again. **Practice my mistakes** is a short run of the words you hit a wrong key in; after a run with none, **Practice slow words** takes its place. [Practice my mistakes](/guide/practice-my-mistakes/) tells the rest.
 
-**More** holds **Edit this card**, which opens the card's settings, and **Share this test** where a link can set the test up. When this tab has a text to go back to, **Previous text** sits after **Share** and types it again; **Shift + Enter** does the same.
+**More ways to share**, in the sheet that Share opens, holds **Share this test**, which sends the test and not your run{% if site.accounts.enabled %}, and, signed in, **Suggest to a friend**{% endif %}. **Edit this card**, which opens the card's settings, is the last button in Details. When this tab has a text to go back to, **Previous text** sits after **Share** and types it again; **Shift + Enter** does the same.
 
-### More about this run
+### Details
 
-Press **More about this run** under the buttons. Open as many of its sections as you like: the card opens them again on later runs, and keeps closed the ones you closed. Only Coaching starts closed each time.
+Press **Details** under the buttons. Open as many of its sections as you like: the card opens them again on later runs, and keeps closed the ones you closed. Only Coaching starts closed each time.
 
 The sections, in order:
 
@@ -30,7 +30,7 @@ The sections, in order:
 | **Words** | Your mistakes and characters, the speed of each word, and the words you missed. |
 | **Chart** | Your speed through the run, with the raw line and the mistakes marked. |
 | **Keys** | The keys that slowed you down, on a keyboard. A key is warm because it was slow or because you missed it; a dashed edge means you missed it. |
-| **Compared with you** | The run against your own runs of the same test: the gap to your personal best, and your speed and accuracy against your usual, the middle of your last 10 runs, once you have 3{% if site.accounts.enabled %}, with lines about other typists{% endif %}. |
+| **Compared with you** | The run against your own runs of the same test: the gap to your personal best, and your speed and accuracy against your usual, the middle of your last 10 runs, once you have 3. **Today** is the time you have typed today{% if site.accounts.enabled %}, with lines about other typists{% endif %}. |
 | **This run** | A replay you can play at 0.5x to 4x, tags for the run, a quote's heart and stars, where the text comes from, and more actions, such as **Practice weak keys**. |
 
 The replay colors each letter by how fast you typed it against the rest of the run; Replay speed colors, in Settings under After a run, switches it to whole words. Under the text, a keyboard warms as keys are pressed, and a list of your mistakes shows what each one cost you; press one to jump the replay to it.

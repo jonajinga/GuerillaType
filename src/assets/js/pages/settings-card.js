@@ -21,7 +21,7 @@ import { speedUnit, speedValue, unitTip } from "../util/speed-unit.js";
 import { showDecimals, shownAccuracy, shownNumber } from "../util/number-look.js";
 import { MARK_BACKSPACE } from "../share/codec.js";
 import { runCoaching } from "../engine/coach/run.js";
-import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedCountHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, detailRowHtml, sectionHtml, missedCountHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
 import { talliesHtml } from "../fx/tallies.js";
 import { missionRowsHtml } from "../util/results-missions.js";
 
@@ -64,7 +64,7 @@ function sampleCard() {
       raw: { value: speedValue(76, unit), label: `${unit} raw` },
       consistency: { value: `${shownNumber(81.2, dec)}%`, label: "consistency" },
       errors: { value: "4", label: "mistakes", sub: "4 fixed" },
-      time: { value: "30s", label: "time", sub: "12 min today" },
+      time: { value: "30s", label: "time" },
       xp: { value: speedValue(72, unit), label: `${unit} measured speed`, tip: `Up ${speedValue(0.6, unit)} ${unit}` },
     },
     pbHtml: `<span class="results__pr results__pr--lifetime">New personal best</span>`,
@@ -81,7 +81,7 @@ function sampleCoaching() {
   return runCoaching({ wpm: 66, raw: 76, acc: 92, ms: 30000, chars: 190, mode: "time", eh: [4, 3, 3, 6] },
     {}, { now: Date.now(), unit: speedUnit(), runKeys: [{ k: "d", ms: 310, n: 9, missed: 3 }, { k: "m", ms: 280, n: 7, missed: 2 }, { k: "a", ms: 250, n: 12, missed: 2 }] });
 }
-/* The sample's sections of More about this run, closed, as the card
+/* The sample's sections of Details, closed, as the card
    draws them. */
 function sampleSections(xpTip) {
   const unit = speedUnit();
@@ -163,7 +163,6 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
       actionHtml(RESULT_ICONS.share, "Share", { attrs: "data-main" }),
       actionHtml(RESULT_ICONS.repeat, "Repeat", {}),
       actionHtml(RESULT_ICONS.target, "Practice my mistakes", {}),
-      moreMenuHtml([]),
     ];
     stage.innerHTML = `<div class="results results--run results--preview"><div class="results__head"></div>${partsHtml({
       actions,
@@ -176,7 +175,7 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
     if (!stage) return;
     const card = stage.querySelector(".results--preview");
     if (!card) return;
-    /* The chart is drawn in the Chart section of More about this run,
+    /* The chart is drawn in the Chart section of Details,
        which is closed here, as on the card. */
     arrangeCard(card, layout, data);
     for (const el of card.querySelectorAll(".results__head [id]")) el.removeAttribute("id");

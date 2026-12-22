@@ -1,5 +1,5 @@
-/* The results card's markup: its icons, its buttons, the More menu, a
-   section of More about this run, the missed words, and the box of parts
+/* The results card's markup: its icons, its buttons, a section of
+   Details, the missed words, and the box of parts
    that util/results-layout.js lays out. Pure: HTML in strings, no state.
 
    Two callers draw a card with it, so they can never drift apart (the
@@ -29,18 +29,15 @@ export const RESULT_ICONS = {
   skip: icon(`<path d="M21 4v16"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/>`),
   medal: icon(`<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>`),
   chevron: icon(`<path d="m6 9 6 6 6-6"/>`),
-  ellipsis: icon(`<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>`),
   /* Suggest to a friend (release 57): hand-heart. */
   suggest: icon(`<path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95"/><path d="m2 15 6 6"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91"/>`),
   /* Share this test (release 45): link. */
   link: icon(`<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`),
   /* Duel (D1): swords. */
   swords: icon(`<path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/>`),
-  /* Edit this card: sliders-horizontal. */
-  sliders: icon(`<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>`),
 };
 
-/* The sections of More about this run, in order, with their titles. */
+/* The sections of Details, in order, with their titles. */
 export const RESULT_SECTIONS = [["coaching", "Coaching"], ["earned", "Earned"], ["missions", "Missions"], ["words", "Words"], ["chart", "Chart"], ["keys", "Keys"], ["compared", "Compared with you"], ["run", "This run"]];
 
 /* One of the card's buttons: its icon and its name, which it shows, so
@@ -51,28 +48,16 @@ export const actionHtml = (ico, label, attrs, primary) => `
     <${attrs.tag || "button"} class="btn results__btn${primary ? " btn--primary" : ""}" ${attrs.attrs || ""} aria-label="${label}"${primary ? ` aria-keyshortcuts="Enter"` : ""}>
       ${ico}<span class="results__btn-label">${label}</span>${primary ? `<kbd class="results__key" aria-hidden="true">Enter</kbd>` : ""}
     </${attrs.tag || "button"}>`;
-/* A row of the More menu. */
-export const menuItemHtml = (ico, label, tag, attrs) => `<${tag} class="more-menu__item" role="menuitem" tabindex="-1" ${attrs}><span class="more-menu__icon">${ico}</span><span class="more-menu__label">${label}</span></${tag}>`;
-/* More, the last of the quiet row: a menu that opens upward, with
-   Edit this card always last. `items` are menu rows already made. */
-export const moreMenuHtml = (items = []) => `<div class="results__more-wrap">
-      <button type="button" class="btn btn--quiet results__btn results__more-toggle" id="tt-card-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-card-menu">${RESULT_ICONS.ellipsis}<span class="results__btn-label">More</span></button>
-      <div class="more-menu results__menu" id="tt-card-menu" role="menu" aria-labelledby="tt-card-more" hidden>
-        ${items.filter(Boolean).join("\n        ")}
-        ${menuItemHtml(RESULT_ICONS.sliders, "Edit this card", "a", `id="tt-card-edit" href="/settings/#results-card"`)}
-      </div>
-    </div>`;
-
 /* A row of a section: its title and its content. */
 export const detailRowHtml = (title, body, attrs = "") => `<div class="results__row"${attrs ? " " + attrs : ""}><h4 class="results__row-title">${title}</h4><div class="results__row-body">${body}</div></div>`;
 
-/* One section of More about this run, closed unless `open`. */
+/* One section of Details, closed unless `open`. */
 export const sectionHtml = ({ id, title, rows, open = false, hidden = false }) => `<details class="results__section" id="results-sec-${id}" data-section="${id}"${open ? " open" : ""}${hidden ? " hidden" : ""}>
           <summary class="results__section-summary"><h3 class="results__section-title" id="results-sec-${id}-title" tabindex="-1">${title}</h3>${RESULT_ICONS.chevron}</summary>
           <div class="results__section-body">${rows.join("")}</div>
         </details>`;
 
-/* A short figure in a row of More about this run, with its words in a
+/* A short figure in a row of Details, with its words in a
    tooltip: on one line at 390 px, wrapping rather than cut, reachable by
    keyboard, and read whole by a screen reader (the owner, December 12,
    2026). */
@@ -96,7 +81,7 @@ export function partsHtml({ actions = [], afterActions = "", detailsOpen = false
     <div class="results__actions" data-part="actions">${actions.join("")}</div>
     ${afterActions}
     <details class="results__details" id="tt-results-details" data-part="details"${detailsOpen ? " open" : ""}>
-      <summary class="results__details-summary"><span>More about this run</span>${RESULT_ICONS.chevron}</summary>
+      <summary class="results__details-summary"><span>Details</span>${RESULT_ICONS.chevron}</summary>
       <div class="results__details-body" id="results-detail">
         ${sections}
       </div>

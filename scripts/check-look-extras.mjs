@@ -431,7 +431,7 @@ console.log("B, C. Decimals on the card, and charts from zero");
     wpm: document.querySelector("#tt-results .results__title-num").textContent.trim(),
     side: [...document.querySelectorAll("#tt-results .results__metric .results__value")].map((e) => e.textContent.trim()),
     /* Each measure by its label, the first place it shows (the top row
-       before More about this run): the card's top row is accuracy, raw
+       before Details): the card's top row is accuracy, raw
        speed and mistakes since release 140, so a place in the list no
        longer names a measure. */
     by: (() => { const o = {}; for (const m of document.querySelectorAll("#tt-results .results__metric")) { const k = (m.dataset.measure || (m.querySelector(".results__label") || {}).textContent || "").trim().toLowerCase(); const v = (m.querySelector(".results__value") || {}).textContent; if (k && !(k in o)) o[k] = (v || "").trim(); } return o; })(),

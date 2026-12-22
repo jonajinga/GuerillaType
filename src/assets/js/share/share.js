@@ -233,6 +233,33 @@ export function setLocalCard(src) {
                                                  share query
      setRunCard(null)                            forget it. */
 let runCardSrc = null;
+/* What else the results card's Share can do (December 22, 2026: the card's
+   More menu is gone): share the test and not the run, and suggest it to a
+   friend. Buttons at the end of More ways to share, for the run on the
+   card alone. Each is { id, icon, label, attrs, closes, pick }: `closes`
+   puts the sheet away first, for one that opens a box of its own or
+   answers in a toast; the rest draw the sheet again in place, so no sheet
+   ever opens over another. setRunAlso([]) forgets them. */
+let runAlso = [];
+export function setRunAlso(list) { runAlso = Array.isArray(list) ? list : []; }
+function paintAlso(on) {
+  const row = sheetEl.querySelector("[data-share-also]");
+  row.replaceChildren(...(on ? runAlso : []).map((x) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn share-sheet__action";
+    b.id = x.id;
+    for (const [k, v] of Object.entries(x.attrs || {})) b.setAttribute(k, v);
+    b.innerHTML = `${x.icon || ""}<span></span>`;
+    b.lastElementChild.textContent = x.label;
+    b.addEventListener("click", () => {
+      if (x.closes && sheetEl.open) sheetEl.close();
+      if (x.pick) x.pick();
+    });
+    return b;
+  }));
+  row.hidden = !row.children.length;
+}
 export function setRunCard(src) {
   runCardSrc = src && src.stats
     ? {
@@ -545,6 +572,7 @@ function ensureSheet() {
           <button type="button" class="btn share-sheet__action" data-share-copy-image hidden>${ICONS.copy}<span>Copy the image</span></button>
           <button type="button" class="btn share-sheet__action" data-share-download hidden>${ICONS.image}<span>Save the image</span></button>
         </div>
+        <div class="share-sheet__row" data-share-also hidden></div>
         <div class="share-sheet__video" data-share-video hidden>
           <button type="button" class="btn share-sheet__action" data-share-video-make>${ICONS.video}<span data-share-video-label>Make a video</span></button>
           <progress class="share-sheet__progress" data-share-video-progress max="1" value="0" hidden aria-label="Making the video"></progress>
@@ -1330,6 +1358,7 @@ export function openShareSheet(opts) {
   paintCard();
   const more = el.querySelector("[data-share-more]");
   more.hidden = !runFlow;
+  paintAlso(runFlow && ctx.surface === "result" && ctx.own);
   setStatus("");
   /* What a run's link carries, and the grid. A book, quote, poem or the
      like carries neither numbers nor anything typed, so the notes are

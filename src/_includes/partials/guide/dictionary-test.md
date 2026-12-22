@@ -12,7 +12,7 @@ Left out are the pronunciation marks and the word's history in brackets, entries
 
 Press **Mode** and choose **Dictionary**. Then pick **Today**, or a length: **Short** (under 60 characters), **Medium** (under 110), **Long** (110 or more) or **Any**. **Today** is today's word, the same for everyone that day, drawn from words that modern books still print. A test drawn at random leaves out a definition with a word of more than 14 letters, which a phone's line cannot hold; **Type** on the dictionary page still opens it.
 
-After the run, **More about this run** on the results card, under This run, names the dictionary. **Next word** brings another of the same length, and so does a restart.
+After the run, **Details** on the results card, under This run, names the dictionary. **Next word** brings another of the same length, and so does a restart.
 
 ### Words that come back
 

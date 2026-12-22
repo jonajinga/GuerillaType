@@ -817,7 +817,7 @@ try {
     await pa.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
     const qRes = await qResP;
     const qc = await pa.evaluate(() => {
-      const see = document.querySelector("#tt-card-menu #tt-quote-board");
+      const see = document.querySelector("#tt-results-details .results__more #tt-quote-board");
       const v = document.getElementById("tt-quote-verdict");
       const acts = document.querySelector(".results__actions");
       return {
@@ -826,7 +826,7 @@ try {
         under: !!(v && acts && acts.nextElementSibling && acts.nextElementSibling.contains(v)),
       };
     });
-    chk(qc.see === `/leaderboards/?board=${QID}`, "the quote run's More offers See the board (Q1)", JSON.stringify(qc));
+    chk(qc.see === `/leaderboards/?board=${QID}`, "the quote run's Details offers See the board (Q1)", JSON.stringify(qc));
     chk(!qc.submit, "the card offers no Submit: the run posts itself", JSON.stringify(qc));
     chk(qc.under, "the verdict is a line under the card's buttons", JSON.stringify(qc));
     chk(!!qRes, "the run was sent when it ended, with no press");

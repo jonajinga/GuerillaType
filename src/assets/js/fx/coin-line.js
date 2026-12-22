@@ -158,7 +158,7 @@ export function earnedLine(p) {
   line.id = "tt-coins";
   line.dataset.coins = String(coins);
   /* The line is the control: pressing it opens the Earned section of
-     More about this run (pages/practice-boot.js). A hidden sentence says
+     Details (pages/practice-boot.js). A hidden sentence says
      what it does. */
   const link = document.createElement("button");
   link.type = "button";
@@ -187,7 +187,7 @@ export function earnedLine(p) {
   const hint = document.createElement("span");
   hint.className = "visually-hidden";
   hint.id = "tt-earned-hint";
-  hint.textContent = "Shows what each was for, in More about this run.";
+  hint.textContent = "Shows what each was for, in Details.";
   box.append(line, hint);
   return box;
 }

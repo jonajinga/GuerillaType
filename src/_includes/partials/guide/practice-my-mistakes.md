@@ -10,7 +10,7 @@ It is practice. It sets no [personal best](/guide/personal-bests/), but it is sa
 
 ### When the button changes
 
-After a run with no wrong key, there are no words to collect, so **Practice slow words** takes its place: a short run of the words you typed slowest. After a run with mistakes, **Practice slow words** is under **More about this run**, in **This run**.
+After a run with no wrong key, there are no words to collect, so **Practice slow words** takes its place: a short run of the words you typed slowest. After a run with mistakes, **Practice slow words** is under **Details**, in **This run**.
 
 **Practice weak keys**, in the same place after a plain test, opens adaptive practice, which gives you more of the keys that slow you down. [Adaptive practice](/guide/adaptive-practice/) describes it.
 

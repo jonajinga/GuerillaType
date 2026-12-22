@@ -127,7 +127,7 @@ const SKIPPED = {
   failed: "A failed run counts toward nothing.",
 };
 
-/* The measured speed's row in the Earned section of More about this run
+/* The measured speed's row in the Earned section of Details
    (the owner, December 12, 2026: it belongs in the earned section), for a
    run whose measured speed did not rise; a rise is the tally's
    (fx/tallies.js). A short figure on one line and, beside it, the move

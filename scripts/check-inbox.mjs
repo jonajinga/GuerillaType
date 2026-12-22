@@ -130,10 +130,6 @@ async function typeRun(page, url) {
   await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
   return t;
 }
-async function openMore(page) {
-  await page.click("#tt-card-more");
-  await page.waitForSelector("#tt-card-menu:not([hidden])", { timeout: 5000 });
-}
 
 /* ================================================================ off */
 if (!API) {
@@ -588,9 +584,7 @@ try {
      did: its link's query and fragment, through POST /inbox/run. */
   await setSwitch(pB, "inbox-runs", true);
   await typeRun(pA, "/practice/?mode=words&words=10");
-  await openMore(pA);
-  chk(!(await pA.$("#tt-send-friend")), "Send to a friend is no longer in the card's More");
-  await pA.keyboard.press("Escape");
+  chk(!(await pA.$("#tt-send-friend")), "Send to a friend is no longer on the card");
   const shareUrl = await pA.getAttribute("#tt-share", "data-share-url");
   const { canonicalQuery } = await import(join(ROOT, "lib/og/r-meta.js"));
   const su = new URL(shareUrl, B);

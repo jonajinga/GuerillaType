@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (results-first-screen): the first screen cleared (2026-12-22)
+
+- Release C of the results card's evaluation; the owner accepted questions 3, 5, 6, 10, 11, and 12. On the ten-word run the card falls from 39 words and 8 controls to 29 and 7 on a phone (scripts/lib/calm/ceilings/results-card.json).
+- "More about this run" is Details. The More menu is gone, and its ceiling page with it (results-more). Share this test and Suggest to a friend are at the end of the Share sheet's ways to share (share.js, setRunAlso), which costs no ceiling; the sheet turns to the test in place, so no sheet opens over another. A card with no Share has Share this test in Details. Edit this card, and a quote's See the board, are in Details' last row.
+- "Idea or problem? Feedback" is gone; Send feedback stays in Details. The time typed today is a row of Compared with you (todayRow), brought up to date by a sync as before.
+- A run that failed or was too short has small gray figures (data-uncounted), and no chart, words, or replay.
+- The account offer is a sibling of the card, waits for a second run, and goes with the card. Duel carries data-signed-in-only: signed out it led to a sheet that said a duel needs an account.
+- One i (util/tip-button.js) says what the figures count.
+- Gates: check-results-card, A, E, G, L, M, and N; check-shared-test; check-account-invite; check-screen-reader; check-practice-followups; check-results-guard; check-quiet-header; check-suggest-handicap; check-inbox; check-leaderboards; check-sync-e2e; and check-service pinned the menu, its name, or the line, and changed with it.
+
 ## Release TBA (results-verdict): the verdict under the speed (2026-12-22)
 
 - Release B of the results card's evaluation; the owner accepted questions 1 and 2. util/results-verdict.js makes one line, exactly one of: the new best and its gain, the gap to your usual, or "About your usual" within two percent. The two chips over the setup line are gone.
