@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-boss", "phone", "The Boss Battle start screen on a phone: a Games link, the title with a pin button and an information button, two mode tabs named Battle and One at a time with Battle chosen, and a wide Start button.", "The Boss Battle start screen on a phone." %}
+{% guideShot "game-boss", "phone", "The Boss Battle start screen on a phone: a Games link, the title with a pin button, a sound button and an information button, a line that says how to play, two mode tabs named Battle and One at a time with Battle chosen, a Pace of 40 wpm with a minus and a plus, and a wide Start button.", "The Boss Battle start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-boss", "computer", "The Boss Battle start screen on a computer: a Games link, the title with a pin button and an information button, two mode tabs named Battle and One at a time with Battle chosen, and a wide Start button.", "The Boss Battle start screen on a computer." %}
+{% guideShot "game-boss", "computer", "The Boss Battle start screen on a computer: a Games link, the title with a pin button, a sound button and an information button, a line that says how to play, two mode tabs named Battle and One at a time with Battle chosen, a Pace of 40 wpm with a minus and a plus, and a wide Start button.", "The Boss Battle start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -37,11 +37,11 @@ The Deadline always comes last. Once you have won a round, the other four come i
 
 ### How a round of Boss Battle begins and ends
 
-Choose a mode and press **Start**. The round is won when The Deadline falls. It is lost when you have no hearts left: you have 3, and each strike takes one. Pause, then **End round**, ends it early.
+In Battle, set the **Pace** near your own speed: it sets how long you have for everything in the round. Then press **Start**. The round is won when The Deadline falls. It is lost when you have no hearts left: you have 3, and each strike takes one. Pause, then **End round**, ends it early.
 
 ### How Boss Battle is scored
 
-A hit is worth more with a combo: each word typed without a mistake adds a tenth, up to double. A wrong key or a strike breaks the combo. Your score is 10 points for each point of health you take, 250 for each counter and 50 for each guard. A win adds 500 for each heart left, and 20 for each second under 3 minutes.
+A hit is worth more with a combo: each word typed without a mistake adds a tenth, up to double. A wrong key or a strike breaks the combo. Your score is 10 points for each point of health you take, 250 for each counter and 50 for each guard. A win adds 500 for each heart left, and 20 for each second under 3 minutes. All of it is weighed by the pace: at 80 wpm a round is worth twice what the same round is worth at 40. A win at a pace offers the next one up.
 
 ### The modes of Boss Battle
 
