@@ -46,6 +46,8 @@ type Role = "pending" | "seat" | "watch";
 type Att = {
   role: Role; n: number;
   key: string; user: string; handle: string; pic: string | null; rank: number | null; guest: boolean;
+  /* What the picture wears, ids joined by commas, and its country flag. */
+  worn?: string; flag?: string;
   w: number; c: number; bad: number; phr: number;
 };
 type Phase = "lobby" | "countdown" | "racing" | "finished";
@@ -69,9 +71,11 @@ type Race = {
 const canWatch = (r: Race) => r.watch !== false;
 type Seat = {
   n: number; key: string; user: string; handle: string; pic: string | null; rank: number | null; guest: number;
+  worn?: string | null; flag?: string | null;
   token_hash: string; ready: number; away: number; racer: number; state: string; again: number;
   first_at: number | null; last_at: number | null; gone_at: number | null; wpm: number | null; acc: number | null; ms: number | null;
 };
+const SEAT = `SELECT s.*, l.worn AS worn, l.flag AS flag FROM seat s LEFT JOIN look l ON l.n = s.n`;
 export type SeatView = { n: number; handle: string; pic: string | null; rank: number | null; guest: boolean; ready: boolean; here: boolean; away: boolean };
 export type Joined = { code: string; kind: "duel" | "group"; cap: number; board: string; maker: string; watch?: boolean; now?: { seed: number; startsAt: number } };
 
@@ -103,6 +107,9 @@ export class RaceRoom extends DurableObject<Env> {
       guest INTEGER NOT NULL, token_hash TEXT NOT NULL, ready INTEGER NOT NULL DEFAULT 0, away INTEGER NOT NULL DEFAULT 0,
       racer INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT 'lobby', again INTEGER NOT NULL DEFAULT 0,
       first_at INTEGER, last_at INTEGER, gone_at INTEGER, wpm REAL, acc REAL, ms INTEGER)`);
+    /* What each seat's picture wears, and its flag: a table beside the
+       seats, so a room made before it needs no change to its own. */
+    sql.exec(`CREATE TABLE IF NOT EXISTS look (n INTEGER PRIMARY KEY, worn TEXT, flag TEXT)`);
     sql.exec(`CREATE TABLE IF NOT EXISTS mute (listener TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (listener, n))`);
     sql.exec(`CREATE TABLE IF NOT EXISTS hide (a INTEGER NOT NULL, b INTEGER NOT NULL, PRIMARY KEY (a, b))`);
   }
@@ -130,9 +137,9 @@ export class RaceRoom extends DurableObject<Env> {
     if (r.state === "countdown") return this.now() >= r.at ? "racing" : "countdown";
     return r.state;
   }
-  private seats(): Seat[] { return this.rows<Seat>(`SELECT * FROM seat ORDER BY n`); }
-  private seatByKey(key: string): Seat | undefined { return this.rows<Seat>(`SELECT * FROM seat WHERE key = ?`, key)[0]; }
-  private seatByN(n: number): Seat | undefined { return this.rows<Seat>(`SELECT * FROM seat WHERE n = ?`, n)[0]; }
+  private seats(): Seat[] { return this.rows<Seat>(`${SEAT} ORDER BY s.n`); }
+  private seatByKey(key: string): Seat | undefined { return this.rows<Seat>(`${SEAT} WHERE s.key = ?`, key)[0]; }
+  private seatByN(n: number): Seat | undefined { return this.rows<Seat>(`${SEAT} WHERE s.n = ?`, n)[0]; }
 
   /* ------------------------------------------------------------ sockets */
 
@@ -148,6 +155,17 @@ export class RaceRoom extends DurableObject<Env> {
   }
   private hidden(a: number, b: number): boolean {
     return this.rows(`SELECT 1 AS x FROM hide WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)`, a, b, b, a).length > 0;
+  }
+
+  /* What these seats' pictures wear, and their flags: a message of its
+     own, sent just before the room or the arrival it is about. A seat's
+     row keeps its shape, since a page drops a message with a field it does
+     not know, and a page from before this one drops only this message. */
+  private look(seats: Seat[]): { t: "look"; list: { handle: string; pic: string | null; worn?: string[]; flagCc?: string }[] } | null {
+    const list = seats.filter((s) => s.worn || s.flag).map((s) => ({
+      handle: s.handle, pic: s.pic, ...(s.worn ? { worn: s.worn.split(",") } : {}), ...(s.flag ? { flagCc: s.flag } : {}),
+    }));
+    return list.length ? { t: "look", list } : null;
   }
 
   /* To every socket but `except`, leaving out a seat that the viewer's seat
@@ -190,6 +208,9 @@ export class RaceRoom extends DurableObject<Env> {
   }
 
   private async sendRoom(ws: WebSocket, att: Att) {
+    const me = att.role === "seat" ? att.n : -1;
+    const look = this.look(this.seats().filter((s) => me < 0 || s.n === me || !this.hidden(me, s.n)));
+    if (look) send(ws, look);
     send(ws, await this.roomFor(att));
     const r = this.race();
     /* A return mid-race: the positions the room last heard. */
@@ -344,7 +365,8 @@ export class RaceRoom extends DurableObject<Env> {
     const att: Att = {
       role: "pending", n: -1, key: text("X-Live-Key"), user: text("X-Live-User"), handle: text("X-Live-Handle").slice(0, 40),
       pic: text("X-Live-Pic").slice(0, 80) || null, rank: Number.isInteger(rank) && rank > 0 && rank < 100 ? rank : null,
-      guest: h.get("X-Live-Guest") === "1", w: 0, c: 0, bad: 0, phr: 0,
+      guest: h.get("X-Live-Guest") === "1",
+      worn: /^[a-z0-9,-]{1,600}$/.test(text("X-Live-Worn")) ? text("X-Live-Worn") : "", flag: /^[a-z]{2}$/.test(text("X-Live-Flag")) ? text("X-Live-Flag") : "", w: 0, c: 0, bad: 0, phr: 0,
     };
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
@@ -446,12 +468,15 @@ export class RaceRoom extends DurableObject<Env> {
       `INSERT INTO seat (n, key, user, handle, pic, rank, guest, token_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       n, att.key, att.user, att.handle, att.pic, att.rank, att.guest ? 1 : 0, await sha256Hex(tok),
     );
+    this.run(`INSERT OR REPLACE INTO look (n, worn, flag) VALUES (?, ?, ?)`, n, att.worn || null, att.flag || null);
     const was = att.role;
     att.role = "seat"; att.n = n;
     ws.serializeAttachment(att);
     await this.hideBlocked(n, att.user);
     await this.sendRoom(ws, att);
     const s = this.seatByN(n)!;
+    const look = this.look([s]);
+    if (look) this.fanout(look, n, ws);
     this.fanout({ t: "seat", n, join: this.view(s) }, n, ws);
     if (was === "watch") this.announceWatching(ws);
   }

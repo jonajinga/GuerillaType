@@ -102,6 +102,8 @@ import { createWatchRace } from "../live/watch-view.js";
 import { timelineOf } from "../live/replay-plan.js";
 import { betweenLine, localDayStart } from "../live/between-races.js";
 import { signedInHandle } from "../social/add-friend.js";
+import { noteFlags } from "../social/name-flags.js";
+import { noteWorn } from "../social/worn.js";
 
 /* The replay (release 483, L5; B4a). The finish, for a racer and for a
    watcher, has Watch the replay: the watching view played from each racer's
@@ -1058,6 +1060,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   }
   function settle(v) { const w = S.waiters; S.waiters = []; for (const f of w) f(v); }
 
+  /* Flags and gear come over the socket here, not through net/api.js: a
+     message just before the room or the arrival it is about. */
+  const onLook = (m) => { try { noteFlags(m.list); noteWorn(m.list); } catch { /* the seats show without them */ } };
   function onRoom(m) {
     if (typeof m.startsAt === "number") { if (!S.rn) S.rn = { startsAt: m.startsAt, recs: null, live: null }; else S.rn.startsAt = m.startsAt; }
     S.board = m.board;
@@ -1536,7 +1541,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function connect() {
     const { liveSocketUrl } = S.api;
     const c = createLiveClient({ code: S.code, url: liveSocketUrl(S.code, S.guest && S.guest.token, S.watchOnly), storage: (() => { try { return sessionStorage; } catch { return null; } })() });
-    c.on("room", (m) => { S.everOpen = true; onRoom(m); })
+    c.on("look", onLook).on("room", (m) => { S.everOpen = true; onRoom(m); })
       .on("seat", onSeat).on("start", onStart).on("p", onPos).on("fin", onFin).on("result", onResult)
       .on("again", onAgain).on("say", onSayMsg).on("watching", onWatching).on("wait", onWait).on("err", onErr).on("closed", onClosed)
       .on("status", (s) => {

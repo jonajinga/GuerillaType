@@ -225,6 +225,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
    room, never under the picture (release 564). */
 .place-list__who > .place-list__name{flex:0 1 auto;min-width:0}
 .place-list__disc{width:32px;height:32px;flex:none;font-size:.85rem;margin:0}
+.place-list__disc + *{margin-inline-start:4px}
 .place-list__name{color:var(--fg-0);font-size:var(--fs-200);font-weight:var(--fw-semibold);overflow-wrap:break-word;max-width:100%}
 .place-list__row[data-you]{background:var(--bg-3)}
 .place-list__figures{display:grid;justify-items:end;text-align:right;font-variant-numeric:tabular-nums;line-height:1.3}

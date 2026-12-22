@@ -20,13 +20,17 @@
    the country flag worn, or none when nothing is worn or Show my flag
    beside my codename is off, sent when it differs from the last sent
    (KEY_FLAG_SENT). Wearing gear or turning the switch saves the profile,
-   which is what wakes this. */
+   which is what wakes this. So does what the picture wears (PUT
+   /me/worn, workers/api/src/social/worn.ts): the ids, or none while Show
+   what I wear is off (KEY_WORN_SENT). */
 
-import { KEY_PICTURE_SENT, KEY_FLAG_SENT } from "../storage.js";
+import { KEY_PICTURE_SENT, KEY_FLAG_SENT, KEY_WORN_SENT } from "../storage.js";
 import { myPicture, PICTURE_EVENT } from "./my-picture.js";
 import { getActive } from "../profiles.js";
 import { ownFlag } from "./name-flags.js";
 import { HANDS_OVER_EARLY } from "./hand-over.js";
+import { ownWorn, showWornOn } from "./worn.js";
+import { flagCode } from "../og/flags.js";
 import { readSessionCache } from "../util/session-cache.js";
 
 let user = null;
@@ -60,14 +64,19 @@ async function send() {
   const wasFlag = lastSent(KEY_FLAG_SENT);
   const picDone = was && was.account === user.id && was.pic === pic;
   const flagDone = wasFlag && wasFlag.account === user.id && wasFlag.flag === flag;
-  if (picDone && flagDone && !(HANDS_OVER_EARLY && flag && synced)) return;
+  /* The country flag travels on its own, above. */
+  const worn = showWornOn() ? ownWorn().filter((id) => !flagCode(id)) : [];
+  const bought = !!flag || worn.length > 0;
+  const wasWorn = lastSent(KEY_WORN_SENT);
+  const wornDone = wasWorn && wasWorn.account === user.id && wasWorn.worn === worn.join(",");
+  if (picDone && flagDone && wornDone && !(HANDS_OVER_EARLY && bought && synced)) return;
   sending = true;
   try {
-    /* A flag is bought, so the service is handed this browser's items,
+    /* A flag and what is worn are bought, so the service is handed this browser's items,
        once, as soon as a sync has finished (social/trade-sync.js,
        handOver). */
-    if (HANDS_OVER_EARLY && flag && synced) { try { await (await import("./trade-sync.js")).handOver({ afterSync: true }); } catch { /* the flag is sent all the same */ } }
-    if (picDone && flagDone) return;
+    if (HANDS_OVER_EARLY && bought && synced) { try { await (await import("./trade-sync.js")).handOver({ afterSync: true }); } catch { /* the flag is sent all the same */ } }
+    if (picDone && flagDone && wornDone) return;
     const api = await import("../net/api.js");
     if (!picDone) {
       await api.putMyPicture(pic);
@@ -78,6 +87,10 @@ async function send() {
          an answer too: it is not asked again until the flag changes. */
       try { await api.putMyFlag(flag); } catch (e) { if (!(e && (e.status === 400 || e.status === 409))) throw e; }
       try { localStorage.setItem(KEY_FLAG_SENT, JSON.stringify({ account: user.id, flag })); } catch { /* sent anyway */ }
+    }
+    if (!wornDone) {
+      try { await api.putMyWorn(worn); } catch (e) { if (!(e && e.status === 400)) throw e; }
+      try { localStorage.setItem(KEY_WORN_SENT, JSON.stringify({ account: user.id, worn: worn.join(",") })); } catch { /* sent anyway */ }
     }
   } catch {
     /* Offline, or a service from before release 41b (or before release

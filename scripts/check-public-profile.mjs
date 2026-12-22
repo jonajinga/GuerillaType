@@ -1361,6 +1361,21 @@ try {
   chk(offPut.status() === 200 && offB.summary.build === undefined && offB.summary.keyboard === undefined, "with Show my keyboard off, the build is not sent and not served", JSON.stringify(offB.summary.build));
   await page.evaluate(() => { const ps = JSON.parse(localStorage.getItem("tt:profiles")); delete ps[0].preferences.publicShow.keyboard; delete ps[0].preferences.keyboard; localStorage.setItem("tt:profiles", JSON.stringify(ps)); });
 
+  /* ---- G6 ---- */
+  console.log("\n## G6. The picture as it is dressed (December 22, 2026)");
+  {
+    const d = JSON.parse((/<script type="application\/json" id="gt-u-data">([\s\S]*?)<\/script>/.exec(fnB.html) || [])[1] || "{}");
+    const page6 = fnB.html.replace(/(<script type="application\/json" id="gt-u-data">)([\s\S]*?)(<\/script>)/, (m, a, json, c) => a + JSON.stringify({ ...d, pic: "m:head:grin:teal", worn: ["head-cap", "face-round", "cursor-pencil", "<b>"] }).replace(/</g, "\\u003c") + c);
+    const c6 = await browser.newContext({ serviceWorkers: "block" });
+    const p6 = await c6.newPage();
+    await p6.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: page6 }));
+    await p6.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+    await p6.waitForSelector("#u-disc [data-gear]", { timeout: 15000 }).catch(() => {});
+    const gear = await p6.evaluate(() => [...document.querySelectorAll("#u-disc [data-gear]")].map((g) => g.dataset.gear).sort().join());
+    chk(gear === "face-round,head-cap", "a visitor sees the person's picture in what the service says it wears, and nothing else", gear);
+    await c6.close();
+  }
+
   /* ---- H ---- */
   console.log("\n## H. Turning it off");
   await openSettings();
