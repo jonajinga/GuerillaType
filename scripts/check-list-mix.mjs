@@ -130,8 +130,14 @@ if (process.env.BASE_URL) {
     await page.goto(at("/practice/?mode=words&words=60&lang=en-1k"));
     await openSheet(page);
     chk(await page.locator("#tt-mix").isHidden(), "nothing checked, no bar");
+    chk(await page.locator("#tt-find-how").isHidden(), "how to choose waits behind the information button");
+    await page.click("#tt-find-info");
+    chk(await page.locator("#tt-find-how").isVisible(), "and a press shows it");
+    await page.click("#tt-find-info");
     await mark(page, "en-bones");
     await mark(page, "en-muscles");
+    const middle = await page.evaluate(() => { const box = document.querySelector('#tt-find-rows input[data-mix="en-bones"]').getBoundingClientRect(); const row = document.querySelector('#tt-find-rows input[data-mix="en-bones"]').closest("li").getBoundingClientRect(); return Math.abs((box.top + box.bottom) / 2 - (row.top + row.bottom) / 2); });
+    chk(middle <= 1, "a checkbox stands in the middle of its row", middle);
     await page.selectOption("#tt-find-lang", "ar");
     await page.waitForSelector('#tt-find-rows input[data-mix="ar-1k"]');
     await mark(page, "ar-1k");
@@ -145,7 +151,8 @@ if (process.env.BASE_URL) {
     await page.click("#tt-mix-save");
     await page.keyboard.type("The body");
     await page.keyboard.press("Enter");
-    await page.waitForFunction(() => /is saved/.test(document.getElementById("tt-mix-note").textContent));
+    await page.waitForFunction(() => document.querySelector("#tt-mix-form button").textContent === "Saved" && /The body is saved/.test(document.getElementById("tt-mix-say").textContent));
+    chk(await page.evaluate(() => document.getElementById("tt-mix-note").hidden), "Save says Saved, and no line pushes the buttons down");
     chk(await page.evaluate(() => document.querySelector("#tt-find-rows .glist__title").textContent === "Your mixes" && document.querySelector("#tt-find-rows .wordlist-find__row .glist__label").firstChild.textContent === "The body"), "saved under a name, it leads the sheet");
     asked.length = 0;
     await page.click("#tt-mix-type");
@@ -165,7 +172,7 @@ if (process.env.BASE_URL) {
     chk(await page.evaluate(() => document.getElementById("tt-mix-count").textContent.trim() === "2 lists chosen" && document.getElementById("tt-mix-name").value === "The body"), "the mix in use opens with its lists checked");
     await page.fill("#tt-mix-name", "Bones and flesh");
     await page.press("#tt-mix-name", "Enter");
-    await page.waitForFunction(() => /Bones and flesh is saved/.test(document.getElementById("tt-mix-note").textContent));
+    await page.waitForFunction(() => /Bones and flesh is saved/.test(document.getElementById("tt-mix-say").textContent));
     chk((await page.locator(".wordlist-find__change").count()) === 1, "renamed, it is still one mix");
     await page.click("#tt-mix-delete");
     await page.waitForFunction(() => /is deleted/.test(document.getElementById("tt-find-note").textContent));
@@ -178,6 +185,14 @@ if (process.env.BASE_URL) {
     for (let i = 0; seen.size < 10; i++) { const id = await boxes.nth(i).getAttribute("data-mix"); if (seen.has(id)) continue; seen.add(id); await boxes.nth(i).focus(); await page.keyboard.press("Space"); }
     const ten = await page.evaluate(() => ({ count: document.getElementById("tt-mix-count").textContent.trim(), left: [...document.querySelectorAll("#tt-find-rows input[data-mix]")].filter((b) => !b.checked && !b.disabled).length }));
     chk(ten.count === "10 lists chosen, the most a mix holds" && ten.left === 0, "ten by keyboard, and no eleventh", JSON.stringify(ten));
+    if (width === 390) {
+      const acts = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const c = r("tt-mix-clear"), s = r("tt-mix-save"), t = r("tt-mix-type"), all = document.querySelector(".wordlist-mix__acts").getBoundingClientRect(); return { even: Math.abs(c.width - s.width), row: Math.abs(c.top - s.top), full: Math.abs(t.width - all.width), under: t.top - c.bottom }; });
+      chk(acts.even < 1.5 && acts.row < 1 && acts.full < 1 && acts.under > 0, "Type these lists is the width of the sheet, under an even row", JSON.stringify(acts));
+      await page.click("#tt-mix-count");
+      const names = await page.evaluate(() => { const l = document.getElementById("tt-mix-list"); return { n: l.children.length, scrolls: l.scrollHeight - l.clientHeight }; });
+      chk(names.n === 10 && names.scrolls <= 1, "all ten names show at once", JSON.stringify(names));
+      await page.click("#tt-mix-count");
+    }
     const cut = await page.evaluate(() => [...document.querySelectorAll("#tt-find-dialog .glist__label, #tt-find-dialog .glist__sub, #tt-mix button, #tt-mix p:not(.visually-hidden)")].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== "visible").map((e) => e.textContent));
     chk(cut.length === 0, "nothing is cut off", cut.join(" | "));
     await page.click("#tt-mix-type");

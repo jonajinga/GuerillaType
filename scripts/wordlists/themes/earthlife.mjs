@@ -60,7 +60,7 @@ export default [
     facts: { has: { en: "cardiology" }, not: "astronomy" },
   },
   {
-    slug: "anatomy", family: "medicine", name: "Human anatomy", short: "Anatomy", about: "parts of the human body",
+    slug: "anatomy", notIn: ["cell-types"], family: "medicine", name: "Human anatomy", short: "Anatomy", about: "parts of the human body",
     /* The parts that the anatomists' own lists number: Terminologia
        Anatomica (both editions) and the Foundational Model of Anatomy.
        Substances those lists also number are left to other lists. */

@@ -174,6 +174,8 @@ const SMALL_TERMS = new Set(`
   tourniquet trichomegaly trismus-pseudocamptodactyly tumid unipennate ventriculo-peritoneal warfarin
   wristbrace zygoma`.split(/\s+/).filter(Boolean));
 const AS_WRITTEN = {
+  "Von Willebrand factor": "von Willebrand factor",
+  "Birt-Hogg-Dube syndrome": "Birt-Hogg-Dubé syndrome",
   "Emergency Bandage": "emergency bandage",
   "Surgical Stapler": "surgical stapler",
   "Middle Ear Implant": "middle ear implant",
@@ -235,12 +237,25 @@ function namesInTerms() {
   for (const w of "anemia edema test sulcus nevo doença syndrome post pre corpo costa disease arhinia celosomia blok kapur tissue la human hantavirus couvade resistência mesocardia camera pompe malate fruttosio ferro glucosio".split(" ")) termNames.delete(w);
   return termNames;
 }
+/* German writes its nouns large and an adjective small, unless it is made
+   from a person's or a place's name ("Henlesche Schleife"). A first word
+   with an adjective's ending before a noun is one; these are not. */
+const DE_KEEP = new Set("aldolase carboxypeptidase computer culture dyschondrosteose exekutive foster germacren glutathiontransferase muskeldystrophie phospholipase platter proteinkinase reverse ribonukleasen sandifer stibophen tyrosinkinase upper achondrogenesie afrikanische amerikanische australische brasilianische boettcherische deutsche europäische japanische norwegische omsker pacchionische siamesische spanisches spanische südamerikanischen südamerikanische venezolanische".split(" "));
+const DE_NAMED = /[^i]sche[rsn]?$/;
+function germanFirst(word) {
+  const [first, next, ...rest] = word.split(" ");
+  const adjectives = /^\p{Ll}[\p{Ll}-]+(?:e|er|es|en)$/u.test(next || "") && rest.some((w) => /^\p{Lu}/u.test(w));
+  if (!next || !(adjectives || /^\p{Lu}/u.test(next)) || !/^\p{Lu}[\p{Ll}-]+(?:e|er|es|en)$/u.test(first)) return word;
+  if (DE_KEEP.has(first.toLowerCase()) || DE_NAMED.test(first)) return word;
+  return first[0].toLowerCase() + word.slice(1);
+}
 const beginsSmall = (word, lang) => {
   const [first] = word.split(" "), parts = first.split("-");
   if (!/^\p{Lu}\p{Ll}/u.test(first) || /\p{Lu}.*\p{Lu}/u.test(parts[0]) || parts.some((w) => /^\p{Lu}\p{Ll}+/u.test(w) && !/\p{Lu}$/u.test(w) && namesInTerms().has(w.toLowerCase().replace(/'\p{L}*$/u, "")))) return word;
   return first[0].toLocaleLowerCase(lang) + word.slice(1);
 };
 export function evenCase(out, theme, lang) {
+  if (lang === "de" && theme.terms) return out.map((e) => ({ ...e, word: germanFirst(e.word) }));
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
   for (const { word } of out) for (const w of word.split(/[ -]/)) if (w && w === w.toLocaleLowerCase(lang)) small.add(w);
@@ -289,7 +304,9 @@ export function entries(theme, snap, lang) {
     ? (a, b) => a.n - b.n
     : byKnown);
   const seen = new Set(), out = [], dropped = {};
+  const elsewhere = new Set((theme.notIn || []).flatMap((slug) => loadSnapshot(slug).items.map((i) => i.id)));
   for (const it of items) {
+    if (elsewhere.has(it.id)) { dropped["in another list"] = (dropped["in another list"] || 0) + 1; continue; }
     const r = clean(labelOf(it, wd), lang, it, theme);
     if (r.why) { dropped[r.why] = (dropped[r.why] || 0) + 1; continue; }
     const key = r.word.toLocaleLowerCase(lang);
