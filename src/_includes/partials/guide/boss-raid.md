@@ -24,6 +24,8 @@ Each of you presses **I am ready**, and whoever made the room presses **Start**.
 
 **Say** sends one of a few short phrases. There is no place to write.
 
+There is a limit to the rounds that can be played in rooms each day. If they run out, the page says so, and you can still play alone.
+
 ### Seats the game plays
 
 The game plays every empty seat, so a raid can start with one person. Its seats hit, guard, and rally much as a person of your pace would, and each is marked "Played by the game".
