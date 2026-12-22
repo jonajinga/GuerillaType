@@ -111,6 +111,15 @@ The owner, today: the medical words were 203, "surely we could come up with THOU
 
 ## Release 651: Keep the Fire (2026-12-22)
 
+G11 of plans/games.md, under rules 2 (a stage's own ground), 3 (the mascot acts, in this game alone) and decision 5 (a night does not lean).
+
+- A tenth game, /practice/keep-the-fire/, in the shared shell: a short night, a long night, and One at a time. games/fire-rules.js holds the rules with no page in them, fire-scene.js the canvas, fire-lines.js the Elder's phrases, fire-sounds.js its sounds, and fire-typist.js the scripted typist the balance is measured with.
+- Balance, 200 nights a cell without the lean the sketch had: at the pace dawn comes in 48 to 64 percent of nights from 15 to 130 wpm, wide and phone, short and long. The slope is steeper than the plan's: 1 to 10 percent at 0.85 of the pace and 88 to 100 percent at 1.15, where the plan had 14 to 30 and 75 to 89. Seven changes to the rules were tried and none softened it without the lean.
+- Star Shooter's Survival is retired. Its address leads to Keep the Fire (pages/star-shooter-boot.js), its best stays in gameStats and is listed under Retired in Stats, its board is closed (`closed` in games/game-boards.js: no ticket, not in the hub, its scores of all time still on the game boards page), and its power-ups are gone from the code.
+- Achievements: Survivor is marked retired and kept by whoever holds it. "Every flight" now asks for the two modes left. Survival's rounds still count toward Star Shooter's totals and the games' rounds (RETIRED_MODE_KEYS).
+- Three achievements of its own: a dawn, ten dawns, and a night in each mode. In the build without accounts, it too is reached through All games. A monthly mission from February 2027 names it.
+- New gate, keep-the-fire: the rules, the cards, the balance at eight paces, that a night does not lean, and One at a time in Node; whole nights, by ear, the frame, reduced motion and a phone in a browser. star-shooter now checks the way from Survival.
+
 ## Release 650: Fireworks (2026-12-22)
 
 G10 of plans/games.md, under rule 2 (a stage may keep a ground of its own in both themes, with up to five stage colors).
