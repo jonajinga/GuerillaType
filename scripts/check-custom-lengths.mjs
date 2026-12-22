@@ -116,7 +116,7 @@ console.log("\nB. zen is practice: no personal best, no board");
   chk(Q.qualifyingBoard({ ...plain, mode: "time", duration: 60 }) !== null && Q.qualifyingBoard({ ...plain, mode: "zen" }) === null && Q.qualifyingBoard({ ...plain, mode: "zen", duration: 60, words: 25 }) === null,
     "a zen run never qualifies for a board, though the same setup as a 60-second test does");
   const boot = read("src/assets/js/pages/practice-boot.js");
-  chk(/read\.zen\) \{ inp\.value = ""; applyChoice\(\{ mode: "zen" \}/.test(boot) && /asked && asked\.zen\) \{ applyChoice\(\{ mode: "zen" \}/.test(boot) && /read\.zen \? "\/practice\/\?mode=zen"/.test(read("src/assets/js/menu-custom.js")),
+  chk(/read\.zen\) \{ inp\.value = ""; applyChoice\(\{ mode: "zen" \}/.test(boot) && /if \(asked\.zen\) state\.mode = "zen";/.test(boot) && /read\.zen \? "\/practice\/\?mode=zen"/.test(read("src/assets/js/menu-custom.js")),
     "0 opens the site's own zen, as the mode list does, from the test's field, from an address and from the menu: no second endless kind");
   chk(!/alert\(/.test(read("src/assets/js/menu-custom.js")) && !/alert\(/.test(read("src/assets/js/engine/custom-length.js")), "no alert anywhere in the custom fields");
 }

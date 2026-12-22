@@ -249,6 +249,7 @@ if (ONLY.has("C")) {
     (s) => once("Custom in a menu, 45 seconds", s, { go: link("/practice/?mode=time&custom=duration&length=45"), late: lateScripts, pages: 1, mode: "time", url: /duration=45/, keys: 24, wait: 1800 }),
     (s) => once("Custom in a menu, 40 words", s, { go: link("/practice/?mode=words&custom=words&length=40"), pages: 1, mode: "words", url: /words=40/, keys: 24, wait: 1500 }),
     (s) => once("Custom written by hand, 1m30s", s, { go: link("/practice/?mode=time&custom=duration&length=1m30s"), pages: 1, mode: "time", url: /duration=90/, keys: 24, wait: 1500 }),
+    (s) => once("Custom in a menu, 0", s, { go: link("/practice/?mode=time&custom=duration&length=0"), pages: 1, mode: "zen", url: /mode=zen/, keys: 24, wait: 1500 }),
     (s) => once("Back", s, { before: (p) => ready(p, s, W), go: (p) => p.goBack({ waitUntil: "commit" }), late: lateScripts, pages: 1, mode: "time", wait: 1800 }),
     (s) => once("Forward", s, { before: async (p) => { await ready(p, s, W); await p.goBack({ waitUntil: "load" }); await p.waitForTimeout(600); }, go: (p) => p.goForward({ waitUntil: "commit" }), late: lateScripts, pages: 1, mode: "words", wait: 1800 }),
     async (s) => {
