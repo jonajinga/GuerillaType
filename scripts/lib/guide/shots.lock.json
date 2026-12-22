@@ -5759,11 +5759,11 @@
     "file": "lesson-page-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 22396,
-    "sha": "301c0f95197503d9d676de4909412ddb4c52af0a1f16845a1174d2c55dad9a21",
+    "bytes": 22440,
+    "sha": "7cde7a37f9ce1755f14e6afaa4b74a1c0d89b35b66db5d0813f1903c1bb28222",
     "fp": {
       "off": {
-        "hash": "374261bb0df4788a9ede6efa1a017b1d9ea284f3e0616e6b89ef50204f188993",
+        "hash": "e5853dcd85fe5d6c17a490929ee4d82e8f32a4326c4efde1d81f92b5d646bd2a",
         "n": 282,
         "texts": [
           "Lesson 1: F key drill",
@@ -5774,7 +5774,7 @@
         ]
       },
       "on": {
-        "hash": "374261bb0df4788a9ede6efa1a017b1d9ea284f3e0616e6b89ef50204f188993",
+        "hash": "e5853dcd85fe5d6c17a490929ee4d82e8f32a4326c4efde1d81f92b5d646bd2a",
         "n": 282,
         "texts": [
           "Lesson 1: F key drill",
@@ -5790,11 +5790,11 @@
     "file": "lesson-page-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 23282,
-    "sha": "efd02c794ef7288b1c3346016b6a91ddfe9a6e94890819d8e145e9520a434f55",
+    "bytes": 23278,
+    "sha": "f9322224234d654ebcdd4d72333836a061859bb3872659eb217a6db9b2fa227d",
     "fp": {
       "off": {
-        "hash": "3c281bac5630242c485221054f91509210691a2bc3990a03076bcb5c2a437b28",
+        "hash": "28c92679b227a52d742b545b3c1fea5e603cdf2701369b4fc943ed7c099ed1cb",
         "n": 282,
         "texts": [
           "Lesson 1: F key drill",
@@ -5805,7 +5805,7 @@
         ]
       },
       "on": {
-        "hash": "3c281bac5630242c485221054f91509210691a2bc3990a03076bcb5c2a437b28",
+        "hash": "28c92679b227a52d742b545b3c1fea5e603cdf2701369b4fc943ed7c099ed1cb",
         "n": 282,
         "texts": [
           "Lesson 1: F key drill",
