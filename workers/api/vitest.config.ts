@@ -34,5 +34,14 @@ export default defineConfig({
       },
     }),
   ],
-  test: { setupFiles: ["./test/applyMigrations.ts"] },
+  /* Time limits, so a slow machine fails a test with its name instead of
+     a run that hangs without a word (plans/open-source.md, angle 3). A
+     test here replays whole runs and games in the local runtime, which
+     takes a few seconds on a quiet machine and several times that on a
+     busy one or a free runner. On December 21, 2026 the Sprint test in
+     game-boards.test.ts failed once on a loaded machine and passed on a
+     quiet one in half a second. Its clock is simulated and its ticket
+     lives three hours, so the likeliest cause is vitest's default limit
+     of five seconds a test. */
+  test: { setupFiles: ["./test/applyMigrations.ts"], testTimeout: 60_000, hookTimeout: 60_000, teardownTimeout: 30_000 },
 });
