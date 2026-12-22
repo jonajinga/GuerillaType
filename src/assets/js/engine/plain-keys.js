@@ -86,3 +86,17 @@ export function typesAs(typed, expected, plainLetters = false) {
   if (typed === k) return true;
   return plainLetters && k.charCodeAt(0) > 127 && typed === baseLetter(k);
 }
+
+/* Can a plain key type this character (above), on the
+   site's keyboards? Printable ASCII; a dash, a curly quote or one of the
+   other marks with a plain key; a Latin letter whose accents fold away
+   ("é" is typed with "e"). Not a letter of another script, and not a
+   sign with no key (°, ß). */
+export function typeableChar(ch) {
+  const c = ch.charCodeAt(0);
+  if (c >= 0x20 && c < 0x7f) return true;
+  const k = plainKey(ch);
+  if (k.length === 1 && k.charCodeAt(0) >= 0x20 && k.charCodeAt(0) < 0x7f) return true;
+  const b = baseLetter(k);
+  return b.length === 1 && b.charCodeAt(0) >= 0x20 && b.charCodeAt(0) < 0x7f;
+}

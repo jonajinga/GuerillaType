@@ -2,6 +2,7 @@
    edits only this file and the articles it names. An article is
    { slug, title, part?, accounts?, summary?, asks?, covers?, also?, open? }; the
    fields are read and checked by src/_data/guideWiki.js (see its top). */
+import { GAME_SOUNDS } from "../../../../src/assets/js/games/sounds-on.js";
 export default {
   id: "settings",
   title: "Settings",
@@ -64,7 +65,7 @@ export default {
         slug: "while-you-type-settings", title: "While you type",
         summary: "Every row of While you type: live numbers, speed unit, the pace cursor, the test bar, warnings, and break reminders.",
         asks: ["live speed", "show my speed while typing", "speed unit", "cpm or wpm", "pace cursor", "hide the timer", "flash the timer", "caps lock warning", "break reminder", "ticker of my keys", "blur the text", "test bar hidden"],
-        covers: ["setting:set-live-wpm", "setting:pref-showLiveAccuracy", "setting:pref-timerStyle", "setting:pref-speedUnit", "setting:pref-showLiveBurst", "setting:pref-liveBurst", "setting:pref-showAverage", "setting:pref-timerFlash", "setting:pref-liveStyle", "setting:pref-liveColor", "setting:pref-liveFade", "setting:pref-reportFrequency", "setting:pref-fpsLimit", "setting:pref-paceCaret", "setting:pref-paceCaretWpm", "setting:pref-paceCaretTag", "setting:pref-paceCaretStyle", "setting:pref-paceRepeat", "setting:pref-testBar", "setting:pref-hideUI", "setting:pref-hideToolbar", "setting:pref-capsLockWarning", "setting:pref-autoScroll", "setting:pref-focusWarning", "setting:pref-focusBlur", "setting:pref-showKeyTips", "setting:pref-showTicker", "setting:pref-breakReminder", "setting:pref-crowdGhosts"],
+        covers: ["setting:set-live-wpm", "setting:pref-showLiveAccuracy", "setting:pref-timerStyle", "setting:pref-speedUnit", "setting:pref-showLiveBurst", "setting:pref-liveBurst", "setting:pref-showAverage", "setting:pref-timerFlash", "setting:pref-liveStyle", "setting:pref-liveColor", "setting:pref-liveFade", "setting:pref-reportFrequency", "setting:pref-fpsLimit", "setting:pref-paceCaret", "setting:pref-paceCaretWpm", "setting:pref-paceCaretTag", "setting:pref-paceCaretStyle", "setting:pref-paceRepeat", "setting:pref-testBar", "setting:pref-hideUI", "setting:pref-hideToolbar", "setting:pref-capsLockWarning", "setting:pref-autoScroll", "setting:pref-focusWarning", "setting:pref-focusBlur", "setting:pref-showKeyTips", "setting:pref-showTicker", "setting:pref-breakReminder", "setting:pref-crowdGhosts", "setting:pref-raceTrack"],
         also: ["text-and-cursor-settings", "tape", "endurance", "the-results-card", "personal-bests"],
         open: [{ label: "Open Settings, While you type", href: "/settings/while-you-type/" }],
       },
@@ -173,7 +174,7 @@ export default {
         slug: "key-sounds", title: "Key sounds",
         summary: "The sounds a key can make, the error sound, volume, the time warning, the buzz on a phone, and the switch that mutes everything.",
         asks: ["typing sounds", "keyboard click sound", "turn on key sounds", "change the error sound", "mute the site", "vibrate on a mistake", "sound for each key", "time warning"],
-        covers: ["setting:pref-soundMuted", "setting:pref-soundTheme", "setting:pref-soundRelease", "setting:pref-errorSound", "setting:pref-errorSoundAlone", "setting:pref-soundVolume", "setting:pref-timeWarning", "setting:pref-haptics"],
+        covers: ["setting:pref-soundMuted", "setting:pref-soundTheme", "setting:pref-soundRelease", "setting:pref-errorSound", "setting:pref-errorSoundAlone", "setting:pref-soundVolume", "setting:pref-timeWarning", "setting:pref-haptics", ...(GAME_SOUNDS ? ["setting:pref-gameSounds", "setting:pref-gameSoundVolume"] : [])],
         also: ["background-sound", "sound-settings", "the-workbench", "accessibility"],
         open: [{ label: "Open Settings, Sound", href: "/settings/sound/" }],
       },

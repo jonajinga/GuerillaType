@@ -39,6 +39,7 @@
    those facts.
 */
 
+import { mixLists, mixWhole } from "../engine/list-mix.js";
 import { loadLinks, linkText } from "../util/work-links.js";
 import { validate } from "../og/validate.js";
 import { MODES, LANGS, LAYOUTS, KIND_EYEBROW, durationLabel } from "../og/labels.js";
@@ -50,6 +51,7 @@ import { mountReplay, reachedText } from "../share/replay.js";
 import { mountRunDetail } from "../stats/run-detail.js";
 import { moralCredit } from "../engine/moral-credit.js";
 import { goneQuoteIds, GONE_MESSAGE } from "../engine/gone-quotes.js";
+import { GONE_BOOK, goneBook } from "../engine/gone-books.js";
 /* targetFromPiece and runMsFor moved to share/run-link.js, which the
    video and the ghost read links with as well; exported from here too,
    for anything that imported them from this file. */
@@ -224,7 +226,8 @@ function paintAbout(model) {
   if (model.modeLabel) meta.push(model.modeLabel);
   if (model.mode === "words" && model.w) meta.push(`${model.w} words`);
   if (model.dur) meta.push(durationLabel(model.dur));
-  if (model.langLabel) meta.push(model.langLabel);
+  if (model.langLists) meta.push(mixWhole(model.lang, (id) => model.langLists[mixLists(model.lang).indexOf(id)]));
+  else if (model.langLabel) meta.push(model.langLabel);
   if (model.layLabel && model.lay !== "qwerty") meta.push(model.layLabel);
   if (model.date) meta.push(model.date);
   setText("meta", meta.join(" · "));
@@ -289,6 +292,14 @@ async function paintText(model, fragText) {
     box.textContent = GONE_MESSAGE;
     box.hidden = false;
     if (label) { label.textContent = `What they typed: ${(KIND_EYEBROW.quote || "Quote").toLowerCase()}`; label.hidden = false; }
+    return "";
+  }
+  /* The same for a page of a book withdrawn from the library
+     (engine/gone-books.js). */
+  if (!piece && model.src.prefix === "bk" && goneBook(model.src.parts[0])) {
+    box.textContent = GONE_BOOK;
+    box.hidden = false;
+    if (label) { label.textContent = "What they typed: a page of a book"; label.hidden = false; }
     return "";
   }
   if (!piece) return "";

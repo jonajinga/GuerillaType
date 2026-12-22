@@ -39,7 +39,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
-const { build, itemsHash, loadSnapshot, floorOf, entries, HOLD } = await import("./wordlists/build-themes.mjs");
+const { build, withItis, itemsHash, loadSnapshot, floorOf, entries, HOLD } = await import("./wordlists/build-themes.mjs");
 const { THEMES, SYMBOLS, FAMILIES, SCIENTIFIC, MIN } = await import("./wordlists/themes.mjs");
 const { ALL_LISTS, LIST_PAGES } = await import("../lib/wordlist-registry.js");
 const { themedList } = await import("../src/assets/js/engine/themed-lists.js");
@@ -134,7 +134,7 @@ for (const c of catalog) {
     if (words.some((w) => !/^\p{Lu}\p{Ll}+ \p{Ll}[\p{Ll}-]+$/u.test(w))) bad.push("an entry that is not a genus and a species");
     if (words.length < MIN || words.length > SCIENTIFIC.max) bad.push(`${words.length} entries`);
   } else if (t) {
-    const snap = loadSnapshot(t.slug);
+    const snap = withItis(t, loadSnapshot(t.slug));
     /* By item, not by name: French "alto" is the viola, which stays,
        though the voice of that name is held. */
     const heldIds = new Set((HOLD[t.slug] || []).filter((h) => !h.lang || h.lang === c.lang).map((h) => h.id));
@@ -145,6 +145,16 @@ for (const c of catalog) {
     if (words.length > t.max) bad.push(`${words.length} entries, over the maximum of ${t.max}`);
   }
   chk(bad.length === 0, `${c.id}: ${words.length} entries`, bad.join("; "));
+}
+
+console.log("\n## D2. The classes that made an entry wrong (two hundred of each medical list were read, December 22, 2026)");
+{
+  const bad = [];
+  for (const c of catalog.filter((x) => x.lang === "en" && x.family === "medicine")) {
+    const words = JSON.parse(read(`src/data/words/${c.id}.json`));
+    for (const w of words) if (/^[\p{Lu}-]{2,}$/u.test(w) || /\p{Lu}\p{Ll}{2,}\p{Lu}\p{Ll}/u.test(w) || /^.$/u.test(w) || w.split(" ").length > 4 || /tumour|anaesth|haem(?!iss)|oedema|oesoph|leukaem/i.test(w)) bad.push(`${c.id}: ${w}`);
+  }
+  chk(bad.length === 0, "no medical entry is an acronym alone, a brand's run-together name, a single letter, more than four words or a British spelling", `${bad.length}: ${few(bad, 12)}`);
 }
 
 console.log("\n## E. Facts");
@@ -173,8 +183,8 @@ console.log("\n## F. One page for a theme, with its languages, and Report a word
   const wrong = catalog.filter((c) => { const t = themedList(c.id); return !t || t.name !== c.name || dirForList(c.id) !== (byId.get(c.id).dir || "ltr"); }).map((c) => c.id);
   chk(wrong.length === 0, "the browser names each themed list as the registry does, and runs it in its own direction", few(wrong));
   const tpl = read("src/wordlist-detail.njk");
-  chk(/list\.report/.test(tpl) && /id="wordlist-report" href="\/contact\/\?about=problem&amp;page=\{\{ page\.url \}\}">Report a word<\/a>/.test(tpl),
-    "the page links Report a word to the contact form, on Report a problem, with the page's address");
+  chk(/list\.report/.test(tpl) && (tpl.match(/data-report href="\/contact\/\?about=problem&amp;page=\{\{ page\.url \}\}"[^>]*>Report a (?:missing )?word<\/a>/g) || []).length === 3,
+    "the page links Report a word to the contact form in three places (under the words, beside a search that finds nothing, and in its About), on Report a problem, with the page's address");
   const missing = catalog.filter((c) => !(byId.get(c.id) || {}).report).map((c) => c.id);
   chk(missing.length === 0, "every themed list asks for that link", few(missing));
   const contact = read("src/contact.njk");
@@ -197,7 +207,7 @@ console.log("\n## G. Find a list, in the typing test and in Settings");
   const shownIds = ALL_LISTS.filter((l) => !l.hidden && !l.runtime).map((l) => l.id);
   const missing = shownIds.filter((id) => !all.some((r) => r.id === id));
   chk(missing.length === 0 && all.length === shownIds.length, `the search indexes, one for each of ${idx.length} languages, hold every list the site offers (${all.length})`, few(missing));
-  chk(all.filter((r) => r.theme).every((r) => r.words.length === r.count), "and every word of each themed list, so a word finds its theme");
+  chk(all.filter((r) => r.theme).every((r) => r.words.length === Math.min(300, r.count)), "and the first 300 words of each themed list, so a word finds its theme");
   const { search, readied } = await import("../src/assets/js/pages/wordlist-find.js");
   const rows = Object.fromEntries(idx.map((x) => [x.code, readied(x.lists)]));
   const first = (lang, q) => (search(rows[lang], q)[0] || {}).id;
@@ -235,7 +245,7 @@ if (process.env.BASE_URL) {
     });
     chk(opened && back === "en-1k" && panelShut, `at ${width}: Find a list opens the search alone, with no other sheet open, and the menu stays on the list in use`, JSON.stringify({ opened, back, panelShut }));
     await page.fill("#tt-find-input", "eagle");
-    await page.waitForFunction(() => /list/.test(document.getElementById("tt-find-note").textContent), null, { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => /^(\d+|The first 40) lists?$/.test(document.getElementById("tt-find-note").textContent), null, { timeout: 5000 }).catch(() => {});
     const top = await page.$eval("#tt-find-rows button", (b) => ({ id: b.dataset.id, h: b.getBoundingClientRect().height, text: b.textContent })).catch(() => ({}));
     chk(top.id === "en-birds-of-prey" && top.h >= 44, `at ${width}: "eagle" puts Birds of prey first, on a row at least 44 px tall`, JSON.stringify(top));
     await page.click("#tt-find-rows button");

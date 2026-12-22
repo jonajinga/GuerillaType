@@ -10,6 +10,16 @@
   box-sizing:border-box;
 }
 .live-kb[hidden]{display:none}
+/* Shown by a lesson that teaches the keys, not by the setting: small
+   enough on a computer that the hands under it are in view too. */
+@media (min-width:768px){
+  .live-kb[data-lesson]{max-width:600px;padding:var(--space-3);margin-top:var(--space-3)}
+  .live-kb[data-lesson] .live-kb__lbl,.live-kb[data-lesson] [data-key="_space"] .live-kb__lbl--mod{font-size:26px}
+}
+/* The hands beside it light the finger, in its key's color, so the names
+   of the fingers over the keys and the line under them would only repeat it. */
+.live-kb[data-lesson] .live-kb__legend,.live-kb[data-lesson] .live-kb__finger{display:none}
+.live-kb[data-lesson] + .hands{margin-top:var(--space-2)}
 /* --kb-scale: Settings > Visual aids > Keyboard size, a fraction of the
    full width (live-keyboard.js setKeyboardSize; the inline script in
    typing-shell.njk sets it before the first paint, so the keyboard's
@@ -135,6 +145,8 @@
    reduced, by the device or by Keep the keyboard still. It is shown at
    most once in two seconds (the flash guard). */
 .live-kb__key[data-fade="blank"] .live-kb__lbl{opacity:0}
+/* In a lesson, a key not taught yet: its cap, and no legend. */
+.live-kb__key[data-untaught] .live-kb__lbl,.live-kb__key[data-untaught] .live-kb__shifted{opacity:0}
 .live-kb{transition:opacity .15s ease}
 .live-kb[data-veil="hidden"]{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease, visibility 0s linear .3s}
 @media (prefers-reduced-motion: reduce){
@@ -462,3 +474,29 @@
 /* A picture of the keyboard is made from its colors at rest (release K7,
    keyboards/picture.js), so no transition is part-way when they are read. */
 .live-kb[data-snap] *{transition:none !important}
+
+/* The card before a lesson with new keys (viz/key-card.js): the dialog's
+   frame, with a keyboard over a few lines and one button. The home keys
+   are outlined and the new ones filled, so neither is told by color
+   alone. */
+.key-card{width:min(34rem, 92vw)}
+.key-card__kb{display:block;width:100%;height:auto;margin:0 0 var(--space-3)}
+.key-card__cap{fill:var(--bg-2);stroke:var(--rule-soft);stroke-width:1.5}
+.key-card__lbl{font-family:var(--font-sans);font-size:26px;font-weight:var(--fw-medium);fill:var(--fg-1);text-anchor:middle;dominant-baseline:central}
+.key-card__lbl--word{font-size:26px}
+.key-card__bump{fill:var(--fg-0)}
+[data-key-card="home"] .key-card__cap{fill:var(--bg-0);stroke:var(--fg-0);stroke-width:3}
+[data-key-card="home"] .key-card__lbl{fill:var(--fg-0)}
+[data-key-card="new"] .key-card__cap{fill:var(--fg-0);stroke:var(--fg-0);stroke-width:3}
+[data-key-card="new"] .key-card__lbl{fill:var(--bg-0);font-weight:var(--fw-bold)}
+[data-key-card="new"] .key-card__bump{fill:var(--bg-0)}
+.key-card__lines{display:grid;gap:var(--space-2);margin:0 0 var(--space-4);padding:0;list-style:none;line-height:1.5}
+.key-card__start{width:100%}
+@media (max-width:639.98px){.key-card{width:100%}}
+@media (forced-colors:active){
+  .key-card__cap{fill:Canvas;stroke:GrayText}
+  .key-card__lbl{fill:CanvasText}
+  [data-key-card="home"] .key-card__cap{stroke:CanvasText}
+  [data-key-card="new"] .key-card__cap{fill:Highlight;stroke:Highlight}
+  [data-key-card="new"] .key-card__lbl{fill:HighlightText}
+}

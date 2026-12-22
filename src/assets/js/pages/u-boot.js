@@ -49,7 +49,10 @@ import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
 import { setProfileShare } from "../share/profile-share.js";
 import { fillDisc } from "../social/person.js";
 import { setCodename } from "../social/rank-tag.js";
+import { noteFlags } from "../social/name-flags.js";
+import { noteWorn } from "../social/worn.js";
 import { rankByNo } from "../engine/rank.js";
+import { verifiedMark } from "../lb/verified.js";
 import { mountAddFriend, signedInHandle } from "../social/add-friend.js";
 import { wireOpens } from "../util/opens.js";
 import { icon } from "../util/icons.js";
@@ -119,6 +122,9 @@ function tag(kind) {
 }
 
 function paint(data) {
+  /* A profile that came inside the page never passed through net/api.js,
+     which notes the flag and the gear of every other answer. */
+  try { noteFlags(data); noteWorn(data); } catch { /* the page stands without them */ }
   const s = data.summary || {};
   /* The rank before the codename, when the account service knows it
      (rankNo; plans/guerrilla-theme.md). */
@@ -186,7 +192,6 @@ function paint(data) {
   if (sh.achievements) paintAchievements(Array.isArray(s.ach) ? s.ach : [], Array.isArray(s.pinned) ? s.pinned : []).catch(() => {});
   if (sh.library) paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => {});
   if (sh.curve) paintCurve(s.curve);
-  paintKeyboard(s, sh).catch(() => { $("u-keyboard-h").closest("section").hidden = true; });
   paintBuild(s, sh, data).catch(() => { $("u-build").hidden = true; });
   /* Your room is put away while site.quarters.shown is false (December 20,
      2026): the room is not drawn and its script never loads, and the
@@ -200,31 +205,10 @@ function paint(data) {
   if (sh.ranks) paintPlacesOver(data.placesOver).catch(() => { $("u-ranks-time").closest("section").hidden = true; });
 }
 
-/* Your keyboard (release 303, WQ6; plans/keyboards.md): the one they put
-   on their desk, shown on its stand under a spotlight, with
-   Show my keyboard on. The summary names only an id of the site's own
-   list; the drawing is the site's own (keyboards/draw.js). Nothing here
-   when the part is off or the id is not one this site sells. */
-async function paintKeyboard(s, sh) {
-  const sec = $("u-keyboard-h").closest("section");
-  sec.hidden = true;
-  const id = sh.keyboard && typeof s.keyboard === "string" ? s.keyboard : "";
-  if (!id) return;
-  const K = await import("../keyboards/draw.js");
-  await K.knowPartnerKeyboards();
-  const info = K.keyboardInfo(id);
-  if (!info) return;
-  const fav = s.fav && typeof s.fav.layout === "string" ? s.fav.layout : "";
-  await K.loadKeyboardArt();
-  $("u-keyboard-art").innerHTML = K.keyboardMarkup(id, "showcase", { layout: fav && K.layoutOf({ preferences: { layout: fav } }) === fav ? fav : "qwerty" });
-  $("u-keyboard-art").closest("figure").setAttribute("aria-label", `Keyboard: ${info.name}`);
-  $("u-keyboard-name").textContent = info.name;
-  sec.hidden = false;
-}
-
-/* The build on the workbench (release K7, "The showcase"; plans/keyboards.md):
-   the active build the summary carries while Show my keyboard is on, as a
-   still frame under its name. The drawing, and the code that moves it, load
+/* Their keyboard (release K7, "The showcase"; plans/keyboards.md): the active
+   build the summary carries while Show my keyboard is on, as a still frame
+   under its name, with what it is made of. The board is one of its parts; a
+   summary stored before that names it apart, and it is put back here. The drawing, and the code that moves it, load
    only when this part comes on screen or Play is pressed (keyboards/
    showcase.js). Play types the owner's fastest verified run on it, from the
    keystrokes the account service keeps as its proof; with no such run, or
@@ -234,10 +218,14 @@ async function paintKeyboard(s, sh) {
 async function paintBuild(s, sh, data) {
   const sec = $("u-build");
   sec.hidden = true;
-  const raw = sh.keyboard && s.build && typeof s.build === "object" && !Array.isArray(s.build) ? s.build : null;
-  if (!raw) return;
-  const { BUILD_NAMES } = await import("../keyboards/build.js");
-  if (!BUILD_NAMES.includes(raw.name)) return;
+  const [{ isBuildName, defaultBuild }, { pieceOf, boardIn, partOf }] = await Promise.all([import("../keyboards/build.js"), import("../keyboards/parts.js")]);
+  const apart = sh.keyboard && typeof s.keyboard === "string" ? s.keyboard : "";
+  let raw = sh.keyboard && s.build && typeof s.build === "object" && !Array.isArray(s.build) ? s.build : null;
+  if (!raw && apart) raw = { name: defaultBuild().name, settings: {}, parts: [] };
+  if (!raw || !isBuildName(raw.name)) return;
+  if (apart && !partOf(apart) && boardIn(raw) === undefined) raw = { ...raw, parts: [apart, ...(Array.isArray(raw.parts) ? raw.parts : [])] };
+  /* a partner's board is known once the account service has told the page */
+  if ((raw.parts || []).some((id) => !pieceOf(id))) await (await import("../keyboards/draw.js")).knowPartnerKeyboards();
   $("u-build-name").textContent = raw.name;
 
   let run = null;
@@ -268,6 +256,9 @@ async function paintBuild(s, sh, data) {
     if (!pub) { sec.hidden = true; throw new Error("build"); }
     const fav = s.fav && typeof s.fav.layout === "string" ? s.fav.layout : "qwerty";
     const label = await m.drawBuild(pub, { layout: fav, keepStill: (await visitor()).still });
+    const what = m.madeOf(pub);
+    $("u-build-what").textContent = what;
+    $("u-build-what").hidden = !what;
     $("u-build-fig").setAttribute("aria-label", `${data.handle ? `${data.handle}'s keyboard` : "Keyboard"}, ${label}`);
   })());
   if (typeof IntersectionObserver === "function") {
@@ -498,10 +489,10 @@ function paintStanding(data, s, sh) {
   $("u-kinds-part").hidden = !kinds.length;
 
   /* The rank, and the service points. */
-  const rank = rankByNo(data.rankNo);
+  const rank = rankByNo(data.provenNo), practice = rankByNo(data.rankNo);
   shown.rank = !!rank;
   $("u-rank-row").hidden = !rank;
-  if (rank) $("u-rank-name").textContent = rank.name;
+  if (rank) $("u-rank-name").replaceChildren(`${rank.name} `, verifiedMark());
   const v = data.service;
   const week = v && typeof v === "object" ? num(v.week, 0, 1e9) : null, all = v && typeof v === "object" ? num(v.all, 0, 1e10) : null;
   shown.service = !!sh.service && week != null && all != null;
@@ -514,7 +505,7 @@ function paintStanding(data, s, sh) {
 
   /* The footnote says one short sentence for each part that shows. */
   const note = [];
-  if (shown.rank) note.push("A rank is earned once and kept for good.");
+  if (shown.rank) note.push(practice && practice.n !== rank.n ? `Rank by practice: ${practice.name}. Verified in ranked runs: ${rank.name}.` : "A rank is earned once and kept for good.");
   if (shown.rating) note.push("The rating counts the season’s best 250 rated runs, each weighed by how hard its text was.");
   if (shown.speed) note.push("Measured speed and the personal best are as recorded in the owner’s browser; the rating, accuracy, and places are counted by the server from replayed runs.");
   if (shown.service) note.push("Service points count effort, not speed.");

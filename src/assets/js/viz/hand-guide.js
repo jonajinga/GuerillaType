@@ -48,6 +48,15 @@ export function handGuideWanted(pref, run) {
   return r.mode === "lesson" && r.lessonId != null && handGuideLesson(r.lessonId);
 }
 
+/* Whether the keyboard comes with the hands: in the lessons that teach
+   the keys, whatever On-screen keyboard says about the rest, so a person
+   who does not know where F is can see it. Hand guide off turns it off
+   there too. */
+export function lessonKeyboardWanted(pref, run) {
+  const r = run || {};
+  return handGuideOf(pref) !== "off" && r.mode === "lesson" && r.lessonId != null && handGuideLesson(r.lessonId);
+}
+
 /* Where each finger rests, by physical key. */
 const HOME_TWO = {
   L_pinky: "KeyA", L_ring: "KeyS", L_middle: "KeyD", L_index: "KeyF",

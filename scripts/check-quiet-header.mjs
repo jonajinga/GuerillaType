@@ -13,7 +13,7 @@
          ends the label is back and they are gone. While the run goes
          the header goes faint (0.12, the board's H1, the Apple way,
          family H), every button in it still pressable, and the timer is
-         at half strength; when the run ends both are whole again.
+         at three quarters strength; when the run ends both are whole again.
      H.2 No More menu anywhere on the test. Options (on a computer) and
          the sheet the label opens (on a phone) hold Modifiers, Rules,
          Auto-advance and Tape; a lesson has Options too. Pin moved into
@@ -180,7 +180,7 @@ for (const w of [320, 390]) {
       chk(same(before["header-search"], during["section-button-you"]) && same(before["tt-text"], during["tt-text"]) && same(before["site-header"], during["site-header"]) && (await shift(p)) - s0 === 0, `H.1 ${w} px: your picture stands exactly where Search stood before the run (release 400), the header and the text do not move, and nothing shifts`, `${(await shift(p)) - s0} ${await shiftBy(p)}`);
       chk(during["section-button-you"].shown && !during["tt-live-restart"].shown, `H.5 ${w} px: your picture, and sound in its menu, stay in the header during the run (and the computer's run line is not drawn)`, JSON.stringify(during["section-button-you"]));
       const faint = await p.evaluate(() => ({ header: Number(getComputedStyle(document.getElementById("site-header")).opacity), timer: Number(getComputedStyle(document.getElementById("tt-live")).opacity), text: Number(getComputedStyle(document.getElementById("tt-text")).opacity), events: getComputedStyle(document.getElementById("tt-bar-pause")).pointerEvents }));
-      chk(Math.abs(faint.header - 0.12) < 0.01 && Math.abs(faint.timer - 0.5) < 0.01 && faint.text === 1 && faint.events !== "none", `H.1 ${w} px: while the run goes the header is faint and still pressable, the timer at half strength, the text whole`, JSON.stringify(faint));
+      chk(Math.abs(faint.header - 0.12) < 0.01 && Math.abs(faint.timer - 0.75) < 0.01 && faint.text === 1 && faint.events !== "none", `H.1 ${w} px: while the run goes the header is faint and still pressable, the timer at three quarters strength, the text whole`, JSON.stringify(faint));
       // H.2: the sheet holds what sets up a test.
       await p.evaluate(() => window.ttFinish && window.ttFinish());
       await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 10000 }).catch(() => {});
@@ -248,7 +248,7 @@ console.log("\nThe computer at 1440 px");
   const during = await look(p, ids);
   chk(fades.every((f) => /0\.2s/.test(f)) && during["site-header"].op === 0 && during["tt-bar"].op === 0, "H.3 at the first key the header and the mode bar fade out over 200 ms", JSON.stringify({ fades, header: during["site-header"].op, bar: during["tt-bar"].op }));
   const rest = await p.evaluate(() => { const o = (s) => { const e = document.querySelector(s); return e ? Number(getComputedStyle(e).opacity) : null; }; return { acts: o(".tt-live-acts"), keys: o(".practice-page__bottom"), footer: o(".site-footer"), timer: o("#tt-live"), text: o("#tt-text"), stage: o("#tt-stage") }; });
-  chk(rest.acts === 0 && rest.keys === 0 && rest.footer === 0 && rest.timer === 0.5 && rest.text === 1 && rest.stage === 1, "H.3 the run's buttons, the key hints and the footer fade too; the timer stays at half strength, the text whole", JSON.stringify(rest));
+  chk(rest.acts === 0 && rest.keys === 0 && rest.footer === 0 && rest.timer === 0.75 && rest.text === 1 && rest.stage === 1, "H.3 the run's buttons, the key hints and the footer fade too; the timer stays at three quarters strength, the text whole", JSON.stringify(rest));
   const line = await p.evaluate(() => {
     const probe = document.createElement("span"); probe.style.color = "var(--fg-2)"; document.body.appendChild(probe);
     const muted = getComputedStyle(probe).color; probe.remove();

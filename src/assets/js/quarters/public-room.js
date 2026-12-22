@@ -140,7 +140,7 @@ export async function publicParts(s, sh) {
       let worn = null, pub = null;
       if (hasBuild) {
         const [P, B] = await Promise.all([import("../keyboards/parts.js"), import("../keyboards/public-build.js")]);
-        pub = B.cleanPublicBuild(s.build, P.partOf);
+        pub = B.cleanPublicBuild(s.build, P.pieceOf);
         if (pub) worn = P.wornOf(B.buildOfPublic(pub), new Set(pub.parts)).values;
       }
       const kid = chosen || (pub ? K.PLAIN_ID : "");

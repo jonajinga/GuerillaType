@@ -17,7 +17,7 @@ import { entryKey } from "../engine/collection-items.js";
 
 const FILES = {
   quote: ["/data/quotes-list.json", (d) => (d && Array.isArray(d.rows) ? d.rows : []).map((q) => [q[0], String(q[1] || "").replace(/[ \t]*\n+[ \t]*/g, " / ")])],
-  poem: ["/data/poetry.json", (d) => (Array.isArray(d) ? d : []).map((p) => [p.id, `“${p.title || p.id}”`])],
+  poem: ["/data/poetry.json", (d) => (Array.isArray(d) ? d : []).flatMap((p) => [p.id, ...(p.was || [])].map((id) => [id, `“${p.title || p.id}”`]))],
   idiom: ["/data/idioms.json", (d) => (Array.isArray(d) ? d : []).map((p) => [p.id, String(p.text || p.id)])],
   parable: ["/data/parables.json", (d) => (Array.isArray(d) ? d : []).map((p) => [p.id, String(p.title || p.id)])],
 };

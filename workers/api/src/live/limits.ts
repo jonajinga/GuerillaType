@@ -1,17 +1,21 @@
 import { HttpError } from "../http.js";
 import { sha256Hex } from "../crypto.js";
 import { today } from "../help/limits.js";
+import { clientKey } from "../auth/routes.js";
 import type { Env } from "../env.js";
 
 /* Live races' limits (plans/duels-and-live-races.md, B11). Every number
    the plan gives is here, and nowhere else: the room, the routes and the
    tests read these names.
 
-   The three daily counts are vars in wrangler.jsonc (LIVE_ROOMS_DAILY,
-   LIVE_RACES_DAILY, LIVE_GUEST_DAILY), moved without a release as the
-   guide's and the chat's are. They live in help_counts, the table the
-   other daily limits use (B14), under the kinds "live_room", "live_race"
-   and "live_guest". */
+   One daily count is spent: the rooms a signed-out browser may join
+   (LIVE_GUEST_DAILY, a var in wrangler.jsonc, moved without a release as
+   the guide's and the chat's are). It lives in help_counts, the table the
+   other daily limits use (B14), under the kind "live_guest".
+
+   Three more settings are unused and limit nothing: LIVE_ROOMS_DAILY,
+   LIVE_RACES_DAILY and RACE_NOW_DAILY. Races have had no daily limit since
+   the owner's decision of December 16, 2026. */
 
 export const SEATS_DUEL = 2;
 export const SEATS_GROUP = 8;
@@ -44,7 +48,9 @@ export const STRIKES = 3;
 export const PHRASE_GAP_MS = 3_000;
 /* A room's own storage is cleared 10 minutes after the race ends. */
 export const CLEAR_AFTER_MS = 10 * 60_000;
-/* Results in D1: 30 days, as a duel's. */
+/* How far back a finished race can be raced again (past.ts, again.ts):
+   30 days. The results themselves are kept for good (the owner, December
+   16, 2026). */
 export const KEEP_DAYS = 30;
 /* B8: a log may claim up to two seconds less than the room saw pass. */
 export const TIME_ALLOWANCE_MS = 2_000;
@@ -86,6 +92,7 @@ export async function spendDaily(env: Env, who: string, kind: DailyKind, cap: nu
   if (!r) throw new HttpError(429, "daily_limit", message);
 }
 
-/* A signed-out browser is counted by its address, hashed, so the table
+/* A signed-out browser is counted by its network (clientKey: an IPv6
+   address by its /64, as everywhere in the service), hashed, so the table
    holds no address. */
-export const guestWho = async (address: string | null): Promise<string> => "g:" + (await sha256Hex("live-guest:" + (address || "anon"))).slice(0, 32);
+export const guestWho = async (address: string | null): Promise<string> => "g:" + (await sha256Hex("live-guest:" + clientKey(address))).slice(0, 32);

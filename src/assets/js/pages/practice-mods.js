@@ -135,7 +135,7 @@ export function modsList(set, ids = null) {
      onClose({ words, any })  after it closes: whether a change touched
                 the words, and whether anything changed at all.
    Returns { open(opener, viaKeyboard), sync() }. */
-const WORD_OPTIONS = /^(modList\d|modLetter)$/;
+const WORD_OPTIONS = /^modLetter$/;
 export function mountModsDialog({ dialog, form, mode, current, adopt, onClose }) {
   if (!dialog || !form) return { open() {}, sync() {} };
   let opener = null, byKeyboard = false, words = false, any = false;
@@ -166,7 +166,6 @@ export function mountModsDialog({ dialog, form, mode, current, adopt, onClose })
     setVal("modLetter", set.letter);
     setVal("modLayoutEvery", set.every);
     slotValues(set.layouts).forEach((v, i) => setVal(`modLayout${i + 1}`, v));
-    slotValues(set.lists).forEach((v, i) => setVal(`modList${i + 1}`, v));
     paintRows(set);
   }
 
@@ -190,7 +189,6 @@ export function mountModsDialog({ dialog, form, mode, current, adopt, onClose })
       const set = profileMods();
       /* A slot left empty closes up: show the list as it was kept. */
       if (/^modLayout\d$/.test(el.name)) slotValues(set.layouts).forEach((v, i) => setVal(`modLayout${i + 1}`, v));
-      if (/^modList\d$/.test(el.name)) slotValues(set.lists).forEach((v, i) => setVal(`modList${i + 1}`, v));
       paintRows(set);
     }
   });

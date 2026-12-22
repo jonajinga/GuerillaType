@@ -33,6 +33,7 @@ import { getActive } from "../profiles.js";
 import { KEY_YOU_PICTURE, KEY_ACTIVE, KEY_PROFILES } from "../storage.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { defaultPicture } from "../util/default-picture.js";
+import { ownWorn } from "./worn.js";
 
 /* social/my-picture.js's PICTURE_EVENT, named here so this file, which
    runs on every page, loads no drawing until one is needed. */
@@ -102,11 +103,11 @@ function wanted() {
   /* What the picture wears from the Supply Depot (social/my-outfit.js),
      which kept only items the profile holds when it was saved: bought,
      traded in or earned (release 196: a sale back takes the item off at
-     once, on every device the outfit reaches). lib/og/outfit.js skips any
-     it does not know and, at this size, all but what shows small. Read
-     here by hand, so this file loads no catalog until something is worn. */
-  const prefs = (p && p.preferences) || {};
-  const worn = (Array.isArray(prefs.outfit) ? prefs.outfit : []).filter((id) => typeof id === "string" && /^[a-z0-9-]{1,64}$/.test(id));
+     once, on every device the outfit reaches). The same list every other
+     place draws from (social/worn.js), which loads no catalog. A country
+     flag flies in the picture here: the disc is too small for a pole of
+     its own beside it. */
+  const worn = ownWorn(p);
   return { profile: (isStored && p && p.id) || "", pic, handle, worn };
 }
 

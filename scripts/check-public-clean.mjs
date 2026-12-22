@@ -4,7 +4,8 @@
    about money.
 
    The terms live in one file, scripts/lib/public-clean-terms.json, in
-   groups. This gate reads it and scans:
+   groups; the groups that hold names hold them as hashes
+   (scripts/lib/public-clean.mjs). This gate reads it and scans:
 
      A. Every file git tracks, and every tracked path. A text file is
         scanned whole: code, comments, notes, plans, gates and their
@@ -48,9 +49,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { TERMS_FILE, escapeRe, matcherOf, wholeOf } from "./lib/public-clean.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const TERMS_FILE = "scripts/lib/public-clean-terms.json";
 const SITE = join(ROOT, "_site");
 const args = process.argv.slice(2);
 const REPO = !args.includes("--site-only");
@@ -59,21 +60,13 @@ const BUILT = !args.includes("--repo-only");
 const conf = JSON.parse(readFileSync(join(ROOT, TERMS_FILE), "utf8"));
 
 /* ── terms to patterns ────────────────────────────────────────────── */
-const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-function termSource(term) {
-  const t = term.trim().toLowerCase();
-  const lead = t.startsWith("*"), trail = t.endsWith("*");
-  const core = t.replace(/^\*|\*$/g, "");
-  const body = core.split(/\s+/).map(escape).join("[\\s._-]?");
-  const wordStart = /^\w/.test(core), wordEnd = /\w$/.test(core);
-  return (lead ? "\\w*" : wordStart ? "\\b" : "") + body + (trail ? "\\w*" : wordEnd ? "\\b" : "");
-}
+const escape = escapeRe;
 const groups = conf.groups.map((g) => ({
   name: g.name,
   scope: g.scope,
   exceptIn: new Set(g.exceptIn || []),
   exceptFiles: new Set((g.exceptFiles || []).map((f) => f.path)),
-  re: new RegExp(g.terms.map(termSource).join("|"), "gi"),
+  find: matcherOf(g, conf.salt),
 }));
 for (const g of conf.groups) {
   for (const s of g.exceptIn || []) if (!["compare", "support"].includes(s)) throw new Error(`${TERMS_FILE}: group "${g.name}" is excepted in "${s}"; only "compare" and "support" may be.`);
@@ -106,7 +99,7 @@ const thirdSite = conf.thirdParty.site.map(globRe);
    before it is used: it must name "support" or "privacy" in a folder or
    file of its own, or be CLAUDE.md, so the allowance can never be
    widened to the whole tree by a loose pattern. */
-const support = conf.support || { terms: [], repo: [], site: [] };
+const support = conf.support || { hashed: [], repo: [], site: [] };
 for (const g of [...support.repo, ...support.site]) {
   const named = g === "CLAUDE.md" || /(^|\/)[\w.-]*(support|privacy)[\w.-]*(\/|$)/.test(g);
   if (!named || /^\*|^\*\*|\/\*\*\/\*\*/.test(g)) {
@@ -116,7 +109,7 @@ for (const g of [...support.repo, ...support.site]) {
 }
 const supportRepo = support.repo.map(globRe);
 const supportSite = support.site.map(globRe);
-const supportTermRe = support.terms.length ? new RegExp("^(?:" + support.terms.map(termSource).join("|") + ")$", "i") : null;
+const isSupportTerm = wholeOf(support, conf.salt);
 
 /* The comparison files (the owner, December 13, 2026; plans/compare.md):
    the names on the comparison pages are let through in the files that draw
@@ -124,7 +117,7 @@ const supportTermRe = support.terms.length ? new RegExp("^(?:" + support.terms.m
    with the support files, a glob must name "compare" in a folder or file
    of its own, or be CLAUDE.md or the About page, which holds the small
    table. */
-const compare = conf.compare || { terms: [], repo: [], site: [] };
+const compare = conf.compare || { hashed: [], repo: [], site: [] };
 for (const g of [...compare.repo, ...compare.site]) {
   const named = g === "CLAUDE.md" || /(^|\/)[\w.-]*(compare|about)[\w.-]*(\/|$)/i.test(g);
   if (!named || /^\*|^\*\*|\/\*\*\/\*\*/.test(g)) {
@@ -134,7 +127,7 @@ for (const g of [...compare.repo, ...compare.site]) {
 }
 const compareRepo = compare.repo.map(globRe);
 const compareSite = compare.site.map(globRe);
-const compareTermRe = compare.terms.length ? new RegExp("^(?:" + compare.terms.map(termSource).join("|") + ")$", "i") : null;
+const isCompareTerm = wholeOf(compare, conf.salt);
 /* The built lists of every address (the owner, December 16, 2026: "I want
    the comparison pages on the sitemap"): in these files alone, a site's
    name passes only as part of a comparison page's address, /compare/<slug>/,
@@ -145,8 +138,8 @@ const withoutCompareAddresses = (text) => text.replace(/\/compare\/[a-z0-9-]+\//
 /* What a file may hold: false, or the terms let through in it. */
 const allowFor = (rel, sup, cmp) => {
   const res = [];
-  if (sup.some((re) => re.test(rel)) && supportTermRe) res.push(supportTermRe);
-  if (cmp.some((re) => re.test(rel)) && compareTermRe) res.push(compareTermRe);
+  if (sup.some((re) => re.test(rel))) res.push(isSupportTerm);
+  if (cmp.some((re) => re.test(rel))) res.push(isCompareTerm);
   return res.length ? res : false;
 };
 
@@ -163,13 +156,12 @@ function scanText(where, text, { thirdParty, binary, supportFile = false, scopes
   for (const g of groups) {
     if ((thirdParty || binary) && g.scope !== "all") continue;
     if (scopes.some((s) => g.exceptIn.has(s)) || g.exceptFiles.has(rel)) continue;
-    g.re.lastIndex = 0;
-    for (const m of clean.matchAll(g.re)) {
-      if (supportFile && supportFile.some((re) => re.test(m[0]))) continue;
+    for (const m of g.find(clean)) {
+      if (supportFile && supportFile.some((isTerm) => isTerm(m.text))) continue;
       const line = binary ? 0 : lineOf(clean, m.index);
-      const from = Math.max(0, m.index - 50), to = Math.min(clean.length, m.index + m[0].length + 50);
+      const from = Math.max(0, m.index - 50), to = Math.min(clean.length, m.index + m.text.length + 50);
       const context = binary ? "" : clean.slice(from, to).replace(/\s+/g, " ").trim();
-      hits.push({ where, line, group: g.name, term: m[0], context });
+      hits.push({ where, line, group: g.name, term: m.text, context });
     }
   }
 }

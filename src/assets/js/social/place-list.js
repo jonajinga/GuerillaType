@@ -4,10 +4,14 @@
    the two finishes look alike, and nothing in it is a duel's own word.
 
    placeList(rows) -> <ol class="place-list">. A row is
-     { place, handle, pic, rankNo, you, wpm, acc, won, note, rating }
-   `place` is the number (a tie gives both rows 1), `you` marks the
+     { place, handle, pic, rankNo, you, wpm, acc, ms, mark, won, note, rating }
+   `place` is the number (a tie gives both rows 1; 0 is no place yet), `you` marks the
    viewer's own row with the word "You", `won` puts the trophy on the
-   row, and `note` is one short line under the row, or nothing.
+   row, `ms` is the run's time as the service keeps it, shown to the
+   thousandth ("0:06.802"; left out where there is none), and `note` is
+   one short line under the row, or nothing.
+   `mark` is the racer's mark in a race (util/racer-mark.js), beside the
+   picture and named in the label.
    `rating` is the person's season rating when it is known and shown
    (social/ratings-of.js): a small line, "Rating 2,180", under the
    codename, and ", rating 2,180" in the row's label. The
@@ -23,8 +27,10 @@
    row's label, and in the page for anything that reads it); and the
    figures at the row's end at every width. */
 import { discNode } from "./person.js";
-import { setCodename } from "./rank-tag.js";
+import { setCodename, PROVEN } from "./rank-tag.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
+import { markName, markNode } from "../util/racer-mark.js";
+import { exactTime, spokenTime } from "../util/exact-time.js";
 import { icon } from "../util/icons.js";
 
 /* 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st. */
@@ -34,17 +40,32 @@ export function ordinal(n) {
   const suffix = t >= 11 && t <= 13 ? "th" : { 1: "st", 2: "nd", 3: "rd" }[k % 10] || "th";
   return `${k}${suffix}`;
 }
+/* ", square": the racer's mark in a row's label, where the row has one. */
+export const markWord = (r) => (Number.isInteger(r.mark) ? `, ${markName(r.mark)}` : "");
+/* The start of a row's label, "2nd, ", or nothing while nobody leads and
+   a row has no place yet (0). */
+export const placeWord = (n) => (n > 0 ? `${ordinal(n)}, ` : "");
 /* 98.4%, and 100% rather than 100.0%. */
 export const accText = (acc) => `${Math.round((Number(acc) || 0) * 10) / 10}%`;
 
-/* Two people's places from their speeds: the faster first; within `tie`
-   wpm, both are first and neither wins, `a` before `b`. `a` and `b` are
-   rows without a place; the result is the two rows, in order, with
-   place and won set. */
-export function placeTwo(a, b, tie) {
-  const gap = (Number(a.wpm) || 0) - (Number(b.wpm) || 0);
-  if (Math.abs(gap) < tie) return [{ ...a, place: 1, won: false }, { ...b, place: 1, won: false }];
+/* Two people's places: by `judged`, the service's own word ("a", "b" or
+   "tie"; engine/places.js), or, for a duel judged before it was kept, by
+   their speeds, a tie within `tie` wpm. `a` and `b` are rows without a
+   place; the result is the two rows, the first first (`a` before `b` in a
+   tie), with place, tied and won set. */
+export function placeTwo(a, b, tie, judged = null) {
+  const gap = judged === "a" ? 1 : judged === "b" ? -1 : (Number(a.wpm) || 0) - (Number(b.wpm) || 0);
+  if (judged ? judged === "tie" : Math.abs(gap) < tie) return [{ ...a, place: 1, tied: true, won: false }, { ...b, place: 1, tied: true, won: false }];
   return gap > 0 ? [{ ...a, place: 1, won: true }, { ...b, place: 2, won: false }] : [{ ...b, place: 1, won: true }, { ...a, place: 2, won: false }];
+}
+
+/* A codename too long for its row breaks between its words, "Wandering"
+   over "Meridian009", and not inside one. */
+function breakable(el) {
+  const t = el && el.firstChild;
+  if (!t || t.nodeType !== 3) return;
+  const parts = t.textContent.split(/(?<=[a-z])(?=[A-Z])/);
+  if (parts.length > 1) t.replaceWith(...parts.flatMap((p, k) => (k ? [document.createElement("wbr"), p] : [p])));
 }
 
 export function placeList(rows) {
@@ -58,20 +79,22 @@ export function placeList(rows) {
     if (r.won) li.dataset.won = "";
     const rated = Number.isFinite(Number(r.rating)) && Number(r.rating) > 0 ? Math.round(Number(r.rating)) : 0;
     const ratedText = rated ? rated.toLocaleString("en-US") : "";
-    li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${rated ? `, rating ${ratedText}` : ""}, ${speed}, ${accText(r.acc)}${r.verified ? ", verified" : ""}`);
+    li.setAttribute("aria-label", `${r.tied ? `Tied for ${placeWord(r.place)}` : placeWord(r.place)}${r.handle}${markWord(r)}${rated ? `, rating ${ratedText}` : ""}, ${speed}, ${accText(r.acc)}${Number(r.ms) > 0 ? `, ${spokenTime(r.ms)}` : ""}${r.verified ? ", verified" : ""}`);
 
     const place = document.createElement("span");
     place.className = "place-list__place";
     place.setAttribute("aria-hidden", "true");
-    place.textContent = String(r.place);
+    place.textContent = r.place > 0 ? String(r.place) : "";
     if (r.place >= 1 && r.place <= 3 && rows.length > 1) place.dataset.medal = String(r.place);
 
     const who = document.createElement("span");
     who.className = "place-list__who";
     const name = document.createElement("span");
     name.className = "place-list__name";
-    setCodename(name, r.handle);
-    who.append(discNode(r.handle, "place-list__disc", r.pic, r.rankNo, { patch: true }));
+    setCodename(name, r.handle, undefined, PROVEN);
+    breakable(name.querySelector(".codename"));
+    who.append(discNode(r.handle, "place-list__disc", r.pic, r.rankNo, { patch: true, proven: true }));
+    if (Number.isInteger(r.mark)) who.append(markNode(r.mark, "place-list__mark"));
     if (r.you) {
       /* "You" where the codename would be; the codename stays in the
          row's label, and in the page, not drawn, for anything that reads it. */
@@ -88,6 +111,14 @@ export function placeList(rows) {
       who.append(rt);
     }
 
+    /* A tie is said in words, beside the name. */
+    if (r.tied) {
+      const t = document.createElement("span");
+      t.className = "place-list__tied";
+      t.textContent = `Tied for ${ordinal(r.place)}`;
+      who.append(t);
+    }
+
     const figures = document.createElement("span");
     figures.className = "place-list__figures";
     const wpm = document.createElement("b");
@@ -96,7 +127,18 @@ export function placeList(rows) {
     const acc = document.createElement("small");
     acc.className = "place-list__acc";
     acc.textContent = accText(r.acc);
-    figures.append(wpm, acc);
+    /* The accuracy, and the exact time where the run has one, on one line
+       under the speed. */
+    const sub = document.createElement("span");
+    sub.className = "place-list__sub";
+    sub.append(acc);
+    if (Number(r.ms) > 0) {
+      const time = document.createElement("small");
+      time.className = "place-list__time";
+      time.textContent = exactTime(r.ms);
+      sub.append(time);
+    }
+    figures.append(wpm, sub);
 
     li.append(place, who, figures);
     if (r.won) {

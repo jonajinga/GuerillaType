@@ -16,8 +16,10 @@ import { quietSubs, tipOn, headingOf } from "../stats/quiet-subs.js";
 import { setCount, countWords } from "../util/short-count.js";
 import { monthKey, yearKey, monthProgress, yearProgress, goalText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
-import { themedName } from "../engine/themed-lists.js";
+import { themedName, wordsFor } from "../engine/themed-lists.js";
 import { ownListName } from "../engine/own-lists.js";
+import { mixLists } from "../engine/list-mix.js";
+import { mixName } from "../word-mixes.js";
 import { Analytics } from "../analytics.js";
 import { listLessonPinned } from "../engine/custom-text.js";
 import { ACHIEVEMENTS, accountsBuild } from "../engine/achievements.js";
@@ -653,7 +655,7 @@ function dayRunHtml(s, r) {
     fact("consistency", hasConsistency(s.cons) ? `${Math.round(Number(s.cons))}%` : s.cons === null ? CONSISTENCY_NONE.toLowerCase() : ""),
     fact("time", secs),
     fact("characters", cs || (Number(s.chars) > 0 ? String(s.chars) : "")),
-    fact("word list", r && LIST_MODE_SET.has(s.mode) ? r.lang : ""),
+    fact("word list", r && LIST_MODE_SET.has(s.mode) ? mixName(r.lang, { whole: true }) || r.lang : ""),
     fact("tags", r && r.tags.length ? r.tags.map(tagLabel).join(", ") : ""),
     fact("note", s.suspect ? `Over ${ruleText(FLAG_WPM, UNIT)}, so it counts toward nothing.` : ""),
   ].join("");
@@ -1308,7 +1310,7 @@ part("#mode-bests", () => {
     const twoLayouts = new Set([...rows, ...qrows].map((r) => r.s.layout)).size > 1;
     const layoutName = (id) => (names.layouts && names.layouts[id]) || id;
     const label = (s) => setupWords(s, {
-      listName: (id) => (names.lists && names.lists[id]) || themedName(id) || ownListName(id) || id,
+      listName: (id) => (names.lists && names.lists[id]) || themedName(id) || ownListName(id) || mixName(id, { whole: true, names: names.lists || {} }) || id,
       layout: twoLayouts,
       layoutName,
     });
@@ -1756,12 +1758,12 @@ part("#summary-svg", () => {
   paintNext("abcdefghijklmnopqrstuvwxyz");
   {
     const lang = String(((profile.settings || {}).language) || "en-1k");
-    if (/^[a-z0-9-]+$/.test(lang)) {
-      fetch(`/data/words/${lang}.json`, { cache: "default" })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j) => { const w = Array.isArray(j) ? j : j && Array.isArray(j.words) ? j.words : null; if (w && w.length) paintNext(listKeys(w)); })
-        .catch(() => {});
-    }
+    const lists = mixLists(lang).filter((id) => /^[a-z0-9-]+$/.test(id));
+    Promise.all(lists.map((id) => fetch(`/data/words/${wordsFor(id).file}.json`, { cache: "default" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => (Array.isArray(j) ? j : j && Array.isArray(j.words) ? j.words : []))
+      .catch(() => [])))
+      .then((all) => { const w = all.flat(); if (w.length) paintNext(listKeys(w)); });
   }
 
   /* The one figure on each report's row. */

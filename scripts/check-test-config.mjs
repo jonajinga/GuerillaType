@@ -602,7 +602,7 @@ console.log("\nP. what sets a best");
   await settle();
   let r = await lastRun();
   chk(!!r && r.mode === "words" && r.noBest === null, "P. a 10-word test typed to its end counts", JSON.stringify(r));
-  chk(await badge() === "New personal best", "P. and the card says it set a personal best", await badge());
+  chk(await badge() === "Your first result", "P. and the card says it is the first result of its setup", await badge());
   chk(await line() === null && !(await page.$("#tt-results .results__sub")), "P. with no line above the numbers: a run that counts needs none");
   const set = await bests();
   chk(set !== JSON.stringify({ tests: null, modes: null, best: 0 }) && JSON.parse(set).best > 0, "P. and the profile holds the best", set);

@@ -16,7 +16,7 @@ ogImageAlt: "Facts on GuerillaType: short checked facts to type"
    Above it the list controls every list page shares: a search over the
    facts; the topic, the length and your marks; and a sort. #}
 {% import "partials/list-controls.njk" as lc %}
-{%- set TOPICS = [["space", "Space"], ["body", "The human body"], ["animals", "Animals"], ["plants", "Plants"], ["earth", "The earth and weather"], ["oceans", "Oceans"], ["physics", "Physics"], ["chemistry", "Chemistry"], ["numbers", "Numbers and mathematics"], ["language", "Language and words"], ["inventions", "Inventions"], ["geography", "Geography"]] %}
+{%- set TOPICS = [["space", "Space"], ["body", "The human body"], ["animals", "Animals"], ["plants", "Plants"], ["earth", "The earth and weather"], ["oceans", "Oceans"], ["physics", "Physics"], ["chemistry", "Chemistry"], ["numbers", "Numbers and mathematics"], ["language", "Language and words"], ["inventions", "Inventions"], ["flight", "Flight"], ["geography", "Geography"]] %}
 {%- set topicOpts = [] %}{% for t in TOPICS %}{% if facts.topics[t[0]] %}{% set topicOpts = (topicOpts.push(t), topicOpts) %}{% endif %}{% endfor %}
 {% set cfg = { key: "facts", one: "fact", many: "facts", search: "Search the facts", placeholder: "Search facts", searchId: "facts-search", countId: "facts-count", total: facts.list.length,
   filters: [
@@ -29,9 +29,13 @@ ogImageAlt: "Facts on GuerillaType: short checked facts to type"
 {%- if facts.long.length %}
 {#- Short and Long: shown only once a batch of long facts has been signed off and built, so nothing here speaks of them before. -#}
 {{ apple.seg("Kind of fact", [["short", "Short"], ["long", "Long"]], "short", "facts-kind", { id: "facts-kind" }) }}
-<div id="facts-long" hidden>
-  <ul class="lib-list">
-    {%- for f in facts.long %}
+{#- By topic, each a fold with its count and the first one open: the list grows by fifty with each batch. -#}
+<div id="facts-long" class="lc-groups" hidden>
+{%- for t in TOPICS %}{% set rows = [] %}{% for f in facts.long %}{% if f.topic == t[0] %}{% set rows = (rows.push(f), rows) %}{% endif %}{% endfor %}{% if rows.length %}
+<details class="lc-group lc-fold" data-long-topic="{{ t[0] }}"{% if facts.long[0].topic == t[0] %} open{% endif %}>
+  <summary class="lc-fold__sum"><span class="lc-fold__words"><h2 class="lc-group__title" id="facts-long-{{ t[0] }}">{{ t[1] }}</h2><span class="lc-fold__count">{{ rows.length | num }} {{ "fact" if rows.length == 1 else "facts" }}</span></span><span class="lc-fold__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+  <ul class="lib-list lc-list" aria-labelledby="facts-long-{{ t[0] }}">
+    {%- for f in rows %}
     <li class="lib-item lc-row short-row">
       <div class="lib-item__main">
         <a class="lib-item__title short-row__text" id="lf-{{ f.id }}" href="/practice/?book=fact:{{ f.id }}">{{ f.text | reading }}</a>
@@ -41,6 +45,8 @@ ogImageAlt: "Facts on GuerillaType: short checked facts to type"
     </li>
     {%- endfor %}
   </ul>
+</details>
+{%- endif %}{% endfor %}
 </div>
 <script type="module">
   const seg = document.getElementById("facts-kind"), short = document.querySelector("[data-lc-results]"), bar = document.querySelector('[data-lc="facts"]'), long = document.getElementById("facts-long");

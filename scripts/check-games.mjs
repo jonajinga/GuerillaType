@@ -15,6 +15,11 @@
         and not typed, and the round plays to its end (by typing, by the
         clock or by letting targets go); the end screen shows the score,
         accuracy and speed, and Play again has focus.
+        The card's speed is the round's: right keys, five to a word, over
+        the round's time, and it is said once (Typing Race's score is its
+        speed). A Sprint lasts its length and no longer. "New personal
+        best" heads a first round only when it was won. On a phone the
+        three buttons are on the first screen and clear of the tab bar.
      D. Pause: Escape pauses (game time stops), the pause menu has focus,
         Resume counts down and play goes on; leaving the tab pauses.
      E. Results: a round with 10 right keys or more is kept in
@@ -45,33 +50,54 @@
         arena in Light and Dark, and their pixels show it: the
         screenshot of each holds ink at that contrast.
 
+     M. The round's end: keys still being typed as a round ends, and a
+        key held down through it, start nothing and leave the card up;
+        a key pressed afterward plays again. A lost first round is not
+        headed as a best, and one that beats a best is. Ten right keys
+        with no word finished still have a speed. On a short phone Play
+        again is in view.
+     P. Pace and the end card's line and strip (games/pace.js,
+        games/end-lines.js): where a person starts, the stepper by keys
+        and presses, the choice kept for each mode, a round that reads it,
+        a win that keeps the highest and offers the next; a tip that
+        follows from the round; the strip's bars and marks.
+     N. Typing Race's line cuts no letter in half at either end.
+
    window.__ttGameRate runs game time faster here, so a 60-second Sprint
    ends in 12; nothing else about the round changes.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-games.mjs
           (GAMES=catch,race to run some games only) */
-import { chromium } from "./lib/gate-browser.mjs";
+import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import sharp from "sharp";
 import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 /* The guide's ids, for the information button on each start screen. */
+/* A game's article. One written since the guide was split into pages is
+   in no table of old addresses: its address is its own page. */
+const NEW_ARTICLES = new Set(["fireworks", "keep-the-fire"]);
+const articleOf = async (id) => (NEW_ARTICLES.has(id) ? `/guide/${id}/` : guideHrefAt(id, B));
 const guideIds = new Set([...(await (await fetch(B + GUIDE_ALL)).text()).matchAll(/\sid="?([\w-]+)/g)].map((m) => m[1]));
-const ONLY = (process.env.GAMES || "").split(",").filter(Boolean);
+/* Part I times frames, so it runs by itself, with nothing beside it on the
+   machine (check-games-frames.mjs, and ALONE in release-check): in the
+   pool with other gates it timed them too, and failed for their work. */
+const FRAMES = process.env.GAMES_PART === "frames";
+const ONLY = FRAMES ? ["frames"] : (process.env.GAMES || "").split(",").filter(Boolean);
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`); ok ? pass++ : fail++; };
 
-const GAMES = [
+const ALL_GAMES = [
   { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse"]] },
   { id: "race", url: "/practice/race/", modes: [["easy", "race-easy"], ["medium", "race-medium"], ["hard", "race-hard"], ["pro", "race-pro"], ["best", "race-best"]] },
   { id: "boss", url: "/practice/boss/", modes: [["normal", "boss-normal"], ["hard", "boss-hard"]] },
-  { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm"], ["prose", "storm-prose"], ["code", "storm-code"]] },
+  { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm-mixed-90"], ["prose", "storm-prose-90"], ["code", "storm-code-90"], ["numbers", "storm-numbers"], ["mixed-endless", "storm"]], rate: 8 },
   /* Release 110; its own gate is check-star-shooter.mjs. */
-  { id: "stars", url: "/practice/star-shooter/", modes: [["classic", "stars-classic"], ["sprint", "stars-sprint"], ["survival", "stars-survival"]] },
+  { id: "stars", url: "/practice/star-shooter/", modes: [["classic", "stars-classic"], ["sprint", "stars-sprint"]] },
   /* Release 123; its own gate is check-typing-golf.mjs. Nine holes take
      longer than the other games' rounds, so it is ended from the pause
      menu too. */
-  { id: "golf", url: "/practice/typing-golf/", modes: [["short", "golf-short"], ["long", "golf-long"]], quit: true },
+  { id: "golf", url: "/practice/typing-golf/", modes: [["short", "golf-short"], ["long", "golf-long"], ["daily", "golf-daily"]], quit: true },
   /* Release 127; its own gate is check-skyline-guard.mjs. Classic ends
      when six words have landed, and Sprint lasts two minutes, so game
      time runs faster here. */
@@ -80,13 +106,36 @@ const GAMES = [
      check-ciphers.mjs. Five dispatches take a while, so Classic is ended
      from the pause menu too; Daily is one dispatch. */
   { id: "ciphers", url: "/practice/ciphers/", modes: [["classic", "ciphers-classic"], ["sprint", "ciphers-sprint"], ["daily", "ciphers-daily"]], quit: true },
-].filter((g) => !ONLY.length || ONLY.includes(g.id));
+  /* Fireworks (plans/games.md, section 6); its own gate is
+     check-fireworks.mjs. A show runs about 90 seconds. */
+  { id: "fireworks", url: "/practice/fireworks/", modes: [["square", "fireworks-square"], ["harbor", "fireworks-harbor"], ["fair", "fireworks-fair"]], quit: true, rate: 8 },
+  /* Keep the Fire (plans/games.md, section 6); its own gate is
+     check-keep-the-fire.mjs. A night runs four minutes or more. */
+  { id: "fire", url: "/practice/keep-the-fire/", modes: [["short", "fire-short"], ["long", "fire-long"], ["calm", "fire-calm"]], quit: true, rate: 8 },
+];
+const GAMES = ALL_GAMES.filter((g) => !ONLY.length || ONLY.includes(g.id));
 const VIEWS = [
   { name: "phone", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
   { name: "computer", viewport: { width: 1280, height: 800 } },
 ];
 
 const browser = await chromium.launch();
+/* A stand-in for the account service's /totals/run, as in check-skyline-
+   guard. With accounts, a finished round posts its anonymous totals there
+   (engine/site-totals.js); this gate starts no service, and Chromium
+   reports a refused connection in the console. The one address is answered
+   and no other, so the console check stays whole. A route turns off the
+   gate browser's quiet replies, so this one gives them too. */
+const OPEN = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET, POST, OPTIONS" };
+async function newContext(opts) {
+  const ctx = await browser.newContext(opts);
+  await ctx.route((u) => u.pathname === "/totals/run" || THIRD_PARTY_HOSTS.has(u.hostname), (r) => {
+    const type = r.request().resourceType();
+    const body = type === "script" ? { status: 200, contentType: "text/javascript" } : type === "stylesheet" ? { status: 200, contentType: "text/css" } : { status: 204 };
+    return r.fulfill({ ...body, headers: OPEN, body: "" });
+  });
+  return ctx;
+}
 const snap = (p) => p.evaluate(() => (window.__ttGame ? window.__ttGame.snapshot() : null));
 const stateOf = (p) => p.evaluate(() => (window.__ttGame ? window.__ttGame.state : null));
 async function waitState(p, want, ms = 8000) {
@@ -119,6 +168,12 @@ function nextText(s) {
   /* Ciphers: the keys left in the dispatch, hidden letters too. */
   if (s.game === "ciphers") return s.between ? "" : s.rest.slice(0, 12);
   if (s.game === "golf") return s.between || s.error !== null ? "" : s.text.slice(s.pos, s.pos + 12).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+  if (s.game === "fireworks") return s.word ? (s.gap ? " " : "") + s.word.slice(s.gap ? 0 : s.at) : "";
+  if (s.game === "fire") {
+    if (s.phase === "rest") return s.card ? s.card.slice(s.cardAt) : s.cards[0];
+    const c = s.creatures.find((x) => x.id === s.target) || s.creatures.slice().sort((a, b) => a.p - b.p)[0];
+    return !c ? "" : c.gnats ? c.gnats[0] : c.text.slice(c.done);
+  }
   if (s.game === "storm") {
     const f = s.fragments.slice().sort((a, b) => b.p - a.p)[0];
     return f ? f.text.slice(s.buffer && f.text.startsWith(s.buffer) ? s.buffer.length : 0) : "";
@@ -142,6 +197,28 @@ async function typeFor(p, ms, { stopWhen } = {}) {
   }
   return typed;
 }
+/* The end card as a person reads it, once its numbers have counted up. */
+async function readCard(p) {
+  const read = () => p.evaluate(() => {
+    const s = window.__ttGame.snapshot();
+    const box = (id) => { const r = document.querySelector(id).getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: r.left, right: r.right }; };
+    const bar = document.querySelector(".tab-bar");
+    const br = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect() : null;
+    return {
+      title: document.getElementById("gx-end-title").textContent, score: document.getElementById("gx-end-score").textContent.trim(),
+      stats: Object.fromEntries([...document.querySelectorAll("#gx-end-stats .gx-end__stat")].map((x) => [x.querySelector("dt").textContent, x.querySelector("dd").textContent])),
+      best: document.getElementById("gx-end-best").textContent, gold: !!document.querySelector("#gx-end-best .is-new"),
+      right: s.right, ms: s.gameMs, floor: br && br.height ? Math.round(br.top) : innerHeight,
+      buttons: [box("#gx-again"), box("#gx-change"), box(".gx-end__actions a")],
+    };
+  });
+  let last = "", c = await read();
+  for (let i = 0; i < 30; i++) { const t = JSON.stringify([c.score, c.stats]); if (t === last) break; last = t; await p.waitForTimeout(250); c = await read(); }
+  return c;
+}
+const speedOf = (t) => Number(String(t || "").replace(/[^\d.]/g, ""));
+const roundSpeed = (c) => (c.ms > 0 ? (c.right / 5) / (c.ms / 60000) : 0);
+const SPRINTS = { "catch-sprint": 60000, "stars-sprint": 60000, "skyline-sprint": 120000, "ciphers-sprint": 60000 };
 const freshProfile = async (p, extra = {}) => {
   await p.evaluate((extra) => {
     localStorage.clear();
@@ -153,7 +230,7 @@ const freshProfile = async (p, extra = {}) => {
 const profile = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {});
 
 async function newPage(view, opts = {}) {
-  const ctx = await browser.newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: opts.reduced ? "reduce" : "no-preference" });
+  const ctx = await newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: opts.reduced ? "reduce" : "no-preference" });
   const p = await ctx.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 400)));
@@ -169,7 +246,9 @@ async function openGame(p, g, mode, extra) {
   await p.evaluate(() => { window.__gtLive = []; const l = document.getElementById("gx-live"); new MutationObserver(() => { if (l.textContent) window.__gtLive.push(l.textContent); }).observe(l, { childList: true, characterData: true, subtree: true }); });
 }
 
-const GOALS = new Map((await import("../src/_data/games.js")).default.map((x) => [x.title, x.goal]));
+const GAME_DATA = (await import("../src/_data/games.js")).default;
+const GOALS = new Map(GAME_DATA.map((x) => [x.title, x.goal]));
+const RULES = new Map(GAME_DATA.map((x) => [x.title, x.rule]));
 for (const view of VIEWS) {
   const touch = !!view.hasTouch;
   for (const g of GAMES) {
@@ -190,18 +269,19 @@ for (const view of VIEWS) {
           bests: Object.fromEntries(btns.map((b) => [b.dataset.gxMode, (b.querySelector("[data-gx-best]") || {}).textContent || ""])),
           line: !document.getElementById("gx-mode-line").hidden,
           howto: (document.querySelector('#gx-start .info-btn[href^="/guide/"]') || document.body).getAttribute("href") || "",
-          under: document.querySelectorAll("#gx-start .page-title p").length,
+          rule: [...document.querySelectorAll("#gx-start > .gx-start__rule")].map((e) => { const r = e.getBoundingClientRect(); const h = document.querySelector("#gx-start .page-title").getBoundingClientRect(); return { text: e.textContent.trim(), under: r.top >= h.bottom - 1, aboveStart: r.bottom <= document.getElementById("game-start").getBoundingClientRect().top, seen: r.height > 0 && r.bottom <= innerHeight }; }),
           about: [(document.querySelector("#gx-start .info-btn") || {}).dataset.opens || "", ((document.querySelector("#page-about .info-sheet__lede") || {}).textContent || "").trim()],
           start: !!document.getElementById("game-start") && !document.getElementById("game-start").disabled,
           small, startInView: document.getElementById("game-start").getBoundingClientRect().bottom <= innerHeight,
         };
       }, mode);
-      chk(a.title && a.pressed.length === 1 && a.pressed[0] === mode && a.start, `A. ${tag}: start screen, the mode pressed, Start ready`, JSON.stringify(a));
+      chk(a.title && a.pressed.length === 1 && a.pressed[0] === mode.replace("-endless", "") && a.start, `A. ${tag}: start screen, the mode pressed, Start ready`, JSON.stringify(a));
       if (mode === g.modes[0][0]) chk(a.small.length === 0 && a.startInView, `A. ${tag}: no control under 44 px, Start on the first screen`, JSON.stringify(a.small));
       /* Release 379: the game's goal is the first line of the
-         information window, with nothing under the title. */
-      if (mode === g.modes[0][0]) chk(a.under === 0 && a.about[0] === "page-about" && a.about[1] === GOALS.get(String(a.title)), `A. ${tag}: no line under the title; the goal is the first line of the information window`, JSON.stringify([a.under, a.about]));
-      if (mode === g.modes[0][0]) chk(!a.line && Object.values(a.bests).every((t) => t === "") && a.howto === await guideHrefAt(String(a.title).toLowerCase().replace(/ /g, "-"), B) && guideIds.has(String(a.title).toLowerCase().replace(/ /g, "-")), `A. ${tag}: no mode line, no best on a tab before a round, How to play in the guide`, JSON.stringify(a));
+         information window. Under the title is the one rule line (the
+         owner, December 22, 2026; plans/games.md, section 9, rule 4). */
+      if (mode === g.modes[0][0]) chk(a.rule.length === 1 && a.rule[0].text.replace(/\u2019/g, "'") === RULES.get(String(a.title)) && a.rule[0].text.split(/\s+/).length <= 14 && a.rule[0].under && a.rule[0].aboveStart && a.rule[0].seen && a.about[0] === "page-about" && a.about[1] === GOALS.get(String(a.title)), `A. ${tag}: one rule line under the title, of 14 words or fewer, as the data has it; the goal is the first line of the information window`, JSON.stringify([a.rule, a.about]));
+      if (mode === g.modes[0][0]) chk(!a.line && Object.values(a.bests).every((t) => t === "") && a.howto === await articleOf(String(a.title).toLowerCase().replace(/ /g, "-")) && guideIds.has(String(a.title).toLowerCase().replace(/ /g, "-")), `A. ${tag}: no mode line, no best on a tab before a round, How to play in the guide`, JSON.stringify(a));
       if (mode === "best") chk(!a.line && a.bests.easy === ", personal best 30.00 wpm" && a.bests.best === "", `A. ${tag}: a tab carries its mode's best, and only its own`, JSON.stringify(a.bests));
 
       /* B */
@@ -255,9 +335,12 @@ for (const view of VIEWS) {
       }
 
       /* C: play. A wrong key first. */
+      /* Keep the Fire counts no key before its first creature has come. */
+      if (g.id === "fire") await p.waitForFunction(() => { const s = window.__ttGame.snapshot(); return s.phase === "wave" && s.creatures.length > 0; }, null, { timeout: 10000 });
       const s0 = await snap(p);
       /* A key the round cannot want next: Ciphers might want a q. */
-      await p.keyboard.press(g.id === "storm" || (g.id === "ciphers" && /^q/.test(s0.rest || "")) ? "Z" : "Q");
+      const free = g.id !== "fire" ? "Q" : [..."QZXJ"].find((c) => !s0.creatures.some((x) => (x.gnats || [x.text[0]]).includes(c.toLowerCase())));
+      await p.keyboard.press(g.id === "fire" ? free : g.id === "storm" || (g.id === "ciphers" && /^q/.test(s0.rest || "")) ? "Z" : "Q");
       const s1 = await snap(p);
       /* In Typing Golf it is typed, and held until Backspace (its own gate). */
       chk(s1.wrong === s0.wrong + 1 && s1.buffer === s0.buffer && (g.id !== "golf" || s1.error === "Q"), `C. ${tag}: a wrong key is counted${g.id === "golf" ? ", and held until Backspace" : " and not typed"}`, JSON.stringify({ w0: s0.wrong, w1: s1.wrong, b: s1.buffer }));
@@ -267,7 +350,7 @@ for (const view of VIEWS) {
       await typeFor(p, longPlay ? 25000 : g.id === "race" ? 1000 : g.play || 3500);
       const s2 = await snap(p);
       chk(s2.right >= 10, `C. ${tag}: typing the targets counts right keys`, `${s2.right} right, score ${s2.score}`);
-      if (g.quit && (await stateOf(p)) === "play") {
+      if (g.quit && !SPRINTS[key] && (await stateOf(p)) === "play") {
         await p.keyboard.press("Escape");
         await waitState(p, "pause", 2000);
         await press(p, "#gx-quit", touch);
@@ -280,14 +363,22 @@ for (const view of VIEWS) {
         focus: document.activeElement && document.activeElement.id, lock: document.documentElement.classList.contains("gx-lock"),
         running: document.body.hasAttribute("data-running"),
       }));
-      chk(ended && c.end && c.arena && c.stats.includes("Accuracy") && c.stats.includes("Speed") && c.focus === "gx-again" && !c.lock && !c.running, `C. ${tag}: the round ends on the end screen; Play again has focus`, JSON.stringify(c));
+      chk(ended && c.end && c.arena && c.stats.includes("Accuracy") && (g.id === "race" ? !c.stats.includes("Speed") : c.stats.includes("Speed")) && c.focus === "gx-again" && !c.lock && !c.running, `C. ${tag}: the round ends on the end screen; Play again has focus`, JSON.stringify(c));
       if (g.id === "race" && longPlay) chk(/You won|New personal best/.test(c.title), `C. ${tag}: typing the whole text beats the ghost`, c.title);
       if (g.id === "race" && mode === "pro") chk(/ghost won/i.test(c.title), `C. ${tag}: the 100 wpm ghost wins a race typed for 3 seconds`, c.title);
       if (g.id === "boss" && mode === "normal") chk(/You won|New personal best/.test(c.title), `C. ${tag}: five bosses defeated wins the round`, c.title);
 
+      const card = await readCard(p);
+      const shown = speedOf(g.id === "race" ? card.score : card.stats.Speed);
+      chk(card.right > 0 && Math.abs(shown - roundSpeed(card)) <= 0.011, `C. ${tag}: the card's speed is the right keys over the round's time`, JSON.stringify({ shown, is: +roundSpeed(card).toFixed(3), right: card.right, ms: Math.round(card.ms) }));
+      /* The last frame may run past the end by a frame: 50 ms, at the gate's rate. */
+      if (SPRINTS[key]) chk(card.ms >= SPRINTS[key] && card.ms <= SPRINTS[key] + 50 * (g.rate || 4) + 1, `C. ${tag}: the Sprint lasts ${SPRINTS[key] / 1000} seconds of the round's time`, Math.round(card.ms));
+      if (touch) chk(card.buttons.every((b) => b.top >= 0 && b.bottom <= card.floor && b.left >= 0 && b.right <= 390), `C. ${tag}: Play again, Change mode and All games are on the first screen, clear of the tab bar`, JSON.stringify({ floor: card.floor, buttons: card.buttons }));
+
       /* E */
       const prof = await profile(p);
       const m = ((prof.gameStats || {}).byMode || {})[key] || {};
+      chk((c.title === "New personal best") === (m.wins === 1) && card.gold === (m.wins === 1), `C. ${tag}: a first round is headed "New personal best" only when it was won`, JSON.stringify({ title: c.title, wins: m.wins || 0, gold: card.gold }));
       chk(m.rounds === 1 && typeof m.lastPlayedAt === "string" && m.bestCount != null, `E. ${tag}: the round is kept under ${key}`, JSON.stringify(m));
       chk(typeof m.bestAcc === "number" && m.bestAcc > 0 && m.bestAcc <= 100, `E. ${tag}: with its accuracy, the best so far, for Stats`, JSON.stringify(m));
       if (g.id === "race" && longPlay) chk(m.wins === 1 && m.highScore > 0, `E. ${tag}: a win counts, and its speed is the personal best`, JSON.stringify(m));
@@ -371,6 +462,178 @@ if (!ONLY.length || ONLY.includes("catch")) {
   await c2.close();
 }
 
+/* M: the round's end. */
+const gameOf = (id) => GAMES.find((x) => x.id === id);
+if (gameOf("race")) {
+  console.log("\nthe round's end");
+  for (const view of VIEWS) {
+    const { ctx, p } = await newPage(view);
+    await openGame(p, gameOf("race"), "easy");
+    await press(p, "#game-start", view.hasTouch);
+    await waitState(p, "play");
+    const text = (await snap(p)).text;
+    /* Space and Enter, on from the last letter as a typist's would be. */
+    await p.keyboard.type(text, { delay: 5 });
+    for (let i = 0; i < 6; i++) { await p.keyboard.press(i % 2 ? "Enter" : "Space"); await p.waitForTimeout(120); }
+    await p.waitForTimeout(300);
+    const m1 = await p.evaluate(() => ({ state: window.__ttGame.state, card: !document.getElementById("gx-end").hidden, dialog: !!document.querySelector("dialog[open]"), focus: document.activeElement.id }));
+    chk(m1.state === "end" && m1.card && !m1.dialog && m1.focus === "gx-again", `M. ${view.name}: keys typed on as the race ends start nothing; the end card stays`, JSON.stringify(m1));
+    await p.waitForTimeout(700);
+    await p.keyboard.press("Enter");
+    const again = await waitState(p, "play", 5000);
+    chk(again, `M. ${view.name}: Enter pressed after that plays again`, await stateOf(p));
+    if (again) {
+      /* Enter goes down in the race, and stays down past its end. */
+      const t2 = (await snap(p)).text;
+      await p.keyboard.type(t2.slice(0, -1), { delay: 5 });
+      await p.keyboard.down("Enter");
+      await p.keyboard.type(t2.slice(-1));
+      await waitState(p, "end");
+      await p.waitForTimeout(2300);
+      await p.keyboard.down("Enter");
+      await p.waitForTimeout(60);
+      const held = await stateOf(p);
+      await p.keyboard.up("Enter");
+      await p.waitForTimeout(60);
+      chk(held === "end" && (await stateOf(p)) === "end", `M. ${view.name}: a key held down since the round starts nothing`, held);
+      await p.keyboard.press("Space");
+      chk(await waitState(p, "play", 5000), `M. ${view.name}: and Space pressed anew plays again`, await stateOf(p));
+    }
+    await ctx.close();
+  }
+}
+if (gameOf("boss")) {
+  /* Ten right keys and no word finished: a speed, and a loss, on a short
+     phone; the second time a word is finished too, over a best of 10 points. */
+  for (const had of [0, 1]) {
+    const { ctx, p } = await newPage({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
+    await openGame(p, gameOf("boss"), "hard", had ? { gameStats: { rounds: 1, byMode: { "boss-hard": { highScore: 10, rounds: 1 } } } } : {});
+    await p.tap("#game-start");
+    await waitState(p, "play");
+    if (had) { const w = await snap(p); await p.keyboard.type(w.word); }
+    for (let i = 0; i < 12; i++) {
+      const s = await snap(p);
+      if (s.state !== "play" || s.right >= 12) break;
+      if (s.word) await p.keyboard.type(s.word.slice(0, -1));
+      await p.keyboard.press("Enter");
+    }
+    await p.evaluate(() => { window.__ttGameRate = 8; });
+    const ended = await waitState(p, "end", 20000);
+    const c = await readCard(p);
+    if (!had) {
+      chk(ended && c.right >= 10 && speedOf(c.stats.Speed) > 0 && Math.abs(speedOf(c.stats.Speed) - roundSpeed(c)) <= 0.011, "M. Boss Battle: right keys with no word finished still have a speed", JSON.stringify({ stats: c.stats, right: c.right }));
+    } else chk(ended && c.title === "New personal best" && c.gold && /last best was 10/.test(c.best), "M. a lost round that beats your best is headed as a best", JSON.stringify({ title: c.title, best: c.best }));
+    chk(c.buttons[0].top >= 0 && c.buttons[0].bottom <= c.floor, "M. on a phone 664 px tall, Play again is in view and clear of the tab bar", JSON.stringify({ floor: c.floor, again: c.buttons[0] }));
+    await ctx.close();
+  }
+}
+
+/* P: pace, and the end card's line and strip. */
+if (gameOf("boss")) {
+  console.log("\npace, the line and the strip");
+  const P = await import("../src/assets/js/games/pace.js");
+  const L = await import("../src/assets/js/games/end-lines.js");
+  const runs = (list) => ({ sessions: list.map((wpm, i) => ({ wpm, at: `2026-12-${String(10 + i).padStart(2, "0")}T00:00:00.000Z` })) });
+  chk(P.startPace({}) === 40 && P.startPace(runs([90, 90])) === 40 && P.startPace(runs([61, 72, 58])) === 60 && P.startPace(runs([300, 300, 300])) === 130 && P.startPace(runs([3, 3, 3])) === 15, "P. a pace starts at the middle of your recent runs, at 40 without three, and stays from 15 to 130");
+  chk(P.nextPace(50) === 55 && P.nextPace(130) === null && P.paceWeight(null) === 1 && P.paceWeight(40) === 1 && P.paceWeight(80) === 2 && P.keyMs(60) === 200, "P. the next pace, a point's weight and a key's time");
+  const T = (o) => L.tipFor({ right: 60, wrong: 1, lost: [], missed: { e: 1 }, ...o });
+  chk(/^2 of the 3 you lost had eight letters/.test(T({ lost: [{ text: "elephant" }, { text: "mountain" }, { text: "cat" }] })) && /^20 of your 80 keys/.test(T({ wrong: 20 })) && /missed E 4 times/.test(T({ wrong: 5, missed: { e: 4, t: 1 } })) && /missed Space twice/.test(T({ wrong: 2, missed: { " ": 2 } })) && /missed the quotation mark twice/.test(T({ wrong: 2, missed: { '"': 2 } })) && /Not one wrong key/.test(T({ wrong: 0, missed: {} })) && T({}) === "" && T({ right: 4, wrong: 4 }) === "", "P. the tip follows from the round, and says nothing where there is nothing to say");
+  const st = L.strip({ rights: Array.from({ length: 100 }, (_, i) => i * 100), lost: [{ t: 5000 }], ms: 10000 });
+  chk(st.bars.length === 10 && st.bars.every((b) => Math.abs(b.wpm - 120) < 0.01) && st.marks[0] === 0.5 && L.strip({ rights: [1], ms: 9000 }) === null, "P. the strip's bars are the speed in each part of the round, and its marks stand where something was lost");
+  for (const view of VIEWS) {
+    const { ctx, p } = await newPage(view);
+    /* A mode with a pace, whichever games have one by now. */
+    await p.route("**/practice/boss/**", async (r) => { const res = await r.fetch(); await r.fulfill({ response: res, body: (await res.text()).replace(/"id":"(normal|hard)",/g, '"id":"$1","pace":true,') }); });
+    await openGame(p, gameOf("boss"), "normal");
+    const at = () => p.evaluate(() => ({ shown: !document.getElementById("gx-pace").hidden, out: document.getElementById("gx-pace-out").textContent, said: document.getElementById("gx-pace-in").getAttribute("aria-valuetext"), top: document.getElementById("gx-pace-top").textContent, kept: (JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences || {}).gamePace || {} }));
+    const a = await at();
+    chk(a.shown && a.out === "40 wpm" && a.said === "40 wpm" && !a.top, `P. ${view.name}: a mode with a pace shows the stepper, at 40 for someone new`, JSON.stringify(a));
+    await press(p, '[data-gx-pace-step="1"]', view.hasTouch);
+    await p.focus("#gx-pace-in");
+    await p.keyboard.press("ArrowRight");
+    const b = await at();
+    await press(p, '[data-gx-mode="hard"]', view.hasTouch);
+    const other = await at();
+    await press(p, '[data-gx-mode="normal"]', view.hasTouch);
+    chk(b.out === "50 wpm" && b.kept["boss-normal"] === 50 && other.out === "40 wpm" && (await at()).out === "50 wpm", `P. ${view.name}: a press and an arrow key each move it five, and each mode keeps its own`, JSON.stringify({ b, other }));
+    const size = await p.evaluate(() => [...document.querySelectorAll("[data-gx-pace-step], .gx-pace__mid")].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+    chk(size.every(([w, h]) => w >= 44 && h >= 44), `P. ${view.name}: its places to press are 44 px or more`, JSON.stringify(size));
+    await p.evaluate(() => { window.__ttGameRate = 2; });
+    await press(p, "#game-start", view.hasTouch);
+    await waitState(p, "play");
+    const s = await snap(p);
+    await typeFor(p, 25000);
+    await waitState(p, "end", 20000);
+    const c = await readCard(p);
+    const e = await p.evaluate(() => ({ next: document.getElementById("gx-next").hidden ? "" : document.getElementById("gx-next").textContent, bars: document.querySelectorAll(".gx-strip__bar").length, marks: document.querySelectorAll(".gx-strip__mark").length, strip: document.getElementById("gx-strip-bars").getAttribute("aria-label"), tip: document.getElementById("gx-end-tip").textContent, lost: window.__ttGame.snapshot().lostAt }));
+    const m = (await profile(p)).gameStats.byMode["boss-normal"];
+    chk(s.pace === 50 && s.weight === 1.25 && c.stats.Pace === "50 wpm" && m.topPace === 50 && e.next === "Try 55 wpm", `P. ${view.name}: the round reads its pace, and a win keeps the highest and offers the next`, JSON.stringify({ pace: s.pace, weight: s.weight, stats: c.stats, top: m.topPace, next: e.next }));
+    chk(e.bars >= 5 && e.marks === e.lost && /^Your speed through the round, [\d.]+ wpm at the slowest and [\d.]+ wpm at the fastest\./.test(e.strip), `P. ${view.name}: the card draws the round and says it`, JSON.stringify(e));
+    if (view.hasTouch) chk(c.buttons.every((x) => x.top >= 0 && x.bottom <= c.floor && x.right - x.left >= 120 && x.bottom - x.top <= 60), "P. with the next pace offered, the buttons are still on a phone's first screen", JSON.stringify({ floor: c.floor, buttons: c.buttons }));
+    /* The card takes no touch for its first 600 ms (M). */
+    await p.waitForTimeout(700);
+    await press(p, "#gx-next", view.hasTouch);
+    await waitState(p, "play");
+    /* Won at 50, so no hard win; a win at 70 or more is one. */
+    chk(!("hardWins" in m), `P. ${view.name}: a win at 50 is not counted as a hard one`, JSON.stringify(m));
+    chk((await snap(p)).pace === 55 && (await at()).kept["boss-normal"] === 55, `P. ${view.name}: the offer starts a round at the next pace`);
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await newPage(VIEWS[1]);
+    await p.route("**/practice/boss/**", async (r) => { const res = await r.fetch(); await r.fulfill({ response: res, body: (await res.text()).replace(/"id":"(normal|hard)",/g, '"id":"$1","pace":true,') }); });
+    await openGame(p, gameOf("boss"), "normal", { preferences: { gamePace: { "boss-normal": 70 } }, gameStats: { rounds: 1, byMode: { "boss-normal": { highScore: 1, rounds: 1, wins: 1, topPace: 90, hardWins: 4 } } } });
+    await p.evaluate(() => { window.__ttGameRate = 2; });
+    await p.click("#game-start");
+    await waitState(p, "play");
+    await typeFor(p, 25000);
+    await waitState(p, "end", 20000);
+    const m = (await profile(p)).gameStats.byMode["boss-normal"];
+    chk(m.wins === 2 && m.hardWins === 5 && m.topPace === 90, "P. a win at pace 70 is counted as a hard one, and a lower pace never lowers the highest", JSON.stringify(m));
+    await ctx.close();
+  }
+  const { ctx, p } = await newPage(VIEWS[0]);
+  await openGame(p, { url: "/practice/race/" }, "easy");
+  chk(await p.evaluate(() => document.getElementById("gx-pace").hidden && document.getElementById("gx-pace").getBoundingClientRect().height === 0), "P. a mode with no pace shows no stepper");
+  await ctx.close();
+}
+
+/* N: no letter of the race's line is cut in half. */
+if (gameOf("race")) {
+  for (const width of [360, 390, 768, 1280, 1440]) {
+    const { ctx, p } = await newPage({ viewport: { width, height: width < 700 ? 844 : 800 }, isMobile: width < 700, hasTouch: width < 700 });
+    await openGame(p, gameOf("race"), "easy");
+    await press(p, "#game-start", width < 700);
+    await waitState(p, "play");
+    const cuts = [];
+    let seen = 0;
+    for (let step = 0; step < 4; step++) {
+      const r = await p.evaluate(() => {
+        const typed = document.getElementById("gx-typed");
+        const clips = [typed, ...typed.querySelectorAll("*")].filter((e) => getComputedStyle(e).overflowX !== "visible");
+        let left = -Infinity, right = Infinity;
+        for (const e of clips) { const b = e.getBoundingClientRect(); left = Math.max(left, b.left + e.clientLeft); right = Math.min(right, b.left + e.clientLeft + e.clientWidth); }
+        const cut = [];
+        let seen = 0;
+        for (const c of typed.querySelectorAll(".gx-tape__c")) {
+          if (!c.textContent.trim()) continue;
+          const range = document.createRange(); range.selectNodeContents(c);
+          const b = range.getBoundingClientRect();
+          if (b.right <= left + 0.5 || b.left >= right - 0.5) continue;
+          seen++;
+          if (b.left < left - 0.5 || b.right > right + 0.5) cut.push(`${c.textContent} ${(b.left - left).toFixed(1)} ${(right - b.right).toFixed(1)}`);
+        }
+        return { cut, seen };
+      });
+      cuts.push(...r.cut); seen += r.seen;
+      const s = await snap(p);
+      await p.keyboard.type(s.text.slice(s.cursor, s.cursor + 9), { delay: 5 });
+    }
+    chk(seen >= 40 && cuts.length === 0, `N. ${width} px: no letter of the race's line is cut at its ends`, JSON.stringify({ seen, cuts: cuts.slice(0, 4) }));
+    await ctx.close();
+  }
+}
+
 /* H: reduced motion. */
 if (!ONLY.length || ONLY.includes("catch")) {
   console.log("\nreduced motion");
@@ -387,9 +650,9 @@ if (!ONLY.length || ONLY.includes("catch")) {
 
 /* I: frame time under a slowed CPU. */
 for (const gid of ["catch", "storm"]) {
-  if (ONLY.length && !ONLY.includes(gid)) continue;
+  if (!FRAMES) continue;
   console.log(`\nframes, ${gid}`);
-  const g = GAMES.find((x) => x.id === gid);
+  const g = ALL_GAMES.find((x) => x.id === gid);
   const { ctx, p } = await newPage(VIEWS[0]);
   /* Sprint and Mixed: rounds that cannot end in the four seconds measured. */
   await openGame(p, g, gid === "catch" ? "sprint" : "mixed");
@@ -432,18 +695,22 @@ if (!ONLY.length) {
     heights: [...document.querySelectorAll(".game-grid > .game-tile .game-tile__title")].map((e) => Math.round(parseFloat(getComputedStyle(e).fontSize))),
     tops: Object.fromEntries([...document.querySelectorAll("[data-game-top]")].map((e) => [e.dataset.gameTop, e.textContent])),
     tiles: document.querySelectorAll(".game-grid > .game-tile").length,
-    sprint: document.querySelector('[data-game-best="catch-sprint"]').textContent,
-    race: document.querySelector('[data-game-best="race-medium"]').textContent,
-    none: document.querySelector('[data-game-best="boss-normal"]').textContent,
+    /* Each tile is one link, to its game (the owner, December 22, 2026). */
+    links: [...document.querySelectorAll(".game-item")].map((c) => c.getAttribute("href")),
+    inside: document.querySelectorAll(".game-grid a a, .game-grid button, .game-grid :not(.game-item) > a").length,
     /* Word Stack and Word Snake came back as new games in releases 121
        and 122, and were retired in release 127. */
     retired: /Hangman|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids|Word Stack|Word Snake/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
   const GAMES = (await import("../src/_data/games.js")).default;
-  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers" && j.sprint === "Best 1,234" && j.race === "Best 64.00 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. eight games, in the games' own order; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
+  /* The page no longer links each mode, so the search does. */
+  const found = JSON.parse(await (await fetch(B + "/data/search-pages.json")).text()).pages.map((x) => x.url);
+  const unfound = GAMES.flatMap((g) => g.modes.slice(1).map((m) => `${g.url}?mode=${m.id}`)).filter((u) => !found.includes(u));
+  chk(unfound.length === 0 && GAMES.every((g) => found.includes(g.url)), "J. the search finds every game, and each of its modes by name", unfound.slice(0, 4).join(" "));
   chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
-  chk(j.feature === 0 && j.tiles === 8 && new Set(j.heights).size === 1 && j.tops.catch === "Your best: 1,234 points" && j.tops.race === "Your best: 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
+  chk(j.feature === 0 && j.tiles === GAMES.length && new Set(j.heights).size === 1 && j.tops.catch === "Best 1,234" && j.tops.race === "Best 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
     "J. every game a tile of one size, none large, with its best from any mode, or nothing while unplayed", JSON.stringify({ feature: j.feature, tiles: j.tiles, heights: j.heights, tops: j.tops }));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();
@@ -456,7 +723,7 @@ if (!ONLY.length) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
   await p.goto(B + GUIDE_ALL + "#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { top: Math.round(r.top) }; });
@@ -522,6 +789,8 @@ const ratio = (a, b) => { const [x, y] = [lumOf(a), lumOf(b)].sort((m, n) => n -
 const TARGETS = { catch: [".gx-fall", 2], storm: [".gx-fall", 2], boss: [".gx-boss__text", 1], race: [".gx-tape__c.is-cur, .gx-tape__c:not(.is-done)", 1],
   /* Typing Golf (release 123): the hole's letters. */
   golf: [".gx-golf__c:not(.is-space)", 2],
+  /* Fireworks: the letters of the line under the sky. */
+  fireworks: [".gx-fw__w:not(.is-done) span:not(.is-cur)", 2],
   /* Ciphers: the cipher letters, the puzzle itself. */
   ciphers: [".gx-ciph__cell:not(.is-space):not(.is-mark) .gx-ciph__c", 2] };
 for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g of GAMES) {
@@ -530,7 +799,7 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g o
      pixels. */
   if (!TARGETS[g.id]) continue;
   const [sel, need] = TARGETS[g.id];
-  const ctx = await browser.newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", colorScheme: scheme });
+  const ctx = await newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", colorScheme: scheme });
   const p = await ctx.newPage();
   await openGame(p, g, g.modes[0][0]);
   await p.evaluate(() => { window.__ttGameRate = 2; });

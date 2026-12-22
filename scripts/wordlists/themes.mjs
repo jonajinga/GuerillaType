@@ -38,6 +38,11 @@
                 `common`, a label of two words or more that is the
                 English one unchanged is dropped from another language:
                 it is almost always a gap filled with English.
+     keep, drop patterns the English name must match, or must not, for the
+                item to stand in any language: what makes a name a
+                procedure, and the classes that never do.
+     itis       the clades, by scientific name, whose common names ITIS
+                adds (fetch-itis.mjs); needs ?taxon.
      scientific true where the taxa's Latin names make a list of their
                 own (SCIENTIFIC), with the binomials, best known first.
      family     the family the theme stands in (FAMILIES).
@@ -48,6 +53,7 @@
                 gate check-wordlist-themes reads these). */
 
 import first from "./themes/first.mjs";
+import earthlife from "./themes/earthlife.mjs";
 
 /* English, the ten main languages of the plan's first tier, and Arabic
    (plans/word-lists.md, section 5.2). A theme is built in each of them
@@ -55,8 +61,14 @@ import first from "./themes/first.mjs";
 export const LANGS = ["en", "ar", "nl", "fr", "de", "id", "it", "pl", "pt", "ru", "es", "tr"];
 export const LANG_NAMES = { en: "English", ar: "Arabic", nl: "Dutch", fr: "French", de: "German", id: "Indonesian", it: "Italian", pl: "Polish", pt: "Portuguese", ru: "Russian", es: "Spanish", tr: "Turkish" };
 
+/* A list past DEEP entries is offered twice from one file: the best known,
+   its first TOP entries, under the id "<id>-top", and all of it (owner,
+   December 22, 2026). */
+export const DEEP = 1000;
+export const TOP = 300;
+
 /* The families the themes stand in, in the order /wordlists/ shows them. */
-export const FAMILIES = [["science", "Science"], ["nature", "Living things"], ["culture", "Culture"]];
+export const FAMILIES = [["medicine", "Medicine and the body"], ["science", "Science"], ["nature", "Living things"], ["culture", "Culture"]];
 
 /* A theme's scientific names are one more list on its page, by this id
    and in no language but Latin's letters. */
@@ -69,7 +81,9 @@ export const CLOSED_SHARE = 0.7; // another language keeps a closed set at 70 pe
 /* Each file of themes/ holds the themes of one part of the catalog, in
    the order a family lists them. Its held entries sit in hold/ under the
    same name. */
-export const THEMES = [...first];
+/* Medicine ships by itself (release 615); the earth's themes, in the same
+   file, follow. */
+export const THEMES = [...earthlife.filter((t) => t.family === "medicine"), ...first];
 
 /* Element symbols: one list, the same in every language, made from the
    elements snapshot (its ?sym), in the order of their atomic numbers. */

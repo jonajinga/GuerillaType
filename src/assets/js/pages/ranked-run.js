@@ -50,6 +50,7 @@
      (account.js, promise 1), and the page says ranked runs need an
      account and offers Sign in and the ordinary test. */
 
+import { exactTime } from "../util/exact-time.js";
 import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, useRankedDialogue, hasRankedDialogue, useRankedSongs, hasRankedSongs, useRankedFacts, hasRankedFacts, rankedFactOf, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
 import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, ruleNote, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
@@ -547,8 +548,12 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     const when = whenOf(w.period);
     const best = w.best || res.best || {};
     const place = w.rank ? ordinal(w.rank) : "";
-    if (w.improved) return { state: "posted", verified, rank: w.rank, top: w.rank === 1, text: `Posted to ${boardPhrase(board)}: ${place} ${when}.` };
-    return { state: "posted", verified, rank: w.rank, text: `Posted to ${boardPhrase(board)}. Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}.` };
+    /* The run's exact time, as the service counted it; a timed board's is
+       its clock. */
+    const ms = Number((res.computed || {}).ms);
+    const took = !spec.duration && ms > 0 ? ` Your time: ${exactTime(ms)}.` : "";
+    if (w.improved) return { state: "posted", verified, rank: w.rank, top: w.rank === 1, text: `Posted to ${boardPhrase(board)}: ${place} ${when}.${took}` };
+    return { state: "posted", verified, rank: w.rank, text: `Posted to ${boardPhrase(board)}. Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}.${took}` };
   }
 
   /* Send one run, once (posts, below). `onWait` hears what the card

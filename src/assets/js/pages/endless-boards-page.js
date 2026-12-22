@@ -7,7 +7,7 @@
    year at a time, from 2026. Every number is the service's own. */
 
 import { SEQUENCES, sequenceOf, seqBoard, boardOf, boardName } from "../sequences/sequences.js";
-import { codenameBits } from "../social/rank-tag.js";
+import { codenameBits, PROVEN } from "../social/rank-tag.js";
 import { ordinal } from "../lb/game-post.js";
 import { bestText } from "../sequences/seq-text.js";
 import { seqAddress } from "../sequences/seq-modes.js";
@@ -75,7 +75,7 @@ function row(label, value) {
 
 /* A place on the board; yours is marked. */
 function place(e) {
-  const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], figure(e));
+  const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN)], figure(e));
   li.dataset.handle = e.handle;
   if (myHandle() && e.handle === myHandle()) li.classList.add("is-me");
   return li;

@@ -1,4 +1,4 @@
-/* What a partner keyboard on the desk lends to a build (release K9,
+/* What a partner keyboard lends to the build it is the board of (release K9,
    "Partner builds"; plans/keyboards.md, "Partner keyboards").
 
    A keyboard made with a partner is a whole build: besides its form and its
@@ -7,10 +7,10 @@
    lists (art/keyboards/schema.json). Nothing a partner writes runs or draws
    but its name on the card and the plate.
 
-   When a person owns one and has put it on the desk of their quarters, those
-   become the defaults of their builds, in the order K5 set: what a build
-   sets, the build wins; what it leaves unset follows the keyboard on the
-   desk; and with none on the desk, the plain keyboard (keyboards/build.js
+   When a person owns one and a build has it as its board, those become the
+   defaults of that build, in the order K5 set: what a build sets, the build
+   wins; what it leaves unset follows its board; and with none, the plain
+   keyboard (keyboards/build.js
    resolveBuild, keyboards/voice.js voiceOf). "Use the plain keyboard" in
    Settings turns it off with the colors.
 
@@ -25,8 +25,6 @@
    keyboards/desk-partner.js. */
 
 import { getActive } from "../profiles.js";
-import { ownedIds, itemById, countryWorn } from "../engine/depot.js";
-import { placesOf } from "../engine/quarters.js";
 import { partnerDef, isPartnerKeyboard } from "../engine/partner-keyboards.js";
 import { LIGHT_MODES, LIGHT_COLORS, BRIGHTNESS, SPEEDS, LEGEND_SIZES, LEGEND_POSITIONS } from "./build.js";
 
@@ -35,23 +33,15 @@ export const DESK_VOICES = ["deep", "quiet", "typewriter"];
 
 const the = (list, v) => (list.includes(v) ? v : undefined);
 
-/* The id of the partner keyboard on the desk, or "": the place holds one,
-   the person owns it, and the quarters show it there (as skin.js
-   deskKeyboardId asks of any keyboard). */
-export function deskPartnerId(p = getActive()) {
-  const raw = p && p.preferences && p.preferences.quarters && p.preferences.quarters.places && p.preferences.quarters.places.keyboard;
-  if (typeof raw !== "string" || !isPartnerKeyboard(raw)) return "";
-  const mine = ownedIds(p).filter((id) => (itemById(id) || {}).slot === "keyboard");
-  return placesOf(p, mine, countryWorn(p)).keyboard === raw ? raw : "";
-}
-
-/* What that keyboard lends, or null: { id, name, voice?, lights?, underglow?,
+/* What the board of a build lends to it, or null when `board` is not a
+   partner's keyboard. `board` is the id of a board the person owns
+   (keyboards/parts.js wornFor().ids.board), so nothing is asked again here: { id, name, voice?, lights?, underglow?,
    legend? }, each value checked against the site's lists here, so a
    definition that names anything else lends nothing of it. */
-export function deskBuildOf(p = getActive()) {
+export function deskBuildOf(p = getActive(), board = "") {
   const prefs = p && p.preferences;
   if (!prefs || prefs.plainKeyboard === true) return null;
-  const id = deskPartnerId(p), d = id && partnerDef(id);
+  const id = isPartnerKeyboard(board) ? board : "", d = id && partnerDef(id);
   if (!d) return null;
   const out = { id, name: String(d.name || "") };
   const voice = the(DESK_VOICES, d.voice); if (voice) out.voice = voice;

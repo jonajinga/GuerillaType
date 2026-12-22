@@ -1,3 +1,9 @@
+/* The switch itself, for the build (src/_data/site.js) and for the
+   account service (workers/api/src/social/trading-post.ts), which sells
+   and lists no room thing while it is off (release 612b). Turn it here,
+   and deploy both. */
+export const ROOM_SHOWN = false;
+
 /* Your room's switch, read in the browser (src/_data/site.js,
    quarters.shown; put away on December 20, 2026). The build writes
    <meta name="gt-quarters" content="on"> in every page's head while Your

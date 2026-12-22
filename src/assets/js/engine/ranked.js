@@ -13,6 +13,7 @@
    spaces. No punctuation, no capitals, no repeats. */
 
 import { mulberry32, shuffle } from "../util/rng.js";
+import { FACT_BATCHES } from "./ranked-facts/batches.js";
 import { RANKED_WORDS } from "./ranked-words.js";
 import { RANKED_LANGS } from "./ranked-words/langs.js";
 import { YEAR_TEXTS } from "./ranked-year-texts.js";
@@ -171,7 +172,7 @@ export const TESTS = Object.freeze({
   "dialogue-long": T("words", 0, { list: "dialogue", bucket: "long", english: true, ttlMin: 15 }),
   "song": T("words", 0, { list: "song", english: true, ttlMin: 15 }),
   /* One board a rated batch of long facts, named for it. */
-  "fact-space-1": T("words", 0, { list: "fact", batch: "space-1", english: true, ttlMin: 15 }),
+  ...Object.fromEntries(FACT_BATCHES.map(([batch]) => [`fact-${batch}`, T("words", 0, { list: "fact", batch, english: true, ttlMin: 15 })])),
   "weekly": T("words", 0, { list: "passage", fixed: "week", english: true, ttlMin: 15 }),
   /* From 2027 the year's text is 380 to 480 words (release 275), so its
      ticket lasts as long as 500 words' does. */

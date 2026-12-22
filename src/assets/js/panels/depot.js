@@ -77,7 +77,7 @@ let scope = null;
    counted here as it always was. */
 const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
 let sync = null;
-const loadSync = () => (sync ||= import("../social/trade-sync.js"));
+const loadSync = () => (sync ||= import("../social/trade-sync.js").then((m) => { comingLine = m.comingLine; return m; }));
 let purse = null;
 /* The count kept here first, then the service's own, asked for now and
    whenever the page comes back into view: a purchase or a trade made on
@@ -114,7 +114,7 @@ const GROUPS = [
 ];
 const HEADS = { head: "Head", face: "Face", neck: "Neck", back: "Back", flag: "Flag", look: "Looks", frame: "Frame", bandana: "Bandana", background: "Background", nameplate: "Nameplate", cursor: "Cursor", effect: "Effects" };
 const NOTES = {
-  head: "Hats and other gear show on pictures of 96 pixels and up. Four pieces of gear at most, worn at once.",
+  head: "Hats and other gear show wherever your picture does. Four pieces of gear at most, worn at once.",
   face: "Face paint shows on every picture, even small ones.",
   look: "Part of your look, not gear: these never count toward the four.",
   background: "Behind your picture and name, at the head of the You page.",
@@ -161,6 +161,23 @@ function paintGranted(coins) {
   el.textContent = `Coins for testing: ${n(coins)}`;
 }
 
+/* Coins still on their way, under the balance they are not part of yet
+   (release 612b). The words come with trade-sync.js, which the purse
+   came from. */
+let comingLine = null;
+function paintComing() {
+  const text = comingNow();
+  let el = root.querySelector("[data-depot-coming]");
+  if (!text) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement("p");
+    el.className = "depot-me__line";
+    el.setAttribute("data-depot-coming", "");
+    q("[data-depot-balance]").closest("p").after(el);
+  }
+  el.textContent = text;
+}
+
 /* ---- The page ---- */
 let busy = false;
 let drawnMe = "";
@@ -172,6 +189,7 @@ function paint() {
   if (purse) l.balance = purse.coins;
   q("[data-depot-balance]").textContent = n(l.balance);
   paintGranted(l.granted);
+  paintComing();
   const worn = myWorn(p);
   const w = wearer();
   const key = JSON.stringify([w, worn]);
@@ -574,7 +592,19 @@ function wireFlags() {
 let status = null;
 function say(text) { status.textContent = text; status.hidden = !text; }
 
-async function buyVia(it) {
+/* Signed in, the purse may not be known yet: it is asked for first, so a
+   purchase is never written in this browser alone (release 612b). Null
+   when it is settled, or the refusal. */
+async function knowPurse(waiting) {
+  if (!ACCOUNTS || purse) return null;
+  let w;
+  try { w = await (await loadSync()).whereCoinsAre(waiting); } catch { w = { where: "unknown", text: "The account service could not be reached. Check the connection and try again." }; }
+  if (w.where === "service") purse = w.purse;
+  return w.where === "unknown" ? { ok: false, reason: "service", text: w.text } : null;
+}
+async function buyVia(it, { waiting } = {}) {
+  const no = await knowPurse(waiting);
+  if (no) return no;
   if (purse) {
     /* The service checks the purchase; this browser keeps the item. */
     try {
@@ -631,7 +661,9 @@ function settleFocus() {
   }
 }
 const sheetClosed = () => { openNow = ""; paint(); settleFocus(); };
+const comingNow = () => (purse && comingLine ? comingLine(purse) : "");
 const sheetSpec = () => ({
+  comingNow,
   art: (id, o) => drawItem(id, o),
   picture: (worn, o) => drawWorn(worn, o),
   balanceNow, buyVia, sellVia, say,
@@ -659,7 +691,7 @@ function wireSheet() {
    as /you/shop/#depot-sec-q-kind from Your quarters, opens it. */
 const mountQuartersHere = () => mountQuarters({
   signal: scope.signal,
-  balanceNow, purse: () => purse, loadSync, say, mark,
+  balanceNow, purse: () => purse, knowPurse, loadSync, say, mark,
   sell: (key) => sellVia({ id: key }),
   onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
   onClose: sheetClosed,
@@ -670,7 +702,7 @@ const mountQuartersHere = () => mountQuarters({
 const mountKeyboardsHere = () => mountKeyboards({
   signal: scope.signal,
   balanceNow, say, mark,
-  buy: (it) => buyVia(it),
+  buy: (it, o) => buyVia(it, o),
   sell: (it) => sellVia(it),
   onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
   onClose: sheetClosed,

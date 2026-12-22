@@ -15,6 +15,9 @@ html[data-learn="training"] [data-learn-view="course"]{display:none}
    and Training's button in place of the lessons. */
 .course-latin{max-width:var(--col-list);margin:0 auto}
 html[data-course-latin="no"] [data-learn-view="course"] > :not(.course-latin){display:none}
+/* On a Latin layout that is not QWERTY's: one line over the next lesson. */
+.course-qwerty{max-width:var(--col-list);margin:0 auto var(--space-4)}
+.course-qwerty[hidden]{display:none}
 /* The status is one sentence of two to five lines, by the width; its
    lines are kept before the script writes it, so the map under it does
    not move. */
