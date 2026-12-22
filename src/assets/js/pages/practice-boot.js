@@ -2051,6 +2051,11 @@ function saveSpotOfRun() {
     saveSpot(key, (state._resumeFrom || 0) + cur, state._spotFullLen, state._skipBefore);
   } catch {}
 }
+/* A finished ranked run that waits for its answer (handleFinish) is
+   saved at once when the page is left or hidden, so none is lost. */
+const settleRun = () => { if (ranked && ranked.settleNow) ranked.settleNow(); };
+addEventListener("pagehide", settleRun);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") settleRun(); });
 addEventListener("pagehide", saveSpotOfRun);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSpotOfRun(); });
 
@@ -2141,7 +2146,7 @@ function reportRunTime(result, { failed = false } = {}) {
   if (failed && !result.suspect && rest.ms > 0) sendRecord({ outcome: "time", active: rest.ms / 1000 });
   if (!(rest.ms > 0)) { if (!failed && result._runId) markRunPoints(result._runId, sent.pts || 0, runProfileId || undefined); return; }
   /* A saved run keeps its points with it (release 349): this part's and its pieces'. */
-  const got = reportService({ activeMs: rest.ms, acc, keys, suspect: !!result.suspect, even: !!rest.even, run: true, profileId: runProfileId || undefined, runId: failed ? "" : result._runId || "", sentPts: sent.pts || 0 });
+  const got = reportService({ activeMs: rest.ms, acc, keys, suspect: !!result.suspect, even: !!rest.even || !!result.uncounted, run: true, profileId: runProfileId || undefined, runId: failed ? "" : result._runId || "", sentPts: sent.pts || 0 });
   result._service = got.b;
   result._serviceLine = failed ? null : got.line;
   result._serviceText = failed ? null : got.text;
@@ -4646,6 +4651,13 @@ function handleFinish(result) {
     Promise.all(skillLangs().map((l) => skillRef.loadReference(l))).then(() => handleFinish(result), () => handleFinish(result));
     return;
   }
+  /* A ranked run is posted first, and waits a moment to hear whether it
+     counts, so that all it earns is settled once (engine/paid.js). */
+  if (ranked && ranked.judge && !result._judged && !result.failed && savingOn()) {
+    result._judged = true;
+    ranked.judge(result, { stopped: !!(engine && engine._stopped), layout: state.layout }, (no) => { result.uncounted = no; handleFinish(result); });
+    return;
+  }
   /* Where this run stopped in the whole text, for Read (below): the
      start of the text when it was typed to the end. */
   {
@@ -6527,6 +6539,27 @@ function armCardWhenQuiet() {
   if (cardGuarded()) { setTimeout(armCardWhenQuiet, 100); return; }
   delete resultsEl.dataset.guard;
 }
+/* While a finished ranked run waits for its answer, the text stands as
+   it was typed and a key does nothing. The keys that restart a test
+   (Tab then Enter, or the one chosen as Quick restart) are kept, and
+   start the next one when the card shows, once the run is saved. */
+let keysKept = "";
+const restartKept = () => {
+  const keys = keysKept;
+  keysKept = "";
+  const one = { tab: "Tab", esc: "Escape", enter: "Enter" }[testConfig(getActive() || profile).quickRestart];
+  return !!keys && (one ? keys.includes(one) : keys.includes("Tab Enter"));
+};
+document.addEventListener("keydown", (e) => {
+  if (!(ranked && ranked.waiting && ranked.waiting()) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const a = document.activeElement;
+  if (a && a.closest && a.closest("dialog")) return;
+  if (!(typeof e.key === "string" && (e.key.length === 1 || ["Enter", "Tab", "Escape", "Backspace"].includes(e.key)))) return;
+  lastInputAt = performance.now();
+  if (!e.shiftKey && !e.repeat) keysKept += `${e.key} `;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
 /* The key guard decides by the previous input's time, then notes this
    key's, even when it holds the key back. */
 document.addEventListener("keydown", (e) => {
@@ -7571,6 +7604,7 @@ function renderResults(r) {
   cardArmed = false;
   resultsEl.hidden = false;
   resultsShownAt = performance.now();
+  if (restartKept()) setTimeout(() => window.ttRestart(), 0);
   /* The card's numbers count up as it opens (the owner, 22 November
      2026: "apply the anime.js count up across all games, results cards"):
      the large speed, the numbers beside it and the row of measures. Not
@@ -10565,6 +10599,7 @@ window.addEventListener("click", (e) => {
 
 /* Draws the test chosen. False when a later choice overtook it. */
 async function boot() {
+  settleRun();
   flushStarted();
   /* A test link's line goes once its run is over (pages/test-link.js). */
   syncTestLink();

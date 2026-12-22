@@ -1041,5 +1041,28 @@ if (!B) {
   await browser.close();
 }
 
+/* ---- A run that earns nothing (engine/paid.js) ---- */
+{
+  console.log("\n## A run that earns nothing");
+  const { paidView, uncounted } = await import("../src/assets/js/engine/paid.js");
+  const A = await import("../src/assets/js/engine/achievements.js"), M = await import("../src/assets/js/engine/missions.js"), D = await import("../src/assets/js/engine/depot.js"), F = await import("../src/assets/js/util/format.js");
+  const at = new Date(), day = F.localDayIso(at), hour = F.localHourKey(at);
+  const run = (o = {}) => ({ id: "r1", at: at.toISOString(), mode: "words", wpm: 70, acc: 100, ms: 60000, chars: 500, correctChars: 500, noBest: "ranked", rb: "words-50", ...o });
+  const of = (...runs) => {
+    const sum = (k) => runs.reduce((n, r) => n + r[k], 0), n = runs.length;
+    const b = { sessions: n, timeMs: sum("ms"), chars: sum("chars"), ranked: n, perfect: n };
+    return { sessions: runs, lifetime: { sessions: n, chars: sum("chars"), correctChars: sum("correctChars"), totalMs: sum("ms"), bestTestWpm: 0, bestTestAcc: 0 }, daily: { [day]: b }, hourly: { [hour]: { sessions: n, timeMs: sum("ms"), chars: sum("chars") } }, achievements: [], depot: {} };
+  };
+  const plain = of(run()), marked = of(run({ un: 1 })), both = of(run({ id: "r2" }), run({ un: 1, chars: 90000, correctChars: 90000, ms: 5400000 }));
+  chk(paidView(plain) === plain && A.passing(plain).size > 0, "a profile with none is read as it is", [...A.passing(plain)].join(","));
+  chk(A.passing(marked).size === 0 && A.evaluate(marked, null).unlocked.length === 0, "a marked run proves no achievement, then or later", [...A.passing(marked)].join(","));
+  chk(JSON.stringify([...A.passing(both)].sort()) === JSON.stringify([...A.passing(plain)].sort()), "and adds nothing to a day with a run that counts", [...A.passing(both)].filter((x) => !A.passing(plain).has(x)).join(","));
+  const seen = (p) => { const x = M.indexProfile(p).days.get(day); return [x.runs - x.short, x.words, x.minutes, x.ranked]; };
+  chk(JSON.stringify(seen(both)) === JSON.stringify(seen(plain)) && M.indexProfile(both).sorted.length === 1, "nor to a mission", JSON.stringify([seen(both), seen(plain)]));
+  chk(M.indexProfile(both, { all: true }).sorted.length === 2 && D.ledgerOf(marked).earnedTotal === 0 && D.dropFor(marked, marked.sessions[0], { newBest: true }) === null && D.dropFor(plain, plain.sessions[0], { newBest: true }) !== null, "it brings no coins and no drop, a report still counts it, and the day's drop waits for the next run");
+  chk(marked.daily[day].sessions === 1 && marked.lifetime.chars === 500 && paidView(marked).daily[day].sessions === 1, "the profile itself is not changed, and the day still counts for the streak");
+  chk(["bot", "bot_even", "copied", "too_quick"].every(uncounted) && ["accuracy", "short", "stopped", "settings", "posting_off", "ticket_expired", "mismatch", "speed", "offline", undefined].every((r) => !uncounted(r)), "only a run that was not typed, or not by this person, is marked");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -191,7 +191,7 @@ console.log("\n## B. The site's source");
   chk(/if \(!board \|\| !handle \|\| !postingOn\(userId\)\) return null;/.test(q) && /held\(board\) \|\| !postingOn\(userId\)\) return;/.test(q),
     "with posting off, a qualifying run asks no ticket and types the page's own words");
   chk(/ticket\.posting === false\) \{[\s\S]{0,500}offHtml\(htmlEscape\)/.test(body), "with posting off, the ranked card says so in one line, and sends nothing");
-  chk(/^const posts = new Map\(\);$/m.test(run) && /if \(posts\.has\(body\.ticket\)\) return posts\.get\(body\.ticket\);/.test(run) && /posts\.set\(body\.ticket, go\);/.test(run),
+  chk(/^const posts = new Map\(\);$/m.test(run) && /if \(posts\.has\(body\.ticket\)\) \{\s*const was = posts\.get\(body\.ticket\);[\s\S]{0,120}return was\.go;/.test(run) && /posts\.set\(body\.ticket, sent\);/.test(run),
     "a ticket is sent once: a card drawn again reads the answer it had");
   chk(/navigator\.onLine === false/.test(run) && /window\.addEventListener\("online", resolve, \{ once: true \}\)/.test(run) && /Not posted yet: there is no connection\. It posts when the connection returns\./.test(run) && /Not posted: the account service could not be reached\./.test(run),
     "offline, it waits for the connection and says so; online and unanswered, it says it was not posted");
