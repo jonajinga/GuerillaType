@@ -138,7 +138,7 @@ export const deskReviewDecide = (id, clear) => call("POST", `/desk/review/${enco
 /* Reported runs (P3 of the rating plan, workers/api/src/lb/reported.ts). */
 export const deskReports = () => call("GET", "/desk/reports");
 export const deskReportsDecide = (run, action) => call("POST", "/desk/reports",
-  run.kind === "race" || run.kind === "duel" || run.kind === "open"
+  run.kind === "race" || run.kind === "duel" || run.kind === "open" || run.kind === "page"
     ? { kind: run.kind, id: run.id, handle: run.handle, action }
     : { board: run.board, period: run.period, handle: run.handle, action });
 /* The desk's Insights (release 109): counts, and the newest handles. */

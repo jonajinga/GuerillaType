@@ -53,8 +53,8 @@ export async function mountReports(msgs, say = () => {}) {
       li.append(row);
       row.append(el("span", "desk-row__dot"));
       const main = el("span", "desk-row__main");
-      main.append(el("span", "desk-row__title", `${r.handle}, ${wpmText(r.wpm)}`));
-      const what = r.kind === "race" ? "Race" : r.kind === "duel" ? "Duel" : r.kind === "open" ? "Open duel" : boardName(r.board.split("~")[0]);
+      main.append(el("span", "desk-row__title", r.kind === "page" ? r.handle : `${r.handle}, ${wpmText(r.wpm)}`));
+      const what = r.kind === "race" ? "Race" : r.kind === "duel" ? "Duel" : r.kind === "open" ? "Open duel" : r.kind === "page" ? "Public page" : boardName(r.board.split("~")[0]);
       main.append(el("span", "desk-row__sub", `${what}, ${r.reports} ${r.reports === 1 ? "report" : "reports"} (${reasonsText(r)}), ${longDate(r.at)}`));
       row.append(main);
       const actions = el("span", "desk-row__end desk-review__actions");
@@ -66,7 +66,7 @@ export async function mountReports(msgs, say = () => {}) {
       };
       if (r.kind !== "board" && r.watch) {
         /* The race's own replay, at the address the service gave. */
-        button("Watch", "", () => { window.open(r.watch, "_blank", "noopener"); });
+        button(r.kind === "page" ? "Open" : "Watch", "", () => { window.open(r.watch, "_blank", "noopener"); });
       } else if (r.proof) {
         button("Watch", "", async (b) => {
           b.disabled = true;
@@ -87,10 +87,11 @@ export async function mountReports(msgs, say = () => {}) {
           paint();
         } catch (e) { say(e && e.message); b.disabled = false; }
       };
-      const clear = decide("clear", `The run of ${r.handle} stays.`);
+      const clear = decide("clear", `The ${r.kind === "page" ? "page" : "run"} of ${r.handle} stays.`);
       const remove = decide("remove", `The run of ${r.handle} is removed.`);
       button("Clear", "btn--primary", clear);
-      button("Remove", "", async (b) => {
+      /* A page has no run to remove; its figures come from its owner's browser. */
+      if (r.kind !== "page") button("Remove", "", async (b) => {
         const ok = await confirmModal({
           title: "Remove this run?",
           message: r.kind !== "board"
