@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 647: fifty long facts on the Earth (2026-12-22)
+
+- The batch earth-1, signed off by the owner on December 22, 2026 (notes/long-facts/earth-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/earth-1.js behind a board of its own, fact-earth-1. No migration.
+- The rated batches are one list, engine/ranked-facts/batches.js, which the boards, the picker, the hub and Ranked runs read; all.js loads them for the account service and the checks. check-rating, section F, runs once for each batch and pins each. A batch is 50 facts.
+- Ranked runs, Another run: the switch for punctuation and numbers, and the length under Songs, were marked hidden and drawn all the same, since a row's own display won. check-leaderboards, H2, holds it.
+
 ## Release 646: the start, and where the race was won (2026-12-22)
 
 - Migration 0115: `live_race_runs.start_ms`, from Go to the arrival of a racer's first position by the room's clock. The room already kept that arrival, so no message changes. It is shown to a tenth and decides nothing.
@@ -63,12 +69,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - practice-boot.js: each boot takes a turn, and one that a later choice overtook draws nothing, so a late quote no longer replaces the words chosen after it.
 - Custom in a menu: the length is read before the first text is drawn (early-data.njk for a plain number, takeAskedLength for the rest), where it used to be applied afterward over a test already begun.
 - New gate, mode-switch, in both builds: it switches every way with late replies, types at once, and holds that one page is opened at most, the text is drawn once, and no key is lost. Its part D runs Chromium with the back-forward cache on.
-## Release TBA (long-facts-earth): fifty long facts on the Earth (2026-12-22)
-
-- The batch earth-1, signed off by the owner on December 22, 2026 (notes/long-facts/earth-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/earth-1.js behind a board of its own, fact-earth-1. No migration.
-- The rated batches are one list, engine/ranked-facts/batches.js, which the boards, the picker, the hub and Ranked runs read; all.js loads them for the account service and the checks. check-rating, section F, runs once for each batch and pins each. A batch is 50 facts.
-- Ranked runs, Another run: the switch for punctuation and numbers, and the length under Songs, were marked hidden and drawn all the same, since a row's own display won. check-leaderboards, H2, holds it.
-
 ## Release 639: a first result that explains itself (2026-12-22)
 
 - The first run of a setup beat nothing, so its badge is "Your first result" (practice-boot.js, firstResult). What it sets is unchanged: it is the best to beat, the fireworks play, and a shared link still carries it.
