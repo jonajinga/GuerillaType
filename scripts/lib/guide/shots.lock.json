@@ -371,7 +371,7 @@
     "sha": "8a8d91fbd6b6d85b58a71ed552e617fa619ed40fd2186091dab473657b2b51ca",
     "fp": {
       "off": {
-        "hash": "e29c52b31bac7f37ea910ca463e4f68693428cd2f8c3fcc6deae78abd3d92602",
+        "hash": "081d2c7b660dc533dc73ae76a42ddb41b33ed74dd9ce4762cd51dc01f65e430e",
         "n": 121,
         "texts": [
           ",",
@@ -382,7 +382,6 @@
           "Fill in the blank",
           "Mode",
           "Show the word",
-          "Type: All. Next: the.",
           "V",
           "a",
           "b",
@@ -405,7 +404,7 @@
         ]
       },
       "on": {
-        "hash": "8f26a401afc7ac2cde5fd6d86ff39cdaefb366ed41818806d8e0827d7cf58f45",
+        "hash": "fef47fcf0326e950584a248f8da1f12552c5629e839029bd7818e8d1291e503c",
         "n": 121,
         "texts": [
           ",",
@@ -416,7 +415,6 @@
           "Fill in the blank",
           "Mode",
           "Show the word",
-          "Type: All. Next: the.",
           "V",
           "a",
           "b",
@@ -448,7 +446,7 @@
     "sha": "ca5fb843db46311f1a0ec46a2eee446f1badee411429dd6df62cfc3f89f25aa8",
     "fp": {
       "off": {
-        "hash": "37f2b1fc2517088564d0e17a95aa205753d3ba776657cb8961c376f2ddf9ea70",
+        "hash": "b33538d5a282910039fe7f47d4c09ad6dcd950d6a67320b376006f78fb6218d8",
         "n": 121,
         "texts": [
           ",",
@@ -459,7 +457,6 @@
           "Fill in the blank",
           "Mode",
           "Show the word",
-          "Type: All. Next: the.",
           "V",
           "a",
           "b",
@@ -482,7 +479,7 @@
         ]
       },
       "on": {
-        "hash": "e56577c4ec55e35e76997ec943171babf666b947038b5043b05d9bbc3fcb4a50",
+        "hash": "61469c1552e65d474dc28ea58824e7c96dd0203a85b7acae3106ba4848b75ce3",
         "n": 121,
         "texts": [
           ",",
@@ -493,7 +490,6 @@
           "Fill in the blank",
           "Mode",
           "Show the word",
-          "Type: All. Next: the.",
           "V",
           "a",
           "b",
@@ -521,12 +517,12 @@
     "file": "blank-run-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 11150,
-    "sha": "9ff53b0cd815d8d8f689ecde13f0dccc75178436c60187b13f3d66ee45e49cf0",
+    "bytes": 12146,
+    "sha": "79ec20947890ccd5973d918e2262fbc982c318093f49755dbf971eb17170e992",
     "fp": {
       "off": {
-        "hash": "40463e701e2561025afb01f5e3358dd11ea799f04570ffd995a74a91f8e2d57d",
-        "n": 101,
+        "hash": "b687f04bd40cd7edb03ecdbc348747b98a8c73c3c743283db864fa232d6aed91",
+        "n": 103,
         "texts": [
           ",",
           ".",
@@ -535,7 +531,7 @@
           "C",
           "Fill in the blank",
           "Show the word",
-          "Type: All. Next: the.",
+          "Tap to type",
           "V",
           "a",
           "b",
@@ -558,8 +554,8 @@
         ]
       },
       "on": {
-        "hash": "40463e701e2561025afb01f5e3358dd11ea799f04570ffd995a74a91f8e2d57d",
-        "n": 101,
+        "hash": "b687f04bd40cd7edb03ecdbc348747b98a8c73c3c743283db864fa232d6aed91",
+        "n": 103,
         "texts": [
           ",",
           ".",
@@ -568,7 +564,7 @@
           "C",
           "Fill in the blank",
           "Show the word",
-          "Type: All. Next: the.",
+          "Tap to type",
           "V",
           "a",
           "b",
@@ -596,12 +592,12 @@
     "file": "blank-run-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 11528,
-    "sha": "c4730a75fd736f11fa5423988a55a791e9ed2a44011c7b6f5e4c9feb1615c2bc",
+    "bytes": 12540,
+    "sha": "85bee03ee992246baaedecb9380ecc47ce6d9aefb86444fc727d7331470b49f2",
     "fp": {
       "off": {
-        "hash": "8eb7514d75abf2025f7adece95bbb1b0dc9b92a38d5e46b98a6402da1d9b8ba1",
-        "n": 101,
+        "hash": "020bb2171086dd203969bc68aedac2b6aa00e9410f2e94c11c1ab696684904a6",
+        "n": 103,
         "texts": [
           ",",
           ".",
@@ -610,7 +606,7 @@
           "C",
           "Fill in the blank",
           "Show the word",
-          "Type: All. Next: the.",
+          "Tap to type",
           "V",
           "a",
           "b",
@@ -633,8 +629,8 @@
         ]
       },
       "on": {
-        "hash": "8eb7514d75abf2025f7adece95bbb1b0dc9b92a38d5e46b98a6402da1d9b8ba1",
-        "n": 101,
+        "hash": "020bb2171086dd203969bc68aedac2b6aa00e9410f2e94c11c1ab696684904a6",
+        "n": 103,
         "texts": [
           ",",
           ".",
@@ -643,7 +639,7 @@
           "C",
           "Fill in the blank",
           "Show the word",
-          "Type: All. Next: the.",
+          "Tap to type",
           "V",
           "a",
           "b",
@@ -6431,14 +6427,15 @@
     "file": "mirrored-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 15744,
-    "sha": "77c0e50d51566d65ec97ebd0674ab5fb6c830a717ae1c7edb0f1726585dd70e9",
+    "bytes": 16674,
+    "sha": "2dada3f6c6aa35f5b7cc79fd4a7ee8eee6ff370ed7792353c5a010e2aad5a2c8",
     "fp": {
       "off": {
-        "hash": "9557a6c0e2caf06648defe635640532184acd70404a8c6373461373eea4c5512",
-        "n": 550,
+        "hash": "6203137e8ec6dfd087ca707304f5a096a052598d02c60eb6f351144b04913b0a",
+        "n": 552,
         "texts": [
           "New here?",
+          "Tap to type",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
           "With mirrored.",
@@ -6468,10 +6465,11 @@
         ]
       },
       "on": {
-        "hash": "9557a6c0e2caf06648defe635640532184acd70404a8c6373461373eea4c5512",
-        "n": 550,
+        "hash": "6203137e8ec6dfd087ca707304f5a096a052598d02c60eb6f351144b04913b0a",
+        "n": 552,
         "texts": [
           "New here?",
+          "Tap to type",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
           "With mirrored.",
@@ -6506,14 +6504,15 @@
     "file": "mirrored-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 16160,
-    "sha": "6c1f1b52fff24401bbc0711bbb7325a94855cb7f1d913e612e16d09c89829fbf",
+    "bytes": 17160,
+    "sha": "b9bc1afa9726648a35d8fc5d4e6dc93afcd60f335dc7f3b15a70429920576f11",
     "fp": {
       "off": {
-        "hash": "08252b95a59f2e336604b727fbdb2307ee2f5eb78dc633f045f50e96fa233d02",
-        "n": 550,
+        "hash": "fed1d6c0d6159142b745a240aaa7b6ee30dc8971b40245bf46c74019a5ed8886",
+        "n": 552,
         "texts": [
           "New here?",
+          "Tap to type",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
           "With mirrored.",
@@ -6543,10 +6542,11 @@
         ]
       },
       "on": {
-        "hash": "08252b95a59f2e336604b727fbdb2307ee2f5eb78dc633f045f50e96fa233d02",
-        "n": 550,
+        "hash": "fed1d6c0d6159142b745a240aaa7b6ee30dc8971b40245bf46c74019a5ed8886",
+        "n": 552,
         "texts": [
           "New here?",
+          "Tap to type",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
           "With mirrored.",
@@ -6969,11 +6969,11 @@
     "sha": "2b3cc5dc7f2fc87bfc216e2e0b3b1124d1a69b244dd351fec3176db6bfdfaa6a",
     "fp": {
       "off": {
-        "hash": "6dfa3117288f450acd46d70120faacfca3805dfb564ab9f96969bae5b26970e4",
+        "hash": "d1a040517f2283488877a0bf70c1ecdf5ba14bf8af42c40e5ad0f3fc22abeb9d",
         "n": 427,
         "texts": [
           "1,000",
-          "1,624",
+          "1,619",
           "1,660",
           "100,000 digits of each. Type them shown ",
           "101",
@@ -7035,11 +7035,11 @@
         ]
       },
       "on": {
-        "hash": "f718d6c30b053ab33a8b6c76d8566e13a3b5dfe71dfb0de12795e7fbf7a02b29",
+        "hash": "8869b5d2651dd56020ac9baa19cfa7f0c2a028186b0227f6fe5868b670a02fbc",
         "n": 427,
         "texts": [
           "1,000",
-          "1,624",
+          "1,619",
           "1,660",
           "100,000 digits of each. Type them shown ",
           "101",
@@ -7110,11 +7110,11 @@
     "sha": "6181f521e9fe3fdab89692e3fbfe3cebbada4590e9fdb23bb5eb6c06a1b3fe91",
     "fp": {
       "off": {
-        "hash": "572cd85af04bfcbc0388c681d4ddc7e5f32416642a5211d33901c3562f436aa0",
+        "hash": "3cf8f5b919e1953707919fa3ec374b69bb93644de85b7104614698e7e5c765f2",
         "n": 427,
         "texts": [
           "1,000",
-          "1,624",
+          "1,619",
           "1,660",
           "100,000 digits of each. Type them shown ",
           "101",
@@ -7176,11 +7176,11 @@
         ]
       },
       "on": {
-        "hash": "76a74ff8a7873d1687545f477d211b2e564121f4b5a3086a5d9e628c8af2ea38",
+        "hash": "820f1e99819ab6c12b0259909938705101f4406e95c209fd179895996ef93c52",
         "n": 427,
         "texts": [
           "1,000",
-          "1,624",
+          "1,619",
           "1,660",
           "100,000 digits of each. Type them shown ",
           "101",
@@ -7251,11 +7251,11 @@
     "sha": "d858e4e9f3bfd01b017cdb6eb178c86f052f47e65ca0c02fbf72cc650ecebfb9",
     "fp": {
       "off": {
-        "hash": "3a89789260057ef79bcafac6822b73d5c508e7ad1d059f16be5a4ffb0eb77426",
+        "hash": "97b07656292a25a4c0fa20d232cf8eba8ac78324fd57e703cab0234f046b8086",
         "n": 413,
         "texts": [
           "1,000",
-          "1,624",
+          "1,619",
           "1,660",
           "100,000 digits of each. Type them shown ",
           "101",
@@ -7317,11 +7317,11 @@
         ]
       },
       "on": {
-        "hash": "3a89789260057ef79bcafac6822b73d5c508e7ad1d059f16be5a4ffb0eb77426",
+        "hash": "97b07656292a25a4c0fa20d232cf8eba8ac78324fd57e703cab0234f046b8086",
         "n": 413,
         "texts": [
           "1,000",
-          "1,624",
+          "1,619",
           "1,660",
           "100,000 digits of each. Type them shown ",
           "101",
@@ -7392,11 +7392,11 @@
     "sha": "82ed647f054840c350899a1f665de5aa185b32714de15fe4d8b3323c2595eb9f",
     "fp": {
       "off": {
-        "hash": "db8731f9655b5e5df791b0100ca2258e0e1290db1ba599e16eb2ef968abb27b1",
+        "hash": "ac144f7f69b6d76f315d41e1a56289bc076dd318dc0d99f24cd415b37108b4fc",
         "n": 413,
         "texts": [
           "1,000",
-          "1,624",
+          "1,619",
           "1,660",
           "100,000 digits of each. Type them shown ",
           "101",
@@ -7458,11 +7458,11 @@
         ]
       },
       "on": {
-        "hash": "db8731f9655b5e5df791b0100ca2258e0e1290db1ba599e16eb2ef968abb27b1",
+        "hash": "ac144f7f69b6d76f315d41e1a56289bc076dd318dc0d99f24cd415b37108b4fc",
         "n": 413,
         "texts": [
           "1,000",
-          "1,624",
+          "1,619",
           "1,660",
           "100,000 digits of each. Type them shown ",
           "101",
@@ -7865,13 +7865,12 @@
     "sha": "45901c1b886d6d350564395a3ed8acb1898682e7067b5b2fd0d088463a1faf39",
     "fp": {
       "off": {
-        "hash": "e9cd4ac5dba1a64e95a28647a4e9fc011f79137a7a7a3ea858039581509dfadd",
+        "hash": "58765586e04da2a11abe3dbecbbe61080478121c9f675db7c4aef24d136f0f31",
         "n": 132,
         "texts": [
           "Morse code",
           "Show the word",
           "Type the letters of each word, with one ",
-          "Type: for. Next: very.",
           "a",
           "d",
           "e",
@@ -7884,13 +7883,12 @@
         ]
       },
       "on": {
-        "hash": "836b667839d12eae05a3e79336cf58c989362283b31425c0a2620b29a3d49c36",
+        "hash": "86bd4ad65baed68cf22b16469a18fef159e5814b3dc4fef4342aa03d6feb9dd8",
         "n": 132,
         "texts": [
           "Morse code",
           "Show the word",
           "Type the letters of each word, with one ",
-          "Type: for. Next: very.",
           "a",
           "d",
           "e",
@@ -7912,13 +7910,12 @@
     "sha": "84712c7251c46b1afada1bf78578c8b18630a02c4fdc7b55245a60bf34485798",
     "fp": {
       "off": {
-        "hash": "8a54a149fcbc5d09157bc86fdfa3b1eba609b82b92f4fa5e0786f01f710e0d14",
+        "hash": "94c60c72f78ed1a348c5c8d3888ca92e4dea080fa28683f759cee15eaadb16b4",
         "n": 132,
         "texts": [
           "Morse code",
           "Show the word",
           "Type the letters of each word, with one ",
-          "Type: for. Next: very.",
           "a",
           "d",
           "e",
@@ -7931,13 +7928,12 @@
         ]
       },
       "on": {
-        "hash": "bccb864d4831564df9c0e32b1b9c5bb022da8a59f2fa73b53dd4063b06babd1f",
+        "hash": "36a2c8f1944a7ac4031b449f366ec78ce2e2a11c4dd40acebba4b48dbaeb3a06",
         "n": 132,
         "texts": [
           "Morse code",
           "Show the word",
           "Type the letters of each word, with one ",
-          "Type: for. Next: very.",
           "a",
           "d",
           "e",
@@ -7955,17 +7951,17 @@
     "file": "morse-run-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 15502,
-    "sha": "57c0e7f7bc061b2f587828bdd6419aff29dc7f9235405dd054007ae72914a572",
+    "bytes": 16458,
+    "sha": "072a41137c6467b56880404569b7859bb5954c9c364002c3c45515fa6cc095c5",
     "fp": {
       "off": {
-        "hash": "9cf351363090221f2568a56a8d39c34c97c3c68487430808f4774b780b68dc78",
-        "n": 132,
+        "hash": "0ec029416db7d0ea643f3c1974ecc48de49a409de5e387c3781cd858266293f1",
+        "n": 134,
         "texts": [
           "Morse code",
           "Show the word",
+          "Tap to type",
           "Type the letters of each word, with one ",
-          "Type: for. Next: very.",
           "a",
           "d",
           "e",
@@ -7978,13 +7974,13 @@
         ]
       },
       "on": {
-        "hash": "9cf351363090221f2568a56a8d39c34c97c3c68487430808f4774b780b68dc78",
-        "n": 132,
+        "hash": "0ec029416db7d0ea643f3c1974ecc48de49a409de5e387c3781cd858266293f1",
+        "n": 134,
         "texts": [
           "Morse code",
           "Show the word",
+          "Tap to type",
           "Type the letters of each word, with one ",
-          "Type: for. Next: very.",
           "a",
           "d",
           "e",
@@ -8002,17 +7998,17 @@
     "file": "morse-run-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 15904,
-    "sha": "a9982697c2f27b6094e875b47797334f3d61a3e14a9b0f65b42c46b9ce416aac",
+    "bytes": 16934,
+    "sha": "c19179115b6b2289680a20d39a54fadd9f6d0f72579b59d6fe35fc23d26fb810",
     "fp": {
       "off": {
-        "hash": "1a5378239b3f49bf6d2b3a1090fb9869d54502722a627f84098970d5180c2ef9",
-        "n": 132,
+        "hash": "9798750ee7528fff6d2f1d3d3ec65da32f28aa3004fd88c2fab7fddfe91870a3",
+        "n": 134,
         "texts": [
           "Morse code",
           "Show the word",
+          "Tap to type",
           "Type the letters of each word, with one ",
-          "Type: for. Next: very.",
           "a",
           "d",
           "e",
@@ -8025,13 +8021,13 @@
         ]
       },
       "on": {
-        "hash": "1a5378239b3f49bf6d2b3a1090fb9869d54502722a627f84098970d5180c2ef9",
-        "n": 132,
+        "hash": "9798750ee7528fff6d2f1d3d3ec65da32f28aa3004fd88c2fab7fddfe91870a3",
+        "n": 134,
         "texts": [
           "Morse code",
           "Show the word",
+          "Tap to type",
           "Type the letters of each word, with one ",
-          "Type: for. Next: very.",
           "a",
           "d",
           "e",
@@ -8525,8 +8521,8 @@
     "sha": "19a56b36dc5f60a858d58a796919c606f434456eef10b3f3b7432a687f20bf2a",
     "fp": {
       "off": {
-        "hash": "245b0506df0821eacced8ba8c4ccfe0983e7cf7031e7fce89fc44cb1cce08f2b",
-        "n": 600,
+        "hash": "c4b5f34a6778e873be5134de50d6dc6eaf6b91603b983297515b6d02d947cc0d",
+        "n": 601,
         "texts": [
           ", this setup",
           "120",
@@ -8579,8 +8575,8 @@
         ]
       },
       "on": {
-        "hash": "245b0506df0821eacced8ba8c4ccfe0983e7cf7031e7fce89fc44cb1cce08f2b",
-        "n": 600,
+        "hash": "c4b5f34a6778e873be5134de50d6dc6eaf6b91603b983297515b6d02d947cc0d",
+        "n": 601,
         "texts": [
           ", this setup",
           "120",
@@ -8642,8 +8638,8 @@
     "sha": "67d9eb65558c33631816c4cc3b18e0a2fd8b44bbd01f7712dd5877566503ba6c",
     "fp": {
       "off": {
-        "hash": "3530ca42e1620596a7ef3b80538c3aa25e427a6c2dfcc8a9ef3fd5088f4d8c2c",
-        "n": 600,
+        "hash": "b491f66ab162c050abedfe57de325f1e04fcf525baa288f6627ea5a88175ad8a",
+        "n": 601,
         "texts": [
           ", this setup",
           "120",
@@ -8696,8 +8692,8 @@
         ]
       },
       "on": {
-        "hash": "3530ca42e1620596a7ef3b80538c3aa25e427a6c2dfcc8a9ef3fd5088f4d8c2c",
-        "n": 600,
+        "hash": "b491f66ab162c050abedfe57de325f1e04fcf525baa288f6627ea5a88175ad8a",
+        "n": 601,
         "texts": [
           ", this setup",
           "120",
@@ -8967,15 +8963,15 @@
     "file": "poetry-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 31064,
-    "sha": "436e7402756989ceb27902880811c12858ebf03641375d2ba4186bde3d9071be",
+    "bytes": 31150,
+    "sha": "d8757a9fbe7b39a9324420ca93e40ec80f0f51bd84527ec1eba8f4a477d83fe1",
     "fp": {
       "off": {
-        "hash": "ce4f69ce9ae82e842e9f7eeda9587818a0286b92900fa83af8e6d1bb3b7e6f7b",
+        "hash": "40783b97848d6c28ab64dba23a12ea7d190817f0fafeab18d90d77fef78d0393",
         "n": 66,
         "texts": [
           "2 min",
-          "271 poems",
+          "267 poems",
           "Emily Dickinson",
           "Every poem",
           "Filters",
@@ -8995,11 +8991,11 @@
         ]
       },
       "on": {
-        "hash": "9145e704646c1e86e018641b6674015c69b1af40839fbf2718c7759c4267f6ab",
+        "hash": "e726919e853a2c1570bc206b6db0786a0c51c177b6ff183576b4b707e85f6f16",
         "n": 66,
         "texts": [
           "2 min",
-          "271 poems",
+          "267 poems",
           "Emily Dickinson",
           "Every poem",
           "Filters",
@@ -9024,15 +9020,15 @@
     "file": "poetry-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 32088,
-    "sha": "13c815e2d778c91fac51a7cbc71bcc791c82f865e67f7d2ef982ce5180bdb198",
+    "bytes": 32166,
+    "sha": "28988692f864e8f811d97af70914ec8035e54ce565ca5ab1c00f9ffd35b27fea",
     "fp": {
       "off": {
-        "hash": "7d762a558824ff52a5a74e7d65155cd273f9b519b1921fbf14641a8ed999dab5",
+        "hash": "c85d68f477967bdabe2d88d444928edb249cf6fddb3c576ac1c6110a455ca216",
         "n": 66,
         "texts": [
           "2 min",
-          "271 poems",
+          "267 poems",
           "Emily Dickinson",
           "Every poem",
           "Filters",
@@ -9052,11 +9048,11 @@
         ]
       },
       "on": {
-        "hash": "7485670cb63a836e5e774c43d717a0bc663e1eafa894749642219c52c74bfdba",
+        "hash": "3bbaae3a0e0ef6a9ce88d291739e5ba54a8702df66756633b376256751527328",
         "n": 66,
         "texts": [
           "2 min",
-          "271 poems",
+          "267 poems",
           "Emily Dickinson",
           "Every poem",
           "Filters",
@@ -9081,16 +9077,17 @@
     "file": "poetry-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 38018,
-    "sha": "0f9f5859164997ea0481581e47c74e7c72fe3191a1a869ae7c5b7ddd8ed96a50",
+    "bytes": 37356,
+    "sha": "e28bd0f77f62413ee5d3279d2c08711925ff1785abadcdddfb00bc3c479e040c",
     "fp": {
       "off": {
-        "hash": "2dc99b65af1baee1a0a0ecd2fc0f1747b926e8785c04185b507167e25bd34e7c",
+        "hash": "eaf9a6379219288d9d9dc142c226c84969f635af960cd911ea3cff6e145939de",
         "n": 87,
         "texts": [
           "1 min",
           "2 min",
-          "271 poems",
+          "267 poems",
+          "4 min",
           "Emily Dickinson",
           "Endymion (opening)",
           "Every poem",
@@ -9105,22 +9102,24 @@
           "Read",
           "Search poetry",
           "Song of Myself (excerpt)",
-          "Sonnet 18",
           "Start typing",
+          "The Tyger",
           "Walt Whitman",
-          "William Shakespeare",
+          "William Blake",
           "about 1 minute to type",
           "about 2 minutes to type",
+          "about 4 minutes to type",
           "·"
         ]
       },
       "on": {
-        "hash": "2dc99b65af1baee1a0a0ecd2fc0f1747b926e8785c04185b507167e25bd34e7c",
+        "hash": "eaf9a6379219288d9d9dc142c226c84969f635af960cd911ea3cff6e145939de",
         "n": 87,
         "texts": [
           "1 min",
           "2 min",
-          "271 poems",
+          "267 poems",
+          "4 min",
           "Emily Dickinson",
           "Endymion (opening)",
           "Every poem",
@@ -9135,12 +9134,13 @@
           "Read",
           "Search poetry",
           "Song of Myself (excerpt)",
-          "Sonnet 18",
           "Start typing",
+          "The Tyger",
           "Walt Whitman",
-          "William Shakespeare",
+          "William Blake",
           "about 1 minute to type",
           "about 2 minutes to type",
+          "about 4 minutes to type",
           "·"
         ]
       }
@@ -9150,16 +9150,17 @@
     "file": "poetry-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 39202,
-    "sha": "d887ff2ee45f1da88195a16c215d31458702a3e273794db696a36f0db45e7747",
+    "bytes": 38546,
+    "sha": "63cc7c6db0c081517aa38d364f4f12db84ca39d5fe4dee786e3f63ae524cbc18",
     "fp": {
       "off": {
-        "hash": "f4993e07108f92db2420fffa0e22530ace011e96ba86883a29dc79dd58dcee1d",
+        "hash": "5d4328fc8990192b4b12c7c947553315793bc7f1bd575d28f6dc6c1ca1403b81",
         "n": 87,
         "texts": [
           "1 min",
           "2 min",
-          "271 poems",
+          "267 poems",
+          "4 min",
           "Emily Dickinson",
           "Endymion (opening)",
           "Every poem",
@@ -9174,22 +9175,24 @@
           "Read",
           "Search poetry",
           "Song of Myself (excerpt)",
-          "Sonnet 18",
           "Start typing",
+          "The Tyger",
           "Walt Whitman",
-          "William Shakespeare",
+          "William Blake",
           "about 1 minute to type",
           "about 2 minutes to type",
+          "about 4 minutes to type",
           "·"
         ]
       },
       "on": {
-        "hash": "f4993e07108f92db2420fffa0e22530ace011e96ba86883a29dc79dd58dcee1d",
+        "hash": "5d4328fc8990192b4b12c7c947553315793bc7f1bd575d28f6dc6c1ca1403b81",
         "n": 87,
         "texts": [
           "1 min",
           "2 min",
-          "271 poems",
+          "267 poems",
+          "4 min",
           "Emily Dickinson",
           "Endymion (opening)",
           "Every poem",
@@ -9204,12 +9207,13 @@
           "Read",
           "Search poetry",
           "Song of Myself (excerpt)",
-          "Sonnet 18",
           "Start typing",
+          "The Tyger",
           "Walt Whitman",
-          "William Shakespeare",
+          "William Blake",
           "about 1 minute to type",
           "about 2 minutes to type",
+          "about 4 minutes to type",
           "·"
         ]
       }
@@ -9421,14 +9425,15 @@
     "file": "practice-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 14458,
-    "sha": "ae129c095f636a5ecb9d9322dcbb8df04e9f45aa0a790e48f8c6b4a9f599fdd0",
+    "bytes": 15478,
+    "sha": "484453f9b2e02ee3c0ffdfe41fd8b61790684ecb8840bd4ebb6f07b6117c131f",
     "fp": {
       "off": {
-        "hash": "8ed8d09dd9d56773a6da6bffd770e7e256e65bd983baffad258f5e003cfb2784",
-        "n": 548,
+        "hash": "c990852bce47eace3b5b12a765c4fde3d8db62cb29df927eeeab0b6f4fd11338",
+        "n": 550,
         "texts": [
           "New here?",
+          "Tap to type",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "a",
@@ -9457,10 +9462,11 @@
         ]
       },
       "on": {
-        "hash": "8ed8d09dd9d56773a6da6bffd770e7e256e65bd983baffad258f5e003cfb2784",
-        "n": 548,
+        "hash": "c990852bce47eace3b5b12a765c4fde3d8db62cb29df927eeeab0b6f4fd11338",
+        "n": 550,
         "texts": [
           "New here?",
+          "Tap to type",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "a",
@@ -9494,14 +9500,15 @@
     "file": "practice-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 14852,
-    "sha": "e7c2a83e123b277de7a80463304d37ef505b1e840e254b5f886ac013327f1be4",
+    "bytes": 15880,
+    "sha": "dc95da1d948c135410510a626aad22245aaa66510d1ab68256d256f3e8a5adb0",
     "fp": {
       "off": {
-        "hash": "a99946d888473cbcbc17c152bb9d961b128a727d21f83a869317c63709a6e0e1",
-        "n": 548,
+        "hash": "e14d7fd46b8d4284ba0d64c47f23a4b00ab6984c2e65432107e2d938da056d2e",
+        "n": 550,
         "texts": [
           "New here?",
+          "Tap to type",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "a",
@@ -9530,10 +9537,11 @@
         ]
       },
       "on": {
-        "hash": "a99946d888473cbcbc17c152bb9d961b128a727d21f83a869317c63709a6e0e1",
-        "n": 548,
+        "hash": "e14d7fd46b8d4284ba0d64c47f23a4b00ab6984c2e65432107e2d938da056d2e",
+        "n": 550,
         "texts": [
           "New here?",
+          "Tap to type",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "a",
@@ -9567,14 +9575,14 @@
     "file": "quotes-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 74886,
-    "sha": "7bf1d1fa22f84a23347d8c584ab9c46412b50750e62c667dbf8ac0d4903eeb61",
+    "bytes": 74862,
+    "sha": "78ad55615e94856531fefc0dea0b26547f1d18de9b7752a749e8465f6b95853b",
     "fp": {
       "off": {
-        "hash": "444e735c9317d753b8bebbca93efc8432e778e401b0fbdacdea16f6223992932",
+        "hash": "46c43a5a0de9f78d51592dde1faac529add03d6ff2540e1c0e182163a2b7e29b",
         "n": 59,
         "texts": [
-          "8,026 quotes",
+          "8,020 quotes",
           "A parent gives life, but as parent, give",
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
@@ -9590,10 +9598,10 @@
         ]
       },
       "on": {
-        "hash": "36fc8907dcdee19863f71d21eec761084a5fa3e324aba72cf1e53021753e72ed",
+        "hash": "8565d261ce593d3ecc3f2305e07c6fa6c30166e347694d7e8726a0ab45501402",
         "n": 59,
         "texts": [
-          "8,026 quotes",
+          "8,020 quotes",
           "A parent gives life, but as parent, give",
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
@@ -9614,14 +9622,14 @@
     "file": "quotes-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 76808,
-    "sha": "9209540d6266b11f1771612c6b61903268200cbc014095b12a72494afa9b6335",
+    "bytes": 76782,
+    "sha": "025dbd4417031a2f2d221bb678ed82315aa998cdc43fd0655f4dba04636d14a6",
     "fp": {
       "off": {
-        "hash": "60be315322105ad87f2a990dbe6e3f048bae81c72142412c45c827470d2f137d",
+        "hash": "05eaa5635b6a60cc5dc252c4ba11ced00bc51c78f0fd8194fc14b09e67f0e2cb",
         "n": 59,
         "texts": [
-          "8,026 quotes",
+          "8,020 quotes",
           "A parent gives life, but as parent, give",
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
@@ -9637,10 +9645,10 @@
         ]
       },
       "on": {
-        "hash": "4cab9730dca37d9c139b23e25dae3926b90fea985682b7a9b44809ccad548689",
+        "hash": "65016518b34cc7e2add14b7786af0597886bd587b1fd58733f4155fb9bde0e5a",
         "n": 59,
         "texts": [
-          "8,026 quotes",
+          "8,020 quotes",
           "A parent gives life, but as parent, give",
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
@@ -9661,14 +9669,14 @@
     "file": "quotes-phone-dark.webp",
     "width": 624,
     "height": 1259,
-    "bytes": 53564,
-    "sha": "c294c9b1cbfa91cc839f89cf98bda1972adb8e6f313d64041fb90941ec043b55",
+    "bytes": 53532,
+    "sha": "a47f484bef176a6f4cb7c34965243e3f79f2e4396c1cb1cf9113dff8a19c8b16",
     "fp": {
       "off": {
-        "hash": "f88440d17540da4ad60ba21791f120463e203bd8b3ffc9e18fb279050650edea",
+        "hash": "ce6ae0d5607d2e052d92910d85e4af5cda62aea3211ae61e7bfcdc0b7067566d",
         "n": 54,
         "texts": [
-          "8,026 quotes",
+          "8,020 quotes",
           "A parent gives life, but as parent, give",
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
@@ -9684,10 +9692,10 @@
         ]
       },
       "on": {
-        "hash": "f88440d17540da4ad60ba21791f120463e203bd8b3ffc9e18fb279050650edea",
+        "hash": "ce6ae0d5607d2e052d92910d85e4af5cda62aea3211ae61e7bfcdc0b7067566d",
         "n": 54,
         "texts": [
-          "8,026 quotes",
+          "8,020 quotes",
           "A parent gives life, but as parent, give",
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
@@ -9708,14 +9716,14 @@
     "file": "quotes-phone-light.webp",
     "width": 624,
     "height": 1259,
-    "bytes": 54694,
-    "sha": "9e7d2eff55f97436ed35552785de05abe7a3ab628af0db86da1810afdd325e43",
+    "bytes": 54678,
+    "sha": "73f66dd3bca8a61fbd00d13b1d918ce1a75299cf6d0f958467e4a3bb2f175451",
     "fp": {
       "off": {
-        "hash": "eae13def0dea5e74746a9fa988f435bf22acb9fb6c0ffe0b0716a12985c68caf",
+        "hash": "1271882342167660095709b36b27ee9aeccce66da279949d5d2745be23ae0b45",
         "n": 54,
         "texts": [
-          "8,026 quotes",
+          "8,020 quotes",
           "A parent gives life, but as parent, give",
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
@@ -9731,10 +9739,10 @@
         ]
       },
       "on": {
-        "hash": "eae13def0dea5e74746a9fa988f435bf22acb9fb6c0ffe0b0716a12985c68caf",
+        "hash": "1271882342167660095709b36b27ee9aeccce66da279949d5d2745be23ae0b45",
         "n": 54,
         "texts": [
-          "8,026 quotes",
+          "8,020 quotes",
           "A parent gives life, but as parent, give",
           "All State education is a sort of dynamo ",
           "All the steam in the world could not, li",
@@ -10401,7 +10409,7 @@
     "sha": "328d70c0bb83a2dc95ee9089e20e48f896fba9bcd0a14943d6d6763c3b5ed062",
     "fp": {
       "off": {
-        "hash": "a74e987665ebb236262a5700945d32d8364b01eb2e319bfe956f421020336687",
+        "hash": "1fec9e9addacac5aa8e75ed2845e1724c6ef19e55e07eeb6072a0ab9b9242d48",
         "n": 33,
         "texts": [
           "-",
@@ -10409,7 +10417,6 @@
           "Riddle",
           "Show the word",
           "Type the answer. Capitals and punctuatio",
-          "Type: cinder-sifter.",
           "c",
           "d",
           "e",
@@ -10422,7 +10429,7 @@
         ]
       },
       "on": {
-        "hash": "714874edaec4c61e5630a43b73e3ff554b28630e1bce01ff9cae8f0ac9704163",
+        "hash": "8ae20f7c2299f469d02df8d33cf2385d33cfe37bf7f6c9b074a436d61c9c80cb",
         "n": 33,
         "texts": [
           "-",
@@ -10430,7 +10437,6 @@
           "Riddle",
           "Show the word",
           "Type the answer. Capitals and punctuatio",
-          "Type: cinder-sifter.",
           "c",
           "d",
           "e",
@@ -10452,7 +10458,7 @@
     "sha": "9c70275fea60746f4023f001b7f63b308acfb849e9d3bc1c1e4365887f9352f2",
     "fp": {
       "off": {
-        "hash": "1af4ba79ba0cbd35ca20da447e8755fa1334d96f5e302ae26fde0b2307771b35",
+        "hash": "08926f474584446aa5860fa6e0c358c92299256a0024ddbfa98f675c925e7e3e",
         "n": 33,
         "texts": [
           "-",
@@ -10460,7 +10466,6 @@
           "Riddle",
           "Show the word",
           "Type the answer. Capitals and punctuatio",
-          "Type: cinder-sifter.",
           "c",
           "d",
           "e",
@@ -10473,7 +10478,7 @@
         ]
       },
       "on": {
-        "hash": "b1d7f56510963e14a27dfafe26ec1e82c16979abf1dc368aec1d92d2c46ae25c",
+        "hash": "c6edb6cbfd2a773c1ef43f1a03b699abc14b923c40bf55c139827fdbed4e9907",
         "n": 33,
         "texts": [
           "-",
@@ -10481,7 +10486,6 @@
           "Riddle",
           "Show the word",
           "Type the answer. Capitals and punctuatio",
-          "Type: cinder-sifter.",
           "c",
           "d",
           "e",
@@ -10499,20 +10503,20 @@
     "file": "riddle-run-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 17124,
-    "sha": "c968d046d355d757cfe7d121ba25b4ce94dafb22eac352379dde6d1345b81457",
+    "bytes": 18090,
+    "sha": "ef13a191d99b251437051ed9ee0aa05346f91bd8206306c446df2654338a82b9",
     "fp": {
       "off": {
-        "hash": "01b269537f4fdf807e271ee2f0f80fc0ff3738d1e2da1676beae8aba55b9d613",
-        "n": 32,
+        "hash": "9ec288b742af5d00ddda59e308a68c7461b8d5fd2ddf069f28136bcd98b036f5",
+        "n": 34,
         "texts": [
           "-",
           "A riddle",
           "A riddle, a riddle, as I suppose, A hund",
           "Riddle",
           "Show the word",
+          "Tap to type",
           "Type the answer. Capitals and punctuatio",
-          "Type: cinder-sifter.",
           "c",
           "d",
           "e",
@@ -10525,16 +10529,16 @@
         ]
       },
       "on": {
-        "hash": "01b269537f4fdf807e271ee2f0f80fc0ff3738d1e2da1676beae8aba55b9d613",
-        "n": 32,
+        "hash": "9ec288b742af5d00ddda59e308a68c7461b8d5fd2ddf069f28136bcd98b036f5",
+        "n": 34,
         "texts": [
           "-",
           "A riddle",
           "A riddle, a riddle, as I suppose, A hund",
           "Riddle",
           "Show the word",
+          "Tap to type",
           "Type the answer. Capitals and punctuatio",
-          "Type: cinder-sifter.",
           "c",
           "d",
           "e",
@@ -10552,20 +10556,20 @@
     "file": "riddle-run-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 17556,
-    "sha": "8f96d0cebe6b3c8a37011b75af0e3fbe206651b583f21dbf129fb210b8e2287f",
+    "bytes": 18558,
+    "sha": "a1a52d861811fbc657375036334e9ac7bd398a305e664325c41e804ee183530a",
     "fp": {
       "off": {
-        "hash": "944d3156f1af630488c33825e712254adc30d9a11d9acbd7090393c5b10c9c91",
-        "n": 32,
+        "hash": "7f0c0f594e06e5e3b64121192bb5ecb09f43a373cc5d29e0bb689ea7b133cc72",
+        "n": 34,
         "texts": [
           "-",
           "A riddle",
           "A riddle, a riddle, as I suppose, A hund",
           "Riddle",
           "Show the word",
+          "Tap to type",
           "Type the answer. Capitals and punctuatio",
-          "Type: cinder-sifter.",
           "c",
           "d",
           "e",
@@ -10578,16 +10582,16 @@
         ]
       },
       "on": {
-        "hash": "944d3156f1af630488c33825e712254adc30d9a11d9acbd7090393c5b10c9c91",
-        "n": 32,
+        "hash": "7f0c0f594e06e5e3b64121192bb5ecb09f43a373cc5d29e0bb689ea7b133cc72",
+        "n": 34,
         "texts": [
           "-",
           "A riddle",
           "A riddle, a riddle, as I suppose, A hund",
           "Riddle",
           "Show the word",
+          "Tap to type",
           "Type the answer. Capitals and punctuatio",
-          "Type: cinder-sifter.",
           "c",
           "d",
           "e",
@@ -11405,12 +11409,12 @@
     "file": "sign-in-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 39204,
-    "sha": "89fabf926c2c007f22661b4204e88b63af89ef39366b95dd23d2817b13c7f4ad",
+    "bytes": 47178,
+    "sha": "1187677e6d6eeec51f3098ce1a6714bf680308616a2a8713f437116935ed563a",
     "fp": {
       "on": {
-        "hash": "9e9a9f12f4359729db6a5b03de4b7d621fe0a0b7f265d62180c533de345c3bc8",
-        "n": 45,
+        "hash": "ffde48cc596ef19b65d6cd7115f10ebdbfbeb88ce94a7364ba500fa33144eac4",
+        "n": 46,
         "texts": [
           "Account",
           "Before you make an account: are you 13 o",
@@ -11421,6 +11425,7 @@
           "The leaderboards, friends and duels.",
           "Yes, I am 13 or older",
           "You",
+          "Your public page, with your codename and",
           "Your runs, bests and settings on every d"
         ]
       }
@@ -11430,12 +11435,12 @@
     "file": "sign-in-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 40442,
-    "sha": "50d1a70f070981346b9c7d8428f4bcc035c9e8dfe688b67fe539fc99c58343d1",
+    "bytes": 48548,
+    "sha": "a8f25602e33fe7a76c473efe15007ea1061c2f31fd963f1d36ac18d11f748a28",
     "fp": {
       "on": {
-        "hash": "e802c299c917bd24b7f6d3b4dedd1d09382b2e838f4022518d8c3d480f7ad323",
-        "n": 45,
+        "hash": "a6b0240a7740c34a84d8a68109cb8b663abb35759afabb14667149e1b4579470",
+        "n": 46,
         "texts": [
           "Account",
           "Before you make an account: are you 13 o",
@@ -11446,6 +11451,7 @@
           "The leaderboards, friends and duels.",
           "Yes, I am 13 or older",
           "You",
+          "Your public page, with your codename and",
           "Your runs, bests and settings on every d"
         ]
       }
@@ -11455,12 +11461,12 @@
     "file": "sign-in-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 36840,
-    "sha": "782e162c9e10436aa8307424454737ed88e2bf4264f517ce906ac22e1cc2b3d5",
+    "bytes": 44444,
+    "sha": "4a51fb0221cca459a72e66b5db6e1b4485f1eaf50f3328e743a150ffcb30d08d",
     "fp": {
       "on": {
-        "hash": "644e5851b982a2bae3ac48d661a8a5a1df879b1c1563b327d1d3985c88fdc3f3",
-        "n": 43,
+        "hash": "17cf673748d858cbcec2bdb0403447db9dca72f558f79b3b614671e0d0115e3d",
+        "n": 44,
         "texts": [
           "Account",
           "Before you make an account: are you 13 o",
@@ -11471,6 +11477,7 @@
           "The leaderboards, friends and duels.",
           "Yes, I am 13 or older",
           "You",
+          "Your public page, with your codename and",
           "Your runs, bests and settings on every d"
         ]
       }
@@ -11480,12 +11487,12 @@
     "file": "sign-in-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 38116,
-    "sha": "28d9653efca63c213812166517bd9e41fa154ef60d4e74ff40a54bbe63900c1f",
+    "bytes": 45850,
+    "sha": "0e21f71924b3d27f7c0ca485b3ed035a1366d3c8e6bf53e06a80bd9f74d33d20",
     "fp": {
       "on": {
-        "hash": "afb32a0701f748742b5b736129c8b11b49a56ecbf6000d381348d4e076ff41b2",
-        "n": 43,
+        "hash": "bd39498d0da95a108c7e0ec7bbbc478301798ff9a6b5d0a61880aed7dc56fec3",
+        "n": 44,
         "texts": [
           "Account",
           "Before you make an account: are you 13 o",
@@ -11496,6 +11503,7 @@
           "The leaderboards, friends and duels.",
           "Yes, I am 13 or older",
           "You",
+          "Your public page, with your codename and",
           "Your runs, bests and settings on every d"
         ]
       }
@@ -12507,7 +12515,7 @@
     "sha": "e53b8279563ac1fec61662256ba03a0ad9a8b17f10d00963fd6e47e1314eb2d4",
     "fp": {
       "off": {
-        "hash": "a810ccbb2458e72bfd3c32612753390b02f71bf1a3172ef8e28169d33fcf5bcd",
+        "hash": "20df1039f219ff73587971eddbd3006e0e2ec20e7b274e9e54c8527fb1593ada",
         "n": 85,
         "texts": [
           "2.5 hr",
@@ -12649,8 +12657,8 @@
     "sha": "af50961c4892543811f5d5a74fe9fb79de3a2a02c426e758e7b52d5fbcd3a201",
     "fp": {
       "off": {
-        "hash": "fdc0dd1b33d47071782a1a145d1b92f55f88e2e6673f244f71215e4e045b3875",
-        "n": 610,
+        "hash": "b33c152cb32ffe6847bacb7bbd73816cb0fcb345cc5e003f23ff97bdefb01784",
+        "n": 611,
         "texts": [
           "120",
           "15",
@@ -12707,8 +12715,8 @@
         ]
       },
       "on": {
-        "hash": "fdc0dd1b33d47071782a1a145d1b92f55f88e2e6673f244f71215e4e045b3875",
-        "n": 610,
+        "hash": "b33c152cb32ffe6847bacb7bbd73816cb0fcb345cc5e003f23ff97bdefb01784",
+        "n": 611,
         "texts": [
           "120",
           "15",
@@ -12774,8 +12782,8 @@
     "sha": "879305ae8496df071f90f4bb5767855673a09b39c01675efcbc063d9a3750877",
     "fp": {
       "off": {
-        "hash": "a8c874dbd1253be2efcd110164533ba8b822a655e7161851dcebc001a0a6e0a2",
-        "n": 610,
+        "hash": "663f5cb7d50c2997cce884b8e704882a207e849d5414b5ed814851ead12a67c1",
+        "n": 611,
         "texts": [
           "120",
           "15",
@@ -12832,8 +12840,8 @@
         ]
       },
       "on": {
-        "hash": "a8c874dbd1253be2efcd110164533ba8b822a655e7161851dcebc001a0a6e0a2",
-        "n": 610,
+        "hash": "663f5cb7d50c2997cce884b8e704882a207e849d5414b5ed814851ead12a67c1",
+        "n": 611,
         "texts": [
           "120",
           "15",
@@ -13063,8 +13071,8 @@
     "sha": "7559eb3ac247a2e488e7acafb7ad0215d4fd92cba294b5e9976b7e21d2ee2dff",
     "fp": {
       "off": {
-        "hash": "83994c636fa380dc582e5b1ab001e1b8777670a70a643a15615d279b40ce3f3b",
-        "n": 639,
+        "hash": "74719f130b33bdc9c7f882d8f815da5c0503696b0fb3755754a3f85ee3c373e9",
+        "n": 641,
         "texts": [
           "120",
           "15",
@@ -13082,6 +13090,7 @@
           "Save results",
           "Seconds",
           "Tags",
+          "Tap to type",
           "Tape",
           "Test",
           "Time",
@@ -13117,8 +13126,8 @@
         ]
       },
       "on": {
-        "hash": "83994c636fa380dc582e5b1ab001e1b8777670a70a643a15615d279b40ce3f3b",
-        "n": 639,
+        "hash": "74719f130b33bdc9c7f882d8f815da5c0503696b0fb3755754a3f85ee3c373e9",
+        "n": 641,
         "texts": [
           "120",
           "15",
@@ -13136,6 +13145,7 @@
           "Save results",
           "Seconds",
           "Tags",
+          "Tap to type",
           "Tape",
           "Test",
           "Time",
@@ -13180,8 +13190,8 @@
     "sha": "8ebf411967c122b43c67cba5cb13878a3f13d6538127698bd3e6aff40cf3d770",
     "fp": {
       "off": {
-        "hash": "fda68fec2740d41792c439cd2f25aa9e5998862bf73367e26c933c3553762c85",
-        "n": 639,
+        "hash": "3e5309623ff88489e6c2c3fcf1288a113d70172ec632f8e31003645c55b33790",
+        "n": 641,
         "texts": [
           "120",
           "15",
@@ -13199,6 +13209,7 @@
           "Save results",
           "Seconds",
           "Tags",
+          "Tap to type",
           "Tape",
           "Test",
           "Time",
@@ -13234,8 +13245,8 @@
         ]
       },
       "on": {
-        "hash": "fda68fec2740d41792c439cd2f25aa9e5998862bf73367e26c933c3553762c85",
-        "n": 639,
+        "hash": "3e5309623ff88489e6c2c3fcf1288a113d70172ec632f8e31003645c55b33790",
+        "n": 641,
         "texts": [
           "120",
           "15",
@@ -13253,6 +13264,7 @@
           "Save results",
           "Seconds",
           "Tags",
+          "Tap to type",
           "Tape",
           "Test",
           "Time",
@@ -13297,8 +13309,8 @@
     "sha": "9c8d44dedef1ab0a4551a031066dbe98c6e26fadee920a4c6ddbe396d325a77d",
     "fp": {
       "off": {
-        "hash": "472c973beb6b011cd1b72b05ad484128523c2bf0f5eb92362c48a5de46c82d21",
-        "n": 633,
+        "hash": "0cefabdb2f643f7c62989739add6a1cb4433a904a8cd1140a4465237a2baa9b1",
+        "n": 634,
         "texts": [
           "/",
           "1/7",
@@ -13360,8 +13372,8 @@
         ]
       },
       "on": {
-        "hash": "6de4e5e70f88a35a58589556e71ee91f0a207a27a978b5bced3101cc3b349880",
-        "n": 633,
+        "hash": "07b981781f3ae9908391f4a00a01249f7908b8d35f04a97b8929d83670c4b1d5",
+        "n": 634,
         "texts": [
           "/",
           "1/8",
@@ -13437,8 +13449,8 @@
     "sha": "1ed91dda0f68e0c48e21c51794cc01dfed68f6294defd62d924c4c47b9386be8",
     "fp": {
       "off": {
-        "hash": "0bfff2ab4baa4fa02edbed440396a10b9240973beecaaad233cffe00b7bf4cc5",
-        "n": 633,
+        "hash": "09ab6093625e988a15520d50bf03f7688c6deea445c77efc1e44d4718ae91391",
+        "n": 634,
         "texts": [
           "/",
           "1/7",
@@ -13500,8 +13512,8 @@
         ]
       },
       "on": {
-        "hash": "336751992c83437a8d3c5a7cece11fbbc20098c65be7c69e3aaabaa7368f7318",
-        "n": 633,
+        "hash": "46b77e9d62ade9536cdd89ad021d430995285b2395a738c8d5bde6b7cbe2e2db",
+        "n": 634,
         "texts": [
           "/",
           "1/8",
@@ -13573,12 +13585,12 @@
     "file": "tour-phone-dark.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 41254,
-    "sha": "c17d5601cf2b8bb04afa436892daf7342f43042af3d7ea972302816417aa440f",
+    "bytes": 42272,
+    "sha": "f6f3820a4d6b3e8173bc044c292be8e3e4b4e4e64f9f43874147522a10fb3237",
     "fp": {
       "off": {
-        "hash": "3968615217afe7a6c2840ba4b546117ee21dc86ba3922af2cef164191810de9b",
-        "n": 627,
+        "hash": "33cfa59bc9c7b390c81f7e6001602af158bd7558c4766c13a219a6a0d239ad3a",
+        "n": 629,
         "texts": [
           "1/7",
           "Back",
@@ -13591,6 +13603,7 @@
           "Play",
           "Practice",
           "Step 1 of 7",
+          "Tap to type",
           "The typing test",
           "This is the test. Tap the words to open ",
           "Time · 30 s",
@@ -13623,8 +13636,8 @@
         ]
       },
       "on": {
-        "hash": "1300c3d12c8196cd9ec741f0596bb23b28d7f88b844c1ca68530cd158b9d1884",
-        "n": 631,
+        "hash": "8bf47f2a3635ac0f47c3a83edce448c28f3d6bc8138ca41d23c3cc0ddab28170",
+        "n": 633,
         "texts": [
           "1/8",
           "Back",
@@ -13637,6 +13650,7 @@
           "Next",
           "Practice",
           "Step 1 of 8",
+          "Tap to type",
           "The typing test",
           "This is the test. Tap the words to open ",
           "Time · 30 s",
@@ -13672,19 +13686,19 @@
     "onFile": "tour-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 41792,
-    "onSha": "b984aefab5f16a95fed4e2ccf6e07af3cd7110857e3b9e839d9a75aaeba4c735"
+    "onBytes": 42762,
+    "onSha": "b6666fde433f5efc82b53e27a9cfb5ede56d51c59e3d95c7fac491b1b55c0e72"
   },
   "tour-phone-light": {
     "file": "tour-phone-light.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 43012,
-    "sha": "0b3053bdf832d63b815820f824fc141a97e6cdb7b11239959cd64d9695a681b6",
+    "bytes": 44024,
+    "sha": "96aad63fa41fe39a4991d97a39c452ff423d07b6491cfb4a2bd7e013c7a6dff0",
     "fp": {
       "off": {
-        "hash": "2801fdab7d8ab371acdf749f7ef7e0f050bd9cd494c6164c7be088d23c3d2977",
-        "n": 627,
+        "hash": "7d36a77e16899c0d3bff97d2024051a65ff7b962ef2af9ca5462e2885a2f82a6",
+        "n": 629,
         "texts": [
           "1/7",
           "Back",
@@ -13697,6 +13711,7 @@
           "Play",
           "Practice",
           "Step 1 of 7",
+          "Tap to type",
           "The typing test",
           "This is the test. Tap the words to open ",
           "Time · 30 s",
@@ -13729,8 +13744,8 @@
         ]
       },
       "on": {
-        "hash": "7d810bb8fb36001ecba49b76d56cc618570fae12808666031bcce684b0b2abfa",
-        "n": 631,
+        "hash": "5daad25455a32957e0dd4ffd65ab3b88073019f7c87120df9edffe471b0a5e9d",
+        "n": 633,
         "texts": [
           "1/8",
           "Back",
@@ -13743,6 +13758,7 @@
           "Next",
           "Practice",
           "Step 1 of 8",
+          "Tap to type",
           "The typing test",
           "This is the test. Tap the words to open ",
           "Time · 30 s",
@@ -13778,8 +13794,8 @@
     "onFile": "tour-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 43406,
-    "onSha": "244d3fb4d0c18630eeb42050f88511b7cb054dfc8acf75225f56d0d290842692"
+    "onBytes": 44472,
+    "onSha": "fd98372258944348820f9c695c1e4e03ae3f244ce76d4b6f29ef23304560c312"
   },
   "training-computer-dark": {
     "file": "training-computer-dark.webp",
