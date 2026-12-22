@@ -245,7 +245,7 @@ if (process.env.BASE_URL) {
     });
     chk(opened && back === "en-1k" && panelShut, `at ${width}: Find a list opens the search alone, with no other sheet open, and the menu stays on the list in use`, JSON.stringify({ opened, back, panelShut }));
     await page.fill("#tt-find-input", "eagle");
-    await page.waitForFunction(() => /list/.test(document.getElementById("tt-find-note").textContent), null, { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => /^(\d+|The first 40) lists?$/.test(document.getElementById("tt-find-note").textContent), null, { timeout: 5000 }).catch(() => {});
     const top = await page.$eval("#tt-find-rows button", (b) => ({ id: b.dataset.id, h: b.getBoundingClientRect().height, text: b.textContent })).catch(() => ({}));
     chk(top.id === "en-birds-of-prey" && top.h >= 44, `at ${width}: "eagle" puts Birds of prey first, on a row at least 44 px tall`, JSON.stringify(top));
     await page.click("#tt-find-rows button");
