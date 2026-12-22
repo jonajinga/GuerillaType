@@ -962,7 +962,7 @@
             }
           } catch (e2) {}
           /* Finger colors (f) bring a legend strip above the keys. */
-          if (saved.f) d.documentElement.setAttribute("data-finger-colors", "true");
+          if (saved.f || (!saved.k && !saved.nf)) d.documentElement.setAttribute("data-finger-colors", "true");
           /* The box it was last drawn in, for its layout (kv, kl). */
           var ksvg = d.getElementById("tt-live-keyboard-svg");
           if (ksvg && typeof saved.kv === "string" && /^[0-9. ]{7,40}$/.test(saved.kv)) {

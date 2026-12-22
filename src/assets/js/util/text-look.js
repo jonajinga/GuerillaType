@@ -51,7 +51,7 @@ export function lookTokens(prefs) {
 /* What the first paint needs to draw the page as the page's script
    will (the inline script in typing-shell.njk reads these from
    tt:first-test): v, the tokens; a, every line of a word test shown;
-   z, the on-screen keyboard's size when it is on and smaller than its
+   z, the on-screen keyboard's size when it is smaller than its
    full width, so its room is right from the first paint; f, its
    finger colors and their legend over it; r, the
    readouts above the text (readoutTokens), which decide how many lines
@@ -67,9 +67,12 @@ export function firstPaintLook(prefs, extra) {
   if (v) out.v = v;
   if (p.showAllLines === true) out.a = 1;
   const z = Number(p.keyboardSize);
-  if (p.showVirtualKeyboard && Number.isFinite(z) && z >= 0.5 && z < 1) out.z = Math.round(z * 100) / 100;
+  if (Number.isFinite(z) && z >= 0.5 && z < 1) out.z = Math.round(z * 100) / 100;
   /* f: finger colors, whose legend strip sits above the keyboard. */
   if (p.showVirtualKeyboard && p.keyboardFingerColors) out.f = 1;
+  /* nf: no finger colors, for the keyboard a lesson shows with the hands
+     (viz/hand-guide.js, lessonKeyboardWanted), which has them otherwise. */
+  if (!p.showVirtualKeyboard && p.keyboardFingerColors === false) out.nf = 1;
   const r = readoutTokens(p, extra);
   if (r) out.r = r;
   if (p.hideUI === true) out.h = 1;
