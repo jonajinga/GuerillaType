@@ -36,6 +36,7 @@ const DEFAULT_PREFERENCES = {
   // A profile made before this keeps the value it has stored.
   showVirtualKeyboard: false, keyboardFingerColors: true,
   haptics: false,       // a buzz on a mistake, where the phone supports it (decision 38)
+  gameLength: {},       // "90" or "endless", by game, where a game has both (games/shell.js); empty until chosen
   gamePace: {},         // the pace chosen in each game's mode, by the mode's key; empty, near your own speed (games/pace.js)
   gameSounds: true, gameSoundVolume: 0.3,   // the games' own sounds, on at a low volume (games/sounds.js; the owner, December 22, 2026)
   soundRelease: true,   // with the key sound Your keyboard: the quieter sound as a key comes up (release K4)
@@ -1152,7 +1153,7 @@ const KEEP_ON_RESET = {
      leaves it as it is, and the settings file leaves it out. So with
      what it wears from the Supply Depot and the kits saved (social/
      my-outfit.js), which name items the profile owns. */
-  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits", "quarters", "keyboard",
+  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits", "showWorn", "quarters", "keyboard",
     /* Your own tags (release 517) are words you wrote, not a setting:
        Reset keeps them. The tags on now and Save results go back to none
        and on, as settings do. */
@@ -1192,7 +1193,7 @@ export function resetSettings() {
    (own-picture.js): with it chosen, the file names no picture and says
    why in its `note`. */
 export const SETTINGS_FILE_KIND = "guerillatype-settings";
-const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "resultSections", "picture", "outfit", "kits", "keyboard", "settingPresets"];
+const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "resultSections", "picture", "outfit", "kits", "showWorn", "keyboard", "settingPresets"];
 /* A preset (setting-presets.js, release 518) holds what the file holds,
    less three things that are not how the site looks, sounds or tests:
    your own tags, the tags on now, and whether results are saved. A

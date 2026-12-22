@@ -17,6 +17,56 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 660: the Games page, one link for each game (2026-12-22)
+
+The owner's choice of December 22, 2026, of two drawings.
+
+- /games/: each tile is one link with the game's picture, name and best. The modes are the tabs of the game's own first screen, where they always stood. With a link for every mode, ten games made 48 controls on a computer's first screen; now there are 19, and 60 words at 390 px where there were 101.
+- The search has an entry for each mode after a game's first ("Ciphers, Sprint"), since only this page linked to them. The site map lists the games, as before.
+- Everything in Compete names Games once and no game, so it does not grow with every game. Its Find field still answers to each game's name.
+- Signed in, your place on a game's boards is words on the tile, not a link of its own.
+- The ceilings of both pages are lowered to what they now measure.
+
+## Release 659: Punctuation Storm, a fair first minute (2026-12-22)
+
+- plans/games.md, G6. The storm asked a 40 wpm typist for 5.4 keys a second from its first second, and they were out in 16 to 19. Its rules are now games/storm-rules.js: one short fragment at a time for 20 seconds, its hardest key shown beside it with the hand that reaches it, then more and faster by the round's pace.
+- What a fragment costs counts the moment to read it as well as its keys, since that does not shrink with speed. The spare time in a fall is an amount, not a multiple, since a typist who falls behind falls behind by the same seconds at any speed.
+- A storm ends after 90 seconds, and whoever still has a shield has won. Until now it could only be lost, so a pace had nothing to offer next. These rounds have keys and boards of their own (storm-mixed-90, storm-prose-90, storm-code-90). Points are worth the pace, and the board takes its bound times the pace's weight.
+- Endless, the other choice in Length under the tabs, is the storm as it was, curve and all (makeEndless). It keeps the old keys and boards (storm, storm-prose, storm-code), so every best kept until now is an endless best and is compared with nothing else. No best was changed or moved. The page remembers the length last chosen (preferences.gameLength), and opens on Endless for a person whose only bests here are endless.
+- Numbers is a fourth mode (storm-numbers), of 90 seconds only. Every storm now asks for a round in each of the four modes, in either length; whoever has earned it keeps it.
+- No ligatures on any game's stage or line, in the drills' lists of keys, or on the keyboard page's typing line (the typing test and every drill had none already): the typing font drew <= as one sign and -> as an arrow, so the storm asked for keys it did not show.
+- The balance gate, first written for Boss Battle, plays the storm at four paces in every mode: a typist 15 percent under the pace mostly loses, one at it wins between a third and nine in ten, one 15 percent over mostly wins. The typist is a script; no person has played it yet.
+
+## Release 658: links between modes change in place (2026-12-22)
+
+- On /practice/, a link to a plain test (time, words, quote, dialogue, dictionary, zen) starts it with no page load (practice-boot.js, goInPlace). The address is the link's own, one more entry in the history (history.state.ttTest), and Back and Forward start the test of the entry they reach (onEntry). Measured before it was built, from the press to the new text: 183 ms to 25 for words on a computer, 1,036 to 149 on a slow phone, on a local server.
+- A page is loaded as ever for a lesson, a book, a race, a shared setup, a name in the address the page does not know, a link pressed during a run, and on a page of an older build (window.__gtOldBuild, pwa.js), so an entry reached after a deploy brings the new build. The home page's links load a page too.
+- Back during a run goes back at once. The run is set aside in memory for its entry, its words and its keys with their times, and Forward types them into a new engine and pauses it. The browser's kept copy of a page did this before, when it kept one. Nothing is counted, heard or learned twice. A run left this way counts as one left with its page, not as a restart.
+- Page views: a link in place sends one by hand (Analytics.testInPlace), so the count means what it meant. The tracker's own code could not be read from where this was built. The call rests on a description of it, that it drops the query and sends an address only when what is left has changed, and mode-switch checks it against a stand-in written to that description. Compare the live counts after it ships. Back and Forward send none.
+- The test's name is said once to a screen reader (#tt-test-said), as a page load reads its title.
+- mode-switch: part G holds all of this in both builds.
+
+## Release 657: your picture, the same everywhere (2026-12-22)
+
+- One source says what a person's picture wears, social/worn.js: your own from this browser, anyone else's from the account service. fillDisc asks it whenever a page passes no list, so every list, board, race, duel, replay cursor and page that drew a person draws them dressed. The You button draws from the same list.
+- A picture under 96 px left off hats, glasses, neck and back gear. It draws everything now (outfit-core.js); a small picture that wears nothing past the circle is byte for byte as it was. A disc too small for a flagpole beside it flies the flag inside the picture. A list keeps its column: a small picture's gear leans into the space around it, and takes no room.
+- In the header, the tab bar and the heading of Stats the dressed picture sits in the middle of its place, in a box just larger than the disc, so gear stays clear of the word or the line under it. The depot gate measures it.
+- Your own discs follow a change of outfit, in every open tab. The script that draws the You button before the first paint reads the kept drawing's masks and flag, which it refused before, so a framed picture no longer shows the default one first.
+- Migration 0119 adds users.worn. PUT /me/worn takes ids of the Shop's list; every answer that carries a person's picture carries `worn` beside it, for what trade_holdings shows the account holds (social/worn.ts, wornShown); an earned frame cannot be checked there, so others never see it. A live race sends it and the flag in a message of its own, look, before the room or the arrival, since a page drops a message with a field it does not know and one left open across the release must keep its race.
+- Show what I wear, in Your items, starts on (preferences.showWorn). The privacy page and the guide say what is sent, to whom, and how to stop it.
+- Weight: only the drawings worn are loaded, and the header keeps its finished drawing, so it loads none on most pages. A long list measures its discs together and draws four at a time (person.js): fifty dressed pictures on a phone slowed four times hold the page 173 ms at the longest, and scroll at 60 frames a second.
+- The share card draws the picture dressed, but for a country flag, which is a file of its own. Link previews show no person's picture, and did not before.
+
+## Release 656: gear and coins reach the account by themselves (2026-12-22)
+
+- A signed-in browser hands its count to the account service about three seconds after a clean sync (src/assets/js/social/hand-over.js, mayStart), once, from an account's only profile. The owner approved it, achievements included, on December 22, 2026. The calls 612a made before publishing a page or sending a flag are gone: this one trigger covers them.
+- One switch, HANDS_OVER_EARLY in social/hand-over-switch.js, turns on the late addition below as well; SENDS_LATE is gone.
+- Set HANDS_OVER_SINCE there to the day it goes live. RECORD_NEEDED (workers/api/src/social/holds.ts) stays off until four weeks after.
+- Order: migration 0116, the Worker, then the site.
+- POST /trade/add: a profile that joined an account after its purse had started adds its own count, once (trade_additions, migration 0116, additive, also made on first use). It is checked and paced as the first count is; a credit the account has pays nothing again, and an item it holds is neither charged nor added. Sales back in it are not charged, since the first count may have charged them already. The browser reads its session again before each is sent, and one that is refused does not hold back the others.
+- The browser's side is social/late-addition.js, under the hand-over's switch.
+- sync/engine.js says when a profile is folded into another (gt:profile-joined), before its copy is deleted.
+
 ## Release 655: the site and the account service read runs of both rules (2026-12-22)
 
 - The owner's decision: a slip spoils only its own word (plans/slips.md). This release changes nothing a visitor sees and no figure of any run. It teaches every reader of a keystroke log the rule that comes next, so that a run typed by it can be shared, replayed and judged the day it is switched on. `LINES_UP` in engine/word-line.js is the switch, and is off.
@@ -104,7 +154,6 @@ G9 of plans/games.md.
 - A rival's mark stops just short of the flag until the room says they finished. After your last key the track stands above the list and the others keep moving until the result.
 - Race track, in While you type, Around the text, Advanced: Lanes, Strip or Off. Only in the build with accounts, as races are.
 - While you wait, the list gives your place among those who have finished, and none to a racer still typing. It had put you first until the result came.
-
 ## Release 647: fifty long facts on the Earth (2026-12-22)
 
 - The batch earth-1, signed off by the owner on December 22, 2026 (notes/long-facts/earth-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/earth-1.js behind a board of its own, fact-earth-1. No migration.
@@ -139,7 +188,6 @@ G9 of plans/games.md.
 - A seat keeps its mark while it is there, whoever comes or goes.
 
 ## Release 642: Pace, and the end card's line and strip (2026-12-22)
-## Release (to be numbered): Pace, and the end card's line and strip (2026-12-22)
 
 - plans/games.md, G4, under the owner's rule 5 of December 22, 2026: "A game that has a pace shows it as one stepper on the start screen; the page's ceiling of first-screen controls rises by one for it." games/pace.js says at its top how a game uses it. A mode asks for it with `pace: true` in src/_data/games.js; none does yet, so no ceiling rises here.
 - The pace chosen is preferences.gamePace, by the mode's key; the first is the middle of the last ten runs, or 40. A win keeps gameStats.byMode[key].topPace, which merges by the higher value, and the end card offers the next pace beside Play again.
@@ -194,6 +242,7 @@ The number is a placeholder until the release is joined.
 - 46 were not renewed: the source edition says that a renewal was looked for and not found, or the renewal records from 1958 to 1978, as Project Gutenberg transcribed them, hold none under the title. 3 are older works with a later printing's year. For 12, Project Gutenberg gives its edition as in the public domain in the United States, without the reason.
 - check-later-books fails when a later work has no basis, and when the 12 grow in number. The importer carries the basis over. The index sent to browsers leaves it out, so no page is heavier.
 - LICENSES.md, docs/your-own-copy.md, docs/data.md and the license page say this in place of "by its date".
+
 ## Release 635: the coins on the results card match the Shop's (2026-12-22)
 
 - The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".
@@ -414,6 +463,7 @@ The rest of phase 2 of plans/word-lists.md.
 - The privacy page and the guide's short version are corrected on Share with friends, the font service, and what is kept.
 - A race room's idle check is set at least a second ahead, so its alarm cannot ring over and over (release 600). It showed only in the tests, whose clock stands still.
 - service-limits.test.ts, push.test.ts and live.test.ts cover each of these.
+
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.

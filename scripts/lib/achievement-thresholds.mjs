@@ -432,11 +432,11 @@ gtot("boss-rounds-25", "25 rounds of Boss Battle", GAME_KEYS.boss, "rounds", 25)
 gmax("game-storm-30", "30 fragments in one round of Punctuation Storm", GAME_KEYS.storm, "bestCount", 30, ["stars-classic"]);
 gmax("storm-15", "15 fragments in one round of Punctuation Storm", GAME_KEYS.storm, "bestCount", 15, ["stars-classic"]);
 gmax("storm-60", "60 fragments in one round of Punctuation Storm", GAME_KEYS.storm, "bestCount", 60, ["stars-classic"]);
-gmax("storm-prose-30", "30 fragments in one Prose round", ["storm-prose"], "bestCount", 30, ["storm"]);
-gmax("storm-code-30", "30 fragments in one Code round", ["storm-code"], "bestCount", 30, ["storm"]);
+gmax("storm-prose-30", "30 fragments in one Prose round", ["storm-prose", "storm-prose-90"], "bestCount", 30, ["storm"]);
+gmax("storm-code-30", "30 fragments in one Code round", ["storm-code", "storm-code-90"], "bestCount", 30, ["storm"]);
 gmax("storm-combo-25", "a combo of 25 in Punctuation Storm", GAME_KEYS.storm, "bestStreak", 25, ["stars-classic"]);
 gtot("storm-total-500", "500 fragments in all in Punctuation Storm", GAME_KEYS.storm, "totalCaught", 500);
-gall("storm-all-modes", "a round in each mode of Punctuation Storm", GAME_KEYS.storm);
+gall("storm-all-modes", "a round in each mode of Punctuation Storm, in either length", ["storm-numbers", "storm-mixed-90", "storm-prose", "storm-code-90"]);
 gmax("stars-20", "20 asteroids in one round of Star Shooter", GAME_KEYS.stars, "bestCount", 20, notStars);
 gmax("game-stars-40", "40 asteroids in one round of Star Shooter", GAME_KEYS.stars, "bestCount", 40, notStars);
 gmax("stars-80", "80 asteroids in one round of Star Shooter", GAME_KEYS.stars, "bestCount", 80, notStars);

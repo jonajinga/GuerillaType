@@ -95,7 +95,7 @@ import { keyboardLook, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
-import { prefsMask, prefsFromMask } from "../share/codec.js";
+import { prefsMask, prefsFromMask, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
 import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun, ASSISTS } from "../engine/test-rules.js";
 import { leftIn } from "../stats/accuracy-view.js";
 import { slowScore } from "../engine/slow-words.js";
@@ -3907,7 +3907,7 @@ function startEngine(target) {
   runKeyStats = {};
   runPresses = [];
   const onCharShared = (prev, ch, ok, ms, prev2) => {
-    model.record(prev, ch, ok, ms, prev2);
+    if (!retyping) model.record(prev, ch, ok, ms, prev2);
     if (typeof ch === "string" && ch.length === 1 && runPresses.length < 20000) runPresses.push({ prev: typeof prev === "string" && prev.length === 1 ? prev : null, ch, ok: !!ok, ms });
     if (typeof ch === "string" && ch.length === 1) {
       const e = runKeyStats[ch] || (runKeyStats[ch] = { n: 0, missed: 0, timed: 0, sumMs: 0 });
@@ -3922,7 +3922,7 @@ function startEngine(target) {
     // Per-keystroke audio feedback. setSoundPrefs is called once
     // at boot from the user's settings so playKey/playMistake know
     // which theme + volume to use.
-    if (ok) playKey(ch); else playMistake();
+    if (retyping) { /* heard already */ } else if (ok) playKey(ch); else playMistake();
     // After advancement (engine.cursor moved), the next expected char
     // is at engine.targetArr[engine.cursor]. Defer to next tick so the
     // engine has finished updating the cursor.
@@ -4144,7 +4144,7 @@ function startEngine(target) {
     },
     onFinish: handleFinish,
     onRunning: markRunning,
-    onBegin: () => { if (document.documentElement.hasAttribute("data-tap-hint")) { document.documentElement.removeAttribute("data-tap-hint"); try { localStorage.setItem("tt:tapped", "1"); } catch {} } runProfileId = getActiveId(); if (savingOn()) noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; beginKeyboardVeil(); },
+    onBegin: () => { if (document.documentElement.hasAttribute("data-tap-hint")) { document.documentElement.removeAttribute("data-tap-hint"); try { localStorage.setItem("tt:tapped", "1"); } catch {} } runProfileId = getActiveId(); if (retyping) { beginKeyboardVeil(); return; } if (savingOn()) noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; beginKeyboardVeil(); },
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
@@ -10475,15 +10475,16 @@ let textFacts = null;
 /* A run that has begun and is not over, put back at the top or left for
    another test: a restart, for Stats' totals (the Stats page says what
    counts), and its place in a long text kept. */
-function leaveRun() {
-  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { if (savingOn()) noteRun("restarts"); meterLeave("restart"); }
+function leaveRun(gone = false) {
+  /* `gone`: left by a link or by Back, as when the page itself is left. */
+  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { if (gone) meterLeave("time"); else { if (savingOn()) noteRun("restarts"); meterLeave("restart"); } }
   /* A new run puts the text back where Read had it (below). */
   closeRead({ focus: false });
   saveSpotOfRun();
 }
-function setTextAside() {
+function setTextAside(gone = false) {
   bootTurn++;   // whatever was still on its way is overtaken
-  leaveRun();
+  leaveRun(gone);
   if (engine) engine.destroy();
   state._lastTarget = null;
   stage.dataset.state = "idle";
@@ -10560,8 +10561,165 @@ window.addEventListener("click", (e) => {
   if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
   if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
-  if (a.origin === location.origin && a.pathname === "/practice/" && !a.hash) holdForLeaving();
+  if (a.origin !== location.origin || a.pathname !== "/practice/" || a.hash) return;
+  if (goInPlace(a)) { e.preventDefault(); return; }
+  holdForLeaving();
 });
+
+/* ── From one mode to another with no page load ─────────────────────
+   A link on the typing page to another plain test (a menu's, a pin's)
+   starts it here: the address and the history are the ones a page load
+   would leave, and Back and Forward start the test of the entry they
+   reach. Anything this page cannot start exactly as a fresh page would
+   loads a page as ever: a lesson, a book, a race, a shared link, a name
+   in the address it does not know, a page of an older build, or a link
+   pressed while a run is going.
+
+   Each entry carries its place in the row, history.state.ttTest. An
+   entry without one is a sheet's or a dialog's over the test, which
+   see to themselves. */
+const IN_PLACE_MODES = new Set(["time", "words", "quote", "dialogue", "dictionary", "zen"]);
+const PLAIN_ADDRESS = new Set(["mode", "duration", "words", "quote", "dialogue", "dictionary", "lang", "punctuation", "numbers"]);
+/* The plain test an address names, read as the page reads its own at
+   load, or null. */
+function testOfAddress(search) {
+  const q = new URLSearchParams(search);
+  const mode = q.get("mode");
+  if (!IN_PLACE_MODES.has(mode) || [...q.keys()].some((k) => !PLAIN_ADDRESS.has(k))) return null;
+  const one = (k, ok, dflt) => { const v = q.get(k); return v == null ? dflt : ok(v) ? v : null; };
+  const count = (v) => /^[1-9]\d{0,8}$/.test(v);
+  const flag = (v) => v === "0" || v === "1";
+  const list = document.getElementById("tt-wordlist");
+  const t = {
+    mode,
+    duration: Number(one("duration", count, "30")),
+    words: Number(one("words", count, "25")),
+    quote: one("quote", (v) => /^(short|medium|long|very-long|any|daily|random)$/.test(v), "medium"),
+    dialogue: one("dialogue", (v) => DIALOGUE_CHOICES.includes(v), "medium"),
+    dictionary: one("dictionary", (v) => v === "today" || DICTIONARY_CHOICES.includes(v), "medium"),
+    lang: one("lang", (v) => !isOwnList(v) && !!list && [...list.options].some((o) => o.value === v), ""),
+    punctuation: one("punctuation", flag, ""),
+    numbers: one("numbers", flag, ""),
+  };
+  return Object.values(t).some((v) => v === null || v === 0) ? null : t;
+}
+/* Is this page showing a test that another can follow in place? */
+function canGoInPlace() {
+  if (location.pathname !== "/practice/" || window.__gtOldBuild || ranked || rankedParam || document.querySelector("dialog[open]")) return false;
+  if (seqTest() || quizTest() || puzzleBarTest()) return true;
+  return plainTest() && [...params.keys()].every((k) => k === "mods" || PLAIN_ADDRESS.has(k));
+}
+const runGoing = () => !!(engine && engine.running && !engine.finished && !engine._destroyed && stage.dataset.state === "running");
+let shownEntry = Number.isInteger((history.state || {}).ttTest) ? history.state.ttTest : 0;
+function goInPlace(a) {
+  if (runGoing() || !canGoInPlace()) return false;
+  const t = testOfAddress(a.search);
+  if (!t) return false;
+  try {
+    history.replaceState({ ...(history.state || {}), ttTest: shownEntry }, "");
+    history.pushState({ ttTest: shownEntry + 1 }, "", a.pathname + a.search);
+  } catch { return false; }
+  /* The entries ahead are gone, and the runs left on them. */
+  for (const k of leftRuns.keys()) if (k > shownEntry) leftRuns.delete(k);
+  shownEntry++;
+  Analytics.testInPlace();
+  startInPlace(t);
+  return true;
+}
+async function startInPlace(t, left = null) {
+  flushStarted();
+  setTextAside(true);
+  activeChallenge = null;
+  challengeId = null;
+  for (const k of ["lessonId", "_reviewAfter", "drillId", "bookSlug", "customId", "_repeatTarget", "_oneShotText"]) state[k] = null;
+  state.quoteTag = "";
+  tapeFromUrl = false;
+  for (const k of ["mode", "duration", "words", "quote", "dialogue", "dictionary"]) state[k] = t[k];
+  state.language = t.lang || ((getActive() || profile).settings || {}).language || "en-1k";
+  urlExtras.punctuation = t.punctuation === "" ? null : t.punctuation === "1";
+  urlExtras.numbers = t.numbers === "" ? null : t.numbers === "1";
+  urlMods = null;
+  [...params.keys()].forEach((k) => params.delete(k));
+  new URLSearchParams(location.search).forEach((v, k) => params.set(k, v));
+  document.body.classList.toggle("is-corpus-mode", CORPUS_MODES.has(state.mode));
+  resultsEl.hidden = true;
+  syncTestLink({ choice: true });
+  window.dispatchEvent(new Event("gt:test-in-place"));
+  window.scrollTo(0, 0);
+  if (left) { Object.assign(state, left.facts); state._repeatTarget = left.target; }
+  if (!await boot()) return;
+  if (left && !typeAgain(left)) { state._repeatTarget = left.target; await boot(); }
+  sayTest();
+}
+/* A page load is read out by its title; in place, the test's name is said
+   once, when its text is here. */
+function sayTest() {
+  let p = document.getElementById("tt-test-said");
+  if (!p) {
+    p = document.createElement("p");
+    p.id = "tt-test-said";
+    p.className = "visually-hidden";
+    p.setAttribute("role", "status");
+    stage.before(p);
+  }
+  p.textContent = "";
+  const turn = bootTurn;
+  setTimeout(() => { if (turn === bootTurn) p.textContent = `${testLabel()}.`; }, 100);
+}
+/* Back and Forward. Back goes at once, a run going or not, as a mode
+   chosen in the bar does. A page left for Back was kept by the browser
+   with its run, and Forward brought it back paused, so a run left here is
+   set aside for its entry: its words, and its keys with their times, which
+   are typed again into a new engine when Forward comes to it. Only in
+   memory, and only for as long as the entry can be reached. */
+const leftRuns = new Map();
+let retyping = false;   // the keys being typed were typed, and counted, before
+function setRunAside() {
+  if (!runGoing()) return;
+  /* `params` is still the test left: the address bar is on the next one
+     already when Back is heard. */
+  if (!engine._pauseAt) engine.pauseTimer("panel");
+  const facts = Object.fromEntries([...TEXT_HIST_META, ...TEXT_FACTS, "_isRepeat"].map((k) => [k, state[k]]));
+  leftRuns.set(shownEntry, { address: params.toString(), target: engine.target, log: engine.keylog.slice(), ms: engine._pauseAt - engine.startTs, cursor: engine.cursor, keys: engine.totalKeystrokes, facts, meter: meterOf(engine) });
+}
+function typeAgain(left) {
+  const e = engine, realNow = e.now, from = performance.now() - left.ms;
+  let at = from;
+  retyping = true;
+  try {
+    for (const [op, dt] of left.log) {
+      at += dt;
+      const now = at;
+      e.now = () => now;
+      if (op === MARK_BACKSPACE || op === MARK_WORD_BACKSPACE) e.onBackspace(op === MARK_WORD_BACKSPACE);
+      else if (typeof op === "string" && op >= " ") e.onChar(op, now);   // the other marks are pauses
+    }
+  } finally { e.now = realNow; retyping = false; }
+  /* Not the same run (a rule changed since): a fresh one of the same words. */
+  if (e.finished || e.cursor !== left.cursor || e.totalKeystrokes !== left.keys) return false;
+  meters.set(e, left.meter);
+  e._userPaused = true;
+  e.pauseTimer("panel");
+  paintPauseButton(e);
+  return true;
+}
+function onEntry() {
+  const at = (history.state || {}).ttTest;
+  if (!Number.isInteger(at) || at === shownEntry) return;
+  setRunAside();
+  shownEntry = at;
+  const t = testOfAddress(location.search);
+  if (t && canGoInPlace()) {
+    const left = leftRuns.get(at);
+    leftRuns.delete(at);
+    startInPlace(t, left && left.address === new URLSearchParams(location.search).toString() ? left : null);
+    return;
+  }
+  holdForLeaving();
+  location.reload();
+}
+window.addEventListener("popstate", onEntry);
+window.addEventListener("pageshow", (e) => { if (e.persisted) onEntry(); });
 
 /* Draws the test chosen. False when a later choice overtook it. */
 async function boot() {
