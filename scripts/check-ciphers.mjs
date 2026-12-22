@@ -328,6 +328,12 @@ for (const [label, view, mobile] of [["1440", { width: 1440, height: 900 }, fals
     console.log("\n## 8. Screen readers");
     chk(e.said.some((t) => /^Dispatch 1 of 5\. \d+ words, \d+ letters to find\. In cipher: [A-Z](?: [A-Z])*(?:, [A-Z](?: [A-Z])*)*\.$/.test(t)), "each dispatch is said, with its cipher spelled out", e.said.find((t) => /^Dispatch 1/.test(t)));
     chk(e.said.some((t) => /^[A-Z] is [a-z]: \d+ places?\.$/.test(t)), "each reveal is said: the cipher letter, the plain letter and its places");
+    /* None is lost to the line after it, however fast the keys come: one
+       for each dispatch, one for each letter found or shown, one for each
+       sentence decoded. */
+    const count = (re) => e.said.filter((t) => re.test(t)).length;
+    const got = { dispatches: count(/^Dispatch \d of 5\. /), found: count(/^[A-Z] is [a-z]: \d+ places?\.$/), shown: count(/^[A-Z] is [a-z]: \d+ places?\. Shown, for no points\.$/), decoded: count(/^Decoded: /) };
+    chk(got.dispatches === 5 && got.found === Number(e.stats["Letters decoded"]) && got.shown === Number(e.stats.Hints) && got.decoded === 5, "every line is said, none lost to the one after it", JSON.stringify({ got, stats: e.stats }));
     chk(e.said.some((t) => /^Word \d+ of \d+: /.test(t)), "\"?\" reads the word at the cursor, as far as it is known");
     chk(e.said.some((t) => /^Decoded: /.test(t)) && /^(Round over|New personal best)\./.test(e.said[e.said.length - 1]), "each decoded sentence is read, and the end", e.said[e.said.length - 1]);
   }
