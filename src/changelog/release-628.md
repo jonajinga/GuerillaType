@@ -1,7 +1,7 @@
 ---
-release: 901
+release: 628
 date: 2026-12-22
-order: 901
+order: 660
 title: "Easier to use without a mouse or a screen"
 labels: [accessibility, typing-test, profiles]
 ---

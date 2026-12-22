@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 634
 date: 2026-12-22
-order: 646
+order: 666
 title: "The end of a game, put right"
 labels: [games]
 ---

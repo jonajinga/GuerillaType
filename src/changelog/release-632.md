@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 632
 date: 2026-12-22
-order: 0
+order: 664
 title: "A quicker first visit"
 labels: [typing-test, library]
 ---

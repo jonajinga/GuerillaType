@@ -1,7 +1,7 @@
 ---
-release: 902
+release: 629
 date: 2026-12-22
-order: 902
+order: 661
 title: "Texts you can trust, and type"
 labels: [library, typing-test, languages]
 ---
