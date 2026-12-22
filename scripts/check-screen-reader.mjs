@@ -629,7 +629,7 @@ if (!B) {
     const all = words(target);
     /* A blank's sentence and a dictation's words are not all secret, or
        too common to look for: there, that no word is named is the test. */
-    const names = (t) => !plain && all.some((w) => w.length > 1 && new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[^\p{L}\p{N}]/gu, "\\$&")}($|[^\\p{L}\\p{N}])`, "iu").test(t));
+    const names = (t) => !plain && all.some((w) => w.length > 1 && new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "iu").test(t));
     s = await sr();
     /* A drawn code or problem is said by its aria-label, as a browser
        makes a description of it. */
