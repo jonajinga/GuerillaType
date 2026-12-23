@@ -121,3 +121,5 @@ Some 210,000 names, too many to read whole. Errors a reader was certain of, in a
 The first reading's causes went into `scripts/wordlists/place-names.mjs`: the capital of the word for the kind of place, an entry in the wrong theme, a kind word left in English. After the second the rate stopped falling, at about 3 in 100: what is left is single slips of the source, which rules do not catch. So the 300 best known names of every English and Spanish list, which are the ones offered first, were read whole: 7,476 names, 112 changed in English and 80 in Spanish. What was unfit or in the wrong theme was then held out in every language.
 
 A fourth sample, of English and Spanish alone, found 6 errors in 208 in each. That is above the 2 in 100 those two are aimed at. Only a whole reading of the rest would bring it lower.
+
+The rest was then read whole in both, but for cities, rivers, and national parks, which had shown few errors: 33,248 names, 964 of them mended or left out. A fresh sample found 0 errors in 208 in English and 3 in 208 in Spanish, and those three are mended. What stood in the wrong theme is out in every language.
