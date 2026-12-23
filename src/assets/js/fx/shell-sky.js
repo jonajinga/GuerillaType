@@ -160,6 +160,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   let w = 0, h = 0, dpr = 1, thick = Math.max(1.3, Math.min(2.3, u / 340)), parts = [], lasts = 0, spare = 0, veil = null;
   const g = { u };
   let haze = 1;                 // the same for smoke, which gathers
+  let lastT = -9;
   let part = 1;                 // the share of soft light each burst has now
   let rand = mulberry32(seed);
 
@@ -271,10 +272,10 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   function burst(b, a) {
     const p = a / b.life, fade = fadeOf(p);
     if (night) {
-      if (shared) { if (b.glow && a < 1.1) spot(b.c1, b.x, b.y, b.r * (0.75 + a * 0.5), part * 0.2 * Math.min(1, a / 0.12) * (1 - a / 1.1) ** 1.4); }
+      if (shared) { if (b.glow && a < 1.1) spot(b.c1, b.x, b.y, b.r * (0.75 + a * 0.5), part * 0.15 * Math.min(1, a / 0.3) * (1 - a / 1.1) ** 1.2); }
       else if (b.glow && a < 0.5) spot(b.c1, b.x, b.y, b.r * (0.75 + a), part * 0.34 * (1 - a / 0.5) ** 1.5);
       if (spare < 2) spot(b.c1, b.x, b.y + drop(a) * b.fall * g.u * 0.5, b.r * 1.15, part * 0.13 * fade * Math.min(1, a * 8));
-      if (b.heart) { const y = b.y + drop(a) * b.fall * g.u * 0.4, k = b.heart * Math.min(1, a * 7) * (1 - p) ** 1.5; spot(b.c1, b.x, y, b.r * (0.5 + 0.25 * p), 0.42 * k * part); spot(4, b.x, y, Math.min(b.r * 0.17, g.u * 0.06) * (1 + p), 0.5 * k * (1 - p) * part); }
+      if (b.heart) { const y = b.y + drop(a) * b.fall * g.u * 0.4, k = b.heart * Math.min(1, a * 3.5) * (1 - p) ** 1.5; spot(b.c1, b.x, y, b.r * (0.5 + 0.25 * p), 0.42 * k * part); spot(4, b.x, y, Math.min(b.r * 0.17, g.u * 0.06) * (1 + p), 0.5 * k * (1 - p) * part); }
     } else {
       for (const [x, y, r, s] of b.puffs) spot(s ? b.c2 : b.c1, b.x + x * b.r * going(a), b.y + y * b.r * going(a) + a * 7, b.r * r * (0.5 + 0.75 * going(a)), 0.3 * Math.min(1, a * 9) * (1 - Math.min(1, p)) ** 1.1);
     }
@@ -349,8 +350,8 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     for (const b of parts) {
       if (b.kind !== "burst" || !b.glow) continue;
       const d = t - b.t;
-      if (d <= 0 || d > 0.9 || b.t <= s.t) continue;
-      const k = (1 - d / 0.9) ** 1.6 * Math.max(0, 1 - Math.hypot(b.x - s.x, b.y - s.y) / (g.u * 1.1));
+      if (d <= 0 || d > 2 || b.t <= s.t) continue;
+      const k = Math.min(1, d / 0.3) * (1 - d / 2) ** 1.4 * Math.max(0, 1 - Math.hypot(b.x - s.x, b.y - s.y) / (g.u * 1.1));
       if (k > light) { light = k; c = b.c1; }
     }
     const alpha = body * (0.028 + 0.2 * light) * haze;
@@ -446,7 +447,10 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     if (night) ctx.globalCompositeOperation = "lighter";
-    if (shared) { haze = 1 / Math.max(1, parts.reduce((n, b) => n + (b.kind === "smoke" && t > b.t ? 1 : 0), 0) / 2.5); let n = 0; for (const b of parts) if (b.kind === "burst" && t > b.t && (b.held || t < b.t + b.life)) n += (b.held && t - b.t > 1 ? 0.5 : 1) * Math.min(1.6, b.r / (g.u * 0.3)); part = 1 / Math.max(1, n / 2.2); }
+    if (shared) { const dt = t - lastT, follow = dt > 0 && dt < 0.5 ? 1 - Math.exp(-dt * 2.2) : 1, was = [haze, part]; lastT = t;
+      haze = 1 / Math.max(1, parts.reduce((n, b) => n + (b.kind === "smoke" && t > b.t ? 1 : 0), 0) / 2.5); let n = 0; for (const b of parts) if (b.kind === "burst" && t > b.t && (b.held || t < b.t + b.life)) n += (b.held && t - b.t > 1 ? 0.5 : 1) * Math.min(1.6, b.r / (g.u * 0.3)); part = 1 / Math.max(1, n / 2.2);
+      /* The shares change slowly, or every sky would dip as a shell opened. */
+      haze = was[0] + (haze - was[0]) * follow; part = was[1] + (part - was[1]) * follow; }
     let lit = 0;
     for (const b of parts) {
       const a = ageOf(b, t);

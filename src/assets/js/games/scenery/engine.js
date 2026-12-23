@@ -46,20 +46,32 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   const planes = def.planes.map((pl, i) => ({ ...pl, base: paint(pl, false, i), bare: L.night ? paint(pl, true, i) : null }));
 
   /* ---- the light of the bursts ---- */
-  const lw = Math.max(40, Math.round(w / 8)), lh = Math.max(30, Math.round(h / 8)), pool = canvas(lw, lh), pc = pool.getContext("2d"), tmp = canvas(w * 0.75, h * 0.75), tc = tmp.getContext("2d");
+  const lw = Math.max(40, Math.round(w / 8)), lh = Math.max(30, Math.round(h / 8)), pool = canvas(lw, lh), pc = pool.getContext("2d"), now = canvas(lw, lh), nc = now.getContext("2d"), tmp = canvas(w * 0.75, h * 0.75), tc = tmp.getContext("2d");
   let lit = 0, lights = [];
+  /* The place takes the light slowly and gives it up more slowly still. A
+     quick show would otherwise make every wall blink, which is a danger to
+     some people and tiring to the rest. */
+  let poured = -9, dark = 1;
   function pour(glows, t, u) {
+    const dt = t - poured, follow = reduced || dt <= 0 || dt > 0.5 ? 1 : 1 - Math.exp(-dt * 1.8); poured = t;
     lights = [];
     for (const b of glows) { const a = t - b.at, whole = b.lasts || 1.8; if (a <= 0 || a > whole) continue; const k = b.lasts ? Math.min(1, a / 0.35) * Math.min(1, (whole - a) / 0.6) * (0.86 + 0.14 * Math.sin(t * 5 + b.x)) * b.k : Math.min(1, a / 0.06) * (1 - a / whole) ** 1.7 * b.k; if (k > 0.015) lights.push({ x: b.x, y: b.y, r: u * 0.95 + b.r * 1.4, k, c: b.rgb }); }
-    lit = lights.length;
-    if (!lit) return;
-    pc.globalCompositeOperation = "source-over"; pc.fillStyle = "#000"; pc.fillRect(0, 0, lw, lh); pc.globalCompositeOperation = "lighter";
-    for (const v of lights) { const x = (v.x / w) * lw, y = (v.y / h) * lh, r = (v.r / w) * lw, g = pc.createRadialGradient(x, y, r * 0.06, x, y, r); g.addColorStop(0, css(v.c, v.k)); g.addColorStop(0.4, css(v.c, v.k * 0.6)); g.addColorStop(1, css(v.c, 0)); pc.fillStyle = g; pc.fillRect(0, 0, lw, lh); }
+    /* Many at once share it, so that a full sky lights the place no more than
+       a few shells do. */
+    const all = lights.reduce((n, v) => n + v.k, 0), each = 1 / Math.max(1, all / 1.5); for (const v of lights) v.k *= each;
+    dark = lights.length ? 0 : Math.min(1, dark + (dt > 0 ? dt / 1.6 : 1)); lit = dark < 1;
+    if (!lit) { nc.fillStyle = "#000"; pc.globalCompositeOperation = "source-over"; pc.globalAlpha = 1; pc.fillStyle = "#000"; pc.fillRect(0, 0, lw, lh); return; }
+    nc.globalCompositeOperation = "source-over"; nc.fillStyle = "#000"; nc.fillRect(0, 0, lw, lh); nc.globalCompositeOperation = "lighter";
+    for (const v of lights) { const x = (v.x / w) * lw, y = (v.y / h) * lh, r = (v.r / w) * lw, g = nc.createRadialGradient(x, y, r * 0.06, x, y, r); g.addColorStop(0, css(v.c, v.k)); g.addColorStop(0.4, css(v.c, v.k * 0.6)); g.addColorStop(1, css(v.c, 0)); nc.fillStyle = g; nc.fillRect(0, 0, lw, lh); }
+    pc.globalCompositeOperation = "source-over"; pc.globalAlpha = follow; pc.drawImage(now, 0, 0); pc.globalAlpha = 1;
   }
+  /* What moves takes the light as slowly as the place does: kept as twelve
+     columns across the stage. */
+  const COLS = 12, soft = new Float32Array(COLS * 3 + 3);
+  function follow3(dt) { const f = reduced || dt <= 0 || dt > 0.5 ? 1 : 1 - Math.exp(-dt * 2.4), y = h * 0.86; for (let i = 0; i < COLS; i++) { const x = ((i + 0.5) / COLS) * w; let r = 0, g = 0, b = 0; for (const v of lights) { const k = v.k * Math.max(0, 1 - Math.hypot(v.x - x, (v.y - y) * 0.7) / v.r); r += (v.c[0] / 255) * k; g += (v.c[1] / 255) * k; b += (v.c[2] / 255) * k; } soft[i * 3] += (r - soft[i * 3]) * f; soft[i * 3 + 1] += (g - soft[i * 3 + 1]) * f; soft[i * 3 + 2] += (b - soft[i * 3 + 2]) * f; } for (let c = 0; c < 3; c++) soft[COLS * 3 + c] = soft[COLS * 3 - 3 + c]; }
   /* A thing drawn each frame: its paint in the hour, and what falls on it. */
   function tone(x, y, far = 0) {
-    let r = 0, g = 0, b = 0;
-    for (const v of lights) { const k = v.k * Math.max(0, 1 - Math.hypot(v.x - x, (v.y - y) * 0.7) / v.r); r += (v.c[0] / 255) * k; g += (v.c[1] / 255) * k; b += (v.c[2] / 255) * k; }
+    const q = Math.max(0, Math.min(COLS - 1.001, (x / w) * COLS - 0.5)), i = Math.floor(q), f = q - i, [r, g, b] = [0, 1, 2].map((c) => soft[i * 3 + c] * (1 - f) + soft[i * 3 + 3 + c] * f);
     return (paintOf) => { const c = rgb(paintOf), a = L.paint(paintOf, far); return css([a[0] + c[0] * r * 0.95, a[1] + c[1] * g * 0.95, a[2] + c[2] * b * 0.95]); };
   }
 
@@ -90,7 +102,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   /* One frame of the ground. `under` are the canvases behind it (the sky,
      the shells), which the water shows upside down. */
   function draw(g, t, dt, { glows = [], u = 500, under = [], low = null, boards = [], dim = 0 } = {}) {
-    pour(glows, t, u); cheer = Math.max(0, cheer - dt);
+    pour(glows, t, u); follow3(dt); cheer = Math.max(0, cheer - dt);
     g.setTransform(res, 0, 0, res, 0, 0); g.clearRect(0, 0, w, h);
     const env = { t, dt, S, W, L, w, h, half: halfW, reduced, tone, lights, lit, season, hour, weather };
     planes.forEach((plane, i) => {
@@ -126,7 +138,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
       if (k > 0.3) { f.want = 1; f.hold = t + 0.9 + f.at * 0.25; f.turn = side; } else if (t > (f.hold || 0)) f.want = 0;
       if (cheer > 0 && f.opt.does !== "points") f.want = 1;
       f.up += (f.want - f.up) * Math.min(1, dt * (5 + f.at * 0.5)); if (reduced) f.up = f.opt.does === "points" ? 0.8 : 0.3;
-      const hop = f.opt.does === "cheers" ? Math.abs(Math.sin(t * (def.crowd.hop ? 1.7 : 7) + f.at)) * (def.crowd.hop || 1.6) * f.up * S : 0;
+      const hop = f.opt.does === "cheers" ? Math.abs(Math.sin(t * (def.crowd.hop ? 1.7 : 3.6) + f.at)) * (def.crowd.hop || 1.6) * f.up * S : 0;
       g.fillStyle = "rgba(4,6,14,.32)"; g.beginPath(); g.ellipse(x, y, f.s * 0.2 * S, f.s * 0.045 * S, 0, 0, TAU); g.fill();
       (def.crowd.suits ? suited : person)(g, tone(x, y - f.s * S * 0.8), x, y - hop, f.s * S, { ...f.opt, up: f.up, turn: f.turn || (f.at > 3 ? 1 : -1) });
     }
