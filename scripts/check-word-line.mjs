@@ -421,6 +421,44 @@ console.log("\n## H. What the adaptive model learns");
   const keys = [];
   run(T, T.replace("quick", "quik"), { adaptive: { onChar() {}, onKey: (c, ok) => keys.push(ok) } });
   chk(keys.length === 21, "every key is still heard as it falls", keys.length);
+  /* A word is learned straight after the key that closes it, never inside
+     that key; and the model is told the same things in the same order as
+     when it was, whatever a person does next: a key at once, a letter or a
+     word taken back, a part skipped, the run ended. */
+  const rnd2 = mulberry32(23), words = "an ox a the then other we see it running a b, quick; over.".split(" ");
+  let off = "", inside = 0, later = 0, heard = 0;
+  for (let k = 0; k < 600 && !off; k++) {
+    const text = Array.from({ length: 10 }, () => words[Math.floor(rnd2() * words.length)]).join(" ");
+    const plan = Array.from({ length: 70 }, () => [rnd2(), rnd2()]);
+    const type = async (soon) => {
+      const seen = [], e = run(text, "", { adaptive: { onChar: (...x) => seen.push(["word", ...x]), onKey: (...x) => seen.push(["key", ...x]) } }).engine;
+      e.finished = false; e.running = false; e._stopped = false;
+      if (!soon) e._feedSoon = e._feedWord;
+      e.start(text); seen.length = 0;
+      let clock = 5; e.now = () => clock;
+      for (const [x, y] of plan) {
+        if (e.finished) break;
+        clock += 90;
+        const had = seen.filter((v) => v[0] === "word").length;
+        if (x < 0.08) e.onBackspace(false); else if (x < 0.1) e.onBackspace(true); else if (x < 0.11) e.skip(3);
+        else {
+          e.onChar(x < 0.18 ? "q" : x < 0.24 ? " " : e.targetArr[e.cursor] || " ", clock);
+          if (soon && e._due) { later++; if (seen.filter((v) => v[0] === "word").length > had && !plan.held) inside++; }
+        }
+        plan.held = soon && !!e._due && y >= 0.5;
+        if (soon && y < 0.5) await new Promise((r) => setTimeout(r, 0));
+      }
+      if (!e.finished) e.finish();
+      return seen;
+    };
+    const was = await type(false), now = await type(true);
+    heard += was.length;
+    /* Each kind keeps its own order; a word may now follow a key it came before. */
+    for (const kind of ["word", "key"]) if (JSON.stringify(was.filter((v) => v[0] === kind)) !== JSON.stringify(now.filter((v) => v[0] === kind))) off = `${kind} ${JSON.stringify(text)}`;
+    if (!off && JSON.stringify(was) !== JSON.stringify(now)) off = `order ${JSON.stringify(text)}`;
+  }
+  chk(!off && heard > 20000, "over 600 random runs the model is told the same, in the same order, as if each word were learned in its own key", off || heard);
+  chk(later > 2000 && !inside, "and never inside the key that closes the word", `${later} words, ${inside} inside`);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A word is learned after its key, not inside it (2026-12-23)
+
+- Since slips S3 the adaptive model learns a word when its space falls, and counted every letter of it inside that one key: 0.8 ms more on the first word of a run. The key ends first now and the word is learned straight after it (typing-engine.js, _feedSoon and _learn), before any other key is read, so the model is told the same things in the same order.
+- Gate: word-line types 600 random runs both ways and asks that the model is told the same, and nothing inside the key that closes a word.
+- No What's new entry: a visitor sees nothing new.
+
 ## Release TBA (long-facts-inventions): fifty long facts about inventions (2026-12-23)
 
 - The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.
