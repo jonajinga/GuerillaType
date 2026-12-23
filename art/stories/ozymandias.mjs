@@ -19,6 +19,7 @@
      data-far     0, 1        the whole of it from a long way off
 
    Flat shapes, no outlines, two tones for each thing, light from the left. */
+import { apart } from "./apart.mjs";
 
 const r1 = (n) => Math.round(n * 10) / 10;
 const v = (n) => `var(--z-${n})`;
@@ -110,9 +111,6 @@ export const scene = { css, svg, boxes };
 
 /* ---------- The story ---------- */
 const b = (line, word, set, say, look, sound, step) => ({ at: [line, word], set, ...(say ? { say } : {}), ...(look ? { look } : {}), ...(sound ? { sound } : {}), ...(step ? { step } : {}) });
-/* The lines are long, and a small phone with its keyboard up has room for one at a time. They are
-   written here in pairs, as they are read, and each has a page of its own. */
-const apart = (pages) => pages.flatMap((p) => p.lines.map((l, i) => ({ lines: [l], beats: p.beats.filter((x) => x.at[0] === i).map((x) => ({ ...x, at: [0, x.at[1]] })) })));
 export const story = {
   id: "ozymandias", title: "Ozymandias", after: "Percy Bysshe Shelley", ages: "Age 12 and up", grain: "line", poem: true,
   about: "A traveller tells of a broken statue in the desert, and of the king who had it made.",
