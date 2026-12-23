@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: two stations that keep to the clock (2026-12-23)
+
+- R1 of plans/music-and-radio.md. engine/bg-stations.js holds each station's list and works out, from the time alone, the round, its shuffled order, the piece, and the second. No server takes part. A list that changes gets a new entry with a start at least two days ahead.
+- engine/bg-sound.js has a station player beside the music's. It reads the date on one answer from the site and corrects a device's clock that is two seconds off or more. The page's head, which starts music before any script, adds the time spent between the pages.
+- Stop after (the preference bgStopAfter) is a moment on the clock that goes from page to page with the sound, with a fade over the last 20 seconds.
+- `background-sound` has a new part, T, and `typing-perf` types with a station on and in silence in turn, and holds the difference.
+
 ## Release 792: titles in italics again (2026-12-23)
 
 - reset.css turns off every letter a browser can make up for itself: bold, small capitals, and a slant. The interface's font has no italic, so a title or a stressed word set in it (cite, i, em) was drawn upright, though its style said italic. A look at every built page found one or more on 2,001 of 4,930, most of all on Quotes; after the mend, none.
