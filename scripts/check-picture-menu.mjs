@@ -623,12 +623,12 @@ console.log("\n## G. On a phone");
        checked here too. */
     const pull = async (dy, ms) => p.evaluate(async ([dy, ms]) => {
       const m = document.getElementById("picture-menu"), g = m.querySelector(".pm__top"), r = g.getBoundingClientRect();
-      const ev = (type, y) => g.dispatchEvent(new PointerEvent(type, { pointerId: 7, isPrimary: true, pointerType: "touch", clientX: r.left + 40, clientY: y, bubbles: true, cancelable: true }));
+      const ev = (type, y) => { const t = new Touch({ identifier: 7, target: g, clientX: r.left + 40, clientY: y }); g.dispatchEvent(new TouchEvent(type, { touches: type === "touchend" ? [] : [t], changedTouches: [t], bubbles: true, cancelable: true })); };
       const y0 = r.top + 10;
-      ev("pointerdown", y0);
-      for (let i = 1; i <= 5; i++) { ev("pointermove", y0 + (dy * i) / 5); await new Promise((f) => setTimeout(f, ms / 5)); }
+      ev("touchstart", y0);
+      for (let i = 1; i <= 5; i++) { ev("touchmove", y0 + (dy * i) / 5); await new Promise((f) => setTimeout(f, ms / 5)); }
       const moved = Math.round(m.getBoundingClientRect().top - (r.top));
-      ev("pointerup", y0 + dy);
+      ev("touchend", y0 + dy);
       return { moved, h: Math.round(m.offsetHeight) };
     }, [dy, ms]);
     await p.tap("#you-tab");

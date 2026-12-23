@@ -15,6 +15,7 @@ const DAY = 86_400_000;
 
 export async function clearAll(): Promise<void> {
   await env.DB.batch([
+    env.DB.prepare("DELETE FROM keyboard_shelf"),
     env.DB.prepare("DELETE FROM kept_ranks"),
     env.DB.prepare("DELETE FROM lb_logs"),
     env.DB.prepare("DELETE FROM lb_pending"),

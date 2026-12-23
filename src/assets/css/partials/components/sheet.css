@@ -88,6 +88,22 @@ dialog{--from:translateY(var(--move-far));--from-o:0;--from-ease:var(--ease-spri
     dialog:where(:not([open],dialog > dialog))::backdrop{opacity:0;transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
   }
 }
+/* ---- Under the finger ---- (util/sheet-swipe.js; plans/motion-2.md, M7)
+   While a sheet is pulled its dim goes by the distance (--pull, 0 to 1). Let
+   go too soon, it settles back on the spring, whose overshoot lifts the lower
+   edge by a hair, so its paper reaches a little past it. Let go in earnest,
+   it carries on down, still solid, and the last of the dim goes with it. */
+dialog:is([data-pull],[data-settling]){--from-ease:var(--ease-spring);box-shadow:0 1rem 0 var(--bg-0),var(--shadow-2)}
+dialog[data-pull]::backdrop{opacity:calc(1 - var(--pull, 0));transition:none}
+@media (prefers-reduced-motion:no-preference){
+  @supports (overlay:auto){
+    dialog[data-pulled]:not([open]){
+      transform:translateY(100%);opacity:1;
+      transition:transform var(--t-fast) var(--ease-exit),display var(--t-fast) allow-discrete,overlay var(--t-fast) allow-discrete;
+    }
+    dialog[data-pulled]:not([open])::backdrop{transition:opacity var(--t-fast) var(--ease-exit),display var(--t-fast) allow-discrete,overlay var(--t-fast) allow-discrete}
+  }
+}
 /* The same for a menu that hangs from its button and is shown and hidden by
    the hidden attribute: a More menu, the test bar's Mode and Options, and a
    narrow section's panel in the header, whose wide ones unroll
@@ -107,6 +123,13 @@ dialog{--from:translateY(var(--move-far));--from-o:0;--from-ease:var(--ease-spri
       transition:transform 0s var(--t-enter),opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete;
     }
   }
+}
+/* The one sheet for every thing is a box in the
+   middle from 640 px: full width, the sheet covered the page's own
+   picture while a thing was tried on. */
+@media (min-width:640px){
+  .sheet.item-sheet{inset:0;margin:auto;width:min(35rem,92vw);height:fit-content;max-height:min(90vh,52rem);padding-bottom:0;border-radius:calc(var(--radius) * 2);--from:translateY(var(--move-far));--from-o:0;--from-ease:var(--ease-spring)}
+  .sheet.item-sheet > .sheet__grip{display:none}
 }
 /* The test's setup sheet is a flex column only while open (practice.css), so
    while it fades it keeps the column: the layout moves to the base rule and

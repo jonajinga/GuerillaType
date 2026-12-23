@@ -149,6 +149,8 @@ export const deleteProfileFacts = (profileId) =>
 /* How many public pages hold each ribbon (ribbons and devices): the
    same for everyone, so asked without credentials. */
 export const getRibbonRarity = () => apiFetch("/ribbons/rarity", { anonymous: true, quiet: true });
+/* The shelf of keyboards people made. Signed in, it leaves out anyone blocked. */
+export const getKeyboardShelf = () => apiFetch("/keyboards/shelf", { quiet: true });
 export const getPublicProfile = (handle) =>
   apiFetch("/u/" + encodeURIComponent(handle), { quiet: true, anonymous: true });
 

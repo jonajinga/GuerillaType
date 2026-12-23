@@ -286,6 +286,16 @@
       <h2 class="desk-pane-title" id="desk-keyboards-title" tabindex="-1">Keyboards</h2>
       <p class="desk-line" id="desk-kb-line" aria-live="polite"></p>
       <ul class="desk-rows" id="desk-kb-list" aria-labelledby="desk-keyboards-title"></ul>
+      {#- The shelf (desk/keyboard-shelf.js): keyboards people made, chosen here. -#}
+      <section class="desk-block" id="desk-shelf" aria-labelledby="desk-h-shelf" hidden>
+        <h3 class="desk-block__title" id="desk-h-shelf">The shelf of keyboards people made</h3>
+        <ul class="desk-rows" id="desk-shelf-list" aria-labelledby="desk-h-shelf"></ul>
+        <form class="desk-field" id="desk-shelf-form" novalidate>
+          <label for="desk-shelf-handle">Codename</label>
+          <input type="text" id="desk-shelf-handle" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64">
+          <div class="desk-actions"><button type="submit" class="btn">Put on the shelf</button></div>
+        </form>
+      </section>
       <form class="desk-post-form" id="desk-kb-form" novalidate>
         <section class="desk-block" aria-labelledby="desk-h-kb">
           <h3 class="desk-block__title" id="desk-h-kb">Add or edit a keyboard</h3>

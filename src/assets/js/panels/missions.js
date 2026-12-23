@@ -34,17 +34,18 @@ import { speedText, speedUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { tipButton } from "../util/tip-button.js";
-import { countHtml, countWords } from "../util/short-count.js";
+import { countHtml } from "../util/short-count.js";
 import { modeName } from "../stats/mode-names.js";
 import { definePanel } from "./host.js";
 
 /* Set in start(): the panel's own element, and the swap window. */
 let root, dlg;
 const q = (sel) => root.querySelector(sel);
-const KIND_ENDS = { daily: "today", weekly: "by Sunday", monthly: "by the end of the month", annual: "by the end of the year" };
-const KIND_DONE = { weekly: "this week", monthly: "this month", annual: "this year" };
+const KIND_ENDS = { daily: "today", weekly: "by Sunday", monthly: "by the end of the month", annual: "by the end of your year" };
+const KIND_DONE = { weekly: "this week", monthly: "this month", annual: "your year" };
 const SHORT = ["M", "T", "W", "T", "F", "S", "S"];
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven"];
+const longDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); };
 const num = (n) => WORDS[n] || n.toLocaleString("en-US");
 
 /* The words under a task, beyond its count: the usual speed it is
@@ -93,9 +94,9 @@ function rows(m, speed, big) {
 /* The row that opens the swap's window; nothing once the mission is
    swapped or done. Its name says which mission ("Swap mission for
    today"). */
-const FOR = { daily: "for today", weekly: "for this week", monthly: "for this month", annual: "for this year" };
-const WHOSE = { daily: "today's", weekly: "this week's", monthly: "this month's", annual: "this year's" };
-const PERIOD = { daily: "today", weekly: "this week", monthly: "this month", annual: "this year" };
+const FOR = { daily: "for today", weekly: "for this week", monthly: "for this month", annual: "for your year" };
+const WHOSE = { daily: "today's", weekly: "this week's", monthly: "this month's", annual: "your year's" };
+const PERIOD = { daily: "today", weekly: "this week", monthly: "this month", annual: "your year" };
 let others = {};
 /* One shuffle button at the heading of each mission still to do, in
    place of a row under it (the declutter, December 9, 2026). */
@@ -170,11 +171,10 @@ function paint() {
       + `<span class="missions-mark__day" aria-hidden="true">${SHORT[i]}</span>`
       + `<span class="visually-hidden">${DAY_NAMES[i]}: ${said}</span></li>`;
   }).join(""));
-  /* How a campaign is completed is the i box's to say (release 258). */
+  /* The days done of the five that complete it, under the marks; before
+     the first, nothing: that any five do is the i box's to say. */
   const ct = q("[data-missions-campaign]");
-  /* The marks say it; the count is said in full to a screen reader. */
-  say(ct, c.done ? "Complete: all seven days done." : c.count ? `${countWords(c.count, 7)} days done.` : "");
-  ct.classList.add("visually-hidden");
+  put(ct, c.done ? "Complete." : c.count ? countHtml(c.count, c.need, "days done") : "");
   ct.hidden = !ct.textContent;
 
   /* The week, the month and the year. */
@@ -182,6 +182,9 @@ function paint() {
     put(q(`[data-missions-tasks="${k}"]`), rows(m[k], speed, false));
     put(q(`[data-missions-swapbtn="${k}"]`), swapButton(m[k]));
     const note = q(`[data-missions-note="${k}"]`);
+    /* Your year is your own, so its last day is told where the i box
+       tells of the year. */
+    if (k === "annual") say(q("[data-missions-year-end]"), m.first ? ` Yours runs to ${longDate(m[k].to)}.` : "");
     say(note, [m[k].done ? `Done for ${KIND_DONE[k]}.` : rest(m[k], KIND_ENDS[k]), m[k].swapped ? SWAPPED : ""].filter(Boolean).join(" "));
     note.classList.toggle("visually-hidden", m[k].done || !rest(m[k], KIND_ENDS[k]));
     note.hidden = !note.textContent;
@@ -202,7 +205,7 @@ function paint() {
 
 /* The week's operation (release 270; plans/missions.md, M2): its name
    and shape under the campaign's heading, and its dispatch once the
-   seven days are done. A week before the operations has none. */
+   campaign is complete. A week before the operations has none. */
 function paintOperation(c) {
   const op = c.operation;
   const line = q("[data-missions-op]");

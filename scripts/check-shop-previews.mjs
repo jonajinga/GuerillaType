@@ -20,9 +20,9 @@
      G. Every color the picture names is defined where it is drawn: a
         fill or a stroke of var(--x) with no value there is drawn black,
         which turned every pet in the sheet into a black shape.
-     F. Every card's own drawing and every drawing under See all is drawn
+     F. Every card's own drawing and every earned one is drawn
         (an svg with a box of some size), so a card is never empty.
-     H. Every thing under See all (not on sale today, or earned) is a
+     H. Every thing not on sale today, or earned, is a
         button, and its sheet is held to A to G like a card's (release 531).
 
    Run against a built site served locally:
@@ -193,36 +193,31 @@ async function closeSheet(p) {
   }));
 }
 
-/* Open every shelf of the part on show, See all included, and wait until
-   its cards are drawn. */
+/* Every shelf of the part on show, to its last card, and every drawing
+   made: a drawing is made as its card comes near the window, so the
+   window is made tall for a moment. */
 async function openPart(p, part) {
   await p.evaluate((part) => { const b = document.querySelector(`[data-depot] [data-part="${part}"]`); if (b) b.click(); }, part);
-  await p.evaluate((part) => {
-    const pnl = document.querySelector(`[data-depot-panel="${part}"]`);
-    for (const d of pnl ? pnl.querySelectorAll("details") : []) if (!d.open) d.open = true;
-  }, part);
-  /* See all on every shelf, so what is not on sale today is drawn too. */
-  await p.waitForTimeout(300);
-  await p.evaluate((part) => {
-    const pnl = document.querySelector(`[data-depot-panel="${part}"]`);
-    for (const b of pnl ? pnl.querySelectorAll("[data-see-all][aria-expanded=false]") : []) b.click();
-  }, part);
+  for (let k = 0; k < 60; k++) if (!(await p.evaluate(() => { const b = document.querySelector('[data-depot-panel]:not([hidden]) [data-shelf-all][aria-expanded="false"]'); if (b) b.click(); return !!b; }))) break;
+  const size = p.viewportSize();
+  await p.setViewportSize({ width: size.width, height: 60000 });
   await p.waitForFunction((part) => {
     const pnl = document.querySelector(`[data-depot-panel="${part}"]`);
     if (!pnl) return true;
-    const arts = [...pnl.querySelectorAll("[data-art], .depot-item__art, [data-q-art], [data-k-art]")];
-    return arts.filter((a) => !a.closest("[hidden]")).every((a) => a.querySelector("svg, img"));
-  }, part, { timeout: 20000, polling: 200 }).catch(() => {});
+    for (const sec of pnl.querySelectorAll(".depot-sec")) { const c = sec.querySelector(".depot-sec__count"); if (c && sec.querySelectorAll(".depot-item").length !== Number(c.textContent.replace(/,/g, ""))) return false; }
+    return [...pnl.querySelectorAll("[data-art], .depot-item__art")].every((a) => a.querySelector("svg, img"));
+  }, part, { timeout: 60000, polling: 200 }).catch(() => {});
+  await p.setViewportSize(size);
 }
 
-/* F. Every card's drawing and every drawing under See all. */
+/* F. Every card's drawing. */
 async function cardsDrawn(p, part) {
   return p.evaluate((part) => {
     const pnl = document.querySelector(`[data-depot-panel="${part}"]`);
     const out = [];
     for (const li of pnl ? pnl.querySelectorAll("li") : []) {
       const art = li.querySelector(".depot-item__art, [data-art]");
-      if (!art || li.classList.contains("depot-item--find") || li.closest("[hidden]")) continue;
+      if (!art || li.closest("[hidden]")) continue;
       const name = (li.querySelector(".depot-item__name") || {}).textContent || li.id;
       const svg = art.querySelector("svg, img");
       const r = svg ? svg.getBoundingClientRect() : null;
@@ -329,31 +324,32 @@ await Promise.all(combos.map(async ([theme, width]) => {
   const { ctx, p, errors } = await open(width, theme);
   chk(!errors.length, `A. ${where}: the Shop opens without an error`, errors.join(" | "));
   /* site.quarters.shown (put away on December 20, 2026): the room's part is read only while it is in the page. */
-  for (const part of QUARTERS_SHOWN ? ["you", "keyboards", "quarters"] : ["you", "keyboards"]) {
+  for (const part of QUARTERS_SHOWN ? ["you", "typing", "keyboards", "quarters"] : ["you", "typing", "keyboards"]) {
     await openPart(p, part);
-    const flat = await p.evaluate((part) => [...document.querySelectorAll(`[data-depot-panel="${part}"] .depot-later__item`)].filter((li) => !li.querySelector("button")).map((li) => li.textContent.trim().slice(0, 40)), part);
-    if (!chk(!flat.length, `H. ${where}, ${part}: every thing under See all opens its sheet`, flat.join(", "))) for (const n of flat) fault(part, "no sheet");
-    const later = await p.evaluate((part) => document.querySelectorAll(`[data-depot-panel="${part}"] .depot-later__btn`).length, part);
-    chk(later > 0, `H. ${where}, ${part}: See all has things to press`, String(later));
+    const flat = await p.evaluate((part) => [...document.querySelectorAll(`[data-depot-panel="${part}"] .depot-item, [data-depot-panel="${part}"] .depot-later__item`)].filter((li) => !li.querySelector("button")).map((li) => li.textContent.trim().slice(0, 40)), part);
+    if (!chk(!flat.length, `H. ${where}, ${part}: every card opens its sheet`, flat.join(", "))) for (const n of flat) fault(part, "no sheet");
+    const later = await p.evaluate((part) => document.querySelectorAll(`#depot-sec-earned-${part} .depot-item__btn, [data-depot-panel="${part}"] .depot-later__btn`).length, part);
+    chk(later > 0, `H. ${where}, ${part}: what is earned has things to press`, String(later));
     const empty = await cardsDrawn(p, part);
     if (!chk(!empty.length, `F. ${where}, ${part}: every card's drawing is drawn`, empty.join(", "))) for (const n of empty) fault(part, "card blank");
-    const items = await pressables(p, part);
+    const all = await pressables(p, part);
+    const flags = all.filter((x) => /^flag-cc-/.test(x.id));
+    if (part === "you") chk(flags.length > 200, `${where}: the country flags are all here`, String(flags.length));
+    /* A quick run opens the first twenty flags; a full one opens them all. */
+    const items = [...all.filter((x) => !flags.includes(x)), ...(process.env.SHOP_PREVIEW_QUICK ? flags.slice(0, 20) : flags).map((x) => ({ ...x, flag: true }))];
     chk(items.length > 0, `${where}, ${part}: the part has things to press`, String(items.length));
     for (const it of items) await checkSheet(p, errors, `${where} ${part}`, it, { fn: PRESS.fn, arg: it.sel });
     await closeSheet(p);
   }
-  /* The flags sheet: every country. */
-  await openPart(p, "you");
-  const flagOpen = await p.evaluate(() => { const b = document.querySelector("[data-depot] [data-depot-flags-open]"); if (b) { b.click(); return true; } return false; });
-  if (chk(flagOpen, `${where}: the flags sheet opens from its card`)) {
-    await p.waitForFunction(() => document.querySelectorAll(".depot-flag [data-buy]").length > 200, null, { timeout: 15000 }).catch(() => {});
-    const flags = await p.evaluate(() => [...document.querySelectorAll(".depot-flag [data-buy]")].map((b) => ({
-      id: b.dataset.buy, sel: `[data-buy="${CSS.escape(b.dataset.buy)}"]`, flag: true,
-      name: b.closest("li").querySelector(".glist__label").textContent.trim(),
-    })));
-    chk(flags.length > 200, `${where}: the flags sheet lists every country`, String(flags.length));
-    const pick = process.env.SHOP_PREVIEW_QUICK ? flags.slice(0, 20) : flags;
-    for (const it of pick) await checkSheet(p, errors, `${where} flags`, it, { fn: (sel) => { const b = document.querySelector(`.depot-flag ${sel}`); if (b) b.click(); }, arg: it.sel });
+  /* What is out of season today, under Holiday. */
+  for (const part of ["you", "typing"]) {
+    await p.evaluate(() => { const x = document.getElementById("depot-show"); x.value = "holiday"; x.dispatchEvent(new Event("change", { bubbles: true })); });
+    await openPart(p, part);
+    const empty = await cardsDrawn(p, part);
+    chk(!empty.length, `F. ${where}, ${part}, Holiday: every card's drawing is drawn`, empty.join(", "));
+    const hol = await pressables(p, part);
+    chk(hol.length > 0, `${where}, ${part}: Holiday has things to press`, String(hol.length));
+    for (const it of hol) await checkSheet(p, errors, `${where} ${part} holiday`, it, { fn: PRESS.fn, arg: it.sel });
     await closeSheet(p);
   }
   await ctx.close();

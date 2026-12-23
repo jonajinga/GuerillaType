@@ -905,5 +905,15 @@ html[data-shell-wait] .tab-bar{visibility:hidden}
   :root .glist__row:has(> .glist__value):not(:has(> .glist__chevron)){flex-wrap:wrap}
   :root .glist__row:not(:has(> .glist__chevron)) > .glist__value{max-width:100%;margin-left:auto}
   :root .changelog__no > *{padding-inline:var(--space-2)!important}
-  :root .page-title__actions .info-btn .icon{width:24px;height:24px}
+  /* An icon stops growing here, so that the words keep the room; and a
+     row that opens a page has its value under its name, not beside it. */
+  :root :is(main,.site-header) .icon:not(.boss-now__face .icon){max-width:24px;max-height:24px}
+  :root .page-title__actions:has(> .settings-changed){grid-column:1 / -1}
+  :root .site-header .test-bar__summary-text{font-size:min(var(--fs-300), 16px)}
+  :root .game-grid{grid-template-columns:1fr}
+  :root .glist__row:not(.today-pick):has(> .glist__value):has(> .glist__chevron){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--space-3);align-items:center}
+  :root .glist__row:not(.today-pick):has(> .glist__value) > :is(.glist__icon,.glist__chevron){grid-row:1 / span 2}
+  :root .glist__row:not(.today-pick):has(> .glist__value) > .glist__chevron{grid-column:3}
+  :root .glist__row:not(.today-pick):has(> .glist__value):has(> .glist__chevron) > :is(.glist__label,.glist__hit,.glist__value){grid-column:2;margin:0;max-width:100%;justify-self:start;text-align:start;white-space:normal;overflow-wrap:break-word}
+  :root .today-pick > .today-page__time{grid-column:2;grid-row:4}
 }

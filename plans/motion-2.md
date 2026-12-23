@@ -161,7 +161,7 @@ It adds about 300 ms to the new page's first frame in the test browser. Pages of
 | The other racer's cursor, first second | bolted across half the text, then snapped back | **Mended** (fault 14) |
 | The other racer's cursor, after | a guess corrected in one frame twice a second: hops of 9 to 40 px, forward and back | **Mend:** close the difference over `--t-fast` |
 | The finish | Race again takes four places, about 74 px in all, after it can be pressed, as the lines above it arrive | **Mend:** keep each line's room from the first paint |
-| A replay before Play | every racer wears place 1 | **Mend:** the final places until Play is pressed |
+| A replay before Play | every racer wears place 1 | **Mended** by the races plan (RR0): no place until someone leads |
 | A live race on a slow phone | 33 to 37 frames in nine seconds run long; the letters' styles cost most | **Mend** with question 1 |
 | The Shop | no loops, one spring, a purchase settled in under 0.1 s | **Keep** |
 | Buying | pushes the shelves down 62 px behind the sheet | **Mend:** say it in the sheet |
@@ -233,7 +233,7 @@ Each is small, has its What's new and CHANGELOG entries, and runs its gates in b
 | M5 | Menus and panels alike | The four test-bar menus; the header panels' ground and their fade; the picture menu's dim and windows; the bottom bar's needless return; search on a phone; the settings panel's blank frame | M |
 | M6 | The rest onto the set | `--t-count`; the mapping of section 5; the two tokens retired; part A over every stylesheet | M |
 | M7 | Letting go | One helper for every dragged sheet: settle on the spring, carry on down, the dim by the distance pulled | M |
-| M8 | The races and the games | The other cursor closes its difference smoothly; the finish holds its lines' room; a replay's places before Play; a long frame stepped in pieces; the end card counts the score alone and arrives on the spring; Ciphers reads once; Catch on opacity and transform | M |
+| M8 | The races and the games | The other cursor closes its difference smoothly; the finish holds its lines' room; a long frame stepped in pieces; the end card counts the score alone and arrives on the spring; Ciphers reads once; Catch on opacity and transform | M |
 | M9 | The card comes sooner | Show the card first; save, reward and chart after | M to L |
 | M10 | The page change on a phone | The reading, and then keep it or not | the owner's own step |
 

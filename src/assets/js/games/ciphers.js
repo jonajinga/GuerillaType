@@ -136,10 +136,16 @@ export default {
       c.classList.toggle("is-found", b.found.has(l));
       c.classList.toggle("is-hint", b.hinted.has(l));
       c.firstElementChild.textContent = known ? b.chars[i] : "\u00a0";   // a blank holds its line, so the cipher row stays level
-      if (fresh && !api.reduced) { c.classList.remove("is-new"); void c.offsetWidth; c.classList.add("is-new"); }
+      if (fresh && !api.reduced) c.classList.remove("is-new");
     }
     function reveal(letter) {
-      b.chars.forEach((ch, i) => { if (ch.toLowerCase() === letter) paintCell(i, true); });
+      const at = [];
+      b.chars.forEach((ch, i) => { if (ch.toLowerCase() === letter) { paintCell(i, true); if (cells[i]) at.push(cells[i]); } });
+      if (api.reduced || !at.length) return;
+      /* One reading of the layout starts them all again, not one for each
+         letter shown (plans/motion-2.md, M8). */
+      void at[0].offsetWidth;
+      for (const c of at) c.classList.add("is-new");
     }
     let curAt = -1;
     function paintCursor() {

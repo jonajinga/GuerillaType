@@ -41,6 +41,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - scripts/gen-icons.mjs writes the files the stylesheets mask with and the paths four scripts draw with. No script holds a pasted drawing now. The two forms of an icon, at rest and filled, are both to hand in the bar and the menu's sections, because nav.js moves aria-current there; elsewhere the page is built with the right one.
 - The drawings are filled shapes, not lines. A pressed heart, star or pin is made solid by the other fill rule. Sizes are in rem. With more contrast asked for, a thin line thickens every drawing; the plan had the filled form there, which would have put a second drawing beside every icon on every page.
 - The menus' icons are one file, src/assets/img/menu-icons.svg (18 KB, compressed), which a browser keeps. Drawn in every row, they put 14 KB into every page. The bar on a phone, on the screen from the first paint, draws in the page only the form each tab shows first. A stylesheet's mask and the menus' file carry a mark of their drawing in the address, since pictures are kept for a year.
+- Read again at double the text size on a phone: an icon in a page stops growing at 24 px, a row that opens a page has its value under its name, the games stand one to a row, and Settings' switch goes under its title.
 - npm run icons, new, holds the table of meanings, a link to its own icon, every name asked for, and that nothing pasted comes back. The gates that pinned an old drawing read the family instead.
 - The old set's notice and license file go, since none of its drawings are left.
 
@@ -132,6 +133,150 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (any hand): the keys set to a person's hands (2026-12-23)
+
+- keyboards/any-hand.js: one filter in front of every place the site is typed in, only where a person chose it (preferences.hands). Space held types the key across, Shift pressed once gives a capital, and a press may need holding or a pause before it repeats. What it takes is typed by a key event of the page's own, which the typing input already accepts. The engine changes by one mark on its input.
+- /keyboard/your-hands/ sets it, in both builds, with a line to try it on. The keyboard drawn on the page turns its letters over while Space is held.
+- New gate: any-hand, with a pretend typist for each kind of hand: one hand, a brush, a finger that lands twice, and no held Shift.
+
+## Release TBA (tune, knobs, land): letters as notes, a pad of knobs, and your keys as ground (2026-12-23)
+
+- engine/tune.js, and the key sound Tune: a letter is always the same step of a scale of five notes, the common ones close together, and each space moves to the next of four chords. A slip is a rest: with Tune on, the error sound plays only when Error sound with the key sounds off is on.
+- keyboards/knob-pad.js: a pad of knobs made for music, through Web MIDI, where the browser has it. The workbench asks and teaches it, under Single keys; preferences.pad keeps what each knob and button does; any other page listens only where the person has said yes before.
+- stats/key-land.js: Show as land, in Stats under Keyboard. preferences.keyMonths keeps each letter's sums at the first run of a month, thirteen months at most, so a slider can go back.
+- New gate: keyboard-tune.
+
+## Release TBA (the shelf): keyboards people made, on a page of their own (2026-12-23)
+
+- Migration 0124, keyboard_shelf: whose keyboard the desk put on the shelf, and when. It holds no keyboard. workers/api/src/social/keyboard-shelf.ts reads each from its maker's public page at every request, so a page, Show my keyboard or Show it on the shelf turned off takes it away at once. Blocks hold, and the row goes with the account.
+- A board set out key by key that two or more people reported is held back from the public page and the shelf until the desk clears the page (profile/routes.ts, onlyHeld).
+- /keyboard/shelf/, with accounts, draws them, each with Try it. The desk's Keyboards has the list. The public page's switches gain Show it on the shelf, on from the start.
+
+## Release TBA (keyboards together): try somebody's keyboard, and see everyone's in a race (2026-12-22)
+
+- keyboards/public-build.js: a public build may carry `free`, the line of a board set out key by key, in place of a board's id. Its keys must be a keyboard's own by name, and it is written afresh, so it says only where keys stand. It has the limit of viz/free-board.js; the rest keeps BUILD_MAX. The account service reads the same module, so nothing in it changes. A page is reported as before.
+- keyboards/try-on.js: Try it on your workbench, on a public page, lends the build to the workbench through the tab's own storage. Nothing is saved until Keep it, which leaves out the parts the person does not own.
+- live/lane-keys.js: in a live race with lanes, each typist's own keyboard, small, its last key down. It comes from their public page, so it follows Show my keyboard, and it rests with reduced motion.
+- New gate: keyboard-together.
+
+## Release TBA (make it real): your keyboard on paper, as a maker's files, and on your desk (2026-12-22)
+
+- keyboards/make.js turns the places of any board into the open JSON format for key positions and back, a plate in millimeters, sheets of paper at true size with a 100 mm rule, and closed solids for a 3D printer: a tray for the board and a keycap of each width. It is pure, and a board saved and opened again is the same board.
+- keyboards/phone-model.js makes the solid of keyboards/depth.js into a glTF file and a USDZ file, at true size, with no library. A browser that can open the second one on a table does.
+- keyboards/picture.js also makes a sticker: 10 inches wide at 300 dots to the inch, clear round the keyboard, with a white edge.
+- Every file is made in the browser. Nothing is sent. New gate: keyboard-real.
+
+## Release TBA (wear and depth): a keyboard you can turn in the light, that ages as you use it (2026-12-22)
+
+- keyboards/depth.js draws the build in depth with WebGL 2 and no library, from the same keys, forms, and colors as the flat drawing: caps by their profile, wood, metal, and clear plastic, one lamp, and its shadow. Its code loads when its window opens, and it draws only while something moves.
+- keyboards/wear.js counts the presses of each key since a set of caps was put on, when a run is over, and viz/live-keyboard.js draws a slight shine on the top edge of the most used, never under a letter. preferences.capWearOff turns it off.
+- engine/sounds.js: the shape of the caps, a mat, and the size of the board color the sound, as the case has done. It is worked out when the build is read, never at a key.
+- keyboards/life.js keeps how the build looked on each day it changed, eighty at most, and the workbench plays them through the morph.
+- New gate: keyboard-wear.
+
+## Release TBA (own layout): a layout of your own, judged by your own typing (2026-12-22)
+
+- engine/own-layout.js: a layout with keys that traded places has an address, "qwerty~own~adfj", from which engine/layouts.js makes it anywhere, as it makes a step of the bridge. The same layout has one address only. The bridge can lead to it.
+- engine/layout-judge.js counts what a layout asks of the hands, from the person's own pairs of letters, or from common English until there are 1,500 of them, and finds the single trade that would help most. It never says what speed anyone would reach.
+- Marks on a held key: keyJobs.types gives a key a mark to type with the hold key down. One press types one mark. The practice page asks for it only when a person has one.
+- New gate: own-layout.
+
+## Release TBA (free board): a board built key by key, and one shaped to your hands (2026-12-22)
+
+- viz/free-board.js keeps a board as one line of places, at most 4 KB, in preferences.freeBoards, six at most. viz/board-forms.js draws it like any other form, in any layout. A build wears it by its id, and a page from before it keeps the id and draws the plain keyboard, so no release has to come first.
+- pages/keyboard-free.js, on the workbench under Board: begin from a form, choose a key, a row, a hand, or all, drag or use the buttons or the keys, make it wider or taller, take keys off, add them. Each change is kept at once and can be undone.
+- The case is a piece under each key, wide enough to join, so it fits whatever is made.
+- keyboards/hand-form.js sets out a board shaped to the hands, and keyboards/hand-measure.js reads five touches as a hand. Only the shape is kept.
+- New gate: free-board.
+
+## Release TBA (layout bridge): another layout, a few letters at a time (2026-12-22)
+
+- New page, /lessons/layout/ (src/bridge.njk). engine/bridge.js puts two layouts side by side as rings of letters and takes them apart two letters at a time, the rarest of each ring waiting, so at most three move in a step and a letter that is home stays home. 2,854 pairs of layouts can be crossed, in 16 steps at most.
+- A step is a layout with an address, "qwerty~dvorak~3", from which engine/layouts.js makes it anywhere. It is in no list, it is always translated from the physical key, and a run typed on it is marked with it.
+- The crossing is kept in preferences.bridge (engine/bridge-progress.js). A letter is ready after 20 presses, 95 in 100 right, and no more than a third slower than the person's own letters that stayed. The practice page adds a run's presses when it ends.
+- New gate: layout-bridge.
+
+## Release TBA (keyboard morph): letters that travel, and keys with jobs (2026-12-22)
+
+- A keyboard drawn again in another layout or form moves there (viz/morph.js): each letter keeps its cap and goes to its new place, a key that is gone shrinks away, and the case takes its new shape. viz/live-keyboard.js draws the true keyboard at once and the morph moves what is drawn from where it stood, so nothing on the page is ever false. It runs wherever the keyboard shows, never in a run, while a page is being put together, or with less motion.
+- The workbench's Board row has the layout of Settings, says how many keys moved, and has a slider back and forth through the change.
+- Any key can have up to four jobs from one list (keyboards/jobs.js), kept in preferences.keyJobs. A key that types does its job only with the layer shown or the person's hold key down; any other key does it on every page. In a run only sound, New test, and Same words again are done. shortcuts.js asks once for each key, by a look in a map; what does a job loads with the first.
+- The settings keys of release K6 are the first eight of the layer, and the knob turns one of four things. Show the settings keys, under Lights, is now Show the jobs on the keys, under Single keys.
+- New gates: keyboard-morph (every layout, shape, and board) and key-jobs.
+
+## Release 720: Trades, rebuilt (2026-12-22)
+
+- Number 16 of the build order for the Shop, the profile, Your items, Trades and keyboards. Three parts: For you (listings that ask for something ready in your items), Listed now (cards with the grade, what is wanted and the Shop price; Find, Kind and Sort from seven listings on), and Yours (Listings, Offers and Finished). With nothing listed the page says so, and what Trades is for.
+- One sheet: a listing's band ("Shop price 150. Sells back for 75."), the way to the trader's page, and Make this trade? with both sides and your coins after. The second dialog is gone.
+- GET /trade/listings answers anyone with the listings for everyone, without a codename; the signed-out page reads it. Twenty offers may wait at once, the owner's answer of November 24.
+- The three tiles are one line of coins, with what a new account's days still bring.
+
+## Release 719: coins from a trade arrive at once (2026-12-22)
+
+- The owner's words of December 22, 2026: nobody "should need to wait to get coins from trades". The coins of a trade reach the trader's purse in the trade's own batch. What still waited from older trades is given at the account's next request, or by the hourly sweep, whatever day it was due. The first count of a new account is another matter and stays as it is.
+- A trade moves at most twice the Shop's price of the thing it is for, in coins (coinCap, engine/trading-post.js), checked by the account service when a thing is listed, offered for, countered and traded. The three forms say the Shop price and the limit beside the amount. Terms agreed before are held to it when they are taken.
+- No migration: trade_arrivals stays, and empties itself.
+
+## Release 718: trying things on (2026-12-22)
+
+- Number 11 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Shop's picture is a stage: Keep it on leaves a thing on it, Trying on lists what is there with its price, and one button buys all of it, one purchase after another by the one road, so the account service checks each. What is tried lives in the open page alone.
+- social/try-preview.js shows what the other kinds do, each on a press in the thing's own sheet. Its code, the drawings and the sounds come only when asked for, and with less motion asked for nothing moves of itself.
+- On a phone the slim bar shows the outfit being tried and links back to the list.
+- What a purchase costs is a ledger (social/ledger.js), on the Trying on card and on the sheet that buys one thing: the price or the total, what you have, and what is left after or still to go. The sentence that said it is gone, and Buy no longer carries the price. Two buttons that do not fit side by side stand one over the other (the owner, December 22, 2026).
+
+## Release 717: sets, and marks earned by use (2026-12-22)
+
+- Number 19 of the build order for the Shop, the profile, Your items, Trades and keyboards. The time typed on each whole keyboard in use is kept with the profile (boardTime, engine/board-time.js), summed across devices, and its sheet marks 10, 50 and 100 hours. Nothing is paid for a mark.
+- setsOf in engine/depot.js counts what is held of each kind, and setText says it, for Your items (release 696) and the gates.
+- The promise of numbered runs is withdrawn from the guide and the code: nothing is scarce on purpose.
+
+## Release 716: how coins are earned (2026-12-22)
+
+- Number 18 of the build order for the Shop, the profile, Your items, Trades and keyboards; plans/coins.md has the table and the reasons. Every figure on the pages is read from the rewards table.
+- A campaign is any five of a week's seven daily missions, from the week of December 21, 2026. The Missions page says how many are done, and the week's dispatches no longer speak of seven days.
+- The first run finished pays 50 coins once (first:run in the ledger), paid to everyone who had typed before it, and the first results card says what the coins are for. The account service credits it once.
+- A supply drop is 15 coins, from December 28, 2026 in the ledger and in the service; an older one keeps its own.
+- The year's mission runs from a person's first day; 2026 counts from January 1 and runs on to that day in 2027.
+- Two feats ask for 100 days of practice in place of a 100-day streak. Nobody who has them loses them.
+- The mission log no longer counts live races as missions.
+
+## Release 715: the Shop with its goods in view (2026-12-22)
+
+- Number 10 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Shop no longer hides its shelves behind headings: each part draws every shelf with its first four items (six on a computer) and a button for the rest in place. The parts are You, Typing and Keyboards.
+- Each part starts with Within your coins, one of each kind in turn, and what is in season, and ends with what is earned and never sold. Show narrows by coins, grade or holiday; Find by name looks through every part.
+- A card is one button that opens the one sheet, read out with its name, grade, price and how many more coins it takes. The sheet does the buying.
+- Drawings are made as their cards come near the window, one a task, and the long shelves go in 24 at a time.
+- On a phone a slim bar keeps your picture and coins in view once they scroll away.
+- The sheet no longer says gear shows only on large pictures.
+- Below 1024 px a shelf is one row that moves sideways: on a phone three whole cards and the edge of a fourth, with All beside the title. The page had come to 11.6 screens on a phone, and the owner chose this at under six (December 22, 2026). Every shelf shows six cards until it is asked for the rest. In the Shop, Your items and Trades the search hint and the choices beside it are never cut, down to 320 px.
+
+## Release 714: one balance everywhere (2026-12-22)
+
+- Number 6 of the build order. social/my-coins.js is the one figure: the account service's last word once it keeps the coins, else this browser's own count. The Shop, the Pay book, the head of You, the picture menu and the results card read it. The line that says what is on the way is release 612b's.
+- The Pay book's balance is the account's. What has not arrived is one entry at the top, and so is any difference between the two counts ("Set right by your account"), so the running balances still add up.
+- A sale back counts at the coins it brought, kept with it from now on, as release 612b counts a purchase at the price paid.
+
+## Release 713: the sheet finishes the job (2026-12-22)
+
+- Number 4 of the build order. social/item-sheet.js says the coins before and after a purchase (balanceLine) or how many more it takes, and offers Wear it, or Use it for a cursor, a background, a nameplate or an effect, right after Buy. This is the one place the Shop shows a thing you own, narrowly, as approved.
+- A whole keyboard offers Use it, and a part leads to the workbench. The first keyboard used in a browser (tt:board-shown) turns the keyboard under the typing text on when it was off, says so, and is hidden in one press.
+- The one sheet and the flags' list are a box in the middle from 640 px (components/sheet.css). The Pay book has a Shop row.
+- check-depot pinned "It is in Your items." with no Wear, and a sheet with no balance; it now pins the new sheet.
+
+## Release 712: small repairs to Trades (2026-12-22)
+
+- The Trades part of number 3 of the build order. Three empty states, each true: nothing of anyone's, nothing but your own, and nothing to trade yet, with Missions and Shop.
+- An offer, a counter and a new listing keep their sheet open until the service answers, and say an error inside it (role="alert"), where it was written on the page behind.
+- Another item starts at "Choose an item". The blank choice was never added, so a listing asked for the first thing in the catalog.
+- social/trade-kept.js keeps the service's last word on coins and open listings. A thing's sheet offers List in Trades only when it can be listed, and See your listing when it is.
+- The signed-out row of a You page takes the address to come back to; Trades is the first to give it.
+
+## Release 711: the room stays away everywhere (2026-12-22)
+
+- Number 2 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Trades half came with release 612b; this is the rest, on the same switch (ROOM_SHOWN, util/quarters-switch.js).
+- A public page carries no room, pet or room switch, whatever was stored before. The switch a person chose stays in their own profile.
+- The Pay book says "A purchase", "A sale back" and "an item" for the room's old lines, among the Shop's own, with no drawing and no link. The inbox names no room thing. The Shop's help no longer speaks of kinds and styles.
+
 ## Release 710: Camps ask before they delete (2026-12-22)
 
 - Close the camp deleted the camp, its races, books, brackets, relays, boss and marks for everyone at one press. It asks first, with the site's own question and a typed word, as a class and a family do, and says how many people are in it.
@@ -161,6 +306,22 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - On the workbench, new colors cross the keyboard from left to right, and the keys of another board come up in the same order (dressKeyboard). Nothing moves on the first drawing or with less motion asked for.
 - A thing bought in the Shop lands in its sheet, once (social/item-sheet.js), and its drawing no longer empties while the sheet changes its words. check-depot holds it.
 - check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
+## Release TBA (M8): the races and the games (2026-12-22)
+
+- plans/motion-2.md, M8. In a live race the other cursor closes the difference between a guess and the place that arrives over 150 ms (live-run.js, theirShown); it hopped 9 to 40 px twice a second. At the finish the line about the racer beside you and the line between races have their room from the first paint, so Race again stays where it is.
+- games/shell.js plays a late frame in pieces of 50 ms and draws once, so a round's clock keeps real time on a slow phone: with every frame held up 90 ms it ran at 0.52 to 0.54 of it in Fireworks, Keep the Fire and Star Shooter, and at 1.00 to 1.01 now. A frame more than a quarter of a second late is still not made up.
+- Keep the Fire: a creature thrown back goes out over some 200 ms, with its word; the plates and the keeper ease by time and not by the frame.
+- Typing Race's strip shows a whole speed four times a second. A game's end card arrives as the results card does, and the score alone counts.
+- Ciphers reads the layout once for each letter shown, not once a cell. Catch, Storm and Star Shooter move by opacity and transform; --gx-hit and --gx-gone take in eight hand-written times.
+- Gate: motion has a part G. On the train it fails all six.
+
+## Release TBA (M7): letting go of a sheet (2026-12-22)
+
+- plans/motion-2.md, M7. util/sheet-swipe.js is one helper for the page, wired once in main.js, in place of three (its own, the test's setup, your picture's menu) and eight calls. Every sheet that rises from the bottom of a phone can be pulled, where most had a grip that did nothing.
+- The sheet follows the finger and its dim goes by the distance. Past a third of its height (120 px at most), or flicked, it carries on down, solid; short of that it settles on the spring. What follows the finger is the stylesheet's rule (sheet.css, "Under the finger"), so there is no timer and nothing left written on the sheet.
+- It closes as Escape does, by a cancel event the sheet may keep. A field, a sheet that is scrolled down, and the test's list of modes keep the finger to themselves.
+- Gates: motion has a part P; picture-menu pulls by touch and not by pointer events, which is how the sheet is pulled now.
+
 ## Release TBA (M6): one set of times (2026-12-22)
 
 - plans/motion-2.md, M6 and its section 5. --t-count (600 ms) joins the set and --ease-elastic and --move-near leave it. Every hand-written time in the interface's stylesheets takes a token; the blink, a time to read by, and the step between two places a script writes have names (--blink, --read, --step) in the rule that uses them. Twenty-four transitions that gave no curve take --ease.

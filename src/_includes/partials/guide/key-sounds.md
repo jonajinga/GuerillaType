@@ -10,6 +10,8 @@ A key sound plays for each key you press, and an error sound plays for a wrong k
 
 {% set synths = [] %}{% for s in soundThemes %}{% if s.kind == "synth" %}{% set synths = (synths.push(s.name), synths) %}{% endif %}{% endfor %}The sounds made in your browser are {% for n in synths %}{% if loop.last %}and {% endif %}{{ n }}{% if not loop.last %}, {% endif %}{% endfor %}. The recordings are {% for s in soundThemes.recorded %}{% if loop.last %}and {% endif %}{{ s.name }}{% if not loop.last %}, {% endif %}{% endfor %}. Each recording downloads one small file from this site the first time you choose it, and Settings names who made it.
 
+**Tune** makes each letter a note. The same letter is always the same note, no two notes clash, and each space moves to the next chord, so ordinary words make a tune in your own rhythm. A slip is a rest: with Tune on, the error sound plays only if **Error sound with the key sounds off** is on.
+
 Press **Play a sample**, or type in the box under the picker, to hear a sound before you keep it.
 
 ### Your keyboard as a key sound

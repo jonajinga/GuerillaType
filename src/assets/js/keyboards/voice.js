@@ -18,6 +18,9 @@
                (release K9; keyboards/desk-build.js), which plays with that
                keyboard without buying it; "" for the feel's.
 
+     make      what else colors it (engine/sounds.js, shape): the profile of
+               the caps, a mat under the board, and the board's size.
+
    All follow the one rule of the workbench: what a build sets, the build
    wins; what it leaves unset follows what it always followed. */
 
@@ -44,10 +47,11 @@ export function caseKindOf(def) {
    default; `build` to ask of another). */
 export function voiceOf(p = getActive(), build) {
   const prefs = (p && p.preferences) || {};
-  let material = "plastic", tone = "";
+  let material = "plastic", tone = "", make = {};
   try {
     const all = wornFor(p, build), worn = all.values;
     tone = worn.voice || (all.desk && all.desk.voice) || "";
+    make = { profile: worn.profile || "low", mat: !!worn.mat, form: all.form || "" };
     if (worn.case) material = caseKindOf({ case: { material: worn.case } });
     else {
       const id = boardIdOf(p, build);
@@ -55,7 +59,7 @@ export function voiceOf(p = getActive(), build) {
       if (info) material = caseKindOf(info.def);
     }
   } catch { /* nothing worn, no board */ }
-  return { feel: resolveBuild(prefs, build).feel, material, tone };
+  return { feel: resolveBuild(prefs, build).feel, material, tone, make };
 }
 
 /* The partners' list read when the desk holds a partner's keyboard the page

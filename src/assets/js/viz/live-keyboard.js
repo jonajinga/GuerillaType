@@ -57,9 +57,11 @@
    chosen. The keydown handler hands a key to the light and asks for a
    frame, as it does for the press. */
 
+import { lineOf } from "./free-board.js";
+import { capture, play, finish, forget, seek, changeOf, morphing } from "./morph.js";
 import { reducedMotion, onMotionChange } from "../util/motion.js";
 import { fingerForKey, bucketLabel, NUMPAD_KEYS, keyCellFor, getLayout } from "../engine/layouts.js";
-import { capsOf, stageOf, drawnLook, narrowScreen, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y } from "./keyboard-geometry.js";
+import { capsOf, stageOf, drawnLook, narrowScreen, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y, SHELL_PAD } from "./keyboard-geometry.js";
 import { createFlashGuard } from "./flash-guard.js";
 import { writeText } from "../util/write-text.js";
 import { LIGHT_CSS, GLOW, TRAVEL, PRESS, CALM_LIGHTS, GLOW_LIGHTS, PRESS_LIGHTS } from "../keyboards/build.js";
@@ -387,6 +389,8 @@ export function dressKeyboard(kind) {
   if (host.hasAttribute("data-still") || reducedMotion()) return;
   for (const k of placedKeys) k.g.style.setProperty("--kb-x", (k.x / placedW).toFixed(3));
   void svg.getBoundingClientRect();
+  /* The keys of another board are already on their way (viz/morph.js). */
+  if (kind === "board" && morphing()) return;
   host.setAttribute("data-dressing", kind);
   void svg.getBoundingClientRect();
   dressTimer = setTimeout(() => host.removeAttribute("data-dressing"), 640);
@@ -512,12 +516,56 @@ function paintLabels(shift, caps) {
   });
 }
 
+/* WEAR (keyboards/wear.js): the caps a person types on most take a slight shine,
+   a light on the top edge of the cap and never under its letter. `map` is
+   { code: 0 to 1 }, or null for caps with none. Drawn with the keys, so it
+   costs a keypress nothing. */
+let wearMap = null;
+export function setKeyboardWear(map) { wearMap = map && typeof map === "object" ? map : null; paintWear(); }
+function paintWear() {
+  if (!svg) return;
+  svg.querySelectorAll(".live-kb__shine").forEach((n) => n.remove());
+  if (!wearMap) return;
+  for (const [code, v] of Object.entries(wearMap)) for (const g of caps.get(code) || []) {
+    const cap = g.querySelector("rect.live-kb__cap"); if (!cap) continue;
+    const n = (a) => Number(cap.getAttribute(a)), w = n("width"), s = el("rect", { x: n("x") + w * 0.16, y: n("y") + 3, width: w * 0.68, height: 5, rx: 2.5, ry: 2.5, class: "live-kb__shine", "fill-opacity": (Math.min(1, v) * 0.8).toFixed(2) });
+    cap.after(s);
+  }
+}
+
+/* THE MORPH (viz/morph.js). A keyboard that is on the page and is drawn again
+   in another layout or form moves there: in Settings, on the workbench, and
+   under the typing text between runs. Never during a run, never while a page
+   is still putting its keyboard together, and never because the window changed
+   its width. What moved is kept for the workbench to tell. */
+/* The places of a free board as last drawn (viz/free-board.js). */
+let drawnLine = "";
+let settled = 0, resizing = false, lastChange = null;
+const SETTLE_MS = 1200;
+export const keyboardChange = () => lastChange;
+export const seekKeyboard = (v) => seek(v);
+function mayMorph(layoutName, look) {
+  const host = document.getElementById("tt-live-keyboard");
+  if (resizing || !placedKeys.length || !host || host.hidden || document.hidden || !settled || performance.now() - settled < SETTLE_MS) return false;
+  if (isStill() || document.body.hasAttribute("data-running") || layoutName === "numpad" || currentLayout === "numpad") return false;
+  return currentLayout !== layoutName || !askedLook !== !look || (!!look && (askedLook.board !== look.board || lineOf(look.board) !== drawnLine || askedLook.shape !== look.shape));
+}
+/* The first key pressed ends a morph and takes the marks off, after the key
+   has been answered. */
+function endMarks() {
+  document.removeEventListener("keydown", endMarks, true);
+  requestAnimationFrame(() => { finish(); if (svg) for (const g of svg.querySelectorAll(".is-moved")) g.classList.remove("is-moved"); });
+}
+
 export function mountLiveKeyboard(layoutName = "qwerty", look) {
   svg = document.getElementById("tt-live-keyboard-svg");
   fingerEl = document.getElementById("tt-live-keyboard-finger");
   if (!svg) return;
+  const oldKeys = placedKeys, otherLayout = currentLayout !== layoutName, was = mayMorph(layoutName, look) ? capture(svg, placedKeys) : null;
+  if (!was) { forget(); lastChange = null; }
   currentLayout = layoutName;
   askedLook = look || null;
+  drawnLine = lineOf((look && look.board) || "");
   const drawn = drawnLook(look) || {};
   currentLook = { ...keyboardLook({ keyboardShape: drawn.shape, keyboardLabels: drawn.labels, keyboardKeys: drawn.keys }), board: drawn.board || "", stage: drawn.stage || null, round: !!drawn.round };
   legendAt = look && ["top-left", "front"].includes(look.position) ? look.position : "center";
@@ -536,6 +584,11 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
     host.toggleAttribute("data-cased", layoutName !== "numpad" && !!(currentLook.board || currentLook.stage));
   }
   buildSvg(layoutName);
+  if (was) {
+    lastChange = { ...changeOf(oldKeys, placedKeys), layout: otherLayout };
+    if (otherLayout) for (const k of lastChange.keys) k.g.classList.add("is-moved");
+    if (play(svg, placedKeys, was)) document.addEventListener("keydown", endMarks, true);
+  }
   watchWidth();
   if (currentLook.labels === "shift" && !shiftBound) {
     document.addEventListener("keydown", watchShift, true);
@@ -548,6 +601,7 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
 export function showLiveKeyboard(visible) {
   const host = document.getElementById("tt-live-keyboard");
   if (host) host.hidden = !visible;
+  settled = visible ? settled || performance.now() : 0;
   if (visible) { fitLegends(); setTimeout(warmBoldLegends, 0); }
 }
 
@@ -563,7 +617,8 @@ function watchWidth() {
   widthWatch = new ResizeObserver(() => {
     if (host.hidden) return;
     if (askedLook && askedLook.board && !askedLook.stage && narrowScreen() !== wasNarrow) {
-      mountLiveKeyboard(currentLayout, askedLook);
+      resizing = true;
+      try { mountLiveKeyboard(currentLayout, askedLook); } finally { resizing = false; }
       setKeyboardFade(lastFade);
       if (lastNext) highlightChar(lastNext);
     }
@@ -575,20 +630,27 @@ function watchWidth() {
    small, up to what its cap holds; a word that would not fit its cap at 12 px
    is left off, and the key is known by its place, as on a small real board. */
 const MIN_PX = 12;
+/* A saved picture is larger than the page's own drawing, so its words are fitted
+   to the keys and not to the screen while `take` reads it, all in one turn, so
+   nothing on the page is seen to change. The workbench asks for it. */
+let fullSize = false;
+export function atFullSize(take) { fullSize = true; try { fitLegends(); return take(); } finally { fullSize = false; fitLegends(); } }
 function fitLegends() {
   const host = document.getElementById("tt-live-keyboard");
   if (!svg || !host || !(currentLook.board || currentLook.stage)) { if (host) { host.style.removeProperty("--kb-min"); host.removeAttribute("data-tight"); } return; }
   const w = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
   if (!w.width || !w.height || !vb || !vb.width) return;
   /* the drawing keeps its shape, so the tighter of the two sides sets its size */
-  const min = Math.ceil((MIN_PX * 10) / Math.min(w.width / vb.width, w.height / vb.height)) / 10;
+  const min = fullSize ? MIN_PX : Math.ceil((MIN_PX * 10) / Math.min(w.width / vb.width, w.height / vb.height)) / 10;
   host.style.setProperty("--kb-min", `${min}px`);
   /* with letters this large for their caps there is no room for a second mark */
   host.toggleAttribute("data-tight", min > 24);
   const size = Math.max(14, min);
   for (const t of svg.querySelectorAll(".live-kb__lbl--mod")) {
     const room = Number(t.dataset.room) || 0, need = t.textContent.length * size * 0.58;
-    t.toggleAttribute("data-off", need > room);
+    t.toggleAttribute("data-off", need > room && !fullSize);
+    /* In a picture a word too wide for its key is set smaller to fit it. */
+    if (fullSize && need > room && room > 0) t.style.fontSize = `${Math.floor((size * room * 10) / need) / 10}px`; else if (t.style.fontSize) t.style.removeProperty("font-size");
   }
 }
 
@@ -753,6 +815,7 @@ function buildSvg(layoutName) {
       attrs["data-shift"] = cap.shift;
     } else if (cap.kind === "mod" && cap.code) attrs["data-code"] = cap.code;
     if (cap.accent) attrs["data-accent"] = "";
+    if (cap.place) attrs["data-place"] = cap.place;
     /* Alice turns each half inward (keyboard-geometry.js). */
     if (cap.rot) attrs.transform = `rotate(${cap.rot} ${cap.px} ${cap.py})`;
     const g = el("g", attrs);
@@ -802,7 +865,7 @@ function buildSvg(layoutName) {
       m.textContent = cap.shift;
       g.appendChild(m);
     }
-    placedKeys.push({ g, x, y, w, h, transform: attrs.transform || "", finger: cap.finger || "", ch: cap.kind === "char" && cap.base ? String(cap.base).toLowerCase() : "", id: capId(g) });
+    placedKeys.push({ g, x, y, w, h, transform: attrs.transform || "", finger: cap.finger || "", ch: cap.kind === "char" && cap.base ? String(cap.base).toLowerCase() : "", id: capId(g), code: cap.code || "" });
     const codes = cap.code && cap.kind === "char" ? [cap.code] : cap.kind === "space" ? ["Space"] : cap.id === "_enter" ? (currentLook.board === "full" ? ["Enter"] : ["Enter", "NumpadEnter"]) : cap.id === "_backspace" ? ["Backspace"] : cap.id === "_shift-l" ? ["ShiftLeft"] : cap.id === "_shift-r" ? ["ShiftRight"] : cap.code ? [cap.code] : [];
     for (const c of codes) {
       if (!caps.has(c)) caps.set(c, []);
@@ -811,6 +874,7 @@ function buildSvg(layoutName) {
     svg.appendChild(g);
   }
   paintArtisan();
+  paintWear();
   if (lights) lights.rebuild(placedKeys, placedW);
   if (alive) alive.rebuild();
 }
@@ -839,7 +903,12 @@ function drawStage(st) {
     g.appendChild(el("rect", { x, y, width: w, height: h, rx: h / 2, class: "live-kb__rest" }));
     g.appendChild(el("rect", { x: x + 8, y: y + 5, width: w - 16, height: 6, rx: 3, class: "live-kb__rest-shine" }));
   }
-  for (const c of st.cases) g.appendChild(el("rect", { x: c.x, y: c.y, width: c.w, height: c.h, rx: 18, class: "live-kb__case" }));
+  /* The case of a free board: first the edge of every piece, then their faces
+     over the edges between, so the pieces read as one. */
+  if (st.shells) {
+    const P = SHELL_PAD, at = (c) => ({ x: c.x * PITCH_X - P, y: c.y * PITCH_Y - P, width: c.w * PITCH_X - GAP + 2 * P, height: c.h * PITCH_Y - GAP + 2 * P, rx: 18, ...(c.rot ? { transform: `rotate(${c.rot} ${c.px} ${c.py})` } : {}) });
+    for (const face of [0, 1]) for (const c of st.shells) g.appendChild(el("rect", { ...at(c), class: `live-kb__case live-kb__shell${face ? " live-kb__shell--face" : ""}` }));
+  } else for (const c of st.cases) g.appendChild(el("rect", { x: c.x, y: c.y, width: c.w, height: c.h, rx: 18, class: "live-kb__case" }));
   svg.appendChild(g);
 }
 

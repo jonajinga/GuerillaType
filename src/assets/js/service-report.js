@@ -16,6 +16,7 @@
    reports only the rest. */
 
 import { pointsOf, addTo, totalsOf, milestoneLine, milestonesOf, MILESTONE_COINS } from "./engine/service.js";
+import { addBoardTime } from "./engine/board-time.js";
 import { updateActive } from "./profiles.js";
 import { serviceText } from "./util/service-line.js";
 import { todayIso, localHourKey } from "./util/format.js";
@@ -67,6 +68,7 @@ export function reportService({ activeMs, acc, keys, suspect = false, even = fal
     updateActive((p) => {
       before = totalsOf(p).week.pts;
       addTo(p, b, { activeMs: ms, run });
+      if (b.why !== "timing") addBoardTime(p, ms);
       /* The run's own points, kept with its record (release 349; the
          Service book lists them run by run): `runId` names the run the
          recorder just saved, and `sentPts` what its pieces sent before. */

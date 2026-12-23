@@ -686,25 +686,26 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
     for (const t of ["keydown", "keyup"]) document.dispatchEvent(new KeyboardEvent(t, { code: "KeyG", key: "g", bubbles: true }));
     const tap = []; for (let i = 0; i < 4; i++) { await frame(); tap.push(key("KeyG").classList.contains("is-down")); }
     const watch = async (k) => {
-      const left = "Backquote", right = "Backslash", at = {}, kinds = new Set(), was = { l: getComputedStyle(key(left).querySelector(".live-kb__cap")).fill, r: getComputedStyle(key(right).querySelector(".live-kb__cap")).fill };
+      const left = "Backquote", right = "Backslash", at = {}, kinds = new Set(), places = new Set(), was = { l: getComputedStyle(key(left).querySelector(".live-kb__cap")).fill, r: getComputedStyle(key(right).querySelector(".live-kb__cap")).fill };
       document.querySelector(`.wb-choice[data-k="${k}"]`).click();
       const t0 = performance.now();
       while (performance.now() - t0 < 900) {
         await frame();
         if (h.getAttribute("data-dressing")) kinds.add(h.getAttribute("data-dressing"));
         const l = key(left), r = key(right); if (!l || !r) continue;
+        places.add(Math.round(l.getBoundingClientRect().left));
         if (at.l === undefined && getComputedStyle(l.querySelector(".live-kb__cap")).fill !== was.l) at.l = performance.now() - t0;
         if (at.r === undefined && getComputedStyle(r.querySelector(".live-kb__cap")).fill !== was.r) at.r = performance.now() - t0;
       }
-      return { kinds: [...kinds], l: at.l, r: at.r, after: h.getAttribute("data-dressing") };
+      return { kinds: [...kinds], places: places.size, l: at.l, r: at.r, after: h.getAttribute("data-dressing") };
     };
     return { first, shows, travel, tap, colors: await watch("keycaps:keyboard-caps-navy"), board: await watch("board:keyboard-form-tkl") };
   });
   const how = still ? "with less motion" : "with motion";
   chk(m.first === null && m.shows > m.travel, `M. ${how}: the keyboard is still when it is first drawn, and a deep press is shorter than the base it sinks into`, JSON.stringify([m.first, m.shows, m.travel]));
   chk(m.tap[0] === true && m.tap[3] === false, `M. ${how}: a tap inside one frame is seen, and the key comes up`, JSON.stringify(m.tap));
-  chk(still ? !m.colors.kinds.length && !m.board.kinds.length && Math.abs(m.colors.r - m.colors.l) < 60 : m.colors.kinds.join() === "colors" && m.colors.r - m.colors.l > 80 && m.board.kinds.join() === "board",
-    `M. ${how}: ${still ? "a new part and a new board are simply there" : "new colors cross the keyboard from left to right, and a new board's keys come up"}`, JSON.stringify([m.colors, m.board]));
+  chk(still ? !m.colors.kinds.length && !m.board.kinds.length && m.board.places <= 2 && Math.abs(m.colors.r - m.colors.l) < 60 : m.colors.kinds.join() === "colors" && m.colors.r - m.colors.l > 80 && m.board.places > 4,
+    `M. ${how}: ${still ? "a new part and a new board are simply there" : "new colors cross the keyboard from left to right, and a new board's keys go to their new places"}`, JSON.stringify([m.colors, m.board]));
   chk(m.colors.after === null && m.board.after === null, `M. ${how}: and nothing is left moving`, JSON.stringify([m.colors.after, m.board.after]));
   await c.close();
 }
@@ -781,7 +782,7 @@ chk(!(await kbOf(p)).builds[0].parts.includes(ALL_PARTS.case), "M. the site's ow
   await settled(p);
   chk((await p.locator("#wb-part-board [data-value]").textContent()).trim() === "60 percent", "M. and the workbench opens on it, with its board in the first row");
   await open(p, "board");
-  const rows = await p.evaluate(() => ({ mine: [...document.querySelectorAll("#wb-part-board .wb-field:first-child .wb-choice")].map((b) => `${b.dataset.v}|${b.getAttribute("aria-pressed")}`), shop: document.querySelectorAll("#wb-part-board [data-unowned]").length }));
+  const rows = await p.evaluate(() => ({ mine: [...document.querySelectorAll("#wb-part-board [aria-label='Your boards'] .wb-choice")].map((b) => `${b.dataset.v}|${b.getAttribute("aria-pressed")}`), shop: document.querySelectorAll("#wb-part-board [data-unowned]").length }));
   chk(rows.mine.join() === `plain|false,${board}|true` && rows.shop === 10, "M. the Board row offers the plain keyboard and the boards you own, and the other ten to try", JSON.stringify(rows));
   await p.locator('#wb-part-board [data-v="plain"]').click();
   chk((await kbOf(p)).builds.find((x) => x.id === k2.active).parts.join() === "board-plain" && !(await prefsOf(p)).quarters.places.keyboard, "M. the plain keyboard chosen on purpose is kept as a choice, and the old place is cleared with it");
@@ -886,8 +887,9 @@ console.log("\nN. Lights, all of them (release K6)");
   const held = await p.evaluate(() => ({ on: document.getElementById("tt-live-keyboard").dataset.fn, legends: [...document.querySelectorAll("#tt-live-keyboard-svg .live-kb__fnlbl")].map((t) => t.textContent) }));
   await p.mouse.up();
   await p.waitForTimeout(80);
-  chk(held.on === "on" && held.legends.join() === "Dim,Lit,Prev,Next,Soft,Loud,Off,On" && (await attr(p, "#tt-live-keyboard", "data-fn")) === null, "N. holding Fn shows second legends on the number row, and letting go takes them away", JSON.stringify(held));
+  chk(held.on === "on" && held.legends.slice(0, 8).join() === "Dim,Lit,Prev,Next,Soft,Loud,Off,On" && held.legends.length === 21 && (await attr(p, "#tt-live-keyboard", "data-fn")) === null, "N. holding Fn shows the jobs of the keys, the settings on the number row first, and letting go takes them away", JSON.stringify(held));
   /* The switch shows them too, and then the keys act. */
+  await open(p, "keys");
   await p.locator('label[for="wb-fn"]').click();
   chk((await attr(p, "#tt-live-keyboard", "data-fn")) === "on", "N. the workbench's switch shows the layer");
   const fnText = () => p.evaluate(() => {
@@ -905,7 +907,7 @@ console.log("\nN. Lights, all of them (release K6)");
     await p.setViewportSize({ width: w, height: 900 });
     await p.waitForTimeout(250);
     const t = await fnText();
-    chk(t.strip && /1 Dim, 2 Lit, 3 Prev, 4 Next, 5 Soft, 6 Loud, 7 Off, 8 On/.test(t.out[0].text) && t.out.every((x) => x.px >= 11.95), `N. at ${w} px the shown Fn text is all at least 12 px, and a strip names the eight keys`, JSON.stringify(t.out.filter((x) => x.px < 11.95)));
+    chk(t.strip && /1 Dim, 2 Lit, 3 Prev, 4 Next, 5 Soft, 6 Loud, 7 Off, 8 On/.test(t.out[0].text) && t.out.every((x) => x.px >= 11.95), `N. at ${w} px the shown Fn text is all at least 12 px, and a strip names the keys`, JSON.stringify(t.out.filter((x) => x.px < 11.95)));
   }
   await p.setViewportSize({ width: 1440, height: 900 });
   await p.locator('#wb-part-lights .seg[aria-label="Brightness"] [data-v="medium"]').click();

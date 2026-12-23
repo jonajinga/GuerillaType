@@ -273,18 +273,18 @@
    Only a transform moves, so no key changes the box or the text under it. */
 .live-kb[data-feel] .live-kb__cap{transition:fill var(--t-fast), stroke var(--t-fast), transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
 .live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:fill var(--t-fast), stroke .8s ease-out, stroke-opacity .8s ease-out, stroke-width .8s ease-out, transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
-.live-kb[data-feel] :is(.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__artisan){transition:transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
-.live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__artisan){transform:translateY(var(--kb-travel, 3.5px));transition-duration:var(--kb-down, 60ms);transition-timing-function:var(--kb-ease-down, linear)}
+.live-kb[data-feel] :is(.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transition:transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
+.live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transform:translateY(var(--kb-travel, 3.5px));transition-duration:var(--kb-down, 60ms);transition-timing-function:var(--kb-ease-down, linear)}
 /* Reduced motion, from the device or from the switch in Settings: the key
    does not move, and a fading ring is simply shown and taken away. */
 @media (prefers-reduced-motion: reduce){
-  .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__artisan){transform:none}
+  .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transform:none}
   .live-kb[data-feel] .live-kb__cap,.live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:none}
 }
-:root[data-motion="off"] .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__artisan){transform:none}
+:root[data-motion="off"] .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transform:none}
 :root[data-motion="off"] .live-kb[data-feel] .live-kb__cap,
 :root[data-motion="off"] .live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:none}
-.live-kb[data-still][data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__artisan){transform:none}
+.live-kb[data-still][data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transform:none}
 .live-kb[data-still][data-feel] .live-kb__cap,.live-kb[data-still][data-feel][data-light="trail"] .live-kb__cap{transition:none}
 
 /* Pulsing ring on the next-expected key when the finger-colors view
@@ -508,6 +508,22 @@
 .live-kb[data-dressing="colors"] .live-kb__key :is(.live-kb__cap,.live-kb__wall,.live-kb__lbl,.live-kb__sym,.live-kb__bump){transition:fill var(--t-fast) var(--ease) var(--kb-at), stroke var(--t-fast) var(--ease) var(--kb-at)}
 .live-kb[data-dressing="colors"] .live-kb__key{animation:kb-dip var(--t-fast) var(--ease) var(--kb-at) both}
 .live-kb[data-dressing="board"] .live-kb__key{animation:kb-rise var(--t-enter) var(--ease-spring) var(--kb-at) both}
+/* The shine of caps typed on for long (keyboards/wear.js), going down with its key. */
+.live-kb__shine{fill:#fff;pointer-events:none}
+/* The keys that went to another place with a change of layout keep an edge
+   of the accent color until the next key is pressed (viz/morph.js). */
+.live-kb__key.is-moved .live-kb__cap{stroke:var(--accent);stroke-width:2}
+/* A board being built key by key (pages/keyboard-free.js): the chosen keys, and
+   those that cover another. */
+.live-kb__svg[data-shaping]{touch-action:none}
+.live-kb__svg[data-shaping]:focus-visible{outline:2px solid var(--ring, var(--accent));outline-offset:4px}
+.live-kb__svg[data-shaping] [data-place]{cursor:grab}
+.live-kb__key.is-chosen .live-kb__cap{stroke:var(--accent);stroke-width:4}
+.live-kb__key.is-covered .live-kb__cap{stroke-dasharray:6 4;stroke:var(--fg-0);stroke-width:3}
+/* The case of a free board: its pieces' faces hide the edges between them. */
+.live-kb__shell{stroke-width:4}
+.live-kb .live-kb__shell--face{stroke:none}
+.live-kb__ghosts{pointer-events:none}
 @keyframes kb-dip{40%{translate:0 3px}}
 @keyframes kb-rise{from{translate:0 -9px;opacity:0}}
 @media (forced-colors:active){.live-kb__top{display:none}}

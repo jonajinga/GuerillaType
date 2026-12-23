@@ -6,6 +6,7 @@
 const BARE_MODIFIERS = new Set(["Shift", "Control", "Alt", "AltGraph", "Meta", "CapsLock", "Fn", "NumLock"]);
 
 export function attachInput(inputEl, host, handlers) {
+  inputEl.dataset.types = "";          // what is typed here is a text: keyboards/any-hand.js reads it
   /* Every listener below is registered through on(), which hands it
      this controller's signal, so detach() can take all of them off in
      one call. Without it nothing was ever removed: the practice page

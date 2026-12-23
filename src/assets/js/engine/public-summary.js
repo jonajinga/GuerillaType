@@ -48,8 +48,8 @@ import { defaultPicture } from "../util/default-picture.js";
    the count of achievements, were sent whatever was turned off. Unset
    means on: showOf reads a part the profile does not hold as
    SHOW_DEFAULT says. */
-export const SHOW_PARTS = ["level", "records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard", "service"];
-export const SHOW_DEFAULT = Object.freeze({ level: true, records: true, activity: true, library: true, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true, service: true });
+export const SHOW_PARTS = ["level", "records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard", "shelf", "service"];
+export const SHOW_DEFAULT = Object.freeze({ level: true, records: true, activity: true, library: true, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true, shelf: true, service: true });
 export const MAX_LIBRARY = 24;
 export const MAX_PINNED = 3;
 export const MAX_FAV_MODS = 3;

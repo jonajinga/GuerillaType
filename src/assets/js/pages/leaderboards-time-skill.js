@@ -31,7 +31,6 @@ import {
   skillBoardFor, skillLangOf, timeText,
 } from "../engine/time-skill.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
-import { swipeToClose } from "../util/sheet-swipe.js";
 import { kindById, boardOfChoice, isLanguage } from "../lb/picker.js";
 import { mountPicker, leftShort } from "../lb/picker-ui.js";
 import { mountSearch } from "../lb/search-ui.js";
@@ -326,7 +325,6 @@ function wire() {
     if (ev.target === f.sheet || ev.target.closest("[data-lb-close]")) closeFilters();
   });
   f.sheet.addEventListener("close", () => { try { el.open.focus({ preventScroll: true }); } catch {} });
-  swipeToClose(f.sheet, closeFilters);
   f.span.addEventListener("change", () => { span = TIME_WINDOWS.includes(f.span.value) ? f.span.value : TIME_OPENS_ON; go(); });
   f.layout.addEventListener("change", () => { layout = isRankedLayout(f.layout.value) ? f.layout.value : ""; go(); });
 }

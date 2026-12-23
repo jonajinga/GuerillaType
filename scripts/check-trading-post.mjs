@@ -9,11 +9,11 @@
    post.test.ts.
 
    Node, always:
-     A. The rules: 10 listings, no wait for gear, 1 to 10,000 coins, Everyone the
+     A. The rules: 10 listings, no wait for gear, 1 to 800 coins, Everyone the
         default; only catalog items tradable, the berets too; the one import keeps only
         Standard items and credits from the calendar, at the table's
         reward; a later credit only from the day before the import; a
-        Unique number reads "14 of 250"; the profile's trades decide
+        thing is numbered; the profile's trades decide
         what is owned, add their coins, and fold as a union.
      B. The account service: migration 0065's tables, each gone with its
         account, the swap's guard (trade_log.ok CHECK (ok = 1)) written
@@ -65,10 +65,12 @@ const DASH = /[–—]/;
 
 console.log("\n## A. The rules");
 {
-  chk(T.LISTING_CAP === 10 && T.COOLDOWN_HOURS === 0 && T.OFFER_CAP === 10 && T.MAX_COINS === 10000 && T.DEFAULT_AUDIENCE === "everyone", "10 listings, no wait for gear, 10 offers, 1 to 10,000 coins, Everyone the default");
+  chk(T.LISTING_CAP === 10 && T.COOLDOWN_HOURS === 0 && T.OFFER_CAP === 20 && T.MAX_COINS === 800 && T.DEFAULT_AUDIENCE === "everyone", "10 listings, no wait for gear, 20 offers, 1 to 800 coins, Everyone the default");
+  chk(T.coinCap("frame-rope") === 100 && T.coinCap("frame-brass") === 800 && T.shopPrice("frame-rope") === 50 && T.capLine("frame-rope") === "The Shop price is 50. A trade can bring up to 100 coins for it.", "a trade brings at most twice the Shop price in coins, and says both figures");
+  chk(T.bandText("frame-rope") === "Shop price 50. Sells back for 25." && T.bandText("nothing") === "", "the band a listing is read against");
   chk(["beret", "owner-beret", "head-beret", "Beret"].every((id) => !T.tradable(id)) && T.tradable("frame-rope") && T.tradable("head-beret-olive") && !T.tradable("nothing"), "a catalog item is tradable, the berets too; an id outside the catalog is not");
   chk(JSON.stringify(T.cleanTerms({ item: "neck-tags" })) === '{"item":"neck-tags"}' && JSON.stringify(T.cleanTerms({ coins: 30 })) === '{"coins":30}'
-    && [{ coins: 0 }, { coins: 10001 }, { coins: 2.5 }, { item: "owner-beret" }, { item: "neck-tags", coins: 3 }, null].every((t) => T.cleanTerms(t) === null), "terms are one item or 1 to 10,000 coins, never both, never an item outside the catalog");
+    && [{ coins: 0 }, { coins: 801 }, { coins: 2.5 }, { item: "owner-beret" }, { item: "neck-tags", coins: 3 }, null].every((t) => T.cleanTerms(t) === null), "terms are one item or 1 to 800 coins, never both, never an item outside the catalog");
   const now = Date.parse("2026-11-24T12:00:00Z");
   const plan = T.importPlan({
     bought: { "frame-rope": { at: "2026-11-20T00:00:00Z" }, "frame-brass": { at: "2026-11-20T00:00:00Z" }, "owner-beret": {}, "neck-tags": { at: "2030-01-01T00:00:00Z" } },
@@ -91,7 +93,7 @@ console.log("\n## A. The rules");
   /* A late addition: who is sent, and when. */
   {
     chk((read("src/assets/js/account.js").match(/if \(!HANDS_OVER_EARLY\) return;/g) || []).length === 1 && !/SENDS_LATE/.test(read("src/assets/js/account.js") + read("src/assets/js/social/late-addition.js")) && /soon after each of the others, once, as is any profile you add later/.test(read("src/privacy.md")), "a profile that joins later sends its count under the hand-over's switch, and the privacy page says so");
-    const store = new Map();
+    const store = new Map(), lent = ["localStorage", "document", "window"].filter((k) => globalThis[k] === undefined);
     globalThis.localStorage ??= { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
     globalThis.document ??= { querySelector: () => null };
     globalThis.window ??= { addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) };
@@ -103,6 +105,7 @@ console.log("\n## A. The rules");
       && now2({ profiles: [of("p1", { joining: true }), { id: "p2" }, of("p3", { account: "v" })] }) === "" && now2({ count: () => none }) === ""
       && now2({ result: { failed: [1], offers: [] } }) === "" && now2({ result: { failed: [], offers: [1] } }) === "" && now2({ result: null }) === "" && now2({ uid: "" }) === "",
       "it sends each of the account's own profiles once, after a clean sync, with a folded one's kept count first");
+    for (const k of lent) delete globalThis[k];   // the checks after this one read the room as node does, with no page at all
   }
   const holds = T.importHolds([{ id: "frame-brass", price: 400 }, { id: "q:kind-tree", price: 150 }, { id: "neck-tags", price: 50 }, { id: "back-cape", price: 700 }].filter((x) => T.tradable(x.id) || x.id.startsWith("q:")), 600, now, now);
   chk(holds.length >= 1 && holds[0].item === "neck-tags" && holds[0].due === new Date(now + 86400000).toISOString() && !holds.some((h) => h.item === "q:kind-tree") && T.importHolds([{ id: "frame-brass", price: 400 }], 1000, now - 60 * 86400000, now).length === 0,
@@ -132,17 +135,23 @@ console.log("\n## A. The rules");
     && T.creditOf("mission", "weekly:2026-11-23", { from, nowMs: now }).coins === 50 && T.creditOf("mission", "monthly:2026-11", { from, nowMs: now }).coins === 200
     && !T.creditOf("drop", "2026-11-24", { from, nowMs: now, coins: 26 }) && T.creditOf("drop", "2026-11-24", { from, nowMs: now, coins: 5 }).ref === "drop:2026-11-24",
   "a later credit counts only for a period still running the day before the import");
-  /* Release 246: a trade's coins arrive three days later, and a new
-     account's import arrives as it ages. */
-  chk(T.HOLD_DAYS === 3 && T.HOLD_MS === 3 * 86400000 && T.arrivesText(new Date(now + 3 * 86400000).toISOString(), now) === "Arrives in 3 days"
+  /* Release 246: a new account's import arrives as it ages. A trade's coins come with the trade. */
+  chk(!("HOLD_DAYS" in T) && T.arrivesText(new Date(now + 3 * 86400000).toISOString(), now) === "Arrives in 3 days"
     && T.arrivesText(new Date(now + 3600000).toISOString(), now) === "Arrives in 1 day" && T.arrivesText(new Date(now - 1).toISOString(), now) === "",
-  "a trade's coins arrive in 3 days, said as Arrives in N days");
+  "a trade's coins wait for nothing; what a new account's days bring is said as Arrives in N days");
   chk(T.importAllowance(0) === 1000 && T.importAllowance(86400000 * 2.5) === 1500 && T.IMPORT_START_COINS === 1000 && T.IMPORT_DAY_COINS === 250, "a new account's import: 1,000 at first, 250 more each day");
-  chk(T.numberText(14, 250) === "14 of 250" && T.numberText(null, 250) === "" && T.numberText(300, 250) === "", "a Unique item's number reads 14 of 250, and nothing without one");
+  chk(!("numberText" in T) && !/numbered runs|\d+ of \d+, once/.test(read("src/_includes/partials/guide/trading-post.md")), "no thing is numbered, and the guide promises none");
   chk(T.ready(new Date(now).toISOString(), now) && T.cooldownText(new Date(now).toISOString(), now) === "", "no wait: gear just received can be listed at once (the owner, December 13, 2026)");
   chk(T.dispatchText("offer", "Scout BrassKestrel482", "frame-rope") === "Scout BrassKestrel482 made an offer for your Rope frame."
     && T.dispatchText("counter", "Scout BrassKestrel482", "frame-rope") === "Scout BrassKestrel482 countered your offer for the Rope frame."
     && T.dispatchText("done", "", "frame-rope") === "Your trade with Someone for the Rope frame is done.", "the dispatches' words");
+  /* In node there is no page, so the room counts as shown; a stand-in page with no gt-quarters meta says it is away. */
+  const hadDoc = globalThis.document;
+  globalThis.document = { querySelector: () => null };
+  try {
+    chk(["offer", "counter", "done"].every((w) => !/mug|room/i.test(T.dispatchText(w, "BrassKestrel482", "q:desk-mug"))) && T.dispatchText("done", "BrassKestrel482", "q:desk-mug") === "Your trade with BrassKestrel482 is done."
+      && T.dispatchText("done", "BrassKestrel482", "frame-rope") === "Your trade with BrassKestrel482 for the Rope frame is done.", "with the room put away, the inbox names no room thing, and names the rest as before");
+  } finally { if (hadDoc === undefined) delete globalThis.document; else globalThis.document = hadDoc; }
   /* The profile follows the service. */
   const P = { depot: { bought: { "frame-rope": { at: "2026-11-20T00:00:00Z", price: 50 } }, banked: {}, drops: {}, trades: {
     t1aaaaa: { at: "2026-11-22T00:00:00Z", in: ["neck-tags"], out: ["frame-rope"], coins: 0 },
@@ -215,9 +224,9 @@ console.log("\n## B. The account service");
     && lineFor({ kind: "trade", data: { what: "done" } }, null) === "Your trade with another trader is done." && !/Rope|coin/i.test(lineFor({ kind: "trade", data: { what: "counter", item: "frame-rope" } }, "X-1")),
   "a notification says who and what, never the item or the coins");
   chk(existsSync(join(ROOT, "workers/api/test/trading-post.test.ts")), "the service's tests are there");
-  /* Release 246: the coins a trade brings wait in trade_arrivals, in the
-     swap's one batch, and never go straight to the purse. */
-  chk(/INSERT INTO trade_arrivals/.test(swap) && !/SET coins = coins \+/.test(swap) && /HOLD_MS/.test(swap), "a trade's coins set out for the purse and arrive three days later");
+  /* The coins a trade brings reach the purse in the swap's one batch. */
+  chk(!/trade_arrivals/.test(swap) && !/INSERT INTO trade_arrivals/.test(src) && /UPDATE trade_purses SET coins = coins \+ \?/.test(swap) && !/trade_arrivals WHERE[^`]*due <=/.test(src), "a trade's coins reach the purse in the trade itself, and what waited from older trades is given whatever day it was due");
+  chk(/if \(s\.n\) underCap\(s\.x/.test(swap) && (src.match(/underCap\((item|l\.item), (want|give|ask)\)/g) || []).length === 3, "the limit on coins is checked when a thing is listed, offered for, countered and traded");
   chk(/const age = await ageOf\(env, user\.id, nowMs\);/.test(src) && /Math\.min\(plan\.coins, importAllowance\(age\)\)/.test(src) && /await settle\(env, user\.id\)/.test(src), "the import is capped by the account's age, and what is due arrives before every route");
   /* Release 612b. */
   const hm = existsSync(join(ROOT, "workers/api/migrations/0111_import_holds.sql")) ? read("workers/api/migrations/0111_import_holds.sql").replace(/--.*$/gm, "") : "";
@@ -236,16 +245,16 @@ console.log("\n## C. The site's source");
   chk(/\.\.\.\(ACCOUNTS \? \[\{ label: "Trades", href: "\/you\/trades\/"/.test(supply), "a row in You's Gear group (release 188; Play's Supply group before it), with accounts only");
   const page = read("src/you-trading-post.njk");
   chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/you\/trades\/" : false\)/.test(page), "the page is built only with accounts");
-  chk(/you\.title\("Trades"/.test(page) && /apple\.tiles\(/.test(page) && /\{% include "partials\/you\/item-sheet\.njk" %\}/.test(page) && /apple\.sheet\("trading-new"/.test(page) && /apple\.confirm\("trading-confirm"/.test(page) && /apple\.empty\(/.test(page) && /you\.signedOut\(/.test(page),
-    "the shared parts: the large title, tiles, the one sheet for every thing, the new-listing sheet, the confirmation, the empty state, and Sign in");
-  /* Release 246: the page says the rule in a sentence, and lists the coins on the way. */
-  chk(/Coins you receive in a trade arrive \{\{ tradingRules\.holdDays \}\} days later, and until then they cannot be spent or traded\./.test(page) && /data-trading-way-rows/.test(page) && /arrivesText\(/.test(read("src/assets/js/panels/trading-post.js")),
-    "the page explains that a trade's coins arrive 3 days later, and shows each with Arrives in N days");
+  chk(/you\.title\("Trades"/.test(page) && /\{% include "partials\/you\/item-sheet\.njk" %\}/.test(page) && /apple\.sheet\("trading-new"/.test(page) && !/trading-confirm/.test(page) && /apple\.seg\("Yours"/.test(page) && /id="account-signed-out"/.test(page),
+    "the shared parts: the large title, the one sheet for every thing, which asks before a trade too, the new-listing sheet, Yours in three parts, and Sign in");
+  /* The page: the coins change hands with the items, and what is on the way is a new account's own. */
+  chk(/the items and the coins change hands at once\. A trade can bring up to twice the Shop price in coins\./.test(page) && (page.match(/data-cap-line/g) || []).length === 3 && !/days later/.test(page) && /data-trading-coming/.test(page) && /comingText\(comingOf\(box\)\)/.test(read("src/assets/js/panels/trading-post.js")),
+    "the page says a trade's coins come at once, has a place for the limit in each of its three forms, and says what is on the way beside the coins");
   chk(/value="everyone" checked/.test(page) && /value="friends"/.test(page), "a new listing is for Everyone unless Friends only is chosen");
   chk(/data-you-page="trading-post"/.test(page) && /trading-post-page\.js/.test(read("src/assets/js/pages/you-boot.js")) && /"you-trading-post": \(\) => import\("\.\/pages\/you-boot\.js"/.test(read("src/assets/js/main.js")), "mounted as the You pages are");
   const sec = read("src/_includes/partials/guide/trading-post.md");
   chk(/^<h2 id="trading-post">Trades<\/h2>/.test(sec) && /\{% if site\.accounts\.enabled %\}\{% include "partials\/guide\/trading-post\.md" %\}\n\{% endif %\}/.test(read("src/guide.md")), "the guide's section, only with accounts");
-  chk(new RegExp(`Coins you receive in a trade arrive ${T.HOLD_DAYS} days later`).test(sec) && /1,000 of those coins at first and 250 more/.test(sec), "the guide says when a trade's coins arrive, and how a new account's import arrives");
+  chk(/Coins you receive are yours at once, to spend or to trade\./.test(sec) && !/days later/.test(sec) && /up to twice the Shop price/.test(sec) && /1,000 of those coins at first and 250 more/.test(sec), "the guide says a trade's coins are yours at once, the limit, and how a new account's import arrives");
   chk(/ever sold for money/.test(sec) && /friends only/.test(sec) && !/beret/i.test(sec) && !/24 hours/.test(sec) && /10 listings/.test(sec) && !DASH.test(sec), "and it says how it works, with the rules' own numbers, without a dash");
   const priv = read("src/privacy.md");
   const para = (priv.match(/\*\*Trades\.\*\*[^\n]+/) || [""])[0];
@@ -301,8 +310,6 @@ if (B && built && API) {
   /* The stand-in's state: one per context. */
   const fresh = () => ({
     started: false, coins: 0, imported: null,
-    /* Release 246: one trade's coins on the way, due in two days. */
-    arriving: [{ coins: 40, due: new Date(Date.now() + 2 * 86400e3 - 60e3).toISOString(), trade: "T0yyyyyyyyyyyyyy" }],
     items: [],
     listings: [
       { id: "L1aaaaaaaaaaaaaa", item: "head-cap", serial: null, want: { coins: 40 }, audience: "everyone", at: hoursAgo(5), handle: "BrassKestrel482", rankNo: 4, offered: null },
@@ -312,7 +319,7 @@ if (B && built && API) {
     ],
     mine: [], offersToMe: [], myOffers: [], trades: [],
   });
-  const viewOf = (s) => (s.started ? { started: true, cap: 10, offerCap: 10, cooldownHours: 0, coins: s.coins, holdDays: 3, arriving: s.arriving || [], carried: s.carried || null, importedAt: s.imported, items: s.items, things: s.things || [], listings: s.listings, mine: s.mine, offersToMe: s.offersToMe, myOffers: s.myOffers, trades: s.trades, version: 1 } : { started: false, cap: 5, offerCap: 10, cooldownHours: 24, version: 1 });
+  const viewOf = (s) => (s.started ? { started: true, cap: 10, offerCap: 20, cooldownHours: 0, coins: s.coins, arriving: s.arriving || [], carried: s.carried || null, importedAt: s.imported, items: s.items, things: s.things || [], listings: s.listings, mine: s.mine, offersToMe: s.offersToMe, myOffers: s.myOffers, trades: s.trades, version: 1 } : { started: false, cap: 5, offerCap: 20, cooldownHours: 24, version: 1 });
 
   async function open({ signedIn = true, width = 390, theme = "light", state = fresh(), url = "/you/trades/" } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: "block" });
@@ -345,6 +352,7 @@ if (B && built && API) {
         }
         if (u.pathname === "/trade/earn") return json(r, { coins: s.coins, credited: 0 });
         const off = u.pathname.match(/^\/trade\/listings\/([^/]+)\/offer$/);
+        if (off && state.refuse) return json(r, { error: "they_have_it", message: "They already have that item." }, 409);
         if (off) {
           const l = s.listings.find((x) => x.id === off[1]);
           if (body.give.coins === (l.want.coins ?? null) || body.give.item === l.want.item) {
@@ -365,6 +373,7 @@ if (B && built && API) {
           if (o && ans[2] === "decline") s.offersToMe = s.offersToMe.filter((x) => x !== o);
           return json(r, viewOf(s));
         }
+        if (u.pathname === "/trade/listings" && req.method() === "GET") return json(r, { listings: s.listings.filter((l) => l.audience === "everyone").map(({ id, item, want, at }) => ({ id, item, want, at })) });
         if (u.pathname === "/trade/listings") {
           s.mine = [{ id: "M1xxxxxxxxxxxxxx", item: body.item, want: body.want, audience: body.audience, at: new Date().toISOString(), offers: 0 }, ...s.mine];
           s.items = s.items.map((h) => (h.id === body.item ? { ...h, listed: "M1xxxxxxxxxxxxxx" } : h));
@@ -397,19 +406,25 @@ if (B && built && API) {
   const txt = async (p, sel) => ((await p.textContent(sel).catch(() => "")) || "").replace(/\s+/g, " ").trim();
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: false }); };
+  const facts = (p) => p.$$eval("#item-sheet [data-item-facts] > div", (ds) => ds.map((d) => `${d.querySelector("dt").textContent}: ${d.querySelector("dd").textContent.replace(/\s+/g, " ").trim()}`));
+  const part = async (p, name) => { await p.click(`[data-yours="${name}"]`); };
   /* Rows of 44 px or more, no text cut off, nothing wider than the window. */
   const layout = (p) => p.evaluate(() => {
     const small = [...document.querySelectorAll(".trading-page button, .trading-page a, .trading-page select, dialog[open] button, dialog[open] select, dialog[open] input:not([type=radio])")]
       .filter((el) => el.offsetParent && el.getBoundingClientRect().height < 44 && !el.closest(".page-title__back, .ap-tile, .glist__footnote, p"))
       .map((el) => `${el.tagName}#${el.id || el.className} ${Math.round(el.getBoundingClientRect().height)}`);
-    const cut = [...document.querySelectorAll(".trading-row .glist__label, .trading-row__name, .glist__sub, .trading-facts dd")].filter((el) => el.offsetParent && el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent.slice(0, 30));
+    const cut = [...document.querySelectorAll(".trading-row .glist__label, .trading-row__name, .glist__sub, .trading-card span, .item-sheet__facts dd")].filter((el) => el.offsetParent && el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent.slice(0, 30));
     return { small, cut, wide: document.documentElement.scrollWidth > window.innerWidth + 1 };
   });
 
   {
     const { ctx, p, asked } = await open({ signedIn: false });
-    chk(await vis(p, "#account-signed-out") && !(await vis(p, "#trading-tiles")), "signed out: the Sign in row, and nothing of Trades");
-    chk(!asked.length, "and nothing asked of the service", asked.join(" | "));
+    await p.waitForSelector("[data-trading-read]:not([hidden])", { timeout: 8000 }).catch(() => {});
+    const read1 = await p.evaluate(() => ({ cards: [...document.querySelectorAll("[data-trading-read-list] .trading-card")].map((c) => c.textContent.replace(/\s+/g, " ").trim()), buttons: document.querySelectorAll("[data-trading-read-list] button, [data-trading-read-list] a").length, text: document.querySelector("#account-signed-out").textContent }));
+    chk(await vis(p, "#account-signed-out") && !(await vis(p, "#account-signed-in")) && read1.cards.length === 3 && read1.cards[0] === "Field cap Standard Wants 40 coins Shop price 50" && !read1.buttons && !/BrassKestrel|MossyHeron/.test(read1.text), "signed out: Sign in, and what is listed for everyone to read, with no codename", JSON.stringify(read1));
+    chk(asked.join() === "GET /trade/listings", "and nothing else asked of the service", asked.join(" | "));
+    await shot(p, "trading-signed-out-390-light");
+    chk((await p.getAttribute("#account-signed-out a", "href")) === "/you/account/?from=%2Fyou%2Ftrades%2F" || (await p.getAttribute("#account-signed-out a", "href")) === "/you/account/?from=/you/trades/", "Sign in comes back to Trades", await p.getAttribute("#account-signed-out a", "href"));
     await ctx.close();
   }
   for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1440, "dark"]]) {
@@ -422,20 +437,12 @@ if (B && built && API) {
     if (width === 390 && theme === "light") {
       const starts = asked.filter((a) => a.startsWith("POST /trade/start"));
       chk(starts.length === 1 && JSON.stringify(Object.keys(state.importBody.bought).sort()) === '["face-paint-olive","frame-rope","neck-tags"]' && state.importBody.earned.length === 40, "the first visit sends this browser's count, once: its gear and its 40 missions", starts.join(" | ").slice(0, 200));
-      chk(await p.evaluate(() => { const g = document.getElementById("trading-way"); const r = g && g.querySelector("[data-trading-way-rows] li"); return !!g && !g.hidden && !!r && /40/.test(r.textContent) && /From a trade/.test(r.textContent) && /Arrives in 2 days/.test(r.textContent); }),
-        "Coins on the way: a trade's coins, with Arrives in 2 days");
-      chk((await txt(p, "[data-trading-coins]")) === String(state.coins) && (await txt(p, "[data-trading-open]")) === "0" && (await txt(p, "[data-trading-to-me-count]")) === "1", "the tiles: the service's coins, listings, offers to you");
-      const rows = await p.$$eval("[data-trading-list] .trading-row", (bs) => bs.map((b) => b.querySelector(".trading-row__name").textContent + " / " + [...b.querySelectorAll(".glist__sub")].map((s) => s.textContent.replace(/\s+/g, " ").trim()).join(" / ")));
-      chk(rows.length === 4 && /^Field cap \/ Wants 40 \/ .+ BrassKestrel482$/.test(rows[0] || ""), "each listing: the item, what is wanted, the trader's rank and codename", JSON.stringify(rows));
-      chk(await p.$$eval("[data-trading-list] .trading-row", (bs) => bs.every((b) => b.querySelector(".depot-grade svg") && b.querySelector(".rank-tag svg"))), "with its grade mark and the rank's insignia");
-      /* Release 201 (the owner, 28 November 2026): an amount of coins shows the drawing, named GuerillaCoin, and not the word. */
-      chk(await p.$$eval("[data-trading-list] .trading-row .depot-price", (ps) => ps.length > 0 && ps.every((x) => x.querySelector('svg[role="img"][aria-label="GuerillaCoin"]') && !/GuerillaCoin/.test(x.textContent))) && await p.$eval(".trading-tiles", (t) => !!t.querySelector('svg[role="img"][aria-label="GuerillaCoin"]')), "an amount of coins is the coin drawing and the number, named GuerillaCoin, never the word");
-      await p.selectOption("#trading-grade", "rare");
-      chk((await p.$$("[data-trading-list] .trading-row")).length === 1, "Grade filters the list (Rare: one)");
-      await p.selectOption("#trading-grade", "all");
-      await p.selectOption("#trading-slot", "neck");
-      chk((await p.$$("[data-trading-list] .trading-row")).length === 1, "Slot filters the list (At the neck: one)");
-      await p.selectOption("#trading-slot", "all");
+      chk((await txt(p, "[data-trading-coins]")) === state.coins.toLocaleString("en-US") && !(await txt(p, "[data-trading-coming]")) && (await txt(p, "[data-trading-open]")) === "0" && (await txt(p, '[data-yours="offers"]')) === "Offers, 1", "your coins, nothing said of coins on the way when none are, and Offers counts the one that waits");
+      chk(await vis(p, '[data-yours-panel="offers"]') && !(await vis(p, '[data-yours-panel="mine"]')) && (await p.getAttribute('[data-yours="offers"]', "aria-pressed")) === "true", "with an offer waiting for you, Yours opens on Offers");
+      const cards = await p.$$eval("[data-trading-list] .trading-card", (bs) => bs.map((b) => b.textContent.replace(/\s+/g, " ").trim()));
+      chk(cards.length === 4 && cards[0] === "Field cap Standard Wants 40 coins Shop price 50" && cards[1] === "Field scarf Standard Wants the rope frame Shop price 50", "each card: the thing, its grade, what is wanted, and the Shop price", JSON.stringify(cards));
+      chk((await p.$$eval("[data-trading-for-you] .trading-row", (bs) => bs.map((b) => b.textContent.replace(/\s+/g, " ").trim()))).join() === "Field scarfWants your rope frameStandard. Shop price 50", "For you: the one listing that asks for something of yours", await txt(p, "[data-trading-for-you]"));
+      chk(!(await vis(p, "[data-trading-filters]")), "four listings need no Find, Kind or Sort");
     }
     const got = await layout(p);
     chk(!got.small.length && !got.cut.length && !got.wide, `${tag}: rows and buttons of 44 px or more, no text cut off, no sideways scroll`, JSON.stringify(got));
@@ -453,17 +460,21 @@ if (B && built && API) {
     const sheetNow = () => p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { name: t("#item-sheet-title"), meta: t("[data-item-meta]"), price: t("[data-item-price]"), coin: !!d.querySelector("[data-item-price] svg.coin"), where: t("[data-item-where]"), state: t("[data-item-state]"), line: t("[data-item-line]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((b) => b.textContent.trim()) }; });
     if (width === 390 && theme === "light") {
       const sh = await sheetNow();
-      chk(sh.name === "Field cap" && sh.meta === "Standard" && sh.price === "40" && sh.coin && /^Goes on your head\./.test(sh.where) && sh.state === "Not yours yet" && /^.+ BrassKestrel482 lists this, for 40 GuerillaCoin\.$/.test(sh.line), "a listing opens the one sheet: the item, its grade, what is wanted as the price with the coin, where it goes, its state, the trader", JSON.stringify(sh));
-      chk(JSON.stringify(sh.buttons) === '["Take it","Offer"]' && !sh.links.length, "Take it and Offer, two equal buttons", JSON.stringify(sh));
+      chk(sh.name === "Field cap" && sh.meta === "Standard" && sh.price === "Wants 40 coins" && sh.coin && /^Goes on your head\./.test(sh.where) && (await txt(p, "[data-item-band]")) === "Shop price 50. Sells back for 25." && (await txt(p, "[data-item-by]")) === "Listed by BrassKestrel482" && (await p.getAttribute("[data-item-by] a", "href")) === "/u/BrassKestrel482", "a listing opens the one sheet: the item, its grade, what is wanted, where it goes, the Shop price and what it sells back for, and the way to the trader's page", JSON.stringify(sh));
+      chk(JSON.stringify(sh.buttons) === '["Take it for 40","Offer something else"]' && !sh.links.length, "Take it for 40, and Offer something else", JSON.stringify(sh));
     }
     const sheetSmall = (await layout(p)).small;
     chk(!sheetSmall.length, `${tag}: the sheet's buttons are 44 px or more`, JSON.stringify(sheetSmall));
     await shot(p, `trading-listing-${width}-${theme}`);
     if (width === 390 && theme === "light") {
       await p.click("#item-sheet [data-act='take']");
-      await p.waitForSelector("#trading-confirm[open]");
-      chk(/^You give 40 GuerillaCoin and get the Field cap, from .+ BrassKestrel482\.$/.test(await txt(p, "#trading-confirm-line")), "Take it asks once more: both sides confirm", await txt(p, "#trading-confirm-line"));
-      await p.click("#trading-confirm-yes");
+      const f = await facts(p);
+      chk((await txt(p, "[data-item-state]")) === "Make this trade?" && f.length === 3 && f[0] === "You give: 40 coins" && f[1] === "You get: Field cap, Standard" && /^From: .+ BrassKestrel482$/.test(f[2]) && (await txt(p, "[data-item-line]")) === `Your coins after: ${(state.coins - 40).toLocaleString("en-US")}.` && (await p.$$("dialog[open]")).length === 1, "Take it asks once more in the same sheet: both sides, and your coins after", JSON.stringify(f));
+      await shot(p, "trading-ask-390-light");
+      await p.click("#item-sheet [data-act='back']");
+      chk((await txt(p, "[data-item-buttons]")).startsWith("Take it for 40"), "Go back is to the listing, and nothing was sent");
+      await p.click("#item-sheet [data-act='take']");
+      await p.click("#item-sheet [data-act='yes']");
       await p.waitForTimeout(500);
       chk(asked.includes('POST /trade/listings/L1aaaaaaaaaaaaaa/offer {"give":{"coins":40}}'), "and then sends the listing's own terms", asked.slice(-2).join(" | "));
       chk((await txt(p, "#trading-status")) === "Traded. The Field cap is in your items.", "the trade is said");
@@ -488,7 +499,14 @@ if (B && built && API) {
     } else {
       await p.keyboard.press("Escape");
     }
+    if (width === 390 && theme === "light") {
+      await part(p, "done");
+      const done = await txt(p, "[data-trading-done-rows]");
+      chk(/Gave 40 coins\. Got the field cap\.With BrassKestrel482/.test(done), "Finished: what went each way, and with whom", done);
+      await shot(p, "trading-finished-390-light");
+    }
     /* An offer to you. */
+    await part(p, "offers");
     await p.click('[data-offer="O1wwwwwwwwwwwwww"]');
     await p.waitForSelector("#item-sheet[open]");
     if (width === 390 && theme === "light") {
@@ -504,6 +522,7 @@ if (B && built && API) {
       await p.waitForTimeout(400);
       chk(asked.includes('POST /trade/offers/O1wwwwwwwwwwwwww/counter {"ask":{"coins":75}}') && /Counter sent: you ask 75 GuerillaCoin\./.test(await txt(p, "#trading-status")), "a counter, once, with coins", asked.slice(-1).join(""));
       /* A new listing. */
+      await part(p, "mine");
       await p.click("#trading-new-open");
       await p.waitForSelector("#trading-new[open]");
       const opts = await p.$$eval("#trading-new-item option", (os) => os.map((o) => `${o.value}${o.disabled ? " (wait)" : ""}`));
@@ -515,8 +534,73 @@ if (B && built && API) {
       await p.click('#trading-new-form button[type="submit"]');
       await p.waitForTimeout(400);
       chk(asked.some((a) => a === 'POST /trade/listings {"item":"frame-rope","want":{"coins":50},"audience":"friends"}'), "List it sends the item, the coins wanted and Friends only", asked.slice(-1).join(""));
-      chk((await txt(p, "[data-trading-open]")) === "1" && /Friends only/.test(await txt(p, "[data-trading-mine-rows]")), "and Your listings shows it");
+      chk((await txt(p, "[data-trading-open]")) === "1" && /Friends can see it\. No offers yet\./.test(await txt(p, "[data-trading-mine-rows]")), "and Yours shows it, with who sees it and how many offers");
     }
+    await ctx.close();
+  }
+  /* What Trades says when nothing is listed, true for each person; errors said inside the sheet. */
+  {
+    const st = fresh();
+    st.started = true; st.imported = hoursAgo(72); st.coins = 300; st.listings = [];
+    const newcomer = await open({ state: st });
+    const say = (p) => p.waitForSelector("[data-trading-list]:not([aria-busy])", { state: "attached" }).then(() => p.evaluate(() => { const t = (s) => { const e = document.querySelector(s); return e && e.offsetParent ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { title: t("[data-trading-empty-title]"), text: t("[data-trading-empty-text]"), rows: [...document.querySelectorAll("[data-trading-empty] .glist__row")].filter((e) => e.offsetParent).map((e) => e.getAttribute("href") || "list").join(), open: !document.getElementById("trading-open").hidden }; }));
+    const s0 = await say(newcomer.p);
+    chk(s0.title === "Nothing is listed today" && /^You have nothing to trade yet\./.test(s0.text) && s0.rows === "/you/missions/,/you/shop/" && !s0.open, "a newcomer with nothing listed: said plainly, with Missions and Shop", JSON.stringify(s0));
+    await newcomer.p.click("#trading-new-open");
+    chk(await newcomer.p.evaluate(() => document.getElementById("trading-new-form").hidden && !document.querySelector("[data-new-none]").hidden && !!document.querySelector('[data-new-none] a[href="/you/shop/"]')), "List something of yours with nothing to list: the way to the Shop and Missions, never an empty menu");
+    await newcomer.ctx.close();
+    const st2 = { ...fresh(), started: true, imported: hoursAgo(72), coins: 300, listings: [] };
+    st2.items = [{ id: "frame-rope", serial: null, gotAt: hoursAgo(48), readyAt: "", how: "import", listed: "M1xxxxxxxxxxxxxx" }, { id: "neck-tags", serial: null, gotAt: hoursAgo(48), readyAt: "", how: "import", listed: null }];
+    const own = await open({ state: st2 });
+    const s1 = await say(own.p);
+    chk(s1.title === "Nothing is listed today" && /^Swap gear you no longer wear/.test(s1.text) && s1.rows === "list,/you/shop/", "with gear and nothing listed: what Trades is for, List something of yours, and the Shop", JSON.stringify(s1));
+    st2.mine = [{ id: "M1xxxxxxxxxxxxxx", item: "frame-rope", want: { coins: 40 }, audience: "everyone", at: hoursAgo(2), offers: 0 }];
+    await own.p.reload({ waitUntil: "load" });
+    await own.p.waitForSelector("[data-mine]", { state: "attached" });
+    const s2 = await say(own.p);
+    chk(s2.title === "Nobody else is listing today" && (await own.p.$$("[data-mine]")).length === 1, "a person with a listing of their own is never told that nothing is listed", JSON.stringify(s2));
+    await own.p.click("#trading-new-open");
+    await own.p.check('#trading-new-form input[name="want-kind"][value="item"]');
+    chk((await own.p.$eval("#trading-new-want", (e) => `${e.value}|${e.selectedOptions[0].textContent}`)) === "|Choose an item", "Another item starts with nothing chosen");
+    await own.p.click('#trading-new-form button[type="submit"]');
+    const err = await own.p.evaluate(() => { const e = document.querySelector("#trading-new-form [data-form-error]"); return { t: e.textContent, seen: !!e.offsetParent, role: e.getAttribute("role"), open: document.getElementById("trading-new").open }; });
+    chk(err.t === "Choose the item you want for it." && err.seen && err.role === "alert" && err.open && !own.asked.some((a) => a.startsWith("POST /trade/listings")), "an error is said inside the open sheet, and nothing is sent", JSON.stringify(err));
+    await own.ctx.close();
+    const st3 = { ...fresh(), started: true, imported: hoursAgo(72), coins: 300, refuse: true };
+    const r3 = await open({ state: st3 });
+    await r3.p.waitForSelector(".trading-card");
+    await r3.p.click('[data-listing="L1aaaaaaaaaaaaaa"]');
+    await r3.p.click("#item-sheet [data-act='offer']");
+    await r3.p.check('#trading-offer-form input[value="coins"]');
+    await r3.p.fill("#trading-offer-coins", "7");
+    await r3.p.click('#trading-offer-form button[type="submit"]');
+    await r3.p.waitForTimeout(400);
+    const ref = await r3.p.evaluate(() => { const e = document.querySelector("#trading-offer-form [data-form-error]"); return { t: e.textContent, seen: !!e.offsetParent, open: document.getElementById("item-sheet").open }; });
+    chk(ref.t === "They already have that item." && ref.seen && ref.open, "the service's refusal is said inside the sheet, which stays open", JSON.stringify(ref));
+    await shot(r3.p, "trading-refused-390-light");
+    await r3.ctx.close();
+  }
+  /* A fuller market: Find, Kind and Sort. */
+  for (const [width, theme] of [[390, "light"], [1440, "dark"]]) {
+    const items = ["head-boonie", "neck-scarf", "frame-rope", "keyboard-form-75", "face-aviators", "band-jade", "head-cap", "neck-tags", "frame-brass"].filter((id) => T.tradable(id));
+    const st = Object.assign(fresh(), { started: true, imported: hoursAgo(72), coins: 300 });
+    st.listings = items.map((item, k) => ({ id: `F${k}aaaaaaaaaaaaaa`, item, serial: null, want: k % 3 === 1 ? { item: "face-paint-olive" } : { coins: 90 - k * 7 }, audience: "everyone", at: hoursAgo(k + 1), handle: "BrassKestrel482", rankNo: 4, offered: null }));
+    const { ctx, p } = await open({ state: st, width, theme });
+    await p.waitForSelector("[data-trading-filters]:not([hidden])", { timeout: 8000 }).catch(() => {});
+    const names = () => p.$$eval("[data-trading-list] .trading-card__name", (es) => es.map((e) => e.textContent));
+    const all = await names();
+    const got = await layout(p);
+    chk(all.length === items.length && !got.small.length && !got.cut.length && !got.wide, `${width} ${theme}: with more than a few listings, Find, Kind and Sort over the cards, nothing cut off`, JSON.stringify([all, got]));
+    await shot(p, `trading-market-${width}-${theme}`);
+    await p.fill("#trading-find", "FRAME"); const f = await names();
+    await p.fill("#trading-find", "zzz"); const none = [await names(), await txt(p, "[data-trading-list-note]")];
+    await p.fill("#trading-find", "");
+    await p.selectOption("#trading-slot", "head"); const heads = await names();
+    await p.selectOption("#trading-slot", "all");
+    await p.selectOption("#trading-sort", "name"); const byName = await names();
+    await p.selectOption("#trading-sort", "price"); const byPrice = await p.$$eval("[data-trading-list] .trading-card__want", (es) => es.map((e) => Number((/Wants (\d+) coin/.exec(e.textContent) || [0, 9999])[1])));
+    chk(f.length === 2 && f.every((x) => /frame/i.test(x)) && !none[0].length && /^Nothing listed matches\./.test(none[1]) && heads.length === items.filter((i) => /^head-/.test(i)).length && byName.join() === [...all].sort((a, b) => a.localeCompare(b)).join() && byPrice.every((x, k) => !k || byPrice[k - 1] <= x), `${width}: Find by name, Kind, and Sort by name and by coins`, JSON.stringify([f, none, heads, byName, byPrice]));
+    await p.selectOption("#trading-sort", "new");
     await ctx.close();
   }
   /* site.quarters.shown (put away on December 20, 2026): the room's things and pets are left out of what the page shows, counts and offers, though the service still holds them. */
@@ -524,13 +608,14 @@ if (B && built && API) {
     const st = fresh();
     st.started = true; st.imported = hoursAgo(72); st.coins = 300;
     st.listings = [{ id: "L5eeeeeeeeeeeeee", item: "q:shelf-brass", serial: null, want: { coins: 80 }, audience: "everyone", at: hoursAgo(3), handle: "BrassKestrel482", rankNo: 4, offered: null }, { id: "L6ffffffffffffff", item: "q:animal-dog", serial: null, want: { item: "q:shelf-brass" }, audience: "everyone", at: hoursAgo(2), handle: "BrassKestrel482", rankNo: 4, offered: null }, ...st.listings.slice(0, 1)];
-    st.mine = [...(st.mine || []), { id: "L7gggggggggggggg", item: "q:desk-mug", want: { coins: 60 }, audience: "everyone", at: hoursAgo(5), offers: 0 }];
+    st.mine = Array.from({ length: 10 }, (_, k) => ({ id: `L7gggggggggggg0${k}`, item: "q:desk-mug", want: { coins: 60 }, audience: "everyone", at: hoursAgo(5), offers: 0 }));
     st.things = [{ key: "q:desk-mug", gotAt: hoursAgo(48), readyAt: "", how: "buy", listed: "L7gggggggggggggg" }, { key: "q:animal-cat", gotAt: hoursAgo(48), readyAt: "", how: "buy", listed: null }];
     const { ctx, p } = await open({ state: st, url: "/you/trades/#list-q:animal-cat" });
-    await p.waitForSelector("[data-trading-list] .trading-row", { timeout: 8000 }).catch(() => {});
+    await p.waitForSelector("[data-trading-list] .trading-card", { timeout: 8000 }).catch(() => {});
     await p.waitForSelector("#trading-new[open]", { timeout: 5000 }).catch(() => {});
     const off = await p.evaluate(() => ({
-      rows: [...document.querySelectorAll("[data-trading-list] .trading-row")].map((b) => b.querySelector(".trading-row__name").textContent),
+      canList: !document.getElementById("trading-new-open").disabled,
+      rows: [...document.querySelectorAll("[data-trading-list] .trading-card")].map((b) => b.querySelector(".trading-card__name").textContent),
       mine: [...document.querySelectorAll("[data-trading-mine-rows] .trading-row")].map((b) => b.querySelector(".trading-row__name").textContent),
       slots: [...document.querySelectorAll("#trading-slot optgroup")].map((g) => g.label),
       qSlots: [...document.querySelectorAll("#trading-slot option")].filter((o) => /^q-/.test(o.value)).length,
@@ -539,7 +624,7 @@ if (B && built && API) {
       links: document.querySelectorAll('a[href^="/you/room"]').length,
       text: /\bfor your room\b|\bRoom\b/.test(document.querySelector("[data-trading]").textContent),
     }));
-    chk(off.rows.length === 1 && off.rows[0] === "Field cap" && !off.mine.length && JSON.stringify(off.slots) === '["You","Your picture","Typing","Keyboards"]' && off.qSlots === 0 && off.wants === 0 && !/^q:/.test(off.chosen) && !off.links && !off.text, "the room put away: Trades lists no room thing or pet (not in the open offers, not in your listings, not to list or to ask for), has no Room group in Slot, and no link or word for the room", JSON.stringify(off));
+    chk(off.rows.length === 1 && off.rows[0] === "Field cap" && !off.mine.length && JSON.stringify(off.slots) === '["You","Your picture","Typing","Keyboards"]' && off.qSlots === 0 && off.wants === 0 && !/^q:/.test(off.chosen) && !off.links && !off.text && off.canList, "the room put away: Trades lists no room thing or pet (not in the open offers, not in your listings, not to list or to ask for), has no Room group in Kind, counts none toward the ten, and no link or word for the room", JSON.stringify(off));
     await ctx.close();
   }
   /* Release 302 (WQ5): a quarters thing in the Trading Post. */
@@ -559,19 +644,14 @@ if (B && built && API) {
     await p.waitForTimeout(400);
     chk(asked.some((a) => a === 'POST /trade/listings {"item":"q:desk-mug","want":{"coins":70},"audience":"everyone"}'), "List it sends the quarters thing's key", asked.slice(-1).join(""));
     chk(/Tin mug/.test(await txt(p, "[data-trading-mine-rows]")), "and Your listings names it", await txt(p, "[data-trading-mine-rows]"));
-    await p.waitForSelector("[data-trading-list] .trading-row .trading-row__art svg", { timeout: 8000 }).catch(() => {});
-    const rows = await p.$$eval("[data-trading-list] .trading-row", (bs) => bs.map((b) => `${b.querySelector(".trading-row__name").textContent}|${b.querySelectorAll(".trading-row__art svg").length}|${(b.querySelector(".depot-grade") || {}).textContent || ""}`));
+    await p.waitForSelector("[data-trading-list] .trading-card__art svg", { timeout: 8000 }).catch(() => {});
+    const rows = await p.$$eval("[data-trading-list] .trading-card", (bs) => bs.map((b) => `${b.querySelector(".trading-card__name").textContent}|${b.querySelectorAll(".trading-card__art svg").length}|${b.querySelector(".trading-card__sub").textContent}`));
     chk(rows.length === 2 && rows[0] === "Brass rail shelf|1|Rare", "a listing of a quarters thing shows its name, its drawing and its grade", JSON.stringify(rows));
-    await p.selectOption("#trading-slot", "q-furniture");
-    chk((await p.$$("[data-trading-list] .trading-row")).length === 1, "the Room group in Slot filters to room things (Furniture: one)");
-    await p.selectOption("#trading-slot", "head");
-    chk((await p.$$("[data-trading-list] .trading-row")).length === 1, "and Head shows only the gear");
-    await p.selectOption("#trading-slot", "all");
     await p.click('[data-listing="L5eeeeeeeeeeeeee"]');
     await p.waitForSelector("#item-sheet[open]");
     await p.waitForSelector("#item-sheet [data-item-pic] svg", { timeout: 5000 }).catch(() => {});
     const sh = await p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { name: t("#item-sheet-title"), meta: t("[data-item-meta]"), price: t("[data-item-price]"), where: t("[data-item-where]"), state: t("[data-item-state]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), svg: d.querySelectorAll("[data-item-pic] svg").length }; });
-    chk(sh.name === "Brass rail shelf" && sh.meta === "Rare" && sh.price === "80" && sh.where === "For the trophy shelf place." && sh.state === "Not yours yet" && JSON.stringify(sh.buttons) === '["Take it","Offer"]' && sh.svg === 1, "a quarters thing's listing opens the one sheet: its name, grade, price, where it goes, and its drawing", JSON.stringify(sh));
+    chk(sh.name === "Brass rail shelf" && sh.meta === "Rare" && sh.price === "Wants 80 coins" && sh.where === "For the trophy shelf place." && JSON.stringify(sh.buttons) === '["Take it for 80","Offer something else"]' && sh.svg === 1, "a quarters thing's listing opens the one sheet: its name, grade, price, where it goes, and its drawing", JSON.stringify(sh));
     await ctx.close();
   }
   /* Release 612b: signed in, the Shop learns who keeps the coins before
@@ -580,7 +660,7 @@ if (B && built && API) {
   for (const [how, over] of [["slow", { slowMs: 2500 }], ["down", { down: true }]]) {
     const st = Object.assign(fresh(), { started: true, imported: hoursAgo(72), coins: 300 }, over);
     const { ctx, p, asked } = await open({ state: st, url: "/you/shop/#item-head-cap" });
-    await p.click('#item-head-cap [data-buy="head-cap"]');
+    await p.click('#item-head-cap [data-try="head-cap"]');
     await p.waitForSelector("#item-sheet[open] [data-act=buy]", { timeout: 5000 }).catch(() => {});
     await p.click("#item-sheet [data-act=buy]");
     if (how === "slow") {
@@ -599,7 +679,7 @@ if (B && built && API) {
     await ctx.close();
   }
   /* An item that waits for a new account's days is shown so, and cannot
-     be chosen; what is still to come is a row under Coins on the way. */
+     be chosen; what is still to come is said beside your coins. */
   for (const width of [390, 1440]) {
     const st = Object.assign(fresh(), { started: true, imported: hoursAgo(1), coins: 1000, carried: { coins: 2000, perDay: 250, due: new Date(Date.now() + 8 * 864e5).toISOString() } });
     st.items = [{ id: "frame-brass", serial: null, gotAt: hoursAgo(72), readyAt: "", how: "import", listed: null, waits: new Date(Date.now() + 4.5 * 864e5).toISOString() }, { id: "neck-tags", serial: null, gotAt: hoursAgo(72), readyAt: "", how: "import", listed: null, waits: null }];
@@ -609,9 +689,8 @@ if (B && built && API) {
     chk(o.value === "neck-tags" && o.all.includes("Brass frame (in 5 days)|true") && o.all.includes("Dog tags|false") && /came from your browser/.test(o.note), `${width}: an item that waits is listed with its days and cannot be chosen, and the note says why`, JSON.stringify(o));
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/trades-wait-${width}.png` });
     await p.keyboard.press("Escape");
-    const way = await txt(p, "[data-trading-way-rows]");
-    chk(/2,000/.test(way) && /Coins you earned, 250 a day while your account is new/.test(way) && /Arrives in 8 days/.test(way), `${width}: what is still to come shows under Coins on the way`, way);
-    if (SHOTS) { await p.evaluate(() => document.getElementById("trading-way").scrollIntoView({ block: "center" })); await p.screenshot({ path: `${SHOTS}/trades-way-${width}.png` }); }
+    const way = await txt(p, "[data-trading-coming]");
+    chk(/^2,000 more coins are on the way\. The last arrive by /.test(way), `${width}: what is still to come is said beside your coins`, way);
     await ctx.close();
   }
   /* Wherever the balance shows, a line says how many coins are still on
@@ -627,7 +706,7 @@ if (B && built && API) {
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/coming-shop-${width}.png` });
     await p.goto(`${B}/you/pay/`, { waitUntil: "load" });
     await p.waitForSelector("[data-pay-coming]", { timeout: 8000 }).catch(() => {});
-    chk(await txt(p, "[data-pay-coming]") === `You can spend 1,000 now. ${full}`, `${width}: so does the Pay book, whose balance counts all that was earned`, await txt(p, "[data-pay-coming]"));
+    chk(await txt(p, "[data-pay-coming]") === full && await txt(p, '[data-fig="balance"]') === "1,000", `${width}: so does the Pay book, whose balance is the same figure`, await txt(p, "[data-pay-coming]"));
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/coming-pay-${width}.png` });
     /* With no runs the head shows no counts, so no line; with a run, both. */
     await p.goto(`${B}/menu/you/`, { waitUntil: "load" });
@@ -659,9 +738,9 @@ if (B && built && API) {
       const k = await import("/assets/js/social/purse-kept.js"), t = await import("/assets/js/fx/tallies.js");
       const out = [];
       const show = (e) => { const d = document.createElement("div"); d.innerHTML = t.talliesHtml({ coins: { ...e, reasons: [] } }); return `${d.querySelector(".results__tally-n").textContent}|${d.querySelector(".results__tally-gain").textContent}`; };
-      k.keepPurse(1000);
+      k.keepPurse(1000, { coming: null });
       out.push(show(k.earnedHere([{ id: "daily:2026-12-01", coins: 10 }, { id: "ach:x", coins: 10 }])));
-      k.keepPurse(1000, { coins: 500, due: new Date(Date.now() + 9e8).toISOString() });
+      k.keepPurse(1000, { coming: { coins: 500, due: new Date(Date.now() + 9e8).toISOString() } });
       out.push(show(k.earnedHere([{ id: "daily:2026-12-01", coins: 10 }, { id: "ach:x", coins: 20 }])));
       out.push(show(k.earnedHere([{ id: "ach:y", coins: 10 }])));
       const p2 = k.keptPurse();

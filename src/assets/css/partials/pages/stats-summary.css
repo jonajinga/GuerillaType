@@ -549,3 +549,11 @@ html[data-stats-drawing] .stats-view:not([data-off]) > :not(.stats-view__head),h
    (the owner, December 12, 2026). */
 .stats-line__fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
 .stats-line__fig--up{color:var(--good)}
+/* The keys as ground (stats/key-land.js): ink lines on the page's own color. */
+.land{display:block;width:100%;height:auto;max-width:60rem;margin-inline:auto}
+.land__fill{fill:var(--bg-0)}
+.land__line{fill:none;stroke:color-mix(in oklab, var(--fg-0) 62%, var(--bg-0));stroke-width:1.1;stroke-linejoin:round}
+.land__ch{font-family:var(--font-mono);font-size:15px;text-anchor:middle;fill:var(--fg-2);paint-order:stroke;stroke:var(--bg-0);stroke-width:5px;stroke-linejoin:round}
+.land__ch--top{fill:var(--fg-0);font-weight:var(--fw-semibold);font-size:19px}
+.land__when{display:flex;align-items:center;gap:var(--space-3);min-height:var(--tap-target);font-family:var(--font-sans);font-size:var(--fs-200)}
+.land__when input{flex:1;accent-color:var(--fg-0);min-height:var(--tap-target)}

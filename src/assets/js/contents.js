@@ -34,7 +34,6 @@
    listener on the window off again when the dialog closes. */
 
 import { reducedMotion } from "./util/motion.js";
-import { swipeToClose } from "./util/sheet-swipe.js";
 import { scrollerOf, addressHash } from "./util/scroller.js";
 
 const wide = window.matchMedia("(min-width: 1024px)");
@@ -235,7 +234,6 @@ function mount(root, signal) {
       if (e.target === sheet || e.target.closest("[data-contents-close]")) close();
     });
     const inner = sheet.querySelector(".tab-sheet__inner");
-    if (inner) swipeToClose(inner, () => close());
     /* Widened to a sidebar: the list is beside the page again. */
     on(wide, "change", () => { if (wide.matches) close({ focusToggle: false }); queue(); });
   }

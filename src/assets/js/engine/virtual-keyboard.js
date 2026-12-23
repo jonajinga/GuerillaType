@@ -34,7 +34,7 @@
    inside the tap, which is what lets a phone raise its own keyboard. */
 
 import { typingLayers } from "./keyboard-layers.js";
-import { getLayout, LAYOUT_LIST } from "./layouts.js";
+import { getLayout, layoutTitle } from "./layouts.js";
 import { icon } from "../util/icons.js";
 
 const HOLD_MS = 380;        // a press this long is a long press
@@ -58,7 +58,7 @@ const isLetter = (c) => typeof c === "string" && /^\p{L}$/u.test(c);
 /* The box it types into: the practice page's, or the one a caller names
    (a game passes its own, `input` below). */
 const inputEl = () => (opts.input && opts.input.isConnected ? opts.input : document.getElementById("tt-input"));
-const layoutName = (id) => (LAYOUT_LIST.find((l) => l.id === id) || {}).name || "QWERTY (US)";
+const layoutName = (id) => (getLayout(id) ? layoutTitle(id) : "QWERTY (US)");
 
 /* Is the typing keyboard up? */
 export function virtualKeyboardOn() { return mounted; }
