@@ -759,18 +759,20 @@ chk(!(await kbOf(p)).builds[0].parts.includes(ALL_PARTS.case), "M. the site's ow
     return r;
   };
   const m1 = await sheetOf(mat);
-  chk(m1.bs.length === 1 && m1.bs[0].t === "Fit it on the workbench" && m1.bs[0].href === "/keyboard/#wb-part-mat" && m1.bs[0].h >= 44 && /Not on your keyboard/.test(m1.text) && !/Use this keyboard|Use it/.test(m1.text), "M. a part's sheet in Your items leads to its row on the workbench and never offers Use this keyboard", JSON.stringify(m1));
-  await p.locator("[data-item-buttons] > a").click();
+  /* The way to use it comes first; what else the one card offers is to part with it (social/item-sheet.js). */
+  const keepsTo = (x) => x.bs.length > 0 && x.bs.slice(1).every((b) => /^(Give to a friend|Sell for \d+|List in Trades)$/.test(b.t) && b.h >= 44);
+  chk(keepsTo(m1) && m1.bs[0].t === "Fit it on the workbench" && m1.bs[0].href === "/keyboard/#wb-part-mat" && m1.bs[0].h >= 44 && !/On your keyboard/.test(m1.text) && !/Use this keyboard|Use it/.test(m1.text), "M. a part's sheet in Your items leads to its row on the workbench and never offers Use this keyboard", JSON.stringify(m1));
+  await p.locator("[data-item-buttons] > a").first().click();
   await settled(p);
   await p.waitForFunction(() => document.activeElement === document.querySelector("#wb-part-extras summary"), null, { timeout: 5000 }).catch(() => {});
   chk(await p.evaluate(() => document.getElementById("wb-part-extras").open && document.activeElement === document.querySelector("#wb-part-extras summary")), "M. the way there opens the row the part is in and puts the focus on it");
   await p.locator(tile("mat", mat)).click();
   const m2 = await sheetOf(mat);
-  chk(m2.bs.length === 1 && m2.bs[0].t === "Open the workbench" && /On your keyboard/.test(m2.text), "M. a part the build wears says it is on your keyboard", JSON.stringify(m2));
+  chk(keepsTo(m2) && m2.bs[0].t === "Open the workbench" && /On your keyboard/.test(m2.text), "M. a part the build wears says it is on your keyboard", JSON.stringify(m2));
   const b1 = await sheetOf(board);
-  chk(b1.bs.length === 1 && (QUARTERS_SHOWN ? b1.bs[0].t === "Put on your desk" : b1.bs[0].t === "Use it"), "M. a whole keyboard still offers to be used", JSON.stringify(b1));
+  chk(keepsTo(b1) && (QUARTERS_SHOWN ? b1.bs[0].t === "Put on your desk" : b1.bs[0].t === "Use it"), "M. a whole keyboard still offers to be used", JSON.stringify(b1));
   const c1 = await sheetOf(caps);
-  chk(c1.bs.length === 1 && c1.bs[0].t === "Open the workbench" && /On your keyboard/.test(c1.text), "M. a part put in a keyboard's place before boards is that part, fitted", JSON.stringify(c1));
+  chk(keepsTo(c1) && c1.bs[0].t === "Open the workbench" && /On your keyboard/.test(c1.text), "M. a part put in a keyboard's place before boards is that part, fitted", JSON.stringify(c1));
   chk(!((await prefsOf(p)).quarters.places || {}).keyboard && (await kbOf(p)).builds[0].parts.includes(caps) && (await kbOf(p)).builds[0].parts.includes(mat), "M. and the first change kept it in the build and cleared the old place", JSON.stringify(await prefsOf(p).then((x) => [x.quarters, x.keyboard])));
   /* Use it: a build that has made choices is left as it is, and the board gets a build of its own, in use. */
   await sheetOf(board);
