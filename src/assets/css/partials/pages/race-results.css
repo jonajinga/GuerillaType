@@ -9,6 +9,7 @@
 .live-result__gap{margin:var(--space-1) 0 0;font-size:var(--fs-300);color:var(--fg-2);font-variant-numeric:tabular-nums;text-align:left;overflow-wrap:anywhere}
 .live-result__gap:empty{display:none}
 .live-result .live-list{margin-top:var(--space-4)}
+.live-result .live-list > .ranked-result__verified{margin-bottom:var(--space-2)}
 .live-result .place-list__row{background:var(--bg-1)}
 .live-result .place-list__row[data-you]{background:var(--bg-2)}
 .live-result .place-list__disc{width:28px;height:28px}
@@ -40,29 +41,51 @@
   .live-result .place-list__row:not(:has(.place-list__time)) > .place-list__note{grid-column:2 / -1;padding-inline-start:calc(28px + var(--space-2))}
 }
 @media (min-width:48em){
-  .live-result .place-head,.live-result .place-list--finish .place-list__row{display:grid;grid-template-columns:1.5rem minmax(0,1fr) 8rem 6rem 7rem;column-gap:var(--space-3);align-items:center}
+  .live-result .place-head,.live-result .place-list--finish .place-list__row{display:grid;grid-template-columns:1.5rem minmax(0,auto) minmax(var(--rec-min,max-content),1fr) 8rem 6rem 7rem;column-gap:var(--space-3);align-items:center}
   .live-result .place-head{padding:0 var(--space-3) var(--space-1);font-size:var(--fs-150);color:var(--fg-2)}
+  .live-result .place-head > :nth-child(2){grid-column:2 / span 2}
   .live-result .place-head > :nth-child(n+3){text-align:right}
   .live-result .place-list--finish .place-list__row{min-height:44px;padding:var(--space-1) var(--space-3)}
   .live-result .place-list--finish .place-list__figures,.live-result .place-list--finish .place-list__sub{display:contents}
   .live-result .place-list--finish :is(.place-list__wpm,.place-list__acc,.place-list__time){grid-row:1;text-align:right;font-size:var(--fs-300);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .live-result .place-list--finish .place-list__wpm{grid-column:3}
-  .live-result .place-list--finish .place-list__acc{grid-column:4;color:var(--fg-1)}
-  .live-result .place-list--finish .place-list__time{grid-column:5;color:var(--fg-1)}
+  .live-result .place-list--finish .place-list__wpm{grid-column:4}
+  .live-result .place-list--finish .place-list__acc{grid-column:5;color:var(--fg-1)}
+  .live-result .place-list--finish .place-list__time{grid-column:6;color:var(--fg-1)}
   .live-result .place-list--finish .place-list__row > :is(.place-list__place,.place-list__who){grid-row:1}
   .live-result .place-list--finish .place-list__row > .place-list__who{grid-column:2}
-  .live-result .place-list--finish .place-list__row > .place-list__note{grid-column:3 / -1;grid-row:1;text-align:right}
-  /* The word Recording stands beside the codename. */
+  .live-result .place-list--finish .place-list__row > .place-list__note{grid-column:4 / -1;grid-row:1;text-align:right}
+  /* A picture that wears something is drawn larger than a plain one: both
+     have one width of column, so the names stand in one line, and the
+     rating under its name. */
+  .live-result .place-list--finish .place-list__who{grid-template-columns:2.5rem auto minmax(0,auto) auto;justify-content:start}
+  .live-result .place-list--finish .place-list__who > .place-list__disc{justify-self:center}
+  .live-result .place-list--finish .place-list__who:has(> .place-list__mark):has(> .place-list__rating) > :is(.place-list__rating,.place-list__tied){grid-column:3 / span 2}
+  /* The word Recording stands beside the codename, in a column of its own:
+     in the name's it lay under the winner's flag. */
   .live-result .place-list--finish .place-list__row:has(> .live-rec){grid-template-rows:auto}
-  .live-result .place-list--finish .place-list__row > .live-rec{grid-column:2;grid-row:1;justify-self:end;padding:0}
+  .live-result .place-list--finish .place-list__row > .live-rec{grid-column:3;grid-row:1;justify-self:start;padding:0}
   .live-result .live-actions{width:fit-content}
   .live-result .live-actions .btn{flex:none;padding-inline:var(--space-5)}
   .live-result .live-actions .live-actions__more{padding:0}
 }
 .place-list__start{display:none}
 @media (min-width:48em){
-  .live-result .place-head:has(> :nth-child(6)),.live-result .place-head:has(> :nth-child(6)) + .place-list--finish .place-list__row{grid-template-columns:1.5rem minmax(0,1fr) 8rem 6rem 7rem 4rem}
-  .live-result .place-list--finish .place-list__start{display:block;grid-row:1;grid-column:6;text-align:right;font-size:var(--fs-300);color:var(--fg-1);white-space:nowrap}
+  .live-result .place-head:has(> :nth-child(6)),.live-result .place-head:has(> :nth-child(6)) + .place-list--finish .place-list__row{grid-template-columns:1.5rem minmax(0,auto) minmax(var(--rec-min,max-content),1fr) 8rem 6rem 7rem 4rem}
+  .live-result .place-list--finish .place-list__start{display:block;grid-row:1;grid-column:7;text-align:right;font-size:var(--fs-300);color:var(--fg-1);white-space:nowrap}
+}
+/* From 768 to 1023 px the word goes under the name, whose room it took. */
+@media (min-width:48em) and (max-width:63.99em){
+  .live-result .live-list{--rec-min:0px}
+  .live-result .place-list--finish .place-list__row > .place-list__who{grid-column:2 / span 2}
+  .live-result .place-list--finish .place-list__row > .live-rec{grid-column:2 / span 2;grid-row:2;padding-inline-start:calc(2.5rem + 18px + 2 * var(--space-2))}
+}
+/* On a phone, too: one width for every picture, and the rating, the word
+   Recording and the accuracy under the name. */
+@media (max-width:47.99em){
+  .live-result .place-list--finish .place-list__who:has(> .place-list__mark):has(> .place-list__rating){grid-template-columns:36px auto minmax(0,1fr) auto}
+  .live-result .place-list--finish .place-list__who:has(> .place-list__mark) > .place-list__disc{justify-self:center}
+  .live-result .place-list--finish .place-list__who:has(> .place-list__mark):has(> .place-list__rating) > :is(.place-list__rating,.place-list__tied){grid-column:3 / span 2}
+  .live-result .place-list--finish .place-list__row:has(.place-list__mark ~ .place-list__rating) :is(.live-rec,.place-list__acc){padding-inline-start:66px}
 }
 /* Where the race was won, and the button that plays it. */
 .race-won-host:empty{display:none}

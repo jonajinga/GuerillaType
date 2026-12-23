@@ -1864,6 +1864,32 @@ async function browserHalf() {
         return { rows, quiet };
       });
       chk(look.rows.every((r) => r.lines === 1 && !r.over) && look.quiet.length > 0 && look.quiet.every((h) => h <= 64), "at 390 px a recording's codename is whole on its line, the Recording mark clears the speed, and the quiet buttons keep their height", JSON.stringify(look));
+      /* The owner, December 23, 2026 (a computer): the winner's flag lay on
+         the word Recording, and a picture that wears something, drawn
+         larger, pushed its row's name and rating out of line. Every row is
+         given a rating and a flag here, and the first a larger picture. */
+      for (const w of [1280, 1024, 800, 768, 390]) {
+        await pP.setViewportSize({ width: w, height: 900 });
+        const line = await pP.evaluate(() => {
+          const rows = [...document.querySelectorAll("#tt-lr-result .place-list--finish .place-list__row")];
+          rows.forEach((li, k) => {
+            const who = li.querySelector(".place-list__who");
+            const put = (cls, text) => { if (who.querySelector("." + cls)) return; const n = document.createElement("span"); n.className = cls; if (text) n.textContent = text; else n.innerHTML = '<svg class="icon" viewBox="0 0 24 24"></svg>'; who.append(n); };
+            put("place-list__rating", "Rating 2,273");
+            put("place-list__trophy", "");
+            if (k === 0) who.querySelector(".place-list__disc").style.cssText += ";width:36px;height:36px";
+          });
+          const PARTS = [".place-list__disc", ".place-list__mark", ".place-list__name:not([hidden])", ".place-list__rating", ".place-list__trophy", ".live-rec", ".place-list__wpm", ".place-list__acc", ".place-list__time"];
+          const over = [], left = [];
+          for (const li of rows) {
+            const b = PARTS.map((q) => [q, li.querySelector(q)]).filter(([, n]) => n && n.checkVisibility()).map(([q, n]) => { let r = n.getBoundingClientRect(); if (/name|rating|acc/.test(q)) { const g = document.createRange(); g.selectNodeContents(n); r = g.getBoundingClientRect(); } return [q, r]; });
+            for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) { const x = b[i][1], y = b[j][1]; if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 5) over.push(b[i][0] + " on " + b[j][0]); }
+            left.push(...b.filter(([q]) => /name|rating/.test(q)).map(([, r]) => Math.round(r.left)));
+          }
+          return { n: rows.length, recs: rows.filter((r) => r.querySelector(".live-rec")).length, over, left };
+        });
+        chk(line.n > 1 && line.recs > 0 && line.over.length === 0 && Math.max(...line.left) - Math.min(...line.left) <= 2, `at ${w} px nothing in a finish's row lies on anything else, and every name and rating starts on one line`, JSON.stringify(line));
+      }
       await ctxP.close();
     }
   } catch (e) {
