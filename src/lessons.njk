@@ -123,12 +123,25 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
       <span class="lc-row__progress" data-lc-progress></span>
       <a class="btn btn--small lib-item__type lc-start" href="{{ r.href }}" aria-describedby="l-{{ r.id }}">Type</a>
     </li>
+    {#- A picture story typed with the keys taught so far (art/stories/,
+        `lesson`), between two lessons. It is no lesson: it has no number,
+        nothing waits on it, and the search and the filters leave it out
+        (pages/lessons-boot.js). -#}
+    {%- for s in pictureStories %}{% if s.lesson == r.id %}
+    <li class="lib-item lc-row--start lesson-story" data-story-row="{{ r.id }}">
+      <div class="lib-item__main">
+        <span class="lib-item__title" id="story-{{ s.id }}">{{ s.title }}</span>
+        <p class="lc-meta"><span>Picture story</span><span>{{ s.words }} words</span><span data-story-done="{{ s.id }}" hidden>Finished</span></p>
+      </div>
+      <a class="btn btn--small lib-item__type lc-start" href="{{ s.href }}" aria-describedby="story-{{ s.id }}">Type</a>
+    </li>
+    {%- endif %}{% endfor %}
     {%- endfor %}
   </ul>
 </details>
 {%- endfor %}
 </div>
-<script>(function(){try{var C={{ L.groups | lessonPath | safe }},T={{ L.rows.length }},d=document,g=function(x){return d.getElementById(x)},f=function(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,",")};var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}if({{ course.offQwerty | dump | safe }}.indexOf(((p&&p.settings)||{}).layout)>=0)g("course-qwerty").hidden=false;var b=(p&&p.lessonBests)||{},rs=(p&&p.lessonResults)||[],n=0,any=0,nx=null,rv=null,ask=new URLSearchParams(location.search).get("stage");
+<script>(function(){try{var C={{ L.groups | lessonPath | safe }},T={{ L.rows.length }},d=document,g=function(x){return d.getElementById(x)},f=function(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,",")};var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}if({{ course.offQwerty | dump | safe }}.indexOf(((p&&p.settings)||{}).layout)>=0)g("course-qwerty").hidden=false;var sd=(p&&p.storiesDone)||{},sr=d.querySelectorAll("[data-story-row]");for(var h=0;h<sr.length;h++){sr[h].hidden={{ course.offHome | dump | safe }}.indexOf(((p&&p.settings)||{}).layout)>=0;var sm=sr[h].querySelector("[data-story-done]");sm.hidden=!sd[sm.getAttribute("data-story-done")]}var b=(p&&p.lessonBests)||{},rs=(p&&p.lessonResults)||[],n=0,any=0,nx=null,rv=null,ask=new URLSearchParams(location.search).get("stage");
 /* A lesson failed on an earlier day and not passed since comes back as
    a review, offered before the next lesson (release 247): its newest
    result is a miss, from before today. Read from the lesson record, so

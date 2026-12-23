@@ -25,17 +25,66 @@
 .run-detail__chart{position:relative;height:200px;border:0;border-radius:var(--radius);padding:var(--space-2);background:var(--bg-0);touch-action:pan-y}
 .run-detail__chart:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .run-detail__chart svg{width:100%;height:100%;display:block}
-.run-detail__readout{position:absolute;top:var(--space-2);right:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-variant-numeric:tabular-nums;color:var(--fg-0);background:var(--bg-0);padding:.15em .5em;border:0;border-radius:var(--radius-sm);box-shadow:var(--shadow-1);pointer-events:none}
-.run-detail__readout:empty{display:none}
-.run-chart__wpm{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
-.run-chart__raw{fill:none;stroke:var(--fg-2);stroke-width:1.25;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
-.run-chart__err line{stroke:var(--bad);stroke-width:2;vector-effect:non-scaling-stroke}
-.run-chart__cursor{stroke:var(--fg-1);stroke-width:1;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+/* The reading stands under the chart, never over it, in room kept for it:
+   beside the key where there is width for both, and on a phone under it. */
+.run-detail__readout{display:block;min-height:1.5em;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
+.run-detail__readout[hidden],.run-detail__legend[hidden],.run-detail__key[hidden],.run-chart__table[hidden],.run-chart__list[hidden]{display:none}
+.run-chart__wpm,.run-chart__swatch--line path{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
+.run-chart__raw,.run-chart__swatch--raw path{fill:none;stroke:var(--fg-2);stroke-width:1.25;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.run-chart__err line,.run-chart__swatch--marks line{stroke:var(--bad);stroke-width:2;vector-effect:non-scaling-stroke}
+.run-chart__grid{stroke-dasharray:2 4;stroke-opacity:.45}
+.run-chart__cursor{stroke:var(--fg-0);stroke-width:1;vector-effect:non-scaling-stroke}
 .run-chart__cursor[hidden]{display:none}
-.run-detail__legend{display:flex;gap:1.2em;margin-top:.4em;font-family:var(--font-sans);font-size:.75rem;text-transform:none;letter-spacing:normal;color:var(--fg-2)}
+.run-detail__legend{display:flex;flex-wrap:wrap;gap:.2em 1.2em;min-height:1.5em;margin-top:.4em;font-family:var(--font-sans);font-size:.75rem;text-transform:none;letter-spacing:normal;color:var(--fg-2)}
 .run-detail__key::before{content:"";display:inline-block;width:1.4em;height:0;border-top:2px solid var(--accent);vertical-align:middle;margin-right:.45em}
 .run-detail__key--raw::before{border-top:2px dashed var(--fg-2)}
 .run-detail__key--err::before{width:.6em;height:.6em;border:0;background:var(--bad);clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%)}
+/* The chart's own controls (viz/chart.js): one line over it, at the right.
+   The Show list hangs from the bar's edge, so it never leaves the card on a
+   narrow phone. */
+.run-chart__bar{position:relative;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--space-2);min-height:var(--tap-target);margin:0 0 var(--space-2)}
+.run-chart__btn{min-height:var(--tap-target)}
+.run-chart__btn[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
+.run-chart__show::after{content:"";width:.45em;height:.45em;margin:-.25em 0 0 .6em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.run-chart__list{position:absolute;right:0;top:calc(100% + 4px);z-index:var(--z-popover);display:flex;flex-direction:column;box-sizing:border-box;width:max-content;min-width:min(16rem,100%);max-width:100%;padding:4px;background:var(--bg-0);border:1px solid var(--rule-soft);border-radius:var(--radius);box-shadow:var(--shadow-2)}
+.run-chart__item{display:flex;align-items:center;gap:var(--space-3);min-height:var(--tap-target);margin:0;padding:0 var(--space-2);border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);text-align:left;cursor:pointer}
+.run-chart__item:hover{background:var(--bg-1)}
+.run-chart__item:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
+.run-chart__item[aria-disabled="true"]{cursor:default}
+.run-chart__item[aria-disabled="true"] .switch__track{opacity:.5}
+.run-chart__name{flex:1 1 auto}
+.run-chart__swatch{flex:none;overflow:visible}
+.run-chart__gone{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
+/* The card is a layer of its own, so its open list stands over the footer. */
+.results:has(.run-chart__list:not([hidden])){position:relative;z-index:1}
+/* A table of figures that sorts (util/data-table.js). */
+.data-table{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums;color:var(--fg-0)}
+.data-table caption{padding:0 0 var(--space-1);text-align:left;font-size:var(--fs-200);color:var(--fg-2)}
+.data-table :is(th,td){padding:.35rem var(--space-2);border-top:1px solid var(--sep);text-align:right;font-weight:var(--fw-regular,400);overflow-wrap:anywhere}
+.data-table tr > :first-child{text-align:left;padding-left:0}
+.data-table thead th{padding:0;border-top:0}
+.data-table__sort{width:100%;min-height:var(--tap-target);margin:0;padding:.35rem var(--space-2);border:0;background:transparent;color:var(--fg-0);font:inherit;font-size:var(--fs-200);font-weight:var(--fw-semibold);text-align:inherit;cursor:pointer}
+.data-table tr > :first-child .data-table__sort{padding-left:0;white-space:nowrap}
+.data-table__sort:hover{background:var(--bg-2)}
+.data-table__sort:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
+/* The arrow of the sorted column, pointing up from the smallest and down from
+   the largest. The others keep its room, so a press moves nothing. */
+.data-table__sort::after{content:"";display:inline-block;width:0;height:0;margin-left:.4em;border:.28em solid transparent;vertical-align:middle}
+/* Beside a figure's name it stands in the room at the button's own edge, so it
+   widens nothing and never falls to a second line. */
+.data-table tr > :not(:first-child) .data-table__sort{position:relative}
+.data-table tr > :not(:first-child) .data-table__sort::after{position:absolute;right:0;top:50%;margin:-.14em 0 0}
+.data-table [aria-sort="ascending"] .data-table__sort::after{border-bottom-color:currentColor;transform:translateY(-.14em)}
+.data-table [aria-sort="descending"] .data-table__sort::after{border-top-color:currentColor;transform:translateY(.14em)}
+.data-table__all{min-height:var(--tap-target);margin-top:var(--space-2)}
+@media (forced-colors:active){
+  .run-chart__wpm,.run-chart__raw,.run-chart__cursor,.run-chart__err line,.run-chart__swatch :is(path,line){stroke:CanvasText}
+  .run-chart__btn[aria-pressed="true"]{border:2px solid Highlight}
+  .run-detail__key--err::before{background:CanvasText}
+}
+@media print{
+  .run-chart__bar,.data-table__all{display:none}
+}
 .run-words{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.3em .35em}
 /* A long word (a URL, a 45-letter word in a custom text) wraps inside
    its chip instead of running past the card edge, where it was cut. */
@@ -59,6 +108,11 @@ html[data-touch="true"] .run-words__word{min-width:44px;text-align:center}
 /* What the word under the pointer or the focus was: its speed, and
    what was typed when it had an error. */
 .run-words__detail{margin:.5em 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);min-height:1.5em;overflow-wrap:anywhere}
+@media (min-width:640px){
+  .run-detail__figure{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 var(--space-4);align-items:center}
+  .run-detail__figure > :not(.run-detail__legend,.run-detail__readout){grid-column:1 / -1;min-width:0}
+  .run-detail__readout{margin-top:.4em;text-align:right}
+}
 @media (max-width:639.98px){
   .run-detail__chart{height:160px}
   .run-detail__chars{gap:.3em .8em}

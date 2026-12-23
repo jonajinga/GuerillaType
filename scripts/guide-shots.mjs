@@ -26,7 +26,7 @@ import sharp from "sharp";
 import { chromium } from "./lib/gate-browser.mjs";
 import { SHOTS, inBuild } from "./lib/guide/shots.mjs";
 import { openShot } from "./lib/guide/capture.mjs";
-import { describeDifference } from "./lib/guide/fingerprint.mjs";
+import { describeDifference, sameState } from "./lib/guide/fingerprint.mjs";
 import { readLock, writeLock, SHOT_DIR, THEMES, CEILING, keyOf } from "./lib/guide/lock.mjs";
 
 const args = process.argv.slice(2);
@@ -60,8 +60,8 @@ for (const shot of SHOTS) {
        its picture and its record stay as they were. */
     if (!Object.keys(got).length) { kept++; continue; }
     const old = lock[key];
-    if (STALE && old && Object.keys(got).every((b) => old.fp?.[b]?.hash === got[b].fp.hash) && existsSync(join(SHOT_DIR, old.file))) { kept++; continue; }
-    if (STALE && old) for (const b of Object.keys(got)) if (old.fp?.[b] && old.fp[b].hash !== got[b].fp.hash) console.log(`  ${key} (${b}): ${describeDifference(old.fp[b], got[b].fp)}`);
+    if (STALE && old && Object.keys(got).every((b) => sameState(old.fp?.[b], got[b].fp)) && existsSync(join(SHOT_DIR, old.file))) { kept++; continue; }
+    if (STALE && old) for (const b of Object.keys(got)) if (old.fp?.[b] && !sameState(old.fp[b], got[b].fp)) console.log(`  ${key} (${b}): ${describeDifference(old.fp[b], got[b].fp)}`);
     const main = got.off || got.on;
     const w = await webp(main.png);
     const file = `${key}.webp`;
@@ -71,7 +71,7 @@ for (const shot of SHOTS) {
     const files = [[file, w]];
     /* One file serves both builds when the two pictures are the same
        picture, whatever the small differences the fingerprints see. */
-    const on = got.off && got.on && got.off.fp.hash !== got.on.fp.hash ? await webp(got.on.png) : null;
+    const on = got.off && got.on && !sameState(got.off.fp, got.on.fp) ? await webp(got.on.png) : null;
     if (on && sha(on.buf) !== entry.sha) {
       entry.onFile = `${key}-on.webp`;
       Object.assign(entry, { onWidth: on.width, onHeight: on.height, onBytes: on.buf.length, onSha: sha(on.buf) });

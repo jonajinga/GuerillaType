@@ -96,7 +96,7 @@ export const LADDERS = [
   L("storm", "Storm fragments", "fragments", ["storm-15", "game-storm-30", "storm-60"]),
   L("stars", "Star Shooter rocks", "asteroids", ["stars-20", "game-stars-40", "stars-80"]),
   L("golf", "Golf holes at par", "holes", ["golf-par-5", "game-golf-clean"]),
-  L("skyline", "Guard words", "words", ["skyline-20", "skyline-80"]),
+  L("skyline", "Skyline Guard words", "words", ["skyline-20", "skyline-80"]),
   L("ranked", "Ranked runs", "runs", R("ranked-", [1, 10, 50, 100])),
   L("code-speed", "Code list speed", "wpm", ["code-mode-50", "code-mode-80"]),
   L("modes", "Modes tried", "modes", ["modes-5", "variety-modes", "modes-all"]),

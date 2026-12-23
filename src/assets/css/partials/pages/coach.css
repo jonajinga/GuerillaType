@@ -1,39 +1,97 @@
-/* The Coach page (src/coach.njk, pages/coach-boot.js; release 408): what
-   your stats say, each finding a row that opens in place to its figures,
-   one button and a link to its report. The look is the design board's of
-   December 11, 2026. On a computer the column is 720 px and centered. */
+/* The Coach page (src/coach.njk, pages/coach-boot.js; release 408, drawn
+   anew by plans/plain-to-seen.md, section 2). The week comes first, with
+   the page's one black button; then what your stats say, each finding a
+   card that shows its figures as a drawing (pages/figures.css) and opens
+   in place; then last week. On a computer the week and last week stand
+   beside the findings. */
 .coach-page{display:block}
-/* The list stays out of sight until the script has findings to draw (the grouped list sets its own display). */
-.coach-page .glist[hidden]{display:none}
-.coach-finding{width:100%}
-.coach-finding > summary{list-style:none;cursor:pointer}
-.coach-finding > summary::-webkit-details-marker{display:none}
-.coach-finding > summary .icon{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-2)}
-.coach-finding[open] > summary .icon{transform:rotate(180deg)}
-.coach-finding__body{display:flex;flex-direction:column;gap:var(--space-3);padding:0 var(--space-4) var(--space-4)}
-.coach-facts{display:grid;grid-template-columns:1fr auto;gap:6px var(--space-4);margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
-.coach-facts dt{margin:0;overflow-wrap:anywhere}
-.coach-facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
-.coach-finding__go{margin:0;box-sizing:border-box}
-.coach-finding__more{display:flex;align-items:center;justify-content:center;min-height:44px;margin:-6px 0 -10px;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
-.coach-more .glist__value{flex:none}
-@media (min-width:900px){.coach-page{max-width:720px;margin-inline:auto;width:100%}}
+/* Out of sight until the script has something to draw. */
+.coach[hidden],.coach [hidden]{display:none!important}
+.coach{display:grid;gap:var(--space-5);font-family:var(--font-sans);color:var(--fg-0)}
+.coach > *{min-width:0}
+.coach__title{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-bold);line-height:1.2;letter-spacing:-.015em}
+.coach .btn{margin:0;box-sizing:border-box}
+/* Quiet beside the one black button: a tint and no edge, in every theme. */
+.coach .btn:not(.btn--primary){background:var(--bg-2);color:var(--fg-0);border-color:transparent;box-shadow:none}
+@media (hover:hover){.coach .btn:not(.btn--primary):hover{background:var(--bg-3)}}
 
-/* Release C2: "Working on", the week's plan and last week's result. The
-   look is the design board's of December 11, 2026. */
-.coach-page .coach-aim[hidden]{display:none}
-.coach-aim{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-5);padding:0 var(--space-4)}
-.coach-aim__label{font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-0)}
-.coach-aim .pop{flex:0 1 auto}
-.coach-page .glist{gap:var(--space-5)}
-.coach-week{display:flex;flex-direction:column;gap:var(--space-3)}
-.coach-week__go{margin:0;box-sizing:border-box}
-.coach-week__done{margin:0;padding:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
-.coach-week__remake{margin:0;box-sizing:border-box}
-.coach-step{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:var(--bg-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+/* ---- The week ---- */
+.coach-week,.coach-last{display:grid;gap:var(--space-4);align-content:start;padding:var(--space-4);border-radius:calc(var(--radius) * 2);background:var(--bg-1)}
+.coach-sit p{margin:7px 0 0;font-size:var(--fs-200);line-height:1.3;color:var(--fg-1)}
+.coach-sit b{color:var(--fg-0)}
+.coach-sit .fig-marks i{height:10px;border-radius:5px}
+.coach-steps,.coach-list{margin:0;padding:0;list-style:none}
+.coach-steps li{position:relative;margin:0}
+/* The line between two steps fills as the first is done. */
+.coach-steps li:not(:last-child)::after{content:"";position:absolute;left:15px;top:calc(50% + 16px);bottom:calc(-50% + 16px);width:2px;background:var(--rule)}
+.coach-steps li[data-done]:not(:last-child)::after{background:var(--fg-0)}
+.coach-step-row,.coach-step-row:visited{display:flex;align-items:center;gap:var(--space-3);min-height:48px;color:var(--fg-0);text-decoration:none;font-size:var(--fs-300);line-height:1.25}
+.coach-step-row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius)}
+@media (hover:hover){.coach-step-row:hover .coach-step__label{text-decoration:underline;text-underline-offset:3px}}
+.coach-step-row > .icon{flex:none;width:1.25rem;height:1.25rem;margin-left:-4px;color:var(--fg-2)}
+.coach-step{flex:none;position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:32px;height:32px;border:2px solid var(--fg-0);border-radius:999px;background:var(--bg-1);font-size:var(--fs-200);font-weight:var(--fw-bold);color:var(--fg-0);font-variant-numeric:tabular-nums}
 .coach-step[data-done]{background:var(--fg-0);color:var(--bg-0)}
-.coach-step .icon{width:14px;height:14px}
-.coach-week .glist__value{flex:none;max-width:none;white-space:nowrap}
+.coach-step .icon{width:18px;height:18px}
+.coach-step__label{flex:1 1 auto;min-width:0;overflow-wrap:break-word}
+.coach-step__value{flex:none;font-size:var(--fs-200);color:var(--fg-2);white-space:nowrap}
+.coach-week__go.coach-week__go{min-height:52px;font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.coach-week__foot{margin:0;font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+.coach-week > [data-coach-go]:empty{display:none}
+.coach-set{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.coach-aim{min-width:0}
+.coach-aim__label{display:block;font-size:var(--fs-200);line-height:1.2;color:var(--fg-1)}
+.coach-aim .pop{margin-left:-8px;padding-inline:8px;background:none;box-shadow:none;border-color:transparent}
+.coach-week__remake{flex:none;min-height:44px}
 
-/* A figure in a finding, in bold (the owner, December 12, 2026). */
-.coach-fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+/* ---- What your stats say ---- */
+.coach-found{display:grid;gap:var(--space-3);align-content:start}
+.coach-list{display:grid;gap:var(--space-3)}
+.coach-list li{margin:0;min-width:0}
+.coach-finding{border-radius:calc(var(--radius) * 2);background:var(--bg-1)}
+.coach-finding > summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 10px;padding:var(--space-4);border-radius:inherit;cursor:pointer;list-style:none}
+.coach-finding > summary::-webkit-details-marker{display:none}
+.coach-finding > summary:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
+.coach-finding__title{font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25;text-wrap:balance;overflow-wrap:break-word}
+.coach-finding > summary > .icon{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-2)}
+.coach-finding[open] > summary > .icon{transform:rotate(180deg)}
+.coach-finding__draw{grid-column:1 / -1;min-width:0}
+.coach-finding__body{display:grid;gap:var(--space-4);padding:2px var(--space-4) var(--space-4)}
+.coach-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:var(--space-3);margin:0}
+.coach-facts > div{display:flex;flex-direction:column-reverse;justify-content:flex-end;min-width:0}
+.coach-facts dt{margin:0;font-size:var(--fs-200);font-weight:var(--fw-regular);line-height:1.3;color:var(--fg-2);overflow-wrap:break-word}
+.coach-facts dd{margin:0;font-size:var(--fs-500);font-weight:var(--fw-bold);line-height:1.25;letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.coach-facts small{font-size:var(--fs-150);font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
+.coach-finding__acts{display:flex;gap:var(--space-2)}
+.coach .coach-finding__acts .btn{padding-inline:.7rem}
+.coach-finding__go{flex:1 1 auto;height:auto;min-height:44px;white-space:normal;text-align:center;line-height:1.25}
+.coach-finding__more{flex:none;min-height:44px}
+.coach-more .btn{min-height:44px}
+.coach-nothing{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4);border-radius:calc(var(--radius) * 2);background:var(--bg-1);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+
+/* ---- Last week ---- */
+.coach-last > div{display:grid;gap:var(--space-4)}
+.coach-move{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3);margin:0;font-size:var(--fs-300)}
+.coach-move__what{display:inline-flex;flex-wrap:wrap;gap:5px}
+.coach-move__figs{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--fs-500);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.coach-move__figs svg{flex:none;width:24px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.coach-move__figs b{font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1;letter-spacing:-.02em;color:var(--fg-0)}
+.coach-move small{font-size:var(--fs-150);letter-spacing:0;color:var(--fg-2)}
+.coach-last__title{margin:0;font-size:var(--fs-300);line-height:1.35}
+.coach-last__also{margin:0;font-size:var(--fs-200);color:var(--fg-1)}
+
+/* ---- Before the ten runs: the way there ---- */
+.coach-page .ap-empty .fig-marks{width:min(100%,22rem)}
+.coach-page .ap-empty .fig-marks i{height:auto;aspect-ratio:1;border-radius:6px}
+
+@media (min-width:900px){
+  .coach-page{width:100%;max-width:1040px;margin-inline:auto}
+  .coach{grid-template-columns:minmax(0,1fr) 22rem;grid-template-rows:auto 1fr;gap:var(--space-5) var(--space-6);align-items:start}
+  .coach-found{grid-column:1;grid-row:1 / span 2}
+  .coach-week{grid-column:2;grid-row:1}
+  .coach-last{grid-column:2;grid-row:2}
+  .coach-week,.coach-last,.coach-finding > summary{padding:var(--space-5)}
+  .coach-finding__body{padding:0 var(--space-5) var(--space-5)}
+  .coach-finding__go{flex:0 1 auto}
+  .coach .coach-finding__acts .btn{padding-inline:1.1rem}
+  .coach-aim .pop__text{font-size:var(--fs-200)}
+}

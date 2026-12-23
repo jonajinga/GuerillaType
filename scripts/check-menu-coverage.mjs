@@ -659,7 +659,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
 
   /* The Apple way (the owner, 22 November 2026): the board's large
      places for Practice, Library and Play, in its order (Books is its
-     "All books", Keep the Fire its new defense game); Learn's and
+     "All books", Skyline Guard its new defense game); Learn's and
      Compete's chosen by the same reasoning; one small link under each
      lead, but Learn's since the tour moved to Settings and the Library's
      since Shelves moved into Browse (the owner, 22 November 2026); You
@@ -678,7 +678,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue"], "Every mode"],
       ...(ON ? { compete: ["Compete with others", ["Race", "Ranked runs", "Leaderboards", "Weekly leagues", "Duels"], null] } : {}),
       library: ["Explore the Library", ["Books", "Short stories", "Quotes", "Speeches"], null],
-      ...(ON ? {} : { play: ["Play", ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Keep the Fire"], "All games"] }),  // Missions left it for You (release 407)
+      ...(ON ? {} : { play: ["Play", ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"] }),  // Missions left it for You (release 407)
       learn: ["Learn to type", ["Start lessons", "All lessons", "All drills", "All challenges"], null],
     };
     const got = Object.fromEntries(allSecs.map((s) => [s.id, leadOf(s.id)]));
@@ -1507,7 +1507,7 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
   /* A child's place is made from Families, and once there is one, your
      picture's menu opens with it (picture-menu.njk). */
   if (site.accounts.enabled) chk(/href="\/who\/"/.test(readFileSync(resolve("src/families.njk"), "utf8")) && /data-kids-only><a class="pm-row" href="\/who\/"/.test(readFileSync(resolve("src/_includes/partials/nav/picture-menu.njk"), "utf8")), "G. Who is typing? is a row of Families, and of your picture's menu once a child's place is made");
-  const PAST_FOUR = ["fireworks"];
+  const PAST_FOUR = ["fireworks", "fire"];
   const quiet = panelItems.filter((i) => i.searchOnly).map((i) => i.href);
   chk(JSON.stringify(quiet) === JSON.stringify(site.accounts.enabled ? [...want.slice(2).map((g) => g.url), ...VIA_TOGETHER] : want.filter((g) => PAST_FOUR.includes(g.id)).map((g) => g.url)), "G. the only items kept off a section's page are Compete's games after the first two, and Play's past the fourth of a block, which All games holds (release 385), the three kinds of group, which Together holds, and Who is typing?, which Families does", quiet.join(" "));
   chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && !inPlay.includes("/you/missions/") && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
@@ -1520,7 +1520,7 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
   const blockRows = (id) => JSON.stringify(holder.page.panel.blocks.filter((b) => id.includes(b.id)).map((b) => [b.id, b.label, b.items.map((i) => i.panelLabel || i.label)]));
   const wantBlocks = HOLDER === "compete"
     ? [["games", "Games", ["Catch the Word", "Typing Race", "All games"]]]
-    : [["arcade", "Arcade", ["Catch the Word", "Star Shooter", "Punctuation Storm", "Keep the Fire"]], ["race-and-puzzle", "Race and puzzle", ["Typing Race", "Boss Battle", "Typing Golf", "Ciphers"]]];
+    : [["arcade", "Arcade", ["Catch the Word", "Star Shooter", "Skyline Guard", "Punctuation Storm"]], ["race-and-puzzle", "Race and puzzle", ["Typing Race", "Boss Battle", "Typing Golf", "Ciphers"]]];
   chk(blockRows(wantBlocks.map((b) => b[0])) === JSON.stringify(wantBlocks)
     && (HOLDER === "compete" ? holder.page.panel.last.href === holder.page.all : games.every((g) => PAST_FOUR.includes(g.id) !== wantBlocks.flatMap((b) => b[2]).includes(g.title)) && holder.page.panel.last.href === "/games/" && holder.page.panel.last.label === "All games"),
     `G. ${HOLDER === "play" ? "Play's menu holds eight games in two blocks, Arcade and Race and puzzle, and ends with All games" : "Compete's menu shows its Games as three rows: Catch the Word, Typing Race and All games, which holds the rest"} (release 407)`, blockRows(wantBlocks.map((b) => b[0])));
