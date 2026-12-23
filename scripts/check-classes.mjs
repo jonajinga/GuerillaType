@@ -577,6 +577,9 @@ const keptIn = (p, kind) => p.evaluate((k) => {
            out of the numbers (stats/class-summary.js, suspect). */
         for (let i = 0; i < t.length; i++) { await p.keyboard.type(t[i]); await p.waitForTimeout(80 + (i * 37) % 60); }
         await p.waitForFunction((n) => JSON.parse(localStorage.getItem("tt:profiles") || "[]").reduce((k, x) => k + (x.sessions || []).length, 0) > n, had, { timeout: 15000 }).catch(() => {});
+        /* The page put away: a second run within five minutes goes then. */
+        await p.waitForTimeout(500);
+        await p.evaluate(() => window.dispatchEvent(new Event("pagehide")));
         for (let i = 0; i < 100 && puts.length === sent; i++) await p.waitForTimeout(100);
         return puts.slice(sent);
       };
