@@ -23,7 +23,7 @@
        </div>
 
    Each option is a target 44 px tall and at least 44 px wide. The fill
-   of the chosen one is drawn 2 px inside its box, so the options sit
+   of the chosen one is drawn 4 px inside its box, so the options sit
    in one tinted well with no room lost. The chosen option is marked by
    aria-pressed="true", aria-current, aria-selected="true",
    aria-checked="true" or a checked input: by the attribute, never by a
@@ -51,22 +51,30 @@
 .seg__opt,.tabs__btn,.kb-toggle__btn,.contrib-toggle__btn,.lines-switch > a,.lines-switch > .btn--small{
   position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
   min-width:var(--tap-target);min-height:var(--tap-target);height:auto;margin:0;padding:0 .85rem;
-  border:2px solid transparent;border-radius:var(--radius);background:transparent;background-clip:padding-box;
+  border:solid transparent;border-width:4px 2px;border-radius:calc(var(--radius) + 2px);background:transparent;background-clip:padding-box;
   color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.1;letter-spacing:0;
   text-decoration:none;white-space:nowrap;cursor:pointer;
-  transition:background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  transition:background-color var(--t-key) var(--ease-exit), color var(--t-key) var(--ease-exit), box-shadow var(--t-key) var(--ease-exit);
 }
 /* The two links are .btn in the markup; the button's own fill, hover and
    wider target give way to the option's. */
 .lines-switch > .btn--small::after{content:none}
 .lines-switch > a:hover,.lines-switch > a:focus-visible{background-clip:padding-box;border-color:transparent}
-.seg__opt:hover,.tabs__btn:hover,.kb-toggle__btn:hover,.contrib-toggle__btn:hover,.lines-switch > a:hover{background-color:var(--bg-3);color:var(--fg-0)}
+/* A choice is a key (plans/keys.md): quiet at rest, a cap with a front edge
+   under the pointer or the focus, and pushed flat by the press itself
+   (data-down, wireKeys in nav.js); the chosen one is held down, in ink. The
+   edge is drawn inside the cap, so nothing is cut by the well and nothing
+   moves. The mode bar's choices and a run's tools (test-bar.css) are the
+   same keys. */
+:is(.seg__opt,.tabs__btn,.kb-toggle__btn,.contrib-toggle__btn,.mode-bar__opt,.test-bar__btn,.tt-live-end):focus-visible,.lines-switch > a:focus-visible{background-color:var(--key-cap);color:var(--key-word);box-shadow:inset 0 0 0 1px var(--sep), inset 0 -4px 0 var(--key-side)}
+@media (hover:hover){:is(.seg__opt,.tabs__btn,.kb-toggle__btn,.contrib-toggle__btn,.mode-bar__opt,.test-bar__btn,.tt-live-end):hover,.lines-switch > a:hover{background-color:var(--key-cap);color:var(--key-word);box-shadow:inset 0 0 0 1px var(--sep), inset 0 -4px 0 var(--key-side)}}
+:is(.seg__opt,.tabs__btn,.kb-toggle__btn,.contrib-toggle__btn,.mode-bar__opt,.test-bar__btn,.tt-live-end)[data-down],.lines-switch > a[data-down]{background-color:var(--key-cap);color:var(--key-word);box-shadow:inset 0 0 0 1px var(--sep);transition:none}
 .seg__opt[aria-pressed="true"],.seg__opt[aria-selected="true"],.seg__opt[aria-checked="true"],.seg__opt[aria-current]:not([aria-current="false"]),
 .seg__opt:has(> input:checked),
 .tabs__btn[aria-pressed="true"],.tabs__btn[aria-current="true"],
 .kb-toggle__btn[aria-pressed="true"],
 .contrib-toggle__btn[aria-pressed="true"],
-.lines-switch > a[aria-current="page"]{background-color:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-semibold)}
+.lines-switch > a[aria-current="page"]{background-color:var(--fg-0);color:var(--bg-0);box-shadow:none;font-weight:var(--fw-semibold)}
 /* Radios: the input is there for the keyboard; the label is the target. */
 .seg__opt > input{position:absolute;opacity:0;pointer-events:none}
 .seg__opt:has(> input:focus-visible){outline:2px solid var(--ring,var(--focus));outline-offset:-2px}

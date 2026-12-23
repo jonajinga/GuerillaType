@@ -638,9 +638,10 @@ function wireKeys(row, keys, says = false) {
   return keyLeft;
 }
 if (header) wireKeys(header, ".section-nav__button, .header-search, .header-pic");
-/* The button that starts typing, and the results card's actions, on any page
-   and in any sheet, now or drawn later (plans/keys.md). */
-wireKeys(body, ".btn[data-start-key], .results__btn");
+/* The button that starts typing, the results card's actions, choices side by
+   side, the mode bar's, and a run's tools, on any page and in any sheet, now
+   or drawn later (plans/keys.md). */
+wireKeys(body, ".btn[data-start-key], .results__btn, .seg__opt, .tabs__btn, .kb-toggle__btn, .contrib-toggle__btn, .lines-switch > a, .mode-bar__opt, .test-bar__btn, .tt-live-end");
 
 if (bar) {
   const keyLeft = wireKeys(bar, ".tab-bar__tab", true);
