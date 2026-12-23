@@ -27,6 +27,11 @@
      G. Without scripts every link shows, and there is no log. On paper
         there is no footer. In forced colors the picture goes.
      H. A child's place shows no link it may not have (with accounts).
+     I. What is a person's own (foot/mine.js, foot/mates.js): the keyboard
+        in use, the medal and the beret they wear, their flag, and two
+        friends whose pictures the browser already holds, for this account
+        alone. Somebody new sees none of it and loads none of it. A child's
+        place has no friends there. The service is asked for nothing.
 
    Usage: npm run build, serve _site, then
      BASE_URL=http://127.0.0.1:8765 npm run footer
@@ -79,7 +84,7 @@ const errors = [];
 const open = async (url, { w = 1440, h = w < 700 ? 844 : 900, theme = "light", now = "", weather = "", js = true, init = null, ...more } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 700, isMobile: w < 700, serviceWorkers: "block", javaScriptEnabled: js, ...more });
   const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(`${url} ${w}: ${e.message}`));
-  const asked = []; p.on("request", (r) => { if (/\/assets\/(js\/)?foot\//.test(r.url())) asked.push(r.url()); });
+  const asked = []; p.on("request", (r) => { if (/\/assets\/(js\/)?foot\/|\/friends\b/.test(r.url())) asked.push(r.url()); });
   await p.addInitScript(([t, now, weather]) => { try { localStorage.setItem("tt:theme", t); } catch {} new MutationObserver((_, m) => { const f = document.querySelector(".site-footer"); if (f) { if (now) f.dataset.footNow = now; if (weather) f.dataset.footWeather = weather; m.disconnect(); } }).observe(document, { childList: true, subtree: true }); }, [theme, now, weather]);
   if (init) await p.addInitScript(init);
   await p.goto(B + url, { waitUntil: "load" });
@@ -204,6 +209,32 @@ console.log("\nG. without scripts, on paper, and in forced colors");
   chk((await paper.p.evaluate(() => getComputedStyle(document.querySelector(".site-footer")).display)) === "none", "on paper there is no footer"); await paper.done();
   const forced = await open("/privacy/", { forcedColors: "active" }); await down(forced.p);
   chk(await forced.p.evaluate(() => [".foot-art", ".foot-camp"].every((s) => getComputedStyle(document.querySelector(s)).display === "none") && getComputedStyle(document.querySelector(".site-footer__links a")).borderTopStyle === "solid"), "in forced colors the picture goes and each sign has an edge"); await forced.done();
+}
+
+console.log("\nI. what is a person's own");
+{
+  const give = async (x, prefs, mates) => { await x.p.evaluate(async ([prefs, mates]) => {
+    const m = await import(`/assets/js/profiles.js?v=${window.__cssVersion}`);
+    m.updateActive((p) => { p.preferences = { ...p.preferences, ...prefs }; p.depot = { ...(p.depot || {}), bought: { "flag-cc-fr": { at: "2026-10-01T00:00:00.000Z" } } }; return p; });
+    if (mates) { localStorage.setItem("tt:session.v1", JSON.stringify({ user: { handle: "TestHeron1" } })); sessionStorage.setItem("gt:foot-mates", JSON.stringify({ me: mates, pics: ["m:head:grin:teal:chimpanzee", "m:head:calm:red"] })); }
+  }, [prefs, mates]); x.asked.length = 0; await x.p.reload({ waitUntil: "load" }); await down(x.p); await x.p.waitForFunction(() => document.querySelector(".foot-camp .board svg"), null, { timeout: 8000 }).catch(() => {}); };
+  const has = (p) => p.evaluate(() => { const c = document.querySelector(".foot-camp"), n = (s) => c.querySelectorAll(s).length; return { board: n(".board svg"), medal: n(".medal"), flag: n(".own-flag use"), beret: /#b8282e/.test(c.querySelector(".him").innerHTML), mates: n(".mate") }; });
+  const none = await open("/about/", {}); await down(none.p);
+  const bare = await has(none.p);
+  chk(!bare.board && !bare.medal && !bare.flag && !bare.beret && !bare.mates && !none.asked.some((u) => /mine\.js/.test(u)), "somebody new has a whole camp, and nothing more is loaded for them", bare);
+  await give(none, { outfit: ["head-beret-owner", "neck-medal-star", "flag-cc-fr"], quarters: { places: { keyboard: "keyboard-form-75" } } }, "");
+  const own = await has(none.p);
+  chk(own.board === 1 && own.medal === 1 && own.flag === 1 && own.beret && own.mates === 0, "their keyboard is on the crate, and he wears their beret, by their medal and under their flag", own);
+  await give(none, {}, "SomebodyElse2"); chk((await has(none.p)).mates === 0, "friends kept for another account do not show", await has(none.p));
+  await give(none, {}, "TestHeron1"); const sat = await has(none.p);
+  chk(sat.mates === 2, "two friends who show their pictures sit at the fire", sat);
+  chk(!none.asked.some((u) => /\/friends/.test(u)), "and the camp asks the account service for nothing", none.asked);
+  await give(none, { quarters: { places: {} }, keyboard: { active: "b1", builds: [{ id: "b1", name: "Mine", settings: {}, parts: [] }] } }, "");
+  chk((await has(none.p)).board === 1, "somebody who built a keyboard of their own has it on the crate", await has(none.p));
+  await none.done();
+  const kid = await open("/about/", { init: () => { localStorage.setItem("gt:room", JSON.stringify({ at: "child", kids: [{ id: "k1", name: "Kid" }] })); localStorage.setItem("tt:session.v1", JSON.stringify({ user: { handle: "TestHeron1" } })); sessionStorage.setItem("gt:foot-mates", JSON.stringify({ me: "TestHeron1", pics: ["m:head:calm:red"] })); } });
+  if (await kid.p.$("html[data-child]")) { await down(kid.p); await kid.p.waitForTimeout(400); chk((await has(kid.p)).mates === 0, "a child's place has no friends at the fire"); }
+  await kid.done();
 }
 
 const accounts = readFileSync(new URL("../_site/index.html", import.meta.url), "utf8").includes("gt:room");

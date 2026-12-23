@@ -57,6 +57,8 @@ All of it:
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
 - That you typed the line at the foot of a page today, and whether the scene there stands still because this device was slow to draw it, both kept for this tab only, in its `sessionStorage`. The scene follows your device's clock and time zone, and neither leaves your browser.
 - When you set personal bests, the times of the last few and how large each one's fireworks were, kept for this tab only, in its `sessionStorage`, so that several bests in one sitting do not each set off a long show.
+{%- if site.accounts.enabled %}
+- Signed in, the pictures of up to two friends, who follow you back and show their pictures to others, kept for this tab only, in its `sessionStorage`, when a page has read your friends, so that they can sit at the fire at the foot of the page. No codename is kept with them.{% endif %}
 - When a page's scripts came from two versions of the site and it loaded itself again, the version it did that for, kept for this tab only, in its `sessionStorage`, so it tries once and no more.
 {%- if site.accounts.enabled %}
 - On a class's page, how far the lesson on the big screen has come, for this tab only, in its `sessionStorage`: the keys, the step, and each pupil's minutes when it began, so the class's own can be counted. It goes when the lesson ends.
