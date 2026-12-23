@@ -57,7 +57,7 @@ What this cannot tell is whether a change is more fun. Section 11 lists what nee
 
 ### One fault, live now
 
-On a phone with its keyboard up, the cards between waves are cut. When two of the three cards have a description of two lines, the rest panel's content is about 22 px taller than the stage: "Type a word to take it" loses its top 10 px and the third card its bottom 10 px, and the top cannot be scrolled to. Measured at 390 by 460 and 360 by 400, in about one rest in three. The cause is a centered column that overflows (`.gx-fire__rest`, `game.css`); the gate's part 11 checks only the cards' names. It was reported apart from this plan on the day, with its mend, and is release K0 below.
+On a phone with its keyboard up, the cards between waves are cut. When two of the three cards have a description of two lines, the rest panel's content is about 22 px taller than the stage: "Type a word to take it" loses its top 10 px and the third card its bottom 10 px, and the top cannot be scrolled to. Measured at 390 by 460 and 360 by 400, in about one rest in three. The cause is a centered column that overflows (`.gx-fire__rest`, `game.css`); the gate's part 11 checks only the cards' names. It was reported apart from this plan on the day and mended at once, in release 795, with part 11 of the gate grown to hold it.
 
 ## 3. How the game grows
 
@@ -315,7 +315,7 @@ Two boards. Each can be said in a sentence, and neither is thin.
 
 **The watch** (this week, and all time). Ranked by the pace of the last wave cleared, then by logs left, then by the earlier night. One ladder for everyone and nothing to declare, so there is nothing to gain by choosing a low pace. It is the fairest single number the game can give.
 
-Short night and Long night keep a person's own bests and get no board (decision 5). Their words come from the person's own list, which differs from person to person and by language.
+Short night and Long night keep a person's own bests and get no board (decision 5): their words come from each person's own list, in that person's language, and their creatures come as the night goes, so no two people ever meet the same night and the service cannot play one again to prove it; making them provable would change them, and then the bests would no longer stand.
 
 A night near your pace could be gamed by playing well under one's speed. Two things stand against it: the score at a low pace is lower for the same hands (11,100 at pace 40 against 14,100 at 50, for a typist at 50), and the service reads the speed of the hands from the keys. A night typed 25 or more above its pace is listed among everyone and not near that pace.
 
@@ -356,7 +356,6 @@ Each is one release with its What's new entry, worth having alone, and passes th
 
 | # | Release | Size | Gates | Ceilings | Database |
 |---|---|---|---|---|---|
-| K0 | The mend: the cards whole on a phone with its keyboard up | S | `keep-the-fire` (part 11 grows), `no-cut` | none | none |
 | K1 | The feel: a streak that shows, a wrong key that shows, creatures that turn and run, the fire that kicks, one log left, dawn; the end card's waves and its line | M | `keep-the-fire` (parts 7, 9, 10), `games-frames`, `voice`, `calm`, `changelog` | none: no words or controls on the start screen | none |
 | K2 | The light: pools, lit sides, shadows, trees, eyes in the dark, the stones | M | `keep-the-fire` (parts 6, 9, 10 and the slowed frame), `look` | none | none |
 | K3 | The sounds: each creature's own, the key's rising note, the bed | S | `game-sounds`, `keep-the-fire` | none | none |
@@ -369,7 +368,7 @@ Each is one release with its What's new entry, worth having alone, and passes th
 | K10 | The bat, the snail, the ridge, the Elder's pack, the four cards, the marks and field notes | M | `balance`, `keep-the-fire`, `calm`, `anchors` if the guide gains a heading | field notes is a new page with its own | none |
 | K11 | Two camps; then the shared watch, if hands liked it | M each | as K9 | as K9 | as K9 |
 
-K0 to K4 change no rule and can go one after another as soon as the boards are approved. K5 is the turning point: the board and playing together both rest on it. A ceiling only goes down without the owner's word, so each rise above is asked for with its count when that release is built.
+K1 to K4 change no rule and can go one after another as soon as the boards are approved. K5 is the turning point: the board and playing together both rest on it. A ceiling only goes down without the owner's word, so each rise above is asked for with its count when that release is built.
 
 Words on the site for all of this follow `plans/copy.md`: night, wave, pace, personal best, wpm. Every sentence is true with accounts on and off: a line about the board sits inside the accounts switch, and Tonight's own line does not mention it.
 

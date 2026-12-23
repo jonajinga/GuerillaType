@@ -26,9 +26,9 @@ Four releases, each small. Every game in the room gains from each.
 
 **T2. Play now, for strangers.** One button in the lobby. It needs an account, waits up to 20 seconds for others near the same pace, and then starts with the game in the open seats. It is made as Race now is (`live/now.ts`), with one small table of rooms that are waiting. It is behind a switch and stays off until the owner says (decision 3).
 
-**T3. A round's limits, by game.** `ROUND_MS` and `ROUND_MESSAGES` are one figure for every game. Each game states its own length and its own most messages, a longer round is counted as more than one against the day, and `play-cost.test.ts` does the sum for every game at every size, as it does now for two.
+**T3. A round's limits, by game.** `ROUND_MS` and `ROUND_MESSAGES` are one figure for every game. Each game states its own length and its own most messages, a longer round is counted as more than one against the day, and `play-cost.test.ts` does the sum for every game at every size, as it does now for two. The crew game's run is about six minutes and relays more, and its plan gives its measured figures.
 
-**T4. One end card.** One frame for every game: each seat's mark and name, its pace, its part in the round, and who typed it. Then the round's own line, and "Again, together". A round played together is on no board, and the card says so.
+**T4. One end card.** One frame for every game: each seat's mark and name, its pace, its part in the round, and who typed it. It holds up to eight seats, and wraps. Then the round's own line, and "Again, together". A round played together is on no board, and the card says so.
 
 **The lobby stays one page.** `/games/together/` gains the three games in its list and nothing else. A game's own page carries one link to it.
 
