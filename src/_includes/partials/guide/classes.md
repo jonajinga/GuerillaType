@@ -14,10 +14,10 @@ Pupils type the code on [Join a class](/classes/join/), with no account; the sit
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "join-class", "phone", "Join a class on a phone: The code from your teacher, a box with a sample code and the button Find the class, and the four things your teacher sees.", "The Join a class page on a phone." %}
+{% guideShot "join-class", "phone", "Join a class on a phone: Your teacher's code, a box with a sample code and the button Find the class, and the four things your teacher sees.", "The Join a class page on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "join-class", "computer", "Join a class on a computer: The code from your teacher, a box with a sample code and the button Find the class, and the four things your teacher sees.", "The Join a class page on a computer." %}
+{% guideShot "join-class", "computer", "Join a class on a computer: Your teacher's code, a box with a sample code and the button Find the class, and the four things your teacher sees.", "The Join a class page on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
