@@ -89,7 +89,7 @@ if(!r||r.id!==p.id||!r.books||!r.books.length){window.__libraryCovers=fetch("/da
 var E=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 r.books.forEach(function(b){var bp=p.bookProgress[b[0]],d=bp&&bp.typed?Object.keys(bp.typed).length:0;if(!d||b[3]&&d>=b[3])return;
 var li=E("li","shelf__item"),a=E("a","author-book shelf__card"),c=E("span","author-book__cover"),t=E("span","author-book__title shelf__name");li.dataset.id=b[0];a.href="/library/"+encodeURIComponent(b[0])+"/";c.setAttribute("aria-hidden","true");
-if(b[2]){var i=new Image(140,210);i.alt="";i.decoding="async";i.loading=n<4?"eager":"lazy";i.onerror=function(){i.remove()};c.appendChild(i);i.src=b[2]}else c.appendChild(E("span","author-book__blank",b[1]));
+if(b[2]){var i=new Image(140,210);i.alt="";i.decoding="async";i.loading=n<4?"eager":"lazy";i.fetchPriority="high";i.onerror=function(){i.remove()};c.appendChild(i);i.src=b[2]}else c.appendChild(E("span","author-book__blank",b[1]));
 t.appendChild(E("cite","work",b[1]));a.append(c,t,E("span","author-book__line shelf__line",b[3]?Math.max(1,Math.min(99,Math.floor(d/b[3]*100)))+"% typed":"Started"));li.appendChild(a);row.appendChild(li);n++})}catch(e){}})()</script>
 {%- if held.similar %}
 {#- Recommended for you (pages/library-rec.js): in the HTML, six short,
@@ -101,14 +101,14 @@ t.appendChild(E("cite","work",b[1]));a.append(c,t,E("span","author-book__line sh
     the six are the whole of it. -#}
 {% call shelfUi.row("library-rec", "Short books to start with", "", { cls: "rec", titleCls: "rec__title", listCls: "rec__list" }) %}
   {%- for c in libraryShelves.starters %}
-  {{ shelfUi.card(c, c.by, "rec__item") }}
+  {{ shelfUi.card(c, c.by, "rec__item", "", "first") }}
   {%- endfor %}
 {% endcall %}
 {%- endif %}
 {%- for sh in libraryShelves.shelves %}
 {% call shelfUi.row("library-shelf-" + sh.id, sh.name, sh.href) %}
   {%- for c in sh.cards %}
-  {{ shelfUi.card(c) }}
+  {{ shelfUi.card(c, "", "", "", "later") }}
   {%- endfor %}
 {% endcall %}
 {%- endfor %}

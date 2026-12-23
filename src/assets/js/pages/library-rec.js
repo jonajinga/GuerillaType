@@ -89,7 +89,7 @@ export async function mountRecommended(section, list, onDrawn) {
     const [slug, title, author] = books[i];
     const src = books[from];
     const why = src ? `Like ${src[1]}, which you ${how.get(from)}` : "";
-    return cardHtml({ slug, title, cover: coverOf(slug), line: esc(author), why, cls: "rec__item" });
+    return cardHtml({ slug, title, cover: coverOf(slug), line: esc(author), why, cls: "rec__item", now: true });
   }).join("");
   ul.scrollLeft = 0;
   section.querySelector(".rec__title").textContent = "Recommended for you";

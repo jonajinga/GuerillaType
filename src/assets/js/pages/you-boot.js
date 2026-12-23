@@ -33,6 +33,7 @@
 import { getAccount, bootAccount, onAccountChange } from "../account.js";
 import { readSession } from "../auth/session.js";
 import { wireOpens } from "../util/opens.js";
+import { bootFailed } from "../util/boot-failed.js";
 
 /* ---- dialogs ---- */
 wireOpens();
@@ -86,78 +87,78 @@ if (inboxList) {
 
 /* ---- the account's pages ---- */
 if (document.querySelector("[data-account-root]")) {
-  import("./account-panel.js").then((m) => m.mountAccountPanel()).catch((err) => console.warn("[boot] account", err));
+  import("./account-panel.js").then((m) => m.mountAccountPanel()).catch((err) => bootFailed("account", err));
 }
 
 /* ---- the inbox (release 35) ---- */
 if (document.querySelector('[data-you-page="inbox"]')) {
-  import("./inbox-page.js").then((m) => m.mountInbox()).catch((err) => console.warn("[boot] inbox", err));
+  import("./inbox-page.js").then((m) => m.mountInbox()).catch((err) => bootFailed("inbox", err));
 }
 
 /* ---- friend groups (release 39), under Compete ---- */
 if (document.querySelector('[data-you-page="groups"]')) {
-  import("./groups-page.js").then((m) => m.mountGroups()).catch((err) => console.warn("[boot] groups", err));
+  import("./groups-page.js").then((m) => m.mountGroups()).catch((err) => bootFailed("groups", err));
 }
 /* ---- a group race (release 41e), under Compete beside Groups ---- */
 if (document.querySelector('[data-you-page="groups-race"]')) {
-  import("./group-race-page.js").then((m) => m.mountGroupRace()).catch((err) => console.warn("[boot] group race", err));
+  import("./group-race-page.js").then((m) => m.mountGroupRace()).catch((err) => bootFailed("group race", err));
 }
 /* ---- reading together (release 66), from each group on Groups ---- */
 if (document.querySelector('[data-you-page="groups-reading"]')) {
-  import("./group-reading-page.js").then((m) => m.mountGroupReading()).catch((err) => console.warn("[boot] reading together", err));
+  import("./group-reading-page.js").then((m) => m.mountGroupReading()).catch((err) => bootFailed("reading together", err));
 }
 /* ---- teams (release 65), under Compete ---- */
 if (document.querySelector('[data-you-page="teams"]')) {
-  import("./teams-page.js").then((m) => m.mountTeams()).catch((err) => console.warn("[boot] teams", err));
+  import("./teams-page.js").then((m) => m.mountTeams()).catch((err) => bootFailed("teams", err));
 }
 /* ---- the Trading Post, in You's Gear group ---- */
 if (document.querySelector('[data-you-page="trading-post"]')) {
-  import("./trading-post-page.js").then((m) => m.mountTrading()).catch((err) => console.warn("[boot] trading post", err));
+  import("./trading-post-page.js").then((m) => m.mountTrading()).catch((err) => bootFailed("trading post", err));
 }
 /* ---- the group league (release 67), under Compete beside Groups ---- */
 if (document.querySelector('[data-you-page="group-league"]')) {
-  import("./group-league-page.js").then((m) => m.mountGroupLeague()).catch((err) => console.warn("[boot] group league", err));
+  import("./group-league-page.js").then((m) => m.mountGroupLeague()).catch((err) => bootFailed("group league", err));
 }
 /* ---- a bracket and a relay (release 68), from a group on Groups ---- */
 if (document.querySelector('[data-you-page="bracket"]')) {
-  import("./bracket-page.js").then((m) => m.mountBracket()).catch((err) => console.warn("[boot] bracket", err));
+  import("./bracket-page.js").then((m) => m.mountBracket()).catch((err) => bootFailed("bracket", err));
 }
 if (document.querySelector('[data-you-page="relay"]')) {
-  import("./relay-page.js").then((m) => m.mountRelay()).catch((err) => console.warn("[boot] relay", err));
+  import("./relay-page.js").then((m) => m.mountRelay()).catch((err) => bootFailed("relay", err));
 }
 /* ---- a shared boss (release 69), from a group's Boss row on Groups ---- */
 if (document.querySelector('[data-you-page="groups-boss"]')) {
-  import("./boss-page.js").then((m) => m.mountBoss()).catch((err) => console.warn("[boot] boss", err));
+  import("./boss-page.js").then((m) => m.mountBoss()).catch((err) => bootFailed("boss", err));
 }
 /* ---- classes (release 75), from Groups: a teacher's classes, and one ---- */
 if (document.querySelector('[data-you-page="classes"]')) {
-  import("./classes-page.js").then((m) => m.mountClasses()).catch((err) => console.warn("[boot] classes", err));
+  import("./classes-page.js").then((m) => m.mountClasses()).catch((err) => bootFailed("classes", err));
 }
 if (document.querySelector('[data-you-page="classes-class"]')) {
-  import("./classes-page.js").then((m) => m.mountClass()).catch((err) => console.warn("[boot] class", err));
+  import("./classes-page.js").then((m) => m.mountClass()).catch((err) => bootFailed("class", err));
 }
 /* ---- family groups (release 70), from Groups: a maker's families, and one ---- */
 if (document.querySelector('[data-you-page="families"]')) {
-  import("./families-page.js").then((m) => m.mountFamilies()).catch((err) => console.warn("[boot] families", err));
+  import("./families-page.js").then((m) => m.mountFamilies()).catch((err) => bootFailed("families", err));
 }
 if (document.querySelector('[data-you-page="families-family"]')) {
-  import("./families-page.js").then((m) => m.mountFamily()).catch((err) => console.warn("[boot] family", err));
+  import("./families-page.js").then((m) => m.mountFamily()).catch((err) => bootFailed("family", err));
 }
 /* ---- a rival (release 60), a row on You ---- */
 if (document.querySelector('[data-you-page="rival"]')) {
-  import("./rival-page.js").then((m) => m.mountRival()).catch((err) => console.warn("[boot] rival", err));
+  import("./rival-page.js").then((m) => m.mountRival()).catch((err) => bootFailed("rival", err));
 }
 /* ---- books together (release 39, F10), a row on You ---- */
 if (document.querySelector('[data-you-page="books"]')) {
-  import("./together-page.js").then((m) => m.mountTogether()).catch((err) => console.warn("[boot] books together", err));
+  import("./together-page.js").then((m) => m.mountTogether()).catch((err) => bootFailed("books together", err));
 }
 /* ---- the friends feed (release 39), at the top of Friends ---- */
 if (document.querySelector('[data-you-page="friends"]') && document.querySelector("#friends-feed")) {
-  import("./feed-page.js").then((m) => m.mountFeed()).catch((err) => console.warn("[boot] feed", err));
+  import("./feed-page.js").then((m) => m.mountFeed()).catch((err) => bootFailed("feed", err));
 }
 /* ---- Discover (release 203), a row at the foot of Friends ---- */
 if (document.querySelector('[data-you-page="friends-discover"]')) {
-  import("./discover-page.js").then((m) => m.mountDiscover()).catch((err) => console.warn("[boot] discover", err));
+  import("./discover-page.js").then((m) => m.mountDiscover()).catch((err) => bootFailed("discover", err));
 }
 /* ---- the You page's header ----
    The head itself is pages/you-head.js, in both builds (release 41b);

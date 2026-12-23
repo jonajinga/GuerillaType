@@ -247,9 +247,12 @@ const surfaceText = () => page.$$eval(".tt-char", (els) =>
    on purpose, so accuracy lands below 100 and the numbers in the link
    are not all the same constant. */
 async function typeRun(target, { errorsAt = [3, 9] } = {}) {
+  /* Each wrong key falls on a letter. On a space it would run two words
+     together, and the test could end a word short and never finish. */
+  const wrong = new Set(errorsAt.map((n) => { while (n < target.length && target[n] === " ") n++; return n; }));
   let i = 0;
   for (const ch of target) {
-    if (errorsAt.includes(i)) await page.keyboard.type(ch === "q" ? "z" : "q", { delay: 70 });
+    if (wrong.has(i)) await page.keyboard.type(ch === "q" ? "z" : "q", { delay: 70 });
     else await page.keyboard.type(ch, { delay: 70 });
     i++;
   }

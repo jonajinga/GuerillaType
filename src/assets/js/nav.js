@@ -553,27 +553,30 @@ function isTextField(el) {
    "doesn't feel like a keyboard"). A key is down from the touch itself,
    not from :active, which a phone may show late, or not at all for a quick
    tap. It stays down DOWN_MS at the least, and comes up by the stylesheet.
-   A key that opens a page lights as it is let go and stays so until the
-   page is there. Nothing here opens a page: the click does, as it always
+   It lights with the touch as well, and the old key goes out: lit as it was
+   let go, it showed late or not at all on a phone, which may draw nothing
+   between the click and the new page. A key that opens a page stays lit
+   until the page is there. Nothing here opens a page: the click does, as it always
    did, when the finger lifts. A finger that slides off the key, or a
    scroll, lets it up and opens nothing. */
-const DOWN_MS = 80;
+const DOWN_MS = 80, CLICK_MS = 400;
 let downKey = null, downAt = 0, upTimer = 0;
 const keyLeft = () => (downKey ? Math.max(0, DOWN_MS - (performance.now() - downAt)) : 0);
 function wireKeys() {
   const keyOf = (e) => (e.target.closest ? e.target.closest(".tab-bar__tab") : null);
   let press = null, strayed = false, spoken = null, giveUp = 0;
-  const up = () => { clearTimeout(upTimer); if (downKey) { delete downKey.dataset.down; downKey = null; } };
-  const down = (key) => { up(); downKey = key; downAt = performance.now(); key.dataset.down = ""; };
-  /* The click that follows a lifted finger comes in the same breath, so
-     the key waits for it and does not blink. */
-  const letGo = () => { clearTimeout(upTimer); upTimer = setTimeout(up, Math.max(20, keyLeft())); };
+  const up = () => { clearTimeout(upTimer); delete bar.dataset.pressing; if (downKey) { delete downKey.dataset.down; downKey = null; } };
+  const down = (key) => { up(); downKey = key; downAt = performance.now(); key.dataset.down = ""; if (key.tagName === "A") bar.dataset.pressing = ""; };
+  /* The click that follows a lifted finger may come late on a busy phone, so
+     the key waits for it (CLICK_MS) and does not blink; the click itself
+     lets it up. */
+  const letGo = (wait = 20) => { clearTimeout(upTimer); upTimer = setTimeout(up, Math.max(wait, keyLeft())); };
   const off = (key, e) => { const r = key.getBoundingClientRect(), slack = 6; return e.clientX < r.left - slack || e.clientX > r.right + slack || e.clientY < r.top - slack || e.clientY > r.bottom + slack; };
 
   const moved = (e) => { if (press && e.pointerId === press.id && !strayed && off(press.key, e)) { strayed = true; up(); } };
   const ended = (e) => {
     if (!press || e.pointerId !== press.id) return;
-    if (e.type === "pointercancel") up(); else if (!strayed) letGo();
+    if (e.type === "pointercancel") up(); else if (!strayed) letGo(CLICK_MS);
     press = null;
     for (const t of ["pointermove", "pointerup", "pointercancel"]) window.removeEventListener(t, t === "pointermove" ? moved : ended);
   };
@@ -610,7 +613,8 @@ function wireKeys() {
     const key = keyOf(e);
     if (!key) return;
     if (strayed && e.detail > 0) { strayed = false; e.preventDefault(); e.stopImmediatePropagation(); return; }
-    if (!downKey) { down(key); letGo(); }
+    if (!downKey) down(key);
+    letGo();
   }, true);
   const arrived = () => { clearTimeout(giveUp); delete bar.dataset.going; bar.querySelectorAll("[data-going]").forEach((k) => delete k.dataset.going); };
   /* Asked last of all, so that a click another script has answered lights nothing. */

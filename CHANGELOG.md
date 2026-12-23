@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 790: a page whose scripts are of two builds puts itself right (2026-12-23)
+
+- In the deploy of December 23 a script's new address was answered with the build before it, and the copy was kept. A page's own scripts asked util/motion.js for motionToken, which it did not have, and the page stood there without them.
+- partials/head/boot-recovery.njk, plain script in every page's head, acts on two things only: a name one of our scripts does not have, in the words of Chromium, Firefox, and Safari, and a script of ours that did not come. It fetches the page's scripts again past the browser's copies and loads the page once more. Once for each build, noted for the tab in gt:boot; never after a key, a press, or a field; not without sessionStorage; and nothing at all offline.
+- When it does not help, one line at the top says so, with Try again. A wrong copy that Cloudflare holds is not mended this way; that waits out the five minutes set in src/_headers.
+- main.js and the You pages hand over scripts that failed (util/boot-failed.js). Stats does so for scripts of two builds, and keeps its own message for the rest. The privacy page says what is kept.
+- New gate: boot-recovery serves the site with util/motion.js as it was, once and for good, on the home page, the practice page, and Settings, and shows first that without this the page stays broken through a reload.
+
 ## Early marks leave a slip at a word's end to the engine (2026-12-23)
 
 - The small script that marks the letters typed before the engine loads stops marking at a letter past a word's end or a Space inside a word, which `engine/word-line.js` has rules of its own for. Every key is still kept and counted. `check-early-paint` failed whenever its wrong key fell on a space; it now puts that key on a letter, and holds the two new cases by themselves.
@@ -16,6 +24,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - offline failed now and then: an open page did not reload once hidden after a deploy. The new service worker was held back five minutes, Chromium's own limit, though the old one had nothing open. It was seen under the test tool alone, and only when the new worker came while the page was still loading: 17 of 30, against none of 40 at rest and none of 93 in a browser started plainly. sw.njk is as it was, and the check lets the page come to rest first.
 - Its line on the new worker taking over passed whatever happened, since waitForFunction takes the promise of an async question for a yes. It asks the page itself now, and was seen to fail in the failing case.
+
 ## A gate that asks an async question waits for its answer (2026-12-23)
 
 - Playwright's waitForFunction takes the promise of an async question for a yes, so twenty waits in eleven gates waited for nothing. scripts/lib/gate-browser.mjs asks such a question again and again until its answer is true, and leaves a plain one alone.
@@ -192,6 +201,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 773: four small faults of the page, found in the guide's pictures (2026-12-23)
 
+- The bar's keys (the owner: "It still takes too long for the bottom navbar buttons to turn white/dark whenever I press them"). A key went down with the touch and took its color with the click, and a phone may draw nothing between a click that opens a page and the page itself. Color and icon now change with the touch, the old key goes out with it (data-pressing), and a finger that slides off puts both back. Gate: bottom-bar, J.
+- The library's first shelf (the owner: "Covers for short books to start with are very slow to load"). Some thirty covers were asked for at once, all alike. The six are now eager and high, the shelves' below low. Measured on a copy of the live page at 2.25 megabits a second: the last of the four in view on a phone went from 3.0 seconds to 1.0, and of the six on a computer from 3.8 to 0.8 and 1.1. Gate: library-shelves, A5.
 - Challenges: a tier's words are one run of text, so the row's gap no longer stands before the comma ("40 wpm , Bronze").
 - /drills/<language>/ has its own link back over the title, Drills, and no breadcrumb as well (navigation.js, OWN_WAY_BACK). With the breadcrumb goes the BreadcrumbList for search engines, as on every page with its own way back. The 18 pages of drills were the only ones with both.
 - "Swipe to turn the page" stands in the page, under the text and its Previous and Next, and not over it. It has no clock now: it goes at the first swipe, or when the page is left, and the device remembers it only once it has been on the screen.

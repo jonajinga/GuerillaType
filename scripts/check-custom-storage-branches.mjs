@@ -52,7 +52,7 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
   const big = Array.from({ length: 8000 }, (_, i) =>
     `Fallback sentence ${i} with enough words to be prose rather than filler.`).join(" ");
   await p.setInputFiles("#uploader-file", { name: "fb.txt", mimeType: "text/plain", buffer: Buffer.from(big, "utf8") });
-  await p.waitForFunction(() => document.querySelector("#paste-text").value.length > 0, null, { timeout: 30000 });
+  await p.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 0, null, { timeout: 30000 });
   await p.click("#paste-save");
   await p.waitForSelector("#import-done:not([hidden])", { timeout: 60000 });
   const t = await p.textContent("#toast");
@@ -121,7 +121,7 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
   const big = Array.from({ length: 8000 }, (_, i) =>
     `Refused sentence ${i} with enough words to be prose rather than filler.`).join(" ");
   await p.setInputFiles("#uploader-file", { name: "refused.txt", mimeType: "text/plain", buffer: Buffer.from(big, "utf8") });
-  await p.waitForFunction(() => document.querySelector("#paste-text").value.length > 0, null, { timeout: 30000 });
+  await p.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 0, null, { timeout: 30000 });
   await p.click("#paste-save");
   await p.waitForSelector("#import-done:not([hidden])", { timeout: 60000 });
   const t = await p.textContent("#toast");
