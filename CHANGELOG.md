@@ -2,7 +2,7 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release tba: a focus ring that shows on every ground (2026-12-23)
+## Release 798: a focus ring that shows on every ground (2026-12-23)
 
 - Every theme's focus ring reached 3 to 1 on its own paper. In 18 of the 190 it fell short on some other ground the ring is drawn on, down to 2.0. `expand` in `src/_data/themes.js` now moves such a ring toward the theme's ink until it reaches 3 to 1 on every one of them. Light and Dark are unchanged, and so are the other 170 themes and every other color.
 - The gate `themes` asked for 3 to 1 on the paper alone, so it passed them all. It now measures the ring on the paper, the three panels, and the tints of the header's row, Search under the pointer, and the phone bar's plate, and it reads the tints out of `navigation.css`.

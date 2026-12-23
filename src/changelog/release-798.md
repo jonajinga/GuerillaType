@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 798
 date: 2026-12-23
-order: 0
+order: 830
 title: "A ring you can see in every theme"
 labels: [look-and-sound, accessibility]
 ---
