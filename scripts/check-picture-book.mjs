@@ -186,7 +186,7 @@ else {
   chk(await readUntil(() => book(p), (x) => !x) === null && await readUntil(() => text(p, "#story-go"), (t) => t === "Start") === "Start" && await readUntil(() => verse(p), (v) => v === "0") === "0", "Delete this book deletes it, by keys alone, and the sea is empty again");
   chk(await readUntil(() => p.evaluate(() => document.getElementById("story").dataset.state + document.activeElement.id), (v) => v === "startstory-title") === "startstory-title", "and the book is at its start, with the focus on its title");
   await p.evaluate(() => localStorage.setItem("gt:books", JSON.stringify({ ship: { at: "2026-12-01T10:00:00.000Z", last: "2026-12-01T10:00:00.000Z", done: 84, of: 84, by: [{ from: 0, to: 84, who: "Mia" }] } })));
-  await p.goto(`${B}/settings/profile-and-data/`); await p.waitForTimeout(1500);
+  await p.goto(`${B}/settings/profile-and-data/`); await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 30000 });
   await p.click("#reset-all"); await p.waitForSelector("#confirm-modal[open]");
   chk(/picture books/.test(await text(p, "#confirm-modal [data-message]")), "Delete everything says that the picture books go too");
   await p.fill("#confirm-modal [data-typed-input]", "delete"); await p.click("#confirm-modal [data-ok]");

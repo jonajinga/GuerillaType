@@ -14,6 +14,12 @@
 .story-cover__ages{font-size:var(--fs-300);color:var(--fg-1)}
 /* While there is one story, it has the room of two. */
 .story-shelf > :only-child{grid-column:1/-1;max-width:42rem}
+/* On a phone two stand side by side, so that the shelf is seen whole; larger
+   text takes the width of one. */
+@media (max-width:560px){
+  .story-shelf{grid-template-columns:repeat(auto-fill,minmax(min(100%,8.5rem),1fr));gap:var(--space-4) var(--space-3)}
+  .story-cover__title{font-size:var(--fs-400)}
+}
 @media (hover:hover){.story-cover:hover .story-cover__title{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}}
 
 /* ---- the page of a story ----
