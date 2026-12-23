@@ -74,7 +74,7 @@ const parts = (order, off) => order.map((id) => ({ id, on: !off.includes(id) }))
    speed and time), the chart, the actions, and Details
    (Details). Release 201 (the owner's approval of 28 November 2026):
    time takes mistakes' place under the speed, and Mistakes is the first
-   row of Details. The time typed today is a row of Compared with you;
+   row of Details. The time typed today is a row of Against your record;
    consistency stays in Details, and XP is in its Earned section. */
 const STANDARD_ORDER = ["speed", "pb", "accuracy", "raw", "time", "earned", "actions", "consistency", "details"];
 const LAYOUTS = {
@@ -85,7 +85,7 @@ const LAYOUTS = {
   },
   minimal: {
     /* Minimal has nothing of what the run earned, and Details closed: with
-       it gone the replay, the tags, and Coaching had no way in. */
+       it gone the replay, the tags, and What to train had no way in. */
     parts: parts(STANDARD_ORDER, ["time", "raw", "consistency", "earned"]),
     head: ["speed", "accuracy", "", ""],
     chart: { ...DEFAULT_CHART },
@@ -164,23 +164,27 @@ export const headMeasures = (layout) => layout.head.filter((m) => m && (!NUMBER_
 
 /* The sections of Details (practice-boot.js), in order, each with its
    name; Settings can show or hide each. */
-export const SECTIONS = ["coaching", "compared", "chart", "words", "replay", "earned", "run"];
-export const SECTION_NAMES = { coaching: "Coaching", compared: "Compared with you", chart: "Chart", words: "Words", replay: "Replay", earned: "Earned", run: "This run" };
-/* What each holds that can be hidden. Until December 22, 2026 Keys and
-   Missions were sections with switches of their own, and the replay was
-   in This run. What a person hid then stays hidden: Keys in Coaching,
-   Missions in Earned, and the replay with This run. A section's switch
-   is on while any of it shows, and moves all of it. */
-export const SECTION_PARTS = { coaching: ["coaching", "keys"], compared: ["compared"], chart: ["chart"], words: ["words"], replay: ["replay"], earned: ["earned", "missions"], run: ["run"] };
+export const SECTIONS = ["coaching", "compared", "chart", "words", "replay", "earned", "missions", "run"];
+export const SECTION_NAMES = { coaching: "What to train", compared: "Against your record", chart: "Speed", words: "Words", replay: "Replay", earned: "Earned", missions: "Missions", run: "Run log" };
+/* What each holds that can be hidden. Until December 22, 2026 Keys was a
+   section with a switch of its own, and the replay was in the last one. What
+   a person hid then stays hidden: Keys in What to train, and the replay with
+   Run log. Missions was the last part of Earned for one day, and always had
+   an id of its own here, so whoever hid it, by itself or with Earned, has it
+   hidden still. A section's switch is on while any of it shows, and moves
+   all of it. */
+export const SECTION_PARTS = { coaching: ["coaching", "keys"], compared: ["compared"], chart: ["chart"], words: ["words"], replay: ["replay"], earned: ["earned"], missions: ["missions"], run: ["run"] };
 const HIDEABLE = SECTIONS.flatMap((id) => SECTION_PARTS[id]);
-/* Written with the list since the replay left This run: a list without it
-   is an older one, whose "run" means the replay too. */
+/* Written with the list since the replay left the last section: a list
+   without it is an older one, whose "run" means the replay too. The mark did
+   not change when Missions stood alone again: every id means what it did, and
+   an older copy of the site on another device would misread a new mark. */
 const NOW = "sections:7";
 export function hiddenParts(prefs) {
   const v = prefs && Array.isArray(prefs.cardSections) ? prefs.cardSections : [];
   const out = new Set(HIDEABLE.filter((id) => v.includes(id)));
   if (out.has("run") && !v.includes(NOW)) out.add("replay");
-  /* Coaching had a second switch, under Numbers and charts. */
+  /* Its advice had a second switch, under Numbers and charts. */
   if (prefs && prefs.coachCard === false) out.add("coaching");
   return out;
 }
@@ -450,7 +454,7 @@ export function arrangeCard(card, layout, data) {
     want.forEach((el, i) => { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
   }
   /* The chart's height (results-card.css); its lines and smoothing are
-     the chart's own (chartInput). The chart is drawn in the Chart section
+     the chart's own (chartInput). The chart is drawn in the Speed section
      of Details (practice-boot.js), no longer on the card's
      face, so the Chart part below has no node here to place. */
   if (layout.chart.height !== "medium") card.setAttribute("data-chart-height", layout.chart.height); else card.removeAttribute("data-chart-height");

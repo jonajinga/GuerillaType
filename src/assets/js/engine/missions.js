@@ -1217,6 +1217,33 @@ export function missionSnap(profile, now = new Date(), { accounts = false } = {}
   return { list };
 }
 
+/* The task nearest its end, for a run that moved none: of today's mission and
+   this week's, the task that has been begun and has the least left, by its
+   share of the whole. If none has been begun, the first of today's not yet
+   met. The month's, the year's, and the season's are left out: none of them is
+   near. Its row is a row of moves(), with nothing gained, and it has a press
+   only where one run finishes it. Null when both missions are done. */
+export function nearestTask(snap) {
+  let best = null;
+  const list = ["daily", "weekly"].map((k) => ((snap && snap.list) || []).find((m) => m.kind === k)).filter((m) => m && !m.done);
+  for (const m of list) {
+    m.tasks.forEach((t, i) => {
+      const left = t.n - t.count, share = left / t.n;
+      if (t.met || !(t.count > 0) || !(left > 0) || (best && best.share <= share)) return;
+      best = { m, t, i, left, share };
+    });
+  }
+  if (!best) {
+    const m = list.find((x) => x.kind === "daily"), i = m ? m.tasks.findIndex((t) => !t.met) : -1;
+    if (i < 0) return null;
+    best = { m, t: m.tasks[i], i, left: m.tasks[i].n - m.tasks[i].count };
+  }
+  const { m, t, i, left } = best, near = t.count > 0 && left <= closeAt(t);
+  return { id: `${m.id}#${i}`, kind: m.kind, name: t.text, figure: t.progress, count: t.count, n: t.n, before: t.count, gain: 0, met: false, near, left,
+    finish: near ? finishOf(t, left, m.played) : null,
+    said: `${t.text}: ${t.progress}, ${left.toLocaleString("en-US")} to go.` };
+}
+
 const closeAt = (task) => {
   const cap = CLOSE_MORE[task.t] || 1;
   return Math.min(cap, Math.max(1, Math.floor(task.n * CLOSE_SHARE)));
@@ -1266,7 +1293,8 @@ function finishOf(task, left, played) {
    this run took it (for the bar and "+1"), and `finish` is set on one
    row only, the nearest done that has a link. A row is a task the run
    moved up in a mission it did not finish, or a close task of such a
-   mission. Close ones come first, nearest first. `more` counts the
+   mission. Close ones come first, nearest first, and then the ones it
+   finished. `more` counts the
    moved tasks past the limit. */
 export function moves(before, after, limit = CARD_LINES) {
   if (!before || !after) return { rows: [], more: 0 };
@@ -1287,10 +1315,12 @@ export function moves(before, after, limit = CARD_LINES) {
       if (!moved[i] && !near) return;
       const figure = t.met ? "Done" : t.progress;
       const said = `${t.text}: ${figure}${moved[i] ? `, up ${n(moved[i])} this run` : ""}${near ? `, ${n(left)} to go` : ""}.`;
-      all.push({ id: `${m.id}#${i}`, name: t.text, figure, count: t.count, n: t.n, before: t.count - moved[i], gain: moved[i], met: t.met, near, left, share: near ? left / t.n : 1, finish: near ? finishOf(t, left, m.played) : null, said, order: all.length });
+      all.push({ id: `${m.id}#${i}`, kind: m.kind, name: t.text, figure, count: t.count, n: t.n, before: t.count - moved[i], gain: moved[i], met: t.met, near, left, share: near ? left / t.n : 1, finish: near ? finishOf(t, left, m.played) : null, said, order: all.length });
     });
   }
-  all.sort((a, b) => (a.near === b.near ? (a.near ? a.share - b.share || a.order - b.order : a.order - b.order) : a.near ? -1 : 1));
+  /* The nearest to its end first, then what this run finished, then the rest. */
+  const rank = (r) => (r.near ? 0 : r.met ? 1 : 2);
+  all.sort((a, b) => rank(a) - rank(b) || (a.near ? a.share - b.share : 0) || a.order - b.order);
   const nearest = all.find((r) => r.near);
   const rows = all.slice(0, limit).map(({ share, order, ...r }) => ({ ...r, finish: r.id === (nearest && nearest.id) ? r.finish : null }));
   return { rows, more: Math.max(0, all.length - limit) };

@@ -380,7 +380,7 @@ for (const h of histories) {
   chk(SUMMARY_FIELDS.includes("kind") && SUMMARY_FIELDS.includes("findings") && !SUMMARY_FIELDS.includes("name") && SUMMARY_FIELDS.length === 28 && SUMMARY_FIELDS.includes("fade") && SUMMARY_FIELDS.includes("last") && SUMMARY_FIELDS.includes("plan"), "E. the fields are the plan's table, and the plan's part (release 433)", SUMMARY_FIELDS.length);
 }
 
-/* ---- F. The Coaching section of the results card ---- */
+/* ---- F. What to train, on the results card ---- */
 console.log("F. runCoaching");
 {
   const run = { id: "s_x", at: new Date(NOW).toISOString(), mode: "time", duration: 60, wpm: 74.19, raw: 78.15, acc: 94.9, cons: 80, chars: 390, errors: 20, ms: 60000, eh: [200, 4, 190, 3] };
@@ -1345,7 +1345,7 @@ else {
       const { ctx, page, errs } = await open(size, mobile);
       await typeRun(page, "/practice/?mode=words&words=25", { slip: true, delay: 140, mobile });
       const c = await card(page);
-      chk(c.has && c.first === "coaching" && c.acc >= 90 && !c.open, `H. ${tag}: a run with mistakes at 90% accuracy or better has Coaching, first and closed (the owner, December 12, 2026)`, JSON.stringify({ has: c.has, first: c.first, open: c.open, acc: c.acc }));
+      chk(c.has && c.first === "coaching" && c.acc >= 90 && !c.open, `H. ${tag}: a run with mistakes at 90% accuracy or better has What to train, first and closed (the owner, December 12, 2026)`, JSON.stringify({ has: c.has, first: c.first, open: c.open, acc: c.acc }));
       /* Closed, its items are not drawn on screen: open it to measure them. */
       await page.locator("#results-sec-coaching > summary").click();
       await page.waitForTimeout(250);
@@ -1355,13 +1355,13 @@ else {
       const wrapped = await oneLine(page, ".coaching__name, .coaching__fig, .coaching__go");
       chk(wrapped.length === 0, `H. ${tag}: every name, figure and button is on one line`, wrapped.join(" | "));
       const g = await geometry(page, "#results-sec-coaching");
-      chk(!g.small.length && !g.clipped.length, `H. ${tag}: Coaching's buttons are 44 px and nothing is cut`, JSON.stringify(g));
+      chk(!g.small.length && !g.clipped.length, `H. ${tag}: What to train's buttons are 44 px and nothing is cut`, JSON.stringify(g));
       /* it opens and closes by hand, and neither is remembered */
       const opened = await page.evaluate(() => document.getElementById("results-sec-coaching").open);
       await page.locator("#results-sec-coaching > summary").click();
       const closed = await page.evaluate(() => document.getElementById("results-sec-coaching").open);
       const stored = await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const rs = (m.getActive().preferences || {}).resultSections; return !!(rs && Object.hasOwn(rs, "coaching")); });
-      chk(opened === true && closed === false, `H. ${tag}: Coaching opens and closes by hand`);
+      chk(opened === true && closed === false, `H. ${tag}: What to train opens and closes by hand`);
       chk(stored === false, `H. ${tag}: its open state is not remembered`);
       chk(errs.length === 0, `H. ${tag}: no error on the card`, errs.join(" | "));
       await ctx.close();
@@ -1575,7 +1575,7 @@ else {
         const { ctx, page } = await open(size, mobile);
         await typeRun(page, "/practice/?mode=words&words=25", { slip: false, delay: 40, mobile });
         const c = await card(page);
-        chk(!c.has, "H. a run typed without a mistake has nothing in Coaching but its slow keys, if any", JSON.stringify({ has: c.has, first: c.first, items: c.items.length }));
+        chk(!c.has, "H. a run typed without a mistake has nothing in What to train but its slow keys, if any", JSON.stringify({ has: c.has, first: c.first, items: c.items.length }));
         await ctx.close();
       }
       {
@@ -1584,14 +1584,14 @@ else {
         await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.coachCard = false; return p; }); });
         await typeRun(page, "/practice/?mode=words&words=25", { slip: true, delay: 140, mobile });
         const c = await card(page);
-        chk(!c.has, "H. Coaching on the results card, turned off before the two switches were one, is still off", JSON.stringify({ has: c.has, first: c.first }));
+        chk(!c.has, "H. the advice on the results card, turned off before the two switches were one, is still off", JSON.stringify({ has: c.has, first: c.first }));
         await ctx.close();
       }
       {
         const { ctx, page } = await open(size, mobile);
         await typeRun(page, `/practice/?lesson=${lessonId}`, { slip: true, delay: 140, mobile });
         const c = await card(page);
-        chk(!c.has, "H. a lesson's card has no advice from Coaching", JSON.stringify({ has: c.has, first: c.first }));
+        chk(!c.has, "H. a lesson's card has no advice", JSON.stringify({ has: c.has, first: c.first }));
         await ctx.close();
       }
     }

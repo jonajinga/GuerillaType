@@ -37,7 +37,7 @@ The drill is practice, so it sets no personal best.
 
 ### Other places the drill starts
 
-A key on the [keyboard heatmap](/guide/keyboard-heatmap/) offers **Practice r against t**, for the pair you mix it up with most. After a run with such a slip, **Practice the keys you mixed up** is in the results card's Details, under More.
+A key on the [keyboard heatmap](/guide/keyboard-heatmap/) offers **Practice r against t**, for the pair you mix it up with most. After a run with such a slip, **Practice the keys you mixed up** is in the results card's Details, under What to train.
 
 ### What to do with a pair
 

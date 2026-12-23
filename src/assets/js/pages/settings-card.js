@@ -76,7 +76,7 @@ function sampleCard() {
     run: sampleRun(),
   };
 }
-/* The sample run's Coaching items, from the engine itself. */
+/* The sample run's items in What to train, from the engine itself. */
 function sampleCoaching() {
   return runCoaching({ wpm: 66, raw: 76, acc: 92, ms: 30000, chars: 190, mode: "time", eh: [4, 3, 3, 6] },
     {}, { now: Date.now(), unit: speedUnit(), runKeys: [{ k: "d", ms: 310, n: 9, missed: 3 }, { k: "m", ms: 280, n: 7, missed: 2 }, { k: "a", ms: 250, n: 12, missed: 2 }] });
@@ -93,17 +93,18 @@ function sampleSections(xpTip) {
       xp: { speed: `${speedValue(72, unit)} ${unit}`, gain: `+${speedValue(0.6, unit)} ${unit}`, tip: xpTip, bar: { from: 40, to: 46 } },
       service: { allBefore: 52320, all: 52340, week: 2196, gain: 20 },
       honor: { before: 34, after: 35, lines: [{ text: "Steady hands", count: 1, desc: "Type a run at 95% accuracy or more." }] },
-    }), `<div class="results__missions"><h4 class="results__row-title">Missions</h4>${missionRowsHtml({ rows: [
+    })],
+    missions: [`<div class="results__missions">${missionRowsHtml({ rows: [
       /* Two tasks this run moved: one near done, and one with the link
          that starts the exact test that finishes it (release 357). */
-      { id: "sample-runs", name: "Type 15 runs", count: 12, n: 15, before: 11, gain: 1, near: true, left: 3, said: "Type 15 runs: 12/15, up 1 this run, 3 to go." },
-      { id: "sample-time", name: "Type 10 minutes", count: 7, n: 10, before: 6, gain: 1, near: true, left: 3, said: "Type 10 minutes: 7/10, up 1 this run, 3 to go.", finish: { text: "Take a 3-minute test", href: "/practice/?mode=time&duration=180" } },
+      { id: "sample-runs", kind: "weekly", name: "Type 15 runs", count: 12, n: 15, before: 11, gain: 1, near: true, left: 3, said: "Type 15 runs: 12/15, up 1 this run, 3 to go." },
+      { id: "sample-time", kind: "daily", name: "Type 10 minutes", count: 7, n: 10, before: 6, gain: 1, near: true, left: 3, said: "Type 10 minutes: 7/10, up 1 this run, 3 to go.", finish: { text: "Take a 3-minute test", href: "/practice/?mode=time&duration=180" } },
     ], arrow: RESULT_ICONS.next })}</div>`],
     words: [detailRowHtml("Missed words", wordsRowHtml({ lead: missedCountHtml(SAMPLE_MISSED, SAMPLE_MISSED.length, 15), names: namesHtml(SAMPLE_MISSED) })), detailRowHtml("Characters", `<p class="run-detail__chars" data-errors-row><span class="run-detail__stat"><strong>4</strong> mistakes</span></p>`)],
     chart: [`<div class="results__row results__row--wide"><div class="results__row-body results__facts"><span>Raw <b class="results__fig">${speedValue(76, speedUnit())}</b></span></div></div>`],
     compared: [],
     replay: [],
-    run: [detailRowHtml("Also", "")],
+    run: [detailRowHtml("Text", `<p class="results__note">English 1k, 15 words</p>`)],
   };
   return RESULT_SECTIONS.map(([id, title]) => (rows[id].length ? sectionHtml({ id, title, rows: rows[id] }) : "")).join("");
 }

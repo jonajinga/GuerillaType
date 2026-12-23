@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (results-names): eight sections in Details, under new names, and a log of the run (2026-12-23)
+
+- The owner chose the names: What to train, Against your record, Speed, Words, Replay, Earned, Missions, and Run log (plans/results-sections.md, section 8). They are the same in Settings, Search, the guide, and the checks; Search still finds the old ones (`oldNames`). Every id and address is as it was.
+- Missions is a section again, after Earned, with its own switch. Each task names the mission it belongs to and what that pays, and how much is left; the nearest comes first, then those the run finished. A run that moved none shows the task nearest its end: of today's and this week's, the one begun with the least left (`engine/missions.js`, nearestTask).
+- Run log takes the last section's place and is the record of the run: Text (what was typed, its credit, a quote's marks, the way back to it), Setup, Typed, and Tags. Practice weak keys and Practice the keys you mixed up stand under the keys to work on; View stats is All your runs, in Against your record; Edit this card is Arrange this card. Send feedback and Leave a review left the card, and `feedback-modal.js`, which only that button called, is gone.
+- Against your record waits for three earlier runs of the test. The time typed today is a row of it, so it waits too.
+- Each heading has an icon, and so has its switch in Settings (`SECTION_ICONS` in results-card-view.js; `icon` in the settings row's toggle).
+- The three tags used most are buttons with their counts of runs, and so is any tag the run carries; a pressed one says the usual speed with it and opens those runs in Stats (`/stats/?tag=`). A tag of one's own can be made in the list.
+- Nothing stored is converted. `cardSections` keeps its ids and its mark, so what was hidden is hidden. Earned and Missions, one section for a day, are both open for whoever left either open, until they press one.
+
 ## Release TBA (results-chart): the run's chart has a list of its lines, and a table (2026-12-23)
 
 - `viz/chart.js`, new: the shared chart of plans/results-sections.md, our own SVG. `util/data-table.js`, new: a table that sorts, which knows nothing of charts. `stats/run-detail.js` gives them the run's figures; its two drawings, by hand and with d3, are gone. The practice page, a shared run's page and a run opened in Stats ask for no library to draw it, 80,970 bytes as sent. The chart's code is asked for when the chart has a width, so on the card not before its section opens; when it does not come, a line says so, with Try again.

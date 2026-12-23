@@ -26,20 +26,21 @@ These settings change what happens when a run ends: what the results card shows,
 | **[Time](/settings/after-a-run/#pref-cardShow-time)** | How long you typed. | On or off. Starts on. |
 | **[Personal best](/settings/after-a-run/#pref-cardShow-pb)** | The line under the speed: a new personal best and what it beat, or how far the run was from your usual. | On or off. Starts on. |
 | **[Earned](/settings/after-a-run/#pref-cardShow-earned)** | What the run earned, on one button: coins, service points, and achievements. | On or off. Starts on. |
-| **[Details](/settings/after-a-run/#pref-cardShow-details)** | Coaching, how you compare with your own runs, the chart, your words, the replay, tags, and every other action. | On or off. Starts on. |
+| **[Details](/settings/after-a-run/#pref-cardShow-details)** | What to train, how the run stands against your record, its speed, your words, the replay, what it earned, your missions, and a log of the run. | On or off. Starts on. |
 | **[Actions](/settings/after-a-run/#pref-cardShow-actions)** | Next test, Repeat and the rest. Hidden, Enter still starts the next test, and on a touch screen the first button stays. | On or off. Starts on. |
 | **[Speed line on the chart](/settings/after-a-run/#pref-cardChartSpeed)** | Your net speed so far, second by second. | On or off. Starts on. |
 | **[Raw line on the chart](/settings/after-a-run/#pref-cardChartRaw)** | The raw pace, with every key counted. | On or off. Starts on. |
 | **[Mistakes on the chart](/settings/after-a-run/#pref-cardChartErrors)** | A cross on each second with a wrong key. | On or off. Starts on. |
 | **[Chart smoothing](/settings/after-a-run/#pref-cardChartSmooth)** | How much the raw line is evened out. | Off: each second as it was; Light: averaged over three seconds; Strong: averaged over seven seconds. Starts at Light. |
 | **[Chart height](/settings/after-a-run/#pref-cardChartHeight)** | How tall the chart is. | Short; Medium; Tall. Starts at Medium. |
-| **[Coaching](/settings/after-a-run/#pref-cardSection-coaching)** | Shows or hides the Coaching section of Details: what to practice, and the keys to work on. It reads only the run you just typed, and sends nothing. | On or off. Starts on. |
-| **[Compared with you](/settings/after-a-run/#pref-cardSection-compared)** | Shows or hides the Compared with you section. | On or off. Starts on. |
-| **[Chart](/settings/after-a-run/#pref-cardSection-chart)** | Shows or hides the Chart section. | On or off. Starts on. |
+| **[What to train](/settings/after-a-run/#pref-cardSection-coaching)** | Shows or hides the What to train section of Details: what to practice, and the keys to work on. It reads only the run you just typed, and sends nothing. | On or off. Starts on. |
+| **[Against your record](/settings/after-a-run/#pref-cardSection-compared)** | Shows or hides the Against your record section, which a test has once you have typed it 3 times before. | On or off. Starts on. |
+| **[Speed](/settings/after-a-run/#pref-cardSection-chart)** | Shows or hides the Speed section, which holds the chart. | On or off. Starts on. |
 | **[Words](/settings/after-a-run/#pref-cardSection-words)** | Shows or hides the Words section: your mistakes, the words you missed, and the speed of each word. | On or off. Starts on. |
 | **[Replay](/settings/after-a-run/#pref-cardSection-replay)** | Shows or hides the Replay section. | On or off. Starts on. |
-| **[Earned](/settings/after-a-run/#pref-cardSection-earned)** | Shows or hides the Earned section: the coins, service points and achievements the run earned, your measured speed, and your missions. | On or off. Starts on. |
-| **[This run](/settings/after-a-run/#pref-cardSection-run)** | Shows or hides the This run section. | On or off. Starts on. |
+| **[Earned](/settings/after-a-run/#pref-cardSection-earned)** | Shows or hides the Earned section: the coins, service points and achievements the run earned, and your measured speed. | On or off. Starts on. |
+| **[Missions](/settings/after-a-run/#pref-cardSection-missions)** | Shows or hides the Missions section: the tasks the run moved, or the one nearest its end. | On or off. Starts on. |
+| **[Run log](/settings/after-a-run/#pref-cardSection-run)** | Shows or hides the Run log section: the text, the setup, the date and time, and the tags. | On or off. Starts on. |
 
 Each part also has arrows, or a handle to drag, that move it.
 
