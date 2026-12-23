@@ -13,6 +13,7 @@
              default a picture is the page's content, from the header down
      out     a CSS selector for parts the picture leaves out, because they
              differ from one device to the next
+     pad     px of the page kept around the frame
      scale   deviceScaleFactor by size (default 2), for a picture over its ceiling
      builds  "both" (default), "on" or "off": the builds the page is in
              (on: with accounts)
@@ -38,15 +39,15 @@ export const SHOTS = [
   { name: "drills-french", url: "/drills/fr/", sizes: ["phone", "computer"] },
   { name: "challenge-ladder", url: "/challenges/", sizes: ["phone", "computer"], frame: ".challenge-row[data-id=\"sp-60\"]", steps: [["click", ".challenge-row[data-id=\"sp-60\"] .ch-ladder__open"], ["wait", 400], ["settle"]] },
   { name: "games", url: "/games/", sizes: ["phone", "computer"] },
-  { name: "game-catch", url: "/practice/game/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
-  { name: "game-race", url: "/practice/race/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
-  { name: "game-boss", url: "/practice/boss/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
-  { name: "game-storm", url: "/practice/storm/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
-  { name: "game-stars", url: "/practice/star-shooter/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
-  { name: "game-golf", url: "/practice/typing-golf/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
-  { name: "game-fire", url: "/practice/keep-the-fire/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
-  { name: "game-fireworks", url: "/practice/fireworks/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
-  { name: "game-ciphers", url: "/practice/ciphers/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-catch", url: "/practice/game/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-race", url: "/practice/race/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-boss", url: "/practice/boss/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-storm", url: "/practice/storm/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-stars", url: "/practice/star-shooter/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-golf", url: "/practice/typing-golf/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-fire", url: "/practice/keep-the-fire/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-fireworks", url: "/practice/fireworks/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-ciphers", url: "/practice/ciphers/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "endurance", url: "/endurance/", sizes: ["phone", "computer"] },
   { name: "dispatcher", url: "/dispatcher/", sizes: ["phone", "computer"], out: "section[aria-labelledby=\"dispatcher-voice-title\"]" },
   { name: "library", url: "/library/", sizes: ["phone", "computer"], scale: { computer: 1.5 } },

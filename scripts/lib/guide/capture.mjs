@@ -11,6 +11,15 @@ export const SIZES = {
   computer: { viewport: { width: 1024, height: 640 }, isMobile: false, hasTouch: false },
 };
 
+/* A frame with a margin of the page around it: an icon at the frame's edge
+   may be drawn a hair outside its box, and a picture cut at the box would
+   lose the tip. */
+async function padded(page, frame, pad) {
+  const b = await page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; }, frame);
+  const x = Math.max(0, Math.floor(b.x - pad)), y = Math.max(0, Math.floor(b.y - pad));
+  return page.screenshot({ type: "png", fullPage: true, clip: { x, y, width: Math.ceil(b.x + b.width + pad) - x, height: Math.ceil(b.y + b.height + pad) - y } });
+}
+
 export async function openShot(browser, base, shot, size, theme) {
   const s = SIZES[size];
   const ctx = await browser.newContext({ viewport: s.viewport, deviceScaleFactor: (shot.scale && shot.scale[size]) || 2, isMobile: s.isMobile, hasTouch: s.hasTouch, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
@@ -63,11 +72,17 @@ export async function openShot(browser, base, shot, size, theme) {
     await page.addStyleTag({ content: "#tab-bar,.help-fab{display:none!important}" });
     top = Math.ceil(await page.evaluate(() => { const h = document.getElementById("site-header"); return h ? h.getBoundingClientRect().bottom : 0; }));
   }
+  /* A frame taller than the window is scrolled to be taken, and would pass
+     under the header, which then lay across the picture of Stats. */
+  const png = async () => {
+    if (!shot.frame) return page.screenshot({ type: "png", clip: { x: 0, y: top, width: vp.width, height: vp.height - top } });
+    await page.evaluate((sel) => { const f = document.querySelector(sel); for (const e of document.querySelectorAll("#site-header,#tab-bar,.help-fab")) if (!e.contains(f)) e.style.setProperty("visibility", "hidden", "important"); }, shot.frame);
+    return shot.pad ? padded(page, shot.frame, shot.pad) : page.locator(shot.frame).screenshot({ type: "png" });
+  };
   const vp = s.viewport;
   return {
     ctx, page, top,
     fp: () => fingerprint(page, shot.frame, top),
-    png: () => (shot.frame ? page.locator(shot.frame).screenshot({ type: "png" })
-      : page.screenshot({ type: "png", clip: { x: 0, y: top, width: vp.width, height: vp.height - top } })),
+    png,
   };
 }
