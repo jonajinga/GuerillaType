@@ -15,10 +15,11 @@ export const parts = {
   beret: P.OWNER_BERET, heads: { chimpanzee: head("chimpanzee"), female: head("female") },
 };
 const dir = (a) => JSON.parse(execFileSync("node", ["-e", 'import("./src/_data/navigation.js").then(m=>console.log(JSON.stringify(m.default.directory.map(g=>({id:g.id,label:g.label,items:g.items.map(i=>[i.label,i.href])})))))'], { cwd: root, env: { ...process.env, GT_ACCOUNTS: a }, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+const menu = (a) => JSON.parse(execFileSync("node", ["-e", 'import("./src/_data/navigation.js").then(m=>console.log(JSON.stringify([m.default.sections.filter(s=>!s.tool).map(s=>s.label),m.default.barSections.map(s=>[s.id,s.icon])])))'], { cwd: root, env: { ...process.env, GT_ACCOUNTS: a }, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
 const site = JSON.parse(read("art/icons/site.json", root)), quotes = JSON.parse(read("src/data/quotes.json", root));
 const lines = ["Well done is better than well said.", "The greatest remedy for anger is delay.", "Everything’s got a moral, if only you can find it.", "I can resist everything except temptation.", "Better three hours too soon than a minute too late."].map((t) => quotes.find((q) => q.text === t)).filter(Boolean).map((q) => [q.text.replace(/[‘’]/g, "'"), q.author]);
 const rel = readRelease(new URL("src/changelog", root).pathname, true).number, foot = read("../foot.js"), line = foot.slice(foot.indexOf("/* A line to type"));
-const data = { m: parts, dirs: { on: dir("1"), off: dir("0") }, lines, rel, tabs: ["practice", "compete", "library", "play", "learn", "you"].map((n) => [n, site[n].d[24]]) };
+const data = { m: parts, dirs: { on: dir("1"), off: dir("0") }, menu: { on: menu("1"), off: menu("0") }, lines, rel, icons: Object.fromEntries([...menu("1")[1], ...menu("0")[1], ["you", "you"]].map(([, i]) => [i, site[i].d[24]])) };
 const base = read("../page.html"), shell = base.slice(base.indexOf("/* The site, inside its stage. */"), base.indexOf("/*CSS*/")), top = base.slice(base.indexOf("<style>") + 7, base.indexOf("/* The site, inside its stage. */"));
 const page = read("page.html").replace("/*TOP*/", () => top).replace("/*SHELL*/", () => shell).replace("/*CSS*/", () => read("camp.css")).replace("/*JS*/", () => `const D=${JSON.stringify(data).replace(/</g, "\\u003c")};\n${read("light.js")}${read("scene.js")}${line}`);
 writeFileSync(process.argv[2] || new URL("board.html", here), page);

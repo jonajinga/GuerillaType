@@ -20,12 +20,22 @@
 .cs__stars{fill:#fffbe8;opacity:var(--c-stars)}
 .cs__sun{fill:#fff4c8}.cs[data-flat] :is(.soft,.cs__fog){display:none}
 .cs:not([data-flat]) .flatglow{display:none}
-.cs .glow{opacity:var(--c-glow);mix-blend-mode:screen}
+/* The camp's own parts share one place and one size: x 0 is its middle. */
+.cs__glow,.cs__fire,.cs__sparks{position:absolute;left:50%;bottom:var(--foot);scale:var(--cz);transform-origin:0 0}
+.cs__glow{width:680px;height:560px;margin:0 0 -236px calc(122px*var(--cz) - 340px);transform-origin:50% 50%;opacity:var(--c-glow);background:radial-gradient(closest-side,rgba(255,164,74,.78),rgba(255,143,60,.26) 46%,transparent)}
+.cs[data-flat] .cs__glow{display:none}
+.cs__fire{margin:0 0 0 calc(122px*var(--cz) - 100px);transform-origin:50% 85%;overflow:visible;bottom:calc(var(--foot) + 40px)}
+.cs__sparks{width:0;height:0;margin-left:calc(122px*var(--cz));bottom:calc(var(--foot) + 130px)}
+.cs__sparks i{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--c-f-2);opacity:0}
+.cs__sparks i:nth-child(2){left:-18px}.cs__sparks i:nth-child(3){left:14px;width:5px;height:5px}.cs__sparks i:nth-child(4){left:-8px}.cs__sparks i:nth-child(5){left:22px}
 .cs__campart{position:absolute;left:50%;bottom:var(--foot);width:800px;height:400px;margin-left:-400px;overflow:visible;transform-origin:50% 82.5%;scale:var(--cz)}
 .cs__fog{position:absolute;left:-20%;right:-20%;height:130px;bottom:calc(var(--hz) - 30px);background:linear-gradient(transparent,color-mix(in srgb,var(--c-sky-3) 78%,transparent) 45%,transparent)}
 .cs__fog.b{bottom:calc(var(--hz) - 80px);height:90px;opacity:.8}
-.cs__air{position:absolute;inset:-420px -420px -300px -760px;pointer-events:none}
-.snow.two{background-size:290px;opacity:.55}
+.cs__air{position:absolute;inset:-420px 0 -240px -420px;pointer-events:none}
+/* Each is as large as its own travel asks, and no larger. */
+.rain{left:0;right:-420px}.leaves{left:-760px}
+.snow.two{inset:-290px 0 -240px -290px;background-size:290px;opacity:.55}
+@container site (min-width:1024px){.snow.two{display:none}}
 
 /* The signs: each group is a post, and each link a board nailed to it. */
 .cs__nav{position:relative;display:block;padding:var(--roof) 14px 0}
@@ -107,32 +117,25 @@
   .cs{--mid:calc(50% - (min(100%,1500px) - 64px)*.057 - 40px)}
 }
 
-/* What moves, and only while it is in view and motion is on. */
-.moves .cs:not([data-away]){
+/* What moves: only in view, only while the page is shown, only with
+   motion on, and never on a device that has dropped frames (data-still).
+   All but the small fire is done by moving or fading a whole layer, which
+   the browser does without drawing it again. */
+.moves .cs:not([data-away],[data-still]){
   & .fl{animation:fl 1.1s ease-in-out infinite alternate;transform-origin:0 4px}& .fl-b{animation-duration:.83s}& .fl-c{animation-duration:.61s}
-  & .spark{animation:spark 4.4s linear infinite}
-  & .tw{animation:tw 5s ease-in-out infinite}
-  & .gl{animation:tw 4s ease-in-out infinite}
-  & .steam{animation:steam 3.4s ease-in-out infinite}
-  & .flag{animation:flag 3.4s ease-in-out infinite alternate;transform-origin:-259px -202px}
+  & .cs__sparks i{animation:spark 4.4s linear infinite}
+  & .cs__sparks i:nth-child(2){animation-delay:-.9s}& .cs__sparks i:nth-child(3){animation-delay:-1.8s}& .cs__sparks i:nth-child(4){animation-delay:-2.7s}& .cs__sparks i:nth-child(5){animation-delay:-3.6s}
+  & .tw>svg{animation:tw 5s ease-in-out infinite}& .tw.b>svg{animation-delay:-2.5s}
+  & .shoot>svg{animation:shoot 9s linear infinite}
   & .cs__clouds svg{animation:cl 160s linear infinite alternate}
-  & .drift{animation:drift 14s ease-in-out infinite alternate}
-  & .shoot{animation:shoot 9s linear infinite}
   & .burst{animation:burst 3.4s ease-out infinite}
   & .rain{animation:rain 1s linear infinite}& .snow{animation:snow 9s linear infinite}& .snow.two{animation:snow2 14s linear infinite}
   & .leaves{animation:leaves 9s linear infinite}
-  & .cs__fog{animation:cl 40s ease-in-out infinite alternate}
-  & .face{animation:none}
 }
-.cs:not([data-lively]) .spark{opacity:0}
-.moves .cs[data-lively] .spark{opacity:1}
 @keyframes fl{from{transform:scale(1,1) skewX(-2deg)}to{transform:scale(.94,1.08) skewX(3deg)}}
 @keyframes spark{from{transform:translate(0,0);opacity:0}8%{opacity:1}to{transform:translate(26px,-210px);opacity:0}}
 @keyframes tw{50%{opacity:.35}}
-@keyframes steam{50%{transform:translateY(-6px);opacity:.15}}
-@keyframes flag{to{transform:skewY(5deg) scaleX(.96)}}
 @keyframes cl{to{transform:translateX(120px)}}
-@keyframes drift{to{translate:46px -12px}}
 @keyframes shoot{0%,88%{opacity:0;translate:-120px -46px}90%{opacity:1}100%{opacity:0;translate:180px 70px}}
 @keyframes burst{0%{scale:.1;opacity:0}15%{opacity:1}60%{scale:1;opacity:.9}100%{scale:1.1;opacity:0}}
 @keyframes rain{to{transform:translate(-420px,420px)}}
@@ -141,8 +144,8 @@
 @keyframes leaves{to{transform:translate(760px,420px)}}
 /* Depth: the layers part as the page scrolls. The browser does it alone. */
 @supports (animation-timeline:view()){
-  .moves .cs{view-timeline:--cs block}
-  .moves .cs :is(.cs__sky,.cs__clouds,.cs__far,.cs__ridge,.cs__lake,.cs__trees,.cs__near){animation:deep linear both;animation-timeline:--cs;animation-range:entry 0% cover 100%}
+  .moves .cs:not([data-still]){view-timeline:--cs block}
+  .moves .cs:not([data-still]) :is(.cs__sky,.cs__clouds,.cs__far,.cs__ridge,.cs__lake,.cs__trees,.cs__near){animation:deep linear both;animation-timeline:--cs;animation-range:entry 0% cover 100%}
   .cs__sky{--dy:90px}.cs__clouds{--dy:74px}.cs__far{--dy:58px}.cs__ridge{--dy:36px}.cs__lake{--dy:20px}.cs__trees{--dy:14px}.cs__near{--dy:-34px}
 }
 @keyframes deep{from{transform:translateY(var(--dy))}50%,to{transform:none}}

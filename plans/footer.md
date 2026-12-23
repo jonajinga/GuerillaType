@@ -42,15 +42,27 @@ Measured on December 23, 2026, with `node art/footer/camp/cost.mjs`, on a build 
 | | Today | The camp |
 |---|---|---|
 | HTML on every page, the row script with it | 5,392 bytes | 2,867 bytes |
-| The About page, gzip | 28,627 | 28,486 |
-| Stylesheet | in `global.css` | its own, 10,700 bytes, 3,563 gzip |
-| Script and drawing, near the footer only, gzip | none | 17,085 |
+| The About page, gzip | 28,627 | 28,485 |
+| Stylesheet | in `global.css` | its own, 10,259 bytes, 3,369 gzip |
+| Script and drawing, near the footer only, gzip | none | 17,587 |
 | Friends and the beret, only where they show, gzip | none | 3,825 |
 | Height at 390, 768, and 1440 px, all closed | 398, 499, 476 | 857, 1,002, 838 |
 
 `theme-grid` holds `global.css` under 44 KB gzip and it has little room, so the footer's rules stand in a file of their own, linked just above it. That is not yet tried in a build.
 
-The scene is about 800 elements. An hour's change takes some 7 ms on the build machine and 28 ms with its processor slowed four times; it happens once when the scene is drawn. While it moves it takes 7 to 10 percent of the main thread, and 35 percent when slowed. The machine has no graphics chip and showed a middle frame of 33 ms at 1440 px in snow, so smoothness must be measured on real devices, and the snow is the first thing to go if a phone struggles.
+The scene is about 800 elements. An hour's change takes some 7 ms on the build machine and 28 ms with its processor slowed four times; it happens once when the scene is drawn.
+
+**Smoothness.** Everything that moves is a whole layer moved or faded, which the browser does without drawing it again; only the small fire is redrawn. There are five embers, and a second layer of snow only under 1024 px. Measured for 150 frames each, by the time of a middle frame, a slow one (the 95th in a hundred), and the main thread's share:
+
+| | Middle | Slow | Main thread |
+|---|---|---|---|
+| 1440 px, clear night | 17 ms | 17 ms | 7% |
+| 1440 px, snow | 17 ms | 33 ms | 6% |
+| 1440 px, snow, processor slowed four times | 17 ms | 33 ms | 21% |
+| 390 px, clear, snow, or rain, slowed four times | 17 ms | 17 ms | 21 to 26% |
+| Out of view | 17 ms | 17 ms | 1 to 4% |
+
+Before this work the slowed phone in snow took 35 percent, and 1440 px in snow had a middle frame of 33 ms. Every loop stops when the camp leaves the window and when the page is hidden. The script watches 60 frames; if more than a quarter are late, the scene stands still and the visit remembers it. On this machine, which has no graphics chip, it does so in snow at 1440 px. A real phone is still to be tried.
 
 `node art/footer/camp/check.cjs` holds the board to this: 13,824 lights, where the lowest contrast of any word is 5.51 to 1, and 300 states, with no word cut, no sign over another, every target 44 px or more, every group closed at the start, no move when the drawing comes, and no letter taken unasked.
 
@@ -76,7 +88,7 @@ The first five bend a standing rule, and each needs a yes before its release.
 | C1 | Full light, or a dozen flat colors? Both are drawn. The rule for a camp's picture is about a dozen flat colors, and the art standard allows no gradient over a whole form. | Full light, for the sky, the glow, and the haze |
 | C2 | May the scene move without end while in view? Nothing in the interface does. | Yes |
 | C3 | May he nod at each word and wink at the end? He acts only in one game and on the bridge of a class's lesson. | Yes, in a later release |
-| C4 | May he have a paper edge at night, so that he is not lost? | Yes |
+| C4 | May he have an edge at night, so that he is not lost? Drawn two ways: moonlight on the side away from the fire and firelight on the side that faces it, or paper all round. His ink and paper stay as they are. In dark theme he is light already and needs none. | Yes, the moonlight and firelight |
 | C5 | May the calm ceilings rise once? | Yes, by the measured amount |
 | C6 | Is this the right height? | Yes on a computer; decide for the phone on a real one |
 | C7 | May friends sit at the fire, only from what the browser already holds, and only those who show themselves? | Yes, last |
