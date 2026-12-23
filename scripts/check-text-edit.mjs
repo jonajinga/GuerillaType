@@ -445,7 +445,7 @@ const profileOf = (p) => p.evaluate(async () => { const { getActive } = await im
 const openEdit = async (p, id, { waitBox = true } = {}) => {
   await p.goto(`${B}/texts/add/#edit-${id}`, { waitUntil: "domcontentloaded" });
   await p.waitForSelector('#uploader[data-ready="true"]', { state: "attached", timeout: 30000 });
-  if (waitBox) await p.waitForFunction(() => document.querySelector("#paste-text").value.length > 0 && !document.querySelector("#paste-text").disabled, null, { timeout: 30000 });
+  if (waitBox) await p.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 0 && !document.querySelector("#paste-text").disabled, null, { timeout: 30000 });
 };
 const statusOf = (p) => text(p, "#import-status-text");
 /* What is seen: the words only a screen reader hears are left out. */
@@ -490,7 +490,7 @@ const BOOK = { id: "c_editbook", title: "The Edit Book", folder: "School", forLe
   await edit.focus();
   await p.keyboard.press("Enter");
   await p.waitForSelector('#uploader[data-ready="true"]', { state: "attached", timeout: 30000 });
-  await p.waitForFunction(() => document.querySelector("#paste-text").value.length > 0, null, { timeout: 30000 });
+  await p.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 0, null, { timeout: 30000 });
   const url = new URL(p.url());
   eq([url.pathname, url.hash, url.search], ["/texts/add/", "#edit-" + BOOK.id, ""], "E. Edit opens Add a text, the id after the #, nothing else in the address");
   chk(!p.url().includes("Edit") && !p.url().includes(encodeURIComponent(BOOK.title)), "E. no title is in the address");
@@ -830,7 +830,7 @@ console.log("\n## M. From the keyboard alone");
   chk(!!focused, "M. More opens with focus on a row", focused);
   while ((await p.evaluate(() => document.activeElement.dataset.action)) !== "edit") await p.keyboard.press("ArrowDown");
   await p.keyboard.press("Enter");
-  await p.waitForFunction(() => document.querySelector("#paste-text").value.length > 0, null, { timeout: 30000 });
+  await p.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 0, null, { timeout: 30000 });
   eq(await p.evaluate(() => document.activeElement.id), "paste-text", "M. focus arrives in the box");
   await p.keyboard.type("Typed by keyboard. ");
   /* The preview ("What you will type") sits between the box and the
@@ -896,7 +896,7 @@ console.log("\n## O. Privacy");
   await openText(p, B, secret.id);
   await p.click("#tp-more");
   await p.click('#tp-menu [data-action="edit"]');
-  await p.waitForFunction(() => document.querySelector("#paste-text").value.length > 0, null, { timeout: 30000 });
+  await p.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 0, null, { timeout: 30000 });
   await p.fill("#paste-text", (await p.inputValue("#paste-text")).replace("hedge", "hedge row"));
   await p.waitForSelector("#import-preview:not([hidden])");
   await p.click("#paste-save");

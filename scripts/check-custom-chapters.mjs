@@ -305,7 +305,7 @@ async function freshCustomPage() {
 async function importFile(name, mimeType, buffer) {
   await openAdd(page, B);
   await page.setInputFiles("#uploader-file", { name, mimeType, buffer });
-  await page.waitForFunction(() => document.querySelector("#paste-text").value.length > 100, { timeout: 60000 });
+  await page.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 100, { timeout: 60000 });
   const notice = (await page.textContent("#chapter-notice").catch(() => "")) || "";
   await page.click("#paste-save");
   await need("#import-done:not([hidden])", "the import produced a saved text");
@@ -823,7 +823,7 @@ console.log("\n## N. A browser with no database says so instead of pretending");
   };
   const saveThrough = async (name, text) => {
     await np.setInputFiles("#uploader-file", { name, mimeType: "text/plain", buffer: Buffer.from(text, "utf8") });
-    await np.waitForFunction(() => document.querySelector("#paste-text").value.length > 100, { timeout: 60000 });
+    await np.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 100, { timeout: 60000 });
     await np.click("#paste-save");
     await np.waitForSelector("#import-done:not([hidden])", { timeout: 60000 });
     const rec = await np.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0]);

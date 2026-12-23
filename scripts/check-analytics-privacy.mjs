@@ -750,7 +750,7 @@ for (const p of TRACKER_PAGES) {
     window.__ttEvents.length = 0;
   });
   await page.goto(`${B}/texts/add/#edit-c_editx0abcd`, { waitUntil: "networkidle" });
-  await page.waitForFunction(() => document.querySelector("#paste-text").value.length > 0, null, { timeout: 30000 });
+  await page.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 0, null, { timeout: 30000 });
   await page.fill("#paste-text", (await page.inputValue("#paste-text")).replace("harp.", "harp, strung."));
   await page.waitForSelector("#import-preview:not([hidden])", { timeout: 20000 });
   const editAddr = page.url() + " " + (await page.title());
