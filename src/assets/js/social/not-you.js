@@ -12,7 +12,8 @@
 
    A new profile made here stays in this browser. One made in Settings
    joins the account signed in, and on a shared computer that account
-   may be somebody else's. It can be added under You, Account.
+   may be somebody else's. It can be added under You, Account. For the
+   same reason it does not speak for that account (social/speaks.js).
 
    The numbers of the pupil who is leaving go to the teacher first: they
    are sent a few seconds after a run (main.js), and the page may be left
@@ -24,6 +25,7 @@ import {
 import { icon } from "../util/icons.js";
 import { settleTheme, themeOf } from "../util/open-profile.js";
 import { keptPlace, sendSummary } from "./class-place.js";
+import { accountId } from "./speaks.js";
 
 const JOIN = "/classes/join/";
 /* Read once by Join a class, to say that the profile open is new. */
@@ -64,6 +66,8 @@ async function open(id, say) {
       while (ps.some((p) => p.name === `Pupil ${n}`)) n++;
       const made = addProfile(`Pupil ${n}`, { local: true });
       if (!getProfiles().some((p) => p.id === made.id)) { setActiveId(from); opening = false; say(NO_ROOM_MESSAGE); return; }
+      /* It is somebody else's: it does not speak for the account. */
+      if (accountId()) (await import("./speaks-settle.js")).noteNew(made.id, false);
     }
     try { sessionStorage.setItem(NEW_KEY, "1"); } catch {}
   }

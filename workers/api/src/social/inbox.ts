@@ -427,8 +427,10 @@ export async function count(request: Request, env: Env, ctx: ExecutionContext): 
   await limitUser(env, user.id);
   /* Online now (release 539, live/online.ts): this request, which every
      signed-in tab makes at most once every two minutes, is how the service
-     knows who is here. Written after the answer, and never in its way. */
-  ctx.waitUntil(notePresence(env, user.id));
+     knows who is here. Written after the answer, and never in its way.
+     With ?here=0, from a profile that does not speak for the account
+     (src/assets/js/social/speaks.js), it is somebody else who is. */
+  if (new URL(request.url).searchParams.get("here") !== "0") ctx.waitUntil(notePresence(env, user.id));
   const since = new Date(Date.now() - NOTICE_TTL_DAYS * DAY_MS).toISOString();
   const [r, g] = await Promise.all([
     env.DB.prepare(

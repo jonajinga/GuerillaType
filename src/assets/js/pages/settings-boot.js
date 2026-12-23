@@ -112,8 +112,18 @@ export async function mountSettings({ signal } = {}) {
       confirmLabel: "Create profile",
     });
     if (!name) return;
+    /* Signed in, whose it is: only a profile of the same person speaks for
+       the account (social/speaks.js). Closed without an answer, it does not. */
+    const { accountId } = await import("../social/speaks.js");
+    const mine = accountId() && await confirmModal({
+      title: `Is ${name.trim()} for you or for someone else?`,
+      message: "A profile of yours speaks for your account: others see its picture, rank, and runs. Someone else’s keeps its runs, bests, and coins to itself. You can change this under You, Account.",
+      confirmLabel: "For me",
+      cancelLabel: "Someone else",
+    });
     const before = themeOf();
-    addProfile(name.trim());
+    const np = addProfile(name.trim());
+    if (accountId()) (await import("../social/speaks-settle.js")).noteNew(np.id, !!mine);
     settleTheme(before);
     window.location.reload();
   });

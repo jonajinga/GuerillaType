@@ -11,8 +11,8 @@
        (joinOffer): its count is taken in that moment, from the
        gt:profile-joined event, kept in this browser, and sent under the
        id it had.
-   Every profile of the account is sent, the one the purse started from
-   too, since nothing says which that was: what the account was credited
+   Every profile that speaks for the account (social/speaks.js) is sent,
+   the one the purse started from too, since nothing says which that was: what the account was credited
    already pays nothing again, and what it holds is not charged again.
 
    One switch turns this on with the hand-over: HANDS_OVER_EARLY
@@ -23,8 +23,10 @@
 import { getProfiles } from "../profiles.js";
 import { PROFILE_RE } from "../engine/trading-post.js";
 import { countOf, fold, keptPurse } from "./trade-sync.js";
-import { uid as signedInAs } from "./purse-kept.js";
+import { readSessionCache } from "../util/session-cache.js";
+import { speaks } from "./speaks.js";
 
+const signedInAs = () => { const s = readSessionCache(); return (s && s.user && s.user.id) || null; };
 const KEY = "tt:trade-added.v1";
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null") || {}; } catch { return {}; } };
 const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } };
@@ -33,13 +35,13 @@ const of = (all, uid) => ({ done: [], wait: {}, ...((all && all[uid]) || {}) });
 const isEmpty = (c) => !c || (!c.earned.length && !Object.keys(c.drops).length && !Object.keys(c.bought).length);
 
 /* What to send now: [{ profile, count }], the counts kept first. */
-export function lateNow({ result, profiles, uid, state, count = countOf }) {
+export function lateNow({ result, profiles, uid, state, count = countOf, says = () => true }) {
   if (!uid || !result || (result.failed || []).length || (result.offers || []).length) return [];
   const st = of(state, uid), done = new Set(st.done);
   const out = Object.entries(st.wait).filter(([id]) => !done.has(id)).map(([profile, c]) => ({ profile, count: c }));
   for (const p of profiles || []) {
     if (!p || !p.sync || p.sync.mode !== "account" || p.sync.account !== uid || p.sync.joining) continue;
-    if (done.has(p.id) || !PROFILE_RE.test(p.id)) continue;
+    if (done.has(p.id) || !PROFILE_RE.test(p.id) || !says(p.id)) continue;
     const c = count(p);
     if (!isEmpty(c)) out.push({ profile: p.id, count: c });
   }
@@ -53,7 +55,7 @@ async function send(result) {
   const uid = user.id;
   busy = true;
   try {
-    const list = lateNow({ result, profiles: getProfiles(), uid, state: read() });
+    const list = lateNow({ result, profiles: getProfiles(), uid, state: read(), says: (id) => speaks(id) === "yes" });
     if (!list.length) return;
     const { addTrade } = await import("../net/trade-api.js");
     for (const { profile, count } of list) {

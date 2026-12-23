@@ -185,6 +185,7 @@
     "popular-passages": "node scripts/check-popular-passages.mjs",
     "classes": "node scripts/check-classes.mjs",
     "families": "node scripts/check-families.mjs",
+    "speaks": "node scripts/check-speaks.mjs",
     "push": "node scripts/check-push.mjs",
     "leaderboards-hub": "node scripts/check-leaderboards-hub.mjs",
     "friend-invites": "node scripts/check-friend-invites.mjs",

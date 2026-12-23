@@ -185,6 +185,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA: each profile chooses whether it speaks for your account (2026-12-22)
+
+- A profile either speaks for the account or does not (social/speaks.js; preferences.speaks, so it syncs with the profile and needs no migration). One that does not sends nothing others see and nothing that counts: picture, flag, what it wears, rank, service points, the friends feed, a partner's or rival's day, camp time, reading together, every board, duels, races, rooms, camp runs and coins. It takes nothing either: no rank is folded into it, and its Shop is as it is signed out.
+- One guard, in net/api.js, asks for every writing route that net/profile-routes.js calls the profile's. The new gate, `speaks`, reads the service's routes and fails when one is in neither list, and types as two people in one browser with every request watched.
+- For people with several profiles already: the profile the public page is published from speaks; with no page, the one open at a first sign-in, or the one with the most runs. It is settled once, after a clean sync (social/speaks-settle.js). Until then what a run earns or posts is kept in the browser and sent once it is settled; the page's profile never waits. A person with one profile sees and sends what they did.
+- One notice, once, names who speaks and has a switch for each of the others. The switches stay on You, Account, Profiles that speak for your account. A new profile asks whose it is.
+- Nothing published is deleted, no balance falls, and a rank already folded into a second profile stays.
+- GET /inbox/count takes ?here=0, which does not list the account under Online now. A page that sends no flag means what it did.
+- The privacy page and the guide's Profiles say all of this, and that a browser with an account signed in is open to whoever uses it.
+
 ## Release TBA (any hand): the keys set to a person's hands (2026-12-23)
 
 - keyboards/any-hand.js: one filter in front of every place the site is typed in, only where a person chose it (preferences.hands). Space held types the key across, Shift pressed once gives a capital, and a press may need holding or a pause before it repeats. What it takes is typed by a key event of the page's own, which the typing input already accepts. The engine changes by one mark on its input.
