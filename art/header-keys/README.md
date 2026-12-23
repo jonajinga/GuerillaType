@@ -22,5 +22,5 @@ The colors (`--key-cap`, `--key-side`, `--key-plate`, `--key-on-side`), the time
 
 - A menu opens under the pointer, so a key whose menu opened that way stays up; one opened by a press stays down.
 - Words on a dark key need `--key-word`. The bar's own ink on its own cap falls under 4.5 to 1 in three dark themes. The bar holds only icons, which need 3 to 1.
-- In a few themes the focus ring is under 3 to 1 already, whatever the header does; the lowest is 2.8 on the page and 2.6 on board 3's plate.
+- The focus ring reaches 3 to 1 on the page in every theme, but in a few it fell short on the header's tinted row and on board 3's plate, down to 2.4. The branch task/focus-ring mends that in the themes themselves.
 - The stylesheet every page loads is held under 44 KB compressed. Boards 1 and 3 fit, with little to spare.
