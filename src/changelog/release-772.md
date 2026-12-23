@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 772
 date: 2026-12-23
-order: 0
+order: 804
 title: "Keys that answer at once"
 labels: [look-and-sound, accessibility]
 ---
