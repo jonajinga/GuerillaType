@@ -534,9 +534,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-works__kind select{flex:1 1 auto;width:auto;min-width:0;min-height:var(--tap-target)}
 .stats-work__row{gap:var(--space-3)}
 .stats-work__row > .glist__value{flex:none;max-width:none;font-family:var(--font-sans);font-variant-numeric:tabular-nums}
-/* The sans face has no italic of its own, so the title's slant is drawn
-   (the page otherwise turns that off, reset.css). */
-.stats-work__row cite{font-style:italic;font-synthesis-style:auto}
+.stats-work__row cite{font-style:italic}
 .stats-work__bit{white-space:nowrap}
 @media (min-width:900px){
   .stats-works__tools{flex-direction:row;align-items:center}
