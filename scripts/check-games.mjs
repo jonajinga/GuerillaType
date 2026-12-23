@@ -226,8 +226,8 @@ async function typeFor(p, ms, { stopWhen } = {}) {
     if (st !== "play") { if (st === "end" || st === "ending") return typed; await p.waitForTimeout(40); continue; }
     const s = await snap(p);
     if (stopWhen && stopWhen(s)) return typed;
-    /* Typing Golf holds the cursor on a wrong key until Backspace. */
-    if (s.game === "golf" && s.error !== null) { await p.keyboard.press("Backspace"); continue; }
+    /* Typing Golf and Fireworks hold the cursor on a wrong key until Backspace. */
+    if ((s.game === "golf" && s.error !== null) || (s.game === "fireworks" && s.err != null)) { await p.keyboard.press("Backspace"); continue; }
     const t = nextText(s);
     if (!t) { await p.waitForTimeout(60); continue; }
     await p.keyboard.type(t, { delay: 8 });
