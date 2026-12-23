@@ -482,6 +482,8 @@ html[data-age13="no"] .signin-under{display:flex}
 /* What a thing does, shown in the picture's place (social/try-preview.js). */
 .item-sheet__pic--wide{width:min(100%,19rem);height:auto;min-height:10rem;border-radius:0;line-height:1.5}
 .item-sheet__pic--wide > svg{height:auto}
+/* An effect's box is as tall as its still's, so playing it moves nothing. */
+.item-sheet__pic--wide:has(.item-fx){min-height:200px}
 .try-line{position:relative;display:block;width:100%;text-align:left;font-family:var(--font-mono);font-size:22px;line-height:44px;color:var(--fg-1)}
 .try-line__ch{white-space:pre-wrap}
 .try-line__ch[data-typed]{color:var(--fg-0)}

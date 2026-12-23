@@ -43,6 +43,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - util/shop-portrait.js and keyboards/draw.js kept a failed load, so every portrait of that kind stayed blank until a reload. The next portrait now asks again.
 - check-shop-previews loses each file once to prove it, counts its looks in place of seconds, and says what it saw when a sheet has no finished drawing.
+- An effect in the Shop plays once by itself as its card opens (`social/item-sheet.js`), silently, and then its picture comes back, since an effect ends on a nearly empty frame; not while a thing is tried on, nor under less motion. Its box keeps the still's height. If it cannot be loaded, the still is shown. `check-depot` holds this.
 ## Release tba: four small faults of the page, found in the guide's pictures (2026-12-23)
 
 - Challenges: a tier's words are one run of text, so the row's gap no longer stands before the comma ("40 wpm , Bronze").

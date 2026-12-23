@@ -55,6 +55,7 @@ import { htmlEscape } from "../util/dom.js";
 import { buyRows, ledgerHtml } from "./ledger.js";
 import { icon } from "../util/icons.js";
 import { quartersShown } from "../util/quarters-switch.js";
+import { reducedMotion } from "../util/motion.js";
 
 const n = (v) => Number(v).toLocaleString("en-US");
 /* The icon beside each button's words: by what it does, or where it goes. */
@@ -80,6 +81,8 @@ const IN_PICTURE = new Set(["head", "face", "neck", "back", "flag", "frame", "ba
 /* Gear is worn; these are used: a background, a cursor, a nameplate and
    an effect are not on the body, so no page calls them worn. */
 const USED = new Set(["background", "cursor", "nameplate", "effect"]);
+/* An effect plays for 3 seconds (lib/og/depot-anchors.js EFFECT_CSS). */
+const FX_MS = 3100;
 export const isUsed = (it) => !!it && USED.has(it.slot);
 /* Where each kind of gear goes, in a line. */
 const WHERE = {
@@ -227,10 +230,15 @@ export function sheetCore() {
     const s = spec, t = ++ticket;
     pic.classList.remove("item-sheet__pic--try", "item-sheet__pic--scene");
     let said = "";
-    try { said = await playPreview(id, pic, o); } catch { said = "That could not be shown. Try again."; }
+    let lost = false;
+    try { said = await playPreview(id, pic, o); } catch { lost = true; said = "That could not be shown. Try again."; }
     if (t !== ticket || spec !== s) return;
+    /* Played by itself and lost on the way: the still drawing stands. */
+    if (lost && o.first) { drawPic(s); return; }
     if (said === SOUND_OFF) { show({ ...s, line: said, buttons: [...(s.buttons || []), { label: "Sound settings", href: "/settings/sound/#pref-soundTheme" }], focus: "[data-act=preview]" }); return; }
     if (said) text(lineEl, said);
+    /* An effect ends on a nearly empty frame, so its picture comes back. */
+    if (pic.querySelector('[data-fx="play"]')) setTimeout(() => { if (t === ticket && spec === s) drawPic(s); }, FX_MS);
   }
   dlg.addEventListener("close", () => {
     ticket++;
@@ -331,11 +339,15 @@ export function mountItemSheet(o) {
     if (g) over.aside = [g];
     if (!buttons.length) buttons.push({ label: "Close", act: "close" });
     if (trying) about.push(stage && !kept ? "Only a preview. Keep it on to try more things with it." : "Only a preview: your picture is as it was until you choose to wear it.");
+    const opening = !core.open;
     core.show(base(it, {
       ...over, about, buttons,
       ring: trying, pic: trying ? () => o.picture(r.worn, { size: 200, seed: "is" }) : alone(it),
       focus: trying && stage ? "[data-act=keepon], [data-act=unkeep]" : ready || trying ? "[data-act=buy]" : "",
     }));
+    /* An effect is hard to judge from a still, so it plays once as its
+       sheet opens (the owner, December 23, 2026), then shows its picture. */
+    if (opening && !trying && it.slot === "effect" && !reducedMotion()) core.play(id, { first: true });
   }
 
   /* A thing of yours. */

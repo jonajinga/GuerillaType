@@ -89,7 +89,9 @@ const cors = API ? { "access-control-allow-origin": new URL(B).origin, "access-c
 const json = (r, body, status = 200) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
 
 async function open(width, theme) {
-  const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block" });
+  const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "reduce" });
+  /* Less motion: an effect plays by itself as its sheet opens, and what is
+     measured here is its picture. check-depot holds the playing. */
   await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch { /* storage off */ } }, theme);
   const p = await ctx.newPage();
   const errors = [];
