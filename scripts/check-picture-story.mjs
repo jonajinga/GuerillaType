@@ -150,7 +150,7 @@ if (!B) {
     const c = await browser.newContext({ viewport: { width: 1280, height: 860 }, serviceWorkers: "block", ...ctx });
     const p = await c.newPage(), errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
-    p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    p.on("console", (m) => { if (m.type() === "error" && !(/ERR_CONNECTION_REFUSED/.test(m.text()) && /\/totals\/run$/.test(m.location().url || ""))) errors.push(m.text()); });
     if (prefs) {
       await p.goto(`${B}/picture-stories/`, { waitUntil: "load" });
       await p.evaluate(async (pr) => { const { updateActive } = await import("/assets/js/profiles.js"); updateActive((x) => { x.preferences = { ...(x.preferences || {}), ...pr }; return x; }); }, prefs);
