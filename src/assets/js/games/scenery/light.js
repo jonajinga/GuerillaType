@@ -28,8 +28,9 @@ export const SEASONS = Object.freeze({
 
 /* The painter's colors at a moment. `far` is 0 at the front and 1 at the
    sky's edge. bare: the paint alone, for a burst to light. */
-export function lightOf({ hour = "night", season = "summer", weather = "clear" } = {}) {
-  const H = HOURS[hour], gray = WET[weather] || 0, dull = mix("#1a2036", "#c4ccd2", hour === "night" ? 0.08 : hour === "dusk" ? 0.4 : 1);
+/* `own`: a world's own hours, in the form of HOURS. */
+export function lightOf({ hour = "night", season = "summer", weather = "clear", own = null } = {}) {
+  const H = own ? own[hour] || own.night : HOURS[hour], gray = WET[weather] || 0, dull = mix("#1a2036", "#c4ccd2", hour === "night" ? 0.08 : hour === "dusk" ? 0.4 : 1);
   const sky = H.sky.map((c) => mix(c, dull, gray)), haze = mix(H.haze, dull, gray), on = H.on.map((v) => v * (1 - gray * 0.2));
   return {
     hour, season, weather, sky, haze, on, lamps: Math.max(H.lamps, gray * 0.7), stars: H.stars * (gray ? 0.12 : 1), leaf: SEASONS[season].leaf, grass: SEASONS[season].grass, snow: season === "winter",

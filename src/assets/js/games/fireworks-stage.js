@@ -18,14 +18,15 @@
 import { createShellSky } from "../fx/shell-sky.js";
 import { NIGHT_COLORS, DAY_COLORS } from "./fireworks-shells.js";
 import { createScenery } from "./scenery/engine.js";
-import { PLACES } from "./scenery/places.js";
 
-export function createStage(box, { place = "square", hour = "night", season = "summer", weather = "clear", reduced = false } = {}) {
+/* `place` is a place's own drawing (scenery/places/), which the caller
+   fetches, so that only the chosen one is ever loaded. */
+export function createStage(box, { place, hour = "night", season = "summer", weather = "clear", reduced = false } = {}) {
   const make = (inPage = true) => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); if (inPage) { c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); } return c; };
   const back = make(), air = make(), front = make(), low = make(false);
   let w = 0, h = 0, u = 400, dpr = 1, t = 0, sky = null, ground = null, land = null, glows = [], boards = [], swell = null, dim = 0, slow = 0, share = 1, busyLow = false, look = { place, hour, season, weather };
   const seed = Math.floor(Math.random() * 2 ** 31), day = () => look.hour === "day" || look.hour === "dawn";
-  const engine = (canvas) => { const s = createShellSky(canvas, { ground: day() ? [214, 226, 236] : [12, 18, 32], palette: day() ? DAY_COLORS : NIGHT_COLORS, u, keep: false, seed, shared: true }); s.resize(w, h); return s; };
+  const engine = (canvas) => { const s = createShellSky(canvas, { ground: day() ? [214, 226, 236] : [12, 18, 32], palette: day() ? DAY_COLORS : NIGHT_COLORS, u, keep: false, seed, shared: true, pull: look.place.pull ?? 1 }); s.resize(w, h); return s; };
 
   function resize(nw, nh) {
     if (!nw || !nh) return;
@@ -35,7 +36,7 @@ export function createStage(box, { place = "square", hour = "night", season = "s
     build();
   }
   function build() {
-    land = createScenery(PLACES[look.place] || PLACES.square, { w, h, dpr, hour: look.hour, season: look.season, weather: look.weather, reduced });
+    land = createScenery(look.place, { w, h, dpr, hour: look.hour, season: look.season, weather: look.weather, reduced });
     land.crowd(share);
     const b = back.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0); land.sky(b);
     paint(0);
@@ -46,7 +47,7 @@ export function createStage(box, { place = "square", hour = "night", season = "s
   function move(next) {
     const night = day(); look = { ...look, ...next };
     const old = make(); old.width = front.width; old.height = front.height; const o = old.getContext("2d"); o.drawImage(back, 0, 0); o.drawImage(front, 0, 0);
-    if (night !== day()) { sky = engine(air); ground = engine(low); }
+    if (night !== day() || next.place) { sky = engine(air); ground = engine(low); }
     build();
     if (reduced) { old.remove(); return; }
     old.style.transition = "opacity 1.4s ease"; requestAnimationFrame(() => requestAnimationFrame(() => { old.style.opacity = "0"; })); setTimeout(() => old.remove(), 1500);
@@ -70,7 +71,7 @@ export function createStage(box, { place = "square", hour = "night", season = "s
   const colorOf = (c) => (day() ? DAY_COLORS : NIGHT_COLORS)[c] || NIGHT_COLORS[0];
   function send(events) {
     for (const e of events) {
-      const v = { ...e, t: e.t + t };
+      const long = look.place.long || 1, v = { ...e, t: e.t + t, ...(e.kind === "shell" && !e.holds ? { life: e.life * long } : null) };
       if (e.kind === "board") { boards.push(v); continue; }
       (e.low ? ground : sky).add(v);
       if (e.kind === "shell" && e.r > 20) glows.push({ at: v.t + e.lift, x: e.x, y: e.y, r: e.r, rgb: colorOf(e.c1), k: e.glow ? 0.95 : 0.4 });

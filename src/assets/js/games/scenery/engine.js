@@ -15,13 +15,15 @@
    sees the middle of a picture whose sides are for a wide screen. */
 import { mulberry32 } from "../../util/rng.js";
 import { lightOf, css, rgb, mix } from "./light.js";
-import { person } from "./kit.js";
+import { person, suited } from "./kit.js";
 
 const TAU = Math.PI * 2, DEEP = 60;
 export const scaleOf = (h) => Math.max(0.5, Math.min(1.5, h / 720));
 
 export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "summer", weather = "clear", reduced = false, people: count = null } = {}) {
-  const L = lightOf({ hour, season, weather }), S = scaleOf(h), W = w / S, halfW = W / 2, smokes = [];
+  /* A place may keep one season, and a world has no weather of ours. */
+  ({ hour, season, weather } = { hour, season, weather, ...def.always });
+  const L = lightOf({ hour, season, weather, own: def.hours }), S = scaleOf(h), W = w / S, halfW = W / 2, smokes = [];
   const canvas = (cw, ch) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(cw)); c.height = Math.max(1, Math.round(ch)); return c; };
   const res = Math.min(dpr, 2);
 
@@ -116,9 +118,9 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
       if (k > 0.3) { f.want = 1; f.hold = t + 0.9 + f.at * 0.25; f.turn = side; } else if (t > (f.hold || 0)) f.want = 0;
       if (cheer > 0 && f.opt.does !== "points") f.want = 1;
       f.up += (f.want - f.up) * Math.min(1, dt * (5 + f.at * 0.5)); if (reduced) f.up = f.opt.does === "points" ? 0.8 : 0.3;
-      const hop = f.opt.does === "cheers" ? Math.abs(Math.sin(t * 7 + f.at)) * 1.6 * f.up * S : 0;
+      const hop = f.opt.does === "cheers" ? Math.abs(Math.sin(t * (def.crowd.hop ? 1.7 : 7) + f.at)) * (def.crowd.hop || 1.6) * f.up * S : 0;
       g.fillStyle = "rgba(4,6,14,.32)"; g.beginPath(); g.ellipse(x, y, f.s * 0.2 * S, f.s * 0.045 * S, 0, 0, TAU); g.fill();
-      person(g, tone(x, y - f.s * S * 0.8), x, y - hop, f.s * S, { ...f.opt, up: f.up, turn: f.turn || (f.at > 3 ? 1 : -1) });
+      (def.crowd.suits ? suited : person)(g, tone(x, y - f.s * S * 0.8), x, y - hop, f.s * S, { ...f.opt, up: f.up, turn: f.turn || (f.at > 3 ? 1 : -1) });
     }
   }
   /* The water: what stands over its line, upside down, in bands that sway
@@ -164,6 +166,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   /* The sky behind the shells, painted once. */
   function sky(g) {
     const r = mulberry32((def.seed || 1) * 7 + 3), gr = g.createLinearGradient(0, 0, 0, h * 0.86); L.sky.forEach((c, i) => gr.addColorStop([0, 0.55, 1][i], css(c))); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    if (def.heaven) { def.heaven(g, { w, h, S, L, r, hour, css, mix, reduced }); return; }
     if (L.stars) for (let i = 0, n = Math.min(240, (w * h) / 3600); i < n; i++) { const b = r() ** 4, y = r() ** 1.3 * h * 0.62; g.globalAlpha = L.stars * (0.2 + 0.7 * r()) * (1 - y / h); g.fillStyle = r() < 0.16 ? "#ffdcae" : r() < 0.3 ? "#b9d0ff" : "#fff8e6"; g.beginPath(); g.arc(r() * w, y, (0.5 + b * 1.4) * Math.max(0.8, S), 0, TAU); g.fill(); }
     g.globalAlpha = 1;
     const mx = w * (def.moon ? def.moon[0] : 0.8), my = h * (def.moon ? def.moon[1] : 0.16), mr = 19 * Math.max(0.8, S);

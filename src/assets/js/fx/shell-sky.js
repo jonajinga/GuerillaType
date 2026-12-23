@@ -149,8 +149,8 @@ const N = 5;
    caller's own ([r, g, b]), for a stage that keeps its own; `keep` false
    lets go of what is over, for a show without an end. `shared` shares the
    soft light among all that is open, so that a full sky keeps its colors
-   and never burns to white. */
-export function createShellSky(canvas, { ground = [255, 255, 255], palette = null, u = 400, keep = true, seed = 1, shared = false } = {}) {
+   and never burns to white. `pull` is how hard things fall, 1 on the Earth. */
+export function createShellSky(canvas, { ground = [255, 255, 255], palette = null, u = 400, keep = true, seed = 1, shared = false, pull = 1 } = {}) {
   const ctx = canvas.getContext("2d");
   const own = colorsOn(ground), night = own.night, colors = palette || own.colors;
   const hot = night ? [255, 252, 240] : null;
@@ -244,7 +244,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     const bends = back < 0.05 ? 1 : back > 0.3 || (b.swirl && back > 0.1) ? 5 : 3, P = [], F = [], C = [], Z = [], W = [];
     for (let q = 0; q <= bends; q++) {
       const t = Math.max(0, a - back * (1 - q / bends)), out = going(t * (b.speed || 1)), turn = b.swirl ? b.swirl * (1 - Math.exp(-1.3 * t)) : 0;
-      P.push(out); F.push(drop(t) * b.fall * g.u * 0.62); C.push(Math.cos(turn) * out); Z.push(Math.sin(turn) * out); W.push((b.wind || 0) * t);
+      P.push(out); F.push(drop(t) * b.fall * g.u * 0.62 * pull); C.push(Math.cos(turn) * out); Z.push(Math.sin(turn) * out); W.push((b.wind || 0) * t);
     }
     const glitter = b.glitter ?? 0.62, sweep = b.sweep || 0, bent = b.swirl || b.wind;
     for (let i = 0; i < S.length; i += step) {
@@ -304,7 +304,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       const seg = [], turn = L[i + 8];
       for (let q = 0; q <= 3; q++) {
         const t = Math.max(0, s - back * (1 - q / 3)), out = going(t), w0 = turn * t * TAU, k = turn ? Math.sin(w0) * 0.16 : 0;
-        seg.push(L[i] + L[i + 2] * out - L[i + 3] * k * out + b.wind * t, L[i + 1] + L[i + 3] * out + L[i + 2] * k * out + drop(t) * b.fall * g.u * 0.62);
+        seg.push(L[i] + L[i + 2] * out - L[i + 3] * k * out + b.wind * t, L[i + 1] + L[i + 3] * out + L[i + 2] * k * out + drop(t) * b.fall * g.u * 0.62 * pull);
       }
       tails.get(key).push(seg);
     }

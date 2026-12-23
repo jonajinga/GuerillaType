@@ -120,4 +120,15 @@ export function person(c, k, x, y, s, { coat = "#8a3b34", hair = "#3a2a22", skin
   if (hat) { c.fillStyle = k(hat); c.beginPath(); c.ellipse(x + tip, hy - head * 0.5, head * 1.5, head * 0.32, 0, 0, TAU); c.fill(); c.fillRect(x + tip - head * 0.8, hy - head * 1.4, head * 1.6, head); }
   if (does === "lifts") { const cy = sh - s * 0.02; c.fillStyle = k(child); c.beginPath(); c.ellipse(x, cy - s * 0.24, s * 0.075, s * 0.12, 0, 0, TAU); c.fill(); c.strokeStyle = k(child); c.lineWidth = s * 0.045; c.beginPath(); c.moveTo(x + s * 0.06, cy - s * 0.28); c.lineTo(x + s * (0.1 + 0.05 * up), cy - s * (0.22 + 0.24 * up)); c.moveTo(x - s * 0.06, cy - s * 0.28); c.lineTo(x - s * (0.1 + 0.05 * up), cy - s * (0.22 + 0.24 * up)); c.stroke(); c.fillStyle = k(hair); c.beginPath(); c.arc(x, cy - s * 0.42, head * 0.86, 0, TAU); c.fill(); }
 }
+/* The same person in a suit, for where there is no air to breathe. */
+export function suited(c, k, x, y, s, { coat = "#8a3b34", does = "stands", up = 0, turn = 0 } = {}) {
+  const w = s * 0.21, sh = y - s * 0.74, hy = y - s * 0.86, white = "#eceef2";
+  c.fillStyle = k("#b9bfcb"); c.beginPath(); c.roundRect(x - w * 0.8, y - s * 0.74, w * 1.6, s * 0.36, s * 0.04); c.fill();
+  c.fillStyle = k(white); for (const q of [-1, 1]) { c.beginPath(); c.roundRect(x + (q < 0 ? -w * 0.72 : w * 0.06), y - s * 0.4, w * 0.66, s * 0.38, s * 0.05); c.fill(); } c.fillStyle = k("#8d93a2"); c.fillRect(x - w * 0.8, y - s * 0.05, w * 0.76, s * 0.05); c.fillRect(x + w * 0.04, y - s * 0.05, w * 0.76, s * 0.05);
+  c.fillStyle = k(white); c.beginPath(); c.roundRect(x - w * 0.72, sh, w * 1.44, s * 0.38, s * 0.07); c.fill();
+  c.strokeStyle = k(white); c.lineWidth = s * 0.1; c.lineCap = "round"; c.beginPath(); const arm = (d, tx, ty) => { c.moveTo(x + d * w * 0.7, sh + s * 0.08); c.lineTo(tx, ty); };
+  if (does === "points" && up > 0.02) { const d = turn || 1; arm(d, x + d * s * (0.18 + 0.2 * up), sh + s * (0.3 - 0.48 * up)); arm(-d, x - d * w * 1.05, y - s * 0.4); } else if (does !== "stands" && up > 0.02) { arm(1, x + s * (0.2 + 0.06 * up), sh + s * (0.3 - 0.5 * up)); arm(-1, x - s * (0.2 + 0.06 * up), sh + s * (0.3 - 0.5 * up)); } else { arm(1, x + w * 1.08, y - s * 0.4); arm(-1, x - w * 1.08, y - s * 0.4); } c.stroke();
+  c.fillStyle = k(coat); c.fillRect(x - w * 0.72, sh + s * 0.2, w * 1.44, s * 0.035);
+  c.fillStyle = k(white); c.beginPath(); c.arc(x, hy, s * 0.145, 0, TAU); c.fill(); const d = turn * up * s * 0.03; c.fillStyle = k("#c08a34"); c.beginPath(); c.ellipse(x + d, hy - up * s * 0.02, s * 0.1, s * 0.085, 0, 0, TAU); c.fill(); c.fillStyle = "rgba(255,246,220,.75)"; c.beginPath(); c.ellipse(x + d - s * 0.035, hy - s * 0.035 - up * s * 0.02, s * 0.028, s * 0.018, -0.5, 0, TAU); c.fill();
+}
 export { shade, arch, snowline, TAU };
