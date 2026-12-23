@@ -17,7 +17,13 @@
 .ranks-row__mark{flex:none;line-height:0}
 .ranks-row__mark svg{display:block;width:32px;height:32px}
 .ranks-row[aria-current] .glist__label{font-weight:var(--fw-semibold)}
-.ranks-row__yours[hidden]{display:none}
+.ranks-row__yours[hidden],.ranks-row__way[hidden]{display:none}
+.ranks-row__way{width:100%;max-width:14rem;height:8px;margin:6px 0 4px}
+/* The rail from mark to mark: solid through the ranks you have, dashed
+   through those to come. */
+.ranks-list > li{position:relative}
+.ranks-list > li[data-way]:not(:last-child)::after{content:"";position:absolute;z-index:1;left:calc(var(--space-4) + 15px);top:calc(50% + 17px);height:calc(100% - 34px);border-left:2px solid var(--fg-0)}
+.ranks-list > li:is([data-way="here"],[data-way="next"]):not(:last-child)::after{border-left:2px dashed var(--rule)}
 .ranks-how .glist__row{display:block;margin:0;max-width:none;line-height:1.5;padding-top:var(--space-3);padding-bottom:var(--space-3)}
 /* A rank's starting speed is never cut: the label wraps instead. */
 .ranks-row .glist__value{flex:none;max-width:none;overflow:visible;font-weight:var(--fw-regular)}
