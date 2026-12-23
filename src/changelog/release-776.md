@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 776
 date: 2026-12-23
-order: 1005
+order: 808
 title: "Forty more code lists"
 labels: [typing-test, library]
 ---

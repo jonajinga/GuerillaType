@@ -32,7 +32,7 @@
 /* The gorilla looks up over the foot of the picture, on the first page
    and the last, and sinks out of sight between them. */
 .story__gorilla{position:absolute;inset:0;overflow:hidden;border-radius:var(--radius-lg);pointer-events:none;--pic-ink:#141a2c;--pic-paper:#fff9e8}
-.story__gorilla > span{position:absolute;right:4%;bottom:0;width:clamp(4.75rem,15%,8.5rem);transform:translateY(104%);transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+.story__gorilla > span{position:absolute;right:4%;bottom:0;width:clamp(4.75rem,15%,8.5rem);transform:translateY(104%);transition:transform var(--t-enter) var(--ease-spring)}
 .story__gorilla .mascot,.story__gorilla svg{display:block;width:100%;height:auto}
 .story[data-state="start"][data-ready] .story__gorilla > [data-on="start"],
 .story[data-state="end"] .story__gorilla > [data-on="end"]{transform:translateY(3%)}
@@ -52,9 +52,6 @@
 .story__title{margin:0;font-size:clamp(1.75rem,4vw,2.5rem);line-height:1.12;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
 .story__title:focus{outline:none}
 .story__by,.story__missing{margin:0;font-size:var(--fs-400);color:var(--fg-1)}
-/* The interface's font has no italic of its own, and the site slants no
-   letters (reset.css): a title of a work asks for it. */
-.story__by cite{font-synthesis-style:auto}
 .story__view{width:min(100%,24rem)}
 .story__acts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
 .story__whole{margin-top:var(--space-4);font-family:var(--font-book);font-size:var(--fs-600);line-height:1.5;color:var(--fg-0)}
@@ -66,7 +63,7 @@
    (story/player.js). The size follows the width; 200 percent text doubles
    its floor. */
 .story__type.tt-stage{width:100%;max-width:none;margin:var(--space-4) auto 0;padding:0}
-.story__type .tt-text{--fs-typing:max(1.25rem,min(2.75rem,8.6vw));--text-lh:1.35;--text-para-gap:0;text-align:center}
+.story__type .tt-text{--fs-typing:max(1.25rem,min(2.5rem,8.6vw));--text-lh:1.35;--text-para-gap:0;text-align:center}
 .story__type .tt-text__inner{display:grid}
 .story__type .tt-paragraph{grid-column:1;visibility:hidden}
 .story__type .tt-paragraph.is-now{visibility:visible}
@@ -112,6 +109,6 @@
   .story__body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-4);align-items:start}
   .story__stage{grid-row:1/span 3}
   .story[data-view="words"] .story__body{display:block}
-  .story__type .tt-text{--fs-typing:max(1.25rem,min(2.75rem,4.2vw))}
+  .story__type .tt-text{--fs-typing:max(1.25rem,min(2.5rem,4.2vw))}
 }
 @media print{.story__bar,.story__acts,.story__gorilla{display:none}}

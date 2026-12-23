@@ -33,7 +33,11 @@
 
 {#- One card: c = { id, kind, title, by, href, work, cover }, and `line`
     the quiet line under the title (the author when not given), `cls`
-    and `attrs` for the list item. -#}
-{% macro card(c, line, cls, why) %}
-<li class="shelf__item{% if cls %} {{ cls }}{% endif %}" data-id="{{ c.id }}"><a class="author-book shelf__card" href="{{ c.href }}"><span class="author-book__cover" aria-hidden="true">{% if c.cover %}<img src="{{ c.cover | shelfCover }}" alt="" width="140" height="210" loading="lazy" decoding="async" onerror="this.remove()">{% else %}<span class="author-book__blank">{{ c.title }}</span>{% endif %}</span><span class="author-book__title shelf__name">{% if c.work %}<cite class="work">{{ c.title }}</cite>{% else %}<cite class="work work--part">“{{ c.title }}”</cite>{% endif %}</span>{% if line or c.by %}<span class="author-book__line shelf__line">{{ line or c.by }}</span>{% endif %}{% if why %}<span class="author-book__line shelf__line rec__why">{{ why }}</span>{% endif %}</a></li>
+    and `attrs` for the list item. `turn` is when its cover is asked for:
+    "first" as the page arrives, before every other picture, and "later"
+    after them. The first shelf's covers
+    shared one slow line with two dozen below them, and came last
+    (December 23, 2026). -#}
+{% macro card(c, line, cls, why, turn) %}
+<li class="shelf__item{% if cls %} {{ cls }}{% endif %}" data-id="{{ c.id }}"><a class="author-book shelf__card" href="{{ c.href }}"><span class="author-book__cover" aria-hidden="true">{% if c.cover %}<img src="{{ c.cover | shelfCover }}" alt="" width="140" height="210" loading="{{ "eager" if turn == "first" else "lazy" }}"{% if turn %} fetchpriority="{{ "low" if turn == "later" else "high" }}"{% endif %} decoding="async" onerror="this.remove()">{% else %}<span class="author-book__blank">{{ c.title }}</span>{% endif %}</span><span class="author-book__title shelf__name">{% if c.work %}<cite class="work">{{ c.title }}</cite>{% else %}<cite class="work work--part">“{{ c.title }}”</cite>{% endif %}</span>{% if line or c.by %}<span class="author-book__line shelf__line">{{ line or c.by }}</span>{% endif %}{% if why %}<span class="author-book__line shelf__line rec__why">{{ why }}</span>{% endif %}</a></li>
 {%- endmacro %}

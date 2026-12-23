@@ -15,9 +15,11 @@
      B. No boxed lists: no class that ends in -card or -cards (a list of
         boxes, such as drill-card or lesson-card). The tiles of large
         numbers are ap-tile, and a cover is author-book.
-        One list is named and allowed: trading-cards, the things on
-        offer in Trades, each a picture as on the Shop's shelves, built
-        as the owner approved it drawn (December 22, 2026).
+        Two lists are named and allowed, each built as the owner
+        approved it drawn: trading-cards, the things on offer in Trades,
+        each a picture as on the Shop's shelves (December 22, 2026), and
+        tog-cards, Together's card for each group (plans/groups.md,
+        together-a; December 23, 2026).
      S. The same sheet everywhere (the board's B1 to B4, family B): every
         <dialog> but the phone menu is the site's dialog or sheet (class
         dialog, sheet, or a name dialog.css gives the same frame: the
@@ -29,6 +31,9 @@
         confirmation (ap-confirm) puts Cancel first and the action after
         it (the owner's answer of 23 November 2026). S holds every page,
         those still on STILL too: family B moved every sheet at once.
+        One is no sheet and is named: class-lesson, the lesson that
+        fills a projector's screen (plans/classes.md, "The lesson";
+        check-class-lesson.mjs holds its look).
      A. No arrows in words: no link or button whose text has an arrow
         character (→ › » ⟶); a row that opens a page ends in the
         chevron, drawn by the row.
@@ -109,6 +114,8 @@ const classes = (html) => {
 const hasClass = (tag, c) => (attrOf(tag, "class") || "").split(/\s+/).includes(c);
 const strip = (h) => h.replace(/<script\b[\s\S]*?<\/script>/gi, "").replace(/<style\b[\s\S]*?<\/style>/gi, "").replace(/<template\b[\s\S]*?<\/template>/gi, "");
 
+/* Named one by one (B and S, above): nothing else of either kind passes. */
+const CARDS_DRAWN = ["trading-cards", "tog-cards"];
 function rules(raw) {
   const html = strip(raw);
   const main = (/<main\b[\s\S]*<\/main>/.exec(html) || [html])[0];
@@ -124,13 +131,13 @@ function rules(raw) {
   const cls = classes(main);
   const chips = [...cls].filter((c) => /(^|[-_])chips?($|[-_])/.test(c));
   out.C = chips.length ? chips.slice(0, 3).join(" ") : "";
-  const boxes = [...cls].filter((c) => /-cards?$/.test(c) && c !== "trading-cards");
+  const boxes = [...cls].filter((c) => /-cards?$/.test(c) && !CARDS_DRAWN.includes(c));
   out.B = boxes.length ? boxes.slice(0, 3).join(" ") : "";
   const sheets = [...html.matchAll(/<dialog\b[^>]*>/g)].map((m) => m[0])
     /* Your picture's menu and its two windows (release 200) are sheets
        on a phone and hang from the header from 768 px, drawn by
        navigation.css. */
-    .filter((t) => !hasClass(t, "picture-menu") && !hasClass(t, "pm-window") && !hasClass(t, "dialog") && !["sheet", "tab-sheet", "shortcuts-overlay"].some((c) => hasClass(t, c)))
+    .filter((t) => !hasClass(t, "picture-menu") && !hasClass(t, "pm-window") && !hasClass(t, "dialog") && !["sheet", "tab-sheet", "shortcuts-overlay", "class-lesson"].some((c) => hasClass(t, c)))
     .map((t) => (attrOf(t, "class") || "(no class)").split(/\s+/)[0]);
   /* An information sheet: its title and Close in the head row. */
   for (const m of html.matchAll(/<dialog\b[^>]*class="[^"]*\binfo-sheet\b[^"]*"[^>]*>([\s\S]*?)<\/dialog>/g)) {

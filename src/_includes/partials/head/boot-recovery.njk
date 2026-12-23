@@ -1,0 +1,39 @@
+{# A page whose scripts do not belong together (December 23, 2026). While a
+   new build went out, one script was kept under its new address with the
+   build before it inside. A module then asked for a name that file did not
+   have, the page's scripts stopped, and nothing said so.
+
+   This is plain script in the page, since a module cannot tell that modules
+   failed. It acts on two things only: a name one of our scripts was asked
+   for and does not have, and a script of ours that did not come. Any other
+   error is a fault of its own and stays one. It fetches the page's scripts
+   again, past the browser's copies, and loads the page once more: once for
+   each build, which it notes for this tab (gt:boot), and never after a key,
+   a press or a field has been used. When that does not help, or cannot be
+   tried, one line at the top says so, with Try again. Without a connection
+   it does nothing.
+
+   main.js says when it has started (gtBoot.on) and hands over a page's own
+   scripts that failed (gtBoot.failed). check-boot-recovery holds it all. #}
+<script>
+(function(w,d){var V="{{ cssVersion }}",K="gt:boot",A=location.origin+"/assets/js/",used=false,busy=false,dead=false;
+["keydown","input","click"].forEach(function(n){addEventListener(n,function(e){if(!e.target||e.target.id!=="boot-again")used=true},true)});
+/* The words of Chromium, Firefox and Safari, in that order. */
+var odd=function(m){return /provide an export named|import not found|ambiguous indirect export|(importing|exported) binding name/i.test(m)},
+gone=function(m){return /dynamically imported module|importing a module script failed/i.test(m)};
+function again(){var seen={},list=performance.getEntriesByType("resource").map(function(e){return e.name}).filter(function(u){return u.indexOf(A)===0&&/\.js(\?|$)/.test(u)&&!seen[u]&&(seen[u]=1)});
+return Promise.race([Promise.all(list.map(function(u){return fetch(u,{cache:"reload"}).then(function(r){return r.arrayBuffer()})})),new Promise(function(y,n){setTimeout(n,15000)})])}
+function say(){if(!dead&&w.gtBoot.on||!d.body||d.getElementById("boot-note"))return;var p=d.createElement("div"),t=d.createElement("p"),b=d.createElement("button");
+p.id="boot-note";p.className="announce";p.setAttribute("role","alert");t.className="announce__text";t.textContent="This page did not start. A new version may be going out. Try again in a few minutes.";
+b.type="button";b.id="boot-again";b.className="btn btn--small";b.textContent="Try again";b.onclick=function(){b.disabled=true;var go=function(){location.reload()};again().then(go,go)};
+p.append(t,b);d.body.prepend(p)}
+function tried(){try{return(sessionStorage.getItem(K)||"").split(" ").indexOf(V)>=0}catch(e){return true}}
+function note(){try{sessionStorage.setItem(K,((sessionStorage.getItem(K)||"")+" "+V).trim());return tried()}catch(e){return false}}
+function failed(err,own){var m=String(err&&err.message||err||"");if(!odd(m)&&!gone(m)||navigator.onLine===false)return false;if(own)dead=true;
+if(busy)return true;busy=true;
+if(used||tried()){setTimeout(function(){busy=false;say()},own?0:3000);return true}
+again().then(function(){if(!used&&note())location.reload();else{busy=false;say()}},function(e){busy=false;if(!e)say()});return true}
+w.gtBoot={on:false,failed:function(err){return failed(err,true)}};
+addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT"){if((t.src||"").indexOf(A+"main.js")===0)failed("importing a module script failed")}else if(odd(e.message||""))failed(e.message)},true);
+addEventListener("unhandledrejection",function(e){var m=e.reason&&e.reason.message||"";if(odd(m))failed(m)})})(window,document);
+</script>

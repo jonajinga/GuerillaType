@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 777
 date: 2026-12-23
-order: 1006
+order: 809
 title: "Words of the writers, and of their ages"
 labels: [typing-test, library]
 ---

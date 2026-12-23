@@ -49,7 +49,7 @@ export function coverFiles() {
    italics. */
 export function cardHtml({ slug, title, cover, line, why, cls, now }) {
   const art = cover
-    ? `<img src="${esc(cover)}" alt="" width="140" height="210" loading="${now ? "eager" : "lazy"}" decoding="async" onerror="this.remove()">`
+    ? `<img src="${esc(cover)}" alt="" width="140" height="210" loading="${now ? "eager" : "lazy"}" fetchpriority="high" decoding="async" onerror="this.remove()">`
     : `<span class="author-book__blank">${esc(title)}</span>`;
   return `<li class="shelf__item${cls ? ` ${cls}` : ""}" data-id="${esc(slug)}"><a class="author-book shelf__card" href="/library/${encodeURIComponent(slug)}/"><span class="author-book__cover" aria-hidden="true">${art}</span><span class="author-book__title shelf__name"><cite class="work">${esc(title)}</cite></span><span class="author-book__line shelf__line">${line}</span>${why ? `<span class="author-book__line shelf__line rec__why">${esc(why)}</span>` : ""}</a></li>`;
 }

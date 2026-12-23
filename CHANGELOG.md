@@ -2,10 +2,48 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 793: a race's results stand in line (2026-12-23)
+
+- On a race's results page the winner's flag lay on the word Recording, and a picture that wears something is drawn larger and pushed its row's name and rating out of line with the others. The word has a column of its own, under the name between 768 and 1023 px, and every picture has one width of column (`race-results.css`).
+- The chart kept room under itself for its reading, which stood as an empty band. With a pointer the reading opens over what follows (`race-chart.css`). By touch it is above the chart, as before.
+- `check-live` lays every part of a finish's row against every other at five widths, and `check-race-chart` measures the room under the chart.
+
+## Release 792: titles in italics again (2026-12-23)
+
+- reset.css turns off every letter a browser can make up for itself: bold, small capitals, and a slant. The interface's font has no italic, so a title or a stressed word set in it (cite, i, em) was drawn upright, though its style said italic. A look at every built page found one or more on 2,001 of 4,930, most of all on Quotes; after the mend, none.
+- typography.css lets those three elements slant where the font has no italic. Bold and small capitals stay off everywhere, nothing else slants, and EB Garamond keeps its own italic. The exception Stats had for itself is gone.
+- `fonts-layout` has a new part, K, that compares the drawn letters and not the style asked for.
+
+## Release 791: the first picture story, and the engine under it (2026-12-23)
+
+- P1 of plans/stories-and-courses.md, which the owner approved the same day. One engine for picture stories, the family's picture book, and later the subjects: story/shape.js, scene.js, player.js, and tell.js. A story is one module in art/stories/, built to /data/picture-stories/<id>.json.
+- A story is one run of the typing engine, which is unchanged, with wrong keys held. The picture is a function of the count of finished words, read in the engine's own frame and never in a keydown, so Backspace steps it back and it can be taken up at any word.
+- The Crow and the Pitcher is one drawing (art/stories/crow.mjs) whose parts move by the attributes on its root: 15 KB compressed with its words, no picture files, sounds made in the browser.
+- a11y/test-reader.js has a queue, asked for by a story alone, so that the word reached and what the picture did are both said.
+- profile.storiesDone holds each finished story's best speed, its accuracy, and the day, and syncs as lesson bests do. Two choices are kept in preferences: storySounds and storyView. A story adds no run, no XP, and nothing to the stats.
+- Rules loosened with the owner's word, in CLAUDE.md and docs/rules.md: a dozen colors, a few sounds, and the gorilla on the first and last page. New gate: picture-story.
+
+## Release 790: a page whose scripts are of two builds puts itself right (2026-12-23)
+
+- In the deploy of December 23 a script's new address was answered with the build before it, and the copy was kept. A page's own scripts asked util/motion.js for motionToken, which it did not have, and the page stood there without them.
+- partials/head/boot-recovery.njk, plain script in every page's head, acts on two things only: a name one of our scripts does not have, in the words of Chromium, Firefox, and Safari, and a script of ours that did not come. It fetches the page's scripts again past the browser's copies and loads the page once more. Once for each build, noted for the tab in gt:boot; never after a key, a press, or a field; not without sessionStorage; and nothing at all offline.
+- When it does not help, one line at the top says so, with Try again. A wrong copy that Cloudflare holds is not mended this way; that waits out the five minutes set in src/_headers.
+- main.js and the You pages hand over scripts that failed (util/boot-failed.js). Stats does so for scripts of two builds, and keeps its own message for the rest. The privacy page says what is kept.
+- New gate: boot-recovery serves the site with util/motion.js as it was, once and for good, on the home page, the practice page, and Settings, and shows first that without this the page stays broken through a reload.
+
+## Early marks leave a slip at a word's end to the engine (2026-12-23)
+
+- The small script that marks the letters typed before the engine loads stops marking at a letter past a word's end or a Space inside a word, which `engine/word-line.js` has rules of its own for. Every key is still kept and counted. `check-early-paint` failed whenever its wrong key fell on a space; it now puts that key on a letter, and holds the two new cases by themselves.
+
 ## The offline check sees whether a new release takes over (2026-12-23)
 
 - offline failed now and then: an open page did not reload once hidden after a deploy. The new service worker was held back five minutes, Chromium's own limit, though the old one had nothing open. It was seen under the test tool alone, and only when the new worker came while the page was still loading: 17 of 30, against none of 40 at rest and none of 93 in a browser started plainly. sw.njk is as it was, and the check lets the page come to rest first.
 - Its line on the new worker taking over passed whatever happened, since waitForFunction takes the promise of an async question for a yes. It asks the page itself now, and was seen to fail in the failing case.
+
+## A gate that asks an async question waits for its answer (2026-12-23)
+
+- Playwright's waitForFunction takes the promise of an async question for a yes, so twenty waits in eleven gates waited for nothing. scripts/lib/gate-browser.mjs asks such a question again and again until its answer is true, and leaves a plain one alone.
+- New gate: gate-waits holds that to its word. It needs no build.
 - No What's new entry: a visitor sees nothing new.
 
 ## v0.19 — Optional accounts, and profiles that follow you between devices (2026-10-07)
@@ -31,134 +69,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - In a child's place a finished picture story keeps its day alone, with no speed and no accuracy.
 - The new gate, `picture-book`.
 
-## Release TBA (childs-place): a child's place on a shared computer (2026-12-23)
-
-- A browser can have two rooms (room.js, room-move.js): the adult's own and the child's. Changing rooms copies every localStorage key of the open one into a database, reads the copy back, and only then puts the other room's keys in place, so no page has to know what to hide. A move cut short is finished by the next page, or undone where the browser has no room. A page can write only while the room it was drawn for is open (the fence in room.js), so a sync that ends late puts nothing back. The seven databases have a name for each room.
-- The lock is the account service's (workers/api/src/auth/place.ts; migration 0126, `places`). Putting a place away takes its row out of sessions, so every account address refuses it, and thirty days or signing out elsewhere do not open it. A passkey that verified the person, six numbers judged and counted in one statement, a link by email, or the person's press on another device opens it; Google or GitHub alone does not.
-- What a child's place leaves out is one list, src/_data/childAway.js, which turns a child away from those addresses and hides every link to them. Share is out as well, since a run's link carries the words typed and every key, and so are the visit count and the site totals.
-- The owner's decisions of December 23, 2026: rules in CLAUDE.md and docs/rules.md.
-- The new gate, `family-lock`.
-
-## Release TBA (story-crow): the first picture story, and the engine under it (2026-12-23)
-
-- P1 of plans/stories-and-courses.md, which the owner approved the same day. One engine for picture stories, the family's picture book, and later the subjects: story/shape.js, scene.js, player.js, and tell.js. A story is one module in art/stories/, built to /data/picture-stories/<id>.json.
-- A story is one run of the typing engine, which is unchanged, with wrong keys held. The picture is a function of the count of finished words, read in the engine's own frame and never in a keydown, so Backspace steps it back and it can be taken up at any word.
-- The Crow and the Pitcher is one drawing (art/stories/crow.mjs) whose parts move by the attributes on its root: 15 KB compressed with its words, no picture files, sounds made in the browser.
-- a11y/test-reader.js has a queue, asked for by a story alone, so that the word reached and what the picture did are both said.
-- profile.storiesDone holds each finished story's best speed, its accuracy, and the day, and syncs as lesson bests do. Two choices are kept in preferences: storySounds and storyView. A story adds no run, no XP, and nothing to the stats.
-- Rules loosened with the owner's word, in CLAUDE.md and docs/rules.md: a dozen colors, a few sounds, and the gorilla on the first and last page. New gate: picture-story.
-## Release TBA (worn-mark): a keyboard's mark on the public page (2026-12-23)
-
-- The last of number 19 of the build order. The public summary's build carries `mark`, 10, 50, or 100, for a whole keyboard of the Shop's (keyboards/public-build.js). The hours stay in the profile and are never sent. The account service keeps those three values and drops any other, and the mark goes when the board does.
-- It is the browser's own count, as the level and the streak are, and the page already says that such figures are. Show my keyboard removes it with the rest; there is no new switch, column, or migration.
-## Release TBA (portraits): a file of portraits lost once is asked for again (2026-12-23)
-
-- util/shop-portrait.js and keyboards/draw.js kept a failed load, so every portrait of that kind stayed blank until a reload. The next portrait now asks again.
-- check-shop-previews loses each file once to prove it, counts its looks in place of seconds, and says what it saw when a sheet has no finished drawing.
-## Release tba: four small faults of the page, found in the guide's pictures (2026-12-23)
-
-- Challenges: a tier's words are one run of text, so the row's gap no longer stands before the comma ("40 wpm , Bronze").
-- /drills/<language>/ has its own link back over the title, Drills, and no breadcrumb as well (navigation.js, OWN_WAY_BACK). With the breadcrumb goes the BreadcrumbList for search engines, as on every page with its own way back. The 18 pages of drills were the only ones with both.
-- "Swipe to turn the page" stands in the page, under the text and its Previous and Next, and not over it. It has no clock now: it goes at the first swipe, or when the page is left, and the device remembers it only once it has been on the screen.
-- Stats: a figure and its unit hold to one line. Beside the reports' list no width had room for four, 1440 px included, so the tiles stand two by two, and one under another at 320 px.
-- Also: in the reader, the bar of one paragraph alone stood partly under the new tab bar on a phone. It keeps clear of it by the bar's own height (--bar-clear).
-- Gates: no-cut, I (tiers and Stats' figures at five widths), swipe, E (the note over no words at five widths, the bar clear of the tab bar) and menu-coverage, I (no page with two ways back). Each failed before.
-
 ## The page's frame is styled by marks, not by looking at the whole page (2026-12-23)
 
 - A :has() on html, body, main, or the practice page is looked at again by the browser whenever anything is added anywhere on the page. Together they cost 1.7 ms for one element added to a word on the practice page, and a key could pay it. Now 0.5.
 - What a page has is written on <html> at the build, as data-page-has (lib/page-has.js): a test, its bar, a table of contents, a book's header. What comes and goes is kept in util/page-marks.js alone: data-sheet, data-sheet-menu, data-sheet-pins, data-results-up, data-text-whole, data-tags-open, data-held-header, data-held-bar. A mark is read again from the page whenever the state could have changed, by the attribute itself, by the thing being taken off the page, or by a return to the page, so no way of closing a sheet can leave it behind. The rules on the keyboard, the hands, and a run in progress became plain siblings.
 - New gate: page-marks asks each rule its old way and its new one and holds them to the same elements, on 15 pages and through each way in and out: Escape, a pull, a script, a sheet taken away, the picture menu, the pinned tests, a run and its card, and a page come back to.
 - No What's new entry: a visitor sees nothing new.
-## Release TBA (camp-keeper): a camp outlives the one who made it (2026-12-23)
-
-- The keeper of a camp can leave it. DELETE /groups/:id?pass=1 hands that one camp on by the rule a deleted account uses (passOnStatements, now with one camp or all), then takes the person out as any member, and says who keeps it. Without pass=1, a camp others are in answers 409 and nothing is done, so an older page cannot close it. With nobody else joined it closes, as before. The new keeper has one line in the inbox, a notice of its own kind (camp_keeper), which does not say who left. No migration.
-- A shared boss comes at once, for what is left of the week, and not the next Monday. In a week the camp has already beaten one, the new one waits for Monday, so one mark is never read as another boss's.
-
-## Release TBA (together): one page for your groups (2026-12-23)
-
-- /together/ (src/your-groups.njk, pages/your-groups-page.js): the one next thing, a card for each camp, class, and family, one box for any code, and the way to each kind. It takes the place of the three rows in the You menu, by the owner's decision of December 23, 2026; search still finds each by name. Join and Teams stand beside it, so the menu's two columns stay even.
-- /join/ is one short address for any code. POST /join/find (social/join.ts) says whether a code is a class's or a family's and its name, in one batch of two reads, on the limits a class's code has. The page of that kind then opens with the code in it, since each says what is seen before anyone joins.
-- A class's page, its lesson, and its link give /join/. Join a family takes ?code= as Join a class does.
-- The new gate, `your-groups`.
-
-## Release TBA (camp-fire): a camp around its fire (2026-12-23)
-
-- Each camp opens with its picture (social/camp-scene.js): its people by the fire, its flag in its color, and what it has grown. Then one thing to do, and the fire's three logs (social/camp-fire.js, shared with the service).
-- Migration 0125, camp_fire: one row a camp, its weeks lit and its minutes in its last four weeks with a fire, and nothing about one member. The sweep closes a week a day after it ends (social/camp-fire.ts), one row a camp a week, and nothing for a camp that typed nothing. Safe to run twice; the Worker makes it too.
-- GET /groups gives `fire`, the same for everyone in the camp, and no longer gives any member's minutes but the viewer's own. No query was added to it.
-- Start a race, Camp race, and Reading together are rows now, below the one thing to do.
-- CLAUDE.md and docs/rules.md: a camp's picture may use about a dozen flat colors, by the owner's decision of December 23, 2026.
-- The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.
-- 14 medium and 36 long. Its sources are pages of the National Park Service, of NASA, and of the National Archives.
-- The coordinating session read it twice. The first reading found two faults in the sample and was not signed; the second, of all 50 on the next day, found one, in 0048, whose month is left out (notes/long-facts/inventions-1.md).
-## Release TBA (names): names the older lists had passed over (2026-12-23)
-
-- About 4,200 entries in twelve languages join lists that were already here. No list loses its id, its order, or an entry, but for two Latin names that had stood among the common names of bats and frogs. French gains a list of pasta.
-- Two causes. Wikidata now keeps some names under a label for all languages and no English one, and the queries had asked for the English one alone. And some famous names are filed as something else: Los Angeles as a charter city, Seville as a municipality, Corsica as a region, the dog under a common name (scripts/wordlists/also.mjs).
-- `node scripts/wordlists/fetch-wikidata.mjs --missed` fetches only what was passed over, and marks it, so that the build never lets a late name take an earlier one's place.
-- Every name was read by two readers (notes/word-list-readings.md).
-
-## Release TBA (faith): myth and legend, and faith (2026-12-23)
-
-- Ten themes in two families kept apart. Myth and legend: names of the Greek, Norse, and Celtic myths, gods of ancient Egypt, creatures of legend, and places of legend. Faith: books of the Bible, Hindu gods and goddesses, holy days and festivals, and places of worship. They stand in scripts/wordlists/themes/faith.mjs, by Wikidata's own labels (CC0).
-- The books of the Bible are written out in full for five languages (scripts/wordlists/scripture.mjs), and a language has the list only when all 66 are there.
-- Left out: anything of a living faith under myth, names their own people hold should not be written or said, creatures of living peoples' beliefs, demons, and the lists of churches and sects. The surahs of the Quran are written out and held back, for a reason the file gives.
-- Every list was read whole, with the question whether a believer would find an entry careless, and a sample then measured (notes/word-list-readings.md).
-
-## Release TBA (games): sports and games (2026-12-23)
-
-- Ten themes in a family of their own, Sports and games (scripts/wordlists/themes/games.mjs), by Wikidata's own labels (CC0): board games, card games, children's games, chess openings, words of chess, martial arts, positions in a team, sports equipment, words of sport, and exercises. Sports, which stood in Culture, joins them. A name stands in a language only where that language's Wikipedia has an article on it.
-- A game that one company sells is left out. Toys are left out as a theme, since nearly all are products, and the words of betting are out of the words of sport.
-- Every list was read whole, and a sample then measured (notes/word-list-readings.md).
-
-## Release TBA (computing-lists): computing words (2026-12-23)
-
-- Four English lists: the parts of a computer and networking words, under Science, and file extensions and keyboard words, under Drills and collections. Written for the site and read by a second reader (notes/wordlist-sources.md, section 13). Programming languages by name has been a theme since release 602.
-
-## Release TBA (usage-lists): lists for spelling and usage (2026-12-23)
-
-- Twelve English lists under Drills and collections: homophones, words with accents, contractions, hyphenated words, abbreviations, palindromes, words that turn around, sound words, names for groups, word parts, silent letters, and double letters. Written for the site and read by a second reader (notes/wordlist-sources.md, section 13).
-- Spelling lists by grade are left out: no open source says which words belong to a grade.
-
-## Release TBA (book-lists): lists from the library's own books (2026-12-23)
-
-- 32 English lists in a group of their own, Writers and ages: the words of 24 writers, the words of seven ages from 1500 to 1935, and names from the novels. They are counted from src/data/books/ by scripts/wordlists/build-book-lists.mjs (notes/wordlist-sources.md, section 12).
-- Every list was read whole for insults and fragments; what was struck is in scripts/wordlists/hold/books.json.
-- The filter Kind on Word lists puts a list under Words of a language only when it is one. The medical roots and abbreviations had stood there; they are under Themes now.
-
-## Release TBA (code-lists): forty more code lists (2026-12-23)
-
-- Forty lists, from code-haskell to code-unix (6,717 entries), written fresh and read whole by a second reader (notes/wordlist-sources.md, section 11). Commands that destroy files or work are left out of Git, Unix, Vim, and Dockerfile.
-- None has a leaderboard: scripts/build-ranked-quotes.mjs now names the twenty lists with a board, where it took every code list the site shows. The guide says "a code list that has a board".
-- None has a challenge ladder or drills of its own either: 120 more rungs would make Challenges a third longer. The lists with a board are the ones with a ladder (src/_data/challenges.js, src/_data/drills.js).
-
-## Release TBA (medical-roots): medical word roots and abbreviations (2026-12-23)
-
-- Two English lists in Medicine and the body: medical-roots (615 beginnings and endings, each with its hyphen) and medical-abbreviations (355). Both were written for the site, since no database holds either under CC0 (notes/wordlist-sources.md, section 10), and a second reader read both whole.
-- Abbreviations that American guidance on safe prescribing asks people not to write are left out.
-
-## Release TBA (history): history, law, and work (2026-12-23)
-
-- Twelve themes in two families, History and Law and work (scripts/wordlists/themes/history.mjs): 142 lists, 74,732 entries, 10,486 of them in English, by Wikidata's own labels (CC0). A name stands in a language only where that language's Wikipedia has an article on it.
-- Wars and battles since 1946 are left out, as are crimes, slavery, and acts of hate. There is no list of rulers, since the repository names no person.
-- English, Spanish, and Portuguese were read whole. In the other languages the words of law and work, the ages, the wars, and the treaties were read whole, and the names of states, dynasties, peoples, cultures, and battles by sample (notes/word-list-readings.md).
-- The word for the kind is small or large by the language's rule, in scripts/wordlists/past-names.mjs. "Anasazi" joins the words no list may hold.
 ## Release TBA (slips S4): a phone's two spaces (2026-12-22)
 
 - A phone may write two presses of Space as a period and a space. Read as typed, that was a wrong key and an early space, which since S3 passes over a word. It is read as the one space too many it was (engine/input-capture.js). Tried by sending the phone's own events; a hand test on a real phone is still owed.
 ## Release TBA (slips S6): pages from before are asked to reload (2026-12-22)
 
 - 30 days after ranked runs line up, January 31, 2027, a run on a ticket that names the rule must have been typed by it. A page left open since before January 1 is told to reload. The date turns it on (`RANKED_LINES_ONLY`; the service may move it with `JUDGE_LINES_ONLY`), so this can be joined any time before.
-
-## Release TBA (class-lesson): a lesson on the big screen (2026-12-23)
-
-- Start the lesson, on a class's page (pages/class-lesson.js, src/classes-class.njk): join, the new keys, a line typed together, the bridge, and stop. The drawings are viz/lesson-scenes.js, from the layout tables, so every keyboard with the letters a to z has them. No migration, no new route, nothing new about a pupil.
-- A piece of work may be named for its keys (social/class-pieces.js, kind "piece"): 11 pieces, from F and J to every letter. A piece's place in the list is permanent.
-- The bridge is counted from the summaries the class page reads already. The class is read every 10 seconds while it joins (10 minutes at most), every half minute at the bridge, and not at all between.
-- The owner's decision of December 23, 2026: CLAUDE.md and docs/rules.md name the bridge as a stage with its own ground and five colors, where the gorilla may walk, with no sound.
-- A pupil's page from before this release does not know the new kind of work, so the service gives it the stage the piece is part of, under the same id (workFor, social/classes.ts).
-- The new gate, `class-lesson`, reads every key of every piece on every keyboard offered, and plays a lesson in a browser.
 
 ## The timing gate looks again before it fails (2026-12-23)
 
@@ -196,6 +118,120 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Ceilings, by the owner's yes: Play together keeps its first ceiling of 18 controls. The rise allowed for Games was not needed, since Skyline Guard's link had left the page.
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
+
+## Release 789: a child's place on a shared computer (2026-12-23)
+
+- A browser can have two rooms (room.js, room-move.js): the adult's own and the child's. Changing rooms copies every localStorage key of the open one into a database, reads the copy back, and only then puts the other room's keys in place, so no page has to know what to hide. A move cut short is finished by the next page, or undone where the browser has no room. A page can write only while the room it was drawn for is open (the fence in room.js), so a sync that ends late puts nothing back. The seven databases have a name for each room.
+- The lock is the account service's (workers/api/src/auth/place.ts; migration 0126, `places`). Putting a place away takes its row out of sessions, so every account address refuses it, and thirty days or signing out elsewhere do not open it. A passkey that verified the person, six numbers judged and counted in one statement, a link by email, or the person's press on another device opens it; Google or GitHub alone does not.
+- What a child's place leaves out is one list, src/_data/childAway.js, which turns a child away from those addresses and hides every link to them. Share is out as well, since a run's link carries the words typed and every key, and so are the visit count and the site totals.
+- The owner's decisions of December 23, 2026: rules in CLAUDE.md and docs/rules.md.
+- The new gate, `family-lock`.
+
+## Release 788: one page for your groups (2026-12-23)
+
+- /together/ (src/your-groups.njk, pages/your-groups-page.js): the one next thing, a card for each camp, class, and family, one box for any code, and the way to each kind. It takes the place of the three rows in the You menu, by the owner's decision of December 23, 2026; search still finds each by name. Join and Teams stand beside it, so the menu's two columns stay even.
+- /join/ is one short address for any code. POST /join/find (social/join.ts) says whether a code is a class's or a family's and its name, in one batch of two reads, on the limits a class's code has. The page of that kind then opens with the code in it, since each says what is seen before anyone joins.
+- A class's page, its lesson, and its link give /join/. Join a family takes ?code= as Join a class does.
+- The new gate, `your-groups`.
+
+## Release 787: a lesson on the big screen (2026-12-23)
+
+- Start the lesson, on a class's page (pages/class-lesson.js, src/classes-class.njk): join, the new keys, a line typed together, the bridge, and stop. The drawings are viz/lesson-scenes.js, from the layout tables, so every keyboard with the letters a to z has them. No migration, no new route, nothing new about a pupil.
+- A piece of work may be named for its keys (social/class-pieces.js, kind "piece"): 11 pieces, from F and J to every letter. A piece's place in the list is permanent.
+- The bridge is counted from the summaries the class page reads already. The class is read every 10 seconds while it joins (10 minutes at most), every half minute at the bridge, and not at all between.
+- The owner's decision of December 23, 2026: CLAUDE.md and docs/rules.md name the bridge as a stage with its own ground and five colors, where the gorilla may walk, with no sound.
+- A pupil's page from before this release does not know the new kind of work, so the service gives it the stage the piece is part of, under the same id (workFor, social/classes.ts).
+- The new gate, `class-lesson`, reads every key of every piece on every keyboard offered, and plays a lesson in a browser.
+
+## Release 786: a camp around its fire (2026-12-23)
+
+- Each camp opens with its picture (social/camp-scene.js): its people by the fire, its flag in its color, and what it has grown. Then one thing to do, and the fire's three logs (social/camp-fire.js, shared with the service).
+- Migration 0125, camp_fire: one row a camp, its weeks lit and its minutes in its last four weeks with a fire, and nothing about one member. The sweep closes a week a day after it ends (social/camp-fire.ts), one row a camp a week, and nothing for a camp that typed nothing. Safe to run twice; the Worker makes it too.
+- GET /groups gives `fire`, the same for everyone in the camp, and no longer gives any member's minutes but the viewer's own. No query was added to it.
+- Start a race, Camp race, and Reading together are rows now, below the one thing to do.
+- CLAUDE.md and docs/rules.md: a camp's picture may use about a dozen flat colors, by the owner's decision of December 23, 2026.
+- The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.
+- 14 medium and 36 long. Its sources are pages of the National Park Service, of NASA, and of the National Archives.
+- The coordinating session read it twice. The first reading found two faults in the sample and was not signed; the second, of all 50 on the next day, found one, in 0048, whose month is left out (notes/long-facts/inventions-1.md).
+
+## Release 785: a camp outlives the one who made it (2026-12-23)
+
+- The keeper of a camp can leave it. DELETE /groups/:id?pass=1 hands that one camp on by the rule a deleted account uses (passOnStatements, now with one camp or all), then takes the person out as any member, and says who keeps it. Without pass=1, a camp others are in answers 409 and nothing is done, so an older page cannot close it. With nobody else joined it closes, as before. The new keeper has one line in the inbox, a notice of its own kind (camp_keeper), which does not say who left. No migration.
+- A shared boss comes at once, for what is left of the week, and not the next Monday. In a week the camp has already beaten one, the new one waits for Monday, so one mark is never read as another boss's.
+
+## Release 784: a keyboard's mark on the public page (2026-12-23)
+
+- The last of number 19 of the build order. The public summary's build carries `mark`, 10, 50, or 100, for a whole keyboard of the Shop's (keyboards/public-build.js). The hours stay in the profile and are never sent. The account service keeps those three values and drops any other, and the mark goes when the board does.
+- It is the browser's own count, as the level and the streak are, and the page already says that such figures are. Show my keyboard removes it with the rest; there is no new switch, column, or migration.
+
+## Release 783: a file of portraits lost once is asked for again (2026-12-23)
+
+- util/shop-portrait.js and keyboards/draw.js kept a failed load, so every portrait of that kind stayed blank until a reload. The next portrait now asks again.
+- check-shop-previews loses each file once to prove it, counts its looks in place of seconds, and says what it saw when a sheet has no finished drawing.
+- An effect in the Shop plays once by itself as its card opens (`social/item-sheet.js`), silently, and then its picture comes back, since an effect ends on a nearly empty frame; not while a thing is tried on, nor under less motion. Its box keeps the still's height. If it cannot be loaded, the still is shown. `check-depot` holds this.
+
+## Release 782: names the older lists had passed over (2026-12-23)
+
+- About 4,200 entries in twelve languages join lists that were already here. No list loses its id, its order, or an entry, but for two Latin names that had stood among the common names of bats and frogs. French gains a list of pasta.
+- Two causes. Wikidata now keeps some names under a label for all languages and no English one, and the queries had asked for the English one alone. And some famous names are filed as something else: Los Angeles as a charter city, Seville as a municipality, Corsica as a region, the dog under a common name (scripts/wordlists/also.mjs).
+- `node scripts/wordlists/fetch-wikidata.mjs --missed` fetches only what was passed over, and marks it, so that the build never lets a late name take an earlier one's place.
+- Every name was read by two readers (notes/word-list-readings.md).
+
+## Release 781: myth and legend, and faith (2026-12-23)
+
+- Ten themes in two families kept apart. Myth and legend: names of the Greek, Norse, and Celtic myths, gods of ancient Egypt, creatures of legend, and places of legend. Faith: books of the Bible, Hindu gods and goddesses, holy days and festivals, and places of worship. They stand in scripts/wordlists/themes/faith.mjs, by Wikidata's own labels (CC0).
+- The books of the Bible are written out in full for five languages (scripts/wordlists/scripture.mjs), and a language has the list only when all 66 are there.
+- Left out: anything of a living faith under myth, names their own people hold should not be written or said, creatures of living peoples' beliefs, demons, and the lists of churches and sects. The surahs of the Quran are written out and held back, for a reason the file gives.
+- Every list was read whole, with the question whether a believer would find an entry careless, and a sample then measured (notes/word-list-readings.md).
+
+## Release 780: sports and games (2026-12-23)
+
+- Ten themes in a family of their own, Sports and games (scripts/wordlists/themes/games.mjs), by Wikidata's own labels (CC0): board games, card games, children's games, chess openings, words of chess, martial arts, positions in a team, sports equipment, words of sport, and exercises. Sports, which stood in Culture, joins them. A name stands in a language only where that language's Wikipedia has an article on it.
+- A game that one company sells is left out. Toys are left out as a theme, since nearly all are products, and the words of betting are out of the words of sport.
+- Every list was read whole, and a sample then measured (notes/word-list-readings.md).
+
+## Release 779: computing words (2026-12-23)
+
+- Four English lists: the parts of a computer and networking words, under Science, and file extensions and keyboard words, under Drills and collections. Written for the site and read by a second reader (notes/wordlist-sources.md, section 13). Programming languages by name has been a theme since release 602.
+
+## Release 778: lists for spelling and usage (2026-12-23)
+
+- Twelve English lists under Drills and collections: homophones, words with accents, contractions, hyphenated words, abbreviations, palindromes, words that turn around, sound words, names for groups, word parts, silent letters, and double letters. Written for the site and read by a second reader (notes/wordlist-sources.md, section 13).
+- Spelling lists by grade are left out: no open source says which words belong to a grade.
+
+## Release 777: lists from the library's own books (2026-12-23)
+
+- 32 English lists in a group of their own, Writers and ages: the words of 24 writers, the words of seven ages from 1500 to 1935, and names from the novels. They are counted from src/data/books/ by scripts/wordlists/build-book-lists.mjs (notes/wordlist-sources.md, section 12).
+- Every list was read whole for insults and fragments; what was struck is in scripts/wordlists/hold/books.json.
+- The filter Kind on Word lists puts a list under Words of a language only when it is one. The medical roots and abbreviations had stood there; they are under Themes now.
+
+## Release 776: forty more code lists (2026-12-23)
+
+- Forty lists, from code-haskell to code-unix (6,717 entries), written fresh and read whole by a second reader (notes/wordlist-sources.md, section 11). Commands that destroy files or work are left out of Git, Unix, Vim, and Dockerfile.
+- None has a leaderboard: scripts/build-ranked-quotes.mjs now names the twenty lists with a board, where it took every code list the site shows. The guide says "a code list that has a board".
+- None has a challenge ladder or drills of its own either: 120 more rungs would make Challenges a third longer. The lists with a board are the ones with a ladder (src/_data/challenges.js, src/_data/drills.js).
+
+## Release 775: medical word roots and abbreviations (2026-12-23)
+
+- Two English lists in Medicine and the body: medical-roots (615 beginnings and endings, each with its hyphen) and medical-abbreviations (355). Both were written for the site, since no database holds either under CC0 (notes/wordlist-sources.md, section 10), and a second reader read both whole.
+- Abbreviations that American guidance on safe prescribing asks people not to write are left out.
+
+## Release 774: the land whole, and the Single keys row (2026-12-23)
+
+- stats/key-land.js drew in a frame of fixed height, so the letters of the tallest hills in the top row stood up to 32 px above it, and the front of the ground ran past the sides and the bottom. The frame is now as tall as the highest hill of any month needs, the rows stand further apart, and a layout with letters in four rows gets a deeper frame. The drawing is taller on a phone.
+- The workbench's Single keys row read only the artisan key. It now says what is set under it: jobs given or taken off, the key to hold, the knob, a pad of knobs, and the artisan key.
+- check-keyboard-tune draws every layout at five widths with each row at its tallest; check-key-jobs reads the closed row at 320 and 1280 px.
+
+## Release 773: four small faults of the page, found in the guide's pictures (2026-12-23)
+
+- The bar's keys (the owner: "It still takes too long for the bottom navbar buttons to turn white/dark whenever I press them"). A key went down with the touch and took its color with the click, and a phone may draw nothing between a click that opens a page and the page itself. Color and icon now change with the touch, the old key goes out with it (data-pressing), and a finger that slides off puts both back. Gate: bottom-bar, J.
+- The library's first shelf (the owner: "Covers for short books to start with are very slow to load"). Some thirty covers were asked for at once, all alike. The six are now eager and high, the shelves' below low. Measured on a copy of the live page at 2.25 megabits a second: the last of the four in view on a phone went from 3.0 seconds to 1.0, and of the six on a computer from 3.8 to 0.8 and 1.1. Gate: library-shelves, A5.
+- Challenges: a tier's words are one run of text, so the row's gap no longer stands before the comma ("40 wpm , Bronze").
+- /drills/<language>/ has its own link back over the title, Drills, and no breadcrumb as well (navigation.js, OWN_WAY_BACK). With the breadcrumb goes the BreadcrumbList for search engines, as on every page with its own way back. The 18 pages of drills were the only ones with both.
+- "Swipe to turn the page" stands in the page, under the text and its Previous and Next, and not over it. It has no clock now: it goes at the first swipe, or when the page is left, and the device remembers it only once it has been on the screen.
+- Stats: a figure and its unit hold to one line. Beside the reports' list no width had room for four, 1440 px included, so the tiles stand two by two, and one under another at 320 px.
+- Also: in the reader, the bar of one paragraph alone stood partly under the new tab bar on a phone. It keeps clear of it by the bar's own height (--bar-clear).
+- Gates: no-cut, I (tiers and Stats' figures at five widths), swipe, E (the note over no words at five widths, the bar clear of the tab bar) and menu-coverage, I (no page with two ways back). Each failed before.
 
 ## Release 772: keys that answer at once (2026-12-23)
 

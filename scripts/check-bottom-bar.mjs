@@ -85,8 +85,8 @@
         field opens the search in its place.
      J. The keys answer at once (December 23, 2026). A key is wholly down
         in the first frame after the finger lands, and stays so at least
-        80 ms however quick the tap; a key that opens a page lights as it
-        is let go, and the old one comes up, before the page is there;
+        80 ms however quick the tap; it lights in that same frame, and
+        the old one goes out, and both hold until the page is there;
         a finger that slides off, or a touch the browser takes for a
         scroll, lets it up and opens nothing; nothing opens before the
         finger lifts; You goes down and opens its menu; Back gives a kept
@@ -840,11 +840,12 @@ console.log("\nJ. the keys answer at once");
   const held = await p.evaluate(() => ({ opened: window.__opened, url: location.pathname }));
   const downLog = await state();
   chk(downLog[0] && downLog[0].k.library[0] === 3, "a key is wholly down in the first frame after the finger lands", JSON.stringify(downLog.slice(0, 3).map((f) => [Math.round(f.t), f.k.library])));
+  chk(downLog[0] && downLog.every((f) => f.k.library[1] && !f.k.learn[1]), "it lights in that same frame, and the old one goes out", JSON.stringify(downLog.slice(0, 3).map((f) => [Math.round(f.t), f.k.library, f.k.learn])));
   chk(held.opened === 0 && held.url === "/lessons/", "and nothing opens while the finger is down", JSON.stringify(held));
   await touch("touchEnd");
   await p.waitForTimeout(250);
   const lit = (await state()).pop();
-  chk(lit.k.library[0] === 3 && lit.k.library[1] && lit.k.learn[0] === 0 && !lit.k.learn[1], "let go, the key lights and stays down, and the old one comes up, before the page is there", JSON.stringify(lit.k));
+  chk(lit.k.library[0] === 3 && lit.k.library[1] && lit.k.learn[0] === 0 && !lit.k.learn[1], "let go, the key stays down and lit, and the old one up, before the page is there", JSON.stringify(lit.k));
   const shown = await p.evaluate(() => [...document.querySelectorAll('#tab-bar [data-tab="library"] .icon, #tab-bar [data-tab="learn"] .icon')].map((e) => [e.closest("[data-tab]").dataset.tab, e.classList.contains("icon--on"), getComputedStyle(e).display !== "none"]));
   chk(shown.every(([tab, on, seen]) => seen === (tab === "library" ? on : !on)), "with the filled icon on the lit key and the plain one on the other", JSON.stringify(shown));
 
@@ -868,7 +869,7 @@ console.log("\nJ. the keys answer at once");
     if (type === "slide") await touch("touchEnd");
     await p.waitForTimeout(400);
     const end = await p.evaluate(() => ({ url: location.pathname, going: document.getElementById("tab-bar").hasAttribute("data-going"), down: document.querySelectorAll("#tab-bar [data-down]").length }));
-    chk(f.k.library[0] === 0 && f.k.learn[0] === 3 && end.url === "/lessons/" && !end.going && !end.down, `${what} lets the key up and opens nothing`, JSON.stringify({ key: f.k.library, end }));
+    chk(f.k.library[0] === 0 && !f.k.library[1] && f.k.learn[0] === 3 && f.k.learn[1] && end.url === "/lessons/" && !end.going && !end.down, `${what} lets the key up and opens nothing`, JSON.stringify({ key: f.k.library, end }));
   }
 
   /* Back: the page as it was left, kept or loaded again, has its own key. */

@@ -723,6 +723,29 @@ if (B && built) {
     await play(one((i) => i.slot === "cursor" && !i.season), "See it move", "[data-item-pic] .try-line__ch[data-typed]");
     await shot(p, "depot-cursor-390-light");
     await p.keyboard.press("Escape");
+    /* An effect plays once by itself as its sheet opens, and again on a
+       press; asked for less motion, it stays still. */
+    const fx = one((i) => i.slot === "effect" && !i.season), PLAYING = '#item-sheet [data-item-pic] svg[data-fx="play"]';
+    const fxNow = () => p.evaluate((sel) => { const e = document.querySelector(sel), b = document.querySelector("#item-sheet [data-item-pic]"); return { plays: !!e, moving: e ? e.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length : 0, drawn: !!b.querySelector("svg"), h: Math.round(b.getBoundingClientRect().height) }; }, PLAYING);
+    await press(fx);
+    await p.waitForSelector(PLAYING, { timeout: 6000 }).catch(() => {});
+    const fx1 = await fxNow();
+    await p.waitForTimeout(3600);
+    const fx2 = await fxNow();
+    chk(fx1.plays && fx1.moving > 0 && !fx2.plays && fx2.drawn && fx2.h === fx1.h, "an effect plays once by itself as its sheet opens, then its picture comes back, in a box of the same height", JSON.stringify([fx1, fx2]));
+    await p.click("#item-sheet [data-act='preview']").catch(() => {});
+    await p.waitForSelector(PLAYING, { timeout: 6000 }).catch(() => {});
+    const fx3 = await fxNow();
+    chk(fx3.plays && fx3.moving > 0, "and Play it once plays it again", JSON.stringify(fx3));
+    await p.keyboard.press("Escape");
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await press(fx);
+    await p.waitForSelector("#item-sheet [data-item-pic] svg", { timeout: 6000 }).catch(() => {});
+    await p.waitForTimeout(500);
+    const fx4 = await fxNow();
+    chk(fx4.drawn && !fx4.plays && fx4.h === fx1.h, "asked for less motion, it stays still, in a box of the same height", JSON.stringify([fx1.h, fx4]));
+    await p.keyboard.press("Escape");
+    await p.emulateMedia({ reducedMotion: "no-preference" });
     await play(one((i) => i.slot === "effect" && !i.season), "Play it once", '[data-item-pic] svg[data-fx="play"]');
     await p.keyboard.press("Escape");
     await play(one((i) => i.slot === "background" && !i.season), "See it behind you", "[data-item-pic] .try-head__pic svg");

@@ -1187,6 +1187,9 @@
               want = PLAIN[want] || want;
               /* A sign or an accent has rules of its own: the engine's. */
               if (k !== want && want.charCodeAt(0) > 126) { marks = false; return; }
+              /* So has a letter past a word's end, and a Space inside one:
+                 a slip spoils only its own word (engine/word-line.js). */
+              if (k !== want && (k === " " || want === " ")) { marks = false; return; }
               ce.classList.add(k === want ? "tt-char--correct" : "tt-char--incorrect");
               if (k !== want) { tx.setAttribute("data-typos", "below"); ce.setAttribute("data-typed", k === " " ? "" : k); }
               spot++;

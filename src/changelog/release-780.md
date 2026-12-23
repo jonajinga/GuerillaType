@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 780
 date: 2026-12-23
-order: 1009
+order: 812
 title: "Sports and games, from checkmate to hopscotch"
 labels: [typing-test, library]
 ---
