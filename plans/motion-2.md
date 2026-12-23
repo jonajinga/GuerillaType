@@ -234,7 +234,7 @@ Each is small, has its What's new and CHANGELOG entries, and runs its gates in b
 | M6 | The rest onto the set | `--t-count`; the mapping of section 5; the two tokens retired; part A over every stylesheet | M |
 | M7 | Letting go | One helper for every dragged sheet: settle on the spring, carry on down, the dim by the distance pulled | M |
 | M8 | The races and the games | The other cursor closes its difference smoothly; the finish holds its lines' room; a replay's places before Play; a long frame stepped in pieces; the end card counts the score alone and arrives on the spring; Ciphers reads once; Catch on opacity and transform | M |
-| M9 | The card comes sooner | Show the card first; save, reward and chart after | M to L |
+| M9 | The card comes sooner | The profiles read once a pass, not 123 times; the days of a mission kept; the replay store opened during the run; no chart drawn for a closed section. Painting the speed before the save is left out (CHANGELOG.md says why) | M |
 | M10 | The page change on a phone | The reading, and then keep it or not | the owner's own step |
 
 ## 8. Questions for the owner

@@ -150,12 +150,23 @@ export function periodsOf(now = new Date()) {
   };
 }
 
-/* Every day from `from` to `to`, as YYYY-MM-DD. */
-export function daysFrom(from, to) {
-  const out = [];
-  for (let d = dayOf(from), end = dayOf(to); d <= end; d = addDays(d, 1)) out.push(localDayIso(d));
+/* Every day from `from` to `to`, as YYYY-MM-DD. Kept once written: a
+   run's end counts each task of the year's mission several times over,
+   and writing out the year each time took a slow phone longer than
+   saving the run (plans/motion-2.md, M9). */
+const spans = new Map();
+function daysIn(from, to) {
+  const key = `${from} ${to}`;
+  let out = spans.get(key);
+  if (!out) {
+    out = [];
+    for (let d = dayOf(from), end = dayOf(to); d <= end; d = addDays(d, 1)) out.push(localDayIso(d));
+    if (spans.size > 400) spans.clear();
+    spans.set(key, out);
+  }
   return out;
 }
+export const daysFrom = (from, to) => daysIn(from, to).slice();
 
 /* ---------------------------------------------------------------- *
  * The pools, written fresh for this site                             *
@@ -841,7 +852,12 @@ export function countedRuns(idx, d) {
 /* How far one task has come over a period's days up to today. */
 function countTask(task, period, idx, now) {
   const today = localDayIso(now);
-  const days = daysFrom(period.from, period.to < today ? period.to : today);
+  const every = daysIn(period.from, period.to < today ? period.to : today);
+  /* Only the days that hold something, kept with the index: a year has
+     365, and each task asks for them again. */
+  const kept = `days ${period.from} ${every.length}`;
+  let days = idx.cache.get(kept);
+  if (!days) idx.cache.set(kept, days = every.filter((d) => idx.days.has(d) || idx.runs.has(d) || !idx.bests || idx.bests.has(d) || !idx.marked || idx.marked.has(d)));
   const sum = (f) => days.reduce((a, d) => a + (idx.days.has(d) ? f(idx.days.get(d)) : 0), 0);
   /* From the start dates (`all`), only the runs countsForMissions
      takes. Before, every run, as it always was. */
@@ -882,7 +898,7 @@ function countTask(task, period, idx, now) {
       if (sum((b) => b.games) > 0) kinds.add("game");
       return { count: kinds.size, kinds: [...kinds] };
     }
-    case "dailies": return { count: days.filter((d) => dailyDone(idx, d)).length };
+    case "dailies": return { count: every.filter((d) => dailyDone(idx, d)).length };
     case "campaigns": return { count: campaignsIn(idx, period.from, period.to, now) };
     case "dict": return { count: runsIn().filter((s) => s.dict).length };
     case "code": return { count: runsIn().filter((s) => (s.mode === "time" || s.mode === "words") && s.lang.startsWith("code-")).length };
@@ -1091,12 +1107,12 @@ export function doneIds(profile, now = new Date()) {
   const idx = indexProfile(profile);
   const per = periodsOf(now);
   const ids = new Set();
-  for (const k of KINDS) if (progressOf(missionOf(per[k], false, idx), idx, now).done) ids.add(per[k].id);
+  for (const k of KINDS) if (doneOf(missionOf(per[k], false, idx), idx, now)) ids.add(per[k].id);
   const c = campaignOf(idx, per.weekly.key, now);
   if (c.done) ids.add(c.id);
   /* The season's mission (release 270), which pays a badge, not coins. */
   const sm = seasonMissionOf(seasonPeriodOf(now));
-  if (sm && progressOf(sm, idx, now).done) ids.add(sm.id);
+  if (sm && doneOf(sm, idx, now)) ids.add(sm.id);
   return { ids, campaign: c };
 }
 
@@ -1159,7 +1175,7 @@ export function missionSnap(profile, now = new Date(), { accounts = false } = {}
   const list = KINDS.map((k) => {
     const m = progressOf(missionOf(per[k], accounts, idx), idx, now);
     const played = new Set();
-    for (const d of daysFrom(m.from, m.to < today ? m.to : today)) for (const g of Object.keys((idx.days.get(d) || { perGame: {} }).perGame)) played.add(kindOfGame(g));
+    for (const d of daysIn(m.from, m.to < today ? m.to : today)) for (const g of Object.keys((idx.days.get(d) || { perGame: {} }).perGame)) played.add(kindOfGame(g));
     return {
       id: m.id, kind: k, done: m.done, played: [...played],
       tasks: m.tasks.map((t) => ({ t: t.t, mode: t.mode, game: t.game, acc: t.acc, n: t.n, count: t.count, met: t.met, text: t.text, progress: t.progress })),
