@@ -150,6 +150,8 @@ export function shellSounds(c, { level = LEVEL, out = c.destination, width = 100
     pop: (to, at, e, v) => small(to, at, v),
     pops: (to, at, e, v) => (e.pops || []).forEach((t, i) => small(to, at + t, v * (0.5 + 0.4 * ((i * 0.618) % 1)), 800 + ((i * 7) % 5) * 260)),
     snap: (to, at, e, v) => { for (let i = 0; i < 9; i++) small(to, at + Math.random() * 0.07, v * 0.5, 1700 + i * 130); },
+    whirls: (to, at, e, v) => { for (const f of [0, 0.35, 0.7]) shaken(to, at + f, 1.5, v, 19, 0.9, (g) => { hiss(g, at + f, 1.5, [[0.1, 0.1 * v], [1.5, 0.0001]], "bandpass", 2400, 900, 2.2); tone(g, at + f, 1.4, [[0.1, 0.03 * v], [1.4, 0.0001]], 700 + f * 300, 1100 + f * 300, "triangle"); }); },
+    lances: (to, at, e, v) => { (e.pops || []).forEach((t) => hiss(to, at + t, 0.22, [[0.01, 0.12 * v], [0.22, 0.0001]], "bandpass", 3000, 1500, 1.4)); },
     thump: (to, at, e, v) => { tone(to, at, 0.22, [[0.004, 0.7 * v], [0.22, 0.0001]], 120, 44); hiss(to, at, 0.5, [[0.01, 0.2 * v], [0.5, 0.0001]], "bandpass", 700, 2600, 0.8); },
     thumps: (to, at, e, v) => (e.pops || []).forEach((t) => { tone(to, at + t, 0.14, [[0.004, 0.5 * v], [0.14, 0.0001]], 150, 60); hiss(to, at + t, 0.3, [[0.02, 0.1 * v], [0.3, 0.0001]], "bandpass", 800, 2600, 1.6); }),
     rush: (to, at, e, v) => hiss(to, at, 1, [[0.3, 0.2 * v], [1, 0.0001]], "bandpass", 420, 2100, 1.1),
@@ -164,6 +166,11 @@ export function shellSounds(c, { level = LEVEL, out = c.destination, width = 100
       if (e.loud > 0) open(to, at + e.lift, e.loud, e.pitch || 1);
       speak(e, to, at + e.lift);
       if (e.crackle) crackle(at + e.lift + e.life * 0.62, e.x, 0.9, 0.8);
+    } else if (e.kind === "constellation") {
+      /* One soft bell for each star, the bright ones low, and nothing else. */
+      const to = place(e.x), notes = [294, 330, 392, 440, 494, 588, 660, 784];
+      if (e.lift) lift(to, at, e.lift, 0.3);
+      if (!e.born) e.stars.slice(0, 14).forEach((s, i) => { const f = notes[Math.max(0, Math.min(7, Math.round(s[2] * 1.6)))], t = at + (e.lift || 0) + 0.05 + i * 0.09; tone(to, t, 1.1, [[0.006, 0.07], [1.1, 0.0001]], f, f); tone(to, t, 0.5, [[0.004, 0.02], [0.5, 0.0001]], f * 2.76, f * 2.76); });
     } else if (e.kind === "spray") {
       speak(e, place(e.x), at);
     } else if (e.kind === "mine") {

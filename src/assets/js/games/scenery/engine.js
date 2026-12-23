@@ -48,7 +48,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   let lit = 0, lights = [];
   function pour(glows, t, u) {
     lights = [];
-    for (const b of glows) { const a = t - b.at; if (a <= 0 || a > 1.8) continue; const k = Math.min(1, a / 0.06) * (1 - a / 1.8) ** 1.7 * b.k; if (k > 0.015) lights.push({ x: b.x, y: b.y, r: u * 0.95 + b.r * 1.4, k, c: b.rgb }); }
+    for (const b of glows) { const a = t - b.at, whole = b.lasts || 1.8; if (a <= 0 || a > whole) continue; const k = b.lasts ? Math.min(1, a / 0.35) * Math.min(1, (whole - a) / 0.6) * (0.86 + 0.14 * Math.sin(t * 5 + b.x)) * b.k : Math.min(1, a / 0.06) * (1 - a / whole) ** 1.7 * b.k; if (k > 0.015) lights.push({ x: b.x, y: b.y, r: u * 0.95 + b.r * 1.4, k, c: b.rgb }); }
     lit = lights.length;
     if (!lit) return;
     pc.globalCompositeOperation = "source-over"; pc.fillStyle = "#000"; pc.fillRect(0, 0, lw, lh); pc.globalCompositeOperation = "lighter";
@@ -71,7 +71,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
 
   /* One frame of the ground. `under` are the canvases behind it (the sky,
      the shells), which the water shows upside down. */
-  function draw(g, t, dt, { glows = [], u = 500, under = [] } = {}) {
+  function draw(g, t, dt, { glows = [], u = 500, under = [], low = null } = {}) {
     pour(glows, t, u); cheer = Math.max(0, cheer - dt);
     g.setTransform(res, 0, 0, res, 0, 0); g.clearRect(0, 0, w, h);
     const env = { t, dt, S, W, L, w, h, half: halfW, reduced, tone, lights, lit, season, hour, weather };
@@ -90,6 +90,8 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
       for (const s of smokes) if (s.plane === i) smoke(g, plane, s, t, dx);
       if (plane.live) live(g, plane, plane.live, env, dx);
       if (plane.wet && !plane.water) wet(g, plane, under, dx);
+      /* What burns on the ground: before the houses, behind the crowd. */
+      if (low && i === planes.length - 1) { if (L.night) g.globalCompositeOperation = "lighter"; g.drawImage(low, 0, 0, w, h); g.globalCompositeOperation = "source-over"; }
       if (def.crowd && def.crowd.on === i) people(g, plane, t, dt, dx);
     });
     if (def.over) { g.save(); def.over(g, env); g.restore(); }
@@ -162,5 +164,5 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
       for (const [k, dy, al] of [[1, 0, 0.55], [0.8, q * 0.1, 0.35]]) { g.fillStyle = css(k === 1 ? c : mix(c, L.sky[1], 0.5), al); g.beginPath(); const rr = mulberry32(i * 17 + 3); for (let j = 0; j < heads; j++) { const p2 = (j + 0.5) / heads, a = q * k * (0.2 + 0.3 * Math.sin(p2 * Math.PI) * (0.7 + rr() * 0.6)), cx = x + (p2 - 0.5) * q * 2.4, cy = y - a * 0.35 + dy; g.moveTo(cx + a, cy); g.arc(cx, cy, a, 0, TAU); } g.moveTo(x - q * 1.25, y); g.roundRect(x - q * 1.3, y - q * 0.1 + dy, q * 2.6, q * 0.24, q * 0.12); g.fill(); }
     }
   }
-  return { draw, sky, S, L, W, planes, crowd: (n) => { share = Math.max(0, Math.min(1, n)); }, cheer: (s = 0.9) => { cheer = reduced ? 0 : s; }, get people() { return Math.round(share * crowd.length); } };
+  return { draw, sky, S, L, W, planes, foot: h - (def.foot || 44) * S, at: Object.assign((x, up) => [w / 2 + x * S, h - up * S], { scale: S }), crowd: (n) => { share = Math.max(0, Math.min(1, n)); }, cheer: (s = 0.9) => { cheer = reduced ? 0 : s; }, get people() { return Math.round(share * crowd.length); } };
 }

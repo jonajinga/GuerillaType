@@ -36,6 +36,11 @@
    their own (a fountain, a waterfall, a shell that splits). `list` is flat,
    nine numbers for each: x, y, dx, dy, born, life, color, twinkle, swirl.
 
+   And "constellation": stars that hang where `stars` puts them
+   ([x, y, magnitude, tint], in a circle of radius 1), then faint lines along
+   `links`, and `name` small beneath, if given. A star may wait for its turn:
+   `born[i]` is its age when it is lit, and Infinity until then.
+
      load(plan, points)   a whole plan at once, from its seed
      add(event)           one more, for a show made as it goes
      draw(t)              the sky at the moment t; what is over is let go
@@ -195,6 +200,9 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       let end = 0;
       for (let i = 0; i < e.list.length; i += 9) end = Math.max(end, e.list[i + 4] + e.list[i + 5]);
       parts.push({ kind: "spray", t: e.t, life: end, list: e.list, fall: e.fall ?? 0.3, tail: e.tail ?? 0.14, wind: e.wind || 0, glow: e.glow, x: e.x, y: e.y, r: e.r || 0, c1: e.c1 || 0, extra: e.extra, crackle: e.crackle });
+    } else if (e.kind === "constellation") {
+      parts.push({ kind: "stars", t: e.t + (e.lift || 0), x: e.x, y: e.y, r: e.r, life: e.life, stars: e.stars, links: e.links, name: e.name || "", born: e.born || null, seeds: e.stars.map(() => rand()) });
+      if (e.lift && !e.bare) parts.push({ kind: "rocket", t: e.t, lift: e.lift, x: e.x, y: e.y, from: e.from, bend: (rand() - 0.5) * 0.05 * g.u, big: false, seed: rand() });
     } else if (e.kind === "figure" && points.length) {
       const list = [];
       let mx = 0, my = 0;
@@ -303,6 +311,23 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       ctx.stroke();
     }
   }
+  /* Stars that hang, and the lines that make a figure of them. They come out
+     fast and stand still, twinkle slowly, and go one at a time. */
+  const TINTS = night ? [[255, 250, 236], [255, 206, 160], [186, 210, 255]] : [[60, 58, 80], [150, 74, 40], [42, 84, 160]];
+  function stars(s, a) {
+    const n = s.stars.length, ends = s.life - 1.5, out = s.born ? 1 : 1 - Math.exp(-4.6 * a), at = (i) => [s.x + s.stars[i][0] * s.r * out, s.y + s.stars[i][1] * s.r * out];
+    const lit = (i) => { const age = s.born ? a - s.born[i] : a; if (!(age > 0)) return 0; return Math.min(1, age / 0.25) * Math.min(1, Math.max(0, (ends + s.seeds[i] * 1.2 - a) / 0.4)); };
+    ctx.strokeStyle = css(night ? [168, 190, 240] : [70, 84, 120]); ctx.lineWidth = thick * 0.75; ctx.lineCap = "round";
+    s.links.forEach(([i, j], q) => { const from = s.born ? Math.max(s.born[i], s.born[j]) + 0.1 : 0.75 + (q / Math.max(1, s.links.length)) * 0.8, k = Math.min(1, (a - from) / 0.35); if (!(k > 0)) return; const [x1, y1] = at(i), [x2, y2] = at(j), d = Math.hypot(x2 - x1, y2 - y1) || 1, gap = Math.min(d * 0.2, thick * 5), ux = (x2 - x1) / d, uy = (y2 - y1) / d, l = (d - gap * 2) * k; ctx.globalAlpha = 0.42 * Math.min(1, Math.max(0, (ends + 0.3 - a) / 0.9)); ctx.beginPath(); ctx.moveTo(x1 + ux * gap, y1 + uy * gap); ctx.lineTo(x1 + ux * (gap + l), y1 + uy * (gap + l)); ctx.stroke(); });
+    for (let i = 0; i < n; i++) {
+      const k = lit(i); if (!k) continue;
+      const [x, y] = at(i), mag = s.stars[i][2], size = thick * Math.max(1.05, 3.3 - mag * 0.55), c = TINTS[s.stars[i][3] || 0], shine = 0.86 + 0.14 * Math.sin(a * 2.2 + s.seeds[i] * 9);
+      if (night) { const halo = ctx.createRadialGradient(x, y, 0, x, y, size * 6); halo.addColorStop(0, css(c, 0.42 * k * shine)); halo.addColorStop(1, css(c, 0)); ctx.globalAlpha = 1; ctx.fillStyle = halo; ctx.fillRect(x - size * 6, y - size * 6, size * 12, size * 12); }
+      ctx.globalAlpha = k * shine; ctx.fillStyle = css(c); ctx.beginPath(); ctx.arc(x, y, size, 0, TAU); ctx.fill();
+      if (mag < 1.6) { ctx.strokeStyle = css(c); ctx.lineWidth = thick * 0.6; ctx.globalAlpha = 0.6 * k * shine; ctx.beginPath(); ctx.moveTo(x - size * 3, y); ctx.lineTo(x + size * 3, y); ctx.moveTo(x, y - size * 3); ctx.lineTo(x, y + size * 3); ctx.stroke(); }
+    }
+    if (s.name && a > 1.2) { ctx.globalAlpha = 0.8 * Math.min(1, (a - 1.2) / 0.5) * Math.min(1, Math.max(0, (ends + 0.6 - a) / 0.6)); ctx.fillStyle = css(night ? [214, 224, 248] : [50, 60, 90]); ctx.font = `500 ${Math.max(13, thick * 7)}px Inter, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.fillText(s.name, s.x, Math.min(h - 8, s.y + s.r * Math.max(...s.stars.map((v) => v[1])) + thick * 15)); }
+  }
   /* Smoke by night is seen only when something lights it: each burst that
      opens after it, by how near it is. */
   function smoke(s, a, t) {
@@ -409,7 +434,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       if (a <= 0 || (spare && b.extra)) continue;
       if (b.kind === "rocket") { if (a < b.lift * 1.5) { rocket(b, a); lit++; } }
       else if (b.kind === "figure") { if (a < 1.4) { figure(b, a); lit++; } }
-      else if (a < b.life) { if (b.kind === "sign") sign(b, a); else if (b.kind === "spray") spray(b, a); else if (b.kind === "smoke") smoke(b, a, t); else burst(b, a); lit++; }
+      else if (a < b.life) { if (b.kind === "sign") sign(b, a); else if (b.kind === "spray") spray(b, a); else if (b.kind === "smoke") smoke(b, a, t); else if (b.kind === "stars") stars(b, a); else burst(b, a); lit++; }
     }
     ctx.globalAlpha = 1;
     /* The words' own clearing in the sky. */
@@ -456,5 +481,8 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     if (veil) { ctx.globalCompositeOperation = "destination-out"; ctx.drawImage(veil.c, veil.x, veil.y, veil.w, veil.h); }
   }
 
-  return { resize, load, add, draw, still, wipe, clear, ease(n) { if (n <= spare || n > 3) return; spare = n; resize(w, h); }, get spare() { return spare; }, get lasts() { return lasts; }, night, colors };
+  /* Ends a constellation at an age: the stars go from there. */
+  function forget(e, age) { for (const b of parts) if (b.kind === "stars" && b.stars === e.stars && b.x === e.x) b.life = Math.min(b.life, age); }
+
+  return { resize, load, add, forget, draw, still, wipe, clear, ease(n) { if (n <= spare || n > 3) return; spare = n; resize(w, h); }, get spare() { return spare; }, get lasts() { return lasts; }, night, colors };
 }

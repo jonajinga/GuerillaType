@@ -21,6 +21,7 @@
    Pure: no page, no canvas. */
 
 import { going, drop } from "../fx/shell-sky.js";
+import { FIGURES } from "./fireworks-stars.js";
 
 const TAU = Math.PI * 2;
 /* Places in the stage's colors. */
@@ -74,6 +75,22 @@ const whole = (k, a, b) => Math.floor(some(k, a, b + 0.999));
 const sign = (k, dots, o = {}) => [shell(k, { dots, loose: 0, holds: true, fall: 0.03, tail: 0.1, life: 1.9, glitter: 0.8, voices: ["bell"], ...o })];
 /* Where the sparks of a burst are when it is `a` seconds old. */
 const spots = (k, dots, r, a, fall) => dots.map(([x, y]) => [k.x + x * r * going(a) + (k.wind || 0) * a, k.y + y * r * going(a) + drop(a) * fall * k.u * 0.62]);
+
+/* Our own constellations, by hand: the brightest stars where the eye should
+   go first. */
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const OURS = [
+  { id: "gorilla", name: "The Gorilla", stars: [[0, -1, 1.2], [-0.52, -0.84, 2.4], [0.52, -0.84, 2.4], [-0.8, -0.34, 2], [0.8, -0.34, 2], [-0.98, 0, 3], [0.98, 0, 3], [-0.7, 0.4, 2.6], [0.7, 0.4, 2.6], [-0.4, 0.84, 2.4], [0.4, 0.84, 2.4], [-0.44, -0.3, 2.8], [0, -0.16, 2.8], [0.44, -0.3, 2.8], [-0.25, -0.02, 0.6, 1], [0.25, -0.02, 0.6, 1], [-0.12, 0.32, 3.4], [0.12, 0.32, 3.4], [0, 0.6, 3]], links: [[0, 1], [1, 3], [3, 5], [5, 7], [7, 9], [9, 10], [10, 8], [8, 6], [6, 4], [4, 2], [2, 0], [11, 12], [12, 13], [16, 17], [16, 18], [17, 18]] },
+  { id: "keycap", name: "The Key", stars: [[-0.7, -0.76, 1.4], [0.7, -0.76, 1.4], [0.94, 0.72, 1.8], [-0.94, 0.72, 1.8], [-0.52, -0.56, 3], [0.52, -0.56, 3], [0.6, 0.38, 3], [-0.6, 0.38, 3], [0.2, -0.3, 2.4], [-0.2, -0.24, 2.4], [-0.22, 0.16, 2.4], [0.2, 0.18, 2.4], [0.2, -0.04, 1, 1], [0, -0.04, 2.6]], links: [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13]] },
+  { id: "beret", name: "The Beret", stars: [[-0.96, 0.18, 1.8], [-0.7, -0.36, 2.2], [-0.1, -0.62, 1.6], [0.56, -0.5, 2.2], [0.98, -0.02, 1.4], [0.7, 0.3, 2.4], [0.1, 0.44, 2.6], [-0.5, 0.44, 2.4], [-0.02, -0.86, 2.8], [-0.46, 0.06, 0.8, 1]], links: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 0], [2, 8]] },
+  { id: "typewriter", name: "The Typewriter", stars: [[-0.94, 0.72, 1.6], [0.94, 0.72, 1.6], [0.76, 0.06, 2], [-0.76, 0.06, 2], [-0.92, -0.18, 2.2], [0.92, -0.18, 2.2], [-0.52, -0.2, 2.6], [0.52, -0.2, 2.6], [-0.46, -0.92, 2], [0.46, -0.92, 2], [-0.5, 0.34, 3], [-0.17, 0.34, 1.2, 1], [0.17, 0.34, 3], [0.5, 0.34, 3], [-0.34, 0.56, 3], [0.34, 0.56, 3]], links: [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [6, 8], [8, 9], [9, 7], [4, 3], [5, 2], [10, 11], [11, 12], [12, 13], [14, 15]] },
+].map((f) => ({ ...f, ours: true }));
+export const FIGURE = Object.freeze(Object.fromEntries([...FIGURES, ...OURS].map((f) => [f.id, f])));
+/* The figures of a month's evening sky: those that stand highest that month
+   or one to either side. */
+export const inMonth = (m) => FIGURES.filter((f) => Math.min((f.month - m + 12) % 12, (m - f.month + 12) % 12) <= 1);
+/* A figure with as many stars as a word has letters, or null. */
+export const figureOf = (n, rand) => { const all = [...FIGURES, ...OURS].filter((f) => f.stars.length === n); return all.length ? all[Math.floor(rand() * all.length)] : null; };
 
 /* The catalog. `group` is its shelf in the book. `pitch` tunes its boom, and
    `voices` are the sounds it has beside the crack and the boom. */
@@ -144,16 +161,32 @@ export const SHELLS = Object.freeze([
   S("comet-moon", "Comet and moon", "endless", "One passes the other", (k) => [...sign(k, line([...arc(0, 0, 0.5, 0.5, 0.14, 0.86, 22), ...arc(0.2, 0, 0.38, 0.4, 0.82, 0.18, 18)], 0.11), { c1: C.WHITE, life: 2.4, pitch: 0.7, voices: ["shimmer"] }), spray(k, opens(k) + 0.25, 60, (i) => { const p = i / 60; return [k.x - k.r * 1.25 + p * k.r * 2.5, k.y + k.r * 0.5 - Math.sin(p * 2.2) * k.r * 1.05, some(k, -14, -2), some(k, -6, 10), p * 0.9, 0.9, i % 5 ? C.BLUE : C.WHITE]; }, { fall: 0.05, tail: 0.08 })]),
   S("milky-way", "Milky way", "endless", "Two slow arms of dust", (k) => [shell(k, { dots: round(2, (a) => Array.from({ length: 70 }, (_, i) => { const p = (i + 1) / 70, b = a + p * 3.4; return [Math.cos(b) * p * 1.25 + some(k, -0.09, 0.09), Math.sin(b) * p * 0.62 + some(k, -0.07, 0.07), k.rand() < 0.3 ? 1 : 0]; })), c1: C.VIOLET, c2: C.WHITE, loose: 0, tail: 0.02, fall: 0.015, swirl: 0.12, glitter: 0.25, life: 3.2, loud: 0.4, pitch: 0.6, voices: ["shimmer"] })]),
   /* ---- from the ground ---- */
-  S("comet", "Comet", "ground", "One bright head with a long tail", (k) => { const up = k.lift * 1.5, at = (p) => [k.from + (k.x - k.from) * p, k.h + (k.y - k.r * 0.4 - k.h) * (1 - (1 - p) ** 1.9)]; return [spray(k, k.t, 190, (i) => { const p = i / 190, [x, y] = at(p); return [x + some(k, -3, 3), y, some(k, -16, 16), some(k, 6, 46), p * up, 0.5 + p * 0.9, i % 3 ? k.c1 : C.GOLD]; }, { fall: 0.12, tail: 0.12, voices: ["rush"], loud: 0.45 }), spray(k, k.t + up, 16, (i) => { const [x, y] = at(1), a = (i / 16) * TAU; return [x, y, Math.cos(a) * k.r * 0.24, Math.sin(a) * k.r * 0.24, 0, 0.7, C.WHITE]; }, { fall: 0.1, voices: ["pop"], loud: 0.5 })]; }),
-  S("candles", "Roman candles", "ground", "Stars thrown one after another", (k) => [spray(k, k.t, 9 * 9, (i) => { const n = 9, s = i % n, q = Math.floor(i / n), a = -TAU / 4 + (s / (n - 1) - 0.5) * 0.9, v = k.h * 0.72 * (1 - q * 0.012); return [k.x + (k.rand() - 0.5) * 2, k.h, Math.cos(a) * v, Math.sin(a) * v, s * 0.17 + q * 0.012, 1.25, q < 2 ? C.WHITE : [k.c1, k.c2, k.c3][s % 3]]; }, { fall: 0.42, tail: 0.05, pops: Array.from({ length: 9 }, (_, i) => i * 0.17), voices: ["thumps"], loud: 0.5 })]),
-  S("mine", "Mine", "ground", "A fan of sparks, all at once", (k) => [{ kind: "mine", t: k.t, x: k.x, r: k.u * 0.62, c1: k.c1, c2: k.c2, voices: ["thump"], loud: 0.7 }, spray(k, k.t, 60, () => { const a = -TAU / 4 + some(k, -0.4, 0.4), v = k.h * some(k, 0.3, 0.7); return [k.x, k.h, Math.cos(a) * v, Math.sin(a) * v, 0, some(k, 0.8, 1.5), k.rand() < 0.4 ? k.c2 : k.c1]; }, { fall: 0.4, tail: 0.12 })]),
-  S("fountain", "Fountain", "ground", "Pours upward for two seconds", (k) => [spray(k, k.t, 240, (i) => { const p = i / 240, a = -TAU / 4 + (k.rand() + k.rand() - 1) * 0.3, v = k.h * (0.62 + 0.4 * Math.sin(p * Math.PI)) * some(k, 0.7, 1.1); return [k.x, k.h - 4, Math.cos(a) * v, Math.sin(a) * v, p * 2.1, some(k, 0.9, 1.5), k.rand() < 0.25 ? k.c1 : k.rand() < 0.3 ? C.WHITE : C.GOLD]; }, { fall: 0.62, tail: 0.1, lasts: 2.6, voices: ["roar"], loud: 0.4 })]),
-  S("wheel", "Fire wheel", "ground", "Spins on a post and throws its sparks", (k) => { const y = k.h * 0.72, rr = k.u * 0.07; return [spray(k, k.t, 300, (i) => { const p = i / 300, a = p * TAU * 5 + (i % 4) * (TAU / 4), v = k.u * some(k, 0.16, 0.3); return [k.x + Math.cos(a) * rr, y + Math.sin(a) * rr, Math.cos(a + 1.35) * v, Math.sin(a + 1.35) * v, p * 2.2, some(k, 0.35, 0.65), i % 4 === 0 ? k.c1 : i % 9 ? C.GOLD : C.WHITE]; }, { fall: 0.24, tail: 0.1, lasts: 2.3, voices: ["whirr", "roar"], loud: 0.35 })]; }),
+  S("comet", "Comet", "ground", "One bright head with a long tail", (k) => { const up = k.lift * 1.5, at = (p) => [k.from + (k.x - k.from) * p, k.foot + (k.y - k.r * 0.4 - k.foot) * (1 - (1 - p) ** 1.9)]; return [spray(k, k.t, 190, (i) => { const p = i / 190, [x, y] = at(p); return [x + some(k, -3, 3), y, some(k, -16, 16), some(k, 6, 46), p * up, 0.5 + p * 0.9, i % 3 ? k.c1 : C.GOLD]; }, { fall: 0.12, tail: 0.12, voices: ["rush"], loud: 0.45 }), spray(k, k.t + up, 16, (i) => { const [x, y] = at(1), a = (i / 16) * TAU; return [x, y, Math.cos(a) * k.r * 0.24, Math.sin(a) * k.r * 0.24, 0, 0.7, C.WHITE]; }, { fall: 0.1, voices: ["pop"], loud: 0.5 })]; }),
+  S("candles", "Roman candles", "ground", "Stars thrown one after another", (k) => [spray(k, k.t, 9 * 9, (i) => { const n = 9, s = i % n, q = Math.floor(i / n), a = -TAU / 4 + (s / (n - 1) - 0.5) * 0.9, v = k.h * 0.72 * (1 - q * 0.012); return [k.x + (k.rand() - 0.5) * 2, k.foot, Math.cos(a) * v, Math.sin(a) * v, s * 0.17 + q * 0.012, 1.25, q < 2 ? C.WHITE : [k.c1, k.c2, k.c3][s % 3]]; }, { fall: 0.42, tail: 0.05, pops: Array.from({ length: 9 }, (_, i) => i * 0.17), voices: ["thumps"], loud: 0.5 })]),
+  S("mine", "Mine", "ground", "A fan of sparks, all at once", (k) => [{ kind: "mine", t: k.t, x: k.x, r: k.u * 0.62, c1: k.c1, c2: k.c2, voices: ["thump"], loud: 0.7 }, spray(k, k.t, 60, () => { const a = -TAU / 4 + some(k, -0.4, 0.4), v = k.h * some(k, 0.3, 0.7); return [k.x, k.foot, Math.cos(a) * v, Math.sin(a) * v, 0, some(k, 0.8, 1.5), k.rand() < 0.4 ? k.c2 : k.c1]; }, { fall: 0.4, tail: 0.12 })]),
+  S("fountain", "Fountain", "ground", "Pours upward for two seconds", (k) => [spray(k, k.t, 240, (i) => { const p = i / 240, a = -TAU / 4 + (k.rand() + k.rand() - 1) * 0.3, v = k.h * (0.62 + 0.4 * Math.sin(p * Math.PI)) * some(k, 0.7, 1.1); return [k.x, k.foot - 4, Math.cos(a) * v, Math.sin(a) * v, p * 2.1, some(k, 0.9, 1.5), k.rand() < 0.25 ? k.c1 : k.rand() < 0.3 ? C.WHITE : C.GOLD]; }, { fall: 0.62, tail: 0.1, lasts: 2.6, voices: ["roar"], loud: 0.4 })]),
+  S("wheel", "Fire wheel", "ground", "Spins on a post and throws its sparks", (k) => { const y = k.foot - k.u * 0.16, rr = k.u * 0.07; return [spray(k, k.t, 300, (i) => { const p = i / 300, a = p * TAU * 5 + (i % 4) * (TAU / 4), v = k.u * some(k, 0.16, 0.3); return [k.x + Math.cos(a) * rr, y + Math.sin(a) * rr, Math.cos(a + 1.35) * v, Math.sin(a + 1.35) * v, p * 2.2, some(k, 0.35, 0.65), i % 4 === 0 ? k.c1 : i % 9 ? C.GOLD : C.WHITE]; }, { fall: 0.24, tail: 0.1, lasts: 2.3, voices: ["whirr", "roar"], loud: 0.35 })]; }),
   S("waterfall", "Waterfall", "ground", "A curtain of silver let down across the sky", (k) => { const wide = Math.min(k.w * 0.8, k.u * 1.5), y = k.h * 0.3; return [spray(k, k.t, 420, (i) => [k.w / 2 + (k.rand() - 0.5) * wide, y + some(k, -3, 3), some(k, -6, 6), some(k, 6, 40), k.rand() * 2.4, some(k, 1.0, 1.9), k.rand() < 0.2 ? C.WHITE : k.rand() < 0.2 ? k.c1 : C.SILVER], { fall: 0.44, tail: 0.16, lasts: 3.2, voices: ["roar"], loud: 0.45 })]; }),
+  S("fans", "Fans", "ground", "Five fans along the front, from the middle out", (k) => [spray(k, k.t, 5 * 26, (i) => { const j = i % 5, q = Math.floor(i / 5), a = -TAU / 4 + (q / 25 - 0.5) * 1.1, v = k.u * 0.5 * some(k, 0.9, 1.05); return [k.w * (0.14 + 0.18 * j), k.foot, Math.cos(a) * v, Math.sin(a) * v, Math.abs(j - 2) * 0.28, 1.15, [k.c1, k.c2, C.GOLD][Math.abs(j - 2)]]; }, { fall: 0.34, tail: 0.2, pops: [0, 0.28, 0.28, 0.56, 0.56], voices: ["thumps"], loud: 0.6, lasts: 1.4, wide: true })]),
+  S("chase", "Chase", "ground", "Runs along the front from one end to the other", (k) => { const n = 13, d = k.rand() < 0.5 ? 1 : -1; return [spray(k, k.t, n * 9, (i) => { const j = i % n, q = Math.floor(i / n), a = -TAU / 4 + d * 0.32, v = k.u * 0.62 * (1 - q * 0.03), x = (j + 0.5) / n; return [k.w * (d > 0 ? x : 1 - x), k.foot, Math.cos(a) * v, Math.sin(a) * v, j * 0.11 + q * 0.013, 1.1, q < 2 ? C.WHITE : j % 2 ? k.c1 : k.c2]; }, { fall: 0.4, tail: 0.08, pops: Array.from({ length: n }, (_, i) => i * 0.11), voices: ["thumps"], loud: 0.45, lasts: 1.9, wide: true })]; }),
+  S("crossing", "Crossed swords", "ground", "Two rows that cross over the crowd", (k) => [spray(k, k.t, 12 * 10, (i) => { const j = i % 12, q = Math.floor(i / 12), s = j % 2 ? 1 : -1, a = -TAU / 4 + s * 0.52, v = k.u * 0.72 * (1 - q * 0.02); return [k.w / 2 - s * k.w * (0.1 + 0.066 * j), k.foot, Math.cos(a) * v, Math.sin(a) * v, Math.floor(j / 2) * 0.16 + q * 0.012, 1.3, q < 2 ? C.WHITE : s > 0 ? k.c1 : k.c2]; }, { fall: 0.36, tail: 0.1, pops: Array.from({ length: 6 }, (_, i) => i * 0.16), voices: ["thumps"], loud: 0.5, lasts: 1.9, wide: true })]),
+  S("row", "Row of fountains", "ground", "Nine together, the tallest in the middle", (k) => [spray(k, k.t, 9 * 44, (i) => { const j = i % 9, p = Math.floor(i / 9) / 44, tall = 1 - Math.abs(j - 4) * 0.13, a = -TAU / 4 + (k.rand() + k.rand() - 1) * 0.2, v = k.u * 0.5 * tall * (0.6 + 0.5 * Math.sin(p * Math.PI)) * some(k, 0.75, 1.05); return [k.w * (0.1 + 0.1 * j), k.foot, Math.cos(a) * v, Math.sin(a) * v, Math.abs(j - 4) * 0.12 + p * 2.3, some(k, 0.7, 1.05), k.rand() < 0.3 ? C.WHITE : j % 2 ? k.c1 : C.GOLD]; }, { fall: 0.6, tail: 0.1, lasts: 3, voices: ["roar"], loud: 0.5, wide: true })]),
+  S("whirls", "Whirls", "ground", "Five that spin and skate along the ground", (k) => [spray(k, k.t, 5 * 64, (i) => { const j = i % 5, q = Math.floor(i / 5) / 64, d = j % 2 ? 1 : -1, x = k.w * (0.16 + 0.17 * j) + d * k.u * 0.26 * q + Math.sin(q * 9 + j) * k.u * 0.03, a = d * q * TAU * 7 + j, v = k.u * 0.1; return [x, k.foot + k.u * 0.012 * Math.sin(q * 6 + j), Math.cos(a) * v, Math.sin(a) * v * 0.5 - v * 0.25, j * 0.16 + q * 1.8, 0.45, i % 3 ? [k.c1, k.c2, k.c3, k.c1, k.c2][j] : C.WHITE]; }, { fall: 0.12, tail: 0.07, lasts: 2.6, voices: ["whirls"], loud: 0.6, wide: true })]),
+  S("wall", "Wall of fire", "ground", "The whole front at once", (k) => [spray(k, k.t, 520, (i) => { const p = i / 520, a = -TAU / 4 + some(k, -0.12, 0.12), v = k.u * some(k, 0.2, 0.42) * (0.5 + Math.sin(p * Math.PI) * 0.6); return [k.w * k.rand(), k.foot + 3, Math.cos(a) * v, Math.sin(a) * v, p * 2.2, some(k, 0.45, 0.85), k.rand() < 0.45 ? C.RED : k.rand() < 0.5 ? C.ORANGE : C.GOLD]; }, { fall: 0.02, tail: 0.13, lasts: 2.7, voices: ["roar"], loud: 0.6, wide: true })]),
+  S("set-piece", "Set piece", "ground", "Your word on a frame, lit a letter at a time", (k) => { const word = String(k.word || "bravo").replace(/[^A-Za-z]/g, "").slice(0, 12) || "bravo", n = word.length, each = Math.min(k.u * 0.17, (k.w * 0.86) / n), y = k.foot - k.u * 0.2 - each * 0.4, x0 = k.w / 2 - (n * each) / 2; const dots = [...word].flatMap((ch, i) => letterDots(ch, 1, 0.15).map(([x, yy]) => [x0 + each * (i + 0.5) + x * each * 0.5, y + yy * each * 0.5, i])); const reps = 11; return [spray(k, k.t, dots.length * reps, (i) => { const [x, yy, l] = dots[i % dots.length], q = Math.floor(i / dots.length); return [x, yy, some(k, -2, 2), some(k, -1, 3), 0.2 + l * 0.12 + q * 0.3 + k.rand() * 0.06, 0.62, q === 10 ? C.WHITE : l % 2 ? k.c1 : C.GOLD]; }, { fall: 0.012, tail: 0.02, lasts: 4, pops: [...word].map((_, i) => 0.2 + i * 0.12), voices: ["lances"], loud: 0.6, wide: true }), spray(k, k.t, 90, () => { const [x, yy, l] = dots[Math.floor(k.rand() * dots.length)]; return [x, yy, some(k, -12, 12), some(k, 0, 12), 0.4 + l * 0.12 + k.rand() * 2.4, some(k, 0.4, 0.9), C.GOLD]; }, { fall: 0.4, tail: 0.1 })]; }),
+  /* Each on something that stands in its place: at(x, up) turns the place's
+     own units into the stage's (games/scenery/places.js). */
+  S("bandstand", "Round the bandstand", "town", "The bandstand wears a ring of fountains", (k) => [spray(k, k.t, 360, (i) => { const j = i % 9, p = Math.floor(i / 9) / 40, [x, y] = k.at(-30 + (j - 4) * 14, 128 + (4 - Math.abs(j - 4)) * 4), a = -TAU / 4 + (j - 4) * 0.14 + some(k, -0.08, 0.08), v = k.u * 0.26 * some(k, 0.75, 1.05) * (0.7 + 0.4 * Math.sin(p * Math.PI)); return [x, y, Math.cos(a) * v, Math.sin(a) * v, p * 2.4, some(k, 0.6, 0.95), k.rand() < 0.3 ? C.WHITE : j % 2 ? k.c1 : C.GOLD]; }, { fall: 0.5, tail: 0.1, lasts: 3, voices: ["roar", "chime"], loud: 0.45, foot: true })]),
+  S("pier-fall", "Off the pier", "harbor", "Silver runs from the pier into the water", (k) => [spray(k, k.t, 420, () => { const [x, y] = k.at(112 + k.rand() * 206, 132); return [x, y, some(k, -5, 5), some(k, 4, 26), k.rand() * 2.4, some(k, 0.42, 0.62), k.rand() < 0.25 ? k.c1 : k.rand() < 0.3 ? C.WHITE : C.SILVER]; }, { fall: 0.42, tail: 0.13, lasts: 3, voices: ["roar"], loud: 0.4, foot: true })]),
+  S("skaters", "Skaters", "harbor", "They float, and skate about on the water", (k) => [spray(k, k.t, 6 * 60, (i) => { const j = i % 6, q = Math.floor(i / 6) / 60, a0 = j * 1.05 + q * (j % 2 ? 5 : -5), [x, y] = k.at(-150 + j * 62 + Math.cos(a0) * 30, 88 + (j % 3) * 9 + Math.sin(a0) * 7), a = q * TAU * 6 + j, v = k.u * 0.085; return [x, y, Math.cos(a) * v, -Math.abs(Math.sin(a)) * v, j * 0.12 + q * 2.4, 0.42, i % 4 ? [k.c1, C.TEAL, k.c2][j % 3] : C.WHITE]; }, { fall: 0.2, tail: 0.07, lasts: 3, voices: ["whirls"], loud: 0.5, foot: true })]),
+  S("wheel-rim", "Rim of the wheel", "fair", "The big wheel throws fire as it turns", (k) => [spray(k, k.t, 460, (i) => { const p = i / 460, a = (i % 12) * (TAU / 12) + p * 2.2, [x, y] = k.at(128 + Math.cos(a) * 104, 222 - Math.sin(a) * 104), v = k.u * some(k, 0.1, 0.2); return [x, y, Math.cos(a + 1.1) * v, Math.sin(a + 1.1) * v, p * 2.7, some(k, 0.4, 0.75), i % 12 % 3 ? k.c1 : i % 5 ? C.GOLD : C.WHITE]; }, { fall: 0.24, tail: 0.1, lasts: 3.2, voices: ["whirr", "roar"], loud: 0.4, foot: true })]),
+  S("viaduct-fall", "From the viaduct", "endless", "The whole bridge pours", (k) => { const half = k.w / 2 / k.at.scale; return [spray(k, k.t, 520, () => { const [x, y] = k.at((k.rand() - 0.5) * 2 * half, 198); return [x, y, some(k, -4, 4), some(k, 4, 22), k.rand() * 2.6, some(k, 0.5, 0.78), k.rand() < 0.22 ? k.c1 : k.rand() < 0.3 ? C.WHITE : C.SILVER]; }, { fall: 0.34, tail: 0.14, lasts: 3.3, voices: ["roar"], loud: 0.45, foot: true })]; }),
+  /* ---- constellations ---- */
+  ...[...FIGURES, ...OURS].map((f) => S(`sky-${f.id}`, f.name, "stars", f.ours ? "One of our own, drawn as the old ones are" : `${f.stars.length} stars, highest in ${MONTHS[f.month - 1]}${f.south ? ", from the south" : ""}`, (k) => ((r) => [{ kind: "constellation", t: k.t, lift: k.lift, from: k.from, x: Math.max(r + 14, Math.min(k.w - r - 14, k.x)), y: Math.max(r + 18, Math.min(k.y, k.h * 0.34)), r, life: 5.6, stars: f.stars, links: f.links, name: k.named ? f.name : "" }])(Math.min(k.r * 1.25, k.w * 0.42, k.h * 0.27)))),
 ]);
 export const SHELL = Object.freeze(Object.fromEntries(SHELLS.map((s) => [s.id, s])));
 
-export const GROUPS = Object.freeze([["round", "Round"], ["rings", "Rings"], ["falling", "Falling"], ["trees", "Trees"], ["turning", "Turning"], ["breaking", "Breaking"], ["sparkling", "Sparkling"], ["pictures", "Pictures"], ["town", "Town square's own"], ["harbor", "Harbor's own"], ["fair", "Hill fair's own"], ["endless", "Endless's own"], ["ground", "From the ground"]]);
+export const GROUPS = Object.freeze([["round", "Round"], ["rings", "Rings"], ["falling", "Falling"], ["trees", "Trees"], ["turning", "Turning"], ["breaking", "Breaking"], ["sparkling", "Sparkling"], ["pictures", "Pictures"], ["town", "Town square's own"], ["harbor", "Harbor's own"], ["fair", "Hill fair's own"], ["endless", "Endless's own"], ["ground", "From the ground"], ["stars", "Constellations"]]);
 
 /* Color sets that sit well together: first, second, and the one it turns to. */
 export const SETS = Object.freeze([
@@ -161,12 +194,15 @@ export const SETS = Object.freeze([
   [1, 3, 5], [0, 5, 8], [7, 6, 0], [8, 7, 4], [4, 2, 7], [6, 3, 9], [5, 2, 7], [1, 7, 0], [3, 8, 0], [2, 1, 4], [9, 8, 5], [0, 7, 2],
 ]);
 
+/* Pieces that burn on the ground, so in front of the houses. */
+export const LOW = new Set([...SHELLS.filter((v) => v.group === "ground" && v.id !== "waterfall").map((v) => v.id), "bandstand", "pier-fall", "skaters", "wheel-rim", "viaduct-fall"]);
+
 /* One shell, thrown: its events, each as chance has it. `o` fixes what the
    caller has decided. */
-export function throwShell(id, { t = 0, x, y, w, h, u, rand, colors = SETS[Math.floor(rand() * SETS.length)], size = 1, letter = "g", wind = 0, lift = 0, from = null }) {
+export function throwShell(id, { t = 0, x, y, w, h, u, rand, colors = SETS[Math.floor(rand() * SETS.length)], size = 1, letter = "g", word = "", named = false, wind = 0, lift = 0, from = null, foot = h, at = null }) {
   const up = lift || 0.62 + rand() * 0.22, [c1, c2, c3] = colors;
-  const k = { t, lift: up, x, y, w, h, u, rand, c1, c2, c3, letter, wind, from: from ?? x + (rand() - 0.5) * u * 0.24, r: u * 0.27 * size * (0.9 + rand() * 0.22) };
-  return (SHELL[id] || SHELL.peony).make(k).map((e) => ({ ...e, shell: id }));
+  const k = { t, lift: up, x, y, w, h, u, rand, c1, c2, c3, letter, word, named, wind, foot, at: at || Object.assign((a, b) => [w / 2 + a * (h / 720), h - b * (h / 720)], { scale: h / 720 }), from: from ?? x + (rand() - 0.5) * u * 0.24, r: u * 0.27 * size * (0.9 + rand() * 0.22) };
+  return (SHELL[id] || SHELL.peony).make(k).map((e) => ({ ...e, shell: id, low: LOW.has(id) }));
 }
 
 /* The lights: a burst may light the air only when none has for GLOW_GAP
@@ -180,59 +216,65 @@ export function lights(events, last = -9) {
   return last;
 }
 
-/* ── which shell a word sends up ──
-   So a player learns to compose. Length sets the shelf, from a comet for a
-   word of one or two letters to a shell of shells for ten and more. Then:
+/* ── what a word sends up ──
+   So a player learns to compose, and the sky and the ground answer
+   different things:
 
+     short   a word of one to three letters is answered from the ground
+     long    from four letters on, from the sky: a peony for four, a shell of
+             shells for ten and more
+     stars   the first long word of a line lights a constellation as it is
+             typed, a letter to a star (figureOf), when one has as many
+             stars as the word has letters
      fast    a word typed well over the pace sends one that turns
-     chain   the sixth clean word in a row, when every fuse is lit, sends
-             the place's own; every other third one a picture
-     capital the first word of a sentence sends its letter
+     chain   the sixth clean word in a row, when every fuse is lit, sends the
+             place's own; every other third one a picture
      rare    a word with j, q, x or z in it sends that key
-     period  the end of a sentence is answered from the ground, by how many
-             of its words were clean
+     line    a line finished is a set piece: with every word clean, its
+             longest word in fire on a frame; else a piece by how many were
 
-   Among the shells a word may send, one the player has not seen comes
-   first, so the book fills by playing. */
+   Among those a word may send, one the player has not seen comes first, so
+   the book fills by playing. */
 const BY_LENGTH = [
-  ["comet", "hoop", "spider"], ["peony", "hoop", "dahlia"], ["chrysanthemum", "crown", "two-hoops", "eye"], ["harlequin", "palm", "ripple", "popcorn"],
-  ["turncoat", "umbrella", "saturn", "crossette"], ["willow", "glitter", "two-breaks", "anemone"], ["silver-willow", "horsetail", "three-breaks", "grove"],
-  ["golden-rain", "brocade", "lighthouse", "fern"], ["blossoms", "shells", "embers", "stardust"],
+  ["comet", "mine", "candles"], ["mine", "candles", "fans"], ["candles", "whirls", "fountain", "crossing"],
+  ["peony", "hoop", "dahlia", "chrysanthemum"], ["harlequin", "palm", "crown", "two-hoops", "eye"], ["turncoat", "umbrella", "saturn", "crossette", "popcorn"], ["willow", "glitter", "two-breaks", "anemone", "ripple"],
+  ["silver-willow", "horsetail", "three-breaks", "grove", "spider"], ["golden-rain", "brocade", "lighthouse", "fern"], ["blossoms", "shells", "embers", "stardust"],
 ];
 const TURNING = ["pinwheel", "whirlpool", "swarm", "whistlers"], PICTURES = ["star", "heart", "moon", "flower", "butterfly", "banana"];
-export const OWN = Object.freeze({ square: ["clock", "lantern", "bell"], harbor: ["sailboat", "anchor", "fish"], fair: ["big-wheel", "balloon", "candy"], endless: ["comet-moon", "milky-way"] });
-const GROUND = ["mine", "candles", "fountain", "wheel", "waterfall"];
-export function shellFor(word, { fast = false, chain = 0, first = false, place = "square", seen = new Set(), rand }) {
+export const OWN = Object.freeze({ square: ["clock", "bandstand", "lantern", "bell"], harbor: ["skaters", "sailboat", "pier-fall", "anchor", "fish"], fair: ["wheel-rim", "big-wheel", "balloon", "candy"], endless: ["viaduct-fall", "comet-moon", "milky-way"] });
+const LINE = ["mine", "fans", "chase", "row", "wall"];
+export function shellFor(word, { fast = false, chain = 0, place = "square", seen = new Set(), rand }) {
   const pick = (ids) => { const fresh = ids.filter((i) => !seen.has(i)), from = fresh.length ? fresh : ids; return from[Math.floor(rand() * from.length)]; };
-  const plain = String(word).toLowerCase().replace(/[^a-z]/g, "");
+  const plain = String(word).toLowerCase().replace(/[^a-z]/g, ""), n = plain.length;
   if (chain && chain % 6 === 0) return { id: pick(OWN[place] || OWN.square), why: "six clean words in a row" };
   if (chain && chain % 6 === 3) return { id: pick(PICTURES), why: "three clean words in a row" };
   const rare = /[jqxz]/.exec(plain);
   if (rare) return { id: "keycap", letter: rare[0], why: `a word with ${rare[0].toUpperCase()} in it` };
-  if (first && plain) return { id: "letter", letter: plain[0], why: "the first word of a sentence" };
-  if (fast) return { id: pick(TURNING), why: "a fast word" };
-  return { id: pick(BY_LENGTH[Math.max(0, Math.min(8, plain.length - 2))]), why: plain.length > 9 ? "ten letters or more" : plain.length < 3 ? "one or two letters" : `${plain.length} letters` };
+  if (fast && n > 3) return { id: pick(TURNING), why: "a fast word" };
+  return { id: pick(BY_LENGTH[Math.max(0, Math.min(9, n - 1))]), why: n < 4 ? "a short word, so the ground answers" : n > 9 ? "ten letters or more" : `${n} letters` };
 }
-export const groundFor = (share) => GROUND[Math.max(0, Math.min(4, Math.floor(share * 4.99)))];
+/* A line's end: how many of its words were clean, as a share. */
+export const lineFor = (share) => (share >= 1 ? "set-piece" : LINE[Math.max(0, Math.min(4, Math.floor(share * 4.99)))]);
 
 /* ── the finale ──
    Made from the show that was typed, so no two are alike. `typed` is what
    went up, in order: [{ id, word, colors }].
 
-     1  the ground opens, from the edges in
+     1  the ground opens, from the edges in, and the place's own piece burns
      2  the show again in small, faster and faster, left and right by turns
      3  the longest clean word, written across the sky a letter at a time
-     4  everything: the ground, three great willows of gold, one over all
+     4  everything: the ground, a wall of fire, three great willows of gold, one over all
      5  stardust, and quiet
 
    Gives back the events and how long it lasts. */
-export function finale(typed, { w, h, u, rand, t = 0 }) {
+export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, place = "square" }) {
   const out = [], word = typed.map((v) => String(v.word || "").replace(/[^A-Za-z]/g, "")).filter((v) => v.length <= 9).sort((a, b) => b.length - a.length)[0] || "";
-  const send = (id, at, x, y, o = {}) => out.push(...throwShell(id, { t: Math.max(0, at), x: x * w, y: y * h, w, h, u, rand, ...o }));
+  const send = (id, at, x, y, o = {}) => out.push(...throwShell(id, { t: Math.max(0, at), x: x * w, y: y * h, w, h, u, rand, foot, at: put, ...o }));
   let at = t;
   for (const [i, x] of [0.08, 0.92, 0.24, 0.76].entries()) send("mine", at + i * 0.16, x, 1, { colors: SETS[(i * 5) % SETS.length] });
-  at += 0.5;
-  const again = typed.filter((v) => SHELL[v.id] && SHELL[v.id].group !== "ground").slice(-12);
+  send((OWN[place] || OWN.square).find((i) => LOW.has(i)), at + 0.3, 0.5, 1);
+  at += 0.9;
+  const again = typed.filter((v) => SHELL[v.id] && !LOW.has(v.id) && SHELL[v.id].group !== "stars").slice(-12);
   for (const [i, v] of again.entries()) {
     const side = i % 2 ? 1 : -1;
     send(v.id, at, 0.5 + side * (0.16 + 0.24 * rand()), 0.2 + 0.26 * rand(), { colors: v.colors, size: 0.72, letter: v.letter || "g", lift: 0.6 });
@@ -247,7 +289,7 @@ export function finale(typed, { w, h, u, rand, t = 0 }) {
   for (const [i, x] of [0.06, 0.94, 0.2, 0.8, 0.35, 0.65].entries()) send(i % 3 === 2 ? "candles" : "mine", at + i * 0.09, x, 1, { colors: SETS[(i * 7 + 3) % SETS.length] });
   send("silver-willow", at + 0.2, 0.24, 0.32, { size: 1.25, lift: 0.7 }); send("silver-willow", at + 0.36, 0.76, 0.32, { size: 1.25, lift: 0.7 });
   for (let i = 0; i < 7; i++) send(["chrysanthemum", "eye", "two-hoops", "peony"][i % 4], at + 0.7 + i * 0.16, 0.12 + 0.76 * rand(), 0.14 + 0.3 * rand(), { size: 0.7, lift: 0.55 });
-  send("brocade", at + 1.35, 0.5, 0.3, { size: 1.9, lift: 0.85 });
+  send("wall", at + 0.7, 0.5, 1); send("brocade", at + 1.35, 0.5, 0.3, { size: 1.9, lift: 0.85 });
   send("popcorn", at + 2.0, 0.5, 0.32, { size: 1.5, lift: 0.7, colors: [C.GOLD, C.WHITE, C.WHITE] });
   send("stardust", at + 3.6, 0.5, 0.3, { size: 1.6, lift: 0.8 });
   lights(out);
