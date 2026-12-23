@@ -508,17 +508,25 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (pathname === "/exchanges" && m === "POST") return exchanges.start(request, env, ctx);
   const exchange = match(pathname, "/exchanges/:id");
   if (exchange && m === "GET") return exchanges.get(request, env, ctx, exchange.id!);
-  for (const [what, f] of [["join", exchanges.join], ["leave", exchanges.leave], ["draw", exchanges.draw], ["give", exchanges.choose]] as const) {
-    const g = match(pathname, `/exchanges/:id/${what}`);
-    if (g && m === "POST") return f(request, env, ctx, g.id!);
-  }
+  const exJoin = match(pathname, "/exchanges/:id/join");
+  if (exJoin && m === "POST") return exchanges.join(request, env, ctx, exJoin.id!);
+  const exLeave = match(pathname, "/exchanges/:id/leave");
+  if (exLeave && m === "POST") return exchanges.leave(request, env, ctx, exLeave.id!);
+  const exDraw = match(pathname, "/exchanges/:id/draw");
+  if (exDraw && m === "POST") return exchanges.draw(request, env, ctx, exDraw.id!);
+  const exGive = match(pathname, "/exchanges/:id/give");
+  if (exGive && m === "POST") return exchanges.choose(request, env, ctx, exGive.id!);
   if (pathname === "/gifts" && m === "GET") return gifts.list(request, env, ctx);
   if (pathname === "/gifts" && m === "POST") return gifts.give(request, env, ctx);
   if (pathname === "/gifts/friends" && m === "GET") return gifts.friends(request, env, ctx);
-  for (const what of ["open", "guess", "thanks", "name"] as const) {
-    const g = match(pathname, `/gifts/:id/${what}`);
-    if (g && m === "POST") return gifts[what](request, env, ctx, g.id!);
-  }
+  const giftOpen = match(pathname, "/gifts/:id/open");
+  if (giftOpen && m === "POST") return gifts.open(request, env, ctx, giftOpen.id!);
+  const giftGuess = match(pathname, "/gifts/:id/guess");
+  if (giftGuess && m === "POST") return gifts.guess(request, env, ctx, giftGuess.id!);
+  const giftThanks = match(pathname, "/gifts/:id/thanks");
+  if (giftThanks && m === "POST") return gifts.thanks(request, env, ctx, giftThanks.id!);
+  const giftName = match(pathname, "/gifts/:id/name");
+  if (giftName && m === "POST") return gifts.name(request, env, ctx, giftName.id!);
   if (pathname === "/wishlist" && m === "GET") return wishlist.get(request, env, ctx);
   if (pathname === "/wishlist" && m === "PUT") return wishlist.put(request, env, ctx);
   if (pathname === "/wishlist/tell" && m === "POST") return wishlist.tell(request, env, ctx);

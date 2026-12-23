@@ -282,6 +282,8 @@ crumbs:
 {% include "partials/guide/key-sounds.md" %}
 {% include "partials/guide/background-sound.md" %}
 {% include "partials/guide/keyboard-layouts.md" %}
+{% include "partials/guide/change-your-layout.md" %}
+{% include "partials/guide/set-the-keys-to-your-hands.md" %}
 {% include "partials/guide/emulate-a-layout.md" %}
 {% include "partials/guide/on-screen-keyboard.md" %}
 {% include "partials/guide/physical-keyboard-on-a-phone.md" %}

@@ -1087,7 +1087,7 @@
   "day": "2027-05-04",
   "theme": "tip",
   "title": "A few plain sentences about your month",
-  "body": "Summary in words, in Settings under After a run, puts a few sentences at the top of the stats page: how your speed and accuracy this month compare with last month, and the key you miss most often.\n\nIt is off by default.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nWould you rather read your progress in words or in charts?",
+  "body": "Compare months, in Settings under After a run, shows in Stats how far your speed and accuracy moved from last month, and the key you miss most often.\n\nIt is off by default.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nWould you rather read your progress in words or in charts?",
   "link": "/settings/after-a-run/"
  },
  {
