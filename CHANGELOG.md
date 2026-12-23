@@ -2,15 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release TBA (books-gutenberg): 160 more books (2026-12-23)
+## Release TBA (books-gutenberg): 157 more books (2026-12-23)
 
 - `scripts/import-gutenberg.mjs` reads Project Gutenberg's web pages, which mark their headings, notes, and page numbers as the plain texts do not. It finds the chapters by the page's own headings, leaves out notes, captions, page numbers, contents, and publishers' lists, and hands the rest to the Standard Ebooks importer, so both kinds of book are cut and checked by the same rules. `scripts/lib/gutenberg-books.json` lists the books, with what each needed said of it, and `scripts/fetch-gutenberg.mjs` saves the pages from a mirror Gutenberg names for programs.
-- The library has 1,744 books with these. A new book is one page on the site's host and two files on the data host, and the 160 are 84 MB of text, about 30 MB as the repository packs it.
+- The library has 1,722 books on its list with these. A new book is one page on the site's host and two files on the data host, and the 157 are 82 MB of text, about 30 MB as the repository packs it.
 - The built site with its reading data passes 20,000 files, so `MAX_WHOLE` is 24,000. What a deploy sends stays under 13,000. A copy of the site on Cloudflare Pages' free plan now needs a data host of its own; `docs/your-own-copy.md` says so.
 - Every book holds every word it was given (0 missing, 0 extra), and what was left out before that is listed for each in its report, which was searched for passages that belong to the book.
 - Read in samples by second readers (coding agents, not people): 43,000 words of the first 25 books, then three passages from each of the rest. The faults they found, footnotes in the text, lost first letters, lines of title pages, lists of contents, and words in capitals, became rules for every book. The books were not read whole.
 - Left out of the batch for faults or for what they say: a treatise on color full of diagrams, a school reader printed with its words cut into syllables, a handbook of speaking whose exercises point to its own pages, and a businessman's memoir that turns on Jews.
-- The descriptions are our own, and a book page says where its text is from. A book with no cover picture has one drawn in CSS from its title and its author.
+- The descriptions are our own, and a book page says where its text is from. A book with no cover picture has one drawn in CSS from its title.
 - `sync-standard-ebooks.mjs check` asks GitHub for the list of repositories, in place of the site's feed. It is not tested yet.
 
 ## Release TBA (poems-shared): 23,896 more poems (2026-12-23)

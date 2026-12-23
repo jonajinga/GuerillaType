@@ -3054,9 +3054,9 @@
     "year": "1842",
     "pubYear": 1842,
     "genre": "travel",
-    "chapterCount": 21,
-    "paragraphCount": 1807,
-    "charCount": 576700
+    "chapterCount": 20,
+    "paragraphCount": 1800,
+    "charCount": 574988
   },
   {
     "slug": "barnaby-rudge",
@@ -8712,7 +8712,7 @@
     "genre": "philosophy",
     "chapterCount": 6,
     "paragraphCount": 1850,
-    "charCount": 690258
+    "charCount": 690254
   },
   {
     "slug": "laughter",
@@ -9669,17 +9669,6 @@
     "charCount": 163744
   },
   {
-    "slug": "the-critique-of-practical-reason",
-    "title": "The Critique of Practical Reason",
-    "author": "Immanuel Kant",
-    "year": "1788",
-    "pubYear": 1788,
-    "genre": "philosophy",
-    "chapterCount": 40,
-    "paragraphCount": 906,
-    "charCount": 342527
-  },
-  {
     "slug": "bushido",
     "title": "Bushido, the Soul of Japan",
     "author": "Inazo Nitobe",
@@ -9808,17 +9797,6 @@
     "chapterCount": 76,
     "paragraphCount": 5698,
     "charCount": 1373565
-  },
-  {
-    "slug": "the-art-of-public-speaking",
-    "title": "The Art of Public Speaking",
-    "author": "J. Berg Esenwein and Dale Carnagey",
-    "year": "1915",
-    "pubYear": 1915,
-    "genre": "nonfiction",
-    "chapterCount": 87,
-    "paragraphCount": 3576,
-    "charCount": 893210
   },
   {
     "slug": "murder-in-the-maze",
@@ -10423,7 +10401,7 @@
     "genre": "nonfiction",
     "chapterCount": 70,
     "paragraphCount": 6153,
-    "charCount": 2251874
+    "charCount": 2251848
   },
   {
     "slug": "the-private-memoirs-and-confessions-of-a-justified-sinner",
@@ -11103,7 +11081,7 @@
     "genre": "nonfiction",
     "chapterCount": 165,
     "paragraphCount": 2261,
-    "charCount": 691490
+    "charCount": 691487
   },
   {
     "slug": "poetry-keats",
@@ -12863,7 +12841,7 @@
     "genre": "nonfiction",
     "chapterCount": 318,
     "paragraphCount": 4549,
-    "charCount": 1582689
+    "charCount": 1582685
   },
   {
     "slug": "fifty-one-tales",
@@ -14238,7 +14216,7 @@
     "genre": "nonfiction",
     "chapterCount": 7,
     "paragraphCount": 557,
-    "charCount": 209961
+    "charCount": 209900
   },
   {
     "slug": "the-patient-in-room-18",
@@ -17192,17 +17170,6 @@
     "charCount": 202078
   },
   {
-    "slug": "the-upanishads",
-    "title": "The Upanishads",
-    "author": "Swami Paramananda",
-    "year": "1919",
-    "pubYear": 1919,
-    "genre": "philosophy",
-    "chapterCount": 11,
-    "paragraphCount": 293,
-    "charCount": 73393
-  },
-  {
     "slug": "lolly-willowes",
     "title": "Lolly Willowes",
     "author": "Sylvia Townsend Warner",
@@ -18352,7 +18319,7 @@
     "genre": "nonfiction",
     "chapterCount": 14,
     "paragraphCount": 1268,
-    "charCount": 439883
+    "charCount": 439855
   },
   {
     "slug": "the-english-constitution",

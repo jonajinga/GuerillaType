@@ -154,6 +154,8 @@ export function flow(body, row = {}) {
     if (row.refs) x = x.replace(/\s?\(\d{1,2}\)/g, "").replace(/,,/g, ",");
     x = x.replace(/\s?\{(illust(ration)?|sic|signature)\.?\}/gi, "").replace(/\s*[{}]\s*/g, " ");
     x = x.replace(/(?<![\p{L}_])_(\p{L}[^_<]{0,80}?)_(?![\p{L}_])/gu, "$1").replace(/(\p{Ll}{2})\.\.(?=\s|<)/gu, "$1.");
+    /* Signs no key types: a bar for a fraction or a list, a loose macron, an acute standing alone. */
+    x = x.replace(/(\w)\|(?=\w)/g, "$1/").replace(/\s?\|+/g, "").replace(/(\p{L})¯/gu, (m, l) => `${l}\u0304`.normalize("NFC")).replace(/´/g, "’");
     x = x.replace(/ {2,}/g, " ").replace(/ ([,.;:])/g, "$1").replace(/ <\/p>/g, "</p>");
     if (x.replace(/<[^>]+>/g, "").trim()) kept.push({ ...p, x });
   }
