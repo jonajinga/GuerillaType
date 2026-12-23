@@ -945,6 +945,11 @@
   "description": "Manage the people you follow, your followers, and the people you blocked, and make an invite link or an open duel.",
   "accounts": true
  },
+ "/you/exchange/": {
+  "title": "Gift exchange",
+  "description": "Draw names with friends, give one present each, and open them all on the same day.",
+  "accounts": true
+ },
  "/you/inbox/": {
   "title": "Inbox",
   "description": "Read your notices, newest first: races, duels, reactions, and your weekly field report.",
@@ -984,6 +989,10 @@
   "title": "Your rival",
   "description": "Get paired each week with a typist near your speed, and see their speed and whether they practiced today.",
   "accounts": true
+ },
+ "/you/wishlist/": {
+  "title": "Wishlist",
+  "description": "The things from the Shop you would like, in your own order, with what each still takes."
  },
  "/you/service/": {
   "title": "Service book",

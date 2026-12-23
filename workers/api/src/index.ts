@@ -51,6 +51,9 @@ import * as shared from "./social/shared.js";
 import * as rival from "./social/rival.js";
 import * as teams from "./social/teams.js";
 import * as tradingPost from "./social/trading-post.js";
+import * as exchanges from "./social/exchanges.js";
+import * as gifts from "./social/gifts.js";
+import * as wishlist from "./social/wishlist.js";
 import * as partnerKeyboards from "./social/partner-keyboards.js";
 import * as support from "./support/routes.js";
 import * as deskBadges from "./profile/badges.js";
@@ -501,6 +504,26 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
   // The Trading Post (migration 0065). See src/social/trading-post.ts.
   // The fixed paths sit above /trade/listings/:id on purpose.
+  if (pathname === "/exchanges" && m === "GET") return exchanges.list(request, env, ctx);
+  if (pathname === "/exchanges" && m === "POST") return exchanges.start(request, env, ctx);
+  const exchange = match(pathname, "/exchanges/:id");
+  if (exchange && m === "GET") return exchanges.get(request, env, ctx, exchange.id!);
+  for (const [what, f] of [["join", exchanges.join], ["leave", exchanges.leave], ["draw", exchanges.draw], ["give", exchanges.choose]] as const) {
+    const g = match(pathname, `/exchanges/:id/${what}`);
+    if (g && m === "POST") return f(request, env, ctx, g.id!);
+  }
+  if (pathname === "/gifts" && m === "GET") return gifts.list(request, env, ctx);
+  if (pathname === "/gifts" && m === "POST") return gifts.give(request, env, ctx);
+  if (pathname === "/gifts/friends" && m === "GET") return gifts.friends(request, env, ctx);
+  for (const what of ["open", "guess", "thanks", "name"] as const) {
+    const g = match(pathname, `/gifts/:id/${what}`);
+    if (g && m === "POST") return gifts[what](request, env, ctx, g.id!);
+  }
+  if (pathname === "/wishlist" && m === "GET") return wishlist.get(request, env, ctx);
+  if (pathname === "/wishlist" && m === "PUT") return wishlist.put(request, env, ctx);
+  if (pathname === "/wishlist/tell" && m === "POST") return wishlist.tell(request, env, ctx);
+  if (pathname === "/wishlist/shown" && m === "POST") return wishlist.shown(request, env, ctx);
+  if (pathname === "/wishlist/counts" && m === "GET") return wishlist.counts(request, env);
   if (m === "GET" && pathname === "/trade") return tradingPost.get(request, env, ctx);
   if (m === "POST" && pathname === "/trade/start") return tradingPost.start(request, env, ctx);
   if (m === "POST" && pathname === "/trade/earn") return tradingPost.earn(request, env, ctx);
@@ -510,6 +533,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/trade/sell") return tradingPost.sell(request, env, ctx);
   if (m === "GET" && pathname === "/trade/listings") return tradingPost.listed(request, env);
   if (m === "POST" && pathname === "/trade/listings") return tradingPost.list(request, env, ctx);
+  const tradePrice = match(pathname, "/trade/listings/:id/price");
+  if (m === "POST" && tradePrice) return tradingPost.reprice(request, env, ctx, tradePrice.id!);
   const tradeWithdraw = match(pathname, "/trade/listings/:id/withdraw");
   if (tradeWithdraw && m === "POST") return tradingPost.withdraw(request, env, ctx, tradeWithdraw.id!);
   const tradeOffer = match(pathname, "/trade/listings/:id/offer");

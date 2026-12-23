@@ -21,7 +21,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import worker from "../src/index.js";
 import { b64url, b64urlToBytes } from "../src/crypto.js";
 import { encrypt, keysMatch, vapidHeader } from "../src/push/webpush.js";
-import { pushNet, sweepPush } from "../src/push/send.js";
+import { pushTogether, pushNet, sweepPush } from "../src/push/send.js";
 import { putNotice } from "../src/social/inbox.js";
 import { runSweep } from "../src/sweep.js";
 import { clearAll, signIn, ORIGIN, API } from "./social-helpers.js";
@@ -598,5 +598,23 @@ describe("an ask that waits for an answer", () => {
     expect((await raceNow(a, b, await room(a))).status).toBe(200);
     expect(sent.length).toBe(0);
     expect((await inbox(b, "duel")).length + (await inbox(b, "live_duel")).length).toBe(2);
+  });
+});
+
+describe("one notice for many people (pushTogether)", () => {
+  it("tells each person's devices with a few queries however many there are, once in fifteen minutes, and not one whose kind is off", async () => {
+    const join = async (i: number) => { const x = await signIn(); return { ...x, d: await subscribe(x.h, i === 5 ? { groups: { asks: false } } : {}) }; };
+    const people = await Promise.all([0, 1, 2, 3, 4, 5].map(join));
+    let queries = 0;
+    const DB = new Proxy(env.DB, { get: (t: any, k) => { if (k === "prepare" || k === "batch") queries += k === "batch" ? 1 : 0; return typeof t[k] === "function" ? (...a: any[]) => { const r = t[k](...a); return k !== "prepare" ? r : new Proxy(r, { get: (s: any, m) => (m === "bind" ? (...b: any[]) => { const q = s.bind(...b), all = q.all.bind(q); q.all = () => { queries++; return all(); }; return q; } : typeof s[m] === "function" ? s[m].bind(s) : s[m]) }); } : t[k]; } });
+    const notes = (what: string) => people.map((x, i) => ({ id: `n-${what}-${i}`, user_id: x.u.id, from_id: x.u.id, kind: "exchange", data: { what, name: "Secret Santa" }, ref: "e1" }));
+    sent = [];
+    await pushTogether({ ...envNow(), DB }, notes("open"));
+    expect([sent.length, queries]).toEqual([5, 2]);
+    for (const x of people.slice(0, 5)) expect(sent.map((r) => r.url)).toContain(x.d.endpoint);
+    expect(JSON.stringify(await people[0]!.d.open(sent.find((r) => r.url === people[0]!.d.endpoint)!.body))).toContain("Secret Santa");
+    await pushTogether(envNow(), notes("moved"));
+    expect(sent).toHaveLength(5);
+    expect((await devices(people[0]!.u.id))[0].held).toBe(1);
   });
 });

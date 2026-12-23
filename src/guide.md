@@ -191,11 +191,14 @@ crumbs:
 {% include "partials/guide/supply-depot.md" %}
 {% guideRest %}
 {% include "partials/guide/selling-back.md" %}
+{% include "partials/guide/the-wishlist.md" %}
 {% include "partials/guide/country-flags.md" %}
 {% include "partials/guide/your-cache.md" %}
 {% include "partials/guide/kits.md" %}
 {% include "partials/guide/gear-you-earn.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/trading-post.md" %}
+{% include "partials/guide/gifts.md" %}
+{% include "partials/guide/gift-exchange.md" %}
 {% endif %}
 {% include "partials/guide/your-picture.md" %}
 {% include "partials/guide/characters-and-faces.md" %}

@@ -122,7 +122,7 @@ const UNUSED = [615, 616];
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */
 const BEHIND = [
-  [/\bwrangler\b/i, "wrangler"], [/\bsecrets?\b/i, "a secret"], [/\bmigrations?\b/i, "a migration"],
+  [/\bwrangler\b/i, "wrangler"], [/\bsecrets?\b(?! Santa)/i, "a secret"], [/\bmigrations?\b/i, "a migration"],
   [/\bdeploy(?:s|ed|ing|ment)?\b/i, "a deploy"], [/\bD1\b/, "D1"], [/\bworkers?\b/i, "the Worker"],
   [/\bcloudflare\b/i, "Cloudflare"], [/\bcalm\b/i, "calm"], [/\bgates?\b/i, "a gate"], [/\bceilings?\b/i, "a ceiling"],
   [/release-check/i, "release-check"], [/\bby hand\b/i, "a step by hand"], [/\bnpm\b/i, "npm"], [/\beleventy\b/i, "Eleventy"],

@@ -36,6 +36,27 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Since slips S3 the adaptive model learns a word when its space falls, and counted every letter of it inside that one key: 0.8 ms more on the first word of a run. The key ends first now and the word is learned straight after it (typing-engine.js, _feedSoon and _learn), before any other key is read, so the model is told the same things in the same order.
 - Gate: word-line types 600 random runs both ways and asks that the model is told the same, and nothing inside the key that closes a word.
 - No What's new entry: a visitor sees nothing new.
+## Release TBA (exchange): the gift exchange, Secret Santa in December (2026-12-22)
+
+- The second half of the owner's Secret Santa, approved as redrawn: one person invites 3 to 20 friends and sets the most to spend and the day; joining sets the coins aside; the service draws the names in one circle; each chooses from their person's wishlist, the Shop or their own things; and everything opens at once, with who gave what. It is called Gift exchange the rest of the year.
+- Someone who chooses nothing sends the first thing on their person's wishlist, or a thing from the Shop, from the coins they set aside. Someone who leaves closes the circle behind them. A block never leaves two people drawn for each other. Below three people it is off and everything goes back.
+- Migration 0121 must run before the Worker. The hourly sweep draws a day before and opens on the day; whoever looks first after noon UTC opens it too. Both may run at once, or stop half way, and each present is given once.
+
+## Release TBA (gifts): gifts, and secret presents (2026-12-22)
+
+- The owner: "build a gifting feature where people can gift items", then "give gifts as a secret Santa kinda thing", approved as redrawn. Give to a friend on a thing you own, Buy for a friend in the Shop, and Give on a friend's wishlist; one plain question; a note from the site's list, never free text. The friend finds it in the inbox and in Your items at once.
+- Send it secretly wraps it. The friend opens it, has one guess, and can say thank you; the giver can show their name from Finished in Trades. The opening is an animation of under a second, and is simply open for people who ask for less motion.
+- Three given a day and five received; an account a week old and a friendship a day old to give; never sold back to the Shop. Let friends give me things is a switch, on to begin with, and a block stops gifts both ways. Migration 0117 must run before the Worker. No count of gifts is shown to anyone, and giving earns nothing.
+
+## Release TBA (wishlist): the wishlist (2026-12-22)
+
+- The owner: "build a wishlist feature where people can add things to a their wishlist, could be made public as well", approved as redrawn. Add to wishlist on any thing's card in the Shop and Trades; a page at /you/wishlist/ in the person's own order, with the price and the coins still to go; a section on the public page, on to begin with, with a switch; one notice for each thing when one is listed in Trades; and, behind the i, how many people wish for a thing, from three up. Nothing earned and nothing of the room can be on it, and a thing leaves it when it is owned.
+- The list is a preference, so it syncs as a setting does; signed in, the browser sends it to the account service whole (PUT /wishlist). Migration 0118 must run before the Worker. Listings of things on the wishlist come first in For you, in Trades.
+
+## Release TBA (one-card): the one card (2026-12-22)
+
+- The owner's answer to the drawings of gifts: "We need less explanatory text on these types of cards, use i modals when necessary", and plain underlined text made into buttons. The one sheet for every thing now holds the name, the picture, the grade, the price with the coins left after or still to go, one short line before a press that cannot be undone, and its buttons, two to a row, each with a Lucide icon. Where a thing goes, how it came, and the Shop's price are behind an i beside Close, in the same sheet.
+- The Shop, Your items and Trades all use it. In Trades one press trades, as Buy does, in place of a second question; an offer shows both things; Try on works on a listing; and a listing's price can be changed (POST /trade/listings/:id/price), where it had to be taken down and listed again. A press on a price that has just changed becomes an offer and trades nothing.
 
 ## Release TBA (long-facts-inventions): fifty long facts about inventions (2026-12-23)
 
