@@ -36,7 +36,7 @@ import books from "./books.js";
 import stories from "./stories.js";
 import speeches from "./speeches.js";
 import plays from "./plays.js";
-import poems from "./poems.js";
+import poemsAll from "./poemsAll.js";
 import quotes from "./quotes.js";
 import idioms from "./idioms.js";
 import parables from "./parables.js";
@@ -331,7 +331,7 @@ if (ACCOUNTS) {
         nav("library", "/self-talk/", { count: fig(selfTalk.lines.length) }),
       ]),
       group("verse", "Verse", [
-        nav("library", "/poetry/", { count: fig(poems.length) }),
+        nav("library", "/poetry/", { count: fig(poemsAll.total) }),
         nav("library", "/songs/", { count: fig(songs.length) }),
         nav("library", "/rhymes/", { count: fig(rhymes.length) }),
         row("Tongue twisters", "/tongue-twisters/", "shuffle", "Hard lines to say, and harder to type.", { count: fig(twisters.length) }),

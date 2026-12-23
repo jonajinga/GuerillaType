@@ -86,6 +86,7 @@ dialog.pv{max-width:min(56rem,96vw);width:auto;max-height:96vh;padding:0;border:
 @media (min-width:1024px){html[data-page-has~="kind"] .site-main{--col-list:var(--col-book)}}
 .kind-front{max-width:var(--col-list);margin:var(--space-5) auto 0}
 .kind-front[hidden]{display:none}
+.kind-browse{margin-top:var(--space-6)}
 .kind-front__all{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.012em}
 @media (max-width:767.98px){.kind-front__all{font-size:var(--fs-500)}}
 /* A shelf of pictures (the fables'): the picture kept whole, square. */

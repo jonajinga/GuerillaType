@@ -65,5 +65,6 @@ Cloudflare builds and deploys the Worker, and applies its D1 migrations, on ever
 - The browser asks Pages for files and for the few function paths above.
 - With accounts on, the browser calls the account service directly, with a cookie, and syncs profile bytes through it. Without accounts it makes no such calls, apart from messages and the public reads that need no sign-in.
 - The service worker sits between the page and the network for same-origin requests.
+- `functions/poem/` answers `/poem/<poet>/<title>/`: it takes the poem out of one shared file on the data host and writes it, its title and its canonical address into the page. The answer is kept in the cache for a day.
 - `functions/u/` asks the account service for a public profile, with no cookie, and puts the answer in the page's head. The service answers signed-in requests only for the site's own address.
 - The site loads its analytics script from a third party. Gates stub it (`scripts/lib/gate-browser.mjs`).

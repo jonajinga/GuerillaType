@@ -423,7 +423,15 @@
  },
  "/poetry/": {
   "title": "Poetry",
-  "description": "Read or type public-domain poems by Frost, Dickinson, Whitman, Shakespeare, Blake, and others, and filter them by poet or length."
+  "description": "Read or type public-domain poems by Frost, Dickinson, Whitman, Shakespeare, Blake, and others, and filter them by poet, subject, form, or length."
+ },
+ "/poetry/poets/": {
+  "title": "Poets A to Z",
+  "description": "Every poet whose poems you can read or type on GuerillaType, each with a list of the poems."
+ },
+ "/poetry/shelves/": {
+  "title": "Poems by subject and form",
+  "description": "Find a poem to read or type by its subject, from spring to the sea, or by its form, from sonnets and ballads to limericks."
  },
  "/poetry/p-shakespeare-sonnet-18/": {
   "title": "“Sonnet 18” by Shakespeare",

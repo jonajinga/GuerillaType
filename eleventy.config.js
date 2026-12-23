@@ -49,6 +49,7 @@ import { buildAuthorIndex } from "./lib/authors.js";
 import { pageMeta } from "./lib/page-meta.js";
 import { pdFill } from "./src/assets/js/engine/public-domain.js";
 import { writeDictionaryAz } from "./lib/dictionary-az.js";
+import { writeSharedPoems } from "./lib/poems-shared.js";
 import { offSite, outDir, outRoot, R2_DIR, DATA_DIRS, COVER_DIR, dataOrigin, manifestOf, versionOf, setDataVersion, dataVersion } from "./lib/data-origin.js";
 import { SMALL, smallEb1911Dir } from "./lib/small.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
@@ -472,6 +473,8 @@ const PAGE_CSS_RULES = [
   // The library's further pages of books (src/library.njk), a hundred to a page,
   // and the quotes' (src/quotes.njk), two hundred to a page.
   [/^\/(library|quotes)\/page\/\d+\/$/, "corpus"],
+  [/^\/poetry\/(poets|shelves)\/$/, "corpus"],
+  [/^\/poem\/$/, "item"],
   [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|plays)\/[^/]+\/$/, "item"],
   [/^\/wordlists\//, "wordlists"],
   [/^\/wikipedia\/$/, "wikipedia"],
@@ -732,7 +735,7 @@ export default function (eleventyConfig) {
            The stories are written below, the same way. */
         /* src/data/held waits for its own release (src/_data/held.js)
            and is never published. */
-        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && !(SMALL && from === ebSrc) && !(from.startsWith(bookFile) && from.endsWith(".json")) && !(OFF && ["books", "eb1911", "dictionary"].some((d) => from === path.join(src, d))),
+        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && from !== path.join(src, "poems") && !["poems-held.json", "poems-left-out.json", "poems-grown.json", "poets.json"].some((x) => from === path.join(src, x)) && !(SMALL && from === ebSrc) && !(from.startsWith(bookFile) && from.endsWith(".json")) && !(OFF && ["books", "eb1911", "dictionary"].some((d) => from === path.join(src, d))),
       });
       /* The encyclopedia and the dictionary, copied as they are, to the
          data host's folder instead. */
@@ -763,6 +766,14 @@ export default function (eleventyConfig) {
       for (const l of HIDDEN_LISTS) fs.rmSync(path.join(dest, "words", `${l.id}.json`), { force: true });
     } catch (e) {
       console.warn("[passthrough] src/data copy failed:", e.message);
+    }
+    /* The poems beyond the first 267, in shared files (lib/poems-shared.js). */
+    try {
+      const got = writeSharedPoems(outDir("data/poems"));
+      console.log(`[poems] ${got.poems} poems in ${got.files} files`);
+    } catch (e) {
+      console.warn("[poems] failed:", e.message);
+      process.exitCode = 1;
     }
     /* The dictionary, A to Z (release 214, lib/dictionary-az.js): the
        senses Dictionary mode uses, in alphabetical files of about 32 KB for

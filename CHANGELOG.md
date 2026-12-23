@@ -2,6 +2,17 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (poems-shared): 23,896 more poems (2026-12-23)
+
+- `scripts/import-verse.mjs` cuts poems out of 254 books of verse from Standard Ebooks (GitHub only), Project Gutenberg, and two books proofread at Wikisource, into `src/data/poems/`, one file for a book. `scripts/verse/` holds the sources, the poets, and the rules. `scripts/check-verse-source.mjs` compares every poem with its book by a reading that shares nothing with the importer, and holds back what does not agree, or stops before the book does (`src/data/poems-held.json`).
+- Read beside their books by second readers (coding agents, not people), in four draws of one poem from each book. The first three found 5 of 272, 4 of 269, and 4 of 251 with a serious fault, and each fault became a rule for every poem. The fourth, after the last rules, found 1 of 126, and 6 with a small one. That is inside the bar of `plans/poems.md` (1 in 100 and 5 in 100), though a sample of 126 cannot show it closely, and the 40 poems a book that the bar asks for were not read.
+- They are published as about 360 shared files under `/data/poems/` on the data host (`lib/poems-shared.js`): 256 of the poems, spread by a sum of their ids, and the rest rows for the search, the shelves, and the poets. The site sends three pages more.
+- An id is `<poet>--<title>`, which every rule for an id on the site already takes, and the address is `/poem/<poet>/<title>/`, answered by `functions/poem/[[path]].js` with the poem in the page. The first 267 keep their ids and pages, and a shared copy of one of them is not published.
+- `util/list-controls.js` can take its rows from data files (`load`), so the poetry page searches 24,000 poems and never holds them.
+- A poem over 2,000 characters is typed in parts (`partsOf`, `partOf`). A part's place is kept under `<id>--p<n>`, and the poem is marked typed with its last part.
+- Left out: poems with a slur, unless a Black poet wrote them; a short list made by reading (`poems-left-out.json`); plays; books whose text has lost its stanza breaks. A child's place has the children's shelf alone, less the poems read and taken off it (`poems-grown.json`).
+- `npm run poems` is the new gate.
+
 ## Release TBA (poems-whole): 42 poems made whole (2026-12-23)
 
 - 27 of the 267 poems stopped before their end with nothing in the title to say so, and 48 said they were a part. The 27 are whole, and so are 15 of the 48: those of at most 400 words and 2,000 characters, the longest a pick of Today's may be. 33 keep "(opening)", "(excerpt)" or the like.

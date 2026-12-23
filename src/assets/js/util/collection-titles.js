@@ -5,7 +5,8 @@
 
      a quote    its words, on one line (/data/quotes-list.json, the list
                 /quotes/ reads)
-     a poem     its title, in quotation marks (/data/poetry.json)
+     a poem     its title, in quotation marks (/data/poetry.json, or its
+                shared file, engine/poem-store.js)
      an idiom   the idiom itself (/data/idioms.json)
      a parable  its title (/data/parables.json)
 
@@ -14,6 +15,7 @@
    of those rows rather than call them gone. */
 
 import { entryKey } from "../engine/collection-items.js";
+import { isShared } from "../engine/poem-id.js";
 
 const FILES = {
   quote: ["/data/quotes-list.json", (d) => (d && Array.isArray(d.rows) ? d.rows : []).map((q) => [q[0], String(q[1] || "").replace(/[ \t]*\n+[ \t]*/g, " / ")])],
@@ -41,6 +43,11 @@ export async function loadTitles(entries) {
   const kinds = [...new Set((entries || []).map((e) => e.kind).filter((k) => FILES[k]))];
   const titles = new Map();
   const loaded = new Set();
+  const shared = (entries || []).filter((e) => e.kind === "poem" && isShared(e.id)).map((e) => e.id);
+  if (shared.length) {
+    const m = await import("../engine/poem-store.js").then((s) => s.poemsByIds(shared)).catch(() => new Map());
+    for (const [id, p] of m) titles.set(entryKey({ kind: "poem", id }), `“${p.title}”`);
+  }
   await Promise.all(kinds.map(async (k) => {
     const m = await loadKind(k);
     if (!m) return;
