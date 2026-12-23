@@ -92,6 +92,11 @@ import { seeded } from "./ciphers-rules.js";
 export const MIN_KEYS = 10;
 const COUNT_MS = 700;          // each step of the 3, 2, 1 countdown
 const MAX_DT = 50;
+/* A frame later than that is played in pieces of MAX_DT, so the round's clock
+   keeps real time on a slow phone (plans/motion-2.md, M8): Fireworks ran at
+   0.87 of it, on rounds that go to the boards. Past a quarter of a second
+   the page was held up, and the rest is not played. */
+const MAX_LAG = 250;
 /* How long a seeded game waits for its ticket before it plays unseeded. */
 const TICKET_WAIT_MS = 3000;
 const MARK = "\u0001";
@@ -605,11 +610,16 @@ export function runGame(game) {
     if (state !== "play") return;
     /* window.__ttGameRate runs game time faster, for the gates only
        (scripts/check-games.mjs), so a 60-second round ends in 15. */
-    const dt = Math.min(MAX_DT, Math.max(0, ts - lastTs)) * rate();
+    let left = Math.min(MAX_LAG, Math.max(0, ts - lastTs));
     lastTs = ts;
-    gameMs += dt;
     const t0 = performance.now();
-    round.frame(dt, gameMs);
+    do {
+      const dt = Math.min(MAX_DT, left) * rate();
+      left -= MAX_DT;
+      gameMs += dt;
+      /* Drawn once, at the last piece. */
+      round.frame(dt, gameMs, left <= 0);
+    } while (left > 0 && state === "play");
     /* The round's own work per frame, kept for the gates: on a busy or
        slow machine the gap between frames says more about the machine
        than about the game. */
@@ -942,6 +952,10 @@ export function runGame(game) {
     el.endScore.innerHTML = game.formatScore
       ? `<span class="gx-end__big">${esc(speedText(wpm, UNIT))}</span>`
       : `<span class="gx-end__big">${score.toLocaleString()}<span class="gx-end__unit"> points</span></span>`;
+    const scoreSaid = el.endScore.textContent.trim();
+    /* The score counts up as the card comes, and it alone: a setting such as
+       the pace is not earned (plans/motion-2.md, M8). */
+    countUp([el.endScore.querySelector(".gx-end__big")]);
     const rows = [
       ["Accuracy", keys ? acc + "%" : "Nothing typed"],
       ...(game.formatScore ? [] : [["Speed", speedText(wpm, UNIT)]]),
@@ -1004,10 +1018,7 @@ export function runGame(game) {
       el.endQuiet.hidden = !(quiet && lib && lib.quietHtml);
       el.endQuiet.innerHTML = el.endQuiet.hidden ? "" : lib.quietHtml(quiet);
     }
-    say(`${title}. ${el.endScore.textContent.trim()}. ${keys ? `Accuracy ${rows[0][1]}` : "Nothing typed"}${game.formatScore ? "" : `, speed ${rows[1][1]}`}.${earned.length ? " Achievement earned." : ""}`, { only: true });
-    /* The numbers count up from zero (the owner, 22 November 2026), after
-       the live region has said the final ones. */
-    countUp([el.endScore.querySelector(".gx-end__big"), ...el.endStats.querySelectorAll("dd")]);
+    say(`${title}. ${scoreSaid}. ${keys ? `Accuracy ${rows[0][1]}` : "Nothing typed"}${game.formatScore ? "" : `, speed ${rows[1][1]}`}.${earned.length ? " Achievement earned." : ""}`, { only: true });
     /* A game may mark a new personal best its own way (Star Shooter's
        fireworks); it is told whether motion is reduced. */
     if (newBest) {

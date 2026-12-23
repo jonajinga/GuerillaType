@@ -51,7 +51,7 @@
 .wb-sound[hidden]{display:none}
 
 /* The build's name, a pop-up button, Undo, and Type on it: one line. */
-.wb-build{display:flex;align-items:center;gap:var(--space-2);min-width:0}
+.wb-build{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-width:0}
 .wb-name{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap-target);max-width:100%;padding:0 var(--space-3);border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.2;text-align:left;cursor:pointer;min-width:0}
 .wb-name:hover{background:var(--bg-2)}
 .wb-name__text{min-width:0;font-weight:var(--fw-semibold);overflow-wrap:anywhere}
@@ -106,7 +106,7 @@
 .wb-voice__pick:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
 .wb-hear{flex:none;min-height:var(--tap-target);gap:var(--space-2)}
 .wb-ico{display:inline-flex}
-.wb-ico .icon{width:18px;height:18px}
+.wb-ico .icon{width:1.25rem;height:1.25rem}
 
 /* The parts: a row opens in place to its choices. */
 .wb-parts .glist__rows,.wb-show .glist__rows{overflow:visible}
@@ -123,6 +123,39 @@
 .wb-choices{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-2);overflow:hidden}
 .wb-choices > li + li > .glist__row::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep)}
 .wb-fn-strip{overflow-wrap:anywhere}
+/* The jobs of the keys, and the layout: lists and buttons as wide as a hand needs. */
+.wb-select{width:100%;max-width:28rem;min-height:var(--tap-target);margin:0}
+.wb-range{width:100%;max-width:28rem;min-height:var(--tap-target);margin:0;accent-color:var(--accent)}
+/* The keyboard in depth (keyboards/depth.js). */
+.wb-depth{width:min(100%,64rem);max-width:64rem}
+.wb-depth__glass{display:block;width:100%;height:min(62vh,34rem);border-radius:var(--radius);touch-action:none;cursor:grab}
+.wb-depth__glass:focus-visible{outline:2px solid var(--ring, var(--accent));outline-offset:2px}
+.wb-depth .wb-note{margin-block:var(--space-3)}
+/* The shelf of keyboards people made (src/keyboard-shelf.njk). */
+.kb-shelf__line:empty{display:none}
+.kb-shelf__list{list-style:none;margin:var(--space-5) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:var(--space-5)}
+.kb-shelf__card{display:flex;flex-direction:column;background:var(--bg-1);border-radius:var(--radius);padding:var(--space-4)}
+.kb-shelf__pic{flex:1;display:grid;place-items:center;min-height:7.5rem}
+.kb-shelf__pic .wb-mini--board{display:block;width:100%;max-width:none;height:auto;max-height:11rem}
+.kb-shelf__foot{display:flex;align-items:center;gap:var(--space-3);margin-block-start:var(--space-4)}
+.kb-shelf__words{flex:1;min-width:0;display:grid}
+.kb-shelf__name{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere;font-weight:var(--fw-semibold);color:var(--fg-0)}
+.kb-shelf__what{font-size:var(--fs-200);color:var(--fg-2)}
+.wb-paper{position:fixed;inset:auto auto 0 0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+.wb-real h3{margin-block:var(--space-4) var(--space-2)}
+.wb-real .wb-field{margin-block-start:var(--space-4)}
+.wb-real .wb-note{margin-block:var(--space-2)}
+#wb-real-note:empty{display:none}
+#wb-real-note.is-bad{color:var(--bad)}
+/* The glass a hand is laid on, and a mark under each finger. */
+.hand-glass{position:relative;width:100%;height:min(60vh,30rem);margin-block:var(--space-3);border:2px dashed var(--fg-3,var(--rule));border-radius:var(--radius);touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden}
+.hand-dot{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:var(--accent);opacity:.55}
+.wb-hands{max-width:46rem;width:min(100%,46rem)}
+.wb-life-day{align-self:center}
+.wb-link{display:inline-flex;align-items:center;min-height:var(--tap-target);align-self:flex-start}
+.wb-listen{align-self:flex-start;min-height:var(--tap-target)}
+.wb-pair{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+#wb-part-keys [data-body]>p:empty{display:none}
 .wb-note{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 
 /* Round swatches: 44 px targets, the name for a screen reader. */
@@ -153,3 +186,32 @@
   .wb-swatch[aria-pressed="true"]{outline:2px solid Highlight}
   .wb-swatch__dot{forced-color-adjust:none}
 }
+
+/* Change your layout (src/bridge.njk): the keyboard, the letters that moved,
+   and two buttons. */
+.bridge{--page-col:46rem;display:flex;flex-direction:column;gap:var(--space-4);width:100%;max-width:var(--page-col);margin-inline:auto;min-width:0}
+.bridge>.ap-title{width:100%}
+.br-line{margin:0;min-height:1.5em}
+.br-room{display:flex;flex-direction:column;gap:var(--space-4)}
+.br-field{display:flex;flex-direction:column;gap:var(--space-1);min-width:0}
+.br-field label{font-weight:var(--fw-semibold);font-size:var(--fs-200);color:var(--fg-2)}
+.br-select,.br-field input[type=range]{width:100%;min-height:var(--tap-target);margin:0}
+.br-field input[type=range]{accent-color:var(--accent)}
+.br-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--space-3)}
+.br-main{min-height:var(--tap-target);justify-content:center}
+.br-small{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.br-small .btn{min-height:var(--tap-target)}
+.br-bar{width:100%;height:.5rem;accent-color:var(--accent)}
+.br-note{margin:0;color:var(--fg-2)}
+.br-offer{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.br-offer p{margin:0}
+.br-sum{display:flex;align-items:center;min-height:var(--tap-target);font-weight:var(--fw-semibold);cursor:pointer}
+.br-letters .btn{min-height:var(--tap-target)}
+.bridge .live-kb__key[data-code]{cursor:pointer}
+/* The keys set to a person's hands (src/keyboard-hands.njk). */
+.hands-line{margin:0 0 var(--space-3);font-family:var(--font-mono);font-size:var(--fs-400);color:var(--fg-2);overflow-wrap:anywhere}
+.hands-line .is-done{color:var(--fg-0)}
+.hands-line .is-cur{background:var(--fg-0);color:var(--bg-0);border-radius:3px}
+.hands-try{width:100%;min-height:var(--tap-target);font-family:var(--font-mono);font-size:max(16px,var(--fs-300))}
+.hands-page .glist__title{padding-inline:0}
+.hands-page .wb-field{margin-block-end:var(--space-4)}

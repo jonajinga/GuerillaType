@@ -146,15 +146,15 @@ html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{p
 [data-tt-pause][data-paused="true"] .test-bar__run-icon--pause{display:none}
 [data-tt-pause][data-paused="true"] .test-bar__run-icon--resume{display:inline-flex}
 html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__run:not([hidden]){display:inline-flex;width:44px;height:44px}
-/* The label fades as they come (200 ms, at once with reduced motion),
+/* The label fades as they come (150 ms, at once with reduced motion),
    and comes back the same way.
    On its own layer, so the fade is drawn whole, and with no background
    while a run is on: Safari on a phone repainted only the part the run
    buttons cover as they came in, and left a grey strip of the label's
    left edge standing (the owner's screenshot, 21 November 2026). */
-html[data-bar-in-header] .site-header__slot .test-bar__summary{will-change:opacity;transition:opacity 200ms var(--ease),visibility 0s linear 0s}
-html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{opacity:0;visibility:hidden;background-color:transparent;transition:opacity 200ms var(--ease),visibility 0s linear 200ms}
-html[data-bar-in-header] body[data-running] .site-header__slot :is(.test-bar__restart,.test-bar__run){animation:tt-run-in 200ms var(--ease)}
+html[data-bar-in-header] .site-header__slot .test-bar__summary{will-change:opacity;transition:opacity var(--t-fast) var(--ease),visibility 0s linear 0s}
+html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{opacity:0;visibility:hidden;background-color:transparent;transition:opacity var(--t-fast) var(--ease),visibility 0s linear var(--t-fast)}
+html[data-bar-in-header] body[data-running] .site-header__slot :is(.test-bar__restart,.test-bar__run){animation:tt-run-in var(--t-fast) var(--ease)}
 @keyframes tt-run-in{from{opacity:0}to{opacity:1}}
 /* The way back gives its name's room up while a run goes, so Pause, End
    test and Restart, which stand left of the actions, never cover it. What
@@ -237,7 +237,7 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-pick__rows{margin:0;padding:0;list-style:none}
 .mode-pick__row{display:flex;align-items:center;gap:var(--space-2);box-sizing:border-box;height:32px;padding:0 .5rem;border-radius:var(--radius-sm);color:var(--fg-0);text-decoration:none;font-size:var(--fs-200)}
 .mode-pick__rowname{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
-.mode-pick__row .icon{flex:none;width:16px;height:16px;color:var(--accent);visibility:hidden}
+.mode-pick__row .icon{flex:none;width:1rem;height:1rem;color:var(--accent);visibility:hidden}
 .mode-pick__row[aria-current="true"] .icon{visibility:visible}
 .mode-pick__row:hover{background:var(--bg-1)}
 .mode-pick__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
@@ -256,7 +256,7 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-sheet .mode-pick__panel{display:none}
 .mode-sheet .mode-bar .mode-pick__btn{gap:var(--space-2);padding-inline:var(--space-4);white-space:nowrap}
 .mode-sheet .mode-pick__name{flex:0 1 auto;min-width:0;overflow-wrap:anywhere;color:var(--fg-2);font-weight:var(--fw-regular,400)}
-.mode-sheet .mode-pick__btn .icon{width:18px;height:18px;transform:rotate(-90deg)}
+.mode-sheet .mode-pick__btn .icon{width:1.25rem;height:1.25rem;transform:rotate(-90deg)}
 /* A group's name is for a screen reader in the bar, and shown in the sheet. */
 .mode-bar__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* A group of numbers names what they count, quiet, after the choices
@@ -349,7 +349,7 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-bar__options{position:relative}
 .mode-bar__options-btn{color:var(--fg-0);background-color:var(--bg-1)}
 .mode-bar__options-btn:hover,.mode-bar__options-btn[aria-expanded="true"]{color:var(--fg-0);background-color:var(--bg-2)}
-.mode-bar__options-btn .icon{flex:none;width:16px;height:16px;color:var(--fg-2)}
+.mode-bar__options-btn .icon{flex:none;width:1rem;height:1rem;color:var(--fg-2)}
 /* The word list's name: since Dictionary joined the modes (release 90),
    a words test with a long name ("English advanced vocabulary",
    "English, every word") ran the bar into Restart at 1,024 and 1,440 px,
@@ -395,9 +395,9 @@ html[data-bg-sound] .test-bar__sound{display:none}
   .mode-bar select.mode-bar__select::picker(select){appearance:base-select}
   .mode-bar select.mode-bar__select{display:inline-flex;align-items:center;justify-content:flex-end;gap:.3rem}
   .mode-bar select.mode-bar__select::picker-icon{
-    content:"";width:16px;height:16px;flex:none;background:var(--fg-2);
-    -webkit-mask:url(/assets/img/icons/chevron-down.svg) center/contain no-repeat;
-    mask:url(/assets/img/icons/chevron-down.svg) center/contain no-repeat;
+    content:"";width:1rem;height:1rem;flex:none;background:var(--fg-2);
+    -webkit-mask:url(/assets/img/icons/chevron-down.svg?v=b406e364) center/contain no-repeat;
+    mask:url(/assets/img/icons/chevron-down.svg?v=b406e364) center/contain no-repeat;
     transition:rotate var(--t-fast) var(--ease);
   }
   .mode-bar select.mode-bar__select:open::picker-icon{rotate:180deg}
@@ -440,7 +440,7 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .test-bar__summary:hover{background:var(--bg-2)}
 .test-bar__summary:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .test-bar__summary-text{min-width:0;overflow-wrap:break-word;line-height:1.25;text-align:left}
-.test-bar__summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.test-bar__summary .icon{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-2)}
 @media (max-width:1023.98px){
   .test-bar__summary{display:inline-flex}
   .test-bar__modes{display:none}
@@ -457,7 +457,7 @@ html[data-bg-sound] .test-bar__sound{display:none}
   cursor:pointer;touch-action:manipulation;
   transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease);
 }
-.test-bar__btn .icon{width:18px;height:18px}
+.test-bar__btn .icon{width:1.25rem;height:1.25rem}
 .test-bar__btn:hover{color:var(--fg-0);background:var(--bg-1)}
 .test-bar__btn:focus-visible{color:var(--fg-0);outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .test-bar__btn[aria-pressed="true"],
@@ -478,7 +478,7 @@ html[data-bar-in-header][data-long-text] .tt-mode-row{display:flex;flex-wrap:wra
 .tt-mode-row .test-bar__summary{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);cursor:pointer}
 .tt-mode-row .test-bar__summary:hover{background:var(--bg-1);color:var(--fg-0)}
 .tt-mode-row .test-bar__summary-icon{display:inline-flex}
-.tt-mode-row .test-bar__summary-icon .icon{width:18px;height:18px}
+.tt-mode-row .test-bar__summary-icon .icon{width:1.25rem;height:1.25rem}
 .tt-mode-row .test-bar__summary > .icon{display:none}
 .tt-mode-row .test-bar__summary-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* The way back in the header, on a phone: never cut off. A long name
@@ -530,10 +530,6 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .more-menu[hidden]{display:none}
 /* An item a test has no use for (Tape in a ranked run) is hidden. */
 .more-menu__item[hidden]{display:none}
-@media (prefers-reduced-motion:no-preference){
-  .more-menu:not([hidden]){animation:more-menu-in var(--t-fast) var(--ease)}
-}
-@keyframes more-menu-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .more-menu__item{
   display:flex;align-items:center;gap:.7rem;min-height:var(--tap-target);padding:0 .75rem;margin:0;
   border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-0);
@@ -543,10 +539,10 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .more-menu__item:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .more-menu__item[aria-disabled="true"]{color:var(--fg-2);cursor:not-allowed}
 .more-menu__icon{display:inline-flex;color:var(--fg-2)}
-.more-menu__icon .icon{width:18px;height:18px}
+.more-menu__icon .icon{width:1.25rem;height:1.25rem}
 .more-menu__label{flex:1 1 auto}
 .more-menu__check{display:inline-flex;visibility:hidden;color:var(--fg-0)}
-.more-menu__check .icon{width:18px;height:18px}
+.more-menu__check .icon{width:1.25rem;height:1.25rem}
 .more-menu__item[aria-checked="true"] .more-menu__check{visibility:visible}
 /* A hairline before the rows that change how a run goes, and before
    Settings and what follows it. */
@@ -557,15 +553,13 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
    scrolls within itself on a short screen. */
 @media (max-width:639.98px){
   .more-menu{
+    --from:translateY(100%);--from-o:1;--from-ease:var(--ease);
     position:fixed;left:0;right:0;top:auto;bottom:0;min-width:0;
     max-height:calc(100dvh - var(--header-h, 56px) - 8px);
     padding:var(--space-2) max(var(--space-2), env(safe-area-inset-right)) calc(var(--space-3) + env(safe-area-inset-bottom)) max(var(--space-2), env(safe-area-inset-left));
     border-top:1px solid var(--rule-soft);border-radius:var(--radius) var(--radius) 0 0;
   }
   .more-menu__item{min-height:var(--tap-row)}
-}
-@media (prefers-reduced-motion:no-preference) and (max-width:639.98px){
-  .more-menu:not([hidden]){animation:sheet-in var(--t-fast) var(--ease)}
 }
 
 /* ---- The phone sheet ----
@@ -716,7 +710,7 @@ html[data-touch="true"] .tt-live-row{min-height:44px}
 .tt-live-acts .test-bar__bg{display:none}
 html[data-bg-sound] .tt-live-acts .test-bar__bg{display:inline-flex}
 .tt-live-end{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-2);cursor:pointer;transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}
-.tt-live-end .icon{width:18px;height:18px}
+.tt-live-end .icon{width:1.25rem;height:1.25rem}
 .tt-live-end:hover{color:var(--fg-0);background:var(--bg-1)}
 .tt-live-end:focus-visible{color:var(--fg-0);outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 /* On a phone the header holds Restart, Pause, End test and sound. End
@@ -730,7 +724,7 @@ html:not([data-touch="true"]) body.is-hide-ui .tt-live-acts{display:none}
 
 /* The thin progress line under the text, while a run is going. */
 .tt-progress{box-sizing:border-box;height:2px;margin:var(--space-2) auto 0;max-width:var(--tt-col, var(--typing-max-width, none));padding-inline:var(--tt-inset, 0px);background:transparent;overflow:hidden}
-.tt-progress__fill{width:100%;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform 120ms linear}
+.tt-progress__fill{width:100%;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform var(--step) linear;--step:120ms}
 .tt-stage:not([data-state="running"]) .tt-progress{visibility:hidden}
 
 /* ---- The results card takes the text's place ---- */
@@ -754,7 +748,6 @@ html:not([data-touch="true"]) body.is-hide-ui .tt-live-acts{display:none}
   html[data-bar-in-header] .site-header__slot .test-bar__summary,
   html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{transition:none}
   html[data-bar-in-header] body[data-running] .site-header__slot :is(.test-bar__restart,.test-bar__run){animation:none}
-  .more-menu:not([hidden]){animation:none}
 }
 @media print{
   .test-bar,.mode-sheet,.more-menu{display:none!important}

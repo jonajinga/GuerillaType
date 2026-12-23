@@ -7,7 +7,7 @@ import { correlation, REVIEW_WPM } from "../src/lb/fairness.js";
 import { periodEnd, periodOf, periodStart, rankedText, utcDay } from "../../../src/assets/js/engine/ranked.js";
 import { verifyRun } from "../../../src/assets/js/engine/verify.js";
 import { MARK_WORD_BACKSPACE, decodeLog, fromBase64Url } from "../../../src/assets/js/share/codec.js";
-import { HOLD_DAYS, IMPORT_DAY_COINS, IMPORT_START_COINS, arrivesText } from "../../../src/assets/js/engine/trading-post.js";
+import { IMPORT_DAY_COINS, IMPORT_START_COINS, arrivesText } from "../../../src/assets/js/engine/trading-post.js";
 import {
   API, ORIGIN, anonHeaders, call, claimFor, clearAll, honestSubmission, pack, putEntry, signIn, ticketFor, typeRun, type Entry,
 } from "./social-helpers.js";
@@ -364,28 +364,18 @@ describe("fair trades (F13)", () => {
     expect((await (await start(old, { earned: long })).json<any>()).coins).toBe(2500);
   });
 
-  it("holds a trade's coins three days, so they cannot be spent or traded again before", async () => {
+  it("gives a trade's coins at once, to spend or trade again", async () => {
     const a = await signIn(60 * DAY), b = await signIn(60 * DAY), c = await signIn(60 * DAY);
     await start(a, { bought: { "frame-rope": { at: new Date(Date.now() - 5 * DAY).toISOString() } }, earned: dailies(5) });
     await start(b, { earned: dailies(40) });
     await start(c, { bought: { "head-cap": { at: new Date(Date.now() - 5 * DAY).toISOString() } }, earned: dailies(5) });
-    expect(HOLD_DAYS).toBe(3);
-    const lid = (await (await call("POST", "/trade/listings", a.h, { item: "frame-rope", want: { coins: 300 } })).json<any>()).mine[0].id;
-    expect((await call("POST", `/trade/listings/${lid}/offer`, b.h, { give: { coins: 300 } })).status).toBe(200);
-    const coinsA = await purse(a);
-    expect(coinsA).toBe(0);
-    const view = await (await call("GET", "/trade", a.h)).json<any>();
-    expect(view.arriving).toHaveLength(1);
-    expect(arrivesText(view.arriving[0].due, Date.now())).toBe("Arrives in 3 days");
-    /* Not spendable on C's listing yet. */
-    const cl = (await (await call("POST", "/trade/listings", c.h, { item: "head-cap", want: { coins: 200 } })).json<any>()).mine[0].id;
-    const tooSoon = await call("POST", `/trade/listings/${cl}/offer`, a.h, { give: { coins: 200 } });
-    expect(tooSoon.status).toBe(409);
-    expect((await tooSoon.json<any>()).error).toBe("short");
-    /* Three days on, they are there. */
-    await env.DB.prepare("UPDATE trade_arrivals SET due = ? WHERE user_id = ?").bind(new Date(Date.now() - 1).toISOString(), a.u.id).run();
-    expect((await call("POST", `/trade/listings/${cl}/offer`, a.h, { give: { coins: 200 } })).status).toBe(200);
+    const lid = (await (await call("POST", "/trade/listings", a.h, { item: "frame-rope", want: { coins: 100 } })).json<any>()).mine[0].id;
+    expect(await purse(a)).toBe(0);
+    expect((await call("POST", `/trade/listings/${lid}/offer`, b.h, { give: { coins: 100 } })).status).toBe(200);
     expect(await purse(a)).toBe(100);
+    const cl = (await (await call("POST", "/trade/listings", c.h, { item: "head-cap", want: { coins: 80 } })).json<any>()).mine[0].id;
+    expect((await call("POST", `/trade/listings/${cl}/offer`, a.h, { give: { coins: 80 } })).status).toBe(200);
+    expect(await purse(a)).toBe(20);
   });
 });
 

@@ -17,15 +17,15 @@
    are hidden from it.
 
    The roll runs once, when the section first shows (rollWhenShown): about
-   0.9 s, the rows 0.12 s apart, each total counting up from the one
+   0.6 s, the rows 0.12 s apart, each total counting up from the one
    before the run, the gains fading in, the level bar sliding from where
-   it was, and one glint across the medal near 0.6 s. Never with reduced
+   it was, and one glint across the medal near 0.4 s. Never with reduced
    motion, and never under automation unless a gate asks
    (window.__ttTallies), as fx/count-up.js does; then the rows are drawn
    at once in their final state, which is how they are written. */
 
-import { reducedMotion } from "../util/motion.js";
-import { loadAnime } from "./count-up.js";
+import { reducedMotion, motionToken } from "../util/motion.js";
+import { loadAnime, COUNT_MS } from "./count-up.js";
 import { coinMark, compassMark, logbookMark, honorMark } from "./coin-line.js";
 import { ribbonSvg } from "../honors/ribbon-art.js";
 import { miniSvg } from "../honors/medal-art.js";
@@ -138,7 +138,7 @@ export async function playTallies(sec) {
   const A = await loadAnime();
   if (!A || !A.animate || !sec.isConnected) return;
   window.__ttTalliesPlayed = true;
-  const DUR = 900, STEP = 120;
+  const DUR = COUNT_MS, STEP = 120;
   rows.forEach((row, i) => {
     const delay = i * STEP;
     for (const el of row.querySelectorAll("[data-from][data-to]")) {
@@ -150,15 +150,15 @@ export async function playTallies(sec) {
       A.animate(v, { n: to, duration: DUR, delay, ease: "outExpo", onUpdate: show, onComplete: () => { v.n = to; show(); } });
     }
     const gain = row.querySelector(".results__tally-gain");
-    if (gain) { gain.style.opacity = "0"; A.animate(gain, { opacity: [0, 1], duration: 360, delay: delay + 300, ease: "outQuad", onComplete: () => { gain.style.opacity = ""; } }); }
+    if (gain) { gain.style.opacity = "0"; A.animate(gain, { opacity: [0, 1], duration: 350, delay: delay + 300, ease: "outQuad", onComplete: () => { gain.style.opacity = ""; } }); }
     const fill = row.querySelector(".xp-meter__fill[data-from]");
     if (fill) {
-      const to = fill.style.width;
-      fill.style.width = `${fill.dataset.from}%`;
-      A.animate(fill, { width: [`${fill.dataset.from}%`, to], duration: DUR, delay, ease: "outExpo" });
+      /* Grown by a transform, which moves no layout. */
+      const to = parseFloat(fill.style.width) || 0, from = Number(fill.dataset.from) || 0;
+      if (to > 0 && fill.animate) fill.animate([{ transform: `scaleX(${from / to})`, transformOrigin: "left" }, { transform: "none", transformOrigin: "left" }], { duration: DUR, delay, easing: motionToken("--ease"), fill: "backwards" });
     }
     const glint = row.querySelector(".results__glint");
-    if (glint) A.animate(glint, { translateX: ["-130%", "130%"], opacity: [0, 0.9, 0], duration: 420, delay: 600, ease: "inOutQuad" });
+    if (glint) A.animate(glint, { translateX: ["-130%", "130%"], opacity: [0, 0.9, 0], duration: 350, delay: 400, ease: "inOutQuad" });
   });
 }
 

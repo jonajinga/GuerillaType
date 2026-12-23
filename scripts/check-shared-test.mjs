@@ -25,7 +25,7 @@
         before anything else reads it.
      F. The sources: Share this test under Share in the card's More menu;
         the line above the text with its two sentences and Pin (the
-        Lucide pin); the share sheet's note for a test; test-link.js
+        pin); the share sheet's note for a test; test-link.js
         writes no setting; and the sentences this gate pins.
      G. With a build in _site: the typing page carries the line, hidden
         until a link opens it.
@@ -241,7 +241,7 @@ chk(/function rewriteAddress\(\) \{\n  \/\*[^\n]*\*\/\n  syncTestLink\(\{ choice
 const shell = pageSource("src/_includes/partials/practice/typing-shell.njk").replace(/\r\n/g, "\n");
 const line = (shell.match(/<div class="tt-test-link" id="tt-test-link">[\s\S]*?<\/div>/) || [""])[0];
 chk(/data-for="test">Shared setup: <span class="tt-test-link__name" id="tt-test-link-name">a typing test<\/span>\. Your own settings stay as they are\.<\/p>/.test(line) && /data-for="refused">That link named someone's own text or word list, which cannot be shared\. This is your usual test\.<\/p>/.test(line) && /data-for="broken">That setup link could not be read, so this is your usual test\. Ask for the link again to try the setup\.<\/p>/.test(line), "the line's three sentences: the setup named, refused, and a link that could not be read", line);
-chk(/<button type="button" class="btn btn--quiet tt-test-link__keep" id="tt-test-link-keep">Keep these settings<\/button>/.test(line) && /<button type="button" class="btn btn--quiet pin-btn tt-test-link__pin" id="tt-test-link-pin" aria-pressed="false">\{% inlineSvg "pin" %\}<span>Pin this setup<\/span><\/button>/.test(line), "and Keep these settings, and Pin this setup, a button with the Lucide pin and its name");
+chk(/<button type="button" class="btn btn--quiet tt-test-link__keep" id="tt-test-link-keep">Keep these settings<\/button>/.test(line) && /<button type="button" class="btn btn--quiet pin-btn tt-test-link__pin" id="tt-test-link-pin" aria-pressed="false">\{% inlineSvg "pin" %\}<span>Pin this setup<\/span><\/button>/.test(line), "and Keep these settings, and Pin this setup, a button with the pin and its name");
 chk(shell.indexOf('id="tt-test-link"') > 0 && shell.indexOf('id="tt-test-link"') < shell.indexOf('id="tt-stage"'), "above the text");
 const css = read("src/assets/css/partials/components/typing-surface.css");
 chk(/\.tt-test-link\{display:none\}/.test(css) && /html\[data-test-link="test"\] \.tt-test-link,\nhtml\[data-test-link="refused"\] \.tt-test-link,\nhtml\[data-test-link="broken"\] \.tt-test-link\{/.test(css) && /min-height:44px;min-width:44px/.test(css), "shown only by the head's mark, with 44 px buttons");

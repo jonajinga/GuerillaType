@@ -7,7 +7,6 @@ Everything GuerillaType made is dedicated to the public domain under [CC0 1.0 Un
 | `src/`, `lib/`, `scripts/`, `workers/`, `functions/`, `art/`, `design/` | The project's own code, words and drawings | CC0 1.0, except the folders below |
 | `src/assets/vendor/` | Libraries sent to browsers | Each its own (ISC, MIT, Apache-2.0, MPL-2.0, BSD), with its license file beside it |
 | `src/assets/fonts/` | Fonts | OFL 1.1, Apache-2.0 or UFL 1.0; texts in `src/assets/fonts/licenses/` |
-| `src/assets/img/icons/` | Lucide icons | ISC |
 | `src/assets/sounds/` | Recorded key sounds | CC0, and one set under CC BY 3.0 whose credit must be kept |
 | `src/assets/audio/` | Background sounds and music | CC0 or public domain |
 | `src/assets/img/backgrounds/`, `src/assets/img/myths/`, `src/assets/img/covers/` | Paintings, prints and covers | CC0 or public domain |

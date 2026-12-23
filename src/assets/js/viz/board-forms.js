@@ -25,20 +25,59 @@
    `accent` a key in the board's accent color. */
 
 import { keyboardCaps } from "./keyboard-geometry.js";
+import { isFreeId, isKnown, lineOf, readPlaces, bounds, corners, writePlaces, UNIT } from "./free-board.js";
 
 export const BOARD_FORMS = ["60", "75", "tkl", "full", "split", "ortho", "typewriter"];
 /* The shape of the typing keys alone, for a narrow screen, and the shape the
    main block of each form is laid out in. */
 export const FORM_SHAPE = { split: "split", ortho: "matrix" };
 export const shapeOfForm = (form) => FORM_SHAPE[form] || "staggered";
+/* A form is one of the seven, or a person's own board whose places are known
+   (viz/free-board.js). */
+export const isForm = (form) => BOARD_FORMS.includes(form) || (isFreeId(form) && isKnown(form));
+
+/* What stands on a key of a free board that types no letter: its name, its
+   mark, and its code, as the seven forms have it. */
+let KEYS = null;
+export const keyName = (c, n = 0) => `${c.kind === "char" ? c.code : c.kind === "space" ? "_space" : c.code || c.id}${n ? `.${n + 1}` : ""}`;
+export function plainKeys() {
+  if (KEYS) return KEYS;
+  KEYS = new Map();
+  for (const f of ["full", "75", "ortho", "split"]) for (const c of boardCaps(f, "qwerty").caps) if (c.kind !== "char" && !KEYS.has(keyName(c))) KEYS.set(keyName(c), { id: c.id, code: c.code, base: c.base, shift: c.shift, finger: c.finger, kind: c.kind, label: c.label, ...(c.sym ? { sym: c.sym } : {}), ...(c.accent ? { accent: true } : {}), ...(c.pad ? { pad: true } : {}) });
+  /* Keys to add, that a real keyboard may have to spare. */
+  for (let i = 13; i <= 24; i++) KEYS.set(`F${i}`, { id: `_f${i}`, code: `F${i}`, base: "", shift: "", finger: "", kind: "mod", label: `f${i}` });
+  return KEYS;
+}
+/* A form's keys as places, to begin a free board from (viz/free-board.js). */
+export function placesOf(form, layoutId = "qwerty") {
+  const n = {};
+  return boardCaps(form, layoutId).caps.map((c) => { const k = keyName(c); n[k] = (n[k] || 0) + 1; const rot = c.rot || 0, cut = c.notch || 0;
+    /* A tall Enter is cut to the width of its lower half, so it covers no key. */
+    return { key: keyName(c, n[k] - 1), x: Math.round((c.x + (c.w + cut) / 2) * UNIT), y: Math.round((c.y + c.h / 2) * UNIT), w: Math.round((c.w - cut) * UNIT), h: Math.round(c.h * UNIT), r: rot }; });
+}
+function freeCaps(form, layoutId) {
+  const places = readPlaces(lineOf(form)), b = bounds(places), lay = new Map(keyboardCaps(layoutId, { shape: "staggered", labels: "lower", keys: "numbers" }).caps.filter((c) => c.kind === "char").map((c) => [c.code, c])), plain = plainKeys(), mid = (b.x0 + b.x1) / 2, caps = [];
+  for (const p of places) {
+    const name = p.key.replace(/\.\d$/, ""), own = lay.get(name), k = own || plain.get(name);
+    /* A key this layout has no letter for stands there blank. */
+    const it = k ? { id: k.id, code: k.code, base: k.base, shift: k.shift, finger: k.finger, kind: k.kind, label: k.kind === "space" ? "" : k.label, ...(k.sym ? { sym: k.sym } : {}), ...(k.accent ? { accent: true } : {}), ...(k.pad ? { pad: true } : {}) } : { id: `_${name}`, code: name, base: "", shift: "", finger: "", kind: "mod", label: "" };
+    const x = p.x / UNIT - b.x0, y = p.y / UNIT - b.y0, w = p.w / UNIT, h = p.h / UNIT;
+    /* A key's drawing stops a gap short of its place on the right and below, so it is turned about the middle of what is drawn. */
+    caps.push({ ...it, place: p.key, x: x - w / 2, y: y - h / 2, w, h, right: own ? own.right : x > mid - b.x0, ...(p.r ? { rot: p.r, px: x * 70 - 3, py: y * 62 - 3 } : {}) });
+  }
+  return { caps, width: b.x1 - b.x0, height: b.y1 - b.y0 };
+}
+/* What a saved line looks like for a form: for Start from. */
+export const lineFrom = (form, layoutId) => writePlaces(placesOf(form, layoutId));
 
 const CACHE = new Map();
 /* `apart` stands a split board's halves far enough from each other for a case
    round each; the pictures in the Shop draw the two on one base. */
 const APART = 0.9;
 export function boardCaps(form, layoutId = "qwerty", { apart = true } = {}) {
-  const key = `${form}|${layoutId}|${apart}`;
+  const key = `${isFreeId(form) ? lineOf(form) : form}|${layoutId}|${apart}`;
   if (CACHE.has(key)) return CACHE.get(key);
+  if (isFreeId(form)) { const got = freeCaps(form, layoutId); if (CACHE.size > 60) CACHE.clear(); CACHE.set(key, got); return got; }
   const site = keyboardCaps(layoutId, { shape: shapeOfForm(form), labels: "lower", keys: "full" });
   const caps = [];
   for (const c of site.caps) {
@@ -110,8 +149,15 @@ export function boardCaps(form, layoutId = "qwerty", { apart = true } = {}) {
 /* THE CASE. A split board has two, one for each hand: `halves` are
    the runs of keys, in key widths, that a case is drawn round. */
 export function casesOf(form, { caps, width, height }) {
+  if (isFreeId(form)) return [{ x: 0, y: 0, w: width, h: height }];
   if (form !== "split") return [{ x: 0, y: 0, w: width, h: height }];
   const L = caps.filter((c) => !c.right), R = caps.filter((c) => c.right);
   const end = Math.max(...L.map((c) => c.x + c.w)), start = Math.min(...R.map((c) => c.x));
   return [{ x: 0, y: 0, w: end, h: height }, { x: start, y: 0, w: width - start, h: height }];
 }
+
+/* The case of a free board: a piece under each key, wide enough that they join
+   into one, so it fits whatever a person makes. Each piece is a rectangle and
+   its turn, in key widths. */
+export const shellsOf = (form, { caps }) => (isFreeId(form) ? caps.map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h, rot: c.rot || 0, px: c.px, py: c.py })) : null);
+export { corners };

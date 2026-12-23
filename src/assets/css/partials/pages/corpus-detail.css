@@ -89,7 +89,7 @@
    Continue and Read, pages/library.css). */
 .corpus-page__go{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);flex:1 1 auto;max-width:24rem;white-space:nowrap}
 .corpus-page__go .btn{justify-content:center}
-.corpus-page__go .btn .icon{width:18px;height:18px}
+.corpus-page__go .btn .icon{width:1.25rem;height:1.25rem}
 .corpus-page__actions .more-menu{text-align:left}
 /* Favorite and the rating (marks-ui.js wires them), as the reader's More
    draws them (pages/reader.css): Favorite is a row, and the five stars
@@ -98,7 +98,7 @@
 .corpus-page__actions .quote-marks__fav{flex:1 1 100%}
 .corpus-page__actions .quote-marks__fav[aria-pressed="true"]{background:transparent;color:var(--fg-0)}
 .corpus-page__actions .quote-marks__fav[aria-pressed="true"] .more-menu__icon{color:var(--accent)}
-.corpus-page__actions .quote-marks__fav[aria-pressed="true"] .icon{fill:currentColor}
+.corpus-page__actions .quote-marks__fav[aria-pressed="true"] .icon{fill-rule:nonzero}
 .corpus-page__actions .quote-marks__stars{padding-left:calc(.75rem + 18px + .7rem - 12px)}
 .corpus-page__actions .quote-marks__note{flex-basis:100%;padding:0 .75rem .5rem;text-align:left}
 
@@ -121,7 +121,7 @@
 }
 .corpus-page__prev a{padding-left:.25rem}
 .corpus-page__next a{padding-right:.25rem}
-.corpus-page__nav a .icon{width:16px;height:16px}
+.corpus-page__nav a .icon{width:1rem;height:1rem}
 .corpus-page__nav a:hover{background:var(--bg-1);color:var(--fg-0)}
 /* `hidden` is said out loud: the display rule below is an author rule
    of the same specificity as the UA's [hidden], and would win. */
@@ -130,7 +130,7 @@
   display:inline-flex;align-items:center;gap:.35rem;margin:0;
   color:var(--fg-2);white-space:nowrap;
 }
-.corpus-page__done > .icon{width:16px;height:16px}
+.corpus-page__done > .icon{width:1rem;height:1rem}
 
 @media (max-width:600px){
   .corpus-page__title,.corpus-page__title--text{font-size:var(--fs-600)}

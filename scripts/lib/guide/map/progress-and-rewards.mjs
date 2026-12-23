@@ -178,7 +178,7 @@ export default {
         open: [{ label: "Open the Shop's keyboards", href: "/you/shop/#keyboards" }, { label: "Open Settings, Keyboard", href: "/settings/keyboard/" }] },
       { slug: "the-workbench", title: "The workbench",
         summary: "How to build your on-screen keyboard: builds, form, legends, switches, parts, and the Fn key.",
-        asks: ["build my keyboard", "workbench", "keyboard builds", "keycaps and case", "save a picture of my keyboard", "play my best run"],
+        asks: ["build my keyboard", "workbench", "keyboard builds", "keycaps and case", "save a picture of my keyboard", "play my best run", "print my keyboard", "keyboards people made", "try another person's keyboard"],
         covers: ["page:/keyboard/"],
         also: ["keyboard-lights", "keyboards-you-own", "supply-depot"],
         open: [{ label: "Open the workbench", href: "/keyboard/" }] },

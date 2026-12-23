@@ -73,7 +73,7 @@
 .sbook__ch > :last-child{min-width:0;overflow-wrap:anywhere}
 .sbook__n{flex:none;min-width:1.5rem;text-align:right;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .sbook [data-sb-state]{flex:none}
-.sbook [data-sb-state] .icon{display:block;width:18px;height:18px}
+.sbook [data-sb-state] .icon{display:block;width:1.25rem;height:1.25rem}
 .sbook .glist__row[aria-current]{font-weight:inherit}
 .sbook__type{width:100%;justify-content:center}
 .sbook__go{margin-bottom:var(--space-5)}

@@ -45,7 +45,6 @@
    time, with Show more; and a draw only moves the rows it shows. */
 
 import { foldText } from "./fold.js";
-import { swipeToClose } from "./sheet-swipe.js";
 
 const NS = "tt:list:";
 const ORDER_NS = "tt:list-order:";
@@ -62,6 +61,12 @@ export function foldsFollowFilters(root, results) {
   return () => {
     const on = !!(root.querySelector("[data-lc-q]").value.trim()) || [...root.querySelectorAll("[data-lc-filter]")].some((el) => el.value);
     const folds = [...results.querySelectorAll("details[data-lc-group]")];
+    /* The groups open and shut together: their chevrons do not each turn
+       (plans/motion-2.md, M6). */
+    if (on === !wasOpen) {
+      results.setAttribute("data-no-ease", "");
+      requestAnimationFrame(() => requestAnimationFrame(() => results.removeAttribute("data-no-ease")));
+    }
     if (on && !wasOpen) {
       wasOpen = new Set(folds.filter((d) => d.open));
       for (const d of folds) d.open = true;
@@ -410,8 +415,6 @@ export function mountListControls(opts) {
     sheet.addEventListener("click", (e) => {
       if (e.target.closest(".lc-sheet__more button") && sheet.open) { returnFocus = false; sheet.close(); }
     }, true);
-    /* The sheet is the box that moves (components/sheet.css). */
-    swipeToClose(sheet, closeSheet);
   }
 
   /* An address that names a row (/changelog/#release-47) shows it, however

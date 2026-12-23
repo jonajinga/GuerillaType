@@ -3,7 +3,7 @@
    strip with every racer's mark on it. Loaded when a live race starts,
    never with the typing page.
 
-   createTrack({ id, racers, form, reduced }) -> { el, move, figure, finish, destroy }
+   createTrack({ id, racers, form, reduced }) -> { el, move, figure, finish, keys, typed, destroy }
      racers  [{ n, name, mark, you, rec }], you first
      form    "lanes" or "strip" (trackForm below)
      move(n, share)        how far along the text, 0 to 1. By transform
@@ -15,6 +15,9 @@
                            time. Until then a mark stops just short of it,
                            since positions are smoothed between messages and
                            could cross early.
+
+     keys(n, k)            the racer's own keyboard, in their lane (live/lane-keys.js)
+     typed(n, i, text)     its key for the last of i letters goes down
 
    Hidden from screen readers: the place list says who is where, as it did. */
 import { icon } from "../util/icons.js";
@@ -46,6 +49,7 @@ export function createTrack({ id, racers, form, reduced = false }) {
   const flag = () => { const f = el("span", "race-track__flag"); f.innerHTML = icon("flag"); return f; };
   const lanes = form === "lanes";
   const by = new Map();
+  const boards = new Map(), whos = new Map();
   let shared = null, sharedFigure = null;
   if (!lanes) {
     shared = el("div", "race-track__line");
@@ -64,6 +68,7 @@ export function createTrack({ id, racers, form, reduced = false }) {
     if (lanes) {
       const who = el("span", "race-track__who");
       who.append(markNode(r.mark), el("span", "race-track__name", r.you ? "You" : r.name));
+      whos.set(r.n, who);
       if (r.rec) { const h = el("span", "race-track__rec"); h.innerHTML = icon("history"); who.append(h); }
       line.append(flag());
       root.append(who, line, figure);
@@ -107,10 +112,13 @@ export function createTrack({ id, racers, form, reduced = false }) {
       if (!room) measure();
       const o = by.get(n);
       if (!o || o.done) return;
+      if (boards.has(n)) boards.get(n).rest();
       o.done = true;
       put(o);
       if (o.figure && ms > 0) { o.figure.textContent = exactTime(ms); o.figure.dataset.time = ""; }
     },
+    keys(n, k) { const who = whos.get(n); if (!k || !who || boards.has(n)) return; boards.set(n, k); who.append(k.el); measure(); },
+    typed(n, i, text) { const k = boards.get(n); if (k && !reduced && !by.get(n).done) k.at(i, text); },
     destroy() { if (seen) seen.disconnect(); root.remove(); },
   };
 }

@@ -1,7 +1,6 @@
 import { motionAllowed, onMotionChange } from "../util/motion.js";
 import { fitCursor } from "./cursor-fit.js";
-/* How long the cursor glides from letter to letter, by Cursor glide speed. */
-const GLIDE_MS = { fast: 80, medium: 120, slow: 180 };
+import { GLIDE_MS, glideFrames } from "./caret-glide.js";
 import { dirOfText, wordDir } from "./text-direction.js";
 import { WordEffects, wordEffectOf, wordEffectOnOf } from "./word-effects.js";
 
@@ -379,7 +378,7 @@ export class Renderer {
     t.className = this.caret.className.replace(/\s*tt-caret--wrong/, "") + " tt-caret--trail";
     t.style.left = left;
     t.style.top = top;
-    if (typeof t.animate === "function") t.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration: 320, easing: "ease-out" });
+    if (typeof t.animate === "function") t.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration: 350, easing: "ease-out" });
   }
   _reducedMotionNow() {
     return reducedNow();
@@ -1324,15 +1323,7 @@ export class Renderer {
     }
     dx += x0 - x1; dy += y0 - y1;
     if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(vx) + Math.abs(vy) < 0.01) { if (g) { g.a.cancel(); this._glideNow = null; } return; }
-    /* A critically damped slide that settles within the glide's time. */
-    const w = 6 / ms, N = 10, frames = [];
-    const at = (d, v, s) => (d + (v + w * d) * s) * Math.exp(-w * s);
-    const ex = at(dx, vx, ms), ey = at(dy, vy, ms);
-    for (let n = 0; n <= N; n++) {
-      const s = ms * n / N, f = n / N;
-      const px = at(dx, vx, s) - ex * f, py = at(dy, vy, s) - ey * f;
-      frames.push({ transform: `translate(${px.toFixed(2)}px,${py.toFixed(2)}px)` });
-    }
+    const { frames, w } = glideFrames(dx, dy, vx, vy, ms);
     /* One animation for the cursor, its keyframes and time set afresh on
        each move: no new object for every key (check-typing-perf). */
     let a = this._glideAnim;

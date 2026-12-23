@@ -215,9 +215,9 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 .book-reader__para:hover{background:var(--bg-1)}
 .book-reader__para.is-typed{color:var(--fg-2)}
 .book-reader__tick{position:absolute;left:-1.25rem;top:.8rem;display:inline-flex;color:var(--fg-2)}
-.book-reader__tick .icon{width:16px;height:16px}
+.book-reader__tick .icon{width:1rem;height:1rem}
 .book-reader__para-reset.btn--icon{flex:none;width:36px;height:36px;min-height:36px;margin-top:.25rem;color:var(--fg-2);opacity:0;transition:opacity var(--t-fast) var(--ease)}
-.book-reader__para-reset.btn--icon .icon{width:16px;height:16px}
+.book-reader__para-reset.btn--icon .icon{width:1rem;height:1rem}
 .book-reader__para-wrap.is-typed:hover .book-reader__para-reset,
 .book-reader__para-wrap.is-typed:focus-within .book-reader__para-reset,
 .book-reader__para-reset:focus-visible{opacity:1}

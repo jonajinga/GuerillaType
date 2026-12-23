@@ -53,7 +53,8 @@
 
 import { layoutRows, getLayout, ROW_CODES } from "../engine/layouts.js";
 import { REGISTRY } from "../engine/layout-registry.js";
-import { BOARD_FORMS, boardCaps, casesOf, shapeOfForm } from "./board-forms.js";
+import { boardCaps, casesOf, shapeOfForm, isForm, shellsOf } from "./board-forms.js";
+import { isFreeId, lineOf } from "./free-board.js";
 
 export const KB_SHAPES = ["staggered", "split", "matrix", "split-matrix", "alice", "steno", "steno-matrix"];
 export const KB_LABELS = ["lower", "upper", "blank", "shift", "fading"];
@@ -92,7 +93,7 @@ export function drawnLayout(prefs, typingLayout) {
 export function boxKey(layout, look) {
   const id = layout || "qwerty";
   const l = drawnLook(look || KB_LOOK_DEFAULTS);
-  if (id !== "numpad" && l.board) return `${id}~board-${l.board}`;
+  if (id !== "numpad" && l.board) return `${id}~board-${l.board}${isFreeId(l.board) ? `-${lineOf(l.board).length}-${sum(lineOf(l.board))}` : ""}`;
   if (id === "numpad" || (l.shape === "staggered" && l.keys === "numbers")) return id;
   return `${id}~${l.shape}~${l.keys}`;
 }
@@ -101,10 +102,12 @@ export function boxKey(layout, look) {
    text needs NARROW px to be read; on less, its typing keys are drawn, in its
    own shape, with the keys the person chose. `stage` (the workbench, a public
    page) always shows the whole of it: there it is a picture. */
+/* A short number for a line, so a free board that was changed has another box. */
+const sum = (t) => { let v = 7; for (let i = 0; i < t.length; i++) v = (v * 31 + t.charCodeAt(i)) % 1000003; return v; };
 export const NARROW = 640;
 export const narrowScreen = () => typeof window !== "undefined" && window.innerWidth > 0 && window.innerWidth < NARROW;
 export function drawnLook(look, narrow = narrowScreen()) {
-  if (!look || !BOARD_FORMS.includes(look.board)) return look && look.board ? { ...look, board: "" } : look;
+  if (!look || !isForm(look.board)) return look && look.board ? { ...look, board: "" } : look;
   if (look.stage || !narrow) return look;
   return { ...look, board: "", shape: shapeOfForm(look.board), round: look.board === "typewriter" };
 }
@@ -350,14 +353,19 @@ export const capsOf = (layoutId, look) => (look && look.board ? boardCaps(look.b
    page, adds the extras a build wears: { mat, rest, cable }, each true or
    not. The box holds all of it, so a saved picture has it too. */
 export const CASE_PAD = 16;
+/* How far each piece of a free board's case reaches past its key: enough that the pieces join. */
+export const SHELL_PAD = 27;
 export function stageOf(layoutId, look) {
   const got = capsOf(layoutId, look), st = look.stage || {}, r = (v) => Math.round(v * 100) / 100;
   const inner = look.board ? [0, 0, got.width * PITCH_X - GAP, got.height * PITCH_Y - GAP]
     : got.box ? [got.box[0], got.box[1], got.box[2], got.box[3] - 24] : [0, 0, got.width * PITCH_X - GAP, (got.height - 1) * PITCH_Y + CELL_H];
-  const cases = look.board ? casesOf(look.board, got).map((c) => ({ x: r(c.x * PITCH_X - CASE_PAD), y: -CASE_PAD, w: r(c.w * PITCH_X - GAP + 2 * CASE_PAD), h: r(c.h * PITCH_Y - GAP + 2 * CASE_PAD) }))
+  const P = isFreeId(look.board) ? SHELL_PAD + 2 : CASE_PAD;
+  const cases = look.board ? casesOf(look.board, got).map((c) => ({ x: r(c.x * PITCH_X - P), y: -P, w: r(c.w * PITCH_X - GAP + 2 * P), h: r(c.h * PITCH_Y - GAP + 2 * P) }))
     : [{ x: r(inner[0] - CASE_PAD), y: r(inner[1] - CASE_PAD), w: r(inner[2] + 2 * CASE_PAD), h: r(inner[3] + 2 * CASE_PAD) }];
+  /* A free board has a case of many pieces, drawn under its keys. */
+  const shells = look.board && shellsOf(look.board, got);
   let x0 = Math.min(...cases.map((c) => c.x)), y0 = cases[0].y, x1 = Math.max(...cases.map((c) => c.x + c.w)), y1 = y0 + cases[0].h;
-  const w = x1 - x0, out = { cases };
+  const w = x1 - x0, out = shells ? { cases, shells } : { cases };
   if (st.cable) { out.cable = { x: r(x0 + w * 0.62), y: y0, to: 0 }; y0 -= 46; }
   if (st.rest) { out.rest = { x: r(x0 + w * 0.19), y: r(y1 + 16), w: r(w * 0.62), h: 30 }; y1 += 16 + 30; }
   if (st.mat) { x0 -= 44; x1 += 44; y0 -= st.cable ? 8 : 40; y1 += st.rest ? 22 : 40; out.mat = { x: r(x0), y: r(y0), w: r(x1 - x0), h: r(y1 - y0) }; }

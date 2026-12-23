@@ -208,14 +208,14 @@ export default {
 
     return {
       start() { game.start(); paint(); nextKey(); },
-      frame(dt) {
+      frame(dt, _ms, last = true) {
         const d = dt / 1000, held = s.volley, phase = s.phase;
         game.advance(d);
         if (phase !== "acts" && s.phase === "end") return;
         const lights = sky.lightsFor(s.phase === "acts" ? s.volley : 14);
         sky.light(lights);
         sky.step(d);
-        sky.paint();
+        if (last) sky.paint();
         ui.fuse.style.transform = `scaleX(${game.fuse().toFixed(3)})`;
         if (titleLeft > 0 && (titleLeft -= dt) <= 0) ui.title.classList.remove("is-on");
         if (noteLeft > 0 && (noteLeft -= dt) <= 0) paintHeld();

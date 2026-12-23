@@ -3,7 +3,7 @@
    in, then the languages whose list is deep enough to be offered by its
    best known too (engine/themed-lists.js). */
 export const TOP = 300;
-export const FAMILIES = [["medicine","Medicine and the body"],["science","Science"],["nature","Living things"],["culture","Culture"]];
+export const FAMILIES = [["medicine","Medicine and the body"],["science","Science"],["nature","Living things"],["places","Places"],["culture","Culture"]];
 export const LIST_LANGS = {"en":"English","ar":"Arabic","nl":"Dutch","fr":"French","de":"German","id":"Indonesian","it":"Italian","pl":"Polish","pt":"Portuguese","ru":"Russian","es":"Spanish","tr":"Turkish","sci":"Scientific names"};
 export const THEMES = {
   "diseases": ["Diseases and disorders","medicine","en ar nl fr de id it pl pt ru es tr","en ar nl fr de id it pl pt ru es tr"],
@@ -62,6 +62,15 @@ export const THEMES = {
   "amphibians": ["Frogs and other amphibians","nature","en ar nl de pl ru es sci","en sci"],
   "butterflies": ["Butterflies","nature","en sci","sci"],
   "dragonflies": ["Dragonflies and damselflies","nature","en nl de sci","sci"],
+  "spiders": ["Spiders","nature","en nl de sci","sci"],
+  "true-bugs": ["Aphids, cicadas, and other bugs","nature","en nl fr de pl sci","en sci"],
+  "grasshoppers": ["Grasshoppers and crickets","nature","en de sci","sci"],
+  "crustaceans": ["Crabs, shrimp, and their kin","nature","en nl fr de es sci","en sci"],
+  "mollusks": ["Snails, clams, and other mollusks","nature","en nl de pl sci","en sci"],
+  "bees-wasps-ants": ["Bees, wasps, and ants","nature","en nl de pl ru sci","sci"],
+  "flies": ["Flies and mosquitoes","nature","en nl de sci","sci"],
+  "beetles": ["Beetles","nature","en nl fr de pl ru sci","sci"],
+  "moths": ["Moths","nature","en nl fr de pl ru sci","en nl sci"],
   "dinosaurs": ["Dinosaurs","nature","en ar nl fr de id it pl pt ru es tr","en nl fr de id it pl pt es tr"],
   "horse-breeds": ["Horse and pony breeds","nature","en nl fr de it pl ru es"],
   "flowering-plants": ["Flowering plants","nature","en ar nl fr de id pl pt ru es tr sci","en ar nl fr de pl ru sci"],
@@ -82,5 +91,18 @@ export const THEMES = {
   "herbs-spices": ["Herbs and spices","nature","en fr de ru"],
   "plant-parts": ["Parts of a plant","nature","en ar nl fr de id it pl pt ru es"],
   "plant-families": ["Plant families","nature","en ar de pl ru"],
+  "cities": ["Cities of the world","places","en ar nl fr de id it pl pt ru es tr","en ar nl fr de id it pl pt ru es tr"],
+  "ancient-cities": ["Ancient cities","places","en ar nl fr de id it pl pt ru es tr","en es"],
+  "rivers": ["Rivers","places","en ar nl fr de id it pl pt ru es tr","en ar nl fr de it pl pt ru es tr"],
+  "lakes": ["Lakes","places","en ar nl fr de id it pl pt ru es tr","en fr de it pl ru es tr"],
+  "seas": ["Seas, bays, and straits","places","en ar nl fr de id it pl pt ru es tr","en fr de it ru es"],
+  "waterfalls": ["Waterfalls","places","en ar nl fr de it pl ru es","en"],
+  "mountains": ["Mountains","places","en ar nl fr de id it pl pt ru es tr","en ar nl fr de it pl pt ru es"],
+  "mountain-ranges": ["Mountain ranges","places","en ar nl fr de id it pl pt ru es tr","en fr de it pl ru es"],
+  "volcanoes": ["Volcanoes","places","en ar nl fr de id it pl pt ru es tr","en"],
+  "islands": ["Islands and archipelagos","places","en ar nl fr de id it pl pt ru es tr","en ar nl fr de id it pl pt ru es tr"],
+  "peninsulas": ["Peninsulas and capes","places","en ar nl fr de id it pl pt ru es tr","en de"],
+  "deserts": ["Deserts","places","en ar fr de it ru es"],
+  "national-parks": ["National parks","places","en ar nl fr de id it pl pt ru es tr","en nl fr de ru es"],
   "element-symbols": ["Element symbols","science",""],
 };

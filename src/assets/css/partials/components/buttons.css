@@ -76,6 +76,6 @@
    focus (data-tip). Pressed, its icon fills. */
 .btn--icon{width:44px;height:44px;min-height:44px;padding:0;gap:0;background:transparent;color:var(--fg-1)}
 .btn--icon:hover,.btn--icon:focus-visible{background:var(--bg-2);color:var(--fg-0)}
-.btn--icon .icon{width:20px;height:20px}
+.btn--icon .icon{width:1.25rem;height:1.25rem}
 .btn--icon[aria-pressed="true"]{color:var(--fg-0)}
-.btn--icon[aria-pressed="true"] .icon{fill:currentColor}
+.btn--icon[aria-pressed="true"] .icon{fill-rule:nonzero}

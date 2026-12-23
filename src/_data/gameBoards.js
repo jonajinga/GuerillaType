@@ -13,10 +13,12 @@
 
    A race's mode is named by its ghost's speed, which the page writes in
    the reader's unit (`ghost`); every other mode by its label. */
+import { withPlaceIcons } from "../../lib/icon-family.js";
 import games from "./games.js";
 import { boardOfMode, gameBoard, GAME_BOARDS } from "../assets/js/games/game-boards.js";
 
-export default games
+/* Each link takes the icon of its own address (lib/icon-family.js). */
+export default withPlaceIcons(games
   .map((g) => ({
     id: g.id, title: g.title, url: g.url, icon: g.icon,
     boards: g.modes
@@ -29,4 +31,4 @@ export default games
   }))
   .filter((g) => g.boards.length)
   .concat([{ id: "chain", title: "Word chain", url: "/modes/word-chain/", icon: "puzzle", boards: [{ board: "chain", mode: "chain", label: "Longest chain", only: true }] }])
-  .concat([{ id: "ladder", title: "Word ladder", url: "/practice/?mode=ladder", icon: "git-commit-vertical", boards: [{ board: "ladder", mode: "daily", label: "Today’s ladder", only: true, daily: true }] }]);
+  .concat([{ id: "ladder", title: "Word ladder", url: "/practice/?mode=ladder", icon: "git-commit-vertical", boards: [{ board: "ladder", mode: "daily", label: "Today’s ladder", only: true, daily: true }] }]));

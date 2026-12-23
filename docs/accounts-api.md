@@ -364,6 +364,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 |---|---|---|
 | GET | `/keyboards/partners` | The partner keyboards on sale. Public. |
 | GET | `/trade` | The Trading Post as the account sees it: coins, items, listings, offers and trades. |
+| GET | `/trade/listings` | The open listings that anyone may see, for a reader who is not signed in: each thing and what is wanted for it. No one is named. |
 | POST | `/trade/add` | Adds, once, the count of a profile that joined the account after its ledger had started. |
 | POST | `/trade/buy` | Buys an item from the Supply Depot with coins. |
 | POST | `/trade/earn` | Credits coins for missions and achievements earned. |

@@ -42798,5 +42798,12 @@
    "label": "Gypsy Vanner horse",
    "why": "the name uses a word that demeans a people"
   }
+ ],
+ "beetles": [
+  {
+   "id": "Q139796",
+   "label": "Anophthalmus hitleri",
+   "why": "left out by its name, in every language and in the scientific names"
+  }
  ]
 }

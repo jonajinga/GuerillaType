@@ -26,11 +26,11 @@
 .lib-tools{display:flex;flex-direction:column;gap:var(--space-3);margin-bottom:var(--space-3)}
 .lib-tools__row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
 .lib-search{position:relative;flex:1 1 16rem;min-width:0;display:block}
-.lib-search > .icon{position:absolute;left:.85rem;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--fg-2);pointer-events:none}
+.lib-search > .icon{position:absolute;left:.85rem;top:50%;width:1.25rem;height:1.25rem;margin-top:-9px;color:var(--fg-2);pointer-events:none}
 .lib-search input{padding-left:2.6rem}
 /* On the narrowest phones the box trims its padding, so its hint is not cut. */
 @media (max-width:359.98px){.lib-search input{padding-left:2.3rem;padding-right:.5rem}}
-.lib-tools__row > .btn .icon{width:18px;height:18px}
+.lib-tools__row > .btn .icon{width:1.25rem;height:1.25rem}
 
 /* The books' three filters. */
 .lib-select{flex:1 1 11rem;width:auto;min-width:0}
@@ -125,8 +125,8 @@ main:not(:has([data-lc=recipe],[data-lc=proverb],[data-lc=songs],[data-lc=storie
 .lib-item__marks{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--space-2);min-width:calc(32px + var(--space-2));color:var(--fg-1)}
 #quotes-list .lib-item__marks{min-width:calc(48px + 2 * var(--space-2))}
 .lib-item__mark{display:inline-flex}
-.lib-item__mark .icon{width:16px;height:16px}
-.lib-item__mark--fav .icon{fill:currentColor}
+.lib-item__mark .icon{width:1rem;height:1rem}
+.lib-item__mark--fav .icon{fill-rule:nonzero}
 /* Type, quiet: a light fill and a smaller box than a page's buttons,
    forty times down a screen; its target is 44 px (buttons.css,
    .btn--small). A full 44 px on a touch screen. */
@@ -146,7 +146,7 @@ main:not(:has([data-lc=recipe],[data-lc=proverb],[data-lc=songs],[data-lc=storie
   display:inline-flex;align-items:center;justify-content:flex-end;gap:.3rem;min-width:6rem;
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1);font-variant-numeric:tabular-nums;
 }
-.library-row__progress .icon{width:16px;height:16px}
+.library-row__progress .icon{width:1rem;height:1rem}
 .library-row__read{display:inline-flex;margin-right:.2rem}
 
 /* A cover in a list (partials/cover.njk, lib/cover-sheets.js): a
@@ -187,7 +187,7 @@ main:not(:has([data-lc=recipe],[data-lc=proverb],[data-lc=songs],[data-lc=storie
 .collection__kind{flex:none;color:var(--fg-2)}
 .collection__row-actions{display:flex;flex:none}
 .collection__row-actions .btn--icon{color:var(--fg-2)}
-.collection__row-actions .btn--icon .icon{width:18px;height:18px}
+.collection__row-actions .btn--icon .icon{width:1.25rem;height:1.25rem}
 .collection__row-actions .btn--icon[disabled]{opacity:.35}
 .collection__empty{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .collection__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:auto}
@@ -233,7 +233,7 @@ main:not(:has([data-lc=recipe],[data-lc=proverb],[data-lc=songs],[data-lc=storie
 .lib-pager{max-width:var(--col-list);margin:var(--space-6) auto 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--space-2)}
 .lib-pager[hidden]{display:none}
 .lib-pager .btn{gap:var(--space-1)}
-.lib-pager .btn .icon{width:18px;height:18px}
+.lib-pager .btn .icon{width:1.25rem;height:1.25rem}
 .lib-pager__list{display:flex;flex-wrap:wrap;gap:var(--space-1);list-style:none;margin:0;padding:0}
 .lib-pager__list a,.lib-pager__here{display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap-target);min-height:var(--tap-target);padding:0 var(--space-1);border-radius:var(--radius);font-variant-numeric:tabular-nums}
 .lib-pager__list a{color:var(--fg-1)}
@@ -310,7 +310,7 @@ html[data-author-view] .lc-head .page-title__heading{grid-column:1 / -1;font-siz
 .dlg-work[hidden],.dlg-all[hidden]{display:none}
 .dlg-work__back{margin:0 0 var(--space-2)}
 .dlg-work__back a{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap-target)}
-.dlg-work__back .icon{width:18px;height:18px}
+.dlg-work__back .icon{width:1.25rem;height:1.25rem}
 .dlg-work__title{margin:0;font-size:var(--fs-600);overflow-wrap:anywhere}
 .dlg-work__title:focus{outline:none}
 .dlg-work__line{margin-bottom:var(--space-4)}

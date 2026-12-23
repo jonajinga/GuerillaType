@@ -28,7 +28,7 @@ import { readSessionCache } from "./util/session-cache.js";
 import { myWorn } from "./social/my-outfit.js";
 import { ownShown } from "./engine/kept-rank.js";
 import { setCodename } from "./social/rank-tag.js";
-import { ledgerOf } from "./engine/depot.js";
+import { coinsNow } from "./social/my-coins.js";
 import { comingLine, keptPurse } from "./social/trade-sync.js";
 import { totalsOf } from "./engine/service.js";
 import { weekLine } from "./util/service-line.js";
@@ -115,10 +115,9 @@ export function paintCard(root = document) {
   }
   let n = 0;
   try {
-    const purse = keptPurse();
-    n = purse ? purse.coins : (p ? ledgerOf(p).balance : 0);
+    n = coinsNow().coins;
     /* Coins still on their way, under the count (release 612b). */
-    const text = comingLine(purse, { short: true });
+    const text = comingLine(keptPurse(), { short: true });
     let line = card.querySelector("[data-pm-coming]");
     if (text && !line) {
       line = document.createElement("p");

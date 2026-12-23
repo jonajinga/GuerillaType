@@ -28,7 +28,7 @@
       leads back only to the shared page.
    F. The wiring: Add to collection wherever Add to favorites is (the
       item pages' More, the reader's More, a quote's results card), with
-      Lucide's list-plus; the sheet opens no other sheet; the shared
+      our own collect; the sheet opens no other sheet; the shared
       page loads no analytics and is not indexed; the privacy page says
       what the link carries.
 
@@ -205,11 +205,11 @@ console.log("\n## F. The wiring");
   chk(/Add to collection/.test(marks) && /iconNode\("list-plus"\)/.test(marks) && /el\.append\(fav, collect, stars\)/.test(marks), "a quote's results card has it beside Add to favorites");
   const sheet = read("src/assets/js/collect-ui.js");
   chk(!/modal\.js|promptModal|confirmModal|showModal\(\)[\s\S]*showModal\(\)/.test(sheet) && /New collection/.test(sheet), "the sheet names a new collection in itself, and opens no other sheet");
-  const svg = existsSync(resolve(ROOT, "src/assets/img/icons/list-plus.svg")) ? read("src/assets/img/icons/list-plus.svg") : "";
+  const svg = existsSync(resolve(ROOT, "src/assets/img/icons/collect.svg")) ? read("src/assets/img/icons/collect.svg") : "";
   const icons = read("src/assets/js/util/icons.js");
   const paths = (s) => [...s.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]).join("|");
-  const line = (icons.match(/"list-plus": '([^']+)'/) || [])[1] || "";
-  chk(/lucide-static/.test(svg) && /lucide-list-plus/.test(svg) && paths(svg) && paths(svg) === paths(line), "the icon is Lucide's list-plus, the same drawing in the file and in util/icons.js", paths(svg));
+  const line = (icons.match(/"list-plus": "([^"]+)"/) || [])[1] || "";
+  chk(paths(svg) && paths(svg) === line, "the icon is our own collect, the same drawing in the file and in util/icons.js", paths(svg));
   const page = read("src/collections-shared.njk");
   chk(/permalink: "\/collections\/shared\/"/.test(page) && !/noindex/.test(page) && /noThirdPartyScripts: true/.test(page), "the shared page is /collections/shared/, open to search engines as every page is (the owner, December 16, 2026), and loads no analytics");
   const privacy = read("src/privacy.md");

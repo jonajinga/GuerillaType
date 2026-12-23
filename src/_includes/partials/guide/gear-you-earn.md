@@ -6,17 +6,17 @@ Some gear is earned by a feat and never sold. It carries the Revolutionary grade
 
 | Item | How you earn it |
 | --- | --- |
-| Signal flare frame | A 100-day streak |
+| Signal flare frame | 100 days of practice |
 | Aurora, an effect | Reaching Legend rank |
 | Keycaps, gold | Clearing every lesson of the course |
-| Keyboard, the hundred-day board | A 100-day streak |
+| Keyboard, the hundred-day board | 100 days of practice |
 | Lights, afterglow | A spotless run at 80 wpm |
 
-The streak is a run of days with a run on each: see [Streaks](/guide/streaks/). Legend is a rank, and you keep a rank for good, so the Aurora stays yours: see [Ranks](/guide/ranks/).
+A day of practice is a day with a run in it. The hundred need not be in a row, so a day you miss costs nothing. Legend is a rank, and you keep a rank for good, so the Aurora stays yours: see [Ranks](/guide/ranks/).
 
 ### Where earned gear waits
 
-In the [Shop](/you/shop/), an earned item waits under See all, in the list of what is not on sale today, with how to earn it. Once the feat is done the item is in your [items](/you/items/), and you wear it{% if site.quarters.on %} or place it{% endif %} like anything you bought.
+In the [Shop](/you/shop/), an earned item waits on the shelf named **Earned, never sold**, at the end of its part, with how to earn it. Once the feat is done the item is in your [items](/you/items/), and you wear it{% if site.quarters.on %} or place it{% endif %} like anything you bought.
 
 ### What you cannot do with earned gear
 

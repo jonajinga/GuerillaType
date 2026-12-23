@@ -7,6 +7,13 @@
 .race-track--strip{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--space-4);align-items:center;min-height:28px;padding-top:var(--space-2)}
 .race-track__who{display:flex;align-items:center;gap:var(--space-2);min-height:32px;min-width:0;color:var(--fg-0)}
 .race-track__name{min-width:0;overflow-wrap:anywhere;font-weight:var(--fw-semibold)}
+/* Their keyboard, small (live/lane-keys.js): the key last typed is dark or light against its cap. */
+.lane-keys{flex:none;width:84px;height:30px;margin-inline-start:auto}
+.lane-keys__case{fill:var(--kbs-case,var(--bg-0));stroke:var(--kbs-edge,var(--fg-3));stroke-width:1.5}
+.lane-keys__a{fill:var(--kbs-a,color-mix(in oklab, var(--fg-0) 32%, var(--bg-0)))}
+.lane-keys__m{fill:var(--kbs-m,color-mix(in oklab, var(--fg-0) 32%, var(--bg-0)))}
+.lane-keys__s{fill:var(--kbs-s,color-mix(in oklab, var(--fg-0) 32%, var(--bg-0)))}
+.lane-keys [data-down]{fill:var(--kbs-a-ink,var(--fg-0));stroke:var(--kbs-a-ink,var(--fg-0));stroke-width:2}
 .race-track__rec{display:inline-flex;color:var(--fg-2)}
 .race-track__rec .icon{width:14px;height:14px}
 .race-track__line{position:relative;height:28px}

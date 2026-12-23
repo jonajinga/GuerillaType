@@ -19,10 +19,16 @@ main,section,article,.site-main,.site-footer{background:transparent}
    scroll-margin (prose, articles, posts) are more specific and keep it. */
 :target{scroll-margin-top:calc(var(--header-h, 64px) + var(--space-4))}
 
-/* Icons are Lucide, placed by the inlineSvg shortcode: stroke in the
-   color of the text around them, never shrunk by a flex row. */
-/* Release 204 (the owner, November 28, 2026): every Lucide icon is drawn at stroke 1.75, whatever its file says. */
-.icon{flex-shrink:0;stroke:currentColor;stroke-width:1.75}
+/* The icons are our own (art/icons/STANDARD.md), placed by the inlineSvg
+   shortcode: filled drawings in the color of the text around them, never
+   shrunk by a flex row. Their sizes are in rem, so they grow with larger
+   text. More contrast, when a person asks for it, thickens every line.
+   A pressed heart, star, or pin fills up: its rings all run one way, so
+   the other fill rule makes it solid. */
+.icon{flex-shrink:0;fill:currentColor;fill-rule:evenodd}
+@media (prefers-contrast:more){.icon{stroke:currentColor;stroke-width:.6}}
+.icon--on,[aria-current] .icon--rest{display:none}
+[aria-current] .icon--on{display:inline}
 
 /* Inter carries the UI chrome: anything you press, type into, or read
    as a label. Prose stays in the serif. */
@@ -85,9 +91,9 @@ button[data-touch="compact"], a[data-touch="compact"]{min-height:0}
   box-shadow:var(--shadow-2);
   font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);z-index:calc(var(--z-popover) + 5);
   opacity:0;transform:translateY(8px);
-  transition:opacity .2s var(--ease), transform .2s var(--ease);
+  transition:opacity var(--t-exit) var(--ease-exit),transform 0s var(--t-exit);
 }
-.pwa-chip[data-show="true"]{opacity:1;transform:none}
+.pwa-chip[data-show="true"]{opacity:1;transform:none;transition:opacity var(--t-enter) var(--ease-spring),transform var(--t-enter) var(--ease-spring)}
 .pwa-chip__copy{flex:1;line-height:1.4}
 .pwa-chip__close{
   /* A 44 px target that takes the room of the 28 px it was. */

@@ -19,7 +19,7 @@
   font-family:var(--font-sans);font-size:.875rem;font-weight:var(--fw-medium);line-height:1;
   transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
-.breadcrumbs__link .icon{width:16px;height:16px;flex:0 0 auto}
+.breadcrumbs__link .icon{width:1rem;height:1rem;flex:0 0 auto}
 .breadcrumbs__link:hover{background:var(--bg-1);color:var(--fg-0)}
 .breadcrumbs + .site-main{padding-top:var(--space-2)}
 @media (hover:none){

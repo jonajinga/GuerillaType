@@ -44,7 +44,7 @@
    inline text, so "Scout" shares the codename's baseline, and only the
    insignia is lifted to the middle of the letters. */
 .rank-tag{display:inline;white-space:nowrap;--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
-.rank-tag svg{display:inline-block;width:16px;height:16px;margin-right:.3em;vertical-align:-.15em}
+.rank-tag svg{display:inline-block;width:1rem;height:1rem;margin-right:.3em;vertical-align:-.15em}
 /* A country flag after a codename (release flags; social/rank-tag.js),
    inside the codename's span, inline on the same baseline, lifted like
    the insignia; it never wraps to a line of its own. */

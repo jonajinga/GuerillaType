@@ -145,9 +145,9 @@
   --read-inset: calc(var(--space-7) + 1px);
   /* A quiet control (a link or an icon button with no fill at rest)
      lines up by its ink, not by its hit area: the hit area hangs
-     outside the edge. A Lucide chevron's stroke starts 9/24 of the
-     way into its 24-unit box. */
-  --ink-chevron: .375;
+     outside the edge. A chevron's ink starts .28 of the way
+     into its box. */
+  --ink-chevron: .28;
 
   /* Paper / ink — LIGHT (default). Near-neutral newsprint, no cream.
      Every text/background pair verified ≥4.5:1 (body) and ≥3:1 (UI). */
@@ -308,14 +308,13 @@
   /* Motion (plans/motion.md): one spring for what opens, a short fade for
      what closes. */
   --ease: cubic-bezier(.22, 1, .36, 1);
-  --ease-elastic: cubic-bezier(.34, 1.56, .64, 1); /* pictures and games only */
   --ease-exit: ease-out;
   --ease-spring: cubic-bezier(.22, 1, .36, 1); /* the fallback where linear() is not known */
   --t-fast: 150ms;   /* a state changing in place */
   --t-enter: 350ms;  /* something arriving, on --ease-spring */
   --t-exit: 130ms;   /* the same thing leaving: a plain fade */
+  --t-count: 600ms;  /* a quantity growing to its value: a count, a bar, a ring; on --ease */
   --t-page: 180ms;   /* a page change (release to come) */
-  --move-near: 4px;
   --move-far: 8px;
 
   /* Targets (plans/quiet.md, standard 2): every control is at least

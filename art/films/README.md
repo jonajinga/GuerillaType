@@ -45,6 +45,7 @@ export NODE_PATH=../../node_modules
 node scenes.cjs wide && node race.cjs wide      # the introduction's scenes, and the race
 node shorts.cjs wide                             # the short films
 node games.cjs wide star,catch,golf 100          # the three games, filmed far into a game
+node keyboards.cjs wide                          # the keyboards
 ```
 
 Then the same four lines with `tall`.
@@ -74,6 +75,8 @@ python3 check_shorts.py tall book themes
 - `scenes.cjs`, `race.cjs`: the takes for the introduction.
 - `shorts.cjs`, `games.cjs`: the takes for the short films.
 - `captions.json`: the introduction's captions and cards.
+- `../keyboards/print-set.mjs`: the stickers, keyboards and single keys, as PNG and SVG.
+- `keyboards.cjs`: the takes for the films of the keyboards. They need no account.
 - `films.py`: each short film's captions and which stretches of which takes it uses.
 - `compose.py`: the same for the introduction.
 - `overlays.cjs`: draws the captions and cards as pictures.

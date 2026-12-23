@@ -20,7 +20,12 @@
    scrollbar goes too, and where it took room the room stays. */
 html[data-panel-open]{overflow:hidden}
 html[data-panel-gutter]{scrollbar-gutter:stable}
-html[data-panel-open] body > :not(dialog, .backdrop, #toast, [data-tippy-root]){visibility:hidden}
+html[data-panel-open] body > :not(dialog, .backdrop, #toast, [data-tippy-root]){visibility:hidden;opacity:0}
+/* It fades out as the panel fades in over it (plans/motion-2.md, M5): gone
+   in the first frame, it left the screen blank until the panel came. */
+@media (prefers-reduced-motion:no-preference){
+  html[data-panel-open] body > :not(dialog, .backdrop, #toast, [data-tippy-root]){transition:opacity var(--t-fast) var(--ease),visibility 0s var(--t-fast)}
+}
 
 /* The bar's fill and hairline span the window; its title and Close sit
    on the page column's edges (the owner, November 30, 2026: at 2000 px
@@ -56,7 +61,7 @@ html[data-panel-open] body > :not(dialog, .backdrop, #toast, [data-tippy-root]){
   border:1px solid var(--rule);border-radius:var(--radius);
   background:transparent;color:var(--fg-0);cursor:pointer;
 }
-.gt-panel__close .icon{width:20px;height:20px}
+.gt-panel__close .icon{width:1.25rem;height:1.25rem}
 .gt-panel__close:hover{background:var(--bg-1);border-color:var(--fg-1)}
 .gt-panel__close:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 
@@ -84,6 +89,11 @@ html[data-panel-open] body > :not(dialog, .backdrop, #toast, [data-tippy-root]){
 .gt-panel__main .page__head:not(:has(> :not(h1))){margin:0;padding:0;border:0}
 .gt-panel .gt-panel__main.site-main:has(> .page__head:not(:has(> :not(h1)))){padding-top:var(--space-4)}
 .gt-panel__status{color:var(--fg-1);margin:var(--space-6) 0}
+/* "Loading" is for a wait: a page that comes at once shows no word of it. */
+@media (prefers-reduced-motion:no-preference){
+  .gt-panel__status{animation:gt-panel-status var(--t-fast) var(--ease) var(--t-enter) backwards}
+}
+@keyframes gt-panel-status{from{opacity:0}}
 
 /* A short fade in, and no slide (components/sheet.css, "Opening and closing"). */
 .gt-panel{--from:none}

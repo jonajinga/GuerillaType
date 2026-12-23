@@ -38,7 +38,6 @@
 /* The grip: every sheet has one on a phone, drawn by the frame where the
    markup has none (the board's one frame, family B). */
 .sheet__grip,.mode-sheet__grip{width:36px;height:5px;margin:8px auto 0;border-radius:999px;background:var(--rule-soft)}
-@keyframes sheet-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 /* Under 640 px a dialog is a sheet. */
 @media (max-width:639.98px){
   .dialog,.rules-dialog,.shortcuts-overlay{
@@ -65,27 +64,72 @@
 
    A frame that stands elsewhere sets its own --from beside its place: a
    list's filters from 640 px (list-controls.css), a text's highlights
-   (highlights.css), Share, search, the picture viewer. Your picture's menu
-   keeps its own motion (navigation.css). */
+   (highlights.css), Share, search, the picture viewer, your picture's menu
+   and its windows (navigation.css, picture-menu-windows.js). A window
+   opened inside that menu, in its place, is a view of it and not a dialog
+   over it. */
 dialog{--from:translateY(var(--move-far));--from-o:0;--from-ease:var(--ease-spring)}
 .sheet,.mode-sheet{--from:translateY(100%);--from-o:1;--from-ease:var(--ease)}
 @media (max-width:639.98px){
   :is(.dialog,.rules-dialog,.shortcuts-overlay):not(.ap-confirm){--from:translateY(100%);--from-o:1;--from-ease:var(--ease)}
 }
 @media (prefers-reduced-motion:no-preference){
-  dialog:where(:not(.picture-menu,.pm-window)){transition:transform var(--t-enter) var(--from-ease),opacity var(--t-fast) var(--ease)}
-  dialog:where(:not(.picture-menu,.pm-window))::backdrop{transition:opacity var(--t-enter) var(--ease)}
+  dialog:where(:not(dialog > dialog)){transition:transform var(--t-enter) var(--from-ease),opacity var(--t-fast) var(--ease)}
+  dialog:where(:not(dialog > dialog))::backdrop{transition:opacity var(--t-enter) var(--ease)}
   @starting-style{
-    dialog:where([open]:not(.picture-menu,.pm-window)){transform:var(--from);opacity:var(--from-o)}
-    dialog:where([open]:not(.picture-menu,.pm-window))::backdrop{opacity:0}
+    dialog:where([open]:not(dialog > dialog)){transform:var(--from);opacity:var(--from-o)}
+    dialog:where([open]:not(dialog > dialog))::backdrop{opacity:0}
   }
   @supports (overlay:auto){
-    dialog:where(:not([open],.picture-menu,.pm-window)){
+    dialog:where(:not([open],dialog > dialog)){
       transform:var(--from);opacity:0;pointer-events:none;
       transition:transform 0s var(--t-enter),opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete;
     }
-    dialog:where(:not([open],.picture-menu,.pm-window))::backdrop{opacity:0;transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog:where(:not([open],dialog > dialog))::backdrop{opacity:0;transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
   }
+}
+/* ---- Under the finger ---- (util/sheet-swipe.js; plans/motion-2.md, M7)
+   While a sheet is pulled its dim goes by the distance (--pull, 0 to 1). Let
+   go too soon, it settles back on the spring, whose overshoot lifts the lower
+   edge by a hair, so its paper reaches a little past it. Let go in earnest,
+   it carries on down, still solid, and the last of the dim goes with it. */
+dialog:is([data-pull],[data-settling]){--from-ease:var(--ease-spring);box-shadow:0 1rem 0 var(--bg-0),var(--shadow-2)}
+dialog[data-pull]::backdrop{opacity:calc(1 - var(--pull, 0));transition:none}
+@media (prefers-reduced-motion:no-preference){
+  @supports (overlay:auto){
+    dialog[data-pulled]:not([open]){
+      transform:translateY(100%);opacity:1;
+      transition:transform var(--t-fast) var(--ease-exit),display var(--t-fast) allow-discrete,overlay var(--t-fast) allow-discrete;
+    }
+    dialog[data-pulled]:not([open])::backdrop{transition:opacity var(--t-fast) var(--ease-exit),display var(--t-fast) allow-discrete,overlay var(--t-fast) allow-discrete}
+  }
+}
+/* The same for a menu that hangs from its button and is shown and hidden by
+   the hidden attribute: a More menu, the test bar's Mode and Options, and a
+   narrow section's panel in the header, whose wide ones unroll
+   (navigation.css; plans/motion-2.md, M5). It drops a little
+   as it fades in; on a phone a More menu is a sheet and comes from below
+   (test-bar.css). In the test's setup sheet Mode and Options are part of
+   the sheet and have no motion of their own. */
+:is(.more-menu,.mode-pick__panel,.mode-bar__panel,.section-panel:where(:not(.section-panel--cols))){--from:translateY(calc(-1 * var(--move-far)));--from-o:0;--from-ease:var(--ease-spring)}
+@media (prefers-reduced-motion:no-preference){
+  :is(.more-menu,.mode-pick__panel,.mode-bar__panel,.section-panel:where(:not(.section-panel--cols))):where(:not(.mode-sheet *)){transition:transform var(--t-enter) var(--from-ease),opacity var(--t-fast) var(--ease)}
+  @starting-style{
+    :is(.more-menu,.mode-pick__panel,.mode-bar__panel,.section-panel:where(:not(.section-panel--cols))):where(:not([hidden],.mode-sheet *)){transform:var(--from);opacity:var(--from-o)}
+  }
+  @supports (transition-behavior:allow-discrete){
+    :is(.more-menu,.mode-pick__panel,.mode-bar__panel,.section-panel:where(:not(.section-panel--cols)))[hidden]:where(:not(.mode-sheet *)){
+      transform:var(--from);opacity:0;pointer-events:none;
+      transition:transform 0s var(--t-enter),opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete;
+    }
+  }
+}
+/* The one sheet for every thing is a box in the
+   middle from 640 px: full width, the sheet covered the page's own
+   picture while a thing was tried on. */
+@media (min-width:640px){
+  .sheet.item-sheet{inset:0;margin:auto;width:min(35rem,92vw);height:fit-content;max-height:min(90vh,52rem);padding-bottom:0;border-radius:calc(var(--radius) * 2);--from:translateY(var(--move-far));--from-o:0;--from-ease:var(--ease-spring)}
+  .sheet.item-sheet > .sheet__grip{display:none}
 }
 /* The test's setup sheet is a flex column only while open (practice.css), so
    while it fades it keeps the column: the layout moves to the base rule and

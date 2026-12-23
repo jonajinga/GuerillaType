@@ -54,7 +54,7 @@ html[data-backdrop-dim="0"] :is(.site-main,.site-footer,.breadcrumbs) :is(input,
 /* A short fade as the picture arrives, unless motion is to be kept
    down, when it simply appears. */
 @media (prefers-reduced-motion:no-preference){
-  .backdrop__img{transition:opacity .4s ease}
+  .backdrop__img{transition:opacity var(--t-enter) var(--ease)}
 }
 /* High contrast mode draws its own colors; a picture under them only
    gets in the way. On paper, no picture either. */

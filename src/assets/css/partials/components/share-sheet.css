@@ -33,7 +33,7 @@
 .share-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.25rem;font-weight:var(--fw-bold);letter-spacing:-.015em}
 .share-sheet__close{border-radius:999px;background:var(--bg-2);color:var(--fg-0)}
 .share-sheet__close:hover{background:var(--rule-soft)}
-.share-sheet__close .icon{width:20px;height:20px}
+.share-sheet__close .icon{width:1.25rem;height:1.25rem}
 
 .share-sheet__body{padding:var(--space-3) var(--space-4) var(--space-4);display:flex;flex-direction:column;gap:var(--space-3)}
 
@@ -60,7 +60,7 @@
 .share-sheet__short{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2)}
 .share-sheet__short[hidden]{display:none}
 .share-sheet__delete{display:inline-flex;align-items:center;gap:.4rem;min-height:44px}
-.share-sheet__delete svg{width:16px;height:16px}
+.share-sheet__delete svg{width:1rem;height:1rem}
 .share-sheet__delete[hidden]{display:none}
 /* The room of a short link still being made (share.js, paintLinkInfo). */
 .share-sheet[data-held] :is(.share-sheet__link,.share-sheet__short,.share-sheet__delete)[hidden]{visibility:hidden}
@@ -79,7 +79,7 @@
   display:inline-flex;align-items:center;justify-content:space-between;gap:.5rem;
   width:100%;min-height:44px;
 }
-.share-sheet__more svg{transition:transform var(--t-fast)}
+.share-sheet__more svg{transition:transform var(--t-fast) var(--ease)}
 .share-sheet__more[aria-expanded="true"] svg{transform:rotate(180deg)}
 
 .share-sheet__panel{display:flex;flex-direction:column;gap:var(--space-3)}
@@ -103,7 +103,7 @@
   background:var(--bg-1);color:var(--fg-1);
   text-decoration:none;font-family:var(--font-sans);font-size:var(--fs-200);
   min-height:44px;justify-content:center;
-  transition:color var(--t-fast), background var(--t-fast);
+  transition:color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
 }
 .share-sheet__target:hover,
 .share-sheet__target:focus-visible{

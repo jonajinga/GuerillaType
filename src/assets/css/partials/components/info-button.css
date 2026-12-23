@@ -11,7 +11,7 @@
        {% inlineSvg "info" %}
      </a>
 
-   The target is 44 by 44 px; the drawing is the 18 px Lucide "info" in
+   The target is 44 by 44 px; the drawing is the 20 px "info" in
    the muted ink. It always has an aria-label that names what it
    explains. Beside a line of text it hangs outside the line with
    .info-btn--hang, so a 20 px title row does not grow to 44 px. */
@@ -21,7 +21,7 @@
   border:0;border-radius:var(--radius);background:transparent;color:var(--fg-2);
   cursor:pointer;text-decoration:none;
 }
-.info-btn .icon{width:18px;height:18px}
+.info-btn .icon{width:1.25rem;height:1.25rem}
 .info-btn:hover,.info-btn:focus-visible,.info-btn[aria-expanded="true"]{background:var(--bg-2);color:var(--fg-0)}
 .info-btn--hang{margin-block:-12px}
 

@@ -8,9 +8,9 @@ The Shop sells the flag of every country and territory in the ISO 3166-1 list, S
 
 ### How to find and buy a flag
 
-1. Open the [Shop](/you/shop/), and under You open the Flag shelf.
-2. Press **Find a flag**, then type a name to find one. The list runs from A to Z.
-3. Press **Buy** beside the flag.
+1. Open the [Shop](/you/shop/) and go to **Country flags**, under You. The shelf runs from A to Z.
+2. Press **All** to see every flag, or type a country in **Find by name**.
+3. Press the flag, then **Buy**.
 
 A flag you own is in your [items](/you/items/), not in the list.
 

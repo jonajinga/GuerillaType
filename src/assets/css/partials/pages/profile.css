@@ -132,7 +132,7 @@
    draws it. */
 .boss-now{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin-bottom:var(--space-5);text-align:center}
 .boss-now__face{display:inline-flex;align-items:center;justify-content:center;width:96px;height:96px;color:var(--fg-0)}
-.boss-now__face .icon{width:88px;height:88px;stroke-width:1.5}
+.boss-now__face .icon{width:88px;height:88px}
 .boss-now__name{margin:0;font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2}
 .boss-now__bar{display:block;width:100%;height:8px;border-radius:4px;background:var(--bg-3);overflow:hidden}
 .boss-now__bar > span{display:block;height:100%;border-radius:4px;background:var(--fg-0);transform-origin:left center}
@@ -142,7 +142,7 @@
    break anywhere, and Copy link's icon beside its words. The link's own
    page, /p/<code>, is drawn as a You page, in this bundle. */
 .progress-url{overflow-wrap:anywhere}
-#progress-copy svg{width:18px;height:18px}
+#progress-copy svg{width:1.25rem;height:1.25rem}
 
 /* The age question before the ways to sign in (release 75, S.1 A):
    html[data-age13] is set before the first paint by the line in
@@ -180,7 +180,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .signin-lead__title{margin:0 0 var(--space-3);font-size:var(--fs-500, 1.25rem);color:var(--fg-0)}
 .signin-lead__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2)}
 .signin-lead__list li{display:flex;align-items:flex-start;gap:var(--space-2);color:var(--fg-1)}
-.signin-lead__list svg{flex:none;width:20px;height:20px;margin-top:.1em}
+.signin-lead__list svg{flex:none;width:1.25rem;height:1.25rem;margin-top:.1em}
 
 /* Missions (plans/guerrilla-theme.md, item 3; pages/missions-page.js):
    today's mission large, the campaign's seven marks, then the rest as
@@ -200,12 +200,12 @@ html[data-age13="no"] .signin-under{display:flex}
    owner's phone, 23 November 2026: "Done falls off the screen"). */
 .missions-task__count{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;min-width:min-content;max-width:45%;overflow:visible;text-overflow:clip;white-space:normal;text-align:right}
 .missions-task__count[data-met]{color:var(--good);font-weight:var(--fw-semibold)}
-.missions-task__count .icon{width:18px;height:18px;flex:none}
+.missions-task__count .icon{width:1.25rem;height:1.25rem;flex:none}
 .missions-campaign{margin:0 0 var(--space-6)}
 .missions-campaign__marks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-2);margin:var(--space-2) 0 var(--space-2);padding:0;list-style:none;max-width:28rem}
 .missions-mark{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px}
 .missions-mark__dot{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:2px solid var(--rule);color:var(--bg-0);box-sizing:border-box}
-.missions-mark__dot .icon{width:20px;height:20px}
+.missions-mark__dot .icon{width:1.25rem;height:1.25rem}
 .missions-mark[data-state="done"] .missions-mark__dot{background:var(--accent);border-color:var(--accent)}
 .missions-mark[data-state="today"] .missions-mark__dot{border-color:var(--fg-0)}
 .missions-mark[data-state="ahead"] .missions-mark__dot{border-style:dashed;border-color:var(--rule-soft)}
@@ -231,7 +231,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .missions-campaign__op strong{color:var(--fg-0);font-weight:var(--fw-semibold);line-height:1}
 .missions-campaign__dispatch{margin:var(--space-2) 0 0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-0)}
 .missions-campaign__op[hidden],.missions-campaign__dispatch[hidden],[data-missions-season][hidden]{display:none}
-.missions-reward .icon{width:16px;height:16px;flex:none;align-self:center}
+.missions-reward .icon{width:1rem;height:1rem;flex:none;align-self:center}
 /* Each mission's reward beside its title, the coin drawing and the
    number (release 223), and the row that swaps it, under it. */
 .missions-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-2)}
@@ -289,7 +289,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .inbox__who{overflow-wrap:anywhere}
 .inbox__fig{display:flex;align-items:center;gap:6px;font-size:var(--fs-500);line-height:1.2;color:var(--fg-0)}
 .inbox__side[data-won] .inbox__fig{font-weight:var(--fw-bold)}
-.inbox__fig .icon{width:18px;height:18px}
+.inbox__fig .icon{width:1.25rem;height:1.25rem}
 .inbox__unit{padding-bottom:3px}
 .inbox__note{flex:1 0 100%}
 .inbox__what{font-weight:var(--fw-regular);color:var(--fg-2)}
@@ -326,17 +326,8 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-grade svg,.depot-price svg{flex:none}
 .depot-price{color:var(--fg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 /* The Trading Post's tile of coins: the drawing, then the number. */
-.trading-tiles .ap-tile__value .coin{display:inline-block;width:24px;height:24px;margin-right:.25em;vertical-align:-.12em}
 .depot-card__buy{margin-top:auto;min-width:88px;min-height:44px}
 
-/* Country flags' sheet (release flags): a search, then rows by letter. */
-.depot-flags__note,.depot-flags__status{margin:0 0 var(--space-3);color:var(--fg-1)}
-.depot-flags input.depot-flags__search{width:100%;min-height:var(--tap-target);margin:0 0 var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-300)}
-.depot-flags__list{display:flex;flex-direction:column;gap:var(--space-4)}
-.depot-flag{align-items:center;gap:var(--space-3)}
-.depot-flag .glist__label{flex:1 1 auto;min-width:0}
-.depot-flag__img{flex:none;width:32px;height:24px;border-radius:2px;box-shadow:0 0 0 1px var(--rule-soft)}
-.depot-flag__buy{min-width:72px;min-height:44px}
 /* Release 196 (the Depot redesign board, B1 to B16): your character
    large at the top, the sections as shelves that start closed, cards
    that try their item on, and the item sheet with its dashed ring. */
@@ -348,71 +339,132 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-me__line{margin:var(--space-1) 0 0;color:var(--fg-1);font-family:var(--font-sans)}
 .depot-rows{margin:0 0 var(--space-6)}
 .depot-foot{margin:var(--space-6) 0 0}
-.depot-group{margin:0 0 var(--space-5)}
-.depot-group__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold)}
-.depot-group__shelves{display:flex;flex-direction:column;gap:var(--space-2)}
-.depot-catalog{gap:var(--space-2);margin-top:0}
-.depot-catalog > *,.depot-sec__body{min-width:0}
-.depot-sec{border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
-.depot-sec__sum{display:flex;align-items:center;gap:var(--space-3);min-height:72px;padding:var(--space-2) var(--space-4);cursor:pointer;list-style:none;border-radius:var(--radius)}
-.depot-sec__sum::-webkit-details-marker{display:none}
-.depot-sec__sum:focus-visible{outline:2px solid var(--ring,var(--focus, var(--fg-0)));outline-offset:2px}
-.depot-sec__words{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
-.depot-sec__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25}
-.depot-sec__state{color:var(--fg-1);font-size:var(--fs-200)}
-.depot-sec__chev{flex:none;display:inline-flex;color:var(--fg-1);transition:transform var(--t-fast) var(--ease)}
-.depot-sec__chev svg{width:20px;height:20px}
-.depot-sec[open] > .depot-sec__sum .depot-sec__chev{transform:rotate(180deg)}
-.depot-sec__body{padding:0 var(--space-4) var(--space-4)}
-.depot-sec__tools{display:flex;justify-content:flex-end;align-items:center;gap:var(--space-3);margin:0 0 var(--space-1)}
-.depot-sec__all{border:0;background:none;padding:0 var(--space-2);cursor:pointer}
-/* positioned, so what a card hides for a screen reader is clipped with the row */
-.depot-row{position:relative;grid-auto-columns:9.5rem;gap:var(--space-3)}
-@media (max-width:767.98px){.depot-row{grid-auto-columns:8.5rem;gap:var(--space-3);margin-inline:calc(-1 * var(--space-4));padding-inline:var(--space-4);scroll-padding-inline:var(--space-4)}}
-.depot-sec--all .depot-row{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));overflow:visible}
-@media (max-width:767.98px){.depot-sec--all .depot-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.depot-item{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
-.depot-item__btn{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);width:100%;min-height:44px;padding:var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit;text-align:center;cursor:pointer}
-.depot-item__btn:hover{background:var(--bg-2)}
-.depot-item__art{display:block;width:100%;max-width:112px;aspect-ratio:1;line-height:0}
+.depot-catalog{gap:var(--space-7);margin-top:0;font-family:var(--font-sans)}
+/* The controls, on one line on a computer and two on a phone.
+   The field and Show share a line while the hint fits whole, and take one
+   each where it would not. */
+.depot-tools{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0 0 var(--space-5);font-family:var(--font-sans)}
+.depot-tools .depot-part{flex:1 0 100%;margin:0}
+.depot-find{position:relative;order:1;flex:999 1 13rem;display:flex;align-items:center;min-width:0}
+.depot-find .icon{position:absolute;left:.8rem;width:1.25rem;height:1.25rem;color:var(--fg-1);pointer-events:none}
+.depot-find input{width:100%;min-width:0;min-height:var(--tap-target);margin:0;padding:0 var(--space-3) 0 2.4rem;border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-size:var(--fs-300)}
+.depot-pop{position:relative;order:2;flex:1 0 auto;display:inline-flex;align-items:center}
+.depot-pop select{width:100%;appearance:none;-webkit-appearance:none;min-height:var(--tap-target);margin:0;padding:0 2.25rem 0 var(--space-3);border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-size:var(--fs-300);cursor:pointer}
+.depot-pop .icon{position:absolute;right:.7rem;width:1rem;height:1rem;color:var(--fg-1);pointer-events:none}
+.depot-find input:focus-visible,.depot-pop select:focus-visible{outline:2px solid var(--ring,var(--focus, var(--fg-0)));outline-offset:2px}
+.depot-found{margin:0 0 var(--space-4);color:var(--fg-1);font-family:var(--font-sans)}
+.depot-found:empty,.depot-none[hidden],.depot-new[hidden]{display:none}
+.depot-none{margin:var(--space-2) 0 var(--space-6);max-width:32rem;font-family:var(--font-sans);font-size:var(--fs-500);line-height:1.4;color:var(--fg-0)}
+.depot-new{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4);margin:0 0 var(--space-6);padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.depot-new p{flex:1 1 16rem;margin:0}
+/* A shelf: its name and count, its cards, and the rest in place. */
+.depot-sec{position:relative;display:flex;flex-direction:column;min-width:0;scroll-margin-top:calc(var(--header-h, 64px) + var(--space-6))}
+.depot-sec__title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.25}
+.depot-sec__title:focus{outline:none}
+.depot-sec__title:focus-visible{outline:2px solid var(--ring,var(--focus, var(--fg-0)));outline-offset:2px}
+.depot-sec__count{color:var(--fg-1);font-weight:var(--fw-regular, 400);font-variant-numeric:tabular-nums}
+.depot-sec__sub{margin:calc(-1 * var(--space-2)) 0 var(--space-3);color:var(--fg-1);font-size:var(--fs-200)}
+.depot-row,.depot-later__list{list-style:none;position:relative;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.depot-later__list{margin-top:var(--space-3)}
+.depot-sec__all{position:absolute;top:-8px;right:0;display:flex;align-items:center;gap:var(--space-2);min-height:44px;margin:0;padding:0 var(--space-2);border:0;border-radius:var(--radius);background:none;color:var(--fg-1);font:inherit;cursor:pointer}
+.depot-sec--long .depot-sec__title{padding-right:7.5rem}
+.depot-sec__all:hover{background:var(--bg-2)}
+.depot-sec__all svg{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-1);transition:transform var(--t-fast) var(--ease)}
+.depot-sec__all[aria-expanded="true"] svg{transform:rotate(180deg)}
+.depot-item,.depot-later__item{display:flex;min-width:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.depot-item__btn,.depot-later__btn{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:var(--space-3) var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;text-align:center;cursor:pointer}
+.depot-item__btn:hover,.depot-later__btn:hover{background:var(--bg-2)}
+.depot-item__btn:focus-visible,.depot-later__btn:focus-visible{outline:2px solid var(--ring,var(--focus, var(--fg-0)));outline-offset:2px}
+.depot-item__art{display:block;width:100%;max-width:112px;aspect-ratio:1;margin-bottom:var(--space-2);line-height:0}
 .depot-item__art svg{width:100%;height:100%}
 .depot-item__art--scene{aspect-ratio:8/5}
 .depot-item__art .item-bg{border-radius:var(--radius-sm, 6px)}
-.depot-item__art--find{display:flex;align-items:center;justify-content:center;color:var(--fg-1)}
-.depot-item__art--find svg{width:40%;height:40%}
 .depot-item__name{font-weight:var(--fw-medium);line-height:1.3;overflow-wrap:anywhere}
-.depot-item__season,.depot-later__when{font-size:var(--fs-100);color:var(--fg-1)}
-.depot-item__price{margin-top:auto;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-200);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
-.depot-item[data-owned] .depot-item__price{color:var(--fg-1);font-weight:var(--fw-regular, 400)}
+.depot-item__grade,.depot-item__short,.depot-later__when{color:var(--fg-1);font-size:var(--fs-200);line-height:1.35}
+.depot-item__price{margin-top:auto;padding-top:var(--space-2);display:inline-flex;align-items:center;gap:6px;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 .depot-item__buy{align-self:center;min-width:72px;min-height:44px}
-.depot-later{margin-top:var(--space-4)}
-.depot-later__list{list-style:none;margin:var(--space-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--space-3)}
-@media (max-width:767.98px){.depot-later__list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.depot-later__btn{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);width:100%;min-height:44px;padding:var(--space-2);border:0;border-radius:var(--radius);background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}
-.depot-later__btn:hover{background:var(--bg-2)}
-.depot-later__item{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);text-align:center;opacity:.6;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
-/* Wider on a computer (release 239; the owner, November 30, 2026: "the
-   supply depot page is really tall on desktops"). From 768 px the page
-   takes the site's whole column (--max-width, less the gutters) and an
-   open shelf is a grid of cards across it, every card of a row as tall
-   as the tallest. From 1024 px, two columns: your picture, coins and
-   rows on the left, held under the header while the shelves scroll on
-   the right; a left column taller than the window scrolls with the page
-   (data-unstuck, pages/depot-page.js). Below 768 px nothing changes. */
+/* Trying on (panels/depot.js wireStage): a dashed ring round the picture
+   while it shows something not yet yours, and what it comes to. */
+.depot-me__pic[data-trying]{border-radius:50%;outline:2px dashed var(--fg-1);outline-offset:-4px}
+.depot-try{margin:0 0 var(--space-5);padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans);scroll-margin-top:calc(var(--header-h, 56px) + var(--space-4))}
+.depot-try:not([hidden]) ~ .you-notice{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.depot-try[hidden],.depot-bar__try[hidden]{display:none}
+.depot-try__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.depot-try__title + .ledger{margin-top:var(--space-2)}
+.depot-try__row{min-height:44px}
+.depot-try__do{width:32px}
+/* Under figures that have a button to take the thing off, so the column
+   of figures runs straight. */
+.depot-try:has(.depot-try__off) .ledger--sum .ledger__row{padding-right:calc(32px + var(--space-2))}
+.depot-try__off{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:calc(var(--space-3) * -1);padding:0;border:0;background:none;color:var(--fg-1);cursor:pointer}
+.depot-try__off svg{width:18px;height:18px}
+.depot-try__off:hover{color:var(--fg-0)}
+.depot-try__off:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-4px;border-radius:var(--radius)}
+.depot-try__line{margin:var(--space-2) 0 0;color:var(--fg-1);font-size:var(--fs-200)}
+.depot-try__line[hidden]{display:none}
+.depot-try__pair{margin-top:var(--space-4)}
+/* The ledger over a Buy button (social/ledger.js). */
+.ledger{align-self:stretch;margin:0;font-family:var(--font-sans);text-align:left}
+.ledger[hidden]{display:none}
+.ledger__row{display:flex;align-items:center;gap:var(--space-2);min-height:32px;box-sizing:border-box}
+.ledger__row dt{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
+.ledger__row dd{flex:none;display:inline-flex;align-items:center;gap:6px;margin:0;font-variant-numeric:tabular-nums}
+.ledger__row .coin{flex:none;width:16px;height:16px}
+.ledger__row--rule{margin-top:var(--space-1);padding-top:var(--space-1);border-top:1px solid var(--rule);min-height:calc(32px + var(--space-1) + 1px)}
+.ledger__row--last{font-weight:var(--fw-semibold)}
+.item-sheet__ledger{margin:var(--space-3) 0 0;padding:var(--space-2) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+/* The slim bar on a phone (panels/depot.js wireBar). */
+.depot-bar{display:none}
+@media (max-width:767.98px){
+  .depot-bar{position:fixed;z-index:4;top:var(--header-h, 56px);left:0;right:0;display:flex;align-items:center;gap:var(--space-2);height:52px;padding:0 var(--gutter);background:var(--bg-0);border-bottom:1px solid var(--rule-soft);font-family:var(--font-sans);visibility:hidden;opacity:0;transition:opacity var(--t-fast) var(--ease),visibility var(--t-fast)}
+  .depot-bar[data-on]{visibility:visible;opacity:1}
+  .depot-bar__me{display:inline-flex;align-items:center;gap:var(--space-2);min-width:0}
+  .depot-bar__try{margin-left:auto}
+  .depot-bar__pic{width:40px;height:40px;margin-right:var(--space-2);line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+  .depot-bar__pic svg{width:100%;height:100%}
+  .depot-sec{scroll-margin-top:calc(var(--header-h, 56px) + 72px)}
+}
+@media (prefers-reduced-motion:reduce){.depot-bar,.depot-sec__all svg{transition:none}}
+/* Below a computer's width a shelf is one row that moves sideways: three
+   whole cards and the edge of a fourth on a phone (the owner, December
+   22, 2026). The page scrolls through it, and a card that takes the
+   focus comes into view. A shelf shown whole is a grid of the same small
+   cards. The room over and under the row holds a card's focus ring. */
+@media (max-width:1023.98px){
+  .depot-catalog{gap:var(--space-6)}
+  .depot-sec__title{margin-bottom:var(--space-2)}
+  .depot-sec__sub{margin-top:calc(-1 * var(--space-1))}
+  .depot-row{gap:var(--space-2);margin:-4px calc(-1 * var(--gutter));padding:4px var(--gutter)}
+  .depot-row:not([data-open]){display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);scrollbar-width:none}
+  .depot-row:not([data-open])::-webkit-scrollbar{display:none}
+  .depot-row:not([data-open]) > .depot-item{flex:0 0 calc((100% - 2 * var(--space-2)) / 3);scroll-snap-align:start}
+  .depot-row[data-open]{grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr))}
+  .depot-item__btn{gap:0;padding:var(--space-2) 6px}
+  .depot-item__art{max-width:60px;margin-bottom:var(--space-1)}
+  .depot-item__name{font-size:.875rem;line-height:1.25}
+  .depot-item__grade,.depot-item__short{font-size:.8125rem}
+  .depot-item__price{padding-top:2px}
+}
+@media (max-width:359.98px){.depot-row:not([data-open]) > .depot-item{flex-basis:calc((100% - var(--space-2)) / 2)}}
+@media (min-width:640px) and (max-width:1023.98px){.depot-row:not([data-open]) > .depot-item{flex-basis:max(6.75rem, calc((100% - 5 * var(--space-2)) / 6))}}
+/* Wider on a computer (release 239; the owner, November 30, 2026): from
+   768 px the page takes the site's whole column, and from 1024 px your
+   picture, coins and rows stand on the left, held under the header while
+   the shelves scroll on the right (data-unstuck when they are taller than
+   the window), with the controls on one line and six cards to a row. */
 @media (min-width:768px){
   .you-page.depot-page{--page-col:none;max-width:none}
   .depot-side{max-width:34rem;margin-inline:auto}
-  .depot-row,.depot-sec--all .depot-row{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:var(--space-3);overflow:visible}
-  .depot-later__list{grid-template-columns:repeat(auto-fill,minmax(8rem,1fr))}
-  /* Every card is already in the grid: See all stays only where it adds
-     what is not on sale today, or opens the flags. */
-  .depot-sec:not(:has([data-later])):not([data-slot="flag"]) .depot-sec__tools > :not(.info-btn){display:none}
-  .depot-sec:not(:has([data-later])):not([data-slot="flag"]) .depot-sec__tools:not(:has(.info-btn)){display:none}
+  .depot-later__list{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (min-width:1024px){
-  .depot-layout{display:grid;grid-template-columns:20rem minmax(0,1fr);gap:var(--space-6);align-items:start}
+  .depot-layout{display:grid;grid-template-columns:18rem minmax(0,1fr);gap:var(--space-6);align-items:start}
   .depot-side{max-width:none;margin:0;position:sticky;top:calc(var(--header-h, 64px) + var(--space-4))}
   .depot-side[data-unstuck]{position:static}
+  .depot-tools{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,1fr)}
+  .depot-pop{order:1}.depot-find{order:2}
+  .depot-row,.depot-later__list{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-2)}
+  .depot-item__btn{padding:var(--space-3) var(--space-1)}
 }
 .item-sheet{--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .item-sheet__body{display:flex;flex-direction:column;align-items:center;text-align:center;font-family:var(--font-sans)}
@@ -422,9 +474,30 @@ html[data-age13="no"] .signin-under{display:flex}
 .item-sheet__pic--got svg{animation:item-land var(--t-enter) var(--ease-spring) both}
 @keyframes item-land{from{translate:0 -14px;scale:.86}}
 .item-sheet__pic--scene{width:min(100%,15rem);height:auto;aspect-ratio:8/5;border-radius:var(--radius);overflow:hidden}
-.item-sheet__pic--try{outline:2px dashed var(--fg-1);outline-offset:4px}
+/* What a thing does, shown in the picture's place (social/try-preview.js). */
+.item-sheet__pic--wide{width:min(100%,19rem);height:auto;min-height:10rem;border-radius:0;line-height:1.5}
+.item-sheet__pic--wide > svg{height:auto}
+.try-line{position:relative;display:block;width:100%;text-align:left;font-family:var(--font-mono);font-size:22px;line-height:44px;color:var(--fg-1)}
+.try-line__ch{white-space:pre-wrap}
+.try-line__ch[data-typed]{color:var(--fg-0)}
+.try-line__at{position:absolute;left:0;top:5px;line-height:0;pointer-events:none}
+.item-sheet__pic .try-line__at svg{width:17px;height:34px}
+.try-line[data-glide] .try-line__at{transition:transform 90ms linear}
+.try-head{position:relative;display:grid;place-items:center;width:100%;border-radius:var(--radius);overflow:hidden;line-height:0}
+.try-head__bg{grid-area:1/1;width:100%}
+.item-sheet__pic .try-head__bg svg{width:100%;height:auto}
+.try-head__pic{grid-area:1/1;width:96px;height:96px}
+.item-sheet__pic--try{margin-top:8px;outline:2px dashed var(--fg-1);outline-offset:4px}
 /* The grade, the price with its coin, where it goes, and its state: one quiet line each. */
 .item-sheet__meta{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200)}
+.item-sheet__band{align-self:stretch;margin:var(--space-3) 0 0;padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-1);font-size:var(--fs-200)}
+.item-sheet__by{margin:var(--space-2) 0 0;color:var(--fg-1)}
+.item-sheet__by a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg-0);overflow-wrap:anywhere}
+.item-sheet__facts{align-self:stretch;margin:var(--space-3) 0 0;padding:0 var(--space-4);border-radius:var(--radius);background:var(--bg-1);text-align:left}
+.item-sheet__facts > div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-1) var(--space-3);min-height:44px;padding:var(--space-2) 0;box-sizing:border-box}
+.item-sheet__facts > div + div{border-top:1px solid var(--rule-soft)}
+.item-sheet__facts dd{margin:0;display:inline-flex;align-items:center;gap:6px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.item-sheet__band[hidden],.item-sheet__by[hidden],.item-sheet__facts[hidden]{display:none}
 .item-sheet__price{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin:var(--space-1) 0 0;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
 .item-sheet__price[hidden],.item-sheet__meta[hidden],.item-sheet__where[hidden],.item-sheet__state[hidden]{display:none}
 .item-sheet__price .coin{flex:none;width:18px;height:18px}
@@ -435,7 +508,6 @@ html[data-age13="no"] .signin-under{display:flex}
 .item-sheet__extra:empty{display:none}
 .item-sheet__pair{margin:var(--space-4) auto 0}
 .item-sheet__pair[hidden]{display:none}
-.item-sheet__pair--one{grid-template-columns:1fr}
 .item-sheet__more{display:flex;flex-direction:column;align-items:center;margin:var(--space-2) 0 0;color:var(--fg-1)}
 .item-sheet__more[hidden]{display:none}
 .item-sheet__rows{align-self:stretch;margin:var(--space-3) 0 0;padding:0;list-style:none;text-align:left}
@@ -482,11 +554,11 @@ html[data-age13="no"] .signin-under{display:flex}
 .cache-kit__wear{width:100%;min-height:var(--tap-target);margin-top:auto;gap:6px}
 .cache-kit__wear[aria-pressed="true"]{background:none;box-shadow:none;border-color:transparent}
 .cache-kit__delete,.cache-tile__info{position:absolute;top:0;right:0;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--fg-1);cursor:pointer}
-.cache-kit__delete .icon,.cache-kit__delete svg,.cache-tile__info svg{width:18px;height:18px}
+.cache-kit__delete .icon,.cache-kit__delete svg,.cache-tile__info svg{width:1.25rem;height:1.25rem}
 .cache-kits__save{border-radius:var(--radius);background:var(--bg-1)}
 .cache-kits__save summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:48px;padding:0 var(--space-4);cursor:pointer;list-style:none;color:var(--fg-0)}
 .cache-kits__save summary::-webkit-details-marker{display:none}
-.cache-kits__save summary svg{flex:none;width:18px;height:18px;margin-left:auto}
+.cache-kits__save summary svg{flex:none;width:1.25rem;height:1.25rem;margin-left:auto}
 .cache-kits__save form{padding:0 var(--space-4) var(--space-3)}
 .cache-kits__field{display:flex;gap:var(--space-2);margin-top:var(--space-1)}
 .cache-kits__field input{flex:1 1 auto;min-width:0;min-height:var(--tap-target)}
@@ -494,7 +566,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .cache-tools{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-6) 0 var(--space-4)}
 .cache-tools label{display:flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);padding:0 var(--space-3);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-1);font-size:var(--fs-200)}
 .cache-tools__find{flex:1 1 100%}
-.cache-tools__find svg{flex:none;width:18px;height:18px}
+.cache-tools__find svg{flex:none;width:1.25rem;height:1.25rem}
 .cache-tools__pick{flex:1 1 0;min-width:0}
 .cache-tools input,.cache-tools select{flex:1 1 auto;min-width:0;width:100%;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-size:max(16px,var(--fs-300));box-shadow:none}
 .cache-tools label:focus-within{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
@@ -524,6 +596,8 @@ html[data-age13="no"] .signin-under{display:flex}
 .cache-empty h2{margin:0 0 var(--space-2);font-size:var(--fs-500);color:var(--fg-0)}
 .cache-empty .glist{margin-top:var(--space-5);text-align:left}
 .cache-page[data-empty] .cache-foot{display:none}
+/* On a narrow phone each choice has a line, so its longest word is whole. */
+@media (max-width:479.98px){.cache-tools__pick{flex-basis:100%}}
 @media (min-width:560px){.cache-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.cache-tools__find{flex:2 1 14rem}.cache-tools__pick{flex:1 1 9.5rem}}
 /* On a computer the picture is a column of its own, held in view beside the rest. */
 @media (min-width:1024px){
@@ -539,31 +613,64 @@ html[data-age13="no"] .signin-under{display:flex}
 }
 .cache-page :is(.cache-empty,.cache-kits,.cache-note,.cache-flag,.cache-bar,.cache-said,.cache-link,.cache-tools,.cache-kits__cards,.cache-lists section,.cache-bar__text span,.cache-wear__count)[hidden],[data-cache-panel][hidden],.depot-panel[hidden]{display:none}
 /* The Trading Post (src/you-trading-post.njk; pages/trading-post-page.js):
-   the shared tiles, quiet rows with the item's drawing at their head,
-   the shared sheet for a listing, an offer and a new listing. Ink and
+   your coins in a line, quiet rows with the item's drawing at their head,
+   cards for what is listed (as the Shop's are), and Yours beside them on
+   a computer. The sheet for a listing and an offer is the one sheet. Ink and
    paper are the theme's; only the grade marks, the coin and the gear's
    own cloth keep their colors. */
-.trading-body{gap:var(--space-5)}
-/* Three tiles, three to a row once they fit (the shared tiles are four from 900 px). */
-@media (min-width:640px){.ap-tiles.trading-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.trading-h{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-1)}
+.trading-h3{margin:var(--space-4) 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1)}
+.trading-coins{display:flex;align-items:center;gap:var(--space-2);margin:0 0 var(--space-6);font-family:var(--font-sans);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.trading-coins b{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.trading-coins .coin{flex:none;width:24px;height:24px}
+.trading-main{display:grid;gap:var(--space-6);min-width:0}
+.trading-yours{margin-top:var(--space-6);min-width:0}
+.trading-yours .ap-seg{margin-bottom:var(--space-3)}
+.trading-note{margin:var(--space-2) 0 var(--space-3);font-family:var(--font-sans);color:var(--fg-1)}
+/* Kind and Sort share a line while the words chosen fit whole. */
+.trading-tools{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-3);align-items:center;margin-bottom:var(--space-3)}
+.trading-tools .depot-find{flex:1 0 100%;order:0}
+.trading-pop{flex:1 1 auto;display:flex;align-items:center;gap:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.trading-pop .depot-pop{flex:1 0 auto}
+.trading-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.trading-cards > li{display:flex}
+.trading-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;box-sizing:border-box;padding:var(--space-3);border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-family:var(--font-sans);text-align:left;overflow-wrap:anywhere;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+button.trading-card{cursor:pointer}
+button.trading-card:hover{background:var(--bg-2)}
+button.trading-card:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
+.trading-card__art{align-self:center;display:grid;place-items:center;width:112px;height:112px;margin-bottom:var(--space-2);line-height:0}
+.trading-card__art svg{max-width:100%;height:100%}
+.trading-card__art > *{max-width:100%}
+.trading-card__name{font-weight:var(--fw-medium)}
+.trading-card__sub,.trading-card__want{font-size:var(--fs-200);line-height:1.4}
+.trading-card__sub{color:var(--fg-1)}
+.trading-none__h{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+.trading-none > p{margin:0 0 var(--space-5);max-width:34rem;font-family:var(--font-sans);color:var(--fg-1)}
+.trading-signin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);margin:0 0 var(--space-6);padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.trading-signin p{margin:0}
+.trading-out .glist__footnote{margin-top:var(--space-5)}
+.trading-done{align-items:center;gap:var(--space-3);min-height:64px;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.trading-done__art{flex:none;display:grid;grid-template-columns:32px 12px 32px;align-items:center;gap:4px;line-height:0;color:var(--fg-1)}
+.trading-done__art svg,.trading-done__art .shop-art-mark,.trading-done__art .kb-art{max-width:32px;max-height:32px}
+.trading-done__art > svg{width:12px;height:12px}
+@media (min-width:640px){.trading-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:768px){
+  .you-page.trading-page{--page-col:none;max-width:none}
+  .trading-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+  .trading-tools .depot-find{grid-column:auto}
+}
+@media (min-width:1024px){
+  .trading-cols{display:grid;grid-template-columns:minmax(0,1fr) 21rem;gap:var(--space-6);align-items:start}
+  .trading-yours{margin-top:0}
+}
 .trading-row{align-items:center;gap:var(--space-3);min-height:64px;text-align:left;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .trading-row .glist__label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .trading-row__art{flex:none;display:block;width:48px;height:48px;line-height:0}
-.trading-row__art svg,.trading-sheet__art svg{width:100%;height:100%}
+.trading-row__art svg{width:100%;height:100%}
 .trading-row__art .qart{display:block;width:100%;height:100%}
 .trading-row__name{font-weight:var(--fw-medium);color:var(--fg-0)}
-.trading-row__value{flex:none;max-width:45%;white-space:normal;text-align:right}
-.trading-row__value .depot-grade{white-space:normal}
-.trading-row__flag{color:var(--fg-1)}
-.trading-filters .glist__row{min-height:48px}
-.trading-sheet__art{display:block;width:120px;height:120px;margin:0 auto var(--space-3);line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
-.trading-sheet__line{margin:0 0 var(--space-3);color:var(--fg-1);overflow-wrap:anywhere}
-.trading-facts{margin:0 0 var(--space-4);display:grid;gap:var(--space-2)}
-.trading-facts > div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-1) var(--space-3);padding-bottom:var(--space-2);border-bottom:1px solid var(--sep)}
-.trading-facts dt{color:var(--fg-1)}
-.trading-facts dd{margin:0;color:var(--fg-0);text-align:right;overflow-wrap:anywhere}
-.trading-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-.trading-actions .btn,.trading-sheet .ap-pair .btn{min-height:44px;flex:1 1 9rem}
+.trading-row__value{min-width:min-content;overflow-wrap:normal}
+.trading-sheet .ap-pair .btn{min-height:44px;flex:1 1 9rem}
 .trading-form{display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-4)}
 .trading-form fieldset{margin:0;padding:0;border:0;min-width:0}
 .trading-form legend{padding:0}
@@ -571,7 +678,8 @@ html[data-age13="no"] .signin-under{display:flex}
 .trading-form .glist__row > input[type="radio"]{flex:none;margin-left:auto;width:22px;height:22px}
 .trading-form .glist__row > input[type="number"]{flex:0 1 8rem;margin-left:auto;min-height:44px;padding:0 var(--space-2);border:1px solid var(--sep);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit;text-align:right}
 .trading-form__note{margin:0;color:var(--fg-1)}
-.trading-form__note:empty{display:none}
+.trading-form__error{margin:0;color:var(--bad);font-weight:var(--fw-semibold)}
+.trading-form__error[hidden],.trading-form[hidden]{display:none}
 .trading-who{color:var(--fg-1)}
 .trading-page [hidden]:not(#account-signed-in),.trading-sheet [hidden]{display:none !important}
 
@@ -692,7 +800,7 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .pop-btn{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap-target);max-width:100%;padding-inline:var(--space-3);white-space:nowrap}
 .pop-btn__text{min-width:0;overflow-wrap:anywhere;white-space:normal;text-align:left}
 .pop-btn__chev{display:inline-flex;flex:none;color:var(--fg-2)}
-.pop-btn__chev .icon{width:16px;height:16px}
+.pop-btn__chev .icon{width:1rem;height:1rem}
 .pop-menu{right:auto;left:0}
 .pop-menu .more-menu__item{white-space:nowrap}
 
@@ -818,7 +926,7 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .u-perf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:0;font-family:var(--font-sans)}
 .u-perf__tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
 .u-perf__tile dt{display:flex;align-items:flex-start;gap:var(--space-2);font-size:var(--fs-200);line-height:1.3;color:var(--fg-2);overflow-wrap:break-word}
-.u-perf__tile dt .icon,.u-perf__tile dt svg{flex:none;width:16px;height:16px;margin-top:2px}
+.u-perf__tile dt .icon,.u-perf__tile dt svg{flex:none;width:1rem;height:1rem;margin-top:2px}
 .u-perf__tile dd{margin:0;min-width:0}
 .u-perf__value{margin-top:var(--space-1);font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:break-word}
 .u-perf__line{font-size:var(--fs-200);line-height:1.35;color:var(--fg-2);overflow-wrap:break-word}

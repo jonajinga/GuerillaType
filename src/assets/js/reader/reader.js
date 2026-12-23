@@ -731,7 +731,7 @@ export function mountReader(host, opts) {
     if (view !== "paragraph") return;
     const n = paras.length;
     countOne.textContent = `${Unit} ${cur + 1} of ${n}${isBook ? `, ${chap} ${ch + 1}` : ""}`;
-    fillOne.style.width = `${n ? ((cur + 1) / n) * 100 : 0}%`;
+    fillOne.style.transform = `scaleX(${n ? (cur + 1) / n : 0})`;
     prevOne.disabled = cur <= 0 && (!isBook || ch <= 0);
     nextOne.disabled = cur >= n - 1 && (!isBook || ch >= lastCh);
   }
