@@ -408,21 +408,39 @@ try {
     const { p, release, errors } = await openHeld(ctx, "/");
     await p.waitForSelector("#tt-text .tt-char");
     if (phone) await p.tap("#tt-text");
-    const t = (await look(p)).text, wrong = t[4] === "x" ? "q" : "x";
-    /* Four right, one wrong, one more, one taken back, then on. */
-    await p.keyboard.type(t.slice(0, 4) + wrong + t[5], { delay: 40 });
+    /* The words are drawn by chance: the wrong key falls on a letter, never on a space. */
+    const t = (await look(p)).text, i = [4, 5, 6].find((k) => t[k] !== " "), wrong = t[i] === "x" ? "q" : "x";
+    /* Some right, one wrong, one more, one taken back, then on. */
+    await p.keyboard.type(t.slice(0, i) + wrong + t[i + 1], { delay: 40 });
     await p.keyboard.press("Backspace");
-    await p.keyboard.type(t.slice(5, 9), { delay: 40 });
+    await p.keyboard.type(t.slice(i + 1, i + 5), { delay: 40 });
     const early = await look(p);
-    const want = Array.from({ length: 24 }, (_, i) => (i === 4 ? `n${wrong}` : i < 9 ? "y" : ".")).join(" ");
+    const want = Array.from({ length: 24 }, (_, k) => (k === i ? `n${wrong}` : k < i + 5 ? "y" : ".")).join(" ");
     chk(early.marks === want, `9. ${at}: with the engine held back, each key typed shows right or wrong`, { got: early.marks, want });
     await release();
     await loaded(p);
     await p.waitForTimeout(400);
     const after = await look(p);
     chk(after.marks === early.marks && Math.abs(after.x - early.x) <= 1 && Math.abs(after.y - early.y) <= 1, `9. ${at}: and the engine leaves every mark and the cursor where they were`, { early: [early.marks, early.x, early.y], after: [after.marks, after.x, after.y] });
-    chk(await p.evaluate(() => window.__tt.cursor === 9 && window.__tt.totalKeystrokes === 10), `9. ${at}: with every key counted once`);
+    chk(await p.evaluate((i) => window.__tt.cursor === i + 5 && window.__tt.totalKeystrokes === i + 6, i), `9. ${at}: with every key counted once`);
     chk(errors.length === 0, `9. ${at}: no page errors`, errors.join(" | "));
+    await ctx.close();
+  }
+  /* A letter past a word's end, or a Space inside a word, is marked by the
+     engine alone: the first copy stops marking and says nothing untrue. */
+  for (const past of [true, false]) {
+    const ctx = await freshContext();
+    const { p, release } = await openHeld(ctx, "/");
+    await p.waitForSelector("#tt-text .tt-char");
+    const t = (await look(p)).text, end = t.indexOf(" ");
+    const right = past ? end : t[1] === " " ? 2 : 1;
+    await p.keyboard.type(t.slice(0, right) + (past ? "xq" : " "), { delay: 40 });
+    const early = (await look(p)).marks;
+    await release();
+    await loaded(p);
+    await p.waitForTimeout(300);
+    const after = (await look(p)).marks, n = Math.min(right, 24), head = (m) => m.split(" ").slice(0, n).join(" ");
+    chk(!/n/.test(early) && head(early) === head(after) && (!past || after.split(" ")[right] === "."), `9. ${past ? "a letter past a word's end" : "a Space inside a word"} is left to the engine to mark`, { early, after });
     await ctx.close();
   }
   {
@@ -450,11 +468,12 @@ try {
     const { p, release } = await openHeld(ctx, "/");
     await p.waitForSelector("#tt-text .tt-char");
     const t = (await look(p)).text;
-    await p.keyboard.type(t.slice(0, 2) + (t[2] === "x" ? "q" : "x"), { delay: 40 });
+    const i = t[2] === " " ? 3 : 2;
+    await p.keyboard.type(t.slice(0, i) + (t[i] === "x" ? "q" : "x"), { delay: 40 });
     const early = (await look(p)).marks;
     await release();
     await loaded(p);
-    chk(!/[yn]/.test(early) && await p.evaluate(() => window.__tt.cursor === 3), "9. with Hide mistakes on, nothing is marked early, and the keys still count", early);
+    chk(!/[yn]/.test(early) && await p.evaluate((i) => window.__tt.cursor === i + 1, i), "9. with Hide mistakes on, nothing is marked early, and the keys still count", early);
     await ctx.close();
   }
 }
