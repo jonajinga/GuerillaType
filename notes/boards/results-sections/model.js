@@ -72,7 +72,7 @@ const N = NAMES[q.get("names")] || NAMES[2];
 const root = document.getElementById("root");
 /* The closed list of Details, to read the names in place. */
 if (q.get("list")) {
-  root.innerHTML = `<div class="dlist"><p class="dlist__head">Details</p>${ORDER.filter((id) => N !== NAMES[0] || id !== "missions").map((id) => `<button type="button" class="dlist__row"><span>${N[id]}</span><i></i></button>`).join("")}</div>`;
+  root.innerHTML = `<div class="dlist"><p class="dlist__head">Details</p>${ORDER.filter((id) => N !== NAMES[0] || id !== "missions").map((id) => `<button type="button" class="dlist__row">${q.get("icons") ? `<b class="dlist__ico" aria-hidden="true"></b>` : ""}<span>${N[id]}</span><i></i></button>`).join("")}</div>`;
 }
 const section = (id, title, body) => { if (q.get("list") || (only && only !== id)) return null; const s = document.createElement("section"); s.className = "sec"; s.id = id; s.innerHTML = `<h3 class="sec__title">${title}</h3>${body}`; root.append(s); return s; };
 const segWire = (el, onPick) => el.addEventListener("click", (e) => { const b = e.target.closest("[role=radio]"); if (!b) return; el.querySelectorAll("[role=radio]").forEach((x) => x.setAttribute("aria-checked", String(x === b))); onPick(b.dataset.v); });
@@ -191,9 +191,42 @@ if (!only && !q.get("list")) root.insertAdjacentHTML("beforeend", `<p class="not
     <div class="row"><h4 class="row__title">Setup</h4><div class="row__body"><p class="figs" style="margin:0"><span>Keyboard <b>QWERTY (US)</b></span><span>Punctuation <b>off</b></span><span>Numbers <b>off</b></span><span>Stop on a mistake <b>off</b></span></p></div></div>
     <div class="row"><h4 class="row__title">Typed</h4><div class="row__body"><p class="figs" style="margin:0"><span>December 23, 2026, 6:42 PM</span><span>Exact time <b>1:35.208</b></span></p></div></div>
     <div class="row"><h4 class="row__title">Tags</h4><div class="row__body"><div class="tags"><button class="btn" type="button" aria-pressed="true" data-tag>morning <span class="tags__n">14 runs</span></button><button class="btn" type="button" aria-pressed="false" data-tag>new keyboard <span class="tags__n">6 runs</span></button><button class="btn" type="button" aria-pressed="false" data-tag>tired <span class="tags__n">3 runs</span></button><div class="pop"><button type="button" class="btn pop__btn" aria-expanded="false">More tags</button></div></div>
-      <p class="figs"><span>With <b>morning</b>: usual <b>73.10</b></span><button class="btn" type="button">Runs tagged morning</button></p></div></div>`);
+      <p class="figs"><span>With <b>morning</b>: usual <b>73.10</b></span><button class="btn" type="button">Runs tagged morning</button></p></div></div>
+    <div class="row"><h4 class="row__title"><label for="note">Note</label></h4><div class="row__body note-box">
+      <textarea id="note" class="note__field" rows="2" maxlength="280" aria-describedby="note-left"></textarea>
+      <p class="note__foot"><span id="note-left" class="muted"></span><span class="muted" data-note-said role="status"></span></p></div></div>`);
+  /* The note: plain text, 280 characters, kept when the field is left or
+     after a pause. ?note=typing or saved shows those states. */
+  if (s) {
+    const f = s.querySelector("#note"), left = s.querySelector("#note-left"), said = s.querySelector("[data-note-said]");
+    const SAMPLE = "First run on the new keyboard. The right hand is slow on the top row, and I looked down twice.";
+    let t = 0;
+    const count = () => { left.textContent = `${280 - f.value.length} characters left`; f.style.height = "auto"; f.style.height = `${f.scrollHeight + 2}px`; };
+    const save = () => { clearTimeout(t); said.textContent = f.value ? "Saved" : ""; };
+    f.addEventListener("input", () => { count(); said.textContent = ""; clearTimeout(t); t = setTimeout(save, 1200); });
+    f.addEventListener("blur", save);
+    /* A key typed in the note is the note's own: it never reaches the card. */
+    f.addEventListener("keydown", (e) => e.stopPropagation());
+    if (q.get("note") === "typing") { f.value = SAMPLE.slice(0, 58); requestAnimationFrame(() => { f.focus(); f.setSelectionRange(58, 58); }); }
+    if (q.get("note") === "saved") { f.value = SAMPLE; said.textContent = "Saved"; }
+    count();
+  }
   if (s) s.addEventListener("click", (e) => { const b = e.target.closest("[data-tag]"); if (b) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); });
   if (!only && !q.get("list")) root.insertAdjacentHTML("beforeend", `<p style="margin:16px 0 0"><button class="btn" type="button">Arrange this card</button></p>`);
+}
+
+/* ---- Where a note is read again: a run opened in Stats' history ---- */
+if (only === "history") {
+  const s = document.createElement("section"); s.className = "sec"; s.id = "history";
+  s.innerHTML = `<h3 class="sec__title">History, in Stats</h3>
+    <div class="hist"><div class="hist__row"><span>Dec 23, 6:42 PM</span><span>Words 72</span><span class="fig"><b>${fix(speedNow)}</b> wpm</span><span class="fig">92.6%</span><span class="hist__mark">Note</span></div>
+    <div class="hist__open"><div class="row"><h4 class="row__title">Tags</h4><div class="row__body"><div class="tags"><button class="btn" type="button" aria-pressed="true">morning <span class="tags__n">14 runs</span></button></div></div></div>
+    <div class="row"><h4 class="row__title"><label for="hnote">Note</label></h4><div class="row__body note-box"><textarea id="hnote" class="note__field" rows="2" maxlength="280">First run on the new keyboard. The right hand is slow on the top row, and I looked down twice.</textarea><p class="note__foot"><span class="muted">186 characters left</span><span class="muted">Saved</span></p></div></div>
+    <p class="muted" style="margin:8px 0 0;font-size:15px">The run's chart, words, and replay follow, as today.</p></div>
+    <div class="hist__row"><span>Dec 23, 6:31 PM</span><span>Words 72</span><span class="fig"><b>70.85</b> wpm</span><span class="fig">95.9%</span><span></span></div>
+    <div class="hist__row"><span>Dec 22, 9:05 PM</span><span>Words 72</span><span class="fig"><b>73.40</b> wpm</span><span class="fig">97.2%</span><span></span></div></div>`;
+  root.append(s);
+  requestAnimationFrame(() => { const f = s.querySelector("textarea"); f.style.height = `${f.scrollHeight + 2}px`; });
 }
 
 /* For the boards: a state to photograph. */

@@ -137,3 +137,16 @@ button{font:inherit;color:inherit}
 .dlist__head{margin:0 0 4px;text-align:center;font-size:15px;color:var(--fg-2)}
 .dlist__row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--rule-soft);background:none;font-size:16px;font-weight:500;text-align:left;cursor:pointer}
 .dlist__row i{width:9px;height:9px;margin-right:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+
+/* A note on a run, and the place an icon stands beside a heading. */
+.row__title label{font:inherit;color:inherit}
+.note__field{display:block;width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:16px;line-height:1.45;resize:none;overflow:hidden;overflow-wrap:anywhere}
+.note__foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:6px 0 0;font-size:13px}
+.dlist__row span{flex:1 1 auto}
+.dlist__ico{flex:none;width:20px;height:20px;margin-right:12px;border:1.5px dashed var(--rule);border-radius:4px}
+.hist{background:var(--bg-0);border-radius:var(--radius);padding:4px 12px}
+.hist__row{display:grid;grid-template-columns:1.6fr 1fr 1.2fr .8fr .6fr;gap:8px;align-items:center;min-height:48px;border-top:1px solid var(--bg-2);font-size:15px}
+.hist__row:first-child{border-top:0}
+.hist__mark{font-size:13px;font-weight:600;justify-self:end}
+.hist__open{padding:4px 0 14px;border-top:1px solid var(--bg-2)}
+@media (max-width:640px){.hist__row{grid-template-columns:1fr 1fr;padding:8px 0}}

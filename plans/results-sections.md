@@ -2,7 +2,7 @@
 
 Written December 23, 2026, at the owner's request of the same day: "I feel like we can still greatly improve and expand upon the results cards sections (just the sections right now) and I also feel we can use charts.js or whatever we use form much more robust and interactive and customizable graphs/charts/tables etc. thoughts?"
 
-This is a plan and a set of drawings. Nothing here is built. The owner chooses, and each release then takes the next free number; RS1 to RS7 are working names, and section 9 is the builder's brief for RS1, which the owner has approved.
+This is a plan and a set of drawings. Nothing here is built. The owner chooses, and each release then takes the next free number; RS1 to RS8 are working names, and section 9 is the builder's brief for RS1, which the owner has approved.
 
 **The scope** is the seven sections that open under Details after a test. The headline figures, a race's finish, and the Stats page are outside it. The shared chart is made so that those can take it later, and section 7 says how.
 
@@ -179,6 +179,7 @@ Each is worth having alone, and each leaves the card whole.
 | RS5 | Tables in Words and in Coaching; Missed or Slow on the keyboard; Practice weak keys beside the keys. | `practice-boot.js`, `viz/results-keyboard.js` | results-details (F), coach, onscreen-keyboard, results-faults, tooltips, calm |
 | RS6 | The chart and the replay follow each other. | `share/replay.js`, `viz/chart.js` | share-replay, results-details (G), check-chart |
 | RS7 | Eight sections and their names: Missions on its own, and Run log in place of This run (section 8). | see section 8 | see section 8 |
+| RS8 | A note on a run (section 8). | see section 8 | see section 8 |
 
 check-chart, new in RS1, holds the chart itself on a page of fixed runs: every line's figures against hand-worked ones, the summary and each spoken value, every key, the table's rows equal to the chart's points, no text under 12 px, no label cut or overlapping at 320, 390, and 1440 px, both themes, print, and that no request leaves for d3 from the practice page.
 
@@ -268,7 +269,7 @@ The last row is calm's count of words in opened Details for a new visitor, who h
 - Gates that pin a name: check-results-details, check-results-settings, check-results-faults, check-results-modes, check-results-card-best, check-coach, check-missions, check-screen-reader, check-share-replay, check-settings-pages (and `lib/settings-pages/before.json`), check-practice-followups, and `lib/results-card/parts.mjs`. Each changes in the same commit as its sentence.
 - Anchors: none is lost. A section's id (`results-sec-chart`) and a switch's id (`pref-cardSection-chart`) stay as they are; only the words shown change. `npm run anchors` needs no alias.
 
-**Icons.** The sections' headings have no icon today, and the card is quieter without them; none is needed on the card. If the switches in Settings or the rows in Search are to wear one, this is what each should show, for the icon session to draw in the family once the owner has chosen the names:
+**Icons.** The owner said yes to icons beside the headings (section 8, The owner's answers). One for each of the eight, from the family in `art/icons/` and by its standard: 20 px, ink alone, before the name, with 12 px between them, on the heading's own line. The name still leads: the icon is hidden from a screen reader (`aria-hidden`), the heading's words are its whole name, and no heading is ever an icon alone. The same icon stands beside the section's switch in Settings. An icon is not a word, a control, or a piece of text, so calm's figures for Details do not move; check-results-details holds that each heading has one icon of 20 px and that the name's left edge is the same on all eight rows. Where the family already has the picture of the same thing, it is used: the Missions page's for Missions, and the Replay button's for Replay. The other six are new, and the icon session draws them:
 
 | Section | What the icon shows |
 |---|---|
@@ -277,8 +278,8 @@ The last row is calm's count of words in opened Details for a new visitor, who h
 | Speed | A line that rises, dips, and rises over a foot with three ticks |
 | Words | Three short bars of unequal length, the middle one underlined |
 | Replay | The family's own replay mark, as on the Replay button |
-| Earned | The family's coin |
-| Missions | The Missions page's own icon, if a section may share its page's; if not, a flag on a short pole |
+| Earned | A coin beside a ribbon: what a run pays and what it honors. Not the Pay book's own icon, which is another place |
+| Missions | The Missions page's own icon: the same thing, so the same drawing |
 | Run log | A page with a folded corner and two ruled lines |
 
 ### This run: what it is for
@@ -322,8 +323,58 @@ Missions adds one row to opened Details, and calm holds the controls in its firs
 10. **Missions when none moved:** the nearest task, or no section. Recommended: the nearest task.
 11. **The last section:** Run log as drawn, or no last section. Recommended: Run log.
 12. **Send feedback and Leave a review leave the card.** Recommended: yes.
-13. **A note on a run,** typed in Run log and read in Stats. It would be new storage on every kept run. Recommended: not now; tags do this work.
-14. **Icons on the card's section headings.** Recommended: none; in Settings and Search only, if at all.
+13. **A note on a run,** typed in Run log and read in Stats. It would be new storage on every kept run. Recommended: not now; tags do this work. The owner said yes.
+14. **Icons on the card's section headings.** Recommended: none; in Settings and Search only, if at all. The owner said yes.
+
+### The owner's answers
+
+December 23, 2026, word for word: "results card- yes", to the first release; then "for results card: yes do 13. / 14. yes build icons", to the question whether the card should take the second set of names, with Missions and Run log as drawn and one more control if needed.
+
+The coordinating session read that as follows, and told the owner so:
+
+- **Decisions 1 to 12 stand as recommended.** Our own chart; Chart stays closed; the Show list; a line's switch leaves the layout alone; Compared is left out before three runs; a missing best run is left out of the list; no Copy button; no accuracy line; the second set of names; the nearest task when no mission moved; Run log; feedback and review leave the card.
+- **Decision 13 is yes:** a note typed on a run. It overturns the recommendation, and the next part draws it.
+- **Decision 14 is yes:** icons beside the eight headings. It overturns the recommendation, and Icons, above, is written to it.
+- **One more control** in opened Details is allowed if calm measures it: 8 where 7 is the ceiling.
+
+Only RS1 is approved for building. RS7 and RS8 follow when the owner has seen these drawings.
+
+### A note on a run
+
+A person may write a few words on any run: what they changed, how it felt, what to try next. It is written in Run log and read again where the run is opened in Stats.
+
+**Drawn** on the boards in three states, and in Stats:
+
+- **Empty:** a field of two lines under its label, Note, with "280 characters left" under it. No placeholder and no sentence of help.
+- **Being typed:** the field grows with the text, so nothing scrolls inside it until it is far longer than a note should be; the count falls.
+- **Saved:** the word Saved, at the right under the field, spoken politely to a screen reader. The note saves when the field is left, and a little over a second after the last key. There is no Save button. Emptying the field removes the note.
+- **In Stats:** a run with a note wears the word Note at the end of its row in History. Opened, the row shows the note in the same field, above the run's chart, and it can be changed there. History's filters gain With a note.
+
+**Its rules:**
+
+- Plain text. No markup, no link is made from it, and it is always written to the page as text, never as HTML.
+- At most 280 characters, counted as the field counts them. Line breaks are kept. It wraps and is never cut off, on the card and in Stats; in History's closed row it is not shown at all, only its mark, so no row needs an ellipsis.
+- **Private to its writer.** It is never on a public profile, in a shared link or a shared picture, on a board, in a duel or a race, or in what a camp, a class, or a family sees of a member. The word filter does not read it: it is the person's own text, shown only to them.
+- **A key typed in the note is the note's own.** Enter makes a new line, and neither it nor Tab, Space, Escape, or any letter starts, repeats, or leaves a test while the field has the focus. The card's keys already stand aside for a field (`practice-boot.js`, the check for `input, textarea`); a gate holds it for this one. After Escape the focus stays in the field; Tab moves on as it does anywhere.
+- In a child's place on a shared computer the field is not drawn. This is a new decision, 15, and the recommendation: that place is kept free of anything typed and kept, and a rule for it is the owner's to make.
+
+**Kept:** on the run's own record in the profile's history, beside its tags and in their pattern: `note`, a string, and `noteAt`, the time it was last changed. A run with no note has neither.
+
+- **Size.** A note adds its own length and about 45 characters for its two names and its time. If every one of 1,000 kept runs had a full note, that is 325,000 characters: about 325 KB in a saved profile, and twice that where a browser stores text as two bytes a character. Likely use is far less: a note of 60 characters on one run in twenty is about 5 KB. The account service takes a saved profile of up to 8 MB. The builder measures the heavy profile (`scripts/lib/heavy-profile.mjs`) with every note full, in the browser's store and as sent, before the limit of 280 is final; if it crowds either, the limit falls to 140.
+- **Sync.** As tags do (`sync/merge.js`): the later `noteAt` wins, on each run by itself. A note emptied on one device is kept as an empty note with its time until the merge has carried it, so it does not come back from another device.
+- **Export.** It is part of the run's record, so it is in the exported data and comes back on import. It is in no shared file.
+- **Deletion.** It is deleted with its run, and with the history, the profile, or the account. It is not kept anywhere else: not in the replay store, and not in the service's table of posted runs.
+- **The privacy page** gains one sentence where it lists what a run keeps: "A note you write on a run is kept with that run, here in your browser{% if site.accounts.enabled %}, and with your saved history when you are signed in{% endif %}. Nobody else is shown it." The builder fits it to the page's own wording, in both builds.
+
+**RS8** is its release, after RS7, since it stands in Run log.
+
+| | What a visitor gets | Files, mostly | Gates it touches |
+|---|---|---|---|
+| RS8 | A note on a run, written in Run log and read in Stats. | `personal.js` (beside the tags' writer), `engine/session-recorder.js`, `sync/merge.js`, `marks-ui.js`, `practice-boot.js`, `stats/history.js`, `stats-boot.js`, the privacy page, the guide's `tags-pins-and-favorites.md` and `run-history.md` | a new gate, check-run-note; results-details, stats-history, results-guard, sync's gates, screen-reader, calm, voice, changelog, anchors |
+
+**What check-run-note must hold:** the three states; 280 and no more, with a paste longer than that; text with angle brackets, an ampersand, and a right-to-left sentence is shown as typed; every key named above typed in the field leaves the card as it was; the note is in the profile, in the export, and after an import; two devices merge by the later time, and an emptied note stays empty; deleting the run removes it; and the note's text is in none of these: a shared link, a shared picture, the public profile's answer, a posted run, a duel's or a race's messages, and what a camp, a class, or a family is sent. It also holds that a child's place draws no field.
+
+**Untried:** a note of 280 characters of a wide script on a 320 px phone; dictation and an input method that composes (the save must wait for the composition to end); and the on-screen keyboard covering the field on a phone, where the card must scroll the field into view.
 
 ## 9. RS1, for its builder
 
