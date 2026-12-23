@@ -31,6 +31,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - scripts/gen-icons.mjs writes the files the stylesheets mask with and the paths four scripts draw with. No script holds a pasted drawing now. The two forms of an icon, at rest and filled, are both to hand in the bar and the menu's sections, because nav.js moves aria-current there; elsewhere the page is built with the right one.
 - The drawings are filled shapes, not lines. A pressed heart, star or pin is made solid by the other fill rule. Sizes are in rem. With more contrast asked for, a thin line thickens every drawing; the plan had the filled form there, which would have put a second drawing beside every icon on every page.
 - The menus' icons are one file, src/assets/img/menu-icons.svg (18 KB, compressed), which a browser keeps. Drawn in every row, they put 14 KB into every page. The bar on a phone, on the screen from the first paint, draws in the page only the form each tab shows first. A stylesheet's mask and the menus' file carry a mark of their drawing in the address, since pictures are kept for a year.
+- Read again at double the text size on a phone: an icon in a page stops growing at 24 px, a row that opens a page has its value under its name, the games stand one to a row, and Settings' switch goes under its title.
 - npm run icons, new, holds the table of meanings, a link to its own icon, every name asked for, and that nothing pasted comes back. The gates that pinned an old drawing read the family instead.
 - The old set's notice and license file go, since none of its drawings are left.
 
@@ -122,15 +123,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
-## Release TBA (M6): one set of times (2026-12-22)
-
-- plans/motion-2.md, M6 and its section 5. --t-count (600 ms) joins the set and --ease-elastic and --move-near leave it. Every hand-written time in the interface's stylesheets takes a token; the blink, a time to read by, and the step between two places a script writes have names (--blink, --read, --step) in the rule that uses them. Twenty-four transitions that gave no curve take --ease.
-- Bars grow by a transform and not by their width: challenges, the storage bar in Settings, one paragraph at a time in the reader, and the level bar in Earned.
-- engine/caret-glide.js holds the cursor's glide for the test and for the preview in Settings, which eased left and top at times of its own.
-- util/theme-css.js, setThemeAttr: a change of theme starts no transition (363 on the library page before), so no link keeps the old color on the new ground. util/list-controls.js: a search that opens every group turns no chevrons. Both by data-no-ease (reset.css).
-- The on-screen keyboard (live-aids.css) is left to its own branch, and the games to M8.
-- Gate: motion's part A reads all the stylesheets, and what a keyframe moves, where it read eight; OWN names the eight with times of their own and why. Part T is new.
-
 ## Release 710: Camps ask before they delete (2026-12-22)
 
 - Close the camp deleted the camp, its races, books, brackets, relays, boss and marks for everyone at one press. It asks first, with the site's own question and a typed word, as a class and a family do, and says how many people are in it.
@@ -160,6 +152,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - On the workbench, new colors cross the keyboard from left to right, and the keys of another board come up in the same order (dressKeyboard). Nothing moves on the first drawing or with less motion asked for.
 - A thing bought in the Shop lands in its sheet, once (social/item-sheet.js), and its drawing no longer empties while the sheet changes its words. check-depot holds it.
 - check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
+## Release TBA (M6): one set of times (2026-12-22)
+
+- plans/motion-2.md, M6 and its section 5. --t-count (600 ms) joins the set and --ease-elastic and --move-near leave it. Every hand-written time in the interface's stylesheets takes a token; the blink, a time to read by, and the step between two places a script writes have names (--blink, --read, --step) in the rule that uses them. Twenty-four transitions that gave no curve take --ease.
+- Bars grow by a transform and not by their width: challenges, the storage bar in Settings, one paragraph at a time in the reader, and the level bar in Earned.
+- engine/caret-glide.js holds the cursor's glide for the test and for the preview in Settings, which eased left and top at times of its own.
+- util/theme-css.js, setThemeAttr: a change of theme starts no transition (363 on the library page before), so no link keeps the old color on the new ground. util/list-controls.js: a search that opens every group turns no chevrons. Both by data-no-ease (reset.css).
+- The on-screen keyboard (live-aids.css) is left to its own branch, and the games to M8.
+- Gate: motion's part A reads all the stylesheets, and what a keyframe moves, where it read eight; OWN names the eight with times of their own and why. Part T is new.
+
 ## Release TBA (M5): the menus are one (2026-12-22)
 
 - plans/motion-2.md, M5. components/sheet.css has the dialogs' rule for menus that use the hidden attribute: Mode, Options, a More menu (New here? among them) and a narrow section's panel. Mode, Options and Pinned had no motion, and New here? had half of one.
