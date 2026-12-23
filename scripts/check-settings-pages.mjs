@@ -112,7 +112,9 @@ const later = {
   "accessibility": [ /* Recent searches in Find a setting (release 413, 6006db98), the Motion switch (6ec4ddd5, 11 December 2026) */
     "pref-recentSearches", "pref-motion"],
   "sound": [ /* The games' own sounds and their volume (plans/games.md, G3; December 22, 2026) */
-    ...(GAME_SOUNDS ? ["pref-gameSounds"] : [])],
+    ...(GAME_SOUNDS ? ["pref-gameSounds"] : []),
+    /* Stop after, for the background sound (release tba, music stations) */
+    "pref-bgStopAfter"],
 };
 /* The ids that come with a later setting besides its own and its name's. */
 const LATER_WITH = {
@@ -123,7 +125,7 @@ const LATER_WITH = {
   "setting-preset-name": ["setting-presets", "setting-preset-save", "setting-presets-note", "setting-presets-status"],
 };
 /* A menu's name is a plain <label>, with no id of its own; a switch's has one. */
-const LATER_MENUS = new Set(["pref-raceTrack"]);
+const LATER_MENUS = new Set(["pref-raceTrack", "pref-bgStopAfter"]);
 const laterIds = (g) => (later[g] || []).flatMap((id) => [id, ...(LATER_MENUS.has(id) ? [] : [`${id}-name`]), ...(LATER_WITH[id] || [])]);
 chk(JSON.stringify(groups) === JSON.stringify(Object.keys(before[BUILD])), "the groups are the ones the one page had, in its order", `${groups.join(" ")} | ${Object.keys(before[BUILD]).join(" ")}`);
 /* The owner, November 22, 2026: no line under a group's name on the
