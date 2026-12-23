@@ -910,4 +910,5 @@ html[data-shell-wait] .tab-bar{visibility:hidden}
   :root .glist__row:has(> .glist__value):not(:has(> .glist__chevron)){flex-wrap:wrap}
   :root .glist__row:not(:has(> .glist__chevron)) > .glist__value{max-width:100%;margin-left:auto}
   :root .changelog__no > *{padding-inline:var(--space-2)!important}
+  :root .page-title__actions .info-btn .icon{width:24px;height:24px}
 }
