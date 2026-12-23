@@ -1,8 +1,8 @@
 ---
-release: tba-portraits
+release: 783
 date: 2026-12-23
-order: 9821
-title: "Pictures in the Shop come back"
+order: 815
+title: "Effects play in the Shop, and lost pictures come back"
 labels: [profiles]
 ---
 - Fixed: When the connection dropped as the Shop or Your items loaded, some pictures of things stayed blank until you loaded the page again. They are now asked for again.

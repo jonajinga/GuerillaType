@@ -1,7 +1,7 @@
 ---
-release: tba-keyboard-mends
+release: 774
 date: 2026-12-23
-order: 9822
+order: 806
 title: "Hills and keys, in full"
 labels: [look-and-sound]
 ---

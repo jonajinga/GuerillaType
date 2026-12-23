@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 779
 date: 2026-12-23
-order: 1008
+order: 811
 title: "Words of computers and of keyboards"
 labels: [typing-test, library]
 ---
