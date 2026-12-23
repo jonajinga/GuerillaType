@@ -1,4 +1,4 @@
-import { SHELLS, SHELL, GROUPS, SETS, C, throwShell, lights, shellFor, lineFor, figureOf, inMonth, FIGURE, LOW, finale } from "../../../src/assets/js/games/fireworks-shells.js";
+import { SHELLS, SHELL, GROUPS, SETS, C, throwShell, lights, shellFor, lineFor, figureOf, FIGURE, LOW, finale } from "../../../src/assets/js/games/fireworks-shells.js";
 import { createStage } from "../../../src/assets/js/games/fireworks-stage.js";
 import { shellSounds } from "../../../src/assets/js/fx/shell-sound.js";
 import square from "../../../src/assets/js/games/scenery/places/square.js";
@@ -12,7 +12,9 @@ import endless from "../../../src/assets/js/games/scenery/places/endless.js";
 import moon from "../../../src/assets/js/games/scenery/places/moon.js";
 import mars from "../../../src/assets/js/games/scenery/places/mars.js";
 const PLACES = { square, rooftops, castle, harbor, lanterns, fair, village, endless, moon, mars };
-const SHELVES = [["Towns", ["square", "rooftops", "castle"]], ["Water", ["harbor", "lanterns", "endless"]], ["Hills and mountains", ["fair", "village"]], ["Other worlds", ["moon", "mars"]]];
+let SHELVES = [["Towns", ["square", "rooftops", "castle"]], ["Water", ["harbor", "lanterns", "endless"]], ["Hills and mountains", ["fair", "village"]], ["Other worlds", ["moon", "mars"]]];
+/* The six new places are shown once the flashing and the frame time pass. */
+const NEW = false; if (!NEW) for (const v of SHELVES) v[1] = v[1].filter((i) => ["square", "harbor", "fair", "endless"].includes(i));
 const OPENING = { square: "clock", harbor: "sailboat", fair: "big-wheel", endless: "milky-way" };
 import { createScenery } from "../../../src/assets/js/games/scenery/engine.js";
 import { placeArt } from "../../../src/assets/js/games/fireworks-places.js";
@@ -98,25 +100,25 @@ $("finale").onclick = () => {
   say(typed.length >= 4 ? `Made from the ${typed.length} words you typed. The word it writes is your longest clean one.` : "Made from a sample sentence. Type a line below first, and it is made from yours."); $("box").scrollIntoView({ block: "nearest" });
 };
 const press = (g, b) => document.querySelectorAll(`[data-${g}]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+SHELVES = SHELVES.filter((v) => v[1].length); if (!NEW) $("six").remove();
 $("places").innerHTML = SHELVES.map(([n, ids]) => `<span role="group" aria-label="${n}">${ids.map((i) => `<button data-place="${i}" aria-pressed="${i === place}">${PLACES[i].name}</button>`).join("")}</span>`).join("");
 const visit = (id) => { stopPass(); go({ place: id }); one(OPENING[id] || ["willow", "peony", "chrysanthemum", "crossette"][Math.floor(Math.random() * 4)]); };
 document.querySelectorAll("[data-place]").forEach((b) => (b.onclick = () => visit(b.dataset.place)));
-$("surprise").onclick = () => { const all = Object.keys(PLACES).filter((i) => i !== place); visit(all[Math.floor(Math.random() * all.length)]); };
-$("today").onclick = () => { const d = new Date(), all = Object.keys(PLACES), n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); visit(all[n % all.length]); say(`Today's place: ${PLACES[place].name}.`); };
+$("surprise").onclick = () => { const all = Object.keys(PLACES).filter((i) => i !== place && document.querySelector(`[data-place="${i}"]`)); visit(all[Math.floor(Math.random() * all.length)]); };
+$("today").onclick = () => { const d = new Date(), all = Object.keys(PLACES).filter((i) => document.querySelector(`[data-place="${i}"]`)), n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); visit(all[n % all.length]); say(`Today's place: ${PLACES[place].name}.`); };
 for (const g of ["hour", "season", "weather"]) document.querySelectorAll(`[data-${g}]`).forEach((b) => (b.onclick = () => { stopPass(); go({ [g]: b.dataset[g] }); }));
 /* Endless, passing through its hours and seasons, a few seconds to each. */
 const stopPass = () => { clearInterval(passing); passing = 0; $("pass").textContent = "Pass the hours and seasons"; };
 $("pass").onclick = () => { if (passing) { stopPass(); return; } const P = PLACES.endless.passes; pass = 0; const next = () => { const p = P[pass++ % P.length]; go({ place: "endless", weather: "clear", ...p }); say(`${p.hour[0].toUpperCase() + p.hour.slice(1)}, ${p.season}${p.weather ? ", " + p.weather : ""}.`); one(["willow", "harlequin", "crossette", "peony"][pass % 4]); }; next(); passing = setInterval(next, 6500); $("pass").textContent = "Stop passing"; };
-$("named").onclick = () => { named = !named; $("named").setAttribute("aria-pressed", String(named)); one("sky-orion"); };
-$("month").onclick = () => { const m = new Date().getMonth() + 1, set = inMonth(m); set.forEach((f, i) => setTimeout(() => { one("sky-" + f.id, { x: box.clientWidth * (0.22 + 0.56 * (i % 2)), y: box.clientHeight * 0.28 }); say(`${f.name}, in this month's evening sky.`); }, i * 2600)); };
+$("named").onclick = () => { named = !named; $("named").setAttribute("aria-pressed", String(named)); one("sky-gorilla"); };
 $("setpiece").onclick = () => one("set-piece");
 /* Before and after, a picture of each. */
-for (const id of ["village", "rooftops", "lanterns", "castle", "moon", "mars"]) { const f = document.createElement("figure"); f.className = "one"; const c = document.createElement("canvas"), v = document.createElement("canvas"); c.width = v.width = 1240; c.height = v.height = 620; const q = createScenery(PLACES[id], { w: 1240, h: 620, dpr: 1, hour: id === "mars" ? "dusk" : "night" }), x = c.getContext("2d"); q.sky(x); for (let i = 0; i < 2; i++) q.draw(v.getContext("2d"), 3, 0.03, { under: [c, c] }); x.drawImage(v, 0, 0); f.append(c); f.insertAdjacentHTML("beforeend", `<figcaption>${PLACES[id].name}</figcaption>`); $("new").append(f); }
+if (NEW) for (const id of ["village", "rooftops", "lanterns", "castle", "moon", "mars"]) { const f = document.createElement("figure"); f.className = "one"; const c = document.createElement("canvas"), v = document.createElement("canvas"); c.width = v.width = 1240; c.height = v.height = 620; const q = createScenery(PLACES[id], { w: 1240, h: 620, dpr: 1, hour: id === "mars" ? "dusk" : "night" }), x = c.getContext("2d"); q.sky(x); for (let i = 0; i < 2; i++) q.draw(v.getContext("2d"), 3, 0.03, { under: [c, c] }); x.drawImage(v, 0, 0); f.append(c); f.insertAdjacentHTML("beforeend", `<figcaption>${PLACES[id].name}</figcaption>`); $("new").append(f); }
 for (const id of ["square", "harbor", "fair", "endless"]) { const fig = document.createElement("figure"), W = 560, H = 300, z = 2, mk = () => { const c = document.createElement("canvas"); c.width = W * z; c.height = H * z; return c; }; const a = mk(), b = mk(), bf = mk(); const oc = a.getContext("2d"); oc.scale(z, z); const art = placeArt(id === "endless" ? "fair" : id, W, H, 300); oc.fillStyle = "#0c1220"; oc.fillRect(0, 0, W, H); if (art.water) { oc.fillStyle = "#0a1322"; oc.fillRect(0, art.water, W, H - art.water); } oc.fillStyle = "#04060c"; oc.fill(art.fill); oc.strokeStyle = "#33415f"; oc.lineWidth = 1.2; oc.stroke(art.fill); oc.lineWidth = 1; oc.stroke(art.lines); oc.fillStyle = "#ffcb52"; art.lights.slice(0, art.lights.length / 2).forEach(([x, y, lw, lh]) => oc.fillRect(x, y, lw, lh)); const bc = b.getContext("2d"); bc.scale(z, z); const sc = createScenery(PLACES[id], { w: W, h: H, dpr: z }); sc.sky(bc); for (let i = 0; i < 3; i++) sc.draw(bf.getContext("2d"), 3, 0.03, { under: [b, b] }); bc.setTransform(1, 0, 0, 1, 0, 0); bc.drawImage(bf, 0, 0); fig.append(a, b); fig.insertAdjacentHTML("beforeend", `<figcaption>${PLACES[id].name}${id === "endless" ? ", which had borrowed the fair's hill" : ""}</figcaption>`); $("pairs").append(fig); }
 $("sound").onclick = () => { sound = !sound; if (!sound) hush(); $("sound").setAttribute("aria-pressed", String(sound)); };
 $("less").onclick = () => { reduced = !reduced; hush(); $("less").setAttribute("aria-pressed", String(reduced)); build(); one(last || "peony"); };
 $("less").setAttribute("aria-pressed", String(reduced));
 $("full").onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : $("box").requestFullscreen && $("box").requestFullscreen(); if (p && p.catch) p.catch(() => say("This window does not allow full screen.")); };
 new ResizeObserver(() => { if (stage && box.clientWidth && (stage.size.w !== box.clientWidth || stage.size.h !== box.clientHeight)) stage.resize(box.clientWidth, box.clientHeight); }).observe(box);
-build(); setLine(); alive(); $("book").textContent = `0 of ${SHELLS.length} seen`; $("count").textContent = String(SHELLS.length);
+build(); setLine(); alive(); $("book").textContent = `0 of ${SHELLS.length} seen`; $("count").textContent = String(SHELLS.length); $("many").textContent = NEW ? "ten" : "four";
 window.__fw = { one, word: (v, c = 1) => { chain = c; sendWord(v, c % 5 === 0); }, place: (v) => document.querySelector(`[data-place="${v}"]`).click(), finale: () => $("finale").click(), get stage() { return stage; }, SHELLS };

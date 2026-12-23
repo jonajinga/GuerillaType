@@ -20,9 +20,9 @@ ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
 @media(max-width:560px){figure{grid-template-columns:1fr}.shells{grid-template-columns:1fr 1fr}#sky{height:44vh}#line{font-size:19px}}
 </style></head><body><main>
 <h1>The shells of Fireworks</h1>
-<p><span id="count"></span> shells and ground pieces, twenty-six of them constellations, over ten places. Press anything in the book below. Nothing here is in the game yet.</p>
+<p><span id="count"></span> shells and ground pieces, over <span id="many"></span> places. Press anything in the book below. Nothing here is in the game yet.</p>
 <div id="box"><div id="sky" role="img" aria-label="The night sky over the town"></div><p id="said" role="status">Press a shell.</p></div>
-<div class="row"><button id="finale" class="go">Play a finale</button><button id="tour">Show me all of them</button><button id="any">One I have not seen</button><button id="again">Again</button><button id="month">This month's stars</button></div>
+<div class="row"><button id="finale" class="go">Play a finale</button><button id="tour">Show me all of them</button><button id="any">One I have not seen</button><button id="again">Again</button></div>
 <div class="row"><label for="word">A word for the set piece</label><input id="word" value="bravo" maxlength="12"><button id="setpiece">Light it</button></div>
 <div class="row" id="places"></div>
 <div class="row"><button id="surprise">Surprise me</button><button id="today">Today's place</button><button id="pass">Pass the hours and seasons</button><span id="where" hidden></span></div>
@@ -35,7 +35,7 @@ ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
 <table><tbody>
 <tr><th>A word of one to three letters</th><td>The ground: candles, mines, fans, whirls, and fountains</td></tr>
 <tr><th>A word of four letters or more</th><td>The sky, from a peony to a shell of shells, by its length</td></tr>
-<tr><th>The first long word of a line</th><td>A constellation, a letter to a star, for a word with as many letters as a figure has stars</td></tr>
+<tr><th>A word of ten letters</th><td>One of our own constellations, a letter to a star. Those of the true sky are away while their stars are taken from another source.</td></tr>
 <tr><th>A word with J, Q, X, or Z</th><td>That key, as a keycap</td></tr>
 <tr><th>A fast word</th><td>A shell that turns: a pinwheel, a whirlpool, a swarm, or whistlers</td></tr>
 <tr><th>Three clean words in a row</th><td>A picture, such as a star or a butterfly</td></tr>
@@ -43,9 +43,9 @@ ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
 <tr><th>The end of a line</th><td>A ground piece, larger when more words were clean. With all of them clean, the line's longest word burns on a frame.</td></tr>
 </tbody></table>
 <p>Among those a word may send, one you have not seen comes first.</p>
-<h2>Six more places</h2>
+<div id="six"><h2>Six more places</h2>
 <p>Each has its own light and its own small life. On the Moon and on Mars things fall as slowly as they would there.</p>
-<div id="new"></div>
+<div id="new"></div></div>
 <h2>Before and after</h2>
 <p>The ground the game has now, and the new one, at the same size. Each place is a list of parts, so that a new one can be added.</p>
 <div id="pairs"></div>
@@ -54,8 +54,6 @@ ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
 <div id="list"></div>
 <h2>Questions, with what I recommend</h2>
 <ol>
-<li><b>Are the six new places right?</b> A village in snow, city rooftops, a river of lanterns, a castle, the Moon, and Mars. Press each, and name any that should be drawn again.</li>
-<li><b>How should a place be chosen, when there are thirty?</b> I recommend shelves by kind, as above, with Surprise me and a new Today's place each day, and the place you chose last kept.</li>
-<li><b>Should each place keep its own best?</b> I recommend one best for a show and two for Endless, wherever it is played. Thirty lists would say less than one.</li>
-<li><b>What next?</b> I recommend a canyon of arches, a fjord, a reef seen from below the water, a volcano's island, a polar station under the northern lights, and Saturn's rings from one of its moons.</li>
+<li><b>Which should go?</b> Name any shell or ground piece that looks or sounds wrong to you, and I will draw it again or leave it out.</li>
+<li><b>What comes next?</b> Six more places: a snow village, city rooftops, a river of lanterns, a castle, the Moon, and Mars. They come to this page when two tests pass, on flashing and on speed.</li>
 </ol></main><script>/*JS*/</script></body></html>

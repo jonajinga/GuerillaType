@@ -21,7 +21,6 @@
    Pure: no page, no canvas. */
 
 import { going, drop } from "../fx/shell-sky.js";
-import { FIGURES } from "./fireworks-stars.js";
 
 const TAU = Math.PI * 2;
 /* Places in the stage's colors. */
@@ -79,6 +78,9 @@ const spots = (k, dots, r, a, fall) => dots.map(([x, y]) => [k.x + x * r * going
 
 /* Our own constellations, by hand: the brightest stars where the eye should
    go first. */
+/* The figures of the true sky wait for a star catalog whose own terms allow
+   any use; until then there are ours alone. */
+const FIGURES = [];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const OURS = [
   { id: "gorilla", name: "The Gorilla", stars: [[0, -1, 1.2], [-0.52, -0.84, 2.4], [0.52, -0.84, 2.4], [-0.8, -0.34, 2], [0.8, -0.34, 2], [-0.98, 0, 3], [0.98, 0, 3], [-0.7, 0.4, 2.6], [0.7, 0.4, 2.6], [-0.4, 0.84, 2.4], [0.4, 0.84, 2.4], [-0.44, -0.3, 2.8], [0, -0.16, 2.8], [0.44, -0.3, 2.8], [-0.25, -0.02, 0.6, 1], [0.25, -0.02, 0.6, 1], [-0.12, 0.32, 3.4], [0.12, 0.32, 3.4], [0, 0.6, 3]], links: [[0, 1], [1, 3], [3, 5], [5, 7], [7, 9], [9, 10], [10, 8], [8, 6], [6, 4], [4, 2], [2, 0], [11, 12], [12, 13], [16, 17], [16, 18], [17, 18]] },
