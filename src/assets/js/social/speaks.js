@@ -34,6 +34,8 @@ const choiceOf = (p) => { const v = p && p.preferences && p.preferences.speaks; 
 const saysYes = (p) => /yes$/.test(choiceOf(p));
 /* A profile that is in another person's account on this browser. */
 const elsewhere = (p, uid) => !!(p && p.sync && p.sync.mode === "account" && p.sync.account && p.sync.account !== uid);
+/* A profile kept on this device only, as one made by Not you? is. */
+const keptHere = (p) => !!(p && p.sync && p.sync.mode === "local");
 /* A Default nobody has typed in or named: it is no person's yet. */
 const unused = (p) => !p.nameAt && !((p.lifetime && p.lifetime.sessions) || (Array.isArray(p.sessions) && p.sessions.length));
 
@@ -64,7 +66,10 @@ export function stateOf(p, list, uid, page = null) {
 /* What to write once everything is known, as { id: "auto-yes" | "auto-no" }
    for the profiles that have said nothing; null when there is nothing to
    settle. `page` is the public page's profile, or null; `opened` the one
-   open when the person first signed in here, or null. */
+   open when the person first signed in here, or null. A profile kept on
+   this device only is chosen by neither its runs nor being open while
+   there is another: with a class or a family on a shared computer, it is
+   a pupil's or a member's, and somebody else may sign in from it. */
 export function settled(list, uid, { page = null, opened = null } = {}) {
   const mine = candidates(list, uid);
   const open = mine.filter((p) => !choiceOf(p) && !unused(p));
@@ -73,8 +78,9 @@ export function settled(list, uid, { page = null, opened = null } = {}) {
   let who = null;
   if (!spoken) {
     const runs = (p) => Number(p.lifetime && p.lifetime.sessions) || 0;
-    who = open.find((p) => p.id === page) || open.find((p) => p.id === opened)
-      || [...open].sort((a, b) => runs(b) - runs(a) || (a.id < b.id ? -1 : 1))[0];
+    const own = open.filter((p) => !keptHere(p)), from = own.length ? own : open;
+    who = open.find((p) => p.id === page) || from.find((p) => p.id === opened)
+      || [...from].sort((a, b) => runs(b) - runs(a) || (a.id < b.id ? -1 : 1))[0];
   }
   return Object.fromEntries(open.map((p) => [p.id, p === who ? "auto-yes" : "auto-no"]));
 }
