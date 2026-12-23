@@ -8,9 +8,12 @@ import { countWords, draw } from "../../art/stories/shape.mjs";
 export default STORIES.map(({ story, scene }) => ({
   id: story.id,
   title: story.title,
-  after: story.after || story.from.work,
+  after: story.after || story.from?.work || "",
   about: story.about,
   ages: story.ages,
+  /* The lesson it stands after on the lessons page, when it is typed with
+     the keys taught by then (npm run story-keys). */
+  lesson: story.lesson || null,
   words: countWords(story),
   href: `/picture-stories/play/?s=${story.id}`,
   css: scene.css,

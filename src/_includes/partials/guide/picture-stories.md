@@ -22,6 +22,10 @@ At the end the whole story stands under its picture. **Type it again** starts it
 {% endguideTab %}
 {% endguideTabs %}
 
+### A story for the home row
+
+*A Sad Salad* uses only the keys of the home row, the semicolon, and the space bar. It has no capital letters. You can type it as soon as you have met those keys, and the [lessons page](/lessons/) offers it after the lesson on H, on a layout with that home row.
+
 ### Make a picture book
 
 "I Saw a Ship A-Sailing" is a rhyme of four verses, and each verse, once typed, adds its part to the picture. Type the whole book alone, or take turns.

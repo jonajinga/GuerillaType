@@ -164,6 +164,9 @@ span.lib-item__title:hover{text-decoration:none}
 /* .btn is position:relative, which held the cover to the button's own
    box (and its target to 34 px); static, it is laid over the row. */
 .lc-row--start .lc-start{position:static}
+/* A picture story between two lessons (src/lessons.njk) is laid out as
+   the rows around it are, so nothing moves when it comes into view. */
+.lib-list > .lesson-story{content-visibility:visible;cursor:pointer}
 .lc-row--start .lc-start::after,.lc-row__link::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
 .lc-row__link{display:block;color:inherit;text-decoration:none}
 /* The facts run as one line of text that wraps between them, each kept

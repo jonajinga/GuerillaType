@@ -142,12 +142,14 @@ export function mistakesCost(summary, profile, ctx) {
   return make("mistakes-cost", over, ctx, w, test(60, "mistakes-cost"), "accuracy", { id: "accuracy", value: r1(c.acc) });
 }
 
+/* The skill track's counts fade with time (engine/skill.js), so a key's
+   presses come out as 102.2. They are ranked as they are and said whole. */
 export function weakKeys(summary, profile, ctx) {
   if (has(ctx, "phone") || ctx.keysAcc == null) return null;
   const gap = has(ctx, "fast") ? FAST_KEY_GAP : KEY_GAP;
   const rows = ctx.keyRows.filter((r) => (1 - r.rate) * 100 <= ctx.keysAcc - gap);
   if (!rows.length) return null;
-  const keys = rows.slice(0, KEYS_SHOWN).map((r) => ({ k: r.ch, acc: Math.round((1 - r.raw) * 100), n: r.n }));
+  const keys = rows.slice(0, KEYS_SHOWN).map((r) => ({ k: r.ch, acc: Math.round((1 - r.raw) * 100), n: Math.round(r.n) }));
   const w = W.weakKeys({ keys, overall: ctx.keysAcc });
   const over = (ctx.keysAcc - (1 - rows[0].rate) * 100 - gap) / 10;
   const one = keys.map((x) => x.k).filter((k) => Array.from(k).length === 1).join("");
@@ -175,10 +177,12 @@ export function mixUps(summary, profile, ctx) {
   let rows = ctx.mixRows;
   if (has(ctx, "phone")) rows = rows.filter((r) => r.tags.includes("neighbor"));
   if (!rows.length) return null;
+  /* The three pairs that weigh most now (a slip fades with time), said in
+     the order of the counts a person reads, the most first. */
   const items = rows.slice(0, 3).map((r) => {
     const ab = direction(profile.typedInstead, r.a, r.b), ba = direction(profile.typedInstead, r.b, r.a);
     return ab >= ba ? { want: r.a, typed: r.b, n: ab, id: r.id } : { want: r.b, typed: r.a, n: ba, id: r.id };
-  });
+  }).sort((a, b) => b.n - a.n);
   const w = W.mixUps({ items, pairs: rows.length });
   return make("mix-ups", (rows[0].w - 5) / 15, ctx, w, drillHref(rows.slice(0, 3).map((r) => r.id)), "mix-ups", { id: "mix-ups", value: items.reduce((a, x) => a + x.n, 0) });
 }

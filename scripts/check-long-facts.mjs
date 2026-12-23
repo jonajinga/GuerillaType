@@ -169,6 +169,7 @@ console.log("\n## A. The rules, on fixtures (made up; never built)");
   chk(!faults(fixture({ text: FIX_TEXT.replace("1887", "1,887") }), FIX_CTX).includes("numbers"), "numbers: a thousands comma makes no difference");
   chk(!faults(fixture({ text: FIX_TEXT.replace("140 steps", "twenty-five steps") }), { ...FIX_CTX, source: FIX_SOURCE + " There are 25 landings." }).includes("numbers"), "numbers: a word is found as digits");
   chk(!faults(fixture({ text: FIX_TEXT.replace("grew warm near the lamp in summer", "reached 88 degrees Fahrenheit near the lamp") }), FIX_CTX).includes("numbers"), "numbers: 88 degrees Fahrenheit is found as 31 Celsius");
+  chk(!faults(fixture({ text: FIX_TEXT.replace("140 steps", "25 million steps") }), { ...FIX_CTX, source: FIX_SOURCE + " The rock is 25 Ma old." }).includes("numbers"), "numbers: 25 million is found as 25 Ma");
   rule("evidence (nothing fetched)", fixture(), { ...FIX_CTX, article: null }, "evidence");
   const REC = evidenceOf(fixture(), FIX_ARTICLE, FIX_SOURCE);
   const OFF = { ...FIX_CTX, article: null, source: null };
