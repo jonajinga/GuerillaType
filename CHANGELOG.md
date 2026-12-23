@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## A gate that asks an async question waits for its answer (2026-12-23)
+
+- Playwright's waitForFunction takes the promise of an async question for a yes, so twenty waits in eleven gates waited for nothing. scripts/lib/gate-browser.mjs asks such a question again and again until its answer is true, and leaves a plain one alone.
+- New gate: gate-waits holds that to its word. It needs no build.
+- No What's new entry: a visitor sees nothing new.
+
 ## v0.19 — Optional accounts, and profiles that follow you between devices (2026-10-07)
 
 - Settings has an Account card. Sign in with Google, GitHub, or a link sent to your email; there is no password. Your name on the site is a generated handle, which you can swap for another generated one. Signing in is optional, and nothing on the site is locked behind it.
