@@ -17,7 +17,7 @@ export function shardOf(id) {
 /* The search's file for a word's first two letters; a small word is in
    too many titles to be worth one. */
 export const findKey = (ab) => (parseInt(shardOf(`find ${ab}`), 16) & 63).toString(16).padStart(2, "0");
-export const SMALL_WORDS = new Set(["the", "of", "and", "to", "in", "on", "an", "at", "by", "for", "from", "with"]);
+export const SMALL_WORDS = new Set("the of and to in on an at by for from with".split(" "));
 
 export const poemHref = (id) => (isShared(id) ? `/poem/${String(id).split("--").map(encodeURIComponent).join("/")}/` : `/poetry/${encodeURIComponent(id)}/`);
 /* The id an address names, or "". */

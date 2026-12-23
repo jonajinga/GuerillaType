@@ -208,6 +208,8 @@ const CSS_ORDER = [
   "pages/game-boss.css",
   "pages/together.css",
   "pages/games.css",
+  /* Picture stories: the shelf and the page that plays one. */
+  "pages/story.css",
   "pages/article.css",
   /* The guide's pictures, tabs, charts and flow charts (shortcodes in
      scripts/lib/guide/): a page partial of the article bundle, so only
@@ -397,6 +399,7 @@ const PAGE_BUNDLES = {
   game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css", "pages/game-boss.css"],
   together: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css", "pages/game-boss.css", "pages/racer-mark.css", "pages/together.css"],
   games: ["pages/apple.css", "pages/games.css", "pages/stats.css"],
+  story: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/story.css"],
   /* The library's lists share quotes.css (one row style for books,
      quotes, poems, idioms, parables and word lists, 1 November 2026);
      its item pages share corpus-detail.css and library.css. */
@@ -463,6 +466,7 @@ const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
   [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|ciphers|fireworks|keep-the-fire)\/$/, "game"],
   [/^\/games\/$/, "games"],
+  [/^\/picture-stories\/(play\/)?$/, "story"],
   [/^\/games\/together\/$/, "together"],
   [/^\/(library|quotes|poetry|idioms|parables|proverbs|riddles|dialogue|correspondence|myths|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
   // The dictionary, A to Z (release 214), before the books' own pages.
@@ -735,7 +739,7 @@ export default function (eleventyConfig) {
            The stories are written below, the same way. */
         /* src/data/held waits for its own release (src/_data/held.js)
            and is never published. */
-        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && from !== path.join(src, "poems") && !["poems-held.json", "poems-left-out.json", "poems-grown.json", "poets.json"].some((x) => from === path.join(src, x)) && !(SMALL && from === ebSrc) && !(from.startsWith(bookFile) && from.endsWith(".json")) && !(OFF && ["books", "eb1911", "dictionary"].some((d) => from === path.join(src, d))),
+        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && from !== path.join(src, "poems") && !["poems-held.json", "poems-left-out.json", "poems-grown.json", "poems-read.json", "poets.json"].some((x) => from === path.join(src, x)) && !(SMALL && from === ebSrc) && !(from.startsWith(bookFile) && from.endsWith(".json")) && !(OFF && ["books", "eb1911", "dictionary"].some((d) => from === path.join(src, d))),
       });
       /* The encyclopedia and the dictionary, copied as they are, to the
          data host's folder instead. */

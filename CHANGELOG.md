@@ -13,10 +13,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The descriptions are our own, and a book page says where its text is from. A book with no cover picture has one drawn in CSS from its title.
 - `sync-standard-ebooks.mjs check` asks GitHub for the list of repositories, in place of the site's feed. It is not tested yet.
 
-## Release TBA (poems-shared): 23,896 more poems (2026-12-23)
+## Release TBA (poems-shared): 24,257 more poems (2026-12-23)
 
 - `scripts/import-verse.mjs` cuts poems out of 254 books of verse from Standard Ebooks (GitHub only), Project Gutenberg, and two books proofread at Wikisource, into `src/data/poems/`, one file for a book. `scripts/verse/` holds the sources, the poets, and the rules. `scripts/check-verse-source.mjs` compares every poem with its book by a reading that shares nothing with the importer, and holds back what does not agree, or stops before the book does (`src/data/poems-held.json`).
 - Read beside their books by second readers (coding agents, not people), in four draws of one poem from each book. The first three found 5 of 272, 4 of 269, and 4 of 251 with a serious fault, and each fault became a rule for every poem. The fourth, after the last rules, found 1 of 126, and 6 with a small one. That is inside the bar of `plans/poems.md` (1 in 100 and 5 in 100), though a sample of 126 cannot show it closely, and the 40 poems a book that the bar asks for were not read.
+- The comparison first held back 463 poems. Two readers (agents again) went through every one beside its book. 330 were whole: what the book had more was a note, a glossary, or a caption. They showed two real faults, a refrain within a quotation that was not read in Yeats, and lines in an editor's brackets that were dropped in the old ballads, Kipling, and Emerson. Both are mended, and 361 poems came back, among them "The Lady of Shalott", "Lycidas", and "The Stolen Child". `poems-read.json` names those judged whole with a sum of their words, so a poem that changes is held again. 102 are still held.
 - They are published as about 360 shared files under `/data/poems/` on the data host (`lib/poems-shared.js`): 256 of the poems, spread by a sum of their ids, and the rest rows for the search, the shelves, and the poets. The site sends three pages more.
 - An id is `<poet>--<title>`, which every rule for an id on the site already takes, and the address is `/poem/<poet>/<title>/`, answered by `functions/poem/[[path]].js` with the poem in the page. The first 267 keep their ids and pages, and a shared copy of one of them is not published.
 - `util/list-controls.js` can take its rows from data files (`load`), so the poetry page searches 24,000 poems and never holds them.
@@ -33,6 +34,36 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Seven poems by Emily Dickinson, four of them mended here, were printed in the words of an edition of 1955 while their pages named her books of 1890 to 1896. They have the words of those books now (Project Gutenberg 12242), and their titles follow. The other three were whole. `poetry-before.json` holds 45 poems in all.
 - **When this ships, set `day` in `src/data/poetry-before.json` to the day it goes live.**
 - `check-poetry` fails for a poem that has fewer lines than its source, or ends on another line, unless its title says it is a part (`scripts/lib/poem-wholes.json`).
+
+## Release 795: the cards between waves, whole on a phone (2026-12-23)
+
+- In Keep the Fire, with a phone's keyboard up, two cards of two lines made the panel about 22 px taller than the stage. It was centered, so its top went under the figures, where scrolling cannot reach. The panel is centered only while it fits, and its spaces are smaller on any stage under 560 px tall (`game.css`, `games/shell.js`).
+- `check-keep-the-fire`, part 11, puts the two longest descriptions there are on the cards and holds the whole panel at 390 by 460 and 360 by 400.
+
+## Release 794: room above Build your keyboard (2026-12-23)
+
+- In the Shop's Keyboards part, the row Build your keyboard touched the cards above it, because a row under a part's shelves had no margin above (`profile.css`). `check-depot` measures the space.
+
+## Release 793: a race's results stand in line (2026-12-23)
+
+- On a race's results page the winner's flag lay on the word Recording, and a picture that wears something is drawn larger and pushed its row's name and rating out of line with the others. The word has a column of its own, under the name between 768 and 1023 px, and every picture has one width of column (`race-results.css`).
+- The chart kept room under itself for its reading, which stood as an empty band. With a pointer the reading opens over what follows (`race-chart.css`). By touch it is above the chart, as before.
+- `check-live` lays every part of a finish's row against every other at five widths, and `check-race-chart` measures the room under the chart.
+
+## Release 792: titles in italics again (2026-12-23)
+
+- reset.css turns off every letter a browser can make up for itself: bold, small capitals, and a slant. The interface's font has no italic, so a title or a stressed word set in it (cite, i, em) was drawn upright, though its style said italic. A look at every built page found one or more on 2,001 of 4,930, most of all on Quotes; after the mend, none.
+- typography.css lets those three elements slant where the font has no italic. Bold and small capitals stay off everywhere, nothing else slants, and EB Garamond keeps its own italic. The exception Stats had for itself is gone.
+- `fonts-layout` has a new part, K, that compares the drawn letters and not the style asked for.
+
+## Release 791: the first picture story, and the engine under it (2026-12-23)
+
+- P1 of plans/stories-and-courses.md, which the owner approved the same day. One engine for picture stories, the family's picture book, and later the subjects: story/shape.js, scene.js, player.js, and tell.js. A story is one module in art/stories/, built to /data/picture-stories/<id>.json.
+- A story is one run of the typing engine, which is unchanged, with wrong keys held. The picture is a function of the count of finished words, read in the engine's own frame and never in a keydown, so Backspace steps it back and it can be taken up at any word.
+- The Crow and the Pitcher is one drawing (art/stories/crow.mjs) whose parts move by the attributes on its root: 15 KB compressed with its words, no picture files, sounds made in the browser.
+- a11y/test-reader.js has a queue, asked for by a story alone, so that the word reached and what the picture did are both said.
+- profile.storiesDone holds each finished story's best speed, its accuracy, and the day, and syncs as lesson bests do. Two choices are kept in preferences: storySounds and storyView. A story adds no run, no XP, and nothing to the stats.
+- Rules loosened with the owner's word, in CLAUDE.md and docs/rules.md: a dozen colors, a few sounds, and the gorilla on the first and last page. New gate: picture-story.
 
 ## Release 790: a page whose scripts are of two builds puts itself right (2026-12-23)
 

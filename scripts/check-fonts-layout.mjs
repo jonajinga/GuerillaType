@@ -37,6 +37,10 @@
         lines; the reader keeps EB Garamond. Font for books and long
         texts: "site" types them in the book face, EB Garamond, as in
         the reader; the default's choice in Settings is "test".
+     K. A title of a work in italics looks so in every font: slanted in
+        one with no italic of its own, such as the interface's, and in
+        the true italic of one that has it. Nothing else is slanted or
+        made bold by the browser (reset.css).
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-fonts-layout.mjs
           (npm run fonts-layout; needs _site served; OG_SKIP=1 is fine) */
@@ -398,6 +402,30 @@ console.log("\n## J. One look while typing");
   await settingsReady();
   const sel = await page.evaluate(() => { const s = document.getElementById("pref-readingFont"); return { value: s.value, options: [...s.options].map((o) => o.value), labels: [...s.options].map((o) => o.textContent.trim()) }; });
   chk(sel.value === "test" && sel.options.join() === "test,site,typing" && sel.labels.join("|") === "As in a test|EB Garamond|Typing font, all", "Settings shows the new default, with EB Garamond and the typing font in the reader to choose", JSON.stringify(sel));
+}
+
+console.log("\n## K. A title in italics looks so");
+{
+  /* The letters themselves, not the style asked for: a font with no italic
+     draws them upright while font-style still says italic. In a browser of
+     its own, since the sections above answer for some font files. */
+  const own = await browser.newContext(), p = await own.newPage();
+  const slant = async (font, tag) => {
+    await p.evaluate(([f, t]) => { document.body.innerHTML = `<div id="k" style="position:absolute;left:20px;top:20px;padding:12px;background:#fff;color:#000"><${t} id="kt">HILlF</${t}></div>`; const e = document.getElementById("k"); e.style.font = "48px/1.2 serif"; e.style.fontFamily = f; }, [font, tag]);
+    await p.evaluate(() => document.fonts.ready);
+    const shot = async (style) => { await p.evaluate((s) => { document.getElementById("kt").style.fontStyle = s; }, style); await p.evaluate(() => document.fonts.ready); return (await p.locator("#k").screenshot()).toString("base64"); };
+    /* A stand-in for the font may be on no such computer: that load may fail. */
+    await p.evaluate((f) => Promise.allSettled([document.fonts.load(`48px ${f}`, "HILlF"), document.fonts.load(`italic 48px ${f}`, "HILlF")]).then(() => true), font);
+    return await shot("italic") !== await shot("normal");
+  };
+  await p.goto(B + "/about/");
+  const [sans, book] = await p.evaluate(() => { const s = getComputedStyle(document.documentElement); return [s.getPropertyValue("--font-sans").trim(), s.getPropertyValue("--font-serif").trim()]; });
+  for (const t of ["cite", "em", "i"]) chk(await slant(sans, t) && await p.evaluate(() => /Inter/.test(getComputedStyle(document.getElementById("kt")).fontFamily.split(",")[0])), `<${t}> is slanted in the interface's font`);
+  chk(await slant(book, "cite"), "and in the reading font, by its own italic");
+  chk(await p.evaluate(() => { const f = getComputedStyle(document.getElementById("kt")).fontFamily; return /EB Garamond/.test(f.split(",")[0]) && [...document.fonts].some((x) => /EB Garamond/.test(x.family) && x.style === "italic" && x.status === "loaded"); }), "whose italic file is the one drawn");
+  chk(!(await slant(sans, "span")), "a word that is no title and no stress is not slanted by the browser");
+  chk(await p.evaluate(() => { const s = getComputedStyle(document.body); return s.fontSynthesisWeight === "none" && s.fontSynthesisSmallCaps === "none" && s.fontSynthesisStyle === "none"; }), "and the page still draws no bold, no small capitals, and no slant of its own");
+  await own.close();
 }
 
 await browser.close();

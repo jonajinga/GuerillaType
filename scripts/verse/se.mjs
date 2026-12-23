@@ -23,8 +23,11 @@ export function inline(/** @type {any} */ n) {
 
 /** One paragraph: verse when its lines are spans, otherwise prose. */
 function para(/** @type {any} */ p) {
+  /** @type {string[]} */
   const lines = [];
-  for (const k of kids(p)) if (k.tag === "span") lines.push("\t".repeat(indentOf(k)) + squash(inline(k)));
+  // A refrain or a speech is lines within a quotation, or within italics.
+  const take = (/** @type {any} */ n, /** @type {boolean} */ it) => { for (const k of kids(n)) if (k.tag === "span") { const t = squash(inline(k)); lines.push("\t".repeat(indentOf(k)) + (it && t ? `_${t.replace(/_/g, "")}_` : t)); } else if (kids(k).some((/** @type {any} */ x) => x.tag === "span")) take(k, it || k.tag === "i" || k.tag === "em"); };
+  take(p, false);
   if (lines.length && !p.kids.some((/** @type {any} */ k) => typeof k === "string" && k.trim())) return lines.filter((l) => l.trim());
   const t = squash(inline(p));
   return t ? { p: t } : null;

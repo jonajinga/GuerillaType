@@ -1,0 +1,8 @@
+---js
+{
+  pagination: { data: "pictureStories", size: 1, alias: "ps" },
+  eleventyExcludeFromCollections: true,
+  permalink: (data) => `/data/picture-stories/${data.ps.id}.json`,
+}
+---
+{{ ps.data | safe }}

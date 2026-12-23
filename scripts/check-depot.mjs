@@ -907,6 +907,7 @@ if (B && built) {
         const kb = await p.evaluate(() => ({
           shown: !document.querySelector('[data-depot-panel="keyboards"]').hidden && document.querySelector('[data-depot-panel="you"]').hidden,
           bench: (() => { const a = document.querySelector('[data-depot-panel="keyboards"] a#depot-workbench'); return a ? `${a.querySelector(".glist__label").textContent}|${a.querySelector(".glist__value").textContent}|${a.getAttribute("href")}|${a.getBoundingClientRect().height >= 44}` : ""; })(),
+          clear: (() => { const a = document.querySelector("#depot-workbench").getBoundingClientRect().top, low = Math.max(...[...document.querySelectorAll("[data-depot-keyboards] [id^=item-], [data-depot-keyboards] .depot-sec")].map((c) => c.getBoundingClientRect().bottom)); return Math.round(a - low); })(),
           heads: [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.firstChild.textContent.trim()),
           cards: document.querySelectorAll("[data-depot-keyboards] [id^=item-]").length,
           art: [...document.querySelectorAll("[data-depot-keyboards] [id^=item-]")].filter((c) => c.querySelector("[data-art] svg")).length,
@@ -916,6 +917,7 @@ if (B && built) {
           unique: ["daylight", "carriage", "rhythm"].map((a) => (document.querySelector(`#item-keyboard-alive-${a} .depot-item__price`) || { textContent: "" }).textContent.trim()),
         }));
         chk(kb.bench === "Build your keyboard|Free|/keyboard/|true", "the Keyboards part ends with one row, Build your keyboard, that opens the workbench, a 44 px target (D25, item 1)", kb.bench);
+        chk(kb.clear >= 24, "and the row stands clear of the cards above it, 24 px or more", String(kb.clear));
         chk(kb.shown && kb.heads.join("|") === "Within your coins|Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Mats|Earned, never sold" && kb.cards === 49 && kb.art === 49 && kb.prices, "Keyboards holds ten shelves, 46 keyboards on sale and three that are earned, each drawn, each with its price beside the coin", JSON.stringify(kb));
         /* Release K8: three Unique keyboards at 400, and three things earned, never sold, each with how to earn it and no Buy. */
         chk(kb.unique.join() === "400,400,400" && kb.earnedPrice === 0 && kb.later.join("|") === "Keyboard, the hundred-day board: Earned with 100 days of practice|Keycaps, gold: Earned by clearing every lesson of the course|Lights, afterglow: Earned with a spotless run at 80 wpm", "three Unique keyboards are 400 GuerillaCoin, and the three earned things have no Buy and say how they are earned", JSON.stringify([kb.uniqueBuys, kb.earnedBuy, kb.later]));

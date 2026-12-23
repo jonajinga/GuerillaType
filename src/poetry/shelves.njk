@@ -3,6 +3,7 @@ layout: layouts/base.njk
 title: "Subjects and forms"
 description: "GuerillaType's poems by subject, from spring to the sea, and by form, from sonnets to limericks."
 pageSlug: "poetry-shelves"
+hideBreadcrumbs: true
 permalink: "/poetry/shelves/"
 ogImage: "/og/poems.png"
 ogImageAlt: "Poems on GuerillaType: poems in the public domain to type"
@@ -10,7 +11,7 @@ ogImageAlt: "Poems on GuerillaType: poems in the public domain to type"
 {% import "partials/apple.njk" as apple %}
 {{ apple.title("Subjects and forms", { back: "Poetry", backHref: "/poetry/" }) }}
 <div class="ap-rows glist">
-  {%- for g in [["Subjects", "subject", poemsAll.subjects], ["Forms", "form", poemsAll.forms]] %}
+  {%- for g in [["Subjects", "subject", poemsAll.subjects], ["Forms", "form", poemsAll.forms], ["Readers", "for", [{ slug: "children", name: "Children", n: poemsAll.children }]]] %}
   <div class="glist__group"><h2 class="glist__title">{{ g[0] }}</h2><ul class="glist__rows">
     {%- for s in g[2] %}
     <li><a class="glist__row" href="/poetry/?{{ g[1] }}={{ s.slug }}"><span class="glist__label">{{ s.name }}</span><span class="glist__value">{{ s.n | num }}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>

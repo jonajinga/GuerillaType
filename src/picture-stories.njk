@@ -1,0 +1,29 @@
+---
+layout: layouts/base.njk
+title: "Picture stories"
+description: "Short stories to type, each with a picture that answers every word. A crow drops a pebble, and the water rises."
+permalink: /picture-stories/
+pageSlug: picture-stories
+---
+{#- Picture stories (plans/stories-and-courses.md, P1): the shelf. Each
+    story is one link, its cover drawn in the state the story names. A
+    check beside a title says it has been finished in this browser. -#}
+{% import "partials/apple.njk" as apple %}
+<div class="stories-page">
+{{ apple.title("Picture stories", { back: "Learn", backHref: "/menu/learn/", lede: "Type a story, and its picture answers each word.", more: ["Take as long as you like. Nothing counts down, and a wrong key only waits for the right one."], info: { label: "About picture stories", guide: "picture-stories", tip: true } }) }}
+<style>{% for s in pictureStories %}{{ s.css | safe }}{% endfor %}</style>
+<ul class="story-shelf">
+  {%- for s in pictureStories %}
+  <li><a class="story-cover" href="{{ s.href }}">
+    <span class="story-cover__cover">{{ s.cover | safe }}</span>
+    <span class="story-cover__title">{{ s.title }}<span class="story-cover__done" data-story-done="{{ s.id }}" hidden>{% inlineSvg "check" %}<span class="visually-hidden">Finished</span></span></span>
+    <span class="story-cover__ages">{{ s.ages }}</span>
+  </a></li>
+  {%- endfor %}
+</ul>
+</div>
+<script type="module">
+import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
+const done = (getActive() || {}).storiesDone || {};
+for (const e of document.querySelectorAll("[data-story-done]")) e.hidden = !done[e.dataset.storyDone];
+</script>

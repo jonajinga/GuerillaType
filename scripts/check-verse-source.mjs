@@ -12,11 +12,18 @@
    its first to its last, and nothing of the book between them is left
    out but what an edition adds: a number, a page, a note in brackets,
    and the poem's own headings. One that does not is held back, with its
-   reason, and is not on the site until its book's rule is mended. */
+   reason, and is not on the site until its book's rule is mended.
+
+   Some that do not agree are whole all the same: what the book has more
+   is an editor's note, a glossary, or a picture's caption. Those a
+   reader has judged whole beside their books are in
+   src/data/poems-read.json, each with a sum of its words, and pass for
+   as long as the words stay the same. */
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
-const C = ".cache/poems", SRC = "src/data/poems", HELD = "src/data/poems-held.json";
+const C = ".cache/poems", SRC = "src/data/poems", HELD = "src/data/poems-held.json", READ = "src/data/poems-read.json";
 const ENT = { nbsp: " ", mdash: "—", ndash: "–", lsquo: "'", rsquo: "'", ldquo: '"', rdquo: '"', hellip: "…", amp: "&", lt: "<", gt: ">", quot: '"', emsp: " ", ensp: " ", thinsp: " ", shy: "", aelig: "æ", AElig: "Æ", oelig: "œ", OElig: "Œ" };
 const accents = { grave: "\u0300", acute: "\u0301", circ: "\u0302", tilde: "\u0303", uml: "\u0308", ring: "\u030a", cedil: "\u0327" };
 const decode = (s) => s.replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
@@ -39,6 +46,8 @@ export function linesOf(src) {
 }
 export const words = (s) => s.replace(/\[[^\]]{0,12}\]|\{\d+\}/g, " ").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[’'‘`]/g, "").replace(/æ/g, "ae").replace(/œ/g, "oe").match(/[a-z]+|\d+/g) || [];
 const verse = (p) => p.body.map((b) => (typeof b === "string" ? b : b.p || "")).join("\n").replace(/_/g, "");
+/* A sum of a poem's words, by which a judgment of it is known. */
+export const sumOf = (p) => createHash("sha256").update(words(verse(p)).join(" ")).digest("hex").slice(0, 10);
 const NUMBER = /^(\d+[a-z]?|[ivxlc]+)$/;
 
 /* What a poem's words lack or have over, against the book's. */
@@ -65,7 +74,7 @@ export function compare(want, own, book) {
 }
 
 if (import.meta.url === `file://${path.resolve(process.argv[1] || "")}`) {
-  const held = {}, ends = {}, sum = {};
+  const held = {}, ends = {}, sum = {}, read = fs.existsSync(READ) ? JSON.parse(fs.readFileSync(READ, "utf8")) : {}, sums = {};
   const load = (from, ref) => {
     const dir = path.join(C, "se", ref, "src/epub/text");
     const files = from === "se" ? fs.readdirSync(dir).filter((f) => !/^(endnotes|toc|colophon|uncopyright)/.test(f)).sort().map((f) => path.join(dir, f)) : ["html", "txt"].map((e) => path.join(C, "pg", `${ref}.${e}`)).filter((f) => fs.existsSync(f)).slice(0, 1);
@@ -82,6 +91,7 @@ if (import.meta.url === `file://${path.resolve(process.argv[1] || "")}`) {
     const spans = [];
     for (const p of b.poems) {
       s.n++;
+      if (read[p.id]) sums[p.id] = sumOf(p);
       const own = new Set(words([p.title, p.sub, p.tune, (p.date || ""), (p.motto || []).join(" "), ...p.body.map((x) => (typeof x === "string" ? "" : `${x.h || ""} ${(x.e || []).join(" ")}`))].filter(Boolean).join(" ")));
       const got = compare(words(verse(p)), own, book);
       if (got.why) { held[p.id] = got.why; s.held++; }
@@ -99,7 +109,11 @@ if (import.meta.url === `file://${path.resolve(process.argv[1] || "")}`) {
       if (rest.length > 14 && more > 2 && (next - x.to) / more < 9.5) { ends[x.p.id] = `goes on: ${rest.slice(0, 14).join(" ")} (${rest.length})`; held[x.p.id] = ends[x.p.id]; s.held++; s.short = (s.short || 0) + 1; }
     }
   }
+  const stale = Object.keys(read).filter((id) => sums[id] !== read[id]);
+  let passed = 0;
+  for (const id of Object.keys(read)) if (held[id] && !stale.includes(id)) { delete held[id]; passed++; }
   console.log(sum);
+  console.log(`${passed} that differ were read and found whole${stale.length ? `; judged on other words, so held: ${stale.join(", ")}` : ""}`);
   if (process.argv.includes("--ends")) for (const [k, v] of Object.entries(ends)) console.log(k, "|", v);
   if (process.argv.includes("--write")) fs.writeFileSync(HELD, `{\n${Object.entries(held).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n")}\n}\n`);
 }

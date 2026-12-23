@@ -1,0 +1,67 @@
+---
+layout: layouts/base.njk
+title: "A picture story"
+description: "Type a short story, and watch the picture answer each word. Nothing counts down, and a wrong key only waits for the right one."
+permalink: /picture-stories/play/
+pageSlug: picture-story
+hideBreadcrumbs: true
+hidePageHeader: true
+---
+{#- One picture story, played (plans/stories-and-courses.md, P1;
+    pages/story-boot.js). One page for every story: ?s= names it. The
+    picture stays where it is from the first page to the last, and only
+    what stands under it changes: the start, the line to type, the end.
+    The gorilla is on the first page and the last, and nowhere between. -#}
+{% import "partials/apple.njk" as apple %}
+{% set s = pictureStories[0] %}
+<div class="story" id="story" data-state="start" data-view="picture">
+  <header class="story__bar">
+    <a class="btn btn--quiet btn--icon story__leave" href="/picture-stories/" aria-label="All picture stories" data-tip="All picture stories">{% inlineSvg "x" %}</a>
+    <p class="story__place" id="story-place" aria-live="off"></p>
+    <button type="button" class="btn btn--quiet btn--icon" id="story-describe" aria-label="Describe the picture" aria-keyshortcuts="Shift+Enter" data-tip="Describe the picture (Shift+Enter)">{% inlineSvg "eye" %}</button>
+    <button type="button" class="btn btn--quiet btn--icon" id="story-sound" aria-pressed="true" aria-label="Story sounds" data-tip="Story sounds"><span id="story-sound-icon">{% inlineSvg "volume-2" %}</span></button>
+    <a class="info-btn" href="{{ 'picture-stories' | guideHref }}" aria-label="About picture stories" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
+  </header>
+  {#- What is said to a screen reader: outside the parts that come and go,
+      so the last sentence is not hidden as the story ends. -#}
+  <div id="story-reader"></div>
+  {% infoSheet "page-about", "About picture stories", "picture-stories" %}<p class="info-sheet__lede">Type a story, and its picture answers each word.</p>{% endinfoSheet %}
+  <div class="story__body">
+    <div class="story__stage">
+      <div class="story__picture" id="story-picture" aria-hidden="true"></div>
+      <div class="story__gorilla" aria-hidden="true"><span data-on="start">{% mascot "calm", 132 %}</span><span data-on="end">{% mascot "proud", 132 %}</span></div>
+    </div>
+    <p class="story__caption" id="story-caption"></p>
+
+    <section class="story__start" id="story-start" aria-labelledby="story-title">
+      <header class="ap-head story__head"><h1 class="story__title" id="story-title" tabindex="-1">Picture story</h1></header>
+      <p class="story__by" id="story-by"></p>
+      <p class="story__missing" id="story-missing" role="status" hidden></p>
+      <div class="story__view">{{ apple.seg("Show", [["picture", "Picture"], ["captions", "Captions"], ["words", "Words only"]], "picture", "story-view") }}</div>
+      <button type="button" class="btn btn--primary btn--big story__go" id="story-go" disabled>Start</button>
+    </section>
+
+    <section class="story__run" id="story-run" aria-label="The story" hidden>
+      <div class="tt-stage story__type" id="story-type" data-mode="story" data-state="idle" data-focused="false">
+        <input id="story-input" class="tt-input" type="text"
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+               inputmode="text" enterkeyhint="done"
+               aria-label="Type the story here" aria-autocomplete="none"
+               data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+        <p class="tt-focus-prompt"><span class="tt-focus-prompt__click">Click or press a key to type</span><span class="tt-focus-prompt__tap">Tap to type</span></p>
+        <div id="story-text" class="tt-text tt-text--full tt-text--all-lines" aria-live="off" translate="no"></div>
+      </div>
+    </section>
+
+    <section class="story__end" id="story-end" aria-labelledby="story-end-title" hidden>
+      <h2 class="story__title" id="story-end-title" tabindex="-1">The end</h2>
+      <p class="story__by" id="story-end-line"></p>
+      <div class="story__acts">
+        <a class="btn btn--primary btn--big" href="/picture-stories/">All picture stories</a>
+        <button type="button" class="btn btn--big" id="story-again">Type it again</button>
+      </div>
+      <div class="story__whole" id="story-whole"></div>
+    </section>
+  </div>
+</div>
+<script type="module" src="/assets/js/pages/story-boot.js?v={{ cssVersion }}"></script>

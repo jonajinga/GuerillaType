@@ -690,6 +690,7 @@ export function toBlob(profile, deviceId, nowIso) {
     sequenceBests: obj(p.sequenceBests),
     drillBests: obj(p.drillBests),
     lessonBests: obj(p.lessonBests),
+    storiesDone: obj(p.storiesDone),
     achievements: arr(p.achievements),
     achievementDates: obj(p.achievementDates),
     lessonResults: arr(p.lessonResults),
@@ -1163,6 +1164,8 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let sessions = arr(L.sessions);
   let lessonResults = arr(L.lessonResults);
   let testBests = obj(L.testBests), challengeBests = obj(L.challengeBests), lessonBests = obj(L.lessonBests);
+  /* Picture stories finished, { "crow": { wpm, acc, at } }: the best run of each. */
+  let storiesDone = obj(L.storiesDone);
   let challengeTries = obj(L.challengeTries), drillBests = obj(L.drillBests), dailies = obj(L.dailyChallenges);
   /* The best run of each year's text, { year: { id, wpm, acc, at } }
      (engine/periodic.js): the faster per year. */
@@ -1217,6 +1220,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     puzzleBests = maxByField(puzzleBests, r.puzzleBests, puzzleRank);
     sequenceBests = maxByField(sequenceBests, r.sequenceBests, "rank");
     lessonBests = maxByField(lessonBests, r.lessonBests);
+    storiesDone = maxByField(storiesDone, r.storiesDone);
     achievements = unionSet(achievements, r.achievements);
     achievementDates = earliestDates(achievementDates, obj(r.achievementDates));
     corpus = mergeCorpus(corpus, dropResetCorpus(obj(r.corpusProgress), resets));
@@ -1244,6 +1248,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.sequenceBests = sequenceBests;
   P.drillBests = drillBests;
   P.lessonBests = lessonBests;
+  P.storiesDone = storiesDone;
   P.achievements = achievements.filter((a) => typeof a === "string").sort();
   /* When each was first earned, on whichever device earned it first. */
   P.achievementDates = Object.fromEntries(Object.entries(achievementDates).filter(([id]) => P.achievements.includes(id)));
