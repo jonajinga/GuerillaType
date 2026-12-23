@@ -179,7 +179,7 @@ one-line idea each, with no code or wording from any other project. None
 changes the words to type: each changes only how they are drawn, so the
 engine judges the real word, a screen reader's line of words names it,
 and a run with any of them is labeled and sets no best like every other
-modifier. Each is CSS on data-mods (css/partials/components/modifiers.css).
+modifier. Each is CSS on data-mods (css/partials/pages/modifiers.css).
 
 - **Letters in reverse** (view). A word is a row of flex items drawn in
   reverse (`flex-direction: row-reverse`), its space kept at its end.
@@ -222,7 +222,7 @@ were here under those names.
 - engine/modifiers.js: the list, the clashes, the code a run, an address
   and a link carry ("backward.mirror", choices after an underscore), and
   the changes to the words.
-- pages/practice-mods.js and css/partials/components/modifiers.css: the
+- pages/practice-mods.js and css/partials/pages/modifiers.css: the
   view, drawn from data-mods on the text; nothing changes a letter's
   room, so typing pays nothing for it.
 - util/mods-pref.js: saving, for the dialog beside a test and the

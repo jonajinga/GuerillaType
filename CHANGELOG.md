@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 820: the button that starts typing is a key (2026-12-23)
+
+- The first of two releases of plans/keys.md. The one button on a page that starts typing (Start typing, Type, Next test, Play again, and a game's Start) is always up, as a key, and goes down from the press itself. The results card's other buttons come up as keys when touched.
+- It is marked in the markup, data-start-key beside .btn--primary, on some sixty buttons, since Save, Send, and Sign in are filled as well and stay flat.
+- wireKeys in nav.js now serves the whole page for these, beside the bar and the header. A key that is a link stays down until its page is there.
+- The test modifiers' styles left `global.css` for the bundles of the typing page, Settings, and a shared run, the three that use them. It had come to within 20 bytes of its 44 KB.
+- New gate: `start-key`. It reads the source for a filled button that starts typing and is not marked.
+
 ## Release 819: key names that fit their keys on a phone (2026-12-23)
 
 - The owner: "Keyboard looks poor on mobile(key text overflows and needs to be made smaller so they fit on each key".

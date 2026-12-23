@@ -70,7 +70,7 @@
     <div class="glist book-list" data-book-list></div>
     <p class="book-none" data-book-none hidden>Nothing matches this filter.</p>
   </div>
-  {{ apple.empty("Your coins show here.", "Take a test", { href: "/", id: "pay-empty", hidden: true }) }}
+  {{ apple.empty("Your coins show here.", "Take a test", { start: true, href: "/", id: "pay-empty", hidden: true }) }}
   <noscript><p class="lib-empty">The Pay book needs JavaScript: it is worked out in your browser.</p></noscript>
 
   {#- The kinds' marks, which the script copies into each row: the medal

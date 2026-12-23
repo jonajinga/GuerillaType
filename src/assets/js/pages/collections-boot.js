@@ -83,7 +83,7 @@ function render() {
             </li>`).join("")}
         </ol>` : items.length ? "" : `<p class="collection__empty">Nothing in it yet. Press Add quotes, or Add to collection in the More of a poem, an idiom or a parable.</p>`}
         <div class="collection__actions">
-          ${items.length ? `<a class="btn btn--small btn--primary" href="${htmlEscape(entryTypeHref(items[0], c.id, first))}">Type in order</a>` : ""}
+          ${items.length ? `<a class="btn btn--small btn--primary" data-start-key href="${htmlEscape(entryTypeHref(items[0], c.id, first))}">Type in order</a>` : ""}
           <a class="btn btn--small" data-coll="edit" href="${htmlEscape(fillHref(c.id))}">Add quotes</a>
           ${items.length ? `<button type="button" class="btn btn--small" data-share
             data-share-title="${htmlEscape(`${name}, a collection to type`)}"

@@ -57,7 +57,7 @@
 
     <div class="glist book-list" data-book-list></div>
   </div>
-  {{ apple.empty("Your service points show here.", "Take a test", { href: "/", id: "service-empty", hidden: true }) }}
+  {{ apple.empty("Your service points show here.", "Take a test", { start: true, href: "/", id: "service-empty", hidden: true }) }}
   <noscript><p class="lib-empty">The Service book needs JavaScript: it is worked out in your browser.</p></noscript>
   <template data-mark="chevron">{% inlineSvg "chevron-right" %}</template>
 
