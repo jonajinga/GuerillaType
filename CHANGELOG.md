@@ -8,6 +8,36 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Fossils is a new topic, named in facts.njk, _data/facts.js, shorts/data.js, search-core.js, and the guide's page on facts.
 - The importer reads a paper through the medical library's service for programs, since its pages turn programs away, and waits when a busy site says how long. The number rule reads "25 Ma" as 25 million.
 
+## Release 795: the cards between waves, whole on a phone (2026-12-23)
+
+- In Keep the Fire, with a phone's keyboard up, two cards of two lines made the panel about 22 px taller than the stage. It was centered, so its top went under the figures, where scrolling cannot reach. The panel is centered only while it fits, and its spaces are smaller on any stage under 560 px tall (`game.css`, `games/shell.js`).
+- `check-keep-the-fire`, part 11, puts the two longest descriptions there are on the cards and holds the whole panel at 390 by 460 and 360 by 400.
+
+## Release 794: room above Build your keyboard (2026-12-23)
+
+- In the Shop's Keyboards part, the row Build your keyboard touched the cards above it, because a row under a part's shelves had no margin above (`profile.css`). `check-depot` measures the space.
+
+## Release 793: a race's results stand in line (2026-12-23)
+
+- On a race's results page the winner's flag lay on the word Recording, and a picture that wears something is drawn larger and pushed its row's name and rating out of line with the others. The word has a column of its own, under the name between 768 and 1023 px, and every picture has one width of column (`race-results.css`).
+- The chart kept room under itself for its reading, which stood as an empty band. With a pointer the reading opens over what follows (`race-chart.css`). By touch it is above the chart, as before.
+- `check-live` lays every part of a finish's row against every other at five widths, and `check-race-chart` measures the room under the chart.
+
+## Release 792: titles in italics again (2026-12-23)
+
+- reset.css turns off every letter a browser can make up for itself: bold, small capitals, and a slant. The interface's font has no italic, so a title or a stressed word set in it (cite, i, em) was drawn upright, though its style said italic. A look at every built page found one or more on 2,001 of 4,930, most of all on Quotes; after the mend, none.
+- typography.css lets those three elements slant where the font has no italic. Bold and small capitals stay off everywhere, nothing else slants, and EB Garamond keeps its own italic. The exception Stats had for itself is gone.
+- `fonts-layout` has a new part, K, that compares the drawn letters and not the style asked for.
+
+## Release 791: the first picture story, and the engine under it (2026-12-23)
+
+- P1 of plans/stories-and-courses.md, which the owner approved the same day. One engine for picture stories, the family's picture book, and later the subjects: story/shape.js, scene.js, player.js, and tell.js. A story is one module in art/stories/, built to /data/picture-stories/<id>.json.
+- A story is one run of the typing engine, which is unchanged, with wrong keys held. The picture is a function of the count of finished words, read in the engine's own frame and never in a keydown, so Backspace steps it back and it can be taken up at any word.
+- The Crow and the Pitcher is one drawing (art/stories/crow.mjs) whose parts move by the attributes on its root: 15 KB compressed with its words, no picture files, sounds made in the browser.
+- a11y/test-reader.js has a queue, asked for by a story alone, so that the word reached and what the picture did are both said.
+- profile.storiesDone holds each finished story's best speed, its accuracy, and the day, and syncs as lesson bests do. Two choices are kept in preferences: storySounds and storyView. A story adds no run, no XP, and nothing to the stats.
+- Rules loosened with the owner's word, in CLAUDE.md and docs/rules.md: a dozen colors, a few sounds, and the gorilla on the first and last page. New gate: picture-story.
+
 ## Release 790: a page whose scripts are of two builds puts itself right (2026-12-23)
 
 - In the deploy of December 23 a script's new address was answered with the build before it, and the copy was kept. A page's own scripts asked util/motion.js for motionToken, which it did not have, and the page stood there without them.

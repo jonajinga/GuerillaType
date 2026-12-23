@@ -55,6 +55,16 @@ export default {
         open: [{ label: "Open Your texts", href: "/texts/" }, { label: "Open the lessons", href: "/lessons/" }],
       },
     ] },
+    { title: "Picture stories", articles: [
+      {
+        slug: "picture-stories", title: "Picture stories",
+        summary: "Stories to type whose pictures answer each word: how one goes, captions, words only, sounds, and what is kept.",
+        asks: ["picture stories", "type a story", "stories for children", "the crow and the pitcher", "describe the picture", "turn off story sounds", "words only", "a story without a picture"],
+        covers: ["page:/picture-stories/"],
+        also: ["lessons", "short-stories", "parables", "accessibility", "drills"],
+        open: [{ label: "Open Picture stories", href: "/picture-stories/" }],
+      },
+    ] },
     { title: "Drills", articles: [
       {
         slug: "drills", title: "Drills",

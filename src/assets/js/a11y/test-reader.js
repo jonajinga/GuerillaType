@@ -23,6 +23,12 @@
      seconds." "Test finished: 54 words per minute, 97 percent
      accuracy.").
 
+   Where more than one thing may have to be said at nearly the same
+   moment (a picture story: the word reached, and what the picture did),
+   the caller passes { queue: true }. The live region then keeps a line
+   for each thing said, each added after the last, so a screen reader
+   says them in turn and none takes another's place.
+
    attachTestReader(engine, opts) wraps the engine's onTick and onError
    and returns { finish(result), describe(text), detach() }. The caller
    says when the test is over, because only it knows the result. */
@@ -30,6 +36,9 @@
 import { speedUnit, speedValue, UNIT_NAMES } from "../util/speed-unit.js";
 import { shownAccuracy, showDecimals } from "../util/number-look.js";
 import { getActive } from "../profiles.js";
+
+/* How many lines a queue keeps in the page. */
+const QUEUE_KEEPS = 30;
 
 export const READ_ALOUD = ["words", "words-errors", "results"];
 export const readAloudLevel = (prefs) => (READ_ALOUD.includes((prefs || {}).readAloud) ? prefs.readAloud : "words");
@@ -58,10 +67,10 @@ function el(host, cls, tag, attrs) {
   return e;
 }
 
-export function attachTestReader(engine, { host, input, level = "words", label = "", lang = "", extraDescribedBy = [], answer = false } = {}) {
+export function attachTestReader(engine, { host, input, level = "words", label = "", lang = "", extraDescribedBy = [], answer = false, queue = false } = {}) {
   if (!engine || !host || !input) return { finish() {}, describe() {}, detach() {} };
   const words = el(host, "tt-sr-words", "p");
-  const live = el(host, "tt-sr-live", "p", { "aria-live": "polite", "aria-atomic": "true" });
+  const live = el(host, "tt-sr-live", "p", queue ? { role: "log", "aria-live": "polite", "aria-atomic": "false", "aria-relevant": "additions" } : { "aria-live": "polite", "aria-atomic": "true" });
   input.setAttribute("aria-describedby", [...extraDescribedBy.filter((id) => document.getElementById(id)), words.id].join(" "));
 
   /* The start time of the run being read: a new one (the same engine
@@ -81,6 +90,14 @@ export function attachTestReader(engine, { host, input, level = "words", label =
   /* Speak a line. Emptying the region first, and filling it a moment
      later, makes a screen reader read the same word twice in a row. */
   const say = (text, isWord = false) => {
+    if (queue) {
+      const line = document.createElement("span");
+      line.append(isWord ? wordNode(text) : text, " ");
+      live.append(line);
+      /* The oldest go once there are many; they were said long ago. */
+      while (live.childElementCount > QUEUE_KEEPS) live.firstElementChild.remove();
+      return;
+    }
     clearTimeout(timer);
     live.textContent = "";
     timer = setTimeout(() => { live.replaceChildren(isWord ? wordNode(text) : document.createTextNode(text)); }, 30);
