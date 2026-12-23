@@ -17,6 +17,31 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (long-facts-inventions): fifty long facts about inventions (2026-12-23)
+
+- The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.
+- 14 medium and 36 long. Its sources are pages of the National Park Service, of NASA, and of the National Archives.
+- The coordinating session read it twice. The first reading found two faults in the sample and was not signed; the second, of all 50 on the next day, found one, in 0048, whose month is left out (notes/long-facts/inventions-1.md).
+
+## Release TBA (food): food, from breads to soups (2026-12-23)
+
+- Seven themes in a family of their own, Food (scripts/wordlists/themes/food.mjs): 61 lists, 21,044 entries, 5,281 of them in English, by Wikidata's own labels (CC0). A name stands in a language only where that language's Wikipedia has an article on it.
+- A dish that is a cake, a bread, a soup, a pasta, or a cheese stands in that list and not among the dishes. Left out: drinks of alcohol, one company's products, and dishes unfit for a classroom.
+- Every list was read whole, and a sample then measured (notes/word-list-readings.md). A cheese by its bare name is small but in English and German.
+
+## Release TBA (arts): the arts, from dances to ships (2026-12-23)
+
+- Thirteen themes in a family of their own, The arts (scripts/wordlists/themes/arts.mjs): 128 lists, 52,020 entries, 11,241 of them in English, by Wikidata's own labels (CC0), under the same rule of articles.
+- The source files its kinds loosely, so a theme takes only what stands two steps below its head, or three where the kinds are finer. The English was read first, and what did not belong is held out in every language (scripts/wordlists/hold/arts.json).
+- Every list was read whole, and a sample then measured (notes/word-list-readings.md). The capitals of the other languages follow the English entry, which says whether there is a name in it: scripts/wordlists/made-names.mjs.
+- There is no list of artists or composers, since the repository names no person.
+## Release TBA (the long chapter): a key costs the same in any length of text (2026-12-23)
+
+- Typed whole, a chapter of 200,000 characters took 35 ms a key 8,000 letters in, and more further on; it takes 5, against 4 at its start. Measured one change at a time, in ms a key: letters that are not layers of their own (.tt-char lost its position:relative), paint 20.6 to 12 and hit testing 5.8 to 0; each paragraph laid out on its own (contain:layout style), paint 12 to 0.8; the live count of whole words kept from key to key (typing-engine.js, creditedChars), 6.5 to nothing.
+- Paint containment was as quick, and would have cut off a finished word that flies out of its paragraph. Fewer letters drawn ahead was not needed.
+- A letter is position:relative only where a mark hangs from it: Indicate typos on a wrong letter, Whitespace marks and Underscores on a space.
+- Gates: text-ways, F, compares a key 11,800 letters in with one at the start; word-line holds the live count to a fresh one after every key, and to its time in 204,000 characters.
+
 ## Release TBA (slips S3): a slip spoils only its own word (2026-12-22)
 
 - The owner's decision of December 22, 2026 (plans/slips.md). In tests and practice, lessons and letter practice included, typing lines up again at each space. `LINES_UP` in engine/word-line.js is on; false is the way back, and needs nothing else.

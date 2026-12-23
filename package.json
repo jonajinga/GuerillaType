@@ -371,6 +371,7 @@
     "site-hygiene": "node scripts/check-site-hygiene.mjs",
     "account-invite": "node scripts/check-account-invite.mjs",
     "accounts-api": "node scripts/check-accounts-api.mjs",
+    "worker-size": "node scripts/check-worker-size.mjs",
     "announcements": "node scripts/check-announcements.mjs",
     "typed-confirm": "node scripts/check-typed-confirm.mjs",
     "voice": "node scripts/check-voice.mjs",

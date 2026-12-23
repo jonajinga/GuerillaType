@@ -3,7 +3,7 @@
    in, then the languages whose list is deep enough to be offered by its
    best known too (engine/themed-lists.js). */
 export const TOP = 300;
-export const FAMILIES = [["medicine","Medicine and the body"],["science","Science"],["nature","Living things"],["places","Places"],["culture","Culture"]];
+export const FAMILIES = [["medicine","Medicine and the body"],["science","Science"],["nature","Living things"],["places","Places"],["arts","The arts"],["food","Food"],["culture","Culture"]];
 export const LIST_LANGS = {"en":"English","ar":"Arabic","nl":"Dutch","fr":"French","de":"German","id":"Indonesian","it":"Italian","pl":"Polish","pt":"Portuguese","ru":"Russian","es":"Spanish","tr":"Turkish","sci":"Scientific names"};
 export const THEMES = {
   "diseases": ["Diseases and disorders","medicine","en ar nl fr de id it pl pt ru es tr","en ar nl fr de id it pl pt ru es tr"],
@@ -104,5 +104,25 @@ export const THEMES = {
   "peninsulas": ["Peninsulas and capes","places","en ar nl fr de id it pl pt ru es tr","en de"],
   "deserts": ["Deserts","places","en ar fr de it ru es"],
   "national-parks": ["National parks","places","en ar nl fr de id it pl pt ru es tr","en nl fr de ru es"],
+  "art-movements": ["Art movements","arts","en ar nl fr de id it pl pt ru es tr"],
+  "architectural-styles": ["Architectural styles","arts","en ar nl fr de it pl pt ru es tr"],
+  "building-parts": ["Parts of a building","arts","en ar nl fr de id it pl pt ru es tr"],
+  "dances": ["Dances","arts","en ar nl fr de id it pl pt ru es tr","en"],
+  "music-genres": ["Kinds of music","arts","en ar nl fr de id it pl pt ru es tr","en fr ru es"],
+  "music-terms": ["Musical terms and forms","arts","en nl fr de it pl pt ru es"],
+  "literary-genres": ["Kinds of writing","arts","en ar nl fr de id it pl pt ru es tr"],
+  "figures-of-speech": ["Figures of speech","arts","en nl fr de it ru es"],
+  "clothing": ["Clothing","arts","en ar nl fr de id it pl pt ru es tr","en de"],
+  "textiles": ["Cloth and textiles","arts","en ar nl fr de it pl ru es"],
+  "furniture": ["Furniture","arts","en ar nl fr de it pl pt ru es"],
+  "crafts": ["Crafts","arts","en"],
+  "ship-types": ["Ships and boats","arts","en nl fr de it pl pt ru es"],
+  "cheeses": ["Cheeses","food","en ar nl fr de id it pl pt ru es"],
+  "breads": ["Breads","food","en ar fr de it ru es"],
+  "cakes-sweets": ["Cakes and sweets","food","en ar nl fr de id it pl pt ru es tr"],
+  "soups-sauces": ["Soups and sauces","food","en ar nl fr de id it pl pt ru es tr"],
+  "pasta": ["Pasta","food","en it"],
+  "dishes": ["Dishes of the world","food","en ar nl fr de id it pl pt ru es tr","en"],
+  "kitchen-words": ["Words of the kitchen","food","en nl fr de es"],
   "element-symbols": ["Element symbols","science",""],
 };

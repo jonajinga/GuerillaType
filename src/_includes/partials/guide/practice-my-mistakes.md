@@ -1,6 +1,6 @@
 <h2 id="practice-my-mistakes">Practice my mistakes</h2>
 
-**Practice my mistakes** is a button on the results card. It starts a short run made of the words you hit a wrong key in, so you can type them again right away.
+**Practice my mistakes** is a button on the results card. It starts a short run made of the words you got wrong, so you can type them again right away.
 
 ### How it works
 
