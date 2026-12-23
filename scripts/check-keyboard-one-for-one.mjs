@@ -110,7 +110,9 @@ const drawn = (p, c) => p.waitForFunction((c) => {
 }, c, { timeout: 12000 }).catch(() => {});
 const atRest = (p) => p.waitForFunction(() => !document.getElementById("tt-live-keyboard-svg").getAnimations({ subtree: true }).some((a) => a instanceof CSSTransition && a.playState === "running"), null, { timeout: 4000 }).catch(() => {});
 async function pressed(p) {
-  await p.keyboard.down("f"); await p.waitForTimeout(260);
+  await p.keyboard.down("f");
+  /* until the key is all the way down, however busy the machine is */
+  await p.waitForFunction(() => { const c = document.querySelector('#tt-live-keyboard-svg [data-code="KeyF"].is-down .live-kb__cap'); return c && !/, 0\)$|none/.test(getComputedStyle(c).transform) && !c.getAnimations().some((a) => a.playState === "running"); }, null, { timeout: 5000 }).catch(() => {});
   const r = await read(p);
   await p.keyboard.up("f");
   return r;
@@ -210,7 +212,8 @@ await Promise.all([
     chk(plain.w === worn.w && plain.h === worn.h, "and its keys keep their size", JSON.stringify([plain, worn]));
     const ch = await p.evaluate(() => window.__tt.target[0]), key = p.locator(`#tt-vkbd [data-k="${ch}"]`), box = await key.boundingBox();
     await p.evaluate(() => { window.__up = 0; document.addEventListener("keyup", () => window.__up++, true); });
-    await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await p.mouse.down(); await p.waitForTimeout(200);
+    await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await p.mouse.down();
+    await p.waitForFunction(() => { const c = document.querySelector("#tt-vkbd .is-down .vkbd__cap"); return c && !c.getAnimations().some((a) => a.playState === "running") && [...document.querySelectorAll("#tt-vkbd .live-kb__glow")].some((x) => Number(x.style.fillOpacity) > 0.01); }, null, { timeout: 5000 }).catch(() => {});
     const down = await key.evaluate((b) => ({ moved: getComputedStyle(b.firstElementChild).transform, glow: [...document.querySelectorAll("#tt-vkbd .live-kb__glow")].filter((x) => Number(x.style.fillOpacity) > 0.01).length }));
     await p.mouse.up();
     const after = await p.evaluate(() => ({ cursor: window.__tt.cursor, up: window.__up }));
