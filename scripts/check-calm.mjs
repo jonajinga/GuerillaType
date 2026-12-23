@@ -649,8 +649,8 @@ console.log("\nF. the menus");
      in one step, and check-menu-coverage holds that each is on Games.
      They are exactly the items marked searchOnly, and exactly the games
      of src/_data/games.js after the first two (without accounts, those
-     past the fourth row of two in a block of Play's menu, so after the
-     eighth); nothing else may be
+     past the fourth row of either block of Play's menu, which are the
+     games after the eighth); nothing else may be
      farther than two presses. */
   const games = (await import(pathToFileURL(join(ROOT, "src", "_data", "games.js")).href)).default;
   /* Who is typing? is a row of Families, for making a child's place, and
