@@ -11289,6 +11289,7 @@ let readOpening = false;
 /* Counts the presses that close Read, so a reader still on its way when
    Read is pressed again is not drawn after all. */
 let readToken = 0;
+let firstTextUp = false;
 const READ_MODES = new Set(["quote", "idiom", "poem", "parable"]);
 /* The id of the library text on the page: a piece's own, or the myth's,
    the recipe's or the letter's, which the puzzle run holds. */
@@ -11533,6 +11534,9 @@ if (readBtn) {
       toast("Read waits until the test ends. End it, and Read opens where you stopped.");
       return;
     }
+    /* The first text is still being set up: the press is kept, as one made
+       before this listener is, and the end of the first boot opens it. */
+    if (!firstTextUp) { window.ttReadAsked = true; return; }
     if (readCtl || readOpening) { readToken++; closeRead({ focus: true }); }
     else openRead();
   });
@@ -11914,6 +11918,7 @@ takeAskedLength();
 /* Read pressed while the page was still loading (the test bar keeps the
    press): it opens once the first text is set up. */
 boot().then(() => {
+  firstTextUp = true;
   if (!window.ttReadAsked) return;
   window.ttReadAsked = false;
   openRead();

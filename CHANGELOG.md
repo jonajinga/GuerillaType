@@ -303,6 +303,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - engine/missions.js wrote out every day of the year for each task of the year's mission, several times a run. The days are kept, and each task asks only for the days that hold something.
 - The store for replays opens a second into the first run, so the card does not wait for it. The words' chart is drawn when its section opens, not while nobody can see it.
 - Not done: a card with the speed alone, painted before the run is saved. On a slow phone its number would stand at 0.00 while the save ran, and on a quick one there is nothing left to gain.
+- Read on the practice page lost a press made after its script had begun to answer and before the first text was set up (openRead found no text and returned). The press is kept now, as an earlier one already was. It is why check-swipe timed out now and then. Gate: read-mode presses at three moments of loading.
+- look-extras types its second run for six seconds by the clock, so its chart is always there. Nothing it tests was removed.
 - Gate: results-guard has a part H. On the train it fails all three.
 
 ## Release TBA (M8): the races and the games (2026-12-22)

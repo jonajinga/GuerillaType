@@ -499,6 +499,26 @@ chk(btnInfo.tag === "BUTTON" && btnInfo.pressed === "false" && !btnInfo.hidden, 
   chk(none && shown, "a timed test has no Read; switching to a quote in the mode bar brings it", JSON.stringify({ none, shown }));
   await q.context().close();
 }
+/* Pressed while the page is still loading, Read opens once the text is
+   there: before the script answers the button, in the moment it first
+   does (a press then was lost, and check-swipe failed now and then for
+   it), and once the text is drawn. */
+for (const when of ["shown", "answered", "drawn"]) {
+  const q = await newPage();
+  await q.addInitScript((when) => {
+    const t = setInterval(() => {
+      const b = document.getElementById("tt-read-btn"), s = document.getElementById("tt-stage");
+      if (!b || !s || !b.offsetParent) return;
+      if (when === "answered" ? !window.ttReadReady : when === "drawn" && s.dataset.state !== "ready") return;
+      clearInterval(t);
+      b.click();
+    }, 2);
+  }, when);
+  await q.goto(B + pUrl, { waitUntil: "load" });
+  const opened = await q.waitForSelector("#tt-read .reader__para", { timeout: 10000 }).then(() => true, () => false);
+  chk(opened, `Read pressed while the page loads (as soon as the ${when === "shown" ? "button shows" : when === "answered" ? "script answers it" : "text is drawn"}) opens the reader`);
+  await q.context().close();
+}
 await p.click("#tt-read-btn");
 await p.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
 /* More sits on the line of the text's title, and takes a press (the
