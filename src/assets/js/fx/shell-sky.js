@@ -209,7 +209,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       if (late > S[i + 3]) continue;
       /* The end of a spark is glitter: it comes and goes, each to its own
          time, at most once and a half in a second. Quicker, many together
-         were a strobe (WCAG 2.3.1; check-best-fireworks, H). */
+         were a strobe (WCAG 2.3.1; check-best-flash). */
       if (late > 0.62 && ((S[i + 4] * 7 + a * (0.6 + S[i + 4] * 0.8)) % 1) < 0.4) continue;
       ctx.moveTo(b.x + S[i] * P[0], b.y + S[i + 1] * P[0] + F[0]);
       for (let q = 1; q <= bends; q++) ctx.lineTo(b.x + S[i] * P[q] + (q === bends ? 0.02 : 0), b.y + S[i + 1] * P[q] + F[q]);
