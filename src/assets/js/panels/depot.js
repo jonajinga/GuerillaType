@@ -226,7 +226,8 @@ function cardHtml(e, bal, named) {
     + `<span class="depot-item__art" data-art="${htmlEscape(e.key)}"${e.kb ? " data-kb-art" : ""} aria-hidden="true"></span>`
     + `<span class="depot-item__name">${htmlEscape((named && e.short) || e.name)}</span> <span class="depot-item__grade">${GRADE_NAMES[e.grade] || ""}</span> ${foot}</button></li>`;
 }
-/* A long shelf (the flags) goes in a slice at a time, so no press is held. */
+/* A long shelf (the flags) goes in a slice at a time, a frame between, so
+   no press is held. */
 const SLICE = 16;
 function shelfHtml(sh, bal) {
   const open = allOpen.has(sh.id);
@@ -256,7 +257,7 @@ function fillRest(cat, shelves, bal, whole = false) {
       row.append(t.content);
       watchArt(row);
       at = whole ? sh.list.length : at + SLICE;
-      if (at < sh.list.length) scope.later(next, 0);
+      if (at < sh.list.length) scope.frame(() => scope.later(next, 0));
     };
     if (whole) next(); else scope.later(next, 0);
   }
@@ -422,12 +423,19 @@ function wireGoods() {
     if (all) {
       const id = all.dataset.shelfAll, open = !allOpen.has(id);
       if (open) allOpen.add(id); else allOpen.delete(id);
-      repaint();
+      all.setAttribute("aria-expanded", String(open));
       /* The first card that was not there takes the focus; closed again, the
-         shelf's title comes back into view. */
-      const sec = document.getElementById(`depot-sec-${id}`);
-      if (open) sec.querySelectorAll(".depot-item__btn")[PER_SHELF]?.focus();
-      else sec.querySelector(".depot-sec__title").scrollIntoView({ block: "nearest" });
+         shelf's title comes back into view. The press, the cards and the
+         focus are a task each, so a slow phone is never held. */
+      scope.later(() => {
+        repaint();
+        scope.later(() => {
+          const sec = document.getElementById(`depot-sec-${id}`);
+          if (!sec) return;
+          if (open) sec.querySelectorAll(".depot-item__btn")[PER_SHELF]?.focus();
+          else sec.querySelector(".depot-sec__title").scrollIntoView({ block: "nearest" });
+        }, 0);
+      }, 0);
       return;
     }
     if (e.target.closest("[data-show-near]")) { setShow("coins"); q("#depot-show").focus(); }
