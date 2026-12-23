@@ -111,7 +111,7 @@ ${on("dna", [1, 2], ":is(.u-dna,.u-l5)", "opacity:1")}${on("dna", [2], ".u-anima
 .u-mito{transform:scale(.9)}${on("mito", [1], ".u-mito", "opacity:1;transform:none")}${on("mito", [1], ":is(.u-g4,.u-l4)", "opacity:1")}.u-food{transform:scale(1.2)}${on("fuel", [1], ".u-food", "opacity:1;transform:none")}${on("fuel", [2], ".u-fuel", "opacity:1")}.u-work{transform:scale(.7)}${on("fuel", [3], ".u-work", "opacity:1;transform:none")}
 .u-plant{transform:translate(1500px,266px) scale(.95)}${on("plant", [1, 2, 3, 4], ".u-plant", "opacity:1;transform:translate(766px,266px) scale(.95)")}${on("plant", [2, 3, 4], ":is(.u-wall,.u-l7)", "opacity:1")}${on("plant", [3, 4], ":is(.u-green,.u-l8)", "opacity:1")}${on("plant", [4], ":is(.u-vac,.u-l9)", "opacity:1")}
 .u-bact{transform:translate(-400px,524px)}${on("bact", [1, 2], ".u-bact", "opacity:1;transform:translate(470px,524px)")}${on("bact", [1, 2], ".u-kb", "opacity:1")}${on("bact", [2], ".u-bact .u-lit", "opacity:1")}${on("bact", [2], ".u-l0", "opacity:1")}
-${on("view", ["trio"], ":is(.u-ka,.u-kp,.u-scale)", "opacity:1")}${S}${at("view", "trio")} :is(.u-l1,.u-l2,.u-l3,.u-l4,.u-l5,.u-l6){opacity:0}${S}${at("view", "trio")} .u-tags{opacity:0}${S}:is(${at("box", "narrow", "cover")},${at("names", "off")}) .u-names{opacity:0}`;
+${on("view", ["trio"], ":is(.u-ka,.u-kp,.u-scale)", "opacity:1")}${S}${at("view", "trio")} :is(.u-l1,.u-l2,.u-l3,.u-l4,.u-l5,.u-l6){opacity:0}${S}${at("view", "trio")} .u-tags{opacity:0}${S}${at("box", "cover")} .u-tags{opacity:0}${S}:is(${at("box", "narrow", "cover")},${at("names", "off")}) .u-names{opacity:0}`;
 
 export const boxes = { wide: "0 0 1260 630", narrow: "315 0 630 630", cover: "210 0 840 630" };
 export const scene = { css, svg, boxes };
