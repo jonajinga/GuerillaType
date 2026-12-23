@@ -11,11 +11,12 @@ import { player } from "./audio.js";
 
 const LINES_MORE = {
   you: "You",
-  modes: { alone: "Alone", four: "Crew of four (trial)", two: "Two (trial)" },
+  modes: { alone: "Alone", four: "Crew of four (trial)", two: "Two (trial)", today: "Today's run" },
   modeLines: {
     alone: "You and three crew played by the game. Three legs here.",
     four: "Four seats. Stand-ins play the other three for this trial.",
     two: "You and one stand-in. More orders are for your own panel.",
+    today: "Alone, with the same deal for the whole day. The first finished run is kept.",
   },
   sound: "Sound", pace: "Pace", slower: "Slower pace", faster: "Faster pace", wpm: "{} wpm", start: "Start",
   dark: "Dark", light: "Light", best: "Best {}",
@@ -31,17 +32,24 @@ const LINES_MORE = {
   typeHere: "Type here", pause: "Pause", paused: "Paused", pausedNote: "The flight waits. Resume counts down from three.",
   resume: "Resume", endRound: "End run", runEnded: "Run ended", workedShort: "Orders", of: "{} of {}", legOf: "Leg {} of {}",
   waiting: "The next order is on its way.",
+  full: "The next order comes when a waiting call closes.",
   hintOrder: "Type this to call it to the crew.",
   hintTile: "Type the name, a space, then the setting.",
-  hintFirst: "The first letter picks your order or a control.",
+  hintFirst: "The first letter picks your order or a control. Backspace lets go.",
   fogLine: "Fog: no call rings",
+  rangIts: "Rang its control", blank: "blank", say: "Say", close: "Close",
+  reconnecting: "Reconnecting. The game plays this seat.",
   missed: "Missed by {}.",
   legDone: "Leg made: {}",
   again: "Fly again", change: "Change crew",
   score: "Score {}", newBest: "Your best for this mode and pace.", oldBest: "Best for this mode and pace: {}",
-  reached: "Leg {} of {} reached.", allMade: "All {} legs made. The full run has five.", fiveLegs: "The full run has five legs.",
+  reached: "Leg {} of {} reached.", allMade: "Three legs made. The trial stops here; a full run has five.", fiveLegs: "A full run has five.",
   calls: "Calls", clean: "Clean calls", worked: "Controls worked", early: "Worked early",
-  speed: "{} wpm this round", speedNote: "Right keys over the round's time.",
+  speed: "Speed", speedNote: "for the whole round",
+  firstRun: "First run at this pace.", today: "Today: {}", todayMade: "made", todayDown: "leg {}",
+  todayKept: "Kept as today's result.", todayAlready: "Today's result stays {}.",
+  logbook: "Logbook: {} of {} controls worked", logNew: "New this run: {}.", logNone: "No new names this run.",
+  lostTip: "Calls with lost words: {}. A clean call rings the control.",
   noTip: "Call each order as soon as it arrives, then look at your panel.",
   person: "Person", paceCol: "{} wpm",
 };
@@ -72,6 +80,8 @@ function markPath(seat) {
 }
 const markSvg = (seat) => `<svg class="mark" viewBox="0 0 20 20" aria-hidden="true"><path fill="${BANDS[seat % BANDS.length]}" d="${markPath(seat)}"/></svg>`;
 const BELL = '<svg class="bell" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1c.8 0 1.3.5 1.3 1.200v.6c1.9.6 3 2.2 3 4.3v3l1.500 2.1v.9H9.700c0 1-.7 1.900-1.700 1.900s-1.700-.9-1.700-1.900H2.200v-.9l1.500-2.1v-3c0-2.100 1.100-3.700 3-4.3v-.6C6.700 1.5 7.200 1 8 1Z"/></svg>';
+const WIND = '<svg class="wind" viewBox="0 0 12 10" aria-hidden="true"><path d="M0 3h6.500a1.6 1.6 0 1 0-1.600-1.800M0 5.500h9.500a1.800 1.800 0 1 1-1.800 2M1.500 8h3"/></svg>';
+const GONE = "\u00b7\u00b7\u00b7";
 const ARROW = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l8 5-8 5Z"/></svg>';
 
 /* ---------------- choices ---------------- */
@@ -79,8 +89,10 @@ const q = new URLSearchParams(location.search);
 const one = (name, list, other) => (list.includes(q.get(name)) ? q.get(name) : other);
 const rate = Math.max(0.25, Math.min(20, Number(q.get("rate")) || 1));
 const auto = q.get("auto") === "1";
+const measure = q.get("measure") === "1";
+const draws = [];
 const choice = {
-  mode: one("mode", ["alone", "four", "two"], "alone"),
+  mode: one("mode", ["alone", "four", "two", "today"], "alone"),
   pace: Math.max(15, Math.min(130, Math.round((Number(q.get("pace")) || 40) / 5) * 5)),
   calling: one("calling", ["open", "direct"], "open"),
   setting: one("setting", ["airship", "raft", "truck"], "airship"),
@@ -94,7 +106,10 @@ const reduced = () => choice.motion === "off" || osStill.matches;
 
 const BEST_KEY = "tt:crew-trial";
 const bests = () => { try { return JSON.parse(localStorage.getItem(BEST_KEY)) || {}; } catch { return {}; } };
-const bestKey = () => `${choice.mode}:${choice.pace}`;
+const save = (data) => { try { localStorage.setItem(BEST_KEY, JSON.stringify(data)); } catch {} };
+const solo = (mode) => mode === "alone" || mode === "today";
+const dayNumber = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+const todayText = (t) => fill(LINES_MORE.today, `${t.score}, ${t.made ? LINES_MORE.todayMade : fill(LINES_MORE.todayDown, t.leg)}`);
 
 function mulberry32(a) {
   return () => {
@@ -125,6 +140,7 @@ function viewport() {
   document.documentElement.style.setProperty("--vvh", `${h}px`);
   document.documentElement.style.setProperty("--vvt", `${v ? v.offsetTop : 0}px`);
   $("play").classList.toggle("short", h < 640 && innerWidth < 900);
+  if ($("phrases")) placePhrases();
   if (screen === "play") sky?.resize();
 }
 window.visualViewport?.addEventListener("resize", viewport);
@@ -142,7 +158,8 @@ function paintStart() {
     const id = b.dataset.mode;
     b.setAttribute("aria-pressed", String(id === choice.mode));
     const got = best[`${id}:${choice.pace}`];
-    b.querySelector("small").textContent = got === undefined ? "" : fill(LINES_MORE.best, got);
+    const day = best.today?.day === dayNumber() ? best.today : null;
+    b.querySelector("small").textContent = id === "today" ? (day ? todayText(day) : "") : got === undefined ? "" : fill(LINES_MORE.best, got);
   }
   $("mode-line").textContent = LINES_MORE.modeLines[choice.mode];
   $("pace-out").textContent = fill(LINES_MORE.wpm, choice.pace);
@@ -159,7 +176,7 @@ function paintSound() {
   }
 }
 function buildStart() {
-  for (const id of ["alone", "four", "two"]) {
+  for (const id of ["alone", "four", "two", "today"]) {
     const b = el("button");
     b.type = "button";
     b.dataset.mode = id;
@@ -175,7 +192,7 @@ function buildStart() {
   $("pace-up").onclick = () => pace(5);
   for (const id of ["sound", "sound2"]) $(id).onclick = () => { choice.sound = !choice.sound; sounds.set({ on: choice.sound }); paintSound(); };
   $("go").textContent = LINES_MORE.start;
-  $("go").onclick = () => (choice.mode === "alone" ? begin() : openLobby());
+  $("go").onclick = () => (solo(choice.mode) ? begin() : openLobby());
   $("theme").onclick = () => {
     const root = document.documentElement;
     root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
@@ -213,7 +230,7 @@ const named = (name) => MATES.find((m) => m.name === name);
    stand-ins are quicker to look, rougher, and one of them is slow. */
 function crewFor(mode) {
   const you = { name: LINES_MORE.you, pace: choice.pace, game: false, you: true };
-  if (mode === "alone") {
+  if (solo(mode)) {
     return [you, ...["Moss", "Thistle", "Pebble"].map((name) => {
       const m = named(name);
       const pace = paceOf((choice.pace * TEMPERS[m.temper].wpm) / 40);
@@ -266,6 +283,7 @@ function seatView(top, panelHost, seat, round) {
   const head = el("div", "label line-head"), fog = el("span", "fog-l", LINES_MORE.fogLine);
   head.append(el("span", "", LINES.labels.line), fog);
   fog.hidden = true;
+  const lineBox = el("div", "line-box");
   const lineList = el("ul", "line");
   lineList.setAttribute("aria-label", LINES.labels.line);
   const slots = [0, 1, 2, 3].map(() => {
@@ -279,12 +297,19 @@ function seatView(top, panelHost, seat, round) {
   clock.append(bar);
   clock.setAttribute("aria-hidden", "true");
   order.append(oHead, sentence, clock, hint);
-  top.replaceChildren(head, lineList, order);
+  const waitList = el("ul", "waiting");
+  const waits = [0, 1].map(() => {
+    const li = el("li", "wait empty");
+    waitList.append(li);
+    return { li, id: null, key: "" };
+  });
+  lineBox.append(lineList);
+  top.replaceChildren(head, lineBox, order, waitList);
   const wrap = el("div", "panel-wrap"), panel = el("ul", "panel");
   wrap.append(el("div", "label", LINES.labels.panel), panel);
   panelHost.replaceChildren(wrap);
 
-  let tiles = [], sentenceWas = "", lineWas = [];
+  let tiles = [], sentenceWas = "";
   const names = new Map();   // control name -> when it arrived
 
   function paintLine(v) {
@@ -311,7 +336,10 @@ function seatView(top, panelHost, seat, round) {
         who.append(round.crew[c.caller].name);
         if (c.done) who.append(el("span", "done", LINES.labels.called));
         const said = el("span", "said");
-        for (const ch of c.said) said.append(ch === "\u00b7" ? el("span", "lost-l", ch) : ch);
+        c.said.split(" ").forEach((word, i) => {
+          if (i) said.append(" ");
+          said.append(word === GONE ? el("span", "lost-l", word) : word);
+        });
         const cl = el("span", "clock");
         cl.setAttribute("aria-hidden", "true");
         s.bar = el("i");
@@ -323,12 +351,62 @@ function seatView(top, panelHost, seat, round) {
       s.bar.style.width = `${Math.max(0, (c.left / c.total) * 100)}%`;
     }
     fog.hidden = !(v.fog > 0);
-    lineList.classList.toggle("fog", v.fog > 0);
-    /* A gap in someone's call is heard once, on your own line. */
-    if (mine) {
-      const now = v.line.map((c) => [c.id, c.said.split("\u00b7").length]);
-      if (now.some(([id, n]) => { const was = lineWas.find((w) => w[0] === id); return was && n > was[1]; })) play("gap", { pan: 0.3 });
-      lineWas = now;
+    head.classList.toggle("foggy", v.fog > 0);
+    lineBox.classList.toggle("fog", v.fog > 0);
+  }
+
+  /* A sentence, letter by letter, with each word the wind took marked. */
+  function words(text, lost, typed) {
+    let at = 0;
+    const out = [];
+    text.split(" ").forEach((word, w) => {
+      const gone = lost.includes(w) && round.calling === "open";
+      const host = el("span", gone ? "word gone" : "word");
+      [...word].forEach((ch, k) => {
+        const i = at + k;
+        const cls = typed === null ? "" : i < typed ? "typed" : i === typed ? "cur" : "";
+        host.append(cls ? el("span", cls, ch) : ch);
+      });
+      if (gone) {
+        host.insertAdjacentHTML("beforeend", WIND);
+        host.append(el("span", "sr", ` (${LINES.labels.lost})`));
+      }
+      at += word.length;
+      out.push(host, typed === at ? el("span", "cur", " ") : " ");
+      at++;
+    });
+    out.pop();
+    return out;
+  }
+
+  function paintWaiting(v) {
+    const gone = round.gone.filter((g) => g.seat === seat && round.t - g.at < 2.5);
+    const live = v.waiting.concat(gone.map((g) => ({ ...g, out: true, left: 0, total: 1, rung: false })));
+    for (const w of waits) if (w.id !== null && !live.some((o) => o.id === w.id)) w.id = null;
+    for (const o of live) {
+      if (waits.some((w) => w.id === o.id)) continue;
+      const free = waits.find((w) => w.id === null);
+      if (free) free.id = o.id;
+    }
+    for (const w of waits) {
+      const o = live.find((x) => x.id === w.id);
+      if (!o) {
+        if (w.key) { w.key = ""; w.li.className = "wait empty"; w.li.replaceChildren(); }
+        continue;
+      }
+      const state = o.out ? LINES.labels.lost : o.rung ? LINES_MORE.rangIts : LINES.labels.called;
+      const key = `${o.id}|${state}`;
+      if (w.key !== key) {
+        w.key = key;
+        const text = el("span", "said"), cl = el("span", "clock");
+        text.append(...words(o.text, o.lostWords, null));
+        cl.setAttribute("aria-hidden", "true");
+        w.bar = el("i");
+        cl.append(w.bar);
+        w.li.className = "wait";
+        w.li.replaceChildren(text, el("span", "wait-state", state), cl);
+      }
+      w.bar.style.width = `${Math.max(0, (o.left / o.total) * 100)}%`;
     }
   }
 
@@ -336,39 +414,45 @@ function seatView(top, panelHost, seat, round) {
     const o = v.order, lostNow = round.ranOut[seat];
     let word = "";
     if (o) {
-      const key = `${o.text}|${o.typed}|${o.lost.join()}|${o.called}`;
+      const key = `${o.text}|${o.typed}|${o.lostWords.join()}`;
       if (key !== sentenceWas) {
         sentenceWas = key;
         sentence.className = "sentence";
-        sentence.replaceChildren(...[...o.text].map((ch, i) => {
-          const cls = `${i < o.typed ? "typed" : ""}${i === o.typed && !o.called ? "cur" : ""}${o.lost.includes(i) && round.calling === "open" ? " miss" : ""}`.trim();
-          if (!cls) return document.createTextNode(ch);
-          return el("span", cls, ch);
-        }));
+        sentence.replaceChildren(...words(o.text, o.lostWords, o.typed));
       }
       bar.style.width = `${Math.max(0, (o.left / o.total) * 100)}%`;
-      if (o.called) word = round.rang[seat] === o.text ? LINES.labels.rang : LINES.labels.called;
     } else {
       const gone = lostNow && round.t - lostNow.at < 3;
-      const key = gone ? `gone|${lostNow.text}` : "idle";
+      const key = gone ? `gone|${lostNow.text}` : v.waiting.length >= 2 ? "full" : "idle";
       if (key !== sentenceWas) {
         sentenceWas = key;
         sentence.className = gone ? "sentence" : "sentence idle";
-        sentence.textContent = gone ? lostNow.text : LINES_MORE.waiting;
+        sentence.textContent = gone ? lostNow.text : v.waiting.length >= 2 ? LINES_MORE.full : LINES_MORE.waiting;
       }
       if (gone) word = LINES.labels.lost;
       bar.style.width = "0%";
     }
     setText(state, word);
+    order.classList.toggle("has-state", !!word);
     let tip = "";
     if (mine) {
       if (round.hintFirst > round.t) tip = LINES_MORE.hintFirst;
-      else if (o && !o.called && v.leg === 0 && round.ordersSeen <= 2) tip = LINES_MORE.hintOrder;
+      else if (o && v.leg === 0 && round.ordersSeen <= 2) tip = LINES_MORE.hintOrder;
       /* With the keyboard open there is no room in the tile for its hint. */
-      else if ($("play").classList.contains("short") && v.leg === 0 && round.ordersSeen <= 2 && v.panel.some((c) => c.rung >= 0 && c.rung !== c.at)) tip = LINES_MORE.hintTile;
+      else if ($("play").classList.contains("short") && teachTile(v)) tip = LINES_MORE.hintTile;
     }
     setText(hint, tip);
     hint.hidden = !tip;
+  }
+  /* The first control of the run to ring carries the hint, and only it. */
+  function teachTile(v) {
+    if (round.taught === null) {
+      const first = v.panel.find((c) => c.rung >= 0 && c.rung !== c.at);
+      if (first) round.taught = first.name;
+    }
+    const c = v.panel.find((x) => x.name === round.taught);
+    if (round.taught && !(c && c.rung >= 0 && c.rung !== c.at)) round.taught = "";
+    return round.taught || "";
   }
 
   function paintPanel(v) {
@@ -388,7 +472,7 @@ function seatView(top, panelHost, seat, round) {
       const held = target?.kind === "control" && target.control.name === c.name;
       const chosen = held ? target.setting : -1;
       const rung = c.rung >= 0 && c.rung !== c.at;
-      const teach = mine && rung && v.leg === 0 && round.ordersSeen <= 2;
+      const teach = mine && teachTile(v) === c.name;
       const fresh = round.t - names.get(c.name) < 4;
       const key = `${c.at}|${c.rung}|${c.typed}|${held}|${chosen}|${teach}|${fresh}`;
       if (t.key === key) return;
@@ -419,7 +503,7 @@ function seatView(top, panelHost, seat, round) {
     });
   }
 
-  return (v) => { paintLine(v); paintOrder(v); paintPanel(v); };
+  return (v) => { paintLine(v); paintOrder(v); paintWaiting(v); paintPanel(v); };
 }
 
 /* ---------------- the round ---------------- */
@@ -427,22 +511,23 @@ let lastCrew = null;
 function begin(crew = crewFor(choice.mode), extra = {}) {
   stopCount();
   lastCrew = crew;
-  const seed = Number(q.get("seed")) || Math.floor(Math.random() * 1e9);
+  const seed = Number(q.get("seed")) || (choice.mode === "today" ? dayNumber() : Math.floor(Math.random() * 1e9));
   const rand = mulberry32(seed);
   const round = {
     crew, mode: choice.mode, calling: choice.calling, t: 0, silent: !!extra.silent, frozen: false, paused: false, counting: false,
-    mates: crew.map((s) => (s.you ? null : mate(s.temper, { rand: mulberry32(Math.floor(rand() * 1e9)) }))),
-    auto: null, typedAt: crew.map(() => -9), mood: crew.map(() => null), rang: [], ranOut: [], says: [],
-    ordersSeen: 0, hintFirst: 0, hintSaid: false, combo: 0, keys: 0, myKeys: 0,
+    mates: crew.map((s) => (s.you ? null : mate((s.live = { ...s.temper }), { rand: mulberry32(Math.floor(rand() * 1e9)), calling: choice.calling }))),
+    auto: null, typedAt: crew.map(() => -9), mood: crew.map(() => null), ranOut: [], says: [],
+    ordersSeen: 0, hintFirst: 0, taught: null, badRun: 0, gone: [], clear: [], logged: [], fresh: [], combo: 0, keys: 0, myKeys: 0,
     callStart: null, callTimes: [], rungAt: new Map(), rungWaits: [], wrongControl: 0, missedKeys: {},
     live: [], handsEnd: null, legMade: null,
     away: crew.map(() => null), dropDone: false, leaveDone: false, legStarted: 0,
   };
   R = round;
-  if (auto || extra.auto) round.auto = mate(person(choice.pace, 30), { rand: mulberry32(seed + 7) });
+  if (auto || extra.auto) round.auto = mate({ ...person(choice.pace, extra.slip || 30), ...extra.temper }, { rand: mulberry32(seed + 7), calling: choice.calling });
+  round.logbook = new Set(bests().logbook || []);
   round.game = voyage({
     seats: crew.map((s) => ({ pace: s.pace, game: s.game })), deck: CONTROLS, hands: HANDS,
-    calling: choice.calling, solo: choice.mode === "alone", legs: 3, startLeg: extra.startLeg || 0,
+    calling: choice.calling, solo: solo(choice.mode), legs: 3, startLeg: extra.startLeg || 0,
     rand, on: (name, detail) => heard(round, name, detail),
   });
   /* The hand that types for a seat: the same road for a person and a mate. */
@@ -471,8 +556,8 @@ function begin(crew = crewFor(choice.mode), extra = {}) {
   }
 
   const crewRow = $("crew-row");
-  crewRow.hidden = round.mode === "alone";
-  round.crewRow = round.mode === "alone" ? [] : crew.map((s, i) => {
+  crewRow.hidden = solo(round.mode);
+  round.crewRow = solo(round.mode) ? [] : crew.map((s, i) => {
     const li = el("li"), small = el("small"), say = el("span", "say");
     li.innerHTML = markSvg(i);
     li.append(el("span", "n", s.name), small, say);
@@ -482,12 +567,14 @@ function begin(crew = crewFor(choice.mode), extra = {}) {
   crewRow.replaceChildren(...round.crewRow.map((c) => c.li));
 
   const phrases = $("phrases");
-  phrases.hidden = round.mode === "alone";
-  phrases.replaceChildren(...(round.mode === "alone" ? [] : SET_PHRASES.map((text, i) => {
+  closeSheet();
+  $("say").hidden = solo(round.mode);
+  phrases.hidden = solo(round.mode);
+  phrases.replaceChildren(...(solo(round.mode) ? [] : SET_PHRASES.map((text, i) => {
     const b = el("button", "btn");
     b.type = "button";
     b.append(el("kbd", "", String(i + 1)), text);
-    b.onclick = () => { say(0, text); $("input").focus({ preventScroll: true }); };
+    b.onclick = () => { say(0, text); closeSheet(); $("input").focus({ preventScroll: true }); };
     return b;
   })));
 
@@ -500,13 +587,29 @@ function begin(crew = crewFor(choice.mode), extra = {}) {
 function announce(text) { R.live.push(text); }
 
 function say(seat, text) {
-  if (!R || R.mode === "alone") return;
+  if (!R || solo(R.mode)) return;
   R.says[seat] = { text, until: R.t + 2.6 };
-  /* A stand-in sometimes answers. */
-  if (seat === 0 && Math.random() < 0.7) {
-    const who = 1 + Math.floor(Math.random() * (R.crew.length - 1));
-    const answers = SET_PHRASES.filter((p) => p !== text);
-    R.answer = { who, text: answers[Math.floor(Math.random() * answers.length)], at: R.t + 1.1 };
+  if (seat === 0) answer(R, text);
+}
+/* A stand-in answers only with a phrase that fits. */
+function answer(round, text) {
+  const here = round.crew.map((_, i) => i).filter((i) => i && !round.away[i]);
+  if (!here.length) return;
+  const s = round.game.state;
+  if (text === "Who has it") {
+    const mine = s.orders.find((o) => o.caller === 0 && here.includes(o.holder));
+    const who = mine ? mine.holder : here[Math.floor(Math.random() * here.length)];
+    round.answer = { who, text: mine ? "Mine" : "Not mine", at: round.t + 1.1 };
+  } else if (text === "All hands ready") {
+    round.answer = { who: here[Math.floor(Math.random() * here.length)], text, at: round.t + 1.1 };
+  } else if (text === "Say again") {
+    /* No words back: whoever called last takes care over the next call. */
+    const shown = round.game.view(0).line.filter((c) => here.includes(c.caller));
+    const rough = shown.filter((c) => c.said.includes(GONE));
+    const who = (rough.length ? rough : shown).at(-1)?.caller ?? here[0];
+    const mid = s.orders.some((o) => o.caller === who && !o.called && o.typed > 0);
+    round.clear[who] = mid ? 2 : 1;
+    round.crew[who].live.slip = 0;
   }
 }
 
@@ -520,14 +623,22 @@ function heard(round, name, d) {
       announce(fill(LINES.live.newOrder, d.order.text));
       play("order");
     }
-    round.rang[d.order.caller] = null;
   } else if (name === "call-done") {
     const caller = d.order.caller;
     if (caller === me && round.callStart !== null) { round.callTimes.push(round.t - round.callStart); round.callStart = null; }
     if (caller === me || d.order.holder === me) play(d.clean ? "call" : "rough", caller === me ? {} : { pan: 0.3 });
+    if (round.clear[caller] && !--round.clear[caller]) round.crew[caller].live.slip = round.crew[caller].temper.slip;
+    if (caller !== me) {
+      /* Spoken once, when the call is finished, and whole. */
+      const call = g.view(me).line.find((c) => c.id === d.order.id);
+      if (call) announce(fill(LINES.live.onLine, call.said.replaceAll(GONE, LINES_MORE.blank)));
+    }
+  } else if (name === "gap") {
+    if (d.seat === me) play("gap");
+  } else if (name === "let-go") {
+    if (d.seat === me) { round.callStart = null; round.badRun = 0; }
   } else if (name === "ring") {
     const o = d.order;
-    round.rang[o.caller] = o.text;
     if (o.holder === me) {
       round.rungAt.set(o.id, round.t);
       announce(fill(LINES.live.rang, o.control.name, o.control.settings[o.setting]));
@@ -537,6 +648,7 @@ function heard(round, name, d) {
     const o = d.order;
     if (round.rungAt.has(o.id)) { round.rungWaits.push(round.t - round.rungAt.get(o.id)); round.rungAt.delete(o.id); }
     round.mood[o.holder] = { mood: "proud", until: round.t + 1.2 };
+    if (o.holder === me && !round.logbook.has(o.control.name)) { round.logbook.add(o.control.name); round.fresh.push(o.control.name); }
     if (!o.decoy) {
       sky.on("worked", d);
       play("work", { combo: round.combo++ });
@@ -547,8 +659,8 @@ function heard(round, name, d) {
   } else if (name === "out") {
     const o = d.order;
     round.rungAt.delete(o.id);
-    if (o.caller === me) round.ranOut[me] = { text: o.text, at: round.t };
-    else round.ranOut[o.caller] = { text: o.text, at: round.t };
+    if (!o.called) round.ranOut[o.caller] = { text: o.text, at: round.t };
+    else round.gone.push({ id: o.id, seat: o.caller, text: o.text, lostWords: [...o.lost], at: round.t });
     if (!o.decoy) {
       round.combo = 0;
       round.mood[o.holder] = { mood: "missed", until: round.t + 1.4 };
@@ -601,7 +713,7 @@ function press(seat, ch) {
   const round = R, g = round.game;
   const target = g.state.targets[seat], hands = g.state.hands?.seats[seat];
   const inHands = hands && !hands.landed && hands.left > 0;
-  const order = g.state.orders.find((o) => o.caller === seat);
+  const order = g.state.orders.find((o) => o.caller === seat && !o.called);
   /* The key that was wanted, for the worst-key tip. */
   let want = null;
   if (seat === 0) {
@@ -614,6 +726,7 @@ function press(seat, ch) {
   if (result === "ok" || result === "done") {
     round.typedAt[seat] = round.t;
     if (seat === 0) {
+      round.badRun = 0;
       round.myKeys++;
       if (!round.silent) sounds.key();
       const now = g.state.targets[seat];
@@ -623,9 +736,9 @@ function press(seat, ch) {
   } else if (result === "bad" && seat === 0) {
     if (!round.silent) sounds.wrong();
     if (want && want !== " ") round.missedKeys[want.toLowerCase()] = (round.missedKeys[want.toLowerCase()] || 0) + 1;
-  } else if (result === "ignore" && seat === 0 && !round.hintSaid && !g.state.over && g.state.rest <= 0 && !inHands) {
-    round.hintSaid = true;
-    round.hintFirst = round.t + 6;
+    if (target?.kind === "control" && ++round.badRun >= 2) round.hintFirst = round.t + 5;
+  } else if (result === "ignore" && seat === 0 && !g.state.over && g.state.rest <= 0 && !inHands) {
+    round.hintFirst = round.t + 5;
   }
   return result;
 }
@@ -641,7 +754,7 @@ function comings(round) {
   if (s.leg === 2 && !round.leaveDone && inLeg > 8 && s.rest <= 0) {
     round.leaveDone = true;
     round.away[3] = { until: Infinity, gone: true };
-    round.mates[3] = mate({ ...TEMPERS.steady, wpm: round.crew[3].pace }, {});
+    round.mates[3] = mate({ ...TEMPERS.steady, wpm: round.crew[3].pace }, { calling: round.calling });
   }
   if (round.away[2] && !round.away[2].gone && round.t >= round.away[2].until) round.away[2] = null;
 }
@@ -712,15 +825,21 @@ function paint(dt) {
   round.paint(v);
   round.paint2?.(g.view(1));
   paintHands(v);
+  let toast = "";
   round.crewRow.forEach((c, i) => {
     const away = round.away[i];
-    setText(c.small, away ? (away.gone ? LINES.labels.byGame : LINES.labels.reconnecting) : "");
+    setText(c.small, away ? (away.gone ? LINES.labels.byGame : LINES_MORE.reconnecting) : "");
     c.li.classList.toggle("drop", !!away && !away.gone);
     c.li.classList.toggle("away", !!away);
     const bubble = round.says[i] && round.says[i].until > round.t ? round.says[i].text : "";
+    if (bubble && (!toast || i)) toast = `${round.crew[i].name}: ${bubble}`;
     setText(c.say, bubble);
     c.say.hidden = !bubble;
   });
+  $("crew-row").classList.toggle("none-away", !round.away.some(Boolean));
+  const short = $("play").classList.contains("short");
+  setText($("toast"), toast);
+  $("toast").hidden = !short || !toast;
   const resting = s.rest > 0 && !s.over;
   if (resting && $("rest").hidden) {
     setText($("rest-made"), fill(LINES_MORE.legDone, LEGS[s.leg].name));
@@ -728,7 +847,12 @@ function paint(dt) {
     setText($("rest-line"), LEGS[s.leg + 1].line);
   }
   $("rest").hidden = !resting;
+  const from = performance.now();
   sky.draw(skyView(round), dt);
+  /* ?measure=1 waits for the pixels, so the time is the whole drawing's. */
+  if (measure) $("sky").getContext("2d").getImageData(0, 0, 1, 1);
+  draws.push(performance.now() - from);
+  if (draws.length > 600) draws.shift();
   if (round.live.length) { $("live").textContent = round.live.join(" "); round.live = []; }
 }
 
@@ -795,7 +919,7 @@ const input = $("input");
 let keyAt = 0;
 function typed(ch) {
   if (!R || screen !== "play" || R.paused || R.counting || R.frozen) return;
-  if (R.mode !== "alone" && ch >= "1" && ch <= String(SET_PHRASES.length)) { say(0, SET_PHRASES[Number(ch) - 1]); return; }
+  if (!solo(R.mode) && ch >= "1" && ch <= String(SET_PHRASES.length)) { say(0, SET_PHRASES[Number(ch) - 1]); return; }
   press(0, ch);
 }
 function letGo() {
@@ -805,7 +929,7 @@ function letGo() {
 }
 document.addEventListener("keydown", (e) => {
   if (screen !== "play" || !R) return;
-  if (e.key === "Escape") { e.preventDefault(); if (R.paused) resume(); else pause(); return; }
+  if (e.key === "Escape") { e.preventDefault(); if (!$("sheet").hidden) closeSheet(true); else if (R.paused) resume(); else pause(); return; }
   if (R.paused || e.ctrlKey || e.metaKey || e.altKey) return;
   if ((e.key === " " || e.key === "Enter") && e.target.closest?.("button")) return;
   if (e.key === "Backspace") { e.preventDefault(); keyAt = performance.now(); letGo(); return; }
@@ -827,8 +951,29 @@ input.addEventListener("input", (e) => {
   for (const ch of text) typed(ch);
 });
 $("play").addEventListener("click", (e) => {
-  if (!e.target.closest("button, input")) input.focus({ preventScroll: true });
+  if (!e.target.closest("button, input, .over")) input.focus({ preventScroll: true });
 });
+
+/* On a phone the set phrases live in a small sheet behind one button. */
+function placePhrases() {
+  const phone = innerWidth < 900;
+  const home = phone ? $("sheet-card") : $("deck");
+  if ($("phrases").parentElement !== home) home[phone ? "prepend" : "append"]($("phrases"));
+  if (!phone) closeSheet();
+}
+function openSheet() { $("sheet").hidden = false; $("say").setAttribute("aria-expanded", "true"); }
+function closeSheet(back = false) {
+  $("sheet").hidden = true;
+  $("say").setAttribute("aria-expanded", "false");
+  if (back) input.focus({ preventScroll: true });
+}
+$("say").textContent = LINES_MORE.say;
+$("sheet-close").textContent = LINES_MORE.close;
+/* The keyboard stays up while the sheet is used. */
+for (const id of ["say", "sheet"]) $(id).addEventListener("pointerdown", (e) => e.preventDefault());
+$("say").onclick = () => ($("sheet").hidden ? openSheet() : closeSheet(true));
+$("sheet-close").onclick = () => closeSheet(true);
+$("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeSheet(true); });
 
 /* ---------------- the end card ---------------- */
 let cardAt = 0;
@@ -841,7 +986,7 @@ function tipFor(round) {
   if (missedHands) return fill(tips.missedHands, missedHands);
   if (t.missed) return fill(tips.ranOut, t.missed);
   if (round.wrongControl > 1) return fill(tips.wrongControl, round.wrongControl);
-  if (round.calling === "open" && t.calls - t.clean > 0) return fill(tips.lostLetters, t.calls - t.clean);
+  if (round.calling === "open" && t.calls - t.clean > 0) return fill(LINES_MORE.lostTip, t.calls - t.clean);
   if (round.rungWaits.length && avg(round.rungWaits) > 5) return fill(tips.slowToWork, Math.round(avg(round.rungWaits)));
   if (worst && worst[1] > 1) return fill(tips.worstKey, worst[0]);
   if (t.calls) return tips.clean;
@@ -862,10 +1007,25 @@ function finish(quit = false) {
   setText($("end-title"), made ? LINES.end.landed : LINES.end.down);
   if (quit) setText($("end-title"), LINES_MORE.runEnded);
   setText($("end-sub"), made ? fill(LINES_MORE.allMade, round.game.LEGS) : `${fill(LINES_MORE.reached, s.leg + 1, round.game.LEGS)} ${LINES_MORE.fiveLegs}`);
-  const best = bests(), k = `${round.mode}:${round.crew[0].pace}`, was = best[k];
-  const top = was === undefined || t.score > was;
-  if (top && !round.silent && !round.auto) { best[k] = t.score; try { localStorage.setItem(BEST_KEY, JSON.stringify(best)); } catch {} }
-  setText($("end-best"), top ? LINES_MORE.newBest : fill(LINES_MORE.oldBest, was));
+  const data = bests(), k = `${round.mode}:${round.crew[0].pace}`, was = data[k];
+  const keep = !round.silent;
+  let line;
+  if (round.mode === "today") {
+    const day = dayNumber(), had = data.today?.day === day ? data.today : null;
+    if (had) line = fill(LINES_MORE.todayAlready, had.score);
+    else {
+      line = quit ? "" : LINES_MORE.todayKept;
+      if (keep && !quit) data.today = { day, score: t.score, made, leg: s.leg + 1 };
+    }
+  } else {
+    line = was === undefined ? LINES_MORE.firstRun : t.score >= was ? LINES_MORE.newBest : fill(LINES_MORE.oldBest, was);
+    if (quit && (was === undefined || t.score > was)) line = "";
+    if (keep && !quit && (was === undefined || t.score > was)) data[k] = t.score;
+  }
+  if (keep) { data.logbook = [...round.logbook]; save(data); }
+  setText($("end-best"), line);
+  setText($("log-head"), fill(LINES_MORE.logbook, round.logbook.size, CONTROLS.length));
+  setText($("log-new"), round.fresh.length ? fill(LINES_MORE.logNew, round.fresh.join(", ")) : LINES_MORE.logNone);
   $("end-score").setAttribute("aria-label", fill(LINES_MORE.score, t.score));
   const counted = performance.now();
   const count = (now) => {
@@ -875,10 +1035,11 @@ function finish(quit = false) {
   };
   count(counted);
   const speed = round.playTime ? Math.round((round.myKeys * 12) / round.playTime) : 0;
-  const stats = [[LINES_MORE.calls, t.calls], [LINES_MORE.clean, t.clean], [LINES_MORE.worked, t.worked], [LINES_MORE.early, t.early], [LINES.end.ranOut, t.missed], [LINES_MORE.speedNote, fill("{} wpm", speed)]];
-  $("end-stats").replaceChildren(...stats.map(([label, value]) => {
+  const stats = [[LINES_MORE.calls, t.calls], [LINES_MORE.clean, t.clean], [LINES_MORE.worked, t.worked], [LINES_MORE.early, t.early], [LINES.end.ranOut, t.missed], [LINES_MORE.speed, fill(LINES_MORE.wpm, speed), LINES_MORE.speedNote]];
+  $("end-stats").replaceChildren(...stats.map(([label, value, note]) => {
     const d = el("div");
     d.append(el("dt", "", label), el("dd", "num", String(value)));
+    if (note) d.append(el("dd", "note", note));
     return d;
   }));
   setText($("tip-head"), LINES.end.tipHeading);
@@ -906,10 +1067,19 @@ $("again").onclick = () => { if (!early()) begin(lastCrew); };
 $("change").onclick = () => { if (!early()) { paintStart(); show("start"); $("go").focus(); } };
 
 /* ---------------- jumping to a screen, for photographs ---------------- */
+const SCREENS = ["play", "rough", "words", "waiting", "hands", "fog", "rest", "pause", "drop", "say", "end", "down"];
 function jump(where) {
-  if (where === "lobby") { if (choice.mode === "alone") choice.mode = "four"; paintStart(); openLobby(); return; }
-  if (!["play", "hands", "rest", "end"].includes(where)) return;
-  begin(crewFor(choice.mode), { silent: true, auto: true, startLeg: q.has("leg") ? Math.max(0, Math.min(2, Number(q.get("leg")) - 1 || 0)) : where === "hands" ? 1 : 0 });
+  if (where === "lobby") { if (solo(choice.mode)) choice.mode = "four"; paintStart(); openLobby(); return; }
+  if (!SCREENS.includes(where)) return;
+  if ((where === "drop" || where === "say") && solo(choice.mode)) choice.mode = "four";
+  const leg = { rough: 2, hands: 1, fog: 1, drop: 1 }[where] || 0;
+  begin(crewFor(choice.mode), {
+    silent: true, auto: true,
+    startLeg: q.has("leg") ? Math.max(0, Math.min(2, Number(q.get("leg")) - 1 || 0)) : leg,
+    slip: where === "words" ? 12 : 30,
+    /* A typist who is hardly there, for the run that ends in the trees. */
+    temper: where === "down" ? { wake: 7, wpm: 30 } : where === "end" ? { wpm: 80, wake: 0.3 } : where === "words" || where === "waiting" ? { wpm: 90 } : where === "play" ? { wake: 2.5 } : {},
+  });
   const round = R, s = () => round.game.state;
   const run = (seconds, until) => {
     for (let i = 0; i < seconds * 20 && !s().over; i++) {
@@ -918,25 +1088,37 @@ function jump(where) {
     }
     return false;
   };
-  if (where === "play") {
-    run(14);
-    run(60, () => {
-      const v = round.game.view(0);
-      return v.line.length >= 2 && v.order && v.order.typed > 4 && v.panel.some((c) => c.rung >= 0);
-    });
-  } else if (where === "hands") {
-    run(200, () => !!s().hands && s().hands.seats[0].typed >= 3 && s().hands.seats.some((h) => h.landed));
-  } else if (where === "rest") {
-    run(400, () => s().rest > 0 && s().rest < 3.5);
-  } else if (where === "end") {
-    run(900, () => !!s().over);
+  /* A slow crew, so that finished calls are still open to be seen. */
+  if (where === "words" || where === "waiting") round.crew.forEach((c) => { if (c.live) c.live.wake = 5; });
+  const v = () => round.game.view(0);
+  const rung = (x) => x.panel.some((c) => c.rung >= 0 && c.rung !== c.at);
+  const lineUp = (x) => x.line.length >= 2 && x.order && x.order.typed > 3;
+  const reach = {
+    /* In the first leg, with the hints up; later, a busy moment. */
+    play: () => { const x = v(), first = !q.has("leg") && !q.has("watch"); return (first ? round.ordersSeen <= 2 && rung(x) : round.t > 12) && x.order?.typed > 3 && x.line.length >= 1; },
+    rough: () => { const x = v(); return lineUp(x) && x.line.some((c) => c.done && c.said.includes(GONE)); },
+    /* An order in hand leaves room for one waiting call, never two. */
+    words: () => { const x = v(); return x.order?.lostWords.length && x.order.typed > 5 && x.waiting.length === 1; },
+    waiting: () => v().waiting.length === 2 && v().line.length >= 1,
+    hands: () => !!s().hands && s().hands.seats[0].typed >= 3 && s().hands.seats.some((h) => h.landed),
+    fog: () => s().fog > 0 && s().fog < 10 && v().line.length >= 2,
+    rest: () => s().rest > 0 && s().rest < 3.5,
+    drop: () => !!round.away[2] && lineUp(v()),
+    pause: () => lineUp(v()),
+    say: () => lineUp(v()),
+  }[where];
+  const reached = run(900, reach);
+  if (where === "end" || where === "down") {
     paint(0);
     finish();
-    return;
+  } else {
+    round.frozen = true;
+    if (where === "pause") $("paused").hidden = false;
+    if (where === "say") openSheet();
+    paint(0);
+    for (let i = 0; i < 40; i++) sky.draw(skyView(round), 0.05);
   }
-  round.frozen = true;
-  paint(0);
-  for (let i = 0; i < 40; i++) sky.draw(skyView(round), 0.05);
+  document.documentElement.dataset.ready = reached || !reach ? "yes" : "missed";
 }
 
 /* ---------------- ready ---------------- */
@@ -945,9 +1127,11 @@ paintStart();
 viewport();
 requestAnimationFrame(frame);
 jump(q.get("screen"));
+document.documentElement.dataset.ready ||= "yes";
 
 window.__crewTrial = {
   get game() { return (R || lastRound)?.game || null; },
   view: (seat = 0) => (R || lastRound)?.game.view(seat) || null,
   rate,
+  draws,
 };

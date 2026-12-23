@@ -113,7 +113,7 @@ export const HANDS = [
 /* The crew the game plays. Temper is one of steady, quick, sleepy, careful. */
 export const MATES = [
   { name: "Moss", temper: "steady", trait: "Types at one even pace, rain or shine." },
-  { name: "Thistle", temper: "quick", trait: "Types fast and loses letters to the wind." },
+  { name: "Thistle", temper: "quick", trait: "Types fast and loses words to the wind." },
   { name: "Pebble", temper: "careful", trait: "Reads each order twice before typing it." },
   { name: "Bramble", temper: "sleepy", trait: "Starts late, then finishes in one long stretch." },
   { name: "Acorn", temper: "quick", trait: "Reaches for a control before the call ends." },
@@ -174,14 +174,14 @@ export const LINES = {
     tipHeading: "Next run",
   },
   tips: {
-    lostLetters: "Calls with lost letters: {}. A clean call rings the control.",
+    lostLetters: "Calls with lost words: {}. A clean call rings the control.",
     ranOut: "Orders that ran out: {}. Call an order as soon as it arrives.",
     slowCalls: "Your calls took {} seconds on average. Start the call, then read.",
     wrongControl: "Controls set wrong: {}. Read the whole name before typing it.",
     slowToWork: "Rung controls waited {} seconds on average. Look at your panel.",
     missedHands: "All hands missed: {}. Drop what you hold and type the word.",
     worstKey: "The key you missed most was {}. Look for it early next time.",
-    clean: "Not one letter lost. Try a faster pace next run.",
+    clean: "Not one word lost. Try a faster pace next run.",
   },
   names: [
     { name: "All Hands", reason: "The cry that stops everything, and what the game asks of a crew." },

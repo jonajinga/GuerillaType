@@ -74,11 +74,14 @@
     </div>
     <div class="col-input">
       <input id="input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done">
+      <button type="button" class="btn" id="say" aria-haspopup="dialog" aria-expanded="false" hidden></button>
     </div>
     <div class="col-panel" id="mine-panel"></div>
     <div class="col-second" id="second" hidden></div>
     <div class="phrases" id="phrases" hidden></div>
   </div>
+  <p id="toast" aria-hidden="true" hidden></p>
+  <div class="over sheet" id="sheet" role="dialog" aria-label="Say" hidden><div class="card" id="sheet-card"><button type="button" class="btn" id="sheet-close"></button></div></div>
   <div class="over" id="count" aria-hidden="true" hidden></div>
   <div class="over" id="rest" hidden><div class="card"><p class="kicker" id="rest-made"></p><h2 id="rest-name"></h2><p id="rest-line"></p></div></div>
   <div class="over" id="paused" role="dialog" aria-modal="true" aria-labelledby="paused-title" hidden>
@@ -106,6 +109,7 @@
     <button type="button" class="btn big" id="change"></button>
   </div>
   <div class="tip"><h3 id="tip-head"></h3><p id="tip"></p></div>
+  <div class="tip"><h3 id="log-head"></h3><p id="log-new"></p></div>
   <h3 id="crew-head"></h3>
   <table class="crew-table"><tbody id="end-crew"></tbody></table>
   <p class="muted" id="end-note"></p>

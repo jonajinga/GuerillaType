@@ -20,59 +20,55 @@ export const TEMPERS = Object.freeze({
 /* An attentive person, for the simulator. */
 export const person = (wpm, slipOneIn = 30) => ({ wpm, slip: 1 / slipOneIn, wake: 0.6, reads: 0.9, infers: true });
 
-/* Whether a word can be made out in what has been said: all of it there
-   as a word of its own, with at least half its letters not lost. A lost
-   letter may stand for a space. */
-const edge = (ch) => ch === undefined || ch === " " || ch === "\u00b7";
-function readable(said, word) {
-  for (let i = 0; i + word.length <= said.length; i++) {
-    if (!edge(said[i - 1]) || !edge(said[i + word.length])) continue;
-    let real = 0, j = 0;
-    for (; j < word.length; j++) {
-      if (said[i + j] === word[j]) real++;
-      else if (said[i + j] !== "\u00b7") break;
-    }
-    if (j === word.length && real * 2 >= word.length) return true;
-  }
-  return false;
-}
-/* A seat's own order, when it is for its own panel: it can read the
-   whole sentence, and its call shows on no line of its own. In open
-   calling the control can be worked at once; in direct calling only
-   after the call, so it is asked for only then. */
-export function own(view) {
-  if (!view.order) return null;
-  for (const c of view.panel) {
-    const setting = wanted(view.order.text, c, false);
-    if (setting >= 0) return { name: c.name, setting };
-  }
-  return null;
-}
-/* The setting a call wants of a control, or -1 when it cannot be made
-   out. Kept, since the same words are looked at many times a second. */
+/* The settings a call may want of a control, as far as can be made out.
+   A word the wind took shows as three dots: one half of a name is enough
+   to try, and with near names about, it may be the wrong one. Kept, since
+   the same words are looked at many times a second. */
+const GONE = "\u00b7\u00b7\u00b7";
 const made = new Map();
-function wanted(said, c, infers) {
-  const key = `${said}|${c.name}|${c.at}|${c.settings.length}|${infers}`;
-  let setting = made.get(key);
-  if (setting === undefined) {
-    const low = said.toLowerCase();
-    setting = -1;
-    if (c.name.split(" ").every((w) => readable(low, w))) {
-      setting = c.settings.findIndex((w, i) => i !== c.at && readable(low, w));
-      if (setting < 0 && infers && c.settings.length === 2) setting = 1 - c.at;
+function wanted(said, c, infers, done) {
+  const key = `${said}|${c.name}|${c.at}|${c.settings.join()}|${infers}|${done}`;
+  let found = made.get(key);
+  if (found === undefined) {
+    const words = said.toLowerCase().split(" "), [a, b] = c.name.split(" ");
+    let sure = 0;
+    for (let i = 0; i + 1 < words.length; i++) {
+      if (words[i] === a && words[i + 1] === b) sure = 2;
+      else if ((words[i] === a && words[i + 1] === GONE) || (words[i] === GONE && words[i + 1] === b)) sure = Math.max(sure, 1);
     }
+    let setting = -1;
+    if (sure) {
+      setting = c.settings.findIndex((w) => words.includes(w));
+      /* With two settings there is only one to move to. */
+      if (setting < 0 && c.settings.length === 2 && (infers || (done && words.includes(GONE)))) setting = 1 - c.at;
+    }
+    found = setting >= 0 && setting !== c.at ? { setting, sure } : null;
     if (made.size > 20000) made.clear();
-    made.set(key, setting);
+    made.set(key, found);
   }
-  return setting;
+  return found;
 }
 /* The calls on the line that can be read as being for this panel. */
 export function read(view, infers = false) {
   const out = [];
   for (const call of view.line) {
     for (const c of view.panel) {
-      const setting = wanted(call.said, c, infers);
-      if (setting >= 0) out.push({ id: call.id, name: c.name, setting, left: call.left });
+      const f = wanted(call.said, c, infers, call.done);
+      if (f) out.push({ id: call.id, name: c.name, setting: f.setting, sure: f.sure, left: call.left });
+    }
+  }
+  return out;
+}
+/* A seat's own orders, in hand or waiting, that are for its own panel: it
+   can read the whole sentence, and they show on no line of its own. In
+   direct calling only a finished call can be served. */
+export function own(view, calling = "open") {
+  const mine = calling === "open" && view.order ? view.waiting.concat({ id: view.order.text, ...view.order }) : view.waiting;
+  const out = [];
+  for (const o of mine) {
+    for (const c of view.panel) {
+      const f = wanted(o.text, c, false, true);
+      if (f && f.sure === 2) out.push({ id: o.id, name: c.name, setting: f.setting, left: o.left });
     }
   }
   return out;
@@ -83,7 +79,7 @@ export function mate(temper, { rand = Math.random, calling = "open" } = {}) {
   const gap = () => keyTime * (0.75 + rand() * 0.5);
   const WRONG = "0";
   let t = 0, now = 0, looked = 0, goal = null;
-  const seen = new Map(), spotted = new Set();
+  const seen = new Map(), spotted = new Set(), tried = new Set();
 
   /* A thing is noticed `wake` seconds after it first shows. */
   function awake(what) {
@@ -96,20 +92,23 @@ export function mate(temper, { rand = Math.random, calling = "open" } = {}) {
       if (!spotted.has(r.id) && rand() < 1 - (1 - temper.reads) ** dt) spotted.add(r.id);
     }
   }
+  /* The most pressing thing first: a rung control, an order of its own for
+     its own panel, a call read off the line, or the order in hand. */
   function choose(view) {
-    const mine = own(view);
-    if (mine && (view.order.called || calling === "open")) {
-      return awake(`own ${view.order.text}`) ? { kind: "control", ...mine } : null;
-    }
-    if (view.order && !view.order.called) {
-      return awake(`order ${view.order.text}`) ? { kind: "order" } : null;
-    }
+    const lines = read(view, temper.infers), list = [];
     for (const c of view.panel) {
-      if (c.rung >= 0 && c.rung !== c.at && awake(`rung ${c.name} ${c.rung}`)) return { kind: "control", name: c.name, setting: c.rung };
+      if (c.rung < 0 || c.rung === c.at) continue;
+      const l = lines.find((r) => r.name === c.name && r.setting === c.rung);
+      list.push({ kind: "control", name: c.name, setting: c.rung, left: l ? l.left : 20, what: `rung ${c.name} ${c.rung}` });
     }
-    const found = read(view, temper.infers).filter((r) => spotted.has(r.id)).sort((a, b) => a.left - b.left)[0];
-    if (found && awake(`read ${found.id}`)) return { kind: "control", name: found.name, setting: found.setting };
-    return null;
+    for (const o of own(view, calling)) list.push({ kind: "control", ...o, what: `own ${o.id} ${o.name}` });
+    for (const r of lines) {
+      if (!spotted.has(r.id) || tried.has(`${r.id} ${r.name}`)) continue;
+      /* A half-heard name is tried after anything certain. */
+      list.push({ kind: "control", ...r, left: r.left + (r.sure < 2 ? 8 : 0), what: `read ${r.id} ${r.name}` });
+    }
+    if (view.order) list.push({ kind: "order", left: view.order.left, what: `order ${view.order.text}` });
+    return list.filter((x) => awake(x.what)).sort((a, b) => a.left - b.left)[0] || null;
   }
   function act(game, seat) {
     const view = game.view(seat);
@@ -129,7 +128,7 @@ export function mate(temper, { rand = Math.random, calling = "open" } = {}) {
     }
     let ch;
     if (goal.kind === "order") {
-      if (!view.order || view.order.called) { goal = null; game.letGo(seat); return 0.1; }
+      if (!view.order) { goal = null; game.letGo(seat); return 0.1; }
       ch = view.order.text[view.target ? view.order.typed : 0];
     } else {
       const c = view.panel.find((x) => x.name === goal.name);
@@ -138,6 +137,7 @@ export function mate(temper, { rand = Math.random, calling = "open" } = {}) {
       ch = i < head.length ? head[i] : c.settings[goal.setting][i - head.length];
     }
     const result = game.key(seat, rand() < temper.slip ? WRONG : ch);
+    if (result === "done" && goal.id !== undefined) tried.add(`${goal.id} ${goal.name}`);
     if (result === "bad") return gap() * 1.5;
     /* A breath after a thing is finished, to find the next. */
     return result === "done" ? gap() + 0.3 : gap();

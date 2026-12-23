@@ -63,10 +63,30 @@ export function seatShape(g, i, x, y, r) {
 }
 
 export function createSky(canvas, { setting = "airship", crew = "gorillas", reduced = false } = {}) {
-  const ctx = canvas.getContext("2d");
+  const main = canvas.getContext("2d");
+  let ctx = main;
   let W = 0, H = 0, dpr = 1, L = null, t = 0;
   let G, C1, C2, C3, C4, C5;
-  const images = new Map(), sprites = new Map();
+  const images = new Map(), sprites = new Map(), layers = new Map();
+
+  /* What does not change from frame to frame is drawn once, off screen,
+     and copied: the treetops and the envelope are most of a frame's work.
+     paint() draws with the same helpers, with (0, 0) at (ox, oy). */
+  function layer(key, w, h, ox, oy, paint) {
+    let c = layers.get(key);
+    if (!c) {
+      if (layers.size > 40) layers.clear();
+      c = document.createElement("canvas");
+      c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr);
+      ctx = c.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, ox * dpr, oy * dpr);
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      paint();
+      ctx = main;
+      layers.set(key, c);
+    }
+    return c;
+  }
 
   /* What moves on its own. */
   let shown = null, vel = 0, lurch = 0, gust = 0, fog = 0, camp = 0, flag = 0, scroll = 0, puffTime = 0;
@@ -75,6 +95,7 @@ export function createSky(canvas, { setting = "airship", crew = "gorillas", redu
 
   /* ---------------- colors, size ---------------- */
   function colors() {
+    layers.clear();
     const host = canvas.parentElement || canvas;
     if (host.dataset) host.dataset.setting = setting;
     const css = getComputedStyle(host), or = FALLBACK[setting] || FALLBACK.airship;
@@ -88,6 +109,7 @@ export function createSky(canvas, { setting = "airship", crew = "gorillas", redu
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     sprites.clear();
+    layers.clear();
     L = null;
   }
   function layout(n) {
@@ -194,22 +216,27 @@ export function createSky(canvas, { setting = "airship", crew = "gorillas", redu
   }
   /* The treetops: the danger. Each tree is edged in the ground's color so
      they stand one before another. rise: how far they reach up. */
-  function trees(base, tall, speed, color, seed) {
-    const step = tall * 0.4, loop = 23;
-    const off = (scroll * speed) % (step * loop);
-    const first = Math.floor(off / step) - 2;
-    ctx.lineJoin = "round";
-    for (let row = 0; row < 2; row++) {
-      for (let k = first; k < first + Math.ceil(W / step) + 5; k++) {
-        if ((k & 1) !== row) continue;
-        const i = ((k % loop) + loop) % loop;
-        const x = k * step - off + (hash(seed + i) - 0.5) * step * 0.5;
-        const h = tall * (0.62 + hash(seed + i + 30) * 0.38) * (row ? 0.86 : 1);
-        ctx.beginPath();
-        pine(x, base + 3, h, tall * 0.62);
-        shape(color, L.lw);
+  function trees(base, reach, speed, color, seed) {
+    /* By twos of a pixel, so a sinking ship redraws them only now and then. */
+    const tall = Math.max(2, Math.round(reach / 2) * 2);
+    /* Twice the run of heights, so that the two rows repeat too. */
+    const step = tall * 0.4, loop = 23, run = loop * 2, period = step * run;
+    const off = (scroll * speed) % period;
+    const high = tall + 12, floor = tall + 4;
+    const tile = layer(`trees|${tall}|${color}|${seed}|${L.lw}`, period, high, 0, floor, () => {
+      for (let row = 0; row < 2; row++) {
+        for (let k = -3; k < run + 3; k++) {
+          if ((k & 1) !== row) continue;
+          const i = ((k % loop) + loop) % loop;
+          const x = k * step + (hash(seed + i) - 0.5) * step * 0.5;
+          const h = tall * (0.62 + hash(seed + i + 30) * 0.38) * (row ? 0.86 : 1);
+          ctx.beginPath();
+          pine(x, 3, h, tall * 0.62);
+          shape(color, L.lw);
+        }
       }
-    }
+    });
+    for (let x = -off; x < W; x += period) ctx.drawImage(tile, x, base - floor, tile.width / dpr, tile.height / dpr);
     ctx.fillStyle = color; ctx.fillRect(0, base - tall * 0.14, W, tall * 0.14 + 8);
   }
 
@@ -415,6 +442,12 @@ export function createSky(canvas, { setting = "airship", crew = "gorillas", redu
     }
   }
   function balloon(a, b, damage) {
+    const w = a * 2.5, h = b * 3.2;
+    const cloth = layer(`balloon|${a}|${b}|${L.lw}|${L.strip}`, w, h, w / 2, h / 2, () => envelopeCloth(a, b));
+    ctx.drawImage(cloth, -w / 2, -h / 2, cloth.width / dpr, cloth.height / dpr);
+    for (let i = 0; i < HOLES.length; i++) patch(i, a, b, i < damage - 1 ? "gone" : i === damage - 1 ? "loose" : "sound");
+  }
+  function envelopeCloth(a, b) {
     ctx.lineJoin = "round";
     /* Tail fins, behind. */
     for (const s of [-1, 1]) {
@@ -477,7 +510,6 @@ export function createSky(canvas, { setting = "airship", crew = "gorillas", redu
     ctx.strokeStyle = G; ctx.lineWidth = b * 0.17 + L.lw * 1.4; ctx.stroke();
     ctx.strokeStyle = C4; ctx.lineWidth = b * 0.17; ctx.stroke();
     ctx.restore();
-    for (let i = 0; i < HOLES.length; i++) patch(i, a, b, i < damage - 1 ? "gone" : i === damage - 1 ? "loose" : "sound");
   }
   /* The ship, with (0, 0) at the middle of the envelope. */
   function airship(view, damage, over) {
@@ -620,10 +652,15 @@ export function createSky(canvas, { setting = "airship", crew = "gorillas", redu
     ctx.restore();
     /* The water in front climbs over the deck as the height falls. */
     const water = lerp(top + p * 1.2, deck + p * (strip ? 0.8 : 1.12), clamp(shown / 100, 0, 1));
-    const wave = (x, k) => (reduced ? Math.sin(x / (p * 0.9) + k) : Math.sin(x / (p * 0.9) + k + t * 2.4)) * p * (0.06 + low * 0.04);
-    ctx.beginPath(); ctx.moveTo(0, H + 4);
-    for (let x = 0; x <= W + 8; x += 8) ctx.lineTo(x, water + wave(x, 0));
-    ctx.lineTo(W, H + 4); ctx.closePath(); shape(C5, lw * 1.2);
+    const amp = Math.round(p * (0.06 + low * 0.04) * 2) / 2, long = p * 0.9, length = long * Math.PI * 2;
+    const high = Math.ceil(H - deck + p * 2), span = W + length + 16;
+    const tile = layer(`water|${amp}|${L.lw}|${span}`, span, high, 0, amp + lw * 2, () => {
+      ctx.beginPath(); ctx.moveTo(-8, high);
+      for (let x = -8; x <= span + 8; x += 8) ctx.lineTo(x, Math.sin(x / long) * amp);
+      ctx.lineTo(span + 8, high); ctx.closePath(); shape(C5, lw * 1.2);
+    });
+    const slide = reduced ? 0 : (t * 2.4 * long) % length;
+    ctx.drawImage(tile, -slide, water - amp - lw * 2, tile.width / dpr, tile.height / dpr);
     ctx.strokeStyle = C1; ctx.lineWidth = lw; ctx.lineCap = "round";
     ctx.beginPath();
     for (let i = 0; i < (strip ? 8 : 20); i++) {
@@ -873,7 +910,8 @@ export function createSky(canvas, { setting = "airship", crew = "gorillas", redu
       }
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(reduced ? 0 : -lurch * 0.07 * Math.cos(lurch * 9) + (over === "lost" ? 0.035 : 0) - clamp(vel * 0.0012, -0.03, 0.03));
+      const tilt = reduced ? 0 : -lurch * 0.07 * Math.cos(lurch * 9) + (over === "lost" ? 0.035 : 0) - clamp(vel * 0.0012, -0.03, 0.03);
+      if (Math.abs(tilt) > 0.004) ctx.rotate(tilt);
       const at = airship(v, damage, over);
       ctx.restore();
       swapY = y + at.gy + L.pitch * 0.6; swapX = x;
