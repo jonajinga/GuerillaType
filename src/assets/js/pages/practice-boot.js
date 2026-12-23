@@ -7785,6 +7785,7 @@ function renderResults(r) {
      the card is the one place its numbers are ever seen. */
   let detail = null;
   const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode, plainLetters: engine ? engine.plainLetters : undefined };
+  runInput.replay = replayTie();
   if (!r.failed && !r._notSaved) {
     const speeds = recentRunsOfTest(r, meta).map((s) => runWpm(s));
     if (speeds.length >= USUAL_MIN) runInput.usual = middleOf(speeds);
@@ -7908,6 +7909,7 @@ function renderResults(r) {
         prefs: prefsFromMask(prefsMask(runPrefs)),
         model: { mode: r.mode, dur: (r.mode === "time" || r.mode === "tape") ? r.duration : Math.round(secs), lang: r.lang },
         own: true,
+        onMove: (ms) => { if (runInput.replay.follow) runInput.replay.follow(ms); },
       });
     } catch (e) { console.warn("[results] replay", e); resultsReplay = null; replayRow.hidden = true; syncSections(); }
   };
@@ -8587,6 +8589,23 @@ function drawRecord(r, meta) {
       }));
     } catch (e) { console.warn("[results] record", e); const row = document.getElementById("results-record-row"); if (row) row.hidden = true; }
   });
+}
+/* The chart and the replay below it follow each other (stats/run-detail.js,
+   `replay`). A place read on the chart moves the replay there, when its section
+   is open. While it plays, only a press or a key does, so that a mouse passing
+   over the chart leaves it alone. The replay types the run again from its start
+   to reach a moment, so a place is asked for no oftener than it takes. */
+function replayTie() {
+  let to = 0, timer = 0, cost = 0;
+  return {
+    follow: null,
+    ask(ms, pressed) {
+      const sec = document.getElementById("results-sec-replay");
+      if (!resultsReplay || !sec || !sec.open || (resultsReplay.playing && !pressed)) return;
+      to = ms;
+      if (!timer) timer = setTimeout(() => { timer = 0; if (!resultsReplay) return; const t0 = performance.now(); resultsReplay.seekTime(to); cost = performance.now() - t0; }, Math.min(500, 16 + cost * 4));
+    },
+  };
 }
 /* The runs the chart can stand beside this one (stats/run-detail.js, `others`):
    the best of the same test, unless this is it, and the one typed before.

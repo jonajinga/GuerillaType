@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (results-follow): the chart and the replay follow each other (2026-12-23)
+
+- `chart.js` tells its caller each place a person reads (`onPlace`) and can be moved from outside (`follow`), which it ignores while a person reads it. `share/replay.js` gains `seekTime(ms)` and `onMove`. `stats/run-detail.js` turns a place into a moment and back, by the second or by the word; a word now carries the moment it began (`at`, engine/metrics.js).
+- While the replay plays, a mouse passing over the chart leaves it alone; a press or an arrow key moves it. Nothing is spoken as the line moves, and a replay whose section is closed is not moved.
+- results-details gains L.
+
 ## Release TBA (results-tables): tables in Words and What to train (2026-12-23)
 
 - `stats/run-tables.js`, new, puts the shared table under Every word (it was Each word) and Keys to work on. It is asked for when a section that has one opens.

@@ -46,6 +46,10 @@
         and a table of every key; its figures are the average key and the
         slowest. Each choice is kept, nothing of them is asked for before the
         section opens, and nothing is cut at 320 or 390 px.
+     L. The chart and the replay follow each other: a place read on the chart, by
+        a press or a key, by the second or the word, is where the replay
+        stands; as it plays the chart's line goes along; a mouse passing over
+        does not move one that plays; and nothing of the line is spoken.
      J. Each heading has one icon, 20 px, 12 px before its name, and the names
         start at one edge.
 
@@ -390,6 +394,42 @@ await Promise.all([
     const rows = await p.waitForSelector("#history-root [data-history-count]", { state: "attached", timeout: 15000 }).then(() => p.evaluate(() => ({ tag: document.querySelector('#history-root [data-filter="tag"]').value, count: document.querySelector("#history-root [data-history-count]").textContent })), () => null);
     chk(!!rows && !!rows.tag && /^2 of \d+ runs$/.test(rows.count), "H. and Stats opens on those runs alone", JSON.stringify([to, rows]));
     chk(p.errs.length === 0, "1440: no page errors", p.errs.join("; "));
+    await p.context().close();
+  })(),
+  (async () => {
+    /* L. */
+    const p = await open();
+    await go(p);
+    await type(p, { delay: 60 });
+    await p.evaluate(() => { document.getElementById("tt-results-details").open = true; for (const id of ["chart", "replay"]) document.getElementById(`results-sec-${id}`).open = true; });
+    await p.waitForSelector("#tt-results-replay [data-replay-surface] .tt-char", { state: "attached", timeout: 15000 });
+    await p.waitForSelector("#results-speed .run-chart__wpm", { state: "attached", timeout: 15000 });
+    const tied = () => p.evaluate(() => { const s = document.getElementById("tt-results-replay").__ttPlayer, c = document.querySelector("#results-speed .run-detail__chart"), l = document.querySelector("#results-speed .run-chart__cursor"), o = document.querySelector("#results-speed .run-detail__readout"); return { clock: s.state().clockMs, next: s.times[s.idx] ?? Infinity, playing: s.playing, cursor: s.engine ? s.engine.cursor : -1, out: o.textContent, line: !!l && !l.hasAttribute("hidden"), hush: o.getAttribute("aria-hidden"), live: !!o.closest("[aria-live]"), text: s.text }; });
+    await p.focus("#results-speed .run-detail__chart"); await p.keyboard.press("Home"); await p.keyboard.press("ArrowRight");
+    await p.waitForTimeout(150);
+    const second = await tied();
+    chk(second.out.startsWith("2s: ") && second.clock <= 2000 && second.next > 2000 && !second.playing, "L. the second read on the chart is where the replay stands", JSON.stringify({ ...second, text: 0 }));
+    await p.click('#results-speed [data-view="words"]');
+    await p.focus("#results-speed .run-detail__chart"); await p.keyboard.press("Home"); for (const k of [1, 2, 3]) await p.keyboard.press("ArrowRight");
+    await p.waitForTimeout(150);
+    const four = await tied(), starts = four.text.split(" ").slice(0, 3).join(" ").length + 1;
+    chk(four.out.startsWith("Word 4, ") && four.cursor === starts, "L. and so is the word, at its first letter", JSON.stringify({ ...four, starts, text: 0 }));
+    await p.click('#results-speed [data-view="seconds"]');
+    await p.evaluate(() => document.activeElement.blur());
+    await p.mouse.move(2, 2);
+    await p.evaluate(() => document.getElementById("tt-results-replay").__ttPlayer.seek(0));
+    const rest = await tied();
+    await p.evaluate(() => document.getElementById("tt-results-replay").__ttPlayer.play(1));
+    await p.waitForFunction(() => document.getElementById("tt-results-replay").__ttPlayer.state().clockMs > 2100, null, { timeout: 15000 }).catch(() => {});
+    const runs = await tied();
+    const plot = await p.locator("#results-speed .run-detail__chart").boundingBox();
+    await p.mouse.move(plot.x + plot.width - 30, plot.y + 60); await p.waitForTimeout(150);
+    const passed = await tied();
+    await p.mouse.move(2, 2);
+    await p.evaluate(() => document.getElementById("tt-results-replay").__ttPlayer.pause());
+    chk(!rest.line && runs.playing && runs.line && runs.out.startsWith(`${Math.ceil(runs.clock / 1000)}s: `) && runs.hush === "true" && !runs.live, "L. as it plays, the chart's line and reading go with it, and none of it is spoken", JSON.stringify([rest.line, { ...runs, text: 0 }]));
+    chk(passed.playing && passed.clock - runs.clock < 1500, "L. a mouse passing over the chart leaves a replay that plays where it is", JSON.stringify([runs.clock, passed.clock]));
+    chk(p.errs.length === 0, "chart and replay: no page errors", p.errs.join("; "));
     await p.context().close();
   })(),
 ]);
