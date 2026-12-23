@@ -3995,19 +3995,18 @@
     "file": "game-catch-computer-dark.webp",
     "width": 1568,
     "height": 864,
-    "bytes": 21966,
-    "sha": "e9d4f6af749b81c85cdbc48125566723265e08e596c2674f6e5bedbafe4000da",
+    "bytes": 21422,
+    "sha": "d3f43d064732a26e4c541543b36c735b87eaade521d8f67115f4e5366cb75598",
     "fp": {
       "off": {
-        "hash": "48525d3df5ae2ee48955b806f4ed9f952be07a4b6f29e39623a2a19b63778c98",
-        "n": 50,
+        "hash": "5c7283ca0533f09704695b3b128293b130fb4bf7d830d7902a3a02c3b069446a",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
@@ -4017,15 +4016,14 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "48525d3df5ae2ee48955b806f4ed9f952be07a4b6f29e39623a2a19b63778c98",
-        "n": 50,
+        "hash": "5c7283ca0533f09704695b3b128293b130fb4bf7d830d7902a3a02c3b069446a",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
@@ -4040,19 +4038,18 @@
     "file": "game-catch-computer-light.webp",
     "width": 1568,
     "height": 864,
-    "bytes": 22730,
-    "sha": "6e611aa3f5ae3da2dd03804acd8419723293e01386e2ad9d85a29e9aed4ee7da",
+    "bytes": 22150,
+    "sha": "2f99fbf41e08db115cd2d7d205edb5bfa14ec7b6d703e13310742225752f4296",
     "fp": {
       "off": {
-        "hash": "1786c6ba4e636b7437c6d73b102c5a5a3fc3145749fbf7ec84aa6df561452cef",
-        "n": 50,
+        "hash": "29703a48ef4520f2fda70a0b889f98bab5d2b61670f4360c94b25ff27ba90de5",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
@@ -4062,15 +4059,14 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "1786c6ba4e636b7437c6d73b102c5a5a3fc3145749fbf7ec84aa6df561452cef",
-        "n": 50,
+        "hash": "29703a48ef4520f2fda70a0b889f98bab5d2b61670f4360c94b25ff27ba90de5",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
@@ -4085,19 +4081,18 @@
     "file": "game-catch-phone-dark.webp",
     "width": 748,
     "height": 972,
-    "bytes": 20354,
-    "sha": "4efce25fde81161a803d78f8abd079d53468d571851a78f61bbe83c9f801b8a0",
+    "bytes": 19724,
+    "sha": "d11e41886a0b21595dad5e5ff8506a8fe4267d0c53069bb0c07b5f9bf3b3f96b",
     "fp": {
       "off": {
-        "hash": "579df7f078134aedb336dfe042f33e83f4b2b7cfef079c798040f4d1cbaef59d",
-        "n": 50,
+        "hash": "e63b15c839caa1b081562800d85c0db3b0ab746665d6e4d405aec46ac7adeafe",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
@@ -4107,15 +4102,14 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "579df7f078134aedb336dfe042f33e83f4b2b7cfef079c798040f4d1cbaef59d",
-        "n": 50,
+        "hash": "e63b15c839caa1b081562800d85c0db3b0ab746665d6e4d405aec46ac7adeafe",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
@@ -4130,19 +4124,18 @@
     "file": "game-catch-phone-light.webp",
     "width": 748,
     "height": 972,
-    "bytes": 21140,
-    "sha": "a5c0a702c0f7d88200487c8d7b48a082ee1d6aea15ef2d126237ebe907c58281",
+    "bytes": 20468,
+    "sha": "fcbd8b8f0faea14a0aefc9051e653a178aff577da1ad772f18c684ccccbdbebb",
     "fp": {
       "off": {
-        "hash": "a2d8e59f93c473fe3231b119ef50716d5ec5f5a71131427360377ff840180c43",
-        "n": 50,
+        "hash": "836a778ebab178b561ed041d544f69e4b1eb0f11ed8dfa19d1aac2023a6f7e27",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
@@ -4152,15 +4145,14 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "a2d8e59f93c473fe3231b119ef50716d5ec5f5a71131427360377ff840180c43",
-        "n": 50,
+        "hash": "836a778ebab178b561ed041d544f69e4b1eb0f11ed8dfa19d1aac2023a6f7e27",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
@@ -4985,125 +4977,141 @@
   },
   "game-skyline-computer-dark": {
     "file": "game-skyline-computer-dark.webp",
-    "width": 1536,
-    "height": 480,
-    "bytes": 9808,
-    "sha": "2053ca3b4799a9150194cfe923b2138bb4e067a786d89b90d75e6209435e9b7e",
+    "width": 1568,
+    "height": 600,
+    "bytes": 14100,
+    "sha": "f2dedfb884c25d7fcf200ad39b75d9ff41fa8241a531c5555b4dcf9552c83b19",
     "fp": {
       "off": {
-        "hash": "e37e754bdbcb1eb369780bfa82c5c0ed32104ef8c66a0f33875aa51b0b4e3a3b",
-        "n": 23,
+        "hash": "adaff7c14213fbc7609800b7af1b96e5bf976ac4295b5203f8a05885a830c500",
+        "n": 28,
         "texts": [
           "Classic",
           "Games",
           "Skyline Guard",
           "Sprint",
-          "Start"
-        ]
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "e37e754bdbcb1eb369780bfa82c5c0ed32104ef8c66a0f33875aa51b0b4e3a3b",
-        "n": 23,
+        "hash": "adaff7c14213fbc7609800b7af1b96e5bf976ac4295b5203f8a05885a830c500",
+        "n": 28,
         "texts": [
           "Classic",
           "Games",
           "Skyline Guard",
           "Sprint",
-          "Start"
-        ]
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-skyline-computer-light": {
     "file": "game-skyline-computer-light.webp",
-    "width": 1536,
-    "height": 480,
-    "bytes": 9962,
-    "sha": "56a90930045122cd9080b5a58d9809a2a0475cf0a995b3e7a8a15825ca66c3fb",
+    "width": 1568,
+    "height": 600,
+    "bytes": 14726,
+    "sha": "056233305db3c883a178688533b9807deb8f714064e46b4a64cefe37730e78f0",
     "fp": {
       "off": {
-        "hash": "69307b3620ec25aad994c61d6997f4f46b8ef5b88d84265697204e4863ed0812",
-        "n": 23,
+        "hash": "ee05e43fcc350a06ac864fb9d25ebf9b80bdb4f42f044834091d23d8f3cd78b5",
+        "n": 28,
         "texts": [
           "Classic",
           "Games",
           "Skyline Guard",
           "Sprint",
-          "Start"
-        ]
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "69307b3620ec25aad994c61d6997f4f46b8ef5b88d84265697204e4863ed0812",
-        "n": 23,
+        "hash": "ee05e43fcc350a06ac864fb9d25ebf9b80bdb4f42f044834091d23d8f3cd78b5",
+        "n": 28,
         "texts": [
           "Classic",
           "Games",
           "Skyline Guard",
           "Sprint",
-          "Start"
-        ]
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-skyline-phone-dark": {
     "file": "game-skyline-phone-dark.webp",
-    "width": 716,
-    "height": 480,
-    "bytes": 8362,
-    "sha": "5fcbc59f92e530933e48a70a759dc50cd5a3077af33fe5d9a01219f98934e4ce",
+    "width": 748,
+    "height": 654,
+    "bytes": 12876,
+    "sha": "fe0859f083fdb1b64205e4ca228792315e0562d144237a08cfc2190b95f86442",
     "fp": {
       "off": {
-        "hash": "ad9b22382285443a412605b9ca283df3f3c6ce0a5267c8b6527c1671ed37d5fd",
-        "n": 23,
+        "hash": "d370c0f2a66cd96422d107ba37dbf1d65fb846fe2d3ead3e3ca81bec1e6d4250",
+        "n": 28,
         "texts": [
           "Classic",
           "Games",
           "Skyline Guard",
           "Sprint",
-          "Start"
-        ]
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "ad9b22382285443a412605b9ca283df3f3c6ce0a5267c8b6527c1671ed37d5fd",
-        "n": 23,
+        "hash": "d370c0f2a66cd96422d107ba37dbf1d65fb846fe2d3ead3e3ca81bec1e6d4250",
+        "n": 28,
         "texts": [
           "Classic",
           "Games",
           "Skyline Guard",
           "Sprint",
-          "Start"
-        ]
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-skyline-phone-light": {
     "file": "game-skyline-phone-light.webp",
-    "width": 716,
-    "height": 480,
-    "bytes": 8612,
-    "sha": "af36df6ca9130b4a2e5cf8c98945c220f83a300adb28a1c24e397588b14513e2",
+    "width": 748,
+    "height": 654,
+    "bytes": 13494,
+    "sha": "0f78dcb0a97699ed50c4e9a8138271375487ca5d15bfc54b0b60e02c9cffe5c9",
     "fp": {
       "off": {
-        "hash": "8a6caed23847a1ae3b83e6a8db8c4980cdbc58a87a49ee6337fa846680bb7909",
-        "n": 23,
+        "hash": "13fca15c40b45fa627e015e241bb4a0bab0b248eba5a7c2bd51165346a88b682",
+        "n": 28,
         "texts": [
           "Classic",
           "Games",
           "Skyline Guard",
           "Sprint",
-          "Start"
-        ]
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "8a6caed23847a1ae3b83e6a8db8c4980cdbc58a87a49ee6337fa846680bb7909",
-        "n": 23,
+        "hash": "13fca15c40b45fa627e015e241bb4a0bab0b248eba5a7c2bd51165346a88b682",
+        "n": 28,
         "texts": [
           "Classic",
           "Games",
           "Skyline Guard",
           "Sprint",
-          "Start"
-        ]
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -5431,12 +5439,12 @@
     "file": "games-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 27854,
-    "sha": "a3899917f3c93537f717d85258534a704cc5b7f3dc74ededeace7f2008d11963",
+    "bytes": 30214,
+    "sha": "868dd205f465802723d62fe979b68a6f2598d098415bf30e1710903f53ddf92a",
     "fp": {
       "off": {
-        "hash": "b1879c77a68ec1b98cf6772306cd0de1ae92110ed7398c71464af098bf83aa1a",
-        "n": 60,
+        "hash": "7b96b63d70154d63929f90b471137c9310d2b4a40f3377fbecb3d75f09b5fb31",
+        "n": 65,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5446,15 +5454,16 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "39d514190db82630b199cbfda63f546e77b5f99f00b5e470407f7d52c5538f76",
-        "n": 69,
+        "hash": "79421807e7912dfb8b5741cf3266dadd3d5d7661df47a44b1f56615c1324920d",
+        "n": 74,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5466,29 +5475,30 @@
           "Play a random game",
           "Play together",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 31342,
-    "onSha": "42aa2fd482a00df33ebc01932a6abf7b8744697ac64cc4ed9799b675e140db6d"
+    "onBytes": 33528,
+    "onSha": "5082b5ae6a3633f5d7184ec18c1b14535739b2c1dea3b0ced613a009f0b34e06"
   },
   "games-computer-light": {
     "file": "games-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 28584,
-    "sha": "aa2f28bc88d40bbad20526b1b4ae229aba0f50d57af20988f52b966542830e4f",
+    "bytes": 31040,
+    "sha": "737d688f7ff4cea6bfd2607487f473e408b523fb47b86075beb10afce53585cc",
     "fp": {
       "off": {
-        "hash": "d1c75ef6bfb29a058a8375604b794ef82555aba240097d9a871ef2272f1c7f8d",
-        "n": 60,
+        "hash": "ab74782d0e9ee66c193dd11640df66d96826043b4b457ec11c3f8e6ccbcaa949",
+        "n": 65,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5498,15 +5508,16 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "d9f9f8766a4a029f41fecbb0fa567a55784c2d096b6882f6c03815609e569df7",
-        "n": 69,
+        "hash": "d03ad072fe9c1dd116fb7b5d1895c6a5b041247d58d0187cddcba150333b044b",
+        "n": 74,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5518,29 +5529,30 @@
           "Play a random game",
           "Play together",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 32266,
-    "onSha": "f85d3093ddb72c08b035a28731b6c2cfa62c72ea756c1b75c12bfdab39afbd43"
+    "onBytes": 34512,
+    "onSha": "5501cbf7bfcb4262de11a2a9156e1f5701de6d37f188482c2cb436357e8f4c8d"
   },
   "games-phone-dark": {
     "file": "games-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 24550,
-    "sha": "03b4b07dc96010d23e948ccd393ede11b4672b280c42e8f5716a50439ace1ef6",
+    "bytes": 26416,
+    "sha": "24c0fed38a7371c7d59fa9e86706ba17a02fb4b9959c5fd910ecb0c47f12f23b",
     "fp": {
       "off": {
-        "hash": "66a3f9fa44be2a8f12bcbe5b0bdb038f1b2b6e0e9f8e4645cc5897353c05b541",
-        "n": 57,
+        "hash": "0508c517885d3ad295100924d74355a01a8c8a052777785fa3d77ca213d8d535",
+        "n": 62,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5550,15 +5562,16 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "353b9c31d200800ea1568a1674e43b14efd7cf4d0946311e72304cf9308bc9e6",
-        "n": 66,
+        "hash": "5bfcbfb0d0dc7c1130162420610f53a6e348b14760a724cfd61b234eeb36b150",
+        "n": 71,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5570,29 +5583,30 @@
           "Play a random game",
           "Play together",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 27162,
-    "onSha": "ef587ecbdac0bd53b21df3c7fafb60cf4377d5cc0efc78cc9348c6d4557859f8"
+    "onBytes": 28972,
+    "onSha": "51a1a04c2b9d3342f6818f48f6cb487136cff038f281adff85252991a053bebc"
   },
   "games-phone-light": {
     "file": "games-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 25270,
-    "sha": "f1a6758d8d53fbe0430a15de60016a34e25e497923e9bb6dde8be32d501c7cd6",
+    "bytes": 27144,
+    "sha": "37fdb10788571b00264a0e88f889009d9ecd0b57689395c68c4130cd226c06cc",
     "fp": {
       "off": {
-        "hash": "31c77eb1d4292ca255131aa367d7316ead70e149178a240864ea4a45408a2b3c",
-        "n": 57,
+        "hash": "2930a2a232170ef9effd4b029d38048fe98fffc881a59dea4bf2594a05802ac2",
+        "n": 62,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5602,15 +5616,16 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "18fdb382beba7198dadd3f54390186c4821940017cf52dc4b5c174e6f6becb67",
-        "n": 66,
+        "hash": "58d5b2b8e1c9e6f99ef873863bbb39d047f98c6ac38d8862b1cbbb6ac6c2a564",
+        "n": 71,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5622,18 +5637,19 @@
           "Play a random game",
           "Play together",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 28018,
-    "onSha": "857b996be18210ed1cc823c8a0cc03563d1aefcdf44770d6d6b1f6547ea819dd"
+    "onBytes": 29790,
+    "onSha": "b0a85a285c50e3ca8f5c7bde3e26fb9d872c2e3df465276784e057d7c368a97d"
   },
   "hand-guide-computer-dark": {
     "file": "hand-guide-computer-dark.webp",
@@ -9722,7 +9738,8 @@
           "the",
           "u",
           "w"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
         "hash": "3a28a766b8ca30f74dc7a19f9431fb7c17cacd489cdd7f641f05542a3979f0a1",
@@ -9756,7 +9773,8 @@
           "the",
           "u",
           "w"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       }
     }
   },
@@ -9799,7 +9817,8 @@
           "the",
           "u",
           "w"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
         "hash": "60d5e7269faa5c194a97b9ebd4b91088df330fdf934e1f74f69e497ba10181db",
@@ -9833,7 +9852,8 @@
           "the",
           "u",
           "w"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       }
     }
   },
@@ -9872,7 +9892,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": "drawing:2fe19ade drawing:6c125e41 eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
         "hash": "6b6c132b0454a0cf764e3802b704ce03ee7ef8d66691af582769a760b8fc170a",
@@ -9902,7 +9923,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": "drawing:2fe19ade drawing:6c125e41 eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       }
     }
   },
@@ -9941,7 +9963,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": "drawing:2fe19ade drawing:6c125e41 eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
         "hash": "3c063ce743adf6c39791730a632dfdc71213908412c7d75efbc88cd04eabd279",
@@ -9971,7 +9994,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": "drawing:2fe19ade drawing:6c125e41 eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       }
     }
   },
