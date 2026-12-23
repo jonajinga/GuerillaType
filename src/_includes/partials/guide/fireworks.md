@@ -13,7 +13,9 @@
 
 ### What you do in Fireworks
 
-Type the line under the sky. A word typed with no wrong key launches a rocket on its last letter. The space after it may be typed or skipped. A longer word climbs higher and bursts wider. A word with a wrong key in it is a dud: a pale puff, and no more.
+Type the line under the sky. A word typed with no wrong key launches a rocket on its last letter. A longer word climbs higher and bursts wider.
+
+You press the space between two words yourself, as in a test. A wrong key stands in red, and nothing more types until you press <kbd>Backspace</kbd>, as in a race with other people. A word with a wrong key in it is a dud: a pale puff, and no more. A wrong key in place of a space spoils no word.
 
 ### Hold a volley or set it off
 

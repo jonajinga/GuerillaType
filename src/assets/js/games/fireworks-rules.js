@@ -6,8 +6,14 @@
    seconds at every speed: the acts run by the clock, so a faster typist
    is given more text. It cannot be lost.
 
-   A word typed with no wrong key launches a rocket on its last letter;
-   the space after it may be typed or skipped. Rockets that burst while
+   A word typed with no wrong key launches a rocket on its last letter.
+   The space between two words is the player's to type: the next word
+   does not begin without it, and a letter in its place is a wrong key,
+   though not one in a word, so it makes no dud. A new line begins with
+   its first word, and a space before it costs nothing.
+
+   A wrong key stands where it was typed, as in a race against people,
+   and no key does anything until Backspace takes it out. Rockets that burst while
    the last burst still hangs join it, and the joined bursts are a
    volley. A volley's points are held, not scored, and each rocket in it
    raises what they will be worth. Enter sets the volley off and banks
@@ -161,6 +167,7 @@ export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) 
     clean: 0, total: 0, right: 0, wrong: 0, typed: 0, lost: 0, offs: 0, bestVolley: 0, bestMult: 0, bestOff: 0,
     joins: 0, bursts: 0, finaleAt: 0, finaleWrong: 0, finaleKeys: 0, shells: [], run: 0,
     actDuds: 0, actWords: 0, duds: 0,
+    err: null,                        // the wrong key that stands
   };
   const word = () => s.words[s.wi] || null;
   /* The pace's weight is for rockets that joined in time, so naming a pace
@@ -184,7 +191,7 @@ export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) 
     s.act = n.act;
     s.line = n.text;
     s.words = parse(n.text);
-    s.wi = 0; s.ci = 0; s.run = 0;
+    s.wi = 0; s.ci = 0; s.run = 0; s.err = null;
     const took = n.text.length / keysPerS();
     const until = (n.act + 1) * ACT_S;
     s.next = s.typed + took < until - took * 0.45 ? pick(n.act) : n.act < ACTS - 1 ? pick(n.act + 1) : null;
@@ -230,7 +237,7 @@ export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) 
       on("salute", { n: n2 });
       advanceLine();
     } else { s.wi++; s.ci = 0; }
-    s.gap = s.phase === "acts";
+    s.gap = s.phase === "acts" && !last;
     /* A new sentence takes a moment more to read. */
     if (s.phase === "acts") s.deadline = s.burstAt + P.hang(word().letters) + (last ? 0.5 + 2 * P.key : 0);
   }
@@ -261,7 +268,7 @@ export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) 
     s.line = finaleLine();
     s.next = { text: finaleLine() };
     s.words = parse(s.line);
-    s.wi = 0; s.ci = 0; s.gap = false;
+    s.wi = 0; s.ci = 0; s.gap = false; s.err = null;
     on("finale", {});
     on("line", { text: s.line, next: s.next.text });
   }
@@ -269,20 +276,22 @@ export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) 
     if (!s.finaleWrong && s.finaleKeys >= 10) earn("pinwheel");
     s.phase = "close";
     s.closeAt = s.t + CLOSE_S;
-    s.words = []; s.wi = 0;
+    s.words = []; s.wi = 0; s.err = null;
     on("close", {});
   }
 
+  /* Backspace takes out the wrong key that stands. A right letter is never
+     taken back: its rocket's word is under way. */
+  function backspace() { const had = s.err !== null; s.err = null; return had; }
   /* A key. "ok", "bad", or "ignore" for one that costs nothing. */
   function key(ch) {
-    if (s.phase === "close" || s.phase === "end" || !word()) return "ignore";
+    if (s.phase === "close" || s.phase === "end" || !word() || s.err !== null) return "ignore";
     const inFinale = s.phase !== "acts";
     const same = (a, b) => a.toLowerCase() === b.toLowerCase();
-    const wrong = () => { s.wrong++; if (inFinale) s.finaleWrong++; return "bad"; };
+    const wrong = () => { s.wrong++; s.err = ch; if (inFinale) s.finaleWrong++; return "bad"; };
     if (s.gap) {
       if (ch === " ") { s.gap = false; s.right++; return "ok"; }
-      if (!same(ch, word().text[0])) return wrong();
-      s.gap = false;
+      return wrong();
     }
     const w = word();
     if (ch === " " && s.ci === 0) return "ignore";
@@ -303,7 +312,7 @@ export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) 
       s.chain = w.bad ? 0 : Math.min(FUSES, s.chain + 1);
       w.done = true; s.gap = true; s.ci = 0;
       if (++s.wi >= s.words.length) {
-        s.line = s.next.text; s.words = parse(s.line); s.wi = 0;
+        s.line = s.next.text; s.words = parse(s.line); s.wi = 0; s.gap = false;
         s.next = { text: finaleLine() };
         on("line", { text: s.line, next: s.next.text });
       }
@@ -326,7 +335,7 @@ export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) 
   }
   s.next = pick(0);
   return {
-    state: s, key, advance, setOff,
+    state: s, key, backspace, advance, setOff,
     /* The show's own speed: right keys over the time there was a line to
        type, five keys to a word. A finished show at the pace or faster
        counts as one won at it, and the next pace is offered. */
