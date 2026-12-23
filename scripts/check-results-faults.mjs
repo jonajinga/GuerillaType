@@ -10,10 +10,10 @@
         Enter again takes it off, and the card stays.
      C. After mental math there is no run of words to practice, and no
         coaching that offers a words test.
-     D. One name for one figure: Coaching says how far a run was under its
+     D. One name for one figure: What to train says how far a run was under its
         raw speed; what mistakes cost is the replay's figure alone.
      E. One usual speed: the middle of the recent runs, on the card and in
-        Compared with you.
+        Against your record.
      F. The chart's summary, and the replay played to its end, give the
         speed the card shows.
      G. Arabic reads from the right in Words and in the replay's list of
@@ -29,6 +29,7 @@
    Usage: BASE_URL=http://127.0.0.1:PORT npm run results-faults */
 import { readFileSync } from "node:fs";
 import { chromium } from "./lib/gate-browser.mjs";
+import { openChart } from "./lib/test-bar.mjs";
 
 const B = process.env.BASE_URL || "";
 let pass = 0, fail = 0;
@@ -50,7 +51,7 @@ const chk = (ok, label, detail = "") => {
     ["after-a-run-settings", /Words section: how many words had a wrong key/, "Words holds more than a count"],
     ["auto-advance", /strip under the text/, "the strip is above the text"],
     ["sharing-a-run", /On a phone, \*\*Share\*\* opens your phone's own share menu/, "the sheet opens first on a phone"],
-    ["practice-my-mistakes", /\*\*Practice slow words\*\* is in More\./, "Practice slow words is under This run"],
+    ["practice-my-mistakes", /\*\*Practice slow words\*\* is in More\./, "Practice slow words is beside the slowest words"],
   ];
   for (const [page, re, why] of untrue) chk(!re.test(g(page)), `K. ${page}: ${why}, and the guide does not say so`);
 }
@@ -204,7 +205,7 @@ const parts = {
     await card(p);
     await section(p, "coaching");
     const said = await p.evaluate(() => { const li = [...document.querySelectorAll(".coaching__item")].find((x) => /^Mistakes$/.test(x.querySelector(".coaching__name").textContent)); return li ? li.querySelector(".coaching__fig").textContent.trim() : null; });
-    chk(!!said && /under raw$/.test(said) && !/lost|cost/.test(said), "D. Coaching says how far the run was under its raw speed", said);
+    chk(!!said && /under raw$/.test(said) && !/lost|cost/.test(said), "D. What to train says how far the run was under its raw speed", said);
     await section(p, "run");
     await section(p, "replay");
     await p.waitForSelector(".replay__costs-total", { timeout: 15000 }).catch(() => {});
@@ -213,6 +214,7 @@ const parts = {
 
     /* F, on the same run: it was not timed, so its length is its keys'. */
     const speed = await headSpeed(p);
+    await openChart(p);
     const sum = await p.evaluate(() => (document.querySelector('#results-speed [id$="-sum"]') || {}).textContent || "");
     chk(num((/finished at ([^,]+)/.exec(sum) || [])[1]) === num(speed), "F. the chart's summary ends on the speed the card shows", `${speed} / ${sum}`);
     await p.evaluate(() => { const s = document.querySelector("[data-replay-scrub]"); s.value = s.max; s.dispatchEvent(new Event("input", { bubbles: true })); });
@@ -237,7 +239,7 @@ const parts = {
     const at = await p.evaluate(() => ({ head: document.querySelector("#tt-results .results__head").textContent.replace(/\s+/g, " "), row: (document.querySelector("#tt-compare-speed .results__trend-item--usual") || {}).textContent || "", acc: (document.querySelector("#tt-compare-accuracy") || {}).textContent || "", all: document.getElementById("results-sec-compared").textContent }));
     const usual = num((/your usual, ([\d.,]+)/.exec(at.head) || [])[1]);
     const row = num((/Usual ([\d.,]+)/.exec(at.row) || [])[1]);
-    chk(Number.isFinite(usual) && usual === row, "E. the card and Compared with you name the same usual speed", JSON.stringify(at));
+    chk(Number.isFinite(usual) && usual === row, "E. the card and Against your record name the same usual speed", JSON.stringify(at));
     const middle = await p.evaluate(async () => {
       const s = (await import("/assets/js/profiles.js")).getActive().sessions.slice(1, 5).map((x) => x.wpm).sort((a, b) => a - b);
       return (s[1] + s[2]) / 2;

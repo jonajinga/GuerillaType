@@ -21,6 +21,6 @@ These stop when your device asks for less motion:
 | The on-screen keyboard | The shake of a mistake and the pulse of the next key; the same as [Keep the keyboard still](/settings/keyboard/#pref-keyboardStill). |
 | The hand guide | The finger no longer moves toward the key; it is lit where it rests. |
 | Keyboard lights | No light moves. |
-| Fireworks on a new best | None, even with [Fireworks on a new best](/settings/after-a-run/#pref-bestFireworks) on. |
+| Fireworks on a new best | The show. One still shell stands behind the number instead, with no sound. |
 
 In the games the play itself still moves, since that is the game, but the flashes, fades and fireworks stop.

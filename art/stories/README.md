@@ -7,7 +7,7 @@ A module gives two things.
 ## `story`
 
 ```js
-{ id, title, after, ages, about,          // about: one line for lists
+{ id, title, after, ages, about,          // about: one line for lists; from: { work, year } in place of after, for a rhyme from a book
   grain: "word" | "line" | "verse",       // how often it answers; the beats say when
   start: { set, look },                   // before the first key
   pages: [ { lines: ["..."],              // a page is a few lines, or a verse
@@ -20,8 +20,9 @@ A module gives two things.
 - A **beat** waits for the word at `at`, counted from nought in its page, to be typed right. Its `set` then goes on the drawing's root as data attributes.
 - `say` tells what just happened, in a sentence. Each line needs at least one, or each verse where the grain is the verse. `look` tells the whole picture as it then stands. The first state and the last need one.
 - `after` names whose story it is, and is empty for one written for the site.
+- `poem: true` says that the words are a poem's own. The page then says "By" and not "After". A poem's words stay as they were written, in a story offered to children too (the owner, December 23, 2026), so the word filter reads only the title's line for lists, `say`, and `look`, which are ours.
 - A story with a `lesson`, an id of `src/_data/lessons.js`, uses no key that the course has not taught by the end of that lesson, and it stands on the lessons page after it. `npm run story-keys` holds it to both.
-- A line may hold curly quotes; a person types the straight ones.
+- A line may hold curly quotes; a person types the straight ones. A poem may hold its long dash, typed with the hyphen.
 - A sound's parts are the two voices of `src/assets/js/games/sounds.js`. `step` raises it by half steps.
 
 The picture after any number of words is `stateAt(story, words)` (`src/assets/js/story/shape.js`), and nothing else decides it. So Backspace, a story taken up again, and a printed page all ask the same function.
@@ -41,3 +42,8 @@ The picture after any number of words is `stateAt(story, words)` (`src/assets/js
 ## The stories
 
 - `crow.mjs`: The Crow and the Pitcher, after Aesop, in our own words. Eight pebbles, each its own, so that a child can count them.
+- `salad.mjs`: A Sad Salad, written for the site in the keys of the home row. The same three people and the cat from the first line to the last.
+- `apart.mjs`: gives each line of a poem a page of its own, so that a phone with its keyboard up has room for the picture.
+- `owl.mjs`: The Owl and the Pussy-Cat, Edward Lear's poem as his book of 1871 prints it. We call her the Cat. Night is laid over the sky, the sea, and the land, and never over the four who act.
+- `ozymandias.mjs`: "Ozymandias", Shelley's sonnet as `src/data/poetry.json` has it. The ruin is stone and stays; what is long gone is drawn in gold, and goes again.
+- `ship.mjs`: I Saw a Ship A-Sailing, the first picture book (`plans/families.md`, F4). Four verses, four parts. The list `MICE` holds four-and-twenty, so a child who counts them finds the number the rhyme gives. The owner approved the drawings on December 23, 2026.

@@ -20,9 +20,13 @@
                    below, and NOW); all is shown when it is missing.
                    Not part of a layout: a preset or Custom shows the
                    same sections.
-     cardChart     the custom layout's chart: { speed, raw, errors }
-                   switches for its three lines, smooth ("off", "light"
-                   or "strong") and height ("short", "medium", "tall").
+     cardChart     the custom layout's chart: smooth ("off", "light" or
+                   "strong") and height ("short", "medium", "tall"). Its
+                   speed, raw and errors are the lines as they were kept
+                   until December 23, 2026.
+     charts        which of the chart's lines show, and what else was
+                   chosen on it (util/chart-choices.js). Not part of a
+                   layout: turning a line off does not make it Custom.
    A preset is a fixed layout, written out below. Choosing one leaves the
    custom layout as it was, so Custom brings it back. Any change made in
    the editor starts from the layout in use and makes it the custom one,
@@ -32,6 +36,7 @@
 
 import { getActive, updateActive } from "../profiles.js";
 import { Analytics } from "../analytics.js";
+import { RUN_LINES, runChoices, putRunChoices } from "./chart-choices.js";
 
 /* The parts, in the order of the owner's list. Five are numbers: each
    is shown in the top row when it is one of the top row's measures, and
@@ -54,7 +59,7 @@ export const MEASURES = ["speed", "cpm", "accuracy", "raw", "consistency", "erro
 export const HEAD_SLOTS = 4;
 export const PRESETS = ["minimal", "standard", "everything"];
 export const PRESET_NAMES = { minimal: "Minimal", standard: "Standard", everything: "Everything", custom: "Custom" };
-export const CHART_LINES = ["speed", "raw", "errors"];
+export const CHART_LINES = RUN_LINES;
 /* Smoothing is the width, in seconds, of the average the raw line is
    drawn with (engine/metrics.js, analyseRun's `smooth`). Light is the
    three seconds the chart always had. */
@@ -69,7 +74,7 @@ const parts = (order, off) => order.map((id) => ({ id, on: !off.includes(id) }))
    speed and time), the chart, the actions, and Details
    (Details). Release 201 (the owner's approval of 28 November 2026):
    time takes mistakes' place under the speed, and Mistakes is the first
-   row of Details. The time typed today is a row of Compared with you;
+   row of Details. The time typed today is a row of Against your record;
    consistency stays in Details, and XP is in its Earned section. */
 const STANDARD_ORDER = ["speed", "pb", "accuracy", "raw", "time", "earned", "actions", "consistency", "details"];
 const LAYOUTS = {
@@ -80,7 +85,7 @@ const LAYOUTS = {
   },
   minimal: {
     /* Minimal has nothing of what the run earned, and Details closed: with
-       it gone the replay, the tags, and Coaching had no way in. */
+       it gone the replay, the tags, and What to train had no way in. */
     parts: parts(STANDARD_ORDER, ["time", "raw", "consistency", "earned"]),
     head: ["speed", "accuracy", "", ""],
     chart: { ...DEFAULT_CHART },
@@ -142,8 +147,12 @@ export const presetOf = (prefs) => {
 export function cardLayout(prefs) {
   const p = prefs || {};
   const preset = presetOf(p);
-  if (preset !== "custom") return { preset, ...presetLayout(preset) };
-  return { preset, parts: readParts(p.cardParts), head: readHead(p.cardHead, LAYOUTS.standard.head), chart: readChart(p.cardChart) };
+  const layout = preset !== "custom" ? presetLayout(preset)
+    : { parts: readParts(p.cardParts), head: readHead(p.cardHead, LAYOUTS.standard.head), chart: readChart(p.cardChart) };
+  /* The lines are the chart's own, whatever the layout. */
+  const { off } = runChoices(p);
+  for (const k of CHART_LINES) layout.chart[k] = !off.includes(k);
+  return { preset, ...layout };
 }
 const prefsNow = () => ((getActive() || {}).preferences) || {};
 export const partOn = (layout, id) => !!(layout.parts.find((p) => p.id === id) || {}).on;
@@ -155,23 +164,27 @@ export const headMeasures = (layout) => layout.head.filter((m) => m && (!NUMBER_
 
 /* The sections of Details (practice-boot.js), in order, each with its
    name; Settings can show or hide each. */
-export const SECTIONS = ["coaching", "compared", "chart", "words", "replay", "earned", "run"];
-export const SECTION_NAMES = { coaching: "Coaching", compared: "Compared with you", chart: "Chart", words: "Words", replay: "Replay", earned: "Earned", run: "This run" };
-/* What each holds that can be hidden. Until December 22, 2026 Keys and
-   Missions were sections with switches of their own, and the replay was
-   in This run. What a person hid then stays hidden: Keys in Coaching,
-   Missions in Earned, and the replay with This run. A section's switch
-   is on while any of it shows, and moves all of it. */
-export const SECTION_PARTS = { coaching: ["coaching", "keys"], compared: ["compared"], chart: ["chart"], words: ["words"], replay: ["replay"], earned: ["earned", "missions"], run: ["run"] };
+export const SECTIONS = ["coaching", "compared", "chart", "words", "replay", "earned", "missions", "run"];
+export const SECTION_NAMES = { coaching: "What to train", compared: "Against your record", chart: "Speed", words: "Words", replay: "Replay", earned: "Earned", missions: "Missions", run: "Run log" };
+/* What each holds that can be hidden. Until December 22, 2026 Keys was a
+   section with a switch of its own, and the replay was in the last one. What
+   a person hid then stays hidden: Keys in What to train, and the replay with
+   Run log. Missions was the last part of Earned for one day, and always had
+   an id of its own here, so whoever hid it, by itself or with Earned, has it
+   hidden still. A section's switch is on while any of it shows, and moves
+   all of it. */
+export const SECTION_PARTS = { coaching: ["coaching", "keys"], compared: ["compared"], chart: ["chart"], words: ["words"], replay: ["replay"], earned: ["earned"], missions: ["missions"], run: ["run"] };
 const HIDEABLE = SECTIONS.flatMap((id) => SECTION_PARTS[id]);
-/* Written with the list since the replay left This run: a list without it
-   is an older one, whose "run" means the replay too. */
+/* Written with the list since the replay left the last section: a list
+   without it is an older one, whose "run" means the replay too. The mark did
+   not change when Missions stood alone again: every id means what it did, and
+   an older copy of the site on another device would misread a new mark. */
 const NOW = "sections:7";
 export function hiddenParts(prefs) {
   const v = prefs && Array.isArray(prefs.cardSections) ? prefs.cardSections : [];
   const out = new Set(HIDEABLE.filter((id) => v.includes(id)));
   if (out.has("run") && !v.includes(NOW)) out.add("replay");
-  /* Coaching had a second switch, under Numbers and charts. */
+  /* Its advice had a second switch, under Numbers and charts. */
   if (prefs && prefs.coachCard === false) out.add("coaching");
   return out;
 }
@@ -179,7 +192,7 @@ export const hiddenSections = (prefs) => {
   const off = hiddenParts(prefs);
   return SECTIONS.filter((id) => SECTION_PARTS[id].every((p) => off.has(p)));
 };
-const CARD_KEYS = ["resultsCard", "cardParts", "cardHead", "cardChart", "cardSections", "coachCard"];
+const CARD_KEYS = ["resultsCard", "cardParts", "cardHead", "cardChart", "cardSections", "coachCard", "charts"];
 const encodeParts = (list) => list.map((p) => (p.on ? p.id : `${p.id}:off`));
 function save(mut) {
   return !!updateActive((p) => {
@@ -214,7 +227,10 @@ export function editCardLayout(mut) {
     pr.resultsCard = "custom";
     pr.cardParts = encodeParts(next.parts);
     pr.cardHead = next.head.slice(0, HEAD_SLOTS);
-    pr.cardChart = { ...next.chart };
+    /* The lines the older layout kept stay as they are once the chart keeps
+       its own; until then, those in use, so nothing changes with this. */
+    const own = !!(pr.charts && pr.charts.run && Array.isArray(pr.charts.run.off));
+    pr.cardChart = own ? { ...pr.cardChart, smooth: next.chart.smooth, height: next.chart.height } : { ...next.chart };
   });
 }
 export const writeCardPart = (id, on) => editCardLayout((l) => {
@@ -236,11 +252,15 @@ export const writeCardHead = (slot, measure) => editCardLayout((l) => {
   l.head[slot] = m;
   if (m && NUMBER_PARTS.has(m)) { const p = l.parts.find((x) => x.id === m); if (p) p.on = true; }
 });
-export const writeCardChart = (key, value) => editCardLayout((l) => {
-  if (CHART_LINES.includes(key)) l.chart[key] = !!value;
-  else if (key === "smooth" && value in SMOOTHING) l.chart.smooth = value;
+/* A line is a choice on the chart and leaves the layout alone; the smoothing
+   and the height are the layout's. */
+export const writeCardChart = (key, value) => (CHART_LINES.includes(key) ? save((pr) => {
+  const { off } = runChoices(pr);
+  putRunChoices(pr, { off: value ? off.filter((k) => k !== key) : [...off, key] });
+}) : editCardLayout((l) => {
+  if (key === "smooth" && value in SMOOTHING) l.chart.smooth = value;
   else if (key === "height" && HEIGHTS.includes(value)) l.chart.height = value;
-});
+}));
 
 /* For the command line in Search: how each of the editor's controls is
    read and saved, by its id, in the shape its writerFor() takes, or
@@ -434,7 +454,7 @@ export function arrangeCard(card, layout, data) {
     want.forEach((el, i) => { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
   }
   /* The chart's height (results-card.css); its lines and smoothing are
-     the chart's own (chartInput). The chart is drawn in the Chart section
+     the chart's own (chartInput). The chart is drawn in the Speed section
      of Details (practice-boot.js), no longer on the card's
      face, so the Chart part below has no node here to place. */
   if (layout.chart.height !== "medium") card.setAttribute("data-chart-height", layout.chart.height); else card.removeAttribute("data-chart-height");
@@ -442,12 +462,9 @@ export function arrangeCard(card, layout, data) {
   card.querySelectorAll("[data-errors-row]").forEach((el) => { el.hidden = inHead.has("errors"); });
   card.dataset.layout = layout.preset;
 }
-/* What the chart is drawn with (stats/run-detail.js, mountRunDetail):
-   its lines and the raw line's smoothing. */
-export const chartInput = (layout) => ({
-  smooth: SMOOTHING[layout.chart.smooth],
-  lines: { speed: !!layout.chart.speed, raw: !!layout.chart.raw, errors: !!layout.chart.errors },
-});
+/* What the chart is drawn with (stats/run-detail.js, mountRunDetail): the
+   raw line's smoothing, and what the person chose on it. */
+export const chartInput = (prefs) => ({ smooth: SMOOTHING[cardLayout(prefs).chart.smooth], choices: runChoices(prefs) });
 /* Whether a block part takes room on this card: a hidden or empty one
    does not, so the personal best can still sit beside the speed. */
 function blockShown(card, id, data) {

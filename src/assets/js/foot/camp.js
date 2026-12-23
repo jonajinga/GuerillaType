@@ -1,7 +1,6 @@
 /* The camp at the foot of the page (plans/footer.md; the owner, December
    23, 2026: "the camp, but i want it world class/best in class/sky is the
-   limit there"). Asked for by the script under the footer
-   (partials/footer/site-footer.njk) when the footer comes within 600 px of
+   limit there"). Asked for by assets/js/main.js when the footer comes within 600 px of
    the window, and never before, so it costs a page nothing at the start.
 
    The light follows this device's clock; the weather and the visitor of
@@ -23,9 +22,9 @@ import { footLog } from "./log.js";
 const foot = document.querySelector(".site-footer"), root = document.documentElement;
 const FED = "gt:foot-fed", STILL = "gt:foot-still", WARM_MINUTES = 10;
 const CUE = [
-  "The fire is laid. Press this log and type it to light the fire.",
-  "The fire is lit. Press this log and type it to feed the fire.",
-  "The fire is high. Press this log and type it, if you like.",
+  "Type this to light the fire.",
+  "Type this to feed the fire.",
+  "The fire is high.",
 ];
 const kept = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const keep = (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* this page only */ } };

@@ -7,7 +7,14 @@
    screen reader. This page joins them, keeps the person's choices (the
    sounds, and Picture, Captions or Words only), and writes down that a
    story was finished: profile.storiesDone, { <id>: { at, wpm, acc } },
-   the best run's speed and accuracy, and nothing else about it. */
+   the best run's speed and accuracy, and nothing else about it. In a
+   child's place it keeps the day alone. A story told by the verse is a
+   picture book, which belongs to the computer and to no profile
+   (story/book.js; pages/story-book.js).
+
+   A unit of a subject is played here too (src/course-unit.njk): its
+   sentences are a story, and pages/unit-boot.js takes over when the last
+   is typed, with the terms and the check. */
 
 import { getActive, updateActive, testConfig, physicalKeyboardOn } from "../profiles.js";
 import { countWords, linesOf, stateAt } from "../story/shape.js";
@@ -24,13 +31,15 @@ import { writePreference } from "../util/pref-write.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { shownAccuracy, showDecimals } from "../util/number-look.js";
 import { icon } from "../util/icons.js";
+import { inChildRoom } from "../room.js";
 
 const $ = (id) => document.getElementById(id);
 const root = $("story"), picture = $("story-picture"), caption = $("story-caption"), input = $("story-input");
 const VIEWS = ["picture", "captions", "words"];
 const prefs = () => (getActive() || {}).preferences || {};
 
-let story = null, scene = null, player = null, tell = null, reader = null, sounds = null, reached = 0;
+let unit = null;                             // a unit of a subject: pages/unit-boot.js
+let story = null, scene = null, player = null, tell = null, reader = null, sounds = null, book = null, reached = 0;
 
 /* ---- the person's choices ---- */
 function paintView() {
@@ -60,7 +69,7 @@ $("story-sound").addEventListener("click", () => {
 });
 
 function describe() {
-  if (!tell) return;
+  if (!tell || $("story-describe").hidden) return;     // hidden in a check, whose answers it would give
   tell.describe();
   root.dataset.described = "";
   if (root.dataset.state === "run") player.focus();
@@ -86,7 +95,7 @@ const place = () => {
   const at = linesOf(story);
   let n = 0, i = 0;
   while (i < at.length - 1 && n + at[i].split(" ").length <= player.done) n += at[i++].split(" ").length;
-  $("story-place").textContent = root.dataset.state === "run" ? `${i + 1} of ${at.length}` : "";
+  $("story-place").textContent = root.dataset.state !== "run" ? "" : book ? book.place(player.done) : `${i + 1} of ${at.length}`;
 };
 
 const beatAt = new Map();
@@ -95,6 +104,7 @@ function onWord(done, before) {
   delete root.dataset.described;
   scene.show(stateAt(story, done).set, { live: forward });
   tell.word(done, before);
+  if (book) book.word(done);
   if (forward) {
     const beat = beatAt.get(done);
     /* A word typed again after Backspace makes its sound once. */
@@ -131,40 +141,53 @@ function engineOptions() {
 }
 
 function start() {
+  if (book && book.finished) { end(); return; }
   go("run");
-  reached = 0;
-  scene.show(stateAt(story, 0).set);
+  play(book ? book.begin() : 0);
+}
+/* The words from `from` on: the whole story, or one person's turn. */
+function play(from) {
+  reached = from;
+  scene.show(stateAt(story, from).set);
   sounds.set(soundPrefs());
-  player.start({ from: 0 });
+  player.start({ from });
   if (reader) reader.detach();
   const level = readAloudLevel(prefs());
   reader = attachTestReader(player.engine, { host: $("story-reader"), input, level, label: story.title, queue: true });
   tell = createTeller({ caption, story, reader, aloud: level !== "results" });
-  tell.from(0);
+  tell.from(from);
   place();
   if (prefs().mobileKeyboard === true) {
     mountVirtualKeyboard({ layout: prefs().layout || "qwerty", needed: linesOf(story).join(""), input });
-    highlightNextKey(linesOf(story)[0][0]);
+    highlightNextKey(player.engine.targetArr[0]);
   }
   scrollTo(0, 0);
   fit();
   player.focus();
 }
 
-function finish(result) {
-  const before = (getActive() || {}).storiesDone || {};
-  const run = { wpm: Math.round(result.wpm * 100) / 100, acc: Math.round(result.accuracy * 100) / 100, at: new Date().toISOString() };
-  const kept = before[story.id];
-  if (prefs().saveResults !== false && !(kept && (kept.wpm || 0) >= run.wpm)) {
-    updateActive((p) => { p.storiesDone = { ...(p.storiesDone || {}), [story.id]: run }; return p; });
-  }
+/* The last page, over the whole story. */
+function end() {
   unmountVirtualKeyboard();
   go("end");
   place();
-  const line = `${result.words} words at ${speedText(result.wpm, speedUnit())}, ${shownAccuracy(result.accuracy, showDecimals(prefs()))}% accuracy.`;
-  $("story-end-line").textContent = line;
+  if (book) book.end();
   $("story-whole").replaceChildren(...linesOf(story).map((l) => { const p = document.createElement("p"); p.textContent = l; return p; }));
   $("story-end-title").focus({ preventScroll: true });
+}
+function finish(result) {
+  if (book) { end(); return; }
+  if (unit) { unmountVirtualKeyboard(); go("study"); place(); unit.typed(); return; }
+  const before = (getActive() || {}).storiesDone || {};
+  const run = { wpm: Math.round(result.wpm * 100) / 100, acc: Math.round(result.accuracy * 100) / 100, at: new Date().toISOString() };
+  const kept = before[story.id];
+  if (inChildRoom()) { delete run.wpm; delete run.acc; }
+  if (prefs().saveResults !== false && !(kept && (kept.wpm || 0) >= run.wpm)) {
+    updateActive((p) => { p.storiesDone = { ...(p.storiesDone || {}), [story.id]: run }; return p; });
+  }
+  const line = `${result.words} words at ${speedText(result.wpm, speedUnit())}, ${shownAccuracy(result.accuracy, showDecimals(prefs()))}% accuracy.`;
+  $("story-end-line").textContent = line;
+  end();
 }
 
 $("story-go").addEventListener("click", start);
@@ -197,15 +220,18 @@ async function boot() {
   paintView();
   paintCursor();
   watchCursorInks($("story-type"), paintCursor);
-  const id = new URLSearchParams(location.search).get("s") || "crow";
+  const ask = new URLSearchParams(location.search), learn = root.dataset.kind === "unit";
+  const id = learn ? `${ask.get("c") || "biology"}-${ask.get("u") || 1}` : ask.get("s") || "crow";
   let data = null, gone = false;
   try {
-    const r = /^[a-z0-9-]+$/.test(id) ? await fetch(`/data/picture-stories/${id}.json`) : null;
+    const r = /^[a-z0-9-]+$/.test(id) ? await fetch(`/data/${learn ? "courses" : "picture-stories"}/${id}.json`) : null;
     gone = !r || r.status === 404;
     if (r && r.ok) data = await r.json();
   } catch { data = null; }
   if (!data || !data.story) {
-    $("story-missing").textContent = gone ? "There is no story at this address. Choose one from all picture stories." : "The story did not load. Check your connection, then load the page again.";
+    $("story-missing").textContent = gone
+      ? learn ? "There is no unit at this address. Choose one from Subjects." : "There is no story at this address. Choose one from all picture stories."
+      : `The ${learn ? "unit" : "story"} did not load. Check your connection, then load the page again.`;
     $("story-missing").hidden = false;
     $("story-go").hidden = true;
     root.dataset.state = "missing";
@@ -224,10 +250,24 @@ async function boot() {
   scene = mountScene(picture, data.scene, { set: story.start.set });
   document.title = document.title.replace(/^[^|·:]*(?=\s[|·:])/, story.title);
   $("story-title").textContent = story.title;
-  $("story-by").textContent = `${story.after ? `After ${story.after}. ` : ""}${countWords(story)} words.`;
+  /* A story taken from a book names the book, in italics, as a title is. */
+  const work = document.createElement("cite");
+  work.className = "work";
+  if (story.from) work.textContent = story.from.work;
+  $("story-by").replaceChildren(...(story.from ? ["From ", work, `, ${story.from.year}.`] : story.after ? [`${story.poem ? "By" : "After"} ${story.after}.`] : []), `${story.from || story.after ? " " : ""}${countWords(story)} words.`);
   player = createPlayer({ host: $("story-type"), inputEl: input, textEl: $("story-text"), story, engine: engineOptions(), onWord, onEnd: finish, onMove: (ch) => { if (virtualKeyboardOn()) highlightNextKey(ch); } });
   tell = createTeller({ caption, story });
   tell.from(0);
+  if (story.grain === "verse") {
+    /* A turn that changes hands goes on from the last whole word. */
+    const onTurn = (from) => { if (from !== null) { player.stop(); play(from); } else if (root.dataset.state === "run") player.focus(); };
+    book = (await import("./story-book.js")).openBook({ root, data, onTurn });
+    const show = () => { scene.show(book.set()); tell.from(book.at); };
+    /* Deleted from its last page or its first, a book is back at the start. */
+    root.addEventListener("book:gone", () => { go("start"); scrollTo(0, 0); show(); $("story-title").focus({ preventScroll: true }); });
+    show();
+  }
+  if (data.unit) unit = (await import("./unit-boot.js")).openUnit({ root, unit: data.unit, scene, go, full: stateAt(story, countWords(story)).set, whole: story.cover });
   $("story-go").disabled = false;
   root.dataset.ready = "";
 }

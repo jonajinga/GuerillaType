@@ -3,7 +3,8 @@
 
      { id, strength (0 to 1), title, sub, facts: [[label, value]],
        go: { label, href } | null, stats: { label, href } | null,
-       measure: { id, value } | null }
+       measure: { id, value } | null,
+       view: what the Coach page draws (words.js, "The drawings") }
 
    `ctx` is what gather() (summary.js) read from the profile, with the
    kinds (ctx.kinds) and the layout names. A rule that fails its floor
@@ -13,7 +14,7 @@
 
    Pure: no page, no storage. */
 
-import { fold, drillHref } from "../confusions.js";
+import { drillHref, mixedWay } from "../confusions.js";
 import { stageOf, passRule } from "../course.js";
 import { layoutTitle } from "../layouts.js";
 import { KINDS } from "../error-kinds.js";
@@ -114,6 +115,7 @@ function make(id, over, ctx, w, href, statsHref, measure) {
     go: w.go && href ? { label: w.go, href } : null,
     stats: { label: w.stats, href: `/stats/#${statsHref}` },
     measure: measure || null,
+    view: w.view || null,
   };
 }
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -164,25 +166,13 @@ export function weakPairs(summary, profile, ctx) {
   return make("weak-pairs", over, ctx, w, at("drill=you-pairs"), "slow-pairs", { id: "pair-ms", value: r1(mean(rows.map((r) => r.ms))) });
 }
 
-/* Times `typed` was pressed where `want` was the text's key, either case. */
-function direction(map, want, typed) {
-  let n = 0;
-  for (const [x, inner] of Object.entries(map && typeof map === "object" ? map : {})) {
-    if (fold(x) !== want || !inner || typeof inner !== "object") continue;
-    for (const [y, c] of Object.entries(inner)) if (fold(y) === typed && Number(c) > 0) n += Math.round(Number(c));
-  }
-  return n;
-}
 export function mixUps(summary, profile, ctx) {
   let rows = ctx.mixRows;
   if (has(ctx, "phone")) rows = rows.filter((r) => r.tags.includes("neighbor"));
   if (!rows.length) return null;
   /* The three pairs that weigh most now (a slip fades with time), said in
      the order of the counts a person reads, the most first. */
-  const items = rows.slice(0, 3).map((r) => {
-    const ab = direction(profile.typedInstead, r.a, r.b), ba = direction(profile.typedInstead, r.b, r.a);
-    return ab >= ba ? { want: r.a, typed: r.b, n: ab, id: r.id } : { want: r.b, typed: r.a, n: ba, id: r.id };
-  }).sort((a, b) => b.n - a.n);
+  const items = rows.slice(0, 3).map((r) => ({ ...mixedWay(profile.typedInstead, r), id: r.id })).sort((a, b) => b.n - a.n);
   const w = W.mixUps({ items, pairs: rows.length });
   return make("mix-ups", (rows[0].w - 5) / 15, ctx, w, drillHref(rows.slice(0, 3).map((r) => r.id)), "mix-ups", { id: "mix-ups", value: items.reduce((a, x) => a + x.n, 0) });
 }
@@ -237,7 +227,7 @@ export function noticeLate(summary, profile, ctx) {
 export function fades(summary, profile, ctx) {
   const q = quartersOf(ctx);
   if (has(ctx, "learner") || !q || !(q.pct >= FADES_PCT) || lateOf(ctx)) return null;
-  const w = W.fades({ first: q.first, last: q.last, runs: q.runs, unit: ctx.unit });
+  const w = W.fades({ quarters: q.quarters, first: q.first, last: q.last, runs: q.runs, unit: ctx.unit });
   return make("fades", (q.pct - FADES_PCT) / 20, ctx, w, at("endurance=1"), "trend", { id: "fade", value: r1(q.pct) });
 }
 
@@ -250,7 +240,7 @@ export function hesitation(summary, profile, ctx) {
 
 export function unsteady(summary, profile, ctx) {
   if (has(ctx, "learner") || ctx.consRuns < MIN_RUNS || ctx.steady == null || !(ctx.steady < UNSTEADY_CONS)) return null;
-  const w = W.unsteady({ cons: ctx.steady, runs: ctx.consRuns });
+  const w = W.unsteady({ steady: UNSTEADY_CONS, cons: ctx.steady, runs: ctx.consRuns });
   return make("unsteady", (UNSTEADY_CONS - ctx.steady) / 30, ctx, w, at("practice=slow"), "trend", { id: "steadiness", value: r1(ctx.steady) });
 }
 
@@ -260,20 +250,20 @@ export function plateau(summary, profile, ctx) {
   const runs = ctx.runsInWeeks(t.weeks);
   if (runs < PLATEAU_RUNS) return null;
   const c = costOf(ctx);
-  const w = W.plateau({ wpm: ctx.speedNow, weeks: t.weeks, runs, costs: !!c, target: c ? targetFor(c.acc) : TARGET_ACC, unit: ctx.unit });
+  const w = W.plateau({ line: ctx.trendLine, wpm: ctx.speedNow, weeks: t.weeks, runs, costs: !!c, target: c ? targetFor(c.acc) : TARGET_ACC, unit: ctx.unit });
   return make("plateau", (t.weeks - PLATEAU_WEEKS) / 8, ctx, w, c ? test(60, "plateau") : test(30, "plateau"), "trend", { id: "speed", value: r1(ctx.speedNow) });
 }
 
 export function rising(summary, profile, ctx) {
   const t = ctx.trend;
   if (has(ctx, "learner") || has(ctx, "returning") || !t || t.state !== "up" || t.weeks < PLATEAU_WEEKS || t.slopeWeek < TREND_MOVE) return null;
-  return make("rising", t.slopeWeek / 3, ctx, W.rising({ perWeek: t.slopeWeek, weeks: t.weeks, unit: ctx.unit }), null, "trend", null);
+  return make("rising", t.slopeWeek / 3, ctx, W.rising({ line: ctx.trendLine, perWeek: t.slopeWeek, weeks: t.weeks, unit: ctx.unit }), null, "trend", null);
 }
 
 export function slipping(summary, profile, ctx) {
   const t = ctx.trend;
   if (has(ctx, "learner") || has(ctx, "returning") || !t || t.state !== "down" || t.weeks < PLATEAU_WEEKS || t.slopeWeek > -TREND_MOVE) return null;
-  return make("slipping", -t.slopeWeek / 3, ctx, W.slipping({ perWeek: t.slopeWeek, weeks: t.weeks, unit: ctx.unit }), null, "trend", null);
+  return make("slipping", -t.slopeWeek / 3, ctx, W.slipping({ line: ctx.trendLine, perWeek: t.slopeWeek, weeks: t.weeks, unit: ctx.unit }), null, "trend", null);
 }
 
 export function shortRuns(summary, profile, ctx) {
@@ -285,7 +275,7 @@ export function shortRuns(summary, profile, ctx) {
 
 export function fewDays(summary, profile, ctx) {
   if (has(ctx, "returning") || ctx.runs.all < MIN_RUNS || ctx.firstAge < FEW_DAYS_AGE || ctx.days.d14 < 1 || ctx.days.d14 >= FEW_DAYS) return null;
-  const w = W.fewDays({ d14: ctx.days.d14, d28: ctx.days.d28, minutes7: ctx.minutes.d7 });
+  const w = W.fewDays({ last14: ctx.last14, d14: ctx.days.d14, d28: ctx.days.d28, minutes7: ctx.minutes.d7 });
   return make("few-days", (FEW_DAYS - ctx.days.d14) / 3, ctx, w, test(60, "few-days"), "contribution", { id: "days", value: ctx.days.d14 });
 }
 
@@ -307,7 +297,7 @@ export function modeGap(summary, profile, ctx) {
 export function fatigue(summary, profile, ctx) {
   const e = ctx.enduro;
   if (has(ctx, "learner") || e.runs < FATIGUE_RUNS || e.pct == null || e.pct < FATIGUE_PCT) return null;
-  const w = W.fatigue({ first: e.first, last: e.last, pct: e.pct, minutes: e.minutes, runs: e.runs, unit: ctx.unit });
+  const w = W.fatigue({ quarters: e.quarters, first: e.first, last: e.last, pct: e.pct, minutes: e.minutes, runs: e.runs, unit: ctx.unit });
   return make("fatigue", (e.pct - FATIGUE_PCT) / 20, ctx, w, at("endurance=1"), "endurance-report", { id: "fade", value: e.pct });
 }
 

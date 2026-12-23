@@ -317,6 +317,10 @@ console.log("\n## G. Census: who reads the raw storage key");
        another tab. It only compares a storage event's key with the
        name, and reads the profile through getActive(). */
     "src/assets/js/bg-sound-ui.js",
+    /* Since the child's place (December 23, 2026): the profiles of the
+       place set aside, read by listOf(), inside a try, which leaves out an
+       entry that is empty or not an object. */
+    "src/assets/js/child-room.js",
     /* Since 31 October: the stored profile, read for the Sound switch
        (and, until December 20, 2026, the line beside Stats on You). */
     "src/assets/js/nav.js",

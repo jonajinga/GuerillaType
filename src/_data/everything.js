@@ -36,7 +36,7 @@ import books from "./books.js";
 import stories from "./stories.js";
 import speeches from "./speeches.js";
 import plays from "./plays.js";
-import poems from "./poems.js";
+import poemsAll from "./poemsAll.js";
 import quotes from "./quotes.js";
 import idioms from "./idioms.js";
 import parables from "./parables.js";
@@ -148,6 +148,7 @@ const TIPS = {
   "/practice/?mode=letters": "One new letter at a time.",
   "/practice/?mode=adaptive": "Words built from the keys you miss.",
   "/picture-stories/": "A story to type, with a picture that answers.",
+  "/courses/": "A subject to type, with a check that comes back.",
   "/drills/": "Drills by row, key, finger, and reach.",
   "/challenges/": "Goals for speed, accuracy, and stamina.",
   "/ranked/": "Runs that count for the leaderboards.",
@@ -332,7 +333,7 @@ if (ACCOUNTS) {
         nav("library", "/self-talk/", { count: fig(selfTalk.lines.length) }),
       ]),
       group("verse", "Verse", [
-        nav("library", "/poetry/", { count: fig(poems.length) }),
+        nav("library", "/poetry/", { count: fig(poemsAll.total) }),
         nav("library", "/songs/", { count: fig(songs.length) }),
         nav("library", "/rhymes/", { count: fig(rhymes.length) }),
         row("Tongue twisters", "/tongue-twisters/", "shuffle", "Hard lines to say, and harder to type.", { count: fig(twisters.length) }),
@@ -374,6 +375,7 @@ if (ACCOUNTS) {
         nav("learn", "/lessons/", { count: fig(lessons.length) }),
         nav("learn", "/lessons/?view=training"),
         nav("learn", "/picture-stories/"),
+        nav("learn", "/courses/"),
       ]),
       group("training", "Weak spots", [
         nav("learn", "/coach/"),

@@ -50,6 +50,7 @@ import { buildAuthorIndex } from "./lib/authors.js";
 import { pageMeta } from "./lib/page-meta.js";
 import { pdFill } from "./src/assets/js/engine/public-domain.js";
 import { writeDictionaryAz } from "./lib/dictionary-az.js";
+import { writeSharedPoems } from "./lib/poems-shared.js";
 import { offSite, outDir, outRoot, R2_DIR, DATA_DIRS, COVER_DIR, dataOrigin, manifestOf, versionOf, setDataVersion, dataVersion } from "./lib/data-origin.js";
 import { SMALL, smallEb1911Dir } from "./lib/small.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
@@ -160,7 +161,6 @@ const CSS_ORDER = [
   /* Pinned (release 43): the row of pins and Recent, Pin elsewhere,
      and You, then Pinned. */
   "components/pins.css",
-  "components/modifiers.css",
   "components/site-search.css",
   "components/keyboard.css",
   "components/chart.css",
@@ -175,6 +175,10 @@ const CSS_ORDER = [
   "components/library-extras.css",
   "components/backdrop.css",
   "components/panel.css",
+  /* The test modifiers: the typing page and a shared run draw them, and
+     the typing page and Settings have the picker. Out of global.css, which had come to within
+     20 bytes of its 44 KB (December 23, 2026). */
+  "pages/modifiers.css",
   /* The run second by second (stats/run-detail.js): only the card, Stats
      and a shared run draw it, so it left global.css, which was over its
      44 KB, for the bundles that hold the card (December 21, 2026). It
@@ -210,6 +214,7 @@ const CSS_ORDER = [
   "pages/games.css",
   /* Picture stories: the shelf and the page that plays one. */
   "pages/story.css",
+  "pages/course.css",
   "pages/article.css",
   /* The guide's pictures, tabs, charts and flow charts (shortcodes in
      scripts/lib/guide/): a page partial of the article bundle, so only
@@ -309,7 +314,9 @@ const CSS_ORDER = [
   "pages/search.css",
   /* /ranks/ (release 211): the ranks, their insignia and your own. */
   "pages/ranks.css",
-  /* /coach/ (release 408): what your stats say, in a grouped list. */
+  /* Figures you see (util/figures.js), for each page that draws them. */
+  "pages/figures.css",
+  /* /coach/ (release 408): the week, and what your stats say. */
   "pages/coach.css",
   /* Phase 6's You pages and public profile (a stub until then). */
   "pages/profile.css",
@@ -366,15 +373,15 @@ const PAGE_BUNDLES = {
   /* The search page (16 November 2026), out of global.css. */
   search: ["pages/apple.css", "pages/search.css"],
   /* The ranks page (release 211). */
-  ranks: ["pages/apple.css", "pages/ranks.css"],
+  ranks: ["pages/apple.css", "pages/figures.css", "pages/ranks.css"],
   /* The Coach (release 408). */
-  coach: ["pages/apple.css", "pages/coach.css", "pages/popup.css"],
+  coach: ["pages/apple.css", "pages/figures.css", "pages/coach.css", "pages/popup.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
   /* Release 31: its Filters sheet is the list pages' (list-controls.css). */
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
-  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
+  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/figures.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
   /* A public page itself (/u/): the same, with the live keyboard's own
      rules (live-aids.css) for the build it draws, without which every key
      is solid black, and the room's two sheets only while the room is
@@ -390,7 +397,7 @@ const PAGE_BUNDLES = {
   /* The Pay book and the Service book (release 349): the You pages'
      rows and tiles, and their own dated lists and chart. */
   books: ["pages/apple.css", "pages/profile.css", "pages/books.css"],
-  practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/racer-mark.css", "pages/race-chart.css", "pages/practice.css", "pages/race-results.css", "pages/race-track.css", "pages/own-head.css", "pages/run-detail.css", "pages/results-card.css", "pages/reader.css", "pages/highlights.css"],
+  practice: ["pages/apple.css", "pages/modifiers.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/racer-mark.css", "pages/race-chart.css", "pages/practice.css", "pages/race-results.css", "pages/race-track.css", "pages/own-head.css", "pages/run-detail.css", "pages/results-card.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css", "pages/library-extras.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
   /* The workbench (release K3): the live keyboard's own styles, and its own. */
@@ -400,6 +407,7 @@ const PAGE_BUNDLES = {
   together: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css", "pages/game-boss.css", "pages/racer-mark.css", "pages/together.css"],
   games: ["pages/apple.css", "pages/games.css", "pages/stats.css"],
   story: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/story.css"],
+  course: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/story.css", "pages/course.css"],
   /* The library's lists share quotes.css (one row style for books,
      quotes, poems, idioms, parables and word lists, 1 November 2026);
      its item pages share corpus-detail.css and library.css. */
@@ -410,8 +418,8 @@ const PAGE_BUNDLES = {
   /* The dictionary, A to Z (release 214): the library's rows, a pop-up
      button, and its own index and rows. */
   dictionary: ["pages/apple.css", "pages/quotes.css", "pages/dictionary.css", "pages/popup.css"],
-  stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/honors.css", "pages/contents.css", "pages/run-detail.css", "pages/results-card.css"],
-  settings: ["pages/apple.css", "pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/run-detail.css", "pages/results-card.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
+  stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/figures.css", "pages/honors.css", "pages/contents.css", "pages/run-detail.css", "pages/results-card.css"],
+  settings: ["pages/apple.css", "pages/modifiers.css", "pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/run-detail.css", "pages/results-card.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
   custom: ["pages/apple.css", "pages/uploader.css", "pages/learn.css", "pages/custom.css", "pages/work-typing.css", "pages/text-page.css", "pages/own-head.css"],
   contact: ["pages/apple.css", "pages/contact.css"],
   /* You, then Messages, and the desk (release 46): the You pages' rows
@@ -436,7 +444,7 @@ const PAGE_BUNDLES = {
   about: ["pages/apple.css", "pages/guide-media.css", "pages/site-pages.css", "pages/about.css"],
   /* A shared run (/r/) draws the results card, which the other site pages
      do not: it keeps the card's stylesheet out of global.css (December 9, 2026). */
-  share: ["pages/apple.css", "pages/article.css", "pages/site-pages.css", "pages/run-detail.css", "pages/results-card.css"],
+  share: ["pages/apple.css", "pages/modifiers.css", "pages/article.css", "pages/site-pages.css", "pages/run-detail.css", "pages/results-card.css"],
   /* The section pages (plans/quiet.md, N7): a grouped list and little else. */
   section: ["pages/apple.css", "pages/section-page.css"],
   /* Endurance, the long run's page and Dictation (the audit of 21
@@ -464,9 +472,10 @@ function bundleOrder(name) {
 /* The bundle for a page's address; "" for a page with no page partial. */
 const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
-  [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|ciphers|fireworks|keep-the-fire)\/$/, "game"],
+  [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|guard|ciphers|fireworks|keep-the-fire)\/$/, "game"],
   [/^\/games\/$/, "games"],
   [/^\/picture-stories\/(play\/)?$/, "story"],
+  [/^\/courses\/(unit\/)?$/, "course"],
   [/^\/games\/together\/$/, "together"],
   [/^\/(library|quotes|poetry|idioms|parables|proverbs|riddles|dialogue|correspondence|myths|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
   // The dictionary, A to Z (release 214), before the books' own pages.
@@ -477,6 +486,8 @@ const PAGE_CSS_RULES = [
   // The library's further pages of books (src/library.njk), a hundred to a page,
   // and the quotes' (src/quotes.njk), two hundred to a page.
   [/^\/(library|quotes)\/page\/\d+\/$/, "corpus"],
+  [/^\/poetry\/(poets|shelves)\/$/, "corpus"],
+  [/^\/poem\/$/, "item"],
   [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|plays)\/[^/]+\/$/, "item"],
   [/^\/wordlists\//, "wordlists"],
   [/^\/wikipedia\/$/, "wikipedia"],
@@ -737,7 +748,7 @@ export default function (eleventyConfig) {
            The stories are written below, the same way. */
         /* src/data/held waits for its own release (src/_data/held.js)
            and is never published. */
-        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && !(SMALL && from === ebSrc) && !(from.startsWith(bookFile) && from.endsWith(".json")) && !(OFF && ["books", "eb1911", "dictionary"].some((d) => from === path.join(src, d))),
+        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && from !== path.join(src, "poems") && !["poems-held.json", "poems-left-out.json", "poems-grown.json", "poems-read.json", "poets.json"].some((x) => from === path.join(src, x)) && !(SMALL && from === ebSrc) && !(from.startsWith(bookFile) && from.endsWith(".json")) && !(OFF && ["books", "eb1911", "dictionary"].some((d) => from === path.join(src, d))),
       });
       /* The encyclopedia and the dictionary, copied as they are, to the
          data host's folder instead. */
@@ -768,6 +779,14 @@ export default function (eleventyConfig) {
       for (const l of HIDDEN_LISTS) fs.rmSync(path.join(dest, "words", `${l.id}.json`), { force: true });
     } catch (e) {
       console.warn("[passthrough] src/data copy failed:", e.message);
+    }
+    /* The poems beyond the first 267, in shared files (lib/poems-shared.js). */
+    try {
+      const got = writeSharedPoems(outDir("data/poems"));
+      console.log(`[poems] ${got.poems} poems in ${got.files} files`);
+    } catch (e) {
+      console.warn("[poems] failed:", e.message);
+      process.exitCode = 1;
     }
     /* The dictionary, A to Z (release 214, lib/dictionary-az.js): the
        senses Dictionary mode uses, in alphabetical files of about 32 KB for

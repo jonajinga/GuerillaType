@@ -118,6 +118,8 @@ Keep means leave it alone. Mend means it is right in kind and wrong in some part
 | More about this run | opens in place | **Keep** |
 | Share | no opening, no closing, and jumps 36 to 100 px when "Link copied" arrives | **Add** both; hold the status line's room |
 
+The fireworks were made again on December 23, 2026 (`fx/best-show.js`). They run behind the card's words and cover nothing, so the owner approved longer times on a page they could press: 2.2 s for a first result, 2.7 for a best by a little, 3.7 for a best by a lot, 4.6 for the fastest of all, 4.8 for a round number, and 5.6 for first on a board. The owner's words: "the fireworks for a best is fantastic. build it like that." The gorilla was shown and is left out.
+
 ### Sheets, dialogs, menus and panels
 
 | Motion | Today | Verdict |

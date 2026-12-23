@@ -7,7 +7,7 @@ import { speedText } from "../util/speed-unit.js";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 /* A curly mark takes the plain key, as everywhere on the site. */
 const plain = (s) => s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"');
-const HOW = "Type the line. Esc leaves it.";
+const HOW = "Esc leaves the line.";
 
 /* bar: the log. text, by: the line and who wrote it. cue(): what it says
    at rest. onWord, onDone: for the picture. */
@@ -43,7 +43,7 @@ export function footLog(bar, { text, by, cue, onWord, onDone }) {
       const minutes = (performance.now() - from) / 60000, right = want.filter((c, i) => [...typed][i] === c).length;
       done = true; box.readOnly = true;
       if (onDone) onDone();
-      show(`${by}. ${speedText(right / 5 / minutes)}, ${Math.floor((100 * right) / want.length)}% right.`);
+      show(`${by} · ${speedText(right / 5 / minutes)} · ${Math.floor((100 * right) / want.length)}%`);
     });
     /* The page's own keys (search, shortcuts, the test) keep out of it. */
     box.addEventListener("keydown", (e) => { if (e.key === "Tab") return; e.stopPropagation(); if (e.key === "Escape") { rest(); bar.focus(); } });

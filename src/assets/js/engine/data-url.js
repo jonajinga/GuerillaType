@@ -1,8 +1,8 @@
 /* The address of the reading data (lib/data-origin.js has the rules).
 
    The books' outlines and parts (/data/books/), the 1911 encyclopedia
-   (/data/eb1911/), the dictionary (/data/dictionary/) and the covers
-   (/assets/img/covers/) come from one base: this site in a local build
+   (/data/eb1911/), the dictionary (/data/dictionary/), the shared poems (/data/poems/) and the covers
+   (/assets/img/covers/) come from one base (and the stations' music, /audio/, which no build holds): this site in a local build
    and in the gates, the data host in production. The page names it in
    <meta name="gt-data" content="<origin>" data-v="<version>">
    (layouts/base.njk, from src/_data/site.js); a worker, which has no
@@ -12,7 +12,7 @@
    scripts of the practice page and the book reader write the same
    address by hand (partials/practice/early-data.njk, typing-shell.njk,
    book-reader.njk), so a file fetched early is the one asked for later. */
-const MOVED = /^\/(?:data\/(?:books|eb1911|dictionary)|assets\/img\/covers)\//;
+const MOVED = /^\/(?:data\/(?:books|eb1911|dictionary|poems)|assets\/img\/covers|audio)\//;
 const ORIGIN = /^(?:https:\/\/[a-z0-9.-]+(?::\d+)?|http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?)$/i;
 let origin = "", v = "";
 

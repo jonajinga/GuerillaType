@@ -15,7 +15,9 @@
    scripts/make-bg-audio.mjs writes from scripts/bg-audio-sources.json:
    change the music there. */
 import { BG_TRACKS } from "./bg-tracks.js";
+import { HOSTED } from "./bg-hosted.js";
 import { STATIONS, onAir } from "./bg-stations.js";
+import { dataBase, dataUrl } from "./data-url.js";
 
 export const BG_DEFAULT_VOLUME = 0.3;
 
@@ -34,9 +36,23 @@ export const BG_SHUFFLE = { id: "music", kind: "shuffle", name: "All music, shuf
 export const BG_LOOPS = BG_TRACKS.filter((t) => t.kind === "loop");
 export const BG_MUSIC = BG_TRACKS.filter((t) => t.kind === "music");
 
-/* A station whose pieces this build holds. */
-const track = (id) => BG_MUSIC.find((t) => t.id === id);
-export const BG_STATIONS = STATIONS.filter((s) => s.lists[0].pieces.some(track)).map((s) => ({ ...s, kind: "station" }));
+/* The pieces on the data host (scripts/music-sources.json), for the
+   stations alone. A build that names no data host has none of them, and
+   its stations play the site's own. */
+const ZERO = "https://creativecommons.org/publicdomain/zero/1.0/";
+export const BG_HOSTED = HOSTED.flatMap((s) => s.pieces.map(([id, version, name, seconds, page]) => ({
+  id, kind: "music", hosted: true, name, artist: s.artist, ...(s.composer ? { composer: s.composer } : {}), seconds,
+  get file() { return dataUrl(`/audio/${id}-${version}.m4a`); },
+  credit: { title: name, by: s.artist, url: `${s.base}${page}/`, license: s.license, licenseUrl: s.license === "CC0" ? ZERO : "https://creativecommons.org/publicdomain/mark/1.0/" },
+})));
+const byId = new Map([...BG_MUSIC, ...BG_HOSTED].map((t) => [t.id, t]));
+/* The pieces a station plays here. At build time src/_data/bgSounds.js
+   says whether there is a data host (setDataBase). */
+const track = (id) => { const t = byId.get(id); return t && (!t.hosted || dataBase().origin) ? t : undefined; };
+export const bgPiece = (id) => byId.get(id) || null;
+/* A station with none of its pieces here is no station here. */
+export const bgStationsHere = () => STATIONS.filter((s) => s.lists.some((l) => l.pieces.some(track))).map((s) => ({ ...s, kind: "station" }));
+export const BG_STATIONS = bgStationsHere();
 /* What is on now, and what comes next. `now` is in seconds. */
 export const bgOnAir = (row, now) => (row && row.kind === "station" ? onAir(row, now, track) : null);
 

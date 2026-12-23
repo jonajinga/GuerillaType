@@ -114,8 +114,9 @@ const handle = () => {
   const a = account && account.getAccount();
   return a && a.user ? a.user.handle : null;
 };
-/* Signed out, once the account module has answered: the buttons read
-   Sign in. Before it answers they start the run. */
+/* Signed out, once the account module has answered: one Sign in stands
+   over the cards in place of their buttons. Before it answers they start
+   the run. */
 const signedOut = () => !!account && !handle();
 
 function paintChoice() {
@@ -142,8 +143,9 @@ function paintChoice() {
    board as `rb`) or the service's speed; your place on the period's
    board when the service gives it; what the next place takes; and two
    buttons, the run ("Try for 22nd", "Get ranked", "Try again") and its
-   board. Signed out the first button leads to Sign in, and the line
-   above the cards says why. */
+   board. Signed out the cards have no such button: one Sign in stands
+   above them all. One button on the page is black, the run that needs
+   you today, or the Daily's (CLAUDE.md, "One black button on a page"). */
 const WIN = { daily: "day", weekly: "week", year: "year" };
 const whole = (n) => Number(n).toLocaleString("en-US");
 const WHEN = { day: "today", week: "this week", year: "this year" };
@@ -222,11 +224,15 @@ function paintCards() {
       box.hidden = !far;
       if (far) { box.firstElementChild.textContent = `To ${far.to}`; setFigure(box.lastElementChild, `${far.by} ${far.unit}`); }
     }
+    /* Signed out with no run here, the figures would say None and Not. */
+    const figs = card.querySelector(".rk-run__figs");
+    if (figs) figs.hidden = out && !(bestWpm > 0);
     const go = card.querySelector("[data-ranked-go]");
-    const goalText = out ? "Sign in" : me ? goalLabel(me) : ran ? "Try again" : "Get ranked";
+    const goalText = me ? goalLabel(me) : ran ? "Try again" : "Get ranked";
     if (go) {
       go.textContent = goalText;
-      go.setAttribute("href", out ? "/you/account/" : `/practice/?ranked=${encodeURIComponent(b)}`);
+      go.setAttribute("href", `/practice/?ranked=${encodeURIComponent(b)}`);
+      go.hidden = out;
     }
     const board = card.querySelector("[data-ranked-board]");
     if (board) board.setAttribute("href", `/leaderboards/?board=${encodeURIComponent(b)}`);
@@ -236,6 +242,8 @@ function paintCards() {
   for (const [id, card] of cards) {
     const on = id === need;
     card.classList.toggle("is-needed", on);
+    const go = card.querySelector("[data-ranked-go]");
+    if (go) go.classList.toggle("btn--primary", !out && id === (need || "daily"));
     const line = next.get(id) || "";
     setText(card.querySelector("[data-ranked-next]"), on ? `Needs you today. ${line}`.trim() : line);
   }

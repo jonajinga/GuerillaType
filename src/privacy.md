@@ -22,6 +22,8 @@ All of it:
 - What the Coach says. It reads the stats kept in this browser to work out what to practice. Its findings and its plan are worked out here and sent nowhere{% if site.coach.askOn %}; only a question you ask the coach sends anything, as [Ask the coach](#ask-the-coach) says{% endif %}.
 - Your letter practice: for each language and keyboard layout, the letters you have unlocked and each letter's recent speed and accuracy.
 - The picture stories you finished, with your best speed and accuracy in each.
+- A picture book you type: the names typed for it, and which words each person typed. It belongs to this computer and not to a profile, so anyone who uses this browser can open it and finish it{% if site.accounts.enabled %}, a child in a place of their own too{% endif %}. It is never sent, and no speed is kept of it. A finished book stays in this browser until somebody deletes it, with the names in it. An unfinished one is deleted 90 days after its last word was typed, the next time this site is open. Delete this book, on the book's own page, deletes either at once, and so does Delete everything.
+- The units you typed in Subjects, how many answers of each check were right, and the day the check comes back. A word you missed in a check is kept too, and never leaves this browser. What you type as an answer is not kept.
 - Theme preference, keyboard layout selection.
 - Your tags: the ones you choose before a test, the ones you write yourself, up to 16 characters each, and the tags on each run. Nobody else sees them{% if site.accounts.enabled %}; signed in, they travel only in your sync copy, below{% endif %}.
 - Your presets: each a name you write and a copy of your settings. Nobody else sees them{% if site.accounts.enabled %}; signed in, they travel only in your sync copy, below{% endif %}.
@@ -52,7 +54,8 @@ All of it:
 {%- if site.help.on %}
 - The id of a conversation with me, for the tab you chatted in only, in its `sessionStorage`.{% endif %}{% endif %}
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
-- That you typed the line at the foot of a page today, kept for this tab only, in its `sessionStorage`, so the fire there stays lit; and whether the scene there stands still, since this device was slow to draw it. The scene follows your device's clock and time zone, and neither leaves your browser.
+- That you typed the line at the foot of a page today, and whether the scene there stands still because this device was slow to draw it, both kept for this tab only, in its `sessionStorage`. The scene follows your device's clock and time zone, and neither leaves your browser.
+- When you set personal bests, the times of the last few and how large each one's fireworks were, kept for this tab only, in its `sessionStorage`, so that several bests in one sitting do not each set off a long show.
 - When a page's scripts came from two versions of the site and it loaded itself again, the version it did that for, kept for this tab only, in its `sessionStorage`, so it tries once and no more.
 {%- if site.accounts.enabled %}
 - On a class's page, how far the lesson on the big screen has come, for this tab only, in its `sessionStorage`: the keys, the step, and each pupil's minutes when it began, so the class's own can be counted. It goes when the lesson ends.
@@ -198,7 +201,9 @@ This copy of the site runs no analytics. It counts no visits and reports nothing
 {% endif %}
 **A typing font.** The fonts the site starts with come from the site itself. Some of the other typing fonts in Settings, under Look, and the fonts for Arabic and Hebrew letters and for letters the font you chose does not have, come from a font service, Bunny Fonts, at `fonts.bunny.net`. Your browser asks that service only on a page that needs one of those fonts, and the service then sees your address and which font was asked for.
 
-**A background picture from an address.** Settings can put a picture from another site behind the page, if you give its address. Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web. It is off unless you choose it, the picture is asked for with no referrer, and this site never sees it.
+{% if bgSounds.hosted.length %}**Music on a station.** Some of the stations' music comes from this site's own data host, `{{ site.data.origin | replace("https://", "") }}`, and only while you play a station. The request says which piece, as any download does. It carries no name, no account, and nothing you typed, and this site does not count or keep which pieces you hear.
+
+{% endif %}**A background picture from an address.** Settings can put a picture from another site behind the page, if you give its address. Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web. It is off unless you choose it, the picture is asked for with no referrer, and this site never sees it.
 
 {% if support.on %}<p data-help-skip>{{ support.words.PRIVACY }}</p>{% endif %}
 
@@ -502,7 +507,7 @@ Duels, reactions and phrases, and suggestions from friends are on until you turn
 - **Import:** Settings → Import JSON brings it back on another device.
 - **Delete:** Settings → Delete everything deletes everything from this device.
 - **Check it yourself:** The site's code is public, so anyone can read what it does with your data.
-- **Coaching on the results card:** Settings → After a run → Results card → Coaching turns the section off.
+- **What to train, on the results card:** Settings → After a run → Results card → What to train turns the section off.
 {% if site.accounts.enabled %}- **Turn off what others see:** Everything starts on, and each part has its own switch. Public page and each part of it, Show my rating, Show my season honors, Show my flag beside my codename, and Show what I wear are on You → Your public page; Share with friends, its three kinds, and People your friends know are on You → Friends; Post my runs to the boards is on You → Account and under More on the leaderboards page; Leave weekly leagues is on the [leagues page](/leagues/); the person who made a camp turns off Enter the camp league on the [Camp league page](/camp-league/); Count me in camp totals is at the foot of the Camps page; and What can reach you, on your inbox, turns off each kind of notice. Each stays off, on every device, until you turn it back on.
 - **Remove my entries:** On the Leaderboards page, More → Remove my entries takes every entry and keystroke log of yours off every board, immediately.
 {% if site.coach.askOn %}- **Ask the coach:** Settings → Profile and data → Privacy → Ask the coach turns the field off.

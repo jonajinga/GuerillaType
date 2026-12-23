@@ -157,7 +157,7 @@ console.log("\nE. the log and the fire");
   chk(await p.evaluate(() => !document.querySelector(".foot-log input") && document.activeElement === document.querySelector(".foot-log")), "Escape leaves the line, and the log keeps its place for the keys");
   await p.keyboard.press("Enter"); await p.keyboard.type(want, { delay: 8 }); await p.waitForTimeout(200);
   const said = await p.textContent(".foot-log__cue");
-  chk(/^.+\. [\d.,]+ wpm, 100% right\.$/.test(said), "typed, it gives the author, the speed, and the accuracy", said);
+  chk(/^.+ · [\d.,]+ wpm · 100%$/.test(said), "typed, it gives the author, the speed, and the accuracy", said);
   chk(shut === 0 && (await fire(p)) === 1, "and lights the fire that was laid", [shut, await fire(p)]);
   chk((await p.evaluate(() => localStorage.getItem("tt:profiles"))) === stats, "Stats are as they were");
   await end();
@@ -170,7 +170,7 @@ console.log("\nE. the log and the fire");
     await x.p.reload({ waitUntil: "load" }); await down(x.p); const r = [await fire(x.p), await x.p.textContent(".foot-log__cue")]; await x.done(); return r;
   };
   const lit = await typed({ timeMs: 60000, chars: 300, sessions: 1 }, {}), high = await typed({ timeMs: 700000, chars: 3000, sessions: 9 }, {}), short = await typed({ timeMs: 700000, chars: 3000, sessions: 9 }, { dailyGoal: "minutes", dailyGoalMinutes: 60 }), met = await typed({ timeMs: 60000, chars: 300, sessions: 1 }, { dailyGoal: "runs", dailyGoalRuns: 1 });
-  chk(lit[0] === 1 && /^The fire is lit\./.test(lit[1]), "a run today lights it", lit);
+  chk(lit[0] === 1 && /^Type this to feed the fire\.$/.test(lit[1]), "a run today lights it", lit);
   chk(high[0] === 2 && /^The fire is high\./.test(high[1]), "ten minutes make it high where no goal is set", high);
   chk(short[0] === 1 && met[0] === 2, "a goal that is set decides it", [short, met]);
 }

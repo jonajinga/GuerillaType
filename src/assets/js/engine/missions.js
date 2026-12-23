@@ -99,19 +99,11 @@ export const GAMES = Object.freeze({
   storm: { name: "Punctuation Storm", href: "/practice/storm/" },
   stars: { name: "Star Shooter", href: "/practice/star-shooter/" },
   golf: { name: "Typing Golf", href: "/practice/typing-golf/" },
+  skyline: { name: "Skyline Guard", href: "/practice/guard/" },
   ciphers: { name: "Ciphers", href: "/practice/ciphers/" },
   fireworks: { name: "Fireworks", href: "/practice/fireworks/" },
   fire: { name: "Keep the Fire", href: "/practice/keep-the-fire/" },
-  /* Guard, a mode of Catch the Word, was a game of its own, Skyline
-     Guard, until December 22, 2026. Its rounds keep the field they always
-     had, so a mission begun there is finished here. `of`: a round of it
-     is a round of that game too, and it is no game of its own. */
-  skyline: { name: "Guard in Catch the Word", href: "/practice/game/?mode=guard", of: "catch" },
 });
-/* The games alone, for a mission of different games. */
-export const GAME_KINDS = Object.freeze(Object.keys(GAMES).filter((g) => !GAMES[g].of));
-const kindOfGame = (g) => (GAMES[g] || {}).of || g;
-const roundsOf = (b, game) => Object.keys(b.perGame).reduce((n, g) => n + (g === game || (GAMES[g] || {}).of === game ? b.perGame[g] : 0), 0);
 export const gameField = (id) => `g_${id}`;
 export const GAME_FIELDS = Object.freeze(Object.keys(GAMES).map(gameField));
 /* The accuracy a run needs for `lastacc` when last week has fewer than
@@ -339,7 +331,7 @@ export const POOLS = {
     [T("days", 120), T("minutes", 2400), T("campaigns", 6)],
     /* From 2027 (ERAS). */
     [T("days", 150), T("pb", 20), T("campaigns", 4)],
-    [T("gameKinds", GAME_KINDS.length), T("minutes", 2100), T("dailies", 50)],
+    [T("gameKinds", Object.keys(GAMES).length), T("minutes", 2100), T("dailies", 50)],
     [T("dailies", 100), T("games", 200)],
     [T("days", 100), T("campaigns", 8), T("words", 150000)],
     [T("pb", 30), T("runs", 1200), T("days", 120)],
@@ -590,7 +582,7 @@ export function taskLong(task) {
     case "dict": return `Type ${n === 1 ? "a dictation" : `${num(n)} dictations`}`;
     case "code": return `Finish ${n === 1 ? "a timed or word test" : `${num(n)} timed or word tests`} on a code word list`;
     case "game": return `Play ${n === 1 ? "a round" : `${num(n)} rounds`} of ${(GAMES[task.game] || { name: "a game" }).name}`;
-    case "gameKinds": return n >= GAME_KINDS.length ? `Play all ${num(n)} games` : `Play ${num(n)} different games`;
+    case "gameKinds": return n >= Object.keys(GAMES).length ? `Play all ${num(n)} games` : `Play ${num(n)} different games`;
     case "weak": return `Practice your weak keys ${n === 1 ? "once" : n === 2 ? "twice" : `${num(n)} times`}`;
     case "lastacc": return `Finish ${n === 1 ? "a run" : `${num(n)} runs`} at last week's accuracy or better`;
     case "pb": return n === 1 ? "Set a personal best" : `Set ${num(n)} personal bests`;
@@ -636,7 +628,7 @@ export function taskText(task) {
     case "dict": return n === 1 ? "Type a dictation" : `Type ${fig(n)} dictations`;
     case "code": return `Finish ${fig(n)} code ${plural(n, "test", "tests")}`;
     case "game": return `${(GAMES[task.game] || { name: "A game" }).name}, ${fig(n)} ${plural(n, "round", "rounds")}`;
-    case "gameKinds": return n >= GAME_KINDS.length ? `Play all ${fig(n)} games` : `Play ${fig(n)} games`;
+    case "gameKinds": return n >= Object.keys(GAMES).length ? `Play all ${fig(n)} games` : `Play ${fig(n)} games`;
     case "weak": return `Weak keys, ${n === 1 ? "once" : n === 2 ? "twice" : `${fig(n)} times`}`;
     case "lastacc": return `Last week's accuracy, ${fig(n)} ${plural(n, "run", "runs")}`;
     case "pb": return n === 1 ? "Set a personal best" : `Set ${fig(n)} personal bests`;
@@ -935,10 +927,10 @@ function countTask(task, period, idx, now) {
     case "campaigns": return { count: campaignsIn(idx, period.from, period.to, now) };
     case "dict": return { count: runsIn().filter((s) => s.dict).length };
     case "code": return { count: runsIn().filter((s) => (s.mode === "time" || s.mode === "words") && s.lang.startsWith("code-")).length };
-    case "game": return { count: sum((b) => roundsOf(b, task.game)) };
+    case "game": return { count: sum((b) => b.perGame[task.game] || 0) };
     case "gameKinds": {
       const games = new Set();
-      for (const d of days) for (const g of Object.keys((idx.days.get(d) || { perGame: {} }).perGame)) games.add(kindOfGame(g));
+      for (const d of days) for (const g of Object.keys((idx.days.get(d) || { perGame: {} }).perGame)) games.add(g);
       return { count: games.size, games: [...games] };
     }
     /* Each run that set a best (the day's `pbs`, release 243), so three
@@ -1208,13 +1200,40 @@ export function missionSnap(profile, now = new Date(), { accounts = false } = {}
   const list = KINDS.map((k) => {
     const m = progressOf(missionOf(per[k], accounts, idx), idx, now);
     const played = new Set();
-    for (const d of daysIn(m.from, m.to < today ? m.to : today)) for (const g of Object.keys((idx.days.get(d) || { perGame: {} }).perGame)) played.add(kindOfGame(g));
+    for (const d of daysIn(m.from, m.to < today ? m.to : today)) for (const g of Object.keys((idx.days.get(d) || { perGame: {} }).perGame)) played.add(g);
     return {
       id: m.id, kind: k, done: m.done, played: [...played],
       tasks: m.tasks.map((t) => ({ t: t.t, mode: t.mode, game: t.game, acc: t.acc, n: t.n, count: t.count, met: t.met, text: t.text, progress: t.progress })),
     };
   });
   return { list };
+}
+
+/* The task nearest its end, for a run that moved none: of today's mission and
+   this week's, the task that has been begun and has the least left, by its
+   share of the whole. If none has been begun, the first of today's not yet
+   met. The month's, the year's, and the season's are left out: none of them is
+   near. Its row is a row of moves(), with nothing gained, and it has a press
+   only where one run finishes it. Null when both missions are done. */
+export function nearestTask(snap) {
+  let best = null;
+  const list = ["daily", "weekly"].map((k) => ((snap && snap.list) || []).find((m) => m.kind === k)).filter((m) => m && !m.done);
+  for (const m of list) {
+    m.tasks.forEach((t, i) => {
+      const left = t.n - t.count, share = left / t.n;
+      if (t.met || !(t.count > 0) || !(left > 0) || (best && best.share <= share)) return;
+      best = { m, t, i, left, share };
+    });
+  }
+  if (!best) {
+    const m = list.find((x) => x.kind === "daily"), i = m ? m.tasks.findIndex((t) => !t.met) : -1;
+    if (i < 0) return null;
+    best = { m, t: m.tasks[i], i, left: m.tasks[i].n - m.tasks[i].count };
+  }
+  const { m, t, i, left } = best, near = t.count > 0 && left <= closeAt(t);
+  return { id: `${m.id}#${i}`, kind: m.kind, name: t.text, figure: t.progress, count: t.count, n: t.n, before: t.count, gain: 0, met: false, near, left,
+    finish: near ? finishOf(t, left, m.played) : null,
+    said: `${t.text}: ${t.progress}, ${left.toLocaleString("en-US")} to go.` };
 }
 
 const closeAt = (task) => {
@@ -1252,7 +1271,7 @@ function finishOf(task, left, played) {
   if (task.acc && (task.t === "acc" || (task.t === "mode" && task.mode === "quote"))) return { text: `Type a quote at ${task.acc}% accuracy`, href: "/practice/?mode=quote" };
   if (task.t === "game" && GAMES[task.game]) return { text: `Play ${GAMES[task.game].name}`, href: GAMES[task.game].href };
   if (task.t === "games" || task.t === "gameKinds") {
-    const next = GAME_KINDS.find((g) => !played.includes(g));
+    const next = Object.keys(GAMES).find((g) => !played.includes(g));
     return next ? { text: `Play ${GAMES[next].name}`, href: GAMES[next].href } : null;
   }
   return null;
@@ -1266,7 +1285,8 @@ function finishOf(task, left, played) {
    this run took it (for the bar and "+1"), and `finish` is set on one
    row only, the nearest done that has a link. A row is a task the run
    moved up in a mission it did not finish, or a close task of such a
-   mission. Close ones come first, nearest first. `more` counts the
+   mission. Close ones come first, nearest first, and then the ones it
+   finished. `more` counts the
    moved tasks past the limit. */
 export function moves(before, after, limit = CARD_LINES) {
   if (!before || !after) return { rows: [], more: 0 };
@@ -1287,10 +1307,12 @@ export function moves(before, after, limit = CARD_LINES) {
       if (!moved[i] && !near) return;
       const figure = t.met ? "Done" : t.progress;
       const said = `${t.text}: ${figure}${moved[i] ? `, up ${n(moved[i])} this run` : ""}${near ? `, ${n(left)} to go` : ""}.`;
-      all.push({ id: `${m.id}#${i}`, name: t.text, figure, count: t.count, n: t.n, before: t.count - moved[i], gain: moved[i], met: t.met, near, left, share: near ? left / t.n : 1, finish: near ? finishOf(t, left, m.played) : null, said, order: all.length });
+      all.push({ id: `${m.id}#${i}`, kind: m.kind, name: t.text, figure, count: t.count, n: t.n, before: t.count - moved[i], gain: moved[i], met: t.met, near, left, share: near ? left / t.n : 1, finish: near ? finishOf(t, left, m.played) : null, said, order: all.length });
     });
   }
-  all.sort((a, b) => (a.near === b.near ? (a.near ? a.share - b.share || a.order - b.order : a.order - b.order) : a.near ? -1 : 1));
+  /* The nearest to its end first, then what this run finished, then the rest. */
+  const rank = (r) => (r.near ? 0 : r.met ? 1 : 2);
+  all.sort((a, b) => rank(a) - rank(b) || (a.near ? a.share - b.share : 0) || a.order - b.order);
   const nearest = all.find((r) => r.near);
   const rows = all.slice(0, limit).map(({ share, order, ...r }) => ({ ...r, finish: r.id === (nearest && nearest.id) ? r.finish : null }));
   return { rows, more: Math.max(0, all.length - limit) };

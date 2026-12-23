@@ -44,6 +44,8 @@ const CASES = [
   { name: "story (picture answers)",  url: STORY,                              type: 200, open: "#story-go" },
 ];
 
+const LONG_QUOTE = "/practice/?mode=quote&qid=p-bellamy-with-a-view-to-these-two-ends-the-in";
+
 // The long-passage case is the real regression guard: the old code's cost
 // grew with passage length, so a short test would hide a reintroduced bug.
 const LONG_CASE = { name: "long passage (500+ chars)", url: "/practice/?mode=words&count=100", type: 300 };
@@ -270,7 +272,11 @@ for (const c of [CASES[0], CASES[1], CASES[2]]) {
 console.log("\nmusic on — the keypress is as fast with a station playing");
 /* plans/music-and-radio.md, section 5. Silence and a station, taken in
    turn three times each, with the piece changing in the middle of the
-   run. The handler's slowest in a hundred stays in its budget, and the
+   run. 420 keys of a quotation that does not end, and the first key left
+   out, as the keyboard's cases below have it. A test of 150 keys gave the
+   first key, which starts the run, and the last, which draws the results,
+   as its "slowest in a hundred", station or no station. The handler's
+   slowest in a hundred stays in its budget, and the
    middle key is no more than 0.3 ms slower than in silence. */
 {
   const took = { silence: [], station: [] };
@@ -281,7 +287,7 @@ console.log("\nmusic on — the keypress is as fast with a station playing");
       await page.addInitScript(() => { const A = window.Audio; window.Audio = function (...a) { const e = new A(...a); (window.__els = window.__els || []).push(e); return e; }; });
       await page.goto(BASE + "/practice/", { waitUntil: "domcontentloaded" });
       await page.evaluate(async (on) => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { q.preferences.bgSound = on ? "st-lofi" : "off"; return q; }); }, kind === "station");
-      await page.goto(BASE + "/practice/?mode=words&count=100", { waitUntil: "load" });
+      await page.goto(BASE + LONG_QUOTE, { waitUntil: "load" });
       await page.waitForSelector(".tt-char", { timeout: 10000 });
       if (kind === "station") { await page.click(".bg-float"); await page.waitForFunction(() => (window.__els || []).some((e) => !e.paused && e.currentTime > 0), null, { timeout: 10000 }); }
       await page.click(".tt-stage").catch(() => {});
@@ -291,16 +297,16 @@ console.log("\nmusic on — the keypress is as fast with a station playing");
         window.addEventListener("keydown", () => { t = performance.now(); }, true);
         window.addEventListener("keydown", () => { window.__ks.push(performance.now() - t); });
       });
-      const text = await page.$$eval(".tt-char", (els) => els.slice(0, 160).map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
-      await page.keyboard.type(text.slice(0, 80), { delay: 8 });
+      const text = await page.$$eval(".tt-char", (els) => els.slice(0, 420).map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+      await page.keyboard.type(text.slice(0, 210), { delay: 8 });
       if (kind === "station") await page.evaluate(() => window.__els.filter((e) => !e.paused).pop().dispatchEvent(new Event("ended")));
-      await page.keyboard.type(text.slice(80), { delay: 8 });
+      await page.keyboard.type(text.slice(210), { delay: 8 });
       took[kind].push(await page.evaluate(() => window.__ks));
       if (kind === "station") played += await page.evaluate(() => (window.__els.some((e) => !e.paused) ? 1 : 0));
     } catch (e) { console.log(`  FAIL  ${kind}  ${e.message.split("\n")[0]}`); fail++; }
     await page.close();
   }
-  const at = (k, q) => { const s = took[k].map((l) => pct(l.slice().sort((a, b) => a - b), q)).sort((a, b) => a - b); return s.length ? s[s.length >> 1] : 99; };
+  const at = (k, q) => { const s = took[k].map((l) => pct(l.slice(1).sort((a, b) => a - b), q)).sort((a, b) => a - b); return s.length ? s[s.length >> 1] : 99; };
   const mid = [at("silence", 0.5), at("station", 0.5)], slow = [at("silence", 0.99), at("station", 0.99)];
   const ok = played === 3 && slow[1] <= P99_BUDGET_MS && mid[1] - mid[0] <= 0.3;
   console.log(`  ${ok ? "PASS" : "FAIL"}  middle ${mid[0].toFixed(2)} ms in silence, ${mid[1].toFixed(2)} with a station; p99 ${slow[0].toFixed(2)} and ${slow[1].toFixed(2)} (budget ${P99_BUDGET_MS}); playing in ${played} of 3`);
@@ -409,7 +415,6 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
 /* The quote is one long one, the same each time, and 420 keys of it are
    timed: of a hundred keys the 99th percentile was the slowest key alone,
    and a different case failed on every run (December 22, 2026). */
-const LONG_QUOTE = "/practice/?mode=quote&qid=p-bellamy-with-a-view-to-these-two-ends-the-in";
 const KB_CASES = [{ ...CASES[0], type: 300 }, { ...LONG_CASE, name: "words (long passage)" }, { ...CASES[2], url: LONG_QUOTE, type: 420 }];
 /* "board" draws a full size board with its number pad, the most keys of any form. */
 /* "sound" runs it with Your keyboard as the key sound (release K4): a clicky build on a walnut case, with the sound on at half volume and the release sound on. The keypress costs what it did, and the keys do sound. */

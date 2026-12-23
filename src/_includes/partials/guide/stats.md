@@ -70,7 +70,7 @@ Today's count against your daily goal, with a bar, when you have set one under [
 
 ### How to open Stats
 
-Choose **Stats** under Your progress in the menu, choose **View stats**, under More in a results card's details, or press `Alt + S`. Stats opens over the page you are on, and a test you were typing is paused, not ended. **Close**, `Escape` or Back returns you to it.
+Choose **Stats** under Your progress in the menu, choose **All your runs**, under Against your record in a results card's Details, or press `Alt + S`. Stats opens over the page you are on, and a test you were typing is paused, not ended. **Close**, `Escape` or Back returns you to it.
 
 ### Before your first run
 

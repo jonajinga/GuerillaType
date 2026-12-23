@@ -1660,7 +1660,9 @@
         /* ── A poem, parable or idiom by its id ── */
         var cm = q.get("mode"), pin = q.get(cm === "idiom" ? "iid" : "pid");
         var files = { poem: "/data/poetry.json", parable: "/data/parables.json", idiom: "/data/idioms.json" };
-        if (files[cm] && pin) {
+        /* A poem from the shared files is not in that list: practice-boot.js
+           asks for its own file. */
+        if (files[cm] && pin && pin.indexOf("--") < 0) {
           /* A pick of a day before the poem was made whole opens as it
              was (engine/poem-before.js holds the rule; change both). */
           var pickDay = cm === "poem" && /^(\d{4}-\d{2}-\d{2})\./.exec(q.get("pick") || "");

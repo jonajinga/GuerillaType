@@ -659,7 +659,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
 
   /* The Apple way (the owner, 22 November 2026): the board's large
      places for Practice, Library and Play, in its order (Books is its
-     "All books", Keep the Fire its new defense game); Learn's and
+     "All books", Skyline Guard its new defense game); Learn's and
      Compete's chosen by the same reasoning; one small link under each
      lead, but Learn's since the tour moved to Settings and the Library's
      since Shelves moved into Browse (the owner, 22 November 2026); You
@@ -678,7 +678,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue"], "Every mode"],
       ...(ON ? { compete: ["Compete with others", ["Race", "Ranked runs", "Leaderboards", "Weekly leagues", "Duels"], null] } : {}),
       library: ["Explore the Library", ["Books", "Short stories", "Quotes", "Speeches"], null],
-      ...(ON ? {} : { play: ["Play", ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Keep the Fire"], "All games"] }),  // Missions left it for You (release 407)
+      ...(ON ? {} : { play: ["Play", ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"] }),  // Missions left it for You (release 407)
       learn: ["Learn to type", ["Start lessons", "All lessons", "All drills", "All challenges"], null],
     };
     const got = Object.fromEntries(allSecs.map((s) => [s.id, leadOf(s.id)]));
@@ -691,8 +691,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const sorted = (a) => JSON.stringify([...a].sort());
   chk(secPages.every((s) => sorted(s.page.links.map((i) => i.href)) === sorted(s.groups.flatMap((g) => g.items).filter((i) => !i.searchOnly && !i.panelOnly).map((i) => i.href)) && s.page.groups.every((g) => !!g.label && !!g.line)),
     "J. every link of a section is in one of its titled groups, each with its line (the menu's own rows, panelOnly, are in none: release 407)", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
-  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Lessons", ["Picture stories"]], ["Training", ["Coach", "Letter practice", "Adaptive practice", "Training", "Change your layout"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]]]) && byId.learn.page.lead.id === "places",
-    "J. Learn: the large places, then Picture stories, what is left of Lessons (December 23, 2026), Training whole, and what is left of Drills and Challenges; the games are Play's (release 119), and Together is You's (the owner, 22 November 2026); Lessons keeps its anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
+  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Lessons", ["Picture stories", "Subjects"]], ["Training", ["Coach", "Letter practice", "Adaptive practice", "Training", "Change your layout"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]]]) && byId.learn.page.lead.id === "places",
+    "J. Learn: the large places, then Picture stories and Subjects, what is left of Lessons (December 23, 2026), Training whole, and what is left of Drills and Challenges; the games are Play's (release 119), and Together is You's (the owner, 22 November 2026); Lessons keeps its anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
   /* Browse (The whole site until release 125) comes first (N.1): since
      the menu review of 22 November 2026 it holds Today and Shelves, and
      with accounts This season's book, in both builds, so no group is
@@ -855,7 +855,12 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     { name: "390x844", viewport: { width: 390, height: 844 }, touch: true },
     { name: "1440x900", viewport: { width: 1440, height: 900 } },
   ];
-  const FITS = ["/menu/learn/"];
+  /* Learn's page fit one phone screen until Subjects joined it (decided
+     in the owner's place by the coordinating session, December 23, 2026).
+     It may scroll by one row and no more. Its last row starts above the
+     bar, so the page shows that there is more, and scrolled to its end
+     the whole row stands above the bar. */
+  const NEARLY = "/menu/learn/", ROW = 48, PEEK = 10;
   const fitReport = [], colReport = [];
   const bad = { everything: [], h1: [], links: [], repeat: [], words: [], groups: [], rowShape: [], rowSize: [], rowFit: [], counts: [], youValues: [], find: [], held: [], primary: [], back: [], sideways: [], current: [], errors: [] };
   let rowsSeen = 0, rowsAt390 = 0, findsTried = 0;
@@ -906,7 +911,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
         const words = got.words.replace(/\b0\/\d+ tasks done/, "0/N tasks done").replace(/\b0\/\d+ picks typed/, "0/N picks typed").trim();
         if (words !== allowed) bad.words.push(`${where}: "${got.words.slice(0, 200)}" wanted "${allowed.slice(0, 200)}"`);
         if (got.back || got.find) bad.back.push(`${where}: a way back or a find field on a section's page`);
-        if (size.name === "390x844") fitReport.push({ href: m.href, scroll: got.scroll, rowEnds: a ? Math.round(a.bottom) : 0, barTop: Math.round(got.barTop) });
+        if (size.name === "390x844") fitReport.push({ href: m.href, scroll: got.scroll, rowStarts: a ? Math.round(a.bottom - a.h) : 0, rowEnds: a ? Math.round(a.bottom) : 0, barTop: Math.round(got.barTop) });
       }
 
       if (ev) {
@@ -1027,8 +1032,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   chk(colReport.filter((r) => r.href === "/menu/you/").every((r) => r.lastBottom <= 900), "J. and every group of You's is in view at 1440 by 900, with nothing to scroll for", JSON.stringify(colReport.filter((r) => r.href === "/menu/you/")));
   chk(rowsAt390 > 100 && bad.rowFit.length === 0, `J. at 390 px no row's name wraps, and at no width is a name or a value cut short (${rowsAt390} rows at 390 px)`, bad.rowFit.slice(0, 4).join(" | "));
   console.log(`  ....  at 390 by 844: ${JSON.stringify(fitReport)}`);
-  chk(fitReport.length === (ON ? 4 : 3) && fitReport.every((r) => FITS.includes(r.href) === (r.scroll <= 0 && r.rowEnds <= r.barTop)),
-    "J. at 390 by 844 Learn's page fits one screen, its menu and the Everything row above the bar with nothing to scroll; Practice's, Compete's and the Library's are longer and scroll (releases 407 and 436)", fitReport.map((r) => `${r.href} scrolls ${r.scroll} px, row ends ${r.rowEnds}, bar ${r.barTop}`).join(" | "));
+  chk(fitReport.length === (ON ? 4 : 3) && fitReport.every((r) => r.rowEnds - Math.max(0, r.scroll) <= r.barTop && (r.href === NEARLY) === (r.scroll <= ROW)
+      && (r.href !== NEARLY || r.rowEnds <= r.barTop || r.rowStarts <= r.barTop - PEEK)),
+    "J. at 390 by 844 Learn's page scrolls by one row at most, and its last row starts above the bar; Practice's, Compete's, and the Library's are longer; and scrolled to its end each page shows its last row whole above the bar (releases 407 and 436; December 23, 2026)", fitReport.map((r) => `${r.href} scrolls ${r.scroll} px, last row ${r.rowStarts} to ${r.rowEnds}, bar ${r.barTop}`).join(" | "));
   chk(bad.everything.length === 0, "J. a section's page ends with one row, Everything in <section>, a link to that section's Everything page at every width, 44 px at least; the fold-out list of release 407 is gone from every page (release 436; the owner, December 11, 2026)", bad.everything.slice(0, 2).join(" | "));
   chk(bad.primary.length === 0, "J. no filled button on a section's page or an Everything page", bad.primary.slice(0, 2).join(" | "));
   chk(bad.back.length === 0, "J. a section's page has no way back and no find field; an Everything page's way back is its section's name, to its section's page, 44 px; You's and The site's have none", bad.back.slice(0, 2).join(" | "));
@@ -1507,7 +1513,7 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
   /* A child's place is made from Families, and once there is one, your
      picture's menu opens with it (picture-menu.njk). */
   if (site.accounts.enabled) chk(/href="\/who\/"/.test(readFileSync(resolve("src/families.njk"), "utf8")) && /data-kids-only><a class="pm-row" href="\/who\/"/.test(readFileSync(resolve("src/_includes/partials/nav/picture-menu.njk"), "utf8")), "G. Who is typing? is a row of Families, and of your picture's menu once a child's place is made");
-  const PAST_FOUR = ["fireworks"];
+  const PAST_FOUR = ["fireworks", "fire"];
   const quiet = panelItems.filter((i) => i.searchOnly).map((i) => i.href);
   chk(JSON.stringify(quiet) === JSON.stringify(site.accounts.enabled ? [...want.slice(2).map((g) => g.url), ...VIA_TOGETHER] : want.filter((g) => PAST_FOUR.includes(g.id)).map((g) => g.url)), "G. the only items kept off a section's page are Compete's games after the first two, and Play's past the fourth of a block, which All games holds (release 385), the three kinds of group, which Together holds, and Who is typing?, which Families does", quiet.join(" "));
   chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && !inPlay.includes("/you/missions/") && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
@@ -1520,7 +1526,7 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
   const blockRows = (id) => JSON.stringify(holder.page.panel.blocks.filter((b) => id.includes(b.id)).map((b) => [b.id, b.label, b.items.map((i) => i.panelLabel || i.label)]));
   const wantBlocks = HOLDER === "compete"
     ? [["games", "Games", ["Catch the Word", "Typing Race", "All games"]]]
-    : [["arcade", "Arcade", ["Catch the Word", "Star Shooter", "Punctuation Storm", "Keep the Fire"]], ["race-and-puzzle", "Race and puzzle", ["Typing Race", "Boss Battle", "Typing Golf", "Ciphers"]]];
+    : [["arcade", "Arcade", ["Catch the Word", "Star Shooter", "Skyline Guard", "Punctuation Storm"]], ["race-and-puzzle", "Race and puzzle", ["Typing Race", "Boss Battle", "Typing Golf", "Ciphers"]]];
   chk(blockRows(wantBlocks.map((b) => b[0])) === JSON.stringify(wantBlocks)
     && (HOLDER === "compete" ? holder.page.panel.last.href === holder.page.all : games.every((g) => PAST_FOUR.includes(g.id) !== wantBlocks.flatMap((b) => b[2]).includes(g.title)) && holder.page.panel.last.href === "/games/" && holder.page.panel.last.label === "All games"),
     `G. ${HOLDER === "play" ? "Play's menu holds eight games in two blocks, Arcade and Race and puzzle, and ends with All games" : "Compete's menu shows its Games as three rows: Catch the Word, Typing Race and All games, which holds the rest"} (release 407)`, blockRows(wantBlocks.map((b) => b[0])));
@@ -1802,7 +1808,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     if (own) {
       if (!(backs.length === 1 && attr(backs[0][1], "href") === own.href && text(backs[0][2]) === own.label)) wrongBack.push(`${u} ${backs.map((l) => `${attr(l[1], "href")}="${text(l[2])}"`).join(" ")}`);
     }
-    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" && m[1] !== "/picture-stories/" && !own ? { href: m[1], label: index.get(m[1]) } : null;
+    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" && m[1] !== "/picture-stories/" && m[1] !== "/courses/" && !own ? { href: m[1], label: index.get(m[1]) } : null;
     let ld = null;
     try { ld = JSON.parse((html.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/) || [])[1] || "null"); } catch {}
     const graph = (ld && ld["@graph"]) || [];

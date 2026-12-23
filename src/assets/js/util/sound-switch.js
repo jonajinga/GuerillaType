@@ -41,6 +41,11 @@ export function soundChosen(prefs) {
   return typingSoundChosen(p) || (GAME_SOUNDS && p.gameSounds !== false && p.gameSoundVolume !== 0);
 }
 
+/* The fireworks on a new best have a sound of their own (fx/shell-sound.js).
+   It counts as something to hear, but it is heard too seldom to answer a
+   press of the switch, so it does not keep Click from being chosen. */
+const bestSoundOn = (p) => p.bestFireworks !== false && p.bestSound !== false;
+
 /* Has the person turned every sound off? */
 export function soundMuted(prefs) {
   return !!prefs && prefs.soundMuted === true;
@@ -48,7 +53,7 @@ export function soundMuted(prefs) {
 
 /* What the switch shows. */
 export function soundIsOn(prefs) {
-  return !soundMuted(prefs) && soundChosen(prefs);
+  return !soundMuted(prefs) && (soundChosen(prefs) || bestSoundOn(prefs || {}));
 }
 
 /* Turn every sound on or off, inside the press that asked. Resolves to

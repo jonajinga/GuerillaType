@@ -7,10 +7,11 @@
    answer AND the "This device has a physical keyboard" preference:
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
+import { poemHref } from "../engine/poem-id.js";
 import { reducedMotion } from "../util/motion.js";
 import { afterClose } from "../util/close-after-fade.js";
 import { countUp, COUNT_MS } from "../fx/count-up.js";
-import { celebrateBest, stopFireworks } from "../fx/best-fireworks.js";
+import { celebrateBest, stopFireworks, showAgain, fetchFireworks } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { readLog, PIECE_MS } from "../engine/active-time.js";
@@ -64,7 +65,7 @@ import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, custo
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning, playRelease, releaseSoundOn, keyboardSoundOn, refreshKeyboardVoice } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn, readingOnce } from "../profiles.js";
-import { runTagsOf } from "../engine/social.js";
+import { runTagsOf, cleanTags } from "../engine/social.js";
 import { mountPracticeTags } from "./practice-tags.js";
 import { noteModelLoaded } from "../engine/model-seen.js";
 import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
@@ -475,7 +476,7 @@ function verdictHtml(pass, word, line) {
 }
 import { runCoaching } from "../engine/coach/run.js";
 import { aimLine } from "../engine/coach/plan.js";
-import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, faceNotes } from "../engine/missions.js";
+import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, nearestTask, faceNotes } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS, PRICES, FIRST_RUN } from "../engine/depot.js";
 import { openDrop } from "../fx/supply-drop.js";
 /* Read only once an account's purse has been seen in this browser, so
@@ -496,6 +497,7 @@ import { middleOf, shownGap, gainOver, againstUsual } from "../util/results-verd
 import { readSession } from "../auth/session.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { hiddenParts, hiddenSections, cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
+import { keepRunChoices } from "../util/chart-choices.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
@@ -2808,9 +2810,27 @@ async function buildText() {
   }
   if (state.mode === "poem") {
     try {
-      const res = await fetch("/data/poetry.json", { cache: "default" });
-      const all = await res.json();
-      let item = pinOrFresh(all, "poem", params.get("pid"));
+      /* A poem from the shared files (engine/poem-store.js), a part at a
+         time when it is long: the part the address names, or the one
+         that holds the spot it names, or the one left last time. */
+      const pid = params.get("pid"), store = await import("../engine/poem-store.js");
+      let item = null;
+      if (store.isShared(pid)) {
+        const whole = await store.poemById(pid);
+        if (whole && whole.parts && !params.get("part") && startAt && startAt.key === spotKey({ kind: "poem", id: pid })) {
+          const spot = store.partAt(whole, startAt.at);
+          params.set("part", String(spot.part));
+          startAt = spot.at > 0 ? { ...startAt, key: spotKey({ kind: "poem", id: store.partId(pid, spot.part) }), at: spot.at } : null;
+        }
+        item = store.partOf(whole, params.get("part") || store.lastPart(pid));
+        if (item) { state._lastCorpusId = { ...(state._lastCorpusId || {}), poem: item.id }; if (item.of) store.keepPart(pid, item.part); }
+      }
+      /* In a child's place a poem drawn at random is from the children's shelf. */
+      if (!item && !pid && store.childsPlace()) {
+        const shelf = await store.poemFile("on/children").catch(() => []), row = pickFresh(shelf.map((r) => ({ id: r[0] })), "poem");
+        item = row && store.partOf(await store.poemById(row.id), 1);
+      }
+      if (!item) item = pinOrFresh(await store.firstPoems(), "poem", pid);
       /* A pick of a day before the poem was made whole opens as it was
          that day (engine/poem-before.js). */
       const pickDay = /^(\d{4}-\d{2}-\d{2})\./.exec(params.get("pick") || "");
@@ -2822,6 +2842,8 @@ async function buildText() {
         state._customMeta = {
           kind: "poem",
           sourceId: item.id || null,
+          /* Which part of a long poem this is, and how many there are. */
+          ...(item.of ? { part: item.part, of: item.of, spot: store.partId(item.id, item.part) } : {}),
           author: item.author || null,
           year: item.year || null,
           source: item.source || null,
@@ -2835,7 +2857,7 @@ async function buildText() {
         // places and the user types a space between lines (same
         // mechanic as inter-paragraph spaces in book mode).
         const lines = poemToLines(item.text);
-        return params.get("pid") === item.id || (item.was || []).includes(params.get("pid")) ? resumeAt(spotKey({ kind: "poem", id: item.id }), lines) : lines;
+        return params.get("pid") === item.id || (item.was || []).includes(params.get("pid")) ? resumeAt(spotKey({ kind: "poem", id: store.partId(item.id, item.part || 1) }), lines) : lines;
       }
     } catch {}
     return "Hope is the thing with feathers";
@@ -5010,7 +5032,9 @@ function handleFinish(result) {
   if (cm && cm.kind && cm.sourceId
       && (result.endCursor || 0) >= (result.targetLen || 0)
       && !(result.skipped && result.skipped.chars > 0)
-      && result.accuracy >= 80) {
+      && result.accuracy >= 80
+      /* A poem typed in parts is typed when its last part is. */
+      && !(cm.of && cm.part < cm.of)) {
     updateActive((p) => {
       p.corpusProgress = p.corpusProgress || {};
       const bucket = p.corpusProgress[cm.kind] = p.corpusProgress[cm.kind] || {};
@@ -5128,7 +5152,11 @@ function handleFinish(result) {
     if (result._missionLine) result._missionCoins = freshIds(missionsBefore, after).reduce((n, id) => n + (REWARDS[id.split(":")[0]] || 0), 0);
     result._campaignDay = face.day;
     result._missionMoves = rec.profile && missionsSnapBefore && !result.failed && rec.saved !== false
-      ? missionMoves(missionsSnapBefore, missionSnap(rec.profile, new Date(), { accounts: missionAccounts })) : null;
+      ? (() => {
+        const now = missionSnap(rec.profile, new Date(), { accounts: missionAccounts }), moved = missionMoves(missionsSnapBefore, now);
+        /* A run that moved none shows the task nearest its end instead. */
+        return { ...moved, nearest: moved.rows.length ? null : nearestTask(now) };
+      })() : null;
   } catch { result._missionLine = ""; result._campaignDay = ""; result._missionMoves = null; }
   /* A supply drop (engine/depot.js, plans/guerrilla-theme.md item 6):
      the day's first good run brings the same few GuerillaCoin for
@@ -6159,7 +6187,7 @@ function captionParts() {
   if (lesson && lesson.id === Number(state.lessonId)) {
     /* On a layout in another script the lesson cannot be typed: one
        sentence, and Training as its one button (release 32). */
-    if (!Letters.courseTypes(state.layout)) return [["tt-lesson-latin", `${esc(Letters.COURSE_LATIN)} <a class="btn btn--primary" href="/practice/?mode=letters">Start training</a>`]];
+    if (!Letters.courseTypes(state.layout)) return [["tt-lesson-latin", `${esc(Letters.COURSE_LATIN)} <a class="btn btn--primary" data-start-key href="/practice/?mode=letters">Start training</a>`]];
     const keys = lesson.keys ? [...lesson.keys] : [];
     const pairs = Array.isArray(lesson.pairs) ? lesson.pairs : [];
     /* A reading passage (release 247) is credited as a library text is:
@@ -6497,34 +6525,38 @@ function rememberResultDetails(open) {
   });
 }
 
-/* The sections of Details, in order (December 7, 2026; seven of them
-   since December 22, 2026). Each is a <details>; whether it opens when
+/* The sections of Details, in order (December 7, 2026; eight of them
+   since December 23, 2026). Each is a <details>; whether it opens when
    the card is drawn is kept per section in the preference resultSections
-   ({ id: true|false }), except Coaching, and a section can be hidden for
+   ({ id: true|false }), except What to train, and a section can be hidden for
    good in Settings, After a run, Results card (cardSections:
    util/results-layout.js, hiddenParts). */
 /* RESULT_SECTIONS: util/results-card-view.js. */
 const resultPrefs = () => ((getActive() || profile || {}).preferences) || {};
-/* Under this accuracy a run is one that Coaching was made for. */
+/* Under this accuracy a run is one that What to train was made for. */
 const ROUGH_ACC = 90;
 function sectionOpen(id, r) {
-  /* Coaching is not kept (the owner, December 12, 2026; release 430 had it
+  /* What to train is not kept (the owner, December 12, 2026; release 430 had it
      open): it starts closed, and open after a rough run (December 22). */
   if (id === "coaching") return !!r && !r.failed && Number(r.accuracy) < ROUGH_ACC;
   const v = resultPrefs().resultSections;
   if (!v || typeof v !== "object") return false;
   if (typeof v[id] === "boolean") return v[id];
-  /* Missions was a section of its own until it joined Earned. */
-  return id === "earned" && v.missions === true;
+  /* Missions was a section, then for a day the last part of Earned, and is a
+     section again. A person who left either open then has the other open too,
+     until they press one of them (rememberSection). */
+  return (id === "earned" && v.missions === true) || (id === "missions" && v.earned === true);
 }
 const cardSectionHidden = (id) => hiddenSections(resultPrefs()).includes(id);
 function rememberSection(id, open) {
   if (id === "coaching") return;
   if (sectionOpen(id) === !!open) return;
+  /* From the first press on, Earned and Missions each keep their own. */
+  const pair = id === "earned" ? { missions: sectionOpen("missions") } : id === "missions" ? { earned: sectionOpen("earned") } : {};
   updateActive((p) => {
     p.preferences = p.preferences || {};
     const was = p.preferences.resultSections;
-    p.preferences.resultSections = { ...(was && typeof was === "object" && !Array.isArray(was) ? was : {}), [id]: !!open };
+    p.preferences.resultSections = { ...(was && typeof was === "object" && !Array.isArray(was) ? was : {}), ...pair, [id]: !!open };
     return p;
   });
 }
@@ -6710,7 +6742,7 @@ function sourceCreditLines() {
   const pages = { poem: ["poetry", "poem"], parable: ["parables", "parable"] };
   if (meta && pages[meta.kind] && state.mode === meta.kind && meta.source && (meta.credit || workName(meta.source) !== meta.source)) {
     const [dir, noun] = pages[meta.kind];
-    const more = meta.sourceId ? ` <a href="/${dir}/${encodeURIComponent(meta.sourceId)}/" data-credit-more>About this ${noun}</a>` : "";
+    const more = meta.sourceId ? ` <a href="${meta.kind === "poem" ? poemHref(meta.sourceId) : `/${dir}/${encodeURIComponent(meta.sourceId)}/`}" data-credit-more>About this ${noun}</a>` : "";
     /* The edition with its credit (sourceLine), or, for an old source
        written as one string, that string. */
     const full = meta.credit ? sourceLine(meta, true).replace(/^from /, "From ") : htmlEscape(meta.source);
@@ -6878,9 +6910,24 @@ const FIGURES_TIP = "Speed counts whole words with no mistake left in them. Raw 
   });
   seen.observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
 }
+/* A press on the words "New personal best" gives the last show again. */
+if (resultsEl) resultsEl.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-best-again]")) showAgain(); });
+/* What the run did, for the show (fx/best-show.js, stepOf). A mode's own
+   best, in problems a minute or keystrokes an hour, has no round numbers. */
+function deedOf(r) {
+  const m = r._meta || {};
+  if (m.newBest) {
+    const u = (v) => toUnit(v, unitNow), gain = bestGain(r, m);
+    return { now: u(exactWpm(r)), prev: u(m.prevBest || 0), top: u(m.prevTop || 0), kinds: m.kinds || 1, unit: unitNow, gain: gain ? gain.gap.split(" ")[0] : "", figure: cardSpeed(r.wpm, r._wpmExact) };
+  }
+  const o = (r._endurance && r._endurance.best) ? r._endurance : r._puzzle;
+  const n = (b) => (b ? Number(b.ppm) || Number(b.kph) || Number(b.wpm) || 0 : 0);
+  return { now: n(o.best), prev: n(o.prevBest), unit: "" };
+}
 const runBest = (r) => !r.failed && !r._notSaved && !!((r._meta && r._meta.newBest) || (r._endurance && r._endurance.best) || (r._puzzle && r._puzzle.best));
 
 function renderResults(r) {
+  if (runBest(r) && !r._showGiven) fetchFireworks(resultPrefs());
   cardCount = null;
   /* The blank room the cursor's follow made below a long text goes with the text. */
   if (engine && engine.renderer && engine.renderer.resetFollow) engine.renderer.resetFollow();
@@ -6919,8 +6966,11 @@ function renderResults(r) {
      place, worded for zen: a zen run is practice and sets no personal
      best. "Longest zen run: 42 minutes", each one it set. */
   const zenSet = !r.failed && !r._notSaved && Array.isArray(meta.zenBests) ? meta.zenBests : [];
+  const bestWords = firstResult(meta) ? "Your first result" : "New personal best";
+  /* The words are a button where there was a show: one press gives it again. */
+  const again = runBest(r) && resultPrefs().bestFireworks !== false && !reducedMotion();
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">${firstResult(meta) ? "Your first result" : "New personal best"}</span>${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
+    ? `${again ? `<button type="button" class="results__pr results__pr--lifetime results__pr--again" data-best-again aria-description="Plays the fireworks again">${bestWords}</button>` : `<span class="results__pr results__pr--lifetime">${bestWords}</span>`}${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
     : zenSet.length
     ? `<span class="results__pr results__pr--lifetime">${zenSet.length === 1 ? "New zen best" : "New zen bests"}</span><span class="results__gain" id="tt-zen-best">${zenSet.map((z) => htmlEscape(zenBestLine(z.key, z.v, (w) => sp(w)))).join(" · ")}</span>`
     : (() => { const v = r.failed || r._notSaved ? null : usualVerdict(r, meta); return v ? `<span class="results__usual" id="tt-verdict" data-side="${v.side}">${usualHtml(v)}</span>` : ""; })();
@@ -7127,6 +7177,8 @@ function renderResults(r) {
     }
     for (const [mode, noun, pin] of [["idiom", "idiom", "iid"], ["poem", "poem", "pid"], ["parable", "parable", "pid"]]) {
       if (state.mode !== mode) continue;
+      const cm = state._customMeta;
+      if (mode === "poem" && cm && cm.of && cm.part < cm.of) return link("Next part", `/practice/?mode=poem&pid=${encodeURIComponent(cm.sourceId)}&part=${cm.part + 1}&from=poem`, `Type part ${cm.part + 1} of ${cm.of}.`);
       const tip = `Type another ${noun}, chosen at random.`;
       return params.get(pin) ? link(`Next ${noun}`, `/practice/?mode=${mode}`, tip) : fresh(`Next ${noun}`, tip);
     }
@@ -7140,7 +7192,10 @@ function renderResults(r) {
     return fresh("Next test", "Start again, with the same kind of test, length and word list.");
   }
   const row = [];
-  const more = [];
+  /* The card's other buttons, each beside what it acts on (the owner,
+     December 23, 2026; plans/results-sections.md, section 8): `more` stands
+     with the text in Run log, and `keysMore` under the keys to work on. */
+  const more = [], keysMore = [];
   /* Share, the second of the card's two main buttons (the board's card,
      plans/apple-sitewide.md, phase 3: Next test and Share, equal). The
      button is emitted bare; every data-share-* attribute on
@@ -7268,13 +7323,13 @@ function renderResults(r) {
       }
     }
     if ((plain || ranked) && state.mode !== "adaptive") {
-      more.push(moreBtn("Practice weak keys", { attrs: `href="/practice/?mode=adaptive"` }, "Practice that gives you more of the keys that slow you down."));
+      keysMore.push(moreBtn("Practice weak keys", { attrs: `href="/practice/?mode=adaptive"` }, "Practice that gives you more of the keys that slow you down."));
     }
     /* Drills from your own mistakes (release 260; engine/confusions.js):
        when a key this run typed in another's place makes a pair you
        have mixed up often enough to drill, counted with this run. */
     const mixed = mixedPairs(r);
-    if (mixed.length) more.push(moreBtn("Practice the keys you mixed up", { attrs: `id="tt-practice-confusions" href="${htmlEscape(drillHref(mixed))}"` }, "A short drill of the pairs of keys you mixed up, in words that hold both."));
+    if (mixed.length) keysMore.push(moreBtn("Practice the keys you mixed up", { attrs: `id="tt-practice-confusions" href="${htmlEscape(drillHref(mixed))}"` }, "A short drill of the pairs of keys you mixed up, in words that hold both."));
   }
   /* A failed run in a lesson, a book or a text of its own still gets
      the same text again, the reason it can be failed at all. */
@@ -7340,14 +7395,9 @@ function renderResults(r) {
     standingSent.add(r);
     sendStanding({ text: targetStr, keylog: r.keylog, wpm: exactWpm(r) });
   }
-  more.push(moreBtn("View stats", { attrs: `href="/stats/"` }, "See your speed over time, your weakest keys and every run you have typed."));
-  // The feedback path, in every mode: a note to me, or a review.
-  more.push(moreBtn("Send feedback", { tag: "button", attrs: `type="button" onclick="window.openFeedbackModal && window.openFeedbackModal()"` }, "Send me a note about anything: something broken, an idea, or something you wish worked differently."));
-  more.push(moreBtn("Leave a review", { attrs: `href="/contact/?about=review"` }, "Tell other typists what you think of the site. If you allow it, your review may appear on the reviews page."));
-
   /* The card's own layout, in Settings, over the card
      (util/results-layout.js, pages/settings-card.js). */
-  more.push(moreBtn("Edit this card", { attrs: `id="tt-card-edit" href="/settings/#results-card"` }));
+  const arrange = moreBtn("Arrange this card", { attrs: `id="tt-card-edit" href="/settings/#results-card"` });
 
   /* Details rows. Each is a title and its content; a row with nothing
      to show is left out. */
@@ -7405,7 +7455,8 @@ function renderResults(r) {
     service: r._servicePoints > 0 && Number.isFinite(r._serviceAll) && Number.isFinite(r._serviceWeek) ? { allBefore: r._serviceAll - r._servicePoints, all: r._serviceAll, week: r._serviceWeek, gain: r._servicePoints, since: r._withFirst ? "your first run" : "" } : null,
     honor: Number.isFinite(r._achTotal) && earned.length ? { since: r._withFirst ? "your first run" : "", before: Math.max(0, r._achTotal - earned.length), after: r._achTotal, ...runLines(earned.map((a) => a.id), unitNow), ribbons: (() => { try { return runRibbons(earned.map((a) => a.id), getActive()); } catch { return []; } })() } : null,
   }) : "";
-  /* Keys to work on: the last row of Coaching. A keyboard with the keys
+  /* Keys to work on: the last row of What to train, with the runs that
+     practice them under it. A keyboard with the keys
      marked, each with its own numbers in a tooltip; a layout or a text the
      board cannot draw gets the keys as a row of their own. */
   const offParts = hiddenParts(resultPrefs());
@@ -7415,7 +7466,7 @@ function renderResults(r) {
     return `<span class="results__weakkey" data-tip="'${name}': ${keyNumbers(k)}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
   }).join("")}</div>`;
   const weakTip = `${weakBoard ? "The warmer the key, the more it slowed you down. A dashed edge means you missed it. Press a marked key for its numbers. " : ""}The average leaves out pauses over ${KEY_PAUSE_MS / 1000} seconds.`;
-  const weakRow = weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-head"><h4 class="results__row-title results__weaklabel">Keys to work on</h4>${tipButton(weakTip, "About these keys")}</div><div class="results__row-body">${weakBoard}${weakList}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run.</p></div></div>` : "";
+  const weakRow = weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-head"><h4 class="results__row-title results__weaklabel">Keys to work on</h4>${tipButton(weakTip, "About these keys")}</div><div class="results__row-body">${weakBoard}${weakList}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run.</p>${keysMore.length ? `<div class="results__more">${keysMore.join("")}</div>` : ""}</div></div>` : "";
   /* Coaching (release 408): up to three items from this run's saved
      record and its own keys, none for a failed or unsaved run, nor with
      the switch off; a short or lesson run has only its place in the week's
@@ -7444,14 +7495,16 @@ function renderResults(r) {
   /* A run that does not count has no chart, no words and no replay: six
      keys have no shape, and the card says what happened and what to do. */
   const counted = !r.failed;
-  const missions = earnedOk && !offParts.has("missions") && r._missionMoves && r._missionMoves.rows.length
-    ? `<div class="results__missions" id="results-missions"><h4 class="results__row-title">Missions</h4>${missionRowsHtml({ rows: r._missionMoves.rows, arrow: ICONS.next })}</div>` : "";
+  /* Missions, a section of its own: the tasks the run moved, or the one
+     nearest its end when it moved none. */
+  const missions = earnedOk && !offParts.has("missions") && r._missionMoves && (r._missionMoves.rows.length || r._missionMoves.nearest)
+    ? `<div class="results__missions" id="results-missions">${missionRowsHtml({ rows: r._missionMoves.rows, nearest: r._missionMoves.nearest, arrow: ICONS.next, pays: (kind) => coinFigure(REWARDS[kind]) })}</div>` : "";
   /* The quiet lines under the figures. They stacked, and pushed the buttons
      off a phone's first screen, so two show at most, the most important
      first: the verdict of a lesson, a drill, or a challenge; a mission or
      a goal met; a break that is due; then the rest. The line that says why
-     a run set no best is one of the two. Any other is in Details, under
-     This run (the owner, December 22, 2026). */
+     a run set no best is one of the two. Any other is in Details, in
+     Run log (the owner, December 22, 2026). */
   const saved = !r.failed && !r._notSaved;
   const missionLine = (id, text, coins, href = "/you/missions/") => `<p class="results__note results__mission" id="${id}"><a class="results__row-link" href="${href}"><span>${htmlEscape(text)}</span>${coins > 0 ? ` ${coinFigure(coins)}` : ""}${icon("chevron-right")}</a></p>`;
   const quiet = quietLines([
@@ -7471,9 +7524,8 @@ function renderResults(r) {
   ], noBestLine ? 1 : 2);
   const sectionRows = {
     coaching: [coachItems.length ? `<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(coachItems)}</div></div>` : "", weakRow],
-    /* What the run earned, then a row for each mission task it moved
-       (release 350), under a small title of their own. */
-    earned: [...(offParts.has("earned") ? [] : [tallies, r._firstRun ? "" : xpRow, r._withFirst ? `<p class="results__note" id="tt-with-first">${htmlEscape(r._withFirst)}</p>` : ""]), missions],
+    earned: [...(offParts.has("earned") ? [] : [tallies, r._firstRun ? "" : xpRow, r._withFirst ? `<p class="results__note" id="tt-with-first">${htmlEscape(r._withFirst)}</p>` : ""])],
+    missions: [missions],
     words: !counted ? [] : [
       /* The answer first (the owner, December 22, 2026): the words that went
          wrong and the slowest, by name, each with the run that practices
@@ -7497,19 +7549,22 @@ function renderResults(r) {
          section 2) is left out of a timed test, whose time is its clock. */
       `<div class="results__row results__row--wide" id="results-figures-row"><div class="results__row-body results__facts"><span>Raw <b class="results__fig">${cardSpeed(r.raw, r._rawExact)}</b></span> <span id="results-consistency">Consistency <b class="results__fig">${consistencyHtml(r.consistency, showDecimals(prefs))}</b></span> <span id="results-fastest" hidden></span>${state.mode !== "time" && Number(r.ms) > 0 ? ` <span>Exact time <b class="results__fig" id="results-exact-time">${exactTime(r.ms)}</b></span>` : ""}${tipButton("Consistency is how even your speed was from word to word. The fastest second counts every key in it, as raw speed does.", "What these figures mean")}</div></div>`,
     ],
-    compared: [...comparedRows(r, meta, detailRow), todayRow(r, detailRow)],
+    compared: comparedRows(r, meta, detailRow, moreBtn),
     replay: counted ? [`<div class="results__row results__row--wide" id="results-replay-row" hidden><div class="results__row-body"><div class="results__replay" id="tt-results-replay"></div></div></div>`] : [],
+    /* The record of the run: what was typed, with its credit, its marks, and
+       the way back to it; the rules it was typed under; when; its tags. */
     run: [
+      detailRow("Text", `<p class="results__note" id="results-text">${htmlEscape(textLineFor(r))}</p>${credits.length ? `<div id="results-source-row">${credits.join("")}</div>` : ""}${resultQuoteId() ? `<div id="tt-quote-marks"></div>` : ""}${more.length ? `<div class="results__more">${more.join("")}</div>` : ""}`, `id="results-text-row"`),
+      factsRow("Setup", setupFacts(r), `id="results-setup-row"`),
+      factsRow("Typed", typedFacts(r), `id="results-typed-row"`),
       r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`,
-      resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : "",
-      credits.length ? detailRow("Source", credits.join(""), `id="results-source-row"`) : "",
       quiet.rest ? detailRow("Notes", quiet.rest, `id="results-notes-row"`) : "",
-      detailRow("Also", `<div class="results__more">${more.join("")}</div>`),
+      `<div class="results__row results__row--wide"><div class="results__row-body results__more">${arrange}</div></div>`,
     ],
   };
   const sectionsHtml = RESULT_SECTIONS.map(([id, title]) => {
     const rows = sectionRows[id].filter(Boolean);
-    /* Compared with you stays, empty and hidden, in the build with
+    /* Against your record stays, empty and hidden, in the build with
        accounts: the lines that arrive after the card is drawn (the
        rank, the crowd) are added to it (toCompared). */
     if (!rows.length && !(id === "compared" && document.querySelector('meta[name="gt-api"]'))) return "";
@@ -7645,7 +7700,7 @@ function renderResults(r) {
   if (quoteDuelOk) paintQuoteDuel(r);
   /* Tags and the quote's marks. Mounted after the card is in the DOM;
      each draws from the profile and writes back through personal.js. */
-  mountRunTags(document.getElementById("tt-run-tags"), r._sessionId);
+  mountRunTags(document.getElementById("tt-run-tags"), r._sessionId, { usualWith: (tag) => usualWithTag(r, meta, tag) });
   mountQuoteMarks(document.getElementById("tt-quote-marks"), resultQuoteId());
   mountCardFavorite(document.getElementById("tt-card-favorite"), resultQuoteId(), document.getElementById("tt-quote-marks"));
   /* The results-card Share button gets its three URLs from one call.
@@ -7689,7 +7744,7 @@ function renderResults(r) {
   enterGap = Math.max(ENTER_GAP_MS.least, Math.min(ENTER_GAP_MS.most, strokes ? 1.8 * r.ms / strokes : 0));
   resultsEl.hidden = false;
   /* The room for the rank is kept only where its line will fit; a longer
-     one goes under Compared with you, and leaves no empty line behind. */
+     one goes under Against your record, and leaves no empty line behind. */
   const roomFor = resultsEl._card.late && !(r._meta && r._meta.newBest) ? likelyRank(r) : "";
   if (roomFor && !lateFits(rankLineHtml(roomFor))) { resultsEl._card.late = false; layoutCard(); }
   resultsShownAt = performance.now();
@@ -7723,10 +7778,13 @@ function renderResults(r) {
      the per-word chart takes the first screen instead. */
   let detail = null;
   const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode, plainLetters: engine ? engine.plainLetters : undefined };
-  const chartNow = () => chartInput(cardLayout((getActive() || profile).preferences));
+  const chartNow = () => chartInput((getActive() || profile).preferences);
+  /* A choice made on the chart is kept; the chart has drawn it already, so
+     the card is told not to draw it again (layoutCard). */
+  const onChoice = (next) => { keepRunChoices(next); if (resultsEl._card) resultsEl._card.chart = JSON.stringify(chartNow()); };
   try {
     detail = mountRunDetail(null, {
-      ...runInput, ...chartNow(),
+      ...runInput, ...chartNow(), onChoice,
       slots: {
         chart: document.getElementById("results-speed"),
         chars: document.getElementById("results-chars"),
@@ -7734,33 +7792,16 @@ function renderResults(r) {
       },
     });
   } catch (e) { console.warn("[results] run detail failed", e); }
-  /* The chart again, alone, when the layout asks for other smoothing
-     or another height (layoutCard). */
+  /* The chart again, alone, when Settings asks for other smoothing or other
+     lines while the card shows (layoutCard). It follows its box's width and
+     height by itself (viz/chart.js). */
   resultsEl._card.chart = JSON.stringify(chartNow());
   resultsEl._card.run = runInput;
   resultsEl._card.redrawChart = (opts) => {
     const slot = document.getElementById("results-speed");
     if (!detail || !slot || !slot.querySelector("[data-run-chart]")) return;
-    chartWidth = Math.round(slot.getBoundingClientRect().width);
-    try { mountRunDetail(null, { ...runInput, ...opts, slots: { chart: slot } }); } catch (e) { console.warn("[results] chart", e); }
+    try { mountRunDetail(null, { ...runInput, ...opts, onChoice, slots: { chart: slot } }); } catch (e) { console.warn("[results] chart", e); }
   };
-  /* The chart is drawn at the width its box has, and a closed section
-     has none. It is drawn again, before the next paint, whenever its box
-     gains or changes its width: when the section opens, when the card is
-     shown, when the window resizes. Its height is fixed by the style
-     sheet, so nothing around it moves. */
-  let chartWidth = 0;
-  {
-    const slot = document.getElementById("results-speed");
-    if (slot && typeof ResizeObserver === "function") {
-      const watch = new ResizeObserver(() => {
-        if (!slot.isConnected) { watch.disconnect(); return; }
-        const w = Math.round(slot.getBoundingClientRect().width);
-        if (w > 0 && w !== chartWidth && resultsEl._card && resultsEl._card.redrawChart) resultsEl._card.redrawChart(chartNow());
-      });
-      watch.observe(slot);
-    }
-  }
   /* Missed words: how many of the run's words had a wrong key, as 4/15,
      and each such word once, in the order typed (engine/metrics.js,
      analyseRun); the figure's tooltip names them all. Then the slowest. */
@@ -7930,8 +7971,9 @@ function renderResults(r) {
   offerAccount(resultsEl, r, { runs: Number(((getActive() || profile || {}).lifetime || {}).sessions) || 0 });
   /* Fireworks on any new personal best: the test's, an endurance length's
      or a mode's (fx/best-fireworks.js). */
-  if (runBest(r)) {
-    celebrateBest({ prefs: ((getActive() || profile).preferences) || null }).catch(() => {});
+  if (runBest(r) && !r._showGiven && resultsEl.dataset.glarses !== "true") {
+    r._showGiven = true;
+    celebrateBest({ prefs: ((getActive() || profile).preferences) || null, deed: deedOf(r), host: resultsEl }).catch(() => {});
   }
 }
 
@@ -7972,7 +8014,7 @@ function paintPercentile(r) {
    keeps one line of room for them from its first paint, when one is
    due (`late`, util/results-layout.js); the first to arrive fills it,
    if it fits on one line, measured out of sight first. Any other goes
-   under Compared with you, in Details, which is below the
+   under Against your record, in Details, which is below the
    first screen or closed. */
 function lateDue(r) {
   if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || (engine && engine._stopped)) return false;
@@ -8032,7 +8074,7 @@ function addLate(card, html, id) {
   card.lateSeen.add(id);
   if (card.late && lateFits(html)) {
     /* The rank is the line the room is for: when it comes second, the
-       line that took the room goes under Compared with you instead. */
+       line that took the room goes under Against your record instead. */
     const old = card.lateHtml, oldId = card.lateId;
     if (!old || id === "percentile") {
       card.lateHtml = html;
@@ -8053,7 +8095,8 @@ function toCompared(html, id) {
   row.className = "results__row";
   row.dataset.lateRow = id;
   row.innerHTML = `<div class="results__row-body">${html}</div>`;
-  body.append(row);
+  /* Before the way to all your runs, which stays last. */
+  body.insertBefore(row, body.querySelector(":scope > [data-row-last]"));
   syncSections();
 }
 
@@ -8096,7 +8139,7 @@ function syncSections() {
   const secs = [...resultsEl.querySelectorAll(".results__section")];
   for (const sec of secs) {
     const rows = [...sec.querySelectorAll(":scope > .results__section-body > :is(.results__row, .results__missions)")];
-    const empty = !rows.some((row) => !row.hidden && !(row.id === "tt-run-tags" && !row.children.length));
+    const empty = !rows.some((row) => !row.hidden && !row.hasAttribute("data-row-last") && !(row.id === "tt-run-tags" && !row.children.length));
     sec.hidden = empty || cardSectionHidden(sec.dataset.section);
   }
   const earnedSec = resultsEl.querySelector("#results-sec-earned");
@@ -8216,15 +8259,14 @@ function layoutCard() {
   const data = resultsEl._card;
   if (!data || !resultsEl.querySelector(".results__parts")) return;
   const layout = cardLayout((getActive() || profile).preferences);
-  const had = resultsEl.getAttribute("data-chart-height") || "medium";
   arrangeCard(resultsEl, layout, data);
   if (cardCount) cardCount.rebind(countedOnCard());
   syncSections();
   if (data.who && !resultsEl.hidden) import("../social/run-who.js").then((m) => m.fitWho(resultsEl)).catch(() => {});
   syncChartRow();
-  const want = chartInput(layout);
+  const want = chartInput((getActive() || profile).preferences);
   const key = JSON.stringify(want);
-  if (data.redrawChart && (key !== data.chart || had !== layout.chart.height)) {
+  if (data.redrawChart && key !== data.chart) {
     data.chart = key;
     data.redrawChart(want);
   }
@@ -8294,13 +8336,14 @@ function setupLineFor(r) {
   const note = typeof r.mods === "string" && r.mods ? noteForCode(r.mods) : "";
   return note ? `${line} · ${note}` : line;
 }
+function listNameOf(id) {
+  let opt = null;
+  try { opt = document.querySelector(`#tt-wordlist option[value="${CSS.escape(id || "")}"]`); } catch {}
+  return isMix(id) ? mixName(id, { whole: true }) : opt ? opt.textContent.trim() : themedName(id) || id;
+}
 function setupLinePlain(r) {
   const rule = r.rule && r.rule !== "standard" ? r.rule : "";
-  const listName = (id) => {
-    let opt = null;
-    try { opt = document.querySelector(`#tt-wordlist option[value="${CSS.escape(id || "")}"]`); } catch {}
-    return isMix(id) ? mixName(id, { whole: true }) : opt ? opt.textContent.trim() : themedName(id) || id;
-  };
+  const listName = listNameOf;
   const target = Array.isArray(r.target) ? r.target.join(" ") : String(r.target || "");
   const plainRun = !activeChallenge && !state._wordPractice && !state._dailyText && !state._hourText && (ranked || plainTest());
   if (plainRun && (r.mode === "time" || r.mode === "words" || r.mode === "quote" || r.mode === "dialogue" || r.mode === "dictionary")) {
@@ -8476,7 +8519,7 @@ function usualVerdict(r, meta) {
   return speeds.length < USUAL_MIN ? null : againstUsual(exactWpm(r), middleOf(speeds), unitNow);
 }
 
-/* Compared with you (December 8, 2026): this run against your own runs
+/* Against your record (December 8, 2026): this run against your own runs
    of the same test. Each row is there only when there is something to
    compare, and none for a run that failed or was not saved. The lines
    about other typists arrive later (addLate, toCompared). Returns the
@@ -8485,12 +8528,11 @@ function usualVerdict(r, meta) {
    it, on every device in the account. It was a line under the run's own
    time on the card's face until December 22, 2026, where it was not about
    the run. A sync brings it up to date (gt:synced, near the top). */
-function todayRow(r, detailRow) {
-  const text = r.failed || r._notSaved ? "" : typedTodayText();
-  return text ? detailRow("Today", `<p class="results__note" id="results-today">${htmlEscape(todayWords(text))}</p>`, `id="results-today-row"`) : "";
-}
-function comparedRows(r, meta, detailRow) {
+function comparedRows(r, meta, detailRow, moreBtn) {
   if (r.failed || r._notSaved) return [];
+  /* A first run or a second has nothing to stand against. */
+  const recent = recentRunsOfTest(r, meta);
+  if (recent.length < USUAL_MIN) return [];
   const rows = [];
   const prev = Number(meta.prevBest);
   /* A new best is the line under the speed, gain and all: not said twice. */
@@ -8498,8 +8540,7 @@ function comparedRows(r, meta, detailRow) {
     const line = `${unitValueText(shownGap(prev, exactWpm(r), unitNow), unitNow)} ${unitNow} under your best of ${spv(prev)}`;
     rows.push(detailRow("Personal best", `<p class="results__note" id="tt-compare-best">${htmlEscape(line)}</p>`, `id="results-best-row"`));
   }
-  const recent = recentRunsOfTest(r, meta);
-  if (recent.length >= USUAL_MIN) {
+  {
     /* The last runs of this test, oldest first, with this one at the end. */
     const speeds = recent.map((s) => runWpm(s, unitNow));
     rows.push(detailRow("Speed", trendHtml({ before: speeds.slice().reverse(), now: exactWpm(r), usual: middleOf(speeds), say: spv, unit: unitNow }), `id="results-recent-row"`));
@@ -8514,7 +8555,63 @@ function comparedRows(r, meta, detailRow) {
       rows.push(detailRow("Accuracy", `<p class="results__note" id="tt-compare-accuracy">${htmlEscape(text)}</p>`, `id="results-accuracy-row"`));
     }
   }
+  const today = typedTodayText();
+  if (today) rows.push(detailRow("Today", `<p class="results__note" id="results-today">${htmlEscape(todayWords(today))}</p>`, `id="results-today-row"`));
+  rows.push(`<div class="results__row results__row--wide" data-row-last><div class="results__row-body results__more">${moreBtn("All your runs", { attrs: `href="/stats/#history"` })}</div></div>`);
   return rows;
+}
+/* The usual speed of this test's runs that carry a tag, for the line under
+   the tag in Run log, or "" with too few of them to have a usual. */
+function usualWithTag(r, meta, tag) {
+  if (!meta.bestKey) return "";
+  const speeds = [];
+  for (const s of (getActive() || {}).sessions || []) {
+    if (!s || s.suspect || s.noBest || !cleanTags(s.tags).includes(tag)) continue;
+    let key = null;
+    try { key = testKey(setupOfRun(s)); } catch {}
+    if (key === meta.bestKey) speeds.push(runWpm(s));
+    if (speeds.length >= USUAL_RUNS) break;
+  }
+  return speeds.length < USUAL_MIN ? "" : sp(middleOf(speeds));
+}
+/* ---- Run log's rows ---- */
+const factsRow = (title, facts, attrs) => (facts.length ? detailRowHtml(title, `<p class="results__facts">${facts.map(([name, value]) => `<span>${name ? `${htmlEscape(name)} ` : ""}<b class="results__fig">${htmlEscape(value)}</b></span>`).join(" ")}</p>`, attrs) : "");
+/* What was typed: the word list by its name, or the piece by its own, and how
+   many words of it. The rules it was typed under are the row below. */
+function textLineFor(r) {
+  const target = Array.isArray(r.target) ? r.target.join(" ") : String(r.target || ""), end = Number(r.endCursor);
+  const n = (Number.isFinite(end) && end > 0 ? target.slice(0, end) : target).split(/\s+/).filter(Boolean).length;
+  const fromList = !state.bookSlug && !state.lessonId && !state.drillId && !activeChallenge && !state._wordPractice && !state._dailyText && !state._hourText
+    && ["time", "words", "tape", "zen", "adaptive"].includes(state.mode);
+  const what = fromList ? listNameOf(typedList()) : cardLineFor({ ...r, rule: "standard", mods: "" });
+  return n ? `${what}, ${n.toLocaleString("en-US")} ${n === 1 ? "word" : "words"}` : what;
+}
+/* The keyboard, then what differs from the standard test. Punctuation and
+   numbers are said either way, but only for the two tests that have those
+   switches; the list and its language are in Text. */
+function setupFacts(r) {
+  const out = [["Keyboard", layoutName(state.layout)]], c = runPrefs || {};
+  if (["time", "words"].includes(state.mode) && !state.bookSlug && !state.lessonId && !r.lessonId) {
+    const x = String(state._extras || "");
+    out.push(["Punctuation", x.includes("p") ? "on" : "off"], ["Numbers", x.includes("n") ? "on" : "off"]);
+    if (x.includes("b")) out.push(["Spelling", "British"]);
+  }
+  const level = RULE_LEVELS.find((l) => l.id === r.rule);
+  if (level) out.push(["Rules", level.name.toLowerCase()]);
+  for (const [key, name] of [["forgiveErrors", "Forgive errors"], ["ignoreCapitalization", "Ignore capitalization"], ["skipPunctuation", "Skip punctuation"], ["blindMode", "Blind mode"]]) if (c[key]) out.push([name, "on"]);
+  if (c.stopOnError && c.stopOnError !== "off") out.push(["Stop on error", c.stopOnError === "word" ? "word" : "letter"]);
+  const mods = typeof r.mods === "string" && r.mods ? noteForCode(r.mods).replace(/^with /, "") : "";
+  if (mods) out.push(["Modifiers", mods]);
+  return out;
+}
+/* When, by the person's own clock, and for how long. A timed test's time is
+   its clock, as on the line under the chart. */
+function typedFacts(r) {
+  const s = r._sessionId ? ((getActive() || {}).sessions || []).find((x) => x && x.id === r._sessionId) : null;
+  const at = new Date(s && s.at ? s.at : Date.now());
+  const out = [["", `${at.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}, ${at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`]];
+  if (state.mode !== "time" && Number(r.ms) > 0) out.push(["Exact time", exactTime(r.ms)]);
+  return out;
 }
 
 function startWordPractice(list) {
@@ -11375,7 +11472,7 @@ async function typeFromSpot(spec) {
       const q = kind === "quote" ? `mode=quote&quote=id&qid=${encodeURIComponent(sid)}` : `mode=${kind}&${idParam}=${encodeURIComponent(sid)}`;
       try { history.replaceState(null, "", `/practice/?${q}${from ? `&from=${encodeURIComponent(from)}` : ""}`); } catch {}
     }
-    const key = spotKey({ kind, id: sid });
+    const key = spotKey({ kind, id: state._customMeta.spot || sid });
     startAt = at > 0 ? { key, at } : null;
     if (!(at > 0)) lastSpotKey = key;
   } else {

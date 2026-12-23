@@ -416,7 +416,7 @@ export async function mountSettings({ signal } = {}) {
     /* The words blurred until the text has the keyboard (release 221), on. */
     "focusBlur",
     /* Fireworks on a new personal best, on. */
-    "bestFireworks",
+    "bestFireworks", "bestSound",
     /* Save results (the owner, December 13, 2026), on. */
     "saveResults",
     /* Move to the results (plans/race-and-replay-polish.md, S1), on. */
@@ -554,7 +554,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "saveResults", "resultsJump", "recentSearches", "crowdGhosts", "helpButton", "askCoach", "focusBlur", "soundRelease", "gameSounds", "motion"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "bestSound", "saveResults", "resultsJump", "recentSearches", "crowdGhosts", "helpButton", "askCoach", "focusBlur", "soundRelease", "gameSounds", "motion"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;
@@ -708,6 +708,11 @@ export async function mountSettings({ signal } = {}) {
   let pageForCard = null;
   const cardSettings = mountCardSettings({ signal, changed: () => { if (pageForCard) pageForCard.refresh(); } });
   bindPreference(document.getElementById("pref-soundVolume"), "soundVolume", (v) => parseInt(v, 10) / 100);
+  /* One show of the fireworks on a new best, behind its own rows. */
+  const preview = document.getElementById("best-preview");
+  if (preview) preview.addEventListener("click", () => {
+    import("../fx/best-fireworks.js").then((m) => m.previewFireworks(((getActive() || {}).preferences) || {}, preview.closest(".settings-group"))).catch(() => {});
+  });
   bindPreference(document.getElementById("pref-gameSoundVolume"), "gameSoundVolume", (v) => parseInt(v, 10) / 100);
   Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => {
     const n = SPEED_FLOORS.has(k) ? inputWpm(parseFloat(v), speedUnit()) : parseInt(v, 10);
@@ -1397,7 +1402,7 @@ export async function mountSettings({ signal } = {}) {
     try { inFamily = !!localStorage.getItem("tt:families"); } catch {}
     const ok = await confirmModal({
       title: "Delete everything in this browser?",
-      message: "Every profile, run, achievement, replay and saved text will be deleted, with your theme, your background picture, the Wikipedia articles kept here and lesson bests. This cannot be undone."
+      message: "Every profile, run, achievement, replay and saved text will be deleted, with the picture books typed here, your theme, your background picture, the Wikipedia articles kept here and lesson bests. This cannot be undone."
         + (signedIn ? " It also signs you out of your account on this device." : "")
         + (inAccount ? " Your account is not touched: the profiles in it stay there and come back when you sign in again." : "")
         + (shortLinks ? " The short links you made stay on this site until they expire, and this browser can no longer delete them." : "")
@@ -1469,6 +1474,8 @@ export async function mountSettings({ signal } = {}) {
     if (readRoom()) try { await (await import("../child-room.js")).wipeChildren(); } catch {}
     // Highlights and notes, in their own IndexedDB database.
     try { await (await import("../highlights/store.js")).clearAll(); } catch {}
+    // The picture books kept on this computer (story/book.js).
+    try { localStorage.removeItem("gt:books"); } catch {}
     location.reload();
   });
 

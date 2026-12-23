@@ -31,6 +31,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { findsSetting } from "./lib/settings-pages.mjs";
+import { openChart } from "./lib/test-bar.mjs";
 import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -227,7 +228,7 @@ async function typeRun(p) {
     if (i === Math.floor(t.length / 2)) seen.push(await p.evaluate(() => ({ v: document.querySelector("#tt-live [data-live='wpm']").textContent, l: document.querySelector("#tt-live .live-stats__metric--wpm .live-stats__label").textContent })));
   }
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
-  await p.waitForSelector("#results-speed .run-detail__chart svg path", { timeout: 15000 }).catch(() => {});
+  await openChart(p);
   await p.waitForTimeout(400);
   return seen[0];
 }
@@ -409,7 +410,8 @@ let sharedQuery = "";
       localStorage.setItem("tt:profiles", JSON.stringify(all));
     });
     await p.goto(B + "/stats/", { waitUntil: "load" });
-    await p.waitForFunction(() => /\d/.test((document.querySelector('[data-tile="bestWpm"]') || {}).textContent || ""), null, { timeout: 20000 });
+    /* The page is built with a 0 in the tile, so the wait is for another. */
+    await p.waitForFunction(() => /[1-9]/.test((document.querySelector('[data-tile="bestWpm"]') || {}).textContent || ""), null, { timeout: 20000 });
     const edge = await p.evaluate(() => document.querySelector('[data-tile="bestWpm"]').textContent.trim());
     chk(U.speedValue(edgeWpm, "cps") === "16.23" && edge === "16.23", "F. a best of 16.2348 cps beside a lifetime best of 16.235 cps reads 16.23 on the tile, as on its card, never 16.24", `${edge} / card ${U.speedValue(edgeWpm, "cps")}`);
   }

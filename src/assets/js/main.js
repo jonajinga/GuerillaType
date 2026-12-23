@@ -194,6 +194,9 @@ if (document.querySelector('meta[name="gt-api"]')) {
   window.addEventListener("pageshow", (e) => { if (e.persisted && left()) goOn(); });
 }
 
+/* A picture book goes by itself 90 days after its last word (story/book.js). */
+try { if (localStorage.getItem("gt:books")) import("./story/book.js").then((m) => m.readBooks()).catch(() => {}); } catch {}
+
 /* Share buttons, every page. The listener is delegated from the
    document, so a button rendered later (the results card is built when
    a run finishes) is wired without anyone remembering to call this
@@ -527,6 +530,7 @@ const map = {
   "practice-storm": () => import("./pages/storm-boot.js" + _v),
   "practice-star-shooter": () => import("./pages/star-shooter-boot.js" + _v),
   "practice-typing-golf": () => import("./pages/typing-golf-boot.js" + _v),
+  "practice-guard": () => import("./pages/guard-boot.js" + _v),
   "practice-ciphers": () => import("./pages/ciphers-boot.js" + _v),
   "practice-keep-the-fire": () => import("./pages/keep-the-fire-boot.js" + _v),
   "practice-fireworks": () => import("./pages/fireworks-boot.js" + _v),
@@ -578,7 +582,7 @@ const map = {
   contact: () => import("./pages/contact-boot.js" + _v),
   idioms: () => import("./pages/corpus-boot.js" + _v),
   parables: () => import("./pages/corpus-boot.js" + _v),
-  poetry: () => import("./pages/corpus-boot.js" + _v),
+  poetry: () => import("./pages/poems-boot.js" + _v),
   /* The proverbs and the riddles, on the same list (release 215). */
   proverbs: () => import("./pages/corpus-boot.js" + _v),
   riddles: () => import("./pages/corpus-boot.js" + _v),
@@ -669,3 +673,19 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   import("./tour/tour.js").then((m) => m.start()).catch(() => { location.href = a.href; });
 });
+
+/* The footer (partials/footer/site-footer.njk): its groups open in place on
+   a phone, and its camp is asked for within 600 px of the window. The home
+   page hides it while a test shows, and what is hidden is near nothing. */
+const foot = document.querySelector(".site-footer");
+if (foot) {
+  foot.addEventListener("click", (e) => {
+    const b = e.target.closest(".site-footer__toggle");
+    if (b) b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"));
+  });
+  if (window.IntersectionObserver) new IntersectionObserver((seen, io) => {
+    if (!seen.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    import("./foot/camp.js").catch(() => {});
+  }, { rootMargin: "600px" }).observe(foot);
+}

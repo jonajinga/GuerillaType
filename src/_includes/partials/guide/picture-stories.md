@@ -26,6 +26,20 @@ At the end the whole story stands under its picture. **Type it again** starts it
 
 *A Sad Salad* uses only the keys of the home row, the semicolon, and the space bar. It has no capital letters. You can type it as soon as you have met those keys, and the [lessons page](/lessons/) offers it after the lesson on H, on a layout with that home row.
 
+### A poem as a story
+
+“The Owl and the Pussy-Cat” is Edward Lear's poem, and “Ozymandias” is Percy Bysshe Shelley's, each word for word, with a picture for each line. The owl's is the longest of the stories. “Ozymandias” is for older readers. The curly quotation marks are typed with the plain quotation mark key, and the long dash with the hyphen.
+
+### Make a picture book
+
+"I Saw a Ship A-Sailing" is a rhyme of four verses, and each verse, once typed, adds its part to the picture. Type the whole book alone, or take turns.
+
+1. Type a name for the book, or leave it empty, and press **Start**.
+2. To change turns, press the button that says who types, at any word. Choose a name or type a new one.
+3. At the end, press **Print the book**. It prints on two sheets that fold into eight pages, with the names of the people who typed it.
+
+A book waits for you: leave it, and **Go on** takes it up at the same word. Anyone who uses the browser can finish it. A book left unfinished is deleted 90 days after its last word. A finished book stays in that browser until somebody deletes it, with the names in it, and never leaves it. **Delete this book** is on its first page and its last.
+
 ### Follow the story without the picture
 
 Before you start, choose what to show:
@@ -44,4 +58,4 @@ A story has a few low sounds: a wing, a pebble in water. They start on, and begi
 
 ### What is kept
 
-This browser keeps the day you finished a story, with the speed and the accuracy of your best run. A check then stands by the story's name. A story is not a test: it adds nothing to your stats, and sets no personal best. With [Save results](/settings/after-a-run/#pref-saveResults) off, nothing is kept.
+This browser keeps the day you finished a story, with the speed and the accuracy of your best run. A check then stands by the story's name. A story is not a test: it adds nothing to your stats, and sets no personal best. Of a picture book no speed is kept, only the names and who typed which words. With [Save results](/settings/after-a-run/#pref-saveResults) off, nothing is kept.

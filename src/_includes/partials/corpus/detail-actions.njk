@@ -34,7 +34,7 @@
       the reader in Zen, the text alone, where a paragraph (a stanza) can
       still be read alone. -#}
   <div class="corpus-page__go ap-pair">
-    <a class="btn btn--primary" href="{{ typeHref }}" data-type-this>Start typing</a>
+    <a class="btn btn--primary" href="{{ typeHref }}" data-start-key data-type-this>Start typing</a>
     <a class="btn" href="/read/?{{ ITEM.kind }}={{ ITEM.id }}&amp;zen=1" id="corpus-read-link">{% inlineSvg "book-open-text" %}<span>Read</span></a>
   </div>
   <div class="menu-anchor">
@@ -122,7 +122,9 @@
      multi-line and the HTML minifier is free to collapse whitespace
      inside an attribute value, which would quietly change what gets
      saved and typed. */
-  const ITEM = {{ ITEM | dump | safe }};
+  {% if ITEM.later %}/* A shared poem (src/poem-shared.njk): what pages/poem-boot.js read. */
+  const { poemPage } = await import("/assets/js/pages/poem-boot.js?v={{ cssVersion }}");
+  const ITEM = await poemPage;{% else %}const ITEM = {{ ITEM | dump | safe }};{% endif %}
   menuButton(document.getElementById("corpus-more"), document.getElementById("corpus-more-menu"));
   mountQuoteMarks(document.getElementById("corpus-marks"), ITEM.id, ITEM.kind);
   /* Add to collection: the sheet's script comes with the first press. */

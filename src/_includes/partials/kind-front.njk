@@ -31,8 +31,19 @@
   {%- if ft.line %}
   <p class="kind-feature__line" data-calm-content>{{ ft.line | reading }}</p>
   {%- endif %}
-  {{ apple.pair({ label: "Start typing", href: ft.type, attrs: 'aria-describedby="kind-feature-title"' }, { label: "Read", href: ft.read, icon: "book-open-text", attrs: 'aria-describedby="kind-feature-title"' }, { cls: "kind-feature__go" }) }}
+  {{ apple.pair({ label: "Start typing", start: true, href: ft.type, attrs: 'aria-describedby="kind-feature-title"' }, { label: "Read", href: ft.read, icon: "book-open-text", attrs: 'aria-describedby="kind-feature-title"' }, { cls: "kind-feature__go" }) }}
 </section>
+{%- endif %}
+{#- Ways to browse, where a kind has too many texts for one list
+    (src/poetry.njk): kf.browse, [name, address]. -#}
+{%- if kf.browse %}
+<nav class="ap-rows glist kind-browse" aria-label="Browse">
+  <div class="glist__group"><ul class="glist__rows">
+    {%- for b in kf.browse %}
+    <li><a class="glist__row" href="{{ b[1] }}"><span class="glist__label">{{ b[0] }}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+    {%- endfor %}
+  </ul></div>
+</nav>
 {%- endif %}
 {#- The list's heading is for a screen reader alone: the page's title and
     its count already say it (the declutter, 9 December 2026). -#}

@@ -64,6 +64,13 @@
 .corpus-page__text--poem{width:fit-content;max-width:100%}
 .poem-line{margin:0;white-space:pre-wrap;font-family:var(--font-reading);font-size:var(--fs-500);line-height:1.6}
 .poem-line--break{height:.9em;line-height:.9em}
+/* A shared poem's own headings, and what its book sets before and after
+   the verse: a dedication, a tune, a date. None of it is typed. */
+.poem-part{margin:0 0 var(--space-2);font-family:var(--font-reading);font-size:var(--fs-400);font-weight:600;color:var(--fg-1)}
+.poem-note{font-family:var(--font-reading);font-size:var(--fs-300);line-height:1.5;color:var(--fg-2)}
+.corpus-page__sub{display:block;margin-top:var(--space-1);font-size:var(--fs-400);font-weight:400;color:var(--fg-2)}
+.corpus-page__from{margin:var(--space-6) 0 0;color:var(--fg-2);font-size:var(--fs-200)}
+.corpus-page__from:empty{display:none}
 /* The moral closes the parable: centered and italic, as the practice
    page sets it (typing-surface.css, .tt-text[data-kind="parable"]). */
 .corpus-page__moral{

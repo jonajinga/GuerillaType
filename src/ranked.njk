@@ -25,8 +25,9 @@ pageSlug: ranked
   two buttons: one starts the run, named for the goal
   ("Try for 11th", "Get ranked", "Try again" in first place), and one
   opens its board. The one shared run that needs you today has a heavier
-  border. Signed out the first button is Sign in,
-  and one line says a ranked run needs an account.
+  border, and its button is the page's one black button; with none, the
+  Daily's is. Signed out, one line says a ranked run needs an account,
+  over one Sign in, and a card has no figures until it has a run.
 
   A run begins at /practice/?ranked=<board>, at once. The rules of a
   ranked run are in the guide, behind the information button; the line
@@ -43,7 +44,7 @@ pageSlug: ranked
         </dl>
         <p class="visually-hidden" data-ranked-next hidden></p>
         <div class="rk-run__acts">
-          <a class="btn btn--primary rk-run__go" data-ranked-go href="/practice/?ranked={{ href }}" aria-describedby="ranked-{{ id }}-name">Get ranked</a>
+          <a class="btn{% if id == "daily" %} btn--primary{% endif %} rk-run__go" data-ranked-go href="/practice/?ranked={{ href }}" aria-describedby="ranked-{{ id }}-name">Get ranked</a>
           <a class="btn rk-run__board" data-ranked-board href="/leaderboards/?board={{ href }}" aria-describedby="ranked-{{ id }}-name">See the board</a>
         </div>
       </li>
@@ -57,8 +58,11 @@ pageSlug: ranked
     </div>
   </header>
   <div class="cp-stack">
-    {#- Signed out, the first button is Sign in, and this line says why. -#}
-    <p class="rk-note" id="ranked-signed-out" hidden>A ranked run needs an account.</p>
+    {#- Signed out: one line and one button, for all the cards. -#}
+    <div class="rk-join" id="ranked-signed-out" hidden>
+      <p class="rk-note">A ranked run needs an account.</p>
+      <a class="btn btn--primary btn--block" href="/you/account/">Sign in to get ranked</a>
+    </div>
     <ul class="rk-runs" id="ranked-cards">
       {{ card("daily", "Daily 50 words", "daily") }}
       {{ card("weekly", "Weekly challenge", "weekly") }}

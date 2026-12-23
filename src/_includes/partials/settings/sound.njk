@@ -82,6 +82,10 @@
     <div class="settings__row glist__row bg-controls" data-kind="custom" data-bg-control>
       <button type="button" class="btn btn--small" id="bg-play" aria-pressed="false" disabled>{% inlineSvg "play" %}Play</button>
       <button type="button" class="btn btn--small" id="bg-next" hidden>{% inlineSvg "skip-forward" %}Next track</button>
+      {%- if site.accounts.api %}
+      {#- What plays may be unfit for typing: nobody hears every piece before it joins. -#}
+      <a class="btn btn--small" data-bg-unfit href="/contact/?about=idea" target="_blank" rel="noopener" hidden>Not fit for typing</a>
+      {%- endif %}
     </div>
     {{ row.range("pref-bgVolume", { min: 0, max: 100, step: 5, value: 30, out: true }) }}
     {{ row.select("pref-bgStopAfter") }}

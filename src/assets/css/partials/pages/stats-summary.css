@@ -130,25 +130,33 @@ html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-40
 @media (min-width:1200px){
   .stats-sum__range{position:absolute;top:0;right:calc(var(--tap-target) + var(--space-3))}
 }
-/* On a phone the reports stand under the summary as plain words, two
-   to a row: the name in bold and its one figure in small type under it
-   (rule 4: no boxes, hairlines or chevrons). Print stats and Share my
-   progress follow in small type. From 1024 px they are the sidebar. */
+/* On a phone each report is a tile, two to a row: its name, and under it
+   a drawing or its one figure (the owner, December 23, 2026: plans/
+   plain-to-seen.md, PS6). Its line is then for a screen reader. Print
+   stats and Share my progress follow in small type. From 1024 px the
+   reports are the sidebar, with their lines and no drawings. */
+.stats-draw{display:none}
 @media (max-width:1023.98px){
   .stats-nav .glist{gap:var(--space-4)}
   .stats-nav .glist__group{gap:var(--space-1)}
   .stats-nav .glist .glist__group .glist__title{padding-inline:0}
-  .stats-nav .glist__rows:not(.stats-nav__summary){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-4);background:none;border-radius:0;overflow:visible}
-  .stats-nav .glist__row{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;padding:var(--space-2) 0;border-radius:var(--radius)}
+  .stats-nav .glist__rows:not(.stats-nav__summary){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3) var(--space-4);background:none;border-radius:0;overflow:visible}
+  .stats-nav .glist__group .glist__row{height:100%;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:var(--space-2);padding:var(--space-3) var(--space-3) var(--space-3) 14px;border-radius:calc(var(--radius) * 2);background:var(--bg-1)}
   .stats-nav .glist__row::before,.stats-nav .glist__chevron{display:none}
   .stats-nav .glist__label{flex:none;font-weight:var(--fw-semibold)}
   .stats-nav .glist__value{flex:none;max-width:100%;margin:0;font-size:var(--fs-200);text-align:left}
-  .stats-nav .glist__value:empty{display:none}
+  .stats-nav .glist__value:empty,.stats-nav .glist__value:not(:has(.stats-line:not(:empty))){display:none}
+  .stats-nav .glist__value:has(+ .stats-draw:not([hidden])){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .stats-draw:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-height:34px;margin-top:auto;font-family:var(--font-sans);font-variant-numeric:tabular-nums}
+  .stats-draw .fig-bar{flex:1 1 3rem}
+  .stats-draw b{font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.02em;color:var(--fg-0)}
+  .stats-draw small{font-size:var(--fs-200);font-weight:var(--fw-regular);letter-spacing:0;color:var(--fg-2)}
   .stats-nav > .glist > .glist__rows:last-child{margin-top:var(--space-2)}
   .stats-nav > .glist > .glist__rows:last-child .glist__row{flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--space-2);font-size:var(--fs-200);color:var(--fg-1)}
   .stats-nav > .glist > .glist__rows:last-child .glist__label{font-weight:var(--fw-regular)}
   .stats-nav > .glist > .glist__rows:last-child .glist__icon .icon{width:1rem;height:1rem}
-  @media (hover:hover){.stats-nav a.glist__row:hover,.stats-nav button.glist__row:hover{background:none;text-decoration:underline;text-underline-offset:3px}}
+  .stats-nav > .glist > .glist__rows:last-child .glist__row{padding:var(--space-2) 0}
+  @media (hover:hover){.stats-nav .glist__group a.glist__row:hover{background:var(--bg-2)}.stats-nav > .glist > .glist__rows:last-child .glist__row:hover{background:none;text-decoration:underline;text-underline-offset:3px}}
 }
 
 /* ---- A report's sections ---- */
@@ -176,8 +184,6 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-move > [aria-hidden]{display:inline-flex;align-items:center;gap:2px;margin-right:var(--space-3);color:var(--fg-2);font-size:var(--fs-150);font-weight:var(--fw-semibold)}
 .stats-move[data-dir="up"] > [aria-hidden]{color:var(--good)}
 .stats-move .icon{width:14px;height:14px}
-#now-key .key-cap{margin-right:var(--space-2);font-family:var(--font-mono)}
-#now-key[hidden]{display:none}
 
 /* Speed: the choice, the chart, the key and the table. */
 #speed-by{margin-bottom:var(--space-3)}
@@ -247,10 +253,31 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .kb-detail__split{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
 /* A key's hesitation and the keys typed in its place (release 256). */
 .kb-detail__more{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
-/* Keys you mix up (release 260): a line of drills under the kinds. */
-.mix-ups{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:var(--space-3) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+/* Keys you mix up (release 260), a card under the kinds: each pair a link
+   to its drill (pages/figures.css). */
+.mix-ups{margin-top:var(--space-3)}
 .mix-ups[hidden]{display:none}
-.mix-ups__label{margin-right:var(--space-1)}
+.mix-ups__label{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);letter-spacing:0}
+.mix-ups__pairs{display:flex;flex-wrap:wrap;gap:0 var(--space-4)}
+.mix-ups__pairs a{min-height:var(--tap-target);color:var(--fg-0);text-decoration:none;border-radius:var(--radius)}
+@media (hover:hover){.mix-ups__pairs a:hover .fig-cap{background:var(--bg-2)}}
+.mix-ups__all{margin-top:var(--space-3);background:var(--bg-2)}
+@media (hover:hover){.mix-ups__all:hover{background:var(--bg-3)}}
+/* Slowest letter pairs (release 256): a bar for each, and what is behind
+   it once pressed. */
+.slow-pairs__list{margin:0;padding:0;list-style:none}
+.slow-pairs__list > li[hidden],.slow-pairs__more[hidden]{display:none}
+.slow-pairs__row{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap-target);margin:0;padding:0;border:0;border-radius:var(--radius);background:none;color:var(--fg-0);font-family:var(--font-sans);text-align:left;cursor:pointer}
+.slow-pairs__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
+@media (hover:hover){.slow-pairs__row:hover .fig-cap{background:var(--bg-2)}}
+.slow-pairs__pair{flex:none;display:inline-flex;gap:4px;min-width:4.1rem}
+.slow-pairs__row .fig-bar{flex:1 1 auto}
+.slow-pairs__row .fig-row__fig{flex:none;min-width:5.6rem}
+.slow-pairs__more{padding:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.slow-pairs__more p{margin:0 0 var(--space-2)}
+.slow-pairs__triples{display:flex;flex-direction:column;gap:.4rem;margin:0;padding:0;list-style:none}
+.slow-pairs__acts{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}
+.slow-pairs__acts .btn{flex:1 1 auto;margin:0}
 /* Slow words (release 256): a plain list beside the missed words. */
 .slow-words{list-style:none;margin:0;padding:0}
 .slow-words__word{display:block;font-family:var(--font-mono);overflow-wrap:anywhere}
@@ -292,7 +319,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .kb-table{margin-top:var(--space-3)}
 .kb-table[open] summary{margin-bottom:var(--space-2)}
 .chart-table__scroll:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
-.slow-keys__row:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:-2px}
+.slow-keys__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 
 /* A personal best's own history (release 255). */
 .mode-best__history summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:var(--tap-target);cursor:pointer;color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium)}
@@ -443,15 +470,6 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
   .stats-fig dd{font-size:var(--fs-300);font-weight:var(--fw-regular);color:var(--fg-1);text-align:right}
 }
 
-/* By kind of typing: speed and accuracy in two columns, named once at
-   the top. */
-.kind-head{display:flex;gap:var(--space-4);justify-content:flex-end;padding:var(--space-2) var(--space-4) 0;font-size:var(--fs-150);color:var(--fg-2)}
-.kind-head[hidden]{display:none}
-.kind-head > :last-child,.kind-pair > :last-child{min-width:4.5rem;text-align:right}
-.kind-pair{display:inline-flex;align-items:baseline;gap:var(--space-4)}
-.glist__row:has(.kind-pair){flex-wrap:wrap}
-.glist__row:has(.kind-pair) > .glist__label{flex:1 1 6rem}
-.kind-pair b{font-weight:var(--fw-bold)}
 /* ---- The reports of release 30 (stats/reports-paint.js) ---- */
 .stats-range{margin-bottom:var(--space-4)}
 .stats-report__empty{margin:var(--space-3) 0;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
@@ -497,10 +515,8 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
   .stats-view#summary{break-before:auto}
 }
 
-/* Endurance (release 33; stats/endurance-view.js): a curve shorter than
-   the summary's chart. */
-.stats-endurance__chart svg{height:180px}
-/* Training (release 40; stats/training-view.js): the same height. */
+/* Training (release 40; stats/training-view.js): shorter than the summary's
+   chart. */
 .stats-training__chart svg{height:180px}
 /* Its letters to pick wait, hidden, until there are some (.seg--full
    would draw them). */

@@ -13,33 +13,37 @@ permalink: /coach/
     script runs, and for anyone with fewer than 10 counted runs, the page
     is its empty state. The week's plan, "Working on" and last week's result
     (release C2) are drawn the same way, and every word of them comes from
-    engine/coach/words.js. -#}
+    engine/coach/words.js. The week comes first and holds the page's one
+    black button; each finding shows its figures as a drawing
+    (util/figures.js; plans/plain-to-seen.md, section 2). -#}
 {% import "partials/apple.njk" as apple %}
 <div class="coach-page">
 {{ apple.title("Coach", { back: "Learn", backHref: "/menu/learn/", info: { label: "About the coach", guide: "adaptive", opens: "coach-about", tip: true } }) }}
 
-{{ apple.empty("The coach needs 10 runs before it can tell you what to practice.", "Start typing", { id: "coach-empty", href: "/" }) }}
+{{ apple.empty("The coach needs 10 runs before it can tell you what to practice.", "Start typing", { start: true, id: "coach-empty", href: "/" }) }}
 
-<div class="coach-aim" data-coach-aim hidden>
-  <span class="coach-aim__label" id="coach-aim-label"></span>
-  <label class="pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="coach-aim" data-coach-select aria-labelledby="coach-aim-label"></select></label>
-</div>
-
-<div class="glist ap-rows" data-coach-findings hidden>
-  <section class="glist__group" id="coach-findings" aria-labelledby="coach-findings-title">
-    <h2 class="glist__title" id="coach-findings-title">What your stats say</h2>
-    <ul class="glist__rows" data-coach-list></ul>
-  </section>
-  <section class="glist__group coach-week" id="coach-week" aria-labelledby="coach-week-title" data-coach-week hidden>
-    <h2 class="glist__title" id="coach-week-title"></h2>
+<div class="coach" data-coach-findings hidden>
+  <section class="coach-week" id="coach-week" aria-labelledby="coach-week-title" data-coach-week hidden>
+    <h2 class="coach__title" id="coach-week-title"></h2>
+    <div class="coach-sit" data-coach-sit></div>
+    <ol class="coach-steps" data-coach-steps></ol>
+    <p class="coach-week__foot" data-coach-foot hidden></p>
     <div data-coach-go></div>
-    <ul class="glist__rows" data-coach-steps></ul>
-    <p class="glist__footnote" data-coach-foot hidden></p>
-    <button type="button" class="btn btn--quiet btn--block coach-week__remake" data-coach-remake></button>
+    <div class="coach-set">
+      <div class="coach-aim" data-coach-aim hidden>
+        <span class="coach-aim__label" id="coach-aim-label"></span>
+        <label class="pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="coach-aim" data-coach-select aria-labelledby="coach-aim-label"></select></label>
+      </div>
+      <button type="button" class="btn coach-week__remake" data-coach-remake></button>
+    </div>
   </section>
-  <section class="glist__group" id="coach-last" aria-labelledby="coach-last-title" data-coach-last hidden>
-    <h2 class="glist__title" id="coach-last-title"></h2>
-    <ul class="glist__rows" data-coach-last-list></ul>
+  <section class="coach-found" id="coach-findings" aria-labelledby="coach-findings-title">
+    <h2 class="coach__title" id="coach-findings-title">What your stats say</h2>
+    <ul class="coach-list" data-coach-list></ul>
+  </section>
+  <section class="coach-last" id="coach-last" aria-labelledby="coach-last-title" data-coach-last hidden>
+    <h2 class="coach__title" id="coach-last-title"></h2>
+    <div data-coach-last-list></div>
   </section>
 </div>
 </div>

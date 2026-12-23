@@ -4,7 +4,7 @@ The results card's layout is what the card shows when a run ends, in what order,
 
 ### Open the editor
 
-Press **Results card** in Settings, After a run. You can also press **Edit this card**, the last button in Details on a results card, and Settings opens over the card. The preview shows that run, or a sample run when no card is open. A change shows in the preview at once, and a card under the window follows it.
+Press **Results card** in Settings, After a run. You can also press **Arrange this card**, the last button in Details on a results card, and Settings opens over the card. The preview shows that run, or a sample run when no card is open. A change shows in the preview at once, and a card under the window follows it.
 
 ### Choose a layout
 
@@ -36,7 +36,7 @@ Each part has a switch that shows or hides it, and arrows, or a handle you drag,
 | [Time](/settings/after-a-run/#pref-cardShow-time) | How long you typed. | Shown |
 | [Personal best](/settings/after-a-run/#pref-cardShow-pb) | The line under the speed: a new personal best and what it beat, or how far the run was from your usual. | Shown |
 | [Earned](/settings/after-a-run/#pref-cardShow-earned) | What the run earned, on one button: coins, service points, and achievements. | Shown |
-| [Details](/settings/after-a-run/#pref-cardShow-details) | Coaching, how you compare with your own runs, the chart, your words, the replay, tags, and every other action. | Shown |
+| [Details](/settings/after-a-run/#pref-cardShow-details) | What to train, how the run stands against your record, its speed, your words, the replay, what it earned, your missions, and a log of the run. | Shown |
 | [Actions](/settings/after-a-run/#pref-cardShow-actions) | Next test, Repeat and the rest. Hidden, <kbd>Enter</kbd> still starts the next test, and on a touch screen the first button stays. | Shown |
 
 A number you hide is gone from the top row too.
@@ -45,23 +45,26 @@ A number you hide is gone from the top row too.
 
 The chart shows your run second by second. [Speed line on the chart](/settings/after-a-run/#pref-cardChartSpeed) is your net speed so far. [Raw line on the chart](/settings/after-a-run/#pref-cardChartRaw) is the raw pace, with every key counted. [Mistakes on the chart](/settings/after-a-run/#pref-cardChartErrors) marks a cross on each second with a wrong key. All three are on at first.
 
+**Show**, on the chart itself, has the same three switches, and a change in one place is a change in both. They are the chart's own: turning a line off leaves your layout as it is, and the line is off on a run you open in Stats too. The chart in Stats and on a shared run's page always has one line at least.
+
 [**Chart smoothing**](/settings/after-a-run/#pref-cardChartSmooth) sets how much the raw line is evened out: Off draws each second as it was, Light averages over three seconds, and Strong over seven. Light is the first choice. [**Chart height**](/settings/after-a-run/#pref-cardChartHeight) is Short, Medium or Tall, and Medium is the first choice.
 
 ### Show or hide the sections of Details
 
-**Details** has seven sections, and a switch for each shows or hides it. They are not part of a layout: every layout that shows Details shows the same sections. [The results card](/guide/the-results-card/) tells what each holds.
+**Details** has eight sections, and a switch for each shows or hides it. They are not part of a layout: every layout that shows Details shows the same sections. [The results card](/guide/the-results-card/) tells what each holds.
 
 | Section | Switch |
 | --- | --- |
-| Coaching | [Coaching](/settings/after-a-run/#pref-cardSection-coaching) |
-| Compared with you | [Compared with you](/settings/after-a-run/#pref-cardSection-compared) |
-| Chart | [Chart](/settings/after-a-run/#pref-cardSection-chart) |
+| What to train | [What to train](/settings/after-a-run/#pref-cardSection-coaching) |
+| Against your record | [Against your record](/settings/after-a-run/#pref-cardSection-compared) |
+| Speed | [Speed](/settings/after-a-run/#pref-cardSection-chart) |
 | Words | [Words](/settings/after-a-run/#pref-cardSection-words) |
 | Replay | [Replay](/settings/after-a-run/#pref-cardSection-replay) |
 | Earned | [Earned](/settings/after-a-run/#pref-cardSection-earned) |
-| This run | [This run](/settings/after-a-run/#pref-cardSection-run) |
+| Missions | [Missions](/settings/after-a-run/#pref-cardSection-missions) |
+| Run log | [Run log](/settings/after-a-run/#pref-cardSection-run) |
 
-Keys and Missions had switches of their own once. If you hid one of them, it is still hidden. To bring it back, turn Coaching or Earned off and on again.
+Keys had a switch of its own once. If you hid it, it is still hidden. To bring it back, turn What to train off and on again. Missions was for a day a part of Earned, and if you hid it then or before, it is still hidden.
 
 ### What it does not change
 

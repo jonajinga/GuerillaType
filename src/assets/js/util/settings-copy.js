@@ -1858,7 +1858,7 @@ const AFTER_A_RUN = {
         "pref-cardShow-details": {
           label: "Details",
           spoken: " on the results card",
-          hint: "Coaching, how you compare with your own runs, the chart, your words, the replay, tags, and every other action.",
+          hint: "What to train, how the run stands against your record, its speed, your words, the replay, what it earned, your missions, and a log of the run.",
           guide: "after-a-run-settings",
           oldNames: [],
         },
@@ -1870,25 +1870,25 @@ const AFTER_A_RUN = {
           oldNames: [],
         },
         "pref-cardSection-coaching": {
-          label: "Coaching",
+          label: "What to train",
           spoken: " in Details",
           hint: "Sections of Details.",
           guide: "after-a-run-settings",
-          oldNames: ["Coaching on the results card", "Keys"],
+          oldNames: ["Coaching", "Coaching on the results card", "Keys"],
         },
         "pref-cardSection-compared": {
-          label: "Compared with you",
+          label: "Against your record",
           spoken: " in Details",
           hint: "Sections of Details.",
           guide: "after-a-run-settings",
-          oldNames: [],
+          oldNames: ["Compared with you"],
         },
         "pref-cardSection-chart": {
-          label: "Chart",
+          label: "Speed",
           spoken: " in Details",
           hint: "Sections of Details.",
           guide: "after-a-run-settings",
-          oldNames: [],
+          oldNames: ["Chart"],
         },
         "pref-cardSection-words": {
           label: "Words",
@@ -1909,14 +1909,21 @@ const AFTER_A_RUN = {
           spoken: " in Details",
           hint: "Sections of Details.",
           guide: "after-a-run-settings",
-          oldNames: ["Missions"],
+          oldNames: [],
         },
-        "pref-cardSection-run": {
-          label: "This run",
+        "pref-cardSection-missions": {
+          label: "Missions",
           spoken: " in Details",
           hint: "Sections of Details.",
           guide: "after-a-run-settings",
           oldNames: [],
+        },
+        "pref-cardSection-run": {
+          label: "Run log",
+          spoken: " in Details",
+          hint: "Sections of Details.",
+          guide: "after-a-run-settings",
+          oldNames: ["This run"],
         },
         "pref-cardChartSpeed": {
           label: "Speed line on the chart",
@@ -2046,6 +2053,27 @@ const AFTER_A_RUN = {
         },
       },
     },
+    /* One level down from Numbers and charts: the show for a new best. */
+    {
+      id: "best-show",
+      title: null,
+      sub: null,
+      footnote: null,
+      controls: {
+        "pref-bestFireworks": {
+          label: "Fireworks on a new best",
+          hint: "A show behind the card when a run, a game or a mode sets a new personal best, larger for a larger one. It never runs while you type. When your device asks for less motion, one still shell stands behind the number instead. On by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
+        "pref-bestSound": {
+          label: "Sound of the fireworks",
+          hint: "The lift, the boom and the crackle of the fireworks on a new best, made in your browser at a low volume. Mute all sounds silences them too. On by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
+      },
+    },
     {
       id: "results-numbers",
       title: "Numbers and charts",
@@ -2073,12 +2101,6 @@ const AFTER_A_RUN = {
         "pref-teasing": {
           label: "Teasing remarks",
           hint: "A short joke about the run under the numbers, by how it went: fast, slow, careful, careless, a new best or a fail. It teases the run, never you. Off by default.",
-          guide: "after-a-run-settings",
-          oldNames: [],
-        },
-        "pref-bestFireworks": {
-          label: "Fireworks on a new best",
-          hint: "A few seconds of fireworks over the page when a run, a game or a mode sets a new personal best. Never while you type, and never when your device asks for less motion. On by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },

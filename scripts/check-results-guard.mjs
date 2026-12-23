@@ -242,7 +242,8 @@ console.log("\nH. what stands between the last key and the card");
   /* A run first, so that there are profiles to read. */
   await finishRun(p);
   await p.waitForTimeout(700);
-  await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" });
+  /* Long enough to have a chart, which a run under five seconds has not. */
+  await p.goto(B + "/practice/?mode=words&words=25", { waitUntil: "load" });
   await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
   await p.waitForTimeout(400);
   await p.evaluate(() => {

@@ -28,6 +28,7 @@
    allows, Wikipedia's attribution under it, and a note when a newer
    version exists. */
 
+import { isShared, poemHref, poemById } from "../engine/poem-store.js";
 import { loadLinks, linkText, authorLinksHtml } from "../util/work-links.js";
 import { workName } from "../engine/piece-target.js";
 import { mountReader, menuRow } from "../reader/reader.js";
@@ -161,7 +162,7 @@ async function openItem(kind, id) {
   const info = KIND_INFO[kind];
   let all;
   try {
-    all = await json(info.file);
+    all = kind === "poem" && isShared(id) ? [await poemById(id)] : await json(info.file);
   } catch {
     say(`This ${info.one} did not load. Check your connection and reload the page.`);
     return;
@@ -249,7 +250,7 @@ function itemMore(kind, item) {
   const share = menuRow("button", "share-2", "Share", "reader__share");
   const one = String(item.text || "").replace(/\s+/g, " ").trim();
   const cut = one.length > 160 ? one.slice(0, 159).trimEnd() + "…" : one;
-  const page = kind === "quote" ? `/read/?quote=${encodeURIComponent(item.id)}` : `/${KIND_INFO[kind].dir}/${encodeURIComponent(item.id)}/`;
+  const page = kind === "quote" ? `/read/?quote=${encodeURIComponent(item.id)}` : kind === "poem" ? poemHref(item.id) : `/${KIND_INFO[kind].dir}/${encodeURIComponent(item.id)}/`;
   share.setAttribute("data-share", "");
   share.dataset.shareTitle = kind === "quote" ? `A quote by ${item.author || "an unknown author"}` : kind === "poem" && item.author ? `${item.title} by ${item.author}` : title;
   share.dataset.shareText = kind === "idiom" && item.meaning ? `${one}: ${item.meaning}` : cut;
@@ -618,7 +619,7 @@ async function openEb(id) {
      information sheet. */
   const place0 = share.done === 0 ? "Not typed yet." : share.done >= share.total ? "Typed to its end." : `${share.pct}% typed.`;
   lead.innerHTML = `<p class="reader__eb-place" data-eb-place>${esc(place0)}</p>`
-    + `<div class="reader__eb-go ap-pair"><a class="btn btn--primary" href="${esc(m.ebPracticeUrl(id))}" data-eb-whole>${place ? "Continue" : "Type the whole article"}</a><a class="btn" href="${esc(m.ebOpeningUrl(id))}" data-eb-opening>Type the opening paragraph</a></div>`;
+    + `<div class="reader__eb-go ap-pair"><a class="btn btn--primary" data-start-key href="${esc(m.ebPracticeUrl(id))}" data-eb-whole>${place ? "Continue" : "Type the whole article"}</a><a class="btn" href="${esc(m.ebOpeningUrl(id))}" data-eb-opening>Type the opening paragraph</a></div>`;
   const sheetId = "eb-article-about";
   const oldSheet = document.getElementById(sheetId);
   if (oldSheet) oldSheet.remove();

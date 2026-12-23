@@ -5,6 +5,8 @@
    for its titles and lengths, fetched once and only when the profile has
    typed in a book, a story or a poem. */
 
+import { isShared, poemHref } from "../engine/poem-id.js";
+import { barHtml, barTile, colsHtml, sparkHtml, unitHtml } from "../util/figures.js";
 import { tipOn, headingOf } from "./quiet-subs.js";
 import { errorsReport, habitsReport, kindsReport, kindViews, libraryReport, libraryWanted, reportPreviews, reportCut, KIND_NAMES, hourWords, DAY_NAMES, MIN_RUNS, HOUR_RUNS, MIN_PACE_RUNS, paceText } from "./reports-view.js";
 import { capNote } from "./kept-range.js";
@@ -80,7 +82,9 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     const halves = $("early-and-late");
     if (halves) halves.hidden = r.runs === 0;
     const h = r.halves;
-    const per = (x) => `${x.toFixed(1)} per 1,000 keys`;
+    const per = (x) => x.toFixed(1), top = h ? Math.max(h.early, h.late, 0.1) : 1;
+    /* Two bars on one scale; the first half is the quieter. */
+    for (const [k, soft] of [["early", true], ["late", false]]) { const el = root.querySelector(`#early-and-late [data-bar="${k}"]`); if (el) el.innerHTML = h ? barHtml(h[k], top, { soft }) : ""; }
     root.querySelector('[data-halves="early"]').textContent = h ? per(h.early) : "None yet";
     root.querySelector('[data-halves="late"]').textContent = h ? per(h.late) : "None yet";
     /* Speed early and late (release 256): the second half's keys against
@@ -92,6 +96,8 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
       : h.late > h.early * 1.1 ? "You make more errors in the second half of a run."
       : h.late < h.early * 0.9 ? "You make fewer errors in the second half of a run."
       : "Your errors hold steady through a run.";
+    /* What the bars show is said to a screen reader alone. */
+    $("error-halves-line").classList.toggle("visually-hidden", !!h);
   }
 
   function paintHabits() {
@@ -135,16 +141,15 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     });
     const r = kindsReport(profile, ranges["by-kind"], kindView, names);
     empty("by-kind", r.runs ? "" : "No runs in this time.");
-    /* Speed and accuracy in two columns, each named once above the list;
-       a screen reader hears "57.43 wpm, 96%" on the row. */
-    const kindPair = (x) => {
-      const [n, u] = sp(x.wpm).split(/\s+/);
-      return `<span class="kind-pair"><b>${esc(n)}</b><span class="visually-hidden"> ${esc(u)}${x.acc == null ? "" : ", "}</span><span>${x.acc == null ? "" : `${wholeAccuracy(x.acc)}%`}</span></span>`;
-    };
-    $("by-kind-head").hidden = !r.rows.length;
-    if (r.rows.length) $("by-kind-head").firstElementChild.textContent = sp(1).split(/\s+/)[1];
-    $("by-kind-list").hidden = !r.rows.length;
-    $("by-kind-list").innerHTML = r.rows.map((x) => `<li><div class="glist__row"><span class="glist__label">${esc(x.label)}<span class="glist__sub">${count(x.runs, "run", "runs")}</span></span><span class="glist__value">${kindPair(x)}</span></div></li>`).join("");
+    /* A bar for each, from zero and on one scale, the fastest first, with
+       a tick at the average of all these runs. */
+    const rows = [...r.rows].sort((a, b) => b.wpm - a.wpm);
+    const top = (rows.length ? rows[0].wpm : 1) * 1.04, usual = rows.length > 1 ? r.wpm : null;
+    $("by-kind-card").hidden = !rows.length;
+    $("by-kind-list").innerHTML = rows.map((x) => `<li class="fig-row"><span class="fig-row__name"><span>${esc(x.label)}<span class="glist__sub">${count(x.runs, "run", "runs")}${x.acc == null ? "" : `, ${wholeAccuracy(x.acc)}% accuracy`}</span></span></span><span class="fig-bar fig-bar--track" aria-hidden="true">${barHtml(x.wpm, top, { usual })}</span><span class="fig-row__fig">${unitHtml(sp(x.wpm))}</span></li>`).join("");
+    const line = $("by-kind-usual");
+    line.hidden = usual == null;
+    line.lastElementChild.textContent = usual == null ? "" : `Your average, ${sp(usual)}`;
     $("by-kind-note").textContent = r.runs && kindView === "language" ? "A run's language is its word list's, so only runs from a word list are here." : "";
   }
 
@@ -167,6 +172,8 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
       poems: new Map((Array.isArray(poems) ? poems : []).map((x) => [x.id, { title: x.title, author: x.author }])),
       outlines: new Map(),
     };
+    const shared = Object.keys((profile.corpusProgress || {}).poem || {}).filter(isShared);
+    if (shared.length) await import("../engine/poem-store.js").then((m) => m.poemsByIds(shared)).then((m) => { for (const [id, x] of m) lists.poems.set(id, { title: x.title, author: x.author }); }).catch(() => {});
     /* Books withdrawn from the library keep what was typed in them
        (engine/gone-books.js). */
     for (const [slug, b] of Object.entries(GONE_BOOKS)) if (!lists.books.has(slug)) lists.books.set(slug, { ...b, cover: null, gone: true });
@@ -179,7 +186,7 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     }));
     return lists;
   }
-  const HREF = { book: (id) => `/library/${encodeURIComponent(id)}/`, story: (id) => `/stories/${encodeURIComponent(id)}/`, poem: (id) => `/poetry/${encodeURIComponent(id)}/` };
+  const HREF = { book: (id) => `/library/${encodeURIComponent(id)}/`, story: (id) => `/stories/${encodeURIComponent(id)}/`, poem: poemHref };
   const KIND = { book: "Book", story: "Story", poem: "Poem" };
   const dateText = (t) => {
     const d = new Date(t);
@@ -230,7 +237,13 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
   paintHabits();
   paintKinds();
   const pv = reportPreviews(profile, null);
-  if (onPreview) { onPreview("errors", pv.errors); onPreview("habits", pv.habits); onPreview("by-kind", pv.kinds); }
+  if (onPreview) { 
+    const d = pv.draw;
+    onPreview("errors", pv.errors, d.errors == null ? "" : barTile(d.errors, `${Math.round(d.errors * 100)}%`));
+    onPreview("habits", pv.habits, d.habits ? colsHtml(d.habits) : "");
+    onPreview("by-kind", pv.kinds, d.kinds ? colsHtml(d.kinds) : "");
+    if (d.progress) onPreview("progress", null, sparkHtml(d.progress));
+  }
   /* The Library report opens on all time, so its row's figure is the
      report's own. */
   const want = libraryWanted(profile);

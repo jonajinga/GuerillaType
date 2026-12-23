@@ -7,8 +7,8 @@
     check-menu-coverage counts these links as a first click: a page the
     footer reaches is one click from every page.
 
-    The picture and the line are drawn by assets/js/foot/camp.js, which the
-    script below asks for once the footer is within 600 px of the window.
+    The picture and the line are drawn by assets/js/foot/camp.js, which
+    assets/js/main.js asks for once the footer is within 600 px of the window.
     The stylesheet keeps their room (partials/foot.css), so nothing moves.
     Without scripts there is no picture and no log, and every group is
     open. No icons but the heart beside Support, and no copyright line,
@@ -61,25 +61,7 @@
   </div>
   </div>
 </footer>
-{#- The groups open and close in place on a phone, and the camp is asked
-    for when it is near. Run here, under the footer, so that the rows are
-    set before it is first drawn. A footer that is not shown (the home page
-    during a test) is near nothing. -#}
-<script>
-(function () {
-  var f = document.currentScript && document.currentScript.previousElementSibling;
-  if (!f || !f.classList.contains("site-footer")) return;
-  f.setAttribute("data-rows", "");
-  f.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest(".site-footer__toggle");
-    if (b) b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") === "true" ? "false" : "true");
-  });
-  if (!window.IntersectionObserver) return;
-  var io = new IntersectionObserver(function (s) {
-    if (!s.some(function (e) { return e.isIntersecting; })) return;
-    io.disconnect();
-    import("/assets/js/foot/camp.js?v={{ cssVersion }}").catch(function () {});
-  }, { rootMargin: "600px" });
-  io.observe(f);
-})();
-</script>
+{#- Run here, so that the groups are closed before the footer is first drawn.
+    Opening them, and asking for the camp, are assets/js/main.js's, which
+    every page shares. -#}
+<script>document.currentScript.previousElementSibling.setAttribute("data-rows","")</script>

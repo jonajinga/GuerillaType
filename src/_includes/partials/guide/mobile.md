@@ -24,15 +24,15 @@ On a computer, a section's button in the header opens its menu, and your picture
 
 ### The camp at the foot of the page
 
-The footer is a camp by a lake, and its links are the signs. The light follows your clock and the season, and the moon stands where it should. The date chooses the weather, so it is the same for everybody and says nothing of the weather outside.
+Its light follows your clock and the season. Its weather is the date's, not the weather outside.
 
-The log by the fire is a line to type, a new one each day. Press it and type. A finished log lights the fire or feeds it, and counts in no stats. The fire is also lit once you have typed today, and it is high once you meet your daily goal, or after 10 minutes if you have not set one.
+Type the line on the log to light the fire, or to feed it. It counts in no stats. The fire is also lit once you have typed today, and high once you meet your daily goal, or after 10 minutes if you have not set one.
 
-The scene moves while it is in view. To keep it still, turn off **Motion** in [Settings, Accessibility](/settings/accessibility/).
+To keep the camp still, turn off **Motion** in [Settings, Accessibility](/settings/accessibility/).
 
 ### Typing with the site's own keyboard
 
-Typing uses your phone's own keyboard, unless you turn on the [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard) (Settings, Keyboard, This device): the site's own keyboard, in the layout you chose, across the bottom of the screen. With it you can practice Dvorak, Colemak or a language your phone has no keyboard for. It starts off, on a computer too.
+Typing uses your phone's own keyboard, unless you turn on the [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard) (Settings, Keyboard, This device): the site's own keyboard, in the layout you chose, across the bottom of the screen. With it you can practice Dvorak, Colemak or a language your phone has no keyboard for. It also does away with the bar of arrows and a check mark that an iPhone puts above its keyboard, which no website can remove. It starts off, on a computer too.
 
 - A key types the moment you touch it, or, if it has accented letters under it, when you lift your finger.
 - Shift once gives one capital, a second tap locks capitals, and a third turns them off.
