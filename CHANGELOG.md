@@ -6,6 +6,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - offline failed now and then: an open page did not reload once hidden after a deploy. The new service worker was held back five minutes, Chromium's own limit, though the old one had nothing open. It was seen under the test tool alone, and only when the new worker came while the page was still loading: 17 of 30, against none of 40 at rest and none of 93 in a browser started plainly. sw.njk is as it was, and the check lets the page come to rest first.
 - Its line on the new worker taking over passed whatever happened, since waitForFunction takes the promise of an async question for a yes. It asks the page itself now, and was seen to fail in the failing case.
+
+## A gate that asks an async question waits for its answer (2026-12-23)
+
+- Playwright's waitForFunction takes the promise of an async question for a yes, so twenty waits in eleven gates waited for nothing. scripts/lib/gate-browser.mjs asks such a question again and again until its answer is true, and leaves a plain one alone.
+- New gate: gate-waits holds that to its word. It needs no build.
 - No What's new entry: a visitor sees nothing new.
 
 ## v0.19 — Optional accounts, and profiles that follow you between devices (2026-10-07)
