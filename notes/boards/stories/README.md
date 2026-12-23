@@ -13,6 +13,6 @@ The pictures are drawn in code:
 - `art-cell.mjs`: an animal cell that gains a part at a time, with labels, and with blanks for a check.
 - `art-ship.mjs`: the ship of the families plan's boards, copied from `notes/boards/groups/` on `task/class-lesson`.
 
-`kit.css`, `kit.mjs`, `build.mjs`, `shoot.mjs`, and `faces.mjs` come from the same place. `icons-family.json` holds only the icons these boards use, copied from the site's family on December 22, 2026.
+`kit.css`, `kit.mjs`, `build.mjs`, `shoot.mjs`, and `faces.mjs` come from the same place. `icons-family.json` holds only the icons these boards use, copied from the site's family on December 22, 2026. The bar at the foot of the phone boards is the one of December 23, 2026: five keycaps on a plate, with icons alone.
 
 `unit-the-cell.md` is the sample unit of the plan, with its sources and what its writer could and could not open.

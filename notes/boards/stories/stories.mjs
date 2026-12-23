@@ -18,7 +18,7 @@ const E = `:root{--e-b:#2F6FC4;--e-r:#C8402F;--e-g:#E2A52B;--e-gd:#B47D18;--e-y:
 
 /* ---------- Shared styles ---------- */
 const css = PS + PC + PV + PK + E + `
-.frame{border-radius:var(--r);overflow:hidden;background:var(--bg-1)}.ph,.dk{display:block;width:100%;height:100%}.dk{display:none}@media(min-width:900px){.ph{display:none}.dk{display:block}}.spot{display:block;width:100%;height:100%}
+.frame{border-radius:var(--r);overflow:hidden;background:var(--bg-1)}.ph.big svg text{font-size:40px!important}.ph,.dk{display:block;width:100%;height:100%}.dk{display:none}@media(min-width:900px){.ph{display:none}.dk{display:block}}.spot{display:block;width:100%;height:100%}
 .pl{min-height:100vh;max-width:1180px;margin:0 auto;padding:14px 16px 24px;display:grid;grid-template-rows:auto 1fr;gap:14px}
 .pt{display:flex;align-items:center;gap:12px;min-height:48px}.pt>b{flex:1;font-size:17px;line-height:1.25}.pt .n{font-size:15px;color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rnd{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--bg-2);flex:none}
@@ -52,7 +52,7 @@ const STORIES = [
 ];
 const cover = (s) => `<a class="cv" href="#"><span class="frame">${s.pic}</span><b>${s.t}${s.done ? icon("check", 16) + '<span class="sr">finished</span>' : ""}</b><small>${s.who}</small></a>`;
 const COURSES = [
-  { t: "Biology", em: CELL_SPOT, n: "2 of 6 units", m: 33, due: "1 check due" }, { t: "Chemistry", em: ATOM, n: "6 units" }, { t: "Writing well", em: COMMA, n: "6 units" },
+  { t: "Biology", em: CELL_SPOT, n: "2 of 7 units", m: 29, due: "1 check due" }, { t: "Chemistry", em: ATOM, n: "6 units" }, { t: "Writing well", em: COMMA, n: "6 units" },
   { t: "Money", em: COINS, n: "7 units" }, { t: "How computers work", em: CHIP, n: "6 units" }, { t: "Physics", em: WAVE, n: "5 units" },
 ];
 const course = (c) => `<a class="cc" href="#"><span class="em">${c.em}</span><b>${c.t}</b>${c.m ? `<span class="meter" role="img" aria-label="${c.n}"><i style="width:${c.m}%"></i></span>` : ""}<small>${c.due || c.n}</small></a>`;
@@ -67,11 +67,12 @@ const KB = `.kb{display:grid;gap:clamp(3px,.6vw,7px);width:min(100%,620px);justi
 const kb = (next) => `<div class="kb" data-art role="img" aria-label="The keyboard, with the home row lit and ${next.toUpperCase()} next"><div>${[..."qwertyuiop"].map((k) => `<i>${k.toUpperCase()}</i>`).join("")}</div><div class="b">${[..."asdfghjkl;"].map((k) => `<i class="on${k === next ? " nx" : ""}">${k.toUpperCase()}</i>`).join("")}</div><div class="c">${[..."zxcvbnm"].map((k) => `<i>${k.toUpperCase()}</i>`).join("")}</div></div>`;
 
 /* ---------- Courses ---------- */
-const UNITS = [["The cell", "9 of 10", 1], ["DNA and genes", "8 of 10", 1], ["How cells get energy", "Next"], ["Heredity", ""], ["Evolution", ""], ["Ecosystems", ""]];
-const SENT = { was: "Pores in the nuclear membrane let copies of those instructions pass out into the cytoplasm.", a: "Mitochondria turn energy ", b: "from food into a form the cell can use.", next: "They need oxygen to do this, which is one reason you breathe." };
+const UNITS = [["The cell", "5 of 6", 1], ["Making proteins", "6 of 6", 1], ["DNA and genes", "Next"], ["How cells get energy", ""], ["Heredity", ""], ["Evolution", ""], ["Ecosystems", ""]];
+const SENT = { was: "The nucleus holds most of the cell's DNA inside a double membrane.", a: "Mitochondria turn energy ", b: "from food into a form the cell can use.", next: "Plant cells have these parts too, plus a cell wall, chloroplasts, and a large vacuole." };
 const U = `.un{display:grid;gap:18px;align-content:start}.un .frame{aspect-ratio:1.25;padding:6px}.un .tx{display:grid;gap:14px;align-content:start}.un h2{font-size:clamp(26px,3vw,38px);letter-spacing:-.01em;line-height:1.1}.un .vs{font-size:clamp(19px,2vw,26px)}
 @media(min-width:900px){.un{grid-template-columns:1.25fr 1fr;gap:40px;align-items:center;align-content:center}.un .frame{aspect-ratio:1.3}}`;
-const cell2 = (o) => `<span class="ph">${cell({ ...o, labels: false })}</span><span class="dk">${cell(o)}</span>`;
+/* On a phone only the part being typed is named, in letters large enough to read. */
+const cell2 = (o) => `<span class="ph big">${cell({ ...o, only: [o.now], box: "-130 0 1130 760" })}</span><span class="dk">${cell(o)}</span>`;
 const lines = `<div class="vs"><p class="ok was">${SENT.was}</p><p>${typed(SENT.a, SENT.b)}</p><p>${SENT.next}</p></div>`;
 const Q = `.ck{display:grid;gap:22px;align-content:start;max-width:720px;width:100%;justify-self:center}.ck .meter{height:8px}.ck h1{font-size:clamp(26px,3.4vw,40px);line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
 .ans{display:flex;align-items:center;min-height:68px;padding:0 20px;border-radius:var(--r);background:var(--bg-0);box-shadow:inset 0 0 0 2px var(--fg-0);font:clamp(22px,2.6vw,30px)/1.2 JB,monospace}.ans .at{box-shadow:3px 0 0 var(--fg-0);height:1.2em;width:1px}
@@ -117,25 +118,25 @@ export default [
   /* ----- courses ----- */
   { file: "courses", title: "Subjects", nav: "Learn", w: 1040, css, body: `${title("Subjects", "Learn")}<div class="cs">${COURSES.map(course).join("")}</div>` },
 
-  { file: "course", title: "Biology", nav: "Learn", w: 720, css: css + `.ch{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin:6px 0 20px}.ch .em{width:96px;height:96px}.ch h1{font-size:clamp(34px,5vw,44px);letter-spacing:-.02em;line-height:1.1}.row .n{width:26px;font-weight:600;color:var(--fg-2);font-variant-numeric:tabular-nums}.row svg.ok{color:var(--good)}`, body: `<a class="back" href="#">${icon("chevron-left", 16)}Subjects</a><div class="ch"><span class="em">${CELL_SPOT}</span><div><h1>Biology</h1><p class="sub">2 of 6 units</p></div></div>
-    ${btn("Go on: How cells get energy", { cls: "p big w" })}
-    ${rows([{ icon: "replay", label: "The cell", sub: "A short check, five answers", value: "Due today" }], "Comes back")}
+  { file: "course", title: "Biology", nav: "Learn", w: 720, css: css + `.ch{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin:6px 0 20px}.ch .em{width:96px;height:96px}.ch h1{font-size:clamp(34px,5vw,44px);letter-spacing:-.02em;line-height:1.1}.row .n{width:26px;font-weight:600;color:var(--fg-2);font-variant-numeric:tabular-nums}.row svg.ok{color:var(--good)}`, body: `<a class="back" href="#">${icon("chevron-left", 16)}Subjects</a><div class="ch"><span class="em">${CELL_SPOT}</span><div><h1>Biology</h1><p class="sub">2 of 7 units</p></div></div>
+    ${btn("Go on: DNA and genes", { cls: "p big w" })}
+    ${rows([{ icon: "replay", label: "The cell", sub: "A short check, four answers", value: "Due today" }], "Comes back")}
     <section class="g"><h2>Units</h2><div class="rows">${UNITS.map(([t, v, d], i) => `<a class="row" href="#"><span class="n">${i + 1}</span><span class="l">${t}</span><span class="v">${v}</span>${icon("chevron-right", 16)}</a>`).join("")}</div><p class="note">Checked against 6 sources on December 23, 2026.</p></section>
     ${rows([{ icon: "note", label: "Sources" }, { icon: "suggest", label: "Something wrong here? Tell me" }])}` },
 
-  { file: "unit-a", title: "A unit, the diagram beside", chrome: "none", css: css + U, body: pl("The cell", "4 of 7", `<div class="un"><div class="frame">${cell2({ n: 4, now: "mitochondria" })}</div><div class="tx"><h2>Mitochondria</h2>${lines}</div>${says("Four mitochondria appear in the cytoplasm, each with a folded inner membrane.")}</div>`) },
+  { file: "unit-a", title: "A unit, the diagram beside", chrome: "none", css: css + U, body: pl("The cell", "4 of 4", `<div class="un"><div class="frame">${cell2({ n: 4, now: "mitochondria" })}</div><div class="tx"><h2>Mitochondria</h2>${lines}</div>${says("Four mitochondria appear in the cytoplasm, each with a folded inner membrane.")}</div>`) },
 
   { file: "unit-b", title: "A unit, the diagram above", chrome: "none", css: css + `
 .ub{display:grid;gap:18px;align-content:start}.ub .frame{aspect-ratio:1.25;padding:6px}.st{display:none;font-size:15px;color:var(--fg-2)}.st li{display:flex;align-items:center;gap:6px;min-height:28px}.st li[aria-current]{color:var(--fg-0);font-weight:700}.st svg{color:var(--good)}
-@media(min-width:900px){.ub .frame{aspect-ratio:2.5}.ub .lo{display:grid;grid-template-columns:220px 1fr;gap:36px}.st{display:grid;gap:2px;align-content:start}}`, body: pl("The cell", "4 of 7", `<div class="ub"><div class="frame">${cell2({ n: 4, now: "mitochondria" })}</div><div class="lo"><ol class="st">${["Cell membrane", "Cytoplasm", "Nucleus", "Mitochondria", "Ribosomes", "Endoplasmic reticulum", "Golgi apparatus"].map((t, i) => `<li${i === 3 ? ' aria-current="step"' : ""}>${i < 3 ? icon("check", 16) : ""}${t}</li>`).join("")}</ol>${lines}</div></div>`) },
+@media(min-width:900px){.ub .frame{aspect-ratio:2.5}.ub .lo{display:grid;grid-template-columns:220px 1fr;gap:36px}.st{display:grid;gap:2px;align-content:start}}`, body: pl("The cell", "4 of 4", `<div class="ub"><div class="frame">${cell2({ n: 4, now: "mitochondria" })}</div><div class="lo"><ol class="st">${["Cell membrane", "Cytoplasm", "Nucleus", "Mitochondria"].map((t, i) => `<li${i === 3 ? ' aria-current="step"' : ""}>${i < 3 ? icon("check", 16) : ""}${t}</li>`).join("")}</ol>${lines}</div></div>`) },
 
-  { file: "check", title: "The check", chrome: "none", css: css + Q, body: `<div class="pl"><div class="pt">${close()}<b>The cell</b><span class="n">3 of 10</span></div><div class="ck"><div class="meter" role="img" aria-label="3 of 10"><i style="width:30%"></i></div><h1>The part that holds most of the cell's DNA inside a double membrane.</h1><div class="ans" role="textbox" aria-label="Your answer">nucleus</div><div class="fb">${icon("check", 24)}<p><b>Right.</b>The nucleus holds most of the DNA, and mitochondria hold a little of their own.</p></div><div class="go">${btn("Next", { cls: "p xl" })}</div></div></div>` },
+  { file: "check", title: "The check", chrome: "none", css: css + Q, body: `<div class="pl"><div class="pt">${close()}<b>The cell</b><span class="n">3 of 6</span></div><div class="ck"><div class="meter" role="img" aria-label="3 of 6"><i style="width:50%"></i></div><h1>Where in an animal cell is most of its DNA kept?</h1><div class="ans" role="textbox" aria-label="Your answer">nucleus</div><div class="fb">${icon("check", 24)}<p><b>Right.</b>The nucleus. Mitochondria hold a little DNA of their own.</p></div><div class="go">${btn("Next", { cls: "p xl" })}</div></div></div>` },
 
-  { file: "check-label", title: "Name the part", chrome: "none", css: css + Q + U + `.ph svg text.num{font-size:38px}.un .tx{gap:20px}.un h1{font-size:clamp(26px,3.4vw,40px);line-height:1.15;letter-spacing:-.01em}`, body: `<div class="pl"><div class="pt">${close()}<b>The cell</b><span class="n">7 of 10</span></div><div class="un"><div class="frame"><span class="ph">${cell({ n: 7, blank: ["mitochondria", "golgi"], only: ["mitochondria", "golgi"] })}</span><span class="dk">${cell({ n: 7, blank: ["mitochondria", "golgi"] })}</span></div><div class="tx"><h1>Name part 4.</h1><div class="ans" role="textbox" aria-label="Your answer">mito<span class="at"></span></div></div></div></div>` },
+  { file: "check-label", title: "Name the part", chrome: "none", css: css + Q + U + `.ph svg text.num{font-size:38px}.un .tx{gap:20px}.un h1{font-size:clamp(26px,3.4vw,40px);line-height:1.15;letter-spacing:-.01em}`, body: `<div class="pl"><div class="pt">${close()}<b>The cell</b><span class="n">5 of 6</span></div><div class="un"><div class="frame"><span class="ph">${cell({ n: 4, blank: ["nucleus", "mitochondria"], only: ["nucleus", "mitochondria"] })}</span><span class="dk">${cell({ n: 4, blank: ["nucleus", "mitochondria"], labels: true, only: ["nucleus", "mitochondria"] })}</span></div><div class="tx"><h1>Name part 4.</h1><div class="ans" role="textbox" aria-label="Your answer">mito<span class="at"></span></div></div></div></div>` },
 
   { file: "finish", title: "The end of a subject", chrome: "none", css: css + `
 .fi{display:grid;gap:26px;align-content:start;justify-items:start;max-width:760px;width:100%;justify-self:center}.fi .em{width:132px;height:132px}.fi .rows,.fi .g{width:100%}.fi .g{margin-top:0}`, body: `<div class="pl"><div class="pt">${close("Done")}<b></b></div><div class="fi"><span class="em">${CELL_SPOT}</span><h1 class="big">You finished Biology</h1>
     <div class="go">${btn("Print the certificate", { icon: "print", cls: "p xl" })}${btn("Print the diagrams", { cls: "xl" })}</div>
-    ${rows([{ label: "Units", value: "6", go: false }, { label: "The final check", value: "17 of 20", go: false }, { label: "Comes back", value: "Friday", go: false }])}
+    ${rows([{ label: "Units", value: "7", go: false }, { label: "The final check", value: "17 of 20", go: false }, { label: "Comes back", value: "Friday", go: false }])}
     ${rows([{ icon: "wordlists", label: "Cell types", sub: "A word list" }, { icon: "encyclopedia", label: "Cytology", sub: "The 1911 encyclopedia" }, { icon: "facts", label: "The body", sub: "Facts" }], "Read on")}</div></div>` },
 ];

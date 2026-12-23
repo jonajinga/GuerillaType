@@ -323,3 +323,36 @@ A second agent, set to find fault, read the unit as a biology teacher would on D
 8. **The scale bar** needs the words "not to scale" beside the drawing.
 9. **The check.** Q5 is sentence 3b with a word left out, and Q1 to Q4 are meanings typed minutes before. Q10 accepts three exact sentences and would refuse "Bacteria lack a nucleus." Mark on the key word, and ask each idea another way.
 10. **Sources.** Three opened of thirteen, all one encyclopedia. O2, 2a, and 6a rest on no opened source.
+
+## The unit, split as the second reading asked
+
+Drafted December 23, 2026 from the sentences above, and no better checked than they are: nothing here ships until its sources are opened and a second reader signs. The boards draw this shorter form.
+
+### The cell, for age 11 and up
+
+About 100 words to type: five minutes at 20 wpm.
+
+1. Every living thing is made of one or more cells, the smallest units of life. (O1)
+2. The cell membrane is a thin, flexible layer that surrounds the whole cell. (1a)
+3. It controls which substances enter the cell and which ones leave. (1b)
+4. The cytoplasm is everything inside the cell membrane except the nucleus. (2a)
+5. The nucleus holds most of the cell's DNA inside a double membrane. (3a)
+6. DNA carries the instructions the cell uses to build its proteins. (3b)
+7. Mitochondria turn energy from food into a form the cell can use. (4a)
+8. Plant cells have these parts too, plus a cell wall, chloroplasts, and a large vacuole. (C1)
+9. Bacteria have no nucleus, so their DNA sits in the cytoplasm. (C2)
+
+The drawing adds the membrane at 2, the cytoplasm at 4, the nucleus at 5, and the mitochondria at 7, then a plant cell and a bacterium beside it at 8 and 9. The membrane is drawn whole, with no gaps. Sentence O2, on size, waits for a figure from an opened source.
+
+**The check,** with the sentences and the labels hidden. Each asks its idea another way than the sentence did, and is marked on its key word.
+
+1. Where in an animal cell is most of its DNA kept? *nucleus*
+2. A cell must take in food and keep some things out. Which part decides? *membrane*
+3. Name part 3 on the drawing. To a screen reader: the round body near the middle, inside a double line. *nucleus*
+4. Name part 4. To a screen reader: one of several bean shapes with folds inside. *mitochondria*
+5. A plant cell has a stiff outer layer that an animal cell lacks. What is it called? *wall*
+6. What is wrong with this sentence: "Bacteria keep their DNA in a nucleus"? *no nucleus*, in any wording.
+
+### Making proteins, for age 14 and up
+
+Ribosomes, the endoplasmic reticulum, and the Golgi apparatus, from sentences 3c and 5a to 7b above, after the faults the second reading found in 3c and 6b are mended. Not drafted further here.

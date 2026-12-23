@@ -228,7 +228,7 @@ Open: no person with training in the subject reads a course before it ships. See
 
 The whole unit is in [the sample](../notes/boards/stories/unit-the-cell.md): twenty sentences, eleven terms, ten checks, the mistakes it avoids, and a source for every line.
 
-**It is a sample of the form, and its facts are not yet checked.** The session's network refused the public bodies' pages, so its writer opened three sources of thirteen, all of one encyclopedia, and read the rest as summaries. By this plan's own rules it could not ship. The skeptic then read it as a teacher would, and the sample's last section lists what that reading found: it is too long, and too hard for a child of eleven. It should become two units, The cell (membrane, cytoplasm, nucleus, mitochondria, and what a plant cell adds) for age 11 and up, and Making proteins (ribosomes, the endoplasmic reticulum, the Golgi apparatus) for age 14 and up. The boards draw the longer form.
+**It is a sample of the form, and its facts are not yet checked.** The session's network refused the public bodies' pages, so its writer opened three sources of thirteen, all of one encyclopedia, and read the rest as summaries. By this plan's own rules it could not ship. The skeptic then read it as a teacher would, and the sample's last section lists what that reading found: it is too long, and too hard for a child of eleven. It should become two units, The cell (membrane, cytoplasm, nucleus, mitochondria, and what a plant cell adds) for age 11 and up, and Making proteins (ribosomes, the endoplasmic reticulum, the Golgi apparatus) for age 14 and up. The split is drafted at the foot of the sample, with a check that asks each idea another way, and the boards draw that shorter form.
 
 ## Part 4. The boards
 
