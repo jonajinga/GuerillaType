@@ -314,6 +314,7 @@
   --t-enter: 350ms;  /* something arriving, on --ease-spring */
   --t-exit: 130ms;   /* the same thing leaving: a plain fade */
   --t-count: 600ms;  /* a quantity growing to its value: a count, a bar, a ring; on --ease */
+  --t-key: 80ms;     /* a key of the phone's bar coming up again; it goes down at once */
   --t-page: 180ms;   /* a page change (release to come) */
   --move-far: 8px;
 

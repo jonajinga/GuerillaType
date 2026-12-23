@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (bar keys): keys that answer at once (2026-12-23)
+
+- The owner, having used the bar: "I want to replace the fj icon with a keyboard icon. Also there is a delay in keeping those buttons and so it doesn't feel like a keyboard like we want it to."
+- The delay was three things. A key took 150 ms to go down, by a transition; it hung on :active, which a phone may show late, or not at all for a quick tap; and the new part's key lit only when its page had come.
+- nav.js (wireKeys) puts data-down on a key at pointerdown, with no transition, for 80 ms at the least; the stylesheet brings it up over --t-key, 80 ms. As it is let go, a key that opens a page has data-going, which lights it and lets the old one up until the page is there. Nothing opens a page but the click, as before. A finger that slides off, or a scroll, opens nothing. Back to a kept page gives it its own key again.
+- Practice is a keyboard, the drawing Settings had, made larger and plainer. Settings, Keyboard has a keyboard over a slider. F and J are kept in art/icons/masters.mjs, in WAS.
+- check-bottom-bar has a part for the keys.
+
 ## The page's frame is styled by marks, not by looking at the whole page (2026-12-23)
 
 - A :has() on html, body, main, or the practice page is looked at again by the browser whenever anything is added anywhere on the page. Together they cost 1.7 ms for one element added to a word on the practice page, and a key could pay it. Now 0.5.
