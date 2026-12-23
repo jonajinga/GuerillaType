@@ -210,7 +210,7 @@ export function throwShell(id, { t = 0, x, y, w, h, u, rand, colors = SETS[Math.
 
 /* The lights: a burst may light the air only when none has for GLOW_GAP
    seconds, whatever asked for it. `last` is the time of the one before. */
-export const GLOW_GAP = 0.36;
+export const GLOW_GAP = 0.6;
 export function lights(events, last = -9) {
   const at = (e) => e.t + (e.lift || 0);
   for (const e of [...events].filter((v) => v.glow).sort((a, b) => at(a) - at(b))) {
@@ -314,17 +314,17 @@ export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, 
   for (const [i, x] of [0.08, 0.92, 0.24, 0.76].entries()) send("mine", at + i * 0.16, x, 1, { colors: SETS[(i * 5) % SETS.length] });
   send((OWN[place] || OWN.square).find((i) => LOW.has(i)), at + 0.3, 0.5, 1);
   send("silver-willow", at + 0.2, 0.3, 0.3, { size: 1.15, lift: 0.7 }); send("willow", at + 0.55, 0.7, 0.28, { size: 1.15, lift: 0.7 });
-  at += 1.1;
+  at += 2;
   const kept = typed.filter((v) => SHELL[v.id] && !LOW.has(v.id) && SHELL[v.id].group !== "stars" && SHELL[v.id].group !== "ground"), again = (kept.length ? kept : [{ id: "peony", colors: SETS[0] }]).slice(-14);
   while (again.length < 12) again.push(again[again.length % Math.max(1, kept.length)]);
   for (const [i, v] of again.entries()) {
     const side = i % 2 ? 1 : -1, x = 0.5 + side * (0.08 + 0.34 * ((i * 0.618) % 1));
     send(v.id, at, x, 0.2 + 0.2 * rand(), { colors: v.colors, size: 0.95 + 0.2 * rand(), letter: v.letter || "g", lift: 0.6 });
-    for (let j = 0; j < Math.round(wide); j++) send(["peony", "hoop", "eye", "spider"][(i + j) % 4], at + 0.1 + 0.12 * j, 0.5 - side * (0.1 + 0.36 * rand()), 0.36 + 0.12 * rand(), { size: 0.5, lift: 0.5, colors: SETS[(i * 3 + j * 7) % SETS.length] });
+    for (let j = 0; j < Math.round(wide); j++) send(["peony", "hoop", "eye", "spider"][(i + j) % 4], at + 0.1 + 0.2 * j, 0.5 - side * (0.1 + 0.36 * rand()), 0.36 + 0.12 * rand(), { size: 0.42, lift: 0.5, colors: SETS[(i * 3 + j * 7) % SETS.length] });
     if (i % 3 === 2) send(i % 2 ? "willow" : "brocade", at + 0.05, 0.5 - side * 0.24, 0.26, { size: 1.15, lift: 0.7, colors: GOLDS[i % 3] });
-    at += Math.max(0.19, 0.44 - i * 0.024);
+    at += Math.max(0.4, 0.5 - i * 0.024);
   }
-  at += 0.7;
+  at += 1.3;
   if (word) {
     const n = word.length, span = Math.min(0.88, (n * u * 0.18) / w), each = (span * w) / n;
     [...word].forEach((ch, i) => { const x = w * (0.5 - span / 2) + each * (i + 0.5); out.push({ kind: "shell", t: at + i * 0.13, lift: 0.5, from: x, x, y: h * 0.26, r: each * 0.5, dots: letterDots(ch, 1.05, 0.13), loose: 0, holds: true, fall: 0.012, tail: 0.08, hang: 1.35, life: 2.6 - i * 0.1, glitter: 0.88, c1: C.GOLD, c2: C.WHITE, loud: 0.3, glow: i === 0, pitch: 1.1 + i * 0.06, voices: ["bell"], shell: "letter" }); });
