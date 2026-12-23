@@ -25,6 +25,10 @@
     <div class="play__stage"><canvas aria-label="The wood: a campfire in a clearing, and creatures coming toward it, each with a word."></canvas><p class="play__title" data-play="title"></p></div>
     <input class="play__line" id="play-line" data-play="line" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Type a word you see" placeholder="Type here to take over">
     <div class="controls" style="padding:0 1rem;margin:0 0 .5rem">
+      <div class="group"><span>Who keeps the fire</span><div class="seg"><button data-set="who:plain">The plain gorilla</button><button data-set="who:scout">Quiet Heron</button><button data-set="who:finch">Amber Finch</button><button data-set="who:otter">Slate Otter</button><button data-set="who:marten">Brisk Marten</button></div></div>
+      <div class="group"><span>A second at the fire</span><div class="seg"><button data-set="mate:none">Nobody</button><button data-set="mate:scout">Quiet Heron</button><button data-set="mate:finch">Amber Finch</button><button data-set="mate:otter">Slate Otter</button><button data-set="mate:marten">Brisk Marten</button></div></div>
+    </div>
+    <div class="controls" style="padding:0 1rem;margin:0 0 .5rem">
       <div class="group"><span>Sound</span><div class="seg"><button data-set="sound:on">On</button><button data-set="sound:off">Off</button></div></div>
       <div class="group"><span>Music</span><div class="seg"><button data-set="music:on">On</button><button data-set="music:off">Off</button></div></div>
       <div class="group"><span>Motion</span><div class="seg"><button data-set="motion:on">On</button><button data-set="motion:off">Off</button></div></div>
@@ -36,6 +40,7 @@
       <div class="group"><span>Send in</span><button class="btn" data-do="boar">A boar</button><button class="btn" data-do="owl">An owl</button><button class="btn" data-do="fox">A fox</button><button class="btn" data-do="hedgehog">A hedgehog</button><button class="btn" data-do="toad">A toad</button><button class="btn" data-do="snail">A snail</button><button class="btn" data-do="bat">Bats</button><button class="btn" data-do="crow">A crow</button><button class="btn" data-do="firefly">A firefly</button><button class="btn" data-do="elder">The Elder</button><button class="btn" data-do="low">One log left</button><button class="btn" data-do="dawn">Dawn</button></div>
     </div>
   </div>
+  <p style="margin-top:1rem"><strong>The keeper is the player's own picture.</strong> Choose one above, and a second to sit across the fire. Each is drawn by the site's own picture and outfit code from the site's own item drawings: the face, the bandana, the hat, what is on the face, at the neck and on the back. The names are made up. The gorilla has a whole body already. The other five characters are a head and shoulders and have no body yet, so here they sit behind a log; that is the one new drawing each would need.</p>
   <p style="margin-top:1rem">What to look for: the camera leans toward the word in hand and comes in when the fire is low; the gorilla is lit by the fire; a streak grows the flames; and the music gains a line when something enters the light, and a drum when one log is left or the Elder walks.</p>
 </section>
 
@@ -101,6 +106,7 @@
       <tr><td>Boards for two nights only</td><td>A board for each place, the watch, and two against two</td><td>The owner asked for more to climb</td><td>Bend it, once the replay is proven</td></tr>
       <tr><td>No strangers in a game's room</td><td>Play now from the first day; parties to eight</td><td>A room that waits for friends is often empty</td><td>Bend it; set phrases only, and never in a child's place</td></tr>
       <tr><td>Short and Long night exactly as they are</td><td>They become Classic; the first night a person meets is the story's</td><td>A first night that teaches one creature at a time is a better start</td><td>Bend it; bests kept and shown</td></tr>
+      <tr><td>Only the gorilla has a whole figure</td><td>The five other characters gain a body, so every person's own picture can sit at the fire</td><td>The owner asked for the player's own picture and outfit at the fire</td><td>Bend it; eleven drawings of bodies and arms, none of items</td></tr>
       <tr><td>Motion off shows the least</td><td>Motion off shows the best still: every state drawn, a soft fade between</td><td>A person who cannot have movement should still have a handsome game</td><td>Bend it</td></tr>
     </tbody>
   </table></div>
@@ -108,7 +114,7 @@
   <p>Not verified: no person has played this sketch, the sounds were not heard on a real speaker, and the drawings are a sketch's, not yet to the art standard.</p>
 </section>
 </main>
-<script src="mascot.js"></script>
+<script src="figures.js"></script>
 <script src="wild.js"></script>
 <script src="wild-sound.js"></script>
 <script src="wild-stage.js"></script>

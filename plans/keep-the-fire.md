@@ -589,6 +589,54 @@ None of these is a streak, a reward for a day, or a thing lost by staying away.
 | Text is never cut off | `CLAUDE.md` | Unchanged | Keep it |
 | Icons and drawings are our own | `CLAUDE.md` | Unchanged | Keep it |
 
+## 21a. The keeper is the player's own
+
+The owner, the same day: "oh and for keep the fire ask the session to bring in the users profile pic/outfit/etc if possible". It is possible, and the second sketch does it: a row of five quite different keepers to choose from, and a second to sit across the fire, each drawn by the site's own picture and outfit code (`lib/og/picture.js`, `lib/og/outfit-core.js`) from the site's own item drawings. No second set of items is made.
+
+**What a picture is now.** A head and shoulders in the mark's 512 units: one of six characters, one of ten faces, a bandana, and what is worn on it: a fabric for the bandana, at most four pieces of gear (on the head, on the face, at the neck, on the back, a flag), and the looks (a beard, a scar, a tattoo). Each face piece is moved to each head's own eye, mouth or cheek, and some carry a drawing for a head they would not otherwise fit. Only the gorilla has a whole figure, the mark that carries the keyboard; the other five characters are a head and shoulders and nothing below.
+
+### How worn things sit on a figure that moves
+
+| The movement | What is needed | Second drawings |
+|---|---|---|
+| A nod, a lean, a hop, a flinch, a shiver | The whole figure moves as one piece, with everything on it. Every item follows as it is. | None |
+| A change of face (surprised at a loss, proud at dawn, tired when the fire is out) | The ten faces exist for all six characters, and the face pieces sit at anchors that do not move with the expression. The resting face is the one the person chose. | None |
+| Turning to face the other way | The figure is mirrored. A country flag, a camp flag, and any item with letters or a number would then read backward, so each of those is turned back inside the mirrored figure, in code. Which items those are is a list a gate keeps. | None; one list |
+| Something at the neck that swings (tags, a medal, a compass) | Each worn piece is already a group of its own in the drawing, so the neck's group turns a few degrees about its top on a hop. | None |
+| A body for the five other characters | They have none. In the sketch they sit behind a log. | Five, or three if the two female gorillas share one and the two orangutans share one |
+| A reach, to throw | An arm, drawn for each body. Nothing is worn on an arm, so no item is redrawn. | One for each body: four |
+| A cheer, both arms up | As above. | Four |
+| Shielding the fire, asleep, head down | The three other poses of section 16, if the owner wants them. | Four each: twelve |
+
+So the least that makes every person's own keeper sit at the fire and cheer is **eleven new drawings**, all of bodies and arms, and none of items. All six poses for all bodies is twenty-three. Each is drawn to the art standard and approved, as section 16 says.
+
+What does not come to the fire: a frame and a background, which belong to the round picture; a cursor; and an effect, except that an effect a person owns may play once at dawn. A nameplate a person owns is the plate their name stands on. The rank's patch shows on the shoulder. A keyboard a person owns lies on the ground beside them, drawn as their desk's is; the gorilla's own body stays the G board, as the rule has it.
+
+### The other cases
+
+- **A visitor with no account, or a person who has chosen nothing:** the plain gorilla. A picture and worn things kept in the browser are used as they are, since that is where a signed-out person's picture already lives.
+- **An item sold or taken off:** the figure is made at the start of each night from what is worn then. A night under way keeps its figure to its end. In a room, each seat's picture and worn list are the account service's own, as on a person's public page: only what the account holds, and nothing while Show what I wear is off, when the seat shows the picture alone.
+- **A new item later:** it needs nothing here. It is drawn by the same code from the same files. An id this build does not know is left off, as the outfit already does.
+- **Colors by firelight:** the figure's ink and paper are the stage's own in both themes, as the mascot's are in the game now. Worn things keep their colors, and the fire's warmth is laid over the side that faces it, never more than about two fifths. Every item already carries a pale edge for standing on any ground; a gate measures each item's edge against the lit ground and the dark at 3 to 1, as the pictures' gate measures bandanas.
+- **The orangutans and the other faces:** every head takes every face and every item now, so they come as they are. The orangutans' hair keeps its color.
+- **A child's place:** the child's own picture, from the browser. No names of others are ever shown, and there is no room to show them in.
+
+### Weight
+
+The pictures are made before the night begins and never while a key waits. Each worn item is its own small file, and only those worn are loaded, as the header's picture does now. A dressed figure is 12 to 35 KB as a drawing for each face. The four faces a night needs are drawn once into one picture in memory before the countdown, and from then on a frame copies from it, which costs what the mascot costs today. Eight keepers at one fire are eight such pictures, made while the lobby waits. A figure that has not arrived by the countdown is the plain gorilla until it does, and it is swapped in at a rest, never mid-wave.
+
+### One figure, made once
+
+Yes. The figure is one module beside the picture's, `lib/og/figure.js`: a person's picture, worn things, a pose and a facing in; a drawing out. Keep the Fire uses it first. The same call serves a seat in the shared end card, a replay, the crowd's front row in Fireworks, a guard on Guard's wall, and the crew on the airship, so a person is the same figure everywhere and the bodies are drawn once. The crew game's session has been told.
+
+### What this bends
+
+| The rule | What the design does | My answer |
+|---|---|---|
+| Only the gorilla has the whole mark | The five other characters gain a body, for the figure only; the round picture is unchanged | Bend it |
+| The gorilla always holds the G board; a keyboard owned sits on the desk | Unchanged: the body is the G board, and an owned keyboard lies beside the keeper | Keep it |
+| Ink and paper follow the theme | In the stage they are the stage's own, as the mascot's are there now | As now |
+
 ## 22. How the releases change
 
 K1 to K4 stand, drawn in full color if the owner says yes to it. Then:
@@ -613,3 +661,5 @@ The fixed night (K5) is still the turning point: the story's boards and everythi
 - Eighteen of the thirty creatures are written and not drawn. Their tricks have no figures.
 - Whether thirty creatures and eight moments each still leave the wood quiet enough to read is the first thing hands must say.
 - The frame was not measured for the full-color sketch.
+- The keepers in the sketch are still: they nod and hop as one piece. No body, arm or pose is drawn, and the five characters without a body sit behind a log.
+- Which items carry letters, and so must be turned back in a mirrored figure, was not listed.

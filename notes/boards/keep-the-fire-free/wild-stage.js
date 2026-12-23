@@ -49,8 +49,13 @@
     const F = K.makeFx(), arcs = [], exits = [], cam = { z: 1, x: 0, y: 0, punch: 0, shake: 0 };
     const s = { logs: 5, score: 0, combo: 0, light: 0.46, creatures: [], phase: "wave", wave: 1, waveT: 0, glow: 0, chain: 0, lastBeat: -9, lastAt: null };
     let target = null, id = 0, credit = 4, wait = 0, elderDue = false, titleLeft = 0, slipped = false, deck = [], burn = 5, kick = 0, nod = 0, hop = 0, typeIn = 0.8, look = 0, crackle = 2, toadT = 4;
-    const faces = {}; let lean = 0;
-    for (const [mood, svg] of Object.entries(window.KTF_MASCOT || {})) { const img = new Image(); img.onload = () => { const c2 = document.createElement("canvas"); c2.width = img.naturalWidth * 2; c2.height = img.naturalHeight * 2; const x = c2.getContext("2d"); x.drawImage(img, 0, 0, c2.width, c2.height); x.globalCompositeOperation = "source-atop"; const gr = x.createLinearGradient(c2.width, 0, c2.width * 0.35, 0); gr.addColorStop(0, "rgba(255,150,60,.5)"); gr.addColorStop(1, "rgba(255,150,60,0)"); x.fillStyle = gr; x.fillRect(0, 0, c2.width, c2.height); faces[mood] = c2; }; img.src = "data:image/svg+xml," + encodeURIComponent(svg); }
+    /* The keepers: each a person's own picture with what it wears, lit by
+       the fire. Loaded before the first wave and never while a key waits. */
+    const keepers = {}; let lean = 0, who = "plain", mate = "";
+    for (const [pid, fig] of Object.entries(window.KTF_FIGURES || {})) {
+      keepers[pid] = { name: fig.name, box: fig.box, whole: fig.who === "gorilla", moods: {} };
+      for (const [mood, svg] of Object.entries(fig.faces)) { const img = new Image(); img.onload = () => { const c2 = document.createElement("canvas"), sc = 1.5; c2.width = fig.box[2] * sc; c2.height = fig.box[3] * sc; const x = c2.getContext("2d"); x.drawImage(img, 0, 0, c2.width, c2.height); x.globalCompositeOperation = "source-atop"; const gr = x.createLinearGradient(c2.width, 0, c2.width * 0.35, 0); gr.addColorStop(0, "rgba(255,150,60,.42)"); gr.addColorStop(1, "rgba(255,150,60,0)"); x.fillStyle = gr; x.fillRect(0, 0, c2.width, c2.height); keepers[pid].moods[mood] = c2; }; img.src = "data:image/svg+xml," + encodeURIComponent(svg); }
+    }
     const title = (text, ms = 2000) => { titleEl.textContent = text; titleEl.classList.add("is-on"); titleLeft = ms; };
     const place = (c) => { const r = 0.13 + 0.87 * clamp(c.p, 0, 1.08); return { x: cx + Math.cos(c.at) * rx * r, y: cy + Math.sin(c.at) * ry * r }; };
     const where = (c) => { const q = place(c); return { x: q.x, y: q.y, fx: cx, fy: cy - 14 * k, k, fromX: s.lastAt ? s.lastAt.x : undefined, fromY: s.lastAt ? s.lastAt.y : undefined }; };
@@ -265,15 +270,23 @@
         if (p.curl) e.c.a.curl = 1; if (p.alert) e.c.a.alert = 1;
         K.drawBeast(g, e.c, e.x, e.y, k, t, e.lit, e.away + (p.flip ? 0 : Math.PI), p);
       }
-      /* The gorilla: firelit, and never still while there is typing. */
-      const mood = s.phase === "dawn" ? "proud" : s.phase === "out" ? "tired" : low || cam.shake > 0.2 ? "surprised" : "calm", img = faces[mood] || faces.calm;
-      if (img && h >= 230) {
-        const tall = 64 * k, wide = tall * (img.width / img.height), gx = cx - (low ? 68 : 82) * k + (low && !still ? Math.sin(t * 23) * 0.8 : 0), gy = cy + 32 * k;
-        lean += ((tq ? clamp((tq.x - gx) / w * 0.6, -0.16, 0.16) : 0) - lean) * 0.12;
-        const cheer = s.phase === "dawn" && !still ? Math.abs(Math.sin(t * 4)) * 6 * k : 0;
+      /* The keepers: the player's own picture at the left of the fire, and a
+         second person's at the right, turned to face it. A character with
+         no body yet sits behind a log. */
+      const mood = s.phase === "dawn" ? "proud" : s.phase === "out" ? "tired" : low || cam.shake > 0.2 ? "surprised" : "calm";
+      const keeper = (pid, side, mine) => {
+        const kp = keepers[pid]; if (!kp || h < 230) return; const img = kp.moods[mood] || kp.moods.calm; if (!img) return;
+        const unit = (84 * k) / 400, wide = kp.box[2] * unit, tall = kp.box[3] * unit, gx = cx + side * (low ? 84 : 98) * k + (low && !still ? Math.sin(t * 23 + side) * 0.8 : 0), gy = cy + (kp.whole ? 32 : 26) * k;
+        if (mine) lean += ((tq ? clamp((tq.x - gx) / w * 0.6, -0.16, 0.16) : 0) - lean) * 0.12;
+        const bob = mine ? nod : Math.max(0, Math.sin(t * 5.3 + 2)) * 0.5, up = mine ? hop : Math.max(0, Math.sin(t * 1.7)) * 0.25, cheer = s.phase === "dawn" && !still ? Math.abs(Math.sin(t * 4 + side)) * 6 * k : 0;
         shadow(gx, gy - 14 * k, 26 * k, 9 * k, 0.5);
-        g.save(); g.translate(gx, gy - (still ? 0 : hop * 8 * k) - cheer); g.rotate(still ? 0 : lean + nod * 0.06); g.scale(1, still ? 1 : 1 - nod * 0.03); g.drawImage(img, -wide / 2, -tall, wide, tall); g.restore();
-      }
+        g.save(); g.translate(gx, gy - (still ? 0 : up * 8 * k) - cheer); g.rotate(still ? 0 : (mine ? lean : 0) * -side * -1 + bob * 0.06 * -side); g.scale(-side, still ? 1 : 1 - bob * 0.03);
+        /* The figure's own middle is the mark's, 256 across. */
+        g.drawImage(img, -(256 - kp.box[0]) * unit, -tall, wide, tall); g.restore();
+        if (!kp.whole) { g.lineCap = "round"; g.strokeStyle = "#1c120c"; g.lineWidth = 13 * k; g.beginPath(); g.moveTo(gx - 30 * k, gy + 1 * k); g.lineTo(gx + 30 * k, gy + 3 * k); g.stroke(); g.strokeStyle = "#5a3a22"; g.lineWidth = 9 * k; g.stroke(); g.fillStyle = "#c9a26a"; g.beginPath(); g.arc(gx + side * 30 * k, gy + 2 * k, 3.6 * k, 0, TAU); g.fill(); }
+        if (mate) { g.font = `${Math.round(13 * Math.max(1, k))}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; const label = mine ? "You" : kp.name, tw = g.measureText(label).width + 12; g.fillStyle = plate.bg; g.globalAlpha = 0.9; g.beginPath(); g.roundRect ? g.roundRect(gx - tw / 2, gy + 14 * k, tw, 20, 4) : g.rect(gx - tw / 2, gy + 14 * k, tw, 20); g.fill(); g.globalAlpha = 1; g.fillStyle = plate.fg; g.fillText(label, gx, gy + 14 * k + 10.5); g.textAlign = "left"; }
+      };
+      keeper(who, -1, true); if (mate && mate !== who) keeper(mate, 1, false);
       /* The fire: stones, logs, a glow, and the flames. */
       for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU + 0.2, sx = cx + Math.cos(a) * 44 * k, sy = cy + 12 * k + Math.sin(a) * 17 * k; g.fillStyle = lit ? "#6f675c" : "#1a2224"; g.beginPath(); g.ellipse(sx, sy, 6.4 * k, 4.4 * k, 0, 0, TAU); g.fill(); g.fillStyle = "#1a1512"; g.beginPath(); g.ellipse(sx + Math.cos(a) * 1.6 * k, sy + 1.8 * k, 5.6 * k, 2.4 * k, 0, 0, TAU); g.fill(); }
       const LAID = [[-26, 9, 22, 2], [26, 9, -22, 2], [-30, 14, 30, 15], [-16, 20, 20, 19], [-34, 4, -12, 12], [34, 4, 12, 12], [-10, 24, 14, 24]]; g.lineCap = "round";
@@ -324,12 +337,12 @@
     input.addEventListener("input", () => { const v = input.value.toLowerCase(); input.value = ""; if (!v) return; if (auto) { auto = false; sync(); letGo(); } for (const ch of v) if (/^[a-z ]$/.test(ch)) key(ch); });
     input.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "Backspace") { e.preventDefault(); letGo(); } });
     canvas.addEventListener("click", () => input.focus());
-    const sync = () => root.querySelectorAll("[data-set]").forEach((b) => { const [kk, v] = b.dataset.set.split(":"), cur = { pace: String(pace), motion: still ? "off" : "on", sound: S.isOn() ? "on" : "off", music: S.musicOn() ? "on" : "off", auto: auto ? "on" : "off", shell: root.dataset.theme }[kk]; b.setAttribute("aria-pressed", String(cur === v)); });
+    const sync = () => root.querySelectorAll("[data-set]").forEach((b) => { const [kk, v] = b.dataset.set.split(":"), cur = { pace: String(pace), motion: still ? "off" : "on", sound: S.isOn() ? "on" : "off", music: S.musicOn() ? "on" : "off", auto: auto ? "on" : "off", shell: root.dataset.theme, who, mate: mate || "none" }[kk]; b.setAttribute("aria-pressed", String(cur === v)); });
     root.addEventListener("click", (e) => {
       const b = e.target.closest("[data-set],[data-do]"); if (!b) return;
       if (b.dataset.do) { const what = b.dataset.do; if (what === "low") { s.logs = 1; title("One log left", 1600); } else if (what === "dawn") { s.phase = "dawn"; wait = 7; s.creatures.length = 0; target = null; title("Dawn", 5000); S.play("fire", "dawn"); } else if (s.phase === "wave" && BEASTS[what]) come(what); return; }
       const [kk, v] = b.dataset.set.split(":");
-      if (kk === "pace") pace = Number(v); if (kk === "motion") still = v === "off"; if (kk === "sound") S.on(v === "on"); if (kk === "music") S.music(v === "on");
+      if (kk === "who") who = v; if (kk === "mate") mate = v === "none" ? "" : v; if (kk === "pace") pace = Number(v); if (kk === "motion") still = v === "off"; if (kk === "sound") S.on(v === "on"); if (kk === "music") S.music(v === "on");
       if (kk === "auto") { auto = v === "on"; letGo(); if (!auto) input.focus(); } if (kk === "shell") { root.dataset.theme = v; resize(); }
       sync();
     });
