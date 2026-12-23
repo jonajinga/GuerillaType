@@ -322,6 +322,8 @@ const CSS_ORDER = [
   "pages/about.css",
   /* A class's lesson on the big screen (pages/class-lesson.js). */
   "pages/class-lesson.css",
+  /* A camp's picture and its fire (social/camp-scene.js). */
+  "pages/camp-scene.css",
   "components/social.css",
   "components/people.css",
   "print.css",

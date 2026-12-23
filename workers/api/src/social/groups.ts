@@ -10,6 +10,7 @@ import { bracketStatus } from "./bracket.js";
 import { relayStatus } from "./relay.js";
 import { leagueOn } from "./group-league.js";
 import { bossSummary, dropBossParts, dropGroupBoss } from "./shared-boss.js";
+import { FIRE_CREATE, closeFires, fireFor } from "./camp-fire.js";
 import { notOptedOut, optedOut, setOptOut } from "./defaults.js";
 import { MAX_WEEK_RUNS, MAX_WPM, campColor, campTotals, isCampColor } from "../../../../src/assets/js/social/camps.js";
 import type { Env } from "../env.js";
@@ -22,7 +23,7 @@ import type { Env } from "../env.js";
    at a time; an invitation costs one of the day's 20 sends (Limits),
    shared with race notices, reactions and phrases. An invited friend
    joins or declines on the Groups page. Members see each other's
-   handles and time typed this week (F8), and nothing else. Anyone may
+   handles, and the camp's minutes this week, which are added up. Anyone may
    leave; the maker may remove a member or close the group, which
    deletes it.
 
@@ -69,6 +70,7 @@ const CAMPS_CREATE = [
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     week TEXT NOT NULL, runs INTEGER NOT NULL, best_wpm REAL, at TEXT NOT NULL,
     PRIMARY KEY (user_id, week)) WITHOUT ROWID`,
+  FIRE_CREATE,
 ];
 let campsMade = false;
 export async function ensureCamps(env: Env): Promise<void> {
@@ -90,7 +92,7 @@ export async function groupsIn(env: Env, userId: string): Promise<number> {
 
 /* GET /groups -> { groups, invites, week, counting }
 
-   groups: [{ id, name, mine, color, totals, league, bracket, relay, members: [{ handle, secs, me }], invited: [handle],
+   groups: [{ id, name, mine, color, totals, fire, league, bracket, relay, members: [{ handle, secs, me }], invited: [handle],
    boss, bossWins }] (`invited` only for the maker; `boss` and `bossWins`, release 69, as
    social/shared-boss.ts bossSummary has them); invites: [{ id, name, from }]. A
    member whom the viewer has blocked, or who has blocked the viewer, is
@@ -103,8 +105,10 @@ export async function groupsIn(env: Env, userId: string): Promise<number> {
    Camps (release camps): `color` is the camp's bandana color, chosen or
    the site's pick; `totals` is the camp's week, { secs, runs, best },
    added up over its members who count (camps.js, campTotals), with no
-   member named. A member who turned counting off has `secs` null, and
-   `counting` says whether the viewer counts. Members come in codename
+   member named; `fire` is { mins, goal, lit, founded } (social/
+   camp-fire.ts). Both are the same whoever in the camp looks. `secs` is
+   the viewer's own and null for everyone else: nobody is shown another
+   member's minutes. `counting` says whether the viewer counts. Members come in codename
    order, never by time. */
 export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
@@ -113,13 +117,15 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   /* Whether the viewer counts (and opt_outs made, which the members'
      read below asks). */
   const counting = !(await optedOut(env, user.id, "camp_totals"));
-  const week = weekOf();
+  const week = weekOf(), before = weekOf(Date.now() - 7 * DAY_MS);
   const rows = await env.DB.prepare(
-    `SELECT g.id, g.name, g.owner_id, m.joined, o.handle AS owner_handle, cc.color
+    `SELECT g.id, g.name, g.owner_id, m.joined, o.handle AS owner_handle, cc.color,
+            g.created_at, cf.weeks_lit, cf.w1, cf.w2, cf.w3, cf.w4
        FROM group_members m
        JOIN friend_groups g ON g.id = m.group_id
        JOIN users o ON o.id = g.owner_id
        LEFT JOIN camp_colors cc ON cc.group_id = g.id
+       LEFT JOIN camp_fire cf ON cf.group_id = g.id
       WHERE m.user_id = ?
       ORDER BY g.created_at`,
   ).bind(user.id).all<any>();
@@ -132,33 +138,36 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
       continue;
     }
     const people = await env.DB.prepare(
-      `SELECT u.id, u.handle, m.joined, COALESCE(w.secs, 0) AS secs, cw.runs, cw.best_wpm,
+      `SELECT u.id, u.handle, m.joined, COALESCE(w.secs, 0) AS secs, COALESCE(lw.secs, 0) AS before, cw.runs, cw.best_wpm,
+              EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ? AND b.blocked_id = m.user_id)
+                                                OR (b.user_id = m.user_id AND b.blocked_id = ?)) AS blocked,
               (${notOptedOut("m.user_id", "camp_totals")}) AS counts
          FROM group_members m
          JOIN users u ON u.id = m.user_id
          LEFT JOIN week_time w ON w.user_id = m.user_id AND w.week = ?
+         LEFT JOIN week_time lw ON lw.user_id = m.user_id AND lw.week = ?
          LEFT JOIN camp_week cw ON cw.user_id = m.user_id AND cw.week = ?
         WHERE m.group_id = ?
-          AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ? AND b.blocked_id = m.user_id)
-                                                    OR (b.user_id = m.user_id AND b.blocked_id = ?))
         ORDER BY u.handle`,
-    ).bind(week, week, g.id, user.id, user.id).all<any>();
+    ).bind(user.id, user.id, week, before, week, g.id).all<any>();
     const mine = g.owner_id === user.id;
-    const all = people.results ?? [];
+    /* Everyone counts in the camp's own numbers; a member either has
+       blocked is left out of the list. */
+    const everyone = people.results ?? [], all = everyone.filter((p) => !p.blocked);
     /* Each member's picture as you may see it: a friend's always, anyone
        else's only while their public page is on (social/pictures.ts). */
     const pics = await picturesFor(env, user.id, all.filter((p) => p.joined).map((p) => p.handle));
     /* The group's boss and its marks (release 69). */
     const boss = await bossSummary(env, g.id);
     /* The camp's week: its members who count, added up, nobody named. */
-    const counted = all.filter((p) => p.joined && p.counts);
+    const counted = everyone.filter((p) => p.joined && p.counts);
     const totals = campTotals(counted.map((p) => ({ secs: p.secs, runs: p.runs, best: p.best_wpm })));
     groups.push({
-      id: g.id, name: g.name, mine, color: campColor(g.id, g.color), totals,
+      id: g.id, name: g.name, mine, color: campColor(g.id, g.color), totals, fire: fireFor(g, counted),
       ...(inLeague ? { league: inLeague.has(g.id) } : {}),
       bracket: await bracketStatus(env, g.id, user.id),
       relay: await relayStatus(env, g.id, user.id),
-      members: all.filter((p) => p.joined).map((p) => ({ handle: p.handle, pic: pics.get(p.handle) ?? null, secs: p.counts ? p.secs : null, me: p.id === user.id })),
+      members: all.filter((p) => p.joined).map((p) => ({ handle: p.handle, pic: pics.get(p.handle) ?? null, secs: p.counts && p.id === user.id ? p.secs : null, me: p.id === user.id })),
       ...(mine ? { invited: all.filter((p) => !p.joined).map((p) => p.handle) } : {}),
       ...(boss ? { boss: boss.boss, bossWins: boss.wins } : {}),
     });
@@ -197,10 +206,11 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
     /* Its races and their runs go with it (release 41e), and its
        readings with their progress and its marks (release 66), and its
        brackets and relays (release 68), and its boss, the damage done to
-       it and its marks (release 69), and its color (camps). */
+       it and its marks (release 69), and its color and its fire (camps). */
     await ensureCamps(env);
     await env.DB.batch([
       env.DB.prepare(`DELETE FROM camp_colors WHERE group_id = ?`).bind(id),
+      env.DB.prepare(`DELETE FROM camp_fire WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM group_reading_progress WHERE reading_id IN (SELECT id FROM group_readings WHERE group_id = ?)`).bind(id),
       env.DB.prepare(`DELETE FROM group_readings WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM group_race_runs WHERE race_id IN (SELECT id FROM group_races WHERE group_id = ?)`).bind(id),
@@ -445,9 +455,11 @@ export function passOnStatements(env: Env, userId: string): D1PreparedStatement[
 
 export const weekTimeCutoff = () => weekOf(Date.now() - WEEK_TIME_KEEP_DAYS * DAY_MS);
 
-/* The sweep: a week's runs go when its time does, two weeks after the
-   week began. */
+/* The sweep: each camp's fire for the week that ended, once a quarter of
+   the day (social/camp-fire.ts), then a week's runs go when its time
+   does, two weeks after the week began. */
 export async function sweepCampWeeks(env: Env): Promise<void> {
   await ensureCamps(env);
+  if (new Date().getUTCHours() % 6 === 0) await closeFires(env, weekOf);
   await env.DB.prepare(`DELETE FROM camp_week WHERE week < ?`).bind(weekTimeCutoff()).run();
 }

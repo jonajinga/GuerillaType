@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runSweep } from "../src/sweep.js";
 import { weekOf } from "../src/social/groups.js";
+import { closeFires } from "../src/social/camp-fire.js";
 import { call, clearAll, signIn } from "./social-helpers.js";
 import { CAMP_COLOR_IDS, defaultCampColor } from "../../../src/assets/js/social/camps.js";
 import { BANDANAS } from "../../../lib/og/picture.js";
@@ -224,5 +225,48 @@ describe("a week's numbers", () => {
     await put(b, { secs: 1, runs: 1, best: null });
     await put(b, { secs: 1, runs: 1, best: 40 });
     expect(await kept(b)).toEqual([{ week: weekOf(), secs: 1, runs: 1, best: 40 }]);
+  });
+});
+
+describe("the camp's fire", () => {
+  const fire = async (a: Who) => (await camps(a)).groups[0].fire;
+  const row = () => env.DB.prepare("SELECT weeks_lit, w1, w2, closed FROM camp_fire").first<any>();
+  const put = (id: string, week: string, secs: number) => env.DB.prepare("INSERT INTO week_time (user_id, week, secs, at) VALUES (?, ?, ?, 'x') ON CONFLICT (user_id, week) DO UPDATE SET secs = excluded.secs").bind(id, week, secs).run();
+
+  it("is the camp's minutes, forty at most from anyone, the same whoever looks, and nobody else's own", async () => {
+    const a = await signIn(), b = await signIn();
+    await campOf(a, b);
+    await call("PUT", "/groups/time", a.h, { secs: 600, runs: 4, best: 61 });
+    await call("PUT", "/groups/time", b.h, { secs: 9000, runs: 7, best: 84 });
+    const one = await fire(a);
+    expect(one).toMatchObject({ mins: 50, goal: 40, lit: 0 });
+    expect(one.founded).toMatch(/^\d{4}-\d\d-\d\d$/);
+    expect(await fire(b)).toEqual(one);
+    const seen = (await camps(a)).groups[0].members;
+    expect(seen.find((m: any) => m.me).secs).toBe(600);
+    expect(seen.find((m: any) => !m.me).secs).toBeNull();
+  });
+
+  it("closes a week once, a day after it ended, and weeks lit only rise", async () => {
+    const a = await signIn(), b = await signIn();
+    const id = await campOf(a, b);
+    const tuesday = Date.parse("2027-01-12T06:00:00Z"), last = "2027-01-04";
+    await put(a.u.id, last, 15 * 60);
+    await put(b.u.id, last, 3 * 3600);
+    expect(await closeFires(env as any, weekOf, Date.parse("2027-01-11T12:00:00Z"))).toBe(0);
+    expect(await closeFires(env as any, weekOf, tuesday)).toBe(1);
+    expect(await row()).toEqual({ weeks_lit: 1, w1: 55, w2: null, closed: last });
+    expect(await closeFires(env as any, weekOf, tuesday)).toBe(0);
+    /* A week under 20 minutes leaves embers and takes nothing away. */
+    await put(a.u.id, "2027-01-11", 5 * 60);
+    await put(b.u.id, "2027-01-11", 0);
+    expect(await closeFires(env as any, weekOf, tuesday + 7 * DAY)).toBe(1);
+    expect(await row()).toEqual({ weeks_lit: 1, w1: 5, w2: 55, closed: "2027-01-11" });
+    /* A week with nothing typed writes nothing. */
+    expect(await closeFires(env as any, weekOf, tuesday + 14 * DAY)).toBe(0);
+    expect((await fire(a)).lit).toBe(1);
+    /* It goes with its camp. */
+    await call("DELETE", `/groups/${id}`, a.h);
+    expect(await row()).toBeNull();
   });
 });

@@ -295,7 +295,7 @@ try {
   await pA.waitForSelector('#groups-list [data-group-action="race"]', { timeout: 15000 });
   const labels = await pA.$$eval(`#groups-list section .glist__row, #groups-list section .ap-pair .btn`, (els) => els.map((e) => e.textContent.trim()));
   chk(labels.includes("Duel") && labels.includes("Type a book together") && labels.includes("Start a race") && labels.includes("Invite a friend"),
-    "the maker's group offers Start a race (its first button, family F) beside Duel, Type a book together and Invite a friend", labels.join(" | "));
+    "the maker's group offers Start a race beside Duel, Type a book together and Invite a friend", labels.join(" | "));
   await Promise.all([pA.waitForURL(/\/practice\/\?grouprace=/, { timeout: 15000 }), pA.click('#groups-list [data-group-action="race"]')]);
   chk(true, "Start a race opens the race at once for its maker");
   const raceId = new URL(pA.url()).searchParams.get("grouprace");

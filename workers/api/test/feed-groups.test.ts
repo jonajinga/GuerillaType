@@ -174,7 +174,7 @@ describe("friend groups", () => {
     expect(seen.week).toBe(weekOf());
     // Camps (release camps): members by codename, never ranked by time.
     expect(seen.groups[0].members).toEqual([
-      { handle: b.u.handle, pic: null, secs: 1800, me: false },
+      { handle: b.u.handle, pic: null, secs: null, me: false },
       { handle: a.u.handle, pic: null, secs: 900, me: true },
     ].sort((x, y) => (x.handle < y.handle ? -1 : 1)));
     expect((await groups(b)).groups[0].invited).toBeUndefined();

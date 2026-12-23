@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Camps",
-  description: "Small camps of friends, each with a banner and its week's time typed, runs and best run. Only the people in a camp see it.",
+  description: "Small camps of friends, each with a banner a fire that its week's typing keeps lit. Only the people in a camp see it.",
   pageSlug: "groups",
   hideBreadcrumbs: true,
   hidePageHeader: true,
@@ -14,7 +14,7 @@
 {#- Friend groups (release 39; plans/boards.md, F7, F8 and Groups
     first): under Compete. A group has a two-word name the account
     service picks, up to eight people, and shows each member's handle
-    and time typed this week, most first. The maker invites friends from
+    and the camp's own fire. The maker invites friends from
     a sheet of their friends and may remove a member or close the group;
     anyone may leave. An invitation waits here until it is joined or
     declined. With a member who is a friend, a group also offers Duel and
@@ -64,7 +64,7 @@
       <div class="glist__rows">
         <label class="glist__row"><span class="glist__label">Count me in camp totals</span><span class="switch"><input type="checkbox" id="camps-counting-on" checked disabled><span class="switch__track"></span></span></label>
       </div>
-      <p class="glist__footnote">On: your time typed, runs and best run this week count toward each camp you are in, and its members see your time. Off: nothing of your week is kept for your camps.</p>
+      <p class="glist__footnote">On: your time typed, runs, and best run this week count toward each camp you are in. Nobody is shown your time, but in a small camp the total can give it away: with two of you, the rest of it is the other's. Off: nothing of your week is kept for your camps.</p>
     </div>
   </div>
 
@@ -142,8 +142,9 @@
 
   {{ you.help("groups-help", "How camps work", [
     ["Camps", "Up to eight friends who type together. The site names each camp and gives it a banner in the camp's color."],
-    ["This week", "The camp's time typed, runs, and best run since Monday, added up from everyone. Nobody is ranked."],
-    ["Members", "Each member, with their own time typed this week."],
+    ["The fire", "Any 20 minutes since Monday, from all of you together, light the first log, and the week is lit. The third log is the camp's goal, a little more than its usual week, and never over 20 minutes for each person who types. At most 40 minutes count from anyone. A week with no fire takes nothing away."],
+    ["What the camp grows", "A kettle after 2 weeks lit, log benches after 4, then a lantern, a watchtower, and more. None is bought, and none is taken away."],
+    ["This week", "The camp's runs and best run since Monday. Nobody is named or ranked."],
     ["Counting", "To keep your week out of your camps' totals, turn off Count me in camp totals at the foot of this page."],
     ["Invitations", "The person who made a camp invites friends. An invitation waits here until you join or decline it."],
     ["Doing things together", "The person who made a camp can start a race, a book to read together, a shared boss, a bracket, or a relay. A camp of 5 or more can also enter the camp league."],

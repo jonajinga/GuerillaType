@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (camp-fire): a camp around its fire (2026-12-23)
+
+- Each camp opens with its picture (social/camp-scene.js): its people by the fire, its flag in its color, and what it has grown. Then one thing to do, and the fire's three logs (social/camp-fire.js, shared with the service).
+- Migration 0125, camp_fire: one row a camp, its weeks lit and its minutes in its last four weeks with a fire, and nothing about one member. The sweep closes a week a day after it ends (social/camp-fire.ts), one row a camp a week, and nothing for a camp that typed nothing. Safe to run twice; the Worker makes it too.
+- GET /groups gives `fire`, the same for everyone in the camp, and no longer gives any member's minutes but the viewer's own. No query was added to it.
+- Start a race, Camp race, and Reading together are rows now, below the one thing to do.
+- CLAUDE.md and docs/rules.md: a camp's picture may use about a dozen flat colors, by the owner's decision of December 23, 2026.
+
 ## Release TBA (class-lesson): a lesson on the big screen (2026-12-23)
 
 - Start the lesson, on a class's page (pages/class-lesson.js, src/classes-class.njk): join, the new keys, a line typed together, the bridge, and stop. The drawings are viz/lesson-scenes.js, from the layout tables, so every keyboard with the letters a to z has them. No migration, no new route, nothing new about a pupil.

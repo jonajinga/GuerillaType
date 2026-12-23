@@ -1,6 +1,6 @@
 ## Camps
 
-A camp is up to eight friends together, and the site names it. [Camps](/camps/) shows what the camp typed this week, with no one named or ranked.
+A camp is up to eight friends together, and the site names it. [Camps](/camps/) shows the camp around its fire, which burns on what everyone typed this week, with no one named or ranked.
 
 ### Make a camp
 
@@ -8,15 +8,21 @@ You → People → Camps holds small camps of friends, up to eight people. Press
 
 ### The banner
 
-Each has a banner, its bandana in the camp's color, which the person who made it can change under Banner. The site picks the first color.
+Each has a banner, its bandana in the camp's color, which flies over the camp as its flag, and which the person who made it can change under Banner. The site picks the first color.
+
+### Keep the fire lit
+
+A camp's fire has three logs. Any 20 minutes since Monday, from everyone together, light the first log, and the week counts as lit. The third log is the camp's goal: a tenth more than its usual week, and never over 20 minutes for each person who has typed this week or last. The second log stands halfway. At most 40 minutes count from anyone, so nobody can carry the camp alone.
+
+A week with no fire leaves embers and takes nothing away, and a camp's weeks lit only rise. With them the camp grows a kettle at 2 weeks, log benches at 4, a lantern at 8, a watchtower at 13, a second tent at 20, a string of lights at 26, and a cabin at 52. Each year since the camp was made adds a pine.
 
 ### This week
 
-Each camp shows This week: the camp's time typed, runs and best run since Monday, added up from its members, with no one named or ranked. Under Members, each member has their own time typed this week.
+Each camp shows This week: the camp's runs and best run since Monday, with no one named or ranked. The camp has one total of minutes, and nobody is shown another member's. In a small camp the total can still give it away: with two of you, what is not yours is the other's.
 
 ### Count me in camp totals
 
-Count me in camp totals, at the foot of Camps, is on until you turn it off; off, nothing of your week is kept for your camps. On, your time typed, runs and best run this week count toward each camp you are in, and its members see your time.
+Count me in camp totals, at the foot of Camps, is on until you turn it off; off, nothing of your week is kept for your camps. On, your time typed, runs and best run this week count toward each camp you are in.
 
 ### With a friend in a camp
 
