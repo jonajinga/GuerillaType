@@ -276,7 +276,7 @@ function awayBuild(built, unq, you) {
   const u = join(SITE, "u/index.html");
   if (existsSync(u)) {
     const h = readFileSync(u, "utf8");
-    chk(!/data-u-part="?quarters/.test(h) && !/id="?u-quarters/.test(h) && />Trophies</.test(h) && />Reading</.test(h) && !/Trophy shelf|Library shelf/.test(h), "a public page has no room section, and its trophies and reading rows carry their plain headings");
+    chk(!/data-u-part="?quarters/.test(h) && !/id="?u-quarters/.test(h) && />Honors</.test(h) && /id="?u-pinned/.test(h) && />Reading</.test(h) && !/Trophy shelf|Library shelf/.test(h), "a public page has no room section, its pinned achievements stand under Honors, and its reading rows under Reading");
   }
 }
 

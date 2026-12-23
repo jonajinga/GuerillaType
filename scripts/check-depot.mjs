@@ -768,6 +768,8 @@ if (B && built) {
   /* Every shelf of the part on show to its last card, and every drawing made: a drawing is made as its card comes near the window, so the window is made tall for a moment. */
   const openAll = async (p, part) => {
     if (part) await p.click(`#depot-part [data-part="${part}"]`);
+    /* The shelves come one at a time: wait until no more do. */
+    await p.waitForFunction(() => { const k = document.querySelectorAll("[data-depot-panel]:not([hidden]) .depot-sec").length, was = window.__shelves; window.__shelves = k; return k > 0 && k === was; }, null, { timeout: 8000, polling: 300 }).catch(() => {});
     for (let k = 0; k < 40; k++) { const b = p.locator('[data-depot-panel]:not([hidden]) [data-shelf-all][aria-expanded="false"]').first(); if (!(await b.count())) break; await b.click(); }
     const size = p.viewportSize();
     await p.setViewportSize({ width: size.width, height: 60000 });
