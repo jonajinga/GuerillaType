@@ -141,6 +141,36 @@ for (const [what, act] of [["a key", (p) => p.keyboard.press("a")], ["a press", 
   await comes(o.p, () => !!document.getElementById("boot-note"));
   chk(o.p.loads === 1 && (await note(o.p))?.text === LINE, "with no sessionStorage it does not try, and says so", JSON.stringify({ loads: o.p.loads, note: await note(o.p) }));
   await o.ctx.close();
+  /* No loop: what is not kept is not tried. */
+  for (const [what, init] of [
+    ["storage that refuses to be written, as a private window's may", () => { Storage.prototype.setItem = function () { throw new DOMException("full", "QuotaExceededError"); }; }],
+    ["storage that takes the note and forgets it", () => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k !== "gt:boot") set.call(this, k, v); }; }],
+  ]) {
+    mend({ old: Infinity });
+    o = await open("/practice/?mode=words&words=10", { init });
+    await comes(o.p, () => !!document.getElementById("boot-note"));
+    await o.p.waitForTimeout(2500);
+    chk(o.p.loads === 1 && (await note(o.p))?.text === LINE, `${what}: it does not try, and says so`, JSON.stringify({ loads: o.p.loads, note: await note(o.p) }));
+    await o.ctx.close();
+  }
+  mend({ old: Infinity });
+  o = await open("/practice/?mode=words&words=10");
+  await comes(o.p, () => !!document.getElementById("boot-note"));
+  const second = await o.ctx.newPage();
+  let loads = 0; second.on("load", () => { loads++; });
+  await second.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "load" });
+  await comes(second, () => !!document.getElementById("boot-note"));
+  await second.waitForTimeout(2500);
+  chk(loads === 2 && o.p.loads === 2, "a second tab has its own one try, and gives the first no other", JSON.stringify({ first: o.p.loads, second: loads }));
+  /* Builds that change places under a tab: each is tried once, and kept. */
+  await o.p.evaluate(() => { sessionStorage.setItem("gt:boot", "1700000000000"); });
+  o.p.loads = 0;
+  await o.p.reload({ waitUntil: "load" });
+  await comes(o.p, () => !!document.getElementById("boot-note"));
+  await o.p.waitForTimeout(2500);
+  const kept = await o.p.evaluate(() => [sessionStorage.getItem("gt:boot"), window.__cssVersion]);
+  chk(o.p.loads === 2 && kept[0] === `1700000000000 ${kept[1]}`, "after another build's try, this one has its own, and both are remembered", JSON.stringify({ loads: o.p.loads, kept }));
+  await o.ctx.close();
   mend({ old: Infinity });
   o = await open("/practice/?mode=words&words=10", { init: () => { Object.defineProperty(Navigator.prototype, "onLine", { get: () => false }); }, wait: 5000 });
   chk(o.p.said.length > 0 && o.p.loads === 1 && !(await note(o.p)), "offline it does nothing", JSON.stringify({ loads: o.p.loads, note: await note(o.p) }));
