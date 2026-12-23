@@ -1,10 +1,18 @@
 # Music and radio
 
-Written December 23, 2026. **Nothing is built.** The owner asked that day for more music and "a 'radio station' option". This plan and its boards wait for the owner's yes.
+Written December 23, 2026. The owner asked that day for more music and "a 'radio station' option". This is the plan as drawn before anything was built; what was decided after it comes first below.
 
 - **The boards:** https://claude.ai/artifact/ThfAuq4khK7LzqBCG2d8Jm (private). They show ten screens at 390 and 1440 px in both themes, drawn over the site's own pages, and a sample station that plays.
 - **The recordings, one by one:** `notes/data/music-candidates.tsv`, each with its work, composer, player, length, license, and source.
 - **The icon's drawings:** `notes/boards/music/icon.mjs`.
+
+## Decided, December 23, 2026
+
+The owner, in the coordinating session, after seeing the plan's questions and their recommended answers: "I want to maximize the music available and poems available and books available." The owner did not answer the questions one by one. **The coordinating session** took the recommended answers in their place, and asked for more music than the 484: the rest of the CC0 catalog of the maker found, more classical recordings by named players, and the old discs and the bands one by one, each kept only where every author died in 1955 or earlier and the recording is free. Sung and noisy ones go on a shelf of their own, off the stations. All of it stays under 8 GB.
+
+**Built:** release 1, the two stations and Stop after, on `task/music-stations`.
+
+**Measured, not heard:** the 142 calm pieces (`notes/data/music-measured.tsv`). They run from -29.6 to -8.2 LUFS, so each must be brought to one loudness. None ranges more than 14.7 LU. Five have a rise of 12 LU or more within three seconds: "One Night in France", "Forgotten Keep Sakes", "Something in the Air", "Music Box 14", and "Rain, Sleep, Meditation". A person should hear those first. No voice has been looked for yet, and nobody has listened to any of them.
 
 ## To decide
 
