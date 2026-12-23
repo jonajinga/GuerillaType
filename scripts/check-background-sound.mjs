@@ -35,7 +35,7 @@
      F. No analytics: nothing in the player or its controls calls the
         tracker, and a background preference is never counted.
      G. The copy the plan pins: the guide's Sound settings name the
-        background sound and say sound starts off (the help that was
+        background sound and say the sounds under your typing start off (the help that was
         Settings' Sound subtitle, moved to the guide by the quiet
         redesign, decision 3); Background sound is a group of its own in
         Sound, chosen there and nowhere else; the privacy page's two
@@ -300,7 +300,7 @@ console.log("\nG. the copy");
   /* Sound settings is its own article now, with the Background sound article beside it. */
   const guide = pageSource("src/guide.md");
   const soundHelp = read("src/_includes/partials/guide/sound-settings.md") + "\n" + read("src/_includes/partials/guide/background-sound.md");
-  chk(/Sound starts off\./.test(soundHelp) && /\*\*Background sound\*\* plays a steady sound under your typing and reading/.test(soundHelp), "the guide's Sound settings name the background sound, and say sound starts off", soundHelp.slice(0, 80));
+  chk(/The sounds under your typing start off\./.test(soundHelp) && /\*\*Background sound\*\* plays a steady sound under your typing and reading/.test(soundHelp), "the guide's Sound settings name the background sound, and say the sounds under your typing start off", soundHelp.slice(0, 80));
   chk(!/More's Sound list/.test(guide), "and send no one to a Sound list in More, which is gone");
   const copy = await import(pathToFileURL(join(ROOT, "src/assets/js/util/settings-copy.js")).href);
   const sound = copyInPlace(pageSource("src/_includes/partials/settings/sound.njk"));
