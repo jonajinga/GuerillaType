@@ -274,6 +274,7 @@
     "onscreen-keyboard": "node scripts/check-onscreen-keyboard.mjs",
     "hand-guide": "node scripts/check-hand-guide.mjs",
     "flash": "node scripts/check-flash.mjs",
+    "show-flash": "node scripts/check-show-flash.mjs",
     "speech": "node scripts/check-speech.mjs",
     "custom-header": "node scripts/check-custom-header.mjs",
     "custom-card": "node scripts/check-custom-card.mjs",

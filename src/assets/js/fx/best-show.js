@@ -139,13 +139,14 @@ export function planShow(step, { w, h, fig, room, say = "", seed = 1 }) {
       const out1 = i % 2 ? 1 : -1, far = 0.45 + 0.55 * ((i >> 1) / Math.max(1, (walk >> 1) - 1));
       shell(1.15 + i * 0.21, fig.x + out1 * side * far, (i % 3 === 2 ? low : fig.y + h * between(-0.05, 0.16)), between(0.14, 0.2), { shape: ["crown", "ring", "palm", "plain"][i % 4], c1: colors[i % 4], c2: i % 2 ? GOLD : WHITE, loud: 0.4, life: 1, extra: i % 3 === 2 });
     }
-    /* The finish: the ground answers, then gold over everything. */
+    /* The finish: the ground answers, then gold over everything. The large
+       ones stand apart, so no part of the screen flashes (check-show-flash.mjs). */
     const fin = long ? 3.0 : 2.55;
     for (const [i, x] of [0.06, 0.3, 0.7, 0.94].entries()) mine(fin - 0.24 + i * 0.07, x, 0.62, colors[i], GOLD);
     shell(fin, fig.x - side * 0.85, fig.y + h * 0.03, 0.34, { shape: "willow", c2: WHITE, loud: 0.7, lift: 0.62, over: true, life: 1 });
     shell(fin + 0.12, fig.x + side * 0.85, fig.y + h * 0.03, 0.34, { shape: "willow", c2: WHITE, loud: 0.7, lift: 0.62, over: true, life: 1, extra: true });
-    shell(fin + 0.42, fig.x, fig.y, 0.62, { shape: "willow", c2: WHITE, loud: 1, crackle: true, over: true, lift: 0.8, life: 1.05 });
-    if (long) shell(fin + 0.95, fig.x, fig.y + h * 0.02, 0.5, { shape: "wide", c2: RED, loud: 0.95, crackle: true, over: true, lift: 0.7, life: 1.1 });
+    shell(fin + 0.8, fig.x, fig.y, 0.62, { shape: "willow", c2: WHITE, loud: 1, crackle: true, over: true, lift: 0.8, life: 1.05 });
+    if (long) shell(fin + 1.6, fig.x, fig.y + h * 0.02, 0.5, { shape: "wide", c2: RED, loud: 0.95, crackle: true, over: true, lift: 0.7, life: 1.1 });
   }
 
   /* A glow with the loudest, and never three in a second. */
