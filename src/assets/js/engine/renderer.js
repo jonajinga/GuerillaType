@@ -102,6 +102,7 @@ const NEAR_REST = 250;
    :has() rule of the page again. */
 function holder() {
   const h = document.createElement("span");
+  h.className = "tt-held";
   h.appendChild(document.createTextNode(""));
   return h;
 }
@@ -1347,7 +1348,7 @@ export class Renderer {
     if (show === (c.extra || "")) return;
     if (!c.held) { c.held = holder(); c.el.parentNode.insertBefore(c.held, c.el); }
     c.held.firstChild.data = show;
-    c.held.className = show ? "tt-char tt-char--extra" : "";
+    c.held.className = show ? "tt-char tt-char--extra" : "tt-held";
     c.extra = show;
     let w = i;
     while (w > 0 && this.chars[w - 1] && !this.chars[w - 1].isSpace) w--;

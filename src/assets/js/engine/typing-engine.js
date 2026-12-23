@@ -23,6 +23,7 @@ import { wholeAccuracy } from "../util/number-look.js";
    practice page nothing but the fetch. */
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP, MARK_RULE } from "../share/codec.js";
 import { WordLine } from "./word-line.js";
+import { writeText } from "../util/write-text.js";
 import { sentenceEnd } from "./sentences.js";
 import { isPuzzleMode } from "../puzzles/kinds.js";
 import { FLAG_WPM } from "./limits.js";
@@ -94,7 +95,7 @@ export function isMobileLike() {
    pace that work delayed each letter's paint by tens of milliseconds
    on a slower computer. So a figure is written only when it changes. */
 function put(el, txt) {
-  if (el && el.textContent !== txt) el.textContent = txt;
+  writeText(el, txt);
 }
 
 /* The progress line moves by a transform, which needs no layout, and

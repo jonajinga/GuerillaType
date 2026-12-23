@@ -139,7 +139,9 @@ for (const [name, url, prefs] of [["a quote", QUOTE, {}], ["a quote, justified",
       out.inKey = Math.max(out.inKey, reads);
       await new Promise((f) => requestAnimationFrame(() => f()));
       Element.prototype.getBoundingClientRect = rect;
-      out.keys++; out.most = Math.max(out.most, reads);
+      out.keys++;
+      /* The tape is given more words as it goes, and those are read whole. */
+      if (R.chars.length === len) out.most = Math.max(out.most, reads);
       if (R.chars.length === len) out.added = Math.max(out.added, count() - had);
       out.held = Math.max(out.held, text.querySelectorAll(".tt-char--extra").length);
       if (i === 239 || i % 60 === 59) { await new Promise((f) => setTimeout(f, 320)); if (R._posCount < R.chars.length) out.whole = false; }
@@ -150,10 +152,15 @@ for (const [name, url, prefs] of [["a quote", QUOTE, {}], ["a quote, justified",
         if (c.width || c.height) out.worst = Math.max(out.worst, Math.abs(c.left - ir.left - R._pos[o]), Math.abs(c.top - ir.top - R._pos[o + 1]));
       }
     }
+    const tops = new Set(); let base = null;
+    for (const c of R.chars.slice(0, 200)) if (!c.isSpace) { const y = c.el.getBoundingClientRect().top; if (base === null) base = y; tops.add(Math.round(y - base)); }
+    /* Lines are a full line apart; anything less is a word out of line. */
+    const ys = [...tops].sort((x, y) => x - y); out.flat = ys.every((y, k) => !k || y - ys[k - 1] > 14);
     return out;
   }).catch((err) => ({ err: String(err).slice(0, 160) }));
   chk(r.keys >= 200 && r.held >= 2 && r.worst < 0.5 && r.whole, `held letters, ${name}, ${width} px: every letter is where the page remembers it, after every key`, JSON.stringify(r));
   /* Every letter to the end of the text was read before: 400 and more. */
+  chk(r.flat, `held letters, ${name}, ${width} px: the words of a line stand at one height`, JSON.stringify(r.flat));
   chk(r.most <= 260 && r.added <= 0, `held letters, ${name}, ${width} px: a slip adds no element, and reads a word at a time`, `${r.most} reads at the most, ${r.added} elements`);
   await ctx.close();
 }
