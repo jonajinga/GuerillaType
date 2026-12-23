@@ -64,5 +64,16 @@ export function roadmapSub(p, labelName) {
   return [...(p.labels || []).map((id) => (labelName ? labelName(id) : id)), p.liveAt ? dayText(p.liveAt) : ""].filter(Boolean).join(", ");
 }
 
+/* A Live row whose change has an entry in What's new says the day on a
+   line of its own, beside a button with the release's number
+   (plans/small-details.md, number 14): "release-617" is "Release 617",
+   and an entry with no number is What's new. */
+export const roadmapLabels = (p, labelName) => roadmapSub({ labels: p.labels }, labelName);
+export const roadmapDay = (p) => (p.liveAt ? dayText(p.liveAt) : "");
+export function entryButton(id) {
+  const m = /^release-(\d+[a-z]?)$/.exec(String(id || ""));
+  return m ? `Release ${m[1]}` : "What's new";
+}
+
 /* "24 votes, 31 following", from 1 (release 92; board/fields.js). */
 export { countsText } from "./fields.js";

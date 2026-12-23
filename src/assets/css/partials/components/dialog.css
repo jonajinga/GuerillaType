@@ -72,7 +72,7 @@ html:has(.dialog[open]),html:has(.rules-dialog[open]),html:has(.sheet[open]),htm
 }
 .dialog__close:hover,.sheet__close:hover,.rules-dialog__close:hover,.shortcuts-overlay__close:hover,.mode-sheet__close:hover{background:var(--rule-soft)}
 .dialog__close:focus-visible,.sheet__close:focus-visible,.rules-dialog__close:focus-visible,.shortcuts-overlay__close:focus-visible,.mode-sheet__close:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
-.dialog__close .icon,.sheet__close .icon,.rules-dialog__close .icon,.shortcuts-overlay__close .icon,.mode-sheet__close .icon{width:20px;height:20px}
+.dialog__close .icon,.sheet__close .icon,.rules-dialog__close .icon,.shortcuts-overlay__close .icon,.mode-sheet__close .icon{width:1.25rem;height:1.25rem}
 .dialog__body,.sheet__body,.rules-dialog__body,.mode-sheet__body{
   padding:0 max(var(--space-4), env(safe-area-inset-right)) var(--space-4) max(var(--space-4), env(safe-area-inset-left));
   font-family:var(--font-sans);font-size:var(--fs-300);

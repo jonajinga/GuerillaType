@@ -25,15 +25,12 @@
 .work-typing svg text{fill:var(--fg-2);font-family:var(--font-sans);font-size:12px;font-variant-numeric:tabular-nums}
 .work-typing__note{max-width:none;margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
 .work-typing__table{margin-top:var(--space-2)}
-.work-typing__table summary{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);padding:0 var(--space-2);margin-left:calc(-1 * var(--space-2));border-radius:var(--radius);color:var(--fg-0);font-weight:var(--fw-medium);list-style:none;cursor:pointer}
+.work-typing__table summary{list-style:none}
 .work-typing__table summary::-webkit-details-marker{display:none}
-.work-typing__table summary .icon{width:18px;height:18px;color:var(--fg-2)}
-.work-typing__table summary:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .work-typing__rows{width:100%;border-collapse:collapse;margin-top:var(--space-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
 .work-typing__rows th,.work-typing__rows td{padding:.35rem .5rem;border-bottom:1px solid var(--rule);text-align:right}
 .work-typing__rows th:first-child,.work-typing__rows td:first-child{text-align:left}
 .work-typing__more{max-width:none;margin:var(--space-2) 0 0;font-size:var(--fs-300)}
-.work-typing__more a{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-0)}
 @media (min-width:900px){
   .work-typing__cards{grid-template-columns:repeat(4,minmax(0,1fr))}
   .work-typing__card{padding:var(--space-4) var(--space-5)}

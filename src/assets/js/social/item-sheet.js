@@ -93,7 +93,7 @@ export function sheetCore() {
   const title = $("#item-sheet-title"), pic = $("[data-item-pic]"), meta = $("[data-item-meta]"), priceEl = $("[data-item-price]"), where = $("[data-item-where]"), stateEl = $("[data-item-state]");
   const lineEl = $("[data-item-line]"), extraBox = $("[data-item-extra]"), btns = $("[data-item-buttons]"), more = $("[data-item-more]"), note = $("[data-item-note]");
   const marks = $("[data-item-marks]");
-  let spec = null, opener = null, ticket = 0, copies = 0;
+  let spec = null, opener = null, ticket = 0, copies = 0, shown = null;
 
   const coin = () => {
     const el = marks && marks.content.firstElementChild;
@@ -108,10 +108,15 @@ export function sheetCore() {
     const t = ++ticket;
     pic.classList.toggle("item-sheet__pic--try", !!s.ring);
     pic.classList.toggle("item-sheet__pic--scene", !!s.wide);
-    pic.innerHTML = "";
+    /* The thing just bought lands in the sheet, once. The drawing already
+       there stays until the next is ready, so the sheet never jumps. */
+    if (s.name !== shown) pic.innerHTML = "";
+    shown = s.name;
     let svg = "";
     try { svg = typeof s.pic === "function" ? await s.pic() : s.pic || ""; } catch { svg = ""; }
-    if (t === ticket) pic.innerHTML = svg;
+    if (t !== ticket) return;
+    pic.innerHTML = svg;
+    pic.classList.toggle("item-sheet__pic--got", s.state === "Bought");
   }
 
   /* Fill the sheet from a spec and open it, or change what it shows. */

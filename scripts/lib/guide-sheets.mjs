@@ -160,12 +160,13 @@ export function guideSection(html, id) {
   return { title, text: `<p>${text}</p>` };
 }
 
-/* Lucide's x (src/assets/img/icons/x.svg), drawn as inlineSvg draws it. */
-const X = `<svg class="icon icon--x" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+/* The family's cross, drawn as inlineSvg draws it. */
+import { iconMarkup } from "../../lib/icon-family.js";
+const X = iconMarkup("x");
 /* One sheet. `id` names the dialog (its title is `${id}-title`),
    `guide` the id of the section the words are from, `href` the address
    More in the guide opens (the button's own),
-   `title` and `body` are HTML; `chevron` (the Lucide chevron-right) is
+   `title` and `body` are HTML; `chevron` (the chevron) is
    no longer drawn, since More in the Field Manual is a plain link (the
    board's B1), and is taken so callers need not change. `fromGuide`
    marks the words as the guide's own, which the calm gate counts as

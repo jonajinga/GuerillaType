@@ -26,14 +26,14 @@
 .tt-welcome[hidden]{display:none}
 .tt-welcome__anchor{position:relative;display:inline-flex}
 .tt-welcome__button{gap:.4rem;min-height:44px}
-.tt-welcome__button svg{width:18px;height:18px;flex:none}
+.tt-welcome__button svg{width:1.25rem;height:1.25rem;flex:none}
 .tt-welcome__button[aria-expanded="true"] svg:last-child{transform:rotate(180deg)}
 @media (min-width:640px){.tt-welcome__menu{left:0;right:auto}}
 .tt-welcome__menu .more-menu__item{white-space:normal}
 .tt-welcome__x{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-2);cursor:pointer}
 .tt-welcome__x:hover{background:var(--bg-1);color:var(--fg-0)}
 .tt-welcome__x:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
-.tt-welcome__x svg{width:18px;height:18px}
+.tt-welcome__x svg{width:1.25rem;height:1.25rem}
 .practice-page:has(.tt-stage[data-state="running"]) > .tt-welcome{visibility:hidden}
 .practice-page:has(> #tt-results:not([hidden])) > .tt-goal,
 .practice-page[data-reading] > .tt-goal{display:none}

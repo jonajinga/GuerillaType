@@ -9,6 +9,10 @@
      net.round()   the round under way, shaped as local-room.js's room is:
                    { seed, order, start, now, n, begin, send, leave }
 
+   A round is never quiet for long, so a page that hears nothing asks, and
+   if nothing answers it takes the connection for lost and tries again: a
+   service that has stopped answering must not look like a slow game.
+
    Status: "connecting", "open", "reconnecting", "lost", "closed". */
 import { PROTOCOL, isServerMessage } from "./messages.js";
 
@@ -16,11 +20,12 @@ export const BACKOFF = Object.freeze([500, 1000, 2000, 4000, 5000]);
 export const RETRY_FOR_MS = 30_000;
 const SYNCS = 3, SYNC_GAP_MS = 400;
 /* After these the room is done with us, and asking again would not help. */
-const FINAL = new Set([1000, 4400, 4403, 4404, 4408, 4409, 4413]);
+const FINAL = new Set([1000, 4400, 4403, 4404, 4408, 4409, 4413, 4429]);
+const QUIET_MS = 12_000, ANSWER_MS = 6000, LOOK_MS = 3000, OPEN_MS = 8000;
 
 export function netRoom({ code, url, pace, storage = null, Sock = WebSocket }) {
   const key = `gt-play-seat:${code}`, fns = {};
-  let ws = null, status = "connecting", wanted = true, tries = 0, down = 0, timer = 0, syncing = 0, token = null, best = null, info = null, st = null, why = "", hear = null;
+  let ws = null, status = "connecting", wanted = true, tries = 0, down = 0, timer = 0, syncing = 0, token = null, best = null, info = null, st = null, why = "", hear = null, heardAt = 0, askedAt = 0, opening = 0;
   try { token = storage && storage.getItem(key); } catch { /* none kept */ }
   const fire = (name, x) => (fns[name] || []).forEach((fn) => fn(x));
   const set = (s) => { if (s !== status) { status = s; fire("status", s); } };
@@ -53,14 +58,32 @@ export function netRoom({ code, url, pace, storage = null, Sock = WebSocket }) {
     } else if (m.t === "err") why = m.code;
     fire(m.t, m);
   }
+  /* In mid-round only: a room that waits says nothing, and may sleep. */
+  const looking = setInterval(() => {
+    if (!wanted) { clearInterval(looking); return; }
+    if (status !== "open" || !ws || !info || info.state !== "play" || Date.now() - heardAt < QUIET_MS) { askedAt = 0; return; }
+    if (!askedAt) { askedAt = Date.now(); write({ t: "sync", c: askedAt }); return; }
+    if (Date.now() - askedAt < ANSWER_MS) return;
+    drop();
+  }, LOOK_MS);
+  function drop() {
+    const s = ws;
+    ws = null; askedAt = 0; clearTimeout(syncing);
+    try { s.close(1000); } catch { /* gone */ }
+    again();
+  }
   function open() {
     if (!wanted) return;
     let s;
     try { s = new Sock(url); } catch { return again(); }
     ws = s;
+    /* Opened or not, a room that has not answered by then will not. */
+    clearTimeout(opening);
+    opening = setTimeout(() => { if (ws === s && status !== "open") drop(); }, OPEN_MS);
     s.onopen = () => { if (ws === s) write({ t: "hello", v: PROTOCOL, seat: token, pace }); };
     s.onmessage = (e) => {
       if (ws !== s || typeof e.data !== "string") return;
+      heardAt = Date.now(); askedAt = 0;
       let m;
       try { m = JSON.parse(e.data); } catch { return; }
       if (isServerMessage(m)) got(m);
@@ -95,7 +118,7 @@ export function netRoom({ code, url, pace, storage = null, Sock = WebSocket }) {
     },
     leave() {
       write({ t: "leave" });
-      wanted = false; clearTimeout(timer); clearTimeout(syncing);
+      wanted = false; clearTimeout(timer); clearTimeout(syncing); clearTimeout(opening); clearInterval(looking);
       try { if (storage) storage.removeItem(key); } catch { /* none kept */ }
       if (ws) { const s = ws; ws = null; try { s.close(1000); } catch { /* gone */ } }
       set("closed");

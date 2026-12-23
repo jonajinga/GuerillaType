@@ -20,7 +20,10 @@ export const GAMES = Object.freeze({
 export const SAYS = Object.freeze([
   "Ready when you are.", "Good luck.", "Well hit.", "Guard.", "I am down.", "In step.", "That was close.", "Good game.", "Again?", "Thank you.",
 ]);
-export const ERR_CODES = Object.freeze(["bad_message", "too_big", "rate", "too_many_bad", "not_open", "full", "closed", "taken_over", "lobby_timeout", "busy", "not_maker", "no_seat"]);
+export const ERR_CODES = Object.freeze(["bad_message", "too_big", "rate", "too_many_bad", "not_open", "full", "closed", "taken_over", "lobby_timeout", "busy", "not_maker", "no_seat", "spent", "broke"]);
+/* The day's rounds are used up, by the service's own count or by all it may
+   do in a day (workers/api/src/play/limits.ts). Playing alone needs no room. */
+export const NO_MORE = "There are no more rounds with friends today. Try again tomorrow. You can still play alone.";
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const int = (lo, hi) => (v) => Number.isInteger(v) && v >= lo && v <= hi;

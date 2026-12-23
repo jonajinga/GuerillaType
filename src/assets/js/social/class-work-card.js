@@ -10,10 +10,15 @@
    on Practice as it opens with no test named in its address, so a lesson
    or test the card started is not crowded by it. Each card is drawn at
    once from what the service last said, then the summary is sent and
-   the card follows the answer. */
+   the card follows the answer.
+
+   The class's card says whose place it is, with Not you? beside the
+   name, for a computer pupils share (social/not-you.js). */
 
 import { getActive } from "../profiles.js";
+import { toast } from "../util/dom.js";
 import { workDone, workHref, workText } from "./classes.js";
+import { followProfile } from "./places.js";
 
 const SOURCES = [
   { id: "class-work", key: "tt:classes", kind: "class", title: "From your class", by: "Your teacher set it.", load: () => import("./class-place.js") },
@@ -44,7 +49,22 @@ function card(src, place) {
   go.className = "btn btn--primary class-work__go";
   go.href = workHref(w.work, getActive());
   go.textContent = "Start it";
-  sec.append(top, what, go);
+  sec.append(top, what);
+  if (src.kind === "class" && place.me) {
+    const me = document.createElement("p");
+    me.className = "class-work__me";
+    const who = document.createElement("span");
+    who.textContent = `Typing as ${place.me}.`;
+    const not = document.createElement("button");
+    not.type = "button";
+    not.className = "btn btn--small";
+    not.id = "class-work-not-you";
+    not.textContent = "Not you?";
+    not.addEventListener("click", () => import("./not-you.js").then((m) => m.notYou({ say: (msg) => toast(msg, "bad") })));
+    me.append(who, not);
+    sec.append(me);
+  }
+  sec.append(go);
   return sec;
 }
 
@@ -65,6 +85,7 @@ function draw(src, place) {
 }
 
 export async function mountWorkCards() {
+  followProfile();
   if (location.search) return;
   for (const src of SOURCES) {
     let has = false;

@@ -46,7 +46,7 @@
      chevron or the control are at the right.
    - A group has at most one footnote, under its rows (decision 3).
 
-   Further parts: .glist__icon (a Lucide icon before the label),
+   Further parts: .glist__icon (an icon before the label),
    .glist__sub (a second, muted line inside the label), .glist__row--danger
    (an action that deletes), .glist--inset (on a tinted sheet or panel),
    .glist--plain (no tint: rows on the page's own paper, for a sidebar)
@@ -78,7 +78,7 @@ a.glist__row:active,button.glist__row:active{background:var(--bg-3)}
 .glist__row[aria-disabled="true"],.glist__row:disabled{color:var(--fg-2);cursor:default;pointer-events:none}
 
 .glist__icon{flex:none;display:inline-flex;color:var(--fg-2)}
-.glist__icon .icon{width:20px;height:20px}
+.glist__icon .icon{width:1.25rem;height:1.25rem}
 /* A label keeps its words whole: it is never narrower than its longest
    word, so a long value beside it wraps instead ("Team/s", the owner's
    report of December 13, 2026). A word longer than the row still breaks. */
@@ -88,7 +88,7 @@ a.glist__row:active,button.glist__row:active{background:var(--bg-3)}
 .glist__value{flex:0 1 auto;min-width:0;max-width:62%;margin-left:auto;color:var(--fg-2);font-size:var(--fs-300);font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
 .glist__chevron{flex:none;display:inline-flex;margin-left:auto;color:var(--fg-2)}
 .glist__value + .glist__chevron{margin-left:calc(var(--space-2) - var(--space-3))}
-.glist__chevron .icon{width:18px;height:18px}
+.glist__chevron .icon{width:1.25rem;height:1.25rem}
 [dir="rtl"] .glist__chevron .icon{transform:scaleX(-1)}
 /* A control at the right of a row keeps to the right edge. */
 .glist__row > .switch,.glist__row > .toggle,.glist__row > .seg,.glist__row > select,.glist__row > .btn{flex:none;margin-left:auto;margin-bottom:0}

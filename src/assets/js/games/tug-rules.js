@@ -175,6 +175,10 @@ export function makeTug({ seed, seats, start = 0, saved = null }) {
   }
   return {
     s, to, beat, warm,
+    /* The next beat itself, whoever is still to be heard. */
+    soon: () => (s.phase === "over" ? null : s.phase === "rest" ? s.until : beat(s.heave)),
+    /* Taken up from an older copy: what is told next is newer. */
+    woke: () => { s.version += 1000; },
     wake: () => (s.phase === "over" ? null : s.phase === "rest" ? s.until : beat(s.heave) + (heard() ? 0 : SETTLE_MS)),
     save: () => structuredClone({ ...s, seats: s.seats.map((x) => ({ ...x, got: [...x.got] })) }),
     /* A heave's word landed (2 the long, 1 the short) or missed (0), with

@@ -176,6 +176,10 @@ export interface Env {
      "0" or unset answers every /play/ route as an unknown route. */
   GAME_ROOM?: DurableObjectNamespace<import("./play/room.js").GameRoom>;
   PLAY_ON?: string;
+  /* Rooms opened and rounds started in a day, across the site
+     (play/limits.ts). */
+  PLAY_ROOMS_DAILY?: string;
+  PLAY_ROUNDS_DAILY?: string;
   /* Live races (plans/duels-and-live-races.md, B13 and B17; src/live/).
      One RaceRoom for each race, named by the duel's code. LIVE_ON "1"
      opens every room; "0" or unset answers every /live/ route as an

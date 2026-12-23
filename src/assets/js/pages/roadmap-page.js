@@ -12,7 +12,7 @@
 import { boardPosts } from "../messages/api.js";
 import { cleanPublicPosts, estimateLine } from "../board/fields.js";
 import { labelNames, changelogTitles } from "../board/view.js";
-import { GROUPS, roadmapGroups, roadmapMore, roadmapSub, countsText, dayText } from "../board/roadmap.js";
+import { GROUPS, roadmapGroups, roadmapMore, roadmapSub, roadmapLabels, roadmapDay, entryButton, countsText, dayText } from "../board/roadmap.js";
 import { icon } from "../util/icons.js";
 
 const root = document.querySelector("[data-roadmap]");
@@ -35,7 +35,8 @@ function rowEl(p, names, entries) {
   a.href = `/board/${p.n}/`;
   const label = el("span", "glist__label lib-item__main");
   label.append(el("span", "board-row__title", p.title));
-  const sub = roadmapSub(p, (id) => names[id] || id);
+  const entry = p.changelog && entries[p.changelog];
+  const sub = (entry ? roadmapLabels : roadmapSub)(p, (id) => names[id] || id);
   if (sub) label.append(el("span", "glist__sub", sub));
   /* The owner's rough estimate (release 50), put in words as the page
      opens, only while it is to come. */
@@ -51,10 +52,13 @@ function rowEl(p, names, entries) {
   ch.innerHTML = icon("chevron-right");
   a.append(ch);
   li.append(a);
-  if (p.changelog && entries[p.changelog]) {
-    const e = el("a", "roadmap-row__entry", `What's new: ${entries[p.changelog]}`);
+  if (entry) {
+    const foot = el("div", "roadmap-row__foot");
+    const e = el("a", "btn btn--small roadmap-row__entry", entryButton(p.changelog));
     e.href = `/changelog/#${encodeURIComponent(p.changelog)}`;
-    li.append(e);
+    e.setAttribute("aria-label", `${entryButton(p.changelog)}: ${entry}`);
+    foot.append(el("span", "roadmap-row__day", roadmapDay(p)), e);
+    li.append(foot);
   }
   return li;
 }

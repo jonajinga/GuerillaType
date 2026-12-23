@@ -16,7 +16,7 @@ import raid from "../together/raid.js";
 import tug from "../together/tug.js";
 import { localRoom } from "../together/local-room.js";
 import { netRoom } from "../together/net-room.js";
-import { GAMES as ROOMS, SAYS } from "../together/messages.js";
+import { GAMES as ROOMS, NO_MORE, SAYS } from "../together/messages.js";
 import { gamePlayer } from "../games/sounds.js";
 import { PACE, clampPace, paceOf, paceWeight } from "../games/pace.js";
 import { attachInput } from "../engine/input-capture.js";
@@ -169,8 +169,10 @@ const GUEST = "gt-play-guest:";
 const keep = { getItem: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, setItem: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* kept in memory */ } }, removeItem: (k) => { try { sessionStorage.removeItem(k); } catch { /* nothing kept */ } } };
 const WHY = {
   not_open: "This room is not open.", full: "Every seat in this room is taken.", lobby_timeout: "The room closed, since nobody else came.", closed: "The room has closed.",
-  taken_over: "You opened this room in another window.", too_many_bad: "The room closed this connection. Open the link again.",
+  taken_over: "You opened this room in another window.", too_many_bad: "The room closed this connection. Open the link again.", spent: NO_MORE, broke: "The room could not go on. Open a new one.",
 };
+/* On the start screen and on the end card, whichever shows. */
+const tellBoth = (text) => { noteWas = ""; note(text); $("tg-end-note").textContent = text; };
 const errorText = (e) => (e && e.offline ? "The account service could not be reached. Check your connection, then try again." : (e && e.message) || "That did not work. Try again.");
 const setAddress = (code) => {
   const u = new URL(location.href);
@@ -203,7 +205,7 @@ function connect(code, guest) {
     if (i.state === "play" && mine.ready && begun !== i.round && (state === "start" || state === "end")) begin();
   });
   net.on("say", ({ n, k }) => { said.set(n, k); showSaid(n, k); say(`${who(n)}: ${SAYS[k]}`); setTimeout(() => { if (said.get(n) === k) { said.delete(n); showSaid(n, null); } }, 6000); });
-  net.on("err", ({ code: c }) => { if (c === "no_seat") note("That seat is taken."); });
+  net.on("err", ({ code: c }) => { if (c === "no_seat") note("That seat is taken."); if (c === "spent") tellBoth(NO_MORE); });
   net.on("status", (s) => {
     $("tg-net").hidden = s !== "reconnecting";
     if (s !== "lost" && s !== "closed") return;
@@ -212,7 +214,9 @@ function connect(code, guest) {
     net = null; paceSent = false;
     setAddress("");
     paintStart();
-    noteWas = ""; note(why); $("tg-end-note").textContent = why;
+    tellBoth(why);
+    /* Lost, or refused by a service that has done all it may today? */
+    if (s === "lost") playApi.getRoom(code).catch((e) => { if (!net && e && e.code === "spent") tellBoth(e.message); });
   });
   paintStart();
 }
