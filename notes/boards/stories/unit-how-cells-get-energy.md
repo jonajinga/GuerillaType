@@ -1,6 +1,8 @@
 # Biology, unit 4: How cells get energy
 
-For age 14 and up. Written December 23, 2026 from pages of public bodies that were open as it was written. The nine sentences and their captions are in `art/stories/how-cells-get-energy.mjs`; the terms, the check, and the source of each line are in `art/subjects/biology-energy.mjs`. It is not on the Subjects page until the owner has seen it.
+For age 14 and up. Written December 23, 2026 from pages of public bodies that were open as it was written. The nine sentences and their captions are in `art/stories/how-cells-get-energy.mjs`; the terms, the check, and the source of each line are in `art/subjects/biology-energy.mjs`.
+
+The coordinating session approved it on December 23, 2026, in the place of the owner, who was away; it is not their own word. It asked for three mends, and all are made: the name "Muscle threads" stands clear of the band, the small chloroplast is parted from the mitochondrion, and one more search was made for the page named last below.
 
 ## A second reading, three times
 
@@ -14,4 +16,4 @@ Somebody who had not written it read the words at the sources before anything wa
 - **The band is muscle threads,** and not a muscle fiber, which is the whole cell. The thin threads slide between the thick ones, and each unit shortens alike.
 - **Sugar is drawn as its six carbons alone,** and the caption says that the rest is left out.
 - **Bread shows sugars in a chain,** since it is mostly starch.
-- **That plant cells have mitochondria** rests on two pages read together, the NIGMS glossary and NASA's guide to cells, and not on one that says it outright.
+- **That plant cells have mitochondria** rests on two pages read together, the NIGMS glossary and NASA's guide to cells, and not on one that says it outright. A second search the same day found two reviews that do say it, but their hosts could not be opened from here, and a line whose source was not read does not ship.

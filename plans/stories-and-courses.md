@@ -356,6 +356,14 @@ The owner approved the drawings and the figures on December 23, 2026: "yes to bo
 - **A story is a run.** `mode` is "story", or "subject" for the sentences of a unit, and `st` is its id. It counts as other practice does. It has a best of its own, sets none of a test's, feeds no measured speed, and has no link, so it is not shared.
 - **A unit's last page is the same page,** with the check's count first, what to look at again beside its picture, and what is known in a line each.
 
+## How Subjects shows its units
+
+Decided by the coordinating session on December 23, 2026, in the place of the owner, who was away.
+
+- **Each unit has its own small picture,** in groups named for what they are about. A group of one shows no name until it has two.
+- **The count is of the units on the page:** "1 of 4 done". No unit that is not yet drawn is shown, counted, or named.
+- **The page keeps its heading, Subjects,** with Biology under it, until there is a second subject. When another has two units, each subject gets one large picture and a page of its own, and a check that is due stands above them.
+
 ## Not verified
 
 

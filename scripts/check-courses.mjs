@@ -149,6 +149,9 @@ else {
       await p.goto(`${B}/courses/`, { waitUntil: "load" });
       const row = () => p.locator(`[data-unit="${u.id}"] [data-unit-state]`).textContent();
       out.push([await row() === `${u.check.length - 1} of ${u.check.length}`, "E. the unit's row says how it went"]);
+      const shelf = await p.evaluate(() => ({ done: [...document.querySelectorAll("[data-subject-done]")].map((e) => (e.hidden ? "" : e.textContent)), cards: [...document.querySelectorAll(".unit-card")].map((e) => [e.dataset.unit, e.querySelectorAll("svg").length, e.querySelectorAll("text").length]), groups: [...document.querySelectorAll(".subject__group")].map((e) => [e.textContent, e.nextElementSibling.children.length]), h1: document.querySelector("h1").textContent.trim() }));
+      out.push([shelf.done[0] === `1 of ${SUBJECTS[0].units.length} done` && shelf.done.slice(1).every((x) => !x), "E. the subject counts the units done, of those on the page", J(shelf.done)]);
+      out.push([J(shelf.cards) === J(UNITS.map((x) => [x.u.id, 1, 0])) && J(shelf.groups) === J(SUBJECTS.flatMap((x) => x.groups.filter((g) => g.units.length > 1).map((g) => [g.title, g.units.length]))) && shelf.h1 === "Subjects", "E. each unit stands by its own picture, which has no words, in groups named where they hold two or more", J(shelf)]);
       await edit(p, { courseUnits: { [u.id]: { ...k.u[u.id], due: "2026-01-01T00:00:00.000Z" } } });
       await p.reload({ waitUntil: "load" });
       out.push([await row() === "Check due", "E. and on its day, that the check is due"]);

@@ -71,7 +71,7 @@ const MITO = `<rect x="-176" y="-86" width="352" height="172" rx="86" fill="${v(
 const LEAF = k("e-leaf", `${all("back")}${Array.from({ length: 9 }, (_, i) => `<rect x="${-330 + i * 290 - (i % 2) * 40}" y="${i % 2 ? -250 : -190}" width="250" height="230" rx="38" fill="${v("backd")}"/><rect x="${-330 + i * 290 - (i % 2) * 40}" y="${i % 2 ? 640 : 600}" width="250" height="300" rx="38" fill="${v("backd")}"/>`).join("")}${[-560, -270, 20, 950, 1240, 1530].map((x) => `<rect x="${x}" y="72" width="270" height="490" rx="38" fill="${v("backd")}"/>`).join("")}
 <path d="${BOX}" fill="${v("wall")}" stroke="${v("wall")}" stroke-width="40" stroke-linejoin="round"/><path d="${BOX}" fill="none" stroke="${v("walll")}" stroke-width="24"/><rect x="359" y="83" width="542" height="464" rx="24" fill="${v("cyto")}" stroke="${v("mem")}" stroke-width="10"/>
 ${g("translate(-12 4)", `${p("vacd", "M742 214C806 186 886 206 890 276C896 352 892 454 858 512C818 552 742 540 716 500C690 452 690 398 706 350C716 306 698 238 742 214Z")}${p("vac", "M750 230C806 204 872 222 876 280C882 352 878 446 848 498C814 532 750 522 728 490C706 450 706 400 720 354C730 306 716 250 750 230Z")}`)}
-${o("nucd", 822, 146, 45)}${o("nuc", 822, 146, 38)}${o("nucd", 830, 140, 13)}${small(702, 124, 8)}${small(400, 392, 84)}${g("translate(526 234) scale(.93)", CHLOR)}${g("translate(536 456) scale(.72)", `${MITO}`)}
+${o("nucd", 822, 146, 45)}${o("nuc", 822, 146, 38)}${o("nucd", 830, 140, 13)}${small(702, 124, 8)}${small(394, 350, 84)}${g("translate(526 234) scale(.93)", CHLOR)}${g("translate(536 456) scale(.72)", `${MITO}`)}
 ${k("e-gco2", `${co2(430, 254, 12)}${co2(600, 276, -16)}`)}${k("e-gwat", `${water(478, 184, 10)}${water(560, 196, -12)}`)}${k("e-want", `<circle cx="520" cy="238" r="25" fill="none" stroke="${v("ink")}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>`)}
 ${g("translate(520 238)", k("e-made", `${k("e-tie", LINKS)}${sugar("e-l")}`))}${k("e-goxy", `${oxygen(380, 122, 20)}${oxygen(440, 100, -14)}${oxygen(352, 184, -40)}`)}${k("e-uoxy", g("translate(504 456) scale(.68)", `${oxygen(0, -24, 10)}${oxygen(0, 22, -12)}`))}${k("e-uco2", `${co2(368, 498, -14)}${co2(424, 538, 10)}`)}${k("e-g1", tag(520, 122, 1))}`);
 
@@ -96,7 +96,7 @@ ${g("translate(0 0)", k("e-sugs", `${g("translate(376 330)", `${LINKS}${sugar("x
 ${k("e-oxy", `${oxygen(0, 0, 14)}${oxygen(3, 38, -18)}${oxygen(-3, -38, -8)}`)}
 ${k("e-left", `${k("e-wat", `${water(536, 336, 12)}${water(530, 396, -14)}`)}${k("e-co2", `${co2(566, 72, 14)}${co2(530, 122, -12)}`)}`)}
 ${[[590, 344], [690, 356], [792, 344]].map(([x, y], i) => atp(x, y, i + 1)).join("")}
-${k("e-g2", tag(378, 34, 2))}${k("e-g3", tag(722, 108, 3))}${k("e-g4", tag(654, 344, 4))}`);
+${k("e-tags", `${k("e-g2", tag(378, 34, 2))}${k("e-g3", tag(722, 108, 3))}${k("e-g4", tag(654, 344, 4))}`)}`);
 
 /* ---------- The names, where there is room ---------- */
 const name = (c, t, x, y, a, d, tx, ty) => k(c, `${say(x, y, t, a)}${l("ink", 3, d, ' opacity=".6"')}${o("ink", tx, ty, 6)}`);
@@ -104,7 +104,7 @@ const KEY = [["Sugar", (y) => g(`translate(58 ${y}) scale(.72)`, `${LINKS}${suga
 const key = (y0) => `<rect x="24" y="${y0 - 30}" width="268" height="172" rx="18" fill="${v("paper")}" opacity=".92"/>${KEY.map(([t, d], i) => `${d(y0 + i * 38)}${say(94, y0 + 8 + i * 38, t, "start", 23)}`).join("")}`;
 const plate = (x, y, w, s) => `<rect x="${x}" y="${y}" width="${w}" height="42" rx="21" fill="${v("paper")}" opacity=".92"/>${s}`;
 const NAMES = k("e-names", `${k("e-nl", `${key(70)}${plate(24, 254, 240, "")}${name("e-n1", "Chloroplast", 48, 284, "start", "M264 276L402 258", 402, 258)}${plate(958, 330, 262, "")}${name("e-n2", "Vacuole", 984, 360, "start", "M958 352L820 352", 820, 352)}${plate(958, 432, 262, "")}${name("e-n3", "Mitochondrion", 984, 462, "start", "M958 454L640 462", 640, 462)}`)}
-${k("e-nb", `${key(70)}${plate(24, 412, 226, "")}${name("e-n4", "Blood vessel", 48, 442, "start", "M250 434L340 420", 340, 420)}${k("e-n5", `${plate(980, 176, 254, "")}${name("e-n0", "Mitochondrion", 1006, 206, "start", "M980 198L884 214", 884, 214)}`)}${k("e-n6", `${plate(980, 284, 120, "")}${name("e-n9", "ATP", 1006, 314, "start", "M980 302L858 232", 858, 232)}`)}${k("e-n8", `${plate(980, 344, 120, "")}${name("e-m9", "ATP", 1006, 374, "start", "M980 366L872 379", 872, 379)}`)}${plate(980, 412, 254, "")}${name("e-n7", "Muscle threads", 1006, 442, "start", "M980 434L900 470", 900, 470)}`)}`);
+${k("e-nb", `${key(70)}${plate(24, 412, 226, "")}${name("e-n4", "Blood vessel", 48, 442, "start", "M250 434L340 420", 340, 420)}${k("e-n5", `${plate(980, 176, 254, "")}${name("e-n0", "Mitochondrion", 1006, 206, "start", "M980 198L884 214", 884, 214)}`)}${k("e-n6", `${plate(980, 284, 120, "")}${name("e-n9", "ATP", 1006, 314, "start", "M980 302L858 232", 858, 232)}`)}${k("e-n8", `${plate(980, 340, 120, "")}${name("e-m9", "ATP", 1006, 370, "start", "M980 364L872 379", 872, 379)}`)}${plate(980, 394, 254, "")}${name("e-n7", "Muscle threads", 1006, 424, "start", "M980 420L894 476", 894, 476)}`)}`);
 
 export const svg = `<svg class="e-pic" viewBox="0 0 1260 630" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
 ${BODY}${FOOD}${LEAF}${PLANT}${k("e-scale", say(930, 614, "Not to scale", "end", 21))}${NAMES}</svg>`;
@@ -133,7 +133,7 @@ ${on("mit", [1], ":is(.e-lit,.e-g3,.e-n5)", "opacity:1")}
 ${on("atp", [1, 2, 3, 4, 5, 6], ".e-atp", "opacity:1")}${on("atp", [2, 3, 4], ".e-third", "opacity:1;transform:none")}.e-third{transform:translate(26px,-10px)}${on("atp", [2, 3], ".e-g4", "opacity:1")}${Object.entries(ATP).map(([n, to]) => to.map(([x, y, a = 0, z = 1], i) => on("atp", [n], `.e-a${i + 1}`, `transform:translate(${x}px,${y}px) rotate(${a}deg) scale(${z})`)).join("")).join("")}${on("atp", [5], ".e-third", "opacity:1;transform:translate(10px,24px)")}${on("atp", [6], ".e-third", "opacity:1;transform:translate(-6px,74px)")}${on("atp", [2], ".e-g4", "transform:translate(152px,-236px)")}${on("atp", [2], ".e-n6", "opacity:1")}${on("atp", [3], ".e-n8", "opacity:1")}
 ${on("out", [1, 2, 3], ".e-left", "opacity:1")}.e-co2{transform:translate(90px,90px)}.e-wat{transform:translate(60px,-60px)}${on("out", [1, 2, 3], ":is(.e-co2,.e-wat)", "transform:none")}${on("out", [2], ".e-co2", "transform:translate(-168px,88px)")}${on("out", [3], ".e-co2", "transform:translate(-168px,-300px);opacity:0")}
 ${on("pull", [1], ".e-band", "transform:scaleX(.84)")}${on("pull", [1], ".e-z1", "transform:translateX(28px)")}${on("pull", [1], ".e-z2", "transform:translateX(-28px)")}${on("pull", [1], ".e-z3", "transform:translateX(-56px)")}${on("pull", [1], ".e-z4", "transform:translateX(-84px)")}
-${S}:is(${at("box", "narrow", "cover")},${at("names", "off")}) .e-names{opacity:0}`;
+${S}${at("box", "cover")} :is(.e-g1,.e-tags){opacity:0}${S}:is(${at("box", "narrow", "cover")},${at("names", "off")}) .e-names{opacity:0}`;
 
 export const boxes = { wide: "0 0 1260 630", narrow: "315 0 630 630", cover: "210 0 840 630" };
 export const scene = { css, svg, boxes };

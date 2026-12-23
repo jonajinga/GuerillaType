@@ -89,7 +89,7 @@ ${on("rungs", [1], ".n-rungs", "opacity:1")}${on("pair", [1], ".n-hi1", "opacity
 ${on("gene", [1], ":is(.n-gene,.n-g4,.n-l5)", "opacity:1")}${S}${is("view", "ladder")}${is("pair", 1, 2, 3)} :is(.n-g3,.n-l4){opacity:1}${on("gene", [1], ".n-l4", "opacity:0!important")}
 ${on("split", [1, 2], ".n-top", "transform:translateY(-132px)")}${on("split", [1, 2], ".n-bot", "transform:translateY(132px)")}${on("split", [2], ":is(.n-mate1,.n-mate2)", "opacity:1;transform:none")}.n-mate1{transform:translateY(40px)}.n-mate2{transform:translateY(-40px)}
 ${on("new", [1], ".n-odd", "opacity:1")}
-${S}:is(${is("box", "narrow", "cover")},${is("names", "off")}) .n-names{opacity:0}`;
+${S}${is("box", "cover")} .n-tags{opacity:0}${S}:is(${is("box", "narrow", "cover")},${is("names", "off")}) .n-names{opacity:0}`;
 
 export const boxes = { wide: "0 0 1260 630", narrow: "315 0 630 630", cover: "210 0 840 630" };
 export const scene = { css, svg, boxes };
