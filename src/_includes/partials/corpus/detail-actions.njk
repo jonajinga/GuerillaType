@@ -122,7 +122,9 @@
      multi-line and the HTML minifier is free to collapse whitespace
      inside an attribute value, which would quietly change what gets
      saved and typed. */
-  const ITEM = {{ ITEM | dump | safe }};
+  {% if ITEM.later %}/* A shared poem (src/poem-shared.njk): what pages/poem-boot.js read. */
+  const { poemPage } = await import("/assets/js/pages/poem-boot.js?v={{ cssVersion }}");
+  const ITEM = await poemPage;{% else %}const ITEM = {{ ITEM | dump | safe }};{% endif %}
   menuButton(document.getElementById("corpus-more"), document.getElementById("corpus-more-menu"));
   mountQuoteMarks(document.getElementById("corpus-marks"), ITEM.id, ITEM.kind);
   /* Add to collection: the sheet's script comes with the first press. */

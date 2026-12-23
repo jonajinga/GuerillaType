@@ -270,7 +270,7 @@
       window.__ttDictPick = { shard: xn, id: xid, sel: wid ? "id" : xsel, review: xrev };
       f.push(DU("/data/dictionary/" + xn + ".json"));
     }
-    else if (m === "poem" && q.has("pid")) f.push("/data/poetry.json");
+    else if (m === "poem" && q.has("pid") && q.get("pid").indexOf("--") < 0) f.push("/data/poetry.json");
     else if (m === "parable" && q.has("pid")) f.push("/data/parables.json");
     else if (m === "idiom" && q.has("iid")) f.push("/data/idioms.json");
     /* A letter or a myth (release 262): the list of ids every run reads. */

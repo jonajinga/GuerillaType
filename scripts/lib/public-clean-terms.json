@@ -340,6 +340,7 @@
     "site": [
       "data/daily/**",
       "data/books/**",
+      "data/poems/**",
       "data/authors/*.json",
       "data/stories/**",
       "data/songs/**",

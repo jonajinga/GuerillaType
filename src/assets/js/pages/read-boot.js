@@ -28,6 +28,7 @@
    allows, Wikipedia's attribution under it, and a note when a newer
    version exists. */
 
+import { isShared, poemHref, poemById } from "../engine/poem-store.js";
 import { loadLinks, linkText, authorLinksHtml } from "../util/work-links.js";
 import { workName } from "../engine/piece-target.js";
 import { mountReader, menuRow } from "../reader/reader.js";
@@ -161,7 +162,7 @@ async function openItem(kind, id) {
   const info = KIND_INFO[kind];
   let all;
   try {
-    all = await json(info.file);
+    all = kind === "poem" && isShared(id) ? [await poemById(id)] : await json(info.file);
   } catch {
     say(`This ${info.one} did not load. Check your connection and reload the page.`);
     return;
@@ -249,7 +250,7 @@ function itemMore(kind, item) {
   const share = menuRow("button", "share-2", "Share", "reader__share");
   const one = String(item.text || "").replace(/\s+/g, " ").trim();
   const cut = one.length > 160 ? one.slice(0, 159).trimEnd() + "…" : one;
-  const page = kind === "quote" ? `/read/?quote=${encodeURIComponent(item.id)}` : `/${KIND_INFO[kind].dir}/${encodeURIComponent(item.id)}/`;
+  const page = kind === "quote" ? `/read/?quote=${encodeURIComponent(item.id)}` : kind === "poem" ? poemHref(item.id) : `/${KIND_INFO[kind].dir}/${encodeURIComponent(item.id)}/`;
   share.setAttribute("data-share", "");
   share.dataset.shareTitle = kind === "quote" ? `A quote by ${item.author || "an unknown author"}` : kind === "poem" && item.author ? `${item.title} by ${item.author}` : title;
   share.dataset.shareText = kind === "idiom" && item.meaning ? `${one}: ${item.meaning}` : cut;

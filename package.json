@@ -50,6 +50,7 @@
     "word-effects": "node scripts/check-word-effects.mjs",
     "input-extras": "node scripts/check-input-extras.mjs",
     "idioms": "node scripts/check-idioms.mjs",
+    "poems": "node scripts/check-poems.mjs",
     "poetry": "node scripts/check-poetry.mjs",
     "quotes": "node scripts/check-quotes.mjs",
     "parables": "node scripts/check-parables.mjs",

@@ -35,6 +35,7 @@
    notification pressed on a device opens /you/inbox/#notice-<id>, which
    marks that notice (opened). */
 
+import { isShared } from "../engine/poem-id.js";
 import { duelVerdict } from "../social/duel-verdict.js";
 import { boardName, isBoard } from "../lb/boards.js";
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
@@ -222,6 +223,9 @@ async function loadNames(notices) {
   const want = new Set(notices.filter((n) => n.kind === "suggest" && n.data).map((n) => LIST_OF[n.data.kind]).filter(Boolean));
   const out = {};
   await Promise.all([...want].map(async (k) => { out[k] = await NAMES[k](); }));
+  /* A poem from the shared files is asked for by its id. */
+  const shared = notices.filter((n) => n.kind === "suggest" && n.data && n.data.kind === "poem" && isShared(n.data.id)).map((n) => n.data.id);
+  if (shared.length && out.poems) await import("../engine/poem-store.js").then((m) => m.poemsByIds(shared)).then((m) => { for (const [id, p] of m) out.poems.set(id, p.title); }).catch(() => {});
   return out;
 }
 

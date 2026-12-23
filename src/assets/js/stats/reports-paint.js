@@ -5,6 +5,7 @@
    for its titles and lengths, fetched once and only when the profile has
    typed in a book, a story or a poem. */
 
+import { isShared, poemHref } from "../engine/poem-id.js";
 import { tipOn, headingOf } from "./quiet-subs.js";
 import { errorsReport, habitsReport, kindsReport, kindViews, libraryReport, libraryWanted, reportPreviews, reportCut, KIND_NAMES, hourWords, DAY_NAMES, MIN_RUNS, HOUR_RUNS, MIN_PACE_RUNS, paceText } from "./reports-view.js";
 import { capNote } from "./kept-range.js";
@@ -167,6 +168,8 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
       poems: new Map((Array.isArray(poems) ? poems : []).map((x) => [x.id, { title: x.title, author: x.author }])),
       outlines: new Map(),
     };
+    const shared = Object.keys((profile.corpusProgress || {}).poem || {}).filter(isShared);
+    if (shared.length) await import("../engine/poem-store.js").then((m) => m.poemsByIds(shared)).then((m) => { for (const [id, x] of m) lists.poems.set(id, { title: x.title, author: x.author }); }).catch(() => {});
     /* Books withdrawn from the library keep what was typed in them
        (engine/gone-books.js). */
     for (const [slug, b] of Object.entries(GONE_BOOKS)) if (!lists.books.has(slug)) lists.books.set(slug, { ...b, cover: null, gone: true });
@@ -179,7 +182,7 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     }));
     return lists;
   }
-  const HREF = { book: (id) => `/library/${encodeURIComponent(id)}/`, story: (id) => `/stories/${encodeURIComponent(id)}/`, poem: (id) => `/poetry/${encodeURIComponent(id)}/` };
+  const HREF = { book: (id) => `/library/${encodeURIComponent(id)}/`, story: (id) => `/stories/${encodeURIComponent(id)}/`, poem: poemHref };
   const KIND = { book: "Book", story: "Story", poem: "Poem" };
   const dateText = (t) => {
     const d = new Date(t);

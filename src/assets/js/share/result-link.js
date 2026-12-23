@@ -115,7 +115,8 @@ export function srcFor(ctx) {
   const { result = {}, state = {} } = ctx || {};
   const cm = state._customMeta || {};
   const kind = cm.kind || null;
-  const sourceId = cm.sourceId || null;
+  /* A part of a long poem is named by its spot, <id>--p<n> (engine/poem-id.js). */
+  const sourceId = cm.spot || cm.sourceId || null;
 
   /* A text of your own read by chapter arrives as book=custom:<id>.
      The slug IS the private id, so it is checked first and never

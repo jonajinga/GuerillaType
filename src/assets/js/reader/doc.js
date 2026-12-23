@@ -279,5 +279,5 @@ export const KIND_INFO = {
   quote: { file: "/data/quotes.json", dir: "quotes", list: "quotes", one: "quote" },
   idiom: { file: "/data/idioms.json", dir: "idioms", list: "idioms", one: "idiom" },
   parable: { file: "/data/parables.json", dir: "parables", list: "parables", one: "parable" },
-  poem: { file: "/data/poetry.json", dir: "poetry", list: "poetry", one: "poem" },
+  poem: { file: "/data/poetry.json", dir: "poetry", list: "poetry", one: "poem" },   // a shared poem: engine/poem-store.js
 };

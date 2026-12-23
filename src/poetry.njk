@@ -5,10 +5,51 @@ description: "Public-domain poems by Frost, Dickinson, Whitman, Shakespeare, Bla
 ogImage: "/og/poems.png"
 ogImageAlt: "Poems on GuerillaType: poems in the public domain to type"
 ---
+{# The poems (plans/poems.md, section 6). There are too many for one page,
+   so the page holds its front, one poem to start with, the ways to
+   browse, and a short list of well-known poems, and a search or a filter
+   brings the rows it needs from the shared files
+   (pages/poems-boot.js, lib/poems-shared.js). The controls are the ones
+   every list page shares (partials/list-controls.njk). #}
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/apple.njk" as apple %}
 {% import "partials/time.njk" as time %}
-{{ apple.title("Poetry", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (poems.length | num) + " poems in the public domain, to read or type.", more: [time.basisText(timeDefaultWpm)], info: { label: "About the poems", guide: "poems", tip: true } }) }}
+{{ apple.title("Poetry", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (poemsAll.total | num) + " poems in the public domain, to read or type.", more: [time.basisText(timeDefaultWpm)], info: { label: "About the poems", guide: "poems", tip: true } }) }}
+{%- set subjectOpts = [] %}{% for s in poemsAll.subjects %}{% set subjectOpts = (subjectOpts.push([s.slug, s.name]), subjectOpts) %}{% endfor %}
+{%- set formOpts = [] %}{% for s in poemsAll.forms %}{% set formOpts = (formOpts.push([s.slug, s.name]), formOpts) %}{% endfor %}
+{%- set poetOpts = [] %}{% for p in poemsAll.poets %}{% if p.n >= 20 %}{% set poetOpts = (poetOpts.push([p.slug, p.name]), poetOpts) %}{% endif %}{% endfor %}
+{%- set filters = [
+  { key: "subject", label: "Subject", all: "Any subject", options: subjectOpts },
+  { key: "form", label: "Form", all: "Any form", options: formOpts },
+  { key: "length", label: "Length", all: "Any length", options: [["short", "Up to 14 lines"], ["medium", "15 to 40 lines"], ["long", "41 to 100 lines"], ["longest", "Over 100 lines"]] },
+  { key: "by", label: "Poet", all: "Every poet", options: poetOpts },
+  { key: "for", label: "Readers", all: "Everyone", options: [["children", "Children"]] },
+  { key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
+] %}
+{%- set cfg = { key: "poem", one: "poem", many: "poems", search: "Search poetry", placeholder: "Search poetry", searchId: "corpus-search", countId: "corpus-count", total: poemsAll.total,
+  filters: filters, sorts: [["", "Default order", 1], ["name", "Name, A to Z", 1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]],
+  random: { id: "corpus-random", label: "Random poem", tip: "Type one picked at random from the ones shown" } } %}
+{% call lc.bar(cfg) %}<button type="button" class="lib-summary__link" id="corpus-clear-marks" hidden>Clear all marks</button>{% endcall %}
+{%- set kfFilters = [] %}{% for fl in filters %}{% set kfFilters = (kfFilters.push(fl.key), kfFilters) %}{% endfor %}
+{% set kf = { key: cfg.key, filters: kfFilters, front: kindFronts.poetry, all: "Well-known poems", browse: [
+  ["Poets", "/poetry/poets/"],
+  ["Subjects", "/poetry/shelves/"]
+] } %}
+{% include "partials/kind-front.njk" %}
 
-{% set lib = { kind: "poem", search: "Search titles and poets", label: "Search poetry", random: "Random poem" } %}
-{% include "partials/corpus/list.njk" %}
+<div class="lib-list-host lc-results" data-poems-total="{{ poemsAll.total }}" id="corpus-root" data-lc-results>
+  {{ lc.wait(cfg) }}
+  <ul class="lib-list" id="corpus-list">
+    {%- for it in poemsAll.known %}
+    <li class="lib-item lc-row" data-id="{{ it.id }}">
+      <div class="lib-item__main">
+        <a class="lib-item__title" id="t-{{ it.id }}" href="/practice/?mode=poem&amp;pid={{ it.id }}&amp;from=poem">{{ it.title }}</a>
+        <p class="lib-item__line lib-item__line--timed"><span class="lib-item__by">{{ it.author }}</span><span class="lib-item__when">&nbsp;·&nbsp;{{ time.type(it.chars) }}</span></p>
+      </div>
+      <span class="lib-item__marks"></span>
+      <a class="btn btn--small lib-item__type" href="{{ it.href }}" aria-describedby="t-{{ it.id }}">Read</a>
+    </li>
+    {%- endfor %}
+  </ul>
+  {{ lc.tail(cfg) }}
+</div>
