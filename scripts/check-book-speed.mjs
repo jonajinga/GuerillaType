@@ -157,6 +157,7 @@ if (!B) {
       const full = D.missionIdsDone(q, now);
       for (const id of D.achievementIdsEarned(q)) full.add(id);
       for (const id of S.serviceIdsEarned(q)) full.add(id);
+      if (Object.values(q.daily || {}).some((d) => d && Number(d.sessions) - (Number(d.short) || 0) > 0)) full.add(D.FIRST_RUN);
       const bk = D.depotOf(q).banked;
       const today = F.localDayIso(now);
       const want = [...new Set([...full, ...Object.keys(bk)])].filter((id) => D.idKind(id, today)).sort();
