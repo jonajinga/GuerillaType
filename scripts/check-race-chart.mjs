@@ -171,7 +171,7 @@ async function browserHalf() {
         const g = await facts(p);
         chk(g.rule === 1 && g.dots === 4 && /^Word 14 of 25, letter /.test(g.read) && /You 7\d\.\d\d wpm, \d\.\d{3} s behind/.test(g.read) && /CedarHeron219 \d\d\.\d\d wpm, leads/.test(g.read) && g.read.indexOf("CedarHeron219") < g.read.indexOf("You"), `E. ${w} px: the rule at the nearest word, and the readout in the order they stood there`, g.read);
         chk(Math.abs((await at(p, 13)).top - m.top) <= 1, `E. ${w} px: the chart does not move when the readout fills`, JSON.stringify([m.top, (await at(p, 13)).top]));
-        const rest = await p.evaluate(() => { const c = document.querySelector("#rc .race-chart"), g = document.getElementById("rc-box"), r = c.querySelector(".race-chart__read"); return { under: Math.round(c.getBoundingClientRect().bottom - g.getBoundingClientRect().bottom), flow: getComputedStyle(r).position }; });
+        const rest = await p.evaluate(() => { const r = document.getElementById("rc-read"), c = r.closest(".race-chart"), g = document.getElementById("rc-box"); return { under: Math.round(c.getBoundingClientRect().bottom - g.getBoundingClientRect().bottom), flow: getComputedStyle(r).position }; });
         if (w === 1440) chk(rest.under <= 24 && rest.flow === "absolute", `E. ${w} px: no empty band is kept under the chart for the readout`, JSON.stringify(rest));
         await p.mouse.move(m.x, 2);
         chk((await facts(p)).rule === 0, `E. ${w} px: at rest again when the pointer leaves`);
