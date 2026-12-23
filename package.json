@@ -92,6 +92,7 @@
     "book-stats": "node scripts/check-book-stats.mjs",
     "header-panels": "node scripts/check-header-panels.mjs",
     "header-keys": "node scripts/check-header-keys.mjs",
+    "start-key": "node scripts/check-start-key.mjs",
     "picture-menu": "node scripts/check-picture-menu.mjs",
     "breaks": "node scripts/check-breaks.mjs",
     "endurance-training": "node scripts/check-endurance-training.mjs",

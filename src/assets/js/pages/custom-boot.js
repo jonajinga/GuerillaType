@@ -280,7 +280,7 @@ function offerHtml(data) {
           <p class="saved-item__tags"><span class="saved-item__size">${size}</span><span class="saved-item__sample">Sample</span></p>
         </div>
         <div class="saved-item__side">
-          <button class="btn btn--small btn--primary" type="button" data-action="sample-type">Type</button>
+          <button class="btn btn--small btn--primary" type="button" data-start-key data-action="sample-type">Type</button>
           <button class="btn btn--small" type="button" data-action="sample-keep">Keep</button>
         </div>
       </div>

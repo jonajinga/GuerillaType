@@ -33,7 +33,7 @@ layout: layouts/base.njk
     <h3>{{ cta.title }}</h3>
     <p>{{ cta.body }}</p>
     {% for action in cta.actions %}
-    <a class="btn{% if action.primary %} btn--primary{% endif %}" href="{{ action.url }}">{{ action.label }}</a>
+    <a class="btn{% if action.primary %} btn--primary{% endif %}"{% if action.start %} data-start-key{% endif %} href="{{ action.url }}">{{ action.label }}</a>
     {% endfor %}
   </aside>
   {% endif %}

@@ -48,7 +48,7 @@ export const RESULT_SECTIONS = [["coaching", "Coaching"], ["compared", "Compared
    `attrs` is { tag, attrs }: the element ("button" or "a") and its
    further attributes. */
 export const actionHtml = (ico, label, attrs, primary) => `
-    <${attrs.tag || "button"} class="btn results__btn${primary ? " btn--primary" : ""}" ${attrs.attrs || ""} aria-label="${label}"${primary ? ` aria-keyshortcuts="Enter"` : ""}>
+    <${attrs.tag || "button"} class="btn results__btn${primary ? " btn--primary" : ""}"${primary ? ` data-start-key` : ""} ${attrs.attrs || ""} aria-label="${label}"${primary ? ` aria-keyshortcuts="Enter"` : ""}>
       ${ico}<span class="results__btn-label">${label}</span>${primary ? `<kbd class="results__key" aria-hidden="true">Enter</kbd>` : ""}
     </${attrs.tag || "button"}>`;
 /* A row of a section: its title and its content. `about` is { tip, label },

@@ -21,7 +21,7 @@ for (const s of SCENES) for (const w of [390, 1440]) {
     const y = Math.round(scrollY); document.querySelectorAll("script, noscript, template, .section-panel, .site-footer, #tippy, [data-tippy-root], .toast, #toast, .announce, .backdrop").forEach((e) => e.remove());
     document.querySelectorAll("dialog:not([open])").forEach((e) => e.remove()); document.querySelectorAll("dialog[open]").forEach((d) => { d.dataset.wasModal = d.matches(":modal") ? "1" : ""; d.removeAttribute("open"); });
     document.querySelectorAll("[data-tip]").forEach((e) => e.removeAttribute("data-tip")); document.querySelectorAll("video, audio, iframe").forEach((e) => e.remove());
-    for (const q of starts) document.querySelectorAll(q).forEach((e) => { e.dataset.key = "start"; });
+    for (const q of starts) document.querySelectorAll(q).forEach((e) => { e.dataset.startKey = ""; });
     document.querySelectorAll("[srcset]").forEach((e) => e.removeAttribute("srcset")); document.querySelectorAll("img").forEach((e) => { e.removeAttribute("loading"); if (e.currentSrc) e.setAttribute("src", new URL(e.currentSrc).pathname); });
     document.querySelectorAll("canvas").forEach((e) => { try { const i = new Image(); i.src = e.toDataURL("image/webp", .7); i.className = e.className; i.id = e.id; i.setAttribute("style", e.getAttribute("style") || ""); i.style.width = e.clientWidth + "px"; i.style.height = e.clientHeight + "px"; e.replaceWith(i); } catch {} });
     const at = (e, not) => [...e.attributes].filter((a) => !not.test(a.name)).map((a) => `${a.name}="${a.value.replace(/"/g, "&quot;")}"`).join(" ");

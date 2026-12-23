@@ -225,6 +225,7 @@ function waitingRows(duels) {
     li.classList.add("od-item");
     const a = document.createElement("a");
     a.className = "btn btn--primary";
+    a.dataset.startKey = "";
     a.href = `/practice/?duel=${encodeURIComponent(d.id)}`;
     a.textContent = "Type";
     a.setAttribute("aria-label", `Type your duel with ${d.with}`);
@@ -254,6 +255,7 @@ function dailyRow(d) {
   if (!d.none && !d.typed) {
     const a = document.createElement("a");
     a.className = "btn btn--primary";
+    a.dataset.startKey = "";
     a.id = "od-daily-type";
     a.href = typeHref;
     a.textContent = "Type";

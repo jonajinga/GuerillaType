@@ -40,7 +40,7 @@ pageSlug: site-book
   {#- Type the open chapter, and read the book in the library: two
       buttons of one width (the Apple way, family C). -#}
   <div class="ap-pair sbook__go">
-    <a class="btn btn--primary sbook__type" data-sb-type href="/practice/?book={{ B.slug | urlencode }}&amp;ch=0&amp;page=0">Type chapter 1</a>
+    <a class="btn btn--primary sbook__type" data-start-key data-sb-type href="/practice/?book={{ B.slug | urlencode }}&amp;ch=0&amp;page=0">Type chapter 1</a>
     <a class="btn" href="/read/?book={{ B.slug | urlencode }}&amp;zen=1">{% inlineSvg "book-open-text" %}<span>Read</span></a>
   </div>
 

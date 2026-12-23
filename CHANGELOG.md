@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the button that starts typing is a key (2026-12-23)
+
+- The first of two releases of plans/keys.md. The one button on a page that starts typing (Start typing, Type, Next test, Play again, and a game's Start) is always up, as a key, and goes down from the press itself. The results card's other buttons come up as keys when touched.
+- It is marked in the markup, data-start-key beside .btn--primary, on some sixty buttons, since Save, Send, and Sign in are filled as well and stay flat.
+- wireKeys in nav.js now serves the whole page for these, beside the bar and the header. A key that is a link stays down until its page is there.
+- New gate: `start-key`. It reads the source for a filled button that starts typing and is not marked.
+
 ## Release 810: a subject learned by typing it (2026-12-23)
 
 - C1 of plans/stories-and-courses.md: Subjects (/courses/), with Biology's first unit, The cell. Its nine sentences are a picture story (art/stories/cell.mjs); art/subjects/biology-cell.mjs holds its terms, its check, and its sources.

@@ -1,6 +1,6 @@
 # Where a key belongs
 
-Written December 23, 2026. The owner chose the header as keys when touched, and asked: "evaluate where else we can use that same type of design/effect." This is the evaluation, a rule, and an order. The boards are on the owner's private page; the drawings are in `art/keys/`. Nothing here is built until the owner chooses.
+Written December 23, 2026. The owner chose the header as keys when touched, and asked: "evaluate where else we can use that same type of design/effect." This is the evaluation, a rule, and an order. The boards are on the owner's private page; the drawings are in `art/keys/`. **Decided, December 23, 2026.** The owner said yes to the first six, in the two releases recommended below: "yes to both, build the keys and the last page". Places 7 and 8 wait for the owner's word after some days of use.
 
 ## The rule
 
@@ -45,12 +45,12 @@ So there are three levels, and each says something: at rest, a thing can be pres
 7. **The reader's controls and other icon buttons**, up on touch.
 8. **Plain buttons**: dialogs, and the Shop's Try on and Wear.
 
-**Recommended: 1 to 6, in two releases** (1, 4, and 6 first, since they are the start and the end of every run; then 2, 3, and 5), then a look at the whole site for a few days before 7 and 8. Those two touch the most places for the least gain, and it is there that keys everywhere would become keys nowhere.
+**Recommended, and chosen: 1 to 6, in two releases** (1, 4, and 6 first, since they are the start and the end of every run; then 2, 3, and 5), then a look at the whole site for a few days before 7 and 8. Those two touch the most places for the least gain, and it is there that keys everywhere would become keys nowhere.
 
 ## What a builder must know
 
 - Three shared components carry nearly all of it: `.btn`, `.seg__opt` with its older names, and `.mode-bar__opt`. `.test-bar__btn` and `.btn--icon` are the icon buttons.
-- The button that starts typing is marked in the markup (`data-key="start"`), never guessed from its class: `.btn--primary` is also Save, Send, and Sign in.
+- The button that starts typing is marked in the markup (`data-start-key`), never guessed from its class: `.btn--primary` is also Save, Send, and Sign in.
 - The colors, `--key-word`, `--t-key`, and `wireKeys` are the header's. Their styles belong in the component's own file, but `global.css` stands at 43.4 KB of its 44, and `buttons.css` and `segmented.css` are in it. All eight as drawn add about 740 bytes, which would take it to 44.4 KB. The footer's own sheet gives back about 540, so it comes first, and the rules for the mode bar and the run's tools can go in the typing page's own file.
 - A segmented choice cuts what leaves its well, so its key is drawn inside the well. A small button's wider target is an `::after` and must stay.
 - `.btn:active` moves a button by 1 px today, everywhere. The key's press takes its place.

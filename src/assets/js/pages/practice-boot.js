@@ -6183,7 +6183,7 @@ function captionParts() {
   if (lesson && lesson.id === Number(state.lessonId)) {
     /* On a layout in another script the lesson cannot be typed: one
        sentence, and Training as its one button (release 32). */
-    if (!Letters.courseTypes(state.layout)) return [["tt-lesson-latin", `${esc(Letters.COURSE_LATIN)} <a class="btn btn--primary" href="/practice/?mode=letters">Start training</a>`]];
+    if (!Letters.courseTypes(state.layout)) return [["tt-lesson-latin", `${esc(Letters.COURSE_LATIN)} <a class="btn btn--primary" data-start-key href="/practice/?mode=letters">Start training</a>`]];
     const keys = lesson.keys ? [...lesson.keys] : [];
     const pairs = Array.isArray(lesson.pairs) ? lesson.pairs : [];
     /* A reading passage (release 247) is credited as a library text is:

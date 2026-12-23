@@ -51,7 +51,7 @@
       recordings (live/solo-race.js), with one line that says so. The
       check is the contact form's, drawn only when the service asks. -#}
   <div class="invite-page__actions" id="race-actions"{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %} hidden>
-    <button type="button" class="btn btn--primary" id="race-now">Race now</button>
+    <button type="button" class="btn btn--primary" id="race-now" data-start-key>Race now</button>
     <button type="button" class="btn" id="race-make" hidden>Make a race</button>
   </div>
   <p class="glist__footnote" id="race-now-line" hidden>No account needed. You race recordings of real runs.</p>
