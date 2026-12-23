@@ -1,7 +1,7 @@
 ---
-release: tba-fireworks-keys
+release: 805
 date: 2026-12-23
-order: 9831
+order: 837
 title: "Fireworks, typed key by key"
 labels: [games]
 ---
