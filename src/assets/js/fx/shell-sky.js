@@ -23,6 +23,7 @@
      dots     its own drawing, in place of `shape`: [x, y, second]
      bare     no rocket: a second break, or a burst that is lit from another
      fall, tail, hang   the drawing's own, when `dots` is given
+     holds    it keeps its place: `fall` is all it falls, and below 0 it rises
      loose    how unevenly it spreads; rich: so many sparks inside it
      speed    how fast it opens, 1 as every other
      swirl    turns its sparks as they fly, in turns; wind: px a second
@@ -179,7 +180,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       const own = e.dots || e.loose != null;
       parts.push({
         kind: "burst", t: e.t + e.lift, speed: e.speed || 1, swirl: (e.swirl || 0) * TAU, wind: e.wind || 0, c3: e.c3, turns: e.turns || 0.45, sweep: e.sweep || 0, glitter: e.glitter ?? 0.62, x: e.x, y: e.y, r: e.r, c1: e.c1, c2: e.c2, glow: e.glow, extra: e.extra,
-        life: e.life * (e.shape === "willow" ? 1.75 : Math.min(1.35, s.hang)), fall: e.shape === "willow" ? 0.3 : 0.09 + s.fall * 0.5,
+        life: e.life * (e.shape === "willow" ? 1.75 : Math.min(1.35, s.hang)), fall: e.holds ? s.fall : e.shape === "willow" ? 0.3 : 0.09 + s.fall * 0.5,
         tail: e.tail ?? (e.shape === "willow" ? 0.4 : loose ? 0.24 : 0.13),
         sparks: own ? ready(dots, e.r, rand, { turn: e.turn || 0, loose: e.loose ?? 0.03, rich: e.rich || 0 }) : ready(dots, e.r, rand, { turn: loose && e.shape !== "willow" ? rand() * TAU : 0, rich: loose && e.shape !== "willow" ? Math.round(e.r / 5) : 0 }),
         crackle: e.crackle, puffs: Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * TAU + rand(); return [Math.cos(a) * (0.3 + rand() * 0.35), Math.sin(a) * (0.3 + rand() * 0.35), 0.4 + rand() * 0.25, i % 3 === 2 ? 1 : 0]; }),
