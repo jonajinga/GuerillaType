@@ -147,6 +147,7 @@ const TIPS = {
   "/lessons/layout/": "Another keyboard layout, a few letters at a time.",
   "/practice/?mode=letters": "One new letter at a time.",
   "/practice/?mode=adaptive": "Words built from the keys you miss.",
+  "/picture-stories/": "A story to type, with a picture that answers.",
   "/drills/": "Drills by row, key, finger, and reach.",
   "/challenges/": "Goals for speed, accuracy, and stamina.",
   "/ranked/": "Runs that count for the leaderboards.",
@@ -372,6 +373,7 @@ if (ACCOUNTS) {
         nav("learn", s.first.href, { icon: "graduation-cap", tip: "The first lesson you have not passed." }),
         nav("learn", "/lessons/", { count: fig(lessons.length) }),
         nav("learn", "/lessons/?view=training"),
+        nav("learn", "/picture-stories/"),
       ]),
       group("training", "Weak spots", [
         nav("learn", "/coach/"),
