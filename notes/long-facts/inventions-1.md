@@ -1,6 +1,6 @@
-# inventions-1: the first reading, which did not pass
+# inventions-1: two readings, the second signed
 
-Not signed. The batch is held back, and nothing of it is built. The coordinating session read the sample of 20 on December 22, 2026, and found two faults. A batch with more than one is held until a new reading on a later day (scripts/import-long-facts.mjs), so this one does not count as a sign-off. The coordinating session will read the mended batch again, all 50, and that reading is to be written here beside this one, with whatever count it finds.
+The first reading, on December 22, 2026, was not signed. The batch is held back, and nothing of it is built. The coordinating session read the sample of 20 on December 22, 2026, and found two faults. A batch with more than one is held until a new reading on a later day (scripts/import-long-facts.mjs), so this one does not count as a sign-off. The coordinating session will read the mended batch again, all 50, and that reading is to be written here beside this one, with whatever count it finds.
 
 The two faults: 0011 said that six states allowed slavery in 1790, which was the source's count of "slave states" and not of the states where slavery was still lawful. 0010 told as settled who gave Eli Whitney his ideas, which is disputed. Both are mended, and the sample shows the new words.
 
@@ -29,4 +29,13 @@ The first reading, December 22, 2026:
 - lf-inventions-0013, A better sewing thread: sound.
 - lf-inventions-0044, Black glass from far away: sound.
 
-Faults in the sample of 20: 2
+The first reading's count: 2 faults in the sample of 20.
+
+## The second reading, December 23, 2026
+
+The coordinating session read all 50 of the mended batch, under the owner's standing answer of December 22, 2026 (plans/rating-and-competition.md, "The read"). The owner did not read it.
+
+It found one fault, in 0048, which is in the sample: that work on the mill began in November 1917 and that it was at work 45 days later. The park's page says both, but the reader recalls accounts that open the mill in February 1918, and could not settle it. The fact now says that the mill was built in 45 days, in the winter of 1917, and no longer names the month. The other 49 are sound: 0010 and 0011 as mended, the 17 that were softened, and the 30 that were never doubted.
+
+Signed off: 2026-12-23
+Faults in the sample of 20: 1
