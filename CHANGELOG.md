@@ -8,6 +8,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - It writes one preference, firstKeysVoice, and nothing else. It sends nothing, counts nothing, and has no clock.
 - /child/ (accounts only) is what a child's place opens on: the picture book as it stands, letters, lessons, games, and the days of this week. The adult's own place is sent on to Who is typing?
 - The new gate, `child-start`.
+## Release 822: more music on the stations (2026-12-23)
+
+- 104 pieces, 8.9 hours, join from the data host: a new station, Long and still, at once, and Lo-fi from 11 pieces to 85 on December 27, by a new entry in its lists. The 17 music box pieces are on the host and on no station yet. `scripts/music-sync.mjs` makes and uploads them; `engine/bg-hosted.js` is the site's list, written from `scripts/music-sources.json`. No person has listened to them: they passed a measure for voices and one for sudden loudness.
+- A build that names no data host has none of them, and its stations play the site's own pieces.
+- A file that does not come is asked for once more, and then the station is silent until its next piece. A file shorter than its row says does the same.
+- `background-sound` has a part V, which serves the site as its own data host, with files that come and files that do not.
 
 ## Release 821: a picture book to type alone or together (2026-12-23)
 

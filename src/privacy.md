@@ -200,7 +200,9 @@ This copy of the site runs no analytics. It counts no visits and reports nothing
 {% endif %}
 **A typing font.** The fonts the site starts with come from the site itself. Some of the other typing fonts in Settings, under Look, and the fonts for Arabic and Hebrew letters and for letters the font you chose does not have, come from a font service, Bunny Fonts, at `fonts.bunny.net`. Your browser asks that service only on a page that needs one of those fonts, and the service then sees your address and which font was asked for.
 
-**A background picture from an address.** Settings can put a picture from another site behind the page, if you give its address. Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web. It is off unless you choose it, the picture is asked for with no referrer, and this site never sees it.
+{% if bgSounds.hosted.length %}**Music on a station.** Some of the stations' music comes from this site's own data host, `{{ site.data.origin | replace("https://", "") }}`, and only while you play a station. The request says which piece, as any download does. It carries no name, no account, and nothing you typed, and this site does not count or keep which pieces you hear.
+
+{% endif %}**A background picture from an address.** Settings can put a picture from another site behind the page, if you give its address. Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web. It is off unless you choose it, the picture is asked for with no referrer, and this site never sees it.
 
 {% if support.on %}<p data-help-skip>{{ support.words.PRIVACY }}</p>{% endif %}
 
