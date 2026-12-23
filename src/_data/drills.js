@@ -1,3 +1,4 @@
+import { CODE_LISTS } from "../assets/js/engine/ranked-words/code-langs.js";
 import fs from "node:fs";
 import path from "node:path";
 import wordlists from "./wordlists.js";
@@ -324,11 +325,12 @@ const written = DRILLS.map((d) => {
 
 /* The drills /drills/ lists: the ones above, then the recipes of
    engine/catalog.js that are not about one language (the places, the
-   numbers and symbols, each code list's parts, and your keys). The
+   numbers and symbols, the parts of each code list with a board, and
+   your keys). The
    pairs, groups and common words of each language are in
    drillsByLanguage.js, a page each. A drill of places carries its keys
    on QWERTY, as above. */
-const codeLists = wordlists.filter((l) => l.group === "Code" && !l.hidden).map((l) => ({ id: l.id, name: l.name, words: l.words || readList(l.id) }));
+const codeLists = wordlists.filter((l) => l.group === "Code" && !l.hidden && CODE_LISTS.includes(l.id.slice(5))).map((l) => ({ id: l.id, name: l.name, words: l.words || readList(l.id) }));
 function readList(id) {
   try { const j = JSON.parse(fs.readFileSync(path.resolve("src/data/words", `${id}.json`), "utf8")); return Array.isArray(j) ? j : j.words || []; } catch { return []; }
 }

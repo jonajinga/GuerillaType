@@ -275,7 +275,7 @@ export function listSize(n) {
 }
 export const LIST_KINDS = [["language", "Words of a language"], ["theme", "Themes"], ["code", "Code"], ["drill", "Drills and collections"]];
 export function listKind(l) {
-  return l.group === "Code" ? "code" : l.group === "Drills and collections" ? "drill" : l.theme ? "theme" : "language";
+  return l.group === "Code" ? "code" : l.group === "Drills and collections" ? "drill" : l.group === "English" || l.group === "Other languages" ? "language" : "theme";
 }
 
 /* The groups of lists as the page folds them: [the fold, [its groups]]. */
