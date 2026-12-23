@@ -31,7 +31,7 @@ import {
    Teacher (signed in):
      GET    /classes                  { classes: [{ id, name, code, pupils, work, done }], max }
      POST   /classes { adult: true }  { id, name, code }
-     GET    /classes/:id              { id, name, code, work, pupils: [{ id, name, summary, at }] }
+     GET    /classes/:id              { id, name, code, work, pupils: [{ id, name, summary }] }
      POST   /classes/:id/name         { name }: another name the site picks,
                                       or with { back } the one it had
      PUT    /classes/:id/work { work } { work }: the work, with a new id
@@ -269,9 +269,9 @@ export async function get(request: Request, env: Env, ctx: ExecutionContext, id:
   await ensureClasses(env);
   const c = await ownClass(env, id, user.id);
   await visit(env, id).run();
-  const rows = await env.DB.prepare(`SELECT id, name, summary, week, at FROM class_pupils WHERE class_id = ? ORDER BY name`)
-    .bind(id).all<{ id: string; name: string; summary: string | null; week: string | null; at: string | null }>();
-  const pupils = (rows.results ?? []).map((p) => ({ id: p.id, name: p.name, summary: summaryOf(p.summary, p.week), at: p.at }));
+  const rows = await env.DB.prepare(`SELECT id, name, summary, week FROM class_pupils WHERE class_id = ? ORDER BY name`)
+    .bind(id).all<{ id: string; name: string; summary: string | null; week: string | null }>();
+  const pupils = (rows.results ?? []).map((p) => ({ id: p.id, name: p.name, summary: summaryOf(p.summary, p.week) }));
   return json({ id: c.id, name: c.name, code: c.code, work: workOf(c), pupils, max: MAX_PUPILS }, request, env, {
     headers: { "Cache-Control": "private, no-store" },
   });
@@ -386,7 +386,11 @@ export async function putMe(request: Request, env: Env): Promise<Response> {
   if (body.summary !== undefined) {
     const s = checkSummary(body.summary, CLASS_FIELDS);
     if (!s) throw new HttpError(422, "bad_summary", "A class keeps only lessons passed, speed, accuracy, minutes this week and the weakest keys.");
-    writes.push(env.DB.prepare(`UPDATE class_pupils SET summary = ?, week = ?, at = ? WHERE id = ?`).bind(JSON.stringify(s), weekOf(), at, id));
+    /* The same summary again (Practice opened, nothing typed since)
+       writes nothing. */
+    const text = JSON.stringify(s), week = weekOf();
+    writes.push(env.DB.prepare(`UPDATE class_pupils SET summary = ?, week = ?, at = ? WHERE id = ? AND (summary IS NOT ? OR week IS NOT ?)`)
+      .bind(text, week, at, id, text, week));
   }
   await env.DB.batch(writes);
   return json({ name: c.name, me: p.name, work: workOf(c) }, request, env, { headers: { "Cache-Control": "no-store" } });
