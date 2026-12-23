@@ -1,6 +1,6 @@
 # Sample of 20 from the batch inventions-1
 
-For the read and sign-off by the coordinating session (plans/rating-and-competition.md, "Long facts"). The batch is about inventions: canals and railroads, mills and machines, recorded sound, great structures, and tools made for space. It leans to the longer facts: 13 medium and 37 long. Inventions is already a topic of the site. It holds 50 facts, in scripts/lib/long-facts/inventions-1.json. These 20 were drawn by a seed taken from the batch's name (`npm run long-facts -- --sample=inventions-1`). Nothing from the batch is built or shown on the site until the sign-off.
+For the read and sign-off by the coordinating session (plans/rating-and-competition.md, "Long facts"). The batch is about inventions: canals and railroads, mills and machines, recorded sound, great structures, and tools made for space. It leans to the longer facts: 14 medium and 36 long. Inventions is already a topic of the site. It holds 50 facts, in scripts/lib/long-facts/inventions-1.json. These 20 were drawn by a seed taken from the batch's name (`npm run long-facts -- --sample=inventions-1`). Nothing from the batch is built or shown on the site until the sign-off.
 
 Every fact is written fresh. Each names its Wikipedia article, at the revision it was checked against, and one page that the article cites. Every number in a fact is in that page, and the gate checks it. Each fact was also read beside its article, and where the two gave different figures, causes, or origins, the claim was left out or softened. The titles below are for this read only.
 
@@ -158,9 +158,9 @@ In the spring of 1892 Orville Wright bought a new bicycle for 160 dollars, and h
 
 ## 16. A mill built in 45 days (lf-inventions-0048)
 
-In the First World War, airplanes were built of wood, and spruce from the forests of the Northwest was one of the best woods for them. In November 1917 the United States Army began to build a great sawmill at Vancouver, in the state of Washington, and it was at work 45 days later. About 5,000 soldiers ran it, day and night, in three shifts. The spruce had to be cut along a straight grain, and the camp's newspaper was called the Straight Grain.
+In the First World War, airplanes were built of wood, and spruce from the forests of the Northwest was one of the best woods for them. In the winter of 1917 the United States Army built a great sawmill at Vancouver, in the state of Washington, in 45 days. About 5,000 soldiers ran it, day and night, in three shifts. The spruce had to be cut along a straight grain, and the camp's newspaper was called the Straight Grain.
 
-- Length: long, 447 characters, 85 words.
+- Length: medium, 421 characters, 79 words.
 - Article: "Fort Vancouver National Historic Site", revision 1391592295.
 - Source: The Spruce Production Division, National Park Service, https://www.nps.gov/articles/spruceproductiondivision.htm
 - Numbers: all 4 found in that source.
