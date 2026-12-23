@@ -38,18 +38,12 @@ export default withPlaceIcons([
       { id: "classic", pace: true, length: "90", key: "catch-classic-90", label: "Classic", line: "Three lives, and 90 seconds to last at the pace you choose." },
       { id: "sprint", key: "catch-sprint", label: "Sprint", line: "60 seconds and no lives. Catch a word and the next one comes; a word that lands breaks your combo." },
       { id: "defuse", pace: true, length: "90", key: "catch-defuse-90", label: "Defuse", line: "One word at a time, with a bar that runs out. Three lives, and less time with every word." },
-      /* Skyline Guard, which had a page of its own until December 22,
-         2026, with the keys, and so the bests, boards and achievements,
-         it always had. `counts` is the field its rounds are counted in
-         for a mission (engine/missions.js). */
-      { id: "guard", length: "120", key: "skyline-sprint", counts: "skyline", label: "Guard", line: "Six towers, and 2 minutes. A word that lands knocks down the tower under it, which rises again after 10 seconds." },
-      /* Classic and Defuse as they were, with no pace and no end, and
-         Skyline Guard's Classic, on the keys they always had. */
+      /* Classic and Defuse as they were, with no pace and no end, on the
+         keys they always had. */
       { id: "classic-endless", endlessOf: "classic", key: "catch-classic", label: "Classic, endless", line: "Three lives, no pace and no end. It gets faster the longer you last." },
       { id: "defuse-endless", endlessOf: "defuse", key: "catch-defuse", label: "Defuse, endless", line: "Three lives, no pace and no end. Each word has less time than the last." },
-      { id: "guard-endless", endlessOf: "guard", key: "skyline-classic", counts: "skyline", label: "Guard, endless", line: "The round lasts until every tower is down. Every third wave you clear brings one back." },
     ],
-    aliases: { endless: "classic-endless", shooter: "classic", asteroids: "classic", tower: "guard", stroop: "classic", "combo-sprint": "sprint", bomb: "defuse" },
+    aliases: { endless: "classic-endless", shooter: "classic", asteroids: "classic", tower: "classic", stroop: "classic", "combo-sprint": "sprint", bomb: "defuse" },
     howto: [
       "The first letter you type picks the word that starts with it. No two words on screen start with the same letter.",
       "A word is caught the moment you type its last letter. There is nothing to press after it.",
@@ -57,7 +51,6 @@ export default withPlaceIcons([
       "Each word scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20. A harder pace pays more.",
       "In Classic and Sprint, every eighth catch brings a bonus word in a box: <code>freeze</code> stops the words for 5 seconds, <code>clear</code> catches every word on screen for half its points. Letting one fall costs nothing.",
       "Keep a life for 90 seconds and you have won. Classic brings one word at a time for the first 20 seconds, then builds around the pace you choose.",
-      "In Guard the words come in waves. The first wave is 8 words, and each wave brings two more than the last. They fall faster with every wave, and get longer every two waves.",
       "Endless, in Length, has no pace and no end. Your missed words from tests come up in every mode.",
     ],
   },
@@ -196,6 +189,32 @@ export default withPlaceIcons([
     ],
   },
   {
+    id: "skyline",
+    title: "Skyline Guard",
+    url: "/practice/guard/",
+    icon: "skyline",
+    words: true,
+    /* A mode of Catch the Word for a day, December 22 and 23, 2026, and its
+       own game again since: the owner likes it better so. The address is
+       new, since browsers may keep the redirect the old one had. */
+    rule: "Type a falling word before it lands on a city.",
+    goal: "Shoot down the falling words before they reach the cities.",
+    hook: "Words fall toward six cities. Type one to fire a missile that bursts it in the sky.",
+    why: "It trains you to choose the most urgent word on the screen and type it cleanly under pressure.",
+    modes: [
+      { id: "classic", key: "skyline-classic", label: "Classic", line: "The round lasts until every city is down. Every third wave you clear brings one back." },
+      { id: "sprint", key: "skyline-sprint", label: "Sprint", line: "2 minutes. A city that falls comes back after 10 seconds." },
+    ],
+    aliases: {},
+    howto: [
+      "The first letter you type picks the falling word that starts with it, and the launcher turns to it. No two words in the sky start with the same letter.",
+      "The word's last letter fires a missile from the launcher, and the word bursts. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of a word and pick another.",
+      "A word that reaches the ground knocks down the city under it and breaks your combo.",
+      "Each word scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20.",
+      "The words come in waves. The first wave is 8 words, and each wave brings two more than the last. They fall faster with every wave, and get longer every two waves. Your missed words from tests come up too.",
+    ],
+  },
+  {
     id: "ciphers",
     title: "Ciphers",
     url: "/practice/ciphers/",
@@ -229,20 +248,25 @@ export default withPlaceIcons([
     hook: "Every clean word is a rocket. Hold them in the sky, and choose when to set them off.",
     why: "It trains you to carry your speed across the gap between words, and to type each word cleanly.",
     modes: [
-      { id: "square", key: "fireworks-square", label: "Town square", pace: true, line: "The square, the streets and the rooftops of a small town." },
-      { id: "harbor", key: "fireworks-harbor", label: "Harbor", pace: true, line: "The pier, the boats and the far shore, over still water." },
-      { id: "fair", key: "fireworks-fair", label: "Hill fair", pace: true, line: "The climb, the fair and the way home, under a big wheel." },
+      { id: "square", key: "fireworks-square", label: "Town square", icon: "town-square", pace: true, line: "The square, the streets and the rooftops of a small town." },
+      { id: "harbor", key: "fireworks-harbor", label: "Harbor", icon: "harbor", pace: true, line: "The pier, the boats and the far shore, over still water." },
+      { id: "fair", key: "fireworks-fair", label: "Hill fair", icon: "hill-fair", pace: true, line: "The climb, the fair and the way home, under a big wheel." },
+      /* `times`: a mode with two bests, how long a round lasted and its
+         score (games/shell.js). */
+      { id: "endless", key: "fireworks-endless", label: "Endless", icon: "endless", pace: true, times: true, line: "The three places in turn, a little faster each time, until the crowd has gone home or you stop." },
     ],
     aliases: {},
     howto: [
       "A show is three acts of plain sentences and a finale, about 90 seconds. It cannot be lost.",
-      "A word typed with no wrong key launches a rocket on its last letter. The space after it may be typed or skipped.",
+      "A word typed with no wrong key launches a rocket on its last letter. Press the space between words yourself.",
+      "A wrong key stands in red, and nothing more types until <kbd>Backspace</kbd> takes it out.",
       "A rocket that bursts while the last one still hangs joins it, and together they are a volley. The fuse under the sky shows the time left to join.",
       "A volley's points are held, not scored. Press <kbd>Enter</kbd> or <b>Set off</b> to bank them, times a multiplier that grows with each rocket, up to 3 at ten rockets. If the fuse runs out, or a word has a wrong key in it, you keep only a quarter of them.",
       "Six clean words in a row light six fuses, and each fuse makes the next bursts worth more. A sentence's period fires a salute.",
       "The finale is ten seconds in which every right key is a rocket.",
       "The pace sets how fast the fuse burns, and a harder pace pays more for each rocket that joins in time. Finish a show at your pace or faster and the next one is offered.",
-      "Twelve shells are there to earn, each a burst of its own shape. An earned shell joins your later shows and is yours for good.",
+      "Endless goes on for as long as you keep a crowd. Clean words bring people, and slow typing and duds send them home. The place changes each minute, after a rest, and the pace rises a little. Your longest show and your highest score are both kept, and a show you stop counts.",
+      "Twelve shells are there to earn, each a burst of its own shape. An earned shell joins your later shows and is yours for good. Endless flies the ones you have, and earns none.",
     ],
   },
   {

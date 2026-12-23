@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Games"
-description: "Typing games for when drills start to feel like chores: falling words, a race against a ghost, a boss battle, a storm of punctuation, asteroids to shoot down, nine holes of golf, dispatches to decode, fireworks to launch, and a campfire to keep until dawn. Each keeps your personal best."
+description: "Typing games for when drills start to feel like chores: falling words, a race against a ghost, a boss battle, a storm of punctuation, asteroids to shoot down, nine holes of golf, cities to guard from the sky, dispatches to decode, fireworks to launch, and a campfire to keep until dawn. Each keeps your personal best."
 permalink: /games/
 pageSlug: games
 ---
@@ -38,7 +38,7 @@ pageSlug: games
   </header>
   <div class="game-grid">
     {%- for g in games %}
-    <a class="game-item game-tile" href="{{ g.url }}" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" data-game-keys="{% for m in g.modes %}{{ m.key }}{% if not loop.last %} {% endif %}{% endfor %}"{% if g.id == "race" %} data-game-speed{% endif %}>
+    <a class="game-item game-tile" href="{{ g.url }}" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" data-game-keys="{% for m in g.modes %}{{ m.key }}{% if not loop.last %} {% endif %}{% endfor %}"{% if g.id == "race" %} data-game-speed{% endif %}{% for m in g.modes %}{% if m.times %} data-game-times="{{ m.key }}"{% endif %}{% endfor %}>
       <span class="game-tile__icon" aria-hidden="true">{% inlineSvg g.icon %}</span>
       <span class="game-tile__title">{{ g.title }}</span>
       <span class="game-tile__best" data-game-top="{{ g.id }}" hidden></span>
@@ -59,6 +59,7 @@ pageSlug: games
 <script type="module">
 import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
 import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
+import { lastedText } from "/assets/js/games/lasted.js?v={{ cssVersion }}";
 const p = getActive() || {};
 const byMode = ((p.gameStats || {}).byMode) || {};
 const unit = speedUnit(p);
@@ -68,6 +69,9 @@ document.querySelectorAll("[data-game-keys]").forEach((tile) => {
   if (!best) return;
   const el = tile.querySelector("[data-game-top]");
   el.textContent = `Best ${tile.hasAttribute("data-game-speed") ? speedText(best, unit) : best.toLocaleString()}`;
+  /* A game with an endless mode keeps the longest round there too. */
+  const longest = Number((byMode[tile.dataset.gameTimes] || {}).bestSeconds) || 0;
+  if (longest) el.textContent += `, longest ${lastedText(longest)}`;
   el.hidden = false;
 });
 const cards = Array.from(document.querySelectorAll(".game-item"));

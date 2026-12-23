@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 import { STAGES, COURSE_STAGES } from "../../src/assets/js/engine/course.js";
 import { monthlyGoal } from "../../src/assets/js/engine/periodic.js";
 import { CHALLENGE_ALIASES } from "../../src/assets/js/engine/catalog.js";
-import { GAME_KEYS, GUARD_KEYS, ALL_MODES, RETIRED_GAME_KEYS, RETIRED_MODE_KEYS } from "../../src/assets/js/engine/achievements.js";
+import { GAME_KEYS, ALL_MODES, RETIRED_GAME_KEYS, RETIRED_MODE_KEYS } from "../../src/assets/js/engine/achievements.js";
 import { KINDS as PUZZLE_KINDS } from "../../src/assets/js/puzzles/kinds.js";
 
 const P = (o = {}) => ({ lifetime: {}, sessions: [], daily: {}, hourly: {}, achievements: [], ...o });
@@ -413,7 +413,7 @@ gmax("catch-combo-50", "a combo of 50 in Catch the Word", GAME_KEYS.catch, "best
 gmax("catch-sprint-40", "40 in one Sprint round of Catch the Word", ["catch-sprint"], "bestCount", 40, ["catch-classic"]);
 gmax("catch-defuse-30", "30 in one Defuse round of Catch the Word", ["catch-defuse", "catch-defuse-90"], "bestCount", 30, ["catch-classic"]);
 gtot("catch-total-1000", "1,000 words caught in all in Catch the Word", GAME_KEYS.catch, "totalCaught", 1000);
-gall("catch-all-modes", "a round in each mode of Catch the Word, in either length", ["catch-classic-90", "catch-sprint", "catch-defuse", "skyline-sprint"]);
+gall("catch-all-modes", "a round in each mode of Catch the Word, in either length", ["catch-classic-90", "catch-sprint", "catch-defuse"]);
 for (const [id, key] of [["race-40", "race-easy"], ["game-race-60", "race-medium"], ["race-80", "race-hard"], ["game-race-100", "race-pro"], ["race-best", "race-best"]]) {
   row(id, `a win against the ghost of ${key}`, ...pp(() => games({ [key]: { rounds: 1, wins: 1, highScore: 70 } }), () => games({ [key]: { rounds: 9, wins: 0, highScore: 0 }, ...Object.fromEntries(GAME_KEYS.race.filter((k) => k !== key).map((k) => [k, { rounds: 1, wins: 3, highScore: 150 }])) })));
 }
@@ -449,19 +449,19 @@ gmax("game-golf-clean", "all nine holes of a round of Typing Golf at par", GAME_
 gmax("golf-par-5", "five holes of a round of Typing Golf at par", GAME_KEYS.golf, "bestCount", 5, ["stars-classic"]);
 gtot("golf-total-100", "100 holes at par in all in Typing Golf", GAME_KEYS.golf, "totalCaught", 100);
 gall("golf-all-modes", "a round on the short and the long course of Typing Golf", ["golf-short", "golf-long"]);
-gmax("skyline-20", "20 words caught in one round of Guard", GUARD_KEYS, "bestCount", 20, ["stars-classic"]);
-gmax("skyline-80", "80 words caught in one round of Guard", GUARD_KEYS, "bestCount", 80, ["stars-classic"]);
-gmax("skyline-sprint-60", "60 in one 2-minute round of Guard", ["skyline-sprint"], "bestCount", 60, ["skyline-classic"]);
-gmax("skyline-combo-30", "a combo of 30 in Guard", GUARD_KEYS, "bestStreak", 30, ["stars-classic"]);
-row("skyline-total-1000", "1,000 words caught in all in Guard", ...pp(() => gsum(GUARD_KEYS, "totalCaught", 1000), () => games({ ...gsum(GUARD_KEYS, "totalCaught", 999).gameStats.byMode, "stars-classic": { totalCaught: 5000 } })));
-gall("skyline-all-modes", "a round in each length of Guard", GUARD_KEYS);
+gmax("skyline-20", "20 words shot down in one round of Skyline Guard", GAME_KEYS.skyline, "bestCount", 20, ["stars-classic"]);
+gmax("skyline-80", "80 words shot down in one round of Skyline Guard", GAME_KEYS.skyline, "bestCount", 80, ["stars-classic"]);
+gmax("skyline-sprint-60", "60 in one Sprint round of Skyline Guard", ["skyline-sprint"], "bestCount", 60, ["skyline-classic"]);
+gmax("skyline-combo-30", "a combo of 30 in Skyline Guard", GAME_KEYS.skyline, "bestStreak", 30, ["stars-classic"]);
+row("skyline-total-1000", "1,000 words shot down in all in Skyline Guard", ...pp(() => gsum(GAME_KEYS.skyline, "totalCaught", 1000), () => games({ ...gsum(GAME_KEYS.skyline, "totalCaught", 999).gameStats.byMode, "stars-classic": { totalCaught: 5000 } })));
+gall("skyline-all-modes", "a round in each mode of Skyline Guard", GAME_KEYS.skyline);
 gmax("ciphers-sprint-4", "four dispatches decoded in one Sprint round of Ciphers", ["ciphers-sprint"], "bestCount", 4, ["ciphers-classic"]);
 gtot("ciphers-total-50", "50 dispatches decoded in all in Ciphers", GAME_KEYS.ciphers, "totalCaught", 50);
 gall("ciphers-all-modes", "a round in each mode of Ciphers", GAME_KEYS.ciphers);
 const SHELL_IDS = ["ring", "willow", "palm", "crown", "comet", "lantern", "cross", "pinwheel", "star", "flower", "moon", "bell"];
 const shellsP = (n) => P({ gameStats: { rounds: 1, byMode: {}, fireworks: { shells: SHELL_IDS.slice(0, n) } } });
 for (const n of [4, 12]) row(`fireworks-shells-${n}`, `${n} shells of Fireworks earned`, ...pp(() => shellsP(n), () => shellsP(n - 1)));
-gall("fireworks-all-modes", "a show in each place of Fireworks", GAME_KEYS.fireworks);
+gall("fireworks-all-modes", "a show in each place of Fireworks", GAME_KEYS.fireworks.filter((k) => k !== "fireworks-endless"));
 gtot("fire-dawn", "a night of Keep the Fire kept until dawn (wins)", GAME_KEYS.fire, "wins", 1);
 gtot("fire-dawn-10", "ten nights of Keep the Fire kept until dawn", GAME_KEYS.fire, "wins", 10);
 gall("fire-all-modes", "a night in each mode of Keep the Fire", GAME_KEYS.fire);

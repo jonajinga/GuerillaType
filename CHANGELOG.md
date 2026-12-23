@@ -63,6 +63,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 794: room above Build your keyboard (2026-12-23)
 
 - In the Shop's Keyboards part, the row Build your keyboard touched the cards above it, because a row under a part's shelves had no margin above (`profile.css`). `check-depot` measures the space.
+
+## Release tba-fireworks-endless: Fireworks without end (2026-12-23)
+
+- The owner asked for an endless mode for Fireworks, and approved it: "bests of time and score should be made available". The rules are `places` in games/fireworks-rules.js, 240 new sentences are in games/fireworks-more.js, and the crowd on the hill is in games/fireworks-sky.js. plans/games.md has the figures.
+- A mode with `times: true` has two bests: `bestSeconds` beside `highScore` in `gameStats.byMode`, each merged across devices by the higher. The shell names which one fell. The time is typing time, without the rests.
+- The four modes are icons, for a game whose modes each have one (`icon` in _data/games.js). The names stay in the keys for a screen reader and in a tooltip.
+- New gate: `fireworks-endless`. It plays a show with a page typist, and holds that the frame time, memory, and page size are the same after 20 minutes as at the start.
+
 ## Release 793: a race's results stand in line (2026-12-23)
 
 - On a race's results page the winner's flag lay on the word Recording, and a picture that wears something is drawn larger and pushed its row's name and rating out of line with the others. The word has a column of its own, under the name between 768 and 1023 px, and every picture has one width of column (`race-results.css`).
@@ -128,6 +136,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What a page has is written on <html> at the build, as data-page-has (lib/page-has.js): a test, its bar, a table of contents, a book's header. What comes and goes is kept in util/page-marks.js alone: data-sheet, data-sheet-menu, data-sheet-pins, data-results-up, data-text-whole, data-tags-open, data-held-header, data-held-bar. A mark is read again from the page whenever the state could have changed, by the attribute itself, by the thing being taken off the page, or by a return to the page, so no way of closing a sheet can leave it behind. The rules on the keyboard, the hands, and a run in progress became plain siblings.
 - New gate: page-marks asks each rule its old way and its new one and holds them to the same elements, on 15 pages and through each way in and out: Escape, a pull, a script, a sheet taken away, the picture menu, the pinned tests, a run and its card, and a page come back to.
 - No What's new entry: a visitor sees nothing new.
+## Release TBA (skyline): Skyline Guard is a game of its own again (2026-12-23)
+
+- The owner, December 23, 2026: "bring back guard as a standalone game, i like it better like that." It undoes half of release 676: games/skyline.js, its rules, its page, its article, and its gate come back as they were, and Guard and its towers leave Catch the Word, which keeps its pace, its 90 seconds, Endless, and its fuller Sprint.
+- The address is /practice/guard/, not /practice/skyline-guard/. Release 676 sent the old address to Catch the Word with a 301, which a browser may keep, so a page there could not be reached, or would go round in a circle. The old address leads to the new one, and pages/game-boot.js sends a link to the mode on.
+- The keys (skyline-classic, skyline-sprint, g_skyline) never changed, so bests, boards, missions, and achievements need no move. Every way to catch asks for three modes again.
+- An icon of its own, a missile rising between two towers (art/icons/places.mjs). The other icons are unchanged.
+- check-skyline-guard replaces check-guard and holds what came back.
+
+## Release TBA (fireworks-keys): the space and Backspace in Fireworks (2026-12-23)
+
+- The owner, December 23, 2026: "the fireworks game does auto spacing, i don't like that, have them do spaces themselves", and that a wrong key should need Backspace as in races. A letter in place of a space used to be taken as the next word's first; it is a wrong key now, though not one in a word, so it makes no dud. A wrong key stands until Backspace, as in a live race; Typing Race, the game, still refuses a wrong key.
+- The balance gate's typist now spends keys on Backspace. The scores at each pace moved by a few hundredths, so old bests stand.
+
 ## Release TBA (slips S4): a phone's two spaces (2026-12-22)
 
 - A phone may write two presses of Space as a period and a space. Read as typed, that was a wrong key and an early space, which since S3 passes over a word. It is read as the one space too many it was (engine/input-capture.js). Tried by sending the phone's own events; a hand test on a real phone is still owed.

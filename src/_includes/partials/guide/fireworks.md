@@ -4,16 +4,18 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-fireworks", "phone", "The Fireworks start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, three mode tabs named Town square, Harbor, and Hill fair with Town square chosen, a control for the pace, and a wide Start button.", "The Fireworks start screen on a phone." %}
+{% guideShot "game-fireworks", "phone", "The Fireworks start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, a row of four icons for Town square, Harbor, Hill fair, and Endless with Town square chosen and its name under the row, a control for the pace, and a wide Start button.", "The Fireworks start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-fireworks", "computer", "The Fireworks start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, three mode tabs named Town square, Harbor, and Hill fair with Town square chosen, a control for the pace, and a wide Start button.", "The Fireworks start screen on a computer." %}
+{% guideShot "game-fireworks", "computer", "The Fireworks start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, a row of four icons for Town square, Harbor, Hill fair, and Endless with Town square chosen and its name under the row, a control for the pace, and a wide Start button.", "The Fireworks start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
 ### What you do in Fireworks
 
-Type the line under the sky. A word typed with no wrong key launches a rocket on its last letter. The space after it may be typed or skipped. A longer word climbs higher and bursts wider. A word with a wrong key in it is a dud: a pale puff, and no more.
+Type the line under the sky. A word typed with no wrong key launches a rocket on its last letter. A longer word climbs higher and bursts wider.
+
+You press the space between two words yourself, as in a test. A wrong key stands in red, and nothing more types until you press <kbd>Backspace</kbd>, as in a race with other people. A word with a wrong key in it is a dud: a pale puff, and no more. A wrong key in place of a space spoils no word.
 
 ### Hold a volley or set it off
 
@@ -23,7 +25,7 @@ A volley's points are held, not scored. Press <kbd>Enter</kbd>, or the **Set off
 
 ### How a Fireworks show begins and ends
 
-Choose a place and press **Start**. A show is three acts of plain sentences and a finale, about 90 seconds. The acts run by the clock, so a faster typist is given more to type. After the last line, what you still hold is scored as it stands. The finale is ten seconds in which every right key is a rocket. Pause, then **End round**, ends a show early.
+Choose a place and press **Start**. A show in one place is three acts of plain sentences and a finale, about 90 seconds. The acts run by the clock, so a faster typist is given more to type. After the last line, what you still hold is scored as it stands. The finale is ten seconds in which every right key is a rocket. Pause, then **End round**, ends a show early.
 
 ### How Fireworks is scored
 
@@ -37,8 +39,19 @@ The pace is the typing speed a show is made for. A harder pace burns the fuse fa
 
 | Place | What you type about |
 |---|---|
-{% for g in games %}{% if g.id == "fireworks" %}{% for m in g.modes %}| {{ m.label }} | {{ m.line }} |
-{% endfor %}{% endif %}{% endfor %}
+{% for g in games %}{% if g.id == "fireworks" %}{% for m in g.modes %}{% if not m.times %}| {{ m.label }} | {{ m.line }} |
+{% endif %}{% endfor %}{% endif %}{% endfor %}
+
+### Endless in Fireworks
+
+Endless has no last act and no finale. It goes on for as long as you keep a crowd.
+
+1. Sixty people come to watch, and the hill holds a hundred. They drift home all the time, one each second. The number stands above the sky.
+2. A clean word brings people, and a longer word brings more. Typing cleanly at about three quarters of the pace holds the crowd where it is. A dud brings nobody and sends a few home.
+3. After each minute of typing you finish your line, what you hold is scored, and you rest for eight seconds. Then the show moves to the next place, and the pace rises by 4 percent of the one you chose.
+4. When nobody is left, the show is over. You can stop it before then: pause, then **End round**. A show you stop counts like any other.
+
+The crowd is measured against your pace, so a show asks as much of a slow typist as of a fast one. The time on the last screen is your typing time, without the rests.
 
 ### The twelve shells
 
@@ -59,7 +72,7 @@ A shell is a burst with a shape of its own. Once earned it is yours for good, an
 | Moon | A show at three paces |
 | Bell | Beating your best three shows running |
 
-The last screen shows which are yours, which are new, and the nearest one left. None of them asks for a day or a streak of days. **Watch it again**, beside them, plays the show's sky back in about 20 seconds without the text.
+The last screen shows which are yours, which are new, and the nearest one left. None of them asks for a day or a streak of days. Endless flies the shells you have and earns none. **Watch it again**, beside them, plays the show's sky back in about 20 seconds without the text. An endless show is too long to play back.
 
 ### Fireworks with less motion, or by ear
 
@@ -67,4 +80,4 @@ When your device asks for less motion, nothing flies: each word lights one still
 
 ### What Fireworks saves and counts
 
-Each place keeps your highest score in it as its personal best, and your shells are kept in your profile. The sentences are in English, whatever your word list. A kept show counts as [every game's round does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or measured speed.
+Each place keeps your highest score in it as its personal best. Endless keeps two bests, your longest show and your highest score, and one show can set either or both. Your shells are kept in your profile. The sentences are in English, whatever your word list. A kept show counts as [every game's round does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or measured speed.

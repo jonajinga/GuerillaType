@@ -322,8 +322,10 @@ const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page
   /* The Library's front (phase 5 of the Apple way): its parts are the
      menu's Library links, which differ by build. */
   "library-shelves",
-  /* Guard, once Skyline Guard (release 127), is checked in both builds, as asked. */
-  "guard",
+  /* The endless show of Fireworks, whose Stats and guide differ by build. */
+  "fireworks-endless",
+  /* Skyline Guard (release 127) is checked in both builds, as asked. */
+  "skyline-guard",
   /* The record, Typing Race's ghost: a race against a stand-in service with
      accounts, and nothing of it without them. */
   "race-record",
