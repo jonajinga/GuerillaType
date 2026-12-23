@@ -7,9 +7,9 @@
    it large, or, as Polish does, by a rule of grammar no list can hold. */
 const kind = (words) => new RegExp(`^(?:${words.trim().replace(/\s*\n\s*/g, "|")})(?= \\p{L}| d')`, "iu");
 const SMALL = {
-  es: kind(`río|lago|lagos|laguna|lagunas|embalse|ibón|bahía|golfo|estrecho|estrechos|mar|canal|fiordo|ensenada|caleta|cala|cuenca|océano|paso|pasaje|estuario|limán
-    monte|montes|montaña|montañas|volcán|pico|cerro|cerros|macizo|sierra|sierras|serranía|cordillera|cordilleras|cadena|colinas|meseta|altiplano|llanura|valle|bosque|grupo|sistema|picacho
-    isla|islas|islote|islotes|cayo|cayos|atolón|arrecife|archipiélago|península|cabo|punta|promontorio|acantilado|desierto|arenas|dunas|parque nacional natural|parque nacional
+  es: kind(`río|lago|lagos|laguna|lagunas|embalse|ibón|bahía|golfo|estrecho|estrechos|mar|canal|fiordo|ensenada|seno|ría|entrada|angostura|caleta|cala|cuenca|océano|paso|pasaje|estuario|limán
+    monte|montes|montaña|montañas|volcán|pico|cerro|cerros|macizo|sierra|sierras|serranía|cordillera|cordilleras|cadena|colinas|meseta|altiplano|llanura|valle|bosque|grupo|sistema|picacho|dorsal|complejo|colina|campo volcánico|caldera
+    isla|islas|islote|islotes|cayo|cayos|roca|rocas|atolón|arrecife|archipiélago|península|cabo|punta|promontorio|acantilado|desierto|arenas|dunas|parque nacional natural|parque nacional
     catarata|cataratas|cascada|cascadas|salto|saltos|pozo`),
   fr: kind(`rivière|fleuve|lac|lacs|lagune|étang|réservoir|baie|golfe|détroit|mer|océan|canal|chenal|passage|passe|fjord|anse|crique|liman|bassin|estuaire
     mont|monts|montagne|montagnes|pic|pointe|aiguille|aiguilles|dôme|piton|puy|volcan|massif|chaîne|chaînon|chaînons|cordillère|plateau|hauts plateaux|haut plateau|colline|collines|dorsale|groupe|forêt|vallée
@@ -27,7 +27,7 @@ const SMALL = {
 const WHOLE = /^(?:Tierra del Fuego|Terre-Neuve|Cabo Verde|Sierra Leona|Serra Leoa|Puerto Rico|Cap-Vert)$/u;
 /* Where the word for the kind is written large, it is large in every entry. */
 const LARGE = {
-  en: / (?:waterfalls?|falls|mountain range|mountains?|range|desert|river|lake|bay|sea|strait|gulf|island|islands|archipelago|peninsula|national park|volcano|hills|plateau|canal|channel|lagoon|kund|sands?|pass|valley|peaks?|rock|sar)$/u,
+  en: / (?:waterfalls?|falls|mountain range|mountains?|range|desert|river|lake|bay|sea|strait|gulf|island|islands|archipelago|peninsula|national park|volcano|hills|plateau|canal|channel|lagoon|kund|sands?|pass|valley|peaks?|rock|sar|reservoir|tank|islet|group|massif|highlands|volcanic field|caldera|crater)$/u,
   nl: /^nationaal park(?= )| nationaal park$/iu,
   pl: /^(?:park narodowy|jezioro|morze|zatoka|cieśnina|góry|półwysep|przylądek|pustynia|wodospad)(?= )/iu,
   tr: / (?:ulusal parkı|mill[iî] parkı|adası|adaları|takımadaları|göl|gölü|nehri|çayı|dağı|dağlar|dağları|sıradağları|körfezi|denizi|boğazı|yarımadası|burnu|çölü|şelalesi|şelaleleri|yanardağı|platosu|koyu|tepesi|tepeleri|zirvesi)$/iu,
@@ -41,6 +41,8 @@ export function placeName(word, lang, slug) {
   if (lang === "pl") word = word.replace(/ȩ/g, "ę");
   if (lang === "ar") word = word.replace(/(^|[ -])راس(?= )/g, "$1رأس").replace(/ڤ/g, "ف");
   if (lang === "tr") word = word.replace(/ (?:Milli|Ulusal) (?=Parkı)/, " Millî ").replace(/^Terör /, "Terror ");
+  /* A Romanian letter with a comma, not the Turkish one with a cedilla. */
+  if (lang !== "tr" && /[ţŢ]/.test(word)) word = word.replace(/ţ/g, "ț").replace(/Ţ/g, "Ț").replace(/ş/g, "ș").replace(/Ş/g, "Ș");
   if (lang === "en") word = word.replace(/^Mountain (?=\p{Lu})/u, "Mount ").replace(/-shi$/, "");
   if (lang === "ru") word = word.replace(/ (?:Сопка|Коса|Хребет|Каньон|Гора)$/u, (m) => m.toLowerCase());
   if (lang === "fr") word = word.replace(/^Presque'île/i, "presqu'île");
@@ -79,7 +81,7 @@ const ELSEWHERE = {
 };
 /* The same, by the English name: the item is left out in every language. */
 export const PLACE_DROP = {
-  "ancient-cities": /^Koinon|Monastery|Encampment|\bFort\b|Church|Temple|Cleitor|Kleitor/i, rivers: /^Lake | Lake$/, lakes: /Naumachia/, mountains: /^Lake |Una's|\bmine$/, "mountain-ranges": /Desert$|Depression$|Canyon$| Geb$/, waterfalls: /National Park|^Source | River$|Reservoir$/, islands: /National Park|Castle$/,
+  "ancient-cities": /^Koinon|Monastery|Encampment|\bFort\b|Church|Temple|Cleitor|Kleitor/i, rivers: /^Lake | Lake$/, lakes: /Naumachia|Sanctuary|Wetland|\bSite$/, mountains: /^Lake |Una's|\bmine$|\bcraters?$| Pass$|Grottoes$/, "mountain-ranges": /Desert$|Depression$|Canyon$| Geb$/, waterfalls: /National Park|^Source | River$|Reservoir$/, islands: /National Park|Castle$/,
   seas: /Quay|Wharf|^Port of/, deserts: /Crater|Diagonal|semi-?desert|^Arctic desert|polar desert|shrubland|steppe|forests|Meander|woodlands/i, "national-parks": /^Fort |Saba Bank/,
 };
 /* A kind word of English, or of a third language, left standing. */

@@ -22448,10 +22448,10 @@
    "items": 1553,
    "lists": {
     "en-ancient-cities": {
-     "count": 1358,
+     "count": 1338,
      "floor": 100,
      "dropped": {
-      "held": 12,
+      "held": 32,
       "not of the theme": 6,
       "a duplicate": 46,
       "no page in the language": 111,
@@ -22462,10 +22462,10 @@
      "shipped": true
     },
     "ar-ancient-cities": {
-     "count": 412,
+     "count": 411,
      "floor": 100,
      "dropped": {
-      "held": 11,
+      "held": 12,
       "a mark": 14,
       "not of the theme": 8,
       "no page in the language": 90,
@@ -22475,10 +22475,10 @@
      "shipped": true
     },
     "nl-ancient-cities": {
-     "count": 490,
+     "count": 486,
      "floor": 100,
      "dropped": {
-      "held": 10,
+      "held": 14,
       "not of the theme": 5,
       "no page in the language": 487,
       "too long": 1,
@@ -22489,10 +22489,10 @@
      "shipped": true
     },
     "fr-ancient-cities": {
-     "count": 905,
+     "count": 893,
      "floor": 100,
      "dropped": {
-      "held": 12,
+      "held": 24,
       "not of the theme": 9,
       "a mark": 11,
       "no page in the language": 212,
@@ -22504,10 +22504,10 @@
      "shipped": true
     },
     "de-ancient-cities": {
-     "count": 839,
+     "count": 831,
      "floor": 100,
      "dropped": {
-      "held": 11,
+      "held": 19,
       "not of the theme": 6,
       "no page in the language": 227,
       "no label": 422,
@@ -22532,11 +22532,11 @@
      "shipped": true
     },
     "it-ancient-cities": {
-     "count": 879,
+     "count": 872,
      "floor": 100,
      "dropped": {
       "the word filter": 1,
-      "held": 11,
+      "held": 18,
       "not of the theme": 6,
       "no page in the language": 188,
       "no label": 422,
@@ -22548,10 +22548,10 @@
      "shipped": true
     },
     "pl-ancient-cities": {
-     "count": 465,
+     "count": 458,
      "floor": 100,
      "dropped": {
-      "held": 10,
+      "held": 17,
       "no label": 951,
       "no page in the language": 110,
       "not of the theme": 1,
@@ -22561,10 +22561,10 @@
      "shipped": true
     },
     "pt-ancient-cities": {
-     "count": 519,
+     "count": 514,
      "floor": 100,
      "dropped": {
-      "held": 9,
+      "held": 14,
       "not of the theme": 3,
       "no page in the language": 86,
       "too long": 3,
@@ -22576,10 +22576,10 @@
      "shipped": true
     },
     "ru-ancient-cities": {
-     "count": 670,
+     "count": 660,
      "floor": 100,
      "dropped": {
-      "held": 11,
+      "held": 21,
       "not of the theme": 11,
       "another script": 2,
       "no page in the language": 293,
@@ -22591,10 +22591,10 @@
      "shipped": true
     },
     "es-ancient-cities": {
-     "count": 1088,
+     "count": 1078,
      "floor": 100,
      "dropped": {
-      "held": 9,
+      "held": 19,
       "not of the theme": 11,
       "no label": 286,
       "no page in the language": 99,
@@ -22605,10 +22605,10 @@
      "shipped": true
     },
     "tr-ancient-cities": {
-     "count": 481,
+     "count": 476,
      "floor": 100,
      "dropped": {
-      "held": 10,
+      "held": 15,
       "a mark": 33,
       "not of the theme": 5,
       "no page in the language": 622,
@@ -22620,74 +22620,74 @@
    },
    "coverage": {
     "en": {
-     "labels": 1358,
-     "of": 1358,
+     "labels": 1338,
+     "of": 1338,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
-     "labels": 1045,
-     "of": 1358,
+     "labels": 1035,
+     "of": 1338,
      "sharedName": 2,
-     "sameAsEnglish": 378
+     "sameAsEnglish": 374
     },
     "pt": {
-     "labels": 506,
-     "of": 1358,
+     "labels": 501,
+     "of": 1338,
      "sharedName": 0,
-     "sameAsEnglish": 194
+     "sameAsEnglish": 192
     },
     "fr": {
-     "labels": 849,
-     "of": 1358,
+     "labels": 837,
+     "of": 1338,
      "sharedName": 1,
-     "sameAsEnglish": 438
+     "sameAsEnglish": 434
     },
     "de": {
-     "labels": 781,
-     "of": 1358,
+     "labels": 773,
+     "of": 1338,
      "sharedName": 0,
-     "sameAsEnglish": 471
+     "sameAsEnglish": 468
     },
     "it": {
-     "labels": 833,
-     "of": 1358,
+     "labels": 826,
+     "of": 1338,
      "sharedName": 0,
-     "sameAsEnglish": 386
+     "sameAsEnglish": 384
     },
     "nl": {
-     "labels": 465,
-     "of": 1358,
+     "labels": 461,
+     "of": 1338,
      "sharedName": 0,
-     "sameAsEnglish": 330
+     "sameAsEnglish": 328
     },
     "pl": {
-     "labels": 441,
-     "of": 1358,
+     "labels": 434,
+     "of": 1338,
      "sharedName": 0,
-     "sameAsEnglish": 206
+     "sameAsEnglish": 202
     },
     "tr": {
-     "labels": 469,
-     "of": 1358,
+     "labels": 464,
+     "of": 1338,
      "sharedName": 0,
      "sameAsEnglish": 262
     },
     "id": {
      "labels": 342,
-     "of": 1358,
+     "of": 1338,
      "sharedName": 1,
      "sameAsEnglish": 207
     },
     "ru": {
-     "labels": 630,
-     "of": 1358,
+     "labels": 620,
+     "of": 1338,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 405,
-     "of": 1358,
+     "labels": 404,
+     "of": 1338,
      "sharedName": 0,
      "sameAsEnglish": 0
     }
@@ -22945,22 +22945,23 @@
    "items": 5248,
    "lists": {
     "en-lakes": {
-     "count": 4383,
+     "count": 4358,
      "floor": 100,
      "dropped": {
       "a mark": 28,
-      "held": 2,
+      "held": 19,
       "a duplicate": 118,
       "too long": 7,
       "no page in the language": 702,
-      "not of the theme": 4,
+      "not of the theme": 10,
       "a digit": 3,
-      "the word filter": 1
+      "the word filter": 1,
+      "left out by a reader": 2
      },
      "shipped": true
     },
     "ar-lakes": {
-     "count": 738,
+     "count": 732,
      "floor": 100,
      "dropped": {
       "no label": 3946,
@@ -22968,23 +22969,23 @@
       "no page in the language": 536,
       "another language": 16,
       "a mark": 2,
+      "held": 7,
       "another script": 1,
       "a duplicate": 2,
-      "held": 1,
       "a digit": 2
      },
      "shipped": true
     },
     "nl-lakes": {
-     "count": 765,
+     "count": 759,
      "floor": 100,
      "dropped": {
       "the English name": 98,
       "no page in the language": 1664,
       "no label": 2709,
-      "held": 1,
+      "held": 6,
       "a mark": 3,
-      "not of the theme": 2,
+      "not of the theme": 3,
       "a digit": 1,
       "a duplicate": 4,
       "too long": 1
@@ -22992,7 +22993,7 @@
      "shipped": true
     },
     "fr-lakes": {
-     "count": 2172,
+     "count": 2160,
      "floor": 100,
      "dropped": {
       "the English name": 47,
@@ -23000,7 +23001,7 @@
       "a mark": 6,
       "no page in the language": 1567,
       "no label": 1391,
-      "held": 2,
+      "held": 14,
       "not of the theme": 4,
       "a duplicate": 46,
       "a digit": 1,
@@ -23009,7 +23010,7 @@
      "shipped": true
     },
     "de-lakes": {
-     "count": 2103,
+     "count": 2095,
      "floor": 100,
      "dropped": {
       "a mark": 10,
@@ -23017,7 +23018,7 @@
       "another script": 1,
       "no page in the language": 1017,
       "no label": 1564,
-      "held": 2,
+      "held": 10,
       "a duplicate": 36,
       "a digit": 2,
       "not of the theme": 3,
@@ -23026,26 +23027,27 @@
      "shipped": true
     },
     "id-lakes": {
-     "count": 397,
+     "count": 395,
      "floor": 100,
      "dropped": {
       "no label": 4257,
       "no page in the language": 589,
       "a duplicate": 2,
-      "not of the theme": 1,
-      "a mark": 2
+      "not of the theme": 2,
+      "a mark": 2,
+      "held": 1
      },
      "shipped": true
     },
     "it-lakes": {
-     "count": 1116,
+     "count": 1113,
      "floor": 100,
      "dropped": {
       "a mark": 3,
       "the English name": 18,
       "no page in the language": 632,
       "no label": 3458,
-      "held": 2,
+      "held": 5,
       "not of the theme": 2,
       "a duplicate": 10,
       "too long": 5,
@@ -23055,13 +23057,13 @@
      "shipped": true
     },
     "pl-lakes": {
-     "count": 1071,
+     "count": 1068,
      "floor": 100,
      "dropped": {
       "no label": 3540,
       "a mark": 5,
       "no page in the language": 587,
-      "held": 1,
+      "held": 4,
       "another language": 4,
       "the English name": 32,
       "a duplicate": 6,
@@ -23071,13 +23073,13 @@
      "shipped": true
     },
     "pt-lakes": {
-     "count": 685,
+     "count": 682,
      "floor": 100,
      "dropped": {
       "no label": 4044,
       "a mark": 2,
       "no page in the language": 504,
-      "held": 2,
+      "held": 5,
       "a duplicate": 7,
       "the English name": 2,
       "too long": 1,
@@ -23086,11 +23088,11 @@
      "shipped": true
     },
     "ru-lakes": {
-     "count": 1982,
+     "count": 1977,
      "floor": 100,
      "dropped": {
       "no page in the language": 489,
-      "held": 2,
+      "held": 7,
       "another script": 2,
       "no label": 2724,
       "a duplicate": 40,
@@ -23102,29 +23104,30 @@
      "shipped": true
     },
     "es-lakes": {
-     "count": 1529,
+     "count": 1519,
      "floor": 100,
      "dropped": {
       "too long": 12,
       "a mark": 8,
       "no page in the language": 612,
       "no label": 3052,
-      "held": 1,
+      "held": 6,
       "a duplicate": 15,
       "the English name": 15,
-      "not of the theme": 2,
-      "a digit": 2
+      "not of the theme": 4,
+      "a digit": 2,
+      "left out by a reader": 3
      },
      "shipped": true
     },
     "tr-lakes": {
-     "count": 1200,
+     "count": 1197,
      "floor": 100,
      "dropped": {
       "no page in the language": 451,
       "no label": 3568,
       "a mark": 6,
-      "held": 1,
+      "held": 4,
       "a duplicate": 20,
       "a digit": 1,
       "the English name": 1
@@ -23134,74 +23137,74 @@
    },
    "coverage": {
     "en": {
-     "labels": 4383,
-     "of": 4383,
+     "labels": 4358,
+     "of": 4358,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
-     "labels": 1443,
-     "of": 4383,
+     "labels": 1436,
+     "of": 4358,
      "sharedName": 2,
-     "sameAsEnglish": 222
+     "sameAsEnglish": 220
     },
     "pt": {
-     "labels": 658,
-     "of": 4383,
+     "labels": 655,
+     "of": 4358,
      "sharedName": 0,
      "sameAsEnglish": 70
     },
     "fr": {
-     "labels": 1988,
-     "of": 4383,
+     "labels": 1976,
+     "of": 4358,
      "sharedName": 3,
-     "sameAsEnglish": 423
+     "sameAsEnglish": 418
     },
     "de": {
-     "labels": 1886,
-     "of": 4383,
+     "labels": 1876,
+     "of": 4358,
      "sharedName": 2,
-     "sameAsEnglish": 1019
+     "sameAsEnglish": 1015
     },
     "it": {
-     "labels": 1055,
-     "of": 4383,
+     "labels": 1050,
+     "of": 4358,
      "sharedName": 0,
      "sameAsEnglish": 223
     },
     "nl": {
-     "labels": 703,
-     "of": 4383,
+     "labels": 696,
+     "of": 4358,
      "sharedName": 2,
-     "sameAsEnglish": 299
+     "sameAsEnglish": 294
     },
     "pl": {
-     "labels": 943,
-     "of": 4383,
+     "labels": 938,
+     "of": 4358,
      "sharedName": 0,
-     "sameAsEnglish": 256
+     "sameAsEnglish": 253
     },
     "tr": {
-     "labels": 1170,
-     "of": 4383,
+     "labels": 1167,
+     "of": 4358,
      "sharedName": 2,
-     "sameAsEnglish": 609
+     "sameAsEnglish": 607
     },
     "id": {
-     "labels": 386,
-     "of": 4383,
+     "labels": 384,
+     "of": 4358,
      "sharedName": 0,
-     "sameAsEnglish": 38
+     "sameAsEnglish": 37
     },
     "ru": {
-     "labels": 1607,
-     "of": 4383,
+     "labels": 1601,
+     "of": 4358,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 711,
-     "of": 4383,
+     "labels": 705,
+     "of": 4358,
      "sharedName": 0,
      "sameAsEnglish": 0
     }
@@ -23212,25 +23215,26 @@
    "items": 3628,
    "lists": {
     "en-seas": {
-     "count": 2997,
+     "count": 2969,
      "floor": 100,
      "dropped": {
-      "held": 1,
+      "held": 28,
       "a mark": 34,
       "not of the theme": 17,
       "too long": 6,
       "no page in the language": 523,
       "a duplicate": 49,
-      "another script": 1
+      "another script": 1,
+      "left out by a reader": 1
      },
      "shipped": true
     },
     "ar-seas": {
-     "count": 489,
+     "count": 481,
      "floor": 100,
      "dropped": {
       "another language": 6,
-      "held": 1,
+      "held": 9,
       "no page in the language": 192,
       "no label": 2932,
       "not of the theme": 1,
@@ -23241,11 +23245,11 @@
      "shipped": true
     },
     "nl-seas": {
-     "count": 812,
+     "count": 806,
      "floor": 100,
      "dropped": {
       "the English name": 165,
-      "held": 1,
+      "held": 7,
       "not of the theme": 5,
       "no page in the language": 567,
       "too long": 5,
@@ -23256,11 +23260,11 @@
      "shipped": true
     },
     "fr-seas": {
-     "count": 1419,
+     "count": 1402,
      "floor": 100,
      "dropped": {
       "the English name": 103,
-      "held": 1,
+      "held": 18,
       "not of the theme": 19,
       "too long": 11,
       "no page in the language": 245,
@@ -23272,27 +23276,27 @@
      "shipped": true
     },
     "de-seas": {
-     "count": 1241,
+     "count": 1226,
      "floor": 100,
      "dropped": {
       "the English name": 830,
-      "held": 1,
+      "held": 17,
       "a mark": 19,
       "no page in the language": 249,
       "not of the theme": 13,
       "no label": 1258,
-      "a duplicate": 16,
+      "a duplicate": 15,
       "too long": 1
      },
      "shipped": true
     },
     "id-seas": {
-     "count": 417,
+     "count": 414,
      "floor": 100,
      "dropped": {
       "the English name": 15,
       "no label": 3043,
-      "held": 1,
+      "held": 4,
       "no page in the language": 144,
       "not of the theme": 3,
       "a mark": 3,
@@ -23301,11 +23305,11 @@
      "shipped": true
     },
     "it-seas": {
-     "count": 1128,
+     "count": 1117,
      "floor": 100,
      "dropped": {
       "the English name": 62,
-      "held": 1,
+      "held": 12,
       "no label": 2214,
       "no page in the language": 177,
       "not of the theme": 12,
@@ -23316,12 +23320,12 @@
      "shipped": true
     },
     "pl-seas": {
-     "count": 876,
+     "count": 867,
      "floor": 100,
      "dropped": {
       "the English name": 87,
       "no page in the language": 157,
-      "held": 1,
+      "held": 10,
       "not of the theme": 8,
       "a mark": 32,
       "no label": 2460,
@@ -23333,11 +23337,11 @@
      "shipped": true
     },
     "pt-seas": {
-     "count": 705,
+     "count": 699,
      "floor": 100,
      "dropped": {
       "the English name": 31,
-      "held": 1,
+      "held": 7,
       "no label": 2731,
       "too long": 5,
       "no page in the language": 141,
@@ -23348,10 +23352,10 @@
      "shipped": true
     },
     "ru-seas": {
-     "count": 1010,
+     "count": 1003,
      "floor": 100,
      "dropped": {
-      "held": 1,
+      "held": 8,
       "no label": 2320,
       "another script": 2,
       "no page in the language": 190,
@@ -23362,13 +23366,13 @@
      "shipped": true
     },
     "es-seas": {
-     "count": 1174,
+     "count": 1162,
      "floor": 100,
      "dropped": {
       "a mark": 9,
       "the English name": 56,
       "too long": 24,
-      "held": 1,
+      "held": 13,
       "no label": 2075,
       "not of the theme": 29,
       "no page in the language": 251,
@@ -23378,7 +23382,7 @@
      "shipped": true
     },
     "tr-seas": {
-     "count": 507,
+     "count": 505,
      "floor": 100,
      "dropped": {
       "the English name": 11,
@@ -23387,6 +23391,7 @@
       "a mark": 11,
       "not of the theme": 4,
       "a duplicate": 1,
+      "held": 2,
       "too long": 3
      },
      "shipped": true
@@ -23394,74 +23399,74 @@
    },
    "coverage": {
     "en": {
-     "labels": 2997,
-     "of": 2997,
+     "labels": 2969,
+     "of": 2969,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
-     "labels": 1105,
-     "of": 2997,
+     "labels": 1095,
+     "of": 2969,
      "sharedName": 0,
-     "sameAsEnglish": 120
-    },
-    "pt": {
-     "labels": 687,
-     "of": 2997,
-     "sharedName": 0,
-     "sameAsEnglish": 43
-    },
-    "fr": {
-     "labels": 1260,
-     "of": 2997,
-     "sharedName": 0,
-     "sameAsEnglish": 195
-    },
-    "de": {
-     "labels": 1101,
-     "of": 2997,
-     "sharedName": 1,
-     "sameAsEnglish": 304
-    },
-    "it": {
-     "labels": 989,
-     "of": 2997,
-     "sharedName": 1,
      "sameAsEnglish": 119
     },
-    "nl": {
-     "labels": 725,
-     "of": 2997,
+    "pt": {
+     "labels": 681,
+     "of": 2969,
+     "sharedName": 0,
+     "sameAsEnglish": 40
+    },
+    "fr": {
+     "labels": 1243,
+     "of": 2969,
+     "sharedName": 0,
+     "sameAsEnglish": 185
+    },
+    "de": {
+     "labels": 1086,
+     "of": 2969,
      "sharedName": 1,
-     "sameAsEnglish": 188
+     "sameAsEnglish": 296
+    },
+    "it": {
+     "labels": 979,
+     "of": 2969,
+     "sharedName": 1,
+     "sameAsEnglish": 113
+    },
+    "nl": {
+     "labels": 719,
+     "of": 2969,
+     "sharedName": 1,
+     "sameAsEnglish": 184
     },
     "pl": {
-     "labels": 790,
-     "of": 2997,
+     "labels": 781,
+     "of": 2969,
      "sharedName": 0,
-     "sameAsEnglish": 100
+     "sameAsEnglish": 95
     },
     "tr": {
-     "labels": 504,
-     "of": 2997,
+     "labels": 502,
+     "of": 2969,
      "sharedName": 0,
-     "sameAsEnglish": 24
+     "sameAsEnglish": 23
     },
     "id": {
-     "labels": 408,
-     "of": 2997,
+     "labels": 405,
+     "of": 2969,
      "sharedName": 0,
-     "sameAsEnglish": 27
+     "sameAsEnglish": 26
     },
     "ru": {
-     "labels": 879,
-     "of": 2997,
+     "labels": 872,
+     "of": 2969,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 471,
-     "of": 2997,
+     "labels": 464,
+     "of": 2969,
      "sharedName": 0,
      "sameAsEnglish": 0
     }
@@ -23472,29 +23477,30 @@
    "items": 2005,
    "lists": {
     "en-waterfalls": {
-     "count": 1404,
+     "count": 1381,
      "floor": 100,
      "dropped": {
       "a mark": 15,
       "not of the theme": 6,
       "another script": 2,
       "no page in the language": 505,
-      "held": 2,
+      "held": 24,
       "a duplicate": 49,
       "too long": 15,
       "the word filter": 4,
       "a digit": 2,
-      "left out by a reader": 1
+      "left out by a reader": 2
      },
      "shipped": true
     },
     "ar-waterfalls": {
-     "count": 142,
+     "count": 140,
      "floor": 100,
      "dropped": {
       "no page in the language": 65,
       "no label": 1794,
       "another language": 1,
+      "held": 2,
       "a mark": 2,
       "too long": 1
      },
@@ -23516,7 +23522,7 @@
      "shipped": true
     },
     "fr-waterfalls": {
-     "count": 325,
+     "count": 324,
      "floor": 100,
      "dropped": {
       "the English name": 33,
@@ -23525,14 +23531,14 @@
       "not of the theme": 2,
       "another script": 3,
       "too long": 12,
-      "held": 1,
+      "held": 2,
       "another language": 4,
       "left out by a reader": 1
      },
      "shipped": true
     },
     "de-waterfalls": {
-     "count": 393,
+     "count": 389,
      "floor": 100,
      "dropped": {
       "the English name": 157,
@@ -23541,7 +23547,7 @@
       "no page in the language": 161,
       "another script": 2,
       "too long": 5,
-      "held": 1,
+      "held": 5,
       "another language": 5,
       "a duplicate": 2,
       "a mark": 5
@@ -23560,7 +23566,7 @@
      "shipped": false
     },
     "it-waterfalls": {
-     "count": 175,
+     "count": 174,
      "floor": 100,
      "dropped": {
       "the English name": 11,
@@ -23568,13 +23574,13 @@
       "no label": 1661,
       "not of the theme": 2,
       "too long": 5,
-      "held": 1,
+      "held": 2,
       "a duplicate": 1
      },
      "shipped": true
     },
     "pl-waterfalls": {
-     "count": 148,
+     "count": 146,
      "floor": 100,
      "dropped": {
       "another language": 29,
@@ -23583,12 +23589,13 @@
       "not of the theme": 2,
       "no page in the language": 75,
       "another script": 1,
+      "held": 2,
       "a mark": 1
      },
      "shipped": true
     },
     "pt-waterfalls": {
-     "count": 91,
+     "count": 90,
      "floor": 100,
      "dropped": {
       "no page in the language": 77,
@@ -23597,18 +23604,19 @@
       "too long": 9,
       "not of the theme": 1,
       "a digit": 1,
+      "held": 1,
       "a duplicate": 1
      },
      "shipped": false
     },
     "ru-waterfalls": {
-     "count": 239,
+     "count": 237,
      "floor": 100,
      "dropped": {
       "no page in the language": 99,
       "not of the theme": 2,
       "no label": 1655,
-      "held": 1,
+      "held": 3,
       "another script": 1,
       "a duplicate": 1,
       "another language": 1,
@@ -23618,7 +23626,7 @@
      "shipped": true
     },
     "es-waterfalls": {
-     "count": 281,
+     "count": 279,
      "floor": 100,
      "dropped": {
       "too long": 9,
@@ -23626,11 +23634,10 @@
       "not of the theme": 3,
       "the English name": 12,
       "no page in the language": 163,
-      "held": 2,
+      "held": 6,
       "a mark": 2,
       "another script": 1,
-      "a digit": 1,
-      "left out by a reader": 2
+      "a digit": 1
      },
      "shipped": true
     },
@@ -23648,74 +23655,74 @@
    },
    "coverage": {
     "en": {
-     "labels": 1404,
-     "of": 1404,
+     "labels": 1381,
+     "of": 1381,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
-     "labels": 235,
-     "of": 1404,
+     "labels": 231,
+     "of": 1381,
      "sharedName": 0,
      "sameAsEnglish": 49
     },
     "pt": {
-     "labels": 83,
-     "of": 1404,
+     "labels": 82,
+     "of": 1381,
      "sharedName": 0,
-     "sameAsEnglish": 26
+     "sameAsEnglish": 25
     },
     "fr": {
-     "labels": 247,
-     "of": 1404,
+     "labels": 245,
+     "of": 1381,
      "sharedName": 1,
      "sameAsEnglish": 43
     },
     "de": {
-     "labels": 230,
-     "of": 1404,
+     "labels": 225,
+     "of": 1381,
      "sharedName": 0,
-     "sameAsEnglish": 85
+     "sameAsEnglish": 82
     },
     "it": {
-     "labels": 116,
-     "of": 1404,
+     "labels": 115,
+     "of": 1381,
      "sharedName": 0,
      "sameAsEnglish": 41
     },
     "nl": {
      "labels": 114,
-     "of": 1404,
+     "of": 1381,
      "sharedName": 0,
      "sameAsEnglish": 48
     },
     "pl": {
-     "labels": 117,
-     "of": 1404,
+     "labels": 115,
+     "of": 1381,
      "sharedName": 1,
      "sameAsEnglish": 39
     },
     "tr": {
      "labels": 66,
-     "of": 1404,
+     "of": 1381,
      "sharedName": 0,
      "sameAsEnglish": 7
     },
     "id": {
      "labels": 76,
-     "of": 1404,
+     "of": 1381,
      "sharedName": 0,
      "sameAsEnglish": 17
     },
     "ru": {
-     "labels": 181,
-     "of": 1404,
+     "labels": 179,
+     "of": 1381,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 130,
-     "of": 1404,
+     "labels": 128,
+     "of": 1381,
      "sharedName": 0,
      "sameAsEnglish": 0
     }
@@ -23726,31 +23733,30 @@
    "items": 5367,
    "lists": {
     "en-mountains": {
-     "count": 5000,
+     "count": 4970,
      "floor": 100,
      "dropped": {
       "a digit": 5,
-      "not of the theme": 93,
+      "not of the theme": 102,
       "a mark": 23,
-      "held": 10,
+      "held": 102,
       "a duplicate": 63,
       "too long": 11,
       "the word filter": 12,
       "no page in the language": 77,
       "another script": 1,
-      "left out by a reader": 1,
-      "past the maximum": 71
+      "left out by a reader": 1
      },
      "shipped": true
     },
     "ar-mountains": {
-     "count": 1483,
+     "count": 1464,
      "floor": 100,
      "dropped": {
       "a digit": 3,
-      "not of the theme": 40,
+      "not of the theme": 42,
       "another language": 37,
-      "held": 3,
+      "held": 20,
       "no label": 3228,
       "no page in the language": 557,
       "a duplicate": 9,
@@ -23761,33 +23767,32 @@
      "shipped": true
     },
     "nl-mountains": {
-     "count": 1838,
+     "count": 1799,
      "floor": 100,
      "dropped": {
       "a digit": 2,
-      "not of the theme": 24,
+      "not of the theme": 25,
       "the English name": 66,
       "no page in the language": 3298,
-      "held": 5,
-      "a duplicate": 21,
+      "held": 46,
+      "a duplicate": 20,
       "another language": 1,
       "too long": 4,
       "no label": 104,
       "another script": 1,
-      "a mark": 1,
-      "left out by a reader": 2
+      "a mark": 1
      },
      "shipped": true
     },
     "fr-mountains": {
-     "count": 3325,
+     "count": 3269,
      "floor": 100,
      "dropped": {
       "a digit": 4,
-      "not of the theme": 104,
-      "the English name": 48,
+      "not of the theme": 111,
+      "the English name": 47,
       "a mark": 6,
-      "held": 8,
+      "held": 58,
       "too long": 13,
       "a duplicate": 35,
       "no page in the language": 843,
@@ -23797,35 +23802,34 @@
      "shipped": true
     },
     "de-mountains": {
-     "count": 3672,
+     "count": 3608,
      "floor": 100,
      "dropped": {
       "a digit": 4,
-      "not of the theme": 82,
+      "not of the theme": 91,
       "no page in the language": 474,
       "a mark": 26,
       "the English name": 162,
-      "held": 8,
+      "held": 64,
       "no label": 876,
       "a duplicate": 47,
       "another language": 3,
       "another script": 4,
       "too long": 5,
-      "the word filter": 3,
-      "left out by a reader": 1
+      "the word filter": 3
      },
      "shipped": true
     },
     "id-mountains": {
-     "count": 791,
+     "count": 774,
      "floor": 100,
      "dropped": {
       "a digit": 2,
-      "not of the theme": 32,
+      "not of the theme": 34,
       "a mark": 4,
       "no label": 3532,
       "no page in the language": 994,
-      "held": 2,
+      "held": 17,
       "the English name": 7,
       "a duplicate": 2,
       "too long": 1
@@ -23833,32 +23837,32 @@
      "shipped": true
     },
     "it-mountains": {
-     "count": 2343,
+     "count": 2295,
      "floor": 100,
      "dropped": {
       "a digit": 2,
-      "not of the theme": 109,
+      "not of the theme": 114,
       "the English name": 61,
       "a mark": 13,
       "no page in the language": 704,
       "no label": 2103,
-      "a duplicate": 14,
-      "held": 8,
+      "a duplicate": 13,
+      "held": 52,
       "too long": 9,
       "another script": 1
      },
      "shipped": true
     },
     "pl-mountains": {
-     "count": 2362,
+     "count": 2321,
      "floor": 100,
      "dropped": {
       "a digit": 2,
-      "not of the theme": 68,
+      "not of the theme": 71,
       "a mark": 8,
       "the English name": 68,
       "no page in the language": 670,
-      "held": 5,
+      "held": 43,
       "no label": 2151,
       "another language": 5,
       "a duplicate": 18,
@@ -23867,50 +23871,48 @@
      "shipped": true
     },
     "pt-mountains": {
-     "count": 1246,
+     "count": 1222,
      "floor": 100,
      "dropped": {
       "a digit": 4,
-      "not of the theme": 60,
+      "not of the theme": 62,
       "the English name": 16,
-      "held": 4,
+      "held": 27,
       "a mark": 3,
       "no page in the language": 941,
       "no label": 3078,
       "the word filter": 3,
       "too long": 8,
-      "a duplicate": 3,
-      "left out by a reader": 1
+      "a duplicate": 3
      },
      "shipped": true
     },
     "ru-mountains": {
-     "count": 1901,
+     "count": 1832,
      "floor": 100,
      "dropped": {
-      "not of the theme": 44,
+      "not of the theme": 47,
       "another script": 9,
-      "held": 8,
+      "held": 76,
       "another language": 2,
       "no page in the language": 1004,
       "no label": 2366,
-      "a duplicate": 13,
+      "a duplicate": 12,
       "a mark": 15,
       "a digit": 3,
-      "too long": 1,
-      "left out by a reader": 1
+      "too long": 1
      },
      "shipped": true
     },
     "es-mountains": {
-     "count": 2152,
+     "count": 2107,
      "floor": 100,
      "dropped": {
       "a digit": 3,
-      "not of the theme": 108,
+      "not of the theme": 111,
       "the English name": 27,
       "no label": 1957,
-      "held": 6,
+      "held": 48,
       "a duplicate": 7,
       "no page in the language": 1091,
       "too long": 13,
@@ -23919,18 +23921,18 @@
      "shipped": true
     },
     "tr-mountains": {
-     "count": 938,
+     "count": 906,
      "floor": 100,
      "dropped": {
       "a digit": 1,
-      "not of the theme": 7,
+      "not of the theme": 8,
       "a mark": 10,
       "the English name": 10,
       "no label": 3048,
       "another language": 1,
       "no page in the language": 1343,
-      "held": 3,
-      "a duplicate": 4,
+      "held": 35,
+      "a duplicate": 3,
       "too long": 2
      },
      "shipped": true
@@ -23938,74 +23940,74 @@
    },
    "coverage": {
     "en": {
-     "labels": 5000,
-     "of": 5000,
+     "labels": 4970,
+     "of": 4970,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
-     "labels": 2092,
-     "of": 5000,
+     "labels": 2065,
+     "of": 4970,
      "sharedName": 7,
-     "sameAsEnglish": 1016
+     "sameAsEnglish": 1003
     },
     "pt": {
-     "labels": 1217,
-     "of": 5000,
+     "labels": 1195,
+     "of": 4970,
      "sharedName": 3,
-     "sameAsEnglish": 585
+     "sameAsEnglish": 578
     },
     "fr": {
-     "labels": 3233,
-     "of": 5000,
+     "labels": 3197,
+     "of": 4970,
      "sharedName": 21,
-     "sameAsEnglish": 1684
+     "sameAsEnglish": 1674
     },
     "de": {
-     "labels": 3569,
-     "of": 5000,
+     "labels": 3537,
+     "of": 4970,
      "sharedName": 2,
-     "sameAsEnglish": 2665
+     "sameAsEnglish": 2670
     },
     "it": {
-     "labels": 2286,
-     "of": 5000,
+     "labels": 2251,
+     "of": 4970,
      "sharedName": 31,
-     "sameAsEnglish": 1280
+     "sameAsEnglish": 1272
     },
     "nl": {
-     "labels": 1798,
-     "of": 5000,
+     "labels": 1759,
+     "of": 4970,
      "sharedName": 12,
-     "sameAsEnglish": 1355
+     "sameAsEnglish": 1344
     },
     "pl": {
-     "labels": 2279,
-     "of": 5000,
+     "labels": 2246,
+     "of": 4970,
      "sharedName": 13,
-     "sameAsEnglish": 1531
+     "sameAsEnglish": 1530
     },
     "tr": {
-     "labels": 920,
-     "of": 5000,
-     "sharedName": 11,
-     "sameAsEnglish": 333
+     "labels": 893,
+     "of": 4970,
+     "sharedName": 12,
+     "sameAsEnglish": 328
     },
     "id": {
-     "labels": 777,
-     "of": 5000,
+     "labels": 769,
+     "of": 4970,
      "sharedName": 3,
-     "sameAsEnglish": 337
+     "sameAsEnglish": 331
     },
     "ru": {
-     "labels": 1832,
-     "of": 5000,
+     "labels": 1773,
+     "of": 4970,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 1448,
-     "of": 5000,
+     "labels": 1444,
+     "of": 4970,
      "sharedName": 1,
      "sameAsEnglish": 0
     }
@@ -24016,24 +24018,25 @@
    "items": 3926,
    "lists": {
     "en-mountain-ranges": {
-     "count": 3176,
+     "count": 3153,
      "floor": 100,
      "dropped": {
-      "held": 10,
+      "held": 29,
       "a mark": 13,
       "a duplicate": 57,
       "too long": 15,
       "not of the theme": 25,
       "no page in the language": 628,
-      "the word filter": 2
+      "the word filter": 2,
+      "left out by a reader": 4
      },
      "shipped": true
     },
     "ar-mountain-ranges": {
-     "count": 552,
+     "count": 548,
      "floor": 100,
      "dropped": {
-      "held": 3,
+      "held": 7,
       "too long": 1,
       "another language": 6,
       "no label": 3194,
@@ -24045,10 +24048,10 @@
      "shipped": true
     },
     "nl-mountain-ranges": {
-     "count": 784,
+     "count": 777,
      "floor": 100,
      "dropped": {
-      "held": 6,
+      "held": 13,
       "the English name": 169,
       "a duplicate": 3,
       "no page in the language": 1371,
@@ -24060,10 +24063,10 @@
      "shipped": true
     },
     "fr-mountain-ranges": {
-     "count": 1471,
+     "count": 1460,
      "floor": 100,
      "dropped": {
-      "held": 7,
+      "held": 18,
       "a duplicate": 25,
       "the English name": 115,
       "too long": 23,
@@ -24075,10 +24078,10 @@
      "shipped": true
     },
     "de-mountain-ranges": {
-     "count": 1723,
+     "count": 1714,
      "floor": 100,
      "dropped": {
-      "held": 9,
+      "held": 18,
       "the English name": 604,
       "a duplicate": 10,
       "no page in the language": 237,
@@ -24090,25 +24093,24 @@
      "shipped": true
     },
     "id-mountain-ranges": {
-     "count": 316,
+     "count": 314,
      "floor": 100,
      "dropped": {
-      "held": 3,
+      "held": 6,
       "no label": 3463,
       "the English name": 6,
       "no page in the language": 128,
       "not of the theme": 6,
       "a mark": 1,
-      "too long": 2,
-      "left out by a reader": 1
+      "too long": 2
      },
      "shipped": true
     },
     "it-mountain-ranges": {
-     "count": 1345,
+     "count": 1337,
      "floor": 100,
      "dropped": {
-      "held": 9,
+      "held": 17,
       "a duplicate": 10,
       "the English name": 89,
       "no page in the language": 159,
@@ -24119,10 +24121,10 @@
      "shipped": true
     },
     "pl-mountain-ranges": {
-     "count": 1279,
+     "count": 1274,
      "floor": 100,
      "dropped": {
-      "held": 6,
+      "held": 11,
       "a duplicate": 13,
       "the English name": 90,
       "no label": 2366,
@@ -24136,25 +24138,24 @@
      "shipped": true
     },
     "pt-mountain-ranges": {
-     "count": 635,
+     "count": 630,
      "floor": 100,
      "dropped": {
-      "held": 5,
+      "held": 11,
       "a duplicate": 8,
       "the English name": 12,
       "no label": 3115,
       "no page in the language": 115,
       "too long": 26,
-      "not of the theme": 9,
-      "left out by a reader": 1
+      "not of the theme": 9
      },
      "shipped": true
     },
     "ru-mountain-ranges": {
-     "count": 1358,
+     "count": 1352,
      "floor": 100,
      "dropped": {
-      "held": 7,
+      "held": 13,
       "a duplicate": 16,
       "not of the theme": 12,
       "no label": 2294,
@@ -24167,25 +24168,26 @@
      "shipped": true
     },
     "es-mountain-ranges": {
-     "count": 1408,
+     "count": 1393,
      "floor": 100,
      "dropped": {
-      "held": 6,
+      "held": 20,
       "a duplicate": 32,
       "no page in the language": 177,
       "too long": 44,
       "no label": 2227,
       "the English name": 12,
       "not of the theme": 19,
-      "a mark": 1
+      "a mark": 1,
+      "left out by a reader": 1
      },
      "shipped": true
     },
     "tr-mountain-ranges": {
-     "count": 606,
+     "count": 604,
      "floor": 100,
      "dropped": {
-      "held": 6,
+      "held": 8,
       "no page in the language": 169,
       "no label": 3133,
       "the English name": 2,
@@ -24199,74 +24201,74 @@
    },
    "coverage": {
     "en": {
-     "labels": 3176,
-     "of": 3176,
+     "labels": 3153,
+     "of": 3153,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
-     "labels": 1304,
-     "of": 3176,
+     "labels": 1290,
+     "of": 3153,
      "sharedName": 0,
-     "sameAsEnglish": 247
+     "sameAsEnglish": 246
     },
     "pt": {
-     "labels": 595,
-     "of": 3176,
+     "labels": 590,
+     "of": 3153,
      "sharedName": 0,
-     "sameAsEnglish": 92
+     "sameAsEnglish": 89
     },
     "fr": {
-     "labels": 1343,
-     "of": 3176,
+     "labels": 1331,
+     "of": 3153,
      "sharedName": 1,
-     "sameAsEnglish": 259
+     "sameAsEnglish": 257
     },
     "de": {
-     "labels": 1493,
-     "of": 3176,
+     "labels": 1485,
+     "of": 3153,
      "sharedName": 0,
-     "sameAsEnglish": 426
+     "sameAsEnglish": 424
     },
     "it": {
-     "labels": 1205,
-     "of": 3176,
+     "labels": 1196,
+     "of": 3153,
      "sharedName": 1,
-     "sameAsEnglish": 199
+     "sameAsEnglish": 197
     },
     "nl": {
-     "labels": 721,
-     "of": 3176,
+     "labels": 714,
+     "of": 3153,
      "sharedName": 1,
-     "sameAsEnglish": 210
+     "sameAsEnglish": 208
     },
     "pl": {
-     "labels": 1074,
-     "of": 3176,
+     "labels": 1068,
+     "of": 3153,
      "sharedName": 0,
-     "sameAsEnglish": 185
+     "sameAsEnglish": 184
     },
     "tr": {
-     "labels": 580,
-     "of": 3176,
+     "labels": 578,
+     "of": 3153,
      "sharedName": 0,
      "sameAsEnglish": 52
     },
     "id": {
-     "labels": 311,
-     "of": 3176,
+     "labels": 308,
+     "of": 3153,
      "sharedName": 0,
-     "sameAsEnglish": 51
+     "sameAsEnglish": 50
     },
     "ru": {
-     "labels": 1057,
-     "of": 3176,
+     "labels": 1051,
+     "of": 3153,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 541,
-     "of": 3176,
+     "labels": 537,
+     "of": 3153,
      "sharedName": 0,
      "sameAsEnglish": 0
     }
@@ -24277,23 +24279,24 @@
    "items": 1356,
    "lists": {
     "en-volcanoes": {
-     "count": 1087,
+     "count": 1083,
      "floor": 100,
      "dropped": {
       "a mark": 11,
       "not of the theme": 38,
       "too long": 3,
       "the word filter": 3,
-      "held": 6,
+      "held": 9,
       "another script": 5,
       "no page in the language": 197,
       "a duplicate": 4,
-      "a digit": 1
+      "a digit": 1,
+      "left out by a reader": 1
      },
      "shipped": true
     },
     "ar-volcanoes": {
-     "count": 374,
+     "count": 373,
      "floor": 100,
      "dropped": {
       "another language": 6,
@@ -24302,12 +24305,13 @@
       "not of the theme": 9,
       "another script": 1,
       "a mark": 1,
+      "held": 1,
       "a duplicate": 1
      },
      "shipped": true
     },
     "nl-volcanoes": {
-     "count": 620,
+     "count": 618,
      "floor": 100,
      "dropped": {
       "a duplicate": 2,
@@ -24319,12 +24323,12 @@
       "too long": 1,
       "no label": 164,
       "another script": 2,
-      "held": 3
+      "held": 5
      },
      "shipped": true
     },
     "fr-volcanoes": {
-     "count": 797,
+     "count": 796,
      "floor": 100,
      "dropped": {
       "a duplicate": 8,
@@ -24333,14 +24337,14 @@
       "no page in the language": 137,
       "the English name": 9,
       "no label": 353,
-      "held": 9,
+      "held": 10,
       "a digit": 1,
       "too long": 3
      },
      "shipped": true
     },
     "de-volcanoes": {
-     "count": 693,
+     "count": 692,
      "floor": 100,
      "dropped": {
       "a mark": 4,
@@ -24351,7 +24355,7 @@
       "no page in the language": 131,
       "too long": 1,
       "another script": 3,
-      "held": 3,
+      "held": 4,
       "another language": 1
      },
      "shipped": true
@@ -24419,7 +24423,7 @@
      "shipped": true
     },
     "ru-volcanoes": {
-     "count": 652,
+     "count": 650,
      "floor": 100,
      "dropped": {
       "not of the theme": 21,
@@ -24427,14 +24431,14 @@
       "a duplicate": 4,
       "no label": 601,
       "a mark": 6,
-      "held": 6,
+      "held": 8,
       "another language": 1,
       "another script": 3
      },
      "shipped": true
     },
     "es-volcanoes": {
-     "count": 646,
+     "count": 644,
      "floor": 100,
      "dropped": {
       "the English name": 4,
@@ -24444,13 +24448,13 @@
       "another script": 3,
       "no label": 567,
       "too long": 3,
-      "held": 5,
+      "held": 7,
       "a mark": 1
      },
      "shipped": true
     },
     "tr-volcanoes": {
-     "count": 345,
+     "count": 344,
      "floor": 100,
      "dropped": {
       "a mark": 3,
@@ -24460,81 +24464,82 @@
       "the English name": 2,
       "not of the theme": 2,
       "too long": 1,
-      "another script": 1
+      "another script": 1,
+      "held": 1
      },
      "shipped": true
     }
    },
    "coverage": {
     "en": {
-     "labels": 1087,
-     "of": 1087,
+     "labels": 1083,
+     "of": 1083,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
-     "labels": 606,
-     "of": 1087,
+     "labels": 604,
+     "of": 1083,
      "sharedName": 0,
      "sameAsEnglish": 208
     },
     "pt": {
      "labels": 333,
-     "of": 1087,
+     "of": 1083,
      "sharedName": 0,
      "sameAsEnglish": 137
     },
     "fr": {
-     "labels": 725,
-     "of": 1087,
+     "labels": 723,
+     "of": 1083,
      "sharedName": 0,
      "sameAsEnglish": 304
     },
     "de": {
-     "labels": 640,
-     "of": 1087,
+     "labels": 639,
+     "of": 1083,
      "sharedName": 1,
      "sameAsEnglish": 358
     },
     "it": {
      "labels": 441,
-     "of": 1087,
+     "of": 1083,
      "sharedName": 0,
      "sameAsEnglish": 171
     },
     "nl": {
-     "labels": 571,
-     "of": 1087,
+     "labels": 568,
+     "of": 1083,
      "sharedName": 0,
      "sameAsEnglish": 353
     },
     "pl": {
-     "labels": 378,
-     "of": 1087,
+     "labels": 377,
+     "of": 1083,
      "sharedName": 0,
      "sameAsEnglish": 184
     },
     "tr": {
-     "labels": 342,
-     "of": 1087,
+     "labels": 341,
+     "of": 1083,
      "sharedName": 3,
      "sameAsEnglish": 112
     },
     "id": {
      "labels": 339,
-     "of": 1087,
+     "of": 1083,
      "sharedName": 0,
      "sameAsEnglish": 113
     },
     "ru": {
-     "labels": 589,
-     "of": 1087,
+     "labels": 587,
+     "of": 1083,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 360,
-     "of": 1087,
+     "labels": 359,
+     "of": 1083,
      "sharedName": 0,
      "sameAsEnglish": 0
     }
@@ -24545,11 +24550,11 @@
    "items": 4394,
    "lists": {
     "en-islands": {
-     "count": 4142,
+     "count": 4105,
      "floor": 100,
      "dropped": {
       "too long": 9,
-      "held": 5,
+      "held": 38,
       "another script": 14,
       "a mark": 41,
       "a duplicate": 102,
@@ -24557,15 +24562,15 @@
       "the word filter": 3,
       "not of the theme": 7,
       "a digit": 3,
-      "left out by a reader": 1
+      "left out by a reader": 5
      },
      "shipped": true
     },
     "ar-islands": {
-     "count": 1572,
+     "count": 1563,
      "floor": 100,
      "dropped": {
-      "held": 5,
+      "held": 14,
       "a mark": 22,
       "another language": 26,
       "no page in the language": 370,
@@ -24578,11 +24583,11 @@
      "shipped": true
     },
     "nl-islands": {
-     "count": 2224,
+     "count": 2210,
      "floor": 100,
      "dropped": {
       "too long": 11,
-      "held": 5,
+      "held": 19,
       "the English name": 251,
       "a duplicate": 28,
       "no page in the language": 1441,
@@ -24595,10 +24600,10 @@
      "shipped": true
     },
     "fr-islands": {
-     "count": 3548,
+     "count": 3522,
      "floor": 100,
      "dropped": {
-      "held": 4,
+      "held": 30,
       "too long": 26,
       "the English name": 127,
       "a mark": 11,
@@ -24612,11 +24617,11 @@
      "shipped": true
     },
     "de-islands": {
-     "count": 3053,
+     "count": 3031,
      "floor": 100,
      "dropped": {
       "a mark": 26,
-      "held": 5,
+      "held": 27,
       "the English name": 544,
       "another script": 23,
       "a duplicate": 40,
@@ -24630,10 +24635,10 @@
      "shipped": true
     },
     "id-islands": {
-     "count": 1308,
+     "count": 1295,
      "floor": 100,
      "dropped": {
-      "held": 5,
+      "held": 18,
       "the English name": 15,
       "no label": 2733,
       "no page in the language": 282,
@@ -24648,10 +24653,10 @@
      "shipped": true
     },
     "it-islands": {
-     "count": 2746,
+     "count": 2726,
      "floor": 100,
      "dropped": {
-      "held": 5,
+      "held": 25,
       "the English name": 134,
       "no label": 1203,
       "too long": 15,
@@ -24666,11 +24671,11 @@
      "shipped": true
     },
     "pl-islands": {
-     "count": 2134,
+     "count": 2116,
      "floor": 100,
      "dropped": {
       "too long": 5,
-      "held": 5,
+      "held": 23,
       "the English name": 177,
       "no page in the language": 243,
       "another script": 5,
@@ -24684,10 +24689,10 @@
      "shipped": true
     },
     "pt-islands": {
-     "count": 2001,
+     "count": 1983,
      "floor": 100,
      "dropped": {
-      "held": 4,
+      "held": 22,
       "the English name": 31,
       "no page in the language": 300,
       "too long": 15,
@@ -24702,11 +24707,11 @@
      "shipped": true
     },
     "ru-islands": {
-     "count": 2905,
+     "count": 2884,
      "floor": 100,
      "dropped": {
       "a mark": 30,
-      "held": 4,
+      "held": 25,
       "too long": 1,
       "a duplicate": 73,
       "another script": 7,
@@ -24718,29 +24723,30 @@
      "shipped": true
     },
     "es-islands": {
-     "count": 3306,
+     "count": 3285,
      "floor": 100,
      "dropped": {
       "too long": 28,
-      "held": 4,
+      "held": 24,
       "the English name": 30,
       "another script": 3,
       "no page in the language": 168,
       "a mark": 14,
-      "a duplicate": 60,
+      "a duplicate": 59,
       "not of the theme": 7,
       "no label": 763,
       "another language": 8,
       "a digit": 2,
-      "the word filter": 1
+      "the word filter": 1,
+      "left out by a reader": 2
      },
      "shipped": true
     },
     "tr-islands": {
-     "count": 1512,
+     "count": 1497,
      "floor": 100,
      "dropped": {
-      "held": 5,
+      "held": 21,
       "a mark": 51,
       "the English name": 9,
       "no label": 1984,
@@ -24749,82 +24755,81 @@
       "too long": 3,
       "not of the theme": 1,
       "a duplicate": 5,
-      "the word filter": 1,
-      "left out by a reader": 1
+      "the word filter": 1
      },
      "shipped": true
     }
    },
    "coverage": {
     "en": {
-     "labels": 4142,
-     "of": 4142,
+     "labels": 4105,
+     "of": 4105,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
-     "labels": 3227,
-     "of": 4142,
+     "labels": 3207,
+     "of": 4105,
      "sharedName": 3,
-     "sameAsEnglish": 1260
+     "sameAsEnglish": 1253
     },
     "pt": {
-     "labels": 1961,
-     "of": 4142,
+     "labels": 1943,
+     "of": 4105,
      "sharedName": 4,
-     "sameAsEnglish": 778
+     "sameAsEnglish": 772
     },
     "fr": {
-     "labels": 3455,
-     "of": 4142,
+     "labels": 3428,
+     "of": 4105,
      "sharedName": 2,
-     "sameAsEnglish": 1477
+     "sameAsEnglish": 1467
     },
     "de": {
-     "labels": 2992,
-     "of": 4142,
+     "labels": 2970,
+     "of": 4105,
      "sharedName": 1,
-     "sameAsEnglish": 1564
+     "sameAsEnglish": 1554
     },
     "it": {
-     "labels": 2665,
-     "of": 4142,
+     "labels": 2643,
+     "of": 4105,
      "sharedName": 4,
-     "sameAsEnglish": 1021
+     "sameAsEnglish": 1012
     },
     "nl": {
-     "labels": 2182,
-     "of": 4142,
+     "labels": 2168,
+     "of": 4105,
      "sharedName": 4,
-     "sameAsEnglish": 1192
+     "sameAsEnglish": 1187
     },
     "pl": {
-     "labels": 2104,
-     "of": 4142,
-     "sharedName": 5,
-     "sameAsEnglish": 991
+     "labels": 2087,
+     "of": 4105,
+     "sharedName": 4,
+     "sameAsEnglish": 985
     },
     "tr": {
-     "labels": 1482,
-     "of": 4142,
+     "labels": 1466,
+     "of": 4105,
      "sharedName": 12,
-     "sameAsEnglish": 444
+     "sameAsEnglish": 438
     },
     "id": {
-     "labels": 1286,
-     "of": 4142,
+     "labels": 1274,
+     "of": 4105,
      "sharedName": 10,
-     "sameAsEnglish": 475
+     "sameAsEnglish": 470
     },
     "ru": {
-     "labels": 2851,
-     "of": 4142,
+     "labels": 2829,
+     "of": 4105,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 1528,
-     "of": 4142,
+     "labels": 1520,
+     "of": 4105,
      "sharedName": 0,
      "sameAsEnglish": 0
     }
@@ -24835,18 +24840,19 @@
    "items": 3267,
    "lists": {
     "en-peninsulas": {
-     "count": 2749,
+     "count": 2725,
      "floor": 100,
      "dropped": {
       "too long": 6,
-      "held": 4,
+      "held": 27,
       "a mark": 29,
       "a duplicate": 50,
       "no page in the language": 418,
       "not of the theme": 6,
       "a hurtful word": 2,
       "the word filter": 2,
-      "another script": 1
+      "another script": 1,
+      "left out by a reader": 1
      },
      "shipped": true
     },
@@ -24864,13 +24870,13 @@
      "shipped": true
     },
     "nl-peninsulas": {
-     "count": 399,
+     "count": 396,
      "floor": 100,
      "dropped": {
       "the English name": 72,
       "too long": 2,
       "no page in the language": 1203,
-      "held": 3,
+      "held": 6,
       "no label": 1574,
       "another language": 1,
       "a duplicate": 2,
@@ -24880,12 +24886,12 @@
      "shipped": true
     },
     "fr-peninsulas": {
-     "count": 879,
+     "count": 872,
      "floor": 100,
      "dropped": {
       "too long": 5,
       "not of the theme": 13,
-      "held": 2,
+      "held": 9,
       "the English name": 63,
       "no label": 2078,
       "no page in the language": 215,
@@ -24896,12 +24902,12 @@
      "shipped": true
     },
     "de-peninsulas": {
-     "count": 1180,
+     "count": 1170,
      "floor": 100,
      "dropped": {
       "the English name": 1034,
       "too long": 5,
-      "held": 4,
+      "held": 14,
       "no page in the language": 173,
       "no label": 834,
       "a mark": 22,
@@ -24925,13 +24931,13 @@
      "shipped": true
     },
     "it-peninsulas": {
-     "count": 594,
+     "count": 592,
      "floor": 100,
      "dropped": {
       "the English name": 62,
       "too long": 4,
       "no label": 2460,
-      "held": 1,
+      "held": 3,
       "no page in the language": 126,
       "not of the theme": 12,
       "a mark": 7,
@@ -24940,12 +24946,12 @@
      "shipped": true
     },
     "pl-peninsulas": {
-     "count": 431,
+     "count": 428,
      "floor": 100,
      "dropped": {
       "the English name": 83,
       "too long": 3,
-      "held": 3,
+      "held": 6,
       "a mark": 23,
       "not of the theme": 1,
       "no label": 2614,
@@ -24955,12 +24961,12 @@
      "shipped": true
     },
     "pt-peninsulas": {
-     "count": 493,
+     "count": 491,
      "floor": 100,
      "dropped": {
       "the word filter": 1,
       "too long": 5,
-      "held": 2,
+      "held": 4,
       "the English name": 22,
       "no page in the language": 82,
       "no label": 2645,
@@ -24971,11 +24977,11 @@
      "shipped": true
     },
     "ru-peninsulas": {
-     "count": 561,
+     "count": 558,
      "floor": 100,
      "dropped": {
       "not of the theme": 3,
-      "held": 1,
+      "held": 4,
       "a mark": 75,
       "no page in the language": 119,
       "another script": 4,
@@ -24987,29 +24993,29 @@
      "shipped": true
     },
     "es-peninsulas": {
-     "count": 749,
+     "count": 747,
      "floor": 100,
      "dropped": {
       "too long": 7,
       "not of the theme": 18,
-      "held": 2,
+      "held": 3,
       "no label": 2194,
       "the English name": 20,
       "a mark": 20,
       "a duplicate": 8,
       "no page in the language": 248,
-      "left out by a reader": 1
+      "left out by a reader": 2
      },
      "shipped": true
     },
     "tr-peninsulas": {
-     "count": 265,
+     "count": 263,
      "floor": 100,
      "dropped": {
       "the English name": 10,
       "no label": 2863,
       "no page in the language": 117,
-      "held": 1,
+      "held": 3,
       "a mark": 4,
       "too long": 2,
       "a duplicate": 1,
@@ -25020,74 +25026,74 @@
    },
    "coverage": {
     "en": {
-     "labels": 2749,
-     "of": 2749,
+     "labels": 2725,
+     "of": 2725,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
-     "labels": 661,
-     "of": 2749,
+     "labels": 660,
+     "of": 2725,
      "sharedName": 0,
-     "sameAsEnglish": 101
+     "sameAsEnglish": 100
     },
     "pt": {
-     "labels": 458,
-     "of": 2749,
+     "labels": 456,
+     "of": 2725,
      "sharedName": 0,
-     "sameAsEnglish": 79
+     "sameAsEnglish": 78
     },
     "fr": {
-     "labels": 741,
-     "of": 2749,
+     "labels": 734,
+     "of": 2725,
      "sharedName": 0,
-     "sameAsEnglish": 144
+     "sameAsEnglish": 140
     },
     "de": {
-     "labels": 1063,
-     "of": 2749,
+     "labels": 1053,
+     "of": 2725,
      "sharedName": 0,
-     "sameAsEnglish": 217
+     "sameAsEnglish": 213
     },
     "it": {
-     "labels": 522,
-     "of": 2749,
+     "labels": 520,
+     "of": 2725,
      "sharedName": 0,
-     "sameAsEnglish": 84
+     "sameAsEnglish": 82
     },
     "nl": {
-     "labels": 351,
-     "of": 2749,
+     "labels": 348,
+     "of": 2725,
      "sharedName": 0,
-     "sameAsEnglish": 135
+     "sameAsEnglish": 134
     },
     "pl": {
-     "labels": 380,
-     "of": 2749,
+     "labels": 377,
+     "of": 2725,
      "sharedName": 0,
-     "sameAsEnglish": 93
+     "sameAsEnglish": 91
     },
     "tr": {
-     "labels": 257,
-     "of": 2749,
+     "labels": 255,
+     "of": 2725,
      "sharedName": 0,
      "sameAsEnglish": 34
     },
     "id": {
      "labels": 146,
-     "of": 2749,
+     "of": 2725,
      "sharedName": 0,
      "sameAsEnglish": 24
     },
     "ru": {
-     "labels": 446,
-     "of": 2749,
+     "labels": 443,
+     "of": 2725,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
      "labels": 204,
-     "of": 2749,
+     "of": 2725,
      "sharedName": 0,
      "sameAsEnglish": 0
     }
