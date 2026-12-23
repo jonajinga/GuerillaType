@@ -309,20 +309,20 @@ export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, 
   let one = 0;
   const send = (id, at, x, y, o = {}) => { one++; out.push(...throwShell(id, { t: Math.max(0, at), x: x * w, y: y * h, w, h, u, rand, foot, at: put, ...o }).map((e) => ({ ...e, group: one }))); };
   /* A wide stage wants more shells across it than a phone does. */
-  const wide = Math.max(1, Math.min(2.1, w / u)), GOLDS = [[C.AMBER, C.GOLD, C.WHITE], [C.GOLD, C.WHITE, C.WHITE], [C.SILVER, C.WHITE, C.BLUE]];
+  const wide = Math.max(1, Math.min(2.1, w / u)), thin = wide < 1.3, GOLDS = [[C.AMBER, C.GOLD, C.WHITE], [C.GOLD, C.WHITE, C.WHITE], [C.SILVER, C.WHITE, C.BLUE]];
   let at = t;
   for (const [i, x] of [0.08, 0.92, 0.24, 0.76].entries()) send("mine", at + i * 0.16, x, 1, { colors: SETS[(i * 5) % SETS.length] });
   send((OWN[place] || OWN.square).find((i) => LOW.has(i)), at + 0.3, 0.5, 1);
   send("silver-willow", at + 0.2, 0.3, 0.3, { size: 1.15, lift: 0.7 }); send("willow", at + 0.55, 0.7, 0.28, { size: 1.15, lift: 0.7 });
-  at += 2;
-  const kept = typed.filter((v) => SHELL[v.id] && !LOW.has(v.id) && SHELL[v.id].group !== "stars" && SHELL[v.id].group !== "ground"), again = (kept.length ? kept : [{ id: "peony", colors: SETS[0] }]).slice(-14);
-  while (again.length < 12) again.push(again[again.length % Math.max(1, kept.length)]);
+  at += thin ? 1.7 : 2;
+  const kept = typed.filter((v) => SHELL[v.id] && !LOW.has(v.id) && SHELL[v.id].group !== "stars" && SHELL[v.id].group !== "ground"), again = (kept.length ? kept : [{ id: "peony", colors: SETS[0] }]).slice(thin ? -10 : -14);
+  while (again.length < (thin ? 10 : 12)) again.push(again[again.length % Math.max(1, kept.length)]);
   for (const [i, v] of again.entries()) {
     const side = i % 2 ? 1 : -1, x = 0.5 + side * (0.08 + 0.34 * ((i * 0.618) % 1));
     send(v.id, at, x, 0.2 + 0.2 * rand(), { colors: v.colors, size: 0.95 + 0.2 * rand(), letter: v.letter || "g", lift: 0.6 });
     for (let j = 0; j < Math.round(wide); j++) send(["peony", "hoop", "eye", "spider"][(i + j) % 4], at + 0.1 + 0.2 * j, 0.5 - side * (0.1 + 0.36 * rand()), 0.36 + 0.12 * rand(), { size: 0.42, lift: 0.5, colors: SETS[(i * 3 + j * 7) % SETS.length] });
     if (i % 3 === 2) send(i % 2 ? "willow" : "brocade", at + 0.05, 0.5 - side * 0.24, 0.26, { size: 1.15, lift: 0.7, colors: GOLDS[i % 3] });
-    at += Math.max(0.4, 0.5 - i * 0.024);
+    at += thin ? 0.52 : Math.max(0.4, 0.5 - i * 0.024);
   }
   at += 1.3;
   if (word) {
@@ -338,7 +338,7 @@ export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, 
   send("wall", at + 0.9, 0.5, 1);
   /* On a narrow stage everything stands over everything else, so there it
      takes longer and there is less at once. */
-  const thin = wide < 1.3, many = thin ? 5 : Math.round(7 * wide);
+  const many = thin ? 5 : Math.round(7 * wide);
   for (let i = 0; i < many; i++) send(["chrysanthemum", "eye", "harlequin", "peony", "turncoat", "crossette"][i % 6], at + (thin ? 1.4 : 1.0) + i * (3.4 / many), 0.06 + 0.88 * ((i * 0.618 + 0.13) % 1), 0.12 + 0.28 * ((i * 0.377) % 1), { size: thin ? 0.75 : 0.95, lift: 0.55, colors: SETS[(i * 5 + 1) % SETS.length] });
   for (let i = 0; i < row - 1; i++) send(i % 2 ? "brocade" : "willow", at + 2.6 + i * (thin ? 0.8 : 0.34), spread(i + 0.5), 0.2, { size: 1.4, lift: 0.75, colors: GOLDS[(i + 1) % 3] });
   send("blossoms", at + 2.6, 0.26, 0.3, { size: 1.2 }); send("blossoms", at + 2.9, 0.74, 0.3, { size: 1.2 });
