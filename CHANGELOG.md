@@ -23,6 +23,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - So that noise cannot hide a slow drift, a line at the end counts the cases that needed it and names them. More than five fail the gate, whatever the middles say. What is not a time must be right in every run.
 - scripts/lib/second-look.mjs holds the rule, and the gate tries it on made-up readings first.
 - No What's new entry: a visitor sees nothing new.
+## Release TBA (chosen): what a round earned, in one list (2026-12-23)
+
+- The owner said yes to ideas A, B, and C of plans/small-details.md on December 23, 2026.
+- A, game.css: the end card's achievements are one list with a line between its rows, and no longer a box each.
+- B, inbox-page.js: Accept is the main button of a friend request. The Requests on Friends keep two equal buttons, the owner's own choice of November 23, 2026.
+- C, support.njk and support-thanks.njk: no contents list on a page with one heading, whose id is now written in the page, and the way back to typing is a button. What's new does not mention it, since those pages are built only while their switch is on.
+- Gate: small-details has one more part, chosen.
 
 ## A word is learned after its key, not inside it (2026-12-23)
 
