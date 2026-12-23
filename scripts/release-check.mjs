@@ -256,7 +256,8 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", 
    rest, up under the pointer or the focus, down from the press, with
    nothing moved round them;
    start-key holds the button that starts typing as the one key always up,
-   and the results card's other actions as keys when touched;
+   and the results card's other actions, choices side by side, the mode
+   bar's, and a run's tools as keys when touched;
    quiet-header holds the quieter test header at 320, 390 and 1440 px:
    the phone's full label, Restart only once typing begins, no More,
    the header and the bar fading on a computer with the run's own line

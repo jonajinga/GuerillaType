@@ -339,7 +339,12 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     const n = wordsIn(text);
     if (!n) return;
     const px = sizeOf(el);
-    if (px < minText - 0.05) tinyList.push({ name: nameOf(el), px: Math.round(px * 10) / 10, text: clip(text) });
+    /* A key's name on the drawn keyboard fits its cap, however small the
+       drawing (the owner, December 23, 2026). The keyboard's own gate,
+       check-onscreen-keyboard, holds it inside the cap and at 6 px or more;
+       under that it counts here too. */
+    const least = el.closest(".live-kb__lbl") ? 6 : minText;
+    if (px < least - 0.05) tinyList.push({ name: nameOf(el), px: Math.round(px * 10) / 10, text: clip(text) });
     if (isContent) { contentWords += n; return; }
     words += n;
     const where = regionOf(el);

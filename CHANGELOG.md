@@ -13,6 +13,33 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `typing-perf` has the heaviest build there is ("whole").
 - New gate: `keyboard-one-for-one`. It draws the same builds on both pages, for each form, at 390 and 1440 px, in both themes, and compares them part by part.
 
+## Release 827: choices side by side are keys when touched (2026-12-23)
+
+- The second release of plans/keys.md. Every segmented choice (Stats, Settings, the games, the Shop, the lists), the mode bar with the sheet it becomes on a phone, and a run's tools come up as keys under the pointer or the focus and go flat with the press. The chosen one is a key held down.
+- One rule in `segmented.css` draws them all. Its front edge is inside the cap, since the well cuts what leaves it, so nothing moves and nothing is cut. `wireKeys` in `nav.js` answers the press.
+
+## Release 826: Keep the Fire in a clearing seen from above, with your own gorilla (2026-12-23)
+
+- Steps 1 and 2 of plans/keep-the-fire.md, section 33. The stage is new and the rules are not: `games/fire-rules.js` is untouched, so Short night, Long night and One at a time keep their waves, their five kinds, their cards and their bests.
+- `games/fire-stage.js` takes the place of `games/fire-scene.js` on the same contract with `games/fire.js`. The clearing is painted once for each size and kept on a canvas under the moving one; a frame draws only the flames, the keeper, the creatures and sparks. The edge of the light and the dawn are sheets the browser lays.
+- `games/fire-figures.js`: the moth, the beetle, the boar, the gnats and the Elder, each from the side, the front and behind, lit from the fire's side. Four more kinds are drawn there for the releases that follow and are not in any night yet.
+- `games/scenery/light.js` and `kit.js` come from the Fireworks game's branch as they are; `scenery/woods.js` is new beside them.
+- `lib/og/figure.js`: a person's figure in what they wear, from a side, the front and behind. The keeper is the player's own picture through it. It has no gate of its own yet; that is owed before another page uses it.
+- The owner set the limit of five stage colors aside for this ground (docs/rules.md, December 23, 2026). The gate's sentence on reduced motion changes with it: the keeper stands still by the fire and no longer vanishes. A new check holds the kept picture's painting under a quarter of a second.
+
+## Release 825: the reports on a phone, as tiles (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS6, below 1024 px only; the sidebar is as it was. Each report is a tile with a drawing or its one figure: a line of each day's speed, the runs on each day of the week, a column for each kind, the slowest keys, the share of the commonest error, and the best speeds. The old line stays for a screen reader. The page is taller on a phone by the owner's word (`plans/quiet.md`).
+
+## Release 824: Ranks and Missions, drawn (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS7. The list of ranks has a rail, solid through the ranks you have and dashed past them, and your row a bar toward the next. A mission's count of seven or fewer is marks (`marksHtml`); a larger one keeps its figures and its slim bar.
+- Two faults the sweep met: "Quote" broke inside the word on a shared collection at 390 px, and Games and By work, in Stats, opened to a bare title when they held nothing.
+
+## Release 823: kinds and lengths, drawn (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS5. By kind of typing is a bar for each kind from zero on one scale, the fastest first, with a tick at the average of the runs shown (`kindsReport` gives it). Speed by length is six upright bars (`columnsHtml`) in place of a curve and six rows, and "None yet", five times on many people's page, is a dashed outline; one button starts the shortest length not yet reached.
+
 ## Release 822: more music on the stations (2026-12-23)
 
 - 104 pieces, 8.9 hours, join from the data host: a new station, Long and still, at once, and Lo-fi from 11 pieces to 85 on December 27, by a new entry in its lists. The 17 music box pieces are on the host and on no station yet. `scripts/music-sync.mjs` makes and uploads them; `engine/bg-hosted.js` is the site's list, written from `scripts/music-sources.json`. No person has listened to them: they passed a measure for voices and one for sudden loudness.

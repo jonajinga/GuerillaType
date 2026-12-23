@@ -3,7 +3,7 @@
 
    This file joins three parts and holds no rule of its own:
      games/fire-rules.js  the night: waves, creatures, logs, cards, score
-     games/fire-scene.js  the canvas: the wood, the light, the fire, the
+     games/fire-stage.js  the clearing: the kept picture, the fire, the
                           keeper and the creatures
      games/fire-lines.js  the Elder's phrases
 
@@ -16,7 +16,12 @@
    its cards, and the screen reader is told each word as it comes. */
 
 import { night, CARDS, MOST_LOGS, LOGS } from "./fire-rules.js";
-import { createWood } from "./fire-scene.js";
+import { createWood } from "./fire-stage.js";
+import { figureSvgWith } from "../og/figure.js";
+import { parsePicture } from "../og/picture.js";
+import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
+import { shownPicture } from "../social/my-picture.js";
+import { ownWorn } from "../social/worn.js";
 import { ELDERS } from "./fire-lines.js";
 import sounds from "./fire-sounds.js";
 import { loadWords, makePicker, typesLetter } from "./words.js";
@@ -52,7 +57,13 @@ export default {
       <div class="gx-fire__rest" data-fire="rest" hidden></div>`;
     const el = (k) => stage.querySelector(`[data-fire="${k}"]`);
     const ui = { plates: stage.querySelector(".gx-fire__plates"), title: el("title"), flare: el("flare"), rest: el("rest") };
-    const wood = createWood(stage.querySelector("canvas"), { reduced: api.reduced });
+    /* The keeper is the player's own gorilla in what it wears (og/figure.js).
+       A picture that is not a mark keeps the plain gorilla. Only the worn
+       items' drawings load; if one will not, it is left off. */
+    const mine = parsePicture(shownPicture()) || {}, mark = mine.kind === "mark" ? mine : {}, worn = mark.kind ? ownWorn() : [];
+    try { await loadDepotItems(worn); } catch { /* the plain gorilla will do */ }
+    const keeperOf = (o) => { try { return figureSvgWith(outfitSvgLoaded, { who: mark.who, band: mark.band, worn, ink: "#0b0f0e", paper: "#f1ead8", seed: "fire", ...o }); } catch { return null; } };
+    const wood = createWood(stage.querySelector("canvas"), { reduced: api.reduced, keeperOf });
     let titleLeft = 0, crackle = 3, hurt = 0, choosing = "";
     const title = (text, ms = 2200) => { ui.title.textContent = text; ui.title.classList.add("is-on"); titleLeft = ms; };
 
@@ -255,7 +266,7 @@ export default {
       },
       snapshot() {
         return {
-          phase: s.phase, wave: s.wave, waves: s.waves, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
+          baked: wood.baked, phase: s.phase, wave: s.wave, waves: s.waves, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
           target: s.target ? s.target.id : null, creatures: s.creatures.map((c) => ({ id: c.id, kind: c.kind, text: c.text, done: c.done, p: c.p, gnats: c.gnats ? c.gnats.slice() : null })), consts: { LOGS, MOST_LOGS },
         };
       },
