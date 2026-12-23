@@ -1,0 +1,157 @@
+/* The four sections plans/results-sections.md would change, drawn with the
+   shared chart and the shared table. Every figure here is a stand-in from
+   a seeded generator.
+
+   ?only=coaching|compared|chart|words shows one section; ?theme=dark or
+   light sets the theme; without it the page follows the device. */
+
+import { chart } from "./chart.js";
+import { table } from "./table.js";
+
+const q = new URLSearchParams(location.search);
+const theme = q.get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+document.documentElement.dataset.theme = theme;
+const only = q.get("only");
+/* A board's photograph starts from nothing kept. */
+if (q.get("fresh")) { try { localStorage.removeItem("gt-model-charts"); } catch { /* nothing kept */ } }
+
+let seed = 20261223;
+const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const fix = (v, d = 2) => Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+/* One run of 95 seconds, by the second: raw speed, the mistakes made, and
+   the speed so far, which mistakes pull down. */
+function runBySecond(n, base, wobble, slips) {
+  const beat = [], errs = [], wpm = [];
+  let drift = 0, made = 0, sum = 0;
+  for (let i = 0; i < n; i++) {
+    drift = drift * 0.8 + (rnd() - 0.5) * wobble;
+    const e = i > 2 && rnd() < slips ? 1 + (rnd() < 0.2 ? 1 : 0) : 0;
+    beat.push(Math.max(20, base + drift + Math.sin(i / 9) * 6 - (e ? 18 : 0) - (i > n * 0.75 ? (i - n * 0.75) * 0.3 : 0)));
+    errs.push(e); made += e; sum += beat[i];
+    wpm.push(i < 2 ? null : Math.round((sum / (i + 1) - 3 - (made * 40) / (i + 1)) * 10) / 10);
+  }
+  /* Raw speed is drawn as the site draws it: the mean of three seconds. */
+  const raw = beat.map((_, i) => Math.round((beat[Math.max(0, i - 1)] + beat[i] + beat[Math.min(n - 1, i + 1)]) / 3));
+  return { raw, errs, wpm };
+}
+const now = runBySecond(95, 78, 26, 0.13), best = runBySecond(95, 86, 18, 0.04), last = runBySecond(95, 74, 24, 0.1);
+const USUAL = 71.4, BEST = 81.2;
+const speedNow = now.wpm[now.wpm.length - 1];
+
+const WORDS = "the river moved slowly under a grey bridge while people carried bread and paper toward market square before morning light every window opened and children began their quiet walk through narrow streets past gardens where yellow flowers leaned against old stone walls nobody hurried because summer had only started and each family knew another long evening would follow with music from small kitchens rising above rooftops until stars appeared over distant hills".split(" ");
+const words = WORDS.map((w, i) => {
+  const miss = rnd() < 0.16 ? 1 + (rnd() < 0.25 ? 1 : 0) : 0, fixed = miss && rnd() < 0.7 ? miss : 0;
+  return { i, word: w, speed: Math.max(24, Math.round(84 + (rnd() - 0.5) * 40 - w.length * 1.2 - miss * 9)), miss, fixed };
+});
+
+/* Forty-two earlier runs of the same test, the newest last. */
+const runs = [];
+for (let i = 0; i < 42; i++) {
+  const s = 62 + i * 0.26 + (rnd() - 0.5) * 14;
+  runs.push({ i, at: new Date(Date.UTC(2026, 10, 12 + i)), speed: Math.round(s * 100) / 100, raw: Math.round((s + 4 + rnd() * 6) * 100) / 100, acc: Math.round((93 + rnd() * 6.5) * 10) / 10, cons: Math.round((66 + rnd() * 20) * 10) / 10 });
+}
+runs.push({ i: 42, at: new Date(Date.UTC(2026, 11, 23)), speed: speedNow, raw: 78.3, acc: 92.6, cons: 71.5, now: true });
+const day = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+const ROWS = ["qwertyuiop", "asdfghjkl;", "zxcvbnm,./"];
+const keys = [...ROWS.join("")].map((k) => { const presses = Math.round(4 + rnd() * 40); return { key: k, presses, missed: rnd() < 0.2 ? Math.ceil(rnd() * 4) : 0, ms: Math.round(52 + rnd() * 60) }; });
+
+const root = document.getElementById("root");
+const section = (id, title, body) => { if (only && only !== id) return null; const s = document.createElement("section"); s.className = "sec"; s.id = id; s.innerHTML = `<h3 class="sec__title">${title}</h3>${body}`; root.append(s); return s; };
+const segWire = (el, onPick) => el.addEventListener("click", (e) => { const b = e.target.closest("[role=radio]"); if (!b) return; el.querySelectorAll("[role=radio]").forEach((x) => x.setAttribute("aria-checked", String(x === b))); onPick(b.dataset.v); });
+
+if (!only) root.insertAdjacentHTML("beforeend", `<p class="note">A working model. The figures are stand-ins. Point at a chart, drag across it with a mouse, pull the handles under it, press Show or Table, or use the keys: arrows, Home, End, plus, minus, and 0.</p>`);
+
+/* ---- Coaching ---- */
+{
+  const s = section("coaching", "Coaching", `
+    <div class="coach"><h4>Mistakes</h4><span class="fig"><b>9.4 wpm</b> under raw</span><button class="btn" type="button">Test at 96%</button></div>
+    <div class="coach"><h4>Most missed key</h4><span class="fig"><b>f</b> 4/13</span><button class="btn" type="button">Drill f, u, and w</button></div>
+    <div class="row"><h4 class="row__title">Keys to work on</h4><div class="row__body">
+      <div class="chart__bar"><div class="seg" role="radiogroup" aria-label="What the keyboard shows" data-kb><button type="button" role="radio" aria-checked="true" data-v="missed">Missed</button><button type="button" role="radio" aria-checked="false" data-v="ms">Slow</button></div><span class="grow" style="flex:1"></span><button type="button" class="btn" aria-pressed="false" data-kbt>Table</button></div>
+      <div data-kbd></div><div data-kbtable hidden></div>
+      <div class="row--split"><div class="row__body"><p class="figs"><span>Average key <b>68 ms</b></span><span>Slowest <b data-slow></b></span></p><button class="btn" type="button">Practice weak keys</button></div></div>
+    </div></div>`);
+  if (s) {
+    const box = s.querySelector("[data-kbd]"), tb = s.querySelector("[data-kbtable]");
+    const slow = keys.slice().sort((a, b) => b.ms - a.ms)[0];
+    s.querySelector("[data-slow]").textContent = `${slow.key} ${slow.ms} ms`;
+    const paint = (by) => {
+      const max = Math.max(...keys.map((k) => (by === "ms" ? k.ms - 50 : k.missed)));
+      box.innerHTML = `<div class="kb" role="img" aria-label="The keyboard, each key tinted by ${by === "ms" ? "how slowly it was pressed" : "how often it was missed"}. The table holds the same figures.">${ROWS.map((r, ri) => `<div class="kb__row" style="margin-left:${ri * 12}px">${[...r].map((c) => { const k = keys.find((x) => x.key === c), t = Math.max(0, (by === "ms" ? k.ms - 50 : k.missed) / max); return `<span class="kb__key" style="--t:${t.toFixed(2)}"${t > 0.6 ? " data-hot data-deep" : ""}>${c}</span>`; }).join("")}</div>`).join("")}</div>`;
+    };
+    paint("missed");
+    segWire(s.querySelector("[data-kb]"), paint);
+    table(tb, { caption: "Each key in this run", columns: [{ id: "key", name: "Key", text: (r) => r.key, value: (r) => r.key }, { id: "presses", name: "Presses", text: (r) => String(r.presses), value: (r) => r.presses }, { id: "missed", name: "Missed", text: (r) => String(r.missed), value: (r) => r.missed }, { id: "ms", name: "Average", text: (r) => `${r.ms} ms`, value: (r) => r.ms }], rows: keys, sort: { by: "missed", dir: "desc" }, fold: 6 });
+    s.querySelector("[data-kbt]").addEventListener("click", (e) => { const o = tb.hidden; tb.hidden = !o; box.hidden = o; e.currentTarget.setAttribute("aria-pressed", String(o)); });
+  }
+}
+
+/* ---- Compared with you ---- */
+{
+  const s = section("compared", "Compared with you", `<div data-c></div>
+    <p class="figs"><span>This run <b>${fix(speedNow)}</b></span><span>Usual <b>${fix(USUAL)}</b></span><span>Best <b>${fix(BEST)}</b></span><span>Accuracy <b>92.6%</b>, usual <b>96.1%</b></span><span>Typed today <b>9 min</b></span></p>`);
+  if (s) {
+    const slice = (g) => (g.runs === "all" ? runs : runs.slice(-Number(g.runs)));
+    const mk = (g, f, extra) => { const list = slice(g); return { xs: list, sayX: (r) => `${day(r.at)}${r.now ? ", this run" : ""}`, tickX: (r) => day(r.at), xName: "Run", dots: true, nowAt: list.length - 1, tableSort: { by: "x", dir: "desc" }, hint: "Each dot is one run of this test. Point at one to read it.", ...extra, series: [{ id: f, name: extra.name, ys: list.map((r) => r[f]), kind: "line" }] }; };
+    chart(s.querySelector("[data-c]"), {
+      id: "compared", label: "Your runs of this test",
+      views: {
+        speed: Object.assign((g) => mk(g, "speed", { name: "Speed", unit: "wpm", digits: 2, refs: [{ id: "usual", name: "Usual", value: USUAL }, { id: "best", name: "Best", value: BEST }] }), { label: "Speed" }),
+        acc: Object.assign((g) => mk(g, "acc", { name: "Accuracy", unit: "%", digits: 1, fromZero: false, refs: [{ id: "usual", name: "Usual", value: 96.1 }] }), { label: "Accuracy" }),
+      },
+      groups: [{ id: "runs", name: "Runs shown", value: "30", options: [["10", "Last 10"], ["30", "Last 30"], ["all", "All of them"]] }],
+    });
+  }
+}
+
+/* ---- Chart ---- */
+{
+  const s = section("chart", "Chart", `<div data-c></div>
+    <p class="figs"><span>Raw <b>78.30</b></span><span>Consistency <b>71.5%</b></span><span>Fastest second <b>${Math.max(...now.raw)}.00</b></span><span>Exact time <b>1:35.208</b></span></p>`);
+  if (s) {
+    const secs = now.raw.map((_, i) => i + 1), widx = words.map((w) => w.i);
+    chart(s.querySelector("[data-c]"), {
+      id: "run", label: "This run's speed",
+      views: {
+        seconds: { label: "Seconds", xs: secs, sayX: (x) => clock(x), tickX: (x) => clock(x), xName: "Time", unit: "wpm", digits: 0, offset: 1,
+          summary: `Speed over 95 seconds: finished at ${fix(speedNow)} wpm, ${now.errs.reduce((a, b) => a + b, 0)} wrong keys.`,
+          series: [{ id: "speed", name: "Speed", ys: now.wpm, kind: "line" }, { id: "raw", name: "Raw speed", ys: now.raw, kind: "raw" }, { id: "errs", name: "Mistakes", ys: now.errs, kind: "marks" }],
+          refs: [{ id: "usual", name: "Your usual", value: USUAL }],
+          compare: [{ id: "best", name: "Your best run", ys: best.wpm }, { id: "last", name: "Your last run", ys: last.wpm }] },
+        words: { label: "Words", xs: widx, sayX: (x) => `Word ${x + 1}, ${words[x].word}`, tickX: (x) => String(x + 1), xName: "Word", unit: "wpm", digits: 0, offset: 1,
+          series: [{ id: "speed", name: "Speed", ys: words.map((w) => w.speed), kind: "line" }, { id: "errs", name: "Mistakes", ys: words.map((w) => w.miss), kind: "marks" }],
+          refs: [{ id: "usual", name: "Your usual", value: USUAL }] },
+      },
+    });
+  }
+}
+
+/* ---- Words ---- */
+{
+  const missed = words.filter((w) => w.miss), slowest = words.slice().sort((a, b) => a.speed - b.speed).slice(0, 3);
+  const s = section("words", "Words", `
+    <div class="row row--split"><h4 class="row__title">Missed words</h4><div class="row__body"><span class="fig">${missed.length}/${words.length} ${missed.slice(0, 6).map((w) => w.word).join(", ")}, and ${missed.length - 6} more</span><button class="btn" type="button">Practice my mistakes</button></div></div>
+    <div class="row row--split"><h4 class="row__title">Slowest words</h4><div class="row__body"><span class="fig">${slowest.map((w) => `${w.word} <b>${w.speed}</b>`).join(", ")}</span><button class="btn" type="button">Practice slow words</button></div></div>
+    <div class="row"><h4 class="row__title">Every word</h4><div class="row__body">
+      <div class="chart__bar"><div class="seg" role="radiogroup" aria-label="Every word as" data-w><button type="button" role="radio" aria-checked="true" data-v="strip">In order</button><button type="button" role="radio" aria-checked="false" data-v="table">Table</button></div></div>
+      <ul class="strip" data-strip>${words.map((w) => `<li style="--t:${Math.min(1, w.speed / 110).toFixed(2)}" class="${w.miss ? (w.fixed >= w.miss ? "fixed" : "err") : ""}">${w.word}</li>`).join("")}</ul>
+      <div data-wt hidden></div>
+    </div></div>`);
+  if (s) {
+    const strip = s.querySelector("[data-strip]"), wt = s.querySelector("[data-wt]");
+    table(wt, { caption: "Every word of this run", columns: [{ id: "word", name: "Word", text: (r) => r.word, value: (r) => r.word }, { id: "speed", name: "Speed", text: (r) => `${r.speed} wpm`, value: (r) => r.speed }, { id: "miss", name: "Mistakes", text: (r) => String(r.miss), value: (r) => r.miss }, { id: "fixed", name: "Fixed", text: (r) => String(r.fixed), value: (r) => r.fixed }], rows: words, sort: { by: "speed", dir: "asc" }, fold: 8 });
+    segWire(s.querySelector("[data-w]"), (v) => { strip.hidden = v !== "strip"; wt.hidden = v !== "table"; });
+    if (q.get("words") === "table") s.querySelector('[data-v="table"]').click();
+  }
+}
+
+/* For the boards: a state to photograph. */
+if (q.get("state") === "zoom") requestAnimationFrame(() => { const p = document.querySelector("#chart .chart__plot"); if (!p) return; p.focus(); for (const k of ["ArrowRight", ...Array(39).fill("ArrowRight"), "+"]) p.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true })); });
+if (q.get("state") === "table") requestAnimationFrame(() => { const b = document.querySelector(`#${only || "chart"} [data-table]`); if (b) b.click(); });
+if (q.get("state") === "show") requestAnimationFrame(() => { const b = document.querySelector(`#${only || "chart"} [data-show]`); if (b) b.click(); });
+if (q.get("state") === "compare") requestAnimationFrame(() => { const b = document.querySelector("#chart [data-show]"); if (!b) return; b.click(); document.querySelector('#chart [data-compare="best"]').click(); b.click(); const p = document.querySelector("#chart .chart__plot"); p.focus(); for (let i = 0; i < 52; i++) p.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); });
+/* Inside a board, tell the page how tall the model is. */
+if (window.parent !== window) new ResizeObserver(() => window.parent.postMessage({ h: document.documentElement.scrollHeight + 8 }, "*")).observe(document.body);

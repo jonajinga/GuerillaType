@@ -1,0 +1,218 @@
+# The results card's sections, and one chart for all of them
+
+Written December 23, 2026, at the owner's request of the same day: "I feel like we can still greatly improve and expand upon the results cards sections (just the sections right now) and I also feel we can use charts.js or whatever we use form much more robust and interactive and customizable graphs/charts/tables etc. thoughts?"
+
+This is a plan and a set of drawings. Nothing here is built. The owner chooses, and each release then takes the next free number; RS1 to RS6 are working names.
+
+**The scope** is the seven sections that open under Details after a test. The headline figures, a race's finish, and the Stats page are outside it. The shared chart is made so that those can take it later, and section 7 says how.
+
+**The boards** are a private page, with a working model of the chart and the table. The coordinating session holds its address. The model's files are in `notes/boards/results-sections/` and are not part of the built site.
+
+## The rules this plan keeps
+
+- Every figure, line, and row is computed from the run or the person's own history, or it is left out.
+- Text is never cut off. A label on an axis that does not fit is left out, never shortened; a table's cell wraps.
+- Nothing is told by color alone: each line has its own stroke, and a mistake is a cross.
+- Every control is a real button with a 44 px target. Up to three short choices are a segmented control, and more are a pop-up button with a list. No chips, no underlined text that acts as a button.
+- Fewer words. A section answers first with a figure and a press; what needs explaining sits behind an i.
+- Every sentence holds with accounts on and off. Nothing in this plan needs an account.
+- A ceiling in `plans/quiet.md` only goes down, and only the owner raises one. Section 6 names the one decision that would touch a ceiling.
+- No code is copied from any other site or from any GPL or AGPL source. The model was written fresh.
+
+## 1. What is there today
+
+Checked against the code and a build of December 23, 2026, at release 793, with four stand-in runs typed in a browser: a first run, a short clean run after six others, a run of 100 words with many mistakes, and a run on a profile of 1,000 seeded runs. Each was read at 390 and 1440 px in both themes.
+
+The sections were put in the order of a person's questions in releases 682 and 683 (December 22, 2026). That order is sound and this plan keeps it, with all seven sections.
+
+| Section | The question it answers | What it draws now |
+|---|---|---|
+| Coaching | What should I practice? | Up to three findings, each a name, one figure, and one press. Then Keys to work on: the keyboard with the weak keys marked, and "Your keys averaged 68 ms in this run." |
+| Compared with you | Was it good, for me? | Personal best in a sentence. Speed as a small line of the last ten runs of the test with the usual across it. Accuracy in a sentence. Today's time typed. |
+| Chart | What shape did the run have? | Speed and raw speed by the second, a cross at each mistake, a readout under the pointer and the arrow keys, and one line of figures: raw, consistency, fastest second, exact time. |
+| Words | Which words? | Missed words by name with Practice my mistakes. The three slowest with Practice slow words. Counts of characters. Each word: a second chart, speed by the word, then every word as a tinted strip. |
+| Replay | Let me watch it. | The run played back, with a keyboard, four speeds, a bar, and what each mistake cost. |
+| Earned | What did it earn? | Coins, service points, achievements, measured speed, and the missions that moved. |
+| This run | Housekeeping | Tags, the quote's marks, the source, and Also: a row of buttons. |
+
+### What was found, that the owner was told otherwise
+
+1. **The card's chart is not all our own drawing.** It is drawn by `stats/run-detail.js` by hand, and then drawn a second time with d3 for a smoother line and rounder labels. Opening the Chart section on the practice page fetches d3: 283,064 bytes, 80,970 as sent with brotli (measured in the build). `viz/race-chart.js`, which the owner was told draws it, draws a race's and a duel's chart only.
+2. **There are five chart modules and two looks.** `stats/run-detail.js` (the card, a shared run, a history row), `viz/race-chart.js` (races and duels), `viz/trend-line.js` (Compared with you), `stats/line-chart.js` and `stats/viz-trend.js` with a d3 twin (Stats), and a sixth drawing inside `practice-boot.js` for speed by the word. Each has its own axis rules. Only the race chart has a table, and only two can be read with the arrow keys.
+3. **The card's chart has no table.** `plans/accessibility.md` asks that every chart have one.
+4. **The chart's switches are a long way from the chart.** Its lines, smoothing, and height are in Settings, under After a run. A change there turns the card's layout into Custom, because the chart's choices are kept as part of the layout.
+5. **Compared with you is thin.** After a first run it holds one row, "Today: Under a minute". With a long history it still draws ten runs, with no axis, no dates, and nothing to point at. The profile keeps up to 1,000 runs.
+6. **Keys to work on has no press.** The button that practices them, Practice weak keys, is in This run, under Also, five sections away.
+7. **Speed by the word is drawn in Words**, in a different look from the Chart section, with no labels along its foot and nothing to point at.
+
+### What a run holds that Details does not show
+
+All of this is already measured or kept. None of it needs new storage.
+
+| Held | Where | Shown in Details today |
+|---|---|---|
+| The person's last 1,000 runs: speed, raw speed, accuracy, consistency, date | the profile's history | ten speeds, as a line without dates |
+| The keystrokes of the newest 50 runs and of every personal best | `engine/replay-store.js` | only this run's |
+| Speed for each quarter and each half of the run | `analyseRun`, and `q4` and `eh` on a kept run | only as a finding in Coaching, when it crosses a limit |
+| The longest clean stretch | `analyseRun` (`cleanStretch`) | no; a shared run's page shows it |
+| Presses, misses, and time for every key of the run | the run's key table | the marked keys' tips only |
+| When each word began and ended | `words[].a`, `words[].b` | no |
+| The cost of each mistake | `mistakeCosts` | in Replay only |
+
+## 2. Our own chart, or a library
+
+The owner asked about Chart.js. It was weighed fairly, with one lighter library of the same kind and with d3, which the site already carries. Sizes were measured on December 23, 2026 from the packages as published, bundled and minified with esbuild, and compressed with brotli as Cloudflare sends them. Times were measured in the container's Chromium at four times slower, the middle of five runs, for a chart of two lines of 95 points; they compare the choices with each other and are not what a phone will show.
+
+| | Our own SVG (the model) | Chart.js 4.6 | uPlot 1.6 | d3 7.9 (on the site now) |
+|---|---|---|---|---|
+| Sent, brotli | 4,677 bytes for the chart and 693 for the table. An estimate for the finished pair: 9,000 to 11,000 | 55,174 for a line chart alone; 61,157 with its zoom add-on and the gesture library that needs | 19,834, and 605 of CSS | 80,970 whole; 27,147 for the parts a chart with zoom needs |
+| License | CC0, ours | MIT | MIT | ISC |
+| Draws on | SVG | canvas | canvas | SVG, but it is a kit: the chart is still ours to write |
+| Themes | Reads the site's CSS variables as it stands, so both themes and every built theme work with no code | Colors are passed in script. Each theme change must be caught and the chart drawn again | the same as Chart.js | as our own |
+| Keyboard | Ours: arrows, Home, End, zoom keys | none built in | none built in | none built in |
+| Screen reader | A slider with a spoken value at each place, a summary, and a real table | A canvas is one picture. All of it would be ours to add beside it | the same | as our own |
+| Text | Real text: it follows the person's font size, is measured by calm's `tiny` rule, and can be selected | Painted. calm cannot measure it, and it does not grow with the person's text size | the same | real text |
+| Not cut off | We choose which labels to leave out | Its labels are skipped or turned by its own rules | its own rules | ours |
+| Printing | Prints sharp, in the print style's ink | Prints as a picture, in the theme it was drawn in, unless drawn again for print | the same | as our own |
+| Motion | None unless we add it | Animates by default; must be turned off for reduced motion | none | none |
+| First draw, four times slower | 75 ms | 150 ms | not timed | not timed |
+| Reading one place, four times slower | 4.6 ms | 9.6 ms | not timed | not timed |
+| Where canvas wins | | Tens of thousands of points | the same, and it is the fastest of the three | |
+
+A run on this site is at most a few hundred seconds, and a history at most 1,000 runs. A long endurance run can be thinned to one point for each pixel before it is drawn. The site does not have the amount of data that a canvas is for.
+
+**Recommendation: our own chart, as SVG, one module for every section.** A library would send five to twelve times the bytes, and the parts this site cares most about (themes, the keyboard, a screen reader, text that is measured and never cut, print) would still be ours to write around it. The owner's instinct that the charts can do far more is right; the way to it is one good chart of our own in place of five uneven ones.
+
+It also takes d3 off the practice page. The smooth line that d3 was fetched for is forty lines of our own (in the model, `smooth`). d3 stays for Stats until Stats takes the shared chart (section 7).
+
+## 3. The shared chart and the shared table
+
+Two modules: `viz/chart.js` and `util/data-table.js`. The model in `notes/boards/results-sections/` works as described here, except where marked.
+
+### What the chart does
+
+- **Read any place.** A line of figures under the chart names the place and gives every shown line's figure there. It is under the chart, never over it, so it hides nothing.
+- **Look closer.** A stretch of the run fills the chart. A strip under the chart shows the whole run and the stretch in view. It appears only when there are more than 30 places, so a short run has no zoom at all.
+- **Choose the lines.** One pop-up button, Show, lists each line with a switch and its own stroke.
+- **Compare.** The same list offers Your best run and Your last run of the same test, drawn from keystrokes the browser already keeps. Your usual is a level line.
+- **Two measures along the foot** where a section has them: Seconds or Words, a segmented control. This takes the place of the second chart in Words.
+- **A table.** One button turns the chart into a table of the same figures, for the stretch in view, that sorts by any column.
+- **Follow the replay** (RS6): pointing at a place moves an open replay there, and the replay moves the chart's line as it plays.
+
+### How each person reaches it
+
+| | Read a place | Look closer | Choose and compare | Table |
+|---|---|---|---|---|
+| Mouse | Move over the chart | Drag across a stretch; double click for the whole run; or pull the strip's handles | Show | Table |
+| Touch | Drag a finger along the chart. Up and down still scrolls the page | Pull the strip's handles, each 44 px. A pinch does the same (not in the model) | Show | Table |
+| Keyboard | Left and right, Home, End; Page Up and Page Down move ten | Plus and minus around the place read, 0 for the whole run; the strip's handles take the arrow keys | Show opens with Enter; up, down, and Escape inside it | Table; a header sorts with Enter |
+| Screen reader | The chart is a slider. It speaks a summary first, then "0:52: Speed 58, Raw speed 75" at each step | Each handle is a slider that speaks its time | A menu of switches and choices, each with its state | A real table, with a caption and sorted columns announced |
+
+No gesture is the only way to anything. Nothing moves by itself: the chart has no animation, so reduced motion needs no rule.
+
+### What a person can change, and where it is kept
+
+| Choice | Where it is made | Kept |
+|---|---|---|
+| Which lines show; what to compare with | Show, on the chart | `preferences.charts.<chart>` |
+| Seconds or Words; Speed or Accuracy | the segmented control | the same |
+| Chart or table, and a table's sort | Table, and the table's headers | the same |
+| Runs shown in Compared with you: 10, 30, or all | Show | the same |
+| Smoothing, height, and whether the scale starts at zero | Settings, as today | as today |
+
+`preferences.charts` is one small object in the profile, so it syncs with an account and goes into the settings file like every other setting. The stretch in view is not kept: each run opens whole.
+
+The three switches for the lines in Settings stay and write the same values, so Settings and the chart never disagree. They leave the layout: turning a line off no longer makes the card Custom. A stored `cardChart` is read once as the starting value.
+
+### What it costs
+
+- **Bytes.** The model's chart is 13,400 bytes minified and 4,677 with brotli; its table is 1,402 and 693 (measured). Finished, with the pinch, right-to-left texts, the person's unit, and thinning for long runs, the pair should come to 9,000 to 11,000 bytes with brotli (an estimate). Against that, the practice page stops fetching d3 (80,970), and `stats/run-detail.js` loses its two drawings.
+- **Time.** First draw 75 ms and 4.6 ms to read a place at four times slower (measured on the model). The chart is still drawn only when its section opens (release 755), so the card comes no later.
+- **The DOM.** About 45 nodes for a chart of two lines, and one path for each line however long the run.
+
+### The table
+
+A header is a button; the first press sorts figures from the largest and names from A; the column says how it is sorted. The first column is the row's name. Long tables show twelve rows and a button, "All 95 rows". On a phone a table shows the columns that fit and the rest wrap under their headers; nothing scrolls sideways.
+
+## 4. Each section: what would change
+
+More is not better by itself. Three sections change little or not at all, and the count of sections stays at seven.
+
+### Coaching
+
+- **Weak today:** Keys to work on has no press; its one sentence is a figure dressed as a sentence; the keyboard shows misses and slowness in one tint, so a slow key and a missed key look alike.
+- **Change:** a segmented control, Missed or Slow, says what the keyboard is tinted by. Table lists every key of the run: presses, missed, average time. Practice weak keys moves here from This run. The sentence becomes two figures: Average key, and Slowest.
+- **Stays:** the three findings, as they are.
+
+### Compared with you
+
+- **Weak today:** ten runs with no dates; two sentences where two figures would do; one lone row after a first run.
+- **Change:** the shared chart, with a dot for each run of this test, the usual and the best as level lines, and this run's dot filled. Speed or Accuracy on a segmented control. Show chooses the last 10, the last 30, or all. Table is the list of those runs. One line of figures under it takes the place of the three rows: This run, Usual, Best, Accuracy and its usual, Typed today.
+- **Goes:** the section itself, until there are three runs of the test to compare with. A first run has nothing to be compared with, and the head already says "Your first result".
+
+### Chart
+
+- **Weak today:** no table; nothing to compare with; a long run cannot be looked at closely; its switches are in Settings; d3 is fetched for a curve.
+- **Change:** the shared chart with everything in section 3. Seconds or Words along the foot. The line of figures under it stays as it is.
+
+### Words
+
+- **Weak today:** a second chart in a second look; the strip reads in order only, so "which words were slowest" beyond the first three has no answer.
+- **Change:** the chart by the word moves to the Chart section. Every word becomes In order (the strip, as today) or Table (word, speed, mistakes, fixed), sorted from the slowest. The row's name changes from Each word to Every word.
+- **Stays:** Missed words, Slowest words, and Characters, as they are.
+
+### Replay, Earned, This run
+
+- **Replay:** no change to its face. In RS6 it and the chart follow each other.
+- **Earned:** no change.
+- **This run:** loses Practice weak keys to Coaching. Nothing else.
+
+## 5. The releases
+
+Each is worth having alone, and each leaves the card whole.
+
+| | What a visitor gets | Files, mostly | Gates it touches |
+|---|---|---|---|
+| RS1 | The Chart section on the shared chart: the same lines and readout, a Show list, and a table. The practice page no longer fetches d3. | new `viz/chart.js`, `util/data-table.js` and their CSS; `stats/run-detail.js`; `util/results-layout.js`; `settings-card.js`; `profiles.js` | results-details (E), results-card, results-settings, results-layout, stats-history, share-replay, speed-units, screen-reader, tooltips, calm, typing-perf, lighthouse, voice, changelog; a new gate, check-chart |
+| RS2 | Look closer, and Seconds or Words. The second chart leaves Words. | `viz/chart.js`, `practice-boot.js` | results-details (E, F), results-guard, calm, check-chart |
+| RS3 | Compare with your best run, your last run, and your usual. | `viz/chart.js`, `engine/replay-store.js` (read only) | results-details, check-chart, engine-math |
+| RS4 | Compared with you as a chart of the runs, with its table and one line of figures. | `practice-boot.js` (`comparedRows`), `viz/trend-line.js` goes | results-details (D), results-faults, results-card, calm |
+| RS5 | Tables in Words and in Coaching; Missed or Slow on the keyboard; Practice weak keys beside the keys. | `practice-boot.js`, `viz/results-keyboard.js` | results-details (F), coach, onscreen-keyboard, results-faults, tooltips, calm |
+| RS6 | The chart and the replay follow each other. | `share/replay.js`, `viz/chart.js` | share-replay, results-details (G), check-chart |
+
+check-chart, new in RS1, holds the chart itself on a page of fixed runs: every line's figures against hand-worked ones, the summary and each spoken value, every key, the table's rows equal to the chart's points, no text under 12 px, no label cut or overlapping at 320, 390, and 1440 px, both themes, print, and that no request leaves for d3 from the practice page.
+
+Every release changes a sentence the guide's map or a gate pins, so each changes that gate in the same commit, and each has its What's new entry.
+
+### Ceilings
+
+calm opens Details with its sections closed, as a visitor finds them, and holds it at 10 words, 7 controls in the first screen, and 0.3 of a screen. Everything in this plan is inside a section, so **no ceiling needs raising** for RS1 to RS6, while every section stays closed until pressed.
+
+The chart's own bar is held to three controls (the segmented control, Show, Table) by check-chart, at one line at 390 px, whatever is added later. More choices go into the Show list.
+
+## 6. Open decisions
+
+Each has a recommendation. None holds up RS1 except the first.
+
+1. **Our own chart, or a library?** Recommended: our own, for the reasons in section 2.
+2. **Should Chart open by itself after a run?** It would put the chart one press closer and would raise three of Details' ceilings (controls in the first screen from 7 to about 12, and the height). Recommended: no. A section a person opened stays open on the next card already, which gives the same to anyone who wants it.
+3. **A Show list, or a legend that is pressed?** A legend whose names are switches is one press shorter, but it is a row of small chips, which the owner has asked not to have. Recommended: the Show list.
+4. **May a line's switch on the chart stop making the layout Custom?** Recommended: yes. A person who hides the raw line has not rearranged their card.
+5. **Compared with you after a first or second run:** leave the section out, or keep it with today's time alone? Recommended: leave it out until there are three runs of the test.
+6. **Compare with your best run:** on an account, a best's keystrokes come from the service; off it, only this browser's are there. Where there are none, the choice is left out of the list. Recommended: as written, with no sentence explaining its absence.
+7. **A Copy button on a table,** to paste the figures elsewhere. Recommended: not now. It is one more control on every table, and nobody has asked.
+8. **Accuracy as a line on the run's chart.** It needs a second scale, and two scales on one chart mislead. Recommended: no; mistakes stay as crosses, and accuracy has its own view in Compared with you.
+
+## 7. Later, outside this plan
+
+Written down so the chart is made to take them, and so that no release here closes the door.
+
+- **A race's finish and a duel** draw several racers and a Gap view. The shared chart takes a list of named lines with strokes, so `viz/race-chart.js` can move to it and keep its own figures (`viz/race-story.js`).
+- **Stats** has the trend, the month, and each report's line. When they move, `stats/line-chart.js`, `stats/viz-trend.js`, and their d3 twins go, and d3 is left to the character table, the fingers, a history row, and the games that draw with it. When those move, 80,970 bytes leave the site.
+- **A shared run's page** already draws by hand and takes RS1 for nothing.
+
+## 8. How this plan was checked
+
+- Every statement in section 1 was read from the code or seen in the build; the sizes and times in section 2 were measured as described there, and the two estimates are marked.
+- The model was opened at 390 and 1440 px in both themes, and its states photographed for the boards: at rest, a stretch in view, the Show list, the table, and a comparison.
+- Not checked: the model has not been through a screen reader by hand, has no pinch, and reads left to right only. Those are RS1's and RS2's work, and check-chart's.

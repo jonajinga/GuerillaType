@@ -51,6 +51,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [races-more.md](races-more.md): more live races and duels. See the plan.
 - [ranks-and-honors.md](ranks-and-honors.md): ranks, grades and honors. In work: phases 3 and 4 have shipped.
 - [rating-and-competition.md](rating-and-competition.md): the rating rebuilt and one meaning for each standing system. See the plan.
+- [results-sections.md](results-sections.md): the results card's sections, and one chart and one table for all of them, with boards. Waiting: the file says nothing is built.
 - [search.md](search.md): smart options when someone opens search. See the plan.
 - [service-mark-and-books.md](service-mark-and-books.md): the service mark and its two books. Waiting: the file says nothing is built.
 - [sharing-friends-duels.md](sharing-friends-duels.md): share cards, finding friends and open duels, releases 91 to 99. See the plan.
