@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 791: the first picture story, and the engine under it (2026-12-23)
+
+- P1 of plans/stories-and-courses.md, which the owner approved the same day. One engine for picture stories, the family's picture book, and later the subjects: story/shape.js, scene.js, player.js, and tell.js. A story is one module in art/stories/, built to /data/picture-stories/<id>.json.
+- A story is one run of the typing engine, which is unchanged, with wrong keys held. The picture is a function of the count of finished words, read in the engine's own frame and never in a keydown, so Backspace steps it back and it can be taken up at any word.
+- The Crow and the Pitcher is one drawing (art/stories/crow.mjs) whose parts move by the attributes on its root: 15 KB compressed with its words, no picture files, sounds made in the browser.
+- a11y/test-reader.js has a queue, asked for by a story alone, so that the word reached and what the picture did are both said.
+- profile.storiesDone holds each finished story's best speed, its accuracy, and the day, and syncs as lesson bests do. Two choices are kept in preferences: storySounds and storyView. A story adds no run, no XP, and nothing to the stats.
+- Rules loosened with the owner's word, in CLAUDE.md and docs/rules.md: a dozen colors, a few sounds, and the gorilla on the first and last page. New gate: picture-story.
+
 ## Release 790: a page whose scripts are of two builds puts itself right (2026-12-23)
 
 - In the deploy of December 23 a script's new address was answered with the build before it, and the copy was kept. A page's own scripts asked util/motion.js for motionToken, which it did not have, and the page stood there without them.
@@ -39,15 +48,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Leaderboards. With an account at least a day old, play a ranked 15-second, 60-second or 50-word test, or the daily 50 words everyone types the same. The server picks the text and the run uses the default settings. Nothing is sent when a run ends: press Submit to leaderboard, and the server replays your keystrokes and puts its own numbers on the board, with a replay anyone can watch. Report, Block and Remove my entries are on the leaderboards page.
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
-
-## Release TBA (story-crow): the first picture story, and the engine under it (2026-12-23)
-
-- P1 of plans/stories-and-courses.md, which the owner approved the same day. One engine for picture stories, the family's picture book, and later the subjects: story/shape.js, scene.js, player.js, and tell.js. A story is one module in art/stories/, built to /data/picture-stories/<id>.json.
-- A story is one run of the typing engine, which is unchanged, with wrong keys held. The picture is a function of the count of finished words, read in the engine's own frame and never in a keydown, so Backspace steps it back and it can be taken up at any word.
-- The Crow and the Pitcher is one drawing (art/stories/crow.mjs) whose parts move by the attributes on its root: 15 KB compressed with its words, no picture files, sounds made in the browser.
-- a11y/test-reader.js has a queue, asked for by a story alone, so that the word reached and what the picture did are both said.
-- profile.storiesDone holds each finished story's best speed, its accuracy, and the day, and syncs as lesson bests do. Two choices are kept in preferences: storySounds and storyView. A story adds no run, no XP, and nothing to the stats.
-- Rules loosened with the owner's word, in CLAUDE.md and docs/rules.md: a dozen colors, a few sounds, and the gorilla on the first and last page. New gate: picture-story.
 
 ## The page's frame is styled by marks, not by looking at the whole page (2026-12-23)
 
