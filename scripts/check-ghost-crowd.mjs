@@ -196,7 +196,7 @@ console.log("\n## F. The rules in the code, and the sentences");
   chk(/pacePrefs\.crowdGhosts !== false && document\.querySelector\('meta\[name="gt-api"\]'\)/.test(boot) && /ranked\.spec && ranked\.spec\.daily \? ranked\.board : null\) : state\._dailyText/.test(boot), "the crowd comes on the daily text only, ranked or not, with the switch on and the service in the build");
   chk(/if \(params\.has\("daily"\) && state\.mode === "words" && !challengeId\)/.test(boot), "the daily text is a words test the address asks for");
   const today = read("src/today.njk");
-  chk(read("src/assets/js/today/set.js").includes(`daily: { label: "Daily text", one: "the daily text", icon: "keyboard", list: "/practice/?mode=words&words=50&lang=en-1k&daily=1" }`) && today.includes('href="{{ first.list }}"') && !today.includes("site.accounts.enabled %}\n        {%- for s in todaySet.slots"), "the Today page leads to the daily text, in both builds");
+  chk(read("src/assets/js/today/set.js").includes(`daily: { label: "Daily text", one: "the daily text", icon: "dailytext", list: "/practice/?mode=words&words=50&lang=en-1k&daily=1" }`) && today.includes('href="{{ first.list }}"') && !today.includes("site.accounts.enabled %}\n        {%- for s in todaySet.slots"), "the Today page leads to the daily text, in both builds");
   const rr = read("src/assets/js/pages/ranked-run.js");
   chk(/if \(spec\.daily\) return `\/practice\/\?mode=words&words=\$\{spec\.words \|\| 50\}&lang=\$\{spec\.lang \|\| "en"\}-1k&daily=\$\{encodeURIComponent\(spec\.id\)\}`;/.test(rr), "the ranked Daily's ordinary test is the same day's words, with no account");
   const guide = read("src/_includes/partials/guide/while-you-type-settings.md");
