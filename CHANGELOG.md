@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 819: key names that fit their keys on a phone (2026-12-23)
+
+- The owner: "Keyboard looks poor on mobile(key text overflows and needs to be made smaller so they fit on each key".
+- fitLegends held every name at 12 px or more, whatever its key. A whole board on a phone has caps of about 13 px, so letters ran over their edges and most words were left off. A letter is now as large as the smallest cap holds, a word as large as its own cap, never under 6 px.
+- centerLegends stands each name in the middle of its key's face, on its baseline, so every browser puts it in the same place. The home bars on F and J are a little higher, clear of the letters.
+- coverCheck hides the drawing while a phone's own keyboard covers more than a quarter of it, and keeps its place.
+- Gate: onscreen-keyboard, parts I and J. Its old line, no legend under 12 px at 390 px, is replaced by the owner's word: inside its key.
+- The guide says that the site's Typing keyboard also does away with the bar an iPhone puts above its own.
+
 ## Release 818: what DNA is, and what a gene is (2026-12-23)
 
 - C2 of plans/stories-and-courses.md, its second part: Biology's third unit, DNA and genes, for age 14 and up (art/stories/dna-and-genes.mjs, art/subjects/biology-dna.mjs). Nine sentences, six terms, and six questions, written from the public bodies' pages.
