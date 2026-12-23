@@ -325,7 +325,9 @@ console.log("\n## 5. Sprint: two minutes, and a new best");
   const m = prof.gameStats.byMode["skyline-sprint"] || {};
   chk(m.highScore === s2.score && m.highScore > 20 && m.rounds === 2 && e.score.startsWith(m.highScore.toLocaleString("en-US")), "the new best is saved under skyline-sprint", JSON.stringify(m));
   await p.clock.runFor(500);
-  await p.waitForTimeout(200);
+  /* Its script comes over the network, so the canvas is waited for: a fixed
+     200 ms was too short with other gates beside this one. */
+  for (let i = 0; i < 40 && !(await p.evaluate(() => !!document.querySelector(".tt-fireworks canvas"))); i++) { await p.waitForTimeout(100); await p.clock.runFor(50); }
   const fw = await p.evaluate(() => { const b = document.querySelector(".tt-fireworks"); return !!b && !!b.querySelector("canvas") && b.getAttribute("aria-hidden") === "true" && getComputedStyle(b).pointerEvents === "none"; });
   const fwReq = requests.filter((r) => /\/assets\/vendor\/fireworks-[\d.]+\/fireworks\.js/.test(r.url));
   chk(fw && fwReq.length === 1 && fwReq[0].url.startsWith(ORIGIN + "/") && fwReq[0].status === 200, "the shell's fireworks mark it, served from the site", JSON.stringify({ fw, fwReq }));
