@@ -404,3 +404,212 @@ For the building sessions: `KINDS`, `NIGHTS`, `CARDS`, `CROSS`, `WAVE_S`, the sc
 ## 12. The boards
 
 A private page, with its source in `notes/boards/keep-the-fire/`: `stage.js` (the wood drawn anew, both ways), `sound.js` (the 35 sounds, in the game's own form), `play.js` (the playable loop), `stills.js` (the screens at 390 and 1440 px in both themes), `index.html` and `boards.css`. `mascot.js` is the mascot as `lib/og/picture.js` draws it, written out by a script. Nothing on the site loads any of it.
+
+---
+
+# Part two: with the rules put aside
+
+December 23, 2026. The owner read part one and asked for more: "do not limit this based on any rules i have made, have the agent go back and reevaluate how this changes things. i also want additional enemies and different effects for when each enemy is struck and defeated, etc. etc."
+
+So this part designs the best version there could be, and marks every rule of the owner's that it bends, in one table, so each can be decided knowingly (section 21). A second private page holds a playable sketch with twelve creatures, their effects and their sounds, and a gallery where each can be pressed. Its source is `notes/boards/keep-the-fire-free/`. Nothing is built in the site.
+
+What stays, because it is not style: a key is answered at once on an ordinary phone; nothing flashes; the game can be played without sound, without color alone, and with motion off; nothing is bought; no typed words between strangers; a child's place stays closed to strangers; and every line and drawing is our own.
+
+## 13. What changes from part one, choice by choice
+
+| Part one said | Now | Why |
+|---|---|---|
+| Five colors; a dozen at most | Full color, on a dark ground | Twelve creatures cannot be told apart at a glance as dark shapes with a lit edge. Thirty certainly cannot. |
+| Three new creatures, two more later | A bestiary of 30, five of them great ones | The owner asked for it, and the effects below make each worth meeting. |
+| One set of effects for all | Eight moments, and each creature answers every one in its own way | Section 15. |
+| The gorilla nods, leans and hops | The gorilla has six drawn poses and is lit by the fire | Section 16. |
+| No music | Quiet music that follows the danger | Section 17. I think the game is better with it. |
+| Short and Long night are the game; Tonight and the watch are added | The wood, a story of fifteen nights across five places, is the game a person meets first. Short and Long night stay, as Classic. | A first night that teaches one creature at a time is a better start than one that fits only a typist near 40. |
+| Two boards | A board for each place, the watch, and two against two | More to climb. |
+| Friends and camps first | Strangers from the first day; parties to eight | A room that waits for friends is often empty. |
+| No goals but marks and field notes | Places, tools, helpers, secrets and a story | Section 18. |
+| Motion off shows the least | Motion off shows the best still | Section 16. |
+
+## 14. The bestiary
+
+Thirty, in five places. Each has a look, a walk, a kind of word, a trick, and a way of being beaten, and each is first met alone, on a wave made for it, with one line that names its trick. The twelve marked with a star are drawn and playable on the page.
+
+### The clearing (nights 1 to 3)
+
+| Creature | First met | Look and walk | Its words | Its trick | Beaten by |
+|---|---|---|---|---|---|
+| Moth* | Night 1, wave 1 | Pale wings, eye spots. Flutters and weaves. | 3 or 4 letters | None. The first lesson. | Its word. |
+| Gnats | Night 1, wave 2 | A loose bunch. | Single letters | A key clears every gnat that carries it. | The fewest keys. |
+| Beetle* | Night 1, wave 2 | A teal shell. Steady. | 5 to 7 | Each key shows as a crack in its shell. | Its word. It teaches reading progress on the creature. |
+| Boar* | Night 1, wave 3 | Brown, tusked. Slow, then a charge. | 8 to 10 | Once the light touches it, it charges at twice the speed. Takes two logs. | Starting its word while it is in the dark. |
+| Firefly*, a friend | Night 1, wave 4 | A small light. Drifts round the ring. | 5 or 6 | Harms nothing; gone in ten seconds. | Its word widens the ring a while. A choice. |
+| Owl* | Night 2 | Tawny, wings wide. Glides on a curve. | 4 or 5 | A wrong key and it veers away to come round. | A clean word. |
+| Fox* | Night 2, wave 2 | Rust, white tail tip. Trots. | Two halves of 3 or 4 | Springs to another side at the half. | Finding it twice. |
+| Hedgehog* | Night 2, wave 3 | Dark quills, pale tips. Trundles. | 5 or 6 | A wrong key and it curls for a moment; nothing can be typed at it. | No wrong keys, or patience. |
+| **The Elder*** | Night 3, the last wave | A stag of moss and bark. | A phrase of three words | At each word it gives ground and a pack of moths comes from behind it. | The phrase, with the moths between. |
+
+### The marsh (nights 4 to 6)
+
+| Creature | First met | Look and walk | Its words | Its trick | Beaten by |
+|---|---|---|---|---|---|
+| Toad* | Night 4 | Green, a pale throat. Sits still. | 3 or 4 | Hops one long hop each time any other word is finished. | Taking it early. |
+| Snail* | Night 4, wave 2 | A red spiral shell. Very slow. | 11 to 14 | Keeps what was typed when let go. | Typing it in pieces. |
+| Dragonfly | Night 5 | Blue, four wings. Darts and hangs. | Three words of 2 letters | Each little word sends it darting to a new place. | Three quick finds. |
+| Heron | Night 5, wave 3 | Grey, tall. Stands on one leg, then three fast strides. | 6 to 8 | Stands still while its word is being typed and strides when it is not. | Not letting go of it. |
+| False light | Night 6 | Like a firefly, but blue and flickering. | 7 to 9 | It is not a friend: its word does nothing, and it leads a moth in behind it. | Telling it from a firefly, and leaving it. |
+| **The Marsh Light** | Night 6, the last wave | One great pale flame over the water. | A line of five short words | Each word splits a wisp from it, which comes for the fire with a word of its own. | The line, and the five wisps. |
+
+### The ridge (nights 7 to 9)
+
+| Creature | First met | Look and walk | Its words | Its trick | Beaten by |
+|---|---|---|---|---|---|
+| Bats* | Night 7 | Violet, two together. | 3 to 5 | The same word twice. | Typing it again from memory. |
+| Crow* | Night 7, wave 2 | Black with a blue sheen. The quickest. | 4 to 6 | At the fire it flies off slowly with a log, and has a new word. | On the way in, or on the way out to win the log back. |
+| Wolves | Night 8 | Three, grey, the leader larger. | 4, 4 and 7 | Beat the leader first and the others howl and quicken. | The two, then the leader. |
+| Goat | Night 8, wave 3 | White, horned. Leaps from rock to rock. | 5 to 7 | It can only be typed while it stands; a leap drops nothing but takes a second. | Bursts of typing between leaps. |
+| Hawk | Night 9 | A shadow first, then the bird. | 3 letters | One second from shadow to strike. | A word typed the moment it shows. |
+| **The Bear** | Night 9, the last wave | Great and dark, in three parts. | A word, a word, a phrase | First its paw (a long word). Then its roar, which blows the ring narrow until a short word is typed. Then the phrase. | Each part in turn, with the wood still coming. |
+
+### The old orchard (nights 10 to 12)
+
+| Creature | First met | Look and walk | Its words | Its trick | Beaten by |
+|---|---|---|---|---|---|
+| Mice | Night 10 | Six in a line, nose to tail. | 2 letters each | They come as a line, and a clean run of them is a chain. | Rhythm. |
+| Wasp | Night 10, wave 2 | Striped, loud. | 4 or 5 | Quicker with each wrong key typed at anything. | Care everywhere. |
+| Badger | Night 11 | Striped face. Digs. | 6 to 8 | Goes under at the ring's edge and comes up nearer. Its word stays on its mound. | Typing at the mound. |
+| Magpie | Night 11, wave 3 | Black and white. Hops. | 5 or 6 | Takes a flare, not a log, and can be caught as the crow can. | On the way in or out. |
+| **The Storm** | Night 12, the last wave | Wind, then rain. No animal at all. | Words that ride the gusts across the stage | The fire leans and shrinks; each word caught gives it shelter. Three gusts, each longer. | Catching words as they cross. |
+
+### The high snow (nights 13 to 15)
+
+| Creature | First met | Look and walk | Its words | Its trick | Beaten by |
+|---|---|---|---|---|---|
+| Hare | Night 13 | White, long ears. Zigzags. | 4 or 5 | Changes side at every third key. | Keeping the eyes on it. |
+| Lynx | Night 14 | Pale, tufted ears. Stalks. | 7 to 9 | Moves only while something else is being typed. | Taking it first, or all at once. |
+| Elk | Night 14, wave 3 | Tall, slow. Takes two logs. | Two words of 6 | Its second word shows only when the first is done. | Two words, back to back. |
+| **The White Owl** | Night 15, the last wave | The owl of night 2, grown vast. Three passes. | Three phrases | Each pass asks for a phrase with no wrong key. A wrong key and the pass is lost, and it takes a log. | Three clean phrases. |
+
+### Pairs that work together
+
+- **Crow and fox.** While a crow circles, a fox is quicker. Take the crow first.
+- **Toad and gnats.** A toad that reaches a bunch of gnats eats one, and its word gains a letter.
+- **Wolves.** The leader last.
+- **Owl and mice.** An owl left alone will take two mice for you before it turns to the fire. A temptation.
+- **Wasp and anything.** It makes every other creature's wrong keys matter.
+- **False light and moth.** One leads the other in.
+
+### What I would not add, even now
+
+A creature whose word is hidden; one that must be clicked; one whose word is typed backward or twice a letter, which would train the hands wrongly; and one that takes away a tool for good.
+
+## 15. Effects: eight moments, and no two creatures alike
+
+Every creature has the same eight moments, so a player learns the grammar once. Each creature answers every moment in its own way, in what is seen, how it moves, and what is heard.
+
+| Moment | What every creature does | What makes it its own |
+|---|---|---|
+| Its first letter is typed | A gold ring closes on it, and a ring is drawn on the ground beneath it. | It notices in its own way: the moth's wings stop, the beetle raises its pincers, the boar paws dust, the owl's ears lift, the fox's ears prick, the hedgehog bristles, the toad's throat fills, the bats ring with sound, the crow lifts its wings, the snail's horns draw in, the firefly brightens, the Elder lowers its antlers. Its cry, short and rising. |
+| Each right key | A spark arcs from the fire and lands. It flinches back a few pixels. | What flies off it: wing dust, chips of shell, tufts of fur, feathers, quills, drops, rings of sound, motes of light, leaves. Its own tick, a step higher with each letter. |
+| A wrong key | The spark falls short and goes to ash. Its word shakes once. | It answers: the boar snorts two puffs, the hedgehog curls, the toad flicks its tongue, the fox flicks its tail, the owl veers, the crow sheds a feather, the snail blows a bubble, the Elder stamps. Its cry twice, mocking. |
+| A near thing | A pale ring goes out from the fire, the camera comes in a little, dust rises where it stopped. "A near thing" is named. | A heart's beat under its cry. |
+| Beaten | It leaves in its own way, and what it sheds bursts away from the fire. | The moth spirals off; the beetle flips on its back, rights itself and runs; the boar skids on its heels and bolts; the owl wheels and climbs; the fox turns head over tail; the hedgehog rolls away as a ball; the toad takes three long hops; the snail pulls into its shell, which spins away; the bats tumble; the crow lifts off shedding feathers; the firefly flies into the fire and feeds it; the Elder kneels, sheds its leaves, and sinks into the wood. Its cry, falling. |
+| Beaten with no wrong key | What it sheds leaves as one even ring, with a ring of gold and five small stars. | Its cry, and a bright fifth above it. |
+| Beaten in a chain | A line of embers runs from the last creature beaten to this one, and the count is named from three. | Its cry, and a run of notes one longer for each in the chain. |
+| It reaches the fire | The fire drops and sparks fly. | The moth flies into the flame; the beetle rolls a log out; the boar sends two flying; the owl lifts one straight up; the fox snatches one and runs; the hedgehog scatters the embers; the toad sits on the coals, which steam; the snail damps them; the bats carry one off between them; the crow flies off slowly with one, and can be caught; the Elder treads three into the ground. Its cry over the thud. |
+
+**The test for a new creature.** It is not accepted until, in the gallery, a person with eyes shut can name it from each moment, and with the sound off can name it from what flies and how it leaves. The eighteen not yet drawn each have their three signatures written before they are drawn (the dragonfly: scales of light, a dart straight up, a thin buzz; the wolves: grey fur, a turn and a lope with a look back, a howl; and so on, in the release that draws them).
+
+**Typing must feel as if it lands.** Four things do it, and all are in the sketch: the spark leaves on the key and lands within a tenth of a second; the creature moves when it lands; something of the creature's own comes off it; and its own sound answers, higher with each letter, so a word is a rising phrase that the last letter resolves. With motion off the spark is not drawn and the rest happens at once.
+
+## 16. The gorilla, the fire, the wood, the weather, the light and the camera
+
+- **The gorilla.** Six poses, each drawn to the art standard and approved before it is used: sitting and tending; an arm out, throwing; standing with an arm across the fire when one log is left; both arms up at dawn; head down when the fire is out; asleep, in the rest between nights of the story. It is lit by the fire on the side that faces it, which is the one way its ink and paper change. It still never stands over a word.
+- **The fire.** Four colors of flame, a glow that the streak widens, embers, and a ring of stones that are lit or dark. Each log is a log: it can be seen to leave.
+- **The wood.** Each place has its own ground, trees and small things: mushrooms and fallen leaves in the clearing, reeds and standing water in the marsh, rock and thin pines on the ridge, old apple trees and a wall in the orchard, snow and bare birches at the top. Trees are moonlit on one side and firelit on the other.
+- **The weather.** Wind, fog, rain, snow, a clear cold night with stars, each seen and heard, and each changing one thing in the rules (part one, section 3).
+- **The light.** Smooth, warm, and it reaches: creatures, trees, stones and the gorilla are all lit by where they stand. The dark stays dark.
+- **The camera.** It leans a little toward the word in hand, comes in by a twentieth when one log is left, comes in for a near thing, and jolts when a log is lost. Never more than a few pixels of travel, so a word is never chased.
+- **Motion off: the best still.** No sparks, no camera, no sway. But every state is drawn: each pose of the gorilla, each size of fire, each creature's noticing and curling, and a soft fade of a third of a second where a creature leaves. It should be a handsome game that does not move, not a lesser one.
+- **Without color alone.** Every creature differs in outline and in trick, and its word and its name are text. The gallery is checked in grey.
+
+## 17. Sound, and music
+
+- **Each creature has a voice:** one cry and the pitch it sits at. The moth is a flutter of dry noise; the beetle a wooden click; the boar a low rough grunt; the owl two pure notes; the fox a yip that bends up; the hedgehog a rattle; the toad a low croak that beats; the snail a slow wet slide; the bats a pair of very high chirps; the crow a harsh caw; the firefly a bell; the Elder a horn of two notes a fifth apart. Each of the eight moments uses the cry differently, so twelve creatures give 96 sounds from twelve small recipes. The sketch has all of them.
+- **They still start low.** A hundred sounds a minute must not wear. This is kept because it is better.
+- **Music.** Made in the browser from the same two voices; nothing is recorded. Four bars, slow. A low drone is always there. A plucked line joins when something is in the light. A quicker upper line and a soft drum join when the fire is low or a great one walks, and with one log left the bass drops a step. It stops with a pause. It has its own switch on the start screen and in the pause menu, apart from the sounds'. Each place would have its own four bars. I think the game is better with it, quiet: it tells the danger a moment before the eye finds it.
+
+## 18. Things to grow into
+
+- **A story across nights.** Fifteen nights in five places. The gorilla is crossing the wood, and keeps a fire each night. Each night ends with one short line, and each place with a picture. Losing a night costs nothing: it is played again. At the end the Elder comes to the last fire and sits down.
+- **Places.** A map of five, opened in order. A place finished can be played again at any pace, and has its own board.
+- **Tools.** Found in the wood, one for each place finished, and one is chosen before a night. Each changes how a night is played and none makes it easier, so a board stays fair: the bellows (two flares, a narrower ring); the long stick (a word of four letters or fewer lands at once); the lantern (a second small light, set down by typing its word); the whistle (calls a firefly once a wave, and a false light now and then); the kettle (a log lost comes back if the next wave is clean).
+- **Helpers.** Wood creatures that come to sit by the fire, never pets: a firefly kept in a jar, which marks the side the next creature comes from; the owl of night 2, which after a place played without a wrong key at it takes one moth a wave.
+- **Choices between waves.** The cards of part one, with four more, and at each place's great one a choice of two ways to meet it.
+- **Secrets.** A creature met only on a night with no log lost (a white moth, whose word is the place's name). A sixth place, the hollow oak, opened by beating each great one cleanly. A line in the story that changes with the tool carried.
+- **The bestiary.** A page that fills as creatures are met: each one's picture, its trick once learned, and how many have been scattered. The gallery on the boards is its first draft.
+
+None of these is a streak, a reward for a day, or a thing lost by staying away.
+
+## 19. Together, and against, without the limits
+
+- **Strangers from the first day,** by Play now, with set phrases only. Never in a child's place.
+- **A great fire for up to eight.** Two rings: an inner one, which is everyone's, and an outer one in eight sides. The great ones are sized to the party, and each part of one goes to a different person.
+- **Two against two, ranked.** Two fires and the same night at both (part one, shape B). It can be ranked once a round's proof exists (`plans/games-together.md`, T1), with each person's pace set by the service from their own counted tests and nothing declared.
+- **The long night.** Once a week, a night of three hours that anyone may join and leave: a fire for all, with a count of how many kept it.
+
+## 20. What I would keep, even with no rule
+
+1. **One question at a time.** The first letter picks a creature, and no two begin with the same key.
+2. **Words as plain text,** whole and sharp, in the reader's font, never drawn on a creature and never hidden.
+3. **A dark wood.** Color is for what the fire lights.
+4. **A scattered creature runs away.** Nothing is killed.
+5. **No streak of days.** A story gives a reason to return that does not punish staying away.
+6. **Sounds that start low.**
+7. **Nothing kept between nights makes the next one easier.**
+8. **The two nights people hold bests in stay playable, as Classic,** with those bests shown.
+9. **The pace is chosen before Start,** and a night never leans on how it is going.
+10. **One at a time,** for every night of the story.
+
+## 21. The owner's rules this design bends
+
+| The rule | Where it is | What the design does | My answer |
+|---|---|---|---|
+| A stage keeps its own ground and up to five colors | `CLAUDE.md`, "In games, sounds start on" | Full color in this game's stage | Bend it, for this game |
+| The mascot's ink and paper follow the theme; only the bandana keeps its color | `CLAUDE.md`, "Avatars and quarters items"; `art/STANDARD.md`, 3 | The gorilla is lit by the fire, inside the stage only | Bend it, in the stage only |
+| The mascot acts with its approved faces and one drawing | `docs/rules.md`, December 22, 2026 | Six poses, each approved | Bend it |
+| The mascot is not drawn with motion off | the same | A still gorilla | Bend it |
+| No music | `plans/games.md`, decision 6 | Music that follows the danger, with its own switch | Bend it; on, quiet |
+| A page's ceiling only goes down | `plans/quiet.md` | The start screen keeps its ceiling; the map, the bestiary and the tools are new pages with their own | Keep the start screen's; allow the new pages |
+| No missions, streaks or rewards in games | `plans/games.md`, "Not asked" | A story, tools and a bestiary; still no streaks, coins or XP | Bend for those three |
+| Boards for Tonight and the watch only | part one, decision 5 | A board for each place, and two against two | Bend it |
+| No strangers in a game's room at first | `plans/games.md`, decision 9 | Play now from the first day | Bend it |
+| Short and Long night are the game | part one, section 3 | They become Classic; the story is met first | Bend it; bests kept and shown |
+| Motion off shows a still frame | `art/STANDARD.md`, 7 | The best still, with a soft fade | Bend it |
+| Sounds start on, low | `CLAUDE.md` | Unchanged | Keep it |
+| Text is never cut off | `CLAUDE.md` | Unchanged | Keep it |
+| Icons and drawings are our own | `CLAUDE.md` | Unchanged | Keep it |
+
+## 22. How the releases change
+
+K1 to K4 stand, drawn in full color if the owner says yes to it. Then:
+
+| # | Release | Size |
+|---|---|---|
+| W1 | The twelve creatures of the sketch, to the art standard, with their eight moments and their voices, in Tonight | L |
+| W2 | Music, with its switch | S |
+| W3 | The gorilla's six poses | M, after the owner approves each |
+| W4 | The wood: the clearing's three nights as a story, with the Elder as a great one; Short and Long night become Classic | L |
+| W5 | The marsh, with its five creatures and the Marsh Light; the first tool | L |
+| W6 | The ridge and the Bear; then the orchard and the Storm; then the high snow and the White Owl, one place a release | L each |
+| W7 | The bestiary page, the map, and the secrets | M |
+| W8 | The great fire for eight, and two against two | L, after `plans/games-together.md`, T1 and T2 |
+
+The fixed night (K5) is still the turning point: the story's boards and everything played together rest on it.
+
+## 23. Not verified, part two
+
+- No person has played the second sketch, and its sounds and music were not heard on a real speaker.
+- Its drawings are a sketch's. None is yet to the art standard, and the gorilla's poses are not drawn at all.
+- Eighteen of the thirty creatures are written and not drawn. Their tricks have no figures.
+- Whether thirty creatures and eight moments each still leave the wood quiet enough to read is the first thing hands must say.
+- The frame was not measured for the full-color sketch.

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep the Fire, the rules put aside</title>
+<meta name="claude:search" content="A second set of design boards for the typing game Keep the Fire, drawn with the site's design rules put aside. A playable campfire stage in full color with twelve creatures, a camera, and music that follows the danger. Beside it is a gallery where each creature can be struck, missed, and beaten to see and hear its own effects. A table lists each rule the design bends, for the owner to decide.">
+<link rel="stylesheet" href="wild.css">
+</head>
+<body>
+<main>
+<header>
+  <p class="kicker">Design boards, second set, December 23, 2026. Private. Nothing here is built in the site.</p>
+  <h1>Keep the Fire, with the rules put aside</h1>
+  <p class="lede">The owner asked for the best version there could be, with no design rule in the way: many more enemies, and for each one its own effects when it is struck and when it is beaten. This is a sketch of that, to play and to press.</p>
+  <p>The plan is part two of <code>plans/keep-the-fire.md</code>. It lists every rule this design bends, so each can be decided knowingly.</p>
+  <nav class="toc" aria-label="On this page"><a href="#stage">The playable stage</a><a href="#gallery">The gallery</a><a href="#changes">What changes</a><a href="#keep">What I would keep anyway</a><a href="#bent">The rules it bends</a></nav>
+</header>
+
+<section id="stage">
+  <h2>The playable stage</h2>
+  <p>Twelve creatures in full color, each with a trick of its own. It plays itself until you type: click the wood or the line and type any word you see. Turn the sound and the music on under the stage. The loop is three waves, the Elder in the third, dawn, and round again.</p>
+  <div class="shell play" id="play" data-theme="dark">
+    <div class="play__hud"><span>Wave<b data-hud="wave">1 of 3</b></span><span>Logs<b data-hud="logs">5</b></span><span>Score<b data-hud="score">0</b></span><span>Streak<b data-hud="streak">0</b></span></div>
+    <div class="play__stage"><canvas aria-label="The wood: a campfire in a clearing, and creatures coming toward it, each with a word."></canvas><p class="play__title" data-play="title"></p></div>
+    <input class="play__line" id="play-line" data-play="line" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Type a word you see" placeholder="Type here to take over">
+    <div class="controls" style="padding:0 1rem;margin:0 0 .5rem">
+      <div class="group"><span>Sound</span><div class="seg"><button data-set="sound:on">On</button><button data-set="sound:off">Off</button></div></div>
+      <div class="group"><span>Music</span><div class="seg"><button data-set="music:on">On</button><button data-set="music:off">Off</button></div></div>
+      <div class="group"><span>Motion</span><div class="seg"><button data-set="motion:on">On</button><button data-set="motion:off">Off</button></div></div>
+      <div class="group"><span>Typing</span><div class="seg"><button data-set="auto:on">It plays itself</button><button data-set="auto:off">I type</button></div></div>
+      <div class="group"><span>Pace</span><div class="seg"><button data-set="pace:20">20</button><button data-set="pace:50">50</button><button data-set="pace:100">100</button></div></div>
+      <div class="group"><span>Around the stage</span><div class="seg"><button data-set="shell:light">Light</button><button data-set="shell:dark">Dark</button></div></div>
+    </div>
+    <div class="controls" style="padding:0 1rem .75rem;margin:0">
+      <div class="group"><span>Send in</span><button class="btn" data-do="boar">A boar</button><button class="btn" data-do="owl">An owl</button><button class="btn" data-do="fox">A fox</button><button class="btn" data-do="hedgehog">A hedgehog</button><button class="btn" data-do="toad">A toad</button><button class="btn" data-do="snail">A snail</button><button class="btn" data-do="bat">Bats</button><button class="btn" data-do="crow">A crow</button><button class="btn" data-do="firefly">A firefly</button><button class="btn" data-do="elder">The Elder</button><button class="btn" data-do="low">One log left</button><button class="btn" data-do="dawn">Dawn</button></div>
+    </div>
+  </div>
+  <p style="margin-top:1rem">What to look for: the camera leans toward the word in hand and comes in when the fire is low; the gorilla is lit by the fire; a streak grows the flames; and the music gains a line when something enters the light, and a drum when one log is left or the Elder walks.</p>
+</section>
+
+<section id="gallery">
+  <h2>The gallery</h2>
+  <p>Press a moment to see and hear it. Every creature has the same eight moments, and no two creatures answer any of them alike: what flies off it, how it holds itself, how it leaves, what it does at the fire, and its voice are its own. The sound plays here whether or not the stage's sound is on.</p>
+  <div class="gallery" id="beasts"></div>
+</section>
+
+<section id="changes">
+  <h2>What changes when no rule stands in the way</h2>
+  <div class="cols">
+    <div><h3>Enemies</h3><ul>
+      <li>A bestiary of 30 in the plan, 12 drawn here. Each has a look, a walk, a kind of word, a trick, and a way of being beaten.</li>
+      <li>Pairs that work together: the crow that calls a fox on; the toad that grows on gnats; wolves that must be taken in order.</li>
+      <li>Five great ones, each in parts, one for each place.</li>
+    </ul></div>
+    <div><h3>Picture and sound</h3><ul>
+      <li>Full color, smooth firelight, a camera, weather that can be seen and heard.</li>
+      <li>The gorilla drawn in poses: tending, throwing, shielding, cheering, asleep at dawn.</li>
+      <li>Music, made by us, that follows the danger. I think the game is better with it, quiet.</li>
+    </ul></div>
+    <div><h3>Things to grow into</h3><ul>
+      <li>Five places, met in order as a story across nights, each night with a short line of what happened.</li>
+      <li>Tools found in the wood and chosen before a night. Helpers that sit by the fire.</li>
+      <li>Secrets: a creature that is only met on a clean night; a hidden sixth place.</li>
+    </ul></div>
+    <div><h3>Together, and against</h3><ul>
+      <li>Strangers from the first day, by Play now, with set phrases only.</li>
+      <li>Parties of up to eight round a great fire, and a great one sized to the party.</li>
+      <li>A ladder of two against two, ranked.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="keep">
+  <h2>What I would keep, even with no rule</h2>
+  <p>Each of these is kept because the game is better with it, not because a rule says so.</p>
+  <ul>
+    <li><strong>One question at a time.</strong> However many creatures there are, the first letter still picks one, and no two begin with the same key.</li>
+    <li><strong>Words as plain text, whole and sharp,</strong> in the reader's own font, never drawn on a creature and never hidden.</li>
+    <li><strong>A dark wood.</strong> Full color is for what the fire lights. The dark stays dark, or the light means nothing.</li>
+    <li><strong>A scattered creature runs away.</strong> Nothing is killed. It is funnier, and it suits a site children use.</li>
+    <li><strong>No streak of days and no reward for a day.</strong> A story across nights gives a reason to return that does not punish staying away.</li>
+    <li><strong>Sounds that start low.</strong> A hundred of them a minute must not wear.</li>
+    <li><strong>Nothing kept between nights makes the next night easier.</strong> Tools change how a night is played, not how hard it is, so a board stays fair.</li>
+    <li><strong>The two nights people hold bests in stay playable,</strong> under the name Classic, with those bests shown.</li>
+  </ul>
+</section>
+
+<section id="bent">
+  <h2>The rules this design bends</h2>
+  <p>One row for each. The owner decides each; my answer is in the last column.</p>
+  <div class="scroll"><table class="figures bent">
+    <thead><tr><th>The rule now</th><th>What the design does</th><th>Why</th><th>My answer</th></tr></thead>
+    <tbody>
+      <tr><td>A stage has five colors</td><td>Full color for creatures, fire, ground and weather, on a dark ground</td><td>Twelve creatures cannot be told apart at a glance as dark shapes</td><td>Bend it, for this game</td></tr>
+      <tr><td>The mascot is ink and paper, with one drawing</td><td>The gorilla is lit by the fire and has six poses</td><td>A keeper who only nods is a picture, not a character</td><td>Bend it; each pose drawn to the art standard and approved</td></tr>
+      <tr><td>No mascot with motion off</td><td>A still gorilla, in the pose that fits the moment</td><td>It is the game's one friendly face</td><td>Bend it</td></tr>
+      <tr><td>No music</td><td>Quiet music, made in the browser, that follows the danger, with its own switch</td><td>It tells the danger before the eye finds it</td><td>Bend it; on, low</td></tr>
+      <tr><td>Calm's ceilings for the page</td><td>A map of places, a bestiary and tools need room</td><td>They are pages of their own, reached from the game</td><td>Keep the start screen's ceiling; give the new pages their own</td></tr>
+      <tr><td>No missions, streaks or rewards</td><td>A story across nights, tools found, a bestiary filled</td><td>Things to grow into</td><td>Bend for story, tools and bestiary; keep no streaks</td></tr>
+      <tr><td>Boards for two nights only</td><td>A board for each place, the watch, and two against two</td><td>The owner asked for more to climb</td><td>Bend it, once the replay is proven</td></tr>
+      <tr><td>No strangers in a game's room</td><td>Play now from the first day; parties to eight</td><td>A room that waits for friends is often empty</td><td>Bend it; set phrases only, and never in a child's place</td></tr>
+      <tr><td>Short and Long night exactly as they are</td><td>They become Classic; the first night a person meets is the story's</td><td>A first night that teaches one creature at a time is a better start</td><td>Bend it; bests kept and shown</td></tr>
+      <tr><td>Motion off shows the least</td><td>Motion off shows the best still: every state drawn, a soft fade between</td><td>A person who cannot have movement should still have a handsome game</td><td>Bend it</td></tr>
+    </tbody>
+  </table></div>
+  <p>Not bent, because they are not style: a key is answered at once; nothing flashes; the game can be played without sound, without color alone and with motion off; nothing is bought; no typed words between strangers; a child's place stays closed to strangers; and every line and drawing is our own.</p>
+  <p>Not verified: no person has played this sketch, the sounds were not heard on a real speaker, and the drawings are a sketch's, not yet to the art standard.</p>
+</section>
+</main>
+<script src="mascot.js"></script>
+<script src="wild.js"></script>
+<script src="wild-sound.js"></script>
+<script src="wild-stage.js"></script>
+<script>
+  KTF2.startStage(document.getElementById("play"));
+  KTF2.startGallery(document.getElementById("beasts"));
+</script>
+</body>
+</html>
