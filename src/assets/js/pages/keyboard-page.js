@@ -439,7 +439,7 @@ const PARTS = {
     ],
   },
   keys: {
-    value: () => (worn().ids.artisan ? `${valueOf("artisan")} on Escape` : "None"),
+    value: keysSay,
     body: (r) => [...jobFields(), grid("On Escape", partChoices("artisan", r, (p) => (p ? portrait(p.id) : nothing())))],
   },
   lights: {
@@ -733,6 +733,18 @@ function selectField(id, label, options, value, onPick) {
   sel.value = value;
   sel.addEventListener("change", () => onPick(sel.value));
   return h("div", { class: "wb-field" }, h("label", { class: "wb-field__name", for: id, text: label }), sel);
+}
+/* What the closed row says is set: every choice under it that is not as it came. */
+function keysSay() {
+  const kept = cleanKeyJobs(prefs().keyJobs), all = Object.entries(kept.keys).filter(([c]) => c !== kept.hold), given = all.filter(([, l]) => l.length), bare = all.length - given.length, pad = prefs().pad || {}, out = [];
+  if (given.length === 1) { const [c, l] = given[0]; out.push(`${titleOf(c)}: ${l.length > 1 ? `${n(l.length)} jobs` : lowFirst(jobsText(l))}`); }
+  else if (given.length) out.push(`${n(given.length)} keys with a job`);
+  if (bare) out.push(`${n(bare)} ${bare === 1 ? "key" : "keys"} with no job`);
+  if (kept.hold) out.push(`hold ${titleOf(kept.hold)}`);
+  if (seen().form === "75" && kept.knob && kept.knob !== "volume") out.push(`the knob turns ${lowFirst(KNOBS[kept.knob])}`);
+  if (Object.keys(pad.knobs || {}).length + Object.keys(pad.pads || {}).length) out.push("a pad of knobs");
+  if (worn().ids.artisan) out.push(`${valueOf("artisan")} on Escape`);
+  return out.length ? out.join(", ").replace(/^./, (c) => c.toUpperCase()) : "None";
 }
 const jobOptions = (none) => [h("option", { value: "", text: none }), ...JOB_GROUPS.map(([g, list]) => h("optgroup", { label: g }, Object.entries(list).map(([id, [name]]) => h("option", { value: id, text: name }))))];
 function jobFields() {
