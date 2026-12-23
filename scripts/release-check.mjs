@@ -481,7 +481,7 @@ function gatesFor(files, at = () => "") {
       for (const g of ALL.filter((x) => /^og-|^share-|stats-share|item-pages|short-links/.test(x))) add(g, f);
     }
     /* What comes from others, and its notices (check-licenses). */
-    if (/^(src\/assets\/vendor\/|src\/data\/words\/|src\/data\/quiz\/|lib\/wordlist-registry\.js|src\/assets\/js\/engine\/(sounds|bg-catalog|backgrounds|space-backgrounds)\.js|workers\/api\/package-lock\.json|THIRD-PARTY-NOTICES\.md|LICENSES\.md)/.test(f)) add("licenses", f);
+    if (/^(src\/assets\/vendor\/|src\/data\/words\/|src\/data\/quiz\/|lib\/wordlist-registry\.js|src\/assets\/js\/engine\/(sounds|bg-catalog|bg-running|bg-hosted|backgrounds|space-backgrounds)\.js|workers\/api\/package-lock\.json|THIRD-PARTY-NOTICES\.md|LICENSES\.md)/.test(f)) add("licenses", f);
     if (/^(src\/data\/|src\/_data\/|src\/assets\/js\/engine\/wordfilter)/.test(f)) {
       for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "poems", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }
