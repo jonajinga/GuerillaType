@@ -25,6 +25,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [dictionary.md](dictionary.md): the whole dictionary, A to Z. Done: release 236.
 - [duels-and-live-races.md](duels-and-live-races.md): duels and live races. In work: releases 476 to 484 have shipped.
 - [endurance.md](endurance.md): long runs from five minutes to a whole book. See the plan.
+- [facts.md](facts.md): facts by the thousand, written afresh and checked, with the measurements behind the plan. In work: the proof of 200 is on `task/facts-proof`, unsigned.
 - [families.md](families.md): a safe start for a child, and a picture book a family types together, with boards. Waiting: the file says nothing is built.
 - [groups.md](groups.md): what camps, classes, and families share: one way in, safety, cost, and the build order. Waiting: the file says nothing is built.
 - [guerrilla-theme.md](guerrilla-theme.md): the owner's decisions of November 22, 2026, item by item. In work: several items are built.

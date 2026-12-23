@@ -1,0 +1,96 @@
+{
+ "batch": "earth-2",
+ "facts": {
+  "lf-earth-0051": {
+   "text": "da8a7acc7c47b5793cc8e2c52095dd28dc360da2376df96ecc2fce20c74bf718",
+   "revision": "1326770239",
+   "article": "9abc3df7c31b9172496511f42683be8147a5986b9b41016e59c0c64f4a188bf9",
+   "source": "6b86204200dcd8c5eaef063e23504f206bbe3a488f991a66c21986066b662e81",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2",
+     "quote": "re-routed through the sinkhole on February 2, 2020, undercutting the lava dam (which"
+    },
+    {
+     "in": "2020",
+     "quote": "through the sinkhole on February 2, 2020, undercutting the lava dam (which collapsed"
+    }
+   ]
+  },
+  "lf-earth-0052": {
+   "text": "9f0a8fbdbb2c7e31738e535d3e0e4d51b77c913a7cc24f1f1dc90c4657a80b1c",
+   "revision": "1390662315",
+   "article": "2ff722672fdfd4b4f02e6aacf008f84c6792cc427059fe07c7d29f650f37e6cb",
+   "source": "f294d29b112fee8d05f386d4aadec897b64486c294fc3edfe5623588617b69d3",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0053": {
+   "text": "5e97b6ae060ee98e4cd5de88df1d25b1cd7ef51ec530de73d0b1dcd225bd140e",
+   "revision": "1299188001",
+   "article": "12e424192239beb75ee004fff9743725e100030587bd9b7017fa1a30ecd40a84",
+   "source": "b4137490a73e26427f4f7eec1167a9192a3ee9eea0a4afef27cdfe0e07626bc1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0054": {
+   "text": "aea5e5b334f30d369a05a4cc3f16f837bf0a48c694d9a32a2fc0ee703922536a",
+   "revision": "1375037386",
+   "article": "a4093c5064aefc9bc69a6d9fece9a34e55260e150e2393e586eb9c168cc3d7d9",
+   "source": "ea0d8b2225d8b3a6bb748e5f13171bd6484a71b6b898b19637d483896ccfd1af",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0055": {
+   "text": "59a91bb658d5d8aa84ae9a5f849b95c8ad5cc7e4ee12efa217753172b83bd2fc",
+   "revision": "1392643464",
+   "article": "0f75c5ad685557ffbe1161a2a20a0e93bdaab31024e366115fcbd91d67caf385",
+   "source": "c0d91f6de7f8ac693a9a425a322a99a4048039cb2e0446ef947f4f7883f4f846",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "20",
+     "quote": "it is observed that more than 20 public bodies and institutions are assigned"
+    },
+    {
+     "in": "three",
+     "quote": "bird species is recorded in Turkey; three quarters of them, 352 bird species"
+    }
+   ]
+  },
+  "lf-earth-0056": {
+   "text": "6eb8fcf4b78f02602951ee75af8702402daf9adc7aba1b43680183a7e20c9266",
+   "revision": "1392641220",
+   "article": "da9bf898cb678794e8280c9456e8a39b3094733498b4a4afad6826ceea8dd205",
+   "source": "166d912ce6a2d72cc1bdaf03f3b8a5a708bfe3f6d8702b9d6282eced417c36e7",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0057": {
+   "text": "9f38d947e4268b562f46d9aea0ea8b01613e6cbea741a6ee09896a62ec178500",
+   "revision": "1378045870",
+   "article": "fcbc44f243af2ed4d01a5b4698c16e78125f1e7b0fc1f6438b8d6e19942c9421",
+   "source": "4ff0442cefeec02411fc0710b46ca1e5f19a8507a7b511badb96155253d26df0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "185 million",
+     "quote": "coast. The property's geology displays approximately 185 million years of the Earth's history, including"
+    },
+    {
+     "in": "300",
+     "quote": "to Earth science investigations for over 300 years, the Dorset and East Devon"
+    }
+   ]
+  },
+  "lf-earth-0058": {
+   "text": "4075ee08a736d6c8d40762634629e4d508ea1fb742f3b1e6186f612705330e46",
+   "revision": "1389277946",
+   "article": "ea090e0b6699ec29ed3a8500f69e70f69e4909cc15b0023d0c0822400a73a863",
+   "source": "745e466db1d2c024948bc44fd7eb8276d95296262d519441432c668df3262482",
+   "shared8": 0,
+   "numbers": []
+  }
+ }
+}
