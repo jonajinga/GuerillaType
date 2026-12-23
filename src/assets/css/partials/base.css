@@ -19,10 +19,16 @@ main,section,article,.site-main,.site-footer{background:transparent}
    scroll-margin (prose, articles, posts) are more specific and keep it. */
 :target{scroll-margin-top:calc(var(--header-h, 64px) + var(--space-4))}
 
-/* Icons are Lucide, placed by the inlineSvg shortcode: stroke in the
-   color of the text around them, never shrunk by a flex row. */
-/* Release 204 (the owner, November 28, 2026): every Lucide icon is drawn at stroke 1.75, whatever its file says. */
-.icon{flex-shrink:0;stroke:currentColor;stroke-width:1.75}
+/* The icons are our own (art/icons/STANDARD.md), placed by the inlineSvg
+   shortcode: filled drawings in the color of the text around them, never
+   shrunk by a flex row. Their sizes are in rem, so they grow with larger
+   text. More contrast, when a person asks for it, thickens every line.
+   A pressed heart, star, or pin fills up: its rings all run one way, so
+   the other fill rule makes it solid. */
+.icon{flex-shrink:0;fill:currentColor;fill-rule:evenodd}
+@media (prefers-contrast:more){.icon{stroke:currentColor;stroke-width:.6}}
+.icon--on,[aria-current] .icon--rest{display:none}
+[aria-current] .icon--on{display:inline}
 
 /* Inter carries the UI chrome: anything you press, type into, or read
    as a label. Prose stays in the serif. */

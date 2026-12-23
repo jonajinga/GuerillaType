@@ -135,7 +135,7 @@ const COAST_MS = 1500;
 /* Race now (release 540): recordings are seats numbered from here, past
    any seat a room can have. */
 const REC_N = 100;
-/* "Recording", with Lucide's history icon, after a recording's name. */
+/* "Recording", with the replay icon, after a recording's name. */
 function recMark() {
   const m = document.createElement("span");
   m.className = "live-rec";

@@ -148,7 +148,7 @@ console.log("\n## G. The rules in the code");
   chk(!/\bfetch\(|sendBeacon|XMLHttpRequest|gt-api/.test(share + pic.replace(/fetch[^\n]*\n/g, (s) => (/url\(\/assets\/fonts\/og\//.test(s) ? "" : s))), "nothing about the picture is sent to this site");
   chk(/nav\.share && nav\.canShare && nav\.canShare\(\{ files: \[file\] \}\)/.test(share) && /await nav\.share\(\{ files: \[file\], title: model\.title, url: link \}\)/.test(share) && /openSheet\(/.test(share), "Share is the device's own share with the picture and the link, else the sheet (56.2)");
   chk(/Copy picture and link/.test(share) && /Save picture/.test(share) && /Copy link only/.test(share) && /The picture shows your speed, your accuracy and the blocks\. It has no name and none of the words\./.test(share), "the sheet's three rows and what it says");
-  chk(/icon\("image"\)/.test(share) && /icon\("copy"\)/.test(share) && /icon\("download"\)/.test(share), "its icons are Lucide's, from util/icons.js");
+  chk(/icon\("image"\)/.test(share) && /icon\("copy"\)/.test(share) && /icon\("download"\)/.test(share), "its icons are our own, from util/icons.js");
 }
 
 if (B) {

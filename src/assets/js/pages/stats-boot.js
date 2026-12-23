@@ -27,7 +27,7 @@ import { writePreference } from "../util/pref-write.js";
 import { localDayIso } from "../util/format.js";
 import { graphsFromZero, wholeAccuracy, hasConsistency, CONSISTENCY_NONE } from "../util/number-look.js";
 import { currentStreak } from "../engine/public-summary.js";
-import { $, htmlEscape, toast } from "../util/dom.js";
+import { $, htmlEscape, mark, toast } from "../util/dom.js";
 import { accuracySummary, totalsOf, fmtPct, fmtShare, fmtRate, timeText, MIN_FIX_ERRORS } from "../stats/accuracy-view.js";
 import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels, ruleText, runWpm, runRaw } from "../util/speed-unit.js";
 import { slowScore, usualRatio } from "../engine/slow-words.js";
@@ -1442,7 +1442,7 @@ const sessions = profile.sessions || [];
 /* What the button does, and no more (release 41a, part 2): the sheet
    says who can open the link, and the privacy page where it is kept. */
 const SHARE_TIP = "Share this run.";
-const SHARE_ICON = `<svg class="session-row__share-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>`;
+const SHARE_ICON = mark("share", "session-row__share-icon");
 const sessionsById = new Map();
 for (const s of sessions) if (s && s.id) sessionsById.set(String(s.id), s);
 
@@ -1642,7 +1642,7 @@ async function wireRowShare(root) {
    nothing for it. share.js announces every change with a document
    event, and the rows follow. */
 const SHORT_LINKS_KEY = "tt:short-links";
-const TRASH_ICON = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`;
+const TRASH_ICON = mark("trash");
 let shortLinksMod = null;
 const loadShortLinks = () => (shortLinksMod || (shortLinksMod = import("../share/short-link.js").catch((e) => { shortLinksMod = null; throw e; })));
 const lineCodes = new WeakMap();

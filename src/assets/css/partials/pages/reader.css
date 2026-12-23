@@ -75,7 +75,7 @@
 .reader__menu .quote-marks__fav{flex:1 1 100%}
 .reader__menu .quote-marks__fav[aria-pressed="true"]{background:transparent;color:var(--fg-0)}
 .reader__menu .quote-marks__fav[aria-pressed="true"] .more-menu__icon{color:var(--accent)}
-.reader__menu .quote-marks__fav[aria-pressed="true"] .icon{fill:currentColor}
+.reader__menu .quote-marks__fav[aria-pressed="true"] .icon{fill-rule:nonzero}
 .reader__menu .quote-marks__stars{padding-left:calc(.75rem + 18px + .7rem - 12px)}
 .reader__menu .quote-marks__note{flex-basis:100%;padding:0 .75rem .5rem}
 
@@ -233,7 +233,7 @@ html[data-zen] .reader__zen-exit{
   border:1px solid var(--rule);border-radius:50%;background:var(--bg-0);color:var(--fg-0);
   cursor:pointer;opacity:0;pointer-events:none;
 }
-html[data-zen] .reader__zen-exit .icon{width:20px;height:20px}
+html[data-zen] .reader__zen-exit .icon{width:1.25rem;height:1.25rem}
 html[data-zen][data-zen-awake] .reader__zen-exit,
 html[data-zen] .reader__zen-exit:focus{opacity:1;pointer-events:auto}
 html[data-zen] .reader__zen-exit:hover{background:var(--bg-1)}
@@ -278,7 +278,7 @@ html[data-zen][data-bg-sound] .bg-corner{
   border:1px solid var(--rule);border-radius:var(--radius-pill);background:var(--bg-0);color:var(--fg-0);cursor:pointer;
   opacity:0;
 }
-html[data-zen] .bg-corner .icon{width:18px;height:18px}
+html[data-zen] .bg-corner .icon{width:1.25rem;height:1.25rem}
 html[data-zen] .bg-corner[aria-pressed="true"]{color:var(--accent)}
 html[data-zen][data-zen-awake] .bg-corner,
 html[data-zen] .bg-corner:hover,
@@ -294,12 +294,12 @@ html[data-zen] .bg-corner:focus-visible{outline:2px solid var(--ring,var(--focus
 /* A quote's, an idiom's, a poem's or a parable's marks: Typed, Read. */
 .reader__mark{display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--fs-200);color:var(--fg-2)}
 .reader__done[hidden]{display:none}
-.reader__done .icon{width:18px;height:18px;flex:none}
+.reader__done .icon{width:1.25rem;height:1.25rem;flex:none}
 .reader__pager{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap}
 .reader__pager .btn{gap:var(--space-1)}
 .reader__fin{min-height:var(--tap-target);display:inline-flex;align-items:center;font-family:var(--font-reading);font-size:var(--fs-600);font-style:italic;color:var(--fg-0)}
 .reader__fin[hidden]{display:none}
-.reader__pager .btn .icon{width:18px;height:18px}
+.reader__pager .btn .icon{width:1.25rem;height:1.25rem}
 .reader__count,.reader__count-short{font-size:var(--fs-200);color:var(--fg-2)}
 .reader__status{margin:var(--space-6) auto;max-width:32rem;text-align:center;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
 @media (max-width:479.98px){
@@ -411,7 +411,7 @@ html[data-zen][data-read-mode] .test-bar{display:none !important}
 .reader__other-link{display:inline-flex;align-items:center;gap:var(--space-1);min-height:44px;padding:0 var(--space-1);color:var(--fg-1);text-decoration:none;border-radius:var(--radius-sm)}
 .reader__other-link:hover{color:var(--fg-0);text-decoration:underline;text-underline-offset:3px}
 .reader__other-link:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
-.reader__other-link .icon{width:18px;height:18px}
+.reader__other-link .icon{width:1.25rem;height:1.25rem}
 /* A fact's source under it (read-boot.js openShort): quiet, in the
    site's own type, as the wiki credit is. */
 .reader__source a{display:inline-block;padding-block:12px;margin-block:-12px}

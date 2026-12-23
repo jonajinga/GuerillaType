@@ -28,7 +28,7 @@ import { MIX_MAX, isMix, mixId, mixLists } from "../engine/list-mix.js";
 import { mixesOf, saveMix, deleteMix, oneListName, MIX_NAME_MAX } from "../word-mixes.js";
 import { scriptForWordlist, SCRIPT_NAMES } from "../engine/typing-fonts.js";
 import { sharedTestAddress } from "../engine/shared-test.js";
-import { iconNode } from "../util/icons.js";
+import { icon, iconNode } from "../util/icons.js";
 import { yourLists } from "../engine/your-lists.js";
 import { listLangNow, keepListLang } from "../util/list-lang.js";
 import { getActive } from "../profiles.js";
@@ -91,7 +91,7 @@ export function search(rows, query, limit = 40) {
   return scored.slice(0, limit).map(([, r]) => r);
 }
 
-const CROSS = `<svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+const CROSS = icon("x");
 function build() {
   dialog = document.createElement("dialog");
   dialog.className = "dialog wordlist-find";

@@ -46,7 +46,7 @@
 /* A chevron after the word, so it reads as the link it is and not as a
    heading with nothing under it (December 12, 2026). */
 .learn-front__link{gap:.15rem}
-.learn-front__link .icon{width:18px;height:18px;flex:none;color:var(--fg-2)}
+.learn-front__link .icon{width:1.25rem;height:1.25rem;flex:none;color:var(--fg-2)}
 /* The line runs through every dot; the first starts at its dot. */
 /* Open, the rest of the stages follow the first five, and the link to
    close them again comes after them. */

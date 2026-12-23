@@ -1,4 +1,4 @@
-/* Lucide drawings for markup the Stats scripts build. The page carries
+/* The icons for markup the Stats scripts build. The page carries
    them once, in <template id="stats-icons"> (stats.njk, written there by
    the inlineSvg shortcode), and this hands out a copy by name. Decorative
    always: the words beside an icon carry its meaning. */

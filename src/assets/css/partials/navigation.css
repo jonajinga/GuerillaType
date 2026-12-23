@@ -18,7 +18,12 @@
 /* Glass (the owner's choice of December 10, 2026: direction B in A's
    look): the page shows softly through the header and the phone's bar.
    --glass is set solid for someone who asks for less transparency. */
-:root{--bar-clear:84px;--glass:color-mix(in srgb, var(--bg-0) 74%, transparent);--glass-blur:saturate(1.8) blur(20px);--tint:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+:root{--bar-clear:84px;
+  /* The phone's bar as five keys: a key's top and its front edge, the
+     plate they stand on, and the key that is held down. */
+  --key-cap:var(--bg-0);--key-side:color-mix(in srgb, var(--fg-0) 30%, var(--bg-0));--key-plate:color-mix(in srgb, var(--fg-0) 14%, var(--bg-0));--key-on-side:color-mix(in srgb, var(--fg-0) 60%, var(--bg-0));
+  --glass:color-mix(in srgb, var(--bg-0) 74%, transparent);--glass-blur:saturate(1.8) blur(20px);--tint:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+@supports (color:light-dark(#000,#fff)){:root{--key-cap:light-dark(var(--bg-0), color-mix(in srgb, var(--fg-0) 20%, var(--bg-0)));--key-side:light-dark(color-mix(in srgb, var(--fg-0) 30%, var(--bg-0)), color-mix(in srgb, #000 70%, var(--bg-0)));--key-plate:light-dark(color-mix(in srgb, var(--fg-0) 14%, var(--bg-0)), color-mix(in srgb, var(--fg-0) 9%, var(--bg-0)))}}
 @media (prefers-reduced-transparency:reduce){:root{--glass:var(--bg-0);--glass-blur:none}}
 .site-header{
   position:sticky;top:0;z-index:var(--z-header);
@@ -221,7 +226,7 @@
   transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 .header-button:hover{background:var(--bg-1);color:var(--fg-0)}
-.header-button .icon{width:20px;height:20px}
+.header-button .icon{width:1.25rem;height:1.25rem}
 /* Search has its own button from 768 px, and the menu's is not shown
    there; below, the other way round (release 371). */
 .header-search__label,.header-search__key{display:none}
@@ -233,7 +238,7 @@
   .header-search{position:relative;width:210px;height:36px;justify-content:flex-start;gap:8px;padding:0 6px 0 12px;margin-right:var(--space-2);border-radius:var(--radius-pill);background:var(--tint);color:var(--fg-2)}
   .header-search::before{content:"";position:absolute;inset:-4px 0}
   .header-search:hover{background:color-mix(in srgb, var(--fg-0) 11%, transparent)}
-  .header-search .icon{width:16px;height:16px;flex:none}
+  .header-search .icon{width:1rem;height:1rem;flex:none}
   .header-search__label{display:block;flex:1;text-align:left;font-size:.9375rem}
   .header-search__key{display:grid;place-items:center;min-width:24px;height:24px;border-radius:6px;background:var(--bg-0);box-shadow:0 0 0 1px var(--sep);font-family:var(--font-sans);font-size:.8125rem;font-style:normal;color:var(--fg-1)}
 }
@@ -354,13 +359,13 @@ html[data-you] .you-disc{
 .tab-bar{display:none}
 @media (max-width:767.98px) and (min-height:500px){
   .tab-bar{
-    /* A capsule that floats over the page's foot, the page blurred
-       behind it. Five tabs in both builds, You the last: equal columns. */
+    /* Five keycaps on a plate that floats over the page's foot (Release
+       712, plans/icons.md). You the last, in both builds: equal columns. */
     position:fixed;z-index:var(--z-bar);
     left:max(12px, env(safe-area-inset-left));right:max(12px, env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
     display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0, 1fr);
-    padding:4px;border:1px solid var(--sep);border-radius:32px;
-    background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    gap:4px;padding:5px 5px 8px;border:1px solid var(--key-side);border-radius:18px;
+    background:var(--key-plate);
     box-shadow:0 10px 30px rgba(0,0,0,.16), 0 1px 2px rgba(0,0,0,.10);
   }
   /* Any reason to step aside (nav.js) hides it at once, with no slide. */
@@ -385,23 +390,36 @@ html[data-you] .you-disc{
 @keyframes tab-bar-in{from{transform:translateY(100%)}to{transform:none}}
 .tab-bar__tab{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-width:0;min-height:56px;padding:4px 2px;border:0;border-radius:28px;
-  background:transparent;color:var(--fg-2);cursor:pointer;text-decoration:none;
-  font-family:var(--font-sans);
+  min-width:0;min-height:51px;padding:3px 0;border:0;border-radius:10px;
+  background:var(--key-cap);color:var(--fg-0);box-shadow:0 4px 0 var(--key-side);cursor:pointer;text-decoration:none;
+  font-family:var(--font-sans);-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
 }
-.tab-bar__tab:hover{color:var(--fg-0)}
-.tab-bar__icon{position:relative;display:flex;align-items:center;justify-content:center;width:min(56px, 100%);height:26px}
-.tab-bar__icon .icon{width:24px;height:24px}
-.tab-bar__label{font-size:.75rem;line-height:1.15;text-align:center;overflow-wrap:anywhere}
-.tab-bar__tab[aria-current]{color:var(--fg-0)}
+.tab-bar__icon{position:relative;display:flex;align-items:center;justify-content:center;width:min(56px, 100%);height:1.625rem}
+.tab-bar__icon .icon{width:1.5rem;height:1.5rem}
+.tab-bar__label{font-size:.75rem;line-height:1.15;text-align:center}
 .tab-bar__tab[aria-current] .tab-bar__label{font-weight:var(--fw-semibold)}
-/* The tab you are on, and You while its menu is open: a tint around the whole tab. */
-.tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{background:color-mix(in srgb, var(--fg-0) 10%, transparent)}
-.tab-bar__you .you-disc{width:26px;height:26px}
+/* A key under the thumb goes down, and its icon fills. The key of the
+   part you are on, and You while its menu is open, stays down and lit. */
+.tab-bar__tab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--key-side)}
+.tab-bar__tab:active .icon--rest{display:none}
+.tab-bar__tab:active .icon--on{display:inline}
+.tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{background:var(--fg-0);color:var(--bg-0);transform:translateY(3px);box-shadow:0 1px 0 var(--key-on-side)}
+@media (prefers-reduced-motion:reduce){.tab-bar__tab{transition:none}}
+/* Large text on a narrow phone: two rows of keys, three and two. The
+   width is in em so that it grows with the text. */
+@media (max-width:17.4em) and (min-height:500px){
+  :root{--bar-clear:calc(5rem + 66px)}
+  .tab-bar{display:flex;flex-wrap:wrap;row-gap:8px}
+  .tab-bar__tab{flex:1 1 30%}
+  .tab-bar__label{font-size:min(.75rem, 6.4vw)}
+}
+.tab-bar__you .you-disc{width:1.625rem;height:1.625rem}
 .tab-bar__you .notice-dot{top:-1px;right:calc(50% - 18px)}
 @media (forced-colors:active){
   .tab-bar{border-color:CanvasText}
-  .tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{outline:2px solid CanvasText;outline-offset:-2px}
+  .tab-bar__tab{border:1px solid ButtonText}
+  .tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{background:Highlight;color:HighlightText;forced-color-adjust:none}
   .section-nav__button[aria-current="true"]{text-decoration:underline}
   .header-pic[aria-current]::after{background:CanvasText}
 }
@@ -441,7 +459,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
   width:44px;height:44px;border:0;border-radius:999px;
   background:var(--bg-2);color:var(--fg-0);cursor:pointer;
 }
-.tab-sheet__close .icon{width:20px;height:20px}
+.tab-sheet__close .icon{width:1.25rem;height:1.25rem}
 .tab-sheet__close:hover{background:var(--rule-soft)}
 @media (forced-colors:active){
   .tab-sheet__inner{border:1px solid CanvasText}
@@ -483,7 +501,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
 /* Signed out, with accounts, Sign in stands in the name's place
    (release 367): a 44 px link, there from the first paint. */
 .pm-card__signin{display:inline-flex;align-items:center;gap:2px;min-height:44px;color:inherit;text-decoration:none;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold)}
-.pm-card__signin .icon{width:16px;height:16px}
+.pm-card__signin .icon{width:1rem;height:1rem}
 html:not([data-signed-in]) .pm-card__signin ~ .pm-card__name{display:none}
 .pm-card__name,.pm-card__sub{margin:0;font-family:var(--font-sans);overflow-wrap:anywhere}
 /* The codename is never cut (the owner, November 29, 2026): it wraps,
@@ -503,7 +521,7 @@ a.pm-card__coins{min-height:44px;min-width:44px;justify-content:flex-end}
 .pm-coin,.pm-logbook{display:inline-flex}
 .pm-coin .coin,.pm-logbook .logbook{display:block}
 .pm-search{position:relative;display:flex;align-items:center;gap:var(--space-2);min-height:44px;padding:0 var(--space-3);border-radius:var(--radius);background:var(--bg-2);color:var(--fg-2)}
-.pm-search .icon{flex:none;width:18px;height:18px}
+.pm-search .icon{flex:none;width:1.25rem;height:1.25rem}
 /* A button drawn as a field (release 371): a press opens the site search. */
 button.pm-search{width:100%;border:0;cursor:pointer;font-family:var(--font-sans);font-size:1rem;text-align:left}
 .pm-search__label{flex:1 1 auto;min-width:0}
@@ -515,7 +533,7 @@ button.pm-search{width:100%;border:0;cursor:pointer;font-family:var(--font-sans)
   border:0;border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);cursor:pointer;
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);text-align:left;white-space:nowrap;
 }
-.pm-btn .icon{flex:none;width:18px;height:18px}
+.pm-btn .icon{flex:none;width:1.25rem;height:1.25rem}
 .pm-btn:hover,.pm-btn[aria-expanded="true"]{background:var(--bg-3)}
 .pm-btn__label{overflow-wrap:anywhere}
 .pm-btn__value{margin-left:auto;color:var(--fg-2);font-size:var(--fs-200)}
@@ -526,7 +544,7 @@ button.pm-search{width:100%;border:0;cursor:pointer;font-family:var(--font-sans)
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);text-align:left;text-decoration:none;white-space:nowrap;
 }
 .pm-row[hidden]{display:none}
-.pm-row .icon{flex:none;width:18px;height:18px;color:var(--fg-1)}
+.pm-row .icon{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-1)}
 .pm-row__label{min-width:0;overflow-wrap:anywhere}
 .pm-row:hover{background:var(--bg-2)}
 .pm-row[aria-current="page"]{background:var(--bg-2);font-weight:var(--fw-semibold)}
@@ -620,7 +638,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 }
 .site-footer__toggle > span:first-child{flex:1 1 auto}
 .site-footer__chevron{display:flex;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
-.site-footer__chevron .icon{width:18px;height:18px}
+.site-footer__chevron .icon{width:1.25rem;height:1.25rem}
 .site-footer__toggle[aria-expanded="true"] .site-footer__chevron{transform:rotate(180deg)}
 .site-footer__toggle:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius-sm)}
 .site-footer__name{display:none}
@@ -675,7 +693,6 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
   .picture-menu .sheet__close:hover,.pm-window .sheet__close:hover,
   .tab-sheet__close:hover,
   .section-panel__row:not(:has(> [aria-current])):hover{background:transparent}
-  .tab-bar__tab:not([aria-current]):hover{color:var(--fg-2)}
 }
 
 /* ---- Printing: no navigation on paper ---- */
@@ -692,7 +709,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .announce__close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-1);cursor:pointer}
 .announce__close:hover{background:var(--bg-1)}
 .announce__close:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
-.announce__close svg{width:18px;height:18px}
+.announce__close svg{width:1.25rem;height:1.25rem}
 /* From 768 px (the owner, November 30, 2026: "On desktop the
    announcement should be centered"): the bar keeps to the page's column
    (--frame-pad, as the header does), its words centered in it, and the
@@ -776,17 +793,17 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .mc .mc-lead{display:flex;align-items:center;gap:.85rem;height:auto;min-height:64px;padding:.75rem .9rem;border-radius:16px;background:color-mix(in srgb, var(--fg-0) 6%, transparent);color:var(--fg-0);line-height:1.25;white-space:normal}
 .mc .mc-lead:hover{background:color-mix(in srgb, var(--fg-0) 10%, transparent);color:var(--fg-0)}
 .mc-lead__icon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--fg-0);color:var(--bg-0)}
-.mc-lead__icon .icon{width:20px;height:20px}
+.mc-lead__icon .icon{width:1.25rem;height:1.25rem}
 .mc-lead__text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .mc-lead__label{font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em;line-height:1.2}
 .mc-lead__line{font-size:.8125rem;font-weight:var(--fw-regular);color:var(--fg-2);line-height:1.25;font-variant-numeric:tabular-nums}
 .mc-lead__go{flex:none;display:flex;color:var(--fg-2)}
-.mc-lead__go .icon{width:18px;height:18px}
+.mc-lead__go .icon{width:1.25rem;height:1.25rem}
 .mc-start{display:flex;flex-direction:column;gap:2px;min-width:0}
 .mc-start__title{margin:0;font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
 .mc .mc-start__link{display:inline-flex;align-items:center;gap:.25rem;height:auto;min-height:44px;padding:0 .6rem;border-radius:10px;color:var(--fg-0);font-size:1.0625rem;font-weight:var(--fw-semibold);line-height:1.2;white-space:normal}
 .mc .mc-start__link:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
-.mc-start__link .icon{flex:none;width:16px;height:16px;color:var(--fg-2)}
+.mc-start__link .icon{flex:none;width:1rem;height:1rem;color:var(--fg-2)}
 .mc-choice{display:flex;align-items:center;gap:.5rem;min-height:48px;padding-left:.6rem}
 .mc-choice__label{flex:none;width:5.5rem;font-size:.875rem;font-weight:var(--fw-medium);color:var(--fg-2)}
 /* Quick choices as the owner wrote them, "Time | 15 - 30 - 60 - Custom": plain
@@ -807,24 +824,24 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .mc-custom__start{flex:none;height:44px;padding:0 1rem;border:0;border-radius:999px;background:var(--fg-0);color:var(--bg-0);font:inherit;font-size:.9375rem;font-weight:var(--fw-semibold);cursor:pointer}
 .mc-custom__close{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--fg-2);cursor:pointer}
 .mc-custom__close:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
-.mc-custom__close .icon{width:18px;height:18px}
+.mc-custom__close .icon{width:1.25rem;height:1.25rem}
 .mc-custom__hint,.mc-custom__limit{flex:1 0 100%;margin:0;font-size:.8125rem;line-height:1.3;color:var(--fg-1)}
 .mc-custom__hint{color:var(--fg-2)}
 .mc-custom__hint[hidden],.mc-custom__limit:empty{display:none}
 @media (forced-colors:active){.mc-custom__start{border:1px solid ButtonText}}
-.mc-join .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.mc-join .icon{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-2)}
 .mc-group{min-width:0}
 .mc-group__title{margin:0;padding:.35rem .6rem .25rem;font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
 .mc-rows{margin:0;padding:0;list-style:none}
 .mc .mc-row{display:flex;align-items:center;gap:.7rem;height:auto;min-height:44px;padding:.3rem .6rem;border-radius:10px;color:var(--fg-0);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.25;white-space:normal}
-.mc-row .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.mc-row .icon{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-2)}
 .mc-row__label{min-width:0;overflow-wrap:anywhere}
 .mc .mc-row:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
 .mc .mc-pick[aria-current="page"]{font-weight:var(--fw-semibold);text-decoration:underline;text-underline-offset:.2em}
 .mc .mc-row[aria-current="page"]{background:color-mix(in srgb, var(--fg-0) 10%, transparent);font-weight:var(--fw-semibold)}
 .mc .mc-all{justify-self:start;display:inline-flex;align-items:center;gap:.35rem;height:auto;min-height:44px;padding:0 .6rem;border-radius:10px;color:var(--fg-1);font-size:.875rem;font-weight:var(--fw-medium);line-height:1.2;white-space:normal}
 .mc .mc-all:hover{color:var(--fg-0);background:color-mix(in srgb, var(--fg-0) 7%, transparent)}
-.mc-all .icon{flex:none;width:16px;height:16px}
+.mc-all .icon{flex:none;width:1rem;height:1rem}
 @media (forced-colors:active){
   .mc .mc-lead,.mc .mc-join{border:1px solid ButtonText}
   .mc .mc-pick + .mc-pick::before{background:CanvasText}
@@ -872,7 +889,7 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .mc--page .mc-rows{border-radius:16px;background:var(--bg-1);overflow:hidden}
 .mc--page .mc-row{position:relative;min-height:52px;padding:.4rem .9rem;border-radius:0;font-size:1rem}
 .mc--page li + li .mc-row::before{content:"";position:absolute;top:0;left:2.75rem;right:0;height:1px;background:var(--rule-soft)}
-.mc--page .mc-row::after{content:"";flex:none;margin-left:auto;width:7px;height:7px;border-right:1.5px solid var(--fg-2);border-top:1.5px solid var(--fg-2);transform:rotate(45deg);opacity:.7}
+.mc--page .mc-row::after{content:"";flex:none;margin-left:auto;width:1rem;height:1rem;background:var(--fg-2);-webkit-mask:url(/assets/img/icons/chevron-right.svg?v=cf81a730) center/contain no-repeat;mask:url(/assets/img/icons/chevron-right.svg?v=cf81a730) center/contain no-repeat}
 .mc--page .mc-foot{display:grid;gap:var(--space-4)}
 .mc--page .mc-all{justify-self:stretch;justify-content:space-between;min-height:52px;padding:0 .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);font-size:1rem}
 @media (min-width:768px){
@@ -910,4 +927,5 @@ html[data-shell-wait] .tab-bar{visibility:hidden}
   :root .glist__row:has(> .glist__value):not(:has(> .glist__chevron)){flex-wrap:wrap}
   :root .glist__row:not(:has(> .glist__chevron)) > .glist__value{max-width:100%;margin-left:auto}
   :root .changelog__no > *{padding-inline:var(--space-2)!important}
+  :root .page-title__actions .info-btn .icon{width:24px;height:24px}
 }

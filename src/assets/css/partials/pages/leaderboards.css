@@ -35,7 +35,7 @@
    leave the name too little room, they move under it together. */
 .lb__head-actions{display:flex;flex:none;align-items:center;gap:var(--space-1)}
 .lb__filters-open{flex:none;gap:6px}
-.lb__filters-open .icon{width:18px;height:18px}
+.lb__filters-open .icon{width:1.25rem;height:1.25rem}
 .lb__window{display:flex;align-items:center;gap:var(--space-1);margin:var(--space-1) 0 var(--space-2)}
 .lb__period{flex:0 1 auto;min-width:0;margin:0;max-width:none;font-size:var(--fs-300);font-weight:var(--fw-medium);text-align:center;color:var(--fg-0)}
 .lb__near{margin:0 0 var(--space-2);max-width:none}
@@ -77,7 +77,7 @@
 .lb__you{color:var(--fg-2)}
 .lb__table td.lb__wpm{font-weight:var(--fw-semibold);color:var(--fg-0)}
 .lb__acc-word{display:none}
-.lb__verified .icon{width:16px;height:16px;color:var(--fg-2);vertical-align:middle}
+.lb__verified .icon{width:1rem;height:1rem;color:var(--fg-2);vertical-align:middle}
 .lb__empty{margin:0;padding:var(--space-4) 0;max-width:none;font-size:var(--fs-300);color:var(--fg-2);text-align:center}
 .lb__empty-text{margin:var(--space-3) 0 0;max-width:none}
 
@@ -125,12 +125,12 @@
 .lb-entry__facts dt{margin:0;font-weight:inherit}
 .lb-entry__facts dd{margin:0 0 0 auto}
 .lb-entry__verified{display:inline-flex;align-items:center;gap:6px}
-.lb-entry__verified .icon{flex:none;width:16px;height:16px}
+.lb-entry__verified .icon{flex:none;width:1rem;height:1rem}
 .lb-entry__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-3) 0}
 /* Signed out, "Sign in to add friends" takes a line of its own (release 83). */
 .lb-entry__actions .lb__follow[data-friend-state="out"]{flex-basis:100%}
 .lb-entry__actions .btn{flex:1 1 0;gap:6px}
-.lb-entry__actions .btn .icon{width:18px;height:18px}
+.lb-entry__actions .btn .icon{width:1.25rem;height:1.25rem}
 .lb-entry__note{margin:0 0 var(--space-3);max-width:none;font-size:var(--fs-200);color:var(--fg-0)}
 .lb-entry [hidden],.lb [hidden]{display:none}
 
@@ -317,7 +317,7 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 /* Every board, in three choices. */
 .lb-search{position:relative;margin:0 0 var(--space-3)}
 .lb-search__icon{position:absolute;left:12px;top:0;height:var(--tap-target);display:flex;align-items:center;color:var(--fg-2);pointer-events:none}
-.lb-search__icon .icon{width:18px;height:18px}
+.lb-search__icon .icon{width:1.25rem;height:1.25rem}
 .lb-search .lb-search__box{width:100%;min-height:var(--tap-target);padding:0 12px 0 40px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:var(--fs-300)}
 .lb-search__box:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .lb-search__results{display:flex;flex-direction:column;margin:var(--space-1) 0 0;padding:var(--space-1);border:1px solid var(--rule-soft);border-radius:var(--radius);background:var(--bg-0);list-style:none}
@@ -367,7 +367,7 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .lb-grid td.lb__when{color:var(--fg-2);white-space:nowrap;font-size:var(--fs-300)}
 .lb-grid td.lb__act{width:1%;padding-right:0;text-align:right;white-space:nowrap}
 .lb__act-btn{gap:6px;min-height:var(--tap-target);min-width:var(--tap-target)}
-.lb__act-btn .icon{width:18px;height:18px}
+.lb__act-btn .icon{width:1.25rem;height:1.25rem}
 /* Your row: its color, the words "(you)", and it stays in view while
    the board scrolls past it. */
 .lb-grid tr.is-me > *{position:sticky;top:calc(var(--header-h, 56px) + 4px);bottom:0;z-index:1;background:var(--bg-2)}
@@ -425,7 +425,7 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .lb__boardhead[hidden]{display:none}
 .lb__boardhead .lb__heading.lb__heading{flex:1 1 12rem;min-width:0;margin:0}
 .lb__change{flex:none;gap:6px;min-height:var(--tap-target)}
-.lb__change .icon{width:18px;height:18px}
+.lb__change .icon{width:1.25rem;height:1.25rem}
 /* Change board's sheet: the search, What and Which, Language and the
    list, one under another. */
 .lb-find .lb__controls{margin:0}

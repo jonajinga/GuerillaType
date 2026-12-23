@@ -6876,10 +6876,7 @@ function renderResults(r) {
     if (c === "\n") return "newline";
     return c;
   };
-  /* Icons: Lucide (lucide-static 1.57.0, ISC), drawn inline the way
-     the rest of this page draws them. Decorative: every one sits beside
-     its label. */
-  /* Icons: the card's own Lucide set (util/results-card-view.js). */
+  /* Icons: the card's own (util/results-card-view.js). */
   const ICONS = RESULT_ICONS;
   /* One badge (the owner's decision of 1 November 2026): a new best for
      this setup, the length, word list, extras, rules and keyboard layout

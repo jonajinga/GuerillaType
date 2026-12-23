@@ -56,7 +56,7 @@ html[data-panel-open] body > :not(dialog, .backdrop, #toast, [data-tippy-root]){
   border:1px solid var(--rule);border-radius:var(--radius);
   background:transparent;color:var(--fg-0);cursor:pointer;
 }
-.gt-panel__close .icon{width:20px;height:20px}
+.gt-panel__close .icon{width:1.25rem;height:1.25rem}
 .gt-panel__close:hover{background:var(--bg-1);border-color:var(--fg-1)}
 .gt-panel__close:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 

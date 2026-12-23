@@ -1,16 +1,1 @@
-<!-- @license lucide-static v1.57.0 - ISC -->
-<svg
-  class="lucide lucide-inbox"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
-  <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" fill-rule="evenodd"><path d="M10.83 1.25H9.17v4.08h-3L10 9.67l3.83-4.34h-3zM6.67 10H1.25v7.92h17.5V10h-5.42l-1.25 2.92H7.92zm10.58 5.42V11.5h-2.93l-1.25 2.92H6.93L5.68 11.5H2.75v3.92z"/></svg>
