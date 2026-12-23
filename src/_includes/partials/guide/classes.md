@@ -19,6 +19,10 @@ Pupils type the code on [Join a class](/classes/join/), with no account; the sit
 {% endguideTab %}
 {% endguideTabs %}
 
+### A computer pupils share
+
+Each pupil on a shared computer has a place of their own. Join a class, and the class's card on Practice, say whose place is open, with **Not you?** beside the name. Press it to open a new profile and join with the code, or to choose your own name if you have typed here before. The other pupil's place, runs and numbers stay as they are. A profile made this way stays in that browser.
+
 ### What the teacher sees
 
 The teacher sees each pupil's lessons passed, speed and accuracy, minutes typed this week and five weakest keys, and nothing they type. Speed and accuracy are over the last 30 runs, and minutes are since Monday. A pupil's browser sends these when Practice opens and after a run. Names are the site's, so ask each pupil which name is theirs.

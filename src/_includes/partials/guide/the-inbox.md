@@ -28,7 +28,7 @@ Notices are listed newest first, one row each, with who it is from, the subject 
 | Trades | An offer on gear you listed, a counter to your offer, or a trade the other trader finished. |
 | Suggestions | A friend suggests a book, a quote, a poem, a shelf, a theme or a test from the site. A friend can send five a day. |
 | Achievements together | You and a friend earned an achievement together. |
-| Field reports | Each Monday, a briefing on the week before: the time you typed, your best run, your rank, one key to work on, and your missions. |
+| Field reports | Each Monday, the week before in figures: the time you typed, your best run, your rank, one key to work on, and your missions. |
 | Welcome | One notice, when your account is made. It comes once. |
 
 ### Choose what reaches you

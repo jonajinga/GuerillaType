@@ -4,7 +4,7 @@ Each season I choose one book of the library, and everyone types it together, a 
 
 ### What the book's page shows
 
-The page shows the book's title, how much of the book has been typed as a percent and in characters, and the chapters, each marked **Done**, **Open**, or **Not yet open**. One button, **Type chapter** and the number of the open one, opens that chapter ready to type. **Read** opens the book in the [reader](/guide/reading/). You find the page in the Library menu, under Browse.
+The page shows the book's title, how much of the book has been typed as a percent and in characters, and the chapters: a check marks one that is done, the word **Open** the one being typed, and a lock each one after it. One button, **Type chapter** and the number of the open one, opens that chapter ready to type. **Read** opens the book in the [reader](/guide/reading/). You find the page in the Library menu, under Browse.
 
 Only totals are counted, never names.
 

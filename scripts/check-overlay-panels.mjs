@@ -597,17 +597,21 @@ for (const vw of [{ width: 320, height: 640 }, { width: 390, height: 844 }]) {
 console.log("\nJ. reduced motion");
 {
   const { ctx, p } = await open("/practice/", DESK, { reducedMotion: "reduce" });
-  await p.evaluate(() => window.gtOpenPanel("/settings/", null));
-  await p.waitForSelector("#gt-panel[open]");
-  const a = await p.$eval("#gt-panel", (d) => getComputedStyle(d).animationName);
-  chk(a === "none", "with reduced motion the dialog appears at once", a);
+  /* The dialog opens by transitions from a starting style (sheet.css), so
+     what moves is read from the transitions running on it. */
+  const moving = (d) => d.getAnimations().map((a) => a.transitionProperty || a.animationName).filter((n) => /^(opacity|transform|translate|scale)$/.test(n)).sort().join(" ");
+  const watchOpen = (pg) => pg.evaluate((src) => new Promise((res) => {
+    const read = new Function("d", `return (${src})(d)`);
+    window.gtOpenPanel("/settings/", null);
+    const look = () => { const d = document.querySelector("#gt-panel[open]"); if (!d) return requestAnimationFrame(look); const said = read(d); res({ said, slid: new DOMMatrixReadOnly(getComputedStyle(d).transform).m41 }); };
+    look();
+  }), moving.toString());
+  const a = await watchOpen(p);
+  chk(a.said === "", "with reduced motion the dialog appears at once", JSON.stringify(a));
   await ctx.close();
   const { ctx: c2, p: p2 } = await open("/practice/");
-  await p2.evaluate(() => window.gtOpenPanel("/settings/", null));
-  await p2.waitForSelector("#gt-panel[open]");
-  const b = await p2.$eval("#gt-panel", (d) => getComputedStyle(d).animationName);
-  const tr = await p2.$eval("#gt-panel", (d) => getComputedStyle(d).transform);
-  chk(b !== "none" && tr === "none", "otherwise it fades in, and does not slide", `${b} ${tr}`);
+  const b = await watchOpen(p2);
+  chk(/\bopacity\b/.test(b.said) && b.slid === 0, "otherwise it fades in, and does not slide in from the side", JSON.stringify(b));
   await c2.close();
 }
 

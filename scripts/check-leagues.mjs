@@ -288,7 +288,7 @@ if (B && built && API) {
     return { ctx, p, puts };
   }
   const vis = (p, sel) => p.isVisible(sel).catch(() => false);
-  const rows = (p, sel) => p.$$eval(`${sel} .glist__row`, (rs) => rs.map((r) => [...r.querySelectorAll("span")].map((s) => s.textContent.trim()).join(" = ")));
+  const rows = (p, sel) => p.$$eval(`${sel} .glist__row`, (rs) => rs.map((r) => [...r.querySelectorAll("span")].filter((s) => !s.closest(".place") || s.matches(".place")).map((s) => s.textContent.trim()).join(" = ")));
 
   {
     const { ctx, p } = await open({ body: { ...RULES, signedIn: false, on: false } });

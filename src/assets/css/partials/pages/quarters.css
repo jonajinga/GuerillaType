@@ -54,7 +54,7 @@
 /* A place's choices beside its spot, on a computer (the page sets
    --pop-x and --pop-y from the spot); on a phone they stay the sheet. */
 @media (min-width:640px){
-  dialog.quarters-sheet.is-pop{position:fixed;inset:auto;left:var(--pop-x, 50%);top:var(--pop-y, 20%);margin:0;width:min(22rem, calc(100vw - 24px));max-height:var(--pop-h, calc(100vh - 24px));border-radius:calc(var(--radius) * 2)}
+  dialog.quarters-sheet.is-pop{--from:translateY(var(--move-far));--from-o:0;--from-ease:var(--ease-spring);position:fixed;inset:auto;left:var(--pop-x, 50%);top:var(--pop-y, 20%);margin:0;width:min(22rem, calc(100vw - 24px));max-height:var(--pop-h, calc(100vh - 24px));border-radius:calc(var(--radius) * 2)}
   dialog.quarters-sheet.is-pop::backdrop{background:rgba(0,0,0,.12)}
   dialog.quarters-sheet.is-pop .sheet__grip{display:none}
 }

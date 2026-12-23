@@ -338,6 +338,7 @@
     "results-card-back": "node scripts/check-results-card-back.mjs",
     "ribbons": "node scripts/check-ribbons.mjs",
     "equal-height": "node scripts/check-equal-height.mjs",
+    "small-details": "node scripts/check-small-details.mjs",
     "results-settings": "node scripts/check-results-settings.mjs",
     "no-email": "node scripts/check-no-email.mjs",
     "results-guard": "node scripts/check-results-guard.mjs",

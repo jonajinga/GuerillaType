@@ -276,12 +276,7 @@ html[data-author-view] .lc-head .page-title__heading{grid-column:1 / -1;font-siz
 .author-works__list--lists li{border:0;padding:0}
 .author-works__list--lists a{color:var(--fg-1);text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px}
 .author-works__list--quotes + .author-works__list--lists{margin-top:var(--space-2)}
-.author-works__more{
-  display:inline-flex;align-items:center;min-height:var(--tap-target);margin-top:var(--space-2);padding:0;
-  border:0;background:none;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);cursor:pointer;
-  text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px;
-}
-.author-works__more:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius-sm)}
+.author-works__more{margin-top:var(--space-3)}
 /* The books: covers in a row, each with its title, year and how much
    is typed; six across on a computer, three on a phone. */
 /* Each book is a cover (.author-book, pages/apple.css). */
@@ -293,14 +288,16 @@ html[data-author-view] .lc-head .page-title__heading{grid-column:1 / -1;font-siz
 .author-row.lib-item{grid-template-columns:minmax(0, 1fr)}
 
 /* The riddles' list (release 215, partials/corpus/list.njk): a riddle
-   keeps its lines (a <br> each), and its answer waits under it, hidden until Show the
-   answer (pages/corpus-boot.js), on a line of its own across the row,
+   keeps its lines (a <br> each), and its answer waits under it, hidden until Answer
+   is pressed (pages/corpus-boot.js), on a line of its own across the row,
    above the cover the riddle's link lays over the row. */
 .riddle-reveal{grid-column:1 / -1;position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;margin-top:calc(-1 * var(--space-2))}
-.riddle-show{display:inline-flex;align-items:center;min-height:var(--tap-target);padding:0;border:0;background:none;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.riddle-show:hover{color:var(--fg-0)}
-.riddle-show:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius)}
+.riddle-show{margin:6px 0}
+.riddle-show svg{transition:transform var(--t-fast) var(--ease)}
+.riddle-show[aria-expanded="true"] svg{transform:rotate(180deg)}
 .riddle-answer{margin:0 0 var(--space-1);color:var(--fg-0)}
+/* Short and Long facts stand clear of the search under them. */
+#facts-kind{margin-bottom:var(--space-3)}
 /* The explanation in a list's i box (the proverbs and the riddles). */
 .corpus-about p{max-width:none;font-size:var(--fs-200);line-height:1.6}
 .corpus-about p:last-child{margin-bottom:0}

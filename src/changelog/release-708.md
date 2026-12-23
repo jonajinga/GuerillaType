@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 708
 date: 2026-12-22
-order: 9801
+order: 740
 title: "Join a family without your account"
 labels: [friends, profiles]
 accounts: true
