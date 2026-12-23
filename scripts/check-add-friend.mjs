@@ -106,7 +106,7 @@ console.log("\n## B. The site's source");
   const places = {
     /* Since release 420 (Duel from a person's page) the button is held
        in `follow`, which Duel watches, and then mounted. */
-    "a profile": ["src/assets/js/pages/u-boot.js", /const follow = \$\("u-follow"\);[\s\S]{0,500}\n  const standing = mountAddFriend\(follow, handle, note\);/],
+    "a profile": ["src/assets/js/pages/u-boot.js", /const follow = \$\("u-follow"\);[\s\S]{0,900}\n  const standing = mountAddFriend\(follow, handle, note\);/],
     "a run": ["src/assets/js/social/run-by.js", /mountAddFriend\(follow, by, note, states \|\| undefined\);/],
     "a leaderboard row's sheet": ["src/assets/js/pages/leaderboards-boot.js", /social\.askFriend\(e\.handle\)/],
     "a group's members": ["src/assets/js/pages/groups-page.js", /friendButton\(p\.handle, states, \(msg\) => say\(msg, g\.id\)\)/],

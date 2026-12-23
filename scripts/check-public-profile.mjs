@@ -291,7 +291,21 @@ const WRANGLER = join(ROOT, "workers", "api", "node_modules", "wrangler", "bin",
 if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --prefix workers/api ci");
 const stateDir = mkdtempSync(join(tmpdir(), "gt-api-"));
 const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
-const wr = (args) => spawnSync(process.execPath, [WRANGLER, ...args], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
+/* The test service has the local database open while this writes to it, and
+   the file refuses one of two that write at one moment, so a refused write
+   is made again. One with a fault of its own fails every time. */
+const wr = (args) => {
+  let r;
+  for (let i = 0; i < 4; i++) {
+    r = spawnSync(process.execPath, [WRANGLER, ...args], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
+    if (r.status === 0) return r;
+    const said = `${r.stdout}\n${r.stderr}`.replace(/\x1b\[[0-9;]*m/g, "");
+    console.log(`  NOTE  a local database command was refused: ${(said.match(/^.*(?:ERROR|SQLITE|locked).*$/im) || ["no reason given"])[0].trim().slice(0, 300)}`);
+    if (!/SQLITE_BUSY|database is locked/i.test(said)) return r;
+    spawnSync(process.execPath, ["-e", "setTimeout(() => {}, 700)"]);
+  }
+  return r;
+};
 const mig = wr(["d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir]);
 if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
 let apiLog = "";
