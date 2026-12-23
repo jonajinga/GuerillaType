@@ -245,10 +245,31 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .kb-detail__split{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
 /* A key's hesitation and the keys typed in its place (release 256). */
 .kb-detail__more{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
-/* Keys you mix up (release 260): a line of drills under the kinds. */
-.mix-ups{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:var(--space-3) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+/* Keys you mix up (release 260), a card under the kinds: each pair a link
+   to its drill (pages/figures.css). */
+.mix-ups{margin-top:var(--space-3)}
 .mix-ups[hidden]{display:none}
-.mix-ups__label{margin-right:var(--space-1)}
+.mix-ups__label{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);letter-spacing:0}
+.mix-ups__pairs{display:flex;flex-wrap:wrap;gap:0 var(--space-4)}
+.mix-ups__pairs a{min-height:var(--tap-target);color:var(--fg-0);text-decoration:none;border-radius:var(--radius)}
+@media (hover:hover){.mix-ups__pairs a:hover .fig-cap{background:var(--bg-2)}}
+.mix-ups__all{margin-top:var(--space-3);background:var(--bg-2)}
+@media (hover:hover){.mix-ups__all:hover{background:var(--bg-3)}}
+/* Slowest letter pairs (release 256): a bar for each, and what is behind
+   it once pressed. */
+.slow-pairs__list{margin:0;padding:0;list-style:none}
+.slow-pairs__list > li[hidden],.slow-pairs__more[hidden]{display:none}
+.slow-pairs__row{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap-target);margin:0;padding:0;border:0;border-radius:var(--radius);background:none;color:var(--fg-0);font-family:var(--font-sans);text-align:left;cursor:pointer}
+.slow-pairs__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
+@media (hover:hover){.slow-pairs__row:hover .fig-cap{background:var(--bg-2)}}
+.slow-pairs__pair{flex:none;display:inline-flex;gap:4px;min-width:4.1rem}
+.slow-pairs__row .fig-bar{flex:1 1 auto}
+.slow-pairs__row .fig-row__fig{flex:none;min-width:5.6rem}
+.slow-pairs__more{padding:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.slow-pairs__more p{margin:0 0 var(--space-2)}
+.slow-pairs__triples{display:flex;flex-direction:column;gap:.4rem;margin:0;padding:0;list-style:none}
+.slow-pairs__acts{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}
+.slow-pairs__acts .btn{flex:1 1 auto;margin:0}
 /* Slow words (release 256): a plain list beside the missed words. */
 .slow-words{list-style:none;margin:0;padding:0}
 .slow-words__word{display:block;font-family:var(--font-mono);overflow-wrap:anywhere}

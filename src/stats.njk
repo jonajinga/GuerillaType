@@ -560,16 +560,19 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <p class="stats-section__note" id="error-kinds-note"></p>
     {#- Keys you mix up (release 260; engine/confusions.js): each pair
         worth a drill starts one. -#}
-    <p class="mix-ups" id="mix-ups" hidden></p>
+    <div class="fig-card mix-ups" id="mix-ups" hidden></div>
   </section>
   <section class="stats-section" id="early-and-late">
     {{ head("early-and-late-title", "Early and late in a run") }}
     <p class="stats-section__lede" id="error-halves-line"></p>
-    <div class="glist"><div class="glist__rows" id="error-halves">
-      {{ fig("First half", "halves", "early", "None yet") }}
-      {{ fig("Second half", "halves", "late", "None yet") }}
-      {{ fig("Speed, second half", "halves", "pace", "None yet", "paceSub", "") }}
-    </div></div>
+    <div class="fig-card">
+      <div class="fig-rows" id="error-halves">
+        {{ bar("First half", "halves", "early", "None yet") }}
+        {{ bar("Second half", "halves", "late", "None yet") }}
+      </div>
+      <p class="fig-key">Errors per 1,000 keys</p>
+      <p class="fig-note" data-tip-row><span>Speed, second half<span class="glist__sub" data-tip-sub data-halves="paceSub"></span></span><b data-halves="pace">None yet</b></p>
+    </div>
   </section>
 </section>
 

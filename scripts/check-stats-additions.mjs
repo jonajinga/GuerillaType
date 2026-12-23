@@ -413,13 +413,14 @@ if (!B) {
   await p.goto(B + "/stats/#letters-and-words", { waitUntil: "networkidle" });
   await p.waitForSelector("#slow-pairs .slow-pairs__list", { timeout: 15000 });
   const pairs = await p.evaluate(() => ({
-    rows: [...document.querySelectorAll("#slow-pairs .slow-pairs__row")].map((r) => r.querySelector("kbd").textContent),
+    rows: [...document.querySelectorAll("#slow-pairs .slow-pairs__row")].map((r) => r.querySelector(".slow-pairs__pair").textContent),
+    ticks: document.querySelectorAll("#slow-pairs .fig-bar u").length, show: [...document.querySelectorAll("#slow-pairs .slow-pairs__list > li")].filter((li) => !li.hidden).length,
     /* The chart is gone: no svg but the heading's info icon. */
     svg: !!document.querySelector("#bigram-chord-section svg:not(.icon)"),
     note: document.getElementById("pairs-note").textContent,
     head: document.getElementById("bigram-chord").textContent,
   }));
-  chk(pairs.head === "Slowest letter pairs" && !pairs.svg && pairs.rows[0] === "ce" && !pairs.rows.includes("e "), "Slowest letter pairs: a list, no chart, the slowest first, no space", JSON.stringify(pairs));
+  chk(pairs.head === "Slowest letter pairs" && !pairs.svg && pairs.rows[0] === "ce" && !pairs.rows.includes("e ") && pairs.ticks === pairs.rows.length && pairs.show === Math.min(6, pairs.rows.length), "Slowest letter pairs: a list, no chart, the slowest first, no space, a bar with a tick at the usual for each, six at first", JSON.stringify(pairs));
   const btn = p.locator("#slow-pairs .slow-pairs__row[aria-controls]").first();
   await btn.click();
   const open = await p.evaluate(() => { const b = document.querySelector("#slow-pairs .slow-pairs__row[aria-controls]"); const l = document.getElementById(b.getAttribute("aria-controls")); return { exp: b.getAttribute("aria-expanded"), hidden: l.hidden, items: [...l.querySelectorAll("kbd")].map((k) => k.textContent) }; });

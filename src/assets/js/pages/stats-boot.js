@@ -11,7 +11,7 @@
 
 import { reducedMotion } from "../util/motion.js";
 import { keepsPlain, listsParts } from "../keyboards/build.js";
-import { barHtml, capHtml, unitHtml } from "../util/figures.js";
+import { barHtml, capHtml, unitHtml, pairHtml } from "../util/figures.js";
 import { nowSummary, monthMoves, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
 import { quietSubs, tipOn, headingOf } from "../stats/quiet-subs.js";
 import { setCount, countWords } from "../util/short-count.js";
@@ -108,7 +108,7 @@ const PARTS = {
   "../stats/key-hesitation.js": ["hesitationText"],
   "../engine/typed-instead.js": ["typedFor", "typedText"],
   /* Release 260: the pairs of keys you mix up, and their drill. */
-  "../engine/confusions.js": ["confusionPairs", "pairsForKey", "drillHref"],
+  "../engine/confusions.js": ["confusionPairs", "pairsForKey", "drillHref", "mixedWay"],
 };
 const loaded = new Map();
 const tries = new Map();
@@ -177,6 +177,7 @@ const typedText = lazy("../engine/typed-instead.js", "typedText");
 const confusionPairs = lazy("../engine/confusions.js", "confusionPairs");
 const pairsForKey = lazy("../engine/confusions.js", "pairsForKey");
 const drillHref = lazy("../engine/confusions.js", "drillHref");
+const mixedWay = lazy("../engine/confusions.js", "mixedWay");
 
 /* Draw one part of the page; if it throws (its code did not arrive, or
    it met data it did not expect), a short line in its own section says
@@ -1152,16 +1153,24 @@ part("#slow-pairs", () => {
     return;
   }
   const presses = (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "press" : "presses"}`;
-  const shown = rows.slice(0, 10);
-  host.innerHTML = `<div class="glist"><ol class="glist__rows slow-pairs__list">${shown.map((r, i) => {
-    const tri = pairTriples(profile.perTrigram || {}, r.ab);
-    const id = `pair-more-${i}`;
-    const label = `<span class="slow-pairs__rank" aria-hidden="true">${i + 1}</span><span class="glist__label"><kbd class="key-cap">${htmlEscape(r.ab)}</kbd><span class="glist__sub">${presses(r.timed)}, ${(r.errorRate * 100).toFixed(1)}% errors</span></span><span class="glist__value">${htmlEscape(sp(12000 / r.shrunkMs))}</span>`;
-    if (!tri.length) return `<li><div class="glist__row slow-pairs__row">${label}</div></li>`;
-    return `<li><button type="button" class="glist__row slow-pairs__row" aria-expanded="false" aria-controls="${id}">${label}<span class="glist__chevron" aria-hidden="true">${statsIcon("chevron-down")}</span></button>`
-      + `<ul class="slow-pairs__triples" id="${id}" aria-label="${htmlEscape(r.ab)} after each key, slowest first" hidden>${tri.map((t) => `<li><kbd class="key-cap">${htmlEscape(t.abc)}</kbd> ${htmlEscape(sp(12000 / t.ms))}, ${presses(t.n)}</li>`).join("")}</ul></li>`;
-  }).join("")}</ol></div>`;
-  host.querySelectorAll(".slow-pairs__row[aria-controls]").forEach((b) => b.addEventListener("click", () => {
+  /* A bar for each pair's speed, with a tick at the usual pair's, as in
+     Slowest keys. A press on a pair opens its presses, its errors and the
+     three-letter runs that end in it. Six show, and a button has the rest. */
+  const shown = rows.slice(0, 10), usualWpm = 12000 / usual, top = Math.max(usualWpm, ...shown.map((r) => 12000 / r.shrunkMs)) * 1.05;
+  host.innerHTML = `<div class="fig-card"><ol class="slow-pairs__list">${shown.map((r, i) => {
+    const tri = pairTriples(profile.perTrigram || {}, r.ab), v = 12000 / r.shrunkMs, id = `pair-more-${i}`;
+    return `<li${i >= 6 ? " hidden" : ""}><button type="button" class="slow-pairs__row" aria-expanded="false" aria-controls="${id}"><span class="slow-pairs__pair">${Array.from(r.ab).map((c) => capHtml(c)).join("")}</span><span class="fig-bar fig-bar--track" aria-hidden="true">${barHtml(v, top, { usual: usualWpm })}</span><span class="fig-row__fig">${unitHtml(sp(v))}</span></button>`
+      + `<div class="slow-pairs__more" id="${id}" hidden><p>${presses(r.timed)}, ${(r.errorRate * 100).toFixed(1)}% errors</p>${tri.length ? `<ul class="slow-pairs__triples" aria-label="${htmlEscape(r.ab)} after each key, slowest first">${tri.map((t) => `<li><kbd class="key-cap">${htmlEscape(t.abc)}</kbd> ${htmlEscape(sp(12000 / t.ms))}, ${presses(t.n)}</li>`).join("")}</ul>` : ""}</div></li>`;
+  }).join("")}</ol><p class="fig-key"><i></i>Your usual pair, ${htmlEscape(sp(usualWpm))}</p></div>
+  <div class="slow-pairs__acts"><a class="btn" href="/practice/?drill=you-pairs">Practice these pairs</a>${shown.length > 6 ? `<button type="button" class="btn" data-pairs-rest>Show ${shown.length - 6} more</button>` : ""}</div>`;
+  const rest = host.querySelector("[data-pairs-rest]");
+  if (rest) rest.addEventListener("click", () => {
+    const more = [...host.querySelectorAll(".slow-pairs__list > li[hidden]")];
+    for (const li of more) li.hidden = false;
+    rest.remove();
+    if (more[0]) more[0].querySelector("button").focus();
+  });
+  host.querySelectorAll(".slow-pairs__row").forEach((b) => b.addEventListener("click", () => {
     const open = b.getAttribute("aria-expanded") !== "true";
     b.setAttribute("aria-expanded", String(open));
     const list = document.getElementById(b.getAttribute("aria-controls"));
@@ -1834,8 +1843,12 @@ part("#mix-ups", () => {
   if (!host) return;
   const pairs = confusionPairs(profile.typedInstead, { layout: profile.settings.layout, last: profile.typedInsteadDay, max: 3 });
   host.hidden = !pairs.length;
+  /* Each pair the way round it is made most, the most first, a link to
+     its own drill; with more than one, a button that drills them all. */
+  const ways = pairs.map((p) => ({ ...p, ...mixedWay(profile.typedInstead, p) })).sort((x, y) => y.n - x.n);
+  const times = (n) => (n === 1 ? "once" : `${n.toLocaleString("en-US")} times`);
   host.innerHTML = pairs.length
-    ? `<span class="mix-ups__label">Keys you mix up</span>${pairs.map((p) => `<a class="btn btn--small" href="${htmlEscape(drillHref([p]))}" aria-label="Practice ${htmlEscape(p.a)} and ${htmlEscape(p.b)}, mixed up ${p.n.toLocaleString("en-US")} times">${htmlEscape(p.a)} and ${htmlEscape(p.b)}</a>`).join("")}`
+    ? `<h3 class="mix-ups__label">Keys you mix up</h3><div class="fig-pairs mix-ups__pairs">${ways.map((p) => `<a class="fig-pair" data-pair="${htmlEscape(p.a)} and ${htmlEscape(p.b)}" href="${htmlEscape(drillHref([p]))}" aria-label="Practice ${htmlEscape(p.a)} and ${htmlEscape(p.b)}. You pressed ${htmlEscape(p.typed)} for ${htmlEscape(p.want)} ${times(p.n)}.">${pairHtml(p)}</a>`).join("")}</div>${ways.length > 1 ? `<a class="btn mix-ups__all" href="${htmlEscape(drillHref(pairs))}">Practice these keys</a>` : ""}`
     : "";
 });
 /* The reports of release 30: Errors, Habits, By kind of typing and

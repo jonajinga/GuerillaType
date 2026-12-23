@@ -41,8 +41,10 @@ export function barsHtml(rows, { top = 0, usual = null, gap = false, words = "",
   return drawn("fig-bars", html, words, tag) + (usual && usual.text ? `<${tag} class="fig-key" aria-hidden="true"><i></i>${esc(usual.text)}</${tag}>` : "");
 }
 
+/* One pair: the key wanted, then the key pressed, and how often. */
+export const pairHtml = (x) => `${capHtml(x.want)}<svg viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h20M16 1.5 21.5 6 16 10.5"/></svg>${capHtml(x.typed, { wrong: true })}<b>${esc(x.n)}</b>`;
 /* The keys mixed up: the one wanted, then the one pressed, and how often. */
-export const pairsHtml = (items, words = "", tag = "div") => drawn("fig-pairs", items.map((x) => `<span class="fig-pair">${capHtml(x.want)}<svg viewBox="0 0 24 12"><path d="M1 6h20M16 1.5 21.5 6 16 10.5"/></svg>${capHtml(x.typed, { wrong: true })}<b>${esc(x.n)}</b></span>`).join(""), words, tag);
+export const pairsHtml = (items, words = "", tag = "div") => drawn("fig-pairs", items.map((x) => `<span class="fig-pair">${pairHtml(x)}</span>`).join(""), words, tag);
 
 /* A line of points, oldest first, with a word at each end and a dashed
    level at the first. */
