@@ -465,7 +465,8 @@ async function partK(browser) {
     await attempt(`${label}, extra letters`, () => withPage(browser, sz, async (p) => {
       const text = await openTest(p, 50);
       if (!text) { chk(false, `${label}: the words could not be read from the page`); return; }
-      const look = () => p.evaluate(() => {
+      const look = () => p.evaluate(async () => {
+        await new Promise((f) => requestAnimationFrame(() => f()));
         const R = window.__tt.renderer;
         return { y: R._pos[R.cursor * 4 + 1], slides: !!R._glideNow && R._glideNow.a.playState === "running" };
       });

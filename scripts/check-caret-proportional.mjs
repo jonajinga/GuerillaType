@@ -127,7 +127,7 @@ for (const [name, url, prefs] of [["a quote", QUOTE, {}], ["a quote, justified",
   await Promise.race([q.evaluate(() => document.fonts.ready.then(() => true)), q.waitForTimeout(15000)]);
   await q.waitForTimeout(500);
   const r = await q.evaluate(async () => {
-    const e = window.__tt, R = e.renderer, out = { worst: 0, held: 0, most: 0, added: 0, whole: true, keys: 0 };
+    const e = window.__tt, R = e.renderer, out = { worst: 0, held: 0, most: 0, inKey: 0, added: 0, whole: true, keys: 0 };
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const rect = Element.prototype.getBoundingClientRect; let reads = 0;
     const text = document.getElementById("tt-text"), count = () => text.querySelectorAll("*").length;
@@ -135,6 +135,9 @@ for (const [name, url, prefs] of [["a quote", QUOTE, {}], ["a quote, justified",
       const n = rnd(), right = e.targetArr[e.cursor] || " ", had = count(), len = R.chars.length;
       reads = 0; Element.prototype.getBoundingClientRect = function () { reads++; return rect.call(this); };
       if (n < 0.08) e.onBackspace(); else e.onChar(n < 0.22 || (right === " " && n < 0.5) ? "q" : n < 0.25 ? " " : right);
+      /* The cursor is placed before the frame is drawn (_placeSoon). */
+      out.inKey = Math.max(out.inKey, reads);
+      await new Promise((f) => requestAnimationFrame(() => f()));
       Element.prototype.getBoundingClientRect = rect;
       out.keys++; out.most = Math.max(out.most, reads);
       if (R.chars.length === len) out.added = Math.max(out.added, count() - had);
@@ -163,7 +166,7 @@ for (const width of [390, 1440]) {
   const r = await q.evaluate(() => {
     const e = window.__tt, R = e.renderer; let i = 0;
     while (i < e.targetArr.length && !R.chars[i].el.classList.contains("tt-char--paraspace")) e.onChar(e.targetArr[i++]);
-    e.onChar("q"); e.onChar("x");
+    e.onChar("q"); e.onChar("x"); R._placeNow();
     const h = document.querySelector("#tt-text .tt-char--extra"), a = h && h.getBoundingClientRect(), l = R.chars[i - 1].el.getBoundingClientRect(), c = R.caret.getBoundingClientRect();
     return { text: h && h.textContent, top: a && Math.round(a.top - l.top), gap: a && Math.round(a.left - l.right), cursor: a && Math.round(c.left - a.right) };
   }).catch((err) => ({ err: String(err).slice(0, 160) }));
