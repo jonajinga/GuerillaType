@@ -149,7 +149,8 @@ const N = 5;
    caller's own ([r, g, b]), for a stage that keeps its own; `keep` false
    lets go of what is over, for a show without an end. `shared` shares the
    soft light among all that is open, so that a full sky keeps its colors
-   and never burns to white. `pull` is how hard things fall, 1 on the Earth. */
+   and never burns to white, and its glows rise and fall slowly enough to
+   run together and not to flash. `pull` is how hard things fall, 1 on the Earth. */
 export function createShellSky(canvas, { ground = [255, 255, 255], palette = null, u = 400, keep = true, seed = 1, shared = false, pull = 1 } = {}) {
   const ctx = canvas.getContext("2d");
   const own = colorsOn(ground), night = own.night, colors = palette || own.colors;
@@ -268,7 +269,8 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   function burst(b, a) {
     const p = a / b.life, fade = fadeOf(p);
     if (night) {
-      if (b.glow && a < 0.5) spot(b.c1, b.x, b.y, b.r * (0.75 + a), part * 0.34 * (1 - a / 0.5) ** 1.5);
+      if (shared) { if (b.glow && a < 1.1) spot(b.c1, b.x, b.y, b.r * (0.75 + a * 0.5), part * 0.2 * Math.min(1, a / 0.12) * (1 - a / 1.1) ** 1.4); }
+      else if (b.glow && a < 0.5) spot(b.c1, b.x, b.y, b.r * (0.75 + a), part * 0.34 * (1 - a / 0.5) ** 1.5);
       if (spare < 2) spot(b.c1, b.x, b.y + drop(a) * b.fall * g.u * 0.5, b.r * 1.15, part * 0.13 * fade * Math.min(1, a * 8));
       if (b.heart) { const y = b.y + drop(a) * b.fall * g.u * 0.4, k = b.heart * Math.min(1, a * 7) * (1 - p) ** 1.5; spot(b.c1, b.x, y, b.r * (0.5 + 0.25 * p), 0.42 * k * part); spot(4, b.x, y, Math.min(b.r * 0.17, g.u * 0.06) * (1 + p), 0.5 * k * (1 - p) * part); }
     } else {

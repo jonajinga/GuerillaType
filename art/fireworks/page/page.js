@@ -1,7 +1,19 @@
 import { SHELLS, SHELL, GROUPS, SETS, C, throwShell, lights, shellFor, lineFor, figureOf, inMonth, FIGURE, LOW, finale } from "../../../src/assets/js/games/fireworks-shells.js";
 import { createStage } from "../../../src/assets/js/games/fireworks-stage.js";
 import { shellSounds } from "../../../src/assets/js/fx/shell-sound.js";
-import { PLACES } from "../../../src/assets/js/games/scenery/places.js";
+import square from "../../../src/assets/js/games/scenery/places/square.js";
+import rooftops from "../../../src/assets/js/games/scenery/places/rooftops.js";
+import castle from "../../../src/assets/js/games/scenery/places/castle.js";
+import harbor from "../../../src/assets/js/games/scenery/places/harbor.js";
+import lanterns from "../../../src/assets/js/games/scenery/places/lanterns.js";
+import fair from "../../../src/assets/js/games/scenery/places/fair.js";
+import village from "../../../src/assets/js/games/scenery/places/village.js";
+import endless from "../../../src/assets/js/games/scenery/places/endless.js";
+import moon from "../../../src/assets/js/games/scenery/places/moon.js";
+import mars from "../../../src/assets/js/games/scenery/places/mars.js";
+const PLACES = { square, rooftops, castle, harbor, lanterns, fair, village, endless, moon, mars };
+const SHELVES = [["Towns", ["square", "rooftops", "castle"]], ["Water", ["harbor", "lanterns", "endless"]], ["Hills and mountains", ["fair", "village"]], ["Other worlds", ["moon", "mars"]]];
+const OPENING = { square: "clock", harbor: "sailboat", fair: "big-wheel", endless: "milky-way" };
 import { createScenery } from "../../../src/assets/js/games/scenery/engine.js";
 import { placeArt } from "../../../src/assets/js/games/fireworks-places.js";
 import { mulberry32 } from "../../../src/assets/js/util/rng.js";
@@ -9,9 +21,9 @@ const $ = (id) => document.getElementById(id), box = $("sky");
 const dice = () => mulberry32(Math.floor(Math.random() * 2 ** 31));
 let place = "square", hour = "night", season = "summer", weather = "clear", named = true, passing = 0, pass = 0, reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, sound = true, stage = null, ctx = null, mix = null, busy = false, lastGlow = -9, last = null, seen = new Set(), typed = [], over = 0;
 const say = (t) => { $("said").textContent = t; };
-function build() { if (stage) stage.remove(); lastGlow = -9; over = 0; stage = createStage(box, { place, hour, season, weather, reduced }); }
+function build() { if (stage) stage.remove(); lastGlow = -9; over = 0; stage = createStage(box, { place: PLACES[place], hour, season, weather, reduced }); }
 /* Another place or hour, without a break in the show. */
-function go(o) { place = o.place ?? place; hour = o.hour ?? hour; season = o.season ?? season; weather = o.weather ?? weather; lastGlow = -9; stage.move({ place, hour, season, weather }); alive(); for (const [g, v] of [["place", place], ["hour", hour], ["season", season], ["weather", weather]]) document.querySelectorAll(`[data-${g}]`).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset[g] === v))); }
+function go(o) { place = o.place ?? place; hour = o.hour ?? hour; season = o.season ?? season; weather = o.weather ?? weather; lastGlow = -9; stage.move({ place: PLACES[place], hour, season, weather }); $("where").textContent = PLACES[place].name; alive(); for (const [g, v] of [["place", place], ["hour", hour], ["season", season], ["weather", weather]]) document.querySelectorAll(`[data-${g}]`).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset[g] === v))); }
 function hear() { if (!sound || reduced) return null; ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); mix = mix || shellSounds(ctx, { width: box.clientWidth }); return mix; }
 function hush() { if (mix) { mix.stop(); mix = null; } }
 function up(events) {
@@ -86,7 +98,11 @@ $("finale").onclick = () => {
   say(typed.length >= 4 ? `Made from the ${typed.length} words you typed. The word it writes is your longest clean one.` : "Made from a sample sentence. Type a line below first, and it is made from yours."); $("box").scrollIntoView({ block: "nearest" });
 };
 const press = (g, b) => document.querySelectorAll(`[data-${g}]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-document.querySelectorAll("[data-place]").forEach((b) => (b.onclick = () => { stopPass(); go({ place: b.dataset.place }); one({ square: "clock", harbor: "sailboat", fair: "big-wheel", endless: "milky-way" }[place]); }));
+$("places").innerHTML = SHELVES.map(([n, ids]) => `<span role="group" aria-label="${n}">${ids.map((i) => `<button data-place="${i}" aria-pressed="${i === place}">${PLACES[i].name}</button>`).join("")}</span>`).join("");
+const visit = (id) => { stopPass(); go({ place: id }); one(OPENING[id] || ["willow", "peony", "chrysanthemum", "crossette"][Math.floor(Math.random() * 4)]); };
+document.querySelectorAll("[data-place]").forEach((b) => (b.onclick = () => visit(b.dataset.place)));
+$("surprise").onclick = () => { const all = Object.keys(PLACES).filter((i) => i !== place); visit(all[Math.floor(Math.random() * all.length)]); };
+$("today").onclick = () => { const d = new Date(), all = Object.keys(PLACES), n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); visit(all[n % all.length]); say(`Today's place: ${PLACES[place].name}.`); };
 for (const g of ["hour", "season", "weather"]) document.querySelectorAll(`[data-${g}]`).forEach((b) => (b.onclick = () => { stopPass(); go({ [g]: b.dataset[g] }); }));
 /* Endless, passing through its hours and seasons, a few seconds to each. */
 const stopPass = () => { clearInterval(passing); passing = 0; $("pass").textContent = "Pass the hours and seasons"; };
@@ -95,6 +111,7 @@ $("named").onclick = () => { named = !named; $("named").setAttribute("aria-press
 $("month").onclick = () => { const m = new Date().getMonth() + 1, set = inMonth(m); set.forEach((f, i) => setTimeout(() => { one("sky-" + f.id, { x: box.clientWidth * (0.22 + 0.56 * (i % 2)), y: box.clientHeight * 0.28 }); say(`${f.name}, in this month's evening sky.`); }, i * 2600)); };
 $("setpiece").onclick = () => one("set-piece");
 /* Before and after, a picture of each. */
+for (const id of ["village", "rooftops", "lanterns", "castle", "moon", "mars"]) { const f = document.createElement("figure"); f.className = "one"; const c = document.createElement("canvas"), v = document.createElement("canvas"); c.width = v.width = 1240; c.height = v.height = 620; const q = createScenery(PLACES[id], { w: 1240, h: 620, dpr: 1, hour: id === "mars" ? "dusk" : "night" }), x = c.getContext("2d"); q.sky(x); for (let i = 0; i < 2; i++) q.draw(v.getContext("2d"), 3, 0.03, { under: [c, c] }); x.drawImage(v, 0, 0); f.append(c); f.insertAdjacentHTML("beforeend", `<figcaption>${PLACES[id].name}</figcaption>`); $("new").append(f); }
 for (const id of ["square", "harbor", "fair", "endless"]) { const fig = document.createElement("figure"), W = 560, H = 300, z = 2, mk = () => { const c = document.createElement("canvas"); c.width = W * z; c.height = H * z; return c; }; const a = mk(), b = mk(), bf = mk(); const oc = a.getContext("2d"); oc.scale(z, z); const art = placeArt(id === "endless" ? "fair" : id, W, H, 300); oc.fillStyle = "#0c1220"; oc.fillRect(0, 0, W, H); if (art.water) { oc.fillStyle = "#0a1322"; oc.fillRect(0, art.water, W, H - art.water); } oc.fillStyle = "#04060c"; oc.fill(art.fill); oc.strokeStyle = "#33415f"; oc.lineWidth = 1.2; oc.stroke(art.fill); oc.lineWidth = 1; oc.stroke(art.lines); oc.fillStyle = "#ffcb52"; art.lights.slice(0, art.lights.length / 2).forEach(([x, y, lw, lh]) => oc.fillRect(x, y, lw, lh)); const bc = b.getContext("2d"); bc.scale(z, z); const sc = createScenery(PLACES[id], { w: W, h: H, dpr: z }); sc.sky(bc); for (let i = 0; i < 3; i++) sc.draw(bf.getContext("2d"), 3, 0.03, { under: [b, b] }); bc.setTransform(1, 0, 0, 1, 0, 0); bc.drawImage(bf, 0, 0); fig.append(a, b); fig.insertAdjacentHTML("beforeend", `<figcaption>${PLACES[id].name}${id === "endless" ? ", which had borrowed the fair's hill" : ""}</figcaption>`); $("pairs").append(fig); }
 $("sound").onclick = () => { sound = !sound; if (!sound) hush(); $("sound").setAttribute("aria-pressed", String(sound)); };
 $("less").onclick = () => { reduced = !reduced; hush(); $("less").setAttribute("aria-pressed", String(reduced)); build(); one(last || "peony"); };
