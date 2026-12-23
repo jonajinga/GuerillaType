@@ -41,7 +41,7 @@
    saved like every setting (util/pref-write.js), quietly: no analytics. */
 import { getActive } from "./profiles.js";
 import { KEY_PROFILES, KEY_ACTIVE } from "./storage.js";
-import { bgById, bgName, bgPrefsOf, bgCreditParts } from "./engine/bg-catalog.js";
+import { bgById, bgPiece, bgName, bgPrefsOf, bgCreditParts } from "./engine/bg-catalog.js";
 import { liveContext, activated } from "./engine/audio-context.js";
 import { icon } from "./util/icons.js";
 
@@ -353,7 +353,7 @@ function paintButton(btn, s) {
   btn.toggleAttribute("aria-busy", s.st.status === "loading" && on);
   /* The track itself where one is known: the one playing, or for music
      left playing on the last page, the one it will go on with. */
-  const offered = s.offer && s.offer.track ? bgById(s.offer.track) : null;
+  const offered = s.offer && s.offer.track ? bgPiece(s.offer.track) : null;
   const name = s.row ? bgName(s.playing && s.st.track ? s.st.track : offered || s.row) : "";
   const tip = !show ? "" : on
     ? `<strong>Background sound</strong><br>${name}. Press to pause.`
@@ -490,6 +490,7 @@ export function mountSettingsBg({ save, signal } = {}) {
   const play = document.getElementById("bg-play");
   const next = document.getElementById("bg-next");
   const now = document.getElementById("bg-now");
+  const unfit = document.querySelector("[data-bg-unfit]");
   if (!sel) return { sync() {} };
   const o = signal ? { signal } : {};
   const sync = () => {
@@ -522,6 +523,7 @@ export function mountSettingsBg({ save, signal } = {}) {
       play.innerHTML = `${icon(on ? "pause" : "play")}${label}`;
     }
     if (next) next.hidden = !(on && s.row && s.row.kind === "shuffle");
+    if (unfit) unfit.hidden = true;
     if (now) {
       now.textContent = "";
       if (s.st.status === "failed" && s.st.error && s.st.id === s.p.sound) { now.textContent = s.st.error; now.hidden = false; return; }
@@ -531,6 +533,14 @@ export function mountSettingsBg({ save, signal } = {}) {
         if (typeof part === "string") now.append(part);
         else { const a = document.createElement("a"); a.href = part.href; a.rel = "noopener"; a.textContent = part.text; now.append(a); }
       }
+      /* The piece playing may be told unfit for typing, on the contact form
+         (sound.njk writes the link where the build has one). */
+      const t = on ? s.st.track : null;
+      if (unfit) {
+        unfit.hidden = !t;
+        if (t) unfit.href = `/contact/?about=idea&idea=${encodeURIComponent(`"${t.name}" by ${t.composer ? `${t.composer}, played by ` : ""}${t.artist} is not fit for typing, because `)}`;
+      }
+      if (on && s.st.missing) now.append(" It did not load.");
       const next = on && s.st.next ? s.st.next[0] : null;
       if (next) now.append(` Next: ${pieceLine(next)}.`);
       now.hidden = parts.length === 0;

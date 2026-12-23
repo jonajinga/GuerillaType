@@ -9,10 +9,10 @@ Make a [backup](/guide/backups/) first if you may want any of it again. The back
 ### What it deletes
 
 1. Press [Delete everything](/settings/profile-and-data/#reset-all).
-2. Read the window that opens. It lists what goes: every profile, run, achievement, replay and saved text, with your theme, your background picture, the Wikipedia articles kept here and your lesson bests.
+2. Read the window that opens. It lists what goes: every profile, run, achievement, replay and saved text, with the picture books typed here, your theme, your background picture, the Wikipedia articles kept here and your lesson bests.
 3. Type "delete" and press **Delete everything**. The page reloads as if the site were new to this browser.
 
-Highlights and notes, your word lists and your own font file go as well. The sample text comes back, as it does for a new visitor.
+Highlights and notes, your word lists, your own font file, and the [picture books](/guide/picture-stories/#make-a-picture-book) kept in this browser go as well, with the names in them. The sample text comes back, as it does for a new visitor.
 
 ### What stays outside this browser
 

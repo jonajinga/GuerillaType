@@ -158,7 +158,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       <h2 class="ranked-panel__title" id="tt-ranked-title">Ranked runs are not available here</h2>
       <p class="ranked-panel__body">Leaderboards are not part of this version of the site.</p>
       <p class="ranked-panel__actions">
-        <a class="btn btn--primary" id="tt-ranked-ordinary" href="${ordinaryUrl(spec)}">Take the ordinary test</a>
+        <a class="btn btn--primary" id="tt-ranked-ordinary" data-start-key href="${ordinaryUrl(spec)}">Take the ordinary test</a>
       </p>`);
   }
 
@@ -206,7 +206,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       <h2 class="ranked-panel__title" id="tt-ranked-title">${htmlEscape(boardName(board))}, ranked</h2>
       <p class="ranked-panel__body ranked-panel__note" id="tt-ranked-note" role="alert">${htmlEscape(note)}</p>
       <p class="ranked-panel__actions">
-        <button type="button" class="btn btn--primary" id="tt-ranked-start">Try again</button>
+        <button type="button" class="btn btn--primary" id="tt-ranked-start" data-start-key>Try again</button>
         <a class="btn" href="${ordinaryUrl(spec)}">${ordinaryLabel}</a>
       </p>`);
   }

@@ -130,7 +130,7 @@ function build() {
         <button type="button" class="btn btn--quiet" id="tt-mix-copy" hidden>Copy link</button>
         <button type="button" class="btn btn--quiet" id="tt-mix-save">Save as a mix</button>
       </div>
-        <button type="button" class="btn btn--primary" id="tt-mix-type"></button>
+        <button type="button" class="btn btn--primary" id="tt-mix-type" data-start-key></button>
       </div>
     </section>`;
   document.body.appendChild(dialog);

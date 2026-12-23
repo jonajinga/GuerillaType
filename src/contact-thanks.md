@@ -7,7 +7,7 @@ cta:
   title: "While you're here"
   body: "Type a quote, browse the library, or read the guide."
   actions:
-    - { label: "Quick test", url: "/practice/?mode=time&duration=30", primary: true }
+    - { label: "Quick test", url: "/practice/?mode=time&duration=30", primary: true, start: true }
     - { label: "Library", url: "/library/" }
 ---
 

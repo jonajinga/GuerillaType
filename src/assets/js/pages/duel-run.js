@@ -185,6 +185,7 @@ function duelNext(d, box, loadApi) {
   if (next) {
     const a = document.createElement("a");
     a.className = "btn btn--primary";
+    a.dataset.startKey = "";
     a.id = "tt-duel-next";
     a.href = `/practice/?duel=${encodeURIComponent(next.duel)}`;
     a.textContent = `Type round ${next.round}`;
@@ -674,7 +675,7 @@ const DAILY = {
   send: (m, id, log) => m.sendDailyDuelRun(log),
   errorText: (m, e) => m.inboxErrorText(e),
   back: (d) => (d && d.none
-    ? `<a class="btn btn--primary" id="tt-daily-ranked" href="${DAILY_RUN_URL}">Type the daily ranked run</a>`
+    ? `<a class="btn btn--primary" id="tt-daily-ranked" data-start-key href="${DAILY_RUN_URL}">Type the daily ranked run</a>`
     : `<a class="btn btn--primary" href="/d/">Open Duels</a>`),
   notHere: ["Today's duel is not available here", "Duels are not part of this version of the site."],
   needAccount: ["Today's duel needs an account", "It is typed against someone else's run, so the site has to know who you are."],

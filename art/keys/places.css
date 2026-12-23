@@ -1,0 +1,49 @@
+/* Where else a key belongs: the boards the owner asked for on December 23,
+   2026 ("evaluate where else we can use that same type of design/effect").
+   Laid over the site's own pages and not part of it. Two levels, as
+   plans/keys.md says: up on touch, for choices and tools; and always up, for
+   the one button on a screen that starts typing ([data-start-key], which
+   the boards set). The colors, the time, and the word's ink are the header's. */
+:root{--start-side:color-mix(in srgb, var(--fg-0) 52%, var(--bg-0))}
+@supports (color:light-dark(#000,#fff)){:root{--start-side:light-dark(color-mix(in srgb, var(--fg-0) 52%, var(--bg-0)), color-mix(in srgb, var(--fg-0) 48%, #000))}}
+
+/* Up on touch: choices in a row, tools, and a button that is not the start. */
+:is(.mode-bar__opt,.seg__opt,.tabs__btn,.test-bar__btn,.tt-live-end,.btn--icon,.btn:not(.btn--primary),.results__btn:not(.btn--primary)){--ky:0px;--ke:0px;--ko:0px;--kc:transparent;position:relative;isolation:isolate}
+:is(.mode-bar__opt,.seg__opt,.tabs__btn,.test-bar__btn,.tt-live-end,.btn--icon)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:10px;background:var(--kc);box-shadow:0 var(--ke) 0 var(--key-side), 0 0 0 var(--ko) var(--sep);translate:0 var(--ky);transition:translate var(--t-key) var(--ease-exit), box-shadow var(--t-key) var(--ease-exit)}
+.mode-bar__opt.mode-bar__opt.mode-bar__opt{background:none}.mode-bar__opt::before{inset:0 1px}.mode-bar__options-btn{--kc:var(--bg-1)!important}.mode-bar__options-btn:is(:hover,:focus-visible,:active,[data-down],[aria-expanded="true"]){--kc:var(--key-cap)!important}
+.mode-bar__opt{transition:translate var(--t-key) var(--ease-exit),color var(--t-key) var(--ease-exit)}
+:is(.test-bar__btn,.btn--icon).test-bar__btn,.btn--icon.btn--icon{background:none}:is(.test-bar__btn,.btn--icon)::before{inset:5px}
+:is(.test-bar__btn,.btn--icon) .icon{translate:0 var(--ky);transition:translate var(--t-key) var(--ease-exit)}
+/* The segmented choice cuts what leaves its well, so the key is drawn within it. */
+.seg__opt.seg__opt.seg__opt,.tabs__btn.tabs__btn.tabs__btn{background:none}
+:is(.seg__opt,.tabs__btn)::before{inset:3px 2px 5px}
+/* A plain button has a fill already: its own box is the cap. */
+.btn:not(.btn--primary,.btn--icon,.btn--quiet,.seg__opt,.lines-switch > *){box-shadow:0 var(--ke) 0 var(--key-side), 0 0 0 var(--ko) var(--sep);translate:0 var(--ky);transition:translate var(--t-key) var(--ease-exit), box-shadow var(--t-key) var(--ease-exit), background var(--t-key) var(--ease-exit)}
+.btn:not(.btn--primary,.btn--icon,.btn--small)::before{content:"";position:absolute;inset:-4px 0}
+
+/* The choice that holds: down, as the header's section is. */
+.mode-bar__opt:is([aria-checked="true"],[aria-expanded="true"]),.test-bar__btn:is([aria-pressed="true"],[aria-expanded="true"]),.btn--icon[aria-expanded="true"]{--ke:1px;--ko:1px;--kc:var(--key-cap);color:var(--key-word)}
+:is(.seg__opt,.tabs__btn):is([aria-pressed="true"],[aria-selected="true"],[aria-checked="true"],[aria-current="true"],[aria-current="page"],:has(> input:checked)){--ky:1px;--ke:1px;--kc:var(--fg-0);color:var(--bg-0)}
+
+.mode-sheet .mode-bar__opt[aria-checked="true"]{--kc:var(--fg-0);color:var(--bg-0)}
+
+/* Up under the pointer or the focus. */
+:is(.mode-bar__opt,.seg__opt,.tabs__btn,.test-bar__btn,.tt-live-end,.btn:not(.btn--primary)):not(:disabled,[aria-checked="true"],[aria-pressed="true"],[aria-selected="true"],[aria-current="true"],[aria-current="page"],[aria-expanded="true"],:has(> input:checked)):is(:focus-visible,[data-near]){--ky:-2px;--ke:3px;--ko:1px;--kc:var(--key-cap);color:var(--key-word)}
+@media (hover:hover){:is(.mode-bar__opt,.seg__opt,.tabs__btn,.test-bar__btn,.tt-live-end,.btn:not(.btn--primary)):not(:disabled,[aria-checked="true"],[aria-pressed="true"],[aria-selected="true"],[aria-current="true"],[aria-current="page"],[aria-expanded="true"],:has(> input:checked)):hover{--ky:-2px;--ke:3px;--ko:1px;--kc:var(--key-cap);color:var(--key-word)}}
+.btn:not(.btn--primary,.btn--icon):is(:hover,:focus-visible,:active,[data-down],[data-near]){background:var(--key-cap)}
+
+/* Always up: the button that starts typing. */
+.btn--primary[data-start-key]{--ky:-2px;--ke:4px;position:relative;box-shadow:0 var(--ke) 0 var(--start-side);translate:0 var(--ky);transition:translate var(--t-key) var(--ease-exit), box-shadow var(--t-key) var(--ease-exit)}
+.btn--primary[data-start-key]::before{content:"";position:absolute;inset:-4px 0}
+
+/* Down, at once. */
+:is(.mode-bar__opt,.seg__opt,.tabs__btn,.test-bar__btn,.tt-live-end,.btn):is(:active,[data-down]):not(:disabled){--ky:1px;--ke:0px;--ko:1px;--kc:var(--key-cap);transition:none}
+:is(.mode-bar__opt,.seg__opt,.tabs__btn,.test-bar__btn,.btn--icon):is(:active,[data-down])::before,:is(.test-bar__btn,.btn--icon):is(:active,[data-down]) .icon{transition:none}
+.btn.btn:active{transform:none}
+.btn--primary[data-start-key].btn:is(:active,[data-down]){--ky:2px;--ke:0px;transition:none}
+
+/* The choice that holds keeps its ink while it is pressed. */
+:is(.mode-sheet .mode-bar__opt,.seg__opt,.tabs__btn):is([aria-checked="true"],[aria-pressed="true"],[aria-selected="true"],[aria-current="true"],[aria-current="page"],:has(> input:checked)):is(:active,[data-down]):not(:disabled){--kc:var(--fg-0);color:var(--bg-0)}
+
+@media (prefers-reduced-motion:reduce){:is(.mode-bar__opt,.seg__opt,.tabs__btn,.test-bar__btn,.tt-live-end,.btn),:is(.mode-bar__opt,.seg__opt,.tabs__btn,.test-bar__btn,.btn)::before,.icon{translate:none!important;transition:none!important}}
+:root[data-motion="off"] :is(.mode-bar__opt,.seg__opt,.tabs__btn,.test-bar__btn,.tt-live-end,.btn),:root[data-motion="off"] :is(.mode-bar__opt,.seg__opt,.tabs__btn,.test-bar__btn,.btn)::before,:root[data-motion="off"] .icon{translate:none!important;transition:none!important}

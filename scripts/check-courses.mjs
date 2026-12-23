@@ -98,7 +98,7 @@ else {
   const open = async (ctx = {}, prefs = null) => {
     const c = await browser.newContext({ viewport: { width: 1280, height: 860 }, serviceWorkers: "block", ...ctx }), p = await c.newPage(), errors = [], sent = [];
     p.on("pageerror", (e) => errors.push(e.message));
-    p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    p.on("console", (m) => { if (m.type() === "error" && !(/ERR_CONNECTION_REFUSED/.test(m.text()) && /\/totals\/run$/.test(m.location().url || ""))) errors.push(m.text()); });
     p.on("request", (r) => { if (r.method() === "POST") sent.push(r.postData() || ""); });
     if (prefs) { await p.goto(`${B}/courses/`, { waitUntil: "load" }); await edit(p, { preferences: prefs }); }
     await p.goto(URL_, { waitUntil: "load" });

@@ -150,7 +150,7 @@ if (!B) {
     const c = await browser.newContext({ viewport: { width: 1280, height: 860 }, serviceWorkers: "block", ...ctx });
     const p = await c.newPage(), errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
-    p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    p.on("console", (m) => { if (m.type() === "error" && !(/ERR_CONNECTION_REFUSED/.test(m.text()) && /\/totals\/run$/.test(m.location().url || ""))) errors.push(m.text()); });
     if (prefs) {
       await p.goto(`${B}/picture-stories/`, { waitUntil: "load" });
       await p.evaluate(async (pr) => { const { updateActive } = await import("/assets/js/profiles.js"); updateActive((x) => { x.preferences = { ...(x.preferences || {}), ...pr }; return x; }); }, prefs);
@@ -390,11 +390,12 @@ if (!B) {
       await p.click("#story-go");
       await p.keyboard.type(TEXT, { delay: 6 });
       await p.waitForSelector("#story[data-state=end]", { timeout: 10000 });
-      const end = await p.evaluate(() => ({ child: document.documentElement.hasAttribute("data-child"), at: location.pathname, form: (document.querySelector("[data-story-figures][aria-pressed=true]") || {}).dataset?.storyFigures, share: [...document.querySelectorAll("main :is(a,button)")].filter((e) => e.getClientRects().length && /share/i.test(e.textContent + (e.getAttribute("aria-label") || ""))).length }));
+      const end = await p.evaluate(() => ({ child: document.documentElement.hasAttribute("data-child"), at: location.pathname, best: !document.getElementById("story-best").hidden || !!document.querySelector(".story-fig__was"), kept: JSON.parse(localStorage.getItem("tt:profiles") || "[]").map((x) => x.storiesDone).find((x) => x && Object.keys(x).length), form: (document.querySelector("[data-story-figures][aria-pressed=true]") || {}).dataset?.storyFigures, share: [...document.querySelectorAll("main :is(a,button)")].filter((e) => e.getClientRects().length && /share/i.test(e.textContent + (e.getAttribute("aria-label") || ""))).length }));
       await p.waitForTimeout(1500);
       await c.close();
       return [
         [inside && seen && end.child && end.at === "/picture-stories/play/", "I. in a child's place Learn leads to the stories, and one plays to its end", J({ inside, seen, end })],
+        [!end.best && end.kept && Object.values(end.kept).every((k) => J(Object.keys(k)) === J(["at"])), "I. there a story keeps the day it was finished, with no speed, no accuracy, and no best", J(end.kept)],
         [end.form === "words", "I. there the last page starts with the gentler form", String(end.form)],
         [!sent.length && !end.share, "I. there nothing is sent, and there is no Share", J({ sent, share: end.share })],
       ];
