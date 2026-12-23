@@ -448,6 +448,9 @@ export function runGame(game) {
     el.arena.style.height = h + "px";
     el.arena.toggleAttribute("data-cover", cover);
     el.arena.toggleAttribute("data-compact", h < 440);
+    /* A phone with its keyboard up may be a little over that: a panel of
+       several lines needs its smaller spaces there too. */
+    el.arena.toggleAttribute("data-short", h < 560);
     el.arena.toggleAttribute("data-tiny", h < 250);
   }
   const ro = window.ResizeObserver ? new ResizeObserver((entries) => {
