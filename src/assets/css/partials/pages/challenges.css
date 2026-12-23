@@ -84,7 +84,7 @@
    clearly"). */
 .ch-period__goal{position:relative}
 .ch-bar{position:absolute;left:var(--space-1);right:var(--space-1);bottom:.55rem;height:6px;border-radius:999px;background:color-mix(in oklab, var(--fg-0) 10%, transparent);overflow:hidden}
-.ch-bar__fill{display:block;height:100%;width:var(--ch-p,0%);border-radius:inherit;background:var(--accent, var(--fg-0));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.ch-bar__fill{display:block;height:100%;width:100%;transform:translateX(calc(var(--ch-p,0%) - 100%));border-radius:inherit;background:var(--accent, var(--fg-0));transition:transform var(--t-count) var(--ease)}
 .ch-period__goal.is-met .ch-bar__fill{background:var(--good)}
 .ch-period__goal .glist__label,.ch-period__goal .glist__value{align-self:flex-start;padding-top:.7rem}
 .ch-period__goal .glist__label{font-weight:var(--fw-semibold, 600)}

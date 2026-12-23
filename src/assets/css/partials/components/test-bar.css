@@ -146,15 +146,15 @@ html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{p
 [data-tt-pause][data-paused="true"] .test-bar__run-icon--pause{display:none}
 [data-tt-pause][data-paused="true"] .test-bar__run-icon--resume{display:inline-flex}
 html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__run:not([hidden]){display:inline-flex;width:44px;height:44px}
-/* The label fades as they come (200 ms, at once with reduced motion),
+/* The label fades as they come (150 ms, at once with reduced motion),
    and comes back the same way.
    On its own layer, so the fade is drawn whole, and with no background
    while a run is on: Safari on a phone repainted only the part the run
    buttons cover as they came in, and left a grey strip of the label's
    left edge standing (the owner's screenshot, 21 November 2026). */
-html[data-bar-in-header] .site-header__slot .test-bar__summary{will-change:opacity;transition:opacity 200ms var(--ease),visibility 0s linear 0s}
-html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{opacity:0;visibility:hidden;background-color:transparent;transition:opacity 200ms var(--ease),visibility 0s linear 200ms}
-html[data-bar-in-header] body[data-running] .site-header__slot :is(.test-bar__restart,.test-bar__run){animation:tt-run-in 200ms var(--ease)}
+html[data-bar-in-header] .site-header__slot .test-bar__summary{will-change:opacity;transition:opacity var(--t-fast) var(--ease),visibility 0s linear 0s}
+html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{opacity:0;visibility:hidden;background-color:transparent;transition:opacity var(--t-fast) var(--ease),visibility 0s linear var(--t-fast)}
+html[data-bar-in-header] body[data-running] .site-header__slot :is(.test-bar__restart,.test-bar__run){animation:tt-run-in var(--t-fast) var(--ease)}
 @keyframes tt-run-in{from{opacity:0}to{opacity:1}}
 /* The way back gives its name's room up while a run goes, so Pause, End
    test and Restart, which stand left of the actions, never cover it. What
@@ -724,7 +724,7 @@ html:not([data-touch="true"]) body.is-hide-ui .tt-live-acts{display:none}
 
 /* The thin progress line under the text, while a run is going. */
 .tt-progress{box-sizing:border-box;height:2px;margin:var(--space-2) auto 0;max-width:var(--tt-col, var(--typing-max-width, none));padding-inline:var(--tt-inset, 0px);background:transparent;overflow:hidden}
-.tt-progress__fill{width:100%;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform 120ms linear}
+.tt-progress__fill{width:100%;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform var(--step) linear;--step:120ms}
 .tt-stage:not([data-state="running"]) .tt-progress{visibility:hidden}
 
 /* ---- The results card takes the text's place ---- */

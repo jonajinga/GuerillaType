@@ -96,7 +96,6 @@
 .cs-bar__fill{
   position:absolute;left:0;top:0;bottom:0;
   background:var(--fg-0);
-  transition:width .4s cubic-bezier(.22,.61,.36,1);
 }
 .cs-bar__count{
   color:var(--fg-0);text-align:right;

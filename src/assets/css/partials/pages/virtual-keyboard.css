@@ -55,7 +55,7 @@ body:has(#tt-results:not([hidden])) .vkbd{display:none}
   width:100%;height:100%;box-sizing:border-box;
   font-size:clamp(.95rem, 2.6svh, 1.2rem);font-weight:500;line-height:1;
   background:var(--bg-0);border:1px solid var(--rule);border-radius:var(--radius-sm);
-  transition:background var(--t-fast), color var(--t-fast);
+  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 .vkbd__key .icon{width:1.25rem;height:1.25rem}
 .vkbd__key--mod .vkbd__cap{background:var(--bg-2);color:var(--fg-1);font-family:var(--font-sans);font-size:.8125rem}

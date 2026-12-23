@@ -79,7 +79,7 @@
   display:inline-flex;align-items:center;justify-content:space-between;gap:.5rem;
   width:100%;min-height:44px;
 }
-.share-sheet__more svg{transition:transform var(--t-fast)}
+.share-sheet__more svg{transition:transform var(--t-fast) var(--ease)}
 .share-sheet__more[aria-expanded="true"] svg{transform:rotate(180deg)}
 
 .share-sheet__panel{display:flex;flex-direction:column;gap:var(--space-3)}
@@ -103,7 +103,7 @@
   background:var(--bg-1);color:var(--fg-1);
   text-decoration:none;font-family:var(--font-sans);font-size:var(--fs-200);
   min-height:44px;justify-content:center;
-  transition:color var(--t-fast), background var(--t-fast);
+  transition:color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
 }
 .share-sheet__target:hover,
 .share-sheet__target:focus-visible{

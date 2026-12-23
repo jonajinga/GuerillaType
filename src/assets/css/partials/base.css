@@ -91,9 +91,9 @@ button[data-touch="compact"], a[data-touch="compact"]{min-height:0}
   box-shadow:var(--shadow-2);
   font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);z-index:calc(var(--z-popover) + 5);
   opacity:0;transform:translateY(8px);
-  transition:opacity .2s var(--ease), transform .2s var(--ease);
+  transition:opacity var(--t-exit) var(--ease-exit),transform 0s var(--t-exit);
 }
-.pwa-chip[data-show="true"]{opacity:1;transform:none}
+.pwa-chip[data-show="true"]{opacity:1;transform:none;transition:opacity var(--t-enter) var(--ease-spring),transform var(--t-enter) var(--ease-spring)}
 .pwa-chip__copy{flex:1;line-height:1.4}
 .pwa-chip__close{
   /* A 44 px target that takes the room of the 28 px it was. */

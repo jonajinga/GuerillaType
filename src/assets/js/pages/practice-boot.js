@@ -10073,7 +10073,7 @@ function closeModePage(returnFocus = true, instant = false) {
   modePage.inert = true;
   if (modePickBtn) modePickBtn.setAttribute("aria-expanded", "false");
   const settle = () => { sheet.style.height = ""; delete sheet.dataset.still; sheetHeight = null; };
-  if (sheetHeight != null && !instant) { sheet.style.height = `${sheetHeight}px`; setTimeout(settle, 300); } else settle();
+  if (sheetHeight != null && !instant) { sheet.style.height = `${sheetHeight}px`; setTimeout(settle, 400); } else settle();
   if (returnFocus && modePickBtn) modePickBtn.focus({ preventScroll: true });
 }
 /* Closes the sheet, and settles once the history entry it added is

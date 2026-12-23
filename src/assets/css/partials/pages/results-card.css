@@ -459,7 +459,7 @@
 
 @media (prefers-reduced-motion: reduce){
   .results__pr{animation:none}
-  #tt-results:not([hidden]){animation:results-in 160ms linear both}
+  #tt-results:not([hidden]){animation:results-in var(--t-fast) linear both}
   #tt-results :is(.results__actions, .results__more){transition:none}
   .results__btn,
   .results__achievements > summary,
@@ -468,7 +468,7 @@
   .results__details > summary > .results__icon:last-child{transition:none}
 }
 :root[data-motion="off"] .results__pr{animation:none}
-:root[data-motion="off"] #tt-results:not([hidden]){animation:results-in 160ms linear both}
+:root[data-motion="off"] #tt-results:not([hidden]){animation:results-in var(--t-fast) linear both}
 :root[data-motion="off"] #tt-results :is(.results__actions, .results__more){transition:none}
 :root[data-motion="off"] .results__btn,
 :root[data-motion="off"] .results__achievements > summary,

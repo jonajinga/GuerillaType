@@ -1,6 +1,6 @@
 /* The one place a text comes in, /texts/add/: a box to paste into, a
    button for a file, and the whole box as a drop target. */
-.uploader{position:relative;display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);background:transparent;border:1px dashed var(--rule);border-radius:var(--radius);color:var(--fg-2);transition:border-color var(--t-fast), background var(--t-fast)}
+.uploader{position:relative;display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);background:transparent;border:1px dashed var(--rule);border-radius:var(--radius);color:var(--fg-2);transition:border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease)}
 .uploader[data-drag="true"]{border-color:var(--fg-0);background:var(--bg-2)}
 .uploader__label{color:var(--fg-0);font-weight:600}
 .uploader__box{width:100%;min-height:9rem;resize:vertical;font-family:var(--font-sans);line-height:1.5}

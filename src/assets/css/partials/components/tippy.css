@@ -44,7 +44,7 @@
 .tippy-box[data-placement^="left"]>.tippy-arrow:before{border-width:8px 0 8px 8px;border-left-color:initial;right:-7px;transform-origin:center left}
 .tippy-box[data-placement^="right"]>.tippy-arrow{left:0}
 .tippy-box[data-placement^="right"]>.tippy-arrow:before{left:-7px;border-width:8px 8px 8px 0;border-right-color:initial;transform-origin:center right}
-.tippy-box[data-inertia][data-state="visible"]{transition-timing-function:cubic-bezier(.54,1.5,.38,1.11)}
+.tippy-box[data-inertia][data-state="visible"]{transition-timing-function:var(--ease)}
 .tippy-arrow{width:16px;height:16px;color:var(--bg-0)}
 .tippy-arrow:before{content:"";position:absolute;border-color:transparent;border-style:solid}
 .tippy-content{position:relative;padding:5px 9px;z-index:1}
