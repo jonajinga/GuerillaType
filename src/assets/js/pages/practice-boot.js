@@ -10312,7 +10312,7 @@ window.addEventListener("gt:settings-changed", (e) => {
 });
 const COMMAND_KEEPS_TEST = new Set(["punctuation", "numbers", "tapeDisplay", "themePreset", "themeFollowSystem", "randomTheme",
   "soundTheme", "errorSound", "soundVolume", "haptics", "timeWarning", "background", "backgroundDim", "backgroundBlur", "randomBackground",
-  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey", "soundMuted",
+  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey", "bgStopAfter", "soundMuted",
   "breakReminder"]);
 window.ttCommandHooks = {
   /* A test from the mode bar: { mode, duration, words, quote }. */

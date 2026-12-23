@@ -181,8 +181,8 @@ export default {
       {
         slug: "background-sound", title: "Background sounds",
         summary: "The noise, rain, recordings and music you can play under your typing, how to start and stop it, and how it carries from page to page.",
-        asks: ["background music", "rain sounds", "white noise", "play music while typing", "lo-fi music", "start music with my first key", "music keeps playing", "how loud is the background sound at first"],
-        covers: ["setting:pref-bgSound", "setting:pref-bgVolume", "setting:pref-bgFirstKey"],
+        asks: ["background music", "rain sounds", "white noise", "play music while typing", "lo-fi music", "start music with my first key", "music keeps playing", "how loud is the background sound at first", "radio", "stop the music after an hour"],
+        covers: ["setting:pref-bgSound", "setting:pref-bgVolume", "setting:pref-bgFirstKey", "setting:pref-bgStopAfter"],
         also: ["key-sounds", "sound-settings", "reading", "privacy"],
         open: [{ label: "Open Settings, Sound", href: "/settings/sound/#pref-bgSound" }],
       },

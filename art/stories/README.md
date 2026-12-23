@@ -13,11 +13,14 @@ A module gives two things.
   pages: [ { lines: ["..."],              // a page is a few lines, or a verse
              beats: [ { at: [line, word], set: { pebbles: 2 }, say, look, sound, step } ] } ],
   cover: { ... },                         // the state its cover shows
+  lesson: 94,                             // optional: typed with the keys of the course up to this lesson
   sounds: { plop: { ms, parts: [["tone", { ... }], ["noise", { ... }]] } } }   // optional
 ```
 
 - A **beat** waits for the word at `at`, counted from nought in its page, to be typed right. Its `set` then goes on the drawing's root as data attributes.
 - `say` tells what just happened, in a sentence. Each line needs at least one, or each verse where the grain is the verse. `look` tells the whole picture as it then stands. The first state and the last need one.
+- `after` names whose story it is, and is empty for one written for the site.
+- A story with a `lesson`, an id of `src/_data/lessons.js`, uses no key that the course has not taught by the end of that lesson, and it stands on the lessons page after it. `npm run story-keys` holds it to both.
 - A line may hold curly quotes; a person types the straight ones.
 - A sound's parts are the two voices of `src/assets/js/games/sounds.js`. `step` raises it by half steps.
 

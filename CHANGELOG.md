@@ -11,6 +11,34 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - engine/picture-look.js holds the dimming and the contrast plan, out of engine/backgrounds.js, so a page with a daily picture does not load the lists.
 - picture-chooser.js is the chooser in Settings. background-picker.js still serves the You picture page.
 
+## Release 797: two stations that keep to the clock (2026-12-23)
+
+- R1 of plans/music-and-radio.md. engine/bg-stations.js holds each station's list and works out, from the time alone, the round, its shuffled order, the piece, and the second. No server takes part. A list that changes gets a new entry with a start at least two days ahead.
+- engine/bg-sound.js has a station player beside the music's. It reads the date on one answer from the site and corrects a device's clock that is two seconds off or more. The page's head, which starts music before any script, adds the time spent between the pages.
+- Stop after (the preference bgStopAfter) is a moment on the clock that goes from page to page with the sound, with a fade over the last 20 seconds.
+- `background-sound` has a new part, T, and `typing-perf` types with a station on and in silence in turn, and holds the difference.
+
+## Release 796: a story in the keys of the home row (2026-12-23)
+
+- P3 of plans/stories-and-courses.md. A beginner who has met only the home row had nothing to read but drills. A Sad Salad gives them nine lines and 52 words typed with those keys and the space bar.
+- A story may name a lesson. The lessons page then offers it between that lesson and the next, as a row that is no lesson: it has no number, nothing waits on it, and a search, a filter, or another sort leaves it out. It is not offered on a layout whose home row differs (offHome in src/_data/course.js).
+- New gate: story-keys holds such a story to the keys taught by its lesson, and checks its place in the course.
+- A story written for the site has no "After" line.
+
+## Release 795: the cards between waves, whole on a phone (2026-12-23)
+
+- In Keep the Fire, with a phone's keyboard up, two cards of two lines made the panel about 22 px taller than the stage. It was centered, so its top went under the figures, where scrolling cannot reach. The panel is centered only while it fits, and its spaces are smaller on any stage under 560 px tall (`game.css`, `games/shell.js`).
+- `check-keep-the-fire`, part 11, puts the two longest descriptions there are on the cards and holds the whole panel at 390 by 460 and 360 by 400.
+
+## Release 794: room above Build your keyboard (2026-12-23)
+
+- In the Shop's Keyboards part, the row Build your keyboard touched the cards above it, because a row under a part's shelves had no margin above (`profile.css`). `check-depot` measures the space.
+## Release 793: a race's results stand in line (2026-12-23)
+
+- On a race's results page the winner's flag lay on the word Recording, and a picture that wears something is drawn larger and pushed its row's name and rating out of line with the others. The word has a column of its own, under the name between 768 and 1023 px, and every picture has one width of column (`race-results.css`).
+- The chart kept room under itself for its reading, which stood as an empty band. With a pointer the reading opens over what follows (`race-chart.css`). By touch it is above the chart, as before.
+- `check-live` lays every part of a finish's row against every other at five widths, and `check-race-chart` measures the room under the chart.
+
 ## Release 792: titles in italics again (2026-12-23)
 
 - reset.css turns off every letter a browser can make up for itself: bold, small capitals, and a slant. The interface's font has no italic, so a title or a stressed word set in it (cite, i, em) was drawn upright, though its style said italic. A look at every built page found one or more on 2,001 of 4,930, most of all on Quotes; after the mend, none.
