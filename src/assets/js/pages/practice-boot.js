@@ -2810,7 +2810,14 @@ async function buildText() {
     try {
       const res = await fetch("/data/poetry.json", { cache: "default" });
       const all = await res.json();
-      const item = pinOrFresh(all, "poem", params.get("pid"));
+      let item = pinOrFresh(all, "poem", params.get("pid"));
+      /* A pick of a day before the poem was made whole opens as it was
+         that day (engine/poem-before.js). */
+      const pickDay = /^(\d{4}-\d{2}-\d{2})\./.exec(params.get("pick") || "");
+      if (item && pickDay && item.id === params.get("pid")) {
+        const [{ poemBefore }, before] = await Promise.all([import("../engine/poem-before.js"), fetch("/data/poetry-before.json", { cache: "default" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+        item = { ...item, ...poemBefore(before, item.id, pickDay[1]) };
+      }
       if (item) {
         state._customMeta = {
           kind: "poem",

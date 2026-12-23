@@ -758,5 +758,179 @@
         "title": "Sonnet 154"
       }
     ]
+  },
+  {
+    "repo": "edgar-allan-poe_poetry",
+    "file": "poetry.xhtml",
+    "commit": "7c0374f7e0d89844d4f56646a277c422579669eb",
+    "edition": "Poetry, by Edgar Allan Poe (Standard Ebooks)",
+    "author": "Edgar Allan Poe",
+    "indent": true,
+    "poems": [
+      {
+        "article": "annabel-lee",
+        "id": "po-poe-annabel",
+        "title": "Annabel Lee",
+        "year": "1849",
+        "tags": [
+          "love",
+          "death"
+        ],
+        "source": "New-York Daily Tribune"
+      },
+      {
+        "article": "eldorado",
+        "id": "po-poe-eldorado",
+        "title": "Eldorado",
+        "year": "1849",
+        "tags": [
+          "quest",
+          "life"
+        ],
+        "source": "The Flag of Our Union"
+      },
+      {
+        "article": "to-helen",
+        "id": "po-poe-helen",
+        "title": "To Helen",
+        "year": "1831",
+        "tags": [
+          "love",
+          "short"
+        ],
+        "source": "Poems by Edgar A. Poe",
+        "fix": [
+          [
+            "I me thee stand",
+            "I see thee stand"
+          ]
+        ]
+      },
+      {
+        "article": "alone",
+        "id": "po-poe-alone",
+        "title": "Alone",
+        "year": "1875",
+        "tags": [
+          "solitude"
+        ],
+        "source": "Scribner's Monthly"
+      }
+    ]
+  },
+  {
+    "repo": "walt-whitman_leaves-of-grass",
+    "file": "memories-of-president-lincoln.xhtml",
+    "commit": "9e140d7e4d25bbcfefb285dcff4cdf24b9a49aa6",
+    "edition": "Leaves of Grass, by Walt Whitman (Standard Ebooks)",
+    "author": "Walt Whitman",
+    "indent": true,
+    "poems": [
+      {
+        "article": "o-captain-my-captain",
+        "id": "po-whitman-captain",
+        "title": "O Captain! My Captain!",
+        "year": "1865",
+        "tags": [
+          "elegy",
+          "leadership"
+        ],
+        "source": "Sequel to Drum-Taps"
+      }
+    ]
+  },
+  {
+    "repo": "john-keats_poetry",
+    "file": "poetry.xhtml",
+    "commit": "13e8f8e1c570f4b0aee54cf256e2ef1363ab82d7",
+    "edition": "Poetry, by John Keats (Standard Ebooks)",
+    "author": "John Keats",
+    "indent": true,
+    "poems": [
+      {
+        "article": "to-autumn",
+        "id": "po-keats-autumn",
+        "title": "To Autumn",
+        "year": "1819",
+        "tags": [
+          "nature",
+          "ode"
+        ],
+        "source": "Lamia, Isabella, The Eve of St. Agnes, and Other Poems"
+      }
+    ]
+  },
+  {
+    "repo": "w-b-yeats_poetry",
+    "file": "poetry.xhtml",
+    "commit": "d040e3216d21dbc7f585961e3c1dd257b3647be5",
+    "edition": "Poetry, by W. B. Yeats (Standard Ebooks)",
+    "author": "W. B. Yeats",
+    "indent": true,
+    "poems": [
+      {
+        "article": "the-tower-sailing-to-byzantium",
+        "id": "po-yeats-sailing",
+        "title": "Sailing to Byzantium",
+        "year": "1928",
+        "tags": [
+          "aging",
+          "art"
+        ],
+        "source": "The Tower"
+      },
+      {
+        "article": "the-wild-swans-at-coole-the-wild-swans-at-coole",
+        "id": "po-yeats-coole",
+        "title": "The Wild Swans at Coole",
+        "year": "1917",
+        "tags": [
+          "nature",
+          "aging"
+        ],
+        "source": "The Wild Swans at Coole"
+      }
+    ]
+  },
+  {
+    "repo": "matthew-arnold_poetry",
+    "file": "poetry.xhtml",
+    "commit": "c09d4d721637f9e8772448acc9e13ec6971d49d0",
+    "edition": "Poetry, by Matthew Arnold (Standard Ebooks)",
+    "author": "Matthew Arnold",
+    "indent": true,
+    "poems": [
+      {
+        "article": "dover-beach",
+        "id": "po-arnold-dover",
+        "title": "Dover Beach",
+        "year": "1867",
+        "tags": [
+          "modern",
+          "faith"
+        ],
+        "source": "New Poems"
+      }
+    ]
+  },
+  {
+    "repo": "james-weldon-johnson_poetry",
+    "file": "poetry.xhtml",
+    "commit": "152dc9437c74197b2b800a00568db8dd9b990dda",
+    "edition": "Poetry, by James Weldon Johnson (Standard Ebooks)",
+    "author": "James Weldon Johnson",
+    "indent": true,
+    "poems": [
+      {
+        "article": "lift-evry-voice-and-sing",
+        "id": "po-johnson-creation",
+        "title": "Lift Every Voice and Sing",
+        "year": "1900",
+        "tags": [
+          "anthem",
+          "hope"
+        ]
+      }
+    ]
   }
 ]

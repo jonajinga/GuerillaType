@@ -104,6 +104,7 @@ import riddles from "../src/_data/riddles.js";
 import twisters from "../src/_data/twisters.js";
 import selfTalk from "../src/_data/selfTalk.js";
 import poems from "../src/_data/poems.js";
+import { poemBefore } from "../src/assets/js/engine/poem-before.js";
 import songs from "../src/_data/songs.js";
 import rhymes from "../src/_data/rhymes.js";
 import myths from "../src/_data/myths.js";
@@ -176,6 +177,10 @@ const SRC = {
   quote: byId(quotes), poem: byId(poems), song: byId(songs), rhyme: byId(rhymes), book: bySlug(books), story: bySlug(stories), myth: byId(myths.items),
   parable: byId(parables), letter: byId(correspondence.items), speech: bySlug(speeches),
 };
+/* A pick's source. A poem made whole since the pick's day is read as it
+   stood that day (src/data/poetry-before.json). */
+const poemsBefore = JSON.parse(read("src/data/poetry-before.json"));
+const srcOf = (p) => { const x = SRC[p.k].get(p.id); return x && p.k === "poem" ? { ...x, ...poemBefore(poemsBefore, p.id, p.day) } : x; };
 const fileCache = new Map();
 const textFile = (dir, slug) => {
   const k = `${dir}/${slug}`;
@@ -186,7 +191,7 @@ const enc = encodeURIComponent;
 /* What a pick should be, from its source: [href, words, characters,
    and the paragraph typed on its own, where it is one]. */
 function expected(p) {
-  const x = SRC[p.k].get(p.id);
+  const x = srcOf(p);
   if (!x) return null;
   const whole = (t, href) => [href, countWords(t), t.length];
   const para = (dir) => {
@@ -349,7 +354,7 @@ console.log("\n## O. Days and sharing");
   const withO = all.filter((p) => p.o);
   const badO = withO.filter((p) => p.o.length > picks.openMax || /…$|\.\.\.$/.test(p.o) || p.o !== p.o.trim() || p.o === p.t[0] || (!p.o.includes("\n") && !/[.!?…]["'”’)\]]*$/.test(p.o) && !["riddle", "twister", "rhyme", "song", "poem", "quote", "letter"].includes(p.k)));
   chk(withO.length > all.length / 2 && badO.length === 0, `how a pick opens is whole sentences or whole lines, at most ${picks.openMax} characters, never cut and never its name again (${withO.length} of ${all.length} picks)`, badO.slice(0, 3).map((p) => `${p.day} ${p.k}: ${p.o.slice(-60)}`).join(" | "));
-  const fromText = withO.filter((p) => ["quote", "selftalk", "parable", "poem", "riddle"].includes(p.k)).filter((p) => !SRC[p.k].get(p.id).text.startsWith(p.o));
+  const fromText = withO.filter((p) => ["quote", "selftalk", "parable", "poem", "riddle"].includes(p.k)).filter((p) => !srcOf(p).text.startsWith(p.o));
   const fromPara = withO.filter((p) => p.k === "book" || p.k === "story").filter((p) => { const e = expected(p); return !e || !e[3] || !e[3].startsWith(p.o); });
   chk(fromText.length === 0 && fromPara.length === 0, "and it is how the text itself begins, as written", fromText.concat(fromPara).slice(0, 3).map((p) => `${p.k} ${p.id}`).join(" | "));
   chk(picks.opening("One. Two. Three.") === "One. Two. Three." && picks.opening(`${"A".repeat(250)}. Two.`) === "" && picks.opening("a\nb\nc\nd\ne") === "a\nb\nc\nd" && picks.opening("First para.\n\nSecond.") === "First para.", "sentences while they fit, nothing where the first is too long, four lines of verse, the first paragraph only");
