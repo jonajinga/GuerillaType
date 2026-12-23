@@ -208,6 +208,7 @@
     "live": "node scripts/check-live.mjs",
     "racer-marks": "node scripts/check-racer-marks.mjs",
     "race-chart": "node scripts/check-race-chart.mjs",
+    "chart": "node scripts/check-chart.mjs",
     "race-first-frame": "node scripts/check-race-first-frame.mjs",
     "add-friend": "node scripts/check-add-friend.mjs",
     "dialogue": "node scripts/check-dialogue.mjs",

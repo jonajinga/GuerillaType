@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 802: the run's chart has a list of its lines, and a table (2026-12-23)
+
+- `viz/chart.js`, new: the shared chart of plans/results-sections.md, our own SVG. `util/data-table.js`, new: a table that sorts, which knows nothing of charts. `stats/run-detail.js` gives them the run's figures; its two drawings, by hand and with d3, are gone. The practice page, a shared run's page and a run opened in Stats ask for no library to draw it, 80,970 bytes as sent. The chart's code is asked for when the chart has a width, so on the card not before its section opens; when it does not come, a line says so, with Try again.
+- Show lists the three lines, each a switch beside its own stroke; the last one stays on. Table puts the same figures, a row for each second, in the chart's place. The reading moved from the chart's corner to a line under it, and gives the shown lines alone. No figure changed.
+- What is chosen is kept in `preferences.charts.run` (`util/chart-choices.js`), stamped choice by choice (engine/pref-depth.js) and carried in the settings file. The lines leave the card's layout: turning one off no longer makes it Custom. A Custom card that had a line off starts with it off, and its `cardChart` is left as stored, for an older copy of the site on another device. The three switches in Settings write the same values.
+- The chart stands on the paper, where every theme promises its lines and its red 3 to 1. An hour's run draws two points for each pixel at most, its lowest and its highest.
+- New gate: chart. Six others read the chart once its section is open; results-details, results-card and storage-migrations hold the new rules.
+
 ## Release 801: the coach counts in whole presses, and the most comes first (2026-12-23)
 
 - "85% over 102.2 presses", on the Coach page. Since release 510 the coach ranks keys from the skill track, whose counts fade with time, and `weakKeys` showed the faded count as it was. It is rounded where it is said; the ranking still uses it whole. The pairs, triples, keys, fingers and missed words of Stats were read through: those with fading counts were rounded already, and the rest are plain counts.
