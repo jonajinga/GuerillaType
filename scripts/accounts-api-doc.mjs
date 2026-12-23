@@ -336,6 +336,7 @@ const DESCRIBE = {
   "DELETE /families/:id/members/:member": "Removes a member.",
 
   "GET /trade": "The Trading Post as the account sees it: coins, items, listings, offers and trades.",
+  "GET /trade/listings": "The open listings that anyone may see, for a reader who is not signed in: each thing and what is wanted for it. No one is named.",
   "POST /trade/start": "Starts the account's coin ledger from what the browser holds.",
   "POST /trade/earn": "Credits coins for missions and achievements earned.",
   "POST /trade/add": "Adds, once, the count of a profile that joined the account after its ledger had started.",
