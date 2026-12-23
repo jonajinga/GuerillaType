@@ -51,16 +51,16 @@ const FALLBACK = [
 /* The lengths of word each game asks for, as [min, max] letters, from
    its own rules (catch.js lengths and defuseLengths, race.js,
    boss-rules.js BOSSES and guardLengths, stars-rules.js LENGTHS, and
-   catch-rules.js WAVE_LENGTHS). A language's list serves a game only
+   skyline-rules.js LENGTHS). A language's list serves a game only
    when each range holds at least NEED_PER_RANGE of its words. */
 export const WORD_NEEDS = {
-  /* Guard's own, waves 1 to 9, are the second line. */
-  catch: [[3, 5], [3, 7], [4, 9], [5, 12], [6, 12],
-    [3, 6], [4, 7], [4, 8], [5, 9]],
+  catch: [[3, 5], [3, 7], [4, 9], [5, 12], [6, 12]],
   race: [[2, 8]],
   boss: [[3, 5], [5, 7], [4, 7], [5, 8], [3, 4], [4, 5]],
   /* Star Shooter: stars-rules.js LENGTHS. */
   stars: [[3, 6], [3, 8], [4, 10], [5, 12]],
+  /* Skyline Guard: skyline-rules.js LENGTHS. */
+  skyline: [[3, 5], [3, 6], [4, 7], [4, 8], [5, 9]],
   /* Keep the Fire: fire-rules.js KINDS. */
   fire: [[2, 4], [5, 7], [8, 10]],
 };

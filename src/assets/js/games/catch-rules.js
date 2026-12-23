@@ -1,25 +1,19 @@
 /* Catch the Word's rules (games/catch.js draws them): when a word comes,
    how long it falls, what a miss costs, and when a round is over. No page
-   here, so the balance gate (scripts/check-balance.mjs) and the Guard
-   gate play the same rules.
+   here, so the balance gate (scripts/check-balance.mjs) plays the same
+   rules.
 
    THE FORMS, by the mode's id in src/_data/games.js:
      classic, defuse     90 seconds at a pace (games/pace.js), won by
                          whoever still has a life at the end.
      sprint              60 seconds, no lives. The next word comes when
                          one is caught, so the minute is full at any speed.
-     guard               2 minutes over six towers that rise again.
-     classic-endless, defuse-endless, guard-endless
+     classic-endless, defuse-endless
                          as these were until December 22, 2026, curve and
                          all, so that their bests go on meaning what they
                          meant.
 
-   GUARD is the whole game that was Skyline Guard: the same six places,
-   waves, falls, gaps and points, so a best from there and a best from
-   here are the same feat.
-
-   Difficulty is a function of time, of the wave, or of the words
-   defused, never of how well the round is going. */
+   Difficulty is a function of time, or of the words defused, never of how well the round is going. */
 import { PACE, clampPace, keyMs } from "./pace.js";
 import { readMs } from "./storm-rules.js";
 
@@ -92,54 +86,9 @@ export const pacedGapMs = (text, ms, pace) => typeMs(text, pace) / (at(PACED.LOA
 export const pacedFallMs = (text, ms, pace) => typeMs(text, pace) * 1.2 + PACED.SPARE_MS[0] + (PACED.SPARE_MS[1] - PACED.SPARE_MS[0]) * Math.min(1, ms / ROUND_MS);
 export const pacedDefuseMs = (text, ms, pace) => typeMs(text, pace) * at(PACED.SLACK, ms) + PACED.BLINK_MS;
 
-/* ---- Guard ---- */
-export const TOWERS = 6;
-export const GUARD_MS = 120000;
-/* Endless: every third wave cleared brings back one tower that is down.
-   2 minutes: a tower that is down rises on its own after REBUILD_MS. */
-export const BONUS_EVERY = 3;
-export const REBUILD_MS = 10000;
-/* The quiet between one wave and the next. */
-export const WAVE_REST_MS = 2000;
-/* Wave 1 sends 8 words; each wave sends two more than the last, with
-   longer words every two waves, a shorter gap and a shorter fall. */
-export const waveSize = (n) => 6 + 2 * Math.max(1, n);
-export const WAVE_LENGTHS = [[3, 5], [3, 6], [4, 7], [4, 8], [5, 9]];
-export const waveLengths = (n) => WAVE_LENGTHS[Math.min(WAVE_LENGTHS.length - 1, Math.floor((Math.max(1, n) - 1) / 2))];
-export const waveFallMs = (n) => Math.max(5000, 12000 - (Math.max(1, n) - 1) * 900);
-export const waveGapMs = (n) => Math.max(700, 2200 - (Math.max(1, n) - 1) * 150);
-/* How many words fall at once: few on a phone, where each has to be
-   read from a narrow screen. */
-export const guardMost = (w) => (w < 480 ? 3 : w < 900 ? 4 : 5);
 /* A paced round needs its pile, so it always has room for five. */
 export const pacedMost = (w) => Math.max(5, catchMost(w));
 export const catchMost = (w) => Math.max(3, Math.min(8, Math.floor(w / 120)));
-
-/* A tower's middle, as a fraction of the stage's width. */
-export const towerX = (i) => (i + 0.5) / TOWERS;
-
-/* The tower a new word falls on: one that is standing, and the one with
-   the fewest words already falling on it, so the pressure spreads; any
-   tower when none stands. `rand` picks among equals. */
-export function pickTower(standing, aimed, rand = Math.random) {
-  const all = Array.from({ length: TOWERS }, (_, i) => i);
-  const up = all.filter((i) => standing[i]);
-  const pool = up.length ? up : all;
-  const load = (i) => aimed.filter((c) => c === i).length;
-  const least = Math.min(...pool.map(load));
-  const best = pool.filter((i) => load(i) === least);
-  return best[Math.floor(rand() * best.length) % best.length];
-}
-/* Where a word starts across the top: near its tower, never off the
-   stage, so its fall slants a little and stays readable. */
-export function startX(tower, rand = Math.random) {
-  const x = towerX(tower) + (rand() - 0.5) * 0.3;
-  return Math.max(0.06, Math.min(0.94, x));
-}
-/* With reduced motion a word of Guard moves in steps: its place is drawn
-   at the last of STEPS marks it has passed, so nothing glides. */
-export const STEPS = 12;
-export const stepped = (p) => Math.floor(Math.min(1, Math.max(0, p)) * STEPS) / STEPS;
 
 /* ---- the round ----
    step(dt, now, most) moves time on, `most` being how many words the
@@ -149,27 +98,21 @@ export const stepped = (p) => Math.floor(Math.min(1, Math.max(0, p)) * STEPS) / 
    `pick({ min, max, avoid })` gives a word and `keyOf(word)` its first
    key; no two words on screen share one. `on` is told of:
      "spawn" w            a word came
-     "miss" w, hit        a word landed, or its bar ran out; in Guard,
-                          `hit` is whether a tower fell
+     "miss" w             a word landed, or its bar ran out
      "pass" w             a bonus word went by, for no loss
      "thaw"               a freeze is over
-     "wave" n, back       a wave began; `back` is a tower that rose, or -1
-     "rise" i             a tower rose on its own (2 minutes)
      "over" why           "time" (the clock ran out), "won" or "lost" */
 export function makeRound({ mode, pace = null, pick, keyOf = (w) => w[0], on = () => {}, rand = Math.random, restMs = PACED.REST_MS }) {
   const endless = mode.endsWith("-endless");
   const kind = mode.replace("-endless", "");
-  const single = kind === "defuse", guard = kind === "guard", sprint = kind === "sprint";
+  const single = kind === "defuse", sprint = kind === "sprint";
   const paced = !endless && (kind === "classic" || single);
   const powered = POWER.MODES.includes(mode);
-  const lasts = endless ? Infinity : sprint ? SPRINT_MS : guard ? GUARD_MS : ROUND_MS;
+  const lasts = endless ? Infinity : sprint ? SPRINT_MS : ROUND_MS;
   const powerWords = Object.values(POWER.WORDS);
   let live = [], nextId = 1, over = false;
   let lives = LIVES, caught = 0, missed = 0, clock = 0;
   let spawnIn = 0, frozenMs = 0, nextPowerAt = POWER.EVERY, powerCount = 0, last = -Infinity, opened = false;
-  /* Guard's own. */
-  const standing = Array(TOWERS).fill(true), downAt = Array(TOWERS).fill(0);
-  let wave = 1, sent = 0, rest = 0, fallen = 0, risen = 0;
 
   const taken = () => new Set(live.map((w) => keyOf(w.text)));
   const end = (why) => { over = true; on("over", why); };
@@ -194,14 +137,6 @@ export function makeRound({ mode, pace = null, pick, keyOf = (w) => w[0], on = (
       const total = paced ? pacedDefuseMs(text, now, pace) : defuseMs(text.length, caught);
       return put(text, { total, left: total });
     }
-    if (guard) {
-      if (live.length >= most || sent >= waveSize(wave)) return false;
-      const text = word(waveLengths(wave));
-      if (!text) return false;
-      const tower = pickTower(standing, live.map((w) => w.tower), rand);
-      sent++;
-      return put(text, { tower, x0: startX(tower, rand), fallMs: waveFallMs(wave) });
-    }
     if (live.length >= most) return false;
     const fall = (text) => (paced ? pacedFallMs(text, now, pace) : fallMs(t));
     if (powered && caught >= nextPowerAt && !live.some((w) => w.power)) {
@@ -220,37 +155,10 @@ export function makeRound({ mode, pace = null, pick, keyOf = (w) => w[0], on = (
     live = live.filter((o) => o !== w);
     if (w.power) { on("pass", w); return; }
     missed++;
-    let hit = false;
-    if (guard) {
-      hit = standing[w.tower];
-      if (hit) { standing[w.tower] = false; downAt[w.tower] = now; fallen++; }
-    } else if (!sprint) lives--;
+    if (!sprint) lives--;
     if (single) spawnIn = PACED.REST_MS;
-    on("miss", w, hit);
-    if (guard ? endless && !standing.includes(true) : !sprint && lives <= 0) end("lost");
-  }
-
-  function guardStep(dt, now, most) {
-    if (!endless) for (let i = 0; i < TOWERS; i++) if (!standing[i] && now - downAt[i] >= REBUILD_MS) { standing[i] = true; risen++; on("rise", i); }
-    if (rest > 0) {
-      rest -= dt;
-      if (rest <= 0) { rest = 0; spawnIn = 0; }
-    } else if (sent >= waveSize(wave) && !live.length) {
-      let back = -1;
-      const down = standing.map((s, i) => (s ? -1 : i)).filter((i) => i >= 0);
-      if (endless && wave % BONUS_EVERY === 0 && down.length) {
-        back = down[Math.floor(rand() * down.length)];
-        standing[back] = true;
-        risen++;
-      }
-      wave++;
-      sent = 0;
-      rest = WAVE_REST_MS;
-      on("wave", wave, back);
-    } else {
-      spawnIn -= dt;
-      if (spawnIn <= 0) spawnIn = spawn(now, most) ? waveGapMs(wave) : 120;
-    }
+    on("miss", w);
+    if (!sprint && lives <= 0) end("lost");
   }
 
   return {
@@ -258,13 +166,11 @@ export function makeRound({ mode, pace = null, pick, keyOf = (w) => w[0], on = (
     get lives() { return lives; },
     get over() { return over; },
     get frozenMs() { return frozenMs; },
-    get standing() { return standing; },
-    get wave() { return wave; },
-    get counts() { return { caught, missed, fallen, risen, powerCount, nextPowerAt }; },
-    single, guard, sprint, endless, lasts,
+    get counts() { return { caught, missed, powerCount, nextPowerAt }; },
+    single, sprint, endless, lasts,
     start(most = 8) {
       const w = spawn(0, most);
-      spawnIn = guard ? waveGapMs(1) : paced ? pacedGapMs(w ? w.text : "word", 0, pace) : gapMs(0);
+      spawnIn = paced ? pacedGapMs(w ? w.text : "word", 0, pace) : gapMs(0);
     },
     step(dt, now, most = 8) {
       if (over) return;
@@ -279,7 +185,6 @@ export function makeRound({ mode, pace = null, pick, keyOf = (w) => w[0], on = (
         if (single) { w.left -= dt; if (w.left <= 0) miss(w, now); } else { w.p += dt / w.fallMs; if (w.p >= 1) miss(w, now); }
         if (over) return;
       }
-      if (guard) { guardStep(dt, now, most); return; }
       if (single) {
         if (live.length) return;
         spawnIn -= dt;

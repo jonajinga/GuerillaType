@@ -259,7 +259,7 @@
     "alignment": "node scripts/check-alignment.mjs",
     "punctuation-storm": "node scripts/check-punctuation-storm.mjs",
     "star-shooter": "node scripts/check-star-shooter.mjs",
-    "guard": "node scripts/check-guard.mjs",
+    "skyline-guard": "node scripts/check-skyline-guard.mjs",
     "race-record": "node scripts/check-race-record.mjs",
     "typing-golf": "node scripts/check-typing-golf.mjs",
     "ciphers": "node scripts/check-ciphers.mjs",

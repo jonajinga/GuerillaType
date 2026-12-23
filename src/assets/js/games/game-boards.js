@@ -69,16 +69,15 @@ export const GAME_BOARDS = Object.freeze({
   "catch-classic-90": { game: "catch", mode: "classic", check: "bounds", windows: WEEK, perKey: 60, paced: true, timed: 90000 },
   "catch-sprint": { game: "catch", mode: "sprint", check: "bounds", windows: WEEK, perKey: 60, timed: 60000 },
   "catch-defuse-90": { game: "catch", mode: "defuse", check: "bounds", windows: WEEK, perKey: 45, paced: true, timed: 90000 },
-  /* Guard, which was Skyline Guard: the same rounds on the same boards. */
-  "skyline-sprint": { game: "catch", mode: "guard", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
   "catch-classic": { game: "catch", mode: "classic-endless", check: "bounds", windows: WEEK, perKey: 60 },
   "catch-defuse": { game: "catch", mode: "defuse-endless", check: "bounds", windows: WEEK, perKey: 45 },
-  "skyline-classic": { game: "catch", mode: "guard-endless", check: "bounds", windows: WEEK, perKey: 31 },
   "stars-classic": { game: "stars", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
   "stars-sprint": { game: "stars", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 60000 },
   /* Closed: Survival gave way to Keep the Fire. No round starts on this
      board now; the scores on it stay, and can be read, of all time. */
   "stars-survival": { game: "stars", mode: "survival", check: "bounds", windows: ["all"], perKey: 31, closed: true },
+  "skyline-classic": { game: "skyline", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
+  "skyline-sprint": { game: "skyline", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
   /* Boss Battle, rebuilt: its score is weighed by the pace, so it has a
      board of its own and shares none with the modes before it. Before the
      weight a right key earns at most 90 and its share of a counter, and a

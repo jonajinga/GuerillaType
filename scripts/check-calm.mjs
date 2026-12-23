@@ -647,15 +647,16 @@ console.log("\nF. the menus");
      bar (Compete, All games, the game); the site's search reaches each
      in one step, and check-menu-coverage holds that each is on Games.
      They are exactly the items marked searchOnly, and exactly the games
-     of src/_data/games.js after the first two (without accounts, the one
-     past the fourth row of a block of Play's menu); nothing else may be
+     of src/_data/games.js after the first two (without accounts, those
+     past the fourth row of either block of Play's menu, which are the
+     games after the eighth); nothing else may be
      farther than two presses. */
   const games = (await import(pathToFileURL(join(ROOT, "src", "_data", "games.js")).href)).default;
   /* Who is typing? is a row of Families, for making a child's place, and
      the first of your picture's menu once there is one. */
   const viaGames = all.filter((i) => i.searchOnly && i.href !== "/who/");
   presses.set("/who/", 3);
-  const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : games.filter((g) => g.id === "fireworks").map((g) => g.url);
+  const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : games.slice(8).map((g) => g.url);
   const gamesHeld = !viaGames.length || presses.get("/games/") <= 2;
   /* Camps, Classes, and Families: one press past Together, which took the
      place of their three rows (the owner, December 23, 2026), as the

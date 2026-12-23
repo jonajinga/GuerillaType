@@ -62,7 +62,7 @@ function typeShow({ pace, wpm = pace, err = 1 / 30, aim = 0, low = 0, seed = 1, 
     if (s.phase === "acts" && s.volley && ((aim && s.volley >= aim) || (low && s.volley > 1 && s.t > s.burstAt && game.fuse() < low))) game.setOff();
     while (at <= s.t && s.words[s.wi]) {
       const want = s.gap ? " " : s.words[s.wi].text[s.ci];
-      if (!s.gap && hand() < err) { game.key(want === "q" ? "z" : "q"); at += key * 1.6; continue; }
+      if (!s.gap && hand() < err) { game.key(want === "q" ? "z" : "q"); game.backspace(); at += key * 2.6; continue; }
       const space = s.gap;
       game.key(want);
       at += key * (0.62 + 0.76 * hand()) + (space && ++spaces % 9 === 0 ? 0.35 : 0);
@@ -71,7 +71,7 @@ function typeShow({ pace, wpm = pace, err = 1 / 30, aim = 0, low = 0, seed = 1, 
   return s;
 }
 const plain = () => { const log = []; const g = R.show({ pace: 50, rand: mulberry32(3), acts: L.PLACES[0].acts.map((a) => a.lines), finale: L.FINALE_WORDS, on: (k, o) => log.push([k, o]) }); g.start(); return { g, s: g.state, log }; };
-const word = ({ g, s }) => { if (s.gap) g.key(" "); for (const c of s.words[s.wi].text.slice(s.ci)) g.key(c); };
+const word = ({ g, s }) => { g.backspace(); if (s.gap) g.key(" "); for (const c of s.words[s.wi].text.slice(s.ci)) g.key(c); };
 
 console.log("\n## 1. The rules");
 {
@@ -96,7 +96,12 @@ console.log("\n## 1. The rules");
   const d = plain();
   for (const ch of d.s.words[0].text) d.g.key(ch.toUpperCase());
   const next = d.s.words[1].text[0];
-  chk(d.s.clean === 1 && d.g.key(" ") === "ok" && d.g.key(" ") === "ignore" && d.g.key(next) === "ok", "a capital counts as its letter, and a second space costs nothing");
+  chk(d.s.gap && d.g.key(next) === "bad" && d.s.ci === 0 && d.s.gap && !d.s.words[1].bad && d.s.volley === 1, "the next word waits for its space: a letter there is a wrong key, and spoils no word", JSON.stringify({ gap: d.s.gap, ci: d.s.ci, volley: d.s.volley }));
+  chk(d.g.key(" ") === "ignore" && d.s.wrong === 1 && d.g.backspace() && !d.g.backspace() && d.g.key(" ") === "ok", "a wrong key stands, and nothing types until Backspace takes it out");
+  chk(d.s.clean === 1 && d.g.key(" ") === "ignore" && d.g.key(next) === "ok", "a capital counts as its letter, and a second space costs nothing");
+  const l = plain(), first = l.s.line;
+  while (l.s.line === first) word(l);
+  chk(!l.s.gap && l.s.wi === 0 && l.g.key(" ") === "ignore" && l.g.key(l.s.words[0].text[0]) === "ok", "a new line begins with its first word, and a space before it costs nothing");
   chk(R.multOf(5) === 2 && R.multOf(10) === 3 && R.multOf(30) === 3, "the number is 2 at five rockets and 3 at ten, and goes no higher");
 }
 
@@ -193,7 +198,7 @@ async function open(mode, { view = { width: 1440, height: 900 }, mobile = false,
 async function typeWord(p, slip = false) {
   const s = await snap(p);
   if (!s || s.state !== "play" || !s.word) return s;
-  if (slip) { if (s.gap) await p.keyboard.type(" "); await p.keyboard.type(s.word[0].toLowerCase() === "q" ? "z" : "q"); await p.keyboard.type(s.word); }
+  if (slip) { if (s.gap) await p.keyboard.type(" "); await p.keyboard.type(s.word[0].toLowerCase() === "q" ? "z" : "q"); await p.keyboard.press("Backspace"); await p.keyboard.type(s.word); }
   else await p.keyboard.type((s.gap ? " " : "") + s.word.slice(s.gap ? 0 : s.at));
   return snap(p);
 }
@@ -209,6 +214,21 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
   chk(b.volley === 0 && b.points > a.points && b.offs === 1 && b.state === "play", `${place}: ${mobile ? "the Set off button" : "Enter"} banks it, and the round goes on`, JSON.stringify({ points: b.points, state: b.state }));
   await typeWord(p); await typeWord(p, true);
   const d = await snap(p);
+  if (place === "square") {
+    /* As a hand does it: a letter where the space belongs, then the right keys. */
+    while (!(await snap(p)).gap) await typeWord(p);
+    const mark = () => p.evaluate(() => { const c = document.querySelector(".gx-fw__now .is-cur"); return { sp: c.className.includes("gx-fw__sp"), text: c.textContent, red: document.getElementById("gx-line").hasAttribute("data-bad"), all: document.querySelectorAll(".gx-fw__now .is-cur").length }; });
+    const w = await snap(p), m0 = await mark();
+    await p.keyboard.type(w.word); const x = await snap(p), m1 = await mark();
+    await p.keyboard.press("Backspace"); await p.keyboard.type(" "); const y = await snap(p), m2 = await mark();
+    chk(m0.sp && !m0.red && m0.all === 1 && x.gap && x.at === 0 && x.word === w.word && m1.sp && m1.red && !y.gap && y.err === null && !m2.sp && !m2.red, "the mark stands on the space, and the word cannot be typed until the space is", JSON.stringify([m0, m1, m2]));
+    /* A word of one letter, "a", is done with its one key. */
+    const bad = y.word[0].toLowerCase() === "x" ? "v" : "x";
+    await p.keyboard.type(bad + y.word); const z = await snap(p), m3 = await mark();
+    await p.keyboard.press("Backspace"); const m4 = await mark(); await p.keyboard.type(y.word[0]); const v = await snap(p);
+    chk(z.at === 0 && z.err === bad && m3.text === bad && m3.red && m4.text === y.word[0] && !m4.red && (y.word.length > 1 ? v.at === 1 : v.gap || v.word !== y.word), "a wrong letter shows in red until Backspace takes it out", JSON.stringify([m3, m4]));
+    await p.keyboard.type(y.word.slice(1));
+  }
   chk(d.duds === 1 && d.volley === 0, `${place}: a wrong key makes a dud and loses the volley`, JSON.stringify({ duds: d.duds, lost: d.lost }));
   /* The rest of the show in less time. The checks above run at true
      speed, so that a slow machine does not let the fuse run out. */
