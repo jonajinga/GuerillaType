@@ -263,6 +263,7 @@ export class Renderer {
     this._pos = null;
     this._posCount = 0;   // chars measured so far
     this._known = 0;      // chars that have been measured at all, though they may have moved
+    this._lineY = NaN;    // the top of the cursor's line, at its last move
     this._sound = -1;     // where the good positions ended before a key moved some (_unsound)
     this._touched = -1;   // the last letter whose shape changed since the last measuring
     this._zeroWidth = false;  // passage contains 0px chars (para breaks)
@@ -1351,10 +1352,15 @@ export class Renderer {
      over words already typed. */
   moveCaretTo(i) {
     const c = this.caret;
-    const from = this.cursor;
+    const from = this.cursor, y = this._lineY;
     const x0 = c ? parseFloat(c.style.left) : NaN, y0 = c ? parseFloat(c.style.top) : NaN;
     const out = this._moveCaretTo(i);
-    this._glide(x0, y0, this._lineChanged(from, i));
+    /* An extra letter can push its word to the next line, and the cursor
+       with it, though the cursor's place in the text is the same. */
+    const at = this._pos ? Math.max(0, Math.min(i, this.chars.length - 1)) * 4 : 0;
+    this._lineY = this._pos ? this._pos[at + 1] : NaN;
+    const pushed = from === i && Math.abs(this._lineY - y) > (this._pos[at + 3] || 0) / 2;
+    this._glide(x0, y0, pushed || this._lineChanged(from, i));
     return out;
   }
 
