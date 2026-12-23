@@ -9,6 +9,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Stop after (the preference bgStopAfter) is a moment on the clock that goes from page to page with the sound, with a fade over the last 20 seconds.
 - `background-sound` has a new part, T, and `typing-perf` types with a station on and in silence in turn, and holds the difference.
 
+## Release 793: a race's results stand in line (2026-12-23)
+
+- On a race's results page the winner's flag lay on the word Recording, and a picture that wears something is drawn larger and pushed its row's name and rating out of line with the others. The word has a column of its own, under the name between 768 and 1023 px, and every picture has one width of column (`race-results.css`).
+- The chart kept room under itself for its reading, which stood as an empty band. With a pointer the reading opens over what follows (`race-chart.css`). By touch it is above the chart, as before.
+- `check-live` lays every part of a finish's row against every other at five widths, and `check-race-chart` measures the room under the chart.
+
 ## Release 792: titles in italics again (2026-12-23)
 
 - reset.css turns off every letter a browser can make up for itself: bold, small capitals, and a slant. The interface's font has no italic, so a title or a stressed word set in it (cite, i, em) was drawn upright, though its style said italic. A look at every built page found one or more on 2,001 of 4,930, most of all on Quotes; after the mend, none.
