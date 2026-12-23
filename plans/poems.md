@@ -1,6 +1,6 @@
 # Poems: from 267 to about 25,000
 
-Written December 23, 2026, from the code at `6665eff6`. The owner asked how many poems the site has, and then for a plan and boards to grow them, starting from a program of the owner's that already cuts poems out of public-domain books. Nothing here is built. The boards are a private page, linked at the end. The growth of the books is its own plan, [library-growth.md](library-growth.md).
+Written December 23, 2026, from the code at `6665eff6`. The owner asked how many poems the site has, and then for a plan and boards to grow them, starting from a program that cuts poems out of public-domain books. Nothing here is built. The boards are a private page, linked at the end. The growth of the books is its own plan, [library-growth.md](library-growth.md).
 
 ## In short
 
@@ -8,7 +8,7 @@ Written December 23, 2026, from the code at `6665eff6`. The owner asked how many
 - **They cannot ship as they are.** Of 242 poems read beside their books, 29 held a serious fault, such as a missing line or two poems run together. More than half of those faults come from a handful of the program's rules, and can be mended for every poem at once.
 - The poems should live in about 350 shared files on the data host. They send no new page to the site's host, and each still gets an address of its own.
 - They should come in five releases, the best-made texts first. A book ships only when it passes the bar in section 3.
-- **Today's 267 need mending first.** 25 of them stop before the poem ends and do not say so. "Annabel Lee" has 12 of its 41 lines.
+- **Today's 267 needed mending first.** 27 of them stopped before the poem ended and did not say so; "Annabel Lee" had 12 of its 41 lines. PO1 mends them, on `task/poems-whole`.
 
 ## 1. Where the poems live
 
@@ -143,7 +143,7 @@ Poem counts are the most each could add; the bar will lower them. "Files" are on
 
 | | Release | Poems | Files | MB | Gates |
 |---|---|---|---|---|---|
-| PO1 | **Mend the 267.** Whole poems in place of the 25 cut short, and of the 41 marked as an opening or excerpt where the whole is of a length to type | 0 | 0 | 0 | `poetry`, `typeable-census`, `item-pages`, `content-style` |
+| PO1 | **Mend the 267.** Whole poems in place of the 27 cut short, and of 15 of the 48 marked as an opening or excerpt, those of at most 400 words and 2,000 characters. Built on `task/poems-whole` | 0 | 0 | 0 | `poetry`, `typeable-census`, `item-pages`, `content-style` |
 | PO2 | **Shared files, the new address, the new front,** with Standard Ebooks and Wikisource | 5,722 | about 260 | 9 | those, and `source-links`, `search`, `calm`, `voice`, `no-cut`, `r2-data`, `markdown`, a new `poems` |
 | PO3 | **Shelves, poets and the poem of the day** | 0 | about 10 | under 1 | `today`, `calm`, `anchors`, `poems` |
 | PO4 | **Project Gutenberg, one poet at a time,** in batches of about 30 books | 15,413 | about 70 | 28 | `poems`, `r2-data`, `licenses` |
@@ -156,7 +156,7 @@ PO2 to PO5 need about 350 files and there is room for about 480. PO6 needs room 
 
 ## 9. Questions for the owner
 
-1. **Mend the 267 first (PO1)?** Recommended: yes, now, whatever is decided about the rest. It is a fault on the live site.
+1. **Mend the 267 first (PO1)?** Begun on December 23, 2026, by the coordinating session's decision, since it is a fault on the live site.
 2. **The bar in section 3?** Recommended: yes. It will hold some books back for weeks.
 3. **Slurs in poems to be added?** Recommended: leave those poems out unless a poet of that people wrote them, change no word, and list what was left out.
 4. **Poems of contempt that hold no slur?** Recommended: a short list made by reading, open to argument.
