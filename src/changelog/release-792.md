@@ -1,7 +1,7 @@
 ---
-release: tba-upright-titles
+release: 792
 date: 2026-12-23
-order: 9830
+order: 824
 title: "Titles in italics again"
 labels: [look-and-sound, library]
 ---

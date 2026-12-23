@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 792: titles in italics again (2026-12-23)
+
+- reset.css turns off every letter a browser can make up for itself: bold, small capitals, and a slant. The interface's font has no italic, so a title or a stressed word set in it (cite, i, em) was drawn upright, though its style said italic. A look at every built page found one or more on 2,001 of 4,930, most of all on Quotes; after the mend, none.
+- typography.css lets those three elements slant where the font has no italic. Bold and small capitals stay off everywhere, nothing else slants, and EB Garamond keeps its own italic. The exception Stats had for itself is gone.
+- `fonts-layout` has a new part, K, that compares the drawn letters and not the style asked for.
+
 ## Release 791: the first picture story, and the engine under it (2026-12-23)
 
 - P1 of plans/stories-and-courses.md, which the owner approved the same day. One engine for picture stories, the family's picture book, and later the subjects: story/shape.js, scene.js, player.js, and tell.js. A story is one module in art/stories/, built to /data/picture-stories/<id>.json.
@@ -22,12 +28,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Early marks leave a slip at a word's end to the engine (2026-12-23)
 
 - The small script that marks the letters typed before the engine loads stops marking at a letter past a word's end or a Space inside a word, which `engine/word-line.js` has rules of its own for. Every key is still kept and counted. `check-early-paint` failed whenever its wrong key fell on a space; it now puts that key on a letter, and holds the two new cases by themselves.
-
-## Release TBA (upright-titles): titles in italics again (2026-12-23)
-
-- reset.css turns off every letter a browser can make up for itself: bold, small capitals, and a slant. The interface's font has no italic, so a title or a stressed word set in it (cite, i, em) was drawn upright, though its style said italic. A look at every built page found one or more on 2,001 of 4,930, most of all on Quotes; after the mend, none.
-- typography.css lets those three elements slant where the font has no italic. Bold and small capitals stay off everywhere, nothing else slants, and EB Garamond keeps its own italic. The exception Stats had for itself is gone.
-- `fonts-layout` has a new part, K, that compares the drawn letters and not the style asked for.
 
 ## The offline check sees whether a new release takes over (2026-12-23)
 
