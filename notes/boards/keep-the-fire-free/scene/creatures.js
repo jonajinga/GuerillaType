@@ -138,7 +138,51 @@ const FIGURES = {
     },
   },
 };
+
+/* ---- the same creatures coming toward the reader, and going away ----
+   In the slanting view a creature walks any way over the ground, so each has
+   three drawings: from the side (above), from the front, and from behind.
+   Here st.ahead is 1 when the fire is to its right on the screen. */
+function fourFB(g, T, o, ph, far, by, deep, back) { for (const sd of [-1, 1]) { const a = ph + (sd > 0 ? Math.PI : 0) + (far ? Math.PI / 2 : 0), lift = Math.max(0, Math.sin(a)) * o.lift, reach = Math.cos(a) * o.stride * 0.1 * (back ? -1 : 1), wB = o.high * 1.3, x = sd * wB * (far ? 0.28 : 0.37), top = by + o.high * 0.16 - (far ? deep : 0), foot = -lift - (far ? deep * 0.86 : 0) + reach, paint = far ? T.lo(o.col.leg) : T.k(o.col.leg); g.strokeStyle = paint; g.fillStyle = paint; g.lineCap = "round"; g.lineWidth = o.thick * (far ? 0.82 : 1); g.beginPath(); g.moveTo(x, top); g.lineTo(x + sd * 1.4, foot - o.thick * 0.34); g.stroke(); ell(g, x + sd * 1.4, foot - o.thick * 0.26, o.thick * 0.62 * (o.paw || 1), o.thick * 0.4); } }
+function bodyFB(g, T, o, by, deep, st) {
+  const wB = o.high * 1.3, shape = () => { g.beginPath(); g.ellipse(0, by - deep, wB * 0.43, o.high * 0.46, 0, Math.PI, 0); g.lineTo(wB * 0.5, by); g.ellipse(0, by, wB * 0.5, o.high * 0.5, 0, 0, Math.PI); g.closePath(); };
+  g.fillStyle = T.k(o.col.base); shape(); g.fill(); g.save(); shape(); g.clip(); g.fillStyle = T.lo(o.col.base); g.globalAlpha = 0.6; ell(g, -st.ahead * wB * 0.56, by - deep * 0.4, wB * 0.3, o.high + deep); g.globalAlpha = 1; g.fillStyle = T.hi(o.col.base); ell(g, st.ahead * wB * 0.6, by - deep * 0.4, wB * 0.22, o.high + deep); g.restore();
+  g.strokeStyle = T.moon; g.lineWidth = Math.max(1, o.high * 0.04); g.beginPath(); g.ellipse(0, by - deep, wB * 0.4, o.high * 0.42, 0, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+}
+/* A dog's face from the front: ears, a mask, a muzzle, two eyes. */
+function canid(g, T, o, hy, hs, st, { tip = "#2c1f1d", mask = "#f1e4cf", scowl = 0.3, wide = 1, eyeCol = "#e2a23a", teeth = false }) {
+  const back = st.fear * 0.6 + st.struck * 0.4; for (const d of [-1, 1]) { g.fillStyle = T.k(o.col.base); poly(g, [[d * hs * 0.14, hy - hs * 0.4], [d * hs * (0.36 + back * 0.3), hy - hs * (1.02 - back * 0.4)], [d * hs * 0.52 * wide, hy - hs * 0.2]]); g.fillStyle = T.k(tip); poly(g, [[d * hs * 0.27, hy - hs * 0.66], [d * hs * (0.36 + back * 0.3), hy - hs * (1.02 - back * 0.4)], [d * hs * 0.44, hy - hs * 0.52]]); }
+  g.fillStyle = T.k(o.col.base); g.beginPath(); g.moveTo(-hs * 0.52 * wide, hy - hs * 0.18); g.quadraticCurveTo(0, hy - hs * 0.72, hs * 0.52 * wide, hy - hs * 0.18); g.quadraticCurveTo(hs * 0.5 * wide, hy + hs * 0.2, hs * 0.13, hy + hs * 0.5); g.lineTo(-hs * 0.13, hy + hs * 0.5); g.quadraticCurveTo(-hs * 0.5 * wide, hy + hs * 0.2, -hs * 0.52 * wide, hy - hs * 0.18); g.fill();
+  g.fillStyle = (st.ahead > 0 ? T.hi : T.k)(o.col.base); g.beginPath(); g.moveTo(st.ahead * hs * 0.52 * wide, hy - hs * 0.18); g.quadraticCurveTo(st.ahead * hs * 0.5 * wide, hy + hs * 0.2, st.ahead * hs * 0.13, hy + hs * 0.5); g.quadraticCurveTo(st.ahead * hs * 0.3, hy + hs * 0.1, st.ahead * hs * 0.52 * wide, hy - hs * 0.18); g.fill();
+  g.fillStyle = T.k(mask); for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * hs * 0.5 * wide, hy - hs * 0.04); g.quadraticCurveTo(d * hs * 0.44 * wide, hy + hs * 0.24, d * hs * 0.13, hy + hs * 0.5); g.quadraticCurveTo(d * hs * 0.12, hy + hs * 0.16, d * hs * 0.5 * wide, hy - hs * 0.04); g.fill(); } g.beginPath(); g.moveTo(-hs * 0.1, hy - hs * 0.1); g.lineTo(hs * 0.1, hy - hs * 0.1); g.lineTo(hs * 0.14, hy + hs * 0.5); g.lineTo(-hs * 0.14, hy + hs * 0.5); g.fill();
+  if (teeth || st.struck > 0.2) { g.fillStyle = "#3a1414"; ell(g, 0, hy + hs * 0.5, hs * 0.11, hs * (0.04 + st.struck * 0.08)); }
+  g.fillStyle = "#17121a"; ell(g, 0, hy + hs * 0.42, hs * 0.075, hs * 0.058); for (const d of [-1, 1]) { g.save(); g.translate(d * hs * 0.24, hy - hs * 0.12); g.scale(d, 1); eye(g, T, 0, 0, hs * 0.07, st, eyeCol, scowl); g.restore(); }
+}
+const backHead = (g, T, o, hy, hs, tip, wide = 1) => { for (const d of [-1, 1]) { g.fillStyle = T.lo(o.col.base); poly(g, [[d * hs * 0.12, hy - hs * 0.3], [d * hs * 0.34, hy - hs * 0.92], [d * hs * 0.5 * wide, hy - hs * 0.1]]); g.fillStyle = T.k(tip); poly(g, [[d * hs * 0.26, hy - hs * 0.62], [d * hs * 0.34, hy - hs * 0.92], [d * hs * 0.42, hy - hs * 0.5]]); } g.fillStyle = T.k(o.col.base); ell(g, 0, hy, hs * 0.46 * wide, hs * 0.4); };
+function quadView(o, opt) { return {
+  front(g, T, ph, st) { const deep = o.len * 0.15, by = -o.leg * 0.74 - o.high * 0.42 + Math.sin(ph * 2) * o.bob, hs = o.high * opt.head, sw = Math.sin(ph) * 5;
+    fourFB(g, T, o, ph, true, by, deep, false);
+    /* the tail, seen over its back */
+    g.fillStyle = T.lo(o.col.base); g.beginPath(); g.moveTo(-4, by - deep); g.bezierCurveTo(hs * 0.2 + sw, by - deep - hs * 0.5, hs * 0.7 + sw, by - deep - hs * 0.9, hs * 0.62 + sw, by - deep - hs * (1.2 - st.fear * 0.5)); g.bezierCurveTo(hs * 0.3 + sw, by - deep - hs * 0.9, hs * 0.1, by - deep - hs * 0.2, 8, by - deep + 4); g.fill(); if (opt.tailTip) { g.fillStyle = T.k(opt.tailTip); ell(g, hs * 0.6 + sw, by - deep - hs * (1.1 - st.fear * 0.5), hs * 0.1, hs * 0.14, 0.4); }
+    bodyFB(g, T, o, by, deep, st); fourFB(g, T, o, ph, false, by, deep, false); g.fillStyle = T.k(o.col.belly || o.col.base); ell(g, 0, by + o.high * 0.3, o.high * 0.3, o.high * 0.2);
+    canid(g, T, o, by - o.high * 0.05 + (opt.low || 0) + Math.sin(ph * 2 + 1) * 1.5, hs, st, opt); },
+  back(g, T, ph, st) { const deep = o.len * 0.15, by = -o.leg * 0.74 - o.high * 0.42 + Math.sin(ph * 2) * o.bob, hs = o.high * opt.head, sw = Math.sin(ph) * 6;
+    fourFB(g, T, o, ph, true, by, deep, true); backHead(g, T, o, by - deep - hs * 0.2 + (opt.low || 0) * 0.5, hs, opt.tip || "#2c1f1d", opt.wide || 1);
+    bodyFB(g, T, o, by, deep, st); fourFB(g, T, o, ph, false, by, deep, true);
+    g.fillStyle = T.k(o.col.base); g.beginPath(); g.moveTo(-hs * 0.14, by - o.high * 0.2); g.bezierCurveTo(-hs * 0.34 + sw, by + o.high * 0.3, -hs * 0.2 + sw, by + o.high * (0.9 + st.fear * 0.2), sw, by + o.high * (1.0 + st.fear * 0.2)); g.bezierCurveTo(hs * 0.2 + sw, by + o.high * 0.9, hs * 0.34 + sw, by + o.high * 0.3, hs * 0.14, by - o.high * 0.2); g.fill(); g.fillStyle = T.lo(o.col.base); g.globalAlpha = 0.5; ell(g, sw * 0.6 - st.ahead * hs * 0.1, by + o.high * 0.45, hs * 0.1, o.high * 0.4); g.globalAlpha = 1; if (opt.tailTip) { g.fillStyle = T.k(opt.tailTip); ell(g, sw, by + o.high * (0.9 + st.fear * 0.2), hs * 0.12, hs * 0.16); } },
+}; }
+FIGURES.fox.views = quadView(FIGURES.fox, { head: 0.92, tailTip: "#f4ece0", scowl: 0.3 });
+FIGURES.wolf.views = quadView(FIGURES.wolf, { head: 0.8, low: 10, mask: "#c5ccd6", tip: "#4b525e", scowl: 0.6, wide: 1.1, eyeCol: "#d8c24a", teeth: true });
+{ const o = FIGURES.toad, hop = (ph) => { const q = (ph / TAU) % 1, air = q > 0.3 && q < 0.8 ? Math.sin(((q - 0.3) / 0.5) * Math.PI) : 0; return { air, squash: q < 0.3 ? 1 - 0.18 * Math.sin((q / 0.3) * Math.PI) : q > 0.8 ? 1 - 0.22 * Math.sin(((q - 0.8) / 0.2) * Math.PI) : 1 + 0.1 * air }; };
+  const body = (g, T, st, air, back) => { g.strokeStyle = T.k(o.col.leg); g.lineWidth = 8; g.lineCap = "round"; g.lineJoin = "round"; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 16, -12); g.lineTo(d * (30 + air * 8), -20 + air * 14); g.lineTo(d * (26 + air * 12), -2 + air * 10); g.lineTo(d * (38 + air * 6), 0 + air * 12); g.stroke(); }
+    g.fillStyle = T.k(o.col.base); g.beginPath(); g.ellipse(0, -15, 26, 17, 0, 0, TAU); g.fill(); g.fillStyle = T.lo(o.col.base); g.globalAlpha = 0.6; ell(g, -st.ahead * 18, -14, 10, 15); g.globalAlpha = 1; g.fillStyle = T.hi(o.col.base); ell(g, st.ahead * 18, -17, 7, 11);
+    g.fillStyle = T.lo("#4f6a2c"); for (const [a, b, r] of back ? [[-10, -22, 3], [6, -26, 2.4], [12, -14, 2.6], [-4, -12, 2.2], [-16, -12, 2], [2, -18, 1.8]] : [[-18, -22, 2.2], [18, -20, 2]]) ell(g, a, b, r, r); };
+  o.views = {
+    front(g, T, ph, st) { const { air, squash } = hop(ph); g.save(); g.translate(0, -air * 30); g.scale(1 + (1 - squash) * 0.7, squash); body(g, T, st, air, false); g.fillStyle = (st.ahead > 0 ? T.hi : T.k)(o.col.belly); g.beginPath(); g.ellipse(0, -8, 17, 8 + (st.struck ? 3 : 1.6 + 1.6 * Math.sin(ph * 3)), 0, 0, TAU); g.fill(); g.strokeStyle = T.lo("#2c3a1a"); g.lineWidth = 1.8; g.beginPath(); g.moveTo(-17, -15); g.quadraticCurveTo(0, -10 + st.struck * 6, 17, -15); g.stroke(); for (const d of [-1, 1]) { g.fillStyle = T.k(o.col.base); ell(g, d * 12, -30, 7, 6.4); g.save(); g.translate(d * 12, -31); g.scale(d, 1); eye(g, T, 0, 0, 3.8, st, "#e2b33a", -0.2); g.restore(); g.strokeStyle = T.k(o.col.leg); g.lineWidth = 6; g.beginPath(); g.moveTo(d * 10, -6); g.lineTo(d * 14, 0 + air * 6); g.lineTo(d * 20, 0 + air * 7); g.stroke(); } g.restore(); },
+    back(g, T, ph, st) { const { air, squash } = hop(ph); g.save(); g.translate(0, -air * 30); g.scale(1 + (1 - squash) * 0.7, squash); for (const d of [-1, 1]) { g.fillStyle = T.lo(o.col.base); ell(g, d * 12, -31, 6.4, 5.6); } body(g, T, st, air, true); g.restore(); },
+  }; }
+export function viewOf(kind, view) { const o = FIGURES[kind]; return o.views && o.views[view] ? view : "side"; }
 export const KINDS = Object.keys(FIGURES);
 export const figure = (kind) => FIGURES[kind];
 /* Draw one, at its feet, `dir` 1 facing right and -1 left, `s` its size. */
-export function drawFigure(g, kind, T, x, y, s, dir, ph, st) { const o = FIGURES[kind]; g.save(); g.translate(x, y); g.scale(s * dir, s); o.draw(g, T, ph, { ...st, ahead: st.ahead * dir }, o); g.restore(); }
+export function drawFigure(g, kind, T, x, y, s, dir, ph, st, view = "side") { const o = FIGURES[kind], v = o.views && o.views[view]; g.save(); g.translate(x, y); if (v) { g.scale(s, s); v(g, T, ph, st, o); } else { g.scale(s * dir, s); o.draw(g, T, ph, { ...st, ahead: st.ahead * dir }, o); } g.restore(); }

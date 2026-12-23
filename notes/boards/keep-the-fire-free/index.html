@@ -4,23 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keep the Fire, the rules put aside</title>
-<meta name="claude:search" content="A still of the clearing at night seen from high up at a slant, with a pool, old stones, a bank and paths leading off. Below it, a second set of design boards for the typing game Keep the Fire, drawn with the site's design rules put aside. A playable campfire stage in full color where a gorilla throws embers at twenty-one creatures, with three scenes, four fires, four word lists, a camera, and music that follows the danger. Beside it is a gallery where each creature can be struck, missed, and beaten to see and hear its own effects. A table lists each rule the design bends, for the owner to decide.">
+<meta name="claude:search" content="One night of the game in a clearing seen from high up at a slant, with a pool, old stones, a bank and paths leading off; it can be played. Below it, a second set of design boards for the typing game Keep the Fire, drawn with the site's design rules put aside. A playable campfire stage in full color where a gorilla throws embers at twenty-one creatures, with three scenes, four fires, four word lists, a camera, and music that follows the danger. Beside it is a gallery where each creature can be struck, missed, and beaten to see and hear its own effects. A table lists each rule the design bends, for the owner to decide.">
 <link rel="stylesheet" href="wild.css">
 </head>
 <body>
 <main>
 <header class="top">
-  <h1>Keep the Fire: the clearing from above at a slant, and the sketch to play</h1>
+  <h1>Keep the Fire: one night in the clearing</h1>
   <p class="kicker">A private sketch, December 23, 2026. Nothing here is built in the site. The plan is <code>plans/keep-the-fire.md</code>.</p>
 </header>
 
-<section id="slant">
-  <h2>The clearing from high up, at a slant: one still</h2>
-  <p>The owner turned the low angle down. This is the view asked for in its place, as one still, for a yes or a no to the view itself before a night is made to play in it. The finish it aims at is the owner's standard of December 23, 2026: "for the keep the fire be sure to use the great example of art style from our fireworks game session, that is the standard (or higher)".</p>
-  <div class="slantpic" id="slantpic" role="img" aria-label="The clearing at night seen from high up at a slant. In the middle a campfire in a ring of stones, the gorilla beside it in a ranger's hat. Behind, a bank with stone steps, a lantern and a path leading off. To the left, old standing stones with signs that glow. To the right, a glowing pool fed by a small fall, and a plank bridge. A fox, a wolf and a toad come from three sides, each with a word."></div>
+<section id="night">
+  <h2>One night in the clearing, from high up at a slant</h2>
+  <p>The owner, December 23, 2026: "this is this the view i want for Keep the Fire". This is the clearing in that view, and it can be played for one night of three waves. It plays itself until you press Begin. Then type each creature's word before it reaches the fire. A creature that reaches it takes a log, and the fire sinks. Sound comes on with Begin.</p>
+  <div class="nightpic" id="nightpic" aria-label="The clearing at night seen from high up at a slant. A campfire in a ring of stones, the gorilla beside it in a ranger's hat. Behind, a bank with stone steps and a lantern. To the left, old standing stones with signs that glow. To the right, a glowing pool, a willow and a plank bridge. Foxes, wolves and toads come from every side, each with a word to type."></div>
+  <p class="kicker">Keys: letters to type, Enter to begin or to play again. With motion off the creatures are placed and still, and the night can still be played.</p>
   <div class="cols" style="margin-top:1rem">
-    <div><h3>What the view gives</h3><ul><li>The ground lies open. Creatures come from every side: here a fox by the west path, a wolf down the steps, a toad out of the pool.</li><li>A world and not a stage: a bank with steps, a pool with a fall, a bridge, an old ring of stones, and three paths that lead off to the next places.</li><li>Light does the work. The fire is warm gold, the pool and the caps glow teal and violet, the moon lays blue on every top. Flowers stand open where light reaches and closed where it does not.</li><li>It is cheap to draw. The whole picture is painted once and can be kept; a frame of play would lay only the flames, the creatures and the words over it.</li></ul></div>
-    <div><h3>What I judge weak in it, as it is</h3><ul><li>The crowns of the trees are heaps of round leaves, darker and plainer than the roofs of the town square. They need a drawing of their own for this view.</li><li>The bank reads as a wall, not yet as ground with a top to walk on.</li><li>The keeper and the creatures are still drawn from the side. They sit well enough at this slant, but each wants a three-quarter drawing.</li><li>It is a still. Nothing moves, and nothing here has been timed on a phone.</li></ul></div>
+    <div><h3>What was mended since the still</h3><ul><li><strong>Trees.</strong> Four kinds: a broad old tree in three storeys, a birch, a fir seen from above its skirts, and a willow by the water. Each heap of leaves is a round body, dark below and moonlit above, with the fire along the edge that faces it.</li><li><strong>The bank.</strong> It has a top, a lip that catches the light, a face of earth in layers with stones and roots, grass hanging over, and a shadow at its foot. The steps are stone with posts.</li><li><strong>The creatures.</strong> The fox, the wolf and the toad are each drawn from the side, from the front and from behind. They walk any way over the ground, turn with a short squeeze, and their feet do not slide. They go up and down the steps.</li><li><strong>The keeper</strong> wears a player's outfit, turns to face what it throws at, and leans into the throw.</li></ul></div>
+    <div><h3>What a frame costs, and what is still weak</h3><ul><li>The picture is painted once, in about a tenth of a second, and kept. A frame draws only what moves. With the processor slowed four times a frame took about 4 thousandths of a second at 1440 pixels wide and at 390 (19 in 20 frames under 6.1). The aim was 12. It has not been timed on a real phone.</li><li>The keeper is the player's flat picture, turned left or right. A drawing of the keeper from the front and from behind, in its outfit, is owed, and must come from the same place for both games that use it.</li><li>The crowns are better but still rounder than I want beside the town square.</li><li>Only three creatures and the plain wood fire. The boar, the hedgehog and the moth have side drawings only.</li></ul></div>
   </div>
 </section>
 
@@ -166,7 +167,7 @@
 <script src="scene.js"></script>
 <script src="low.js"></script>
 <script>
-  KTF3.startSlant(document.getElementById("slantpic"), { mascot: KTF_FIGURES.scout.faces.calm });
+  window.KTFNight = KTF3.startNight(document.getElementById("nightpic"), { mascot: KTF_FIGURES.scout.faces.calm });
   KTF3.startClearing(document.getElementById("clearing"), { mascot: KTF_FIGURES.plain.faces.calm });
   KTF2.startStage(document.getElementById("play"));
   KTF2.startGallery(document.getElementById("beasts"));

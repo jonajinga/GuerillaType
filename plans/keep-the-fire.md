@@ -973,9 +973,13 @@ What this changes:
 - **Less to light.** The ground is one surface, lit once. Each standing thing is painted once in the light at its foot, bright toward the fire and dark away from it, and kept. A frame of play lays only the flames, the creatures and the words over that. The aim is 12 thousandths of a second for a frame with the processor slowed four times.
 - **What carries over from the low clearing:** the engine's rule for light and its colors, the kit's way of making a part, coats in three tones, walks whose feet do not slide, eyes in the dark, and where shared code lives. The Fireworks places are seen from the side, so parts for this view are drawn anew.
 
-Where it stands: one still of the clearing in this view is at the top of the second private page (`notes/boards/keep-the-fire-free/scene/slant.js`), for the owner to say yes or no to the view. The low clearing is kept at the foot of that page as not chosen. Sections 31b and 31c describe the low view where they speak of planes and of depth by size; the standard itself, in the owner's words, stands.
+The owner, on seeing the still, December 23, 2026: "this is this the view i want for Keep the Fire". The view is settled.
 
-Still owed after a yes: the night that can be played in this view, words that act on the world with their costs, how the places join as the keeper walks from one fire to the next, and half a page on a story of our own.
+Where it stands. The clearing can be played for one night of three waves in this view, at the top of the second private page (`notes/boards/keep-the-fire-free/scene/night.js`): the hearth, the keeper in a player's outfit, throwing, words whose typed part glows, sound, and a fox, a wolf and a toad, each drawn from the side, the front and behind. Trees come in four kinds with crowns that have form, and the bank has a top, a lip, a face and a shadow. The low clearing is kept at the foot of that page as not chosen. Sections 31b and 31c describe the low view where they speak of planes and of depth by size; the standard itself, in the owner's words, stands.
+
+What a frame costs. The picture is painted once, in about a tenth of a second, and kept on a canvas of its own. A frame clears a second canvas and draws only the flames, the keeper, the creatures, embers and words, and again any kept thing a creature has walked behind. The leap of the flames and the sinking of the fire are sheets the browser lays over the kept picture. With the processor slowed four times a frame took a median of 3.8 thousandths of a second at 1440 pixels wide and 3.4 at 390, with 19 frames in 20 under 6.1. The aim was 12. It is not timed on a real phone.
+
+Still owed: the keeper drawn from the front and from behind in its outfit, from one place for every game that shows it; words that act on the world, with their costs; how the places join as the keeper walks from one fire to the next; half a page on a story of our own; the other creatures and fires; then the river and the snow.
 
 ## 32. Not verified, part three
 
