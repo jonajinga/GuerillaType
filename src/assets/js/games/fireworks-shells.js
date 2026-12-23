@@ -334,11 +334,13 @@ export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, 
   for (const [i, x] of [0.06, 0.94, 0.2, 0.8, 0.35, 0.65].entries()) send(i % 3 === 2 ? "candles" : "mine", at + i * 0.09, x, 1, { colors: SETS[(i * 7 + 3) % SETS.length] });
   /* A row of gold from the middle to both edges, and another over it. */
   const row = Math.max(3, Math.round(2.4 * wide)) | 1, mid = (row - 1) / 2, spread = (i) => 0.5 + ((i - mid) / Math.max(1, mid)) * 0.42;
-  for (let i = 0; i < row; i++) send(i % 2 ? "silver-willow" : "brocade", at + 0.2 + Math.abs(i - mid) * 0.24, spread(i), 0.32, { size: 1.35, lift: 0.7, colors: GOLDS[i % 3] });
+  for (let i = 0; i < row; i++) send(i % 2 ? "silver-willow" : "brocade", at + 0.2 + Math.abs(i - mid) * (wide < 1.3 ? 0.75 : 0.4), spread(i), 0.32, { size: 1.35, lift: 0.7, colors: GOLDS[i % 3] });
   send("wall", at + 0.9, 0.5, 1);
-  const many = Math.round(7.5 * wide);
-  for (let i = 0; i < many; i++) send(["chrysanthemum", "eye", "harlequin", "peony", "turncoat", "crossette"][i % 6], at + 1.0 + i * (3.1 / many), 0.06 + 0.88 * ((i * 0.618 + 0.13) % 1), 0.12 + 0.28 * ((i * 0.377) % 1), { size: 0.95, lift: 0.55, colors: SETS[(i * 5 + 1) % SETS.length] });
-  for (let i = 0; i < row - 1; i++) send(i % 2 ? "brocade" : "willow", at + 2.5 + i * 0.3, spread(i + 0.5), 0.2, { size: 1.4, lift: 0.75, colors: GOLDS[(i + 1) % 3] });
+  /* On a narrow stage everything stands over everything else, so there it
+     takes longer and there is less at once. */
+  const thin = wide < 1.3, many = thin ? 5 : Math.round(7 * wide);
+  for (let i = 0; i < many; i++) send(["chrysanthemum", "eye", "harlequin", "peony", "turncoat", "crossette"][i % 6], at + (thin ? 1.4 : 1.0) + i * (3.4 / many), 0.06 + 0.88 * ((i * 0.618 + 0.13) % 1), 0.12 + 0.28 * ((i * 0.377) % 1), { size: thin ? 0.75 : 0.95, lift: 0.55, colors: SETS[(i * 5 + 1) % SETS.length] });
+  for (let i = 0; i < row - 1; i++) send(i % 2 ? "brocade" : "willow", at + 2.6 + i * (thin ? 0.8 : 0.34), spread(i + 0.5), 0.2, { size: 1.4, lift: 0.75, colors: GOLDS[(i + 1) % 3] });
   send("blossoms", at + 2.6, 0.26, 0.3, { size: 1.2 }); send("blossoms", at + 2.9, 0.74, 0.3, { size: 1.2 });
   send("brocade", at + 4.4, 0.5, 0.3, { size: Math.min(2.1, 1.3 + wide * 0.4), lift: 0.9, colors: GOLDS[0] });
   send("popcorn", at + 5.3, 0.5, 0.32, { size: 1.8, lift: 0.7, colors: [C.GOLD, C.WHITE, C.WHITE] });

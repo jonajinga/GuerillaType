@@ -291,7 +291,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     if (!spare && night) { const wide = shared ? 0.2 * Math.max(0.4, part) * Math.min(1, 0.2 + a * 0.7) : 0.2; strokes(b, a, wide * fade, css(c1), 0, back, thick * 4.2); strokes(b, a, wide * fade, css(c2), 1, back, thick * 4.2); }
     /* Where every tail starts from one point they would add up to white, so
        a shared sky lets a thick one begin faint. */
-    const thin = shared ? (w < g.u * 1.25 ? 0.36 : 0.46) * Math.min(1, 0.3 + a * 0.62) * Math.max(0.62, Math.sqrt(part)) : 0.5;
+    const thin = shared ? (w < g.u * 1.25 ? 0.3 : 0.44) * Math.min(1, 0.3 + a * 0.62) * Math.max(0.62, Math.sqrt(part)) : 0.5;
     strokes(b, a, thin * fade, css(c1), 0, back, thick);
     strokes(b, a, thin * fade, css(c2), 1, back, thick);
     /* The head of each spark, brighter and thicker. */
