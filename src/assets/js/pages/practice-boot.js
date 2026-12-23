@@ -458,7 +458,7 @@ import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { bestChipHtml } from "../util/best-chip.js";
 import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util/text-look.js";
-import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
+import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor, CARET_SPEED } from "../util/cursor-look.js";
 import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { reviewStore } from "../dictionary-review.js";
@@ -805,7 +805,7 @@ function applyLookPrefs() {
   /* Caret glide: settings.smoothCaret is the switch the Settings page
      has shown for a long time without anything reading it; the speed
      is a separate preference so the switch keeps meaning on/off. */
-  const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || "slow") : "off";
+  const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || CARET_SPEED) : "off";
   if (smooth === "off") document.documentElement.removeAttribute("data-caret-smooth");
   else document.documentElement.setAttribute("data-caret-smooth", smooth);
   /* How the text looks (plans/options.md, section 1, group 3): tokens

@@ -197,7 +197,7 @@ const FIRST_EDGE = () => {
 };
 const runState = (p) => p.evaluate(() => ({ errors: window.__tt.errors, done: !!window.__tt.finished || document.getElementById("tt-stage").dataset.state === "done" }));
 
-/* The cursor glides to its next place (Smooth cursor motion), 180 ms at
+/* The cursor glides to its next place (Smooth cursor motion), 80 ms at
    the pace a new profile starts with, and further where a mixed line jumps
    from one side of a run to the other. Where it stands is read once the
    glide is over; it must end, within two seconds. */
