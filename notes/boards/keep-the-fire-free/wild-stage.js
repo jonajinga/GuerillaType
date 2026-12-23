@@ -276,7 +276,7 @@
       const mood = s.phase === "dawn" ? "proud" : s.phase === "out" ? "tired" : low || cam.shake > 0.2 ? "surprised" : "calm";
       const keeper = (pid, side, mine) => {
         const kp = keepers[pid]; if (!kp || h < 230) return; const img = kp.moods[mood] || kp.moods.calm; if (!img) return;
-        const unit = (84 * k) / 400, wide = kp.box[2] * unit, tall = kp.box[3] * unit, gx = cx + side * (low ? 84 : 98) * k + (low && !still ? Math.sin(t * 23 + side) * 0.8 : 0), gy = cy + (kp.whole ? 32 : 26) * k;
+        const unit = (100 * Math.max(k, 0.9)) / 400, wide = kp.box[2] * unit, tall = kp.box[3] * unit, gx = cx + side * (low ? 92 : 106) * Math.max(k, 0.8) + (low && !still ? Math.sin(t * 23 + side) * 0.8 : 0), gy = cy + (kp.whole ? 32 : 26) * k;
         if (mine) lean += ((tq ? clamp((tq.x - gx) / w * 0.6, -0.16, 0.16) : 0) - lean) * 0.12;
         const bob = mine ? nod : Math.max(0, Math.sin(t * 5.3 + 2)) * 0.5, up = mine ? hop : Math.max(0, Math.sin(t * 1.7)) * 0.25, cheer = s.phase === "dawn" && !still ? Math.abs(Math.sin(t * 4 + side)) * 6 * k : 0;
         shadow(gx, gy - 14 * k, 26 * k, 9 * k, 0.5);
@@ -332,7 +332,8 @@
     }
     new ResizeObserver(resize).observe(canvas); resize();
     let last = 0, seen = true; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(root);
-    function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; if (!seen || document.hidden) return; step(dt); draw(); paint(); }
+    const costs = [];
+    function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; if (!seen || document.hidden) return; const c0 = performance.now(); step(dt); draw(); paint(); costs.push(performance.now() - c0); if (costs.length > 2000) costs.shift(); }
     requestAnimationFrame(frame); title("Wave 1 of 3");
     input.addEventListener("input", () => { const v = input.value.toLowerCase(); input.value = ""; if (!v) return; if (auto) { auto = false; sync(); letGo(); } for (const ch of v) if (/^[a-z ]$/.test(ch)) key(ch); });
     input.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "Backspace") { e.preventDefault(); letGo(); } });
@@ -347,7 +348,7 @@
       sync();
     });
     sync();
-    window.KTF2.stage = { state: s, key, fx: F };
+    window.KTF2.stage = { state: s, key, fx: F, costs };
   }
 
   /* ================= the gallery ================= */

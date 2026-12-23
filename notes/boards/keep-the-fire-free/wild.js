@@ -315,7 +315,7 @@
 
   /* One creature, drawn. `lit` 0 to 1; `pose` an exit's own turn and fade. */
   function drawBeast(g, c, x, y, k, t, lit, toFire, pose = null) {
-    const B = BEASTS[c.kind], a = c.a, dark = 0.66 - 0.6 * lit;
+    const B = BEASTS[c.kind], a = c.a, dark = 0.5 - 0.44 * lit;
     const q = (name) => mix(B.col[name], NIGHT, dark);
     const size = (B.size || 1) * k * (pose ? pose.scale ?? 1 : 1);
     const push = a.hit * 4 * k, ox = -Math.cos(toFire) * push + (a.taunt ? Math.sin(t * 40) * a.taunt * 1.5 * k : 0), oy = -Math.sin(toFire) * push;
@@ -328,7 +328,10 @@
     g.scale(size, size * (pose ? pose.sy ?? 1 : 1));
     if (!B.above && !pose) g.translate(0, -Math.abs(Math.sin(t * 8 + c.seed)) * (c.kind === "toad" || c.kind === "snail" ? 0 : 1.6));
     g.lineJoin = "round";
+    /* In the dark the moon finds its edge, so it reads before its word is taken. */
+    if (lit < 0.5 && !pose && !window.KTF2_PLAIN) { g.shadowColor = "rgba(140,180,220,.95)"; g.shadowBlur = 5; }
     B.draw(g, q, t, a, c.seed, c);
+    g.shadowBlur = 0; g.shadowColor = "transparent";
     for (const [ex, ey, er] of B.eyes) {
       const blink = ((t * 0.31 + c.seed) % 1) > 0.965 && !a.alert;
       if (blink) continue;

@@ -637,16 +637,49 @@ Yes. The figure is one module beside the picture's, `lib/og/figure.js`: a person
 | The gorilla always holds the G board; a keyboard owned sits on the desk | Unchanged: the body is the G board, and an owned keyboard lies beside the keeper | Keep it |
 | Ink and paper follow the theme | In the stage they are the stage's own, as the mascot's are there now | As now |
 
+## 21b. The first release, whole by itself
+
+Thirty creatures is where the game is going. It is not what is built first. The first release of this design has to be a whole game if nothing after it were ever made, and this is what it holds:
+
+- **One place, the clearing, and three nights in it,** as a short story with a line at the end of each.
+- **Nine creatures:** the moth, gnats, the beetle, the boar and the firefly on the first night; the owl, the fox and the hedgehog on the second; and the Elder, as a great one in three parts, to end the third. Each is met alone first, on a wave made for it.
+- **All eight moments for each of the nine,** with its own voice. Nothing ships with a borrowed effect.
+- **The light, the camera and the fire** of the sketch, with motion off drawn as the best still.
+- **The player's own keeper,** as the gorilla whole and the other characters seated, with the nod, the lean, the hop and the four faces. The reach and the cheer follow when their drawings are approved.
+- **Music,** with its switch.
+- **Classic:** Short night and Long night as they are, with their bests shown.
+- **One at a time** for all three nights.
+
+It leaves out, each for a later release that stands by itself: the other four places and their twenty-one creatures, tools, helpers, secrets, the bestiary page, boards, and everything played together. A person who meets only this release has a beginning, three nights that differ, a climax and an end.
+
+### What a frame costs, measured
+
+The second sketch, with six creatures sent in at once and two keepers at the fire, by the stage's own work each frame:
+
+| Where | Median | 95th percentile |
+|---|---|---|
+| 1440 px, this machine | 1.2 ms | 1.9 ms |
+| 1440 px, the processor slowed four times | 5.5 ms | 11.9 ms |
+| 390 px, slowed four times | 6.0 ms | 12.7 ms |
+| 390 px, slowed four times, without the moonlit edge | 4.8 ms | 8.8 ms |
+
+The game as it is now spends 7.9 ms at the 95th percentile on the same slowed phone. So full color, the camera, two keepers and every creature's bits cost about 1 ms more there, and the moonlit edge on creatures in the dark, drawn live with a blur as the sketch does, costs about 4 more. Two things follow, and both are fixed now, before more is drawn:
+
+- **The edge is drawn once.** Each creature's moonlit edge is painted into its own small picture when the night begins, and copied each frame. It is never blurred live.
+- **What flies is capped.** At most 14 bits for a creature beaten and 36 for a great one, 4 for a key, and 240 in the air at once on a phone, 480 elsewhere. The sketch keeps to the first three and allows 700 in the air; the build takes the lower figures.
+
+The ceiling for the build stays the gate's: under 4 ms at the 95th percentile on the gate's machine, and under 12 ms slowed four times.
+
 ## 22. How the releases change
 
 K1 to K4 stand, drawn in full color if the owner says yes to it. Then:
 
 | # | Release | Size |
 |---|---|---|
-| W1 | The twelve creatures of the sketch, to the art standard, with their eight moments and their voices, in Tonight | L |
+| W1 | The first release of section 21b: the clearing, three nights, nine creatures with their eight moments, the light and the camera, the player's own keeper, music, and Classic | L, in two or three parts if the owner prefers |
 | W2 | Music, with its switch | S |
 | W3 | The gorilla's six poses | M, after the owner approves each |
-| W4 | The wood: the clearing's three nights as a story, with the Elder as a great one; Short and Long night become Classic | L |
+| W4 | Tonight and its board, with the clearing's creatures | M |
 | W5 | The marsh, with its five creatures and the Marsh Light; the first tool | L |
 | W6 | The ridge and the Bear; then the orchard and the Storm; then the high snow and the White Owl, one place a release | L each |
 | W7 | The bestiary page, the map, and the secrets | M |
@@ -660,6 +693,6 @@ The fixed night (K5) is still the turning point: the story's boards and everythi
 - Its drawings are a sketch's. None is yet to the art standard, and the gorilla's poses are not drawn at all.
 - Eighteen of the thirty creatures are written and not drawn. Their tricks have no figures.
 - Whether thirty creatures and eight moments each still leave the wood quiet enough to read is the first thing hands must say.
-- The frame was not measured for the full-color sketch.
+- The frame was measured on the sketch, not on a real phone, and with six creatures, not the most a late wave could hold.
 - The keepers in the sketch are still: they nod and hop as one piece. No body, arm or pose is drawn, and the five characters without a body sit behind a log.
 - Which items carry letters, and so must be turned back in a mirrored figure, was not listed.
