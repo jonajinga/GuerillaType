@@ -77,6 +77,7 @@ import { isOneChar, trimTyped, cleanDays, keepDays, dayNumber } from "../engine/
 import { slowScore } from "../engine/slow-words.js";
 import { SLOW_WORDS_CAP } from "../engine/limits.js";
 import { isWeekKey } from "../engine/service.js";
+import { isBoardKey } from "../engine/board-time.js";
 /* The cap of saved history filters, written out so the fold does not
    load the history page (stats/history.js PRESETS_MAX). */
 const PRESETS_MAX = 8;
@@ -165,6 +166,9 @@ export const ADDITIVE = {
      a week typed on two devices is the sum of both, and its milestones
      are counted from that sum. */
   service:       { sum: ["pts", "ms", "runs"], max: [], key: isWeekKey },
+  /* The time typed on each keyboard (engine/board-time.js), a sum of
+     what each device added. */
+  boardTime:     { sum: ["ms"], max: [], key: isBoardKey },
 };
 /* Additive, but part of what "Reset adaptive model" clears, so they are
    only summed across devices that share the current model epoch. */

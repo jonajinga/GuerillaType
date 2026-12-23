@@ -7,9 +7,9 @@
    From 768 px it hangs from your picture; below, it is a sheet as tall
    as what it holds, rising from the bottom (release 370;
    plans/menu-overhaul.md). A dismissal by the person (Escape, a press
-   outside, Close, your picture again, a drag down on a phone) plays
-   a plain fade in 130 ms, and at once with reduced motion; a
-   link followed, and the search, close it at once.
+   outside, Close, your picture again, a drag down on a phone) fades it
+   out, as every dialog does (components/sheet.css); so does a link
+   followed, or the search, as the next thing opens.
 
    - Search is a button drawn as a field (release 371): a press closes
      the menu and opens the site search (search.js), whose Escape
@@ -30,7 +30,6 @@
    - On a phone, Settings and Sound open in the sheet's own place
      (picture-menu-windows.js); Escape then goes back to the menu. */
 
-import { reducedMotion } from "./util/motion.js";
 
 const doc = document;
 const menu = doc.getElementById("picture-menu");
@@ -111,35 +110,14 @@ export function openPictureMenu({ search = false } = {}) {
   }
   return true;
 }
-export function closePictureMenu() { if (menu && menu.open) { endClosing(); menu.close(); } }
+export function closePictureMenu() { if (menu && menu.open) menu.close(); }
 
-/* A dismissal by the person: a 130 ms fade (navigation.css,
-   [data-closing]), then the dialog closes when the animation ends, or
-   after a short timeout if it never reports an end. With
-   reduced motion, or closed twice, it closes at once. `from` is how far
-   a drag has already carried the sheet down. */
-let closing = 0;
-function onClosingEnd(e) { if (e.target === menu && closing) closePictureMenu(); }
-function endClosing() {
-  clearTimeout(closing);
-  closing = 0;
-  if (!menu) return;
-  menu.removeEventListener("animationend", onClosingEnd);
-  menu.removeAttribute("data-closing");
-  menu.style.removeProperty("--pm-from");
-  menu.style.removeProperty("transform");
-  menu.style.removeProperty("transition");
-  menu.style.removeProperty("animation");
-}
-export function dismissPictureMenu(from = 0) {
+/* Dismissed by the person, it goes as every dialog does, a fade from where
+   it is (components/sheet.css); pulled down on a phone, it carries on down
+   (util/sheet-swipe.js). */
+export function dismissPictureMenu() {
   if (!menu || !menu.open) return;
-  if (reducedMotion() || closing) { closePictureMenu(); return; }
-  menu.style.removeProperty("animation");
-  menu.style.setProperty("--pm-from", `${Math.max(0, Math.round(from))}px`);
-  menu.style.removeProperty("transform");
-  menu.setAttribute("data-closing", "");
-  menu.addEventListener("animationend", onClosingEnd);
-  closing = setTimeout(closePictureMenu, 160);
+  menu.close();
 }
 window.openPictureMenu = openPictureMenu;
 window.closePictureMenu = closePictureMenu;
@@ -192,7 +170,6 @@ if (menu && button) {
     for (const o of openers) o.addEventListener(ev, () => { loadCard().catch(() => {}); }, { once: true, passive: true });
   }
   menu.addEventListener("close", () => {
-    endClosing();
     for (const w of menu.querySelectorAll(":scope > .pm-window[open]")) w.close();
     for (const o of openers) o.setAttribute("aria-expanded", "false");
     if (handing) { handing = false; return; }
@@ -233,7 +210,17 @@ if (menu && button) {
   wide.addEventListener("change", () => { if (menu.open) place(); });
   window.addEventListener("resize", () => { if (menu.open) place(); }, { passive: true });
   window.addEventListener("gt:purse", () => { if (cardMod) loadCard().then((m) => m.paintCard(menu)).catch(() => {}); });
-  window.addEventListener("gt:profiles-saved", () => { if (menu.open) paintSound(); if (cardMod) loadCard().then((m) => m.paintCard(menu)).catch(() => {}); });
+  /* The end of a run saves three times or more. With the menu open each
+     save shows at once; closed, one painting after the last is enough, and
+     the results card does not wait for the others (plans/motion-2.md, M9). */
+  let due = 0;
+  window.addEventListener("gt:profiles-saved", () => {
+    if (menu.open) paintSound();
+    if (!cardMod) return;
+    clearTimeout(due);
+    const paint = () => { due = 0; loadCard().then((m) => m.paintCard(menu)).catch(() => {}); };
+    if (menu.open) paint(); else due = setTimeout(paint, 250);
+  });
   /* The card, picture and all, is painted once the page is idle, from
      this browser alone, so it is whole when the menu opens and not
      drawn piece by piece after. Nothing is stored. */
@@ -282,39 +269,6 @@ if (menu && button) {
     }
     if (next) { e.preventDefault(); next.focus(); }
   });
-
-  /* On a phone the sheet can be dragged down by its top, the grabber's
-     strip (release 370): it follows the finger, and let go past a third
-     of its height, or flicked, it closes; otherwise it settles back.
-     Never the only way: Close, Escape and a press outside stay. */
-  const grab = menu.querySelector(".pm__top");
-  if (grab) {
-    let drag = null;
-    grab.addEventListener("pointerdown", (e) => {
-      if (wide.matches || !e.isPrimary || e.button > 0 || e.target.closest("button") || closing) return;
-      drag = { y: e.clientY, t: e.timeStamp, dy: 0, id: e.pointerId };
-      try { grab.setPointerCapture(e.pointerId); } catch {}
-      menu.style.animation = "none";
-      menu.style.transition = "none";
-    });
-    grab.addEventListener("pointermove", (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      drag.dy = Math.max(0, e.clientY - drag.y);
-      menu.style.transform = `translateY(${drag.dy}px)`;
-    });
-    const end = (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const { dy, t } = drag;
-      drag = null;
-      const flick = dy > 24 && dy / Math.max(1, e.timeStamp - t) > 0.5;
-      if (e.type === "pointerup" && (dy > menu.offsetHeight / 3 || flick)) { dismissPictureMenu(dy); return; }
-      menu.style.transition = reducedMotion() ? "none" : "transform 160ms var(--ease)";
-      menu.style.transform = "";
-      setTimeout(() => { if (!closing) { menu.style.removeProperty("transition"); menu.style.removeProperty("transform"); } }, 180);
-    };
-    grab.addEventListener("pointerup", end);
-    grab.addEventListener("pointercancel", end);
-  }
 }
 
 /* Your picture pressed before this ran (layouts/base.njk). */

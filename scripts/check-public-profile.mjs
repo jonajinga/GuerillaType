@@ -345,8 +345,8 @@ console.log("\n## A1. The build a profile carries (release K7)");
 }
 
 console.log("\n## A0. Every part starts on (23 November 2026)");
-chk(Object.values(showOf({})).every((v) => v === true) && Object.keys(showOf({})).length === 11, "a profile that never chose shows every part", JSON.stringify(showOf({})));
-chk(JSON.stringify(showOf({ publicShow: { library: false } })) === JSON.stringify({ level: true, records: true, activity: true, library: false, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true, service: true }), "a part the person turned off stays off, and the rest are on", JSON.stringify(showOf({ publicShow: { library: false } })));
+chk(Object.values(showOf({})).every((v) => v === true) && Object.keys(showOf({})).length === 12, "a profile that never chose shows every part", JSON.stringify(showOf({})));
+chk(JSON.stringify(showOf({ publicShow: { library: false } })) === JSON.stringify({ level: true, records: true, activity: true, library: false, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true, shelf: true, service: true }), "a part the person turned off stays off, and the rest are on", JSON.stringify(showOf({ publicShow: { library: false } })));
 
 /* The profile this browser holds: known numbers, a name that must never
    be published, and things that must be left out (a quote best, a day
@@ -861,10 +861,10 @@ try {
   await page.waitForSelector("#account-public-parts [data-page-only]:not([hidden])", { timeout: 10000 });
   await page.waitForFunction(() => document.querySelector('[data-pub-fav="layout"]').options.length > 1, null, { timeout: 10000 });
   const partsAt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-pub-part]")].map((b) => [b.dataset.pubPart, b.checked])));
-  const wantParts = { level: true, records: true, curve: false, ranks: false, service: true, keyboard: true, ...(QON ? { quarters: true } : {}), achievements: false, activity: true, library: false, favorites: false };
-  chk(JSON.stringify(partsAt) === JSON.stringify(wantParts), "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my level and streak, Show my room, Show my keyboard and Show my service points, which came later, start on", JSON.stringify(partsAt));
+  const wantParts = { level: true, records: true, curve: false, ranks: false, service: true, keyboard: true, shelf: true, ...(QON ? { quarters: true } : {}), achievements: false, activity: true, library: false, favorites: false };
+  chk(JSON.stringify(partsAt) === JSON.stringify(wantParts), "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my level and streak, Show my room, Show my keyboard, Show it on the shelf and Show my service points, which came later, start on", JSON.stringify(partsAt));
   const groups = await page.evaluate(() => [...document.querySelectorAll("#account-public-parts > section")].map((x) => `${x.querySelector("h2").textContent}: ${x.querySelectorAll('input[type="checkbox"]').length}`).join(", "));
-  chk(groups === `Who you are: 2, How you type: 5, What you have: ${QON ? 3 : 2}, What you have done: 5`, "the switches are in four groups", groups);
+  chk(groups === `Who you are: 2, How you type: 5, What you have: ${QON ? 4 : 3}, What you have done: 5`, "the switches are in four groups", groups);
   /* A part's switch is pressed by its row, which is its label. */
   const putNext = () => page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 });
   await Promise.all([putNext(), page.click('label:has([data-pub-part="achievements"])')]);

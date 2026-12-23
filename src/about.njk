@@ -26,7 +26,7 @@ permalink: "/about/"
     <div class="about-place__words">
       <h2 class="about-place__name" id="about-{{ id }}">{{ name }}</h2>
       <div data-calm-content>{{ caller() }}</div>
-      <p class="about-place__go"><a class="about-go" href="{{ href }}">{{ link }}{% inlineSvg "chevron-right" %}</a></p>
+      <p class="about-place__go"><a class="btn" href="{{ href }}">{{ link }}</a></p>
     </div>
     {%- if shot %}
     {% siteShot shot, alt %}
@@ -128,7 +128,7 @@ permalink: "/about/"
       </table>
       <p class="cmp-key"><span>{{ mark("yes") }} Yes</span> <span>{{ mark("no") }} No</span> <span>{{ mark("unknown") }} Not checked</span> <span>Partly: in part, or with a paid plan</span></p>
     </div>
-    <p class="about-place__go"><a class="about-go" href="/compare/">See the whole comparison{% inlineSvg "chevron-right" %}</a></p>
+    <p class="about-place__go"><a class="btn" href="/compare/">See the whole comparison</a></p>
   </section>
 
   <section class="about-plain" aria-labelledby="about-promise">

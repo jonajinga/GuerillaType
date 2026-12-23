@@ -18,11 +18,11 @@
      profile's depot.trades (engine/depot.js), so the Cache, the Depot
      and your picture follow what moved, on every device, by sync.
    - The service's count of your coins is kept for this account in this
-     browser (tt:trade-purse), so the Depot can show it and buy through
+     browser (social/purse-kept.js), so the Depot can show it and buy through
      the service once the ledger has started. */
 
 import { getActive, updateActive } from "../profiles.js";
-import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase } from "../engine/depot.js";
+import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase, FIRST_RUN } from "../engine/depot.js";
 import { priceOfKey, isSellableKey, sellPriceOfKey, heldKeys, withKey, purchasesQ, salesQ } from "../engine/quarters.js";
 import { comingOf, periodEnd, sinceImport } from "../engine/trading-post.js";
 import { comingLine, forgetPurse, keepPurse, keptPurse, uid } from "./purse-kept.js";
@@ -60,11 +60,13 @@ export function countOf(p, now = new Date()) {
 }
 
 /* What to report after the import: the missions whose period the
-   service can still credit, then every achievement counted. */
+   service can still credit, then the first run finished and every
+   achievement counted, which have no period. */
 export function earnable(here, view) {
   const from = view && typeof view.importedAt === "string" ? sinceImport(view.importedAt) : "";
-  const ach = here.earned.filter((id) => id.startsWith("ach:"));
-  const missions = here.earned.filter((id) => !id.startsWith("ach:") && (!from || periodEnd(id) >= from));
+  const once = (id) => id === FIRST_RUN || id.startsWith("ach:");
+  const ach = here.earned.filter(once);
+  const missions = here.earned.filter((id) => !once(id) && (!from || periodEnd(id) >= from));
   return [...missions, ...ach];
 }
 
@@ -92,7 +94,10 @@ export function fold(view) {
   /* Your quarters' purchases the service kept (plans/quarters.md, Q2b),
      each into depot.bought as the browser keeps them. */
   const quarters = (view && Array.isArray(view.quarters)) ? view.quarters : [];
-  if (view && Number.isInteger(view.coins)) keepPurse(view.coins, comingOf(view));
+  if (view && Number.isInteger(view.coins)) keepPurse(view.coins, {
+    listed: [...items.filter((i) => i && i.listed).map((i) => i.id), ...(Array.isArray(view.things) ? view.things : []).filter((t) => t && t.listed).map((t) => t.key)],
+    coming: comingOf(view),
+  });
   const p = getActive();
   if (!p || (!list.length && !items.length && !quarters.length && !(view && Array.isArray(view.things) && view.things.length))) return false;
   const dep0 = depotOf(p);

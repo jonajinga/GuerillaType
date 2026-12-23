@@ -141,7 +141,7 @@ console.log(`\n## A. The header${ACCOUNTS ? " (accounts on)" : ""}`);
   });
   chk(ph.tools.join() === (GUIDE ? "header-search,header-guide" : "header-search"), "on a phone in portrait the header's tools are Search (and Ask the guide with accounts), and not your picture (release 400)", ph.tools.join(" "));
   chk(ph.inPage && !ph.shown && ph.search.name === "Search" && ph.search.w === 44 && ph.search.h >= 44, "your picture is in the page but not shown, and Search is a 44 px icon button named Search (release 400)", JSON.stringify(ph));
-  chk(ph.tabs === "5" && ph.n === 5 && ph.you && ph.you.tag === "BUTTON" && ph.you.label === "You" && ph.you.popup === "dialog" && ph.you.controls === "picture-menu" && ph.you.exp === "false" && ph.you.h >= 56, "the bar has five tabs, the fifth a button named You that controls the menu, collapsed, 56 px tall (release 400)", JSON.stringify(ph));
+  chk(ph.tabs === "5" && ph.n === 5 && ph.you && ph.you.tag === "BUTTON" && ph.you.label === "You" && ph.you.popup === "dialog" && ph.you.controls === "picture-menu" && ph.you.exp === "false" && ph.you.h >= 48, "the bar has five tabs, the fifth a button named You that controls the menu, collapsed, at least 48 px tall (Release 712)", JSON.stringify(ph));
   await pc.close();
 }
 
@@ -165,7 +165,7 @@ console.log("\n## B. Opening");
     return {
       open: m.open, modal: m.matches(":modal"), name: m.getAttribute("aria-label"), exp: document.getElementById("section-button-you").getAttribute("aria-expanded"),
       under: r.top >= head.bottom - 1 && r.top <= head.bottom + 12, right: Math.abs(r.right - pic.right) <= 12, inside: r.left >= 0 && r.right <= document.documentElement.clientWidth && r.bottom <= innerHeight,
-      anim: getComputedStyle(m).animationDuration, kids,
+      anim: (() => { const c = getComputedStyle(m), i = c.transitionProperty.split(", ").indexOf("transform"); return i < 0 ? "0s" : c.transitionDuration.split(", ")[i]; })(), kids,
       titles: [...m.querySelectorAll(".pm-group__title")].map((h) => h.textContent.trim()),
       links: [...m.querySelectorAll(".pm-post a[href], .pm-groups a[href]")].map((a) => a.getAttribute("href")),
       icons: [...m.querySelectorAll(".pm-post a[href], .pm-groups a[href]")].every((a) => a.querySelectorAll("svg").length === 1),
@@ -208,7 +208,7 @@ console.log("\n## B. Opening");
     const count = row.querySelector("[data-notice-count]");
     out.href = row.getAttribute("href");
     out.label = row.querySelector(".pm-row__label").textContent.trim();
-    out.icon = row.querySelectorAll("svg").length === 1 && /lucide-inbox|inbox/.test(row.querySelector("svg").getAttribute("class") || row.querySelector("svg").outerHTML);
+    out.icon = row.querySelectorAll("svg").length === 1 && /inbox/.test(row.querySelector("svg").getAttribute("class") || row.querySelector("svg").outerHTML);
     out.shownOut = row.getClientRects().length > 0;
     return out;
   });
@@ -388,15 +388,15 @@ console.log("\n## C. Closing");
   /* A dismissal is a plain fade, in 130 ms (release 450; it played the
      way in backward, in 160 ms, from release 370). */
   await p.keyboard.press("Escape");
-  const going = await p.evaluate(() => { const m = document.getElementById("picture-menu"); const cs = getComputedStyle(m); return { open: m.open, closing: m.hasAttribute("data-closing"), name: cs.animationName, dur: cs.animationDuration }; });
-  chk(going.open && going.closing && going.name === "pm-out" && parseFloat(going.dur) * (going.dur.includes("ms") ? 0.001 : 1) === 0.13, "Escape starts a 130 ms closing motion", JSON.stringify(going));
-  /* The dialog now closes when its fade ends, inside a frame, and its
-     close event (which says the picture is no longer expanded) follows
-     a task later: wait for both, in the same second as before. */
+  const going = await p.evaluate(() => { const m = document.getElementById("picture-menu"); const cs = getComputedStyle(m), i = cs.transitionProperty.split(", ").indexOf("opacity"); return { open: m.open, seen: cs.display !== "none", to: +cs.opacity, prop: cs.transitionProperty, dur: cs.transitionDuration.split(", ")[i] }; });
+  chk(!going.open && parseFloat(going.dur) * (going.dur.includes("ms") ? 0.001 : 1) === 0.13 && /display/.test(going.prop) && /overlay/.test(going.prop), "Escape starts a 130 ms closing fade", JSON.stringify(going));
+  /* The dialog is closed at once and fades after (components/sheet.css);
+     its close event, which says the picture is no longer expanded,
+     follows a task later: wait for both, in the same second as before. */
   await p.waitForFunction(() => !document.getElementById("picture-menu").open && document.getElementById("section-button-you").getAttribute("aria-expanded") === "false", null, { timeout: 1000 }).catch(() => {});
   const e = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id, exp: document.getElementById("section-button-you").getAttribute("aria-expanded") }));
   chk(!e.open && e.focus === "section-button-you" && e.exp === "false", "Escape closes it, and focus is back on your picture", JSON.stringify(e));
-  chk(await p.evaluate(() => !document.getElementById("picture-menu").hasAttribute("data-closing") && !document.getElementById("picture-menu").style.transform), "and leaves nothing of the motion behind");
+  chk(await p.evaluate(() => !document.getElementById("picture-menu").style.transform), "and leaves nothing of the motion behind");
   await p.click("#section-button-you");
   await p.mouse.click(200, 700);
   await p.waitForTimeout(350);
@@ -623,12 +623,12 @@ console.log("\n## G. On a phone");
        checked here too. */
     const pull = async (dy, ms) => p.evaluate(async ([dy, ms]) => {
       const m = document.getElementById("picture-menu"), g = m.querySelector(".pm__top"), r = g.getBoundingClientRect();
-      const ev = (type, y) => g.dispatchEvent(new PointerEvent(type, { pointerId: 7, isPrimary: true, pointerType: "touch", clientX: r.left + 40, clientY: y, bubbles: true, cancelable: true }));
+      const ev = (type, y) => { const t = new Touch({ identifier: 7, target: g, clientX: r.left + 40, clientY: y }); g.dispatchEvent(new TouchEvent(type, { touches: type === "touchend" ? [] : [t], changedTouches: [t], bubbles: true, cancelable: true })); };
       const y0 = r.top + 10;
-      ev("pointerdown", y0);
-      for (let i = 1; i <= 5; i++) { ev("pointermove", y0 + (dy * i) / 5); await new Promise((f) => setTimeout(f, ms / 5)); }
+      ev("touchstart", y0);
+      for (let i = 1; i <= 5; i++) { ev("touchmove", y0 + (dy * i) / 5); await new Promise((f) => setTimeout(f, ms / 5)); }
       const moved = Math.round(m.getBoundingClientRect().top - (r.top));
-      ev("pointerup", y0 + dy);
+      ev("touchend", y0 + dy);
       return { moved, h: Math.round(m.offsetHeight) };
     }, [dy, ms]);
     await p.tap("#you-tab");

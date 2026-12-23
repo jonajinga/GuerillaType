@@ -23,9 +23,8 @@
    words read from /data/myth-pictures.json on the first press. */
 
 import { icon } from "./icons.js";
-import { swipeToClose } from "./sheet-swipe.js";
 
-let dialog = null, frame = null, img = null, creditEl = null, infoBtn = null, rightsEl = null, inner = null, statusEl = null;
+let dialog = null, frame = null, img = null, creditEl = null, infoBtn = null, rightsEl = null, statusEl = null;
 let opener = null;
 let data = null;
 let mythData = null;
@@ -79,7 +78,6 @@ function build() {
     <div class="dialog__body info-sheet__body"><div class="info-sheet__text"><p class="pv__rights"></p></div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/library/#covers-larger">More in the guide</a></p></div>`;
   document.body.appendChild(sheet);
   rightsEl = sheet.querySelector(".pv__rights");
-  inner = dialog.querySelector(".pv__inner");
   img = dialog.querySelector(".pv__img");
   frame = dialog.querySelector(".pv__frame");
   statusEl = dialog.querySelector(".pv__status");
@@ -106,7 +104,6 @@ function build() {
     if (back && back.isConnected) { try { back.focus({ preventScroll: true }); } catch {} }
   });
   img.addEventListener("error", () => { statusEl.textContent = "The picture did not load. Check your connection, then try again."; });
-  swipeToClose(inner, close, { distance: 80 });
 }
 
 function close() {
@@ -136,13 +133,15 @@ function setCredit(p) {
 function show(p, from) {
   if (!dialog) build();
   opener = focusBack(from);
-  inner.style.transform = "";
-  inner.style.transition = "";
   statusEl.textContent = "";
   img.removeAttribute("src");
   frame.classList.toggle("pv__frame--mat", !!p.mat);
   img.alt = p.alt || "";
   if (p.w && p.h) { img.width = p.w; img.height = p.h; } else { img.removeAttribute("width"); img.removeAttribute("height"); }
+  /* The picture's own shape before it loads (library-extras.css), so the
+     box opens at the size it keeps and does not grow. */
+  img.toggleAttribute("data-shape", !!(p.w && p.h));
+  if (p.w && p.h) { img.style.setProperty("--pv-w", `${p.w}px`); img.style.setProperty("--pv-ar", String(p.w / p.h)); }
   img.src = p.src;
   setCredit(p);
   rightsEl.textContent = p.license || "";

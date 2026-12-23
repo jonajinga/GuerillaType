@@ -41,7 +41,7 @@ import { ordinal, boardName } from "../lb/boards.js";
 import { boardFor, periodEnd, periodOf } from "../engine/ranked.js";
 import { kindById, languageName, isLanguage, optionName } from "../lb/picker.js";
 import { leftShort } from "../lb/picker-ui.js";
-import { goalLabel, gapLine, needsYou } from "../lb/standing.js";
+import { goalLabel, gapLine, gapFigures, needsYou } from "../lb/standing.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { getActive } from "../profiles.js";
 
@@ -168,24 +168,18 @@ function resetText(win, now) {
   return left > 0 ? `Resets in ${leftShort(left)}` : "";
 }
 
-/* What a run is, in one line. */
-function whatText(id, test, b) {
-  if (id === "daily") return "50 words, the same text for everyone today.";
-  if (id === "weekly") return "One passage for the week, the same for everyone.";
-  if (id === "year") return "One passage all year. Your best stands until the year ends.";
-  if (/^quote-/.test(test)) return "A quote the server picks for each run.";
-  if (/^dialogue-/.test(test)) return "A passage of spoken lines the server picks for each run.";
-  if (test === "song") return "A verse of a song the server picks for each run.";
-  if (/^fact-/.test(test)) return "A long fact the server picks for each run.";
-  if (/^code-/.test(test)) return "Fresh words on every run, from the code word list.";
-  const list = b === test ? "the 1,000-word list" : `the ${languageName(language())} 1,000-word list`;
-  return test === "time-60-pn" ? `Fresh words on every run, from ${list}, with punctuation and numbers.` : `Fresh words on every run, from ${list}.`;
-}
-
 function setText(node, text) {
   if (!node) return;
   node.textContent = text || "";
   if (node.hasAttribute("data-ranked-next") || node.hasAttribute("data-ranked-reset")) node.hidden = !text;
+}
+
+/* A figure and its small word: "101.30" and "wpm", "13th" and "of 41". */
+function setFigure(node, text) {
+  if (!node) return;
+  const at = text.indexOf(" "), small = document.createElement("small");
+  small.textContent = at < 0 ? "" : text.slice(at + 1);
+  node.replaceChildren(at < 0 ? text : `${text.slice(0, at)} `, ...(at < 0 ? [] : [small]));
 }
 
 function paintCards() {
@@ -208,12 +202,11 @@ function paintCards() {
     const nameText = b === test ? boardName(test, WIN[id] ? "long" : "short") : `${boardName(test, "short")}, ${languageName(language())}`;
     setText(card.querySelector("[data-ranked-name]"), nameText);
     setText(card.querySelector("[data-ranked-reset]"), resetText(win, now));
-    setText(card.querySelector("[data-ranked-what]"), whatText(id, test, b));
     /* Your best: this device's best run of the period, or the speed
        the service has. Your place: the service's, for this period. */
     const bestWpm = Math.max(local ? Number(local.wpm) : 0, svc && Number(svc.wpm) > 0 ? Number(svc.wpm) : 0);
-    setText(card.querySelector("[data-ranked-best]"), bestWpm > 0 ? speedText(bestWpm, UNIT) : "None yet");
-    setText(card.querySelector("[data-ranked-place]"), me ? (me.total >= me.rank ? `${ordinal(me.rank)} of ${whole(me.total)}` : ordinal(me.rank)) : "Not ranked");
+    setFigure(card.querySelector("[data-ranked-best]"), bestWpm > 0 ? speedText(bestWpm, UNIT) : "None yet");
+    setFigure(card.querySelector("[data-ranked-place]"), me ? (me.total >= me.rank ? `${ordinal(me.rank)} of ${whole(me.total)}` : ordinal(me.rank)) : "Not ranked");
     /* What the next place takes, once the places around yours are in;
        not run yet, that one run puts you on the board. */
     const rows = around.get(`${b} ${period}`);
@@ -223,6 +216,12 @@ function paintCards() {
     else if (me && rows) line = gapLine({ me, rows, unit: UNIT, total: me.total });
     else if (!ran) line = WIN[id] ? `Not typed ${WHEN[win]}. One run puts you on the board.` : "One run puts you on the board.";
     next.set(id, line);
+    const far = !out && me && rows ? gapFigures({ me, rows, unit: UNIT })[0] : null;
+    const box = card.querySelector("[data-ranked-gap]");
+    if (box) {
+      box.hidden = !far;
+      if (far) { box.firstElementChild.textContent = `To ${far.to}`; setFigure(box.lastElementChild, `${far.by} ${far.unit}`); }
+    }
     const go = card.querySelector("[data-ranked-go]");
     const goalText = out ? "Sign in" : me ? goalLabel(me) : ran ? "Try again" : "Get ranked";
     if (go) {

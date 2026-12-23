@@ -6,7 +6,7 @@
      const name = await promptModal({...});
 */
 
-import { htmlEscape } from "./dom.js";
+import { htmlEscape, mark } from "./dom.js";
 
 let _confirmEl = null;
 let _promptEl = null;
@@ -53,11 +53,11 @@ function ensurePromptEl() {
   el.id = "prompt-modal";
   el.className = "info-modal info-modal--prompt";
   el.setAttribute("aria-labelledby", "prompt-modal-title");
-  /* The same frame as every sheet: the title, and Close as Lucide's x. */
+  /* The same frame as every sheet: the title, and Close. */
   el.innerHTML = `
     <div class="info-modal__head">
       <h2 class="info-modal__title" id="prompt-modal-title" data-title>Enter a value</h2>
-      <button type="button" class="info-modal__close" aria-label="Close" data-close><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <button type="button" class="info-modal__close" aria-label="Close" data-close>${mark("x")}</button>
     </div>
     <div class="info-modal__body">
       <form data-form>

@@ -49,15 +49,17 @@
 .gx:not([data-reduced]) .gx-boss__fig[data-pose="strike"]{animation:gx-boss-strike .42s ease-out}
 .gx:not([data-reduced]) .gx-boss__fig[data-pose="fall"]{transition:transform .6s cubic-bezier(.5,0,.9,.6),opacity .9s ease-in}
 /* A paused game is still: the boss holds its pose until the game goes on
-   (plans/motion-2.md, fault 16). It was the one thing that kept moving. */
-.gx[data-state="pause"] .gx-boss__fig{animation-play-state:paused}
+   (plans/motion-2.md, fault 16). It was the one thing that kept moving.
+   The rule must outrank the poses above, whose animation shorthand sets
+   the play state back to running. */
+.gx[data-state="pause"]:not([data-reduced]) .gx-boss__fig[data-pose]{animation-play-state:paused}
 @keyframes gx-boss-idle{50%{transform:scale(1.015,.975)}}
 @keyframes gx-boss-arrive{from{transform:translateY(-40%);opacity:0}}
 @keyframes gx-boss-wind{from{transform:translate(-.6%,-3%) scale(1.06,1.08)}to{transform:translate(.6%,-3%) scale(1.06,1.08)}}
 @keyframes gx-boss-hit{40%{transform:translateX(3%) rotate(3deg) scale(.96)}}
 @keyframes gx-boss-strike{30%{transform:translateY(8%) scale(1.3)}}
 @keyframes gx-struck{from{box-shadow:inset 0 0 0 4px var(--bad)}to{box-shadow:inset 0 0 0 0 var(--bad)}}
-.gx-boss.is-struck{animation:gx-struck .4s ease-out}
+.gx-boss.is-struck{animation:gx-struck var(--gx-hit) ease-out}
 
 .gx-boss__shout{position:absolute;top:0;left:50%;transform:translateX(-50%);margin:0;padding:var(--space-1) var(--space-3);width:max-content;max-width:100%;background:var(--bg-0);border:2px solid var(--fg-0);border-radius:var(--radius);font-weight:var(--fw-semibold)}
 .gx-boss__shout[hidden]{display:none}

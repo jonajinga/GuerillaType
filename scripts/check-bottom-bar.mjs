@@ -10,7 +10,7 @@
         Play and Learn (the owner's order of November 28, 2026, release 188; release 125, the owner's decisions of
         22 November 2026: You's links went into the phone menu, and Play
         and Compete are two tabs); each is a plain link to its section's
-        page, at least 56 by 56, and the tabs share the width. Since
+        page, at least 48 by 48 (keys, Release 712; 56 before), and the tabs share the width. Since
         release 400 (the owner, December 10, 2026) there is a fifth tab,
         You, a button that opens the menu, and the bar is a capsule inset
         from the window's sides, so the tabs share the bar's inner width.
@@ -157,10 +157,10 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   const HREFS = NAMES.split(",").map((n) => (n === "Play" ? "/games/" : `/menu/${n.toLowerCase()}/`)).join();
   /* Release 400: five tabs, the four sections and You last. */
   chk(tabs.map((t) => t.label).join() === NAMES + ",You", `${w}x${h}: five tabs with their names (${ACCOUNTS ? "Compete where Play stood" : "Play among them"}), and You last (release 400)`, tabs.map((t) => t.label).join(", "));
-  /* The bar is a capsule inset from the window (release 400): the tabs
+  /* The bar is a plate of keys inset from the window (release 400): the tabs
      share its inner width, not the window's. Measured, not assumed. */
-  const inner = await p.evaluate(() => { const b = document.getElementById("tab-bar"), cs = getComputedStyle(b), r = b.getBoundingClientRect(); return { w: r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth), left: Math.round(r.left), right: Math.round(innerWidth - r.right), tabs: b.dataset.tabs }; });
-  chk(tabs.every((t) => t.w >= 56 && t.h >= 56) && Math.max(...tabs.map((t) => t.w)) - Math.min(...tabs.map((t) => t.w)) <= 1 && tabs.reduce((a, t) => a + t.w, 0) >= inner.w - tabs.length && tabs.reduce((a, t) => a + t.w, 0) <= inner.w + 1 && inner.tabs === "5", `${w}x${h}: every tab is at least 56 by 56, and they share the bar's inner width (release 400)`, tabs.map((t) => `${t.w}x${t.h}`).join(" ") + " " + JSON.stringify(inner));
+  const inner = await p.evaluate(() => { const b = document.getElementById("tab-bar"), cs = getComputedStyle(b), r = b.getBoundingClientRect(); return { w: r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth), gap: parseFloat(cs.columnGap) || 0, left: Math.round(r.left), right: Math.round(innerWidth - r.right), tabs: b.dataset.tabs }; });
+  chk(tabs.every((t) => t.w >= 48 && t.h >= 48) && Math.max(...tabs.map((t) => t.w)) - Math.min(...tabs.map((t) => t.w)) <= 1 && tabs.reduce((a, t) => a + t.w, 0) >= inner.w - inner.gap * (tabs.length - 1) - tabs.length && tabs.reduce((a, t) => a + t.w, 0) <= inner.w + 1 && inner.tabs === "5", `${w}x${h}: every tab is at least 48 by 48, and they share the bar's inner width (Release 712)`, tabs.map((t) => `${t.w}x${t.h}`).join(" ") + " " + JSON.stringify(inner));
   /* Measured in bold, as the current tab's label is drawn. */
   const clipped = await p.$$eval("#tab-bar .tab-bar__label", (els) => els.map((l) => { l.style.fontWeight = "600"; return l; }).filter((l) => l.scrollWidth > l.clientWidth + 1 || l.getClientRects().length > 1 || l.offsetHeight > 20).map((l) => l.textContent.trim()));
   chk(clipped.length === 0, `${w}x${h}: every label fits on one line, in bold too`, clipped.join(", "));
@@ -266,11 +266,11 @@ console.log("\nB. the current tab");
   const cur = await p.evaluate(() => {
     const t = document.querySelector('#tab-bar [data-tab="learn"]');
     const o = document.querySelector('#tab-bar [data-tab="library"]');
-    /* Release 400: the current tab's tint is around the whole tab (a capsule), no longer on its icon. */
+    /* The current tab's key is held down and lit (Release 712). */
     const pill = (el) => getComputedStyle(el).backgroundColor;
-    return { weight: getComputedStyle(t.querySelector(".tab-bar__label")).fontWeight, otherWeight: getComputedStyle(o.querySelector(".tab-bar__label")).fontWeight, pill: pill(t), otherPill: pill(o) };
+    return { weight: getComputedStyle(t.querySelector(".tab-bar__label")).fontWeight, otherWeight: getComputedStyle(o.querySelector(".tab-bar__label")).fontWeight, pill: pill(t), otherPill: pill(o), down: getComputedStyle(t).transform, otherDown: getComputedStyle(o).transform };
   });
-  chk(Number(cur.weight) > Number(cur.otherWeight) && cur.pill !== cur.otherPill, "the current tab differs in weight and by a tint around the tab, not by color alone (release 400)", JSON.stringify(cur));
+  chk(Number(cur.weight) > Number(cur.otherWeight) && cur.pill !== cur.otherPill && cur.down !== cur.otherDown, "the current tab differs in weight and by a key held down and lit, not by color alone (Release 712)", JSON.stringify(cur));
   await ctx.close();
 }
 

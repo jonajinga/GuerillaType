@@ -117,7 +117,7 @@ if (!ON) {
     const out = document.getElementById("account-signed-out");
     return s ? { first: out.firstElementChild === s || out.querySelector("section") === s, title: s.querySelector("h2").textContent, lines: [...s.querySelectorAll("li")].map((l) => l.textContent.trim()), svgs: s.querySelectorAll("li svg.icon").length } : null;
   });
-  chk(!!lead && lead.first && lead.title === "Create an account, or sign in" && lead.lines.length === 3 && lead.svgs === 3, "it opens with what an account adds, in three lines with Lucide icons", JSON.stringify(lead));
+  chk(!!lead && lead.first && lead.title === "Create an account, or sign in" && lead.lines.length === 3 && lead.svgs === 3, "it opens with what an account adds, in three lines with icons", JSON.stringify(lead));
 
   console.log("\nC. returnPath");
   const r = await q.evaluate(async () => {

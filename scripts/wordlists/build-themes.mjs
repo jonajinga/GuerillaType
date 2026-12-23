@@ -42,6 +42,8 @@ import { BLOCKED_BY_LANG } from "../../src/assets/js/engine/wordfilter-langs.js"
 import LANGUAGES from "../../src/_data/languages.js";
 import PLANT_THEMES from "./themes/plants.mjs";
 import { livingCase, livingFirst } from "./living-case.mjs";
+import { madeName } from "./made-names.mjs";
+import { notPlace, placeName } from "./place-names.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../..");
@@ -143,14 +145,34 @@ function latinNames() {
   return latin;
 }
 
+/* Any genus and any species word of the themes walked genus by genus: a
+   label made of one of each is a Latin name, whichever species it was once
+   given to ("Ceratothoa novae-zelandiae"). */
+let latinParts = null;
+function looksLatin(s) {
+  if (!latinParts) {
+    latinParts = { genera: new Set(), species: new Set() };
+    for (const t of THEMES.filter((x) => x.clade)) for (const i of withItis(t, loadSnapshot(t.slug)).items) {
+      const [g, ...rest] = (i.taxon || "").toLowerCase().split(" ");
+      latinParts.genera.add(g);
+      for (const w of rest) latinParts.species.add(w);
+    }
+  }
+  const [g, w, ...rest] = s.toLowerCase().split(" ");
+  /* "Pandora sphinx" and "sphinx gorgon" are names of moths. */
+  if (g === "sphinx" || (w && (kindOfAnimal(w) || /[^a-z-]/.test(w)))) return false;
+  return !rest.length && (w ? latinParts.genera.has(g) && (latinParts.species.has(w) || /(?:us|um|is|ae|ii|ensis|oides|ata|atus|orum)$/.test(w)) : /(?:idae|inae|oidea)$/.test(g));
+}
+
 /* Words for a people, or for a person's body, that are hurtful and still
    stand in the common names of animals and plants (found December 22, 2026,
    when the Dutch lists were read whole). An entry with one is left out in
    every language. The scientific names are fixed by a code and stay. */
-export const HURTFUL = /kaffer|kafir(?!i)|(?<![\p{L}])caf(?:re|fre)s?(?![\p{L}])|кафрск|hott?entot|hotentot|готтентот|(?<!stej|[cs]e)neger|joo?denvis|judenfisch|jewfish|eskimo|esquimau|esquim[oó](?![\p{L}])|gyps(?:y|ies)|zigeuner|(?<![\p{L}])gitan[oa](?![\p{L}])|(?<![\p{L}])mohren(?!heim)|moriaan|mulat[oa]s?(?![\p{L}])|mulâtre|squaw|harelip|bec-de-lièvre|kannib|mongolo[iï]d|mongolism|монголизм|mental(?:e|er)? retard/iu;
+export const HURTFUL = /leprech?aun|лепр[еи]кон|leporin(?!us)|заячь|zajęcz[ae] warg|eunuch|евнух|eunuc|kaffer|kafir(?!i)|(?<![\p{L}])caf(?:re|fre)s?(?![\p{L}])|кафрск|hott?entot|hotentot|готтентот|(?<!stej|[cs]e)neger|joo?denvis|judenfisch|jewfish|eskimo|esquimau|esquim[oó](?![\p{L}])|gyps(?:y|ies)|zigeuner|(?<![\p{L}])gitan[oa](?![\p{L}])|(?<![\p{L}])mohren(?!heim)|moriaan|mulat[oa]s?(?![\p{L}])|mulâtre|squaw|harelip|bec-de-lièvre|kannib|mongolo[iï]d|mongolism|монголизм|mental(?:e|er)? retard/iu;
 /* One label, cleaned, or the reason it is dropped. */
 export function clean(label, lang, item, theme) {
   if (!label) return { why: "no label" };
+  if (theme.paged && !(item.pages || []).includes(lang)) return { why: "no page in the language" };
   let s = label.normalize("NFC").replace(/[\u2019\u02bc]/g, "'").replace(/\s+/g, " ").trim();
   /* Arabic script: no vowel marks (harakat, the dagger alef) and no
      tatweel, the stretching stroke; the forms of alef and hamza are
@@ -200,6 +222,11 @@ export function clean(label, lang, item, theme) {
     if (foreign && foreign.test(s)) return { why: "the English name" };
   }
   if ((theme.common || theme.terms) && lang !== "en" && /[ ]/.test(s) && item.labels.en && s.toLowerCase() === item.labels.en.toLowerCase()) return { why: "the English name" };
+  if (theme.family === "places") {
+    const why = notPlace(s, lang, theme.slug, inEnglish);
+    if (why) return { why };
+  }
+  if (theme.clade && looksLatin(s)) return { why: "the Latin name" };
   const code = lang === "no" ? "no" : lang;
   if (lang === "en" ? isBlocked(s) : isBlocked(s, BLOCKED_BY_LANG[code] || new Set())) return { why: "the word filter" };
   if ((HOLD[theme.slug] || []).some((h) => h.id === item.id && (!h.lang || h.lang === lang))) return { why: "held" };
@@ -343,7 +370,7 @@ function namesInTerms(family) {
   if (familyNames.has(family)) return familyNames.get(family);
   const termNames = new Set();
   familyNames.set(family, termNames);
-  for (const t of THEMES.filter((x) => x.terms && x.family === family)) {
+  for (const t of THEMES.filter((x) => x.terms && x.family === family && !x.styles)) {
     const snap = loadSnapshot(t.slug);
     for (const { word } of entries({ ...t, max: Infinity, varieties: false, lower: t.slug === "plant-parts" ? undefined : t.lower }, snap, "en").kept) for (const w of word.split(/[ -]/)) if (/^\p{Lu}\p{Ll}/u.test(w)) termNames.add(w.replace(/'s?$/, "").toLowerCase());
     for (const i of snap.items) for (const l of ["es", "fr", "it", "pt"]) for (const m of (i.labels[l] || "").matchAll(/ (?:de|di|du|da|do|von|van) (\p{Lu}\p{Ll}+)/gu)) termNames.add(m[1].toLowerCase());
@@ -390,16 +417,20 @@ const beginsSmall = (word, lang, family) => {
 };
 /* The words a language writes small in the names of living things, and
    those it also writes with a capital, marked "^". */
+/* The themes walked genus by genus are judged on all the names; the rest on
+   their own, so a list of moths never moves a capital in a list of birds. */
+const evidence = (walked) => THEMES.filter((x) => x.common && (walked || !x.clade));
 const smallWords = new Map();
-function smallIn(lang) {
-  if (smallWords.has(lang)) return smallWords.get(lang);
+function smallIn(lang, walked = false) {
+  const key = lang + walked;
+  if (smallWords.has(key)) return smallWords.get(key);
   const small = new Map(), out = new Set();
-  for (const t of THEMES.filter((x) => x.common)) for (const i of loadSnapshot(t.slug).items) for (const w of (i.labels[lang] || "").split(" ").slice(1)) {
+  for (const t of evidence(walked)) for (const i of loadSnapshot(t.slug).items) for (const w of (i.labels[lang] || "").split(" ").slice(1)) {
     if (/^\p{Ll}{3,}$/u.test(w)) small.set(w, (small.get(w) || 0) + 1);
     else if (/^\p{Lu}\p{Ll}{2,}$/u.test(w)) { const k = "^" + w.toLocaleLowerCase(lang); small.set(k, (small.get(k) || 0) + 1); }
   }
   for (const [w, n] of small) if (n >= 2 && (w.startsWith("^") || (n >= 3 || n >= (small.get("^" + w) || 0)))) out.add(w);
-  smallWords.set(lang, out);
+  smallWords.set(key, out);
   return out;
 }
 /* The kinds of fruit, vegetable and spice: the first word of a label whose
@@ -410,10 +441,10 @@ function kindsOfFood(lang) {
   return foods.get(lang);
 }
 /* The people in the English names of living things: "Wallace's". */
-let people = null;
-function peopleOfNames() {
-  if (!people) people = new Set(THEMES.filter((x) => x.common).flatMap((t) => loadSnapshot(t.slug).items.flatMap((i) => [...(i.labels.en || "").matchAll(/(\p{Lu}[\p{L}]{2,})'s?(?= |$)/gu)].map((m) => m[1].toLowerCase()))));
-  return people;
+const people = new Map();
+function peopleOfNames(walked = false) {
+  if (!people.has(walked)) people.set(walked, new Set(evidence(walked).flatMap((t) => loadSnapshot(t.slug).items.flatMap((i) => [...(i.labels.en || "").matchAll(/(\p{Lu}[\p{L}]{2,})'s?(?= |$)/gu)].map((m) => m[1].toLowerCase())))));
+  return people.get(walked);
 }
 /* The sciences' own habits, language by language, found when the lists were
    read (December 22, 2026). */
@@ -440,6 +471,7 @@ export function evenCase(out, theme, lang) {
   if (theme.varieties && lang !== "en") return lang === "de" ? out : out.map((e) => { const [w] = e.word.split(" "), low = w.toLocaleLowerCase(lang); return smallIn(lang).has(low) || kindsOfFood(lang).has(low) ? { ...e, word: low + e.word.slice(w.length) } : e; });
   if (theme.slug === "plant-families") return out.map((e) => ({ ...e, word: e.word[0].toLocaleUpperCase(lang) + e.word.slice(1) }));
   if (lang === "de" && theme.terms) return out.map((e) => ({ ...e, word: germanFirst(e.word, theme.family, theme.slug) }));
+  if (theme.family === "places") return out.map((e) => ({ ...e, word: placeName(e.word, lang, theme.slug) }));
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
   for (const { word } of out) for (const w of word.split(/[ -]/)) if (w && w === w.toLocaleLowerCase(lang)) small.add(w);
@@ -475,7 +507,7 @@ export function evenCase(out, theme, lang) {
   }
   /* English common names of living things: living-case.mjs. */
   if (lang === "en" && theme.common) return out.map((e) => ({ ...e, word: livingCase(e.word, american, PLANTS.has(theme.slug)) }));
-  if (theme.common) return out.map((e) => ({ ...e, word: livingFirst(e.word, lang, smallIn(lang), lang === "id" || lang === "tr" ? peopleOfNames() : null) })).filter((e) => e.word);
+  if (theme.common) return out.map((e) => ({ ...e, word: livingFirst(e.word, lang, smallIn(lang, !!theme.clade), lang === "id" || lang === "tr" ? peopleOfNames(!!theme.clade) : null) })).filter((e) => e.word);
   return out.map((e) => {
     const [first] = e.word.split(/[ -]/), low = first.toLocaleLowerCase(lang);
     if (first === low || !/^\p{Lu}\p{Ll}+$/u.test(first) || !small.has(low)) return e;
@@ -483,6 +515,22 @@ export function evenCase(out, theme, lang) {
     if (lang === "en" && /\p{Lu}/u.test(rest)) return e;
     return { ...e, word: low + rest };
   });
+}
+
+/* The families of made things, and the words a language writes small in
+   their names, wherever they stand (made-names.mjs). */
+const MADE = new Set(["arts", "food"]), madeSmall = new Map();
+function smallMade(family, lang) {
+  const key = `${family} ${lang}`;
+  if (madeSmall.has(key)) return madeSmall.get(key);
+  const n = new Map();
+  for (const t of THEMES.filter((x) => x.family === family)) for (const i of loadSnapshot(t.slug).items) for (const w of new Set((i.labels[WIKIDATA_CODE[lang] || lang] || "").split(/[ -]/))) {
+    if (/^\p{Ll}{3,}$/u.test(w)) n.set(w, (n.get(w) || 0) + 1);
+    else if (/^\p{Lu}\p{Ll}{2,}$/u.test(w)) { const k = "^" + w.toLocaleLowerCase(lang); n.set(k, (n.get(k) || 0) + 1); }
+  }
+  const out = new Set([...n].filter(([w, k]) => !w.startsWith("^") && 2 * k >= (n.get("^" + w) || 0) - 1).map(([w]) => w));
+  madeSmall.set(key, out);
+  return out;
 }
 
 /* The ordered, deduplicated entries of one theme in one language, and
@@ -493,9 +541,10 @@ export function entries(theme, snap, lang) {
     ? (a, b) => a.n - b.n
     : byKnown);
   const seen = new Set(), out = [], dropped = {};
-  const elsewhere = new Set((theme.notIn || []).flatMap((slug) => loadSnapshot(slug).items.map((i) => i.id)));
+  /* By its number, and by its scientific name, which ITIS gives too. */
+  const elsewhere = new Set((theme.notIn || []).flatMap((slug) => withItis(THEMES.find((t) => t.slug === slug), loadSnapshot(slug)).items.flatMap((i) => [i.id, i.taxon])));
   for (const it of items) {
-    if (elsewhere.has(it.id)) { dropped["in another list"] = (dropped["in another list"] || 0) + 1; continue; }
+    if (elsewhere.has(it.id) || (it.taxon && elsewhere.has(it.taxon))) { dropped["in another list"] = (dropped["in another list"] || 0) + 1; continue; }
     const r = clean(labelOf(it, wd), lang, it, theme);
     if (r.why) { dropped[r.why] = (dropped[r.why] || 0) + 1; continue; }
     const key = r.word.toLocaleLowerCase(lang);
@@ -521,6 +570,10 @@ export function entries(theme, snap, lang) {
     if (lang === "ar") return { ...e, word: e.word.replace(/ی/g, "ي").replace(/ک/g, "ك") };
     return name && /^\p{Lu}/u.test(name) && name.toLowerCase() === e.word.toLowerCase() ? { ...e, word: name } : e;
   });
+  if (MADE.has(theme.family) && lang !== "en") {
+    const english = new Map(entries(theme, snap, "en").kept.map((e) => [e.id, e.word])), source = new Map(out.map((e) => [e.id, e.word])), small = smallMade(theme.family, lang);
+    for (const e of evened) e.word = madeName(source.get(e.id), e.word, english.get(e.id), lang, small, theme.slug);
+  }
   const mended = evened.flatMap((e) => {
     /* A mended form that a later reader mended again goes on to the last. */
     let right = mends.get(e.word.toLocaleLowerCase(lang));

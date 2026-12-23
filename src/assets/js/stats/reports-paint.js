@@ -135,8 +135,16 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     });
     const r = kindsReport(profile, ranges["by-kind"], kindView, names);
     empty("by-kind", r.runs ? "" : "No runs in this time.");
+    /* Speed and accuracy in two columns, each named once above the list;
+       a screen reader hears "57.43 wpm, 96%" on the row. */
+    const kindPair = (x) => {
+      const [n, u] = sp(x.wpm).split(/\s+/);
+      return `<span class="kind-pair"><b>${esc(n)}</b><span class="visually-hidden"> ${esc(u)}${x.acc == null ? "" : ", "}</span><span>${x.acc == null ? "" : `${wholeAccuracy(x.acc)}%`}</span></span>`;
+    };
+    $("by-kind-head").hidden = !r.rows.length;
+    if (r.rows.length) $("by-kind-head").firstElementChild.textContent = sp(1).split(/\s+/)[1];
     $("by-kind-list").hidden = !r.rows.length;
-    $("by-kind-list").innerHTML = r.rows.map((x) => `<li><div class="glist__row"><span class="glist__label">${esc(x.label)}<span class="glist__sub">${count(x.runs, "run", "runs")}</span></span><span class="glist__value">${esc(sp(x.wpm))}${x.acc == null ? "" : `, ${wholeAccuracy(x.acc)}%`}</span></div></li>`).join("");
+    $("by-kind-list").innerHTML = r.rows.map((x) => `<li><div class="glist__row"><span class="glist__label">${esc(x.label)}<span class="glist__sub">${count(x.runs, "run", "runs")}</span></span><span class="glist__value">${kindPair(x)}</span></div></li>`).join("");
     $("by-kind-note").textContent = r.runs && kindView === "language" ? "A run's language is its word list's, so only runs from a word list are here." : "";
   }
 

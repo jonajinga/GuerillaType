@@ -81,7 +81,7 @@ console.log("\n## A2. The address, the shell, the lists and the guide");
   chk(/data-pad-figures=/.test(shell) && /data-pad-time=/.test(shell) && /id="tt-pad-count"/.test(shell) && /data-group="pad-options"[^>]*data-puzzle="numpad"/.test(shell), "the shell has the figures and the time in the bar, and a length in figures under Options");
   const groups = (await import("../src/_data/modeGroups.js")).default;
   const row = groups.find((g) => g.id === "numbers").rows.find((r) => r.id === "numpad");
-  chk(row && row.href === "/practice/?mode=numpad" && row.name === "Number pad" && fs.existsSync(`src/assets/img/icons/${row.icon}.svg`) && /@license lucide/.test(read(`src/assets/img/icons/${row.icon}.svg`)), "Every mode lists it under Numbers, with a Lucide icon");
+  chk(row && row.href === "/practice/?mode=numpad" && row.name === "Number pad" && row.icon === "numpad" && fs.existsSync(`src/assets/img/icons/${row.icon}.svg`), "Every mode lists it under Numbers, with its own icon");
   const panel = (await import("../src/_data/modePanel.js")).default;
   chk(panel.groups.find((g) => g.id === "numbers").rows.some((r) => r.href === "/practice/?mode=numpad"), "the mode panel lists it");
   const nav = (await import("../src/_data/navigation.js")).default;

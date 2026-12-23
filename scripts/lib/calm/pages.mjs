@@ -232,6 +232,8 @@ export const PAGES = [
   /* The workbench (release K3): the keyboard, a line to type on, the
      build's name, one button and the parts' rows closed. */
   { slug: "keyboard", url: "/keyboard/", builds: BOTH },
+  /* The bridge to another layout, before one is begun. */
+  { slug: "lessons-layout", url: "/lessons/layout/", builds: BOTH },
   { slug: "you-cache", url: "/you/items/", builds: BOTH },
   /* Your quarters (plans/quarters.md, Q1), in both builds, as a new
      visitor meets it: before a first run, nothing bought. */
@@ -268,6 +270,10 @@ export const PAGES = [
   /* The Race page (release 537; plans/races-more.md, change 1): Compete's
      Race row. Signed out, as the gate opens it: the code field and Sign
      in; the quiet line needs the service and is not shown. */
+  /* The keys set to a person's hands. */
+  { slug: "keyboard-your-hands", url: "/keyboard/your-hands/", builds: BOTH },
+  /* The shelf of keyboards people made: with none on it, as a new service has it. */
+  { slug: "keyboard-shelf", url: "/keyboard/shelf/", builds: ON },
   { slug: "race-live", url: "/race/", builds: ON },
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
   { slug: "ranked", url: "/ranked/", builds: ON },
@@ -550,10 +556,9 @@ export const STATES = [
   /* How your room works: the information button's sheet, one press. */
   { slug: "open-quarters-help", name: "How your room works", url: "/you/room/", builds: QUARTERS_SHOWN ? BOTH : [], scope: "#quarters-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] } } },
-  /* Trying on (release 196, the Depot redesign board, B11 to B15): a
-     section opened, then a card pressed. */
+  /* Trying on: a card pressed. */
   { slug: "open-depot-try", name: "Trying on", url: "/you/shop/", builds: BOTH, scope: "#item-sheet",
-    at: { 390: { depth: 2, steps: [{ press: "#depot-sec-frame > summary", opens: "#depot-sec-frame[open]" }, { press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] }, 1440: { depth: 2, steps: [{ press: "#depot-sec-frame > summary", opens: "#depot-sec-frame[open]" }, { press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] } } },
+    at: { 390: { depth: 1, steps: [{ press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] }, 1440: { depth: 1, steps: [{ press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] } } },
   { slug: "open-missions-help", name: "How missions work", url: "/you/missions/", builds: BOTH, scope: "#missions-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] } } },
   { slug: "open-pay-help", name: "How the Pay book works", url: "/you/pay/", builds: BOTH, scope: "#pay-help",

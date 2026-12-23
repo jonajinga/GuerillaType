@@ -21,7 +21,7 @@
 /* While it floats, the page ends below it, so it never rests on the last
    line of the footer. */
 body:has(.bg-float:not([hidden])) .site-footer{padding-bottom:calc(44px + 2 * var(--space-3) + var(--space-2))}
-.bg-float .icon{width:18px;height:18px}
+.bg-float .icon{width:1.25rem;height:1.25rem}
 .bg-float:hover{color:var(--fg-0)}
 .bg-float[aria-pressed="true"],.bg-float[data-bg-offer]{color:var(--accent)}
 .bg-float:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}

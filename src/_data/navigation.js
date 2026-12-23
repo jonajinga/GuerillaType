@@ -11,7 +11,7 @@
    check-menu-subtext, check-voice, check-bottom-bar), each run with the
    same GT_ACCOUNTS as the build it checks.
 
-   For each section: its label, its id, the Lucide icon its tab uses,
+   For each section: its label, its id, the icon its tab uses,
    its main page (`href`), and its groups of links. Which section a
    page belongs to is assets/js/nav-current.js, shared with the browser.
 
@@ -91,7 +91,7 @@
      id        a hook for the browser: "next-lesson" has its address
                worked out from this browser's progress;
      headerButton
-               the Lucide icon of a button of its own in the header's
+               the icon of a button of its own in the header's
                tools, at every width, so that section's panel leaves the
                link out: one address once in the header. None from
                plans/quiet.md, N6, until release 125, when Settings came
@@ -100,7 +100,7 @@
                section's page and in the phone menu it stays in its
                group. None since release 200: the header holds only
                your picture, and Settings is a button in its menu;
-     icon      the Lucide icon of a row of your picture's menu;
+     icon      the icon of a row of your picture's menu;
      panelTool in the header's panel, a row of its own after the groups,
                with the switches, so it is always in view (Settings,
                which opens over the page: panel-links.js); on the
@@ -116,6 +116,7 @@
    Links only in builds with accounts are not in the list at all
    without them, so no page, menu or count can mention them. */
 
+import { withPlaceIcons } from "../../lib/icon-family.js";
 import site from "./site.js";
 import support from "./support.js";
 import lessons from "./lessons.js";
@@ -672,6 +673,8 @@ const sections = [
           { label: "Letter practice", href: "/practice/?mode=letters", panel: "Weak spots", at: 3, icon: "type", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
           { label: "Adaptive practice", href: "/practice/?mode=adaptive", panel: "Weak spots", at: 2, icon: "brain", keywords: "weak keys letter pairs personalized adaptive" },
           { label: "Training", href: "/lessons/?view=training", panel: "Lessons", at: 2, icon: "dumbbell", keywords: "training adaptive letters unlock focus letter target speed accuracy" },
+          /* The bridge (plans/keyboards-free.md, release 5): another layout, a few letters at a time. */
+          { label: "Change your layout", href: "/lessons/layout/", keywords: "learn dvorak colemak workman new keyboard layout switch change step by step few keys at a time bridge" },
         ],
       },
       {
@@ -1118,7 +1121,8 @@ const directory = [
   { id: "site", label: "The site", section: [null], items: footer.filter((i) => !i.menuOnly).map(({ label, href }) => ({ label, href })) },
 ];
 
-export default {
+/* Each link takes the icon of its own address (lib/icon-family.js). */
+export default withPlaceIcons({
   sections,
   footer,
   /* The footer's five groups (see DIRECTORY above). */
@@ -1161,5 +1165,4 @@ export default {
   sectionOf: (pathname, search) => { const id = sectionOf(pathname, search); return id === "play" && ACCOUNTS ? "compete" : id; },
   /* For the templates: an item page's parent, or null. */
   parentOf,
-};
-
+});

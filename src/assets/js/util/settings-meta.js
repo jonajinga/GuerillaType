@@ -51,7 +51,7 @@ export const DEFAULTS = {
   "pref-graphsFromZero": true,
   "pref-statsSummary": true,   // on since 23 November 2026 (profiles.js, ON_BY_DEFAULT)
   "set-smooth-caret": true,
-  "pref-caretSmoothSpeed": "slow",
+  "pref-caretSmoothSpeed": "fast",
   "pref-cursorColor": "accent",
   "pref-cursorColorCustom": "#e8590c",
   "pref-cursorBlink": "normal",
@@ -406,7 +406,7 @@ export const KEYWORDS = {
   "pref-liveFade": "timer opacity transparency faint faintness subtle live numbers readout strength",
   "pref-showDecimals": "decimals decimal places two places precision exact speed whole numbers results wpm accuracy",
   "pref-graphsFromZero": "graph chart axis zero start scale fit",
-  "pref-statsSummary": "summary words sentences coach stats month change plain",
+  "pref-statsSummary": "summary words sentences coach stats month change plain compare",
   "pref-capsLockWarning": "caps lock capitals uppercase warning",
   "pref-showAverage": "average mean recent",
   "pref-liveStyle": "readout style bar corner",

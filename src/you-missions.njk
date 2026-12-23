@@ -37,7 +37,7 @@
     <div class="missions-head"><h2 class="missions-campaign__title" id="missions-campaign-h">This week's campaign</h2><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards.campaign | num }}</span></span></div>
     {#- The week's operation (release 270; plans/missions.md, M2): its
         name and shape under the heading, from December 14, 2026, and
-        its dispatch once the seven days are done. -#}
+        its dispatch once the campaign is complete. -#}
     <p class="missions-campaign__op" data-missions-op hidden></p>
     <ol class="missions-campaign__marks" data-missions-marks aria-labelledby="missions-campaign-h"></ol>
     <p class="missions-campaign__text" data-missions-campaign></p>
@@ -45,7 +45,7 @@
   </section>
 
   <div class="glist ap-rows missions-rest">
-    {%- for m in [["weekly", "This week"], ["monthly", "This month"], ["annual", "This year"]] %}
+    {%- for m in [["weekly", "This week"], ["monthly", "This month"], ["annual", "Your year"]] %}
     <section class="glist__group" aria-labelledby="missions-{{ m[0] }}-h">
       <div class="missions-head missions-head--rows"><h2 class="glist__title" id="missions-{{ m[0] }}-h">{{ m[1] }}</h2><span class="missions-head__end"><span data-missions-swapbtn="{{ m[0] }}"></span><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards[m[0]] | num }}</span></span></span></div>
       <ul class="glist__rows" data-missions-tasks="{{ m[0] }}" aria-labelledby="missions-{{ m[0] }}-h"></ul>
@@ -120,7 +120,8 @@
     ["The same for everyone", "Everyone gets the same missions on the same day."],
     ["Swap", "Before a mission is done, you can swap it once for another, with the same reward."],
     ["When they begin", "At midnight by your device's clock. A week runs from Monday to Sunday."],
-    ["Campaigns", "Finish the daily mission on all seven days of a week to complete its campaign."],
+    ["Campaigns", "Finish the daily mission on any five days of a week to complete its campaign."],
+    ["Your year", "It begins on the day you first typed, and ends the day before that day comes round again.<span data-missions-year-end></span>"],
     ["Seasons", "Each season has a long mission. It earns a badge, not coins."],
     ["What counts", "Every run you save and every round of a game. A run counts when it lasts 15 seconds, types 10 words, or finishes a whole text."],
     ["Counted here", "In your browser, from your last 1,000 runs and each day's totals." ~ ("" if site.accounts.enabled else " No mission is sent anywhere.")]

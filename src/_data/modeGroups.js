@@ -1,6 +1,6 @@
 /* More modes as one grouped list (release 185; art/more-modes/plan.md,
    decisions 2, 3, 4, 14 and 20, approved by the owner on 24 November
-   2026, board A): seven groups, each row a Lucide icon, the mode's
+   2026, board A): seven groups, each row an icon, the mode's
    name, one line, and at the right a count from the data or, on this
    device, your best (pages/modes-list.js). Every row opens its mode in
    the typing test at /practice/?mode=<id>, with no form between: a
@@ -13,6 +13,7 @@
    table is `periodic`, so `elements` stays the Element symbols quiz.
    `seq` names the run whose best a row shows. Every count is worked
    out from the data. A default export only (see src/_data/quotes.js). */
+import { withPlaceIcons } from "../../lib/icon-family.js";
 import endless from "./endless.js";
 import puzzleModes from "./puzzleModes.js";
 import { roman } from "../assets/js/sequences/sequences.js";
@@ -23,12 +24,13 @@ const href = (id) => `/practice/?mode=${id}`;
 const row = (id, name, line, icon, more = {}) => ({ id, name, line, icon, href: href(id), ...more });
 const c = puzzleModes.counts;
 
-export default [
+/* Each link takes the icon of its own address (lib/icon-family.js). */
+export default withPlaceIcons([
   {
     id: "words-and-sayings",
     title: "Words and sayings",
     rows: [
-      row("proverb", "Proverbs", "Type an old proverb.", "scroll-text", { count: c.proverb, unit: "proverbs" }),
+      row("proverb", "Proverbs", "Type an old proverb.", "proverbs", { count: c.proverb, unit: "proverbs" }),
       row("riddle", "Riddles", "Read a riddle and type its answer.", "circle-help", { count: c.riddle, unit: "riddles" }),
       row("blank", "Fill in the blank", "A quote with one word missing.", "text-cursor-input", { count: c.blank, unit: "sentences" }),
       row("morse", "Morse code", "Read or hear the code, and type the letters.", "radio"),
@@ -103,4 +105,4 @@ export default [
       row("ladder", "Word ladder", "One word to another, a letter at a time.", "git-commit-vertical", { count: c.ladder, unit: "ladders" }),
     ],
   },
-];
+]);

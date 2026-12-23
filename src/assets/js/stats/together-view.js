@@ -19,7 +19,7 @@ import { htmlEscape } from "../util/dom.js";
 import { statsIcon } from "./icons.js";
 import { SHARED_ACHIEVEMENTS, groupRows, togetherTitle } from "../social/shared-achievements.js";
 
-const GLYPH = { duels: "swords", chapter: "book-open", book: "book-open" };
+const GLYPH = { duels: "duels", chapter: "library", book: "library" };
 const medal = (a) => `<span class="ach__medal" aria-hidden="true">${statsIcon(GLYPH[a.kind] || "medal")}</span>`;
 
 /* The groups' markup, from GET /shared-achievements. Pure but for the

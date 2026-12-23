@@ -19,6 +19,15 @@
    Settings (Font for books and long texts: EB Garamond), and this check
    makes it first.
 
+   Letters held after a word (engine/word-line.js) move the text too, and
+   there the renderer reads one letter a word, not every letter
+   (_measure). So its remembered place for each letter is compared with
+   the true one after every key of runs full of slips, Backspaces and
+   early spaces: in lines, justified, on the tape, with shuffled letters
+   and in Garamond, at 390 and 1440 px. A slip adds no element to the page
+   (that cost 5 ms a key), and one after a paragraph's last word stands on
+   that word's line with the cursor past it.
+
    Usage: node scripts/check-caret-proportional.mjs  (needs _site on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
 
@@ -106,6 +115,71 @@ chk(samples > 100, "caret was sampled throughout", `${samples} samples`);
 // A couple of pixels is sub-glyph rounding; a character width is not.
 chk(Math.abs(worst) <= 6, "caret stays on its character despite mistyping",
   `worst ${worst.toFixed(1)}px (646px before the fix)`);
+
+const QUOTE = "/practice/?mode=quote&qid=p-bellamy-with-a-view-to-these-two-ends-the-in";
+for (const [name, url, prefs] of [["a quote", QUOTE, {}], ["a quote, justified", QUOTE, { textJustify: true }], ["a quote in Garamond", QUOTE, { readingFont: "site" }], ["50 words", "/practice/?mode=words&words=50", {}], ["the tape", "/practice/?mode=tape", {}], ["shuffled letters", "/practice/?mode=words&words=50&mods=shuffled", {}]]) for (const width of [390, 1440]) {
+  const ctx = await b.newContext({ viewport: { width, height: 850 }, serviceWorkers: "block", reducedMotion: "reduce" });
+  const q = await ctx.newPage();
+  await q.goto(`${B}/privacy/`, { waitUntil: "load" });
+  await q.evaluate(async (prefs) => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences = { ...(pr.preferences || {}), ...prefs }; return pr; }); }, prefs);
+  await q.goto(B + url, { waitUntil: "domcontentloaded" });
+  await q.waitForFunction(() => window.__tt && window.__tt.renderer && window.__tt.renderer.chars.length > 20, null, { timeout: 25000 }).catch(() => {});
+  await Promise.race([q.evaluate(() => document.fonts.ready.then(() => true)), q.waitForTimeout(15000)]);
+  await q.waitForTimeout(500);
+  const r = await q.evaluate(async () => {
+    const e = window.__tt, R = e.renderer, out = { worst: 0, held: 0, most: 0, inKey: 0, added: 0, whole: true, keys: 0 };
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const rect = Element.prototype.getBoundingClientRect; let reads = 0;
+    const text = document.getElementById("tt-text"), count = () => text.querySelectorAll("*").length;
+    for (let i = 0; i < 240 && !e.finished; i++) {
+      const n = rnd(), right = e.targetArr[e.cursor] || " ", had = count(), len = R.chars.length, seen = R._known >= len;
+      reads = 0; Element.prototype.getBoundingClientRect = function () { reads++; return rect.call(this); };
+      if (n < 0.08) e.onBackspace(); else e.onChar(n < 0.22 || (right === " " && n < 0.5) ? "q" : n < 0.25 ? " " : right);
+      /* The cursor is placed before the frame is drawn (_placeSoon). */
+      out.inKey = Math.max(out.inKey, reads);
+      await new Promise((f) => requestAnimationFrame(() => f()));
+      Element.prototype.getBoundingClientRect = rect;
+      out.keys++;
+      /* The tape is given more words as it goes, and those are read whole. */
+      if (seen && R.chars.length === len) out.most = Math.max(out.most, reads);
+      if (R.chars.length === len) out.added = Math.max(out.added, count() - had);
+      out.held = Math.max(out.held, text.querySelectorAll(".tt-char--extra").length);
+      if (i === 239 || i % 60 === 59) { await new Promise((f) => setTimeout(f, 320)); if (R._posCount < R.chars.length) out.whole = false; }
+      if (R._dirty) continue;
+      const ir = R.inner.getBoundingClientRect();
+      for (let k = 0; k < R._posCount; k++) {
+        const c = R.chars[k].el.getBoundingClientRect(), o = k * 4;
+        if (c.width || c.height) out.worst = Math.max(out.worst, Math.abs(c.left - ir.left - R._pos[o]), Math.abs(c.top - ir.top - R._pos[o + 1]));
+      }
+    }
+    const tops = new Set(); let base = null;
+    for (const c of R.chars.slice(0, 200)) if (!c.isSpace) { const y = c.el.getBoundingClientRect().top; if (base === null) base = y; tops.add(Math.round(y - base)); }
+    /* Lines are a full line apart; anything less is a word out of line. */
+    const ys = [...tops].sort((x, y) => x - y); out.flat = ys.every((y, k) => !k || y - ys[k - 1] > 14);
+    return out;
+  }).catch((err) => ({ err: String(err).slice(0, 160) }));
+  chk(r.keys >= 200 && r.held >= 2 && r.worst < 0.5 && r.whole, `held letters, ${name}, ${width} px: every letter is where the page remembers it, after every key`, JSON.stringify(r));
+  /* Every letter to the end of the text was read before: 400 and more. */
+  chk(r.flat, `held letters, ${name}, ${width} px: the words of a line stand at one height`, JSON.stringify(r.flat));
+  chk(r.most <= 260 && r.added <= 0, `held letters, ${name}, ${width} px: a slip adds no element, and reads a word at a time`, `${r.most} reads at the most, ${r.added} elements`);
+  await ctx.close();
+}
+for (const width of [390, 1440]) {
+  const ctx = await b.newContext({ viewport: { width, height: 850 }, serviceWorkers: "block", reducedMotion: "reduce" });
+  const q = await ctx.newPage();
+  await q.goto(`${B}/practice/?mode=poem&pid=p-blake-tyger&from=poem`, { waitUntil: "domcontentloaded" });
+  await q.waitForFunction(() => window.__tt && window.__tt.renderer && window.__tt.renderer.chars.length > 20, null, { timeout: 25000 }).catch(() => {});
+  await q.waitForTimeout(700);
+  const r = await q.evaluate(() => {
+    const e = window.__tt, R = e.renderer; let i = 0;
+    while (i < e.targetArr.length && !R.chars[i].el.classList.contains("tt-char--paraspace")) e.onChar(e.targetArr[i++]);
+    e.onChar("q"); e.onChar("x"); R._placeNow();
+    const h = document.querySelector("#tt-text .tt-char--extra"), a = h && h.getBoundingClientRect(), l = R.chars[i - 1].el.getBoundingClientRect(), c = R.caret.getBoundingClientRect();
+    return { text: h && h.textContent, top: a && Math.round(a.top - l.top), gap: a && Math.round(a.left - l.right), cursor: a && Math.round(c.left - a.right) };
+  }).catch((err) => ({ err: String(err).slice(0, 160) }));
+  chk(r.text === "qx" && r.top === 0 && r.gap === 0 && Math.abs(r.cursor) <= 2, `held letters, ${width} px: after a paragraph's last word they stand on its line, with the cursor past them`, JSON.stringify(r));
+  await ctx.close();
+}
 
 await b.close();
 console.log(`\n${pass} passed, ${fail} failed`);

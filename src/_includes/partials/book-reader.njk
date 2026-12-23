@@ -280,7 +280,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     {%- endif %}{% endfor %}
   </ol>
   {%- if book.chapters.length > 8 %}
-  <button type="button" class="book-chapters__all" id="book-chapters-all" aria-controls="book-chapters-list">Show all {{ book.chapters.length | num }} {{ chHead | lower }}</button>
+  <button type="button" class="btn book-chapters__all" id="book-chapters-all" aria-controls="book-chapters-list">Show all {{ book.chapters.length | num }} {{ chHead | lower }}</button>
   {%- endif %}
 </details>
 <script>{#- A book with a place kept shows its chapters open from the first paint:
@@ -399,7 +399,6 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   import { fillTimes } from "/assets/js/util/time-fill.js?v={{ cssVersion }}";
   import { countWords } from "/assets/js/util/time-text.js?v={{ cssVersion }}";
   import { wireOpens } from "/assets/js/util/opens.js?v={{ cssVersion }}";
-  import { swipeToClose } from "/assets/js/util/sheet-swipe.js?v={{ cssVersion }}";
   import { mountHead, fillChapterSelect } from "/assets/js/pages/book-chapters.js?v={{ cssVersion }}";
 
   {#- Render a public-domain book for typing: chapter dropdown,
@@ -852,7 +851,6 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
      listener is on the document (share.js), so it runs after this one. #}
   const details = document.getElementById("book-details");
   wireOpens();
-  swipeToClose(details, () => details.close());
   const closeDetails = () => { if (details.open) details.close(); };
   document.getElementById("book-share").addEventListener("click", closeDetails);
 

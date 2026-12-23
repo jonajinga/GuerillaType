@@ -40,11 +40,12 @@
    every timer, when the dialog closes. */
 
 import { reducedMotion } from "../util/motion.js";
+import { GLIDE_MS, glideFrames } from "../engine/caret-glide.js";
 import { getActive } from "../profiles.js";
 import { fitCursor } from "../engine/cursor-fit.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { readableAccent } from "../util/text-look.js";
-import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
+import { cursorLook, applyCursorLook, CARET_SPEED } from "../util/cursor-look.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
 import { isDepotCursor } from "../util/pref-write.js";
 import { WordEffects, wordEffectOf, wordEffectOnOf, MOVING_EFFECTS } from "../engine/word-effects.js";
@@ -626,7 +627,7 @@ function mountPreview({ signal, later = setTimeout } = {}) {
     t.className = caret.className.replace(/\s*tt-caret--wrong/, "") + " tt-caret--trail";
     t.style.left = caret.style.left;
     t.style.top = caret.style.top;
-    if (t.animate) t.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration: 320, easing: "ease-out" });
+    if (t.animate) t.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration: 350, easing: "ease-out" });
   }
 
   /* Finished words, as the practice page plays them (engine/word-effects.js):
@@ -679,8 +680,12 @@ function mountPreview({ signal, later = setTimeout } = {}) {
   function place() {
     const c = chars[Math.min(pos, chars.length - 1)];
     fitCursor(box, getComputedStyle(box), chars[0].offsetHeight);
+    const dx = caret.offsetLeft - c.offsetLeft, line = Math.abs(caret.offsetTop - c.offsetTop) > c.offsetHeight / 2;
     caret.style.left = c.offsetLeft + "px";
     caret.style.top = c.offsetTop + "px";
+    /* The test's own glide, placed and not slid from line to line. */
+    const ms = GLIDE_MS[box.dataset.smooth] || 0;
+    if (ms && dx && !line && !reduceMotion() && caret.animate) caret.animate(glideFrames(dx, 0, 0, 0, ms).frames, { duration: ms, easing: "linear", composite: "add" });
   }
   /* The cursor holds still while letters arrive, and blinks again a
      second after the last, as on the practice page. */
@@ -715,7 +720,7 @@ function mountPreview({ signal, later = setTimeout } = {}) {
   }
   function paint() {
     box.dataset.typos = val("pref-indicateTypos") || "below";
-    box.dataset.smooth = val("set-smooth-caret") === false ? "off" : (val("pref-caretSmoothSpeed") || "slow");
+    box.dataset.smooth = val("set-smooth-caret") === false ? "off" : (val("pref-caretSmoothSpeed") || CARET_SPEED);
     const l = cursorNow();
     caret.className = "tt-caret tt-caret--" + l.shape;
     applyCursorLook(box, l);

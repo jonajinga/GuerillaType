@@ -1,7 +1,8 @@
 /* The tour's card (release 120; tour/tour.js loads this when a tour
    starts, so no page that is not on a tour carries it). A non-modal
    dialog: beside its target on a computer, at the bottom of the screen
-   above the tab bar on a phone. No animation. */
+   above the tab bar on a phone. It arrives as a dialog does, with a
+   small rise (plans/motion-2.md, M3), and at once with less motion. */
 .tour-card{
   position:fixed;z-index:var(--z-notice);
   width:min(360px, calc(100vw - 16px));box-sizing:border-box;
@@ -12,6 +13,10 @@
   font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.45;
 }
 .tour-card[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .tour-card{transition:transform var(--t-enter) var(--ease-spring),opacity var(--t-fast) var(--ease)}
+  @starting-style{.tour-card:not([hidden]){transform:translateY(var(--move-far));opacity:0}}
+}
 .tour-card--phone{width:auto;padding:var(--space-3)}
 .tour-card--phone .tour-card__count{display:inline;margin-right:.5em}
 .tour-card--phone .tour-card__title{display:inline}

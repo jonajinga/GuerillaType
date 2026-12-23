@@ -255,7 +255,7 @@ a.settings-back:visited{color:var(--fg-1)}
 /* Result tags: a quiet row each, a check at the right when it is offered. */
 #tag-picker > .tag-row:not(:first-child)::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
 .tag-row__check{flex:none;display:inline-flex;margin-left:auto;color:var(--accent)}
-.tag-row__check .icon{width:20px;height:20px}
+.tag-row__check .icon{width:1.25rem;height:1.25rem}
 .tag-row[aria-pressed="false"] > .tag-row__check{visibility:hidden}
 .glist__rows > .presets__list{margin:0;padding:0 var(--space-4)}
 .glist__rows > .presets__list:empty{display:none}

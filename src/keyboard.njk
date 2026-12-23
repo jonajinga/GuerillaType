@@ -19,14 +19,14 @@ hidePageHeader: true
     one. Every change to a build is kept at once (keyboards/build.js, parts.js;
     pages/keyboard-page.js draws this page). -#}
 {% import "partials/apple.njk" as apple %}
-<div class="workbench" data-workbench>
+<div class="workbench" data-workbench{% if site.accounts.enabled %} data-shelf{% endif %}>
   {{ apple.title("Workbench", {
     back: "You", backHref: "/menu/you/", id: "wb-title",
     info: { label: "About the workbench", guide: "the-workbench" },
     lede: "Build the keyboard under your typing text. The site's own choices are free, and every change to your build is saved at once.",
     more: [
       "You can try anything, yours or not. What you try shows here only, until you buy it or put it back.",
-      "Hold the Fn key, or turn on Show the settings keys under Lights, and keys 1 to 8 change the light and the sound here. The lights you see during a test are set under Lights while you type, in <a href=\"/settings/keyboard/\">Settings, Keyboard</a>."
+      "Any key can be given a job, such as the volume or a new test, under Single keys. Hold the Fn key to use them. The lights you see during a test are set under Lights while you type, in <a href=\"/settings/keyboard/\">Settings, Keyboard</a>."
     ]
   }) }}
 
@@ -38,7 +38,7 @@ hidePageHeader: true
         <svg id="tt-live-keyboard-svg" class="live-kb__svg" viewBox="0 0 720 220"></svg>
         <p class="live-kb__finger" id="tt-live-keyboard-finger" aria-live="off"></p>
       </aside>
-      <p class="wb-note wb-fn-strip" id="wb-fn-strip" hidden>With the settings keys shown: 1 Dim, 2 Lit, 3 Prev, 4 Next, 5 Soft, 6 Loud, 7 Off, 8 On.</p>
+      <p class="wb-note wb-fn-strip" id="wb-fn-strip" hidden></p>
       <p class="visually-hidden" id="wb-describe"></p>
       {#- The line to type on: the build is tried with real keys. The line is
           drawn in spans; the field over it takes the keys. A build on a 75
@@ -53,7 +53,7 @@ hidePageHeader: true
       {#- What is being tried: its name, its price or how it is earned, and two buttons. -#}
       <div class="wb-trying" id="wb-trying" role="group" aria-labelledby="wb-trying-line" hidden>
         <p class="wb-trying__line" id="wb-trying-line"></p>
-        <div class="wb-trying__pair"><button type="button" class="btn btn--primary" id="wb-buy"></button><a class="btn btn--primary" id="wb-earn" href="/you/missions/" hidden>Earn coins</a><button type="button" class="btn" id="wb-putback">Put back</button></div>
+        <div class="wb-trying__pair"><button type="button" class="btn btn--primary" id="wb-buy"></button><a class="btn btn--primary" id="wb-earn" href="/you/missions/" hidden>Earn coins</a><button type="button" class="btn btn--primary" id="wb-keep" hidden>Keep it</button><button type="button" class="btn" id="wb-putback">Put back</button></div>
       </div>
       <div class="wb-statusroom"><p class="wb-status visually-hidden" id="wb-status" role="status"></p></div>
     </div>
@@ -104,6 +104,7 @@ hidePageHeader: true
         <li><button type="button" class="glist__row" id="wb-rename"><span class="glist__label">Rename</span></button></li>
         <li><button type="button" class="glist__row" id="wb-over"><span class="glist__label">Start over</span></button></li>
         <li><button type="button" class="glist__row" id="wb-save"><span class="glist__label">Save a picture</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-go"><span class="glist__label">Make it real</span></button></li>
         <li><button type="button" class="glist__row" id="wb-delete"><span class="glist__label">Delete</span></button></li>
       </ul>
     </div>
@@ -116,6 +117,45 @@ hidePageHeader: true
       <p class="wb-builds__ask" id="wb-ask-line" tabindex="-1"></p>
       <div class="ap-pair"><button type="button" class="btn" data-wb-back>Keep it</button><button type="button" class="btn btn--primary" id="wb-delete-yes">Delete</button></div>
     </div>
+  {% endcall %}
+
+  {#- The keyboard on paper, as a maker's files, and on a desk (pages/make-real.js). -#}
+  {% call apple.sheet("wb-real", "Make it real", { cls: "wb-real" }) %}
+    <p class="wb-note">Every file is made in this browser and saved on this device.</p>
+    <p class="wb-note" id="wb-real-note"></p>
+    <h3 class="wb-field__name">See it</h3>
+    <ul class="glist__rows">
+        <li><button type="button" class="glist__row" id="wb-real-paper"><span class="glist__label">Print it at its true size</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-model"><span class="glist__label" id="wb-real-model-name">Save a 3D model</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-sticker"><span class="glist__label">Save a sticker</span></button></li>
+    </ul>
+    <h3 class="wb-field__name">Build it</h3>
+    <ul class="glist__rows">
+        <li><button type="button" class="glist__row" id="wb-real-keys"><span class="glist__label">Save where the keys stand</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-open"><span class="glist__label">Open a file of key positions</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-plate"><span class="glist__label">Save the plate for a cutter</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-case"><span class="glist__label">Save the case for a 3D printer</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-cap"><span class="glist__label">Save a keycap for a 3D printer</span></button></li>
+    </ul>
+    <input type="file" id="wb-real-file" accept=".json,.txt,application/json" aria-label="A file of key positions" hidden>
+    <div class="wb-field"><label class="wb-field__name" for="wb-real-wide">Keycap width</label>
+      <select id="wb-real-wide" class="wb-select">{% for w in ["1", "1.25", "1.5", "1.75", "2", "2.25", "2.75", "6.25"] %}<option value="{{ w }}">{{ w }} {{ "key" if w == "1" else "keys" }}</option>{% endfor %}</select></div>
+    <p class="wb-note">The files fit switches with a cross-shaped stem, 19.05 mm apart. Print one keycap and try it before you make the rest.</p>
+  {% endcall %}
+
+  {#- The keyboard in depth (keyboards/depth.js). -#}
+  {% call apple.sheet("wb-depth", "Your keyboard in the light", { cls: "wb-depth" }) %}
+    <canvas class="wb-depth__glass" id="wb-depth-glass" tabindex="0" role="img" aria-label="Your keyboard, drawn as a solid thing. The arrow keys turn it."></canvas>
+    <p class="wb-note">Drag to turn it, or use the arrow keys.</p>
+    <div class="wb-pair"><button type="button" class="btn" data-depth-view="above">From above</button><button type="button" class="btn" data-depth-view="typing">From your chair</button><button type="button" class="btn" data-depth-view="side">From the side</button></div>
+  {% endcall %}
+
+  {#- Measure my hands (keyboards/hand-measure.js), where a screen can feel five
+      fingers. Only the shape they give is kept. -#}
+  {% call apple.sheet("wb-hands", "Measure your hands", { cls: "wb-hands" }) %}
+    <p class="wb-note" data-hand-line role="status"></p>
+    <div class="hand-glass" data-hand-glass role="img" aria-label="The space for your hand"></div>
+    <p class="wb-note">Only the shape of the keyboard is kept, on this device. Where you touched is not.</p>
   {% endcall %}
 
   <template id="wb-icons"><span data-icon="check">{% inlineSvg "check" %}</span><span data-icon="volume-2">{% inlineSvg "volume-2" %}</span><span data-icon="play">{% inlineSvg "play" %}</span><span data-icon="square">{% inlineSvg "square" %}</span><span data-icon="coin">{{ depotArt.coin(16, "GuerillaCoin") | safe }}</span></template>

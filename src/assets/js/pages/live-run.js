@@ -95,7 +95,7 @@ import { duelUrl } from "../social/open-duels.js";
 import { normalizeInvite } from "../social/invites.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { speedFigure } from "../util/speed-figure.js";
-import { reducedMotion } from "../util/motion.js";
+import { reducedMotion, motionAllowed } from "../util/motion.js";
 import { exactTime, spokenTime } from "../util/exact-time.js";
 import { icon } from "../util/icons.js";
 import { PHRASES } from "../social/phrases.js";
@@ -135,7 +135,7 @@ const COAST_MS = 1500;
 /* Race now (release 540): recordings are seats numbered from here, past
    any seat a room can have. */
 const REC_N = 100;
-/* "Recording", with Lucide's history icon, after a recording's name. */
+/* "Recording", with the replay icon, after a recording's name. */
 function recMark() {
   const m = document.createElement("span");
   m.className = "live-rec";
@@ -579,13 +579,20 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
      lobby and again when a result comes, and drawn wherever one stands. */
   const betweenOn = () => !S.guest && !S.watchOnly && !!signedInHandle();
   function betweenNode(id) {
-    const p = el("p", "live-between", id.endsWith("-finish") ? S.betweenEnd : S.between);
+    const p = el("p", "live-between");
     p.id = id;
-    p.hidden = !p.textContent;
+    writeBetween(p);
     return p;
   }
+  /* At a finish it stands above Race again, so its line is kept from the
+     first (plans/motion-2.md, M8), and stays empty if there is nothing. */
+  function writeBetween(p) {
+    const end = p.id.endsWith("-finish");
+    p.textContent = (end ? S.betweenEnd : S.between) || (end ? "\u00a0" : "");
+    p.hidden = !p.textContent;
+  }
   function paintBetween() {
-    for (const p of document.querySelectorAll(".live-between")) { p.textContent = p.id.endsWith("-finish") ? S.betweenEnd : S.between; p.hidden = !p.textContent; }
+    for (const p of document.querySelectorAll(".live-between")) writeBetween(p);
   }
   async function loadBetween(force) {
     if (!betweenOn() || (!force && S.betweenAt)) return;
@@ -929,6 +936,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     stage.dataset.liveGo = String(Date.now());
     delete stage.dataset.liveCount;
     say("Go.");
+    loadParts().catch(() => {});
     const inp = document.getElementById("tt-input");
     if (inp) { inp.value = ""; inp.focus({ preventScroll: true }); }
   }
@@ -958,6 +966,25 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const raw = prev && lo.ms > prev.ms ? (lo.i - prev.i) / (lo.ms - prev.ms) : lo.ms >= 1000 ? lo.i / lo.ms : THEIR_START_RATE;
     const rate = Math.min(Math.max(0, raw), THEIR_MAX_RATE);
     return Math.min(total, lo.i + rate * Math.min(Math.max(0, t - lo.ms), COAST_MS));
+  }
+  /* Where the other cursor is drawn. A place arrives about twice a second,
+     and between two of them theirChars is a guess, so each arrival showed
+     the guess was some letters out: the cursor hopped 9 to 40 px, forward
+     or back, in one frame. The difference is closed over --t-fast instead
+     (plans/motion-2.md, M8). With less motion it stands where it is. */
+  const CLOSE_MS = 150;
+  function theirShown(ms, tr = track(themN())) {
+    const at = theirChars(ms, tr);
+    const seen = tr.samples.length + (tr.fin === null ? 0 : 0.5);
+    const now = performance.now();
+    if (tr.seen !== undefined && seen > tr.seen && ms >= tr.shownMs && ms - tr.shownMs < 250 && motionAllowed()) { tr.off = tr.shown - at; tr.offAt = now; }
+    else if (tr.seen !== undefined && (seen < tr.seen || ms < tr.shownMs)) tr.off = 0;
+    tr.seen = seen;
+    const left = tr.off ? 1 - (now - tr.offAt) / CLOSE_MS : 0;
+    if (left <= 0) tr.off = 0;
+    tr.shown = tr.off ? Math.max(0, at + tr.off * left * left) : at;
+    tr.shownMs = ms;
+    return tr.shown;
   }
   const theirWpm = (tr = track(themN())) => {
     const a = tr.samples;
@@ -1082,10 +1109,15 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       if (trk) trk.destroy();
       trk = form ? trackKit.createTrack({ id: `${P}-track`, racers, form, reduced: reducedMotion() }) : null;
       trkAt = 0;
-      if (trk) { trackHost.replaceChildren(trk.el); trk.measure(); moveTrack(); }
+      if (trk) { trackHost.replaceChildren(trk.el); trk.measure(); moveTrack(); if (form === "lanes") laneBoards(trk, racers); }
     };
     trackBuild = build;
     build();
+  }
+  /* Each typist's own keyboard, in their lane (live/lane-keys.js). A recorded racer has none. */
+  async function laneBoards(t, racers) {
+    let m; try { m = await import("../live/lane-keys.js"); } catch { return; }
+    for (const r of racers) if (!r.rec) (r.you ? m.myKeys() : m.keysOf(r.name)).then((k) => { if (k && trk === t) t.keys(r.n, k); });
   }
   let trackBuild = null;
   function dropTrack() { if (trk) trk.destroy(); trk = null; trackBuild = null; trackHost.replaceChildren(); }
@@ -1102,12 +1134,12 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (tell) trkAt = now;
     const tag = (w) => `${speedFigure(w, 0)} ${speedUnit()}`;
     if (S.own) trk.finish(S.me, S.own.ms);
-    else { trk.move(S.me, e ? e.cursor / total : 0); if (tell) trk.figure(S.me, tag(myWpm())); }
+    else { trk.move(S.me, e ? e.cursor / total : 0); trk.typed(S.me, e ? e.cursor : 0, S.text); if (tell) trk.figure(S.me, tag(myWpm())); }
     for (const t of others()) {
       const tr = track(t.n);
       if (ms > 0 && tr.fin !== null && ms >= tr.fin) { trk.finish(t.n, tr.fin); continue; }
-      const i = ms > 0 ? theirChars(ms, tr) : 0;
-      trk.move(t.n, i / total);
+      const i = ms > 0 ? theirShown(ms, tr) : 0;
+      trk.move(t.n, i / total); trk.typed(t.n, i, S.text);
       if (tell) trk.figure(t.n, tag(tr.rec ? (ms > 0 ? (i / 5) / (ms / 60000) : 0) : theirWpm(tr)));
     }
   }
@@ -1510,9 +1542,16 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   function gapNode(rows) {
     const p = el("p", "live-result__gap");
     p.id = `${P}-gap`;
-    import("../live/race-results.js").then((m) => { p.textContent = m.gapLine(rows); }).catch(() => {});
+    /* Written with the card, or its line is kept until it can be: it came
+       after Race again and pushed it down (plans/motion-2.md, M8). */
+    if (partsMod) { p.textContent = partsMod.gapLine(rows); return p; }
+    p.textContent = "\u00a0";
+    loadParts().then((m) => { p.textContent = m.gapLine(rows); }, () => { p.textContent = ""; });
     return p;
   }
+  /* The results page's parts, asked for as the race starts. */
+  let partsMod = null;
+  const loadParts = () => import("../live/race-results.js").then((m) => (partsMod = m));
   /* The chart, your run beside it, and the rows that open in place. */
   function partsNode() {
     const parts = el("div", "race-parts");
@@ -2058,7 +2097,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
          are made here, each on its own racer's positions. */
       for (const t of others()) {
         if (caretOf.has(t.n)) continue;
-        const pc = new PaceCaret(engine, 40, "line", (ms) => theirChars(ms, track(t.n)));
+        const pc = new PaceCaret(engine, 40, "line", (ms) => theirShown(ms, track(t.n)));
         wearMark(pc.el, t.n);
         caretOf.set(t.n, { el: pc.el, pc });
       }

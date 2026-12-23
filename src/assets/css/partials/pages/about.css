@@ -20,7 +20,7 @@
 .about-place__words p,.about-plain p,.about-promises li{margin:0;max-width:40rem;font-size:var(--fs-400);line-height:1.6;color:var(--fg-1)}
 .about-place__go{margin-top:var(--space-2)}
 .about-go{display:inline-flex;align-items:center;gap:.25rem;min-height:44px;font-family:var(--font-sans);font-weight:var(--fw-semibold);color:var(--fg-0);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
-.about-go svg{width:18px;height:18px;flex:none}
+.about-go svg{width:1.25rem;height:1.25rem;flex:none}
 .about-go:hover{text-decoration-thickness:2px}
 .about-go:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius)}
 
@@ -43,7 +43,7 @@
 .about-promises{margin:0;padding:0;list-style:none;display:grid;gap:var(--space-3)}
 .about-promises strong{color:var(--fg-0);font-weight:var(--fw-semibold)}
 .about-gift{display:flex;gap:.5rem;align-items:flex-start;margin-top:var(--space-4)}
-.about-gift svg{width:18px;height:18px;flex:none;margin-top:.25em}
+.about-gift svg{width:1.25rem;height:1.25rem;flex:none;margin-top:.25em}
 .about-start{margin:0;padding:var(--space-2) 0 var(--space-8)}
 .about-start .btn{min-width:14rem}
 
@@ -84,7 +84,7 @@
 .cmp-table--short td .cmp-mark .visually-hidden{margin:-1px}
 .cmp-table--short tbody th a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--fg-0);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .cmp-mark{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;color:var(--fg-0)}
-.cmp-mark svg{width:18px;height:18px}
+.cmp-mark svg{width:1.25rem;height:1.25rem}
 .cmp-mark--no,.cmp-mark--unknown{color:var(--fg-2)}
 .cmp-mark--partly{font-size:var(--fs-150)}
 /* On a phone a name or a heading of two words wraps, so the table is

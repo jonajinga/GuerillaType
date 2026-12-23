@@ -7,7 +7,6 @@
 
    Used by pages/leaderboards-boot.js and leaderboards-time-skill.js. */
 
-import { swipeToClose } from "../util/sheet-swipe.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -25,7 +24,6 @@ export function mountFinder({ onOpen } = {}) {
     if (ev.target === sheet || (ev.target.closest && ev.target.closest("[data-lb-find-close]"))) close();
   });
   sheet.addEventListener("close", () => { try { button.focus({ preventScroll: true }); } catch {} });
-  swipeToClose(sheet, close);
   return {
     /* The board's name and Change board, once the script has drawn them. */
     show() { head.hidden = false; },
