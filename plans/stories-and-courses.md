@@ -2,7 +2,11 @@
 
 Written December 23, 2026, at the owner's request for typed stories whose pictures answer the typist, and for short courses in subjects such as biology, chemistry, and money: "The sky is the limit and I want these to be world class and best in class."
 
-Nothing here is built. The boards are in `notes/boards/stories/`, and its README says how to write them and take their pictures. The family picture book of [the families plan](families.md) (on the branch `task/class-lesson`) is the same thing as a picture story here, and this plan gives both one engine.
+Nothing here is built. The boards are in `notes/boards/stories/`, and its README says how to write them and take their pictures. The family picture book of the families plan (`plans/families.md` on the branch `task/class-lesson`) is the same thing as a picture story here, and this plan gives both one engine.
+
+A skeptic read the first draft against the code and found it wrong in several places. What changed is under "What the skeptic changed", near the end.
+
+**A word about a word.** "Course" on the site already means the typing course. Since one word stands for one thing, a visitor would see these as **Subjects**: Biology is a subject, and it has units. This plan says "course" only as its working word.
 
 ## In one sentence
 
@@ -50,8 +54,8 @@ A story is one file of data. It holds the words, the picture, and a list of **be
 
 ### The five ways a story answers the typist
 
-1. **Each word adds its part.** The grain is set by the story: a key for the very young, a word for most stories, a line, or a verse for the family's rhyme. A wrong key changes nothing in the picture. The story waits, without a mark against anyone.
-2. **Backspace takes it back.** If a person deletes a word, the picture steps back with it. The picture always shows what has been typed and nothing else.
+1. **Each word adds its part.** The grain is set by the story: a key for the very young, a word for most stories, a line, or a verse for the family's rhyme. A beat fires only when its word has been typed right, so a wrong key changes nothing in the picture. The story waits, without a mark against anyone.
+2. **Backspace takes it back, within a line.** Where the grain is a word, deleting a word steps the picture back. The engine does not go back past a finished line, so neither does the picture, and a story told by the line or the verse only goes forward.
 3. **A fork is two words.** At a fork the line offers two words, and the one typed chooses the path. The two words never begin with the same letter. Paths meet again within a page or two, so a story with three forks needs five or six drawings and not eight. The ending remembers what was chosen.
 4. **Words that fit your keys.** A story may leave a few words open, such as what the fox carried. The engine fills them from the site's lists with words that hold the person's weakest keys (`engine/weak-keys.js`), and the picture has a part for each word it may choose. This comes last, since each such word needs its drawing.
 5. **The end is a thing to keep.** The last page shows the whole picture, names whoever typed it, and prints as a small book. Speed never changes the story, and there is no countdown.
@@ -67,31 +71,37 @@ A story is one file of data. It holds the words, the picture, and a list of **be
 
 | Module | What it does | Shared with |
 |---|---|---|
-| `story/player.js` | Starts the typing engine on each line, finds the word just finished from the engine's cursor (as `a11y/test-reader.js` does today), and fires beats forward and back. | Every story, the family book, a course unit |
-| `story/scene.js` | Applies a beat to the drawing by setting attributes on its root. The drawing's own style sheet does the rest, with opacity and position only. Under reduced motion the change is immediate. | The same |
-| `story/tell.js` | Says each beat's sentence in the page's one polite live region, after the line and never in the middle of a word, so that it does not talk over the words being read. A key and a button, Describe the picture, say the whole picture as it stands. | The same |
+| `story/player.js` | Starts the typing engine on each line, and fires a beat when the engine credits a word as typed right, and at the line's end from `onFinish`. | Every story, the family book, a course unit |
+| `story/scene.js` | Applies a beat to the drawing in the frame after the key, never inside the keydown, by setting attributes on its root. The drawing's own style sheet does the rest, with opacity and position only. Under reduced motion the change is immediate. | The same |
+| `story/tell.js` | Shows each beat's sentence as a caption under the picture, for anyone who wants it, and says it to a screen reader. The reader's live region today keeps only the last thing said (`a11y/test-reader.js`), so this release first gives it a true queue: the words of the line, then the picture's sentence, and nothing lost. A key and a button, Describe the picture, say the whole picture as it stands. | The same |
 | `story/turns.js` | Who types: one person, or by turns, changed at any verse. | The family book; a class at a projector |
 | `story/forks.js` | Forks, paths that meet, and what the ending remembers. | Stories |
 | `story/print.js` and one print style | The finished book on two sheets, folded into eight pages. The browser puts in the names, which are never sent. | The family book; a course's finished diagram |
 | `story/check.js` | Typed answers, the right answer shown, and what comes back later. | Courses |
 
-The engine has no word-finished event today, so `player.js` derives one, one frame after each key, where the practice page already calls the reader. It adds no work to the keydown itself. The gate `typing-perf` holds a story page to the budget of today: the 99th keydown in a hundred within 4 ms.
+Three things the code does not do today, each to be built in the first release and not assumed:
+
+- **A word typed right.** The engine has no such event. The reader's own count of words runs inside the keydown, and where a wrong key may pass, it would count a mistyped word. The player takes its signal from the engine's own credit for a word and from `onFinish` for the last word of a line, and a story runs with wrong keys held.
+- **Nothing in the keydown.** A beat falls on about one key in five, so the slowest keys in a hundred would include them. The scene changes in the next frame, and `typing-perf` gains a story among its cases, held to the budget of today: the 99th keydown in a hundred within 4 ms.
+- **A queue for the reader,** as above.
 
 ### Everyone can use it
 
 | Need | How the engine meets it |
 |---|---|
 | **Reduced motion** | Every beat is a change of state with a short fade. With motion reduced it is a plain change, and the story is whole. A still picture is the design and the movement is the extra. |
-| **A screen reader** | The words are read as on any test. Each beat has a sentence, written with the story and checked by a gate, so that the picture is told and not merely named. Words only is a view with no picture, where the sentences stand under the line. |
-| **A phone** | The picture is a band across the top and the line sits under it, above the keyboard. With the site's own keyboard open the picture takes about a third of the height. Turned sideways, the picture and the line sit side by side. |
+| **A screen reader** | The words are read as on any test. Each beat has a sentence, written with the story and checked by a gate, so that the picture is told and not merely named. Words only is a view with no picture, where the sentences stand under the line. In a check, a numbered part is asked for by what it looks like and does, since a number on a drawing means nothing to a person who cannot see it. |
+| **A phone** | The picture is a band across the top and the line sits under it, above the keyboard. With the site's own keyboard open the picture takes about a third of the height. Turned sideways, the picture and the line sit side by side. A diagram on a phone carries no small labels: the part just drawn is named in words under it. A check's field turns the phone's own corrections and suggestions off. |
 | **No sound** | Sounds start low with a switch on the start page, as in the games. Each sound belongs to a beat, and the beat's sentence carries the same news. Read to me uses the browser's own voice where it has one and says so where it has none. |
 | **A slow connection** | A story is one file of 10 to 25 KB compressed, picture and all. No video, no picture files, and no recorded voice. |
 | **Any keyboard layout and language** | The words are plain text, so a story is typed on any layout. A story bound to keys names the layout it was written for. A story in another language is another file of data. |
 | **One hand, or one finger** | Nothing is timed, so every story can be typed at any pace with any hand. |
+| **Color** | No part of a diagram is told apart by color alone. Each has its own shape and its number. |
+| **Right to left** | The line follows the language's direction, as the typing engine does. A picture is not mirrored. No story or course in such a language is in the first releases. |
 
 ### For the families plan
 
-The picture book of F4 is a story with `grain: "verse"` and `turns` switched on. Its four-part ship is already the kind of drawing this engine wants: one picture whose parts appear in order. Build `player`, `scene`, `tell`, `turns`, and `print` once, in the first release below, and F4 needs only its page for a child's place. The names of who typed each verse stay in the browser in both.
+The picture book of F4 is a story with `grain: "verse"` and `turns` switched on. Its four-part ship is already the kind of drawing this engine wants: one picture whose parts appear in order. `player`, `scene`, and `tell` are built in the first release below, and `turns` and `print` in the second, with the ship itself. After the second, F4 needs only its page for a child's place. The names of who typed each verse stay in the browser in both.
 
 ### Where it keeps its place
 
@@ -99,9 +109,11 @@ In the profile, where lessons' progress is kept today, and nowhere else:
 
 - `storiesDone`: for each story, the day it was finished, the endings seen, and the best run's speed and accuracy.
 - `courseUnits`: for each unit, the day it was typed, the last check's count right, and the day it is due again.
-- `courseTerms`: for each term missed in a check, a box from one to five and the day it is due.
+- `courseTerms`: for each term missed in a check, a box from one to five and the day it is due. **This one never leaves the device,** for anyone: which words a person got wrong is not the service's to hold.
 
-A person with an account who syncs gets these on their other devices, as `lessonBests` is synced now, with one line each in `sync/merge.js`. In a child's place they stay on the child's own computer and are never sent. **Nothing in this plan keeps more about a child on the service than is kept today.** A free answer typed in a check is compared in the browser and is not stored at all. One idea would have needed more and is left out: a teacher seeing which pupils finished which unit.
+A person with an account who syncs gets the first two on their other devices, as lessons' progress is synced now. That is more than a line of code: `lessonBests` is handled in four places in `sync/merge.js`, and it keeps the faster of two records, where a unit's due day must keep the newer. In a child's place all three stay on the child's own computer and are never sent. **Nothing in this plan keeps more about a child on the service than is kept today,** and for a signed-in person of 13 or over it keeps the same kind of thing as a lesson passed: that a story or a unit was finished, and when. The privacy page gains a line that says so. A free answer typed in a check is compared in the browser and is not stored at all. One idea would have needed more and is left out: a teacher seeing which pupils finished which unit.
+
+What stays in a browser can be lost: a cleared browser, a school computer wiped at night, or a browser that empties idle storage. The page says so in a line. When no record is found, the whole check is simply offered again, and nothing is called late.
 
 ## Part 2. The first stories
 
@@ -132,7 +144,7 @@ dad adds a flag; a glad salad;
 all had salad; all glad
 ```
 
-It is offered on the lessons page after the lesson that teaches H, as a card between two lessons, and nothing waits on it. Two more of its kind follow: one when the top row's letters are known, and one when every letter is. A new gate, `story-keys`, holds each of these to the keys taught before its place, using the list that `scripts/check-lesson-keys.mjs` already reads. On a layout whose home row differs, the card is not shown, and the lessons page already says which layouts those are.
+It is offered on the lessons page after the lesson that teaches H, as a card between two lessons, and nothing waits on it. Only this one is built at first. The research calls such texts a fair support and no more, so two others, for the top row and for every letter, wait until three beginners have typed this one and said what they made of it. A new gate, `story-keys`, holds each of these to the keys taught before its place, using the list that `scripts/check-lesson-keys.mjs` already reads. On a layout whose home row differs, the card is not shown, and the lessons page already says which layouts those are.
 
 ### The crow, beat by beat
 
@@ -154,22 +166,24 @@ Little by little does the work.              the whole picture, at rest
 
 ### The shape of a course
 
-A course is five to seven units, in an order that builds, with an end. A unit takes ten to fifteen minutes and has four parts:
+A course is six to eight units, in an order that builds, with an end. A unit is about 120 words to type, which is six minutes at 20 wpm and three at 40, and the page gives the time at the person's own speed. Each unit names the age it was written for. It has four parts:
 
-1. **Read and type.** Fourteen to twenty short sentences, one idea each. As each is typed, the diagram gains the part it spoke of. This is a picture story with `grain: "line"`.
+1. **Read and type.** Eight to ten short sentences, one idea each, none longer than 14 words. As each is typed, the diagram gains the part it spoke of. This is a picture story with `grain: "line"`.
 2. **Terms.** Each new word with a meaning of a line, typed once.
-3. **The check.** Eight to ten typed answers: the term for a meaning, the word that finishes a sentence, the name of a numbered part of the diagram, steps put in order, and a false sentence typed again as a true one. The right answer and a sentence of why follow each. A unit is done when it has been typed and checked, whatever the count; the count is the person's own to see.
-4. **It comes back.** The next day and a week later, Practice offers a short check of the unit, with the terms missed before asked first. Five boxes kept in the profile decide what is due. A term answered right moves up a box and is asked less often.
+3. **The check.** Six to eight typed answers, with the sentences and the diagram's labels hidden. No answer repeats a sentence just typed with a word left out. The questions ask for the idea another way: the part for a job, the job for a part, the name of a numbered part, steps put in order, and what is wrong with a false sentence. An answer is marked on its key word, so that "bacteria lack a nucleus" and "bacteria have no nucleus" are both right, and a slip of spelling is shown and not counted wrong. A first letter is given on request. The right answer and a sentence of why follow each. A unit is done when it has been typed and checked, whatever the count; the count is the person's own to see.
+4. **It comes back.** The next day and a week later, Practice offers a short check of the unit, with the terms missed before asked first. This is where the learning is, so it ships with the first unit and not after. It has a switch in Settings, and starts on. Five boxes kept in the profile decide what is due. A term answered right moves up a box and is asked less often.
 
 A course ends with a final check that mixes its units, the finished diagrams on one page to print, and a certificate made in the browser, as the classes plan makes one. Then it points on: to the word lists, the facts, and the encyclopedia articles on the same subject that the Library already holds.
 
 Nothing is locked. A course says which keys it expects, and the placement of a unit is advice.
 
+For a teacher: each unit has an address of its own that can be sent to a class (`/courses/?c=biology&u=1`, which is no new file), and a sheet to print with the sentences, the diagram, and the answers.
+
 ### The first shelf
 
 | Course | Units | What is typed that trains the hands | Care |
 |---|---|---|---|
-| **Biology** | The cell; DNA and genes; How cells get energy; Heredity; Evolution; Ecosystems | Long words, and Latin plurals | Little. Words for the body pass the word filter by a list kept for courses. |
+| **Biology** | The cell; Making proteins; DNA and genes; How cells get energy; Heredity; Evolution; Ecosystems | Long words, and Latin plurals | Little. Words for the body pass the word filter by a list kept for courses. |
 | **Chemistry** | Atoms; The periodic table; Bonds; Reactions; Acids and bases; States of matter | Capitals inside words, digits, and symbols, as in H2O and NaCl | Laboratory safety is described and no experiment is set. |
 | **Money** | Pay; A budget; Interest; Borrowing; Risk and insurance; Saving and investing; Taxes in outline | Digits, the percent sign, decimals | Much. See below. |
 | **Writing well** | The sentence; The comma; The apostrophe; Quotation marks; The paragraph; Omit needless words | Every mark of punctuation | None. Built on William Strunk's *The Elements of Style* of 1918, which is public domain. |
@@ -191,8 +205,8 @@ The rule for every course: **teach, never advise.** A course explains how a thin
 
 1. **Sources first.** A sentence is written from a page that is open, not from memory. The favored sources are public bodies whose pages are free to use, and open textbooks, which are used to check a fact and never to borrow a sentence. Wording is our own, and CC0.
 2. **Every sentence has its source.** In the data, each sentence to type and each check names one or more sources. Each source has a title, a publisher, an address, and the day it was read.
-3. **A second reader.** Someone other than the writer reads every sentence against its sources, and signs the unit with the day. For the long facts a sample of twenty is read; for a course it is all of them, since a course is short and is trusted more.
-4. **A gate.** `courses` fails the build if a sentence has no source, if a number in a sentence is not found on its source's page, if a run of eight words matches a source, if a character cannot be typed on a plain keyboard, or if a course marked for care was last read more than twelve months ago.
+3. **A second reader.** Someone other than the writer opens every source and reads every sentence against it, and signs the unit with the day. A sentence whose source could not be opened does not ship. For the long facts a sample of twenty is read; for a course it is all of them, since a course is short and is trusted more.
+4. **A gate.** `courses` fails the build if a sentence has no source, if a source has no address or no day, if the second reader has not signed, if a character cannot be typed on a plain keyboard, if a sentence runs past 14 words, or if a course marked for care was last read more than twelve months ago. It cannot read the sources themselves: that would need the network at build time, and copies of other people's pages do not belong in this repository. Whether a number matches its source is the second reader's signature and not the gate's.
 5. **The day is shown.** Each unit says: "Checked against 6 sources on December 23, 2026." A link beside it opens the contact form: "Something wrong here? Tell me."
 6. **Claims are kept small.** "First", "only", "most", and "because" need their own support, as `notes/writing-long-facts.md` already asks.
 
@@ -200,7 +214,9 @@ Open: no person with training in the subject reads a course before it ships. See
 
 ### A sample: Biology, unit 1, The cell
 
-The whole unit, with its sources, is in [the sample](../notes/boards/stories/unit-the-cell.md). It was written and then read a second time for this plan, and the sources its writer could not open are marked.
+The whole unit is in [the sample](../notes/boards/stories/unit-the-cell.md): twenty sentences, eleven terms, ten checks, the mistakes it avoids, and a source for every line.
+
+**It is a sample of the form, and its facts are not yet checked.** The session's network refused the public bodies' pages, so its writer opened three sources of thirteen, all of one encyclopedia, and read the rest as summaries. By this plan's own rules it could not ship. The skeptic then read it as a teacher would, and the sample's last section lists what that reading found: it is too long, and too hard for a child of eleven. It should become two units, The cell (membrane, cytoplasm, nucleus, mitochondria, and what a plant cell adds) for age 11 and up, and Making proteins (ribosomes, the endoplasmic reticulum, the Golgi apparatus) for age 14 and up. The boards draw the longer form.
 
 ## Part 4. The boards
 
@@ -208,7 +224,7 @@ In `notes/boards/stories/`. The pick is named first in each group.
 
 | Board | What it is |
 |---|---|
-| `way-in-a` | **The pick.** Learn gains two rows of covers: picture stories, and courses. |
+| `way-in-a` | **The pick.** Learn gains two rows of covers: picture stories, and subjects. |
 | `way-in-b` | The same as plain rows, as the pages of today. |
 | `stories` | The shelf of picture stories, each with its cover, who it suits, and the keys it needs. |
 | `story-a-1`, `-2`, `-3` | **The pick.** *The Crow and the Pitcher* at three moments: the picture above, the line below. |
@@ -218,7 +234,7 @@ In `notes/boards/stories/`. The pick is named first in each group.
 | `story-end` | The end: the whole picture, Print the book, and the next story. |
 | `story-keys` | *A Sad Salad*, with the home row lit under it. |
 | `story-fork` | A fork in *The Keeper's Night*. |
-| `courses` | The page of courses. |
+| `courses` | The page of subjects. |
 | `course` | One course: its units, what is done, and what is due. |
 | `unit-a` | **The pick.** A unit while typing: the diagram beside the sentence. |
 | `unit-b` | The diagram above, and the steps as a list. |
@@ -228,16 +244,19 @@ In `notes/boards/stories/`. The pick is named first in each group.
 
 ## Part 5. Rules in the way
 
-Six places where a standing rule stops something better. None is changed here; each is the owner's to decide.
+Nine places where a standing rule stops something better, or where this plan would need the owner's word. None is changed here; each is the owner's to decide.
 
 | | The rule | What is gained | If the answer is no |
 |---|---|---|---|
-| 1 | "a stage may keep its own ground and up to five colors" | Picture stories and diagrams in about a dozen flat colors, as the owner allowed the family's picture book on December 23, 2026. | Five colors: the stories lose their night skies, and the cell its parts told apart by color. |
-| 2 | "the mascot may act, at first only in Keep the Fire" | The gorilla opens and closes a story, and points at the new part of a diagram. | No mascot in either. The boards are drawn this way, so nothing is lost but warmth. |
-| 3 | The repository "does not talk about money" | A course about money, in files named for it, as the comparison has its own. | No Money course. The shelf opens with Biology, Chemistry, and Writing well. |
-| 4 | The repository "names no person" | A course may name Darwin or Mendel where the history is the lesson, in the course's own files. | Courses teach the ideas without the names, which reads oddly in a few places. |
-| 5 | "The word filter applies to word lists, lessons, drills and games" | Biology and the body use their true words, from a short list kept for courses and read by the second reader. | Those units are written around the words, and two or three cannot be written. |
-| 6 | "Every feature and notification starts on" | Read to me starts off, as speech does today, since a voice that starts by itself in a classroom is unwelcome. | It starts on, low, with its switch on the start page. |
+| 1 | "a stage may keep its own ground and up to five colors", which is a rule for games | Picture stories and diagrams in about a dozen flat colors, as the owner allowed the family's picture book on December 23, 2026. | Five colors: the stories lose their night skies, and the cell's parts are harder to tell apart. |
+| 2 | Sounds are allowed "in games", and a story is not a game | A story has a few low sounds, with a switch on its start page. | Stories are silent. They are designed to be whole without sound, so little is lost. |
+| 3 | "the mascot may act, at first only in Keep the Fire" | The gorilla opens and closes a story. | No mascot. The boards are drawn this way, so nothing is lost but warmth. |
+| 4 | The repository "does not talk about money" | A course about money, in files named for it, as the comparison has its own. The gate passes on this plan today; it is the rule's words that stand in the way. | No Money course. |
+| 5 | The repository "names no person and no business" | A unit's list of sources names the publishers it was checked against, and a course may name Darwin or Mendel where the history is the lesson. A few parts of a cell carry a person's name and cannot be taught without it. | Sources are given by address alone, and the history is taught without the names. |
+| 6 | "The word filter applies to word lists, lessons, drills and games" | Biology and the body use their true words, from a short list kept for courses and read by the second reader. | Those units are written around the words, and two or three cannot be written. |
+| 7 | "Every feature and notification starts on" | Read to me starts off, as speech does today, since a voice that starts by itself in a classroom is unwelcome. | It starts on, low, with its switch on the start page. |
+| 8 | "a ceiling only goes down" (`npm run calm`) | Learn gains two shelves, the lessons page a card after the home row, and Practice a row for a check that is due. Each raises its page's ceiling. | The shelves live on pages of their own, reached by two plain rows on Learn (the board `way-in-b`), and a due check shows only on the subject's own page. |
+| 9 | "One word for one thing" | The shelf is called Subjects, since "course" is the typing course. | It is called Courses, and the typing course needs another name wherever the two meet. |
 
 ## Part 6. Releases, in order
 
@@ -245,37 +264,59 @@ Each is small enough to ship alone. The letters are places in the order and are 
 
 | | What a visitor notices | Work | Files added | Data | Risks | Needs from the owner |
 |---|---|---|---|---|---|---|
-| P1 | The first picture story, *I Saw a Ship A-Sailing*, for anyone, alone or by turns, and printed. | Large: the engine | 5 modules, 2 pages, 1 print style, 2 data files, 1 gate | 14 KB of script, 20 KB of story, compressed | The reader and the picture talking at once. The gate `picture-story` listens for it. | A look at the drawings. Decision 1 and rule 1. |
-| P2 | *The Crow and the Pitcher*: a picture that answers each word. Words only. Describe the picture. | Medium | 1 data file | 18 KB | A beat a frame late on a slow phone. Measured by `typing-perf`. | A look at the drawings. |
-| P3 | *A Sad Salad* after the home row, on the lessons page, and two more stories bound to keys. | Medium | 3 data files, 1 gate (`story-keys`) | 45 KB | Thin words. Kept short, and tried on beginners. | A look at the drawings. |
-| P4 | *The Keeper's Night*, with forks. | Medium | 1 module, 1 data file | 3 KB and 25 KB | More drawings than a straight story. Three forks, and no more. | A look at the drawings. |
-| P5 | *The Owl and the Pussy-Cat* and "Ozymandias". Read to me. | Small | 2 data files | 35 KB | A browser with no voice. The page says so. | Rule 6. |
-| C1 | Courses, with Biology's first unit, The cell, and its check. | Large: the check, the page of courses | 1 module, 2 pages, 2 data files, 1 gate (`courses`) | 6 KB and 30 KB | A wrong fact. See "How correctness is kept". | Decisions 4 and 5. Rules 4 and 5. |
-| C2 | The rest of Biology, the final check, and the certificate. | Large: five units written and read | Grows 1 data file | 120 KB | The same. | A read of one unit. |
-| C3 | Checks that come back: Review due, on Practice. | Small | None | 2 KB | One more card on Practice. It joins the reviews that lessons already offer. | None. |
-| C4 | Chemistry. | Large | 1 data file | 120 KB | Formulas typed without small figures, as H2O. The course says so on its first page. | A read of one unit. |
-| C5 | Writing well. | Medium | 1 data file | 90 KB | Little. | None. |
-| C6 | Money. | Large | 1 data file, 1 word list | 120 KB | Advice by accident. Every sentence is read for it. | Decision 3 and rule 3. |
-| P6 | Stories whose open words fit your weakest keys. | Large: a drawing for every word that may be chosen | 1 module | 3 KB | The cost in drawings. Tried on one story first. | None. |
+| P1 | The first picture story, *The Crow and the Pitcher*, for one typist: a picture that answers each word, with captions, Words only, and Describe the picture. | Large: the player, the scene, and the reader's queue | 3 modules, 2 pages, 2 data files, 1 gate | 9 KB of script, 18 KB of story, compressed | The reader and the picture talking at once; a beat inside a keydown. The gates `picture-story` and `typing-perf` watch for both. | A look at the drawings. Decisions 1 and 2, rules 1 and 8. |
+| P2 | *I Saw a Ship A-Sailing*, alone or by turns, and printed as a book. The family's F4 can follow. | Medium | 2 modules, 1 print style, 1 data file | 5 KB and 20 KB | The folded sheet printing in the wrong order. The gate prints it. | A look at the drawings. |
+| P3 | *A Sad Salad* after the home row, on the lessons page. | Small | 1 data file, 1 gate (`story-keys`) | 15 KB | Thin words. Tried on three beginners before any more are written. | A look at the drawings. |
+| P4 | *The Owl and the Pussy-Cat* and "Ozymandias". Read to me. | Small | 2 data files | 35 KB | A browser with no voice. The page says so. | Rule 7. |
+| C1 | Subjects, with Biology's first unit, The cell, its check, and the check that comes back. | Large: the check, the page of subjects, sync | 1 module, 2 pages, 2 data files, 1 gate (`courses`) | 8 KB and 20 KB | A wrong fact. See "How correctness is kept". | Decisions 3 and 4. Rules 5, 6, and 9. A read of the unit. |
+| C2 | The rest of Biology, the final check, the certificate, and a teacher's sheet for each unit. | Large: six units written and read | Grows 1 data file | 120 KB | The same. | A read of one unit. |
+| C3 | Chemistry. | Large | 1 data file | 120 KB | Formulas typed without small figures, as H2O. The course says so on its first page. | A read of one unit. |
+| C4 | Writing well. | Medium | 1 data file | 90 KB | Little. | None. |
+| C5 | Money. | Large | 1 data file, 1 word list | 120 KB | Advice by accident. Every sentence is read for it. | Decision 5 and rule 4. |
+| P5 | *The Keeper's Night*, with forks. Built only if the first four stories are typed to the end by most who begin them. | Medium | 1 module, 1 data file | 3 KB and 25 KB | More drawings than a straight story. | A look at the drawings. |
+| P6 | Stories whose open words fit your weakest keys. Built only after P5. | Large: a drawing for every word that may be chosen | 1 module | 3 KB | The cost in drawings. | None. |
 
-**Files.** The whole of the above adds about 30 files to a deploy that sends about 11,800 of the 13,000 that `check-markdown` allows. No story and no unit has a page of its own: one page lists, one page plays, and the rest is data, as `plans/content-modes.md` prescribes.
+**Files.** The whole of the above adds about 30 files to a deploy. The brief for this plan gave about 11,800 files sent of the 13,000 that `check-markdown` allows; no build was made in this session, so that count is not checked here. No story and no unit has a page of its own: one page lists, one page plays, and the rest is data, as `plans/content-modes.md` prescribes.
 
 **Gates for every release:** `voice`, `changelog`, `calm` for each page touched, `no-cut`, `screen-reader`, `typing-perf`, `menu-coverage`, `public-clean`, and `icons`. New: `picture-story`, `story-keys`, and `courses`.
 
-**Done when.** P1: two people finish the book, print it, and keep it, and a person using a screen reader can say afterward what was in the picture. C1: a person who has never studied a cell can label five of its seven parts the next day.
+**Done when.** P1: a person using a screen reader can say afterward what was in the picture, and the keydown budget holds. C1: a person who has never studied a cell names four of its parts the next day, in the check that comes back.
 
 ## Part 7. Open decisions
 
-1. **Is there one engine for the family's picture book and for stories?** Recommended: yes, built in P1, and F4 of the families plan stands on it. If no: two players, two print styles, and every later gain built twice.
-2. **Where do they live?** Recommended: both under Learn, as "Picture stories" and "Courses", with the stories also on a shelf in the Library. `/stories/` is taken by the Library's short stories, so the addresses are `/picture-stories/` and `/courses/`. If no: they sit under Practice as two more modes, where they are harder to find and read as tests.
-3. **Is there a course about money?** Recommended: yes, sixth, under "teach, never advise", with rule 3 loosened for its own files. If no: it is left out, and nothing else changes.
-4. **Who checks a course before it ships?** Recommended: sources, a second reader, the day shown, and a plain invitation to correct it; and an issue that asks people who know a subject to read a course. If no, and a trained reader must come first: no course ships until one is found for it, and Biology waits.
-5. **Which course is first?** Recommended: Biology, since its first unit is written and drawn, then Chemistry and Writing well. If no: any of the six, at the cost of writing its first unit.
-6. **May the pictures use a dozen colors, and may the gorilla appear?** Recommended: yes to the colors, for stories and diagrams, as for the family's book; and the gorilla only on the first and last page. If no to the colors: five, and the boards are drawn again. If no to the gorilla: nothing changes on the boards.
+1. **Is there one engine for the family's picture book and for stories?** Recommended: yes. The player is built in P1 with the crow, turns and printing in P2 with the ship, and F4 of the families plan stands on both. If no: two players, two print styles, and every later gain built twice.
+2. **Where do they live, and what are they called?** Recommended: both under Learn, as "Picture stories" and "Subjects", at `/picture-stories/` and `/courses/`. `/stories/` is taken by the Library's short stories, and "course" by the typing course. If no: they sit under Practice as two more modes, where they are harder to find and read as tests.
+3. **Which subject is first?** Recommended: Biology, since its first unit is drafted and drawn, then Chemistry and Writing well. If no: any of the six, at the cost of drafting its first unit.
+4. **Who checks a unit before it ships?** Recommended: every source opened, a second reader who is not the writer, the day shown, a plain invitation to correct it, and an issue that asks people who know a subject to read one. The skeptic disagrees, and would have a reader with training in the subject before anything ships to children. If that is the answer: no subject ships until such a reader is found for it, and Writing well, which rests on one public-domain book, could go first.
+5. **Is there a course about money?** Recommended: yes, fifth, under "teach, never advise", with rule 4 loosened for its own files. If no: it is left out, and nothing else changes.
+6. **May the pictures use a dozen colors, may a story have sounds, and may the gorilla appear?** Recommended: yes to the colors, as for the family's book; yes to a few low sounds with a switch; and the gorilla only on the first and last page. If no to the colors: five, and the boards are drawn again. If no to the others: nothing on the boards changes.
+
+## What the skeptic changed
+
+One agent was set to attack the first draft, and read the code to do it. Its findings, and what was done:
+
+| Finding | What changed |
+|---|---|
+| A word finished cannot be read from the cursor: it would run inside the keydown, count a mistyped word, and miss a line's last word. | The player takes the engine's own credit for a word, and the scene changes in the next frame. Part 1. |
+| Backspace cannot step back past a finished line. | Claimed for words within a line only. |
+| The reader's live region keeps only the last thing said. | A true queue is built first, and every beat is also a caption. |
+| The sample unit had three sources opened of thirteen, and its writer was its second reader. | Labeled as a sample of form. Nothing ships with a source unopened. |
+| The unit was too hard for eleven, and took over thirty minutes at a beginner's speed. | Units are halved, state their time by speed, and name an age. |
+| The check could be passed by remembering the sentence just typed. | The check hides the text, asks another way, and marks on the key word. The check that comes back moved into the first release of subjects. |
+| Which words a person missed would have been synced. | It stays on the device. |
+| Sync is four places in `merge.js`, not a line. | Said so, and counted in C1's work. |
+| Sounds outside games, sources that name publishers, the word "course", and the calm ceilings were rules in the way and not listed. | Listed, as 2, 5, 8, and 9. |
+| A gate cannot read a source's page at build time. | The gate checks that the fields and the signature are there. The reading is a person's. |
+| The first release was five modules, turns, and a folded book, and still did not show a word answered. | It is now the crow, for one typist. Turns and printing follow with the ship. |
+| Forks, stories fitted to weak keys, and three stories bound to keys were unproven. | Forks and fitted words wait on proof. One story bound to keys is built, and tried. |
+
+Not taken: the skeptic would cut the family's turns and printing from the early releases altogether. They stay in P2, since the families plan waits on them.
 
 ## Not verified
 
 - The findings on learning, which come from summaries.
-- That a beat can follow a key within a frame on a slow phone. To be measured in P1.
-- That the browser's voice and the live region do not talk over each other on each screen reader. To be tried by hand, as `notes/screen-reader-hand-tests.md` lists.
+- The facts of the sample unit, as said above.
+- The count of files in a deploy.
+- That the engine's credit for a word can be read without a change to the engine. To be settled in P1's first day.
+- That the browser's voice and the reader's queue do not talk over each other on each screen reader. To be tried by hand, as `notes/screen-reader-hand-tests.md` lists.
 - That *A Sad Salad* pleases a beginner. To be tried on three.
