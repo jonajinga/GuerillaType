@@ -116,6 +116,8 @@ When you search Wikipedia here, open today's featured article or open an article
 
 **A picture of your keyboard, and your best run played on it.** In the workbench, Save a picture draws your keyboard in your browser and saves it as a file on your device. Play my best run types your fastest finished run out on your keyboard, from the keystrokes this browser keeps for it. Both stay on your device and send nothing.
 
+**Your hands, a pad of knobs, and files for a maker.** On the workbench you can lay your hands on a touch screen, and the places of your fingertips set the keys of a board. Only the board is kept, in your browser; the touches are not. A pad of knobs made for music is heard only after you say yes to your browser, and all that is kept is which knob or button does what. The files under Make it real are made in your browser and saved on your device. None of this is sent anywhere.
+
 **Typing a shared test.** On the share page, Type this test lets you type the same text against the sharer's run, shown as a second, fainter cursor. Your run is saved to your profile as your own, like any other run, and never as theirs.{% if site.umami.enabled %} The page still loads no analytics.{% endif %}
 
 **A Wikipedia article.** A link to a run of an article names the article and the page of it, never its words. The share page asks this site for that version of the article, as the [Wikipedia page](#wikipedia-articles) does, and shows it with Wikipedia's credit.

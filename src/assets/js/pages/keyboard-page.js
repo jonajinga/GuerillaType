@@ -760,8 +760,18 @@ function jobFields() {
   out.push(h("div", { class: "wb-field", role: "group", "aria-label": "A key to hold" }, h("p", { class: "wb-field__name", text: "A key to hold", "aria-hidden": "true" }),
     h("p", { class: "wb-note", text: hold ? `Hold ${titleOf(hold)} on any page, and the keys do their jobs.` : "Hold one key of your own, such as Menu or a spare F key, and the letters do their jobs on every page. A page cannot see a keyboard's own Fn key." }), h("div", { class: "wb-pair" }, holdBtn, off)));
   if (seen().form === "75") out.push(selectField("wb-knob-turns", "The knob turns", Object.entries(KNOBS).map(([v, t]) => h("option", { value: v, text: t })), turns, (v) => saveJobs({ ...cleanKeyJobs(prefs().keyJobs), knob: v }, `The knob turns: ${KNOBS[v].toLowerCase()}.`)));
+  if (padMod) out.push(padMod.padField({ h, say, select: selectField, options: jobOptions, redraw: () => drawParts() }));
+  else if (navigator.requestMIDIAccess) { const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-pad", text: "Use a pad of knobs" }); b.addEventListener("click", openPad); out.push(h("div", { class: "wb-field" }, h("p", { class: "wb-note", text: "A pad of knobs made for music can turn the volume and the text size, and its buttons can do jobs." }), b)); }
   out.push(switchRow("wb-fn", "Show the jobs on the keys", fnSwitch, (on) => { fnSwitch = on; fn.setSwitch(on); say(on ? "The keys show their jobs." : "The keys show their letters."); }));
   return out;
+}
+/* A pad of knobs made for music (keyboards/knob-pad.js). Its code loads, and the
+   browser asks, when the person presses the button. */
+let padMod = null;
+async function openPad() {
+  try { const m = await import("../keyboards/knob-pad.js"); if (!(await m.askPad())) { say("The browser was not allowed to use it. You can allow it in the browser's settings for this site.", true); return; } padMod = m; }
+  catch { say("That could not be opened. Try again.", true); return; }
+  drawParts(); say(padMod.padNames().length ? `Connected: ${padMod.padNames().join(", ")}.` : "No pad is connected yet. Plug one in.");
 }
 /* Listen for one key of the person's own: what the browser is told of it is
    what can be used, and some keys never reach a page. */

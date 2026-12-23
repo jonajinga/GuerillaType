@@ -49,3 +49,5 @@ function up() { if (!down) return; down = false; if (watcher) watcher(false); }
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
 window.addEventListener("gt:profiles-saved", () => idle(readKeyJobs));
 idle(readKeyJobs);
+/* A pad of knobs the person has set up (keyboards/knob-pad.js) is listened to on every page. */
+idle(() => { const p = ((getActive() || {}).preferences) || {}; if (p.pad && typeof p.pad === "object" && navigator.requestMIDIAccess) import("./knob-pad.js").then((m) => m.startPad()).catch(() => {}); });

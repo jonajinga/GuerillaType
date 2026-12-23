@@ -108,6 +108,7 @@
     "keyboard-wear": "node scripts/check-keyboard-wear.mjs",
     "keyboard-real": "node scripts/check-keyboard-real.mjs",
     "keyboard-together": "node scripts/check-keyboard-together.mjs",
+    "keyboard-tune": "node scripts/check-keyboard-tune.mjs",
     "own-layout": "node scripts/check-own-layout.mjs",
     "free-board": "node scripts/check-free-board.mjs",
     "layout-bridge": "node scripts/check-layout-bridge.mjs",

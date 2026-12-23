@@ -51,6 +51,7 @@
 
 import { liveContext, existingContext, keyOutput, setKeySoundsOn } from "./audio-context.js";
 import { resolveBuild } from "../keyboards/build.js";
+import { tuneOf } from "./tune.js";
 
 /* `kind` is "synth" (made in the browser) or "recorded". A recorded
    row also names its file, the cuts in it ([start, length] in seconds,
@@ -94,6 +95,7 @@ export const SOUND_THEMES = [
   { id: "harpsichord", name: "Harpsichord", note: "a bright plucked string at random notes", kind: "synth" },
   { id: "sonar", name: "Sonar", note: "a soft ping with an echo", kind: "synth" },
   { id: "coin", name: "Coin", note: "a retro game coin, two notes", kind: "synth" },
+  { id: "tune", name: "Tune", note: "each letter a note, so words make a tune, and a slip is a rest", kind: "synth" },
   /* Recorded sets (plans/options.md, section 10). Credits and licenses:
      THIRD-PARTY-NOTICES.md, "Recorded key sounds". */
   { id: "rec-mechanical", name: "Mechanical keyboard", note: "recorded", kind: "recorded",
@@ -353,8 +355,19 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 /* One keystroke of a made-in-the-browser theme. Each call is under
    about 100 ms of sound, except the rings of the chime, the kalimba,
    the steel pan and the sonar's echo, and the coin's second note. */
-function synthKey(id) {
+let tuneStep = 0;
+function synthKey(id, key) {
   switch (id) {
+    case "tune": {
+      // A soft struck bar (engine/tune.js says which note): a letter is
+      // the same note each time, and a space is low and moves the chord.
+      const n = tuneOf(key, tuneStep), p = n.soft ? 0.06 : 0.15;
+      if (n.low) tuneStep = (tuneStep + 1) % 4;
+      tone({ freq: n.f, type: n.low ? "triangle" : "sine", attack: 0.002, release: n.low ? 0.5 : 0.34, peak: p });
+      tone({ freq: n.f * 4, type: "sine", attack: 0.001, release: 0.05, peak: p * 0.2 });
+      if (n.low) tone({ freq: n.f * 1.5, type: "sine", attack: 0.004, release: 0.4, peak: 0.05 });
+      return;
+    }
     case "click":
       // Crisp mechanical-keyboard click: short noise burst + a
       // higher tonal tick layered on top.
@@ -873,12 +886,14 @@ export function playKey(key) {
   if (volume <= 0) return;
   const row = themeRow(theme);
   if (row && row.kind === "recorded") { playRecorded(row); return; }
-  synthKey(theme);
+  synthKey(theme, key);
 }
 
 export function playMistake() {
   if (haptics) { try { if (navigator.vibrate) navigator.vibrate(18); } catch {} }
   if (volume <= 0 || errorSound === "off" || (theme === "off" && !errorAlone)) return;
+  /* In the tune a slip is a rest, not a wrong note. */
+  if (theme === "tune" && !errorAlone) return;
   if (errorSound === "drop") {
     tone({ freq: 520, type: "sine", attack: 0.003, release: 0.12, peak: 0.2, slide: 260 });
     return;
@@ -940,11 +955,11 @@ export function playTimeWarning() {
 export function previewTheme(id) {
   const prev = theme;
   theme = id;
-  try { playKey(); } finally { theme = prev; }
+  try { playKey("e"); } finally { theme = prev; }
 }
 export function previewError(id) {
   const prevT = theme, prevE = errorSound;
-  theme = theme === "off" ? "click" : theme;
+  theme = theme === "off" || theme === "tune" ? "click" : theme;
   errorSound = id;
   try { playMistake(); } finally { theme = prevT; errorSound = prevE; }
 }

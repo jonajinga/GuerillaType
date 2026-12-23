@@ -39,6 +39,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (tune, knobs, land): letters as notes, a pad of knobs, and your keys as ground (2026-12-23)
+
+- engine/tune.js, and the key sound Tune: a letter is always the same step of a scale of five notes, the common ones close together, and each space moves to the next of four chords. A slip is a rest: with Tune on, the error sound plays only when Error sound with the key sounds off is on.
+- keyboards/knob-pad.js: a pad of knobs made for music, through Web MIDI, where the browser has it. The workbench asks and teaches it, under Single keys; preferences.pad keeps what each knob and button does; any other page listens only where the person has said yes before.
+- stats/key-land.js: Show as land, in Stats under Keyboard. preferences.keyMonths keeps each letter's sums at the first run of a month, thirteen months at most, so a slider can go back.
+- New gate: keyboard-tune.
+
 ## Release TBA (the shelf): keyboards people made, on a page of their own (2026-12-23)
 
 - Migration 0124, keyboard_shelf: whose keyboard the desk put on the shelf, and when. It holds no keyboard. workers/api/src/social/keyboard-shelf.ts reads each from its maker's public page at every request, so a page, Show my keyboard or Show it on the shelf turned off takes it away at once. Blocks hold, and the row goes with the account.
