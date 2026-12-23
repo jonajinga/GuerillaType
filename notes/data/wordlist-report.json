@@ -25597,6 +25597,5237 @@
      "sameAsEnglish": 0
     }
    }
+  },
+  "art-movements": {
+   "retrieved": "2026-12-23",
+   "items": 1424,
+   "lists": {
+    "en-art-movements": {
+     "count": 886,
+     "floor": 100,
+     "dropped": {
+      "held": 44,
+      "too long": 19,
+      "a digit": 16,
+      "an acronym alone": 1,
+      "a duplicate": 12,
+      "a mark": 8,
+      "no page in the language": 422,
+      "not of the theme": 14,
+      "a number": 2
+     },
+     "shipped": true
+    },
+    "ar-art-movements": {
+     "count": 259,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "too long": 14,
+      "no label": 1068,
+      "no page in the language": 53,
+      "a digit": 3,
+      "a mark": 10,
+      "another script": 1,
+      "not of the theme": 3,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "nl-art-movements": {
+     "count": 269,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "the English name": 48,
+      "a duplicate": 8,
+      "no page in the language": 203,
+      "too long": 12,
+      "a digit": 3,
+      "no label": 868,
+      "a mark": 1,
+      "not of the theme": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "fr-art-movements": {
+     "count": 546,
+     "floor": 100,
+     "dropped": {
+      "held": 23,
+      "the English name": 87,
+      "a duplicate": 12,
+      "a mark": 10,
+      "too long": 21,
+      "no page in the language": 141,
+      "a digit": 9,
+      "no label": 562,
+      "not of the theme": 3,
+      "an acronym alone": 1,
+      "a number": 2,
+      "left out by a reader": 7
+     },
+     "shipped": true
+    },
+    "de-art-movements": {
+     "count": 380,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "no page in the language": 153,
+      "the English name": 82,
+      "a duplicate": 11,
+      "too long": 10,
+      "a digit": 4,
+      "a mark": 5,
+      "no label": 759,
+      "not of the theme": 3
+     },
+     "shipped": true
+    },
+    "id-art-movements": {
+     "count": 103,
+     "floor": 100,
+     "dropped": {
+      "held": 10,
+      "the English name": 20,
+      "no label": 1190,
+      "no page in the language": 40,
+      "too long": 3,
+      "a digit": 1,
+      "a duplicate": 1,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "it-art-movements": {
+     "count": 368,
+     "floor": 100,
+     "dropped": {
+      "held": 24,
+      "the English name": 68,
+      "a duplicate": 10,
+      "no page in the language": 108,
+      "too long": 9,
+      "a digit": 6,
+      "a mark": 5,
+      "a number": 5,
+      "no label": 814,
+      "not of the theme": 6,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pl-art-movements": {
+     "count": 266,
+     "floor": 100,
+     "dropped": {
+      "held": 16,
+      "no page in the language": 75,
+      "the English name": 34,
+      "too long": 5,
+      "a duplicate": 12,
+      "a digit": 7,
+      "no label": 1005,
+      "a mark": 2,
+      "not of the theme": 2
+     },
+     "shipped": true
+    },
+    "pt-art-movements": {
+     "count": 349,
+     "floor": 100,
+     "dropped": {
+      "held": 14,
+      "the English name": 40,
+      "no page in the language": 58,
+      "a mark": 8,
+      "too long": 10,
+      "a digit": 5,
+      "an acronym alone": 2,
+      "no label": 929,
+      "a number": 1,
+      "a duplicate": 3,
+      "not of the theme": 3,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "ru-art-movements": {
+     "count": 510,
+     "floor": 100,
+     "dropped": {
+      "held": 20,
+      "a duplicate": 13,
+      "another script": 27,
+      "a digit": 2,
+      "an acronym alone": 3,
+      "no page in the language": 117,
+      "no label": 705,
+      "a mark": 19,
+      "not of the theme": 2,
+      "too long": 3,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "es-art-movements": {
+     "count": 497,
+     "floor": 100,
+     "dropped": {
+      "held": 23,
+      "a duplicate": 3,
+      "the English name": 55,
+      "too long": 14,
+      "a digit": 13,
+      "a number": 5,
+      "no page in the language": 130,
+      "a mark": 8,
+      "no label": 671,
+      "not of the theme": 3,
+      "an acronym alone": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "tr-art-movements": {
+     "count": 164,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "the English name": 19,
+      "a mark": 6,
+      "no label": 968,
+      "no page in the language": 219,
+      "too long": 3,
+      "a digit": 1,
+      "not of the theme": 1,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 886,
+     "of": 886,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 429,
+     "of": 886,
+     "sharedName": 0,
+     "sameAsEnglish": 44
+    },
+    "pt": {
+     "labels": 322,
+     "of": 886,
+     "sharedName": 0,
+     "sameAsEnglish": 27
+    },
+    "fr": {
+     "labels": 460,
+     "of": 886,
+     "sharedName": 0,
+     "sameAsEnglish": 57
+    },
+    "de": {
+     "labels": 329,
+     "of": 886,
+     "sharedName": 0,
+     "sameAsEnglish": 41
+    },
+    "it": {
+     "labels": 331,
+     "of": 886,
+     "sharedName": 0,
+     "sameAsEnglish": 31
+    },
+    "nl": {
+     "labels": 245,
+     "of": 886,
+     "sharedName": 0,
+     "sameAsEnglish": 28
+    },
+    "pl": {
+     "labels": 247,
+     "of": 886,
+     "sharedName": 0,
+     "sameAsEnglish": 20
+    },
+    "tr": {
+     "labels": 193,
+     "of": 886,
+     "sharedName": 0,
+     "sameAsEnglish": 15
+    },
+    "id": {
+     "labels": 156,
+     "of": 886,
+     "sharedName": 0,
+     "sameAsEnglish": 15
+    },
+    "ru": {
+     "labels": 459,
+     "of": 886,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 250,
+     "of": 886,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "architectural-styles": {
+   "retrieved": "2026-12-23",
+   "items": 1081,
+   "lists": {
+    "en-architectural-styles": {
+     "count": 563,
+     "floor": 100,
+     "dropped": {
+      "held": 26,
+      "not of the theme": 66,
+      "a duplicate": 1,
+      "a number": 5,
+      "no page in the language": 403,
+      "a mark": 4,
+      "a digit": 1,
+      "another script": 1,
+      "too long": 11
+     },
+     "shipped": true
+    },
+    "ar-architectural-styles": {
+     "count": 213,
+     "floor": 100,
+     "dropped": {
+      "held": 7,
+      "no label": 797,
+      "no page in the language": 32,
+      "not of the theme": 21,
+      "a mark": 3,
+      "too long": 3,
+      "left out by a reader": 5
+     },
+     "shipped": true
+    },
+    "nl-architectural-styles": {
+     "count": 191,
+     "floor": 100,
+     "dropped": {
+      "the English name": 9,
+      "held": 6,
+      "not of the theme": 9,
+      "no page in the language": 136,
+      "no label": 725,
+      "a duplicate": 1,
+      "a mark": 1,
+      "a digit": 2,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "fr-architectural-styles": {
+     "count": 310,
+     "floor": 100,
+     "dropped": {
+      "the English name": 12,
+      "held": 8,
+      "too long": 11,
+      "a mark": 3,
+      "not of the theme": 44,
+      "a duplicate": 1,
+      "a number": 6,
+      "no page in the language": 130,
+      "no label": 553,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "de-architectural-styles": {
+     "count": 249,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 105,
+      "the English name": 21,
+      "held": 7,
+      "not of the theme": 18,
+      "no label": 675,
+      "a duplicate": 2,
+      "too long": 1,
+      "a mark": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "id-architectural-styles": {
+     "count": 53,
+     "floor": 100,
+     "dropped": {
+      "the English name": 6,
+      "no label": 943,
+      "held": 4,
+      "not of the theme": 7,
+      "a mark": 5,
+      "no page in the language": 18
+     },
+     "shipped": false
+    },
+    "it-architectural-styles": {
+     "count": 249,
+     "floor": 100,
+     "dropped": {
+      "the English name": 13,
+      "held": 6,
+      "not of the theme": 26,
+      "no page in the language": 68,
+      "no label": 707,
+      "a duplicate": 1,
+      "a number": 8,
+      "too long": 2,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pl-architectural-styles": {
+     "count": 146,
+     "floor": 100,
+     "dropped": {
+      "held": 8,
+      "no page in the language": 55,
+      "the English name": 4,
+      "no label": 828,
+      "not of the theme": 28,
+      "too long": 2,
+      "a mark": 5,
+      "a number": 2,
+      "a duplicate": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "pt-architectural-styles": {
+     "count": 238,
+     "floor": 100,
+     "dropped": {
+      "the English name": 8,
+      "held": 5,
+      "a mark": 7,
+      "not of the theme": 17,
+      "no label": 761,
+      "no page in the language": 36,
+      "a number": 4,
+      "too long": 4,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "ru-architectural-styles": {
+     "count": 274,
+     "floor": 100,
+     "dropped": {
+      "held": 8,
+      "not of the theme": 23,
+      "no page in the language": 241,
+      "another script": 7,
+      "no label": 519,
+      "a duplicate": 2,
+      "too long": 2,
+      "a mark": 4,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "es-architectural-styles": {
+     "count": 337,
+     "floor": 100,
+     "dropped": {
+      "held": 10,
+      "too long": 12,
+      "the English name": 6,
+      "not of the theme": 52,
+      "no page in the language": 123,
+      "a number": 7,
+      "no label": 529,
+      "a mark": 4,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "tr-architectural-styles": {
+     "count": 114,
+     "floor": 100,
+     "dropped": {
+      "the English name": 2,
+      "held": 3,
+      "a mark": 4,
+      "no page in the language": 370,
+      "not of the theme": 5,
+      "no label": 556,
+      "too long": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 563,
+     "of": 563,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 304,
+     "of": 563,
+     "sharedName": 0,
+     "sameAsEnglish": 17
+    },
+    "pt": {
+     "labels": 226,
+     "of": 563,
+     "sharedName": 0,
+     "sameAsEnglish": 14
+    },
+    "fr": {
+     "labels": 274,
+     "of": 563,
+     "sharedName": 0,
+     "sameAsEnglish": 33
+    },
+    "de": {
+     "labels": 207,
+     "of": 563,
+     "sharedName": 0,
+     "sameAsEnglish": 13
+    },
+    "it": {
+     "labels": 228,
+     "of": 563,
+     "sharedName": 0,
+     "sameAsEnglish": 10
+    },
+    "nl": {
+     "labels": 159,
+     "of": 563,
+     "sharedName": 0,
+     "sameAsEnglish": 10
+    },
+    "pl": {
+     "labels": 130,
+     "of": 563,
+     "sharedName": 0,
+     "sameAsEnglish": 8
+    },
+    "tr": {
+     "labels": 136,
+     "of": 563,
+     "sharedName": 0,
+     "sameAsEnglish": 10
+    },
+    "id": {
+     "labels": 96,
+     "of": 563,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "ru": {
+     "labels": 238,
+     "of": 563,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 209,
+     "of": 563,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "building-parts": {
+   "retrieved": "2026-12-23",
+   "items": 1822,
+   "lists": {
+    "en-building-parts": {
+     "count": 824,
+     "floor": 100,
+     "dropped": {
+      "held": 210,
+      "not of the theme": 239,
+      "a duplicate": 7,
+      "no page in the language": 532,
+      "too long": 4,
+      "a mark": 3,
+      "a digit": 3
+     },
+     "shipped": true
+    },
+    "ar-building-parts": {
+     "count": 278,
+     "floor": 100,
+     "dropped": {
+      "held": 56,
+      "not of the theme": 31,
+      "a duplicate": 10,
+      "no label": 1345,
+      "a mark": 19,
+      "no page in the language": 78,
+      "too long": 1,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "nl-building-parts": {
+     "count": 500,
+     "floor": 100,
+     "dropped": {
+      "held": 88,
+      "not of the theme": 28,
+      "no page in the language": 256,
+      "no label": 935,
+      "the English name": 8,
+      "a duplicate": 5,
+      "a mark": 1,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "fr-building-parts": {
+     "count": 563,
+     "floor": 100,
+     "dropped": {
+      "held": 88,
+      "not of the theme": 50,
+      "no page in the language": 310,
+      "no label": 736,
+      "a mark": 17,
+      "the English name": 20,
+      "too long": 13,
+      "a duplicate": 11,
+      "the word filter": 1,
+      "a digit": 10,
+      "an acronym alone": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "de-building-parts": {
+     "count": 643,
+     "floor": 100,
+     "dropped": {
+      "held": 137,
+      "not of the theme": 122,
+      "no page in the language": 230,
+      "no label": 650,
+      "a mark": 13,
+      "the English name": 10,
+      "a duplicate": 2,
+      "a digit": 8,
+      "too long": 1,
+      "left out by a reader": 6
+     },
+     "shipped": true
+    },
+    "id-building-parts": {
+     "count": 170,
+     "floor": 100,
+     "dropped": {
+      "held": 36,
+      "not of the theme": 15,
+      "a duplicate": 1,
+      "a mark": 17,
+      "no label": 1521,
+      "the English name": 10,
+      "no page in the language": 46,
+      "too long": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "it-building-parts": {
+     "count": 402,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 163,
+      "not of the theme": 68,
+      "held": 66,
+      "a duplicate": 3,
+      "a mark": 4,
+      "no label": 1102,
+      "the English name": 3,
+      "too long": 8,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "pl-building-parts": {
+     "count": 362,
+     "floor": 100,
+     "dropped": {
+      "held": 69,
+      "not of the theme": 27,
+      "a mark": 17,
+      "no label": 1088,
+      "no page in the language": 248,
+      "the English name": 5,
+      "too long": 2,
+      "a duplicate": 2,
+      "a digit": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pt-building-parts": {
+     "count": 331,
+     "floor": 100,
+     "dropped": {
+      "held": 49,
+      "not of the theme": 37,
+      "no page in the language": 121,
+      "a mark": 20,
+      "a duplicate": 2,
+      "no label": 1245,
+      "the English name": 8,
+      "too long": 7,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "ru-building-parts": {
+     "count": 402,
+     "floor": 100,
+     "dropped": {
+      "held": 74,
+      "not of the theme": 46,
+      "another script": 5,
+      "no page in the language": 215,
+      "a mark": 15,
+      "no label": 1058,
+      "a duplicate": 1,
+      "too long": 1,
+      "a digit": 2,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "es-building-parts": {
+     "count": 522,
+     "floor": 100,
+     "dropped": {
+      "held": 87,
+      "not of the theme": 51,
+      "a duplicate": 2,
+      "a mark": 11,
+      "no page in the language": 202,
+      "the English name": 12,
+      "no label": 918,
+      "too long": 14,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "tr-building-parts": {
+     "count": 214,
+     "floor": 100,
+     "dropped": {
+      "held": 42,
+      "not of the theme": 14,
+      "a duplicate": 4,
+      "no label": 1138,
+      "no page in the language": 390,
+      "a mark": 13,
+      "the English name": 6
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 824,
+     "of": 824,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 466,
+     "of": 824,
+     "sharedName": 0,
+     "sameAsEnglish": 40
+    },
+    "pt": {
+     "labels": 312,
+     "of": 824,
+     "sharedName": 0,
+     "sameAsEnglish": 23
+    },
+    "fr": {
+     "labels": 497,
+     "of": 824,
+     "sharedName": 1,
+     "sameAsEnglish": 83
+    },
+    "de": {
+     "labels": 498,
+     "of": 824,
+     "sharedName": 0,
+     "sameAsEnglish": 22
+    },
+    "it": {
+     "labels": 364,
+     "of": 824,
+     "sharedName": 0,
+     "sameAsEnglish": 52
+    },
+    "nl": {
+     "labels": 403,
+     "of": 824,
+     "sharedName": 0,
+     "sameAsEnglish": 66
+    },
+    "pl": {
+     "labels": 320,
+     "of": 824,
+     "sharedName": 0,
+     "sameAsEnglish": 23
+    },
+    "tr": {
+     "labels": 207,
+     "of": 824,
+     "sharedName": 0,
+     "sameAsEnglish": 19
+    },
+    "id": {
+     "labels": 176,
+     "of": 824,
+     "sharedName": 0,
+     "sameAsEnglish": 8
+    },
+    "ru": {
+     "labels": 364,
+     "of": 824,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 289,
+     "of": 824,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "dances": {
+   "retrieved": "2026-12-23",
+   "items": 3145,
+   "lists": {
+    "en-dances": {
+     "count": 1520,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 27,
+      "held": 59,
+      "a duplicate": 12,
+      "no page in the language": 1507,
+      "too long": 7,
+      "a mark": 7,
+      "the word filter": 2,
+      "another script": 4
+     },
+     "shipped": true
+    },
+    "ar-dances": {
+     "count": 187,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 4,
+      "no label": 2853,
+      "no page in the language": 73,
+      "held": 11,
+      "a mark": 14,
+      "too long": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "nl-dances": {
+     "count": 262,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 2,
+      "held": 10,
+      "no label": 2574,
+      "no page in the language": 265,
+      "the English name": 27,
+      "too long": 1,
+      "a duplicate": 2,
+      "a mark": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "fr-dances": {
+     "count": 596,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 11,
+      "no page in the language": 254,
+      "held": 15,
+      "the English name": 90,
+      "a mark": 21,
+      "a duplicate": 4,
+      "no label": 2149,
+      "too long": 2,
+      "a digit": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "de-dances": {
+     "count": 408,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 167,
+      "not of the theme": 5,
+      "held": 16,
+      "the English name": 73,
+      "no label": 2456,
+      "a mark": 16,
+      "too long": 1,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "id-dances": {
+     "count": 143,
+     "floor": 100,
+     "dropped": {
+      "the English name": 126,
+      "a mark": 5,
+      "not of the theme": 3,
+      "no label": 2750,
+      "no page in the language": 45,
+      "held": 8,
+      "too long": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "it-dances": {
+     "count": 315,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 4,
+      "held": 7,
+      "no label": 2649,
+      "the English name": 46,
+      "no page in the language": 115,
+      "a duplicate": 1,
+      "too long": 1,
+      "a mark": 6,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pl-dances": {
+     "count": 252,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 4,
+      "held": 8,
+      "no label": 2784,
+      "a mark": 12,
+      "the English name": 18,
+      "no page in the language": 65,
+      "a duplicate": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pt-dances": {
+     "count": 253,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 4,
+      "no page in the language": 70,
+      "held": 9,
+      "the English name": 50,
+      "no label": 2738,
+      "a mark": 20,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "ru-dances": {
+     "count": 466,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 4,
+      "held": 14,
+      "no label": 2454,
+      "a mark": 17,
+      "no page in the language": 179,
+      "another script": 2,
+      "too long": 1,
+      "a duplicate": 6,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "es-dances": {
+     "count": 460,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 7,
+      "held": 15,
+      "the English name": 98,
+      "no page in the language": 192,
+      "too long": 23,
+      "a duplicate": 8,
+      "no label": 2313,
+      "a mark": 24,
+      "left out by a reader": 5
+     },
+     "shipped": true
+    },
+    "tr-dances": {
+     "count": 174,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 4,
+      "no page in the language": 576,
+      "no label": 2329,
+      "held": 6,
+      "the English name": 33,
+      "a mark": 11,
+      "a duplicate": 2,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1520,
+     "of": 1520,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 362,
+     "of": 1520,
+     "sharedName": 0,
+     "sameAsEnglish": 123
+    },
+    "pt": {
+     "labels": 223,
+     "of": 1520,
+     "sharedName": 0,
+     "sameAsEnglish": 75
+    },
+    "fr": {
+     "labels": 465,
+     "of": 1520,
+     "sharedName": 0,
+     "sameAsEnglish": 194
+    },
+    "de": {
+     "labels": 327,
+     "of": 1520,
+     "sharedName": 1,
+     "sameAsEnglish": 68
+    },
+    "it": {
+     "labels": 284,
+     "of": 1520,
+     "sharedName": 0,
+     "sameAsEnglish": 117
+    },
+    "nl": {
+     "labels": 213,
+     "of": 1520,
+     "sharedName": 0,
+     "sameAsEnglish": 92
+    },
+    "pl": {
+     "labels": 216,
+     "of": 1520,
+     "sharedName": 0,
+     "sameAsEnglish": 53
+    },
+    "tr": {
+     "labels": 179,
+     "of": 1520,
+     "sharedName": 0,
+     "sameAsEnglish": 60
+    },
+    "id": {
+     "labels": 149,
+     "of": 1520,
+     "sharedName": 0,
+     "sameAsEnglish": 51
+    },
+    "ru": {
+     "labels": 350,
+     "of": 1520,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 182,
+     "of": 1520,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "music-genres": {
+   "retrieved": "2026-12-23",
+   "items": 3740,
+   "lists": {
+    "en-music-genres": {
+     "count": 2744,
+     "floor": 100,
+     "dropped": {
+      "held": 29,
+      "a mark": 11,
+      "too long": 16,
+      "the word filter": 4,
+      "not of the theme": 245,
+      "a hurtful word": 2,
+      "a digit": 4,
+      "a duplicate": 10,
+      "no page in the language": 672,
+      "a number": 2,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ar-music-genres": {
+     "count": 519,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 234,
+      "held": 7,
+      "no label": 2880,
+      "too long": 5,
+      "a duplicate": 6,
+      "not of the theme": 72,
+      "a mark": 9,
+      "another script": 1,
+      "left out by a reader": 7
+     },
+     "shipped": true
+    },
+    "nl-music-genres": {
+     "count": 746,
+     "floor": 100,
+     "dropped": {
+      "the English name": 173,
+      "no page in the language": 660,
+      "a mark": 9,
+      "too long": 4,
+      "not of the theme": 34,
+      "no label": 2100,
+      "a hurtful word": 1,
+      "an acronym alone": 1,
+      "held": 7,
+      "a digit": 2,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "fr-music-genres": {
+     "count": 1479,
+     "floor": 100,
+     "dropped": {
+      "the English name": 440,
+      "held": 15,
+      "too long": 8,
+      "a mark": 27,
+      "not of the theme": 166,
+      "no page in the language": 342,
+      "a digit": 3,
+      "no label": 1249,
+      "a hurtful word": 1,
+      "a number": 1,
+      "a duplicate": 1,
+      "an acronym alone": 1,
+      "left out by a reader": 7
+     },
+     "shipped": true
+    },
+    "de-music-genres": {
+     "count": 972,
+     "floor": 100,
+     "dropped": {
+      "the English name": 277,
+      "another script": 2,
+      "a mark": 20,
+      "no page in the language": 412,
+      "too long": 4,
+      "no label": 1979,
+      "not of the theme": 53,
+      "held": 10,
+      "a duplicate": 7,
+      "a hurtful word": 1,
+      "a digit": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "id-music-genres": {
+     "count": 281,
+     "floor": 100,
+     "dropped": {
+      "the English name": 183,
+      "a mark": 11,
+      "no label": 3097,
+      "no page in the language": 103,
+      "too long": 4,
+      "not of the theme": 22,
+      "held": 3,
+      "a hurtful word": 1,
+      "a number": 1,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "it-music-genres": {
+     "count": 932,
+     "floor": 100,
+     "dropped": {
+      "the English name": 399,
+      "no page in the language": 320,
+      "held": 9,
+      "a mark": 15,
+      "too long": 4,
+      "not of the theme": 57,
+      "a hurtful word": 2,
+      "no label": 1990,
+      "a duplicate": 3,
+      "a number": 4,
+      "a digit": 4,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pl-music-genres": {
+     "count": 619,
+     "floor": 100,
+     "dropped": {
+      "the English name": 233,
+      "no page in the language": 242,
+      "held": 5,
+      "too long": 2,
+      "a mark": 19,
+      "not of the theme": 21,
+      "no label": 2588,
+      "an acronym alone": 5,
+      "a digit": 2,
+      "a duplicate": 2,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "pt-music-genres": {
+     "count": 805,
+     "floor": 100,
+     "dropped": {
+      "the English name": 304,
+      "no page in the language": 181,
+      "no label": 2311,
+      "a mark": 14,
+      "too long": 8,
+      "not of the theme": 101,
+      "an acronym alone": 2,
+      "a hurtful word": 2,
+      "held": 7,
+      "a duplicate": 3,
+      "a digit": 1,
+      "a number": 1
+     },
+     "shipped": true
+    },
+    "ru-music-genres": {
+     "count": 1270,
+     "floor": 100,
+     "dropped": {
+      "another script": 48,
+      "an acronym alone": 1,
+      "held": 15,
+      "a mark": 6,
+      "not of the theme": 105,
+      "no page in the language": 444,
+      "no label": 1840,
+      "too long": 5,
+      "a digit": 1,
+      "a duplicate": 3,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "es-music-genres": {
+     "count": 1148,
+     "floor": 100,
+     "dropped": {
+      "the English name": 378,
+      "held": 14,
+      "a mark": 22,
+      "too long": 13,
+      "not of the theme": 104,
+      "a hurtful word": 2,
+      "no page in the language": 470,
+      "no label": 1575,
+      "a duplicate": 8,
+      "a number": 2,
+      "a digit": 3,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "tr-music-genres": {
+     "count": 395,
+     "floor": 100,
+     "dropped": {
+      "the English name": 135,
+      "no page in the language": 2435,
+      "held": 9,
+      "a mark": 8,
+      "no label": 715,
+      "too long": 2,
+      "not of the theme": 32,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 2744,
+     "of": 2744,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 1019,
+     "of": 2744,
+     "sharedName": 1,
+     "sameAsEnglish": 242
+    },
+    "pt": {
+     "labels": 753,
+     "of": 2744,
+     "sharedName": 0,
+     "sameAsEnglish": 177
+    },
+    "fr": {
+     "labels": 1309,
+     "of": 2744,
+     "sharedName": 1,
+     "sameAsEnglish": 349
+    },
+    "de": {
+     "labels": 875,
+     "of": 2744,
+     "sharedName": 0,
+     "sameAsEnglish": 72
+    },
+    "it": {
+     "labels": 858,
+     "of": 2744,
+     "sharedName": 1,
+     "sameAsEnglish": 276
+    },
+    "nl": {
+     "labels": 684,
+     "of": 2744,
+     "sharedName": 1,
+     "sameAsEnglish": 200
+    },
+    "pl": {
+     "labels": 586,
+     "of": 2744,
+     "sharedName": 1,
+     "sameAsEnglish": 106
+    },
+    "tr": {
+     "labels": 391,
+     "of": 2744,
+     "sharedName": 1,
+     "sameAsEnglish": 108
+    },
+    "id": {
+     "labels": 296,
+     "of": 2744,
+     "sharedName": 0,
+     "sameAsEnglish": 35
+    },
+    "ru": {
+     "labels": 1138,
+     "of": 2744,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 508,
+     "of": 2744,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "music-terms": {
+   "retrieved": "2026-12-23",
+   "items": 531,
+   "lists": {
+    "en-music-terms": {
+     "count": 324,
+     "floor": 100,
+     "dropped": {
+      "held": 10,
+      "no page in the language": 191,
+      "a duplicate": 1,
+      "a mark": 3,
+      "not of the theme": 1,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "ar-music-terms": {
+     "count": 83,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 78,
+      "no label": 369,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "nl-music-terms": {
+     "count": 143,
+     "floor": 100,
+     "dropped": {
+      "the English name": 11,
+      "no page in the language": 110,
+      "held": 2,
+      "no label": 265
+     },
+     "shipped": true
+    },
+    "fr-music-terms": {
+     "count": 223,
+     "floor": 100,
+     "dropped": {
+      "the English name": 15,
+      "no page in the language": 90,
+      "held": 3,
+      "no label": 193,
+      "a digit": 1,
+      "a mark": 4,
+      "a duplicate": 1,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "de-music-terms": {
+     "count": 208,
+     "floor": 100,
+     "dropped": {
+      "the English name": 15,
+      "no page in the language": 89,
+      "no label": 211,
+      "held": 2,
+      "a duplicate": 2,
+      "a mark": 4
+     },
+     "shipped": true
+    },
+    "id-music-terms": {
+     "count": 40,
+     "floor": 100,
+     "dropped": {
+      "no label": 437,
+      "a mark": 2,
+      "no page in the language": 45,
+      "the English name": 6,
+      "held": 1
+     },
+     "shipped": false
+    },
+    "it-music-terms": {
+     "count": 203,
+     "floor": 100,
+     "dropped": {
+      "the English name": 15,
+      "no page in the language": 91,
+      "too long": 1,
+      "a duplicate": 3,
+      "held": 2,
+      "no label": 215,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "pl-music-terms": {
+     "count": 154,
+     "floor": 100,
+     "dropped": {
+      "the English name": 7,
+      "no page in the language": 58,
+      "too long": 1,
+      "a mark": 20,
+      "no label": 286,
+      "a duplicate": 3,
+      "held": 2
+     },
+     "shipped": true
+    },
+    "pt-music-terms": {
+     "count": 134,
+     "floor": 100,
+     "dropped": {
+      "the English name": 9,
+      "no page in the language": 55,
+      "no label": 327,
+      "held": 2,
+      "a mark": 4
+     },
+     "shipped": true
+    },
+    "ru-music-terms": {
+     "count": 194,
+     "floor": 100,
+     "dropped": {
+      "another script": 5,
+      "a mark": 4,
+      "a duplicate": 4,
+      "held": 2,
+      "no page in the language": 81,
+      "no label": 237,
+      "a digit": 1,
+      "not of the theme": 1,
+      "too long": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "es-music-terms": {
+     "count": 220,
+     "floor": 100,
+     "dropped": {
+      "a mark": 10,
+      "the English name": 15,
+      "too long": 2,
+      "a duplicate": 3,
+      "no page in the language": 86,
+      "held": 3,
+      "no label": 192
+     },
+     "shipped": true
+    },
+    "tr-music-terms": {
+     "count": 61,
+     "floor": 100,
+     "dropped": {
+      "the English name": 5,
+      "no page in the language": 224,
+      "no label": 239,
+      "too long": 1,
+      "a mark": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 324,
+     "of": 324,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 199,
+     "of": 324,
+     "sharedName": 0,
+     "sameAsEnglish": 54
+    },
+    "pt": {
+     "labels": 132,
+     "of": 324,
+     "sharedName": 0,
+     "sameAsEnglish": 29
+    },
+    "fr": {
+     "labels": 203,
+     "of": 324,
+     "sharedName": 0,
+     "sameAsEnglish": 89
+    },
+    "de": {
+     "labels": 190,
+     "of": 324,
+     "sharedName": 0,
+     "sameAsEnglish": 15
+    },
+    "it": {
+     "labels": 196,
+     "of": 324,
+     "sharedName": 0,
+     "sameAsEnglish": 74
+    },
+    "nl": {
+     "labels": 137,
+     "of": 324,
+     "sharedName": 0,
+     "sameAsEnglish": 65
+    },
+    "pl": {
+     "labels": 141,
+     "of": 324,
+     "sharedName": 0,
+     "sameAsEnglish": 21
+    },
+    "tr": {
+     "labels": 59,
+     "of": 324,
+     "sharedName": 0,
+     "sameAsEnglish": 17
+    },
+    "id": {
+     "labels": 39,
+     "of": 324,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "ru": {
+     "labels": 178,
+     "of": 324,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 71,
+     "of": 324,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "literary-genres": {
+   "retrieved": "2026-12-23",
+   "items": 2719,
+   "lists": {
+    "en-literary-genres": {
+     "count": 904,
+     "floor": 100,
+     "dropped": {
+      "held": 106,
+      "not of the theme": 56,
+      "too long": 26,
+      "no page in the language": 1610,
+      "a duplicate": 4,
+      "a mark": 7,
+      "another script": 2,
+      "a number": 1,
+      "a digit": 3
+     },
+     "shipped": true
+    },
+    "ar-literary-genres": {
+     "count": 330,
+     "floor": 100,
+     "dropped": {
+      "held": 16,
+      "not of the theme": 11,
+      "no page in the language": 144,
+      "a mark": 7,
+      "too long": 6,
+      "no label": 2200,
+      "a digit": 1,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "nl-literary-genres": {
+     "count": 265,
+     "floor": 100,
+     "dropped": {
+      "held": 10,
+      "not of the theme": 8,
+      "no page in the language": 358,
+      "the English name": 16,
+      "too long": 3,
+      "no label": 2056,
+      "a duplicate": 2,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "fr-literary-genres": {
+     "count": 486,
+     "floor": 100,
+     "dropped": {
+      "held": 35,
+      "no page in the language": 392,
+      "not of the theme": 36,
+      "too long": 22,
+      "the English name": 46,
+      "a mark": 8,
+      "no label": 1683,
+      "a duplicate": 5,
+      "another script": 1,
+      "a number": 1,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "de-literary-genres": {
+     "count": 479,
+     "floor": 100,
+     "dropped": {
+      "held": 28,
+      "no page in the language": 295,
+      "not of the theme": 12,
+      "no label": 1840,
+      "the English name": 42,
+      "another script": 3,
+      "a digit": 4,
+      "a duplicate": 3,
+      "a mark": 7,
+      "too long": 5,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "id-literary-genres": {
+     "count": 185,
+     "floor": 100,
+     "dropped": {
+      "held": 11,
+      "not of the theme": 5,
+      "no label": 2389,
+      "a digit": 1,
+      "the English name": 13,
+      "no page in the language": 85,
+      "too long": 4,
+      "another script": 1,
+      "a mark": 5,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "it-literary-genres": {
+     "count": 361,
+     "floor": 100,
+     "dropped": {
+      "held": 21,
+      "no page in the language": 265,
+      "not of the theme": 10,
+      "the English name": 38,
+      "too long": 8,
+      "a mark": 4,
+      "no label": 2003,
+      "a duplicate": 4,
+      "a number": 3,
+      "a digit": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pl-literary-genres": {
+     "count": 308,
+     "floor": 100,
+     "dropped": {
+      "held": 19,
+      "no page in the language": 166,
+      "not of the theme": 9,
+      "no label": 2192,
+      "a digit": 2,
+      "the English name": 16,
+      "a mark": 4,
+      "too long": 1,
+      "a duplicate": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pt-literary-genres": {
+     "count": 259,
+     "floor": 100,
+     "dropped": {
+      "held": 21,
+      "not of the theme": 9,
+      "no page in the language": 147,
+      "no label": 2233,
+      "too long": 12,
+      "the English name": 28,
+      "a duplicate": 2,
+      "a mark": 7,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "ru-literary-genres": {
+     "count": 398,
+     "floor": 100,
+     "dropped": {
+      "held": 36,
+      "no page in the language": 349,
+      "not of the theme": 17,
+      "another script": 10,
+      "no label": 1892,
+      "a digit": 1,
+      "a duplicate": 3,
+      "too long": 5,
+      "a mark": 6,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "es-literary-genres": {
+     "count": 450,
+     "floor": 100,
+     "dropped": {
+      "held": 27,
+      "not of the theme": 17,
+      "no page in the language": 309,
+      "a mark": 4,
+      "too long": 18,
+      "no label": 1857,
+      "the English name": 32,
+      "a duplicate": 2,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "tr-literary-genres": {
+     "count": 188,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "not of the theme": 4,
+      "no page in the language": 726,
+      "a digit": 2,
+      "the English name": 9,
+      "no label": 1771,
+      "a mark": 2,
+      "a duplicate": 2
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 904,
+     "of": 904,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 390,
+     "of": 904,
+     "sharedName": 0,
+     "sameAsEnglish": 39
+    },
+    "pt": {
+     "labels": 239,
+     "of": 904,
+     "sharedName": 0,
+     "sameAsEnglish": 27
+    },
+    "fr": {
+     "labels": 404,
+     "of": 904,
+     "sharedName": 0,
+     "sameAsEnglish": 91
+    },
+    "de": {
+     "labels": 352,
+     "of": 904,
+     "sharedName": 0,
+     "sameAsEnglish": 18
+    },
+    "it": {
+     "labels": 311,
+     "of": 904,
+     "sharedName": 0,
+     "sameAsEnglish": 59
+    },
+    "nl": {
+     "labels": 227,
+     "of": 904,
+     "sharedName": 0,
+     "sameAsEnglish": 48
+    },
+    "pl": {
+     "labels": 263,
+     "of": 904,
+     "sharedName": 0,
+     "sameAsEnglish": 42
+    },
+    "tr": {
+     "labels": 170,
+     "of": 904,
+     "sharedName": 0,
+     "sameAsEnglish": 19
+    },
+    "id": {
+     "labels": 199,
+     "of": 904,
+     "sharedName": 0,
+     "sameAsEnglish": 18
+    },
+    "ru": {
+     "labels": 350,
+     "of": 904,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 307,
+     "of": 904,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "figures-of-speech": {
+   "retrieved": "2026-12-23",
+   "items": 373,
+   "lists": {
+    "en-figures-of-speech": {
+     "count": 174,
+     "floor": 100,
+     "dropped": {
+      "held": 50,
+      "a mark": 9,
+      "not of the theme": 2,
+      "no page in the language": 133,
+      "too long": 3,
+      "the word filter": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "ar-figures-of-speech": {
+     "count": 88,
+     "floor": 100,
+     "dropped": {
+      "held": 22,
+      "no label": 248,
+      "a mark": 7,
+      "not of the theme": 1,
+      "no page in the language": 5,
+      "too long": 2
+     },
+     "shipped": false
+    },
+    "nl-figures-of-speech": {
+     "count": 136,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "a mark": 3,
+      "no page in the language": 34,
+      "no label": 175,
+      "not of the theme": 1,
+      "the English name": 8,
+      "a hurtful word": 1
+     },
+     "shipped": true
+    },
+    "fr-figures-of-speech": {
+     "count": 129,
+     "floor": 100,
+     "dropped": {
+      "held": 24,
+      "a mark": 5,
+      "no page in the language": 53,
+      "not of the theme": 2,
+      "the English name": 6,
+      "too long": 2,
+      "no label": 151,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "de-figures-of-speech": {
+     "count": 125,
+     "floor": 100,
+     "dropped": {
+      "held": 21,
+      "a mark": 8,
+      "no page in the language": 54,
+      "not of the theme": 1,
+      "the English name": 11,
+      "no label": 150,
+      "too long": 1,
+      "another script": 1,
+      "a hurtful word": 1
+     },
+     "shipped": true
+    },
+    "id-figures-of-speech": {
+     "count": 46,
+     "floor": 100,
+     "dropped": {
+      "held": 13,
+      "a mark": 2,
+      "no label": 304,
+      "not of the theme": 1,
+      "the English name": 2,
+      "no page in the language": 3,
+      "too long": 1,
+      "a hurtful word": 1
+     },
+     "shipped": false
+    },
+    "it-figures-of-speech": {
+     "count": 122,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "a mark": 3,
+      "no page in the language": 26,
+      "not of the theme": 1,
+      "the English name": 4,
+      "no label": 197,
+      "too long": 3
+     },
+     "shipped": true
+    },
+    "pl-figures-of-speech": {
+     "count": 95,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "a mark": 4,
+      "no page in the language": 23,
+      "not of the theme": 1,
+      "no label": 232,
+      "the English name": 3
+     },
+     "shipped": false
+    },
+    "pt-figures-of-speech": {
+     "count": 79,
+     "floor": 100,
+     "dropped": {
+      "held": 19,
+      "a mark": 2,
+      "not of the theme": 1,
+      "no label": 256,
+      "no page in the language": 12,
+      "too long": 1,
+      "the English name": 2,
+      "a hurtful word": 1
+     },
+     "shipped": false
+    },
+    "ru-figures-of-speech": {
+     "count": 110,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "a mark": 4,
+      "no page in the language": 46,
+      "not of the theme": 1,
+      "no label": 193,
+      "another script": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "es-figures-of-speech": {
+     "count": 116,
+     "floor": 100,
+     "dropped": {
+      "held": 27,
+      "a mark": 5,
+      "not of the theme": 1,
+      "too long": 3,
+      "no page in the language": 37,
+      "the English name": 6,
+      "no label": 177,
+      "a hurtful word": 1
+     },
+     "shipped": true
+    },
+    "tr-figures-of-speech": {
+     "count": 39,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 31,
+      "held": 9,
+      "a mark": 1,
+      "no label": 292,
+      "not of the theme": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 174,
+     "of": 174,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 100,
+     "of": 174,
+     "sharedName": 0,
+     "sameAsEnglish": 10
+    },
+    "pt": {
+     "labels": 75,
+     "of": 174,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "fr": {
+     "labels": 106,
+     "of": 174,
+     "sharedName": 0,
+     "sameAsEnglish": 28
+    },
+    "de": {
+     "labels": 107,
+     "of": 174,
+     "sharedName": 0,
+     "sameAsEnglish": 7
+    },
+    "it": {
+     "labels": 100,
+     "of": 174,
+     "sharedName": 0,
+     "sameAsEnglish": 12
+    },
+    "nl": {
+     "labels": 113,
+     "of": 174,
+     "sharedName": 0,
+     "sameAsEnglish": 31
+    },
+    "pl": {
+     "labels": 83,
+     "of": 174,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "tr": {
+     "labels": 35,
+     "of": 174,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 44,
+     "of": 174,
+     "sharedName": 1,
+     "sameAsEnglish": 3
+    },
+    "ru": {
+     "labels": 99,
+     "of": 174,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 80,
+     "of": 174,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "clothing": {
+   "retrieved": "2026-12-23",
+   "items": 3496,
+   "lists": {
+    "en-clothing": {
+     "count": 1881,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 93,
+      "held": 197,
+      "a mark": 4,
+      "a digit": 18,
+      "no page in the language": 1214,
+      "a duplicate": 16,
+      "too long": 69,
+      "another script": 2,
+      "the word filter": 1,
+      "a number": 1
+     },
+     "shipped": true
+    },
+    "ar-clothing": {
+     "count": 647,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 28,
+      "held": 58,
+      "a duplicate": 5,
+      "no label": 2497,
+      "no page in the language": 236,
+      "a mark": 13,
+      "a digit": 1,
+      "another script": 1,
+      "too long": 7,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "nl-clothing": {
+     "count": 601,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 26,
+      "held": 56,
+      "no page in the language": 578,
+      "the English name": 20,
+      "no label": 2202,
+      "a duplicate": 5,
+      "too long": 3,
+      "a digit": 2,
+      "a mark": 3
+     },
+     "shipped": true
+    },
+    "fr-clothing": {
+     "count": 877,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 38,
+      "held": 86,
+      "no page in the language": 559,
+      "the English name": 50,
+      "too long": 17,
+      "a digit": 13,
+      "no label": 1811,
+      "a duplicate": 18,
+      "a mark": 14,
+      "an acronym alone": 1,
+      "another script": 1,
+      "left out by a reader": 11
+     },
+     "shipped": true
+    },
+    "de-clothing": {
+     "count": 1045,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 32,
+      "held": 96,
+      "no page in the language": 449,
+      "the English name": 44,
+      "a mark": 23,
+      "a duplicate": 16,
+      "no label": 1776,
+      "a digit": 4,
+      "a hurtful word": 1,
+      "another script": 2,
+      "too long": 6,
+      "a number": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "id-clothing": {
+     "count": 380,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 17,
+      "held": 28,
+      "a mark": 8,
+      "the English name": 19,
+      "no label": 2958,
+      "no page in the language": 61,
+      "a duplicate": 3,
+      "a digit": 2,
+      "too long": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "it-clothing": {
+     "count": 702,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 259,
+      "not of the theme": 26,
+      "held": 54,
+      "the English name": 38,
+      "no label": 2382,
+      "a mark": 14,
+      "too long": 8,
+      "a duplicate": 8,
+      "a hurtful word": 1,
+      "another script": 2,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "pl-clothing": {
+     "count": 524,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 20,
+      "no page in the language": 198,
+      "held": 46,
+      "the English name": 16,
+      "no label": 2667,
+      "a mark": 10,
+      "a duplicate": 6,
+      "a digit": 5,
+      "too long": 2,
+      "a number": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pt-clothing": {
+     "count": 479,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 44,
+      "held": 48,
+      "a duplicate": 8,
+      "a mark": 27,
+      "no page in the language": 165,
+      "the English name": 13,
+      "no label": 2695,
+      "too long": 8,
+      "a digit": 5,
+      "an acronym alone": 2,
+      "the word filter": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "ru-clothing": {
+     "count": 807,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 41,
+      "held": 63,
+      "no page in the language": 353,
+      "a mark": 34,
+      "another script": 12,
+      "no label": 2163,
+      "a duplicate": 9,
+      "too long": 6,
+      "a digit": 5,
+      "an acronym alone": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "es-clothing": {
+     "count": 809,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 40,
+      "held": 71,
+      "the English name": 34,
+      "too long": 24,
+      "no label": 2095,
+      "a duplicate": 11,
+      "no page in the language": 380,
+      "a mark": 16,
+      "an acronym alone": 1,
+      "a digit": 8,
+      "another script": 1,
+      "the word filter": 1,
+      "left out by a reader": 5
+     },
+     "shipped": true
+    },
+    "tr-clothing": {
+     "count": 424,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 18,
+      "held": 29,
+      "a mark": 8,
+      "no label": 2848,
+      "a duplicate": 5,
+      "the English name": 11,
+      "no page in the language": 133,
+      "a digit": 1,
+      "too long": 1,
+      "left out by a reader": 13
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1881,
+     "of": 1881,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 736,
+     "of": 1881,
+     "sharedName": 0,
+     "sameAsEnglish": 84
+    },
+    "pt": {
+     "labels": 457,
+     "of": 1881,
+     "sharedName": 0,
+     "sameAsEnglish": 59
+    },
+    "fr": {
+     "labels": 788,
+     "of": 1881,
+     "sharedName": 0,
+     "sameAsEnglish": 147
+    },
+    "de": {
+     "labels": 815,
+     "of": 1881,
+     "sharedName": 0,
+     "sameAsEnglish": 28
+    },
+    "it": {
+     "labels": 650,
+     "of": 1881,
+     "sharedName": 0,
+     "sameAsEnglish": 91
+    },
+    "nl": {
+     "labels": 518,
+     "of": 1881,
+     "sharedName": 0,
+     "sameAsEnglish": 101
+    },
+    "pl": {
+     "labels": 469,
+     "of": 1881,
+     "sharedName": 0,
+     "sameAsEnglish": 33
+    },
+    "tr": {
+     "labels": 431,
+     "of": 1881,
+     "sharedName": 1,
+     "sameAsEnglish": 17
+    },
+    "id": {
+     "labels": 394,
+     "of": 1881,
+     "sharedName": 0,
+     "sameAsEnglish": 29
+    },
+    "ru": {
+     "labels": 695,
+     "of": 1881,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 629,
+     "of": 1881,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "textiles": {
+   "retrieved": "2026-12-23",
+   "items": 779,
+   "lists": {
+    "en-textiles": {
+     "count": 419,
+     "floor": 100,
+     "dropped": {
+      "held": 51,
+      "not of the theme": 2,
+      "no page in the language": 302,
+      "a duplicate": 3,
+      "a mark": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "ar-textiles": {
+     "count": 113,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "a duplicate": 2,
+      "no label": 607,
+      "no page in the language": 37,
+      "a mark": 10,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "nl-textiles": {
+     "count": 169,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "no page in the language": 153,
+      "not of the theme": 1,
+      "the English name": 3,
+      "no label": 435,
+      "too long": 1,
+      "a mark": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "fr-textiles": {
+     "count": 184,
+     "floor": 100,
+     "dropped": {
+      "held": 18,
+      "no page in the language": 192,
+      "not of the theme": 3,
+      "no label": 370,
+      "the English name": 7,
+      "a duplicate": 1,
+      "a mark": 2,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "de-textiles": {
+     "count": 227,
+     "floor": 100,
+     "dropped": {
+      "held": 24,
+      "a duplicate": 3,
+      "no page in the language": 172,
+      "not of the theme": 1,
+      "no label": 340,
+      "a mark": 5,
+      "the English name": 6,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "id-textiles": {
+     "count": 71,
+     "floor": 100,
+     "dropped": {
+      "held": 5,
+      "no label": 660,
+      "no page in the language": 21,
+      "a mark": 4,
+      "a duplicate": 2,
+      "the English name": 8
+     },
+     "shipped": false
+    },
+    "it-textiles": {
+     "count": 141,
+     "floor": 100,
+     "dropped": {
+      "held": 7,
+      "no page in the language": 109,
+      "no label": 515,
+      "not of the theme": 1,
+      "the English name": 3,
+      "a duplicate": 1,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "pl-textiles": {
+     "count": 133,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 52,
+      "held": 11,
+      "a mark": 4,
+      "not of the theme": 1,
+      "no label": 578
+     },
+     "shipped": true
+    },
+    "pt-textiles": {
+     "count": 89,
+     "floor": 100,
+     "dropped": {
+      "held": 7,
+      "no page in the language": 103,
+      "no label": 574,
+      "not of the theme": 1,
+      "a duplicate": 1,
+      "a mark": 2,
+      "the English name": 2
+     },
+     "shipped": false
+    },
+    "ru-textiles": {
+     "count": 174,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "no page in the language": 67,
+      "not of the theme": 1,
+      "a mark": 7,
+      "another script": 3,
+      "no label": 510,
+      "a duplicate": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "es-textiles": {
+     "count": 152,
+     "floor": 100,
+     "dropped": {
+      "held": 14,
+      "a duplicate": 3,
+      "no page in the language": 146,
+      "not of the theme": 1,
+      "no label": 457,
+      "a mark": 3,
+      "the English name": 2,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "tr-textiles": {
+     "count": 71,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 47,
+      "held": 6,
+      "a mark": 3,
+      "no label": 649,
+      "not of the theme": 1,
+      "the English name": 2
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 419,
+     "of": 419,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 142,
+     "of": 419,
+     "sharedName": 0,
+     "sameAsEnglish": 12
+    },
+    "pt": {
+     "labels": 87,
+     "of": 419,
+     "sharedName": 0,
+     "sameAsEnglish": 8
+    },
+    "fr": {
+     "labels": 162,
+     "of": 419,
+     "sharedName": 0,
+     "sameAsEnglish": 33
+    },
+    "de": {
+     "labels": 177,
+     "of": 419,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "it": {
+     "labels": 125,
+     "of": 419,
+     "sharedName": 0,
+     "sameAsEnglish": 19
+    },
+    "nl": {
+     "labels": 136,
+     "of": 419,
+     "sharedName": 0,
+     "sameAsEnglish": 20
+    },
+    "pl": {
+     "labels": 112,
+     "of": 419,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "tr": {
+     "labels": 67,
+     "of": 419,
+     "sharedName": 1,
+     "sameAsEnglish": 6
+    },
+    "id": {
+     "labels": 72,
+     "of": 419,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "ru": {
+     "labels": 148,
+     "of": 419,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 114,
+     "of": 419,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "furniture": {
+   "retrieved": "2026-12-23",
+   "items": 1109,
+   "lists": {
+    "en-furniture": {
+     "count": 474,
+     "floor": 100,
+     "dropped": {
+      "held": 139,
+      "a digit": 13,
+      "no page in the language": 475,
+      "not of the theme": 3,
+      "a mark": 4,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "ar-furniture": {
+     "count": 147,
+     "floor": 100,
+     "dropped": {
+      "held": 31,
+      "no label": 866,
+      "no page in the language": 54,
+      "a mark": 5,
+      "a duplicate": 1,
+      "too long": 1,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "nl-furniture": {
+     "count": 191,
+     "floor": 100,
+     "dropped": {
+      "held": 51,
+      "no page in the language": 197,
+      "the English name": 11,
+      "no label": 643,
+      "a digit": 7,
+      "a mark": 2,
+      "a duplicate": 1,
+      "too long": 1,
+      "not of the theme": 4,
+      "a number": 1
+     },
+     "shipped": true
+    },
+    "fr-furniture": {
+     "count": 248,
+     "floor": 100,
+     "dropped": {
+      "held": 63,
+      "no page in the language": 205,
+      "the English name": 21,
+      "a digit": 3,
+      "a mark": 11,
+      "no label": 552,
+      "the word filter": 1,
+      "too long": 2,
+      "not of the theme": 1,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "de-furniture": {
+     "count": 262,
+     "floor": 100,
+     "dropped": {
+      "held": 74,
+      "no label": 513,
+      "no page in the language": 235,
+      "a mark": 8,
+      "the English name": 13,
+      "not of the theme": 2,
+      "a digit": 1,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "id-furniture": {
+     "count": 77,
+     "floor": 100,
+     "dropped": {
+      "held": 20,
+      "no label": 966,
+      "a mark": 4,
+      "no page in the language": 38,
+      "the English name": 2,
+      "not of the theme": 2
+     },
+     "shipped": false
+    },
+    "it-furniture": {
+     "count": 135,
+     "floor": 100,
+     "dropped": {
+      "held": 39,
+      "no page in the language": 122,
+      "no label": 795,
+      "too long": 2,
+      "the English name": 9,
+      "a duplicate": 1,
+      "a mark": 3,
+      "a digit": 2,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "pl-furniture": {
+     "count": 158,
+     "floor": 100,
+     "dropped": {
+      "held": 30,
+      "no page in the language": 66,
+      "no label": 842,
+      "the English name": 3,
+      "a mark": 7,
+      "a digit": 1,
+      "an acronym alone": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pt-furniture": {
+     "count": 103,
+     "floor": 100,
+     "dropped": {
+      "held": 36,
+      "no page in the language": 86,
+      "no label": 871,
+      "the English name": 3,
+      "a digit": 2,
+      "a duplicate": 1,
+      "a mark": 3,
+      "not of the theme": 1,
+      "an acronym alone": 1,
+      "too long": 2
+     },
+     "shipped": true
+    },
+    "ru-furniture": {
+     "count": 168,
+     "floor": 100,
+     "dropped": {
+      "held": 38,
+      "no page in the language": 140,
+      "a mark": 11,
+      "a duplicate": 3,
+      "no label": 742,
+      "another script": 2,
+      "too long": 1,
+      "a digit": 3,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "es-furniture": {
+     "count": 213,
+     "floor": 100,
+     "dropped": {
+      "held": 58,
+      "no page in the language": 134,
+      "a duplicate": 3,
+      "the English name": 4,
+      "a digit": 3,
+      "no label": 683,
+      "a mark": 8,
+      "too long": 3
+     },
+     "shipped": true
+    },
+    "tr-furniture": {
+     "count": 78,
+     "floor": 100,
+     "dropped": {
+      "held": 20,
+      "no page in the language": 92,
+      "no label": 914,
+      "a mark": 2,
+      "the English name": 1,
+      "a digit": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 474,
+     "of": 474,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 183,
+     "of": 474,
+     "sharedName": 0,
+     "sameAsEnglish": 11
+    },
+    "pt": {
+     "labels": 99,
+     "of": 474,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "fr": {
+     "labels": 209,
+     "of": 474,
+     "sharedName": 0,
+     "sameAsEnglish": 20
+    },
+    "de": {
+     "labels": 202,
+     "of": 474,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "it": {
+     "labels": 123,
+     "of": 474,
+     "sharedName": 0,
+     "sameAsEnglish": 12
+    },
+    "nl": {
+     "labels": 144,
+     "of": 474,
+     "sharedName": 0,
+     "sameAsEnglish": 14
+    },
+    "pl": {
+     "labels": 132,
+     "of": 474,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "tr": {
+     "labels": 75,
+     "of": 474,
+     "sharedName": 0,
+     "sameAsEnglish": 8
+    },
+    "id": {
+     "labels": 77,
+     "of": 474,
+     "sharedName": 1,
+     "sameAsEnglish": 2
+    },
+    "ru": {
+     "labels": 154,
+     "of": 474,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 148,
+     "of": 474,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "crafts": {
+   "retrieved": "2026-12-23",
+   "items": 438,
+   "lists": {
+    "en-crafts": {
+     "count": 154,
+     "floor": 100,
+     "dropped": {
+      "held": 45,
+      "not of the theme": 3,
+      "no page in the language": 231,
+      "a mark": 4,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "ar-crafts": {
+     "count": 68,
+     "floor": 100,
+     "dropped": {
+      "held": 21,
+      "no page in the language": 32,
+      "no label": 316,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "nl-crafts": {
+     "count": 49,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "no page in the language": 86,
+      "no label": 286,
+      "not of the theme": 2
+     },
+     "shipped": false
+    },
+    "fr-crafts": {
+     "count": 97,
+     "floor": 100,
+     "dropped": {
+      "held": 24,
+      "no page in the language": 76,
+      "too long": 7,
+      "no label": 222,
+      "the English name": 6,
+      "not of the theme": 5,
+      "an acronym alone": 1
+     },
+     "shipped": false
+    },
+    "de-crafts": {
+     "count": 94,
+     "floor": 100,
+     "dropped": {
+      "held": 27,
+      "no page in the language": 92,
+      "no label": 212,
+      "not of the theme": 6,
+      "the English name": 4,
+      "a mark": 2,
+      "an acronym alone": 1
+     },
+     "shipped": false
+    },
+    "id-crafts": {
+     "count": 36,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "no label": 373,
+      "no page in the language": 15,
+      "the English name": 3,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "it-crafts": {
+     "count": 47,
+     "floor": 100,
+     "dropped": {
+      "held": 16,
+      "no page in the language": 60,
+      "the English name": 2,
+      "no label": 310,
+      "not of the theme": 1,
+      "an acronym alone": 1,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "pl-crafts": {
+     "count": 68,
+     "floor": 100,
+     "dropped": {
+      "held": 11,
+      "no page in the language": 35,
+      "no label": 318,
+      "the English name": 1,
+      "not of the theme": 2,
+      "too long": 2,
+      "an acronym alone": 1
+     },
+     "shipped": false
+    },
+    "pt-crafts": {
+     "count": 47,
+     "floor": 100,
+     "dropped": {
+      "held": 13,
+      "no page in the language": 45,
+      "an acronym alone": 2,
+      "no label": 321,
+      "a mark": 3,
+      "the English name": 2,
+      "too long": 4,
+      "not of the theme": 1
+     },
+     "shipped": false
+    },
+    "ru-crafts": {
+     "count": 60,
+     "floor": 100,
+     "dropped": {
+      "held": 19,
+      "an acronym alone": 1,
+      "no page in the language": 65,
+      "no label": 292,
+      "not of the theme": 1
+     },
+     "shipped": false
+    },
+    "es-crafts": {
+     "count": 79,
+     "floor": 100,
+     "dropped": {
+      "held": 22,
+      "no page in the language": 86,
+      "a mark": 1,
+      "the English name": 5,
+      "not of the theme": 2,
+      "no label": 242,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "tr-crafts": {
+     "count": 44,
+     "floor": 100,
+     "dropped": {
+      "held": 11,
+      "too long": 1,
+      "no label": 335,
+      "no page in the language": 41,
+      "the English name": 3,
+      "not of the theme": 2,
+      "a mark": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 154,
+     "of": 154,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 62,
+     "of": 154,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "pt": {
+     "labels": 41,
+     "of": 154,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "fr": {
+     "labels": 77,
+     "of": 154,
+     "sharedName": 0,
+     "sameAsEnglish": 10
+    },
+    "de": {
+     "labels": 60,
+     "of": 154,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "it": {
+     "labels": 44,
+     "of": 154,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "nl": {
+     "labels": 42,
+     "of": 154,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "pl": {
+     "labels": 49,
+     "of": 154,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "tr": {
+     "labels": 41,
+     "of": 154,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "id": {
+     "labels": 36,
+     "of": 154,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "ru": {
+     "labels": 50,
+     "of": 154,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 63,
+     "of": 154,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "ship-types": {
+   "retrieved": "2026-12-23",
+   "items": 708,
+   "lists": {
+    "en-ship-types": {
+     "count": 374,
+     "floor": 100,
+     "dropped": {
+      "a mark": 8,
+      "not of the theme": 2,
+      "held": 4,
+      "too long": 5,
+      "no page in the language": 310,
+      "a duplicate": 1,
+      "a digit": 1,
+      "an acronym alone": 1,
+      "the word filter": 1,
+      "a number": 1
+     },
+     "shipped": true
+    },
+    "ar-ship-types": {
+     "count": 90,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 31,
+      "no label": 577,
+      "a mark": 7,
+      "not of the theme": 1,
+      "held": 1,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "nl-ship-types": {
+     "count": 174,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 94,
+      "no label": 419,
+      "the English name": 11,
+      "not of the theme": 2,
+      "a mark": 1,
+      "an acronym alone": 2,
+      "held": 3,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "fr-ship-types": {
+     "count": 261,
+     "floor": 100,
+     "dropped": {
+      "too long": 8,
+      "the English name": 21,
+      "no page in the language": 72,
+      "not of the theme": 2,
+      "held": 2,
+      "a mark": 5,
+      "an acronym alone": 4,
+      "no label": 328,
+      "a digit": 3,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "de-ship-types": {
+     "count": 310,
+     "floor": 100,
+     "dropped": {
+      "the English name": 17,
+      "not of the theme": 1,
+      "no page in the language": 63,
+      "held": 4,
+      "no label": 299,
+      "an acronym alone": 1,
+      "too long": 1,
+      "a mark": 6,
+      "a digit": 6
+     },
+     "shipped": true
+    },
+    "id-ship-types": {
+     "count": 92,
+     "floor": 100,
+     "dropped": {
+      "the English name": 8,
+      "no page in the language": 9,
+      "no label": 586,
+      "a mark": 1,
+      "too long": 1,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "it-ship-types": {
+     "count": 169,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 17,
+      "a mark": 7,
+      "no label": 492,
+      "the English name": 15,
+      "not of the theme": 1,
+      "too long": 3,
+      "a duplicate": 1,
+      "an acronym alone": 1,
+      "a digit": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pl-ship-types": {
+     "count": 163,
+     "floor": 100,
+     "dropped": {
+      "no label": 491,
+      "no page in the language": 38,
+      "an acronym alone": 3,
+      "a duplicate": 1,
+      "the English name": 5,
+      "held": 2,
+      "not of the theme": 1,
+      "a mark": 3,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pt-ship-types": {
+     "count": 109,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 40,
+      "a duplicate": 3,
+      "no label": 544,
+      "the English name": 4,
+      "not of the theme": 2,
+      "too long": 5,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "ru-ship-types": {
+     "count": 188,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 2,
+      "no page in the language": 47,
+      "a mark": 12,
+      "another script": 9,
+      "an acronym alone": 2,
+      "not of the theme": 2,
+      "held": 3,
+      "no label": 439,
+      "too long": 3,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "es-ship-types": {
+     "count": 165,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 2,
+      "no page in the language": 68,
+      "the English name": 3,
+      "not of the theme": 1,
+      "too long": 8,
+      "no label": 456,
+      "an acronym alone": 2,
+      "held": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "tr-ship-types": {
+     "count": 89,
+     "floor": 100,
+     "dropped": {
+      "no label": 578,
+      "no page in the language": 24,
+      "a mark": 3,
+      "not of the theme": 1,
+      "a duplicate": 1,
+      "held": 1,
+      "the English name": 3,
+      "an acronym alone": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 374,
+     "of": 374,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 153,
+     "of": 374,
+     "sharedName": 0,
+     "sameAsEnglish": 13
+    },
+    "pt": {
+     "labels": 107,
+     "of": 374,
+     "sharedName": 0,
+     "sameAsEnglish": 14
+    },
+    "fr": {
+     "labels": 201,
+     "of": 374,
+     "sharedName": 0,
+     "sameAsEnglish": 28
+    },
+    "de": {
+     "labels": 195,
+     "of": 374,
+     "sharedName": 0,
+     "sameAsEnglish": 10
+    },
+    "it": {
+     "labels": 151,
+     "of": 374,
+     "sharedName": 0,
+     "sameAsEnglish": 21
+    },
+    "nl": {
+     "labels": 130,
+     "of": 374,
+     "sharedName": 0,
+     "sameAsEnglish": 20
+    },
+    "pl": {
+     "labels": 139,
+     "of": 374,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "tr": {
+     "labels": 93,
+     "of": 374,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "id": {
+     "labels": 99,
+     "of": 374,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "ru": {
+     "labels": 156,
+     "of": 374,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 88,
+     "of": 374,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "cheeses": {
+   "retrieved": "2026-12-23",
+   "items": 1150,
+   "lists": {
+    "en-cheeses": {
+     "count": 483,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 31,
+      "held": 115,
+      "no page in the language": 516,
+      "a mark": 3,
+      "the word filter": 1,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "ar-cheeses": {
+     "count": 105,
+     "floor": 100,
+     "dropped": {
+      "no label": 895,
+      "no page in the language": 135,
+      "not of the theme": 2,
+      "held": 7,
+      "a mark": 3,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "nl-cheeses": {
+     "count": 168,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 15,
+      "no page in the language": 178,
+      "no label": 685,
+      "the English name": 82,
+      "held": 21,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "fr-cheeses": {
+     "count": 348,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 37,
+      "the English name": 176,
+      "held": 43,
+      "no label": 383,
+      "too long": 15,
+      "no page in the language": 135,
+      "a mark": 10,
+      "a digit": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "de-cheeses": {
+     "count": 217,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 40,
+      "the English name": 64,
+      "held": 20,
+      "no label": 684,
+      "no page in the language": 120,
+      "too long": 2,
+      "a mark": 2,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "id-cheeses": {
+     "count": 102,
+     "floor": 100,
+     "dropped": {
+      "the English name": 38,
+      "no label": 904,
+      "no page in the language": 74,
+      "not of the theme": 6,
+      "held": 17
+     },
+     "shipped": true
+    },
+    "it-cheeses": {
+     "count": 200,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 57,
+      "a mark": 10,
+      "no label": 724,
+      "the English name": 65,
+      "no page in the language": 79,
+      "held": 10,
+      "too long": 4,
+      "the word filter": 1
+     },
+     "shipped": true
+    },
+    "pl-cheeses": {
+     "count": 114,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 6,
+      "no label": 912,
+      "no page in the language": 92,
+      "the English name": 15,
+      "a mark": 4,
+      "held": 7
+     },
+     "shipped": true
+    },
+    "pt-cheeses": {
+     "count": 109,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 4,
+      "a mark": 6,
+      "no label": 878,
+      "no page in the language": 124,
+      "held": 6,
+      "the English name": 19,
+      "a duplicate": 1,
+      "too long": 2,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "ru-cheeses": {
+     "count": 222,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 15,
+      "held": 18,
+      "no label": 686,
+      "no page in the language": 193,
+      "another script": 5,
+      "a mark": 10,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "es-cheeses": {
+     "count": 270,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 30,
+      "the English name": 83,
+      "held": 27,
+      "no label": 605,
+      "a mark": 6,
+      "too long": 6,
+      "no page in the language": 121,
+      "a duplicate": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "tr-cheeses": {
+     "count": 76,
+     "floor": 100,
+     "dropped": {
+      "the English name": 15,
+      "no label": 960,
+      "not of the theme": 3,
+      "no page in the language": 85,
+      "held": 5,
+      "a mark": 4,
+      "a duplicate": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 483,
+     "of": 483,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 229,
+     "of": 483,
+     "sharedName": 0,
+     "sameAsEnglish": 75
+    },
+    "pt": {
+     "labels": 108,
+     "of": 483,
+     "sharedName": 0,
+     "sameAsEnglish": 51
+    },
+    "fr": {
+     "labels": 223,
+     "of": 483,
+     "sharedName": 1,
+     "sameAsEnglish": 70
+    },
+    "de": {
+     "labels": 174,
+     "of": 483,
+     "sharedName": 1,
+     "sameAsEnglish": 57
+    },
+    "it": {
+     "labels": 157,
+     "of": 483,
+     "sharedName": 0,
+     "sameAsEnglish": 52
+    },
+    "nl": {
+     "labels": 108,
+     "of": 483,
+     "sharedName": 0,
+     "sameAsEnglish": 43
+    },
+    "pl": {
+     "labels": 98,
+     "of": 483,
+     "sharedName": 0,
+     "sameAsEnglish": 35
+    },
+    "tr": {
+     "labels": 76,
+     "of": 483,
+     "sharedName": 0,
+     "sameAsEnglish": 13
+    },
+    "id": {
+     "labels": 108,
+     "of": 483,
+     "sharedName": 0,
+     "sameAsEnglish": 29
+    },
+    "ru": {
+     "labels": 182,
+     "of": 483,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 107,
+     "of": 483,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "breads": {
+   "retrieved": "2026-12-23",
+   "items": 735,
+   "lists": {
+    "en-breads": {
+     "count": 451,
+     "floor": 100,
+     "dropped": {
+      "held": 13,
+      "no page in the language": 259,
+      "a duplicate": 2,
+      "not of the theme": 7,
+      "the word filter": 1,
+      "another script": 1,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "ar-breads": {
+     "count": 180,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 52,
+      "a mark": 9,
+      "a duplicate": 2,
+      "no label": 486,
+      "held": 1,
+      "left out by a reader": 5
+     },
+     "shipped": true
+    },
+    "nl-breads": {
+     "count": 89,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 138,
+      "no label": 498,
+      "the English name": 6,
+      "held": 3,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "fr-breads": {
+     "count": 181,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 99,
+      "held": 3,
+      "too long": 3,
+      "the English name": 28,
+      "no label": 411,
+      "a mark": 2,
+      "a duplicate": 1,
+      "not of the theme": 4,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "de-breads": {
+     "count": 143,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 155,
+      "held": 5,
+      "the English name": 14,
+      "no label": 412,
+      "a duplicate": 1,
+      "not of the theme": 3,
+      "a mark": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "id-breads": {
+     "count": 86,
+     "floor": 100,
+     "dropped": {
+      "the English name": 16,
+      "no label": 588,
+      "held": 2,
+      "a mark": 6,
+      "a duplicate": 2,
+      "no page in the language": 28,
+      "not of the theme": 1
+     },
+     "shipped": false
+    },
+    "it-breads": {
+     "count": 134,
+     "floor": 100,
+     "dropped": {
+      "the English name": 31,
+      "a mark": 4,
+      "held": 3,
+      "no label": 453,
+      "no page in the language": 94,
+      "not of the theme": 13,
+      "a duplicate": 1,
+      "a digit": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pl-breads": {
+     "count": 88,
+     "floor": 100,
+     "dropped": {
+      "no label": 599,
+      "no page in the language": 40,
+      "held": 5,
+      "the English name": 3
+     },
+     "shipped": false
+    },
+    "pt-breads": {
+     "count": 88,
+     "floor": 100,
+     "dropped": {
+      "no label": 575,
+      "no page in the language": 61,
+      "held": 2,
+      "a duplicate": 1,
+      "the English name": 7,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "ru-breads": {
+     "count": 130,
+     "floor": 100,
+     "dropped": {
+      "a mark": 7,
+      "no page in the language": 69,
+      "held": 5,
+      "no label": 520,
+      "another script": 2,
+      "not of the theme": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "es-breads": {
+     "count": 256,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 45,
+      "held": 6,
+      "the English name": 44,
+      "no label": 364,
+      "a mark": 3,
+      "not of the theme": 6,
+      "too long": 3,
+      "the word filter": 1,
+      "a duplicate": 1,
+      "another script": 1,
+      "left out by a reader": 5
+     },
+     "shipped": true
+    },
+    "tr-breads": {
+     "count": 88,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 51,
+      "no label": 584,
+      "the English name": 11,
+      "held": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 451,
+     "of": 451,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 217,
+     "of": 451,
+     "sharedName": 1,
+     "sameAsEnglish": 84
+    },
+    "pt": {
+     "labels": 80,
+     "of": 451,
+     "sharedName": 1,
+     "sameAsEnglish": 28
+    },
+    "fr": {
+     "labels": 176,
+     "of": 451,
+     "sharedName": 0,
+     "sameAsEnglish": 76
+    },
+    "de": {
+     "labels": 130,
+     "of": 451,
+     "sharedName": 0,
+     "sameAsEnglish": 29
+    },
+    "it": {
+     "labels": 127,
+     "of": 451,
+     "sharedName": 1,
+     "sameAsEnglish": 48
+    },
+    "nl": {
+     "labels": 75,
+     "of": 451,
+     "sharedName": 1,
+     "sameAsEnglish": 24
+    },
+    "pl": {
+     "labels": 85,
+     "of": 451,
+     "sharedName": 1,
+     "sameAsEnglish": 14
+    },
+    "tr": {
+     "labels": 83,
+     "of": 451,
+     "sharedName": 0,
+     "sameAsEnglish": 21
+    },
+    "id": {
+     "labels": 90,
+     "of": 451,
+     "sharedName": 1,
+     "sameAsEnglish": 21
+    },
+    "ru": {
+     "labels": 125,
+     "of": 451,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 182,
+     "of": 451,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "cakes-sweets": {
+   "retrieved": "2026-12-23",
+   "items": 1550,
+   "lists": {
+    "en-cakes-sweets": {
+     "count": 880,
+     "floor": 100,
+     "dropped": {
+      "held": 83,
+      "not of the theme": 13,
+      "the word filter": 3,
+      "a mark": 6,
+      "no page in the language": 558,
+      "a digit": 2,
+      "another script": 1,
+      "too long": 3,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "ar-cakes-sweets": {
+     "count": 375,
+     "floor": 100,
+     "dropped": {
+      "held": 18,
+      "no label": 1069,
+      "a mark": 10,
+      "not of the theme": 6,
+      "no page in the language": 65,
+      "left out by a reader": 7
+     },
+     "shipped": true
+    },
+    "nl-cakes-sweets": {
+     "count": 136,
+     "floor": 100,
+     "dropped": {
+      "held": 8,
+      "no page in the language": 209,
+      "the English name": 29,
+      "no label": 1165,
+      "not of the theme": 2,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "fr-cakes-sweets": {
+     "count": 319,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 175,
+      "held": 16,
+      "the English name": 97,
+      "not of the theme": 8,
+      "no label": 917,
+      "too long": 11,
+      "a mark": 5,
+      "a digit": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "de-cakes-sweets": {
+     "count": 200,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 201,
+      "held": 13,
+      "the English name": 51,
+      "no label": 1074,
+      "not of the theme": 9,
+      "a mark": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "id-cakes-sweets": {
+     "count": 153,
+     "floor": 100,
+     "dropped": {
+      "held": 13,
+      "the English name": 55,
+      "no label": 1255,
+      "no page in the language": 56,
+      "a mark": 4,
+      "not of the theme": 1,
+      "the word filter": 1,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "it-cakes-sweets": {
+     "count": 296,
+     "floor": 100,
+     "dropped": {
+      "the English name": 101,
+      "no page in the language": 79,
+      "held": 13,
+      "not of the theme": 24,
+      "no label": 1026,
+      "a mark": 4,
+      "too long": 4,
+      "a digit": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "pl-cakes-sweets": {
+     "count": 125,
+     "floor": 100,
+     "dropped": {
+      "the English name": 15,
+      "held": 8,
+      "no label": 1313,
+      "no page in the language": 82,
+      "a mark": 5,
+      "not of the theme": 2
+     },
+     "shipped": true
+    },
+    "pt-cakes-sweets": {
+     "count": 140,
+     "floor": 100,
+     "dropped": {
+      "held": 6,
+      "no label": 1234,
+      "no page in the language": 119,
+      "the English name": 37,
+      "not of the theme": 4,
+      "a mark": 5,
+      "a duplicate": 2,
+      "too long": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "ru-cakes-sweets": {
+     "count": 342,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "no page in the language": 93,
+      "a mark": 29,
+      "not of the theme": 11,
+      "no label": 1048,
+      "another script": 9,
+      "too long": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "es-cakes-sweets": {
+     "count": 364,
+     "floor": 100,
+     "dropped": {
+      "held": 20,
+      "no page in the language": 119,
+      "the English name": 102,
+      "too long": 14,
+      "not of the theme": 10,
+      "a mark": 10,
+      "no label": 907,
+      "the word filter": 1,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "tr-cakes-sweets": {
+     "count": 146,
+     "floor": 100,
+     "dropped": {
+      "the English name": 29,
+      "held": 8,
+      "no page in the language": 69,
+      "no label": 1287,
+      "not of the theme": 3,
+      "a mark": 4,
+      "a duplicate": 1,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 880,
+     "of": 880,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 306,
+     "of": 880,
+     "sharedName": 0,
+     "sameAsEnglish": 106
+    },
+    "pt": {
+     "labels": 135,
+     "of": 880,
+     "sharedName": 0,
+     "sameAsEnglish": 40
+    },
+    "fr": {
+     "labels": 278,
+     "of": 880,
+     "sharedName": 0,
+     "sameAsEnglish": 76
+    },
+    "de": {
+     "labels": 170,
+     "of": 880,
+     "sharedName": 0,
+     "sameAsEnglish": 31
+    },
+    "it": {
+     "labels": 239,
+     "of": 880,
+     "sharedName": 1,
+     "sameAsEnglish": 71
+    },
+    "nl": {
+     "labels": 114,
+     "of": 880,
+     "sharedName": 0,
+     "sameAsEnglish": 38
+    },
+    "pl": {
+     "labels": 105,
+     "of": 880,
+     "sharedName": 0,
+     "sameAsEnglish": 22
+    },
+    "tr": {
+     "labels": 131,
+     "of": 880,
+     "sharedName": 0,
+     "sameAsEnglish": 23
+    },
+    "id": {
+     "labels": 149,
+     "of": 880,
+     "sharedName": 2,
+     "sameAsEnglish": 40
+    },
+    "ru": {
+     "labels": 302,
+     "of": 880,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 359,
+     "of": 880,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "soups-sauces": {
+   "retrieved": "2026-12-23",
+   "items": 1284,
+   "lists": {
+    "en-soups-sauces": {
+     "count": 782,
+     "floor": 100,
+     "dropped": {
+      "a mark": 4,
+      "held": 38,
+      "no page in the language": 436,
+      "not of the theme": 9,
+      "too long": 6,
+      "the word filter": 1,
+      "a duplicate": 4,
+      "a digit": 3,
+      "a hurtful word": 1
+     },
+     "shipped": true
+    },
+    "ar-soups-sauces": {
+     "count": 243,
+     "floor": 100,
+     "dropped": {
+      "a mark": 14,
+      "no label": 962,
+      "no page in the language": 53,
+      "held": 6,
+      "not of the theme": 4,
+      "too long": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "nl-soups-sauces": {
+     "count": 144,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 223,
+      "no label": 901,
+      "the English name": 9,
+      "held": 6,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "fr-soups-sauces": {
+     "count": 331,
+     "floor": 100,
+     "dropped": {
+      "too long": 11,
+      "no page in the language": 107,
+      "held": 8,
+      "the English name": 76,
+      "no label": 734,
+      "not of the theme": 6,
+      "a mark": 3,
+      "the word filter": 1,
+      "a duplicate": 2,
+      "left out by a reader": 5
+     },
+     "shipped": true
+    },
+    "de-soups-sauces": {
+     "count": 252,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 139,
+      "held": 9,
+      "no label": 847,
+      "the English name": 30,
+      "not of the theme": 5,
+      "a digit": 1,
+      "a hurtful word": 1
+     },
+     "shipped": true
+    },
+    "id-soups-sauces": {
+     "count": 191,
+     "floor": 100,
+     "dropped": {
+      "the English name": 76,
+      "no label": 951,
+      "a mark": 3,
+      "no page in the language": 47,
+      "held": 4,
+      "not of the theme": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "it-soups-sauces": {
+     "count": 220,
+     "floor": 100,
+     "dropped": {
+      "the English name": 37,
+      "too long": 6,
+      "no label": 934,
+      "held": 4,
+      "no page in the language": 76,
+      "not of the theme": 3,
+      "a mark": 3,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "pl-soups-sauces": {
+     "count": 158,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 65,
+      "no label": 1043,
+      "held": 3,
+      "the English name": 9,
+      "a mark": 2,
+      "a duplicate": 1,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "pt-soups-sauces": {
+     "count": 174,
+     "floor": 100,
+     "dropped": {
+      "no label": 987,
+      "no page in the language": 78,
+      "too long": 4,
+      "the English name": 29,
+      "held": 5,
+      "a mark": 2,
+      "a duplicate": 1,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "ru-soups-sauces": {
+     "count": 327,
+     "floor": 100,
+     "dropped": {
+      "held": 5,
+      "a mark": 11,
+      "no page in the language": 138,
+      "not of the theme": 5,
+      "no label": 795,
+      "a duplicate": 2,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "es-soups-sauces": {
+     "count": 386,
+     "floor": 100,
+     "dropped": {
+      "too long": 11,
+      "no page in the language": 61,
+      "the English name": 73,
+      "held": 10,
+      "a mark": 6,
+      "no label": 729,
+      "not of the theme": 4,
+      "a duplicate": 1,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "tr-soups-sauces": {
+     "count": 121,
+     "floor": 100,
+     "dropped": {
+      "no label": 1053,
+      "no page in the language": 75,
+      "the English name": 26,
+      "held": 3,
+      "a mark": 1,
+      "a duplicate": 1,
+      "a digit": 1,
+      "not of the theme": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 782,
+     "of": 782,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 349,
+     "of": 782,
+     "sharedName": 0,
+     "sameAsEnglish": 105
+    },
+    "pt": {
+     "labels": 161,
+     "of": 782,
+     "sharedName": 0,
+     "sameAsEnglish": 48
+    },
+    "fr": {
+     "labels": 297,
+     "of": 782,
+     "sharedName": 0,
+     "sameAsEnglish": 90
+    },
+    "de": {
+     "labels": 220,
+     "of": 782,
+     "sharedName": 0,
+     "sameAsEnglish": 31
+    },
+    "it": {
+     "labels": 196,
+     "of": 782,
+     "sharedName": 0,
+     "sameAsEnglish": 45
+    },
+    "nl": {
+     "labels": 127,
+     "of": 782,
+     "sharedName": 0,
+     "sameAsEnglish": 42
+    },
+    "pl": {
+     "labels": 145,
+     "of": 782,
+     "sharedName": 0,
+     "sameAsEnglish": 33
+    },
+    "tr": {
+     "labels": 107,
+     "of": 782,
+     "sharedName": 0,
+     "sameAsEnglish": 13
+    },
+    "id": {
+     "labels": 187,
+     "of": 782,
+     "sharedName": 0,
+     "sameAsEnglish": 37
+    },
+    "ru": {
+     "labels": 289,
+     "of": 782,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 236,
+     "of": 782,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "pasta": {
+   "retrieved": "2026-12-23",
+   "items": 198,
+   "lists": {
+    "en-pasta": {
+     "count": 128,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "no page in the language": 51,
+      "too long": 1,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "ar-pasta": {
+     "count": 85,
+     "floor": 100,
+     "dropped": {
+      "held": 8,
+      "no label": 78,
+      "no page in the language": 25,
+      "a mark": 1,
+      "not of the theme": 1
+     },
+     "shipped": false
+    },
+    "nl-pasta": {
+     "count": 40,
+     "floor": 100,
+     "dropped": {
+      "held": 4,
+      "no label": 115,
+      "no page in the language": 36,
+      "the English name": 1,
+      "a mark": 1,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "fr-pasta": {
+     "count": 99,
+     "floor": 100,
+     "dropped": {
+      "held": 16,
+      "no page in the language": 14,
+      "the English name": 6,
+      "no label": 56,
+      "a mark": 3,
+      "too long": 1,
+      "not of the theme": 2,
+      "left out by a reader": 1
+     },
+     "shipped": false
+    },
+    "de-pasta": {
+     "count": 70,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "no page in the language": 49,
+      "the English name": 3,
+      "no label": 66,
+      "not of the theme": 1
+     },
+     "shipped": false
+    },
+    "id-pasta": {
+     "count": 36,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "no label": 138,
+      "no page in the language": 11,
+      "the English name": 4
+     },
+     "shipped": false
+    },
+    "it-pasta": {
+     "count": 100,
+     "floor": 100,
+     "dropped": {
+      "held": 12,
+      "the English name": 11,
+      "no label": 46,
+      "a mark": 2,
+      "no page in the language": 22,
+      "too long": 1,
+      "not of the theme": 4
+     },
+     "shipped": true
+    },
+    "pl-pasta": {
+     "count": 57,
+     "floor": 100,
+     "dropped": {
+      "held": 5,
+      "no page in the language": 15,
+      "the English name": 3,
+      "no label": 117,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "pt-pasta": {
+     "count": 38,
+     "floor": 100,
+     "dropped": {
+      "held": 7,
+      "no label": 139,
+      "the English name": 1,
+      "no page in the language": 13
+     },
+     "shipped": false
+    },
+    "ru-pasta": {
+     "count": 59,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "no label": 103,
+      "a mark": 1,
+      "no page in the language": 26
+     },
+     "shipped": false
+    },
+    "es-pasta": {
+     "count": 70,
+     "floor": 100,
+     "dropped": {
+      "held": 12,
+      "the English name": 4,
+      "no page in the language": 21,
+      "no label": 89,
+      "a mark": 1,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "tr-pasta": {
+     "count": 25,
+     "floor": 100,
+     "dropped": {
+      "held": 6,
+      "no page in the language": 14,
+      "the English name": 5,
+      "no label": 148
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 128,
+     "of": 128,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 65,
+     "of": 128,
+     "sharedName": 1,
+     "sameAsEnglish": 25
+    },
+    "pt": {
+     "labels": 38,
+     "of": 128,
+     "sharedName": 1,
+     "sameAsEnglish": 18
+    },
+    "fr": {
+     "labels": 94,
+     "of": 128,
+     "sharedName": 0,
+     "sameAsEnglish": 42
+    },
+    "de": {
+     "labels": 65,
+     "of": 128,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "it": {
+     "labels": 89,
+     "of": 128,
+     "sharedName": 0,
+     "sameAsEnglish": 52
+    },
+    "nl": {
+     "labels": 40,
+     "of": 128,
+     "sharedName": 0,
+     "sameAsEnglish": 19
+    },
+    "pl": {
+     "labels": 48,
+     "of": 128,
+     "sharedName": 0,
+     "sameAsEnglish": 11
+    },
+    "tr": {
+     "labels": 25,
+     "of": 128,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "id": {
+     "labels": 36,
+     "of": 128,
+     "sharedName": 0,
+     "sameAsEnglish": 8
+    },
+    "ru": {
+     "labels": 58,
+     "of": 128,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 84,
+     "of": 128,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "dishes": {
+   "retrieved": "2026-12-23",
+   "items": 5159,
+   "lists": {
+    "en-dishes": {
+     "count": 2347,
+     "floor": 100,
+     "dropped": {
+      "held": 85,
+      "in another list": 1636,
+      "not of the theme": 33,
+      "a mark": 11,
+      "no page in the language": 1015,
+      "the word filter": 3,
+      "a duplicate": 4,
+      "another script": 6,
+      "too long": 18,
+      "a number": 1
+     },
+     "shipped": true
+    },
+    "ar-dishes": {
+     "count": 858,
+     "floor": 100,
+     "dropped": {
+      "held": 22,
+      "in another list": 1636,
+      "not of the theme": 14,
+      "a mark": 31,
+      "no label": 2372,
+      "a duplicate": 2,
+      "no page in the language": 204,
+      "another script": 1,
+      "too long": 6,
+      "left out by a reader": 13
+     },
+     "shipped": true
+    },
+    "nl-dishes": {
+     "count": 360,
+     "floor": 100,
+     "dropped": {
+      "held": 12,
+      "in another list": 1636,
+      "the English name": 51,
+      "not of the theme": 9,
+      "no page in the language": 623,
+      "no label": 2463,
+      "a mark": 3,
+      "too long": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "fr-dishes": {
+     "count": 938,
+     "floor": 100,
+     "dropped": {
+      "held": 24,
+      "in another list": 1636,
+      "the English name": 252,
+      "too long": 30,
+      "not of the theme": 24,
+      "the word filter": 1,
+      "no page in the language": 347,
+      "no label": 1890,
+      "a duplicate": 1,
+      "a mark": 10,
+      "left out by a reader": 6
+     },
+     "shipped": true
+    },
+    "de-dishes": {
+     "count": 693,
+     "floor": 100,
+     "dropped": {
+      "held": 20,
+      "no page in the language": 393,
+      "in another list": 1636,
+      "the English name": 128,
+      "not of the theme": 20,
+      "no label": 2255,
+      "a mark": 9,
+      "a duplicate": 1,
+      "the word filter": 1,
+      "too long": 2,
+      "a hurtful word": 1
+     },
+     "shipped": true
+    },
+    "id-dishes": {
+     "count": 604,
+     "floor": 100,
+     "dropped": {
+      "held": 18,
+      "the English name": 286,
+      "in another list": 1636,
+      "no label": 2388,
+      "not of the theme": 9,
+      "no page in the language": 157,
+      "a mark": 18,
+      "a duplicate": 1,
+      "too long": 2,
+      "left out by a reader": 5
+     },
+     "shipped": true
+    },
+    "it-dishes": {
+     "count": 603,
+     "floor": 100,
+     "dropped": {
+      "held": 10,
+      "the English name": 159,
+      "in another list": 1636,
+      "no page in the language": 274,
+      "not of the theme": 32,
+      "a mark": 16,
+      "no label": 2417,
+      "a duplicate": 3,
+      "a digit": 1,
+      "too long": 4,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "pl-dishes": {
+     "count": 377,
+     "floor": 100,
+     "dropped": {
+      "held": 10,
+      "the English name": 57,
+      "in another list": 1636,
+      "no page in the language": 270,
+      "no label": 2792,
+      "not of the theme": 7,
+      "a duplicate": 1,
+      "a mark": 6,
+      "the word filter": 1,
+      "too long": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pt-dishes": {
+     "count": 423,
+     "floor": 100,
+     "dropped": {
+      "held": 11,
+      "in another list": 1636,
+      "the English name": 81,
+      "not of the theme": 10,
+      "no label": 2709,
+      "no page in the language": 272,
+      "a mark": 12,
+      "too long": 3,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "ru-dishes": {
+     "count": 934,
+     "floor": 100,
+     "dropped": {
+      "held": 22,
+      "in another list": 1636,
+      "not of the theme": 17,
+      "a mark": 39,
+      "no page in the language": 348,
+      "another script": 8,
+      "no label": 2145,
+      "too long": 3,
+      "a hurtful word": 1,
+      "a duplicate": 1,
+      "left out by a reader": 5
+     },
+     "shipped": true
+    },
+    "es-dishes": {
+     "count": 990,
+     "floor": 100,
+     "dropped": {
+      "held": 27,
+      "in another list": 1636,
+      "not of the theme": 25,
+      "too long": 21,
+      "the English name": 251,
+      "no label": 1901,
+      "no page in the language": 278,
+      "a mark": 19,
+      "the word filter": 1,
+      "a duplicate": 3,
+      "another script": 1,
+      "a hurtful word": 1,
+      "left out by a reader": 5
+     },
+     "shipped": true
+    },
+    "tr-dishes": {
+     "count": 370,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "the English name": 87,
+      "in another list": 1636,
+      "not of the theme": 16,
+      "no label": 2778,
+      "no page in the language": 239,
+      "a mark": 10,
+      "a duplicate": 4,
+      "left out by a reader": 8
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 2347,
+     "of": 2347,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 883,
+     "of": 2347,
+     "sharedName": 4,
+     "sameAsEnglish": 310
+    },
+    "pt": {
+     "labels": 394,
+     "of": 2347,
+     "sharedName": 1,
+     "sameAsEnglish": 150
+    },
+    "fr": {
+     "labels": 808,
+     "of": 2347,
+     "sharedName": 2,
+     "sameAsEnglish": 292
+    },
+    "de": {
+     "labels": 574,
+     "of": 2347,
+     "sharedName": 1,
+     "sameAsEnglish": 121
+    },
+    "it": {
+     "labels": 560,
+     "of": 2347,
+     "sharedName": 4,
+     "sameAsEnglish": 202
+    },
+    "nl": {
+     "labels": 333,
+     "of": 2347,
+     "sharedName": 3,
+     "sameAsEnglish": 128
+    },
+    "pl": {
+     "labels": 345,
+     "of": 2347,
+     "sharedName": 4,
+     "sameAsEnglish": 85
+    },
+    "tr": {
+     "labels": 359,
+     "of": 2347,
+     "sharedName": 1,
+     "sameAsEnglish": 68
+    },
+    "id": {
+     "labels": 550,
+     "of": 2347,
+     "sharedName": 4,
+     "sameAsEnglish": 163
+    },
+    "ru": {
+     "labels": 807,
+     "of": 2347,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 836,
+     "of": 2347,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "kitchen-words": {
+   "retrieved": "2026-12-23",
+   "items": 506,
+   "lists": {
+    "en-kitchen-words": {
+     "count": 210,
+     "floor": 100,
+     "dropped": {
+      "held": 61,
+      "not of the theme": 17,
+      "a mark": 4,
+      "no page in the language": 211,
+      "a digit": 1,
+      "a duplicate": 1,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "ar-kitchen-words": {
+     "count": 89,
+     "floor": 100,
+     "dropped": {
+      "held": 24,
+      "not of the theme": 11,
+      "a duplicate": 2,
+      "no label": 360,
+      "no page in the language": 18,
+      "a mark": 1,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "nl-kitchen-words": {
+     "count": 104,
+     "floor": 100,
+     "dropped": {
+      "held": 14,
+      "not of the theme": 7,
+      "no page in the language": 77,
+      "no label": 301,
+      "the English name": 2,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "fr-kitchen-words": {
+     "count": 125,
+     "floor": 100,
+     "dropped": {
+      "held": 27,
+      "not of the theme": 10,
+      "no page in the language": 94,
+      "the English name": 4,
+      "no label": 234,
+      "too long": 3,
+      "a mark": 3,
+      "a duplicate": 1,
+      "a digit": 1,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "de-kitchen-words": {
+     "count": 134,
+     "floor": 100,
+     "dropped": {
+      "held": 20,
+      "no page in the language": 91,
+      "the English name": 6,
+      "no label": 243,
+      "not of the theme": 9,
+      "a mark": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "id-kitchen-words": {
+     "count": 89,
+     "floor": 100,
+     "dropped": {
+      "the English name": 6,
+      "not of the theme": 8,
+      "held": 15,
+      "a mark": 3,
+      "no label": 366,
+      "a duplicate": 3,
+      "no page in the language": 16
+     },
+     "shipped": false
+    },
+    "it-kitchen-words": {
+     "count": 90,
+     "floor": 100,
+     "dropped": {
+      "the English name": 4,
+      "not of the theme": 12,
+      "held": 19,
+      "no page in the language": 48,
+      "no label": 332,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "pl-kitchen-words": {
+     "count": 66,
+     "floor": 100,
+     "dropped": {
+      "the English name": 5,
+      "no page in the language": 23,
+      "held": 10,
+      "not of the theme": 7,
+      "no label": 392,
+      "a mark": 3
+     },
+     "shipped": false
+    },
+    "pt-kitchen-words": {
+     "count": 60,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "not of the theme": 9,
+      "no page in the language": 59,
+      "a mark": 4,
+      "no label": 355,
+      "the English name": 2
+     },
+     "shipped": false
+    },
+    "ru-kitchen-words": {
+     "count": 92,
+     "floor": 100,
+     "dropped": {
+      "another script": 2,
+      "held": 17,
+      "not of the theme": 11,
+      "no page in the language": 63,
+      "a mark": 3,
+      "no label": 317,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "es-kitchen-words": {
+     "count": 128,
+     "floor": 100,
+     "dropped": {
+      "held": 33,
+      "not of the theme": 14,
+      "no page in the language": 72,
+      "the English name": 7,
+      "no label": 249,
+      "too long": 1,
+      "a mark": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "tr-kitchen-words": {
+     "count": 57,
+     "floor": 100,
+     "dropped": {
+      "the English name": 3,
+      "not of the theme": 8,
+      "held": 10,
+      "no label": 402,
+      "a duplicate": 2,
+      "no page in the language": 22,
+      "a mark": 2
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 210,
+     "of": 210,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 116,
+     "of": 210,
+     "sharedName": 0,
+     "sameAsEnglish": 15
+    },
+    "pt": {
+     "labels": 57,
+     "of": 210,
+     "sharedName": 0,
+     "sameAsEnglish": 8
+    },
+    "fr": {
+     "labels": 108,
+     "of": 210,
+     "sharedName": 0,
+     "sameAsEnglish": 19
+    },
+    "de": {
+     "labels": 112,
+     "of": 210,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "it": {
+     "labels": 84,
+     "of": 210,
+     "sharedName": 0,
+     "sameAsEnglish": 10
+    },
+    "nl": {
+     "labels": 88,
+     "of": 210,
+     "sharedName": 0,
+     "sameAsEnglish": 7
+    },
+    "pl": {
+     "labels": 58,
+     "of": 210,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "tr": {
+     "labels": 56,
+     "of": 210,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "id": {
+     "labels": 83,
+     "of": 210,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 82,
+     "of": 210,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 90,
+     "of": 210,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
   }
  }
 }

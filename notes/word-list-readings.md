@@ -123,3 +123,33 @@ The first reading's causes went into `scripts/wordlists/place-names.mjs`: the ca
 A fourth sample, of English and Spanish alone, found 6 errors in 208 in each. That is above the 2 in 100 those two are aimed at. Only a whole reading of the rest would bring it lower.
 
 The rest was then read whole in both, but for cities, rivers, and national parks, which had shown few errors: 33,248 names, 964 of them mended or left out. A fresh sample found 0 errors in 208 in English and 3 in 208 in Spanish, and those three are mended. What stood in the wrong theme is out in every language.
+
+## The arts and food, December 23, 2026
+
+Every list was read whole, the English first. What was of the wrong theme or unfit there was held out in every language before the rest were read.
+
+| | Read | Mended | Left out |
+|---|---|---|---|
+| The arts, English | 12,416 | 2,113 | 1,036 |
+| The arts, eleven other languages | 41,681 | 1,412 | 671 |
+| Food, English | 5,722 | 1,900 | 402 |
+| Food, eleven other languages | 16,079 | 841 | 181 |
+
+Errors that a separate reader was certain of, in about 200 entries of each language. The arts were sampled before and after the reading, food after it.
+
+| Language | The arts, before | The arts, after | Food |
+|---|---|---|---|
+| English | 4 | 2 | 2 |
+| Spanish | 16 | 2 | 5 |
+| French | 13 | 4 | 0 |
+| German | 13 | 1 | 1 |
+| Italian | 9 | 6 | 2 |
+| Portuguese | 16 | 6 | 2 |
+| Dutch | 17 | 1 | 1 |
+| Polish | 10 | 0 | 1 |
+| Russian | 11 | 1 | 0 |
+| Turkish | 34 | 1 | 0 |
+| Indonesian | 15 | 3 | 26 |
+| Arabic | 11 | 4 | 1 |
+
+The errors found last were mended after they were counted. The 26 in Indonesian were one fault, the capitals of cheeses, and a rule now holds them.

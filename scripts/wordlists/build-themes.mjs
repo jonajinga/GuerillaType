@@ -42,6 +42,7 @@ import { BLOCKED_BY_LANG } from "../../src/assets/js/engine/wordfilter-langs.js"
 import LANGUAGES from "../../src/_data/languages.js";
 import PLANT_THEMES from "./themes/plants.mjs";
 import { livingCase, livingFirst } from "./living-case.mjs";
+import { madeName } from "./made-names.mjs";
 import { notPlace, placeName } from "./place-names.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -369,7 +370,7 @@ function namesInTerms(family) {
   if (familyNames.has(family)) return familyNames.get(family);
   const termNames = new Set();
   familyNames.set(family, termNames);
-  for (const t of THEMES.filter((x) => x.terms && x.family === family)) {
+  for (const t of THEMES.filter((x) => x.terms && x.family === family && !x.styles)) {
     const snap = loadSnapshot(t.slug);
     for (const { word } of entries({ ...t, max: Infinity, varieties: false, lower: t.slug === "plant-parts" ? undefined : t.lower }, snap, "en").kept) for (const w of word.split(/[ -]/)) if (/^\p{Lu}\p{Ll}/u.test(w)) termNames.add(w.replace(/'s?$/, "").toLowerCase());
     for (const i of snap.items) for (const l of ["es", "fr", "it", "pt"]) for (const m of (i.labels[l] || "").matchAll(/ (?:de|di|du|da|do|von|van) (\p{Lu}\p{Ll}+)/gu)) termNames.add(m[1].toLowerCase());
@@ -516,6 +517,22 @@ export function evenCase(out, theme, lang) {
   });
 }
 
+/* The families of made things, and the words a language writes small in
+   their names, wherever they stand (made-names.mjs). */
+const MADE = new Set(["arts", "food"]), madeSmall = new Map();
+function smallMade(family, lang) {
+  const key = `${family} ${lang}`;
+  if (madeSmall.has(key)) return madeSmall.get(key);
+  const n = new Map();
+  for (const t of THEMES.filter((x) => x.family === family)) for (const i of loadSnapshot(t.slug).items) for (const w of new Set((i.labels[WIKIDATA_CODE[lang] || lang] || "").split(/[ -]/))) {
+    if (/^\p{Ll}{3,}$/u.test(w)) n.set(w, (n.get(w) || 0) + 1);
+    else if (/^\p{Lu}\p{Ll}{2,}$/u.test(w)) { const k = "^" + w.toLocaleLowerCase(lang); n.set(k, (n.get(k) || 0) + 1); }
+  }
+  const out = new Set([...n].filter(([w, k]) => !w.startsWith("^") && 2 * k >= (n.get("^" + w) || 0) - 1).map(([w]) => w));
+  madeSmall.set(key, out);
+  return out;
+}
+
 /* The ordered, deduplicated entries of one theme in one language, and
    what was dropped and why. */
 export function entries(theme, snap, lang) {
@@ -553,6 +570,10 @@ export function entries(theme, snap, lang) {
     if (lang === "ar") return { ...e, word: e.word.replace(/ی/g, "ي").replace(/ک/g, "ك") };
     return name && /^\p{Lu}/u.test(name) && name.toLowerCase() === e.word.toLowerCase() ? { ...e, word: name } : e;
   });
+  if (MADE.has(theme.family) && lang !== "en") {
+    const english = new Map(entries(theme, snap, "en").kept.map((e) => [e.id, e.word])), source = new Map(out.map((e) => [e.id, e.word])), small = smallMade(theme.family, lang);
+    for (const e of evened) e.word = madeName(source.get(e.id), e.word, english.get(e.id), lang, small, theme.slug);
+  }
   const mended = evened.flatMap((e) => {
     /* A mended form that a later reader mended again goes on to the last. */
     let right = mends.get(e.word.toLocaleLowerCase(lang));
