@@ -197,13 +197,10 @@
 /* The chart has the whole width of its section (Chart, in More about
    this run), so its row has no title column. */
 .results__row.results__row--wide{grid-template-columns:minmax(0,1fr)}
-.results__words-chart{height:140px}
-.results__words-chart svg{width:100%;height:100%;display:block}
 @media (max-width:639.98px){
   /* 120 px is the least the chart is drawn at (stats/run-detail.js), so
      its tick text is shown at its own 12 px. */
   .results__chart .run-detail__chart{height:170px}
-  .results__chart .results__words-chart{height:120px}
 }
 
 /* ---- The actions ---- */
@@ -396,8 +393,6 @@
 #results-typed-row .results__fig{white-space:normal}
 .results__facts .info-btn{margin:-12px 0 -12px calc(var(--space-3) * -1)}
 .results #results-words-all{margin-bottom:var(--space-2)}
-.results__details .results__words-chart{height:auto;max-width:640px;margin:0 0 var(--space-3)}
-.results__details .results__words-chart svg{height:auto}
 .results__details .results__xp{margin:0}
 /* Where the text came from (practice-boot.js, sourceCreditLines): the
    word list's credit, quiet, in Details rather than under the text. */
