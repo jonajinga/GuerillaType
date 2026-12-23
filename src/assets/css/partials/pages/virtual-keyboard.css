@@ -79,7 +79,7 @@ html[data-results-up] body .vkbd{display:none}
    (--kbs-*, keyboards/skin.js): the case is the ground, and each kind of key has
    its cap and its legend. A cap stands on a base 3 px deep, drawn in the room
    the key always had, so no key changes its size, and goes down onto it in the
-   build's own time. The glow is a picture behind the keys. */
+   build's own time (tapped-keys.css). The glow is a picture behind the keys. */
 .vkbd__glow{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
 .vkbd .live-kb__glow{fill:transparent;fill-opacity:0}
 .vkbd .live-kb__under{position:absolute;inset:-6px 4% auto;height:14px;z-index:-1;border-radius:7px;filter:blur(8px);opacity:0;pointer-events:none}
@@ -102,16 +102,6 @@ html[data-results-up] body .vkbd{display:none}
 .vkbd[data-skin] .vkbd__key--alts .vkbd__cap::after{background:var(--vk-ink)}
 .vkbd[data-skin] .vkbd__key--shift:is([data-state="once"],[data-state="caps"]) .vkbd__cap{background-color:var(--vk-ink);color:var(--vk-cap)}
 .vkbd[data-skin] .vkbd__key.is-next .vkbd__cap{background-color:var(--kbs-next,var(--vk-cap));color:var(--kbs-next-ink,var(--vk-ink));border-color:var(--kbs-case-ink);box-shadow:inset 0 0 0 1px var(--kbs-case-ink),0 2px 0 var(--vk-wall);font-weight:700}
-.vkbd[data-feel] .vkbd__cap{transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--kb-up,110ms) var(--kb-ease-up,ease-out),box-shadow var(--kb-up,110ms) ease-out}
-.vkbd[data-feel] .vkbd__key.is-down .vkbd__cap{transform:translateY(var(--kb-travel,3px));box-shadow:0 0 0 var(--vk-wall);transition-duration:var(--t-fast),var(--t-fast),var(--kb-down,60ms),var(--kb-down,60ms);transition-timing-function:var(--ease),var(--ease),var(--kb-ease-down,linear),linear}
-.vkbd[data-light="steady"] .vkbd__row .vkbd__cap{border-color:color-mix(in oklab, var(--kb-light) calc(var(--kb-glow, .7) * 100%), transparent);outline:1px solid color-mix(in oklab, var(--kb-light) calc(var(--kb-glow, .7) * 100%), transparent);outline-offset:0}
-.vkbd:is([data-light="press"],[data-light="trail"]) .vkbd__row .vkbd__cap{outline:2px solid transparent;outline-offset:0;transition:outline-color .12s linear,transform var(--kb-up,110ms) var(--kb-ease-up,ease-out)}
-.vkbd[data-light="trail"] .vkbd__row .vkbd__cap{transition:outline-color .8s ease-out,transform var(--kb-up,110ms) var(--kb-ease-up,ease-out)}
-.vkbd:is([data-light="press"],[data-light="trail"]) .vkbd__row .vkbd__key.is-lit .vkbd__cap{outline-color:color-mix(in oklab, var(--kb-light) calc(var(--kb-glow, .7) * 100%), transparent);transition-duration:.06s}
-.vkbd[data-still] .vkbd__key .vkbd__cap,:root[data-motion="off"] .vkbd .vkbd__key .vkbd__cap{transition:none;transform:none}
-@media (prefers-reduced-motion:reduce){.vkbd .vkbd__key .vkbd__cap{transition:none;transform:none}}
-@media (forced-colors:active){.vkbd__glow,.vkbd .live-kb__under{display:none}}
-
 /* The accented letters of a held key, in a row above it. */
 .vkbd__pop{
   position:absolute;z-index:1;display:flex;

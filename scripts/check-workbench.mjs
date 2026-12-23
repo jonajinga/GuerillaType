@@ -962,9 +962,9 @@ console.log("\nN. Lights, all of them (release K6)");
   await p.mouse.up();
   const dragged = (await prefsOf(p)).soundVolume;
   chk(dragged > 0.6 && dragged < 0.85, "N. dragging the knob around turns the volume", String(dragged));
-  /* The typing page has none of it. */
-  const fnFiles = ["src/assets/js/pages/practice-boot.js", "src/assets/js/viz/live-keyboard.js"].filter((f) => /fn-layer/.test(read(f)));
-  chk(fnFiles.length === 0 && /fn-layer/.test(read("src/assets/js/pages/keyboard-page.js")), "N. the Fn layer is loaded by the workbench alone: no shortcut can act during a run", fnFiles.join());
+  /* The typing page has them too (the owner, December 23, 2026), and a pointer opens no job in a run (keyboard-one-for-one presses it there). */
+  const ctl = read("src/assets/js/keyboards/controls.js");
+  chk(/import\("\.\.\/keyboards\/controls\.js"\)/.test(read("src/assets/js/pages/practice-boot.js")) && /mountFnLayer/.test(ctl) && /mountKnob/.test(ctl) && /busy: running/.test(ctl) && !/fn-layer\.js"/.test(read("src/assets/js/viz/live-keyboard.js")), "N. the typing page has the Fn layer and the knob, loaded after the keyboard is drawn, and opens no job by a pointer in a run");
 }
 
 /* ---- O ---- */

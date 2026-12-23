@@ -9,6 +9,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Lights while you type starts at Effects. It joined ON_BY_DEFAULT (profiles.js), so a stamp tells a choice from the old default: a person who set Calm keeps it.
 - On a low screen the drawing is made smaller so that the text and the whole board are in view together (live-aids.css). The edge light hugs the drawing and not its box.
 - The site's Typing keyboard wears the build too (keyboards/tapped.js), and sends a key coming up, so Your keyboard sounds as it is let go.
+- `typing-perf` has the heaviest build there is ("whole").
 - New gate: `keyboard-one-for-one`. It draws the same builds on both pages, for each form, at 390 and 1440 px, in both themes, and compares them part by part.
 
 ## Release 822: more music on the stations (2026-12-23)

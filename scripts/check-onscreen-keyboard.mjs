@@ -395,13 +395,14 @@ console.log("C. Shape, labels and key count");
     await p.waitForTimeout(250);
     return drawn();
   };
+  /* Each is drawn in its case, with an Fn key by the space bar where there is room, as on the workbench (keyboards/shown.js; the owner, December 23, 2026). */
   const bad = [];
   for (const shape of G.KB_SHAPES) for (const keys of G.KB_KEYS) {
     const look = { shape, keys, labels: "lower" };
     const d = await open(look);
     const want = G.keyboardCaps("qwerty", look).caps;
     const chars = d.keys.filter((k) => k.code);
-    if (d.vb !== G.viewBoxFor("qwerty", look)) bad.push(`${shape}/${keys} box ${d.vb}`);
+    if (d.vb !== G.viewBoxFor("qwerty", { ...look, stage: {} })) bad.push(`${shape}/${keys} box ${d.vb}`);
     if (chars.length !== want.filter((c) => c.kind === "char").length) bad.push(`${shape}/${keys} ${chars.length} caps`);
     if (d.shape !== shape || d.n !== keys) bad.push(`${shape}/${keys} marked ${d.shape}/${d.n}`);
     /* Alice turns each half, and steno draws the stenotype's own keys
@@ -419,7 +420,7 @@ console.log("C. Shape, labels and key count");
     } else if (!(at("KeyA").x > at("KeyQ").x && at("KeyZ").x > at("KeyA").x)) bad.push(`${shape}/${keys} rows not staggered`);
     if (keys === "letters" && chars.some((k) => /^Digit|Backquote/.test(k.code))) bad.push(`${shape} letters draws the number row`);
     if (keys !== "letters" && !at("Digit1")) bad.push(`${shape}/${keys} has no number row`);
-    const mods = d.keys.filter((k) => k.kind === "live-kb__key--mod").map((k) => k.key).sort().join(",");
+    const mods = d.keys.filter((k) => k.kind === "live-kb__key--mod").map((k) => k.key).filter((k) => k !== "_fn").sort().join(",");
     if ((keys === "full") !== (mods === "_backspace,_caps,_enter,_shift-l,_shift-r,_tab")) bad.push(`${shape}/${keys} mods ${mods}`);
   }
   chk(bad.length === 0, `C. each of ${G.KB_SHAPES.length} shapes and ${G.KB_KEYS.length} key counts draws as intended (box, caps, gap, columns, rows, modifiers)`, bad.slice(0, 5).join("; "));
@@ -489,7 +490,7 @@ console.log("D. Settings, the profile, sync and the first paint");
   await p.selectOption("#pref-keyboardKeys", "letters");
   await p.waitForTimeout(200);
   const saved = await p.evaluate(() => ({ pr: JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences, ft: JSON.parse(localStorage.getItem("tt:first-test") || "{}") }));
-  const look = { shape: "split", labels: "upper", keys: "letters" };
+  const look = { shape: "split", labels: "upper", keys: "letters", stage: {} };
   chk(saved.pr.keyboardShape === "split" && saved.pr.keyboardLabels === "upper" && saved.pr.keyboardKeys === "letters", "D. each choice in Settings is saved to the profile", JSON.stringify([saved.pr.keyboardShape, saved.pr.keyboardLabels, saved.pr.keyboardKeys]));
   chk(saved.ft.k === 1 && saved.ft.kv === G.viewBoxFor("dvorak", look) && saved.ft.kl === G.boxKey("dvorak", look), "D. and the first paint is told the new box at once (kv, kl)", JSON.stringify(saved.ft));
   await p.goto(BASE + "/practice/?mode=time&duration=30");

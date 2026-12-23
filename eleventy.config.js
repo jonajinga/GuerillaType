@@ -231,6 +231,7 @@ const CSS_ORDER = [
      practice page and the games draw it. Out of global.css for its
      budget too. */
   "pages/virtual-keyboard.css",
+  "pages/tapped-keys.css",
   /* Pinned and recent on the typing page, and You, then Pinned: out of
      global.css for its budget (batch 6a). */
   "pages/pins.css",
@@ -396,17 +397,17 @@ const PAGE_BUNDLES = {
   /* The Pay book and the Service book (release 349): the You pages'
      rows and tiles, and their own dated lists and chart. */
   books: ["pages/apple.css", "pages/profile.css", "pages/books.css"],
-  practice: ["pages/apple.css", "pages/modifiers.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/racer-mark.css", "pages/race-chart.css", "pages/practice.css", "pages/race-results.css", "pages/race-track.css", "pages/own-head.css", "pages/run-detail.css", "pages/results-card.css", "pages/reader.css", "pages/highlights.css"],
+  practice: ["pages/apple.css", "pages/modifiers.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/pins.css", "pages/racer-mark.css", "pages/race-chart.css", "pages/practice.css", "pages/race-results.css", "pages/race-track.css", "pages/own-head.css", "pages/run-detail.css", "pages/results-card.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css", "pages/library-extras.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
   /* The workbench (release K3): the live keyboard's own styles, and its own. */
   keyboard: ["pages/apple.css", "pages/live-aids.css", "pages/keyboard.css"],
   /* The games share one shell and one stylesheet (notes/games-review.md). */
-  game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css", "pages/game-boss.css"],
-  together: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css", "pages/game-boss.css", "pages/racer-mark.css", "pages/together.css"],
+  game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/game.css", "pages/game-boss.css"],
+  together: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/game.css", "pages/game-boss.css", "pages/racer-mark.css", "pages/together.css"],
   games: ["pages/apple.css", "pages/games.css", "pages/stats.css"],
-  story: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/story.css"],
-  course: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/story.css", "pages/course.css"],
+  story: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/story.css"],
+  course: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/story.css", "pages/course.css"],
   /* The library's lists share quotes.css (one row style for books,
      quotes, poems, idioms, parables and word lists, 1 November 2026);
      its item pages share corpus-detail.css and library.css. */
