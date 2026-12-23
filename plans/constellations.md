@@ -2,7 +2,7 @@
 
 The owner asked for it on December 23, 2026: "also perhaps a constellation game as a separate game where the users type something related and they send fireworks up that make the points of constellations."
 
-**State.** A playable sketch of eight constellations and the boards. Nothing is in the site, and nothing goes in until the owner has chosen. The sketch is in `art/constellations/page/`, and `node art/constellations/page/build.mjs <file>` builds it into one file.
+**State.** A playable sketch and the boards. The true sky waits: the file of measured stars was taken off this branch on December 23, 2026, until its terms have been read and allow any use. In its place the sketch has five figures of our own, placed by hand (a gorilla, a key, a beret, a typewriter, and a crow), in `art/constellations/page/ours.js`. The eight true constellations described below are written (`stories.js`) and drawn (`drawings.js`), and come back with the file. Nothing is in the site, and nothing goes in until the owner has chosen. The sketch is in `art/constellations/page/`, and `node art/constellations/page/build.mjs <file>` builds it into one file.
 
 ## The game in short
 
@@ -76,12 +76,13 @@ One sky and one figure, with a line for each person, on different stars. A star 
 
 ## The sky's truth
 
-- **Positions, brightness, and color:** the Bright Star Catalogue, 5th revised edition (Hoffleit and Warren, 1991), read by `art/constellations/stars.mjs` from a JSON copy of it (`bsc5-orig.json` in the YaleBrightStarCatalog repository, whose own code is under the MIT license).
+- **Positions, brightness, and color**, if its terms allow it: the Bright Star Catalogue, 5th revised edition (Hoffleit and Warren, 1991), read by `art/constellations/stars.mjs` from a JSON copy of it (`bsc5-orig.json` in the YaleBrightStarCatalog repository, whose own code is under the MIT license).
 - **Checked against the Fireworks data.** Of 173 stars that both have, every place agrees to about a hundredth of its figure's size. In brightness 161 agree to a tenth of a magnitude, and the farthest apart differ by 0.43. Two stars that look like one to the eye are joined here.
-- **The catalogue's license is not confirmed.** Its own notes, which were read, say only that it was made available for the data center's disc. A search summary says that a United States government data site lists it as a government work. That page could not be opened from here. **This has to be settled before release.**
+- **The catalogue's license is not confirmed.** Its own notes, which were read, say only that it was made available for the data center's disc. A search summary says that a United States government data site lists it as a government work. That page could not be opened from here. **Nothing uses it until terms that allow any use have been opened and read.** They are on hosts this work could not reach: `heasarc.gsfc.nasa.gov`, `data.nasa.gov`, `cdsarc.cds.unistra.fr`, and `tdc-www.harvard.edu`. The fallback is Wikidata, whose structured data is CC0 (its copyright page, read on December 23, 2026) and whose star data has not been seen.
+- **One star file serves both games**, this one and Fireworks. Its head and `THIRD-PARTY-NOTICES.md` will name the source, where its terms stand, and the day they were read.
 - **The Hipparcos catalogue**, which the constellations of Fireworks were read from, is, by a search summary, under a license that forbids commercial use. That page could not be opened either. The session that owns Fireworks has been told.
 - **The lines** were chosen here for all 88, by each star's letter. There is no official set of lines.
-- **The drawings** are our own, eight so far.
+- **The drawings** are our own: eight true constellations, and the five figures of the sketch.
 
 ## The stories, and the second reading
 
@@ -106,7 +107,7 @@ One sky and one figure, with a line for each person, on different stars. A star 
 
 ## What was measured
 
-On the sketch, with a browser that draws without a graphics chip.
+On the sketch while it had the true constellations, with a browser that draws without a graphics chip. The five figures use the same bursts; the note under the table gives what was measured on them.
 
 | What | Result |
 |---|---|
@@ -114,6 +115,8 @@ On the sketch, with a browser that draws without a graphics chip.
 | A key to the next frame, on a processor slowed four times | 24 ms at the median and 115 ms at the slowest twentieth. On a slow device the hill is drawn less often, so that the rocket is not kept waiting. |
 | Text cut off, at 320, 390, and 1440 points wide, every line and every card | None |
 | Less motion | No rocket and no bursts. The ring fills, and the star appears. |
+
+With the five figures, at 200 wpm, no more than 1.6 percent of the picture on a computer and 2.2 percent on a phone changes at one moment, and no text is cut off at any of the three widths. The key delay was not measured again.
 
 **Not measured:** a real phone, a real phone's keyboard inside the private page, how it sounds, a screen reader, and whether a story read a second time still pleases.
 

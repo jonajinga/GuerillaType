@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Star by Star</title>
-<meta name="claude:search" content="A typing game sketch: typing each line of a story sends up a firework that leaves a star, until a constellation is whole. Eight constellations can be played, with a chart of all 88 and the boards and open decisions below.">
+<meta name="claude:search" content="A typing game sketch: typing each line of a story sends up a firework that leaves a star, until a constellation is whole. Five figures of our own can be played, with a chart, and the boards and open decisions below.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101114);--ink:light-dark(#111,#f1efe8);--soft:light-dark(#5a5a5a,#aaa79d);--panel:light-dark(#f4f4f3,#1c1d21);--line:light-dark(#d9d9d6,#34353b);--gold:light-dark(#8a5a00,#ffcb52);--bad:light-dark(#b3261e,#ff8a7a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -32,17 +32,18 @@ details{width:100%}summary{cursor:pointer;min-height:44px;display:inline-flex;al
 #src{padding-left:20px}
 </style></head><body data-state="start">
 <div id="game"><div id="sky" role="img" aria-label="A night sky over a hill and a lake"></div><div id="band">
-<section id="start"><h1>Star by Star</h1><p>Type a line, and a firework leaves a star where it belongs.</p><div class="row"><button id="go" class="go">Start with Orion</button><button class="plain" data-chart>Chart of the sky</button></div><details><summary>Options</summary><div class="row"><button id="sound" class="switch" aria-pressed="true">Sound</button><button id="less" class="switch" aria-pressed="false">Less motion</button></div></details></section>
+<section id="start"><h1>Star by Star</h1><p>Type a line, and a firework leaves a star where it belongs.</p><div class="row"><button id="go" class="go">Start</button><button class="plain" data-chart>Chart of the sky</button></div><details><summary>Options</summary><div class="row"><button id="sound" class="switch" aria-pressed="true">Sound</button><button id="less" class="switch" aria-pressed="false">Less motion</button></div></details></section>
 <section id="typing"><div id="words" aria-hidden="true"></div><div id="after" aria-hidden="true"></div><div id="foot"><span id="count" role="status"></span><button id="leave" class="plain">Leave</button></div><input id="key" aria-label="Type the line" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></section>
 <section id="end" aria-live="polite"><h2 id="name"></h2><p id="tale"></p><p class="nums" id="nums"></p><div class="row"><button id="on" class="go"></button><button id="again">Type it again</button><button class="plain" data-chart>Chart of the sky</button></div></section>
 </div></div>
 <main id="chart"><div class="row" style="justify-content:space-between"><h1>The chart of the sky</h1><button id="back">Back</button></div><p id="found" style="margin-top:8px"></p><div id="maps"><figure><canvas id="north" role="img" aria-label="The northern sky"></canvas><figcaption>North</figcaption></figure><figure><canvas id="south" role="img" aria-label="The southern sky"></canvas><figcaption>South</figcaption></figure></div><div id="said" role="status">Press a constellation to see its name.</div><ul id="all"></ul></main>
 <section id="boards">
-<h2>The boards</h2><p>The game above can be played. These are its screens on a phone in the light theme and on a computer in the dark one. Nothing here is on the site.</p>
-<h3>The start</h3><div class="set"><img alt="The start screen on a phone: Orion over a hill and a lake, a rule of one sentence, and one button" src="{{shot start-m}}"><img alt="The start screen on a computer" src="{{shot start-d}}"></div>
-<h3>The play</h3><p>Each key lifts the rocket. The last key of the line opens it where the star belongs. A line typed cleanly leaves a clear star; a slip leaves it in haze.</p><div class="set"><img alt="Playing on a phone: a rocket climbs toward a ring where the next star goes" src="{{shot play-m}}"><img alt="Playing on a computer: a firework opens in the Scorpion" src="{{shot play-d}}"></div>
-<h3>The end</h3><div class="set"><img alt="The end card on a phone: the figure, its name, a sentence, and the numbers" src="{{shot end-m}}"><img alt="The end card on a computer, with the Swan" src="{{shot end-d}}"></div>
-<h3>The chart of the sky</h3><p>All 88 constellations are drawn. Those you have found stand out with their pictures. On a light page the chart is ink on paper.</p><div class="set"><img alt="The chart on a phone, ink on paper" src="{{shot chart-m}}"><img alt="The chart on a computer, with six constellations found" src="{{shot chart-d}}"></div>
+<h2>The boards</h2><p><b>The true sky waits for its source.</b> The game is meant for the 88 constellations as they stand. The file of measured stars has been taken away until its terms have been read and allow any use. Until then these five figures, their stars, and the sky behind them are our own, placed by hand, so that the play can be judged. Eight true constellations are written and drawn, and come back with the file.</p>
+<p style="margin-top:8px">The game above can be played. These are its screens on a phone in the light theme and on a computer in the dark one. Nothing here is on the site.</p>
+<h3>The start</h3><div class="set"><img alt="The start screen on a phone: a gorilla of stars over a hill and a lake, a rule of one sentence, and one button" src="{{shot start-m}}"><img alt="The start screen on a computer" src="{{shot start-d}}"></div>
+<h3>The play</h3><p>Each key lifts the rocket. The last key of the line opens it where the star belongs. A line typed cleanly leaves a clear star; a slip leaves it in haze.</p><div class="set"><img alt="Playing on a phone: a rocket climbs toward a ring where the next star goes" src="{{shot play-m}}"><img alt="Playing on a computer: a firework opens in the Crow" src="{{shot play-d}}"></div>
+<h3>The end</h3><div class="set"><img alt="The end card on a phone: the figure, its name, a sentence, and the numbers" src="{{shot end-m}}"><img alt="The end card on a computer, with the Crow" src="{{shot end-d}}"></div>
+<h3>The chart of the sky</h3><p>Those you have found stand out with their pictures. On a light page the chart is ink on paper. It will hold all 88 constellations, with the rest faint.</p><div class="set"><img alt="The chart on a phone, ink on paper" src="{{shot chart-m}}"><img alt="The chart on a computer, with three figures found" src="{{shot chart-d}}"></div>
 <h3>With the themes the other way</h3><div class="set"><img alt="The play on a phone in the dark theme" src="{{shot other-m}}"><img alt="The chart on a computer in the light theme" src="{{shot other-d}}"></div>
 <h2 style="margin-top:48px">Decisions, with what I recommend</h2>
 <ol>
@@ -50,13 +51,13 @@ details{width:100%}summary{cursor:pointer;min-height:44px;display:inline-flex;al
 <li><b>What a mistake does.</b> It leaves that star in haze, and nothing is lost. The size of a star always stays true to the sky.</li>
 <li><b>Modes.</b> One constellation first. Then a night's sky, in which constellations rise and set until dawn. A daily one after that. No endless one, because the chart is the long game.</li>
 <li><b>The name.</b> Star by Star. The others: Light the Sky, Join the Stars, Points of Light, and The Night Sky.</li>
-<li><b>The pictures.</b> All 88 drawn by hand like these eight. It is the largest piece of work, and it could come in eight groups.</li>
+<li><b>The pictures.</b> All 88 drawn by hand, as these five are. It is the largest piece of work, and it could come in eight groups.</li>
 <li><b>Colors.</b> The sky, the hill, and the bursts use more than the five colors a game's stage may keep. I recommend the same allowance the new Fireworks scenery needs.</li>
 <li><b>People at the lake.</b> They stand still and look up. They are not the mascot, which does not appear here.</li>
-<li><b>Whose stories.</b> Stories of living peoples, here the Mi'kmaq, the Māori, and the Boorong, come from old printed sources. I recommend keeping them, each with its people named, once a newer source written by or with that people agrees.</li>
-<li><b>The star catalogue.</b> Its license is not confirmed. Please have it settled before anything ships.</li>
+<li><b>Whose stories.</b> Stories of living peoples, such as the Mi'kmaq, the Māori, and the Boorong, are among the eight that wait. They come from old printed sources. I recommend keeping them, each with its people named, once a newer source written by or with that people agrees.</li>
+<li><b>The star catalogue.</b> Pages on five hosts state the terms, and this session cannot reach them. I recommend that the first of them be opened to it, so that the terms can be read.</li>
 <li><b>The sound.</b> A machine made it and cannot hear it, so your ear decides.</li>
 </ol>
-<h2 style="margin-top:40px">Where the stories come from</h2><p>Each line was written from a passage that was opened and read, then read again by a second reader who had not written it.</p><ul class="src" id="src"></ul>
+<h2 style="margin-top:40px">Where the stories come from</h2><p>Four of the five tales were made up for this sketch. The crow's is a fable of Aesop's, told again in new words. The eight that wait were each written from sources, and read again against them by a second reader.</p><ul class="src" id="src"></ul>
 </section>
 <script>/*JS*/</script></body></html>

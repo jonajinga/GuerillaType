@@ -2,8 +2,7 @@
 import { shellSounds } from "../../../src/assets/js/fx/shell-sound.js";
 import { createHeavens } from "./heavens.js";
 import { drawChart } from "./chart.js";
-import { FIGURES } from "./sky.js";
-import { STORIES, SOURCES } from "./stories.js";
+import { FIGURES, STORIES, SOURCES } from "./ours.js";
 const $ = (id) => document.getElementById(id), body = document.body, FIG = Object.fromEntries(FIGURES.map((f) => [f.con, f])), quiet = matchMedia("(prefers-reduced-motion: reduce)");
 let less = quiet.matches, sound = true, ctx = null, loud = null, soft = null, sky = null, story = STORIES[0], line = 0, pos = 0, slips = 0, wrong = 0, keys = 0, began = 0, cards = 0, missed = new Set(), clears = [], done = false;
 const store = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem("star-by-star")) || {}; } catch {} return { get: () => v, put(c, r) { const w = v[c]; v[c] = { clear: Math.max(r.clear, w?.clear || 0), wpm: Math.max(r.wpm, w?.wpm || 0) }; try { localStorage.setItem("star-by-star", JSON.stringify(v)); } catch {} return w; } }; })();
@@ -95,6 +94,6 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if
 
 $("src").innerHTML = Object.values(SOURCES).map(([n, u]) => `<li>${n}. <a href="${u}">${u.replace("https://", "")}</a></li>`).join("");
 
-raise(); display(story); requestAnimationFrame(frame);
+$("go").textContent = `Start with ${inLine(nameOf(story))}`; raise(); display(story); requestAnimationFrame(frame);
 /* For the pictures and the measurements. */
 window.__s = { STORIES, FIG, play: (c) => play(STORIES.find((s) => s.con === c)), press, chart, card: (r) => { clearTimeout(cards); card(r); }, display: (c, cs, all) => display(STORIES.find((s) => s.con === c), cs, all), get sky() { return sky; }, get story() { return story; }, state, fit, set(c) { story = STORIES.find((s) => s.con === c); }, over: () => done };
