@@ -5,6 +5,8 @@
                                             made yet (.cache/music/audio)
      node scripts/music-sync.mjs            say what would be uploaded
      node scripts/music-sync.mjs --send     upload it
+     node scripts/music-sync.mjs list       write the site's list of them
+                                            (engine/bg-hosted.js)
 
    Options: --only=<id>,<id> makes just those; --pause=<ms> between two
    fetches (default 1500); --bucket, --live and R2_API as in r2-sync.mjs.
@@ -99,6 +101,29 @@ async function make() {
   if (bad.length) process.exitCode = 1;
 }
 
+/* The site's list, short, as every page that plays music reads it: each
+   maker once, and a line for each piece. A piece whose length is not
+   known yet is left out. */
+export function listModule(all = rows) {
+  const sets = new Map();
+  for (const r of all) {
+    if (!r.seconds) continue;
+    const base = r.page.replace(/[^/]+\/[^/]+\/?$/, "");
+    const k = JSON.stringify([r.artist, r.composer || "", r.license, base]);
+    if (!sets.has(k)) sets.set(k, []);
+    sets.get(k).push(JSON.stringify([r.id, r.version, r.title, r.seconds, r.page.slice(base.length).replace(/\/$/, "")]));
+  }
+  const out = [...sets].map(([k, list]) => { const [artist, composer, license, base] = JSON.parse(k); return `  { artist: ${JSON.stringify(artist)}, composer: ${JSON.stringify(composer)}, license: ${JSON.stringify(license)}, base: ${JSON.stringify(base)}, pieces: [\n${list.map((l) => `    ${l},`).join("\n")}\n  ] },`; });
+  return `/* The music on the data host, which the stations play. Written by
+   "node scripts/music-sync.mjs list" from scripts/music-sources.json;
+   do not edit it. A piece: its id, version, title, seconds, and the end
+   of its page's address after the set's \`base\`. */
+export const HOSTED = [
+${out.join("\n")}
+];
+`;
+}
+
 async function put(key, body, type, cache) {
   const token = process.env.CLOUDFLARE_API_TOKEN, account = process.env.CLOUDFLARE_ACCOUNT_ID;
   const url = `${API}/accounts/${encodeURIComponent(account)}/r2/buckets/${encodeURIComponent(BUCKET)}/objects/${key.split("/").map(encodeURIComponent).join("/")}`;
@@ -144,5 +169,7 @@ async function upload(send) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (args[0] === "make") await make(); else await upload(args.includes("--send"));
+  if (args[0] === "make") await make();
+  else if (args[0] === "list") fs.writeFileSync(path.join(ROOT, "src/assets/js/engine/bg-hosted.js"), listModule());
+  else await upload(args.includes("--send"));
 }

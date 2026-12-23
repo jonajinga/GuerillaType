@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: more music on the stations (2026-12-23)
+
+- 104 pieces, 8.9 hours, join from the data host: a new station, Long and still, at once, and Lo-fi from 11 pieces to 85 on December 27, by a new entry in its lists. The 17 music box pieces are on the host and on no station yet. `scripts/music-sync.mjs` makes and uploads them; `engine/bg-hosted.js` is the site's list, written from `scripts/music-sources.json`. No person has listened to them: they passed a measure for voices and one for sudden loudness.
+- A build that names no data host has none of them, and its stations play the site's own pieces.
+- A file that does not come is asked for once more, and then the station is silent until its next piece. A file shorter than its row says does the same.
+- `background-sound` has a part V, which serves the site as its own data host, with files that come and files that do not.
+
 ## Release 816: one black button in Your texts (2026-12-23)
 
 - The last three views on `check-one-button`'s list. Continue is the black button while Where you left off is there, and Add when it is not; Type on the sample and Save on a folder's new name are quiet. The list is empty, so every page the gate reads now holds the rule.

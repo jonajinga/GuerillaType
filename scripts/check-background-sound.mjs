@@ -125,7 +125,9 @@ function chk(ok, label, detail = "") {
 }
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
-const { BG_SOUNDS, BG_STATIONS, BG_NOISES, BG_LOOPS, BG_MUSIC, bgById, bgOnAir } = await import(join(ROOT, "src/assets/js/engine/bg-catalog.js"));
+const { BG_SOUNDS, BG_STATIONS, BG_NOISES, BG_LOOPS, BG_MUSIC, BG_HOSTED, bgById, bgPiece, bgOnAir, bgStationsHere } = await import(join(ROOT, "src/assets/js/engine/bg-catalog.js"));
+const { STATIONS } = await import(join(ROOT, "src/assets/js/engine/bg-stations.js"));
+const { setDataBase } = await import(join(ROOT, "src/assets/js/engine/data-url.js"));
 const { BG_TRACKS } = await import(join(ROOT, "src/assets/js/engine/bg-tracks.js"));
 const NOISE = await import(join(ROOT, "src/assets/js/engine/bg-noise.js"));
 const sources = JSON.parse(read("scripts/bg-audio-sources.json")).sounds;
@@ -319,7 +321,7 @@ console.log("\nU. running orders that have begun");
      of a piece in it. */
   const FILE = "scripts/lib/stations-begun.json";
   const kept = JSON.parse(read(FILE)), now = Date.now() / 1000;
-  const asIs = (s, l) => ({ from: l.from, pieces: l.pieces.map((id) => [id, (bgById(id) || {}).seconds]) });
+  const asIs = (s, l) => ({ from: l.from, pieces: l.pieces.map((id) => [id, (bgPiece(id) || {}).seconds]) });
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /* What is wrong with a set of stations, against what was kept. */
   const faults = (stations, keep, at) => {
@@ -332,26 +334,44 @@ console.log("\nU. running orders that have begun");
     for (const s of stations) s.lists.forEach((l, i) => {
       if (l.from <= at && !(keep[s.id] || [])[i]) out.push(`${s.id}: entry ${i + 1} has begun and is not in ${FILE}`);
       if (!i) return;
-      const b = s.lists[i - 1], whole = b.pieces.reduce((n, p) => n + bgById(p).seconds, 0), rounds = (l.from - b.from) / whole;
+      const b = s.lists[i - 1], whole = b.pieces.reduce((n, p) => n + bgPiece(p).seconds, 0), rounds = (l.from - b.from) / whole;
       if (!(rounds > 0) || Math.abs(rounds - Math.round(rounds)) * whole > 0.01) out.push(`${s.id}: entry ${i + 1} does not start at the end of a round`);
     });
     return out;
   };
   if (process.env.STATIONS_WRITE === "1") {
-    for (const s of BG_STATIONS) s.lists.forEach((l, i) => { const k = (kept[s.id] = kept[s.id] || []); if (l.from <= now && !k[i]) k[i] = asIs(s, l); });
+    for (const s of STATIONS) s.lists.forEach((l, i) => { const k = (kept[s.id] = kept[s.id] || []); if (l.from <= now && !k[i]) k[i] = asIs(s, l); });
     writeFileSync(join(ROOT, FILE), JSON.stringify(kept, null, 1) + "\n");
   }
-  const wrong = faults(BG_STATIONS, kept, now);
+  const wrong = faults(STATIONS, kept, now);
   chk(!wrong.length, "no running order that has begun was changed, and each new one starts at the end of a round", wrong.join("; "));
   /* The measure itself, on faults made here. */
-  const copy = () => JSON.parse(JSON.stringify(BG_STATIONS)), made = [];
-  const whole = (l) => l.pieces.reduce((n, p) => n + bgById(p).seconds, 0);
+  const copy = () => JSON.parse(JSON.stringify(STATIONS)), made = [];
+  const whole = (l) => l.pieces.reduce((n, p) => n + bgPiece(p).seconds, 0);
   { const c = copy(); c[0].lists[0].pieces.reverse(); made.push(["pieces moved", c, 1]); }
   { const c = copy(); c[0].lists[0].pieces.pop(); made.push(["a piece taken out", c, 1]); }
   { const c = copy(); c.shift(); made.push(["a station taken away", c, 1]); }
   { const c = copy(), l = c[0].lists.at(-1); c[0].lists.push({ from: l.from + whole(l) * 1e5, pieces: l.pieces.slice(1) }); made.push(["a new entry at the end of a round", c, 0]); }
   { const c = copy(), l = c[0].lists.at(-1); c[0].lists.push({ from: l.from + whole(l) * 1e5 + 30, pieces: l.pieces.slice(1) }); made.push(["a new entry in the middle of one", c, 1]); }
-  const missed = made.filter(([, c, n]) => faults(c, kept, now).length !== n).map(([name]) => name);
+  const missed = made.filter(([, c, n]) => (faults(c, kept, now).length > 0) !== (n > 0)).map(([name]) => name);
+  /* The pieces on the data host: a source for each, and a station's order
+     that holds with them, over every change of list. */
+  const made2 = JSON.parse(read("scripts/music-sources.json")).music;
+  const { listModule } = await import(join(ROOT, "scripts/music-sync.mjs"));
+  chk(read("src/assets/js/engine/bg-hosted.js") === listModule(made2), "engine/bg-hosted.js is what scripts/music-sources.json gives (node scripts/music-sync.mjs list)");
+  const poor = made2.filter((r) => !/^https:\/\//.test(r.page || "") || !/^https:\/\//.test(r.file || "") || !r.artist || !["CC0", "Public domain"].includes(r.license) || !/^\d{4}-\d\d-\d\d$/.test(r.checked || "") || !(r.seconds > 5));
+  chk(made2.length === BG_HOSTED.length && !poor.length && new Set(made2.map((r) => r.id)).size === made2.length, `each of the ${made2.length} pieces on the data host has its page, its file, a maker, a free license, the day it was read, and its length`, poor.map((r) => r.id).join(", "));
+  const strangers = STATIONS.flatMap((s) => s.lists.flatMap((l) => l.pieces.filter((p) => !bgPiece(p) || l.pieces.indexOf(p) !== l.pieces.lastIndexOf(p)).map((p) => `${s.id}: ${p}`)));
+  chk(!strangers.length, "every piece a station names is known, and named once in a list", strangers.join(", "));
+  setDataBase({ origin: "https://data.example" });
+  const off = [];
+  for (const s of bgStationsHere()) for (const l of s.lists) {
+    let t = Math.max(s.lists[0].from, l.from - 3000), before = null;
+    for (let k = 0; k < 400; k++) { const a = bgOnAir(s, t + 0.01); if (before && (a.piece !== before.next[0] || a.piece === before.piece)) off.push(`${s.id} at ${Math.round(t)}`); t += a.left + 0.01; before = a; }
+  }
+  const withHost = bgStationsHere().length;
+  setDataBase({ origin: "" });
+  chk(!off.length && withHost === STATIONS.length, `with the data host, ${withHost} stations, each change of list falling between two pieces`, off.slice(0, 5).join(", "));
   chk(!missed.length, "and the check finds pieces moved or taken out, a station taken away, and a start in mid-round, and passes a right one", missed.join(", "));
 }
 
@@ -371,13 +391,22 @@ const TYPES = {
 };
 /* Cloudflare Pages answers ranges; so does this server, as a 206. */
 const served = [];
+/* Set by V: the pages then name this server as their data host, whose
+   clock runs `ahead`, and whose files may be `gone`. */
+let host = null;
 const server = createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://x");
     let p = normalize(decodeURIComponent(u.pathname)).replace(/^(\.\.[/\\])+/, "");
+    if (host) res.setHeader("Date", new Date(Date.now() + host.ahead * 1000).toUTCString());
+    if (host && p.startsWith("/audio/")) {
+      if (host.gone) { served.push({ path: u.pathname, range: req.headers.range || "" }); res.writeHead(404); res.end(); return; }
+      p = BG_MUSIC.find((t) => t.seconds > 250).file;
+    }
     let file = join(SITE, p);
     if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, "index.html");
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if (host && file.endsWith(".html")) body = Buffer.from(String(body).replace(/<meta content="" name="?gt-data"?/, `<meta content="${B}" name=gt-data`));
     const type = TYPES[extname(file)] || "application/octet-stream";
     const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
     served.push({ path: u.pathname, range: req.headers.range || "" });
@@ -726,6 +755,66 @@ console.log("\nT. stations");
   s = await STATE(p);
   chk(s.status !== "playing", "and the next page leaves it stopped", s.status);
   await ctx.close();
+}
+
+/* ── V. the stations' pieces on the data host ── */
+console.log("\nV. the pieces on the data host");
+{
+  const SID = "st-long-still";
+  setDataBase({ origin: B });
+  const st = bgStationsHere().find((s) => s.id === SID);
+  /* Twenty seconds into a piece, by the page's clock and the site's. */
+  let start = Date.now() / 1000; { const a = bgOnAir(st, start); start += a.left + 20; }
+  const first = bgOnAir(st, start).piece;
+  host = { ahead: start - Date.now() / 1000, gone: false };
+  const { ctx, p } = await fresh(DESK, { bgSound: SID });
+  await ctx.addInitScript((by) => {
+    const now = Date.now.bind(Date); Date.now = () => now() + by * 1000;
+    const A = window.Audio; window.Audio = function (...a) { const e = new A(...a); (window.__els = window.__els || []).push(e); return e; };
+  }, host.ahead);
+  await practice(p);
+  served.length = 0;
+  await p.click(".bg-float");
+  let s = await until(p, (x) => x.status === "playing");
+  const asked = () => served.filter((x) => x.path.startsWith("/audio/")).map((x) => x.path);
+  chk(s.status === "playing" && s.track === first.id && asked().length > 0 && asked().every((x) => x === `/audio/${first.id}-1.m4a`), "a station plays its piece from the data host, and asks for no other", `${s.status} ${s.track} ${[...new Set(asked())].join(", ")}`);
+  await p.evaluate(() => { const a = document.createElement("a"); a.href = "/privacy/"; document.body.append(a); a.click(); });
+  await p.waitForURL("**/privacy/"); await p.waitForLoadState("load");
+  s = await until(p, (x) => x.status === "playing");
+  chk(s.status === "playing" && s.track === first.id, "and goes on over a link", `${s.status} ${s.track}`);
+  /* The next file does not come, and then it does. */
+  host.gone = true;
+  await p.evaluate(() => { const e = window.__els.filter((x) => !x.paused).pop(); e.src = e.src.replace(/\?.*|$/, "?again"); e.play().catch(() => {}); });
+  s = await until(p, (x) => x.missing === true);
+  chk(s.missing === true && s.status === "playing", "a file that does not come leaves the station silent, saying so, and the page whole", JSON.stringify({ missing: s.missing, status: s.status }));
+  host.gone = false;
+  s = await until(p, (x) => x.missing === false, 9000);
+  chk(s.missing === false && (await p.evaluate(() => window.__els.some((x) => !x.paused && x.currentTime > 0))), "asked for once more, it plays on", String(s.missing));
+  await ctx.close();
+  host.gone = true;
+  const two = await fresh(DESK, { bgSound: SID });
+  await practice(two.p);
+  await two.p.click(".bg-float");
+  s = await until(two.p, (x) => x.status === "failed");
+  chk(s.status === "failed" && /Long and still could not be loaded\. Check your connection, then press play again\./.test(s.error), "with nothing to play at the first press, it says so and what to do", `${s.status} ${s.error}`);
+  const alive = await two.p.evaluate(() => { document.getElementById("tt-input").focus(); return document.querySelectorAll(".tt-char").length > 5; });
+  await two.p.keyboard.type("th", { delay: 40 });
+  chk(alive && (await two.p.evaluate(() => document.querySelectorAll(".tt-char--correct,.tt-char--incorrect").length)) === 2, "and typing goes on");
+  await two.ctx.close();
+  host = null;
+  setDataBase({ origin: "" });
+  const link = await fresh();
+  await link.p.goto(B + "/settings/sound/", { waitUntil: "load" });
+  const has = await link.p.evaluate(() => !!document.querySelector("[data-bg-unfit]"));
+  if (has) {
+    await link.p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 10000 }).catch(() => {});
+    chk(await link.p.isHidden("[data-bg-unfit]"), "Not fit for typing is hidden while nothing plays");
+    await link.p.selectOption("#pref-bgSound", "st-lofi"); await link.p.click("#bg-play");
+    s = await until(link.p, (x) => x.status === "playing"); await link.p.waitForTimeout(300);
+    const href = decodeURIComponent(await link.p.getAttribute("[data-bg-unfit]", "href"));
+    chk((await link.p.isVisible("[data-bg-unfit]")) && href.includes("/contact/?about=idea&idea=") && href.includes(`"${bgPiece(s.track).name}" by`), "beside a piece that plays, it opens the contact form with the piece named", href);
+  }
+  await link.ctx.close();
 }
 
 /* ── N. Settings ── */

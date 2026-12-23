@@ -76,5 +76,64 @@
     ]
    ]
   }
+ ],
+ "st-long-still": [
+  {
+   "from": 1767225600,
+   "pieces": [
+    [
+     "h-cosmic-waves",
+     1983.805
+    ],
+    [
+     "h-too-brief-a-time-to-be-anything",
+     2700.097
+    ],
+    [
+     "h-20-minute-meditation-1",
+     1277.577
+    ],
+    [
+     "h-20-minute-meditation-2",
+     1202.203
+    ],
+    [
+     "h-20-minute-meditation-3",
+     1199.846
+    ],
+    [
+     "h-20-minute-meditation-5",
+     1199.134
+    ],
+    [
+     "h-20-minute-meditation-7",
+     1199.594
+    ],
+    [
+     "h-20-minute-meditation-8",
+     1206.282
+    ],
+    [
+     "h-20-minute-meditation-10",
+     1251.551
+    ],
+    [
+     "h-20-minute-meditation-11",
+     1199.953
+    ],
+    [
+     "h-20-minute-meditation-12",
+     1343.953
+    ],
+    [
+     "h-dreamscape",
+     1318.942
+    ],
+    [
+     "h-20-minute-meditation-9",
+     1181.742
+    ]
+   ]
+  }
  ]
 }
