@@ -35,6 +35,8 @@
      begin    the line the book begins at, where no heading marks it
      alone    true: a chapter's title goes without its part's
      titles   { "as printed": "as shown" }
+     over     headings that begin a part, of the same level as its chapters
+     call     what a chapter is that has only a number ("Letter")
      lines    what a line set as a paragraph says when it is a chapter's
               name, where the page has no headings
      named    true where a numbered chapter's name is its first line
@@ -136,7 +138,7 @@ export function flow(body, row = {}) {
   let open = 0;
   const kept = [];
   for (const p of parts) {
-    if (p.h) { if (!open) kept.push(p); continue; }
+    if (p.h) { open = 0; kept.push(p); continue; }
     let x = "", note = "";
     for (let i = 0; i < p.x.length; i++) {
       const c = p.x[i];
@@ -146,8 +148,9 @@ export function flow(body, row = {}) {
     }
     if (note.trim()) out.push(["a note in the text", tidy(note).slice(0, 200), tidy(note).split(" ").length]);
     x = x.replace(/\s?\[(\d{1,3}|\*+)\]/g, "").replace(/(^|[\s>])\*[a-z]{1,2}(?=[\s<.,;:]|$)/g, "$1");
-    if (row.refs) { if (/^<p>\s*\(\d{1,2}\)/.test(x)) { out.push(["a note under the text", tidy(x.replace(/<[^>]+>/g, "")).slice(0, 200), x.split(" ").length]); continue; } x = x.replace(/\s?\(\d{1,2}\)/g, ""); }
+    if (row.refs) { if (/^<p>\s*\(\d{1,2}\)/.test(x)) { out.push(["a note under the text", tidy(x.replace(/<[^>]+>/g, "")).slice(0, 200), x.split(" ").length]); continue; } x = x.replace(/\s?\(\d{1,2}\)/g, "").replace(/,,/g, ","); }
     x = x.replace(/\s?\{(illust(ration)?|sic|signature)\.?\}/gi, "").replace(/\s*[{}]\s*/g, " ");
+    x = x.replace(/(?<![\p{L}_])_(\p{L}[^_<]{0,80}?)_(?![\p{L}_])/gu, "$1").replace(/(\p{Ll}{2})\.\.(?=\s|<)/gu, "$1.");
     x = x.replace(/ {2,}/g, " ").replace(/ ([,.;:])/g, "$1").replace(/ <\/p>/g, "</p>");
     if (x.replace(/<[^>]+>/g, "").trim()) kept.push({ ...p, x });
   }
@@ -190,7 +193,7 @@ export function titleCase(t) {
 }
 
 /* A heading's name: no mark of a note, no comma at its end. */
-const nameOf = (h, row) => row.titles?.[h] ?? titleCase(h.replace(/\s*\[[\s\d]*\]/g, "").replace(/\s+([.,;])/g, "$1").replace(/[,;:]$/, ""));
+const nameOf = (h, row) => row.titles?.[h] ?? titleCase(h.replace(/\s*\[[\s\d]*\]|\s*\(\d{1,2}\)$/g, "").replace(/^\[(.*)\]$/, "$1").replace(/\s+([.,;])/g, "$1").replace(/[,;:]$/, ""));
 /* A heading of the title page: by whom, or the writer's or the
    translator's name alone. */
 const titlePage = (h, row) => !/^(the|a|life)\b/i.test(h) && (/^(by|written|translated|edited|retold|illustrated)\b/i.test(h) || [row.author, row.translator].some((n) => n && h.length < n.length + 14 && new RegExp(`\\b${n.split(" ").at(-1)}\\b`, "i").test(h)));
@@ -198,10 +201,10 @@ const titlePage = (h, row) => !/^(the|a|life)\b/i.test(h) && (/^(by|written|tran
 /* The numbers printed before the names ("III.—TO HIS BROTHER", "XII THE
    GIANT'S PUPIL") go, as they do from "Chapter XII: The Giant's Pupil";
    but where two chapters would then have one name, they stay. */
-const NUM = /^(?:(?:chapter|part|lecture|letter)\s+)?([IVXLC]+|\d+)(?:\s*[.:]\s*[—–-]?\s*|\s*[—–]\s*|\s+)(?=\S*[A-Za-z“‘])/i;
+const NUM = /^(?:(?:chapter|part|lecture|letter|section)\s+)?((?:\d+\.)*(?:[IVXLC]+|\d+))(?:\s*[.:]\s*[—–-]?\s*|\s*[—–]\s*|\s+)(?=\S*[A-Za-z“‘])/i;
 function unnumber(chapters) {
   const hit = chapters.filter((c) => NUM.test(c.title));
-  if (hit.length < 3 || !hit.some((c) => /^\W*(chapter |part |lecture |letter )?(II|2)\b/i.test(c.title))) return;
+  if (hit.length < 3 || !hit.some((c) => /^\W*(chapter |part |lecture |letter |section )?(\d+\.)*(II|2)\b/i.test(c.title))) return;
   const bare = (c) => { const t = c.title.replace(NUM, ""); return t === t.toUpperCase() ? titleCase(t) : titleCase(t[0].toUpperCase() + t.slice(1)); };
   const name = (c) => `${c.part}|${bare(c)}`, count = {};
   for (const c of hit) count[name(c)] = (count[name(c)] || 0) + 1;
@@ -220,9 +223,10 @@ export function chaptersOf(parts, row) {
   const deep = levels[levels.length - 1], skip = (row.skip || []).map((s) => new RegExp(s, "i"));
   const chapters = [], out = [];
   const any = (list) => (list || []).map((s) => new RegExp(s, "i")), mute = any(row.mute), flat = any(row.flat);
-  const NUMBERED = /^(chapter|book|part|letter|lecture)?\s*[IVXLC\d]+\.?$/i;
+  const NUMBERED = /^((chapter|book|part|letter|lecture|section)?\s*[IVXLC\d]+|chapter ((twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(-\w+)?|\w+teen|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve))\.?$/i;
   const stop = row.stop ? new RegExp(row.stop) : null;
   const begin = row.begin ? new RegExp(row.begin) : null;
+  const over = row.over ? new RegExp(row.over) : null;
   let ended = false, begun = false;
   let part = "", cur = null, off = false, bare = false, under = "";
   for (let i = from; i < to; i++) {
@@ -236,17 +240,18 @@ export function chaptersOf(parts, row) {
       if (off) { cur = null; out.push(["a part left out", p.t, 0]); continue; }
       if (!levels.includes(p.h)) { if (row.from || chapters.length) { cur = { part: "", title: t, x: [] }; chapters.push(cur); bare = true; } continue; }
       /* "Chapter I" and then its name, in two headings of one level. */
-      if (cur && !cur.x.length && bare && p.h === deep && /^(chapter|book|part|letter|lecture)?\s*[IVXLC\d]+\.?$/i.test(cur.title)) { cur.title = `${cur.title.replace(/\.$/, "")}: ${t}`; bare = false; continue; }
+      if (cur && !cur.x.length && bare && p.h === deep && NUMBERED.test(cur.title)) { cur.title = `${cur.title.replace(/\.$/, "")}: ${t}`; bare = false; continue; }
+      if (over && over.test(p.t)) { part = t; cur = { part: "", title: t, x: [], over: 1 }; chapters.push(cur); bare = NUMBERED.test(t); continue; }
       if (p.h !== deep && levels.length > 1) { part = t; cur = { part: "", title: t, x: [], over: 1 }; chapters.push(cur); bare = false; continue; }
       /* "A Voyage to Lilliput", with nothing under it, and then "Chapter I":
          its chapters go by its name. */
       if (cur && !cur.x.length && !NUMBERED.test(cur.title) && NUMBERED.test(t) && levels.length === 1) under = same(cur.title, row.title) || titlePage(cur.title, row) ? "" : cur.title;
       else if (!NUMBERED.test(t)) under = "";
-      cur = { part: row.alone ? "" : levels.length > 1 ? part : under, title: t, x: [] }; chapters.push(cur); bare = true;
+      cur = { part: row.alone ? "" : over || levels.length > 1 ? part : under, title: t, x: [] }; chapters.push(cur); bare = true;
       continue;
     }
     if (off || !cur) { const w = (p.x || p.t).replace(/<[^>]+>/g, " "); out.push([off ? "a part left out" : "before the first chapter", tidy(w).slice(0, 160), tidy(w).split(" ").length]); continue; }
-    if (p.h) { if (!cur.x.length && bare && /^(chapter|book|letter|lecture|part)?\s*[IVXLC\d]+\.?$/i.test(cur.title)) { cur.title = `${cur.title.replace(/\.$/, "")}: ${nameOf(p.t, row)}`; bare = false; } else cur.x.push(`<p>${esc(p.t)}</p>`); continue; }
+    if (p.h) { if (!cur.x.length && bare && NUMBERED.test(cur.title)) { cur.title = `${cur.title.replace(/\.$/, "")}: ${nameOf(p.t, row)}`; bare = false; } else cur.x.push(`<p>${esc(p.t)}</p>`); continue; }
     if (stop && stop.test(p.x.replace(/<[^>]+>/g, " "))) { ended = true; }
     if (ended) { out.push(["after the end", tidy(p.x.replace(/<[^>]+>/g, " ")).slice(0, 160), 1]); continue; }
     if (begin && !begun) { if (!begin.test(tidy(p.x.replace(/<[^>]+>/g, " ")))) { out.push(["before the beginning", tidy(p.x.replace(/<[^>]+>/g, " ")).slice(0, 160), 1]); continue; } begun = true; }
@@ -263,6 +268,7 @@ export function chaptersOf(parts, row) {
   /* "Chapter I", and its name set as a line of the text. */
   const named = row.named && new RegExp(row.named === true ? "." : row.named, "i");
   if (named) for (const c of chapters) if (named.test(c.title) && c.x.length > 1 && NUMBERED.test(c.title) && words(c.x[0]).length < 300) { const n = c.x.shift(); c.title = `${c.title.replace(/\.$/, "")}: ${nameOf(words(n), row)}`; }
+  if (row.call) for (const c of chapters) if (/^([IVXLC]+|\d+)\.?$/.test(c.title)) c.title = `${row.call} ${c.title.replace(/\.$/, "")}`;
   if (!row.keep) unnumber(chapters);
   for (const c of chapters) if (same(c.part, c.title)) c.part = "";
   /* A chapter's name set again as its first line. */
@@ -272,7 +278,7 @@ export function chaptersOf(parts, row) {
   /* A row of figures from a table, a lone number that marked a section,
      and the owner of a photograph. */
   const FIGURES = (t) => { const w = t.split(" "), n = w.filter((v) => /\d/.test(v)).length; return w.length > 12 && n > w.length * 0.4; };
-  for (const c of chapters) c.x = c.x.filter((x) => { const t = words(x), why = FIGURES(t) ? "a table" : /^([IVXLC]+|\d{1,3})\.?$/.test(t) && c.x.length > 1 ? "a section's number" : /^©/.test(t) ? "not the book's words" : ""; if (why) out.push([why, t.slice(0, 160), t.split(" ").length]); return !why; });
+  for (const c of chapters) c.x = c.x.filter((x) => { const t = words(x), why = /^BOOK ?\d+ ?\|/.test(t) ? "not the book's words" : FIGURES(t) ? "a table" : /^([IVXLC]+|\d{1,3})\.?$/.test(t) && c.x.length > 1 ? "a section's number" : /^©/.test(t) ? "not the book's words" : ""; if (why) out.push([why, t.slice(0, 160), t.split(" ").length]); return !why; });
   /* A line all in capitals is set as a title is. */
   for (const c of chapters) c.x = c.x.map((x) => { const t = words(x); return !/\p{Ll}/u.test(t) && t.split(" ").length > 3 && (t.match(/\p{Lu}/gu) || []).length > 12 && /^<p>/.test(x) && !/<br/.test(x) ? `<p>${esc(titleCase(t))}${/[.]$/.test(t) ? "." : ""}</p>` : x; });
   /* Words an old book sets in capitals to open a chapter. */
