@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 827: choices side by side are keys when touched (2026-12-23)
+
+- The second release of plans/keys.md. Every segmented choice (Stats, Settings, the games, the Shop, the lists), the mode bar with the sheet it becomes on a phone, and a run's tools come up as keys under the pointer or the focus and go flat with the press. The chosen one is a key held down.
+- One rule in `segmented.css` draws them all. Its front edge is inside the cap, since the well cuts what leaves it, so nothing moves and nothing is cut. `wireKeys` in `nav.js` answers the press.
+
 ## Release 826: Keep the Fire in a clearing seen from above, with your own gorilla (2026-12-23)
 
 - Steps 1 and 2 of plans/keep-the-fire.md, section 33. The stage is new and the rules are not: `games/fire-rules.js` is untouched, so Short night, Long night and One at a time keep their waves, their five kinds, their cards and their bests.
