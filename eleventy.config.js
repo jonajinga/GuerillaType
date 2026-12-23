@@ -309,7 +309,9 @@ const CSS_ORDER = [
   "pages/search.css",
   /* /ranks/ (release 211): the ranks, their insignia and your own. */
   "pages/ranks.css",
-  /* /coach/ (release 408): what your stats say, in a grouped list. */
+  /* Figures you see (util/figures.js), for each page that draws them. */
+  "pages/figures.css",
+  /* /coach/ (release 408): the week, and what your stats say. */
   "pages/coach.css",
   /* Phase 6's You pages and public profile (a stub until then). */
   "pages/profile.css",
@@ -368,7 +370,7 @@ const PAGE_BUNDLES = {
   /* The ranks page (release 211). */
   ranks: ["pages/apple.css", "pages/ranks.css"],
   /* The Coach (release 408). */
-  coach: ["pages/apple.css", "pages/coach.css", "pages/popup.css"],
+  coach: ["pages/apple.css", "pages/figures.css", "pages/coach.css", "pages/popup.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
   /* Release 31: its Filters sheet is the list pages' (list-controls.css). */
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],

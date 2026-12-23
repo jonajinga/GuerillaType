@@ -37,6 +37,8 @@ The same rules, in the form the maintainer's coding sessions read, are in `CLAUD
 
 **The G board is the one in the gorilla.** A keyboard a person owns sits on their desk and skins the live keyboard; the gorilla always holds the G board. *Why:* it is the one that looks right there. *Checked by:* the art gates. (CLAUDE.md: "Keyboards are owned, not worn")
 
+**One black button on a page.** The filled button is the one thing a page asks for. Every other action is quiet, and an underlined link that stands alone as an action is a quiet button. A window over a page keeps its own. *Why:* four heavy buttons ask for four things at once, and a person has to read them all to choose. *Checked by:* `npm run one-button`, with a list of the pages still to be mended that only shrinks. (CLAUDE.md: "One black button on a page")
+
 **Text is never cut off.** No ellipsis or clipping on words a person reads; a long name or label wraps onto another line. Only text a person typed into a field may scroll inside it. *Why:* a word you cannot read is a word the site did not say. *Checked by:* `npm run no-cut`. (CLAUDE.md: "Text is never cut off")
 
 **One way to reach the owner.** The contact form, and live chat while the founder is online. No email address on the site, ever. *Why:* one place to answer keeps the answers kept. *Checked by:* `npm run contact`. (CLAUDE.md: "The contact form and live")
@@ -88,3 +90,4 @@ The rules above are how things stand. These are the ones that replaced an earlie
 - **December 23, 2026.** Camps. The picture of a camp may use about a dozen flat colors in each theme, where a stage has five. Its people sit by the fire as still pictures, and a head may be turned to face it. A camp's name stays the site's (`plans/groups.md`).
 - **December 23, 2026.** Picture stories. The drawing of a story may use about a dozen flat colors in each theme, a story may have a few low sounds with a switch, though it is not a game, and the gorilla may stand on its first page and its last. Until then a stage had five colors, sounds were for games, and the mascot acted only in Keep the Fire (`plans/stories-and-courses.md`, decision 6).
 - **December 23, 2026.** A child's place on a shared computer. For a child alone, three rules bend: some features are left out (boards, strangers, friends, chat, sharing, answers from a model, and giving), the yearly campaign does not show, and the lock on the adult's own place has no switch while a child's place is there. The account service is told nothing of the child (`plans/groups.md`, `plans/families.md`).
+- **December 23, 2026.** One black button on a page. Until then a page could have several of equal weight (`plans/plain-to-seen.md`).
