@@ -279,9 +279,7 @@ The result tags on offer come from a fixed list of words, the lettered settings 
 
 **What I see of the accounts.** On a page only I can open, I see each account's codename, the day it joined and when it last synced, and counts across all accounts, such as how many there are, how many joined each day, how many were active, and how many duels, camps and votes there were. I never see an email address there.
 
-<h3 id="speaks">Which profile speaks for you</h3>
-
-A browser can hold several profiles and one account. A profile that speaks for your account sends what others see of you: its picture, its rank, its runs on the boards, and what it shares with friends. Its service points and coins are your account's. A profile that does not speak sends none of this, and the runs you share from it name nobody. It still syncs, if its own switch is on, so its settings and runs are kept in your account for your other devices. With several profiles, the one your public page is published from speaks, and the others wait until you turn them on, under You → Account. Turning a profile off deletes nothing already published.
+<p id="speaks"><strong>Which profile speaks for you.</strong> A browser can hold several profiles and one account. A profile that speaks for your account sends what others see of you: its picture, its rank, its runs on the boards, and what it shares with friends. Its service points and coins are your account's. A profile that does not speak sends none of this, and the runs you share from it name nobody. It still syncs, if its own switch is on, so its settings and runs are kept in your account for your other devices. With several profiles, the one your public page is published from speaks, and the others wait until you turn them on, under You → Account. Turning a profile off deletes nothing already published.</p>
 
 A browser that is signed in is open to anyone who uses it: whichever profile is open, they can read your messages and your inbox, write to your friends, and change your account. Sign out on a computer you share with someone who should not.
 

@@ -158,7 +158,8 @@ else {
     const b = await open({ profiles: said, active: "p-two", page: "p-one" });
     await b.p.waitForTimeout(1500); await run(b.p); await b.p.waitForTimeout(3500);
     chk(mine(b.asked).length === 0 && b.asked.some((x) => x.path.startsWith("/sync")), "the one that does not: none of them is asked for, and it still syncs", J(mine(b.asked)));
-    chk(!b.asked.some((x) => x.path === "/inbox/count" && x.q !== "?here=0"), "and the account is not said to be here", J(b.asked.filter((x) => x.path === "/inbox/count")));
+    const here0 = (x) => x.asked.filter((y) => y.path === "/inbox/count").map((y) => y.q);
+    chk(here0(b).length > 0 && here0(b).every((q) => q === "?here=0") && here0(a).length > 0 && here0(a).every((q) => !q), "the inbox is counted for both, and only the one that speaks says the account is here", J([here0(a), here0(b)]));
     const here = await b.p.evaluate(async () => {
       const [m, w, h, purse, posting] = await Promise.all(["profiles", "social/worn", "share/share-handle", "social/purse-kept", "lb/posting"].map((x) => import(`/assets/js/${x}.js`)));
       return { rank: ((m.getActive().skill || {}).kept || {}).n || 0, mine: w.myCodename(), share: h.shareHandle(), purse: purse.uid(), posting: posting.postingOn("u-1"), line: posting.offHtml() };

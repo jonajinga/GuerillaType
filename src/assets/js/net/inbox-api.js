@@ -3,14 +3,14 @@
 
    Every call goes through apiFetch in net/api.js, the one place that
    knows the API origin and the credentials. Only pages and parts that
-   exist in builds with accounts import { speaks } from "../social/speaks.js";
-import this, and only while somebody
+   exist in builds with accounts import this, and only while somebody
    is signed in. Reads are `quiet`: a 401 from a page that was only
    looking must not sign anybody out.
 
    An account service from before release 35 answers 404 to all of
    these; callers treat that as "no inbox here" and show nothing. */
 
+import { speaks } from "../social/speaks.js";
 import { apiFetch } from "./api.js";
 
 const enc = encodeURIComponent;
