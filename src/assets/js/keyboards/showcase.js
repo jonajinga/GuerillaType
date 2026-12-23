@@ -46,7 +46,7 @@ export const checked = (raw) => cleanPublicBuild(raw, pieceOf);
 
 /* What a keyboard on the page is drawn from: { build, worn, r }. */
 export function wearOf(pub) {
-  const build = buildOfPublic(pub), worn = wornOf(build, new Set(pub.parts));
+  const build = buildOfPublic(pub), worn = wornOf(build, new Set(build.parts));
   return { build, worn, r: resolveBuild({}, build, worn) };
 }
 
@@ -60,6 +60,7 @@ const shortName = (id) => partOf(id).name.replace(/^[^,]+,\s*/, "").replace(/^yo
 const withNoun = (t, noun) => { const i = t.indexOf(" with "); return i > 0 ? `${t.slice(0, i)} ${noun}${t.slice(i)}` : `${t} ${noun}`; };
 export function madeOf(pub) {
   const { worn } = wearOf(pub), info = worn.ids.board && keyboardInfo(worn.ids.board), out = [];
+  if (pub.free) out.push("board of their own");
   if (info) { const t = boardName(info); out.push(/\bboard$|keyboard$/i.test(t) ? t : `${t} board`); }
   for (const k of PART_KINDS) if (worn.ids[k]) out.push(withNoun(shortName(worn.ids[k]), AFTER[k]));
   const t = out.join(", ");
@@ -83,6 +84,7 @@ export async function drawBuild(pub, { layout = "qwerty", moving = false, keepSt
   showLiveKeyboard(true);
   const names = PART_KINDS.filter((k) => worn.ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${shortName(worn.ids[k]).toLowerCase()}`);
   const info = worn.ids.board && keyboardInfo(worn.ids.board);
+  if (pub.free) names.unshift("a board of their own");
   if (info) names.unshift(`board ${boardName(info).toLowerCase()}`);
   return describeBuild(r, { parts: names });
 }

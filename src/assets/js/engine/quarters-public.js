@@ -69,7 +69,7 @@ export function deskKeyboard(profile) {
    public-build.js). None for a person with no build and no board. */
 export function buildPart(profile) {
   const p = profile && typeof profile === "object" ? profile : {};
-  try { return publicBuildOf(settledKeyboard(p), new Set(ownedIds(p)), pieceOf); } catch { return null; }
+  try { return publicBuildOf(settledKeyboard(p), new Set(ownedIds(p)), pieceOf, (p.preferences || {}).freeBoards); } catch { return null; }
 }
 
 /* A summary with its quarters part, while the switch is on, and its

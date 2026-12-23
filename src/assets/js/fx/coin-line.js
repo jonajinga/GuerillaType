@@ -2,8 +2,7 @@
    of 28 November 2026, regrouped on December 7, 2026): when a run earns
    something, one line under the three numbers, the coin drawing and what
    the run earned ("Earned 34 coins, 0.40 wpm measured speed, ..."). The line rises in, the number counts up from 0 and the coin
-   turns once on its vertical axis, all with anime.js, which the site
-   serves itself (the same file the count-up and the games load).
+   turns once on its vertical axis.
 
    The line is in the page from the start with its final number, so a
    screen reader reads it whole; the drawing says GuerillaCoin to one
@@ -11,9 +10,9 @@
    and under automation it moves only when a gate asks
    (window.__ttCoin), as the supply drop does. */
 
-import { reducedMotion } from "../util/motion.js";
+import { reducedMotion, motionToken } from "../util/motion.js";
 import { icon } from "../util/icons.js";
-import { ANIME_URL } from "./count-up.js";
+import { countUp, COUNT_MS } from "./count-up.js";
 import { insigniaSvg } from "../og/rank-art.js";
 import { ownRankNo } from "../social/rank-tag.js";
 
@@ -216,28 +215,18 @@ export function updateEarned(box, p) {
   return true;
 }
 
-/* Play the line once. `still` draws it at once, as with reduced motion. */
-export async function playCoinLine(line, still = false) {
+/* Play the line once, in its turn: after the card's numbers have counted
+   (plans/motion-2.md, M4), so it does not move while they are read. It is
+   unseen and keeps its room until then. `still` draws it at once, as with
+   reduced motion. */
+export function playCoinLine(line, still = false, { delay = COUNT_MS } = {}) {
   if (!line) return;
   const digits = line.querySelector(".results__earned-n span");
   const mark = line.querySelector(".results__coin");
   const n = Number(line.dataset.coins) || 0;
-  if (still || reduced() || (navigator.webdriver && !window.__ttCoin) || !digits || !n) return;
-  /* Hidden until anime.js answers, so the line does not flash in its
-     final state and then jump; if it never answers, it is shown. */
-  line.style.opacity = "0";
-  let A = null;
-  try { A = await import(ANIME_URL); } catch { A = null; }
-  if (!A || !A.animate || !line.isConnected) { line.style.opacity = ""; return; }
+  if (still || reduced() || (navigator.webdriver && !window.__ttCoin) || !digits || !n || typeof line.animate !== "function") return;
   window.__ttCoinAnimated = true;
-  const v = { n: 0 };
-  const show = () => { digits.textContent = Math.round(v.n).toLocaleString("en-US"); };
-  show();
-  digits.setAttribute("aria-hidden", "true");
-  A.animate(line, { opacity: [0, 1], translateY: [10, 0], duration: 420, ease: "outExpo", onComplete: () => { line.style.opacity = ""; line.style.transform = ""; } });
-  A.animate(v, {
-    n, duration: 900, delay: 150, ease: "outExpo", onUpdate: show,
-    onComplete: () => { v.n = n; show(); digits.removeAttribute("aria-hidden"); },
-  });
-  if (mark) A.animate(mark, { rotateY: [0, 360], duration: 900, delay: 150, ease: "inOutQuad" });
+  line.animate([{ opacity: 0, transform: `translateY(${motionToken("--move-far", "8px")})` }, { opacity: 1, transform: "none" }], { duration: 350, delay, easing: motionToken("--ease-spring"), fill: "backwards" });
+  if (mark) mark.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(360deg)" }], { duration: COUNT_MS, delay, easing: motionToken("--ease") });
+  countUp([digits], { delay, asked: true });
 }

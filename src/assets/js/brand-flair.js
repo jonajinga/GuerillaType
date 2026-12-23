@@ -96,7 +96,7 @@ async function init(trigger) {
       arrow: true,
       theme: "guerilla",
       delay: [60, 60],
-      duration: [120, 80],
+      duration: [150, 130],
       placement: isMobile ? "top" : "right",
       offset: [0, 10],
       interactive: false,

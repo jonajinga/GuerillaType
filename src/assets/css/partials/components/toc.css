@@ -59,7 +59,7 @@
   color:var(--fg-1);text-decoration:none;
   border-left:2px solid transparent;
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;
-  transition:color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+  transition:color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
 }
 .article-toc__list a:hover{color:var(--fg-0);border-left-color:var(--rule);background:var(--bg-2)}
 .article-toc__list a.is-active{color:var(--fg-0);font-weight:var(--fw-semibold);border-left-color:var(--fg-0);background:transparent}
@@ -71,9 +71,9 @@
    heading (auto-toc.js). */
 .article-toc__list a{min-height:var(--tap-target)}
 .article-toc__list a[hidden]{display:none}
-/* The guide's own search field: its Lucide icon. */
+/* The guide's own search field: its icon. */
 .guide-search__icon{display:inline-flex}
-.guide-search__icon .icon{width:18px;height:18px}
+.guide-search__icon .icon{width:1.25rem;height:1.25rem}
 
 .article-body{max-width:78ch}
 .article-body p,.article-body ul,.article-body ol{max-width:none}
@@ -153,7 +153,7 @@
   min-height:var(--tap-row);padding:0 var(--space-3) 0 var(--space-4);
 }
 .sitemap-section > summary::-webkit-details-marker{display:none}
-.sitemap-section > summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.sitemap-section > summary .icon{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-2)}
 .sitemap-section[open] > summary .icon{transform:rotate(180deg)}
 .sitemap-section > summary:hover{background:var(--bg-2)}
 .sitemap-section > summary:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}

@@ -537,11 +537,22 @@ export function getProfiles() {
    in Search reads a setting's value for each command it shows, and with
    a long history each read took a phone 15 ms (owner, 17 November
    2026). Every reader inside fn shares one copy, so fn must not change
-   it; nothing outside fn sees it. */
+   it; nothing outside fn sees it.
+
+   A save made inside fn is safe: it reads the profiles afresh, and the
+   copy read before it is let go, so the next look sees what was saved.
+   The end of a run and its card are such passes (pages/practice-boot.js):
+   on a phone with a long history they read the same list forty times,
+   and the card waited 0.8 s for that alone (plans/motion-2.md, M9). */
 export function readingOnce(fn) {
   if (held) return fn();
   held = { ps: null };
   try { return fn(); } finally { held = null; }
+}
+/* A list to change and save: never the copy others are reading. */
+function getProfilesToChange() {
+  if (held) held.ps = null;
+  return readProfiles();
 }
 /* A stored value that does not read as a list of profiles (a truncated
    or damaged write) is the person's data all the same. It is copied to
@@ -643,6 +654,7 @@ function persistProfiles(json, changedId) {
      taken for old data if the second write were refused. */
   if (first && !getMeta()) setMeta({ version: SCHEMA_VERSION, migratedAt: new Date().toISOString() });
   if (!writeText(KEY_PROFILES, json)) return false;
+  if (held) held.ps = null;
   if (first) {
     unsavedBy.delete(storageKey());
     getDeviceId();   // mints one only if there is none
@@ -654,7 +666,8 @@ function persistProfiles(json, changedId) {
   }
   try {
     if (typeof window !== "undefined" && typeof CustomEvent === "function") {
-      window.dispatchEvent(new CustomEvent("gt:profiles-saved", { detail: { id: changedId || null } }));
+      /* Everything that listens reads the list once between them. */
+      readingOnce(() => window.dispatchEvent(new CustomEvent("gt:profiles-saved", { detail: { id: changedId || null } })));
     }
   } catch { /* an announcement must never cost the write */ }
   return true;
@@ -870,7 +883,7 @@ function parseList(json) {
    whether it removed anything. Only the session recorder passes one
    (engine/session-recorder.js says what it trims and why). */
 export function updateActive(mut, opts = {}) {
-  const ps = getProfiles();
+  const ps = getProfilesToChange();
   /* `opts.id`: the profile to change when it is not necessarily the
      active one, such as the profile a run was begun in. A profile
      switched in another tab while the run went on must not receive it
@@ -1011,9 +1024,12 @@ function announce(type, detail) {
   } catch { /* an announcement must never cost the write */ }
 }
 
-export function addProfile(name) {
-  const ps = getProfiles();
+/* `local`: it stays in this browser, whoever is signed in (a pupil's on a
+   shared computer, social/not-you.js; sync/reconcile.js, keep-local). */
+export function addProfile(name, { local = false } = {}) {
+  const ps = getProfilesToChange();
   const np = newProfile(name);
+  if (local) np.sync = { mode: "local" };
   // Somebody made this one on purpose, and the stamp says so. It is what
   // tells it apart from the Default every browser makes for itself, which
   // sync may replace with the account's own profile if it was never used
@@ -1027,7 +1043,7 @@ export function addProfile(name) {
 }
 
 export function renameProfile(id, name) {
-  const ps = getProfiles();
+  const ps = getProfilesToChange();
   const i = ps.findIndex((p) => p.id === id);
   if (i < 0) return;
   if (ps[i].name !== name) ps[i].nameAt = clockNowIso();
@@ -1036,7 +1052,7 @@ export function renameProfile(id, name) {
 }
 
 export function deleteProfile(id) {
-  let ps = getProfiles();
+  let ps = getProfilesToChange();
   const gone = ps.find((p) => p.id === id);
   ps = ps.filter((p) => p.id !== id);
   if (!ps.length) ps = [newProfile("Default")];
@@ -1157,7 +1173,7 @@ const KEEP_ON_RESET = {
      leaves it as it is, and the settings file leaves it out. So with
      what it wears from the Supply Depot and the kits saved (social/
      my-outfit.js), which name items the profile owns. */
-  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits", "showWorn", "quarters", "keyboard",
+  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits", "showWorn", "quarters", "keyboard", "keyJobs", "bridge", "freeBoards", "ownLayout", "capWear", "keyboardLife", "pad", "keyMonths", "hands",
     /* Your own tags (release 517) are words you wrote, not a setting:
        Reset keeps them. The tags on now and Save results go back to none
        and on, as settings do. */

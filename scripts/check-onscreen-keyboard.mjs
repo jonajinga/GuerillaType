@@ -781,7 +781,7 @@ console.log("F. The keyboard teaches, in a browser");
     const got = await p.evaluate(() => [...document.querySelectorAll("#tt-live-keyboard-svg [data-home]")].map((g) => {
       const cap = g.querySelector(".live-kb__cap").getBBox(), b = g.querySelector(".live-kb__bump");
       const r = b && b.getBBox();
-      return { id: g.dataset.code || g.dataset.key, inside: !!r && r.x >= cap.x && r.x + r.width <= cap.x + cap.width && r.y >= cap.y && r.y + r.height <= cap.y + cap.height, first: g.firstElementChild.classList.contains("live-kb__cap"), label: (g.querySelector("text") || {}).textContent || "", bumps: g.querySelectorAll(".live-kb__bump").length };
+      return { id: g.dataset.code || g.dataset.key, inside: !!r && r.x >= cap.x && r.x + r.width <= cap.x + cap.width && r.y >= cap.y && r.y + r.height <= cap.y + cap.height, /* from the bottom up: the base, the cap, the ridge, the letter */ first: (() => { const at = (c) => [...g.children].findIndex((e) => e.classList.contains(c)), base = at("live-kb__wall"), top = at("live-kb__cap"), ridge = at("live-kb__bump"), letter = [...g.children].findIndex((e) => e.tagName === "text"); return base === 0 && top === 1 && ridge > top && (letter === -1 || ridge < letter); })(), label: (g.querySelector("text") || {}).textContent || "", bumps: g.querySelectorAll(".live-kb__bump").length };
     }));
     const want = G.homeBumps(layout);
     const ids = got.map((g) => g.id).sort();

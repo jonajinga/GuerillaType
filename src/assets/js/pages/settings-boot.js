@@ -8,6 +8,7 @@
    timer, ends when `signal` aborts, as the dialog closes. */
 
 import { listOption, carryMixedLanguages } from "../word-mixes.js";
+import { themeOf, settleTheme } from "../util/open-profile.js";
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor, runningProfileId } from "../profiles.js";
 import { listWordLists } from "../engine/own-lists.js";
 import { ownedIds, itemById } from "../engine/depot.js";
@@ -30,6 +31,7 @@ import { TAGS } from "../engine/social.js";
 import { patchFirstTest } from "../util/first-test.js";
 import { highlightOf } from "../util/text-look.js";
 import { mountCursorSettings } from "./settings-cursor.js";
+import { CARET_SPEED } from "../util/cursor-look.js";
 import { mountReadingSettings } from "./settings-reading.js";
 import { mountGoalSettings } from "./settings-goal.js";
 import { mountTextLayoutSettings } from "./settings-text-layout.js";
@@ -207,23 +209,6 @@ export async function mountSettings({ signal } = {}) {
     patchFirstTest();
     location.reload();
   }
-  /* A theme preset the change cleared or set reaches the key the
-     pre-paint script reads, as a theme from sync does (sync/engine.js,
-     refreshTheme), so the reloaded page paints in it from the first
-     frame. A switch to another profile, a new one or the one left after a
-     deletion settles it the same way: the theme one profile chose is not
-     painted over a profile that never chose it. A theme no profile chose
-     (the header's light and dark button) belongs to the browser and
-     stays. */
-  function themeOf() { return (getActive().preferences || {}).themePreset || ""; }
-  function settleTheme(before) {
-    const now = (getActive().preferences || {}).themePreset || "";
-    if (now === before) return;
-    try {
-      if (now) localStorage.setItem("tt:theme", now);
-      else localStorage.removeItem("tt:theme");
-    } catch {}
-  }
   try {
     const note = sessionStorage.getItem(NOTE_KEY);
     if (note) { sessionStorage.removeItem(NOTE_KEY); toast(note); }
@@ -308,7 +293,11 @@ export async function mountSettings({ signal } = {}) {
       // profile to English 1k with a note, and this shows what it will use.
       if (setLang.value !== p.settings.language) setLang.value = "en-1k";
     }
-    if (setLayout) setLayout.value = p.settings.layout;
+    if (setLayout) {
+      /* A step of the bridge is a layout no list holds: shown by its own name. */
+      if (String(p.settings.layout).includes("~") && ![...setLayout.options].some((o) => o.value === p.settings.layout)) { setLayout.prepend(new Option("A step to a new layout", p.settings.layout)); }
+      setLayout.value = p.settings.layout;
+    }
     if (setCaret) { depotCursorGroup(p); setCaret.value = cursorChoice(p); }
     /* The same choice as Stop on error, Letter (profiles.js testConfig). */
     if (setFreedom) setFreedom.checked = testConfig(p).stopOnError !== "letter";
@@ -940,7 +929,7 @@ export async function mountSettings({ signal } = {}) {
        /practice/ picks it up without a reload. */
     const speed = document.getElementById("pref-caretSmoothSpeed");
     if (speed) {
-      speed.value = prefs().caretSmoothSpeed || "slow";
+      speed.value = prefs().caretSmoothSpeed || CARET_SPEED;
     }
     /* Sound preview box: every key typed in it plays the theme as it
        is currently chosen; Backspace plays the error sound. Keystrokes
@@ -1332,7 +1321,7 @@ export async function mountSettings({ signal } = {}) {
   const pct = Math.min(100, (used / cap) * 100);
   const usedKb = (used / 1024).toFixed(1);
   if (hint) hint.textContent = `${usedKb} KB used · ${pct.toFixed(2)}% of ~5 MB cap`;
-  if (fill) fill.style.width = Math.max(1.5, pct) + "%";
+  if (fill) fill.style.transform = `scaleX(${Math.max(1.5, pct) / 100})`;
 
   // Danger zone
   $("#reset-settings")?.addEventListener("click", async () => {

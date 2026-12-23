@@ -14,7 +14,7 @@ Your usual speed is the middle of your last 20 runs before today. With fewer tha
 
 ### How many coins
 
-The crate holds from 5 to 25 coins. The run itself decides how many, so running the same test again cannot change it, and a reload changes nothing. The first good run of the day brings the day's drop; later good runs that day bring none.{% if site.accounts.enabled %} If two of your devices each find a crate on the same day, the larger one is kept.{% endif %}
+Every crate holds {{ rewards.drop }} coins. The first good run of the day brings the day's drop; later good runs that day bring none.{% if site.accounts.enabled %} If two of your devices each find a crate on the same day, it counts once.{% endif %} A crate found before crates held the same keeps the coins it had.
 
 ### Where the coins go
 

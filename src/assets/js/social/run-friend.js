@@ -17,8 +17,9 @@
    sent until a row is pressed. */
 
 import { PHRASES } from "./phrases.js";
+import { mark } from "../util/dom.js";
 
-const X = `<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+const X = mark("x");
 
 let sheet = null;
 function phraseSheet() {

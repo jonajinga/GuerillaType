@@ -287,7 +287,7 @@ if (!accounts) {
     /* 3. Tables: each row with its headers. */
     {
       const coin = index.passages.filter((p) => p.url.split("#")[0] === "/guide/guerillacoin/");
-      chk(coin.some((p) => p.text.includes("What you finish: A weekly mission. Coins: 50.")) && coin.some((p) => p.text.includes("What you finish: The year’s mission. Coins: 1,000.")), "a table's body rows are written with their headers (GuerillaCoin, what each mission earns)");
+      chk(coin.some((p) => p.text.includes("What you finish: A weekly mission. Coins: 50.")) && coin.some((p) => p.text.includes("What you finish: Your year’s mission. Coins: 1,000.")), "a table's body rows are written with their headers (GuerillaCoin, what each mission earns)");
       chk(!coin.some((p) => /What you finishCoins/.test(p.text)), "and the cells are not run together");
     }
     /* 4. The table of other words: a passage with the site's word has the typed one. */

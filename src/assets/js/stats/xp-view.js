@@ -17,7 +17,7 @@
    itself or a layout name from the site's own list, escaped, so the
    markup is safe to drop into the card's template. */
 
-import { LAYOUT_LIST } from "../engine/layouts.js";
+import { LAYOUT_LIST, getLayout } from "../engine/layouts.js";
 import { parseTrackId, levelBand, masteryTarget, SCRIPTS } from "../engine/skill.js";
 import { speedUnit, speedValue, speedText, ruleValue, ruleText } from "../util/speed-unit.js";
 
@@ -26,7 +26,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 
 /* "QWERTY (US)", or the id when the list does not know it. */
 export function layoutName(id) {
-  const l = LAYOUT_LIST.find((x) => x.id === id);
+  const l = (LAYOUT_LIST.find((x) => x.id === id) || getLayout(id));
   return l ? l.name : String(id || "");
 }
 /* "QWERTY (US)", "QWERTY (US) on a touch screen", "QWERTY (US) in
@@ -35,7 +35,7 @@ export function layoutName(id) {
 export function trackLabel(tid) {
   const t = parseTrackId(tid);
   if (!t) return "";
-  const l = LAYOUT_LIST.find((x) => x.id === t.layout);
+  const l = (LAYOUT_LIST.find((x) => x.id === t.layout) || getLayout(t.layout));
   const family = l ? l.family : "";
   const own = Object.hasOwn(SCRIPTS, t.script) ? SCRIPTS[t.script].name : "Latin";
   const ownFamily = Object.values(SCRIPTS).some((x) => x.name === family) ? family : "Latin";

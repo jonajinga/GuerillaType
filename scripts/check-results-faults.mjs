@@ -321,22 +321,40 @@ const parts = {
       init: () => {
         window.__ttCountUp = true;
         window.__seen = [];
-        const watch = () => { const e = document.querySelector("#tt-results:not([hidden]) .results__title-num"); if (e && window.__seen[window.__seen.length - 1] !== e.textContent.trim()) window.__seen.push(e.textContent.trim()); requestAnimationFrame(watch); };
+        const watch = () => { const e = document.querySelector("#tt-results:not([hidden]) .results__title-num"), u = document.querySelector("#tt-results .results__title-unit"); if (e && u) (window.__at ||= []).push(Math.round((u.getBoundingClientRect().left - e.closest(".results__title").getBoundingClientRect().left) * 10) / 10); if (e && window.__seen[window.__seen.length - 1] !== e.textContent.trim()) window.__seen.push(e.textContent.trim()); requestAnimationFrame(watch); };
         requestAnimationFrame(watch);
       },
     });
     await p.goto(B + "/practice/?mode=words&words=10");
-    /* The count gives way when its script takes over 0.4 s to come, which it
-       may on a busy machine: here it is in the browser's keeping first. */
-    await p.evaluate(() => import("/assets/js/fx/count-up.js").then((m) => m.loadAnime()));
     await type(p);
     await card(p);
     await p.waitForTimeout(1600);
-    const r = await p.evaluate(async () => ({ seen: window.__seen, last: document.querySelector("#tt-results .results__title-num").textContent.trim(), said: document.querySelector("#tt-results .results__title-num").getAttribute("aria-hidden") }));
+    const r = await p.evaluate(async () => ({ seen: window.__seen, at: window.__at, last: document.querySelector("#tt-results .results__title-num").textContent.trim(), said: document.querySelector("#tt-results .results__title-num").getAttribute("aria-hidden") }));
     const v = r.seen.map(num), end = num(r.last);
     chk(v.filter((x) => x < end).length >= 5, "I. the speed counts up on the card", r.seen.slice(0, 12).join(" "));
     chk(v[v.length - 1] === end && end > 0 && r.said === null, "I. and ends on the run's figure, which a screen reader reads", JSON.stringify(r).slice(-200));
+    /* plans/motion-2.md, M4: it showed the true speed for 90 ms, dropped to
+       zero and counted, and its unit stepped sideways with its width. */
+    chk(v.every((x, i) => i === 0 || x >= v[i - 1]) && v[0] < end, "I. and never shows it, takes it away and counts again", r.seen.slice(0, 4).join(" "));
+    chk(Math.max(...r.at) - Math.min(...r.at) <= 1, "I. what stands beside it holds still while it counts", [...new Set(r.at)].slice(0, 6).join(" "));
     await p.context().close();
+    /* On a phone the card is put in its place once: measured while it rose,
+       it was put 16 px too low, and moved up under a thumb 0.7 s later. */
+    const f = await open({ width: 390, height: 760, phone: true, motion: "no-preference" });
+    await f.goto(B + "/practice/?mode=words&words=10");
+    await type(f);
+    await f.waitForSelector("#tt-results:not([hidden])", { timeout: 20000 });
+    const tops = await f.evaluate(() => new Promise((done) => {
+      const out = [], t0 = performance.now();
+      const read = () => {
+        const b = document.querySelector("#tt-results .results__actions .btn"), t = performance.now() - t0;
+        if (b && t > 500) out.push(Math.round(b.getBoundingClientRect().top));
+        if (t < 1500) requestAnimationFrame(read); else done(out);
+      };
+      requestAnimationFrame(read);
+    }));
+    chk(tops.length > 5 && Math.max(...tops) - Math.min(...tops) <= 1, "I. on a phone the card's buttons hold still once it has come", [...new Set(tops)].join(" "));
+    await f.context().close();
   },
 
   async J() {

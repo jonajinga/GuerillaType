@@ -88,8 +88,8 @@ console.log("## A. Rank speeds never round up");
     skill: { tracks: { [tid]: { cur: { l: 6, w: 29.6, at: 1 } } }, days: { "2026-11-20": { [tid]: [0, 28.4, 6] }, "2026-11-24": { [tid]: [0, 29.6, 6] } } },
   };
   const r = F.fieldReport(p, "2026-11-23", { now: new Date(2026, 11, 1), speed: (w) => U.speedText(w) });
-  const line = r && r.body.find((x) => /begins at/.test(x));
-  chk(line === "Your pace held at Lookout. Scout begins at 30 wpm. Your measured speed is 29.60 wpm.", "the field report at 29.6 wpm says 29.60, not 30, beside Scout's 30", line);
+  const line = r && r.rows.map((x) => `${x.value} ${x.sub}`).find((x) => /begins at/.test(x));
+  chk(line === "29.60 wpm Scout begins at 30 wpm", "the field report at 29.6 wpm says 29.60, not 30, beside Scout's 30", line);
   const src = read("src/assets/js/pages/ranks-page.js");
   chk(/floorText\(wpm, unit\)/.test(src) && /gapText\(wpm, rankFloorWpm\(next\), unit\)/.test(src) && !/Math\.ceil\(floor - wpm\)/.test(src), "the Ranks page writes your speed with floorText and the way to go with gapText");
 }
@@ -171,10 +171,10 @@ console.log("\n## F. The field report counts as missions and Stats do");
   for (let i = 0; i < 3; i++) sessions.push(run(at(17 + i), { wpm: 40, acc: 90, chars: 20, ms: 4000 }));
   const p = { sessions, daily: { "2026-11-23": { sessions: 11, short: 4, timeMs: 7 * 60000 + 15000, chars: 2185, games: 3, gameMs: 10 * 60000, gameChars: 400 } } };
   const r = F.fieldReport(p, "2026-11-23", { now: new Date(2026, 11, 1) });
-  chk(r && r.body[0] === "You typed for seven minutes on one day: seven runs and three rounds of games.", "seven runs that count, the games' rounds apart, and no game time in the time typed", r && r.body[0]);
-  chk(r && r.body[1] === "Your best run was 46.00 wpm at 96% accuracy, a timed test, on Monday.", "the best run leaves out the early end and the modified run", r && r.body[1]);
+  chk(r && r.rows.slice(0, 4).map((x) => x.value).join() === "7 min,1 of 7,7,3", "seven runs that count, the games' rounds apart, and no game time in the time typed", r && JSON.stringify(r.rows));
+  chk(r && r.rows[4].value === "46.00 wpm" && r.rows[4].sub === "Timed test, Monday, 96%", "the best run leaves out the early end and the modified run", r && JSON.stringify(r.rows[4]));
   const games = F.fieldReport({ sessions: [], daily: { "2026-11-24": { sessions: 0, timeMs: 0, chars: 0, games: 2, gameMs: 120000, gameChars: 100 } } }, "2026-11-23", { now: new Date(2026, 11, 1) });
-  chk(games && games.body[0] === "You played two rounds of games.", "a week of games alone says so", games && games.body[0]);
+  chk(games && games.rows.map((x) => `${x.id} ${x.value}`).join() === "games 2", "a week of games alone says so", games && JSON.stringify(games.rows));
 }
 
 /* ---------------------------------------------------------------- G */

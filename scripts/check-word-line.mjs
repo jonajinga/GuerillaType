@@ -80,6 +80,9 @@ console.log("\n## A. The rule, case by case");
     const c = Object.values(a.chars).join("/");
     chk(r.endCursor === 42 && !r.stopped && r.errors === wrong && r.correctChars === earned && c === chars && !parts(r), `${name}: ${wrong} wrong, ${earned} of 42 earned`, `${r.errors} ${r.correctChars} ${c} ${r.endCursor} ${parts(r)}`);
   }
+  /* Option and Space on a Mac types a non-breaking space, and it is a space. */
+  { const plain = run(T, T), odd = run(T, T.replace(/ /g, "\u00a0")), thin = run(T, T.replace(/ /g, "\u202f"));
+    chk(odd.errors === 0 && thin.errors === 0 && odd.correctChars === 42 && JSON.stringify(odd.keylog) === JSON.stringify(plain.keylog) && JSON.stringify(thin.keylog) === JSON.stringify(plain.keylog), "a non-breaking space is typed as a space, and logged as one", `${odd.errors} ${thin.errors} ${odd.correctChars}`); }
   /* One key, one Backspace. After any keys, the state before the last one
      comes back when it is taken back. */
   const rnd = mulberry32(5);

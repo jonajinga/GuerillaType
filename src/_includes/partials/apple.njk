@@ -13,7 +13,7 @@
     its markup; it carries ap-shelf. -#}
 
 {#- The large title. o = {
-      back, backHref    the way back, a 44 px link with Lucide chevron-left
+      back, backHref    the way back, a 44 px link with chevron-left
       info              { label, guide, opens, tip }: the information button, a
                         link to the Field Manual's part, which opens the
                         sheet `opens` when there is one (util/opens.js)
@@ -77,7 +77,7 @@
 {% endmacro %}
 
 {#- One row. r = { label, href (a link, with a chevron) or button: true
-    (does something in place), value, sub, icon (a Lucide name), id,
+    (does something in place), value, sub, icon (an icon's name), id,
     current, danger, attrs (raw attributes for the row) }. -#}
 {% macro row(r) %}
 {%- set tag = "a" if r.href else ("button" if r.button else "div") %}

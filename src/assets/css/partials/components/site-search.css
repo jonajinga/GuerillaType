@@ -21,12 +21,9 @@
    `dialog:not([open]) { display: none }` rule and the dialog actually
    disappears. */
 .site-search[open]{display:flex;flex-direction:column}
-.site-search::backdrop{background:rgba(0,0,0,.4)}
-@media (prefers-reduced-motion:no-preference){
-  .site-search[open]{animation:site-search-in var(--t-enter) var(--ease-spring)}
-}
-@keyframes site-search-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-/* The fade out. The flex layout moves to the base rule and the closed state
+/* It drops a little into place (components/sheet.css, "Opening and closing"). */
+.site-search{--from:translateY(calc(-1 * var(--move-far)))}
+/* The flex layout moves to the base rule and the closed state
    ends at display:none, so a closing dialog keeps its column for the 130 ms. */
 @supports (overlay:auto){
   @media (prefers-reduced-motion:no-preference){
@@ -34,22 +31,13 @@
     dialog.site-search:not([open]){display:none}
   }
 }
-@supports (overlay:auto){
-  @media (prefers-reduced-motion:no-preference){
-    dialog.site-search{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
-    dialog.site-search:not([open]){opacity:0}
-    dialog.site-search::backdrop{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
-    dialog.site-search:not([open])::backdrop{opacity:0}
-  }
-}
-
 .site-search__head{
   display:flex;align-items:center;gap:.625rem;flex:0 0 auto;
   height:56px;padding:0 .375rem 0 1rem;
   box-shadow:inset 0 -1px 0 var(--rule-soft);
 }
 .site-search__head:has(.site-search__input:focus-visible){box-shadow:inset 0 -2px 0 var(--fg-0)}
-.site-search__head .icon{width:20px;height:20px;flex:0 0 auto;color:var(--fg-2)}
+.site-search__head .icon{width:1.25rem;height:1.25rem;flex:0 0 auto;color:var(--fg-2)}
 /* The field is the whole row: no fill, no border, no ring (the line
    under the row shows where focus is). 17 px, so a phone does not zoom
    in on it. */
@@ -84,7 +72,7 @@
   color:inherit;text-decoration:none;cursor:pointer;
 }
 .site-search__row--two{min-height:52px}
-.site-search__row > .icon{flex:0 0 auto;width:20px;height:20px;color:var(--fg-2)}
+.site-search__row > .icon{flex:0 0 auto;width:1.25rem;height:1.25rem;color:var(--fg-2)}
 .site-search__row[aria-selected="true"]{background:var(--bg-2)}
 .site-search__text{display:flex;flex-direction:column;gap:1px;min-width:0}
 .site-search__title,
@@ -116,7 +104,10 @@
     inset:0 0 auto 0;width:100%;height:var(--search-vh, 100dvh);
     margin:0;border-radius:0;box-shadow:none;
   }
+  /* The panel ends above the phone's keyboard, and its ground is the rest
+     of the screen: the two come as one. */
   .site-search::backdrop{background:var(--bg-0)}
+  .site-search[open]::backdrop{transition-duration:var(--t-fast)}
   .site-search__head{padding:0 max(.25rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left))}
   .site-search__panel{flex:1 1 auto;min-height:0;height:auto}
   .site-search__row{min-height:48px}
@@ -161,8 +152,8 @@
   -webkit-appearance:none;appearance:none;
   width:1em;height:1em;cursor:pointer;
   background-color:var(--fg-2);
-  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'><line x1='6' y1='6' x2='18' y2='18'/><line x1='18' y1='6' x2='6' y2='18'/></svg>") no-repeat center / contain;
-          mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'><line x1='6' y1='6' x2='18' y2='18'/><line x1='18' y1='6' x2='6' y2='18'/></svg>") no-repeat center / contain;
+  -webkit-mask:url(/assets/img/icons/close.svg?v=f8d624f7) no-repeat center / contain;
+          mask:url(/assets/img/icons/close.svg?v=f8d624f7) no-repeat center / contain;
 }
 .search-page__input::-webkit-search-cancel-button:hover,
 .guide-search__input::-webkit-search-cancel-button:hover{background-color:var(--fg-0)}

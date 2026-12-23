@@ -125,7 +125,7 @@ const CSS = `
 /* 44 px of vertical hit area, which is the smallest target worth
    shipping for a finger, without touching the track's look: a range
    input draws its track centred in whatever box it is given. */
-.replay__scrub input{flex:1 1 auto;min-width:0;width:100%;height:44px;margin:0;cursor:pointer}
+.replay__scrub input{flex:1 1 auto;min-width:0;width:100%;height:44px;margin:0;cursor:pointer;accent-color:var(--fg-0)}
 .replay__count{font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-2);white-space:nowrap}
 .replay__badge{font-family:var(--font-mono);font-size:var(--fs-200);color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
 .replay__verdict{margin:var(--space-3) 0 0;font-size:var(--fs-200)}

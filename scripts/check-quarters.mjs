@@ -270,13 +270,13 @@ function awayBuild(built, unq, you) {
   chk(!!gear && /^(Shop, keyboards, your items, and Trades|The Shop, keyboards, and your items)$/.test(gear.line) && !gear.items.some((i) => i.href === "/you/room/"), "the Gear group's line is true with no room, and the group has no room link", gear && gear.line);
   /* Keyboards takes the room's row (December 21, 2026), and opens the Shop at its Keyboards part. */
   const kb = gear ? gear.items.filter((i) => i.label === "Keyboards") : [];
-  chk(kb.length === 1 && kb[0].href === "/you/shop/#keyboards" && kb[0].icon === "keyboard", "Gear has one Keyboards row, with the keyboard icon, that opens the Shop at its Keyboards part", JSON.stringify(kb));
+  chk(kb.length === 1 && kb[0].href === "/you/shop/#keyboards" && kb[0].icon === "keyboards", "Gear has one Keyboards row, with the Keyboards icon, that opens the Shop at its Keyboards part", JSON.stringify(kb));
   const linking = walk(SITE).filter((f) => !f.endsWith("/you/room/index.html") && /href=["']?\/you\/room\//.test(readFileSync(f, "utf8"))).map((f) => f.replace(SITE, ""));
   chk(!linking.length, "no built page links to /you/room/", linking.slice(0, 5).join(", "));
   const u = join(SITE, "u/index.html");
   if (existsSync(u)) {
     const h = readFileSync(u, "utf8");
-    chk(!/data-u-part="?quarters/.test(h) && !/id="?u-quarters/.test(h) && />Trophies</.test(h) && />Reading</.test(h) && !/Trophy shelf|Library shelf/.test(h), "a public page has no room section, and its trophies and reading rows carry their plain headings");
+    chk(!/data-u-part="?quarters/.test(h) && !/id="?u-quarters/.test(h) && />Honors</.test(h) && /id="?u-pinned/.test(h) && />Reading</.test(h) && !/Trophy shelf|Library shelf/.test(h), "a public page has no room section, its pinned achievements stand under Honors, and its reading rows under Reading");
   }
 }
 
@@ -637,7 +637,7 @@ if (B && built && !QON) {
       /* Q2 in the Depot: Get it in the Supply Depot lands on its card;
          buy the kind there, and live in it. */
       await p.goto(`${B}/you/shop/#item-q-kind-tree`, { waitUntil: "load" });
-      await p.waitForSelector("#depot-sec-q-kinds[open] #item-q-kind-tree .depot-item__art svg", { timeout: 15000 }).catch(() => {});
+      await p.waitForSelector("#depot-sec-q-kinds #item-q-kind-tree .depot-item__art svg", { timeout: 15000 }).catch(() => {});
       chk(await p.locator("#item-q-kind-tree .depot-item__art svg").count() === 1 && await p.evaluate(() => !!document.activeElement && !!document.activeElement.closest("#item-q-kind-tree")), "the card's link opens the Shop's Room part and its Kinds and styles shelf, draws each kind, and puts the focus on the Treehouse village");
       await p.locator('[data-buy-q="kind-tree"]').click();
       await p.locator("#item-sheet [data-act='buy']").click();
@@ -658,12 +658,11 @@ if (B && built && !QON) {
     const { ctx, p } = await open("/you/shop/", { width: 390, seedWith: { own: ["q:step-2"] } });
     await p.click('#depot-part [data-part="quarters"]');
     await p.waitForSelector("[data-depot-quarters] .depot-sec", { timeout: 10000 }).catch(() => {});
-    const heads = await p.evaluate(() => ({ group: (document.querySelector("[data-depot-quarters] .depot-group__title") || {}).textContent, secs: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__title")].map((h) => h.textContent), state: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__state")].map((h) => h.textContent), confirm: !!document.getElementById("depot-q-confirm") }));
+    const heads = await p.evaluate(() => ({ group: (document.querySelector('#depot-part [data-part="quarters"]') || {}).textContent, secs: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__title")].map((h) => h.firstChild.textContent.trim()), state: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__count")].map((h) => h.textContent), confirm: !!document.getElementById("depot-q-confirm") }));
     chk(heads.group === "Room" && JSON.stringify(heads.secs) === JSON.stringify(["Furniture", "Walls and floors", "Outside", "Pets", "Kinds and styles", "Art frames"]) && !heads.confirm, "the Shop sells quarters in its Room part, in the groups' one order: Furniture, Walls and floors, Outside, Pets, Kinds and styles, and Art frames (release 253), and asks in the one sheet, with no confirmation of its own", JSON.stringify(heads));
     const FURNITURE = ["shelf", "library", "desk", "wall", "window", "floor", "light"];
     const sold = Q.THINGS.filter((t) => FURNITURE.includes(t.place)).length;
-    chk(heads.state[0] === `${sold} on sale`, "each shelf counts what is on sale in it, from the data", heads.state[0]);
-    for (const sec of ["furniture", "outside"]) await p.click(`#depot-sec-q-${sec} > summary`);
+    chk(heads.state[0] === `${sold}`, "each shelf counts what is on sale in it, from the data", heads.state[0]);
     await p.waitForSelector("#item-q-shelf-bamboo .depot-item__art svg", { timeout: 15000 }).catch(() => {});
     await p.waitForSelector("#item-q-roof-gorilla .depot-item__art svg", { timeout: 15000 }).catch(() => {});
     chk(await p.locator("#item-q-shelf-bamboo .depot-item__art svg").count() === 1, "each quarters card draws its thing as its shelf opens");

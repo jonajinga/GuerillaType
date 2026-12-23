@@ -169,7 +169,7 @@ console.log("\n## D. The site's source");
   chk(/"groups-boss": \(\) => import\("\.\/pages\/you-boot\.js" \+ _v\)/.test(read("src/assets/js/main.js")) && /data-you-page="groups-boss"/.test(read("src/assets/js/pages/you-boot.js")), "the page is wired");
   chk(/slug: "groups-boss", url: "\/camp-boss\/", builds: ON/.test(read("scripts/lib/calm/pages.mjs")), "the calm gate measures it");
   const icons = read("src/assets/js/util/icons.js");
-  chk(BOSS_LIST.every((b) => new RegExp(`(^|\\s)"?${b.icon}"?: '`, "m").test(icons)), "each boss's picture is a Lucide icon the site has");
+  chk(BOSS_LIST.every((b) => new RegExp(`(^|\\s)"${b.icon}": "M`, "mi").test(icons)), "each boss's picture is an icon the site has");
   const guide = squash(competePart("a-shared-boss"));
   const missingG = GUIDE.filter((s) => !guide.includes(s));
   chk(!missingG.length, "the guide says how it works", missingG.join(" | "));

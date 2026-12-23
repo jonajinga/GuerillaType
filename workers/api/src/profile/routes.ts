@@ -13,6 +13,7 @@ import { deletePlaceDays, placeHistory } from "../lb/history.js";
 import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
 import { THINGS, KINDS, STYLES, PLACES, OUTSIDE, KEYBOARD_PLACE, FLAG_PLACE, ART_PLACE, PET_PLACE, petOfThing, petLook } from "../../../../src/assets/js/engine/quarters.js";
+import { ROOM_SHOWN } from "../../../../src/assets/js/util/quarters-switch.js";
 import { cleanArt } from "../../../../src/assets/js/engine/quarters-art.js";
 import { itemById } from "../../../../src/assets/js/engine/depot.js";
 import { ensureService } from "../lb/service.js";
@@ -81,7 +82,7 @@ export interface Summary {
      Every one is ids from the site's own lists and numbers: a book slug,
      an achievement id, a layout id, a language code, a modifier id. The
      page shows only ids it knows, so nothing here can be free text. */
-  show?: Record<(typeof SHOW_PARTS)[number], boolean>;
+  show?: Partial<Record<(typeof SHOW_PARTS)[number], boolean>>;
   library?: { s: string; n: number; r?: true }[];
   ach?: string[];
   pinned?: string[];
@@ -106,7 +107,7 @@ export interface Summary {
      the keyboard, under the same switch: its name from the site's list,
      its free choices and the ids of the parts it wears, well under 1 KB
      (keyboards/public-build.js). */
-  build?: { name: string; settings: object; parts: string[] };
+  build?: { name: string; settings: object; parts: string[]; free?: string };
   /* The ribbons (plans/ranks-and-honors.md; src/assets/js/engine/
      ribbons-held.js): the order chosen, the ribbons worn with their
      devices, and every ribbon held, all ids of the site's own list. Kept
@@ -118,7 +119,7 @@ export interface Summary {
    frame of the list, and how often the art changes. */
 export interface PetLook { name: string; coat: string; home: string; cloth: string; collar: string }
 export interface QuartersArt { pieces: string[]; frame: string; every: string }
-export const SHOW_PARTS = ["level", "records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard", "service"] as const;
+export const SHOW_PARTS = ["level", "records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard", "shelf", "service"] as const;
 export const CURVE_MINUTES = ["1", "5", "10", "20", "30", "60"] as const;
 /* The most boards a profile lists its places on. */
 export const MAX_PLACES = 24;
@@ -261,6 +262,17 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
   return out;
 }
 
+/* While Your room is put away (util/quarters-switch.js), a summary holds
+   none of it: not the room, its pet, or its switch. One stored before
+   then loses them here, on its way out. The switch a person chose stays
+   in their own profile, for when the room is back. */
+export function withoutRoom(env: Env, summary: Summary): Summary {
+  if (env.GT_QUARTERS ? env.GT_QUARTERS === "1" : ROOM_SHOWN) return summary;
+  const { quarters: _room, ...out } = summary;
+  if (out.show) { const { quarters: _switch, ...show } = out.show; out.show = show; }
+  return out;
+}
+
 /* Your quarters: a step from 1 to 5, a kind and a style from the lists,
    each place holding a thing of that place (the desk's Keyboard a Depot
    keyboard, the Country flag a Depot country flag, the Art place its
@@ -303,6 +315,15 @@ export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
   return out;
 }
 
+/* Has more than one person reported this page, and the desk not yet looked? */
+const REPORTS_TO_HIDE = 2;
+async function reportedByMany(env: Env, userId: string): Promise<boolean> {
+  try {
+    const r = await env.DB.prepare(`SELECT COUNT(*) AS n FROM lb_flags WHERE board = 'page' AND period = 'page' AND user_id = ? AND run_kind = 'page' AND cleared_at IS NULL AND entry_gone_at IS NULL`).bind(userId).first<{ n: number }>();
+    return (r?.n ?? 0) >= REPORTS_TO_HIDE;
+  } catch { return false; }
+}
+
 /* The summary with only what the account may show of the Supply Depot
    (social/holds.ts): the keyboard, the parts of the build, and the
    keyboard and the country flag in the quarters. A thing not held is left
@@ -311,6 +332,10 @@ export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
    page kept from before needs no change. What was sent is kept as it was,
    so a thing bought again shows again without being sent again. */
 export async function onlyHeld(env: Env, userId: string, s: Summary, needed?: boolean): Promise<Summary> {
+  /* A board set out key by key (build.free) that two or more people reported is
+     held back until the desk has looked at the page and cleared it, so nobody
+     can hide another person's alone. */
+  if (s.build?.free && await reportedByMany(env, userId)) { const { free: _free, ...rest } = s.build; s = { ...s, build: rest }; }
   const places = s.quarters?.places;
   const inRoom = [KEYBOARD_PLACE, FLAG_PLACE].map((k) => places?.[k]).filter((v): v is string => typeof v === "string");
   const ids = [...(s.keyboard ? [s.keyboard] : []), ...(s.build?.parts ?? []), ...inRoom];
@@ -318,6 +343,7 @@ export async function onlyHeld(env: Env, userId: string, s: Summary, needed?: bo
   const may = await shownOf(env, userId, ids, needed);
   const out = { ...s };
   if (out.keyboard && !may.has(out.keyboard)) delete out.keyboard;
+  /* A board set out key by key is `free`, not an id: nothing to hold. */
   if (out.build && !out.build.parts.every((id) => may.has(id))) {
     /* Cleaned again, so a light that came with a part goes with it. */
     const build = cleanPublicBuild({ ...out.build, parts: out.build.parts.filter((id) => may.has(id)) }, pieceOf as (id: string) => { kind: string } | null);
@@ -347,7 +373,7 @@ export async function putPublic(request: Request, env: Env, ctx: ExecutionContex
   }
   if (!isPlainObject(body.summary)) throw new HttpError(400, "bad_summary", "A summary object is required.");
   await loadPartnerKeyboards(env);
-  const summary = cleanSummary(body.summary);
+  const summary = withoutRoom(env, cleanSummary(body.summary));
   const ts = nowIso();
   if (body.auto === true && (await optedOut(env, user.id, "public_page"))) {
     return json({ public: false, off: true, handle: user.handle }, request, env);
@@ -487,7 +513,7 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   await loadPartnerKeyboards(env);
   let summary: Summary;
   try { summary = cleanSummary(JSON.parse(row.summary)); } catch { summary = cleanSummary({}); }
-  summary = await onlyHeld(env, row.id, summary);
+  summary = await onlyHeld(env, row.id, withoutRoom(env, summary));
   /* The runs the service replayed are best runs too, so they show only
      while Show my best runs is on. A page from before the parts had
      switches shows them, as it shows its bests. */

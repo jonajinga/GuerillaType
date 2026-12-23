@@ -296,7 +296,7 @@ function partBStatic(dir) {
     const html = page(p) || "";
     const row = /<a\b[^>]*data-gift-link=["']?menu["']?[^>]*>([\s\S]*?)<\/a>/i.exec(html);
     const at = row ? attrsOf(row[0].slice(0, row[0].indexOf(">") + 1)) : {};
-    chk(!!row && at.href === "/support/" && /<svg/i.test(row[1]) && !!heart && row[1].includes(heart) && textOf(row[1]) === "Support",
+    chk(!!row && at.href === "/support/" && /<svg/i.test(row[1]) && !!heart && (row[1].includes(heart) || /menu-icons\.svg[^#]*#heart/.test(row[1])) && textOf(row[1]) === "Support",
       `${p}: the picture menu has a Support row, the heart beside the word`, row ? row[0].slice(0, 200) : "no row");
   }
   const has = (p, ...kinds) => { const l = giftLinks(page(p) || ""); return kinds.filter((k) => !l.includes(k)); };

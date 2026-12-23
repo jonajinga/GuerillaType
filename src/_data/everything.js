@@ -5,7 +5,7 @@
    header panel's last row lead here.
 
    A page is groups under headings, the most used first. A group holds
-   rows, each one place: a Lucide icon, the place's name on one line, and
+   rows, each one place: an icon, the place's name on one line, and
    where the data can count what it holds, that count as a figure
    (computed here, never written by hand). A group may also hold
    choices: a label and a line of small round links, each a place inside
@@ -21,6 +21,7 @@
    written here. A row marked `signedIn` shows only to someone signed in;
    rows of the build with accounts are not in the other build at all. */
 
+import { withPlaceIcons } from "../../lib/icon-family.js";
 import site from "./site.js";
 import support from "./support.js";
 import navigation from "./navigation.js";
@@ -101,6 +102,7 @@ const ICONS = {
   "/highlights/": "highlighter",
   "/you/picture/": "image",
   "/keyboard/": "keyboard",
+  "/lessons/layout/": "shuffle",
   "/settings/": "settings",
 };
 
@@ -142,6 +144,7 @@ const TIPS = {
   "/lessons/": "The whole course, in order.",
   "/coach/": "Advice from your own stats, and what to practice next.",
   "/lessons/?view=training": "The letters course and what to train next.",
+  "/lessons/layout/": "Another keyboard layout, a few letters at a time.",
   "/practice/?mode=letters": "One new letter at a time.",
   "/practice/?mode=adaptive": "Words built from the keys you miss.",
   "/drills/": "Drills by row, key, finger, and reach.",
@@ -371,6 +374,7 @@ if (ACCOUNTS) {
         nav("learn", "/coach/"),
         nav("learn", "/practice/?mode=adaptive"),
         nav("learn", "/practice/?mode=letters"),
+        nav("learn", "/lessons/layout/"),
       ]),
       group("drills", "Drills", [
         nav("learn", "/drills/", { count: fig(drills.length) }),
@@ -458,10 +462,11 @@ for (const p of pages) {
   p.links = p.groups.flatMap((g) => [...g.rows.map((r) => r.href), ...g.choices.flatMap((c) => c.chips.map((x) => x.href))]);
 }
 
-export default {
+/* Each link takes the icon of its own address (lib/icon-family.js). */
+export default withPlaceIcons({
   pages,
   /* The pages src/everything.njk builds: You's is src/menu.njk's own. */
   built: pages.filter((p) => p.id !== "you"),
   /* For the templates: a section's page of everything, by its id. */
   of: (id) => pages.find((p) => p.id === id) || null,
-};
+});

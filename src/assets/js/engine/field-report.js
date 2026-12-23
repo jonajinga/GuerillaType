@@ -60,7 +60,7 @@ import { coachState } from "./coach/plan.js";
 import { lastWeekWords } from "./coach/words.js";
 
 /* What the Coach's line starts with, before the plan's result. */
-export const COACH_LABEL = "From the Coach: ";
+export const COACH_LABEL = "From the Coach";
 export const FIELD_REPORT_KIND = "field_report";
 /* As long as the Field Post keeps a dispatch (its help: "A dispatch is
    deleted after 30 days"). */
@@ -77,15 +77,11 @@ const plural = (n, one, many) => (n === 1 ? one : many);
 const longDay = (iso) => dayOf(iso).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 const weekday = (iso) => dayOf(iso).toLocaleDateString("en-US", { weekday: "long" });
 
-/* "two hours and five minutes", "45 minutes", "under a minute". */
-export function durationText(ms) {
-  const mins = Math.floor(n0(ms) / 60000);
+/* "2 h 5 min", "45 min", "under a minute". */
+export function shortTime(ms) {
+  const mins = Math.floor(n0(ms) / 60000), h = Math.floor(mins / 60), m = mins % 60;
   if (mins < 1) return "under a minute";
-  const h = Math.floor(mins / 60), m = mins % 60;
-  const parts = [];
-  if (h) parts.push(`${num(h)} ${plural(h, "hour", "hours")}`);
-  if (m) parts.push(`${num(m)} ${plural(m, "minute", "minutes")}`);
-  return parts.join(" and ");
+  return [h ? `${h} h` : "", m ? `${m} min` : ""].filter(Boolean).join(" ");
 }
 
 export const reportOn = (profile) => !(profile && profile.preferences && profile.preferences.fieldReport === false);
@@ -134,20 +130,23 @@ export function fieldReport(profile, monday, { speed = (w) => wpmText(w), unit =
     if (!best || Number(s.wpm) > Number(best.wpm)) best = s;
   }
 
-  const body = [];
-  /* What you typed. */
-  const parts = [];
-  if (runs) parts.push(`${num(runs)} ${plural(runs, "run", "runs")}`);
-  if (games) parts.push(`${num(games)} ${plural(games, "round", "rounds")} of games`);
-  /* A week of games alone says so, with no typing time. */
-  body.push(active
-    ? `You typed for ${durationText(ms)} on ${num(active)} ${plural(active, "day", "days")}${parts.length ? `: ${parts.join(" and ")}` : ""}.`
-    : `You played ${parts.join(" and ")}.`);
+  /* The week as rows, a name and its figure (the owner, December 22,
+     2026, plans/small-details.md, number 2; until then a briefing in
+     sentences): { id, label, value, sub }. */
+  const rows = [];
+  const row = (id, label, value, sub = "") => rows.push({ id, label, value, sub });
+  /* What you typed. A week of games alone has no typing time. */
+  if (active) {
+    row("time", "Time typed", shortTime(ms));
+    row("days", "Days", `${active} of 7`);
+  }
+  if (runs) row("runs", "Runs", fmt(runs));
+  if (games) row("games", "Rounds of games", fmt(games));
   /* The best run. */
   if (best) {
-    body.push(`Your best run was ${speed(Number(best.wpm))} at ${wholeAccuracy(Number(best.acc) || 0)}% accuracy, ${runKind(best.mode)}, on ${weekday(localDayIso(new Date(best.at)))}.`);
+    row("best", "Best run", speed(Number(best.wpm)), `${runKind(best.mode)}, ${weekday(localDayIso(new Date(best.at)))}, ${wholeAccuracy(Number(best.acc) || 0)}%`);
   }
-  /* The rank. */
+  /* The pace, the measured speed and what the next rank takes. */
   const tid = mainTrack(p, to);
   if (tid) {
     const end = levelAsOf(p.skill, tid, days[6]);
@@ -156,22 +155,20 @@ export function fieldReport(profile, monday, { speed = (w) => wpmText(w), unit =
     const r0 = start && rankOfLevel(start.level);
     if (r1) {
       const next = nextRank(r1);
-      const where = next ? ` ${next.name} begins at ${thresholdText(rankFloorWpm(next), unit)}. Your measured speed is ${floorText(end.wpm, unit)}.` : " It is the highest rank.";
       /* A rank is kept (engine/rank.js), so the report says where the
          pace was, not that a rank rose or fell. */
-      const line = !r0 ? `Your first measured pace was ${r1.name}.`
-        : r1.n > r0.n ? `Your pace rose from ${r0.name} to ${r1.name}.`
-          : r1.n < r0.n ? `Your pace is ${r1.name} now, down from ${r0.name}. Your rank is kept.`
-            : `Your pace held at ${r1.name}.`;
-      body.push(line + where);
+      row("pace", "Pace", r1.name, !r0 ? "Your first measured pace"
+        : r1.n > r0.n ? `Up from ${r0.name}`
+          : r1.n < r0.n ? `Down from ${r0.name}. Your rank is kept.` : `Held at ${r1.name}`);
+      row("measured", "Measured speed", floorText(end.wpm, unit), next ? `${next.name} begins at ${thresholdText(rankFloorWpm(next), unit)}` : "The highest rank");
     }
   }
   /* One key to work on. */
   const weak = weakestKeys(p, 1)[0] || null;
+  if (weak) row("key", "Key to work on", `${weak.acc}%`, "Typed right");
   /* The missions. */
   const c = campaignOf(ix, days[0], now);
-  const missions = c.done ? "You finished the daily mission on all seven days, so the week's campaign is complete."
-    : c.count ? `You finished the daily mission on ${num(c.count)} of the seven days.` : "";
+  if (c.count) row("missions", "Daily missions", `${c.count} of 7`, c.done ? "The week's campaign is complete" : "");
   /* The Coach's result for this week, when its log holds one. */
   const logged = coachState(p).log.find((o) => o && o.week === days[0]);
   const coach = logged ? { text: lastWeekWords(logged, unit).title, href: "/coach/" } : null;
@@ -183,27 +180,19 @@ export function fieldReport(profile, monday, { speed = (w) => wpmText(w), unit =
     /* Dated the Monday after the week, at midnight. */
     at: addDays(dayOf(days[0]), 7).toISOString(),
     title: `Field report: the week of ${longDay(days[0])}`,
-    lead: `Briefing for ${longDay(days[0])} to ${days[0].slice(0, 7) === days[6].slice(0, 7) ? String(dayOf(days[6]).getDate()) : longDay(days[6])}.`,
-    body,
+    rows,
     key: weak ? { k: weak.k, acc: weak.acc } : null,
-    missions,
     coach,
-    close: "This week's orders are on Missions.",
+    close: "This week's missions",
   };
 }
 
-const article = (word) => (/^[aeiou]/i.test(word) ? "an" : "a");
-/* What kind of run the best one was, in a few words. */
+/* What kind of run the best one was. */
 const RUN_KINDS = {
-  time: "a timed test", words: "a word test", quote: "a quote", lesson: "a lesson", book: "a page of a book",
-  custom: "one of your texts", poem: "a poem", idiom: "an idiom", parable: "a parable", drill: "a drill",
-  challenge: "a challenge", wikipedia: "a Wikipedia article", speech: "a speech", song: "a song", encyclopedia: "an encyclopedia article",
+  time: "Timed test", words: "Word test", book: "Page of a book", custom: "One of your texts",
+  wikipedia: "Wikipedia article", encyclopedia: "Encyclopedia article",
 };
-function runKind(mode) {
-  if (RUN_KINDS[mode]) return RUN_KINDS[mode];
-  const name = modeName(mode).toLowerCase();
-  return `${article(name)} ${name} run`;
-}
+const runKind = (mode) => RUN_KINDS[mode] || modeName(mode);
 
 /* The reports the Field Post shows now: one for each finished week
    whose Monday after is within KEEP_DAYS, newest first, leaving out
@@ -246,8 +235,8 @@ export function markSeen(p, reports) {
   return p;
 }
 
-/* The whole report as plain text, in order, for a check. */
+/* The whole report as plain text, a row to a line, for a check. */
 export function reportText(r) {
   if (!r) return "";
-  return [r.title, r.lead, ...r.body, r.key ? `One key to work on: ${r.key.k}, typed right ${r.key.acc}% of the time.` : "", r.missions, r.coach ? `${COACH_LABEL}${r.coach.text}.` : "", r.close].filter(Boolean).join("\n");
+  return [r.title, ...r.rows.map((x) => `${x.label}: ${x.id === "key" ? `${r.key.k} ` : ""}${x.value}${x.sub ? ` (${x.sub})` : ""}`), r.coach ? `${COACH_LABEL}: ${r.coach.text}` : "", r.close].filter(Boolean).join("\n");
 }

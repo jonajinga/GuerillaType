@@ -21,7 +21,7 @@
      F. At a phone's width (390 px) nothing is wider than the screen.
      G. The list, /riddles/ (release 215), at 1440 and 390 px: every
         riddle a row that types it, its book named, its answer hidden
-        until Show the answer and hidden again, the search blind to the
+        until Answer is pressed and hidden again, the search blind to the
         answers, the i box crediting each book, Back to riddles, and the
         check once a riddle is answered.
 
@@ -165,14 +165,14 @@ if (B) {
     const first = list[0];
     chk(st.rows === list.length && st.href === `/practice/?mode=riddle&pz=${first.id}&from=riddle` && st.text === first.text, `${vp.width}: every riddle is a row, each typing that one`, JSON.stringify({ rows: st.rows, href: st.href }));
     chk(st.seen === 0 && st.ansHidden && !list.some((x) => st.body.includes(`The answer: ${x.answer}`)), `${vp.width}: no answer shows until it is asked for`, `${st.seen} shown`);
-    chk(!!st.btn && st.btn[0] === "Show the answer" && st.btn[1] === "false" && st.btn[2] && st.btn[3], `${vp.width}: each row has Show the answer, a button that says it is closed and names the answer it opens`, JSON.stringify(st.btn));
+    chk(!!st.btn && st.btn[0] === "Answer" && st.btn[1] === "false" && st.btn[2] && st.btn[3], `${vp.width}: each row has Answer, a button that says it is closed and names the answer it opens`, JSON.stringify(st.btn));
     chk(st.line === data.sources.find((x) => x.id === first.source).title, `${vp.width}: a row names its book`, st.line);
     chk(st.h1 === "Riddles" && !st.lede && st.info === "About the riddles" && !st.wide, `${vp.width}: the title, its explanation in the i box with no lede, and nothing wider than the screen`, JSON.stringify({ h1: st.h1, lede: st.lede, wide: st.wide }));
     await p.click(`.lib-item[data-id="${first.id}"] [data-show-answer]`);
     const open = await p.evaluate((id) => { const r = document.querySelector(`.lib-item[data-id="${id}"]`); const a = r.querySelector(".riddle-answer"); const b = r.querySelector("[data-show-answer]"); return { shown: !a.hidden && a.getClientRects().length > 0, text: a.textContent.trim(), exp: b.getAttribute("aria-expanded"), label: b.textContent.trim(), url: location.href, others: document.querySelectorAll(".riddle-answer:not([hidden])").length }; }, first.id);
-    chk(open.shown && open.text === first.answer && open.exp === "true" && open.label === "Hide the answer" && open.others === 1 && !/practice/.test(open.url), `${vp.width}: Show the answer shows that answer alone, as the book prints it, and does not open the test`, JSON.stringify(open));
+    chk(open.shown && open.text === first.answer && open.exp === "true" && open.label === "Answer" && open.others === 1 && !/practice/.test(open.url), `${vp.width}: Answer shows that answer alone, as the book prints it, and does not open the test`, JSON.stringify(open));
     await p.click(`.lib-item[data-id="${first.id}"] [data-show-answer]`);
-    chk(await p.evaluate((id) => document.querySelector(`.lib-item[data-id="${id}"] .riddle-answer`).hidden, first.id), `${vp.width}: and Hide the answer hides it again`);
+    chk(await p.evaluate((id) => document.querySelector(`.lib-item[data-id="${id}"] .riddle-answer`).hidden, first.id), `${vp.width}: and pressed once more it hides it again`);
     if (vp.width === 1440) {
       await p.click(".page-title .info-btn");
       await p.waitForTimeout(250);

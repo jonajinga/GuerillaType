@@ -51,7 +51,7 @@ const PLANT_PHRASES = `Brewer spruce|Parry sedge|Parry rush|Bailey sedge|Walker 
   .split("|").map((x) => x.trim().split(/[ -]/));
 
 /* A kind of animal when it ends a name ("yellow-naped amazon"). */
-const KINDS = words(`amazon canary java guinea china goliath mandarin julia pagan derby mocha muscat natal lanai rota apollo
+const KINDS = words(`doris amazon canary java guinea china goliath mandarin julia pagan derby mocha muscat natal lanai rota apollo
   argentine izak pavon parma blanco arctic goa beira kaluga snaggletooth manu maori catalina`);
 
 /* Wikidata's names of several words that are only words here ("red river

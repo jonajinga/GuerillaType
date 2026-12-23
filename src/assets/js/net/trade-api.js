@@ -3,7 +3,7 @@
 
    Every call goes through apiFetch in net/api.js. Only the Trading Post
    page and the Depot's purchase import this, in builds with accounts and
-   while somebody is signed in. Reads are `quiet`: a 401 from a page that
+   while somebody is signed in, but for getListed. Reads are `quiet`: a 401 from a page that
    was only looking must not sign anybody out.
 
    An account service from before the Trading Post answers 404 to all of
@@ -17,6 +17,9 @@ const post = (path, body) => apiFetch(path, { method: "POST", body: JSON.stringi
 /* GET /trade -> { started, coins, items, listings, mine, offersToMe, myOffers, trades, cap, offerCap, cooldownHours } */
 /* The keyboards made with partners are read first (release 307), so what the view lists is known when it is folded in. */
 export const getTrade = () => loadPartnerKeyboards().then(() => apiFetch("/trade", { quiet: true })).then(noteRetiredKeyboards);
+/* GET /trade/listings -> { listings }: what a reader with no account may
+   see, asked without credentials. */
+export const getListed = () => loadPartnerKeyboards().then(() => apiFetch("/trade/listings", { quiet: true, anonymous: true }));
 /* POST /trade/start { bought, earned, drops }: the one import, the first time. */
 export const startTrade = (body) => post("/trade/start", body);
 /* POST /trade/add { profile, bought, sold, earned, drops }: the count of a profile that joined later, once. */

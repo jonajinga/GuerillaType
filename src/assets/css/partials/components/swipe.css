@@ -18,7 +18,7 @@ html[data-zoomed] .swipe-area{touch-action:auto}
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;text-align:center;white-space:nowrap;pointer-events:none;
 }
 @media (max-width:767.98px) and (min-height:500px){html:not([data-zen]) .swipe-hint{bottom:calc(var(--bar-clear, 84px) + env(safe-area-inset-bottom) + var(--space-3))}}
-@media (prefers-reduced-motion:no-preference){.swipe-hint{animation:swipe-hint 4s ease forwards}}
+@media (prefers-reduced-motion:no-preference){.swipe-hint{--read:4s;animation:swipe-hint var(--read) var(--ease) forwards}}
 @keyframes swipe-hint{0%{opacity:0}8%{opacity:1}75%{opacity:1}100%{opacity:0}}
 @media print{.swipe-hint{display:none}}
 

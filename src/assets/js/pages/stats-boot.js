@@ -11,7 +11,7 @@
 
 import { reducedMotion } from "../util/motion.js";
 import { keepsPlain, listsParts } from "../keyboards/build.js";
-import { nowSummary, plainWords, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
+import { nowSummary, monthMoves, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
 import { quietSubs, tipOn, headingOf } from "../stats/quiet-subs.js";
 import { setCount, countWords } from "../util/short-count.js";
 import { monthKey, yearKey, monthProgress, yearProgress, goalText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
@@ -27,7 +27,7 @@ import { writePreference } from "../util/pref-write.js";
 import { localDayIso } from "../util/format.js";
 import { graphsFromZero, wholeAccuracy, hasConsistency, CONSISTENCY_NONE } from "../util/number-look.js";
 import { currentStreak } from "../engine/public-summary.js";
-import { $, htmlEscape, toast } from "../util/dom.js";
+import { $, htmlEscape, mark, toast } from "../util/dom.js";
 import { accuracySummary, totalsOf, fmtPct, fmtShare, fmtRate, timeText, MIN_FIX_ERRORS } from "../stats/accuracy-view.js";
 import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels, ruleText, runWpm, runRaw } from "../util/speed-unit.js";
 import { slowScore, usualRatio } from "../engine/slow-words.js";
@@ -286,8 +286,8 @@ function paintAccuracy(a, unit) {
   set("fixed", f ? fmtShare(f.share) : "None yet");
   set("fixedSub", f ? `${f.fixed.toLocaleString("en-US")} fixed, ${f.left.toLocaleString("en-US")} left in.` : `Needs ${MIN_FIX_ERRORS} mistakes.`);
 }
-/* This month against last month, and the summary in words when Settings
-   asks for it (stats/now-view.js). */
+/* This month against last month: the figures, and how they moved unless
+   Settings turns that off (stats/now-view.js). */
 function paintNow(p, UNIT) {
   const sec = document.getElementById("now");
   if (!sec) return;
@@ -315,12 +315,22 @@ function paintNow(p, UNIT) {
   set("wordsSub", l.words > 0 ? `Last month: ${fmt(l.words)}.` : "");
   set("days", fmt(m.days));
   set("daysSub", l.days > 0 ? `Last month: ${fmt(l.days)}.` : "");
-  const box = document.getElementById("now-words");
   const on = p.preferences && p.preferences.statsSummary === true;
-  const lines = on ? plainWords(p, n, sp) : [];
-  if (box) {
-    box.hidden = !lines.length;
-    box.innerHTML = lines.map((x) => `<p>${htmlEscape(x)}</p>`).join("");
+  const moves = on ? monthMoves(p, n) : { wpm: null, acc: null, key: null };
+  /* An arrow and how far, before the figure; a screen reader hears it
+     after the row's name, in words. */
+  const move = (k, by, shown, said) => {
+    const el = sec.querySelector(`[data-now="${k}"]`);
+    if (!el || by == null) return;
+    const up = by > 0;
+    el.insertAdjacentHTML("afterbegin", `<span class="stats-move" data-dir="${up ? "up" : "down"}"><span aria-hidden="true">${statsIcon(up ? "arrow-up" : "arrow-down")}${htmlEscape(shown)}</span><span class="visually-hidden">${htmlEscape(said)} ${up ? "higher" : "lower"} than last month, at </span></span>`);
+  };
+  if (moves.wpm != null) move("wpm", moves.wpm, sp(Math.abs(moves.wpm)).replace(/\s.*$/, ""), sp(Math.abs(moves.wpm)));
+  if (moves.acc != null) move("acc", moves.acc, Math.abs(moves.acc).toFixed(1), `${Math.abs(moves.acc).toFixed(1)} points`);
+  const row = document.getElementById("now-key");
+  if (row) {
+    row.hidden = !moves.key;
+    if (moves.key) row.querySelector("[data-now=key]").innerHTML = `<span class="key-cap">${htmlEscape(moves.key.key)}</span> ${Math.round(moves.key.rate * 100)}%`;
   }
 }
 
@@ -897,6 +907,14 @@ function paintKbLegend() {
     kbLegend.innerHTML = `<span class="kb-legend__lbl">${lo}</span> <span class="kb-legend__bar" aria-hidden="true"></span> <span class="kb-legend__lbl">${hi}</span>`;
   }
 }
+/* The land (stats/key-land.js): the same press times as ground, drawn when it is opened. */
+const landBox = document.getElementById("key-land");
+if (landBox) landBox.addEventListener("toggle", async () => {
+  if (!landBox.open) return;
+  const host = document.getElementById("key-land-host");
+  try { const [m, { motionAllowed }] = await Promise.all([import("../stats/key-land.js"), import("../util/motion.js")]); m.mountLand(host, { keys: boardStats(), months: (profile.preferences || {}).keyMonths, layout: profile.settings.layout, still: !motionAllowed() }); }
+  catch { host.textContent = "That could not be drawn. Check your connection and open it again."; }
+});
 let kbSkin = null;
 let kbForm = "";   // how the build's board is drawn, or "" for the plain keyboard
 function paintKb() {
@@ -1432,7 +1450,7 @@ const sessions = profile.sessions || [];
 /* What the button does, and no more (release 41a, part 2): the sheet
    says who can open the link, and the privacy page where it is kept. */
 const SHARE_TIP = "Share this run.";
-const SHARE_ICON = `<svg class="session-row__share-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>`;
+const SHARE_ICON = mark("share", "session-row__share-icon");
 const sessionsById = new Map();
 for (const s of sessions) if (s && s.id) sessionsById.set(String(s.id), s);
 
@@ -1632,7 +1650,7 @@ async function wireRowShare(root) {
    nothing for it. share.js announces every change with a document
    event, and the rows follow. */
 const SHORT_LINKS_KEY = "tt:short-links";
-const TRASH_ICON = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`;
+const TRASH_ICON = mark("trash");
 let shortLinksMod = null;
 const loadShortLinks = () => (shortLinksMod || (shortLinksMod = import("../share/short-link.js").catch((e) => { shortLinksMod = null; throw e; })));
 const lineCodes = new WeakMap();

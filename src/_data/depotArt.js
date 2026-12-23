@@ -11,6 +11,7 @@ import { LOGBOOK_SVG } from "../../lib/og/service-art.js";
 import { COMPASS_SVG } from "../../lib/og/xp-art.js";
 import { HONOR_SVG } from "../../lib/og/honor-art.js";
 import { COUNTRIES } from "../assets/js/engine/countries.js";
+import { PRICES } from "../assets/js/engine/depot.js";
 import crypto from "node:crypto";
 import { mark } from "../../lib/drawing-ids.js";
 
@@ -35,6 +36,8 @@ let honors = 0;
    scaled down past its detail. */
 const drawn = (size) => [16, 24, 48, 96].find((d) => size <= d) || 96;
 export default {
+  /* What the cheapest thing in the Shop costs, from the price table. */
+  cheapest: Math.min(...Object.values(PRICES).filter(Boolean)),
   /* Every number of coins shows this drawing, never the word (the owner,
      28 November 2026: "guerillacoin should always use my guerillacoin
      logo instead of text"). `label` is its accessible name, "GuerillaCoin":

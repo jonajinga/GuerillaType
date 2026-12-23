@@ -28,7 +28,8 @@ import { applyLook } from "./look.js";
 import { setMotionPref } from "./util/motion.js";
 import { paintCustomTheme, liftCustomTheme, isCustomThemeChoice } from "./util/custom-theme.js";
 import { readPair, writePair, modeNow } from "./util/theme-pair.js";
-import { loadThemeCss, themeCssReady, themeCssUrl } from "./util/theme-css.js";
+import { wireSheets } from "./util/sheet-swipe.js";
+import { loadThemeCss, themeCssReady, themeCssUrl, setThemeAttr } from "./util/theme-css.js";
 import { initThemeAuto } from "./theme-auto.js";
 import { watchPaint } from "./util/paint-mirror.js";
 import { speedUnit, fillUnitLabels } from "./util/speed-unit.js";
@@ -62,6 +63,8 @@ if (document.querySelector("[data-time-est], [data-time-type], [data-time-basis]
    scripts/lib/guide-sheets.mjs writes the sheets), and every other
    control marked data-opens its dialog (util/opens.js). */
 wireOpens();
+/* Every sheet on a phone can be pulled down to close it (util/sheet-swipe.js). */
+wireSheets();
 
 /* An item page's way back goes where the person came from (release 284;
    util/back-trail.js). The reader's own link is set in read-boot.js. */
@@ -260,8 +263,8 @@ wireShareButtons();
     try { if (localStorage.getItem("tt:theme") !== want) localStorage.setItem("tt:theme", want); } catch {}
     const before = root.getAttribute("data-theme");
     if (before !== want) {
-      if (themeCssReady(want)) root.setAttribute("data-theme", want);
-      else loadThemeCss(want).then((ok) => { if (ok && root.getAttribute("data-theme") === before) root.setAttribute("data-theme", want); });
+      if (themeCssReady(want)) setThemeAttr(want);
+      else loadThemeCss(want).then((ok) => { if (ok && root.getAttribute("data-theme") === before) setThemeAttr(want); });
     }
   }
   /* A theme built on /settings/ is stored as preferences.theme =
@@ -378,7 +381,7 @@ window.setTheme = function (theme) {
 };
 function putTheme(theme) {
   const root = document.documentElement;
-  root.setAttribute("data-theme", theme);
+  setThemeAttr(theme);
   try { localStorage.setItem("tt:theme", theme); } catch {}
   /* Choosing a theme is choosing it over a theme built on /settings/,
      whose inline tokens would otherwise cover it (see custom-theme.js). */

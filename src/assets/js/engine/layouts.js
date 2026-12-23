@@ -12,6 +12,8 @@
    translateCode() below instead. */
 
 import { REGISTRY, LAYOUT_FAMILIES } from "./layout-registry.js";
+import { isStep, readStep, stepsBetween } from "./bridge.js";
+import { isOwn, readOwn, mapOf, ownId } from "./own-layout.js";
 
 export { LAYOUT_FAMILIES };
 
@@ -135,15 +137,53 @@ export const LAYOUT_LIST = [
 ];
 
 export function getLayout(id) {
-  return BUILT[id] || null;
+  return BUILT[id] || (isStep(id) ? stepLayout(id) : null);
 }
+
+/* A STEP OF THE BRIDGE (engine/bridge.js) is a layout too, made from its
+   address the first time anything asks for it: "qwerty~dvorak~3" is QWERTY
+   with three steps' letters where Dvorak has them. It is not in the lists a
+   person chooses from, and it needs layout emulation, since no computer has
+   it. Null for an address that names no step. */
+function stepLayout(id) {
+  if (isOwn(id)) return ownLayout(id);
+  const s = readStep(id), a = s && BUILT[s.from], b = s && getLayout(s.to);
+  if (!a || !b) return null;
+  const step = stepsBetween(a, b)[s.n - 1];
+  if (!step) return null;
+  const codes = {};
+  for (const [code, [base, shift]] of Object.entries(step.keys)) {
+    const k = a.codes[code] || b.codes[code];
+    codes[code] = { ...k, base, shift };
+  }
+  const last = step.marks ? b : a;
+  BUILT[id] = { ...last, id, name: `${shortName(a)} to ${shortName(b)}, step ${s.n}`, note: "", form: codes.IntlBackslash && codes.IntlBackslash.base ? "iso" : last.form, codes };
+  RAW[id] = rowsOf(id);
+  return BUILT[id];
+}
+/* A PERSON'S OWN LAYOUT (engine/own-layout.js): a layout with keys that traded
+   places. Only its one shortest address names it. */
+function ownLayout(id) {
+  const o = readOwn(id), a = o && BUILT[o.base];
+  if (!a) return null;
+  const at = mapOf(o.swaps);
+  if (ownId(o.base, at) !== id) return null;
+  const codes = {};
+  for (const [code, k] of Object.entries(a.codes)) { const from = a.codes[at[code]]; if (!from) return null; codes[code] = { ...k, base: from.base, shift: from.shift }; }
+  BUILT[id] = { ...a, id, name: `Your own, from ${shortName(a)}`, note: "", codes };
+  RAW[id] = rowsOf(id);
+  return BUILT[id];
+}
+const shortName = (l) => l.name.replace(/\s*\(.*\)\s*$/, "");
+/* A layout's name, a step's included; the id itself for one not known. */
+export const layoutTitle = (id) => (getLayout(id) || {}).name || (id === "numpad" ? "Numpad" : String(id || ""));
 
 /* The rows a keyboard drawing should paint, in visual order. On an ISO
    board the Backslash cap is drawn at the end of the home row (it sits
    beside the tall Enter) and IntlBackslash opens the bottom row. Each
    cell: { code, ch, shift, finger } with `finger` a bucket name. */
 export function layoutRows(id) {
-  const lay = BUILT[id] || BUILT.qwerty;
+  const lay = getLayout(id) || BUILT.qwerty;
   const iso = lay.form === "iso";
   const order = ROW_CODES.map((r) => r.slice());
   if (iso) {
@@ -165,10 +205,11 @@ export function layoutRows(id) {
    without the Backquote cap. Kept because it is the list of layout ids
    other code enumerates (the share-label gate reads its keys), and
    because the numpad still lives here. */
-export const LAYOUTS = {};
-for (const e of REGISTRY) {
-  LAYOUTS[e.id] = layoutRows(e.id).map((row, ri) => row.slice(ri === 0 ? 1 : 0).map((k) => k.ch).join(""));
-}
+const rowsOf = (id) => layoutRows(id).map((row, ri) => row.slice(ri === 0 ? 1 : 0).map((k) => k.ch).join(""));
+const RAW = {};
+for (const e of REGISTRY) RAW[e.id] = rowsOf(e.id);
+/* A step of the bridge is found here by its address, and is not in the list. */
+export const LAYOUTS = new Proxy(RAW, { get: (t, id) => (id in t ? t[id] : isStep(id) && getLayout(id) ? t[id] : undefined), ownKeys: (t) => Object.keys(t).filter((k) => !isStep(k)) });
 // 10-key calculator pad. Derived from NUMPAD_KEYS above.
 LAYOUTS.numpad = numpadRows();
 
@@ -206,7 +247,7 @@ function charMap(layoutName) {
       Array.from(row).forEach((ch, ci) => { map[ch] = { row: ri, col: ci, finger: FINGER_NUMPAD[ch] || 0 }; });
     });
   } else {
-    const lay = BUILT[layoutName] || BUILT.qwerty;
+    const lay = getLayout(layoutName) || BUILT.qwerty;
     const put = (ch, cell) => { if (ch && !map[ch]) map[ch] = cell; };
     // Base layer first, so a character on both layers of different
     // keys ("1" on AZERTY is a shifted cap) resolves to its base key.
@@ -297,7 +338,7 @@ export function fingerForKey(ch, layoutName = "qwerty") {
    layout, or null when the layout says nothing about that key (Space,
    Enter, the numpad, a partial layout). */
 export function translateCode(layoutName, code, shift) {
-  const lay = BUILT[layoutName];
+  const lay = getLayout(layoutName);
   if (!lay) return null;
   const k = lay.codes[code] || lay.extra[code];
   if (!k) return null;

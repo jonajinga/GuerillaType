@@ -18,6 +18,7 @@
    `pages` is what src/settings.njk paginates over: the list first,
    then each group of this build. Account is only in a build with
    accounts. */
+import { withPlaceIcons } from "../../lib/icon-family.js";
 import site from "./site.js";
 
 const ACCOUNTS = site.accounts.enabled;
@@ -37,9 +38,10 @@ const ALL = [
 
 const groups = ALL.filter((g) => ACCOUNTS || !g.accountsOnly).map((g) => ({ ...g, href: `/settings/${g.id}/` }));
 
-export default {
+/* Each link takes the icon of its own address (lib/icon-family.js). */
+export default withPlaceIcons({
   groups,
   /* Every group of either build, for the gates and the old addresses. */
   all: ALL.map((g) => g.id),
   pages: [{ id: "", hub: true, href: "/settings/" }, ...groups],
-};
+});

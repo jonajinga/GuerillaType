@@ -21,5 +21,5 @@
 .toast__action{flex:none;min-width:44px;min-height:44px;margin:0;padding:0 .875rem;border:0;border-radius:var(--radius);background:transparent;color:inherit;font:inherit;font-weight:var(--fw-semibold);cursor:pointer}
 .toast__action:hover{background:color-mix(in srgb, currentColor 14%, transparent)}
 .toast__action:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:-2px}
-@media (prefers-reduced-motion:reduce){.toast{transform:translateX(-50%);transition:opacity var(--t-exit)}}
-:root[data-motion="off"] .toast{transform:translateX(-50%);transition:opacity var(--t-exit)}
+@media (prefers-reduced-motion:reduce){.toast{transform:translateX(-50%);transition:opacity var(--t-exit) var(--ease-exit)}}
+:root[data-motion="off"] .toast{transform:translateX(-50%);transition:opacity var(--t-exit) var(--ease-exit)}

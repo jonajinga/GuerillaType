@@ -37,7 +37,7 @@
   border:1px solid var(--rule);border-radius:0;
   color:var(--fg-0);font-size:var(--fs-300);min-height:44px;
   font-family:var(--font-sans);
-  transition:border-color var(--t-fast);
+  transition:border-color var(--t-fast) var(--ease);
 }
 .contribute-form textarea{font-family:var(--font-mono);line-height:1.5;resize:vertical}
 .contribute-form input:focus, .contribute-form select:focus, .contribute-form textarea:focus{
@@ -87,7 +87,7 @@
      prior --rule color was a near-invisible slate in dark mode.
      --fg-3 is the AA-passing muted foreground in every theme. */
   color:var(--fg-2);
-  transition:color var(--t-fast), transform var(--t-fast);
+  transition:color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
   font-weight:400;
   display:inline-block;
 }

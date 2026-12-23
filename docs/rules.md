@@ -25,7 +25,7 @@ The same rules, in the form the maintainer's coding sessions read, are in `CLAUD
 
 **A sentence a gate pins changes with the gate.** *Why:* a gate that pins old words fails, and weakening it instead hides the rule it held. *Checked by:* the gates themselves. (CLAUDE.md: "A sentence that a gate")
 
-**Icons are Lucide only, and there is no color emoji.** A drawing that shows something, such as the mascot, is a picture and is allowed. *Why:* one family of icons reads as one site. *Checked by:* review. (CLAUDE.md: "Icons are Lucide only")
+**Icons are our own only, and there is no color emoji.** They are the family in `art/icons/`, drawn to `art/icons/STANDARD.md`: a link's icon is the one its address has, no two addresses share one, and none is traced from another set or a logo. A drawing that shows something, such as the mascot, is a picture and is allowed. *Why:* one family of icons reads as one site, and an icon of our own can mean one place and nothing else (the owner, December 22, 2026; until then the icons came from an open set). *Checked by:* `npm run icons`. (CLAUDE.md: "Icons are our own only")
 
 **Colors a person chooses read in both themes.** Avatars and the things in a person's quarters may take any color offered, and every color offered must read on light and dark. *Why:* a choice should never make something unreadable. *Checked by:* `art/STANDARD.md`, and the art gates. (CLAUDE.md: "Avatars and quarters items may")
 
@@ -79,6 +79,6 @@ The rules above are how things stand. These are the ones that replaced an earlie
 - **December 10, 2026.** One gift link and one campaign a year. Until then the rule was no payments of any kind. The campaign's banner is the one thing without a switch. The privacy page names the browsers' speech services.
 - **December 13 and 16, 2026.** The comparison pages may name what they compare, and they are in the site map.
 - **December 20, 2026.** Everything the project made is in the public domain, its name included, and anyone may contribute.
-- **December 22, 2026.** The owner's GitHub account name may stand in the files. Coins from a trade are to arrive at once; until the release that brings it, they wait three days.
+- **December 22, 2026.** The owner's GitHub account name may stand in the files. Coins from a trade arrive at once; before, they waited three days.
 - **December 22, 2026.** Games. Their sounds start on, low, in games only, with a switch on every start screen; until then game sound was off. A game's stage may keep a ground of its own in both themes, with up to five colors kept in that game's stylesheet, each 3 to 1 or better on its ground, while everything around the stage follows the theme. The mascot may act in a game's stage, at first only in Keep the Fire, never over the text and never with reduced motion. A start screen carries one rule line of at most 14 words and, where a game has a pace, one stepper for it, and its ceilings rise once by that much (`plans/games.md`, section 9).
 - **December 22, 2026.** A gift between friends is allowed, sent openly or secretly. A wishlist shows on a person's public page to begin with, with a switch.

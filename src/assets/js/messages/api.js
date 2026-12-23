@@ -160,6 +160,10 @@ export const deskChatHandle = (handle) => call("PUT", "/desk/chat/handle", { han
 /* Coins for testing (workers/api/src/social/test-coins.ts), the owner's. */
 export const deskTestCoins = () => call("GET", "/desk/test-coins");
 export const deskTestCoinsGive = (handle, coins) => call("POST", "/desk/test-coins", coins ? { handle, coins } : { handle });
+/* The shelf of keyboards people made (workers/api/src/social/keyboard-shelf.ts). */
+export const deskShelf = () => call("GET", "/desk/keyboard-shelf");
+export const deskShelfPut = (handle) => call("POST", "/desk/keyboard-shelf", { handle });
+export const deskShelfRemove = (handle) => call("POST", "/desk/keyboard-shelf/remove", { handle });
 /* Badges the owner gives by hand (workers/api/src/profile/badges.ts). */
 export const deskBadges = () => call("GET", "/desk/badges");
 export const deskBadgeGive = (handle) => call("POST", "/desk/badges", { handle, badge: "contributor" });
