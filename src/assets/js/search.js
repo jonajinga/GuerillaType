@@ -408,7 +408,7 @@ function marked(title, q) {
   }).join("");
 }
 
-/* A row: its Lucide icon, then its title and, when it has one, a line
+/* A row: its icon, then its title and, when it has one, a line
    under it (an empty line keeps its room, so a title that arrives
    later fills it without moving anything). Rows with an address are
    links; the rest are commands (r.cmd). */
@@ -543,10 +543,10 @@ function lessonRows() {
   if (passed.size) {
     const next = order ? order.find((id) => !passed.has(Number(id))) : undefined;
     if (order && next == null) return { next: null, first: null };
-    return { next: { key: "next-lesson", title: "Next lesson", line: next != null ? lessonTitle(next) : "", url: next != null ? `/practice/?lesson=${next}` : "/lessons/", icon: "graduation-cap" }, first: null };
+    return { next: { key: "next-lesson", title: "Next lesson", line: next != null ? lessonTitle(next) : "", url: next != null ? `/practice/?lesson=${next}` : "/lessons/", icon: "lessons" }, first: null };
   }
   const first = order && order.length ? order[0] : null;
-  return { next: null, first: { key: "first-lesson", title: "First lesson", line: first != null ? lessonTitle(first) : "", url: first != null ? `/practice/?lesson=${first}` : "/lessons/", icon: "graduation-cap" } };
+  return { next: null, first: { key: "first-lesson", title: "First lesson", line: first != null ? lessonTitle(first) : "", url: first != null ? `/practice/?lesson=${first}` : "/lessons/", icon: "lessons" } };
 }
 function missionRow(hasHistory) {
   if (!missionMod) return null;
@@ -561,7 +561,7 @@ function missionRow(hasHistory) {
   } catch { return null; }
   if (!d || d.done || !d.tasks || !d.tasks.length) return null;
   const t = d.tasks.find((x) => !x.met);
-  return { key: "mission", title: "Today's mission", line: missionMod.missionText(d.tasks, d.all !== false), url: (t && t.href) || "/you/missions/", icon: "target" };
+  return { key: "mission", title: "Today's mission", line: missionMod.missionText(d.tasks, d.all !== false), url: (t && t.href) || "/you/missions/", icon: "today" };
 }
 /* The person's own test, as the typing page keeps it (tt:first-test):
    "60 seconds" or "25 words"; nothing for any other kind of test. */
@@ -575,7 +575,7 @@ function ownTest() {
   return null;
 }
 const PLACES = [
-  { key: "p-today", title: "Today", url: "/today/", icon: "sparkles" },
+  { key: "p-today", title: "Today", url: "/today/", icon: "todaypicks" },
   { key: "p-stats", title: "Stats", url: "/stats/", icon: "chart-column" },
   { key: "p-settings", title: "Settings", url: "/settings/", icon: "settings" },
   { key: "p-guide", title: "Guide", url: "/guide/", icon: "compass" },
@@ -587,7 +587,7 @@ function emptyLayout() {
   const lessons = lessonRows();
   const cont = [spot, lessons.next, missionRow(!!spot || !!lessons.next || passedLessons().size > 0)].filter(Boolean);
   const own = ownTest();
-  const startRow = { key: "start", title: "Start typing", url: "/", icon: "play" };
+  const startRow = { key: "start", title: "Start typing", url: "/", icon: "start" };
   if (own) startRow.line = own;
   const start = [startRow, lessons.first, { key: "quote", title: "Today's quote", url: "/practice/?mode=quote&quote=daily", icon: "quote" }].filter(Boolean);
   const left = [], right = [];
@@ -623,7 +623,7 @@ function groupOf(r) {
   if (r.kind === "Dictionary") return "dictionary";
   return "library";
 }
-const PAGE_ICONS = { Practice: "keyboard", Learn: "graduation-cap", Library: "library", Play: "gamepad-2", Compete: "gamepad-2" };
+const PAGE_ICONS = { Practice: "practice", Learn: "learn", Library: "library", Play: "games", Compete: "compete" };
 function iconOf(r) {
   if (r.kind === "Command") {
     if (isSettingCmd(r)) return "sliders-horizontal";
@@ -632,13 +632,14 @@ function iconOf(r) {
   if (r.kind === "Page") {
     if (r.game) return "gamepad-2";
     if (r.url === "/stats/") return "chart-column";
-    if (r.url === "/today/") return "sparkles";
+    if (r.url === "/today/") return "todaypicks";
     if (/^\/settings\//.test(r.url)) return "settings";
-    if (r.sub === "Drill" || r.sub === "Challenge") return "target";
-    if (r.sub === "Lesson") return "graduation-cap";
+    if (r.sub === "Drill") return "drills";
+    if (r.sub === "Challenge") return "challenges";
+    if (r.sub === "Lesson") return "lessons";
     return PAGE_ICONS[r.sub] || "compass";
   }
-  if (r.kind === "Dictionary") return "book-open-text";
+  if (r.kind === "Dictionary") return "dictionary";
   return r.kind === "Quote" || r.kind === "Idiom" ? "quote" : "book-open";
 }
 function groupTyped(all, listing) {
@@ -659,7 +660,7 @@ function groupTyped(all, listing) {
    function for the dialog and the page. */
 function tryOffers(q) {
   const offers = [{ key: "try-sitemap", title: "Sitemap", line: "Every page", url: "/sitemap/", icon: "map-pin" }];
-  if (helpAsked()) offers.push({ key: "try-guide", cmd: true, id: "ask-guide", ask: true, title: "Ask the guide", line: `About “${q}”`, icon: "message-square" });
+  if (helpAsked()) offers.push({ key: "try-guide", cmd: true, id: "ask-guide", ask: true, title: "Ask the guide", line: `About “${q}”`, icon: "question" });
   offers.push({ key: "try-contact", title: "Contact", line: "Say what is missing", url: "/contact/", icon: "message-square-quote" });
   return offers;
 }

@@ -49,8 +49,10 @@
 .gx:not([data-reduced]) .gx-boss__fig[data-pose="strike"]{animation:gx-boss-strike .42s ease-out}
 .gx:not([data-reduced]) .gx-boss__fig[data-pose="fall"]{transition:transform .6s cubic-bezier(.5,0,.9,.6),opacity .9s ease-in}
 /* A paused game is still: the boss holds its pose until the game goes on
-   (plans/motion-2.md, fault 16). It was the one thing that kept moving. */
-.gx[data-state="pause"] .gx-boss__fig{animation-play-state:paused}
+   (plans/motion-2.md, fault 16). It was the one thing that kept moving.
+   The rule must outrank the poses above, whose animation shorthand sets
+   the play state back to running. */
+.gx[data-state="pause"]:not([data-reduced]) .gx-boss__fig[data-pose]{animation-play-state:paused}
 @keyframes gx-boss-idle{50%{transform:scale(1.015,.975)}}
 @keyframes gx-boss-arrive{from{transform:translateY(-40%);opacity:0}}
 @keyframes gx-boss-wind{from{transform:translate(-.6%,-3%) scale(1.06,1.08)}to{transform:translate(.6%,-3%) scale(1.06,1.08)}}

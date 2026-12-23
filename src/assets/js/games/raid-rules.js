@@ -164,7 +164,17 @@ export function makeRaid({ seed, seats, order = [0, 1, 2, 3, 4], start = 0, keys
     fightFrom,
     save: () => structuredClone(s),
     /* When the room must next act by itself: a strike waits only for a
-       person who has not yet said they are safe. */
+       person who has not yet said they are safe. `soon` is the strike
+       itself, whoever is still to be heard. */
+    soon() { const w = this.wake(); return w !== null && s.phase === "fight" ? fightFrom() + strikeAt(seed, boss(), s.strike) : w; },
+    /* Taken up from an older copy at the time `t`: nobody is hurt by a
+       strike whose guard was heard and is no longer known. What everyone
+       is told next is newer than anything they have. */
+    woke(t) {
+      s.version += 1000;
+      if (s.phase === "fall" || s.over) return;
+      for (let n = s.strike; n < 500 && fightFrom() + strikeAt(seed, boss(), n) <= t; n++) for (const x of s.seats) if (!x.game) x.safe = Math.max(x.safe, n);
+    },
     wake() {
       if (s.over) return null;
       if (s.phase === "arrive") return fightFrom();

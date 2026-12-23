@@ -116,7 +116,7 @@ console.log("\n## E. The site's source");
   chk(k && k.literary && !k.hides && !k.assists && k.badges === false && k.data === "/data/recipes/index.json" && JSON.stringify(k.keep) === '["chapter"]', "a kind of its own: shown, a library text, the rules your own, no achievements of its own yet");
   const groups = (await import("../src/_data/modeGroups.js")).default;
   const row = groups.find((g) => g.id === "numbers").rows.find((x) => x.id === "recipe");
-  chk(row && row.name === "Recipes" && row.count === RECIPES.length && row.icon === "chef-hat" && /lucide/.test(read("src/assets/img/icons/chef-hat.svg")), "Every mode: a row in Numbers, its count from the data, a Lucide icon");
+  chk(row && row.name === "Recipes" && row.count === RECIPES.length && row.icon === "recipes" && /<path d="M/i.test(read("src/assets/img/icons/recipes.svg")), "Every mode: a row in Numbers, its count from the data, its own icon");
   const panel = (await import("../src/_data/modePanel.js")).default;
   chk(panel.groups.find((g) => g.id === "numbers").rows.some((x) => x.id === "recipe" && x.href === "/practice/?mode=recipe"), "the mode bar's panel, in Numbers");
   const nav = (await import("../src/_data/navigation.js")).default;

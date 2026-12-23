@@ -28,7 +28,7 @@
         leaderboard and a list's Filters; You, then Pinned in the
         navigation in both builds; Settings' Presets group one line to
         it; Recent kept in this browser (tt:recent:<profile>); the pin
-        icon is Lucide's; and the sentences this gate pins.
+        icon is our own; and the sentences this gate pins.
      F. With a build in _site: /you/pinned/ is built, and the menus,
         Settings and the typing page carry what E says.
    Browser (BASE_URL), signed out, at 1440 and 390 px:
@@ -238,8 +238,8 @@ chk((grp.match(/row\.\w+\(/g) || []).length === 2 && /row\.opens\("presets-pinne
 const pinsJs = read("src/assets/js/pins.js");
 chk(/"tt:recent:" \+/.test(pinsJs) && !/p\.recent\b/.test(pinsJs), "Recent is kept in this browser, per profile, never in the profile");
 chk(/pins: sharedPins\(p\.pins\)/.test(read("src/assets/js/sync/merge.js")), "the sync upload carries the pins through sharedPins");
-const svg = read("src/assets/img/icons/pin.svg");
-chk(/lucide-static/.test(svg) && /lucide-pin"/.test(svg) && /<path d="M12 17v5" \/>/.test(svg), "the pin is Lucide's");
+const svg = read("src/assets/img/icons/pinned.svg");
+chk(/<path d="M/i.test(svg), "the pin is our own");
 const PINNED = [
   ["src/_includes/partials/guide/pinned-and-recent.md", "Recent stays on this device."],
   ["src/_includes/partials/guide/pinned-and-recent.md", "The lettered presets you saved in Settings before December 2026 are pins now: one opens its test and puts back the settings it saved."],

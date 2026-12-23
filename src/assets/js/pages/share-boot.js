@@ -214,23 +214,41 @@ function paintNumbers(model) {
   if (sub) {
     const n = model.n == null ? null : Math.round(model.n);
     const e = model.err == null ? null : Math.round(model.err);
-    sub.textContent = n == null ? "" : `${n} keystrokes${e == null ? "" : `, ${e} of them wrong`}.`;
-    sub.hidden = n == null;
+    /* The sentence for a screen reader and the tooltip; the figure, with
+       the other three, for the eye (plans/small-details.md, number 9). */
+    const said = n == null ? "" : `${n} keystrokes${e == null ? "" : `, ${e} of them wrong`}.`;
+    sub.textContent = said;
+    const box = sub.closest(".results__metric");
+    box.hidden = n == null;
+    if (said) box.dataset.tip = said; else delete box.dataset.tip;
+    setText("err", e == null ? String(n) : String(e));
+    setText("err-label", e == null ? "keys" : e === 1 ? "mistake" : "mistakes");
   }
 }
 
-/* What the run was: its mode, length, list, layout and date, and its
-   marks. */
+/* "30 seconds", "2 minutes", "1 min 30 s"; "September 16, 2026". */
+function durationWords(s) {
+  if (s < 60) return `${s} ${s === 1 ? "second" : "seconds"}`;
+  if (s % 60) return durationLabel(s);
+  return `${s / 60} ${s === 60 ? "minute" : "minutes"}`;
+}
+function dayWords(iso) {
+  const [y, m, d] = String(iso).split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}
+
+/* What the run was: its mode, length, list and layout, then its date,
+   and its marks. */
 function paintAbout(model) {
   const meta = [];
   if (model.modeLabel) meta.push(model.modeLabel);
   if (model.mode === "words" && model.w) meta.push(`${model.w} words`);
-  if (model.dur) meta.push(durationLabel(model.dur));
+  if (model.dur) meta.push(durationWords(model.dur));
   if (model.langLists) meta.push(mixWhole(model.lang, (id) => model.langLists[mixLists(model.lang).indexOf(id)]));
   else if (model.langLabel) meta.push(model.langLabel);
   if (model.layLabel && model.lay !== "qwerty") meta.push(model.layLabel);
-  if (model.date) meta.push(model.date);
   setText("meta", meta.join(" · "));
+  setText("day", model.date ? dayWords(model.date) : "");
 
   const pb = byRole("pb");
   if (pb && model.pb) {

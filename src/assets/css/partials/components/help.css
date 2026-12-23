@@ -21,7 +21,7 @@
 .help-fab__button:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .help-fab__button{position:relative}
 .help-fab__mark{display:inline-flex;color:var(--fg-1)}
-.help-fab__mark .icon{width:20px;height:20px}
+.help-fab__mark .icon{width:1.25rem;height:1.25rem}
 .help-fab__button:hover .help-fab__mark{color:var(--fg-0)}
 .help-fab__mark[hidden],.help-fab__face[hidden],.help-fab__dot[hidden]{display:none}
 /* L2: the founder's picture while the founder is here, with the dot. */
@@ -70,7 +70,7 @@ body[data-running] .help-fab{visibility:hidden}
    since a height is not animated. */
 .help-panel__fold{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:var(--radius);background:none;color:var(--fg-2);font:inherit;text-align:left;cursor:pointer}
 .help-panel__fold:hover,.help-panel__fold:focus-visible{color:var(--fg-0)}
-.help-panel__fold .icon{flex:0 0 auto;width:20px;height:20px;transition:transform var(--t-fast) var(--ease)}
+.help-panel__fold .icon{flex:0 0 auto;width:1.25rem;height:1.25rem;transition:transform var(--t-fast) var(--ease)}
 .help-panel__fold[aria-expanded="true"] .icon{transform:rotate(180deg)}
 .help-panel__q{min-width:0;max-width:85%;margin:0;padding:.5rem .75rem;border-radius:calc(var(--radius) * 1.5);background:var(--bg-2);color:var(--fg-0);overflow-wrap:anywhere}
 .help-panel__a{margin:0;color:var(--fg-0);line-height:1.5;overflow-wrap:anywhere}
@@ -88,7 +88,7 @@ body[data-running] .help-fab{visibility:hidden}
    it wraps before it would ever be cut. */
 .help-panel__read{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:44px;color:var(--fg-0);text-decoration:none;font-weight:var(--fw-medium);overflow-wrap:anywhere}
 .help-panel__read:hover,.help-panel__read:focus-visible{color:var(--accent)}
-.help-panel__read .icon{flex:0 0 auto;width:20px;height:20px;opacity:var(--ink-chevron)}
+.help-panel__read .icon{flex:0 0 auto;width:1.25rem;height:1.25rem;opacity:.375}
 /* Common questions, before the first question (help/faq.js): quiet rows,
    each a link to its answer in the guide. */
 .help-panel__faq{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
@@ -101,12 +101,12 @@ body[data-running] .help-fab{visibility:hidden}
 /* Speak a question: a 44 px microphone beside Ask; while it listens it
    takes the accent, with no motion. */
 .help-panel__mic{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--rule);border-radius:var(--radius-pill);background:none;color:var(--fg-1);cursor:pointer}
-.help-panel__mic .icon{width:20px;height:20px}
+.help-panel__mic .icon{width:1.25rem;height:1.25rem}
 .help-panel__mic:hover,.help-panel__mic:focus-visible{color:var(--fg-0);border-color:var(--fg-2)}
 .help-panel__mic[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg-0)}
 /* Read aloud, beside an answer. */
 .help-panel__speak{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-6px 0 0 -10px;padding:0;border:0;border-radius:var(--radius-pill);background:none;color:var(--fg-2);cursor:pointer}
-.help-panel__speak .icon{width:18px;height:18px}
+.help-panel__speak .icon{width:1.25rem;height:1.25rem}
 .help-panel__speak:hover,.help-panel__speak:focus-visible,.help-panel__speak[aria-pressed="true"]{color:var(--fg-0)}
 @media (min-width:640px){
   .help-panel.dialog{position:fixed;inset:calc(56px + var(--space-2)) max(var(--space-3), env(safe-area-inset-right)) auto auto;margin:0;width:min(400px, calc(100vw - 2 * var(--space-3)));max-height:min(560px, calc(100vh - 56px - 2 * var(--space-3)))}
@@ -131,7 +131,7 @@ body[data-running] .help-fab{visibility:hidden}
 .help-founder__head{display:block;width:22px;height:22px;margin:auto}
 .help-founder__name{overflow-wrap:anywhere}
 .help-founder__mark{display:inline-flex;color:var(--accent)}
-.help-founder__mark .icon{width:16px;height:16px}
+.help-founder__mark .icon{width:1rem;height:1rem}
 .help-founder__greet{margin:var(--space-2) 0 var(--space-3);color:var(--fg-1);line-height:1.5}
 .help-founder__line{margin:0}
 .help-founder__line + .help-founder__line{margin-top:var(--space-2)}

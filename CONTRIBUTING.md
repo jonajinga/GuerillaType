@@ -60,7 +60,7 @@ These are standing decisions. A pull request that breaks one will be asked to ch
 - **True in both builds.** Every sentence on the site must be true with accounts on (`GT_ACCOUNTS=1`) and off.
 - **Speak to what the site does.** Describe features and what they let a person do. The repository and the site name no person and no business, and do not talk about money.
 - **Text is never cut off.** No ellipsis or clipping on words a person reads; a long name or label wraps instead.
-- **Icons are Lucide only.** No emoji anywhere.
+- **Icons are our own only.** They come from the family in `art/icons/`; `art/icons/STANDARD.md` says how one is drawn and added. No emoji anywhere.
 - **The word filter** (`src/assets/js/engine/wordfilter.js`) applies to word lists, lessons, drills and games, never to public-domain literature or a person's own texts.
 - **New texts must be in the public domain** in the United States, credited to a dated printing. The license page and `THIRD-PARTY-NOTICES.md` say how each source is credited.
 

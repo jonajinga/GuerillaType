@@ -8,6 +8,7 @@
    timer, ends when `signal` aborts, as the dialog closes. */
 
 import { listOption, carryMixedLanguages } from "../word-mixes.js";
+import { themeOf, settleTheme } from "../util/open-profile.js";
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor, runningProfileId } from "../profiles.js";
 import { listWordLists } from "../engine/own-lists.js";
 import { ownedIds, itemById } from "../engine/depot.js";
@@ -207,23 +208,6 @@ export async function mountSettings({ signal } = {}) {
     try { sessionStorage.setItem(NOTE_KEY, note); } catch {}
     patchFirstTest();
     location.reload();
-  }
-  /* A theme preset the change cleared or set reaches the key the
-     pre-paint script reads, as a theme from sync does (sync/engine.js,
-     refreshTheme), so the reloaded page paints in it from the first
-     frame. A switch to another profile, a new one or the one left after a
-     deletion settles it the same way: the theme one profile chose is not
-     painted over a profile that never chose it. A theme no profile chose
-     (the header's light and dark button) belongs to the browser and
-     stays. */
-  function themeOf() { return (getActive().preferences || {}).themePreset || ""; }
-  function settleTheme(before) {
-    const now = (getActive().preferences || {}).themePreset || "";
-    if (now === before) return;
-    try {
-      if (now) localStorage.setItem("tt:theme", now);
-      else localStorage.removeItem("tt:theme");
-    } catch {}
   }
   try {
     const note = sessionStorage.getItem(NOTE_KEY);

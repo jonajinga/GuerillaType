@@ -5,6 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import { MARK as RELEASE_MARK, readRelease, withRelease } from "./lib/release.js";
+import { iconMarkup } from "./lib/icon-family.js";
+import { menuIcon, tabIcon, menuIconsAddress } from "./lib/menu-icons.js";
 import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
 import { drawingIds } from "./lib/drawing-ids.js";
 import * as lightningcss from "lightningcss";
@@ -33,7 +35,7 @@ import themesData from "./src/_data/themes.js";
 import changeLabelsData from "./src/_data/changeLabels.js";
 import settingsGroupsData from "./src/_data/settingsGroups.js";
 import { BOARDS, STATUSES as BOARD_STATUSES, STATUS_ORDER as BOARD_STATUS_ORDER, countLine as boardCountLine, similarIndex as boardSimilarIndex, SIZES as BOARD_SIZES } from "./src/assets/js/board/fields.js";
-import { GROUPS as ROADMAP_GROUPS, roadmapGroups, roadmapMore, roadmapSub, countsText as boardCounts } from "./src/assets/js/board/roadmap.js";
+import { GROUPS as ROADMAP_GROUPS, roadmapGroups, roadmapMore, roadmapSub, roadmapLabels, roadmapDay, entryButton, countsText as boardCounts } from "./src/assets/js/board/roadmap.js";
 const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { mascotSvg, FACES } from "./lib/og/picture.js";
@@ -575,18 +577,6 @@ const readPartial = (partial) => {
   return fs.existsSync(full) ? `/* ${partial} */\n${fs.readFileSync(full, "utf8")}\n` : "";
 };
 
-/* An icon from src/assets/img/icons/, as the inlineSvg shortcode writes
-   it (see there). */
-function inlineIcon(name) {
-  const file = path.join("src/assets/img/icons", `${name}.svg`);
-  if (!fs.existsSync(file)) throw new Error(`inlineSvg: there is no icon named "${name}" in src/assets/img/icons/`);
-  return fs.readFileSync(file, "utf8")
-    .replace(/<!--[\s\S]*?-->\s*/g, "")
-    .replace(/class="lucide lucide-([a-z0-9-]+)"/, 'class="icon icon--$1" aria-hidden="true" focusable="false"')
-    .replace(/\s*\n\s*/g, " ")
-    .trim();
-}
-
 /* translate="no" on every <kbd>, <code>, <pre> and <samp> outside a
    script or a style (the "no-translate" transform, below). */
 export function keepUntranslated(html) {
@@ -1099,7 +1089,7 @@ export default function (eleventyConfig) {
         if (!sections.has(id)) sections.set(id, guideHtml ? guideSection(guideHtml, id) : { problem: "the guide was not built" });
         return sections.get(id);
       };
-      const chevron = inlineIcon("chevron-right");
+      const chevron = iconMarkup("chevron-right");
       const problems = new Map();   // the words -> the pages
       let pages = 0;
       for (const r of results) {
@@ -1477,6 +1467,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("roadmapGroups", (posts) => roadmapGroups(posts, Date.now()));
   eleventyConfig.addFilter("roadmapMore", (posts) => roadmapMore(posts, Date.now()));
   eleventyConfig.addFilter("roadmapSub", (post) => roadmapSub(post, (id) => (changeLabels.find((l) => l.id === id) || { name: id }).name));
+  eleventyConfig.addFilter("roadmapLabels", (post) => roadmapLabels(post, (id) => (changeLabels.find((l) => l.id === id) || { name: id }).name));
+  eleventyConfig.addFilter("roadmapDay", roadmapDay);
+  eleventyConfig.addFilter("entryButton", entryButton);
   eleventyConfig.addFilter("boardCounts", (post) => boardCounts(post));
 
   /* The title of a work in a byline or caption, set as the Standard
@@ -1779,13 +1772,13 @@ export default function (eleventyConfig) {
       .replace(/<\/script/gi, "<\\/script")
   );
 
-  // inlineSvg shortcode — reads SVG from src/assets/img/icons
-  /* An icon from src/assets/img/icons/: Lucide only (ISC, credited in
-     THIRD-PARTY-NOTICES.md and /assets/vendor/licenses/lucide-LICENSE.txt;
-     owner's decision of 2026-10-15). Decorative always: hidden from
-     screen readers and never focusable, because the card or control
-     around it carries the words. A missing icon fails the build rather
-     than leaving an empty space. */
+  /* The site's own icons (lib/icon-family.js; plans/icons.md): a sign by
+     its name, or a place by the name its data gives it. Decorative always:
+     hidden from screen readers and never focusable, because the control
+     around an icon carries the words. A missing icon fails the build
+     rather than leaving an empty space. `size` is the drawing, 20 px
+     unless a place is drawn larger; `on` is its filled form, for the page
+     a person is on. */
   /* The mascot (release 38, A8; lib/og/picture.js): the whole mark with
      the face its place calls for, drawn at build time where a page would
      be empty. Still, and hidden from screen readers: the words beside it
@@ -1795,7 +1788,10 @@ export default function (eleventyConfig) {
     if (!FACES.some((f) => f.id === face)) throw new Error(`mascot: there is no face named "${face}" (lib/og/picture.js FACES)`);
     return `<span class="mascot" data-mascot="${face}">${mascotSvg(face, { size })}</span>`;
   });
-  eleventyConfig.addShortcode("inlineSvg", (name) => inlineIcon(name));
+  eleventyConfig.addShortcode("menuIconsAddress", () => menuIconsAddress());
+  eleventyConfig.addShortcode("tabIcon", (name, on) => tabIcon(name, !!on));
+  eleventyConfig.addShortcode("menuIcon", (name, on) => menuIcon(name, on === "both" ? on : !!on));
+  eleventyConfig.addShortcode("inlineSvg", (name, size, on) => iconMarkup(name, { size: size || 20, on: on === "both" ? on : !!on }));
   /* The guide's pictures, tabs, bar charts and flow charts
      (scripts/lib/guide/shortcodes.mjs; plans/guide-wiki.md). */
   registerGuideMedia(eleventyConfig);
@@ -1831,22 +1827,15 @@ export default function (eleventyConfig) {
      with data-opens="account-help". */
   eleventyConfig.addPairedShortcode("infoSheet", (body, id, title, guide) => {
     if (!id || !title || !guide) throw new Error(`infoSheet: give it an id, a title and a section of the guide (got ${JSON.stringify([id, title, guide])})`);
-    return guideSheet({ id, guide, href: guideAddress(guide), title: String(title).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c])), body: body.trim(), chevron: inlineIcon("chevron-right") });
+    return guideSheet({ id, guide, href: guideAddress(guide), title: String(title).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c])), body: body.trim(), chevron: iconMarkup("chevron-right") });
   });
   /* The same drawing as a <symbol>, for a template that shows one icon
      many times (the theme grid's star, once per theme): the path is
-     written once and each copy is a short <use href="#id">. The stroke
+     written once and each copy is a short <use href="#id">. The fill
      comes from CSS (.icon-use), which reaches into the copy. */
   eleventyConfig.addShortcode("svgSymbol", (name, id) => {
-    const file = path.join("src/assets/img/icons", `${name}.svg`);
-    if (!fs.existsSync(file)) throw new Error(`svgSymbol: there is no icon named "${name}" in src/assets/img/icons/`);
-    const inner = fs.readFileSync(file, "utf8")
-      .replace(/<!--[\s\S]*?-->\s*/g, "")
-      .replace(/^[\s\S]*?<svg[^>]*>/, "")
-      .replace(/<\/svg>\s*$/, "")
-      .replace(/\s*\n\s*/g, " ")
-      .trim();
-    return `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="${id}" viewBox="0 0 24 24">${inner}</symbol></svg>`;
+    const [, path20] = /<path d="([^"]+)"/.exec(iconMarkup(name));
+    return `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="${id}" viewBox="0 0 20 20"><path d="${path20}"/></symbol></svg>`;
   });
 
   // Pre-create every paginated /library/<slug>/ output directory

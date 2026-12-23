@@ -5,17 +5,29 @@
    the service changing books at different moments) is not shown. */
 
 import { SITE_BOOK, readProgress, progressLine } from "../engine/site-book.js";
+import { icon } from "../util/icons.js";
 
 const root = document.querySelector("[data-site-book]");
 
 function paint(p) {
   const $ = (s) => root.querySelector(s);
   $("[data-sb-line]").textContent = progressLine(p);
+  /* The share typed, large, and the count; the sentence stays for a
+     screen reader. With no share to give, the sentence is what shows. */
+  const figs = $("[data-sb-figs]"), known = p.pct !== null;
+  if (known) {
+    figs.firstElementChild.textContent = `${p.pct}%`;
+    figs.lastElementChild.textContent = `${p.typed.toLocaleString("en-US")}/${p.total.toLocaleString("en-US")} characters`;
+  }
+  figs.hidden = !known;
+  $("[data-sb-line]").classList.toggle("visually-hidden", known);
   $("[data-sb-fill]").style.setProperty("--p", p.pct === null ? "0" : String(p.pct / 100));
   const rows = root.querySelectorAll("[data-sb-ch]");
   rows.forEach((row, k) => {
     const state = p.open === null || k < p.open ? "Done" : k === p.open ? "Open" : "Not yet open";
-    row.querySelector("[data-sb-state]").textContent = state;
+    const cell = row.querySelector("[data-sb-state]");
+    if (state === "Open") cell.textContent = state;
+    else cell.innerHTML = `${icon(state === "Done" ? "check" : "lock")}<span class="visually-hidden">${state}</span>`;
     if (k === p.open) row.setAttribute("aria-current", "step"); else row.removeAttribute("aria-current");
   });
   if (p.open === null) return;
@@ -35,7 +47,7 @@ async function load() {
     const p = readProgress(await r.json());
     if (!p) { line.textContent = "The book is changing. Try again in a few minutes."; return; }
     paint(p);
-    if (p.open === null) line.textContent = `${progressLine(p)} The site has typed the whole book.`;
+    if (p.open === null) { line.textContent = `${progressLine(p)} The site has typed the whole book.`; line.classList.remove("visually-hidden"); root.querySelector("[data-sb-figs]").hidden = true; }
   } catch {
     line.textContent = "The progress could not be loaded. Try again in a few minutes.";
   }

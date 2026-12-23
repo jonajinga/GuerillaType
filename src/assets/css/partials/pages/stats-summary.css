@@ -139,7 +139,7 @@ html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-40
   .stats-nav > .glist > .glist__rows:last-child{margin-top:var(--space-2)}
   .stats-nav > .glist > .glist__rows:last-child .glist__row{flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--space-2);font-size:var(--fs-200);color:var(--fg-1)}
   .stats-nav > .glist > .glist__rows:last-child .glist__label{font-weight:var(--fw-regular)}
-  .stats-nav > .glist > .glist__rows:last-child .glist__icon .icon{width:16px;height:16px}
+  .stats-nav > .glist > .glist__rows:last-child .glist__icon .icon{width:1rem;height:1rem}
   @media (hover:hover){.stats-nav a.glist__row:hover,.stats-nav button.glist__row:hover{background:none;text-decoration:underline;text-underline-offset:3px}}
 }
 
@@ -158,8 +158,18 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-section__actions{margin-top:var(--space-3)}
 .stats-section .glist + .glist,.stats-section .glist__rows + .glist__rows{margin-top:var(--space-3)}
 .stats-section .glist{gap:0}
-/* A figure's row: the value in full, in the figures' own face. */
-.stats-view div.glist__row > .glist__value{flex:none;max-width:none;overflow:visible;color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200)}
+/* A figure's row: the value in full. Figures are in Inter, each as wide
+   as the next, everywhere on the site (P6, November 14, 2026, and
+   plans/small-details.md, number 11); the typing face is for what is
+   typed: words, keys and code. */
+.stats-view div.glist__row > .glist__value{flex:none;max-width:none;overflow:visible;color:var(--fg-0);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+
+/* This month against last: how far a figure moved, before it. */
+.stats-move > [aria-hidden]{display:inline-flex;align-items:center;gap:2px;margin-right:var(--space-3);color:var(--fg-2);font-size:var(--fs-150);font-weight:var(--fw-semibold)}
+.stats-move[data-dir="up"] > [aria-hidden]{color:var(--good)}
+.stats-move .icon{width:14px;height:14px}
+#now-key .key-cap{margin-right:var(--space-2);font-family:var(--font-mono)}
+#now-key[hidden]{display:none}
 
 /* Speed: the choice, the chart, the key and the table. */
 #speed-by{margin-bottom:var(--space-3)}
@@ -173,14 +183,14 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-progress__table[open]{grid-column:1 / -1;justify-self:stretch}
 .stats-progress__table summary{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);padding:0 var(--space-2);border-radius:var(--radius);color:var(--fg-0);font-weight:var(--fw-medium);list-style:none;cursor:pointer}
 .stats-progress__table summary::-webkit-details-marker{display:none}
-.stats-progress__table summary .icon{width:18px;height:18px;color:var(--fg-2)}
+.stats-progress__table summary .icon{width:1.25rem;height:1.25rem;color:var(--fg-2)}
 .stats-progress__table .stats-table{font-size:var(--fs-200)}
 
 /* Activity: a month of days (stats/viz-month.js). */
 .month{max-width:28rem;font-family:var(--font-sans)}
 .month__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
 .month__title{margin:0;max-width:none;font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
-.month__nav .icon{width:20px;height:20px}
+.month__nav .icon{width:1.25rem;height:1.25rem}
 .month__nav:disabled{opacity:.35;cursor:default}
 .month__week,.month__grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .month__week{margin:var(--space-1) 0;font-size:var(--fs-150);color:var(--fg-2);text-align:center}
@@ -251,7 +261,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .slow-keys__bar{position:relative;height:6px;border-radius:3px;background:var(--bg-3)}
 .slow-keys__bar > span{display:block;height:100%;border-radius:3px;background:var(--fg-0)}
 .slow-keys__bar > i{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--fg-2)}
-.slow-keys__value{min-width:4.5rem;font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-0);text-align:right;font-variant-numeric:tabular-nums}
+.slow-keys__value{min-width:4.5rem;font-size:var(--fs-200);color:var(--fg-0);text-align:right;font-variant-numeric:tabular-nums}
 .slow-keys__all{border-top:1px solid var(--sep)}
 .slow-keys__go{margin-top:var(--space-3)}
 .slow-keys__go[hidden]{display:none}
@@ -287,7 +297,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .lesson-row{align-items:center}
 .lesson-row .glist__label{overflow-wrap:anywhere;white-space:normal}
 .lesson-row__trend{display:inline-flex;align-items:center;gap:var(--space-1);color:var(--fg-2)}
-.lesson-row__trend .icon{width:16px;height:16px}
+.lesson-row__trend .icon{width:1rem;height:1rem}
 #lesson-trends-box[hidden],#lesson-trends-table[hidden]{display:none}
 #lesson-trends-table{margin-top:var(--space-2)}
 /* A chart with nothing to draw yet does not hold a tall empty box. */
@@ -319,7 +329,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .ach-next__body,.ach__body{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
 .ach-next__body .ach-meter{margin-top:6px}
 .ach__medal{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--bg-3);color:var(--fg-2)}
-.ach__medal .icon{width:20px;height:20px}
+.ach__medal .icon{width:1.25rem;height:1.25rem}
 .ach__mark{font-family:var(--font-mono);font-size:var(--fs-150);font-weight:var(--fw-bold);letter-spacing:-.02em}
 /* An earned badge: the one medal color, the brass of the palette (T4). */
 .ach--earned > .ach__medal,.ach-peek--earned > .ach__medal{background:var(--warn);color:var(--bg-0)}
@@ -335,10 +345,10 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .ach-group__count{font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2);font-variant-numeric:tabular-nums}
 .ach-group__peek{flex:none;display:inline-flex;gap:6px}
 .ach-group__peek .ach__medal{width:36px;height:36px}
-.ach-group__peek .ach__medal .icon{width:17px;height:17px}
+.ach-group__peek .ach__medal .icon{width:1rem;height:1rem}
 .ach-group__peek .ach__mark{font-size:var(--fs-100)}
 .ach-group__chevron{flex:none;display:inline-flex;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
-.ach-group__chevron .icon{width:18px;height:18px}
+.ach-group__chevron .icon{width:1.25rem;height:1.25rem}
 .ach-group[open] > summary .ach-group__chevron{transform:rotate(180deg)}
 .ach-group[open] > summary .ach-group__peek{visibility:hidden}
 .ach-group__list{background:var(--bg-0);margin:0 var(--space-2) var(--space-2);border-radius:var(--radius)}
@@ -425,6 +435,15 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
   .stats-fig dd{font-size:var(--fs-300);font-weight:var(--fw-regular);color:var(--fg-1);text-align:right}
 }
 
+/* By kind of typing: speed and accuracy in two columns, named once at
+   the top. */
+.kind-head{display:flex;gap:var(--space-4);justify-content:flex-end;padding:var(--space-2) var(--space-4) 0;font-size:var(--fs-150);color:var(--fg-2)}
+.kind-head[hidden]{display:none}
+.kind-head > :last-child,.kind-pair > :last-child{min-width:4.5rem;text-align:right}
+.kind-pair{display:inline-flex;align-items:baseline;gap:var(--space-4)}
+.glist__row:has(.kind-pair){flex-wrap:wrap}
+.glist__row:has(.kind-pair) > .glist__label{flex:1 1 6rem}
+.kind-pair b{font-weight:var(--fw-bold)}
 /* ---- The reports of release 30 (stats/reports-paint.js) ---- */
 .stats-range{margin-bottom:var(--space-4)}
 .stats-report__empty{margin:var(--space-3) 0;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
@@ -433,7 +452,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 /* Errors: a kind is a row with its share and a bar under it; a kind
    with mistakes kept opens them. */
 .stats-kind{flex-wrap:wrap;row-gap:6px;padding-bottom:10px}
-.stats-kind .glist__value{color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200)}
+.stats-kind .glist__value{color:var(--fg-0);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 .stats-kind__meter{order:9;flex:1 0 100%;display:block;height:6px;border-radius:3px;background:var(--bg-3);overflow:hidden}
 .stats-kind__meter > span{display:block;height:100%;border-radius:3px;background:var(--fg-0)}
 .stats-kind__more > summary{list-style:none;cursor:pointer}
@@ -451,6 +470,8 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-sitting[hidden]{display:none}
 /* Library: three figures, the longest book, then what was finished. */
 .stats-lib__figs{margin-bottom:var(--space-3);grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3)}
+/* A time such as "1 h 51 min" needs half a phone to stay on one line. */
+@media (max-width:479.98px){.stats-lib__figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:900px){.stats-lib__figs{grid-template-columns:minmax(0,1fr)}}
 .stats-lib__longest{margin:0 0 var(--space-2)}
 .stats-lib__row{gap:var(--space-3)}

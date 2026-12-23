@@ -86,12 +86,8 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 .book-chapters__list a:hover{text-decoration:underline;text-underline-offset:3px}
 .book-chapters__list a > span{flex:none;margin-left:auto;font-size:var(--fs-200);color:var(--fg-2);text-decoration:none}
 @media (pointer:coarse){.book-chapters__list a{min-height:var(--tap-row)}}
-.book-chapters__all{
-  display:inline-flex;align-items:center;min-height:var(--tap-target);margin-top:var(--space-1);padding:0;
-  border:0;background:none;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);cursor:pointer;
-  text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px;
-}
-.book-chapters__all:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius-sm)}
+.book-chapters__all{margin-top:var(--space-2)}
+@media (max-width:767.98px){.book-chapters__all{width:100%}}
 
 /* The note on an author with no page of their own, under the text. */
 .book-author{padding-bottom:var(--space-8)}
@@ -219,9 +215,9 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 .book-reader__para:hover{background:var(--bg-1)}
 .book-reader__para.is-typed{color:var(--fg-2)}
 .book-reader__tick{position:absolute;left:-1.25rem;top:.8rem;display:inline-flex;color:var(--fg-2)}
-.book-reader__tick .icon{width:16px;height:16px}
+.book-reader__tick .icon{width:1rem;height:1rem}
 .book-reader__para-reset.btn--icon{flex:none;width:36px;height:36px;min-height:36px;margin-top:.25rem;color:var(--fg-2);opacity:0;transition:opacity var(--t-fast) var(--ease)}
-.book-reader__para-reset.btn--icon .icon{width:16px;height:16px}
+.book-reader__para-reset.btn--icon .icon{width:1rem;height:1rem}
 .book-reader__para-wrap.is-typed:hover .book-reader__para-reset,
 .book-reader__para-wrap.is-typed:focus-within .book-reader__para-reset,
 .book-reader__para-reset:focus-visible{opacity:1}

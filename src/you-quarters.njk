@@ -56,7 +56,7 @@
       </div>
       {#- The note of what just happened, shown as the site's toast with the
           scene; the words are said by #quarters-status above. -#}
-      <p class="toast qscene__toast" data-quarters-toast aria-hidden="true" hidden><svg class="icon toast__mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span class="toast__text"></span></p>
+      <p class="toast qscene__toast" data-quarters-toast aria-hidden="true" hidden>{% inlineSvg "circle-check" %}<span class="toast__text"></span></p>
     </div>
     <div class="qscene__bar">
       <button type="button" class="btn btn--small qscene__out" data-quarters-out hidden>{% inlineSvg "chevron-left" %}<span>Step outside</span></button>

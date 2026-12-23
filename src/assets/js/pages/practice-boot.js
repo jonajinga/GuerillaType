@@ -6147,7 +6147,7 @@ function captionParts() {
     return [
       ...(cite ? [["tt-attribution__cite", cite]] : []),
       ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : pairs.length ? `Pairs: <span class="tt-lesson-keys__set">${esc(pairs.join(" "))}</span>` : ""],
-      ["tt-lesson-rule", `Pass at ${ruleSp(passRule(lesson.id).wpm)} and ${passRule(lesson.id).acc}% accuracy.`],
+      ["tt-lesson-rule tt-lesson-pass", `<span class="sr-only">Pass at ${ruleSp(passRule(lesson.id).wpm)} and ${passRule(lesson.id).acc}% accuracy.</span><span aria-hidden="true">To pass</span> <b aria-hidden="true">${ruleSp(passRule(lesson.id).wpm)}</b> <b aria-hidden="true">${passRule(lesson.id).acc}%</b>`],
     ];
   }
   if (state.mode === "book") {
@@ -6876,10 +6876,7 @@ function renderResults(r) {
     if (c === "\n") return "newline";
     return c;
   };
-  /* Icons: Lucide (lucide-static 1.57.0, ISC), drawn inline the way
-     the rest of this page draws them. Decorative: every one sits beside
-     its label. */
-  /* Icons: the card's own Lucide set (util/results-card-view.js). */
+  /* Icons: the card's own (util/results-card-view.js). */
   const ICONS = RESULT_ICONS;
   /* One badge (the owner's decision of 1 November 2026): a new best for
      this setup, the length, word list, extras, rules and keyboard layout

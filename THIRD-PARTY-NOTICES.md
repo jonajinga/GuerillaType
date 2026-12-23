@@ -41,7 +41,6 @@ alongside, and the LGPL dependency is build-time only.
 | Space pictures: pictures from the James Webb and Hubble space telescopes released by ESA/Webb and ESA/Hubble (CC BY 4.0), and NASA's own pictures from the NASA Image and Video Library (not under copyright in the US) | CC BY 4.0 / public domain | `src/assets/img/space/`; see "Space pictures" below |
 | Cover pictures: the covers of the Standard Ebooks editions the books and short stories are typed from, Arthur Rackham's drawings for Aesop's Fables (1912) and Milo Winter's pictures for The Aesop for Children (1919) | CC0 / public domain | `src/assets/img/covers/`; see "Cover pictures" below |
 | Myth pictures: 136 paintings, prints, and drawings, one for each story of the myths, from Wikimedia Commons | Public domain (some also marked CC0) | `src/assets/img/myths/`; see "Myth pictures" below |
-| Lucide icons 1.57.0 (lucide-static; some derived from Feather, MIT) | ISC | `src/assets/img/icons/`, each file with its licence line, and drawn inline by the `inlineSvg` shortcode; the race game's car and ghost are inlined in `race-boot.js`. Full licence text, Feather's included, in `src/assets/vendor/licenses/lucide-LICENSE.txt`. Owner's decision of 2026-10-15: icons are Lucide only. Added 2026-10-15; earlier interface icons drawn by hand after Feather and Lucide were never credited, and the icon plan replaces them with this set. |
 
 ## Build-time only (never distributed)
 

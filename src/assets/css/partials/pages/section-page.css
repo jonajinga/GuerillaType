@@ -216,7 +216,7 @@
 .section-page .you-head__handle{margin-top:var(--space-2);font-size:clamp(1.05rem, 5.4vw, var(--fs-600));font-weight:var(--fw-bold);letter-spacing:-.015em;line-height:1.2;overflow-wrap:normal;text-wrap:balance}
 /* The rank before the codename is the link to the ranks page (release
    229), its insignia as tall as the letters, on their middle. */
-.section-page .you-head__handle .rank-tag svg{width:16px;height:16px;margin-right:.35em;vertical-align:-.2em}
+.section-page .you-head__handle .rank-tag svg{width:1rem;height:1rem;margin-right:.35em;vertical-align:-.2em}
 /* The rank has its own line above the codename (the owner, December 7,
    2026): insignia and name in a smaller, lighter type, the codename below
    at its own size. */
@@ -278,7 +278,7 @@
 .section-continue{display:flex;align-items:center;gap:var(--space-3);min-height:56px;max-width:26rem;margin:0 0 var(--space-4);padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);text-decoration:none;font-family:var(--font-sans)}
 .section-continue[hidden]{display:none}
 .section-continue:hover{background:var(--bg-2)}
-.section-continue .icon{flex:none;width:20px;height:20px;color:var(--fg-1)}
+.section-continue .icon{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-1)}
 .section-continue__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;line-height:1.3}
 .section-continue__kicker{font-size:var(--fs-100);color:var(--fg-2)}
 .section-continue__title{font-size:var(--fs-200);font-weight:var(--fw-semibold);overflow-wrap:anywhere}
@@ -295,7 +295,7 @@
 @media (min-width:768px){.section-page.ev{--page-col:64rem}}
 .ev-find{position:relative;display:flex;align-items:center;max-width:26rem;margin:0 0 var(--space-4)}
 .ev-find[hidden]{display:none}
-.ev-find > .icon{position:absolute;left:1rem;z-index:1;width:18px;height:18px;color:var(--fg-2);pointer-events:none}
+.ev-find > .icon{position:absolute;left:1rem;z-index:1;width:1.25rem;height:1.25rem;color:var(--fg-2);pointer-events:none}
 .ev-find .ev-find__field{width:100%;height:48px;padding:0 1rem 0 2.75rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:1rem}
 .ev-find .ev-find__field::placeholder{color:var(--fg-2)}
 .ev-jump[hidden]{display:none}
@@ -328,7 +328,7 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
 /* You's page of everything keeps the grouped list's rows: the icon
    before a row's name, and a row or a group the find field has hidden
    leaves no room. */
-.section-page[data-section-page="you"] .glist__row > .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.section-page[data-section-page="you"] .glist__row > .icon{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-2)}
 .section-page[data-section-page="you"] :is(.glist__group, .glist__rows > li)[hidden]{display:none}
 /* From 1024 px who you are stands in the middle of the page, and the
    find field under it, in the middle too, just over the lists it

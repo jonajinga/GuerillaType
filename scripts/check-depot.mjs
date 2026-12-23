@@ -869,6 +869,8 @@ if (B && built) {
         }, buyId);
         const t2 = await sheetOf();
         chk(res.owns && res.balance === want.balance - cost && t2.state === "Bought" && t2.line === "It is in Your items." && JSON.stringify(t2.buttons) === '["Your items","Done"]' && !t2.links.length && !/left|Wear|Sell back/.test(t2.line + t2.note + t2.buttons.join()) && /^Bought .+\. It is in Your items\.$/.test(res.status) && res.role === "status", "bought: its price spent once, the sheet says it is in Your items and offers the way there (no Wear, no Sell back in the Shop), and the status says the same", JSON.stringify({ res, t2 }));
+        const lands = await p.evaluate(() => { const s = document.querySelector("#item-sheet [data-item-pic] > svg"); return s ? getComputedStyle(s).animationName : "no drawing"; });
+        chk(lands === "item-land", "what was bought lands in its sheet", lands);
         const toCache = await p.$eval("#item-sheet [data-item-buttons] a.btn", (a) => a.getAttribute("href"));
         chk(toCache === `/you/items/#${buyId}`, "the way there is Your items, at that thing", toCache);
         await p.click("#item-sheet [data-act='done']");
