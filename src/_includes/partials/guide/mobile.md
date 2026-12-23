@@ -24,7 +24,7 @@ On a computer, a section's button in the header opens its menu, and your picture
 
 ### Typing with the site's own keyboard
 
-Typing uses your phone's own keyboard, unless you turn on the [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard) (Settings, Keyboard, This device): the site's own keyboard, in the layout you chose, across the bottom of the screen. With it you can practice Dvorak, Colemak or a language your phone has no keyboard for. It starts off, on a computer too.
+Typing uses your phone's own keyboard, unless you turn on the [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard) (Settings, Keyboard, This device): the site's own keyboard, in the layout you chose, across the bottom of the screen. With it you can practice Dvorak, Colemak or a language your phone has no keyboard for. It also does away with the bar of arrows and a check mark that an iPhone puts above its keyboard, which no website can remove. It starts off, on a computer too.
 
 - A key types the moment you touch it, or, if it has accented letters under it, when you lift your finger.
 - Shift once gives one capital, a second tap locks capitals, and a third turns them off.

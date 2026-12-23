@@ -1,0 +1,10 @@
+/* Header keys: the names in the row, for boards 1 and 3. The cap is 34 px in
+   a button that stays 44, so the target is as large as it was. */
+@media (min-width:768px){
+.site-header .section-nav__button{--ks:var(--key-side);--kr:10px;--ko:1px}
+.section-nav__button .section-nav__label.section-nav__label{padding-block:5px;background:var(--kc);border-radius:var(--kr);box-shadow:0 var(--ke) 0 var(--ks),0 0 0 var(--ko) var(--sep);translate:0 var(--ky);transition:translate var(--t-key) var(--ease-exit),box-shadow var(--t-key) var(--ease-exit),background var(--t-key) var(--ease-exit)}
+.section-nav__button:focus-visible{border-radius:12px;outline-offset:0}
+.section-nav__button.section-nav__button:is(:active,[data-down]) .section-nav__label{transition:none}
+}
+@media (prefers-reduced-motion:reduce){.site-header .section-nav__label{translate:none!important;transition:none!important}}
+:root[data-motion="off"] .site-header .section-nav__label{translate:none!important;transition:none!important}

@@ -82,13 +82,9 @@
 .section-nav__button:hover,
 .section-nav__button[aria-expanded="true"]{color:var(--fg-0)}
 .section-nav__button[aria-current="true"]{color:var(--fg-0);font-weight:var(--fw-semibold)}
-/* One capsule holds the row; the section this page is in sits on a
-   raised chip, and a name under the pointer or with its panel open on a
-   tint. The button is 44 px; the chip is drawn on the name inside it. */
-.section-nav__label{display:inline-grid;padding:8px 14px;border-radius:var(--radius-pill);transition:background var(--t-fast) var(--ease)}
-.section-nav__button:hover .section-nav__label,
-.section-nav__button[aria-expanded="true"] .section-nav__label{background:var(--tint)}
-.section-nav__button[aria-current="true"] .section-nav__label{background:var(--bg-0);box-shadow:0 1px 3px rgba(0,0,0,.14), 0 0 0 1px var(--sep)}
+/* One capsule holds the row. The button is 44 px; its key is drawn on
+   the name inside it ("The header's keys", below). */
+.section-nav__label{display:inline-grid;padding:5px 14px}
 .section-nav__label::after{content:attr(data-text);height:0;visibility:hidden;overflow:hidden;font-weight:var(--fw-semibold)}
 
 /* ---- A section's panel ---- */
@@ -224,9 +220,7 @@
    to there the row has no room for a field beside the sections, and
    Search is its icon, as on a phone. */
 @media (min-width:1024px){
-  .header-search{position:relative;width:210px;height:36px;justify-content:flex-start;gap:8px;padding:0 6px 0 12px;margin-right:var(--space-2);border-radius:var(--radius-pill);background:var(--tint);color:var(--fg-2)}
-  .header-search::before{content:"";position:absolute;inset:-4px 0}
-  .header-search:hover{background:color-mix(in srgb, var(--fg-0) 11%, transparent)}
+  .header-search{position:relative;width:210px;height:36px;justify-content:flex-start;gap:8px;padding:0 6px 0 12px;margin-right:var(--space-2);color:var(--fg-2)}
   .header-search .icon{width:1rem;height:1rem;flex:none}
   .header-search__label{display:block;flex:1;text-align:left;font-size:.9375rem}
   .header-search__key{display:grid;place-items:center;min-width:24px;height:24px;border-radius:6px;background:var(--bg-0);box-shadow:0 0 0 1px var(--sep);font-family:var(--font-sans);font-size:.8125rem;font-style:normal;color:var(--fg-1)}
@@ -254,11 +248,11 @@
 }
 .header-pic{position:relative;flex:none;margin-right:calc((20px - 44px) / 2)}
 html[data-you] .header-pic{margin-right:calc((28px - 44px) / 2)}
-.header-pic[aria-expanded="true"]{background:var(--bg-1);color:var(--fg-0)}
-/* On You's own pages it is marked as a section is, with a 2 px line. */
-.header-pic[aria-current]::after{
-  content:"";position:absolute;left:11px;right:11px;bottom:3px;height:2px;
-  border-radius:2px;background:var(--fg-0);
+/* Below 768 px, where there are no keys in the header, You's own pages
+   are marked with a 2 px line, and an open menu with a fill. */
+@media (max-width:767.98px){
+  .header-pic[aria-expanded="true"]{background:var(--bg-1);color:var(--fg-0)}
+  .header-pic[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:3px;height:2px;border-radius:2px;background:var(--fg-0)}
 }
 /* In builds with accounts the generic picture gains a check mark when
    signed in without a picture or handle letter to show, swapped on the
@@ -312,6 +306,43 @@ html[data-you] .you-disc{
 @media (min-width:1024px){
   .site-header__inner{gap:var(--space-5)}
 }
+/* ---- The header's keys (768 px and wider) ----
+   The owner's choice of December 23, 2026 (art/header-keys, board 1). At
+   rest the header is quiet. A button comes up as a key under the pointer or
+   the focus, goes down on the press, at once, and comes up again; the section
+   this page is in, and a button whose menu a press opened, stay down. A
+   menu that the pointer opened (data-hover) keeps its key up. nav.js sets
+   data-down from the press itself (wireKeys), as for the phone's bar, whose
+   colors and time these are.
+   A state says how far the cap is moved (--ky), how much of its front edge
+   shows (--ke), whether it has an outline (--ko), and its color (--kc). One
+   rule draws it, inside a button that never moves, so nothing round a key
+   moves and the target stays 44 px. */
+:root{--key-word:var(--fg-0)}
+/* Words need more than the bar's icons do on a dark key: part way to white. */
+@supports (color:light-dark(#000,#fff)){:root{--key-word:light-dark(var(--fg-0), color-mix(in srgb, var(--fg-0) 70%, #fff))}}
+@media (min-width:768px){
+  .section-nav__button,.site-header .header-search,.site-header .header-pic{--ky:0px;--ke:0px;--ko:0px;--kc:transparent;position:relative;isolation:isolate;background:none}
+  .header-search::before,.header-pic::before{content:"";position:absolute;inset:5px 4px;z-index:-1}
+  .section-nav__label,.header-search::before,.header-pic::before{background:var(--kc);border-radius:12px;box-shadow:0 var(--ke) 0 var(--key-side), 0 0 0 var(--ko) var(--sep);translate:0 var(--ky);transition:translate var(--t-key) var(--ease-exit), box-shadow var(--t-key) var(--ease-exit), background var(--t-key) var(--ease-exit)}
+  .header-search > *,.header-pic :is(.icon,.you-disc,.notice-dot){translate:0 var(--ky);transition:translate var(--t-key) var(--ease-exit)}
+  .site-header :is(.section-nav__button,.header-search,.header-pic):focus-visible,.section-nav__item[data-hover] .section-nav__button:not([aria-current]){--ky:-2px;--ke:3px;--ko:1px;--kc:var(--key-cap);color:var(--key-word)}
+  .site-header :is(.section-nav__button,.header-pic):is([aria-current],[aria-expanded="true"]:not([data-hover] *)){--ky:0px;--ke:1px;--ko:1px;--kc:var(--key-cap);color:var(--key-word)}
+  .site-header :is(.section-nav__button,.header-search,.header-pic):focus-visible{border-radius:12px;outline-offset:0}
+}
+@media (min-width:768px) and (hover:hover){.site-header :is(.section-nav__button,.header-search,.header-pic):hover:not([aria-current],[aria-expanded="true"]){--ky:-2px;--ke:3px;--ko:1px;--kc:var(--key-cap);color:var(--key-word)}}
+@media (min-width:768px){
+  .site-header.site-header :is(.section-nav__button,.header-search,.header-pic):is(:active:hover,[data-down]){--ky:1px;--ke:0px;--ko:1px;--kc:var(--key-cap);color:var(--key-word)}
+  .site-header :is(:active:hover,[data-down]) :is(.section-nav__label,.icon,.you-disc,.notice-dot,.header-search__label,.header-search__key),.site-header :is(:active:hover,[data-down])::before{transition:none}
+}
+/* From 1024 px Search is a field to look at, and the whole of it is a key. */
+@media (min-width:1024px){
+  .site-header .header-search::before{inset:0}
+  .header-search:not(:hover,:focus-visible,:active:hover,[data-down])::before{background:var(--tint);border-radius:var(--radius-pill)}
+}
+@media (prefers-reduced-motion:reduce){.site-header :is(.section-nav__label,.header-search > *,.header-pic *),.site-header :is(.header-search,.header-pic)::before{translate:none!important;transition:none!important}}
+:root[data-motion="off"] .site-header :is(.section-nav__label,.header-search > *,.header-pic *),:root[data-motion="off"] .site-header :is(.header-search,.header-pic)::before{translate:none!important;transition:none!important}
+
 /* ---- While a test runs ----
    The header stays in place, at every width (the owner's request of 1
    November 2026): it used to scroll away on a phone when the text took
@@ -416,6 +447,7 @@ html[data-you] .you-disc{
   .tab-bar__tab:is([aria-current],[data-going],[data-down]),.tab-bar__you[aria-expanded="true"]{background:Highlight;color:HighlightText;forced-color-adjust:none}
   .section-nav__button[aria-current="true"]{text-decoration:underline}
   .header-pic[aria-current]::after{background:CanvasText}
+  .header-pic[aria-current]::before{outline:2px solid CanvasText}
 }
 
 /* ---- A sheet in the bar's style ----

@@ -442,7 +442,7 @@ if (!B) {
     await page.keyboard.type(t, { delay: 90 });
     await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
     /* Share is a button of its own beside Next test. Since December 22,
-       2026 there is no More menu: Edit this card is a link in Details,
+       2026 there is no More menu: Arrange this card is a link in Details,
        and one i by the test's name says what the figures count. */
     chk(await page.getByRole("button", { name: "Share", exact: true }).and(page.locator("#tt-results .results__actions > #tt-share")).count() === 1, "the card's Share is a button named Share, beside Next test");
     chk(await page.locator("#tt-results [role='menu'], #tt-results [aria-haspopup='menu']").count() === 0, "the card has no menu");
@@ -450,8 +450,8 @@ if (!B) {
     chk(await what.count() === 1, "its one i is a button that says what it explains");
     await page.locator("#tt-results-details > summary").click();
     await page.locator("#results-sec-run > summary").click();
-    const edit = page.getByRole("link", { name: "Edit this card" }).and(page.locator("#tt-results-details a"));
-    chk(await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "Edit this card, in Details, is a link to the card's layout in Settings");
+    const edit = page.getByRole("link", { name: "Arrange this card" }).and(page.locator("#tt-results-details a"));
+    chk(await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "Arrange this card, in Details, is a link to the card's layout in Settings");
   }
 
   console.log("\nQ. Your room, the flat picture");

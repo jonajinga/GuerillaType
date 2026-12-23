@@ -338,7 +338,7 @@ About 100 words to type: five minutes at 20 wpm.
 4. The cytoplasm is everything inside the cell membrane except the nucleus. (2a)
 5. The nucleus holds most of the cell's DNA inside a double membrane. (3a)
 6. DNA carries the instructions the cell uses to build its proteins. (3b)
-7. Mitochondria move the energy in food into a small molecule the cell can spend. (4a, written again: the first wording sat within two words of a source's own)
+7. Mitochondria move the energy in food into a small molecule the cell can use. (4a, written again: the first wording sat within two words of a source's own)
 8. Plant cells have these parts too, plus a cell wall, chloroplasts, and a large vacuole. (C1)
 9. Bacteria have no nucleus, so their DNA sits in the cytoplasm. (C2)
 
@@ -371,3 +371,15 @@ On December 23, 2026 the hosts were allowed, and a second reader who had not wri
   - 3c: "Pores in its membrane let RNA copies of those instructions out into the cytoplasm."
   - 6a: "The endoplasmic reticulum is a network of sacs and tubes joined to the nucleus."
   - 6b: "Ribosomes stud the rough part and pass new proteins inside, where they fold."
+
+## A third reading, of everything a person sees
+
+On December 23, 2026 the owner approved the drawings and the nine sentences, with one word changed: the molecule is one the cell can "use" and not "spend", which treats energy as money. A second reader who had written none of it then read sentence 7 again, all 36 captions, the seven terms, and the six questions, against pages of public bodies opened that day.
+
+- **Passed:** 37 of 50 items, sentence 7 among them. Its nearest source differs by about six words.
+- **Changed, as the reader worded them:** ten captions, the meaning of "protein", and three questions. Among them: the membrane is a band, since two lines are the mark of a double membrane; the arrow from the nucleus carries instructions, and the DNA stays; an animal cell has more parts than the four drawn; the vacuole covers under half of the plant cell; and the plant cell's wall is "tough", since no page opened calls it stiff.
+- **The drawing:** the bacterium has a membrane with a wall outside it, as the plant cell beside it has, and its DNA lies wholly inside.
+- **Resting on an inference:** that plant cells have mitochondria. NASA's guide gives them to every cell with a nucleus and counts plants among those. No page opened says it in one sentence.
+- **A caution:** the answer key of that NASA guide marks the nucleus as found in both kinds of cell, against its own text. Its text was relied on, and not its key.
+
+The source of each line is in `art/subjects/biology-cell.mjs`. The encyclopedia and the textbook of the first draft are named there nowhere.

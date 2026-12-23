@@ -105,7 +105,7 @@ function mount() {
       <span class="saved-item__meta">${htmlEscape(how)}</span>
       <p class="word-list__sample">${htmlEscape(sample)}${l.items.length > 12 ? " …" : ""}</p>
       <div class="saved-item__actions">
-        <a class="btn btn--small btn--primary" href="/practice/?mode=time&amp;duration=30&amp;lang=${id}">Type for 30 seconds</a>
+        <a class="btn btn--small btn--primary" data-start-key href="/practice/?mode=time&amp;duration=30&amp;lang=${id}">Type for 30 seconds</a>
         <a class="btn btn--small" href="/practice/?mode=words&amp;words=25&amp;lang=${id}">Type 25 ${phrases ? "items" : "words"}</a>
       </div>
       <div class="saved-item__manage">

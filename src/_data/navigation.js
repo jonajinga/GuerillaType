@@ -657,7 +657,9 @@ const sections = [
           { label: "Start lessons", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", big: 1, keywords: "continue course next lesson start lessons begin" },
           { label: "All lessons", href: "/lessons/", panel: "Lessons", at: 1, icon: "list-ordered", big: 2, keywords: "course curriculum home row lessons in order" },
           /* Picture stories (release story-crow; plans/stories-and-courses.md): a story typed, whose picture answers each word. */
-          { label: "Picture stories", href: "/picture-stories/", panel: "Lessons", at: 3, icon: "picturestories", keywords: "picture story stories crow pitcher salad aesop fable children kids beginner drawing illustrated" },
+          { label: "Picture stories", href: "/picture-stories/", panel: "Lessons", at: 3, icon: "picturestories", keywords: "picture story stories crow pitcher salad owl cat poem lear ozymandias shelley aesop fable children kids beginner drawing illustrated" },
+          /* Subjects (release subjects; plans/stories-and-courses.md, C1): a subject typed, whose picture grows and whose check comes back. */
+          { label: "Subjects", href: "/courses/", panel: "Lessons", at: 4, icon: "subjects", keywords: "subject subjects course courses biology cell science learn school study class unit check" },
           /* The tour moved to the foot of Settings (the owner, 22
              November 2026); ?tour starts it (tour/tour.js). */
         ],
@@ -1087,8 +1089,9 @@ const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)
    484) do the same: each has "Your texts" above its title, and a second
    link of the same words over it said nothing new. So do the drills of
    a language (/drills/fr/), whose title has "Drills" over it. The page
-   that plays a picture story leaves by the button at its top. */
-const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/picture-stories/"]);
+   that plays a picture story, or a unit of a subject, leaves by the button
+   at its top. */
+const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/picture-stories/", "/courses/"]);
 /* A page the menus link is not an item of the page above it: the
    dictionary, A to Z (release 214), at /library/dictionary/, is the
    Library's, not a book's. */

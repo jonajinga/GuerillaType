@@ -1,0 +1,145 @@
+/* The second half of a unit (src/course-unit.njk; plans/stories-and-courses.md,
+   C1): its terms, each typed once beside its meaning, and its check, with
+   the sentences and the names in the drawing taken away. The rules of an
+   answer and of coming back are in story/check.js.
+
+   What is kept: profile.courseUnits, { <id>: { typed, at, right, of, round,
+   due } }, and profile.courseTerms, the words missed, each with its box
+   and its day. The second never leaves this browser (sync/merge.js reads
+   no such field). An answer is compared here and is kept nowhere. */
+
+import { getActive, updateActive } from "../profiles.js";
+import { afterAnswers, afterCheck, dueUnits, mark, questionsFor, tidy } from "../story/check.js";
+
+const $ = (id) => document.getElementById(id);
+const day = (iso) => new Date(iso).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+
+export function openUnit({ root, unit, scene, go, full, whole }) {
+  const ask = $("unit-ask"), means = $("unit-means"), form = $("unit-form"), answer = $("unit-answer"), told = $("unit-told"), next = $("unit-next"), hint = $("unit-hint");
+  const prefs = () => (getActive() || {}).preferences || {};
+  const kept = () => ((getActive() || {}).courseUnits || {})[unit.id];
+  const keeps = () => prefs().saveResults !== false;
+  let list = [], at = 0, answers = [], phase = "", turning = 0;
+
+  const show = (names, picture = true) => { root.dataset.unitPicture = picture ? "on" : "off"; scene.show({ ...(names ? full : whole), names: names ? "on" : "off" }); };
+  const place = (word) => { $("story-place").textContent = `${word} ${at + 1} of ${list.length}`; };
+  const reveal = () => { $("unit-study").hidden = false; scrollTo(0, 0); };
+
+  /* ---- the terms ---- */
+  function terms() {
+    phase = "terms"; $("story-describe").hidden = false; list = unit.terms; at = 0;
+    show(true);
+    $("unit-mark").textContent = "Go to the check";
+    hint.hidden = true; next.hidden = true; told.replaceChildren();
+    reveal();
+    term();
+  }
+  function term() {
+    if (at >= list.length) { check(false); return; }
+    place("Word");
+    ask.textContent = list[at].term;
+    means.textContent = list[at].means;
+    answer.value = "";
+    root.removeAttribute("data-right");
+    answer.focus({ preventScroll: true });
+  }
+  answer.addEventListener("input", () => {
+    if (phase !== "terms" || turning || tidy(answer.value) !== tidy(list[at].term)) return;
+    root.dataset.right = "";
+    turning = setTimeout(() => { turning = 0; at++; term(); }, 450);
+  });
+
+  /* ---- the check ---- */
+  function check(again) {
+    phase = "check"; $("story-describe").hidden = true; at = 0; answers = [];
+    clearTimeout(turning); turning = 0;
+    list = questionsFor(unit.check, { again, terms: (getActive() || {}).courseTerms || {}, unit: unit.id });
+    $("unit-mark").textContent = "Check";
+    go("study");
+    reveal();
+    question();
+  }
+  function question() {
+    const q = list[at];
+    place("Question");
+    show(false, !!q.part);
+    ask.textContent = q.ask;
+    means.textContent = q.seen || "";
+    answer.value = ""; answer.readOnly = false;
+    form.hidden = false; hint.hidden = false; next.hidden = true;
+    root.removeAttribute("data-right");
+    told.replaceChildren();
+    answer.focus({ preventScroll: true });
+  }
+  const say = (head, text) => {
+    const b = document.createElement("strong");
+    b.textContent = head;
+    told.replaceChildren(b, ` ${text}`);
+  };
+  hint.addEventListener("click", () => {
+    say("First letter:", list[at].answer[0].toUpperCase());
+    hint.hidden = true;
+    answer.focus({ preventScroll: true });
+  });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (phase === "terms") { check(false); return; }
+    if (!answer.value.trim()) { say("Nothing typed yet.", "Type your answer, or ask for its first letter."); answer.focus({ preventScroll: true }); return; }
+    const q = list[at], { right, spelled } = mark(answer.value, q);
+    answers.push({ term: q.term, right });
+    root.dataset.right = right ? "yes" : "no";
+    say(right ? "Right." : "Not this time.", `${spelled ? `It is spelled "${spelled}". ` : ""}${q.why}`);
+    form.hidden = true;
+    next.hidden = false;
+    next.textContent = at + 1 < list.length ? "Next" : "Finish";
+    next.focus({ preventScroll: true });
+  });
+  next.addEventListener("click", () => { at++; if (at < list.length) question(); else end(); });
+
+  /* ---- the end ---- */
+  function end() {
+    const right = answers.filter((a) => a.right).length, of = answers.length, now = Date.now();
+    const back = prefs().checksBack !== false;
+    let record = afterCheck(kept(), { right, of, now });
+    if (!back) record = { ...record, due: null };
+    if (keeps()) updateActive((p) => {
+      p.courseUnits = { ...(p.courseUnits || {}), [unit.id]: { typed: record.at, ...record } };
+      p.courseTerms = back ? afterAnswers(p.courseTerms || {}, unit.id, answers, now) : (p.courseTerms || {});
+      return p;
+    });
+    phase = "";
+    $("story-describe").hidden = false;
+    $("unit-study").hidden = true;
+    show(true);
+    root.removeAttribute("data-right");
+    go("end");
+    $("story-place").textContent = "";
+    $("story-end-line").textContent = `${right} of ${of} right.${keeps() && record.due ? ` The check comes back on ${day(record.due)}.` : ""}`;
+    $("story-end-title").focus({ preventScroll: true });
+  }
+
+  $("unit-read").textContent = `Checked against ${unit.sources.length} sources on ${new Date(`${unit.day}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`;
+  $("unit-sources").replaceChildren(...unit.sources.map((s) => {
+    const li = document.createElement("li"), a = document.createElement("a");
+    a.href = s.url; a.rel = "noopener"; a.textContent = s.title;
+    li.append(a, `, ${s.publisher}`);
+    return li;
+  }));
+  if (unit.next) { $("unit-on").href = unit.next.href; $("unit-on").textContent = `Next: ${unit.next.title}`; }
+  /* Typed before: the check can be taken alone, and it leads when it has come back. */
+  const again = $("unit-again");
+  if (kept()) {
+    again.hidden = false;
+    if (dueUnits((getActive() || {}).courseUnits, (getActive() || {}).courseTerms, Date.now()).includes(unit.id)) { again.classList.add("btn--primary"); $("story-go").classList.remove("btn--primary"); again.after($("story-go")); }
+  }
+  again.addEventListener("click", () => { document.documentElement.removeAttribute("data-story-run"); check(true); });
+  addEventListener("pagehide", () => clearTimeout(turning));
+
+  return {
+    /* The last sentence is typed. */
+    typed() {
+      if (keeps()) updateActive((p) => { p.courseUnits = { ...(p.courseUnits || {}), [unit.id]: { ...((p.courseUnits || {})[unit.id] || {}), typed: new Date().toISOString() } }; return p; });
+      terms();
+    },
+  };
+}

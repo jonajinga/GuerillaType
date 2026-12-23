@@ -9,7 +9,7 @@
         again. A quote typed with no mistake can be kept, on the first
         screen. The endless runs and the quizzes can be shared.
      C. Two quiet lines at most stand under the figures, the most important
-        first, and the others are in Details, under This run.
+        first, and the others are in Details, under Run log.
      D. On a phone the unit stands on the number's line.
 
    Usage: BASE_URL=http://127.0.0.1:PORT npm run results-modes */

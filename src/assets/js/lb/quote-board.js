@@ -286,7 +286,7 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
     if (o.top && !verdict.dataset.top) {
       verdict.dataset.top = "1";
       Promise.all([import("../fx/best-fireworks.js"), import("../profiles.js")])
-        .then(([fx, profiles]) => fx.celebrateBest({ prefs: ((profiles.getActive() || {}).preferences) || null }))
+        .then(([fx, profiles]) => fx.celebrateBest({ prefs: ((profiles.getActive() || {}).preferences) || null, deed: { place: 1 } }))
         .catch(() => {});
     }
   };

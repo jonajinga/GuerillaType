@@ -100,12 +100,14 @@ const later = {
     "setting-preset-name"],
   /* The race track, on the build with accounts, which has the races (release RR6) */
   "while-you-type": [...(ACCOUNTS ? ["pref-raceTrack"] : [])],
-  "after-a-run": [ /* The Coaching section of the results card (e4dfe824, 11 December 2026), and Replay, a section of its own (December 22) */
-    "pref-cardSection-coaching", "pref-cardSection-replay",
+  "after-a-run": [ /* What to train on the results card (e4dfe824, 11 December 2026), Replay (December 22), and Missions (December 23), each a section of its own */
+    "pref-cardSection-coaching", "pref-cardSection-replay", "pref-cardSection-missions",
     /* Earned, a part of the card (December 22) */
     "pref-cardShow-earned",
     /* Save results and your own tags (release 517) */
-    "pref-saveResults", "own-tag-new"],
+    "pref-saveResults", "own-tag-new",
+    /* The sound of the fireworks on a new best, and a show to look at (December 23) */
+    "pref-bestSound"],
   /* Race reminders, a device's notifications group for the daily race
      (release 542) */
   "account": [...(ACCOUNTS ? ["push-reminders"] : [])],
@@ -121,6 +123,7 @@ const LATER_WITH = {
   "pref-motion": ["pref-motion-note", "motion"],
   "pref-gameSounds": ["pref-gameSoundVolume"],
   "pref-saveResults": ["result-saving"],
+  "pref-bestSound": ["best-preview", "best-show", "best-show-open", "best-show-value", "best-show-page", "best-show-page-title"],
   "own-tag-new": ["own-tags", "own-tag-add", "own-tags-status"],
   "setting-preset-name": ["setting-presets", "setting-preset-save", "setting-presets-note", "setting-presets-status"],
 };

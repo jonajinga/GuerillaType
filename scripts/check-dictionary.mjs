@@ -381,7 +381,7 @@ async function browserHalf(B) {
     await p.keyboard.type(keysFor(text), { delay: 45 });
     await finished(p);
     const k = await p.evaluate(async () => {
-      const row = document.querySelector("#results-source-row .results__row-body");
+      const row = document.querySelector("#results-source-row");
       const next = [...document.querySelectorAll("#tt-results button, #tt-results a")].find((x) => /^\s*Next word/.test(x.textContent));
       const me = (await import("/assets/js/profiles.js")).getActive() || {};
       return {

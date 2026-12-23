@@ -6,6 +6,7 @@
    typed in a book, a story or a poem. */
 
 import { isShared, poemHref } from "../engine/poem-id.js";
+import { barHtml } from "../util/figures.js";
 import { tipOn, headingOf } from "./quiet-subs.js";
 import { errorsReport, habitsReport, kindsReport, kindViews, libraryReport, libraryWanted, reportPreviews, reportCut, KIND_NAMES, hourWords, DAY_NAMES, MIN_RUNS, HOUR_RUNS, MIN_PACE_RUNS, paceText } from "./reports-view.js";
 import { capNote } from "./kept-range.js";
@@ -81,7 +82,9 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     const halves = $("early-and-late");
     if (halves) halves.hidden = r.runs === 0;
     const h = r.halves;
-    const per = (x) => `${x.toFixed(1)} per 1,000 keys`;
+    const per = (x) => x.toFixed(1), top = h ? Math.max(h.early, h.late, 0.1) : 1;
+    /* Two bars on one scale; the first half is the quieter. */
+    for (const [k, soft] of [["early", true], ["late", false]]) { const el = root.querySelector(`#early-and-late [data-bar="${k}"]`); if (el) el.innerHTML = h ? barHtml(h[k], top, { soft }) : ""; }
     root.querySelector('[data-halves="early"]').textContent = h ? per(h.early) : "None yet";
     root.querySelector('[data-halves="late"]').textContent = h ? per(h.late) : "None yet";
     /* Speed early and late (release 256): the second half's keys against
@@ -93,6 +96,8 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
       : h.late > h.early * 1.1 ? "You make more errors in the second half of a run."
       : h.late < h.early * 0.9 ? "You make fewer errors in the second half of a run."
       : "Your errors hold steady through a run.";
+    /* What the bars show is said to a screen reader alone. */
+    $("error-halves-line").classList.toggle("visually-hidden", !!h);
   }
 
   function paintHabits() {

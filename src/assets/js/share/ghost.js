@@ -658,7 +658,7 @@ export class GhostTest {
       ${res._serviceText ? `<p class="ghost-run__note" id="tt-service-points">${esc(res._serviceText)}</p>` : ""}
       ${res._serviceLine ? `<p class="ghost-run__note" id="tt-service">${esc(res._serviceLine)}</p>` : ""}
       <div class="ghost-run__actions">
-        <button type="button" class="btn btn--primary" data-ghost-again>Type it again</button>
+        <button type="button" class="btn btn--primary" data-ghost-again data-start-key>Type it again</button>
         ${res._notSaved ? "" : `<button type="button" class="btn" id="tt-ghost-share" data-share data-share-kind="result" data-share-surface="share-landing">Share your run</button>`}
         <button type="button" class="btn" data-ghost-leave>Back to their run</button>
       </div>

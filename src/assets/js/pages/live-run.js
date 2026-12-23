@@ -169,6 +169,8 @@ function el(tag, cls, text) {
   return n;
 }
 const btn = (id, text, cls = "btn") => { const b = el("button", cls, text); b.type = "button"; if (id) b.id = id; return b; };
+/* The button that starts typing: the one key that is always up (plans/keys.md). */
+const startKey = (b) => { b.dataset.startKey = ""; return b; };
 const link = (id, href, text, cls = "btn") => { const a = el("a", cls, text); if (id) a.id = id; a.href = href; return a; };
 
 export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
@@ -720,13 +722,13 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const main = el("p", "ranked-panel__actions live-main");
     const startLine = (text) => { const line = el("p", "ranked-panel__status", text); line.id = `${P}-start-line`; line.setAttribute("role", "status"); return line; };
     if (again && group()) {
-      const b = btn(`${P}-again`, "Race again", "btn btn--primary");
+      const b = startKey(btn(`${P}-again`, "Race again", "btn btn--primary"));
       b.disabled = S.asked || S.me < 0;
       b.addEventListener("click", () => raceAgain());
       main.append(b);
       panel.append(main);
       if (isMaker()) {
-        const st = btn(`${P}-start`, "Start", canStart() ? "btn btn--primary" : "btn");
+        const st = startKey(btn(`${P}-start`, "Start", canStart() ? "btn btn--primary" : "btn"));
         st.disabled = !canStart();
         st.addEventListener("click", () => pressStart());
         main.append(st);
@@ -739,7 +741,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       }
     } else if (again) {
       const t = them();
-      const b = btn(`${P}-again`, "Race again", "btn btn--primary");
+      const b = startKey(btn(`${P}-again`, "Race again", "btn btn--primary"));
       b.disabled = S.asked || !t;
       main.append(b);
       b.addEventListener("click", () => raceAgain());
@@ -758,7 +760,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       main.append(ready);
       panel.append(main);
       if (group() && isMaker()) {
-        const st = btn(`${P}-start`, "Start", canStart() ? "btn btn--primary" : "btn");
+        const st = startKey(btn(`${P}-start`, "Start", canStart() ? "btn btn--primary" : "btn"));
         st.disabled = !canStart();
         st.addEventListener("click", () => pressStart());
         main.append(st);
@@ -1473,7 +1475,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     note.id = `${P}-again-note`;
     note.setAttribute("role", "status");
     if (who && !S.guest) {
-      const rt = btn(`${P}-race-this`, "Race this", "btn btn--primary live-actions__main");
+      const rt = startKey(btn(`${P}-race-this`, "Race this", "btn btn--primary live-actions__main"));
       rt.addEventListener("click", () => { rt.disabled = true; racePastNow(S.code, data.round, rt, note); });
       row.append(rt);
     }
@@ -2439,7 +2441,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     row = el("div", "ranked-result__actions live-actions");
     row.id = `${P}-actions`;
     const past = S.rn && S.rn.past && S.rn.past.of ? S.rn.past : null;
-    const again = btn(`${P}-again`, past ? "Race this again" : S.rn && !solo ? "Race now" : "Race again", "btn btn--primary live-actions__main");
+    const again = startKey(btn(`${P}-again`, past ? "Race this again" : S.rn && !solo ? "Race now" : "Race again", "btn btn--primary live-actions__main"));
     again.addEventListener("click", () => {
       again.disabled = true;
       /* Race this (release 546): the same past race once more. */

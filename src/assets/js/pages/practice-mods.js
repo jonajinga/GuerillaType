@@ -6,7 +6,7 @@
    group in Settings uses too.
 
    THE VIEW. The text carries data-mods with the view modifiers in force
-   ("fade mirror"), and css/partials/components/modifiers.css draws them.
+   ("fade mirror"), and css/partials/pages/modifiers.css draws them.
    Nothing there changes the size of a letter or a line, so the
    renderer's positions stay good and a keystroke pays nothing for it:
    words are hidden with visibility or opacity, which keep their room,
