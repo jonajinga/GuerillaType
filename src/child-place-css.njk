@@ -6,8 +6,12 @@ layout: false
 /* A child's place (src/_data/childAway.js), loaded only there. Every link
    to a page that is no part of it goes, with the row that holds it, and so
    do the controls that sign in, share, or ask someone. */
-{{ childAway.links | safe }}{display:none!important}
+{{ childAway.links | safe }},{{ childAway.shares | safe }},[data-not-for-a-child]{display:none!important}
+/* The rows are kept apart, so that a browser without :has still hides the
+   links: one selector it does not know would drop the whole rule. */
+@supports selector(:has(a)){
 li:has(> :is({{ childAway.links | safe }})):not(:has(> a:not({{ childAway.links | safe }}))){display:none!important}
 /* A heading with nothing left under it goes too. */
 :is(section,.glist__group):has(a[href]):not(:has(a[href]:not({{ childAway.links | safe }}))):not(:has(button,input,select)){display:none!important}
-{{ childAway.shares | safe }},li:has(> :is({{ childAway.shares | safe }})),[data-not-for-a-child]{display:none!important}
+li:has(> :is({{ childAway.shares | safe }})){display:none!important}
+}
