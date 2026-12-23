@@ -56,6 +56,8 @@ const RULES = [
   ["body:has(#start-here) .site-footer", `${HAS("start-here")} .site-footer`],
   ["body:has(.book-header) .breadcrumbs", `${HAS("book")} .breadcrumbs`],
   [".site-main:has(.ap-kind)", `${HAS("kind")} .site-main`],
+  [".site-main:has(> .settings-hub)", `${HAS("hub")} .site-main`],
+  [".site-main:has(> .settings-hub) + .site-footer", `${HAS("hub")} .site-main + .site-footer`],
 ];
 
 console.log("\n## A. The stylesheets");
