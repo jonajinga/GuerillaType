@@ -1173,6 +1173,12 @@
   ],
   "commit": "a61fe3182aa19963172fad2ce1ad174c9abeb86b"
  },
+ "captivity-and-restoration": {
+  "paras": [
+   "Mary Rowlandson was taken from Lancaster, Massachusetts, in February 1676, during the war the English called King Philip’s. She was a captive for eleven weeks. Her account, printed in 1682, goes by “removes,” the marches from one camp to the next. It was among the most widely read books of its time in the colonies, and it sees her captors as an enemy of her day saw them."
+  ],
+  "ours": true
+ },
  "castle-rackrent": {
   "paras": [
    "In eighteenth-century Ireland, a privileged class of Anglo-Irish landowners known as the “Protestant Ascendancy” lived on great estates, with the mostly Catholic Irish as their tenants and servants.",
@@ -1554,6 +1560,18 @@
   ],
   "commit": "f32ac2c0db5e4e0fceca0f3626ae1085f5106958"
  },
+ "democracy-in-america-1": {
+  "paras": [
+   "Alexis de Tocqueville came to the United States in 1831, and wrote down what he thought its people had made of equality. This first volume deals with the country’s laws, its townships, its courts, its parties, and its press, and ends with a long chapter on the future of its three races."
+  ],
+  "ours": true
+ },
+ "democracy-in-america-2": {
+  "paras": [
+   "The second volume of Tocqueville’s work, published five years after the first. He asks what equality does to the way people think, feel, and live together, and ends with the kind of despotism that democratic nations have to fear."
+  ],
+  "ours": true
+ },
  "demons": {
   "paras": [
    "Young Pyotr Stepanovitch returns to the small town of his father and attempts to start a revolution that will ultimately remake the very fabric of society and bring forth a new social and political order. In order to realize his plan, Pyotr recruits a few men into his group, who are believed to be one cell among many spread throughout the country.",
@@ -1838,6 +1856,12 @@
   ],
   "commit": "bf194f69fdacc2d0f968c3946fa2bf036051783e"
  },
+ "emile": {
+  "paras": [
+   "Rousseau brings up an imaginary pupil from birth to marriage, to show how a child might be taught by things and not by words. The fourth book holds “The Creed of a Savoyard Priest,” for which the work was condemned and burned in 1762. The fifth, on the schooling of Sophy, has been quarreled with ever since."
+  ],
+  "ours": true
+ },
  "emily-of-new-moon": {
   "paras": [
    "<i>Emily of New Moon,</i> like <i>Anne of Green Gables</i>, follows the life of an orphan, Emily Byrd Starr, who was raised by her relatives after her father’s death. Emily, with her vivid imagination, lives on a farm on Prince Edward Island called New Moon. There, she befriends the children Ilse, Teddy, and Perry, each possessing special talents. Emily faces challenges with her family, friends, and schoolwork, including Aunt Elizabeth’s disapproval of her writing and her schoolteacher’s stubborn injustice. All the while she learns what it means to grow up, while retaining her sense of imagination, creativity, and wonder at the world."
@@ -1944,6 +1968,12 @@
    "<i>Exiles</i> was first published in 1918 in London. This Standard Ebooks edition is based on the 1921 Egoist Press second English edition, proofs of which Joyce reviewed and annotated with corrections before publication."
   ],
   "commit": "b588dbbd86f09e93d965e8135cad8506d501bb11"
+ },
+ "extraordinary-popular-delusions": {
+  "paras": [
+   "Charles Mackay’s history of the follies people have fallen into together, first published in 1841. It begins with the Mississippi scheme, the South Sea bubble, and the Dutch craze for tulips, and goes on to alchemists, prophets, crusades, witch trials, haunted houses, and duels."
+  ],
+  "ours": true
  },
  "facing-the-flag": {
   "paras": [
@@ -2645,6 +2675,12 @@
   ],
   "commit": "bab221f603e7b616db7b4d1dfa39c4f9d87c82d1"
  },
+ "how-to-live-on-24-hours-a-day": {
+  "paras": [
+   "Arnold Bennett’s short and cheerful book for people who feel that their evenings slip away. He asks for an hour and a half, three evenings a week, says how to train the mind on the way to work, and warns against becoming a prig."
+  ],
+  "ours": true
+ },
  "how-to-tell-the-birds-from-the-flowers-and-other-woodcuts": {
   "paras": [
    "The Nature Fakers controversy, also called the “War of the Naturalists,” was an early 20th-century American debate over sentimentality versus accuracy in nature writing. The controversy was kicked off in 1903 when naturalist and writer John Burroughs published his article “Real and Sham Natural History” in <i>The Atlantic Monthly</i>, lambasting popular nature writers for their overly anthropomorphic depictions of wildlife and denouncing the genre of realistic animal fiction as the “yellow journalism of the woods.”",
@@ -2936,6 +2972,12 @@
   ],
   "commit": "1904080a5555a45eb6cf201790773c88606340a1"
  },
+ "japanese-fairy-tales": {
+  "paras": [
+   "Twenty-two old stories retold in English by Yei Theodora Ozaki. Urashima Taro goes to the palace under the sea, Momotaro comes out of a peach and sets off against the ogres, and the Bamboo-Cutter finds a child of the moon."
+  ],
+  "ours": true
+ },
  "jean-christophe": {
   "paras": [
    "Jean-Christophe Krafft, born into a Belgian-German family of musicians, seems destined for music from an early age: he is sensitive to sound, learns to play the piano, and, with the help of his grandfather, soon writes his first compositions. This leads him to become a court musician of the Grand Duchy on the Rhine, where he lives. Along the way, he experiences love, setbacks, poverty, but also success.",
@@ -3167,6 +3209,12 @@
    "Natsume Sōseki was already a household name in Japan after his previous novels <i>I Am a Cat</i> and <i>Botchan</i>, but it was the success of <i>Kusamakura</i> that allowed him to give up his role as a professor of English literature at Tokyo Imperial University to focus on writing. <i>Kusamakura</i> translates to English directly as “grass pillow,” which for the Japanese reader has a connotation of a poetic wandering; for this edition Takahashi Kazutomo added the subtitle “Unhuman Tour” to bring the same feeling to the translation."
   ],
   "commit": "6df342ff35e745e76a8e92353b247f384edce981"
+ },
+ "kwaidan": {
+  "paras": [
+   "Strange stories that Lafcadio Hearn took from old Japanese books and from people he knew, with three studies of insects. Hōïchi the blind singer plays for the dead, and a woman of the snow spares a young woodcutter on one condition."
+  ],
+  "ours": true
  },
  "la-bas": {
   "paras": [
@@ -4335,6 +4383,12 @@
   ],
   "commit": "1d0a4da189c6ab2ffae62962e621fc1707622434"
  },
+ "notes-on-nursing": {
+  "paras": [
+   "Florence Nightingale wrote these notes for anyone who has the care of someone sick at home. Fresh air, light, quiet, clean rooms, and close watching come before all else, and she says so plainly."
+  ],
+  "ours": true
+ },
  "now-it-can-be-told": {
   "paras": [
    "At the outbreak of war in 1914, newspaper reporter Philip Gibbs left for Belgium to report on the German invasion and the resulting mass Allied retreat. In the midst of these catastrophes in the early days of fighting, British high command was loath to allow any reporting outside army communiqués, and only after a public outcry for information was Gibbs made into one of only five official British war correspondents. He would accompany the British army through all their fighting on the Western Front, including the Battles of Ypres, the Somme, and Flanders, up till their eventual victory in 1918.",
@@ -5291,6 +5345,12 @@
    "The story first appeared in <i>The Captain</i> magazine from October 1909 to February 1910, and was first published as a book, including eight illustrations, by A &amp; C Black in 1915. This Standard Ebook is based on the 1923 edition by the same publisher."
   ],
   "commit": "80c6eadd4bb70d60a5d4941bbcfd4a39ced1fbe2"
+ },
+ "public-opinion": {
+  "paras": [
+   "Walter Lippmann’s study of how people form a picture of a world too large for them to see, and act on the picture. He looks at censorship, habit, slogans, leaders, and newspapers. The book gave the word “stereotype” the sense it has now."
+  ],
+  "ours": true
  },
  "puddnhead-wilson": {
   "paras": [
@@ -6842,6 +6902,12 @@
   ],
   "commit": "d5add2c67f8d3cdd2732cc9075248ddfd7fce8c9"
  },
+ "the-adventures-of-roderick-random": {
+  "paras": [
+   "The first novel of Tobias Smollett, who had been a surgeon’s mate in the navy. A young Scot, turned off by his family, goes to London, to sea, and to war, and falls in with cheats of every kind on the way. Its humor is often rough and at times cruel."
+  ],
+  "ours": true
+ },
  "the-adventures-of-sally": {
   "paras": [
    "New Yorker Sally Nicholas turns twenty one, comes into an inheritance, and bids her boardinghouse and ballroom dance life goodbye. She funds her fiancé’s new Broadway play when it loses its original backer, and takes a vacation to France where she has a chance encounter with a man named Ginger Kemp. Both her and Ginger’s family force her to navigate many unexpected challenges and new adventures, all while trying to maintain her financial independence.",
@@ -6904,6 +6970,12 @@
    "Shaw wrote <i>The Apple Cart</i> in under two months in 1928 for the Malvern Theater Festival, but it first premiered in Polish in Warsaw, where it was a critical and popular success. It moved to the West End and ran on Broadway, and has seen numerous revivals in the years since, as well as translations and adaptations for radio and television."
   ],
   "commit": "04179b0154e224ec621fddb6f68e5162cc9d038d"
+ },
+ "the-aran-islands": {
+  "paras": [
+   "J. M. Synge went to the Aran Islands, off the west of Ireland, several times from 1898, to learn the language. He writes of the people he lodged with, the sea, the kelp burning, the stories told by the fire, and an eviction."
+  ],
+  "ours": true
  },
  "the-argonautica": {
   "paras": [
@@ -7176,6 +7248,12 @@
   ],
   "commit": "6e535228239cc5ba71e820107eadc471e955e79d"
  },
+ "the-blue-fairy-book": {
+  "paras": [
+   "The first of Andrew Lang’s fairy books, with thirty-seven tales from many lands. Among them are “Cinderella,” “Beauty and the Beast,” “Aladdin and the Wonderful Lamp,” “Rumpelstiltzkin,” “East of the Sun and West of the Moon,” and “The History of Jack the Giant-Killer.”"
+  ],
+  "ours": true
+ },
  "the-blue-lagoon": {
   "paras": [
    "After being shipwrecked in the South Pacific, cousins Dick and Emmeline Lestrange are stranded upon an island, fortunately populated with plentiful resources and the beauty of nature. With the guidance of the ship’s cook, the only other survivor, they learn how to live off the land, foregoing their civilized upbringing and adopting a more primitive way of life. Of course, with this environment and its pleasures come a great number of dangers, from animal attacks to hazardous weather, and as Dick and Emmeline mature they experience one of the strongest forces of nature: love.",
@@ -7355,6 +7433,12 @@
   ],
   "commit": "3acb4d57b26e51cdeaf712c868b66e5e0b6da430"
  },
+ "the-chemical-history-of-a-candle": {
+  "paras": [
+   "Six lectures Michael Faraday gave to young people at the Royal Institution, taken down as he spoke. He begins with a lighted candle and follows it to water, hydrogen, oxygen, the air, and breathing. A later lecture on platinum is with them."
+  ],
+  "ours": true
+ },
  "the-cherry-orchard": {
   "paras": [
    "<i>The Cherry Orchard</i> is Chekhov’s final play. The plot revolves around a heavily indebted landowner, Madame Lyubov Andreyevna Ranevsky, and her brother, Leonid Andreyevitch Gaev, as they attempt to save their estate, and its large cherry orchard, from being auctioned off to pay the mortgage. Lopahin, a wealthy merchant who’s uncomfortable with his lower-class background, accompanies them, suggesting grand business plans to revive the estate. Lyubov Andreyevna’s daughters, Anya and Varya, work to keep things stable, while Lyubov Andreyevna’s oddball employees and other locals are caught up in their own personal concerns.",
@@ -7381,6 +7465,12 @@
    "<i>The Child of the Cavern </i> follows engineer James Starr as he receives a letter from an old friend and co-worker, Simon Ford, requesting that he revisit a depleted coal mine in Scotland that he used to manage. Upon arriving, Starr finds the entire Ford family living in the mine, and Ford explains that a new coal vein has been located. Soon after Starr’s return, however, strange events start to occur, which seem to be supernatural. After a startling discovery, the characters continue to investigate these occurrences over the course of several years."
   ],
   "commit": "579bdf775e7a1cd22ccb991aa8273f49a8e78356"
+ },
+ "the-children-of-odin": {
+  "paras": [
+   "Padraic Colum tells the myths of the North as one long story for the young: Odin’s search for wisdom, Thor among the giants, Loki’s mischief and his treason, Sigurd and Brynhild, and the twilight of the gods."
+  ],
+  "ours": true
  },
  "the-chinese-parrot": {
   "paras": [
@@ -7506,6 +7596,12 @@
    "First written for German audiences, the book didn’t see an official English translation until 1885. This edition is based on the 1892 London publication, and contains a preface by Engels explaining how the situation in England evolved in the intervening time, along with a powerful dedication to the workers of England. A major stepping stone on the route to Engel’s and Marx’s <i>Communist Manifesto</i>, <i>The Condition of the Working Class in England</i> has remained in continuous publication."
   ],
   "commit": "3ab023d2b9135844cd55b1dc02f284d5f5de3c9b"
+ },
+ "the-confessions": {
+  "paras": [
+   "<i>The Confessions</i> is Augustine’s account of his life before God, written about the year 400, when he was a bishop in North Africa. He tells of stealing pears as a boy, of his years with the Manichaeans, of his mother Monica, and of the garden in Milan where he gave way at last. The later books turn to memory, to time, and to the opening of Genesis."
+  ],
+  "ours": true
  },
  "the-confessions-of-arsene-lupin": {
   "paras": [
@@ -7994,6 +8090,12 @@
   ],
   "commit": "cb839cc2ad959458e2b406d858018f5dacee6414"
  },
+ "the-expedition-of-humphry-clinker": {
+  "paras": [
+   "Tobias Smollett’s last novel is told in letters. Matthew Bramble, who is bad-tempered and kind, takes his family through England and Scotland, and each of them writes home about the same places in a different way. On the road they pick up a ragged young man named Humphry Clinker."
+  ],
+  "ours": true
+ },
  "the-experiences-of-loveday-brooke-lady-detective": {
   "paras": [
    "Loveday Brooke, an “altogether nondescript” woman, is one of the detective agency Lynch Court’s most able investigators. Her shrewd brain and immense common sense make it easy to look past the obvious solution to get to the heart of the matter, whenever her skills are called for. In this collection of short stories, Miss Brooke solves cases that have stumped the local police, including burglaries, missing people, and even murders.",
@@ -8022,6 +8124,12 @@
    "The first book opens with the Redcross Knight on a quest ordered by Queen Gloriana to defeat a horrible dragon. Traveling with him is Lady Una and her dwarf servant, who are leading the knight to the land where the dragon dwells. A terrible storm forces the travelers to shelter in the nearest cave—and a monster’s den."
   ],
   "commit": "b3ee8f9060f32b5a38f99bda4e5d096cfcc7f8dd"
+ },
+ "the-fairy-tales-of-charles-perrault": {
+  "paras": [
+   "The eight tales in prose that Perrault published in 1697, with two he had written in verse. “Little Red Riding-Hood,” “Blue Beard,” “The Sleeping Beauty,” “Puss in Boots,” and “Cinderilla” are here in an English translation of 1729, revised in 1922, and each has its moral at the end."
+  ],
+  "ours": true
  },
  "the-fall-of-robespierre": {
   "paras": [
@@ -8141,6 +8249,12 @@
    "<i>The Gambler</i> has been translated to screen and radio, and was even turned into an opera by Prokofiev. This edition is the 1915 translation by C. J. Hogarth."
   ],
   "commit": "3b2dc4e63dd11fee09cab91cabe10345dd21b99f"
+ },
+ "the-garden-party-and-other-stories": {
+  "paras": [
+   "Fifteen stories by Katherine Mansfield, the last collection she saw published. In “At the Bay” a family passes one summer’s day by the sea in New Zealand. In “The Garden-Party” a girl carries the leavings of a party down the lane to a house where a man has died."
+  ],
+  "ours": true
  },
  "the-genealogy-of-morals": {
   "paras": [
@@ -8362,6 +8476,12 @@
    "Modern assessments recognize Thackeray’s fine technical achievement in the effective first-person voice, and his deft handling of the complex plot which, in the words of one modern literary critic, “won <i>Henry Esmond</i> the fame of Thackeray’s best executed work.”"
   ],
   "commit": "4f4db745066801e0b9562d0b2c5e743a4cf8c8a5"
+ },
+ "the-history-of-mary-prince": {
+  "paras": [
+   "Mary Prince was born a slave in Bermuda, and told her life in London, where it was printed in 1831. It was the first account of the life of a Black woman to be printed in Britain. Her editor’s supplement, which defends her word, and the short narrative of Louis Asa-Asa are with it. It tells of great cruelty."
+  ],
+  "ours": true
  },
  "the-history-of-mr-polly": {
   "paras": [
@@ -9128,6 +9248,12 @@
   ],
   "commit": "3ff640a89e82736df6996b9d79d843712b99d879"
  },
+ "the-merry-adventures-of-robin-hood": {
+  "paras": [
+   "Howard Pyle gathered the old ballads of Robin Hood into one story, told in an old-fashioned English of his own. Little John, Will Scarlet, Friar Tuck, and Allan a Dale join the band in Sherwood, and the Sheriff of Nottingham is the worse for it."
+  ],
+  "ours": true
+ },
  "the-merry-wives-of-windsor": {
   "paras": [
    "First published in 1602 by William Shakespeare, <i>The Merry Wives of Windsor</i> features the popular figure Sir John Falstaff, who first appeared in <i>Henry IV, Part 1</i> and <i>Part 2</i>. Some speculate that <i>Merry Wives</i> was written at the behest of Queen Elizabeth I, who wanted to see Falstaff in love; and that Shakespeare was forced to rush its creation as a result, and so it remains one of Shakespeare’s lesser-regarded plays.",
@@ -9494,6 +9620,12 @@
    "Their paths diverge quickly. While still in her teens, the headstrong Sophia elopes with a traveling salesman, leaving England’s provinces for Paris. Constance, who later marries the head employee at the store, hardly ever leaves their town—or even the square where their shop is located. As the novelist J. B. Priestley observed, this gently ironic and sprawling novel sets its “two suffering heroines” against “three conquering heroes, Time, Mutability, and Death.”"
   ],
   "commit": "bbcde24a68d47e530a338db0d97ead042aa8d5f3"
+ },
+ "the-open-boat-and-other-stories": {
+  "paras": [
+   "Seventeen stories by Stephen Crane. The first is drawn from his own shipwreck off Florida, when four men spent more than a day in a small boat. Others are set in the West and in Mexico, and the last nine in the streets of New York."
+  ],
+  "ours": true
  },
  "the-outlaw-of-torn": {
   "paras": [
@@ -10671,6 +10803,12 @@
   ],
   "commit": "f5c33277fa5e3168e5b246b6259d96cc055a54ca"
  },
+ "the-velveteen-rabbit": {
+  "paras": [
+   "A toy rabbit wants to know what it is to be real. The Skin Horse tells him that it is a thing that happens to you when a child loves you for a long, long time."
+  ],
+  "ours": true
+ },
  "the-venetians": {
   "paras": [
    "While enjoying Carnival in Venice, a gentleman named Vansittart meets a beautiful working-class woman. They’re enjoying a light-hearted meal in a cafe when her jealous lover unexpectedly attacks—and Vansittart fatally stabs him. Vansittart escapes, assumes a false identity, and resolves to keep the incident secret for the rest of his life. This traumatic event sends Vansittart on a journey of redemption filled with secrecy, jealousy, vengeance, and love.",
@@ -11305,6 +11443,12 @@
   ],
   "commit": "c9c8c7a116d6799202c6c06aaed00805b09cc8e9"
  },
+ "twice-told-tales": {
+  "paras": [
+   "Thirty-nine tales and sketches by Nathaniel Hawthorne, named so because most had been printed before in magazines. “The Minister’s Black Veil,” “Dr. Heidegger’s Experiment,” “The Maypole of Merry Mount,” and the “Legends of the Province House” are among them."
+  ],
+  "ours": true
+ },
  "two-treatises-of-government": {
   "paras": [
    "John Locke’s <i>Two Treatises of Government</i> is a foundational text in liberal political thought, which challenged the then-prevailing theories of divine right and absolute monarchy. The work is divided into two treatises, with the first primarily focused on refuting Sir Robert Filmer’s book <i>Patriarcha</i>, which advocates for absolute monarchical power based on the supposed divine right of kings. Locke dismantles Filmer’s claims, demonstrating the lack of scriptural support for inherited political authority, and distinguishing between political power and paternal power.",
@@ -11448,6 +11592,12 @@
    "When Ursule becomes a teenager and begins to notice young men, and one in particular, the doctor at last begins to decline. He makes arrangements to provide for Ursule after he’s gone, but the heirs are on heightened alert, and the drama of whether Ursule will be provided for or completely disinherited begins."
   ],
   "commit": "76ca7b0b83292ce872eb7c999c0cb3301d6bec81"
+ },
+ "utilitarianism": {
+  "paras": [
+   "John Stuart Mill sets out and defends the view that actions are right as they tend to promote happiness and wrong as they tend to produce the reverse. In five short chapters he answers the objections made to it, asks what proof such a principle can have, and ends with what it makes of justice."
+  ],
+  "ours": true
  },
  "valley-of-fear": {
   "paras": [

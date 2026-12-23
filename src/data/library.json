@@ -603,6 +603,28 @@
     "charCount": 1337124
   },
   {
+    "slug": "democracy-in-america-1",
+    "title": "Democracy in America, Volume 1",
+    "author": "Alexis de Tocqueville",
+    "year": "1835",
+    "pubYear": 1835,
+    "genre": "nonfiction",
+    "chapterCount": 45,
+    "paragraphCount": 2889,
+    "charCount": 988289
+  },
+  {
+    "slug": "democracy-in-america-2",
+    "title": "Democracy in America, Volume 2",
+    "author": "Alexis de Tocqueville",
+    "year": "1840",
+    "pubYear": 1840,
+    "genre": "nonfiction",
+    "chapterCount": 76,
+    "paragraphCount": 1979,
+    "charCount": 714278
+  },
+  {
     "slug": "idylls-of-the-king",
     "title": "Idylls of the King",
     "author": "Alfred, Lord Tennyson",
@@ -932,6 +954,17 @@
       ],
       "checked": "2026-12-22"
     }
+  },
+  {
+    "slug": "the-blue-fairy-book",
+    "title": "The Blue Fairy Book",
+    "author": "Andrew Lang",
+    "year": "1889",
+    "pubYear": 1889,
+    "genre": "children",
+    "chapterCount": 41,
+    "paragraphCount": 2712,
+    "charCount": 722457
   },
   {
     "slug": "a-popular-schoolgirl",
@@ -1625,6 +1658,17 @@
     "chapterCount": 14,
     "paragraphCount": 2079,
     "charCount": 418189
+  },
+  {
+    "slug": "how-to-live-on-24-hours-a-day",
+    "title": "How to Live on 24 Hours a Day",
+    "author": "Arnold Bennett",
+    "year": "1908",
+    "pubYear": 1908,
+    "genre": "nonfiction",
+    "chapterCount": 13,
+    "paragraphCount": 226,
+    "charCount": 69816
   },
   {
     "slug": "riceyman-steps",
@@ -2903,6 +2947,28 @@
     "chapterCount": 9,
     "paragraphCount": 1686,
     "charCount": 357265
+  },
+  {
+    "slug": "extraordinary-popular-delusions",
+    "title": "Extraordinary Popular Delusions and the Madness of Crowds",
+    "author": "Charles Mackay",
+    "year": "1841",
+    "pubYear": 1841,
+    "genre": "nonfiction",
+    "chapterCount": 18,
+    "paragraphCount": 4130,
+    "charCount": 1487036
+  },
+  {
+    "slug": "the-fairy-tales-of-charles-perrault",
+    "title": "The Fairy Tales of Charles Perrault",
+    "author": "Charles Perrault",
+    "year": "1697",
+    "pubYear": 1697,
+    "genre": "children",
+    "chapterCount": 10,
+    "paragraphCount": 549,
+    "charCount": 131001
   },
   {
     "slug": "melmoth-the-wanderer",
@@ -5551,6 +5617,17 @@
     "chapterCount": 25,
     "paragraphCount": 1277,
     "charCount": 424767
+  },
+  {
+    "slug": "notes-on-nursing",
+    "title": "Notes on Nursing",
+    "author": "Florence Nightingale",
+    "year": "1859",
+    "pubYear": 1859,
+    "genre": "nonfiction",
+    "chapterCount": 16,
+    "paragraphCount": 594,
+    "charCount": 187648
   },
   {
     "slug": "a-man-could-stand-up",
@@ -8789,6 +8866,17 @@
     "charCount": 259885
   },
   {
+    "slug": "the-merry-adventures-of-robin-hood",
+    "title": "The Merry Adventures of Robin Hood",
+    "author": "Howard Pyle",
+    "year": "1883",
+    "pubYear": 1883,
+    "genre": "children",
+    "chapterCount": 23,
+    "paragraphCount": 2102,
+    "charCount": 578451
+  },
+  {
     "slug": "the-story-of-doctor-dolittle",
     "title": "The Story of Doctor Dolittle",
     "author": "Hugh Lofting",
@@ -9038,6 +9126,17 @@
     "chapterCount": 8,
     "paragraphCount": 603,
     "charCount": 92908
+  },
+  {
+    "slug": "the-aran-islands",
+    "title": "The Aran Islands",
+    "author": "J. M. Synge",
+    "year": "1907",
+    "pubYear": 1907,
+    "genre": "travel",
+    "chapterCount": 5,
+    "paragraphCount": 1148,
+    "charCount": 255147
   },
   {
     "slug": "the-playboy-of-the-western-world",
@@ -9788,6 +9887,17 @@
     "charCount": 220558
   },
   {
+    "slug": "emile",
+    "title": "Emile",
+    "author": "Jean-Jacques Rousseau",
+    "year": "1762",
+    "pubYear": 1762,
+    "genre": "philosophy",
+    "chapterCount": 6,
+    "paragraphCount": 3953,
+    "charCount": 1361142
+  },
+  {
     "slug": "the-social-contract",
     "title": "The Social Contract",
     "author": "Jean-Jacques Rousseau",
@@ -10312,6 +10422,17 @@
     "chapterCount": 4,
     "paragraphCount": 640,
     "charCount": 250901
+  },
+  {
+    "slug": "utilitarianism",
+    "title": "Utilitarianism",
+    "author": "John Stuart Mill",
+    "year": "1861",
+    "pubYear": 1861,
+    "genre": "philosophy",
+    "chapterCount": 5,
+    "paragraphCount": 425,
+    "charCount": 159707
   },
   {
     "slug": "ashton-kirk-investigator",
@@ -11196,6 +11317,17 @@
     "charCount": 551125
   },
   {
+    "slug": "the-garden-party-and-other-stories",
+    "title": "The Garden Party, and Other Stories",
+    "author": "Katherine Mansfield",
+    "year": "1922",
+    "pubYear": 1922,
+    "genre": "stories",
+    "chapterCount": 15,
+    "paragraphCount": 1734,
+    "charCount": 314387
+  },
+  {
     "slug": "wind-in-the-willows",
     "title": "The Wind in the Willows",
     "author": "Kenneth Grahame",
@@ -11359,6 +11491,17 @@
     "chapterCount": 3,
     "paragraphCount": 438,
     "charCount": 76780
+  },
+  {
+    "slug": "kwaidan",
+    "title": "Kwaidan",
+    "author": "Lafcadio Hearn",
+    "year": "1904",
+    "pubYear": 1904,
+    "genre": "stories",
+    "chapterCount": 20,
+    "paragraphCount": 686,
+    "charCount": 188334
   },
   {
     "slug": "not-without-laughter",
@@ -12168,6 +12311,17 @@
     "charCount": 377963
   },
   {
+    "slug": "the-velveteen-rabbit",
+    "title": "The Velveteen Rabbit",
+    "author": "Margery Williams Bianco",
+    "year": "1922",
+    "pubYear": 1922,
+    "genre": "children",
+    "chapterCount": 1,
+    "paragraphCount": 103,
+    "charCount": 20480
+  },
+  {
     "slug": "yashka",
     "title": "Yashka",
     "author": "Maria Bochkareva",
@@ -12553,6 +12707,17 @@
     "charCount": 570001
   },
   {
+    "slug": "the-history-of-mary-prince",
+    "title": "The History of Mary Prince",
+    "author": "Mary Prince",
+    "year": "1831",
+    "pubYear": 1831,
+    "genre": "autobiography",
+    "chapterCount": 4,
+    "paragraphCount": 379,
+    "charCount": 131559
+  },
+  {
     "slug": "the-circular-staircase",
     "title": "The Circular Staircase",
     "author": "Mary Roberts Rinehart",
@@ -12573,6 +12738,17 @@
     "chapterCount": 31,
     "paragraphCount": 1803,
     "charCount": 347389
+  },
+  {
+    "slug": "captivity-and-restoration",
+    "title": "Narrative of the Captivity and Restoration of Mrs. Mary Rowlandson",
+    "author": "Mary Rowlandson",
+    "year": "1682",
+    "pubYear": 1682,
+    "genre": "autobiography",
+    "chapterCount": 21,
+    "paragraphCount": 269,
+    "charCount": 103505
   },
   {
     "slug": "wonderful-adventures-of-mrs-seacole-in-many-lands",
@@ -12910,6 +13086,17 @@
     "charCount": 490409
   },
   {
+    "slug": "the-chemical-history-of-a-candle",
+    "title": "The Chemical History of a Candle",
+    "author": "Michael Faraday",
+    "year": "1861",
+    "pubYear": 1861,
+    "genre": "nonfiction",
+    "chapterCount": 7,
+    "paragraphCount": 596,
+    "charCount": 211454
+  },
+  {
     "slug": "the-patient-in-room-18",
     "title": "The Patient in Room 18",
     "author": "Mignon G. Eberhart",
@@ -13040,6 +13227,17 @@
     "chapterCount": 24,
     "paragraphCount": 1263,
     "charCount": 391695
+  },
+  {
+    "slug": "twice-told-tales",
+    "title": "Twice-Told Tales",
+    "author": "Nathaniel Hawthorne",
+    "year": "1837",
+    "pubYear": 1837,
+    "genre": "stories",
+    "chapterCount": 39,
+    "paragraphCount": 2646,
+    "charCount": 833323
   },
   {
     "slug": "kusamakura",
@@ -13783,6 +13981,17 @@
     "chapterCount": 50,
     "paragraphCount": 2061,
     "charCount": 621557
+  },
+  {
+    "slug": "the-children-of-odin",
+    "title": "The Children of Odin",
+    "author": "Padraic Colum",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "children",
+    "chapterCount": 35,
+    "paragraphCount": 1424,
+    "charCount": 333990
   },
   {
     "slug": "red-dusk-and-the-morrow",
@@ -15078,6 +15287,17 @@
     "charCount": 524135
   },
   {
+    "slug": "the-confessions",
+    "title": "The Confessions",
+    "author": "Saint Augustine",
+    "year": "400",
+    "pubYear": 400,
+    "genre": "philosophy",
+    "chapterCount": 13,
+    "paragraphCount": 1589,
+    "charCount": 600342
+  },
+  {
     "slug": "short-fiction-saki",
     "title": "Short Fiction",
     "author": "Saki",
@@ -15087,6 +15307,17 @@
     "chapterCount": 142,
     "paragraphCount": 5735,
     "charCount": 1288597
+  },
+  {
+    "slug": "hudibras",
+    "title": "Hudibras",
+    "author": "Samuel Butler (1612)",
+    "year": "1663",
+    "pubYear": 1663,
+    "genre": "poetry",
+    "chapterCount": 12,
+    "paragraphCount": 1029,
+    "charCount": 403422
   },
   {
     "slug": "erewhon",
@@ -15109,17 +15340,6 @@
     "chapterCount": 28,
     "paragraphCount": 1753,
     "charCount": 447153
-  },
-  {
-    "slug": "hudibras",
-    "title": "Hudibras",
-    "author": "Samuel Butler (1612)",
-    "year": "1663",
-    "pubYear": 1663,
-    "genre": "poetry",
-    "chapterCount": 12,
-    "paragraphCount": 1029,
-    "charCount": 403422
   },
   {
     "slug": "way-of-all-flesh",
@@ -15606,6 +15826,17 @@
     "chapterCount": 19,
     "paragraphCount": 752,
     "charCount": 127090
+  },
+  {
+    "slug": "the-open-boat-and-other-stories",
+    "title": "The Open Boat, and Other Stories",
+    "author": "Stephen Crane",
+    "year": "1898",
+    "pubYear": 1898,
+    "genre": "stories",
+    "chapterCount": 17,
+    "paragraphCount": 1651,
+    "charCount": 362720
   },
   {
     "slug": "red-badge-of-courage",
@@ -16191,6 +16422,28 @@
     "charCount": 1171486
   },
   {
+    "slug": "the-adventures-of-roderick-random",
+    "title": "The Adventures of Roderick Random",
+    "author": "Tobias Smollett",
+    "year": "1748",
+    "pubYear": 1748,
+    "genre": "fiction",
+    "chapterCount": 71,
+    "paragraphCount": 2666,
+    "charCount": 1067240
+  },
+  {
+    "slug": "the-expedition-of-humphry-clinker",
+    "title": "The Expedition of Humphry Clinker",
+    "author": "Tobias Smollett",
+    "year": "1771",
+    "pubYear": 1771,
+    "genre": "fiction",
+    "chapterCount": 84,
+    "paragraphCount": 2020,
+    "charCount": 841729
+  },
+  {
     "slug": "the-survivors",
     "title": "The Survivors",
     "author": "Tom Godwin",
@@ -16692,6 +16945,17 @@
     "chapterCount": 23,
     "paragraphCount": 1841,
     "charCount": 445956
+  },
+  {
+    "slug": "public-opinion",
+    "title": "Public Opinion",
+    "author": "Walter Lippmann",
+    "year": "1922",
+    "pubYear": 1922,
+    "genre": "nonfiction",
+    "chapterCount": 29,
+    "paragraphCount": 1801,
+    "charCount": 605211
   },
   {
     "slug": "short-fiction-jr",
@@ -17833,6 +18097,17 @@
     "chapterCount": 85,
     "paragraphCount": 1383,
     "charCount": 404743
+  },
+  {
+    "slug": "japanese-fairy-tales",
+    "title": "Japanese Fairy Tales",
+    "author": "Yei Theodora Ozaki",
+    "year": "1903",
+    "pubYear": 1903,
+    "genre": "children",
+    "chapterCount": 22,
+    "paragraphCount": 1593,
+    "charCount": 364772
   },
   {
     "slug": "we-zamyatin",

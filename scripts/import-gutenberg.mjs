@@ -92,10 +92,16 @@ export function flow(body, row = {}) {
     })(n);
     return stanzas.filter((s) => s.length).map((s) => `<blockquote epub:type="z3998:verse"><p>${s.map((l) => `<span>${l}</span>`).join("<br/>")}</p></blockquote>`).join("");
   };
+  const initial = (n) => (n.name === "img" ? (/^[A-Z“"']{1,2}$/.exec(n.attrs.alt || "") || [""])[0] : (n.children || []).map((c) => (c.name ? initial(c) : "")).join(""));
+  let first = "";
   const go = (n) => {
     for (const c of n.children || []) {
       if (c.text != null) { if (tidy(c.text)) parts.push({ x: `<p>${esc(tidy(c.text))}</p>` }); continue; }
       const h = /^h([1-6])$/.exec(c.name);
+      /* A first letter drawn as a picture, in a box of its own: it goes
+         back before the paragraph after it. */
+      const letter = !h && !tidy(plain(c)) && initial(c);
+      if (letter) { first = letter; continue; }
       if (isNote(c) && !h) { say(c, "a note or a caption"); continue; }
       if (h) { const t = tidy(inline(c).replace(/<br\/>/g, " ").replace(/<[^>]+>/g, "")).replace(/&amp;/g, "&"); if (t) parts.push({ h: Number(h[1]), t }); continue; }
       if (/^(hr|img|figure|figcaption|map|audio)$/.test(c.name)) { say(c, "a picture"); continue; }
@@ -106,7 +112,7 @@ export function flow(body, row = {}) {
       const blocks = (c.children || []).some((k) => k.name && /^(p|div|h[1-6]|ul|ol|dl|table|blockquote|pre|section|article|figure|center)$/.test(k.name));
       if (/^(p|li|dt|dd|address)$/.test(c.name) && !blocks) {
         if (c.name === "p" && listOfLinks(c)) { say(c, "a contents list"); continue; }
-        const t = tidy(inline(c));
+        const t = first + tidy(inline(c)); first = "";
         if (t.replace(/<[^>]+>/g, "").trim()) parts.push({ x: `<p>${t}</p>` });
         continue;
       }
@@ -222,16 +228,24 @@ export function importGutenberg(row) {
 if (import.meta.url === `file://${path.resolve(process.argv[1] || "")}`) {
   const args = process.argv.slice(2), at = args.indexOf("--out"), outDir = at >= 0 ? args.splice(at, 2)[1] : "src/data/books", say = args.includes("--say"), want = args.filter((a) => !a.startsWith("--"));
   let bad = 0;
+  /* --add: into the library, with the book's description, which is the
+     site's own words. */
+  const add = args.includes("--add"), DESC = "src/_data/bookDescriptions.json", desc = add ? JSON.parse(fs.readFileSync(DESC, "utf8")) : null;
   for (const row of JSON.parse(fs.readFileSync(LIST, "utf8")).filter((r) => !want.length || want.includes(r.slug))) {
     try {
       const g = importGutenberg(row);
       fs.writeFileSync(path.join(CACHE, `${row.slug}.report.json`), JSON.stringify({ chapters: g.book.chapters.map((c) => [c.title, c.paragraphs.length, c.paragraphs[0].text.slice(0, 80)]), left: g.left, missing: g.missing, extra: g.extra }, null, 1));
       fs.mkdirSync(outDir, { recursive: true });
       if (g.ok) fs.writeFileSync(path.join(outDir, `${row.slug}.json`), JSON.stringify(g.book) + "\n"); else bad++;
+      if (add && g.ok) { if (!row.about) throw new Error("no description"); desc[row.slug] = { paras: [row.about], ours: true }; }
       const left = g.left.reduce((n, l) => n + l[2], 0);
       console.log(`${g.ok ? "ok  " : "FAIL"} ${row.slug}: ${g.book.chapterCount} chapters, ${g.audit.bookWords} words; ${g.audit.missingWords} missing, ${g.audit.extraWords} extra; ${left} words left out`);
       if (say) for (const c of g.book.chapters) console.log(`      ${c.title}  (${c.paragraphs.length})  ${c.paragraphs[0].text.slice(0, 60)}`);
     } catch (e) { bad++; console.log(`FAIL ${row.slug}: ${e.message}`); }
+  }
+  if (add) {
+    fs.writeFileSync(DESC, JSON.stringify(Object.fromEntries(Object.entries(desc).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1) + "\n");
+    console.log("The books are written. Now rewrite the library's index: node scripts/sync-standard-ebooks.mjs index");
   }
   process.exit(bad ? 1 : 0);
 }
