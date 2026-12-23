@@ -601,12 +601,15 @@ test("achievements, lesson bests and lesson history join; the per-lesson index i
   const a = device("devA"), b = device("devB");
   a.p.achievements = ["first-steps"]; b.p.achievements = ["night-owl", "first-steps"];
   a.p.lessonBests = { 3: { wpm: 30, acc: 95, at: "2026-03-01T00:00:00.000Z" } };
+  a.p.storiesDone = { crow: { wpm: 30, acc: 99, at: "2026-12-24T00:00:00.000Z" } };
+  b.p.storiesDone = { crow: { wpm: 34, acc: 96, at: "2026-12-25T00:00:00.000Z" } };
   b.p.lessonBests = { 3: { wpm: 41, acc: 92, at: "2026-03-02T00:00:00.000Z" }, 4: { wpm: 20, acc: 91, at: "2026-03-02T00:00:00.000Z" } };
   a.p.lessonResults = [{ lessonId: 3, sessionId: "s1", at: "2026-03-01T00:00:00.000Z", wpm: 30 }];
   b.p.lessonResults = [{ lessonId: 3, sessionId: "s2", at: "2026-03-02T00:00:00.000Z", wpm: 41 }, { lessonId: 4, sessionId: "s3", at: "2026-03-02T01:00:00.000Z", wpm: 20 }];
   catchUp(a, [upload(b)]);
   eq(a.p.achievements, ["first-steps", "night-owl"]);
   assert.equal(a.p.lessonBests[3].wpm, 41);
+  assert.equal(a.p.storiesDone.crow.wpm, 34);
   assert.equal(a.p.lessonBests[4].wpm, 20);
   eq(a.p.sessionsByLesson, { 3: ["s2", "s1"], 4: ["s3"] });
 });

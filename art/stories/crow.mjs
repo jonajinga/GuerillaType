@@ -27,11 +27,11 @@ const list = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
 const from = (name, n, max) => `:is(${Array.from({ length: max - n + 1 }, (_, i) => `[data-${name}="${n + i}"]`).join()})`;
 
 /* ---------- Colors ---------- */
-const LIGHT = { sky: "#BFE0DA", dusk: "#FBD3A4", sun: "#FFF4D2", star: "transparent", cloud: "#F1F7EC", far: "#DDECD6", hill: "#C9DDB0", hilld: "#B4CD9A", field: "#EBD596", fieldd: "#DDC27C", ground: "#E0BF78", groundd: "#C9A25B",
+const LIGHT = { sky: "#BFE0DA", dusk: "#FBD3A4", sun: "#FFF4D2", glow: "rgba(255,244,210,.4)", star: "transparent", cloud: "#F1F7EC", far: "#DDECD6", hill: "#C9DDB0", hilld: "#B4CD9A", field: "#EBD596", fieldd: "#DDC27C", ground: "#E0BF78", groundd: "#C9A25B",
   leaf: "#7FA76B", leafd: "#5B8656", trunk: "#A87A4E", wall: "#FFF6E4", walld: "#EADBBF", roof: "#C8553A", roofd: "#A5412B", mortar: "#BDB09A", st1: "#E6DCC9", st2: "#D8CBB4", st3: "#F1EADB", cap: "#F6F0E3", capd: "#CFC2AB",
   gate: "#3E86AE", gated: "#2C6788", clay: "#D0693F", clayl: "#E58A5C", clayd: "#A24A2A", slip: "#FFE9C4", ink: "#26304E", in: "#7C3822", ind: "#6A2D1B", water: "#4FAFC9", waterl: "#B5E4E8", waterd: "#3C97B4",
   crow: "#232B49", crow2: "#435083", crow3: "#5E6DA6", beak: "#F0A93A", beakd: "#CF8420", eye: "#FFF9E8", leg: "#CF8420", scarf: "#D8432F", scarfd: "#AC2F20", dry: "#C6A05A", stem: "#5B8656", red: "#D8432F", redd: "#AC2F20", gold: "#F2B632", pale: "#FFF6E4", liz: "#6FA24F", lizd: "#4C7C38", fire: "transparent" };
-const DARK = { sky: "#24335E", dusk: "#4A3C74", sun: "#F6E7BC", star: "#F6E7BC", cloud: "#3A4C80", far: "#2E4270", hill: "#2C4A68", hilld: "#26415C", field: "#3A5A66", fieldd: "#314E5B", ground: "#34525C", groundd: "#294450",
+const DARK = { sky: "#24335E", dusk: "#4A3C74", sun: "#F6E7BC", glow: "rgba(246,231,188,.13)", star: "#F6E7BC", cloud: "#3A4C80", far: "#2E4270", hill: "#2C4A68", hilld: "#26415C", field: "#3A5A66", fieldd: "#314E5B", ground: "#34525C", groundd: "#294450",
   leaf: "#35695C", leafd: "#285048", trunk: "#6F5A4C", wall: "#AEB8CC", walld: "#8490AB", roof: "#8E4636", roofd: "#6F3428", mortar: "#46526E", st1: "#75819B", st2: "#66728E", st3: "#8792AA", cap: "#9BA6BC", capd: "#5A6682",
   gate: "#33698F", gated: "#264F70", clay: "#B65E3A", clayl: "#CC7A52", clayd: "#853F26", slip: "#EED9AE", ink: "#1A2344", in: "#4A2219", ind: "#3D1A13", water: "#3F9ABA", waterl: "#A4DAE4", waterd: "#2F7F9F",
   crow: "#0D1329", crow2: "#3F4F8A", crow3: "#6A7CBD", beak: "#E3A03A", beakd: "#B87420", eye: "#FBF1D3", leg: "#B87420", scarf: "#C93F2E", scarfd: "#962A1D", dry: "#7D8069", stem: "#4B8268", red: "#D24C3A", redd: "#A03223", gold: "#E8B040", pale: "#E9E3D0", liz: "#6B9C5E", lizd: "#47744A", fire: "#FFE58A" };
@@ -113,8 +113,8 @@ const MID = `<path fill="${v("hilld")}" d="M-1200 520Q-700 480-240 512T420 500Q7
 /* ---------- The yard ---------- */
 const plank = (x) => `<path fill="${v("gate")}" d="M${x} 640V432Q${x + 19} 404 ${x + 38} 432V640Z"/><path fill="${v("gated")}" d="M${x + 28} 640V417Q${x + 34} 424 ${x + 38} 432V640Z"/>`;
 const ivy = [[892, 352, 1], [878, 378, .8], [896, 396, 1.05], [880, 424, .9], [897, 446, .8], [884, 470, .95], [894, 494, .7], [906, 372, .8], [908, 424, .75]].map(([x, y, s], i) => `<path fill="${v(i % 3 === 1 ? "leaf" : "leafd")}" transform="translate(${x} ${y}) rotate(${i * 47 % 70 - 35}) scale(${s})" d="M0-15C5-20 13-16 13-8C20-6 20 4 12 8C8 14 2 14 0 20C-2 14-8 14-12 8C-20 4-20-6-13-8C-13-16-5-20 0-15Z"/>`).join("");
-const YARD = `<g>${dryWell}
-<path fill="${v("ground")}" d="M-1200 634H2700V1600H-1200Z"/>
+const YARD = `<g>
+<path fill="${v("ground")}" d="M-1200 634H2700V1600H-1200Z"/>${dryWell}
 <g>${list(6, (i) => plank(906 + i * 41))}<path fill="${v("gated")}" d="M900 472H1156V490H900ZM900 578H1156V596H900Z"/>${stones(1150, 1206, 420, 640, 7, 31, 34)}<rect x="1140" y="402" width="76" height="22" rx="7" fill="${v("cap")}"/></g>
 ${stones(-1200, 712, 598, 646, 2, 1234)}<path fill="${v("cap")}" d="M-1200 586H712V602H-1200Z"/><path fill="${v("capd")}" d="M-1200 599H712V605H-1200Z"/>
 ${stones(702, 900, 340, 648, 9, 4242, 52)}<path fill="${v("capd")}" opacity=".5" d="M866 340H900V648H866Z"/>
@@ -178,10 +178,10 @@ const PEBBLES = `<g>${list(8, (i) => `<g class="c-peb c-p${i + 1}" style="--x:${
 
 const DEFS = `<defs><clipPath id="~hollow"><path d="${HOLLOW}"/></clipPath><clipPath id="~eye"><circle cx="-7" cy="-40" r="16"/></clipPath></defs>`;
 
-export const svg = `<svg class="c-pic" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DEFS}
+export const svg = `<svg class="c-pic" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${DEFS}
 <path fill="${v("sky")}" d="M-1200-900H2400V1600H-1200Z"/><path class="c-dusk" fill="${v("dusk")}" d="M-1200-900H2400V1600H-1200Z"/>
 <g class="c-stars" fill="${v("star")}">${STARS.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3 : 5}"/>`).join("")}</g>
-<g class="c-sun"><circle cx="446" cy="172" r="92" fill="${v("sun")}" class="c-glow"/><circle cx="446" cy="172" r="60" fill="${v("sun")}"/></g>
+<g class="c-sun"><circle cx="446" cy="172" r="92" fill="${v("glow")}" class="c-glow"/><circle cx="446" cy="172" r="60" fill="${v("sun")}"/></g>
 <g class="c-far">${cloud(250, 190, .9)}${cloud(980, 150, 1.05)}${cloud(1300, 250, .8)}${FAR}</g><g class="c-mid">${MID}</g>
 <g class="c-near">${YARD}${LIZARD}${PITCHER}
 ${FACE}${SPILL}</g>
@@ -223,6 +223,7 @@ ${["a", "b"].map((k) => `@keyframes c-ring-${k}{0%{opacity:.9;transform:scale(.3
 export const css = `${S}{${vars(LIGHT)}}[data-theme="dark"] ${S}{${vars(DARK)}}${S}[data-by="day"]{color-scheme:light;${vars(LIGHT)}}
 @supports (color:light-dark(#000,#fff)){${S}{${vars(Object.fromEntries(Object.entries(LIGHT).map(([k, c]) => [k, c === DARK[k] ? c : `light-dark(${c},${DARK[k]})`])))}}}
 ${S}{display:block;width:100%;height:100%;background:${v("sky")};--b:0deg;--h:0deg;--j:0deg;--x:0px;--y:0px;--t:0deg;--l:0px;--w:0;--go:0}
+${S}.is-still *{transition:none!important}
 ${S} :is(.c-near,.c-mid,.c-far,.c-sun,.c-crow,.c-body,.c-head,.c-jaw,.c-lid,.c-tails,.c-water,.c-wing,.c-up,.c-fl,.c-front,.c-fold,.c-legs,.c-tuck,.c-dusk,.c-spill,.c-trick,.c-flies,.c-glow,.c-eye,.c-smile,.c-breath,.c-liz){transition:transform var(--ms,.5s) cubic-bezier(.3,.7,.3,1),opacity .4s}
 ${Array.from({ length: 9 }, (_, n) => `${S}[data-fly="${n}"]{--go:${r1(1 - n / 8) || 0};--bob:${(n % 2 ? 14 : -8) - Math.max(0, n - 4) * 14}px;--flap:${n % 2 ? -.62 : .82};--flapr:${n % 2 ? 14 : 0}deg}${n === 8 ? `${S}[data-fly="8"]:not([data-pose="fly"]){--bob:0px}` : ""}`).join("")}
 .c-near{transform:translateX(calc(var(--go)*-1250px))}.c-mid{transform:translateX(calc(var(--go)*-900px))}.c-far{transform:translateX(calc(var(--go)*-240px))}
@@ -240,7 +241,7 @@ ${S}[data-open="1"] .c-front{opacity:0}
 .c-peb{transform:translate(var(--ox),var(--oy))}${Array.from({ length: 8 }, (_, i) => `${S}${from("pebbles", i + 1, 8)} .c-p${i + 1}{transform:translate(var(--x),var(--y)) rotate(var(--r))}`).join("")}
 ${Array.from({ length: 8 }, (_, i) => `${S}${pose("pick")}[data-pebbles="${i}"] .c-b${i + 1}{opacity:1}${S}${pose("pick")}[data-pebbles="${i}"] .c-p${i + 1}{opacity:0}`).join("")}
 ${Array.from({ length: 6 }, (_, i) => `${S}[data-day="${i + 1}"]{--d:${r1((i + 1) / 6 * 100) / 100}}`).join("")}
-.c-sun{transform:translate(calc(var(--d,0)*-28px),calc(var(--d,0)*236px))}.c-dusk{opacity:calc(var(--d,0)*var(--d,0)*.95)}.c-glow{opacity:.38}
+.c-sun{transform:translate(calc(var(--d,0)*-28px),calc(var(--d,0)*236px))}.c-dusk{opacity:calc(var(--d,0)*var(--d,0)*.95)}
 .c-up{transform:scale(.2);opacity:0}.c-spill,.c-trick,.c-flies{opacity:0}
 ${Array.from({ length: 6 }, (_, i) => `${S}${from("bloom", i + 1, 6)} .c-up.c-f${i + 1}{transform:none;opacity:1}${S}${from("bloom", i + 1, 6)} .c-fl.c-f${i + 1}{transform:scale(.7);opacity:0}`).join("")}
 ${S}:is(${pose("drink")},[data-drunk="1"]) :is(.c-spill,.c-trick){opacity:1}${S}[data-bloom="6"] .c-flies{opacity:1}
@@ -293,5 +294,24 @@ export const story = {
   ],
   cover: { fly: 8, pose: "drop", open: 1, pebbles: 5, drunk: 0, bloom: 0, day: 3 },
 };
+
+/* ---------- Its sounds ----------
+   Few and low, and each belongs to a beat whose sentence carries the same news. A sound is a list
+   of the two voices of games/sounds.js, so it is made in the browser and nothing is downloaded. */
+story.sounds = {
+  wing: { ms: 170, parts: [["noise", { band: 620, ms: 150, peak: 0.1 }]] },
+  land: { ms: 120, parts: [["noise", { low: 520, ms: 90, peak: 0.16 }], ["tone", { from: 190, to: 140, ms: 80, peak: 0.1 }]] },
+  open: { ms: 380, parts: [["tone", { from: 523, ms: 300, peak: 0.1 }], ["tone", { from: 784, ms: 300, peak: 0.08, at: 70 }]] },
+  plop: { ms: 360, parts: [["tone", { from: 300, to: 620, ms: 90, peak: 0.24, at: 220 }], ["noise", { band: 1500, ms: 60, peak: 0.07, at: 220 }]] },
+  sip: { ms: 300, parts: [["tone", { from: 420, to: 640, ms: 70, peak: 0.12 }], ["tone", { from: 460, to: 700, ms: 70, peak: 0.12, at: 120 }], ["tone", { from: 500, to: 760, ms: 70, peak: 0.1, at: 220 }]] },
+  bloom: { ms: 340, parts: [["tone", { from: 523, ms: 300, peak: 0.12, wave: "triangle" }]] },
+  rest: { ms: 900, long: true, parts: [["tone", { from: 523, ms: 300, peak: 0.12, wave: "triangle" }], ["tone", { from: 659, ms: 300, peak: 0.12, wave: "triangle", at: 160 }], ["tone", { from: 784, ms: 520, peak: 0.12, wave: "triangle", at: 320 }]] },
+};
+/* `step` raises it by so many half steps: each pebble rings a little higher, as a filling pitcher does. */
+for (const beat of story.pages.flatMap((p) => p.beats)) {
+  const { fly, pose: to, pebbles, open, bloom } = beat.set;
+  const [sound, step = 0] = fly ? ["wing"] : pebbles ? ["plop", pebbles] : open ? ["open"] : to === "land" ? ["land"] : to === "drink" ? ["sip"] : bloom === 6 ? ["rest"] : bloom ? ["bloom", [0, 0, 2, 4, 7, 9][bloom]] : [];
+  if (sound) Object.assign(beat, { sound, step });
+}
 
 export const scene = { css, svg, boxes };

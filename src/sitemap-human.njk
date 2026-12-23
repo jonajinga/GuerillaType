@@ -94,6 +94,16 @@ description: "Every page and section on GuerillaType, in one list."
   </details>
 
   <details class="sitemap-section">
+    <summary><h2>Picture stories</h2>{% inlineSvg "chevron-down" %}</summary>
+    <ul>
+      <li><a href="/picture-stories/">All picture stories</a>: stories to type, each with a picture that answers every word.</li>
+      {% for s in pictureStories %}
+      <li><a href="{{ s.href }}">{{ s.title }}</a>: {{ s.about }}</li>
+      {% endfor %}
+    </ul>
+  </details>
+
+  <details class="sitemap-section">
     <summary><h2>Drills</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
       <li><a href="/drills/">All drills</a>: finger-row, key-cluster, and pattern drills.</li>
@@ -366,7 +376,8 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/data/library.json">/data/library.json</a>: library book index.</li>
       <li><a href="/data/lessons.json">/data/lessons.json</a>: lessons curriculum.</li>
       <li><a href="/data/drills.json">/data/drills.json</a>: drill definitions.</li>
-      <li><a href="/data/challenges.json">/data/challenges.json</a>: challenge definitions.</li>
+      {% for s in pictureStories %}<li><a href="/data/picture-stories/{{ s.id }}.json">/data/picture-stories/{{ s.id }}.json</a>: a picture story, its words and its drawing.</li>
+      {% endfor %}<li><a href="/data/challenges.json">/data/challenges.json</a>: challenge definitions.</li>
       <li><a href="/data/idioms.json">/data/idioms.json</a>: idioms catalog.</li>
       <li><a href="/data/parables.json">/data/parables.json</a>: parables catalog.</li>
       <li><a href="/data/poetry.json">/data/poetry.json</a>: poetry catalog.</li>
