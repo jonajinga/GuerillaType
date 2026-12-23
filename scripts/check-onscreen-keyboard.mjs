@@ -1230,7 +1230,7 @@ console.log("H. Fading, blank and hidden, in a browser");
 /* ---- I. a whole keyboard draws its own form (December 2026) ----
    Under the typing text and in Stats, for each of the seven forms, with a
    layout of each kind (one more key and a tall Enter; another script): the
-   form's own keys on a computer, its typing keys alone on a phone, every legend
+   form's own keys, on a computer and on a phone (the owner, December 23, 2026), every legend
    inside its key and 12 px where the key holds that, never under 6 px, and the box of the first paint the box of the drawing.
    check-keyboards holds every layout on every form, from the table itself. */
 {
@@ -1258,10 +1258,10 @@ console.log("H. Fading, blank and hidden, in a browser");
           return a.left < b.left - 0.5 || a.right > b.right + 0.5 || parseFloat(getComputedStyle(t).fontSize) * sc > b.height * 0.9;
         }).map((g) => g.querySelector(".live-kb__lbl").textContent);
         const kept = JSON.parse(localStorage.getItem("tt:first-test") || "{}");
-        return { wide, caps: svg.querySelectorAll(".live-kb__key").length, fkeys: svg.querySelectorAll('[data-code^="F"]').length, cases: svg.querySelectorAll(".live-kb__case").length, stage: svg.querySelectorAll(".live-kb__mat,.live-kb__rest,.live-kb__cable").length, legends, vb: svg.getAttribute("viewBox"), kept: kept.kv, sw: document.documentElement.scrollWidth, ls: window.__ls };
+        return { wide, fn: !!svg.querySelector('.live-kb__fn[data-code=""], .live-kb__fn:not([data-code])'), caps: svg.querySelectorAll(".live-kb__key").length, fkeys: svg.querySelectorAll('[data-code^="F"]').length, cases: svg.querySelectorAll(".live-kb__case").length, stage: svg.querySelectorAll(".live-kb__mat,.live-kb__rest,.live-kb__cable").length, legends, vb: svg.getAttribute("viewBox"), kept: kept.kv, sw: document.documentElement.scrollWidth, ls: window.__ls };
       });
       const want = F.boardCaps(form, layout).caps.length;
-      if (w === 1280 ? r.caps !== want || r.cases !== (form === "split" ? 2 : 1) : r.caps >= want || r.caps < 30) wrong.push(`${at} ${r.caps}/${want} cases ${r.cases}`);
+      if (r.caps !== want + (r.fn ? 1 : 0) || r.cases !== (form === "split" ? 2 : 1)) wrong.push(`${at} ${r.caps}/${want} cases ${r.cases}`);
       if (r.stage || r.sw > w) wrong.push(`${at} stage ${r.stage} width ${r.sw}`);
       for (const [t, px] of r.legends) if (px < (w === 1280 ? 11.95 : 5.95)) small.push(`${at} ${t} ${px.toFixed(1)}`);
       for (const t of r.wide) wide.push(`${at} ${t}`);
@@ -1276,7 +1276,7 @@ console.log("H. Fading, blank and hidden, in a browser");
     }
     await ctx.close();
   }));
-  chk(!wrong.length, "I. each form is drawn with its own keys and cases on a computer, and its typing keys alone on a phone, with nothing round it", wrong.join("; "));
+  chk(!wrong.length, "I. each form is drawn with its own keys and cases, on a computer and on a phone, and nothing round it that the build does not wear", wrong.join("; "));
   chk(!small.length, "I. no legend is under 12 px on any form at 1280 px, nor under 6 px at 390 px", small.slice(0, 8).join("; "));
   chk(!wide.length, "I. and every legend is inside its key", wide.slice(0, 8).join("; "));
   chk(!boxed.length, "I. the box kept for the first paint is the box drawn", boxed.join("; "));

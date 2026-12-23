@@ -42,18 +42,20 @@
    A WHOLE KEYBOARD (December 2026; board-forms.js). A build's board is drawn
    in its own form, with its function row, its arrows or its two halves,
    inside its case. The case is part of the drawing then, so the box round it
-   has no frame (data-cased). `look.stage` adds what a build wears round the
-   keyboard, a mat, a wrist rest and a cable, on the workbench and on a
-   public page; the typing page never asks for it. The words on the keys that
-   are not letters are left out where they would be under 12 px (fitLegends).
+   has no frame (data-cased). `look.stage` adds the case of a plain shape and
+   what a build wears round the keyboard, a mat, a wrist rest and a cable: on
+   the workbench, on a public page, and under the typing text, which draw a
+   build with one function (keyboards/shown.js). `look.typed` says that the
+   drawing is typed on, so the finger colors a person turned on lie over it,
+   and `look.fn` draws an Fn key by the space bar of a board without one.
 
    LIGHTS, ALL OF THEM (release K6; keyboards/lights.js). Ripple, Wave,
    Breathing, Color cycle, Finger zones and Heat are a soft glow under and
    around the caps, and the underglow an edge light behind the board. The
    code that draws them loads only when a build uses one. CALM OR EFFECTS
-   (Settings, Keyboard): in Calm, while a run is going, a light that is not
-   calm rests on Steady, and comes back when the run ends; in Effects every
-   light plays. The workbench is never in a run, so it shows the light as
+   (Settings, Keyboard): in Effects, which is how it starts, every light plays
+   during a run; in Calm a light that is not calm rests on Steady while a run
+   is going, and comes back when it ends. The workbench is never in a run, so it shows the light as
    chosen. The keydown handler hands a key to the light and asks for a
    frame, as it does for the press. */
 
@@ -61,19 +63,19 @@ import { lineOf } from "./free-board.js";
 import { capture, play, finish, forget, seek, changeOf, morphing } from "./morph.js";
 import { reducedMotion, onMotionChange } from "../util/motion.js";
 import { fingerForKey, bucketLabel, NUMPAD_KEYS, keyCellFor, getLayout } from "../engine/layouts.js";
-import { capsOf, stageOf, drawnLook, narrowScreen, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y, SHELL_PAD } from "./keyboard-geometry.js";
+import { capsOf, stageOf, knownLook, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y, SHELL_PAD } from "./keyboard-geometry.js";
 import { createFlashGuard } from "./flash-guard.js";
 import { writeText } from "../util/write-text.js";
 import { LIGHT_CSS, GLOW, TRAVEL, PRESS, CALM_LIGHTS, GLOW_LIGHTS, PRESS_LIGHTS } from "../keyboards/build.js";
 
 const NS = "http://www.w3.org/2000/svg";
+const FN_W = 56;   // the drawn Fn key's width, in the drawing's units
 
 let svg = null;
 let fingerEl = null;
 let currentLayout = "qwerty";
 let currentLook = { ...KB_LOOK_DEFAULTS };
-/* The look as it was asked for: a screen turned or a window made narrow
-   draws it again (drawnLook). */
+/* The look as it was asked for, to tell whether the next one is another. */
 let askedLook = null;
 /* Where a legend sits on its cap, and whether a second, smaller mark
    shows the Shift character (a build's choices; keyboards/build.js). */
@@ -183,7 +185,7 @@ export function setKeyboardStill(on) {
 const MODE_OF_LIGHT = { off: "static", steady: "static", press: "react", trail: "react", ripple: "static", wave: "static", breathing: "static", cycle: "static", afterglow: "static", zones: "static", heat: "static", next: "next" };
 /* The build as last given, whether a run is going, Calm or Effects, the
    site's switch for stillness, and the keys that run warm (Heat). */
-let buildR = null, runOn = false, calm = true, stillOn = false, heatMap = {};
+let buildR = null, runOn = false, calm = false, stillOn = false, heatMap = {};
 let reduceBound = false;
 const isStill = () => stillOn || reducedMotion();
 /* The light that shows now: in Calm, during a run, any light that is not
@@ -354,7 +356,6 @@ export function setKeyboardSkin(skin) {
    from viz/key-fade.js, or null when the labels are not "fading". Only
    the data-fade mark on each cap changes. */
 export function setKeyboardFade(blank) {
-  lastFade = blank;
   fadeOn = Array.isArray(blank);
   if (!svg) return;
   const gone = new Set(fadeOn ? blank : []);
@@ -536,17 +537,16 @@ function paintWear() {
 /* THE MORPH (viz/morph.js). A keyboard that is on the page and is drawn again
    in another layout or form moves there: in Settings, on the workbench, and
    under the typing text between runs. Never during a run, never while a page
-   is still putting its keyboard together, and never because the window changed
-   its width. What moved is kept for the workbench to tell. */
+   is still putting its keyboard together. What moved is kept for the workbench to tell. */
 /* The places of a free board as last drawn (viz/free-board.js). */
 let drawnLine = "";
-let settled = 0, resizing = false, lastChange = null;
+let settled = 0, lastChange = null;
 const SETTLE_MS = 1200;
 export const keyboardChange = () => lastChange;
 export const seekKeyboard = (v) => seek(v);
 function mayMorph(layoutName, look) {
   const host = document.getElementById("tt-live-keyboard");
-  if (resizing || !placedKeys.length || !host || host.hidden || document.hidden || !settled || performance.now() - settled < SETTLE_MS) return false;
+  if (!placedKeys.length || !host || host.hidden || document.hidden || !settled || performance.now() - settled < SETTLE_MS) return false;
   if (isStill() || document.body.hasAttribute("data-running") || layoutName === "numpad" || currentLayout === "numpad") return false;
   return currentLayout !== layoutName || !askedLook !== !look || (!!look && (askedLook.board !== look.board || lineOf(look.board) !== drawnLine || askedLook.shape !== look.shape));
 }
@@ -566,8 +566,9 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
   currentLayout = layoutName;
   askedLook = look || null;
   drawnLine = lineOf((look && look.board) || "");
-  const drawn = drawnLook(look) || {};
-  currentLook = { ...keyboardLook({ keyboardShape: drawn.shape, keyboardLabels: drawn.labels, keyboardKeys: drawn.keys }), board: drawn.board || "", stage: drawn.stage || null, round: !!drawn.round };
+  /* The number pad's own layout has one drawing, with no case. */
+  const drawn = knownLook(look) || {}, pad = layoutName === "numpad";
+  currentLook = { ...keyboardLook({ keyboardShape: drawn.shape, keyboardLabels: drawn.labels, keyboardKeys: drawn.keys }), board: pad ? "" : drawn.board || "", stage: (!pad && drawn.stage) || null, typed: !!drawn.typed, fn: !!drawn.fn };
   legendAt = look && ["top-left", "front"].includes(look.position) ? look.position : "center";
   showShifted = !!(look && look.shifted);
   profile = look && (look.profile === "sculpted" || look.profile === "round") ? look.profile : "low";
@@ -580,8 +581,8 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
     if (currentLook.board) host.dataset.board = currentLook.board; else host.removeAttribute("data-board");
     /* On the workbench and on a public page the keyboard is a picture of the
        build, in its own colors: the finger colors are for typing. */
-    host.toggleAttribute("data-stage", !!currentLook.stage);
-    host.toggleAttribute("data-cased", layoutName !== "numpad" && !!(currentLook.board || currentLook.stage));
+    host.toggleAttribute("data-stage", !!currentLook.stage && !currentLook.typed);
+    host.toggleAttribute("data-cased", !!(currentLook.board || currentLook.stage));
   }
   buildSvg(layoutName);
   if (was) {
@@ -605,24 +606,14 @@ export function showLiveKeyboard(visible) {
   if (visible) { fitLegends(); setTimeout(warmBoldLegends, 0); }
 }
 
-/* The keyboard follows the width it has: its words are fitted again, and a
-   whole keyboard gives way to its typing keys, or comes back, as the screen
-   passes the width it can be read at. What was marked is marked again. */
-let widthWatch = null, wasNarrow = false, lastNext = null, lastFade = null;
+/* The keyboard follows the room it has: its words are fitted again. */
+let widthWatch = null;
 function watchWidth() {
-  wasNarrow = narrowScreen();
   if (widthWatch || typeof ResizeObserver !== "function") return;
   const host = document.getElementById("tt-live-keyboard");
   if (!host) return;
   widthWatch = new ResizeObserver(() => {
-    if (host.hidden) return;
-    if (askedLook && askedLook.board && !askedLook.stage && narrowScreen() !== wasNarrow) {
-      resizing = true;
-      try { mountLiveKeyboard(currentLayout, askedLook); } finally { resizing = false; }
-      setKeyboardFade(lastFade);
-      if (lastNext) highlightChar(lastNext);
-    }
-    fitLegends();
+    if (!host.hidden) fitLegends();
   });
   widthWatch.observe(host);
 }
@@ -659,11 +650,16 @@ function centerLegends(tight) {
 function fitLegends() {
   const host = document.getElementById("tt-live-keyboard");
   if (svg && host) centerLegends(false);
-  if (!svg || !host || !(currentLook.board || currentLook.stage)) { if (host) { host.style.removeProperty("--kb-min"); host.removeAttribute("data-tight"); } return; }
+  if (!svg || !host || !(currentLook.board || currentLook.stage)) { if (host) { for (const n of ["--kb-min", "--kb-round", "--kb-side"]) host.style.removeProperty(n); host.removeAttribute("data-tight"); } return; }
   const w = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
   if (!w.width || !w.height || !vb || !vb.width) return;
   /* the drawing keeps its shape, so the tighter of the two sides sets its size */
   const scale = Math.min(w.width / vb.width, w.height / vb.height);
+  /* Where the drawing stands in its box, for what goes round it: the edge light
+     under the case, and the knob (live-aids.css). */
+  const at = host.getBoundingClientRect(), dx = (w.width - vb.width * scale) / 2, dy = (w.height - vb.height * scale) / 2, side = (v) => `${Math.max(0, Math.round(v * 10) / 10)}px`;
+  host.style.setProperty("--kb-round", `${side(w.top - at.top + dy)} ${side(at.right - w.right + dx)} ${side(at.bottom - w.bottom + dy)} ${side(w.left - at.left + dx)}`);
+  host.style.setProperty("--kb-side", side(at.right - w.right + dx));
   /* The narrowest and the lowest cap that types a character sets the letters. */
   let cw = Infinity, ch = Infinity;
   for (const g of svg.querySelectorAll(".live-kb__key:not(.live-kb__key--mod):not(.live-kb__key--space)")) {
@@ -742,7 +738,6 @@ function capsFor(ch) {
 
 /* highlightChar(ch) — show the next expected key. Pass null to clear. */
 export function highlightChar(ch) {
-  lastNext = ch;
   /* A right key, two seconds after the last mistake: the board goes
      back out of sight. */
   if (veil === "shown" && performance.now() - veilMissAt >= CLEAN_MS) hideBoard();
@@ -842,7 +837,7 @@ function buildSvg(layoutName) {
     return buildNumpad();
   }
   const id = getLayout(layoutName) ? layoutName : "qwerty";
-  const { caps: drawn } = capsOf(id, currentLook);
+  let { caps: drawn } = capsOf(id, currentLook);
   const box = viewBoxFor(id, currentLook), whole = !!currentLook.board;
   svg.setAttribute("viewBox", box);
   placedW = Number(String(box).split(/\s+/)[2]) || 1000;
@@ -851,16 +846,23 @@ function buildSvg(layoutName) {
      hardware keyboard (keyboard-geometry.js, homeBumps). */
   const bumps = new Set(homeBumps(id));
 
+  /* The Fn key of a board without one of its own stands by the space bar, as
+     low as it and turned with it (keyboards/fn-layer.js opens the jobs with it). */
+  if (currentLook.fn && !drawn.some((c) => c.id === "_fn")) {
+    const bar = drawn.find((c) => c.kind === "space"), x = bar ? bar.x - (FN_W + GAP) / PITCH_X : -1;
+    if (x >= 0) drawn = [...drawn, { ...bar, id: "_fn", code: "", base: "", shift: "", x, w: (FN_W + GAP) / PITCH_X, finger: "", kind: "mod", label: "Fn", right: false, low: true }];
+  }
+
   for (const cap of drawn) {
     const x = cap.x * PITCH_X;
-    const space = cap.kind === "space";
+    const space = cap.kind === "space" || cap.low;
     /* The space bar sits a little lower and shorter, as it always has; on a
        whole keyboard it is in line with the keys beside it. */
     const y = cap.y * PITCH_Y + (space && !whole ? 6 : 0);
     const w = cap.w * PITCH_X - GAP;
     const h = space && !whole ? CELL_H - 6 : cap.h * PITCH_Y - GAP;
-    const round = cap.round || currentLook.round;
-    const attrs = { class: `live-kb__key live-kb__key--${cap.kind}`, "data-key": cap.id, "data-finger": currentLook.stage ? "" : cap.finger || "", "data-hand": cap.right ? "right" : "left" };
+    const round = cap.round;
+    const attrs = { class: `live-kb__key live-kb__key--${cap.kind}${cap.id === "_fn" ? " live-kb__fn" : ""}`, "data-key": cap.id, "data-finger": currentLook.stage && !currentLook.typed ? "" : cap.finger || "", "data-hand": cap.right ? "right" : "left" };
     if (cap.code && cap.kind === "char") {
       attrs["data-code"] = cap.code;
       attrs["data-base"] = cap.base;

@@ -976,8 +976,9 @@
           var ksvg = d.getElementById("tt-live-keyboard-svg");
           if (ksvg && typeof saved.kv === "string" && /^[-0-9. ]{7,48}$/.test(saved.kv)) {
             ksvg.setAttribute("viewBox", saved.kv);
-            /* A whole keyboard is drawn inside its case, so the box has no frame. */
-            if (/~board-/.test(saved.kl)) kb.setAttribute("data-cased", "");
+            /* A keyboard is drawn inside its case, so the box has no frame; the knob of a 75 percent one has room beside the line under it. */
+            if (/~case/.test(saved.kl)) kb.setAttribute("data-cased", "");
+            if (/~board-75~/.test(saved.kl)) kb.setAttribute("data-knob", "");
             if (saved.kl === "numpad") ksvg.classList.add("live-kb__svg--numpad");
           }
         }

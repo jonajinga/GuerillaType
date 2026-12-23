@@ -19,7 +19,8 @@
 import { getActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
 import { keyboardLook, viewBoxFor, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
-import { buildLook, keepsPlain } from "../keyboards/build.js";
+import { keepsPlain } from "../keyboards/build.js";
+import { lookFor } from "../keyboards/shown.js";
 import { wornFor } from "../keyboards/parts.js";
 
 const LISTS = [["keyboardShape", "shape"], ["keyboardLabels", "labels"], ["keyboardKeys", "keys"]];
@@ -44,7 +45,7 @@ export function patchKeyboardBox() {
     if (pr.mobileKeyboard === true) rec.tk = 1; else delete rec.tk;
     if (k) {
       /* The board of the active build and its form, or the shape it chose (keyboards/build.js). */
-      const look = buildLook(pr, keyboardLook(pr), undefined, wornFor(p));
+      const look = lookFor(pr, undefined, wornFor(p));
       rec.kv = viewBoxFor(layout, look);
       rec.kl = boxKey(layout, look);
     } else {

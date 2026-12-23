@@ -18,7 +18,7 @@ The on-screen keyboard is a drawing of a keyboard under the text that marks the 
 
 **Keyboard shape** changes the drawing only, not what a key types. Alice splits the keyboard and turns each half inward. The steno shapes draw the keys a stenography program uses: two rows, the number row, and C V N M for the thumbs.
 
-These shapes, and **Keys to draw**, are for the plain keyboard. A whole keyboard on your build, such as a 75 percent or a typewriter, is drawn in its own form with its own keys. On a phone, where a whole one would be too small to read, only its typing keys are drawn.
+These shapes, and **Keys to draw**, are for the plain keyboard. A whole keyboard on your build, such as a 75 percent or a typewriter, is drawn in its own form with its own keys, on a phone too. Once you have built a keyboard, its number row is always drawn.
 
 ### Draw another layout
 
@@ -38,7 +38,7 @@ Mistakes show on the keys without a setting, while the keyboard lights keys. Whe
 
 ### Lights, motion and hiding
 
-- [**Lights while you type**](/settings/keyboard/#pref-keyboardEffects) is **Calm** or **Effects**. Calm keeps the keyboard to its quiet lights during a test: the next key, a glow where you press, a fading trail, finger zones and Heat. Any other light rests on Steady until the test ends, then comes back. Effects lets every light play during a test. The workbench always plays the light you chose. [Keyboard lights](/guide/keyboard-lights/) lists them.
+- [**Lights while you type**](/settings/keyboard/#pref-keyboardEffects) is **Effects** or **Calm**, and it starts on Effects: the light you chose on the workbench plays during a test too. Calm keeps the keyboard to its quiet lights: the next key, a glow where you press, a fading trail, finger zones, and Heat. Any other light rests on Steady until the test ends, then comes back. [Keyboard lights](/guide/keyboard-lights/) lists them.
 - [**Keep the keyboard still**](/settings/keyboard/#pref-keyboardStill) shows a mistake as a steady mark with no shake, and stops the next key from pulsing. A device set to reduce motion gets this without the switch.
 - [**Hide the keyboard while I type**](/settings/keyboard/#pref-keyboardHidden) puts the keyboard out of sight with your first key, brings it back when you make a mistake, and puts it away again after two seconds without one. It starts off, and it keeps its room, so the text never moves.
 
@@ -48,7 +48,7 @@ Nothing on the keyboard flashes more than three times a second, and a light that
 
 [**Use the plain keyboard**](/settings/keyboard/#pref-plainKeyboard) keeps the on-screen keyboard and the key map in Stats plain. Without it, the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %}, if you have one, gives them its form and its keycap and case colors, in the layout you type on. The key map takes the form, the caps and the case only, so its colors still mean what they did. See [Keyboards you own](/guide/keyboards-you-own/).
 
-**Build your keyboard** opens [the workbench](/guide/the-workbench/), one page for how the keyboard looks and feels: its form, its legends, how a key goes down, and its light. Your builds there also decide the keyboard's look under your text.
+**Build your keyboard** opens [the workbench](/guide/the-workbench/), one page for how the keyboard looks and feels: its form, its legends, how a key goes down, and its light. The keyboard under your text is the one you build there, part for part.
 
 {% if held.handGuide %}
 ### Hands under the text

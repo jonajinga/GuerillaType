@@ -218,12 +218,13 @@ const DEFAULT_PREFERENCES = {
      (viz/live-keyboard.js). Off: a learner who turned the keyboard on to
      see the keys would otherwise watch it go. */
   keyboardHidden: false,
-  /* The keyboard's lights while a test runs (release K6): "calm" keeps to
-     the lights that are quiet (Steady, Glow on press, Trail, Next key,
-     Finger zones and Heat) and rests any other on Steady until the run
-     ends; "effects" lets every light play. A choice of the person's, not
+  /* The keyboard's lights while a test runs (release K6): "effects" lets
+     every light play, as on the workbench, and is how it starts (the owner,
+     December 23, 2026; until then it was "calm"); "calm" keeps to the lights
+     that are quiet (Steady, Glow on press, Trail, Next key, Finger zones and
+     Heat) and rests any other on Steady until the run ends. A choice of the person's, not
      part of a build (keyboards/build.js; viz/live-keyboard.js). */
-  keyboardEffects: "calm",     // calm | effects
+  keyboardEffects: "effects",  // calm | effects
   /* Use the plain keyboard (release 306): the keyboard on your desk skins
      the on-screen keyboard and the key map in Stats unless this is on
      (keyboards/skin.js). Off. With no keyboard on the desk nothing changes. */
@@ -374,8 +375,10 @@ export function testConfig(profile) {
    in release 257 (the owner, December 1, 2026: "Show exact speeds to
    two decimal places"), and Fading key labels in release 312: a letter
    keeps its label until Stats shows the key is learned, so a beginner
-   sees every label; a profile that chose Lowercase keeps it. */
-export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true, keyboardLabels: "fading", helpButton: true, askCoach: true });
+   sees every label; a profile that chose Lowercase keeps it. Lights
+   while you type joined it on December 23, 2026: every light plays, and a
+   person who set Calm themselves keeps it. */
+export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true, keyboardLabels: "fading", keyboardEffects: "effects", helpButton: true, askCoach: true });
 export function withNewDefaults(p) {
   if (!p || typeof p !== "object" || !p.preferences || typeof p.preferences !== "object") return p;
   const at = (p.preferencesAt && typeof p.preferencesAt === "object") ? p.preferencesAt : {};

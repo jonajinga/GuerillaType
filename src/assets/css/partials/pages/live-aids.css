@@ -27,6 +27,11 @@
    typing-shell.njk sets it before the first paint, so the keyboard's
    room is right from the start). */
 .live-kb__svg{display:block;width:calc(var(--kb-scale, 1) * 100%);height:auto;margin:0 auto}
+/* The whole board, with its mat, its rest and its cable, under the text: on a
+   low screen the drawing is made smaller, so that the text and all of it are in
+   view together and nothing is cut off (the workbench has a limit of its own). */
+.practice-page > .live-kb .live-kb__svg{max-height:max(34svh, 100svh - 510px)}
+.practice-page > .live-kb[data-knob] .live-kb__svg{max-height:max(34svh, 100svh - 536px)}
 /* The numpad viewBox is nearly square, so the main board's
    width:100% would stretch it to a full-width, ~1200px-tall slab.
    Cap it at the pad's natural size and keep it centred. */
@@ -231,7 +236,7 @@
 .live-kb{position:relative;isolation:isolate}
 .live-kb__lights{pointer-events:none}
 .live-kb__glow{fill:transparent;fill-opacity:0;pointer-events:none}
-.live-kb__under{position:absolute;inset:4px;z-index:-1;border-radius:calc(var(--radius) + 6px);background:var(--accent);filter:blur(16px);opacity:0;pointer-events:none}
+.live-kb__under{position:absolute;inset:var(--kb-round,4px);z-index:-1;border-radius:calc(var(--radius) + 6px);background:var(--accent);filter:blur(16px);opacity:0;pointer-events:none}
 /* WHAT IS ALIVE (release K8; keyboards/alive.js). The daylight's edge light eases
    to the next color over twenty seconds; the carriage steps along the rail in
    70 ms and returns in 420 ms; neither moves when the keyboard is held still. */
@@ -249,10 +254,11 @@
 @media (forced-colors:active){
   .live-kb__lights,.live-kb__under{display:none}
 }
-/* THE SETTINGS KEYS (release K6; keyboards/fn-layer.js), in the workbench
-   only. Fn is a drawn key; with the layer shown the number row's first
-   eight keys swap their legends for the second ones, which say what the
-   key does. The knob is a slider on a 75 percent board. */
+/* THE SETTINGS KEYS (release K6; keyboards/fn-layer.js), on the workbench
+   and under the typing text. Fn is a drawn key; with the layer shown each key
+   with a job swaps its legend for the second one, which says what the key
+   does. The knob is a slider on a 75 percent board: beside the line to type on
+   at the workbench, and beside the line under the keys here. */
 .live-kb__fnlbl{font-family:var(--font-sans);font-size:max(16px, var(--kb-min,0px));font-weight:600;fill:var(--fg-0);dominant-baseline:central;pointer-events:none;opacity:0}
 .live-kb[data-skin] .live-kb__fnlbl{fill:var(--kbs-ink)}
 .live-kb[data-fn="on"] .live-kb__fnlbl{opacity:1}
@@ -265,13 +271,14 @@
   .live-kb__fnlbl,.live-kb[data-fn="on"] .live-kb__fnlbl{opacity:0}
   .live-kb[data-fn="on"] [data-fn-action] .live-kb__lbl,.live-kb[data-fn="on"] [data-fn-action] .live-kb__shifted{opacity:1}
 }
-.live-kb__knob{position:absolute;top:var(--space-2);right:var(--space-3);display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;touch-action:none;cursor:grab}
+.live-kb__knob{position:absolute;bottom:0;right:var(--kb-side,0px);display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;touch-action:none;cursor:grab}
 .live-kb__knob:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
 /* On a keyboard with a case of its own the ring is on the case, in the ink that is read there. */
 .live-kb[data-skin] .live-kb__knob:focus-visible{outline-color:var(--ring,var(--kbs-case-ink))}
 .live-kb__knob-dial{position:relative;width:34px;height:34px;border-radius:999px;background:var(--bg-3);border:1px solid var(--fg-2);transform:rotate(var(--knob-turn, -135deg))}
 .live-kb__knob-mark{position:absolute;top:3px;left:50%;width:3px;height:11px;margin-left:-1.5px;border-radius:2px;background:var(--fg-0)}
-.live-kb[data-knob]{padding-top:calc(var(--space-4) + 40px)}
+@media (min-width:640px){.live-kb[data-knob] .live-kb__finger{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;margin-top:var(--space-2);padding-inline:52px}}
+@media (max-width:639.98px){.live-kb__knob{display:none}}
 /* THE PRESS. A key goes down by the build's travel while it is held and
    comes up in the feel's own time: linear 60 ms down and 120 up, tactile
    70 with a small bump, clicky 45 and 150 (keyboards/build.js, PRESS).
@@ -377,7 +384,7 @@
    so the first paint's room is the room it keeps. */
 @media (orientation:landscape) and (max-height:540px){
   .live-kb{margin-top:var(--space-2);padding:var(--space-1) var(--space-2)}
-  .live-kb__svg{max-height:42svh}
+  .live-kb__svg,.practice-page > .live-kb:is([data-knob],*) .live-kb__svg{max-height:42svh}
   .live-kb__finger{margin-top:.25rem}
 }
 /* Ticker — keystroke pulse strip below the typing surface. */

@@ -45,7 +45,6 @@ import { charStats } from "../engine/metrics.js";
 import { errorKinds } from "../engine/error-kinds.js";
 import { keyFor, LIBRARY_MODES, typeableChar } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
-import { wearNow } from "../keyboards/wear.js";
 import { heldMark } from "../keyboards/jobs-keys.js";
 import { fingerForKey, keyCellFor, layoutTitle } from "../engine/layouts.js";
 import { LANG_SCRIPT, LAYOUT_LANG } from "../engine/layout-langs.js";
@@ -88,15 +87,16 @@ import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, ke
 import { weakestKeys } from "../engine/weak-keys.js";
 import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardTaught, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardEffects, setKeyboardHeat, setKeyboardAlive, setKeyboardWear } from "../viz/live-keyboard.js";
-import { resolveBuild, buildLook, keepsPlain } from "../keyboards/build.js";
+import { showLiveKeyboard, highlightChar, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardTaught, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardAlive } from "../viz/live-keyboard.js";
+import { resolveBuild } from "../keyboards/build.js";
+import { showBuild, lookFor } from "../keyboards/shown.js";
 import { wornFor } from "../keyboards/parts.js";
-import { blankLetters, heatLetters } from "../viz/key-fade.js";
+import { blankLetters } from "../viz/key-fade.js";
 import { slowKeyboardHtml, keyNumbers } from "../viz/results-keyboard.js";
-import { skinNow, skinLater, aliveOf } from "../keyboards/skin.js";
+import { skinLater, aliveOf } from "../keyboards/skin.js";
 import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown, lessonKeyboardWanted } from "../viz/hand-guide.js";
-import { keyboardLook, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
+import { boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
@@ -4427,49 +4427,20 @@ function startEngine(target) {
   /* The typing keyboard takes the drawing's place: it marks the next
      key itself, and two keyboards would only push the text up. */
   if ((prefs.showVirtualKeyboard || lessonKeyboardWanted(prefs.handGuide, { mode: state.mode, lessonId: state.lessonId })) && !typingKb) {
-    /* Its shape, labels and key count (Settings > Keyboard), with the
-       active build's form and legends over them (keyboards/build.js). */
-    const worn = wornFor(freshProfile);
-    const look = buildLook(prefs, keyboardLook(prefs), undefined, worn);
-    mountLiveKeyboard(drawnLayout(prefs, runLayout()), look);
+    /* The build as the workbench draws it (keyboards/shown.js), with the aids
+       of the person's own over it. */
+    const { look } = drawTypedKeyboard(freshProfile || profile, runLayout());
     document.getElementById("tt-live-keyboard")?.toggleAttribute("data-lesson", !prefs.showVirtualKeyboard);
-    /* What it lights and how a key feels (the build, where it chose, and
-       Settings > Keyboard where it did not), and how wide it is. Calm or
-       Effects says which lights play during the run, and Heat reads the
-       keys you miss most, once, as the fading keyboard reads mastery. */
-    setKeyboardEffects(prefs.keyboardEffects === "effects");
-    setKeyboardHeat(resolveBuild(prefs, undefined, worn).light.mode === "heat" ? heatLetters(freshProfile || profile, drawnLayout(prefs, runLayout())) : {});
-    setKeyboardBuild(resolveBuild(prefs, undefined, worn));
-    setKeyboardSize(prefs.keyboardSize);
-    setKeyboardStill(prefs.keyboardStill === true);
-    /* Fading labels: which letters are learned, read once here, from the
-       same numbers the key map in Stats reads (viz/key-fade.js). The
-       hidden board waits for the run's first key. */
-    setKeyboardFade(look.labels === "fading" ? blankLetters(freshProfile || profile, drawnLayout(prefs, runLayout())) : null);
-    setKeyboardTaught(taughtKeys(prefs));
-    setKeyboardWear(wearNow(prefs, worn));
     setKeyboardHidden(prefs.keyboardHidden === true);
-    /* The build's board, as colors (release 306; keyboards/skin.js); its form came with the look:
-       the kept skin at once, or worked out and put on when its code has
-       loaded. Nothing moves either way. "Use the plain keyboard" keeps it off. */
-    const wear = skinNow(freshProfile);
-    setKeyboardSkin(wear);
-    if (!wear) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
-    /* What is alive in the board, if it is a Unique one (release K8; keyboards/alive.js). */
-    setKeyboardAlive(aliveOf(freshProfile));
-    /* A partner keyboard as the board (release K9) lends its voice and lights to what the build leaves unset. Its definition comes from the account service, so the typing page asks once, only when a build names a board it does not know, and draws its form, the lights, the colors and the sound when it arrives. */
+    /* A partner keyboard as the board (release K9) lends its voice and lights to what the build leaves unset. Its definition comes from the account service, so the typing page asks once, only when a build names a board it does not know, and draws it when it arrives. */
     knowDeskPartner(freshProfile).then((known) => {
       if (!known) return;
-      const again = getActive() || freshProfile, pr = (again && again.preferences) || prefs;
-      const w = wornFor(again), lk = buildLook(pr, keyboardLook(pr), undefined, w), at = drawnLayout(pr, runLayout());
+      const again = getActive() || freshProfile, pr = (again && again.preferences) || prefs, w = wornFor(again);
       /* never in the middle of a run: the keys do not move under a person's hands */
-      if (lk.board !== look.board && !typingRun()) { mountLiveKeyboard(at, lk); rememberKeyboardBox(boxKey(at, lk)); }
-      setKeyboardBuild(resolveBuild(pr, undefined, w));
-      skinLater(again).then((sk) => { if (sk) setKeyboardSkin(sk); }).catch(() => {});
-      setKeyboardAlive(aliveOf(again));
+      if (lookFor(pr, undefined, w).board !== look.board && !typingRun()) rememberKeyboardBox(boxKey(drawnLayout(pr, runLayout()), drawTypedKeyboard(again, runLayout()).look));
+      else { setKeyboardBuild(resolveBuild(pr, undefined, w)); skinLater(again).then((sk) => { if (sk) setKeyboardSkin(sk); }).catch(() => {}); setKeyboardAlive(aliveOf(again)); }
       refreshKeyboardVoice();
     }).catch(() => {});
-    showLiveKeyboard(true);
     rememberKeyboardBox(boxKey(drawnLayout(prefs, runLayout()), look));
     highlightChar(firstCh || null);
   } else {
@@ -4504,7 +4475,8 @@ function startEngine(target) {
     const lists = mixLists(state.language);
     typingKbOpts = {
       needed: text + lists.map(listChars).join(""),
-      lights: ["next", "react", "static"].includes(prefs.keyboardMode) ? prefs.keyboardMode : "next",
+      /* The next key is marked where that is the build's light. */
+      lights: resolveBuild(prefs, undefined, wornFor(freshProfile || profile)).light.mode === "next" ? "next" : "static",
       onClose: () => {
         typingKbOpts = null;
         writePreference("mobileKeyboard", false);
@@ -4520,6 +4492,20 @@ function startEngine(target) {
     typingKbOpts = null;
     unmountVirtualKeyboard();
   }
+}
+
+/* The keyboard under the text: the active build, drawn by the workbench's own
+   function, and over it what the person chose in Settings. Fading reads which
+   letters are learned here, once, from the numbers the key map in Stats reads
+   (viz/key-fade.js); a lesson labels only the keys it has taught. */
+function drawTypedKeyboard(who, typed) {
+  const pr = (who && who.preferences) || {}, layout = drawnLayout(pr, typed), shown = showBuild(who, { layout });
+  setKeyboardFade(shown.look.labels === "fading" ? blankLetters(who, layout) : null);
+  setKeyboardTaught(taughtKeys(pr));
+  const host = document.getElementById("tt-live-keyboard"), svg = document.getElementById("tt-live-keyboard-svg"), knobbed = shown.look.board === "75";
+  if (host) host.toggleAttribute("data-knob", knobbed);
+  if (host && layout !== "numpad") import("../keyboards/controls.js").then((m) => m.showControls(host, svg, { knobbed })).catch(() => {});
+  return shown;
 }
 
 /* What the typing keyboard was last mounted with, while it is up, so
@@ -8956,14 +8942,7 @@ function cycleStep() {
     const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
     if (ch) vkbdNext(ch);
   } else if (pr.showVirtualKeyboard || lessonKeyboardWanted(pr.handGuide, { mode: state.mode, lessonId: state.lessonId })) {
-    const wornNow = wornFor(getActive() || profile);
-    mountLiveKeyboard(drawnLayout(pr, next), buildLook(pr, keyboardLook(pr), undefined, wornNow));
-    if (resolveBuild(pr, undefined, wornNow).light.mode === "heat") setKeyboardHeat(heatLetters(getActive() || profile, drawnLayout(pr, next)));
-    setKeyboardBuild(resolveBuild(pr, undefined, wornNow));
-    setKeyboardSize(pr.keyboardSize);
-    setKeyboardFade(keyboardLook(pr).labels === "fading" ? blankLetters(getActive() || profile, drawnLayout(pr, next)) : null);
-    setKeyboardTaught(taughtKeys(pr));
-    showLiveKeyboard(true);
+    drawTypedKeyboard(getActive() || profile, next);
   }
   if (handGuideShown()) {
     mountHandGuide(next);
@@ -9146,7 +9125,7 @@ function writeFirstTest() {
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
        was last drawn for this layout (rememberKeyboardBox). */
     const prev = had ? JSON.parse(had) : null;
-    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), buildLook(pr, keyboardLook(pr), undefined, pr.showVirtualKeyboard ? wornFor(p) : undefined))) { out.kv = prev.kv; out.kl = prev.kl; }
+    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), lookFor(pr, undefined, wornFor(p)))) { out.kv = prev.kv; out.kl = prev.kl; }
   } catch {}
   const json = JSON.stringify(out);
   try {
