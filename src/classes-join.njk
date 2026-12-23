@@ -44,17 +44,25 @@
     </div>
   </div>
 
+  <div class="glist" id="join-others" hidden>
+    <div class="glist__group">
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="join-others-open" aria-haspopup="dialog"><span class="glist__label">Already in a class here? Choose your name</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+      </div>
+    </div>
+  </div>
+
   <div class="glist" id="join-place" hidden>
     <section class="glist__group" aria-labelledby="join-class-name">
       <h2 class="glist__title" id="join-class-name"></h2>
       <div class="glist__rows">
-        <div class="glist__row"><span class="glist__label">Your name in this class</span><span class="glist__value" id="join-me"></span></div>
+        <div class="glist__row"><span class="glist__label"><span id="join-me"></span><span class="glist__sub">Your name in this class</span></span><button type="button" class="btn btn--small" id="join-not-you">Not you?</button></div>
         <a class="glist__row" id="join-work" href="/practice/" hidden>
           <span class="glist__label"><span id="join-work-what"></span><span class="glist__sub" id="join-work-state"></span></span>
           <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
         </a>
       </div>
-      <p class="glist__footnote">Tell your teacher this name is you.</p>
+      <p class="glist__footnote" id="join-whose"></p>
     </section>
     <div class="glist__group">
       <div class="glist__rows">
@@ -69,6 +77,7 @@
     ["No account", "You need only the code. Your place in the class is kept with the profile you have open, and goes with it to your other devices when you are signed in."],
     ["Your name", "The site picks it. Only you and your teacher see it."],
     ["What your teacher sees", "Your lessons passed, your speed and accuracy, your minutes this week and your five weakest keys, from this browser's profile. Nothing you type, and nobody else in the class."],
+    ["A computer you share", "Each pupil has a place of their own. Press Not you? beside the name, here or on the class's card on Practice, to open a new profile or your own. The other pupil's place and numbers stay as they are."],
     ["Work", "When your teacher sets work, it shows at the top of Practice until you have done it."],
     ["Leaving", "You can leave at any time, and your numbers are deleted at once. If you clear this browser's data, ask your teacher to take your old name out."]
   ], "", "classes") }}

@@ -10,13 +10,20 @@
    With a place kept, opening the page sends the summary first, so the
    class and the work shown are the service's own. A class that was
    closed, or a pupil taken out of it, forgets the place and shows the
-   form again, saying so. */
+   form again, saying so.
+
+   On a computer pupils share, the page says whose place it shows, and
+   Not you? beside the name opens a profile for the next pupil
+   (social/not-you.js); on the form, a pupil already in a class here
+   chooses their name. */
 
 import { $ } from "../util/dom.js";
 import { wireOpens } from "../util/opens.js";
-import { getActive } from "../profiles.js";
+import { getActive, getActiveId } from "../profiles.js";
 import { keepPlace, keptPlace, sendSummary } from "../social/class-place.js";
 import { wentNow } from "../social/send-soon.js";
+import { NEW_KEY, notYou, othersInClass } from "../social/not-you.js";
+import { followProfile } from "../social/places.js";
 import { WORDS, miswritten, normalizeCode, workDone, workHref, workText } from "../social/classes.js";
 
 let api = null;
@@ -32,6 +39,7 @@ export function mountClassJoin() {
   const go = $("#join-go");
   const placeBox = $("#join-place");
   const status = $("#join-status");
+  const others = $("#join-others");
   if (!form || !placeBox) return;
   const say = (msg) => { status.textContent = msg || ""; status.hidden = !msg; };
   let code = null;
@@ -39,10 +47,14 @@ export function mountClassJoin() {
   function paint(place) {
     const inClass = !!(place && !place.gone && place.pupil);
     formBox.hidden = inClass;
+    others.hidden = inClass || !othersInClass().length;
     placeBox.hidden = !inClass;
     if (!inClass) return;
     $("#join-class-name").textContent = place.name || "Your class";
     $("#join-me").textContent = place.me || "";
+    $("#join-whose").textContent = place.me
+      ? `This is ${place.me}'s place. If that is you, tell your teacher this name is yours. If not, press Not you? and join with a place of your own.`
+      : "";
     const row = $("#join-work");
     const w = place.work;
     row.hidden = !w;
@@ -93,10 +105,11 @@ export function mountClassJoin() {
   go.addEventListener("click", async () => {
     if (!code) return;
     go.disabled = true;
+    const id = getActiveId();
     const m = await loadApi();
     try {
       const r = await m.joinClass(code);
-      keepPlace({ pupil: r.pupil, key: r.key, name: r.name, me: r.me, work: r.work || null });
+      keepPlace({ pupil: r.pupil, key: r.key, name: r.name, me: r.me, work: r.work || null }, id);
       input.value = "";
       found.hidden = true;
       code = null;
@@ -123,19 +136,27 @@ export function mountClassJoin() {
       typed: "leave",
     });
     if (!ok) return;
+    const id = getActiveId();
     const m = await loadApi();
     try {
       await m.leaveClass(place);
-      keepPlace(null);
+      keepPlace(null, id);
       paint(null);
       say("You left the class. Your numbers are deleted.");
     } catch (e) {
-      if (m.gone(e)) { keepPlace(null); paint(null); say(WORDS.gone); return; }
+      if (m.gone(e)) { keepPlace(null, id); paint(null); say(WORDS.gone); return; }
       say(m.classErrorText(e));
     }
   });
 
+  $("#join-not-you").addEventListener("click", () => notYou({ say }));
+  $("#join-others-open").addEventListener("click", () => notYou({ say, someoneNew: false }));
+
+  followProfile();
+  let isNew = false;
+  try { isNew = sessionStorage.getItem(NEW_KEY) === "1"; sessionStorage.removeItem(NEW_KEY); } catch {}
   refresh();
+  if (isNew && !keptPlace()) say("This is a new profile, for you. Type the code from your teacher.");
 
   /* The teacher's link carries the code: the box is filled and the class
      found, and the code leaves the address. */

@@ -296,6 +296,21 @@ if (!built) {
   }
 }
 
+/* The other buttons that delete for others, or cannot be taken back. */
+console.log("\n## What deletes asks first");
+for (const [file, call, typed] of [
+  ["groups-page", "act((m) => m.leaveGroup(", true], ["groups-page", "act((m) => m.removeMember(", true], ["boss-page", "m.stopBoss(", true], ["group-reading-page", "m.stopReading(", true],
+  ["group-league-page", "m.setLeague(", true], ["bracket-page", "m.leaveBracket(", false], ["relay-page", "m.leaveRelay(", false],
+  ["classes-page", "m.closeClass(", true], ["classes-page", "m.removePupil(", true], ["class-join-page", "m.leaveClass(", true],
+  ["families-page", "m.closeFamily(", true], ["families-page", "m.removeMember(", true], ["family-join-page", "m.leaveKeyed(", true],
+]) {
+  const src = read(`src/assets/js/pages/${file}.js`);
+  const at = [];
+  for (let i = src.indexOf(call); i >= 0; i = src.indexOf(call, i + 1)) at.push(src.slice(Math.max(0, i - 1100), i));
+  const bare = at.filter((b) => { const c = b.lastIndexOf("confirmModal({"); return c < 0 || (typed && !/typed: "/.test(b.slice(c))); });
+  chk(at.length > 0 && !bare.length, `${file}: ${call.replace(/^act\(\(m\) => /, "")}...) comes after the site's own question${typed ? ", with a typed word" : ""}`, `${at.length} found, ${bare.length} without`);
+}
+
 /* ================================================================ browser */
 if (B && built && API) {
   console.log("\n## E. In a browser, against a stand-in service");
@@ -419,6 +434,56 @@ if (B && built && API) {
     chk(/left out of your camps' totals/.test(await p.textContent("#groups-status")), "and says what it does", await p.textContent("#groups-status"));
     const dims = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
     chk(dims.sw <= dims.cw, "no sideways scroll at 390 px", JSON.stringify(dims));
+    await ctx.close();
+  }
+  /* What deletes for others, or for good, asks first. */
+  {
+    const answer = (m, path) => (path === "/groups" ? { body: CAMPS() } : m === "DELETE" ? { body: { ok: true } } : path === "/groups/time" ? { body: { ok: true, kept: true } } : null);
+    const { ctx, p, asked } = await open(answer);
+    const dels = () => asked.filter((a) => a.startsWith("DELETE"));
+    for (const [name, word, id, says] of [
+      ["Close the camp", "close", "g-1", [/^Close Calm Elk\?/, /closes for all 3 people in it, you included/, /deleted for good/, /Everyone keeps their own runs/]],
+      ["Leave", "leave", "g-2", [/^Leave Amber Fox\?/, /deleted for good/, /You keep your own runs/, /a new invitation/]],
+    ]) {
+      const before = dels().length;
+      const press = () => p.locator("#groups-list button.glist__row", { hasText: new RegExp(`^${name}$`) }).click();
+      await press();
+      await p.waitForSelector("#confirm-modal[open]", { timeout: 5000 }).catch(() => {});
+      const text = await p.evaluate(() => { const d = document.querySelector("#confirm-modal[open]"); return d ? `${d.querySelector("[data-title]").textContent} ${d.querySelector("[data-message]").textContent}` : ""; });
+      chk(says.every((r) => r.test(text)), `${name} asks first, saying what goes for good and for whom`, text);
+      if (text) await p.click("#confirm-modal [data-cancel]");
+      await p.waitForTimeout(200);
+      chk(!!text && dels().length === before, `${name}: Cancel deletes nothing`, dels().join(" | "));
+      await press();
+      await p.fill("#confirm-modal [data-typed-input]", word);
+      await p.click("#confirm-modal [data-ok]");
+      await p.waitForTimeout(500);
+      chk(dels().slice(before).join() === `DELETE /groups/${id}`, `${name}: after the typed word, it goes`, dels().join(" | "));
+    }
+    await ctx.close();
+  }
+  /* The maker removes someone, asked first; an invitation is just taken back. */
+  {
+    const camps = CAMPS();
+    camps.groups[0].invited = ["SwiftOtter"];
+    const answer = (m, path) => (path === "/groups" ? { body: camps } : m === "DELETE" ? { body: { ok: true } } : path === "/groups/time" ? { body: { ok: true, kept: true } } : null);
+    const { ctx, p, asked } = await open(answer);
+    const dels = () => asked.filter((a) => a.startsWith("DELETE"));
+    chk((await p.locator('[data-group-action="remove"]').count()) === 1, "Remove someone is in the camp you made, and in no other");
+    const pick = async (name) => { await p.click('[data-group-action="remove"]'); await p.locator("#groups-pick[open] button.glist__row", { hasText: name }).click(); };
+    await p.click('[data-group-action="remove"]');
+    const names = await p.locator("#groups-pick[open] button.glist__row").allInnerTexts();
+    chk(names.length === 3 && !names.some((n) => /QuietOtter/.test(n)) && /SwiftOtter, invited/.test(names[2]), "it lists the others, then who is invited", names.join(" | "));
+    await p.click("#groups-pick [data-closes]");
+    await pick("KeenLynx");
+    await p.waitForSelector("#confirm-modal[open]", { timeout: 5000 });
+    chk(!dels().length && /^Remove KeenLynx from Calm Elk\?$/.test((await p.textContent("#confirm-modal [data-title]")).trim()), "a member is asked about first");
+    await p.fill("#confirm-modal [data-typed-input]", "remove");
+    await p.click("#confirm-modal [data-ok]");
+    await p.waitForTimeout(500);
+    await pick("SwiftOtter");
+    await p.waitForTimeout(500);
+    chk(dels().join() === "DELETE /groups/g-1/members/KeenLynx,DELETE /groups/g-1/members/SwiftOtter", "then each goes by the service's own route", dels().join(" | "));
     await ctx.close();
   }
   {
