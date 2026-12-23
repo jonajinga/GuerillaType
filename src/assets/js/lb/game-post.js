@@ -135,7 +135,10 @@ export async function postRound(box, start, round) {
     if (o.top && !box.dataset.top) {
       box.dataset.top = "1";
       Promise.all([import("../fx/best-fireworks.js"), import("../profiles.js")])
-        .then(([fx, profiles]) => fx.celebrateBest({ prefs: ((profiles.getActive() || {}).preferences) || null }))
+        .then(([fx, profiles]) => {
+          const prefs = ((profiles.getActive() || {}).preferences) || null;
+          return fx.celebrateBest({ prefs, deed: { place: 1 }, quiet: !!prefs && prefs.gameSounds === false });
+        })
         .catch(() => {});
     }
   };

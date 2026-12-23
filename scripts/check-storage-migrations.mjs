@@ -729,22 +729,27 @@ console.log("\n## K. The results card's layout");
   chk(pr.preferences.resultsCard === "minimal" && !!pr.preferencesAt.resultsCard && !("cardParts" in pr.preferences), "choosing a preset saves its name, stamped, and nothing else");
   L.writeCardChart("raw", false);
   pr = profiles.getActive();
-  const lay = L.cardLayout(pr.preferences);
-  chk(pr.preferences.resultsCard === "custom" && lay.chart.raw === false && same(L.headMeasures(lay), ["speed", "accuracy"]),
-    "a change after a preset makes it Custom, starting from the preset", JSON.stringify(pr.preferences));
-  const speedAt = pr.preferencesAt["cardChart.speed"];
-  await new Promise((r) => setTimeout(r, 5));
-  L.writeCardChart("errors", false);
-  L.writeCardChart("errors", true);
+  chk(pr.preferences.resultsCard === "minimal" && L.cardLayout(pr.preferences).chart.raw === false && same(pr.preferences.charts, { run: { off: ["raw"] } }) && !!pr.preferencesAt["charts.run.off"] && !("cardChart" in pr.preferences),
+    "a line turned off is the chart's own choice, stamped, and leaves the layout as it is", JSON.stringify(pr.preferences));
+  L.writeCardChart("height", "tall");
   pr = profiles.getActive();
-  chk(!!speedAt && pr.preferencesAt["cardChart.speed"] === speedAt && pr.preferencesAt["cardChart.errors"] > speedAt, "the chart's switches are stamped one by one, so sync settles each", JSON.stringify(pr.preferencesAt));
+  const lay = L.cardLayout(pr.preferences);
+  chk(pr.preferences.resultsCard === "custom" && lay.chart.height === "tall" && lay.chart.raw === false && same(L.headMeasures(lay), ["speed", "accuracy"]),
+    "a change after a preset makes it Custom, starting from the preset", JSON.stringify(pr.preferences));
+  const heightAt = pr.preferencesAt["cardChart.height"];
+  await new Promise((r) => setTimeout(r, 5));
+  L.writeCardChart("smooth", "strong");
+  pr = profiles.getActive();
+  chk(!!heightAt && pr.preferencesAt["cardChart.height"] === heightAt && pr.preferencesAt["cardChart.smooth"] > heightAt, "the chart's smoothing and height are stamped one by one, so sync settles each", JSON.stringify(pr.preferencesAt));
   L.writeCardPreset("everything");
+  chk(L.cardLayout(profiles.getActive().preferences).chart.raw === false, "a line that is off is off in every layout");
   L.writeCardPreset("custom");
-  chk(L.cardLayout(profiles.getActive().preferences).chart.raw === false, "choosing another layout keeps the custom one, and Custom brings it back");
+  chk(L.cardLayout(profiles.getActive().preferences).chart.height === "tall", "choosing another layout keeps the custom one, and Custom brings it back");
   const file = profiles.settingsFile();
-  chk(file.preferences.resultsCard === "custom" && Array.isArray(file.preferences.cardParts) && file.preferences.cardChart && file.preferences.cardChart.raw === false && same(file.preferences.cardHead, ["speed", "accuracy", "", ""]),
+  chk(file.preferences.resultsCard === "custom" && Array.isArray(file.preferences.cardParts) && file.preferences.cardChart && file.preferences.cardChart.height === "tall" && same(file.preferences.charts, { run: { off: ["raw"] } }) && same(file.preferences.cardHead, ["speed", "accuracy", "", ""]),
     "the settings file carries the layout", JSON.stringify({ r: file.preferences.resultsCard, h: file.preferences.cardHead }));
   profiles.resetSettings();
+  chk(!profiles.getActive().preferences.charts, "Reset settings puts every line of the chart back");
   chk(L.cardLayout(profiles.getActive().preferences).preset === "standard", "Reset settings brings back Standard", JSON.stringify(profiles.getActive().preferences.resultsCard));
 }
 

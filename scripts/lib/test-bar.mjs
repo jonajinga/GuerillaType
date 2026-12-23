@@ -18,7 +18,10 @@
                        card is armed; { tap: true } taps it.
    openDetails(page)   Opens the card's Details section by pressing its
                        heading, unless it is open
-                       already. */
+                       already.
+   openChart(page)     Opens Details and its Chart section, and waits for the
+                       chart, which is drawn when its section opens and not
+                       before (stats/run-detail.js). */
 
 export async function openOptions(page) {
   const state = await page.evaluate(() => {
@@ -59,4 +62,8 @@ export async function openDetails(page) {
      720 px starts them closed, so the helper opens each, as a person
      reading the card would. */
   await page.evaluate(() => { for (const s of document.querySelectorAll("#tt-results-details .results__section")) if (!s.open) s.open = true; });
+}
+export async function openChart(page) {
+  await page.evaluate(() => { for (const id of ["tt-results-details", "results-sec-chart"]) { const d = document.getElementById(id); if (d) d.open = true; } });
+  await page.waitForSelector("#results-speed .run-detail__chart svg path", { state: "attached", timeout: 15000 }).catch(() => {});
 }

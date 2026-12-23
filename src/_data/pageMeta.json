@@ -439,7 +439,15 @@
  },
  "/poetry/": {
   "title": "Poetry",
-  "description": "Read or type public-domain poems by Frost, Dickinson, Whitman, Shakespeare, Blake, and others, and filter them by poet or length."
+  "description": "Read or type public-domain poems by Frost, Dickinson, Whitman, Shakespeare, Blake, and others, and filter them by poet, subject, form, or length."
+ },
+ "/poetry/poets/": {
+  "title": "Poets A to Z",
+  "description": "Every poet whose poems you can read or type on GuerillaType, each with a list of the poems."
+ },
+ "/poetry/shelves/": {
+  "title": "Poems by subject and form",
+  "description": "Find a poem to read or type by its subject, from spring to the sea, or by its form, from sonnets and ballads to limericks."
  },
  "/poetry/p-shakespeare-sonnet-18/": {
   "title": "“Sonnet 18” by Shakespeare",
@@ -486,11 +494,15 @@
  },
  "/practice/game/": {
   "title": "Catch the Word typing game",
-  "description": "Type the falling words before they land, in Classic, Sprint, or Defuse, or guard six towers from them in Guard."
+  "description": "Type the falling words before they reach the bottom of the screen, in Classic, Sprint, or Defuse mode."
  },
  "/practice/race/": {
   "title": "Typing Race against a ghost",
   "description": "Race a ghost that types at a speed you choose, and finish the text before it does."
+ },
+ "/practice/guard/": {
+  "title": "Skyline Guard typing game",
+  "description": "Type the falling words to fire missiles and shoot them down before they reach your six cities, in Classic or Sprint mode."
  },
  "/practice/star-shooter/": {
   "title": "Star Shooter typing game",

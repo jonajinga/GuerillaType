@@ -1,0 +1,16 @@
+/* 3. A full row of keys, on plates, as on the phone. */
+@media (min-width:768px){
+.section-nav__list,.site-header__tools{height:44px;box-sizing:border-box;gap:4px;padding:0 5px;border-radius:14px;background:var(--key-plate)}
+.site-header__tools{margin-right:0}
+.site-header :is(.section-nav__button,.header-search,.header-pic){--ky:-2px;--ke:4px;--kc:var(--key-cap);color:var(--key-word);padding-inline:0}
+.site-header .section-nav__button{--kr:10px}
+.site-header .header-search{margin-right:0}
+.site-header .header-pic.header-pic{min-width:36px;margin-right:0}.site-header .header-pic::before{inset:5px 0}.header-pic .notice-dot{top:4px;right:0}
+.site-header :is(.section-nav__button,.header-pic)[aria-expanded="true"]:not([data-hover] *){--ky:1px;--ke:1px}
+.site-header .section-nav__button[aria-current="true"]{--ky:1px;--ke:1px;--kc:var(--fg-0);--ks:var(--key-on-side);color:var(--bg-0)}
+/* Your picture is ink itself, so its key is marked by an ink line, not filled. */
+.site-header .header-pic[aria-current]{--ky:1px;--ke:1px;--ko:2px;--sep:var(--fg-0)}
+.site-header :is(.section-nav__button,.header-search,.header-pic):is(:active,[data-down]){--ky:2px;--ke:0px}
+}
+@media (min-width:1024px){.site-header .header-search{padding:0 6px 0 12px}}
+@media (min-width:768px) and (hover:hover){.site-header :is(.section-nav__button,.header-search,.header-pic):hover:not([aria-current]){--kc:color-mix(in srgb,var(--fg-0) 7%,var(--key-cap))}}

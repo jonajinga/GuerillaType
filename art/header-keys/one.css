@@ -1,0 +1,11 @@
+/* 1. Keys when touched. At rest the header is as it is now. A button comes
+   up as a key under the pointer or the focus, and a press puts it back. */
+@media (min-width:768px){
+.site-header :is(.section-nav__button,.header-search,.header-pic){--ky:0px;--ke:0px;--kc:transparent;--kr:12px}
+.site-header :is(.section-nav__button,.header-search,.header-pic):not(:hover,:focus-visible,:active,[data-down],[data-near],[aria-current],[aria-expanded="true"],[data-hover] *){--ko:0px}
+.site-header :is(.section-nav__button,.header-search,.header-pic):is(:focus-visible,[data-near]),.section-nav__item[data-hover] .section-nav__button{--ky:-2px;--ke:3px;--kc:var(--key-cap);color:var(--key-word)}
+.site-header :is([aria-current="true"],[aria-expanded="true"]):is(.section-nav__button,.header-pic):not([data-hover] *){--ky:0px;--ke:1px;--kc:var(--key-cap);color:var(--key-word)}
+.site-header :is(.section-nav__button,.header-search,.header-pic):is(:active,[data-down]){--ky:1px;--ke:0px;--kc:var(--key-cap);--ks:var(--key-on-side);color:var(--key-word)}
+}
+@media (min-width:768px) and (hover:hover){.site-header :is(.section-nav__button,.header-search,.header-pic):hover:not(:active,[data-down],[aria-current],[aria-expanded="true"]){--ky:-2px;--ke:3px;--kc:var(--key-cap);color:var(--key-word)}}
+@media (min-width:1024px){.site-header .header-search:not(:hover,:focus-visible,:active,[data-down],[data-near]){--kc:var(--tint);--kr:var(--radius-pill)}.site-header .header-search::before{inset:0}}

@@ -13,7 +13,7 @@ Each game leans on something a test can let you avoid.
 
 ### Games and your missed words
 
-Catch the Word, Boss Battle, Star Shooter, and Keep the Fire bring back the words you have missed in tests, about one word in three once you have 8 or more. So the games work on what needs work, and a word you keep missing keeps coming back.
+Catch the Word, Boss Battle, Star Shooter, Skyline Guard, and Keep the Fire bring back the words you have missed in tests, about one word in three once you have 8 or more. So the games work on what needs work, and a word you keep missing keeps coming back.
 
 ### Games on any device
 

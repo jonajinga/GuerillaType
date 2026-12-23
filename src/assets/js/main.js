@@ -527,6 +527,7 @@ const map = {
   "practice-storm": () => import("./pages/storm-boot.js" + _v),
   "practice-star-shooter": () => import("./pages/star-shooter-boot.js" + _v),
   "practice-typing-golf": () => import("./pages/typing-golf-boot.js" + _v),
+  "practice-guard": () => import("./pages/guard-boot.js" + _v),
   "practice-ciphers": () => import("./pages/ciphers-boot.js" + _v),
   "practice-keep-the-fire": () => import("./pages/keep-the-fire-boot.js" + _v),
   "practice-fireworks": () => import("./pages/fireworks-boot.js" + _v),
@@ -578,7 +579,7 @@ const map = {
   contact: () => import("./pages/contact-boot.js" + _v),
   idioms: () => import("./pages/corpus-boot.js" + _v),
   parables: () => import("./pages/corpus-boot.js" + _v),
-  poetry: () => import("./pages/corpus-boot.js" + _v),
+  poetry: () => import("./pages/poems-boot.js" + _v),
   /* The proverbs and the riddles, on the same list (release 215). */
   proverbs: () => import("./pages/corpus-boot.js" + _v),
   riddles: () => import("./pages/corpus-boot.js" + _v),

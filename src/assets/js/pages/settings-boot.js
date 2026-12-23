@@ -416,7 +416,7 @@ export async function mountSettings({ signal } = {}) {
     /* The words blurred until the text has the keyboard (release 221), on. */
     "focusBlur",
     /* Fireworks on a new personal best, on. */
-    "bestFireworks",
+    "bestFireworks", "bestSound",
     /* Save results (the owner, December 13, 2026), on. */
     "saveResults",
     /* Move to the results (plans/race-and-replay-polish.md, S1), on. */
@@ -554,7 +554,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "saveResults", "resultsJump", "recentSearches", "crowdGhosts", "helpButton", "askCoach", "focusBlur", "soundRelease", "gameSounds", "motion"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "bestSound", "saveResults", "resultsJump", "recentSearches", "crowdGhosts", "helpButton", "askCoach", "focusBlur", "soundRelease", "gameSounds", "motion"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;
@@ -708,6 +708,11 @@ export async function mountSettings({ signal } = {}) {
   let pageForCard = null;
   const cardSettings = mountCardSettings({ signal, changed: () => { if (pageForCard) pageForCard.refresh(); } });
   bindPreference(document.getElementById("pref-soundVolume"), "soundVolume", (v) => parseInt(v, 10) / 100);
+  /* One show of the fireworks on a new best, behind its own rows. */
+  const preview = document.getElementById("best-preview");
+  if (preview) preview.addEventListener("click", () => {
+    import("../fx/best-fireworks.js").then((m) => m.previewFireworks(((getActive() || {}).preferences) || {}, preview.closest(".settings-group"))).catch(() => {});
+  });
   bindPreference(document.getElementById("pref-gameSoundVolume"), "gameSoundVolume", (v) => parseInt(v, 10) / 100);
   Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => {
     const n = SPEED_FLOORS.has(k) ? inputWpm(parseFloat(v), speedUnit()) : parseInt(v, 10);

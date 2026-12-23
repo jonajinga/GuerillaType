@@ -63,7 +63,7 @@
 /assets/vendor/licenses/*
   Cache-Control: public, max-age=86400
 
-# D3, Tippy, fflate, PDF.js, anime.js and fireworks-js (scripts/vendor-libs.mjs). Each folder is
+# D3, Tippy, fflate, PDF.js and anime.js (scripts/vendor-libs.mjs). Each folder is
 # named for its version and a new version gets a new folder, so a file
 # at one of these addresses never changes: a year, immutable. One rule
 # per folder rather than /assets/vendor/*, because Cloudflare joins the
@@ -78,8 +78,6 @@
 /assets/vendor/pdfjs-4.5.136/*
   Cache-Control: public, max-age=31536000, immutable
 /assets/vendor/animejs-4.5.0/*
-  Cache-Control: public, max-age=31536000, immutable
-/assets/vendor/fireworks-2.10.8/*
   Cache-Control: public, max-age=31536000, immutable
 # The text reader for a scanned PDF (release 513): fetched only when a
 # person asks for it, and kept by the page in a cache of its own.
