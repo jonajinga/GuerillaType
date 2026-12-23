@@ -1,7 +1,7 @@
 ---
-release: tba-story-salad
+release: 796
 date: 2026-12-23
-order: 9823
+order: 828
 title: "A story for the home row"
 labels: [lessons, look-and-sound]
 ---
