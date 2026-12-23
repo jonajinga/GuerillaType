@@ -9,6 +9,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - wireKeys in nav.js now serves the whole page for these, beside the bar and the header. A key that is a link stays down until its page is there.
 - New gate: `start-key`. It reads the source for a filled button that starts typing and is not marked.
 
+## Release 811: the fireworks on a new best, made again (2026-12-23)
+
+- The owner: "the fireworks when setting a best are underwhelming and lack sound make it world class and worthy of celebration".
+- fx/best-show.js plans a show by what was done (first, best, leap, top, round, place) and says why each gets what it gets. A second show in one sitting that is no larger is a step smaller. fx/shell-sky.js draws it behind the card's words, each moment worked out from its age, as light on a dark ground and colored smoke on a light one. fx/shell-sound.js sounds the same plan, set down on the sound card's clock at the start. fx/best-stage.js puts it on the page.
+- The new preference bestSound, on, obeys Mute all sounds. Settings has it, and a row that plays one show. "New personal best" on the card is a button that plays the show again.
+- With less motion one still shell stands behind the number, silent. A key typed, the next run, and leaving the page end the show at once, picture and sound. A run with its results in the console has none.
+- When frames run long the show drops its glow, its sharpness, its spare shells and then half its sparks.
+- The recorder tells the card the fastest speed before this run and how many kinds of test have a best (meta.prevTop, meta.kinds).
+- fireworks-js has left the site: Star Shooter now has the same show as every game.
+- Nothing of it loads before a best is made. If its modules come a moment late, the show takes itself up at the place the counting number has reached.
+- shell-sky.js and shell-sound.js are the one engine of shells, for the Fireworks game too: each takes a plan whole, or one event at a time.
+- Gate: best-fireworks is rewritten to hold all of this.
+- Two older checks failed on the live version too. `site-hygiene` knew a script's version only from the page; a script that takes it from its own address (`import.meta.url`) passes it on as well. `profile-null` had not been told of `child-room.js`, which reads a child's list of profiles; it now skips an entry that is empty or not a profile, as every other reader does.
+
 ## Release 810: a subject learned by typing it (2026-12-23)
 
 - C1 of plans/stories-and-courses.md: Subjects (/courses/), with Biology's first unit, The cell. Its nine sentences are a picture story (art/stories/cell.mjs); art/subjects/biology-cell.mjs holds its terms, its check, and its sources.
@@ -59,17 +73,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - An icon of its own, a missile rising between two towers (art/icons/places.mjs). The other icons are unchanged.
 - check-skyline-guard replaces check-guard and holds what came back.
 
-## Release 803: 24,257 more poems (2026-12-23)
+## Release 803: 24,254 more poems (2026-12-23)
 
 - `scripts/import-verse.mjs` cuts poems out of 254 books of verse from Standard Ebooks (GitHub only), Project Gutenberg, and two books proofread at Wikisource, into `src/data/poems/`, one file for a book. `scripts/verse/` holds the sources, the poets, and the rules. `scripts/check-verse-source.mjs` compares every poem with its book by a reading that shares nothing with the importer, and holds back what does not agree, or stops before the book does (`src/data/poems-held.json`).
-- Read beside their books by second readers (coding agents, not people), in four draws of one poem from each book. The first three found 5 of 272, 4 of 269, and 4 of 251 with a serious fault, and each fault became a rule for every poem. The fourth, after the last rules, found 1 of 126, and 6 with a small one. That is inside the bar of `plans/poems.md` (1 in 100 and 5 in 100), though a sample of 126 cannot show it closely, and the 40 poems a book that the bar asks for were not read.
-- The comparison first held back 463 poems. Two readers (agents again) went through every one beside its book. 330 were whole: what the book had more was a note, a glossary, or a caption. They showed two real faults, a refrain within a quotation that was not read in Yeats, and lines in an editor's brackets that were dropped in the old ballads, Kipling, and Emerson. Both are mended, and 361 poems came back, among them "The Lady of Shalott", "Lycidas", and "The Stolen Child". `poems-read.json` names those judged whole with a sum of their words, so a poem that changes is held again. 102 are still held.
+- Read beside their books by second readers, who were coding agents, not people. Four early draws took one poem from each book, and each fault they found became a rule for every poem. The bar in `plans/poems.md` asked for 40 poems read from every book. The coordinating session, deciding in the owner's place, set this instead: 300 poems drawn at random, none read before, with at most 3 serious faults. The first 300 had 8, so the rule behind each was mended for every poem and 300 others were drawn. Those had 1, and 8 small ones. The true rate could still be more than 1 in 100. Seeds, poems, and faults are in `notes/poem-readings.md`.
+- What the first 300 led to: more than thirty pieces of Burns went back into their poems, which footnotes had cut apart; about 80 poems that ran on from the one before them stand by themselves (`scripts/verse/joined.mjs`), "Fuzzy-Wuzzy" and Hardy's "Afterwards" among them; notes and captions set as verse are out; and 31 poems of Longfellow's whose lines run together in their book are left out.
+- The comparison first held back 463 poems. Two readers (agents again) went through every one beside its book. 330 were whole: what the book had more was a note, a glossary, or a caption. They showed two real faults, a refrain within a quotation that was not read in Yeats, and lines in an editor's brackets that were dropped in the old ballads, Kipling, and Emerson. Both are mended, and 361 poems came back, among them "The Lady of Shalott", "Lycidas", and "The Stolen Child". `poems-read.json` names those judged whole with a sum of their words, so a poem that changes is held again. 101 are still held.
 - They are published as about 360 shared files under `/data/poems/` on the data host (`lib/poems-shared.js`): 256 of the poems, spread by a sum of their ids, and the rest rows for the search, the shelves, and the poets. The site sends three pages more.
 - An id is `<poet>--<title>`, which every rule for an id on the site already takes, and the address is `/poem/<poet>/<title>/`, answered by `functions/poem/[[path]].js` with the poem in the page. The first 267 keep their ids and pages, and a shared copy of one of them is not published.
 - `util/list-controls.js` can take its rows from data files (`load`), so the poetry page searches 24,000 poems and never holds them.
 - A poem over 2,000 characters is typed in parts (`partsOf`, `partOf`). A part's place is kept under `<id>--p<n>`, and the poem is marked typed with its last part.
 - Left out: poems with a slur, unless a Black poet wrote them; a short list made by reading (`poems-left-out.json`); plays; books whose text has lost its stanza breaks. A child's place has the children's shelf alone, less the poems read and taken off it (`poems-grown.json`).
-- `npm run poems` is the new gate.
+- The function keeps a finished page for a day, under its address and a sum of the built page, so a page of one build is not sent by the next.
+- `npm run poems` is the new gate, in both builds of `release-check`.
 
 ## Release 802: the run's chart has a list of its lines, and a table (2026-12-23)
 

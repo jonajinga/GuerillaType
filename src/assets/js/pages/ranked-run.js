@@ -522,7 +522,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
          never with less motion, never if turned off in Settings. */
       if (o.top && !verdict.dataset.top) {
         verdict.dataset.top = "1";
-        celebrateBest({ prefs: ((getActive() || {}).preferences) || null }).catch(() => {});
+        celebrateBest({ prefs: ((getActive() || {}).preferences) || null, deed: { place: 1 } }).catch(() => {});
       }
     };
     /* "Posting…" shows only while there is no answer. */
