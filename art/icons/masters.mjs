@@ -5,6 +5,7 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Icon, capA, capB, capC } from "./draw.mjs";
 import { rect, circ, poly, round, star, bar, line, union, both, less, rim, grow, shift } from "./kit.mjs";
+import { N } from "./pen20.mjs";
 import { turn, boxPts, ring, F, Jl, one, key } from "./versions.mjs";
 export const SIZES = [16, 20, 24, 48];
 class M extends Icon {
@@ -18,11 +19,10 @@ const eyes = (t, x, y, d, w, h) => t.mark(rect(x, y, w, h, w / 2), rect(x + d, y
 const knot = (x, y, k) => poly([[0, 0], [6.6, -2.7], [5.2, 1], [7, 4.6], [0, 2.9]].map(([a, b]) => [x + a * k, y + b * k]));
 
 export const MASTERS = {
-  practice: { name: "Practice", idea: "F and J, the two keys the hands come home to", draw(t) {
-    const [y, w, h, x1, x2] = t.at([2, 7, 12, 0.5, 8.5], [2.8, 8.5, 14.6, 1, 10.5], [3.5, 10.4, 17.5, 1, 12.6]);
-    const [fx, jx, fy, fh, k, by, bw, bh] = t.at([2.75, 10.75, 4.4, 4.3, 1.15, 9.65, 2.5, 1.1], [3.5, 13, 5.1, 5.6, 1.45, 11.8, 3.6, 1.35], [4.15, 15.7, 6.3, 6.5, t.big ? 1.4 : 1.65, 14.3, 4.1, 1.45]);
-    key(t, x1, y, w, h, { marks: [F(fx, fy, fh, k, t.at(2.5, 3.7, 4.4)), rect(fx, by, bw, bh, bh / 2)] });
-    key(t, x2, y, w, h, { marks: [Jl(jx, fy, fh, k, t.at(2.5, 3.6, 4.2)), rect(jx, by, bw, bh, bh / 2)] });
+  /* Written on the 24 grid with the family's pen (pen20.mjs), as the rest of the family is. */
+  practice: { name: "Practice", idea: "The keyboard, its rows and its space bar", pen20: true, draw(t) {
+    const keys = (xs, y, w, r) => xs.map((x) => rect(x, y, w, w, r));
+    t.form(rect(0.7, 3.4, 22.6, 17.4, 3.2), { marks: t.z ? [...keys([3.9, 7.45, 11, 14.55, 18.1], 7.1, 2.05, t.big ? 0.35 : 0), ...keys([5.65, 9.2, 12.75, 16.3], 10.6, 2.05, t.big ? 0.35 : 0), t.b(7.2, 14.2, 9.6, 2.05, 0.5)] : [...keys([4.4, 8.9, 13.4, 17.9], 7.2, 2.3, 0), t.b(6.4, 11.4, 11.2, 2.2, 0.4)] });
   } },
   compete: { name: "Compete", idea: "A cup made from a key", draw(t) {
     t.ink(line(t.at("M5,3H1.2V4.5C1.2,6.8 2.6,7.9 5,8M11,3H14.8V4.5C14.8,6.8 13.4,7.9 11,8", "M6.4,4.1H1.9V6C1.9,8.7 3.6,10 6.4,10.1M13.6,4.1H18.1V6C18.1,8.7 16.4,10 13.6,10.1", "M7.6,4.9H2.2V7.2C2.2,10.5 4.3,12.1 7.6,12.2M16.4,4.9H21.8V7.2C21.8,10.5 19.7,12.1 16.4,12.2"), t.big ? 1.3 : 1.6));
@@ -120,8 +120,18 @@ export const MASTERS = {
     t.ink(rim(aw, t.w), ...[1, 3].map((i) => both(aw, poly([[T(i), 0], [T(i + 1), 0], [T(i + 1), y0], [X(i + 1), yb], [X(i + 1), 20], [X(i), 20], [X(i), yb], [T(i), y0]]))));
   } },
 };
+/* Drawings that have been replaced, kept as they were. F and J stood for Practice until the
+   owner asked for a keyboard (December 23, 2026). */
+export const WAS = {
+  practice: { name: "Practice", idea: "F and J, the two keys the hands come home to", draw(t) {
+    const [y, w, h, x1, x2] = t.at([2, 7, 12, 0.5, 8.5], [2.8, 8.5, 14.6, 1, 10.5], [3.5, 10.4, 17.5, 1, 12.6]);
+    const [fx, jx, fy, fh, k, by, bw, bh] = t.at([2.75, 10.75, 4.4, 4.3, 1.15, 9.65, 2.5, 1.1], [3.5, 13, 5.1, 5.6, 1.45, 11.8, 3.6, 1.35], [4.15, 15.7, 6.3, 6.5, t.big ? 1.4 : 1.65, 14.3, 4.1, 1.45]);
+    key(t, x1, y, w, h, { marks: [F(fx, fy, fh, k, t.at(2.5, 3.7, 4.4)), rect(fx, by, bw, bh, bh / 2)] });
+    key(t, x2, y, w, h, { marks: [Jl(jx, fy, fh, k, t.at(2.5, 3.6, 4.2)), rect(jx, by, bw, bh, bh / 2)] });
+  } },
+};
 function inset2(d, w) { return less(d, rim(d, w)); }
-export function drawMaster(id, size, on = false) { const t = new M(size, on); MASTERS[id].draw(t); return t.out(size === 48 ? 2 : 1); }
+export function drawMaster(id, size, on = false) { if (MASTERS[id].pen20) { const t = new N(size, on); MASTERS[id].draw(t); return t.out(); } const t = new M(size, on); MASTERS[id].draw(t); return t.out(size === 48 ? 2 : 1); }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = {};
   for (const id of Object.keys(MASTERS)) { out[id] = {}; for (const s of SIZES) { out[id][s] = drawMaster(id, s); out[id][s + "on"] = drawMaster(id, s, true); } }

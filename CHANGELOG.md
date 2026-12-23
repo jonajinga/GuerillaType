@@ -175,6 +175,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release 772: keys that answer at once (2026-12-23)
+
+- The owner, having used the bar: "I want to replace the fj icon with a keyboard icon. Also there is a delay in keeping those buttons and so it doesn't feel like a keyboard like we want it to."
+- The delay was three things. A key took 150 ms to go down, by a transition; it hung on :active, which a phone may show late, or not at all for a quick tap; and the new part's key lit only when its page had come.
+- nav.js (wireKeys) puts data-down on a key at pointerdown, with no transition, for 80 ms at the least; the stylesheet brings it up over --t-key, 80 ms. As it is let go, a key that opens a page has data-going, which lights it and lets the old one up until the page is there. Nothing opens a page but the click, as before. A finger that slides off, or a scroll, opens nothing. Back to a kept page gives it its own key again.
+- Practice is a keyboard, the drawing Settings had, made larger and plainer. Settings, Keyboard has a keyboard over a slider. F and J are kept in art/icons/masters.mjs, in WAS.
+- check-bottom-bar has a part for the keys.
+
 ## Release 771: icons of our own (2026-12-23)
 
 - The owner approved the keycap style, the twelve masters and then the whole family (plans/icons.md). 247 icons, 165 for places and 82 signs, replace every icon the site had. They are drawn by art/icons/ and carried by art/icons/site.json; art/icons/STANDARD.md is how one is drawn. The rule in CLAUDE.md, docs/rules.md and CONTRIBUTING.md changes with them.

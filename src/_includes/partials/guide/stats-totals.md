@@ -1,6 +1,6 @@
 <h2 id="totals-in-stats">Totals</h2>
 
-Totals counts what you have done in all: your runs, your best speed, your accuracy and your days of practice, then the characters and time you have typed and how many runs you started, finished and restarted. The figures are for the profile you are on.
+Totals counts what you have done in all: your runs, your best speed, your accuracy and your days of practice, then how many characters and hours you have typed in all, and how many runs you started, finished, and restarted. The figures are for the profile you are on.
 
 ### Where to find Totals
 

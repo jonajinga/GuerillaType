@@ -479,7 +479,14 @@ function wireBar() {
 
 /* ---- Trying on, buying and selling back (social/item-sheet.js) ---- */
 let status = null;
-function say(text) { status.textContent = text; status.hidden = !text; }
+/* A line said while the item's sheet shows the same thing is for the ear
+   alone: shown above the shelves it pushed them down 62 px behind the
+   sheet (plans/motion-2.md, section 4, Buying). */
+function say(text, heard = false) {
+  status.classList.toggle("visually-hidden", !!(heard && text));
+  status.textContent = text;
+  status.hidden = !text;
+}
 
 /* Signed in, the purse may not be known yet: it is asked for first, so a
    purchase is never written in this browser alone (release 612b). Null
