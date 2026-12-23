@@ -32,7 +32,7 @@
   <h2 class="kind-feature__title" id="kind-feature-title" data-calm-content><a href="{{ ft.href }}">{{ ft.title }}</a></h2>
   <p class="kind-feature__by" data-calm-content>{{ ft.by }}</p>
   {%- if ft.line %}
-  <p class="kind-feature__line" data-calm-content>{{ ft.line | reading }}</p>
+  <p class="kind-feature__line" data-calm-content>{{ ft.line | reading | escape | replace("\n", "<br>") | safe }}</p>
   {%- endif %}
   {#- One that is new each day: when the page was built on another date
       its words wait, in their room, for the reader's own day. -#}
