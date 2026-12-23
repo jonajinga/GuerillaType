@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The timing gate looks again before it fails (2026-12-23)
+
+- typing-perf runs a case over its limit twice more and judges it by the middle of the three, and prints all three. One run can stray far: 4.0 ms was read once where the median was 0.9, since the 99th percentile of 145 keys is the second slowest key alone. The limit is still 4.0 ms.
+- So that noise cannot hide a slow drift, a line at the end counts the cases that needed it and names them. More than five fail the gate, whatever the middles say. What is not a time must be right in every run.
+- scripts/lib/second-look.mjs holds the rule, and the gate tries it on made-up readings first.
+- No What's new entry: a visitor sees nothing new.
+
 ## A word is learned after its key, not inside it (2026-12-23)
 
 - Since slips S3 the adaptive model learns a word when its space falls, and counted every letter of it inside that one key: 0.8 ms more on the first word of a run. The key ends first now and the word is learned straight after it (typing-engine.js, _feedSoon and _learn), before any other key is read, so the model is told the same things in the same order.
