@@ -196,6 +196,7 @@
     "class-lesson": "node scripts/check-class-lesson.mjs",
     "picture-story": "node scripts/check-picture-story.mjs",
     "story-keys": "node scripts/check-story-keys.mjs",
+    "courses": "node scripts/check-courses.mjs",
     "your-groups": "node scripts/check-your-groups.mjs",
     "family-lock": "node scripts/check-family-lock.mjs",
     "group-cost": "node scripts/check-group-cost.mjs",

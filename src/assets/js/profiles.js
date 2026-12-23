@@ -469,6 +469,8 @@ export function newProfile(name = "Default") {
     // every profile: tt:lesson-best-<n> and tt:collections.
     lessonBests: {},
     storiesDone: {},           // picture stories finished: { <id>: { wpm, acc, at } }, the best run of each
+    courseUnits: {},           // units of subjects typed and checked: { <id>: { typed, at, right, of, round, due } }
+    courseTerms: {},           // the words missed in a check, each with its box and its day; never synced
     collections: [],
     /* Schema 8: XP and levels, measured from skill (engine/skill.js):
        a table per layout and kind of input, the last reading of each
