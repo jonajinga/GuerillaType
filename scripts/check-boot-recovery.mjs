@@ -72,7 +72,7 @@ const UP = {
   "/settings/": () => { const s = document.getElementById("settings-search"); s.value = "cursor"; s.dispatchEvent(new Event("input", { bubbles: true })); return !!document.querySelector("#settings-results-list a"); },
 };
 const comes = (p, fn, ms = 15000) => p.waitForFunction(fn, null, { timeout: ms }).then(() => true, () => false);
-const note = (p) => p.evaluate(() => { const n = document.getElementById("boot-note"); if (!n) return null; const r = n.getBoundingClientRect(); return { text: n.querySelector("p").textContent, role: n.getAttribute("role"), top: r.top, fits: n.scrollWidth <= innerWidth, button: n.querySelector("button").textContent, first: document.body.firstElementChild === n }; });
+const note = (p) => p.evaluate(() => { const n = document.getElementById("boot-note"); if (!n) return null; const r = n.getBoundingClientRect(); return { text: n.querySelector("p").textContent, role: n.getAttribute("role"), top: r.top, fits: n.scrollWidth <= innerWidth, button: n.querySelector("button").textContent, tall: n.querySelector("button").getBoundingClientRect().height, room: innerWidth - n.querySelector("button").getBoundingClientRect().right, first: document.body.firstElementChild === n }; });
 const OFF = () => { Object.defineProperty(window, "gtBoot", { configurable: true, get: () => undefined, set() {} }); };
 
 console.log("\n## A. The fault itself, and the way out of it");
@@ -99,7 +99,7 @@ console.log("\n## B. When it cannot");
   await p.waitForTimeout(2500);
   const n = await note(p);
   chk(p.loads === 2, "a wrong copy that stays: one more load, and no loop", String(p.loads));
-  chk(n && n.text === LINE && n.role === "alert" && n.first && n.top >= 0 && n.fits && n.button === "Try again", "and one line at the top says so, with Try again", JSON.stringify(n));
+  chk(n && n.text === LINE && n.role === "alert" && n.first && n.top >= 0 && n.fits && n.button === "Try again" && n.tall >= 44 && n.room >= 8, "and one line at the top says so, with Try again, 44 px tall and clear of the edge", JSON.stringify(n));
   mend();
   await p.click("#boot-again");
   chk(await comes(p, UP["/"]) && !(await note(p)), "Try again starts the page once the right file is there");
