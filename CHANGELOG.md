@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (results-record): Against your record is a chart of the runs (2026-12-23)
+
+- `stats/record-chart.js`, new, hands the shared chart every kept run of the test, this one last. `viz/chart.js` learned dots, a level line of a second kind, a view with a fixed top and foot, and a further choice in the Show list (`sets`). Its code is asked for when the section opens.
+- The three rows of sentences are one line of figures: This run, Usual, Best, Accuracy and its usual, Typed today. `viz/trend-line.js` is gone.
+- What is chosen is kept as `preferences.charts.record`: the lines turned off, Speed or Accuracy, 10, 30, or all, the table and its sort.
+- results-details (D), results-card (M and Q), results-faults (E), and stats-additions read the new figures, and hold the chart's dots, its spoken summary, and its table.
+
 ## Release TBA (results-compare): a run beside the best, the last, and the usual (2026-12-23)
 
 - `chart.offer()` adds Compare with to the Show list: the best run of the same test, and the one typed before. Each is worked out from the keystrokes this browser keeps (`otherRuns` in practice-boot.js, engine/replay-store.js), when it is chosen, and drawn for as many seconds as this run has. One whose keystrokes are gone is not in the list.

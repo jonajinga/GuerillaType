@@ -163,7 +163,7 @@ export function chartOf(run, unit, fromZero, { choices, onChoice, usual } = {}) 
 }
 /* Once the element has a width: at once on a page that shows it, and in a
    closed section when that opens. */
-function whenWide(el, then) {
+export function whenWide(el, then) {
   /* What a closed section holds can have a width and still not be drawn. */
   const seen = () => el.getBoundingClientRect().width > 0 && (typeof el.checkVisibility !== "function" || el.checkVisibility());
   if (seen() || typeof ResizeObserver !== "function") { then(); return; }
@@ -195,7 +195,7 @@ const othersOf = (input, unit, n) => (typeof input.others === "function" ? async
     },
   };
 }) : null);
-async function drawChart(figure, config, others = null) {
+export async function drawChart(figure, config, others = null) {
   try {
     const { createChart } = tries ? await import(`../viz/chart.js?retry=${tries}`) : await import("../viz/chart.js");
     if (!figure.isConnected) return;

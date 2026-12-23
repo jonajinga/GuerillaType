@@ -51,6 +51,28 @@ export function runChoices(prefs = prefsNow()) {
   };
 }
 
+/* The chart of a test's runs, in Against your record: the two level lines that
+   can be turned off, Speed or Accuracy, how many runs, and the table. Kept as
+   `charts.record`. */
+const RECORD = { off: ["usual", "best"], view: ["speed", "accuracy"], runs: ["30", "10", "all"], by: ["run", "speed", "accuracy"] };
+const NEWEST = { by: "run", dir: "desc" };
+export function recordChoices(prefs = prefsNow()) {
+  const c = map(map(map(prefs).charts).record), sort = map(c.sort), one = (k) => (RECORD[k].includes(c[k]) ? c[k] : RECORD[k][0]);
+  return { off: Array.isArray(c.off) ? RECORD.off.filter((id) => c.off.includes(id)) : [], view: one("view"), runs: one("runs"), table: c.table === true,
+    sort: RECORD.by.includes(sort.by) ? { by: sort.by, dir: sort.dir === "asc" ? "asc" : "desc" } : { ...NEWEST } };
+}
+export const keepRecordChoices = (next) => !!updateActive((p) => {
+  p.preferences = p.preferences || {};
+  const charts = { ...map(p.preferences.charts) }, out = {}, off = RECORD.off.filter((id) => (next.off || []).includes(id));
+  if (off.length) out.off = off;
+  for (const k of ["view", "runs"]) if (RECORD[k].indexOf(next[k]) > 0) out[k] = next[k];
+  if (next.table) out.table = true;
+  if (next.sort && RECORD.by.includes(next.sort.by) && !(next.sort.by === NEWEST.by && next.sort.dir === NEWEST.dir)) out.sort = { by: next.sort.by, dir: next.sort.dir };
+  if (Object.keys(out).length) charts.record = out; else delete charts.record;
+  if (Object.keys(charts).length) p.preferences.charts = charts; else delete p.preferences.charts;
+  return p;
+});
+
 /* Write some of the run chart's choices into a profile's preferences. */
 export function putRunChoices(prefs, next) {
   const run = { ...map(map(prefs.charts).run) };

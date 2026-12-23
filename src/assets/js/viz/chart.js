@@ -33,7 +33,15 @@
                       text   its figure in the table
                       A series may be of kind "level" instead: one `value`
                       drawn straight across, with no figure at a place.
-       choices    { off: [ids], table, sort, view, compare }
+                      Kind "peak" is a level line with a stroke of its own.
+                    dots   true to mark each place, and `now` the place to
+                           mark filled; tickY, least, and floor here take the
+                           place of the chart's own, and `top` is a fixed top
+       viewsName  what the segmented control chooses, for a screen reader
+       sets       in place of `views`, a further choice in the Show list:
+                    { name, options: [[value, name]], value, views(value) }
+       choices    { off: [ids], table, sort, view, compare, set }
+       sort       how the table opens, when not by its first column, rising
        onChoice   told each change, to be kept
      }) -> { el, setAt(i), redraw(), destroy(), offer(view, runs) }
 
@@ -59,7 +67,7 @@ import { dataTable } from "../util/data-table.js";
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const LINE = { line: "run-chart__wpm", raw: "run-chart__raw", level: "run-chart__level", other: "run-chart__other" }, KEY = { line: "wpm", raw: "raw", marks: "err", level: "level", other: "other" };
+const LINE = { line: "run-chart__wpm", raw: "run-chart__raw", level: "run-chart__level", peak: "run-chart__peak", other: "run-chart__other" }, KEY = { line: "wpm", raw: "raw", marks: "err", level: "level", peak: "peak", other: "other" };
 const X = `<line x1="-4" y1="-4" x2="4" y2="4"></line><line x1="-4" y1="4" x2="4" y2="-4"></line>`;
 /* More places than this are worth looking closer at, and a stretch is never
    fewer than CLOSEST. */
@@ -120,22 +128,25 @@ export function createChart(host, cfg) {
   /* What each view can be compared with, and the run drawn beside this one. */
   const offers = new Map();
   let other = null;
-  let view = cfg.views.find((v) => v.id === kept.view) || cfg.views[0], series = view.series, xs = view.xs, n = xs.length;
+  const sets = cfg.sets || null, flat = (s) => s.kind === "level" || s.kind === "peak";
+  if (sets) st.set = sets.options.some(([v]) => v === sets.value) ? sets.value : sets.options[0][0];
+  let views = sets ? sets.views(st.set) : cfg.views;
+  let view = views.find((v) => v.id === kept.view) || views[0], series = view.series, xs = view.xs, n = xs.length;
   /* The stretch shown, as its first place and its last. */
   let a = 0, b = n - 1;
   /* A chart is never empty: with every line of this view turned off (in
      Settings, or in the other view, which has a line this one lacks), all of
      them are drawn. */
-  const own = () => series.filter((s) => s.kind !== "level");
-  const on = (s) => !st.off.includes(s.id) || (s.kind !== "level" && own().every((x) => st.off.includes(x.id)));
+  const own = () => series.filter((s) => !flat(s));
+  const on = (s) => !st.off.includes(s.id) || (!flat(s) && own().every((x) => st.off.includes(x.id)));
   /* The lines with a figure at each place: this run's, and the other's. */
   const figured = () => [...own().filter(on), ...(other ? [other] : [])];
-  const tell = () => { if (cfg.onChoice) cfg.onChoice({ off: st.off.slice(), table: st.table, sort: st.sort, view: view.id, compare: st.compare }); };
+  const tell = () => { if (cfg.onChoice) cfg.onChoice({ off: st.off.slice(), table: st.table, sort: st.sort, view: view.id, compare: st.compare, ...(sets ? { runs: st.set } : {}) }); };
   let at = -1, fromPointer = false, table = null, geo = null, drag = null;
 
   host.innerHTML = `
-    <div class="run-chart__bar">${cfg.views.length > 1 ? `
-      <div class="seg run-chart__views" role="group" aria-label="Measured along">${cfg.views.map((v) => `<button type="button" class="seg__opt" aria-pressed="false" data-view="${esc(v.id)}">${esc(v.label)}</button>`).join("")}</div>` : ""}
+    <div class="run-chart__bar">${views.length > 1 ? `
+      <div class="seg run-chart__views" role="group" aria-label="${esc(cfg.viewsName || "Measured along")}">${views.map((v) => `<button type="button" class="seg__opt" aria-pressed="false" data-view="${esc(v.id)}">${esc(v.label)}</button>`).join("")}</div>` : ""}
       <div class="run-chart__pop"><button type="button" class="btn run-chart__btn run-chart__show" aria-expanded="false" aria-controls="${uid}-list">Show</button>
         <div class="run-chart__list" id="${uid}-list" role="group" aria-label="Lines on the chart" hidden></div></div>
       <button type="button" class="btn run-chart__btn" aria-pressed="false" data-chart-table>Table</button>
@@ -157,6 +168,7 @@ export function createChart(host, cfg) {
     list.innerHTML = series.map((s) => `<button type="button" class="run-chart__item" role="switch" aria-checked="true" data-line="${esc(s.id)}">${swatch(s.kind)}<span class="run-chart__name">${esc(s.name)}</span><span class="switch__track" aria-hidden="true"></span></button>`).join("");
     const runs = offers.get(view.id) || [];
     if (runs.length) list.insertAdjacentHTML("beforeend", `<div class="run-chart__others" role="radiogroup" aria-label="Compare with"><p class="run-chart__head" aria-hidden="true">Compare with</p>${[{ id: "", name: "Nothing" }, ...runs].map((o) => `<button type="button" class="run-chart__item" role="radio" aria-checked="false" data-other="${esc(o.id)}">${o.id ? swatch("other") : `<span class="run-chart__swatch"></span>`}<span class="run-chart__name">${esc(o.name)}</span><span class="run-chart__dot" aria-hidden="true"></span></button>`).join("")}</div>`);
+    if (sets && sets.options.length > 1) list.insertAdjacentHTML("beforeend", `<div class="run-chart__others" role="radiogroup" aria-label="${esc(sets.name)}"><p class="run-chart__head" aria-hidden="true">${esc(sets.name)}</p>${sets.options.map(([v, t]) => `<button type="button" class="run-chart__item" role="radio" aria-checked="${v === st.set}" data-set="${esc(v)}"><span class="run-chart__name">${esc(t)}</span><span class="run-chart__dot" aria-hidden="true"></span></button>`).join("")}</div>`);
     items = [...list.querySelectorAll("button")];
     for (const v of host.querySelectorAll("[data-view]")) v.setAttribute("aria-pressed", String(v.dataset.view === view.id));
   }
@@ -167,21 +179,21 @@ export function createChart(host, cfg) {
     const W = Math.round(box.width - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)), H = Math.round(box.height - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom));
     /* In a closed section, or behind the table, there is nothing to draw on. */
     if (!(W > 0 && H > 0)) return;
-    const levels = series.filter((s) => s.kind === "level" && on(s)), lines = [...(other ? [other] : []), ...series.filter((s) => (s.kind === "line" || s.kind === "raw") && on(s))], marks = series.find((s) => s.kind === "marks" && on(s));
+    const levels = series.filter((s) => flat(s) && on(s)), tickY = view.tickY || cfg.tickY, lines = [...(other ? [other] : []), ...series.filter((s) => (s.kind === "line" || s.kind === "raw") && on(s))], marks = series.find((s) => s.kind === "marks" && on(s));
     /* The scale fits the lines drawn, in the stretch shown; crosses alone keep
        the line they sit on. */
     const under = series.filter((s) => s.kind === "raw");
     const scaled = (lines.length ? lines : under.length ? under : series.filter((s) => s.kind === "line")).flatMap((s) => s.ys.slice(a, b + 1)).filter((v) => v != null).concat(levels.map((s) => s.value));
-    let top = cfg.least || 0;
+    let top = view.least || cfg.least || 0;
     for (const v of scaled) if (v > top) top = v;
-    top *= 1.08;
-    const foot = cfg.floor ? cfg.floor(scaled) : 0, ticksY = niceTicks(foot, top, H > 100 ? 4 : 3);
+    top = view.top || top * 1.08;
+    const floor = view.floor || cfg.floor, foot = floor ? floor(scaled) : 0, ticksY = niceTicks(foot, top, H > 100 ? 4 : 3);
     /* The side holds its widest label, "10,000" in wph, uncut. */
-    const L = Math.max(30, ...ticksY.map((v) => cfg.tickY(v).length * 7 + 10)), R = 16, T = 10, B = 24;
+    const L = Math.max(30, ...ticksY.map((v) => tickY(v).length * 7 + 10)), R = 16, T = 10, B = 24;
     const x0 = a === 0 && view.x0 != null ? view.x0 : xs[a], x1 = xs[b];
     const x = (v) => L + ((v - x0) / (x1 - x0 || 1)) * (W - L - R), y = (v) => T + (1 - (v - foot) / (top - foot || 1)) * (H - T - B);
     const h = [];
-    for (const v of ticksY) h.push(`<line class="chart__axis run-chart__grid" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"></line><text class="chart__tick" x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${esc(cfg.tickY(v))}</text>`);
+    for (const v of ticksY) h.push(`<line class="chart__axis run-chart__grid" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"></line><text class="chart__tick" x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${esc(tickY(v))}</text>`);
     /* A label that would touch the one before it is left out, never cut, and
        the last keeps inside the edge. */
     let taken = -Infinity;
@@ -192,12 +204,15 @@ export function createChart(host, cfg) {
       h.push(`<text class="chart__tick" x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle">${esc(text)}</text>`);
     }
     h.push(`<line class="chart__axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"></line>`);
-    for (const s of levels) h.push(`<line class="run-chart__level" x1="${L}" x2="${W - R}" y1="${y(s.value).toFixed(1)}" y2="${y(s.value).toFixed(1)}"></line>`);
+    for (const s of levels) h.push(`<line class="${LINE[s.kind]}" x1="${L}" x2="${W - R}" y1="${y(s.value).toFixed(1)}" y2="${y(s.value).toFixed(1)}"></line>`);
     for (const s of [...lines.filter((q) => q === other), ...lines.filter((q) => q !== other).reverse()]) {
       const pts = [];
       for (let i = Math.max(a, s.from || 0); i <= b; i++) if (s.ys[i] != null) pts.push([x(xs[i]), y(s.ys[i])]);
       h.push(`<path class="${LINE[s.kind]}" d="${smoothPath(thinned(pts, W - L - R))}"></path>`);
     }
+    /* A dot for each place while there is room to tell them apart; the place
+       that is now is always marked, and filled. */
+    if (view.dots && lines.length) { const s = lines[lines.length - 1]; for (let i = a; i <= b; i++) if (s.ys[i] != null && (i === view.now || b - a < (W - L - R) / 12)) h.push(`<circle class="run-chart__at${i === view.now ? " run-chart__at--now" : ""}" cx="${x(xs[i]).toFixed(1)}" cy="${y(s.ys[i]).toFixed(1)}" r="${i === view.now ? 5 : 3.5}"></circle>`); }
     if (marks) for (const [i, v] of marks.marks(a, b)) h.push(cross(x(xs[i]).toFixed(1), clamp(y(v), T, H - B).toFixed(1)));
     h.push(`<rect class="run-chart__pick" y="${T}" height="${H - T - B}" hidden></rect><line class="run-chart__cursor" y1="${T}" y2="${H - B}" hidden></line>`);
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -392,7 +407,7 @@ export function createChart(host, cfg) {
       if (!s) return;
       row.setAttribute("aria-checked", String(on(s)));
       /* The last line stays: a chart is never empty. */
-      if (on(s) && left === 1 && s.kind !== "level") row.setAttribute("aria-disabled", "true"); else row.removeAttribute("aria-disabled");
+      if (on(s) && left === 1 && !flat(s)) row.setAttribute("aria-disabled", "true"); else row.removeAttribute("aria-disabled");
     });
     tableBtn.setAttribute("aria-pressed", String(st.table));
     plot.hidden = out.hidden = legend.hidden = st.table;
@@ -436,6 +451,17 @@ export function createChart(host, cfg) {
   list.addEventListener("click", (e) => {
     const o = e.target.closest("[data-other]");
     if (o) { beside(o.dataset.other).then(tell); return; }
+    const set = e.target.closest("[data-set]");
+    if (set) {
+      if (set.dataset.set === st.set) return;
+      st.set = set.dataset.set;
+      setAt(-1);
+      views = sets.views(st.set);
+      take(views.find((v) => v.id === view.id));
+      const again = items.find((i) => i.dataset.set === st.set);
+      if (again) again.focus({ preventScroll: true });
+      return;
+    }
     const row = e.target.closest("[data-line]");
     if (!row || row.getAttribute("aria-disabled") === "true") return;
     const id = row.dataset.line, s = series.find((q) => q.id === id), shown = on(s);
@@ -470,17 +496,22 @@ export function createChart(host, cfg) {
   for (const v of host.querySelectorAll("[data-view]")) v.addEventListener("click", () => {
     if (v.dataset.view === view.id) return;
     setAt(-1);
-    view = cfg.views.find((x) => x.id === v.dataset.view);
+    /* A table sorted by its rows' own order stays so; by a column this view has
+       not, it goes back to how it opens. */
+    if (!st.sort || st.sort.by !== view.xId) st.sort = cfg.sort ? { ...cfg.sort } : null;
+    take(views.find((x) => x.id === v.dataset.view));
+  });
+  function take(next) {
+    view = next;
     ({ series, xs } = view);
     n = xs.length; a = 0; b = n - 1;
-    st.sort = null;
     other = null;
     name();
     ends();
     paint();
     tell();
     if (st.compare) beside(st.compare);
-  });
+  }
   tableBtn.addEventListener("click", () => { st.table = !st.table; setAt(-1); paint(); tell(); });
 
   /* Drawn at the width its box has, and again whenever that changes: when the

@@ -37,6 +37,9 @@
    own stroke, so none rests on color. */
 .run-chart__other,.run-chart__swatch--other path{fill:none;stroke:var(--fg-1);stroke-width:1.5;stroke-dasharray:1 4;stroke-linecap:round}
 .run-chart__level,.run-chart__swatch--level path{fill:none;stroke:var(--fg-1);stroke-width:1.25;stroke-dasharray:12 4}
+.run-chart__peak,.run-chart__swatch--peak path{fill:none;stroke:var(--fg-1);stroke-width:1.5;stroke-dasharray:2 4}
+.run-chart__at{fill:var(--bg-0);stroke:var(--accent);stroke-width:1.5}
+.run-chart__at--now{fill:var(--accent)}
 .run-chart__cursor{stroke:var(--fg-0);stroke-width:1;vector-effect:non-scaling-stroke}
 .run-chart__cursor[hidden]{display:none}
 .run-detail__legend{display:flex;flex-wrap:wrap;gap:.2em 1.2em;min-height:1.5em;margin-top:var(--space-3);font-family:var(--font-sans);font-size:.75rem;text-transform:none;letter-spacing:normal;color:var(--fg-2)}
@@ -45,6 +48,7 @@
 .run-detail__key--other::before{border-top:2px dotted var(--fg-1)}
 /* Two strokes with a gap, as the line itself is drawn. */
 .run-detail__key--level::before{box-sizing:border-box;width:1.7em;height:2px;border:solid var(--fg-1);border-width:0 .7em}
+.run-detail__key--peak::before{border-top:2px dotted var(--fg-1);width:1.1em}
 .run-detail__key--err::before{width:.6em;height:.6em;border:0;background:var(--bad);clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%)}
 /* The chart's own controls (viz/chart.js): one line over it, at the right.
    The Show list hangs from the bar's edge, so it never leaves the card on a
@@ -109,7 +113,7 @@
 .data-table [aria-sort="descending"] .data-table__sort::after{border-top-color:currentColor;transform:translateY(.14em)}
 .data-table__all{min-height:var(--tap-target);margin-top:var(--space-2)}
 @media (forced-colors:active){
-  .run-chart__wpm,.run-chart__raw,.run-chart__other,.run-chart__level,.run-chart__cursor,.run-chart__err line,.run-chart__swatch :is(path,line){stroke:CanvasText}
+  .run-chart__wpm,.run-chart__raw,.run-chart__other,.run-chart__level,.run-chart__peak,.run-chart__at,.run-chart__cursor,.run-chart__err line,.run-chart__swatch :is(path,line){stroke:CanvasText}
   .run-chart__btn[aria-pressed="true"]{border:2px solid Highlight}
   .run-detail__key--err::before{background:CanvasText}
   .run-chart__edge::after{background:CanvasText}

@@ -544,7 +544,7 @@ for (const size of [
       share: document.querySelectorAll("#tt-share").length,
       shareInDetails: !!d.querySelector("#tt-share"),
       timeRow: d.querySelectorAll("#results-time-row, [data-time-row]").length,
-      today: (d.querySelector("#results-sec-compared #results-today-row") || {}).textContent || "",
+      today: (d.querySelector("#results-sec-compared #results-today") || {}).textContent || "",
       face: /today/i.test(document.querySelector("#tt-results .results__head").textContent),
       last: (() => { const m = [...d.querySelectorAll(".results__more .results__more-btn")].pop(); return m ? `${m.textContent.trim()} ${m.getAttribute("href")}` : ""; })(),
     };
@@ -928,7 +928,7 @@ if (want("M")) {
     const was = [details.open, sec && sec.open];
     details.open = true; if (sec) sec.open = true;
     const out = {
-      ms: Number(d.timeMs) || 0, sub: line && line.checkVisibility() ? line.textContent : null, title: line ? line.closest(".results__row").querySelector(".results__row-title").textContent : "",
+      ms: Number(d.timeMs) || 0, sub: line && line.checkVisibility() ? line.textContent : null, title: line ? line.parentElement.firstChild.textContent.trim() : "",
       subs: document.querySelectorAll("#results-today").length, inCompared: !!line && !!line.closest("#results-sec-compared"),
       face: /today/i.test(document.querySelector("#tt-results .results__head").textContent),
       fs: line ? parseFloat(getComputedStyle(line).fontSize) : null, cardH, vh: innerHeight,
@@ -952,7 +952,7 @@ if (want("M")) {
   await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { const base = pr.sessions[0]; for (const i of [1, 2, 3]) pr.sessions.push({ ...base, id: `before-${i}`, at: `2026-11-1${i}T12:00:00.000Z`, pb: 0 }); return pr; }); });
   await typeRun(p);
   let t = await today();
-  chk(t.ms > 0 && t.ms < 60000 && t.title === "Today" && t.sub === "Under a minute" && t.inCompared && t.subs === 1 && !t.face, "M. after two short runs, Against your record has a row, Today: \"Under a minute\"; the runs are in it, and the card's face says nothing of today", JSON.stringify(t));
+  chk(t.ms > 0 && t.ms < 60000 && t.title === "Typed today" && t.sub === "Under a minute" && t.inCompared && t.subs === 1 && !t.face, "M. after two short runs, Against your record says Typed today: \"Under a minute\"; the runs are in it, and the card's face says nothing of today", JSON.stringify(t));
   chk(t.fs >= 12 && t.cardH <= t.vh, "M. the row is 12 px or more, and the card is no taller than the window", JSON.stringify(t));
   await addToday(18);
   await typeRun(p);
@@ -1095,8 +1095,8 @@ if (want("P effect")) {
 }
 
 /* Q. Against your record (December 8, 2026): this run beside the personal
-   best for the same test, and beside its last ten runs (a line, with the
-   usual across it), once three earlier runs of the test are kept. A
+   best for the same test, and beside its other runs (a dot for each, with the
+   usual and the best across them), once three earlier runs of the test are kept. A
    first run has nothing to compare. */
 if (want("Q")) {
   console.log("\nQ. Against your record");
@@ -1105,7 +1105,7 @@ if (want("Q")) {
   await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
   await p.evaluate(() => { try { localStorage.clear(); } catch {} });
   await typeRun(p, { wrong: false });
-  const first = await p.evaluate(() => { const s = document.getElementById("results-sec-compared"); return { today: !!document.querySelector("#results-sec-compared #results-today-row"), present: !!s, shown: !!s && !s.hidden, rows: s ? s.querySelectorAll(":scope > .results__section-body > .results__row:not([hidden])").length : 0 }; });
+  const first = await p.evaluate(() => { const s = document.getElementById("results-sec-compared"); return { today: !!document.querySelector("#results-sec-compared #results-today"), present: !!s, shown: !!s && !s.hidden, rows: s ? s.querySelectorAll(":scope > .results__section-body > .results__row:not([hidden])").length : 0 }; });
   chk(!first.shown && first.rows === 0 && !first.today, "Q. a first run has nothing to stand against, so the section is left out", JSON.stringify(first));
   /* Four earlier runs of the same test, a best far above this run. */
   await p.evaluate(async () => {
@@ -1121,26 +1121,26 @@ if (want("Q")) {
     });
   });
   await typeRun(p, { wrong: false });
-  const c = await p.evaluate(() => {
+  const c = await p.evaluate(async () => {
     const sec = document.getElementById("results-sec-compared");
+    document.getElementById("tt-results-details").open = true; if (sec) sec.open = true;
+    for (let k = 0; k < 200 && !document.querySelector("#results-record .run-chart__at"); k++) await new Promise((d) => setTimeout(d, 25));
     const run = document.getElementById("results-sec-run");
     const q = (sel) => { const e = document.querySelector(sel); return e ? e.textContent.replace(/\s+/g, " ").trim() : null; };
     return {
       shown: !!sec && !sec.hidden,
-      best: q("#tt-compare-best"),
-      speed: q("#tt-compare-speed .results__trend-key"),
-      acc: q("#tt-compare-accuracy"),
+      figs: q("#results-against-row"),
       head: q("#tt-results .results__title-num"), verdict: q("#tt-verdict"),
-      line: (() => { const s = document.querySelector("#tt-compare-speed svg"); return s ? { role: s.getAttribute("role"), label: s.getAttribute("aria-label"), points: s.querySelector("polyline").getAttribute("points").trim().split(/\s+/).length, at: s.querySelector("circle").getAttribute("cx") === s.querySelector("polyline").getAttribute("points").trim().split(/\s+/).pop().split(",")[0] } : null; })(),
+      line: (() => { const h = document.getElementById("results-record"), c = h && h.querySelector(".run-detail__chart"), f = (e) => Number(e.getAttribute("cx")), d = h ? [...h.querySelectorAll(".run-chart__at")] : []; return c ? { role: c.getAttribute("role"), label: (h.querySelector('[id$="-sum"]') || {}).textContent, dots: d.length, last: d.length > 0 && d.at(-1).classList.contains("run-chart__at--now") && f(d.at(-1)) === Math.max(...d.map(f)) } : null; })(),
       replayIn: !!document.querySelector("#results-sec-replay #tt-results-replay") && !(run && run.querySelector("#tt-results-replay")),
       replayInCompared: sec ? !!sec.querySelector("#tt-results-replay") : false,
       title: [...document.querySelectorAll("#results-sec-compared .results__row-title")].map((e) => e.textContent.trim()),
     };
   });
-  chk(c.shown && JSON.stringify(c.title) === '["Personal best","Speed","Accuracy","Today"]', "Q. with earlier runs, Against your record has Personal best, Speed, Accuracy, and Today", JSON.stringify(c.title));
-  chk(/^\d+\.\d\d wpm under your best of 400\.00$/.test(c.best || ""), "Q. the personal best row says how far under the best this run was, in the person's unit and decimals", c.best);
-  chk(new RegExp(`^Usual \\d+\\.\\d\\d This run ${(c.head || "").replace(".", "\\.")}$`).test(c.speed || "") && (c.verdict === "About your usual" || (c.verdict || "").includes((/Usual ([\d.]+)/.exec(c.speed || "") || [0, "none"])[1])) && /^(Level with|\d+\.\d points (over|under)) your usual \d+\.\d%$/.test(c.acc || ""), "Q. the key names the usual and this run with the figures on the card, and a line says the accuracy against the usual", JSON.stringify([c.speed, c.acc, c.head, c.verdict]));
-  chk(!!c.line && c.line.role === "img" && c.line.at && c.line.points === (/oldest first: ([^a-z]+) wpm/.exec(c.line.label) || [0, ""])[1].split(", ").length + 1 && /^Your last \d+ runs of this test before this one, oldest first: .+ wpm\. Your usual is \d+\.\d\d, and this run is \d+\.\d\d\.$/.test(c.line.label), "Q. the last runs are one line, this run its last, marked point, and a screen reader hears each of them, the usual, and this run", JSON.stringify(c.line));
+  chk(c.shown && c.title.length === 0, "Q. with earlier runs, Against your record is a chart and a line of figures, with no titled rows", JSON.stringify(c.title));
+  const got = /^This run ([\d.]+) Usual ([\d.]+) Best 400\.00 Accuracy (\d+\.\d)%, usual (\d+\.\d)% Typed today \S.*$/.exec(c.figs || "");
+  chk(!!got && got[1] === c.head && (c.verdict === "About your usual" || (c.verdict || "").includes(got[2])), "Q. the figures are this run, the usual, the best, the accuracy beside its usual, and the time typed today, as the card says them", JSON.stringify([c.figs, c.head, c.verdict]));
+  chk(!!got && !!c.line && c.line.role === "slider" && c.line.last && c.line.dots === 6 && c.line.label === `6 runs of this test. This run ${got[1]} wpm, your usual ${got[2]}, your best 400.00.`, "Q. a dot for each run, this run the last and the filled one, and a screen reader hears how many there are, this run, the usual, and the best", JSON.stringify(c.line));
   chk(c.replayIn && !c.replayInCompared, "Q. the replay has a section of its own");
   await ctx.close();
 }
