@@ -22189,6 +22189,3135 @@
      "sameAsEnglish": 0
     }
    }
+  },
+  "cities": {
+   "retrieved": "2026-12-22",
+   "items": 4018,
+   "lists": {
+    "en-cities": {
+     "count": 3894,
+     "floor": 100,
+     "dropped": {
+      "a mark": 10,
+      "a duplicate": 80,
+      "not of the theme": 19,
+      "too long": 11,
+      "another script": 1,
+      "a digit": 2,
+      "the word filter": 1
+     },
+     "shipped": true
+    },
+    "ar-cities": {
+     "count": 3475,
+     "floor": 100,
+     "dropped": {
+      "a mark": 144,
+      "not of the theme": 28,
+      "a duplicate": 54,
+      "too long": 6,
+      "no label": 245,
+      "another script": 66
+     },
+     "shipped": true
+    },
+    "nl-cities": {
+     "count": 3805,
+     "floor": 100,
+     "dropped": {
+      "a mark": 22,
+      "the English name": 26,
+      "a duplicate": 75,
+      "not of the theme": 19,
+      "too long": 8,
+      "another script": 3,
+      "a digit": 1,
+      "no label": 59
+     },
+     "shipped": true
+    },
+    "fr-cities": {
+     "count": 3838,
+     "floor": 100,
+     "dropped": {
+      "the English name": 20,
+      "a duplicate": 68,
+      "a mark": 3,
+      "not of the theme": 27,
+      "too long": 10,
+      "a digit": 2,
+      "the word filter": 1,
+      "no label": 49
+     },
+     "shipped": true
+    },
+    "de-cities": {
+     "count": 3808,
+     "floor": 100,
+     "dropped": {
+      "the English name": 28,
+      "a mark": 10,
+      "a duplicate": 66,
+      "not of the theme": 18,
+      "too long": 11,
+      "another script": 3,
+      "no label": 73,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "id-cities": {
+     "count": 3409,
+     "floor": 100,
+     "dropped": {
+      "a mark": 98,
+      "the English name": 17,
+      "a duplicate": 44,
+      "not of the theme": 13,
+      "too long": 7,
+      "no label": 417,
+      "another script": 10,
+      "a digit": 2,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "it-cities": {
+     "count": 3767,
+     "floor": 100,
+     "dropped": {
+      "a mark": 10,
+      "the English name": 19,
+      "a duplicate": 63,
+      "not of the theme": 36,
+      "too long": 12,
+      "another script": 1,
+      "a digit": 1,
+      "no label": 108,
+      "the word filter": 1
+     },
+     "shipped": true
+    },
+    "pl-cities": {
+     "count": 3754,
+     "floor": 100,
+     "dropped": {
+      "the English name": 19,
+      "a mark": 18,
+      "a duplicate": 64,
+      "not of the theme": 17,
+      "too long": 7,
+      "another script": 1,
+      "no label": 138
+     },
+     "shipped": true
+    },
+    "pt-cities": {
+     "count": 3598,
+     "floor": 100,
+     "dropped": {
+      "a mark": 14,
+      "too long": 14,
+      "the English name": 16,
+      "a duplicate": 64,
+      "not of the theme": 14,
+      "no label": 287,
+      "another script": 11
+     },
+     "shipped": true
+    },
+    "ru-cities": {
+     "count": 3781,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 67,
+      "not of the theme": 17,
+      "a digit": 1,
+      "no label": 105,
+      "another script": 42,
+      "a mark": 4,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "es-cities": {
+     "count": 3746,
+     "floor": 100,
+     "dropped": {
+      "a mark": 9,
+      "the English name": 14,
+      "a duplicate": 70,
+      "not of the theme": 23,
+      "too long": 17,
+      "no label": 135,
+      "another script": 3,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "tr-cities": {
+     "count": 3532,
+     "floor": 100,
+     "dropped": {
+      "a mark": 37,
+      "the English name": 26,
+      "a duplicate": 65,
+      "not of the theme": 12,
+      "too long": 8,
+      "no label": 335,
+      "a digit": 2,
+      "another script": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 3894,
+     "of": 3894,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 3731,
+     "of": 3894,
+     "sharedName": 42,
+     "sameAsEnglish": 2954
+    },
+    "pt": {
+     "labels": 3584,
+     "of": 3894,
+     "sharedName": 75,
+     "sameAsEnglish": 2858
+    },
+    "fr": {
+     "labels": 3821,
+     "of": 3894,
+     "sharedName": 19,
+     "sameAsEnglish": 3135
+    },
+    "de": {
+     "labels": 3796,
+     "of": 3894,
+     "sharedName": 16,
+     "sameAsEnglish": 3137
+    },
+    "it": {
+     "labels": 3751,
+     "of": 3894,
+     "sharedName": 46,
+     "sameAsEnglish": 3130
+    },
+    "nl": {
+     "labels": 3798,
+     "of": 3894,
+     "sharedName": 34,
+     "sameAsEnglish": 3280
+    },
+    "pl": {
+     "labels": 3737,
+     "of": 3894,
+     "sharedName": 56,
+     "sameAsEnglish": 2806
+    },
+    "tr": {
+     "labels": 3522,
+     "of": 3894,
+     "sharedName": 81,
+     "sameAsEnglish": 2652
+    },
+    "id": {
+     "labels": 3395,
+     "of": 3894,
+     "sharedName": 95,
+     "sameAsEnglish": 3016
+    },
+    "ru": {
+     "labels": 3760,
+     "of": 3894,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 3464,
+     "of": 3894,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "ancient-cities": {
+   "retrieved": "2026-12-22",
+   "items": 1553,
+   "lists": {
+    "en-ancient-cities": {
+     "count": 1478,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 2,
+      "a duplicate": 52,
+      "a mark": 18,
+      "too long": 3
+     },
+     "shipped": true
+    },
+    "ar-ancient-cities": {
+     "count": 454,
+     "floor": 100,
+     "dropped": {
+      "a mark": 17,
+      "not of the theme": 1,
+      "another script": 62,
+      "no label": 1016,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "nl-ancient-cities": {
+     "count": 967,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 1,
+      "a duplicate": 19,
+      "too long": 2,
+      "no label": 553,
+      "a mark": 10,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "fr-ancient-cities": {
+     "count": 1120,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 1,
+      "a duplicate": 19,
+      "a mark": 12,
+      "no label": 392,
+      "another script": 1,
+      "too long": 7,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "de-ancient-cities": {
+     "count": 1065,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 1,
+      "no label": 422,
+      "a duplicate": 30,
+      "a mark": 33,
+      "another script": 1,
+      "a hurtful word": 1
+     },
+     "shipped": true
+    },
+    "id-ancient-cities": {
+     "count": 426,
+     "floor": 100,
+     "dropped": {
+      "no label": 1092,
+      "not of the theme": 1,
+      "a mark": 28,
+      "too long": 1,
+      "a duplicate": 1,
+      "another script": 4
+     },
+     "shipped": true
+    },
+    "it-ancient-cities": {
+     "count": 1071,
+     "floor": 100,
+     "dropped": {
+      "the word filter": 1,
+      "not of the theme": 2,
+      "a duplicate": 39,
+      "no label": 422,
+      "a mark": 11,
+      "another script": 3,
+      "too long": 4
+     },
+     "shipped": true
+    },
+    "pl-ancient-cities": {
+     "count": 580,
+     "floor": 100,
+     "dropped": {
+      "no label": 951,
+      "a duplicate": 5,
+      "a mark": 15,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "pt-ancient-cities": {
+     "count": 611,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 2,
+      "a duplicate": 8,
+      "too long": 3,
+      "no label": 907,
+      "a mark": 19,
+      "a digit": 1,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "ru-ancient-cities": {
+     "count": 934,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 3,
+      "another script": 33,
+      "a duplicate": 26,
+      "no label": 543,
+      "a mark": 14
+     },
+     "shipped": true
+    },
+    "es-ancient-cities": {
+     "count": 1196,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 2,
+      "no label": 286,
+      "a duplicate": 40,
+      "too long": 7,
+      "a mark": 21,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "tr-ancient-cities": {
+     "count": 1082,
+     "floor": 100,
+     "dropped": {
+      "a mark": 58,
+      "not of the theme": 1,
+      "no label": 400,
+      "a duplicate": 8,
+      "the English name": 1,
+      "another script": 3
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1478,
+     "of": 1478,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 1188,
+     "of": 1478,
+     "sharedName": 19,
+     "sameAsEnglish": 431
+    },
+    "pt": {
+     "labels": 606,
+     "of": 1478,
+     "sharedName": 50,
+     "sameAsEnglish": 218
+    },
+    "fr": {
+     "labels": 1107,
+     "of": 1478,
+     "sharedName": 10,
+     "sameAsEnglish": 573
+    },
+    "de": {
+     "labels": 1057,
+     "of": 1478,
+     "sharedName": 20,
+     "sameAsEnglish": 620
+    },
+    "it": {
+     "labels": 1069,
+     "of": 1478,
+     "sharedName": 27,
+     "sameAsEnglish": 463
+    },
+    "nl": {
+     "labels": 962,
+     "of": 1478,
+     "sharedName": 16,
+     "sameAsEnglish": 743
+    },
+    "pl": {
+     "labels": 578,
+     "of": 1478,
+     "sharedName": 53,
+     "sameAsEnglish": 245
+    },
+    "tr": {
+     "labels": 1059,
+     "of": 1478,
+     "sharedName": 29,
+     "sameAsEnglish": 727
+    },
+    "id": {
+     "labels": 425,
+     "of": 1478,
+     "sharedName": 61,
+     "sameAsEnglish": 219
+    },
+    "ru": {
+     "labels": 932,
+     "of": 1478,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 449,
+     "of": 1478,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "rivers": {
+   "retrieved": "2026-12-22",
+   "items": 3287,
+   "lists": {
+    "en-rivers": {
+     "count": 3201,
+     "floor": 100,
+     "dropped": {
+      "a mark": 9,
+      "the word filter": 5,
+      "a duplicate": 71,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "ar-rivers": {
+     "count": 1166,
+     "floor": 100,
+     "dropped": {
+      "another script": 219,
+      "a mark": 14,
+      "no label": 1878,
+      "a duplicate": 9,
+      "the word filter": 1
+     },
+     "shipped": true
+    },
+    "nl-rivers": {
+     "count": 2377,
+     "floor": 100,
+     "dropped": {
+      "the English name": 421,
+      "a duplicate": 39,
+      "no label": 432,
+      "too long": 2,
+      "a mark": 13,
+      "another script": 3
+     },
+     "shipped": true
+    },
+    "fr-rivers": {
+     "count": 2908,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 59,
+      "the English name": 39,
+      "no label": 272,
+      "a mark": 5,
+      "too long": 2,
+      "too short": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "de-rivers": {
+     "count": 2752,
+     "floor": 100,
+     "dropped": {
+      "the English name": 314,
+      "a duplicate": 57,
+      "too long": 1,
+      "a mark": 22,
+      "no label": 140,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "id-rivers": {
+     "count": 988,
+     "floor": 100,
+     "dropped": {
+      "a mark": 14,
+      "no label": 2261,
+      "the English name": 20,
+      "a duplicate": 1,
+      "a digit": 1,
+      "too long": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "it-rivers": {
+     "count": 2516,
+     "floor": 100,
+     "dropped": {
+      "the word filter": 3,
+      "a duplicate": 53,
+      "the English name": 19,
+      "no label": 677,
+      "a mark": 16,
+      "a hurtful word": 1,
+      "too long": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "pl-rivers": {
+     "count": 2403,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 63,
+      "no label": 754,
+      "the English name": 52,
+      "a mark": 14,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "pt-rivers": {
+     "count": 1607,
+     "floor": 100,
+     "dropped": {
+      "no label": 1631,
+      "a duplicate": 19,
+      "the English name": 12,
+      "a mark": 15,
+      "another script": 2,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "ru-rivers": {
+     "count": 2861,
+     "floor": 100,
+     "dropped": {
+      "a mark": 38,
+      "a duplicate": 84,
+      "no label": 257,
+      "another script": 45,
+      "too short": 2
+     },
+     "shipped": true
+    },
+    "es-rivers": {
+     "count": 2528,
+     "floor": 100,
+     "dropped": {
+      "a mark": 8,
+      "a duplicate": 38,
+      "no label": 702,
+      "the English name": 8,
+      "too long": 2,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "tr-rivers": {
+     "count": 1860,
+     "floor": 100,
+     "dropped": {
+      "no label": 1337,
+      "a mark": 48,
+      "a duplicate": 23,
+      "the English name": 17,
+      "too long": 1,
+      "another script": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 3201,
+     "of": 3201,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 2502,
+     "of": 3201,
+     "sharedName": 67,
+     "sameAsEnglish": 515
+    },
+    "pt": {
+     "labels": 1589,
+     "of": 3201,
+     "sharedName": 136,
+     "sameAsEnglish": 153
+    },
+    "fr": {
+     "labels": 2893,
+     "of": 3201,
+     "sharedName": 18,
+     "sameAsEnglish": 1021
+    },
+    "de": {
+     "labels": 2750,
+     "of": 3201,
+     "sharedName": 4,
+     "sameAsEnglish": 1082
+    },
+    "it": {
+     "labels": 2508,
+     "of": 3201,
+     "sharedName": 64,
+     "sameAsEnglish": 925
+    },
+    "nl": {
+     "labels": 2362,
+     "of": 3201,
+     "sharedName": 30,
+     "sameAsEnglish": 1061
+    },
+    "pl": {
+     "labels": 2409,
+     "of": 3201,
+     "sharedName": 66,
+     "sameAsEnglish": 779
+    },
+    "tr": {
+     "labels": 1851,
+     "of": 3201,
+     "sharedName": 190,
+     "sameAsEnglish": 151
+    },
+    "id": {
+     "labels": 974,
+     "of": 3201,
+     "sharedName": 215,
+     "sameAsEnglish": 156
+    },
+    "ru": {
+     "labels": 2867,
+     "of": 3201,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 1156,
+     "of": 3201,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "lakes": {
+   "retrieved": "2026-12-22",
+   "items": 5248,
+   "lists": {
+    "en-lakes": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "a mark": 30,
+      "a duplicate": 134,
+      "too long": 10,
+      "a digit": 3,
+      "not of the theme": 3,
+      "another script": 1,
+      "the word filter": 1,
+      "past the maximum": 66
+     },
+     "shipped": true
+    },
+    "ar-lakes": {
+     "count": 812,
+     "floor": 100,
+     "dropped": {
+      "no label": 3946,
+      "too long": 4,
+      "another script": 469,
+      "a mark": 11,
+      "a duplicate": 3,
+      "not of the theme": 1,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "nl-lakes": {
+     "count": 2065,
+     "floor": 100,
+     "dropped": {
+      "the English name": 420,
+      "a mark": 7,
+      "no label": 2709,
+      "a duplicate": 37,
+      "another script": 2,
+      "a digit": 1,
+      "not of the theme": 2,
+      "too long": 5
+     },
+     "shipped": true
+    },
+    "fr-lakes": {
+     "count": 3542,
+     "floor": 100,
+     "dropped": {
+      "the English name": 211,
+      "too long": 17,
+      "a mark": 6,
+      "no label": 1391,
+      "a duplicate": 76,
+      "not of the theme": 2,
+      "a digit": 1,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "de-lakes": {
+     "count": 3070,
+     "floor": 100,
+     "dropped": {
+      "a mark": 11,
+      "the English name": 509,
+      "another script": 2,
+      "no label": 1564,
+      "a duplicate": 81,
+      "a digit": 2,
+      "not of the theme": 2,
+      "too long": 7
+     },
+     "shipped": true
+    },
+    "id-lakes": {
+     "count": 942,
+     "floor": 100,
+     "dropped": {
+      "no label": 4257,
+      "a duplicate": 18,
+      "too long": 5,
+      "the English name": 21,
+      "not of the theme": 1,
+      "a mark": 2,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "it-lakes": {
+     "count": 1712,
+     "floor": 100,
+     "dropped": {
+      "a mark": 3,
+      "the English name": 33,
+      "no label": 3458,
+      "too long": 10,
+      "a duplicate": 28,
+      "not of the theme": 1,
+      "another script": 2,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "pl-lakes": {
+     "count": 1623,
+     "floor": 100,
+     "dropped": {
+      "the English name": 51,
+      "no label": 3540,
+      "a mark": 5,
+      "a duplicate": 22,
+      "too long": 4,
+      "not of the theme": 2,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "pt-lakes": {
+     "count": 1151,
+     "floor": 100,
+     "dropped": {
+      "no label": 4044,
+      "a mark": 3,
+      "a duplicate": 22,
+      "too long": 6,
+      "the English name": 19,
+      "not of the theme": 1,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "ru-lakes": {
+     "count": 2104,
+     "floor": 100,
+     "dropped": {
+      "another script": 368,
+      "no label": 2724,
+      "a duplicate": 46,
+      "a digit": 2,
+      "not of the theme": 2,
+      "too long": 1,
+      "a hurtful word": 1
+     },
+     "shipped": true
+    },
+    "es-lakes": {
+     "count": 2099,
+     "floor": 100,
+     "dropped": {
+      "too long": 18,
+      "a mark": 8,
+      "no label": 3052,
+      "a duplicate": 36,
+      "the English name": 29,
+      "not of the theme": 2,
+      "another script": 2,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "tr-lakes": {
+     "count": 1602,
+     "floor": 100,
+     "dropped": {
+      "no label": 3568,
+      "a mark": 6,
+      "the English name": 23,
+      "too long": 6,
+      "a duplicate": 39,
+      "a digit": 1,
+      "not of the theme": 1,
+      "another script": 2
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 5000,
+     "of": 5000,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 2069,
+     "of": 5000,
+     "sharedName": 362,
+     "sameAsEnglish": 364
+    },
+    "pt": {
+     "labels": 1132,
+     "of": 5000,
+     "sharedName": 376,
+     "sameAsEnglish": 148
+    },
+    "fr": {
+     "labels": 3485,
+     "of": 5000,
+     "sharedName": 159,
+     "sameAsEnglish": 1405
+    },
+    "de": {
+     "labels": 3041,
+     "of": 5000,
+     "sharedName": 117,
+     "sameAsEnglish": 1787
+    },
+    "it": {
+     "labels": 1685,
+     "of": 5000,
+     "sharedName": 375,
+     "sameAsEnglish": 327
+    },
+    "nl": {
+     "labels": 2046,
+     "of": 5000,
+     "sharedName": 278,
+     "sameAsEnglish": 1113
+    },
+    "pl": {
+     "labels": 1598,
+     "of": 5000,
+     "sharedName": 409,
+     "sameAsEnglish": 350
+    },
+    "tr": {
+     "labels": 1581,
+     "of": 5000,
+     "sharedName": 326,
+     "sameAsEnglish": 641
+    },
+    "id": {
+     "labels": 927,
+     "of": 5000,
+     "sharedName": 476,
+     "sameAsEnglish": 95
+    },
+    "ru": {
+     "labels": 2071,
+     "of": 5000,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 789,
+     "of": 5000,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "seas": {
+   "retrieved": "2026-12-22",
+   "items": 3628,
+   "lists": {
+    "en-seas": {
+     "count": 3508,
+     "floor": 100,
+     "dropped": {
+      "a mark": 37,
+      "too long": 7,
+      "a duplicate": 74,
+      "another script": 1,
+      "a hurtful word": 1
+     },
+     "shipped": true
+    },
+    "ar-seas": {
+     "count": 567,
+     "floor": 100,
+     "dropped": {
+      "another script": 118,
+      "no label": 2932,
+      "a mark": 6,
+      "too long": 3,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "nl-seas": {
+     "count": 1139,
+     "floor": 100,
+     "dropped": {
+      "the English name": 395,
+      "too long": 8,
+      "no label": 2062,
+      "a duplicate": 8,
+      "a mark": 13,
+      "another script": 3
+     },
+     "shipped": true
+    },
+    "fr-seas": {
+     "count": 1648,
+     "floor": 100,
+     "dropped": {
+      "the English name": 130,
+      "too long": 15,
+      "no label": 1807,
+      "a mark": 10,
+      "a duplicate": 14,
+      "a digit": 1,
+      "the word filter": 2,
+      "a hurtful word": 1
+     },
+     "shipped": true
+    },
+    "de-seas": {
+     "count": 1678,
+     "floor": 100,
+     "dropped": {
+      "the English name": 645,
+      "a mark": 23,
+      "no label": 1258,
+      "a duplicate": 17,
+      "another script": 3,
+      "too long": 4
+     },
+     "shipped": true
+    },
+    "id-seas": {
+     "count": 504,
+     "floor": 100,
+     "dropped": {
+      "the English name": 68,
+      "no label": 3043,
+      "a mark": 4,
+      "too long": 5,
+      "another script": 3,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "it-seas": {
+     "count": 1283,
+     "floor": 100,
+     "dropped": {
+      "the English name": 90,
+      "no label": 2214,
+      "too long": 9,
+      "a mark": 22,
+      "a duplicate": 7,
+      "another script": 3
+     },
+     "shipped": true
+    },
+    "pl-seas": {
+     "count": 984,
+     "floor": 100,
+     "dropped": {
+      "the English name": 140,
+      "a mark": 33,
+      "no label": 2460,
+      "a duplicate": 5,
+      "too long": 2,
+      "another script": 3,
+      "a hurtful word": 1
+     },
+     "shipped": true
+    },
+    "pt-seas": {
+     "count": 800,
+     "floor": 100,
+     "dropped": {
+      "the English name": 76,
+      "no label": 2731,
+      "too long": 9,
+      "a mark": 4,
+      "a duplicate": 5,
+      "another script": 3
+     },
+     "shipped": true
+    },
+    "ru-seas": {
+     "count": 1099,
+     "floor": 100,
+     "dropped": {
+      "no label": 2320,
+      "another script": 99,
+      "a mark": 103,
+      "a duplicate": 7
+     },
+     "shipped": true
+    },
+    "es-seas": {
+     "count": 1424,
+     "floor": 100,
+     "dropped": {
+      "a mark": 10,
+      "the English name": 75,
+      "too long": 28,
+      "no label": 2075,
+      "a duplicate": 12,
+      "a digit": 1,
+      "another script": 3
+     },
+     "shipped": true
+    },
+    "tr-seas": {
+     "count": 712,
+     "floor": 100,
+     "dropped": {
+      "the English name": 65,
+      "no label": 2825,
+      "a mark": 12,
+      "a duplicate": 5,
+      "too long": 6,
+      "another script": 3
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 3508,
+     "of": 3508,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 1407,
+     "of": 3508,
+     "sharedName": 43,
+     "sameAsEnglish": 238
+    },
+    "pt": {
+     "labels": 795,
+     "of": 3508,
+     "sharedName": 56,
+     "sameAsEnglish": 57
+    },
+    "fr": {
+     "labels": 1620,
+     "of": 3508,
+     "sharedName": 26,
+     "sameAsEnglish": 313
+    },
+    "de": {
+     "labels": 1647,
+     "of": 3508,
+     "sharedName": 20,
+     "sameAsEnglish": 635
+    },
+    "it": {
+     "labels": 1269,
+     "of": 3508,
+     "sharedName": 41,
+     "sameAsEnglish": 189
+    },
+    "nl": {
+     "labels": 1121,
+     "of": 3508,
+     "sharedName": 35,
+     "sameAsEnglish": 368
+    },
+    "pl": {
+     "labels": 974,
+     "of": 3508,
+     "sharedName": 42,
+     "sameAsEnglish": 151
+    },
+    "tr": {
+     "labels": 705,
+     "of": 3508,
+     "sharedName": 55,
+     "sameAsEnglish": 110
+    },
+    "id": {
+     "labels": 501,
+     "of": 3508,
+     "sharedName": 62,
+     "sameAsEnglish": 38
+    },
+    "ru": {
+     "labels": 1091,
+     "of": 3508,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 556,
+     "of": 3508,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "waterfalls": {
+   "retrieved": "2026-12-22",
+   "items": 2005,
+   "lists": {
+    "en-waterfalls": {
+     "count": 1891,
+     "floor": 100,
+     "dropped": {
+      "a mark": 23,
+      "another script": 3,
+      "a duplicate": 56,
+      "too long": 23,
+      "the word filter": 5,
+      "a digit": 4
+     },
+     "shipped": true
+    },
+    "ar-waterfalls": {
+     "count": 152,
+     "floor": 100,
+     "dropped": {
+      "no label": 1794,
+      "another script": 55,
+      "a mark": 3,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "nl-waterfalls": {
+     "count": 284,
+     "floor": 100,
+     "dropped": {
+      "the English name": 78,
+      "no label": 1637,
+      "a mark": 3,
+      "another script": 1,
+      "too long": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "fr-waterfalls": {
+     "count": 472,
+     "floor": 100,
+     "dropped": {
+      "the English name": 51,
+      "no label": 1464,
+      "another script": 3,
+      "too long": 13,
+      "a mark": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "de-waterfalls": {
+     "count": 529,
+     "floor": 100,
+     "dropped": {
+      "the English name": 190,
+      "no label": 1268,
+      "another script": 2,
+      "too long": 6,
+      "a digit": 1,
+      "a duplicate": 2,
+      "a mark": 7
+     },
+     "shipped": true
+    },
+    "id-waterfalls": {
+     "count": 175,
+     "floor": 100,
+     "dropped": {
+      "no label": 1821,
+      "the English name": 7,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "it-waterfalls": {
+     "count": 314,
+     "floor": 100,
+     "dropped": {
+      "the English name": 22,
+      "no label": 1661,
+      "another script": 1,
+      "too long": 5,
+      "a duplicate": 1,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "pl-waterfalls": {
+     "count": 245,
+     "floor": 100,
+     "dropped": {
+      "the English name": 44,
+      "no label": 1711,
+      "another script": 1,
+      "a digit": 1,
+      "a mark": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "pt-waterfalls": {
+     "count": 167,
+     "floor": 100,
+     "dropped": {
+      "no label": 1803,
+      "the English name": 23,
+      "too long": 9,
+      "a digit": 1,
+      "a mark": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "ru-waterfalls": {
+     "count": 294,
+     "floor": 100,
+     "dropped": {
+      "no label": 1655,
+      "another script": 48,
+      "a duplicate": 1,
+      "a mark": 6,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "es-waterfalls": {
+     "count": 416,
+     "floor": 100,
+     "dropped": {
+      "too long": 9,
+      "no label": 1529,
+      "the English name": 47,
+      "a mark": 2,
+      "another script": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "tr-waterfalls": {
+     "count": 143,
+     "floor": 100,
+     "dropped": {
+      "no label": 1852,
+      "the English name": 8,
+      "a mark": 2
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1891,
+     "of": 1891,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 406,
+     "of": 1891,
+     "sharedName": 21,
+     "sameAsEnglish": 105
+    },
+    "pt": {
+     "labels": 163,
+     "of": 1891,
+     "sharedName": 35,
+     "sameAsEnglish": 59
+    },
+    "fr": {
+     "labels": 458,
+     "of": 1891,
+     "sharedName": 28,
+     "sameAsEnglish": 130
+    },
+    "de": {
+     "labels": 522,
+     "of": 1891,
+     "sharedName": 11,
+     "sameAsEnglish": 209
+    },
+    "it": {
+     "labels": 309,
+     "of": 1891,
+     "sharedName": 25,
+     "sameAsEnglish": 103
+    },
+    "nl": {
+     "labels": 281,
+     "of": 1891,
+     "sharedName": 28,
+     "sameAsEnglish": 150
+    },
+    "pl": {
+     "labels": 242,
+     "of": 1891,
+     "sharedName": 32,
+     "sameAsEnglish": 73
+    },
+    "tr": {
+     "labels": 137,
+     "of": 1891,
+     "sharedName": 40,
+     "sameAsEnglish": 22
+    },
+    "id": {
+     "labels": 168,
+     "of": 1891,
+     "sharedName": 38,
+     "sameAsEnglish": 54
+    },
+    "ru": {
+     "labels": 287,
+     "of": 1891,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 150,
+     "of": 1891,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "mountains": {
+   "retrieved": "2026-12-22",
+   "items": 5367,
+   "lists": {
+    "en-mountains": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "a digit": 5,
+      "not of the theme": 75,
+      "a mark": 23,
+      "a duplicate": 66,
+      "too long": 12,
+      "the word filter": 12,
+      "another script": 1,
+      "past the maximum": 173
+     },
+     "shipped": true
+    },
+    "ar-mountains": {
+     "count": 1631,
+     "floor": 100,
+     "dropped": {
+      "a digit": 3,
+      "not of the theme": 22,
+      "no label": 3228,
+      "another script": 462,
+      "a duplicate": 12,
+      "a mark": 6,
+      "too long": 3
+     },
+     "shipped": true
+    },
+    "nl-mountains": {
+     "count": 4234,
+     "floor": 100,
+     "dropped": {
+      "the English name": 881,
+      "a digit": 4,
+      "not of the theme": 68,
+      "a duplicate": 39,
+      "a mark": 23,
+      "too long": 12,
+      "no label": 104,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "fr-mountains": {
+     "count": 4147,
+     "floor": 100,
+     "dropped": {
+      "a digit": 4,
+      "not of the theme": 71,
+      "the English name": 89,
+      "a mark": 7,
+      "too long": 17,
+      "a duplicate": 52,
+      "no label": 979,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "de-mountains": {
+     "count": 3815,
+     "floor": 100,
+     "dropped": {
+      "the English name": 517,
+      "a digit": 4,
+      "not of the theme": 68,
+      "a mark": 27,
+      "no label": 876,
+      "a duplicate": 45,
+      "another script": 6,
+      "too long": 6,
+      "the word filter": 3
+     },
+     "shipped": true
+    },
+    "id-mountains": {
+     "count": 1751,
+     "floor": 100,
+     "dropped": {
+      "a digit": 2,
+      "not of the theme": 25,
+      "a mark": 7,
+      "no label": 3532,
+      "the English name": 21,
+      "a duplicate": 19,
+      "too long": 7,
+      "another script": 3
+     },
+     "shipped": true
+    },
+    "it-mountains": {
+     "count": 3037,
+     "floor": 100,
+     "dropped": {
+      "a digit": 3,
+      "not of the theme": 75,
+      "the English name": 89,
+      "a mark": 13,
+      "no label": 2103,
+      "a duplicate": 30,
+      "too long": 13,
+      "the word filter": 1,
+      "another script": 3
+     },
+     "shipped": true
+    },
+    "pl-mountains": {
+     "count": 2918,
+     "floor": 100,
+     "dropped": {
+      "the English name": 181,
+      "a digit": 2,
+      "not of the theme": 59,
+      "a mark": 10,
+      "no label": 2151,
+      "a duplicate": 32,
+      "too long": 11,
+      "another script": 3
+     },
+     "shipped": true
+    },
+    "pt-mountains": {
+     "count": 2187,
+     "floor": 100,
+     "dropped": {
+      "a digit": 4,
+      "not of the theme": 27,
+      "the English name": 23,
+      "a mark": 6,
+      "no label": 3078,
+      "the word filter": 4,
+      "too long": 13,
+      "a duplicate": 23,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "ru-mountains": {
+     "count": 2079,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 40,
+      "another script": 844,
+      "no label": 2366,
+      "a duplicate": 16,
+      "a mark": 17,
+      "a digit": 3,
+      "too long": 2
+     },
+     "shipped": true
+    },
+    "es-mountains": {
+     "count": 3244,
+     "floor": 100,
+     "dropped": {
+      "a digit": 3,
+      "not of the theme": 73,
+      "the English name": 38,
+      "no label": 1957,
+      "a duplicate": 23,
+      "too long": 18,
+      "a mark": 9,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "tr-mountains": {
+     "count": 2224,
+     "floor": 100,
+     "dropped": {
+      "a digit": 1,
+      "not of the theme": 16,
+      "a mark": 14,
+      "the English name": 27,
+      "no label": 3048,
+      "a duplicate": 26,
+      "too long": 8,
+      "another script": 3
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 5000,
+     "of": 5000,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 3133,
+     "of": 5000,
+     "sharedName": 460,
+     "sameAsEnglish": 1509
+    },
+    "pt": {
+     "labels": 2124,
+     "of": 5000,
+     "sharedName": 788,
+     "sameAsEnglish": 654
+    },
+    "fr": {
+     "labels": 4046,
+     "of": 5000,
+     "sharedName": 267,
+     "sameAsEnglish": 2128
+    },
+    "de": {
+     "labels": 3711,
+     "of": 5000,
+     "sharedName": 121,
+     "sameAsEnglish": 2577
+    },
+    "it": {
+     "labels": 2961,
+     "of": 5000,
+     "sharedName": 452,
+     "sameAsEnglish": 1445
+    },
+    "nl": {
+     "labels": 4089,
+     "of": 5000,
+     "sharedName": 56,
+     "sameAsEnglish": 3303
+    },
+    "pl": {
+     "labels": 2850,
+     "of": 5000,
+     "sharedName": 518,
+     "sameAsEnglish": 1521
+    },
+    "tr": {
+     "labels": 2158,
+     "of": 5000,
+     "sharedName": 793,
+     "sameAsEnglish": 735
+    },
+    "id": {
+     "labels": 1689,
+     "of": 5000,
+     "sharedName": 857,
+     "sameAsEnglish": 381
+    },
+    "ru": {
+     "labels": 2033,
+     "of": 5000,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 1573,
+     "of": 5000,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "mountain-ranges": {
+   "retrieved": "2026-12-22",
+   "items": 3926,
+   "lists": {
+    "en-mountain-ranges": {
+     "count": 3815,
+     "floor": 100,
+     "dropped": {
+      "a mark": 20,
+      "a duplicate": 62,
+      "too long": 18,
+      "not of the theme": 8,
+      "the word filter": 2,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ar-mountain-ranges": {
+     "count": 654,
+     "floor": 100,
+     "dropped": {
+      "too long": 2,
+      "no label": 3194,
+      "another script": 65,
+      "a duplicate": 6,
+      "a mark": 4,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "nl-mountain-ranges": {
+     "count": 1600,
+     "floor": 100,
+     "dropped": {
+      "the English name": 707,
+      "a duplicate": 13,
+      "too long": 12,
+      "no label": 1584,
+      "not of the theme": 7,
+      "a mark": 3
+     },
+     "shipped": true
+    },
+    "fr-mountain-ranges": {
+     "count": 1777,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 39,
+      "the English name": 121,
+      "too long": 28,
+      "a mark": 4,
+      "no label": 1952,
+      "not of the theme": 5
+     },
+     "shipped": true
+    },
+    "de-mountain-ranges": {
+     "count": 1978,
+     "floor": 100,
+     "dropped": {
+      "the English name": 595,
+      "a duplicate": 17,
+      "no label": 1317,
+      "too long": 8,
+      "not of the theme": 4,
+      "a mark": 6,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "id-mountain-ranges": {
+     "count": 437,
+     "floor": 100,
+     "dropped": {
+      "no label": 3463,
+      "the English name": 18,
+      "a mark": 2,
+      "too long": 3,
+      "not of the theme": 3
+     },
+     "shipped": true
+    },
+    "it-mountain-ranges": {
+     "count": 1508,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 12,
+      "the English name": 99,
+      "no label": 2273,
+      "too long": 31,
+      "a mark": 1,
+      "not of the theme": 2
+     },
+     "shipped": true
+    },
+    "pl-mountain-ranges": {
+     "count": 1434,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 18,
+      "the English name": 94,
+      "no label": 2366,
+      "too long": 6,
+      "a mark": 4,
+      "not of the theme": 3,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "pt-mountain-ranges": {
+     "count": 752,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 8,
+      "the English name": 17,
+      "no label": 3115,
+      "too long": 28,
+      "not of the theme": 4,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "ru-mountain-ranges": {
+     "count": 1542,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 20,
+      "no label": 2294,
+      "not of the theme": 5,
+      "a mark": 2,
+      "another script": 60,
+      "too long": 2,
+      "the word filter": 1
+     },
+     "shipped": true
+    },
+    "es-mountain-ranges": {
+     "count": 1587,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 33,
+      "too long": 47,
+      "no label": 2227,
+      "the English name": 21,
+      "not of the theme": 8,
+      "a mark": 3
+     },
+     "shipped": true
+    },
+    "tr-mountain-ranges": {
+     "count": 765,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 4,
+      "no label": 3133,
+      "the English name": 14,
+      "a mark": 4,
+      "too long": 4,
+      "not of the theme": 2
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 3815,
+     "of": 3815,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 1583,
+     "of": 3815,
+     "sharedName": 33,
+     "sameAsEnglish": 349
+    },
+    "pt": {
+     "labels": 743,
+     "of": 3815,
+     "sharedName": 53,
+     "sameAsEnglish": 146
+    },
+    "fr": {
+     "labels": 1774,
+     "of": 3815,
+     "sharedName": 29,
+     "sameAsEnglish": 406
+    },
+    "de": {
+     "labels": 1960,
+     "of": 3815,
+     "sharedName": 14,
+     "sameAsEnglish": 606
+    },
+    "it": {
+     "labels": 1496,
+     "of": 3815,
+     "sharedName": 35,
+     "sameAsEnglish": 284
+    },
+    "nl": {
+     "labels": 1588,
+     "of": 3815,
+     "sharedName": 19,
+     "sameAsEnglish": 711
+    },
+    "pl": {
+     "labels": 1430,
+     "of": 3815,
+     "sharedName": 36,
+     "sameAsEnglish": 263
+    },
+    "tr": {
+     "labels": 762,
+     "of": 3815,
+     "sharedName": 56,
+     "sameAsEnglish": 80
+    },
+    "id": {
+     "labels": 432,
+     "of": 3815,
+     "sharedName": 69,
+     "sameAsEnglish": 90
+    },
+    "ru": {
+     "labels": 1528,
+     "of": 3815,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 647,
+     "of": 3815,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "volcanoes": {
+   "retrieved": "2026-12-22",
+   "items": 1356,
+   "lists": {
+    "en-volcanoes": {
+     "count": 1286,
+     "floor": 100,
+     "dropped": {
+      "a mark": 12,
+      "not of the theme": 39,
+      "too long": 4,
+      "the word filter": 4,
+      "another script": 5,
+      "a duplicate": 5,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "ar-volcanoes": {
+     "count": 394,
+     "floor": 100,
+     "dropped": {
+      "no label": 910,
+      "another script": 39,
+      "not of the theme": 11,
+      "a mark": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "nl-volcanoes": {
+     "count": 940,
+     "floor": 100,
+     "dropped": {
+      "the English name": 209,
+      "a duplicate": 3,
+      "not of the theme": 27,
+      "a mark": 6,
+      "too long": 2,
+      "no label": 164,
+      "another script": 4,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "fr-volcanoes": {
+     "count": 927,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 10,
+      "not of the theme": 39,
+      "another script": 4,
+      "the English name": 17,
+      "no label": 353,
+      "too long": 4,
+      "a digit": 1,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "de-volcanoes": {
+     "count": 773,
+     "floor": 100,
+     "dropped": {
+      "a mark": 4,
+      "the English name": 87,
+      "not of the theme": 29,
+      "a duplicate": 5,
+      "no label": 452,
+      "too long": 1,
+      "another script": 5
+     },
+     "shipped": true
+    },
+    "id-volcanoes": {
+     "count": 411,
+     "floor": 100,
+     "dropped": {
+      "a mark": 3,
+      "no label": 921,
+      "not of the theme": 14,
+      "the English name": 4,
+      "another script": 1,
+      "too long": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "it-volcanoes": {
+     "count": 562,
+     "floor": 100,
+     "dropped": {
+      "no label": 740,
+      "another script": 3,
+      "the English name": 6,
+      "not of the theme": 39,
+      "a mark": 2,
+      "too long": 1,
+      "the word filter": 1,
+      "a duplicate": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "pl-volcanoes": {
+     "count": 477,
+     "floor": 100,
+     "dropped": {
+      "a mark": 3,
+      "the English name": 29,
+      "no label": 830,
+      "not of the theme": 15,
+      "a duplicate": 1,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "pt-volcanoes": {
+     "count": 419,
+     "floor": 100,
+     "dropped": {
+      "the English name": 3,
+      "not of the theme": 21,
+      "no label": 909,
+      "a mark": 1,
+      "too long": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "ru-volcanoes": {
+     "count": 694,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 24,
+      "a duplicate": 4,
+      "another script": 27,
+      "no label": 601,
+      "a mark": 6
+     },
+     "shipped": true
+    },
+    "es-volcanoes": {
+     "count": 745,
+     "floor": 100,
+     "dropped": {
+      "the English name": 2,
+      "not of the theme": 32,
+      "a duplicate": 3,
+      "another script": 3,
+      "no label": 567,
+      "too long": 3,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "tr-volcanoes": {
+     "count": 420,
+     "floor": 100,
+     "dropped": {
+      "a mark": 3,
+      "no label": 919,
+      "the English name": 5,
+      "not of the theme": 7,
+      "too long": 1,
+      "another script": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1286,
+     "of": 1286,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 735,
+     "of": 1286,
+     "sharedName": 14,
+     "sameAsEnglish": 253
+    },
+    "pt": {
+     "labels": 413,
+     "of": 1286,
+     "sharedName": 34,
+     "sameAsEnglish": 163
+    },
+    "fr": {
+     "labels": 921,
+     "of": 1286,
+     "sharedName": 4,
+     "sameAsEnglish": 392
+    },
+    "de": {
+     "labels": 763,
+     "of": 1286,
+     "sharedName": 8,
+     "sameAsEnglish": 406
+    },
+    "it": {
+     "labels": 558,
+     "of": 1286,
+     "sharedName": 27,
+     "sameAsEnglish": 225
+    },
+    "nl": {
+     "labels": 929,
+     "of": 1286,
+     "sharedName": 3,
+     "sameAsEnglish": 531
+    },
+    "pl": {
+     "labels": 472,
+     "of": 1286,
+     "sharedName": 28,
+     "sameAsEnglish": 215
+    },
+    "tr": {
+     "labels": 417,
+     "of": 1286,
+     "sharedName": 37,
+     "sameAsEnglish": 130
+    },
+    "id": {
+     "labels": 406,
+     "of": 1286,
+     "sharedName": 33,
+     "sameAsEnglish": 137
+    },
+    "ru": {
+     "labels": 684,
+     "of": 1286,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 387,
+     "of": 1286,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "islands": {
+   "retrieved": "2026-12-22",
+   "items": 4394,
+   "lists": {
+    "en-islands": {
+     "count": 4219,
+     "floor": 100,
+     "dropped": {
+      "too long": 9,
+      "another script": 14,
+      "a mark": 41,
+      "a duplicate": 103,
+      "the word filter": 3,
+      "not of the theme": 2,
+      "a digit": 3
+     },
+     "shipped": true
+    },
+    "ar-islands": {
+     "count": 1789,
+     "floor": 100,
+     "dropped": {
+      "a mark": 23,
+      "another script": 179,
+      "no label": 2382,
+      "a duplicate": 16,
+      "too long": 1,
+      "not of the theme": 3,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "nl-islands": {
+     "count": 3150,
+     "floor": 100,
+     "dropped": {
+      "too long": 13,
+      "the English name": 737,
+      "a duplicate": 39,
+      "a mark": 33,
+      "not of the theme": 2,
+      "no label": 412,
+      "another script": 4,
+      "the word filter": 1,
+      "a digit": 3
+     },
+     "shipped": true
+    },
+    "fr-islands": {
+     "count": 3766,
+     "floor": 100,
+     "dropped": {
+      "too long": 27,
+      "the English name": 149,
+      "a mark": 13,
+      "a duplicate": 67,
+      "no label": 366,
+      "another script": 3,
+      "not of the theme": 1,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "de-islands": {
+     "count": 3288,
+     "floor": 100,
+     "dropped": {
+      "a mark": 28,
+      "the English name": 527,
+      "another script": 23,
+      "a duplicate": 44,
+      "too long": 6,
+      "no label": 475,
+      "not of the theme": 1,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "id-islands": {
+     "count": 1571,
+     "floor": 100,
+     "dropped": {
+      "the English name": 31,
+      "no label": 2733,
+      "too long": 6,
+      "a mark": 39,
+      "not of the theme": 2,
+      "a duplicate": 9,
+      "another script": 1,
+      "a digit": 1,
+      "the word filter": 1
+     },
+     "shipped": true
+    },
+    "it-islands": {
+     "count": 2974,
+     "floor": 100,
+     "dropped": {
+      "the English name": 136,
+      "no label": 1203,
+      "too long": 20,
+      "not of the theme": 3,
+      "a duplicate": 43,
+      "a mark": 9,
+      "another script": 4,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "pl-islands": {
+     "count": 2377,
+     "floor": 100,
+     "dropped": {
+      "too long": 9,
+      "the English name": 180,
+      "another script": 6,
+      "a duplicate": 40,
+      "no label": 1763,
+      "a mark": 15,
+      "not of the theme": 1,
+      "a digit": 3
+     },
+     "shipped": true
+    },
+    "pt-islands": {
+     "count": 2285,
+     "floor": 100,
+     "dropped": {
+      "the English name": 42,
+      "too long": 19,
+      "no label": 2001,
+      "a duplicate": 25,
+      "a mark": 18,
+      "another script": 2,
+      "not of the theme": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "ru-islands": {
+     "count": 3042,
+     "floor": 100,
+     "dropped": {
+      "a mark": 32,
+      "too long": 1,
+      "a duplicate": 81,
+      "another script": 119,
+      "no label": 1115,
+      "not of the theme": 1,
+      "a digit": 3
+     },
+     "shipped": true
+    },
+    "es-islands": {
+     "count": 3487,
+     "floor": 100,
+     "dropped": {
+      "too long": 29,
+      "the English name": 29,
+      "another script": 3,
+      "a mark": 14,
+      "a duplicate": 63,
+      "no label": 763,
+      "not of the theme": 3,
+      "a digit": 2,
+      "the word filter": 1
+     },
+     "shipped": true
+    },
+    "tr-islands": {
+     "count": 2260,
+     "floor": 100,
+     "dropped": {
+      "a mark": 84,
+      "the English name": 32,
+      "no label": 1984,
+      "too long": 7,
+      "a duplicate": 21,
+      "another script": 2,
+      "not of the theme": 2,
+      "a digit": 1,
+      "the word filter": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 4219,
+     "of": 4219,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 3435,
+     "of": 4219,
+     "sharedName": 63,
+     "sameAsEnglish": 1317
+    },
+    "pt": {
+     "labels": 2249,
+     "of": 4219,
+     "sharedName": 151,
+     "sameAsEnglish": 835
+    },
+    "fr": {
+     "labels": 3716,
+     "of": 4219,
+     "sharedName": 23,
+     "sameAsEnglish": 1602
+    },
+    "de": {
+     "labels": 3247,
+     "of": 4219,
+     "sharedName": 30,
+     "sameAsEnglish": 1660
+    },
+    "it": {
+     "labels": 2919,
+     "of": 4219,
+     "sharedName": 95,
+     "sameAsEnglish": 1098
+    },
+    "nl": {
+     "labels": 3111,
+     "of": 4219,
+     "sharedName": 23,
+     "sameAsEnglish": 1839
+    },
+    "pl": {
+     "labels": 2361,
+     "of": 4219,
+     "sharedName": 110,
+     "sameAsEnglish": 1057
+    },
+    "tr": {
+     "labels": 2228,
+     "of": 4219,
+     "sharedName": 219,
+     "sameAsEnglish": 715
+    },
+    "id": {
+     "labels": 1550,
+     "of": 4219,
+     "sharedName": 134,
+     "sameAsEnglish": 551
+    },
+    "ru": {
+     "labels": 3018,
+     "of": 4219,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 1749,
+     "of": 4219,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "peninsulas": {
+   "retrieved": "2026-12-22",
+   "items": 3267,
+   "lists": {
+    "en-peninsulas": {
+     "count": 3171,
+     "floor": 100,
+     "dropped": {
+      "too long": 7,
+      "a mark": 29,
+      "a duplicate": 53,
+      "a hurtful word": 2,
+      "the word filter": 3,
+      "not of the theme": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ar-peninsulas": {
+     "count": 312,
+     "floor": 100,
+     "dropped": {
+      "no label": 2898,
+      "another script": 53,
+      "a mark": 4
+     },
+     "shipped": true
+    },
+    "nl-peninsulas": {
+     "count": 1112,
+     "floor": 100,
+     "dropped": {
+      "the English name": 534,
+      "too long": 5,
+      "no label": 1574,
+      "a duplicate": 7,
+      "a mark": 32,
+      "the word filter": 1,
+      "not of the theme": 1,
+      "a hurtful word": 1
+     },
+     "shipped": true
+    },
+    "fr-peninsulas": {
+     "count": 1081,
+     "floor": 100,
+     "dropped": {
+      "too long": 8,
+      "the English name": 84,
+      "no label": 2078,
+      "a mark": 11,
+      "a hurtful word": 1,
+      "a duplicate": 3,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "de-peninsulas": {
+     "count": 1462,
+     "floor": 100,
+     "dropped": {
+      "the English name": 925,
+      "too long": 6,
+      "no label": 834,
+      "a mark": 26,
+      "a duplicate": 12,
+      "another script": 1,
+      "a hurtful word": 1
+     },
+     "shipped": true
+    },
+    "id-peninsulas": {
+     "count": 230,
+     "floor": 100,
+     "dropped": {
+      "the English name": 20,
+      "no label": 3010,
+      "too long": 2,
+      "a mark": 5
+     },
+     "shipped": true
+    },
+    "it-peninsulas": {
+     "count": 729,
+     "floor": 100,
+     "dropped": {
+      "the English name": 60,
+      "too long": 6,
+      "no label": 2460,
+      "a mark": 8,
+      "a duplicate": 3,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "pl-peninsulas": {
+     "count": 540,
+     "floor": 100,
+     "dropped": {
+      "the English name": 83,
+      "too long": 4,
+      "a mark": 23,
+      "no label": 2614,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "pt-peninsulas": {
+     "count": 571,
+     "floor": 100,
+     "dropped": {
+      "the word filter": 1,
+      "too long": 6,
+      "the English name": 28,
+      "no label": 2645,
+      "a mark": 13,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "ru-peninsulas": {
+     "count": 640,
+     "floor": 100,
+     "dropped": {
+      "a mark": 77,
+      "another script": 47,
+      "no label": 2493,
+      "a duplicate": 8,
+      "too long": 1,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "es-peninsulas": {
+     "count": 993,
+     "floor": 100,
+     "dropped": {
+      "too long": 8,
+      "no label": 2194,
+      "the English name": 38,
+      "a mark": 22,
+      "a duplicate": 12
+     },
+     "shipped": true
+    },
+    "tr-peninsulas": {
+     "count": 366,
+     "floor": 100,
+     "dropped": {
+      "no label": 2863,
+      "the English name": 26,
+      "a mark": 7,
+      "a duplicate": 2,
+      "too long": 3
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 3171,
+     "of": 3171,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 984,
+     "of": 3171,
+     "sharedName": 26,
+     "sameAsEnglish": 178
+    },
+    "pt": {
+     "labels": 564,
+     "of": 3171,
+     "sharedName": 30,
+     "sameAsEnglish": 113
+    },
+    "fr": {
+     "labels": 1060,
+     "of": 3171,
+     "sharedName": 21,
+     "sameAsEnglish": 267
+    },
+    "de": {
+     "labels": 1438,
+     "of": 3171,
+     "sharedName": 12,
+     "sameAsEnglish": 435
+    },
+    "it": {
+     "labels": 717,
+     "of": 3171,
+     "sharedName": 27,
+     "sameAsEnglish": 143
+    },
+    "nl": {
+     "labels": 1090,
+     "of": 3171,
+     "sharedName": 15,
+     "sameAsEnglish": 373
+    },
+    "pl": {
+     "labels": 534,
+     "of": 3171,
+     "sharedName": 29,
+     "sameAsEnglish": 138
+    },
+    "tr": {
+     "labels": 361,
+     "of": 3171,
+     "sharedName": 35,
+     "sameAsEnglish": 62
+    },
+    "id": {
+     "labels": 227,
+     "of": 3171,
+     "sharedName": 45,
+     "sameAsEnglish": 42
+    },
+    "ru": {
+     "labels": 630,
+     "of": 3171,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 297,
+     "of": 3171,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "deserts": {
+   "retrieved": "2026-12-22",
+   "items": 229,
+   "lists": {
+    "en-deserts": {
+     "count": 220,
+     "floor": 100,
+     "dropped": {
+      "too long": 3,
+      "a mark": 3,
+      "a duplicate": 2,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ar-deserts": {
+     "count": 133,
+     "floor": 100,
+     "dropped": {
+      "no label": 82,
+      "a duplicate": 1,
+      "another script": 9,
+      "a mark": 4
+     },
+     "shipped": true
+    },
+    "nl-deserts": {
+     "count": 96,
+     "floor": 100,
+     "dropped": {
+      "too long": 3,
+      "the English name": 23,
+      "no label": 107
+     },
+     "shipped": false
+    },
+    "fr-deserts": {
+     "count": 131,
+     "floor": 100,
+     "dropped": {
+      "the English name": 4,
+      "no label": 83,
+      "a duplicate": 1,
+      "too long": 9,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "de-deserts": {
+     "count": 129,
+     "floor": 100,
+     "dropped": {
+      "no label": 88,
+      "the English name": 8,
+      "another script": 2,
+      "a duplicate": 1,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "id-deserts": {
+     "count": 67,
+     "floor": 100,
+     "dropped": {
+      "no label": 160,
+      "the English name": 2
+     },
+     "shipped": false
+    },
+    "it-deserts": {
+     "count": 136,
+     "floor": 100,
+     "dropped": {
+      "no label": 83,
+      "too long": 4,
+      "a duplicate": 2,
+      "another script": 1,
+      "the English name": 3
+     },
+     "shipped": true
+    },
+    "pl-deserts": {
+     "count": 99,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 2,
+      "no label": 121,
+      "the English name": 5,
+      "too long": 2
+     },
+     "shipped": false
+    },
+    "pt-deserts": {
+     "count": 110,
+     "floor": 100,
+     "dropped": {
+      "no label": 109,
+      "too long": 4,
+      "a duplicate": 2,
+      "another script": 1,
+      "the English name": 3
+     },
+     "shipped": true
+    },
+    "ru-deserts": {
+     "count": 119,
+     "floor": 100,
+     "dropped": {
+      "no label": 96,
+      "a mark": 1,
+      "another script": 12,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "es-deserts": {
+     "count": 134,
+     "floor": 100,
+     "dropped": {
+      "too long": 8,
+      "no label": 84,
+      "a duplicate": 1,
+      "the English name": 2
+     },
+     "shipped": true
+    },
+    "tr-deserts": {
+     "count": 78,
+     "floor": 100,
+     "dropped": {
+      "no label": 149,
+      "the English name": 1,
+      "too long": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 220,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 132,
+     "of": 220,
+     "sharedName": 9,
+     "sameAsEnglish": 20
+    },
+    "pt": {
+     "labels": 110,
+     "of": 220,
+     "sharedName": 11,
+     "sameAsEnglish": 12
+    },
+    "fr": {
+     "labels": 132,
+     "of": 220,
+     "sharedName": 6,
+     "sameAsEnglish": 27
+    },
+    "de": {
+     "labels": 128,
+     "of": 220,
+     "sharedName": 2,
+     "sameAsEnglish": 32
+    },
+    "it": {
+     "labels": 134,
+     "of": 220,
+     "sharedName": 10,
+     "sameAsEnglish": 23
+    },
+    "nl": {
+     "labels": 96,
+     "of": 220,
+     "sharedName": 9,
+     "sameAsEnglish": 26
+    },
+    "pl": {
+     "labels": 100,
+     "of": 220,
+     "sharedName": 9,
+     "sameAsEnglish": 10
+    },
+    "tr": {
+     "labels": 77,
+     "of": 220,
+     "sharedName": 10,
+     "sameAsEnglish": 4
+    },
+    "id": {
+     "labels": 67,
+     "of": 220,
+     "sharedName": 10,
+     "sameAsEnglish": 9
+    },
+    "ru": {
+     "labels": 116,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 130,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "national-parks": {
+   "retrieved": "2026-12-22",
+   "items": 2770,
+   "lists": {
+    "en-national-parks": {
+     "count": 2302,
+     "floor": 100,
+     "dropped": {
+      "a mark": 49,
+      "another script": 2,
+      "too long": 405,
+      "a duplicate": 10,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "ar-national-parks": {
+     "count": 542,
+     "floor": 100,
+     "dropped": {
+      "too long": 58,
+      "no label": 2109,
+      "another script": 52,
+      "a duplicate": 1,
+      "a mark": 8
+     },
+     "shipped": true
+    },
+    "nl-national-parks": {
+     "count": 1201,
+     "floor": 100,
+     "dropped": {
+      "too long": 216,
+      "the English name": 292,
+      "a mark": 24,
+      "a duplicate": 7,
+      "no label": 1027,
+      "another script": 3
+     },
+     "shipped": true
+    },
+    "fr-national-parks": {
+     "count": 1423,
+     "floor": 100,
+     "dropped": {
+      "too long": 847,
+      "a mark": 11,
+      "a duplicate": 5,
+      "no label": 476,
+      "the English name": 6,
+      "a digit": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "de-national-parks": {
+     "count": 2094,
+     "floor": 100,
+     "dropped": {
+      "another script": 3,
+      "too long": 66,
+      "a mark": 18,
+      "the English name": 21,
+      "a duplicate": 9,
+      "no label": 559
+     },
+     "shipped": true
+    },
+    "id-national-parks": {
+     "count": 417,
+     "floor": 100,
+     "dropped": {
+      "too long": 54,
+      "no label": 2281,
+      "a mark": 5,
+      "the English name": 10,
+      "another script": 3
+     },
+     "shipped": true
+    },
+    "it-national-parks": {
+     "count": 1023,
+     "floor": 100,
+     "dropped": {
+      "too long": 711,
+      "the English name": 12,
+      "a mark": 17,
+      "no label": 999,
+      "a duplicate": 4,
+      "a digit": 1,
+      "another script": 3
+     },
+     "shipped": true
+    },
+    "pl-national-parks": {
+     "count": 990,
+     "floor": 100,
+     "dropped": {
+      "too long": 164,
+      "no label": 1502,
+      "a mark": 69,
+      "a duplicate": 9,
+      "the English name": 32,
+      "another script": 3,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "pt-national-parks": {
+     "count": 550,
+     "floor": 100,
+     "dropped": {
+      "too long": 256,
+      "a mark": 8,
+      "no label": 1941,
+      "the English name": 8,
+      "a duplicate": 3,
+      "another script": 4
+     },
+     "shipped": true
+    },
+    "ru-national-parks": {
+     "count": 1192,
+     "floor": 100,
+     "dropped": {
+      "too long": 19,
+      "a mark": 26,
+      "a duplicate": 6,
+      "no label": 1496,
+      "another script": 31
+     },
+     "shipped": true
+    },
+    "es-national-parks": {
+     "count": 1491,
+     "floor": 100,
+     "dropped": {
+      "too long": 757,
+      "a mark": 16,
+      "a duplicate": 7,
+      "no label": 491,
+      "the English name": 6,
+      "a digit": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "tr-national-parks": {
+     "count": 671,
+     "floor": 100,
+     "dropped": {
+      "too long": 72,
+      "no label": 2008,
+      "a mark": 6,
+      "a duplicate": 3,
+      "the English name": 7,
+      "another script": 3
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 2302,
+     "of": 2302,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 1453,
+     "of": 2302,
+     "sharedName": 3,
+     "sameAsEnglish": 22
+    },
+    "pt": {
+     "labels": 535,
+     "of": 2302,
+     "sharedName": 27,
+     "sameAsEnglish": 11
+    },
+    "fr": {
+     "labels": 1365,
+     "of": 2302,
+     "sharedName": 8,
+     "sameAsEnglish": 19
+    },
+    "de": {
+     "labels": 1853,
+     "of": 2302,
+     "sharedName": 6,
+     "sameAsEnglish": 17
+    },
+    "it": {
+     "labels": 996,
+     "of": 2302,
+     "sharedName": 6,
+     "sameAsEnglish": 7
+    },
+    "nl": {
+     "labels": 1128,
+     "of": 2302,
+     "sharedName": 4,
+     "sameAsEnglish": 28
+    },
+    "pl": {
+     "labels": 939,
+     "of": 2302,
+     "sharedName": 19,
+     "sameAsEnglish": 10
+    },
+    "tr": {
+     "labels": 647,
+     "of": 2302,
+     "sharedName": 18,
+     "sameAsEnglish": 13
+    },
+    "id": {
+     "labels": 405,
+     "of": 2302,
+     "sharedName": 33,
+     "sameAsEnglish": 6
+    },
+    "ru": {
+     "labels": 1067,
+     "of": 2302,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 516,
+     "of": 2302,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
   }
  }
 }

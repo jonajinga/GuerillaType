@@ -57,6 +57,7 @@ import earthlife from "./themes/earthlife.mjs";
 import animals from "./themes/animals.mjs";
 import plants from "./themes/plants.mjs";
 import physical from "./themes/physical.mjs";
+import places from "./themes/places.mjs";
 
 /* English, the ten main languages of the plan's first tier, and Arabic
    (plans/word-lists.md, section 5.2). A theme is built in each of them
@@ -71,7 +72,7 @@ export const DEEP = 1000;
 export const TOP = 300;
 
 /* The families the themes stand in, in the order /wordlists/ shows them. */
-export const FAMILIES = [["medicine", "Medicine and the body"], ["science", "Science"], ["nature", "Living things"], ["culture", "Culture"]];
+export const FAMILIES = [["medicine", "Medicine and the body"], ["science", "Science"], ["nature", "Living things"], ["places", "Places"], ["culture", "Culture"]];
 
 /* A theme's scientific names are one more list on its page, by this id
    and in no language but Latin's letters. */
@@ -84,7 +85,7 @@ export const CLOSED_SHARE = 0.7; // another language keeps a closed set at 70 pe
 /* Each file of themes/ holds the themes of one part of the catalog, in
    the order a family lists them. Its held entries sit in hold/ under the
    same name. */
-export const THEMES = [...earthlife.filter((t) => t.family === "medicine"), ...first, ...earthlife.filter((t) => t.family !== "medicine"), ...physical, ...animals, ...plants];
+export const THEMES = [...earthlife.filter((t) => t.family === "medicine"), ...first, ...earthlife.filter((t) => t.family !== "medicine"), ...physical, ...animals, ...plants, ...places];
 
 /* Element symbols: one list, the same in every language, made from the
    elements snapshot (its ?sym), in the order of their atomic numbers. */
