@@ -92,6 +92,8 @@ const LAZY_AHEAD = 2000;
 /* The text made past the cursor is kept to about this much, so a chapter of
    hundreds of paragraphs never has all its letters on the page at once. */
 const LAZY_WINDOW = 14000;
+/* The letters that join a lam before them into one shape. */
+const ALEF = /^[\u0622\u0623\u0625\u0627\u0671]$/;
 
 export class Renderer {
   constructor(container, caretStyle = "line", options = {}) {
@@ -1161,8 +1163,20 @@ export class Renderer {
     if (w < this._posCount) this._posCount = w;
   }
 
+  /* Lam and the alef after it are one shape in Arabic letters. Marked
+     wrong, either is drawn apart from the other, and cleared they join
+     again: the word grows or shrinks by a letter though no letter in it
+     changed. Asked before the mark is written; `wrong` is the mark to be. */
+  _markJoined(i, wrong) {
+    const c = this.chars[i];
+    if (c.el.classList.contains("tt-char--incorrect") === wrong) return;
+    const at = (k) => (this.chars[k] || {}).ch;
+    if ((c.ch === "ل" && ALEF.test(at(i + 1) || "")) || (ALEF.test(c.ch) && at(i - 1) === "ل")) this._glyphChanged(i);
+  }
+
   setCorrect(i) {
     const c = this.chars[i]; if (!c) return;
+    this._markJoined(i, false);
     c.el.classList.remove("tt-char--incorrect", "tt-char--extra");
     c.el.classList.add("tt-char--correct");
     // Restore the original target char in case it was swapped to the
@@ -1175,6 +1189,7 @@ export class Renderer {
   setIncorrect(i, typedCh) {
     if (this.blind) { this.setCorrect(i); return; }
     const c = this.chars[i]; if (!c) return;
+    this._markJoined(i, true);
     c.el.classList.remove("tt-char--correct", "tt-char--extra");
     c.el.classList.add("tt-char--incorrect");
     if (c.isSpace) {
@@ -1203,6 +1218,7 @@ export class Renderer {
      from typed and untyped text, in its own letters. */
   setSkipped(i) {
     const c = this.chars[i]; if (!c) return;
+    this._markJoined(i, false);
     c.el.classList.remove("tt-char--correct", "tt-char--incorrect", "tt-char--extra");
     c.el.classList.add("tt-char--skipped");
     if (!c.isSpace && c.el.textContent !== c.ch) {
@@ -1212,6 +1228,7 @@ export class Renderer {
   }
   setUntyped(i) {
     const c = this.chars[i]; if (!c) return;
+    this._markJoined(i, false);
     c.el.classList.remove("tt-char--correct", "tt-char--incorrect", "tt-char--extra", "tt-char--skipped");
     if (!c.isSpace && c.el.textContent !== c.ch) {
       c.el.textContent = c.ch;

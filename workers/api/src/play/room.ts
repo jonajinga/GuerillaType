@@ -3,7 +3,9 @@ import { judgeOf } from "../judge.js";
 import { CLEAR_AFTER_MS, LOBBY_ALONE_MS, RECONNECT_GRACE_MS } from "../live/limits.js";
 import { GAMES, PLAYS, SAYS, parseClient } from "../../../../src/assets/js/together/messages.js";
 import { ACTS } from "../../../../src/assets/js/together/acts.js";
-import { SeatRoom, type Att, type Seat } from "./seats.js";
+import { NotKept, SeatRoom, type Att, type Seat } from "./seats.js";
+import { ROUND_MESSAGES, ROUND_MS, spendPlay } from "./limits.js";
+import { HttpError } from "../http.js";
 
 /* A game played together (plans/games.md, section 7): the referee. One
    GameRoom for each room, named by its code. It decides who sits where,
@@ -13,7 +15,9 @@ import { SeatRoom, type Att, type Seat } from "./seats.js";
 
    NO TICK. A strike and a beat are worked out from the seed and the start.
    The rules are carried on to the present when a message comes, and the
-   one alarm is the next moment something falls due with nobody typing.
+   one alarm is the next moment something falls due with nobody typing. It
+   is set for the strike or the beat itself, once, and moved only if that
+   passes with someone still to be heard.
 
    EVERY SEAT IS PLAYED. A seat with nobody in it, a person who has not
    said they are ready, and one whose connection dropped are all played by
@@ -21,22 +25,25 @@ import { SeatRoom, type Att, type Seat } from "./seats.js";
    are ready or back, in the middle of a round or not, so nobody waits for
    another's connection and nobody arrives too late.
 
-   WHAT IT KEEPS. The seats and a copy of the state, at most one each five
-   seconds, so that a room put to sleep in mid-round wakes where it was.
+   WHAT IT KEEPS. The seats as they change, and a copy of the state, at most
+   one each fifteen seconds. A person who drops needs only the seats. The
+   copy is for a room taken out of memory in mid-round, which is rare: a
+   round is never quiet for the ten seconds that put a room to sleep. Such a
+   room takes up from its copy and forgives what fell due meanwhile.
    All of it goes ten minutes after the last round. Nothing is written
    anywhere else: these games feed no board. */
 
 export type GameId = "raid" | "tug";
 type Info = { code: string; game: GameId; size: number; maker: string; state: "lobby" | "play" | "finished"; seed: number; at: number; order: number[]; round: number; won: boolean };
 type Rules = {
-  s: { version: number; over: string }; to(t: number): void; wake(): number | null; save(): unknown;
+  s: { version: number; over: string }; to(t: number): void; wake(): number | null; soon(): number | null; woke(t: number): void; save(): unknown;
   give(n: number, game: boolean, t: number, pace?: number): void;
 };
 type Act = { order(seed: number, won: boolean): number[]; make(o: unknown): Rules; state(r: Rules): unknown; act(r: Rules, n: number, m: unknown, t: number): boolean };
 const acts = ACTS as unknown as Record<GameId, Act>;
 const games = GAMES as unknown as Record<GameId, { sizes: number[]; seats(size: number): number; side(n: number, size: number): number }>;
 export const LEAD_MS = 4_000;
-export const SAVE_MS = 5_000;
+export const SAVE_MS = 15_000;
 
 export class GameRoom extends SeatRoom {
   private info: Info | null | undefined;
@@ -44,6 +51,8 @@ export class GameRoom extends SeatRoom {
   private told = -1;
   private savedAt = 0;
   private alarmAt = 0;
+  private paidTo = 0;
+  private messages = 0;
 
   /* ---- for the base ---- */
   private get i(): Info | null { return this.info === undefined ? (this.info = this.read<Info>("info")) : this.info; }
@@ -86,6 +95,7 @@ export class GameRoom extends SeatRoom {
     for (const s of this.socks()) if (s.att.n >= 0) await this.tell(s.ws, s.att, seats);
   }
   private tellState(ws?: WebSocket) {
+    if (!this.i) return;   // it closed meanwhile
     const m = { t: "st", r: this.i!.round, s: acts[this.i!.game].state(this.rules()!) };
     if (ws) this.to(ws, m); else this.toAll(m);
   }
@@ -95,7 +105,9 @@ export class GameRoom extends SeatRoom {
     const i = this.i;
     if (!i || i.state === "lobby") return null;
     if (this.live) return this.live;
-    this.live = this.make(this.read("save"));
+    const kept = this.read("save");
+    this.live = this.make(kept);
+    if (kept && i.state === "play") this.live.woke(this.now());
     return this.live;
   }
   private make(saved: unknown): Rules {
@@ -128,6 +140,7 @@ export class GameRoom extends SeatRoom {
     const i = this.i!, seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
     this.set({ state: "play", seed, at: now + LEAD_MS, order: acts[i.game].order(seed, i.won), round: i.round + 1 });
     this.live = this.make(null);
+    this.paidTo = 0;
     this.told = -1;
     this.save(true);
     await this.tellAll();
@@ -147,7 +160,10 @@ export class GameRoom extends SeatRoom {
     r.to(now);
     if (r.s.version !== this.told) { this.told = r.s.version; this.tellState(); this.save(); }
     if (r.s.over) { await this.finish(r); return; }
-    await this.wakeAt(Math.max(now + 20, r.wake() ?? now + 20));
+    this.paidTo ||= this.i!.at + ROUND_MS;
+    if (now > this.paidTo) { this.paidTo = now + ROUND_MS; if (!(await this.again())) return; }
+    const soon = r.soon() ?? 0;
+    await this.wakeAt(Math.max(now + 20, soon > now ? soon : r.wake() ?? 0));
   }
   private async finish(r: Rules) {
     this.save(true);
@@ -159,8 +175,8 @@ export class GameRoom extends SeatRoom {
   }
   private async wakeAt(t: number) {
     if (Math.abs(t - this.alarmAt) < 5) return;
+    try { await this.ctx.storage.setAlarm(t); } catch (e) { throw new NotKept(String((e as Error)?.message ?? e)); }
     this.alarmAt = t;
-    await this.ctx.storage.setAlarm(t);
   }
 
   /* ---- people ---- */
@@ -213,14 +229,43 @@ export class GameRoom extends SeatRoom {
     if (m.t === "start") {
       this.sweepGone();
       if (this.seat(att.n)?.key !== this.makerKey()) { this.err(ws, "not_maker"); return; }
-      this.run(`UPDATE seat SET ready = 1 WHERE n = ?`, att.n);
-      await this.ctx.blockConcurrencyWhile(() => this.start());
+      await this.alone(async () => {
+        if (this.i!.state === "play") return;
+        try { await spendPlay(this.env, att.key, "play_round"); } catch (e) {
+          if (!(e instanceof HttpError)) throw e;
+          this.err(ws, "spent");
+          return;
+        }
+        this.run(`UPDATE seat SET ready = 1 WHERE n = ?`, att.n);
+        await this.start();
+      });
     }
   }
 
-  private forget() { this.info = null; this.live = null; this.alarmAt = 0; this.told = -1; }
+  protected forget() { this.info = null; this.live = null; this.alarmAt = 0; this.told = -1; this.paidTo = 0; }
+
+  /* ---- what the day allows (limits.ts) ---- */
+  protected async tally(): Promise<boolean> {
+    if (++this.messages < ROUND_MESSAGES) return true;
+    this.messages = 0;
+    return this.again();
+  }
+  /* One more round counted against the maker and the day, or the room is
+     closed and everyone told why. */
+  private async again(): Promise<boolean> {
+    if (!this.i) return true;
+    try { await spendPlay(this.env, this.makerKey(), "play_round"); return true; } catch (e) {
+      if (!(e instanceof HttpError)) throw e;
+      await this.close("spent");
+      this.forget();
+      return false;
+    }
+  }
 
   async alarm(): Promise<void> {
+    try { await this.rang(); } catch (e) { await this.ended(e); }
+  }
+  private async rang(): Promise<void> {
     this.alarmAt = 0;
     const i = this.i;
     if (!i) return;

@@ -235,7 +235,7 @@ if (B && built && API) {
   const rows = (p, sel) => p.$$eval(`${sel} .glist__row`, (rs) => rs.map((r) => [...r.children].map((s) => {
     /* A count is two spans: the short one drawn, the words for a screen reader. */
     const shown = s.querySelector(':scope > [aria-hidden="true"]'), said = s.querySelector(":scope > .visually-hidden");
-    return shown && said ? `${shown.textContent.trim()} (${said.textContent.trim()})` : s.textContent.trim();
+    return shown && said && !s.matches(".place") ? `${shown.textContent.trim()} (${said.textContent.trim()})` : s.textContent.trim();
   }).join(" = ")));
 
   {

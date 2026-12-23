@@ -5,7 +5,7 @@
 
    Node:
      A. The table: six slots in the page's order, no kind in two slots,
-        and every kind with its word, its phrase, a Lucide icon the site
+        and every kind with its word, its phrase, an icon the site
         holds, and its list. Counts shown to visitors are made from it.
      B. Every day from the first day of the deal to the end of the built
         months has its five dealt picks, each in its own slot and of a
@@ -141,7 +141,7 @@ console.log("## A. The table of the set");
   chk(SLOTS.map((s) => s.id).join() === "short,passage,verse,prose,speech,daily" && SET_SIZE === 6 && DEALT.length === 5, "six slots in the page's order, five of them dealt from the Library", SLOTS.map((s) => s.id).join());
   chk(new Set(kinds).size === kinds.length && kinds.every((k) => KINDS[k]) && Object.keys(KINDS).every((k) => kinds.includes(k)), "no kind is in two slots, and every kind is in the table");
   const bad = Object.entries(KINDS).filter(([, k]) => !k.label || !k.one || !k.list || !fs.existsSync(path.resolve("src/assets/img/icons", `${k.icon}.svg`)));
-  chk(bad.length === 0, "every kind has its word, its phrase, its list and a Lucide icon the site holds", bad.map(([id]) => id).join());
+  chk(bad.length === 0, "every kind has its word, its phrase, its list and an icon the site holds", bad.map(([id]) => id).join());
   chk(SLOTS.find((s) => s.id === "short").cap === 60 && DEALT.filter((s) => s.id !== "short").every((s) => s.cap === CAP) && CAP === 400, "the caps: 60 words for something short, 400 for the rest");
   chk(SET_SENTENCE === "something short, a quote, verse, prose, a speech, and the daily text" && todaySet.sentence === SET_SENTENCE && todaySet.size === SET_SIZE && todaySet.libraryKinds === 16, "the sentence that names the set and its counts are made from the table", `${SET_SENTENCE} | ${todaySet.libraryKinds}`);
   const meta = JSON.parse(read("src/_data/pageMeta.json"))["/today/"], page = read("src/today.njk");

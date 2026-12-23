@@ -6,7 +6,7 @@ description: "Old riddles in rhyme and prose, from three books printed from 1846
 {#- The riddles (release 215; the owner, 29 November 2026: "Proverbs
     and riddles should have a library page as a list kind of like
     idioms"), on the idioms' list (partials/corpus/list.njk): each row
-    is a riddle, its answer hidden until Show the answer, and it types
+    is a riddle, its answer hidden until Answer is pressed, and it types
     that riddle (?mode=riddle&pz=<id>), where the answer is what is
     typed. Riddles mode stays on the mode bar for one at random. The
     explanation and the credits are in the i box. -#}
@@ -18,7 +18,7 @@ description: "Old riddles in rhyme and prose, from three books printed from 1846
 
 {% infoSheet "riddles-about", "About the riddles", "riddles-mode" %}
   <div class="corpus-about">
-    <p>{{ riddles.items.length | num }} riddles from old books. The answer stays hidden until you press Show the answer.</p>
+    <p>{{ riddles.items.length | num }} riddles from old books. The answer stays hidden until you press Answer.</p>
     <p>Press a riddle to type its answer as the book gives it, leaving off a first "a", "an", or "the". A check marks one you typed to the end at 80% accuracy or better.</p>
     {%- for s in riddles.sources %}
     <p>From <cite class="work">{{ s.title }}</cite>{% if s.by and s.by != "Anonymous" %}, by {{ s.by }}{% endif %}, {{ s.printed }}. {{ s.rights }} Typed from <a href="{{ s.url }}" rel="noopener">{{ s.host }}</a>.</p>

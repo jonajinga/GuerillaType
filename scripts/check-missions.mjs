@@ -275,15 +275,17 @@ console.log("\n## C. The field report");
   const r = F.fieldReport(prof, iso(mon), { now });
   const text = F.reportText(r);
   chk(r && r.id === "fr-2026-11-16" && r.kind === "field_report" && r.at === new Date(2026, 10, 23).toISOString(), "one report for the week, dated the Monday after", r && r.at);
-  chk(r.title === "Field report: the week of November 16" && r.lead === "Briefing for November 16 to 22.", "its title and its lead, as a briefing", `${r.title} | ${r.lead}`);
-  chk(r.body[0] === "You typed for one hour and 40 minutes on five days: 20 runs and three rounds of games.", "what you typed: the time typed without the games' (release 243), days, runs and rounds", r.body[0]);
-  chk(r.body[1] === "Your best run was 37.00 wpm at 95% accuracy, a quote, on Friday.", "the best run, leaving out the flagged one", r.body[1]);
-  chk(r.body[2] === "Your pace rose from Lookout to Scout. Courier begins at 40 wpm. Your measured speed is 36.00 wpm.", "the rank's progress and where the next begins, the speed never rounded up (release 243)", r.body[2]);
-  chk(r.key && r.key.k === "j" && r.key.acc === 85 && /One key to work on: j, typed right 85% of the time\./.test(text), "one key to work on, never the space bar", JSON.stringify(r.key));
+  const v = (rep, id) => { const x = rep.rows.find((y) => y.id === id); return x ? `${x.label} = ${x.value}${x.sub ? ` | ${x.sub}` : ""}` : ""; };
+  chk(r.title === "Field report: the week of November 16", "its title names the week", r.title);
+  chk(r.rows.map((x) => x.id).slice(0, 7).join() === "time,days,runs,games,best,pace,measured" && r.rows.some((x) => x.id === "key"), "the week as rows, a name and its figure (the owner, December 22, 2026)", r.rows.map((x) => x.id).join());
+  chk(v(r, "time") === "Time typed = 1 h 40 min" && v(r, "days") === "Days = 5 of 7" && v(r, "runs") === "Runs = 20" && v(r, "games") === "Rounds of games = 3", "what you typed: the time typed without the games' (release 243), days, runs and rounds", text);
+  chk(v(r, "best") === "Best run = 37.00 wpm | Quote, Friday, 95%", "the best run, leaving out the flagged one", v(r, "best"));
+  chk(v(r, "pace") === "Pace = Scout | Up from Lookout" && v(r, "measured") === "Measured speed = 36.00 wpm | Courier begins at 40 wpm", "the rank's progress and where the next begins, the speed never rounded up (release 243)", `${v(r, "pace")} / ${v(r, "measured")}`);
+  chk(r.key && r.key.k === "j" && v(r, "key") === "Key to work on = 85% | Typed right" && /Key to work on: j 85%/.test(text), "one key to work on, never the space bar", JSON.stringify(r.key));
   chk(!DASH.test(text) && !/undefined|NaN|null/.test(text), "no dash, and nothing missing", text);
   chk(F.fieldReport(prof, iso(add(mon, -7)), { now }) === null, "no report for a week with nothing typed");
   const cpm = F.fieldReport(prof, iso(mon), { now, unit: "cpm", speed: (w) => `${Math.round(w * 5)} cpm` });
-  chk(/Courier begins at 200 cpm/.test(cpm.body[2]) && /185 cpm/.test(cpm.body[1]), "every speed in the person's unit");
+  chk(/Courier begins at 200 cpm/.test(v(cpm, "measured")) && /185 cpm/.test(v(cpm, "best")), "every speed in the person's unit");
   const listed = F.fieldReports(prof, { now });
   chk(listed.length === 1 && listed[0].week === "2026-11-16", "the inbox shows the finished weeks with typing, within 30 days", listed.map((x) => x.week).join(","));
   chk(F.fieldReports({ ...prof, preferences: { fieldReport: false } }, { now }).length === 0, "none with Field reports off");
@@ -292,15 +294,15 @@ console.log("\n## C. The field report");
   chk(F.unseenReports(prof, now) === 1 && F.unseenReports(F.markSeen(JSON.parse(JSON.stringify(prof)), listed), now) === 0, "new until the inbox is opened");
   chk(F.fieldReports(prof, { now: new Date(2026, 11, 24) }).length === 0, "after 30 days it is no longer shown, as any dispatch");
   const down = { ...prof, skill: { ...skill, days: { [iso(add(mon, -2))]: { [tid]: [5000, 41, 9, atMin] }, [iso(add(mon, 4))]: { [tid]: [5000, 36, 8, atMin] } } } };
-  chk(/^Your pace is Scout now, down from Courier\. Your rank is kept\./.test(F.fieldReport(down, iso(mon), { now }).body[2]), "a pace that fell says so plainly, and that the rank is kept");
+  chk(v(F.fieldReport(down, iso(mon), { now }), "pace") === "Pace = Scout | Down from Courier. Your rank is kept.", "a pace that fell says so plainly, and that the rank is kept");
   /* C4: the Coach's result for the week, one line, from its log. */
   const outcome = (week, over = {}) => ({ week, aim: "accuracy", sittings: { done: 3, of: 4 }, followed: true, measures: [{ id: "acc", finding: null, keys: [], before: 94, after: 95.2, better: true }], steps: ["test-accuracy"], ...over });
   chk(r.coach === null && !/From the Coach/.test(text), "C4. no Coach line when the Coach holds no result for the week", JSON.stringify(r.coach));
   const withCoach = { ...prof, coach: { aim: "accuracy", plan: null, log: [outcome("2026-11-16")] } };
   const rc = F.fieldReport(withCoach, iso(mon), { now });
   chk(rc.coach && rc.coach.text === "Accuracy went from 94.0% to 95.2%" && rc.coach.href === "/coach/", "C4. the Coach's line is the Coach's own words (lastWeekWords), linked to the Coach", JSON.stringify(rc.coach));
-  chk(F.reportText(rc).split("\n").some((l) => l === "From the Coach: Accuracy went from 94.0% to 95.2%."), "C4. the report's text carries the line", F.reportText(rc));
-  chk(rc.body.length === r.body.length && JSON.stringify(rc.body) === JSON.stringify(r.body), "C4. the rest of the report is the same with the line");
+  chk(F.reportText(rc).split("\n").some((l) => l === "From the Coach: Accuracy went from 94.0% to 95.2%"), "C4. the report's text carries the line", F.reportText(rc));
+  chk(JSON.stringify(rc.rows) === JSON.stringify(r.rows), "C4. the rest of the report is the same with the line");
   chk(F.fieldReport({ ...prof, coach: { aim: "auto", plan: null, log: [outcome("2026-11-09")] } }, iso(mon), { now }).coach === null, "C4. another week's result is not this week's line");
   const still = F.fieldReport({ ...prof, coach: { aim: "auto", plan: null, log: [outcome("2026-11-16", { followed: false, sittings: { done: 0, of: 4 } })] } }, iso(mon), { now });
   chk(still.coach.text === "Last week's plan is still good" && !DASH.test(F.reportText(still)), "C4. a week not followed says the plan is still good, with no dash", F.reportText(still));
@@ -1372,8 +1374,9 @@ if (B && built) {
            levels are 12 and 3 days back, so on a Sunday last week's report
            starts before the first of them and says the first measured pace
            (engine/field-report.js), which is true of that profile. */
-        chk(/^Briefing for /.test(b) && /You typed for .* on seven days/.test(b) && /Your best run was \d+\.\d\d wpm at \d+% accuracy/.test(b) && /(rose from|held at|first measured pace was) /.test(b) && /One key to work on: j, typed right 91% of the time\./.test(b) && /This week's orders are on Missions\./.test(b),
-          "the briefing: what you typed, the best run, the rank, one key, and the way to Missions", b);
+        chk(/^Time typed\d+ h|^Time typed\d+ min/.test(b) && /Days7 of 7/.test(b) && /Best run.*\d+\.\d\d wpm/.test(b) && /Pace(Up from|Held at|Your first measured pace)/.test(b) && /Key to work onTyped rightj 91%/.test(b),
+          "the ledger: what you typed, the best run, the pace, and one key", b);
+        chk(await p.evaluate(() => { const a = document.querySelector('.inbox__row[data-kind="field_report"] [data-action="open"]'); return !!a && a.textContent === "This week's missions" && a.getAttribute("href") === "/you/missions/"; }), "and the way to Missions");
         if (width === 390 && theme === "light") {
           const sw = await p.evaluate(() => { const i = document.getElementById("inbox-fieldreport"); return i && { checked: i.checked, disabled: i.disabled }; });
           chk(sw && sw.checked && !sw.disabled, "Field reports, in What can reach you, on to begin with", JSON.stringify(sw));
@@ -1395,7 +1398,7 @@ if (B && built) {
           chk(!del.rows.includes(want[0].id) && del.gone.includes(want[0].id.slice(3)), "Delete keeps a report away", JSON.stringify(del));
         }
         if (width === 390 && theme === "light") {
-          /* C4: the Coach's result for the newest report's week, one line, linked to the Coach. */
+          /* C4: the Coach's result for the newest report's week, one row, linked to the Coach. */
           const week = want[0].id.slice(3);
           await p.evaluate(async (w) => {
             const { updateActive } = await import("/assets/js/profiles.js");
@@ -1407,9 +1410,9 @@ if (B && built) {
           const line = await p.evaluate(() => {
             const li = document.querySelector('.inbox__row[data-kind="field_report"]');
             const a = li && li.querySelector('.inbox__report a[href="/coach/"]');
-            return { text: a ? a.parentElement.textContent : "", link: a ? a.textContent : "", paras: li ? li.querySelectorAll(".inbox__report p").length : 0 };
+            return { text: a ? a.textContent : "" };
           });
-          chk(line.text === "From the Coach: Accuracy went from 94.0% to 95.2%." && line.link === "Accuracy went from 94.0% to 95.2%", "C4. the Field Post draws the Coach's line, linked to the Coach", JSON.stringify(line));
+          chk(line.text === "From the CoachAccuracy went from 94.0% to 95.2%", "C4. the Field Post draws the Coach's row, linked to the Coach", JSON.stringify(line));
           await shot(p, `field-post-coach-${width}-${theme}`);
         }
         await shot(p, `field-post-${width}-${theme}`);

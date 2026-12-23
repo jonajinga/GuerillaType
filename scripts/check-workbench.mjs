@@ -262,8 +262,8 @@ const anchor = await p.evaluate(() => document.querySelector('#tt-live-keyboard-
 chk(anchor === "start", "F. legend position: top left draws the legend in the corner", anchor);
 await p.locator('#wb-part-legends [data-v="front"]').click();
 await p.waitForTimeout(60);
-const frontY = await p.evaluate(() => { const g = document.querySelector('#tt-live-keyboard-svg [data-code="KeyF"]'); return +g.querySelector(".live-kb__lbl").getAttribute("y") - +g.querySelector(".live-kb__cap").getAttribute("y"); });
-chk(frontY > 36, "F. legend position: front edge draws the legend low on the cap", String(frontY));
+const frontY = await p.evaluate(() => { const g = document.querySelector('#tt-live-keyboard-svg [data-code="KeyF"]'), c = g.querySelector(".live-kb__cap"); return (+g.querySelector(".live-kb__lbl").getAttribute("y") - +c.getAttribute("y")) / +c.getAttribute("height"); });
+chk(frontY > 0.7 && frontY < 0.9, "F. legend position: front edge draws the legend low on the cap", String(frontY));
 const marks0 = await p.locator("#tt-live-keyboard-svg .live-kb__shifted").count();
 await p.locator("#wb-shifted").focus();
 await p.keyboard.press("Space");
@@ -277,9 +277,9 @@ await open(p, "feel");
 await p.locator('#wb-part-feel [data-v="clicky"]').click();
 chk((await attr(p, "#tt-live-keyboard", "data-feel")) === "clicky" && (await kbStyle(p, "--kb-down")) === "45ms" && (await kbStyle(p, "--kb-up")) === "150ms", "F. feel: clicky goes down in 45 ms and up in 150");
 await p.locator('#wb-part-feel [data-v="tactile"]').click();
-chk((await kbStyle(p, "--kb-down")) === "70ms" && (await kbStyle(p, "--kb-up")) === "110ms", "F. feel: tactile 70 and 110");
+chk((await kbStyle(p, "--kb-down")) === "70ms" && (await kbStyle(p, "--kb-up")) === "130ms", "F. feel: tactile 70 and 130");
 await p.locator('#wb-part-feel [data-v="linear"]').click();
-chk((await kbStyle(p, "--kb-down")) === "60ms" && (await kbStyle(p, "--kb-up")) === "110ms", "F. feel: linear 60 and 110");
+chk((await kbStyle(p, "--kb-down")) === "60ms" && (await kbStyle(p, "--kb-up")) === "120ms", "F. feel: linear 60 and 120");
 await p.locator('#wb-part-feel [data-v="deep"]').click();
 chk((await kbStyle(p, "--kb-travel")) === "5px", "F. depth: deep");
 await p.locator('#wb-part-feel [data-v="shallow"]').click();
@@ -472,9 +472,10 @@ chk(typeof boxes.before === "string" && boxes.before === boxes.drawn, "J. the fi
 chk(!under.hidden && under.feel === "clicky" && under.light === "trail" && under.size === "large" && under.down === "45ms", "J. the typing page draws its feel, light and legend size", JSON.stringify(under));
 const shape = await p.evaluate(() => { const svg = document.getElementById("tt-live-keyboard-svg"); const xs = [...svg.querySelectorAll('[data-code="KeyQ"],[data-code="KeyA"]')].map((g) => +g.querySelector(".live-kb__cap").getAttribute("x")); return xs; });
 chk(shape.length === 2 && shape[0] === shape[1], "J. and its form (straight columns: Q and A line up)", JSON.stringify(shape));
-await p.keyboard.type("a");
+await p.keyboard.down("a");
 await p.waitForTimeout(120);
 const typed = await p.evaluate(() => !!document.querySelector("#tt-live-keyboard-svg .is-pressed, #tt-live-keyboard-svg .is-down"));
+await p.keyboard.up("a");
 chk(typed, "J. a key typed on the typing page lights and presses the keyboard");
 /* The desk gives way to the build. */
 const wants = await p.evaluate(async () => {
@@ -614,7 +615,7 @@ const wornNow = await p.evaluate(() => {
   return {
     values: [...document.querySelectorAll("details[data-part] [data-value]")].map((v) => v.textContent.trim()),
     skin: h.getAttribute("data-skin"), caseVar: h.style.getPropertyValue("--kbs-case"), profile: h.dataset.profile,
-    walls: svg.querySelectorAll(".live-kb__wall").length, caps: svg.querySelectorAll(".live-kb__cap").length,
+    walls: svg.querySelectorAll(".live-kb__wall").length, tops: svg.querySelectorAll(".live-kb__top--scoop").length, fronts: ["Digit1", "KeyQ", "KeyA", "KeyZ"].map((c) => { const k = svg.querySelector(`[data-code="${c}"]`), w = k.querySelector(".live-kb__wall"), t = k.querySelector(".live-kb__cap"); return +w.getAttribute("y") + +w.getAttribute("height") - +t.getAttribute("y") - +t.getAttribute("height"); }), caps: svg.querySelectorAll(".live-kb__cap").length,
     artisan: !!(bq && bq.querySelector(".live-kb__artisan svg, .live-kb__artisan path, .live-kb__artisan circle")), artisanKey: bq && bq.getAttribute("data-artisan"),
     face: bq && bq.querySelector(".live-kb__artisan svg") ? [...bq.querySelectorAll(".live-kb__artisan [data-part]")].map((e) => `${e.getAttribute("data-part")} ${e.getAttribute("d")} ${e.getAttribute("fill")}`).join("|") : "",
     cable: !!svg.querySelector(".live-kb__cable"), rest: !!svg.querySelector(".live-kb__rest"), mat: !!svg.querySelector(".live-kb__mat"), matColor: h.style.getPropertyValue("--kb-mat"),
@@ -623,7 +624,7 @@ const wornNow = await p.evaluate(() => {
 });
 chk(wornNow.values.join("|") === "Plain|Walnut with dovetails|Olive and sand, sculpted|Medium, center|Your picture on Escape|Next key|Deep|Red cable, walnut rest, navy mat|Linear, normal", "M. each row shows the part worn at its right", JSON.stringify(wornNow.values));
 chk(!!wornNow.skin && /light-dark/.test(wornNow.caseVar), "M. the keycaps and case show on the keyboard as colors", JSON.stringify([wornNow.skin, wornNow.caseVar]));
-chk(wornNow.profile === "sculpted" && wornNow.walls > 40 && wornNow.walls <= wornNow.caps, "M. the profile shapes the caps: each stands on a wall", JSON.stringify([wornNow.profile, wornNow.walls, wornNow.caps]));
+chk(wornNow.profile === "sculpted" && wornNow.walls === wornNow.caps && wornNow.tops > 40 && wornNow.fronts.every((v, i, a) => v > 0 && (!i || v < a[i - 1])), "M. the profile shapes the caps: each stands on a base, tilted by its row, with a scooped top", JSON.stringify([wornNow.profile, wornNow.walls, wornNow.caps, wornNow.tops, wornNow.fronts]));
 chk(wornNow.artisan && wornNow.artisanKey === "gorilla", "M. the artisan key is drawn on the key in Escape's place", JSON.stringify([wornNow.artisan, wornNow.artisanKey]));
 /* The key is the header's picture, part for part: the same face and the same bandana. */
 const myFace = await p.evaluate(async () => {
@@ -660,6 +661,53 @@ await p.waitForTimeout(400);
 const plainOn = await p.evaluate(() => ({ skin: document.getElementById("tt-live-keyboard").getAttribute("data-skin"), artisan: !!document.querySelector(".live-kb__artisan") }));
 chk(plainOn.skin === null && plainOn.artisan === false, "M. Use the plain keyboard in Settings turns the parts' colors and artisan key off", JSON.stringify(plainOn));
 await setPrefs(p, { plainKeyboard: false });
+
+/* The motion (December 2026): the plain keyboard's keys stand on a base and
+   sink into it by less than it shows; a tap inside one frame is seen and
+   never sticks; a new part's colors cross the keyboard from left to right,
+   another board's keys come up in place, and nothing at all moves on the first
+   drawing or with less motion asked for. */
+for (const reducedMotion of ["no-preference", "reduce"]) {
+  const still = reducedMotion === "reduce", c = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion }), q = await c.newPage();
+  await q.goto(BASE + "/privacy/");
+  await q.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js"), at = "2026-12-01T00:00:00.000Z", own = ["keyboard-form-tkl", "keyboard-caps-olive", "keyboard-caps-navy"];
+    m.updateActive((x) => { x.preferences = { ...(x.preferences || {}), keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: ["keyboard-caps-olive"], settings: { depth: "deep" } }] } }; x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at, price: 50 }])) }; return x; });
+  });
+  await q.goto(BASE + "/keyboard/");
+  await q.waitForFunction(() => { const h = document.getElementById("tt-live-keyboard"); return h && h.hasAttribute("data-skin") && document.querySelector('.wb-choice[data-k="keycaps:keyboard-caps-navy"]'); }, null, { timeout: 15000 });
+  await q.waitForTimeout(600); // the first colors have settled
+  const m = await q.evaluate(async () => {
+    const h = document.getElementById("tt-live-keyboard"), frame = () => new Promise(requestAnimationFrame);
+    const key = (code) => h.querySelector(`[data-code="${code}"]`), first = h.getAttribute("data-dressing");
+    const wall = key("KeyG").querySelector(".live-kb__wall"), cap = key("KeyG").querySelector(".live-kb__cap");
+    const shows = +wall.getAttribute("y") + +wall.getAttribute("height") - +cap.getAttribute("y") - +cap.getAttribute("height");
+    const travel = parseFloat(h.style.getPropertyValue("--kb-travel"));
+    for (const t of ["keydown", "keyup"]) document.dispatchEvent(new KeyboardEvent(t, { code: "KeyG", key: "g", bubbles: true }));
+    const tap = []; for (let i = 0; i < 4; i++) { await frame(); tap.push(key("KeyG").classList.contains("is-down")); }
+    const watch = async (k) => {
+      const left = "Backquote", right = "Backslash", at = {}, kinds = new Set(), was = { l: getComputedStyle(key(left).querySelector(".live-kb__cap")).fill, r: getComputedStyle(key(right).querySelector(".live-kb__cap")).fill };
+      document.querySelector(`.wb-choice[data-k="${k}"]`).click();
+      const t0 = performance.now();
+      while (performance.now() - t0 < 900) {
+        await frame();
+        if (h.getAttribute("data-dressing")) kinds.add(h.getAttribute("data-dressing"));
+        const l = key(left), r = key(right); if (!l || !r) continue;
+        if (at.l === undefined && getComputedStyle(l.querySelector(".live-kb__cap")).fill !== was.l) at.l = performance.now() - t0;
+        if (at.r === undefined && getComputedStyle(r.querySelector(".live-kb__cap")).fill !== was.r) at.r = performance.now() - t0;
+      }
+      return { kinds: [...kinds], l: at.l, r: at.r, after: h.getAttribute("data-dressing") };
+    };
+    return { first, shows, travel, tap, colors: await watch("keycaps:keyboard-caps-navy"), board: await watch("board:keyboard-form-tkl") };
+  });
+  const how = still ? "with less motion" : "with motion";
+  chk(m.first === null && m.shows > m.travel, `M. ${how}: the keyboard is still when it is first drawn, and a deep press is shorter than the base it sinks into`, JSON.stringify([m.first, m.shows, m.travel]));
+  chk(m.tap[0] === true && m.tap[3] === false, `M. ${how}: a tap inside one frame is seen, and the key comes up`, JSON.stringify(m.tap));
+  chk(still ? !m.colors.kinds.length && !m.board.kinds.length && Math.abs(m.colors.r - m.colors.l) < 60 : m.colors.kinds.join() === "colors" && m.colors.r - m.colors.l > 80 && m.board.kinds.join() === "board",
+    `M. ${how}: ${still ? "a new part and a new board are simply there" : "new colors cross the keyboard from left to right, and a new board's keys come up"}`, JSON.stringify([m.colors, m.board]));
+  chk(m.colors.after === null && m.board.after === null, `M. ${how}: and nothing is left moving`, JSON.stringify([m.colors.after, m.board.after]));
+  await c.close();
+}
 
 /* a part sold away reads as the site's own, and its id stays */
 const withoutCaps = Object.values(ALL_PARTS).filter((id) => id !== ALL_PARTS.keycaps && id !== ALL_PARTS.voice);

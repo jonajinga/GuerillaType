@@ -1022,9 +1022,12 @@ function announce(type, detail) {
   } catch { /* an announcement must never cost the write */ }
 }
 
-export function addProfile(name) {
+/* `local`: it stays in this browser, whoever is signed in (a pupil's on a
+   shared computer, social/not-you.js; sync/reconcile.js, keep-local). */
+export function addProfile(name, { local = false } = {}) {
   const ps = getProfilesToChange();
   const np = newProfile(name);
+  if (local) np.sync = { mode: "local" };
   // Somebody made this one on purpose, and the stamp says so. It is what
   // tells it apart from the Default every browser makes for itself, which
   // sync may replace with the account's own profile if it was never used

@@ -15,12 +15,14 @@
    one game that came last. /games/ showed it large until December 10,
    2026 (the owner: no large card for any game); it is a tile like the
    rest now, and the mark is kept for whatever names the newest game. */
+import { withPlaceIcons } from "../../lib/icon-family.js";
 import site from "./site.js";
 /* The record needs the account service, so the build without accounts has
    no such mode and says nothing of it. */
 const ACCOUNTS = site.accounts.enabled;
 
-export default [
+/* Each link takes the icon of its own address (lib/icon-family.js). */
+export default withPlaceIcons([
   {
     id: "catch",
     title: "Catch the Word",
@@ -274,4 +276,4 @@ export default [
       "A night never gets harder or easier because of how you are doing. The pace and the wave set it, and you choose the pace before it starts.",
     ],
   },
-];
+]);

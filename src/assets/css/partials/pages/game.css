@@ -28,7 +28,7 @@
 .gx-start__line[hidden]{display:none}
 .gx-start__words{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
 .gx-start__go{min-height:52px;justify-content:center}
-.gx-start__go .icon{width:20px;height:20px}
+.gx-start__go .icon{width:1.25rem;height:1.25rem}
 
 /* The end card arrives as the results card does (plans/motion-2.md, M8). */
 @media (prefers-reduced-motion:no-preference){
@@ -89,7 +89,7 @@
 .gx-length__name{font-weight:var(--fw-medium)}
 .gx-length__box{position:relative;justify-self:end;width:min(100%,16rem)}
 .gx-length select{width:100%;height:50px;margin:0;padding:0 48px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-weight:var(--fw-semibold);text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none;cursor:pointer}
-.gx-length .icon{position:absolute;right:14px;top:50%;width:20px;height:20px;margin-top:-10px;pointer-events:none}
+.gx-length .icon{position:absolute;right:14px;top:50%;width:1.25rem;height:1.25rem;margin-top:-10px;pointer-events:none}
 /* Pace: one stepper. The range input fills the middle, unseen, under its
    own number, so a press, a drag and the arrow keys all reach it. */
 .gx-pace[hidden]{display:none}
@@ -98,7 +98,7 @@
 .gx-pace__box{display:flex;justify-self:end;width:min(100%,16rem);border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-1)}
 .gx-pace__box:focus-within{outline:2px solid var(--ring,var(--fg-0));outline-offset:2px}
 .gx-pace__step{flex:0 0 48px;height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-.gx-pace__step .icon{width:20px;height:20px}
+.gx-pace__step .icon{width:1.25rem;height:1.25rem}
 .gx-pace__step[data-end]{color:var(--fg-2);cursor:default}
 .gx-pace__mid{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center}
 /* The slider fills the box between the two steps, 48 px high, and draws
@@ -157,8 +157,8 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-stat__value,.gx-hud__best dd{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
 .gx-hud__best dd{font-weight:var(--fw-regular);color:var(--fg-1)}
 .gx-heart{display:inline-flex;color:var(--fg-0)}
-.gx-heart .icon{width:20px;height:20px;vertical-align:-3px}
-.gx-heart.is-full .icon{fill:currentColor}
+.gx-heart .icon{width:1.25rem;height:1.25rem;vertical-align:-3px}
+.gx-heart.is-full .icon{fill-rule:nonzero}
 .gx-heart:not(.is-full){color:var(--fg-2)}
 
 .gx-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;contain:strict}
@@ -242,7 +242,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 @keyframes gx-float{to{opacity:0;translate:0 -2.6em}}
 .gx-catch__banner{position:absolute;top:var(--space-3);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-3);border:1px solid var(--fg-0);border-radius:var(--radius-pill);background:var(--bg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 .gx-catch__banner[hidden]{display:none}
-.gx-catch__banner .icon{width:18px;height:18px}
+.gx-catch__banner .icon{width:1.25rem;height:1.25rem}
 .gx-catch.is-frozen .gx-fall{color:var(--fg-1)}
 /* Guard: six towers along the ground, each a few blocks. One that is down
    is a low line of rubble, and a word on its way to it is drawn lighter,
@@ -278,7 +278,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 /* The record: whose run the ghost is, over the race and on the end card. */
 .gx-race__note:has(.icon),.gx-race__whose{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;overflow-wrap:anywhere}
 .gx-race__whose{margin:var(--space-3) 0;font-size:var(--fs-200);color:var(--fg-2)}
-.gx-race__note .icon,.gx-race__whose .icon{flex:none;width:16px;height:16px;margin-inline-end:var(--space-2)}
+.gx-race__note .icon,.gx-race__whose .icon{flex:none;width:1rem;height:1rem;margin-inline-end:var(--space-2)}
 .gx-arena[data-compact] .gx-race__road{height:34px}
 .gx-arena[data-compact] .gx-race__car .icon{width:26px;height:26px}
 .gx-arena[data-compact] .gx-race__note{display:none}

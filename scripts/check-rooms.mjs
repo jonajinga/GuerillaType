@@ -12,6 +12,8 @@
      D. The end: every card tells the same story, and the room plays again.
      E. Tug of War from the other side: yours is always on the left.
      G. A camp: its row on Camps, the room its members see, and the way in.
+     I. The day's rounds used up: Start says so, the room stays, and
+        playing alone still works.
      F. No text is cut and nothing scrolls sideways, on a phone or a
         computer, in either theme.
 
@@ -30,7 +32,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url)), B = (process.env.BAS
 if (!B || !existsSync(join(ROOT, "_site", "games", "together", "index.html"))) { console.log("SKIP  rooms needs BASE_URL and a build with accounts and rooms: GT_ACCOUNTS=1, and GT_PLAY_ROOMS=1 while PLAY_ON is \"0\""); process.exit(0); }
 let passed = 0, failed = 0;
 const chk = (ok, what, seen = "") => { ok ? passed++ : failed++; console.log(`${ok ? "PASS" : "FAIL"}  ${what}${!ok && seen !== "" ? `: ${typeof seen === "string" ? seen : JSON.stringify(seen)}` : ""}`); };
-const service = await localService(ROOT, B, ["PLAY_ON:1", "LIVE_ON:1"]);
+const service = await localService(ROOT, B, ["PLAY_ON:1", "LIVE_ON:1", "PLAY_ROUNDS_DAILY:3"]);
 const browser = await chromium.launch(), errors = [], faults = new Set();
 async function person(name, o = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", ...o }), p = await ctx.newPage();
@@ -175,8 +177,22 @@ async function tug() {
   await Promise.all([look(A, "7-tug"), look(F, "7-tug")]);
 }
 
+/* The raid was started twice and the rope once: three, all this service
+   allows in a day. */
+async function spent() {
+  const A = await person("late"), line = /^There are no more rounds with friends today\. Try again tomorrow\. You can still play alone\.$/;
+  await signIn(A, B, service.api, "room-e@example.com");
+  await A.goto(`${B}/games/together/`); await A.click("#tg-make"); await A.waitForSelector("#tg-invite:not([hidden])"); await A.click("#tg-go");
+  const told = await wait(A, (s) => new RegExp(s).test(document.getElementById("tg-note").textContent), line.source);
+  chk(told && (await A.evaluate(() => window.__ttRaid.state)) === "start" && /room=/.test(A.url()), "I. with the day's rounds used up, Start says so and the room stays", await A.textContent("#tg-note"));
+  await look(A, "9-spent");
+  await A.click("#tg-out"); await must(A, () => !document.getElementById("tg-make").hidden); await A.click("#tg-go");
+  chk(await wait(A, () => window.__ttRaid.state === "play"), "I. and alone, the game still starts");
+}
+
 try {
   await Promise.all([raid(), tug()]);
+  await spent();
   chk(!faults.size, "F. no text is cut and nothing scrolls sideways", [...faults].slice(0, 8));
   chk(!errors.length, "no page error", errors.slice(0, 4));
 } catch (e) { chk(false, "the gate ran to its end", String(e).slice(0, 700) + " | " + errors.slice(0, 3).join(" | ")); }

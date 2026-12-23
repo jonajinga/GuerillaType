@@ -38,7 +38,7 @@
   <div class="mc-first">
     {%- if pn.first %}
     <a class="mc-lead{{ link }}" href="{{ pn.first.href }}" data-menu-first="{{ pn.first.id }}"{% if pn.first.id == "next-lesson" %} data-next-lesson data-nav-item="next-lesson"{% endif %}{% if url == pn.first.href %} aria-current="page"{% endif %}>
-      <span class="mc-lead__icon" aria-hidden="true">{% inlineSvg pn.first.icon %}</span>
+      <span class="mc-lead__icon" aria-hidden="true">{% inlineSvg pn.first.icon, 24 %}</span>
       <span class="mc-lead__text"><span class="mc-lead__label section-panel__text">{{ pn.first.label }}</span>{% if pn.first.id == "mission" %}<span class="mc-lead__line" data-mission-count hidden></span>{% endif %}{% if pn.first.id == "today" %}<span class="mc-lead__line" data-today-count hidden></span>{% endif %}</span>
       <span class="mc-lead__go" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
     </a>
@@ -71,7 +71,7 @@
       <{{ h }} class="mc-group__title" id="{{ ns }}-g-{{ g.id }}">{{ g.label }}</{{ h }}>
       <ul class="mc-rows" aria-labelledby="{{ ns }}-g-{{ g.id }}">
         {%- for i in g.items %}
-        <li{% if i.signedIn %} data-signed-in-only{% endif %}{% if i.only == "group" %} data-group-only{% endif %}><a class="mc-row{{ link }}" href="{{ i.href }}"{% if url == i.href %} aria-current="page"{% endif %}>{% inlineSvg i.icon %}<span class="mc-row__label">{{ i.panelLabel or i.label }}</span></a></li>
+        <li{% if i.signedIn %} data-signed-in-only{% endif %}{% if i.only == "group" %} data-group-only{% endif %}><a class="mc-row{{ link }}" href="{{ i.href }}"{% if url == i.href %} aria-current="page"{% endif %}>{% menuIcon i.icon, url == i.href %}<span class="mc-row__label">{{ i.panelLabel or i.label }}</span></a></li>
         {%- endfor %}
       </ul>
     </section>

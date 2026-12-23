@@ -454,7 +454,7 @@ for (const dep of ["satori", "@resvg/resvg-wasm", "yoga-wasm-web"]) {
   chk([1, 2].every((pb) => /PERSONAL BEST/.test(words(pb)) && !/ALL-TIME/.test(words(pb))) && !/PERSONAL BEST/.test(words(0)), "a run's picture calls a best what the card calls it");
   chk(/December 22, 2026/.test(words(0)), "and writes its day in full");
   const sheet = readFileSync(join(ROOT, "src", "assets", "js", "share", "share.js"), "utf8");
-  chk(/data-share-copy-image hidden>\$\{ICONS\.copyImage\}/.test(sheet) && /copyImage: S\(`<rect width="14" height="14" x="8" y="8"/.test(sheet), "Copy the image wears Lucide's copy, and Copy link its link");
+  chk(/data-share-copy-image hidden>\$\{ICONS\.copyImage\}/.test(sheet) && /icons:start [^*]*copyImage=copy copy=link/.test(sheet), "Copy the image wears the copy icon, and Copy link its link");
   chk(/`Making the video, \$\{Math\.round\(prog\.value \* 100\)\}%`/.test(sheet), "a video being made says how far it is");
 }
 /* Parse the rule block rather than grepping: the first version of this

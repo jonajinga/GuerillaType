@@ -262,7 +262,7 @@ export default {
           title: out.quit ? "Race ended" : rec ? (won ? "You beat the record" : "The record stands") : won ? "You won" : "The ghost won",
           rows: [
             ["Result", won ? "Won" : `${pct(cursor)} of the way`],
-            ["Time", (ms / 1000).toFixed(1) + "s"],
+            ["Time", (ms / 1000).toFixed(1) + " s"],
             rec ? ["Record", speedText(rec.wpm, api.unit)] : ["Ghost", ruleText(ghostWpm, api.unit)],
           ],
         };

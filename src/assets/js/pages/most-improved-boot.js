@@ -17,6 +17,7 @@
    every number here is the service's own. */
 
 import { boardName, isBoard, ordinal, resetText } from "../lb/boards.js";
+import { placeLabel } from "../lb/place-cell.js";
 import { codenameBits, PROVEN } from "../social/rank-tag.js";
 import { setCount } from "../util/count.js";
 import { gainText, mineView, failText } from "../lb/improved.js";
@@ -107,8 +108,8 @@ function row(label, value) {
   r.className = "glist__row";
   const l = document.createElement("span");
   l.className = "glist__label";
-  /* A label is words, or words and a codename with its rank. */
-  if (Array.isArray(label)) l.append(...label); else l.textContent = label;
+  /* A label is words, or a place, how it is read, and a codename. */
+  if (Array.isArray(label)) placeLabel(l, ...label); else l.textContent = label;
   const v = document.createElement("span");
   v.className = "glist__value";
   if (value && typeof value === "object") setCount(v, value.short, value.words); else v.textContent = value;
@@ -121,7 +122,7 @@ function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
   const me = signedIn() ? account.getAccount().user.handle : null;
   el.entries.replaceChildren(...entries.map((e) => {
-    const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN)], gainText(e.gain));
+    const li = row([e.rank, `${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN)], gainText(e.gain));
     li.dataset.handle = e.handle;
     if (me && e.handle === me) li.classList.add("is-me");
     return li;

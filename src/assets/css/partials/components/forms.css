@@ -30,7 +30,7 @@ input[type="text"],input[type="search"],input[type="email"],input[type="url"],in
      (field-sizing) and never wider than its row, and a row lets it
      drop under the row's name, at the right, when the two do not fit
      on one line, so on a phone it may take the row's width;
-   - ends in the site's chevron (Lucide chevron-down, in the muted ink)
+   - ends in the site's chevron (chevron-down, in the muted ink)
      where the browser lets a select's button be styled (appearance:
      base-select on the button only: the list it opens is still the
      browser's own, with its keyboard, type-ahead and a phone's own
@@ -48,8 +48,8 @@ input[type="text"],input[type="search"],input[type="email"],input[type="url"],in
 @supports (appearance: base-select){
   :where(select:not([multiple],[size],[hidden])){appearance:base-select;display:inline-flex;align-items:center;gap:.35rem}
   :where(select:not([multiple],[size],[hidden]))::picker-icon{
-    content:"";flex:none;width:16px;height:16px;background:var(--fg-2);
-    -webkit-mask:url(/assets/img/icons/chevron-down.svg) center/contain no-repeat;
-    mask:url(/assets/img/icons/chevron-down.svg) center/contain no-repeat;
+    content:"";flex:none;width:1rem;height:1rem;background:var(--fg-2);
+    -webkit-mask:url(/assets/img/icons/chevron-down.svg?v=b406e364) center/contain no-repeat;
+    mask:url(/assets/img/icons/chevron-down.svg?v=b406e364) center/contain no-repeat;
   }
 }
