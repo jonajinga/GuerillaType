@@ -22,7 +22,7 @@ Start with what changed last, and whether it is the site or the service.
 **The site looks wrong or a page is missing.**
 1. Open the project's latest build in Cloudflare Pages and read its log.
 2. Eleventy's after-build steps log a warning and carry on when they fail, so a deploy can succeed and still lack something. Search the log for `[11ty:`. A warning names the step: `guide-index` (the guide's search then answers "busy"), `agent-search-index`, `markdown-copies`, `indexnow-pages`, or `og` (no link-preview cards). The minify step stops the build when it fails.
-3. The free plan takes at most 20,000 files in a deploy. `check-markdown` fails a build over 18,500.
+3. The free plan takes at most 20,000 files in a deploy. The reading data goes to the data host and does not count. `check-markdown` fails a build that would send more than 13,000, or that holds more than 20,000 with the reading data beside the pages.
 4. A browser may hold an old copy: scripts and styles carry `?v=<build>`, and the service worker clears its caches at each deploy (`npm run upgrade` checks that a returning browser keeps working).
 
 **Sign-in, sync, boards or races fail.**
