@@ -363,6 +363,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | Method | Path | What it does |
 |---|---|---|
 | GET | `/keyboards/partners` | The partner keyboards on sale. Public. |
+| GET | `/keyboards/shelf` | The keyboards on the shelf, newest first, each read from its maker's public page. Anyone may read it. |
 | GET | `/trade` | The Trading Post as the account sees it: coins, items, listings, offers and trades. |
 | POST | `/trade/add` | Adds, once, the count of a profile that joined the account after its ledger had started. |
 | POST | `/trade/buy` | Buys an item from the Supply Depot with coins. |
@@ -467,6 +468,9 @@ To run the service on your own machine, read `workers/api/README.md`.
 | POST | `/desk/chat/unblock` | Unblocks a visitor. |
 | GET | `/desk/count` | The number of new threads. |
 | GET | `/desk/insights` | Counts and the newest handles. |
+| GET | `/desk/keyboard-shelf` | Whose keyboards are on the shelf, and whether each shows now. |
+| POST | `/desk/keyboard-shelf` | Puts a codename's keyboard on the shelf. |
+| POST | `/desk/keyboard-shelf/remove` | Takes a codename's keyboard off the shelf. |
 | GET | `/desk/messages` | Every message thread, with counts. |
 | DELETE | `/desk/messages/:id` | Deletes a thread. |
 | GET | `/desk/messages/:id` | One thread. |

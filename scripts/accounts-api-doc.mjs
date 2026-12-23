@@ -436,6 +436,10 @@ const DESCRIBE = {
   "GET /desk/test-coins": "Coins granted for testing.",
   "POST /desk/test-coins": "Grants test coins to a handle.",
   "POST /desk/test-coins/remove": "Removes a grant.",
+  "GET /keyboards/shelf": "The keyboards on the shelf, newest first, each read from its maker's public page. Anyone may read it.",
+  "GET /desk/keyboard-shelf": "Whose keyboards are on the shelf, and whether each shows now.",
+  "POST /desk/keyboard-shelf": "Puts a codename's keyboard on the shelf.",
+  "POST /desk/keyboard-shelf/remove": "Takes a codename's keyboard off the shelf.",
 };
 
 /* A comment turned into one line, when no entry is written. */
