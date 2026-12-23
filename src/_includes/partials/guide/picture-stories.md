@@ -30,7 +30,7 @@ At the end the whole story stands under its picture. **Type it again** starts it
 2. To change turns, press the button that says who types, at any word. Choose a name or type a new one.
 3. At the end, press **Print the book**. It prints on two sheets that fold into eight pages, with the names of the people who typed it.
 
-A book waits for you: leave it, and **Go on** takes it up at the same word. It is kept on that computer for 90 days after its last word, and anyone who uses the browser can finish it. **Delete this book** deletes it sooner.
+A book waits for you: leave it, and **Go on** takes it up at the same word. Anyone who uses the browser can finish it. A book left unfinished is deleted 90 days after its last word. A finished book stays in that browser until somebody deletes it, with the names in it, and never leaves it. **Delete this book** is on its first page and its last.
 
 ### Follow the story without the picture
 

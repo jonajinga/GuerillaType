@@ -47,7 +47,7 @@ hidePageHeader: true
       </div>
       <button type="button" class="btn btn--primary btn--big story__go" id="story-go" disabled>Start</button>
       <div class="story-book" id="book-kept" hidden>
-        <button type="button" class="btn" id="book-delete">Delete this book</button>
+        <button type="button" class="btn" id="book-delete" aria-describedby="book-until">Delete this book</button>
         <p class="story-book__note" id="book-until"></p>
       </div>
     </section>
@@ -71,7 +71,9 @@ hidePageHeader: true
         <button type="button" class="btn btn--primary btn--big" id="book-print" hidden>Print the book</button>
         <a class="btn btn--primary btn--big" href="/picture-stories/">All picture stories</a>
         <button type="button" class="btn btn--big" id="story-again">Type it again</button>
+        <button type="button" class="btn btn--big" id="book-delete-end" aria-describedby="book-stays" hidden>Delete this book</button>
       </div>
+      <p class="story-book__note" id="book-stays" hidden></p>
       <p class="story-book__note" id="book-fold" hidden>It prints on two sheets. Print on both sides, turned on the short edge, put the second sheet inside the first, and fold them.</p>
       <div class="story__whole" id="story-whole"></div>
     </section>

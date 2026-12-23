@@ -254,7 +254,8 @@ async function boot() {
     const onTurn = (from) => { if (from !== null) { player.stop(); play(from); } else if (root.dataset.state === "run") player.focus(); };
     book = (await import("./story-book.js")).openBook({ root, data, onTurn });
     const show = () => { scene.show(book.set()); tell.from(book.at); };
-    root.addEventListener("book:gone", show);
+    /* Deleted from its last page or its first, a book is back at the start. */
+    root.addEventListener("book:gone", () => { go("start"); scrollTo(0, 0); show(); $("story-title").focus({ preventScroll: true }); });
     show();
   }
   $("story-go").disabled = false;

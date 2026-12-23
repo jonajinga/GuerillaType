@@ -5,7 +5,8 @@
 
    Always (node):
      A. The record: who typed which words, whatever is taken back or
-        handed over; a name once; 90 days, and then it is gone.
+        handed over; a name once; an unfinished book 90 days, and a
+        finished one until it is deleted.
      B. The paper: every book folds in order, each verse has its own
         picture by day and its own names, and a name cannot be markup.
      C. The ship draws what the rhyme says: four-and-twenty mice.
@@ -44,7 +45,7 @@ const ship = BOOKS.find((s) => s.story.id === "ship"), { story } = ship, total =
 
 console.log("\n## A. The record");
 {
-  let b = K.newBook("2026-12-01T10:00:00.000Z");
+  let b = K.newBook(total, "2026-12-01T10:00:00.000Z");
   b = K.typed(b, { from: 0, done: 1, who: "Mia" }); b = K.typed(b, { from: 0, done: 3, who: "Mia" });
   chk(J(b.by) === J([{ from: 0, to: 3, who: "Mia" }]) && b.done === 3, "a turn grows with its words", J(b.by));
   b = K.typed(b, { from: 3, done: 9, who: "Dad" }); b = K.typed(b, { from: 3, done: 7, who: "Dad" });
@@ -58,11 +59,18 @@ console.log("\n## A. The record");
   chk(K.cleanName("  Mia   Rose ") === "Mia Rose" && K.cleanName("x".repeat(99)).length === K.NAME_MAX, "a name is tidied, and has a length");
   K.keepBook("ship", { ...b, last: "2026-12-01T10:00:00.000Z" });
   const day = 86400000, last = Date.parse("2026-12-01T10:00:00.000Z");
-  chk(!!K.readBook("ship", last + 89 * day), "89 days after its last word a book is there");
+  chk(!!K.readBook("ship", last + 89 * day), "89 days after its last word an unfinished book is there");
   chk(!K.readBook("ship", last + 91 * day) && !store.has(K.KEY_BOOKS), "after 90 it is deleted, and its line with it");
-  const whole = K.typed(K.newBook("2026-12-01T10:00:00.000Z"), { from: 0, done: total, who: "Mia", total }, "2026-12-01T10:00:00.000Z");
+  const years = last + 40 * 365 * day, whole = K.typed(K.newBook(total, "2026-12-01T10:00:00.000Z"), { from: 0, done: total, who: "Mia" }, "2026-12-01T10:00:00.000Z");
   K.keepBook("ship", whole);
-  chk(whole.whole === true && !K.typed(whole, { from: 80, done: 82, who: "Mia", total }).whole && !!K.readBook("ship", last + (Math.min(K.FINISHED_DAYS, 9999) - 1) * day) && (!Number.isFinite(K.FINISHED_DAYS) || !K.readBook("ship", last + (K.FINISHED_DAYS + 1) * day)), "a finished book has a length of its own");
+  chk(K.isWhole(whole) && !!K.readBook("ship", years) && J(K.readBook("ship", years)) === J(whole) && K.goesOn(whole) === null, "a finished book is there forty years on, with its names");
+  chk(!/null|Infinity/.test(store.get(K.KEY_BOOKS)), "and no number in it is one that JSON cannot write", store.get(K.KEY_BOOKS));
+  const { of, ...old } = whole;
+  store.set(K.KEY_BOOKS, J({ ship: old })); K.readBooks(years);
+  chk(!!K.readBook("ship", years), "a book finished before books said how many words they have keeps its place");
+  const undone = K.typed(whole, { from: 80, done: 82, who: "Mia" }, "2026-12-01T10:00:00.000Z");
+  K.keepBook("ship", undone);
+  chk(!K.isWhole(undone) && !K.readBook("ship", last + 91 * day), "one with a word taken back is unfinished, and goes");
   store.set(K.KEY_BOOKS, "{broken"); chk(J(K.readBooks()) === "{}", "a broken line is no book, and no error");
   store.clear();
 }
@@ -70,7 +78,7 @@ console.log("\n## A. The record");
 console.log("\n## B. The paper");
 chk(J(sidesOf(8)) === J([[8, 1], [2, 7], [6, 3], [4, 5]]), "eight pages lie on two sheets, in the order that folds", J(sidesOf(8)));
 for (const one of BOOKS) {
-  let b = K.newBook(); const ends = []; let n = 0;
+  let b = K.newBook(countWords(one.story)); const ends = []; let n = 0;
   for (const p of one.story.pages) ends.push(n += p.lines.reduce((s, l) => s + wordsOf(l).length, 0));
   ends.forEach((e, i) => { b = K.typed(b, { from: ends[i - 1] || 0, done: e, who: i % 2 ? "Dad" : "<b>Mia</b>" }); });
   const pages = pagesOf(one, b), html = bookDocument(one, b);
@@ -79,7 +87,7 @@ for (const one of BOOKS) {
   chk(!html.includes("<b>Mia") && pages[1].includes("Made by"), "a name is written as it is, and is never markup");
   chk(!/<script|https?:\/\//.test(html.replace(/xmlns="[^"]*"/g, "")), "the paper asks nobody for anything");
 }
-chk(!pagesOf(ship, K.typed(K.newBook(), { from: 0, done: total, who: "" })).join("").includes("ed by"), "a book with no name prints none");
+chk(!pagesOf(ship, K.typed(K.newBook(total), { from: 0, done: total, who: "" })).join("").includes("ed by"), "a book with no name prints none");
 
 console.log("\n## C. The ship");
 {
@@ -97,7 +105,8 @@ console.log("\n## D. Where it is kept");
   chk(/"gt:books"/.test(bare("src/assets/js/room-move.js")), "a child's place and the adult's own show the same book");
   chk(!/gt:books/.test(["src/assets/js/sync/keep.js", "src/assets/js/sync/engine.js"].map(bare).join("")), "sync does not know of it");
   chk(/removeItem\("gt:books"\)/.test(bare("src/assets/js/pages/settings-boot.js")), "Delete everything deletes it");
-  chk(/90 days after its last word/.test(read("src/privacy.md")), "the privacy page says how long it is kept");
+  const says = [read("src/privacy.md"), read("src/_includes/partials/guide/picture-stories.md"), read("src/changelog/release-tba-picture-book.md"), bare("src/assets/js/pages/story-book.js")];
+  chk(says.every((t) => /stays? in (this|that|your) browser until somebody deletes it/.test(t)) && says.slice(0, 2).every((t) => /unfinished[^.]* 90 days after its last word/.test(t)), "the page, the privacy page, the guide, and the release say alike how long a book is kept");
 }
 
 if (!B) console.log("\n(BASE_URL not set: the browser half was skipped)");
@@ -163,9 +172,25 @@ else {
   chk(await p.evaluate(() => scrollY) === 0 || await p.evaluate(() => document.getElementById("story-picture").getBoundingClientRect().bottom > 0), "with its picture in view");
   chk(await text(p, "#story-end-line") === "Made by Mia and Dad", "and can be printed again");
   await p.goto(URL_); await p.waitForSelector("#story[data-ready]");
-  chk(/until .+\d{4}/.test(await text(p, "#book-until")), "the page says until when it is kept", await text(p, "#book-until"));
-  await p.click("#book-delete"); await p.fill("#confirm-modal [data-typed-input]", "delete"); await p.click("#confirm-modal [data-ok]");
-  chk(await readUntil(() => book(p), (x) => !x) === null && await readUntil(() => text(p, "#story-go"), (t) => t === "Start") === "Start" && await readUntil(() => verse(p), (v) => v === "0") === "0", "Delete this book deletes it, and the sea is empty again");
+  chk(/^It stays in this browser until somebody deletes it, with the names in it\./.test(await text(p, "#book-until")), "the page says it stays until somebody deletes it", await text(p, "#book-until"));
+  await p.evaluate(() => { const b = JSON.parse(localStorage.getItem("gt:books")); delete b.ship.of; b.ship.last = "2020-01-01T00:00:00.000Z"; localStorage.setItem("gt:books", JSON.stringify(b)); });
+  await p.goto(`${B}/about/`); await p.waitForTimeout(600);
+  await p.goto(URL_); await p.waitForSelector("#story[data-ready]");
+  chk((await book(p))?.of === 84 && await text(p, "#story-go") === "See the book", "a book finished years ago by an earlier page keeps its place, and is written down as whole", J(await book(p)));
+  await p.click("#story-go");
+  let presses = 0;
+  while (presses < 12 && await p.evaluate(() => document.activeElement.id !== "book-delete-end")) { await p.keyboard.press("Tab"); presses++; }
+  chk(presses < 5, "Tab reaches Delete this book within four presses of the last page's heading", String(presses));
+  chk(await p.evaluate(() => { const b = document.getElementById("book-delete-end"), r = b.getBoundingClientRect(); return b.tagName === "BUTTON" && b.textContent.trim() === "Delete this book" && /until somebody deletes it/.test(document.getElementById(b.getAttribute("aria-describedby")).textContent) && r.width > 0 && r.height >= 40; }), "it is a button by that name, and a screen reader hears how long the book stays");
+  await p.keyboard.press("Enter"); await p.fill("#confirm-modal [data-typed-input]", "delete"); await p.click("#confirm-modal [data-ok]");
+  chk(await readUntil(() => book(p), (x) => !x) === null && await readUntil(() => text(p, "#story-go"), (t) => t === "Start") === "Start" && await readUntil(() => verse(p), (v) => v === "0") === "0", "Delete this book deletes it, by keys alone, and the sea is empty again");
+  chk(await readUntil(() => p.evaluate(() => document.getElementById("story").dataset.state + document.activeElement.id), (v) => v === "startstory-title") === "startstory-title", "and the book is at its start, with the focus on its title");
+  await p.evaluate(() => localStorage.setItem("gt:books", JSON.stringify({ ship: { at: "2026-12-01T10:00:00.000Z", last: "2026-12-01T10:00:00.000Z", done: 84, of: 84, by: [{ from: 0, to: 84, who: "Mia" }] } })));
+  await p.goto(`${B}/settings/profile-and-data/`); await p.waitForTimeout(1500);
+  await p.click("#reset-all"); await p.waitForSelector("#confirm-modal[open]");
+  chk(/picture books/.test(await text(p, "#confirm-modal [data-message]")), "Delete everything says that the picture books go too");
+  await p.fill("#confirm-modal [data-typed-input]", "delete"); await p.click("#confirm-modal [data-ok]");
+  chk(await readUntil(() => p.evaluate(() => localStorage.getItem("gt:books")).catch(() => "wait"), (v) => v === null) === null, "and they do, a finished one as well");
   await c.close();
 
   console.log("\n## F. Alone, and H. on a phone");
