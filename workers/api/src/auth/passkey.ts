@@ -1,6 +1,7 @@
 import { b64url, b64urlToBytes, hmacSha256, nowIso, randomToken, sha256Hex, timingSafeEqual } from "../crypto.js";
 import { HttpError, assertTrustedOrigin, credentialedOrigins, json, readBodyCapped } from "../http.js";
-import { mintSession, requireUser, sessionCookie } from "./session.js";
+import { requireUser } from "./session.js";
+import { signInHere } from "./place.js";
 import { secretOf } from "./state.js";
 import { limit } from "./routes.js";
 import type { Env } from "../env.js";
@@ -294,7 +295,10 @@ export async function signInOptions(request: Request, env: Env): Promise<Respons
   assertTrustedOrigin(request, env);
   await limit(env, request);
   const { challenge, token } = await mintChallenge(env, "signin");
-  return json({ token, publicKey: { challenge, rpId: rpId(env), userVerification: "preferred", timeout: CHALLENGE_TTL_SECONDS * 1000 } }, request, env);
+  /* To open a place put away (place.ts) the device must check the person,
+     by finger, face, or its own number, and not only that one is there. */
+  const verify = new URL(request.url).searchParams.get("verify") === "1";
+  return json({ token, publicKey: { challenge, rpId: rpId(env), userVerification: verify ? "required" : "preferred", timeout: CHALLENGE_TTL_SECONDS * 1000 } }, request, env);
 }
 
 /* POST /auth/passkey -- sign in.
@@ -330,6 +334,9 @@ export async function signIn(request: Request, env: Env): Promise<Response> {
   if (!(await useChallenge(env, challenge, exp))) throw new HttpError(400, "bad_challenge", "That took too long. Try again.");
 
   await env.DB.prepare(`UPDATE passkeys SET counter = ?, last_used_at = ? WHERE id = ?`).bind(auth.counter, nowIso(), row.id).run();
-  const { token: sessionToken, expiresAt } = await mintSession(env, row.user_id, request.headers.get("User-Agent"));
-  return json({ ok: true }, request, env, { headers: { "Set-Cookie": sessionCookie(env, sessionToken, expiresAt) } });
+  const { away, cookies } = await signInHere(env, request, row.user_id, !!(auth.flags & 0x04), b.place === true);
+  if (away) throw new HttpError(403, "not_verified", "This passkey did not check who you are. Use another way.");
+  const res = json({ ok: true }, request, env);
+  for (const c of cookies) res.headers.append("Set-Cookie", c);
+  return res;
 }

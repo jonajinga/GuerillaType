@@ -27,6 +27,7 @@ import { sweepLogs } from "./lb/fairness.js";
 import { sweepArrivals } from "./social/trading-post.js";
 import { sweepExchanges } from "./social/exchanges.js";
 import { sweepGames } from "./social/group-games.js";
+import { sweepPlaces } from "./auth/place.js";
 import { sweepBosses } from "./social/shared-boss.js";
 import { sweepVoteMarks } from "./votes/routes.js";
 import { notifyResets } from "./lb/stars.js";
@@ -239,6 +240,8 @@ export async function runSweep(env: Env): Promise<void> {
     `DELETE FROM feed_events WHERE id IN (SELECT id FROM feed_events WHERE at < ? LIMIT ?)`,
   ).bind(isoIn(-FEED_TTL_DAYS * DAY_MS), BATCH).run()).meta.changes ?? 0);
   await env.DB.prepare(`DELETE FROM week_time WHERE week < ?`).bind(weekTimeCutoff()).run();
+  await sweepPlaces(env);
+
   await sweepCampWeeks(env);
 
   await env.DB.prepare(`DELETE FROM mail_budget WHERE day < ?`)

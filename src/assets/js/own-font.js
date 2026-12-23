@@ -23,6 +23,7 @@
  * too. No IndexedDB (a private window in some browsers): saving fails
  * with a sentence that says so, and loading finds nothing. */
 
+import { dbName } from "./room.js";
 import { OWN_FONT_FAMILY } from "./engine/typing-fonts.js";
 
 export const FONT_EXTENSIONS = ["woff2", "woff", "ttf", "otf"];
@@ -40,7 +41,7 @@ function openDb() {
     let req;
     try {
       if (typeof indexedDB === "undefined" || !indexedDB) throw new Error("no IndexedDB");
-      req = indexedDB.open(DB_NAME, DB_VERSION);
+      req = indexedDB.open(dbName(DB_NAME), DB_VERSION);
     } catch (e) { reject(e); return; }
     req.onupgradeneeded = () => {
       const db = req.result;

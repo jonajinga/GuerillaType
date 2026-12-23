@@ -125,6 +125,15 @@
       </ul>
     </section>
 
+    {#- Where this account is put away for a child's place (src/who.njk;
+        net/place-api.js), and letting that computer open it. Shown only
+        when there is one; drawn by pages/places-away.js. -#}
+    <section class="glist__group" id="places-away" aria-labelledby="places-away-h" hidden>
+      <h2 class="glist__title" id="places-away-h">Put away on a shared computer</h2>
+      <ul class="glist__rows" id="places-away-list"></ul>
+      <p class="glist__footnote" id="places-away-note" role="status">Let it open, then press your name there within fifteen minutes. It asks for no numbers.</p>
+    </section>
+
     {#- Sync. The engine is account.js's; this row says what it says and
         relays Sync now. -#}
     <div class="glist__group" id="account-sync">

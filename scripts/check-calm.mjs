@@ -652,7 +652,10 @@ console.log("\nF. the menus");
      past the fourth row of a block of Play's menu); nothing else may be
      farther than two presses. */
   const games = (await import(pathToFileURL(join(ROOT, "src", "_data", "games.js")).href)).default;
-  const viaGames = all.filter((i) => i.searchOnly);
+  /* Who is typing? is a row of Families, for making a child's place, and
+     the first of your picture's menu once there is one. */
+  const viaGames = all.filter((i) => i.searchOnly && i.href !== "/who/");
+  presses.set("/who/", 3);
   const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : games.filter((g) => g.id === "fireworks").map((g) => g.url);
   const gamesHeld = !viaGames.length || presses.get("/games/") <= 2;
   /* Camps, Classes, and Families: one press past Together, which took the

@@ -401,6 +401,14 @@ export default {
         also: ["classes", "accounts", "privacy", "daily-goal"],
         open: [{ label: "Open Families", href: "/families/" }, { label: "Join a family", href: "/families/join/" }],
       },
+      {
+        slug: "a-childs-place", title: "A child's place", accounts: true,
+        summary: "How a child gets a place of their own on a computer you share, what is put away while it is open, and how you come back.",
+        asks: ["my child uses my computer", "lock my account", "who is typing", "child profile", "shared computer", "six numbers", "forgot my numbers", "kids mode"],
+        covers: ["page:/who/"],
+        also: ["families", "profiles", "passkeys", "privacy"],
+        open: [{ label: "Open Who is typing?", href: "/who/" }],
+      },
     ] },
   ],
 };

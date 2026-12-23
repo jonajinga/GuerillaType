@@ -71,6 +71,17 @@ html:not([data-signed-in]) [data-signed-in-only],html[data-signed-in] [data-sign
    html[data-in-group] is set before the first paint too (base.njk;
    social/in-group.js). */
 html:not([data-in-group]) [data-group-only]{display:none !important}
+/* A child's place on a shared computer (room.js; base.njk): the way
+   between the two rooms shows only in a browser that has both, and
+   nothing at all shows while one is being changed for the other. */
+html:not([data-kids],[data-child]) [data-kids-only]{display:none !important}
+html[data-room-moving] body{visibility:hidden}
+.who__face{gap:var(--space-4);min-height:80px}
+.who__face .glist__label{font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+.who__face .glist__sub{font-weight:var(--fw-regular)}
+.who > .glist + .glist{margin-top:var(--space-6)}
+#who-make-go{margin-top:var(--space-4)}
+.who .you-field[hidden],.who .glist__row[hidden]{display:none}
 /* The You pages (Account, Inbox, Friends, People, Books together, Your
    public page, Passkeys, Groups) paint signed in from the first frame
    (the owner's look-round of 15 November 2026): with a session in this

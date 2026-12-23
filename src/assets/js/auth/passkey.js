@@ -74,8 +74,10 @@ export async function addPasskey() {
 
 /* Sign in with a passkey this device holds. Resolves once the session
    cookie is set; the caller then asks who it is. */
-export async function signInWithPasskey() {
-  const o = await apiFetch("/auth/passkey/options", { method: "POST", quiet: true, body: "{}" });
+/* `place`: to open a place put away on a shared computer (/who/), for
+   which the device must check who is there, and not only that someone is. */
+export async function signInWithPasskey({ place = false } = {}) {
+  const o = await apiFetch(`/auth/passkey/options${place ? "?verify=1" : ""}`, { method: "POST", quiet: true, body: "{}" });
   let cred;
   try {
     cred = await navigator.credentials.get({ publicKey: { ...o.publicKey, challenge: toBytes(o.publicKey.challenge) } });
@@ -89,6 +91,7 @@ export async function signInWithPasskey() {
       clientDataJSON: toText(r.clientDataJSON),
       authenticatorData: toText(r.authenticatorData),
       signature: toText(r.signature),
+      ...(place ? { place: true } : {}),
     }) });
   } catch (e) {
     /* The service answers 401 for a passkey it does not know. */

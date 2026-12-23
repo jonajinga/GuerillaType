@@ -955,6 +955,11 @@
   "description": "Manage the people you follow, your followers, and the people you blocked, and make an invite link or an open duel.",
   "accounts": true
  },
+ "/who/": {
+  "title": "Who is typing?",
+  "description": "Give a child a place of their own on a computer you share, and put your own account away while it is open.",
+  "accounts": true
+ },
  "/you/exchange/": {
   "title": "Gift exchange",
   "description": "Draw names with friends, give one present each, and open them all on the same day.",
