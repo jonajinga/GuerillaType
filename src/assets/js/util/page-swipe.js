@@ -27,8 +27,10 @@
    to turn pages (preferences.swipePages), turns it all off.
 
    The first time someone reads on a touch screen, a small note says so
-   ("Swipe to turn the page") and fades, once per device
-   (tt:swipe-hint). */
+   ("Swipe to turn the page"), once per device (tt:swipe-hint). It stands
+   in the page, under the text and its Previous and Next, so it covers no
+   words, and it stays until the first swipe or until the page is left.
+   The device remembers it once it has been on the screen. */
 
 import { reducedMotion } from "./motion.js";
 import { getActive } from "../profiles.js";
@@ -103,7 +105,8 @@ function watchZoom() {
      zone        where a swipe may start (default: the area): the page's
                  main part, so a short paragraph alone leaves no dead
                  space under it
-   Returns { hint(), destroy() }. */
+   Returns { hint(after), destroy() }; `after` is what the note stands
+   under (default: the end of the area). */
 export function swipePages(area, opts) {
   const o = opts || {};
   if (!area) return { hint() {}, destroy() {} };
@@ -114,6 +117,11 @@ export function swipePages(area, opts) {
   let busy = false;        // a turn under way
   let quietUntil = 0;      // the click a swipe leaves behind is not a tap
   let moved = [];
+  let note = null, seen = null;   // the one-time note, and the watch for it on the screen
+  function noteGone() {
+    if (seen) { seen.disconnect(); seen = null; }
+    if (note) { note.remove(); note = null; }
+  }
   const movers = (d) => {
     const m = o.movers ? o.movers(d) : [area];
     return (m || []).filter((el) => el && el.isConnected);
@@ -140,6 +148,7 @@ export function swipePages(area, opts) {
 
   async function turn(d) {
     busy = true;
+    noteGone();
     const away = Math.min(160, Math.round(innerWidth * 0.35));
     try {
       if (reduced()) {
@@ -245,19 +254,26 @@ export function swipePages(area, opts) {
   return {
     /* The one-time note, when this is a touch screen, swiping is on,
        there is somewhere to go and the note has not been shown here. */
-    hint() {
-      if (!touchScreen() || !swipeOn() || !(o.can(1) || o.can(-1))) return;
-      try { if (localStorage.getItem(HINT_KEY)) return; localStorage.setItem(HINT_KEY, "1"); } catch { return; }
-      const note = document.createElement("div");
+    hint(after) {
+      if (note || !touchScreen() || !swipeOn() || !(o.can(1) || o.can(-1))) return;
+      try { if (localStorage.getItem(HINT_KEY)) return; } catch { return; }
+      note = document.createElement("p");
       note.className = "swipe-hint";
       /* Seen, not heard: a screen reader's own gestures differ, and the
          Next and Previous buttons say the same. */
       note.setAttribute("aria-hidden", "true");
       note.textContent = "Swipe to turn the page";
-      document.body.appendChild(note);
-      setTimeout(() => note.remove(), 4200);
+      if (after && after.isConnected) after.after(note);
+      else area.append(note);
+      seen = new IntersectionObserver((es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        try { localStorage.setItem(HINT_KEY, "1"); } catch {}
+        if (seen) { seen.disconnect(); seen = null; }
+      }, { threshold: 1 });
+      seen.observe(note);
     },
     destroy() {
+      noteGone();
       zone.removeEventListener("touchstart", start);
       zone.removeEventListener("touchmove", move);
       zone.removeEventListener("touchend", end);

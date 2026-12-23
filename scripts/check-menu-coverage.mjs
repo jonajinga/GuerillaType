@@ -1776,6 +1776,9 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     "/keyboard/shelf/": { href: "/keyboard/", label: index.get("/keyboard/") },
     "/keyboard/your-hands/": { href: "/keyboard/", label: index.get("/keyboard/") },
   };
+  /* So do the drills of a language, whose title has Drills over it. */
+  for (const u of pages) if (/^\/drills\/[^/]+\/$/.test(u)) OWN_BACK[u] = { href: "/drills/", label: "Drills" };
+  const twoBacks = [];
   const wrongItem = [], strayCrumb = [], wrongLd = [], strayLd = [], wrongGuide = [], wrongBack = [];
   let items = 0, guidePages = 0;
   for (const u of pages) {
@@ -1790,8 +1793,9 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
        So do the pages under Your texts (release 487), and the pages in
        OWN_BACK, whose one link back, over the title, is held here. */
     const own = OWN_BACK[u];
+    const backs = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter((l) => /\bpage-title__back\b/.test(attr(l[1], "class") || ""));
+    if (navs.length && backs.length) twoBacks.push(u);
     if (own) {
-      const backs = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter((l) => /\bpage-title__back\b/.test(attr(l[1], "class") || ""));
       if (!(backs.length === 1 && attr(backs[0][1], "href") === own.href && text(backs[0][2]) === own.label)) wrongBack.push(`${u} ${backs.map((l) => `${attr(l[1], "href")}="${text(l[2])}"`).join(" ")}`);
     }
     const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" && !own ? { href: m[1], label: index.get(m[1]) } : null;
@@ -1833,7 +1837,8 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
   }
   chk(items > 1500 && pages.length > items, "I. the item pages and the rest were read (sanity)", `${items} item pages of ${pages.length}`);
   chk(wrongItem.length === 0, "I. every item page has one link back, to its collection, named as the menu names it", wrongItem.slice(0, 4).join(" | "));
-  chk(wrongBack.length === 0, "I. the vote's page and the workbench's two pages have one link back over the title, to the page they came from", wrongBack.join(" | "));
+  chk(wrongBack.length === 0, "I. the vote's page, the workbench's two pages and each language's drills have one link back over the title, to the page they came from", wrongBack.slice(0, 4).join(" | "));
+  chk(twoBacks.length === 0, "I. no page has a breadcrumb and a link back over its title as well", twoBacks.slice(0, 8).join(" "));
   chk(strayCrumb.length === 0, "I. no other page has a breadcrumb", strayCrumb.slice(0, 8).join(" "));
   chk(wrongLd.length === 0, "I. every item page's BreadcrumbList is Home, its collection and the item", wrongLd.slice(0, 4).join(" | "));
   chk(strayLd.length === 0, "I. no other page carries a BreadcrumbList", strayLd.slice(0, 8).join(" "));

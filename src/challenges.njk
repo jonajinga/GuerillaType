@@ -100,7 +100,7 @@ ogImageAlt: "Challenges on GuerillaType: goals for speed, accuracy and stamina"
       <details class="ch-ladder">
         <summary class="ch-ladder__open"><span>{{ r.tiers.length }} {{ "tier" if r.tiers.length == 1 else "tiers" }}</span>{% inlineSvg "chevron-down" %}</summary>
         <ol class="ch-tiers" aria-label="Tiers of {{ r.name }}">
-          {%- for t in r.tiers %}<li><a class="ch-tier" href="{{ t.href }}" data-tier="{{ t.id }}" data-wpm="{{ t.wpm }}" data-acc="{{ t.acc }}"><span data-speed-wpm="{{ t.wpm }}">{{ t.wpm }} wpm</span>{% if t.name %}, {{ t.name }}{% endif %}<span class="visually-hidden" data-tier-state></span></a></li>{% endfor %}
+          {%- for t in r.tiers %}<li><a class="ch-tier" href="{{ t.href }}" data-tier="{{ t.id }}" data-wpm="{{ t.wpm }}" data-acc="{{ t.acc }}"><span><span data-speed-wpm="{{ t.wpm }}">{{ t.wpm }} wpm</span>{% if t.name %}, {{ t.name }}{% endif %}</span><span class="visually-hidden" data-tier-state></span></a></li>{% endfor %}
         </ol>
       </details>
     </div>
