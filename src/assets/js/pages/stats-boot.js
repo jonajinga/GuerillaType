@@ -87,7 +87,7 @@ const PARTS = {
   "../stats/viz-character-table.js": ["renderCharacterTable"],
   "../stats/viz-character-table-d3.js": ["renderCharacterTableD3"],
   "../stats/viz-missed-words-d3.js": ["renderMissedWordsD3"],
-  "../stats/history.js": ["mountHistory", "applyPresetChange", "buildRows"],
+  "../stats/history.js": ["mountHistory", "applyPresetChange", "buildRows", "storyName"],
   "../stats/viz-lesson-trends.js": ["renderLessonTrends"],
   "../stats/key-numbers.js": ["keyNumbers", "letterKeys", "keyName", "keyCapHtml", "keyMastery"],
   "../stats/mode-names.js": ["modeName"],
@@ -149,6 +149,7 @@ const renderMissedWordsD3 = lazy("../stats/viz-missed-words-d3.js", "renderMisse
 const mountHistory = lazy("../stats/history.js", "mountHistory");
 const applyPresetChange = lazy("../stats/history.js", "applyPresetChange");
 const buildRows = lazy("../stats/history.js", "buildRows");
+const storyName = lazy("../stats/history.js", "storyName");
 const renderLessonTrends = lazy("../stats/viz-lesson-trends.js", "renderLessonTrends");
 const keyNumbers = lazy("../stats/key-numbers.js", "keyNumbers");
 const letterKeys = lazy("../stats/key-numbers.js", "letterKeys");
@@ -654,7 +655,7 @@ function openDay(iso) {
 function dayRunHtml(s, r) {
   let hhmm = "";
   try { hhmm = new Date(s.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); } catch {}
-  const kind = [modeName(s.mode), r && r.lenLabel].filter(Boolean).join(" · ");
+  const kind = [r && r.story ? storyName(r.story) || modeName(s.mode) : modeName(s.mode), r && r.lenLabel].filter(Boolean).join(" · ");
   const fact = (k, v) => (v === "" || v == null ? "" : `<div class="day-run__fact"><dt>${htmlEscape(k)}</dt><dd>${htmlEscape(v)}</dd></div>`);
   const cs = r && r.cs ? `${r.cs[0]} correct, ${r.cs[1]} incorrect, ${r.cs[2]} extra, ${r.cs[3]} missed` : "";
   const secs = Number(s.ms) > 0 ? `${Math.round(Number(s.ms) / 100) / 10} s` : "";

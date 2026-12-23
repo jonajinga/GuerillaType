@@ -55,10 +55,11 @@ hidePageHeader: true
 
     <section class="story__end" id="story-end" aria-labelledby="story-end-title" hidden>
       <h2 class="story__title" id="story-end-title" tabindex="-1">The end</h2>
-      <p class="story__by" id="story-end-line"></p>
+      {% set look = "Missed words" %}{% include "partials/story-last.njk" %}
       <div class="story__acts">
-        <a class="btn btn--primary btn--big" href="/picture-stories/">All picture stories</a>
+        <a class="btn btn--primary btn--big" id="story-on" href="/picture-stories/" hidden></a>
         <button type="button" class="btn btn--big" id="story-again">Type it again</button>
+        <a class="btn btn--big" id="story-all" href="/picture-stories/">All picture stories</a>
       </div>
       <div class="story__whole" id="story-whole"></div>
     </section>

@@ -16,14 +16,22 @@ pageSlug: picture-stories
   {%- for s in pictureStories %}
   <li><a class="story-cover" href="{{ s.href }}">
     <span class="story-cover__cover">{{ s.cover | safe }}</span>
-    <span class="story-cover__title">{{ s.title }}<span class="story-cover__done" data-story-done="{{ s.id }}" hidden>{% inlineSvg "check" %}<span class="visually-hidden">Finished</span></span></span>
+    <span class="story-cover__title">{{ s.title }}</span>
     <span class="story-cover__ages">{{ s.ages }}</span>
+    <span class="story-cover__done" data-story-done="{{ s.id }}" hidden>{% inlineSvg "check" %}<span></span></span>
   </a></li>
   {%- endfor %}
 </ul>
 </div>
 <script type="module">
 import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
-const done = (getActive() || {}).storiesDone || {};
-for (const e of document.querySelectorAll("[data-story-done]")) e.hidden = !done[e.dataset.storyDone];
+import { inChildRoom } from "/assets/js/room.js?v={{ cssVersion }}";
+import { formOf } from "/assets/js/story/last-run.js?v={{ cssVersion }}";
+import { speedText, speedUnit } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
+const p = getActive() || {}, done = p.storiesDone || {}, speed = formOf(p.preferences, inChildRoom()) === "speed";
+for (const e of document.querySelectorAll("[data-story-done]")) {
+  const kept = done[e.dataset.storyDone];
+  e.hidden = !kept;
+  if (kept) e.lastElementChild.textContent = speed && kept.wpm > 0 ? `Best: ${speedText(kept.wpm, speedUnit())}` : "Typed";
+}
 </script>

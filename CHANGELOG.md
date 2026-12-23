@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (story-last-page): what a story says when it ends (2026-12-23)
+
+- The owner approved the drawings: "yes to both, build the keys and the last page". Speed, accuracy, and time beside the story's best, or the gentler form, words typed and how many without a slip, which a child's place shows first (story/last-page.js, story/last-run.js).
+- A finished story, and the sentences of a unit, are runs: mode "story" or "subject", with `st` for which (story/save-run.js, engine/session-recorder.js). They count as other practice does, set no best of a test, and feed no measured speed. History names them, and By kind of typing has a row for each.
+- A slip is a letter wrong at the first press; a stop counts as three seconds at most; time typed keeps its one second.
+- storiesDone keeps the time of the best run beside its speed and accuracy. The privacy page says so.
+- A unit's last page is the same page, with what to look at again beside its picture.
+
 ## Release TBA (subject-dna): what DNA is, and what a gene is (2026-12-23)
 
 - C2 of plans/stories-and-courses.md, its second part: Biology's third unit, DNA and genes, for age 14 and up (art/stories/dna-and-genes.mjs, art/subjects/biology-dna.mjs). Nine sentences, six terms, and six questions, written from the public bodies' pages.

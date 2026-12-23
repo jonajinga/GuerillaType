@@ -24,6 +24,9 @@
 .unit[data-right=""] .unit__answer{border-color:var(--fg-0);background:var(--bg-2)}
 .unit__told{min-height:3em;font-size:var(--fs-500);line-height:1.45;color:var(--fg-0);text-wrap:balance}
 .unit__told strong{display:block}
+.unit-known{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:var(--space-3) var(--space-5);margin:0;padding:0;list-style:none}
+.unit-known li{color:var(--fg-1)}
+.unit-known strong{display:block;color:var(--fg-0)}
 .unit__sources{width:min(100%,40rem);margin-top:var(--space-4);font-size:var(--fs-300);text-align:left}
 .unit__sources summary{min-height:var(--tap-target);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--fg-1)}
 .unit__sources li{margin:.35em 0;overflow-wrap:anywhere}
