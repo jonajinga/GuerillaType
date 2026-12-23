@@ -41,6 +41,12 @@
         Sound, chosen there and nowhere else; the privacy page's two
         lines.
 
+     U. The stations' running orders: one that has begun is as
+        scripts/lib/stations-begun.json keeps it, piece by piece and
+        second by second, so a change is a new entry in `lists` that
+        starts where a round of the one before it ends. To keep entries
+        that have begun: STATIONS_WRITE=1, which adds and never rewrites.
+
    With a built site (_site; this gate serves it itself, with ranges):
      H. A new visitor: no button, no request under /assets/audio/, no
         AudioContext, on the practice page and in the reader.
@@ -102,7 +108,7 @@
    The gate's Chromium alone is started with --autoplay-policy=no-user-gesture-required,
    so a media element may start where a real press would start it; the
    site's own rule (sound only after a press) is checked in H and J. */
-import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { join, resolve, dirname, extname, normalize } from "node:path";
@@ -303,6 +309,50 @@ console.log("\nG. the copy");
   const privacy = read("src/privacy.md");
   chk(privacy.includes("Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot."), "the privacy page says what the tab keeps");
   chk(privacy.includes("The background sound: which one you choose, or whether you play one at all."), "and that analytics never records the background sound");
+}
+
+/* ── U. running orders that have begun ── */
+console.log("\nU. running orders that have begun");
+{
+  /* A page opened yesterday and one opened today must agree on what is
+     on, so an entry that has begun may never change, nor may the length
+     of a piece in it. */
+  const FILE = "scripts/lib/stations-begun.json";
+  const kept = JSON.parse(read(FILE)), now = Date.now() / 1000;
+  const asIs = (s, l) => ({ from: l.from, pieces: l.pieces.map((id) => [id, (bgById(id) || {}).seconds]) });
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  /* What is wrong with a set of stations, against what was kept. */
+  const faults = (stations, keep, at) => {
+    const out = [];
+    for (const [id, lists] of Object.entries(keep)) {
+      const s = stations.find((x) => x.id === id);
+      if (!s) { out.push(`${id} is gone`); continue; }
+      lists.forEach((k, i) => { if (!s.lists[i] || !same(asIs(s, s.lists[i]), k)) out.push(`${id}: entry ${i + 1} has begun and was changed`); });
+    }
+    for (const s of stations) s.lists.forEach((l, i) => {
+      if (l.from <= at && !(keep[s.id] || [])[i]) out.push(`${s.id}: entry ${i + 1} has begun and is not in ${FILE}`);
+      if (!i) return;
+      const b = s.lists[i - 1], whole = b.pieces.reduce((n, p) => n + bgById(p).seconds, 0), rounds = (l.from - b.from) / whole;
+      if (!(rounds > 0) || Math.abs(rounds - Math.round(rounds)) * whole > 0.01) out.push(`${s.id}: entry ${i + 1} does not start at the end of a round`);
+    });
+    return out;
+  };
+  if (process.env.STATIONS_WRITE === "1") {
+    for (const s of BG_STATIONS) s.lists.forEach((l, i) => { const k = (kept[s.id] = kept[s.id] || []); if (l.from <= now && !k[i]) k[i] = asIs(s, l); });
+    writeFileSync(join(ROOT, FILE), JSON.stringify(kept, null, 1) + "\n");
+  }
+  const wrong = faults(BG_STATIONS, kept, now);
+  chk(!wrong.length, "no running order that has begun was changed, and each new one starts at the end of a round", wrong.join("; "));
+  /* The measure itself, on faults made here. */
+  const copy = () => JSON.parse(JSON.stringify(BG_STATIONS)), made = [];
+  const whole = (l) => l.pieces.reduce((n, p) => n + bgById(p).seconds, 0);
+  { const c = copy(); c[0].lists[0].pieces.reverse(); made.push(["pieces moved", c, 1]); }
+  { const c = copy(); c[0].lists[0].pieces.pop(); made.push(["a piece taken out", c, 1]); }
+  { const c = copy(); c.shift(); made.push(["a station taken away", c, 1]); }
+  { const c = copy(), l = c[0].lists.at(-1); c[0].lists.push({ from: l.from + whole(l) * 1e5, pieces: l.pieces.slice(1) }); made.push(["a new entry at the end of a round", c, 0]); }
+  { const c = copy(), l = c[0].lists.at(-1); c[0].lists.push({ from: l.from + whole(l) * 1e5 + 30, pieces: l.pieces.slice(1) }); made.push(["a new entry in the middle of one", c, 1]); }
+  const missed = made.filter(([, c, n]) => faults(c, kept, now).length !== n).map(([name]) => name);
+  chk(!missed.length, "and the check finds pieces moved or taken out, a station taken away, and a start in mid-round, and passes a right one", missed.join(", "));
 }
 
 /* ── the browser half ── */

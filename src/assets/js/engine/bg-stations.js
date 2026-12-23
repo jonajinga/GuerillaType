@@ -8,7 +8,8 @@
 
    A change to a list is a change to what is on now, so give a changed
    station a new entry in `lists` whose `from` is at least two days
-   ahead: a page opened before the change then agrees with one opened
+   ahead, at the end of a round of the entry before it, and never edit
+   one that has begun (check-background-sound, U, holds both): a page opened before the change then agrees with one opened
    after it. The first entry's `from` is EPOCH.
 
    Plain data and arithmetic, safe to import at build time. */
