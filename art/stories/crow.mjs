@@ -198,9 +198,9 @@ const POSES = {
   reach: { b: -55, h: -42, j: 5, y: -14, t: 50, l: 0 },
   sad:   { b: -8, h: -22, j: 0, t: 0, l: 20 },
   think: { b: -14, h: 24, j: 0, t: 4, l: 0 },
-  pick:  { b: -29, h: -26, j: 9, t: 22, l: 0 },
-  drop:  { b: -31, h: -24, j: 13, t: 26, l: 0 },
-  toss:  { b: -31, h: -24, j: 13, t: 26, l: 0 },
+  pick:  { b: -15, h: -36, j: 9, t: 22, l: 0 },
+  drop:  { b: -19, h: -36, j: 11, t: 26, l: 0 },
+  toss:  { b: -19, h: -36, j: 11, t: 26, l: 0 },
   sip:   { b: -46, h: -48, j: 6, t: 36, l: 8 },
   drink: { b: -53, h: -42, j: 4, y: -12, t: 46, l: 0 },
   full:  { b: -4, h: 26, j: 14, t: -4, l: 0 },
@@ -217,7 +217,7 @@ const L = `${S}.is-live`, odd = (n) => (n % 2 ? "a" : "b");
 const MOVES = `${L} .c-water{transition-delay:.26s}${L} .c-front{transition-duration:.9s}${L} .c-liz{transition-duration:1.4s}
 ${Array.from({ length: 8 }, (_, i) => `${L}[data-pebbles="${i + 1}"]${pose("drop")} .c-p${i + 1}{animation:c-fall .46s cubic-bezier(.5,0,.8,.6)}${L}[data-pebbles="${i + 1}"]${pose("toss")} .c-p${i + 1}{animation:c-toss .62s linear}${L}[data-pebbles="${i + 1}"]:is(${pose("drop")},${pose("toss")}) .c-ripple{animation:c-ring-${odd(i)} .5s .36s ease-out}${L}[data-pebbles="${i + 1}"]${pose("toss")} .c-breath{animation:c-nod-${odd(i)} .5s ease-out}`).join("")}
 ${L}[data-day="6"] .c-flies{transition-duration:1.2s}
-@keyframes c-fall{0%{transform:translate(${MOUTH[0]}px,${MOUTH[1] + 50}px)}}
+@keyframes c-fall{0%{transform:translate(${MOUTH[0] - 14}px,${MOUTH[1] + 28}px)}}
 @keyframes c-toss{0%{transform:translate(var(--ox),var(--oy))}26%{transform:translate(${MOUTH[0] + 50}px,${MOUTH[1] - 22}px)}42%{transform:translate(${MOUTH[0]}px,${MOUTH[1] + 30}px);animation-timing-function:cubic-bezier(.5,0,.8,.6)}}
 ${["a", "b"].map((k) => `@keyframes c-ring-${k}{0%{opacity:.9;transform:scale(.3,1)}100%{opacity:0;transform:scale(2.6,1.3)}}@keyframes c-nod-${k}{0%{transform:rotate(9deg) translate(8px,-8px)}55%{transform:rotate(-4deg)}}`).join("")}`;
 export const css = `${S}{${vars(LIGHT)}}[data-theme="dark"] ${S}{${vars(DARK)}}${S}[data-by="day"]{color-scheme:light;${vars(LIGHT)}}
