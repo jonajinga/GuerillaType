@@ -26,6 +26,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [duels-and-live-races.md](duels-and-live-races.md): duels and live races. In work: releases 476 to 484 have shipped.
 - [endurance.md](endurance.md): long runs from five minutes to a whole book. See the plan.
 - [families.md](families.md): a safe start for a child, and a picture book a family types together, with boards. Waiting: the file says nothing is built.
+- [games-together.md](games-together.md): one base for every game played together, and Keep the Fire, Fireworks and Guard on it, with boards. Waiting: the file says nothing is built.
 - [groups.md](groups.md): what camps, classes, and families share: one way in, safety, cost, and the build order. Waiting: the file says nothing is built.
 - [guerrilla-theme.md](guerrilla-theme.md): the owner's decisions of November 22, 2026, item by item. In work: several items are built.
 - [guide-wiki.md](guide-wiki.md): the guide built as a wiki. In work: part of it has shipped.

@@ -293,6 +293,8 @@ Two to four people, one fire, and the night taken in turns.
 
 Not a room at all. Tonight can be played beside a kept night of a friend's, drawn as a small second fire whose logs fall when theirs fell. It needs only the fixed night and the keys the board already receives, kept for the day. Nobody waits, which matters on a site where two people at once is still uncommon. It comes with the board (release K6) if the owner wants it, as decision 9.
 
+The base all of this stands on, with Fireworks and Guard beside it and what it costs the service, is `plans/games-together.md`.
+
 ### Recommended first: shape A
 
 It is the one the owner pictured, and it is truly together. It fits the room that exists, and it is good with one person and three seats played by the game. Shape B is the same room twice and comes after. Shape C waits for hands.
@@ -332,7 +334,7 @@ By the checks the site already has, and the stronger of the two:
 3. The timing checks every board makes (`engine/verify.js`): no faster than a person, and timed like one.
 4. **A replay.** The service plays the keys again with `replayFire` on `fire-rules.js`, from the seed or the day, and the board shows the service's score, as it does for Ciphers and Typing Golf. Words come from a pool the service holds, drawn by the seed.
 
-A short night is about 7,500 ticks, and a long watch 20,000. The service has little time for each request, so the replay's time is measured in a Worker test before the board is promised, and the watch is capped at the length that fits.
+A short night is about 7,500 ticks, and a long watch 20,000. The service has little time for each request, so the replay's time is measured in a Worker test before the board is promised, and the watch is capped at the length that fits. If it does not fit a plain request, the replay is done in a room of its own, which has far more time for one request (`plans/games-together.md`, T1).
 
 Boss raid and Tug of War are not replayed, only bounded, so a night played together stays off every board.
 

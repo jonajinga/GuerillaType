@@ -182,3 +182,24 @@ button { font: inherit; color: inherit; }
 .m-rank { margin: 0; background: var(--bg-2); border-radius: 8px; padding: 8px 14px; max-width: none; }
 .m-buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .m-btn { background: var(--bg-2); border-radius: 8px; padding: 12px 20px; font-weight: 600; } .m-btn.is-main { background: var(--fg-0); color: var(--bg-0); }
+
+/* Fireworks and Guard, together. */
+.shell[data-theme="light"] { --seat-1: #2f8f7c; --seat-2: #b8860b; --seat-3: #c8553d; }
+.shell[data-theme="dark"] { --seat-1: #86cdbd; --seat-2: #f3c65a; --seat-3: #f58a76; }
+.m-pic { background: var(--bg-0); }
+.m-screen--1440 > .m-pic { height: 500px; } .m-screen--390 > .m-pic { height: 330px; }
+.m-fuse { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 10px 24px 0; font-size: 14.5px; }
+.m-screen--390 .m-fuse { padding: 8px 16px 0; gap: 8px; font-size: 13.5px; }
+.m-fuse i { flex: 1 1 120px; height: 6px; background: var(--bg-2); border-radius: 3px; overflow: hidden; } .m-fuse b { display: block; height: 100%; background: var(--fg-0); }
+.m-btn--small { padding: 6px 14px; font-size: 14.5px; }
+.m-fwlines { display: flex; flex-direction: column; gap: 6px; padding: 12px 24px 14px; }
+.m-screen--390 .m-fwlines { padding: 10px 16px 12px; }
+.m-fwline { display: grid; grid-template-columns: 16px 110px 1fr; gap: 10px; align-items: center; font-size: 14px; color: var(--fg-2); }
+.m-screen--390 .m-fwline { grid-template-columns: 16px 1fr; } .m-screen--390 .m-fwname { display: none; }
+.m-fwtext { font: 15px/1.35 var(--mono); display: flex; flex-wrap: wrap; align-items: center; white-space: pre-wrap; }
+.m-fwline.is-me { color: var(--fg-0); } .m-fwline.is-me .m-fwtext { font-size: 22px; padding: 8px 0; }
+.m-screen--390 .m-fwline.is-me .m-fwtext { font-size: 18px; }
+.m-h4 { margin: 4px 0 0; font-size: 15px; }
+.m-buttons--left { justify-content: flex-start; }
+.m-table--left th, .m-table--left td { text-align: left; } .m-table--left .m-mark { vertical-align: -2px; margin-right: 6px; }
+.m-page--end .m-table { text-align: left; }

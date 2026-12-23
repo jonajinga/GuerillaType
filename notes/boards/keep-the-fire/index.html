@@ -14,7 +14,7 @@
   <h1>Keep the Fire: where it can go</h1>
   <p class="lede">The game is good because it is small and clear. These boards show how it could grow without losing that: a better picture of the fire and its light, new creatures that each ask for a different kind of typing, sounds, three ways to play together, and a board.</p>
   <p>The full plan, with the measurements, the releases in order and the open decisions, is <code>plans/keep-the-fire.md</code> on the branch <code>task/plan-keep-the-fire</code>.</p>
-  <nav class="toc" aria-label="On this page"><a href="#good">What to protect</a><a href="#found">What play showed</a><a href="#stage">The playable stage</a><a href="#creatures">Creatures</a><a href="#sound">Sounds</a><a href="#together">Playing together</a><a href="#board">The board</a><a href="#choose">What to choose</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#good">What to protect</a><a href="#found">What play showed</a><a href="#stage">The playable stage</a><a href="#creatures">Creatures</a><a href="#sound">Sounds</a><a href="#together">Playing together</a><a href="#base">The shared base, Fireworks and Guard</a><a href="#board">The board</a><a href="#choose">What to choose</a></nav>
 </header>
 
 <section id="good">
@@ -128,6 +128,16 @@
   <p style="margin-top:1.5rem"><strong>Build first: one fire, side by side.</strong> It is the one that is truly together. The sides give a slow typist a full job of their own size, and the ring is where a quick one can help. Two camps is the cheapest to add after it. The shared watch is the kindest to unequal speeds and the least proven, and should be tried by hand before any code.</p>
 </section>
 
+<section id="base">
+  <h2>One base for every game played together</h2>
+  <p>The owner asked how Fireworks and Guard could be played together too. The answer is one base, built once: the lobby, joining, leaving, friends and strangers, the end card, and the proof that a person typed a seat. It is the room Boss raid and Tug of War already run in, with four things added. The plan is <code>plans/games-together.md</code>.</p>
+  <div id="stills-base"></div>
+  <h2 style="margin-top:2.5rem">Fireworks and Guard, together</h2>
+  <p>Two shapes each are drawn. All of them, and Keep the Fire's first shape, are one pattern: each person has a part of their own, sized to their own pace; there is a place where anyone may help; and what is at stake is shared.</p>
+  <div id="stills-more"></div>
+  <p style="margin-top:1.5rem"><strong>Build first:</strong> one show for Fireworks, and one city for Guard. Each is good with one person and the game in the other seats.</p>
+</section>
+
 <section id="board">
   <h2>The board</h2>
   <p>Two boards, and both are fair in a way that can be said in a sentence. <strong>Tonight</strong> is one night a day, the same for everyone, ranked by score and opened on the people near your pace. <strong>The watch</strong> is ranked by the pace reached, on a ladder that is the same for everyone and has nothing to declare. A night is listed only after the service has played its keys again on the game's own rules.</p>
@@ -167,6 +177,8 @@
   host.addEventListener("click", (e) => { const b = e.target.closest("[data-sound]"); if (!b) return; const n = b.dataset.sound; K.sound(n, { force: true, step: n === "key" ? (stepUp = (stepUp + 1) % 8) : 0 }); });
   K.buildStills(document.getElementById("stills-together"), ["shared", "versus", "tend"]);
   K.buildStills(document.getElementById("stills-board"), ["board", "start", "end"]);
+  K.buildStills(document.getElementById("stills-base"), ["lobby", "endwith"]);
+  K.buildStills(document.getElementById("stills-more"), ["fwone", "fwtwo", "guardone", "guardtwo"]);
   /* The creature sheets: each kind in the light and in the dark. */
   function sheet(id, palette) {
     const cv = document.getElementById(id), box = cv.parentElement, scene = K.createScene(cv, { palette, reduced: false });
