@@ -147,7 +147,7 @@ const nav = read("src/_data/navigation.js");
 chk(/href: "\/keyboard\/"/.test(nav), "You's menu lists the workbench");
 chk(/Build your keyboard/.test(read("src/_includes/partials/guide/on-screen-keyboard.md")), "the guide tells of the workbench");
 const lk = read("src/assets/js/viz/live-keyboard.js"), pb = read("src/assets/js/pages/practice-boot.js");
-chk(/export function setKeyboardBuild/.test(lk) && /showBuild\(who, \{ layout \}\)/.test(pb) && /showBuild\(who, \{ bench: true,/.test(read("src/assets/js/pages/keyboard-page.js")) && ![pb, read("src/assets/js/pages/keyboard-page.js")].some((s) => /\bmountLiveKeyboard\(/.test(s)), "one function draws the active build for the workbench and the typing page (keyboards/shown.js)");
+chk(/export function setKeyboardBuild/.test(lk) && /showBuild\(who, \{ layout,/.test(pb) && /showBuild\(who, \{ bench: true,/.test(read("src/assets/js/pages/keyboard-page.js")) && ![pb, read("src/assets/js/pages/keyboard-page.js")].some((s) => /\bmountLiveKeyboard\(/.test(s)), "one function draws the active build for the workbench and the typing page (keyboards/shown.js)");
 const cp = read("src/assets/js/util/settings-copy.js");
 const prof = read("src/assets/js/profiles.js");
 /* Reset's list of what it keeps holds the keyboard; your tags (release
