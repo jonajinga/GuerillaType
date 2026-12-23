@@ -136,6 +136,19 @@ Before each test, open Settings, find Screen reader, and choose the level the te
 7. On a phone, select a few words with a long press and the handles.
    The bar should sit at the foot of the screen; swiping from the selection should reach its buttons, each with a name.
 
+## 14. The chart of a run (all screen readers)
+
+1. Finish a test of ten words or more, press Details, then open Chart. Press Tab to Show, then Enter.
+   You should hear Show as a button that is collapsed, then "Speed, switch, on", inside a group named "Lines on the chart".
+2. Press Down Arrow, then Space, then Escape.
+   You should hear "Raw speed, switch, on", then off, and land back on Show.
+3. Press Tab to Table, then to the chart, and press Right Arrow and Left Arrow a few times.
+   You should hear a slider named "Speed per second" with a sentence that sums the run up, then each second as "12s: 58.00 wpm, 1 wrong key".
+4. Go back to Table and press Enter, then read the table.
+   You should hear the button is pressed, then a table named "This run, second by second, in wpm", with the column's name and the time said at each figure.
+5. Press Tab to the Speed header, then Enter twice.
+   You should hear that Speed is sorted from the largest, then from the smallest, with the focus still on it.
+
 ## What to send back
 
 For each screen reader: the browser and version, any step where what you heard was different from what is written here, and anything you would change. A short line per step is enough.

@@ -55,6 +55,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { confirmOk } from "./lib/confirm-ok.mjs";
+import { openChart } from "./lib/test-bar.mjs";
 import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -249,7 +250,7 @@ async function typeRun(p, url = "/practice/?mode=words&words=10") {
   const delay = Math.max(80, Math.ceil(6000 / t.length));
   for (const ch of t) await p.keyboard.type(ch, { delay });
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
-  await p.waitForSelector("#results-speed .run-detail__chart svg path", { timeout: 15000 }).catch(() => {});
+  await openChart(p);
   await p.waitForTimeout(300);
 }
 const tokensOf = (p) => p.evaluate(() => {

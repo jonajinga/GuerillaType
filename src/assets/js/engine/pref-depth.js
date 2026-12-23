@@ -5,9 +5,11 @@
    each step (style). Two devices that each place a thing while apart
    must keep both, so each place and each step carries a stamp of its
    own, "quarters.places.desk" and "quarters.style.2", written by
-   stampChanges and read by sync/merge.js mergeDeep. Pure, no imports,
-   so profiles.js, storage.js and merge.js can all read it. */
-export const DEEP_PREFERENCES = ["quarters"];
+   stampChanges and read by sync/merge.js mergeDeep. So has each choice
+   on a chart ("charts.run.off", util/chart-choices.js): a line turned
+   off on the phone and the table opened on the laptop both stay. Pure,
+   no imports, so profiles.js, storage.js and merge.js can all read it. */
+export const DEEP_PREFERENCES = ["quarters", "charts"];
 
 /* Parts that no longer exist, dropped wherever they are met. "quarters.layout" was where the room's Arrange left each thing
    (plans/world.md, phase 2); the quarters went back to a flat picture on December 11, 2026 (plans/back-to-2d.md) and nothing

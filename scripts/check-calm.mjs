@@ -375,7 +375,6 @@ async function typeTheTest(page) {
   await page.clock.runFor(2000);
   await page.clock.resume();
   await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
-  await page.waitForSelector("#results-speed .run-detail__chart svg path", { timeout: 15000 }).catch(() => {});
 }
 
 async function measure(task) {
