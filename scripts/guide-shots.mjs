@@ -56,6 +56,9 @@ for (const shot of SHOTS) {
       const o = await openShot(browser, BASES[build], shot, size, theme);
       try { got[build] = { fp: await o.fp(), png: await o.png() }; } finally { await o.ctx.close(); }
     }
+    /* A page put away for now (Ask the guide's panel) is in neither build:
+       its picture and its record stay as they were. */
+    if (!Object.keys(got).length) { kept++; continue; }
     const old = lock[key];
     if (STALE && old && Object.keys(got).every((b) => old.fp?.[b]?.hash === got[b].fp.hash) && existsSync(join(SHOT_DIR, old.file))) { kept++; continue; }
     if (STALE && old) for (const b of Object.keys(got)) if (old.fp?.[b] && old.fp[b].hash !== got[b].fp.hash) console.log(`  ${key} (${b}): ${describeDifference(old.fp[b], got[b].fp)}`);
