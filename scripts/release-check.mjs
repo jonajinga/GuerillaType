@@ -252,6 +252,9 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", 
    sheet, the inbox, Friends and Groups: one press sends one request,
    and Request sent, Friends and nothing for someone blocked (release
    83);
+   header-keys holds the header's buttons as keys when touched: quiet at
+   rest, up under the pointer or the focus, down from the press, with
+   nothing moved round them;
    quiet-header holds the quieter test header at 320, 390 and 1440 px:
    the phone's full label, Restart only once typing begins, no More,
    the header and the bar fading on a computer with the run's own line
@@ -290,7 +293,7 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", 
    types, B11's numbers, that no page's first load holds live code, and
    with accounts, two signed-in browsers against wrangler dev. */
 const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page", "race-first-frame", "pd-year", "texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "coach", "equal-height", "ribbons", "workbench", "keyboard-morph", "key-jobs", "layout-bridge", "free-board", "own-layout", "keyboard-wear", "keyboard-real", "keyboard-together", "keyboard-tune", "any-hand", "panels", "page-meta", "seo", "agent-search", "markdown", "agent-discovery", "indexnow", "llms", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "service", "layouts", "picture-menu", "search", "site-totals", "text-page", "typing-golf", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
-  "bottom-bar", "signin-button", "nav-scroll", "custom-lengths", "zen-bests", "keyboard-paths", "calm", "one-button", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "results-verdict", "results-faults", "results-details", "results-modes", "results-layout", "results-ranked", "changelog", "pinned",
+  "bottom-bar", "header-keys", "signin-button", "nav-scroll", "custom-lengths", "zen-bests", "keyboard-paths", "calm", "one-button", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "results-verdict", "results-faults", "results-details", "results-modes", "results-layout", "results-ranked", "changelog", "pinned",
   "shop-previews", "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "rating", "speaks", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "class-lesson", "picture-story", "story-keys", "your-groups", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",
   /* Giving (plans/support.md): off, nothing of it is in the build; on, in a
      copy it builds itself, every place and rule. */

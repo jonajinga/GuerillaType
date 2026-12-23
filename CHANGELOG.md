@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 807: the header's buttons are keys when touched (2026-12-23)
+
+- The owner's choice of three boards (art/header-keys, board 1). From 768 px a button in the header comes up as a key under the pointer or the focus, goes down from the press itself, and comes up again. The section a page is in stays down, so its mark is a little smaller and squarer than it was. At rest nothing else changes, and nothing moves round a key.
+- `wireKeys` in `nav.js` takes the row and its keys, and serves the phone's bar and the header. A mouse that slides off a key lets it up and may come back to click; a finger that slides off still opens nothing.
+- Words on a dark key take `--key-word`, since the page's ink fell under 4.5 to 1 there in three themes.
+- Sixteen rules drew their focus ring in the accent. Four stand on a panel where the accent falls under 3 to 1 in a few themes (the keyboard page's pictures, voices, and swatches, and the slowest keys in Stats) and now use `--focus`. The knob's ring on a keyboard with a case takes the case's own ink. `themes` holds the other twelve to the ground each is on, and fails on a new one it does not know.
+- New gate: `header-keys`. It took about 350 bytes of `global.css`, compressed, which stands at 43.4 KB of its 44.
+
 ## Release 806: the coach shows its figures (2026-12-23)
 
 - The first of `plans/plain-to-seen.md`, approved whole by the owner on December 23, 2026: Coach in direction A. The week comes first and holds the page's one black button; each finding is a card with its drawing, and opens to the small keyboard, the figures the drawing does not hold, its own practice, and Stats.
@@ -67,7 +75,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 798: a focus ring that shows on every ground (2026-12-23)
 
 - Every theme's focus ring reached 3 to 1 on its own paper. In 18 of the 190 it fell short on some other ground the ring is drawn on, down to 2.0. `expand` in `src/_data/themes.js` now moves such a ring toward the theme's ink until it reaches 3 to 1 on every one of them. Light and Dark are unchanged, and so are the other 170 themes and every other color.
-- The gate `themes` asked for 3 to 1 on the paper alone, so it passed them all. It now measures the ring on the paper, the three panels, and the tints of the header's row, Search under the pointer, and the phone bar's plate, and it reads the tints out of `navigation.css`.
+- The gate `themes` asked for 3 to 1 on the paper alone, so it passed them all. It now measures the ring on the paper, the three panels, and the tints of the header's row and the phone bar's plate, and it reads the tints out of `navigation.css`.
 
 ## Release 797: two stations that keep to the clock (2026-12-23)
 
