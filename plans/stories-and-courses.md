@@ -326,7 +326,6 @@ Not taken: the skeptic would cut the family's turns and printing from the early 
 
 ## Not verified
 
-- Which subjects the other typing sites offer. The pages that would show it could not be opened from this session, and the owner believes there are more than were found. The private page lists the hosts to allow.
 
 - The findings on learning, which come from summaries.
 - The facts of the sample unit, as said above.
