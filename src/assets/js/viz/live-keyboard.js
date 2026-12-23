@@ -568,7 +568,7 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
   drawnLine = lineOf((look && look.board) || "");
   /* The number pad's own layout has one drawing, with no case. */
   const drawn = knownLook(look) || {}, pad = layoutName === "numpad";
-  currentLook = { ...keyboardLook({ keyboardShape: drawn.shape, keyboardLabels: drawn.labels, keyboardKeys: drawn.keys }), board: pad ? "" : drawn.board || "", stage: (!pad && drawn.stage) || null, typed: !!drawn.typed, fn: !!drawn.fn };
+  currentLook = { ...keyboardLook({ keyboardShape: drawn.shape, keyboardLabels: drawn.labels, keyboardKeys: drawn.keys }), board: pad ? "" : drawn.board || "", stage: (!pad && drawn.stage) || null, typed: !!drawn.typed, marks: !!drawn.marks, fn: !!drawn.fn };
   legendAt = look && ["top-left", "front"].includes(look.position) ? look.position : "center";
   showShifted = !!(look && look.shifted);
   profile = look && (look.profile === "sculpted" || look.profile === "round") ? look.profile : "low";
@@ -895,6 +895,9 @@ function buildSvg(layoutName) {
       g.setAttribute("data-home", "true");
       g.appendChild(bump(x + w / 2, y + back));
     }
+    /* The finger's color as a mark at the foot of the cap, ringed in the ink that
+       is read on it, so the cap keeps its own color (keyboards/aids.js). */
+    if (currentLook.marks && cap.finger && !cap.notch) g.appendChild(el("rect", { x: x + w / 2 - 11, y: top.y + top.h - 7.5, width: 22, height: 5, rx: 2.5, ry: 2.5, class: "live-kb__mark" }));
     const label = capLabel(cap);
     if (label || cap.kind === "char") {
       /* Where the legend sits: the middle, the top left corner, or the

@@ -312,7 +312,9 @@ bootStarted();
   else liftCustomTheme();
   /* A public page draws somebody else's keyboard, in the colors they
      gave it, so the reader's own finger colors stay off it. */
-  if (prefs.keyboardFingerColors && !document.getElementById("u-build")) root.setAttribute("data-finger-colors", "true");
+  /* The page that is typed on asks whether they rest on the build first
+     (pages/practice-boot.js, keyboards/aids.js). */
+  if (prefs.keyboardFingerColors && !document.getElementById("u-build") && !document.getElementById("tt-stage")) root.setAttribute("data-finger-colors", "true");
 })();
 
 /* A picture chosen on another device is put on when the sync brings it,

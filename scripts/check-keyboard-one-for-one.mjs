@@ -17,6 +17,7 @@
    viz/live-keyboard.js and engine/virtual-keyboard.js. */
 import { chromium } from "./lib/gate-browser.mjs";
 import { engineReady } from "./lib/settled.mjs";
+import { aidRests, fingerColorsOf } from "../src/assets/js/keyboards/aids.js";
 import { withNewDefaults } from "../src/assets/js/profiles.js";
 import { KEYBOARDS } from "../src/assets/js/engine/keyboard-catalog.js";
 import { BOARD_FORMS } from "../src/assets/js/viz/board-forms.js";
@@ -28,6 +29,14 @@ const chk = (ok, what, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  $
 /* ---- the start of Lights while you type ---- */
 const moved = (preferences, preferencesAt) => withNewDefaults({ preferences, preferencesAt }).preferences.keyboardEffects;
 chk(moved({ keyboardEffects: "calm" }, {}) === "effects" && moved({ keyboardEffects: "calm" }, { keyboardEffects: "2026-12-20T00:00:00Z" }) === "calm" && moved({ keyboardEffects: "effects" }, {}) === "effects", "every light plays for a person who never chose, and Calm stays for one who chose it");
+
+/* ---- the aids that start on rest on a build with a look of its own ---- */
+{
+  const who = (settings, preferencesAt = {}, more = {}) => ({ preferences: { keyboardFingerColors: true, keyboardLabels: "fading", keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: ["board-plain", "keyboard-caps-olive"], settings }] }, ...more }, preferencesAt, depot: { bought: { "keyboard-caps-olive": { at: "2026-11-01T00:00:00Z", price: 50 } } } });
+  const plain = { ...who({}), depot: {} }, T = "2026-12-20T00:00:00Z";
+  chk(fingerColorsOf(who({})) === "rest" && aidRests(who({}), "keyboardLabels") && fingerColorsOf(plain) === "on" && !aidRests(plain, "keyboardLabels") && aidRests({ ...who({ legend: { size: "large" } }), depot: {} }, "keyboardLabels") && fingerColorsOf(who({}, {}, { plainKeyboard: true })) === "on", "the finger colors and Fading rest on a build with keycaps or legends of its own, and not on the plain keyboard");
+  chk(fingerColorsOf(who({}, { keyboardFingerColors: T })) === "on" && !aidRests(who({}, { keyboardLabels: T }), "keyboardLabels") && fingerColorsOf(who({}, {}, { keyboardFingerColors: false })) === "off", "and a person's own choice stands on every build");
+}
 
 const BASE = process.env.BASE_URL;
 if (!BASE) { console.log("skip  the browser half: set BASE_URL to a served build"); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
@@ -171,6 +180,23 @@ await Promise.all([
     const hold = async () => { const b = await p.locator("#tt-live-keyboard-svg .live-kb__fn").boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); const on = await p.evaluate(() => [document.getElementById("tt-live-keyboard").dataset.fn || "", document.activeElement.id]); await p.mouse.up(); return on; };
     const before = await hold(); await p.keyboard.type(await p.evaluate(() => window.__tt.target.slice(0, 3))); const during = await hold();
     chk(before[0] === "on" && before[1] === "tt-input" && during[0] === "" && during[1] === "tt-input", "the drawn Fn key shows the jobs before a run and not in one, and the text keeps the focus", JSON.stringify([before, during]));
+    await p.context().close();
+  })(),
+  /* Settings tells the truth, and a choice there lies over the build at once; a lesson marks the caps. */
+  (async () => {
+    const p = await windowOf([1440, 900], "dark"), c = { parts: K("form-75", "caps-olive", "case-walnut"), settings: {} };
+    await wear(p, c, { keyboardFingerColors: true, keyboardLabels: "fading" });
+    const see = () => p.evaluate(() => { const h = document.documentElement, g = document.querySelector('#tt-live-keyboard-svg [data-code="KeyA"]'); return { colors: h.hasAttribute("data-finger-colors"), marks: document.querySelectorAll("#tt-live-keyboard-svg .live-kb__mark").length, cap: getComputedStyle(g.querySelector(".live-kb__cap")).fill, labels: document.getElementById("tt-live-keyboard").dataset.labels }; });
+    await p.goto(BASE + "/practice/?mode=words&count=50"); await engineReady(p); await drawn(p, c); await atRest(p); const rest = await see();
+    await p.goto(BASE + "/practice/?lesson=1"); await engineReady(p); await drawn(p, c); await atRest(p); const lesson = await see();
+    chk(!rest.colors && !rest.marks && rest.labels === "lower" && lesson.marks > 40 && !lesson.colors && lesson.cap === rest.cap, "a build keeps its colors and names in a test, and a lesson marks each finger's color at the foot of the cap", JSON.stringify([rest, lesson]));
+    await p.goto(BASE + "/settings/keyboard/"); await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
+    const said = () => p.evaluate(() => ["keyboardFingerColors", "keyboardLabels"].map((k) => { const e = document.getElementById(`pref-${k}`), l = document.getElementById(`pref-${k}-rests`); return [e.type === "checkbox" ? e.checked : e.value, !!l && l.getClientRects().length > 0 && e.getAttribute("aria-describedby") === l.id]; }));
+    const a = await said();
+    await p.evaluate(() => document.getElementById("pref-keyboardFingerColors").click()); await p.selectOption("#pref-keyboardLabels", "fading"); await p.waitForTimeout(300);
+    const b = await said();
+    await p.goto(BASE + "/practice/?mode=words&count=50"); await engineReady(p); await drawn(p, c); await atRest(p); const on = await see();
+    chk(JSON.stringify(a) === '[[false,true],["lower",true]]' && JSON.stringify(b) === '[[true,false],["fading",false]]' && on.colors && on.labels === "fading" && on.cap !== rest.cap, "Settings shows each at rest and says why, and turning it on there lays it over the build", JSON.stringify([a, b, on]));
     await p.context().close();
   })(),
   (async () => {

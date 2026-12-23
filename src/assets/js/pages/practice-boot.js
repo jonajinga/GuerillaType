@@ -90,6 +90,7 @@ import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount
 import { showLiveKeyboard, highlightChar, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardTaught, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardAlive } from "../viz/live-keyboard.js";
 import { resolveBuild } from "../keyboards/build.js";
 import { showBuild, lookFor } from "../keyboards/shown.js";
+import { fingerColorsOf } from "../keyboards/aids.js";
 import { wornFor } from "../keyboards/parts.js";
 import { blankLetters } from "../viz/key-fade.js";
 import { slowKeyboardHtml, keyNumbers } from "../viz/results-keyboard.js";
@@ -4424,9 +4425,14 @@ function startEngine(target) {
   const typingKb = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
   // target may be a string or paragraph array — derive first char.
   const firstCh = hintKey(keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode) || !!ownWay()));
+  /* The finger colors: over the caps, or resting on a build with colors of its
+     own, where a lesson that teaches the keys shows them as marks. */
+  const lessonKeys = lessonKeyboardWanted(prefs.handGuide, { mode: state.mode, lessonId: state.lessonId }), fingers = fingerColorsOf(freshProfile || profile), html = document.documentElement;
+  if (fingers === "on") html.setAttribute("data-finger-colors", "true"); else html.removeAttribute("data-finger-colors");
+  html.toggleAttribute("data-finger-marks", fingers === "rest" && lessonKeys);
   /* The typing keyboard takes the drawing's place: it marks the next
      key itself, and two keyboards would only push the text up. */
-  if ((prefs.showVirtualKeyboard || lessonKeyboardWanted(prefs.handGuide, { mode: state.mode, lessonId: state.lessonId })) && !typingKb) {
+  if ((prefs.showVirtualKeyboard || lessonKeys) && !typingKb) {
     /* The build as the workbench draws it (keyboards/shown.js), with the aids
        of the person's own over it. */
     const { look } = drawTypedKeyboard(freshProfile || profile, runLayout());
@@ -4437,7 +4443,7 @@ function startEngine(target) {
       if (!known) return;
       const again = getActive() || freshProfile, pr = (again && again.preferences) || prefs, w = wornFor(again);
       /* never in the middle of a run: the keys do not move under a person's hands */
-      if (lookFor(pr, undefined, w).board !== look.board && !typingRun()) rememberKeyboardBox(boxKey(drawnLayout(pr, runLayout()), drawTypedKeyboard(again, runLayout()).look));
+      if (lookFor(again, undefined, w).board !== look.board && !typingRun()) rememberKeyboardBox(boxKey(drawnLayout(pr, runLayout()), drawTypedKeyboard(again, runLayout()).look));
       else { setKeyboardBuild(resolveBuild(pr, undefined, w)); skinLater(again).then((sk) => { if (sk) setKeyboardSkin(sk); }).catch(() => {}); setKeyboardAlive(aliveOf(again)); }
       refreshKeyboardVoice();
     }).catch(() => {});
@@ -4499,7 +4505,7 @@ function startEngine(target) {
    letters are learned here, once, from the numbers the key map in Stats reads
    (viz/key-fade.js); a lesson labels only the keys it has taught. */
 function drawTypedKeyboard(who, typed) {
-  const pr = (who && who.preferences) || {}, layout = drawnLayout(pr, typed), shown = showBuild(who, { layout });
+  const pr = (who && who.preferences) || {}, layout = drawnLayout(pr, typed), shown = showBuild(who, { layout, marks: document.documentElement.hasAttribute("data-finger-marks") });
   setKeyboardFade(shown.look.labels === "fading" ? blankLetters(who, layout) : null);
   setKeyboardTaught(taughtKeys(pr));
   const host = document.getElementById("tt-live-keyboard"), svg = document.getElementById("tt-live-keyboard-svg"), knobbed = shown.look.board === "75";
@@ -9098,7 +9104,7 @@ function writeFirstTest() {
   /* v, a, z, r, h, b, lc, lo: how the text, the readouts, the keyboard
      and the bar look (util/text-look.js), only when chosen, so the record of
      someone who chose none is the one it always was. */
-  Object.assign(out, firstPaintLook(pr, { speed: liveSpeedOn(p) }));
+  Object.assign(out, firstPaintLook(pr, { speed: liveSpeedOn(p), fingers: fingerColorsOf(p) }));
   /* c, x, xc, tm: the cursor's shape, look, own color and tape stop
      (util/cursor-look.js). */
   Object.assign(out, firstPaintCursor(pr, set));
@@ -9125,7 +9131,7 @@ function writeFirstTest() {
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
        was last drawn for this layout (rememberKeyboardBox). */
     const prev = had ? JSON.parse(had) : null;
-    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), lookFor(pr, undefined, wornFor(p)))) { out.kv = prev.kv; out.kl = prev.kl; }
+    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), lookFor(p, undefined, wornFor(p)))) { out.kv = prev.kv; out.kl = prev.kl; }
   } catch {}
   const json = JSON.stringify(out);
   try {
@@ -10327,7 +10333,7 @@ let quickReboot = false;
    switch as the test is drawn, so Highlight the current word needs the
    test drawn again too. */
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
-  "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide", "plainKeyboard", "keyboardHidden", "keyboard",
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide", "plainKeyboard", "keyboardHidden", "keyboard", "keyboardFingerColors", "keyboardEffects", "keyboardStill",
   /* Justify puts gaps between the words as they are drawn (renderer.js). */
   "textJustify"]);
 const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect", "wordEffectOn",

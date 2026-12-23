@@ -11,7 +11,8 @@
 
    What differs is what belongs to the person and not to the build, and it lies
    over the build where it is typed on: the next key, the finger colors, Fading,
-   Blank keys, the size of the keyboard, and Calm. The workbench shows every
+   Blank keys, the size of the keyboard, and Calm. Finger colors and Fading rest
+   on a build with a look of its own until a person asks for them (aids.js). The workbench shows every
    letter and plays every light. */
 import { keyboardLook } from "../viz/keyboard-geometry.js";
 import { mountLiveKeyboard, showLiveKeyboard, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat, setKeyboardAlive, setKeyboardWear, setKeyboardEffects } from "../viz/live-keyboard.js";
@@ -21,16 +22,17 @@ import { wornFor } from "./parts.js";
 import { stageFor, colorExtras } from "./extras.js";
 import { skinNow, skinLater, skinOf, aliveOf } from "./skin.js";
 import { wearNow } from "./wear.js";
+import { aidRests } from "./aids.js";
 
 /* The look a build is drawn in. The first paint asks for it too, since it says
    how much room the drawing takes. A build has a number row: the settings keys
    live on it, so Letters only is for a person who has made no build. */
-export function lookFor(prefs, build, worn, { bench = false } = {}) {
-  const p = prefs || {}, base = keyboardLook(p), built = bench || !!cleanKeyboard(p.keyboard);
+export function lookFor(who, build, worn, { bench = false, marks = false } = {}) {
+  const p = (who && who.preferences) || {}, base = keyboardLook(p), built = bench || !!cleanKeyboard(p.keyboard);
   return {
     ...buildLook(p, { ...base, keys: built && base.keys === "letters" ? "numbers" : base.keys }, build, worn),
-    labels: bench && base.labels === "fading" ? "lower" : base.labels,
-    stage: stageFor(worn && worn.values), fn: true, typed: !bench,
+    labels: base.labels === "fading" && (bench || aidRests(who, "keyboardLabels", build, worn)) ? "lower" : base.labels,
+    stage: stageFor(worn && worn.values), fn: true, typed: !bench, marks,
   };
 }
 
@@ -39,12 +41,13 @@ export function lookFor(prefs, build, worn, { bench = false } = {}) {
      bench    the workbench: a picture of the build, at its full size;
      build    the build (the active one);
      fresh    caps with no wear, which are only being tried;
+     marks    each finger's color as a mark at the foot of its caps;
      onSkin   hears the look and the colors just before they go on.
    Returns { look, worn, r, layout }. */
 let run = 0;
 export function showBuild(who, o = {}) {
   const p = (who && who.preferences) || {}, bench = !!o.bench, worn = wornFor(who, o.build), r = resolveBuild(p, o.build, worn);
-  const look = lookFor(p, o.build, worn, { bench }), layout = o.layout || "qwerty", host = document.getElementById("tt-live-keyboard");
+  const look = lookFor(who, o.build, worn, { bench, marks: !!o.marks }), layout = o.layout || "qwerty", host = document.getElementById("tt-live-keyboard");
   mountLiveKeyboard(layout, look);
   let heat = {};
   if (r.light.mode === "heat") { try { heat = heatLetters(who, layout); } catch { /* no numbers yet */ } }

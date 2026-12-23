@@ -32,6 +32,8 @@ With **Fading**, every label shows until Stats shows you have learned that key, 
 
 **Color-code keyboard by finger** tints each key with the color of the finger that types it, adds a legend strip, and pulses the next key when the keyboard lights it.
 
+The finger colors and **Fading** both start on, for the plain keyboard. On a build with keycaps, a case, or a board of its own, or with legends you set, they rest, so the keyboard keeps the look you gave it, and Settings says so under each. Turn one on there and it lies over your build. In the lessons that teach the keys, a build shows each finger's color as a small mark at the foot of its keys.
+
 ### Mistakes and the home keys
 
 Mistakes show on the keys without a setting, while the keyboard lights keys. When you press a wrong key, the key you meant glows, and the key you pressed is outlined and gives a small shake. The keys where your index fingers rest carry a small bar, as on a real keyboard: F and J on QWERTY, and the keys in the same places on the other layouts.

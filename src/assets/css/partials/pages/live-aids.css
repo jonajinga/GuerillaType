@@ -285,18 +285,18 @@
    Only a transform moves, so no key changes the box or the text under it. */
 .live-kb[data-feel] .live-kb__cap{transition:fill var(--t-fast), stroke var(--t-fast), transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
 .live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:fill var(--t-fast), stroke .8s ease-out, stroke-opacity .8s ease-out, stroke-width .8s ease-out, transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
-.live-kb[data-feel] :is(.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transition:transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
-.live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transform:translateY(var(--kb-travel, 3.5px));transition-duration:var(--kb-down, 60ms);transition-timing-function:var(--kb-ease-down, linear)}
+.live-kb[data-feel] :is(.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__mark,.live-kb__artisan){transition:transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
+.live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__mark,.live-kb__artisan){transform:translateY(var(--kb-travel, 3.5px));transition-duration:var(--kb-down, 60ms);transition-timing-function:var(--kb-ease-down, linear)}
 /* Reduced motion, from the device or from the switch in Settings: the key
    does not move, and a fading ring is simply shown and taken away. */
 @media (prefers-reduced-motion: reduce){
-  .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transform:none}
+  .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__mark,.live-kb__artisan){transform:none}
   .live-kb[data-feel] .live-kb__cap,.live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:none}
 }
-:root[data-motion="off"] .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transform:none}
+:root[data-motion="off"] .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__mark,.live-kb__artisan){transform:none}
 :root[data-motion="off"] .live-kb[data-feel] .live-kb__cap,
 :root[data-motion="off"] .live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:none}
-.live-kb[data-still][data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transform:none}
+.live-kb[data-still][data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__mark,.live-kb__artisan){transform:none}
 .live-kb[data-still][data-feel] .live-kb__cap,.live-kb[data-still][data-feel][data-light="trail"] .live-kb__cap{transition:none}
 
 /* Pulsing ring on the next-expected key when the finger-colors view
@@ -332,6 +332,20 @@
 [data-finger-colors] .live-kb__key:not([data-finger]) .live-kb__cap,
 [data-finger-colors] .live-kb__key[data-finger=""] .live-kb__cap{ fill:var(--kbs-base, var(--bg-2)); }
 
+/* The finger's color as a mark, where the finger colors rest on a build and a
+   lesson teaches the keys (keyboards/aids.js): the cap keeps its own color. */
+.live-kb__mark{stroke:var(--kbs-ink,var(--fg-0));stroke-width:1.5;pointer-events:none}
+.live-kb__key[data-finger="L_pinky"] .live-kb__mark{fill:#c1413c}
+.live-kb__key[data-finger="L_ring"] .live-kb__mark{fill:#e58060}
+.live-kb__key[data-finger="L_middle"] .live-kb__mark{fill:#e3b873}
+.live-kb__key[data-finger="L_index"] .live-kb__mark{fill:#b58900}
+.live-kb__key[data-finger="R_index"] .live-kb__mark{fill:#859900}
+.live-kb__key[data-finger="R_middle"] .live-kb__mark{fill:#6ba9b3}
+.live-kb__key[data-finger="R_ring"] .live-kb__mark{fill:#6c71c4}
+.live-kb__key[data-finger="R_pinky"] .live-kb__mark{fill:#d33682}
+.live-kb__key[data-finger="R_thumb"] .live-kb__mark{fill:#b88930}
+.live-kb__key[data-finger="L_thumb"] .live-kb__mark{fill:#b88930}
+
 /* Mini-legend strip rendered above the keyboard when finger-colors
    are enabled. Populated by JS in live-keyboard.js. */
 .live-kb__legend{
@@ -341,7 +355,7 @@
   font-family:var(--font-sans);font-size:.75rem;letter-spacing:.06em;
   color:var(--fg-2);
 }
-[data-finger-colors] .live-kb__legend{display:flex}
+:is([data-finger-colors],[data-finger-marks]) .live-kb__legend{display:flex}
 .live-kb__legend-item{display:inline-flex;align-items:center;gap:.3em}
 .live-kb__legend-swatch{
   display:inline-block;width:14px;height:14px;border-radius:50%;
@@ -452,15 +466,15 @@ html[data-results-up] .practice-page .hands{display:none}
 .hand__finger.is-next .hand__nail,.hand__finger.is-shift .hand__nail{stroke:var(--accent);opacity:.7}
 /* With finger colors on, the lit finger takes its finger's color, as
    its keys on the keyboard do. */
-[data-finger-colors] .hand__finger.is-next[data-finger="L_pinky"] .hand__shape{fill:color-mix(in oklab, #c1413c 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="L_ring"] .hand__shape{fill:color-mix(in oklab, #e58060 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="L_middle"] .hand__shape{fill:color-mix(in oklab, #e3b873 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="L_index"] .hand__shape{fill:color-mix(in oklab, #b58900 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="R_index"] .hand__shape{fill:color-mix(in oklab, #859900 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="R_middle"] .hand__shape{fill:color-mix(in oklab, #6ba9b3 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="R_ring"] .hand__shape{fill:color-mix(in oklab, #6c71c4 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="R_pinky"] .hand__shape{fill:color-mix(in oklab, #d33682 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next:is([data-finger="L_thumb"],[data-finger="R_thumb"]) .hand__shape{fill:color-mix(in oklab, #b88930 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="L_pinky"] .hand__shape{fill:color-mix(in oklab, #c1413c 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="L_ring"] .hand__shape{fill:color-mix(in oklab, #e58060 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="L_middle"] .hand__shape{fill:color-mix(in oklab, #e3b873 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="L_index"] .hand__shape{fill:color-mix(in oklab, #b58900 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="R_index"] .hand__shape{fill:color-mix(in oklab, #859900 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="R_middle"] .hand__shape{fill:color-mix(in oklab, #6ba9b3 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="R_ring"] .hand__shape{fill:color-mix(in oklab, #6c71c4 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="R_pinky"] .hand__shape{fill:color-mix(in oklab, #d33682 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next:is([data-finger="L_thumb"],[data-finger="R_thumb"]) .hand__shape{fill:color-mix(in oklab, #b88930 45%, var(--bg-2))}
 /* The glide: from home to the key, where the finger waits. */
 .hands[data-motion="move"] .hand__finger.is-next,
 .hands[data-motion="move"] .hand__finger.is-shift{transform:translate(var(--tx, 0px), var(--ty, 0px));animation:handReach .34s var(--ease) both}

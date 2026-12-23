@@ -22,6 +22,8 @@
   padding:6px var(--space-3) 6px var(--space-4);border-top:0;
 }
 .settings__row.glist__row[hidden]{display:none}
+/* A line under a row that says why its control is resting (settings-keyboard.js). */
+.settings-row__rests{margin:0;padding:0 var(--space-3) var(--space-2);max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
 .settings__row.glist__row > .glist__label{flex:1 1 auto;min-width:0;margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-regular);line-height:1.25;color:var(--fg-0)}
 .settings__row.glist__row > label.glist__label{cursor:pointer}
 /* A switch: the label around the checkbox reaches over the whole row. */

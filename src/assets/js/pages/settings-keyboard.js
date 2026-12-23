@@ -21,6 +21,7 @@ import { writePreference } from "../util/pref-write.js";
 import { keyboardLook, viewBoxFor, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { keepsPlain } from "../keyboards/build.js";
 import { lookFor } from "../keyboards/shown.js";
+import { aidRests } from "../keyboards/aids.js";
 import { wornFor } from "../keyboards/parts.js";
 
 const LISTS = [["keyboardShape", "shape"], ["keyboardLabels", "labels"], ["keyboardKeys", "keys"]];
@@ -45,7 +46,7 @@ export function patchKeyboardBox() {
     if (pr.mobileKeyboard === true) rec.tk = 1; else delete rec.tk;
     if (k) {
       /* The board of the active build and its form, or the shape it chose (keyboards/build.js). */
-      const look = lookFor(pr, undefined, wornFor(p));
+      const look = lookFor(p, undefined, wornFor(p));
       rec.kv = viewBoxFor(layout, look);
       rec.kl = boxKey(layout, look);
     } else {
@@ -57,10 +58,27 @@ export function patchKeyboardBox() {
   } catch {}
 }
 
+/* An aid that rests on the build says so: its control shows what is drawn, with
+   a line under it, and choosing it there puts it over the build at once. */
+const RESTS = { keyboardFingerColors: ["Your build keeps its own colors, so this rests. Turn it on to have it there too."], keyboardLabels: ["Your build shows every key's name, so Fading rests. Choose it to have it there too."] };
+function showRests() {
+  const who = getActive() || {};
+  for (const [key, [words]] of Object.entries(RESTS)) {
+    const el = $("pref-" + key), row = el && el.closest(".settings__row"), id = `pref-${key}-rests`, rests = aidRests(who, key);
+    let line = $(id);
+    if (!row) continue;
+    el.toggleAttribute("data-resting", rests);
+    if (rests) { if (el.type === "checkbox") el.checked = false; else el.value = "lower"; }
+    if (rests && !line) { line = document.createElement("p"); line.id = id; line.className = "settings-row__rests"; line.textContent = words; row.after(line); el.setAttribute("aria-describedby", id); }
+    if (!rests && line) { line.remove(); el.removeAttribute("aria-describedby"); }
+  }
+}
+
 export function mountKeyboardSettings() {
   const sync = () => {
     const look = keyboardLook(prefs());
     for (const [key, part] of LISTS) { const el = $("pref-" + key); if (el) el.value = look[part]; }
+    showRests();
     /* The layout it draws: "" follows the keyboard layout. */
     const kl = $("pref-keyboardLayout");
     if (kl) { const v = prefs().keyboardLayout || ""; kl.value = v; if (kl.value !== v) kl.value = ""; }
@@ -70,7 +88,7 @@ export function mountKeyboardSettings() {
     const el = $("pref-" + key);
     if (!el) continue;
     const save = () => {
-      if (prefs()[key] === el.value) return;
+      if (prefs()[key] === el.value && !aidRests(getActive() || {}, key)) return;
       writePreference(key, el.value);
       patchKeyboardBox();
     };
@@ -89,5 +107,8 @@ export function mountKeyboardSettings() {
     const el = $(id);
     if (el) el.addEventListener("change", () => setTimeout(patchKeyboardBox, 0));
   }
+  const fingers = $("pref-keyboardFingerColors");
+  if (fingers) fingers.addEventListener("change", () => setTimeout(showRests, 0));
+  for (const id of ["pref-plainKeyboard", "pref-keyboardLabels"]) { const el = $(id); if (el) el.addEventListener("change", () => setTimeout(sync, 0)); }
   return { sync };
 }
