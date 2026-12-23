@@ -30,6 +30,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [guerrilla-theme.md](guerrilla-theme.md): the owner's decisions of November 22, 2026, item by item. In work: several items are built.
 - [guide-wiki.md](guide-wiki.md): the guide built as a wiki. In work: part of it has shipped.
 - [icons.md](icons.md): one icon set, one meaning for each symbol. See the plan.
+- [keep-the-fire.md](keep-the-fire.md): how Keep the Fire grows: its drawing and sounds, new creatures and nights, playing together and a board, with boards. Waiting: the file says nothing is built.
 - [keyboards.md](keyboards.md): a keyboard a person builds. See the plan.
 - [keyboards-free.md](keyboards-free.md): the keyboard that changes shape, runs the site, teaches a new layout a few keys at a time, and reaches the real one. Planned.
 - [languages.md](languages.md): the site in other languages, and typing in them. In work: the first releases have shipped.

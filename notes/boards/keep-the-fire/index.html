@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep the Fire boards</title>
+<meta name="claude:search" content="Design boards for the typing game Keep the Fire: a playable campfire stage with a new drawing of the light, three new creatures and sounds made in the browser. Below it are a sound board, stills of three ways to play together, a leaderboard, and the start and end screens, each at phone and desktop width in light and dark. A plan for the owner to choose from; nothing here is built in the site.">
+<link rel="stylesheet" href="boards.css">
+</head>
+<body>
+<main>
+<header>
+  <p class="kicker">Design boards, December 23, 2026. Private. Nothing here is built in the site.</p>
+  <h1>Keep the Fire: where it can go</h1>
+  <p class="lede">The game is good because it is small and clear. These boards show how it could grow without losing that: a better picture of the fire and its light, new creatures that each ask for a different kind of typing, sounds, three ways to play together, and a board.</p>
+  <p>The full plan, with the measurements, the releases in order and the open decisions, is <code>plans/keep-the-fire.md</code> on the branch <code>task/plan-keep-the-fire</code>.</p>
+  <nav class="toc" aria-label="On this page"><a href="#good">What to protect</a><a href="#found">What play showed</a><a href="#stage">The playable stage</a><a href="#creatures">Creatures</a><a href="#sound">Sounds</a><a href="#together">Playing together</a><a href="#board">The board</a><a href="#choose">What to choose</a></nav>
+</header>
+
+<section id="good">
+  <h2>What makes it good, and must be kept</h2>
+  <p>Every idea below was tested against these eight. An idea that breaks one is left out, however good it sounds.</p>
+  <div class="cols">
+    <div><ul>
+      <li><strong>One question at a time:</strong> which word next. The first letter picks it, and no two things begin with the same key.</li>
+      <li><strong>The light is the clock.</strong> A creature is dim in the dark and plain in the ring, so distance is read at a glance.</li>
+      <li><strong>Gnats.</strong> Single letters, where one key clears several: a second kind of typing in the same wood.</li>
+      <li><strong>A night has a shape and an end.</strong> Waves, a rest, the Elder, dawn. Four minutes, or six and a half.</li>
+    </ul></div>
+    <div><ul>
+      <li><strong>It is fair, and known at the start.</strong> The pace is chosen before Start and the night never leans on how it is going.</li>
+      <li><strong>Everything is typed.</strong> The cards and the flare are words too. The hands never leave the keys.</li>
+      <li><strong>It is quiet.</strong> A dark ground, few colors, low sounds, and words that are always whole and never over one another.</li>
+      <li><strong>One at a time.</strong> A way to play with no clock, by ear if need be.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="found">
+  <h2>What play showed</h2>
+  <p>The game was played with real keys at 390 and 1440 px, in both themes, with sound, with motion off, by keyboard alone, and with a phone's keyboard up; and 7,680 nights were played by the game's own scripted typist at 20, 50, 100 and 140 words a minute, with one wrong key in 30 and one in 8.</p>
+  <div class="scroll"><table class="figures">
+    <thead><tr><th>Finding</th><th>The figures</th><th>What follows</th></tr></thead>
+    <tbody>
+      <tr><td>The balance holds at every pace</td><td>At their own pace a typist sees dawn in 44 to 65 of 100 nights, at 20, 50 and 100 words a minute alike. Nights that fail end in the last two waves.</td><td>Leave the two nights exactly as they are.</td></tr>
+      <tr><td>The first night fits only a typist near 40</td><td>With no tests behind them a person starts at pace 40. At 100 words a minute not one of 960 nights there was lost. At 20, none reached wave 4, and the fire was out in 70 to 130 seconds.</td><td>After a first night, offer the pace the hands showed.</td></tr>
+      <tr><td>The Elder is no threat</td><td>In all 7,680 nights the Elder reached the fire 22 times. Moths and gnats take most logs.</td><td>Make it the climax in the new nights. Leave it alone in the old.</td></tr>
+      <tr><td>A score is mostly speed</td><td>About 2,800 points at pace 20, 14,100 at 50, 49,300 at 100: the score grows with the square of the pace.</td><td>A board ranked by score alone ranks speed. See the board.</td></tr>
+      <tr><td>The ladder ends at 130</td><td>At 140 words a minute dawn comes in 73 to 84 of 100 nights at the top pace.</td><td>The watch: waves that quicken with no end.</td></tr>
+      <tr><td>The frame has room</td><td>The round's own work is 0.6 to 1.6 ms a frame at the 95th percentile, and 7.9 ms on a phone slowed four times.</td><td>The new drawing has about 2 ms to spend.</td></tr>
+      <tr><td>One fault, live now</td><td>On a phone with its keyboard up, the line above the cards and the third card are cut by 10 px in about one rest in three.</td><td>Reported apart, to be mended at once.</td></tr>
+    </tbody>
+  </table></div>
+  <p>What is weak beside the figures: the ring of light lights nothing, a streak cannot be seen, a creature that is scattered only fades, the fire looks the same with one log as with five until it is out, and night ten is much like night one.</p>
+</section>
+
+<section id="stage">
+  <h2>The playable stage</h2>
+  <p>This is a sketch of the drawing, the light, three new creatures and the sounds. Its rules are a short loop made for looking: three waves, the Elder in the third, dawn, and round again. It plays itself until you type. Click the wood or the line and type any word you see. The switches are under the stage.</p>
+  <div class="shell play" id="play" data-theme="dark">
+    <div class="play__hud"><span>Wave<b data-hud="wave">1 of 3</b></span><span>Logs<b data-hud="logs">5</b></span><span>Score<b data-hud="score">0</b></span><span>Streak<b data-hud="streak">0</b></span></div>
+    <div class="play__stage"><canvas aria-label="The wood: a campfire in a clearing, and creatures coming toward it, each with a word."></canvas><p class="play__title" data-play="title"></p><p class="play__flare" data-play="flare"></p></div>
+    <input class="play__line" id="play-line" data-play="line" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Type a word you see" placeholder="Type here to take over">
+    <div class="controls" style="padding:0 1rem;margin:0 0 .5rem">
+      <div class="group"><span>Colors</span><div class="seg"><button data-set="palette:five">Five, as the rule stands</button><button data-set="palette:dozen">About a dozen</button></div></div>
+      <div class="group"><span>Sound</span><div class="seg"><button data-set="sound:on">On</button><button data-set="sound:off">Off</button></div></div>
+      <div class="group"><span>Motion</span><div class="seg"><button data-set="motion:on">On</button><button data-set="motion:off">Off</button></div></div>
+      <div class="group"><span>Around the stage</span><div class="seg"><button data-set="shell:light">Light</button><button data-set="shell:dark">Dark</button></div></div>
+    </div>
+    <div class="controls" style="padding:0 1rem;margin:0 0 .5rem">
+      <div class="group"><span>Typing</span><div class="seg"><button data-set="auto:on">It plays itself</button><button data-set="auto:off">I type</button></div></div>
+      <div class="group"><span>Pace</span><div class="seg"><button data-set="pace:20">20</button><button data-set="pace:50">50</button><button data-set="pace:100">100</button></div></div>
+      <div class="group"><span>Weather</span><div class="seg"><button data-set="weather:still">Still</button><button data-set="weather:wind">Wind</button><button data-set="weather:fog">Fog</button></div></div>
+    </div>
+    <div class="controls" style="padding:0 1rem .75rem;margin:0">
+      <div class="group"><span>Show me</span><button class="btn" data-do="owl">An owl</button><button class="btn" data-do="fox">A fox</button><button class="btn" data-do="firefly">A firefly</button><button class="btn" data-do="elder">The Elder</button><button class="btn" data-do="low">One log left</button><button class="btn" data-do="out">The fire out</button><button class="btn" data-do="dawn">Dawn</button></div>
+    </div>
+  </div>
+  <div class="cols" style="margin-top:1.25rem">
+    <div><h3>What is new in the picture</h3><ul>
+      <li>The light is three flat pools. What stands in it is lit on the side that faces the fire and throws a shadow away from it. The trees at the edge catch it too.</li>
+      <li>Eyes show among the trees a moment before a creature steps out.</li>
+      <li>The fire sits in a ring of stones. It kicks at each word, grows another tongue with a streak, and sends up embers.</li>
+      <li>A scattered creature turns and runs back to the trees. Nothing is destroyed.</li>
+      <li>The gorilla nods with each key, leans toward the word in hand, and hops when it lands.</li>
+    </ul></div>
+    <div><h3>What each moment does</h3><ul>
+      <li><strong>A right key:</strong> a small spark arcs to the creature, which flinches. The note climbs a step with each letter.</li>
+      <li><strong>A wrong key:</strong> the word shakes once, the fire spits, the streak is gone.</li>
+      <li><strong>A streak:</strong> named at 5, 10 and 20, shown beside the score, and seen in the fire.</li>
+      <li><strong>One log left:</strong> the inner light goes, what is left turns red and breathes about once in two seconds, the crickets stop, a low beat begins.</li>
+      <li><strong>Motion off:</strong> no sparks, sway, shake or gorilla. Creatures still glide, and every state is a still picture.</li>
+    </ul></div>
+  </div>
+  <p style="margin-top:1rem"><strong>Colors, both ways.</strong> With five colors a creature stays a dark shape with a lit edge. With about a dozen, as a camp's picture has, the firelight shows a coat on each creature, the dark has a cool rim, and ferns are green. My recommendation is to keep five: the light does most of the work, and the silhouettes are what make the wood feel like night. The dozen would need the rule loosened for this stage.</p>
+</section>
+
+<section id="creatures">
+  <h2>Creatures</h2>
+  <p>A new creature earns its place only if it asks for a different kind of typing. A new picture with the same rule is left out.</p>
+  <div class="sheets">
+    <figure><div class="sheet"><canvas id="sheet-five"></canvas></div><figcaption>Five colors. The inner ring stands in the light, the outer ring in the dark.</figcaption></figure>
+    <figure><div class="sheet"><canvas id="sheet-dozen"></canvas></div><figcaption>About a dozen colors.</figcaption></figure>
+  </div>
+  <div class="scroll" style="margin-top:1rem"><table class="figures">
+    <thead><tr><th>Creature</th><th>How it moves</th><th>The typing it asks for</th><th>Its sound</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Owl</strong>, new</td><td>Glides in on a curve, quickly, from above the trees.</td><td>A clean word of four or five letters. One wrong key and it veers away to come round again.</td><td>Two soft notes as it arrives; wind when it veers.</td></tr>
+      <tr><td><strong>Fox</strong>, new</td><td>Trots in, and springs to another side when half done.</td><td>A word in two short halves. The second half has to be found again.</td><td>A short bark; a swish as it springs.</td></tr>
+      <tr><td><strong>Firefly</strong>, new</td><td>Drifts round the edge of the light for ten seconds and leaves. It never harms the fire.</td><td>A choice: its word widens the ring for a while, and costs the time a moth would take.</td><td>A clear fifth, the one bright sound.</td></tr>
+      <tr><td><strong>Bat</strong>, in the plan</td><td>Two together, one behind the other.</td><td>The same word twice running: the second time by memory, faster.</td><td>Two thin squeaks.</td></tr>
+      <tr><td><strong>Snail</strong>, in the plan</td><td>Very slow, from the first seconds of a wave.</td><td>One word of 11 to 14 letters, typed in pieces between other words. It keeps what was typed.</td><td>None. It is the quiet one.</td></tr>
+      <tr><td>Moth, beetle, boar, gnats, Elder</td><td>As now.</td><td>As now. In the new nights the Elder calls a pack of moths at each word of its phrase, so it is a fight and not a parade.</td><td>Each gets a sound of its own.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="sound">
+  <h2>Sounds</h2>
+  <p>Every sound is made in the browser as it plays, with the two voices the site's game sounds already use, and each is written in the form the game keeps them in. The bed is not a loop: it is short grains the game sends, the crackle by how high the fire burns, the crickets by how quiet the wood is. They start on and low with the first key, and the start screen keeps its switch. Press a name to hear it.</p>
+  <div class="sounds" id="sounds"></div>
+</section>
+
+<section id="together">
+  <h2>Playing together</h2>
+  <p>Three shapes, each shown at 1440 and 390 px in light and dark. All three run in the room Boss raid and Tug of War already use: seats, a link, a camp's room, set phrases and no free text, and the game plays any seat that is empty or gone, so nobody waits alone.</p>
+  <div id="stills-together"></div>
+  <p style="margin-top:1.5rem"><strong>Build first: one fire, side by side.</strong> It is the one that is truly together. The sides give a slow typist a full job of their own size, and the ring is where a quick one can help. Two camps is the cheapest to add after it. The shared watch is the kindest to unequal speeds and the least proven, and should be tried by hand before any code.</p>
+</section>
+
+<section id="board">
+  <h2>The board</h2>
+  <p>Two boards, and both are fair in a way that can be said in a sentence. <strong>Tonight</strong> is one night a day, the same for everyone, ranked by score and opened on the people near your pace. <strong>The watch</strong> is ranked by the pace reached, on a ladder that is the same for everyone and has nothing to declare. A night is listed only after the service has played its keys again on the game's own rules.</p>
+  <div id="stills-board"></div>
+</section>
+
+<section id="choose">
+  <h2>What to choose</h2>
+  <p>My recommendation is to build in this order, each release worth having alone: the mend, the feel of a hit and a streak, the light, the sounds, a first night that fits, Tonight, its board, the new creatures in Tonight, the watch and its board, and then one fire for two to four.</p>
+  <ol>
+    <li><strong>Colors.</strong> Five, as the rule stands, or about a dozen. Recommended: five.</li>
+    <li><strong>The gorilla with motion off.</strong> The rule says it is not drawn. A still gorilla would cost nothing and keep the fire company. Recommended: allow it, still.</li>
+    <li><strong>The two nights as they are.</strong> Short night and Long night keep their rules and figures, so every best stands. All growth goes into Tonight and the watch. Recommended: yes.</li>
+    <li><strong>A bed of sound.</strong> Crackle, breath and crickets, as grains. Recommended: yes, and still no music.</li>
+    <li><strong>Which boards.</strong> Tonight and the watch only, or the two old nights as well. Recommended: the two, so no board is thin.</li>
+    <li><strong>Which shape together first.</strong> Recommended: one fire, side by side, for friends and camps.</li>
+    <li><strong>Strangers.</strong> Recommended: not at first, as the game rooms have it now.</li>
+    <li><strong>The start screen's three tabs become one list.</strong> Recommended: yes.</li>
+  </ol>
+  <p>Not verified: no person has played the sketch or heard the sounds on a real speaker, no real phone was used, and the figures for the new creatures are a sketch's, not a balance.</p>
+</section>
+</main>
+<script src="mascot.js"></script>
+<script src="stage.js"></script>
+<script src="sound.js"></script>
+<script src="play.js"></script>
+<script src="stills.js"></script>
+<script>
+(function () {
+  const K = window.KTF;
+  K.startPlay(document.getElementById("play"));
+  /* The sound board. */
+  const host = document.getElementById("sounds"), groups = {};
+  for (const [name, s] of Object.entries(K.SOUNDS)) (groups[s.group] = groups[s.group] || []).push([name, s]);
+  host.innerHTML = Object.entries(groups).map(([g, list]) => `<h3>${g}</h3>` + list.map(([name, s]) => `<div class="sound"><button class="btn" data-sound="${name}">${name}</button><small>${s.says}</small><code>${s.ms} ms${s.long ? ", long" : ""}</code></div>`).join("")).join("");
+  let stepUp = 0;
+  host.addEventListener("click", (e) => { const b = e.target.closest("[data-sound]"); if (!b) return; const n = b.dataset.sound; K.sound(n, { force: true, step: n === "key" ? (stepUp = (stepUp + 1) % 8) : 0 }); });
+  K.buildStills(document.getElementById("stills-together"), ["shared", "versus", "tend"]);
+  K.buildStills(document.getElementById("stills-board"), ["board", "start", "end"]);
+  /* The creature sheets: each kind in the light and in the dark. */
+  function sheet(id, palette) {
+    const cv = document.getElementById(id), box = cv.parentElement, scene = K.createScene(cv, { palette, reduced: false });
+    const kinds = ["moth", "beetle", "boar", "owl", "fox", "elder", "firefly"], names = { moth: "moth", beetle: "beetle", boar: "boar", owl: "owl", fox: "fox", elder: "the elder", firefly: "firefly" };
+    const draw = () => {
+      scene.resize(box.clientWidth, 440, 2); scene.set({ plate: { bg: "#111111", fg: "#f2f2f0", dim: "#bdbdb9" } });
+      const creatures = [];
+      kinds.forEach((kind, i) => { const at = (i / kinds.length) * Math.PI * 2 + 0.45; creatures.push({ kind, at, p: kind === "elder" ? 0.42 : 0.36, text: names[kind], done: 0, seed: i * 3.1 }); if (kind !== "firefly" && kind !== "elder") creatures.push({ kind, at: at + 0.12, p: 0.86, text: "", done: 0, seed: i * 5.7 }); });
+      const st = { phase: "wave", logs: 5, combo: 0, light: 0.6, creatures, still: true };
+      scene.time = 2.1; for (let i = 0; i < 40; i++) scene.step(0.05, st); scene.draw(st);
+    };
+    draw(); setTimeout(draw, 600); new ResizeObserver(draw).observe(box);
+  }
+  sheet("sheet-five", "five"); sheet("sheet-dozen", "dozen");
+})();
+</script>
+</body>
+</html>
