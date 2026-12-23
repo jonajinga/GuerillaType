@@ -23,6 +23,9 @@ hidePageHeader: true
     <button type="button" class="btn btn--quiet btn--icon" id="story-sound" aria-pressed="true" aria-label="Story sounds" data-tip="Story sounds"><span id="story-sound-icon">{% inlineSvg "volume-2" %}</span></button>
     <a class="info-btn" href="{{ 'picture-stories' | guideHref }}" aria-label="About picture stories" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
   </header>
+  {#- What is said to a screen reader: outside the parts that come and go,
+      so the last sentence is not hidden as the story ends. -#}
+  <div id="story-reader"></div>
   {% infoSheet "page-about", "About picture stories", "picture-stories" %}<p class="info-sheet__lede">Type a story, and its picture answers each word.</p>{% endinfoSheet %}
   <div class="story__body">
     <div class="story__stage">
@@ -32,7 +35,7 @@ hidePageHeader: true
     <p class="story__caption" id="story-caption"></p>
 
     <section class="story__start" id="story-start" aria-labelledby="story-title">
-      <h1 class="story__title" id="story-title" tabindex="-1">Picture story</h1>
+      <header class="ap-head story__head"><h1 class="story__title" id="story-title" tabindex="-1">Picture story</h1></header>
       <p class="story__by" id="story-by"></p>
       <p class="story__missing" id="story-missing" role="status" hidden></p>
       <div class="story__view">{{ apple.seg("Show", [["picture", "Picture"], ["captions", "Captions"], ["words", "Words only"]], "picture", "story-view") }}</div>

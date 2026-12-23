@@ -7,14 +7,14 @@
 /* ---- the shelf ---- */
 .stories-page{width:100%;max-width:64rem;margin-inline:auto}
 .story-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:var(--space-5);margin:var(--space-4) 0 0;padding:0;list-style:none}
-.story-card{display:grid;gap:var(--space-1);color:var(--fg-0);text-decoration:none}
-.story-card__cover{display:block;aspect-ratio:4/3;margin-bottom:var(--space-1);border-radius:var(--radius-lg);overflow:hidden}
-.story-card__title{display:flex;align-items:center;gap:var(--space-2);font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.25;overflow-wrap:anywhere}
-.story-card__done:not([hidden]){display:inline-flex;color:var(--fg-1)}
-.story-card__ages{font-size:var(--fs-300);color:var(--fg-1)}
+.story-cover{display:grid;gap:var(--space-1);color:var(--fg-0);text-decoration:none}
+.story-cover__cover{display:block;aspect-ratio:4/3;margin-bottom:var(--space-1);border-radius:var(--radius-lg);overflow:hidden}
+.story-cover__title{display:flex;align-items:center;gap:var(--space-2);font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.25;overflow-wrap:anywhere}
+.story-cover__done:not([hidden]){display:inline-flex;color:var(--fg-1)}
+.story-cover__ages{font-size:var(--fs-300);color:var(--fg-1)}
 /* While there is one story, it has the room of two. */
 .story-shelf > :only-child{grid-column:1/-1;max-width:42rem}
-@media (hover:hover){.story-card:hover .story-card__title{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}}
+@media (hover:hover){.story-cover:hover .story-cover__title{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}}
 
 /* ---- the page of a story ----
    The picture's height is what the screen leaves once the bar and the
@@ -48,6 +48,7 @@
 
 .story__start,.story__end{display:grid;justify-items:center;gap:var(--space-3);margin-top:var(--space-4);text-align:center}
 .story__start[hidden],.story__end[hidden],.story__run[hidden]{display:none}
+.story__head{margin:0;padding:0;text-align:center}
 .story__title{margin:0;font-size:clamp(1.75rem,4vw,2.5rem);line-height:1.12;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
 .story__title:focus{outline:none}
 .story__by,.story__missing{margin:0;font-size:var(--fs-400);color:var(--fg-1)}
