@@ -75,7 +75,8 @@ export function onBgChange(fn) { listeners.add(fn); return () => listeners.delet
 export function bgState() {
   const music = !!player && (player.kind === "music" || player.kind === "station");
   const track = music ? player.track() : null;
-  return { next: player && player.kind === "station" ? player.coming() : null, id: player ? player.id : null, kind: player ? player.kind : null, status, error, track, volume };
+  const station = !!player && player.kind === "station";
+  return { next: station ? player.coming() : null, missing: station && player.missing(), id: player ? player.id : null, kind: player ? player.kind : null, status, error, track, volume };
 }
 
 /* ── noise ── */
@@ -269,7 +270,7 @@ function stationPlayer(row, { startSkew } = {}) {
   const early = window.__gtBgEarly;
   const wasEarly = !!early && early.file === now.piece.file && !early.el.paused;
   const el = media(now.piece.file);
-  let going = wasEarly, wanted = false;
+  let going = wasEarly, wanted = false, missing = false, again = 0;
   const ms = typeof navigator !== "undefined" ? navigator.mediaSession : null;
   /* Joins what is on, at the second it has reached. */
   const tune = () => {
@@ -278,7 +279,7 @@ function stationPlayer(row, { startSkew } = {}) {
     let { piece, at } = now;
     if (now.left < 0.6) { now = bgOnAir(row, clockNow() + now.left + 0.05); ({ piece, at } = now); }
     el.loop = false;
-    if (!el.src || !el.src.endsWith(piece.file)) el.src = piece.file;
+    if (el.error || !el.src || !el.src.endsWith(piece.file)) el.src = piece.file;
     const seek = () => {
       const a = bgOnAir(row, clockNow());
       const to = a.piece === piece ? a.at : at;
@@ -290,11 +291,34 @@ function stationPlayer(row, { startSkew } = {}) {
   };
   const onEnded = () => {
     if (!wanted) return;
+    /* A file shorter than its row says: silence until the next piece, and
+       never the same end again and again. */
+    if (el.ended) { const a = bgOnAir(row, clockNow()); if (a.piece === now.piece && a.left > 3) { missing = true; emit(); return; } }
     tune();
     const p = el.play(); if (p && p.catch) p.catch(() => {});
     emit();
   };
   el.addEventListener("ended", onEnded);
+  /* A file that does not come: asked for once more, and then the station
+     is silent until its next piece is on, and says so where it says what
+     plays. The watch below brings that piece in, and also one that hangs
+     without an error. */
+  const onError = () => {
+    if (!wanted) return;
+    const first = !missing;
+    missing = true;
+    emit();
+    clearTimeout(again);
+    if (first) again = setTimeout(() => { if (wanted && missing) onEnded(); }, 4000);
+  };
+  const onPlaying = () => { if (missing) { missing = false; emit(); } };
+  el.addEventListener("error", onError);
+  el.addEventListener("playing", onPlaying);
+  const watch = setInterval(() => {
+    if (!wanted) return;
+    const a = bgOnAir(row, clockNow());
+    if (a.piece !== now.piece && a.at > 6) { missing = false; tune(); const p = el.play(); if (p && p.catch) p.catch(() => {}); emit(); }
+  }, 5000);
   const handlers = { play: () => bgResume(), pause: () => bgPause() };
   if (ms) for (const [k, fn] of Object.entries(handlers)) { try { ms.setActionHandler(k, fn); } catch {} }
   const playing = (on) => { if (ms) { try { ms.playbackState = on ? "playing" : "paused"; } catch {} } };
@@ -302,6 +326,7 @@ function stationPlayer(row, { startSkew } = {}) {
     id: row.id, kind: "station", row,
     track: () => now.piece,
     coming: () => now.next,
+    missing: () => missing,
     time: () => el.currentTime || 0,
     order: () => null,
     async play(fadeIn = FADE_IN) {
@@ -323,6 +348,10 @@ function stationPlayer(row, { startSkew } = {}) {
     stop(quick) {
       this.pause(quick);
       el.removeEventListener("ended", onEnded);
+      el.removeEventListener("error", onError);
+      el.removeEventListener("playing", onPlaying);
+      clearInterval(watch);
+      clearTimeout(again);
       if (ms) { for (const k of Object.keys(handlers)) { try { ms.setActionHandler(k, null); } catch {} } try { ms.playbackState = "none"; } catch {} }
       setMediaSession(null);
     },
