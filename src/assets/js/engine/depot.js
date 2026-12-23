@@ -85,6 +85,7 @@ import { rankById } from "./rank.js";
 import { ACHIEVEMENT_IDS, ACHIEVEMENT_ALIASES } from "./achievement-ids.js";
 import { isServiceId, serviceIdsEarned, MILESTONE_COINS } from "./service.js";
 import { isRaceId, raceIdsEarned, RACE_COINS } from "./race-coins.js";
+import { paidView } from "./paid.js";
 
 /* The keyboards (release 303, WQ6; plans/keyboards.md) are Depot items of
    the Keyboard slot: bought, sold back at half and traded as gear is, by
@@ -486,7 +487,8 @@ export function achievementIdsEarned(profile) {
 }
 
 /* Has this profile finished a run that counts (engine/run-counts.js)? */
-const firstRunDone = (p) => Object.values(obj(obj(p).daily)).some((d) => d && Number(d.sessions) - (Number(d.short) || 0) > 0);
+/* A run judged not typed by this person is not the first (paid.js). */
+const firstRunDone = (whole, p = paidView(whole)) => Object.values(obj(obj(p).daily)).some((d) => d && Number(d.sessions) - (Number(d.short) || 0) > 0);
 
 /* Coins for testing (plans/test-coins.md): the owner's desk can grant an
    account some GuerillaCoin to try the Depot, the quarters and the
