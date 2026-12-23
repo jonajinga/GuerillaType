@@ -129,3 +129,33 @@ The owner did not answer the questions one by one. The coordinating session deci
 6. Before the library nears 1,900 books, a design comes first for pages answered by a function, with what they cost.
 
 The boards are the private page named in [poems.md](poems.md), "The boards".
+
+## A design for more than 1,900 books
+
+Measured on December 23, 2026, on a build with 1,744 books and the shared poems, accounts off.
+
+| | Now | One more book |
+|---|---|---|
+| Files sent to the site's host | 12,155 of our 13,000 | 1, its page of about 150 KB |
+| Files on the data host | 7,937 | 2 or 3 |
+| The build | 279 seconds | about 0.05 seconds |
+| The repository | 935 MB packed | about 0.2 MB packed |
+
+**The room is larger than I said.** The limit that binds is the 13,000 files sent, now that the whole may pass 20,000. It holds about 840 more books, or some 2,580 in all, if nothing else grows. So nothing need be built at 1,900. I would build the design below at about 2,300, to keep 280 files free for other work.
+
+**The design.** It is the one the poems use (`functions/poem/`).
+
+1. One page is built, `/library/book/`, from the template the books have now, with its parts empty.
+2. A function answers `/library/<slug>/`. It fetches that page and the book's `index.json` from the data host, writes the title, the description, the picture, the chapters and the first page of text into it, and keeps the answer in the cache for a day.
+3. Books keep their addresses. The 400 most opened keep a built page, so most visits never reach the function. The rest lose theirs, which frees about 1,340 files.
+4. The site map, the search, the shelves and Similar books read `library.json`, as now, and do not change.
+5. A book that is not there is the site's own 404. If the data host does not answer, the page goes out empty and the reader asks for the book itself, as it does today when a person turns to another chapter.
+
+**What it costs.**
+
+- *Requests.* The free plan answers 100,000 function calls a day for the whole account. A call is one view of a book without a built page that the cache does not hold. A crawler that reads all 2,000 of them uses 2,000.
+- *Time.* A poem's page takes under 1 ms of the 10 ms a call may use. A book's `index.json` is larger, 20 to 60 KB, so I expect 2 to 3 ms. It must be measured before it is relied on. The first view in a region waits for one fetch from the data host, about a tenth of a second.
+- *Work.* About one release: the function, the template with empty parts, the gates that read a book's built page (`books`, `book-page`, `book-reader`, `seo`, `share-page`, `item-pages`), and a check that the address of every book still answers.
+- *Risk.* A page that is wrong for one book is wrong for all of them. The poems will have run this way for some weeks by then.
+
+**The repository is the other limit.** Every book's text stays in it, by decision. At 0.2 MB a book, 500 more books add about 100 MB to a copy that is 935 MB today. GitHub asks that a repository stay under 5 GB, so this is slow to matter, but every new copy of the site takes longer to fetch.
