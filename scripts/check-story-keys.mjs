@@ -113,13 +113,15 @@ else {
       const start = await p.evaluate(() => ({ s: new URLSearchParams(location.search).get("s"), by: document.getElementById("story-by").textContent, title: document.getElementById("story-title").textContent }));
       out.push([start.s === s.id && start.title === s.title && start.by === `${s.after ? `After ${s.after}. ` : ""}${countWords(s)} words.`, "D. the row opens the story, which says what is true of it", JSON.stringify(start)]);
       await p.click("#story-go");
-      await p.keyboard.type(linesOf(s).join(" "), { delay: 8 });
+      await p.keyboard.type(linesOf(s).join(" "), { delay: 70 });      // a speed a person could type, so that it counts
       await p.waitForSelector("#story[data-state=end]", { timeout: 8000 }).catch(() => {});
       out.push([await p.evaluate(() => document.getElementById("story").dataset.state) === "end", "D. its own keys type it to the end"]);
+      const me = () => p.evaluate(() => { const x = JSON.parse(localStorage.getItem("tt:profiles"))[0]; return { lessons: Object.keys(x.lessonBests || {}).length + (x.lessonResults || []).length, runs: (x.sessions || []).map((r) => r.mode) }; });
+      const kept = await readUntil(me, (v) => v.runs.length > 0);
       await p.goto(`${B}/lessons/`, { waitUntil: "load" });
       const done = await rows(p, id);
       out.push([done.done && right(done), "D. the row then says that it is finished", JSON.stringify(done)]);
-      out.push([await p.evaluate(() => { const x = JSON.parse(localStorage.getItem("tt:profiles"))[0]; return !Object.keys(x.lessonBests || {}).length && !(x.sessions || []).length; }), "D. no lesson is passed by it, and no run is kept"]);
+      out.push([!kept.lessons && JSON.stringify(kept.runs) === `["story"]`, "D. no lesson is passed by it, and it is one run, a story's", JSON.stringify(kept)]);
       out.push([!errors.length, "no error on the way", errors.join(" | ")]);
       await close();
       return out;
