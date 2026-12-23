@@ -105,7 +105,7 @@ let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`); ok ? pass++ : fail++; };
 
 const ALL_GAMES = [
-  { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic-90"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse-90"], ["guard", "skyline-sprint"], ["classic-endless", "catch-classic"], ["defuse-endless", "catch-defuse"], ["guard-endless", "skyline-classic"]] },
+  { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic-90"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse-90"], ["classic-endless", "catch-classic"], ["defuse-endless", "catch-defuse"]] },
   { id: "race", url: "/practice/race/", modes: [["easy", "race-easy"], ["medium", "race-medium"], ["hard", "race-hard"], ["pro", "race-pro"], ["best", "race-best"]] },
   { id: "boss", url: "/practice/boss/", modes: [["battle", "boss-battle"], ["calm", "boss-calm"]] },
   { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm-mixed-90"], ["prose", "storm-prose-90"], ["code", "storm-code-90"], ["numbers", "storm-numbers"], ["mixed-endless", "storm"]], rate: 8 },
@@ -115,6 +115,10 @@ const ALL_GAMES = [
      longer than the other games' rounds, so it is ended from the pause
      menu too. */
   { id: "golf", url: "/practice/typing-golf/", modes: [["short", "golf-short"], ["long", "golf-long"], ["daily", "golf-daily"]], quit: true },
+  /* Release 127; its own gate is check-skyline-guard.mjs. Classic ends
+     when six words have landed, and Sprint lasts two minutes, so game
+     time runs faster here. */
+  { id: "skyline", url: "/practice/guard/", modes: [["classic", "skyline-classic"], ["sprint", "skyline-sprint"]], rate: 8 },
   /* Ciphers (plans/guerrilla-theme.md, item 9); its own gate is
      check-ciphers.mjs. Five dispatches take a while, so Classic is ended
      from the pause menu too; Daily is one dispatch. */
@@ -193,6 +197,11 @@ function nextText(s) {
     if (s.target) { const r = s.rocks.find((x) => x.text === s.target); return r ? r.text.slice(s.buffer.length) : ""; }
     const r = s.rocks.slice().sort((a, b) => b.p - a.p)[0];
     return r ? r.text : "";
+  }
+  if (s.game === "skyline") {
+    if (s.target) { const w = s.words.find((x) => x.text === s.target); return w ? w.text.slice(s.buffer.length) : ""; }
+    const w = s.words.slice().sort((a, b) => b.p - a.p)[0];
+    return w ? w.text : "";
   }
   /* Ciphers: the keys left in the dispatch, hidden letters too. */
   if (s.game === "ciphers") return s.between ? "" : (s.rest || "").slice(0, 12);   // no rest once the round is over
@@ -788,7 +797,7 @@ if (has("pages")) {
   const unfound = GAMES.flatMap((g) => g.modes.slice(1).map((m) => `${g.url}?mode=${m.id}`)).filter((u) => !found.includes(u));
   chk(unfound.length === 0 && GAMES.every((g) => found.includes(g.url)), "J. the search finds every game, and each of its modes by name", unfound.slice(0, 4).join(" "));
   chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
-  chk(j.feature === 0 && j.tiles === GAMES.length + j.together && j.together <= 1 && new Set(j.heights).size === 1 && j.tops.catch === "Best 1,234" && j.tops.race === "Best 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && !("skyline" in j.tops),
+  chk(j.feature === 0 && j.tiles === GAMES.length + j.together && j.together <= 1 && new Set(j.heights).size === 1 && j.tops.catch === "Best 1,234" && j.tops.race === "Best 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
     "J. every game a tile of one size, none large, with its best from any mode, or nothing while unplayed", JSON.stringify({ feature: j.feature, tiles: j.tiles, heights: j.heights, tops: j.tops }));
   /* The best of each mode, which the tile no longer lists, is on the
      game's own start screen, and nothing beside a mode with none. */
@@ -881,7 +890,7 @@ const TARGETS = { catch: [".gx-fall", 1], storm: [".gx-fall", 2], boss: [".gx-bl
   ciphers: [".gx-ciph__cell:not(.is-space):not(.is-mark) .gx-ciph__c", 2, "ILJ"] };
 /* Catch the Word's Classic opens with one word at a time, so its Sprint
    and its Guard are looked at too, where two or more are in the air. */
-const ALSO = { catch: [["sprint", 2], ["guard", 2]] };
+const ALSO = { catch: [["sprint", 2]] };
 const LOOKS = GAMES.flatMap((g) => [[g, g.modes[0][0], null], ...(ALSO[g.id] || []).map(([mode, need]) => [g, mode, need])]);
 for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g, mode, needHere] of LOOKS) {
   /* Star Shooter draws its words on a canvas, which has no elements to
