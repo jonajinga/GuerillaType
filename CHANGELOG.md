@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (picture-book): a picture book to type alone or together (2026-12-23)
+
+- "I Saw a Ship A-Sailing" (art/stories/ship.mjs) runs on the picture stories' engine: one drawing whose parts come with the verse. The owner approved the drawings on December 23, 2026.
+- The book is the computer's (story/book.js, gt:books): the count of words done, and each turn as { from, to, who }. It is in no profile, so it never syncs; a child's place and the adult's own show the same book; it goes 90 days after its last word. No speed is kept of it.
+- pages/story-book.js asks who types and changes a turn at any word; story/print.js lays the finished book on two sheets, in a frame of its own.
+- In a child's place a finished picture story keeps its day alone, with no speed and no accuracy.
+- The new gate, `picture-book`.
+
 ## Release TBA (childs-place): a child's place on a shared computer (2026-12-23)
 
 - A browser can have two rooms (room.js, room-move.js): the adult's own and the child's. Changing rooms copies every localStorage key of the open one into a database, reads the copy back, and only then puts the other room's keys in place, so no page has to know what to hide. A move cut short is finished by the next page, or undone where the browser has no room. A page can write only while the room it was drawn for is open (the fence in room.js), so a sync that ends late puts nothing back. The seven databases have a name for each room.

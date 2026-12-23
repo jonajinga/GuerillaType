@@ -193,6 +193,7 @@
     "picture-story": "node scripts/check-picture-story.mjs",
     "your-groups": "node scripts/check-your-groups.mjs",
     "family-lock": "node scripts/check-family-lock.mjs",
+    "picture-book": "node scripts/check-picture-book.mjs",
     "group-cost": "node scripts/check-group-cost.mjs",
     "families": "node scripts/check-families.mjs",
     "speaks": "node scripts/check-speaks.mjs",

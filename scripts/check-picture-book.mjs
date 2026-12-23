@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+/* check-picture-book: a story told by the verse, typed alone or by turns,
+   and printed (src/assets/js/story/book.js, story/print.js,
+   pages/story-book.js, src/picture-story.njk; plans/families.md, F4).
+
+   Always (node):
+     A. The record: who typed which words, whatever is taken back or
+        handed over; a name once; 90 days, and then it is gone.
+     B. The paper: every book folds in order, each verse has its own
+        picture by day and its own names, and a name cannot be markup.
+     C. The ship draws what the rhyme says: four-and-twenty mice.
+     D. Where it is kept: outside every profile, the same in a child's
+        place and the adult's own, and nothing of it is sent.
+   Browser (BASE_URL):
+     E. Two people type a book by turns, one hands over inside a verse,
+        the page is left and opened again, and the other finishes it.
+     F. One person types a whole book alone, with no name.
+     G. The last page, the print, Delete this book, and the shelf.
+     H. At a phone's size nothing is cut off and the verse is in view.
+
+   Usage: node scripts/check-picture-book.mjs     (npm run picture-book)
+          BASE_URL=http://localhost:8765 node scripts/check-picture-book.mjs */
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const store = new Map();
+globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+const { STORIES } = await import("../art/stories/index.mjs");
+const { MICE } = await import("../art/stories/ship.mjs");
+const { countWords, linesOf, stateAt, wordsOf } = await import("../src/assets/js/story/shape.js");
+const K = await import("../src/assets/js/story/book.js");
+const { bookDocument, pagesOf, sidesOf } = await import("../src/assets/js/story/print.js");
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (f) => readFileSync(join(ROOT, f), "utf8");
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+const J = JSON.stringify;
+let pass = 0, fail = 0;
+const chk = (ok, what, x = "") => { if (ok) pass++; else fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${what}${ok || !x ? "" : `  -- ${x}`}`); };
+
+const BOOKS = STORIES.filter((s) => s.story.grain === "verse");
+const ship = BOOKS.find((s) => s.story.id === "ship"), { story } = ship, total = countWords(story);
+
+console.log("\n## A. The record");
+{
+  let b = K.newBook("2026-12-01T10:00:00.000Z");
+  b = K.typed(b, { from: 0, done: 1, who: "Mia" }); b = K.typed(b, { from: 0, done: 3, who: "Mia" });
+  chk(J(b.by) === J([{ from: 0, to: 3, who: "Mia" }]) && b.done === 3, "a turn grows with its words", J(b.by));
+  b = K.typed(b, { from: 3, done: 9, who: "Dad" }); b = K.typed(b, { from: 3, done: 7, who: "Dad" });
+  chk(J(b.by) === J([{ from: 0, to: 3, who: "Mia" }, { from: 3, to: 7, who: "Dad" }]) && b.done === 7, "a word taken back leaves the turn that typed it", J(b.by));
+  chk(J(K.typed(b, { from: 3, done: 3, who: "Dad" }).by) === J([{ from: 0, to: 3, who: "Mia" }]), "a turn with no word in it is not kept");
+  b = K.typed(b, { from: 7, done: 20, who: "Dad" });
+  chk(b.by.length === 2 && b.by[1].to === 20, "the same person going on is one turn");
+  b = K.typed(b, { from: 20, done: 30, who: "Mia" });
+  chk(J(K.namesIn(b)) === J(["Mia", "Dad"]) && J(K.namesIn(b, 3, 20)) === J(["Dad"]) && J(K.namesIn(b, 0, 20)) === J(["Mia", "Dad"]), "each name once, in order, for the book and for a verse");
+  chk(K.listed(["Mia"]) === "Mia" && K.listed(["Mia", "Dad"]) === "Mia and Dad" && K.listed(["Mia", "Dad", "Grandma"]) === "Mia, Dad, and Grandma" && K.listed([]) === "", "names are listed as they are said");
+  chk(K.cleanName("  Mia   Rose ") === "Mia Rose" && K.cleanName("x".repeat(99)).length === K.NAME_MAX, "a name is tidied, and has a length");
+  K.keepBook("ship", { ...b, last: "2026-12-01T10:00:00.000Z" });
+  const day = 86400000, last = Date.parse("2026-12-01T10:00:00.000Z");
+  chk(!!K.readBook("ship", last + 89 * day), "89 days after its last word a book is there");
+  chk(!K.readBook("ship", last + 91 * day) && !store.has(K.KEY_BOOKS), "after 90 it is deleted, and its line with it");
+  store.set(K.KEY_BOOKS, "{broken"); chk(J(K.readBooks()) === "{}", "a broken line is no book, and no error");
+  store.clear();
+}
+
+console.log("\n## B. The paper");
+chk(J(sidesOf(8)) === J([[8, 1], [2, 7], [6, 3], [4, 5]]), "eight pages lie on two sheets, in the order that folds", J(sidesOf(8)));
+for (const one of BOOKS) {
+  let b = K.newBook(); const ends = []; let n = 0;
+  for (const p of one.story.pages) ends.push(n += p.lines.reduce((s, l) => s + wordsOf(l).length, 0));
+  ends.forEach((e, i) => { b = K.typed(b, { from: ends[i - 1] || 0, done: e, who: i % 2 ? "Dad" : "<b>Mia</b>" }); });
+  const pages = pagesOf(one, b), html = bookDocument(one, b);
+  chk(pages.length % 4 === 0, `${one.story.title}: ${pages.length} pages, which fold`);
+  chk(ends.every((e, i) => { const set = stateAt(one.story, e).set, p = pages[i + 2]; return Object.entries(set).every(([k, v]) => p.includes(`data-${k}="${v}"`)) && p.includes('data-by="day"') && one.story.pages[i].lines.every((l) => p.includes(l)) && p.includes(`Typed by ${i % 2 ? "Dad" : "&lt;b&gt;Mia"}`); }), "each verse has its own picture, by day, its words, and who typed it");
+  chk(!html.includes("<b>Mia") && pages[1].includes("Made by"), "a name is written as it is, and is never markup");
+  chk(!/<script|https?:\/\//.test(html.replace(/xmlns="[^"]*"/g, "")), "the paper asks nobody for anything");
+}
+chk(!pagesOf(ship, K.typed(K.newBook(), { from: 0, done: total, who: "" })).join("").includes("ed by"), "a book with no name prints none");
+
+console.log("\n## C. The ship");
+{
+  const at = (n) => (ship.scene.svg.match(new RegExp(`class="s-a${n}"`, "g")) || []).length;
+  chk(MICE.length === 24 && at(3) === 24, "four-and-twenty mice, to be counted", `${MICE.length} ${at(3)}`);
+  const lines = JSON.parse(read("src/data/rhymes/3.json")), found = J(lines).includes(J(story.pages[0].lines.join("\n")).slice(1, -1));
+  chk(found && story.pages.length === 4, "its words are the Library's own");
+}
+
+console.log("\n## D. Where it is kept");
+{
+  const bare = (f) => read(f).replace(/\/\*[\s\S]*?\*\//g, "");
+  const js = ["src/assets/js/story/book.js", "src/assets/js/story/print.js", "src/assets/js/pages/story-book.js"].map(bare).join("\n");
+  chk(!/updateActive|fetch\(|sendBeacon|XMLHttpRequest/.test(js), "it is written to no profile, and sent to nobody");
+  chk(/"gt:books"/.test(bare("src/assets/js/room-move.js")), "a child's place and the adult's own show the same book");
+  chk(!/gt:books/.test(["src/assets/js/sync/keep.js", "src/assets/js/sync/engine.js"].map(bare).join("")), "sync does not know of it");
+  chk(/removeItem\("gt:books"\)/.test(bare("src/assets/js/pages/settings-boot.js")), "Delete everything deletes it");
+  chk(/90 days after its last word/.test(read("src/privacy.md")), "the privacy page says how long it is kept");
+}
+
+if (!B) console.log("\n(BASE_URL not set: the browser half was skipped)");
+else {
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const { readUntil } = await import("./lib/settled.mjs");
+  const browser = await chromium.launch(), errors = [], sent = [];
+  const WORDS = linesOf(story).join(" ").replace(/[\u201C\u201D]/g, '"').split(" ");
+  const part = (a, b) => WORDS.slice(a, b).join(" ") + (b < WORDS.length ? " " : "");
+  const URL_ = `${B}/picture-stories/play/?s=ship`;
+  const open = async (o = {}) => {
+    const c = await browser.newContext({ viewport: { width: 1280, height: 860 }, serviceWorkers: "block", ...o }), p = await c.newPage();
+    await c.addInitScript(() => { window.print = () => { window.top.__printed = (window.top.__printed || 0) + 1; }; });
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    p.on("request", (r) => { if (r.method() !== "GET" || /Mia|Dad/.test(decodeURIComponent(r.url()))) sent.push(`${r.method()} ${r.url()} ${r.postData() || ""}`); });
+    await p.goto(URL_); await p.waitForSelector("#story[data-ready]");
+    return { c, p };
+  };
+  const book = (p) => p.evaluate(() => (JSON.parse(localStorage.getItem("gt:books") || "{}")).ship || null);
+  const type = (p, t) => p.keyboard.type(t, { delay: 8 });
+  const until = (p, n) => readUntil(() => book(p), (b) => b && b.done === n);
+  const verse = (p) => p.getAttribute("#story-picture svg", "data-verse");
+  const text = (p, s) => p.evaluate((q) => { const e = document.querySelector(q); return e && e.getClientRects().length ? e.innerText.replace(/\s+/g, " ").trim() : ""; }, s);
+
+  console.log("\n## E. By turns");
+  const { c, p } = await open();
+  chk(await text(p, "#story-go") === "Start" && !(await text(p, "#book-kept")), "a new book asks for a name and offers Start");
+  await p.fill("#book-first input", "Mia"); await p.click("#story-go");
+  chk(await text(p, "#book-turn") === "Mia types", "the button says who types", await text(p, "#book-turn"));
+  await type(p, part(0, 20)); await until(p, 20);
+  chk(await readUntil(() => verse(p), (v) => v === "1") === "1", "the first verse brings the ship");
+  await type(p, part(20, 25)); await type(p, "app"); await until(p, 25);
+  await p.click("#book-turn"); await p.fill("#book-next input", "Dad"); await p.keyboard.press("Enter");
+  chk(await readUntil(() => text(p, "#book-turn"), (t) => t === "Dad types") === "Dad types" && await readUntil(() => p.evaluate(() => document.activeElement.id), (x) => x === "story-input") === "story-input", "a turn changes inside a verse, and the line has the keys");
+  chk((await p.textContent("#story-text")).replace(/\u00a0/g, " ").startsWith(WORDS[25].slice(0, 3)), "from the last whole word", (await p.textContent("#story-text")).slice(0, 20));
+  await p.keyboard.press("Backspace"); await p.keyboard.press("Backspace");
+  chk((await book(p)).done === 25, "Backspace does not reach into another's turn");
+  await type(p, part(25, 44)); await until(p, 44);
+  chk(await readUntil(() => verse(p), (v) => v === "2") === "2", "the second verse brings silk and gold");
+  await p.goto(URL_); await p.waitForSelector("#story[data-ready]");
+  chk(/^2 of 4 verses are done, by Mia and Dad\.$/.test(await text(p, "#book-far")) && await text(p, "#story-go") === "Go on" && await verse(p) === "2", "left and opened again, the book is where it was", await text(p, "#book-far"));
+  await p.click('#book-first .btn:text-is("Mia")'); await p.click("#story-go");
+  await type(p, part(44, 84));
+  await p.waitForSelector("#story[data-state=end]", { timeout: 9000 }).catch(() => {});
+  const b = await book(p);
+  chk(b && J(b.by) === J([{ from: 0, to: 25, who: "Mia" }, { from: 25, to: 44, who: "Dad" }, { from: 44, to: 84, who: "Mia" }]), "every word has the one who typed it", J(b && b.by));
+
+  console.log("\n## G. The end");
+  chk(await text(p, "#story-end-title") === "The book is done" && await text(p, "#story-end-line") === "Made by Mia and Dad" && await verse(p) === "4", "the last page says who made it, over the whole picture", await text(p, "#story-end-line"));
+  chk(!/wpm|accuracy/.test(await text(p, "#story-end")), "and gives no speed");
+  chk(await p.evaluate(() => { const x = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); return !JSON.stringify(x).match(/Mia|Dad/) && !x.some((q) => (q.storiesDone || {}).ship); }), "nothing of it is in a profile");
+  await p.click("#book-print");
+  chk(await readUntil(() => p.evaluate(() => window.__printed || 0), (n) => n === 1) === 1, "Print the book opens the browser's print");
+  const paper = await p.evaluate(() => { const d = document.getElementById("book-paper").contentDocument; return { sides: d.querySelectorAll(".side").length, over: [...d.querySelectorAll(".lines,.by,h1,.made p")].filter((e) => { const s = e.closest("section").getBoundingClientRect(), r = e.getBoundingClientRect(); return r.right > s.right + 1 || r.bottom > s.bottom + 1; }).length }; });
+  chk(paper.sides === 4 && !paper.over, "on four sides, with nothing past its page", J(paper));
+  await p.goto(`${B}/picture-stories/`);
+  chk(await readUntil(() => p.locator('[data-story-done="ship"]').isVisible(), (v) => v), "the shelf has a check beside it");
+  await p.goto(URL_); await p.waitForSelector("#story[data-ready]");
+  chk(await text(p, "#story-go") === "See the book", "a finished book opens at its end");
+  await p.click("#story-go");
+  chk(await text(p, "#story-end-line") === "Made by Mia and Dad", "and can be printed again");
+  await p.goto(URL_); await p.waitForSelector("#story[data-ready]");
+  chk(/until .+\d{4}/.test(await text(p, "#book-until")), "the page says until when it is kept", await text(p, "#book-until"));
+  await p.click("#book-delete"); await p.fill("#confirm-modal [data-typed-input]", "delete"); await p.click("#confirm-modal [data-ok]");
+  chk(await readUntil(() => book(p), (x) => !x) === null && await readUntil(() => text(p, "#story-go"), (t) => t === "Start") === "Start" && await readUntil(() => verse(p), (v) => v === "0") === "0", "Delete this book deletes it, and the sea is empty again");
+  await c.close();
+
+  console.log("\n## F. Alone, and H. on a phone");
+  const { c: c2, p: q } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await q.click("#story-go");
+  const seen = await q.evaluate(() => { const t = document.getElementById("story-text").getBoundingClientRect(); return { wide: document.documentElement.scrollWidth <= innerWidth, foot: t.bottom <= innerHeight, lines: t.height }; });
+  chk(seen.wide && seen.foot, "the whole verse is on the screen under its picture", J(seen));
+  chk(await text(q, "#book-turn") === "Who types?", "with no name, the button asks for one");
+  await type(q, part(0, 84)); await q.waitForSelector("#story[data-state=end]", { timeout: 9000 }).catch(() => {});
+  const alone = await book(q);
+  chk(alone && alone.done === 84 && alone.by.length === 1 && alone.by[0].who === "" && !(await text(q, "#story-end-line")), "one person types the whole book, with no name asked twice");
+  chk(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "and nothing on the last page is wider than the phone");
+  await c2.close();
+  chk(!sent.some((s) => /Mia|Dad/.test(s)), "no name left the browser", sent.join(" | "));
+  chk(!errors.length, "no error in the console", errors.slice(0, 3).join(" | "));
+  await browser.close();
+}
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

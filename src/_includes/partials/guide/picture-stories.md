@@ -12,6 +12,16 @@ Press **Learn**, then **Picture stories**, choose a story, and press **Start**. 
 
 At the end the whole story stands under its picture. **Type it again** starts it over.
 
+### Make a picture book
+
+"I Saw a Ship A-Sailing" is a rhyme of four verses, and each verse, once typed, adds its part to the picture. Type the whole book alone, or take turns.
+
+1. Type a name for the book, or leave it empty, and press **Start**.
+2. To change turns, press the button that says who types, at any word. Choose a name or type a new one.
+3. At the end, press **Print the book**. It prints on two sheets that fold into eight pages, with the names of the people who typed it.
+
+A book waits for you: leave it, and **Go on** takes it up at the same word. It is kept on that computer for 90 days after its last word, and anyone who uses the browser can finish it. **Delete this book** deletes it sooner.
+
 ### Follow the story without the picture
 
 Before you start, choose what to show:
@@ -30,4 +40,4 @@ A story has a few low sounds: a wing, a pebble in water. They start on, and begi
 
 ### What is kept
 
-This browser keeps the day you finished a story, with the speed and the accuracy of your best run. A check then stands by the story's name. A story is not a test: it adds nothing to your stats, and sets no personal best. With [Save results](/settings/after-a-run/#pref-saveResults) off, nothing is kept.
+This browser keeps the day you finished a story, with the speed and the accuracy of your best run. A check then stands by the story's name. A story is not a test: it adds nothing to your stats, and sets no personal best. Of a picture book no speed is kept, only the names and who typed which words. With [Save results](/settings/after-a-run/#pref-saveResults) off, nothing is kept.

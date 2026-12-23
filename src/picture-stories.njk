@@ -24,6 +24,10 @@ pageSlug: picture-stories
 </div>
 <script type="module">
 import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
-const done = (getActive() || {}).storiesDone || {};
+import { readBooks } from "/assets/js/story/book.js?v={{ cssVersion }}";
+const done = { ...((getActive() || {}).storiesDone || {}) };
+/* A picture book is the computer's: a check once every word of it is typed. */
+const words = { {%- for s in pictureStories %}"{{ s.id }}":{{ s.words }},{% endfor -%} };
+for (const [id, b] of Object.entries(readBooks())) if (b.done >= words[id]) done[id] = b;
 for (const e of document.querySelectorAll("[data-story-done]")) e.hidden = !done[e.dataset.storyDone];
 </script>

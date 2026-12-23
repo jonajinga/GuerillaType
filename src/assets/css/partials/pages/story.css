@@ -60,8 +60,22 @@
 .story__type .tt-text:not(.tt-text--full):not(.tt-text--reader){--tt-lines:3}
 .story__type .tt-focus-prompt{position:absolute;inset-inline:0;top:calc(100% + var(--space-2));margin:0;text-align:center;font-size:var(--fs-300);color:var(--fg-1)}
 
+/* A picture book: a verse of four lines, who types it, and the book kept. */
+.story[data-grain="verse"]{--words:17rem}
+.story[data-grain="verse"] .story__type .tt-text:not(.tt-text--full):not(.tt-text--reader){--tt-lines:4}
+.story-book{display:grid;justify-items:center;gap:var(--space-2);width:min(100%,24rem)}
+.story-book[hidden]{display:none}
+.story-book__who{display:grid;gap:var(--space-2);width:100%}
+.story-book__names{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin:0;padding:0;border:0}
+.story-book__names .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.story-book__names .btn[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+.story-book__who input{width:100%;min-height:var(--tap-target);padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius-md);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:max(16px,var(--fs-400))}
+.story-book__note{max-width:26rem;margin:0;font-size:var(--fs-300);line-height:1.45;color:var(--fg-1);text-align:center;text-wrap:balance}
+.story__turn{max-width:50%;white-space:normal;overflow-wrap:anywhere}
+
 @media (max-width:767.98px){
   .story{--ratio:1;--words:13rem}
+  .story[data-grain="verse"]{--words:15rem}
   .story[data-state="run"]{--ratio:1.12}
   .story__go{width:100%}
 }

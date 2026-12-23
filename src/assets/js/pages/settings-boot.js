@@ -1469,6 +1469,8 @@ export async function mountSettings({ signal } = {}) {
     if (readRoom()) try { await (await import("../child-room.js")).wipeChildren(); } catch {}
     // Highlights and notes, in their own IndexedDB database.
     try { await (await import("../highlights/store.js")).clearAll(); } catch {}
+    // The picture books kept on this computer (story/book.js).
+    try { localStorage.removeItem("gt:books"); } catch {}
     location.reload();
   });
 
