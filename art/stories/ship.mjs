@@ -1,17 +1,23 @@
-/* The picture book "I Saw a Ship A-Sailing" (plans/families.md, F4).
-   One picture in four parts, and each verse, typed, adds its own:
-     1  the ship, laden with pretty things
-     2  comfits in the cabin, apples in the hold, silk sails, gold masts
-     3  four-and-twenty white mice, with chains about their necks: count them
-     4  the captain, with a packet on his back, and the ship moves
-   0 is the sea, waiting. */
-export const P = `
-:root{--sky:#BFE0DA;--sky2:#D8ECDD;--sun:#FFF4D2;--cloud:#F1F7EC;--sea1:#4FA3A5;--sea2:#2F8089;--sea3:#1F636F;--foam:#E4F3EA;--hull:#B8432F;--hulld:#8E3024;--cream:#FFF1D0;--creamd:#EBD3A2;--rose:#E99A7E;--rosed:#CF7A61;--gild:#E2A52B;--gildd:#B47D18;--navy:#26304E;--rope:#26304E;--navyl:#3B4870;--mouse:#FFFDF6;--moused:#DCD5C6;--ear:#EFA79B;--duck:#F7C443;--duckd:#DB9F22;--bill:#E9752C;--paper:#C9996A;--paperd:#A87A4E;--string:#C8402F;--apple:#D2402E;--leaf:#4B8A4F;--star:rgba(255,244,210,0);
---kt:#26304E;--h1:#A9CBA0;--h2:#7FB07F;--h3:#5B9467;--h4:#3F7753;--path:#F6E3B4;--roof:#B8432F;--wall:#FFF1D0}
-:root[data-theme=dark]{--sky:#1B2747;--sky2:#26365C;--sun:#F6E7BC;--cloud:#2E4069;--sea1:#2A6678;--sea2:#1E5064;--sea3:#153B4D;--foam:#7FB3B8;--hull:#A33C2C;--hulld:#79291F;--cream:#F0DFB8;--creamd:#CDB585;--rose:#CE8068;--rosed:#A9614D;--gild:#DDA63A;--gildd:#A97A22;--navy:#0F1730;--rope:#8C9CC4;--navyl:#2C3A63;--mouse:#F3EEE2;--moused:#C4BCAC;--ear:#D9938A;--duck:#EDBB45;--duckd:#C38E24;--bill:#DA6E2B;--paper:#B98B5F;--paperd:#946A44;--apple:#BF3B2C;--leaf:#3F7A46;--star:#F6E7BC;
---kt:#E8ECEF;--h1:#3B5C6B;--h2:#2F5560;--h3:#264A50;--h4:#1C3A40;--path:#D9C492;--roof:#A33C2C;--wall:#E5D3A8}
-.pic{display:block;width:100%;height:100%}.frame{border-radius:var(--r);overflow:hidden;background:var(--sky)}`;
-export const mouse = (x, y, s = 1, o = {}) => `<g transform="translate(${x} ${y}) scale(${o.flip ? -s : s} ${s})">${o.body ? `<path fill="none" stroke="var(--ear)" stroke-width="5" stroke-linecap="round" d="M-18 62C-52 70-46 34-66 40"/><path fill="var(--mouse)" d="M-18 8C-34 30-32 70-14 74H22C36 66 32 28 20 8Z"/><path fill="var(--moused)" d="M-18 8C-34 30-32 70-14 74H0C-16 60-14 30-4 10Z"/>` : ""}<circle cx="-19" cy="-20" r="15" fill="var(--moused)"/><circle cx="-18" cy="-19" r="8" fill="var(--ear)"/><path fill="var(--mouse)" d="M-24-2C-24-20-10-26 4-24C20-22 38-6 42 4C40 14 22 22 4 22C-14 22-24 14-24-2Z"/><circle cx="8" cy="-24" r="16" fill="var(--mouse)"/><circle cx="9" cy="-23" r="9" fill="var(--ear)"/><circle cx="19" cy="-3" r="${o.eye || 4.4}" fill="var(--navy)"/><circle cx="42" cy="4" r="5.4" fill="var(--ear)"/><path d="M-20 14Q0 34 20 18" fill="none" stroke="var(--gild)" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 8.5"/></g>`;
+/* The picture book "I Saw a Ship A-Sailing" (plans/families.md, F4; approved by the owner,
+   December 23, 2026), in the shape of art/stories/shape.mjs.
+
+   One drawing that holds every part. Its root carries one value, the verses typed so far:
+
+     data-verse  0  the sea, waiting
+                 1  the ship, laden with pretty things
+                 2  comfits in the cabin, apples in the hold, silk sails, gold masts
+                 3  four-and-twenty white mice, with chains about their necks: count them
+                 4  the captain, with a packet on his back, and the ship moves
+
+   A part with the class s-a2 is there from verse 2 on, and one with s-u1 until verse 1. The
+   sails, the masts, and the windows change their color with the verse. Every color is on the
+   drawing's own root, and there is no id. */
+
+const LIGHT = { sky: "#BFE0DA", sky2: "#D8ECDD", sun: "#FFF4D2", cloud: "#F1F7EC", sea1: "#4FA3A5", sea2: "#2F8089", sea3: "#1F636F", foam: "#E4F3EA", hull: "#B8432F", hulld: "#8E3024", cream: "#FFF1D0", creamd: "#EBD3A2", rose: "#E99A7E", rosed: "#CF7A61", gild: "#E2A52B", gildd: "#B47D18", navy: "#26304E", rope: "#26304E", navyl: "#3B4870", mouse: "#FFFDF6", moused: "#DCD5C6", ear: "#EFA79B", duck: "#F7C443", duckd: "#DB9F22", bill: "#E9752C", paper: "#C9996A", paperd: "#A87A4E", string: "#C8402F", apple: "#D2402E", leaf: "#4B8A4F", star: "rgba(255,244,210,0)", h2: "#7FB07F", h3: "#5B9467" };
+const DARK = { sky: "#1B2747", sky2: "#26365C", sun: "#F6E7BC", cloud: "#2E4069", sea1: "#2A6678", sea2: "#1E5064", sea3: "#153B4D", foam: "#7FB3B8", hull: "#A33C2C", hulld: "#79291F", cream: "#F0DFB8", creamd: "#CDB585", rose: "#CE8068", rosed: "#A9614D", gild: "#DDA63A", gildd: "#A97A22", navy: "#0F1730", rope: "#8C9CC4", navyl: "#2C3A63", mouse: "#F3EEE2", moused: "#C4BCAC", ear: "#D9938A", duck: "#EDBB45", duckd: "#C38E24", bill: "#DA6E2B", paper: "#B98B5F", paperd: "#946A44", string: "#C8402F", apple: "#BF3B2C", leaf: "#3F7A46", star: "#F6E7BC", h2: "#2F5560", h3: "#264A50" };
+const vars = (o) => Object.entries(o).map(([k, c]) => `--s-${k}:${c}`).join(";");
+
+const mouse = (x, y, s = 1, o = {}) => `<g transform="translate(${x} ${y}) scale(${o.flip ? -s : s} ${s})">${o.body ? `<path fill="none" stroke="var(--ear)" stroke-width="5" stroke-linecap="round" d="M-18 62C-52 70-46 34-66 40"/><path fill="var(--mouse)" d="M-18 8C-34 30-32 70-14 74H22C36 66 32 28 20 8Z"/><path fill="var(--moused)" d="M-18 8C-34 30-32 70-14 74H0C-16 60-14 30-4 10Z"/>` : ""}<circle cx="-19" cy="-20" r="15" fill="var(--moused)"/><circle cx="-18" cy="-19" r="8" fill="var(--ear)"/><path fill="var(--mouse)" d="M-24-2C-24-20-10-26 4-24C20-22 38-6 42 4C40 14 22 22 4 22C-14 22-24 14-24-2Z"/><circle cx="8" cy="-24" r="16" fill="var(--mouse)"/><circle cx="9" cy="-23" r="9" fill="var(--ear)"/><circle cx="19" cy="-3" r="${o.eye || 4.4}" fill="var(--navy)"/><circle cx="42" cy="4" r="5.4" fill="var(--ear)"/><path d="M-20 14Q0 34 20 18" fill="none" stroke="var(--gild)" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 8.5"/></g>`;
 const duck = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path stroke="var(--bill)" stroke-width="9" stroke-linecap="round" fill="none" d="M-12-10V6H8M22-10V6H42"/>
   <path fill="var(--duck)" d="M-92-86C-84-70-70-66-56-70C-30-78-6-84 6-104C16-122 14-136 16-152H72C76-128 78-112 74-88C70-40 44-8 4-8C-44-8-84-36-92-86Z"/><path fill="var(--duckd)" d="M-92-86C-84-36-44-8 4-8C30-8 50-22 62-44C30-22-30-20-56-44C-72-58-84-70-92-86Z"/><path fill="var(--duckd)" d="M-38-62C-14-74 18-66 30-44C14-26-22-28-38-62Z"/>
   <circle cx="44" cy="-158" r="35" fill="var(--duck)"/><path fill="var(--bill)" d="M70-172C86-172 104-164 112-154C100-148 84-148 72-150ZM72-150C84-146 94-144 100-140C92-132 78-134 68-140Z"/><circle cx="55" cy="-166" r="5.4" fill="var(--navy)"/>
@@ -39,30 +45,65 @@ export const MICE = [
   [592, 40, .62], [884, 226, .62, { flip: 1 }],
   [926, 330, .62, { flip: 1 }], [974, 303, .62],
 ];
-export function ship(n = 4, o = {}) {
-  const sail = n > 1 ? ["cream", "creamd", "rose", "rosed"] : ["cloud", "cloud", "cloud", "cloud"], mast = n > 1 ? ["gild", "gildd"] : ["paper", "paperd"];
-  const mice = (a, b) => n > 2 ? MICE.slice(a, b).map((m) => mouse(...m)).join("") : "";
-  const alt = ["The sea, with no ship yet", "A ship at sea, laden with a chest, a jar, a parcel, and a rolled carpet", "The ship has silk sails and gold masts, sweets in the cabin, and apples in the hold", "Four-and-twenty white mice, with gold chains about their necks, sail the ship", "The captain, a duck with a packet on his back, and the ship under way"][n];
-  return `<svg class="pic" data-art role="img" aria-label="${o.alt || alt}" viewBox="${o.box || "0 0 1200 700"}" preserveAspectRatio="${o.at || "xMidYMid"} ${o.fit || "meet"}">
+const mice = (a, b) => MICE.slice(a, b).map((m, i) => `<g class="s-a3" style="--i:${a + i}">${mouse(...m)}</g>`).join("");
+
+export const svg = `<svg class="s-pic" viewBox="0 5 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <path fill="var(--sky)" d="M-1200-900H2400V1600H-1200Z"/><circle cx="216" cy="176" r="86" fill="var(--sun)"/>${stars}<path fill="var(--sky2)" d="M-1200 440Q-900 400-600 450T-200 440T200 430T700 420T1260 440T1800 430T2400 440V720H-1200Z"/>${cloud(1010, 180, 1.15)}${cloud(330, 330, .8)}${cloud(60, 380, .7)}
   ${waves(520, 60, "sea1", 0)}
-  ${n ? `<g transform="translate(20 6) rotate(${n > 3 ? -4 : -2} 600 480)">
+  <g class="s-a1"><g transform="translate(20 6)"><g class="s-tilt">
    <path fill="none" stroke="var(--rope)" stroke-width="3" d="M596 70L770 140L985 318"/>
-   <path stroke="var(--${mast[0]})" stroke-width="17" stroke-linecap="round" d="M596 62V420M768 134V410M880 372L992 314"/><path stroke="var(--${mast[1]})" stroke-width="6" stroke-linecap="round" d="M601 62V420M773 134V410"/>
-   <path fill="var(--hull)" d="${n > 3 ? "M596 60C622 44 640 64 682 44L668 62L684 80C644 96 626 76 596 88Z" : "M596 60C610 62 622 74 640 92L622 94L620 112C608 104 600 96 596 88Z"}"/>
-   <path fill="var(--${sail[2]})" d="M694 168H850C876 214 878 280 856 330C806 312 742 312 690 330C712 276 712 218 694 168Z"/><path fill="var(--${sail[3]})" d="M694 168H728C748 218 746 276 726 317C712 320 700 324 690 330C712 276 712 218 694 168Z"/>
-   <path fill="var(--${sail[0]})" d="M470 112H722C752 190 754 278 726 354C646 328 546 328 462 354C492 272 494 192 470 112Z"/><path fill="var(--${sail[1]})" d="M470 112H516C540 194 536 270 510 341C494 344 478 348 462 354C492 272 494 192 470 112Z"/>
-   ${n > 1 ? `<path fill="var(--rose)" d="M481 160H738C742 178 744 194 745 212H490C490 194 487 176 481 160Z"/><path fill="var(--rosed)" d="M481 160H528C532 178 533 194 532 212H490C490 194 487 176 481 160Z"/>` : `<path fill="none" stroke="var(--sky2)" stroke-width="4" d="M516 112C540 194 536 270 510 341M728 168C748 218 746 276 726 317"/>`}
-   <path stroke="var(--${mast[1]})" stroke-width="11" stroke-linecap="round" d="M456 112H736M680 168H862"/>
+   <path stroke="var(--mast)" stroke-width="17" stroke-linecap="round" d="M596 62V420M768 134V410M880 372L992 314"/><path stroke="var(--mastd)" stroke-width="6" stroke-linecap="round" d="M601 62V420M773 134V410"/>
+   <path fill="var(--hull)" class="s-u3" d="M596 60C610 62 622 74 640 92L622 94L620 112C608 104 600 96 596 88Z"/><path fill="var(--hull)" class="s-a4" d="M596 60C622 44 640 64 682 44L668 62L684 80C644 96 626 76 596 88Z"/>
+   <path fill="var(--fore)" d="M694 168H850C876 214 878 280 856 330C806 312 742 312 690 330C712 276 712 218 694 168Z"/><path fill="var(--fored)" d="M694 168H728C748 218 746 276 726 317C712 320 700 324 690 330C712 276 712 218 694 168Z"/>
+   <path fill="var(--sail)" d="M470 112H722C752 190 754 278 726 354C646 328 546 328 462 354C492 272 494 192 470 112Z"/><path fill="var(--saild)" d="M470 112H516C540 194 536 270 510 341C494 344 478 348 462 354C492 272 494 192 470 112Z"/>
+   <g class="s-a2"><path fill="var(--rose)" d="M481 160H738C742 178 744 194 745 212H490C490 194 487 176 481 160Z"/><path fill="var(--rosed)" d="M481 160H528C532 178 533 194 532 212H490C490 194 487 176 481 160Z"/></g><path class="s-u1" fill="none" stroke="var(--sky2)" stroke-width="4" d="M516 112C540 194 536 270 510 341M728 168C748 218 746 276 726 317"/>
+   <path stroke="var(--mastd)" stroke-width="11" stroke-linecap="round" d="M456 112H736M680 168H862"/>
    ${mice(16, 24)}${vase}${chest}${parcel}${roll}${mice(8, 12)}${mice(0, 8)}
    <path fill="var(--hull)" d="M330 332H478V410C590 428 760 424 850 392L930 356C926 470 876 580 774 614H452C372 588 334 470 330 332Z"/><path fill="var(--hulld)" d="M334 420C380 520 480 560 620 560C740 560 860 520 918 428C900 516 856 588 774 614H452C382 590 346 512 334 420Z"/>
    <path fill="var(--cream)" d="M330 332H478V410C590 428 760 424 850 392L930 356L928 378L852 414C760 446 590 450 462 430V354H331Z"/>
    ${PORTS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="26" fill="var(--gildd)"/><circle cx="${x}" cy="${y}" r="20" fill="var(--navy)"/>`).join("")}${mice(12, 16)}
-   <rect x="558" y="462" width="146" height="76" rx="10" fill="var(--gildd)"/><rect x="566" y="470" width="130" height="60" rx="5" fill="var(--${n > 1 ? "sun" : "navy"})"/>
-   ${n > 1 ? [[584, 516], [608, 518], [632, 516], [656, 518], [679, 516], [596, 498], [620, 499], [644, 498], [667, 499]].map(([x, y]) => apple(x, y, 13)).join("") : `<path stroke="var(--gildd)" stroke-width="5" d="M566 500H696M609 470V530M653 470V530"/>`}
-   <path fill="var(--gildd)" d="M352 374H444V456H376Q354 420 352 374Z"/><path fill="var(--${n > 1 ? "sun" : "navy"})" d="M361 382H436V448H381Q363 416 361 382Z"/>
-   ${n > 1 ? comfit(388, 438, "apple") + comfit(407, 438, "leaf") + comfit(425, 438, "rose") + comfit(397, 421, "gild") + comfit(416, 421, "navyl") + comfit(407, 404, "apple") : `<path stroke="var(--gildd)" stroke-width="5" d="M399 382V448"/>`}
-   ${n > 3 ? duck(400, 332, 1.02) : ""}
-  </g>` : ""}
-  ${waves(566, 74, "sea2", -40)}${n > 3 ? `<path fill="var(--foam)" d="M770 584C840 576 872 546 906 520C900 540 908 546 930 540C924 556 944 560 968 556C948 584 850 596 770 584Z"/><path stroke="var(--foam)" stroke-width="7" stroke-linecap="round" fill="none" d="M432 590Q360 604 292 586M400 616Q320 632 226 610"/>` : `<path stroke="var(--foam)" stroke-width="7" stroke-linecap="round" fill="none" d="M300 566Q330 550 366 564M900 552Q940 534 978 552"/>`}<path stroke="var(--foam)" stroke-width="7" stroke-linecap="round" fill="none" d="M120 618Q150 604 184 616M1010 628Q1040 614 1076 626"/>${waves(640, 92, "sea3", -10)}<path fill="var(--sea3)" d="M-1200 700H2400V1600H-1200Z"/></svg>`;
-}
+   <rect x="558" y="462" width="146" height="76" rx="10" fill="var(--gildd)"/><rect x="566" y="470" width="130" height="60" rx="5" fill="var(--pane)"/>
+   <g class="s-a2">${[[584, 516], [608, 518], [632, 516], [656, 518], [679, 516], [596, 498], [620, 499], [644, 498], [667, 499]].map(([x, y]) => apple(x, y, 13)).join("")}</g><path class="s-u1" stroke="var(--gildd)" stroke-width="5" d="M566 500H696M609 470V530M653 470V530"/>
+   <path fill="var(--gildd)" d="M352 374H444V456H376Q354 420 352 374Z"/><path fill="var(--pane)" d="M361 382H436V448H381Q363 416 361 382Z"/>
+   <g class="s-a2">${comfit(388, 438, "apple") + comfit(407, 438, "leaf") + comfit(425, 438, "rose") + comfit(397, 421, "gild") + comfit(416, 421, "navyl") + comfit(407, 404, "apple")}</g><path class="s-u1" stroke="var(--gildd)" stroke-width="5" d="M399 382V448"/>
+   <g class="s-a4">${duck(400, 332, 1.02)}</g>
+  </g></g></g>
+  ${waves(566, 74, "sea2", -40)}<g class="s-a4"><path fill="var(--foam)" d="M770 584C840 576 872 546 906 520C900 540 908 546 930 540C924 556 944 560 968 556C948 584 850 596 770 584Z"/><path stroke="var(--foam)" stroke-width="7" stroke-linecap="round" fill="none" d="M432 590Q360 604 292 586M400 616Q320 632 226 610"/></g><g class="s-u3"><path stroke="var(--foam)" stroke-width="7" stroke-linecap="round" fill="none" d="M300 566Q330 550 366 564M900 552Q940 534 978 552"/></g><path stroke="var(--foam)" stroke-width="7" stroke-linecap="round" fill="none" d="M120 618Q150 604 184 616M1010 628Q1040 614 1076 626"/>${waves(640, 92, "sea3", -10)}<path fill="var(--sea3)" d="M-1200 700H2400V1600H-1200Z"/></svg>`.replaceAll("var(--", "var(--s-");
+
+/* ---------- The style ---------- */
+const S = ".s-pic", at = (...n) => `${S}:is(${n.map((x) => `[data-verse="${x}"]`).join()})`, c = (o) => Object.entries(o).map(([k, x]) => `--s-${k}:var(--s-${x})`).join(";");
+export const css = `${S}{${vars(LIGHT)}}[data-theme="dark"] ${S}{${vars(DARK)}}${S}[data-by="day"]{color-scheme:light;${vars(LIGHT)}}
+@supports (color:light-dark(#000,#fff)){${S}{${vars(Object.fromEntries(Object.entries(LIGHT).map(([k, x]) => [k, x === DARK[k] ? x : `light-dark(${x},${DARK[k]})`])))}}}
+${S}{display:block;width:100%;height:100%;${c({ sail: "cream", saild: "creamd", fore: "rose", fored: "rosed", mast: "gild", mastd: "gildd", pane: "sun" })}}
+${at(0, 1)}{${c({ sail: "cloud", saild: "cloud", fore: "cloud", fored: "cloud", mast: "paper", mastd: "paperd", pane: "navy" })}}
+${at(0)} .s-a1,${at(0, 1)} .s-a2,${at(0, 1, 2)} .s-a3,${at(0, 1, 2, 3)} .s-a4,${at(2, 3, 4)} .s-u1,${at(4)} .s-u3{opacity:0}
+.s-tilt{transform-box:view-box;transform-origin:600px 480px;transform:rotate(-2deg)}${at(4)} .s-tilt{transform:rotate(-4deg)}
+@media (prefers-reduced-motion:no-preference){${S} path,${S} rect{transition:fill .5s,stroke .5s}[class^="s-a"],[class^="s-u"]{transition:opacity .5s}.s-tilt{transition:transform 1.2s ease-in-out}.s-a3{transition:opacity .2s calc(var(--i)*45ms)}}`;
+
+/* Where to look: `narrow` for a phone, `page` for a printed page, `cover` for its cover. */
+export const boxes = { wide: "0 5 1200 600", narrow: "300 -40 720 720", page: "250 -10 780 690", cover: "260 -20 760 760" };
+
+/* ---------- The story ---------- */
+const verse = (n, lines, say, look) => ({ lines, beats: [{ at: [lines.length - 1, lines[lines.length - 1].split(" ").length - 1], set: { verse: n }, say, look }] });
+export const story = {
+  id: "ship", title: "I Saw a Ship A-Sailing", after: "The Real Mother Goose, 1916", ages: "All ages", grain: "verse",
+  about: "A ship, four-and-twenty mice, and a duck.",
+  start: { set: { verse: 0 }, look: "The sea, with low hills behind it and three clouds. There is no ship yet." },
+  pages: [
+    verse(1, ["I saw a ship a-sailing,", "A-sailing on the sea;", "And, oh! it was all laden", "With pretty things for thee!"],
+      "A red ship comes, with a chest, a blue jar, a parcel, and a rolled carpet on her deck.",
+      "A red ship on the sea, with plain sails and wooden masts. On her deck are a chest, a blue jar, a parcel, and a rolled carpet. Her windows are dark."),
+    verse(2, ["There were comfits in the cabin,", "And apples in the hold;", "The sails were made of silk,", "And the masts were made of gold."],
+      "The windows light up. There are sweets in the cabin and apples in the hold, and the sails turn to silk and the masts to gold.",
+      "The red ship has striped silk sails and gold masts. Sweets are piled in the cabin window, and red apples in the hold. The chest, the jar, the parcel, and the carpet are on her deck."),
+    verse(3, ["The four-and-twenty sailors", "That stood between the decks,", "Were four-and-twenty white mice", "With chains about their necks."],
+      "Four-and-twenty white mice come aboard, each with a gold chain about its neck.",
+      "Four-and-twenty white mice sail the ship: eight at the rail, four on the cargo, four at the portholes, four on the yards, two on the bowsprit, one on the rope, and one at the masthead. Each has a gold chain about its neck."),
+    verse(4, ["The captain was a duck,", "With a packet on his back;", "And when the ship began to move,", "The captain said, \u201cQuack! Quack!\u201d"],
+      "The captain comes, a yellow duck in a blue cap, with a packet on his back. The flag flies, and the ship begins to move.",
+      "A yellow duck in a blue cap stands at the stern, with a packet tied on his back. The four-and-twenty mice are at their places, the flag flies, and white water curls at the bow."),
+  ],
+  cover: { verse: 4 },
+};
+
+export const scene = { css, svg, boxes };
