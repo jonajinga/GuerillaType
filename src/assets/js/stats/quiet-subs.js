@@ -13,7 +13,7 @@ export function quietSubs(root) {
   const run = () => {
     for (const sub of root.querySelectorAll("[data-tip-sub]")) {
       const text = sub.textContent.replace(/ /g, " ").trim();
-      const row = sub.closest(".glist__row");
+      const row = sub.closest(".glist__row, .fig-row, .fig-lead__note");
       sub.classList.add("visually-hidden");
       if (!row) continue;
       if (text) {

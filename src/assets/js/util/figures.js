@@ -25,15 +25,19 @@ export const unitHtml = (t) => esc(t).replace(/ (wpm|cpm|wps|cps|wph|ms|s)$/, " 
 export const capHtml = (k, { wrong = false } = {}) => `<kbd class="fig-cap${wrong ? " fig-cap--wrong" : ""}">${esc(k === " " ? "space" : k)}</kbd>`;
 const nameHtml = (r) => (r.keys ? r.keys.map((k) => capHtml(k)).join("") : esc(r.name));
 
+/* One bar, `v` of `top`: a track where the end of the scale means
+   something, a tick at `usual`, and hatching up to `to`. */
+export function barHtml(v, top, { usual = null, to = null, soft = false } = {}) {
+  const at = (x) => pct((x / (top || 1)) * 100), w = at(v), end = to == null ? w : at(to);
+  return `<i${soft ? ' class="is-soft"' : ""} style="width:${w}%"></i>${end - w >= 0.5 && !soft ? `<b style="left:${w}%;width:${r1(end - w)}%"></b>` : ""}${usual == null ? "" : `<u style="left:${at(usual)}%"></u>`}`;
+}
+
 /* Bars. rows: [{ name | keys, v, text, soft }]. `top` is the end of the
    scale, the largest by default. `usual` puts a tick on every bar and,
    under them, its words. `gap` hatches what a bar lacks of the longest. */
 export function barsHtml(rows, { top = 0, usual = null, gap = false, words = "", tag = "div" } = {}) {
   const t = top || Math.max(...rows.map((r) => r.v), usual ? usual.v : 0) || 1;
-  const html = rows.map((r) => {
-    const w = pct((r.v / t) * 100), to = usual ? pct((usual.v / t) * 100) : gap ? 100 : w;
-    return `<span class="fig-row"><span class="fig-row__name">${nameHtml(r)}</span><span class="fig-bar${top ? " fig-bar--track" : ""}"><i${r.soft ? ' class="is-soft"' : ""} style="width:${w}%"></i>${to - w >= 0.5 && !r.soft ? `<b style="left:${w}%;width:${r1(to - w)}%"></b>` : ""}${usual ? `<u style="left:${to}%"></u>` : ""}</span><span class="fig-row__fig">${unitHtml(r.text)}</span></span>`;
-  }).join("");
+  const html = rows.map((r) => `<span class="fig-row"><span class="fig-row__name">${nameHtml(r)}</span><span class="fig-bar${top ? " fig-bar--track" : ""}">${barHtml(r.v, t, { usual: usual ? usual.v : null, to: usual ? usual.v : gap ? t : null, soft: r.soft })}</span><span class="fig-row__fig">${unitHtml(r.text)}</span></span>`).join("");
   return drawn("fig-bars", html, words, tag) + (usual && usual.text ? `<${tag} class="fig-key" aria-hidden="true"><i></i>${esc(usual.text)}</${tag}>` : "");
 }
 

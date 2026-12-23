@@ -176,8 +176,6 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-move > [aria-hidden]{display:inline-flex;align-items:center;gap:2px;margin-right:var(--space-3);color:var(--fg-2);font-size:var(--fs-150);font-weight:var(--fw-semibold)}
 .stats-move[data-dir="up"] > [aria-hidden]{color:var(--good)}
 .stats-move .icon{width:14px;height:14px}
-#now-key .key-cap{margin-right:var(--space-2);font-family:var(--font-mono)}
-#now-key[hidden]{display:none}
 
 /* Speed: the choice, the chart, the key and the table. */
 #speed-by{margin-bottom:var(--space-3)}

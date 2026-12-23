@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Progress at a glance (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS1. This month and Accuracy, eleven rows of label and figure, are bars from `util/figures.js` (`barHtml`). This month ticks each bar at last month's figure, which was only in a tip; each bar has a scale of its own, just past the larger of the two. Accuracy leads with the average, and Accuracy at speed becomes Faster runs and Slower runs, side by side.
+- The tips stay, on the new rows (`stats/quiet-subs.js`), and the guide's two articles name what the page now says.
+
 ## Release 806: the coach shows its figures (2026-12-23)
 
 - The first of `plans/plain-to-seen.md`, approved whole by the owner on December 23, 2026: Coach in direction A. The week comes first and holds the page's one black button; each finding is a card with its drawing, and opens to the small keyboard, the figures the drawing does not hold, its own practice, and Stats.

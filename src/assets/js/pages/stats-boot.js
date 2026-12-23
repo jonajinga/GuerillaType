@@ -11,6 +11,7 @@
 
 import { reducedMotion } from "../util/motion.js";
 import { keepsPlain, listsParts } from "../keyboards/build.js";
+import { barHtml, capHtml, unitHtml } from "../util/figures.js";
 import { nowSummary, monthMoves, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
 import { quietSubs, tipOn, headingOf } from "../stats/quiet-subs.js";
 import { setCount, countWords } from "../util/short-count.js";
@@ -279,8 +280,15 @@ function paintAccuracy(a, unit) {
   set("clean", fmtShare(a.clean));
   set("errors", fmtRate(a.errorsRecent));
   set("errorsSub", a.errorsAll == null ? "" : `${fmtRate(a.errorsAll)} over all runs kept.`);
+  /* Each bar out of 100%. */
+  const bar = (k, v) => { const el = sec.querySelector(`[data-bar="${k}"]`); if (el) el.innerHTML = v == null ? "" : barHtml(v, 100); };
   set("fast", fmtPct(a.fast));
-  set("fastSub", a.fast == null ? "Needs six runs." : `On faster runs. ${fmtPct(a.slow)} on slower ones.`);
+  set("slow", fmtPct(a.slow));
+  bar("fast", a.fast);
+  bar("slow", a.slow);
+  bar("clean", a.clean == null ? null : a.clean * 100);
+  bar("fixed", a.fixed ? a.fixed.share * 100 : null);
+  set("fastSub", a.fast == null ? "Needs six runs." : "Your runs at your middle speed or faster.");
   /* Mistakes fixed against left in (release 256). */
   const f = a.fixed;
   set("fixed", f ? fmtShare(f.share) : "None yet");
@@ -302,7 +310,8 @@ function paintNow(p, UNIT) {
   if (head && head.textContent !== `This month (${month})`) head.textContent = `This month (${month})`;
   const fmt = (x) => Math.floor(x).toLocaleString("en-US");
   const hrs = (h) => timeText(h * 3600000);
-  set("wpm", m.wpm == null ? "None yet" : sp(m.wpm));
+  const wpmEl = sec.querySelector('[data-now="wpm"]');
+  if (wpmEl) wpmEl.innerHTML = m.wpm == null ? "None yet" : unitHtml(sp(m.wpm));
   /* Last month's figure is the row's tooltip; with none, the row says
      nothing, since its value already reads none (the declutter,
      December 9, 2026). */
@@ -315,6 +324,17 @@ function paintNow(p, UNIT) {
   set("wordsSub", l.words > 0 ? `Last month: ${fmt(l.words)}.` : "");
   set("days", fmt(m.days));
   set("daysSub", l.days > 0 ? `Last month: ${fmt(l.days)}.` : "");
+  /* Each figure as a bar, with a tick at last month's: every bar is on a
+     scale of its own, just past the larger of the two. */
+  let marked = false;
+  for (const [k, v, was] of [["wpm", m.wpm, l.wpm], ["acc", m.acc, l.acc], ["hours", m.hours, l.hours], ["words", m.words, l.words], ["days", m.days, l.days]]) {
+    const el = sec.querySelector(`[data-bar="${k}"]`), had = Number(was) > 0;
+    if (!el) continue;
+    marked = marked || had;
+    el.innerHTML = Number(v) > 0 || had ? barHtml(Number(v) || 0, Math.max(Number(v) || 0, had ? was : 0) * 1.04, { usual: had ? was : null }) : "";
+  }
+  const mark = document.getElementById("now-mark");
+  if (mark) mark.hidden = !marked;
   const on = p.preferences && p.preferences.statsSummary === true;
   const moves = on ? monthMoves(p, n) : { wpm: null, acc: null, key: null };
   /* An arrow and how far, before the figure; a screen reader hears it
@@ -330,7 +350,7 @@ function paintNow(p, UNIT) {
   const row = document.getElementById("now-key");
   if (row) {
     row.hidden = !moves.key;
-    if (moves.key) row.querySelector("[data-now=key]").innerHTML = `<span class="key-cap">${htmlEscape(moves.key.key)}</span> ${Math.round(moves.key.rate * 100)}%`;
+    if (moves.key) row.querySelector("[data-now=key]").innerHTML = `${capHtml(moves.key.key)} ${Math.round(moves.key.rate * 100)}%`;
   }
 }
 
