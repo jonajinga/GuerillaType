@@ -82,7 +82,9 @@ const bg = await theme();
 await raw("F14"); await raw("F13"); await raw("ContextMenu"); await raw("KeyT"); await raw("KeyP"); await raw("ContextMenu", "keyup"); await quiet();
 const then = await p.evaluate(() => ({ run: document.body.hasAttribute("data-running"), c: window.__tt.cursor, path: location.pathname }));
 chk(at.run && then.run && then.c === at.c && then.path === "/practice/" && (await theme()) === bg, "in a run a job that would disturb it is not done, and nothing is typed", JSON.stringify([at, then]));
-chk(Math.abs((await prefs()).soundVolume - 0.6) < 0.001, "the volume may still be turned");
+/* The first job loads its code, so it is waited for, three seconds at most. */
+for (let i = 0; i < 30 && Math.abs((await prefs()).soundVolume - 0.6) >= 0.001; i++) await p.waitForTimeout(100);
+chk(Math.abs((await prefs()).soundVolume - 0.6) < 0.001, "the volume may still be turned", String((await prefs()).soundVolume));
 await typeSome(3);
 chk((await p.evaluate(() => window.__tt.cursor)) === at.c + 3, "and typing goes on as it was");
 await setJobs({ keys: { F13: ["fresh"] } }); await quiet();

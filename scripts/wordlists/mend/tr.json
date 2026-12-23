@@ -911,5 +911,23 @@
   "Atmosfere dönüş kapsülü": "atmosfere dönüş kapsülü",
   "Soyuz uzayaracı": "Soyuz uzay aracı",
   "Vostok uzayaracı": "Vostok uzay aracı"
+ },
+ "cities": {
+  "Varzea Grande": "Várzea Grande",
+  "Walbrzych": "Wałbrzych",
+  "Đồng Nai": ""
+ },
+ "peninsulas": {
+  "Minna Bluff": "",
+  "Carambis": "Kerempe Burnu"
+ },
+ "national-parks": {
+  "Kinebalu Millî Parkı": "Kinabalu Millî Parkı"
+ },
+ "mountain-ranges": {
+  "Jotunheimen Dağı": "Jotunheimen Dağları"
+ },
+ "islands": {
+  "Horns Rev": ""
  }
 }

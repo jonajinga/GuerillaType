@@ -5,6 +5,7 @@
   description: "Keyboards built on the workbench by people here. Look at each, see who made it, and try it on your own workbench.",
   pageSlug: "keyboard-shelf",
   hidePageHeader: true,
+  hideBreadcrumbs: true,
   /* Built only with accounts, as /race/ is: what is on the shelf is on people's public pages. */
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/keyboard/shelf/" : false),
@@ -17,6 +18,7 @@
 {% import "partials/apple.njk" as apple %}
 <div class="kb-shelf" data-kb-shelf>
   {{ apple.title("Keyboards people made", {
+    back: "Workbench", backHref: "/keyboard/",
     id: "kb-shelf-title",
     info: { label: "About these keyboards", guide: "the-workbench" },
     lede: "Built on the workbench by people here.",
