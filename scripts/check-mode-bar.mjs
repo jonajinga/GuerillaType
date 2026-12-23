@@ -111,6 +111,9 @@ import { openOptions } from "./lib/test-bar.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
+/* A menu and a sheet ease into place (sheet.css), so where one stands is
+   measured when it has come to rest. */
+const atRest = (p, id) => p.evaluate((id) => Promise.all(document.getElementById(id).getAnimations().map((a) => a.finished.catch(() => {}))).then(() => true), id);
 function chk(ok, label, detail = "") {
   if (ok) pass++; else fail++;
   console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 240) : ""}`);
@@ -296,6 +299,7 @@ for (const path of ["/", "/practice/"]) {
        2026). */
     const mode = await p.evaluate(() => { const b = document.getElementById("tt-mode-bar"), m = b.dataset.mode; b.dataset.mode = ""; return m; });
     await p.click("#tt-options");
+    await atRest(p, "tt-options-panel");
     const alone = await p.evaluate(() => {
       const b = document.getElementById("tt-options").getBoundingClientRect(), r = document.getElementById("tt-options-panel").getBoundingClientRect();
       return { button: [b.left, b.bottom], panel: [r.left, r.top, r.right], wide: innerWidth };
@@ -321,6 +325,7 @@ for (const path of ["/", "/practice/"]) {
   chk(btn.shown && btn.first === "tt-mode-pick" && btn.name === "Words" && btn.says === "Mode: Words. Every mode" && btn.expanded === "false" && btn.controls === "tt-mode-panel" && btn.segmented === 0 && btn.h >= 44, "C. the bar starts with one Mode button that names the test, and has no row of test buttons", JSON.stringify(btn));
   await p.focus("#tt-mode-pick");
   await p.keyboard.press("ArrowDown");
+  await atRest(p, "tt-mode-panel");
   const list = await p.evaluate(() => {
     const panel = document.getElementById("tt-mode-panel"), b = document.getElementById("tt-mode-pick");
     const rows = [...panel.querySelectorAll("a[data-mode-row]")];
@@ -637,7 +642,7 @@ for (const path of ["/", "/practice/"]) {
 
   const isOpen = () => p.evaluate(() => document.getElementById("tt-mode-sheet").open);
   await p.tap("#tt-mode-summary");
-  await p.waitForTimeout(250);
+  await atRest(p, "tt-mode-sheet");
   const sheet = await p.evaluate(() => {
     const s = document.getElementById("tt-mode-sheet");
     const opts = [...s.querySelectorAll(".mode-bar__opt")].filter((o) => o.offsetParent);

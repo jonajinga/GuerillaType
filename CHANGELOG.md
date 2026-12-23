@@ -151,6 +151,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - On the workbench, new colors cross the keyboard from left to right, and the keys of another board come up in the same order (dressKeyboard). Nothing moves on the first drawing or with less motion asked for.
 - A thing bought in the Shop lands in its sheet, once (social/item-sheet.js), and its drawing no longer empties while the sheet changes its words. check-depot holds it.
 - check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
+## Release TBA (M5): the menus are one (2026-12-22)
+
+- plans/motion-2.md, M5. components/sheet.css has the dialogs' rule for menus that use the hidden attribute: Mode, Options, a More menu (New here? among them) and a narrow section's panel. Mode, Options and Pinned had no motion, and New here? had half of one.
+- Your picture's menu and its windows take the dialogs' rule. picture-menu.js no longer plays a closing of its own and waits for it: the dim goes with the sheet on a phone, a menu closed while it opens goes from where it is, and focus is back at once.
+- A window opened in the menu's place on a phone keeps the sheet's height, which used to drop some 180 px in a frame.
+- The header's panels: from one to another the new one is there whole and the old one fades over it, so the page no longer shows between them; closing is the plain fade and not a roll-up.
+- Settings and Stats over a page: the page fades out as the panel fades in, where it left at once and the screen was blank; "Loading" shows only when there is a wait. Search on a phone fades in with its ground.
+- The bottom bar's return after a dialog is left alone: the bar is being drawn again on another branch.
+- pins.css: the computer's form of Pinned is under a media query, so the phone's sheet no longer takes it on while it fades.
+- Gate: motion has a part Q.
+
 ## Release TBA (M4): the card, in turn (2026-12-22)
 
 - plans/motion-2.md, M4. fx/count-up.js counts by itself and no longer waits for anime.js, so the zero is written before the card is painted: it showed the true speed, dropped to 0.00 and counted again. 600 ms (--t-count), at the final number's width, so the unit beside it no longer steps 66 px. The Earned section's tallies still use anime.js.

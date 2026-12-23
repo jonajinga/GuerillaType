@@ -41,17 +41,19 @@
 /* From 1,024 px: a panel under the button, on the paper with a shadow,
    like Options'. It holds no grip and no Close, and the page under it
    still scrolls. */
+@media (min-width:1024px){
 .pins-menu:not(:modal){
-  --from:translateY(calc(-1 * var(--move-near)));--from-o:0;--from-ease:var(--ease-spring);
+  --from:translateY(calc(-1 * var(--move-far)));--from-o:0;--from-ease:var(--ease-spring);
   position:absolute;inset:calc(100% + 4px) 0 auto auto;z-index:var(--z-popover);
   box-sizing:border-box;width:22rem;max-width:calc(100vw - 2 * var(--space-4));max-height:min(34rem, calc(100dvh - 160px));
-  margin:0;padding:var(--space-2) 0;border-radius:var(--radius);box-shadow:var(--shadow-2);animation:none;
+  margin:0;padding:var(--space-2) 0;border-radius:var(--radius);box-shadow:var(--shadow-2);
 }
 .pins-menu:not(:modal) :is(.pins-menu__grip,.pins-menu__close){display:none}
 .pins-menu:not(:modal) .pins-menu__head{position:static;padding:var(--space-1) var(--space-4) var(--space-2)}
 .pins-menu:not(:modal) .pins-menu__title{font-size:var(--fs-300)}
 .pins-menu:not(:modal) .pins-menu__body{padding:0 var(--space-2) var(--space-2);font-size:var(--fs-200)}
 html:has(.pins-menu[open]:not(:modal)){overflow:visible}
+}
 
 /* You, then Pinned: a pin's name opens it; Move up, Move down and
    Unpin follow it, 44 px each. */

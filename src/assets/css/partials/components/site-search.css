@@ -104,7 +104,10 @@
     inset:0 0 auto 0;width:100%;height:var(--search-vh, 100dvh);
     margin:0;border-radius:0;box-shadow:none;
   }
+  /* The panel ends above the phone's keyboard, and its ground is the rest
+     of the screen: the two come as one. */
   .site-search::backdrop{background:var(--bg-0)}
+  .site-search[open]::backdrop{transition-duration:var(--t-fast)}
   .site-search__head{padding:0 max(.25rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left))}
   .site-search__panel{flex:1 1 auto;min-height:0;height:auto}
   .site-search__row{min-height:48px}

@@ -165,7 +165,7 @@ console.log("\n## B. Opening");
     return {
       open: m.open, modal: m.matches(":modal"), name: m.getAttribute("aria-label"), exp: document.getElementById("section-button-you").getAttribute("aria-expanded"),
       under: r.top >= head.bottom - 1 && r.top <= head.bottom + 12, right: Math.abs(r.right - pic.right) <= 12, inside: r.left >= 0 && r.right <= document.documentElement.clientWidth && r.bottom <= innerHeight,
-      anim: getComputedStyle(m).animationDuration, kids,
+      anim: (() => { const c = getComputedStyle(m), i = c.transitionProperty.split(", ").indexOf("transform"); return i < 0 ? "0s" : c.transitionDuration.split(", ")[i]; })(), kids,
       titles: [...m.querySelectorAll(".pm-group__title")].map((h) => h.textContent.trim()),
       links: [...m.querySelectorAll(".pm-post a[href], .pm-groups a[href]")].map((a) => a.getAttribute("href")),
       icons: [...m.querySelectorAll(".pm-post a[href], .pm-groups a[href]")].every((a) => a.querySelectorAll("svg").length === 1),
@@ -388,15 +388,15 @@ console.log("\n## C. Closing");
   /* A dismissal is a plain fade, in 130 ms (release 450; it played the
      way in backward, in 160 ms, from release 370). */
   await p.keyboard.press("Escape");
-  const going = await p.evaluate(() => { const m = document.getElementById("picture-menu"); const cs = getComputedStyle(m); return { open: m.open, closing: m.hasAttribute("data-closing"), name: cs.animationName, dur: cs.animationDuration }; });
-  chk(going.open && going.closing && going.name === "pm-out" && parseFloat(going.dur) * (going.dur.includes("ms") ? 0.001 : 1) === 0.13, "Escape starts a 130 ms closing motion", JSON.stringify(going));
-  /* The dialog now closes when its fade ends, inside a frame, and its
-     close event (which says the picture is no longer expanded) follows
-     a task later: wait for both, in the same second as before. */
+  const going = await p.evaluate(() => { const m = document.getElementById("picture-menu"); const cs = getComputedStyle(m), i = cs.transitionProperty.split(", ").indexOf("opacity"); return { open: m.open, seen: cs.display !== "none", to: +cs.opacity, prop: cs.transitionProperty, dur: cs.transitionDuration.split(", ")[i] }; });
+  chk(!going.open && parseFloat(going.dur) * (going.dur.includes("ms") ? 0.001 : 1) === 0.13 && /display/.test(going.prop) && /overlay/.test(going.prop), "Escape starts a 130 ms closing fade", JSON.stringify(going));
+  /* The dialog is closed at once and fades after (components/sheet.css);
+     its close event, which says the picture is no longer expanded,
+     follows a task later: wait for both, in the same second as before. */
   await p.waitForFunction(() => !document.getElementById("picture-menu").open && document.getElementById("section-button-you").getAttribute("aria-expanded") === "false", null, { timeout: 1000 }).catch(() => {});
   const e = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id, exp: document.getElementById("section-button-you").getAttribute("aria-expanded") }));
   chk(!e.open && e.focus === "section-button-you" && e.exp === "false", "Escape closes it, and focus is back on your picture", JSON.stringify(e));
-  chk(await p.evaluate(() => !document.getElementById("picture-menu").hasAttribute("data-closing") && !document.getElementById("picture-menu").style.transform), "and leaves nothing of the motion behind");
+  chk(await p.evaluate(() => !document.getElementById("picture-menu").style.transform), "and leaves nothing of the motion behind");
   await p.click("#section-button-you");
   await p.mouse.click(200, 700);
   await p.waitForTimeout(350);
