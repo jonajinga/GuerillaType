@@ -621,7 +621,7 @@ function watchWidth() {
    a phone a whole board's caps are smaller than that, so there a name is as
    large as its own cap holds and no larger (the owner, December 23, 2026: "key
    text overflows and needs to be made smaller so they fit on each key"). A word
-   that would be under 6 px is left off, and the key is known by its place. */
+   that would be under 6 px gives way to a mark or a shorter name (STANDS). */
 const MIN_PX = 12, LEAST_PX = 6;
 const CAP_TALL = 0.68, CAP_WIDE = 0.8; // how much of a cap a letter may take
 /* A saved picture is larger than the page's own drawing, so its words are fitted
@@ -647,10 +647,40 @@ function centerLegends(tight) {
     t.setAttribute("dy", LOWER.test(t.textContent) ? "0.32em" : "0.365em");
   }
 }
+/* What stands for a word too small to read: a mark, or a shorter name. */
+const STANDS = {
+  home: (x, y, s) => `M${x - s} ${y - s}H${x + s * 0.5}L${x - s * 0.1} ${y - s * 0.4}L${x + s} ${y + s * 0.6}L${x + s * 0.6} ${y + s}L${x - s * 0.4} ${y - s * 0.1}L${x - s} ${y + s * 0.5}Z`,
+  end: (x, y, s) => `M${x + s} ${y + s}H${x - s * 0.5}L${x + s * 0.1} ${y + s * 0.4}L${x - s} ${y - s * 0.6}L${x - s * 0.6} ${y - s}L${x + s * 0.4} ${y + s * 0.1}L${x + s} ${y - s * 0.5}Z`,
+  pgup: (x, y, s) => `M${x} ${y - s}L${x + s} ${y - s * 0.1}H${x - s}ZM${x} ${y}L${x + s} ${y + s * 0.9}H${x - s}Z`,
+  pgdn: (x, y, s) => `M${x} ${y + s}L${x + s} ${y + s * 0.1}H${x - s}ZM${x} ${y}L${x + s} ${y - s * 0.9}H${x - s}Z`,
+  ins: (x, y, s) => `M${x - s * 0.25} ${y - s}h${s * 0.5}v${s * 0.75}h${s * 0.75}v${s * 0.5}h${-s * 0.75}v${s * 0.75}h${-s * 0.5}v${-s * 0.75}h${-s * 0.75}v${-s * 0.5}h${s * 0.75}Z`,
+  del: (x, y, s) => `M${x - s} ${y - s * 0.65}L${x - s * 0.65} ${y - s}L${x} ${y - s * 0.35}L${x + s * 0.65} ${y - s}L${x + s} ${y - s * 0.65}L${x + s * 0.35} ${y}L${x + s} ${y + s * 0.65}L${x + s * 0.65} ${y + s}L${x} ${y + s * 0.35}L${x - s * 0.65} ${y + s}L${x - s} ${y + s * 0.65}L${x - s * 0.35} ${y}Z`,
+  back: (x, y, s) => `M${x - s} ${y}L${x} ${y - s * 0.8}V${y - s * 0.25}H${x + s}V${y + s * 0.25}H${x}V${y + s * 0.8}Z`,
+  enter: (x, y, s) => `M${x - s} ${y + s * 0.2}L${x - s * 0.2} ${y - s * 0.5}V${y}H${x + s * 0.55}V${y - s * 0.8}H${x + s}V${y + s * 0.4}H${x - s * 0.2}V${y + s * 0.9}Z`,
+  tab: (x, y, s) => `M${x - s} ${y - s * 0.25}H${x - s * 0.1}V${y - s * 0.8}L${x + s * 0.6} ${y}L${x - s * 0.1} ${y + s * 0.8}V${y + s * 0.25}H${x - s}ZM${x + s * 0.7} ${y - s * 0.8}H${x + s}V${y + s * 0.8}H${x + s * 0.7}Z`,
+  shift: (x, y, s) => `M${x} ${y - s}L${x + s} ${y}H${x + s * 0.45}V${y + s * 0.9}H${x - s * 0.45}V${y}H${x - s}Z`,
+  caps: (x, y, s) => `M${x} ${y - s}L${x + s} ${y}H${x + s * 0.45}V${y + s * 0.35}H${x - s * 0.45}V${y}H${x - s}ZM${x - s * 0.45} ${y + s * 0.6}H${x + s * 0.45}V${y + s}H${x - s * 0.45}Z`,
+  esc: "es", ctrl: "ct", alt: "al", menu: "mn", prt: "pr", scr: "sl", pse: "pa", num: "nu", f10: "10", f11: "11", f12: "12",
+};
+STANDS.backspace = STANDS.back;
+/* How wide a word of these names is drawn, in shares of its size: measured in the
+   face it is drawn in, once for each word, and again when the face has loaded. */
+let pen = null, face = "", wide = new Map(), waited = false;
+function refit() {
+  const t = svg.querySelector(".live-kb__lbl--mod");
+  if (!t) return;
+  const cs = getComputedStyle(t), now = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+  if (now !== face) { face = now; wide = new Map(); }
+  if (!waited && document.fonts && document.fonts.status !== "loaded") { waited = true; document.fonts.ready.then(() => { wide = new Map(); fitLegends(); }); }
+}
+function widthOf(word) {
+  if (!wide.has(word)) { pen ||= document.createElement("canvas").getContext("2d"); pen.font = face; wide.set(word, pen.measureText(word).width / 100 + 0.04); }
+  return wide.get(word);
+}
 function fitLegends() {
   const host = document.getElementById("tt-live-keyboard");
   if (svg && host) centerLegends(false);
-  if (!svg || !host || !(currentLook.board || currentLook.stage)) { if (host) { for (const n of ["--kb-min", "--kb-round", "--kb-side"]) host.style.removeProperty(n); host.removeAttribute("data-tight"); } return; }
+  if (!svg || !host || !(currentLook.board || currentLook.stage)) { if (host) { for (const n of ["--kb-min", "--kb-round", "--kb-side", "--kb-low"]) host.style.removeProperty(n); host.removeAttribute("data-tight"); } return; }
   const w = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
   if (!w.width || !w.height || !vb || !vb.width) return;
   /* the drawing keeps its shape, so the tighter of the two sides sets its size */
@@ -660,6 +690,7 @@ function fitLegends() {
   const at = host.getBoundingClientRect(), dx = (w.width - vb.width * scale) / 2, dy = (w.height - vb.height * scale) / 2, side = (v) => `${Math.max(0, Math.round(v * 10) / 10)}px`;
   host.style.setProperty("--kb-round", `${side(w.top - at.top + dy)} ${side(at.right - w.right + dx)} ${side(at.bottom - w.bottom + dy)} ${side(w.left - at.left + dx)}`);
   host.style.setProperty("--kb-side", side(at.right - w.right + dx));
+  host.style.setProperty("--kb-low", side(at.bottom - w.bottom + dy));
   /* The narrowest and the lowest cap that types a character sets the letters. */
   let cw = Infinity, ch = Infinity;
   for (const g of svg.querySelectorAll(".live-kb__key:not(.live-kb__key--mod):not(.live-kb__key--space)")) {
@@ -673,12 +704,25 @@ function fitLegends() {
   host.toggleAttribute("data-tight", min > 24);
   centerLegends(min > 24);
   const size = Math.max(14, min), least = fullSize ? 0 : LEAST_PX / scale;
+  refit();
   for (const t of svg.querySelectorAll(".live-kb__lbl--mod")) {
-    /* A word too wide for its key is set smaller to fit it. */
-    const room = Number(t.dataset.room) || 0, need = (t.textContent.length * 0.62 + (t.textContent.match(/[mw]/g) || []).length * 0.34) * size;
-    const fits = need > room && room > 0 ? Math.floor((size * room * 10) / need) / 10 : size;
+    /* A word too wide for the face of its key is set smaller to fit it. One that
+       would be under 6 px there gives way to a mark, or to a shorter name. */
+    const word = (t.dataset.word ??= t.textContent), room = Number(t.dataset.room) || 0, stand = STANDS[word];
+    const sized = (w) => { const need = widthOf(w) * size; return need > room && room > 0 ? Math.floor((size * room * 10) / need) / 10 : size; };
+    let now = word, fits = sized(word);
+    if (!fullSize && fits < least && typeof stand === "string") { now = stand; fits = sized(stand); }
+    const mark = !fullSize && fits < least && typeof stand === "function";
+    if (t.textContent !== now) t.textContent = now;
     t.toggleAttribute("data-off", !fullSize && (room <= 0 || fits < least));
     if (fits < size) t.style.fontSize = `${fits}px`; else if (t.style.fontSize) t.style.removeProperty("font-size");
+    const g = t.parentNode, had = g.querySelector(".live-kb__stand");
+    if (!mark) { if (had) had.remove(); continue; }
+    if (had) continue;
+    const all = g.querySelectorAll(".live-kb__cap"), cap = all[all.length - 1], n = (a) => Number(cap.getAttribute(a));
+    /* the tall Enter's face is a path: its name's own place is the middle */
+    const box = cap.tagName === "rect" ? { x: n("x") + n("width") / 2, y: n("y") + n("height") / 2 } : { x: Number(t.getAttribute("x")), y: Number(t.getAttribute("y")) - 4 };
+    g.appendChild(el("path", { d: stand(box.x, box.y, 13), class: "live-kb__sym live-kb__stand" }));
   }
 }
 
@@ -911,7 +955,7 @@ function buildSvg(layoutName) {
           ? { x: x + w / 2, y: y + h - 14 - front, "text-anchor": "middle", class: "live-kb__lbl" }
           : { x: x + w / 2, y: y + (space ? CELL_H / 2 : CELL_H / 2 + 5) - up, "text-anchor": "middle", "data-mid": "", class: cap.kind === "char" ? "live-kb__lbl" : "live-kb__lbl live-kb__lbl--mod" });
       t.textContent = label;
-      if (cap.kind !== "char") t.dataset.room = String(Math.round(w - 8 - (round ? 12 : 0)));
+      if (cap.kind !== "char") t.dataset.room = String(Math.round(top.w - 6 - (round ? 12 : 0) - (profile === "round" ? 6 : 0)));
       g.appendChild(t);
     }
     if (cap.sym) g.appendChild(el("path", { d: SYM[cap.sym](x + w / 2, y + h / 2 - lift, 10), class: "live-kb__sym" }));

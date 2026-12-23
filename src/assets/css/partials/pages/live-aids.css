@@ -27,11 +27,19 @@
    typing-shell.njk sets it before the first paint, so the keyboard's
    room is right from the start). */
 .live-kb__svg{display:block;width:calc(var(--kb-scale, 1) * 100%);height:auto;margin:0 auto}
-/* The whole board, with its mat, its rest and its cable, under the text: on a
-   low screen the drawing is made smaller, so that the text and all of it are in
-   view together and nothing is cut off (the workbench has a limit of its own). */
-.practice-page > .live-kb .live-kb__svg{max-height:max(34svh, 100svh - 510px)}
-.practice-page > .live-kb[data-knob] .live-kb__svg{max-height:max(34svh, 100svh - 536px)}
+/* The whole board, with its mat, its rest and its cable, is as wide as the text
+   where the window is tall enough. On a lower one the drawing is made smaller, so
+   that the text and all of it are in view together and nothing is cut off (the
+   workbench has a limit of its own). 408 px is the bar, three lines of text and
+   the gap under them; the names of the fingers, the finger's line, and the knob
+   take their own room when they show. */
+@media (min-width:640px) and (min-height:540.02px){
+  .practice-page > .live-kb{margin-top:var(--space-3);--kb-names:0px;--kb-line:0px;--kb-knob:0px}
+  .practice-page > .live-kb[data-mode="next"]{--kb-line:30px}
+  .practice-page > .live-kb[data-knob="below"]{--kb-knob:52px;--kb-line:0px}
+  :is([data-finger-colors],[data-finger-marks]) .practice-page > .live-kb{--kb-names:36px}
+  .practice-page > .live-kb .live-kb__svg{max-height:max(38svh, calc(100svh - 408px - var(--kb-names) - var(--kb-line) - var(--kb-knob)))}
+}
 /* The numpad viewBox is nearly square, so the main board's
    width:100% would stretch it to a full-width, ~1200px-tall slab.
    Cap it at the pad's natural size and keep it centred. */
@@ -72,6 +80,7 @@
 .live-kb[data-cased] .live-kb__key .live-kb__shifted{font-size:max(12px, var(--kb-min,0px))}
 .live-kb[data-tight] .live-kb__shifted{display:none}
 .live-kb__lbl--mod[data-off]{display:none}
+.live-kb[data-skin] .live-kb__stand{fill:var(--kbs-ink)}
 /* THE KEYBOARD ON YOUR DESK (release 306, WQ7; keyboards/skin.js). The
    colors of the keyboard a person keeps on the desk of their quarters,
    as custom properties on the box (--kbs-*), drawn on the same caps: the
@@ -258,7 +267,8 @@
    and under the typing text. Fn is a drawn key; with the layer shown each key
    with a job swaps its legend for the second one, which says what the key
    does. The knob is a slider on a 75 percent board: beside the line to type on
-   at the workbench, and beside the line under the keys here. */
+   at the workbench; here it stands to the right of the wrist rest, or, with no
+   rest, beside the line under the keys. */
 .live-kb__fnlbl{font-family:var(--font-sans);font-size:max(16px, var(--kb-min,0px));font-weight:600;fill:var(--fg-0);dominant-baseline:central;pointer-events:none;opacity:0}
 .live-kb[data-skin] .live-kb__fnlbl{fill:var(--kbs-ink)}
 .live-kb[data-fn="on"] .live-kb__fnlbl{opacity:1}
@@ -277,7 +287,8 @@
 .live-kb[data-skin] .live-kb__knob:focus-visible{outline-color:var(--ring,var(--kbs-case-ink))}
 .live-kb__knob-dial{position:relative;width:34px;height:34px;border-radius:999px;background:var(--bg-3);border:1px solid var(--fg-2);transform:rotate(var(--knob-turn, -135deg))}
 .live-kb__knob-mark{position:absolute;top:3px;left:50%;width:3px;height:11px;margin-left:-1.5px;border-radius:2px;background:var(--fg-0)}
-@media (min-width:640px){.live-kb[data-knob] .live-kb__finger{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;margin-top:var(--space-2);padding-inline:52px}}
+@media (min-width:640px){.live-kb[data-knob="rest"] > .live-kb__knob{bottom:calc(var(--kb-low,0px) + 6px);right:calc(var(--kb-side,0px) + 8px)}
+.live-kb[data-knob="below"] .live-kb__finger{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;margin-top:var(--space-2);padding-inline:52px}}
 @media (max-width:639.98px){.live-kb__knob{display:none}}
 /* THE PRESS. A key goes down by the build's travel while it is held and
    comes up in the feel's own time: linear 60 ms down and 120 up, tactile
@@ -398,7 +409,7 @@
    so the first paint's room is the room it keeps. */
 @media (orientation:landscape) and (max-height:540px){
   .live-kb{margin-top:var(--space-2);padding:var(--space-1) var(--space-2)}
-  .live-kb__svg,.practice-page > .live-kb:is([data-knob],*) .live-kb__svg{max-height:42svh}
+  .live-kb__svg{max-height:42svh}
   .live-kb__finger{margin-top:.25rem}
 }
 /* Ticker — keystroke pulse strip below the typing surface. */

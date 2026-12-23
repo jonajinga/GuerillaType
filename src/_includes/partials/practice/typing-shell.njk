@@ -979,7 +979,7 @@
             ksvg.setAttribute("viewBox", saved.kv);
             /* A keyboard is drawn inside its case, so the box has no frame; the knob of a 75 percent one has room beside the line under it. */
             if (/~case/.test(saved.kl)) kb.setAttribute("data-cased", "");
-            if (/~board-75~/.test(saved.kl)) kb.setAttribute("data-knob", "");
+            if (/~board-75~/.test(saved.kl)) kb.setAttribute("data-knob", /-rest/.test(saved.kl) ? "rest" : "below");
             if (saved.kl === "numpad") ksvg.classList.add("live-kb__svg--numpad");
           }
         }

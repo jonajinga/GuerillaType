@@ -4509,7 +4509,7 @@ function drawTypedKeyboard(who, typed) {
   setKeyboardFade(shown.look.labels === "fading" ? blankLetters(who, layout) : null);
   setKeyboardTaught(taughtKeys(pr));
   const host = document.getElementById("tt-live-keyboard"), svg = document.getElementById("tt-live-keyboard-svg"), knobbed = shown.look.board === "75";
-  if (host) host.toggleAttribute("data-knob", knobbed);
+  if (host) { if (knobbed) host.dataset.knob = shown.look.stage.rest ? "rest" : "below"; else host.removeAttribute("data-knob"); }
   if (host && layout !== "numpad") import("../keyboards/controls.js").then((m) => m.showControls(host, svg, { knobbed })).catch(() => {});
   return shown;
 }

@@ -1341,6 +1341,44 @@ console.log("H. Fading, blank and hidden, in a browser");
   await ctx.close();
 }
 
+/* ---- K. every name inside the face of its key, on a phone ----
+   The owner's report of December 23, 2026, held on the workbench and under the
+   typing text alike, at 390 and 360 px, with the narrowest caps there are (a
+   sculpted one, a mat round the board). What a name says is measured as it is
+   drawn, against the cap's own face; a name with no room for 6 px has a mark or
+   a shorter name, and no key that has a name is left bare. */
+{
+  const F = await import("../src/assets/js/viz/board-forms.js"), spill = [], small = [], bare = [];
+  await Promise.all([390, 360].flatMap((w) => ["/keyboard/", "/practice/"].map(async (path) => {
+    const ctx = await touchCtx(w, 800), p = await newPage(ctx);
+    for (const form of F.BOARD_FORMS) {
+      const ids = [`keyboard-form-${form}`, "keyboard-profile-sculpted", "keyboard-mat-sand"];
+      await setPrefs(p, { showVirtualKeyboard: true, keyboardLabels: "lower", keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: ids, settings: {} }] } }, { layout: "qwerty" });
+      await p.evaluate(async (ids) => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.depot = { bought: Object.fromEntries(ids.map((id) => [id, { at: "2026-11-01T00:00:00Z", price: 50 }])) }; return pr; }); }, ids);
+      await p.goto(BASE + path);
+      await p.waitForFunction((form) => { const h = document.getElementById("tt-live-keyboard"); return h && h.dataset.board === form && h.style.getPropertyValue("--kb-min") && document.fonts.status === "loaded"; }, form, { timeout: 8000 }).catch(() => {});
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const got = await p.evaluate(() => { const svg = document.getElementById("tt-live-keyboard-svg"), k = svg.getScreenCTM(), sc = Math.hypot(k.b, k.d); return [...svg.querySelectorAll(".live-kb__key")].map((g) => {
+        const all = g.querySelectorAll(".live-kb__cap"), c = all[all.length - 1], t = g.querySelector(".live-kb__lbl"), stand = g.querySelector(".live-kb__stand"), seen = t && t.textContent.trim() && getComputedStyle(t).display !== "none";
+        const shown = seen ? t : stand; if (!shown) return [g.dataset.key, t ? t.dataset.word || "" : "", null];
+        const a = shown.getBoundingClientRect(), b = c.getBoundingClientRect(), wide = seen ? t.getComputedTextLength() * sc : a.width;
+        return [g.dataset.key, t ? t.dataset.word || t.textContent : "", { over: Math.round((wide - b.width) * 10) / 10, aside: Math.round(Math.max(b.left - a.left, a.right - b.right) * 10) / 10, px: seen ? parseFloat(getComputedStyle(t).fontSize) * sc : a.height }];
+      }); });
+      const at = `${path} ${form} ${w}`;
+      if (got.length < 40) bare.push(`${at} drew ${got.length} keys`);
+      for (const [key, word, r] of got) {
+        if (!r) { if (word) bare.push(`${at} ${word}`); continue; }
+        if (r.over > -0.5 || r.aside > 0) spill.push(`${at} ${word || key} ${r.over} ${r.aside}`);
+        if (r.px < 4.5 || (r.px < 5.95 && !/^(home|end|pgup|pgdn|ins|del|back|enter|tab|shift|caps)$/.test(word))) small.push(`${at} ${word || key} ${r.px.toFixed(1)}`);
+      }
+    }
+    await ctx.close();
+  })));
+  chk(!spill.length, "K. every name is inside the face of its key at 390 and 360 px, on every form, on the workbench and under the text", spill.slice(0, 8).join("; "));
+  chk(!small.length, "K. and none is under 6 px", small.slice(0, 8).join("; "));
+  chk(!bare.length, "K. a name with no room has a mark or a shorter name, so no key is left bare", bare.slice(0, 8).join("; "));
+}
+
 chk(errors.length === 0, "no page raised an uncaught error", errors.slice(0, 3).join(" | "));
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
