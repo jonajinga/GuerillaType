@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 801: the coach counts in whole presses, and the most comes first (2026-12-23)
+
+- "85% over 102.2 presses", on the Coach page. Since release 510 the coach ranks keys from the skill track, whose counts fade with time, and `weakKeys` showed the faded count as it was. It is rounded where it is said; the ranking still uses it whole. The pairs, triples, keys, fingers and missed words of Stats were read through: those with fading counts were rounded already, and the rest are plain counts.
+- The mix-ups are chosen by their faded weight, so the newest slips come first, and were said in that order: "You press f for g, t for y", with f for g 4 times and t for y 6. The same three are now said with the most first. The drill's address is as it was.
+- `check-coach`, part T, holds both.
+
 ## Release 800: 42 poems made whole (2026-12-23)
 
 - 27 of the 267 poems stopped before their end with nothing in the title to say so, and 48 said they were a part. The 27 are whole, and so are 15 of the 48: those of at most 400 words and 2,000 characters, the longest a pick of Today's may be. 33 keep "(opening)", "(excerpt)" or the like.
