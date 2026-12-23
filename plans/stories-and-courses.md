@@ -14,19 +14,22 @@ A person types, and a drawing answers each word: in a story the drawing tells th
 
 ## What the research allows us to say
 
-Eight agents read for this plan. The session's network refused most publishers, so the findings below come from search summaries of the named papers and were not read at the source. Each should be checked before any sentence about learning goes on the site.
+Agents read for this plan. At first the session's network refused most publishers; later on December 23, 2026 the owner allowed the hosts, and thirteen of the eighteen papers were read at the source, twelve as abstracts and one in full. Each row says which. A sentence about learning goes on the site only from a row marked read.
 
-| Finding | What it means here |
-|---|---|
-| No study was found that tests whether copying a text by typing teaches its content. | The site never says that typing a course teaches it. The check does the teaching, and the typing is practice with something worth reading. |
-| Answering from memory beats reading again, for children and adults; a typed short answer with the right answer shown afterward did best. | Every check is typed, never chosen from a list, and shows the right answer at once. |
-| Practice spread over days beats practice in one sitting. | A unit's check comes back the next day and about a week later. |
-| Mixing topics helps in mathematics and hurts with words. | A unit stays on one topic. Only the final check mixes. |
-| A child still hunting for keys has little attention left over. | Courses are offered from the point where every letter is known, and say so. The stories for beginners are very short. |
-| In picture books on a screen, movement that tells the story helped children understand it; side games and things to press hurt. | The picture changes only to tell what the words just said. Nothing in it can be pressed, and there are no games inside a story. |
-| Interesting facts beside the point lower what is learned. | A course sentence holds one idea that the check will ask for. |
-| Texts held to the letters taught so far are a fair support, not a proven gain. | The stories bound to keys are offered as a pleasure after a lesson, and promise nothing more. |
-| Teaching about money raised knowledge a little and changed habits less. | The money course says what it teaches and makes no promise about anyone's purse. |
+| Finding | Read? | What it means here |
+|---|---|---|
+| No study was found that tests whether copying a text by typing teaches its content. Eleven searches of the medical index found none; that index covers this field unevenly. | Searched | The site never says that typing a subject teaches it. The check does the teaching, and the typing is practice with something worth reading. |
+| Answering from memory beats reading again, in 222 classroom studies. | Read | Every unit has a check, and the page says plainly that the check is where the learning is. |
+| Whether a typed answer beats one chosen from a list is less sure. One paper found little difference in three experiments of four; the paper that favors typed answers with the right answer shown could not be opened. | In part | Checks are typed because this is a typing site and a typed answer cannot be guessed from a list, not because the research settles it. The right answer is shown at once. |
+| Practice spread over days beats practice in one sitting. For a test a week off, the best gap was about a fifth to two fifths of the week. | Read | A unit's check comes back after a day or two and again about a week later. |
+| Mixing topics helps a little in mathematics and hurts with lists of words. For explanatory text no clear effect was found. | Read | A unit stays on one topic. Only the final check mixes. |
+| In picture books on a screen, movement and sound that fit the story helped children understand it. Books that added games and things to press lost that gain. | Read in full | The picture changes only to tell what the words just said. Nothing in it can be pressed, and there are no games inside a story. |
+| Producing a word, by typing among other ways, helps memory for it more than reading it silently. Making an answer helps more than reading one. | Read | A small support for typing the terms, and a larger one for the check. |
+| Reading again and highlighting are weak ways to study. | Read | The same. |
+| Interesting facts beside the point lower what is learned. | Not read | A sentence holds one idea that the check will ask for. Held as good practice, not as a finding. |
+| A child still hunting for keys has little attention left over. | Not found | Subjects are offered from the point where every letter is known. Held as good sense; the paper first cited for it could not be found. |
+| Texts held to the letters taught so far are a fair support, not a proven gain. | Not read | The story bound to keys is offered as a pleasure after a lesson, and promises nothing more. |
+| Teaching about money raised knowledge a little and changed habits less. | Not read | The money subject says what it teaches and makes no promise about anyone's purse. |
 
 Unproven, and so not claimed anywhere: that a story keeps a person typing longer, the best age to begin, and that accuracy before speed is the better order.
 
@@ -183,7 +186,7 @@ A course is six to eight units, in an order that builds, with an end. A unit is 
 1. **Read and type.** Eight to ten short sentences, one idea each, none longer than 14 words. As each is typed, the diagram gains the part it spoke of. This is a picture story with `grain: "line"`.
 2. **Terms.** Each new word with a meaning of a line, typed once.
 3. **The check.** Six to eight typed answers, with the sentences and the diagram's labels hidden. No answer repeats a sentence just typed with a word left out. The questions ask for the idea another way: the part for a job, the job for a part, the name of a numbered part, steps put in order, and what is wrong with a false sentence. An answer is marked on its key word, so that "bacteria lack a nucleus" and "bacteria have no nucleus" are both right, and a slip of spelling is shown and not counted wrong. A first letter is given on request. The right answer and a sentence of why follow each. A unit is done when it has been typed and checked, whatever the count; the count is the person's own to see.
-4. **It comes back.** The next day and a week later, Practice offers a short check of the unit, with the terms missed before asked first. This is where the learning is, so it ships with the first unit and not after. It has a switch in Settings, and starts on. Five boxes kept in the profile decide what is due. A term answered right moves up a box and is asked less often.
+4. **It comes back.** A day or two later and again about a week later, Practice offers a short check of the unit, with the terms missed before asked first. This is where the learning is, so it ships with the first unit and not after. It has a switch in Settings, and starts on. Five boxes kept in the profile decide what is due. A term answered right moves up a box and is asked less often.
 
 A course ends with a final check that mixes its units, the finished diagrams on one page to print, and a certificate made in the browser, as the classes plan makes one. Then it points on: to the word lists, the facts, and the encyclopedia articles on the same subject that the Library already holds.
 
@@ -215,7 +218,7 @@ The rule for every course: **teach, never advise.** A course explains how a thin
 
 ### How correctness is kept
 
-1. **Sources first.** A sentence is written from a page that is open, not from memory. The favored sources are public bodies whose pages are free to use, and open textbooks, which are used to check a fact and never to borrow a sentence. Wording is our own, and CC0.
+1. **Sources first.** A sentence is written from a page that is open, not from memory. The sources are public bodies whose pages are free to use. A textbook under a share-alike or non-commercial licence is not used, even to check a fact: the open textbook first named for the sample turned out to carry such a licence, and a notice against its use by language models. Wording is our own, and CC0. A sentence that comes out within a word or two of its source is written again.
 2. **Every sentence has its source.** In the data, each sentence to type and each check names one or more sources. Each source has a title, a publisher, an address, and the day it was read.
 3. **A second reader.** Someone other than the writer opens every source and reads every sentence against it, and signs the unit with the day. A sentence whose source could not be opened does not ship. For the long facts a sample of twenty is read; for a course it is all of them, since a course is short and is trusted more.
 4. **A gate.** `courses` fails the build if a sentence has no source, if a source has no address or no day, if the second reader has not signed, if a character cannot be typed on a plain keyboard, if a sentence runs past 14 words, or if a course marked for care was last read more than twelve months ago. It cannot read the sources themselves: that would need the network at build time, and copies of other people's pages do not belong in this repository. Whether a number matches its source is the second reader's signature and not the gate's.
@@ -228,7 +231,9 @@ Open: no person with training in the subject reads a course before it ships. See
 
 The whole unit is in [the sample](../notes/boards/stories/unit-the-cell.md): twenty sentences, eleven terms, ten checks, the mistakes it avoids, and a source for every line.
 
-**It is a sample of the form, and its facts are not yet checked.** The session's network refused the public bodies' pages, so its writer opened three sources of thirteen, all of one encyclopedia, and read the rest as summaries. By this plan's own rules it could not ship. The skeptic then read it as a teacher would, and the sample's last section lists what that reading found: it is too long, and too hard for a child of eleven. It should become two units, The cell (membrane, cytoplasm, nucleus, mitochondria, and what a plant cell adds) for age 11 and up, and Making proteins (ribosomes, the endoplasmic reticulum, the Golgi apparatus) for age 14 and up. The split is drafted at the foot of the sample, with a check that asks each idea another way, and the boards draw that shorter form.
+**How it was checked.** Its writer could open three sources of thirteen. A skeptic read it as a teacher would and found it too long, and too hard for a child of eleven, so it was split: The cell (membrane, cytoplasm, nucleus, mitochondria, and what a plant cell adds) for age 11 and up, and Making proteins for age 14 and up. Once the hosts were allowed, a second reader who had not written it opened twelve of the thirteen sources and fourteen further pages of the public bodies. All nine sentences of the shorter unit and its six checks are supported there. One sentence was written again because it sat within two words of a source's own, and one question because it gave the membrane a mind. The longer unit has six sentences still to mend. The sample's last sections give each reading in full.
+
+What this shows is the method working as Part 3 describes it: the second reader caught what the writer could not see, and the licence of one source as well.
 
 ## Part 4. The boards
 
@@ -312,7 +317,7 @@ One agent was set to attack the first draft, and read the code to do it. Its fin
 | A word finished cannot be read from the cursor: it would run inside the keydown, count a mistyped word, and miss a line's last word. | The player takes the engine's own credit for a word, and the scene changes in the next frame. Part 1. |
 | Backspace cannot step back past a finished line. | Claimed for words within a line only. |
 | The reader's live region keeps only the last thing said. | A true queue is built first, and every beat is also a caption. |
-| The sample unit had three sources opened of thirteen, and its writer was its second reader. | Labeled as a sample of form. Nothing ships with a source unopened. |
+| The sample unit had three sources opened of thirteen, and its writer was its second reader. | A second reader has since opened twelve, and the shorter unit stands on them. Nothing ships with a source unopened. |
 | The unit was too hard for eleven, and took over thirty minutes at a beginner's speed. | Units are halved, state their time by speed, and name an age. |
 | The check could be passed by remembering the sentence just typed. | The check hides the text, asks another way, and marks on the key word. The check that comes back moved into the first release of subjects. |
 | Which words a person missed would have been synced. | It stays on the device. |
@@ -327,8 +332,8 @@ Not taken: the skeptic would cut the family's turns and printing from the early 
 ## Not verified
 
 
-- The findings on learning, which come from summaries.
-- The facts of the sample unit, as said above.
+- Five of the eighteen papers on learning, which their publishers' hosts still refuse. Each is marked in the table.
+- The second unit of the sample, Making proteins, which is not yet mended.
 - The count of files in a deploy.
 - That the engine's credit for a word can be read without a change to the engine. To be settled in P1's first day.
 - That the browser's voice and the reader's queue do not talk over each other on each screen reader. To be tried by hand, as `notes/screen-reader-hand-tests.md` lists.

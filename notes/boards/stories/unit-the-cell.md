@@ -2,7 +2,7 @@
 
 Sample unit, written December 23, 2026. Every sentence here is our own wording. Sources were used only to check facts.
 
-**A sample of the form. Its facts are not yet checked at the source,** and by the plan's own rules it could not ship as it stands: see "What the network allowed today" and "A second reading" at the end.
+**Read this first.** The unit as first written, below, could not ship: its writer could open three sources. It has since been read twice more. The shorter unit near the end, The cell for age 11 and up, was checked against the public bodies' pages by a second reader on December 23, 2026 and stands on them; see "A second reading at the source". Everything above that section is kept as the record of the first draft.
 
 ## 1. Title, aim, and outcomes
 
@@ -326,7 +326,7 @@ A second agent, set to find fault, read the unit as a biology teacher would on D
 
 ## The unit, split as the second reading asked
 
-Drafted December 23, 2026 from the sentences above, and no better checked than they are: nothing here ships until its sources are opened and a second reader signs. The boards draw this shorter form.
+Drafted December 23, 2026 from the sentences above, then mended after the second reading at the source, below. The boards draw this shorter form.
 
 ### The cell, for age 11 and up
 
@@ -338,16 +338,16 @@ About 100 words to type: five minutes at 20 wpm.
 4. The cytoplasm is everything inside the cell membrane except the nucleus. (2a)
 5. The nucleus holds most of the cell's DNA inside a double membrane. (3a)
 6. DNA carries the instructions the cell uses to build its proteins. (3b)
-7. Mitochondria turn energy from food into a form the cell can use. (4a)
+7. Mitochondria move the energy in food into a small molecule the cell can spend. (4a, written again: the first wording sat within two words of a source's own)
 8. Plant cells have these parts too, plus a cell wall, chloroplasts, and a large vacuole. (C1)
 9. Bacteria have no nucleus, so their DNA sits in the cytoplasm. (C2)
 
-The drawing adds the membrane at 2, the cytoplasm at 4, the nucleus at 5, and the mitochondria at 7, then a plant cell and a bacterium beside it at 8 and 9. The membrane is drawn whole, with no gaps. Sentence O2, on size, waits for a figure from an opened source.
+The drawing numbers its parts in the order they appear: 1 the membrane (at sentence 2), 2 the cytoplasm (at sentence 4), 3 the nucleus (at sentence 5), and 4 the mitochondria (at sentence 7). A plant cell and a bacterium are drawn beside it at sentences 8 and 9. The membrane is drawn whole, with no gaps. Sentence O2, on size, waits for a figure from an opened source.
 
 **The check,** with the sentences and the labels hidden. Each asks its idea another way than the sentence did, and is marked on its key word.
 
 1. Where in an animal cell is most of its DNA kept? *nucleus*
-2. A cell must take in food and keep some things out. Which part decides? *membrane*
+2. A cell must take in food and keep some things out. Which part controls what crosses? *membrane*
 3. Name part 3 on the drawing. To a screen reader: the round body near the middle, inside a double line. *nucleus*
 4. Name part 4. To a screen reader: one of several bean shapes with folds inside. *mitochondria*
 5. A plant cell has a stiff outer layer that an animal cell lacks. What is it called? *wall*
@@ -356,3 +356,18 @@ The drawing adds the membrane at 2, the cytoplasm at 4, the nucleus at 5, and th
 ### Making proteins, for age 14 and up
 
 Ribosomes, the endoplasmic reticulum, and the Golgi apparatus, from sentences 3c and 5a to 7b above, after the faults the second reading found in 3c and 6b are mended. Not drafted further here.
+
+## A second reading at the source
+
+On December 23, 2026 the hosts were allowed, and a second reader who had not written the unit opened its sources.
+
+- **Opened:** twelve of the thirteen listed (G1 to G5, M1, O1 to O3, W1 to W3), and fourteen further pages on the same hosts, chiefly the glossary of the National Institute of General Medical Sciences and three more pages of MedlinePlus. Not opened: B1, whose host is refused; the dictionary at cancer.gov, whose definitions load from a refused host; and the NCBI Bookshelf, behind a test for robots.
+- **The shorter unit:** all nine sentences and all six checks are supported by a public body's page. Before it ships, its source table must name those pages and not the encyclopedia.
+- **A licence.** O1 to O3 now state a share-alike, non-commercial licence, not the one first written in the table, and carry a notice against use by language models. They are withdrawn as sources. Nothing was taken from them but the reading of two figures, and those figures now need a public body's page.
+- **Settled:** cytoplasm as everything inside the membrane but the nucleus (two public glossaries give that meaning; one means the liquid alone); the endoplasmic reticulum joined to the nucleus; proteins folding in its rough part; the copies leaving by the pores; mitochondria needing oxygen; mitochondria in plant cells.
+- **Still to mend in the longer unit:**
+  - O2: no opened source gives a size for animal cells alone. Say "Cells with a nucleus are about 10 to 100 micrometers across", from a public body's page, or leave size out.
+  - 2b: "Its fluid is a watery gel, and many chemical reactions happen in the cytoplasm."
+  - 3c: "Pores in its membrane let RNA copies of those instructions out into the cytoplasm."
+  - 6a: "The endoplasmic reticulum is a network of sacs and tubes joined to the nucleus."
+  - 6b: "Ribosomes stud the rough part and pass new proteins inside, where they fold."

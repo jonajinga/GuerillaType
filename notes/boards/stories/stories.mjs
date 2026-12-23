@@ -68,7 +68,7 @@ const kb = (next) => `<div class="kb" data-art role="img" aria-label="The keyboa
 
 /* ---------- Courses ---------- */
 const UNITS = [["The cell", "5 of 6", 1], ["Making proteins", "6 of 6", 1], ["DNA and genes", "Next"], ["How cells get energy", ""], ["Heredity", ""], ["Evolution", ""], ["Ecosystems", ""]];
-const SENT = { was: "The nucleus holds most of the cell's DNA inside a double membrane.", a: "Mitochondria turn energy ", b: "from food into a form the cell can use.", next: "Plant cells have these parts too, plus a cell wall, chloroplasts, and a large vacuole." };
+const SENT = { was: "The nucleus holds most of the cell's DNA inside a double membrane.", a: "Mitochondria move the energy ", b: "in food into a small molecule the cell can spend.", next: "Plant cells have these parts too, plus a cell wall, chloroplasts, and a large vacuole." };
 const U = `.un{display:grid;gap:18px;align-content:start}.un .frame{aspect-ratio:1.25;padding:6px}.un .tx{display:grid;gap:14px;align-content:start}.un h2{font-size:clamp(26px,3vw,38px);letter-spacing:-.01em;line-height:1.1}.un .vs{font-size:clamp(19px,2vw,26px)}
 @media(min-width:900px){.un{grid-template-columns:1.25fr 1fr;gap:40px;align-items:center;align-content:center}.un .frame{aspect-ratio:1.3}}`;
 /* On a phone only the part being typed is named, in letters large enough to read. */
