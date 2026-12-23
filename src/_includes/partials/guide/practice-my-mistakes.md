@@ -4,7 +4,7 @@
 
 ### How it works
 
-After a run, the words in it that had a wrong key are collected. Practice my mistakes lays them out as a short run: each word three times, at least 12 words and at most 40, in a shuffled order, with no word twice in a row when there is more than one word. It is typed as a words test.
+After a run, the words you typed with a wrong key are collected. Practice my mistakes lets you type them again, in a short run: each word three times, at least 12 words and at most 40, in a shuffled order, with no word twice in a row when there is more than one word. It is typed as a words test.
 
 It is practice. It sets no [personal best](/guide/personal-bests/), but it is saved and counts toward your stats, measured speed, and streak. **Next test** after it brings back the test you were typing, as long as it was.
 

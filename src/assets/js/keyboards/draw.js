@@ -122,7 +122,7 @@ export function deskMarkup(id, again, extras, worn) {
    same in both themes. The code (shop-art, written by scripts/shop-art.mjs)
    loads only when a page asks for one. */
 let shop = null, shopLoading = null;
-export const loadShopArt = () => (shopLoading ||= import("../shop-art/keyboards.js").then((m) => (shop = m)));
+export const loadShopArt = () => (shopLoading ||= import("../shop-art/keyboards.js").then((m) => (shop = m), (e) => { shopLoading = null; throw e; }));
 /* The key that wears a picture is sold wearing the reader's own
    (keyboards/face-key.js), in ink and paper, the same in both themes. */
 let face = "";

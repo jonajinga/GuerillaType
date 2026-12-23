@@ -67,12 +67,20 @@ html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-40
 
 /* ---- The summary (the Apple way, phase 4; plans/apple-sitewide.md) ----
    The heading large, the switch of four periods, four large numbers on
-   soft cards (two by two on a phone, one row from 900 px), the one
+   soft cards (two by two, and one under another on a narrow phone), the one
    chart under its title, and the keys to work on. The title, the tiles
    and the switch are the shared parts (pages/apple.css). */
 .stats-sum{display:flex;flex-direction:column;gap:var(--space-5)}
 .stats-sum > *{min-width:0}
 .stats-sum__range > .seg__opt{min-height:var(--tap-target)}
+/* A figure and its unit stay on one line, and the row gives way: beside
+   the reports' list no width holds four figures with their units, so
+   the tiles stand two by two, and one under another where two will not
+   fit (320 px). */
+.stats-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats-tiles .ap-tile__pair{white-space:nowrap}
+@media (max-width:22.4rem){.stats-tiles{grid-template-columns:1fr}}
+@media (max-width:18.9rem){.stats-tiles .ap-tile__pair{white-space:normal}}
 .ap-tile__sub .stats-delta{font-weight:var(--fw-semibold)}
 .stats-delta{display:inline-flex;align-items:center;gap:2px;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 .stats-delta .icon{width:14px;height:14px}

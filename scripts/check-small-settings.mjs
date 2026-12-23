@@ -417,7 +417,7 @@ console.log("G. How the text looks");
   const sm = await page.evaluate(() => ({ look: document.getElementById("tt-stage").dataset.look, dur: getComputedStyle(document.querySelector("#tt-text .tt-text__inner")).transitionDuration, prop: getComputedStyle(document.querySelector("#tt-text .tt-text__inner")).transitionProperty }));
   /* The fade is a mask on the still layer around the lines (release 432), so only the transform eases; nothing moves the mask. */
 const smDur = sm.dur.split(",").map((x) => x.trim()), smProp = sm.prop.split(",").map((x) => x.trim());
-chk(sm.look === "smooth" && smDur.length === smProp.length && smDur.every((x) => x === "0.24s") && smProp.includes("transform") && !smProp.includes("mask-position"), "G. smooth: the line window slides (a transform transition), under a fade that stays still", JSON.stringify(sm));
+chk(sm.look === "smooth" && smDur.length === smProp.length && smDur.every((x) => x === "0.15s") && smProp.includes("transform") && !smProp.includes("mask-position"), "G. smooth: the line window slides (a transform transition), under a fade that stays still", JSON.stringify(sm));
   const before = await page.evaluate(() => document.querySelector("#tt-text .tt-text__inner").style.transform);
   await page.evaluate(() => { const e = window.__tt; for (let i = 0; i < 160 && i < e.target.length; i++) e.onChar(e.target[i]); });
   await page.waitForTimeout(300);
@@ -447,7 +447,7 @@ chk(sm.look === "smooth" && smDur.length === smProp.length && smDur.every((x) =>
 
   /* Typed-letter effects. */
   await openLook({ typedEffect: "fade" });
-  chk(await page.evaluate(() => getComputedStyle(document.querySelector("#tt-text .tt-char")).transitionDuration) === "0.32s", "G. fade: each letter eases into its color (0.32s)");
+  chk(await page.evaluate(() => getComputedStyle(document.querySelector("#tt-text .tt-char")).transitionDuration) === "0.35s", "G. fade: each letter eases into its color (0.35s)");
   await openLook({ typedEffect: "glow" });
   await page.keyboard.type(await page.evaluate(() => window.__tt.target[0]), { delay: 20 });
   chk(await page.evaluate(() => getComputedStyle(document.querySelector("#tt-text .tt-char--correct")).animationName) === "ttTypedGlow", "G. glow: a right letter glows");

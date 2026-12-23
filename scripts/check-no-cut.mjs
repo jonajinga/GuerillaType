@@ -25,11 +25,17 @@
      H. With the browser's text doubled, no word of a button on the
         results card is broken between its letters, no button runs past
         the screen, and no two of the card's numbers overlap.
+     I. A figure keeps what belongs to it, at 320, 390, 768, 1024 and
+        1440 px: no comma in a tier on Challenges stands off from the
+        words before it, and in Stats each unit is on its number's line,
+        inside its tile, for a slow and a fast year and for the longest
+        unit (cpm).
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-no-cut.mjs
           (npm run no-cut; needs _site served, an OG_SKIP=1 build is fine) */
 import { chromium } from "./lib/gate-browser.mjs";
-import { engineReady } from "./lib/settled.mjs";
+import { engineReady, readUntil } from "./lib/settled.mjs";
+import { heavySeedSource } from "./lib/heavy-profile.mjs";
 
 const BASE = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 const WIDTHS = [[320, 700], [390, 844], [1440, 900]];
@@ -269,6 +275,71 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     if (!r.n) fail(label, "the card has no buttons to measure");
     for (const m of r.out) fail(label, m);
   } catch (e) { fail(label, `could not be measured: ${e.message.split("\n")[0]}`); }
+  await ctx.close();
+}
+
+/* I. A figure and what belongs to it. */
+for (const w of [320, 390, 768, 1024, 1440]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, hasTouch: w < 600, isMobile: w < 600, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(BASE + "/challenges/", { waitUntil: "load" });
+    const tiers = await page.evaluate(() => {
+      document.querySelectorAll(".ch-ladder").forEach((d) => { d.open = true; });
+      const rectOf = (t, a, b) => { const r = document.createRange(); r.setStart(t, a); r.setEnd(t, b); return r.getBoundingClientRect(); };
+      const out = [];
+      let n = 0;
+      for (const el of document.querySelectorAll(".ch-tier")) {
+        const texts = [];
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let t; (t = walker.nextNode());) if (t.data.trim() && !t.parentElement.closest(".visually-hidden")) texts.push(t);
+        let last = null;
+        for (const t of texts) for (let i = 0; i < t.data.length; i++) {
+          if (/\s/.test(t.data[i])) continue;
+          const r = rectOf(t, i, i + 1);
+          if (t.data[i] === "," && last) { n++; if (r.left - last.right > 1.5) out.push(`"${el.textContent.trim()}" has ${Math.round(r.left - last.right)} px before its comma`); }
+          last = r;
+        }
+      }
+      return { n, out };
+    });
+    checked++;
+    if (!tiers.n) fail(`the tiers of /challenges/ at ${w}`, "no tier with a comma to measure");
+    for (const m of new Set(tiers.out)) fail(`the tiers of /challenges/ at ${w}`, m);
+
+    for (const [speed, unit] of [[0.5, "wpm"], [1.6, "cpm"]]) {
+      await page.goto(BASE + "/stats/", { waitUntil: "load" });
+      await page.evaluate(async ([src, speed, unit]) => {
+        await (new Function(`return (${src})`)())({ speed });
+        const all = JSON.parse(localStorage.getItem("tt:profiles"));
+        for (const x of all) x.preferences = { ...(x.preferences || {}), speedUnit: unit };
+        localStorage.setItem("tt:profiles", JSON.stringify(all));
+      }, [heavySeedSource, speed, unit]);
+      await page.reload({ waitUntil: "load" });
+      for (const range of ["30", "all"]) {
+        await page.click(`#stats-range [data-range="${range}"]`);
+        const read = () => page.evaluate(() => [...document.querySelectorAll(".stats-tiles .ap-tile")].map((tile) => {
+          const inner = tile.getBoundingClientRect();
+          return { text: tile.querySelector(".ap-tile__value").textContent.trim(), units: [...tile.querySelectorAll(".ap-tile__unit")].filter((u) => u.offsetWidth).map((u) => {
+            /* The number is the last digit before the unit. */
+            const walker = document.createTreeWalker(tile.querySelector(".ap-tile__value"), NodeFilter.SHOW_TEXT);
+            let num = null;
+            for (let t; (t = walker.nextNode()) && !u.contains(t);) { const m = [...t.data.matchAll(/\d/g)].pop(); if (m) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + 1); num = r.getBoundingClientRect(); } }
+            const b = u.getBoundingClientRect();
+            return { beside: !!num && b.top < num.bottom && b.bottom > num.top && b.left >= num.right - 1, inside: b.right <= inner.right + 0.5 };
+          }) };
+        }));
+        const tiles = await readUntil(read, (r) => r.length === 4 && r.every((t) => t.units.length));
+        checked++;
+        const label = `Stats' figures at ${w} (${unit}, ${range === "all" ? "all time" : "30 days"})`;
+        if (!(tiles.length === 4 && tiles.every((t) => t.units.length))) fail(label, `four figures with units were not drawn: ${JSON.stringify(tiles.map((t) => t.text))}`);
+        for (const t of tiles) for (const u of t.units) {
+          if (!u.beside) fail(label, `a unit of "${t.text}" is not beside its number`);
+          else if (!u.inside) fail(label, `"${t.text}" runs past its tile`);
+        }
+      }
+    }
+  } catch (e) { fail(`section I at ${w}`, `could not be measured: ${e.message.split("\n")[0]}`); }
   await ctx.close();
 }
 await browser.close();

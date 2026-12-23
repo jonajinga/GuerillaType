@@ -9085,6 +9085,21 @@
    "id": "Q138036243",
    "label": "phonolitic-foidite",
    "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q1495987",
+   "label": "Gauinger Travertin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1805096",
+   "label": "Langensalzaer Travertin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2152103",
+   "label": "Riedöschinger Travertin",
+   "why": "not of the theme"
   }
  ],
  "landforms": [
@@ -10527,6 +10542,11 @@
    "id": "Q16680889",
    "label": "Role of Nantes in the slave trade",
    "why": "not a landform, and hurtful"
+  },
+  {
+   "id": "Q7650105",
+   "label": "kyōzuka",
+   "why": "not of the theme"
   }
  ],
  "weather": [
@@ -11081,6 +11101,23 @@
    "id": "Q129265953",
    "label": "momiology",
    "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q903491",
+   "label": "Studies of literary versions",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5186700",
+   "label": "critical code studies",
+   "why": "not of the theme"
+  }
+ ],
+ "geologic-time": [
+  {
+   "id": "Q56315900",
+   "label": "Pridolien",
+   "why": "not of the theme"
   }
  ]
 }

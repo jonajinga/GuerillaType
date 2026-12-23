@@ -171,13 +171,13 @@ const lineHtml = para(boardHtml, "assembly-line");
 chk(/<h1[^>]*>Feedback<\/h1>/.test(boardHtml) && /<title>Feedback/.test(boardHtml) && plain(lineHtml) === site.assemblyLine
   && /href="?\/contact\/\?about=idea"?/.test(lineHtml) && /href="?\/contact\/\?about=problem"?/.test(lineHtml),
   `C. the page is Feedback, in its title and heading, with one line under it: ${site.assemblyLine} (its suggest and report open the contact form; ${ON ? "voting needs an account, which this build has" : "without accounts there is no voting, so it says see"})`, plain(lineHtml));
-/* One line under each title (the tooltip rule of 9 December 2026): The
-   Wire's links the Battle Plans, and the Battle Plans end with a row to
-   the Assembly, Every idea and problem. */
+/* One line under each title (the tooltip rule of 9 December 2026): What's
+   new has none, since its list's bar has a Roadmap button, and the
+   roadmap ends with a row to Feedback, Every idea and problem. */
 {
   const wire = read("changelog/index.html") || "", plans = read("roadmap/index.html") || "";
   const ledes = (h) => (/<header\b[^>]*page-title[\s\S]*?<\/header>/.exec(h) || [""])[0].match(/page-title__lede/g) || [];
-  chk(ledes(wire).length === 1 && /What comes next is in the <a[^>]*href="?\/roadmap\/"?[^>]*>roadmap<\/a>/.test(wire), "C. What's new has one line at its top, and it links the roadmap", "");
+  chk(ledes(wire).length === 0 && /<a\b[^>]*href="?\/roadmap\/"?[^>]*>(?:\s|<svg[\s\S]*?<\/svg>|<\/?span[^>]*>)*Roadmap\b/.test((/<main\b[\s\S]*<\/main>/.exec(wire) || [""])[0]), "C. What's new has no line at its top, and its list's bar has a Roadmap button", "");
   chk(ledes(plans).length === 1 && /<a\b[^>]*href="?\/board\/"?[^>]*>\s*<span[^>]*>Every idea and problem</.test(plans), "C. the roadmap has one line at their top, and a row to Feedback: Every idea and problem", "");
 }
 const contact = read("contact/index.html") || "";

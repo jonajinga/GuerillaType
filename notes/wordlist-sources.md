@@ -281,3 +281,36 @@ The same import checked English 1k to 50k and advanced against the dictionary's 
 **English, every word** (`en-every`, asked for by the owner on 17 November 2026) is the one large list: 68,018 words, mostly rare, in alphabetical order, not ranked. It is the union of the Webster headwords of at most 14 letters that pass the modern check above (30,184), every word of English 1k to 50k and advanced of at most 14 letters (28,732 of which are not such a headword), and the plurals and -s, -ed, -ing, -er and -est forms of all of them that pass the same check themselves (9,102), through the word filter. The owner asked for "about 100,000"; the rules give what they give, since only about 78,000 words of a to z are printed in lower case in three or more of the library's Standard Ebooks editions at all. Against the bar of section 2: every source is one already graded proven here, the rules are written and rerun to the same file, and every word is real (a headword, a word of a graded list, or a form books print). Its licence is CC BY-SA 4.0, because 24,713 of its words come only from English 20k and 50k (wordfreq); the file carries the licence and the three credits, as section 8's rule for ShareAlike lists asks. It is the one list built from a ShareAlike list, by the owner's ask; no other list or code is.
 
 **Decided December 21, 2026 (plans/open-source.md, OS3).** `en-advanced` is recorded as the project's own selection, dedicated with the rest of it, in `THIRD-PARTY-NOTICES.md`: against a copy of ENABLE (`enable1.txt`, 172,823 words, SHA-256 `3f16130220645692ed49c7134e24a18504c2ca55b3c012f7290e3e77c63b1a89`), every one of its words is there. `scrabble` was rebuilt to public-domain sources alone, as the table above recommends: of its 1,762 distinct words, 1,720 are in ENABLE and 4 (mam, puh, ren, soc) are Webster's 1913 headwords, 1,724 in all; the 38 in neither (qi, za, email and the like) and 31 repeats went.
+
+## 10. Medical word roots and abbreviations (2026-12-23)
+
+`medical-roots` (615 entries) and `medical-abbreviations` (355) were written for the site from general knowledge, since no database holds either under CC0. They carry the site's own CC0. A second reader read both whole: three roots and five abbreviations were mended or left out, and 79 were added.
+
+A beginning ends with its hyphen and an ending starts with one. Left out of the abbreviations: those that American guidance on safe prescribing asks people not to write, as the readers knew them (QHS, SC, SQ, OD, OS, OU, tPA, and MS among them), and any that would be out of place in a classroom. Neither list is a guide to what may be written on a chart, and no page says that it is.
+
+## 11. Forty more code lists (2026-12-23)
+
+`code-haskell` to `code-unix`: 40 lists, 6,717 entries, written fresh from what each language's own specification and manual hold, and copied from no list. They are the project's own work and carry its CC0. A second reader then read every list whole. Perl, Nix, Git, regular expressions, and a part of the Unix and x86 lists were tried on a machine; the rest were judged by reading alone.
+
+- Left out of Git, Unix, Vim, and Dockerfile: commands that destroy files or work if a learner runs them, such as a forced delete, a hard reset, and a forced clean.
+- Some entries belong to one flavor or one version: the regular expressions mix flavors, the Prolog list has names beyond the standard, the x86 list mixes directives of two assemblers, and the Pascal list has Object Pascal's names.
+- Markdown has 92 entries and Dockerfile 107, since the notations are small. Neither was filled out.
+- None of the forty has a leaderboard. A board is a decision of the account service, so `scripts/build-ranked-quotes.mjs` now names the twenty lists that have one. The same twenty have the challenge ladders and the drills; ladders for sixty would make Challenges a third longer than its ceiling allows.
+
+## 12. Lists from the library's own books (2026-12-23)
+
+32 lists, made by `scripts/wordlists/build-book-lists.mjs` from `src/data/books/` alone, with no dictionary and no other list, so they carry the site's CC0. The counts are our own, of the editions the library holds, and each list's page says so and claims no more.
+
+- **24 writers** (`writer-austen` to `writer-wodehouse`): words a writer used at least five times as often as the rest of the library, at least eight times, in three books or more. All 24 wrote in English; books in translation count only toward the rest of the library, since their words are the translator's.
+- **7 ages** (`age-1500-1660` to `age-1915-1935`): words used at least three times as often in the English books of those years, by five writers or more. A book stands in the age it was first published, by the library's own year. The first age rests on few books, and the diary of one writer weighs in it.
+- **Names from the novels** (`names-from-novels`): picked by eye from the capitalized words (`scripts/wordlists/book-names.json`), and ordered by use.
+
+A word counts only if five writers of the library or more print it in small letters. The rule passed a good deal that does not belong, so every list was read whole, and what was struck is in `scripts/wordlists/hold/books.json`: spellings that show how someone spoke, pieces of words, foreign words, words that are insults now, and words unfit for a classroom.
+
+## 13. Spelling, usage, and computing (2026-12-23)
+
+Written for the site from general knowledge, copied from no list, and dedicated with the rest of it (CC0). A second reader read every entry; palindromes, reversed pairs, and doubled letters were also checked by script, and no dictionary could be reached, so the rest rests on the two readings.
+
+- **Homophones** are those of most American speech: "which" and "witch" count as alike, "sauce" and "source" do not.
+- **Hyphenated words** leave out those that American dictionaries now write solid or open, as the reader knew them.
+- **Left out of the plan:** spelling lists by grade, since no open source says which words belong to a grade; and a list of British spellings, since the setting British spelling already does that work.

@@ -32,7 +32,9 @@
   "simplizialer Approximationsatz": "simplizialer Approximationssatz"
  },
  "spacecraft": {
-  "Relativistische Rakete": "relativistische Rakete"
+  "Relativistische Rakete": "relativistische Rakete",
+  "Gravity Probe": "Gravity Probe B",
+  "kanadischer Mondorbiter": ""
  },
  "dyes-pigments": {
   "ockerfarben": "Ocker",
@@ -41,7 +43,8 @@
   "kasseler Gelb": "Kasseler Gelb"
  },
  "geologic-time": {
-  "Kapitalozän": ""
+  "Kapitalozän": "",
+  "Pridolien": ""
  },
  "physics-quantities": {
   "Planck-Konstante": "",
@@ -64,7 +67,8 @@
   "leonische Waren": ""
  },
  "rocks": {
-  "braunschweiger Rogenstein": "Braunschweiger Rogenstein"
+  "braunschweiger Rogenstein": "Braunschweiger Rogenstein",
+  "Asbaktegel": ""
  },
  "diseases": {
   "Herz-Kreislauferkrankung": "Herz-Kreislauf-Erkrankung",
@@ -704,13 +708,15 @@
   "Shizhuzhai shuhuapu": "",
   "Schriften zur Landwirtschaft": "",
   "sadomasochistische Literatur": "",
-  "Kinädenpoesie": ""
+  "Kinädenpoesie": "",
+  "Healing Fiction": ""
  },
  "figures-of-speech": {
   "Diaerese": "Diärese",
   "Historizismus": "Historismus",
   "Hansdampf in allen Gassen": "",
-  "Vollbahn": ""
+  "Vollbahn": "",
+  "Schnodderdeutsch": ""
  },
  "clothing": {
   "Oberrock": "Mantel",
@@ -919,7 +925,9 @@
   "Sac Kavurma": "Saç Kavurma",
   "Quatsch mit Soßen": "Quark mit Leinöl",
   "Buschmann-Fondue": "",
-  "Tako-yaki": "Takoyaki"
+  "Tako-yaki": "Takoyaki",
+  "arancino": "Arancino",
+  "stigghiola": "Stigghiola"
  },
  "kitchen-words": {
   "einlegen": "Einlegen",
@@ -1174,5 +1182,268 @@
   "Nordterritorien der Goldküste": "",
   "welāyat-e Faqīh": "Welāyat-e Faqīh",
   "Pfarrgemeinderat": "Presbyterialverfassung"
+ },
+ "board-games": {
+  "elfer Raus": "",
+  "Liar Dice": "",
+  "EinStein würfelt nicht": "",
+  "Shogun": "",
+  "Chinesenspiel": "",
+  "Der schwarze Pirat": "",
+  "Kuhhandel": "",
+  "Packeis am Pol": "",
+  "Zatre": "",
+  "die Tore der Welt": "",
+  "Kaleidos": "",
+  "Marienbad": "",
+  "Ministeck": "",
+  "Kahuna": "",
+  "Rosenkönig": "",
+  "Mitternachtsparty": "",
+  "Tanbo": "",
+  "Augustus": "",
+  "Quantenschach": "",
+  "Cuba": "",
+  "Identik": "",
+  "Activity": "",
+  "Bausack": "",
+  "Billabong": "",
+  "Deutschlandreise": "",
+  "Jenseits von Theben": "",
+  "Ido": "",
+  "Speed": "",
+  "Sowing": "",
+  "Novem": "",
+  "killer Karnickel": "",
+  "Klondike": "",
+  "MAD-Kartenspiel": "",
+  "Maestro Leonardo": "",
+  "Lifestyle": "",
+  "Origo": "",
+  "Samurai Swords": "",
+  "Troyes": "",
+  "Schach dem Schlaukopf": "",
+  "Yavalath": "",
+  "Raumschach": "",
+  "Sphinx": "",
+  "Egizia": "",
+  "Maskenball der Käfer": "",
+  "Kingsburg": "",
+  "Pentalath": "",
+  "Wortfix": "",
+  "Meschugge": "",
+  "Spinderella": "",
+  "Wissens-Spektrum": "",
+  "Der verzauberte Turm": "",
+  "Tokaido": "",
+  "Barragoon": "",
+  "Kanagawa": "",
+  "Räuber der Nordsee": "",
+  "Mein Traumhaus": "",
+  "Shiftago": "",
+  "Piraten kapern": "",
+  "Anubixx": "",
+  "Bauernhof-Bande": "",
+  "Luxor": "",
+  "Schaska": "",
+  "Spitz pass auf": "",
+  "die magischen Schlüssel": "",
+  "Taco Katze Pizza Junior": "",
+  "Buh Party": "",
+  "Umul gonu": "Umul Gonu",
+  "Govariante": "Go-Variante",
+  "Acey Deucey": "Acey-Deucey",
+  "Chuck a Luck": "Chuck-a-Luck",
+  "Ninuki Renju": "Ninuki-Renju",
+  "Patchesi": "Pachisi",
+  "königliches Spiel von Ur": "Königliches Spiel von Ur",
+  "patolli": "Patolli",
+  "polnische Dame": "Polnische Dame",
+  "türkische Dame": "Türkische Dame",
+  "russische Dame": "Russische Dame",
+  "fidchell": "Fidchell",
+  "tiroler Roulette": "Tiroler Roulette",
+  "kanadische Dame": "Kanadische Dame",
+  "italienische Dame": "Italienische Dame",
+  "thailändische Dame": "Thailändische Dame"
+ },
+ "card-games": {
+  "elfer Raus": "",
+  "Skip-Bo": "",
+  "Bierlachs": "",
+  "Faraway": "",
+  "Trio": "",
+  "Odin": "",
+  "Grass": "",
+  "Lascaux": "",
+  "Jabberwocky": "",
+  "Sticheln": "",
+  "Kartenwert": "",
+  "Punktesalat": "",
+  "Taco Katze Pizza Junior": "",
+  "Pixies": "",
+  "Scherwenzel": "",
+  "Solitär": "Patience",
+  "Deck-Building": "Deckbauspiel",
+  "Sechsundfünfzig": "Achtundzwanzig",
+  "Deutschtarok": "Deutschtarock",
+  "schwarzer Peter": "Schwarzer Peter",
+  "französisches Tarock": "Französisches Tarock",
+  "five Card Stud": "Five Card Stud",
+  "schlesische Lotterie": "Schlesische Lotterie",
+  "böhmischer Schneider": "Böhmischer Schneider",
+  "bayerisches Tarock": "Bayerisches Tarock",
+  "polnische Bank": "Polnische Bank",
+  "brixentaler Bauerntarock": "Brixentaler Bauerntarock",
+  "nürnberger Dreck": "Nürnberger Dreck",
+  "wendischer Schafkopf": "Wendischer Schafkopf",
+  "ungarisches Tarock": "Ungarisches Tarock",
+  "die gute Dreizehn": "Die gute Dreizehn",
+  "wiener Großtarock": "Wiener Großtarock"
+ },
+ "chess-openings": {
+  "Zweispringerspiel im Nachzuge": "Zweispringerspiel im Nachzug",
+  "Sizilianisch im Anzuge": "Sizilianisch im Anzug",
+  "Diemer-Rosenberg Angriff": "Diemer-Rosenberg-Angriff"
+ },
+ "chess-terms": {
+  "Opfer beim Schach": "Opfer",
+  "Shōgi": "Shogi",
+  "Yonin-Shōgi": "Yonin-Shogi",
+  "grande Acedrex": "Grande Acedrex",
+  "Capablanca-Random-Chess": "Capablanca-Random-Schach",
+  "Dragonfly Chess": "Dragonfly-Schach",
+  "nationaler Meister": "Nationaler Meister",
+  "Blind-Simultan-Schach": "Blindsimultanschach",
+  "Katarenga": "",
+  "Forchess": "",
+  "Wehrschach": ""
+ },
+ "martial-arts": {
+  "Sumō": "Sumo",
+  "Aikidō": "Aikido",
+  "Jiu Jitsu": "Jiu-Jitsu",
+  "Kendō": "Kendo",
+  "Iaidō": "Iaido",
+  "Kempō Karate": "Kempo",
+  "San Shou": "Sanshou",
+  "Budō": "Budo",
+  "Glíma": "Glima",
+  "Jōdō": "Jodo",
+  "Sōjutsu": "Sojutsu",
+  "Tai Jutsu": "Taijutsu",
+  "Kobayashi-ryū": "Kobayashi-ryu",
+  "Jūkendō": "Jukendo",
+  "Canne": "Canne de Combat",
+  "Naginatadō": "Naginatado",
+  "Uechi-ryū": "Uechi-ryu",
+  "Hojōjutsu": "Hojojutsu",
+  "Viêt Võ Dao": "vietnamesische Kampfkünste",
+  "Shōrei-Ryū": "Shorei-ryu",
+  "Shōdōkan": "Shodokan",
+  "Koppōjutsu": "Koppojutsu",
+  "varzesch-e Pahlavani": "Varzesch-e Pahlavani",
+  "Kyŏksul": "Kyoksul",
+  "NíGolo": "N'Golo",
+  "Shinkendō": "Shinkendo",
+  "Tankendō": "Tankendo",
+  "Binh Dinh": "Vo Thuat Binh Dinh",
+  "Takeda-ryū": "Takeda-ryu",
+  "Yōshūkai": "Yoshukai",
+  "Aiki-Ōsaka": "Aiki-Osaka",
+  "Kōrindō-Aikidō": "Korindo-Aikido",
+  "Shorinji ryu": "Shorinji-ryu",
+  "Shorinjiryu Kenkokan Karatedo": "Shorinjiryu Kenkokan Karate",
+  "TeukGong MooSool": "Teukgong Musul",
+  "Nikyō": "Nikyo"
+ },
+ "sports-equipment": {
+  "Badebekleidung": "Badeanzug",
+  "rote Karte": "Rote Karte",
+  "gelbe Karte": "Gelbe Karte",
+  "blaue Karte": "Blaue Karte",
+  "grüne Karte": "Grüne Karte",
+  "starrer Gang": "Fixie",
+  "Sportanzug": "Trainingsanzug",
+  "Bewegungstrainer": "Fitnessgerät",
+  "shoulder Pad": "Schulterpolster",
+  "Trainingsrolle": "Rollentrainer",
+  "Diskos": "Diskus",
+  "Luftkissen-Schlitten": "Luftkissenschlitten",
+  "Para Ski nordisch": "Sitzski",
+  "Splint-Boots": "Gamaschen",
+  "Michauline": "Michaudine",
+  "Akia": "Akja",
+  "Zirkuszelt": "",
+  "Berberzelt": "",
+  "Zipflbob": "",
+  "Gaesum": "",
+  "Dywa": "",
+  "Spiegelzelt": "",
+  "Trampofoil": "",
+  "heilige Lanze": "",
+  "Tarf": "",
+  "J-Rad": ""
+ },
+ "exercises": {
+  "Kniebeugen": "Kniebeuge",
+  "Seitheben": "Fliegende",
+  "herabschauender Hund": "Herabschauender Hund",
+  "Cool Down": "Cool-down",
+  "Eigengewichtübung": "Eigengewichtsübung",
+  "Bidalasana und Bitilasana": "Bidalasana",
+  "Faszienrolle": "Faszientraining",
+  "Split-Training": "Splittraining",
+  "Xingqi": "",
+  "Schwimmabzeichen": ""
+ },
+ "greek-heroes": {
+  "Krotopas": "Krotopos",
+  "Phalantos": "Phalanthos"
+ },
+ "norse-names": {
+  "Þórbjörg lítilvölva": "Þorbjörg lítilvölva"
+ },
+ "celtic-names": {
+  "Sir Griflet": "Griflet"
+ },
+ "legendary-creatures": {
+  "nemeischer Löwe": "Nemeischer Löwe",
+  "stymphalische Vögel": "Stymphalische Vögel",
+  "kerynitische Hirschkuh": "Kerynitische Hirschkuh",
+  "erymanthischer Eber": "Erymanthischer Eber",
+  "kithaironischer Löwe": "Kithaironischer Löwe",
+  "wilder Mann": "Wilder Mann",
+  "skythisches Lamm": "Skythisches Lamm",
+  "Síd": "Aos Sí",
+  "Riesenkraken": "Krake"
+ },
+ "holy-days": {
+  "Haddsch": "",
+  "Islamisches Opferfest": "Opferfest",
+  "Himmelfahrt Mohammeds": "Isra und Miradsch",
+  "Maulid an-Nabī": "Maulid an-Nabi",
+  "Sabbat": "Schabbat",
+  "Eid al-Ghadeer": "Eid al-Ghadir",
+  "Heilige Woche": "Karwoche",
+  "Andreasnacht": "Andreastag",
+  "Marias Tempelgang": "Mariä Tempelgang",
+  "Barbarazweig": "Barbaratag",
+  "Ridvan": "Ridván",
+  "Ostersamstag": ""
+ },
+ "cities": {
+  "Bacolod City": "Bacolod",
+  "Calamba City": "Calamba"
+ },
+ "mammals": {
+  "Zebras": "Zebra",
+  "Giraffen": "Giraffe"
+ },
+ "fruits": {
+  "aagtappel": "Aagtappel"
+ },
+ "weather": {
+  "Épisode méditerranéen": ""
  }
 }

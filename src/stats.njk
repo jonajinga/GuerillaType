@@ -172,7 +172,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
         the same back by 30 and 365 days (stats/kept-range.js). -#}
     {{ apple.seg("Time range of the summary", [["7", "7 days"], ["30", "30 days"], ["365", "12 months"], ["all", "All time"]], "30", "range", { id: "stats-range", cls: "stats-sum__range" }) }}
     {% call apple.tiles({ cls: "stats-tiles" }) %}
-      {{ apple.tile("Average speed", '<span data-sum="speed">0</span> <span class="ap-tile__unit" data-speed-unit>wpm</span>', "", '<span data-sum="speedChange">&nbsp;</span>') }}
+      {{ apple.tile("Average speed", '<span class="ap-tile__pair"><span data-sum="speed">0</span> <span class="ap-tile__unit" data-speed-unit>wpm</span></span>', "", '<span data-sum="speedChange">&nbsp;</span>') }}
       {{ apple.tile("Accuracy", '<span data-sum="acc">None yet</span>', "", '<span data-sum="accChange">&nbsp;</span>') }}
       {{ apple.tile("Time typed", '<span data-sum="time">None yet</span>', "", '<span data-sum="runs">&nbsp;</span>') }}
       {{ apple.tile("Streak", '<span data-tile="streak">0 days</span>', "", '<span data-sum="longest">&nbsp;</span>') }}

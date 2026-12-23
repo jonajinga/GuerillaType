@@ -11,12 +11,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import wordlists from "./wordlists.js";
+import { CODE_LISTS } from "../assets/js/engine/ranked-words/code-langs.js";
 import { challengeCatalog } from "../assets/js/engine/catalog.js";
+
+/* The code lists with a ladder: the ones with a board. The forty of
+   December 23, 2026 have none, or the page would hold 120 rungs more. */
+const hasLadder = (id) => CODE_LISTS.includes(id.slice(5));
 
 const WORDS = path.resolve("src/data/words");
 const SYMBOLS = (() => {
   const out = new Set();
-  for (const f of fs.readdirSync(WORDS).filter((n) => /^code-.+\.json$/.test(n)).sort()) {
+  for (const f of fs.readdirSync(WORDS).filter((n) => /^code-.+\.json$/.test(n) && hasLadder(n.slice(0, -5))).sort()) {
     for (const t of JSON.parse(fs.readFileSync(path.join(WORDS, f), "utf8"))) if (typeof t === "string" && /^[^\p{L}\p{N}\s]+$/u.test(t)) out.add(t);
   }
   return [...out];
@@ -28,6 +33,6 @@ export default challengeCatalog({
      of names, not a language's words, and its challenges wait for the
      families of phase 2. */
   language: shown.filter((l) => (l.group === "English" || l.group === "Other languages") && !l.theme).map((l) => ({ id: l.id, name: l.name })),
-  code: shown.filter((l) => l.group === "Code").map((l) => ({ id: l.id, name: l.name })),
+  code: shown.filter((l) => l.group === "Code" && hasLadder(l.id)).map((l) => ({ id: l.id, name: l.name })),
   symbols: SYMBOLS,
 });

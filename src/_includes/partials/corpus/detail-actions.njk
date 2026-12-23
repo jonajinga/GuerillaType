@@ -202,7 +202,7 @@
     movers: () => [...pageEl.children].filter((el) => !el.matches(".corpus-page__actions, .corpus-page__nav, script")),
     zone: document.getElementById("main"),
   });
-  swiper.hint();
+  swiper.hint(document.querySelector(".corpus-page__nav"));
 
   /* Save to my texts. The meta shape is exactly the one
      corpus-boot.js typeItem() builds, so a saved item renders the

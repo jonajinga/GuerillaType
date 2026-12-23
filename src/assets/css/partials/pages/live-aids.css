@@ -428,7 +428,7 @@
 .hands[hidden]{display:none}
 /* The hands go with the text when the results card shows (the owner's
    report of 13 November 2026), and come back with the next run. */
-.practice-page:has(#tt-results:not([hidden])) .hands{display:none}
+html[data-results-up] .practice-page .hands{display:none}
 .hands__svg{display:block;width:100%;height:auto;aspect-ratio:460 / 190;margin:0 auto;overflow:visible}
 .hand__shape,.hand__palm{fill:var(--bg-2);stroke:var(--fg-2);stroke-width:1.5;stroke-linejoin:round}
 .hand__palm{stroke-opacity:.8}

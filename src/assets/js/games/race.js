@@ -16,7 +16,7 @@
    laid as lines of whole words, three in view: the one just typed, the
    one being typed in the middle, and the next (race-look.js, linesOf).
 
-   The record (release tba, plans/games.md, G15) is a ghost that is a
+   The record (plans/games.md, G15) is a ghost that is a
    real run: a ranked text and the fastest run posted on it, played back
    from its keys (race-record.js), so it pauses, slips and goes back where
    the person did. It is in the build with accounts alone.

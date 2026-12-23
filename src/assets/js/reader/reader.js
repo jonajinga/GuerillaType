@@ -207,12 +207,15 @@ export function mountReader(host, opts) {
   let loadingCh = -1;
   let hlApi = null;     // highlights/reader-hl.js, once it has loaded
 
+  /* One paragraph alone is on the page, for what stands outside the reader. */
+  const markOne = () => document.documentElement.toggleAttribute("data-reader-one", !destroyed && view === "paragraph");
   const root = document.createElement("div");
   root.className = "reader";
   root.dataset.kind = kind || "";
   root.dataset.textSource = o.source || (kind && id != null ? `${kind}:${id}` : "");
   root.dataset.size = String(size);
   root.dataset.view = view;
+    markOne();
 
   /* ── The tools: the way back, and one More (plans/quiet.md, section
      7, answers 7 and 9; the owner's requests of 22 November 2026) ──
@@ -719,6 +722,7 @@ export function mountReader(host, opts) {
   /* ── One paragraph alone ── */
   function paintSingle() {
     root.dataset.view = view;
+    markOne();
     single.hidden = view !== "paragraph";
     body.querySelectorAll(".reader__para").forEach((el, k) => {
       const on = view === "paragraph" && k === cur;
@@ -1112,7 +1116,7 @@ export function mountReader(host, opts) {
     flush,
   };
   /* The note that a swipe turns the page, once on a touch screen. */
-  Promise.all([opened, sibsReady]).then(() => { if (!destroyed) swiper.hint(); }).catch(() => {});
+  Promise.all([opened, sibsReady]).then(() => { if (!destroyed) swiper.hint(article.querySelector(".reader__pager")); }).catch(() => {});
   if (o.highlights !== false) {
     opened.then(() => import("../highlights/reader-hl.js")).then((m) => {
       if (destroyed) return;
@@ -1131,6 +1135,7 @@ export function mountReader(host, opts) {
       if (destroyed) return;
       flush();
       destroyed = true;
+      markOne();
       stopEnd();
       swiper.destroy();
       /* Zen reading belongs to the reader: it goes with it, and stays

@@ -69,6 +69,7 @@
     "changelog": "node scripts/check-changelog.mjs",
     "translate-safe": "node scripts/check-translate-safe.mjs",
     "caret-proportional": "node scripts/check-caret-proportional.mjs",
+    "page-marks": "node scripts/check-page-marks.mjs",
     "import-whitespace": "node scripts/check-import-whitespace.mjs",
     "import-extraction": "node scripts/check-import-extraction.mjs",
     "theme-persistence": "node scripts/check-theme-persistence.mjs",

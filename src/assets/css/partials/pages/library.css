@@ -11,9 +11,9 @@
 
 /* The way back ("Books", partials/nav/breadcrumbs.njk) stands at the
    column's left edge, as plain words, over the cover. */
-body:has(.book-header) .breadcrumbs{justify-content:flex-start;width:100%;max-width:calc(var(--col-book) + 2 * var(--gutter))}
-body:has(.book-header) .breadcrumbs__link{margin-left:-.5rem;padding-inline:.5rem}
-body:has(.book-header) .breadcrumbs__link .icon{display:none}
+html[data-page-has~="book"] .breadcrumbs{justify-content:flex-start;width:100%;max-width:calc(var(--col-book) + 2 * var(--gutter))}
+html[data-page-has~="book"] .breadcrumbs__link{margin-left:-.5rem;padding-inline:.5rem}
+html[data-page-has~="book"] .breadcrumbs__link .icon{display:none}
 
 .book-header{
   display:grid;grid-template-columns:minmax(0,17.5rem) minmax(0,1fr);align-items:start;

@@ -29,6 +29,10 @@ export const PROFILE_ROUTES = [
   ["POST", /^\/play\/room(\/[^/]+\/ask)?$/, "act"],
   ["POST", /^\/inbox\/race$/, "act"],
   ["POST", /^\/trade(\/|$)/, "act"],
+  ["POST", /^\/gifts(\/[^/]+\/(open|guess|thanks|name))?$/, "act"],
+  ["POST", /^\/exchanges(\/[^/]+\/(join|draw|give))?$/, "act"],
+  ["PUT", /^\/wishlist$/, "act"],
+  ["POST", /^\/wishlist\/tell$/, "act"],
 ];
 
 /* "count", "act", or null for the account's own. */

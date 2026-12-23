@@ -52,7 +52,7 @@
 .pins-menu:not(:modal) .pins-menu__head{position:static;padding:var(--space-1) var(--space-4) var(--space-2)}
 .pins-menu:not(:modal) .pins-menu__title{font-size:var(--fs-300)}
 .pins-menu:not(:modal) .pins-menu__body{padding:0 var(--space-2) var(--space-2);font-size:var(--fs-200)}
-html:has(.pins-menu[open]:not(:modal)){overflow:visible}
+html[data-sheet][data-sheet-pins]{overflow:visible}
 }
 
 /* You, then Pinned: a pin's name opens it; Move up, Move down and

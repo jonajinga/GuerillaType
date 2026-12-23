@@ -259,6 +259,7 @@ export async function run(kind, spec) {
     const slug = `${kind}:${typeItem.id}`;
     await page.goto(`${B}/practice/?book=${slug}`, { waitUntil: "load" });
     await page.waitForSelector(".tt-text", { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelector(".tt-text .tt-char:not(.tt-char--before)"), null, { timeout: 30000 });
     await page.waitForTimeout(1200);
     const shown = await page.evaluate(() => document.querySelector(".tt-text").textContent.replace(/\s+/g, " ").trim());
     const half = plain(shown).slice(0, Math.floor(shown.length / 2)).replace(/\S*$/, "");
@@ -268,6 +269,7 @@ export async function run(kind, spec) {
     await page.waitForTimeout(1500);
     await page.goto(`${B}/practice/?book=${slug}`, { waitUntil: "load" });
     await page.waitForSelector(".tt-text", { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelector(".tt-text .tt-char:not(.tt-char--before)"), null, { timeout: 30000 });
     await page.waitForTimeout(1500);
     const resumed = await page.evaluate(() => { const c = document.querySelector(".tt-text").cloneNode(true); c.querySelectorAll(".tt-char--before").forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, " ").trim(); });
     chk(resumed.length < shown.length && shown.endsWith(resumed), "after a reload, typing goes on from the character where it stopped", `${shown.length} then ${resumed.length} characters`);

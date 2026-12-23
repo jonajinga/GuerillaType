@@ -42,6 +42,7 @@ import { mascotSvg, FACES } from "./lib/og/picture.js";
 import { loadCovers, coverOf } from "./lib/covers.js";
 import { genericTitles, titleAlone } from "./lib/book-title.js";
 import { fillContents } from "./lib/contents-list.js";
+import { markPageHas } from "./lib/page-has.js";
 import { guideSection, fillPage as fillGuideSheets, fillOpenings, sheet as guideSheet } from "./scripts/lib/guide-sheets.mjs";
 import { soundLabel } from "./lib/rhyme-list.js";
 import { buildAuthorIndex } from "./lib/authors.js";
@@ -1006,6 +1007,12 @@ export default function (eleventyConfig) {
      are drawn in, and its minified copy is found in the cache. */
   eleventyConfig.addTransform("drawing-ids", function (content) {
     return typeof content === "string" ? drawingIds(content, String((this.page && this.page.outputPath) || "")) : content;
+  });
+
+  /* What the page has, on <html>, for the styles of its frame (lib/page-has.js). */
+  eleventyConfig.addTransform("page-has", function (content) {
+    const out = this.page && this.page.outputPath;
+    return typeof content === "string" && String(out || "").endsWith(".html") ? markPageHas(content) : content;
   });
 
   // Plugins

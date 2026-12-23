@@ -385,7 +385,7 @@ const MUST = [
   ["/privacy/", "a week's time typed, runs and best run for your camps are deleted two weeks after the week began, as soon as you are in no camp, or when you turn off Count me in camp totals.", "on"],
   /* A group race (release 41e): what it keeps, who sees it, how long. */
   ["/privacy/", "A camp race keeps each member's speed, which the server works out by replaying the keystrokes, and only the camp sees it.", "on"],
-  ["/privacy/", "and a race in it is kept until the camp is closed;", "on"],
+  ["/privacy/", "closes it or deletes their account, and a race in it is kept until then;", "on"],
   [GUIDE_ALL, "Each camp has a Camp race row:", "on"],
   ["/you/friends/", "On from the start. Your friends see the kinds you leave on beneath it. Turning it, or one kind, off deletes what it shared.", "on"],
   ["/you/friends/", "Each item is deleted after 14 days.", "on"],

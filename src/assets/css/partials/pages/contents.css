@@ -108,9 +108,9 @@
 /* What stays in view, so a section or a focused control is never under
    it (WCAG 2.4.11): the header and the bar below 1024 px, the header
    alone from 1024 px and on a short screen. */
-html:has(.contents){scroll-padding-top:calc(var(--header-h, 57px) + 4.75rem)}
+html[data-page-has~="contents"]{scroll-padding-top:calc(var(--header-h, 57px) + 4.75rem)}
 @media (min-width:1024px), (max-height:500px){
-  html:has(.contents){scroll-padding-top:calc(var(--header-h, 57px) + var(--space-4))}
+  html[data-page-has~="contents"]{scroll-padding-top:calc(var(--header-h, 57px) + var(--space-4))}
 }
 
 /* A section's heading takes focus from the list: a ring for the keyboard only. */

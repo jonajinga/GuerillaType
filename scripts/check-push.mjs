@@ -212,7 +212,7 @@ console.log("\n## S. The service's source");
   chk(writes.filter((f) => f !== "messages/routes.ts" && f !== "social/groups.ts").length === 0, "nothing else writes a notice past the hook", writes.join(", "));
   const send = read("workers/api/src/push/send.ts");
   const payloads = [...send.matchAll(/sendTo\(env, d, ([^,]+\([^)]*\)[^,]*),/g)].map((m) => m[1]);
-  chk(payloads.length === 2 && payloads.every((x) => /^payloadFor\(/.test(x)), "what is sent is payloadFor's alone", payloads.join(" | "));
+  chk(payloads.length === 3 && payloads.every((x) => /^payloadFor\(/.test(x)), "what is sent is payloadFor's alone", payloads.join(" | "));
   chk(/res\.status === 404 \|\| res\.status === 410/.test(send) && /DELETE FROM push_devices WHERE endpoint = \?/.test(send), "a push service's 404 or 410 drops the device");
   chk(/\^https:/.test((/export function pushReady[^]*?\n\}/.exec(send) || [""])[0]) && !/mailto/i.test(send + read("workers/api/src/env.ts").split("VAPID_PUBLIC_KEY?")[0].slice(-600)), "the subject is an https address of the site, never an email address");
   const routes = read("workers/api/src/push/routes.ts");

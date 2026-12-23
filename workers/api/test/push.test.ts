@@ -303,10 +303,10 @@ describe("a notice on the device", () => {
       "I replied to your message M-4821.",
     ]);
     /* What is read (the title and the words) never holds the speed, "61". A link and a tag end in a notice's random id, which can
-       hold any two digits, so they are checked for the typed words alone; and the sender's generated handle ends in digits of its
+       hold any two digits or three letters, so they are checked for the typed words and a field named wpm alone; and the sender's generated handle ends in digits of its
        own (SwiftCompass616), so it is taken out before the look for "61". */
     expect(JSON.stringify(said.map((x) => [x.title, x.body])).replaceAll(f.u.handle, "")).not.toMatch(/zebra|quokka|marmalade|61|wpm/i);
-    expect(JSON.stringify(said)).not.toMatch(/zebra|quokka|marmalade|wpm/i);
+    expect(JSON.stringify(said)).not.toMatch(/zebra|quokka|marmalade|"wpm"/i);
   });
 
   it("names a sender only as the inbox would: Someone, unless friends", async () => {

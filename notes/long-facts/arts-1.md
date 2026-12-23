@@ -4,6 +4,8 @@ The coordinating session read the sample of 20 on December 23, 2026, under the o
 
 It opened the pages behind 0049, 0013, and 0045, and each says what the fact says, though the 36 years in 0013 were not seen in the part of the page it read. The pages behind 0007, 0009, and 0014 did not open from where it was; those three rest on the writing session's check. The rest were read against what the reader knows.
 
+The writing session opened the four pages again on December 23, 2026, before the build. 0007 and 0009 say what their pages say. Three were changed a little, all outside the sample. 0013 no longer gives the 36 years: that page has them as the years in which the farm was his main home, and another page of the same park says that he spent his summers there, so the fact now says that he lived and painted there for much of the time until he died in 1919. 0014 said that the weather on the peak can change in a moment, and the page says only that its changes are extreme. 0003 no longer gives the year in which Ansel Adams died: the page's only words around that year hold one that the public-clean check refuses, and the fact is as true without it. It is a medium fact now, so the batch has 38 medium and 12 long.
+
 - lf-arts-0027, A flag sewn in a brewery: sound.
 - lf-arts-0048, Fourteen years on one work: sound.
 - lf-arts-0036, I am always busy: sound.

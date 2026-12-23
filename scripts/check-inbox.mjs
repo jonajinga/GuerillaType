@@ -750,7 +750,7 @@ try {
     };
   });
   chk(top.inTitle && top.shown && top.text === "What can reach you" && top.popup === "dialog" && top.small && top.icon, "a small button by the title, What can reach you, with its icon", JSON.stringify(top));
-  chk(top.title === "What can reach you" && top.ids.join() === "inbox-race,inbox-duels,inbox-reactions,inbox-fieldreport,inbox-suggestions,inbox-posts,inbox-boards,inbox-trades" && !top.foot, "its sheet holds the eight switches, and the foot of the page no longer does", JSON.stringify(top));
+  chk(top.title === "What can reach you" && top.ids.join() === "inbox-race,inbox-duels,inbox-reactions,inbox-fieldreport,inbox-suggestions,inbox-posts,inbox-boards,inbox-trades,inbox-gifts,inbox-wishes" && !top.foot, "its sheet holds the ten switches, and the foot of the page no longer does", JSON.stringify(top));
   await pB.focus("#inbox-switches-open");
   await pB.keyboard.press("Enter");
   await pB.waitForSelector("#inbox-switches-sheet[open]");

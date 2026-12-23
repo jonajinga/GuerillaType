@@ -497,7 +497,7 @@ html[data-bar-in-header][data-long-text] .tt-caption[hidden]{display:block;visib
    way back and sound. */
 html[data-bar-in-header][data-long-text] .site-header__slot :is(.test-bar__mode-acts,.test-bar__summary){display:none}
 /* With the results card up, the row goes with the text. */
-.practice-page:has(> #tt-results:not([hidden])) > .tt-mode-row{display:none!important}
+html[data-results-up] .practice-page > .tt-mode-row{display:none!important}
 /* Read (practice-boot.js, the Read section): only for a text from the
    library (html[data-read-text], set in the head). An icon alone, as the
    other buttons in the bar are; the word stays its name for a screen
@@ -730,8 +730,8 @@ html:not([data-touch="true"]) body.is-hide-ui .tt-live-acts{display:none}
 /* ---- The results card takes the text's place ---- */
 /* (The word list's credit stays, under the card: CC BY asks for it
    wherever the words are used.) */
-.practice-page:has(> #tt-results:not([hidden])) > :is(.live-kb, .live-ticker, .tt-font-notice, .tt-crowd-note, .practice-page__bottom){display:none!important}
-.practice-page:has(> #tt-results:not([hidden])) > .tt-stage{margin:0;padding:0}
+html[data-results-up] .practice-page > :is(.live-kb, .live-ticker, .tt-font-notice, .tt-crowd-note, .practice-page__bottom){display:none!important}
+html[data-results-up] .practice-page > .tt-stage{margin:0;padding:0}
 /* The stage's spoken lines stay, so the end of the run is still said.
    Keyed to the stage's own data-results (practice-boot.js mirrors the
    card's hidden there), not to a :has() over the page, which Chrome

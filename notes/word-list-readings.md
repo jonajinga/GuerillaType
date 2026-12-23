@@ -181,3 +181,27 @@ Errors a separate reader was certain of, in about 204 entries of each language:
 | Arabic | 11 | 3 | |
 
 Spanish and Portuguese came out over 5 in 100 after the first reading, so the rest of their names were read and they were measured again. The errors found last were mended after they were counted.
+
+## Sports and games, December 23, 2026
+
+Every list was read whole, the English first, and what did not belong there was held out in every language. Errors a separate reader was certain of, in about 200 entries of each language (110 in Polish), counted before a last mend:
+
+| English | Spanish | French | German | Italian | Portuguese | Dutch | Polish | Russian |
+|---|---|---|---|---|---|---|---|---|
+| 6 | 0 | 2 | 1 | 1 | 0 | 5 | 0 | 0 |
+
+They were mended after they were counted. About 160 entries came in after the sample was drawn, when a fault in the query was mended that had kept out chess, whist, and checkmate; they were read by one reader. Arabic, Indonesian, and Turkish have too few names in every theme.
+
+## Myth and legend, and faith, December 23, 2026
+
+12,839 entries in twelve languages were read whole by four readers, who asked of each entry whether a believer would find it careless. They left out or mended about 740. Two labels were a vandal's work. Errors two other readers were certain of, in about 200 entries of each language:
+
+| English | Spanish | French | German | Italian | Portuguese | Dutch | Polish | Russian | Turkish | Indonesian | Arabic |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 2 | 4 | 2 | 0 |
+
+They were mended after they were counted. The first query had missed Shiva and Krishna, whose name Wikidata keeps under a label for all languages and not under an English one. The query now asks for both; the names it added were read by one reader, and some of them stood in the measured samples.
+
+## Names the older lists had passed over, December 23, 2026
+
+4,208 names were added to lists already here. All were read by the one who added them, and then whole by two other readers, who read 4,236 and flagged 73 (1.7 in 100); those are mended or left out.
