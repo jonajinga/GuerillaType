@@ -1670,7 +1670,7 @@
             if (!it || !it.text) return;
             var target;
             if (cm === "poem") {
-              target = String(it.text).replace(/\r\n?/g, "\n").split("\n").map(function (l) { return l.replace(/[ \t]+$/, ""); }).filter(function (l) { return l.trim(); });
+              target = String(it.text).replace(/\r\n?/g, "\n").split("\n").map(function (l) { return l.replace(/[ \t]+$/, ""); }).filter(function (l) { return l.trim(); }).map(function (l, i) { return i ? l : l.replace(/^\s+/, ""); });
             } else if (cm === "parable") {
               var body = String(it.text || "").trim();
               target = it.moral ? [body, String(it.moral).trim()] : body;

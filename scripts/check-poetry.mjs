@@ -60,6 +60,12 @@ const untypeable = a.filter((p) => !typedOk(p.text));
 chk(untypeable.length === 0, "every poem is typed with plain keys",
   untypeable.length ? untypeable.slice(0, 3).map((p) => p.id).join(", ") : "");
 
+/* The first letter of the text is the first key. A first line that kept
+   its indent had to be typed as spaces, and every letter was wrong. */
+const { poemToLines } = await import("../src/assets/js/engine/piece-target.js");
+const spaced = a.filter((p) => /^\s/.test(poemToLines(p.text)[0] || " "));
+chk(spaced.length === 0, "no poem begins with a space to type", spaced.slice(0, 3).map((p) => p.id).join(", "));
+
 const flat = a.filter((p) => !/\n/.test(String(p.text || "")));
 chk(flat.length === 0, "verse structure is preserved",
   flat.length ? `${flat.length} poem(s) lost their line breaks` : "");
@@ -132,7 +138,7 @@ chk(a.length + a.reduce((n, p) => n + (p.was || []).length, 0) >= 271, "corpus h
   const { pieceOfRun, targetFromPiece } = await import(pathToFileURL(built).href);
   const { loadData } = await import("./lib/og-node.mjs");
   const typed = async (date) => targetFromPiece(await pieceOfRun({ src: { kind: "poem", prefix: "po", id: first, parts: [first] }, date }, loadData));
-  const joined = (t) => t.split("\n").map((l) => l.replace(/[ \t]+$/, "")).filter((l) => l.trim()).join(" ");
+  const joined = (t) => t.split("\n").map((l) => l.replace(/[ \t]+$/, "")).filter((l) => l.trim()).join(" ").trimStart();
   const whole = joined(a.find((p) => p.id === first).text);
   chk(await typed("2026-11-20") === joined(before.poems[first].text) && await typed(before.day) === whole && await typed(null) === whole, "a shared run typed before the change is read against the old words, and one after it against the whole poem", first);
   }
