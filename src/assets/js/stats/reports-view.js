@@ -355,6 +355,17 @@ export function reportPreviews(profile, library, now = new Date()) {
     kinds: t ? `Fastest: ${t.toLowerCase()}` : "",
     library: "",
   };
+  /* What each tile draws on a phone: the commonest error's share, the
+     runs on each day of the week, each kind's speed, and the speed of
+     each day with a run. */
+  const speeds = kindsReport(profile, "30", "text", {}, now).rows.map((r) => r.wpm), byDay = new Map();
+  for (const x of runsIn(profile, "30", now)) { const d = new Date(x.at).setHours(0, 0, 0, 0); (byDay.get(d) || byDay.set(d, []).get(d)).push(Number(x.wpm)); }
+  out.draw = {
+    errors: e.top ? e.kinds.find((k) => k.key === e.top).share : null,
+    habits: h.runs ? h.days.map((d) => d.runs) : null,
+    kinds: speeds.length > 1 ? speeds : null,
+    progress: byDay.size > 2 ? [...byDay].sort((a, b) => a[0] - b[0]).map(([, v]) => mean(v)) : null,
+  };
   if (library) {
     out.library = library.books ? `${count(library.books, "book", "books")} typed`
       : library.stories ? `${count(library.stories, "story", "stories")} typed`

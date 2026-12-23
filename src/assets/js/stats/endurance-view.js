@@ -6,7 +6,7 @@
    Every figure is worked out from the runs kept
    (engine/endurance-analysis.js). */
 
-import { columnsHtml } from "../util/figures.js";
+import { columnsHtml, unitHtml } from "../util/figures.js";
 import { htmlEscape as esc } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { speedByLength, longRuns, minutesName, curvePreview } from "../engine/endurance-analysis.js";
@@ -63,5 +63,8 @@ export function mountEndurance({ root = document, profile, sp, spv, signal, onPr
     paint();
   }, { signal }));
   paint();
-  if (onPreview) onPreview("endurance-report", curvePreview(speedByLength(sessions), sp));
+  if (onPreview) {
+    const all = speedByLength(sessions), last = all.filter((p) => p.wpm != null).pop();
+    onPreview("endurance-report", curvePreview(all, sp), last ? `<b>${unitHtml(sp(last.wpm))}</b>` : "");
+  }
 }

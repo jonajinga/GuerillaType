@@ -11,7 +11,7 @@
 
 import { reducedMotion } from "../util/motion.js";
 import { keepsPlain, listsParts } from "../keyboards/build.js";
-import { barHtml, capHtml, unitHtml, pairHtml } from "../util/figures.js";
+import { barHtml, barTile, capHtml, unitHtml, pairHtml } from "../util/figures.js";
 import { nowSummary, monthMoves, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
 import { quietSubs, tipOn, headingOf } from "../stats/quiet-subs.js";
 import { setCount, countWords } from "../util/short-count.js";
@@ -481,8 +481,18 @@ const previewHtml = (text) => {
   if (m) return `<b class="stats-line__fig">${htmlEscape(m[1])}</b>${htmlEscape(m[2])}`;
   return htmlEscape(t);
 };
-const preview = (id, text) => {
-  root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.innerHTML = `<span class="stats-line">${previewHtml(text)}</span>`; });
+/* On a phone each report is a tile, and `draw` is what it shows in place
+   of the line, which stays for a screen reader and for the sidebar. A
+   null text leaves the line as it is. */
+const preview = (id, text, draw = "") => {
+  root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => {
+    if (text != null) el.innerHTML = `<span class="stats-line">${previewHtml(text)}</span>`;
+    let at = el.nextElementSibling;
+    if (!(at && at.matches(".stats-draw"))) { if (!draw) return; at = document.createElement("span"); at.className = "stats-draw"; at.setAttribute("aria-hidden", "true"); el.after(at); }
+    at.innerHTML = draw;
+    at.hidden = !draw;
+  });
+  if (text == null) return;
   root.querySelectorAll(`[data-report-row="${id}"]`).forEach((el) => { el.hidden = !text; });
 };
 const lt = profile.lifetime || {};
@@ -1298,7 +1308,7 @@ part("#achievements-grid", () => {
   }, catalog, profile, UNIT);
   /* Its row's figure in the list of reports: written here, since this
      part may be drawn after the summary (release 395). */
-  preview("achievements", achCount ? `${achCount.earned} of ${achCount.total}` : "");
+  preview("achievements", achCount ? `${achCount.earned} of ${achCount.total}` : "", achCount ? barTile(achCount.earned / achCount.total, achCount.earned) : "");
   /* Ribbons and what is worn (honors/ribbons-view.js), drawn after the
      families, whose rows hold a slot for each ribbon. */
   if (document.getElementById("achievements-ribbons")) {
@@ -1826,11 +1836,11 @@ part("#summary-svg", () => {
   const pv = preview;
   const m = rangeSummary(profile, "30");
   pv("progress", m.speedChange == null ? (m.speed == null ? "" : sp(m.speed)) : Math.abs(m.speedChange) < 0.5 ? "No change" : `${m.speedChange > 0 ? "Up" : "Down"} ${sp(Math.abs(m.speedChange))}`);
-  pv("keys-and-fingers", slow.length ? `Slowest: ${slow.map((r) => keyName(r.ch)).join(", ")}` : "");
+  pv("keys-and-fingers", slow.length ? `Slowest: ${slow.map((r) => keyName(r.ch)).join(", ")}` : "", slow.map((r) => capHtml(r.ch)).join(""));
   const missed = Object.keys(profile.missedWords || {}).length;
-  pv("letters-and-words", !missed ? "" : missed >= MISSED_WORDS_CAP ? `Your ${MISSED_WORDS_CAP.toLocaleString("en-US")} most-missed words` : `${missed.toLocaleString("en-US")} missed ${missed === 1 ? "word" : "words"}`);
+  pv("letters-and-words", !missed ? "" : missed >= MISSED_WORDS_CAP ? `Your ${MISSED_WORDS_CAP.toLocaleString("en-US")} most-missed words` : `${missed.toLocaleString("en-US")} missed ${missed === 1 ? "word" : "words"}`, missed ? `<b>${missed.toLocaleString("en-US")}</b><small>missed</small>` : "");
   const best = bestTestSpeed(profile);
-  pv("runs-and-bests", best > 0 ? `Best: ${sp(best)}` : "");
+  pv("runs-and-bests", best > 0 ? `Best: ${sp(best)}` : "", best > 0 ? `<b>${unitHtml(sp(best))}</b>` : "");
   const rounds = gameRounds(profile);
   pv("games", rounds ? `${rounds.toLocaleString("en-US")} ${rounds === 1 ? "round" : "rounds"}` : "");
   if (achCount) pv("achievements", `${achCount.earned} of ${achCount.total}`);

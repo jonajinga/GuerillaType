@@ -130,25 +130,33 @@ html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-40
 @media (min-width:1200px){
   .stats-sum__range{position:absolute;top:0;right:calc(var(--tap-target) + var(--space-3))}
 }
-/* On a phone the reports stand under the summary as plain words, two
-   to a row: the name in bold and its one figure in small type under it
-   (rule 4: no boxes, hairlines or chevrons). Print stats and Share my
-   progress follow in small type. From 1024 px they are the sidebar. */
+/* On a phone each report is a tile, two to a row: its name, and under it
+   a drawing or its one figure (the owner, December 23, 2026: plans/
+   plain-to-seen.md, PS6). Its line is then for a screen reader. Print
+   stats and Share my progress follow in small type. From 1024 px the
+   reports are the sidebar, with their lines and no drawings. */
+.stats-draw{display:none}
 @media (max-width:1023.98px){
   .stats-nav .glist{gap:var(--space-4)}
   .stats-nav .glist__group{gap:var(--space-1)}
   .stats-nav .glist .glist__group .glist__title{padding-inline:0}
-  .stats-nav .glist__rows:not(.stats-nav__summary){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-4);background:none;border-radius:0;overflow:visible}
-  .stats-nav .glist__row{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;padding:var(--space-2) 0;border-radius:var(--radius)}
+  .stats-nav .glist__rows:not(.stats-nav__summary){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3) var(--space-4);background:none;border-radius:0;overflow:visible}
+  .stats-nav .glist__group .glist__row{height:100%;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:var(--space-2);padding:var(--space-3) var(--space-3) var(--space-3) 14px;border-radius:calc(var(--radius) * 2);background:var(--bg-1)}
   .stats-nav .glist__row::before,.stats-nav .glist__chevron{display:none}
   .stats-nav .glist__label{flex:none;font-weight:var(--fw-semibold)}
   .stats-nav .glist__value{flex:none;max-width:100%;margin:0;font-size:var(--fs-200);text-align:left}
-  .stats-nav .glist__value:empty{display:none}
+  .stats-nav .glist__value:empty,.stats-nav .glist__value:not(:has(.stats-line:not(:empty))){display:none}
+  .stats-nav .glist__value:has(+ .stats-draw:not([hidden])){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .stats-draw:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-height:34px;margin-top:auto;font-family:var(--font-sans);font-variant-numeric:tabular-nums}
+  .stats-draw .fig-bar{flex:1 1 3rem}
+  .stats-draw b{font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.02em;color:var(--fg-0)}
+  .stats-draw small{font-size:var(--fs-200);font-weight:var(--fw-regular);letter-spacing:0;color:var(--fg-2)}
   .stats-nav > .glist > .glist__rows:last-child{margin-top:var(--space-2)}
   .stats-nav > .glist > .glist__rows:last-child .glist__row{flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--space-2);font-size:var(--fs-200);color:var(--fg-1)}
   .stats-nav > .glist > .glist__rows:last-child .glist__label{font-weight:var(--fw-regular)}
   .stats-nav > .glist > .glist__rows:last-child .glist__icon .icon{width:1rem;height:1rem}
-  @media (hover:hover){.stats-nav a.glist__row:hover,.stats-nav button.glist__row:hover{background:none;text-decoration:underline;text-underline-offset:3px}}
+  .stats-nav > .glist > .glist__rows:last-child .glist__row{padding:var(--space-2) 0}
+  @media (hover:hover){.stats-nav .glist__group a.glist__row:hover{background:var(--bg-2)}.stats-nav > .glist > .glist__rows:last-child .glist__row:hover{background:none;text-decoration:underline;text-underline-offset:3px}}
 }
 
 /* ---- A report's sections ---- */

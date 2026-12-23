@@ -93,10 +93,16 @@
 .fig-col u{height:1.6rem;border:1.5px dashed var(--rule);border-bottom:0;border-radius:4px 4px 0 0}
 .fig-col__name{display:block;padding-top:6px;border-top:1px solid var(--rule);font-size:var(--fs-200);color:var(--fg-1)}
 
+/* The drawing on a report's tile (stats.njk, #stats-nav), 40 px high. */
+.fig-spark{display:block;width:100%;height:34px;overflow:visible}
+.fig-spark path{fill:none;stroke:var(--fg-0);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.fig-mini{display:flex;align-items:flex-end;gap:4px;width:100%;height:34px}
+.fig-mini i{flex:1 1 0;min-height:2px;border-radius:2px 2px 0 0;background:var(--fg-0)}
+
 /* Forced colors take a background away: the bars and marks keep theirs. */
 @media (forced-colors:active){
-  .fig-col i,.fig-bar i,.fig-bar u,.fig-key i,.fig-marks i.is-on{forced-color-adjust:none;background:CanvasText}
+  .fig-col i,.fig-mini i,.fig-bar i,.fig-bar u,.fig-key i,.fig-marks i.is-on{forced-color-adjust:none;background:CanvasText}
   .fig-bar--track{outline:1px solid CanvasText}
-  .fig-line path{stroke:CanvasText}
+  .fig-line path,.fig-spark path{stroke:CanvasText}
 }
-@media print{.fig-col i,.fig-bar,.fig-bar *,.fig-key i,.fig-marks i{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{.fig-col i,.fig-mini i,.fig-bar,.fig-bar *,.fig-key i,.fig-marks i{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

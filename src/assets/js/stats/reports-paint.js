@@ -6,7 +6,7 @@
    typed in a book, a story or a poem. */
 
 import { isShared, poemHref } from "../engine/poem-id.js";
-import { barHtml, unitHtml } from "../util/figures.js";
+import { barHtml, barTile, colsHtml, sparkHtml, unitHtml } from "../util/figures.js";
 import { tipOn, headingOf } from "./quiet-subs.js";
 import { errorsReport, habitsReport, kindsReport, kindViews, libraryReport, libraryWanted, reportPreviews, reportCut, KIND_NAMES, hourWords, DAY_NAMES, MIN_RUNS, HOUR_RUNS, MIN_PACE_RUNS, paceText } from "./reports-view.js";
 import { capNote } from "./kept-range.js";
@@ -237,7 +237,13 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
   paintHabits();
   paintKinds();
   const pv = reportPreviews(profile, null);
-  if (onPreview) { onPreview("errors", pv.errors); onPreview("habits", pv.habits); onPreview("by-kind", pv.kinds); }
+  if (onPreview) { 
+    const d = pv.draw;
+    onPreview("errors", pv.errors, d.errors == null ? "" : barTile(d.errors, `${Math.round(d.errors * 100)}%`));
+    onPreview("habits", pv.habits, d.habits ? colsHtml(d.habits) : "");
+    onPreview("by-kind", pv.kinds, d.kinds ? colsHtml(d.kinds) : "");
+    if (d.progress) onPreview("progress", null, sparkHtml(d.progress));
+  }
   /* The Library report opens on all time, so its row's figure is the
      report's own. */
   const want = libraryWanted(profile);

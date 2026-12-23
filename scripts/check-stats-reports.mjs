@@ -155,6 +155,8 @@ console.log("\n## E. By kind of typing");
      text in the link files them under Your texts (release 487). */
   const own = kindsReport({ sessions: [...S, { id: "s_own", at: S[0].at, mode: "book", wpm: 40, acc: 96, chars: 100, errors: 4, ms: 30000, layout: "qwerty", link: { v: 1, bookSlug: "custom:c_x" } }] }, "30", "text", names, NOW);
   chk(own.rows.some((r) => r.label === "Your texts" && r.runs === 1) && own.rows.find((r) => r.label === "Books and stories").runs === 1, "by text: a run of one of your own texts is under Your texts, and a library book's stays under Books and stories", own.rows.map((r) => `${r.label}:${r.runs}`).join(" "));
+  const whole = text.rows.reduce((a, r) => a + r.wpm * r.runs, 0) / text.rows.reduce((a, r) => a + r.runs, 0);
+  chk(Math.abs(text.wpm - whole) < 1e-9, "the average over the kinds is that of all their runs", `${text.wpm} ${whole}`);
   const mode = kindsReport({ sessions: S }, "30", "mode", names, NOW);
   chk(mode.rows.some((r) => r.label === "Dictation") && mode.rows.some((r) => r.label === "Endurance") && mode.rows.find((r) => r.label === "Time").runs === 3, "by mode, dictation and endurance by their own names", mode.rows.map((r) => `${r.label}:${r.runs}`).join(" "));
   const lang = kindsReport({ sessions: S }, "30", "language", names, NOW);
@@ -257,6 +259,14 @@ if (B) {
   }));
   chk(nav.groups.join(" | ") === `Speed and progress: Progress, Endurance, Training, Habits, By kind of typing${nav.accounts ? ", People like you" : ""} | Keys and errors: Keys and fingers, Errors, Letters and words | Records: Runs and bests, Library, By work, Games, Achievements`, "thirteen reports in three groups, Endurance after Progress (S1; release 33) and Training after it (release 40, P8; its row shows from the first Training lesson); with accounts, People like you last in the first group (release 61); By work after Library (stats per work, 23 November 2026)", nav.groups.join(" | "));
   chk(nav.pv.errors === "Most: next key" && nav.pv.habits === "Fastest at 9 pm" && nav.pv["by-kind"] === "Fastest: quotes" && nav.pv["library-stats"] === "1 story typed", "each new row shows its finding (S2)", JSON.stringify(nav.pv));
+  const tiles = async () => p.evaluate(() => [...document.querySelectorAll("#stats-nav [data-preview]")].filter((e) => e.closest("li").checkVisibility()).map((e) => { const d = e.nextElementSibling, drawn = d && d.matches(".stats-draw") && d.checkVisibility(); return { id: e.dataset.preview, drawn: !!drawn, quiet: !d || !d.matches(".stats-draw") || d.getAttribute("aria-hidden") === "true", said: !drawn || !!e.textContent.trim() || ["habits", "by-kind", "progress"].includes(e.dataset.preview), cut: !!drawn && d.scrollWidth > d.clientWidth + 1 }; }));
+  const size = p.viewportSize();
+  await p.setViewportSize({ width: 390, height: 844 });
+  const phone = await tiles();
+  await p.setViewportSize({ width: 1440, height: 900 });
+  const wide = await tiles();
+  await p.setViewportSize(size);
+  chk(["errors", "habits", "by-kind"].every((id) => phone.some((t) => t.id === id && t.drawn)) && phone.every((t) => t.quiet && t.said && !t.cut) && wide.every((t) => !t.drawn), "on a phone a report's tile has its drawing, out of a screen reader's sight and whole; the sidebar has none", JSON.stringify({ phone, wide: wide.filter((t) => t.drawn) }));
 
   const report = async (id) => {
     await p.click(`#stats-nav a[href="#${id}"]`);

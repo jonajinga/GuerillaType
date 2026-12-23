@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the reports on a phone, as tiles (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS6, below 1024 px only; the sidebar is as it was. Each report is a tile with a drawing or its one figure: a line of each day's speed, the runs on each day of the week, a column for each kind, the slowest keys, the share of the commonest error, and the best speeds. The old line stays for a screen reader. The page is taller on a phone by the owner's word (`plans/quiet.md`).
+
 ## Release tba: Ranks and Missions, drawn (2026-12-23)
 
 - `plans/plain-to-seen.md`, PS7. The list of ranks has a rail, solid through the ranks you have and dashed past them, and your row a bar toward the next. A mission's count of seven or fewer is marks (`marksHtml`); a larger one keeps its figures and its slim bar.
