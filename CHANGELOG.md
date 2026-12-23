@@ -7,7 +7,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `src/data/poem-days.json` names one poem for each of the 366 dates, short and in season, no poet more than 12 times. Coding agents chose them, not a person, and the 49 chosen last were each read whole; a person is still wanted for the list.
 - The front of /poetry/ shows it. The page is built with the poem of the build's day; where the reader's date is another, the words wait in their room until `/data/poems/days.json` answers, so no other poem flashes.
 - Today deals it as the verse, with the reason "The poem of the day", from January 1, 2027, on a day when a poem is dealt and it fits one sitting. A poem of an author born or died on the date, and an author's day, stand. No day before is changed, and each poem's own turn in the deal is counted as before.
-- `npm run poems` holds the list, and `npm run today` the rule.
+- The search reads the words of every poem. `/data/poems/w/` holds, in 128 files of about 27 KB compressed, the poems each word is in, and `/data/poems/r/` the rows in files of 256, so a search for a line asks for three or four small files. It starts at two words, comes after the titles and the poets, and shows at most 200. It finds poems that hold all the words, not the words in their order.
+- `npm run poems` holds the list and the search, and `npm run today` the rule.
 
 ## Release TBA (poems-shared): 24,257 more poems (2026-12-23)
 

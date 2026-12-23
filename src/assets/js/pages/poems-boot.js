@@ -16,7 +16,7 @@ import { fillTimes } from "../util/time-fill.js";
 import { readIds, clearReadOfKind } from "../engine/reading.js";
 import { mountListControls } from "../util/list-controls.js";
 import { itemFavoritesOf, itemRatingOf } from "../engine/social.js";
-import { isShared, poemFile, poemHref, shardOf, findKey, SMALL_WORDS, childsPlace } from "../engine/poem-store.js";
+import { isShared, poemFile, poemHref, shardOf, findKey, SMALL_WORDS, poemWords, wordKey, placesOf, childsPlace } from "../engine/poem-store.js";
 
 const host = document.getElementById("corpus-root"), root = document.querySelector('[data-lc="poem"]');
 const own = document.getElementById("corpus-list");
@@ -48,6 +48,27 @@ const kept = new Map();
 const rowsOf = (list) => list.map((r) => kept.get(r[0]) || (kept.set(r[0], rowOf(r)), kept.get(r[0])));
 const poetRows = (slug) => poemFile(`by/${shardOf(slug).slice(1)}`).then((f) => f[slug] || []);
 
+/* Poems that hold every word searched for, wherever in the poem, after
+   those whose title or poet has them: for a search of two words or more
+   that are not in poems everywhere, so a line half remembered is enough.
+   The last word may be still being typed, so one no poem has is let go. */
+const MOST = 200;
+async function byWords(q) {
+  const ws = poemWords(foldText(q));
+  if (ws.length < 2) return [];
+  const lists = await Promise.all(ws.map((w) => poemFile(`w/${wordKey(w)}`).then((f) => (Object.hasOwn(f, w) ? f[w] : null))));
+  if (lists.at(-1) === null) lists.pop();
+  if (lists.includes(null)) return [];
+  const found = lists.filter(Boolean).map((s) => new Set(placesOf(s))).sort((a, b) => a.size - b.size);
+  if (!found.length || lists.length < 2) return [];
+  const at = [...found[0]].filter((n) => found.every((s) => s.has(n))).slice(0, MOST), files = [...new Set(at.map((n) => n >> 8))];
+  if (files.length > 24) { const all = await poemFile("index"); return at.map((n) => all[n]); }
+  const got = new Map(await Promise.all(files.map(async (k) => [k, await poemFile(`r/${k}`)])));
+  return at.map((n) => got.get(n >> 8)[n & 255]);
+}
+/* A row found by its words matches what was typed, whatever its title. */
+const foundRow = (r, q) => ({ ...rowOf(r), hay: foldText(`${r[1]} ${r[2]} ${q}`) });
+
 /* The files that can hold what is chosen, the narrowest first. */
 async function load(state) {
   if (childsPlace()) return rowsOf(await poemFile("on/children"));
@@ -60,8 +81,9 @@ async function load(state) {
     const named = poets.filter((p) => { const n = foldText(p[1]).match(/[a-z0-9]+/g) || []; return long.some((w) => n.some((x) => x.startsWith(w))); });
     /* A first name many poets share is searched for in the titles alone. */
     const theirs = named.length <= 120 ? (await Promise.all(named.map((p) => poetRows(p[0])))).flat() : [];
-    const seen = new Set();
-    return rowsOf([...theirs, ...titles].filter((r) => !seen.has(r[0]) && seen.add(r[0])));
+    const seen = new Set(), inNames = rowsOf([...theirs, ...titles].filter((r) => !seen.has(r[0]) && seen.add(r[0])));
+    /* The shortest first: a line remembered is mostly from a short poem. */
+    return [...inNames, ...(await byWords(state.q).catch(() => [])).sort((x, y) => x[7] - y[7]).filter((r) => !seen.has(r[0])).map((r) => foundRow(r, state.q))];
   }
   if (f.subject) return rowsOf(await poemFile(`on/subject-${f.subject}`));
   if (f.form) return rowsOf(await poemFile(`on/form-${f.form}`));
