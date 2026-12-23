@@ -644,7 +644,8 @@
   "yaku-ishi": "",
   "mármore de Estremoz": "Estremoz mermeri",
   "Pierre de l'Échaillon": "Échaillon taşı",
-  "basaltoid": "bazaltoid"
+  "basaltoid": "bazaltoid",
+  "asbaktegel": ""
  },
  "landforms": {
   "burun boşluğu": "",
@@ -701,7 +702,8 @@
   "cenova alçağı": "Cenova alçağı",
   "arktika'da hava kirliliği": "Arktika'da hava kirliliği",
   "tjäle": "",
-  "aşağı sapma": ""
+  "aşağı sapma": "",
+  "Mediterranean episode": ""
  },
  "branches-of-science": {
   "cybernetyka ekonomiczna": "ekonomik sibernetik",
@@ -915,7 +917,10 @@
  "cities": {
   "Varzea Grande": "Várzea Grande",
   "Walbrzych": "Wałbrzych",
-  "Đồng Nai": ""
+  "Đồng Nai": "",
+  "Beşdağ": "Pyatigorsk",
+  "Esfi": "Safi",
+  "Puskin": "Puşkin"
  },
  "peninsulas": {
   "Minna Bluff": "",
@@ -1117,7 +1122,8 @@
   "arabiata sos": "arrabbiata sos",
   "andoloz sosu": "Andaluz sosu",
   "köpoğlu": "",
-  "şanlıurfa sadeyağı": "Şanlıurfa sadeyağı"
+  "şanlıurfa sadeyağı": "Şanlıurfa sadeyağı",
+  "harīsa": "harisa"
  },
  "dishes": {
   "şekerlemecilik": "şekerleme",
@@ -1526,5 +1532,8 @@
   "Demirci Völund": "Völund",
   "Balmung": "Gram",
   "Norn": ""
+ },
+ "sports": {
+  "Beyzbol": "beyzbol"
  }
 }

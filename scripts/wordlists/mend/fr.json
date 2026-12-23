@@ -428,7 +428,8 @@
  "spacecraft": {
   "Maneuverable reentry vehicle": "véhicule de rentrée manœuvrable",
   "Dépôt de propergols": "dépôt de propergols",
-  "Arctic weather satellite": "Arctic Weather Satellite"
+  "Arctic weather satellite": "Arctic Weather Satellite",
+  "programme Alsat": ""
  },
  "landforms": {
   "terrassement": ""
@@ -2175,7 +2176,8 @@
   "atomic age Design": "",
   "anti-Form": "anti-form",
   "black Speculative art Movement": "",
-  "nouvelle Pratique artistique": "nouvelle pratique artistique"
+  "nouvelle Pratique artistique": "nouvelle pratique artistique",
+  "groupe de marlotte": "groupe de Marlotte"
  },
  "architectural-styles": {
   "bauhaus": "Bauhaus",
@@ -2233,7 +2235,8 @@
   "mobilier urbain pour l'information": "",
   "tetraconch": "tétraconque",
   "mutulus": "mutule",
-  "mur spirituel": ""
+  "mur spirituel": "",
+  "Ratha": "ratha"
  },
  "dances": {
   "Manipuri": "manipuri",
@@ -2346,7 +2349,8 @@
   "intimités": "",
   "Nabati": "nabati",
   "parolier": "",
-  "ahellil du gourara": "ahellil du Gourara"
+  "ahellil du gourara": "ahellil du Gourara",
+  "Kibyōshi": "kibyōshi"
  },
  "figures-of-speech": {
   "tréma": "diérèse",
@@ -2516,7 +2520,11 @@
   "kidiboo": "",
   "société": "",
   "pikauba": "",
-  "cendrillon": ""
+  "cendrillon": "",
+  "kénogami": "",
+  "victor et Berthold": "",
+  "cœur de Lion": "",
+  "Saint-Feuillien": ""
  },
  "breads": {
   "frybread": "lángos",
@@ -2566,7 +2574,8 @@
   "red-eye sauce": "red-eye gravy",
   "poulet et quenelles": "",
   "bouillon de côtes": "caldo de costilla",
-  "tomyum-kung": "tom yum kung"
+  "tomyum-kung": "tom yum kung",
+  "harīsa": "harissa"
  },
  "pasta": {
   "raviole": "ravioli",
@@ -2606,7 +2615,10 @@
   "cornes de gazelles": "cornes de gazelle",
   "oreilles d'ânes": "oreilles d'âne",
   "al pastor": "tacos al pastor",
-  "culotte": ""
+  "culotte": "",
+  "poulet mukbil": "",
+  "arancini": "arancino",
+  "puchera ferroviaire": "olla ferroviaria"
  },
  "kitchen-words": {
   "pickling": "",
@@ -2803,7 +2815,8 @@
   "rentes constituées": "rente constituée",
   "ergal": "",
   "réticence à la dissidence": "",
-  "directeur juridique": ""
+  "directeur juridique": "",
+  "groupe APICIL": ""
  },
  "occupations": {
   "mouazine": "muezzin",
@@ -3359,5 +3372,23 @@
   "messe de Minuit": "messe de minuit",
   "Temps de Noël": "temps de Noël",
   "Anniversaire de Bouddha": "Anniversaire du Bouddha"
+ },
+ "cities": {
+  "Ángeles": "Angeles"
+ },
+ "mammals": {
+  "âne commun": "âne"
+ },
+ "rocks": {
+  "asbaktegel": ""
+ },
+ "mountains": {
+  "Tour Salière": "Tour Sallière"
+ },
+ "islands": {
+  "Skyropoúla": "Skyropoula"
+ },
+ "seas": {
+  "The Minch": "Minch"
  }
 }

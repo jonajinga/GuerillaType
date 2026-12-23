@@ -85,15 +85,19 @@ export function withItis(theme, snap) {
   if (itis.sha256 !== itemsHash(itis.items)) throw new Error(`itis-${theme.slug}: the snapshot's items do not match its sha256`);
   const byTaxon = new Map(itis.items.map((i) => [i.taxon.toLowerCase(), i]));
   const used = new Set();
-  const items = snap.items.map((it) => {
+  /* A species fetched late that ITIS already gave stays where ITIS put it,
+     and only lends its names in the languages ITIS has none in. */
+  const lent = new Map();
+  const items = snap.items.flatMap((it) => {
     const more = it.taxon && byTaxon.get(it.taxon.toLowerCase());
     if (!more) return it;
+    if (it.late) { lent.set(more.id, { ...it.labels, ...more.labels }); return []; }
     used.add(more.id);
     const labels = { ...it.labels };
     for (const [l, name] of Object.entries(more.labels)) if (!labels[l] || labels[l].toLowerCase() === it.taxon.toLowerCase()) labels[l] = name;
     return { ...it, labels };
   });
-  const rest = itis.items.filter((i) => !used.has(i.id)).sort((a, b) => (a.taxon < b.taxon ? -1 : 1)).map((i) => ({ ...i, sitelinks: 0 }));
+  const rest = itis.items.filter((i) => !used.has(i.id)).sort((a, b) => (a.taxon < b.taxon ? -1 : 1)).map((i) => ({ ...i, sitelinks: 0, ...(lent.has(i.id) ? { labels: lent.get(i.id) } : {}) }));
   const all = { ...snap, items: [...items, ...rest], itis };
   joined.set(theme.slug, all);
   return all;
@@ -548,11 +552,16 @@ export function entries(theme, snap, lang) {
   const seen = new Set(), out = [], dropped = {};
   /* By its number, and by its scientific name, which ITIS gives too. */
   const elsewhere = new Set((theme.notIn || []).flatMap((slug) => withItis(THEMES.find((t) => t.slug === slug), loadSnapshot(slug)).items.flatMap((i) => [i.id, i.taxon])));
+  /* A name fetched later (`late`: fetch-wikidata.mjs, --missed) gives way to
+     an entry that was there, so no list loses one or changes its order. */
+  const early = new Set(items.some((i) => i.late) ? items.filter((i) => !i.late).map((i) => clean(labelOf(i, wd), lang, i, theme).word).filter(Boolean).map((w) => w.toLocaleLowerCase(lang)) : []);
+  const late = new Set(items.filter((i) => i.late).map((i) => i.id));
   for (const it of items) {
     if (elsewhere.has(it.id) || (it.taxon && elsewhere.has(it.taxon))) { dropped["in another list"] = (dropped["in another list"] || 0) + 1; continue; }
     const r = clean(labelOf(it, wd), lang, it, theme);
     if (r.why) { dropped[r.why] = (dropped[r.why] || 0) + 1; continue; }
     const key = r.word.toLocaleLowerCase(lang);
+    if (it.late && early.has(key)) { dropped["a duplicate"] = (dropped["a duplicate"] || 0) + 1; continue; }
     if (seen.has(key)) { dropped["a duplicate"] = (dropped["a duplicate"] || 0) + 1; continue; }
     seen.add(key);
     out.push({ word: r.word, id: it.id });
@@ -587,7 +596,9 @@ export function entries(theme, snap, lang) {
     return right ? [{ ...e, word: right }] : [e];
   });
   if (theme.slug === "horse-breeds" && HORSE[lang]) for (const e of mended) if (HORSE[lang].test(e.word)) e.word = e.word[0].toLowerCase() + e.word.slice(1);
-  const even = mended.filter((e) => { const k = e.word.toLocaleLowerCase(lang); return !once.has(k) && once.add(k); });
+  const settled = late.size ? new Set(mended.filter((e) => !late.has(e.id)).map((e) => e.word.toLocaleLowerCase(lang))) : new Set();
+  const even = mended.filter((e) => !(late.has(e.id) && settled.has(e.word.toLocaleLowerCase(lang)))).filter((e) => { const k = e.word.toLocaleLowerCase(lang); return !once.has(k) && once.add(k); });
+  for (let i = even.length - 1; i >= 0 && even.length > theme.max; i -= 1) if (late.has(even[i].id)) even.splice(i, 1);
   const kept = even.slice(0, theme.max);
   if (even.length > kept.length) dropped["past the maximum"] = even.length - kept.length;
   return { kept, dropped };
@@ -600,6 +611,7 @@ export function scientificNames(theme, snap) {
   const items = [...snap.items].sort(byKnown);
   const out = [], seen = new Set();
   for (const it of items) {
+    if (it.late) continue;   // the scientific names were asked for by their taxon, and are whole
     const n = (it.taxon || "").normalize("NFC").trim();
     if (!/^\p{Lu}\p{Ll}+ \p{Ll}[\p{Ll}-]+$/u.test(n) || n.length > 40 || held.has(it.id) || seen.has(n) || isBlocked(n)) continue;
     seen.add(n);

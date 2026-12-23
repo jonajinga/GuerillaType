@@ -310,7 +310,8 @@
   "basaltoid": "basaltoide",
   "pietra Piasentina": "pietra piasentina",
   "Plateau basaltico": "plateau basaltico",
-  "granofiri": "granofiro"
+  "granofiri": "granofiro",
+  "asbaktegel": ""
  },
  "lab-equipment": {
   "spatola da cucina": ""
@@ -1020,7 +1021,8 @@
   "barriera ferroviaria": "",
   "shitone": "",
   "Pfostenschlitzmauer": "pfostenschlitzmauer",
-  "Wetterpilz": "wetterpilz"
+  "Wetterpilz": "wetterpilz",
+  "Ratha": "ratha"
  },
  "dances": {
   "espressionismo": "danza espressionista",
@@ -1077,7 +1079,9 @@
   "responsa nell'ebraismo": "",
   "cinquantatré stazioni del Tōkaidō": "",
   "cento aspetti della Luna": "",
-  "commentari della Mishneh Torah": ""
+  "commentari della Mishneh Torah": "",
+  "Kibyōshi": "kibyōshi",
+  "Tombeaux des Princes": ""
  },
  "figures-of-speech": {
   "paiuolo di freud": "paiuolo di Freud",
@@ -1208,7 +1212,9 @@
   "torta Dinant": "couque de Dinant",
   "grisbì": "",
   "elvezia": "torta Elvezia",
-  "n'zuddi": "'nzuddi"
+  "n'zuddi": "'nzuddi",
+  "baxin d'albenga": "baxin d'Albenga",
+  "'Nzuddha": "'nzuddha"
  },
  "soups-sauces": {
   "salsa siracha": "salsa sriracha",
@@ -1216,7 +1222,9 @@
   "alla marinara": "salsa marinara",
   "demiglace": "demi-glace",
   "pozol": "pozole",
-  "kartoffelsuppe": "zuppa di patate"
+  "kartoffelsuppe": "zuppa di patate",
+  "harīsa": "harissa",
+  "Hogao": "hogao"
  },
  "pasta": {
   "gnocchi italiani": "gnocchi",
@@ -1714,5 +1722,20 @@
   "pegaso": "Pegaso",
   "ciclopi": "ciclope",
   "kallikantzaroi": "kallikantzaros"
+ },
+ "weather": {
+  "Mediterranean episode": ""
+ },
+ "geologic-time": {
+  "Pridolien": ""
+ },
+ "cities": {
+  "Noguinsk": "Noginsk"
+ },
+ "fruits": {
+  "Tomate de La Cañada-Níjar": "tomate de La Cañada-Níjar"
+ },
+ "seas": {
+  "The Minch": "Minch"
  }
 }

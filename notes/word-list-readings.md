@@ -201,3 +201,7 @@ They were mended after they were counted. About 160 entries came in after the sa
 | 3 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 2 | 4 | 2 | 0 |
 
 They were mended after they were counted. The first query had missed Shiva and Krishna, whose name Wikidata keeps under a label for all languages and not under an English one. The query now asks for both; the names it added were read by one reader, and some of them stood in the measured samples.
+
+## Names the older lists had passed over, December 23, 2026
+
+4,208 names were added to lists already here. All were read by the one who added them, and then whole by two other readers, who read 4,236 and flagged 73 (1.7 in 100); those are mended or left out.

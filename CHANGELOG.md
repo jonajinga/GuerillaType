@@ -42,6 +42,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.
 - 14 medium and 36 long. Its sources are pages of the National Park Service, of NASA, and of the National Archives.
 - The coordinating session read it twice. The first reading found two faults in the sample and was not signed; the second, of all 50 on the next day, found one, in 0048, whose month is left out (notes/long-facts/inventions-1.md).
+## Release TBA (names): names the older lists had passed over (2026-12-23)
+
+- About 4,200 entries in twelve languages join lists that were already here. No list loses its id, its order, or an entry, but for two Latin names that had stood among the common names of bats and frogs. French gains a list of pasta.
+- Two causes. Wikidata now keeps some names under a label for all languages and no English one, and the queries had asked for the English one alone. And some famous names are filed as something else: Los Angeles as a charter city, Seville as a municipality, Corsica as a region, the dog under a common name (scripts/wordlists/also.mjs).
+- `node scripts/wordlists/fetch-wikidata.mjs --missed` fetches only what was passed over, and marks it, so that the build never lets a late name take an earlier one's place.
+- Every name was read by two readers (notes/word-list-readings.md).
+
 ## Release TBA (faith): myth and legend, and faith (2026-12-23)
 
 - Ten themes in two families kept apart. Myth and legend: names of the Greek, Norse, and Celtic myths, gods of ancient Egypt, creatures of legend, and places of legend. Faith: books of the Bible, Hindu gods and goddesses, holy days and festivals, and places of worship. They stand in scripts/wordlists/themes/faith.mjs, by Wikidata's own labels (CC0).

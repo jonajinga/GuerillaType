@@ -1066,7 +1066,8 @@
   "basalto inundable": "basalto de inundación",
   "serie de magma toleítico": "serie magmática toleítica",
   "cabellos de Pelé": "cabellos de Pele",
-  "coltan": "coltán"
+  "coltan": "coltán",
+  "asbaktegel": ""
  },
  "landforms": {
   "fosa nasal": "",
@@ -1157,7 +1158,8 @@
   "viento Berg": "viento berg",
   "Diablo": "viento Diablo",
   "stink": "",
-  "flujo piroclástico": ""
+  "flujo piroclástico": "",
+  "Mediterranean episode": ""
  },
  "geologic-time": {
   "Jurásico Superior": "Jurásico superior",
@@ -1175,7 +1177,8 @@
   "período subatlántico": "período Subatlántico",
   "Era Críptica": "era Críptica",
   "El capitaloceno": "Capitaloceno",
-  "Catástrofe del hierro": "catástrofe del hierro"
+  "Catástrofe del hierro": "catástrofe del hierro",
+  "Pridolien": ""
  },
  "branches-of-science": {
   "interfaz y ciencia coloide": "ciencia de interfases y coloides",
@@ -2396,7 +2399,8 @@
   "Hà Tiên": "islas Hà Tiên",
   "Isletas de Granada": "isletas de Granada",
   "Illas Estelas": "islas Estelas",
-  "Arco de Izu-Bonin-Mariana": ""
+  "Arco de Izu-Bonin-Mariana": "",
+  "isla de Malta": "Malta"
  },
  "peninsulas": {
   "Chukchi": "península de Chukotka",
@@ -2598,7 +2602,8 @@
   "guión radiofónico": "guion radiofónico",
   "novela sensación": "novela de sensación",
   "drama de armario": "",
-  "tesis o escrito académico": "tesis"
+  "tesis o escrito académico": "tesis",
+  "Kibyōshi": "kibyōshi"
  },
  "figures-of-speech": {
   "relación de amor-odio": "",
@@ -2630,7 +2635,8 @@
   "conopa": "",
   "capa pluvial de Daroca": "",
   "iura regalia": "",
-  "carlanca": ""
+  "carlanca": "",
+  "kiliki": ""
  },
  "textiles": {
   "lino textil": "lino",
@@ -2778,7 +2784,9 @@
   "torta de reyes": "roscón de Reyes",
   "panecillo de pascua": "panecillo de Pascua",
   "tortilla afgana": "pan afgano",
-  "cemita de puebla": "cemita de Puebla"
+  "cemita de puebla": "cemita de Puebla",
+  "roscos de Semana Santa": "rosco de Semana Santa",
+  "rosquillas ciegas": "rosquilla ciega"
  },
  "cakes-sweets": {
   "ttok": "tteok",
@@ -2790,7 +2798,9 @@
   "cuca": "",
   "Carolina": "carolina",
   "El frgal": "frgál",
-  "torta Argentina": "torta argentina"
+  "torta Argentina": "torta argentina",
+  "roscos de Semana Santa": "rosco de Semana Santa",
+  "chamucos": "chamuco"
  },
  "soups-sauces": {
   "salsa de nogales": "satsivi",
@@ -2807,7 +2817,9 @@
   "borş": "borș",
   "kak ik": "kak'ik",
   "ajilimojili": "ajilimójili",
-  "nikujyaga": "nikujaga"
+  "nikujyaga": "nikujaga",
+  "harīsa": "harissa",
+  "Hogao": "hogao"
  },
  "dishes": {
   "azúcar perla": "",
@@ -2842,7 +2854,11 @@
   "patata paja": "patatas paja",
   "fricando": "fricandó",
   "mbeju paraguayo": "mbejú paraguayo",
-  "ovos moles de aveiro": "ovos moles de Aveiro"
+  "ovos moles de aveiro": "ovos moles de Aveiro",
+  "mukbil pollo": "",
+  "olla Ferroviaria": "olla ferroviaria",
+  "srabi solo": "srabi Solo",
+  "arancini": "arancino"
  },
  "kitchen-words": {
   "papillot": "papillote",
@@ -3795,5 +3811,13 @@
   "misa de de medianoche": "misa del gallo",
   "Triunfo de la ortodoxia": "Triunfo de la Ortodoxia",
   "Allhallowtide": ""
+ },
+ "cities": {
+  "Macati": "Makati",
+  "Cascaes": "Cascais",
+  "Zhukovsky": "Zhukovski"
+ },
+ "birds": {
+  "pollo": "gallina"
  }
 }

@@ -1263,14 +1263,16 @@
   "doornikse steen": "Doornikse steen",
   "lediaanse steen": "Lediaanse steen",
   "romeinse travertijn": "Romeinse travertijn",
-  "ettringer tufsteen": "Ettringer tufsteen"
+  "ettringer tufsteen": "Ettringer tufsteen",
+  "asbaktegel": ""
  },
  "weather": {
   "gota fria": "gota fría",
   "atlantische orkaan": "Atlantische orkaan",
   "atlantische Niña": "Atlantische Niña",
   "arctische zeerook": "Arctische zeerook",
-  "parselena": "paraselene"
+  "parselena": "paraselene",
+  "Mediterranean episode": ""
  },
  "dog-breeds": {
   "dingo": "",
@@ -2136,7 +2138,9 @@
   "Amsterdamse school": "Amsterdamse School",
   "business-art": "business art",
   "belgische affichekunst": "Belgische affichekunst",
-  "Noordelijke School": "noordelijke school"
+  "Noordelijke School": "noordelijke school",
+  "kalmthoutse School": "Kalmthoutse School",
+  "genkse School": "Genkse School"
  },
  "architectural-styles": {
   "bauhaus": "Bauhaus",
@@ -2464,7 +2468,8 @@
  },
  "soups-sauces": {
   "salsa alla Napoletana": "salsa alla napoletana",
-  "joppiesaus": ""
+  "joppiesaus": "",
+  "harīsa": "harissa"
  },
  "dishes": {
   "insalata Caprese": "insalata caprese",
@@ -2780,5 +2785,11 @@
  "norse-names": {
   "Walkure": "walkure",
   "Norn": "Nornen"
+ },
+ "songbirds": {
+  "medelhavsstenskvätta": ""
+ },
+ "geologic-time": {
+  "Pridolien": ""
  }
 }

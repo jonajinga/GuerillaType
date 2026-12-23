@@ -121,7 +121,7 @@ export const THEMES = {
   "breads": ["Breads","food","en ar fr de it ru es"],
   "cakes-sweets": ["Cakes and sweets","food","en ar nl fr de id it pl pt ru es tr"],
   "soups-sauces": ["Soups and sauces","food","en ar nl fr de id it pl pt ru es tr"],
-  "pasta": ["Pasta","food","en it"],
+  "pasta": ["Pasta","food","en fr it"],
   "dishes": ["Dishes of the world","food","en ar nl fr de id it pl pt ru es tr","en"],
   "kitchen-words": ["Words of the kitchen","food","en nl fr de es"],
   "historical-states": ["Lands and empires of the past","history","en ar nl fr de id it pl pt ru es tr","en ar nl fr de id it pl pt ru es tr"],

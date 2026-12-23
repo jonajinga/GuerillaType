@@ -972,7 +972,8 @@
   "à la polonaise": "",
   "újházi-tyúkleves": "Újházi-tyúkleves",
   "barszcz czerwony zakwaszany": "barszcz z uszkami",
-  "zupy japońskie": ""
+  "zupy japońskie": "",
+  "harīsa": "harissa"
  },
  "dishes": {
   "cezar": "sałatka Cezar",
@@ -1274,5 +1275,23 @@
   "wielka Stopa": "Wielka Stopa",
   "centaury": "centaur",
   "cyklopi": "cyklop"
+ },
+ "weather": {
+  "Mediterranean episode": ""
+ },
+ "mammals": {
+  "człowiek rozumny": ""
+ },
+ "primates": {
+  "człowiek rozumny": ""
+ },
+ "geologic-time": {
+  "pridolien": ""
+ },
+ "fruits": {
+  "aagtappel": "Aagtappel"
+ },
+ "rocks": {
+  "asbaktegel": ""
  }
 }

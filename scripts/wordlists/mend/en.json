@@ -1978,7 +1978,9 @@
   "marl schist": "marl shale",
   "sandy schist": "sandy shale",
   "sapropelic schist": "sapropelic shale",
-  "copper schist": "copper shale"
+  "copper schist": "copper shale",
+  "pietra leccese": "Lecce stone",
+  "asbaktegel": ""
  },
  "landforms": {
   "artificial dwelling hill": "terp",
@@ -2027,7 +2029,8 @@
   "Subatlantic age": "Subatlantic",
   "Imbrium": "Imbrian",
   "Ludien": "Ludian",
-  "Redonien": "Redonian"
+  "Redonien": "Redonian",
+  "Pridolien": ""
  },
  "branches-of-science": {
   "palaeogeography": "paleogeography",
@@ -4078,7 +4081,8 @@
   "Baie de Sangareya": "Sangareya Bay",
   "Golfo de Tribugá": "Gulf of Tribugá",
   "Bahia Adair": "Adair Bay",
-  "Bahia Possession": ""
+  "Bahia Possession": "",
+  "Selat Sagawin": ""
  },
  "mountains": {
   "Meron": "Mount Meron",
@@ -4284,7 +4288,9 @@
   "Danmark": "",
   "Zelyony": "",
   "Hovgaard Ø": "",
-  "Malvinas Islands": ""
+  "Malvinas Islands": "",
+  "Skyropoúla": "Skyropoula",
+  "Sarakinó": "Sarakino"
  },
  "peninsulas": {
   "Cape of Creus": "Cap de Creus",
@@ -4769,7 +4775,9 @@
   "stilts": "stilt",
   "lion fountains": "lion fountain",
   "church window from inside": "church window",
-  "pop up canopy": "pop-up canopy"
+  "pop up canopy": "pop-up canopy",
+  "sabīl": "sabil",
+  "Ratha": "ratha"
  },
  "dances": {
   "Bharatanatyam": "bharatanatyam",
@@ -6077,7 +6085,9 @@
   "Romanzo d' appendice": "romanzo d'appendice",
   "gender novels": "gender novel",
   "Vocaloid novels": "Vocaloid novel",
-  "myth of origins": "origin myth"
+  "myth of origins": "origin myth",
+  "Kibyōshi": "kibyōshi",
+  "Tombeaux des Princes": ""
  },
  "figures-of-speech": {
   "Greguería": "greguería",
@@ -7170,7 +7180,8 @@
   "Butterscotch Tart": "butterscotch tart",
   "Khanom Si Thuai": "khanom si thuai",
   "Num kom": "num kom",
-  "Kar' Assaly": "kar' assaly"
+  "Kar' Assaly": "kar' assaly",
+  "Manuê": "manuê"
  },
  "soups-sauces": {
   "bolognese sauce": "Bolognese sauce",
@@ -7435,7 +7446,9 @@
   "Mokthuk": "mokthuk",
   "caesar dressing": "Caesar dressing",
   "Chawdron": "chawdron",
-  "Ugba sauce": "ugba sauce"
+  "Ugba sauce": "ugba sauce",
+  "harīsa": "harissa",
+  "Hogao": "hogao"
  },
  "pasta": {
   "Khuushuur": "khuushuur",
@@ -8382,7 +8395,10 @@
   "Bhuna": "bhuna",
   "Tharoi thongba": "tharoi thongba",
   "Dundun oniyeri": "dundun oniyeri",
-  "Guruli gvezeli": "guruli gvezeli"
+  "Guruli gvezeli": "guruli gvezeli",
+  "Isombe": "isombe",
+  "Mao xue wang": "mao xue wang",
+  "Ragoût de boulettes": "ragoût de boulettes"
  },
  "kitchen-words": {
   "Chaunk": "chaunk",

@@ -32,7 +32,9 @@
   "simplizialer Approximationsatz": "simplizialer Approximationssatz"
  },
  "spacecraft": {
-  "Relativistische Rakete": "relativistische Rakete"
+  "Relativistische Rakete": "relativistische Rakete",
+  "Gravity Probe": "Gravity Probe B",
+  "kanadischer Mondorbiter": ""
  },
  "dyes-pigments": {
   "ockerfarben": "Ocker",
@@ -41,7 +43,8 @@
   "kasseler Gelb": "Kasseler Gelb"
  },
  "geologic-time": {
-  "Kapitalozän": ""
+  "Kapitalozän": "",
+  "Pridolien": ""
  },
  "physics-quantities": {
   "Planck-Konstante": "",
@@ -64,7 +67,8 @@
   "leonische Waren": ""
  },
  "rocks": {
-  "braunschweiger Rogenstein": "Braunschweiger Rogenstein"
+  "braunschweiger Rogenstein": "Braunschweiger Rogenstein",
+  "Asbaktegel": ""
  },
  "diseases": {
   "Herz-Kreislauferkrankung": "Herz-Kreislauf-Erkrankung",
@@ -704,13 +708,15 @@
   "Shizhuzhai shuhuapu": "",
   "Schriften zur Landwirtschaft": "",
   "sadomasochistische Literatur": "",
-  "Kinädenpoesie": ""
+  "Kinädenpoesie": "",
+  "Healing Fiction": ""
  },
  "figures-of-speech": {
   "Diaerese": "Diärese",
   "Historizismus": "Historismus",
   "Hansdampf in allen Gassen": "",
-  "Vollbahn": ""
+  "Vollbahn": "",
+  "Schnodderdeutsch": ""
  },
  "clothing": {
   "Oberrock": "Mantel",
@@ -919,7 +925,9 @@
   "Sac Kavurma": "Saç Kavurma",
   "Quatsch mit Soßen": "Quark mit Leinöl",
   "Buschmann-Fondue": "",
-  "Tako-yaki": "Takoyaki"
+  "Tako-yaki": "Takoyaki",
+  "arancino": "Arancino",
+  "stigghiola": "Stigghiola"
  },
  "kitchen-words": {
   "einlegen": "Einlegen",
@@ -1423,5 +1431,19 @@
   "Barbarazweig": "Barbaratag",
   "Ridvan": "Ridván",
   "Ostersamstag": ""
+ },
+ "cities": {
+  "Bacolod City": "Bacolod",
+  "Calamba City": "Calamba"
+ },
+ "mammals": {
+  "Zebras": "Zebra",
+  "Giraffen": "Giraffe"
+ },
+ "fruits": {
+  "aagtappel": "Aagtappel"
+ },
+ "weather": {
+  "Épisode méditerranéen": ""
  }
 }
