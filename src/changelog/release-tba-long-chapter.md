@@ -1,5 +1,5 @@
 ---
-release: TBA
+release: tba
 date: 2026-12-23
 order: 0
 title: "A long chapter types as quickly as a short text"
