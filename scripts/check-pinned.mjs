@@ -318,7 +318,7 @@ if (B) {
     await p.reload({ waitUntil: "load" });
     await p.waitForSelector(".tt-char", { timeout: 15000 });
     await openMore(p);
-    let item = await p.evaluate(() => { const i = document.getElementById("tt-pin"); return { shown: !i.hidden && i.getClientRects().length > 0, role: i.getAttribute("role"), checked: i.getAttribute("aria-checked"), h: i.getBoundingClientRect().height, empty: (() => { const e = document.getElementById("tt-pins-empty"); return !e.hidden && e.getClientRects().length ? e.textContent.trim() : ""; })() }; });
+    let item = await p.evaluate(() => { const i = document.getElementById("tt-pin"); return { shown: !i.hidden && i.getClientRects().length > 0, role: i.getAttribute("role"), checked: i.getAttribute("aria-checked"), h: i.offsetHeight, empty: (() => { const e = document.getElementById("tt-pins-empty"); return !e.hidden && e.getClientRects().length ? e.textContent.trim() : ""; })() }; });
     chk(item.shown && item.role === "switch" && item.checked === "false" && item.h >= 44, "the menu offers Pin this setup, a switch, off, 44 px tall", JSON.stringify(item));
     chk(item.empty === "Pin a setup to start it again in one press. The tests you start show here too, under Recent.", "with nothing pinned or recent, it says how pinning works", JSON.stringify(item));
     await p.click("#tt-pin");
@@ -524,6 +524,8 @@ if (B) {
     await k.keyboard.press("Enter");
     await k.waitForFunction(() => document.getElementById("tt-pins-menu").open, null, { timeout: 5000 });
     const where = () => k.evaluate(() => { const a = document.activeElement; return a ? (a.getAttribute("href") || a.id || a.getAttribute("aria-label") || a.className) : ""; });
+    /* It glides into its place: measured once it is there. */
+    await k.evaluate(() => Promise.all(document.getElementById("tt-pins-menu").getAnimations().map((x) => x.finished.catch(() => {}))));
     const panel = await k.evaluate(() => { const d = document.getElementById("tt-pins-menu"); const r = d.getBoundingClientRect(), b = document.getElementById("tt-pins-btn").getBoundingClientRect(); return { modal: d.matches(":modal"), below: r.top >= b.bottom - 1, near: Math.abs(r.right - b.right) <= 4 }; });
     chk(!panel.modal && panel.below && panel.near, "from 1,024 px the menu drops down under its button, as Options' panel does", JSON.stringify(panel));
     const f0 = await where();
