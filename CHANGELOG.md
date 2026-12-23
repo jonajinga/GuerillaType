@@ -27,6 +27,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (keyboard-mends): the land whole, and the Single keys row (2026-12-23)
+
+- stats/key-land.js drew in a frame of fixed height, so the letters of the tallest hills in the top row stood up to 32 px above it, and the front of the ground ran past the sides and the bottom. The frame is now as tall as the highest hill of any month needs, the rows stand further apart, and a layout with letters in four rows gets a deeper frame. The drawing is taller on a phone.
+- The workbench's Single keys row read only the artisan key. It now says what is set under it: jobs given or taken off, the key to hold, the knob, a pad of knobs, and the artisan key.
+- check-keyboard-tune draws every layout at five widths with each row at its tallest; check-key-jobs reads the closed row at 320 and 1280 px.
+
 ## Release TBA (childs-place): a child's place on a shared computer (2026-12-23)
 
 - A browser can have two rooms (room.js, room-move.js): the adult's own and the child's. Changing rooms copies every localStorage key of the open one into a database, reads the copy back, and only then puts the other room's keys in place, so no page has to know what to hide. A move cut short is finished by the next page, or undone where the browser has no room. A page can write only while the room it was drawn for is open (the fence in room.js), so a sync that ends late puts nothing back. The seven databases have a name for each room.
