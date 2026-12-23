@@ -58,11 +58,14 @@ const AFTER = { keycaps: "keycaps", case: "case", profile: "profile", artisan: "
 const shortName = (id) => partOf(id).name.replace(/^[^,]+,\s*/, "").replace(/^your /, "their ");
 /* "walnut with dovetails" and "case" are "walnut case with dovetails". */
 const withNoun = (t, noun) => { const i = t.indexOf(" with "); return i > 0 ? `${t.slice(0, i)} ${noun}${t.slice(i)}` : `${t} ${noun}`; };
+/* The mark its board has earned by use, in words. */
+export const markText = (pub) => (pub.mark ? `typed on for over ${pub.mark} hours` : "");
 export function madeOf(pub) {
   const { worn } = wearOf(pub), info = worn.ids.board && keyboardInfo(worn.ids.board), out = [];
   if (pub.free) out.push("board of their own");
   if (info) { const t = boardName(info); out.push(/\bboard$|keyboard$/i.test(t) ? t : `${t} board`); }
   for (const k of PART_KINDS) if (worn.ids[k]) out.push(withNoun(shortName(worn.ids[k]), AFTER[k]));
+  if (pub.mark) out.push(markText(pub));
   const t = out.join(", ");
   return t ? `${t.charAt(0).toUpperCase()}${t.slice(1)}.` : "";
 }
@@ -86,6 +89,7 @@ export async function drawBuild(pub, { layout = "qwerty", moving = false, keepSt
   const info = worn.ids.board && keyboardInfo(worn.ids.board);
   if (pub.free) names.unshift("a board of their own");
   if (info) names.unshift(`board ${boardName(info).toLowerCase()}`);
+  if (pub.mark) names.push(markText(pub));
   return describeBuild(r, { parts: names });
 }
 export const setMoving = (on, keepStill) => setKeyboardStill(keepStill || !on);

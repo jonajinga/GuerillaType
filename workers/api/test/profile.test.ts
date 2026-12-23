@@ -437,6 +437,24 @@ describe("public profile: the active build (release K7)", () => {
     const b = build(true, { name: "Everyday", settings: {}, parts: ["keyboard-caps-olive", "keyboard-caps-navy", "keyboard-form-60", "keyboard-form-75", "frame-rope", "keyboard-nothing", 7, "<b>", "keyboard-case-silver"] })!;
     expect(b.parts).toEqual(["keyboard-caps-olive", "keyboard-form-60", "keyboard-case-silver"]);
   });
+  it("keeps a mark of 10, 50, or 100 hours, with a whole keyboard alone, and refuses any other", () => {
+    const marked = (mark: unknown, parts = ["keyboard-form-60"]) => build(true, { name: "Everyday", settings: {}, parts, mark });
+    for (const m of [10, 50, 100]) expect(marked(m)!.mark).toBe(m);
+    for (const m of [0, 9, 11, 73, 1000, -10, 10.5, "50", "<b>", true, null, [50], { hours: 50 }]) expect(marked(m)).toEqual({ name: "Everyday", settings: {}, parts: ["keyboard-form-60"] });
+    expect(marked(50, ["keyboard-caps-olive"])!.mark).toBeUndefined();
+    expect(build(false, { name: "Everyday", settings: {}, parts: ["keyboard-form-60"], mark: 50 })).toBeUndefined();
+  });
+  it("the mark is on the page with the keyboard, and Show my keyboard off takes away one already kept", async () => {
+    const { u, h } = await signIn();
+    const publish = (show: boolean) => call("PUT", "/me/public", h, { profileId: PROFILE, summary: { streakDays: 1, bests: {}, achievements: 0, activity: {}, show: { keyboard: show }, build: { name: "Everyday", settings: {}, parts: ["keyboard-form-60"], mark: 100 } } });
+    const seen = async () => (await (await call("GET", `/u/${u.handle}`, anonHeaders())).json<any>()).summary;
+    expect((await publish(true)).status).toBe(200);
+    expect((await seen()).build.mark).toBe(100);
+    expect((await publish(false)).status).toBe(200);
+    expect((await seen()).build).toBeUndefined();
+    const kept = await env.DB.prepare("SELECT summary FROM public_profiles WHERE user_id = ?").bind(u.id).first<{ summary: string }>();
+    expect(kept!.summary).not.toMatch(/mark|keyboard-form-60/);
+  });
   it("reads a sold light the build does not wear as Steady", () => {
     const b = build(true, { name: "Everyday", settings: { light: { mode: "ripple", color: "blue" } }, parts: [] })!;
     expect(b.settings).toEqual({ light: { color: "blue" } });
