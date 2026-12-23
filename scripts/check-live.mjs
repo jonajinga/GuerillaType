@@ -559,7 +559,7 @@ console.log("\n## F4. A race as a video (release 484)");
   chk(/^release: 484$/m.test(cl8) && /^order: 512$/m.test(cl8) && /^accounts: true$/m.test(cl8) && /^- New: Make a video/m.test(cl8) && !/[–—]/.test(cl8) && /## Release 484: A race as a video/.test(read("CHANGELOG.md")), "What's new has release 484, about accounts alone, and CHANGELOG.md has Release 484");
   chk(/A race as a video \(A7, question 18\) is built as release 484/.test(plan) && /Left out: racers' pictures/.test(plan), "the plan says what the video built and what it left out");
   const css = read("src/assets/css/partials/pages/practice.css");
-  const vcss = css.slice(css.indexOf(".live-replay__video{"), css.indexOf(".live-watch--driven .live-watch__cursor{transition:transform"));
+  const vcss = css.slice(css.indexOf(".live-replay__video{"), css.indexOf(".live-watch--driven .live-watch__cursor{"));
   chk(vcss.length > 100 && !/text-overflow:ellipsis/.test(vcss) && !/animation|@keyframes/.test(vcss) && /\.live-replay__video-row\{display:flex;flex-wrap:wrap/.test(vcss), "the video panel wraps and nothing is cut, with no ellipsis and no animation of its own");
   chk(/id=\$\{id\}|`\$\{id\}-video/.test(rview) || /`\$\{id\}-video-make`/.test(rview), "the video's ids follow the replay's, under the tt-lr prefix");
 }
