@@ -269,14 +269,15 @@ const given = new Map();
   chk(new Set(week).size >= 14, `a week draws on at least 14 of the ${todaySet.libraryKinds} kinds`, [...new Set(week)].join());
   /* Nothing twice until its kind has been all used: among the picks
      dealt (not brought by the date), the first `size` of a kind are all
-     different. The quote is not dealt, so it is not counted here. On an
+     different. The quote and the poem of the day are not dealt, so they
+     are not counted here. On an
      author's day (T6) a slot is dealt and then given to the author, so
      the text dealt there has had its turn: the order is read from the
      deal with no themes, which section R proves is the same deal. */
   const dealtPlain = picks.unthemed().flatMap((m) => m.days).flatMap((d) => d.p);
   const twice = [];
   for (const kind of Object.keys(picks.sizes)) {
-    const run = dealtPlain.filter((p) => p.k === kind && !byDate(p)).map((p) => p.id);
+    const run = dealtPlain.filter((p) => p.k === kind && !byDate(p) && p.why !== "The poem of the day").map((p) => p.id);
     const firstRound = run.slice(0, picks.sizes[kind]);
     if (new Set(firstRound).size !== firstRound.length) twice.push(kind);
   }
