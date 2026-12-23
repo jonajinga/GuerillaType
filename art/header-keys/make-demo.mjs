@@ -26,3 +26,11 @@ writeFileSync(out + "/header.html", `<!DOCTYPE html><html ${h.at} data-theme="li
 mkdirSync(out + "/icons", { recursive: true }); for (const f of icons) copyFileSync(`${site}/assets/img/icons/${f}`, `${out}/icons/${f}`);
 for (const f of ["demo.js", "keys.js"]) copyFileSync(here + f, `${out}/${f}`);
 console.log("fonts", [...fonts].map((f) => f.split("/").pop()).join(", "));
+/* One file with nothing to fetch: a page shown inside another may be refused
+   its fonts, its modules, and drawings kept in another file. */
+const type = { woff2: "font/woff2", svg: "image/svg+xml", png: "image/png" }, data = (f) => `data:${type[f.split(".").pop()]};base64,${readFileSync(`${out}/${f}`).toString("base64")}`;
+const style = readFileSync(out + "/header.css", "utf8").replace(/@font-face\{[^}]*\}/g, (x) => [...fonts].some((f) => x.includes("fonts/" + f.split("/").pop())) ? x : "").replace(/url\("?((?:fonts|icons)\/[\w.-]+)"?\)/g, (m, f) => `url("${data(f)}")`);
+const sprite = readFileSync(out + "/menu-icons.svg", "utf8").replace(/<\?xml[^>]*>/, "").replace(/<svg/, '<svg style="display:none"').replace(/ id="/g, ' id="mi-');
+const script = "{" + readFileSync(here + "keys.js", "utf8").replace("export ", "") + readFileSync(here + "demo.js", "utf8").replace(/^import .*$/m, "").replace("\"brand-light.png\" : \"brand.png\"", `"${data("brand-light.png")}" : "${data("brand.png")}"`) + "}";
+const whole = readFileSync(out + "/header.html", "utf8").replace('<link rel="stylesheet" href="header.css">', () => `<style>${style}</style>`).replace(/menu-icons\.svg#/g, "#mi-").replace(/src="((?:brand|coin)[\w.-]*)"/g, (m, f) => `src="${data(f)}"`).replace('<script type="module" src="demo.js"></script>', () => sprite + "<script>" + script.replace(/<\/script/g, "<\\/script") + "</script>");
+writeFileSync(out + "/header.html", whole); console.log("one file,", Math.round(whole.length / 1024), "KB");
