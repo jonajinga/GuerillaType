@@ -1,9 +1,10 @@
 /* The race, word by word (viz/race-chart.js; plans/race-results.md, section
-   6). The readout is in the page's flow, so it is never cut off: above the
-   chart by touch, under it where there is a pointer; the drawing is made at the width it has. A racer brought forward
+   6). The readout is above the chart by touch, in the page's flow. Where
+   there is a pointer it opens under the chart, over what follows: room kept
+   for it in the flow stood as a wide empty band at rest. The drawing is made at the width it has. A racer brought forward
    is heavier and the rest are faint, and every line ends in its mark, so
    nothing is told by color alone. */
-.race-chart{display:flex;flex-direction:column;margin:var(--space-4) 0 0;text-align:left;font-family:var(--font-sans)}
+.race-chart{position:relative;display:flex;flex-direction:column;margin:var(--space-4) 0 0;text-align:left;font-family:var(--font-sans)}
 .race-chart__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3)}
 .race-chart__name-row{display:flex;align-items:center;min-width:0}
 .race-chart__name-row .info-btn{margin-left:-6px}
@@ -12,7 +13,7 @@
 .race-chart__read{min-height:44px;margin:var(--space-2) 0 0;padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
 .race-chart__read[data-rest]{visibility:hidden}
 @media (hover:none), (max-width:47.99em){.race-chart__read[data-rest]{display:none}}
-@media (hover:hover){.race-chart__why{order:1}.race-chart__read{order:2;margin:0}.race-chart__table{order:3}}
+@media (hover:hover){.race-chart__why{order:1}.race-chart__read{position:absolute;top:100%;inset-inline:0;z-index:2;margin:0;box-shadow:0 0 0 1px var(--rule),0 8px 24px rgb(0 0 0 / .18);pointer-events:none}.race-chart__table{order:3}}
 .race-chart__read p{margin:0;font-weight:var(--fw-semibold);color:var(--fg-0);overflow-wrap:anywhere}
 .race-chart__word{font-family:var(--font-mono, ui-monospace, monospace);font-weight:var(--fw-regular, 400)}
 .race-chart__read ul{list-style:none;margin:var(--space-1) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:2px var(--space-5)}
