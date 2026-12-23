@@ -77,6 +77,12 @@ if (!SITE) {
     if (imgs.some((t) => !/loading="?lazy/.test(t) || !/width="?140/.test(t) || !/height="?210/.test(t))) bad.push(`${id}: a cover without its size or lazy loading`);
     if (new Set(imgs.map((t) => (/src="?([^" >]+)/.exec(t) || [])[1])).size !== imgs.length) bad.push(`${id}: a cover twice`);
   }
+  /* The first shelf's covers go before every other picture, and the shelves'
+     below go after: all asked for alike, the first came last on a slow
+     line (December 23, 2026). */
+  const recAt = html.indexOf("library-rec-title"), recImgs = [...html.slice(recAt, html.indexOf("</section>", recAt)).matchAll(/<img[^>]*>/g)].map((m) => m[0]);
+  const late = sections.flatMap(([, , body]) => [...body.matchAll(/<img[^>]*>/g)].map((m) => m[0])).filter((t) => !/fetchpriority="?low/.test(t));
+  chk(recAt > 0 && recImgs.length >= 4 && recImgs.every((t) => /loading="?eager/.test(t) && /fetchpriority="?high/.test(t)) && !late.length, "A5 the first shelf's covers are asked for at once and before every other, the shelves' below after them", `${recImgs.length} first, ${late.length} below not after them`);
   chk(bad.length === 0, "A4 each shelf's See all is its own page, each card a link to a real page, each cover lazy with its size, no cover twice", bad.slice(0, 4).join("; "));
   chk(!/library-parts|lib-parts|ap-links|More in the Library/.test(front), "A5 the menu's links are not repeated on the page (no grid of the Library's parts under the shelves)");
   chk(/id="?library-all"?/.test(front) && front.lastIndexOf("library-shelf-") < front.indexOf("library-all"), "A5b All books follows the last shelf");

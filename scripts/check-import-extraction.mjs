@@ -206,7 +206,7 @@ async function importAndRead(page, name, mimeType, buffer) {
   await page.waitForSelector('#uploader[data-ready="true"]', { state: "attached", timeout: 30000 });
 
   await page.setInputFiles("#uploader-file", { name, mimeType, buffer });
-  await page.waitForFunction(() => document.querySelector("#paste-text").value.length > 200, { timeout: 60000 });
+  await page.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 200, { timeout: 60000 });
   await page.click("#paste-save");
   await page.waitForSelector("#import-done:not([hidden])", { timeout: 30000 });
 

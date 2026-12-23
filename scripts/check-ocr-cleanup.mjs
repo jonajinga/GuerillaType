@@ -1079,7 +1079,7 @@ async function uploadBook() {
     mimeType: "text/plain",
     buffer: Buffer.from(BOOK, "utf8"),
   });
-  await page.waitForFunction(() => document.querySelector("#paste-text").value.length > 0,
+  await page.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 0,
     null, { timeout: 60000 });
   await panelSourceIs("file").catch(() => {});
 }
@@ -1219,7 +1219,7 @@ await page.setInputFiles("#uploader-file", {
   mimeType: "text/plain",
   buffer: Buffer.from(PASTE_CLEAN, "utf8"),
 });
-await page.waitForFunction(() => document.querySelector("#paste-text").value.length > 0,
+await page.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 0,
   null, { timeout: 60000 });
 await settle();
 st = await panelState();

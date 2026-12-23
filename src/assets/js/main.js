@@ -26,6 +26,7 @@ import "./pwa.js";
 try {
   if (new URLSearchParams(location.search).get("debug") === "1" || localStorage.getItem("tt:debug") === "true") import("./debug-overlay.js");
 } catch {}
+import { bootStarted, bootFailed } from "./util/boot-failed.js";
 import { fence } from "./room.js";
 import { applyLook } from "./look.js";
 import { setMotionPref } from "./util/motion.js";
@@ -243,6 +244,8 @@ wireShareButtons();
   });
   window.addEventListener("appinstalled", () => Analytics.pwaInstalled({ page: slug }));
 })();
+
+bootStarted();
 
 // ── Apply user preferences that affect global CSS ────────────────
 // data-whitespace drives the typing-surface space marker; data-cursor
@@ -552,6 +555,8 @@ const map = {
     .then((m) => m.mountStats({ root: document.getElementById("main") || document.body }))
     .catch((err) => {
       console.warn("[boot] stats", err);
+      /* Scripts of two builds: the page loads itself again, or says so. */
+      if (err instanceof SyntaxError && window.gtBoot && window.gtBoot.failed(err)) return;
       /* Show what is there (stats.njk, data-stats-drawing). */
       document.documentElement.removeAttribute("data-stats-drawing");
       const host = document.getElementById("main");
@@ -649,7 +654,7 @@ const map = {
   /* The picture page (release 38, A6), in both builds. */
   "you-picture": () => import("./pages/picture-boot.js" + _v),
 };
-if (map[page]) map[page]().catch((err) => console.warn("[boot]", page, err));
+if (map[page]) map[page]().catch((err) => bootFailed(page, err));
 
 /* The tour (release 120; tour/tour.js): loaded only while a tour is
    going (tt:tour) or asked for (?tour), or when a Take the tour link is

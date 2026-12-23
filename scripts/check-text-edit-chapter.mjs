@@ -219,7 +219,7 @@ const openAt = async (p, hash, { waitBox = true } = {}) => {
   await p.goto("about:blank");
   await p.goto(`${B}/texts/add/${hash}`, { waitUntil: "domcontentloaded" });
   await p.waitForSelector('#uploader[data-ready="true"]', { state: "attached", timeout: 60000 });
-  if (waitBox) await p.waitForFunction(() => document.querySelector("#paste-text").value.length > 0 && !document.querySelector("#paste-text").disabled, null, { timeout: 60000 });
+  if (waitBox) await p.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 0 && !document.querySelector("#paste-text").disabled, null, { timeout: 60000 });
 };
 const save = async (p, id) => {
   await p.click("#paste-save");
@@ -537,7 +537,7 @@ console.log("\n## I. A text over the limit is edited by chapter");
   chk(await p.evaluate(() => document.querySelector("#paste-text").disabled && document.querySelector("#paste-save").disabled), "I. and the box and Save are off");
   chk(!(await p.evaluate(() => document.querySelector("#edit-chapter").disabled)) && (await optionsOf(p)).includes("2. The Enormous Chapter"), "I. its option stays, unmarked, and the choice still works");
   await p.selectOption("#edit-chapter", "3");
-  await p.waitForFunction(() => document.querySelector("#paste-text").value.startsWith("## Short two"), null, { timeout: 30000 });
+  await p.waitForFunction(() => document.querySelector("#paste-text")?.value.startsWith("## Short two"), null, { timeout: 30000 });
   chk(true, "I. so another chapter of it can be edited");
   await ctx.close();
 }
@@ -549,7 +549,7 @@ console.log("\n## J. Changing the choice");
   await seedAll(p);
   await openAt(p, `#edit-${NOVEL.id}-chapter-2`);
   await p.selectOption("#edit-chapter", "4");
-  await p.waitForFunction(() => document.querySelector("#paste-text").value.startsWith("## The Street"), null, { timeout: 30000 });
+  await p.waitForFunction(() => document.querySelector("#paste-text")?.value.startsWith("## The Street"), null, { timeout: 30000 });
   chk(!(await p.$("#confirm-modal[open]")) && p.url().endsWith("-chapter-4"), "J. with nothing changed, it goes straight to the other address");
   chk(dialogs.length === 0, "J. and the browser asks nothing");
   const mine = (await boxOf(p)) + "\n\nMy new words.";
@@ -570,13 +570,13 @@ console.log("\n## J. Changing the choice");
   await p.selectOption("#edit-chapter", "5");
   await p.waitForSelector("#confirm-modal[open]", { timeout: 10000 });
   await p.click("#confirm-modal [data-ok]");
-  await p.waitForFunction(() => document.querySelector("#paste-text").value.startsWith("## Nantucket"), null, { timeout: 30000 });
+  await p.waitForFunction(() => document.querySelector("#paste-text")?.value.startsWith("## Nantucket"), null, { timeout: 30000 });
   chk(p.url().endsWith("-chapter-5") && dialogs.length === 0, "J. going on opens the other chapter, and the browser's own question is not asked as well", `dialogs: ${dialogs.join(",")}`);
   eq(await p.inputValue("#paste-title"), NOVEL.title, "J. and the changes are gone");
   eq((await docOf(p, NOVEL.id)).map((c) => c.paragraphs.length), [6, 6, 6, 6, 6], "J. nothing was saved");
   /* From a chapter to the whole text, and back. */
   await p.selectOption("#edit-chapter", "0");
-  await p.waitForFunction(() => document.querySelector("#paste-text").value.startsWith("## The Carpet-Bag"), null, { timeout: 30000 });
+  await p.waitForFunction(() => document.querySelector("#paste-text")?.value.startsWith("## The Carpet-Bag"), null, { timeout: 30000 });
   chk(p.url().endsWith(`#edit-${NOVEL.id}`), "J. the whole text is at the plain address");
   await ctx.close();
 }
@@ -659,7 +659,7 @@ console.log("\n## M. A novel of about 6.5 million characters in 26 chapters");
   await p.goto("about:blank");
   const tOpen = Date.now();
   await p.goto(`${B}/texts/add/#edit-${NOV.id}-chapter-3`, { waitUntil: "domcontentloaded" });
-  await p.waitForFunction(() => document.querySelector("#paste-text").value.length > 0 && !document.querySelector("#paste-text").disabled, null, { timeout: 120000 });
+  await p.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 0 && !document.querySelector("#paste-text").disabled, null, { timeout: 120000 });
   const openMs = Date.now() - tOpen;
   await p.waitForSelector("#import-preview:not([hidden])", { timeout: 60000 });
   const previewMs = Date.now() - tOpen;

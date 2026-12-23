@@ -69,7 +69,7 @@ await p.setInputFiles("#uploader-file", {
   mimeType: "text/plain",
   buffer: Buffer.from(BOOK, "utf8"),
 });
-await p.waitForFunction(() => document.querySelector("#paste-text").value.length > 0, null, { timeout: 30000 });
+await p.waitForFunction(() => document.querySelector("#paste-text")?.value.length > 0, null, { timeout: 30000 });
 
 const notice = await p.textContent("#paste-notice").catch(() => "");
 chk(/whole text is saved/i.test(notice || ""), "big upload says the whole text is kept, not the preview", JSON.stringify((notice || "").slice(0, 60)));
