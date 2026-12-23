@@ -17,8 +17,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-start-key.mjs
           (npm run start-key; needs _site served, an OG_SKIP=1 build is fine) */
-import { readFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
 import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
@@ -35,7 +34,7 @@ console.log("A. The source");
      race, a page read again after an error, and the way on from a list. */
   const NOT = /^(Start with the first step|Race live|Practice slow)/;
   const EXEMPT = new Set(["src/assets/js/pages/duel-run.js:Try again", "src/assets/js/pages/duel-run.js:Take a test"]);
-  const files = execFileSync("git", ["ls-files", "src/*.njk", "src/_includes", "src/assets/js", "src/guide"], { encoding: "utf8" }).split("\n").filter((f) => /\.(njk|js)$/.test(f));
+  const files = ["src", "src/_includes", "src/assets/js"].flatMap((d) => readdirSync(d, { recursive: d !== "src" }).map((f) => `${d}/${f}`)).filter((f) => /\.(njk|js)$/.test(f));
   const missing = [], wrong = []; let marked = 0;
   for (const f of files) for (const m of readFileSync(f, "utf8").matchAll(/<(a|button)\b((?:[^<>]|\{%[^%]*%\}|\$\{[^}]*\})*btn--primary(?:[^<>]|\{%[^%]*%\}|\$\{[^}]*\})*)>((?:\{%[^%]*%\}|<span[^>]*>|\s)*)([^<{$]*)/g)) {
     const words = m[4].trim(), on = /data-start-key/.test(m[2]); if (on) marked++;
