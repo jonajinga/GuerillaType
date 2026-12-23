@@ -2,7 +2,7 @@
 
 Written December 23, 2026, at the owner's request of the same day, with a picture of the Coach page: "there are many instances where we have a great page broght down by plain text like here in the coaching page. surely we can come up with world class design/best in class design here and in other places like this?"
 
-The owner approved it whole on December 23, 2026, with the recommended answer to every question in section 5: "i approve the plain to seen and the footer plans entirely". Each release takes the next free number; PS1 to PS7 are working names. PS2, Coach, is built first and brings the family. The boards are a private page; the coordinating session holds its address. The code that draws them is in `notes/boards/plain-to-seen/` and is no part of the built site. Every figure in them comes from the site's own code, run on a made-up history.
+The owner approved it whole on December 23, 2026, with the recommended answer to every question in section 5: "i approve the plain to seen and the footer plans entirely". Each release takes the next free number; PS1 to PS7 are working names, and all seven are built. The second sweep, signed in, is still to come (question 8). The boards are a private page; the coordinating session holds its address. The code that draws them is in `notes/boards/plain-to-seen/` and is no part of the built site. Every figure in them comes from the site's own code, run on a made-up history.
 
 The two faults in the owner's picture, a count of 102.2 presses and mix-ups out of order, were mended apart from this plan, on `task/coach-figures`.
 

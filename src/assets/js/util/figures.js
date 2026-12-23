@@ -41,6 +41,27 @@ export function barsHtml(rows, { top = 0, usual = null, gap = false, words = "",
   return drawn("fig-bars", html, words, tag) + (usual && usual.text ? `<${tag} class="fig-key" aria-hidden="true"><i></i>${esc(usual.text)}</${tag}>` : "");
 }
 
+/* Upright bars from zero, as the items of a list, each with its figure
+   over it and its name under it: { name, v, fig, say }. One with no
+   figure yet is an empty mark. */
+export function columnsHtml(items) {
+  const top = Math.max(...items.map((x) => x.v || 0)) || 1;
+  return items.map((x) => `<li class="fig-col"><span class="visually-hidden" data-tip-sub>${esc(x.say)}</span><span class="fig-col__in" aria-hidden="true">${x.v == null ? "<u></u>" : `<b>${esc(x.fig)}</b><i style="height:${pct((x.v / top) * 100)}%"></i>`}</span><span class="fig-col__name" aria-hidden="true">${esc(x.name)}</span></li>`).join("");
+}
+
+/* One share and its figure, on a tile. */
+export const barTile = (share, text) => `<span class="fig-bar fig-bar--track">${barHtml(share, 1)}</span><small>${esc(text)}</small>`;
+/* The two smallest drawings, for a tile with a name and no axis: a line
+   of points, oldest first, and plain columns from zero. */
+export function sparkHtml(points) {
+  const lo = Math.min(...points), span = Math.max(...points) - lo || 1;
+  return `<svg class="fig-spark" viewBox="0 0 100 34" preserveAspectRatio="none" focusable="false"><path d="M${points.map((v, i) => `${r1((i / Math.max(1, points.length - 1)) * 100)} ${r1(31 - ((v - lo) / span) * 28)}`).join("L")}"/></svg>`;
+}
+export function colsHtml(values) {
+  const top = Math.max(...values, 0) || 1;
+  return `<span class="fig-mini">${values.map((v) => `<i style="height:${pct((v / top) * 100)}%"></i>`).join("")}</span>`;
+}
+
 /* One pair: the key wanted, then the key pressed, and how often. */
 export const pairHtml = (x) => `${capHtml(x.want)}<svg viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h20M16 1.5 21.5 6 16 10.5"/></svg>${capHtml(x.typed, { wrong: true })}<b>${esc(x.n)}</b>`;
 /* The keys mixed up: the one wanted, then the one pressed, and how often. */

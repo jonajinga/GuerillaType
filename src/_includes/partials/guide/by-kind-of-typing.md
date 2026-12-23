@@ -19,8 +19,8 @@ Open [Stats](/stats/#by-kind) and choose **By kind of typing**, under Speed and 
 
 ### What each row shows
 
-A row gives the name of the group, how many runs it holds, and, at the right, their average speed and accuracy. The rows come with the most runs first, and the faster group first among equals. A run that belongs to no group of the view you chose is left out of that view. A flagged run is left out everywhere.
+A row gives the name of the group, how many runs it holds, their average accuracy, and a bar as long as their average speed, with the speed at its end. The fastest group comes first. With two groups or more, a mark on each bar stands at your average over all the runs shown. A run that belongs to no group of the view you chose is left out of that view. A flagged run is left out everywhere.
 
 ### Finding the kind to practice
 
-A kind with a low speed and many runs is the one that holds your average down, so it is the one to practice. The row for the report on the list of reports names your fastest kind once two kinds have 3 runs each.
+A kind whose bar stops short of the mark, and that has many runs, is the one that holds your average down, so it is the one to practice. The row for the report on the list of reports names your fastest kind once two kinds have 3 runs each.
