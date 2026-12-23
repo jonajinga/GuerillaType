@@ -619,7 +619,7 @@ async function openEb(id) {
      information sheet. */
   const place0 = share.done === 0 ? "Not typed yet." : share.done >= share.total ? "Typed to its end." : `${share.pct}% typed.`;
   lead.innerHTML = `<p class="reader__eb-place" data-eb-place>${esc(place0)}</p>`
-    + `<div class="reader__eb-go ap-pair"><a class="btn btn--primary" href="${esc(m.ebPracticeUrl(id))}" data-eb-whole>${place ? "Continue" : "Type the whole article"}</a><a class="btn" href="${esc(m.ebOpeningUrl(id))}" data-eb-opening>Type the opening paragraph</a></div>`;
+    + `<div class="reader__eb-go ap-pair"><a class="btn btn--primary" data-start-key href="${esc(m.ebPracticeUrl(id))}" data-eb-whole>${place ? "Continue" : "Type the whole article"}</a><a class="btn" href="${esc(m.ebOpeningUrl(id))}" data-eb-opening>Type the opening paragraph</a></div>`;
   const sheetId = "eb-article-about";
   const oldSheet = document.getElementById(sheetId);
   if (oldSheet) oldSheet.remove();

@@ -1,0 +1,8 @@
+---js
+{
+  pagination: { data: "subjectUnits", size: 1, alias: "su" },
+  eleventyExcludeFromCollections: true,
+  permalink: (data) => `/data/courses/${data.su.file}.json`,
+}
+---
+{{ su.data | safe }}

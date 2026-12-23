@@ -1,0 +1,84 @@
+---
+layout: layouts/base.njk
+title: "A unit"
+description: "Type a unit of a subject. Each sentence draws a part of the picture, and a short check asks what you learned."
+permalink: /courses/unit/
+pageSlug: course-unit
+hideBreadcrumbs: true
+hidePageHeader: true
+---
+{#- One unit of a subject (plans/stories-and-courses.md, C1). One page for
+    every unit: ?c= names the subject and ?u= the unit's number. Its
+    sentences are played as a picture story (pages/story-boot.js), and
+    then pages/unit-boot.js asks for its terms and its check. No gorilla:
+    it opens and closes stories alone. -#}
+{% import "partials/apple.njk" as apple %}
+<div class="story unit" id="story" data-kind="unit" data-state="start" data-view="picture">
+  <header class="story__bar">
+    <a class="btn btn--quiet btn--icon story__leave" href="/courses/" aria-label="All subjects" data-tip="All subjects">{% inlineSvg "x" %}</a>
+    <p class="story__place" id="story-place" aria-live="off"></p>
+    <button type="button" class="btn btn--quiet btn--icon" id="story-describe" aria-label="Describe the picture" aria-keyshortcuts="Shift+Enter" data-tip="Describe the picture (Shift+Enter)">{% inlineSvg "eye" %}</button>
+    <button type="button" class="btn btn--quiet btn--icon" id="story-sound" aria-pressed="true" aria-label="Story sounds" data-tip="Story sounds"><span id="story-sound-icon">{% inlineSvg "volume-2" %}</span></button>
+    <a class="info-btn" href="{{ 'subjects' | guideHref }}" aria-label="About subjects" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
+  </header>
+  <div id="story-reader"></div>
+  {% infoSheet "page-about", "About subjects", "subjects" %}<p class="info-sheet__lede">Type a sentence, and the picture gains the part it speaks of.</p>{% endinfoSheet %}
+  <div class="story__body">
+    <div class="story__stage">
+      <div class="story__picture" id="story-picture" aria-hidden="true"></div>
+    </div>
+    <p class="story__caption" id="story-caption"></p>
+
+    <section class="story__start" id="story-start" aria-labelledby="story-title">
+      <header class="ap-head story__head"><h1 class="story__title" id="story-title" tabindex="-1">A unit</h1></header>
+      <p class="story__by" id="story-by"></p>
+      <p class="story__missing" id="story-missing" role="status" hidden></p>
+      <div class="story__view">{{ apple.seg("Show", [["picture", "Picture"], ["captions", "Captions"], ["words", "Words only"]], "picture", "story-view") }}</div>
+      <div class="story__acts">
+        <button type="button" class="btn btn--primary btn--big story__go" id="story-go" data-start-key disabled>Start</button>
+        <button type="button" class="btn btn--big" id="unit-again" hidden>Take the check</button>
+      </div>
+    </section>
+
+    <section class="story__run" id="story-run" aria-label="The unit" hidden>
+      <div class="tt-stage story__type" id="story-type" data-mode="story" data-state="idle" data-focused="false">
+        <input id="story-input" class="tt-input" type="text"
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+               inputmode="text" enterkeyhint="done"
+               aria-label="Type the sentence here" aria-autocomplete="none"
+               data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+        <p class="tt-focus-prompt"><span class="tt-focus-prompt__click">Click or press a key to type</span><span class="tt-focus-prompt__tap">Tap to type</span></p>
+        <div id="story-text" class="tt-text tt-text--full tt-text--all-lines" aria-live="off" translate="no"></div>
+      </div>
+    </section>
+
+    {#- The terms, each typed once, and the check. -#}
+    <section class="unit__study" id="unit-study" aria-labelledby="unit-ask" hidden>
+      <h2 class="unit__ask" id="unit-ask"></h2>
+      <p class="unit__means" id="unit-means"></p>
+      <form class="unit__form" id="unit-form" novalidate>
+        <input class="unit__answer" id="unit-answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
+               aria-labelledby="unit-ask" aria-describedby="unit-means" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+        <div class="story__acts">
+          <button type="submit" class="btn btn--primary btn--big" id="unit-mark">Check</button>
+          <button type="button" class="btn btn--big" id="unit-hint">First letter</button>
+        </div>
+      </form>
+      <div class="unit__told" id="unit-told" role="status"></div>
+      <div class="story__acts"><button type="button" class="btn btn--primary btn--big" id="unit-next" hidden>Next</button></div>
+    </section>
+
+    <section class="story__end" id="story-end" aria-labelledby="story-end-title" hidden>
+      <h2 class="story__title" id="story-end-title" tabindex="-1">Done</h2>
+      <p class="story__by" id="story-end-line"></p>
+      <div class="story__acts">
+        <a class="btn btn--primary btn--big" id="unit-on" href="/courses/">All subjects</a>
+        <button type="button" class="btn btn--big" id="story-again">Type it again</button>
+      </div>
+      <div class="story__whole" id="story-whole" hidden></div>
+      <details class="unit__sources"><summary id="unit-read"></summary><ul id="unit-sources"></ul></details>
+      <p class="unit__wrong">Something wrong here? <a href="/contact/?about=problem">Tell me</a>.</p>
+    </section>
+  </div>
+</div>
+<script type="module" src="/assets/js/pages/story-boot.js?v={{ cssVersion }}"></script>

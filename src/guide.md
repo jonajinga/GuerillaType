@@ -119,6 +119,8 @@ crumbs:
 {% include "partials/guide/the-hand-guide.md" %}
 {% include "partials/guide/your-own-lessons.md" %}
 {% include "partials/guide/picture-stories.md" %}
+
+{% include "partials/guide/subjects.md" %}
 {% include "partials/guide/drills.md" %}
 {% include "partials/guide/drills-made-from-your-typing.md" %}
 {% include "partials/guide/drills-by-language.md" %}

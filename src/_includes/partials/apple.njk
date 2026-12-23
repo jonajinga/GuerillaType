@@ -117,7 +117,7 @@
 {% endmacro %}
 
 {#- Two equal buttons: the first the main one. Each b = { label, href or
-    id (a button), icon, attrs }. -#}
+    id (a button), icon, attrs, start }. -#}
 {% macro pair(a, b, o = {}) %}
 <div class="ap-pair{% if o.cls %} {{ o.cls }}{% endif %}">
   {{ _btn(a, true) }}
@@ -126,9 +126,9 @@
 {% endmacro %}
 {% macro _btn(b, primary) -%}
 {%- if b.href -%}
-<a class="btn{% if primary %} btn--primary{% endif %}" href="{{ b.href }}"{% if b.id %} id="{{ b.id }}"{% endif %}{% if b.attrs %} {{ b.attrs | safe }}{% endif %}>{% if b.icon %}{% inlineSvg b.icon %}{% endif %}<span>{{ b.label }}</span></a>
+<a class="btn{% if primary %} btn--primary{% endif %}"{% if b.start %} data-start-key{% endif %} href="{{ b.href }}"{% if b.id %} id="{{ b.id }}"{% endif %}{% if b.attrs %} {{ b.attrs | safe }}{% endif %}>{% if b.icon %}{% inlineSvg b.icon %}{% endif %}<span>{{ b.label }}</span></a>
 {%- else -%}
-<button type="button" class="btn{% if primary %} btn--primary{% endif %}"{% if b.id %} id="{{ b.id }}"{% endif %}{% if b.attrs %} {{ b.attrs | safe }}{% endif %}>{% if b.icon %}{% inlineSvg b.icon %}{% endif %}<span>{{ b.label }}</span></button>
+<button type="button" class="btn{% if primary %} btn--primary{% endif %}"{% if b.start %} data-start-key{% endif %}{% if b.id %} id="{{ b.id }}"{% endif %}{% if b.attrs %} {{ b.attrs | safe }}{% endif %}>{% if b.icon %}{% inlineSvg b.icon %}{% endif %}<span>{{ b.label }}</span></button>
 {%- endif -%}
 {%- endmacro %}
 
@@ -170,12 +170,13 @@
 
 {#- The empty state (the board's B5): one line and one action. o = { cls
     (ap-empty--in for one inside a page, under its title), id, hidden,
-    attrs, href or button id, primary (default true) }. -#}
+    attrs, href or button id, primary (default true), start (it starts
+    typing: the one key that is always up, plans/keys.md) }. -#}
 {% macro empty(line, action, o = {}) %}
 <div class="ap-empty{% if o.cls %} {{ o.cls }}{% endif %}"{% if o.id %} id="{{ o.id }}"{% endif %}{% if o.attrs %} {{ o.attrs | safe }}{% endif %}{% if o.hidden %} hidden{% endif %}>
   <p class="ap-empty__line">{{ line }}</p>
   {%- if action and o.href %}
-  <a class="btn{% if o.primary != false %} btn--primary{% endif %} btn--big{% if o.btnCls %} {{ o.btnCls }}{% endif %}" href="{{ o.href }}">{{ action }}</a>
+  <a class="btn{% if o.primary != false %} btn--primary{% endif %} btn--big{% if o.btnCls %} {{ o.btnCls }}{% endif %}"{% if o.start %} data-start-key{% endif %} href="{{ o.href }}">{{ action }}</a>
   {%- elif action %}
   <button type="button" class="btn{% if o.primary != false %} btn--primary{% endif %} btn--big{% if o.btnCls %} {{ o.btnCls }}{% endif %}"{% if o.button %} id="{{ o.button }}"{% endif %}>{{ action }}</button>
   {%- endif %}

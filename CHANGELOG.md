@@ -13,12 +13,112 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - `scripts/import-gutenberg.mjs` reads Project Gutenberg's web pages, which mark their headings, notes, and page numbers as the plain texts do not. It finds the chapters by the page's own headings, leaves out notes, captions, page numbers, contents, and publishers' lists, and hands the rest to the Standard Ebooks importer, so both kinds of book are cut and checked by the same rules. `scripts/lib/gutenberg-books.json` lists the books, with what each needed said of it, and `scripts/fetch-gutenberg.mjs` saves the pages from a mirror Gutenberg names for programs.
 - The library has 1,722 books on its list with these. A new book is one page on the site's host and two files on the data host, and the 157 are 82 MB of text, about 30 MB as the repository packs it.
-- The built site with its reading data passes 20,000 files, so `MAX_WHOLE` is 24,000. What a deploy sends stays under 13,000. A copy of the site on Cloudflare Pages' free plan now needs a data host of its own; `docs/your-own-copy.md` says so.
+- The built site with its reading data passes 20,000 files, which `MAX_WHOLE` now allows, to 24,000. What a deploy sends stays under 13,000. A copy of the site on Cloudflare Pages' free plan now needs a data host of its own; `docs/your-own-copy.md` says so.
 - Every book holds every word it was given (0 missing, 0 extra), and what was left out before that is listed for each in its report, which was searched for passages that belong to the book.
 - Read in samples by second readers (coding agents, not people): 43,000 words of the first 25 books, then three passages from each of the rest. The faults they found, footnotes in the text, lost first letters, lines of title pages, lists of contents, and words in capitals, became rules for every book. The books were not read whole.
 - Left out of the batch for faults or for what they say: a treatise on color full of diagrams, a school reader printed with its words cut into syllables, a handbook of speaking whose exercises point to its own pages, and a businessman's memoir that turns on Jews.
 - The descriptions are our own, and a book page says where its text is from. A book with no cover picture has one drawn in CSS from its title.
 - `sync-standard-ebooks.mjs check` asks GitHub for the list of repositories, in place of the site's feed. It is not tested yet.
+## Release 820: the button that starts typing is a key (2026-12-23)
+
+- The first of two releases of plans/keys.md. The one button on a page that starts typing (Start typing, Type, Next test, Play again, and a game's Start) is always up, as a key, and goes down from the press itself. The results card's other buttons come up as keys when touched.
+- It is marked in the markup, data-start-key beside .btn--primary, on some sixty buttons, since Save, Send, and Sign in are filled as well and stay flat.
+- wireKeys in nav.js now serves the whole page for these, beside the bar and the header. A key that is a link stays down until its page is there.
+- The test modifiers' styles left `global.css` for the bundles of the typing page, Settings, and a shared run, the three that use them. It had come to within 20 bytes of its 44 KB.
+- New gate: `start-key`. It reads the source for a filled button that starts typing and is not marked.
+
+## Release 819: key names that fit their keys on a phone (2026-12-23)
+
+- The owner: "Keyboard looks poor on mobile(key text overflows and needs to be made smaller so they fit on each key".
+- fitLegends held every name at 12 px or more, whatever its key. A whole board on a phone has caps of about 13 px, so letters ran over their edges and most words were left off. A letter is now as large as the smallest cap holds, a word as large as its own cap, never under 6 px.
+- centerLegends stands each name in the middle of its key's face, on its baseline, so every browser puts it in the same place. The home bars on F and J are a little higher, clear of the letters.
+- coverCheck hides the drawing while a phone's own keyboard covers more than a quarter of it, and keeps its place.
+- Gate: onscreen-keyboard, parts I and J. Its old line, no legend under 12 px at 390 px, is replaced by the owner's word: inside its key.
+- The guide says that the site's Typing keyboard also does away with the bar an iPhone puts above its own.
+
+## Release 818: what DNA is, and what a gene is (2026-12-23)
+
+- C2 of plans/stories-and-courses.md, its second part: Biology's third unit, DNA and genes, for age 14 and up (art/stories/dna-and-genes.mjs, art/subjects/biology-dna.mjs). Nine sentences, six terms, and six questions, written from the public bodies' pages.
+- A second reader changed 22 of 50 items before it was drawn for good, and signed it (notes/boards/stories/unit-dna-and-genes.md).
+
+## Release 817: how a cell makes a protein (2026-12-23)
+
+- C2 of plans/stories-and-courses.md, its first part: Biology's second unit, Making proteins, for age 14 and up (art/stories/making-proteins.mjs, art/subjects/biology-proteins.mjs). Nine sentences, six terms, and six questions, written from the public bodies' pages.
+- A second reader changed 17 of 51 items before it was drawn for good, and signed it (notes/boards/stories/unit-making-proteins.md).
+- The courses gate types every unit to its end, and not the first alone.
+
+## Release 816: one black button in Your texts (2026-12-23)
+
+- The last three views on `check-one-button`'s list. Continue is the black button while Where you left off is there, and Add when it is not; Type on the sample and Save on a folder's new name are quiet. The list is empty, so every page the gate reads now holds the rule.
+
+## Release 815: one way into ranked runs (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS4. Signed out, seven black Sign in buttons and seven sets of "None yet" and "Not ranked" give way to one button over the cards. Signed in there were seven black buttons too; now only the run that needs you today has one, or the Daily's when none does.
+- The page leaves the list of pages still to come in `check-one-button`.
+
+## Release 814: errors and slow pairs, drawn (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS3. Keys you mix up shows each pair the way round it is made most (`engine/confusions.js`, `mixedWay`, which the coach now shares), a link to its own drill, with one button for all of them. Early and late in a run is two bars on one scale; its sentence is kept for a screen reader.
+- Slowest letter pairs takes the bar and tick of Slowest keys, shows six with a button for the rest, and gains a button to practice them. A pair's presses, errors and threes open under it.
+
+## Release 813: progress at a glance (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS1. This month and Accuracy, eleven rows of label and figure, are bars from `util/figures.js` (`barHtml`). This month ticks each bar at last month's figure, which was only in a tip; each bar has a scale of its own, just past the larger of the two. Accuracy leads with the average, and Accuracy at speed becomes Faster runs and Slower runs, side by side.
+- The tips stay, on the new rows (`stats/quiet-subs.js`), and the guide's two articles name what the page now says.
+
+## Release 812: eight sections in Details, under new names, and a log of the run (2026-12-23)
+
+- The owner chose the names: What to train, Against your record, Speed, Words, Replay, Earned, Missions, and Run log (plans/results-sections.md, section 8). They are the same in Settings, Search, the guide, and the checks; Search still finds the old ones (`oldNames`). Every id and address is as it was.
+- Missions is a section again, after Earned, with its own switch. Each task names the mission it belongs to and what that pays, and how much is left; the nearest comes first, then those the run finished. A run that moved none shows the task nearest its end: of today's and this week's, the one begun with the least left (`engine/missions.js`, nearestTask).
+- Run log takes the last section's place and is the record of the run: Text (what was typed, its credit, a quote's marks, the way back to it), Setup, Typed, and Tags. Practice weak keys and Practice the keys you mixed up stand under the keys to work on; View stats is All your runs, in Against your record; Edit this card is Arrange this card. Send feedback and Leave a review left the card, and `feedback-modal.js`, which only that button called, is gone.
+- Against your record waits for three earlier runs of the test. The time typed today is a row of it, so it waits too.
+- Each heading has an icon, and so has its switch in Settings (`SECTION_ICONS` in results-card-view.js; `icon` in the settings row's toggle).
+- The three tags used most are buttons with their counts of runs, and so is any tag the run carries; a pressed one says the usual speed with it and opens those runs in Stats (`/stats/?tag=`). A tag of one's own can be made in the list.
+- Nothing stored is converted. `cardSections` keeps its ids and its mark, so what was hidden is hidden. Earned and Missions, one section for a day, are both open for whoever left either open, until they press one.
+
+## Release 811: the fireworks on a new best, made again (2026-12-23)
+
+- The owner: "the fireworks when setting a best are underwhelming and lack sound make it world class and worthy of celebration".
+- fx/best-show.js plans a show by what was done (first, best, leap, top, round, place) and says why each gets what it gets. A second show in one sitting that is no larger is a step smaller. fx/shell-sky.js draws it behind the card's words, each moment worked out from its age, as light on a dark ground and colored smoke on a light one. fx/shell-sound.js sounds the same plan, set down on the sound card's clock at the start. fx/best-stage.js puts it on the page.
+- The new preference bestSound, on, obeys Mute all sounds. Settings has it, and a row that plays one show. "New personal best" on the card is a button that plays the show again.
+- With less motion one still shell stands behind the number, silent. A key typed, the next run, and leaving the page end the show at once, picture and sound. A run with its results in the console has none.
+- When frames run long the show drops its glow, its sharpness, its spare shells and then half its sparks.
+- The recorder tells the card the fastest speed before this run and how many kinds of test have a best (meta.prevTop, meta.kinds).
+- No show flashes more than three times in a second. The picture is measured for it (new gate: best-flash), after the first build of this reached five on a tablet: the sparks' ends blinked too fast, and a tablet's shells were too large for its width.
+- fireworks-js has left the site: Star Shooter now has the same show as every game.
+- Nothing of it loads before a best is made. If its modules come a moment late, the show takes itself up at the place the counting number has reached.
+- shell-sky.js and shell-sound.js are the one engine of shells, for the Fireworks game too: each takes a plan whole, or one event at a time.
+- Gate: best-fireworks is rewritten to hold all of this.
+- Two older checks failed on the live version too. `site-hygiene` knew a script's version only from the page; a script that takes it from its own address (`import.meta.url`) passes it on as well. `profile-null` had not been told of `child-room.js`, which reads a child's list of profiles; it now skips an entry that is empty or not a profile, as every other reader does.
+
+## Release 810: a subject learned by typing it (2026-12-23)
+
+- C1 of plans/stories-and-courses.md: Subjects (/courses/), with Biology's first unit, The cell. Its nine sentences are a picture story (art/stories/cell.mjs); art/subjects/biology-cell.mjs holds its terms, its check, and its sources.
+- A unit is played by the story's own page script, which hands over to pages/unit-boot.js when the last sentence is typed: seven terms, then six questions with the sentences and the drawing's names taken away.
+- An answer is marked by its key words (story/check.js), so that no sentence has to be matched. A slip of spelling in a long word is right.
+- A check comes back two days later and again a week after that, with the words missed asked first. A switch on /courses/ stops it. profile.courseUnits syncs, the newer check winning; profile.courseTerms, the words missed, never leaves the browser.
+- A second reader read every caption, term, and question against pages of public bodies, and 13 of 50 were changed (notes/boards/stories/unit-the-cell.md).
+- A drawing is told whether its frame is wide or narrow (data-box), so that a diagram can leave out its small words on a phone.
+- New gate: courses.
+
+## Release 809: a sonnet as a picture story (2026-12-23)
+
+- The second story of P4 in plans/stories-and-courses.md: "Ozymandias", 110 words, as the site's own poems have it. What the traveller tells of comes in gold and goes again.
+- A poem may keep its long dash in a story. The gate types it with the hyphen, as the engine does.
+
+## Release 808: a poem as a picture story (2026-12-23)
+
+- The first story of P4 in plans/stories-and-courses.md: The Owl and the Pussy-Cat, 221 words, from Edward Lear's book of 1871. "Dined" loses its accent, which a plain keyboard does not type.
+- A story whose words are a poem's own says so (`poem: true`). The owner's choice: Lear's words stay, and we write "the Cat". The word filter reads only what we wrote.
+- picture-story now types every story to its end on a small phone with its keyboard up, and checks that each page's lines are whole and in view.
+
+## Release 807: the header's buttons are keys when touched (2026-12-23)
+
+- The owner's choice of three boards (art/header-keys, board 1). From 768 px a button in the header comes up as a key under the pointer or the focus, goes down from the press itself, and comes up again. The section a page is in stays down, so its mark is a little smaller and squarer than it was. At rest nothing else changes, and nothing moves round a key.
+- `wireKeys` in `nav.js` takes the row and its keys, and serves the phone's bar and the header. A mouse that slides off a key lets it up and may come back to click; a finger that slides off still opens nothing.
+- Words on a dark key take `--key-word`, since the page's ink fell under 4.5 to 1 there in three themes.
+- Sixteen rules drew their focus ring in the accent. Four stand on a panel where the accent falls under 3 to 1 in a few themes (the keyboard page's pictures, voices, and swatches, and the slowest keys in Stats) and now use `--focus`. The knob's ring on a keyboard with a case takes the case's own ink. `themes` holds the other twelve to the ground each is on, and fails on a new one it does not know.
+- New gate: `header-keys`. It took about 350 bytes of `global.css`, compressed, which stands at 43.4 KB of its 44.
 
 ## Release 806: the coach shows its figures (2026-12-23)
 
@@ -87,7 +187,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 798: a focus ring that shows on every ground (2026-12-23)
 
 - Every theme's focus ring reached 3 to 1 on its own paper. In 18 of the 190 it fell short on some other ground the ring is drawn on, down to 2.0. `expand` in `src/_data/themes.js` now moves such a ring toward the theme's ink until it reaches 3 to 1 on every one of them. Light and Dark are unchanged, and so are the other 170 themes and every other color.
-- The gate `themes` asked for 3 to 1 on the paper alone, so it passed them all. It now measures the ring on the paper, the three panels, and the tints of the header's row, Search under the pointer, and the phone bar's plate, and it reads the tints out of `navigation.css`.
+- The gate `themes` asked for 3 to 1 on the paper alone, so it passed them all. It now measures the ring on the paper, the three panels, and the tints of the header's row and the phone bar's plate, and it reads the tints out of `navigation.css`.
 
 ## Release 797: two stations that keep to the clock (2026-12-23)
 

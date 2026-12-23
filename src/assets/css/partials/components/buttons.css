@@ -13,6 +13,10 @@
                           weight beside others.
      .btn--icon           an icon alone, 44 by 44 px, with an aria-label.
 
+   The button that starts typing is a key, and always up: data-start-key
+   beside .btn--primary (plans/keys.md). Save, Send, and Sign in are primary
+   too, and stay flat.
+
    Sizes. Every size has a target at least 44 px tall and 44 px wide:
      .btn                 44 px tall.
      .btn--big            48 px tall, 16 px text: a primary button that
@@ -59,6 +63,17 @@
 /* Primary: filled with the ink. Both colors flip with the theme. */
 .btn--primary,a.btn--primary,a.btn--primary:visited,.site-footer a.btn--primary{background:var(--fg-0);color:var(--bg-0)}
 .btn--primary:hover,.btn--primary:focus-visible{background:var(--accent-deep);border-color:var(--accent-deep);color:var(--bg-0)}
+
+/* The key that is always up. Its edge is drawn under it and it moves by
+   translate, so nothing round it moves; the ::before holds its target where
+   it was. It goes down with the press itself (data-down, wireKeys in
+   nav.js), stays down while the page it opens is on its way, and with
+   motion off changes and does not move. */
+:is(.btn--primary,.next-hero__go)[data-start-key]{--up:-2px;translate:0 var(--up);box-shadow:0 4px 0 color-mix(in srgb, var(--fg-0) 52%, var(--bg-0));transition:translate var(--t-key) var(--ease-exit), box-shadow var(--t-key) var(--ease-exit), background var(--t-fast) var(--ease)}
+:is(.btn--primary,.next-hero__go)[data-start-key]::before{content:"";position:absolute;inset:-4px 0}
+:is(.btn--primary,.next-hero__go)[data-start-key]:is(:active:hover,[data-down],[data-going],[disabled]){--up:2px;box-shadow:none;transform:none;transition:none}
+@media (prefers-reduced-motion:reduce){.btn[data-start-key]{--up:0px!important;transition:none!important}}
+:root[data-motion="off"] .btn[data-start-key]{--up:0px!important;transition:none!important}
 
 /* Quiet: no fill at rest. */
 .btn--quiet{background:transparent;color:var(--fg-1)}

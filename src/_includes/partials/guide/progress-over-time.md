@@ -18,9 +18,9 @@ Each point is the average speed of the runs in that period, from the runs Stats 
 
 ### This month
 
-The section headed **This month**, with the month's name, sits further down Progress. It sets this calendar month against last month: your average speed, your average accuracy, the time you typed, the words you typed, and the days you practiced. Point at a row, or tap it, to read last month's figure.
+The section headed **This month**, with the month's name, sits further down Progress. It sets this calendar month against last month: your average speed, your average accuracy, the time you typed, the words you typed, and the days you practiced. Each is a bar with a mark at last month's figure.
 
-A word is five characters, as in wpm, and months follow your own calendar. The summary's **30 days** is the last 30 days instead, whatever the month.
+Point at a row, or tap it, to read last month's figure. A word is five characters, as in wpm, and months follow your own calendar. The summary's **30 days** is the last 30 days instead, whatever the month.
 
 Once this month and last month have 5 runs each, an arrow beside your speed and your accuracy shows how far they moved from last month. If you have pressed a key 50 times or more and missed it about 2 times in 100 or more, the last row names the key you miss most often. **Compare months**, in Settings under [After a run](/settings/after-a-run/#pref-statsSummary), turns both off. It is on at first.
 

@@ -9,7 +9,7 @@
 .fig-cap--wrong.fig-cap--wrong{border-style:dashed;border-bottom-width:1.5px}
 
 /* The rows share three columns: the name, the bar, the figure. */
-.fig-bars > .fig__in{display:grid;grid-template-columns:auto minmax(3rem,1fr) auto;gap:var(--space-2) 10px}
+.fig-bars > .fig__in,.fig-rows{display:grid;grid-template-columns:auto minmax(3rem,1fr) auto;gap:var(--space-2) 10px}
 .fig-row{display:grid;grid-column:1 / -1;grid-template-columns:subgrid;align-items:center}
 .fig-row__name{display:flex;align-items:center;gap:4px;max-width:7.5rem;font-size:var(--fs-200);line-height:1.2;color:var(--fg-1);overflow-wrap:anywhere}
 .fig-row__fig{font-size:var(--fs-500);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -58,6 +58,18 @@
 .fig-board .is-3 rect{fill:var(--fg-0);stroke-width:7}
 .fig-board .is-2 text,.fig-board .is-3 text{fill:var(--bg-0)}
 .fig-board > path{fill:none;stroke:var(--fg-0);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+
+/* A card of figures that a page writes into (stats.njk, the bar macro). */
+.fig-card{padding:var(--space-4);border-radius:calc(var(--radius) * 2);background:var(--bg-1);font-family:var(--font-sans);color:var(--fg-0)}
+.fig-rows .fig-row{min-height:1.5rem}
+.fig-card small{font-size:var(--fs-150);font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
+.fig-key[hidden],.fig-note[hidden]{display:none}
+.fig-card .fig-key{margin-bottom:0}
+.fig-lead{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3);margin:0 0 var(--space-4)}
+.fig-lead > b{font-size:var(--fs-800);font-weight:var(--fw-bold);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.fig-lead__note{font-size:var(--fs-200);color:var(--fg-2)}
+.fig-note{max-width:none;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin:var(--space-4) 0 0;padding-top:var(--space-3);border-top:1px solid var(--sep);font-size:var(--fs-200);color:var(--fg-1)}
+.fig-note__fig{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--fs-500);font-weight:var(--fw-bold);color:var(--fg-0);font-variant-numeric:tabular-nums}
 
 /* Forced colors take a background away: the bars and marks keep theirs. */
 @media (forced-colors:active){

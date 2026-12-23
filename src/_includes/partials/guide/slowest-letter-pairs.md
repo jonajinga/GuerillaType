@@ -4,7 +4,7 @@
 
 ### Where the slowest pairs are
 
-Open [Stats](/stats/) and choose **Letters and words**. **Slowest letter pairs** is below [Missed words](/guide/missed-words/). The list holds the 10 slowest pairs, slowest first. Each row shows the pair, its speed, how many presses that speed is from, and its error rate. The note beside the heading says each pair counts about its last 100 presses.
+Open [Stats](/stats/) and choose **Letters and words**. **Slowest letter pairs** is below [Missed words](/guide/missed-words/). The list holds the 10 slowest pairs, slowest first, and shows six until you press **Show 4 more**. Each has a bar for its speed, with a mark at your usual pair's. Press a pair to read how many presses that speed is from and its error rate. **Practice these pairs** starts a drill of them. The note beside the heading says each pair counts about its last 100 presses.
 
 ### How the pairs are ranked
 

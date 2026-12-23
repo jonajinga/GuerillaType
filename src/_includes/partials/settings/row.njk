@@ -152,7 +152,8 @@
 {#- ───────── the rows ───────── -#}
 {% macro toggle(id, o = {}) -%}
     <div class="settings__row glist__row" data-kind="toggle"{% if o.row %} {{ o.row | safe }}{% endif %}>
-      <span class="glist__label" id="{{ id }}-name">{{ settingsCopy.label(id, o.where) | safe }}</span>
+      {% if o.icon %}<span class="glist__icon" aria-hidden="true">{% inlineSvg o.icon %}</span>
+      {% endif %}<span class="glist__label" id="{{ id }}-name">{{ settingsCopy.label(id, o.where) | safe }}</span>
       <label class="toggle glist__hit"><input type="checkbox" id="{{ id }}" aria-labelledby="{{ id }}-name"{% if o.describedby %} aria-describedby="{{ o.describedby }}"{% endif %}{% if o.checked %} checked{% endif %}{% if o.attrs %} {{ o.attrs | safe }}{% endif %}><span class="toggle__track"></span></label>
     </div>
 {%- endmacro %}

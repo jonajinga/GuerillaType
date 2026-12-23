@@ -120,12 +120,9 @@ export function pageMarkdown(html, path, td = makeTurndown()) {
    encyclopedia's letters, plays, poems and parables. Not the app's pages,
    Settings, word lists or data. check-markdown fails a build that
    would send more than MAX_FILES files to the site's host, or that holds
-   more than MAX_WHOLE with the reading data kept beside the pages.
-
-   The whole may pass 20,000: the live site's reading data is on its data
-   host and is never part of a deploy, and a copy of the site needs a
-   data host too (docs/your-own-copy.md). MAX_WHOLE is there so that it
-   grows by decision and not by accident. */
+   more than MAX_WHOLE with the reading data kept beside the pages. The
+   whole is past what one deploy takes since December 23, 2026: a copy of
+   the site on that plan needs a data host (docs/your-own-copy.md). */
 export const COPIED = ["/about/", "/guide/", "/library/encyclopedia/", "/plays/", "/poetry/", "/parables/"];
 export const copied = (p) => COPIED.some((c) => p.startsWith(c));
 export const MAX_FILES = 13000;
