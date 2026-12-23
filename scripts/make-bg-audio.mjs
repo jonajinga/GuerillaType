@@ -56,14 +56,14 @@ const ONLY_DOCS = process.argv.includes("--only-docs");
 const ONLY = new Set(String(arg("only", "")).split(",").filter(Boolean));
 const SITE_DIR = join(ROOT, "src", "assets", "audio");
 const UA = "GuerillaType/1.0 (+https://guerillatype.com/contact/)";
-const TARGET_LUFS = -20;
-const PEAK_CEILING = -1.5;
+export const TARGET_LUFS = -20;
+export const PEAK_CEILING = -1.5;
 const BITRATE = { loop: 80, music: 96 };
 
 const data = JSON.parse(readFileSync(join(ROOT, "scripts", "bg-audio-sources.json"), "utf8"));
 const rows = data.sounds;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const ff = (args, input) => {
+export const ff = (args, input) => {
   const r = spawnSync("ffmpeg", ["-hide_banner", "-nostdin", "-y", ...args], { input, maxBuffer: 1 << 30 });
   if (r.status !== 0) throw new Error(`ffmpeg ${args.join(" ")}: ${String(r.stderr).slice(-600)}`);
   return r;
@@ -93,7 +93,7 @@ async function download(row) {
 
 /* The source as interleaved stereo floats at its own rate. A zip's
    member is unpacked first (fflate, already a dependency). */
-async function decode(row, file) {
+export async function decode(row, file) {
   let input = file;
   if (row.source.member) {
     const { unzipSync } = await import("fflate");
@@ -138,7 +138,7 @@ function makeLoop(row, { rate, l, r }) {
 }
 
 /* Music: silence at either end trimmed to a quarter second. */
-function trimMusic({ rate, l, r }) {
+export function trimMusic({ rate, l, r }) {
   const thr = Math.pow(10, -50 / 20);
   let a = 0, b = l.length - 1;
   while (a < b && Math.abs(l[a]) < thr && Math.abs(r[a]) < thr) a++;
@@ -148,9 +148,9 @@ function trimMusic({ rate, l, r }) {
   return { l: l.slice(a, b), r: r.slice(a, b), seconds: (b - a) / rate, cut: "silence at each end trimmed to a quarter second" };
 }
 
-const interleave = (l, r) => { const f = new Float32Array(l.length * 2); for (let i = 0; i < l.length; i++) { f[2 * i] = l[i]; f[2 * i + 1] = r[i]; } return Buffer.from(f.buffer); };
+export const interleave = (l, r) => { const f = new Float32Array(l.length * 2); for (let i = 0; i < l.length; i++) { f[2 * i] = l[i]; f[2 * i + 1] = r[i]; } return Buffer.from(f.buffer); };
 
-function loudness(buf, rate) {
+export function loudness(buf, rate) {
   const err = String(ff(["-f", "f32le", "-ar", String(rate), "-ac", "2", "-i", "-", "-af", "ebur128=peak=true", "-f", "null", "-"], buf).stderr);
   const sum = err.slice(err.lastIndexOf("Summary:"));
   const I = Number((/I:\s+(-?[\d.]+) LUFS/.exec(sum) || [])[1]);
