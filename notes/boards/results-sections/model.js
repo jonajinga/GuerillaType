@@ -212,7 +212,7 @@ if (!only && !q.get("list")) root.insertAdjacentHTML("beforeend", `<p class="not
     count();
   }
   if (s) s.addEventListener("click", (e) => { const b = e.target.closest("[data-tag]"); if (b) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); });
-  if (!only && !q.get("list")) root.insertAdjacentHTML("beforeend", `<p style="margin:16px 0 0"><button class="btn" type="button">Arrange this card</button></p>`);
+  if (s) s.insertAdjacentHTML("beforeend", `<p style="margin:12px 0 0"><button class="btn" type="button">Arrange this card</button></p>`);
 }
 
 /* ---- Where a note is read again: a run opened in Stats' history ---- */

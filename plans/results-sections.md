@@ -296,7 +296,7 @@ Everything it holds was given the place where a person would look for it.
 | A quote's favorite and stars; the source | Run log, on the Text row | The marks and the credit stand with the text they are about |
 | Share this test | Run log, on the Text row | It shares the setup the row names |
 | Tags | Run log, a row of its own | A tag is a note on the run's record |
-| Edit this card | The foot of Details, outside every section, as Arrange this card | It acts on the whole card |
+| Edit this card | Run log, its last row, as Arrange this card | At the foot of Details it would be a ninth control in the first screen, and calm allows eight at most |
 | Send feedback; Leave a review | Off the card | Neither is about the run. Both stay in the menu, as Feedback and Contact |
 | Notes (lines that did not fit on the card's face) | Run log | Unchanged |
 
@@ -310,6 +310,18 @@ What is left is a section with a purpose: **the record of the run.** Four rows, 
 **Tags made quick.** A person's own most used tags are buttons in the row, pressed or not, each with the count of runs it has gathered ("morning, 14 runs"). More tags opens the list with the field that makes a new one. Under a pressed tag, one line says what it has gathered ("With morning: usual 73.10") with a press that opens those runs in Stats, which can already be filtered by a tag. A tag's buttons are the one place a row of short buttons is right: a tag is chosen by its name, and a list would hide the names.
 
 **Recommended: keep a last section, as Run log.** The other course, no last section, was weighed: the tags would have to stand on the card's face, where the owner has asked for less, and the setup and the date would still be shown nowhere. A run looked at again from Stats, weeks later, most needs exactly this record.
+
+### RS7, for its builder
+
+Agreed with the builder on December 23, 2026, so that nothing in RS7 is guessed:
+
+- **Against your record** keeps what it draws today; RS4 redraws it. RS7 changes its name, adds All your runs, and leaves the section out until there are three runs of the test. The late lines about other typists still go there, so with accounts it can hold those alone.
+- **Setup** in Run log names the keyboard, then only the rules and modifiers that differ from the standard test. Punctuation and numbers are always said where the test has those switches (a words test or a timed one) and never elsewhere. The language or the word list is on the Text row.
+- **Tags** as buttons: the person's three most used, counted across the fixed tags and their own, then More tags. A tag already on this run always shows, pressed. A person with no tagged run sees Add a tag, as today.
+- **The nearest task**, when nothing moved: among today's and this week's, the unmet task with some progress and the least left by share of its whole. If none has progress, the first unmet task of today's. The year's and the season's missions are left out. Its press shows only where the engine gives a finish link.
+- **Stored lists:** `sections:8` is written from now on. A list marked `sections:7`, or with no mark, reads "missions" as it always has, so nobody's hidden parts change. `pref-cardSection-missions` leaves `ALIASES` in `settings-page.js`, since it is a real switch again.
+- **The icons** are on `task/icon-results`, which RS7 brings in first.
+- check-practice-followups pins the buttons that leave the card, and changes in the same commit.
 
 ### RS7 and the ceilings
 
