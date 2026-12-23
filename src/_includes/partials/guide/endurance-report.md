@@ -8,7 +8,7 @@ Open [Stats](/stats/#endurance-report) and choose **Endurance**, under Speed and
 
 ### Best speed for each length
 
-A curve and six rows, one for each length, give your best average speed at that length and the day you set it. A length you have not reached says "None yet". Two kinds of run count.
+Six bars, one for each length, give your best average speed at that length, to the nearest whole number. Point at a bar, or tap it, to read the whole figure and the day you set it. A length you have not reached has a dashed outline, and the button under the bars starts a test of the shortest one. Two kinds of run count.
 
 - A timed test of exactly that length that could set a [personal best](/guide/personal-bests/).
 - The best stretch of that many whole minutes of a long run, breaks and all. A last part of a minute is left out.
@@ -19,6 +19,6 @@ A run with a modifier, a repeat and a flagged run never count. See [Endurance](/
 
 **Long runs** lists your runs that kept their minutes, newest first, each with its length, its day and its speed. A row opens the run's own page. The list shows the 20 newest, and a note says how many there are in all. The rest are in [History](/guide/run-history/).
 
-### Using the curve
+### Using the bars
 
-A flat curve means you hold your speed from one length to the next. A steep fall between two lengths shows where your speed gives out, and [Stamina training](/guide/stamina-training/) is practice for that.
+Bars of one height mean you hold your speed from one length to the next. A steep fall between two lengths shows where your speed gives out, and [Stamina training](/guide/stamina-training/) is practice for that.

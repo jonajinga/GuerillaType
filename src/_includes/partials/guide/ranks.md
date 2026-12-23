@@ -31,7 +31,7 @@ Your level still moves with your speed, and when it is in another rank than your
 
 ### Where your rank shows
 
-[Stats](/stats/#level) shows your rank with its insignia and the speed where the next rank begins, and [You](/menu/you/) shows it at the top of the page. [Ranks](/ranks/) shows every rank with its insignia, how many of the ten runs you have toward the next, and how far you are from it.{% if site.accounts.enabled %}
+[Stats](/stats/#level) shows your rank with its insignia and the speed where the next rank begins, and [You](/menu/you/) shows it at the top of the page. [Ranks](/ranks/) shows every rank with its insignia, how many of the ten runs you have toward the next, and how far you are from it. In the list, a solid line joins the ranks you have, and a bar in your own row fills as you near the next.{% if site.accounts.enabled %}
 
 ### How your rank shows beside your codename
 

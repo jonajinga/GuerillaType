@@ -2,6 +2,19 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 825: the reports on a phone, as tiles (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS6, below 1024 px only; the sidebar is as it was. Each report is a tile with a drawing or its one figure: a line of each day's speed, the runs on each day of the week, a column for each kind, the slowest keys, the share of the commonest error, and the best speeds. The old line stays for a screen reader. The page is taller on a phone by the owner's word (`plans/quiet.md`).
+
+## Release 824: Ranks and Missions, drawn (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS7. The list of ranks has a rail, solid through the ranks you have and dashed past them, and your row a bar toward the next. A mission's count of seven or fewer is marks (`marksHtml`); a larger one keeps its figures and its slim bar.
+- Two faults the sweep met: "Quote" broke inside the word on a shared collection at 390 px, and Games, in Stats, opened to a bare title when it held nothing. By work still does: its three words would pass its ceiling, which the owner has not raised.
+
+## Release 823: kinds and lengths, drawn (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS5. By kind of typing is a bar for each kind from zero on one scale, the fastest first, with a tick at the average of the runs shown (`kindsReport` gives it). Speed by length is six upright bars (`columnsHtml`) in place of a curve and six rows, and "None yet", five times on many people's page, is a dashed outline; one button starts the shortest length not yet reached.
+
 ## Release 822: more music on the stations (2026-12-23)
 
 - 104 pieces, 8.9 hours, join from the data host: a new station, Long and still, at once, and Lo-fi from 11 pieces to 85 on December 27, by a new entry in its lists. The 17 music box pieces are on the host and on no station yet. `scripts/music-sync.mjs` makes and uploads them; `engine/bg-hosted.js` is the site's list, written from `scripts/music-sources.json`. No person has listened to them: they passed a measure for voices and one for sudden loudness.
