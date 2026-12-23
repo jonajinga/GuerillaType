@@ -1203,12 +1203,15 @@
   "Kanaga": "kanaga"
  },
  "cheeses": {
-  "parmigiano-Reggiano": "Parmigiano-Reggiano",
-  "tilsiter": "Tilsiter",
+  "parmigiano-Reggiano": "parmigiano-reggiano",
+  "tilsiter": "tilsiter",
   "keju colby": "keju Colby",
   "Saint Marcellin": "Saint-Marcellin",
   "Saint Paulin": "Saint-Paulin",
-  "cashel Blue": ""
+  "cashel Blue": "",
+  "Tilsiter": "tilsiter",
+  "Parmigiano-Reggiano": "parmigiano-reggiano",
+  "Époisses de Bourgogne": "époisses de Bourgogne"
  },
  "cakes-sweets": {
   "puding natal": "puding Natal",

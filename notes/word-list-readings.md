@@ -152,7 +152,7 @@ Errors that a separate reader was certain of, in about 200 entries of each langu
 | Indonesian | 15 | 3 | 26 |
 | Arabic | 11 | 4 | 1 |
 
-The errors found last were mended after they were counted. The 26 in Indonesian were one fault, the capitals of cheeses, and a rule now holds them.
+The errors found last were mended after they were counted. The 26 in Indonesian were one fault, the capitals of cheeses, and a rule now holds them; a fresh 200 then had 3.
 
 ## History, law, and work, December 23, 2026
 
