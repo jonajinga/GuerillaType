@@ -181,18 +181,16 @@ if (!BASE) {
         const el = document.getElementById("site-online");
         if (!el) return null;
         const r = el.getBoundingClientRect();
-        /* The footer's closing line (the Apple way, plans/apple-sitewide.md,
-           phase 8): the count is under it on a phone, and from 768 px at
-           the right of its row. */
+        /* The footer's closing line: the count is under it, in the middle
+           as the line is, at every width (the camp, plans/footer.md,
+           December 23, 2026; until then it stood at the right of the
+           line's row from 768 px). */
         const line = document.querySelector(".site-footer__line");
-        const end = document.querySelector(".site-footer__end");
         const t = line.getBoundingClientRect();
-        const e = end.getBoundingClientRect();
         const inFooter = !!el.closest(".site-footer") && el.previousElementSibling === line;
         const cs = getComputedStyle(el);
-        const under = inFooter && r.top >= t.bottom - 1 && Math.abs(r.left - t.left) < 2;
-        const right = inFooter && innerWidth >= 768 && r.left >= t.right && Math.abs((r.top + r.bottom) / 2 - (t.top + t.bottom) / 2) < 2 && Math.abs(e.right - r.right) < 2;
-        return { text: el.textContent, shown: cs.visibility === "visible" && cs.display !== "none" && r.height > 0, y: Math.round(r.top), h: Math.round(r.height), textY: Math.round(t.top), placed: innerWidth >= 768 ? right : under, docH: document.documentElement.scrollHeight };
+        const under = inFooter && r.top >= t.bottom - 1 && r.top - t.bottom < 24 && Math.abs(r.left - t.left) < 2 && cs.textAlign === "center";
+        return { text: el.textContent, shown: cs.visibility === "visible" && cs.display !== "none" && r.height > 0, y: Math.round(r.top), h: Math.round(r.height), textY: Math.round(t.top), placed: under, docH: document.documentElement.scrollHeight };
       });
       const tag = `${vp.width} px:`;
 
@@ -213,7 +211,7 @@ if (!BASE) {
       await page.waitForFunction(() => { const el = document.getElementById("site-online"); return el && el.dataset.count && getComputedStyle(el).visibility === "visible"; }, null, { timeout: 5000 }).catch(() => {});
       const after = await state();
       chk(before && !before.shown && before.text === "", `${tag} hidden until a count arrives`, JSON.stringify(before));
-      chk(after && after.shown && after.text === "12 people online" && after.placed, `${tag} "12 people online", ${vp.width >= 768 ? "at the right of the footer's closing line" : "under the footer's closing line"} (release 76, N.3; the Apple way)`, JSON.stringify(after));
+      chk(after && after.shown && after.text === "12 people online" && after.placed, `${tag} "12 people online", under the footer's closing line`, JSON.stringify(after));
       chk(before && after && before.y === after.y && before.h === after.h && before.textY === after.textY && before.docH === after.docH, `${tag} the line arriving moves nothing`, JSON.stringify({ before, after }));
 
       const cases = [[{ online: 1234 }, "1,234 people online"], [{ online: 5 }, "5 people online"], [{ online: 4 }, "4 people online"], [{ online: 1 }, "1 person online"], [{ online: 0 }, ""], [{ online: null }, ""], [500, ""], [404, ""]];

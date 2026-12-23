@@ -52,6 +52,7 @@ All of it:
 {%- if site.help.on %}
 - The id of a conversation with me, for the tab you chatted in only, in its `sessionStorage`.{% endif %}{% endif %}
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
+- That you typed the line at the foot of a page today, kept for this tab only, in its `sessionStorage`, so the fire there stays lit; and whether the scene there stands still, since this device was slow to draw it. The scene follows your device's clock and time zone, and neither leaves your browser.
 - When a page's scripts came from two versions of the site and it loaded itself again, the version it did that for, kept for this tab only, in its `sessionStorage`, so it tries once and no more.
 {%- if site.accounts.enabled %}
 - On a class's page, how far the lesson on the big screen has come, for this tab only, in its `sessionStorage`: the keys, the step, and each pupil's minutes when it began, so the class's own can be counted. It goes when the lesson ends.

@@ -48,6 +48,7 @@ The rules that go with the set:
 
 What keeps its own timing, and why:
 
+- **The camp in the footer** (the owner, December 23, 2026; `plans/footer.md`): it moves for as long as it is in view, and is still with motion off, out of view, and on a device that drops frames.
 - **A picture that moves:** a game's loop, a scene, the fireworks, the supply drop, the word effects. Each is a drawn scene with its own timeline.
 - **A rhythm:** the cursor's blink.
 - **A speed a person chose:** the cursor's glide.

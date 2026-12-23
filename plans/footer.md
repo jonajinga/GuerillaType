@@ -1,6 +1,6 @@
 # The footer: the camp
 
-Written December 23, 2026, on `task/plan-footer`. A plan with a live board. Nothing is built in the site until the owner answers the decisions below.
+Written December 23, 2026, on `task/plan-footer`. The owner approved it the same day: "i approve the plain to seen and the footer plans entirely". Every decision below stands as recommended. It is built on `task/footer-camp`, in two releases, which take in the six that follow: first the camp itself, whole; then what is a person's own.
 
 The owner's words: first, "the footer is very underwhelming at this time - based on what we've done get back to me with a world class/best in class/sky is the limit footer"; then, of the three directions shown, "the camp, but i want it world class/best in class/sky is the limit there."
 
@@ -21,6 +21,8 @@ The page ends at a camp by a lake, where the gorilla keeps a fire. The links are
 **The log.** It takes nothing until it is pressed. The letters burn as they are typed, a wrong one is struck through and reversed, and Escape leaves it. A finished log lights the fire or feeds it, and names the author, the speed, and the accuracy.
 
 **The plate and the closing line** stand on the near ground, the plate on a line of its own.
+
+**The standard of the art** (the owner, December 23, 2026: "The quality standard for the art in this footer should be the same art quality found in the fireworks game session"). The country and the camp's goods are painted plane by plane on canvases (`foot/paint.js`), by the ways of that game's places: a paint for each thing, which the hour lights and the distance fades; lamps that throw a pool of light on what is near; water that shows what stands over it; and leaves, grass, and snow made of many small marks. The sky, the gorilla, the fire, and whoever comes by stay drawings. The planes are painted one at a time with a rest between, so that no key waits, and again only when the light, the day, or the width changes. The code is the footer's own, since the game's kit is not on main; once it is, the two may share one.
 
 **Depth.** The layers part as the page scrolls. The browser does it from the stylesheet, and a browser that cannot simply shows them still.
 
@@ -81,7 +83,7 @@ A new gate, `npm run footer`, grows from `check.cjs` and measures the built page
 
 ## Decisions for the owner
 
-The first five bend a standing rule, and each needs a yes before its release.
+The owner said yes to all ten, as recommended, on December 23, 2026. The first five bend a standing rule, and `docs/rules.md` records them.
 
 | | Question | Recommended |
 |---|---|---|

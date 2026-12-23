@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import { MARK as RELEASE_MARK, readRelease, withRelease } from "./lib/release.js";
+import { footFiles, footLineSets } from "./lib/foot-camp.js";
 import { iconMarkup } from "./lib/icon-family.js";
 import { menuIcon, tabIcon, menuIconsAddress } from "./lib/menu-icons.js";
 import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
@@ -1059,6 +1060,7 @@ export default function (eleventyConfig) {
   const readSiteRelease = () => { siteRelease = readRelease("./src/changelog", process.env.GT_ACCOUNTS === "1"); };
   readSiteRelease();
   eleventyConfig.on("eleventy.before", readSiteRelease);
+  eleventyConfig.addGlobalData("footLines", () => footLineSets());
   eleventyConfig.addGlobalData("siteRelease", () => (siteRelease ? { ...siteRelease, mark: RELEASE_MARK } : null));
   eleventyConfig.addPlugin((config) => {
     config.addTransform("release-number", (content, outputPath) =>
@@ -1137,6 +1139,12 @@ export default function (eleventyConfig) {
         fs.writeFileSync(path.join(dir, `page-${name}.css`), minifyCss(`page-${name}.css`, css));
       }
     } catch (e) { if (/minify failed/.test(String(e && e.message))) throw e; console.warn("[11ty:page-css] failed:", e && e.message); }
+    /* The footer's camp (partials/footer/site-footer.njk): its stylesheet,
+       linked above the footer on every page, and what assets/js/foot/camp.js
+       fetches when the footer is near (lib/foot-camp.js). */
+    fs.writeFileSync(path.resolve("_site/assets/css/foot.css"), minifyCss("foot.css", readPartial("foot.css")));
+    fs.mkdirSync(path.resolve("_site/assets/foot"), { recursive: true });
+    for (const [name, data] of Object.entries(footFiles())) fs.writeFileSync(path.resolve("_site/assets/foot", `${name}.json`), JSON.stringify(data));
     /* Every theme but Light and Dark, one small file each, loaded only
        while it is in use (see the comment above DEFAULT_THEMES in
        src/_data/themes.js). Written as generated: each is one rule set

@@ -1,45 +1,50 @@
-{#- The footer: a directory of the site (plans/apple-sitewide.md, phase 8;
-    the board "The Apple Way, Site-Wide", artboards 8 and A3, approved
-    by the owner on 23 November 2026). Five groups from
-    src/_data/navigation.js (directory): Practice, Play
-    (Play and Compete with accounts), Library, Learn and The site, which holds every
-    link the footer had before it (The Assembly, The Wire, Dead Drop,
-    Privacy, Site stats with accounts, and Sitemap), then one
-    closing line. No icons but the chevron that opens a group, and no
-    copyright line since the site's own work was dedicated to the public
-    domain. check-menu-coverage counts these links as a first click: a
-    page the footer reaches is one click from every page.
+{#- The footer: a camp at the foot of the page (plans/footer.md; the
+    owner's choice of December 23, 2026). Five groups from
+    src/_data/navigation.js (directory): Practice, Play (Play and Compete
+    with accounts), Library, Learn, and The site. Each is a post and its
+    links are the boards nailed to it. Below them stand the log, which is
+    the day's line to type, the closing line, and the release's plate.
+    check-menu-coverage counts these links as a first click: a page the
+    footer reaches is one click from every page.
 
-    From 768 px the groups are five columns, every link in view. On a
-    phone each group is a row that opens in place (the owner's answer of
-    23 November 2026), and every row starts closed on every page, until a
-    person opens it (the owner, December 22, 2026). The
-    script under the footer makes the rows open and close; without it
-    every group stays open. The home page hides the footer while a test
-    shows (layout.css). -#}
-<footer class="site-footer" role="contentinfo">
+    The picture and the line are drawn by assets/js/foot/camp.js, which the
+    script below asks for once the footer is within 600 px of the window.
+    The stylesheet keeps their room (partials/foot.css), so nothing moves.
+    Without scripts there is no picture and no log, and every group is
+    open. No icons but the heart beside Support, and no copyright line,
+    since the site's own work was dedicated to the public domain.
+
+    From 768 px every link is in view. On a phone each group is a board
+    that opens in place, and every one starts closed on every page, until a
+    person opens it (the owner, December 22, 2026). The home page hides the
+    footer while a test shows (layout.css). -#}
+<link rel="stylesheet" href="/assets/css/foot.css?v={{ cssVersion }}">
+<footer class="site-footer" role="contentinfo" data-line-sets="{{ footLines.sets }}" data-lines-each="{{ footLines.each }}">
+  <div class="foot-scene">
+  <div class="foot-art" aria-hidden="true"></div>
   <nav class="site-footer__nav" aria-label="Site directory">
-    <div class="site-footer__groups">
+      <div class="foot-camp" aria-hidden="true"></div>
       {%- for g in navigation.directory %}
       <section class="site-footer__group" aria-labelledby="site-footer-title-{{ g.id }}">
-        <h2 class="site-footer__title" id="site-footer-title-{{ g.id }}"><button type="button" class="site-footer__toggle" aria-expanded="false" aria-controls="site-footer-list-{{ g.id }}"><span>{{ g.label }}</span><span class="site-footer__chevron" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></button><span class="site-footer__name">{{ g.label }}</span></h2>
+        <h2 class="site-footer__title" id="site-footer-title-{{ g.id }}"><button type="button" class="site-footer__toggle" aria-expanded="false" aria-controls="site-footer-list-{{ g.id }}">{{ g.label }}</button><span class="site-footer__name">{{ g.label }}</span></h2>
         <ul class="site-footer__links" id="site-footer-list-{{ g.id }}">
           {%- for i in g.items %}
-          <li><a href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}{% if i.href == "/support/" %} data-gift-link="footer"{% endif %}>{{ i.label }}</a></li>
+          <li><a href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}{% if i.href == "/support/" %} data-gift-link="footer"{% endif %}>{% if i.href == "/support/" %}{% inlineSvg "heart" %}{% endif %}{{ i.label }}</a></li>
           {%- endfor %}
         </ul>
       </section>
       {%- endfor %}
-    </div>
   </nav>
+  </div>
+  <div class="site-footer__near">
+  <div class="foot-log"><span class="foot-log__cue"></span><span class="foot-log__line"></span></div>
   <div class="site-footer__end">
     <p class="site-footer__line">GuerillaType is a free maximalist typing website that offers the tyranny of choice to all Comrades. Power to the typists!</p>
     {#- People online, on the home page only (TODO.md, section 5a): Umami's
         count of visitors on the site now, from /api/online
-        (functions/api/online.js), filled in by assets/js/online.js. Under
-        the closing line on a phone, and at the right of its line from
-        768 px. The line keeps its room while empty and is only made
-        visible, so it never moves the page; below site.online.min it
+        (functions/api/online.js), filled in by assets/js/online.js, under
+        the closing line. The line keeps its room while empty and is only
+        made visible, so it never moves the page; below site.online.min it
         stays hidden. -#}
     {%- if support.on and pageSlug == "home" %}
     <p class="site-footer__line site-footer__gift">{{ support.words.LINES.home.text }} <a href="/support/" data-gift-link="home">{{ support.words.LINES.home.link }}</a></p>
@@ -54,9 +59,12 @@
     <p class="site-footer__stamp"><a class="site-footer__release" href="/changelog/#release-{{ siteRelease.mark }}"><span>Release</span> <b>{{ siteRelease.mark }}</b></a></p>
     {%- endif %}
   </div>
+  </div>
 </footer>
-{#- The rows open and close in place on a phone. Run here, under the
-    footer, so it is set before the footer is first drawn. -#}
+{#- The groups open and close in place on a phone, and the camp is asked
+    for when it is near. Run here, under the footer, so that the rows are
+    set before it is first drawn. A footer that is not shown (the home page
+    during a test) is near nothing. -#}
 <script>
 (function () {
   var f = document.currentScript && document.currentScript.previousElementSibling;
@@ -66,5 +74,12 @@
     var b = e.target.closest && e.target.closest(".site-footer__toggle");
     if (b) b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") === "true" ? "false" : "true");
   });
+  if (!window.IntersectionObserver) return;
+  var io = new IntersectionObserver(function (s) {
+    if (!s.some(function (e) { return e.isIntersecting; })) return;
+    io.disconnect();
+    import("/assets/js/foot/camp.js?v={{ cssVersion }}").catch(function () {});
+  }, { rootMargin: "600px" });
+  io.observe(f);
 })();
 </script>

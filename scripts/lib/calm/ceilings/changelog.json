@@ -2,11 +2,11 @@
   "page": "/changelog/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 52, "first": 12, "screens": 59.4, "pace": 5.163, "wrapped": 0, "counts": 1, "twice": 1, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 76, "first": 12, "screens": 40.8, "pace": 3.7, "wrapped": 0, "counts": 1, "twice": 1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 54, "first": 11, "screens": 59.4, "pace": 4.974, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 90, "first": 11, "screens": 40.8, "pace": 3.483, "wrapped": 0, "counts": 0, "twice": 0 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 56, "first": 11, "screens": 94.5, "pace": 5.192, "wrapped": 0, "counts": 1, "twice": 1, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 85, "first": 12, "screens": 63.6, "pace": 3.635, "wrapped": 0, "counts": 1, "twice": 1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 56, "first": 11, "screens": 94.5, "pace": 4.926, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 99, "first": 11, "screens": 63.6, "pace": 3.441, "wrapped": 0, "counts": 0, "twice": 0 }
   }
 }

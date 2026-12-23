@@ -20,7 +20,15 @@ On a phone held upright, a bar of five keys at the bottom of the screen shows an
 - Practice begins with today's mission, and Learn with **Start lessons**, which reads **Next lesson** once you have passed a lesson.
 - **You**, at the end of the bar, opens your menu from the bottom of the screen: Settings, Sound and Messages, then Progress{% if site.accounts.enabled %}, People{% endif %} and Gear. The picture at the top of the menu opens [Everything in You](/menu/you/) for the rest.
 
-On a computer, a section's button in the header opens its menu, and your picture at the right opens yours. The footer at the foot of every page lists the main places in five groups: Practice, Learn, Library, {% if site.accounts.enabled %}Play and Compete{% else %}Play{% endif %}, and The site. On a phone each group is a row, closed until you open it.
+On a computer, a section's button in the header opens its menu, and your picture at the right opens yours. The footer at the foot of every page lists the main places in five groups: Practice, Learn, Library, {% if site.accounts.enabled %}Play and Compete{% else %}Play{% endif %}, and The site. On a phone each group is closed until you open it.
+
+### The camp at the foot of the page
+
+The footer is a camp by a lake, and its links are the signs. The light follows your clock and the season, and the moon stands where it should. The date chooses the weather, so it is the same for everybody and says nothing of the weather outside.
+
+The log by the fire is a line to type, a new one each day. Press it and type. A finished log lights the fire or feeds it, and counts in no stats. The fire is also lit once you have typed today, and it is high once you meet your daily goal, or after 10 minutes if you have not set one.
+
+The scene moves while it is in view. To keep it still, turn off **Motion** in [Settings, Accessibility](/settings/accessibility/).
 
 ### Typing with the site's own keyboard
 

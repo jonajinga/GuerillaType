@@ -1,0 +1,151 @@
+/* The camp at the foot of the page (plans/footer.md; the owner, December
+   23, 2026: "the camp, but i want it world class/best in class/sky is the
+   limit there"). Asked for by the script under the footer
+   (partials/footer/site-footer.njk) when the footer comes within 600 px of
+   the window, and never before, so it costs a page nothing at the start.
+
+   The light follows this device's clock; the weather and the visitor of
+   the day are chosen by the date, the same for everybody, and are never
+   the weather outside, which the site does not know. The fire is laid
+   until the person has typed today, lit after a run, and high once they
+   meet their goal, or ten minutes where they have set none. It reads the
+   day this browser already holds, and sends nothing.
+
+   It moves only in view, on a page that is shown, with motion on
+   (foot.css), and on a device that keeps up (watch, below). */
+import { getActive } from "../profiles.js";
+import { dayTotals, goalToday } from "../engine/daily-goal.js";
+import { reducedMotion, motionToken, onMotionChange } from "../util/motion.js";
+import { campLight, seasonOf, weatherOf, inSouth, dayNo } from "./light.js";
+import { campScene, campPaint, guestOf, feastOf } from "./scene.js";
+import { footLog } from "./log.js";
+
+const foot = document.querySelector(".site-footer"), root = document.documentElement;
+const FED = "gt:foot-fed", STILL = "gt:foot-still", WARM_MINUTES = 10;
+const CUE = [
+  "The fire is laid. Press this log and type it to light the fire.",
+  "The fire is lit. Press this log and type it to feed the fire.",
+  "The fire is high. Press this log and type it, if you like.",
+];
+const kept = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+const keep = (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* this page only */ } };
+const today = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+/* A rest between two pieces of work, in which the browser may answer. */
+const rest = () => new Promise((go) => setTimeout(go));
+/* The turn of a day in a list, for a clock set to any year. */
+const turn = (n, of) => ((n % of) + of) % of;
+/* The moment. A gate may set it (data-foot-now), as a person's clock does. */
+const moment = () => (foot.dataset.footNow ? new Date(foot.dataset.footNow) : new Date());
+/* 0 laid, 1 lit, 2 high. A log typed on this visit counts for one. */
+function fireNow(now) {
+  let n = 0;
+  try {
+    const p = getActive(), day = dayTotals(p), goal = goalToday(p);
+    if (day.runs > 0) n = (goal ? goal.met : day.minutes >= WARM_MINUTES) ? 2 : 1;
+  } catch { /* a camp for somebody new */ }
+  return Math.min(2, n + (kept(FED) === today(now) ? 1 : 0));
+}
+
+async function boot() {
+  const v = window.__cssVersion ? `?v=${window.__cssVersion}` : "", art = foot.querySelector(".foot-art"), camp = foot.querySelector(".foot-camp"), log = foot.querySelector(".foot-log");
+  const json = (name) => fetch(`/assets/foot/${name}.json${v}`).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); });
+  const day = dayNo(moment()), sets = Number(foot.dataset.lineSets) || 1, per = Number(foot.dataset.linesEach) || 1;
+  /* The picture and the line come apart, so that one lost leaves the other. */
+  const [parts, lines] = await Promise.all([json("parts").catch(() => null), json(`lines-${turn(Math.floor(day / per), sets)}`).catch(() => null)]);
+  let face = "", was = "", seen = "", timer = 0, turnNo = 0, planes = {};
+
+  async function paint() {
+    if (!parts) return;
+    const now = moment(), css = getComputedStyle(root);
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone, south = inSouth(zone), dark = css.colorScheme.includes("dark");
+    const month = now.getMonth() + 1, hour = Math.round((now.getHours() + now.getMinutes() / 60) * 6) / 6, fire = fireNow(now);
+    const weather = foot.dataset.footWeather || weatherOf(now, seasonOf(month, south));
+    const L = campLight({ hour, month, weather, dark, page: css.getPropertyValue("--bg-0").trim(), fire, south, date: now });
+    for (const k in L.vars) foot.style.setProperty(`--c-${k}`, L.vars[k]);
+    foot.toggleAttribute("data-edge", L.edge); foot.toggleAttribute("data-snow", L.snow);
+    const o = { fire, weather, dark, guest: guestOf(now, L.night), feast: feastOf(now), face: face || (hour < 5 || hour >= 23 ? "sleepy" : "calm") };
+    /* What is painted, and for what room: a new face alone paints nothing. */
+    const at = room(), sight = JSON.stringify([o.fire, weather, dark, o.guest, o.feast, hour, today(now), L.vars, at]), key = sight + o.face;
+    if (key === was) return;
+    was = key;
+    const a = campScene(parts, L, o, at), fresh = sight !== seen, mine = ++turnNo;
+    const hang = (box) => { for (const slot of box.querySelectorAll("[data-plane]")) if (planes[slot.dataset.plane]) slot.append(planes[slot.dataset.plane].cv); };
+    /* The camp answers at once, on the ground it has, and the country
+       follows when all of it is painted. */
+    camp.innerHTML = a.camp; hang(camp);
+    if (!fresh) return;
+    const next = await campPaint(L, o, at, rest);
+    if (mine !== turnNo && seen) return;
+    planes = next; seen = sight;
+    foot.style.setProperty("--cabin", `${1500 + at.cabin + 42}px`);
+    art.innerHTML = `<div class="foot-heaven"></div>${a.back}${a.air}`;
+    hang(art); camp.querySelector(".foot-yard").replaceChildren(planes.yard.cv);
+  }
+  function room() {
+    size();
+    const css = getComputedStyle(foot), at = getComputedStyle(art), num = (k, from = css) => parseFloat(from.getPropertyValue(k)) || 0, z = num("--z"), cz = num("--cz"), sharp = Math.min(devicePixelRatio || 1, 2);
+    const box = foot.getBoundingClientRect(), him = camp.getBoundingClientRect(), mid = (him.left + him.width / 2 - box.left - box.width / 2) / z, narrow = box.width < 768;
+    return { W: Math.ceil(box.width / z / 20) * 20 + 40, res: sharp * z, near: sharp * cz, narrow, mid: Math.round(mid), sky: num("--zs") / z, fireAt: Math.round(mid + (122 * cz) / z), fireY: Math.round((num("--hz", at) - num("--foot", getComputedStyle(camp))) / z) - 8, cabin: Math.round(narrow ? 172 : mid + 214) };
+  }
+  /* Among its signs the camp is as large as the room between them. */
+  function size() {
+    if (!matchMedia("(min-width:1280px)").matches) { foot.style.removeProperty("--cz"); return; }
+    const signs = foot.querySelectorAll(".site-footer__group");
+    if (signs.length < 3) return;
+    const room = signs[2].getBoundingClientRect().left - signs[1].getBoundingClientRect().right;
+    foot.style.setProperty("--cz", Math.min(1, Math.max(.7, room / 600)).toFixed(3));
+  }
+
+  const drawn = paint();
+  if (log && lines && lines.length) {
+    const [text, by] = lines[turn(day, per) % lines.length];
+    const bar = footLog(log, {
+      text, by, cue: () => CUE[fireNow(moment())],
+      onWord() { const him = !reducedMotion() && camp.querySelector(".him"); if (him) him.animate([{ translate: "0 0" }, { translate: "0 3px" }, { translate: "0 0" }], 150); },
+      onDone() {
+        keep(FED, today(moment()));
+        if (!reducedMotion()) face = "wink";
+        paint();
+        const flames = !reducedMotion() && camp.querySelector(".flames");
+        if (flames) flames.animate([{ scale: .2 }, { scale: 1.35 }, { scale: 1 }], { duration: 900, easing: motionToken("--ease") });
+        clearTimeout(timer); timer = setTimeout(() => { face = ""; paint(); }, 1500);
+      },
+    });
+    addEventListener("gt:profiles-saved", () => { paint(); bar.refresh(); });
+  } else if (log) log.hidden = true;
+
+  /* The hour goes on, and so does the theme. */
+  let inView = false;
+  setInterval(() => { if (inView && !document.hidden) paint(); }, 60000);
+  new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ["data-theme", "style"] });
+  let turned = 0;
+  addEventListener("resize", () => { size(); clearTimeout(turned); turned = setTimeout(paint, 200); }, { passive: true });
+  await drawn;
+  watch((on) => { inView = on; if (on) paint(); });
+  foot.setAttribute("data-camp", "");
+}
+
+/* When the camp may move. It counts 60 frames once they have settled; when
+   more than a quarter come late, the scene stands still, and the visit
+   remembers it. */
+function watch(seen) {
+  let inView = false, raf = 0, last = 0, n = 0, late = 0, judged = foot.toggleAttribute("data-still", kept(STILL) === "1");
+  const frame = (t) => {
+    if (last && ++n > 20 && t - last > 26) late++;
+    last = t;
+    if (n < 80) { raf = requestAnimationFrame(frame); return; }
+    judged = true; raf = 0;
+    if (late > 15) { foot.setAttribute("data-still", ""); keep(STILL, "1"); }
+  };
+  const set = () => {
+    const on = inView && !document.hidden;
+    foot.toggleAttribute("data-away", !on); cancelAnimationFrame(raf); raf = last = 0;
+    if (on && !judged && !reducedMotion()) { n = late = 0; raf = requestAnimationFrame(frame); }
+  };
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; seen(inView); set(); }).observe(foot);
+  document.addEventListener("visibilitychange", set);
+  onMotionChange(set);
+}
+
+if (foot && !foot.hasAttribute("data-camp")) boot().catch(() => {});
