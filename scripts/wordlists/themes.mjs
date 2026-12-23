@@ -43,7 +43,6 @@
                 procedure, and the classes that never do.
      itis       the clades, by scientific name, whose common names ITIS
                 adds (fetch-itis.mjs); needs ?taxon.
-     kindOf     "place": the names go through place-names.mjs.
      paged      true where a name stands in a language only if that language's
                 Wikipedia has an article on the item, which leaves out the
                 labels copied from another language.
@@ -75,10 +74,8 @@ export const LANG_NAMES = { en: "English", ar: "Arabic", nl: "Dutch", fr: "Frenc
 export const DEEP = 1000;
 export const TOP = 300;
 
-/* The families the themes stand in, in the order /wordlists/ shows them. The
-   last holds places and what people make: a sixth fold would put the page
-   over its ceiling (npm run calm). */
-export const FAMILIES = [["medicine", "Medicine and the body"], ["science", "Science"], ["nature", "Living things"], ["culture", "World"]];
+/* The families the themes stand in, in the order /wordlists/ shows them. */
+export const FAMILIES = [["medicine", "Medicine and the body"], ["science", "Science"], ["nature", "Living things"], ["places", "Places"], ["culture", "Culture"]];
 
 /* A theme's scientific names are one more list on its page, by this id
    and in no language but Latin's letters. */
