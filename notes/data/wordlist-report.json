@@ -22698,7 +22698,7 @@
    "items": 3287,
    "lists": {
     "en-rivers": {
-     "count": 3164,
+     "count": 3163,
      "floor": 100,
      "dropped": {
       "a mark": 9,
@@ -22867,74 +22867,74 @@
    },
    "coverage": {
     "en": {
-     "labels": 3164,
-     "of": 3164,
+     "labels": 3163,
+     "of": 3163,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
-     "labels": 2272,
-     "of": 3164,
+     "labels": 2271,
+     "of": 3163,
      "sharedName": 0,
      "sameAsEnglish": 416
     },
     "pt": {
      "labels": 1365,
-     "of": 3164,
+     "of": 3163,
      "sharedName": 1,
      "sameAsEnglish": 93
     },
     "fr": {
-     "labels": 2773,
-     "of": 3164,
+     "labels": 2772,
+     "of": 3163,
      "sharedName": 8,
      "sameAsEnglish": 959
     },
     "de": {
-     "labels": 2648,
-     "of": 3164,
+     "labels": 2647,
+     "of": 3163,
      "sharedName": 1,
      "sameAsEnglish": 1042
     },
     "it": {
      "labels": 2327,
-     "of": 3164,
+     "of": 3163,
      "sharedName": 5,
      "sameAsEnglish": 873
     },
     "nl": {
      "labels": 1591,
-     "of": 3164,
+     "of": 3163,
      "sharedName": 2,
      "sameAsEnglish": 717
     },
     "pl": {
-     "labels": 2262,
-     "of": 3164,
+     "labels": 2261,
+     "of": 3163,
      "sharedName": 1,
      "sameAsEnglish": 742
     },
     "tr": {
-     "labels": 1546,
-     "of": 3164,
+     "labels": 1545,
+     "of": 3163,
      "sharedName": 9,
      "sameAsEnglish": 131
     },
     "id": {
      "labels": 672,
-     "of": 3164,
+     "of": 3163,
      "sharedName": 2,
      "sameAsEnglish": 79
     },
     "ru": {
-     "labels": 2737,
-     "of": 3164,
+     "labels": 2736,
+     "of": 3163,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
      "labels": 1067,
-     "of": 3164,
+     "of": 3163,
      "sharedName": 0,
      "sameAsEnglish": 0
     }
@@ -23038,7 +23038,7 @@
      "shipped": true
     },
     "it-lakes": {
-     "count": 1117,
+     "count": 1116,
      "floor": 100,
      "dropped": {
       "a mark": 3,
@@ -23049,7 +23049,8 @@
       "not of the theme": 2,
       "a duplicate": 10,
       "too long": 5,
-      "a digit": 1
+      "a digit": 1,
+      "left out by a reader": 1
      },
      "shipped": true
     },
@@ -23866,7 +23867,7 @@
      "shipped": true
     },
     "pt-mountains": {
-     "count": 1247,
+     "count": 1246,
      "floor": 100,
      "dropped": {
       "a digit": 4,
@@ -23878,7 +23879,8 @@
       "no label": 3078,
       "the word filter": 3,
       "too long": 8,
-      "a duplicate": 3
+      "a duplicate": 3,
+      "left out by a reader": 1
      },
      "shipped": true
     },

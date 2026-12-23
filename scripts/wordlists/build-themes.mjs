@@ -221,7 +221,7 @@ export function clean(label, lang, item, theme) {
     if (foreign && foreign.test(s)) return { why: "the English name" };
   }
   if ((theme.common || theme.terms) && lang !== "en" && /[ ]/.test(s) && item.labels.en && s.toLowerCase() === item.labels.en.toLowerCase()) return { why: "the English name" };
-  if (theme.family === "places") {
+  if (theme.kindOf === "place") {
     const why = notPlace(s, lang, theme.slug, inEnglish);
     if (why) return { why };
   }
@@ -470,7 +470,7 @@ export function evenCase(out, theme, lang) {
   if (theme.varieties && lang !== "en") return lang === "de" ? out : out.map((e) => { const [w] = e.word.split(" "), low = w.toLocaleLowerCase(lang); return smallIn(lang).has(low) || kindsOfFood(lang).has(low) ? { ...e, word: low + e.word.slice(w.length) } : e; });
   if (theme.slug === "plant-families") return out.map((e) => ({ ...e, word: e.word[0].toLocaleUpperCase(lang) + e.word.slice(1) }));
   if (lang === "de" && theme.terms) return out.map((e) => ({ ...e, word: germanFirst(e.word, theme.family, theme.slug) }));
-  if (theme.family === "places") return out.map((e) => ({ ...e, word: placeName(e.word, lang, theme.slug) }));
+  if (theme.kindOf === "place") return out.map((e) => ({ ...e, word: placeName(e.word, lang, theme.slug) }));
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
   for (const { word } of out) for (const w of word.split(/[ -]/)) if (w && w === w.toLocaleLowerCase(lang)) small.add(w);

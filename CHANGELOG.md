@@ -19,7 +19,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release (to be numbered): places of the world (2026-12-23)
 
-- Thirteen themes in a family of their own, Places (scripts/wordlists/themes/places.mjs): 148 lists in twelve languages, 35,548 entries in English, all by Wikidata's own labels (CC0).
+- Thirteen themes (scripts/wordlists/themes/places.mjs), in one family with languages, gods, sports, and the rest, which is now called World and not Culture: 148 lists in twelve languages, 35,548 entries in English, all by Wikidata's own labels (CC0).
 - A name stands in a language only where that language's Wikipedia has an article on the place (`paged`; fetch-wikidata.mjs asks for the articles, build-themes.mjs reads them). That left out most labels copied from another language.
 - The lists are too long to read whole. Samples of 200 a language were read three times, and the 300 best known of every English and Spanish list were read whole. What each reading showed was mended, by its cause where it had one, in scripts/wordlists/place-names.mjs: the word for the kind of place small or large by the language's rule, an entry in the wrong theme, a kind word left in English, and places on the Moon and other worlds (notes/word-list-readings.md).
 - Deserts are left out in five languages, and waterfalls in three, where fewer than 100 names remain.
