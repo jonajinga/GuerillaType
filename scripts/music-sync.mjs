@@ -16,7 +16,8 @@
    it, the file, and `seconds`, the length once made. Each is made as
    make-bg-audio.mjs makes the site's own: silence at each end trimmed to
    a quarter second, brought to -20 LUFS by one fixed gain, its peak held
-   under -1.5 dBTP, and encoded as AAC, 96 kbps. A length that is not the
+   under -1.5 dBTP, and encoded as AAC, 96 kbps. The finished file's peak
+   is held under -1 dBTP as well. A length that is not the
    row's own, by more than 5 ms, stops the run: the stations count on it.
 
    No sound file enters the repository. A file's name holds its version
@@ -41,6 +42,8 @@ const LIVE = opt("live", `${DATA_HOST}/audio/manifest.json`);
 const BUCKET = opt("bucket", "guerillatype-data");
 const API = (process.env.R2_API || "https://api.cloudflare.com/client/v4").replace(/\/+$/, "");
 const MOST = 8e9; /* all of the music, the owner's session, December 23, 2026 */
+const FINISHED_PEAK = -1; /* dBTP, of the encoded file */
+const peakOf = (f) => { const e = String(ff(["-i", f, "-af", "ebur128=peak=true", "-f", "null", "-"]).stderr); return Number((/Peak:\s+(-?[\d.]+|-inf) dBFS/.exec(e.slice(e.lastIndexOf("Summary:"))) || [])[1]); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fail = (m) => { console.error(`music-sync: ${m}`); process.exit(1); };
 const rows = JSON.parse(fs.readFileSync(SOURCES, "utf8")).music;
@@ -73,11 +76,21 @@ async function make() {
       const { rate, l, r: right } = await decode({ id: r.id, source: {} }, src);
       const cut = trimMusic({ rate, l, r: right }), pcm = interleave(cut.l, cut.r);
       if (r.seconds && Math.abs(cut.seconds - r.seconds) > 0.005) throw new Error(`${cut.seconds.toFixed(3)} seconds, and its row says ${r.seconds}`);
-      const m = loudness(pcm, rate), gain = Math.min(TARGET_LUFS - m.I, PEAK_CEILING - m.TP);
+      const m = loudness(pcm, rate);
+      let gain = Math.min(TARGET_LUFS - m.I, PEAK_CEILING - m.TP);
       if (!Number.isFinite(gain)) throw new Error("its loudness could not be measured");
-      ff(["-f", "f32le", "-ar", String(rate), "-ac", "2", "-i", "-", "-af", `volume=${gain.toFixed(2)}dB`, "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-map_metadata", "-1", "-f", "mp4", `${out}.part`], pcm);
+      /* Encoding can lift a peak past the source's, so the finished file is
+         measured too, and made again a little lower until it fits. */
+      let peak = 0;
+      for (let i = 0; i < 5; i++) {
+        ff(["-f", "f32le", "-ar", String(rate), "-ac", "2", "-i", "-", "-af", `volume=${gain.toFixed(2)}dB`, "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-map_metadata", "-1", "-f", "mp4", `${out}.part`], pcm);
+        peak = peakOf(`${out}.part`);
+        if (peak <= FINISHED_PEAK) break;
+        gain -= peak - FINISHED_PEAK + 0.2;
+      }
+      if (!(peak <= FINISHED_PEAK)) throw new Error(`its peak stays at ${peak} dB once encoded`);
       fs.renameSync(`${out}.part`, out);
-      fs.writeFileSync(`${out}.json`, JSON.stringify({ seconds: Math.round(cut.seconds * 1000) / 1000, rate, was: m.I, gain: Math.round(gain * 100) / 100, bytes: fs.statSync(out).size }));
+      fs.writeFileSync(`${out}.json`, JSON.stringify({ seconds: Math.round(cut.seconds * 1000) / 1000, rate, was: m.I, gain: Math.round(gain * 100) / 100, peak, bytes: fs.statSync(out).size }));
       made++;
       if (made % 20 === 0) console.log(`music-sync: ${made} made`);
     } catch (e) { bad.push(`${r.id}: ${e.message}`); console.error(`  ${r.id}: ${e.message}`); }
