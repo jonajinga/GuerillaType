@@ -611,5 +611,11 @@
   {"q": "How can I type the whole keyboard with only my left hand?", "article": "set-the-keys-to-your-hands"},
   {"q": "Can I get a capital without holding Shift down?", "article": "set-the-keys-to-your-hands"},
   {"q": "How do I move to a new keyboard layout without losing all my speed at once?", "article": "change-your-layout"},
-  {"q": "How do I trade the places of two keys to make a layout of my own?", "article": "change-your-layout"}
+  {"q": "How do I trade the places of two keys to make a layout of my own?", "article": "change-your-layout"},
+  {"q": "How do I give a friend a thing I own?", "article": "gifts"},
+  {"q": "Can I send a present without saying who it is from?", "article": "gifts"},
+  {"q": "How do I add a thing from the Shop to my wishlist?", "article": "the-wishlist"},
+  {"q": "Can other people see what I wish for?", "article": "the-wishlist"},
+  {"q": "How do I start a Secret Santa with my friends?", "article": "gift-exchange"},
+  {"q": "What happens if someone in the exchange chooses no present?", "article": "gift-exchange"}
 ]
