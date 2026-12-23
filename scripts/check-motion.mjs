@@ -210,7 +210,9 @@ async function openTest(p, count) {
     return t ? t.join("") : "";
   });
   await p.click("#tt-stage").catch(() => {});
-  return text;
+  /* The space is drawn as one that does not break, and that is no key: sent
+     right after another it is dropped, as an echo of it (input-capture.js). */
+  return text.replace(/\u00a0/g, " ");
 }
 
 /* ---- B. what may start during a run: one entry for each feature that moves today ---- */
@@ -443,6 +445,8 @@ async function partK(browser) {
       let from = 1;
       while (text[from] === " ") await p.keyboard.type(text[from++]);
       await p.keyboard.type(text[from] === "q" ? "z" : "q");
+      /* Its own frame, or the next key's look is the only one taken. */
+      await p.waitForTimeout(60);
       for (let i = from + 1, lines = 0; i < text.length - 2 && lines < 3; i++) {
         await p.keyboard.type(text[i]);
         await p.waitForTimeout(30);

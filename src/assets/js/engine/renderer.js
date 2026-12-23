@@ -279,7 +279,14 @@ export class Renderer {
 
     // A resize changes wrapping, so every position moves.
     if (typeof ResizeObserver !== "undefined") {
-      this._ro = new ResizeObserver(() => this._onReflow());
+      /* On the tape the line itself is watched too. An extra letter makes
+         it wider, and its place is read already (setExtras). */
+      this._ro = new ResizeObserver((all) => {
+        const own = this._widened;
+        this._widened = false;
+        if (own && all.every((x) => x.target === this.inner)) return;
+        this._onReflow();
+      });
       this._ro.observe(container);
     }
     // A webfont swapping in after first paint changes every advance
@@ -1354,6 +1361,7 @@ export class Renderer {
     while (w > 0 && this.chars[w - 1] && !this.chars[w - 1].isSpace) w--;
     this._unsound(w, i);
     this._moved = true;
+    this._widened = !!this._roInner;
   }
 
   /* The cursor's glide (Smooth cursor motion). The cursor is placed with
