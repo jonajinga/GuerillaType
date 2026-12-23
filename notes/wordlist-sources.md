@@ -295,4 +295,4 @@ A beginning ends with its hyphen and an ending starts with one. Left out of the 
 - Left out of Git, Unix, Vim, and Dockerfile: commands that destroy files or work if a learner runs them, such as a forced delete, a hard reset, and a forced clean.
 - Some entries belong to one flavor or one version: the regular expressions mix flavors, the Prolog list has names beyond the standard, the x86 list mixes directives of two assemblers, and the Pascal list has Object Pascal's names.
 - Markdown has 92 entries and Dockerfile 107, since the notations are small. Neither was filled out.
-- None of the forty has a leaderboard. A board is a decision of the account service, so `scripts/build-ranked-quotes.mjs` now names the twenty lists that have one. Each new list does bring its challenge ladder and its drills, which are made from the lists.
+- None of the forty has a leaderboard. A board is a decision of the account service, so `scripts/build-ranked-quotes.mjs` now names the twenty lists that have one. The same twenty have the challenge ladders and the drills; ladders for sixty would make Challenges a third longer than its ceiling allows.

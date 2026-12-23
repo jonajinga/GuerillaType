@@ -26,7 +26,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - Forty lists, from code-haskell to code-unix (6,717 entries), written fresh and read whole by a second reader (notes/wordlist-sources.md, section 11). Commands that destroy files or work are left out of Git, Unix, Vim, and Dockerfile.
 - None has a leaderboard: scripts/build-ranked-quotes.mjs now names the twenty lists with a board, where it took every code list the site shows. The guide says "a code list that has a board".
-- Each new list brings a challenge ladder and drills of its keywords, symbols, and brackets, as the first twenty do.
+- None has a challenge ladder or drills of its own either: 120 more rungs would make Challenges a third longer. The lists with a board are the ones with a ladder (src/_data/challenges.js, src/_data/drills.js).
 
 ## Release TBA (medical-roots): medical word roots and abbreviations (2026-12-23)
 

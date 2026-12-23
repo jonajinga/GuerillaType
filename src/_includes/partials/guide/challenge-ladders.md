@@ -34,7 +34,7 @@ The ladders come in {{ modeLists.challenges.filters[0].options.length }} familie
 | Stop on error | {{ byKind["Stop on error"].length }} | The cursor stops at every wrong key until it is right. Type 50 or 100 words. |
 | Second wind | {{ byKind["Second wind"].length }} | Type for 3, 5, or 10 minutes. Only the second half counts. |
 | Languages | {{ byKind["Languages"].length }} | Type 60 seconds of one word list, a ladder for each list. |
-| Code | {{ byKind["Code"].length }} | Type 50 tokens of one programming language, a ladder for each. |
+| Code | {{ byKind["Code"].length }} | Type 50 tokens of one code list. Not every code list has a ladder. |
 | Numbers, symbols and capitals | {{ byKind["Numbers, symbols and capitals"].length }} | Type numbers, punctuation, symbols, or acronyms in capitals, alone. |
 | Real texts | {{ byKind["Real texts"].length }} | Type a quote, a poem, a speech, or a pangram, picked at random. |
 | Your keys | {{ byKind["Your keys"].length }} | Type 50 words chosen for the keys you type slowest or miss most. |
