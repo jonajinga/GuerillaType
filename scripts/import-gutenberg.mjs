@@ -148,7 +148,10 @@ export function flow(body, row = {}) {
     }
     if (note.trim()) out.push(["a note in the text", tidy(note).slice(0, 200), tidy(note).split(" ").length]);
     x = x.replace(/\s?\[(\d{1,3}|\*+)\]/g, "").replace(/(^|[\s>])\*[a-z]{1,2}(?=[\s<.,;:]|$)/g, "$1");
-    if (row.refs) { if (/^<p>\s*\(\d{1,2}\)/.test(x)) { out.push(["a note under the text", tidy(x.replace(/<[^>]+>/g, "")).slice(0, 200), x.split(" ").length]); continue; } x = x.replace(/\s?\(\d{1,2}\)/g, "").replace(/,,/g, ","); }
+    const starred = /^\s*\(\*+\)/.test(x.replace(/<[^>]+>/g, ""));
+    x = x.replace(/\s?\(\*+\)/g, "").replace(/\(\*[^)]{0,3}\)/g, "");
+    if (starred || (row.refs && /^\s*\(\d{1,2}\)/.test(x.replace(/<[^>]+>/g, "")))) { out.push(["a note under the text", tidy(x.replace(/<[^>]+>/g, "")).slice(0, 200), x.split(" ").length]); continue; }
+    if (row.refs) x = x.replace(/\s?\(\d{1,2}\)/g, "").replace(/,,/g, ",");
     x = x.replace(/\s?\{(illust(ration)?|sic|signature)\.?\}/gi, "").replace(/\s*[{}]\s*/g, " ");
     x = x.replace(/(?<![\p{L}_])_(\p{L}[^_<]{0,80}?)_(?![\p{L}_])/gu, "$1").replace(/(\p{Ll}{2})\.\.(?=\s|<)/gu, "$1.");
     x = x.replace(/ {2,}/g, " ").replace(/ ([,.;:])/g, "$1").replace(/ <\/p>/g, "</p>");
