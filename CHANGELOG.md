@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (books-gutenberg-2): 53 more books (2026-12-23)
+
+- The next 53 books from Project Gutenberg, by `scripts/import-gutenberg.mjs`, which has learned four things: a paragraph of short lines that begin with capitals is verse, and keeps its lines; a table of one cell is only a way to center a verse; notes gathered at a chapter's end behind "(return)" are left out; and a long paragraph is not cut after "p." or "vol.". A book's row may now say `marks`, what is taken out wherever it stands, and `leave`, paragraphs that are left out.
+- The first 157 were read again by the same rules. About 45 changed, most by a verse that has its lines back; the notes at the ends of _The Wars of the Jews_ and _Four Arthurian Romances_, and the errata of one book of letters, are gone. A few have a paragraph or so fewer, so this should go out together with the first 157.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all 53, and what they found was mended or left as the book's own. The books were not read whole.
+- Left out for how they are made: a treatise on painting in 368 pieces, a novel of four hundred headings, a book of letters with no headings, and two collections whose stories bear their tellers' names as titles.
+
 ## Release TBA (books-gutenberg): 157 more books (2026-12-23)
 
 - `scripts/import-gutenberg.mjs` reads Project Gutenberg's web pages, which mark their headings, notes, and page numbers as the plain texts do not. It finds the chapters by the page's own headings, leaves out notes, captions, page numbers, contents, and publishers' lists, and hands the rest to the Standard Ebooks importer, so both kinds of book are cut and checked by the same rules. `scripts/lib/gutenberg-books.json` lists the books, with what each needed said of it, and `scripts/fetch-gutenberg.mjs` saves the pages from a mirror Gutenberg names for programs.

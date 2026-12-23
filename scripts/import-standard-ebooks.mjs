@@ -328,7 +328,7 @@ function lines(s) {
 }
 
 const ABBR = /\b(?:Mr|Mrs|Messrs|Dr|St|Mt|M|Mme|Mlle|Col|Capt|Gen|Lt|Sgt|Rev|Hon|Prof|Sr|Jr|No|vs|viz|i\.e|e\.g|cf|Co|Esq)\.$/;
-/* Nor after an initial ("Captain R. C. Temple"), for a book that asks:
+/* Nor after an initial ("Captain R. C. Temple") or a page's "p.", for a book that asks:
    the books already here keep the cuts that readers' places count by. */
 let initials = false;
 export const keepInitials = (on = true) => { initials = on; };
@@ -341,7 +341,7 @@ function cutProse(p) {
   const out = [];
   let buf = "";
   for (const s of parts) {
-    if (buf && (buf + " " + s).length > MAX && !ABBR.test(buf) && !(initials && /\b[A-Z]\.$/.test(buf))) { out.push(buf); buf = s; }
+    if (buf && (buf + " " + s).length > MAX && !ABBR.test(buf) && !(initials && /\b(?:[A-Z]|pp?|ch|chap|vol|Vol|cit|sqq?|fig|Fig)\.$/.test(buf))) { out.push(buf); buf = s; }
     else buf = buf ? buf + " " + s : s;
   }
   if (buf) out.push(buf);

@@ -31,6 +31,8 @@
      flat     headings that are lines of the text
      refs     true where a note's number stands as "(1)", with the note
               under the text
+     marks    what is taken out wherever it stands (a section's number)
+     leave    paragraphs left out (a note under the text, with no class)
      stop     a line at which its chapter ends (a publisher's list after it)
      begin    the line the book begins at, where no heading marks it
      alone    true: a chapter's title goes without its part's
@@ -61,6 +63,8 @@ const SKIP = /^(contents|table of contents|(list of )?(illustrations|plates|maps
 
 export function pageOf(html) {
   const s = html
+    /* A first letter set large, its picture before it or a space after it. */
+    .replace(/<img alt="([A-Z])"[^>]*>(?=(?:<span[^>]*>)+\1<)/gi, "").replace(/(<span class="(?:drop-?cap|dcap|letra)"[^>]*>[B-HJ-NP-Z]<\/span>)\s+(?=[a-z])/g, "$1")
     .replace(/<!--[\s\S]*?-->/g, "").replace(/<(style|script|head)\b[\s\S]*?<\/\1>/gi, "").replace(/<section class="pg-boilerplate[\s\S]*?<\/section>/g, "")
     .replace(/&([A-Za-z]+\d*);/g, (m, e) => ENT[e] ?? m)
     .replace(/<(br|hr|img|meta|link|col|input|wbr)\b([^>]*?)\s*\/?>/gi, "<$1$2/>").replace(/\s([\w:-]+)=([^\s"'>/]+)(?=[\s>/])/g, ' $1="$2"').replace(/<(\w+)([^>]*?)\s(hidden|nowrap|checked)(?=[\s>/])/g, "<$1$2");
@@ -117,18 +121,20 @@ export function flow(body, row = {}) {
       if (h) { const t = tidy(inline(c).replace(/<br\/>/g, " ").replace(/<[^>]+>/g, "")).replace(/&amp;/g, "&"); if (t) parts.push({ h: Number(h[1]), t }); continue; }
       if (/^(hr|img|figure|figcaption|map|audio)$/.test(c.name)) { say(c, "a picture"); continue; }
       if (/\b(poem|poetry|verse|poetry-container|stanza)\b/.test(cls(c).join(" ")) && c.name !== "body") { const v = verse(c); if (v) parts.push({ x: v }); continue; }
+      /* A table of one cell sets a verse in the middle of the page. */
+      if (c.name === "table" && (function cells(m) { return (m.children || []).reduce((a, k) => a + (/^t[dh]$/.test(k.name || "") ? 1 : k.name ? cells(k) : 0), 0); })(c) === 1) { go(c); continue; }
       if (c.name === "table") { if (listOfLinks(c)) { say(c, "a contents list"); continue; } const rows = []; (function r(m) { for (const k of m.children || []) if (k.name === "tr") rows.push(tidy((k.children || []).filter((d) => d.name).map((d) => inline(d)).join(" "))); else if (k.name) r(k); })(c); for (const t of rows) if (t) parts.push({ x: `<p>${t}</p>`, table: 1 }); continue; }
       if (/^(ul|ol|dl)$/.test(c.name) && listOfLinks(c)) { say(c, "a contents list"); continue; }
       if (c.name === "pre") { for (const t of plain(c).split(/\n\s*\n/)) if (tidy(t)) parts.push({ x: verseOf(t) }); continue; }
       const blocks = (c.children || []).some((k) => k.name && /^(p|div|h[1-6]|ul|ol|dl|table|blockquote|pre|section|article|figure|center)$/.test(k.name));
       if (/^(p|li|dt|dd|address)$/.test(c.name) && !blocks) {
         if (c.name === "p" && listOfLinks(c)) { say(c, "a contents list"); continue; }
-        const t = first + tidy(inline(c)); first = "";
-        if (t.replace(/<[^>]+>/g, "").trim()) parts.push({ x: `<p>${t}</p>` });
+        const raw = inline(c), t = first + (/^[AIO]$/.test(first) && /^\u00a0/.test(raw) ? " " : "") + tidy(raw); first = "";
+        if (t.replace(/<[^>]+>/g, "").trim()) parts.push({ x: paraOf(t) });
         continue;
       }
-      if (blocks || /^(div|section|article|main|center|blockquote|ul|ol|dl)$/.test(c.name)) { if (blocks) { go(c); continue; } const t = tidy(inline(c)); if (listOfLinks(c)) { say(c, "a contents list"); continue; } if (t.replace(/<[^>]+>/g, "").trim()) parts.push({ x: `<p>${t}</p>` }); continue; }
-      const t = tidy(inline(c)); if (t.replace(/<[^>]+>/g, "").trim()) parts.push({ x: `<p>${t}</p>` });
+      if (blocks || /^(div|section|article|main|center|blockquote|ul|ol|dl)$/.test(c.name)) { if (blocks) { go(c); continue; } const t = tidy(inline(c)); if (listOfLinks(c)) { say(c, "a contents list"); continue; } if (t.replace(/<[^>]+>/g, "").trim()) parts.push({ x: paraOf(t) }); continue; }
+      const t = tidy(inline(c)); if (t.replace(/<[^>]+>/g, "").trim()) parts.push({ x: paraOf(t) });
     }
   };
   go(body);
@@ -151,6 +157,8 @@ export function flow(body, row = {}) {
     const starred = /^\s*\(\*+\)/.test(x.replace(/<[^>]+>/g, ""));
     x = x.replace(/\s?\(\*+\)/g, "").replace(/\(\*[^)]{0,3}\)/g, "");
     if (starred || (row.refs && /^\s*\(\d{1,2}\)/.test(x.replace(/<[^>]+>/g, "")))) { out.push(["a note under the text", tidy(x.replace(/<[^>]+>/g, "")).slice(0, 200), x.split(" ").length]); continue; }
+    if (row.leave && new RegExp(row.leave).test(tidy(x.replace(/<[^>]+>/g, "")))) { out.push(["a passage left out", tidy(x.replace(/<[^>]+>/g, "")).slice(0, 200), x.split(" ").length]); continue; }
+    if (row.marks) x = x.replace(new RegExp(row.marks, "gu"), "");
     if (row.refs) x = x.replace(/\s?\(\d{1,2}\)/g, "").replace(/,,/g, ",");
     x = x.replace(/\s?\{(illust(ration)?|sic|signature)\.?\}/gi, "").replace(/\s*[{}]\s*/g, " ");
     x = x.replace(/(?<![\p{L}_])_(\p{L}[^_<]{0,80}?)_(?![\p{L}_])/gu, "$1").replace(/(\p{Ll}{2})\.\.(?=\s|<)/gu, "$1.");
@@ -181,6 +189,12 @@ export function flow(body, row = {}) {
   if (row.lines) { const re = new RegExp(row.lines); all = all.map((p) => (p.x && text(p).length < 100 && re.test(text(p)) ? { h: 2, t: text(p) } : p)); }
   return { parts: all, out };
 }
+/* A paragraph of short lines, each but a few begun with a capital, is verse. */
+const paraOf = (t) => {
+  const l = t.split("<br/>").map(tidy).filter((x) => x.replace(/<[^>]+>/g, "")), bare = l.map((x) => x.replace(/<[^>]+>/g, "").replace(/^[^\p{L}]+/u, ""));
+  const verse = l.length > 3 && bare.every((x) => x.length < 75) && bare.reduce((a, x) => a + x.length, 0) / l.length < 52 && bare.filter((x) => /^\p{Lu}/u.test(x)).length >= l.length * 0.75 && l.every((x) => (x.match(/<\w/g) || []).length === (x.match(/<\//g) || []).length);
+  return verse ? `<blockquote epub:type="z3998:verse"><p>${l.map((x) => `<span>${x}</span>`).join("<br/>")}</p></blockquote>` : `<p>${t}</p>`;
+};
 const verseOf = (t) => `<blockquote epub:type="z3998:verse"><p>${t.split("\n").filter((l) => l.trim()).map((l) => `<span>${esc(tidy(l))}</span>`).join("<br/>")}</p></blockquote>`;
 
 const same = (a, b) => tidy(a).toLowerCase().replace(/[^a-z0-9 ]/g, "") === tidy(b).toLowerCase().replace(/[^a-z0-9 ]/g, "");
@@ -244,8 +258,10 @@ export function chaptersOf(parts, row) {
       off = SKIP.test(p.t) || skip.some((re) => re.test(p.t)) || (!chapters.some((c) => c.x.length > 3) && !row.titles?.[p.t] && titlePage(p.t, row));
       if (off) { cur = null; out.push(["a part left out", p.t, 0]); continue; }
       if (!levels.includes(p.h)) { if (row.from || chapters.length) { cur = { part: "", title: t, x: [] }; chapters.push(cur); bare = true; } continue; }
+      /* A name set again under its verse. */
+      if (row.lines && cur && cur.title === t) { out.push(["a heading left out", p.t, 1]); continue; }
       /* "Chapter I" and then its name, in two headings of one level. */
-      if (cur && !cur.x.length && bare && p.h === deep && NUMBERED.test(cur.title)) { cur.title = `${cur.title.replace(/\.$/, "")}: ${t}`; bare = false; continue; }
+      if (cur && !cur.x.length && bare && p.h === deep && NUMBERED.test(cur.title) && !(cur.over && NUMBERED.test(p.t))) { cur.title = `${cur.title.replace(/\.$/, "")}: ${t}`; bare = false; continue; }
       if (over && over.test(p.t)) { part = t; cur = { part: "", title: t, x: [], over: 1 }; chapters.push(cur); bare = NUMBERED.test(t); continue; }
       if (p.h !== deep && levels.length > 1) { part = t; cur = { part: "", title: t, x: [], over: 1 }; chapters.push(cur); bare = false; continue; }
       /* "A Voyage to Lilliput", with nothing under it, and then "Chapter I":
@@ -257,7 +273,9 @@ export function chaptersOf(parts, row) {
     }
     if (off || !cur) { const w = (p.x || p.t).replace(/<[^>]+>/g, " "); out.push([off ? "a part left out" : "before the first chapter", tidy(w).slice(0, 160), tidy(w).split(" ").length]); continue; }
     if (p.h) { if (!cur.x.length && bare && NUMBERED.test(cur.title)) { cur.title = `${cur.title.replace(/\.$/, "")}: ${nameOf(p.t, row)}`; bare = false; } else cur.x.push(`<p>${esc(p.t)}</p>`); continue; }
-    if (stop && stop.test(p.x.replace(/<[^>]+>/g, " "))) { ended = true; }
+    /* "3 (return) [ ...": the notes, all together at a chapter's end. */
+    if (!p.h && /^\[?\d+\]? \(return\)|^(note: )?endnotes supplied|^.{0,24}\bfootnotes$/i.test(tidy(p.x.replace(/<[^>]+>/g, " ")))) ended = true;
+    if (stop && stop.test(tidy(p.x.replace(/<[^>]+>/g, " ")))) { ended = true; }
     if (ended) { out.push(["after the end", tidy(p.x.replace(/<[^>]+>/g, " ")).slice(0, 160), 1]); continue; }
     if (begin && !begun) { if (!begin.test(tidy(p.x.replace(/<[^>]+>/g, " ")))) { out.push(["before the beginning", tidy(p.x.replace(/<[^>]+>/g, " ")).slice(0, 160), 1]); continue; } begun = true; }
     cur.x.push(p.x);
