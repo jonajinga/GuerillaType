@@ -2052,10 +2052,10 @@ const AFTER_A_RUN = {
           oldNames: [],
         },
         "pref-statsSummary": {
-          label: "Summary in words",
-          hint: "A few plain sentences at the top of the stats page: how your speed and accuracy this month compare with last month, and the key you miss most often. On by default.",
+          label: "Compare months",
+          hint: "In Stats, under Progress, how far your speed and accuracy moved from last month, and the key you miss most often. On by default.",
           guide: "after-a-run-settings",
-          oldNames: [],
+          oldNames: ["Summary in words"],
         },
         "pref-teasing": {
           label: "Teasing remarks",

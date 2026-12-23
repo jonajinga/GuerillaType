@@ -127,7 +127,7 @@ function paintRack(head, p) {
    the tile below, so it is not said here too. */
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const ARROW = (up) => `<svg class="you-mark__arrow" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false"><path d="${up ? "M5 1.5L9 8H1z" : "M5 8.5L9 2H1z"}" fill="currentColor"/></svg>`;
-function paintMarks(sub, level, shown, days = "") {
+function paintMarks(sub, level, shown) {
   const marks = [];
   if (level >= 1) {
     const said = `Level ${level.toLocaleString()}`;
@@ -139,8 +139,8 @@ function paintMarks(sub, level, shown, days = "") {
     marks.push(`<span class="you-mark you-mark--pace" data-tip="${esc(said)}" data-tip-quiet><span class="you-mark__pace" aria-hidden="true">${ARROW(pace.n > shown.rank.n)}${insigniaSvg(pace.n, { size: 20 })}</span><span class="you-mark__word" aria-hidden="true">This week</span><span class="visually-hidden">${esc(said)}.</span></span>`);
   }
   sub.classList.toggle("you-head__sub--marks", marks.length > 0);
-  /* No level yet: the streak, in words, as before. */
-  if (!marks.length) { sub.textContent = days; return; }
+  /* The streak has a tile of its own under the head, so it is not said
+     here as well (plans/small-details.md, number 12). */
   sub.innerHTML = marks.join("");
 }
 
@@ -213,15 +213,15 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
        codename the rank stands alone, the level under it. */
     if (handle) {
       setCodename(name, handle, rank && rank.n);
-      paintMarks(sub, cur && cur.l >= 1 ? cur.l : 0, shown, days);
+      paintMarks(sub, cur && cur.l >= 1 ? cur.l : 0, shown);
     } else if (rank) {
       name.textContent = "";
       name.append(rankTag(rank.n));
-      paintMarks(sub, cur && cur.l >= 1 ? cur.l : 0, shown, days);
+      paintMarks(sub, cur && cur.l >= 1 ? cur.l : 0, shown);
     } else {
       name.textContent = level || days;
       sub.classList.remove("you-head__sub--marks");
-      sub.textContent = level ? days : "";
+      sub.textContent = "";
     }
     const tag = name.querySelector(".rank-tag");
     if (tag) {

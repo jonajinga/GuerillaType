@@ -263,17 +263,17 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <div class="glist" id="stats-goal-off"><div class="glist__rows"><a class="glist__row" href="/settings/#daily-goal"><span class="glist__label">Set a daily goal</span><span class="glist__value">None</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a></div></div>
   </section>
 
-  {# This month (stats/now-view.js): against last month, and, when
-     Settings asks for it, a few sentences in plain words. #}
+  {# This month (stats/now-view.js): its figures, how they moved from
+     last month, and the key missed most often. #}
   <section class="stats-section" id="now">
     {{ head("now-title", "This month", "this-month", "this month's figures") }}
-    <div class="stats-now__words" id="now-words" hidden></div>
     <div class="glist"><div class="glist__rows" id="now-tiles">
       {{ fig("Average speed", "now", "wpm", "None yet", "wpmSub", "&nbsp;") }}
       {{ fig("Average accuracy", "now", "acc", "None yet", "accSub", "&nbsp;") }}
       {{ fig("Time typed", "now", "hours", "None yet", "hoursSub", "&nbsp;") }}
       {{ fig("Words typed", "now", "words", "0", "wordsSub", "&nbsp;") }}
       {{ fig("Days practiced", "now", "days", "0", "daysSub", "&nbsp;") }}
+      <div class="glist__row" id="now-key" hidden><span class="glist__label">Most missed key</span><span class="glist__value" data-now="key"></span></div>
     </div></div>
   </section>
 
@@ -479,6 +479,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       <button type="button" class="seg__opt" data-kind-view="layout" aria-pressed="false" hidden>Layout</button>
     </div>
     <p class="stats-report__empty" data-report-empty="by-kind" hidden>No runs in this time.</p>
+    <div class="kind-head" id="by-kind-head" aria-hidden="true" hidden><span>wpm</span><span>Accuracy</span></div>
     <div class="glist"><ul class="glist__rows" id="by-kind-list"></ul></div>
     <p class="stats-section__note" id="by-kind-note"></p>
   </section>

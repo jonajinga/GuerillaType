@@ -253,7 +253,7 @@ const TIPS = [
       "It teases the run, never you, and it is off until you turn it on."],
     "/settings/after-a-run/", "Has one made you laugh?"],
   ["A few plain sentences about your month",
-    ["Summary in words, in Settings under After a run, puts a few sentences at the top of the stats page: how your speed and accuracy this month compare with last month, and the key you miss most often.",
+    ["Compare months, in Settings under After a run, shows in Stats how far your speed and accuracy moved from last month, and the key you miss most often.",
       "It is off by default."],
     "/settings/after-a-run/", "Would you rather read your progress in words or in charts?"],
   ["See which finger types the next key",

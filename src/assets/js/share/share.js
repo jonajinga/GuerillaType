@@ -482,6 +482,12 @@ function paintLinkInfo() {
   runNote.textContent = isTest ? TEST_NOTE : c.shorten || c.deleted ? RUN_NOTE.public : RUN_NOTE.plain;
   runNote.hidden = isTest ? false : !isRun || !!short || pending;
   sheetEl.dataset.link = short ? "short" : (pending ? "pending" : "long");
+  /* While it is being asked for, its lines keep their room, unseen
+     (share-sheet.css), so the buttons do not move under a hand when it
+     comes (plans/motion-2.md, M3). */
+  const held = pending && isRun;
+  sheetEl.toggleAttribute("data-held", held);
+  if (held) { line.textContent = "\u00a0"; shortNote.textContent = RUN_NOTE.shortMade(dayLabel(Date.now())); }
   paintGrid();
 }
 

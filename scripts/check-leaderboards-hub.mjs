@@ -740,6 +740,8 @@ if (B && built && API) {
         for (const sel of controls) landed[sel] = await lands(p, sel);
         await p.click("#lb-change");
         await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
+        /* The sheet rises from below the edge: pressed once it has come to rest. */
+        await p.evaluate(() => Promise.all(document.getElementById("lb-find").getAnimations().map((x) => x.finished.catch(() => {}))));
         for (const sel of ["#lb-pop-kind", "#lb-pop-test", "#lb-pop-lang", "#lb-search"]) landed[sel] = await lands(p, sel);
         await p.keyboard.press("Escape");
         await p.waitForTimeout(200);

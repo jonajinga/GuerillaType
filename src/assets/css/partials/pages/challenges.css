@@ -37,7 +37,7 @@
    height is set, so filling it moves nothing: a picked challenge's name
    and a line under it, each one line, cut short if it must be. */
 .ch-now{max-width:var(--col-list);margin:0 auto var(--space-6)}
-.ch-daily__item{height:3.75rem}
+.ch-daily__item{min-height:3.75rem}
 .ch-daily__item .glist__label,.ch-daily__item .glist__sub,.ch-daily__link{display:block;overflow-wrap:anywhere}
 .ch-daily__link{min-height:1.25em;color:var(--fg-0);text-decoration:none}
 .ch-daily__link:focus-visible{outline:none}
@@ -75,7 +75,7 @@
    up with the rows; the year's text adds its best after a dot, and
    nothing while there is none (owner, December 12, 2026: "poor
    presentation here"). */
-.ch-period .glist__value .icon{display:inline-block}
+.ch-period .glist__value .icon{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.27em}
 .ch-period .glist__value{white-space:nowrap}
 /* Each goal has a slim bar along the foot of its row, filling as it
    comes, green once it is met; the year's countdown sits beside its
@@ -97,3 +97,9 @@
 @media (prefers-reduced-motion:reduce){.ch-bar__fill{transition:none}}
 @media (forced-colors:active){.ch-bar{background:Canvas;border:1px solid CanvasText}.ch-bar__fill{background:CanvasText}}
 .ch-period__best:not(:empty)::before{content:"\00b7";margin-inline:.4em;color:var(--fg-2)}
+/* Larger letters on a phone (navigation.css): a goal's figure goes under
+   its name when the two do not fit side by side. */
+@media (max-width:18.9rem){
+  :root .ch-period__goal{flex-wrap:wrap}
+  :root .ch-period__goal .glist__value{max-width:none;margin-left:auto;padding-bottom:.7rem}
+}

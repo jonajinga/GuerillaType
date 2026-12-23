@@ -86,12 +86,8 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 .book-chapters__list a:hover{text-decoration:underline;text-underline-offset:3px}
 .book-chapters__list a > span{flex:none;margin-left:auto;font-size:var(--fs-200);color:var(--fg-2);text-decoration:none}
 @media (pointer:coarse){.book-chapters__list a{min-height:var(--tap-row)}}
-.book-chapters__all{
-  display:inline-flex;align-items:center;min-height:var(--tap-target);margin-top:var(--space-1);padding:0;
-  border:0;background:none;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);cursor:pointer;
-  text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px;
-}
-.book-chapters__all:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius-sm)}
+.book-chapters__all{margin-top:var(--space-2)}
+@media (max-width:767.98px){.book-chapters__all{width:100%}}
 
 /* The note on an author with no page of their own, under the text. */
 .book-author{padding-bottom:var(--space-8)}

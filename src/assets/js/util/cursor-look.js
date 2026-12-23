@@ -44,6 +44,12 @@ export const PACE_SHAPES = ["line", "thick", "block", "outline", "underline", "d
 export const TAPE_MARGIN = { min: 10, max: 90, dflt: 30 };
 export const DEFAULT_CUSTOM_COLOR = "#e8590c";
 
+/* Cursor glide speed for a person who has not chosen one: Fast, 80 ms (the
+   owner, December 22, 2026; it was Slow, 180 ms). The profile holds the
+   preference (caretSmoothSpeed) only once a person has picked a speed, so
+   a speed someone chose, Slow included, is theirs and stays. */
+export const CARET_SPEED = "fast";
+
 const oneOf = (v, list, dflt) => (list.indexOf(v) !== -1 ? v : dflt);
 const HEX = /^#[0-9a-f]{6}$/i;
 

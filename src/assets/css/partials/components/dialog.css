@@ -44,14 +44,14 @@ dialog{padding:0;border:0;border-radius:calc(var(--radius) * 2);background:var(-
    the settings panel, Share, the picture viewer) it blurred the whole page
    on every frame: with it, a third of the frames ran long while a person
    typed in search, and with it gone, none did. */
-dialog::backdrop{background:rgba(0,0,0,.6)}
+/* One dim behind every dialog and sheet (plans/motion-2.md, M3). */
+dialog::backdrop{background:rgba(0,0,0,.35)}
 
 .dialog,.rules-dialog,.shortcuts-overlay{
   width:min(32rem, 92vw);max-height:min(90vh, 52rem);padding:0;
   border:0;border-radius:calc(var(--radius) * 2);background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);
   overflow-y:auto;overscroll-behavior:contain;
 }
-.dialog::backdrop,.rules-dialog::backdrop,.shortcuts-overlay::backdrop,.sheet::backdrop,.mode-sheet::backdrop{background:rgba(0,0,0,.35);backdrop-filter:none}
 /* The page behind does not scroll while one is open. */
 html:has(.dialog[open]),html:has(.rules-dialog[open]),html:has(.sheet[open]),html:has(.mode-sheet[open]){overflow:hidden}
 

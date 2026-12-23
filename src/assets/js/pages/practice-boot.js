@@ -9,7 +9,7 @@
    never "has a touch screen". See physicalKeyboardOn(). */
 import { reducedMotion } from "../util/motion.js";
 import { afterClose } from "../util/close-after-fade.js";
-import { countUp } from "../fx/count-up.js";
+import { countUp, COUNT_MS } from "../fx/count-up.js";
 import { celebrateBest, stopFireworks } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
@@ -457,7 +457,7 @@ import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { bestChipHtml } from "../util/best-chip.js";
 import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util/text-look.js";
-import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
+import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor, CARET_SPEED } from "../util/cursor-look.js";
 import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { reviewStore } from "../dictionary-review.js";
@@ -804,7 +804,7 @@ function applyLookPrefs() {
   /* Caret glide: settings.smoothCaret is the switch the Settings page
      has shown for a long time without anything reading it; the speed
      is a separate preference so the switch keeps meaning on/off. */
-  const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || "slow") : "off";
+  const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || CARET_SPEED) : "off";
   if (smooth === "off") document.documentElement.removeAttribute("data-caret-smooth");
   else document.documentElement.setAttribute("data-caret-smooth", smooth);
   /* How the text looks (plans/options.md, section 1, group 3): tokens
@@ -6147,7 +6147,7 @@ function captionParts() {
     return [
       ...(cite ? [["tt-attribution__cite", cite]] : []),
       ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : pairs.length ? `Pairs: <span class="tt-lesson-keys__set">${esc(pairs.join(" "))}</span>` : ""],
-      ["tt-lesson-rule", `Pass at ${ruleSp(passRule(lesson.id).wpm)} and ${passRule(lesson.id).acc}% accuracy.`],
+      ["tt-lesson-rule tt-lesson-pass", `<span class="sr-only">Pass at ${ruleSp(passRule(lesson.id).wpm)} and ${passRule(lesson.id).acc}% accuracy.</span><span aria-hidden="true">To pass</span> <b aria-hidden="true">${ruleSp(passRule(lesson.id).wpm)}</b> <b aria-hidden="true">${passRule(lesson.id).acc}%</b>`],
     ];
   }
   if (state.mode === "book") {
@@ -6522,10 +6522,22 @@ let resultsShownAt = 0;
    once GUARD_QUIET_MS pass with no key or tap, and never longer than
    GUARD_MAX_MS. While it holds, the card's buttons are dimmed
    (data-guard on the card, results-card.css), so the moment they wake
-   can be seen. */
-const GUARD_MIN_MS = 900;
+   can be seen.
+   The least of it was 900 ms until December 22, 2026 (the owner's yes to
+   plans/motion-2.md, question 3). An Enter pressed sooner is kept, and
+   acts when the wait ends, if it was meant for the card: a person who has
+   typed past the end strikes it at the pace of the text, close behind
+   another key or with more keys after it, and a person who means it has
+   stopped first. The stop is nearly twice the time the run took a key, so
+   it is a stop for a slow typist too. In a run where Enter is itself typed (an answer sent, a
+   line ended), none is kept. */
+const GUARD_MIN_MS = 500;
 const GUARD_QUIET_MS = 450;
 const GUARD_MAX_MS = 2500;
+const ENTER_GAP_MS = { least: 200, most: 400 };
+let enterGap = ENTER_GAP_MS.least;
+let keptEnter = false;
+let enterTyped = false;
 let lastInputAt = 0;
 /* Whether a key or tap is still part of the typing: it is when the card
    has only just appeared, or when it came within GUARD_QUIET_MS of the
@@ -6544,8 +6556,9 @@ function guardedSince(prevInputAt) {
 }
 const cardGuarded = () => guardedSince(lastInputAt);
 function armCardWhenQuiet() {
-  if (cardGuarded()) { setTimeout(armCardWhenQuiet, 100); return; }
+  if (cardGuarded()) { setTimeout(armCardWhenQuiet, 50); return; }
   delete resultsEl.dataset.guard;
+  if (keptEnter) { keptEnter = false; pressCardAction(); }
 }
 /* While a finished ranked run waits for its answer, the text stands as
    it was typed and a key does nothing. The keys that restart a test
@@ -6572,7 +6585,11 @@ document.addEventListener("keydown", (e) => {
    key's, even when it holds the key back. */
 document.addEventListener("keydown", (e) => {
   const guarded = cardGuarded();
+  const before = lastInputAt;
   lastInputAt = performance.now();
+  const now = stage.dataset.state;
+  if (now !== "running" && now !== "done") enterTyped = false;
+  else if (now === "running" && e.key === "Enter") enterTyped = true;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const typed = typeof e.key === "string" && (e.key.length === 1 || e.key === "Enter");
   if (!typed || !guarded) return;
@@ -6580,11 +6597,15 @@ document.addEventListener("keydown", (e) => {
   if (a && a.closest && a.closest("input, textarea, select, [contenteditable], dialog")) return;
   e.preventDefault();
   e.stopImmediatePropagation();
+  if (e.repeat) return;
+  keptEnter = e.key === "Enter" && !e.shiftKey && !enterTyped && lastInputAt - before >= enterGap;
+  /* A kept Enter does not draw the wait out. */
+  if (keptEnter) lastInputAt = before;
 }, true);
 /* A tap's pointerdown comes before its click: the click is judged by
    the input before that pointerdown. */
 let tapPrevInputAt = 0;
-document.addEventListener("pointerdown", () => { tapPrevInputAt = lastInputAt; lastInputAt = performance.now(); }, true);
+document.addEventListener("pointerdown", () => { tapPrevInputAt = lastInputAt; lastInputAt = performance.now(); keptEnter = false; }, true);
 /* A click or tap on the card's controls while the guard holds. Taken
    in the capture phase at the document, so it never reaches the
    button's own handler or follows a link. */
@@ -6604,6 +6625,9 @@ document.addEventListener("click", (e) => {
    or disclosure keeps its own Enter. */
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  pressCardAction(e);
+});
+function pressCardAction(e) {
   if (resultsEl.hidden || stage.dataset.state !== "done") return;
   const a = document.activeElement;
   const free = !a || a === document.body || a === resultsEl
@@ -6616,9 +6640,9 @@ document.addEventListener("keydown", (e) => {
      Enter does not press it there; elsewhere a hidden action still
      answers Enter (Settings can hide the card's actions). */
   if (!primary || (resultsEl.classList.contains("is-head-to-head") && primary.matches('[onclick*="ttRestart"]'))) return;
-  e.preventDefault();
+  if (e) e.preventDefault();
   primary.click();
-});
+}
 
 /* The results card (plans/app.md, decisions 20 to 23 of 31 October
    2026): one screen, details below.
@@ -6816,7 +6840,22 @@ function countBreak(r) {
    Raw is often far above the speed, and nothing on the card said why. */
 const FIGURES_TIP = "Speed counts whole words with no mistake left in them. Raw counts every key. Accuracy is the share of keys right the first time.";
 
+/* The bold face of the card's large number is used nowhere before the
+   first card of a visit, so that card was drawn in another face for some
+   frames and its number then grew by a digit's width. It is asked for a
+   second into the first run, when it holds up nothing. */
+{
+  const seen = new MutationObserver(() => {
+    if (!document.body.hasAttribute("data-running")) return;
+    seen.disconnect();
+    setTimeout(() => { try { document.fonts.load('700 1em "Inter GT"', "0").catch(() => {}); } catch { /* the card asks for it itself */ } }, 1000);
+  });
+  seen.observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
+}
+const runBest = (r) => !r.failed && !r._notSaved && !!((r._meta && r._meta.newBest) || (r._endurance && r._endurance.best) || (r._puzzle && r._puzzle.best));
+
 function renderResults(r) {
+  cardCount = null;
   /* The blank room the cursor's follow made below a long text goes with the text. */
   if (engine && engine.renderer && engine.renderer.resetFollow) engine.renderer.resetFollow();
   dropResultsReplay();
@@ -7618,6 +7657,9 @@ function renderResults(r) {
   }
   resultsEl.dataset.guard = "";
   cardArmed = false;
+  keptEnter = false;
+  const strokes = Array.isArray(r.keylog) ? r.keylog.length : 0;
+  enterGap = Math.max(ENTER_GAP_MS.least, Math.min(ENTER_GAP_MS.most, strokes ? 1.8 * r.ms / strokes : 0));
   resultsEl.hidden = false;
   /* The room for the rank is kept only where its line will fit; a longer
      one goes under Compared with you, and leaves no empty line behind. */
@@ -7629,7 +7671,9 @@ function renderResults(r) {
      the card first shows. */
   playCoinLine(resultsEl.querySelector("#tt-coins"), !!r._coinsShown);
   if (r._coinNode) r._coinsShown = true;
-  openDrop(resultsEl.querySelector("#tt-drop"), !!r._dropShown);
+  /* In turn (plans/motion-2.md, M4): the card, its numbers, then the drop;
+     after the fireworks when the run is a best. */
+  openDrop(resultsEl.querySelector("#tt-drop"), !!r._dropShown, { delay: runBest(r) ? 2500 : COUNT_MS });
   if (r._drop) r._dropShown = true;
   setTimeout(armCardWhenQuiet, GUARD_MIN_MS);
   /* Hand the keyboard to the card. Until this line focus stayed on the
@@ -7750,7 +7794,7 @@ function renderResults(r) {
      with reduced motion; a screen reader hears the final values. After
      the last layout, which draws the numbers afresh: started before it,
      they counted on nodes that had left the page. */
-  countUp(resultsEl.querySelectorAll(".results__title-num, .results__head .results__value, .results__numbers .results__value"), { within: 400 });
+  cardCount = countUp(countedOnCard());
   const charsRow = document.getElementById("results-chars-row");
   if (charsRow) charsRow.hidden = !detail && !errs;
   const wordsRow = document.getElementById("results-words-row");
@@ -7818,15 +7862,21 @@ function renderResults(r) {
   const placeCard = (again) => {
     if (again && (moved || resultsEl.hidden || !resultsEl.isConnected)) return;
     const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 58;
+    /* Where the card comes to rest, and not where its arrival has it in this
+       frame: measured on its way up, it was placed 16 px too low, and the
+       second placing below moved the buttons under a thumb
+       (plans/motion-2.md, M4). */
+    const tf = getComputedStyle(resultsEl).transform;
+    const rise = tf && tf !== "none" ? new DOMMatrix(tf).m42 : 0;
     /* The card takes the text's place, under the test bar. The bar stays
        in view with it when the card's first screen still fits below it;
        otherwise the card comes first. */
-    let top = resultsEl.getBoundingClientRect().top + window.scrollY - headerH - 12;
+    let top = resultsEl.getBoundingClientRect().top - rise + window.scrollY - headerH - 12;
     const bar = document.getElementById("tt-bar");
     const actions = resultsEl.querySelector(".results__actions:not([data-off])") || resultsEl.querySelector(".results__head");
     if (bar && bar.offsetParent && !bar.closest(".site-header") && actions) {
       const barTop = bar.getBoundingClientRect().top + window.scrollY - headerH - 12;
-      const need = actions.getBoundingClientRect().bottom + window.scrollY - barTop;
+      const need = actions.getBoundingClientRect().bottom - rise + window.scrollY - barTop;
       if (need <= window.innerHeight - headerH - 24) top = barTop;
     }
     const still = reducedMotion();
@@ -7853,7 +7903,7 @@ function renderResults(r) {
   offerAccount(resultsEl, r, { runs: Number(((getActive() || profile || {}).lifetime || {}).sessions) || 0 });
   /* Fireworks on any new personal best: the test's, an endurance length's
      or a mode's (fx/best-fireworks.js). */
-  if (!r.failed && !r._notSaved && ((r._meta && r._meta.newBest) || (r._endurance && r._endurance.best) || (r._puzzle && r._puzzle.best))) {
+  if (runBest(r)) {
     celebrateBest({ prefs: ((getActive() || profile).preferences) || null }).catch(() => {});
   }
 }
@@ -7960,7 +8010,9 @@ function addLate(card, html, id) {
     if (!old || id === "percentile") {
       card.lateHtml = html;
       card.lateId = id;
-      layoutCard();
+      /* Into its room alone: the rest of the card is not drawn again for
+         it (plans/motion-2.md, M4). */
+      resultsEl.querySelector("[data-late]").innerHTML = html;
       if (old) toCompared(old, oldId);
       return;
     }
@@ -8128,12 +8180,18 @@ function syncChartRow() {
   syncSections();
 }
 
+/* The card's numbers that count up (fx/count-up.js), and the count under
+   way: a card laid out again while it counts carries it on. */
+let cardCount = null;
+const countedOnCard = () => resultsEl.querySelectorAll(".results__title-num, .results__head .results__value, .results__numbers .results__value");
+
 function layoutCard() {
   const data = resultsEl._card;
   if (!data || !resultsEl.querySelector(".results__parts")) return;
   const layout = cardLayout((getActive() || profile).preferences);
   const had = resultsEl.getAttribute("data-chart-height") || "medium";
   arrangeCard(resultsEl, layout, data);
+  if (cardCount) cardCount.rebind(countedOnCard());
   syncSections();
   if (data.who && !resultsEl.hidden) import("../social/run-who.js").then((m) => m.fitWho(resultsEl)).catch(() => {});
   syncChartRow();

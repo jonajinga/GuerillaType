@@ -11,7 +11,7 @@
 
 import { reducedMotion } from "../util/motion.js";
 import { keepsPlain, listsParts } from "../keyboards/build.js";
-import { nowSummary, plainWords, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
+import { nowSummary, monthMoves, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
 import { quietSubs, tipOn, headingOf } from "../stats/quiet-subs.js";
 import { setCount, countWords } from "../util/short-count.js";
 import { monthKey, yearKey, monthProgress, yearProgress, goalText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
@@ -286,8 +286,8 @@ function paintAccuracy(a, unit) {
   set("fixed", f ? fmtShare(f.share) : "None yet");
   set("fixedSub", f ? `${f.fixed.toLocaleString("en-US")} fixed, ${f.left.toLocaleString("en-US")} left in.` : `Needs ${MIN_FIX_ERRORS} mistakes.`);
 }
-/* This month against last month, and the summary in words when Settings
-   asks for it (stats/now-view.js). */
+/* This month against last month: the figures, and how they moved unless
+   Settings turns that off (stats/now-view.js). */
 function paintNow(p, UNIT) {
   const sec = document.getElementById("now");
   if (!sec) return;
@@ -315,12 +315,22 @@ function paintNow(p, UNIT) {
   set("wordsSub", l.words > 0 ? `Last month: ${fmt(l.words)}.` : "");
   set("days", fmt(m.days));
   set("daysSub", l.days > 0 ? `Last month: ${fmt(l.days)}.` : "");
-  const box = document.getElementById("now-words");
   const on = p.preferences && p.preferences.statsSummary === true;
-  const lines = on ? plainWords(p, n, sp) : [];
-  if (box) {
-    box.hidden = !lines.length;
-    box.innerHTML = lines.map((x) => `<p>${htmlEscape(x)}</p>`).join("");
+  const moves = on ? monthMoves(p, n) : { wpm: null, acc: null, key: null };
+  /* An arrow and how far, before the figure; a screen reader hears it
+     after the row's name, in words. */
+  const move = (k, by, shown, said) => {
+    const el = sec.querySelector(`[data-now="${k}"]`);
+    if (!el || by == null) return;
+    const up = by > 0;
+    el.insertAdjacentHTML("afterbegin", `<span class="stats-move" data-dir="${up ? "up" : "down"}"><span aria-hidden="true">${statsIcon(up ? "arrow-up" : "arrow-down")}${htmlEscape(shown)}</span><span class="visually-hidden">${htmlEscape(said)} ${up ? "higher" : "lower"} than last month, at </span></span>`);
+  };
+  if (moves.wpm != null) move("wpm", moves.wpm, sp(Math.abs(moves.wpm)).replace(/\s.*$/, ""), sp(Math.abs(moves.wpm)));
+  if (moves.acc != null) move("acc", moves.acc, Math.abs(moves.acc).toFixed(1), `${Math.abs(moves.acc).toFixed(1)} points`);
+  const row = document.getElementById("now-key");
+  if (row) {
+    row.hidden = !moves.key;
+    if (moves.key) row.querySelector("[data-now=key]").innerHTML = `<span class="key-cap">${htmlEscape(moves.key.key)}</span> ${Math.round(moves.key.rate * 100)}%`;
   }
 }
 

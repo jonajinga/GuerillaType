@@ -42,6 +42,7 @@
    like Options'. It holds no grip and no Close, and the page under it
    still scrolls. */
 .pins-menu:not(:modal){
+  --from:translateY(calc(-1 * var(--move-near)));--from-o:0;--from-ease:var(--ease-spring);
   position:absolute;inset:calc(100% + 4px) 0 auto auto;z-index:var(--z-popover);
   box-sizing:border-box;width:22rem;max-width:calc(100vw - 2 * var(--space-4));max-height:min(34rem, calc(100dvh - 160px));
   margin:0;padding:var(--space-2) 0;border-radius:var(--radius);box-shadow:var(--shadow-2);animation:none;

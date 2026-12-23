@@ -70,6 +70,12 @@
 .u-owner__words{margin:0 0 var(--space-2);font-size:var(--fs-200);color:var(--fg-1);text-align:center}
 .u-owner__acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
 .u-owner__acts .btn{height:auto;min-height:var(--tap-target);padding:var(--space-2);white-space:normal;text-align:center;justify-content:center;line-height:1.25}
+/* On a phone each says one word, so no button is two lines; a screen
+   reader has the whole name. */
+@media (max-width:479.98px){
+  .u-owner__acts .btn::before{content:attr(data-short);content:attr(data-short) / ""}
+  .u-owner__acts .btn > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
 @media (min-width:1024px){.u-owner{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin:0}.u-owner__words{margin:0;text-align:left}.u-owner__acts{grid-template-columns:repeat(3,auto)}.u-owner__acts .btn{padding-inline:var(--space-4)}}
 .u-head__blocked{margin-top:var(--space-2);font-size:var(--fs-200);color:var(--fg-1)}
 .u-head__blocked p{margin:0 0 var(--space-2)}
@@ -240,8 +246,6 @@ html[data-age13="no"] .signin-under{display:flex}
 .missions-confirm__actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
 .missions-confirm__actions .btn{min-height:44px}
 
-/* The field report in the Field Post (engine/field-report.js): a
-   briefing, as the welcome's words are drawn. */
 /* The Field Post as a plain mail list (the Apple way, family H; the
    board's H2; pages/inbox-page.js, mailHead). On the page's own paper,
    one hairline under each row: the unread dot, who it is from in bold
@@ -272,10 +276,26 @@ html[data-age13="no"] .signin-under{display:flex}
 .inbox__body > .glist__label{flex:1 1 12rem;min-width:0;display:flex;flex-direction:column;gap:2px;align-self:center}
 .inbox__body > .btn{flex:none;min-height:44px}
 .inbox__body > .inbox__icon{margin-right:0}
-.inbox__empty{padding:var(--space-4) 6px;color:var(--fg-2)}
-.inbox__report{flex:1 0 100%;margin:0 0 var(--space-2);padding-left:0;font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
-.inbox__report p{margin:0 0 var(--space-2)}
-.inbox__report p:last-child{margin-bottom:0}
+.inbox__list > .inbox__empty{padding:var(--space-4);color:var(--fg-2)}
+/* The field report: the week as a ledger (engine/field-report.js). */
+.inbox__report{flex:1 0 100%;margin:0}
+.inbox__report .glist__value{flex:none;max-width:60%;color:var(--fg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;overflow-wrap:normal}
+.inbox__report kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;margin-right:var(--space-1);padding:0 6px;border:1.5px solid var(--fg-1);border-radius:var(--radius-sm);background:var(--bg-0);font-family:var(--font-mono);font-size:var(--fs-200)}
+/* A result between two: two names over two figures, the one ahead in
+   bold with a check. */
+.inbox__score{grid-column:2 / 4;grid-row:2;display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-1) var(--space-5);min-width:0;margin-top:2px;font-variant-numeric:tabular-nums}
+.inbox__side{display:flex;flex-direction:column;gap:2px;min-width:6rem}
+.inbox__who,.inbox__unit,.inbox__note{font-size:var(--fs-150);line-height:1.35;color:var(--fg-2)}
+.inbox__who{overflow-wrap:anywhere}
+.inbox__fig{display:flex;align-items:center;gap:6px;font-size:var(--fs-500);line-height:1.2;color:var(--fg-0)}
+.inbox__side[data-won] .inbox__fig{font-weight:var(--fw-bold)}
+.inbox__fig .icon{width:1.25rem;height:1.25rem}
+.inbox__unit{padding-bottom:3px}
+.inbox__note{flex:1 0 100%}
+.inbox__what{font-weight:var(--fw-regular);color:var(--fg-2)}
+/* With no words beside them, its two buttons stand together. */
+.inbox__body:has(> .inbox__report) > .glist__label:empty{display:none}
+@media (max-width:479px){[data-kind="friend_ask"] > .inbox__body > .glist__label:empty{display:none}}
 .inbox__report kbd{font-family:var(--font-mono)}
 
 

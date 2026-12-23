@@ -15,10 +15,10 @@
   padding:0;box-shadow:var(--shadow-2);
   overflow:auto;
 }
-.share-sheet::backdrop{background:rgba(0,0,0,.35)}
 
 @media (max-width: 600px){
   .share-sheet{
+    --from:translateY(100%);--from-o:1;--from-ease:var(--ease);
     width:100vw;max-width:100vw;margin:auto 0 0;
     border-radius:calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;
     padding-bottom:env(safe-area-inset-bottom, 0px);
@@ -37,11 +37,11 @@
 
 .share-sheet__body{padding:var(--space-3) var(--space-4) var(--space-4);display:flex;flex-direction:column;gap:var(--space-3)}
 
-/* What just happened: "Link copied", "Shared". Empty takes no room. */
+/* What just happened: "Link copied", "Shared". Its line is kept while it is
+   empty, so nothing below it moves when the words come. */
 .share-sheet__status{
-  margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:600;color:var(--fg-0);
+  margin:0;min-height:1.5em;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:600;line-height:1.5;color:var(--fg-0);
 }
-.share-sheet__status:empty{display:none}
 
 /* The short link that was just copied or shared, so the person can see
    what went: guerillatype.com/s/ and its code. Shown only for a short
@@ -62,6 +62,11 @@
 .share-sheet__delete{display:inline-flex;align-items:center;gap:.4rem;min-height:44px}
 .share-sheet__delete svg{width:1rem;height:1rem}
 .share-sheet__delete[hidden]{display:none}
+/* The room of a short link still being made (share.js, paintLinkInfo). */
+.share-sheet[data-held] :is(.share-sheet__link,.share-sheet__short,.share-sheet__delete)[hidden]{visibility:hidden}
+.share-sheet[data-held] .share-sheet__link[hidden]{display:block}
+.share-sheet[data-held] .share-sheet__short[hidden]{display:flex}
+.share-sheet[data-held] .share-sheet__delete[hidden]{display:inline-flex}
 
 .share-sheet__preview{
   margin:0;padding:var(--space-3);

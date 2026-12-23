@@ -280,7 +280,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     {%- endif %}{% endfor %}
   </ol>
   {%- if book.chapters.length > 8 %}
-  <button type="button" class="book-chapters__all" id="book-chapters-all" aria-controls="book-chapters-list">Show all {{ book.chapters.length | num }} {{ chHead | lower }}</button>
+  <button type="button" class="btn book-chapters__all" id="book-chapters-all" aria-controls="book-chapters-list">Show all {{ book.chapters.length | num }} {{ chHead | lower }}</button>
   {%- endif %}
 </details>
 <script>{#- A book with a place kept shows its chapters open from the first paint:

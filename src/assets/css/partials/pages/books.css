@@ -60,9 +60,8 @@
 .svc-chart .hit{fill:transparent}
 .svc-chart .svc-week:hover .hit{fill:var(--bg-3)}
 .svc-chart__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2)}
-.svc-table > summary{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);font-size:var(--fs-200);color:var(--fg-1);cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:3px}
+.svc-table > summary{list-style:none}
 .svc-table > summary::-webkit-details-marker{display:none}
-.svc-table > summary .icon{width:1rem;height:1rem}
 .svc-table{flex:1 1 auto}
 .svc-table[open]{flex-basis:100%;order:2}
 .svc-table table{width:100%;margin-top:var(--space-2);border-collapse:collapse;font-size:var(--fs-200);font-variant-numeric:tabular-nums}

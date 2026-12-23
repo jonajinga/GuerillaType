@@ -10,10 +10,11 @@
    and the time typed, words typed and days practiced, from the day
    buckets (engine/periodic.js).
 
-   SUMMARY. Up to three sentences in plain words from the same numbers
-   and the key missed most often. On unless the person turns it off
-   (Settings, After a run, Summary in words; the owner's decision of 23
-   November 2026, after decision 4 of 12 November 2026 had it off).
+   MOVES. How far speed and accuracy moved from last month, beside the
+   figures, and the key missed most often, as the table's last row. On
+   unless the person turns it off (Settings, After a run, Compare with
+   last month). Until December 22, 2026 these were sentences over the
+   table, Summary in words, which said the table's figures twice.
 
    PROGRESS. The average speed and accuracy of the runs of each day,
    week (from Monday) or month, oldest first, from the runs the profile
@@ -62,23 +63,16 @@ export function mostMissedKey(profile) {
   return best && best.rate >= 0.02 ? best : null;
 }
 
-/* Up to three short sentences, or [] when there is too little to say.
-   `sp(wpm)` writes a speed in the person's unit. */
-export function plainWords(profile, sum, sp) {
-  const out = [];
+/* How this month moved against last month, for the table's own rows
+   (plans/small-details.md, number 8): { wpm, acc, key }, each null when
+   there is nothing to say. Both months need five runs; a change of
+   speed under 1 wpm, or of accuracy under half a point, is none. The
+   key missed most comes with them, as a row of its own. */
+export function monthMoves(profile, sum) {
   const m = sum.month, l = sum.last;
-  if (m.runs >= 5 && l.runs >= 5) {
-    const d = m.wpm - l.wpm;
-    if (Math.abs(d) < 1) out.push(`Your average speed this month is about the same as last month's, ${sp(m.wpm)}.`);
-    else out.push(`Your average speed this month is ${sp(Math.abs(d))} ${d > 0 ? "higher" : "lower"} than last month's, at ${sp(m.wpm)}.`);
-    const a = m.acc - l.acc;
-    if (Math.abs(a) >= 0.5) out.push(`Your accuracy is ${Math.abs(a).toFixed(1)} points ${a > 0 ? "higher" : "lower"}, at ${m.acc.toFixed(1)}%.`);
-  }
-  /* With no month to compare, the sentence only said the tiles under it
-     (the declutter, December 9, 2026). */
-  const k = mostMissedKey(profile);
-  if (k && out.length) out.push(`You miss the ${k.key} key most often, about ${Math.round(k.rate * 100)} times in 100.`);
-  return out;
+  if (!(m.runs >= 5 && l.runs >= 5)) return { wpm: null, acc: null, key: null };
+  const wpm = m.wpm - l.wpm, acc = m.acc - l.acc;
+  return { wpm: Math.abs(wpm) >= 1 ? wpm : null, acc: Math.abs(acc) >= 0.5 ? acc : null, key: mostMissedKey(profile) };
 }
 
 /* The periods of `unit` ("day", "week" or "month"), oldest first, each

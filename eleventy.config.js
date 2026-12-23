@@ -35,7 +35,7 @@ import themesData from "./src/_data/themes.js";
 import changeLabelsData from "./src/_data/changeLabels.js";
 import settingsGroupsData from "./src/_data/settingsGroups.js";
 import { BOARDS, STATUSES as BOARD_STATUSES, STATUS_ORDER as BOARD_STATUS_ORDER, countLine as boardCountLine, similarIndex as boardSimilarIndex, SIZES as BOARD_SIZES } from "./src/assets/js/board/fields.js";
-import { GROUPS as ROADMAP_GROUPS, roadmapGroups, roadmapMore, roadmapSub, countsText as boardCounts } from "./src/assets/js/board/roadmap.js";
+import { GROUPS as ROADMAP_GROUPS, roadmapGroups, roadmapMore, roadmapSub, roadmapLabels, roadmapDay, entryButton, countsText as boardCounts } from "./src/assets/js/board/roadmap.js";
 const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { mascotSvg, FACES } from "./lib/og/picture.js";
@@ -1467,6 +1467,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("roadmapGroups", (posts) => roadmapGroups(posts, Date.now()));
   eleventyConfig.addFilter("roadmapMore", (posts) => roadmapMore(posts, Date.now()));
   eleventyConfig.addFilter("roadmapSub", (post) => roadmapSub(post, (id) => (changeLabels.find((l) => l.id === id) || { name: id }).name));
+  eleventyConfig.addFilter("roadmapLabels", (post) => roadmapLabels(post, (id) => (changeLabels.find((l) => l.id === id) || { name: id }).name));
+  eleventyConfig.addFilter("roadmapDay", roadmapDay);
+  eleventyConfig.addFilter("entryButton", entryButton);
   eleventyConfig.addFilter("boardCounts", (post) => boardCounts(post));
 
   /* The title of a work in a byline or caption, set as the Standard

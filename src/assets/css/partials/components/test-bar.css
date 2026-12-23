@@ -706,9 +706,12 @@ html[data-touch="true"] .tt-live-row{min-height:44px}
    take width from the readouts beside them, which could then wrap onto
    one more line and push the text down. Each is a 44 px target that
    reaches 2 px past the line's own 40 px, so the line keeps its height;
-   the last icon ends on the text's right edge, as the bar's does. */
-.tt-live-acts{display:flex;flex:none;align-items:center;gap:2px;margin:-2px calc((18px - 44px) / 2) -2px auto;visibility:hidden}
-.tt-stage[data-state="running"] .tt-live-acts{visibility:visible}
+   the last icon ends on the text's right edge, as the bar's does.
+   Clear as well as unseen before the run (plans/motion-2.md, M2), so
+   that the first key has nothing to fade away: they used to show at full
+   strength in its frame and then fade. They come when the mouse moves. */
+.tt-live-acts{display:flex;flex:none;align-items:center;gap:2px;margin:-2px calc((18px - 44px) / 2) -2px auto;visibility:hidden;opacity:0}
+.tt-stage[data-state="running"] .tt-live-acts{visibility:visible;opacity:1}
 .tt-live-acts [hidden]{display:none}
 .tt-live-acts .test-bar__bg{display:none}
 html[data-bg-sound] .tt-live-acts .test-bar__bg{display:inline-flex}

@@ -20,7 +20,7 @@ The seventh card, Another run, starts at 2 minutes. Its choices reach every othe
 
 ### What each card says
 
-The card of a run you have done in its period shows your best and your place, such as "12th of 1,204", or "Not ranked" before you are on the board. How much faster the place above yours is shows on the card and at the top of the leaderboards page, on that run's board. The one of the Daily, the Weekly challenge and the Text of the year that you have not run yet in its period has a heavier border and says "Needs you today", the Daily first. Each card has a line such as "Resets in 16 h 51 min".
+The card of a run you have done in its period shows your best and your place, such as "12th of 1,204", or "Not ranked" before you are on the board. A third figure, such as "To 11th", says how much faster the place above yours is, as the top of the leaderboards page does on that run's board. The one of the Daily, the Weekly challenge and the Text of the year that you have not run yet in its period has a heavier border, the Daily first. The information button says what each run is. Each card has a line such as "Resets in 16 h 51 min".
 
 ### Which text you get
 

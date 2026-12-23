@@ -25,6 +25,15 @@ async function fresh({ reduced = false, off = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference" });
   await ctx.addInitScript((o) => {
     window.__ttFireworks = true;
+    /* When the card came, and the frames the fireworks were there in. */
+    const t = (window.__when = { card: 0, first: 0, last: 0 });
+    const watch = () => {
+      const now = performance.now(), r = document.getElementById("tt-results");
+      if (r && !r.hidden && !t.card) t.card = now;
+      if (document.querySelector(".tt-fireworks")) { t.first ||= now; t.last = now; }
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
   }, { off });
   const p = await ctx.newPage();
   const reqs = [];
@@ -59,8 +68,13 @@ console.log("\nA. a new best");
   chk(best, "a first test says Your first result");
   chk(!!l && l.canvas && l.hidden === "true" && l.pe === "none" && l.pos === "fixed", "fireworks over the page, fixed, taking no clicks, hidden from screen readers", JSON.stringify(l));
   chk(reqs.length >= 1 && reqs.every((r) => r.url.startsWith(ORIGIN + "/") && r.status === 200), "fireworks-js comes from the site's own copy", JSON.stringify(reqs));
-  await p.waitForTimeout(5500);
+  await p.waitForTimeout(3500);
   chk((await layer(p)) === null, "and they go after a few seconds");
+  /* In turn (plans/motion-2.md, M4): the numbers count for 0.6 s first. A
+     busy machine may make them later, never sooner. */
+  const w = await p.evaluate(() => { const t = window.__when; return { after: Math.round(t.first - t.card), for: Math.round(t.last - t.first) }; });
+  chk(w.after >= 550, "they wait until the card's numbers have counted", JSON.stringify(w));
+  chk(w.for <= 2300, "and are over within 2.5 s of the best", JSON.stringify(w));
   chk(errs.length === 0, "no page errors", errs.join(" | "));
   await ctx.close();
 }
