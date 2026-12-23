@@ -38,6 +38,7 @@ import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { openShelves } from "./lib/shop-shelves.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -211,15 +212,11 @@ async function closeSheet(p) {
    window is made tall for a moment. */
 async function openPart(p, part) {
   await p.evaluate((part) => { const b = document.querySelector(`[data-depot] [data-part="${part}"]`); if (b) b.click(); }, part);
-  for (let k = 0; k < 60; k++) if (!(await p.evaluate(() => { const b = document.querySelector('[data-depot-panel]:not([hidden]) [data-shelf-all][aria-expanded="false"]'); if (b) b.click(); return !!b; }))) break;
+  /* A drawing is made as its card comes near, so the window is made tall for a moment. */
   const size = p.viewportSize();
   await p.setViewportSize({ width: size.width, height: 60000 });
-  await p.waitForFunction((part) => {
-    const pnl = document.querySelector(`[data-depot-panel="${part}"]`);
-    if (!pnl) return true;
-    for (const sec of pnl.querySelectorAll(".depot-sec")) { const c = sec.querySelector(".depot-sec__count"); if (c && sec.querySelectorAll(".depot-item").length !== Number(c.textContent.replace(/,/g, ""))) return false; }
-    return [...pnl.querySelectorAll("[data-art], .depot-item__art")].every((a) => a.querySelector("svg, img"));
-  }, part, { timeout: 60000, polling: 200 }).catch(() => {});
+  const at = await openShelves(p);
+  chk(at.ok, `${size.width}, ${part}: every shelf opens to its last card`, JSON.stringify(at));
   await p.setViewportSize(size);
 }
 

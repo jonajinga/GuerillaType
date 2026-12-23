@@ -431,7 +431,9 @@ if (ON) {
         await Bb.p.waitForSelector(`#friends-following li[data-handle="${a.handle}"] .disc[data-pic]`, { timeout: 15000 }).catch(() => {});
         const dflt = await Bb.p.evaluate((h) => { const li = document.querySelector(`#friends-following li[data-handle="${h}"]`); const d = li && li.querySelector(".disc"); return d ? { pic: d.getAttribute("data-pic"), svg: !!d.querySelector("svg") } : null; }, a.handle);
         chk(!!dflt && dflt.pic === "mark" && dflt.svg, "before A chooses, B sees A's default picture on People", JSON.stringify(dflt));
-        const sent = A.p.waitForRequest((r) => r.url() === `${API}/me/picture` && r.method() === "PUT" && /grin/.test(r.postData() || ""), { timeout: 15000 }).catch(() => null);
+        /* The face and the bandana are two choices, and on a slow machine each
+           is sent by itself: the one to wait for is the whole picture. */
+        const sent = A.p.waitForRequest((r) => r.url() === `${API}/me/picture` && r.method() === "PUT" && (r.postData() || "").includes(`"${PIC}"`), { timeout: 15000 }).catch(() => null);
         await choosePicture(A.p);
         const req = await sent;
         chk(!!req && JSON.parse(req.postData() || "{}").pic === PIC, "A's browser sends the picture to the account when it changes", req ? req.postData() : "no request");
