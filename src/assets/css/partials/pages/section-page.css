@@ -199,6 +199,8 @@ html[data-page-has~="section"] .site-main{min-height:0}
 .shared-collection__kicker[hidden],.shared-collection__actions[hidden],.shared-collection__none[hidden]{display:none}
 .shared-collection__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-5)}
 .shared-collection__none{margin:0 0 var(--space-5);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1)}
+/* What a text is ("Quote") keeps its word whole. */
+.shared-collection .glist__value{flex:none}
 .shared-collection #shared-status:empty{display:none}
 
 /* You's head, the Apple way (family F, 23 November 2026; the board's F1

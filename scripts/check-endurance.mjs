@@ -210,7 +210,7 @@ if (B) {
   chk(await p.evaluate(() => !document.getElementById("long-run-missing").hidden && document.getElementById("long-run-body").hidden), "a run not kept in this browser says so, and where the kept ones are");
   /* Stats' Endurance report (E7): this run's row opens its page. */
   await p.goto(B + "/stats/#endurance-report", { waitUntil: "load" });
-  await p.waitForFunction(() => document.querySelectorAll("#endurance-runs a").length > 0 && document.querySelectorAll("#endurance-curve-rows li").length === 6, null, { timeout: 15000 });
+  await p.waitForFunction(() => document.querySelectorAll("#endurance-runs a").length > 0 && document.querySelectorAll("#endurance-lengths li").length === 6, null, { timeout: 15000 });
   const rep = await p.evaluate(() => ({ href: document.querySelector("#endurance-runs a").getAttribute("href"), hist: !!document.querySelector(`#history-root a[href^="/long-run/"]`) }));
   chk(rep.href === `/long-run/?id=${id}`, "Stats' Endurance report lists the run and opens its page", JSON.stringify(rep));
 
