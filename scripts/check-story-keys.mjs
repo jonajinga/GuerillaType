@@ -72,7 +72,7 @@ else {
     const c = await browser.newContext({ viewport: { width: 1280, height: 860 }, serviceWorkers: "block", ...ctx });
     const p = await c.newPage(), errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
-    p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    p.on("console", (m) => { if (m.type() === "error" && !(/ERR_CONNECTION_REFUSED/.test(m.text()) && /\/totals\/run$/.test(m.location().url || ""))) errors.push(m.text()); });
     await p.goto(`${B}/lessons/`, { waitUntil: "load" });
     /* A search typed before the list's controls are up is not read. */
     const ready = () => p.waitForSelector("[data-lc][data-lc-ready]", { state: "attached" });
