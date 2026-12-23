@@ -13,6 +13,12 @@ function paint() {
     const u = units[row.dataset.unit];
     row.querySelector("[data-unit-state]").textContent = due.includes(row.dataset.unit) ? "Check due" : u && u.at ? `${u.right} of ${u.of}` : u ? "Typed" : "";
   }
+  /* Of the units on the page, and nothing until one is done. */
+  for (const s of document.querySelectorAll(".subject")) {
+    const rows = [...s.querySelectorAll("[data-unit]")], done = rows.filter((e) => (units[e.dataset.unit] || {}).at).length, line = s.querySelector("[data-subject-done]");
+    line.hidden = !done;
+    line.textContent = `${done} of ${rows.length} done`;
+  }
 }
 back.addEventListener("click", () => { writePreference("checksBack", back.getAttribute("aria-checked") !== "true"); paint(); });
 paint();

@@ -12,14 +12,16 @@ export default SUBJECTS.map((s) => ({
   title: s.title,
   about: s.about,
   css: [...new Set(s.units.map((u) => u.scene.css))].join(""),
-  /* The cover is small, so it carries no words: the names and their numbers would be under 12 px. */
-  cover: draw(s.units[0].scene, s.units[0].story.cover, { box: "cover", uid: `subject-${s.id}` }).replace(/<text[^>]*>.*?<\/text>/gs, ""),
+  /* The groups as the page shows them: each unit by its number, and a name where there are two or more. */
+  groups: s.groups.map((g) => ({ title: g.units.length > 1 ? g.title : "", at: g.units.map((u) => s.units.indexOf(u)) })),
   units: s.units.map((u, i) => {
     const sources = usedBy(u).map((id) => ({ id, ...u.sources[id] }));
     return {
       id: u.id,
       n: i + 1,
       title: u.story.title,
+      /* The cover is small, so it carries no words: the names and their numbers would be under 12 px. */
+      cover: draw(u.scene, u.story.cover, { box: "cover", uid: u.id }).replace(/<text[^>]*>.*?<\/text>/gs, ""),
       ages: u.story.ages,
       about: u.story.about,
       words: countWords(u.story) + u.terms.reduce((n, t) => n + t.term.split(" ").length, 0),

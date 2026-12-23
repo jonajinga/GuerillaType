@@ -71,6 +71,14 @@ const COLUMNS = [
   ["time", "Time", "r"],
 ];
 
+/* A picture story's title, or a unit's, from the list the page carries
+   (src/stats.njk, story-names); "" for one it does not know. */
+let storyNames = null;
+export function storyName(id) {
+  if (!storyNames) { try { storyNames = JSON.parse(document.getElementById("story-names").textContent); } catch { storyNames = {}; } }
+  return Object.hasOwn(storyNames, id) ? storyNames[id] : "";
+}
+
 /* How long a run was, as Recent runs showed it. `duration` is the timer
    setting, and the engine stores it for every mode (a words run typed
    in five seconds was listed as "30s"), so it is the length only of a
@@ -136,6 +144,8 @@ export function buildRows(sessions) {
       timeLabel: runLength(s),
       cs,
       suspect: !!s.suspect,
+      /* The picture story, or the unit of a subject, by its id. */
+      story: typeof s.st === "string" ? s.st : "",
       tags: cleanTags(s.tags),
       /* A long run (pages/endurance-run.js): its row opens the run in
          full (/long-run/; release 33, E1 and E6). */
@@ -523,7 +533,7 @@ export function mountHistory(root, sessions, opts = {}) {
     const csText = r.cs ? r.cs.join(" / ") : '<span class="muted">not kept</span>';
     return `<tr data-history-id="${htmlEscape(r.id)}" data-session-id="${htmlEscape(r.id)}"${r.pb ? " data-pb" : ""}>
       <td><time datetime="${htmlEscape(r.at)}">${htmlEscape(when.toLocaleDateString())} ${htmlEscape(when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</time></td>
-      <td>${r.long && r.id ? `<a class="history__long" href="/long-run/?id=${encodeURIComponent(r.id)}">Endurance</a>` : htmlEscape(modeName(r.mode))}</td>
+      <td>${r.long && r.id ? `<a class="history__long" href="/long-run/?id=${encodeURIComponent(r.id)}">Endurance</a>` : r.story && storyName(r.story) ? `${htmlEscape(storyName(r.story))}<span class="history__of">${htmlEscape(modeName(r.mode))}</span>` : htmlEscape(modeName(r.mode))}</td>
       <td>${htmlEscape(listWords(r.lang))}</td>
       <td>${htmlEscape(r.lenLabel)}</td>
       <td class="r history__wpm">${speedValue(runWpm(r, unit), unit)}${r.suspect ? ` <span title="flagged: over ${ruleText(FLAG_WPM, unit)}">⚠</span>` : ""}</td>
