@@ -74,7 +74,7 @@
      check-games          catch and boss (with E, G, H, M and P)
      check-games-words    race (with M and N), words (L, in three games)
                           and pages (J, and How to play in the guide)
-     check-games-sky      storm and stars
+     check-games-sky      storm, stars and skyline
      check-games-more     golf, ciphers, fireworks and fire
      check-games-frames   frames (I), which times frames and runs alone
 
@@ -791,7 +791,7 @@ if (has("pages")) {
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
   const GAMES = (await import("../src/_data/games.js")).default;
-  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,ciphers,fireworks,fire" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
   /* The page no longer links each mode, so the search does. */
   const found = JSON.parse(await (await fetch(B + "/data/search-pages.json")).text()).pages.map((x) => x.url);
   const unfound = GAMES.flatMap((g) => g.modes.slice(1).map((m) => `${g.url}?mode=${m.id}`)).filter((u) => !found.includes(u));
@@ -816,7 +816,7 @@ if (has("pages")) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "ciphers", "fireworks", "keep-the-fire"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
   await p.goto(B + GUIDE_ALL + "#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { top: Math.round(r.top) }; });
