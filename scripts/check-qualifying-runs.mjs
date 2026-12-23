@@ -173,7 +173,7 @@ console.log("\n## B. The site's source");
   chk(/localStorage\.setItem\(STORE, JSON\.stringify\(\{ handle, tickets \}\)\)/.test(q) && /if \(!s \|\| !handle \|\| s\.handle !== handle\) return null;/.test(q) && /keep\(board, null\);/.test(q), "a ticket is kept for its account until its text is drawn");
   chk(/ticketTtlMs\(board\) \/ 2, \(spec\.duration \|\| 0\) \* 1000 \+ MARGIN_MS/.test(q), "and used only while half its life and the run's length are left");
   chk(/apiFetch\("\/lb\/ticket", \{ method: "POST", body: JSON\.stringify\(\{ board \}\), quiet: true \}\)/.test(q), "the ask is quiet");
-  chk(/const check = preflight\(\{ board: c\.board, text: c\.text, result: r, stopped, expiresAt: c\.ticket\.expiresAt \}\);\s*if \(!check\.ok && !check\.ruled\) return;/.test(q) && /m\.createRankedRun\(\{ board: c\.board, quiet: true \}\)/.test(q) && /run\.adopt\(c\.ticket, c\.text\);/.test(q),
+  chk(/const check = preflight\(\{ board: c\.board, text: c\.text, result: r, stopped, expiresAt: c\.ticket\.expiresAt, lines: !!c\.ticket\.lines \}\);\s*if \(!check\.ok && !check\.ruled\) return;/.test(q) && /m\.createRankedRun\(\{ board: c\.board, quiet: true \}\)/.test(q) && /run\.adopt\(c\.ticket, c\.text\);/.test(q),
     "the card is a ranked run's, only for a run the service would take, or would but for the board's rule");
   const sweep = read("workers/api/src/sweep.ts");
   chk(/DELETE FROM lb_tickets WHERE nonce IN \(SELECT nonce FROM lb_tickets WHERE issued_at < \? LIMIT \?\)/.test(sweep), "unspent tickets are swept by the account service");

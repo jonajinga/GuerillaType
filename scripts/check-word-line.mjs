@@ -15,6 +15,7 @@
 
    Node-only: `node scripts/check-word-line.mjs` (npm run word-line). */
 
+import { readFileSync } from "node:fs";
 import { typist, play, noPage, keysOf } from "./lib/typist.mjs";
 import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { analyseRun, mistakeCosts, wordCredit } from "../src/assets/js/engine/metrics.js";
@@ -24,7 +25,7 @@ import { activeMsOfLog } from "../src/assets/js/engine/active-time.js";
 import { rankedText } from "../src/assets/js/engine/ranked.js";
 import { furthestCursor, preflight, ruleNote, RANKED_ENGINE } from "../src/assets/js/lb/boards.js";
 import { qualifyingBoard } from "../src/assets/js/lb/qualifying.js";
-import { encodeLog, decodeLog, linesUp, withoutRule, MARK_RULE, MARK_BACKSPACE, VERSION_RULE, VERSION } from "../src/assets/js/share/codec.js";
+import { encodeLog, decodeLog, fromBase64Url, linesUp, withoutRule, MARK_RULE, MARK_BACKSPACE, VERSION_RULE, VERSION } from "../src/assets/js/share/codec.js";
 noPage();
 const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js");
 
@@ -312,7 +313,39 @@ console.log("\n## F. The judge");
   chk(verifyRun({ target: T, log: [...plain.keylog.slice(1, 9), [MARK_RULE, 0], ...plain.keylog.slice(9)], board, lines: true }).flags.includes("bad_log"), "a mark in the middle is refused");
 }
 
-console.log("\n## F2. A practice run on a board that reads one place at a time (lb/boards.js)");
+console.log("\n## F2. What the page sends (lb/boards.js preflight)");
+{
+  const board = "words-50", T = rankedText(board, 11), rnd = mulberry32(8);
+  const { keys } = typist(T, { rate: 0, rnd });
+  const fixed = keys.slice(); fixed.splice(9, 0, ["e", 140], ["<", 260]);
+  const left = keys.slice(); left.splice(T.indexOf(" "), 0, ["e", 140]);
+  const go = (r, lines) => preflight({ board, text: T, result: r, lines });
+  const lined = run(T, left), strict = run(T, left, { lineUp: false }), mended = run(T, fixed), mendedOld = run(T, fixed, { lineUp: false });
+  const a = go(lined, true);
+  chk(a.ok && linesUp(decodeLog(fromBase64Url(a.log)).entries) && near(a.claimed.wpm, lined.wpm), "a ticket that names the rule: the run goes with its mark and the card's figures", JSON.stringify(a.reason || a.claimed));
+  chk(go(strict, true).reason === "settings", "and a run typed with Strict matching is another test, and is not sent");
+  const b = go(mended, false);
+  chk(b.ok && !linesUp(decodeLog(fromBase64Url(b.log)).entries) && near(b.claimed.wpm, mended.wpm) && near(b.claimed.acc, mended.accuracy), "a ticket that does not: a practice run goes without its mark, and one with its slips fixed claims what its card says", JSON.stringify(b.reason || b.claimed));
+  chk(!go(lined, false).ok, "and one with a slip typed past is not a run that board takes, as ever", go(lined, false).reason);
+  chk(go(mendedOld, false).ok, "a run typed one place at a time goes as it always did");
+  const words = T.split(" ").slice(0, 25).join(" "), k25 = typist(words, { rate: 0, rnd }).keys, m25 = k25.slice(); m25.splice(9, 0, ["e", 140], ["<", 260]);
+  const l25 = k25.slice(); l25.splice(words.indexOf(" "), 0, ["e", 140]);
+  const d1 = run(words, m25), d2 = run(words, l25);
+  /* social/duel-sheet.js duelRunOf, as it asks: without the mark, by the
+     rule of a duel. */
+  const asDuel = (r) => verifyRun({ target: words, log: withoutRule(r.keylog), board: "words-25", fix: true });
+  const v1 = asDuel(d1), v2 = asDuel(d2);
+  chk(!v1.flags.some((f) => f !== "accuracy") && near(v1.wpm, d1.wpm), "a run just typed, its slips fixed as they came, can still be a duel, at the speed on its card", `${v1.flags} ${v1.wpm} ${d1.wpm}`);
+  chk(v2.flags.includes("held"), "one with a slip typed past cannot", String(v2.flags));
+  /* A ranked run is checked twice, once for what it earns and once for its
+     card, and each check needs the ticket's own rule. */
+  const calls = ["ranked-run", "qualifying-run"].flatMap((f) => [...readFileSync(new URL(`../src/assets/js/pages/${f}.js`, import.meta.url), "utf8").matchAll(/\bpreflight\(\{[^}]*\}\)/g)].map((m) => m[0]));
+  chk(calls.length >= 3 && calls.every((c) => /lines: !!(?:c\.)?ticket\.lines/.test(c)), "every check of a ranked run is told the ticket's rule", calls.filter((c) => !/ticket\.lines/.test(c)).join(" | "));
+  const sheet = readFileSync(new URL("../src/assets/js/social/duel-sheet.js", import.meta.url), "utf8");
+  chk(/const keylog = withoutRule\(typed\);/.test(sheet) && /"held"\]/.test(sheet), "and Duel sends such a run without its mark");
+}
+
+console.log("\n## F3. A practice run on a board that reads one place at a time (lb/boards.js)");
 {
   const board = "words-50", T = rankedText(board, 11), sp = T.indexOf(" ", 60);
   const { keys } = typist(T, { rate: 0, rnd: mulberry32(8) });

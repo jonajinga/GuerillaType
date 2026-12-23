@@ -36,6 +36,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Wars and battles since 1946 are left out, as are crimes, slavery, and acts of hate. There is no list of rulers, since the repository names no person.
 - English, Spanish, and Portuguese were read whole. In the other languages the words of law and work, the ages, the wars, and the treaties were read whole, and the names of states, dynasties, peoples, cultures, and battles by sample (notes/word-list-readings.md).
 - The word for the kind is small or large by the language's rule, in scripts/wordlists/past-names.mjs. "Anasazi" joins the words no list may hold.
+## Release TBA (slips S4): a phone's two spaces (2026-12-22)
+
+- A phone may write two presses of Space as a period and a space. Read as typed, that was a wrong key and an early space, which since S3 passes over a word. It is read as the one space too many it was (engine/input-capture.js). Tried by sending the phone's own events; a hand test on a real phone is still owed.
+## Release TBA (slips S6): pages from before are asked to reload (2026-12-22)
+
+- 30 days after ranked runs line up, January 31, 2027, a run on a ticket that names the rule must have been typed by it. A page left open since before January 1 is told to reload. The date turns it on (`RANKED_LINES_ONLY`; the service may move it with `JUDGE_LINES_ONLY`), so this can be joined any time before.
+
+## Release TBA (slips S5): ranked runs line up from January 1, 2027 (2026-12-22)
+
+- Ranked runs follow at 00:00 UTC on January 1, 2027, when the day, the month, the season and the year turn over together (the owner, December 22, 2026). It may be joined any time before: the date turns it on (`RANKED_LINES_FROM`, engine/ranked.js).
+- The ticket decides. From that moment the service names the rule in the ticket it signs and in its answer, the page types by it, and the replay reads the log by its own mark. A page open since before sends a log with no mark and is judged one place at a time, as it was typed. A marked log on a ticket that names no rule is refused.
+- The account service can move the moment without a release: `JUDGE_LINES_FROM`, a time in ms. Unset, as it is, the date in the code stands.
+- Every entry already on a board stands, and its replay plays by its own rule. Races and duels do not change.
 
 ## Release TBA (food): food, from breads to soups (2026-12-23)
 
@@ -71,7 +84,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Bar 1 of the boards (plans/icons.md), the owner's choice. The capsule of glass is a plate with five keycaps on it; the current part's key is held down and lit, and so is You while its menu is open.
 - A key is at least 48 by 48 px. It was 56, which the gate check-bottom-bar held. Five keys with a gap between them cannot be 56 wide at 320 px, and a keycap's edge says where to press. This is by the same decision.
 - A press moves a key 3 px, quickly, and its icon fills. With less motion there is no slide. In forced colors a key has the system's border, and the current one the system's highlight.
-- The colors come from the theme's own ink and paper, so every theme has its keys. Below 17.4em of width, which is large text on a narrow phone, the keys stand three and two.
+- The colors come from the theme's own ink and paper, so every theme has its keys.
+- The keys show icons alone, by the owner's word of December 23, 2026: "I want icons only". The icons are larger, and the names stay in the page for a screen reader and for a person who speaks to press. The second row of keys at very large text went with the words.
 
 ## Release TBA (icons): icons of our own (2026-12-23)
 

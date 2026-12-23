@@ -33,6 +33,9 @@ export function attachInput(inputEl, host, handlers) {
      keydown emits "Unidentified" / keyCode 229) fall through to
      the input-event path. */
   let lastKeydownCharAt = 0;
+  /* The last character the keys typed, for a phone's own shorthand (the
+     input handler below). */
+  let lastTyped = "";
   // Tab+Enter restart. When the user presses
   // Tab on the typing surface, we arm a flag and show a "Press Enter
   // to restart" hint via handlers.onRestartArmed; if Enter follows
@@ -229,6 +232,7 @@ export function attachInput(inputEl, host, handlers) {
          the emulator answers "" (consumed) in that one case and null
          otherwise, so ordinary Backspace is untouched. */
       if (handlers.emulateKey && handlers.emulateKey(e) === "") return;
+      lastTyped = "";
       handlers.onBackspace && handlers.onBackspace(e.ctrlKey || e.altKey || e.metaKey);
       return;
     }
@@ -371,6 +375,7 @@ export function attachInput(inputEl, host, handlers) {
     if (e.key.length === 1) {
       e.preventDefault();
       lastKeydownCharAt = performance.now();
+      lastTyped = e.key;
       handlers.onChar && handlers.onChar(e.key, e.timeStamp || performance.now(), keyInfo(e));
     }
   });
@@ -397,7 +402,13 @@ export function attachInput(inputEl, host, handlers) {
     // Otherwise this is an Android-style insertion (keyCode 229)
     // that the keydown handler couldn't see; dispatch each char.
     if (text && (performance.now() - lastKeydownCharAt) >= 50) {
-      for (const ch of text) {
+      /* Two presses of Space on a phone may come as a period and a space
+         in place of the first one ("Double-space period"). The first has
+         been typed already, so what the person pressed is one more space;
+         read as a period and a space, it would pass over a whole word. */
+      const typed = text === ". " && lastTyped === " " ? " " : text;
+      lastTyped = typed[typed.length - 1];
+      for (const ch of typed) {
         handlers.onChar && handlers.onChar(ch, performance.now());
       }
     }

@@ -83,6 +83,7 @@ Today's five misses at 16 px are all places that share a drawing. With no list, 
 | 4. One key in today's bar | 66 px | 71 by 56 | The page you are on looks raised, not pressed |
 
 - The press is 3 px and 60 ms, and there is none with less motion.
+- **Changed on December 23, 2026,** by the owner: "Go ahead and remove the text from the bottom navbar links, I want icons only". The keys show icons alone, larger, and the names stay for a screen reader; the two rows are gone with the words. The next lines tell of the bar as it was first built.
 - At 320 px every label is on one line. With larger text the keys go to two rows, three and two, where today's bar breaks its words. That is 61 px taller, for those people only.
 - The dot on You, the space above a phone's foot, and the hiding of the bar stay as they are.
 - `check-bottom-bar` asks for targets of 56 by 56. It would ask for 48.
