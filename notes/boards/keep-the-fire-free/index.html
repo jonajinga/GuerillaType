@@ -4,15 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keep the Fire, the rules put aside</title>
-<meta name="claude:search" content="A second set of design boards for the typing game Keep the Fire, drawn with the site's design rules put aside. A playable campfire stage in full color where a gorilla throws embers at twenty-one creatures, with three scenes, four fires, four word lists, a camera, and music that follows the danger. Beside it is a gallery where each creature can be struck, missed, and beaten to see and hear its own effects. A table lists each rule the design bends, for the owner to decide.">
+<meta name="claude:search" content="The clearing redrawn at night on the Fireworks game's scenery engine, lit by its campfire, beside the town square for comparison. Below it, a second set of design boards for the typing game Keep the Fire, drawn with the site's design rules put aside. A playable campfire stage in full color where a gorilla throws embers at twenty-one creatures, with three scenes, four fires, four word lists, a camera, and music that follows the danger. Beside it is a gallery where each creature can be struck, missed, and beaten to see and hear its own effects. A table lists each rule the design bends, for the owner to decide.">
 <link rel="stylesheet" href="wild.css">
 </head>
 <body>
 <main>
 <header class="top">
-  <h1>Keep the Fire: play it</h1>
+  <h1>Keep the Fire: the new clearing, and the sketch to play</h1>
   <p class="kicker">A private sketch, December 23, 2026. Nothing here is built in the site. The plan is <code>plans/keep-the-fire.md</code>.</p>
 </header>
+
+<section id="standard">
+  <h2>The clearing, redrawn to the standard of the Fireworks game</h2>
+  <p>The owner, December 23, 2026: "for the keep the fire be sure to use the great example of art style from our fireworks game session, that is the standard (or higher)". This is the first scene drawn that way. It uses the Fireworks game's own scenery engine and its way of painting, with parts for a wood added beside it, and it is seen from the low angle. It plays itself. Click the picture and type a creature's word to take over.</p>
+  <div class="newpic" id="clearing" role="img" aria-label="The clearing at night, seen from low down: a campfire in front with the gorilla beside it, a lit tent, washing on a line, a string of small lamps between the trees, an owl on a bough, and creatures coming out of the wood, each with a word."></div>
+  <p class="kicker">The fire is the only light the scene is given. It lights the grass, the bark on the side that faces it, the tent, the keeper and each creature's coat, and everything throws its shadow away from it. A key makes the flames leap and the whole clearing brighten for a moment. A thrown ember carries its own small light, and a creature struck gives one more where it stood.</p>
+  <h3>Side by side</h3>
+  <div class="three">
+    <figure><a href="still-old.jpg"><img src="still-old.jpg" alt="Today's sketch: the clearing seen from above, flat, with the fire in a pool of light."></a><figcaption>Today's sketch, which you can play below</figcaption></figure>
+    <figure><a href="still-new.jpg"><img src="still-new.jpg" alt="The new clearing: a wood standing over a lit camp, six creatures in it."></a><figcaption>The new clearing, with its six creatures placed</figcaption></figure>
+    <figure><a href="still-square.jpg"><img src="still-square.jpg" alt="The town square of the Fireworks game by night: lit windows, a clock tower, a bandstand and a crowd."></a><figcaption>The town square of the Fireworks game, by night</figcaption></figure>
+  </div>
+  <div class="cols" style="margin-top:1rem">
+    <div><h3>What is made to the standard</h3><ul><li>Six planes, from a far ridge to the ferns at your feet, each painted in the hour and again bare for the fire to light.</li><li>Trunks, birches, firs, leaves, ferns, a tent, a wood pile, a stump with its axe, a log seat, a kettle and washing, each in three tones with small details.</li><li>Six creatures as made figures: fox, wolf, boar, hedgehog, toad and moth. Each has its own walk, a face, a coat lit from the fire's side, a shadow, and eyes that shine in the dark before the rest of it is seen.</li><li>The fire: five tongues in five colors, logs that glow, a ring of stones, smoke, sparks, and its bloom.</li></ul></div>
+    <div><h3>What is not done yet</h3><ul><li>The other fifteen creatures, the river and the snow, and three of the four fires.</li><li>The keeper is still the flat picture, edged with firelight. That keeps it the player's own picture, as the plan asks. It could be given tones as well.</li><li>The keeper's throwing arm, the sounds and the music, which today's sketch below has.</li><li>The cost of a frame. Laying the light over six planes is slow on a machine with no graphics chip: I measured about 80 thousandths of a second for a frame here, of which this sketch's own drawing is 3. The town square takes about 26 with nothing lit. I have not measured it on a phone. The Fireworks session is making the engine lighter, and I have sent it two ways to spare the work.</li></ul></div>
+  </div>
+</section>
 
 <section id="stage">
   <div class="shell play" id="play" data-theme="dark">
@@ -134,8 +151,10 @@
 <script src="wild.js"></script>
 <script src="wild-sound.js"></script>
 <script src="wild-stage.js"></script>
+<script src="scene.js"></script>
 <script src="low.js"></script>
 <script>
+  KTF3.startClearing(document.getElementById("clearing"), { mascot: KTF_FIGURES.plain.faces.calm });
   KTF2.startStage(document.getElementById("play"));
   KTF2.startGallery(document.getElementById("beasts"));
   KTF2.startLow(document.getElementById("low"));

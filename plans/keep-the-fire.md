@@ -940,6 +940,28 @@ The Fireworks places are drawn by a scenery engine another session wrote (`src/a
 
 **Recommended: the low angle,** at about the still's tilt. It is the finer picture, it puts the player's own keeper where it can be seen, and it lets one hand and one engine draw Fireworks and this game. What it loses in reading distance is given back twice over: the pool's edge on the ground, and each creature's word brightening as it steps into the light. The sketch stays from above, since it is what the owner is playing; the first release would be built low. This is a decision for the owner, with the still to judge by.
 
+## 31c. The standard for the art
+
+The owner, December 23, 2026: "for the keep the fire be sure to use the great example of art style from our fireworks game session, that is the standard (or higher)".
+
+This is a rule for every scene, creature, fire and effect in this plan. A picture that does not stand up beside the town square of the Fireworks game by night is not done.
+
+What the standard asks, as I read that work:
+
+- **One engine.** Keep the Fire draws on the Fireworks game's scenery engine (`src/assets/js/games/scenery/`), not on a second one. The two sessions agreed on what is shared: `light.js`, `kit.js`, `parts.js` and `engine.js` belong to both games, a wood's parts go beside them in `woods.js`, each place is one file in `scenery/places/`, and nothing in `scenery/` imports from either game.
+- **Planes, painted twice.** A place is planes from far to near. Each is painted once in the light of the hour and once bare, by the same code taking the same chances, so that a light can fall on the bare paint.
+- **Three tones and a detail.** Every part has its own paint, a lit side and a dark side, and then one or two small details: a knot in the bark, rings on a sawn end, a mug on the log.
+- **The fire is the light.** The fire is the one lasting glow the engine is given. In the bare painting a part paints the side that faces the fire bright and the side turned from it nearly black, and paints the underside of a bough bright, because a campfire lights from below. A key, a thrown ember and a creature struck are short glows of their own.
+- **Made figures.** A creature has a body in three tones lit from the fire's side, legs that step where the ground is and do not slide, a face, a shadow thrown away from the fire, and eyes that shine in the dark before the rest of it is seen.
+- **The ground has depth.** A thing on the ground is placed by how far to the side and how far away it is, and is drawn smaller as it goes back. The Fireworks engine had nothing for things that walk toward the viewer, so this lives with the clearing and is offered back to that game.
+- **Small life.** An owl that blinks, fireflies, washing on a line, a string of lamps: the kind of thing the town square has in its windows and its crowd.
+
+Where it stands, December 23, 2026. The clearing is drawn this way on the second private page, at the low angle of section 31b, with six of the creatures as made figures (fox, wolf, boar, hedgehog, toad and moth) and the plain wood fire. It is set beside today's sketch and the town square there. Still to draw to the standard: the other fifteen creatures of the first release, the river and the snow, the other three fires, and the keeper's throwing arm. The keeper is the player's own flat picture, edged with firelight, which keeps it theirs (section 21a).
+
+The cost is not settled. On a machine with no graphics chip a frame of the new clearing took about 80 thousandths of a second at 1148 by 646, and the sketch's own drawing was 3 of them; the rest is the engine laying light over six planes. The town square took about 26 with nothing lit. It has not been measured on a phone. Two ways to spare the work were sent to the Fireworks session: a plane may be marked as taking no light, which brought the frame to about 58 when the two farthest planes were so marked, and a steady light such as the fire may be laid over each plane once and kept, then shown stronger or fainter as it flickers. The first release does not ship until a frame fits an ordinary phone (section 31a).
+
+The sketch's source is in `notes/boards/keep-the-fire-free/scene/`. It builds against the scenery folder of the Fireworks game's branch: `node notes/boards/keep-the-fire-free/scene/build.mjs <that folder>`.
+
 ## 32. Not verified, part three
 
 - No person has played the reworked sketch. Whether throws read at 100 words a minute without clutter is judged from the sketch by eye, at pace 100 with the game typing.
