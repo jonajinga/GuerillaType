@@ -2,36 +2,36 @@
 
 The owner, December 23, 2026: they want many more background pictures here. Today there are 231 museum pictures, 163 space pictures, and the site's own covers.
 
-**Where it stands, December 23, 2026.** The list is made: 485 pictures, each with its rights read at its source. The scripts to fetch, cut, and upload them are written. The cutting is under way, slowly, because the Park Service's file host answers slowly. Nothing is uploaded, and the site still offers what it did. The boards wait for the owner.
+**Where it stands, December 23, 2026.** The owner on the boards: "build as drawn, maximize number of pictures added". On the daily picture: "On, unless one is chosen", and "Every page but the test". The chooser, the daily picture, the guide, and the gates are built on this branch. The first pictures wait for their upload. More are looked for in batches after it, with no number to stop at but quality.
 
 ## 1. What the pictures are
 
-About 11,000 pictures were found and passed through a first sieve of rights, size, shape, and words. About 1,500 of them were looked at as small copies, and 485 were kept.
+About 11,000 pictures were found and passed through a first sieve of rights, size, shape, and words. About 1,500 of them were looked at as small copies, and 463 of the ones kept are cut and ready. Another 16, from the Park Service, wait for its file server, which answered 504 on December 23.
 
 | Kind | Pictures |
 | --- | --- |
 | Mountains | 49 |
 | Sea and shore | 33 |
-| Forests and trees | 21 |
-| Deserts and canyons | 22 |
-| Rivers, lakes, and waterfalls | 40 |
+| Forests and trees | 20 |
+| Deserts and canyons | 18 |
+| Rivers, lakes, and waterfalls | 39 |
 | Weather and sky | 14 |
-| Night skies | 26 |
+| Night skies | 25 |
 | Snow and ice | 32 |
 | Volcanoes and hot springs | 21 |
 | Fields and grasslands | 8 |
-| Animals | 31 |
-| Birds | 38 |
-| Plants close up | 25 |
+| Animals | 27 |
+| Birds | 37 |
+| Plants close up | 20 |
 | Under the sea | 13 |
-| The Earth from above | 33 |
+| The Earth from above | 32 |
 | Planets and moons | 15 |
-| Towns, bridges, and lighthouses | 12 |
+| Towns, bridges, and lighthouses | 11 |
 | Textures and patterns | 2 |
-| Paintings from China and Japan | 25 |
-| Old maps | 25 |
+| Paintings from China and Japan | 24 |
+| Old maps | 23 |
 
-318 are from the National Park Service, 77 from NASA, 49 from the Library of Congress, and 41 from the Cleveland Museum of Art. Textures are thin, and the 17 patterns and papers the site already has join them.
+301 are from the National Park Service, 75 from NASA, 47 from the Library of Congress, and 40 from the Cleveland Museum of Art. Textures are thin, and the 17 patterns and papers the site already has join them.
 
 A picture is kept only when it is calm: large quiet shapes, or an even texture. It has no person near enough to know, no crowd, no sign or caption, nothing grim, and nothing for sale. Old maps are the one exception to "no words": their lettering is small and even, and reads as texture under the dimming. Maps with large titles were left out.
 
@@ -67,19 +67,19 @@ NASA's file host answered 403 once. NASA's own index showed that the file asked 
 
 ## 4. Where they live, and what they weigh
 
-The picture files go to the data host, under `assets/img/pictures/`. Neither git nor the site's own deploy holds them, so they add nothing to the 20,000 files a deploy may have. The site itself gains one file, the catalog, read only when a person opens the chooser or has one of these pictures on. Until the chooser is built it waits in `src/data/held/`, which the build does not publish.
+The picture files go to the data host, under `assets/img/pictures/`. Neither git nor the site's own deploy holds them, so they add nothing to the 20,000 files a deploy may have. The site itself gains one file, the catalog, read only when a person opens the chooser or has one of these pictures on. It is kept in `src/data/held/`, and a build with a data host publishes it as `/data/pictures.json`.
 
-Measured on the first 298 pictures cut:
+Measured on the 463:
 
 | File | Size | Middle | Largest |
 | --- | --- | --- | --- |
-| Computer | 1920 by 1200, AVIF | 42 KB | 207 KB |
-| Phone | 900 by 1600, AVIF | 24 KB | 139 KB |
-| Thumbnail | 240 by 150, in a sheet of forty | 3.5 KB a picture | |
+| Computer | 1920 by 1200, AVIF | 42 KB | 238 KB |
+| Phone | 900 by 1600, AVIF | 25 KB | 139 KB |
+| Thumbnail | 240 by 150, in a sheet of forty | 3.8 KB a picture | |
 
-298 pictures are 615 files and 23.8 MB. All 485 will be about 1,000 files and 40 MB. The catalog is 73 KB now and will be about 120 KB, less when compressed.
+They are 947 files and 39.5 MB. The catalog is 117 KB, less when compressed.
 
-A person who picks no picture downloads none. The thumbnails come forty to a sheet, and a sheet is asked for only when one of its pictures comes into view.
+A person who picks no picture downloads one a day, and none after pressing None. The thumbnails come forty to a sheet, and a sheet is asked for only when one of its pictures comes into view.
 
 - `scripts/fetch-pictures.mjs` fetches each picture from its holder, one at a time to a host with a rest between, cuts it, measures whether it is light or dark, and writes the sheets and the catalog. It stops asking a host that answers 403 or 429.
 - `scripts/pictures-sync.mjs` uploads what the data host lacks. `--dry-run` says what would go. It keeps a manifest of its own, so an upload of the reading data can never delete a picture. It refuses to change a file under a name already served.
@@ -90,7 +90,7 @@ A person who picks no picture downloads none. The thumbnails come forty to a she
 
 ## 5. The chooser
 
-The boards show it. Nothing of its look is built until the owner says so.
+The boards showed it, and the owner said to build it as drawn (`src/assets/js/picture-chooser.js`).
 
 1. **Kinds.** The first view shows one row of each kind, with its name and its count. Press the name to see them all. A pop-up button beside Light and Dark goes straight to a kind.
 2. **One list.** The museum pictures join the kinds they belong to, so a person who wants the sea finds paintings and photographs of it together. Space and the covers keep places of their own.
@@ -110,15 +110,21 @@ A living or recent photographer is not named: the credit is the body alone, such
 
 ### A new picture each day
 
-One switch, off at first in the boards' proposal, though the standing rule is that every feature starts on. It changes something a person has chosen, and it would put a picture behind the page of someone who chose none. So the proposal is that it can be turned on only once a picture is chosen, and that choosing a picture by hand turns it off.
+The owner, December 23, 2026: "On, unless one is chosen". `engine/daily-picture.js` holds the rule:
 
+- A profile that has never chosen a picture, None, or a random picture after each run gets the day's picture. So does one whose switch is on.
+- Choosing a picture, None, or a random picture turns it off, and so does the switch. The chooser and the guide say so.
+- A profile keeps no value for the picture until something is chosen, and an empty one after None, so the two are told apart. One case cannot be: a person who pressed None without ever having had a picture left no trace, and gets the daily one once.
+
+- It stands on "every page but the test" (the owner, December 23, 2026). The home page, the practice page with its lessons and drills, the games, the races, and the few other pages where a run is typed stay plain until the person chooses a picture, which then stands everywhere. Turning the switch on is not choosing a picture, so those pages stay plain then too. Such a page says `typed: true` in its front matter.
 - The picture changes at the first page opened after midnight, by the clock of the person's device. It never changes while a page is open, so never during a run.
-- The day and the profile decide the picture, so every page and every tab shows the same one all day, and a picture does not come back until the others of its kind have had their turn.
-- It draws from the kind and the tone chosen.
+- The day decides the picture, the same for everyone. The build names the next ninety in one small file (`/data/picture-days.json`, about 3 KB), and none comes back within 120 days. Old maps and pictures that are nearly black are left out.
+- A person may keep it to one kind, or to light or dark pictures: with the switch on, what the chooser shows is what it draws from.
 - It fades in as any picture does, or appears at once when motion is off.
-- It costs one picture a day.
+- It comes after the page has loaded, when the browser is idle, two seconds after the last key, and never in a run. Nothing is kept for a first visit, which still stores nothing.
+- It costs one picture a day, and none where the browser asks sites to save data.
 
-The setting that changes the picture after each run stays. The two are one choice: never, each day, or after each run.
+The setting that changes the picture after each run stays. A person has one of the three: each day, after each run, or one that stays.
 
 ## 6. Reading over them
 
@@ -134,16 +140,9 @@ Measured on the first 295 pictures, with the lightest and darkest points of each
 
 ## 7. Phases
 
-1. The list, the scripts, and the files (this branch).
-2. The upload, by the coordinating session: `node scripts/pictures-sync.mjs --dry-run`, then without it.
-3. The chooser, after the owner's word: the catalog's loader, `backgroundById` and the credit for a library picture, the kinds, the search, and the names. The gates `sounds-backgrounds`, `r2-data`, `settings-page`, `calm`, `anchors`, and `voice` read it.
-4. A new picture each day.
-5. The guide, the license page, and What's new, in the same commit as phase 3.
+1. The list, the scripts, the chooser, and the daily picture (this branch).
+2. The upload, by the coordinating session, before the site that names the pictures: `node scripts/pictures-sync.mjs --dry-run`, then without it.
+3. More pictures, in batches, each a release of data only. The whole stays under 2 GB on the data host.
 
-## Open, for the owner
+Before each upload every finished picture is looked at by eye, both cuts side by side, for a recognizable living person, a private name, lettering, and a near copy of another. That was done for these 463 on December 23, 2026. No recognizable living person and no private name was found. Six pictures were taken out as near copies, dull, or cut badly, and 59 were cut again to lose a caption, a white edge, or the mount of a screen.
 
-1. **The chooser as drawn?** Recommended: yes.
-2. **Do the museum pictures join the new kinds?** Recommended: yes, one list. A person looks for the sea, not for a museum.
-3. **Does A new picture each day start on?** The standing rule says every feature starts on. Recommended: an exception, off until a person turns it on, since it would replace a picture they chose.
-4. **Old maps, whose small lettering breaks "no words behind the text"?** Recommended: keep the 25. Under the dimming the lettering reads as texture.
-5. **More museum paintings?** Recommended: not now. The Met's second host could be allowed later, for 39.

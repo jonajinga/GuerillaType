@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a picture each day, and the picture library (2026-12-23)
+
+- plans/background-pictures.md, the owner's yes to the boards and "On, unless one is chosen" for the daily picture. preferences.dailyPicture is the switch; unset, it is on for a profile with no background and no random picture. dailyKind and dailyTone narrow it.
+- The build names ninety days in /data/picture-days.json (src/_data/pictureDays.js), so no page reads a list to show one. daily.js waits for the load, an idle browser, two seconds without a key, and no run under way. util/paint-mirror.js keeps the picture for the next page of the same day only, and nothing for a browser with no profile.
+- The library is on the data host alone (assets/img/pictures/, scripts/fetch-pictures.mjs, scripts/pictures-sync.mjs). A build that names no data host offers the museum pictures by themselves, and takes the day's picture from them.
+- The owner, December 23, 2026: "Every page but the test". `typed: true` in a page's front matter puts data-typing-page on <html>, and there the day's picture is neither laid in by base.njk nor asked for by look.js; the copy for the next page is kept (util/paint-mirror.js, data-daily-plain). The pages are the home page, /practice/ and everything under it, the picture stories, the 911 dispatcher, Play together, and the change of layout. A chosen picture shows there as before.
+- engine/picture-look.js holds the dimming and the contrast plan, out of engine/backgrounds.js, so a page with a daily picture does not load the lists.
+- picture-chooser.js is the chooser in Settings. background-picker.js still serves the You picture page.
+
 ## Release 792: titles in italics again (2026-12-23)
 
 - reset.css turns off every letter a browser can make up for itself: bold, small capitals, and a slant. The interface's font has no italic, so a title or a stressed word set in it (cite, i, em) was drawn upright, though its style said italic. A look at every built page found one or more on 2,001 of 4,930, most of all on Quotes; after the mend, none.

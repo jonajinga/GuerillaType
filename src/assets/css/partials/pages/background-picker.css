@@ -92,3 +92,57 @@
   .bg-card__pick[aria-pressed="true"]{outline:3px solid Highlight;outline-offset:-3px}
   .bg-card__pick[aria-pressed="true"]::before{background:Highlight;forced-color-adjust:none}
 }
+
+/* ── The chooser in Settings (picture-chooser.js) ─────────────────
+   One row of each kind, its name a button that opens all of it; in a
+   kind and in a search, each picture's name under it. The page scrolls,
+   not a box in it. */
+#bg-grid .bg-grid__kind{
+  flex:none;width:auto;min-height:44px;padding:0 2.2rem 0 .9rem;border:0;border-radius:var(--radius-sm);max-width:100%;
+  background-color:var(--bg-2);color:var(--fg-0);font:inherit;font-size:var(--fs-300);font-weight:var(--fw-medium,500);
+}
+#bg-grid .bg-grid__tools{justify-content:flex-start}
+#bg-grid input.bg-grid__search{max-width:none;min-height:44px}
+#bg-grid .bg-grid__status{min-height:1.4em;color:var(--fg-1)}
+#bg-grid .bg-grid__status:empty{display:none}
+.bg-grid__first{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.bg-grid__choice{
+  min-height:56px;padding:.4rem .5rem;border:0;border-radius:var(--radius-sm);
+  background:var(--bg-2);color:var(--fg-0);font:inherit;font-weight:var(--fw-medium,500);cursor:pointer;
+}
+.bg-grid__choice:hover{background:var(--bg-3,var(--bg-2))}
+.bg-grid__choice[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--accent)}
+.bg-grid__choice:focus-visible,.bg-grid__open:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
+.bg-grid__pictures .bg-grid__heading{position:static;padding:.9rem 0 .2rem;background:none}
+.bg-grid__open{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 1rem;width:100%;min-height:44px;padding:0;
+  border:0;background:none;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer;
+}
+.bg-grid__open:hover{text-decoration:underline;text-underline-offset:.2em}
+.bg-grid__count{font-weight:var(--fw-regular,400);font-size:var(--fs-200);color:var(--fg-1)}
+.bg-grid__count::after{content:" \203A" / ""}
+.bg-grid__pictures .bg-grid__list{padding:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.bg-grid__pictures .bg-grid__list--covers{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bg-grid__pictures .bg-card__pick{border:0;border-radius:var(--radius-sm);background:none;overflow:visible}
+.bg-grid__pictures .bg-card__frame{border-radius:var(--radius-sm);overflow:hidden;background-color:var(--bg-2)}
+.bg-grid__pictures .bg-card__pick[aria-pressed="true"]::before,.bg-grid__pictures .bg-card__pick[aria-pressed="true"]::after{content:none}
+.bg-grid__pictures .bg-card__pick[aria-pressed="true"] .bg-card__frame{outline:3px solid var(--accent);outline-offset:2px}
+.bg-grid__pictures .bg-grid__list--row:not(.bg-grid__list--covers) .bg-card__name{border-radius:0 0 var(--radius-sm) var(--radius-sm)}
+#bg-grid .own-picture{margin:0;padding:0}
+#bg-grid .own-picture:not(:has(.own-picture__actions:not([hidden]),.own-picture__status:not(:empty))){display:none}
+#bg-grid .own-picture__actions[hidden]{display:none}
+#bg-grid .settings__group{margin:0}
+#bg-grid .settings-note{margin:0;padding-inline:0}
+/* A name under its picture, always shown. */
+.bg-grid__list--named .bg-card:not(.bg-card--cover) .bg-card__name{position:static;opacity:1;transform:none;transition:none;padding:.35rem 0 .5rem;background:none}
+.bg-grid__more{height:1px}
+.bg-card__cell{display:block;width:100%;height:100%;background-repeat:no-repeat;transform:scale(1.03)}
+@media (max-width:599.98px){
+  .bg-grid__first{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bg-grid__pictures .bg-grid__list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bg-grid__pictures .bg-grid__list--covers{grid-template-columns:minmax(0,1fr)}
+  .bg-grid__pictures .bg-grid__list--row .bg-card:nth-child(n+3){display:none}
+}
+@media (forced-colors:active){
+  .bg-grid__pictures .bg-card__pick[aria-pressed="true"] .bg-card__frame,.bg-grid__choice[aria-pressed="true"]{outline:3px solid Highlight}
+}

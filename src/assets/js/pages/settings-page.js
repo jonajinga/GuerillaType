@@ -236,6 +236,10 @@ export function mountSettingsPage({ signal } = {}) {
     } else {
       c.value = d;
       fire(c);
+      /* The picture's default is a new one each day, not None, which is
+         what the empty value alone would say. One after each run stays. */
+      const daily = document.getElementById("pref-dailyPicture");
+      if (c.id === "pref-background" && daily && !daily.checked && (profilePrefs().randomBackground || "off") === "off") { daily.checked = true; fire(daily); }
     }
     refresh();
     announce(`${nameOf(it)} is back to its default.`);
@@ -463,7 +467,8 @@ export function mountSettingsPage({ signal } = {}) {
   function paintStart() {
     const set = (id, text) => { const el = document.getElementById(id); if (el && main.contains(el)) el.textContent = text; };
     set("settings-theme-name", themeName());
-    set("pref-background-value", shortValue(document.getElementById("pref-background")));
+    const daily = document.getElementById("pref-dailyPicture");
+    set("pref-background-value", daily && daily.checked ? "New each day" : shortValue(document.getElementById("pref-background")));
     set("results-card-value", shortValue(document.getElementById("pref-resultsCard")));
   }
 

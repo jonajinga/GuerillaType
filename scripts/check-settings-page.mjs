@@ -311,7 +311,10 @@ try {
     await p.goto(`${B}/settings/look/`, { waitUntil: "load" });
     await ready(p);
     const v = await readUntil(() => p.evaluate(() => ({ theme: document.getElementById("settings-theme-name").textContent, bg: document.getElementById("pref-background-value").textContent })), (x) => x.theme && x.bg);
-    chk(v.theme === "Light" && v.bg === "None", "a row that opens a picker shows the choice now made (Light: this browser asks for a light page)", JSON.stringify(v));
+    chk(v.theme === "Light" && v.bg === "New each day", "a row that opens a picker shows the choice now made (Light: this browser asks for a light page; a new picture each day)", JSON.stringify(v));
+    await p.$eval("#pref-background", (el) => { el.value = ""; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); });
+    const none = await readUntil(() => p.evaluate(() => document.getElementById("pref-background-value").textContent), (x) => x === "None");
+    chk(none === "None", "and None, once None is chosen", none);
     await ctx.close();
   }
 
@@ -441,8 +444,12 @@ try {
     await ready(p);
     await p.click("#pref-background-open");
     await p.waitForSelector("#bg-grid .bg-card__pick", { timeout: 10000 });
-    const bgp = await p.evaluate(() => ({ hash: location.hash, box: document.getElementById("bg-grid-scroll").getBoundingClientRect().height, page: document.documentElement.scrollHeight }));
-    chk(bgp.hash === "#background-picker" && bgp.box > 200 && bgp.page < 6000, "the Picture row opens the pictures one level down, in a box of their own that scrolls", JSON.stringify(bgp));
+    await p.waitForFunction(() => !!document.querySelector('#bg-grid .bg-grid__open[data-kind="book-covers"]'), null, { timeout: 15000 }).catch(() => {});
+    const bgp = await p.evaluate(() => {
+      const box = document.getElementById("bg-grid-pictures"), lists = [...box.querySelectorAll(".bg-grid__list")];
+      return { hash: location.hash, overflow: getComputedStyle(box).overflowY, rows: lists.length, kinds: document.getElementById("bg-grid-kind").options.length - 1, most: Math.max(...lists.map((u) => u.children.length)), tall: box.getBoundingClientRect().height };
+    });
+    chk(bgp.hash === "#background-picker" && bgp.overflow === "visible" && bgp.rows === bgp.kinds && bgp.rows > 10 && bgp.most <= 4 && bgp.tall < bgp.rows * 300, "the Picture row opens the chooser one level down: one short row of each kind, scrolling with the page", JSON.stringify(bgp));
     await p.$eval("#pref-background", (el) => { el.selectedIndex = 3; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); });
     await p.click("#settings-back");
     await p.waitForFunction(() => document.getElementById("pref-backgroundDim-row").getClientRects().length > 0, null, { timeout: 8000 }).catch(() => {});
@@ -583,10 +590,10 @@ try {
 
   /* ── K. narrow screens ──────────────────────────────────────────── */
   console.log("\nK. 320 px");
-  for (const path of ["/settings/", "/settings/look/", "/settings/sound/", "/settings/after-a-run/", "/settings/profile-and-data/", "/settings/typing-test/", "/settings/look/#theme-picker", "/settings/after-a-run/#results-card"]) {
+  for (const path of ["/settings/", "/settings/look/", "/settings/sound/", "/settings/after-a-run/", "/settings/profile-and-data/", "/settings/typing-test/", "/settings/look/#theme-picker", "/settings/look/#background-picker", "/settings/after-a-run/#results-card"]) {
     const { ctx, p } = await open(path, { viewport: { width: 320, height: 640 }, mobile: true });
     const r = await p.evaluate(() => {
-      const wide = [...document.querySelectorAll("#main *")].filter((el) => { const b = el.getBoundingClientRect(); return b.width && (b.right > document.documentElement.clientWidth + 1 || b.left < -1) && !el.closest(".visually-hidden, .card-editor__stage, .bg-grid__scroll, dialog") && getComputedStyle(el).position !== "fixed"; });
+      const wide = [...document.querySelectorAll("#main *")].filter((el) => { const b = el.getBoundingClientRect(); return b.width && (b.right > document.documentElement.clientWidth + 1 || b.left < -1) && !el.closest(".visually-hidden, .card-editor__stage, dialog") && getComputedStyle(el).position !== "fixed"; });
       return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, over: wide.slice(0, 4).map((el) => el.id || el.className || el.tagName) };
     });
     chk(r.sw <= r.cw && r.over.length === 0, `at 320 px nothing runs off the side (${path})`, JSON.stringify(r));
@@ -726,17 +733,22 @@ try {
   }
   /* A link, with every script late: what it leads to is drawn, clear of
      the header, and has focus. */
-  for (const [id, want, what] of [
+  for (const [id, want, what, prefs] of [
     ["pref-haptics", "pref-haptics", "a setting"],
     ["pref-mod-backward", "pref-mod-backward", "a modifier in a closed group, which opens"],
     ["pref-modLetter", "pref-mod-noLetter", "a modifier's choice while the modifier is off: the modifier"],
     ["modifiers-listen", "", "a group of modifiers, which opens"],
-    ["pref-backgroundDim", "pref-background-open", "a picture's dimming with no picture: the Picture row"],
+    ["pref-backgroundDim", "pref-background-open", "a picture's dimming with no picture: the Picture row", { background: "" }],
+    ["pref-backgroundDim", "pref-backgroundDim", "a picture's dimming with the day's picture: the row itself"],
     ["pref-paceCaretWpm", "pref-paceCaret", "the pace cursor's own speed while another pace is chosen: the pace cursor"],
   ]) {
     const ctx = await browser.newContext({ viewport: DESK, serviceWorkers: "block" });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(`P #${id}: ${String(e.message || e).slice(0, 160)}`));
+    if (prefs) {
+      await p.goto(B + "/privacy/");
+      await p.evaluate(async (x) => { const m = await import("/assets/js/profiles.js"); m.updateActive((prof) => { prof.preferences = { ...prof.preferences, ...x }; return prof; }); }, prefs);
+    }
     await p.route(/\/assets\/js\/.*\.js/, async (r) => { await new Promise((go) => setTimeout(go, 150)); await r.continue().catch(() => {}); });
     await p.goto(B + "/settings/#" + id, { waitUntil: "commit" });
     await p.waitForURL((u) => u.pathname !== "/settings/", { timeout: 15000 }).catch(() => {});

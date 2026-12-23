@@ -186,7 +186,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -216,7 +216,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -246,7 +246,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -832,7 +832,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -862,7 +862,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -892,7 +892,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -922,7 +922,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -1473,19 +1473,6 @@
 "full": "https://npgallery.nps.gov/GetAsset/149cee7d-36fa-4097-bcb1-06955065e9ef"
 },
 {
-"id": "forest-trail-2",
-"v": 1,
-"group": "forests",
-"title": "Forest Trail",
-"by": "National Park Service",
-"date": "October 23, 2012",
-"holder": "nps",
-"page": "https://www.nps.gov/media/photo/view.htm?id=E49D8F1C-A6E7-4F85-BB8E-9E58148BD341",
-"img": "https://www.nps.gov/npgallery/GetAsset/E49D8F1C-A6E7-4F85-BB8E-9E58148BD341/proxy/hires",
-"words": "New River Gorge National Park and Preserve",
-"full": "https://www.nps.gov/npgallery/GetAsset/E49D8F1C-A6E7-4F85-BB8E-9E58148BD341"
-},
-{
 "id": "dunes-and-mountains-at-sunrise",
 "v": 1,
 "group": "deserts",
@@ -1499,18 +1486,6 @@
 "full": "https://www.nps.gov/npgallery/GetAsset/206DD19E-155D-451F-674A-2A80893B198B"
 },
 {
-"id": "sheep-mountain-table",
-"v": 1,
-"group": "deserts",
-"title": "Sheep Mountain Table",
-"by": "National Park Service",
-"date": "",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/19b57bac-bb59-4963-a324-633295961ca9",
-"img": "https://npgallery.nps.gov/GetAsset/19b57bac-bb59-4963-a324-633295961ca9/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/19b57bac-bb59-4963-a324-633295961ca9"
-},
-{
 "id": "sunset-at-javelina-picnic-area",
 "v": 1,
 "group": "deserts",
@@ -1521,30 +1496,6 @@
 "page": "https://npgallery.nps.gov/AssetDetail/42fc2d40-2d3b-4080-9f14-522d57a74e53",
 "img": "https://npgallery.nps.gov/GetAsset/42fc2d40-2d3b-4080-9f14-522d57a74e53/proxy/hires",
 "full": "https://npgallery.nps.gov/GetAsset/42fc2d40-2d3b-4080-9f14-522d57a74e53"
-},
-{
-"id": "joshuatreessnow",
-"v": 1,
-"group": "deserts",
-"title": "Joshua trees in snow",
-"by": "National Park Service",
-"date": "",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/6d4eec27-ffc7-4499-a0c0-37fde58a90b4",
-"img": "https://npgallery.nps.gov/GetAsset/6d4eec27-ffc7-4499-a0c0-37fde58a90b4/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/6d4eec27-ffc7-4499-a0c0-37fde58a90b4"
-},
-{
-"id": "cliff-shelf-nature-trail",
-"v": 1,
-"group": "deserts",
-"title": "Cliff Shelf Nature Trail",
-"by": "National Park Service",
-"date": "",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/a74d10f4-448b-414b-81e7-c1600999bcae",
-"img": "https://npgallery.nps.gov/GetAsset/a74d10f4-448b-414b-81e7-c1600999bcae/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/a74d10f4-448b-414b-81e7-c1600999bcae"
 },
 {
 "id": "vast-undulating-waves-of-white",
@@ -1714,18 +1665,6 @@
 "img": "https://www.nps.gov/npgallery/GetAsset/439FAE71-2BC1-41F9-BD66-A0533C45CEF2/proxy/hires",
 "words": "Great Sand Dunes National Park and Preserve",
 "full": "https://www.nps.gov/npgallery/GetAsset/439FAE71-2BC1-41F9-BD66-A0533C45CEF2"
-},
-{
-"id": "sheep-mountain-table-2",
-"v": 1,
-"group": "deserts",
-"title": "Sheep Mountain Table",
-"by": "National Park Service",
-"date": "",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/e9b00e3a-ac3f-4ca7-90d9-af341fd6321b",
-"img": "https://npgallery.nps.gov/GetAsset/e9b00e3a-ac3f-4ca7-90d9-af341fd6321b/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/e9b00e3a-ac3f-4ca7-90d9-af341fd6321b"
 },
 {
 "id": "great-sand-dunes-2",
@@ -1909,7 +1848,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -1939,21 +1878,9 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
-},
-{
-"id": "fontana-lake",
-"v": 1,
-"group": "lakes",
-"title": "Fontana Lake",
-"by": "National Park Service",
-"date": "August 20, 2010",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/f83ebfbe-a650-442b-8924-ce3456b8e4a3",
-"img": "https://npgallery.nps.gov/GetAsset/f83ebfbe-a650-442b-8924-ce3456b8e4a3/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/f83ebfbe-a650-442b-8924-ce3456b8e4a3"
 },
 {
 "id": "maderno-lake-garda-italy",
@@ -1968,7 +1895,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -1998,7 +1925,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -2028,7 +1955,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -2058,7 +1985,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -2088,7 +2015,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -2118,7 +2045,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -2148,7 +2075,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -2178,7 +2105,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -2208,7 +2135,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -2238,7 +2165,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -2268,7 +2195,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -2298,7 +2225,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -2582,7 +2509,13 @@
 "date": "October 1, 2001",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/iss003e6130",
-"img": "https://images-assets.nasa.gov/image/iss003e6130/iss003e6130~orig.jpg"
+"img": "https://images-assets.nasa.gov/image/iss003e6130/iss003e6130~orig.jpg",
+"trim": [
+0,
+0,
+0.04,
+0
+]
 },
 {
 "id": "night-sky-over-eagle-lake-in-acadia-national",
@@ -2605,7 +2538,13 @@
 "date": "May 29, 2010",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/iss023e058455",
-"img": "https://images-assets.nasa.gov/image/iss023e058455/iss023e058455~orig.jpg"
+"img": "https://images-assets.nasa.gov/image/iss023e058455/iss023e058455~orig.jpg",
+"trim": [
+0,
+0,
+0.04,
+0
+]
 },
 {
 "id": "milky-way-above-chesler-park",
@@ -2718,17 +2657,6 @@
 "full": "https://www.nps.gov/npgallery/GetAsset/A2B4437B-E34C-4C8E-BADC-4451975BFD2B"
 },
 {
-"id": "nasa-iss066e146457",
-"v": 1,
-"group": "night",
-"title": "Southern lights, February 2022",
-"by": "NASA",
-"date": "February 18, 2022",
-"holder": "nasa",
-"page": "https://images.nasa.gov/details/iss066e146457",
-"img": "https://images-assets.nasa.gov/image/iss066e146457/iss066e146457~orig.jpg"
-},
-{
 "id": "milky-way-over-the-east-temple",
 "v": 1,
 "group": "night",
@@ -2750,7 +2678,13 @@
 "date": "March 21, 2008",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/s123e008018",
-"img": "https://images-assets.nasa.gov/image/s123e008018/s123e008018~orig.jpg"
+"img": "https://images-assets.nasa.gov/image/s123e008018/s123e008018~orig.jpg",
+"trim": [
+0.09,
+0,
+0.02,
+0
+]
 },
 {
 "id": "watchman-under-the-milky-way",
@@ -2891,7 +2825,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -3555,7 +3489,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -3671,7 +3605,7 @@
 "trim": [
 0.045,
 0.045,
-0.045,
+0.1,
 0.045
 ]
 },
@@ -3686,18 +3620,6 @@
 "page": "https://npgallery.nps.gov/AssetDetail/0891cd8f-453a-46ac-9831-33462ddec644",
 "img": "https://npgallery.nps.gov/GetAsset/0891cd8f-453a-46ac-9831-33462ddec644/proxy/hires",
 "full": "https://npgallery.nps.gov/GetAsset/0891cd8f-453a-46ac-9831-33462ddec644"
-},
-{
-"id": "in-the-sun",
-"v": 1,
-"group": "animals",
-"title": "Turtle in the sun",
-"by": "National Park Service",
-"date": "",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/0b88ae26-1215-4881-9e36-f883893e6b9a",
-"img": "https://npgallery.nps.gov/GetAsset/0b88ae26-1215-4881-9e36-f883893e6b9a/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/0b88ae26-1215-4881-9e36-f883893e6b9a"
 },
 {
 "id": "bison-in-lamar-valley",
@@ -3734,30 +3656,6 @@
 "page": "https://npgallery.nps.gov/AssetDetail/4f5e0d2d-8b0b-4580-a0bf-82a0fe3949fd",
 "img": "https://npgallery.nps.gov/GetAsset/4f5e0d2d-8b0b-4580-a0bf-82a0fe3949fd/proxy/hires",
 "full": "https://npgallery.nps.gov/GetAsset/4f5e0d2d-8b0b-4580-a0bf-82a0fe3949fd"
-},
-{
-"id": "variablecheckerspotbutterflyjotr",
-"v": 1,
-"group": "animals",
-"title": "Variable checkerspot butterfly",
-"by": "National Park Service",
-"date": "",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/5c449dcd-93ff-4085-bda8-7714844d3ed8",
-"img": "https://npgallery.nps.gov/GetAsset/5c449dcd-93ff-4085-bda8-7714844d3ed8/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/5c449dcd-93ff-4085-bda8-7714844d3ed8"
-},
-{
-"id": "whitetailedantelopesquirrel",
-"v": 1,
-"group": "animals",
-"title": "White-tailed antelope squirrel",
-"by": "National Park Service",
-"date": "",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/9661115f-d6fd-4afa-bb5a-0fe586e3551a",
-"img": "https://npgallery.nps.gov/GetAsset/9661115f-d6fd-4afa-bb5a-0fe586e3551a/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/9661115f-d6fd-4afa-bb5a-0fe586e3551a"
 },
 {
 "id": "bull-elk-walking-in-grasslands-with-dunes-in",
@@ -3806,18 +3704,6 @@
 "page": "https://npgallery.nps.gov/AssetDetail/cd970f44-eab0-4251-af1e-e3c1bcd0b8ff",
 "img": "https://npgallery.nps.gov/GetAsset/cd970f44-eab0-4251-af1e-e3c1bcd0b8ff/proxy/hires",
 "full": "https://npgallery.nps.gov/GetAsset/cd970f44-eab0-4251-af1e-e3c1bcd0b8ff"
-},
-{
-"id": "capatchbutterfly",
-"v": 1,
-"group": "animals",
-"title": "California patch butterfly",
-"by": "National Park Service",
-"date": "",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/ce2278c0-0612-4c46-93ca-3fbe23dc74c1",
-"img": "https://npgallery.nps.gov/GetAsset/ce2278c0-0612-4c46-93ca-3fbe23dc74c1/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/ce2278c0-0612-4c46-93ca-3fbe23dc74c1"
 },
 {
 "id": "bull-elk-with-antlers-along-with-cow-elk-in",
@@ -4114,18 +4000,6 @@
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/KSC-03pd2986",
 "img": "https://images-assets.nasa.gov/image/KSC-03pd2986/KSC-03pd2986~orig.jpg"
-},
-{
-"id": "coot",
-"v": 1,
-"group": "birds",
-"title": "Coot",
-"by": "National Park Service",
-"date": "December 2, 2016",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/7b57fdfd-624c-450f-9723-4a3f421a53f2",
-"img": "https://npgallery.nps.gov/GetAsset/7b57fdfd-624c-450f-9723-4a3f421a53f2/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/7b57fdfd-624c-450f-9723-4a3f421a53f2"
 },
 {
 "id": "nasa-ksc-04pd0897",
@@ -4546,30 +4420,6 @@
 "full": "https://www.nps.gov/npgallery/GetAsset/FD146114-1DD8-B71C-078E-D9952A6F8B4A"
 },
 {
-"id": "desert-holly",
-"v": 1,
-"group": "plants",
-"title": "Desert Holly",
-"by": "National Park Service",
-"date": "",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/55968337-8cff-4fdf-87ca-a263a41b143a",
-"img": "https://npgallery.nps.gov/GetAsset/55968337-8cff-4fdf-87ca-a263a41b143a/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/55968337-8cff-4fdf-87ca-a263a41b143a"
-},
-{
-"id": "chicoryflower",
-"v": 1,
-"group": "plants",
-"title": "Chicory flower",
-"by": "National Park Service",
-"date": "",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/2f7dce1a-428a-4c52-9ff4-77bff25c40b1",
-"img": "https://npgallery.nps.gov/GetAsset/2f7dce1a-428a-4c52-9ff4-77bff25c40b1/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/2f7dce1a-428a-4c52-9ff4-77bff25c40b1"
-},
-{
 "id": "ocean-of-pink",
 "v": 1,
 "group": "plants",
@@ -4642,42 +4492,6 @@
 "page": "https://npgallery.nps.gov/AssetDetail/ac6b4fe8-50bd-4200-8074-9a909bd7edf8",
 "img": "https://npgallery.nps.gov/GetAsset/ac6b4fe8-50bd-4200-8074-9a909bd7edf8/proxy/hires",
 "full": "https://npgallery.nps.gov/GetAsset/ac6b4fe8-50bd-4200-8074-9a909bd7edf8"
-},
-{
-"id": "lone-sunflower-plant-on-a-rippled-dune-under",
-"v": 1,
-"group": "plants",
-"title": "Sunflower under a dark sky",
-"by": "National Park Service",
-"date": "September 1, 2019",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/b8793404-701d-41e1-b274-d2b4e5933302",
-"img": "https://npgallery.nps.gov/GetAsset/b8793404-701d-41e1-b274-d2b4e5933302/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/b8793404-701d-41e1-b274-d2b4e5933302"
-},
-{
-"id": "flowering-wishbone-bush",
-"v": 1,
-"group": "plants",
-"title": "Flowering Wishbone Bush",
-"by": "National Park Service",
-"date": "March 13, 2021",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/eeb14497-a046-4893-85ec-03401818ec24",
-"img": "https://npgallery.nps.gov/GetAsset/eeb14497-a046-4893-85ec-03401818ec24/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/eeb14497-a046-4893-85ec-03401818ec24"
-},
-{
-"id": "san-diego-sunflowers-in-bloom",
-"v": 1,
-"group": "plants",
-"title": "San Diego Sunflowers in bloom",
-"by": "National Park Service",
-"date": "May 10, 2021",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/fa5b57d9-f1d6-4853-86e8-24f5a850c0fd",
-"img": "https://npgallery.nps.gov/GetAsset/fa5b57d9-f1d6-4853-86e8-24f5a850c0fd/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/fa5b57d9-f1d6-4853-86e8-24f5a850c0fd"
 },
 {
 "id": "prairie-coneflower",
@@ -4985,7 +4799,13 @@
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/iss005e11189",
 "img": "https://images-assets.nasa.gov/image/iss005e11189/iss005e11189~large.jpg",
-"full": "https://images-assets.nasa.gov/image/iss005e11189/iss005e11189~orig.jpg"
+"full": "https://images-assets.nasa.gov/image/iss005e11189/iss005e11189~orig.jpg",
+"trim": [
+0,
+0,
+0.04,
+0
+]
 },
 {
 "id": "cover-2",
@@ -5010,7 +4830,13 @@
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/iss017e020538",
 "img": "https://images-assets.nasa.gov/image/iss017e020538/iss017e020538~large.jpg",
-"full": "https://images-assets.nasa.gov/image/iss017e020538/iss017e020538~orig.jpg"
+"full": "https://images-assets.nasa.gov/image/iss017e020538/iss017e020538~orig.jpg",
+"trim": [
+0,
+0,
+0.04,
+0
+]
 },
 {
 "id": "nasa-iss018e014770",
@@ -5034,7 +4860,13 @@
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/iss027e034290",
 "img": "https://images-assets.nasa.gov/image/iss027e034290/iss027e034290~large.jpg",
-"full": "https://images-assets.nasa.gov/image/iss027e034290/iss027e034290~orig.jpg"
+"full": "https://images-assets.nasa.gov/image/iss027e034290/iss027e034290~orig.jpg",
+"trim": [
+0,
+0,
+0.04,
+0
+]
 },
 {
 "id": "nasa-iss031e030783",
@@ -5070,7 +4902,13 @@
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/iss020e047807",
 "img": "https://images-assets.nasa.gov/image/iss020e047807/iss020e047807~large.jpg",
-"full": "https://images-assets.nasa.gov/image/iss020e047807/iss020e047807~orig.jpg"
+"full": "https://images-assets.nasa.gov/image/iss020e047807/iss020e047807~orig.jpg",
+"trim": [
+0,
+0,
+0.04,
+0
+]
 },
 {
 "id": "nasa-iss022e052281",
@@ -5082,7 +4920,13 @@
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/iss022e052281",
 "img": "https://images-assets.nasa.gov/image/iss022e052281/iss022e052281~large.jpg",
-"full": "https://images-assets.nasa.gov/image/iss022e052281/iss022e052281~orig.jpg"
+"full": "https://images-assets.nasa.gov/image/iss022e052281/iss022e052281~orig.jpg",
+"trim": [
+0,
+0,
+0.04,
+0
+]
 },
 {
 "id": "nasa-iss023e057948",
@@ -5094,7 +4938,13 @@
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/iss023e057948",
 "img": "https://images-assets.nasa.gov/image/iss023e057948/iss023e057948~large.jpg",
-"full": "https://images-assets.nasa.gov/image/iss023e057948/iss023e057948~orig.jpg"
+"full": "https://images-assets.nasa.gov/image/iss023e057948/iss023e057948~orig.jpg",
+"trim": [
+0,
+0,
+0.04,
+0
+]
 },
 {
 "id": "nasa-iss046e030629",
@@ -5131,18 +4981,6 @@
 "page": "https://images.nasa.gov/details/s40-152-180",
 "img": "https://images-assets.nasa.gov/image/s40-152-180/s40-152-180~large.jpg",
 "full": "https://images-assets.nasa.gov/image/s40-152-180/s40-152-180~orig.jpg"
-},
-{
-"id": "nasa-iss028e014970",
-"v": 1,
-"group": "earth",
-"title": "The Nile Delta and the Sinai",
-"by": "NASA",
-"date": "July 8, 2011",
-"holder": "nasa",
-"page": "https://images.nasa.gov/details/iss028e014970",
-"img": "https://images-assets.nasa.gov/image/iss028e014970/iss028e014970~large.jpg",
-"full": "https://images-assets.nasa.gov/image/iss028e014970/iss028e014970~orig.jpg"
 },
 {
 "id": "nasa-iss031e123071",
@@ -5237,7 +5075,13 @@
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/iss007e10974",
 "img": "https://images-assets.nasa.gov/image/iss007e10974/iss007e10974~large.jpg",
-"full": "https://images-assets.nasa.gov/image/iss007e10974/iss007e10974~orig.jpg"
+"full": "https://images-assets.nasa.gov/image/iss007e10974/iss007e10974~orig.jpg",
+"trim": [
+0,
+0,
+0.04,
+0
+]
 },
 {
 "id": "nasa-iss031e116058",
@@ -5369,7 +5213,13 @@
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/iss002e9767",
 "img": "https://images-assets.nasa.gov/image/iss002e9767/iss002e9767~large.jpg",
-"full": "https://images-assets.nasa.gov/image/iss002e9767/iss002e9767~orig.jpg"
+"full": "https://images-assets.nasa.gov/image/iss002e9767/iss002e9767~orig.jpg",
+"trim": [
+0,
+0,
+0.04,
+0
+]
 },
 {
 "id": "nasa-iss028e020072",
@@ -5615,18 +5465,6 @@
 "full": "https://www.nps.gov/npgallery/GetAsset/5500A2CF-86ED-42E6-B7A8-472917E145B6"
 },
 {
-"id": "san-jose-reflection",
-"v": 1,
-"group": "places",
-"title": "San Jose Reflection",
-"by": "National Park Service",
-"date": "June 12, 2025",
-"holder": "nps",
-"page": "https://npgallery.nps.gov/AssetDetail/40ae753c-0336-4720-8ba7-8b7a996eacf7",
-"img": "https://npgallery.nps.gov/GetAsset/40ae753c-0336-4720-8ba7-8b7a996eacf7/proxy/hires",
-"full": "https://npgallery.nps.gov/GetAsset/40ae753c-0336-4720-8ba7-8b7a996eacf7"
-},
-{
 "id": "the-molokai-light",
 "v": 1,
 "group": "places",
@@ -5728,10 +5566,10 @@
 "page": "https://clevelandart.org/art/1948.128.1",
 "img": "https://openaccess-cdn.clevelandart.org/1948.128.1/1948.128.1_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -5745,10 +5583,10 @@
 "page": "https://clevelandart.org/art/1955.37.6",
 "img": "https://openaccess-cdn.clevelandart.org/1955.37.6/1955.37.6_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.06,
+0.07,
+0.08,
+0.06
 ]
 },
 {
@@ -5762,10 +5600,10 @@
 "page": "https://clevelandart.org/art/1955.37.9",
 "img": "https://openaccess-cdn.clevelandart.org/1955.37.9/1955.37.9_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.06,
+0.07,
+0.08,
+0.06
 ]
 },
 {
@@ -5779,10 +5617,10 @@
 "page": "https://clevelandart.org/art/1964.279.1",
 "img": "https://openaccess-cdn.clevelandart.org/1964.279.1/1964.279.1_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -5796,10 +5634,10 @@
 "page": "https://clevelandart.org/art/1968.193.1",
 "img": "https://openaccess-cdn.clevelandart.org/1968.193.1/1968.193.1_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -5813,10 +5651,10 @@
 "page": "https://clevelandart.org/art/1986.2.1",
 "img": "https://openaccess-cdn.clevelandart.org/1986.2.1/1986.2.1_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -5830,10 +5668,10 @@
 "page": "https://clevelandart.org/art/1986.2.2",
 "img": "https://openaccess-cdn.clevelandart.org/1986.2.2/1986.2.2_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -5847,10 +5685,10 @@
 "page": "https://clevelandart.org/art/1987.40.1",
 "img": "https://openaccess-cdn.clevelandart.org/1987.40.1/1987.40.1_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -5864,10 +5702,10 @@
 "page": "https://clevelandart.org/art/1987.9.1",
 "img": "https://openaccess-cdn.clevelandart.org/1987.9.1/1987.9.1_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -5881,10 +5719,10 @@
 "page": "https://clevelandart.org/art/1992.394.1",
 "img": "https://openaccess-cdn.clevelandart.org/1992.394.1/1992.394.1_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -5898,10 +5736,10 @@
 "page": "https://clevelandart.org/art/2000.4.1",
 "img": "https://openaccess-cdn.clevelandart.org/2000.4.1/2000.4.1_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -5915,10 +5753,10 @@
 "page": "https://clevelandart.org/art/2015.471",
 "img": "https://openaccess-cdn.clevelandart.org/2015.471/2015.471_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -5932,10 +5770,10 @@
 "page": "https://clevelandart.org/art/2015.481.1",
 "img": "https://openaccess-cdn.clevelandart.org/2015.481.1/2015.481.1_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -5949,10 +5787,10 @@
 "page": "https://clevelandart.org/art/2015.482.1",
 "img": "https://openaccess-cdn.clevelandart.org/2015.482.1/2015.482.1_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -5966,10 +5804,10 @@
 "page": "https://clevelandart.org/art/2015.483",
 "img": "https://openaccess-cdn.clevelandart.org/2015.483/2015.483_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -5983,27 +5821,10 @@
 "page": "https://clevelandart.org/art/2015.484.1",
 "img": "https://openaccess-cdn.clevelandart.org/2015.484.1/2015.484.1_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
-]
-},
-{
-"id": "tartars-hunting-in-a-mountain-landscape",
-"v": 1,
-"group": "asia",
-"title": "Tartars Hunting in a Mountain Landscape",
-"by": "Artist unknown",
-"date": "first half of 1600s",
-"holder": "cma",
-"page": "https://clevelandart.org/art/2015.504",
-"img": "https://openaccess-cdn.clevelandart.org/2015.504/2015.504_print.jpg",
-"trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -6017,10 +5838,10 @@
 "page": "https://clevelandart.org/art/2024.160",
 "img": "https://openaccess-cdn.clevelandart.org/2024.160/2024.160_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -6034,10 +5855,10 @@
 "page": "https://clevelandart.org/art/1964.279.2",
 "img": "https://openaccess-cdn.clevelandart.org/1964.279.2/1964.279.2_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -6051,10 +5872,10 @@
 "page": "https://clevelandart.org/art/1968.193.2",
 "img": "https://openaccess-cdn.clevelandart.org/1968.193.2/1968.193.2_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -6068,10 +5889,10 @@
 "page": "https://clevelandart.org/art/1987.9.2",
 "img": "https://openaccess-cdn.clevelandart.org/1987.9.2/1987.9.2_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -6085,10 +5906,10 @@
 "page": "https://clevelandart.org/art/2000.4.2",
 "img": "https://openaccess-cdn.clevelandart.org/2000.4.2/2000.4.2_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -6102,10 +5923,10 @@
 "page": "https://clevelandart.org/art/2015.481.2",
 "img": "https://openaccess-cdn.clevelandart.org/2015.481.2/2015.481.2_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -6119,10 +5940,10 @@
 "page": "https://clevelandart.org/art/2015.482.2",
 "img": "https://openaccess-cdn.clevelandart.org/2015.482.2/2015.482.2_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -6136,10 +5957,10 @@
 "page": "https://clevelandart.org/art/2015.484.2",
 "img": "https://openaccess-cdn.clevelandart.org/2015.484.2/2015.484.2_print.jpg",
 "trim": [
-0.02,
-0.02,
-0.02,
-0.02
+0.07,
+0.03,
+0.07,
+0.03
 ]
 },
 {
@@ -6155,7 +5976,7 @@
 "trim": [
 0.09,
 0.07,
-0.09,
+0.17,
 0.07
 ]
 },
@@ -6203,23 +6024,6 @@
 "holder": "loc",
 "page": "https://www.loc.gov/item/99463788/",
 "img": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd3:g3200:g3200:awh00011/full/2400,/0/default.jpg",
-"trim": [
-0.09,
-0.07,
-0.09,
-0.07
-]
-},
-{
-"id": "the-world",
-"v": 1,
-"group": "maps",
-"title": "The world",
-"by": "Mary Van Schaack",
-"date": "1833",
-"holder": "loc",
-"page": "https://www.loc.gov/item/99463787/",
-"img": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd3:g3200:g3200:ct007149/full/2400,/0/default.jpg",
 "trim": [
 0.09,
 0.07,
@@ -6427,7 +6231,7 @@
 "trim": [
 0.09,
 0.07,
-0.09,
+0.17,
 0.07
 ]
 },
@@ -6461,7 +6265,7 @@
 "trim": [
 0.09,
 0.07,
-0.09,
+0.17,
 0.07
 ]
 },
@@ -6512,7 +6316,7 @@
 "trim": [
 0.09,
 0.07,
-0.09,
+0.17,
 0.07
 ]
 },
@@ -6529,24 +6333,7 @@
 "trim": [
 0.09,
 0.07,
-0.09,
-0.07
-]
-},
-{
-"id": "the-world-on-mercator-s-projection-3",
-"v": 1,
-"group": "maps",
-"title": "The world on Mercator's projection,",
-"by": "Hugh Bridport",
-"date": "1818",
-"holder": "loc",
-"page": "https://www.loc.gov/item/78692119/",
-"img": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd3:g3200:g3200:ct007146/full/2400,/0/default.jpg",
-"trim": [
-0.09,
-0.07,
-0.09,
+0.17,
 0.07
 ]
 },

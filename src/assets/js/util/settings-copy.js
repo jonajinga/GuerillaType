@@ -901,7 +901,7 @@ const LOOK = {
         "pref-background": {
           label: "Picture behind the page",
           shortLabel: "Picture",
-          hint: "A painting, a print, a textile or a decorated paper from the public domain, behind every page: {pictures} to choose from. Then {space} pictures of space from NASA and the Webb and Hubble space telescopes, and after them the {covers} covers and pictures of the books, short stories and parables. No picture is downloaded until you pick one, and then only that one, from this site, unless you give the address of a picture on another site, below. Or Your picture, first in the grid: a picture of your own, below.",
+          hint: "A picture behind every page: {pictures} paintings, prints, photographs, and papers, sorted by kind, then {space} pictures of space from NASA and the Webb and Hubble space telescopes, and the {covers} covers and pictures of the books, short stories, and parables. Until you choose, a new one comes each day, on every page but those you type a test, a game, or a race on. Only the picture behind the page is downloaded, from this site, unless you give the address of a picture on another site. Or use a picture of your own.",
           guide: "look-settings",
           oldNames: [],
           choices: [
@@ -910,6 +910,12 @@ const LOOK = {
             { value: "url", label: "A picture from an address" },
           ],
           choicesFrom: "after these, src/_data/backgrounds.js and src/_data/spaceBackgrounds.js",
+        },
+        "pref-dailyPicture": {
+          label: "A new picture each day",
+          hint: "The picture behind the page changes each day, at the first page you open. It stands on every page but those you type a test, a game, or a race on, which stay plain until you choose a picture yourself. It is on until you choose a picture, None, or a random picture after each run. To have no picture, turn this off or press None. While it is on, the kind and the tone shown in the chooser are the ones it picks from. It never changes while a page is open.",
+          guide: "look-settings",
+          oldNames: [],
         },
         "pref-randomBackground": {
           label: "Random picture after each run",
@@ -971,6 +977,14 @@ const LOOK = {
           oldNames: [],
         },
       },
+    },
+    /* The switch at the head of the chooser of a picture. */
+    {
+      id: "background-daily",
+      title: null,
+      sub: null,
+      footnote: null,
+      controls: {},
     },
     {
       id: "background-address",

@@ -169,6 +169,9 @@ for (const g of src.groups) {
     part.forEach((p, i) => {
       const row = { id: p.id, v: p.v, g: g.id, t: p.title, by: p.by, d: p.date, h: p.holder, p: p.page, tone: measured[keyOf(p)].mean >= 0.5 ? "light" : "dark", s: [at, i] };
       if (p.words) row.w = p.words;
+      /* Nearly black: a person may choose it, but it is no picture of the
+         day, since the dimmed page would only turn gray. */
+      if (measured[keyOf(p)].mean < 0.2) row.q = 1;
       rows.push(row);
     });
   }

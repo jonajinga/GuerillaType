@@ -2,7 +2,8 @@
 
    The books' outlines and parts (/data/books/), the 1911 encyclopedia
    (/data/eb1911/), the dictionary (/data/dictionary/) and the covers
-   (/assets/img/covers/) come from one base: this site in a local build
+   (/assets/img/covers/) come from one base, as does the picture library
+   (/assets/img/pictures/, which only the data host has): this site in a local build
    and in the gates, the data host in production. The page names it in
    <meta name="gt-data" content="<origin>" data-v="<version>">
    (layouts/base.njk, from src/_data/site.js); a worker, which has no
@@ -12,7 +13,7 @@
    scripts of the practice page and the book reader write the same
    address by hand (partials/practice/early-data.njk, typing-shell.njk,
    book-reader.njk), so a file fetched early is the one asked for later. */
-const MOVED = /^\/(?:data\/(?:books|eb1911|dictionary)|assets\/img\/covers)\//;
+const MOVED = /^\/(?:data\/(?:books|eb1911|dictionary)|assets\/img\/(?:covers|pictures))\//;
 const ORIGIN = /^(?:https:\/\/[a-z0-9.-]+(?::\d+)?|http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?)$/i;
 let origin = "", v = "";
 
