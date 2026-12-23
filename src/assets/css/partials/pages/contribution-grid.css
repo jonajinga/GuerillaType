@@ -8,7 +8,7 @@
 .contrib__cell[data-level="4"]{fill:var(--accent)}
 .contrib__legend{display:flex;justify-content:flex-end;gap:.4rem;align-items:center;font-size:var(--fs-200);color:var(--fg-2);margin-top:var(--space-2)}
 .contrib__legend-cell{width:11px;height:11px}
-.contrib__cell[role="button"]{cursor:pointer;transition:stroke var(--t-fast), filter var(--t-fast)}
+.contrib__cell[role="button"]{cursor:pointer;transition:stroke var(--t-fast) var(--ease), filter var(--t-fast) var(--ease)}
 .contrib__cell[role="button"]:hover, .contrib__cell[role="button"]:focus-visible{stroke:var(--ring,var(--fg-0));stroke-width:1.5}
 .contrib__cell--lg{stroke-width:1.5}
 /* The d3 calendar's squares (viz-contribution-d3.js). One of them holds

@@ -46,6 +46,13 @@ export const motionAllowed = () => {
 
 export const reducedMotion = () => !motionAllowed();
 
+/* A token of the set (partials/tokens.css) for a motion a script starts:
+   element.animate() takes no var(). The value is the one this browser
+   can read, since the stylesheet asks before it uses linear(). */
+export const motionToken = (name, fallback = "ease") => {
+  try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback; } catch { return fallback; }
+};
+
 /* cb(allowed) runs whenever either source changes. Returns the way to stop. */
 export const onMotionChange = (cb) => {
   if (!ready) start();

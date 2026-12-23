@@ -268,6 +268,46 @@ export function pastRaceLine(d) {
   return `${first} ${second}`;
 }
 
+/* A result between two as a score (the owner, December 22, 2026;
+   plans/small-details.md, number 5): what it was, two names over two
+   figures, and the one ahead ticked. Null for a notice that is not a
+   result, or whose two speeds did not both come: its sentence stands.
+   { what, unit, note, sides: [{ name, value, won }, ...] }, yours first. */
+export function scoreOf(n) {
+  const d = (n && n.data) || {}, them = sender(n) || "Someone";
+  const two = (a, b, what, name, outcome, note = "") => {
+    if (!(Number(a) > 0) || !(Number(b) > 0)) return null;
+    const unit = speedUnit(), tie = outcome ? outcome === "tie" : Math.abs(a - b) < 0.005, mine = outcome ? outcome === "mine" : a > b;
+    const value = (w) => speed(w).replace(/\s+\S+$/, "");
+    return { what, unit, note, sides: [{ name: "You", value: value(a), won: !tie && mine }, { name, value: value(b), won: !tie && !mine }] };
+  };
+  if (n.kind === "race") return two(d.theirs, d.wpm, "raced your run", them);
+  if (n.kind === "open_duel_taken") return two(d.theirs, d.wpm, "", typeof d.handle === "string" && TAKER.test(d.handle) ? d.handle : "Someone");
+  if (n.kind === "duel_result" && !(d.handicap && d.handicap.mine)) {
+    return two(d.mine && d.mine.wpm, d.theirs && d.theirs.wpm, d.series ? `Round ${Number(d.series.round) || 1}` : "Duel", them, d.outcome, d.series ? seriesLine(d.series, sender(n) || "your friend") : "");
+  }
+  return null;
+}
+/* The score drawn, for the eye alone: the notice's sentence stays in the
+   row for a screen reader. */
+function drawScore(head, s) {
+  const subject = head.querySelector(".inbox__subject");
+  subject.classList.add("visually-hidden");
+  const el = (cls, text = "") => { const x = document.createElement("span"); x.className = cls; x.textContent = text; return x; };
+  const box = el("inbox__score");
+  box.setAttribute("aria-hidden", "true");
+  for (const p of s.sides) {
+    const side = el("inbox__side"), v = el("inbox__fig", p.value);
+    if (p.won) { side.dataset.won = ""; v.insertAdjacentHTML("beforeend", icon("check")); }
+    side.append(el("inbox__who", p.name), v);
+    box.append(side);
+  }
+  box.append(el("inbox__unit", s.unit));
+  if (s.note) box.append(el("inbox__note", s.note));
+  if (s.what) { const w = el("inbox__what", ` ${s.what}`); w.setAttribute("aria-hidden", "true"); head.querySelector(".inbox__from").append(w); }
+  subject.after(box);
+}
+
 export function noticeText(n, titles, names) {
   const who = sender(n) || "Someone";
   const from = sender(n);
@@ -527,6 +567,8 @@ export function mountInbox() {
        no patch. */
     const above = head.querySelector(":scope > .inbox__from");
     const written = above && who ? insigniaInLine(above, n.from, n.fromRankNo) || insigniaInLine(head.querySelector(".inbox__line"), n.from, n.fromRankNo) : insigniaInLine(head.querySelector(".inbox__line"), n.from, n.fromRankNo);
+    const score = scoreOf(n);
+    if (score) drawScore(head, score);
     const what = document.createElement("span");
     what.className = "glist__label";
     if (subText) {
@@ -872,29 +914,36 @@ export function mountInbox() {
     what.className = "glist__label";
     /* No second line with the day: the head's time already gives it
        (release 568). */
+    /* The week as a ledger: a name at the left, its figure at the right
+       (the owner, December 22, 2026). */
     const box = document.createElement("div");
-    box.className = "inbox__report";
-    const para = (text) => { const p = document.createElement("p"); p.textContent = text; box.append(p); return p; };
-    para(r.lead);
-    for (const t of r.body) para(t);
-    if (r.key) {
-      const p = para("One key to work on: ");
-      const k = document.createElement("kbd");
-      k.textContent = r.key.k;
-      p.append(k, `, typed right ${r.key.acc}% of the time.`);
+    box.className = "inbox__report glist";
+    const dl = document.createElement("ul");
+    dl.className = "glist__rows";
+    const span = (cls, text) => { const x = document.createElement("span"); x.className = cls; x.textContent = text; return x; };
+    const add = (label, sub, value, href = "") => {
+      const item = document.createElement("li"), line = document.createElement(href ? "a" : "div");
+      line.className = "glist__row";
+      if (href) line.href = href;
+      const l = span("glist__label", label);
+      if (sub) l.append(span("glist__sub", sub));
+      line.append(l);
+      if (value) line.append(value);
+      if (href) { const c = span("glist__chevron", ""); c.setAttribute("aria-hidden", "true"); c.innerHTML = icon("chevron-right"); line.append(c); }
+      item.append(line);
+      dl.append(item);
+    };
+    for (const x of r.rows) {
+      const v = span("glist__value", x.value);
+      if (x.id === "key" && r.key) { const k = document.createElement("kbd"); k.textContent = r.key.k; v.prepend(k, " "); }
+      add(x.label, x.sub, v);
     }
-    if (r.missions) para(r.missions);
-    /* The Coach's result for the week: its words, linked to the Coach. */
-    if (r.coach) {
-      const p = para(COACH_LABEL);
-      const a = document.createElement("a");
-      a.href = r.coach.href;
-      a.textContent = r.coach.text;
-      p.append(a, ".");
-    }
-    para(r.close);
+    /* The Coach's result for the week, linked to the Coach. */
+    if (r.coach) add(COACH_LABEL, r.coach.text, null, r.coach.href);
+    box.append(dl);
     const body = mailRow(li, head, [what], false);
-    body.append(action("Open", "open", { href: "/you/missions/", aria: "Open Missions" }));
+    body.append(box);
+    body.append(action(r.close, "open", { href: "/you/missions/" }));
     body.append(action("Delete", "delete", {
       iconName: "trash-2",
       aria: "Delete this notice",
@@ -906,9 +955,6 @@ export function mountInbox() {
         if (!list.children.length) empty();
       },
     }));
-    /* The briefing under its title and actions, the body's full width,
-       so a phone reads it as a page and not as a narrow column. */
-    body.append(box);
     return li;
   }
 

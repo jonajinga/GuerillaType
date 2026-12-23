@@ -1,7 +1,6 @@
 import { motionAllowed, onMotionChange } from "../util/motion.js";
 import { fitCursor } from "./cursor-fit.js";
-/* How long the cursor glides from letter to letter, by Cursor glide speed. */
-const GLIDE_MS = { fast: 80, medium: 120, slow: 180 };
+import { GLIDE_MS, glideFrames } from "./caret-glide.js";
 import { dirOfText, wordDir } from "./text-direction.js";
 import { WordEffects, wordEffectOf, wordEffectOnOf } from "./word-effects.js";
 
@@ -106,6 +105,8 @@ function holder() {
   h.appendChild(document.createTextNode(""));
   return h;
 }
+/* The letters that join a lam before them into one shape. */
+const ALEF = /^[\u0622\u0623\u0625\u0627\u0671]$/;
 
 export class Renderer {
   constructor(container, caretStyle = "line", options = {}) {
@@ -263,6 +264,8 @@ export class Renderer {
     this._pos = null;
     this._posCount = 0;   // chars measured so far
     this._known = 0;      // chars that have been measured at all, though they may have moved
+    this._soon = null;    // a placing of the cursor that waits for the frame (_placeSoon)
+    this._placing = false;
     this._lineY = NaN;    // the top of the cursor's line, at its last move
     this._sound = -1;     // where the good positions ended before a key moved some (_unsound)
     this._touched = -1;   // the last letter whose shape changed since the last measuring
@@ -394,7 +397,7 @@ export class Renderer {
     t.className = this.caret.className.replace(/\s*tt-caret--wrong/, "") + " tt-caret--trail";
     t.style.left = left;
     t.style.top = top;
-    if (typeof t.animate === "function") t.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration: 320, easing: "ease-out" });
+    if (typeof t.animate === "function") t.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration: 350, easing: "ease-out" });
   }
   _reducedMotionNow() {
     return reducedNow();
@@ -963,6 +966,7 @@ export class Renderer {
     if (bi < blocks.length) this._lazy = { target, blocks, next: bi, isBlocks, lead, timer: 0 };
     if (this._lazy) this._lazySchedule();
 
+    this._placeNever();
     this.cursor = 0;
     this._curWord = null;
     this._curChar = null;
@@ -1252,8 +1256,20 @@ export class Renderer {
     this._unsound(w, i);
   }
 
+  /* Lam and the alef after it are one shape in Arabic letters. Marked
+     wrong, either is drawn apart from the other, and cleared they join
+     again: the word grows or shrinks by a letter though no letter in it
+     changed. Asked before the mark is written; `wrong` is the mark to be. */
+  _markJoined(i, wrong) {
+    const c = this.chars[i];
+    if (c.el.classList.contains("tt-char--incorrect") === wrong) return;
+    const at = (k) => (this.chars[k] || {}).ch;
+    if ((c.ch === "ل" && ALEF.test(at(i + 1) || "")) || (ALEF.test(c.ch) && at(i - 1) === "ل")) this._glyphChanged(i);
+  }
+
   setCorrect(i) {
     const c = this.chars[i]; if (!c) return;
+    this._markJoined(i, false);
     c.el.classList.remove("tt-char--incorrect", "tt-char--extra");
     c.el.classList.add("tt-char--correct");
     // Restore the original target char in case it was swapped to the
@@ -1266,6 +1282,7 @@ export class Renderer {
   setIncorrect(i, typedCh) {
     if (this.blind) { this.setCorrect(i); return; }
     const c = this.chars[i]; if (!c) return;
+    this._markJoined(i, true);
     c.el.classList.remove("tt-char--correct", "tt-char--extra");
     c.el.classList.add("tt-char--incorrect");
     if (c.isSpace) {
@@ -1294,6 +1311,7 @@ export class Renderer {
      from typed and untyped text, in its own letters. */
   setSkipped(i) {
     const c = this.chars[i]; if (!c) return;
+    this._markJoined(i, false);
     c.el.classList.remove("tt-char--correct", "tt-char--incorrect", "tt-char--extra");
     c.el.classList.add("tt-char--skipped");
     if (!c.isSpace && c.el.textContent !== c.ch) {
@@ -1303,6 +1321,7 @@ export class Renderer {
   }
   setUntyped(i) {
     const c = this.chars[i]; if (!c) return;
+    this._markJoined(i, false);
     c.el.classList.remove("tt-char--correct", "tt-char--incorrect", "tt-char--extra", "tt-char--skipped");
     if (!c.isSpace && c.el.textContent !== c.ch) {
       c.el.textContent = c.ch;
@@ -1351,6 +1370,7 @@ export class Renderer {
      (plans/motion-2.md, M2): the slide flew back across the whole line,
      over words already typed. */
   moveCaretTo(i) {
+    if (this._placeSoon(i)) return;
     const c = this.caret;
     const from = this.cursor, y = this._lineY;
     const x0 = c ? parseFloat(c.style.left) : NaN, y0 = c ? parseFloat(c.style.top) : NaN;
@@ -1362,6 +1382,37 @@ export class Renderer {
     const pushed = from === i && Math.abs(this._lineY - y) > (this._pos[at + 3] || 0) / 2;
     this._glide(x0, y0, pushed || this._lineChanged(from, i));
     return out;
+  }
+
+  /* An extra letter, or one taken back, moved the word the cursor is in.
+     Reading where to makes the browser lay the page out inside the key, and
+     finish there whatever the key drew elsewhere, such as the keyboard's
+     lights. So the cursor is placed before the frame is drawn, when that
+     work is due in any case: in the key's own frame, once for all its keys.
+     True when the placing waits. */
+  _placeSoon(i) {
+    const s = this._soon;
+    const need = Math.min(i, this.chars.length - 1) >= this._posCount;
+    if (this._moved && need && !this._dirty && !this._quietMove && !this._placing && typeof requestAnimationFrame === "function") {
+      if (!s) {
+        const from = this.cursor;
+        this._soon = { from, raf: requestAnimationFrame(() => this._placeNow()) };
+      }
+      this.cursor = i;
+      return true;
+    }
+    if (s) { cancelAnimationFrame(s.raf); this._soon = null; this.cursor = s.from; }
+    return false;
+  }
+  _placeNow() {
+    if (!this._soon) return;
+    const i = this.cursor;
+    this._placing = true;
+    try { this.moveCaretTo(i); } finally { this._placing = false; }
+  }
+  _placeNever() {
+    if (this._soon) cancelAnimationFrame(this._soon.raf);
+    this._soon = null;
   }
 
   /* Whether two places are on different lines, from the position cache: a
@@ -1396,15 +1447,7 @@ export class Renderer {
     }
     dx += x0 - x1; dy += y0 - y1;
     if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(vx) + Math.abs(vy) < 0.01) { if (g) { g.a.cancel(); this._glideNow = null; } return; }
-    /* A critically damped slide that settles within the glide's time. */
-    const w = 6 / ms, N = 10, frames = [];
-    const at = (d, v, s) => (d + (v + w * d) * s) * Math.exp(-w * s);
-    const ex = at(dx, vx, ms), ey = at(dy, vy, ms);
-    for (let n = 0; n <= N; n++) {
-      const s = ms * n / N, f = n / N;
-      const px = at(dx, vx, s) - ex * f, py = at(dy, vy, s) - ey * f;
-      frames.push({ transform: `translate(${px.toFixed(2)}px,${py.toFixed(2)}px)` });
-    }
+    const { frames, w } = glideFrames(dx, dy, vx, vy, ms);
     /* One animation for the cursor, its keyframes and time set afresh on
        each move: no new object for every key (check-typing-perf). */
     let a = this._glideAnim;
@@ -1980,6 +2023,7 @@ export class Renderer {
   destroy() {
     this._lazyStop();
     this.resetFollow();
+    this._placeNever();
     clearTimeout(this._movedTimer);
     if (this._restTimer) { clearTimeout(this._restTimer); this._restTimer = 0; }
     if (this.fx) { this.fx.destroy(); this.fx = null; }

@@ -496,6 +496,40 @@ for (const width of [1440, 390]) {
   await ctx.close();
 }
 
+/* Lam and the alef after it are one shape. Marked wrong, they are drawn
+   apart, and the word grows by a letter: every letter's remembered place is
+   compared with the true one after each key, in each of the four forms, with
+   the lam wrong, the alef wrong, and each taken back. */
+for (const width of [390, 1440]) {
+  const { ctx, p } = await open(width);
+  await p.goto(B + "/practice/?mode=words&words=25&lang=ar-1k", { waitUntil: "domcontentloaded" });
+  await p.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 25000 }).catch(() => {});
+  await p.evaluate(() => document.fonts.ready.then(() => true)).catch(() => {});
+  await p.waitForTimeout(500);
+  const r = await p.evaluate(() => {
+    const e = window.__tt, R = e.renderer, out = { off: 0, joined: 0, keys: 0, at: "" };
+    const look = (what) => {
+      out.keys++;
+      const ir = R.inner.getBoundingClientRect();
+      for (let k = 0; k < R._posCount; k++) {
+        const c = R.chars[k].el.getBoundingClientRect(), d = Math.max(Math.abs(c.left - ir.left - R._pos[k * 4]), Math.abs(c.width - R._pos[k * 4 + 2]));
+        if (d > 0.5 && d > out.off) { out.off = d; out.at = `${what}, letter ${k}`; }
+      }
+    };
+    const text = "بيت سلام بيت إلا بيت لأن بيت الآن بيت سلام";
+    e.start(text); R.moveCaretTo(0);
+    for (const c of R.chars) if (!c.isSpace && c.el.getBoundingClientRect().width === 0) out.joined++;
+    for (let i = 0; i < text.length - 1; i++) {
+      const pair = (text[i] === "ل" && /[اأإآ]/.test(text[i + 1])) || (/[اأإآ]/.test(text[i]) && text[i - 1] === "ل");
+      if (pair) { e.onChar("q"); look(`${text[i]} wrong`); e.onBackspace(); look(`${text[i]} taken back`); if (i % 2) { e.onChar("q"); look(`${text[i]} wrong again`); continue; } }
+      e.onChar(text[i]); look(`${text[i]} right`);
+    }
+    return out;
+  }).catch((err) => ({ err: String(err).slice(0, 160) }));
+  chk(r.off === 0 && r.keys > 40, `G. ${width}px a wrong key on lam and alef, one shape between them, leaves every letter where the page remembers it (${r.joined} joined)`, JSON.stringify(r));
+  await ctx.close();
+}
+
 /* The site's own words are not turned around. */
 {
   const { ctx, p } = await open(1440);

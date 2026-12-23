@@ -21,7 +21,7 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 .lc-bar .lib-search input,.lc-bar__row > .btn{height:2.875rem;min-height:2.875rem}
 .lc-bar .lib-tools__row > .lc-bar__open{display:inline-flex;flex:none;gap:.4rem;width:auto;padding:0 .85rem}
 .lc-bar .lib-tools__row > .lc-bar__open > span{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:nowrap}
-.lc-bar__open .icon,.lc-bar__random .icon{width:18px;height:18px}
+.lc-bar__open .icon,.lc-bar__random .icon{width:1.25rem;height:1.25rem}
 /* On the narrowest phones Filters is its icon (its word stays for a
    screen reader), and the search box trims its padding (quotes.css), so the
    hint is not cut. */
@@ -69,7 +69,7 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 .lc-sheet__foot .btn{justify-content:center;min-height:50px;border:0;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
 .lc-sheet__foot .btn:not(.btn--primary){background:var(--bg-1);color:var(--fg-0)}
 @media (min-width:640px){
-  .lc-sheet{inset:0;width:min(30rem, calc(100% - 2 * var(--space-4)));max-height:88vh;margin:auto;border-radius:calc(var(--radius) * 2)}
+  .lc-sheet{--from:translateY(var(--move-far));--from-o:0;--from-ease:var(--ease-spring);inset:0;width:min(30rem, calc(100% - 2 * var(--space-4)));max-height:88vh;margin:auto;border-radius:calc(var(--radius) * 2)}
   .lc-sheet .sheet__grip{display:none}
 }
 
@@ -81,6 +81,8 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 /* How many, quietly, and a way to clear while a search or a filter is
    on. */
 .lc-summary{margin-bottom:var(--space-1)}
+/* A way on from a list, at the end of the count's line. */
+.lc-summary__btn{margin-left:auto}
 /* The list keeps at least a screen's height, so what follows it (a
    way to suggest a piece, the footer) starts below the fold whatever a
    filter leaves, and never moves into view as a page opens. */
@@ -124,7 +126,7 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 .lc-fold .lc-group__title{margin:0;font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.3;overflow-wrap:anywhere}
 .lc-fold__count{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
 .lc-fold__chev{flex:none;display:inline-flex;color:var(--fg-1);transition:transform var(--t-fast) var(--ease)}
-.lc-fold__chev .icon{width:20px;height:20px}
+.lc-fold__chev .icon{width:1.25rem;height:1.25rem}
 .lc-fold[open] > .lc-fold__sum .lc-fold__chev{transform:rotate(180deg)}
 .lc-fold > .lc-list{margin-bottom:var(--space-4)}
 @media (prefers-reduced-motion:reduce){.lc-fold__chev{transition:none}}
@@ -186,7 +188,7 @@ span.lib-item__title:hover{text-decoration:none}
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1);font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 .lc-done{display:inline-flex;align-items:center;gap:.3rem}
-.lc-done .icon{width:16px;height:16px;color:var(--good)}
+.lc-done .icon{width:1rem;height:1rem;color:var(--good)}
 .lc-tried{color:var(--fg-2);font-weight:var(--fw-regular)}
 .lc-review{color:var(--fg-0);font-weight:var(--fw-semibold)}
 

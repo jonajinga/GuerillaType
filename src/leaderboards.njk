@@ -81,10 +81,14 @@ pageSlug: leaderboards
         <h2 class="lb-stand__title" id="lb-stand-title">Your place</h2>
         <p class="lb-stand__place" id="lb-stand-place"></p>
         <p class="lb-stand__gap" id="lb-stand-gap"></p>
+        {#- The gaps in that sentence, and the time left, as figures for the
+            eye; the sentence and the reset stay for a screen reader
+            (plans/small-details.md, number 7). -#}
+        <dl class="lb-stand__figs" id="lb-stand-figs" aria-hidden="true" hidden></dl>
       </div>
       <div class="lb-stand__act">
         <a class="btn lb-stand__go" id="lb-stand-go" href="/ranked/" aria-describedby="lb-stand-note">Get ranked</a>
-        <p class="lb-stand__note" id="lb-stand-note">Starts this board's ranked run</p>
+        <p class="visually-hidden" id="lb-stand-note">Starts this board's ranked run</p>
       </div>
     </div>
     <div class="lb-stand__side">

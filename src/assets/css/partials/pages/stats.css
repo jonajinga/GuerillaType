@@ -94,7 +94,7 @@
   padding:.3rem .7rem;border:1px solid var(--rule);
   border-radius:var(--radius);background:transparent;
   color:var(--fg-1);cursor:pointer;
-  transition:color var(--t-fast), background var(--t-fast), border-color var(--t-fast);
+  transition:color var(--t-fast) var(--ease), background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 .missed-d3__sort:hover, .chart-table__sort:hover{
   color:var(--fg-0);background:var(--bg-2);border-color:var(--fg-3);
@@ -189,7 +189,6 @@ td .session-row__link{justify-content:flex-end}
 }
 .chart-table__bar-fill{
   display:block;height:100%;
-  transition:width var(--t-enter) var(--ease);
 }
 .chart-table__bar-val{
   font-size:var(--fs-100);color:var(--fg-2);min-width:3em;text-align:right;
@@ -311,7 +310,7 @@ td .session-row__link{justify-content:flex-end}
 .history__table th[aria-sort="descending"] .history__sort::after{content:" \25BC";font-size:.7em}
 .history__table tbody td{white-space:nowrap;font-variant-numeric:tabular-nums}
 .history__wpm{color:var(--accent);font-weight:600}
-.history__cs{font-family:var(--font-mono);color:var(--fg-2)}
+.history__cs{font-variant-numeric:tabular-nums;color:var(--fg-2)}
 .history__pb{display:inline-block;font-family:var(--font-sans);font-size:var(--fs-100);padding:.1em .45em;border:1px solid var(--good, var(--accent));color:var(--good, var(--accent));text-transform:none;letter-spacing:normal}
 .history__table tr[data-pb] td:first-child{box-shadow:inset 3px 0 0 var(--good, var(--accent))}
 .history__pager{display:flex;align-items:center;gap:1rem;justify-content:center;margin-top:var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
@@ -327,8 +326,6 @@ td .session-row__link{justify-content:flex-end}
 /* This month, progress over time and the timeline of records
    (stats/now-view.js; release 20). */
 #now-tiles{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))}
-.stats-now__words{max-width:none;margin:0 0 var(--space-4);color:var(--fg-0);font-size:var(--fs-400);line-height:1.6}
-.stats-now__words p{margin:0 0 .4rem;max-width:none}
 .stats-table{width:100%;border-collapse:collapse;margin-top:var(--space-2);font-variant-numeric:tabular-nums}
 .stats-table th,.stats-table td{padding:.35rem .5rem;border-bottom:1px solid var(--rule);text-align:right}
 .stats-table th:first-child,.stats-table td:first-child{text-align:left}

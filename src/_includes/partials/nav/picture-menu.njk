@@ -16,7 +16,7 @@
     signed in) with the count of notices waiting there
     (social/notice-dot.js; release 227) and Dispatches beside it; then
     the groups Progress, People and Gear, read from You's data
-    (src/_data/navigation.js, `panel` and `at`), each row a Lucide icon
+    (src/_data/navigation.js, `panel` and `at`), each row an icon
     and a name; and, for someone signed in, Account. The card's picture
     opens Everything in You, You's page, which keeps every link.
     Where the phone's bar is not shown (a phone held sideways), the
@@ -101,7 +101,7 @@
   <nav class="pm-sections" aria-label="Sections">
     <ul class="pm-rows">
       {%- for s in navigation.barSections %}
-      <li><a class="pm-row" href="{{ s.page.href }}" data-menu-section="{{ s.id }}"{% if here == s.id %} aria-current="{% if page.url == s.page.href %}page{% else %}true{% endif %}"{% endif %}>{% inlineSvg s.icon %}<span class="pm-row__label">{{ s.label }}</span></a></li>
+      <li><a class="pm-row" href="{{ s.page.href }}" data-menu-section="{{ s.id }}"{% if here == s.id %} aria-current="{% if page.url == s.page.href %}page{% else %}true{% endif %}"{% endif %}>{% menuIcon s.icon, "both" %}<span class="pm-row__label">{{ s.label }}</span></a></li>
       {%- endfor %}
     </ul>
   </nav>
@@ -112,7 +112,7 @@
       out, as You's page leaves it out ([data-signed-in-only]). -#}
   <ul class="pm-post pm-rows">
     {%- for i in pm.news %}
-    <li{% if i.signedIn %} data-signed-in-only{% endif %}><a class="pm-row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{% inlineSvg i.icon %}<span class="pm-row__label">{{ i.label }}</span>{% if i.note == "inbox" %}<span class="pm-row__value" data-notice-count hidden></span>{% endif %}</a></li>
+    <li{% if i.signedIn %} data-signed-in-only{% endif %}><a class="pm-row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{% menuIcon i.icon, page.url == i.href %}<span class="pm-row__label">{{ i.label }}</span>{% if i.note == "inbox" %}<span class="pm-row__value" data-notice-count hidden></span>{% endif %}</a></li>
     {%- endfor %}
   </ul>
 
@@ -122,7 +122,7 @@
       <h2 class="pm-group__title" id="pm-group-{{ g.id }}">{{ g.label }}</h2>
       <ul class="pm-rows">
         {%- for i in g.items %}
-        <li{% if i.signedIn %} data-signed-in-only{% endif %}><a class="pm-row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{% inlineSvg i.icon %}<span class="pm-row__label">{{ i.label }}</span></a></li>
+        <li{% if i.signedIn %} data-signed-in-only{% endif %}><a class="pm-row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{% menuIcon i.icon, page.url == i.href %}<span class="pm-row__label">{{ i.label }}</span></a></li>
         {%- endfor %}
       </ul>
     </section>
@@ -136,12 +136,12 @@
     {%- if pm.account %}
     {#- Account, for someone signed in (release 367): where a person signs
         out, three presses away until then. -#}
-    <li data-signed-in-only><a class="pm-row" href="{{ pm.account.href }}"{% if page.url == pm.account.href %} aria-current="page"{% endif %}>{% inlineSvg pm.account.icon %}<span class="pm-row__label">{{ pm.account.label }}</span></a></li>
+    <li data-signed-in-only><a class="pm-row" href="{{ pm.account.href }}"{% if page.url == pm.account.href %} aria-current="page"{% endif %}>{% menuIcon pm.account.icon, page.url == pm.account.href %}<span class="pm-row__label">{{ pm.account.label }}</span></a></li>
     {%- endif %}
     {#- Support, once giving is switched on (src/_data/support.js): the
         heart is always beside its word. Nothing is written while off. -#}
     {%- for i in navigation.footer %}{% if i.pictureMenu %}
-    <li><a class="pm-row" href="{{ i.href }}" data-gift-link="menu"{% if page.url == i.href %} aria-current="page"{% endif %}>{% inlineSvg i.icon %}<span class="pm-row__label">{{ i.label }}</span></a></li>
+    <li><a class="pm-row" href="{{ i.href }}" data-gift-link="menu"{% if page.url == i.href %} aria-current="page"{% endif %}>{% menuIcon i.icon, page.url == i.href %}<span class="pm-row__label">{{ i.label }}</span></a></li>
     {%- endif %}{% endfor %}
     {#- Shown only while the browser offers to install the site (pwa.js). -#}
     <li><button type="button" class="pm-row" data-install-app hidden>{% inlineSvg "download" %}<span class="pm-row__label">Install the app</span></button></li>

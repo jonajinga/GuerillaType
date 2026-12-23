@@ -107,7 +107,7 @@ function baseProps(el) {
     theme: "guerilla",
     trigger: "mouseenter focus",
     delay: [80, 60],
-    duration: [120, 80],
+    duration: [150, 130],   // --t-fast, --t-exit
     maxWidth: 280,
     offset: [0, 8],
     interactive: false,
@@ -253,6 +253,10 @@ function closeTouchTip() {
   if (gone) { gone.disconnect(); gone = null; }
   el.removeAttribute("data-tip-open");
   try { inst.hide(); } catch {}
+  /* The library takes a closed box out of the page when its fade reports its
+     end, and a fade the browser cut short never does: the box then stayed,
+     unseen, and its element kept the touch screen's behavior. */
+  setTimeout(() => { try { if (!inst.state.isVisible && inst.state.isMounted) inst.unmount(); } catch {} }, 200);
 }
 
 async function showTouchTip(el) {

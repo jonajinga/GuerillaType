@@ -273,7 +273,7 @@ try {
   chk((await page.getAttribute(".reader__quote-marks [data-quote-fav]", "aria-pressed")) === "false", "a quote in the reader offers Add to favourites");
   /* No quote has a page of its own since 8 November 2026
      (notes/quotes.md): the heart and the stars are in the reader's More
-     (plans/quiet.md, section 7), Lucide icons in named buttons, and no
+     (plans/quiet.md, section 7), icons in named buttons, and no
      text glyph stands in for an icon. */
   await page.click(".reader__more");
   await page.waitForSelector(".reader__quote-marks [data-quote-fav]", { state: "visible", timeout: 5000 });

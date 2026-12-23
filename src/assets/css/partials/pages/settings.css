@@ -16,7 +16,7 @@
 /* ---- The search, in the contents' first slot ---- */
 .settings-search{position:relative;flex:1 1 auto;min-width:0}
 .settings-search__icon{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);display:flex;color:var(--fg-2);pointer-events:none}
-.settings-search__icon .icon{width:18px;height:18px}
+.settings-search__icon .icon{width:1.25rem;height:1.25rem}
 .settings-search .settings-search__input{padding-left:2.5rem;padding-right:2.6rem;min-height:44px;margin:0}
 /* Room for the key hint or Clear search only while one can show, so a
    narrow phone has more of the field for the words "Search settings". */
@@ -38,7 +38,7 @@
   border-radius:var(--radius-sm);color:var(--fg-2);
 }
 .settings-search__clear:hover{color:var(--fg-0);background:var(--bg-2)}
-.settings-search__clear .icon{width:18px;height:18px}
+.settings-search__clear .icon{width:1.25rem;height:1.25rem}
 .settings-search__clear[hidden]{display:none}
 .settings-search__key{
   position:absolute;right:.7rem;top:50%;transform:translateY(-50%);
@@ -168,7 +168,7 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 
 /* A setting reached by a link: a short wash of the focus color. With
    reduced motion it holds still, and the script takes it off. */
-.settings-flash{animation:settings-flash 2.6s var(--ease) 1}
+.settings-flash{--read:2.6s;animation:settings-flash var(--read) var(--ease) 1}
 @keyframes settings-flash{
   0%,35%{background-color:color-mix(in oklab, var(--focus) 18%, transparent)}
   100%{background-color:transparent}
@@ -187,7 +187,7 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 }
 .settings-more__summary::-webkit-details-marker{display:none}
 .settings-more__summary:hover{color:var(--fg-0)}
-.settings-more__summary .icon{width:16px;height:16px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
+.settings-more__summary .icon{width:1rem;height:1rem;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
 .settings-more[open] > .settings-more__summary .icon{transform:rotate(180deg)}
 .settings-more > .settings__row{border-top:1px solid var(--rule-soft)}
 .settings-more > .theme-builder{padding:var(--space-2) var(--space-4) var(--space-4)}
@@ -207,9 +207,6 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 }
 /* The cursor blinks here as Cursor blink sets it (typing-surface.css),
    and holds still while the preview types. */
-.settings-preview__text[data-smooth="fast"] .tt-caret{transition:left 60ms linear, top 60ms linear}
-.settings-preview__text[data-smooth="medium"] .tt-caret{transition:left 110ms ease-out, top 110ms ease-out}
-.settings-preview__text[data-smooth="slow"] .tt-caret{transition:left 180ms ease-out, top 180ms ease-out}
 .settings-preview__text .tt-caret.tt-caret--trail{transition:none}
 /* Under My cursor color: in the warning color when the practice page
    will draw the cursor in another color. */
@@ -228,8 +225,8 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 .settings-preview__text:is([data-look~="next-one"],[data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word .tt-char,
 .settings-preview__text:is([data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word + .tt-word .tt-char,
 .settings-preview__text[data-look~="next-three"] .tt-word--current + .tt-word + .tt-word + .tt-word .tt-char{color:var(--fg-0)}
-.settings-preview__text[data-look~="fx-fade"] .tt-char{transition:color 320ms ease-out}
-.settings-preview__text[data-look~="fx-glow"] .tt-char--correct{animation:ttTypedGlow 420ms ease-out}
+.settings-preview__text[data-look~="fx-fade"] .tt-char{transition:color var(--t-enter) var(--ease-exit)}
+.settings-preview__text[data-look~="fx-glow"] .tt-char--correct{animation:ttTypedGlow var(--t-enter) var(--ease-exit)}
 .settings-preview__text[data-typos="both"] .tt-char--incorrect[data-target]::after{
   content:attr(data-target);position:absolute;left:0;right:0;top:92%;
   font-size:max(.55em, var(--fs-100));line-height:1;text-align:center;color:var(--fg-2);text-decoration:none;pointer-events:none;
@@ -397,7 +394,7 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 }
 .settings-card__quota-fill{
   height:100%;background:var(--fg-0);
-  transition:width var(--t-enter) var(--ease);width:0%;
+  width:100%;transform:scaleX(0);transform-origin:left;transition:transform var(--t-count) var(--ease);
 }
 .settings-card__quota-text{
   font-family:var(--font-sans);font-size:var(--fs-200);
@@ -525,10 +522,10 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
   background:transparent;border:0;border-radius:0;color:var(--fg-2);cursor:pointer;
 }
 .theme-card__star:hover{color:var(--fg-0)}
-.theme-card__star .icon{width:18px;height:18px}
-.icon-use{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme-card__star .icon{width:1.25rem;height:1.25rem}
+.icon-use{fill:currentColor;fill-rule:evenodd}
 .theme-card__star[aria-pressed="true"]{color:var(--accent)}
-.theme-card__star[aria-pressed="true"] .icon-use{fill:currentColor}
+.theme-card__star[aria-pressed="true"] .icon-use{fill-rule:nonzero}
 @media (max-width:479.98px){
   .theme-grid__list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 }
@@ -567,7 +564,7 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 .card-parts{list-style:none;margin:0;padding:0}
 .card-parts > .card-part{align-items:center;gap:var(--space-2);background:var(--bg-1)}
 .card-part__grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:44px;margin-left:calc(-1 * var(--space-2));color:var(--fg-2);cursor:grab;touch-action:none}
-.card-part__grip .icon{width:18px;height:18px}
+.card-part__grip .icon{width:1.25rem;height:1.25rem}
 .card-part--dragging{position:relative;z-index:2;box-shadow:0 8px 20px -10px color-mix(in oklab, var(--fg-0) 50%, transparent);border-radius:var(--radius-sm)}
 .card-part--dragging .card-part__grip{cursor:grabbing}
 .card-parts > .card-part > .card-part__text{min-width:min-content;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.5}
@@ -603,7 +600,7 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
   display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;
   background:transparent;color:var(--fg-1);border:1px solid var(--rule-soft);border-radius:var(--radius-sm);cursor:pointer;
 }
-.card-part__btn .icon{width:18px;height:18px}
+.card-part__btn .icon{width:1.25rem;height:1.25rem}
 .card-part__btn:hover:not(:disabled){background:var(--bg-2);color:var(--fg-0)}
 .card-part__btn:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .card-part__btn:disabled{opacity:.35;cursor:default}

@@ -14,7 +14,7 @@ pageSlug: site-book
   As drawn on the board: the book's title, one line, the progress of the
   whole book as a bar, a percent and "N of M characters" (64.4 A), the
   chapter now open with its own percent, one button to type it, and the
-  chapters, each Done, Open or Not yet open. Every place is in the markup,
+  chapters, each a check, Open, or a lock. Every place is in the markup,
   so the answer moves nothing; until it comes, the first chapter is shown
   open. How it counts is in the guide, behind the information button.
 #}
@@ -30,7 +30,11 @@ pageSlug: site-book
 
   <div class="sbook__progress">
     <div class="sbook__bar" aria-hidden="true"><span class="sbook__fill" data-sb-fill style="--p:0"></span></div>
-    <p class="sbook__line" data-sb-line role="status">Loading the progress.</p>
+    <div class="sbook__say">
+      <p class="sbook__line" data-sb-line role="status">Loading the progress.</p>
+      {#- The same as figures, for the eye (plans/small-details.md, number 10). -#}
+      <p class="sbook__figs" data-sb-figs aria-hidden="true" hidden><b></b><span></span></p>
+    </div>
   </div>
 
   {#- Type the open chapter, and read the book in the library: two
@@ -45,7 +49,7 @@ pageSlug: site-book
       <h2 class="glist__title" id="sb-chapters">Chapters</h2>
       <ol class="glist__rows" data-sb-chapters>
         {%- for ch in B.chapters %}
-        <li><div class="glist__row" data-sb-ch="{{ loop.index0 }}" data-title="{{ ch.title | reading }}"><span class="glist__label">Chapter {{ loop.index }}<span class="glist__sub">{{ ch.title | reading }}</span></span><span class="glist__value" data-sb-state>{{ "Open" if loop.first else "Not yet open" }}</span></div></li>
+        <li><div class="glist__row" data-sb-ch="{{ loop.index0 }}" data-title="{{ ch.title | reading }}"><span class="glist__label sbook__ch"><span class="sbook__n"><span class="visually-hidden">Chapter </span>{{ loop.index }}</span><span class="visually-hidden">, </span><span>{{ ch.title | reading }}</span></span><span class="glist__value" data-sb-state>{% if loop.first %}Open{% else %}{% inlineSvg "lock" %}<span class="visually-hidden">Not yet open</span>{% endif %}</span></div></li>
         {%- endfor %}
       </ol>
     </section>

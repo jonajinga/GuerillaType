@@ -178,7 +178,7 @@ console.log("\n## D. The site's source");
   chk(/href="\/guide\/weekly-leagues\/" aria-label="How the leagues work"/.test(page), "the information button opens the guide's Weekly leagues");
   chk(/>Join weekly leagues</.test(page) && />Leave weekly leagues</.test(page), "Join and Leave, one press each");
   chk(GROUPS.every(([k, label]) => page.includes(`id="wl-${k}-h">${label}<`)), "the three groups' headings");
-  chk(!/<a [^>]*class="[^"]*glist__row/.test(page) && !/inlineSvg "(?!chevron-left|info)/.test(page), "no row opens anything, and the only icons are Back and the information button (Lucide)");
+  chk(!/<a [^>]*class="[^"]*glist__row/.test(page) && !/inlineSvg "(?!chevron-left|info)/.test(page), "no row opens anything, and the only icons are Back and the information button");
   const guideSrc = competePart("weekly-leagues");
   const guide = squash(guideSrc);
   const missingG = GUIDE.filter((s) => !guide.includes(s));
@@ -288,7 +288,7 @@ if (B && built && API) {
     return { ctx, p, puts };
   }
   const vis = (p, sel) => p.isVisible(sel).catch(() => false);
-  const rows = (p, sel) => p.$$eval(`${sel} .glist__row`, (rs) => rs.map((r) => [...r.querySelectorAll("span")].map((s) => s.textContent.trim()).join(" = ")));
+  const rows = (p, sel) => p.$$eval(`${sel} .glist__row`, (rs) => rs.map((r) => [...r.querySelectorAll("span")].filter((s) => !s.closest(".place") || s.matches(".place")).map((s) => s.textContent.trim()).join(" = ")));
 
   {
     const { ctx, p } = await open({ body: { ...RULES, signedIn: false, on: false } });

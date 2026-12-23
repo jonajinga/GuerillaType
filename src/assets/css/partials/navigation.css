@@ -18,7 +18,12 @@
 /* Glass (the owner's choice of December 10, 2026: direction B in A's
    look): the page shows softly through the header and the phone's bar.
    --glass is set solid for someone who asks for less transparency. */
-:root{--bar-clear:84px;--glass:color-mix(in srgb, var(--bg-0) 74%, transparent);--glass-blur:saturate(1.8) blur(20px);--tint:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+:root{--bar-clear:84px;
+  /* The phone's bar as five keys: a key's top and its front edge, the
+     plate they stand on, and the key that is held down. */
+  --key-cap:var(--bg-0);--key-side:color-mix(in srgb, var(--fg-0) 30%, var(--bg-0));--key-plate:color-mix(in srgb, var(--fg-0) 14%, var(--bg-0));--key-on-side:color-mix(in srgb, var(--fg-0) 60%, var(--bg-0));
+  --glass:color-mix(in srgb, var(--bg-0) 74%, transparent);--glass-blur:saturate(1.8) blur(20px);--tint:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+@supports (color:light-dark(#000,#fff)){:root{--key-cap:light-dark(var(--bg-0), color-mix(in srgb, var(--fg-0) 20%, var(--bg-0)));--key-side:light-dark(color-mix(in srgb, var(--fg-0) 30%, var(--bg-0)), color-mix(in srgb, #000 70%, var(--bg-0)));--key-plate:light-dark(color-mix(in srgb, var(--fg-0) 14%, var(--bg-0)), color-mix(in srgb, var(--fg-0) 9%, var(--bg-0)))}}
 @media (prefers-reduced-transparency:reduce){:root{--glass:var(--bg-0);--glass-blur:none}}
 .site-header{
   position:sticky;top:0;z-index:var(--z-header);
@@ -137,18 +142,7 @@
 .section-panel::after{bottom:calc(var(--space-2) * -1);margin-top:calc(var(--space-5) * -1);background:linear-gradient(to top, var(--bg-1), transparent)}
 .section-panel[data-overflowing="true"]:not([data-at-top="true"])::before{opacity:1}
 .section-panel[data-overflowing="true"]:not([data-at-end="true"])::after{opacity:1}
-@media (prefers-reduced-motion:no-preference){
-  .section-panel:not([hidden]){animation:section-panel-in var(--t-enter) var(--ease-spring)}
-}
-/* The narrow panels fade out in 130 ms (release 450). The transition runs
-   only when [hidden] is added, so it does not meet the entry animation. */
-@media (prefers-reduced-motion:no-preference){
-  @supports (transition-behavior:allow-discrete){
-    .section-panel:not(.section-panel--cols){transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete}
-    .section-panel:not(.section-panel--cols)[hidden]{opacity:0;pointer-events:none}
-  }
-}
-@keyframes section-panel-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* It opens and closes as every menu does (components/sheet.css). */
 
 /* ---- A section's panel, the Apple way ----
    The owner's decision of 22 November 2026 ("navigation the Apple
@@ -221,7 +215,7 @@
   transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 .header-button:hover{background:var(--bg-1);color:var(--fg-0)}
-.header-button .icon{width:20px;height:20px}
+.header-button .icon{width:1.25rem;height:1.25rem}
 /* Search has its own button from 768 px, and the menu's is not shown
    there; below, the other way round (release 371). */
 .header-search__label,.header-search__key{display:none}
@@ -233,7 +227,7 @@
   .header-search{position:relative;width:210px;height:36px;justify-content:flex-start;gap:8px;padding:0 6px 0 12px;margin-right:var(--space-2);border-radius:var(--radius-pill);background:var(--tint);color:var(--fg-2)}
   .header-search::before{content:"";position:absolute;inset:-4px 0}
   .header-search:hover{background:color-mix(in srgb, var(--fg-0) 11%, transparent)}
-  .header-search .icon{width:16px;height:16px;flex:none}
+  .header-search .icon{width:1rem;height:1rem;flex:none}
   .header-search__label{display:block;flex:1;text-align:left;font-size:.9375rem}
   .header-search__key{display:grid;place-items:center;min-width:24px;height:24px;border-radius:6px;background:var(--bg-0);box-shadow:0 0 0 1px var(--sep);font-family:var(--font-sans);font-size:.8125rem;font-style:normal;color:var(--fg-1)}
 }
@@ -354,13 +348,13 @@ html[data-you] .you-disc{
 .tab-bar{display:none}
 @media (max-width:767.98px) and (min-height:500px){
   .tab-bar{
-    /* A capsule that floats over the page's foot, the page blurred
-       behind it. Five tabs in both builds, You the last: equal columns. */
+    /* Five keycaps on a plate that floats over the page's foot (Release
+       712, plans/icons.md). You the last, in both builds: equal columns. */
     position:fixed;z-index:var(--z-bar);
     left:max(12px, env(safe-area-inset-left));right:max(12px, env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
     display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0, 1fr);
-    padding:4px;border:1px solid var(--sep);border-radius:32px;
-    background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    gap:4px;padding:5px 5px 8px;border:1px solid var(--key-side);border-radius:18px;
+    background:var(--key-plate);
     box-shadow:0 10px 30px rgba(0,0,0,.16), 0 1px 2px rgba(0,0,0,.10);
   }
   /* Any reason to step aside (nav.js) hides it at once, with no slide. */
@@ -385,23 +379,36 @@ html[data-you] .you-disc{
 @keyframes tab-bar-in{from{transform:translateY(100%)}to{transform:none}}
 .tab-bar__tab{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-width:0;min-height:56px;padding:4px 2px;border:0;border-radius:28px;
-  background:transparent;color:var(--fg-2);cursor:pointer;text-decoration:none;
-  font-family:var(--font-sans);
+  min-width:0;min-height:51px;padding:3px 0;border:0;border-radius:10px;
+  background:var(--key-cap);color:var(--fg-0);box-shadow:0 4px 0 var(--key-side);cursor:pointer;text-decoration:none;
+  font-family:var(--font-sans);-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
 }
-.tab-bar__tab:hover{color:var(--fg-0)}
-.tab-bar__icon{position:relative;display:flex;align-items:center;justify-content:center;width:min(56px, 100%);height:26px}
-.tab-bar__icon .icon{width:24px;height:24px}
-.tab-bar__label{font-size:.75rem;line-height:1.15;text-align:center;overflow-wrap:anywhere}
-.tab-bar__tab[aria-current]{color:var(--fg-0)}
+.tab-bar__icon{position:relative;display:flex;align-items:center;justify-content:center;width:min(56px, 100%);height:1.625rem}
+.tab-bar__icon .icon{width:1.5rem;height:1.5rem}
+.tab-bar__label{font-size:.75rem;line-height:1.15;text-align:center}
 .tab-bar__tab[aria-current] .tab-bar__label{font-weight:var(--fw-semibold)}
-/* The tab you are on, and You while its menu is open: a tint around the whole tab. */
-.tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{background:color-mix(in srgb, var(--fg-0) 10%, transparent)}
-.tab-bar__you .you-disc{width:26px;height:26px}
+/* A key under the thumb goes down, and its icon fills. The key of the
+   part you are on, and You while its menu is open, stays down and lit. */
+.tab-bar__tab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--key-side)}
+.tab-bar__tab:active .icon--rest{display:none}
+.tab-bar__tab:active .icon--on{display:inline}
+.tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{background:var(--fg-0);color:var(--bg-0);transform:translateY(3px);box-shadow:0 1px 0 var(--key-on-side)}
+@media (prefers-reduced-motion:reduce){.tab-bar__tab{transition:none}}
+/* Large text on a narrow phone: two rows of keys, three and two. The
+   width is in em so that it grows with the text. */
+@media (max-width:17.4em) and (min-height:500px){
+  :root{--bar-clear:calc(5rem + 66px)}
+  .tab-bar{display:flex;flex-wrap:wrap;row-gap:8px}
+  .tab-bar__tab{flex:1 1 30%}
+  .tab-bar__label{font-size:min(.75rem, 6.4vw)}
+}
+.tab-bar__you .you-disc{width:1.625rem;height:1.625rem}
 .tab-bar__you .notice-dot{top:-1px;right:calc(50% - 18px)}
 @media (forced-colors:active){
   .tab-bar{border-color:CanvasText}
-  .tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{outline:2px solid CanvasText;outline-offset:-2px}
+  .tab-bar__tab{border:1px solid ButtonText}
+  .tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{background:Highlight;color:HighlightText;forced-color-adjust:none}
   .section-nav__button[aria-current="true"]{text-decoration:underline}
   .header-pic[aria-current]::after{background:CanvasText}
 }
@@ -419,7 +426,6 @@ html[data-you] .you-disc{
   margin:0;padding:0;border:0;background:transparent;color:var(--fg-0);
   overflow:visible;
 }
-.tab-sheet::backdrop{background:rgba(0,0,0,.35)}
 html:has(.tab-sheet[open]){overflow:hidden}
 .tab-sheet__inner{
   max-width:40rem;margin:0 auto;
@@ -429,18 +435,9 @@ html:has(.tab-sheet[open]){overflow:hidden}
   border-radius:calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;box-shadow:var(--shadow-2);
   touch-action:pan-y;
 }
-@media (prefers-reduced-motion:no-preference){
-  .tab-sheet[open] .tab-sheet__inner{animation:tab-sheet-in var(--t-enter) var(--ease-spring)}
-}
-@keyframes tab-sheet-in{from{transform:translateY(100%)}to{transform:none}}
-@supports (overlay:auto){
-  @media (prefers-reduced-motion:no-preference){
-    dialog.tab-sheet{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
-    dialog.tab-sheet:not([open]){opacity:0}
-    dialog.tab-sheet::backdrop{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
-    dialog.tab-sheet:not([open])::backdrop{opacity:0}
-  }
-}
+/* Its box is as wide as the screen and has no paper of its own, so the
+   whole of it travels (components/sheet.css, "Opening and closing"). */
+.tab-sheet{--from:translateY(100%);--from-o:1;--from-ease:var(--ease)}
 .tab-sheet__handle{display:block;width:36px;height:5px;margin:var(--space-2) auto var(--space-1);border-radius:var(--radius-pill);background:var(--rule-soft)}
 .tab-sheet__top{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding-left:var(--space-3)}
 .tab-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.375rem;font-weight:var(--fw-bold);letter-spacing:-.015em}
@@ -451,7 +448,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
   width:44px;height:44px;border:0;border-radius:999px;
   background:var(--bg-2);color:var(--fg-0);cursor:pointer;
 }
-.tab-sheet__close .icon{width:20px;height:20px}
+.tab-sheet__close .icon{width:1.25rem;height:1.25rem}
 .tab-sheet__close:hover{background:var(--rule-soft)}
 @media (forced-colors:active){
   .tab-sheet__inner{border:1px solid CanvasText}
@@ -461,10 +458,11 @@ html:has(.tab-sheet[open]){overflow:hidden}
 /* ---- Your picture's menu (release 200; partials/nav/picture-menu.njk) ----
    From 768 px it hangs from your picture, 22rem wide (picture-menu.js
    sets its top and right); below, it is a sheet from the bottom. It
-   opens in 350 ms, a fade and a short drop, at once with reduced motion.
+   opens and closes as every dialog does (components/sheet.css).
    Every row is at least 44 px (48 px on a touch screen); a label that
    does not fit wraps and is never cut off (CLAUDE.md). */
 .picture-menu{
+  --from:translateY(calc(-1 * var(--move-far)));
   position:fixed;inset:var(--pm-top, 64px) var(--pm-right, 16px) auto auto;
   width:22rem;max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--pm-top, 64px) - 12px);
   margin:0;padding:0;border:0;border-radius:calc(var(--radius) * 1.5);
@@ -473,14 +471,6 @@ html:has(.tab-sheet[open]){overflow:hidden}
 }
 .picture-menu::backdrop{background:transparent;backdrop-filter:none}
 .pm__inner{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2)}
-@keyframes pm-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-@keyframes pm-sheet-in{from{transform:translateY(32px);opacity:.6}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:no-preference){
-  .picture-menu[open]{animation:pm-in var(--t-enter) var(--ease-spring)}
-  /* A dismissal is a plain fade, in 130 ms (release 450; plans/motion.md). */
-  .picture-menu[open][data-closing]{animation:pm-out var(--t-exit) var(--ease-exit) forwards}
-}
-@keyframes pm-out{to{opacity:0}}
 .pm__top{display:none}
 .pm-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-2)}
 .pm-card__pic{display:block;width:44px;height:44px;border-radius:50%}
@@ -493,7 +483,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
 /* Signed out, with accounts, Sign in stands in the name's place
    (release 367): a 44 px link, there from the first paint. */
 .pm-card__signin{display:inline-flex;align-items:center;gap:2px;min-height:44px;color:inherit;text-decoration:none;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold)}
-.pm-card__signin .icon{width:16px;height:16px}
+.pm-card__signin .icon{width:1rem;height:1rem}
 html:not([data-signed-in]) .pm-card__signin ~ .pm-card__name{display:none}
 .pm-card__name,.pm-card__sub{margin:0;font-family:var(--font-sans);overflow-wrap:anywhere}
 /* The codename is never cut (the owner, November 29, 2026): it wraps,
@@ -513,7 +503,7 @@ a.pm-card__coins{min-height:44px;min-width:44px;justify-content:flex-end}
 .pm-coin,.pm-logbook{display:inline-flex}
 .pm-coin .coin,.pm-logbook .logbook{display:block}
 .pm-search{position:relative;display:flex;align-items:center;gap:var(--space-2);min-height:44px;padding:0 var(--space-3);border-radius:var(--radius);background:var(--bg-2);color:var(--fg-2)}
-.pm-search .icon{flex:none;width:18px;height:18px}
+.pm-search .icon{flex:none;width:1.25rem;height:1.25rem}
 /* A button drawn as a field (release 371): a press opens the site search. */
 button.pm-search{width:100%;border:0;cursor:pointer;font-family:var(--font-sans);font-size:1rem;text-align:left}
 .pm-search__label{flex:1 1 auto;min-width:0}
@@ -525,7 +515,7 @@ button.pm-search{width:100%;border:0;cursor:pointer;font-family:var(--font-sans)
   border:0;border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);cursor:pointer;
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);text-align:left;white-space:nowrap;
 }
-.pm-btn .icon{flex:none;width:18px;height:18px}
+.pm-btn .icon{flex:none;width:1.25rem;height:1.25rem}
 .pm-btn:hover,.pm-btn[aria-expanded="true"]{background:var(--bg-3)}
 .pm-btn__label{overflow-wrap:anywhere}
 .pm-btn__value{margin-left:auto;color:var(--fg-2);font-size:var(--fs-200)}
@@ -536,7 +526,7 @@ button.pm-search{width:100%;border:0;cursor:pointer;font-family:var(--font-sans)
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);text-align:left;text-decoration:none;white-space:nowrap;
 }
 .pm-row[hidden]{display:none}
-.pm-row .icon{flex:none;width:18px;height:18px;color:var(--fg-1)}
+.pm-row .icon{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-1)}
 .pm-row__label{min-width:0;overflow-wrap:anywhere}
 .pm-row:hover{background:var(--bg-2)}
 .pm-row[aria-current="page"]{background:var(--bg-2);font-weight:var(--fw-semibold)}
@@ -580,6 +570,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
      the bottom, the page dimmed above it; what runs longer than the
      screen scrolls inside it, under the grabber and Close. */
   .picture-menu{
+    --from:translateY(100%);--from-o:1;--from-ease:var(--ease);
     inset:auto 0 0 0;width:100%;max-width:none;height:auto;
     max-height:calc(100vh - 8px);max-height:calc(100dvh - env(safe-area-inset-top) - 8px);
     border-radius:calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;background:var(--bg-0);
@@ -595,12 +586,6 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
   .pm-btn,.pm-search{background:var(--bg-1)}
   .pm-row{min-height:var(--tap-row)}
 }
-@media (max-width:767.98px) and (prefers-reduced-motion:no-preference){
-  .picture-menu[open]{animation:pm-sheet-in var(--t-enter) var(--ease-spring)}
-  .picture-menu[open][data-closing]{animation:pm-sheet-out var(--t-exit) var(--ease-exit) forwards}
-}
-/* The sheet fades where a drag left it; it does not travel on the way out. */
-@keyframes pm-sheet-out{from{transform:translateY(var(--pm-from, 0px));opacity:1}to{transform:translateY(var(--pm-from, 0px));opacity:0}}
 @media (forced-colors:active){
   .picture-menu{border:1px solid CanvasText}
   .pm__top::before{background:CanvasText}
@@ -630,7 +615,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 }
 .site-footer__toggle > span:first-child{flex:1 1 auto}
 .site-footer__chevron{display:flex;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
-.site-footer__chevron .icon{width:18px;height:18px}
+.site-footer__chevron .icon{width:1.25rem;height:1.25rem}
 .site-footer__toggle[aria-expanded="true"] .site-footer__chevron{transform:rotate(180deg)}
 .site-footer__toggle:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius-sm)}
 .site-footer__name{display:none}
@@ -651,10 +636,12 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 /* The release, on its own line: a maker's plate, the word reversed out
    of ink and the number beside it. The whole plate is the link. */
 .site-footer__stamp{margin:var(--space-1) 0 0;max-width:none;line-height:1}
-.site-footer__release{display:inline-flex;align-items:stretch;min-height:var(--tap-target);border:1px solid var(--fg-0);border-radius:var(--radius-sm);color:var(--fg-0);text-decoration:none}
-.site-footer__release > *{display:flex;align-items:center}
-.site-footer__release > span{padding:0 var(--space-3);border-radius:calc(var(--radius-sm) - 2px) 0 0 calc(var(--radius-sm) - 2px);background:var(--fg-0);color:var(--bg-0);font-size:var(--fs-100);font-weight:var(--fw-semibold);letter-spacing:.14em;text-transform:uppercase}
-.site-footer__release > b{padding:0 var(--space-4);font-size:var(--fs-500);font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+/* What's new wears the same plate on its newest entry, and on the one an
+   address leads to (src/changelog.njk; plans/small-details.md, number 6). */
+:is(.site-footer__release,.changelog__no--plate,.changelog__entry:target .changelog__no){display:inline-flex;align-items:stretch;min-height:var(--tap-target);border:1px solid var(--fg-0);border-radius:var(--radius-sm);color:var(--fg-0);text-decoration:none}
+:is(.site-footer__release,.changelog__no--plate,.changelog__entry:target .changelog__no) > *{display:flex;align-items:center}
+:is(.site-footer__release,.changelog__no--plate,.changelog__entry:target .changelog__no) > span{padding:0 var(--space-3);border-radius:calc(var(--radius-sm) - 2px) 0 0 calc(var(--radius-sm) - 2px);background:var(--fg-0);color:var(--bg-0);font-size:var(--fs-100);font-weight:var(--fw-semibold);letter-spacing:.14em;text-transform:uppercase}
+:is(.site-footer__release,.changelog__no--plate,.changelog__entry:target .changelog__no) > b{padding:0 var(--space-4);font-size:var(--fs-500);font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .site-footer__release:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 /* People online (assets/js/online.js), on the home page: under the
    closing line on a phone, and from 768 px at the right of its line.
@@ -683,7 +670,6 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
   .picture-menu .sheet__close:hover,.pm-window .sheet__close:hover,
   .tab-sheet__close:hover,
   .section-panel__row:not(:has(> [aria-current])):hover{background:transparent}
-  .tab-bar__tab:not([aria-current]):hover{color:var(--fg-2)}
 }
 
 /* ---- Printing: no navigation on paper ---- */
@@ -700,7 +686,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .announce__close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-1);cursor:pointer}
 .announce__close:hover{background:var(--bg-1)}
 .announce__close:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
-.announce__close svg{width:18px;height:18px}
+.announce__close svg{width:1.25rem;height:1.25rem}
 /* From 768 px (the owner, November 30, 2026: "On desktop the
    announcement should be centered"): the bar keeps to the page's column
    (--frame-pad, as the header does), its words centered in it, and the
@@ -747,24 +733,25 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .section-panel--cols .section-panel__more .section-panel__link svg{width:15px;height:15px;flex:0 0 auto}
 
 /* Opening a menu unrolls it from under the header on the spring (350 ms),
-   and closing rolls it back up in a 130 ms fade (release 450); the panel lies over the page, so nothing
-   under the header moves. Switching to another menu, which is the same
-   height, only crossfades its contents in about 160 ms (nav.js sets
-   data-menu-switch for the moment). The hidden panel stays drawn while it
-   rolls up (display is an allowed discrete transition). With reduced
-   motion it opens and closes at once, with no transition. */
-.section-panel--cols{
-  clip-path:inset(0 -40px -60px -40px);
-  transition:clip-path var(--t-enter) var(--ease-spring), opacity var(--t-enter) var(--ease-spring), display var(--t-enter) allow-discrete;
-}
-.section-panel--cols[hidden]{clip-path:inset(0 -40px 100% -40px);transition:clip-path var(--t-exit) var(--ease-exit), opacity var(--t-exit) var(--ease-exit), display var(--t-exit) allow-discrete}
-@starting-style{.section-panel--cols:not([hidden]){clip-path:inset(0 -40px 100% -40px)}}
-.section-panel--cols:not([hidden]){animation:none}
-html[data-menu-switch] .section-panel--cols{clip-path:inset(0 -40px -60px -40px);transition:opacity var(--t-fast) var(--ease-exit), display var(--t-fast) allow-discrete}
-html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:none}
-@starting-style{html[data-menu-switch] .section-panel--cols:not([hidden]){clip-path:inset(0 -40px -60px -40px);opacity:0}}
-@media (prefers-reduced-motion:reduce){
-  .section-panel--cols,.section-panel--cols[hidden],html[data-menu-switch] .section-panel--cols{transition:none}
+   and closing is the plain fade of every menu (components/sheet.css), at
+   whatever height it had reached; the panel lies over the page, so nothing
+   under the header moves. The hidden panel stays drawn while it fades
+   (display is an allowed discrete transition).
+   Switching to another menu, which is the same height, holds the ground:
+   the new panel is there whole at once, and the old one fades over it
+   (nav.js sets data-menu-switch for the moment), so the page is never seen
+   between them (plans/motion-2.md, M5). With less motion it opens and
+   closes at once, with no transition. */
+.section-panel--cols{clip-path:inset(0 -40px -60px -40px)}
+@media (prefers-reduced-motion:no-preference){
+  .section-panel--cols:not([hidden]){transition:clip-path var(--t-enter) var(--ease-spring)}
+  .section-panel--cols[hidden]{
+    clip-path:inset(0 -40px 100% -40px);opacity:0;pointer-events:none;
+    transition:clip-path 0s var(--t-enter),opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete;
+  }
+  @starting-style{.section-panel--cols:not([hidden]){clip-path:inset(0 -40px 100% -40px)}}
+  html[data-menu-switch] .section-panel--cols:not([hidden]){transition:none}
+  html[data-menu-switch] .section-panel--cols[hidden]{z-index:calc(var(--z-popover) + 1)}
 }
 
 /* The menus' contents (the owner, December 10, 2026; plans/menu-overhaul.md,
@@ -784,17 +771,17 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .mc .mc-lead{display:flex;align-items:center;gap:.85rem;height:auto;min-height:64px;padding:.75rem .9rem;border-radius:16px;background:color-mix(in srgb, var(--fg-0) 6%, transparent);color:var(--fg-0);line-height:1.25;white-space:normal}
 .mc .mc-lead:hover{background:color-mix(in srgb, var(--fg-0) 10%, transparent);color:var(--fg-0)}
 .mc-lead__icon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--fg-0);color:var(--bg-0)}
-.mc-lead__icon .icon{width:20px;height:20px}
+.mc-lead__icon .icon{width:1.25rem;height:1.25rem}
 .mc-lead__text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .mc-lead__label{font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em;line-height:1.2}
 .mc-lead__line{font-size:.8125rem;font-weight:var(--fw-regular);color:var(--fg-2);line-height:1.25;font-variant-numeric:tabular-nums}
 .mc-lead__go{flex:none;display:flex;color:var(--fg-2)}
-.mc-lead__go .icon{width:18px;height:18px}
+.mc-lead__go .icon{width:1.25rem;height:1.25rem}
 .mc-start{display:flex;flex-direction:column;gap:2px;min-width:0}
 .mc-start__title{margin:0;font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
 .mc .mc-start__link{display:inline-flex;align-items:center;gap:.25rem;height:auto;min-height:44px;padding:0 .6rem;border-radius:10px;color:var(--fg-0);font-size:1.0625rem;font-weight:var(--fw-semibold);line-height:1.2;white-space:normal}
 .mc .mc-start__link:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
-.mc-start__link .icon{flex:none;width:16px;height:16px;color:var(--fg-2)}
+.mc-start__link .icon{flex:none;width:1rem;height:1rem;color:var(--fg-2)}
 .mc-choice{display:flex;align-items:center;gap:.5rem;min-height:48px;padding-left:.6rem}
 .mc-choice__label{flex:none;width:5.5rem;font-size:.875rem;font-weight:var(--fw-medium);color:var(--fg-2)}
 /* Quick choices as the owner wrote them, "Time | 15 - 30 - 60 - Custom": plain
@@ -815,24 +802,24 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .mc-custom__start{flex:none;height:44px;padding:0 1rem;border:0;border-radius:999px;background:var(--fg-0);color:var(--bg-0);font:inherit;font-size:.9375rem;font-weight:var(--fw-semibold);cursor:pointer}
 .mc-custom__close{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--fg-2);cursor:pointer}
 .mc-custom__close:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
-.mc-custom__close .icon{width:18px;height:18px}
+.mc-custom__close .icon{width:1.25rem;height:1.25rem}
 .mc-custom__hint,.mc-custom__limit{flex:1 0 100%;margin:0;font-size:.8125rem;line-height:1.3;color:var(--fg-1)}
 .mc-custom__hint{color:var(--fg-2)}
 .mc-custom__hint[hidden],.mc-custom__limit:empty{display:none}
 @media (forced-colors:active){.mc-custom__start{border:1px solid ButtonText}}
-.mc-join .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.mc-join .icon{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-2)}
 .mc-group{min-width:0}
 .mc-group__title{margin:0;padding:.35rem .6rem .25rem;font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
 .mc-rows{margin:0;padding:0;list-style:none}
 .mc .mc-row{display:flex;align-items:center;gap:.7rem;height:auto;min-height:44px;padding:.3rem .6rem;border-radius:10px;color:var(--fg-0);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.25;white-space:normal}
-.mc-row .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.mc-row .icon{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-2)}
 .mc-row__label{min-width:0;overflow-wrap:anywhere}
 .mc .mc-row:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
 .mc .mc-pick[aria-current="page"]{font-weight:var(--fw-semibold);text-decoration:underline;text-underline-offset:.2em}
 .mc .mc-row[aria-current="page"]{background:color-mix(in srgb, var(--fg-0) 10%, transparent);font-weight:var(--fw-semibold)}
 .mc .mc-all{justify-self:start;display:inline-flex;align-items:center;gap:.35rem;height:auto;min-height:44px;padding:0 .6rem;border-radius:10px;color:var(--fg-1);font-size:.875rem;font-weight:var(--fw-medium);line-height:1.2;white-space:normal}
 .mc .mc-all:hover{color:var(--fg-0);background:color-mix(in srgb, var(--fg-0) 7%, transparent)}
-.mc-all .icon{flex:none;width:16px;height:16px}
+.mc-all .icon{flex:none;width:1rem;height:1rem}
 @media (forced-colors:active){
   .mc .mc-lead,.mc .mc-join{border:1px solid ButtonText}
   .mc .mc-pick + .mc-pick::before{background:CanvasText}
@@ -880,7 +867,7 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .mc--page .mc-rows{border-radius:16px;background:var(--bg-1);overflow:hidden}
 .mc--page .mc-row{position:relative;min-height:52px;padding:.4rem .9rem;border-radius:0;font-size:1rem}
 .mc--page li + li .mc-row::before{content:"";position:absolute;top:0;left:2.75rem;right:0;height:1px;background:var(--rule-soft)}
-.mc--page .mc-row::after{content:"";flex:none;margin-left:auto;width:7px;height:7px;border-right:1.5px solid var(--fg-2);border-top:1.5px solid var(--fg-2);transform:rotate(45deg);opacity:.7}
+.mc--page .mc-row::after{content:"";flex:none;margin-left:auto;width:1rem;height:1rem;background:var(--fg-2);-webkit-mask:url(/assets/img/icons/chevron-right.svg?v=cf81a730) center/contain no-repeat;mask:url(/assets/img/icons/chevron-right.svg?v=cf81a730) center/contain no-repeat}
 .mc--page .mc-foot{display:grid;gap:var(--space-4)}
 .mc--page .mc-all{justify-self:stretch;justify-content:space-between;min-height:52px;padding:0 .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);font-size:1rem}
 @media (min-width:768px){
@@ -895,3 +882,28 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
    shows from the first frame. */
 html[data-shell-wait] .site-header__inner,
 html[data-shell-wait] .tab-bar{visibility:hidden}
+
+/* Larger letters on a phone: a browser set to half as large again or more
+   (at 24 px letters a phone's 390 px are 16rem wide; the narrowest phone
+   at the usual size is 20rem, so nothing here reaches it). A title fits its longest word, the bar's names and
+   the way back stay whole, a figure goes under its name when the two do not
+   fit side by side, and a full-width choice scrolls sideways
+   rather than laying one name over the next. */
+@media (max-width:18.9rem){
+  :root .page-title__heading{font-size:min(var(--fs-800), 12vw)}
+  :root .tab-bar__label{font-size:min(.75rem, 14px)}
+  :root .site-header .tt-back-link__label{font-size:min(var(--fs-200), 16px);overflow-wrap:break-word}
+  :root .seg--full > .seg__opt{flex:1 0 auto}
+  :root .btn{white-space:normal}
+  :root .next-hero__title{font-size:min(var(--fs-800), 9vw)}
+  :root .page-title__actions:has(> .btn:not(.btn--icon)){grid-column:1 / -1;flex-wrap:wrap}
+  :root .lc-bar .lc-bar__row{flex-wrap:wrap}
+  :root .lc-bar .lib-search{flex-basis:100%}
+  :root .lc-meta > span{white-space:normal}
+  :root .ap-tiles{grid-template-columns:1fr}
+  :root .glist__row > .glist__value{flex-shrink:1;min-width:0}
+  :root .glist__row:has(> .glist__value):not(:has(> .glist__chevron)){flex-wrap:wrap}
+  :root .glist__row:not(:has(> .glist__chevron)) > .glist__value{max-width:100%;margin-left:auto}
+  :root .changelog__no > *{padding-inline:var(--space-2)!important}
+  :root .page-title__actions .info-btn .icon{width:24px;height:24px}
+}

@@ -15,6 +15,7 @@
    every number here is the service's own. */
 
 import { ordinal, boardName } from "../lb/boards.js";
+import { placeLabel } from "../lb/place-cell.js";
 import { verifiedMark } from "../lb/verified.js";
 import { codenameBits, PROVEN } from "../social/rank-tag.js";
 import { mountFindField, matchIndex } from "../lb/find-field.js";
@@ -136,7 +137,7 @@ function boardRow(e) {
   row.className = "glist__row";
   const label = document.createElement("span");
   label.className = "glist__label";
-  label.append(`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN));
+  placeLabel(label, e.rank, `${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN));
   const value = document.createElement("span");
   value.className = "glist__value";
   value.textContent = whole(e.points);
