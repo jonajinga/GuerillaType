@@ -40,6 +40,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (story-salad): a story in the keys of the home row (2026-12-23)
+
+- P3 of plans/stories-and-courses.md. A beginner who has met only the home row had nothing to read but drills. A Sad Salad gives them nine lines and 52 words typed with those keys and the space bar.
+- A story may name a lesson. The lessons page then offers it between that lesson and the next, as a row that is no lesson: it has no number, nothing waits on it, and a search, a filter, or another sort leaves it out. It is not offered on a layout whose home row differs (offHome in src/_data/course.js).
+- New gate: story-keys holds such a story to the keys taught by its lesson, and checks its place in the course.
+- A story written for the site has no "After" line.
+
 ## Release TBA (story-crow): the first picture story, and the engine under it (2026-12-23)
 
 - P1 of plans/stories-and-courses.md, which the owner approved the same day. One engine for picture stories, the family's picture book, and later the subjects: story/shape.js, scene.js, player.js, and tell.js. A story is one module in art/stories/, built to /data/picture-stories/<id>.json.

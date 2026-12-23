@@ -22,6 +22,10 @@ At the end the whole story stands under its picture. **Type it again** starts it
 {% endguideTab %}
 {% endguideTabs %}
 
+### A story for the home row
+
+*A Sad Salad* uses only the keys of the home row, the semicolon, and the space bar. It has no capital letters. You can type it as soon as you have met those keys, and the [lessons page](/lessons/) offers it after the lesson on H, on a layout with that home row.
+
 ### Follow the story without the picture
 
 Before you start, choose what to show:

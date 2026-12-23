@@ -131,7 +131,7 @@ export const scene = { css, svg, boxes };
 /* ---------- The story ---------- */
 const b = (line, word, set, say, look, sound) => ({ at: [line, word], set, ...(say ? { say } : {}), ...(look ? { look } : {}), ...(sound ? { sound } : {}) });
 export const story = {
-  id: "salad", title: "A Sad Salad", after: "", ages: "After the home row", grain: "word",
+  id: "salad", title: "A Sad Salad", after: "", ages: "After the home row", grain: "word", lesson: 94,
   about: "Dad has a salad, a lad has a flag, and a storm is on its way.",
   start: { set: { dad: "out", lad: "out", lass: "out", bowl: "out", flag: "out", flask: "out", sky: "sun", cat: "sit", fete: 0 },
     look: "A sunny kitchen with red curtains. An orange cat sits under an empty table." },
