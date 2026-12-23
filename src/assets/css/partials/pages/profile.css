@@ -439,6 +439,11 @@ html[data-age13="no"] .signin-under{display:flex}
   .depot-row:not([data-open])::-webkit-scrollbar{display:none}
   .depot-row:not([data-open]) > .depot-item{flex:0 0 calc((100% - 2 * var(--space-2)) / 3);scroll-snap-align:start}
   .depot-row[data-open]{grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr))}
+  /* A shelf of every flag is long: the cards out of sight are not laid out
+     or painted until they come near, so opening it never holds a slow
+     phone. A card cuts what stands outside it, so its ring is drawn inside. */
+  .depot-row[data-open] > .depot-item{content-visibility:auto;contain-intrinsic-size:auto 10.5rem}
+  .depot-row[data-open] .depot-item__btn:focus-visible{outline-offset:-2px}
   .depot-item__btn{gap:0;padding:var(--space-2) 6px}
   .depot-item__art{max-width:60px;margin-bottom:var(--space-1)}
   .depot-item__name{font-size:.875rem;line-height:1.25}
