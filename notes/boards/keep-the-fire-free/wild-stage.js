@@ -159,9 +159,12 @@
         const [w0, w1] = S0.water;
         both((x, lit) => {
           x.lineCap = "butt";
-          x.strokeStyle = lit ? "#3a2c20" : "#06100e"; x.lineWidth = ry * 0.32; x.beginPath(); x.ellipse(cx, cy, rx * 0.78, ry * 0.78, 0, w0 - 0.52, w1 + 0.52); x.stroke();
-          x.strokeStyle = lit ? "#2a6480" : "#0b2636"; x.lineWidth = ry * 0.25; x.beginPath(); x.ellipse(cx, cy, rx * 0.78, ry * 0.78, 0, w0 - 0.5, w1 + 0.5); x.stroke();
-          x.strokeStyle = lit ? "#4f93ae" : "#123a50"; x.lineWidth = ry * 0.1; x.beginPath(); x.ellipse(cx, cy, rx * 0.8, ry * 0.8, 0, w0 - 0.5, w1 + 0.5); x.stroke();
+          /* It runs off the stage at both ends, and never stops short. */
+          const run = (rr) => { x.beginPath(); const [sx0, sy0] = at(w0 - 1.25, rr * 2.4), [ex0, ey0] = at(w1 + 1.25, rr * 2.4); x.moveTo(sx0, sy0); x.ellipse(cx, cy, rx * rr, ry * rr, 0, w0 - 0.5, w1 + 0.5); x.lineTo(ex0, ey0); x.stroke(); };
+          x.lineJoin = "round";
+          x.strokeStyle = lit ? "#3a2c20" : "#06100e"; x.lineWidth = ry * 0.32; run(0.78);
+          x.strokeStyle = lit ? "#2a6480" : "#0b2636"; x.lineWidth = ry * 0.25; run(0.78);
+          x.strokeStyle = lit ? "#4f93ae" : "#123a50"; x.lineWidth = ry * 0.1; run(0.8);
           x.lineCap = "round"; x.strokeStyle = lit ? "#a8d6e6" : "#1f4c62"; x.lineWidth = 1.5 * k;
           for (let i = 0; i < 26; i++) { const an = w0 - 0.4 + rand() * (w1 - w0 + 0.8), rr = 0.7 + rand() * 0.17, [px, py] = at(an, rr), len = (8 + rand() * 16) * k; x.beginPath(); x.moveTo(px - len / 2, py); x.quadraticCurveTo(px, py - 2 * k, px + len / 2, py); x.stroke(); }
           for (let i = 0; i < 7; i++) { const [px, py] = at(w0 - 0.3 + rand() * (w1 - w0 + 0.6), 0.72 + rand() * 0.13), z = (5 + rand() * 7) * k; x.fillStyle = lit ? "#9aa6a4" : "#0c1a1c"; x.beginPath(); x.ellipse(px, py, z, z * 0.6, 0, 0, TAU); x.fill(); if (lit) { x.fillStyle = "#56605e"; x.beginPath(); x.ellipse(px + z * 0.2, py + z * 0.25, z * 0.8, z * 0.3, 0, 0, TAU); x.fill(); } }
@@ -524,9 +527,9 @@
       for (const q of list) {
         const c = q.c; c._px = c._px == null ? q.x : c._px + (q.x - c._px) * 0.3; c._py = c._px == null || c._py == null ? q.y : c._py + (q.y - c._py) * 0.3;
         const jolt = c.a.taunt && !still ? Math.sin(t * 60) * c.a.taunt * 4 : 0, x0 = c._px - q.w / 2 + jolt, y0 = c._py - q.h / 2, B = BEASTS[c.kind];
-        g.globalAlpha = (c.p > s.light + 0.02 && !c.target ? 0.86 : 1) * clamp((1.0 - c.p) / 0.05) * (c.curlFor > 0 ? 0.45 : 1);
+        g.globalAlpha = (c.p > s.light + 0.02 && !c.target ? 0.96 : 1) * clamp(0.55 + (1.0 - c.p) / 0.03) * (c.curlFor > 0 ? 0.45 : 1);
         g.beginPath(); g.roundRect ? g.roundRect(x0, y0, q.w, q.h, 5) : g.rect(x0, y0, q.w, q.h); g.fillStyle = plate.bg; g.fill();
-        g.lineWidth = c.target ? 2.5 : 1; g.strokeStyle = c.mate ? TRAIL[mate] : c.target || B.friend ? GOLD : c.carry ? WARM : c.slowT > t ? "#8fc0ff" : "rgba(246,239,217,.45)"; if (c.mate) g.lineWidth = 2.5; if (B.friend && !c.target) g.setLineDash([4, 3]); g.stroke(); g.setLineDash([]);
+        g.lineWidth = c.target ? 2.5 : 1; g.strokeStyle = c.mate ? TRAIL[mate] : c.target || B.friend ? GOLD : c.carry ? WARM : c.slowT > t ? "#8fc0ff" : "rgba(246,239,217,.7)"; if (c.mate) g.lineWidth = 2.5; if (B.friend && !c.target) g.setLineDash([4, 3]); g.stroke(); g.setLineDash([]);
         const done = c.text.slice(0, c.done), dw = g.measureText(done).width; g.textAlign = "left"; g.fillStyle = plate.dim; g.fillText(done, x0 + 8, y0 + q.h / 2 + 1); if (done) g.fillRect(x0 + 8, y0 + q.h - 5, dw, 2);
         g.fillStyle = plate.fg; g.fillText(c.text.slice(c.done), x0 + 8 + dw, y0 + q.h / 2 + 1); g.globalAlpha = 1;
       }
@@ -612,5 +615,5 @@
     }
     requestAnimationFrame(frame);
   }
-  window.KTF2.startStage = startStage; window.KTF2.startGallery = startGallery;
+  window.KTF2.flames = flames; window.KTF2.startStage = startStage; window.KTF2.startGallery = startGallery;
 })();

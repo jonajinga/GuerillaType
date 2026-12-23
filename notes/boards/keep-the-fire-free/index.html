@@ -44,9 +44,20 @@
     </details>
   </div>
   <p style="margin-top:1rem">Each night is three waves with the Elder in the last, and each dawn moves on to the next scene: the clearing, the river, the snow, and round again. If the fire goes out, the same night begins again. Everything else is under Switches.</p>
-  <nav class="toc" aria-label="On this page"><a href="#gallery">The gallery</a><a href="#changes">What changes</a><a href="#keep">What I would keep anyway</a><a href="#bent">The rules it bends</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#angle">A lower angle</a><a href="#gallery">The gallery</a><a href="#changes">What changes</a><a href="#keep">What I would keep anyway</a><a href="#bent">The rules it bends</a></nav>
   <p style="margin-top:1rem"><strong>What to know.</strong> The gorilla throws an ember at each key, larger with each letter, and a burning brand at the last: gold for a clean word, a straight bolt for a fast one. The key is felt on the press and the throw lands after. Under Switches are four fires, each with a gain and a cost, four lists of words, and a pace. <strong>The keeper is the player's own picture:</strong> choose one there, and a second to sit across the fire. Each is drawn by the site's own picture and outfit code from the site's own item drawings: the face, the bandana, the hat, what is on the face, at the neck and on the back. The names are made up. The gorilla has a whole body already. The other five characters are a head and shoulders and have no body yet, so here they sit behind a log; that is the one new drawing each would need.</p>
   <p style="margin-top:1rem">What to look for: the camera leans toward the word in hand and comes in when the fire is low; the gorilla is lit by the fire; a streak grows the flames; and the music gains a line when something enters the light, and a drum when one log is left or the Elder walks.</p>
+</section>
+
+<section id="angle">
+  <h2>The same clearing, from a lower angle</h2>
+  <p>A still, to compare. The view above is from overhead, which reads distance best: how far a creature is from the fire is how far it is on the screen. This one is seen low, with the wood standing behind the camp and the creatures coming out of it. It is the finer picture.</p>
+  <div class="lowpic"><canvas id="low" aria-label="A still of the clearing seen from a low angle: the camp in front, the wood standing behind it, and creatures coming out of the trees."></canvas></div>
+  <div class="cols" style="margin-top:1rem">
+    <div><h3>What the low angle gains</h3><ul><li>A sky, a moon, and a wood with a back to it.</li><li>The keeper and the fire large, in front, where the player's own picture can be read.</li><li>It is painted in planes from far to near, each in bare color with the light laid on after, which is how the Fireworks places are made. The same engine could draw it.</li></ul></div>
+    <div><h3>What it costs</h3><ul><li>Distance is read by size and height, less surely than from above. The pool of light lies flat.</li><li>Creatures can come only from the back and the sides, or they would cover the camp.</li><li>The five bodies now drawn from above (moth, beetle, owl, bat, crow) need a drawing from the side.</li></ul></div>
+  </div>
+  <p style="margin-top:1rem"><strong>My recommendation:</strong> the low angle, at about this tilt, for the build, with the limit shown twice: by the pool's edge on the ground, and by each creature's word brightening as it steps into the light.</p>
 </section>
 
 <section id="gallery">
@@ -123,9 +134,11 @@
 <script src="wild.js"></script>
 <script src="wild-sound.js"></script>
 <script src="wild-stage.js"></script>
+<script src="low.js"></script>
 <script>
   KTF2.startStage(document.getElementById("play"));
   KTF2.startGallery(document.getElementById("beasts"));
+  KTF2.startLow(document.getElementById("low"));
 </script>
 </body>
 </html>

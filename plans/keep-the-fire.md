@@ -917,6 +917,29 @@ The coordinating session played the reworked sketch and found the picture short 
 
 Measured again on the river, the dearest scene, by the stage's own work at the 95th percentile: 2.4 ms at speed; slowed four times, 16.3 ms at 1440 px and 13.1 ms at 390 px. That is over the 12 ms the build is held to. The mist, drawn as twelve soft gradients each frame, and the live moonlit edge are the cost. In the build both are painted once: each layer of mist into its own picture that is moved, not redrawn, and each creature's edge as section 21b says. The sketch keeps them live, since it is for looking.
 
+## 31b. One scenery engine, and the angle of view
+
+The Fireworks places are drawn by a scenery engine another session wrote (`src/assets/js/games/scenery/` on `task/fireworks-shells`: `engine.js`, `kit.js`, `light.js`, `places.js`). A place there is a list of planes from far to near. Each plane is painted once in bare color from a kit of parts, with its height, its depth and how far it drifts, and the light of the hour and the lamps is laid on afterward. Things that move are drawn each frame on their plane.
+
+**The scene's definition can sit on that engine,** with the picture and the play kept apart:
+
+- **The picture** becomes that engine's: `planes`, each a list of kit parts, in place of this plan's `props` set down by angle. The fire is one more lamp in its light. The kit gains what a wood needs: pines, oaks, willows, birches, undergrowth, rocks, water with banks, and the camp's own things.
+- **The play** stays this plan's: `paths`, `waves`, `creatures`, `fuel`, `music`, `line`, and the words. The rules know only how far a creature is from the fire and which way it comes; a view turns that into a place on the screen.
+- **One thing is added to the engine:** a ground the creatures walk on, with the pool of the fire's light lying on it, and a function from a creature's way and distance to a place and a size. The Fireworks places have no ground that anything crosses.
+
+**The angle.** A still of the clearing from a low angle is on the second private page, beside the view from above.
+
+| | From above, as the sketch plays | From a low angle, as the still shows |
+|---|---|---|
+| The picture | A map of a camp | A sky, a moon, a wood with a back to it, the camp in front |
+| Reading distance | The surest: how far on the screen is how far from the fire | By size and height, less surely; the pool lies flat |
+| Where creatures come from | Every side | The back and the sides only, or they cover the camp |
+| The keeper | Small | Large, in front, where a person's own picture reads |
+| Drawing | Five bodies from above, seven from the side | All twelve from the side: five to draw again |
+| The engine | Would need a view of its own | The Fireworks engine as it is, with a ground added |
+
+**Recommended: the low angle,** at about the still's tilt. It is the finer picture, it puts the player's own keeper where it can be seen, and it lets one hand and one engine draw Fireworks and this game. What it loses in reading distance is given back twice over: the pool's edge on the ground, and each creature's word brightening as it steps into the light. The sketch stays from above, since it is what the owner is playing; the first release would be built low. This is a decision for the owner, with the still to judge by.
+
 ## 32. Not verified, part three
 
 - No person has played the reworked sketch. Whether throws read at 100 words a minute without clutter is judged from the sketch by eye, at pace 100 with the game typing.
