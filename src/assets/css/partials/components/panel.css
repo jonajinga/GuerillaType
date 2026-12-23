@@ -85,28 +85,15 @@ html[data-panel-open] body > :not(dialog, .backdrop, #toast, [data-tippy-root]){
 .gt-panel .gt-panel__main.site-main:has(> .page__head:not(:has(> :not(h1)))){padding-top:var(--space-4)}
 .gt-panel__status{color:var(--fg-1);margin:var(--space-6) 0}
 
-/* A short fade in, unless motion is to be kept down. No slide. */
-@media (prefers-reduced-motion:no-preference){
-  .gt-panel[open]{animation:gt-panel-in var(--t-enter) var(--ease-spring)}
-}
-@keyframes gt-panel-in{from{opacity:0}}
-/* The fade out; the panel keeps its column while it fades. */
+/* A short fade in, and no slide (components/sheet.css, "Opening and closing"). */
+.gt-panel{--from:none}
+/* The panel keeps its column while it fades out. */
 @supports (overlay:auto){
   @media (prefers-reduced-motion:no-preference){
     dialog.gt-panel{display:flex;flex-direction:column}
     dialog.gt-panel:not([open]){display:none}
   }
 }
-@supports (overlay:auto){
-  @media (prefers-reduced-motion:no-preference){
-    dialog.gt-panel{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
-    dialog.gt-panel:not([open]){opacity:0}
-    dialog.gt-panel::backdrop{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
-    dialog.gt-panel:not([open])::backdrop{opacity:0}
-  }
-}
-
-
 /* High contrast mode: the bar keeps an edge of its own. */
 @media (forced-colors:active){
   .gt-panel__bar{border-bottom-color:CanvasText}

@@ -131,6 +131,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - On the workbench, new colors cross the keyboard from left to right, and the keys of another board come up in the same order (dressKeyboard). Nothing moves on the first drawing or with less motion asked for.
 - A thing bought in the Shop lands in its sheet, once (social/item-sheet.js), and its drawing no longer empties while the sheet changes its words. check-depot holds it.
 - check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
+## Release TBA (M3): one opening, one closing, one dim (2026-12-22)
+
+- plans/motion-2.md, M3. components/sheet.css has one rule for every dialog, sheet and panel, in place of seven copies. Openings were keyframes and closings transitions, so a sheet closed in its first 350 ms vanished in one frame; both are transitions with a starting style now, and each goes from where it is. A frame that stands elsewhere sets --from beside its place.
+- A sheet is solid from its first frame and travels up from below the edge, on --ease, since the spring would lift its lower edge off the screen's. A box on a computer, which opened in one frame, rises 8 px as it fades in.
+- The dim comes and goes with its sheet, at .35 everywhere (dialog.css); it had five strengths. Search on a phone, the settings panel and a place's choices in the room keep their own ground.
+- Share, the tour's card and the picture viewer join. Share keeps the room of its status line and of a short link still being made (data-held), so its buttons do not move when they come. The viewer has the picture's own shape before it loads: it went from 0 by 0 to 455 by 648 in seven steps.
+- A closing dialog takes no presses, so a tap goes to the page behind it.
+- Gate: motion has a part O. On the train it fails 8 of 13.
+
 ## Release TBA (M2): the key answers at once (2026-12-22)
 
 - plans/motion-2.md, M2, by the owner's yes to its questions 1 and 2. .tt-char lost its 60 ms color transition, so a letter is drawn typed in the key's own frame; the look named Fade keeps its own.
