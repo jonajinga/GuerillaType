@@ -23,9 +23,9 @@ import { PLACES } from "./scenery/places.js";
 export function createStage(box, { place = "square", hour = "night", season = "summer", weather = "clear", reduced = false } = {}) {
   const make = (inPage = true) => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); if (inPage) { c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); } return c; };
   const back = make(), air = make(), front = make(), low = make(false);
-  let w = 0, h = 0, u = 400, dpr = 1, t = 0, sky = null, ground = null, land = null, glows = [], boards = [], slow = 0, share = 1, busyLow = false, look = { place, hour, season, weather };
+  let w = 0, h = 0, u = 400, dpr = 1, t = 0, sky = null, ground = null, land = null, glows = [], boards = [], swell = null, dim = 0, slow = 0, share = 1, busyLow = false, look = { place, hour, season, weather };
   const seed = Math.floor(Math.random() * 2 ** 31), day = () => look.hour === "day" || look.hour === "dawn";
-  const engine = (canvas) => { const s = createShellSky(canvas, { ground: day() ? [214, 226, 236] : [12, 18, 32], palette: day() ? DAY_COLORS : NIGHT_COLORS, u, keep: false, seed }); s.resize(w, h); return s; };
+  const engine = (canvas) => { const s = createShellSky(canvas, { ground: day() ? [214, 226, 236] : [12, 18, 32], palette: day() ? DAY_COLORS : NIGHT_COLORS, u, keep: false, seed, shared: true }); s.resize(w, h); return s; };
 
   function resize(nw, nh) {
     if (!nw || !nh) return;
@@ -40,7 +40,7 @@ export function createStage(box, { place = "square", hour = "night", season = "s
     const b = back.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0); land.sky(b);
     paint(0);
   }
-  const paint = (dt) => land.draw(front.getContext("2d"), t, dt, { glows, u, under: busyLow ? [back, air, low] : [back, air], low: busyLow ? low : null, boards });
+  const paint = (dt) => land.draw(front.getContext("2d"), t, dt, { glows, u, under: busyLow ? [back, air, low] : [back, air], low: busyLow ? low : null, boards, dim });
 
   /* Another place, hour, season, or weather. */
   function move(next) {
@@ -57,6 +57,10 @@ export function createStage(box, { place = "square", hour = "night", season = "s
     t += dt;
     const t0 = performance.now(), n = sky.draw(t), m = ground.draw(t);
     busyLow = m > 0;
+    /* The town turns its lamps down as the sky fills: by the finale's own
+       measure, or by how much is in the air. */
+    let want = Math.min(0.3, n * 0.018); if (swell) { const q = t - swell.t0; want = 0; for (let i = 1; i < swell.at.length; i++) { const [a, x] = swell.at[i - 1], [b, y] = swell.at[i]; if (q >= a && q <= b) want = x + ((y - x) * (q - a)) / (b - a || 1); } if (q > swell.at[swell.at.length - 1][0]) swell = null; }
+    dim += (want - dim) * Math.min(1, dt * 1.6);
     glows = glows.filter((b) => t - b.at < (b.lasts || 1.9)); boards = boards.filter((b) => t - b.t < b.lasts);
     paint(dt);
     slow = performance.now() - t0 > 14 ? slow + 1 : Math.max(0, slow - 1);
@@ -90,10 +94,10 @@ export function createStage(box, { place = "square", hour = "night", season = "s
     paint(0);
     hush = setTimeout(() => { air.style.transition = "opacity .8s linear"; air.style.opacity = "0"; glows = []; boards = []; busyLow = false; paint(0); }, hold);
   }
-  function clear() { clearTimeout(hush); air.style.opacity = "1"; glows = []; boards = []; busyLow = false; sky = engine(air); ground = engine(low); }
+  function clear() { clearTimeout(hush); air.style.opacity = "1"; glows = []; boards = []; swell = null; busyLow = false; sky = engine(air); ground = engine(low); }
   resize(box.clientWidth, box.clientHeight);
   return {
-    resize, step, send, still, clear, move, forget: (e, age) => sky.forget(e, age), crowd(n) { share = n / 100; land.crowd(share); }, cheer(s) { land.cheer(s); },
+    resize, step, send, swell(at) { swell = { t0: t, at }; }, still, clear, move, forget: (e, age) => sky.forget(e, age), crowd(n) { share = n / 100; land.crowd(share); }, cheer(s) { land.cheer(s); },
     remove() { clearTimeout(hush); for (const c of [back, air, front]) c.remove(); },
     get now() { return t; }, get size() { return { w, h, u, foot: land.foot, at: land.at }; }, get look() { return look; }, get people() { return land.people; }, reduced, get spare() { return sky.spare; },
   };

@@ -32,7 +32,8 @@ export const DAY_COLORS = Object.freeze([[178, 115, 0], [207, 61, 32], [20, 128,
 /* ── drawing in the round ── */
 const lean = (rand) => { const a = rand() * TAU, b = 0.25 + rand() * 0.9; return [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)]; };
 const turned = ([x, y, z], [ca, sa, cb, sb]) => { const y1 = y * cb - z * sb; return [x * ca - y1 * sa, x * sa + y1 * ca, y * sb + z * cb]; };
-const ball = (n, size = 1, second = 0) => Array.from({ length: n }, (_, i) => { const z = 1 - (2 * i + 1) / n, r = Math.sqrt(1 - z * z), a = i * 2.39996; return [Math.cos(a) * r * size, Math.sin(a) * r * size, second]; });
+/* Thick with stars: half as many again as a recipe asks for. */
+const ball = (few, size = 1, second = 0, n = Math.round(few * 1.5)) => Array.from({ length: n }, (_, i) => { const z = 1 - (2 * i + 1) / n, r = Math.sqrt(1 - z * z), a = i * 2.39996; return [Math.cos(a) * r * size, Math.sin(a) * r * size, second]; });
 const hoop = (n, size, tilt, second = 0) => Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU, [x, y] = turned([Math.cos(a) * size, Math.sin(a) * size, 0], tilt); return [x, y, second]; });
 const round = (n, f) => Array.from({ length: n }, (_, i) => f((i / n) * TAU, i)).flat();
 const line = (corners, gap, second = 0) => {
@@ -201,8 +202,8 @@ export const LOW = new Set([...SHELLS.filter((v) => v.group === "ground" && v.id
    caller has decided. */
 export function throwShell(id, { t = 0, x, y, w, h, u, rand, colors = SETS[Math.floor(rand() * SETS.length)], size = 1, letter = "g", word = "", named = false, wind = 0, lift = 0, from = null, foot = h, at = null }) {
   const up = lift || 0.62 + rand() * 0.22, [c1, c2, c3] = colors;
-  const k = { t, lift: up, x, y, w, h, u, rand, c1, c2, c3, letter, word, named, wind, foot, at: at || Object.assign((a, b) => [w / 2 + a * (h / 720), h - b * (h / 720)], { scale: h / 720 }), from: from ?? x + (rand() - 0.5) * u * 0.24, r: u * 0.27 * size * (0.9 + rand() * 0.22) };
-  return (SHELL[id] || SHELL.peony).make(k).map((e) => ({ ...e, shell: id, low: LOW.has(id) }));
+  const k = { t, lift: up, x, y, w, h, u, rand, c1, c2, c3, letter, word, named, wind, foot, at: at || Object.assign((a, b) => [w / 2 + a * (h / 720), h - b * (h / 720)], { scale: h / 720 }), from: from ?? x + (rand() - 0.5) * u * 0.24, r: u * 0.31 * size * (0.9 + rand() * 0.22) };
+  return (SHELL[id] || SHELL.peony).make(k).map((e) => ({ ...(e.kind === "shell" ? { ...e, heart: e.holds || e.r < 30 ? 0 : 0.8, tail: e.tail > 0.1 && !e.holds ? e.tail * 1.35 : e.tail } : e), shell: id, low: LOW.has(id) }));
 }
 
 /* The lights: a burst may light the air only when none has for GLOW_GAP
@@ -258,40 +259,60 @@ export const lineFor = (share) => (share >= 1 ? "set-piece" : LINE[Math.max(0, M
 
 /* ── the finale ──
    Made from the show that was typed, so no two are alike. `typed` is what
-   went up, in order: [{ id, word, colors }].
+   went up, in order: [{ id, word, colors }]. It builds, and never lets the
+   sky go empty: something broad and slow always hangs behind what is quick.
 
      1  the ground opens, from the edges in, and the place's own piece burns
-     2  the show again in small, faster and faster, left and right by turns
-     3  the longest clean word, written across the sky a letter at a time
-     4  everything: the ground, a wall of fire, three great willows of gold, one over all
-     5  stardust, and quiet
+     2  the show again, faster and faster, in two depths: large and near,
+        small and far, with a willow behind every third
+     3  the longest clean word, written across the sky a letter at a time,
+        over the last of the gold
+     4  brocades from edge to edge, then color all through them, then a second
+        row above, and the ground and a wall of fire under it all
+     5  one over everything, a third of the stage and more, that crackles
+     6  stardust, and quiet
 
-   Gives back the events and how long it lasts. */
+   Broad shells of gold fill a sky without a flash, which is why they carry
+   it. Gives back the events, how long it lasts, and `swell`: [time, how full
+   the show is, 0 to 1], by which the town dims its windows. */
 export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, place = "square" }) {
   const out = [], word = typed.map((v) => String(v.word || "").replace(/[^A-Za-z]/g, "")).filter((v) => v.length <= 9).sort((a, b) => b.length - a.length)[0] || "";
   const send = (id, at, x, y, o = {}) => out.push(...throwShell(id, { t: Math.max(0, at), x: x * w, y: y * h, w, h, u, rand, foot, at: put, ...o }));
+  /* A wide stage wants more shells across it than a phone does. */
+  const wide = Math.max(1, Math.min(2.1, w / u)), GOLDS = [[C.AMBER, C.GOLD, C.WHITE], [C.GOLD, C.WHITE, C.WHITE], [C.SILVER, C.WHITE, C.BLUE]];
   let at = t;
   for (const [i, x] of [0.08, 0.92, 0.24, 0.76].entries()) send("mine", at + i * 0.16, x, 1, { colors: SETS[(i * 5) % SETS.length] });
   send((OWN[place] || OWN.square).find((i) => LOW.has(i)), at + 0.3, 0.5, 1);
-  at += 0.9;
-  const again = typed.filter((v) => SHELL[v.id] && !LOW.has(v.id) && SHELL[v.id].group !== "stars").slice(-12);
+  send("silver-willow", at + 0.2, 0.3, 0.3, { size: 1.15, lift: 0.7 }); send("willow", at + 0.55, 0.7, 0.28, { size: 1.15, lift: 0.7 });
+  at += 1.1;
+  const kept = typed.filter((v) => SHELL[v.id] && !LOW.has(v.id) && SHELL[v.id].group !== "stars" && SHELL[v.id].group !== "ground"), again = (kept.length ? kept : [{ id: "peony", colors: SETS[0] }]).slice(-14);
+  while (again.length < 12) again.push(again[again.length % Math.max(1, kept.length)]);
   for (const [i, v] of again.entries()) {
-    const side = i % 2 ? 1 : -1;
-    send(v.id, at, 0.5 + side * (0.16 + 0.24 * rand()), 0.2 + 0.26 * rand(), { colors: v.colors, size: 0.72, letter: v.letter || "g", lift: 0.6 });
-    at += Math.max(0.17, 0.46 - i * 0.03);
+    const side = i % 2 ? 1 : -1, x = 0.5 + side * (0.08 + 0.34 * ((i * 0.618) % 1));
+    send(v.id, at, x, 0.2 + 0.2 * rand(), { colors: v.colors, size: 0.95 + 0.2 * rand(), letter: v.letter || "g", lift: 0.6 });
+    for (let j = 0; j < Math.round(wide); j++) send(["peony", "hoop", "eye", "spider"][(i + j) % 4], at + 0.1 + 0.12 * j, 0.5 - side * (0.1 + 0.36 * rand()), 0.36 + 0.12 * rand(), { size: 0.5, lift: 0.5, colors: SETS[(i * 3 + j * 7) % SETS.length] });
+    if (i % 3 === 2) send(i % 2 ? "willow" : "brocade", at + 0.05, 0.5 - side * 0.24, 0.26, { size: 1.15, lift: 0.7, colors: GOLDS[i % 3] });
+    at += Math.max(0.19, 0.44 - i * 0.024);
   }
-  at += 0.9;
+  at += 0.7;
   if (word) {
-    const n = word.length, wide = Math.min(0.86, (n * u * 0.17) / w), each = (wide * w) / n;
-    [...word].forEach((ch, i) => { out.push({ kind: "shell", t: at + i * 0.13, lift: 0.5, from: w * (0.5 - wide / 2) + each * (i + 0.5), x: w * (0.5 - wide / 2) + each * (i + 0.5), y: h * 0.3, r: each * 0.5, dots: letterDots(ch, 1.05, 0.15), loose: 0, holds: true, fall: 0.012, tail: 0.08, hang: 1.35, life: 2.6 - i * 0.1, glitter: 0.88, c1: C.GOLD, c2: C.WHITE, loud: 0.3, glow: i === 0, pitch: 1.1 + i * 0.06, voices: ["bell"], shell: "letter" }); });
-    at += 1.9 + n * 0.13;
+    const n = word.length, span = Math.min(0.88, (n * u * 0.18) / w), each = (span * w) / n;
+    [...word].forEach((ch, i) => { const x = w * (0.5 - span / 2) + each * (i + 0.5); out.push({ kind: "shell", t: at + i * 0.13, lift: 0.5, from: x, x, y: h * 0.26, r: each * 0.5, dots: letterDots(ch, 1.05, 0.13), loose: 0, holds: true, fall: 0.012, tail: 0.08, hang: 1.35, life: 2.6 - i * 0.1, glitter: 0.88, c1: C.GOLD, c2: C.WHITE, loud: 0.3, glow: i === 0, pitch: 1.1 + i * 0.06, voices: ["bell"], shell: "letter" }); });
+    at += 1.5 + n * 0.13;
   }
+  const full = at;
   for (const [i, x] of [0.06, 0.94, 0.2, 0.8, 0.35, 0.65].entries()) send(i % 3 === 2 ? "candles" : "mine", at + i * 0.09, x, 1, { colors: SETS[(i * 7 + 3) % SETS.length] });
-  send("silver-willow", at + 0.2, 0.24, 0.32, { size: 1.25, lift: 0.7 }); send("silver-willow", at + 0.36, 0.76, 0.32, { size: 1.25, lift: 0.7 });
-  for (let i = 0; i < 7; i++) send(["chrysanthemum", "eye", "two-hoops", "peony"][i % 4], at + 0.7 + i * 0.16, 0.12 + 0.76 * rand(), 0.14 + 0.3 * rand(), { size: 0.7, lift: 0.55 });
-  send("wall", at + 0.7, 0.5, 1); send("brocade", at + 1.35, 0.5, 0.3, { size: 1.9, lift: 0.85 });
-  send("popcorn", at + 2.0, 0.5, 0.32, { size: 1.5, lift: 0.7, colors: [C.GOLD, C.WHITE, C.WHITE] });
-  send("stardust", at + 3.6, 0.5, 0.3, { size: 1.6, lift: 0.8 });
+  /* A row of gold from the middle to both edges, and another over it. */
+  const row = Math.max(3, Math.round(2.4 * wide)) | 1, mid = (row - 1) / 2, spread = (i) => 0.5 + ((i - mid) / Math.max(1, mid)) * 0.42;
+  for (let i = 0; i < row; i++) send(i % 2 ? "silver-willow" : "brocade", at + 0.2 + Math.abs(i - mid) * 0.24, spread(i), 0.32, { size: 1.35, lift: 0.7, colors: GOLDS[i % 3] });
+  send("wall", at + 0.9, 0.5, 1);
+  const many = Math.round(9 * wide);
+  for (let i = 0; i < many; i++) send(["chrysanthemum", "eye", "harlequin", "peony", "turncoat", "crossette"][i % 6], at + 1.0 + i * (2.2 / many), 0.06 + 0.88 * ((i * 0.618 + 0.13) % 1), 0.12 + 0.28 * ((i * 0.377) % 1), { size: 0.95, lift: 0.55, colors: SETS[(i * 5 + 1) % SETS.length] });
+  for (let i = 0; i < row - 1; i++) send(i % 2 ? "brocade" : "willow", at + 2.1 + i * 0.16, spread(i + 0.5), 0.2, { size: 1.4, lift: 0.75, colors: GOLDS[(i + 1) % 3] });
+  send("blossoms", at + 2.6, 0.26, 0.3, { size: 1.2 }); send("blossoms", at + 2.9, 0.74, 0.3, { size: 1.2 });
+  send("brocade", at + 3.4, 0.5, 0.3, { size: Math.min(2.1, 1.3 + wide * 0.4), lift: 0.9, colors: GOLDS[0] });
+  send("popcorn", at + 4.1, 0.5, 0.32, { size: 1.8, lift: 0.7, colors: [C.GOLD, C.WHITE, C.WHITE] });
+  send("stardust", at + 5.6, 0.5, 0.3, { size: 1.9, lift: 0.8 });
   lights(out);
-  return { events: out, lasts: at - t + 7.2, word };
+  return { events: out, lasts: at - t + 9.4, word, swell: [[0, 0], [t + 1.5, 0.25], [full - 0.4, 0.5], [full + 1.6, 1], [full + 5.2, 1], [full + 8, 0]] };
 }

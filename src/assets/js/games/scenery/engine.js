@@ -71,7 +71,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
 
   /* One frame of the ground. `under` are the canvases behind it (the sky,
      the shells), which the water shows upside down. */
-  function draw(g, t, dt, { glows = [], u = 500, under = [], low = null, boards = [] } = {}) {
+  function draw(g, t, dt, { glows = [], u = 500, under = [], low = null, boards = [], dim = 0 } = {}) {
     pour(glows, t, u); cheer = Math.max(0, cheer - dt);
     g.setTransform(res, 0, 0, res, 0, 0); g.clearRect(0, 0, w, h);
     const env = { t, dt, S, W, L, w, h, half: halfW, reduced, tone, lights, lit, season, hour, weather };
@@ -91,6 +91,9 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
       if (plane.live) live(g, plane, plane.live, env, dx);
       if (plane.wet && !plane.water) wet(g, plane, under, dx);
       /* What burns on the ground: before the houses, behind the crowd. */
+      /* The place falls back as the sky fills: a veil of night over it, and
+         none over what burns or over the crowd. */
+      if (dim > 0.01 && L.night && i === planes.length - 1) { g.globalCompositeOperation = "source-atop"; g.fillStyle = `rgba(7,10,26,${dim * 0.46})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = "source-over"; }
       if (i === planes.length - 1) for (const b of boards) board(g, b, t);
       if (low && i === planes.length - 1) { if (L.night) g.globalCompositeOperation = "lighter"; g.drawImage(low, 0, 0, w, h); g.globalCompositeOperation = "source-over"; }
       if (def.crowd && def.crowd.on === i) people(g, plane, t, dt, dx);

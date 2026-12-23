@@ -30,6 +30,7 @@
      c3, turns  a third color, taken at this share of its life
      sweep    its light goes round it, so many times a second (under 1.5)
      glitter  comes and goes from this share of its life, not only at the end
+     heart    a bright middle that fades slowly, so the burst has a body
      smoke    a night burst leaves smoke, and the next bursts light it
 
    And one more kind, "spray": sparks that each start at a place and a time of
@@ -146,13 +147,17 @@ const N = 5;
 
 /* `ground` is the color under the canvas; `palette` five colors of the
    caller's own ([r, g, b]), for a stage that keeps its own; `keep` false
-   lets go of what is over, for a show without an end. */
-export function createShellSky(canvas, { ground = [255, 255, 255], palette = null, u = 400, keep = true, seed = 1 } = {}) {
+   lets go of what is over, for a show without an end. `shared` shares the
+   soft light among all that is open, so that a full sky keeps its colors
+   and never burns to white. */
+export function createShellSky(canvas, { ground = [255, 255, 255], palette = null, u = 400, keep = true, seed = 1, shared = false } = {}) {
   const ctx = canvas.getContext("2d");
   const own = colorsOn(ground), night = own.night, colors = palette || own.colors;
   const hot = night ? [255, 252, 240] : null;
   let w = 0, h = 0, dpr = 1, thick = Math.max(1.3, Math.min(2.3, u / 340)), parts = [], lasts = 0, spare = 0, veil = null;
   const g = { u };
+  let haze = 1;                 // the same for smoke, which gathers
+  let part = 1;                 // the share of soft light each burst has now
   let rand = mulberry32(seed);
 
   /* One soft round spot for each color, drawn once and stamped. */
@@ -184,7 +189,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
         : s.dots;
       const own = e.dots || e.loose != null;
       parts.push({
-        kind: "burst", t: e.t + e.lift, speed: e.speed || 1, swirl: (e.swirl || 0) * TAU, wind: e.wind || 0, c3: e.c3, turns: e.turns || 0.45, sweep: e.sweep || 0, glitter: e.glitter ?? 0.62, x: e.x, y: e.y, r: e.r, c1: e.c1, c2: e.c2, glow: e.glow, extra: e.extra,
+        kind: "burst", t: e.t + e.lift, speed: e.speed || 1, swirl: (e.swirl || 0) * TAU, wind: e.wind || 0, c3: e.c3, turns: e.turns || 0.45, sweep: e.sweep || 0, heart: e.heart || 0, glitter: e.glitter ?? 0.62, x: e.x, y: e.y, r: e.r, c1: e.c1, c2: e.c2, glow: e.glow, extra: e.extra,
         life: e.life * (e.shape === "willow" ? 1.75 : Math.min(1.35, s.hang)), fall: e.holds ? s.fall : e.shape === "willow" ? 0.3 : 0.09 + s.fall * 0.5,
         tail: e.tail ?? (e.shape === "willow" ? 0.4 : loose ? 0.24 : 0.13),
         sparks: own ? ready(dots, e.r, rand, { turn: e.turn || 0, loose: e.loose ?? 0.03, rich: e.rich || 0 }) : ready(dots, e.r, rand, { turn: loose && e.shape !== "willow" ? rand() * TAU : 0, rich: loose && e.shape !== "willow" ? Math.round(e.r / 5) : 0 }),
@@ -263,19 +268,23 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   function burst(b, a) {
     const p = a / b.life, fade = fadeOf(p);
     if (night) {
-      if (b.glow && a < 0.5) spot(b.c1, b.x, b.y, b.r * (0.75 + a), 0.34 * (1 - a / 0.5) ** 1.5);
-      if (spare < 2) spot(b.c1, b.x, b.y + drop(a) * b.fall * g.u * 0.5, b.r * 1.15, 0.13 * fade * Math.min(1, a * 8));
+      if (b.glow && a < 0.5) spot(b.c1, b.x, b.y, b.r * (0.75 + a), part * 0.34 * (1 - a / 0.5) ** 1.5);
+      if (spare < 2) spot(b.c1, b.x, b.y + drop(a) * b.fall * g.u * 0.5, b.r * 1.15, part * 0.13 * fade * Math.min(1, a * 8));
+      if (b.heart) { const y = b.y + drop(a) * b.fall * g.u * 0.4, k = b.heart * Math.min(1, a * 7) * (1 - p) ** 1.5; spot(b.c1, b.x, y, b.r * (0.5 + 0.25 * p), 0.42 * k * part); spot(4, b.x, y, Math.min(b.r * 0.17, g.u * 0.06) * (1 + p), 0.5 * k * (1 - p) * part); }
     } else {
       for (const [x, y, r, s] of b.puffs) spot(s ? b.c2 : b.c1, b.x + x * b.r * going(a), b.y + y * b.r * going(a) + a * 7, b.r * r * (0.5 + 0.75 * going(a)), 0.3 * Math.min(1, a * 9) * (1 - Math.min(1, p)) ** 1.1);
     }
     let c1 = colors[b.c1], c2 = colors[b.c2];
     /* A color taken in flight, over a fifth of a second. */
     if (b.c3 != null && p > b.turns) { const k = Math.min(1, ((p - b.turns) * b.life) / 0.2); c1 = c1.map((v, i) => Math.round(v + (colors[b.c3][i] - v) * k)); }
-    const white = hot && a < 0.2;
+    const white = hot && a < (shared ? 0.09 : 0.2);
     const back = b.tail * (1 + a * 0.5);
-    if (!spare && night) { strokes(b, a, 0.2 * fade, css(c1), 0, back, thick * 4.2); strokes(b, a, 0.2 * fade, css(c2), 1, back, thick * 4.2); }
-    strokes(b, a, 0.5 * fade, css(c1), 0, back, thick);
-    strokes(b, a, 0.5 * fade, css(c2), 1, back, thick);
+    if (!spare && night) { strokes(b, a, 0.2 * fade * part, css(c1), 0, back, thick * 4.2); strokes(b, a, 0.2 * fade * part, css(c2), 1, back, thick * 4.2); }
+    /* Where every tail starts from one point they would add up to white, so
+       a shared sky lets a thick one begin faint. */
+    const thin = shared ? 0.5 * Math.min(1, 0.4 + a * 1.5) * Math.sqrt(part) : 0.5;
+    strokes(b, a, thin * fade, css(c1), 0, back, thick);
+    strokes(b, a, thin * fade, css(c2), 1, back, thick);
     /* The head of each spark, brighter and thicker. */
     strokes(b, a, fade, white ? css(hot) : css(c1), 0, 0.022, thick * 1.75);
     strokes(b, a, fade, white ? css(hot) : css(c2), 1, 0.022, thick * 1.75);
@@ -340,7 +349,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       const k = (1 - d / 0.9) ** 1.6 * Math.max(0, 1 - Math.hypot(b.x - s.x, b.y - s.y) / (g.u * 1.1));
       if (k > light) { light = k; c = b.c1; }
     }
-    const alpha = body * (0.028 + 0.2 * light);
+    const alpha = body * (0.028 + 0.2 * light) * haze;
     if (alpha < 0.006) return;
     for (const [x, y, r] of s.puffs) spot(light ? c : 4, s.x + x * s.r * (0.8 + a * 0.12) + s.wind * a, s.y + y * s.r * 0.8 - a * 3, s.r * r * (1 + a * 0.2), alpha);
   }
@@ -428,6 +437,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     if (night) ctx.globalCompositeOperation = "lighter";
+    if (shared) { haze = 1 / Math.max(1, parts.reduce((n, b) => n + (b.kind === "smoke" && t > b.t ? 1 : 0), 0) / 2.5); let n = 0; for (const b of parts) if (b.kind === "burst" && t > b.t && t < b.t + b.life) n += Math.min(1.6, b.r / (g.u * 0.3)); part = 1 / Math.max(1, n / 2.2); }
     let lit = 0;
     for (const b of parts) {
       const a = t - b.t;
