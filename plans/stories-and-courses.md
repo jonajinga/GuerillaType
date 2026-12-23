@@ -342,7 +342,8 @@ Written while building, December 23, 2026.
 
 - **A poem's own words stay,** in a story offered to children too (the owner, December 23, 2026). "The Owl and the Pussy-Cat" is typed as Lear wrote it. In every sentence of ours she is the Cat.
 - **A story bound to keys names its lesson,** and the lessons page offers it after that lesson. It is no lesson and is in no count. It is not offered where any of the ten keys is elsewhere, the semicolon among them, which leaves out more layouts than the page's line about QWERTY does.
-- **C1 differs from this plan in three things.** The switch for checks that come back is on the page of subjects and not in Settings, beside what it governs. A check that is due shows there alone, and not yet in Practice. And a check is six questions the first time and four when it comes back.
+- **Where a returning check shows.** Decided by the coordinating session in the owner's place, December 23, 2026: the switch for checks that come back stands on the page of subjects, beside what it governs, and not in Settings, and a check that is due shows there alone. A later question is whether it should show in Practice too, once people use it.
+- **How long a check is.** Six questions the first time, and four when it comes back, with the words missed asked first.
 - **P4 is taken in parts:** the Owl first, then "Ozymandias", then Read to me.
 
 ## Not verified

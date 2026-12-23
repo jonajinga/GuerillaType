@@ -25,7 +25,7 @@ An answer needs its key word and not a whole sentence. Capital letters do not ma
 
 The check comes back two days later, and again a week after that, with four questions. The words you missed are asked first. Remembering a thing after a few days teaches more than reading it twice. The unit's row on [Subjects](/courses/) then says **Check due**.
 
-To stop this, turn off **Checks come back** on the same page.
+To stop this, turn off **Checks come back** at the foot of the [Subjects](/courses/) page.
 
 ### Follow a unit without the picture
 
