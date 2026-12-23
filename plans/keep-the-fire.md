@@ -903,6 +903,20 @@ For the record. All are free by the owner's word of December 23, 2026.
 
 Kept, because the game is better with them: one question at a time; words as plain text; a dark wood; creatures that run away; no streak of days; sounds that start low; nothing kept that makes a night easier; a pace chosen before Start.
 
+## 31a. The picture, raised, and what it costs
+
+The coordinating session played the reworked sketch and found the picture short of the site's best drawing. It was redrawn before the owner plays:
+
+- **An arm.** The keeper has an arm with a brand in its hand. It rests in the fire, winds back on a word's first letter, flicks at each key, and throws through on the last. A throw leaves from the brand's tip.
+- **An ember with a body.** A coal with a hot heart and a glow, shedding a tail of sparks, that lights the ground it passes over. The brand is a burning stick turning end over end.
+- **A composed ground.** A trodden ring, a log to sit on for each keeper, a pack, a kettle on a stone, a fallen trunk, a few large rocks, and small things in clumps, few of them.
+- **A wood with depth.** Far trees, small and pale; the ring of the wood with undergrowth at its feet; and a few great trees at the edges that frame the stage. Each scene has kinds of its own, a path the creatures come by, and moonlight through gaps.
+- **The river** has banks, stones, reeds, and the fire's glow broken on the water. **The mist** drifts in soft layers and lets the light through.
+- **No dashed ring.** The limit is the light's own edge. With motion off a thin line marks it as well.
+- **A streak is said by the flames and the sound:** the fire leaps, a ring goes out, embers fountain. The count beside the score shows the multiple.
+
+Measured again on the river, the dearest scene, by the stage's own work at the 95th percentile: 2.4 ms at speed; slowed four times, 16.3 ms at 1440 px and 13.1 ms at 390 px. That is over the 12 ms the build is held to. The mist, drawn as twelve soft gradients each frame, and the live moonlit edge are the cost. In the build both are painted once: each layer of mist into its own picture that is moved, not redrawn, and each creature's edge as section 21b says. The sketch keeps them live, since it is for looking.
+
 ## 32. Not verified, part three
 
 - No person has played the reworked sketch. Whether throws read at 100 words a minute without clutter is judged from the sketch by eye, at pace 100 with the game typing.
