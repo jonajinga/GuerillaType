@@ -296,3 +296,13 @@ A beginning ends with its hyphen and an ending starts with one. Left out of the 
 - Some entries belong to one flavor or one version: the regular expressions mix flavors, the Prolog list has names beyond the standard, the x86 list mixes directives of two assemblers, and the Pascal list has Object Pascal's names.
 - Markdown has 92 entries and Dockerfile 107, since the notations are small. Neither was filled out.
 - None of the forty has a leaderboard. A board is a decision of the account service, so `scripts/build-ranked-quotes.mjs` now names the twenty lists that have one. The same twenty have the challenge ladders and the drills; ladders for sixty would make Challenges a third longer than its ceiling allows.
+
+## 12. Lists from the library's own books (2026-12-23)
+
+32 lists, made by `scripts/wordlists/build-book-lists.mjs` from `src/data/books/` alone, with no dictionary and no other list, so they carry the site's CC0. The counts are our own, of the editions the library holds, and each list's page says so and claims no more.
+
+- **24 writers** (`writer-austen` to `writer-wodehouse`): words a writer used at least five times as often as the rest of the library, at least eight times, in three books or more. All 24 wrote in English; books in translation count only toward the rest of the library, since their words are the translator's.
+- **7 ages** (`age-1500-1660` to `age-1915-1935`): words used at least three times as often in the English books of those years, by five writers or more. A book stands in the age it was first published, by the library's own year. The first age rests on few books, and the diary of one writer weighs in it.
+- **Names from the novels** (`names-from-novels`): picked by eye from the capitalized words (`scripts/wordlists/book-names.json`), and ordered by use.
+
+A word counts only if five writers of the library or more print it in small letters. The rule passed a good deal that does not belong, so every list was read whole, and what was struck is in `scripts/wordlists/hold/books.json`: spellings that show how someone spoke, pieces of words, foreign words, words that are insults now, and words unfit for a classroom.

@@ -22,6 +22,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.
 - 14 medium and 36 long. Its sources are pages of the National Park Service, of NASA, and of the National Archives.
 - The coordinating session read it twice. The first reading found two faults in the sample and was not signed; the second, of all 50 on the next day, found one, in 0048, whose month is left out (notes/long-facts/inventions-1.md).
+## Release TBA (book-lists): lists from the library's own books (2026-12-23)
+
+- 32 English lists in a group of their own, Writers and ages: the words of 24 writers, the words of seven ages from 1500 to 1935, and names from the novels. They are counted from src/data/books/ by scripts/wordlists/build-book-lists.mjs (notes/wordlist-sources.md, section 12).
+- Every list was read whole for insults and fragments; what was struck is in scripts/wordlists/hold/books.json.
+- The filter Kind on Word lists puts a list under Words of a language only when it is one. The medical roots and abbreviations had stood there; they are under Themes now.
+
 ## Release TBA (code-lists): forty more code lists (2026-12-23)
 
 - Forty lists, from code-haskell to code-unix (6,717 entries), written fresh and read whole by a second reader (notes/wordlist-sources.md, section 11). Commands that destroy files or work are left out of Git, Unix, Vim, and Dockerfile.
