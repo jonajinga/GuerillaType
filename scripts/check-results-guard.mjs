@@ -17,6 +17,10 @@
    G. A typist who runs past the end by two or three keys, Enter and
       space among them, keeps the card. Enter pressed after a stop, but
       before the guard ends, acts when it ends.
+   H. The card comes soon (plans/motion-2.md, M9): between the last key
+      and the card the profiles are parsed at most 30 times, where it was 123;
+      the replay store is open before the run ends; and the words' chart
+      waits until its section is open.
    F. With any layout of the card (util/results-layout.js): its Edit is
       held and dimmed with the buttons, and with the actions hidden,
       Enter right after the run still does nothing. */
@@ -229,6 +233,41 @@ await Promise.all([
   await finishRun(p);
   const r = await keysAfter(p, [["Enter", 260]]);
   chk(r.left !== null && r.left >= 260 && r.left < 900, "G. Enter 0.26 s after the card is kept, and acts when the wait ends", JSON.stringify(r));
+  await ctx.close();
+}
+
+console.log("\nH. what stands between the last key and the card");
+{
+  const { ctx, p } = await openTest();
+  /* A run first, so that there are profiles to read. */
+  await finishRun(p);
+  await p.waitForTimeout(700);
+  await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" });
+  await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  await p.waitForTimeout(400);
+  await p.evaluate(() => {
+    const w = window.__end = { parses: 0, opens: 0, opensAtEnd: null, counting: false };
+    const parse = JSON.parse, open = IDBFactory.prototype.open;
+    JSON.parse = function (text, ...rest) {
+      if (w.counting && typeof text === "string" && text.length > 1000 && text === localStorage.getItem("tt:profiles")) w.parses++;
+      return parse.call(this, text, ...rest);
+    };
+    IDBFactory.prototype.open = function (...a) { w.opens++; return open.apply(this, a); };
+    /* Every key begins the count again, so the last one stands. */
+    window.addEventListener("keydown", () => { if (!document.getElementById("tt-results").hidden) return; w.counting = true; w.parses = 0; w.opensAtEnd = w.opens; }, true);
+    new MutationObserver(() => { if (!document.getElementById("tt-results").hidden) w.counting = false; }).observe(document.getElementById("tt-results"), { attributes: true, attributeFilter: ["hidden"] });
+  });
+  await finishRun(p, 45);
+  const end = await p.evaluate(() => window.__end);
+  chk(end.parses > 0 && end.parses <= 30, "H. the profiles are parsed at most 30 times", JSON.stringify(end));
+  chk(end.opensAtEnd > 0 && end.opens === end.opensAtEnd, "H. the replay store was opened during the run, not after it", JSON.stringify(end));
+  await p.waitForTimeout(900);
+  const chart = () => p.evaluate(() => document.querySelectorAll("#results-wpm-chart > *").length);
+  const closed = await chart();
+  await p.evaluate(() => { const d = document.getElementById("tt-results-details"); d.open = true; d.querySelector("#results-sec-words").open = true; });
+  await p.waitForTimeout(300);
+  const opened = await chart();
+  chk(closed === 0 && opened > 4, "H. the words' chart is drawn when its section opens", `${closed} parts, then ${opened}`);
   await ctx.close();
 }
 

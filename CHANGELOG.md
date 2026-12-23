@@ -327,6 +327,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - On the workbench, new colors cross the keyboard from left to right, and the keys of another board come up in the same order (dressKeyboard). Nothing moves on the first drawing or with less motion asked for.
 - A thing bought in the Shop lands in its sheet, once (social/item-sheet.js), and its drawing no longer empties while the sheet changes its words. check-depot holds it.
 - check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
+## Release TBA (M9): the card comes sooner (2026-12-23)
+
+- plans/motion-2.md, M9. At six times slower, from the last key to the card painted: 3.4 s to 1.3 s with a history of 1,000 runs, and 0.89 s to 0.67 s for a new visitor. Its own drawing went from 1.5 s to 0.3 s.
+- The wait was mostly one thing done over and over: between the last key and the card the stored profiles were read and parsed 123 times. The end of a run and its card are each one pass now, with one reading between saves (profiles.js, readingOnce), and 23 parses. A save made inside a pass reads afresh and lets the shared copy go; everything that listens for a save shares one reading.
+- engine/missions.js wrote out every day of the year for each task of the year's mission, several times a run. The days are kept, and each task asks only for the days that hold something.
+- The store for replays opens a second into the first run, so the card does not wait for it. The words' chart is drawn when its section opens, not while nobody can see it.
+- Not done: a card with the speed alone, painted before the run is saved. On a slow phone its number would stand at 0.00 while the save ran, and on a quick one there is nothing left to gain.
+- Read on the practice page lost a press made after its script had begun to answer and before the first text was set up (openRead found no text and returned). The press is kept now, as an earlier one already was. It is why check-swipe timed out now and then. Gate: read-mode presses at three moments of loading.
+- look-extras types its second run for six seconds by the clock, so its chart is always there. Nothing it tests was removed.
+- The closed picture menu is painted once after the last save of a run, not after each of three. Opening it paints it, as before.
+- The Shop's new motions take the set: the bar's visibility an easing, and the tried cursor's 90 ms a name (--step), as motion's part A asks.
+- Gate: results-guard has a part H. On the train it fails all three.
+
 ## Release TBA (M8): the races and the games (2026-12-22)
 
 - plans/motion-2.md, M8. In a live race the other cursor closes the difference between a guess and the place that arrives over 150 ms (live-run.js, theirShown); it hopped 9 to 40 px twice a second. At the finish the line about the racer beside you and the line between races have their room from the first paint, so Race again stays where it is.

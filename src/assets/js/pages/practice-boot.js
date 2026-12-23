@@ -63,7 +63,7 @@ import { kindOf as ownKindOf, typedChapters, indentsOf } from "../engine/text-ki
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, customBookSlug, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning, playRelease, releaseSoundOn, keyboardSoundOn, refreshKeyboardVoice } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
-import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
+import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn, readingOnce } from "../profiles.js";
 import { runTagsOf } from "../engine/social.js";
 import { mountPracticeTags } from "./practice-tags.js";
 import { noteModelLoaded } from "../engine/model-seen.js";
@@ -141,7 +141,7 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
    The custom-text store (engine/custom-text.js) loads with them, and at
    once for a text of your own, which needs it to draw anything. */
 let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpEarnedFigure, xpTallyTip, levelPercent, speedChange, mountRunTags, mountQuoteMarks, mountCardFavorite,
-  achievementById, achievementsCount, wireResultShare, setRunCard, setRunAlso, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
+  achievementById, achievementsCount, wireResultShare, setRunCard, setRunAlso, isOwnTextOf, textHash, warmReplays, saveRunReplay, skillMod, skillRef;
 let lateLoaded = false;
 let lateLoading = null;
 function loadLate() {
@@ -173,7 +173,7 @@ function loadLate() {
       achievementsCount = (p) => ach.earnedCount(ach.ACHIEVEMENTS, p);
       ({ wireResultShare, setRunCard, setRunAlso } = link);
       isOwnTextOf = link.isOwnText;
-      ({ textHash } = replay);
+      ({ textHash, warm: warmReplays } = replay);
       ({ saveRunReplay } = sess);
       lateLoaded = true;
     });
@@ -4150,7 +4150,7 @@ function startEngine(target) {
     onError: (ch, expected) => {
       if (engine) markMistake(ch, hintKey(keyFor(expected, engine.plainLetters)));
     },
-    onFinish: handleFinish,
+    onFinish: finishRun,
     onRunning: markRunning,
     onBegin: () => { if (document.documentElement.hasAttribute("data-tap-hint")) { document.documentElement.removeAttribute("data-tap-hint"); try { localStorage.setItem("tt:tapped", "1"); } catch {} } runProfileId = getActiveId(); if (retyping) { beginKeyboardVeil(); return; } if (savingOn()) noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; beginKeyboardVeil(); },
     onResume: () => paintPauseButton(engine),
@@ -4564,7 +4564,7 @@ function handleFailed(result) {
   if (modelBeforeRun) {
     try { Object.assign(model, JSON.parse(modelBeforeRun)); } catch {}
   }
-  renderResults(result);
+  showCard(result);
 }
 
 /* Save results (the owner, December 13, 2026): on unless turned off,
@@ -4598,7 +4598,7 @@ function handleUnsaved(result) {
   if (modelBeforeRun) {
     try { Object.assign(model, JSON.parse(modelBeforeRun)); } catch {}
   }
-  renderResults(result);
+  showCard(result);
 }
 
 /* A finished run's speed and raw speed to the two decimals the record
@@ -4630,6 +4630,12 @@ function quietAids() {
   handGuideNext(null);
 }
 
+/* The end of a run and its card each read the profile dozens of times
+   over. Each is one pass, with one reading between its saves
+   (profiles.js, readingOnce). */
+function finishRun(result) { readingOnce(() => handleFinish(result)); }
+function showCard(result) { readingOnce(() => renderResults(result)); }
+
 function handleFinish(result) {
   flushStarted();
   testLinkRunEnded();
@@ -4644,7 +4650,7 @@ function handleFinish(result) {
      drawn (loadLate); a run that ends before they arrive, an Escape
      pressed in the first second, waits for them. */
   if (!lateLoaded) {
-    loadLate().then(() => handleFinish(result), (err) => {
+    loadLate().then(() => finishRun(result), (err) => {
       console.error(err);
       toast("This result could not be saved, because part of the page did not load. Reload the page to try again.");
     });
@@ -4655,14 +4661,14 @@ function handleFinish(result) {
      without a reading, and the next one has it). */
   if (!result._refTried && skillLangs().some((l) => !skillRef.referenceFor(l))) {
     result._refTried = true;
-    Promise.all(skillLangs().map((l) => skillRef.loadReference(l))).then(() => handleFinish(result), () => handleFinish(result));
+    Promise.all(skillLangs().map((l) => skillRef.loadReference(l))).then(() => finishRun(result), () => finishRun(result));
     return;
   }
   /* A ranked run is posted first, and waits a moment to hear whether it
      counts, so that all it earns is settled once (engine/paid.js). */
   if (ranked && ranked.judge && !result._judged && !result.failed && savingOn()) {
     result._judged = true;
-    ranked.judge(result, { stopped: !!(engine && engine._stopped), layout: state.layout }, (no) => { result.uncounted = no; handleFinish(result); });
+    ranked.judge(result, { stopped: !!(engine && engine._stopped), layout: state.layout }, (no) => { result.uncounted = no; finishRun(result); });
     return;
   }
   /* Where this run stopped in the whole text, for Read (below): the
@@ -5391,11 +5397,11 @@ async function presentResults(result, replayWrite) {
   countBreak(result);
   if (result._autoAdvance && !result._breakDue) {
     autoAdvance(result)
-      .then((done) => { if (!done) renderResults(result); })
-      .catch((err) => { console.warn("[auto-advance]", err); renderResults(result); });
+      .then((done) => { if (!done) showCard(result); })
+      .catch((err) => { console.warn("[auto-advance]", err); showCard(result); });
     return;
   }
-  renderResults(result);
+  showCard(result);
 }
 
 /* ── Auto-advance ──────────────────────────────────────────────────
@@ -6852,12 +6858,16 @@ const FIGURES_TIP = "Speed counts whole words with no mistake left in them. Raw 
 /* The bold face of the card's large number is used nowhere before the
    first card of a visit, so that card was drawn in another face for some
    frames and its number then grew by a digit's width. It is asked for a
-   second into the first run, when it holds up nothing. */
+   second into the first run, when it holds up nothing, and so is the
+   store the run's replay goes to (engine/replay-store.js, warm). */
 {
   const seen = new MutationObserver(() => {
     if (!document.body.hasAttribute("data-running")) return;
     seen.disconnect();
-    setTimeout(() => { try { document.fonts.load('700 1em "Inter GT"', "0").catch(() => {}); } catch { /* the card asks for it itself */ } }, 1000);
+    setTimeout(() => {
+      try { document.fonts.load('700 1em "Inter GT"', "0").catch(() => {}); } catch { /* the card asks for it itself */ }
+      if (warmReplays && savingOn() && !onceRun()) warmReplays();
+    }, 1000);
   });
   seen.observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
 }
@@ -8615,12 +8625,14 @@ window.ttToggleDecor = async (key, viaKeyboard = false) => {
 
 function drawSessionChart(svg, wpms) {
   if (!svg || !wpms || wpms.length < 2) return;
+  /* In a closed Details it would be drawn for nobody, and measured to no
+     width; opening Details or its section draws it. */
+  if (svg.closest("details:not([open])")) return;
   /* Drawn in the person's unit, with a margin of 5 wpm above. */
   const samples = wpms.map((w) => toUnit(w, unitNow));
   const pad = toUnit(5, unitNow);
   /* Drawn at the width it is shown at, so its tick text is its own
-     12 px on a phone too (plans/quiet.md, standard 3). In a closed
-     Details it has no width yet, and is drawn again as Details opens. */
+     12 px on a phone too (plans/quiet.md, standard 3). */
   const W = Math.max(280, Math.round(svg.getBoundingClientRect().width) || 640), H = 160, PAD_L = 48, PAD_R = 12, PAD_T = 12, PAD_B = 22;
   /* From zero, or fitted to the words' speeds (Settings > After a run >
      Charts start at zero; util/number-look.js). */
@@ -11276,6 +11288,7 @@ let readOpening = false;
 /* Counts the presses that close Read, so a reader still on its way when
    Read is pressed again is not drawn after all. */
 let readToken = 0;
+let firstTextUp = false;
 const READ_MODES = new Set(["quote", "idiom", "poem", "parable"]);
 /* The id of the library text on the page: a piece's own, or the myth's,
    the recipe's or the letter's, which the puzzle run holds. */
@@ -11520,6 +11533,9 @@ if (readBtn) {
       toast("Read waits until the test ends. End it, and Read opens where you stopped.");
       return;
     }
+    /* The first text is still being set up: the press is kept, as one made
+       before this listener is, and the end of the first boot opens it. */
+    if (!firstTextUp) { window.ttReadAsked = true; return; }
     if (readCtl || readOpening) { readToken++; closeRead({ focus: true }); }
     else openRead();
   });
@@ -11901,6 +11917,7 @@ takeAskedLength();
 /* Read pressed while the page was still loading (the test bar keeps the
    press): it opens once the first text is set up. */
 boot().then(() => {
+  firstTextUp = true;
   if (!window.ttReadAsked) return;
   window.ttReadAsked = false;
   openRead();

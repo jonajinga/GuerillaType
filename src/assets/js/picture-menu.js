@@ -210,7 +210,17 @@ if (menu && button) {
   wide.addEventListener("change", () => { if (menu.open) place(); });
   window.addEventListener("resize", () => { if (menu.open) place(); }, { passive: true });
   window.addEventListener("gt:purse", () => { if (cardMod) loadCard().then((m) => m.paintCard(menu)).catch(() => {}); });
-  window.addEventListener("gt:profiles-saved", () => { if (menu.open) paintSound(); if (cardMod) loadCard().then((m) => m.paintCard(menu)).catch(() => {}); });
+  /* The end of a run saves three times or more. With the menu open each
+     save shows at once; closed, one painting after the last is enough, and
+     the results card does not wait for the others (plans/motion-2.md, M9). */
+  let due = 0;
+  window.addEventListener("gt:profiles-saved", () => {
+    if (menu.open) paintSound();
+    if (!cardMod) return;
+    clearTimeout(due);
+    const paint = () => { due = 0; loadCard().then((m) => m.paintCard(menu)).catch(() => {}); };
+    if (menu.open) paint(); else due = setTimeout(paint, 250);
+  });
   /* The card, picture and all, is painted once the page is idle, from
      this browser alone, so it is whole when the menu opens and not
      drawn piece by piece after. Nothing is stored. */
