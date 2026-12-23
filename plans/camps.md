@@ -1,6 +1,6 @@
 # Camps: one fire, kept by friends
 
-Written December 22, 2026. A plan with boards; nothing here is built. [Groups](groups.md) holds what camps share with classes and families: the way in, places, walls, safety, and cost. "Camps" in [boards.md](boards.md) stands unless a line here says otherwise.
+Written December 22, 2026. A plan with boards. The owner's decisions of December 23, 2026, and what they hold back, are in [groups.md](groups.md) and stand over this plan. [Groups](groups.md) holds what camps share with classes and families: the way in, places, walls, safety, and cost. "Camps" in [boards.md](boards.md) stands unless a line here says otherwise.
 
 ## What it is for
 

@@ -1,6 +1,6 @@
 # Classes
 
-Written December 22, 2026. Nothing here is built. What classes share with camps and families is in [groups.md](groups.md). The owner's answers S.1 to S.7 are in [boards.md](boards.md); where this plan would change one, it says so.
+Written December 22, 2026. The owner's decisions of December 23, 2026, and what they hold back, are in [groups.md](groups.md) and stand over this plan. What classes share with camps and families is in [groups.md](groups.md). The owner's answers S.1 to S.7 are in [boards.md](boards.md); where this plan would change one, it says so.
 
 ## What it is for
 

@@ -1,6 +1,6 @@
 # Families
 
-Written December 22, 2026. Nothing here is built. [Groups](groups.md) holds what families share with camps and classes. The boards are in `notes/boards/groups/`.
+Written December 22, 2026. The owner's decisions of December 23, 2026, and what they hold back, are in [groups.md](groups.md) and stand over this plan. [Groups](groups.md) holds what families share with camps and classes. The boards are in `notes/boards/groups/`.
 
 ## What it is for
 
@@ -73,6 +73,8 @@ It ends by itself after about five minutes, with **Done for today**.
 | `families-new`, `families-grandmother`, `families-thirteen` | Adding a child, what a link opens, and moving up at 13. |
 
 ### The heart of it: a picture book the family types
+
+**Alone, by turns, or side by side.** At the start the book asks who types it: One person, or Take turns. The choice can be changed at any verse, nobody waits for anybody, and one person may type the whole book or finish one begun together. The title page names whoever typed it: "Made by Mia", or "Made by Mia and Dad".
 
 The first book is "I Saw a Ship A-Sailing", in four verses. They draw the ship, then its silk sails and apples, then its white mice, and last its captain, a duck.
 

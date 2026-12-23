@@ -4,9 +4,50 @@ Written December 22, 2026, at the owner's request: "Have agents/teams of agents 
 
 Nothing here is built. Each part has its own plan: [camps](camps.md), [classes](classes.md), and [families](families.md). This one holds what they share: the way in, people and roles, who sees what, safety, cost, and what a person sees who is in all three at once. The boards are in `notes/boards/groups/`; its README says how to write them, take their pictures, and measure their faults.
 
+## The owner's decisions, December 23, 2026
+
+Their words: "Yes to all, no I won't find a class. No lawyer either. Also make sure family [members] can type full books alone if they want to." Where the rest of this plan says otherwise, this section stands.
+
+1. **The rules bend** as the table below advises: yes to the first nine, and no to the tenth. A camp's name comes from the word wheels and is never typed. Each rule changes in `CLAUDE.md` and `docs/rules.md` in the same commit as the release that first needs it.
+2. **No lawyer reads this,** so nothing new may send or store more about a child than the service had on that day. A child's place, progress, and book stay on the child's own computer.
+3. **Together takes the place** of the three rows in the You menu.
+4. **Families make the picture book.** Any member may type a whole book alone. Taking turns is a choice made at the start and changed at any time. A book half done together can be finished by one person, and the printed book names whoever typed it.
+5. **The projector lesson comes first.**
+6. **No class tries it first.** It ships after its checks, with a line on the page that asks teachers what went wrong, through the contact form.
+
+**The order:** the lesson on the projector; then the camp and its fire, with Together; then a child's place with the first picture book, on one computer. The owner sees the drawings of each picture book before it ships.
+
+### Held back
+
+| Held | Why |
+|---|---|
+| Return cards, home words, and the folder of progress (G5; C5 of classes) | They put a child's progress on the service. |
+| Quiet changes for one pupil, and a piece of work for one pupil | They store something new about one child, and may hint at a disability. |
+| Four to see: tries, "stuck", a fall over four weeks, and a run faster than usual | The summary would have to carry more. |
+| The live view by name: asks for you, stuck, waiting, typing | A new thing is sent about each child. |
+| Pages for each pupil at the end of term, and which pieces each one has done | They need a history, and the service keeps one week. |
+| A co-teacher and a substitute | One more person would see the pupils' numbers. |
+| The book passed on from afar, and a verse sent to a grandmother | Turns and stamps would be kept on the service. |
+| A second adult who sees the week, and what a helper sees | One more person would see the child's numbers. |
+| The quiet note sent to an adult | It sends a gain on a key, and keeps twelve weeks of notes. |
+| A race of two usuals at different times | It sends runs. |
+| Finding a camp, and sharing a fire | Strangers would meet. |
+
+### What still stands with nothing new kept
+
+- **Classes:** the lesson on the projector; pieces of work named for their keys, set for the whole class; a plan of several pieces; labels in the teacher's browser; a certificate made and printed in the browser, which the teacher chooses to give; Copy for next year, which leaves the pupils behind; an earlier day for deleting a class.
+- **On the class page,** what today's summary already holds: who has not done the work, and the keys the class slips on most.
+- **Families:** who is typing, and the lock; a young child's start; the picture book alone, by turns, or side by side; a race of two usuals on one computer; the quiet note shown on the child's own computer alone.
+- **Camps** are for people of 13 and over with accounts, as today. They gain a camp's own state, and nothing new about one member.
+
+### To ask before building
+
+- **Stamps in a camp's book, and results in a meet,** are kept for each member, who may be 13 to 17. Recommended: hold them too.
+- **Moving up at 13** puts a child's runs into an account that the teenager makes. Recommended: build nothing for it, since adding a profile to an account is there today.
+
 ## Rules to loosen, for the owner
 
-Ten places where a rule would bend, across the three plans. Each needs a yes or a no. Safety and the law on children are not among them and stay fixed.
+Ten places where a rule would bend, across the three plans. The owner answered on December 23, 2026: yes to the first nine, and no to the tenth. Safety and the law on children are not among them and stay fixed.
 
 | | The rule | Where | What is gained | If the answer is no | My advice |
 |---|---|---|---|---|---|
@@ -101,7 +142,7 @@ The person seen has the same table, with their own numbers in it. A teenager wit
 
 ## Safety and the law
 
-The law below comes from summaries, since the primary pages could not be opened from the working session. **A lawyer should check it before any release that a child uses.**
+The law below comes from summaries, since the primary pages could not be opened from the working session. The owner decided on December 23, 2026 that no lawyer will read it, so what would need one is held back.
 
 Limits that no plan here may cross:
 
@@ -168,17 +209,17 @@ G1 and G2 come before everything, since the rest adds to what they mend. G3 can 
 
 **The build order of all three plans,** each line small enough to ship alone:
 
-1. C1 of camps, G1, and G2, with C1 of classes and F1 of families. These mend what is live. None needs a migration or a decision.
-2. C2 and C3 of classes: pieces of work named for their keys, and the lesson on the projector. They are worth the most and keep nothing new about a child but the piece set for them.
+1. C1 of camps, G1, and G2, with C1 of classes and F1 of families. These mend what is live. None needs a migration or a decision. Built on December 23, 2026.
+2. C2 and C3 of classes: pieces of work named for their keys, set for the whole class, and the lesson on the projector. They keep nothing new about a child.
 3. C2 of camps: the picture, the fire, and the half-typed line. G3, Together, goes with it.
 4. G4, child mode; then F2 to F4 of families: who is typing, the lock, a young child's start, and the first picture book.
-5. **The lawyer.**
-6. G5 and G6: return cards and labels, with C5 to C7 of classes and F5 of families.
-7. The rest of each plan, in its own order.
+5. G6, labels. What is held back above is not in the order.
 
 **Gates.** `classes`, `families`, `camps`, `voice`, `changelog`, `anchors`, `calm` for each page touched, `menu-coverage` and `bottom-bar` for G3, `screen-reader`, `no-cut`, and `public-clean`. New: `group-cost`, which plays a lesson of 30 through the service's own code and fails above the rows and requests in the table; `return-card`, which guesses at a card and must be stopped; and `child-mode`, which walks a child's place and fails if it finds a board, a stranger, or a link to give.
 
 ## Open decisions
+
+Answered on December 23, 2026: 1, no; 3, yes. The rest stand as recommended.
 
 1. **Does a lawyer read this before the first release for children?** Recommended: yes, with the questions above, before G5.
 2. **Will the owner sign agreements with schools, and answer a school that asks for deletion?** Recommended: publish one standard page for schools now, and sign nothing until a school asks. Until then the classes page says to ask the school first.
