@@ -216,3 +216,16 @@ button { font: inherit; color: inherit; }
 .beast__keys { display: grid; grid-template-columns: repeat(2, 1fr); gap: .4rem; margin-top: .4rem; }
 .beast__keys .btn { background: var(--paper); text-align: left; font-size: .9rem; }
 .bent td:first-child { font-weight: 600; }
+
+/* Play first. */
+.play__begin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; padding: 1rem; border: 0; background: rgba(6,10,16,.62); color: #f6efd9; cursor: pointer; text-align: center; }
+.play__begin[hidden] { display: none; }
+.play__begin b { font-size: 1.6rem; padding: .7rem 1.6rem; border-radius: 10px; background: #f6efd9; color: #111; }
+.play__begin span { max-width: 30rem; font-size: 1rem; }
+.switches { margin: 0 0 .5rem; } .switches > summary { cursor: pointer; padding: .5rem 1rem; color: var(--fg-1); font-size: .95rem; }
+.play__stage { height: min(74vh, 680px); }
+main { padding-top: 1rem; gap: 2.5rem; }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.25rem; }
+header.top h1 { font-size: 1.5rem; margin: 0; }
+header.top .kicker { margin: 0; }
+main > header.top + section { margin-top: -1.5rem; }

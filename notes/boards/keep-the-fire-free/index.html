@@ -9,22 +9,17 @@
 </head>
 <body>
 <main>
-<header>
-  <p class="kicker">Design boards, second set, December 23, 2026. Private. Nothing here is built in the site.</p>
-  <h1>Keep the Fire, with the rules put aside</h1>
-  <p class="lede">The owner asked for the best version there could be, with no design rule in the way: many more enemies, and for each one its own effects when it is struck and when it is beaten. This is a sketch of that, to play and to press.</p>
-  <p>The plan is part two of <code>plans/keep-the-fire.md</code>. It lists every rule this design bends, so each can be decided knowingly.</p>
-  <nav class="toc" aria-label="On this page"><a href="#stage">The playable stage</a><a href="#gallery">The gallery</a><a href="#changes">What changes</a><a href="#keep">What I would keep anyway</a><a href="#bent">The rules it bends</a></nav>
+<header class="top">
+  <h1>Keep the Fire: play it</h1>
+  <p class="kicker">A private sketch, December 23, 2026. Nothing here is built in the site. The plan is <code>plans/keep-the-fire.md</code>.</p>
 </header>
 
 <section id="stage">
-  <h2>The playable stage</h2>
-  <p>The gorilla throws. Each key sends an ember from his hand, larger with each letter of the word, and the last letter is a burning brand. A clean word throws a gold one, a fast word a straight bolt, and a chain runs on from the last creature beaten. The key is felt on the press: the sound, his arm, and the creature's flinch come at once, and the ember lands after.</p>
-  <p>Twenty-one creatures, three scenes, four fires, and four lists of words are under the stage. It plays itself until you type: click the wood or the line and type any word you see. The loop is three waves, the Elder in the third, dawn, and round again.</p>
   <div class="shell play" id="play" data-theme="dark">
-    <div class="play__hud"><span>Wave<b data-hud="wave">1 of 3</b></span><span>Logs<b data-hud="logs">5</b></span><span>Score<b data-hud="score">0</b></span><span>Streak<b data-hud="streak">0</b></span></div>
-    <div class="play__stage"><canvas aria-label="The wood: a campfire in a clearing, and creatures coming toward it, each with a word."></canvas><p class="play__title" data-play="title"></p></div>
+    <div class="play__hud"><span>Night<b data-hud="night">1</b></span><span>Wave<b data-hud="wave">1 of 3</b></span><span>Logs<b data-hud="logs">5</b></span><span>Score<b data-hud="score">0</b></span><span>Streak<b data-hud="streak">0</b></span></div>
+    <div class="play__stage"><canvas aria-label="The wood: a campfire in a clearing, and creatures coming toward it, each with a word."></canvas><p class="play__title" data-play="title"></p><button class="play__begin" data-play="begin" type="button"><b>Begin the night</b><span>Sound and music come on. Type any word you see. Enter lets go of a word.</span></button></div>
     <input class="play__line" id="play-line" data-play="line" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Type a word you see" placeholder="Type here to take over">
+    <details class="switches"><summary>Switches: scene, fire, words, keepers, sound, and creatures to send in</summary>
     <div class="controls" style="padding:0 1rem;margin:0 0 .5rem">
       <div class="group"><span>Scene</span><div class="seg"><button data-set="scene:clearing">The clearing</button><button data-set="scene:river">The river</button><button data-set="scene:snow">The snow</button></div></div>
       <div class="group"><span>Fire</span><div class="seg"><button data-set="fire:hearth">Hearth</button><button data-set="fire:leap">Leaping flame</button><button data-set="fire:blue">Cold flame</button><button data-set="fire:forge">Forge</button></div></div>
@@ -46,8 +41,11 @@
     <div class="controls" style="padding:0 1rem .75rem;margin:0">
       <div class="group"><span>Send in</span><button class="btn" data-do="luna">A luna moth</button><button class="btn" data-do="scarab">A scarab</button><button class="btn" data-do="hornet">A hornet</button><button class="btn" data-do="wolf">Wolves</button><button class="btn" data-do="stoat">A stoat</button><button class="btn" data-do="frog">A tree frog</button><button class="btn" data-do="barnowl">A barn owl</button><button class="btn" data-do="porcupine">A porcupine</button><button class="btn" data-do="boar">A boar</button><button class="btn" data-do="owl">An owl</button><button class="btn" data-do="fox">A fox</button><button class="btn" data-do="hedgehog">A hedgehog</button><button class="btn" data-do="toad">A toad</button><button class="btn" data-do="snail">A snail</button><button class="btn" data-do="bat">Bats</button><button class="btn" data-do="crow">A crow</button><button class="btn" data-do="firefly">A firefly</button><button class="btn" data-do="elder">The Elder</button><button class="btn" data-do="low">One log left</button><button class="btn" data-do="dawn">Dawn</button></div>
     </div>
+    </details>
   </div>
-  <p style="margin-top:1rem"><strong>The keeper is the player's own picture.</strong> Choose one above, and a second to sit across the fire. Each is drawn by the site's own picture and outfit code from the site's own item drawings: the face, the bandana, the hat, what is on the face, at the neck and on the back. The names are made up. The gorilla has a whole body already. The other five characters are a head and shoulders and have no body yet, so here they sit behind a log; that is the one new drawing each would need.</p>
+  <p style="margin-top:1rem">Each night is three waves with the Elder in the last, and each dawn moves on to the next scene: the clearing, the river, the snow, and round again. If the fire goes out, the same night begins again. Everything else is under Switches.</p>
+  <nav class="toc" aria-label="On this page"><a href="#gallery">The gallery</a><a href="#changes">What changes</a><a href="#keep">What I would keep anyway</a><a href="#bent">The rules it bends</a></nav>
+  <p style="margin-top:1rem"><strong>What to know.</strong> The gorilla throws an ember at each key, larger with each letter, and a burning brand at the last: gold for a clean word, a straight bolt for a fast one. The key is felt on the press and the throw lands after. Under Switches are four fires, each with a gain and a cost, four lists of words, and a pace. <strong>The keeper is the player's own picture:</strong> choose one there, and a second to sit across the fire. Each is drawn by the site's own picture and outfit code from the site's own item drawings: the face, the bandana, the hat, what is on the face, at the neck and on the back. The names are made up. The gorilla has a whole body already. The other five characters are a head and shoulders and have no body yet, so here they sit behind a log; that is the one new drawing each would need.</p>
   <p style="margin-top:1rem">What to look for: the camera leans toward the word in hand and comes in when the fire is low; the gorilla is lit by the fire; a streak grows the flames; and the music gains a line when something enters the light, and a drum when one log is left or the Elder walks.</p>
 </section>
 

@@ -74,7 +74,7 @@
   function startStage(root) {
     const $ = (q) => root.querySelector(q), canvas = $("canvas"), g = canvas.getContext("2d"), input = $("[data-play='line']"), titleEl = $("[data-play='title']");
     const hud = (k, v) => { const e = $(`[data-hud='${k}']`); if (e && e.textContent !== v) e.textContent = v; };
-    let still = matchMedia("(prefers-reduced-motion: reduce)").matches, auto = true, pace = 50, plate = { bg: "#111", fg: "#f2f2f0", dim: "#bdbdb9" };
+    let still = matchMedia("(prefers-reduced-motion: reduce)").matches, auto = false, begun = false, night = 1, pace = 50, plate = { bg: "#111", fg: "#f2f2f0", dim: "#bdbdb9" };
     let fire = "hearth", scene = "clearing", list = "common", narrowT = 0, mateAt = null, mateIn = 1, frogT = 2;
     const SC = () => SCENES[scene], FI = () => FIRES[fire], fam = (c) => K.famOf(c.kind), roomOf = (kind) => ROOM[K.famOf(kind)];
     let w = 0, h = 0, k = 1, cx = 0, cy = 0, rx = 0, ry = 0, t = 0, layers = null, narrow = false;
@@ -295,12 +295,13 @@
     }
     function step(dt) {
       t += dt;
+      if (!begun) { F.step(dt); burn += (5 - burn) * Math.min(1, dt * 4); return; }
       s.light = Math.min(narrowT > t ? 0.36 : 1, (fire === "blue" ? 0.4 : 0.46) + (s.glow > t ? 0.11 : 0));
       if (titleLeft > 0 && (titleLeft -= dt * 1000) <= 0) titleEl.classList.remove("is-on");
       F.step(dt); burn += ((s.phase === "out" ? 0 : s.logs) - burn) * Math.min(1, dt * 4);
       kick = Math.max(0, kick - dt * 5); nod = Math.max(0, nod - dt * 9); hop = Math.max(0, hop - dt * 4); cam.punch = Math.max(0, cam.punch - dt * 0.35); cam.shake = Math.max(0, cam.shake - dt * 2.5);
       for (const c of s.creatures) { K.settle(c, dt); if (c.curlFor > 0) c.curlFor -= dt; }
-      if (s.phase !== "wave") { if ((wait -= dt) <= 0) { if (s.phase === "rest") { s.phase = "wave"; s.wave++; s.waveT = 0; credit = 5; title(s.wave === 3 ? "The last wave" : `Wave ${s.wave} of 3`); S.play("fire", "wave"); elderDue = s.wave === 3; } else again(); } S.danger(0); return; }
+      if (s.phase !== "wave") { if ((wait -= dt) <= 0) { if (s.phase === "rest") { s.phase = "wave"; s.wave++; s.waveT = 0; credit = 5; title(s.wave === 3 ? "The last wave" : `Wave ${s.wave} of 3`); S.play("fire", "wave"); elderDue = s.wave === 3; } else if (s.phase === "dawn") { const order = Object.keys(SCENES); scene = order[(order.indexOf(scene) + 1) % order.length]; night++; layers = null; again(); title(`Night ${night}: ${SCENES[scene].name.toLowerCase()}`, 2600); sync(); } else { again(); title("The same night again", 2000); } } S.danger(0); return; }
       if (auto) typist(dt);
       mateStep(dt);
       s.waveT += dt;
@@ -441,8 +442,8 @@
       }
     }
     function paint() {
-      hud("wave", `${s.wave} of 3`); hud("logs", String(s.logs)); hud("score", s.score.toLocaleString("en-US")); hud("streak", s.combo >= 5 ? `${s.combo}, ${s.combo >= 20 ? "three times" : s.combo >= 10 ? "double" : "half again"}` : String(s.combo));
-      const c = target, want = c ? `${c.text.slice(0, c.done)} \u2502 ${c.text.slice(c.done)}` : auto ? "Type here to take over" : "Type a word you see";
+      hud("night", String(night)); hud("wave", `${s.wave} of 3`); hud("logs", String(s.logs)); hud("score", s.score.toLocaleString("en-US")); hud("streak", s.combo >= 5 ? `${s.combo}, ${s.combo >= 20 ? "three times" : s.combo >= 10 ? "double" : "half again"}` : String(s.combo));
+      const c = target, want = !begun ? "Press Begin, then type any word you see" : c ? `${c.text.slice(0, c.done)} \u2502 ${c.text.slice(c.done)}` : auto ? "Type here to take over" : "Type a word you see";
       if (input.placeholder !== want) input.placeholder = want; input.toggleAttribute("data-bad", slipped);
     }
     new ResizeObserver(resize).observe(canvas); resize();
@@ -463,6 +464,10 @@
       sync();
     });
     sync();
+    const cover = $("[data-play='begin']");
+    function begin() { if (begun) return; begun = true; if (cover) cover.hidden = true; S.on(true); S.music(true); again(); title(`Night 1: ${SCENES[scene].name.toLowerCase()}`, 2600); sync(); input.focus(); }
+    if (cover) cover.addEventListener("click", begin);
+    input.addEventListener("focus", () => { if (!begun) begin(); });
     window.KTF2.stage = { state: s, key, fx: F, costs };
   }
 
