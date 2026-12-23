@@ -6,7 +6,6 @@
   pageSlug: "child",
   hideBreadcrumbs: true,
   hidePageHeader: true,
-  noindex: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/child/" : false),
   },

@@ -2,7 +2,7 @@
 
 First keys is for a child who is new to a keyboard, and most of all for one who cannot read yet. It asks for one key at a time. A voice says which, the key stands large on the screen, and a hand points to it on a drawn keyboard.
 
-Open [First keys](/first-keys/) from Learn. Sit beside the child the first time.
+Open [First keys](/first-keys/) from the [lessons page](/lessons/). Sit beside the child the first time.
 
 ### Start with a name
 

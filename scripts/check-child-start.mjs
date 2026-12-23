@@ -54,6 +54,7 @@ console.log("\n## B. The words, and what is not there");
   const js = ["src/assets/js/firstkeys/steps.js", "src/assets/js/pages/first-keys-page.js"].map(bare).join("\n");
   chk(!/fetch\(|sendBeacon|updateActive|localStorage|performance\.now|Date\.now|wpm|accuracy|new Audio|AudioContext/.test(js), "no clock, no count, no sound of its own, and nothing sent");
   chk((js.match(/writePreference\(/g) || []).length === 1 && /writePreference\("firstKeysVoice"/.test(js), "one preference is written: whether the voice is on");
+  chk(/A name typed there is not kept, sent, or counted/.test(read("src/privacy.md")), "and the privacy page says so");
   chk(!/updateActive|setItem|fetch\(/.test(bare("src/assets/js/pages/child-page.js")), "a child's page only reads");
 }
 

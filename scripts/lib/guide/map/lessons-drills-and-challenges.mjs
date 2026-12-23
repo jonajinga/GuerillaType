@@ -60,7 +60,6 @@ export default {
         slug: "first-keys", title: "First keys",
         summary: "One key at a time for a child who is new to a keyboard: the letters of a name, the two keys with bumps, the voice, and what is kept.",
         asks: ["first keys", "teach a young child to type", "a child who cannot read", "letters of my name", "keys with bumps", "typing for a five year old"],
-        covers: ["page:/first-keys/"],
         also: ["lessons", "picture-stories", "accessibility"],
         open: [{ label: "Open First keys", href: "/first-keys/" }],
       },

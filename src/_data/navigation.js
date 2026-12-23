@@ -656,8 +656,6 @@ const sections = [
              owner's look-round of 15 November 2026). */
           { label: "Start lessons", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", big: 1, keywords: "continue course next lesson start lessons begin" },
           { label: "All lessons", href: "/lessons/", panel: "Lessons", at: 1, icon: "list-ordered", big: 2, keywords: "course curriculum home row lessons in order" },
-          /* First keys (plans/families.md, F3): one key at a time, for a child who cannot read yet. */
-          { label: "First keys", href: "/first-keys/", panel: "Lessons", at: 2, icon: "alphabet", keywords: "first keys child children kids young beginner letters of a name alphabet find a key preschool kindergarten f j bumps" },
           /* Picture stories (release story-crow; plans/stories-and-courses.md): a story typed, whose picture answers each word. */
           { label: "Picture stories", href: "/picture-stories/", panel: "Lessons", at: 3, icon: "picturestories", keywords: "picture story stories crow pitcher salad owl cat poem lear ozymandias shelley aesop fable children kids beginner drawing illustrated" },
           /* Subjects (release subjects; plans/stories-and-courses.md, C1): a subject typed, whose picture grows and whose check comes back. */

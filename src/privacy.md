@@ -22,6 +22,7 @@ All of it:
 - What the Coach says. It reads the stats kept in this browser to work out what to practice. Its findings and its plan are worked out here and sent nowhere{% if site.coach.askOn %}; only a question you ask the coach sends anything, as [Ask the coach](#ask-the-coach) says{% endif %}.
 - Your letter practice: for each language and keyboard layout, the letters you have unlocked and each letter's recent speed and accuracy.
 - The picture stories you finished, with your best speed and accuracy in each.
+- Whether the voice in First keys is on. A name typed there is not kept, sent, or counted, and neither is any key pressed.
 - A picture book you type: the names typed for it, and which words each person typed. It belongs to this computer and not to a profile, so anyone who uses this browser can open it and finish it{% if site.accounts.enabled %}, a child in a place of their own too{% endif %}. It is never sent, and no speed is kept of it. A finished book stays in this browser until somebody deletes it, with the names in it. An unfinished one is deleted 90 days after its last word was typed, the next time this site is open. Delete this book, on the book's own page, deletes either at once, and so does Delete everything.
 - The units you typed in Subjects, how many answers of each check were right, and the day the check comes back. A word you missed in a check is kept too, and never leaves this browser. What you type as an answer is not kept.
 - Theme preference, keyboard layout selection.

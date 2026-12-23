@@ -405,7 +405,7 @@ export default {
         slug: "a-childs-place", title: "A child's place", accounts: true,
         summary: "How a child gets a place of their own on a computer you share, what is put away while it is open, and how you come back.",
         asks: ["my child uses my computer", "lock my account", "who is typing", "child profile", "shared computer", "six numbers", "forgot my numbers", "kids mode"],
-        covers: ["page:/who/", "page:/child/"],
+        covers: ["page:/who/"],
         also: ["families", "first-keys", "profiles", "passkeys", "privacy"],
         open: [{ label: "Open Who is typing?", href: "/who/" }],
       },
