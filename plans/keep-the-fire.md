@@ -696,3 +696,218 @@ The fixed night (K5) is still the turning point: the story's boards and everythi
 - The frame was measured on the sketch, not on a real phone, and with six creatures, not the most a late wave could hold.
 - The keepers in the sketch are still: they nod and hop as one piece. No body, arm or pose is drawn, and the five characters without a body sit behind a log.
 - Which items carry letters, and so must be turned back in a mirrored figure, was not listed.
+
+---
+
+# Part three: wider still
+
+December 23, 2026. The owner, having seen part two: "for keep the fire i'd like many different scenes so we can eventually have world building/level building for this. choices for word lists to be used, many more enemies types as well. perhaps different firing effects for the fire itself. also why not have the gorilla's fire at the enemies? the agent can break all of the rules".
+
+So every rule in section 21 is free to bend, bodies for the other characters included, and section 31 lists what is bent, for the record. What stays is what is not style: a key answered at once on an ordinary phone; no harmful flashing; a game that can be played without sound, without color alone, and with motion off; nothing for money; no typed words between strangers; a child's place closed to strangers; our own drawings and lines; and no other game or site named here.
+
+The sketch on the second private page is reworked to match: the gorilla throws, with four fires, three scenes, four lists of words, and twenty-one creatures.
+
+## 24. The gorilla throws
+
+Until now a spark left the fire. Now the keeper throws it, and the throw says what the typing was.
+
+| The typing | The throw | Seen | Heard |
+|---|---|---|---|
+| A right key | An ember from his hand | A small bright dot on a short arc. It is larger with each letter of the word: the first of seven is a speck, the sixth a coal. | The creature's own tick, a step higher each letter |
+| The last letter | A brand: a burning stick, turning as it flies | It lands a tenth of a second after the key, and the creature holds still until it does | The creature's cry, falling |
+| A clean word | A gold brand | A ring of gold round it in the air, and the even ring of section 15 where it lands | A bright fifth over the cry |
+| A fast word, a third over the pace | A bolt | It does not arc: a straight line, and it lands sooner | A short crack over the cry |
+| A chain | The brand, and embers that run on | A line of embers from the creature before to this one | A run of notes, longer with the chain |
+| A wrong key | A dud | It falls short and goes to ash, and the creature answers | A soft low tick, and the creature's mocking cry |
+
+**The key is felt on the press.** Four things happen on the key itself, before anything flies: the sound; the keeper's arm and a spit of sparks at his hand; the letter marked on the word; and the creature's flinch. The flight is a picture of what has already happened, never a wait for it. The rules settle on the key.
+
+**At 100 words a minute** there are eight keys a second. An ember is in the air for nine hundredths of a second, so at most one is in flight for a word at a time, and a brand a little longer. Embers are small and never crossed by a trail longer than a third of the way. Only the brand is large, and there is one a word. That is what keeps it from clutter, and the sketch can be watched at pace 100 to judge it.
+
+**How a throw grows with the word.** By the letter, not by the word's length alone: each ember is larger than the last, so a long word ends in a heavy throw and a short one stays light. A word of eight letters or more ends in a brand that sheds sparks as it flies.
+
+**A second player's throw** comes from their own side of the fire, in their own color: the ember is the fire's color, and its trail is the color of the thrower's bandana, or of the keyboard they own if they have one. Two people's throws are told apart at a glance, and each person's word carries their color on its plate.
+
+**Motion off.** Nothing flies. The creature is struck where it stands, at once, and the keeper is drawn with his arm out for a third of a second.
+
+## 25. The fire's own weapons
+
+A fire is chosen before the night, or found. Each has a fuel that colors it, one thing it does, and one thing it costs, so that none is always best. Four are in the sketch.
+
+| The fire | Fuel and color | What it does | What it costs | Its sound |
+|---|---|---|---|---|
+| **Hearth*** | Oak. Orange. | Nothing added. | Nothing. It is the measure for the others, and the one the boards use. | The plain crackle |
+| **Leaping flame*** | Copper. Green. | A clean word leaps on to the nearest creature and types two of its letters. | A wrong key narrows the ring for three seconds. | A zip, rising |
+| **Cold flame*** | Driftwood. Blue. | Each key slows what it strikes for two seconds. | The ring is smaller. | A glassy tick, and a hiss |
+| **Forge*** | Charcoal. White. | Each word done drives back everything in the ring. | What is still in the dark comes a quarter faster. | A hammer's ring |
+| Bonfire | Pine. Tall and yellow. | A wider ring. | It burns a log every second wave. | A roar under everything |
+| Beacon | Birch bark. Pale. | It lights the dark: every creature is plain from the trees inward. | Nothing slows in the ring. | A steady hum |
+| Peat | Peat. Low and red. | A creature beaten leaves a patch of fire for four seconds, and nothing crosses it. | A throw takes twice as long to land. | A slow thump |
+| Tinder | Dry grass. Quick and white. | A streak of ten gives back a flare. | Four logs, not five. | A rattle of small cracks |
+
+Fuels are found in scenes: copper in the ruins, driftwood on the beach, peat in the swamp. A fuel found is kept. None is bought, and none makes a night easier, only different: each fire's balance is held by the gate so that a typist at the pace sees dawn about as often with any of them.
+
+## 26. Scenes, built from data
+
+Many, not five. Each has its own light, weather, ground, paths and creatures. Three are in the sketch.
+
+| Scene | Light and weather | Ground and paths | What is its own |
+|---|---|---|---|
+| The clearing* | Warm and close. Motes in the air. | Open on every side. | Where everything is learned. |
+| The river* | Mist. A cool light off the water. | A band of water on one side, which creatures wade and are slowed by. Fliers are not. | Frogs, snails, and the first choice of where to look. |
+| The snow* | Pale and far-reaching. Snow falls. | Bare birches. Open on one side only, so the wood comes from a half circle. | White creatures on white ground, read by their shadows and eyes. |
+| The mountain pass | Wind, in gusts. | Two narrow paths between rocks: everything comes down one or the other. | Wolves, and the goat that leaps between the paths. |
+| The cave | Dark but for the fire. Drips. | A roof: nothing comes from above the middle, and bats hang there. | An echo: every creature's cry comes twice. |
+| The ruins | Moonlight through arches. | Walls with three doorways. | Statues that are only stone, until one is not. |
+| The beach | A wide sky. The tide. | The sea on one side comes in and goes out, and takes the low ground with it. | Crabs that walk the ring before they come in. |
+| The swamp | Green dusk. Marsh gas that flares. | Paths of firm ground between pools. | False lights. |
+| The treetops | Lantern light on a platform. | No ground: creatures come along four branches and from the air. | Everything is from above or along a line. |
+| The old railway | A signal lamp, red then green. | One straight track through the stage. | The Engine, a great one whose words come as carriages. |
+| The old orchard | Low moon. Falling apples. | Rows: creatures come down the rows. | Wasps, mice in a line. |
+| The burnt wood | Embers on the ground. Ash falls. | Open, with patches still smoking that slow whatever crosses. | The fire is nearly out at the start. |
+| The lake ice | Blue and bright. | Ice all round: creatures slide the last third and cannot be slowed there. | Timing. |
+| The canyon bridge | Sunset behind. Wind. | A rope bridge on each side: two ways in, and each can be cut for a wave by a word. | A choice of which way to close. |
+
+Others written and not drawn: the meadow, the waterfall, the quarry, the bamboo grove, the hot springs, the salt marsh, the lighthouse rock, the desert's edge, the pine barrens, and the hollow oak, which is the secret one.
+
+### A scene is one definition
+
+Everything about a scene is data, so that a level editor can come later and a scene made in it is the same thing as one made by us.
+
+```json
+{
+  "id": "river",
+  "name": ["the", "river"],
+  "sky": { "night": ["#07131f", "#0b1d24"], "dawn": ["#5a5878", "#4a4f5a"] },
+  "ground": { "dark": "#0a1c1e", "tufts": ["#5fa06a", "#8fae6a"], "stone": "#7f8f90" },
+  "light": { "ring": 0.46, "tint": null, "moon": "#7fa3c8" },
+  "props": [
+    { "kind": "willow", "count": 40, "band": [1.02, 1.48] },
+    { "kind": "water", "from": 0.25, "to": 1.35, "at": 0.78, "wide": 0.26, "wade": 0.55 },
+    { "kind": "reeds", "count": 24, "band": [0.6, 0.95], "near": "water" }
+  ],
+  "paths": [{ "from": 0, "to": 6.283, "weight": 1 }],
+  "weather": [{ "kind": "mist", "bands": 7 }],
+  "creatures": ["moth", "toad", "frog", "snail", "pondsnail", "luna", "hornet", "firefly", "bat"],
+  "waves": [
+    { "level": 1, "teach": "frog", "mix": { "moth": 4, "frog": 3 } },
+    { "level": 2.5, "mix": { "moth": 3, "frog": 2, "toad": 1, "snail": 1 } },
+    { "level": 4, "great": "marsh-light" }
+  ],
+  "fuel": "driftwood",
+  "music": { "root": "D", "mode": "dorian", "bars": "river" },
+  "line": ["river-1", "river-2", "river-3"]
+}
+```
+
+- `name` and `line` are not text: a name is a pair of words from the site's own list of scene words, and a line is the id of a sentence the site wrote. A scene carries no words of its maker's.
+- `props` come from a palette the site draws (trees, rocks, water, walls, a track, a bridge), each with a rule it may bring (water slows, a wall closes a path).
+- `paths` are the angles the wood may come from. `waves` name a level, a mix, a creature the wave is made to teach, and a great one.
+- A scene is checked by the same balance gate as ours: a typist at the pace must see dawn between two and eight times in ten, or it cannot be shared.
+
+### Building a world, sharing it, and playing another's
+
+- **Building.** A person picks a ground and a light, sets props down from the palette, draws the paths the wood comes by, and fills three to eight waves from the creatures they have met. They play it to its end once before it can be shared, so nothing unwinnable goes out.
+- **A world** is three to seven scenes in an order, with a name made of two words chosen from the site's list.
+- **Sharing.** By a link, as a duel is shared. A world is data that names only the site's own drawings, words and lines, so there is nothing in it for a stranger to read that the site did not write. Nothing typed by its maker is ever shown: no title, no note, no sign.
+- **Its words** are a list of the site's, chosen by the maker, or left to whoever plays. A person's own texts stay their own and never travel with a world.
+- **Playing another's.** Practice, with a best kept for that world. No world of a person's is on a site board; a world may have its own list of who kept it longest, by codename.
+- **Trouble.** A world can be reported, and a reported one is unlisted until looked at. Since it holds no text and no picture of its maker's, what can go wrong is a world that is unfair, and the balance gate has already refused the worst.
+- **A child's place** can build, and play what the child built. It sees no other person's world.
+
+## 27. The words
+
+The player chooses the list.
+
+- **Any list the site has,** or a mix of several: the common words, each language, code, numbers, the trouble words the site has learned for that person, their own texts.
+- **What this does to difficulty.** A night is sized in keys, not in words: the pace is keys a second. So a creature asks for a short, a middling or a long word *of the list in use*, taken from that list's own lengths, and a list of long words gives fewer creatures, each heavier. A list with marks and capitals costs more for each key, so a list has a weight, measured the way the site already measures a pace, and the night is slowed by it. The sketch shows the simple half of this: four lists, and each creature takes the nearest length the list has.
+- **First letters.** No two creatures on the ground begin with the same key. A list with few first letters, such as the home row's, simply holds fewer creatures at once, and the night is made of fewer, longer ones.
+- **On a phone,** a list that needs keys the phone's keyboard hides is offered with a warning and never chosen by the game.
+- **Boards.** One fixed list for each board, said on the board: the site's common English words for Tonight and the watch, and a board for a language when that language has the players for one. A mix, a person's own texts, their trouble words, and code are practice, with bests of their own.
+
+## 28. Sixty creatures, in twelve families
+
+A family shares a body and a kind of cry, and its members differ in coat, size, pitch, and above all trick. So sixty are twelve bodies to draw, each drawn once and dressed five ways. The twenty-one marked with a star are in the sketch.
+
+| Family | Its body | Its five, each with its trick |
+|---|---|---|
+| Moths | Wings, from above | **Moth*** none. **Luna moth*** breaks into two. **Hawk moth** two letters, the fastest thing there is. **Ghost moth** drifts back out if left alone, keeping its word. **Death's-head** wears the last word you typed. |
+| Beetles | A shell, from above | **Beetle*** cracks show the keys. **Scarab*** faster at each key. **Hornet*** faster at each wrong key anywhere. **Stag beetle** its first three letters must be clean or it starts again. **Glow beetle** a friend: it lights the side the next creature comes from. |
+| The heavy | Four legs, from the side | **Boar*** charges in the light. **Badger** digs under, its word on its mound. **Elk** two words back to back. **Bison** drives whatever is ahead of it faster. **Bear cub** cries when struck, and the Bear comes a wave early. |
+| Owls | Broad wings, from above | **Owl*** clean, or it veers. **Barn owl*** comes round twice. **Snowy owl** silent, and white on snow. **Hawk** a shadow, then one second. **Eagle owl** a clean word of seven; two logs. |
+| Foxes | Lean, from the side | **Fox*** a word in two halves. **Wolf*** two, and the second howls. **Stoat*** darts back at the half. **Lynx** moves only while something else is typed. **Hare** changes side at every third key. |
+| Hedgehogs | Round, quilled | **Hedgehog*** curls at a wrong key. **Porcupine*** curls long and keeps rolling. **Pangolin** curls at the half, whatever you do. **Tortoise** can be typed only while its head is out. **Crab** walks the ring before it comes in. |
+| Toads | Squat | **Toad*** hops on your own words. **Tree frog*** leaps every two seconds. **Bullfrog** its croak quickens all the others. **Newt** slips two letters back if left half done. **Salamander** the fire's own trick does nothing to it. |
+| Snails | A shell on a foot | **Snail*** long, and keeps what is typed. **Pond snail*** quick, for a snail. **Slug** leaves a trail that others run faster on. **Hermit crab** takes a new word at the half. **Limpet** never moves: it must be done before the wave ends. |
+| Bats | Skin wings, from above | **Bats*** the same word twice. **Fruit bat** drops a seed that grows a word. **Blood bat** takes the streak, not a log. **Flying squirrel** glides over the ring to the far side. **Swarm** five small ones that share letters. |
+| Crows | Black wings, from above | **Crow*** takes a log, and can be caught. **Magpie** takes a flare. **Raven** its call quickens the foxes. **Gull** dives twice. **Jay** wears another creature's look until its first key. |
+| Lights | Small and bright | **Firefly***, a friend. **False light** leads a moth in. **Gnats** single letters. **Dragonfly** three darts of two letters. **Glow-worm**, a friend: it lights the dark for five seconds. |
+| The great | Each its own | **The Elder*** a phrase and a pack. **The Bear** paw, roar, phrase. **The Marsh Light** splits into five. **The Storm** words on the wind. **The Engine** words as carriages. |
+
+A creature's eight moments are its family's in kind and its own in color, pitch and exit, with one thing added for its trick: the wolf's howl, the luna moth's breaking, the stoat's dart. The gallery shows all twenty-one.
+
+## 29. The first release, whole by itself, again
+
+It replaces section 21b.
+
+- **The throw,** as section 24 has it.
+- **Three scenes:** the clearing, the river and the snow, three nights in each, nine nights, as a short story.
+- **Twenty-one creatures,** the sketch's, each first met alone, with all eight moments.
+- **Three fires:** the hearth, the leaping flame, found by the river, and the cold flame, found in the snow.
+- **A choice of words** from the site's lists, with the weight that keeps a night fair.
+- **The player's own keeper,** with a body for every character.
+- **Music,** the light, the camera, and motion off as the best still.
+- **Classic:** Short and Long night as they are, with their bests shown.
+- **One at a time,** for all nine nights.
+
+Left for later, each a release that stands by itself: boards; the other scenes, a few at a time; the other fires; the other thirty-nine creatures, a family at a time; tools, helpers and secrets; everything played together; and the editor.
+
+## 30. The order of building, again
+
+| # | Release | Size |
+|---|---|---|
+| X1 | The scene's definition, the wood drawn from it, and the clearing made from data; the throw; the nine creatures of the clearing with their moments and voices; Classic | L |
+| X2 | The player's own keeper: the figure, and the eleven drawings of bodies and arms | L, after each drawing is approved |
+| X3 | The river and the snow, with their twelve creatures; the leaping and cold flames; the story's nine nights | L |
+| X4 | The words: a choice of list, with its weight | M |
+| X5 | Music | S |
+| X6 | The night that can be played again from its keys, and Tonight with its board | L |
+| X7 | A family at a time, and a scene or two at a time, each a release | M each |
+| X8 | The other five fires, and the fuels found | M |
+| X9 | One fire for two to four, then for eight; two against two (`plans/games-together.md`) | L |
+| X10 | The editor: build a scene, then a world, share it by link | L, after six scenes of ours are made from data, which proves the schema |
+
+X1 to X5 are the first release of section 29 and can ship in that order, each worth having alone. The frame is measured, slowed four times, at each.
+
+## 31. Every rule this design bends
+
+For the record. All are free by the owner's word of December 23, 2026.
+
+| The rule | What the design does |
+|---|---|
+| A stage has five colors | Full color |
+| The mascot is ink and paper; only the bandana keeps its color | Lit by the fire, in the stage |
+| The mascot has one drawing and its approved faces | Bodies, arms and poses, each approved |
+| Only the gorilla has the whole mark | A body for every character |
+| No mascot with motion off | A still keeper |
+| No music | Music that follows the danger |
+| A page's ceiling only goes down | New pages: the map, the bestiary, the editor |
+| No missions, streaks or rewards in games | A story, fuels and tools found, a bestiary; still no streaks |
+| Boards for two nights only | A board for each fixed list and scene |
+| No strangers in a game's room at first | Play now from the first day |
+| Short and Long night are the game | They are Classic |
+| Motion off is a still frame | The best still, with a soft fade |
+| A spark leaves the fire | The keeper throws |
+| The game's words are the person's list, filtered | Any list or mix; the word filter still applies to every list but a person's own texts |
+| Nothing made by a visitor is shown to others | A world a person built is shared, as data that holds no text of theirs |
+
+Kept, because the game is better with them: one question at a time; words as plain text; a dark wood; creatures that run away; no streak of days; sounds that start low; nothing kept that makes a night easier; a pace chosen before Start.
+
+## 32. Not verified, part three
+
+- No person has played the reworked sketch. Whether throws read at 100 words a minute without clutter is judged from the sketch by eye, at pace 100 with the game typing.
+- The four fires' costs were chosen, not balanced. No fire has figures.
+- A list's weight is described, not built: the sketch only takes the nearest length.
+- Thirty-nine creatures are written and not drawn, and eleven scenes are written and not drawn.
+- The schema was written from three scenes made by hand in the sketch. It is proven only when six of ours are made from it.
+- The editor is a description. Nothing of it exists.

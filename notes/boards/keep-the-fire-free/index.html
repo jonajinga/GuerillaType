@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keep the Fire, the rules put aside</title>
-<meta name="claude:search" content="A second set of design boards for the typing game Keep the Fire, drawn with the site's design rules put aside. A playable campfire stage in full color with twelve creatures, a camera, and music that follows the danger. Beside it is a gallery where each creature can be struck, missed, and beaten to see and hear its own effects. A table lists each rule the design bends, for the owner to decide.">
+<meta name="claude:search" content="A second set of design boards for the typing game Keep the Fire, drawn with the site's design rules put aside. A playable campfire stage in full color where a gorilla throws embers at twenty-one creatures, with three scenes, four fires, four word lists, a camera, and music that follows the danger. Beside it is a gallery where each creature can be struck, missed, and beaten to see and hear its own effects. A table lists each rule the design bends, for the owner to decide.">
 <link rel="stylesheet" href="wild.css">
 </head>
 <body>
@@ -19,11 +19,18 @@
 
 <section id="stage">
   <h2>The playable stage</h2>
-  <p>Twelve creatures in full color, each with a trick of its own. It plays itself until you type: click the wood or the line and type any word you see. Turn the sound and the music on under the stage. The loop is three waves, the Elder in the third, dawn, and round again.</p>
+  <p>The gorilla throws. Each key sends an ember from his hand, larger with each letter of the word, and the last letter is a burning brand. A clean word throws a gold one, a fast word a straight bolt, and a chain runs on from the last creature beaten. The key is felt on the press: the sound, his arm, and the creature's flinch come at once, and the ember lands after.</p>
+  <p>Twenty-one creatures, three scenes, four fires, and four lists of words are under the stage. It plays itself until you type: click the wood or the line and type any word you see. The loop is three waves, the Elder in the third, dawn, and round again.</p>
   <div class="shell play" id="play" data-theme="dark">
     <div class="play__hud"><span>Wave<b data-hud="wave">1 of 3</b></span><span>Logs<b data-hud="logs">5</b></span><span>Score<b data-hud="score">0</b></span><span>Streak<b data-hud="streak">0</b></span></div>
     <div class="play__stage"><canvas aria-label="The wood: a campfire in a clearing, and creatures coming toward it, each with a word."></canvas><p class="play__title" data-play="title"></p></div>
     <input class="play__line" id="play-line" data-play="line" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Type a word you see" placeholder="Type here to take over">
+    <div class="controls" style="padding:0 1rem;margin:0 0 .5rem">
+      <div class="group"><span>Scene</span><div class="seg"><button data-set="scene:clearing">The clearing</button><button data-set="scene:river">The river</button><button data-set="scene:snow">The snow</button></div></div>
+      <div class="group"><span>Fire</span><div class="seg"><button data-set="fire:hearth">Hearth</button><button data-set="fire:leap">Leaping flame</button><button data-set="fire:blue">Cold flame</button><button data-set="fire:forge">Forge</button></div></div>
+      <div class="group"><span>Words</span><div class="seg"><button data-set="list:common">Common words</button><button data-set="list:home">The home row</button><button data-set="list:code">Code</button><button data-set="list:long">Long words</button></div></div>
+    </div>
+    <p data-play="fire-says" style="margin:0 1rem .6rem;font-size:.9rem;color:var(--fg-2);max-width:none">Oak. Nothing added and nothing taken away.</p>
     <div class="controls" style="padding:0 1rem;margin:0 0 .5rem">
       <div class="group"><span>Who keeps the fire</span><div class="seg"><button data-set="who:plain">The plain gorilla</button><button data-set="who:scout">Quiet Heron</button><button data-set="who:finch">Amber Finch</button><button data-set="who:otter">Slate Otter</button><button data-set="who:marten">Brisk Marten</button></div></div>
       <div class="group"><span>A second at the fire</span><div class="seg"><button data-set="mate:none">Nobody</button><button data-set="mate:scout">Quiet Heron</button><button data-set="mate:finch">Amber Finch</button><button data-set="mate:otter">Slate Otter</button><button data-set="mate:marten">Brisk Marten</button></div></div>
@@ -37,7 +44,7 @@
       <div class="group"><span>Around the stage</span><div class="seg"><button data-set="shell:light">Light</button><button data-set="shell:dark">Dark</button></div></div>
     </div>
     <div class="controls" style="padding:0 1rem .75rem;margin:0">
-      <div class="group"><span>Send in</span><button class="btn" data-do="boar">A boar</button><button class="btn" data-do="owl">An owl</button><button class="btn" data-do="fox">A fox</button><button class="btn" data-do="hedgehog">A hedgehog</button><button class="btn" data-do="toad">A toad</button><button class="btn" data-do="snail">A snail</button><button class="btn" data-do="bat">Bats</button><button class="btn" data-do="crow">A crow</button><button class="btn" data-do="firefly">A firefly</button><button class="btn" data-do="elder">The Elder</button><button class="btn" data-do="low">One log left</button><button class="btn" data-do="dawn">Dawn</button></div>
+      <div class="group"><span>Send in</span><button class="btn" data-do="luna">A luna moth</button><button class="btn" data-do="scarab">A scarab</button><button class="btn" data-do="hornet">A hornet</button><button class="btn" data-do="wolf">Wolves</button><button class="btn" data-do="stoat">A stoat</button><button class="btn" data-do="frog">A tree frog</button><button class="btn" data-do="barnowl">A barn owl</button><button class="btn" data-do="porcupine">A porcupine</button><button class="btn" data-do="boar">A boar</button><button class="btn" data-do="owl">An owl</button><button class="btn" data-do="fox">A fox</button><button class="btn" data-do="hedgehog">A hedgehog</button><button class="btn" data-do="toad">A toad</button><button class="btn" data-do="snail">A snail</button><button class="btn" data-do="bat">Bats</button><button class="btn" data-do="crow">A crow</button><button class="btn" data-do="firefly">A firefly</button><button class="btn" data-do="elder">The Elder</button><button class="btn" data-do="low">One log left</button><button class="btn" data-do="dawn">Dawn</button></div>
     </div>
   </div>
   <p style="margin-top:1rem"><strong>The keeper is the player's own picture.</strong> Choose one above, and a second to sit across the fire. Each is drawn by the site's own picture and outfit code from the site's own item drawings: the face, the bandana, the hat, what is on the face, at the neck and on the back. The names are made up. The gorilla has a whole body already. The other five characters are a head and shoulders and have no body yet, so here they sit behind a log; that is the one new drawing each would need.</p>
@@ -46,7 +53,7 @@
 
 <section id="gallery">
   <h2>The gallery</h2>
-  <p>Press a moment to see and hear it. Every creature has the same eight moments, and no two creatures answer any of them alike: what flies off it, how it holds itself, how it leaves, what it does at the fire, and its voice are its own. The sound plays here whether or not the stage's sound is on.</p>
+  <p>Press a moment to see and hear it. Every creature has the same eight moments, and each creature answers them in its own way: what flies off it, how it holds itself, how it leaves, what it does at the fire, and its voice. Kin share a body and a kind of cry, and differ in coat, pitch, and trick. The sound plays here whether or not the stage's sound is on.</p>
   <div class="gallery" id="beasts"></div>
 </section>
 
@@ -54,9 +61,9 @@
   <h2>What changes when no rule stands in the way</h2>
   <div class="cols">
     <div><h3>Enemies</h3><ul>
-      <li>A bestiary of 30 in the plan, 12 drawn here. Each has a look, a walk, a kind of word, a trick, and a way of being beaten.</li>
+      <li>A bestiary of 60 in the plan, in twelve families that share a body; 21 drawn here. Each has a look, a walk, a kind of word, a trick, and a way of being beaten.</li>
       <li>Pairs that work together: the crow that calls a fox on; the toad that grows on gnats; wolves that must be taken in order.</li>
-      <li>Five great ones, each in parts, one for each place.</li>
+      <li>Great ones in parts, one for each scene.</li>
     </ul></div>
     <div><h3>Picture and sound</h3><ul>
       <li>Full color, smooth firelight, a camera, weather that can be seen and heard.</li>
@@ -64,7 +71,7 @@
       <li>Music, made by us, that follows the danger. I think the game is better with it, quiet.</li>
     </ul></div>
     <div><h3>Things to grow into</h3><ul>
-      <li>Five places, met in order as a story across nights, each night with a short line of what happened.</li>
+      <li>Many scenes, each one definition of data, so that a person can build a world and share it.</li><li>The gorilla throws, and the fire is a weapon chosen before the night: four kinds here, eight in the plan.</li><li>The words are the player's choice: any list, a mix, their own texts, code, another language.</li>
       <li>Tools found in the wood and chosen before a night. Helpers that sit by the fire.</li>
       <li>Secrets: a creature that is only met on a clean night; a hidden sixth place.</li>
     </ul></div>

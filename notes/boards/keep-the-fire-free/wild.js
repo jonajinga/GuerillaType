@@ -201,7 +201,23 @@
       }, eyes: [[-3.8, -37, 2.3], [3.8, -37, 2.3]],
     },
   };
-  const ORDER = ["moth", "beetle", "boar", "owl", "fox", "hedgehog", "toad", "snail", "bat", "crow", "firefly", "elder"];
+  /* Kin: a creature that shares a body with another and differs in its
+     coat, its size, its voice's pitch and, above all, its trick. This is
+     how sixty can be drawn: a dozen bodies, five or so kin to each. */
+  const kin = (base, o) => ({ ...BEASTS[base], family: base, ...o, col: { ...BEASTS[base].col, ...(o.col || {}) }, voice: { ...BEASTS[base].voice, ...(o.voice || {}) } });
+  Object.assign(BEASTS, {
+    luna: kin("moth", { name: "Luna moth", met: "The river, the second night there", len: [5, 6], cross: 11, size: 1.35, trick: "Beaten, it breaks into two small moths, each with a short word.", beaten: "Its word, and then the two.", col: { wing: "#a9d6a0", spot: "#e8e4a8", body: "#5d7a58" }, bits: { shape: "leaf", cols: ["#a9d6a0", "#e8e4a8"], size: 4 }, exit: "tumble", voice: { f: 1100 } }),
+    scarab: kin("beetle", { name: "Scarab", met: "The ruins", trick: "It runs a little faster at every key that strikes it.", beaten: "All in one breath, or not begun.", col: { shell: "#b58a1a", sheen: "#f2d46a", head: "#5a430c", leg: "#3a2c08" }, bits: { shape: "chip", cols: ["#f2d46a", "#b58a1a"], size: 4 }, exit: "roll", voice: { f: 430 } }),
+    hornet: kin("beetle", { name: "Hornet", met: "The old orchard", size: 0.62, len: [4, 5], cross: 9, trick: "Quicker with each wrong key typed at anything at all.", beaten: "Care, everywhere.", col: { shell: "#e0b020", sheen: "#fff0a0", head: "#2a2208", leg: "#2a2208" }, bits: { shape: "line", cols: ["#e0b020", "#fff0a0"], size: 2 }, exit: "flutter", reach: "burn", voice: { f: 660, cry: "rattle" } }),
+    wolf: kin("fox", { name: "Wolf", met: "The mountain pass", size: 1.25, len: [4, 6], cross: 13, trick: "They come as two. When one is beaten the other howls and quickens.", beaten: "Both close together, so the howl comes late.", col: { coat: "#7d8794", sock: "#3a4048", tip: "#d9dee6", ear: "#4a525c" }, bits: { shape: "fur", cols: ["#9aa4b0", "#d9dee6"], size: 6 }, exit: "skid", voice: { f: 280, cry: "horn" } }),
+    stoat: kin("fox", { name: "Stoat", met: "The snow", size: 0.8, len: [5, 6], cross: 9, trick: "Half typed, it darts back toward the trees, then comes again faster.", beaten: "The second half before it turns.", col: { coat: "#eef0ea", sock: "#cfd3c8", tip: "#1a1a1a", ear: "#cfd3c8" }, bits: { shape: "fur", cols: ["#eef0ea", "#9a9a92"], size: 4 }, exit: "flip", voice: { f: 1150 } }),
+    frog: kin("toad", { name: "Tree frog", met: "The river", size: 0.8, len: [3, 4], trick: "It leaps a long way every two seconds, whatever you do.", beaten: "Between two leaps.", col: { skin: "#3fae6a", belly: "#e6f0b0", wart: "#2a7a48", throat: "#f0e070" }, bits: { shape: "drop", cols: ["#3fae6a", "#f0e070"], size: 3 }, exit: "somersault", voice: { f: 250 } }),
+    pondsnail: kin("snail", { name: "Pond snail", met: "The river, wave three", len: [8, 9], cross: 20, trick: "Quick, for a snail. It keeps what you have typed, as its cousin does.", beaten: "In two pieces.", col: { body: "#8fb0a8", shell: "#3f6f78", band: "#9fd0c8", foot: "#6a8a84" }, bits: { shape: "drop", cols: ["#9fd0c8", "#3f6f78"], size: 3 }, exit: "flip", voice: { f: 250 } }),
+    barnowl: kin("owl", { name: "Barn owl", met: "The ruins, wave two", trick: "It comes round twice: two clean words, the second a new one.", beaten: "Two clean words.", col: { wing: "#e6dcc6", bar: "#c9a66a", belly: "#fbf6ea", face: "#fbf6ea" }, bits: { shape: "feather", cols: ["#fbf6ea", "#c9a66a"], size: 7 }, exit: "drop", voice: { f: 540 } }),
+    porcupine: kin("hedgehog", { name: "Porcupine", met: "The mountain pass, wave two", size: 1.35, len: [7, 8], cross: 18, takes: 2, trick: "A wrong key and it curls for three seconds, and keeps rolling toward the fire. It takes two logs.", beaten: "No wrong keys at all.", col: { quill: "#2a2420", tip: "#f2ead8", face: "#6a5240", nose: "#120e0c" }, bits: { shape: "quill", cols: ["#f2ead8", "#8a7a66"], size: 13 }, exit: "skid", reach: "blast", voice: { f: 300 } }),
+  });
+  const famOf = (kind) => BEASTS[kind].family || kind;
+  const ORDER = ["moth", "luna", "beetle", "scarab", "hornet", "boar", "owl", "barnowl", "fox", "wolf", "stoat", "hedgehog", "porcupine", "toad", "frog", "snail", "pondsnail", "bat", "crow", "firefly", "elder"];
   const ROOM = { moth: [24, 20], beetle: [36, 26], boar: [34, 28], owl: [30, 32], fox: [26, 28], toad: [22, 24], bat: [26, 16], hedgehog: [26, 22], crow: [30, 32], snail: [26, 22], firefly: [14, 18], elder: [104, 60] };
 
   /* ---- what flies: one small engine, many shapes ---- */
@@ -246,39 +262,39 @@
      `on` gets the things only the stage can do: a camera punch, a shake,
      an exit, a log flying. */
   function moment(F, what, c, w, on = {}) {
-    const B = BEASTS[c.kind], { x, y, fx, fy, k } = w, away = Math.atan2(y - fy, x - fx), toward = away + Math.PI, a = c.a;
+    const B = BEASTS[c.kind], { x, y, fx, fy, k } = w, away = Math.atan2(y - fy, x - fx), toward = away + Math.PI, a = c.a, kf = famOf(c.kind);
     const extra = B.bits;
     if (what === "take") {
       a.alert = 1;
       /* A ring closes on it, and it answers in its own way. */
       F.add({ x, y, shape: "ring", color: GOLD, size: 34, grow: -70, life: 0.32, drag: 0 });
-      if (c.kind === "bat") for (let i = 0; i < 3; i++) F.add({ x, y, shape: "ring", color: "#b9a8e0", size: 6 + i * 9, grow: 60, life: 0.5, drag: 0, a: 0.7 });
-      if (c.kind === "boar") F.burst(x - Math.cos(away) * 10 * k, y + 18 * k, 5, DUST, { speed: 40, g: -20, life: 0.6 });
-      if (c.kind === "firefly") F.burst(x, y, 6, extra, { speed: 40, g: 0, life: 0.7 });
-      if (c.kind === "elder") F.burst(x, y - 40 * k, 6, extra, { speed: 50, g: 60, life: 1.2 });
+      if (kf === "bat") for (let i = 0; i < 3; i++) F.add({ x, y, shape: "ring", color: "#b9a8e0", size: 6 + i * 9, grow: 60, life: 0.5, drag: 0, a: 0.7 });
+      if (kf === "boar") F.burst(x - Math.cos(away) * 10 * k, y + 18 * k, 5, DUST, { speed: 40, g: -20, life: 0.6 });
+      if (kf === "firefly") F.burst(x, y, 6, extra, { speed: 40, g: 0, life: 0.7 });
+      if (kf === "elder") F.burst(x, y - 40 * k, 6, extra, { speed: 50, g: 60, life: 1.2 });
     } else if (what === "key") {
       a.hit = 1;
       F.burst(x, y, 4, SPARK, { speed: 110, dir: away, spread: 1.6, life: 0.3 });
-      F.burst(x, y, c.kind === "hedgehog" ? 3 : 2, extra, { speed: 90, dir: away, spread: 2.2, life: 0.55 });
-      if (c.kind === "beetle") F.add({ x, y, shape: "ring", color: "#7fd6c4", size: 8, grow: 90, life: 0.22, drag: 0 });
-      if (c.kind === "snail") F.burst(x, y + 8 * k, 2, extra, { speed: 30, g: 120, life: 0.5 });
-      if (c.kind === "toad") F.add({ x, y: y + 12 * k, shape: "ring", color: "#cdd49a", size: 6, grow: 50, life: 0.35, drag: 0, a: 0.6 });
+      F.burst(x, y, kf === "hedgehog" ? 3 : 2, extra, { speed: 90, dir: away, spread: 2.2, life: 0.55 });
+      if (kf === "beetle") F.add({ x, y, shape: "ring", color: "#7fd6c4", size: 8, grow: 90, life: 0.22, drag: 0 });
+      if (kf === "snail") F.burst(x, y + 8 * k, 2, extra, { speed: 30, g: 120, life: 0.5 });
+      if (kf === "toad") F.add({ x, y: y + 12 * k, shape: "ring", color: "#cdd49a", size: 6, grow: 50, life: 0.35, drag: 0, a: 0.6 });
     } else if (what === "miss") {
       a.taunt = 1;
       /* The spark falls short and goes to ash. */
       const mx = fx + (x - fx) * 0.62, my = fy + (y - fy) * 0.62;
       F.burst(mx, my, 6, ASH, { speed: 40, g: 140, life: 0.7 });
-      if (c.kind === "boar") for (const d of [-1, 1]) F.add({ x: x + Math.cos(toward) * 30 * k, y: y + d * 4 * k, vx: Math.cos(toward) * 60, vy: -20, shape: "puff", color: "#d9d3c4", size: 4, grow: 14, life: 0.5 });
-      if (c.kind === "hedgehog") { c.curlFor = 1.4; F.burst(x, y, 10, extra, { speed: 70, even: true, g: 0, life: 0.35 }); }
-      if (c.kind === "toad") F.add({ x: x + Math.cos(toward) * 20 * k, y, vx: Math.cos(toward) * 200, vy: Math.sin(toward) * 200, shape: "line", color: "#e58a9a", size: 3, life: 0.14, drag: 0 });
-      if (c.kind === "crow" || c.kind === "owl") F.burst(x, y, 2, extra, { speed: 50, g: 60, life: 0.9 });
-      if (c.kind === "moth") F.burst(x, y, 8, extra, { speed: 50, g: 20, life: 0.6 });
-      if (c.kind === "elder") { on.shake && on.shake(0.5); F.add({ x, y: y + 44 * k, shape: "ring", color: "#8a7a66", size: 10, grow: 120, life: 0.5, drag: 0, a: 0.6 }); }
-      if (c.kind === "snail") F.add({ x: x + 24 * k, y: y - 10 * k, shape: "ring", color: "#bfe0d0", size: 2, grow: 10, life: 0.6, drag: 0, vy: -20 });
-      if (c.kind === "fox") F.burst(x - 40 * k, y, 3, extra, { speed: 40, g: 40 });
-      if (c.kind === "bat") F.add({ x, y, shape: "ring", color: "#b9a8e0", size: 4, grow: 110, life: 0.25, drag: 0 });
-      if (c.kind === "firefly") a.alert = 0;
-      if (c.kind === "beetle") F.burst(x, y - 26 * k, 2, { shape: "line", cols: ["#7fd6c4"], size: 2 }, { speed: 60, dir: -Math.PI / 2, spread: 1 });
+      if (kf === "boar") for (const d of [-1, 1]) F.add({ x: x + Math.cos(toward) * 30 * k, y: y + d * 4 * k, vx: Math.cos(toward) * 60, vy: -20, shape: "puff", color: "#d9d3c4", size: 4, grow: 14, life: 0.5 });
+      if (kf === "hedgehog") { c.curlFor = c.kind === "porcupine" ? 3 : 1.4; F.burst(x, y, 10, extra, { speed: 70, even: true, g: 0, life: 0.35 }); }
+      if (kf === "toad") F.add({ x: x + Math.cos(toward) * 20 * k, y, vx: Math.cos(toward) * 200, vy: Math.sin(toward) * 200, shape: "line", color: "#e58a9a", size: 3, life: 0.14, drag: 0 });
+      if (kf === "crow" || kf === "owl") F.burst(x, y, 2, extra, { speed: 50, g: 60, life: 0.9 });
+      if (kf === "moth") F.burst(x, y, 8, extra, { speed: 50, g: 20, life: 0.6 });
+      if (kf === "elder") { on.shake && on.shake(0.5); F.add({ x, y: y + 44 * k, shape: "ring", color: "#8a7a66", size: 10, grow: 120, life: 0.5, drag: 0, a: 0.6 }); }
+      if (kf === "snail") F.add({ x: x + 24 * k, y: y - 10 * k, shape: "ring", color: "#bfe0d0", size: 2, grow: 10, life: 0.6, drag: 0, vy: -20 });
+      if (kf === "fox") F.burst(x - 40 * k, y, 3, extra, { speed: 40, g: 40 });
+      if (kf === "bat") F.add({ x, y, shape: "ring", color: "#b9a8e0", size: 4, grow: 110, life: 0.25, drag: 0 });
+      if (kf === "firefly") a.alert = 0;
+      if (kf === "beetle") F.burst(x, y - 26 * k, 2, { shape: "line", cols: ["#7fd6c4"], size: 2 }, { speed: 60, dir: -Math.PI / 2, spread: 1 });
     } else if (what === "beat" || what === "clean" || what === "chain" || what === "near") {
       const n = B.great ? 36 : 14;
       if (what === "clean") {
@@ -289,10 +305,10 @@
       F.burst(x, y, 8, SPARK, { speed: 170, life: 0.35 });
       if (what === "chain") { const steps = 7, px = w.fromX ?? fx, py = w.fromY ?? fy; for (let i = 0; i <= steps; i++) F.add({ x: px + (x - px) * (i / steps) + (R() - 0.5) * 14 * k, y: py + (y - py) * (i / steps) + (R() - 0.5) * 14 * k, shape: "star", color: i % 2 ? GOLD : WARM, size: 3, life: 0.25 + i * 0.04, drag: 0 }); }
       if (what === "near") { F.add({ x: fx, y: fy, shape: "ring", color: PALE, size: 12, grow: 320, life: 0.5, drag: 0 }); F.burst(x, y, 8, DUST, { speed: 60, dir: away, spread: 1.4, g: -10, life: 0.7 }); on.punch && on.punch(0.07); }
-      if (c.kind === "toad") for (let i = 0; i < 3; i++) F.add({ x, y: y + 12 * k, shape: "ring", color: "#cdd49a", size: 4 + i * 8, grow: 70, life: 0.5 + i * 0.1, drag: 0, a: 0.6 });
-      if (c.kind === "snail") F.burst(x, y, 10, extra, { speed: 80, g: 160, life: 0.7 });
-      if (c.kind === "firefly") F.burst(x, y, 12, extra, { speed: 90, dir: toward, spread: 1, g: 0, life: 0.8 });
-      if (c.kind === "elder") { on.shake && on.shake(0.8); F.burst(x, y - 50 * k, 40, extra, { speed: 130, g: 90, life: 1.6 }); }
+      if (kf === "toad") for (let i = 0; i < 3; i++) F.add({ x, y: y + 12 * k, shape: "ring", color: "#cdd49a", size: 4 + i * 8, grow: 70, life: 0.5 + i * 0.1, drag: 0, a: 0.6 });
+      if (kf === "snail") F.burst(x, y, 10, extra, { speed: 80, g: 160, life: 0.7 });
+      if (kf === "firefly") F.burst(x, y, 12, extra, { speed: 90, dir: toward, spread: 1, g: 0, life: 0.8 });
+      if (kf === "elder") { on.shake && on.shake(0.8); F.burst(x, y - 50 * k, 40, extra, { speed: 130, g: 90, life: 1.6 }); }
       on.exit && on.exit(c, B.exit);
     } else if (what === "reach") {
       const way = B.reach;
@@ -360,5 +376,5 @@
     return p;
   }
 
-  window.KTF2 = { BEASTS, ORDER, ROOM, makeFx, moment, drawBeast, exitPose, newPose, settle, mix, clamp, NIGHT, MOON, WARM, GOLD, PALE, SPARK, DUST };
+  window.KTF2 = { BEASTS, ORDER, ROOM, famOf, makeFx, moment, drawBeast, exitPose, newPose, settle, mix, clamp, NIGHT, MOON, WARM, GOLD, PALE, SPARK, DUST };
 })();
