@@ -610,8 +610,8 @@
     "pubYear": 1835,
     "genre": "nonfiction",
     "chapterCount": 45,
-    "paragraphCount": 2889,
-    "charCount": 988289
+    "paragraphCount": 2891,
+    "charCount": 984359
   },
   {
     "slug": "democracy-in-america-2",
@@ -621,8 +621,8 @@
     "pubYear": 1840,
     "genre": "nonfiction",
     "chapterCount": 76,
-    "paragraphCount": 1979,
-    "charCount": 714278
+    "paragraphCount": 1978,
+    "charCount": 713410
   },
   {
     "slug": "idylls-of-the-king",
@@ -963,8 +963,8 @@
     "pubYear": 1889,
     "genre": "children",
     "chapterCount": 41,
-    "paragraphCount": 2712,
-    "charCount": 722457
+    "paragraphCount": 2678,
+    "charCount": 721433
   },
   {
     "slug": "a-popular-schoolgirl",
@@ -2955,9 +2955,9 @@
     "year": "1841",
     "pubYear": 1841,
     "genre": "nonfiction",
-    "chapterCount": 18,
-    "paragraphCount": 4130,
-    "charCount": 1487036
+    "chapterCount": 17,
+    "paragraphCount": 4114,
+    "charCount": 1480333
   },
   {
     "slug": "the-fairy-tales-of-charles-perrault",
@@ -2967,8 +2967,8 @@
     "pubYear": 1697,
     "genre": "children",
     "chapterCount": 10,
-    "paragraphCount": 549,
-    "charCount": 131001
+    "paragraphCount": 548,
+    "charCount": 130977
   },
   {
     "slug": "melmoth-the-wanderer",
@@ -8874,7 +8874,7 @@
     "genre": "children",
     "chapterCount": 23,
     "paragraphCount": 2102,
-    "charCount": 578451
+    "charCount": 578444
   },
   {
     "slug": "the-story-of-doctor-dolittle",
@@ -9136,7 +9136,7 @@
     "genre": "travel",
     "chapterCount": 5,
     "paragraphCount": 1148,
-    "charCount": 255147
+    "charCount": 255145
   },
   {
     "slug": "the-playboy-of-the-western-world",
@@ -9894,8 +9894,8 @@
     "pubYear": 1762,
     "genre": "philosophy",
     "chapterCount": 6,
-    "paragraphCount": 3953,
-    "charCount": 1361142
+    "paragraphCount": 3846,
+    "charCount": 1315814
   },
   {
     "slug": "the-social-contract",
@@ -10431,8 +10431,8 @@
     "pubYear": 1861,
     "genre": "philosophy",
     "chapterCount": 5,
-    "paragraphCount": 425,
-    "charCount": 159707
+    "paragraphCount": 418,
+    "charCount": 159488
   },
   {
     "slug": "ashton-kirk-investigator",
@@ -11324,8 +11324,8 @@
     "pubYear": 1922,
     "genre": "stories",
     "chapterCount": 15,
-    "paragraphCount": 1734,
-    "charCount": 314387
+    "paragraphCount": 1732,
+    "charCount": 314384
   },
   {
     "slug": "wind-in-the-willows",
@@ -11500,8 +11500,8 @@
     "pubYear": 1904,
     "genre": "stories",
     "chapterCount": 20,
-    "paragraphCount": 686,
-    "charCount": 188334
+    "paragraphCount": 684,
+    "charCount": 188188
   },
   {
     "slug": "not-without-laughter",
@@ -12318,8 +12318,8 @@
     "pubYear": 1922,
     "genre": "children",
     "chapterCount": 1,
-    "paragraphCount": 103,
-    "charCount": 20480
+    "paragraphCount": 101,
+    "charCount": 20315
   },
   {
     "slug": "yashka",
@@ -12747,8 +12747,8 @@
     "pubYear": 1682,
     "genre": "autobiography",
     "chapterCount": 21,
-    "paragraphCount": 269,
-    "charCount": 103505
+    "paragraphCount": 268,
+    "charCount": 103499
   },
   {
     "slug": "wonderful-adventures-of-mrs-seacole-in-many-lands",
@@ -13093,8 +13093,8 @@
     "pubYear": 1861,
     "genre": "nonfiction",
     "chapterCount": 7,
-    "paragraphCount": 596,
-    "charCount": 211454
+    "paragraphCount": 559,
+    "charCount": 210325
   },
   {
     "slug": "the-patient-in-room-18",
@@ -13236,8 +13236,8 @@
     "pubYear": 1837,
     "genre": "stories",
     "chapterCount": 39,
-    "paragraphCount": 2646,
-    "charCount": 833323
+    "paragraphCount": 2645,
+    "charCount": 833313
   },
   {
     "slug": "kusamakura",
@@ -13990,8 +13990,8 @@
     "pubYear": 1920,
     "genre": "children",
     "chapterCount": 35,
-    "paragraphCount": 1424,
-    "charCount": 333990
+    "paragraphCount": 1423,
+    "charCount": 333982
   },
   {
     "slug": "red-dusk-and-the-morrow",
@@ -15835,8 +15835,8 @@
     "pubYear": 1898,
     "genre": "stories",
     "chapterCount": 17,
-    "paragraphCount": 1651,
-    "charCount": 362720
+    "paragraphCount": 1613,
+    "charCount": 357729
   },
   {
     "slug": "red-badge-of-courage",
@@ -16429,8 +16429,8 @@
     "pubYear": 1748,
     "genre": "fiction",
     "chapterCount": 71,
-    "paragraphCount": 2666,
-    "charCount": 1067240
+    "paragraphCount": 2664,
+    "charCount": 1067140
   },
   {
     "slug": "the-expedition-of-humphry-clinker",
@@ -16440,8 +16440,8 @@
     "pubYear": 1771,
     "genre": "fiction",
     "chapterCount": 84,
-    "paragraphCount": 2020,
-    "charCount": 841729
+    "paragraphCount": 2019,
+    "charCount": 841723
   },
   {
     "slug": "the-survivors",
@@ -16953,9 +16953,9 @@
     "year": "1922",
     "pubYear": 1922,
     "genre": "nonfiction",
-    "chapterCount": 29,
-    "paragraphCount": 1801,
-    "charCount": 605211
+    "chapterCount": 28,
+    "paragraphCount": 1704,
+    "charCount": 572836
   },
   {
     "slug": "short-fiction-jr",
@@ -18106,8 +18106,8 @@
     "pubYear": 1903,
     "genre": "children",
     "chapterCount": 22,
-    "paragraphCount": 1593,
-    "charCount": 364772
+    "paragraphCount": 1592,
+    "charCount": 364758
   },
   {
     "slug": "we-zamyatin",

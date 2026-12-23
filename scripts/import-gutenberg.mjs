@@ -29,6 +29,11 @@
      mute     headings left out alone, their part kept (a list of the
               chapters to come, set as a heading)
      flat     headings that are lines of the text
+     refs     true where a note's number stands as "(1)", with the note
+              under the text
+     stop     a line at which its chapter ends (a publisher's list after it)
+     begin    the line the book begins at, where no heading marks it
+     alone    true: a chapter's title goes without its part's
      titles   { "as printed": "as shown" }
      drop     classes left out besides the usual */
 import fs from "node:fs";
@@ -121,7 +126,27 @@ export function flow(body, row = {}) {
     }
   };
   go(body);
-  return { parts, out };
+  /* Notes and pictures' labels set in the text itself, in brackets, and
+     the marks that point to notes. A note may run over several
+     paragraphs, so the brackets are counted from one to the next. */
+  let open = 0;
+  const kept = [];
+  for (const p of parts) {
+    if (p.h) { if (!open) kept.push(p); continue; }
+    let x = "", note = "";
+    for (let i = 0; i < p.x.length; i++) {
+      const c = p.x[i];
+      if (!open && c === "[" && /^\[_?\s*(foot|illus|side|transcriber)/i.test(p.x.slice(i, i + 20).replace(/<[^>]+>/g, ""))) { open = 1; continue; }
+      if (open) { if (c === "[") open++; else if (c === "]") open--; if (c === "<") { const e = p.x.indexOf(">", i); if (/^<\/?(p|blockquote)/.test(p.x.slice(i, e + 1))) x += p.x.slice(i, e + 1); i = e; } else note += c; continue; }
+      x += c;
+    }
+    if (note.trim()) out.push(["a note in the text", tidy(note).slice(0, 200), tidy(note).split(" ").length]);
+    x = x.replace(/\s?\[\d{1,3}\]/g, "").replace(/(^|[\s>])\*[a-z]{1,2}(?=[\s<.,;:]|$)/g, "$1");
+    if (row.refs) { if (/^<p>\s*\(\d{1,2}\)/.test(x)) { out.push(["a note under the text", tidy(x.replace(/<[^>]+>/g, "")).slice(0, 200), x.split(" ").length]); continue; } x = x.replace(/\s?\(\d{1,2}\)/g, ""); }
+    x = x.replace(/ {2,}/g, " ").replace(/ ([,.;:])/g, "$1").replace(/ <\/p>/g, "</p>");
+    if (x.replace(/<[^>]+>/g, "").trim()) kept.push({ ...p, x });
+  }
+  return { parts: kept, out };
 }
 const verseOf = (t) => `<blockquote epub:type="z3998:verse"><p>${t.split("\n").filter((l) => l.trim()).map((l) => `<span>${esc(tidy(l))}</span>`).join("<br/>")}</p></blockquote>`;
 
@@ -133,8 +158,8 @@ export function titleCase(t) {
   /* Mixed already: only the small words of a title that gave every word
      its capital come down. */
   if (/\p{Ll}{2}/u.test(t) || !/\p{Lu}{2}/u.test(t)) {
-    const w = t.split(" ");
-    return w.length > 3 && w.every((x) => !/^\p{Ll}/u.test(x)) ? w.map((x, i) => (i && i < w.length - 1 && SMALL.has(x.toLowerCase()) && !/[:.—]$/.test(w[i - 1]) ? x.toLowerCase() : x)).join(" ") : t;
+    const w = t.split(" ").map((x) => (/^\W*\p{Lu}{2,}\W*$/u.test(x) && !/^\W*[IVXLC]+\W*$/.test(x) ? x.replace(/\p{Lu}+/u, (c) => c[0] + c.slice(1).toLowerCase()) : x));
+    return w.map((x, i) => (w.length > 3 && i && i < w.length - 1 && SMALL.has(x.toLowerCase()) && !/[:.—;]$/.test(w[i - 1]) ? x.toLowerCase() : x)).join(" ");
   }
   return t.toLowerCase().split(" ").map((w, i, a) => (/^\W*[ivxlc]+(\W*|[.:]\W.*)$/.test(w) && (w.length > 1 || i > 0) && !/^\W*(mix|civil|dim|mild|ill|did|lid)\W*$/.test(w) ? w.toUpperCase() : i && i < a.length - 1 && SMALL.has(w) && !/[:.—]$/.test(a[i - 1]) ? w : w.replace(/(^|[-—“‘("'’])(\p{L})/gu, (m, q, c, at) => (at > 0 && /['’]/.test(q) ? m : q + c.toUpperCase())))).join(" ");
 }
@@ -151,11 +176,15 @@ export function chaptersOf(parts, row) {
   const chapters = [], out = [];
   const any = (list) => (list || []).map((s) => new RegExp(s, "i")), mute = any(row.mute), flat = any(row.flat);
   const NUMBERED = /^(chapter|book|part|letter|lecture)?\s*[IVXLC\d]+\.?$/i;
+  const stop = row.stop ? new RegExp(row.stop) : null;
+  const begin = row.begin ? new RegExp(row.begin) : null;
+  let ended = false, begun = false;
   let part = "", cur = null, off = false, bare = false, under = "";
   for (let i = from; i < to; i++) {
     let p = parts[i];
     if (p.h && mute.some((re) => re.test(p.t))) { out.push(["a heading left out", p.t.slice(0, 160), p.t.split(" ").length]); continue; }
     if (p.h && flat.some((re) => re.test(p.t))) p = { h: 9, t: p.t };
+    if (p.h && ended) ended = false;
     if (p.h && (levels.includes(p.h) || p.h < levels[0])) {
       const t = row.titles?.[p.t] ?? titleCase(p.t);
       off = SKIP.test(p.t) || skip.some((re) => re.test(p.t));
@@ -168,13 +197,26 @@ export function chaptersOf(parts, row) {
          its chapters go by its name. */
       if (cur && !cur.x.length && !NUMBERED.test(cur.title) && NUMBERED.test(t) && levels.length === 1) under = cur.title;
       else if (!NUMBERED.test(t)) under = "";
-      cur = { part: levels.length > 1 ? part : under, title: t, x: [] }; chapters.push(cur); bare = true;
+      cur = { part: row.alone ? "" : levels.length > 1 ? part : under, title: t, x: [] }; chapters.push(cur); bare = true;
       continue;
     }
     if (off || !cur) { const w = (p.x || p.t).replace(/<[^>]+>/g, " "); out.push([off ? "a part left out" : "before the first chapter", tidy(w).slice(0, 160), tidy(w).split(" ").length]); continue; }
     if (p.h) { if (!cur.x.length && bare && /^(chapter|book|letter|lecture|part)?\s*[IVXLC\d]+\.?$/i.test(cur.title)) { cur.title = `${cur.title.replace(/\.$/, "")}: ${row.titles?.[p.t] ?? titleCase(p.t)}`; bare = false; } else cur.x.push(`<p>${esc(p.t)}</p>`); continue; }
+    if (stop && stop.test(p.x.replace(/<[^>]+>/g, " "))) { ended = true; }
+    if (ended) { out.push(["after the end", tidy(p.x.replace(/<[^>]+>/g, " ")).slice(0, 160), 1]); continue; }
+    if (begin && !begun) { if (!begin.test(tidy(p.x.replace(/<[^>]+>/g, " ")))) { out.push(["before the beginning", tidy(p.x.replace(/<[^>]+>/g, " ")).slice(0, 160), 1]); continue; } begun = true; }
     cur.x.push(p.x);
   }
+  /* "The End", a heading for notes with none under it, and what a
+     transcriber says of the file. */
+  const words = (x) => tidy(x.replace(/<[^>]+>/g, " "));
+  for (const c of chapters) c.x = c.x.filter((x) => { const t = words(x), no = /^(foot)?notes?[:.]?$/i.test(t) || /\b(this|the) e-?book\b|project gutenberg|transcriber/i.test(t); if (no) out.push(["not the book's words", t.slice(0, 160), 1]); return !no; });
+  /* A chapter's name set again as its first line. */
+  for (const c of chapters) if (c.x.length > 1 && same(words(c.x[0]), c.title.replace(/^.*?: /, ""))) c.x.shift();
+  /* Nor does a chapter open on the number of its first section. */
+  for (const c of chapters) if (c.x.length > 1 && /^([IVXLC]+|\d{1,2})\.?$/.test(words(c.x[0]))) c.x.shift();
+  const end = chapters.filter((c) => c.x.length).at(-1);
+  while (end && end.x.length > 1 && /^(the end|finis|end|\*+)[.!]?$/i.test(words(end.x.at(-1)))) end.x.pop();
   return { chapters: chapters.filter((c) => c.x.length), out };
 }
 
