@@ -39,6 +39,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA: camps mended (2026-12-23)
+
+- A keeper's deleted account took the camp with it: every race, book, bracket, and relay, by cascade. passOnStatements (social/groups.ts) now runs in the deletion's batch before the row in users: the camp goes to another joined member, what the person started is the keeper's, and the others' notices of it stay. No migration.
+- A member's week was sent only from Camps. social/week-send.js registers the "camp" sender of social/send-soon.js on every signed-in page of someone in a camp; Camps still sends as it opens. tt:owed is named on the privacy page.
+- PUT /groups/time overwrote the week it filed under the service's own. It now takes the browser's Monday (400 bad_week unless it is this week somewhere within 14 hours), and keeps the larger of each number.
+- firstRound padded to a power of two, so five made one duel and three byes. Now ceil(n/2) slots, at most one bye a round, never the same person's twice running; rounds are roundsFor(n) as before, and a bracket under way goes on.
+- say() on Camps wrote to one line below every camp. A message about a camp now shows under its name, survives the repaint, and is scrolled into view.
+- Small: the Camp league row says Needs 5 people for a small camp (the league itself already placed none); bracket and relay values break between words; the guide says You, People, Camps.
+
 ## Release TBA: each profile chooses whether it speaks for your account (2026-12-22)
 
 - A profile either speaks for the account or does not (social/speaks.js; preferences.speaks, so it syncs with the profile and needs no migration). One that does not sends nothing others see and nothing that counts: picture, flag, what it wears, rank, service points, the friends feed, a partner's or rival's day, camp time, reading together, every board, duels, races, rooms, camp runs and coins. It takes nothing either: no rank is folded into it, and its Shop is as it is signed out.

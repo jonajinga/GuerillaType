@@ -144,6 +144,7 @@ console.log("\n## A. The rules");
   const none = C.memberWeek({}, new Date(2026, 10, 25));
   chk(none.secs === 0 && none.runs === 0 && none.best === null, "a week with nothing typed is nothing");
   chk(C.memberWeek({ daily: { "2026-11-24": { timeMs: 9e9, sessions: 9e9 } } }, new Date(2026, 10, 24)).secs === C.WEEK_SECS, "no more than a week's seconds");
+  chk(sun.week === "2026-11-23" && mon.week === "2026-11-30", "the week says which Monday it was counted from", `${sun.week} ${mon.week}`);
   const svc = read("workers/api/src/social/groups.ts");
   chk(/const back = \(d\.getUTCDay\(\) \+ 6\) % 7;/.test(svc) && /const back = \(now\.getDay\(\) \+ 6\) % 7;/.test(read("src/assets/js/social/camps.js")),
     "the account service's week is the same Monday-to-Sunday rule (weekOf), as time typed always used");
@@ -212,6 +213,24 @@ console.log("\n## C. The site's source");
     "This week holds the camp's totals; Members are by codename, nobody ranked");
   chk(/for \(const c of CAMP_COLORS\)/.test(page) && /m\.setCampColor\(target\.id, c\.id\)/.test(page) && /button\("Banner", \(\) => openColor\(g\)\)/.test(page), "Banner, for the maker, offers the bandana colors and sends the choice");
   chk(/m\.putWeekTime\(memberWeek\(getActive\(\)\)\)/.test(page) && /m\.setCounting\(want\)/.test(page), "this browser sends its week, and the switch its change");
+  /* A keeper's deleted account leaves the camp to the others, and says so. */
+  const del = read("workers/api/src/auth/routes.ts");
+  chk(del.indexOf("...passOnStatements(env, user.id)") > 0 && del.indexOf("...passOnStatements(env, user.id)") < del.indexOf("DELETE FROM users WHERE id = ?"),
+    "deleting an account passes its camps on, in the same batch and before the account goes");
+  chk(["src/assets/js/pages/account-panel.js", "src/_includes/partials/guide/signing-out-and-deleting-an-account.md"].every((f) => read(f).includes("A camp you made passes to another member.")),
+    "the delete dialog and the guide say what becomes of a camp");
+  const put = read("workers/api/src/social/groups.ts");
+  chk(/"bad_week"/.test(put) && /secs = MAX\(secs, excluded\.secs\)/.test(put) && /runs = MAX\(runs, excluded\.runs\)/.test(put),
+    "the service files a week under the browser's Monday, and never makes one smaller");
+  /* The week goes after a run on any page, not only from Camps. */
+  const send = read("src/assets/js/social/week-send.js");
+  chk(/inGroupFor\(s\.user\.id\)/.test(send) && /name: "camp"/.test(send) && /api\.putWeekTime\(memberWeek\(getActive\(\)\), keepalive\)/.test(send) && /"gt:run-recorded", \(\) => soon\("camp"\)/.test(send) && /"speaks_not"\) throw e/.test(send),
+    "a member's run owes the camps their week, and a profile that does not speak owes nothing");
+  chk(/import\("\.\/social\/week-send\.js"\)\.then\(\(m\) => m\.bootWeekSend\(\)\)/.test(read("src/assets/js/main.js")) && /wentNow\("camp"\)/.test(page),
+    "every signed-in page loads it, and Camps' own send counts");
+  chk(read("src/privacy.md").includes("`tt:owed`"), "the privacy page names what this browser keeps of it");
+  chk(/class(Name)? = "glist__footnote grp__status"/.test(page) && /line\.after\(said\)/.test(page) && /scrollIntoView\(\{ block: "nearest"/.test(page) && /say\(m\.raceErrorText\(e\), g\.id\)/.test(page),
+    "a message about one camp shows inside it, under its name, and in view");
   const tpl = read("src/groups.njk");
   chk(/id="camps-counting"/.test(tpl) && /Count me in camp totals/.test(tpl) && /id="camps-counting-on" checked/.test(tpl) && /id="camps-color"/.test(tpl), "Camps has the Banner sheet and Count me in camp totals, on");
   /* No "group" a visitor reads, for this feature. */
@@ -392,7 +411,8 @@ if (B && built && API) {
     await p.click('#camps-colors [data-camp-color="purple"]');
     await p.waitForTimeout(600);
     chk(asked.includes('PUT /groups/g-1/color {"color":"purple"}') && (await look(p))[0].banner === "purple", "choosing one sends it, and the banner turns purple", asked.join(" | "));
-    chk(/banner is purple now\./.test(await p.textContent("#groups-status")), "and says so", await p.textContent("#groups-status"));
+    const said = await p.$eval('[data-camp="g-1"] .grp__status', (e) => { const r = e.getBoundingClientRect(); return { text: e.textContent, role: e.getAttribute("role"), seen: r.height > 0 && r.top >= 0 && r.bottom <= innerHeight }; });
+    chk(/banner is purple now\./.test(said.text) && said.role === "status" && said.seen, "and says so inside that camp, in view", JSON.stringify(said));
     await p.click("label:has(#camps-counting-on)");
     await p.waitForTimeout(600);
     chk(asked.includes('PUT /groups/counting {"on":false}') && !(await p.isChecked("#camps-counting-on")), "turning off Count me in camp totals sends it", asked.join(" | "));

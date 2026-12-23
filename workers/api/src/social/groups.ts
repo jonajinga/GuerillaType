@@ -285,11 +285,16 @@ export async function removeMember(request: Request, env: Env, ctx: ExecutionCon
   return json({ ok: true }, request, env);
 }
 
-/* PUT /groups/time { secs, runs?, best? } -> { ok, kept }: this week's
-   time typed, as the device counts it, and (camps) its runs and the
-   speed of its best run in wpm (camps.js, memberWeek). Kept only for
+/* PUT /groups/time { secs, runs?, best?, week? } -> { ok, kept }: a
+   week's time typed, as the device counts it, and (camps) its runs and
+   the speed of its best run in wpm (camps.js, memberWeek). Kept only for
    someone in a camp who has not turned off "Count me in camp totals";
-   a browser from before camps sends secs alone, and keeps no runs. */
+   a browser from before camps sends secs alone, and keeps no runs.
+
+   `week` is the Monday the browser counted from, by its own clock, which
+   is up to 14 hours from this one: without it, this service's week. What
+   is kept only grows, so that a second device or a late send never
+   takes anything from a week. */
 export async function putTime(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -301,19 +306,22 @@ export async function putTime(request: Request, env: Env, ctx: ExecutionContext)
   if (runs !== undefined && (typeof runs !== "number" || !Number.isInteger(runs) || runs < 0)) throw new HttpError(400, "bad_runs", "That is not a count of runs.");
   const best = body.best;
   if (best !== undefined && best !== null && (typeof best !== "number" || !Number.isFinite(best) || best <= 0)) throw new HttpError(400, "bad_best", "That is not a speed.");
+  const near = [-14, 0, 14].map((h) => weekOf(Date.now() + h * 3600_000));
+  if (body.week !== undefined && !near.includes(body.week as string)) throw new HttpError(400, "bad_week", "That week is not this one. Check this device's date, then try again.");
   if ((await groupsIn(env, user.id)) === 0) return json({ ok: true, kept: false }, request, env);
   if (await optedOut(env, user.id, "camp_totals")) return json({ ok: true, kept: false }, request, env);
   await ensureCamps(env);
-  const week = weekOf(), at = nowIso();
+  const week = (body.week as string | undefined) ?? weekOf(), at = nowIso();
   const writes = [env.DB.prepare(
     `INSERT INTO week_time (user_id, week, secs, at) VALUES (?, ?, ?, ?)
-     ON CONFLICT (user_id, week) DO UPDATE SET secs = excluded.secs, at = excluded.at`,
+     ON CONFLICT (user_id, week) DO UPDATE SET secs = MAX(secs, excluded.secs), at = excluded.at`,
   ).bind(user.id, week, Math.min(Math.round(secs), WEEK_SECS), at)];
   if (typeof runs === "number") {
     const b = typeof best === "number" ? Math.round(Math.min(best, MAX_WPM) * 10) / 10 : null;
     writes.push(env.DB.prepare(
       `INSERT INTO camp_week (user_id, week, runs, best_wpm, at) VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT (user_id, week) DO UPDATE SET runs = excluded.runs, best_wpm = excluded.best_wpm, at = excluded.at`,
+       ON CONFLICT (user_id, week) DO UPDATE SET runs = MAX(runs, excluded.runs), at = excluded.at,
+         best_wpm = CASE WHEN best_wpm IS NULL OR excluded.best_wpm > best_wpm THEN excluded.best_wpm ELSE best_wpm END`,
     ).bind(user.id, week, Math.min(runs, MAX_WEEK_RUNS), b, at));
   }
   await env.DB.batch(writes);
@@ -383,6 +391,54 @@ async function dropIdleTime(env: Env, userId: string): Promise<void> {
     env.DB.prepare(`DELETE FROM week_time WHERE user_id = ?`).bind(userId),
     env.DB.prepare(`DELETE FROM camp_week WHERE user_id = ?`).bind(userId),
   ]);
+}
+
+/* What a deleted account leaves to the others of the camps it made
+   (auth/routes.ts deleteAccount): these go in its batch, before the row
+   in users, whose cascade would otherwise take each camp it keeps and
+   every race, book, bracket, and relay it started. No reads first, so
+   the whole of it is one transaction.
+
+   The camp goes to another joined member: one who typed this week or
+   last first, then the one longest in it. Someone who has blocked a
+   member, or is blocked by one, is passed over unless everyone is. A
+   camp with nobody else joined goes with the account. The new keeper may
+   then keep more than MAX_MADE or be in more than MAX_GROUPS; only
+   making or joining one counts them. */
+export function passOnStatements(env: Env, userId: string): D1PreparedStatement[] {
+  const heir = env.DB.prepare(
+    `UPDATE friend_groups SET owner_id = (
+       SELECT m.user_id FROM group_members m
+        WHERE m.group_id = friend_groups.id AND m.joined = 1 AND m.user_id != ?1
+        ORDER BY
+          EXISTS (SELECT 1 FROM group_members o JOIN blocks b
+                     ON (b.user_id = m.user_id AND b.blocked_id = o.user_id) OR (b.user_id = o.user_id AND b.blocked_id = m.user_id)
+                   WHERE o.group_id = m.group_id AND o.joined = 1 AND o.user_id NOT IN (m.user_id, ?1)),
+          NOT EXISTS (SELECT 1 FROM week_time w WHERE w.user_id = m.user_id AND w.secs > 0 AND w.week IN (?2, ?3)),
+          m.at, m.user_id
+        LIMIT 1)
+     WHERE owner_id = ?1
+       AND EXISTS (SELECT 1 FROM group_members x WHERE x.group_id = friend_groups.id AND x.joined = 1 AND x.user_id != ?1)`,
+  ).bind(userId, weekOf(), weekOf(Date.now() - 7 * DAY_MS));
+  /* What the person started, in any camp that stays, is the keeper's. */
+  const started = ["group_races", "group_readings", "brackets", "relays"].map((t) => env.DB.prepare(
+    `UPDATE ${t} SET starter_id = (SELECT g.owner_id FROM friend_groups g WHERE g.id = ${t}.group_id)
+      WHERE starter_id = ?1 AND EXISTS (SELECT 1 FROM friend_groups g WHERE g.id = ${t}.group_id AND g.owner_id != ?1)`,
+  ).bind(userId));
+  /* And the others' notices of them, which name who sent them and would
+     go with that account: they are the keeper's too, except to someone
+     who has blocked the keeper or is blocked by them. */
+  const notices = ([["group_invite", "friend_groups", "id"], ["group_race", "group_races", "group_id"], ["bracket", "brackets", "group_id"], ["relay", "relays", "group_id"]] as const)
+    .map(([kind, t, col]) => {
+      const keeper = `(SELECT g.owner_id FROM ${t} t JOIN friend_groups g ON g.id = t.${col} WHERE t.id = notices.ref)`;
+      return env.DB.prepare(
+        `UPDATE notices SET from_id = ${keeper}
+          WHERE from_id = ?1 AND user_id != ?1 AND kind = '${kind}' AND ${keeper} != ?1
+            AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = notices.user_id AND b.blocked_id = ${keeper})
+                                                      OR (b.blocked_id = notices.user_id AND b.user_id = ${keeper}))`,
+      ).bind(userId);
+    });
+  return [heir, ...started, ...notices];
 }
 
 export const weekTimeCutoff = () => weekOf(Date.now() - WEEK_TIME_KEEP_DAYS * DAY_MS);

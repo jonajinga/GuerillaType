@@ -1,5 +1,5 @@
 import { env } from "cloudflare:test";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runSweep } from "../src/sweep.js";
 import { weekOf } from "../src/social/groups.js";
 import { call, clearAll, signIn } from "./social-helpers.js";
@@ -115,5 +115,114 @@ describe("a camp's week", () => {
     await call("DELETE", `/groups/${id}`, b.h);
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM camp_week WHERE user_id = ?").bind(b.u.id).first<{ n: number }>();
     expect(n?.n).toBe(0);
+  });
+});
+
+describe("a keeper who deletes their account", () => {
+  const count = async (sql: string, ...bind: unknown[]) =>
+    (await env.DB.prepare(sql).bind(...bind).first<{ n: number }>())!.n;
+  const join = async (keeper: Who, id: string, who: Who) => {
+    await friends(keeper, who);
+    await call("POST", `/groups/${id}/invite`, keeper.h, { to: who.u.handle });
+    await call("POST", `/groups/${id}/join`, who.h);
+  };
+  const block = (a: Who, b: Who) =>
+    env.DB.prepare("INSERT INTO blocks (user_id, blocked_id, at) VALUES (?, ?, ?)").bind(a.u.id, b.u.id, new Date().toISOString()).run();
+  const gone = async (a: Who) => expect((await call("DELETE", "/auth/account", a.h)).status).toBe(200);
+
+  it("passes the camp and what was started in it to another member", async () => {
+    /* b joined first; c typed last week; so c keeps it. */
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const id = await campOf(a, b);
+    await join(a, id, c);
+    await env.DB.prepare("INSERT INTO week_time (user_id, week, secs, at) VALUES (?, ?, 60, ?)")
+      .bind(c.u.id, weekOf(Date.now() - 7 * DAY), new Date().toISOString()).run();
+    expect((await call("PUT", `/groups/${id}/color`, a.h, { color: "teal" })).status).toBe(200);
+    expect((await call("POST", `/groups/${id}/race`, a.h)).status).toBe(200);
+    expect((await call("POST", `/groups/${id}/bracket`, a.h, {})).status).toBe(200);
+    expect((await call("POST", `/groups/${id}/relay`, a.h)).status).toBe(200);
+    const now = new Date().toISOString();
+    await env.DB.prepare("INSERT INTO group_readings (id, group_id, starter_id, book, chapters, starts, created_at, finished_at) VALUES ('r1', ?, ?, 'a-book', 3, ?, ?, ?)")
+      .bind(id, a.u.id, weekOf(), now, now).run();
+
+    await gone(a);
+
+    const g = await env.DB.prepare("SELECT owner_id FROM friend_groups WHERE id = ?").bind(id).first<{ owner_id: string }>();
+    expect(g?.owner_id).toBe(c.u.id);
+    for (const t of ["group_races", "group_readings", "brackets", "relays"]) {
+      expect(await count(`SELECT COUNT(*) AS n FROM ${t} WHERE group_id = ? AND starter_id = ?`, id, c.u.id), t).toBe(1);
+    }
+    expect((await camps(c)).groups[0]).toMatchObject({ id, mine: true, color: "teal" });
+    expect((await camps(b)).groups[0]).toMatchObject({ id, mine: false });
+    /* b still has the notice of the bracket, now from the new keeper. */
+    expect(await count("SELECT COUNT(*) AS n FROM notices WHERE user_id = ? AND from_id = ? AND kind = 'bracket'", b.u.id, c.u.id)).toBe(1);
+    /* The new keeper can start a race once the old one is over. */
+    await env.DB.prepare("UPDATE group_races SET ends_at = ? WHERE group_id = ?").bind(new Date(Date.now() - DAY).toISOString(), id).run();
+    expect((await call("POST", `/groups/${id}/race`, c.h)).status).toBe(200);
+  });
+
+  it("passes over a blocked member unless everyone is, and ignores an invitation", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn(), d = await signIn();
+    const id = await campOf(a, b);
+    await join(a, id, c);
+    await join(a, id, d);
+    await block(b, c);
+    await gone(a);
+    expect((await camps(d)).groups[0].mine).toBe(true);
+
+    const e = await signIn(), f = await signIn(), h = await signIn();
+    const two = await campOf(e, f);
+    await join(e, two, h);
+    await block(f, h);
+    await gone(e);
+    expect((await camps(f)).groups[0]).toMatchObject({ id: two, mine: true });
+  });
+
+  it("takes a camp with nobody else joined", async () => {
+    const a = await signIn(), b = await signIn();
+    await friends(a, b);
+    const { id } = await (await call("POST", "/groups", a.h)).json<any>();
+    await call("POST", `/groups/${id}/invite`, a.h, { to: b.u.handle });
+    await gone(a);
+    expect(await count("SELECT COUNT(*) AS n FROM friend_groups WHERE id = ?", id)).toBe(0);
+    expect((await camps(b)).invites).toEqual([]);
+  });
+});
+
+describe("a week's numbers", () => {
+  afterEach(() => vi.useRealTimers());
+  const at = (iso: string) => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date(iso)); };
+  const put = async (who: Who, body: unknown) => (await call("PUT", "/groups/time", who.h, body)).status;
+  const kept = async (who: Who) => (await env.DB.prepare(
+    "SELECT w.week, w.secs, c.runs, c.best_wpm AS best FROM week_time w LEFT JOIN camp_week c ON c.user_id = w.user_id AND c.week = w.week WHERE w.user_id = ? ORDER BY w.week",
+  ).bind(who.u.id).all()).results;
+
+  it("are filed under the browser's own Monday", async () => {
+    /* Berlin, Monday 00:30: still Sunday by the service's clock. */
+    at("2026-12-27T23:30:00Z");
+    const a = await signIn(), b = await signIn();
+    await campOf(a, b);
+    expect(await put(a, { week: "2026-12-28", secs: 60, runs: 1, best: 50 })).toBe(200);
+    /* Los Angeles, Sunday evening: already Monday by the service's clock. */
+    vi.setSystemTime(new Date("2026-12-28T04:00:00Z"));
+    expect(await put(b, { week: "2026-12-21", secs: 90, runs: 2, best: 70 })).toBe(200);
+    expect((await kept(a))).toEqual([{ week: "2026-12-28", secs: 60, runs: 1, best: 50 }]);
+    expect((await kept(b))).toEqual([{ week: "2026-12-21", secs: 90, runs: 2, best: 70 }]);
+    for (const week of ["2026-12-14", "2027-01-04", "2026-12-29", 5]) {
+      expect(await put(a, { week, secs: 1 }), String(week)).toBe(400);
+    }
+  });
+
+  it("only grow", async () => {
+    const a = await signIn(), b = await signIn();
+    await campOf(a, b);
+    await put(a, { secs: 600, runs: 9, best: 80 });
+    await put(a, { secs: 60, runs: 1, best: null });
+    expect(await kept(a)).toEqual([{ week: weekOf(), secs: 600, runs: 9, best: 80 }]);
+    await put(a, { secs: 700, runs: 10, best: 90 });
+    expect(await kept(a)).toEqual([{ week: weekOf(), secs: 700, runs: 10, best: 90 }]);
+    await put(b, { secs: 1, runs: 1, best: null });
+    await put(b, { secs: 1, runs: 1, best: 40 });
+    expect(await kept(b)).toEqual([{ week: weekOf(), secs: 1, runs: 1, best: 40 }]);
   });
 });

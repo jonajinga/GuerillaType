@@ -102,6 +102,25 @@ describe("starting a bracket", () => {
     expect(own[0]).toMatchObject({ kind: "bracket", data: { name: g.name, mine: true }, seen: true });
   });
 
+  it("of five makes two duels and one bye, and the next bye goes to another", async () => {
+    const people = [];
+    for (let i = 0; i < 5; i++) people.push(await signIn());
+    const [a, ...rest] = people;
+    const g = await groupOf(a!, ...rest);
+    const { bracket } = await (await startB(a!, g.id)).json<any>();
+    expect(bracket.rounds).toBe(3);
+    const first = matches(bracket).filter((m: any) => m.round === 1);
+    expect(first.filter((m: any) => m.a && m.b)).toHaveLength(2);
+    expect(first.filter((m: any) => !m.a || !m.b)).toHaveLength(1);
+    const rested = first.find((m: any) => !m.a || !m.b);
+    await env.DB.prepare("UPDATE brackets SET round_ends_at = ? WHERE id = ?").bind(new Date(Date.now() - 1000).toISOString(), bracket.id).run();
+    const after = (await (await call("GET", `/groups/${g.id}/bracket`, a!.h)).json<any>()).bracket;
+    const second = matches(after).filter((m: any) => m.round === 2);
+    expect(second).toHaveLength(2);
+    const bye = second.find((m: any) => !m.a || !m.b);
+    expect((bye.a || bye.b).handle).not.toBe((rested.a || rested.b).handle);
+  });
+
   it("is seen by members only", async () => {
     const a = await signIn(), b = await signIn(), outsider = await signIn();
     const g = await groupOf(a, b);

@@ -109,7 +109,7 @@ console.log("\n## B. The site's source");
     "a profile": ["src/assets/js/pages/u-boot.js", /const follow = \$\("u-follow"\);[\s\S]{0,500}\n  const standing = mountAddFriend\(follow, handle, note\);/],
     "a run": ["src/assets/js/social/run-by.js", /mountAddFriend\(follow, by, note, states \|\| undefined\);/],
     "a leaderboard row's sheet": ["src/assets/js/pages/leaderboards-boot.js", /social\.askFriend\(e\.handle\)/],
-    "a group's members": ["src/assets/js/pages/groups-page.js", /friendButton\(p\.handle, states, say\)/],
+    "a group's members": ["src/assets/js/pages/groups-page.js", /friendButton\(p\.handle, states, \(msg\) => say\(msg, g\.id\)\)/],
     "a duel's result": ["src/assets/js/pages/duel-run.js", /if \(kind\.friend\) addFriendTo\(box, d\);/],
     "the inbox": ["src/assets/js/pages/inbox-page.js", /n\.kind === "friend_ask" && n\.from/],
     "Friend requests on Friends": ["src/assets/js/pages/feed-page.js", /social\.declineFriend\(p\.handle\)/],

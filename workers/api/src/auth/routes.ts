@@ -9,6 +9,7 @@ import { sweepUserPrefix } from "../sweep.js";
 import { dropSessionDevice, dropUserDevices, dropUserDevicesStep, ensurePushTable } from "../push/store.js";
 import { isOwnerAccount } from "../social/owner-picture.js";
 import { testCoinsOf } from "../social/test-coins.js";
+import { passOnStatements } from "../social/groups.js";
 import type { Env } from "../env.js";
 
 /* Only same-origin app paths.
@@ -257,6 +258,8 @@ export async function deleteAccount(request: Request, env: Env, ctx: ExecutionCo
     env.DB.prepare(`DELETE FROM magic_links WHERE email = ?`).bind(user.email),
     dropUserDevicesStep(env, user.id),
     ...races,
+    /* The camps this person made pass to another member first. */
+    ...passOnStatements(env, user.id),
     env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(user.id),
   ]);
 

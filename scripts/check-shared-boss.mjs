@@ -63,7 +63,7 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the guide and the privacy page hold, accounts on. */
 const GUIDE = [
-  "Each camp on You → Together → Camps has a Boss row.",
+  "Each camp on You → People → Camps has a Boss row.",
   "The person who made the camp picks one of Boss Battle's five bosses, and it comes every week, Monday to Sunday (UTC), until they stop it.",
   "Its health is 2,000 for each member, so a small camp can win.",
   "Each character you type correctly in a counted run does one point of damage, up to 500 a run, so one long run cannot carry the week.",

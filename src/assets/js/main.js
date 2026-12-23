@@ -142,6 +142,8 @@ if (document.querySelector('meta[name="gt-api"]')) {
        an achievement earned here goes to friends only while sharing is
        on (social/feed-share.js). */
     import("./social/feed-share.js").then((m) => m.bootFeedShare()).catch(() => {});
+    /* A camp member's week, after a run on any page (social/week-send.js). */
+    import("./social/week-send.js").then((m) => m.bootWeekSend()).catch(() => {});
     /* A book typed together with a friend: a line on its page (F10). */
     const together = document.getElementById("book-together");
     if (together) import("./social/together.js").then((m) => m.mountBookLine(together)).catch(() => {});
