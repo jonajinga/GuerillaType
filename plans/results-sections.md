@@ -2,7 +2,7 @@
 
 Written December 23, 2026, at the owner's request of the same day: "I feel like we can still greatly improve and expand upon the results cards sections (just the sections right now) and I also feel we can use charts.js or whatever we use form much more robust and interactive and customizable graphs/charts/tables etc. thoughts?"
 
-This is a plan and a set of drawings. Nothing here is built. The owner chooses, and each release then takes the next free number; RS1 to RS6 are working names.
+This is a plan and a set of drawings. Nothing here is built. The owner chooses, and each release then takes the next free number; RS1 to RS7 are working names.
 
 **The scope** is the seven sections that open under Details after a test. The headline figures, a race's finish, and the Stats page are outside it. The shared chart is made so that those can take it later, and section 7 says how.
 
@@ -23,7 +23,7 @@ This is a plan and a set of drawings. Nothing here is built. The owner chooses, 
 
 Checked against the code and a build of December 23, 2026, at release 793, with four stand-in runs typed in a browser: a first run, a short clean run after six others, a run of 100 words with many mistakes, and a run on a profile of 1,000 seeded runs. Each was read at 390 and 1440 px in both themes.
 
-The sections were put in the order of a person's questions in releases 682 and 683 (December 22, 2026). That order is sound and this plan keeps it, with all seven sections.
+The sections were put in the order of a person's questions in releases 682 and 683 (December 22, 2026). That order is sound and this plan keeps it, with its seven sections. Section 8 makes them eight, at the owner's word.
 
 | Section | The question it answers | What it draws now |
 |---|---|---|
@@ -136,7 +136,7 @@ A header is a button; the first press sorts figures from the largest and names f
 
 ## 4. Each section: what would change
 
-More is not better by itself. Three sections change little or not at all, and the count of sections stays at seven.
+More is not better by itself. Three sections change little or not at all. Section 8 adds what the owner asked for after seeing the boards: Missions on its own, new names, and a last section with a purpose.
 
 ### Coaching
 
@@ -164,8 +164,7 @@ More is not better by itself. Three sections change little or not at all, and th
 ### Replay, Earned, This run
 
 - **Replay:** no change to its face. In RS6 it and the chart follow each other.
-- **Earned:** no change.
-- **This run:** loses Practice weak keys to Coaching. Nothing else.
+- **Earned and This run:** see section 8.
 
 ## 5. The releases
 
@@ -179,6 +178,7 @@ Each is worth having alone, and each leaves the card whole.
 | RS4 | Compared with you as a chart of the runs, with its table and one line of figures. | `practice-boot.js` (`comparedRows`), `viz/trend-line.js` goes | results-details (D), results-faults, results-card, calm |
 | RS5 | Tables in Words and in Coaching; Missed or Slow on the keyboard; Practice weak keys beside the keys. | `practice-boot.js`, `viz/results-keyboard.js` | results-details (F), coach, onscreen-keyboard, results-faults, tooltips, calm |
 | RS6 | The chart and the replay follow each other. | `share/replay.js`, `viz/chart.js` | share-replay, results-details (G), check-chart |
+| RS7 | Eight sections and their names: Missions on its own, and Run log in place of This run (section 8). | see section 8 | see section 8 |
 
 check-chart, new in RS1, holds the chart itself on a page of fixed runs: every line's figures against hand-worked ones, the summary and each spoken value, every key, the table's rows equal to the chart's points, no text under 12 px, no label cut or overlapping at 320, 390, and 1440 px, both themes, print, and that no request leaves for d3 from the practice page.
 
@@ -211,7 +211,121 @@ Written down so the chart is made to take them, and so that no release here clos
 - **Stats** has the trend, the month, and each report's line. When they move, `stats/line-chart.js`, `stats/viz-trend.js`, and their d3 twins go, and d3 is left to the character table, the fingers, a history row, and the games that draw with it. When those move, 80,970 bytes leave the site.
 - **A shared run's page** already draws by hand and takes RS1 for nothing.
 
-## 8. How this plan was checked
+## 8. The owner's first answer: eight sections, their names, and the last one
+
+The owner, December 23, 2026: "for the reuslts card i want missions in its own section. i also want the names of those sections improved and to match tone/theme/etc. this run as a section doesn't make much sense with just tags and also, need to improve that as well".
+
+The owner has not yet said to build. This section adds to the drawings, and one release, RS7, to section 5. It stands alone and can come first.
+
+### Missions, a section of its own
+
+Missions were a section until December 22, 2026, when release 682 made them the last part of Earned. They come out again, and stand right after Earned: what the run earned, then what it moved toward. Seven sections become eight.
+
+Each row is one task: its name, its progress, what this run added, the mission it belongs to with what that mission pays, and, on the row nearest its end, one press that starts the run that finishes it. A task's own pay is shown only where the data holds one; a daily task pays through its mission, so the row names the mission's pay.
+
+| The run | What the section shows |
+|---|---|
+| Moved several tasks | Up to three rows: the nearest to its end first, then those finished by this run, then the rest. All missions at the foot. |
+| Finished a task | The row reads Done, with its bar full and this run's part marked. |
+| Left one nearly finished | The row says what is left ("1 minute to go") and has the press ("Take a 1-minute test"). |
+| Moved none | One row, under the small word Nearest: the task closest to its end, with its press. |
+
+**When nothing moved, show the nearest task and do not drop the section.** A section that comes and goes is harder to find than one that is always in its place, and the press is the useful part. A run that counts toward no mission (a race, by the rule that races have none) has no Missions section.
+
+**What is left in Earned:** coins, service points, achievements and ribbons, and measured speed. The coins a finished mission paid stay in Earned's coin line, where every coin of the run is counted once.
+
+The switch in Settings comes back as its own (`pref-cardSection-missions` is an alias of Earned's today). `SECTION_PARTS` already keeps "missions" apart from "earned", so a person who hid Missions before December 22 still has it hidden, and nothing stored needs converting. The mark `sections:7` becomes `sections:8`.
+
+### Names
+
+The rules a name was held to: it says what is inside to a person who has never opened it, without its i; it is not the name of another thing on the site; it glorifies nothing; it sits on one line at 390 px; and the eight read as one family.
+
+Two of the coordinating session's starting names are taken and were set aside. **Pace** is the name of a game's speed setting and of a line in the field report. **Word by word** is a choice in the tape's settings and the title of a race's chart.
+
+| | Now | 1. Plainest | 2. In the site's voice | 3. Most in character |
+|---|---|---|---|---|
+| What should I practice? | Coaching | What to practice | **What to train** | Orders |
+| Was it good, for me? | Compared with you | Compared with before | **Against your record** | Your record |
+| What shape did it have? | Chart | Speed | **Speed** | Ground covered |
+| Which words? | Words | Words | **Words** | Roll call |
+| Let me watch it. | Replay | Replay | **Replay** | Replay |
+| What did it earn? | Earned | Earned | **Earned** | Pay and honors |
+| What did it move toward? | (in Earned) | Missions | **Missions** | Missions |
+| What exactly was this run? | This run | About this run | **Run log** | Field notes |
+| Words, for a new visitor | 10 | 11 | 10 | 12 |
+
+**Recommended: the second set.** Train, record, missions, and log are the site's own words, beside the Service book and the Pay book, and each name still says what is inside. Chart becomes Speed because "chart" names the form and not what it shows. Words, Replay, and Earned are right already; a name is not improved by being changed. The third set has more color and fails the first rule three times: Orders, Ground covered, and Roll call each need their i.
+
+The last row is calm's count of words in opened Details for a new visitor, who has no comparison yet. The ceiling is 10. The second set keeps it; the first and third would need the owner to raise it. This is counted by hand and calm decides.
+
+**Every place a name appears**, so the rename is one release:
+
+- The names themselves: `util/results-card-view.js` (`RESULT_SECTIONS`) and `util/results-layout.js` (`SECTIONS`, `SECTION_NAMES`, `SECTION_PARTS`, the mark).
+- Settings: `util/settings-copy.js` (the seven switches' names and explanations, and one more), `util/settings-meta.js` (the words Search finds them by), `partials/settings/after-a-run.njk`, `pages/settings-card.js`, and `pages/settings-page.js` (`ALIASES`).
+- Search and the command line read the same copy, so they follow with no change of their own.
+- The guide: `the-results-card.md`, `results-card-layout.md`, `after-a-run-settings.md`, and `personal-bests-in-stats.md`, and the guide's map.
+- Words that name a section in passing: `engine/coach/` (four files), `viz/trend-line.js`, `pages/stats-boot.js`, `partials/practice/typing-shell.njk`, and `_data/site.js`.
+- Gates that pin a name: check-results-details, check-results-settings, check-results-faults, check-results-modes, check-results-card-best, check-coach, check-missions, check-screen-reader, check-share-replay, check-settings-pages (and `lib/settings-pages/before.json`), check-practice-followups, and `lib/results-card/parts.mjs`. Each changes in the same commit as its sentence.
+- Anchors: none is lost. A section's id (`results-sec-chart`) and a switch's id (`pref-cardSection-chart`) stay as they are; only the words shown change. `npm run anchors` needs no alias.
+
+**Icons.** The sections' headings have no icon today, and the card is quieter without them; none is needed on the card. If the switches in Settings or the rows in Search are to wear one, this is what each should show, for the icon session to draw in the family once the owner has chosen the names:
+
+| Section | What the icon shows |
+|---|---|
+| What to train | One key cap with a small target ring on it |
+| Against your record | A level dashed line with one dot above it |
+| Speed | A line that rises, dips, and rises over a foot with three ticks |
+| Words | Three short bars of unequal length, the middle one underlined |
+| Replay | The family's own replay mark, as on the Replay button |
+| Earned | The family's coin |
+| Missions | The Missions page's own icon, if a section may share its page's; if not, a flag on a short pole |
+| Run log | A page with a folded corner and two ruled lines |
+
+### This run: what it is for
+
+Everything it holds was given the place where a person would look for it.
+
+| It holds now | Where it belongs | Why |
+|---|---|---|
+| Practice weak keys; Practice the keys you mixed up | What to train, beside the keys | A button beside what it acts on |
+| View stats | Against your record, as All your runs | It opens the list that the chart is drawn from |
+| Back to the book, Contents, All lessons, Previous quote | Run log, on the Text row | They act on the text |
+| A quote's favorite and stars; the source | Run log, on the Text row | The marks and the credit stand with the text they are about |
+| Share this test | Run log, on the Text row | It shares the setup the row names |
+| Tags | Run log, a row of its own | A tag is a note on the run's record |
+| Edit this card | The foot of Details, outside every section, as Arrange this card | It acts on the whole card |
+| Send feedback; Leave a review | Off the card | Neither is about the run. Both stay in the menu, as Feedback and Contact |
+| Notes (lines that did not fit on the card's face) | Run log | Unchanged |
+
+What is left is a section with a purpose: **the record of the run.** Four rows, each already kept and none shown in Details today.
+
+- **Text:** what was typed, with its credit, its marks, and the way back to it.
+- **Setup:** the keyboard and the rules the run was typed under.
+- **Typed:** the date and time, and the exact time.
+- **Tags.**
+
+**Tags made quick.** A person's own most used tags are buttons in the row, pressed or not, each with the count of runs it has gathered ("morning, 14 runs"). More tags opens the list with the field that makes a new one. Under a pressed tag, one line says what it has gathered ("With morning: usual 73.10") with a press that opens those runs in Stats, which can already be filtered by a tag. A tag's buttons are the one place a row of short buttons is right: a tag is chosen by its name, and a list would hide the names.
+
+**Recommended: keep a last section, as Run log.** The other course, no last section, was weighed: the tags would have to stand on the card's face, where the owner has asked for less, and the setup and the date would still be shown nowhere. A run looked at again from Stats, weeks later, most needs exactly this record.
+
+### RS7 and the ceilings
+
+| | What a visitor gets | Files, mostly | Gates it touches |
+|---|---|---|---|
+| RS7 | Eight sections under their new names: Missions on its own, Run log in place of This run, each button beside what it acts on. | the files listed under Names; `util/results-missions.js`; `marks-ui.js`; `practice-boot.js` | every gate listed under Names; calm; anchors; voice; changelog |
+
+Missions adds one row to opened Details, and calm holds the controls in its first screen at 7 (6 at 1440 px with accounts). A new visitor has no comparison yet, so with decision 5 taken as recommended the count stays at seven rows. calm must measure it; if it reads 8, or 7 where 6 is allowed, the owner is asked for that one more.
+
+### Decisions added
+
+9. **The names:** set 1, 2, or 3. Recommended: 2.
+10. **Missions when none moved:** the nearest task, or no section. Recommended: the nearest task.
+11. **The last section:** Run log as drawn, or no last section. Recommended: Run log.
+12. **Send feedback and Leave a review leave the card.** Recommended: yes.
+13. **A note on a run,** typed in Run log and read in Stats. It would be new storage on every kept run. Recommended: not now; tags do this work.
+14. **Icons on the card's section headings.** Recommended: none; in Settings and Search only, if at all.
+
+## 9. How this plan was checked
 
 - Every statement in section 1 was read from the code or seen in the build; the sizes and times in section 2 were measured as described there, and the two estimates are marked.
 - The model was opened at 390 and 1440 px in both themes, and its states photographed for the boards: at rest, a stretch in view, the Show list, the table, and a comparison.

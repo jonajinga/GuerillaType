@@ -121,3 +121,19 @@ button{font:inherit;color:inherit}
 @media (max-width:640px){.coach{grid-template-columns:minmax(0,1fr) auto}.coach h4{grid-column:1 / -1}}
 .coach h4{margin:0;font-size:15px}
 .note{font-size:13px;color:var(--fg-2);margin:0 0 16px}
+
+/* Missions, the run's record, and the closed list of Details. */
+.mis{padding:10px 0;border-bottom:1px solid var(--bg-3)}
+.mis__head{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline}
+.mis__name{margin:0;font-size:16px;font-weight:600}
+.mis__bar{display:flex;height:6px;margin:8px 0;border-radius:3px;background:var(--bg-3);overflow:hidden}
+.mis__bar i{display:block;height:100%;background:var(--fg-2)}
+.mis__bar .mis__gain{background:var(--fg-0);box-shadow:-2px 0 0 var(--bg-1)}
+.mis__foot{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;font-size:15px}
+.mis__lead{margin:0;font-size:13px;font-weight:600;color:var(--fg-2)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tags__n{font-weight:400;opacity:.8;margin-left:6px;font-variant-numeric:tabular-nums}
+.dlist{max-width:1040px}
+.dlist__head{margin:0 0 4px;text-align:center;font-size:15px;color:var(--fg-2)}
+.dlist__row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--rule-soft);background:none;font-size:16px;font-weight:500;text-align:left;cursor:pointer}
+.dlist__row i{width:9px;height:9px;margin-right:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}

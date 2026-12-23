@@ -58,15 +58,30 @@ const day = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric
 const ROWS = ["qwertyuiop", "asdfghjkl;", "zxcvbnm,./"];
 const keys = [...ROWS.join("")].map((k) => { const presses = Math.round(4 + rnd() * 40); return { key: k, presses, missed: rnd() < 0.2 ? Math.ceil(rnd() * 4) : 0, ms: Math.round(52 + rnd() * 60) }; });
 
+/* Three sets of names for the eight sections, from the plainest to the most
+   in character (plans/results-sections.md, section 9). ?names=1, 2 or 3;
+   the second is the one recommended. */
+const NAMES = {
+  0: { coaching: "Coaching", compared: "Compared with you", chart: "Chart", words: "Words", replay: "Replay", earned: "Earned", missions: "Missions", log: "This run" },
+  1: { coaching: "What to practice", compared: "Compared with before", chart: "Speed", words: "Words", replay: "Replay", earned: "Earned", missions: "Missions", log: "About this run" },
+  2: { coaching: "What to train", compared: "Against your record", chart: "Speed", words: "Words", replay: "Replay", earned: "Earned", missions: "Missions", log: "Run log" },
+  3: { coaching: "Orders", compared: "Your record", chart: "Ground covered", words: "Roll call", replay: "Replay", earned: "Pay and honors", missions: "Missions", log: "Field notes" },
+};
+const ORDER = ["coaching", "compared", "chart", "words", "replay", "earned", "missions", "log"];
+const N = NAMES[q.get("names")] || NAMES[2];
 const root = document.getElementById("root");
-const section = (id, title, body) => { if (only && only !== id) return null; const s = document.createElement("section"); s.className = "sec"; s.id = id; s.innerHTML = `<h3 class="sec__title">${title}</h3>${body}`; root.append(s); return s; };
+/* The closed list of Details, to read the names in place. */
+if (q.get("list")) {
+  root.innerHTML = `<div class="dlist"><p class="dlist__head">Details</p>${ORDER.filter((id) => N !== NAMES[0] || id !== "missions").map((id) => `<button type="button" class="dlist__row"><span>${N[id]}</span><i></i></button>`).join("")}</div>`;
+}
+const section = (id, title, body) => { if (q.get("list") || (only && only !== id)) return null; const s = document.createElement("section"); s.className = "sec"; s.id = id; s.innerHTML = `<h3 class="sec__title">${title}</h3>${body}`; root.append(s); return s; };
 const segWire = (el, onPick) => el.addEventListener("click", (e) => { const b = e.target.closest("[role=radio]"); if (!b) return; el.querySelectorAll("[role=radio]").forEach((x) => x.setAttribute("aria-checked", String(x === b))); onPick(b.dataset.v); });
 
-if (!only) root.insertAdjacentHTML("beforeend", `<p class="note">A working model. The figures are stand-ins. Point at a chart, drag across it with a mouse, pull the handles under it, press Show or Table, or use the keys: arrows, Home, End, plus, minus, and 0.</p>`);
+if (!only && !q.get("list")) root.insertAdjacentHTML("beforeend", `<p class="note">A working model. The figures are stand-ins. Point at a chart, drag across it with a mouse, pull the handles under it, press Show or Table, or use the keys: arrows, Home, End, plus, minus, and 0.</p>`);
 
 /* ---- Coaching ---- */
 {
-  const s = section("coaching", "Coaching", `
+  const s = section("coaching", N.coaching, `
     <div class="coach"><h4>Mistakes</h4><span class="fig"><b>9.4 wpm</b> under raw</span><button class="btn" type="button">Test at 96%</button></div>
     <div class="coach"><h4>Most missed key</h4><span class="fig"><b>f</b> 4/13</span><button class="btn" type="button">Drill f, u, and w</button></div>
     <div class="row"><h4 class="row__title">Keys to work on</h4><div class="row__body">
@@ -91,8 +106,9 @@ if (!only) root.insertAdjacentHTML("beforeend", `<p class="note">A working model
 
 /* ---- Compared with you ---- */
 {
-  const s = section("compared", "Compared with you", `<div data-c></div>
-    <p class="figs"><span>This run <b>${fix(speedNow)}</b></span><span>Usual <b>${fix(USUAL)}</b></span><span>Best <b>${fix(BEST)}</b></span><span>Accuracy <b>92.6%</b>, usual <b>96.1%</b></span><span>Typed today <b>9 min</b></span></p>`);
+  const s = section("compared", N.compared, `<div data-c></div>
+    <p class="figs"><span>This run <b>${fix(speedNow)}</b></span><span>Usual <b>${fix(USUAL)}</b></span><span>Best <b>${fix(BEST)}</b></span><span>Accuracy <b>92.6%</b>, usual <b>96.1%</b></span><span>Typed today <b>9 min</b></span></p>
+    <p style="margin:12px 0 0"><button class="btn" type="button">All your runs</button></p>`);
   if (s) {
     const slice = (g) => (g.runs === "all" ? runs : runs.slice(-Number(g.runs)));
     const mk = (g, f, extra) => { const list = slice(g); return { xs: list, sayX: (r) => `${day(r.at)}${r.now ? ", this run" : ""}`, tickX: (r) => day(r.at), xName: "Run", dots: true, nowAt: list.length - 1, tableSort: { by: "x", dir: "desc" }, hint: "Each dot is one run of this test. Point at one to read it.", ...extra, series: [{ id: f, name: extra.name, ys: list.map((r) => r[f]), kind: "line" }] }; };
@@ -109,7 +125,7 @@ if (!only) root.insertAdjacentHTML("beforeend", `<p class="note">A working model
 
 /* ---- Chart ---- */
 {
-  const s = section("chart", "Chart", `<div data-c></div>
+  const s = section("chart", N.chart, `<div data-c></div>
     <p class="figs"><span>Raw <b>78.30</b></span><span>Consistency <b>71.5%</b></span><span>Fastest second <b>${Math.max(...now.raw)}.00</b></span><span>Exact time <b>1:35.208</b></span></p>`);
   if (s) {
     const secs = now.raw.map((_, i) => i + 1), widx = words.map((w) => w.i);
@@ -132,7 +148,7 @@ if (!only) root.insertAdjacentHTML("beforeend", `<p class="note">A working model
 /* ---- Words ---- */
 {
   const missed = words.filter((w) => w.miss), slowest = words.slice().sort((a, b) => a.speed - b.speed).slice(0, 3);
-  const s = section("words", "Words", `
+  const s = section("words", N.words, `
     <div class="row row--split"><h4 class="row__title">Missed words</h4><div class="row__body"><span class="fig">${missed.length}/${words.length} ${missed.slice(0, 6).map((w) => w.word).join(", ")}, and ${missed.length - 6} more</span><button class="btn" type="button">Practice my mistakes</button></div></div>
     <div class="row row--split"><h4 class="row__title">Slowest words</h4><div class="row__body"><span class="fig">${slowest.map((w) => `${w.word} <b>${w.speed}</b>`).join(", ")}</span><button class="btn" type="button">Practice slow words</button></div></div>
     <div class="row"><h4 class="row__title">Every word</h4><div class="row__body">
@@ -146,6 +162,38 @@ if (!only) root.insertAdjacentHTML("beforeend", `<p class="note">A working model
     segWire(s.querySelector("[data-w]"), (v) => { strip.hidden = v !== "strip"; wt.hidden = v !== "table"; });
     if (q.get("words") === "table") s.querySelector('[data-v="table"]').click();
   }
+}
+
+/* ---- Missions: a section of its own ---- */
+{
+  /* ?missions=moved (the default), done, near or none. */
+  const state = q.get("missions") || "moved";
+  const M = {
+    daily: { name: "Finish 5 runs today", n: 5, before: 4, gain: 1, of: "Today's five", pays: 25 },
+    minutes: { name: "Type 10 minutes", n: 10, before: 8, gain: 1, of: "Today's five", pays: 25, go: "Take a 1-minute test", left: "1 minute to go" },
+    words: { name: "Type 2,000 words", n: 2000, before: 1410, gain: 72, of: "This week", pays: 60 },
+    clean: { name: "Finish 3 runs at 98%", n: 3, before: 1, gain: 0, of: "This week", pays: 60, go: "Test at 98%", left: "2 runs to go" },
+  };
+  const pick = { moved: ["minutes", "daily", "words"], done: ["daily"], near: ["minutes"], none: ["clean"] }[state];
+  const row = (m) => {
+    const count = m.before + m.gain, met = count >= m.n, pct = (v) => ((v / m.n) * 100).toFixed(1);
+    return `<div class="mis"><div class="mis__head"><h4 class="mis__name">${m.name}</h4><span class="fig">${met ? "Done" : `<b>${count.toLocaleString("en-US")}</b>/${m.n.toLocaleString("en-US")}`}${m.gain ? ` <span class="muted">+${m.gain}</span>` : ""}</span></div>
+      <span class="mis__bar" role="img" aria-label="${m.name}: ${count} of ${m.n}${m.gain ? `, ${m.gain} from this run` : ""}"><i style="width:${pct(m.before)}%"></i><i class="mis__gain" style="width:${pct(m.gain)}%"></i></span>
+      <div class="mis__foot"><span class="fig muted">${m.of} · pays <b>${m.pays} coins</b>${!met && m.left ? ` · ${m.left}` : ""}</span>${!met && m.go ? `<button class="btn" type="button">${m.go}</button>` : ""}</div></div>`;
+  };
+  section("missions", N.missions, `${state === "none" ? `<p class="mis__lead">Nearest</p>` : ""}${pick.map((k) => row(M[k])).join("")}<p style="margin:12px 0 0"><button class="btn" type="button">All missions</button></p>`);
+}
+
+/* ---- The last section: a record of the run ---- */
+{
+  const s = section("log", N.log, `
+    <div class="row row--split"><h4 class="row__title">Text</h4><div class="row__body"><span class="fig">English 1k, 72 words</span><button class="btn" type="button">Share this test</button></div></div>
+    <div class="row"><h4 class="row__title">Setup</h4><div class="row__body"><p class="figs" style="margin:0"><span>Keyboard <b>QWERTY (US)</b></span><span>Punctuation <b>off</b></span><span>Numbers <b>off</b></span><span>Stop on a mistake <b>off</b></span></p></div></div>
+    <div class="row"><h4 class="row__title">Typed</h4><div class="row__body"><p class="figs" style="margin:0"><span>December 23, 2026, 6:42 PM</span><span>Exact time <b>1:35.208</b></span></p></div></div>
+    <div class="row"><h4 class="row__title">Tags</h4><div class="row__body"><div class="tags"><button class="btn" type="button" aria-pressed="true" data-tag>morning <span class="tags__n">14 runs</span></button><button class="btn" type="button" aria-pressed="false" data-tag>new keyboard <span class="tags__n">6 runs</span></button><button class="btn" type="button" aria-pressed="false" data-tag>tired <span class="tags__n">3 runs</span></button><div class="pop"><button type="button" class="btn pop__btn" aria-expanded="false">More tags</button></div></div>
+      <p class="figs"><span>With <b>morning</b>: usual <b>73.10</b></span><button class="btn" type="button">Runs tagged morning</button></p></div></div>`);
+  if (s) s.addEventListener("click", (e) => { const b = e.target.closest("[data-tag]"); if (b) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); });
+  if (!only && !q.get("list")) root.insertAdjacentHTML("beforeend", `<p style="margin:16px 0 0"><button class="btn" type="button">Arrange this card</button></p>`);
 }
 
 /* For the boards: a state to photograph. */
