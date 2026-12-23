@@ -16,6 +16,8 @@
 import { noteFlags } from "../social/name-flags.js";
 import { noteWorn } from "../social/worn.js";
 import { noteServerDate } from "../util/clock.js";
+import { profileRoute } from "./profile-routes.js";
+import { speaks, untilSettled, hold, notText } from "../social/speaks.js";
 
 function base() {
   const meta = document.querySelector('meta[name="gt-api"]');
@@ -42,10 +44,35 @@ export class ApiError extends Error {
 let onUnauthenticated = null;
 export function setUnauthenticatedHandler(fn) { onUnauthenticated = fn; }
 
+/* A route that is the profile's goes only from one that speaks for the
+   account (social/speaks.js). `profile` names the profile a run was typed
+   in, when it may not be the open one; `settled` marks what was kept and
+   has been decided. */
+const SETTLE_MS = 4000;
+/* null when the request may go now: request() then sends it inside the
+   caller's own event, which a page being left depends on (sync/engine.js,
+   flushOnHide). Otherwise a promise that settles it. */
+function mayGo(path, init) {
+  const kind = init.anonymous || init.settled ? null : profileRoute(init.method, path);
+  return !kind || speaks(init.profile) === "yes" ? null : decide(kind, path, init);
+}
+async function decide(kind, path, init) {
+  let s = speaks(init.profile);
+  if (s === "waiting") s = await untilSettled(SETTLE_MS, init.profile);
+  if (s === "yes") return;
+  if (s === "waiting") {
+    if (kind === "count" && hold(init.method, path, init.body, init.profile)) throw new ApiError(425, "held", "Kept in this browser. It goes as soon as this browser has read your account.");
+    throw new ApiError(425, "speaks_waiting", "This browser has not read your account yet. Try again in a moment.");
+  }
+  throw new ApiError(403, "speaks_not", `${notText()} Choose which profiles do under You, Account.`);
+}
+
 /* One request, with the session and with every failure turned into an
    ApiError. Returns the Response of a request that succeeded. */
 async function request(path, init, headers) {
-  const { quiet, anonymous, ...rest } = init;
+  const asked = mayGo(path, init);
+  if (asked) await asked;
+  const { quiet, anonymous, profile, settled, ...rest } = init;
   let res;
   const sentAt = Date.now();
   try {

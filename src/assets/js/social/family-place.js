@@ -15,13 +15,15 @@
    sends it, and keeps what the service says back. It is called when
    Join a family and Practice open with a place kept, and after a run
    (main.js); a family that was closed, or a member taken out of it,
-   forgets the place. */
+   forgets the place, and keeps its name to say so once
+   (social/closed-place.js). */
 
 import { getActive } from "../profiles.js";
 import { readSession } from "../auth/session.js";
 import { buildSummary } from "../stats/class-summary.js";
 import { FAMILY_FIELDS, workDone } from "./families.js";
 import { placeStore } from "./places.js";
+import { keepClosed } from "./closed-place.js";
 
 export const STORE_KEY = "tt:families";
 const store = placeStore(STORE_KEY, "family");
@@ -44,22 +46,23 @@ export function keepPlace(place, id) {
   } : null, id);
 }
 
-let api = null;
-const loadApi = () => (api ||= import("../net/families-api.js"));
+let api = null, loading = null;
+/* Everything sending needs: a page being closed can fetch nothing more. */
+export const load = () => (loading ||= import("../net/families-api.js").then((m) => (api = m), (e) => { loading = null; throw e; }));
 
 /* Sends the open profile's summary, and returns the place as the
    service now says it, or { gone: true } when the family is gone, or
    null when nothing is kept. */
-export async function sendSummary() {
+export async function sendSummary(keepalive = false) {
   const place = keptPlace();
   if (!place) return null;
   /* Read with the place, before anything is waited for: another profile
      may be open by the time the service's code or its answer is here. */
   const profile = getActive();
-  const m = await loadApi();
+  const m = api || await load();
   const put = (work) => {
     const s = buildSummary(profile, work, FAMILY_FIELDS);
-    return place.account ? m.putMine(place.family, s) : m.putKeyed(place, s);
+    return place.account ? m.putMine(place.family, s, keepalive) : m.putKeyed(place, s, keepalive);
   };
   try {
     let r = await put(place.work);
@@ -69,7 +72,7 @@ export async function sendSummary() {
     keepPlace(next, profile.id);
     return next;
   } catch (e) {
-    if (m.gone(e)) { keepPlace(null, profile.id); return { gone: true }; }
+    if (m.gone(e)) { keepClosed("family", place.name, profile.id); keepPlace(null, profile.id); return { gone: true }; }
     throw e;
   }
 }

@@ -34,18 +34,31 @@ export function shuffled(list, rand = Math.random) {
 }
 
 /* The first round's pairs, for players in seeded order: slot i holds
-   the i-th against the one half a bracket further on, or nobody (a bye).
-   Since the bracket is the smallest power of two that holds everyone,
-   no slot is ever two byes. */
+   the i-th against the one half the list further on. An odd number
+   leaves the last slot one player alone, the round's one bye: nobody
+   waits while someone else could be typed against. */
 export function firstRound(seeded) {
-  const half = 2 ** roundsFor(seeded.length) / 2;
+  const half = Math.ceil(seeded.length / 2);
   return Array.from({ length: half }, (_, i) => [seeded[i] ?? null, seeded[half + i] ?? null]);
 }
 
-/* The next round's pairs, from this round's winners in slot order
-   (null where nobody went through). */
-export function nextRound(winners) {
-  return Array.from({ length: Math.ceil(winners.length / 2) }, (_, i) => [winners[2 * i] ?? null, winners[2 * i + 1] ?? null]);
+/* The next round's pairs, from this round's winners in slot order (null
+   where nobody went through), and which of them had a bye (`rested`).
+   Those who went through meet in order; an odd one out has the round's
+   one bye, which goes to someone who did not have the last one. Halving
+   like this still ends in roundsFor(n) rounds. */
+export function nextRound(winners, rested = []) {
+  const live = winners.map((id, i) => ({ id, rested: !!rested[i] })).filter((w) => w.id != null);
+  let alone = null;
+  if (live.length % 2) {
+    let k = live.length - 1;
+    if (live[k].rested) k = Math.max(0, live.findIndex((w) => !w.rested));
+    [alone] = live.splice(k, 1);
+  }
+  const pairs = Array.from({ length: live.length / 2 }, (_, i) => [live[2 * i].id, live[2 * i + 1].id]);
+  if (alone) pairs.push([alone.id, null]);
+  /* A round with nobody still has its slot, so the bracket can end. */
+  return pairs.length ? pairs : [[null, null]];
 }
 
 /* Who goes through a match both have typed: "a" or "b".

@@ -20,10 +20,10 @@ const anon = { quiet: true, anonymous: true };
 export const getClasses = () => apiFetch("/classes", { quiet: true });
 /* POST /classes { adult: true } -> { id, name, code } */
 export const makeClass = () => apiFetch("/classes", { method: "POST", body: JSON.stringify({ adult: true }) });
-/* GET /classes/:id -> { id, name, code, work, pupils: [{ id, name, summary, at }], max } */
+/* GET /classes/:id -> { id, name, code, work, pupils: [{ id, name, summary }], max } */
 export const getClass = (id) => apiFetch(`/classes/${enc(id)}`, { quiet: true });
-/* POST /classes/:id/name -> { name } */
-export const renameClass = (id) => apiFetch(`/classes/${enc(id)}/name`, { method: "POST" });
+/* POST /classes/:id/name { back? } -> { name }: `back` is a name it had. */
+export const renameClass = (id, back) => apiFetch(`/classes/${enc(id)}/name`, { method: "POST", ...(back ? { body: JSON.stringify({ back }) } : {}) });
 /* PUT /classes/:id/work { work } -> { work } */
 export const setWork = (id, work) => apiFetch(`/classes/${enc(id)}/work`, { method: "PUT", body: JSON.stringify({ work }) });
 /* DELETE /classes/:id/work -> { work: null } */
@@ -39,8 +39,8 @@ export const findClass = (code) => apiFetch("/classes/find", { ...anon, method: 
 /* POST /classes/join { code } -> { pupil, key, name, me, work } */
 export const joinClass = (code) => apiFetch("/classes/join", { ...anon, method: "POST", body: JSON.stringify({ code }) });
 /* PUT /pupils/me { pupil, key, summary? } -> { name, me, work } */
-export const putPupil = (place, summary) => apiFetch("/pupils/me", {
-  ...anon, method: "PUT", body: JSON.stringify(summary ? { pupil: place.pupil, key: place.key, summary } : { pupil: place.pupil, key: place.key }),
+export const putPupil = (place, summary, keepalive = false) => apiFetch("/pupils/me", {
+  ...anon, keepalive, method: "PUT", body: JSON.stringify(summary ? { pupil: place.pupil, key: place.key, summary } : { pupil: place.pupil, key: place.key }),
 });
 /* DELETE /pupils/me { pupil, key } -> null (204) */
 export const leaveClass = (place) => apiFetch("/pupils/me", { ...anon, method: "DELETE", body: JSON.stringify({ pupil: place.pupil, key: place.key }) });

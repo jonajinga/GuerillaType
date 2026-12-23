@@ -105,6 +105,10 @@
               your listing, a counter, a trade done. Shown only once the
               account service has answered with it, as Suggestions is. -#}
           <li hidden data-inbox-pref-row="trades"><label class="glist__row"><span class="glist__label">Trades</span><span class="switch"><input type="checkbox" id="inbox-trades" data-inbox-pref="trades" checked disabled><span class="switch__track"></span></span></label></li>
+          {#- Gifts (0117): this one stops the gift itself, not only its notice. -#}
+          <li hidden data-inbox-pref-row="gifts"><label class="glist__row"><span class="glist__label">Let friends give me things</span><span class="switch"><input type="checkbox" id="inbox-gifts" data-inbox-pref="gifts" checked disabled><span class="switch__track"></span></span></label></li>
+          {#- A thing on your wishlist is listed (0118), on to begin with. -#}
+          <li hidden data-inbox-pref-row="wishes"><label class="glist__row"><span class="glist__label">Wishlist things listed in Trades</span><span class="switch"><input type="checkbox" id="inbox-wishes" data-inbox-pref="wishes" checked disabled><span class="switch__track"></span></span></label></li>
         </ul>
       </section>
     </div>
@@ -124,8 +128,12 @@
     </div>
   </dialog>
 
+  {#- A present opens in the one sheet for every thing. -#}
+  {% include "partials/you/item-sheet.njk" %}
+
   {{ you.help("inbox-help", "How the inbox works", [
     ["What arrives", "Duels and rematches, races of runs you shared, friend requests, invitations to camps and books, phrases and suggestions from friends, my replies to your messages, and news of posts and trades you follow."],
+    ["Presents", "A friend can give you a thing from the Shop or their own. It is yours for good. One sent secretly is wrapped: open it, and you have one guess at who sent it. To stop gifts, turn off Let friends give me things under What can reach you."],
     ["Friend requests", "Someone pressed Add friend on your codename. Accept makes you friends; Decline ends the request, and they aren't told."],
     ["Field reports", "Each Monday, a short report on your week before, written in this browser from your own runs. Nobody else sees it."],
     ["What can reach you", "The button beside the title has a switch for each kind of notice. Every kind starts on; turn off any you don't want."],

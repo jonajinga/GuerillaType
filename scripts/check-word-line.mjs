@@ -15,6 +15,7 @@
 
    Node-only: `node scripts/check-word-line.mjs` (npm run word-line). */
 
+import { readFileSync } from "node:fs";
 import { typist, play, noPage, keysOf } from "./lib/typist.mjs";
 import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { analyseRun, mistakeCosts, wordCredit } from "../src/assets/js/engine/metrics.js";
@@ -24,7 +25,7 @@ import { activeMsOfLog } from "../src/assets/js/engine/active-time.js";
 import { rankedText } from "../src/assets/js/engine/ranked.js";
 import { furthestCursor, preflight, ruleNote, RANKED_ENGINE } from "../src/assets/js/lb/boards.js";
 import { qualifyingBoard } from "../src/assets/js/lb/qualifying.js";
-import { encodeLog, decodeLog, linesUp, withoutRule, MARK_RULE, MARK_BACKSPACE, VERSION_RULE, VERSION } from "../src/assets/js/share/codec.js";
+import { encodeLog, decodeLog, fromBase64Url, linesUp, withoutRule, MARK_RULE, MARK_BACKSPACE, VERSION_RULE, VERSION } from "../src/assets/js/share/codec.js";
 noPage();
 const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js");
 
@@ -312,7 +313,39 @@ console.log("\n## F. The judge");
   chk(verifyRun({ target: T, log: [...plain.keylog.slice(1, 9), [MARK_RULE, 0], ...plain.keylog.slice(9)], board, lines: true }).flags.includes("bad_log"), "a mark in the middle is refused");
 }
 
-console.log("\n## F2. A practice run on a board that reads one place at a time (lb/boards.js)");
+console.log("\n## F2. What the page sends (lb/boards.js preflight)");
+{
+  const board = "words-50", T = rankedText(board, 11), rnd = mulberry32(8);
+  const { keys } = typist(T, { rate: 0, rnd });
+  const fixed = keys.slice(); fixed.splice(9, 0, ["e", 140], ["<", 260]);
+  const left = keys.slice(); left.splice(T.indexOf(" "), 0, ["e", 140]);
+  const go = (r, lines) => preflight({ board, text: T, result: r, lines });
+  const lined = run(T, left), strict = run(T, left, { lineUp: false }), mended = run(T, fixed), mendedOld = run(T, fixed, { lineUp: false });
+  const a = go(lined, true);
+  chk(a.ok && linesUp(decodeLog(fromBase64Url(a.log)).entries) && near(a.claimed.wpm, lined.wpm), "a ticket that names the rule: the run goes with its mark and the card's figures", JSON.stringify(a.reason || a.claimed));
+  chk(go(strict, true).reason === "settings", "and a run typed with Strict matching is another test, and is not sent");
+  const b = go(mended, false);
+  chk(b.ok && !linesUp(decodeLog(fromBase64Url(b.log)).entries) && near(b.claimed.wpm, mended.wpm) && near(b.claimed.acc, mended.accuracy), "a ticket that does not: a practice run goes without its mark, and one with its slips fixed claims what its card says", JSON.stringify(b.reason || b.claimed));
+  chk(!go(lined, false).ok, "and one with a slip typed past is not a run that board takes, as ever", go(lined, false).reason);
+  chk(go(mendedOld, false).ok, "a run typed one place at a time goes as it always did");
+  const words = T.split(" ").slice(0, 25).join(" "), k25 = typist(words, { rate: 0, rnd }).keys, m25 = k25.slice(); m25.splice(9, 0, ["e", 140], ["<", 260]);
+  const l25 = k25.slice(); l25.splice(words.indexOf(" "), 0, ["e", 140]);
+  const d1 = run(words, m25), d2 = run(words, l25);
+  /* social/duel-sheet.js duelRunOf, as it asks: without the mark, by the
+     rule of a duel. */
+  const asDuel = (r) => verifyRun({ target: words, log: withoutRule(r.keylog), board: "words-25", fix: true });
+  const v1 = asDuel(d1), v2 = asDuel(d2);
+  chk(!v1.flags.some((f) => f !== "accuracy") && near(v1.wpm, d1.wpm), "a run just typed, its slips fixed as they came, can still be a duel, at the speed on its card", `${v1.flags} ${v1.wpm} ${d1.wpm}`);
+  chk(v2.flags.includes("held"), "one with a slip typed past cannot", String(v2.flags));
+  /* A ranked run is checked twice, once for what it earns and once for its
+     card, and each check needs the ticket's own rule. */
+  const calls = ["ranked-run", "qualifying-run"].flatMap((f) => [...readFileSync(new URL(`../src/assets/js/pages/${f}.js`, import.meta.url), "utf8").matchAll(/\bpreflight\(\{[^}]*\}\)/g)].map((m) => m[0]));
+  chk(calls.length >= 3 && calls.every((c) => /lines: !!(?:c\.)?ticket\.lines/.test(c)), "every check of a ranked run is told the ticket's rule", calls.filter((c) => !/ticket\.lines/.test(c)).join(" | "));
+  const sheet = readFileSync(new URL("../src/assets/js/social/duel-sheet.js", import.meta.url), "utf8");
+  chk(/const keylog = withoutRule\(typed\);/.test(sheet) && /"held"\]/.test(sheet), "and Duel sends such a run without its mark");
+}
+
+console.log("\n## F3. A practice run on a board that reads one place at a time (lb/boards.js)");
 {
   const board = "words-50", T = rankedText(board, 11), sp = T.indexOf(" ", 60);
   const { keys } = typist(T, { rate: 0, rnd: mulberry32(8) });
@@ -388,6 +421,44 @@ console.log("\n## H. What the adaptive model learns");
   const keys = [];
   run(T, T.replace("quick", "quik"), { adaptive: { onChar() {}, onKey: (c, ok) => keys.push(ok) } });
   chk(keys.length === 21, "every key is still heard as it falls", keys.length);
+  /* A word is learned straight after the key that closes it, never inside
+     that key; and the model is told the same things in the same order as
+     when it was, whatever a person does next: a key at once, a letter or a
+     word taken back, a part skipped, the run ended. */
+  const rnd2 = mulberry32(23), words = "an ox a the then other we see it running a b, quick; over.".split(" ");
+  let off = "", inside = 0, later = 0, heard = 0;
+  for (let k = 0; k < 600 && !off; k++) {
+    const text = Array.from({ length: 10 }, () => words[Math.floor(rnd2() * words.length)]).join(" ");
+    const plan = Array.from({ length: 70 }, () => [rnd2(), rnd2()]);
+    const type = async (soon) => {
+      const seen = [], e = run(text, "", { adaptive: { onChar: (...x) => seen.push(["word", ...x]), onKey: (...x) => seen.push(["key", ...x]) } }).engine;
+      e.finished = false; e.running = false; e._stopped = false;
+      if (!soon) e._feedSoon = e._feedWord;
+      e.start(text); seen.length = 0;
+      let clock = 5; e.now = () => clock;
+      for (const [x, y] of plan) {
+        if (e.finished) break;
+        clock += 90;
+        const had = seen.filter((v) => v[0] === "word").length;
+        if (x < 0.08) e.onBackspace(false); else if (x < 0.1) e.onBackspace(true); else if (x < 0.11) e.skip(3);
+        else {
+          e.onChar(x < 0.18 ? "q" : x < 0.24 ? " " : e.targetArr[e.cursor] || " ", clock);
+          if (soon && e._due) { later++; if (seen.filter((v) => v[0] === "word").length > had && !plan.held) inside++; }
+        }
+        plan.held = soon && !!e._due && y >= 0.5;
+        if (soon && y < 0.5) await new Promise((r) => setTimeout(r, 0));
+      }
+      if (!e.finished) e.finish();
+      return seen;
+    };
+    const was = await type(false), now = await type(true);
+    heard += was.length;
+    /* Each kind keeps its own order; a word may now follow a key it came before. */
+    for (const kind of ["word", "key"]) if (JSON.stringify(was.filter((v) => v[0] === kind)) !== JSON.stringify(now.filter((v) => v[0] === kind))) off = `${kind} ${JSON.stringify(text)}`;
+    if (!off && JSON.stringify(was) !== JSON.stringify(now)) off = `order ${JSON.stringify(text)}`;
+  }
+  chk(!off && heard > 20000, "over 600 random runs the model is told the same, in the same order, as if each word were learned in its own key", off || heard);
+  chk(later > 2000 && !inside, "and never inside the key that closes the word", `${later} words, ${inside} inside`);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

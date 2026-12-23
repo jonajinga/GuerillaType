@@ -15,13 +15,17 @@
    D. Each page names its copy in its head, and only its own copy.
    E. _headers serves *.md as text/markdown and noindex, and sends Vary:
       Accept with every page.
-   F. The build holds at most MAX_FILES files: Cloudflare Pages takes at most
-      20,000 a deploy on the free plan (the owner, December 17, 2026).
+   F. The build sends at most MAX_FILES files to Cloudflare Pages, which takes
+      at most 20,000 a deploy on the free plan (the owner, December 17, 2026).
+      The reading data under MOVED_DIRS goes to the data host on the live
+      site, so it is left out of that count. A copy of the site without a
+      data host sends everything, so the whole stays within MAX_WHOLE too.
    Node only: it reads the built files, no browser. */
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { readdirSync } from "node:fs";
-import { copied, COPIED, MAX_FILES } from "./markdown-copies.mjs";
+import { copied, COPIED, MAX_FILES, MAX_WHOLE } from "./markdown-copies.mjs";
+import { isMoved } from "../lib/data-origin.js";
 
 const SITE = resolve(process.env.SITE || join(process.cwd(), "_site"));
 const SITE_URL = (process.env.SITE_URL || "https://guerillatype.com").replace(/\/$/, "");
@@ -78,9 +82,10 @@ const get = (path, name) => (rules.get(path) || []).filter(([k]) => k === name).
 chk(get("/*.md", "content-type")[0] === "text/markdown; charset=utf-8" && /noindex/.test(get("/*.md", "x-robots-tag")[0] || ""), "E. _headers serves *.md as text/markdown, noindex");
 chk(get("/*", "vary").some((v) => /\bAccept\b/.test(v)), "E. every page sends Vary: Accept");
 /* F. the count of files, against the free plan's limit. */
-let files = 0;
-(function walk(d) { for (const e of readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(join(d, e.name)); else files++; } })(SITE);
-chk(files <= MAX_FILES, `F. the build holds ${files} files, at most ${MAX_FILES}`);
+let files = 0, sent = 0;
+(function walk(d, rel) { for (const e of readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(join(d, e.name), `${rel}${e.name}/`); else { files++; if (!isMoved(rel + e.name)) sent++; } } })(SITE, "/");
+chk(sent <= MAX_FILES, `F. the build sends ${sent} files to the site's host, at most ${MAX_FILES}`);
+chk(files <= MAX_WHOLE, `F. with the reading data beside the pages it holds ${files} files, at most ${MAX_WHOLE}`);
 /* And no page outside COPIED has a copy. */
 const extra = [];
 (function walk(d, rel) { for (const e of readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(join(d, e.name), `${rel}${e.name}/`); else if (e.name === "index.md" && !copied(rel)) extra.push(rel); } })(SITE, "/");

@@ -21,9 +21,11 @@ import { $ } from "../util/dom.js";
 import { wireOpens } from "../util/opens.js";
 import { getActive, getActiveId } from "../profiles.js";
 import { keepPlace, keptPlace, sendSummary } from "../social/class-place.js";
+import { wentNow } from "../social/send-soon.js";
+import { takeClosed } from "../social/closed-place.js";
 import { NEW_KEY, notYou, othersInClass } from "../social/not-you.js";
 import { followProfile } from "../social/places.js";
-import { WORDS, normalizeCode, workDone, workHref, workText } from "../social/classes.js";
+import { WORDS, miswritten, normalizeCode, workDone, workHref, workText } from "../social/classes.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/classes-api.js"));
@@ -71,6 +73,7 @@ export function mountClassJoin() {
     if (!kept) return;
     try {
       const now = await sendSummary();
+      if (now) wentNow("class");
       if (now && now.gone) { paint(null); say(WORDS.gone); return; }
       if (now) paint(now);
     } catch (e) {
@@ -82,7 +85,7 @@ export function mountClassJoin() {
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const c = normalizeCode(input.value);
-    if (!c) { say("A class code is three letters and four numbers, such as QTR-4827."); input.focus(); return; }
+    if (!c) { say(miswritten(input.value) ? WORDS.miswritten : WORDS.notACode); input.focus(); return; }
     find.disabled = true;
     const m = await loadApi();
     try {
@@ -152,7 +155,20 @@ export function mountClassJoin() {
 
   followProfile();
   let isNew = false;
-  try { isNew = sessionStorage.getItem(NEW_KEY) === "1"; sessionStorage.removeItem(NEW_KEY); } catch {}
-  refresh();
+  try { isNew = sessionStorage.getItem(NEW_KEY) === "class"; sessionStorage.removeItem(NEW_KEY); } catch {}
   if (isNew && !keptPlace()) say("This is a new profile, for you. Type the code from your teacher.");
+  /* A closed class, found out now or on an earlier page, named once. */
+  refresh().then(() => { const t = takeClosed("class"); if (t) say(t); });
+
+  /* The teacher's link carries the code: the box is filled and the class
+     found, and the code leaves the address. */
+  const query = new URLSearchParams(location.search);
+  const asked = query.get("code");
+  if (asked !== null) {
+    query.delete("code");
+    const rest = query.toString();
+    history.replaceState(history.state, "", location.pathname + (rest ? `?${rest}` : "") + location.hash);
+    input.value = asked.slice(0, 12);
+    if (!keptPlace()) form.requestSubmit();
+  }
 }

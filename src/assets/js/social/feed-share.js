@@ -20,6 +20,7 @@
    a speed and the kind of test, a book's id or an achievement's id. */
 
 import { readSession } from "../auth/session.js";
+import { speaksNot } from "./speaks.js";
 
 const KEY = "gt:feed-share";
 const SITE_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
@@ -70,6 +71,7 @@ function bookProgress(mode) {
 export function bootFeedShare() {
   window.addEventListener("gt:run-recorded", (e) => {
     const d = (e && e.detail) || {};
+    if (speaksNot()) return;   // social/speaks.js
     partnerDay();
     bookProgress(d.mode);
     if (Number(d.best) > 0) send({ kind: "best", wpm: Number(d.best), ...(MODES.has(d.mode) ? { mode: d.mode } : {}) });
@@ -79,6 +81,7 @@ export function bootFeedShare() {
   });
   window.addEventListener("gt:book-finished", (e) => {
     const id = e && e.detail && e.detail.id;
+    if (speaksNot()) return;
     if (typeof id === "string" && SITE_ID.test(id)) send({ kind: "book", id });
   });
 }

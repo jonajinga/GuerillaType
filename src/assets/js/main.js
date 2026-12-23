@@ -107,10 +107,19 @@ if (document.querySelector('meta[name="gt-api"]')) {
       if (slug) m.countPassages(slug, d.ch, [d.para]);
     }).catch(() => {});
   });
+  /* A family or a class that was closed is said once on Practice
+     (social/closed-place.js), when no place may be left to load the
+     card below. */
+  if (["practice", "index", "home"].includes(document.body.dataset.page)) {
+    let closed = false;
+    try { closed = !!localStorage.getItem("tt:closed-places"); } catch {}
+    if (closed) import("./social/class-work-card.js").then((m) => m.mountWorkCards()).catch(() => {});
+  }
   /* Classes (release 75): a pupil needs no account, so this is not tied
      to signing in. Only when this browser keeps a place in a class
      (social/class-place.js): the class's work at the top of Practice,
-     and the summary sent after a run, a few seconds after the last. */
+     and the summary sent after a run, or as the page is left
+     (social/place-send.js). */
   /* A family (release 70) the same way, for a member with or without an
      account (social/family-place.js). */
   /* Since release 249 the place is the open profile's (social/places.js),
@@ -128,14 +137,7 @@ if (document.querySelector('meta[name="gt-api"]')) {
     if (["practice", "index", "home"].includes(document.body.dataset.page)) {
       import("./social/class-work-card.js").then((m) => m.mountWorkCards()).catch(() => {});
     }
-    let classTimer = 0;
-    window.addEventListener("gt:run-recorded", () => {
-      clearTimeout(classTimer);
-      classTimer = setTimeout(() => {
-        if (inClass) import("./social/class-place.js").then((m) => m.sendSummary()).catch(() => {});
-        if (inFamily) import("./social/family-place.js").then((m) => m.sendSummary()).catch(() => {});
-      }, 4000);
-    });
+    import("./social/place-send.js").then((m) => m.mountPlaceSends([inClass && "class", inFamily && "family"].filter(Boolean))).catch(() => {});
   }
   /* The dot on You for a notice waiting in the inbox (release 35). Only
      signed in, by the session cache; signed out, nothing is loaded. */
@@ -145,6 +147,8 @@ if (document.querySelector('meta[name="gt-api"]')) {
        an achievement earned here goes to friends only while sharing is
        on (social/feed-share.js). */
     import("./social/feed-share.js").then((m) => m.bootFeedShare()).catch(() => {});
+    /* A camp member's week, after a run on any page (social/week-send.js). */
+    import("./social/week-send.js").then((m) => m.bootWeekSend()).catch(() => {});
     /* A book typed together with a friend: a line on its page (F10). */
     const together = document.getElementById("book-together");
     if (together) import("./social/together.js").then((m) => m.mountBookLine(together)).catch(() => {});

@@ -1,0 +1,63 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Wishlist",
+  description: "The things from the Shop you would like, in your own order, with what each still takes.",
+  pageSlug: "you-wishlist",
+  permalink: "/you/wishlist/",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+}
+---
+{#- The Wishlist (the owner, December 22, 2026), in both builds: the
+    things a person would like, in their own order, each with its price
+    and how many more coins it takes. A thing opens the one sheet for
+    every thing. It is put on from any thing's sheet, and leaves the list
+    when it is owned. With accounts and signed in, a switch shows it on
+    the public page, on to begin with, and each thing can say when one is
+    listed in Trades. pages/wishlist-page.js draws it. -#}
+{% import "partials/you/macros.njk" as you %}
+{% import "partials/apple.njk" as apple %}
+<div class="you-page wish-page" data-wishlist>
+  {{ you.title("Wishlist", "Your items", "/you/items/", "wishlist-help", "How the Wishlist works", "the-wishlist") }}
+  <p class="wish-coins">{{ depotArt.coin(20, "GuerillaCoin") | safe }}<b data-wish-coins>0</b></p>
+  <p class="you-notice" id="wish-status" role="status" hidden></p>
+
+  <div class="wish-cols">
+    <div>
+      <ol class="glist__rows wish-rows" data-wish-rows aria-labelledby="you-title" data-calm-content></ol>
+      <div class="ap-empty" data-wish-empty hidden>
+        <p class="ap-empty__line">Nothing here yet.</p>
+        <a class="btn btn--primary btn--big" href="/you/shop/">Open the Shop</a>
+      </div>
+    </div>
+    <div class="glist ap-rows wish-side">
+      {%- if site.accounts.enabled %}
+      <div class="glist__group" data-wish-public hidden>
+        <ul class="glist__rows">
+          <li><label class="glist__row"><span class="glist__label">Show on my public page</span><span class="switch"><input type="checkbox" id="wish-shown" checked><span class="switch__track"></span></span></label></li>
+        </ul>
+      </div>
+      {%- endif %}
+      <div class="glist__group">
+        <ul class="glist__rows">
+          <li><a class="glist__row" href="/you/shop/"><span class="glist__label">Shop</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+          {%- if site.accounts.enabled %}
+          <li><a class="glist__row" href="/you/trades/"><span class="glist__label">Trades</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+          {%- endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <noscript><p class="lib-empty">The Wishlist needs JavaScript: your list is kept in your browser.</p></noscript>
+
+  {%- set wishHelp = [
+    ["Your wishlist", "The things you would like, in your own order. Add one from its card, and move it up or down here. A list holds 50."],
+    ["When a thing is yours", "It leaves the list by itself."],
+    ["Coins", "Each thing shows its price and, when it costs more than you have, how many more coins it takes. Nothing is set aside, and nothing runs out."]
+  ] %}
+  {%- if site.accounts.enabled %}{% set wishHelp = wishHelp.concat([["Who sees it", "Signed in, anyone who opens your public page sees your list there, while the page is on. To keep the list to yourself, turn off Show on my public page."], ["Tell me when listed", "One notice in your inbox for each thing, when someone lists one in Trades that you can see. Turn it on again on the thing's card for another."], ["How many wish for a thing", "The i button on a thing's card says how many people wish for it, once three do, and never who."]]) %}{% endif %}
+  {{ you.help("wishlist-help", "How the Wishlist works", wishHelp, "wishlist-about", "the-wishlist") }}
+</div>
+{% include "partials/you/item-sheet.njk" %}
+<script type="module" src="/assets/js/pages/wishlist-page.js?v={{ cssVersion }}"></script>

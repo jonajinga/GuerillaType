@@ -12,6 +12,7 @@
    (together/local-room.js), and nothing is sent. With other people it is
    the account service's (together/net-room.js), reached by ?room=CODE;
    the start screen is then the room's lobby. */
+import { speaksNot, notText } from "../social/speaks.js";
 import raid from "../together/raid.js";
 import tug from "../together/tug.js";
 import { localRoom } from "../together/local-room.js";
@@ -233,6 +234,7 @@ async function makeRoom() {
 /* From a camp's page: into the room the camp has open, or ready to open
    one that its members will see. */
 async function fromCamp(id) {
+  if (speaksNot()) return void note(`${notText()} Change profile to play with your camp.`);
   try {
     const { name, room: there } = await (await api_()).getCampRoom(id);
     if (there) { game = GAMES.find((g) => g.id === there.game); size = there.size; pace = paceOf(getActive(), game.key); return connect(there.code); }
@@ -245,6 +247,8 @@ async function fromCamp(id) {
 /* From a link: someone signed in is seated at once; someone signed out
    is asked first, since joining makes them a codename. */
 async function comeIn(code) {
+  /* The room would seat the account: only a profile that speaks for it comes in. */
+  if (signed && speaksNot()) { joining = ""; setAddress(""); paintStart(); note(`${notText()} Change profile to join this room.`); return; }
   joining = code;
   const a = await api_();
   let facts = null;

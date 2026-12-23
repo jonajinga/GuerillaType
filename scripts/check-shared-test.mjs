@@ -311,7 +311,12 @@ if (B) {
   const kept = async (p) => {
     const prof = await profileOf(p);
     const ft = await p.evaluate(() => { try { return JSON.parse(localStorage.getItem("tt:first-test") || "null"); } catch { return null; } });
-    return { settings: (prof && prof.settings) || {}, preferences: (prof && prof.preferences) || {}, test: ft ? { m: ft.m, d: ft.d, w: ft.w, q: ft.q, l: ft.l, p: ft.p, n: ft.n, mo: ft.mo } : null };
+    /* Which keycaps they wear is theirs and must not change. How often each
+       key was pressed (capWear.n) is a count of their own typing, as their
+       runs are, and it rises with any run (keyboards/wear.js). */
+    const chosen = { ...((prof && prof.preferences) || {}) };
+    if (chosen.capWear) chosen.capWear = { ...chosen.capWear, n: "counted" };
+    return { settings: (prof && prof.settings) || {}, preferences: chosen, test: ft ? { m: ft.m, d: ft.d, w: ft.w, q: ft.q, l: ft.l, p: ft.p, n: ft.n, mo: ft.mo } : null };
   };
   const diff = (a, b) => {
     const out = [];

@@ -14,7 +14,7 @@ Where the bar sits above the text instead, on a tablet or a phone held sideways,
 
 ### Getting around on a phone
 
-On a phone held upright, a bar at the bottom of the screen holds {% if site.accounts.enabled %}Practice, Compete, Library, and Learn{% else %}Practice, Library, Play, and Learn{% endif %}, with You at its end. Each tab opens its section's menu, such as [Practice](/menu/practice/) or [Library](/menu/library/), so the places most used are two presses away: Library, then Books.
+On a phone held upright, a bar of five keys at the bottom of the screen shows an icon for each part of the site. From the left they are {% if site.accounts.enabled %}Practice, Compete, Library, and Learn{% else %}Practice, Library, Play, and Learn{% endif %}, and your own picture, You, comes last. Each key opens its section's menu, such as [Practice](/menu/practice/) or [Library](/menu/library/), so the places most used are two presses away: Library, then Books.
 
 - The menu's last row, such as [Everything in the Library](/menu/library/all/), [Everything in Practice](/menu/practice/all/) or [Everything in Learn](/menu/learn/all/), opens a page that lists every place in the section under its groups' titles, with a field at the top that finds one by name.
 - Practice begins with today's mission, and Learn with **Start lessons**, which reads **Next lesson** once you have passed a lesson.

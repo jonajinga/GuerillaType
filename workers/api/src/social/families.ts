@@ -4,7 +4,7 @@ import { DAY_MS, nowIso, randomToken, sha256Hex } from "../crypto.js";
 import { generateGroupName } from "../auth/handle.js";
 import { limitBy, limitClient, limitUser, readJsonObject } from "./common.js";
 import { weekOf } from "./groups.js";
-import { freeName, keyMatches, randomCode, readKeyed, summaryOf, workFrom, workOf } from "./classes.js";
+import { addNamed, keyMatches, randomCode, readKeyed, summaryOf, workFrom, workOf } from "./classes.js";
 import type { WorkRow } from "./classes.js";
 import type { Env } from "../env.js";
 import {
@@ -24,7 +24,7 @@ import {
    with the code and no account, as a pupil joins a class, and their
    browser keeps a key. Each member's browser sends their summary
    (minutes this week, speed and accuracy, and whether the work is done;
-   70.2 A), which only the maker sees; the maker can set the same kinds
+   70.2 A), which only the maker sees, and not when it came; the maker can set the same kinds
    of work as a teacher. Anyone can leave at any time, and their summary
    goes at once. A family is kept until its maker closes it or deletes
    their account, or for KEEP_DAYS days after anyone last visited it.
@@ -74,6 +74,11 @@ export async function ensureFamilies(env: Env): Promise<void> {
 
 type FamilyRow = WorkRow & { id: string; name: string; owner_id: string; code: string | null; code_until: string | null; goal: number; created_at: string; visited_at: string };
 type MemberRow = { id: string; family_id: string; user_id: string | null; key_hash: string | null; name: string };
+
+/* A visit is kept by its day, as a class's is: the sweep counts in days,
+   so a second visit in one day writes nothing. */
+const visit = (env: Env, id: string, at = nowIso()) =>
+  env.DB.prepare(`UPDATE families SET visited_at = ? WHERE id = ? AND visited_at < ?`).bind(at, id, at.slice(0, 10));
 
 const notFound = () => new HttpError(404, "not_found", "That family is gone.");
 const gone = () => new HttpError(404, "gone", "This family was closed, or you were taken out of it.");
@@ -165,10 +170,10 @@ export async function get(request: Request, env: Env, ctx: ExecutionContext, id:
   await limitUser(env, user.id);
   await ensureFamilies(env);
   const f = await ownFamily(env, id, user.id);
-  await env.DB.prepare(`UPDATE families SET visited_at = ? WHERE id = ?`).bind(nowIso(), id).run();
-  const rows = await env.DB.prepare(`SELECT id, name, summary, week, at FROM family_members WHERE family_id = ? ORDER BY name`)
-    .bind(id).all<{ id: string; name: string; summary: string | null; week: string | null; at: string | null }>();
-  const members = (rows.results ?? []).map((m) => ({ id: m.id, name: m.name, summary: summaryOf(m.summary, m.week, FAMILY_FIELDS), at: m.at }));
+  await visit(env, id).run();
+  const rows = await env.DB.prepare(`SELECT id, name, summary, week FROM family_members WHERE family_id = ? ORDER BY name`)
+    .bind(id).all<{ id: string; name: string; summary: string | null; week: string | null }>();
+  const members = (rows.results ?? []).map((m) => ({ id: m.id, name: m.name, summary: summaryOf(m.summary, m.week, FAMILY_FIELDS) }));
   return json({ id: f.id, name: f.name, ...liveCode(f), goal: f.goal, work: workOf(f), members, max: MAX_MEMBERS }, request, env, {
     headers: { "Cache-Control": "private, no-store" },
   });
@@ -264,30 +269,37 @@ export async function join(request: Request, env: Env, ctx: ExecutionContext): P
     const there = await env.DB.prepare(`SELECT * FROM family_members WHERE family_id = ? AND user_id = ?`).bind(f.id, session.user.id).first<MemberRow>();
     if (there) return json(answer(f, there), request, env);
   }
+  const full = () => new HttpError(409, "full", `A family holds up to ${MAX_MEMBERS} people besides the person who made it.`);
   const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM family_members WHERE family_id = ?`).bind(f.id).first<{ n: number }>();
-  if ((n?.n ?? 0) >= MAX_MEMBERS) throw new HttpError(409, "full", `A family holds up to ${MAX_MEMBERS} people besides the person who made it.`);
+  if ((n?.n ?? 0) >= MAX_MEMBERS) throw full();
   const id = randomToken(12);
   const key = session ? null : randomToken(32);
-  const me = await freeName(env, "family_members", "family_id", f.id);
   const at = nowIso();
   /* The code works once: it is used up as the member joins, and only if
      it is still this one, so two joining at once cannot both use it. */
   const used = await env.DB.prepare(`UPDATE families SET code = NULL, code_until = NULL, visited_at = ? WHERE id = ? AND code = ?`)
     .bind(at, f.id, f.code).run();
   if ((used.meta.changes ?? 0) !== 1) throw noFamily();
-  await env.DB.prepare(`INSERT INTO family_members (id, family_id, user_id, key_hash, name, joined_at) VALUES (?, ?, ?, ?, ?, ?)`)
-    .bind(id, f.id, session ? session.user.id : null, key ? await sha256Hex(key) : null, me, at).run();
+  /* The count above can be passed by two codes used at once, and a name
+     can be drawn twice; the write holds to both. */
+  const me = await addNamed(env, "family_members", "family_id", f.id, MAX_MEMBERS, {
+    id, user_id: session ? session.user.id : null, key_hash: key ? await sha256Hex(key) : null, joined_at: at,
+  });
+  if (!me) throw full();
   const m: MemberRow = { id, family_id: f.id, user_id: session ? session.user.id : null, key_hash: null, name: me };
   return json({ ...answer(f, m), ...(key ? { member: id, key } : {}) }, request, env, { status: 201 });
 }
 
 async function putSummary(env: Env, f: FamilyRow, m: MemberRow, body: Record<string, unknown>): Promise<void> {
   const at = nowIso();
-  const writes = [env.DB.prepare(`UPDATE families SET visited_at = ? WHERE id = ?`).bind(at, f.id)];
+  const writes = [visit(env, f.id, at)];
   if (body.summary !== undefined) {
     const s = checkSummary(body.summary, FAMILY_FIELDS);
     if (!s) throw new HttpError(422, "bad_summary", "A family keeps only minutes this week, speed and accuracy.");
-    writes.push(env.DB.prepare(`UPDATE family_members SET summary = ?, week = ?, at = ? WHERE id = ?`).bind(JSON.stringify(s), weekOf(), at, m.id));
+    /* The same summary again writes nothing, as in a class. */
+    const text = JSON.stringify(s), week = weekOf();
+    writes.push(env.DB.prepare(`UPDATE family_members SET summary = ?, week = ?, at = ? WHERE id = ? AND (summary IS NOT ? OR week IS NOT ?)`)
+      .bind(text, week, at, m.id, text, week));
   }
   await env.DB.batch(writes);
 }

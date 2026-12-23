@@ -35,6 +35,8 @@ export const buyQuartersTrade = (key) => post("/trade/quarters", { key });
 export const sellTrade = (item) => post("/trade/sell", { item });
 /* POST /trade/listings { item, want, audience } */
 export const listItem = (item, want, audience) => post("/trade/listings", { item, want, audience });
+/* POST /trade/listings/:id/price { want: { coins } } */
+export const priceListing = (id, want) => post(`/trade/listings/${encodeURIComponent(id)}/price`, { want });
 export const withdrawListing = (id) => post(`/trade/listings/${encodeURIComponent(id)}/withdraw`);
 /* POST /trade/listings/:id/offer { give } -> the view, with `traded` or `offered` */
 export const makeOffer = (id, give) => post(`/trade/listings/${encodeURIComponent(id)}/offer`, { give });

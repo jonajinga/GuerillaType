@@ -71,6 +71,10 @@ export function normalizeCode(s) {
   return CODE_RE.test(c) ? c : null;
 }
 
+/* A code typed with a mark no code holds (0 or 1, or I, L or O), so the
+   page can say which mistake it is. */
+export const miswritten = (s) => /[01ILO]/i.test(String(s == null ? "" : s));
+
 export const TEST_SETUPS = { time: [15, 30, 60, 120], words: [10, 25, 50, 100] };
 export const WORK_KINDS = ["stage", "test", "training", "adaptive"];
 
@@ -152,6 +156,13 @@ export function workHref(w, profile) {
   if (w.kind === "training") return "/practice/?mode=letters";
   return "/practice/?mode=adaptive";
 }
+/* What to press next: the work while it is still to be done, and then the
+   course's first lesson not passed yet. */
+export function startHref(w, at, profile) {
+  if (w && !workDone(w, at, profile)) return workHref(w, profile);
+  const passed = passedSet(profile), ids = STAGES.flatMap(stageIds);
+  return `/practice/?lesson=${ids.find((id) => !passed.has(id)) ?? ids[0]}`;
+}
 
 /* A summary's parts: a class's (S.4 A), and a family's (70.2 A). */
 export const CLASS_FIELDS = ["acc", "done", "keys", "lessons", "mins", "v", "wpm"];
@@ -197,6 +208,13 @@ export function minsText(m) {
   return `${n} min this week`;
 }
 
+/* Whether a pupil's last summary says the work set now is done. */
+export const didWork = (p, work) => !!(work && p && p.summary && p.summary.done === work.id);
+/* The teacher's list: with work set, those who have not done it first,
+   and then by name. */
+export const byWork = (pupils, work) => [...pupils].sort((a, b) =>
+  (didWork(a, work) - didWork(b, work)) || String(a.name).localeCompare(String(b.name), "en"));
+
 /* "Done by 3 of 12", the words for a screen reader. */
 export const doneText = (done, of) => `Done by ${done} of ${of}`;
 /* "Done by 3/12", what is drawn (owner, December 9, 2026). */
@@ -208,7 +226,7 @@ export const pupilsText = (n) => `${n} ${n === 1 ? "pupil" : "pupils"}`;
 export function pupilLines(s, sp) {
   if (!s) return { sub: "Nothing sent yet", value: "" };
   return {
-    sub: `${lessonsText(s.lessons)}, ${minsText(s.mins)}`,
+    sub: `${lessonsText(s.lessons)}, ${s.mins ? minsText(s.mins) : "none this week"}`,
     value: s.wpm == null ? "No runs yet" : `${sp(s.wpm)}, ${wholeAccuracy(s.acc)}%`,
   };
 }
@@ -218,6 +236,8 @@ export const WORDS = {
   notReady: "Classes are not ready yet. Try again later.",
   offline: "The service could not be reached. Check the connection and try again.",
   noClass: "No class has that code. Check it with your teacher.",
+  notACode: "A class code is three letters and four numbers, such as QTR-4827.",
+  miswritten: "A code never has a 0, a 1, an I, an L, or an O. Look at it again.",
   gone: "This class was closed, or you were taken out of it.",
   sees: "Your teacher will see your lessons passed, your speed and accuracy, your minutes this week and your five weakest keys. Nothing you type, and nobody else in the class.",
 };

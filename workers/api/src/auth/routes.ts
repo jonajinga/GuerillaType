@@ -1,5 +1,6 @@
 import { forgetRacer } from "../live/forget.js";
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { leaveAll } from "../social/exchanges.js";
 import { authorizeUrl, exchangeCode, fetchProfile, isProviderName } from "./providers.js";
 import { clearCookie, mintSession, readSessionToken, requireUser, revokeAllForUser, revokeSession, sessionCookie } from "./session.js";
 import { clearStateCookie, mintState, verifyState } from "./state.js";
@@ -9,6 +10,7 @@ import { sweepUserPrefix } from "../sweep.js";
 import { dropSessionDevice, dropUserDevices, dropUserDevicesStep, ensurePushTable } from "../push/store.js";
 import { isOwnerAccount } from "../social/owner-picture.js";
 import { testCoinsOf } from "../social/test-coins.js";
+import { passOnStatements } from "../social/groups.js";
 import type { Env } from "../env.js";
 
 /* Only same-origin app paths.
@@ -244,6 +246,10 @@ export async function deleteAccount(request: Request, env: Env, ctx: ExecutionCo
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
 
+  /* Out of every gift exchange first, so nobody is left without a present;
+     a failure here never keeps an account. */
+  await leaveAll(env, user.id).catch((e) => console.error("[guerillatype-api] could not leave an exchange before deleting an account", e));
+
   /* Every device's notifications go in the same batch (release 78); the
      table is made first, so a missing one cannot fail the deletion. */
   await ensurePushTable(env);
@@ -257,6 +263,8 @@ export async function deleteAccount(request: Request, env: Env, ctx: ExecutionCo
     env.DB.prepare(`DELETE FROM magic_links WHERE email = ?`).bind(user.email),
     dropUserDevicesStep(env, user.id),
     ...races,
+    /* The camps this person made pass to another member first. */
+    ...passOnStatements(env, user.id),
     env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(user.id),
   ]);
 

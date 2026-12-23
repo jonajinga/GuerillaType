@@ -53,6 +53,9 @@
    and [aria-current] on a row (the page or the section now shown). */
 .glist{display:flex;flex-direction:column;gap:var(--space-5);min-width:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.25;text-align:left}
 .glist__group{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;padding:0;border:0}
+/* A class's and a family's page hold their groups in one box, shown once
+   read, which keeps the list's own gap. */
+#class-view:not([hidden]),#family-view:not([hidden]){display:flex;flex-direction:column;gap:var(--space-5)}
 .glist__title{margin:0;padding:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;letter-spacing:0;color:var(--fg-2)}
 .glist__rows{margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
 .glist__rows > li{margin:0;padding:0}
@@ -86,6 +89,9 @@ a.glist__row:active,button.glist__row:active{background:var(--bg-3)}
 /* A line under the name may break inside a long word, a title of your own included, so the row can still narrow; the name above it keeps its words whole (release 507). */
 .glist__sub{display:block;margin-top:2px;font-size:var(--fs-200);font-weight:var(--fw-regular);line-height:1.35;color:var(--fg-2);overflow-wrap:anywhere}
 .glist__value{flex:0 1 auto;min-width:0;max-width:62%;margin-left:auto;color:var(--fg-2);font-size:var(--fs-300);font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+/* A bracket's and a relay's rows: "Waiting" beside a long codename breaks
+   between words only, and the codename's side wraps instead. */
+#bracket-list .glist__value,#relay-list .glist__value{min-width:min-content;overflow-wrap:normal}
 .glist__chevron{flex:none;display:inline-flex;margin-left:auto;color:var(--fg-2)}
 .glist__value + .glist__chevron{margin-left:calc(var(--space-2) - var(--space-3))}
 .glist__chevron .icon{width:1.25rem;height:1.25rem}

@@ -1,4 +1,5 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { publicWishlist } from "../social/wishlist.js";
 import { publicRating } from "../lb/rating.js";
 import { publicHonors } from "../lb/honors.js";
 import { givenBadgesOf } from "./badges.js";
@@ -538,6 +539,8 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   /* The rank ranked runs earned; the one by practice goes beside the
      codename as everywhere (social/ranks.ts). */
   const provenNo = (await ranksByHandle(env, [row.handle], true).catch(() => null))?.get(row.handle);
+  /* What they would like (social/wishlist.ts), unless they turned that off. */
+  const wishlist = await publicWishlist(env, row.id);
   return json({
     handle: row.handle,
     ...(provenNo ? { provenNo } : {}),
@@ -553,5 +556,6 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
     ...(rating ? { rating } : {}),
     ...(honors ? { honors: honors.list, honorsTotal: honors.total } : {}),
     ...(service ? { service } : {}),
+    ...(wishlist ? { wishlist } : {}),
   }, request, env, { headers: cacheHeaders(false) });
 }

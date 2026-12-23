@@ -36,6 +36,8 @@ import { boardNow, useBoard, boardArrived } from "../social/my-keyboard.js";
 import { mySellable } from "../social/my-outfit.js";
 import { tradable } from "../engine/trading-post.js";
 import { listedHere } from "../social/purse-kept.js";
+import { wishButton } from "../social/wishlist-kept.js";
+import { giftButton } from "../social/gift-button.js";
 import { sheetCore } from "../social/item-sheet.js";
 import { buyRows } from "../social/ledger.js";
 import { writePreference } from "../util/pref-write.js";
@@ -131,36 +133,39 @@ export function openKeyboard(e, ctx, said = "") {
   const it = itemById(e.key), p = getActive();
   const balance = ctx.balanceNow(), price = priceOf(e);
   const spec = {
-    name: e.name, grade: GRADE_NAMES[e.grade] || "", price, priceText: e.earn || "", where: it && it.partner && it.maker ? `Made with ${it.maker}.` : e.line || "", wide: isBoard(e.id),
-    pic: () => sheetPic(e.id), line: said, buttons: [], links: [], onClose: ctx.onClose,
+    name: e.name, grade: GRADE_NAMES[e.grade] || "", price: e.mine ? null : price, priceText: e.mine ? "" : e.earn || "", about: [it && it.partner && it.maker ? `Made with ${it.maker}.` : e.line || ""], wide: isBoard(e.id),
+    pic: () => sheetPic(e.id), line: said, buttons: [], onClose: ctx.onClose,
   };
   let sale = null;
   if (e.mine) {
     const st = stateOf(e, p);
     /* What it has earned by use (engine/board-time.js). */
-    if (isBoard(e.id)) spec.where = [spec.where, boardTimeText(p, e.id)].filter(Boolean).join(" ");
-    spec.state = st.text;
+    if (isBoard(e.id)) spec.about.push(boardTimeText(p, e.id));
+    spec.state = st.placed ? st.text : "";
     const R = quartersShown();
     const part = partOf(e.id);
     if (part) spec.buttons.push({ label: st.placed ? "Open the workbench" : "Fit it on the workbench", href: `/keyboard/#wb-part-${part.kind}` });
     else spec.buttons.push(st.placed ? { label: R ? "Take off your desk" : "Stop using it", act: "away" } : { label: R ? "Put on your desk" : "Use it", act: "place" });
-    spec.line = said || deskLine(p);
+    spec.about.push(deskLine(p));
     sale = mySellable(e.id);
     /* Listed, sold back or earned: as gear's own sheet has it (social/item-sheet.js). */
     if (withAccounts() && listedHere(e.id)) {
-      spec.links.push({ label: "See your listing", href: "/you/trades/" });
-      spec.note = "Listed in Trades. Withdraw the listing to sell it back.";
+      spec.buttons.push({ label: "See your listing", href: "/you/trades/" });
+      spec.about.push("Listed in Trades. Take the listing down to sell it back.");
     } else if (sale.ok && ctx.sell) {
-      spec.links.push({ label: `Sell back for ${n(sale.coins)} GuerillaCoin`, act: "sell" });
-      if (withAccounts() && tradable(e.id)) spec.links.push({ label: "List in Trades", href: `/you/trades/#list-${e.id}` });
+      spec.buttons.push({ label: `Sell for ${n(sale.coins)}`, act: "sell" });
+      if (withAccounts() && tradable(e.id)) spec.buttons.push({ label: "List in Trades", href: `/you/trades/#list-${e.id}` });
+    } else if (!sale.ok && sale.reason === "gift") {
+      spec.about.push("A gift is never sold back.");
+      if (withAccounts() && tradable(e.id)) spec.buttons.push({ label: "List in Trades", href: `/you/trades/#list-${e.id}` });
     } else if (!sale.ok && sale.reason === "earned") {
-      spec.note = "Earned things are never sold back.";
+      spec.about.push("Earned things are never sold back.");
     } else if (!sale.ok && sale.reason === "cooldown") {
-      spec.note = `Just received in a trade. It can be sold back ${new Date(sale.ready).toDateString() === new Date().toDateString() ? "later today" : `on ${new Date(sale.ready).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`}.`;
+      spec.about.push(`Just received in a trade. It can be sold back ${new Date(sale.ready).toDateString() === new Date().toDateString() ? "later today" : `on ${new Date(sale.ready).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`}.`);
     }
   } else {
-    spec.state = e.earn || !forSale(it, new Date()) || !ctx.buy ? "Not yours yet" : "";
-    if (e.earn) { spec.line = `${e.earn}, never sold.`; spec.buttons.push({ label: "See achievements", href: "/stats/#achievements" }); }
+    spec.state = !e.earn && (!forSale(it, new Date()) || !ctx.buy) ? "Not yours yet" : "";
+    if (e.earn) { spec.about.push("Earned, never sold."); spec.buttons.push({ label: "See achievements", href: "/stats/#achievements" }); }
     else if (!forSale(it, new Date())) spec.line = "Not on sale today.";
     else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Shop", href: `/you/shop/#item-${e.key}` });
     else {
@@ -170,7 +175,9 @@ export function openKeyboard(e, ctx, said = "") {
       if (previewLabel(e.id)) spec.buttons.push({ label: previewLabel(e.id), act: "preview" });
     }
   }
-  if (!spec.note && it && it.partner) spec.note = buildNoteOf(e.id);
+  if (!e.mine) { const w = wishButton(e.id), g = ctx.buy && forSale(it, new Date()) && balance >= price ? giftButton(e.id, "shop") : null; if (w) spec.buttons.push(w); if (g) spec.aside = [g]; }
+  else if (tradable(e.id) && !(withAccounts() && listedHere(e.id))) { const g = giftButton(e.id, "mine"); if (g) spec.buttons.splice(1, 0, g); }
+  if (it && it.partner) spec.about.push(buildNoteOf(e.id));
   let busy = false;
   spec.onAct = async (act) => {
     if (busy) return;
@@ -179,9 +186,9 @@ export function openKeyboard(e, ctx, said = "") {
     if (act === "sell" && sale && sale.ok) {
       const placed = stateOf(e, getActive()).placed;
       core.show({
-        ...spec, state: "Sell it back?", price: null, priceText: "", links: [], note: "",
-        line: `Sell back the ${low(e.name)} for ${n(sale.coins)} GuerillaCoin? It leaves your items${placed ? (quartersShown() ? " and your desk" : " and your keyboard") : ""}. Buying it again costs ${n(price)}.`,
-        buttons: [{ label: "Sell back", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
+        ...spec, state: "Sell it back?", price: sale.coins, line: `Buying it again costs ${n(price)}.`,
+        about: [`It leaves your items${placed ? (quartersShown() ? " and your desk" : " and your keyboard") : ""}.`],
+        buttons: [{ label: "Sell it", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
       });
       return;
     }
@@ -192,13 +199,13 @@ export function openKeyboard(e, ctx, said = "") {
       const line = r.ok ? `Sold back the ${low(e.name)} for ${n(r.coins)} GuerillaCoin.`
         : r.reason === "service" ? `${r.text} Nothing changed.` : r.reason === "cooldown" ? "Just received in a trade. It can be sold back a day after it came." : "That could not be sold back, so nothing changed. Try again.";
       if (r.ok) ctx.say(line);
-      core.show({ ...spec, state: r.ok ? "Sold back" : "Not sold back", price: null, priceText: "", links: [], note: "", line, buttons: [{ label: "Done", act: "done" }] });
+      core.show({ ...spec, state: r.ok ? "Sold back" : "Not sold back", price: null, priceText: "", line, buttons: [{ label: "Done", act: "done" }] });
       if (ctx.changed) await ctx.changed();
       return;
     }
     if (act === "hide") {
       writePreference("showVirtualKeyboard", false);
-      core.set({ line: "It no longer shows under your typing text. The workbench turns it on again.", links: [], focus: "[data-act=done]" });
+      core.set({ line: "It no longer shows under your typing text. The workbench turns it on again.", buttons: [{ label: "Done", act: "done" }], focus: "[data-act=done]" });
       return;
     }
     if (act === "use" || (act === "place" && !quartersShown())) {
@@ -207,8 +214,8 @@ export function openKeyboard(e, ctx, said = "") {
       ctx.say(line);
       if (act === "use" || r.shown) {
         core.show({
-          ...spec, ledger: null, state: r.ok ? "In use" : spec.state, price: null, priceText: "", note: "", line, buttons: [{ label: "Done", act: "done" }],
-          links: r.shown ? [{ label: "Hide it while I type", act: "hide" }] : [], focus: "[data-act=done]",
+          ...spec, ledger: null, state: r.ok ? "In use" : spec.state, price: null, priceText: "", line,
+          buttons: [{ label: "Done", act: "done" }, ...(r.shown ? [{ label: "Hide it while I type", act: "hide" }] : [])], focus: "[data-act=done]",
         });
       } else core.close();
       if (ctx.changed) await ctx.changed();
@@ -231,8 +238,8 @@ export function openKeyboard(e, ctx, said = "") {
       ctx.say(`Bought: the ${low(e.name)}. It is in Your items.`);
       if (ctx.changed) await ctx.changed();
       core.show({
-        ...spec, ledger: null, state: `Bought. You have ${n(ctx.balanceNow())} coins.`, price: null, priceText: "", note: "", links: [],
-        line: isBoard(e.id) ? "It is in Your items. Use it now or leave it for later." : "It is in Your items. Fit it to your keyboard on the workbench now or leave it for later.",
+        ...spec, ledger: null, state: "Bought", lead: "You have", price: ctx.balanceNow(), priceText: "", line: "",
+        about: [isBoard(e.id) ? "It is in Your items. Use it now or leave it for later." : "It is in Your items. Fit it to your keyboard on the workbench now or leave it for later."],
         buttons: [isBoard(e.id) ? { label: quartersShown() ? "Put on your desk" : "Use it", act: "use" } : { label: "Workbench", href: "/keyboard/" }, { label: "Done", act: "done" }], focus: "[data-item-buttons] .btn",
       });
       return;

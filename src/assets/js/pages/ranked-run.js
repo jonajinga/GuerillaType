@@ -248,6 +248,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     const who = await signedIn();
     if (who === null) { paintUnavailable(); return null; }
     if (!who) { paintSignedOut(); return null; }
+    if (!(await import("../social/speaks-notice.js")).mayRun(panel, stage, { id: "tt-ranked-title", plain: ordinaryUrl(spec) })) return null;
     if (spec.hour && !(await postingNow(userId))) { paintPostingOff(); return null; }
     for (let tries = 0; ; tries++) {
       if (tries) {
@@ -350,8 +351,10 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
   }
 
   /* The ranked settings, and the board's rule for accented letters
-     (ranked.js boardPlainLetters), which the replay on the server reads. */
-  const engineConfig = () => ({ ...RANKED_ENGINE, plainLetters: boardPlainLetters(board) });
+     (ranked.js boardPlainLetters), which the replay on the server reads;
+     and whether typing lines up at each space, which the run's ticket
+     says (engine/word-line.js). */
+  const engineConfig = () => ({ ...RANKED_ENGINE, lineUp: !!(ticket && ticket.lines), plainLetters: boardPlainLetters(board) });
 
   /* The results card of a ranked run (plans/boards.md, L10; "Runs post
      themselves", 23 November 2026). Its verdict is what became of it, in
@@ -378,7 +381,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     verdict.className = "ranked-place__verdict";
     verdict.id = "tt-ranked-verdict";
     box.append(verdict);
-    const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt }) : null;
+    const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt, lines: !!ticket.lines }) : null;
     const posting = !!check && check.ok && ticket.posting !== false;
     /* The answer, when it came before the card (judge): the card is drawn
        with it, and no room is kept for what is known. */
@@ -621,7 +624,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
      post itself has to wait, or when the page needs it (settleNow). */
   let settle = null;
   function judge(r, { stopped, layout } = {}, done) {
-    const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt }) : null;
+    const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt, lines: !!ticket.lines }) : null;
     if (!check || !check.ok || ticket.posting === false) { done(!!check && !check.ok && uncounted(check.reason)); return; }
     let timer = 0;
     const end = (no) => { if (settle !== now) return; settle = null; clearTimeout(timer); done(no); };

@@ -111,6 +111,18 @@ describe("539: online now", () => {
     expect((await call("GET", "/live/online")).status).toBe(401);
   });
 
+  it("says nothing of an account whose tab is open on a profile that does not speak for it, and still counts its notices", async () => {
+    const a = await signIn(), b = await signIn();
+    const quiet = await call("GET", "/inbox/count?here=0", { h: b.h });
+    expect(quiet.status).toBe(200);
+    expect(quiet.body.unseen).toBe(0);
+    expect(await env.DB.prepare("SELECT 1 FROM presence WHERE user_id = ?").bind(b.u.id).first()).toBeNull();
+    expect((await list(a)).people).toEqual([]);
+    /* A page from before sends no flag, and means what it did. */
+    await seen(b);
+    expect((await list(a)).people.map((x: any) => x.handle)).toEqual([b.u.handle]);
+  });
+
   it("writes at most once a minute for an account", async () => {
     const a = await signIn();
     await seen(a);

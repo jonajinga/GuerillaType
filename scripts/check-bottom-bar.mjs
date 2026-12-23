@@ -6,7 +6,7 @@
 
    What must hold:
      A. Where it shows. On phones in portrait (390x844, 360x740) the bar
-        is there with its named tabs, Practice, Compete (with accounts), Library,
+        is there with its tabs, icons alone, named for a screen reader: Practice, Compete (with accounts), Library,
         Play and Learn (the owner's order of November 28, 2026, release 188; release 125, the owner's decisions of
         22 November 2026: You's links went into the phone menu, and Play
         and Compete are two tabs); each is a plain link to its section's
@@ -161,10 +161,17 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
      share its inner width, not the window's. Measured, not assumed. */
   const inner = await p.evaluate(() => { const b = document.getElementById("tab-bar"), cs = getComputedStyle(b), r = b.getBoundingClientRect(); return { w: r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth), gap: parseFloat(cs.columnGap) || 0, left: Math.round(r.left), right: Math.round(innerWidth - r.right), tabs: b.dataset.tabs }; });
   chk(tabs.every((t) => t.w >= 48 && t.h >= 48) && Math.max(...tabs.map((t) => t.w)) - Math.min(...tabs.map((t) => t.w)) <= 1 && tabs.reduce((a, t) => a + t.w, 0) >= inner.w - inner.gap * (tabs.length - 1) - tabs.length && tabs.reduce((a, t) => a + t.w, 0) <= inner.w + 1 && inner.tabs === "5", `${w}x${h}: every tab is at least 48 by 48, and they share the bar's inner width (Release 712)`, tabs.map((t) => `${t.w}x${t.h}`).join(" ") + " " + JSON.stringify(inner));
-  /* Measured in bold, as the current tab's label is drawn. */
-  const clipped = await p.$$eval("#tab-bar .tab-bar__label", (els) => els.map((l) => { l.style.fontWeight = "600"; return l; }).filter((l) => l.scrollWidth > l.clientWidth + 1 || l.getClientRects().length > 1 || l.offsetHeight > 20).map((l) => l.textContent.trim()));
-  chk(clipped.length === 0, `${w}x${h}: every label fits on one line, in bold too`, clipped.join(", "));
-  await p.$$eval("#tab-bar .tab-bar__label", (els) => els.forEach((l) => { l.style.fontWeight = ""; }));
+  /* Icons alone (the owner, December 23, 2026): no word is drawn, each
+     icon stands inside its key, and each key still says its name. */
+  const bare = await p.evaluate(() => [...document.querySelectorAll("#tab-bar .tab-bar__tab")].map((t) => {
+    const l = t.querySelector(".tab-bar__label").getBoundingClientRect(), k = t.getBoundingClientRect();
+    const pic = [...t.querySelectorAll(".tab-bar__icon svg, .tab-bar__icon .you-disc")].map((e) => e.getBoundingClientRect()).find((b) => b.width > 0);
+    return { drawn: l.width > 1.5 || l.height > 1.5, icon: pic ? Math.round(pic.width) : 0, inside: !!pic && pic.left >= k.left && pic.right <= k.right && pic.top >= k.top && pic.bottom <= k.bottom, mid: !!pic && Math.abs((pic.left + pic.right) / 2 - (k.left + k.right) / 2) <= 1 && Math.abs((pic.top + pic.bottom) / 2 - (k.top + k.bottom) / 2) <= 1 };
+  }));
+  chk(bare.every((t) => !t.drawn && t.icon >= 26 && t.inside && t.mid), `${w}x${h}: icons alone, each at least 26 px and in the middle of its key`, JSON.stringify(bare));
+  const said = [];
+  for (const n of [...NAMES.split(","), "You"]) if (await p.locator("#tab-bar").getByRole(n === "You" ? "button" : "link", { name: n, exact: true }).count() !== 1) said.push(n);
+  chk(said.length === 0, `${w}x${h}: a screen reader hears each key's name`, said.join(", "));
   const youTab = await p.evaluate(() => { const t = document.getElementById("you-tab"); return t && { tag: t.tagName, last: t === document.querySelector("#tab-bar .tab-bar__tab:last-child"), popup: t.getAttribute("aria-haspopup"), controls: t.getAttribute("aria-controls"), exp: t.getAttribute("aria-expanded"), data: t.dataset.tab, name: t.querySelector(".tab-bar__label").textContent.trim() }; });
   chk(tabs.slice(0, 4).every((t) => t.tag === "A") && tabs.slice(0, 4).map((t) => t.href).join() === HREFS && !!youTab && youTab.tag === "BUTTON" && youTab.last && youTab.popup === "dialog" && youTab.controls === "picture-menu" && youTab.exp === "false" && youTab.data === "you" && youTab.name === "You", `${w}x${h}: the first four tabs are plain links to their sections' pages, and the fifth is the You button (release 400)`, tabs.map((t) => `${t.tag} ${t.href}`).join(", ") + " " + JSON.stringify(youTab));
   const landmark = await p.evaluate(() => { const b = document.getElementById("tab-bar"); return b.tagName === "NAV" && b.getAttribute("aria-label") === "Primary"; });
@@ -268,9 +275,9 @@ console.log("\nB. the current tab");
     const o = document.querySelector('#tab-bar [data-tab="library"]');
     /* The current tab's key is held down and lit (Release 712). */
     const pill = (el) => getComputedStyle(el).backgroundColor;
-    return { weight: getComputedStyle(t.querySelector(".tab-bar__label")).fontWeight, otherWeight: getComputedStyle(o.querySelector(".tab-bar__label")).fontWeight, pill: pill(t), otherPill: pill(o), down: getComputedStyle(t).transform, otherDown: getComputedStyle(o).transform };
+    return { pill: pill(t), otherPill: pill(o), down: getComputedStyle(t).transform, otherDown: getComputedStyle(o).transform };
   });
-  chk(Number(cur.weight) > Number(cur.otherWeight) && cur.pill !== cur.otherPill && cur.down !== cur.otherDown, "the current tab differs in weight and by a key held down and lit, not by color alone (Release 712)", JSON.stringify(cur));
+  chk(cur.pill !== cur.otherPill && cur.down !== cur.otherDown, "the current tab is a key held down and lit, not known by color alone (Release 712)", JSON.stringify(cur));
   await ctx.close();
 }
 

@@ -959,6 +959,8 @@ try {
       await pg.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: withRating(rt, wpm) }));
       await pg.goto(`${B}/u/${handle}`, { waitUntil: "load" });
       await pg.waitForSelector("#u-card:not([hidden])", { timeout: 15000 }).catch(() => {});
+      /* The best run's line waits for its board's name, a file of its own. */
+      if (rt && rt.best) await pg.waitForFunction(() => !document.getElementById("u-best-run").hidden, null, { timeout: 8000 }).catch(() => {});
       await pg.waitForTimeout(300);
       const out = await pg.evaluate(() => {
         const tile = (id) => { const t = document.getElementById(id); return t.hidden ? null : { dt: t.querySelector("dt").textContent.trim(), icon: !!t.querySelector("dt svg"), value: t.querySelector(".u-perf__value").textContent, line: [...t.querySelectorAll(".u-perf__line")].filter((l) => !l.hidden).map((l) => l.textContent).join(" | ") }; };

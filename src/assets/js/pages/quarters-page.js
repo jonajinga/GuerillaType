@@ -1070,7 +1070,7 @@ function openDetail(d, key) {
   core.show({
     name: e.name, grade: e.earn ? "" : GRADE[e.grade], price: e.earn ? null : e.price,
     priceText: e.earn ? `Earned with ${NEED_NAMES[e.earn] || "an achievement"}` : "",
-    where: e.line || "", state: "Not yours yet", pic: e.pic, wide: !!e.scene,
+    about: [e.line || ""], state: "Not yours yet", pic: e.pic, wide: !!e.scene,
     buttons: [e.earn ? { label: "See achievements", href: "/stats/#achievements" } : { label: "Get it in the Shop", href: `/you/shop/#item-q-${e.key}` }],
   });
 }

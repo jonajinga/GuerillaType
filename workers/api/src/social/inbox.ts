@@ -7,6 +7,7 @@ import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { isPhrase } from "../../../../src/assets/js/social/phrases.js";
 import { picturesFor } from "./pictures.js";
 import { noticeState } from "./group-races.js";
+import { giftNotices } from "./gifts.js";
 import { bracketNotice } from "./bracket.js";
 import { relayNotice } from "./relay.js";
 import { isOwner, unreadCount } from "../messages/routes.js";
@@ -94,6 +95,23 @@ import type { Env } from "../env.js";
      on to begin with; turned off, the trade still happens and only
      its dispatch is not made.
 
+   - a thing on your wishlist (social/wishlist.ts): someone listed one in
+     Trades that you may see. Once for each thing, and it holds the
+     thing's id and what is wanted, never who listed it. It shows while
+     the listing is open, and has its own switch (0118), on to begin with.
+
+   - a gift from a friend, and word of one you gave (social/gifts.ts):
+     thanks, or a right guess at a secret one. A secret present shows
+     nothing of what it is before it is opened, nor of who gave it until
+     the name is shown. Gifts have their own switch (0117), which stops
+     the gift itself, so nothing arrives unannounced.
+
+   - a gift exchange (social/exchanges.ts): an invitation from a friend,
+     while it waits for an answer, and then word from the exchange itself,
+     which names nobody: the names are drawn, yours has changed, it is
+     off, or it has opened. The gifts switch keeps a person from being
+     invited at all.
+
    Every switch is the recipient's, on the Inbox page (R10). Race
    notices start on, because a notice reaches only its recipient and
    publishes nothing (the owner's exception of 14 November 2026); the
@@ -112,7 +130,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "live_duel", "welcome", "owner_friend", "trade", "chat", "letter", "daily_race", "past_race", "play_ask"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "live_duel", "welcome", "owner_friend", "trade", "wish", "gift", "gift_news", "exchange", "chat", "letter", "daily_race", "past_race", "play_ask"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -134,7 +152,10 @@ export type Kind = typeof KINDS[number];
    you are in its group. Each is one notice, which comes back unread when
    a duel of the bracket, or a part of the relay, is yours to type. */
 export const ASK_KINDS = ["group_invite", "partner_ask", "book_ask"] as const;
-const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board', 'bracket', 'relay', 'desk', 'friend_ask', 'owner_friend')
+const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board', 'bracket', 'relay', 'desk', 'friend_ask', 'owner_friend', 'wish', 'gift', 'exchange')
+  OR (n.kind = 'exchange' AND EXISTS (SELECT 1 FROM exchanges ex JOIN exchange_people ep ON ep.exchange_id = ex.id
+        WHERE ex.id = n.ref AND ep.user_id = n.user_id AND (n.data NOT LIKE '%"invite"%' OR (ep.joined = 0 AND ex.state = 'open'))))
+  OR (n.kind = 'gift' AND EXISTS (SELECT 1 FROM gifts gi WHERE gi.id = n.ref AND gi.to_id = n.user_id))
   OR (n.kind = 'group_invite' AND EXISTS (SELECT 1 FROM group_members gm
         WHERE gm.group_id = n.ref AND gm.user_id = n.user_id AND gm.joined = 0))
   OR (n.kind = 'partner_ask' AND EXISTS (SELECT 1 FROM study_partners sp
@@ -153,6 +174,7 @@ const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'gr
         AND NOT EXISTS (SELECT 1 FROM follows fb WHERE fb.user_id = n.user_id AND fb.follows_id = n.from_id))
   OR (n.kind = 'owner_friend' AND EXISTS (SELECT 1 FROM follows oa WHERE oa.user_id = n.from_id AND oa.follows_id = n.user_id)
         AND EXISTS (SELECT 1 FROM follows ob WHERE ob.user_id = n.user_id AND ob.follows_id = n.from_id))
+  OR (n.kind = 'wish' AND EXISTS (SELECT 1 FROM trade_listings tl WHERE tl.id = n.ref AND tl.closed_at IS NULL))
   OR (n.kind = 'board' AND EXISTS (SELECT 1 FROM board_posts bp WHERE bp.id = CAST(n.ref AS INTEGER))))`;
 
 /* Tell `to` of an ask from `from`. An earlier notice of the same ask goes
@@ -164,21 +186,21 @@ export async function putAsk(env: Env, to: string, from: string, kind: typeof AS
   return putNotice(env, to, from, kind, data, ref);
 }
 
-export type Prefs = { race: boolean; reactions: boolean; runs: boolean; duels: boolean; suggestions: boolean; posts: boolean; boards: boolean; trades: boolean };
+export type Prefs = { race: boolean; reactions: boolean; runs: boolean; duels: boolean; suggestions: boolean; posts: boolean; boards: boolean; trades: boolean; wishes: boolean; gifts: boolean };
 /* Every switch starts on (the owner, 23 November 2026: "turn on all
    notifications and all features as default"; social/defaults.ts). A
    person turns off what they do not want. */
-export const DEFAULT_PREFS: Prefs = { race: true, reactions: true, runs: true, duels: true, suggestions: true, posts: true, boards: true, trades: true };
+export const DEFAULT_PREFS: Prefs = { race: true, reactions: true, runs: true, duels: true, suggestions: true, posts: true, boards: true, trades: true, wishes: true, gifts: true };
 /* What each switch started as before then. A row written before then
    holds every switch; one still at an old default of off was never
    touched, and reads as on. */
-export const OLD_PREFS: Prefs = { race: true, reactions: false, runs: false, duels: false, suggestions: false, posts: true, boards: false, trades: true };
+export const OLD_PREFS: Prefs = { race: true, reactions: false, runs: false, duels: false, suggestions: false, posts: true, boards: false, trades: true, wishes: true, gifts: true };
 const PREF_KEYS = Object.keys(DEFAULT_PREFS) as (keyof Prefs)[];
 
 export async function prefsOf(env: Env, userId: string): Promise<Prefs> {
   await ensureStars(env);
   const [r, written] = await Promise.all([
-    env.DB.prepare(`SELECT race, reactions, runs, duels, suggestions, posts, boards, trades FROM inbox_prefs WHERE user_id = ?`)
+    env.DB.prepare(`SELECT race, reactions, runs, duels, suggestions, posts, boards, trades, wishes, gifts FROM inbox_prefs WHERE user_id = ?`)
       .bind(userId).first<Record<keyof Prefs, number>>(),
     prefsWritten(env, userId, "inbox"),
   ]);
@@ -345,7 +367,10 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   /* An ask to race now (release 539) names its asker, friend or not: the
      ask route took it only from a friend or under Let anyone challenge me,
      and the asker chose to be known by asking. */
-  const named = (r: any) => r.ties === 2 || openRematch(r) || r.kind === "group_race" || r.kind === "bracket" || r.kind === "relay" || r.kind === "friend_ask" || r.kind === "trade" || r.kind === "live_duel";
+  /* A gift names its giver only as its own rules allow (gifts.ts): never
+     while it is a secret, friend or not. */
+  const gifts = await giftNotices(env, user.id, (rows.results ?? []).filter((r: any) => r.kind === "gift").map((r: any) => r.ref));
+  const named = (r: any) => r.kind === "gift" ? !!gifts.get(r.ref)?.from : (r.ties === 2 && r.kind !== "wish") || openRematch(r) || r.kind === "group_race" || r.kind === "bracket" || r.kind === "relay" || r.kind === "friend_ask" || r.kind === "trade" || r.kind === "live_duel";
   const pics = await picturesFor(env, user.id, (rows.results ?? []).filter(named).map((r: any) => r.handle));
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
@@ -381,7 +406,10 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     if (r.kind === "play_ask") { out.playRoom = r.ref; out.playGame = data.game; }
     if (r.kind === "past_race") out.pastRace = r.ref;
     /* The Trading Post: the offer or listing it is about. */
-    if (r.kind === "trade") out.trade = r.ref;
+    if (r.kind === "trade" || r.kind === "wish") out.trade = r.ref;
+    /* A gift: what its receiver may see of it now. */
+    if (r.kind === "exchange") out.exchange = r.ref;
+    if (r.kind === "gift") { const g = gifts.get(r.ref); if (!g) continue; out.gift = g; }
     if (r.kind === "duel") {
       const mineAt = r.a_id === user.id ? r.a_at : r.b_at;
       out.open = !!r.ends_at && r.ends_at > now && !mineAt;
@@ -427,8 +455,10 @@ export async function count(request: Request, env: Env, ctx: ExecutionContext): 
   await limitUser(env, user.id);
   /* Online now (release 539, live/online.ts): this request, which every
      signed-in tab makes at most once every two minutes, is how the service
-     knows who is here. Written after the answer, and never in its way. */
-  ctx.waitUntil(notePresence(env, user.id));
+     knows who is here. Written after the answer, and never in its way.
+     With ?here=0, from a profile that does not speak for the account
+     (src/assets/js/social/speaks.js), it is somebody else who is. */
+  if (new URL(request.url).searchParams.get("here") !== "0") ctx.waitUntil(notePresence(env, user.id));
   const since = new Date(Date.now() - NOTICE_TTL_DAYS * DAY_MS).toISOString();
   const [r, g] = await Promise.all([
     env.DB.prepare(
@@ -466,7 +496,7 @@ export async function remove(request: Request, env: Env, ctx: ExecutionContext, 
   return json({ ok: true }, request, env);
 }
 
-/* PUT /inbox/prefs { race?, reactions?, runs?, duels?, suggestions?, posts?, boards?, trades? } -> { prefs } */
+/* PUT /inbox/prefs { race?, reactions?, runs?, duels?, suggestions?, posts?, boards?, trades?, wishes?, gifts? } -> { prefs } */
 export async function putPrefs(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -479,10 +509,10 @@ export async function putPrefs(request: Request, env: Env, ctx: ExecutionContext
     next[k] = body[k] as boolean;
   }
   await env.DB.prepare(
-    `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, suggestions, posts, boards, trades, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, suggestions, posts, boards, trades, wishes, gifts, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (user_id) DO UPDATE SET race = excluded.race, reactions = excluded.reactions,
-       runs = excluded.runs, duels = excluded.duels, suggestions = excluded.suggestions, posts = excluded.posts, boards = excluded.boards, trades = excluded.trades, at = excluded.at`,
-  ).bind(user.id, +next.race, +next.reactions, +next.runs, +next.duels, +next.suggestions, +next.posts, +next.boards, +next.trades, nowIso()).run();
+       runs = excluded.runs, duels = excluded.duels, suggestions = excluded.suggestions, posts = excluded.posts, boards = excluded.boards, trades = excluded.trades, wishes = excluded.wishes, gifts = excluded.gifts, at = excluded.at`,
+  ).bind(user.id, +next.race, +next.reactions, +next.runs, +next.duels, +next.suggestions, +next.posts, +next.boards, +next.trades, +next.wishes, +next.gifts, nowIso()).run();
   /* Every value in the row is now the person's own: the ones they did
      not send were written as they read, on unless turned off. */
   await markPrefsWritten(env, user.id, "inbox").run();

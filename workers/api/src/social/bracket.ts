@@ -135,7 +135,7 @@ export async function settle(env: Env, start: BracketRow, nowMs = Date.now()): P
         .bind(closedAt, winners[0] ?? null, b.id).run();
     } else {
       const next = b.round + 1;
-      const pairs = nextRound(winners);
+      const pairs = nextRound(winners, done.map((m) => m.how === "bye"));
       await env.DB.batch([
         ...pairs.map(([x, y], slot) => matchStatement(env, b.id, next, slot, x, y)),
         env.DB.prepare(`UPDATE brackets SET round = ?, round_ends_at = ? WHERE id = ? AND round = ?`)

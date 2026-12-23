@@ -213,6 +213,16 @@
         <ul class="glist__rows" data-wearing></ul>
       </section>
 
+      {#- What they would like (the Wishlist, migration 0118), while they show
+          it, which the account service reads itself. Drawn by
+          social/public-wishlist.js, loaded only when there is a list. -#}
+      <section class="glist__group" aria-labelledby="u-wishlist-h" id="u-wishlist" hidden>
+        <h2 class="glist__title" id="u-wishlist-h">Wishlist</h2>
+        <ul class="wish-tiles" id="u-wishlist-tiles" aria-labelledby="u-wishlist-h"></ul>
+        <button type="button" class="btn wish-all" id="u-wishlist-all" aria-expanded="false" aria-controls="u-wishlist-tiles" hidden></button>
+        <template id="u-wishlist-gift">{% inlineSvg "gift" %}</template>
+        <template id="u-wishlist-coin">{{ depotArt.coin(16, "GuerillaCoin") | safe }}</template>
+      </section>
       {#- Their keyboard (release K7, "The showcase"; plans/keyboards.md):
           the build they type on, its board and its parts, as a still frame
           with its name and what it is made of, under Show my keyboard (on

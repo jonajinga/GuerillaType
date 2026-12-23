@@ -1,4 +1,5 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { keepApart } from "./exchanges.js";
 import { requireUser } from "../auth/session.js";
 import { nowIso } from "../crypto.js";
 import { limitUser, userIdByHandle } from "./common.js";
@@ -194,6 +195,8 @@ export async function block(request: Request, env: Env, ctx: ExecutionContext, h
     env.DB.prepare(`DELETE FROM shared_counts WHERE (lo_id = ? AND hi_id = ?) OR (lo_id = ? AND hi_id = ?)`)
       .bind(user.id, target, target, user.id),
   ]);
+  /* A gift exchange both are in: they are not left drawn for each other. */
+  await keepApart(env, user.id, target).catch((e) => console.error("[guerillatype-api] could not draw an exchange again after a block", e));
   return json({ ok: true }, request, env);
 }
 

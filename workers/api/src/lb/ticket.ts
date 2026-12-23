@@ -3,6 +3,7 @@ import { HttpError } from "../http.js";
 import { secretOf } from "../auth/state.js";
 import { MAX_TTL_MIN, boardSpec, dailySeed, periodFor, ticketTtlMs, weeklySeed, yearSeed } from "../../../../src/assets/js/engine/ranked.js";
 import { hourSeed } from "./hour.js";
+import { judgeOf } from "../judge.js";
 import type { Env } from "../env.js";
 
 /* Leaderboard tickets.
@@ -35,6 +36,7 @@ export interface TicketPayload {
   b: string;   // board
   s: number;   // text seed
   i: number;   // issued at, epoch ms
+  r?: 1;       // the run lines up at each space (engine/word-line.js)
 }
 
 async function sign(env: Env, body: string): Promise<string> {
@@ -60,6 +62,7 @@ export async function issueTicket(env: Env, userId: string, board: string, nowMs
     /* The weekly hour's seed (release 63) is the week's, kept secret. */
     s: spec.yearly ? yearSeed(period) : spec.daily ? dailySeed(period) : spec.weekly ? weeklySeed(period) : spec.hour ? await hourSeed(env, period) : randomSeed(),
     i: nowMs,
+    ...(judgeOf(env).linesUp(nowMs) ? { r: 1 as const } : {}),
   };
   const body = b64urlText(JSON.stringify(payload));
   const ticket = `${body}.${await sign(env, body)}`;
@@ -75,6 +78,9 @@ export async function issueTicket(env: Env, userId: string, board: string, nowMs
       period,
       issuedAt: new Date(nowMs).toISOString(),
       expiresAt: new Date(nowMs + ticketTtlMs(board)).toISOString(),
+      /* The rule the page is to type by. A page from before this reads
+         nothing here, types one place at a time, and its log says so. */
+      ...(payload.r ? { lines: true } : {}),
     },
   };
 }

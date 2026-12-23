@@ -15,6 +15,7 @@ import { getActive, getProfiles } from "../profiles.js";
 import { HANDS_OVER_EARLY } from "./hand-over-switch.js";
 import { keptPurse, purseStale, countHere, openTradingPost, refreshFromService } from "./trade-sync.js";
 import { uid } from "./purse-kept.js";
+import { speaks } from "./speaks.js";
 
 
 const WAIT_MS = 3000;
@@ -30,11 +31,11 @@ const folded = (p, uid) => isOf(p, uid) && !p.sync.joining;
    ended says of itself (gt:synced, detail.result), `here` countHere().
    Only after a sync with nothing failed and no question open; only when
    the open profile is the account's, already folded with its other
-   copies, and the only one of that account here; and only with something
-   to count. */
-export function mayStart({ result, profile, profiles, uid, here }) {
-  if (!uid || !clean(result) || !folded(profile, uid)) return false;
-  const mine = (p) => isOf(p, uid);
+   copies, and the only one of that account here that speaks for it
+   (social/speaks.js); and only with something to count. */
+export function mayStart({ result, profile, profiles, uid, here, says = () => true }) {
+  if (!uid || !clean(result) || !folded(profile, uid) || !says(profile.id)) return false;
+  const mine = (p) => isOf(p, uid) && says(p.id);
   if ((profiles || []).filter(mine).length !== 1) return false;
   return here.earned.length > 0 || Object.keys(here.drops).length > 0 || Object.keys(here.bought).length > 0;
 }
@@ -59,7 +60,7 @@ async function handOver(result) {
     if (kept) { if (purseStale(kept) && folded(getActive(), id)) await refreshFromService({ still }); return; }
     /* openTradingPost takes up a purse another device started, and
        starts one only when there is none. */
-    if (mayStart({ result, profile: getActive(), profiles: getProfiles(), uid: id, here: countHere() })) await openTradingPost({ still });
+    if (mayStart({ result, profile: getActive(), profiles: getProfiles(), uid: id, here: countHere(), says: (pid) => speaks(pid) === "yes" })) await openTradingPost({ still });
   } catch { /* offline, or refused: the next sync tries again */ } finally { busy = false; }
 }
 

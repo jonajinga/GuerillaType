@@ -79,7 +79,7 @@ Mended as plain faults, on `task/small-unseen`:
 - The bar of a replay was a browser's blue.
 - The race game wrote "6.5s".
 
-Waiting for the owner's choice, drawn on the private page:
+Three ideas, drawn on the private page. The owner said yes to all three on December 23, 2026, and they are built on `task/small-abc`:
 
 - **A. What you earned in a game, as one list.** Up to five boxes inside the end card become one list with a line between its rows.
 - **B. A friend request, with Accept as the main button.** Decline stays beside it.

@@ -19,7 +19,7 @@ import { rankByNo, nextRankText, paceLine, gradeOf } from "../engine/rank.js";
 import { ownShown } from "../engine/kept-rank.js";
 import { insigniaSvg, patchSvg } from "../og/rank-art.js";
 import { getActive } from "../profiles.js";
-import { readSessionCache } from "../util/session-cache.js";
+import { myCodename } from "./worn.js";
 import { ownStanding, waitLine } from "./own-standing.js";
 import { ownFlag, flagOfHandle, flagNode } from "./name-flags.js";
 
@@ -46,7 +46,7 @@ export const PROVEN = Object.freeze({ proven: true });
 export function rankFor(codename, rankNo, { proven = false } = {}) {
   if (proven) return rankNo;
   let me = "";
-  try { const s = readSessionCache(); me = (s && s.user && s.user.handle) || ""; } catch { /* no session */ }
+  try { me = myCodename(); } catch { /* no session */ }
   if (me && codename && String(codename) === me) { const own = ownRankNo(); if (own) return own; }
   return rankNo;
 }
@@ -92,7 +92,7 @@ export function setCodename(el, codename, rankNo, opts) {
    choice, everyone else's from the account service; "" for none. */
 export function flagFor(codename) {
   let me = "";
-  try { const s = readSessionCache(); me = (s && s.user && s.user.handle) || ""; } catch { /* no session */ }
+  try { me = myCodename(); } catch { /* no session */ }
   if (me && codename && String(codename) === me) { try { return ownFlag(getActive()); } catch { return ""; } }
   return flagOfHandle(codename);
 }

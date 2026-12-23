@@ -43,12 +43,14 @@ async function signedIn() {
   } catch { return false; }
 }
 
-const send = (body) => apiFetch("/service/run", { method: "POST", quiet: true, keepalive: true, body: JSON.stringify(body) });
+const send = (body, more) => apiFetch("/service/run", { method: "POST", quiet: true, keepalive: true, body: JSON.stringify(body), ...more });
 
-/* Post one run's points, and any that waited. Never throws; resolves to
-   the service's answer for this run, or null. */
+/* Post one run's points, and any that waited. `profile` is the one the
+   run was typed in: only a profile that speaks for the account posts
+   (social/speaks.js), and what waited here has passed that already.
+   Never throws; resolves to the service's answer for this run, or null. */
 let chain = Promise.resolve(null);
-export function postService(body) {
+export function postService(body, profile) {
   if (!apiConfigured()) return Promise.resolve(null);
   chain = chain.then(async () => {
     if (!(await signedIn())) return null;
@@ -57,7 +59,7 @@ export function postService(body) {
     while (list.length) {
       const next = list[0];
       try {
-        const res = await send(next);
+        const res = await send(next, next === body ? { profile } : { settled: true });
         if (next === body) answer = res;
         list.shift();
       } catch (err) {

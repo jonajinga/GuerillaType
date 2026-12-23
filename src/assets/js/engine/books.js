@@ -207,7 +207,7 @@ export function payBook(profile, now = new Date(), { names = {}, modeName, accou
     const gave = said(t.out), got = said(t.in);
     const moved = [...t.in, ...t.out].find((id) => !(hide && isRoom(id))) || "";
     const sub = [gave.length ? `Gave ${listOf(gave)}` : "", got.length ? `${gave.length ? "got" : "Got"} ${listOf(got)}` : ""].filter(Boolean).join(", ");
-    push({ key: `trade:${tid}`, kind: "trade", at: t.at, coins: t.coins, what: t.handle ? `Trade with ${t.handle}` : "Trade", sub, href: "/you/trades/", item: moved });
+    push({ key: `trade:${tid}`, kind: "trade", at: t.at, coins: t.coins, what: t.gift === "given" ? (t.handle ? `Gift to ${t.handle}` : "Gift") : t.gift === "got" ? "In place of a gift you had already" : t.handle ? `Trade with ${t.handle}` : "Trade", sub, href: "/you/trades/", item: moved });
   }
 
   /* Newest first; an undated entry last. Entries at the same moment keep

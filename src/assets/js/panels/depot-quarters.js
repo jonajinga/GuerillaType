@@ -221,8 +221,8 @@ export function openQuarters(e, ctx, said = "") {
   const spec = {
     name: e.name, grade: GRADES[e.grade] || "", price: e.earn ? null : price,
     priceText: e.earn ? `Earned with ${NEED_NAMES[e.earn] || "an achievement"}` : "",
-    where: e.line || "", wide: !square(e), pic: () => drawEntry(e, square(e) ? 200 : 240),
-    line: said, buttons: [], links: [], onClose: ctx.onClose,
+    about: [e.line || ""], wide: !square(e), pic: () => drawEntry(e, square(e) ? 200 : 240),
+    line: said, buttons: [], onClose: ctx.onClose,
   };
   const key = PREFIX + e.key;
   let sale = null;
@@ -238,15 +238,15 @@ export function openQuarters(e, ctx, said = "") {
        A kind, a style and anything earned says why not, in one line. */
     sale = mySellable(key);
     if (sale.ok && ctx.sell) {
-      spec.links.push({ label: `Sell back for ${n(sale.coins)} GuerillaCoin`, act: "sell" });
-      if (withAccounts() && tradable(key)) spec.links.push({ label: "List in Trades", href: `/you/trades/#list-${key}` });
+      spec.buttons.push({ label: `Sell for ${n(sale.coins)}`, act: "sell" });
+      if (withAccounts() && tradable(key)) spec.buttons.push({ label: "List in Trades", href: `/you/trades/#list-${key}` });
     } else if (!sale.ok) {
-      spec.note = e.earn ? "Earned things are never sold back."
+      spec.about.push(e.earn ? "Earned things are never sold back."
         : e.what === "home" && sale.reason !== "cooldown" ? "A bed or home that came with your pet is never sold back."
         : petOfThing(e.id) && sale.reason !== "cooldown" ? "Your first pet is free and yours to keep, so it is never sold back."
         : e.what === "kind" ? "A kind shapes every step of your room, so it is never sold back."
         : e.what === "style" ? "A style shapes the outside of a step, so it is never sold back."
-        : sale.reason === "cooldown" ? `Just received in a trade. It can be sold back ${new Date(sale.ready).toDateString() === new Date().toDateString() ? "later today" : `on ${new Date(sale.ready).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`}.` : "";
+        : sale.reason === "cooldown" ? `Just received in a trade. It can be sold back ${new Date(sale.ready).toDateString() === new Date().toDateString() ? "later today" : `on ${new Date(sale.ready).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`}.` : "");
     }
   } else {
     spec.state = "Not yours yet";
@@ -265,7 +265,7 @@ export function openQuarters(e, ctx, said = "") {
       const placed = stateOf(e, getActive()).placed;
       const again = priceOf(e) != null ? ` Buying it again costs ${n(priceOf(e))}.` : "";
       core.show({
-        ...spec, state: "Sell it back?", price: null, priceText: "", links: [], note: "",
+        ...spec, state: "Sell it back?", price: null, priceText: "",
         line: `Sell back the ${low(e.name)} for ${n(sale.coins)} GuerillaCoin? It leaves your items${placed ? " and your room" : ""}.${again}`,
         buttons: [{ label: "Sell back", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
       });
@@ -279,7 +279,7 @@ export function openQuarters(e, ctx, said = "") {
       const line = r.ok ? `Sold back the ${low(e.name)} for ${n(r.coins)} GuerillaCoin.`
         : r.reason === "service" ? `${r.text} Nothing changed.` : r.reason === "cooldown" ? "Just received in a trade. It can be sold back a day after it came." : "That could not be sold back, so nothing changed. Try again.";
       if (r.ok) ctx.say(line);
-      core.show({ ...spec, state: r.ok ? "Sold back" : "Not sold back", price: null, priceText: "", links: [], note: "", line, buttons: [{ label: "Done", act: "done" }] });
+      core.show({ ...spec, state: r.ok ? "Sold back" : "Not sold back", price: null, priceText: "", line, buttons: [{ label: "Done", act: "done" }] });
       if (ctx.changed) await ctx.changed();
       return;
     }
@@ -302,7 +302,7 @@ export function openQuarters(e, ctx, said = "") {
       ctx.say(`Bought: ${e.what === "thing" || e.what === "frame" || e.what === "home" ? low(e.name) : e.name}. It is in Your items.`);
       if (ctx.changed) await ctx.changed();
       core.show({
-        ...spec, state: "Bought", price: null, priceText: "", note: "", links: [], line: "It is in Your items.",
+        ...spec, state: "Bought", price: null, priceText: "", line: "It is in Your items.",
         buttons: [{ label: "Your items", href: `/you/items/#q-${e.key}` }, { label: "Done", act: "done" }],
       });
       return;
