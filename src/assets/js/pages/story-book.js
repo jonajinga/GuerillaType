@@ -9,7 +9,7 @@
    no profile's (story/book.js), and no speed is kept of it. */
 
 import { cleanName, deleteBook, goesOn, keepBook, KEY_BOOKS, listed, NAME_MAX, namesIn, newBook, readBook, typed } from "../story/book.js";
-import { stateAt, wordsOf } from "../story/shape.js";
+import { linesOf, stateAt, wordsOf } from "../story/shape.js";
 import { inChildRoom } from "../room.js";
 import { confirmModal } from "../util/modal.js";
 import { fmtDate } from "../util/format.js";
@@ -98,6 +98,7 @@ export function openBook({ root, data, onTurn }) {
   addEventListener("storage", (e) => { if (e.key === KEY_BOOKS && root.dataset.state === "start") paintStart(); });
 
   root.dataset.grain = "verse";
+  root.style.setProperty("--longest", Math.max(...linesOf(story).map((l) => [...l].length)) + 1);
   paintStart();
 
   return {

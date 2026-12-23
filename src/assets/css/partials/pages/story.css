@@ -72,7 +72,10 @@
 .story[data-state="run"] .story__stage{width:min(100%,calc(var(--pic,20rem) * var(--ratio)))}
 .story[data-state="run"] .story__caption{margin-top:var(--space-2)}
 
-/* A picture book: who types it, and the book kept. */
+/* A picture book: who types it, and the book kept. A verse keeps its own
+   lines, so its size is what fits the longest (--longest, in characters
+   of .6 of the size) on one row. */
+.story[data-grain="verse"] .story__type .tt-text{--fs-typing:max(.95rem,min(2.75rem,calc((100vw - 2.5rem) / (var(--longest,34) * .6))))}
 .story[data-grain="verse"][data-state="start"]{--words:25rem}
 .story-book{display:grid;justify-items:center;gap:var(--space-2);width:min(100%,24rem)}
 .story-book[hidden]{display:none}
