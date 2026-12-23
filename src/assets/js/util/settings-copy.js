@@ -987,6 +987,13 @@ const LOOK = {
       controls: {},
     },
     {
+      id: "background-look",
+      title: null,
+      sub: null,
+      footnote: null,
+      controls: {},
+    },
+    {
       id: "background-address",
       title: null,
       sub: null,

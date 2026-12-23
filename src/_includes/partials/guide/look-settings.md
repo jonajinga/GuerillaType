@@ -18,7 +18,7 @@ A change to the theme or to the picture shows on the page at once.
 
 ### The picture behind the page
 
-The first two rows are always there. Dimming, Blur, Brightness, Saturation, Opacity and Fit show only while a picture is chosen.
+Dimming, Blur, Brightness, Saturation, Opacity, and Fit stand under **How the picture looks**, in the chooser, while there is a picture.
 
 | Setting | What it does | Choices |
 |---|---|---|

@@ -123,6 +123,7 @@
 .bg-grid__count::after{content:" \203A" / ""}
 .bg-grid__pictures .bg-grid__list{padding:0;grid-template-columns:repeat(4,minmax(0,1fr))}
 .bg-grid__pictures .bg-grid__list--covers{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bg-grid__pictures .bg-card:not(.bg-card--cover){align-items:flex-start}
 .bg-grid__pictures .bg-card__pick{border:0;border-radius:var(--radius-sm);background:none;overflow:visible}
 .bg-grid__pictures .bg-card__frame{border-radius:var(--radius-sm);overflow:hidden;background-color:var(--bg-2)}
 .bg-grid__pictures .bg-card__pick[aria-pressed="true"]::before,.bg-grid__pictures .bg-card__pick[aria-pressed="true"]::after{content:none}

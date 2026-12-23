@@ -1234,6 +1234,8 @@ export async function mountSettings({ signal } = {}) {
       const said = document.getElementById("pref-background-value");
       if (said && dailyBox) said.textContent = daily ? "New each day" : (pick.options[pick.selectedIndex] || { textContent: "" }).textContent.split(/[:,]/)[0].trim();
       ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row", "pref-backgroundFit-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
+      const looks = document.getElementById("background-look");
+      if (looks) looks.hidden = !on;
       if (status && !ownKept) status.textContent = pick.value === "own" ? "This browser keeps no picture for this profile. Choose one to show it here." : "";
       if (picker && isLibraryBackground(pick.value) && !library) loadLibrary();
       pictureCredit();

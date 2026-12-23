@@ -581,6 +581,7 @@ const backdropState = (page) => page.evaluate(() => {
   chk(!asked && (await profile(page)).preferences.background === "own", "D. with a picture kept, Your picture chooses it and asks for no file");
 
   /* The filters, live, over it. */
+  await page.evaluate(() => { document.querySelector("#background-look details").open = true; });
   await page.selectOption("#pref-backgroundDim", "light");
   await page.selectOption("#pref-backgroundBlur", "soft");
   await page.selectOption("#pref-backgroundBrightness", "150");

@@ -121,7 +121,7 @@ const later = {
 /* The ids that come with a later setting besides its own and its name's. */
 const LATER_WITH = {
   "pref-motion": ["pref-motion-note", "motion"],
-  "pref-dailyPicture": ["background-daily", "pref-dailyPicture-note", "bg-grid-kind", "bg-grid-pictures", "own-address"],
+  "pref-dailyPicture": ["background-daily", "background-look", "pref-dailyPicture-note", "bg-grid-kind", "bg-grid-pictures", "own-address"],
   "pref-gameSounds": ["pref-gameSoundVolume"],
   "pref-saveResults": ["result-saving"],
   "own-tag-new": ["own-tags", "own-tag-add", "own-tags-status"],

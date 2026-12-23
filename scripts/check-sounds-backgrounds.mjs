@@ -1070,6 +1070,7 @@ if (!BASE) {
     chk(!on.dimHidden, "the dimming and blur rows appear");
     const prof = await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences; });
     chk(prof.background === pick.id, "the choice is saved in the profile");
+    await page.evaluate(() => { document.querySelector("#background-look details").open = true; });
     await page.selectOption("#pref-backgroundDim", "strong");
     await page.waitForTimeout(100);
     const dim = await page.evaluate(() => document.documentElement.getAttribute("data-backdrop-dim"));

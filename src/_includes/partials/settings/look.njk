@@ -33,7 +33,7 @@
      the setting know. Saved per profile like every preference here;
      look.js shows the picture, live on this page too. A person who has
      chosen nothing gets the day's picture (engine/daily-picture.js).
-     The dimming and blur rows show only once a picture is chosen. #}
+     The dimming and the rest stand in the chooser, once there is a picture. #}
   {{ row.group("background-settings") }}
     {% call row.opens("pref-background-open", { label: settingsCopy.label("pref-background"), labelId: "pref-background-label", sub: "background-picker", value: "pref-background-value", row: 'id="pref-background-row"' }) %}
         <select id="pref-background" class="visually-hidden" tabindex="-1" aria-hidden="true" aria-label="{{ settingsCopy.label("pref-background", "plain") | safe }}">
@@ -53,24 +53,6 @@
           {% for c in backgrounds.randomSets %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
           <optgroup label="One kind">{% for g in backgrounds.groups %}<option value="kind:{{ g.id }}">{{ g.name }}</option>{% endfor %}</optgroup>
     {% endcall %}
-    {% call row.select("pref-backgroundDim", { row: 'id="pref-backgroundDim-row" hidden' }) %}
-          {% for d in backgrounds.dims %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultDim %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-    {% endcall %}
-    {% call row.select("pref-backgroundBlur", { row: 'id="pref-backgroundBlur-row" hidden' }) %}
-          {% for d in backgrounds.blurs %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultBlur %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-    {% endcall %}
-    {# The picture's brightness, saturation and opacity (backdrop.js), for
-       any picture, shown with the dimming and blur once one is chosen. #}
-    {% call row.select("pref-backgroundBrightness", { row: 'id="pref-backgroundBrightness-row" hidden' }) %}
-          {% for d in backgrounds.brightness %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-    {% endcall %}
-    {% call row.select("pref-backgroundSaturation", { row: 'id="pref-backgroundSaturation-row" hidden' }) %}
-          {% for d in backgrounds.saturation %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-    {% endcall %}
-    {% call row.select("pref-backgroundOpacity", { row: 'id="pref-backgroundOpacity-row" hidden' }) %}
-          {% for d in backgrounds.opacity %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-    {% endcall %}
-    {{ row.select("pref-backgroundFit", { selected: "cover", row: 'id="pref-backgroundFit-row" hidden' }) }}
   {{ row.endgroup("background-settings") }}
 
   {#- Ask the guide's button (plans/live-help.md, L1): in a build with the
@@ -165,6 +147,31 @@
     <p class="settings-note" id="pref-backgroundUrl-status" role="status"></p>
     {{ row.endgroup("background-address") }}
           </div>
+          {#- How the picture looks: closed until pressed, so the pictures are
+              near the top, and shown while there is a picture. A link to one
+              of its settings opens it (settings-page.js, reveal). -#}
+          {{ row.group("background-look", { row: "hidden" }) }}
+          <details class="settings-more"><summary class="settings-more__summary">How the picture looks {% inlineSvg "chevron-down" %}</summary>
+    {% call row.select("pref-backgroundDim", { row: 'id="pref-backgroundDim-row" hidden' }) %}
+          {% for d in backgrounds.dims %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultDim %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {% call row.select("pref-backgroundBlur", { row: 'id="pref-backgroundBlur-row" hidden' }) %}
+          {% for d in backgrounds.blurs %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultBlur %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {# The picture's brightness, saturation and opacity (backdrop.js), for
+       any picture, shown with the dimming and blur once one is chosen. #}
+    {% call row.select("pref-backgroundBrightness", { row: 'id="pref-backgroundBrightness-row" hidden' }) %}
+          {% for d in backgrounds.brightness %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {% call row.select("pref-backgroundSaturation", { row: 'id="pref-backgroundSaturation-row" hidden' }) %}
+          {% for d in backgrounds.saturation %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {% call row.select("pref-backgroundOpacity", { row: 'id="pref-backgroundOpacity-row" hidden' }) %}
+          {% for d in backgrounds.opacity %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {{ row.select("pref-backgroundFit", { selected: "cover", row: 'id="pref-backgroundFit-row" hidden' }) }}
+          </details>
+          {{ row.endgroup("background-look") }}
           <p class="visually-hidden" id="bg-grid-hint">Arrow keys move between the pictures, and Enter or Space chooses one. A kind's name opens every picture of it.</p>
           <p class="bg-grid__status" id="bg-grid-status" role="status"></p>
           <div class="bg-grid__pictures" id="bg-grid-pictures" role="group" aria-labelledby="pref-background-label" aria-describedby="bg-grid-hint" data-calm-content></div>

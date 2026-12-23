@@ -670,7 +670,7 @@ await category("Look", async () => {
     return [r.theme !== before && r.scheme === "dark", "a saved run puts on another theme, a dark one", `${before} -> ${JSON.stringify(r)}`];
   } });
   await setting("Background picture", "pref-background", { pick: "twilight" }, { path: "p.background", value: "twilight", effect: async () => {
-    const rows = await seen("#pref-backgroundDim-row") && await seen("#pref-backgroundBlur-row");
+    const rows = await page.evaluate(() => ["background-look", "pref-backgroundDim-row", "pref-backgroundBlur-row"].every((id) => !document.getElementById(id).hidden));
     await openPractice();
     /* The picture is put on once it has loaded, so wait for it here as
        on Stats below rather than reading the page the moment it is ready. */

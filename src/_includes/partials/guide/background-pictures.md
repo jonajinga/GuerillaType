@@ -1,6 +1,6 @@
 ## Background pictures
 
-A background picture sits behind every page of the site: a photograph, a painting, a print, a textile, a decorated paper, a picture from space or a book cover. Until you choose, a new one comes each day, on every page but those you type on. You choose one, or none, under [Picture behind the page](/settings/look/#pref-background-open) in Settings, Look, and the rows under it set how the picture looks.
+A background picture sits behind every page of the site: a photograph, a painting, a print, a textile, a decorated paper, a picture from space or a book cover. Until you choose, a new one comes each day, on every page but those you type on. You choose one, or none, under [Picture behind the page](/settings/look/#pref-background-open) in Settings, Look, where **How the picture looks** sets the rest.
 
 ### A new picture each day
 
@@ -35,7 +35,7 @@ The credit of the picture behind the page shows in the chooser: its title, its p
 
 ### Make the text easy to read over it
 
-These rows show while there is a picture.
+While there is a picture, press **How the picture looks** in the chooser to open these.
 
 | Setting | Choices | At first |
 | --- | --- | --- |
