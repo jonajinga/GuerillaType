@@ -971,6 +971,12 @@ export default function (eleventyConfig) {
   /* The list in the contents of Stats and Settings, made from the page
      itself (lib/contents-list.js), before the quotes are curled so its
      words match the headings' to the letter. */
+  /* A stylesheet written by a template (src/child-place-css.njk) ships as
+     small as the bundles do. */
+  eleventyConfig.addTransform("template-css", function (content) {
+    const out = String(this.page.outputPath || "");
+    return /[\\/]assets[\\/]css[\\/]rooms[\\/].+\.css$/.test(out) ? minifyCss(path.basename(out), content) : content;
+  });
   eleventyConfig.addTransform("contents-list", function (content) {
     const out = this.page && this.page.outputPath;
     if (!out || !String(out).endsWith(".html")) return content;

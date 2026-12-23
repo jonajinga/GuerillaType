@@ -18,9 +18,11 @@
         check runs again against the sources themselves.
      C. The built site (needs a build in _site): each book's page names
         its edition, with the link; /license/ credits Standard Ebooks;
-        the deployment is under 19,000 files, 1,000 under Cloudflare
-        Pages' 20,000, counting the link-preview cards a build without them
-        would have drawn (as scripts/gen-og-images.mjs lists them); and with
+        the build sends at most MAX_FILES files (markdown-copies.mjs),
+        well under Cloudflare Pages' 20,000, counting the link-preview cards
+        a build without them would have drawn (as scripts/gen-og-images.mjs
+        lists them), and not the reading data, which has a host of its own
+        (lib/data-origin.js), as check-markdown.mjs counts them; and with
         --build this script runs the full build itself and holds it under
         Cloudflare's 20 minutes (https://developers.cloudflare.com/pages/platform/limits/).
 
@@ -33,6 +35,8 @@ import os from "node:os";
 import { createHash } from "node:crypto";
 import map, { retired, kept, excluded } from "./lib/standard-ebooks-map.mjs";
 import { auditBook, bookWords, wordHash } from "./import-standard-ebooks.mjs";
+import { isMoved } from "../lib/data-origin.js";
+import { MAX_FILES } from "./markdown-copies.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x !== "" ? "  " + String(x).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
@@ -40,13 +44,6 @@ const BOOKS = "src/data/books";
 const SITE = "_site";
 const read = (slug) => { try { return JSON.parse(fs.readFileSync(path.join(BOOKS, `${slug}.json`), "utf8")); } catch { return null; } };
 const FILE_LIMIT = 20000;
-/* What this gate allows: 1,000 under Cloudflare's 20,000. Since every
-   cover came to the site (8 November 2026) the full build aims at
-   18,800 at most; the gate allows that and 200 more, so it fails while
-   there is still room to act (notes/standard-ebooks.md, "Every cover").
-   It was 19,500. Since release 218 (1 MB parts, no card an item) a new
-   book costs about three files: a cover, a page and an outline. */
-const FILE_BUDGET = 19000;
 const BUILD_LIMIT_MS = 20 * 60 * 1000;
 
 let buildMs = null, buildCpu = null, load = null;
@@ -199,13 +196,13 @@ if (!fs.existsSync(path.join(SITE, "library"))) {
   const { cardList } = await import(path.resolve("scripts/lib/og-cards.mjs"));
   const expectedCards = cardList(path.resolve(".")).length;
   let files = 0;
-  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(path.join(d, e.name)); else files++; } };
-  walk(SITE);
+  const walk = (d, rel) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(path.join(d, e.name), `${rel}${e.name}/`); else if (!isMoved(rel + e.name)) files++; } };
+  walk(SITE, "/");
   const cards = fs.existsSync(path.join(SITE, "og")) ? fs.readdirSync(path.join(SITE, "og"), { recursive: true }).filter((f) => f.endsWith(".png")).length : 0;
   const counted = files - cards + expectedCards;
   if (cards) chk(cards === expectedCards, "the link-preview cards are the ones the build lists", `${cards.toLocaleString()} drawn, ${expectedCards.toLocaleString()} listed`);
-  chk(counted < FILE_BUDGET, `the deployment is under ${FILE_BUDGET.toLocaleString()} files, ${(FILE_LIMIT - FILE_BUDGET).toLocaleString()} under Cloudflare Pages' ${FILE_LIMIT.toLocaleString()}`,
-    `${counted.toLocaleString()} files, ${expectedCards.toLocaleString()} of them link-preview cards${cards ? "" : " (not in this build, counted from the list)"}; ${(FILE_LIMIT - counted).toLocaleString()} to spare`);
+  chk(counted <= MAX_FILES, `the build sends at most ${MAX_FILES.toLocaleString()} files (Cloudflare Pages takes ${FILE_LIMIT.toLocaleString()} in a deployment)`,
+    `${counted.toLocaleString()} files, ${expectedCards.toLocaleString()} of them link-preview cards${cards ? "" : " (not in this build, counted from the list)"}`);
   if (buildMs != null) chk(buildMs < BUILD_LIMIT_MS, "the full build is under Cloudflare's 20 minutes", `${Math.round(buildMs / 1000)} seconds by the clock here, ${buildCpu} seconds of processor time${load ? `, load ${load} on ${os.cpus().length} processors` : ""}`);
   else console.log("    (build time not measured: pass --build to run and time the full build)");
 }
