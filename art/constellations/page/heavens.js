@@ -19,7 +19,7 @@ import { createShellSky } from "../../../src/assets/js/fx/shell-sky.js";
 import { throwShell, lights, NIGHT_COLORS, C } from "../../../src/assets/js/games/fireworks-shells.js";
 import { createScenery } from "../../../src/assets/js/games/scenery/engine.js";
 import { mulberry32 } from "../../../src/assets/js/util/rng.js";
-import { FIELD } from "./ours.js";
+import { FIELD } from "./sky.js";
 import { lens, lay } from "./place.js";
 import { drawPicture, PICTURES } from "./pictures.js";
 import { hill } from "./hill.js";

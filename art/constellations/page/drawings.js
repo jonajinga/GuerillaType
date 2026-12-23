@@ -1,6 +1,5 @@
-/* The drawings of eight true constellations, waiting for the star file's
-   source (plans/constellations.md). Nothing loads this file yet. A drawing
-   is written as pictures.js reads it. */
+/* The drawings of eight constellations, made by hand over the places of their
+   stars. A drawing is written as pictures.js reads it. */
 export const DRAWINGS = {
   UMa: {
     far: ["0.36,-0.12 0.40,0.02 0.38,0.12 0.44,0.17 0.57,0.17! 0.60,0.10 0.54,0.05 0.55,-0.10 0.58,-0.26!"],

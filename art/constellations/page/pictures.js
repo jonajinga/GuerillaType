@@ -1,4 +1,4 @@
-import { DRAWINGS } from "./ours.js";
+import { DRAWINGS } from "./drawings.js";
 
 /* The pictures that show themselves when a figure is whole, drawn by hand
    over the places of its stars, in the figure's own units (place.js).

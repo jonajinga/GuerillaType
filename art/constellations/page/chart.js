@@ -3,7 +3,7 @@
    belongs to. Those found show their lines, their stars and their picture;
    the rest are there, faint. On a dark page it is the night, and on a light
    one it is ink on paper. */
-import { FIGURES, FIELD } from "./ours.js";
+import { FIGURES, FIELD } from "./sky.js";
 import { lay, unlens } from "./place.js";
 import { drawPicture, PICTURES } from "./pictures.js";
 import { MILKY } from "./heavens.js";
