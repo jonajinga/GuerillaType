@@ -166,7 +166,7 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "A run to resume");
     const mins = Math.floor(saved.ms / 60000);
-    bar.innerHTML = `<p>Your ${esc(lengthName(total))} run stopped after ${mins} ${mins === 1 ? "minute" : "minutes"} of typing.</p><button type="button" class="btn btn--primary btn--small" data-end="resume">Resume</button> <button type="button" class="btn btn--small" data-end="over">Start over</button>`;
+    bar.innerHTML = `<p>Your ${esc(lengthName(total))} run stopped after ${mins} ${mins === 1 ? "minute" : "minutes"} of typing.</p><button type="button" class="btn btn--primary btn--small" data-end="resume" data-start-key>Resume</button> <button type="button" class="btn btn--small" data-end="over">Start over</button>`;
     document.body.appendChild(bar);
     bar.addEventListener("click", (e) => {
       const b = e.target.closest("[data-end]");

@@ -86,7 +86,7 @@
     {#- The one thing to press: the work set while it is to be done, or else
         the next lesson (pages/family-join-page.js). -#}
     {% set firstLesson = "/practice/?lesson=" + lessonStages[0].lessons[0].id %}
-    <a class="btn btn--primary btn--block" id="fjoin-start" href="{{ firstLesson }}">Start typing</a>
+    <a class="btn btn--primary btn--block" id="fjoin-start" data-start-key href="{{ firstLesson }}">Start typing</a>
     <div class="glist__group">
       <div class="glist__rows">
         <button type="button" class="glist__row glist__row--danger" id="fjoin-leave"><span class="glist__label">Leave the family</span></button>

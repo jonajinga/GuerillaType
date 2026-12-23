@@ -18,9 +18,10 @@ import { KEY_LAST, KEY_ROOM, fence, raw, readRoom } from "./room.js";
 
 const DB = "gt-rooms", STORE = "rooms";
 /* What belongs to the browser and not to a person: the room itself, the
-   device's id, and the two choices about being counted, which an adult
-   makes for the whole computer. */
-const STAYS = new Set([KEY_ROOM, KEY_LAST, "tt:device-id", "tt:count-visits", "tt:count-passages"]);
+   device's id, the two choices about being counted, which an adult
+   makes for the whole computer, and the picture books begun together,
+   which anyone there may finish (story/book.js). */
+const STAYS = new Set([KEY_ROOM, KEY_LAST, "tt:device-id", "tt:count-visits", "tt:count-passages", "gt:books"]);
 
 function db() {
   return new Promise((resolve, reject) => {
