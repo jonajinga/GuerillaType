@@ -106,7 +106,7 @@ console.log("\n## 4. Settings — all toggles render and update profile\n");
 await visit("/settings/");
 const TOGGLES = [
   "set-freedom", "set-live-wpm", "set-smooth-caret",
-  "pref-stopOnError", "pref-forgiveErrors", "pref-spaceSkipsWords",
+  "pref-stopOnError", "pref-forgiveErrors", "pref-strictMatching",
   "pref-ignoreCapitalization", "pref-skipPunctuation",
   "pref-showVirtualKeyboard", "pref-showTicker", "pref-hideUI", "pref-autoScroll",
 ];

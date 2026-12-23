@@ -52,13 +52,14 @@
 
 import { exactTime } from "../util/exact-time.js";
 import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, useRankedDialogue, hasRankedDialogue, useRankedSongs, hasRankedSongs, useRankedFacts, hasRankedFacts, rankedFactOf, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
-import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
+import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, ruleNote, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { kindOf } from "../engine/rating.js";
 import { uncounted } from "../engine/paid.js";
 import { verifiedMark } from "../lb/verified.js";
 import { rememberOwn } from "../lb/percentile.js";
 import { speedUnit, speedText, inUnit } from "../util/speed-unit.js";
+import { wholeAccuracy } from "../util/number-look.js";
 import { htmlEscape } from "../util/dom.js";
 import { getActive } from "../profiles.js";
 import { celebrateBest } from "../fx/best-fireworks.js";
@@ -391,7 +392,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       verdict.innerHTML = offHtml(htmlEscape);
     } else if (!check.ok) {
       verdict.dataset.reason = check.reason;
-      const why = check.reason === "ticket_expired" ? `Not posted. ${check.text}` : r && r.uncounted ? earnedNothing(`Not posted: ${inUnit(check.text, speedUnit())}`) : `Not posted: ${inUnit(check.text, speedUnit())}`;
+      const why = check.ruled ? ruleNote(check) : check.reason === "ticket_expired" ? `Not posted. ${check.text}` : r && r.uncounted ? earnedNothing(`Not posted: ${inUnit(check.text, speedUnit())}`) : `Not posted: ${inUnit(check.text, speedUnit())}`;
       verdictHtml(verdict, why);
     } else {
       verdict.setAttribute("role", "status");
@@ -416,6 +417,16 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       room.setAttribute("aria-hidden", "true");
       room.innerHTML = noteHtml(kindOf(board) ? "+80 to your rating, your 28th best run." : "", spec.duration ? "" : `Your time: ${exactTime(Number(r.ms) || 0)}.`);
       note.append(line, ...(known ? [] : [room]));
+    }
+    /* A test on the main page that the board reads by its own rule: its
+       figures, and why they are not the card's, under that line. */
+    if (posting && check.ruled) {
+      const p = document.createElement("p");
+      p.className = "ranked-result__rule";
+      p.textContent = ruleNote(check, (n) => speedText(n, speedUnit()), wholeAccuracy);
+      const both = document.createElement("div");
+      both.append(...(note ? [note] : []), p);
+      note = both;
     }
     place.put({ verdict: box, note, lead: `Ranked · ${label}` });
     /* A long fact's source, in Details, where every source is. */

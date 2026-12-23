@@ -25,9 +25,9 @@ export default {
       },
       {
         slug: "assists", title: "Assists",
-        summary: "The five assists that make a test more forgiving, what each does, and when one does nothing.",
-        asks: ["ignore capital letters", "let a missed letter pass", "forgive errors", "space skips words", "ignore capitalization", "skip punctuation", "accents optional", "lazy mode", "make typing easier"],
-        covers: ["setting:pref-forgiveErrors", "setting:pref-spaceSkipsWords", "setting:pref-ignoreCapitalization", "setting:pref-skipPunctuation", "setting:pref-lazyMode"],
+        summary: "The four assists that make a test more forgiving, what each does, and when one does nothing.",
+        asks: ["ignore capital letters", "let a missed letter pass", "forgive errors", "ignore capitalization", "skip punctuation", "accents optional", "lazy mode", "make typing easier"],
+        covers: ["setting:pref-forgiveErrors", "setting:pref-ignoreCapitalization", "setting:pref-skipPunctuation", "setting:pref-lazyMode"],
         also: ["rule-levels", "mistakes", "difficulty-and-minimums", "test-behavior"],
         open: [{ label: "Open Settings, Typing test", href: "/settings/typing-test/" }],
       },
@@ -42,8 +42,8 @@ export default {
       {
         slug: "mistakes", title: "Mistakes",
         summary: "What counts as a mistake, what a wrong key does, how it shows, and the settings that let you fix it.",
-        asks: ["stop on error", "delete on error", "backspace", "what counts as a mistake", "show a wrong key", "hide mistakes", "end on the last letter", "cursor stops at wrong key"],
-        covers: ["setting:pref-stopOnErrorMode", "setting:pref-stopOnError", "setting:set-freedom", "setting:pref-deleteOnError", "setting:pref-indicateTypos", "setting:pref-blindMode", "setting:pref-confidenceMode", "setting:pref-strictSpace", "setting:pref-ignoreLeadSpace", "setting:pref-lockCorrectWords", "setting:pref-quickEnd", "setting:pref-hideExtraLetters"],
+        asks: ["stop on error", "delete on error", "backspace", "what counts as a mistake", "show a wrong key", "hide mistakes", "end on the last letter", "cursor stops at wrong key", "one extra letter", "I missed a letter and everything is wrong", "missed a space", "strict matching", "space skips words"],
+        covers: ["setting:pref-stopOnErrorMode", "setting:pref-stopOnError", "setting:set-freedom", "setting:pref-deleteOnError", "setting:pref-indicateTypos", "setting:pref-blindMode", "setting:pref-confidenceMode", "setting:pref-strictMatching", "setting:pref-strictSpace", "setting:pref-ignoreLeadSpace", "setting:pref-lockCorrectWords", "setting:pref-quickEnd", "setting:pref-hideExtraLetters"],
         also: ["assists", "difficulty-and-minimums", "accuracy-before-speed", "test-behavior"],
         open: [{ label: "Open Settings, Typing test", href: "/settings/typing-test/" }],
       },

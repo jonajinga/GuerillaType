@@ -22,9 +22,10 @@
    quote board at all, as release 31's Play button waits for its board. */
 
 import { QUOTE_BOARD_RE, isQuoteBoard, useRankedQuotes, hasRankedQuotes, rankedText, windowOf, periodOf } from "../engine/ranked.js";
-import { preflight, reasonText, errorText, ordinal, periodPhrase, PENDING_TEXT } from "./boards.js";
+import { preflight, reasonText, errorText, ordinal, periodPhrase, ruleNote, PENDING_TEXT } from "./boards.js";
 import { verifiedMark } from "./verified.js";
 import { speedUnit, speedText, inUnit } from "../util/speed-unit.js";
+import { wholeAccuracy } from "../util/number-look.js";
 import { OFF_TEXT, offHtml, postingNow, rememberPosting } from "./posting.js";
 import { htmlEscape } from "../util/dom.js";
 
@@ -220,7 +221,7 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
   const me = prefsMask === 0 ? await signedIn() : null;
   if (me === null || !isCurrent()) return;
   const check = preflight({ board: quoteId, text: rankedText(quoteId, 0), result: r, stopped });
-  if (!check.ok) return;
+  if (!check.ok && !check.ruled) return;
   const on = await postingNow(me.id);
   if (!isCurrent() || actions.parentNode === null || resultsEl.querySelector("#tt-quote-verdict")) return;
 
@@ -240,6 +241,20 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
     verdict.innerHTML = offHtml(htmlEscape);
     actions.insertAdjacentElement("afterend", box);
     return;
+  }
+  const why = ruleNote(check, (n) => speedText(n, speedUnit()), wholeAccuracy);
+  if (!check.ok) {
+    verdict.dataset.state = "refused";
+    verdict.dataset.reason = "rule";
+    verdict.textContent = why;
+    actions.insertAdjacentElement("afterend", box);
+    return;
+  }
+  if (why) {
+    const p = document.createElement("p");
+    p.className = "ranked-result__rule";
+    p.textContent = why;
+    box.appendChild(p);
   }
   verdict.dataset.state = "posting";
   verdict.textContent = "Posting to the quote's board…";

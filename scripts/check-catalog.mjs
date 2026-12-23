@@ -297,7 +297,7 @@ if (!B) {
   console.log("\nE. in a browser");
   await open("/practice/?mode=time&duration=60&challenge=sprint", { forgiveErrors: true, spaceSkipsWords: true, ignoreCapitalization: true, skipPunctuation: true });
   const as = await eng("[e.forgiveErrors, e.spaceSkipsWords, e.ignoreCapitalization, e.skipPunctuation].join()");
-  chk(as === "false,false,false,false", "E1 a challenge turns the four assists off, whatever Settings says", as);
+  chk(as === "false,false,false,false", "E1 a challenge turns the assists off, whatever Settings says", as);
   await open("/practice/?mode=time&duration=60&challenge=speed-tier-diamond");
   const st = await eng("[e.target.split(' ').length, (e.adaptive && e.adaptive.nextWords ? e.adaptive.nextWords(20) : '').split(' ').length]");
   chk(st[0] >= 156 && st[1] >= 20, "E2 Diamond tier starts with enough words for 60 seconds at 130 wpm, and streams more", JSON.stringify(st));

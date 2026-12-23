@@ -23,7 +23,7 @@
         the rules word says strict, from the first paint too.
      B. Delete on error: the letter, or the word so far, erases itself
         and is counted; with Stop on error (Letter, Word), Forgive errors
-        and Space skips words; expert passes a word put right this way
+        and lining up; expert passes a word put right this way
         and master still fails; the log replays to the same screen; the
         rule level does not change.
      C. British spelling: an English word test draws British spellings
@@ -361,11 +361,11 @@ console.log("\nB. Delete on error");
   s = await state();
   chk(s.done && s.errors === 1, "B. with Stop on error, Word: no mistake stays, so the space is never held back", JSON.stringify(s));
 
-  await setPrefs({ deleteOnError: "letter", stopOnError: "off", forgiveErrors: true, spaceSkipsWords: true });
+  await setPrefs({ deleteOnError: "letter", stopOnError: "off", forgiveErrors: true });
   await openPractice();
   chk(await ruleWordShown() === "assisted", "B. assists switched on still make the test assisted", await ruleWordShown());
-  const eng = await page.evaluate(() => ({ f: window.__tt.forgiveErrors, s: window.__tt.spaceSkipsWords }));
-  chk(!eng.f && !eng.s, "B. but Forgive errors and Space skips words do nothing while it is on", JSON.stringify(eng));
+  const eng = await page.evaluate(() => ({ f: window.__tt.forgiveErrors, s: window.__tt.wl }));
+  chk(!eng.f && !eng.s, "B. but Forgive errors does nothing while it is on, and there is nothing to line up", JSON.stringify(eng));
   await useText("abc def");
   await page.keyboard.type("ac");
   s = await state();

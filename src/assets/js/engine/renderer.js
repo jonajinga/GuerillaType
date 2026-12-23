@@ -92,6 +92,20 @@ const LAZY_AHEAD = 2000;
 /* The text made past the cursor is kept to about this much, so a chapter of
    hundreds of paragraphs never has all its letters on the page at once. */
 const LAZY_WINDOW = 14000;
+/* After a letter is held or let go, this many letters past the cursor are
+   measured at once, and the rest once no key has fallen for NEAR_REST ms. */
+const NEAR = 400;
+const NEAR_REST = 250;
+/* The room for letters held after a word (setExtras), made empty with the
+   word: filling an element that is there costs a fifth of adding one while
+   a person types, since any element added has the browser check every
+   :has() rule of the page again. */
+function holder() {
+  const h = document.createElement("span");
+  h.className = "tt-held";
+  h.appendChild(document.createTextNode(""));
+  return h;
+}
 /* The letters that join a lam before them into one shape. */
 const ALEF = /^[\u0622\u0623\u0625\u0627\u0671]$/;
 
@@ -250,6 +264,12 @@ export class Renderer {
        same advance width. */
     this._pos = null;
     this._posCount = 0;   // chars measured so far
+    this._known = 0;      // chars that have been measured at all, though they may have moved
+    this._soon = null;    // a placing of the cursor that waits for the frame (_placeSoon)
+    this._placing = false;
+    this._lineY = NaN;    // the top of the cursor's line, at its last move
+    this._sound = -1;     // where the good positions ended before a key moved some (_unsound)
+    this._touched = -1;   // the last letter whose shape changed since the last measuring
     this._zeroWidth = false;  // passage contains 0px chars (para breaks)
     this._dirty = true;   // full re-measure needed
     this._contW = 0;
@@ -259,7 +279,14 @@ export class Renderer {
 
     // A resize changes wrapping, so every position moves.
     if (typeof ResizeObserver !== "undefined") {
-      this._ro = new ResizeObserver(() => this._onReflow());
+      /* On the tape the line itself is watched too. An extra letter makes
+         it wider, and its place is read already (setExtras). */
+      this._ro = new ResizeObserver((all) => {
+        const own = this._widened;
+        this._widened = false;
+        if (own && all.every((x) => x.target === this.inner)) return;
+        this._onReflow();
+      });
       this._ro.observe(container);
     }
     // A webfont swapping in after first paint changes every advance
@@ -631,10 +658,12 @@ export class Renderer {
     this._wide = hit;
   }
 
-  _measure(from = 0) {
-    const n = this.chars.length;
+  _measure(from = 0, upTo = Infinity) {
+    let n = Math.min(this.chars.length, upTo);
+    /* To the end of a word, so that its letters are always measured together. */
+    while (n > 0 && n < this.chars.length && !this.chars[n - 1].isSpace) n++;
     if (!n) { this._posCount = 0; this._dirty = false; return; }
-    this._ensureCapacity(n);
+    this._ensureCapacity(this.chars.length);
 
     /* A mirrored or upside-down text (test modifiers, engine/
        modifiers.js) is drawn through a transform on the container,
@@ -643,7 +672,9 @@ export class Renderer {
        then draws text and caret mirrored together. Only when the cache
        is rebuilt, never on a keystroke. */
     const flipped = this.container.classList.contains("tt-text--flipped");
-    if (from === 0) this._breakWide();
+    /* The whole text anew, or only what a held letter in the first word moved. */
+    const fresh = from === 0 && (this._dirty || !this._moved);
+    if (fresh) this._breakWide();
     /* Which way the text runs. Read here, where the cache is rebuilt
        (a new text, a resize), never on a key. */
     const cs = getComputedStyle(this.container);
@@ -694,9 +725,35 @@ export class Renderer {
 
     const pos = this._pos;
     let breaks = null;
+    /* After a letter is held or let go (setExtras), the words past the
+       cursor have moved and kept their shape: a word is one box. So each
+       is placed by its first letter, one read for the word. And the first
+       word of a line that stands where it stood leaves everything after it
+       where it was, so the measuring ends there, most often on the next
+       line. A key that measured each letter took 28 ms on a slow phone. */
+    const whole = this._moved && !fresh ? Math.max(this._touched, this.cursor) : Infinity;
+    const sound = this._sound;
+    let dx = 0, dy = 0, carried = false, end = n;
     for (let k = from; k < n; k++) {
-      const r = this.chars[k].el.getBoundingClientRect();
-      const o = k * 4;
+      const c = this.chars[k], o = k * 4;
+      if (k > whole && k < this._known) {
+        /* The word's own space moves with it; the break after a paragraph,
+           and a space set apart (_paintWords), are read. */
+        const starts = !c.isSpace && this.chars[k - 1].isSpace;
+        if (carried && !starts && c.el.parentNode === this.chars[k - 1].el.parentNode) { pos[o] += dx; pos[o + 1] += dy; continue; }
+        if (starts && pos[o + 3] > 0 && !c.el.parentNode.hasAttribute("data-wide")) {
+          const r = c.el.getBoundingClientRect();
+          dx = r.left - ir.left - pos[o]; dy = r.top - ir.top - pos[o + 1];
+          if (r.height > 0 && Math.abs(r.width - pos[o + 2]) < 0.05) {
+            if (k < sound && Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05 && pos[o + 1] > pos[o - 3] + 1) { end = sound; break; }
+            carried = true;
+            pos[o] += dx; pos[o + 1] += dy;
+            continue;
+          }
+        }
+      }
+      carried = false;
+      const r = c.el.getBoundingClientRect();
       /* A display:none character -- the paragraph-break separator --
          measures as a 0x0 rect at the viewport origin. Stored as-is,
          that put the caret at the top-left of the DOCUMENT whenever the
@@ -707,6 +764,13 @@ export class Renderer {
          the reader expects it. Width stays 0 so the zero-width guard
          below and the proportional-surface logic keep working. */
       if (r.width === 0 && r.height === 0 && k > 0) {
+        /* Letters held after a paragraph's last word: the cursor stands
+           past them. */
+        if (c.extra) {
+          const h = c.held.getBoundingClientRect(), pc = this.chars[k - 1];
+          pos[o] = (this.autoDir && pc.rtl ? h.left : h.right) - ir.left; pos[o + 1] = pos[o - 3]; pos[o + 2] = 0; pos[o + 3] = pos[o - 1];
+          continue;
+        }
         const q = o - 4;
         pos[o]     = pos[q] + pos[q + 2];
         pos[o + 1] = pos[q + 1];
@@ -731,7 +795,7 @@ export class Renderer {
        distinct advance widths -- see _glyphChanged below. */
     this._monospace = true;
     let ref = -1;
-    for (let k = 0; k < n; k++) {
+    for (let k = 0; k < end; k++) {
       if (this.chars[k] && this.chars[k].isSpace) continue;
       const w = pos[k * 4 + 2];
       if (w <= 0) continue;
@@ -753,7 +817,7 @@ export class Renderer {
        RIGHT of its target, the mirror of the original defect. Reset
        belongs with the passage, in setText. Costs no layout read. */
     if (!this._zeroWidth) {
-      for (let k = 0; k < n; k++) {
+      for (let k = 0; k < end; k++) {
         const c = this.chars[k];
         if ((c && (c.ch === "\n" || c.ch === "\r")) || pos[k * 4 + 2] <= 0) {
           this._zeroWidth = true; break;
@@ -764,19 +828,57 @@ export class Renderer {
     /* Where the letters stand in their boxes, for the cursor's shapes
        (cursor-fit.js): a font, a size or a line height changes it, and
        each of those rebuilds this cache; a key never does. */
-    if (from === 0) {
+    if (fresh) {
       let h = 0;
       for (let k = 0; k < n && !(h > 0); k++) h = pos[k * 4 + 3];
       fitCursor(this.container, cs, h);
     }
 
-    this._posCount = n;
+    this._posCount = end;
+    this._known = fresh ? end : Math.max(this._known, end);
+    this._sound = this._touched = -1;
     this._dirty = false;
+  }
+
+  /* The positions from letter `w` on are no longer good: letter `i`
+     changed its shape or its room. */
+  _unsound(w, i) {
+    /* A justified line spreads its room over all its gaps, so a wider or
+       narrower word moves every word on its line, and can pull a word up
+       from the line below or push one down to it: re-measure from the
+       start of the line before. */
+    if (this.justify && this._pos && w < this._posCount) {
+      const p = this._pos;
+      for (let lines = 0; w > 0 && lines < 2; lines++) {
+        const y = p[w * 4 + 1];
+        while (w > 0 && p[(w - 1) * 4 + 1] === y) w--;
+        if (lines === 0 && w > 0) w--;
+      }
+      while (w > 0 && this.chars[w - 1] && !this.chars[w - 1].isSpace) w--;
+    }
+    if (i > this._touched) this._touched = i;
+    if (w >= this._posCount) return;
+    if (this._sound < 0) this._sound = this._posCount;
+    this._posCount = w;
   }
 
   _sync() {
     if (this._dirty) this._measure(0);
-    else if (this._posCount < this.chars.length) this._measure(this._posCount);
+    else if (this._posCount < this.chars.length) {
+      if (!this._moved) { this._measure(this._posCount); return; }
+      /* Letters held after a word (setExtras) moved everything after them,
+         and on a chapter that is thousands of letters to measure on one
+         key. Only those near the cursor are read now; the rest when the
+         keys rest. */
+      const all = this.chars.length, near = Math.min(all, this.cursor + NEAR);
+      if (this._posCount < Math.min(all, this.cursor + NEAR / 2)) this._measure(this._posCount, near);
+      clearTimeout(this._movedTimer);
+      if (this._posCount >= all) this._moved = false;
+      else this._movedTimer = setTimeout(() => {
+        if (!this._dirty && this._posCount < this.chars.length) this._measure(this._posCount);
+        this._moved = false;
+      }, NEAR_REST);
+    }
   }
 
   /* `before` (optional): the text a resumed run leaves behind
@@ -872,6 +974,7 @@ export class Renderer {
     if (bi < blocks.length) this._lazy = { target, blocks, next: bi, isBlocks, lead, timer: 0 };
     if (this._lazy) this._lazySchedule();
 
+    this._placeNever();
     this.cursor = 0;
     this._curWord = null;
     this._curChar = null;
@@ -894,7 +997,10 @@ export class Renderer {
     // inserted -- so the old explicit `void this.inner.offsetWidth`
     // reflow-forcer is no longer needed.
     this._dirty = true;
-    this._posCount = 0;
+    this._posCount = this._known = 0;
+    this._sound = this._touched = -1;
+    this._moved = false;
+    clearTimeout(this._movedTimer);
     this._zeroWidth = false;   // new passage, re-derive it
     /* A new text is not a key: the cursor keeps blinking. It is not a
        move either: with the smooth cursor on, the cursor would glide to
@@ -943,7 +1049,12 @@ export class Renderer {
       sep.className = "tt-char tt-char--space tt-char--paraspace";
       sep.innerHTML = "&nbsp;";
       this.inner.appendChild(sep);
-      this.chars.push({ el: sep, ch: " ", isSpace: true, rtl });
+      /* In the paragraph's last word: beside the break it would stand on a
+         line of its own. */
+      const last = this.chars[this.chars.length - 1], held = holder();
+      if (last && last.el.parentNode.classList.contains("tt-word")) last.el.parentNode.appendChild(held);
+      else blockEl.appendChild(held);
+      this.chars.push({ el: sep, ch: " ", isSpace: true, rtl, held });
     }
   }
 
@@ -1057,17 +1168,19 @@ export class Renderer {
       if (wi < words.length - 1) {
         const sp = document.createElement("span");
         sp.innerHTML = "&nbsp;";
+        const held = pos < done ? null : holder();
         /* The space after the last word of a run of the other side stands
            in front of the run, on the paragraph's side of it, inside the
            run's first word so a line never breaks between the two. */
         if (auto && plan.opp[wi] && plan.end[wi]) runFirst.insertBefore(sp, runFirst.firstChild);
         else wordEl.appendChild(sp);
+        if (held) wordEl.insertBefore(held, sp.parentNode === wordEl ? sp : null);
         if (pos < done) {
           sp.className = "tt-char tt-char--space tt-char--correct tt-char--before";
           this.before.push({ el: sp, ch: " ", isSpace: true });
         } else {
           sp.className = "tt-char tt-char--space";
-          this.chars.push(auto ? { el: sp, ch: " ", isSpace: true, rtl: boxRtl } : { el: sp, ch: " ", isSpace: true });
+          this.chars.push(auto ? { el: sp, ch: " ", isSpace: true, rtl: boxRtl, held } : { el: sp, ch: " ", isSpace: true, held });
           left = true;
         }
         pos += 1;
@@ -1093,8 +1206,9 @@ export class Renderer {
         sp.innerHTML = "&nbsp;";
         // Into the word before it, for the reason given in setText.
         const prev = this.inner.lastElementChild;
-        (prev && prev.classList.contains("tt-word") ? prev : this.inner).appendChild(sp);
-        this.chars.push({ el: sp, ch: " ", isSpace: true });
+        const held = holder();
+        (prev && prev.classList.contains("tt-word") ? prev : this.inner).append(held, sp);
+        this.chars.push({ el: sp, ch: " ", isSpace: true, held });
       }
       const wordEl = document.createElement("span");
       wordEl.className = "tt-word";
@@ -1147,20 +1261,7 @@ export class Renderer {
     if (this._monospace !== false && !this._zeroWidth) return;
     let w = i;
     while (w > 0 && this.chars[w - 1] && !this.chars[w - 1].isSpace) w--;
-    /* A justified line spreads its room over all its gaps, so a wider or
-       narrower word moves every word on its line, and can pull a word up
-       from the line below or push one down to it: re-measure from the
-       start of the line before. */
-    if (this.justify && this._pos && w < this._posCount) {
-      const p = this._pos;
-      for (let lines = 0; w > 0 && lines < 2; lines++) {
-        const y = p[w * 4 + 1];
-        while (w > 0 && p[(w - 1) * 4 + 1] === y) w--;
-        if (lines === 0 && w > 0) w--;
-      }
-      while (w > 0 && this.chars[w - 1] && !this.chars[w - 1].isSpace) w--;
-    }
-    if (w < this._posCount) this._posCount = w;
+    this._unsound(w, i);
   }
 
   /* Lam and the alef after it are one shape in Arabic letters. Marked
@@ -1250,22 +1351,17 @@ export class Renderer {
     const letters = c.isSpace ? list.filter((ch) => /\S/.test(ch)) : [];
     const tint = !this.blind && letters.length > 0 && (this.typos === "off" || this.hideExtra);
     c.el.classList.toggle("tt-char--gap", tint);
-    const show = this.blind || tint ? [] : letters;
-    const had = c.extras || [];
-    if (!had.length && !show.length) return;
-    while (had.length > show.length) had.pop().remove();
-    show.forEach((ch, k) => {
-      if (had[k]) { if (had[k].textContent !== ch) had[k].textContent = ch; return; }
-      const sp = document.createElement("span");
-      sp.className = "tt-char tt-char--extra";
-      sp.textContent = ch;
-      c.el.parentNode.insertBefore(sp, c.el);
-      had.push(sp);
-    });
-    c.extras = had;
+    const show = this.blind || tint ? "" : letters.join("");
+    if (show === (c.extra || "")) return;
+    if (!c.held) { c.held = holder(); c.el.parentNode.insertBefore(c.held, c.el); }
+    c.held.firstChild.data = show;
+    c.held.className = show ? "tt-char tt-char--extra" : "tt-held";
+    c.extra = show;
     let w = i;
     while (w > 0 && this.chars[w - 1] && !this.chars[w - 1].isSpace) w--;
-    if (w < this._posCount) this._posCount = w;
+    this._unsound(w, i);
+    this._moved = true;
+    this._widened = !!this._roInner;
   }
 
   /* The cursor's glide (Smooth cursor motion). The cursor is placed with
@@ -1283,12 +1379,49 @@ export class Renderer {
      (plans/motion-2.md, M2): the slide flew back across the whole line,
      over words already typed. */
   moveCaretTo(i) {
+    if (this._placeSoon(i)) return;
     const c = this.caret;
-    const from = this.cursor;
+    const from = this.cursor, y = this._lineY;
     const x0 = c ? parseFloat(c.style.left) : NaN, y0 = c ? parseFloat(c.style.top) : NaN;
     const out = this._moveCaretTo(i);
-    this._glide(x0, y0, this._lineChanged(from, i));
+    /* An extra letter can push its word to the next line, and the cursor
+       with it, though the cursor's place in the text is the same. */
+    const at = this._pos ? Math.max(0, Math.min(i, this.chars.length - 1)) * 4 : 0;
+    this._lineY = this._pos ? this._pos[at + 1] : NaN;
+    const pushed = from === i && Math.abs(this._lineY - y) > (this._pos[at + 3] || 0) / 2;
+    this._glide(x0, y0, pushed || this._lineChanged(from, i));
     return out;
+  }
+
+  /* An extra letter, or one taken back, moved the word the cursor is in.
+     Reading where to makes the browser lay the page out inside the key, and
+     finish there whatever the key drew elsewhere, such as the keyboard's
+     lights. So the cursor is placed before the frame is drawn, when that
+     work is due in any case: in the key's own frame, once for all its keys.
+     True when the placing waits. */
+  _placeSoon(i) {
+    const s = this._soon;
+    const need = Math.min(i, this.chars.length - 1) >= this._posCount;
+    if (this._moved && need && !this._dirty && !this._quietMove && !this._placing && typeof requestAnimationFrame === "function") {
+      if (!s) {
+        const from = this.cursor;
+        this._soon = { from, raf: requestAnimationFrame(() => this._placeNow()) };
+      }
+      this.cursor = i;
+      return true;
+    }
+    if (s) { cancelAnimationFrame(s.raf); this._soon = null; this.cursor = s.from; }
+    return false;
+  }
+  _placeNow() {
+    if (!this._soon) return;
+    const i = this.cursor;
+    this._placing = true;
+    try { this.moveCaretTo(i); } finally { this._placing = false; }
+  }
+  _placeNever() {
+    if (this._soon) cancelAnimationFrame(this._soon.raf);
+    this._soon = null;
   }
 
   /* Whether two places are on different lines, from the position cache: a
@@ -1899,6 +2032,8 @@ export class Renderer {
   destroy() {
     this._lazyStop();
     this.resetFollow();
+    this._placeNever();
+    clearTimeout(this._movedTimer);
     if (this._restTimer) { clearTimeout(this._restTimer); this._restTimer = 0; }
     if (this.fx) { this.fx.destroy(); this.fx = null; }
     this._trailPool = null;

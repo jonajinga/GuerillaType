@@ -1,0 +1,2433 @@
+{
+ "_about": "Entries struck from the lists of places, with the reason. Same shape as first.json.",
+ "lakes": [
+  {
+   "id": "Q2991625",
+   "label": "Eridania Lake",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q826447",
+   "label": "Lake Bodom",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q449583",
+   "label": "Alvord Desert",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q921492",
+   "label": "Poda Protected Area",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4251269",
+   "label": "Bakhira Sanctuary",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5657472",
+   "label": "Harike Wetland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1385712",
+   "label": "Eye of Kuruman",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2012001",
+   "label": "Purmer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q970498",
+   "label": "Saarijärvi crater",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5192314",
+   "label": "Cucao and Huillinco",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3444519",
+   "label": "Zasavica",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7370715",
+   "label": "Undu Bay",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q872352",
+   "label": "Oberschleißheim Regatta Course",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q63484486",
+   "label": "Munsar lake and shrines",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19683137",
+   "label": "Ramaroshan Site",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24457353",
+   "label": "Mata Menge",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13111039",
+   "label": "Karaivetti Bird Sanctuary",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7353251",
+   "label": "Ropar Wetland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5555177",
+   "label": "Ghadhasaru and Mahakali Lake",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2262676",
+   "label": "Grand Canal of Versailles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16894327",
+   "label": "Lough Mahon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3370008",
+   "label": "Ganzepoot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q249061",
+   "label": "Moqua Well",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q27889640",
+   "label": "El Ojo",
+   "why": "not of the theme"
+  }
+ ],
+ "mountains": [
+  {
+   "id": "Q127579",
+   "label": "Mons Herodotus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q155275",
+   "label": "Mons Moro",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q284539",
+   "label": "Ausonia Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q284882",
+   "label": "Montes Archimedes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q337946",
+   "label": "Montes Teneriffe",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q374841",
+   "label": "Maxwell Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q498923",
+   "label": "Mons Agnes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q498967",
+   "label": "Montes Agricola",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499058",
+   "label": "Mons Ardeshir",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499132",
+   "label": "Mons Argaeus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499158",
+   "label": "Mont Blanc",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499164",
+   "label": "Ascraeus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499204",
+   "label": "Mons Bradley",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499340",
+   "label": "Montes Caucasus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499360",
+   "label": "Mons Esam",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499490",
+   "label": "Mons Gruithuisen Gamma",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499521",
+   "label": "Mons Hadley",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500040",
+   "label": "Montes Haemus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500300",
+   "label": "Mons Hansteen",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500351",
+   "label": "Montes Harbinger",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500388",
+   "label": "Mons Huygens",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500521",
+   "label": "Montes Jura",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500562",
+   "label": "Mons La Hire",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500595",
+   "label": "Mons Maraldi",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500635",
+   "label": "Mons Delisle",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500676",
+   "label": "Mons Penck",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500701",
+   "label": "Mons Pico",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500746",
+   "label": "Mons Piton",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500909",
+   "label": "Montes Pyrenaeus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500942",
+   "label": "Montes Recti",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500982",
+   "label": "Montes Riphaeus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501012",
+   "label": "Montes Rook",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501042",
+   "label": "Mons Rümker",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501066",
+   "label": "Montes Secchi",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501100",
+   "label": "Montes Spitzbergen",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501125",
+   "label": "Montes Taurus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501152",
+   "label": "Mons Vinogradov",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501224",
+   "label": "Mons Vitruvius",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q569677",
+   "label": "Anseris Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q577987",
+   "label": "Mons Wolff",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q586852",
+   "label": "Ushas Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q608793",
+   "label": "Alba Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q520",
+   "label": "Olympus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q626999",
+   "label": "Mons Dieter",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q627051",
+   "label": "Mons Ampère",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q627081",
+   "label": "Mons Dilip",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q627086",
+   "label": "Mons Ganau",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q627103",
+   "label": "Mons André",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q651908",
+   "label": "Akna Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q704936",
+   "label": "Arsia Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q735657",
+   "label": "Pavonis Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q765048",
+   "label": "Loki Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q924119",
+   "label": "Elysium Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q992791",
+   "label": "Syrtis Major Planum",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1140202",
+   "label": "Tvashtar Paterae",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1320267",
+   "label": "Pele",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472301",
+   "label": "Uranius Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472572",
+   "label": "Mons Usov",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472624",
+   "label": "Mons Hadley Delta",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472688",
+   "label": "Tyrrhenus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472702",
+   "label": "Mons Gruithuisen Delta",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1473902",
+   "label": "Sapas Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1476871",
+   "label": "Sif Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1478283",
+   "label": "Maat Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1478289",
+   "label": "Tupan Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1554199",
+   "label": "Gula Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1567537",
+   "label": "Hadriacus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1751428",
+   "label": "Prometheus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2043117",
+   "label": "Ozza Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2124774",
+   "label": "Ra Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2348570",
+   "label": "Galaxius Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2416495",
+   "label": "Theia Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2422217",
+   "label": "Aeolis Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2617112",
+   "label": "Echus Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2706089",
+   "label": "Libya Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2821560",
+   "label": "Abeona Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2841341",
+   "label": "Amaterasu Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2845142",
+   "label": "Anala Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3019403",
+   "label": "Dazhbog Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3042964",
+   "label": "Masubi",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3107788",
+   "label": "Gish Bar Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3154503",
+   "label": "Irnini Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3296883",
+   "label": "Erebus Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3299733",
+   "label": "Charitum Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3486102",
+   "label": "Skadi Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3499913",
+   "label": "Phlegra Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3506860",
+   "label": "Pindus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3509095",
+   "label": "Tartarus Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q4175490",
+   "label": "Nereidum Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q5059035",
+   "label": "Centauri Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q20652342",
+   "label": "Ahuna Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q20745351",
+   "label": "Kubrick Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q757314",
+   "label": "Atlasov Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1417843",
+   "label": "Hanish Islands",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1340711",
+   "label": "Mehetia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q459948",
+   "label": "Ambrym",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q207323",
+   "label": "Vulcano",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1048209",
+   "label": "Floreana Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q248212",
+   "label": "Barren Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q408217",
+   "label": "Santiago Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q614531",
+   "label": "Antsiferov Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1064098",
+   "label": "Pinta Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q166972",
+   "label": "Zavodovski Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q456599",
+   "label": "Aoba Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1059040",
+   "label": "Savo Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1361324",
+   "label": "Socorro Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1062516",
+   "label": "Española Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1147502",
+   "label": "Marchena Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1053880",
+   "label": "Central Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q148154",
+   "label": "Paulet Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1858048",
+   "label": "Umboi Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q605355",
+   "label": "Rábida Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1195352",
+   "label": "Pinzón Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q890658",
+   "label": "Bogoslof Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q999791",
+   "label": "Buckle Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q720720",
+   "label": "Karkar Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1891390",
+   "label": "San Félix Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q913722",
+   "label": "Bridgeman Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1324660",
+   "label": "Tiger Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1664058",
+   "label": "Penguin Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q805832",
+   "label": "Baluan Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1144734",
+   "label": "Genting Highlands",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1052758",
+   "label": "Llano Estacado",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q891266",
+   "label": "Bolaven Plateau",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2619449",
+   "label": "Turgay Plateau",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1827481",
+   "label": "Chuya Steppe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q968802",
+   "label": "Serpent Mound",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1915041",
+   "label": "Kholat Syakhl",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q1885375",
+   "label": "Maijishan Grottoes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1062231",
+   "label": "Sacred Mountains of China",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q335336",
+   "label": "Har HaMenuchot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2901143",
+   "label": "Har Hotzvim",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q380084",
+   "label": "Adwa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q312936",
+   "label": "Antofagasta de la Sierra",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q138114",
+   "label": "Thórsmörk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q519756",
+   "label": "El Tatio",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2061165",
+   "label": "Petra tou Romiou",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1814354",
+   "label": "Pinnacle Point",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2914898",
+   "label": "Tel Jezreel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q278021",
+   "label": "Arasbaran",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q692712",
+   "label": "Hegau",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2611798",
+   "label": "North Col",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1442812",
+   "label": "Blå Jungfrun",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1496690",
+   "label": "Gaztelugatxe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1631727",
+   "label": "Ofu-Olosega",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1715041",
+   "label": "Jólnir",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q151445",
+   "label": "Bass Rock",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q644872",
+   "label": "Terqa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2711604",
+   "label": "Guaita",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1496829",
+   "label": "Elba",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1249309",
+   "label": "Pantelleria Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q176093",
+   "label": "Yunaska Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1734831",
+   "label": "Kasatochi Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1812891",
+   "label": "Herbert Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2746323",
+   "label": "Gometra",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1058241",
+   "label": "Chagulak Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q523609",
+   "label": "Patallaqta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2669883",
+   "label": "Tunka Valley",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4072819",
+   "label": "Afontova Gora",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2224877",
+   "label": "Montale",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3057897",
+   "label": "Holy Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1777280",
+   "label": "Achillbeg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1117487",
+   "label": "Inishtooskert",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2662514",
+   "label": "Tearaght Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2094533",
+   "label": "Inishvickillane",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q254143",
+   "label": "Sakar Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q976414",
+   "label": "Uliaga Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2731450",
+   "label": "Seaforth Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2454241",
+   "label": "Tristan da Cunha",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1432102",
+   "label": "Tendaguru Formation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q521811",
+   "label": "Cerro Castor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3131771",
+   "label": "Laguna del Maule",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3322025",
+   "label": "Paramakatoi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q895663",
+   "label": "Boxhole crater",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2511795",
+   "label": "Veevers crater",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q673367",
+   "label": "Arkenu craters",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q630522",
+   "label": "Cardenal Antonio Samoré Pass",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7196378",
+   "label": "Pino Hachado Pass",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q458191",
+   "label": "Gurnigel Pass",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q458220",
+   "label": "Balmberg Pass",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2920011",
+   "label": "Rehov",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q911798",
+   "label": "Kaikōura Peninsula",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q721122",
+   "label": "Azas Plateau",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4087566",
+   "label": "Biu Plateau",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q668432",
+   "label": "Schwarzsee",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4220548",
+   "label": "Tell Kashish",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4026101",
+   "label": "Tel Yokneam",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3446023",
+   "label": "Fimbulheimen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11832815",
+   "label": "Qalat el-Gindi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7297066",
+   "label": "Rawson Plateau",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1518125",
+   "label": "Qubbet el-Hawa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1868238",
+   "label": "Mogote",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q367766",
+   "label": "península de Jandía",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4723949",
+   "label": "Algar do Carvão",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1450268",
+   "label": "laguna Cráter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6737303",
+   "label": "Gryka e Hapët",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q27749504",
+   "label": "Agrour Amogjar",
+   "why": "not of the theme"
+  }
+ ],
+ "volcanoes": [
+  {
+   "id": "Q499164",
+   "label": "Ascraeus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q586852",
+   "label": "Ushas Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q704936",
+   "label": "Arsia Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q735657",
+   "label": "Pavonis Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q765048",
+   "label": "Loki Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q924119",
+   "label": "Elysium Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q992791",
+   "label": "Syrtis Major Planum",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1140202",
+   "label": "Tvashtar Paterae",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1320267",
+   "label": "Pele",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472301",
+   "label": "Uranius Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472688",
+   "label": "Tyrrhenus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1473902",
+   "label": "Sapas Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1476871",
+   "label": "Sif Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1478283",
+   "label": "Maat Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1478289",
+   "label": "Tupan Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1554199",
+   "label": "Gula Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1567537",
+   "label": "Hadriacus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1751428",
+   "label": "Prometheus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2043117",
+   "label": "Ozza Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2124774",
+   "label": "Ra Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2416495",
+   "label": "Theia Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2841341",
+   "label": "Amaterasu Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3019403",
+   "label": "Dazhbog Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3042964",
+   "label": "Masubi",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3107788",
+   "label": "Gish Bar Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q606769",
+   "label": "Hecates Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q618912",
+   "label": "Apollinaris Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1054706",
+   "label": "Ceraunius Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1147636",
+   "label": "Albor Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1423213",
+   "label": "Tharsis Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1453974",
+   "label": "Jovis Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1548991",
+   "label": "Tharsis Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1589835",
+   "label": "Ulysses Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1725417",
+   "label": "Rhea Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2030398",
+   "label": "Uranius Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2827394",
+   "label": "Ah Peku Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2844426",
+   "label": "Amphitrites Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2939642",
+   "label": "Carmenta Farra",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3117621",
+   "label": "Uranius group of volcanoes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3192416",
+   "label": "Kami-Nari Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3197148",
+   "label": "Kinich Ahau Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3286723",
+   "label": "Manua Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3391954",
+   "label": "Thor",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3478831",
+   "label": "Seoritsu Farra",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q5157189",
+   "label": "Compton–Belkovich Thorium Anomaly",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q7310040",
+   "label": "Reiden Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q7689271",
+   "label": "Tawhaki Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q7786773",
+   "label": "Thomagata Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q16943879",
+   "label": "Eden Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q24066263",
+   "label": "Biblis Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1789795",
+   "label": "Shiant Islands",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2669883",
+   "label": "Tunka Valley",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12776486",
+   "label": "South Island",
+   "why": "not of the theme"
+  }
+ ],
+ "mountain-ranges": [
+  {
+   "id": "Q276754",
+   "label": "Tui Regio",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q618528",
+   "label": "Aphrodite Terra",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q31340",
+   "label": "Caloris Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1087678",
+   "label": "Tempe Terra",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1355045",
+   "label": "Noachis Terra",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2368025",
+   "label": "Lakshmi Planum",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3015753",
+   "label": "Danube Planum",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q5068597",
+   "label": "Chalce Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q5263681",
+   "label": "Descartes Highlands",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q7531497",
+   "label": "Sisyphi Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q7682233",
+   "label": "Tanaica Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q16891607",
+   "label": "Geryon Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q16892268",
+   "label": "Hibes Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q23580634",
+   "label": "Sacra Mensa",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q30597342",
+   "label": "Elysium",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q17252",
+   "label": "Tibet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q870258",
+   "label": "Plain of Jars",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q312118",
+   "label": "Glarus thrust",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q842184",
+   "label": "Cilento",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q475623",
+   "label": "Los Doce Apóstoles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q153464",
+   "label": "Condado del Monte",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q153822",
+   "label": "Basse-Terre Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q523302",
+   "label": "Bajío",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2121356",
+   "label": "Mount Qaf",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3082696",
+   "label": "Bogota savanna",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q518979",
+   "label": "Parâng Mountains group",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2065984",
+   "label": "Riphean Mountains",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2404229",
+   "label": "Sierra Region of Ecuador",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5061582",
+   "label": "Central Pangean Mountains",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8071340",
+   "label": "Ziama Strict Nature Reserve",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21029704",
+   "label": "Mauritanide Belt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3816326",
+   "label": "Camarinal Sill",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25379514",
+   "label": "Barberton Greenstone Belt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2846145",
+   "label": "Tropical Andes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24962414",
+   "label": "Mount Ridge Dovzhky",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2940733",
+   "label": "Karelides",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10357539",
+   "label": "Raso da Catarina",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16891574",
+   "label": "Gardaneh ye Kuli Kash",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1052758",
+   "label": "Llano Estacado",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q223019",
+   "label": "Siete Municipios",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q190309",
+   "label": "Mesetas de lava",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7863209",
+   "label": "Tierras altas del interior",
+   "why": "not of the theme"
+  }
+ ],
+ "islands": [
+  {
+   "id": "Q6651815",
+   "label": "Little Saint James",
+   "why": "known for crimes against children"
+  },
+  {
+   "id": "Q664609",
+   "label": "Caribbean",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13706",
+   "label": "Principality of Sealand",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18783",
+   "label": "Pacific Ring of Fire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106357",
+   "label": "Utøya",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q846967",
+   "label": "Nan Madol",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q541157",
+   "label": "Goli otok",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q1044668",
+   "label": "Republic of Rose Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3284315",
+   "label": "Samudra Pasai",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q873613",
+   "label": "Faddeyevsky Peninsula",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q49332",
+   "label": "Nusantara",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q120119",
+   "label": "Rikers Island",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q649030",
+   "label": "Venetian Ghetto",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2757538",
+   "label": "Jal Mahal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q259727",
+   "label": "Amanohashidate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5599902",
+   "label": "Great Saint James",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q4454640",
+   "label": "Tendra Spit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1261310",
+   "label": "Drummond Township",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3488895",
+   "label": "Hațeg Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2302018",
+   "label": "Sunda Arc",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2797542",
+   "label": "Scotia Arc",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7193206",
+   "label": "Pig Beach",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3526214",
+   "label": "Mount Hakodate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1070604",
+   "label": "Chesil Beach",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1132109",
+   "label": "Oga Peninsula",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2439226",
+   "label": "Saaranpaskantamasaari",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7915551",
+   "label": "Vardetangen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q88428",
+   "label": "Fort Jefferson",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q788862",
+   "label": "Didica Volcano",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5121900",
+   "label": "Mazagaon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5758501",
+   "label": "Catedral de Mármol",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15115194",
+   "label": "Horns Rev",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q797876",
+   "label": "Insular Islands",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11380537",
+   "label": "Izu-Bonin-Mariana Arc",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11353806",
+   "label": "Vanguard Bank",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q511859",
+   "label": "Cargados Carajos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2860022",
+   "label": "Arco de Darwin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2031843",
+   "label": "península de Södertörn",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q928900",
+   "label": "The Universe",
+   "why": "not of the theme"
+  }
+ ],
+ "ancient-cities": [
+  {
+   "id": "Q213246",
+   "label": "Alphen aan den Rijn",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134735",
+   "label": "Gus-Khrustalny",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q103377",
+   "label": "Alexandrov",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134296",
+   "label": "Vyazniki",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134528",
+   "label": "Gorokhovets",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q762099",
+   "label": "Bogolyubovo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6454",
+   "label": "Calais",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q202422",
+   "label": "Salamis Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q323500",
+   "label": "Eburones",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q618600",
+   "label": "Makronisos",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q1199713",
+   "label": "Batavia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q844930",
+   "label": "Classical Athens",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q639876",
+   "label": "Durlach",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20498960",
+   "label": "Durankulak archaeological complex",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q870867",
+   "label": "Taga Castle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1632711",
+   "label": "Huaca del Sol",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1668419",
+   "label": "Paleo Trikeri",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3866848",
+   "label": "Mstyora",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4220670",
+   "label": "Kimzha",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2309998",
+   "label": "Zellik",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10365480",
+   "label": "Ruins of Tróia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4810504",
+   "label": "Astacus in Bithynia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1681440",
+   "label": "Attic Tetrapolis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3440349",
+   "label": "La Imperial",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3410547",
+   "label": "Pueblo de Los Angeles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5207638",
+   "label": "Căpâlna Fortress",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q618020",
+   "label": "Bănița Fortress",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6935864",
+   "label": "Mundo Perdido",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4347810",
+   "label": "Pegrema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30314986",
+   "label": "Qasr Usaykhim",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q105944717",
+   "label": "Saint Paul's Well",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12065255",
+   "label": "Parque Arqueológico de Pafos",
+   "why": "not of the theme"
+  }
+ ],
+ "seas": [
+  {
+   "id": "Q208035",
+   "label": "Guantánamo Bay",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q1890653",
+   "label": "Porto",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q805287",
+   "label": "Ballito",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q280224",
+   "label": "Moldauhafen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4537471",
+   "label": "Yalta port",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7943692",
+   "label": "Vuosaari Harbour",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q137463062",
+   "label": "Muara Angke Fishing Port",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1662947",
+   "label": "Landeyjahöfn",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1259677",
+   "label": "Myrtos Beach",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2497224",
+   "label": "Tai O",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q336509",
+   "label": "Ċirkewwa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2728229",
+   "label": "Tseung Kwan O",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2707105",
+   "label": "Portus Julius",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2921024",
+   "label": "Lisan Peninsula",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q58655",
+   "label": "Greene Peninsula",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q427371",
+   "label": "Borgarfjörður Eystri",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q639326",
+   "label": "Gorey",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1134388",
+   "label": "Coroa Vermelha",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16897249",
+   "label": "St Justinian",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3327628",
+   "label": "Costa Ártabra",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q756421",
+   "label": "Intracoastal Waterway",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q568217",
+   "label": "Harbours in Vienna",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1423108",
+   "label": "Timor Gap",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2001466",
+   "label": "Norwegian continental shelf",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1536954",
+   "label": "Skandinavienkai",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12492649",
+   "label": "Krueng Cunda River",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q922019",
+   "label": "GIUK",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4166460",
+   "label": "lago Donuzlav",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1682481",
+   "label": "lago Santa Lucía",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q105837504",
+   "label": "Playa de la Calobra",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q108749320",
+   "label": "Piscina de San Pedro",
+   "why": "not of the theme"
+  }
+ ],
+ "waterfalls": [
+  {
+   "id": "Q291233",
+   "label": "Churchill River",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1539726",
+   "label": "Smallwood Reservoir",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5118378",
+   "label": "Chutes de la Kagera",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7198428",
+   "label": "cataratas Pissing Mare",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q8061385",
+   "label": "montaña Yuntai",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1746476",
+   "label": "Little Kyll",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6720622",
+   "label": "Ma'in Hot Springs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7144690",
+   "label": "Pathampuzha",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7825410",
+   "label": "Toranmal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2722748",
+   "label": "Marble Rocks",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q37863",
+   "label": "Lake Trahlyta Spillway",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1552126",
+   "label": "Grüner See",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7331108",
+   "label": "Richtis Gorge",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7294683",
+   "label": "Ras al Helal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7162316",
+   "label": "Penchalakona",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7398706",
+   "label": "Saffold Dam",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7354521",
+   "label": "Rock Island State Park",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6163943",
+   "label": "Jasper Creek",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3110961",
+   "label": "Oneonta Gorge",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5462762",
+   "label": "Flume Gorge",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12001622",
+   "label": "Snarumselva",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4942470",
+   "label": "Bonnington Pavilion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1588316",
+   "label": "Hasenbach",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5984063",
+   "label": "Ibini Ukpabi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q105973592",
+   "label": "Gates of Haast",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7595802",
+   "label": "Staburags",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q885263",
+   "label": "Bloody Fall",
+   "why": "unfit for a classroom"
+  }
+ ],
+ "peninsulas": [
+  {
+   "id": "Q844667",
+   "label": "Vozrozhdeniya Island",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q6453423",
+   "label": "Isle of Lewis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1122196",
+   "label": "Harris",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q640267",
+   "label": "Dejima",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1028611",
+   "label": "Sandy Hook",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1257871",
+   "label": "Three Emperors' Corner",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2835371",
+   "label": "Langlade Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3951389",
+   "label": "Scala dei Turchi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2985654",
+   "label": "Changxing Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14864340",
+   "label": "Edward VIII Plateau",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q32286",
+   "label": "Eastern Shore of Virginia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134037",
+   "label": "Melville Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q390695",
+   "label": "Farther India",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1453927",
+   "label": "Ninety Mile Beach",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4697078",
+   "label": "Ailladie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q991090",
+   "label": "Elizabeth Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1100175",
+   "label": "Blackface Point",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5473800",
+   "label": "Funzi Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15260405",
+   "label": "Muskeg Gap",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15926606",
+   "label": "Heaven Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1740273",
+   "label": "Princes' Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5654626",
+   "label": "Harbor Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6982641",
+   "label": "Navy Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21476315",
+   "label": "Henryk Peak",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24068242",
+   "label": "GAARlandia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q71575210",
+   "label": "Ston Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10682213",
+   "label": "Strömparterren",
+   "why": "not of the theme"
+  }
+ ],
+ "deserts": [
+  {
+   "id": "Q3364870",
+   "label": "Rangeland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1791634",
+   "label": "Western Desert cultural bloc",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5061426",
+   "label": "Central Mexican matorral",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2630050",
+   "label": "Tehuacán Valley matorral",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q641891",
+   "label": "San Lucan xeric scrub",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3307761",
+   "label": "Tamaulipan mezquital",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5060373",
+   "label": "Central Asian northern Desert",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q56893397",
+   "label": "Bogurar doi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6403250",
+   "label": "Khuzestan Plain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21042291",
+   "label": "Dasht-e Leili",
+   "why": "unfit for a classroom"
+  }
+ ]
+}

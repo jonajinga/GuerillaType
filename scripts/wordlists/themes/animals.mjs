@@ -15,6 +15,13 @@ const bands = (body, cuts) => cuts.map((from, k) => body(`FILTER(?s >= ${from}${
 const living = (slug, name, short, about, select, has, not, itis, max = 10000) => ({
   slug, family: "nature", name, short, about, select, max, common: true, scientific: true, ...(itis ? { itis } : {}), facts: { has, not },
 });
+/* The same, for a clade walked in steps. Arabic is left out: most of its
+   names here are the Latin ones spelled in Arabic letters. A theme names
+   the other languages it leaves out: the Spanish bugs are, two in three of
+   them, word for word from English, and half the Russian mollusks are
+   spelled out from the Latin. */
+const SURE = ["en", "es", "fr", "de", "it", "pt", "nl", "pl", "ru", "tr", "id"];
+const crawling = (slug, name, short, about, clade, has, not, itis, more = {}) => ({ ...living(slug, name, short, about, undefined, has, not, itis), clade, langs: SURE, ...more });
 
 export default [
   living("mammals", "Mammals", "Mammals", "mammals", under("wd:Q7377"), "lion", "penguin", ["Mammalia"]),
@@ -35,6 +42,16 @@ export default [
   /* The six families of butterflies, one query each. */
   living("butterflies", "Butterflies", "Butterflies", "butterflies", ["wd:Q59905", "wd:Q41559", "wd:Q156449", "wd:Q158717", "wd:Q232936", "wd:Q838733"].map((c) => under(c, true)), "monarch butterfly", "western honey bee", ["Papilionidae", "Pieridae", "Nymphalidae", "Lycaenidae", "Hesperiidae", "Riodinidae"]),
   living("dragonflies", "Dragonflies and damselflies", "Dragonflies", "dragonflies and damselflies", under("wd:Q25375"), "emperor dragonfly", "western honey bee", ["Odonata"]),
+  /* Too many for one query: walked genus by genus (fetch-wikidata.mjs). */
+  crawling("spiders", "Spiders", "Spiders", "spiders", "Q1357", "giant house spider", "western honey bee", ["Araneae"]),
+  crawling("true-bugs", "Aphids, cicadas, and other bugs", "Bugs", "the true bugs: aphids, cicadas, shield bugs, and their kin", "Q26371", "bed bug", "western honey bee", ["Hemiptera"], { langs: SURE.filter((l) => l !== "es") }),
+  crawling("grasshoppers", "Grasshoppers and crickets", "Grasshoppers", "grasshoppers, crickets, and locusts", "Q167810", "European mole cricket", "western honey bee", ["Orthoptera"]),
+  crawling("crustaceans", "Crabs, shrimp, and their kin", "Crustaceans", "crustaceans: crabs, lobsters, shrimp, and their kin", "Q25364", "American lobster", "giant squid", ["Crustacea"]),
+  crawling("mollusks", "Snails, clams, and other mollusks", "Mollusks", "mollusks: snails, slugs, clams, squid, and octopuses", "Q25326", "giant squid", "American lobster", ["Mollusca"], { langs: SURE.filter((l) => l !== "ru") }),
+  crawling("bees-wasps-ants", "Bees, wasps, and ants", "Bees, wasps", "bees, wasps, ants, and sawflies", "Q22651", "honey bee", "European mole cricket", ["Hymenoptera"]),
+  crawling("flies", "Flies and mosquitoes", "Flies", "flies, mosquitoes, and midges", "Q25312", "yellow fever mosquito", "western honey bee", ["Diptera"]),
+  crawling("beetles", "Beetles", "Beetles", "beetles, weevils, and ladybirds", "Q22671", "Colorado potato beetle", "western honey bee", ["Coleoptera"]),
+  crawling("moths", "Moths", "Moths", "moths", "Q28319", "luna moth", "monarch butterfly", ["Lepidoptera"], { without: "Q756153", notIn: ["butterflies"] }),
   {
     slug: "dinosaurs", family: "nature", name: "Dinosaurs", short: "Dinosaurs", about: "dinosaurs, by the names of their genera",
     /* The two great branches that hold no birds, and the families of the

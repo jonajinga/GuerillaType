@@ -336,6 +336,7 @@ const DESCRIBE = {
   "DELETE /families/:id/members/:member": "Removes a member.",
 
   "GET /trade": "The Trading Post as the account sees it: coins, items, listings, offers and trades.",
+  "GET /trade/listings": "The open listings that anyone may see, for a reader who is not signed in: each thing and what is wanted for it. No one is named.",
   "POST /trade/start": "Starts the account's coin ledger from what the browser holds.",
   "POST /trade/earn": "Credits coins for missions and achievements earned.",
   "POST /trade/add": "Adds, once, the count of a profile that joined the account after its ledger had started.",
@@ -435,6 +436,10 @@ const DESCRIBE = {
   "GET /desk/test-coins": "Coins granted for testing.",
   "POST /desk/test-coins": "Grants test coins to a handle.",
   "POST /desk/test-coins/remove": "Removes a grant.",
+  "GET /keyboards/shelf": "The keyboards on the shelf, newest first, each read from its maker's public page. Anyone may read it.",
+  "GET /desk/keyboard-shelf": "Whose keyboards are on the shelf, and whether each shows now.",
+  "POST /desk/keyboard-shelf": "Puts a codename's keyboard on the shelf.",
+  "POST /desk/keyboard-shelf/remove": "Takes a codename's keyboard off the shelf.",
 };
 
 /* A comment turned into one line, when no entry is written. */

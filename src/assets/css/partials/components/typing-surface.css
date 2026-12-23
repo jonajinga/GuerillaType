@@ -397,6 +397,10 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 .tt-char{position:relative;color:var(--fg-2)}
 .tt-char--correct{color:var(--fg-0)}
 .tt-char--incorrect{color:var(--bad);text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:2px}
+/* The empty room for extra letters (engine/renderer.js, holder) takes no
+   part in the line: in a word laid out as a row, for shuffled letters, it
+   stood first and set the word's height on its line. */
+.tt-held{display:none}
 .tt-char--extra{color:var(--bad);background:color-mix(in oklab, var(--bad) 15%, transparent)}
 /* Skipped without typing (Skip sentence, Skip paragraph): the color of
    text still to type, struck through, so it reads as passed over and

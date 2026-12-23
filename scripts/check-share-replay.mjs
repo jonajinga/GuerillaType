@@ -39,8 +39,8 @@
         the viewer's own, saved with the viewer's numbers and keys and
         never the sharer's, with no request off this site meanwhile. It
         sets no personal best, because its text came from a link.
-     L. A timed run that reached ten words replays those ten and no
-        word past them, before and after Play, on the results card and on
+     L. A timed run that reached ten words replays those ten, the next,
+        and no word past it, before and after Play, on the results card and on
         /r/ (where the words at rest are hidden for the replay), and
         still plays every event to its clock and matches.
 
@@ -251,6 +251,11 @@ const FRAG = new URLSearchParams(FULL_URL.split("#")[1] || "");
 const QUERY = new URLSearchParams(new URL(FULL_URL.split("#")[0]).search);
 chk(FRAG.get("t") === TARGET, "A. the fragment carries the target, whole", (FRAG.get("t") || "").slice(0, 40));
 const LOG = await codec.unpackLog({ r: FRAG.get("r"), ru: FRAG.get("ru") });
+/* The log says first that its run lines up at each space (plans/slips.md).
+   That mark is no key: the player does not play it, and nothing below
+   counts it. */
+chk(!!LOG && codec.linesUp(LOG.entries), "A. the log says which rule the run was typed by");
+if (LOG) LOG.entries = codec.withoutRule(LOG.entries);
 chk(!!LOG && LOG.entries.length === TARGET.length + 2,
   "A. and a keystroke log of every key pressed, the backspace included",
   LOG ? `${LOG.entries.length} entries for ${TARGET.length} chars + 1 retype + 1 backspace` : "did not decode");
@@ -863,6 +868,7 @@ console.log("\nH. a run is played to its last keystroke, or it does not claim to
   chk(timedQ.get("mode") === "time" && Number(timedQ.get("dur")) >= 4,
     "H. it really was a timed run", `mode=${timedQ.get("mode")} dur=${timedQ.get("dur")}`);
   if (!timedLog) await bail("H. the timed run's log has to decode");
+  timedLog.entries = codec.withoutRule(timedLog.entries);
 
   /* dur one second short: the rounding that happens for real whenever
      a run's length lands just above a whole second. */
@@ -945,7 +951,7 @@ console.log("\nI. a pause in the log holds the clock, and says so");
   const withPause = LOG.entries.slice();
   const PAUSE_AT = Math.min(20, withPause.length - 2);
   withPause.splice(PAUSE_AT, 0, [codec.MARK_PAUSE, 0]);
-  const packed = await codec.packLog(withPause, { quantum: 1 });
+  const packed = await codec.packLog([[codec.MARK_RULE, 0], ...withPause], { quantum: 1 });
   const url = `${FULL_URL.split("#")[0]}#v=1&t=${encodeURIComponent(TARGET)}&${packed.key}=${packed.value}`;
   const ctxP = await mkContext();
   const pageP = await ctxP.newPage();
@@ -1074,7 +1080,9 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
     const g = new m.HeadlessRun({ entries: r.entries, text: r.target, prefs: r.prefs, model: r.model });
     const bad = [];
     const wrongAt = [];
-    for (let k = 1; k <= r.entries.length; k++) {
+    /* The keys: the mark that says the run lines up is not one. */
+    const n = g.times.length;
+    for (let k = 1; k <= n; k++) {
       g.advanceTo(g.times[k - 1]);
       while (g.idx < k) g.advanceTo(g.times[g.idx]);
       if (g.lastWrong && g.lastKind === "char") wrongAt.push(k - 1);
@@ -1084,7 +1092,7 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
     }
     r.seek(0);
     g.destroy();
-    return { n: r.entries.length, bad: bad.slice(0, 5), mismatches: bad.length, wrongAt };
+    return { n, bad: bad.slice(0, 5), mismatches: bad.length, wrongAt };
   });
   chk(exact.mismatches === 0, "K. at every one of the run's events the ghost's cursor is where the replay's is",
     exact.mismatches ? JSON.stringify(exact.bad) : `${exact.n} events, 0 apart`);
@@ -1160,8 +1168,8 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
     };
   });
   const viewer = done.st.result;
-  chk(!!viewer && viewer.keylog === TARGET.length && viewer.accuracy === 100,
-    "K. the finished run is the viewer's: their keys, one per character, and their accuracy",
+  chk(!!viewer && viewer.keylog === TARGET.length + 1 && viewer.accuracy === 100,
+    "K. the finished run is the viewer's: their keys, one per character after the mark for the rule, and their accuracy",
     JSON.stringify(viewer));
   chk(Math.abs(viewer.wpm - Number(QUERY.get("wpm"))) > 10, "K. at a speed nobody could mistake for the sharer's",
     `${viewer.wpm} vs ${QUERY.get("wpm")}`);
@@ -1275,7 +1283,9 @@ console.log("\nL. a timed run replays only the words it reached");
    eight that were. A 15-second test, then: nine words and the start of
    a tenth, then the keyboard left alone until the clock runs out. Every
    replay of it (the results card's, and /r/'s before Play and after)
-   holds those ten words and nothing past them, the words at rest on /r/
+   holds those ten words, the one after them, which the rule that lines up
+   at each space may read back (replay.js reachedText), and nothing past
+   that; the words at rest on /r/
    step aside for the replay, and the replay still plays every event to the
    clock and still matches. */
 {
@@ -1309,7 +1319,7 @@ console.log("\nL. a timed run replays only the words it reached");
   for (const ch of typed) await page.keyboard.type(ch, { delay: 70 });
   await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t + 20000 }),
     "L. the timed run ended on its clock");
-  const reached = drawn.slice(0, 10);
+  const reached = drawn.slice(0, 11);
 
   /* The results card's replay, in the This run section of Details
      (December 8, 2026: it was under Compared with you). */
@@ -1318,7 +1328,7 @@ console.log("\nL. a timed run replays only the words it reached");
     "L. the results card's replay mounted");
   const cardWords = wordsOf(await surfaceText(page, "#tt-results-replay [data-replay-surface]"));
   chk(JSON.stringify(cardWords) === JSON.stringify(reached),
-    "L. the results card's replay holds the ten words reached and none past them",
+    "L. the results card's replay holds the ten words reached, the next, and none past it",
     `${cardWords.length} words, last "${cardWords[cardWords.length - 1] || ""}"`);
 
   await waitOr((t) => page.waitForFunction(() => {

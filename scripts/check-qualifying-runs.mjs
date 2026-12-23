@@ -104,6 +104,8 @@ console.log("\n## A. The rule, against every board");
     v("tape", { mode: "tape" });
     v("another length", s0.mode === "time" ? { duration: s0.duration + 1 } : { words: s0.words + 1 });
     for (const [k, val] of Object.entries(RANKED_ENGINE)) {
+      /* Lining up at a space may differ (lb/qualifying.js, engineMatches). */
+      if (k === "lineUp") continue;
       const other = typeof val === "boolean" ? !val : typeof val === "number" ? val + 1 : val === "off" ? "letter" : val === "normal" ? "expert" : "x";
       v(`${k} changed`, { engine: { ...RANKED_ENGINE, [k]: other } });
     }
@@ -171,8 +173,8 @@ console.log("\n## B. The site's source");
   chk(/localStorage\.setItem\(STORE, JSON\.stringify\(\{ handle, tickets \}\)\)/.test(q) && /if \(!s \|\| !handle \|\| s\.handle !== handle\) return null;/.test(q) && /keep\(board, null\);/.test(q), "a ticket is kept for its account until its text is drawn");
   chk(/ticketTtlMs\(board\) \/ 2, \(spec\.duration \|\| 0\) \* 1000 \+ MARGIN_MS/.test(q), "and used only while half its life and the run's length are left");
   chk(/apiFetch\("\/lb\/ticket", \{ method: "POST", body: JSON\.stringify\(\{ board \}\), quiet: true \}\)/.test(q), "the ask is quiet");
-  chk(/const check = preflight\(\{ board: c\.board, text: c\.text, result: r, stopped, expiresAt: c\.ticket\.expiresAt \}\);\s*if \(!check\.ok\) return;/.test(q) && /m\.createRankedRun\(\{ board: c\.board, quiet: true \}\)/.test(q) && /run\.adopt\(c\.ticket, c\.text\);/.test(q),
-    "the card is a ranked run's, only for a run the service would take");
+  chk(/const check = preflight\(\{ board: c\.board, text: c\.text, result: r, stopped, expiresAt: c\.ticket\.expiresAt \}\);\s*if \(!check\.ok && !check\.ruled\) return;/.test(q) && /m\.createRankedRun\(\{ board: c\.board, quiet: true \}\)/.test(q) && /run\.adopt\(c\.ticket, c\.text\);/.test(q),
+    "the card is a ranked run's, only for a run the service would take, or would but for the board's rule");
   const sweep = read("workers/api/src/sweep.ts");
   chk(/DELETE FROM lb_tickets WHERE nonce IN \(SELECT nonce FROM lb_tickets WHERE issued_at < \? LIMIT \?\)/.test(sweep), "unspent tickets are swept by the account service");
   const run = read("src/assets/js/pages/ranked-run.js");
@@ -370,6 +372,37 @@ if (B && built && API) {
     await p.waitForFunction(() => { const v = document.getElementById("tt-ranked-verdict"); return v && v.dataset.state === "posted"; }, null, { timeout: 10000 }).catch(() => {});
     const back = await p.evaluate(() => (document.getElementById("tt-ranked-verdict") || { dataset: {} }).dataset.state);
     chk(back === "posted" && bodies.length === 2 && bodies[1].ticket === `t-${SEED + 1}.sig`, "when the connection returns, it posts, once", JSON.stringify({ back, n: bodies.length }));
+    await ctx.close();
+  }
+  /* A slip, before the boards line up at each space (January 1, 2027):
+     the page scores the run by one rule and the board by another, and
+     the card says so (lb/boards.js, ruleNote). One letter too many, at
+     the first word's end after `after` ms. */
+  for (const [board, path, after, posts] of [["time-15", "/?mode=time&duration=15", 2000, false], ["time-60", "/?mode=time&duration=60", 58200, true]]) {
+    const { ctx, p, bodies } = await open(path);
+    await ready(p);
+    await p.waitForFunction(() => { try { return !!JSON.parse(localStorage.getItem("gt:qualifying-tickets") || "null"); } catch { return false; } }, null, { timeout: 10000 }).catch(() => {});
+    await restart(p);
+    const text = rankedText(board, SEED);
+    chk((await targetOf(p)).startsWith(text), `${board}, with a slip: the ticket's text`);
+    let slipped = false;
+    const t0 = Date.now(), rnd = mulberry32(12);
+    for (const ch of Array.from(text)) {
+      if (await p.evaluate(() => document.getElementById("tt-stage").dataset.state === "done").catch(() => true)) break;
+      if (!slipped && ch === " " && Date.now() - t0 > after) { slipped = true; await p.keyboard.type("e"); await p.waitForTimeout(110); }
+      await p.keyboard.type(ch);
+      await p.waitForTimeout(80 + Math.floor(rnd() * 80));
+    }
+    await p.waitForSelector("#tt-ranked-result", { timeout: 20000 }).catch(() => {});
+    await p.waitForTimeout(2500);
+    const card = await p.evaluate(() => {
+      const t = (q) => ((document.querySelector(q) || {}).textContent || "").trim(), box = document.getElementById("tt-ranked-result");
+      return { verdict: t("#tt-ranked-verdict"), rule: t(".ranked-result__rule"), wide: box ? box.scrollWidth > box.clientWidth + 1 : null };
+    });
+    if (posts) chk(slipped && bodies.length === 1 && card.rule.startsWith(`The board reads this run as ${bodies[0].claimed.wpm.toFixed(2)} wpm at `) && card.rule.endsWith("Until January 1, 2027, it compares each key with the text one place at a time.") && !card.wide,
+      "a slip near the end: the run is posted, and the card gives the board's own figures and why they differ", JSON.stringify({ card, claimed: bodies[0] && bodies[0].claimed }));
+    else chk(slipped && !bodies.length && card.verdict === "Not posted. Until January 1, 2027, the boards compare each key with the text one place at a time, and a slip put this run's later keys out of place." && !card.wide,
+      "a slip near the start: the run is not posted, and the card says why", JSON.stringify({ card, n: bodies.length }));
     await ctx.close();
   }
   {

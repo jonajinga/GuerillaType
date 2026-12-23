@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (slips S3): a slip spoils only its own word (2026-12-22)
+
+- The owner's decision of December 22, 2026 (plans/slips.md). In tests and practice, lessons and letter practice included, typing lines up again at each space. `LINES_UP` in engine/word-line.js is on; false is the way back, and needs nothing else.
+- An extra letter shows in the line, after its word. Hide extra letters, and Show a wrong key at Color only, tint the space instead. Its room is an empty element made with each word, since adding one while a person types has the browser check every :has() rule again; and a word that moved is placed by its first letter, one read, as far as the first line that did not move. On a chapter only the letters near the cursor are placed on that key, and the rest when the keys rest. An extra letter took 5 ms, and 28 on a slow phone; now 1 to 2, and 4 to 8. The cursor is placed before the frame is drawn, not inside the key (_placeSoon). The line under the keyboard that names the finger, and the live numbers, are written into the text already there (util/write-text.js): put in anew at every key, the finger's line cost each frame 1 to 3 ms in the same way. After a paragraph's last word it stands on that word's line. check-caret-proportional compares every letter's remembered place with the true one after every key, and typing-perf has a ceiling for the text alone.
+- A non-breaking space, as Option and Space type on a Mac, is a space (typing-engine.js, onChar). It was one wrong key; under the new rule it would have been an extra letter and joined two words.
+- Strict matching (Settings, Typing test, Mistakes, Advanced; `strictMatching`) is the rule before this. It has no level of its own. Space skips words left the assists; its address leads to Strict matching, and an old profile that has it on is no longer Assisted for it.
+- One place at a time still: ranked runs, until January 1, 2027; races and duels, which stop at a mistake; the number pad, mental math, Morse code, riddles, and numbers in words. A quote typed on the practice page is read for its own board as the board reads every run, and a run sent as a duel goes without its mark.
+- A test or a quote that posts itself is still judged one place at a time until January 1, 2027. Where that changes its speed or accuracy, or keeps it off the board, the card says so in one line (lb/boards.js, ruleNote). From the day tickets name the rule, the line is never wanted again. Which board a test qualifies for does not ask whether it lines up (lb/qualifying.js). A quote run with a slip left in it is not offered as a duel.
+- Back on track and From the pit ask for a run at 80% to come back from (60% before): one slip no longer brings a run that low.
+
 ## Release TBA (key bar): the phone's bar is five keys (2026-12-23)
 
 - Bar 1 of the boards (plans/icons.md), the owner's choice. The capsule of glass is a plate with five keycaps on it; the current part's key is held down and lit, and so is You while its menu is open.
@@ -34,6 +44,27 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Read again at double the text size on a phone: an icon in a page stops growing at 24 px, a row that opens a page has its value under its name, the games stand one to a row, and Settings' switch goes under its title.
 - npm run icons, new, holds the table of meanings, a link to its own icon, every name asked for, and that nothing pasted comes back. The gates that pinned an old drawing read the family instead.
 - The old set's notice and license file go, since none of its drawings are left.
+
+## Release TBA (world-places): places of the world (2026-12-23)
+
+- Thirteen themes (scripts/wordlists/themes/places.mjs), in a family of their own, Places: 148 lists in twelve languages, 35,333 entries in English, all by Wikidata's own labels (CC0).
+- A name stands in a language only where that language's Wikipedia has an article on the place (`paged`; fetch-wikidata.mjs asks for the articles, build-themes.mjs reads them). That left out most labels copied from another language.
+- The lists are too long to read whole. Samples of 200 a language were read three times, and in English and Spanish every list but cities, rivers, and national parks was read whole, with the 300 best known of those three. What each reading showed was mended, by its cause where it had one, in scripts/wordlists/place-names.mjs: the word for the kind of place small or large by the language's rule, an entry in the wrong theme, a kind word left in English, and places on the Moon and other worlds (notes/word-list-readings.md).
+- The word lists page has more than 200 rows now, so it no longer stops at 200 and asks to show more: they are folded, and all stand there.
+- Deserts are left out in five languages, and waterfalls in three, where fewer than 100 names remain.
+
+## Release TBA (small-animals): insects, spiders, and creatures with shells (2026-12-22)
+
+- Nine themes (scripts/wordlists/themes/animals.mjs): spiders, bugs, grasshoppers, crustaceans, mollusks, bees and wasps and ants, flies, beetles, and moths. 48 lists: 10,282 English entries, 64,193 scientific names, and seven languages where enough names are sure. Sources are Wikidata's own labels and ITIS, both CC0.
+- These clades are too large for one query, so fetch-wikidata.mjs walks them genus by genus (`clade`), and `without` takes a branch out: butterflies are not among the moths.
+- Left out: Arabic in all nine, since most of its names are the Latin ones spelled in Arabic letters; the bugs in Spanish; the mollusks in Russian; and every list under 100 names.
+- Every list but the scientific ones was read whole, and a fresh reading of 1,343 entries found 2 errors (notes/word-list-readings.md). The capitals of the older lists are judged without the new names (`evidence` in build-themes.mjs), so none of them changed.
+- A few names are held out in every language.
+
+## Release TBA (medicine-read): medicine read whole in Italian, Polish, and Russian (2026-12-22)
+
+- The medical lists of these three languages, 21,693 entries, were read from end to end, the last of the twelve. 752 entries were respelled or left out, and a fresh reading of 200 in each found 1 error in Italian and none in Polish or Russian (notes/word-list-readings.md).
+- Held out in every language: seven conditions and tests of the genitals or of sex, and three names that demean the people who have the condition. "Leprechaun", "harelip", and "eunuch" join the words no list may hold (HURTFUL).
 
 ## Release (to be numbered): larger letters, and a few last faults (2026-12-22)
 
@@ -298,7 +329,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
 ## Release TBA (M9): the card comes sooner (2026-12-23)
 
-- plans/motion-2.md, M9. At six times slower, from the last key to the card painted: 3.7 s to 1.6 s with a history of 1,000 runs, and 0.86 s to 0.69 s for a new visitor. Its own drawing went from 1.7 s to 0.3 s.
+- plans/motion-2.md, M9. At six times slower, from the last key to the card painted: 3.4 s to 1.3 s with a history of 1,000 runs, and 0.89 s to 0.67 s for a new visitor. Its own drawing went from 1.5 s to 0.3 s.
 - The wait was mostly one thing done over and over: between the last key and the card the stored profiles were read and parsed 123 times. The end of a run and its card are each one pass now, with one reading between saves (profiles.js, readingOnce), and 23 parses. A save made inside a pass reads afresh and lets the shared copy go; everything that listens for a save shares one reading.
 - engine/missions.js wrote out every day of the year for each task of the year's mission, several times a run. The days are kept, and each task asks only for the days that hold something.
 - The store for replays opens a second into the first run, so the card does not wait for it. The words' chart is drawn when its section opens, not while nobody can see it.

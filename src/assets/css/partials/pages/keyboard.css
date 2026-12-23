@@ -51,7 +51,7 @@
 .wb-sound[hidden]{display:none}
 
 /* The build's name, a pop-up button, Undo, and Type on it: one line. */
-.wb-build{display:flex;align-items:center;gap:var(--space-2);min-width:0}
+.wb-build{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-width:0}
 .wb-name{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap-target);max-width:100%;padding:0 var(--space-3);border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.2;text-align:left;cursor:pointer;min-width:0}
 .wb-name:hover{background:var(--bg-2)}
 .wb-name__text{min-width:0;font-weight:var(--fw-semibold);overflow-wrap:anywhere}

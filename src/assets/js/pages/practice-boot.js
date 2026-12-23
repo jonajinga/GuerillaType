@@ -29,7 +29,8 @@ import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
 import { createPuzzle } from "./puzzle-run.js";
 import { isQuizMode, hasLength, quizChoicesFromParams, quizAddress } from "../puzzles/quiz-modes.js";
-import { isPuzzleMode } from "../puzzles/kinds.js";
+import { isPuzzleMode, KINDS as PUZZLE_KINDS } from "../puzzles/kinds.js";
+import { runLinesUp } from "../engine/word-line.js";
 import { normalChoices, choicesLine as mathChoices } from "../puzzles/math.js";
 import { hasMathChoices, mathFromParams, keptMath, toggleOp, mathAddress, mathPill, mathOptionsWord, morseFromParams, morseAddress, morseOptionsWord, padFromParams, padAddress, padPill, padOptionsWord } from "../puzzles/puzzle-bar.js";
 import { isSeqMode, choicesFromParams as seqChoicesFromParams, seqOfMode, modeOfSeq, variantOf, variantWords, pillText, seqAddress } from "../sequences/seq-modes.js";
@@ -1270,7 +1271,6 @@ const state = {
   // caret. startEngine() re-derives this per run, because a challenge
   // can impose its own rule.)
   freedom: testConfig(profile).stopOnError === "letter" ? false : settings.freedom !== false,
-  spaceSkipsWords: !!prefs.spaceSkipsWords,
   forgiveErrors: !!prefs.forgiveErrors,
   ignoreCapitalization: !!prefs.ignoreCapitalization,
   skipPunctuation: !!prefs.skipPunctuation,
@@ -1830,38 +1830,39 @@ function runConfig() {
   const cfg = scopeRules(tc, ruleScope(), tc.failRulesAlso);
   const rules = activeChallenge ? challengeRules(activeChallenge) : {};
   /* A challenge turns the assists off for its run (the owner's
-     decision of 8 November 2026): Space skips words, Forgive errors,
-     Ignore capitalization and Skip punctuation would each clear a goal
-     the card does not mean. Its own rules are laid over that. */
+     decision of 8 November 2026): Forgive errors, Ignore capitalization
+     and Skip punctuation would each clear a goal the card does not mean. Its own rules are laid over that. */
   const assists = activeChallenge
-    ? { spaceSkipsWords: false, forgiveErrors: false, ignoreCapitalization: false, skipPunctuation: false }
-    : { spaceSkipsWords: state.spaceSkipsWords, forgiveErrors: state.forgiveErrors, ignoreCapitalization: state.ignoreCapitalization, skipPunctuation: state.skipPunctuation };
+    ? { forgiveErrors: false, ignoreCapitalization: false, skipPunctuation: false }
+    : { forgiveErrors: state.forgiveErrors, ignoreCapitalization: state.ignoreCapitalization, skipPunctuation: state.skipPunctuation };
   /* Dictation: a voice says neither punctuation nor capitals, so both
      are passed over unless the person asked to type them. */
   if (!activeChallenge && dictation && dictation.assists) { assists.ignoreCapitalization = true; assists.skipPunctuation = true; }
   /* A riddle's answer and Morse code (pages/puzzle-run.js): the same two. */
   if (!activeChallenge && puzzle && puzzle.owns(state.mode) && puzzle.assists) { assists.ignoreCapitalization = true; assists.skipPunctuation = true; }
-  const out = Object.assign({}, cfg, assists, { splitAt: 0 }, rules);
+  /* Typing lines up again at each space (engine/word-line.js), unless the
+     person chose Strict matching, or this kind of run is matched place by
+     place. A ranked run, a race and a duel say their own rule below. */
+  const lineUp = runLinesUp({ strict: cfg.strictMatching, kind: puzzle && puzzle.owns(state.mode) ? PUZZLE_KINDS[state.mode] : null });
+  const out = Object.assign({}, cfg, assists, { splitAt: 0, lineUp }, rules);
   if (ranked) return Object.assign(out, ranked.engineConfig());
   /* testConfig reads an old "Allow forward typing past errors" turned
      off as "letter", fresh from the profile (this page's own copy of
      the settings is read once, at load). */
   out.freedom = out.stopOnError !== "letter";
   /* The rule level counts every assist that is switched on
-     (engine/test-rules.js), as it counts Space skips words under strict
-     space. */
+     (engine/test-rules.js). */
   out.rule = ruleWord(out);
-  /* Stop on error, Letter: the cursor waits for the right key. Neither
-     assist that would carry it past a wrong letter acts, Forgive
-     errors' dropped letter nor Space skips words' jump, as Word refuses
-     both at the space (typing-engine.js, _spaceBlocked). Turned off
+  /* Stop on error, Letter: the cursor waits for the right key. Forgive
+     errors, which would carry it past a wrong letter, does not act, as
+     Word refuses it at the space (typing-engine.js, _spaceBlocked). Turned off
      here, not in the engine, so the run's share mask says what the
      engine did and a replay of it agrees. */
-  if (!out.freedom) { out.forgiveErrors = false; out.spaceSkipsWords = false; }
+  if (!out.freedom) out.forgiveErrors = false;
   /* Delete on error does the same, for the same reason: each assist
      would leave a mistake behind a key that is there to be typed again
      (the input extras, plans/options.md section 6). */
-  if (out.deleteOnError !== "off") { out.forgiveErrors = false; out.spaceSkipsWords = false; }
+  if (out.deleteOnError !== "off") out.forgiveErrors = false;
   /* A run that can fail is the only kind that needs undoing. */
   out.canFail = out.difficulty !== "normal" || !!(out.minWpm || out.minAcc || out.minBurst);
   return out;
@@ -3993,7 +3994,6 @@ function startEngine(target) {
   state.strictSpace = rc.strictSpace;
   runPrefs = {
     stopOnError: rc.freedom ? "off" : "letter",
-    spaceSkipsWords: rc.spaceSkipsWords,
     forgiveErrors: rc.forgiveErrors,
     ignoreCapitalization: rc.ignoreCapitalization,
     skipPunctuation: rc.skipPunctuation,
@@ -4121,7 +4121,7 @@ function startEngine(target) {
     /* Settings > While you type > Frame rate: the live numbers' and the
        timer bar's redraws a second, 0 for as many as the screen draws. */
     fpsLimit: Number(((getActive() || profile).preferences || {}).fpsLimit) || 0,
-    spaceSkipsWords: rc.spaceSkipsWords,
+    lineUp: rc.lineUp === true,
     forgiveErrors: rc.forgiveErrors,
     /* The input extras (plans/options.md, section 6): a capital typed
        with the wrong Shift is a wrong key, judged by the hand the
@@ -10391,7 +10391,6 @@ let rulesChanged = false;
    Settings applies to the next test without a reload. */
 function refreshAssists() {
   const pr = ((getActive() || profile).preferences) || {};
-  state.spaceSkipsWords = !!pr.spaceSkipsWords;
   state.forgiveErrors = !!pr.forgiveErrors;
   state.ignoreCapitalization = !!pr.ignoreCapitalization;
   state.skipPunctuation = !!pr.skipPunctuation;
@@ -10403,7 +10402,7 @@ function ruleNow(scope) {
   const cfg = testConfig(getActive() || profile);
   const pr = ((getActive() || profile).preferences) || {};
   const run = scopeRules(cfg, scope === undefined ? ruleScope() : scope, cfg.failRulesAlso);
-  return ruleWord({ ...run, spaceSkipsWords: !!pr.spaceSkipsWords, forgiveErrors: !!pr.forgiveErrors, ignoreCapitalization: !!pr.ignoreCapitalization, skipPunctuation: !!pr.skipPunctuation });
+  return ruleWord({ ...run, forgiveErrors: !!pr.forgiveErrors, ignoreCapitalization: !!pr.ignoreCapitalization, skipPunctuation: !!pr.skipPunctuation });
 }
 function syncRulesButton() {
   /* An endless run's rule (release 182): Stop on error or Sudden death. */

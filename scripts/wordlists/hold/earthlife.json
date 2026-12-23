@@ -1545,6 +1545,51 @@
    "id": "Q5428701",
    "label": "factitious diarrhea",
    "why": "names self-harm, or harm done to feign an illness"
+  },
+  {
+   "id": "Q874586",
+   "label": "Peyronie's disease",
+   "why": "about sex or the genitals"
+  },
+  {
+   "id": "Q1640632",
+   "label": "Labial fusion",
+   "why": "about sex or the genitals"
+  },
+  {
+   "id": "Q4779465",
+   "label": "aphallia",
+   "why": "about sex or the genitals"
+  },
+  {
+   "id": "Q5118576",
+   "label": "Chyloderma",
+   "why": "about sex or the genitals"
+  },
+  {
+   "id": "Q9256161",
+   "label": "eunuchism",
+   "why": "a name that demeans the people who have it"
+  },
+  {
+   "id": "Q9390597",
+   "label": "fertile eunuch syndrome",
+   "why": "a name that demeans the people who have it"
+  },
+  {
+   "id": "Q6311294",
+   "label": "Jumping Frenchmen of Maine",
+   "why": "a name that demeans the people who have it"
+  },
+  {
+   "id": "Q580754",
+   "label": "self-defeating personality disorder",
+   "why": "about sex"
+  },
+  {
+   "id": "Q1779438",
+   "label": "piblokto",
+   "why": "a name that demeans the people who have it"
   }
  ],
  "medicines": [
@@ -3429,6 +3474,21 @@
    "id": "Q138326984",
    "label": "myelogram",
    "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q7233770",
+   "label": "Postage stamp test",
+   "why": "about sex or the genitals"
+  },
+  {
+   "id": "Q7307346",
+   "label": "reflex anal dilation",
+   "why": "about sex or the genitals"
+  },
+  {
+   "id": "Q2776622",
+   "label": "head transplant",
+   "why": "not a treatment"
   }
  ],
  "medical-instruments": [
@@ -4693,6 +4753,11 @@
    "id": "Q130632727",
    "label": "Microneedles",
    "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q13194990",
+   "label": "Field dressing",
+   "why": "violence"
   }
  ],
  "symptoms": [

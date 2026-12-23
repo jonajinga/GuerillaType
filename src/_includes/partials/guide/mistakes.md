@@ -4,9 +4,27 @@ A mistake is a key that is not the one the text asks for. These settings decide 
 
 ### What counts as a mistake
 
-A wrong key counts when you press it. Fixing it with Backspace does not take the mistake back, so your accuracy counts it and the results card shows it. A space typed inside a word is a wrong key for that letter, and so is a letter typed where a space belongs. With Opposite-hand Shift on, a capital typed with the wrong Shift is a wrong key too.
+A wrong key counts when you press it. Fixing it with Backspace does not take the mistake back, so your accuracy counts it and the results card shows it. With Opposite-hand Shift on, a capital typed with the wrong Shift is a wrong key too.
 
 The settings are in [Typing test](/settings/typing-test/), under Mistakes. **Advanced**, under Show a wrong key, opens the rest.
+
+<h3 id="slips">A slip spoils only its own word</h3>
+
+Typing lines up again at every space, so one slip never makes the rest of a test wrong.
+
+| The slip | What happens | What it counts |
+|---|---|---|
+| A letter too many | It shows after the word, in red, and the cursor waits for the space. | One wrong key, and the word earns no speed. |
+| A letter missed | The letters after it in that word are out of place. Space goes on to the next word. | The keys out of place, and the space that came early. |
+| Space pressed early | The cursor goes on to the next word, and the letters left are missed. | One wrong key, and the word earns no speed. |
+| Space missed | The next word's letters show after the word you were on. When you press Space, both words fall into place. | One wrong key. Both words count. |
+| Space pressed twice | The cursor waits at the next word. | One wrong key, and no word is spoiled. |
+
+Backspace takes back one key at a time, whatever that key did. A speed counts whole right words, so a word you leave with a mistake adds nothing until you go back and fix it. If you skip a whole word or type one twice, the test cannot tell, and you must go back.
+
+{% if site.accounts.enabled %}[Live races](/guide/typing-race/) and [duels](/guide/duels/) stop at a mistake until you fix it. Ranked runs, the number pad,{% else %}The number pad{% endif %} and the modes that hide their text compare each key with the text one place at a time.
+
+**[Strict matching](/settings/typing-test/#pref-strictMatching)** does that in every test. One letter too many or too few makes the keys after it wrong until you go back and fix it. Every test worked this way before December 2026. It starts off, and it never changes a test's [level](/guide/rule-levels/).
 
 ### Stop on error
 
@@ -18,7 +36,7 @@ The settings are in [Typing test](/settings/typing-test/), under Mistakes. **Adv
 | Each word | You type on, and the space that would leave a word with a mistake in it does nothing until the word is right. |
 | Each letter | The cursor stays at a wrong key until you press the right one. |
 
-It wins over the assists: with Each letter or Each word, neither Forgive errors nor Space skips words can leave a mistake behind you. Two older controls, **[Stop cursor on error](/settings/typing-test/#pref-stopOnError)** and **[Allow forward typing past errors](/settings/typing-test/#set-freedom)**, are this one set to Each letter or to Off.
+It wins over Forgive errors: with Each letter or Each word, it cannot leave a mistake behind you. Two older controls, **[Stop cursor on error](/settings/typing-test/#pref-stopOnError)** and **[Allow forward typing past errors](/settings/typing-test/#set-freedom)**, are this one set to Each letter or to Off.
 
 ### Delete on error
 
@@ -32,7 +50,7 @@ It wins over the assists: with Each letter or Each word, neither Forgive errors 
 | Word | The word typed so far. |
 | Word, hard | The word typed so far, and on a word's first letter the space before it. |
 
-Forgive errors and Space skips words do nothing while Delete on error is on. With Stop on error at Each letter, the cursor still waits at the wrong letter.
+Forgive errors does nothing while Delete on error is on. A wrong key never moves the cursor on, so there is nothing to line up. With Stop on error at Each letter, the cursor still waits at the wrong letter.
 
 ### Backspace
 
@@ -49,11 +67,11 @@ Forgive errors and Space skips words do nothing while Delete on error is on. Wit
 - *Both* shows what you typed in the letter's place and the letter under it.
 - *Color only* shows neither.
 
-**[Hide mistakes while typing](/settings/typing-test/#pref-blindMode)** gives no right or wrong coloring while you type. The mistakes are still counted, and the results card shows them. **[Hide extra letters](/settings/typing-test/#pref-hideExtraLetters)** stops a letter typed where a space belongs from being drawn under the space. The space still turns red, and the mistake still counts.
+**[Hide mistakes while typing](/settings/typing-test/#pref-blindMode)** gives no right or wrong coloring while you type. The mistakes are still counted, and the results card shows them. **[Hide extra letters](/settings/typing-test/#pref-hideExtraLetters)** stops a letter typed past the end of a word from being shown. The space after the word turns red instead, and the mistake still counts.
 
 ### Spaces in a test
 
-**[Space inside a word is a mistake](/settings/typing-test/#pref-strictSpace)** makes a space typed inside a word a mistake on that letter even when Space skips words or Forgive errors is on. It wins over both, and over Ignore a space before a word.
+**[Space inside a word is a mistake](/settings/typing-test/#pref-strictSpace)** makes a space typed inside a word a mistake on that letter, and the cursor stays in the word. It wins over Forgive errors and over Ignore a space before a word.
 
 **[Ignore a space before a word](/settings/typing-test/#pref-ignoreLeadSpace)** makes a space typed before a word's first letter do nothing. Off, it is a mistake.
 
