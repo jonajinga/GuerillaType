@@ -16,7 +16,7 @@ Your streak stays alive while your last day with a run is today or yesterday. Mi
 
 ### What a long streak earns
 
-A 100-day streak earns the Hundred-day streak achievement, and gear that is earned and never sold: see [Gear you earn](/guide/gear-you-earn/). A [season mission](/guide/the-season-mission/) counts days of practice, not days in a row.
+A 100-day streak earns the Hundred-day streak achievement. No gear asks for days in a row: [Gear you earn](/guide/gear-you-earn/) counts days of practice, and so does a [season mission](/guide/the-season-mission/).
 
 ### Streaks and the daily goal
 

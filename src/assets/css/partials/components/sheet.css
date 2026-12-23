@@ -54,6 +54,14 @@
   .dialog[open],.rules-dialog[open],.shortcuts-overlay[open]{animation:sheet-in var(--t-enter) var(--ease-spring)}
 }
 
+/* The one sheet for every thing is a box in the
+   middle from 640 px: full width, the sheet covered the page's own
+   picture while a thing was tried on. */
+@media (min-width:640px){
+  .sheet.item-sheet{inset:0;margin:auto;width:min(35rem,92vw);height:fit-content;max-height:min(90vh,52rem);padding-bottom:0;border-radius:calc(var(--radius) * 2)}
+  .sheet.item-sheet > .sheet__grip{display:none}
+}
+
 /* The fade out of every sheet and dialog that shares this frame. The test's
    setup sheet is a flex column only while open (practice.css), so while it
    fades it keeps the column: the layout moves to the base rule and the

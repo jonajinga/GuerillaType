@@ -305,7 +305,7 @@ else {
     }, own);
     /* A card is a place a page marks for an item's drawing: a keyboard's, a shelf's, a row's or the stock list's. */
     const MARK = "[data-kb], [data-art], [data-shop-art], [data-qart], [data-qkey]";
-    /* A card inside a part of the page that is not shown (what waits under See all, a shelf of another season) is drawn when it is shown, so it is not read here. */
+    /* A card inside a part of the page that is not shown (another part of the Shop) is drawn when it is shown, so it is not read here. */
     const cards = () => p.evaluate((MARK) => [...document.querySelectorAll(MARK)].filter((el) => !el.closest("[hidden]")).map((el) => {
       const svg = el.querySelector("svg"), row = el.closest("li, button, a");
       return { id: el.dataset.kb || el.dataset.art || el.dataset.shopArt || el.dataset.qkey || (el.dataset.qart ? `q:${el.dataset.qart}` : ""), old: el.dataset.kb ? el.dataset.kbView !== "portrait" : false, portrait: !!svg && svg.classList.contains("shop-art"), inner: svg ? svg.innerHTML : "", box: svg ? svg.getAttribute("viewBox") : "", hidden: !!svg && (svg.getAttribute("aria-hidden") === "true" || el.getAttribute("aria-hidden") === "true"), focus: svg ? svg.getAttribute("focusable") : "", tab: !!svg && svg.hasAttribute("tabindex"), name: row ? row.textContent.trim().slice(0, 80) : "" };
@@ -331,18 +331,24 @@ else {
     };
     const kinds = (test) => IDS.filter((id) => test(SHOP_ART[id].kind)).length;
 
-    /* The shelves hold what is for sale today and not yet owned (release 432); what is earned waits under See all, and a seasonal thing waits for its season. */
+    /* The shelves hold what is for sale today and not yet owned (release 432); what is earned has a shelf of its own, and a seasonal thing waits for its season. */
     const { ITEMS, forSale, FEATS } = await import("../src/assets/js/engine/depot.js");
     const onSale = (test) => ITEMS.filter((it) => SHOP_ART[it.id] && test(SHOP_ART[it.id].kind) && !own.includes(it.id) && !FEATS[it.id] && forSale(it, new Date())).length;
     await p.goto(`${B}/${shopFile.replace("index.html", "")}`, { waitUntil: "load" });
     await p.waitForSelector(".depot-sec", { timeout: 15000 }).catch(() => {});
-    const NAME = { you: "You", keyboards: "Keyboards", quarters: "Quarters" };
+    const NAME = { you: "You", typing: "Typing", keyboards: "Keyboards", quarters: "Quarters" };
     /* site.quarters.shown (put away on December 20, 2026): with it off the room's part is not in the page, so it is not read. */
-    for (const [part, test] of [["you", (k) => !k.startsWith("keyboard-") && !k.startsWith("q-")], ["keyboards", (k) => k.startsWith("keyboard-")], ...(QUARTERS_SHOWN ? [["quarters", (k) => k.startsWith("q-")]] : [])]) {
+    const typingKind = (k) => /^(cursor|effect)/.test(k);
+    for (const [part, test] of [["you", (k) => !k.startsWith("keyboard-") && !k.startsWith("q-") && !typingKind(k)], ["typing", typingKind], ["keyboards", (k) => k.startsWith("keyboard-")], ...(QUARTERS_SHOWN ? [["quarters", (k) => k.startsWith("q-")]] : [])]) {
       const tab = await p.$(`[data-part="${part}"]`);
       if (tab) await tab.click();
-      await p.evaluate(() => { for (const d of document.querySelectorAll("details.depot-sec")) if (!d.closest("[hidden]")) d.open = true; });
+      /* Every shelf to its last card; a drawing is made as its card comes near, so the window is made tall for a moment. */
+      for (let k = 0; k < 60; k++) if (!(await p.evaluate(() => { const b = document.querySelector('[data-depot-panel]:not([hidden]) [data-shelf-all][aria-expanded="false"]'); if (b) b.click(); return !!b; }))) break;
+      await p.waitForTimeout(400);
+      const size = p.viewportSize();
+      await p.setViewportSize({ width: size.width, height: 60000 });
       await settle();
+      await p.setViewportSize(size);
       const shown = (await cards()).filter((c) => SHOP_ART[c.id] && test(SHOP_ART[c.id].kind));
       /* The quarters' shelves follow the person's own quarters (a style is for the step they have reached), so what is shown is held, and at least one card is asked for. */
       if (kinds(test)) hold(`the Shop, ${NAME[part]}`, shown, part === "quarters" ? 1 : onSale(test));

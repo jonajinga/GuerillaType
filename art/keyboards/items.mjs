@@ -47,6 +47,6 @@ export const UNIQUE_ITEMS = Object.entries(ALIVE).map(([a, v]) => ({ id: v.id, k
    and a lights mode for a spotless run at 80 wpm. */
 export const EARNED_ITEMS = [
   { id: "keyboard-caps-gold", kind: "Keycap set", name: "Keycaps, gold", tier: "revolutionary", price: null, note: "Gold caps for the whole course.", def: { form: "60", keycaps: { colorway: "gold" } } },
-  { id: "keyboard-streak-100", kind: "Keyboard", name: "Keyboard, the hundred-day board", tier: "revolutionary", price: null, note: "A split board in graphite and gold, for a hundred days in a row.", def: { form: "split", keycaps: { colorway: "gold" }, case: { material: "graphite" } } },
+  { id: "keyboard-streak-100", kind: "Keyboard", name: "Keyboard, the hundred-day board", tier: "revolutionary", price: null, note: "A split board in graphite and gold, for a hundred days of practice.", def: { form: "split", keycaps: { colorway: "gold" }, case: { material: "graphite" } } },
   { id: "keyboard-lights-afterglow", kind: "Lights", name: "Lights, afterglow", tier: "revolutionary", price: null, note: LIGHTS.afterglow.note, def: { ...PLAIN, lights: { mode: "afterglow" } } },
 ];

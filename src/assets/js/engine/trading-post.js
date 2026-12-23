@@ -14,30 +14,36 @@
    Trading Post is ever sold for money (CLAUDE.md). Pure: no DOM, no
    storage. */
 
-import { itemById, neverSold, idKind, REWARDS, DROP_MIN, DROP_MAX, PRICES, SOLD_GRADES, GRADE_NAMES, SLOTS } from "./depot.js";
+import { itemById, neverSold, idKind, REWARDS, dropCoinsOn, PRICES, SOLD_GRADES, GRADE_NAMES, SLOTS } from "./depot.js";
 import { priceOfKey, sellPriceOfKey, isSellableKey, SELL_SHARE, THINGS, FRAMES } from "./quarters.js";
 import { serviceIdEnd } from "./service.js";
+import { YEAR_OWN_FROM } from "./missions.js";
+import { quartersShown, isQuartersId } from "../util/quarters-switch.js";
 
 export { GRADE_NAMES, SLOTS };
 
 /* Fair limits (plans/guerrilla-theme.md, "Fair limits"). */
 export const LISTING_CAP = 10;         // open listings per person (the owner, December 13, 2026)
-export const OFFER_CAP = 10;           // offers a person has waiting at once
+export const OFFER_CAP = 20;           // offers a person has waiting at once (the owner, November 24, 2026)
 /* An item just received waited a day before it could be listed; the owner
-   dropped the wait (December 13, 2026). Coins still wait (HOLD_DAYS). */
+   dropped the wait (December 13, 2026), and on December 22, 2026 the wait
+   of three days on the coins a trade brings: they arrive with the trade. */
 export const COOLDOWN_HOURS = 0;       // an item just received waits this long
 export const COOLDOWN_MS = COOLDOWN_HOURS * 3600 * 1000;
-/* Gear a trade brought still waits a day before it is sold back to the
-   Shop, so a trade cannot turn gear into coins at once and step around
-   the coins' own wait (HOLD_DAYS). */
+/* Gear a trade brought waits a day before it is sold back to the Shop. It
+   can be listed or traded at once. */
 export const SELLBACK_HOURS = 24;
 export const SELLBACK_MS = SELLBACK_HOURS * 3600 * 1000;
-export const MAX_COINS = 10000;        // the most a listing may ask, or an offer give
-/* Coins a trade brings arrive this many days later, and only then can
-   be spent or traded again (release 246), so coins cannot be passed on
-   from account to account as fast as accounts are made. */
-export const HOLD_DAYS = 3;
-export const HOLD_MS = HOLD_DAYS * 86400 * 1000;
+/* The most coins a trade may move for a thing: this many times what the
+   Shop asks for it (coinCap), said beside every amount. MAX_COINS is that
+   for the dearest grade. */
+export const PRICE_TIMES = 2;
+export const MAX_COINS = PRICE_TIMES * Math.max(...Object.values(PRICES).filter(Boolean));
+/* In NEW_DAYS days an account may be sent at most NEW_COINS by accounts
+   less than NEW_DAYS days old, all trades together. */
+export const NEW_DAYS = 30;
+export const NEW_MS = NEW_DAYS * 86400 * 1000;
+export const NEW_COINS = 1600;
 /* The one import, by the account's age (release 246): a new account is
    given at most IMPORT_START_COINS of the coins its browser counted, and
    IMPORT_DAY_COINS more each day it is old, until all have arrived.
@@ -72,6 +78,22 @@ export function tradable(id) {
   return !!it && !neverSold(it);
 }
 
+/* What the Shop asks for a thing that can change hands, in or out of its
+   season, or null. */
+export function shopPrice(id) {
+  if (!tradable(id)) return null;
+  const it = itemById(id);
+  return (it ? PRICES[it.grade] : sellPriceOfKey(id)) ?? null;
+}
+/* "Shop price 150. Sells back for 75.": the band every listing is read
+   against. */
+export const bandText = (id) => { const p = shopPrice(id); return p ? `Shop price ${n(p)}. Sells back for ${n(Math.floor(p * SELL_SHARE))}.` : ""; };
+/* The most coins that may change hands for it. */
+export const coinCap = (id) => { const p = shopPrice(id); return p ? p * PRICE_TIMES : MAX_COINS; };
+/* The two figures, in a line: beside an amount being typed, and as the
+   service's answer to one that is over. */
+export const capLine = (id) => { const p = shopPrice(id); return p ? `The Shop price is ${n(p)}. A trade can bring up to ${n(coinCap(id))} coins for it.` : ""; };
+
 /* What a listing wants, or what an offer gives: one item, or an amount
    of GuerillaCoin. Anything else is null. */
 export function cleanTerms(v) {
@@ -97,13 +119,6 @@ export function termsText(t) {
   return coinsText(t.coins);
 }
 
-/* A Unique item's place in its run, "14 of 250". No item has a number
-   yet: Unique runs are not sold or dropped (plans/boards.md, "The
-   Trading Post", Next), so this is "" until one has. */
-export function numberText(serial, of) {
-  const s = Number(serial), o = Number(of);
-  return Number.isInteger(s) && Number.isInteger(o) && s >= 1 && s <= o ? `${n(s)} of ${n(o)}` : "";
-}
 export const gradeName = (id) => {
   const it = itemById(id);
   if (it) return GRADE_NAMES[it.grade];
@@ -117,14 +132,15 @@ export const ready = (gotAt, now = Date.now()) => Number.isFinite(Date.parse(got
 
 /* The last day of a mission's period: daily:<day> its day, weekly and
    campaign:<Monday> the Sunday after, monthly:<yyyy-mm> the month's last
-   day, annual:<yyyy> December 31. */
+   day, annual:<yyyy> the last day of the next year, since a person's own
+   year begins on their own day (engine/missions.js, yearPeriod). */
 export function periodEnd(id) {
   const [kind, key] = String(id).split(":");
   const utc = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
   if (kind === "daily") return key;
   if (kind === "weekly" || kind === "campaign") { const [y, m, d] = key.split("-").map(Number); return utc(y, m - 1, d + 6); }
   if (kind === "monthly") { const [y, m] = key.split("-").map(Number); return utc(y, m, 0); }
-  if (kind === "annual") return `${key}-12-31`;
+  if (kind === "annual") return `${Number(key) + (Number(key) >= YEAR_OWN_FROM ? 1 : 0)}-12-31`;
   /* A Service milestone, service:<week>:<n> (release 311): its week's
      Sunday. */
   if (kind === "service") return serviceIdEnd(id);
@@ -156,13 +172,15 @@ export function creditOf(kind, value, o = {}) {
     /* An achievement (ach:<id>, release 206) has no period: it pays once,
        whenever it is reported, since an account that started before
        achievements paid was never credited for them. The service's own
-       record of each ref keeps it to once. */
-    if (!k || (k !== "achievement" && !(periodEnd(value) >= from))) return null;
+       record of each ref keeps it to once. The first run finished
+       (first:run) is the same. */
+    if (!k || (k !== "achievement" && k !== "first" && !(periodEnd(value) >= from))) return null;
     return { ref: String(value), coins: REWARDS[k] };
   }
   if (kind === "drop") {
-    const c = Math.round(Number(coins));
-    if (!DAY_RE.test(String(value)) || value > latest || value < from || !(c >= DROP_MIN && c <= DROP_MAX)) return null;
+    if (!DAY_RE.test(String(value)) || value > latest || value < from) return null;
+    const c = dropCoinsOn(value, coins);
+    if (c == null) return null;
     return { ref: `drop:${value}`, coins: c };
   }
   return null;
@@ -342,10 +360,16 @@ export const capText = (open) => `${open} of ${LISTING_CAP} listings open`;
 /* A dispatch in the Field Post (workers/api/src/social/inbox.ts, kind
    "trade"): an offer on your listing, a counter to your offer, or a
    finished trade. `by` is the other trader's codename, `item` the
-   listed item's id. */
+   listed item's id. While your room is put away (util/quarters-switch.js)
+   a room thing is not named. */
 export function dispatchText(what, by, item) {
   const name = termsText({ item }) || "your item";
   const who = by || "Someone";
+  if (isQuartersId(item) && !quartersShown()) {
+    if (what === "offer") return `${who} made an offer on a listing of yours.`;
+    if (what === "counter") return `${who} countered an offer of yours.`;
+    if (what === "done") return `Your trade with ${who} is done.`;
+  }
   if (what === "offer") return `${who} made an offer for your ${name}.`;
   if (what === "counter") return `${who} countered your offer for the ${name}.`;
   if (what === "done") return `Your trade with ${who} for the ${name} is done.`;

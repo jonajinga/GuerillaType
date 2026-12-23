@@ -4,7 +4,7 @@
 
 ### How you get one
 
-The [Shop](/guide/supply-depot/) sells whole keyboards and the parts of a keyboard, at {{ quartersGuide.prices.standard }}, {{ quartersGuide.prices.rare }} or {{ quartersGuide.prices.unique }} coins by grade. What you buy goes to [your items](/guide/your-cache/), where {% if site.quarters.on %}**Put on your desk** places it and **Take off your desk** clears the desk.{% else %}a whole keyboard has **Use it**, which makes it the one you type on, and **Stop using it**, which puts the plain keyboard back.{% endif %} A part has **Fit it on the workbench** instead, which opens [the workbench](/guide/the-workbench/) at that part. The Shop also has {{ keyboardsGuide.earnedCount }} keyboard things that are earned and never sold. They wait under See all with how to earn them:
+The [Shop](/guide/supply-depot/) sells whole keyboards and the parts of a keyboard, at {{ quartersGuide.prices.standard }}, {{ quartersGuide.prices.rare }} or {{ quartersGuide.prices.unique }} coins by grade. What you buy goes to [your items](/guide/your-cache/), where {% if site.quarters.on %}**Put on your desk** places it and **Take off your desk** clears the desk.{% else %}a whole keyboard has **Use it**, which makes it the one you type on, and **Stop using it**, which puts the plain keyboard back.{% endif %} A part has **Fit it on the workbench** instead, which opens [the workbench](/guide/the-workbench/) at that part. The Shop also has {{ keyboardsGuide.earnedCount }} keyboard things that are earned and never sold. They wait on the shelf named **Earned, never sold**, with how to earn them:
 
 {% for e in keyboardsGuide.earned %}- {{ e.name }}, for {{ e.how }}
 {% endfor %}
@@ -27,6 +27,10 @@ A keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} show
 {% if site.accounts.enabled %}- On your [public page](/you/page/), on its own card, with its cable, wrist rest and mat, while **Show my keyboard** is on.
 {% endif %}
 [Use the plain keyboard](/settings/keyboard/#pref-plainKeyboard), in Settings, turns the {% if site.quarters.on %}desk {% else %}{% endif %}keyboard off for the keyboard under your typing text and the key map. A part your build wears comes first, then its board, then the plain keyboard.
+
+### Marks a keyboard earns
+
+A keyboard's sheet, in [Your items](/you/items/), says how long you have typed on it while it was the one {% if site.quarters.on %}on your desk{% else %}in use{% endif %}, and marks {{ boardMarks | join(", ") | replace(", 100", " and 100") }} hours. A mark is earned by typing alone. It pays nothing and is never lost, and a keyboard you sell back keeps its hours in case you buy it again. The time is counted from December 2026 on.
 
 ### Parts you own
 

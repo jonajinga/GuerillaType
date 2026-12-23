@@ -39,7 +39,7 @@ import { setCodename, rankTag } from "../social/rank-tag.js";
 import { insigniaSvg } from "../og/rank-art.js";
 import { speedText, speedUnit, speedValue, speedUnitOf } from "../util/speed-unit.js";
 import { totalsOf } from "../engine/service.js";
-import { ledgerOf } from "../engine/depot.js";
+import { coinsNow } from "../social/my-coins.js";
 import { headLine } from "../util/service-line.js";
 import { daysBack, rangeEnd, speedDays, meanOf } from "../stats/kept-range.js";
 
@@ -258,18 +258,15 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
       svc.querySelector("[data-you-service-n]").textContent = t ? Number(t.week.pts).toLocaleString("en-US") : "0";
       svc.setAttribute("aria-label", t ? headLine(t.week.pts, t.all.pts) : "Service points this week");
     }
-    /* Your coins: this browser's count (engine/depot.js), and the account
-       service's own once it has been seen (social/trade-sync.js, loaded
-       only for a signed-in person, so no account module loads otherwise). */
+    /* Your coins, the one figure (social/my-coins.js). */
     const coins = head.querySelector("[data-you-coins]");
     if (coins) {
       let n = 0;
-      try { n = p ? ledgerOf(p).balance : 0; } catch {}
+      try { n = coinsNow().coins; } catch {}
       coins.textContent = Number(n || 0).toLocaleString("en-US");
       if (document.documentElement.hasAttribute("data-signed-in")) {
         import("../social/trade-sync.js").then((m) => { 
           const purse = m.keptPurse();
-          if (purse) coins.textContent = Number(purse.coins).toLocaleString("en-US");
           /* Coins still on their way, under the two counts (release 612b). */
           const text = m.comingLine(purse);
           let line = head.querySelector("[data-you-coming]");

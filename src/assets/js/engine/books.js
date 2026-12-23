@@ -30,6 +30,7 @@
    Pure: no DOM, no storage. scripts/check-books.mjs tests it in node. */
 
 import { ledgerOf, depotOf, itemById, bankedAt, cleanTrade, paidOf } from "./depot.js";
+import { indexProfile, firstDayOf, yearPeriod } from "./missions.js";
 import { quartersShown } from "../util/quarters-switch.js";
 import { purchasesQ, salesQ, priceOfKey, thingById, kindById, styleById, frameById, PREFIX as Q } from "./quarters.js";
 import { weeksOf, weekOf, weekStart, totalsOf, milestonesOf, weekCoins, nextMilestone, parseServiceId, MILESTONE_POINTS, MILESTONE_COINS, WEEK_COIN_CAP, MILESTONES_A_WEEK } from "./service.js";
@@ -51,7 +52,7 @@ export const PAY_KINDS = Object.freeze([
   ["depot", "Shop"], ["quarters", "Room"], ["trade", "Trades"],
 ]);
 /* One kind's name in a CSV row. */
-const KIND_ONE = Object.freeze({ mission: "Mission", achievement: "Achievement", drop: "Supply drop", service: "Service milestone", depot: "Shop", quarters: "Room", trade: "Trade" });
+const KIND_ONE = Object.freeze({ mission: "Mission", achievement: "Achievement", drop: "Supply drop", service: "Service milestone", depot: "Shop", quarters: "Room", trade: "Trade", race: "Live race", way: "On the way", count: "Set right" });
 export const kindName = (k) => KIND_ONE[k] || "";
 
 /* "Time 60s", "Words 50", "Quote": what a run was, in a few words. */
@@ -66,9 +67,12 @@ export function runName(s, modeName = (m) => m) {
 }
 
 /* site.quarters.shown (put away on December 20, 2026): a past room purchase
-   or sale stays as a line, a true record, but with the room away it
-   links nowhere. */
-const roomHref = () => (quartersShown() ? "/you/room/" : "");
+   or sale stays as a line at its price, a true record the balance needs,
+   but with the room away it names nothing, draws nothing and links
+   nowhere: "A purchase", "A sale back", listed with the Shop's own. A
+   trade says "an item". */
+const roomKind = (what, awayWhat, item) => (quartersShown() ? { kind: "quarters", what, href: "/you/room/", item } : { kind: "depot", what: awayWhat, href: "", item: "" });
+const isRoom = (id) => typeof id === "string" && id.startsWith(Q);
 
 /* A quarters key's name: a thing's, a kind's, a style's or a frame's. */
 function quartersName(key) {
@@ -88,13 +92,14 @@ function anyName(id) {
 const the = (name) => (name ? `the ${name}` : "an item");
 const listOf = (xs) => (xs.length <= 2 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}`);
 
-/* When a mission's period ends, as ISO (local time), or now if it runs on. */
-function periodEnd(kind, key, now) {
+/* When a mission's period ends, as ISO (local time), or now if it runs
+   on. `first` is the person's first day, for their year. */
+function periodEnd(kind, key, now, first) {
   let end;
   if (kind === "daily") end = endOfDay(key);
   else if (kind === "weekly" || kind === "campaign") { const d = dayOf(key); end = endOfDay(localDayIso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6))); }
   else if (kind === "monthly") { const [y, m] = key.split("-").map(Number); end = endOfDay(localDayIso(new Date(y, m, 0))); }
-  else end = endOfDay(`${key}-12-31`);
+  else end = endOfDay(yearPeriod(key, first).to);
   return Date.parse(end) > +now ? new Date(now).toISOString() : end;
 }
 
@@ -123,14 +128,18 @@ const weekShort = (week) => { const s = weekStart(week); if (s == null) return "
    `entries` newest first, each { key, kind, at (ISO, or "" for an
    undated one, which comes last), coins (signed), what, sub, href, bal
    (the balance after it), run (the run's id, for a drop) }.
+   `account` is { coins, way } once the account service keeps the coins
+   (social/my-coins.js): its figure is the balance, and one entry at the
+   top says what is on the way, and another where its count and this
+   browser's differ, so the list always adds up to it.
    `names` maps an achievement's id to its name. `modeName` names a mode. */
-export function payBook(profile, now = new Date(), { names = {}, modeName } = {}) {
+export function payBook(profile, now = new Date(), { names = {}, modeName, account = null } = {}) {
   const p = obj(profile);
   const l = ledgerOf(p, now);
   const dep = depotOf(p);
   const runs = Array.isArray(p.sessions) ? p.sessions.filter((s) => s && typeof s.at === "string") : [];
   const runAt = new Map(runs.map((s) => [s.at, s]));
-  const out = [];
+  const out = [], first = firstDayOf(indexProfile(p));
   const push = (e) => out.push({ sub: "", href: "", run: "", ...e });
 
   for (const e of l.earned) {
@@ -138,6 +147,9 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
     if (e.kind === "achievement") {
       const id = e.id.slice(4);
       push({ key: e.id, kind: "achievement", at, coins: e.coins, what: `Achievement: ${names[id] || id.replace(/-/g, " ")}`, href: "/stats/#achievements" });
+    } else if (e.kind === "first") {
+      /* The first run finished, paid once: dated when it was counted. */
+      push({ key: e.id, kind: "mission", at, coins: e.coins, what: "Your first run", href: "/stats/" });
     } else if (e.kind === "race") {
       /* A live race finished (release 543), at the end of its day when
          it was banked later. */
@@ -153,7 +165,7 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
     } else {
       const key = e.id.slice(e.kind.length + 1);
       /* Likewise a mission is done inside its period. */
-      const endAt = periodEnd(e.kind, key, now);
+      const endAt = periodEnd(e.kind, key, now, first);
       const when = at && at <= endAt ? at : endAt;
       push({ key: e.id, kind: "mission", at: when, coins: e.coins, what: missionWhat(e.kind, key, when), href: "/you/missions/" });
     }
@@ -178,31 +190,41 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
     if (!price) return;
     seenQ.add(key);
     const n = quartersName(item);
-    push({ key: `buy:${key}`, kind: "quarters", at: typeof obj(r).at === "string" ? r.at : "", coins: -paidOf(r, price), what: n.step ? `Built step ${n.step} of your room` : `Bought ${the(n.name)} for your room`, href: roomHref(), item: n.step ? "" : item });
+    push({ key: `buy:${key}`, at: typeof obj(r).at === "string" ? r.at : "", coins: -paidOf(r, price), ...roomKind(n.step ? `Built step ${n.step} of your room` : `Bought ${the(n.name)} for your room`, "A purchase", n.step ? "" : item) });
   };
   for (const [k, r] of Object.entries(dep.bought)) if (k.startsWith(Q)) qBuy(k, k, r);
   for (const b of purchasesQ(p)) if (b.key !== b.id && !seenQ.has(b.key)) qBuy(b.key, b.id, dep.buys[b.key]);
   for (const x of salesQ(p)) {
     const n = quartersName(x.id);
-    push({ key: `sold:${x.key}`, kind: "quarters", at: x.at, coins: x.coins, what: `Sold back ${the(n.name)} from your room`, href: roomHref(), item: x.id });
+    push({ key: `sold:${x.key}`, at: x.at, coins: x.coins, ...roomKind(`Sold back ${the(n.name)} from your room`, "A sale back", x.id) });
   }
   /* Trades that moved coins (the Trading Post, with accounts). */
   for (const [tid, raw] of Object.entries(dep.trades)) {
     const t = cleanTrade(tid, raw);
     if (!t || !t.coins) continue;
-    const gave = t.out.map(anyName).filter(Boolean).map((n) => `the ${n}`);
-    const got = t.in.map(anyName).filter(Boolean).map((n) => `the ${n}`);
+    const hide = !quartersShown();
+    const said = (ids) => ids.map((id) => (hide && isRoom(id) ? "an item" : anyName(id) ? the(anyName(id)) : "")).filter(Boolean);
+    const gave = said(t.out), got = said(t.in);
+    const moved = [...t.in, ...t.out].find((id) => !(hide && isRoom(id))) || "";
     const sub = [gave.length ? `Gave ${listOf(gave)}` : "", got.length ? `${gave.length ? "got" : "Got"} ${listOf(got)}` : ""].filter(Boolean).join(", ");
-    push({ key: `trade:${tid}`, kind: "trade", at: t.at, coins: t.coins, what: t.handle ? `Trade with ${t.handle}` : "Trade", sub, href: "/you/trades/", item: t.in[0] || t.out[0] || "" });
+    push({ key: `trade:${tid}`, kind: "trade", at: t.at, coins: t.coins, what: t.handle ? `Trade with ${t.handle}` : "Trade", sub, href: "/you/trades/", item: moved });
   }
 
   /* Newest first; an undated entry last. Entries at the same moment keep
      a fixed order, so a reload lists them the same way. */
-  const rank = { trade: 0, quarters: 1, depot: 2, drop: 3, achievement: 4, service: 5, race: 6, mission: 7 };
+  const rank = { way: -2, count: -1, trade: 0, quarters: 1, depot: 2, drop: 3, achievement: 4, service: 5, race: 6, mission: 7 };
   out.sort((a, b) => (a.at === b.at ? (rank[a.kind] - rank[b.kind]) || (a.key < b.key ? -1 : 1) : !a.at ? 1 : !b.at ? -1 : a.at < b.at ? 1 : -1));
   let bal = l.balance;
+  if (account) {
+    const way = Math.max(0, Math.round(account.way) || 0);
+    const off = Math.round(account.coins) + way - l.balance;
+    const at = new Date(now).toISOString();
+    if (off) out.unshift({ key: "account", kind: "count", at, coins: off, what: "Set right by your account", sub: "Its count of your coins and this browser's differ", href: "", run: "" });
+    if (way) out.unshift({ key: "way", kind: "way", at, coins: -way, what: "On the way", sub: "Yours, and not yet arrived", href: "/you/trades/", run: "" });
+    bal = Math.round(account.coins);
+  }
   for (const e of out) { e.bal = bal; bal -= e.coins; }
-  return { summary: { balance: l.balance, earned: l.earnedTotal, spent: l.spentTotal, traded: l.traded + l.soldTotal }, entries: out };
+  return { summary: { balance: account ? Math.round(account.coins) : l.balance, way: account ? Math.max(0, Math.round(account.way) || 0) : 0, earned: l.earnedTotal, spent: l.spentTotal, traded: l.traded + l.soldTotal }, entries: out };
 }
 
 /* The Service book, as of `nowMs`:

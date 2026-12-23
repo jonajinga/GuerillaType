@@ -170,8 +170,8 @@ export function fieldReport(profile, monday, { speed = (w) => wpmText(w), unit =
   const weak = weakestKeys(p, 1)[0] || null;
   /* The missions. */
   const c = campaignOf(ix, days[0], now);
-  const missions = c.done ? "You finished the daily mission on all seven days, so the week's campaign is complete."
-    : c.count ? `You finished the daily mission on ${num(c.count)} of the seven days.` : "";
+  const missions = c.done ? `You finished the daily mission on ${c.count === 7 ? "all seven days" : `${num(c.count)} days`}, so the week's campaign is complete.`
+    : c.count ? `You finished the daily mission on ${num(c.count)} of the ${num(c.need)} days a campaign asks for.` : "";
   /* The Coach's result for this week, when its log holds one. */
   const logged = coachState(p).log.find((o) => o && o.week === days[0]);
   const coach = logged ? { text: lastWeekWords(logged, unit).title, href: "/coach/" } : null;
