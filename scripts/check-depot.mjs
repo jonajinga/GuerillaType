@@ -782,6 +782,7 @@ if (B && built) {
       p.on("request", (r) => { if (/\/og\/depot-art\.js/.test(r.url())) whole.push(r.url()); });
       await p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
       await p.waitForSelector("[data-depot-me] svg", { timeout: 5000 }).catch(() => {});
+      await p.waitForSelector("#depot-sec-earned-you", { timeout: 5000 }).catch(() => {});
       const N = 6;
       const first = await p.evaluate(() => {
         const secs = [...document.querySelectorAll('[data-depot-panel="you"] .depot-sec')];

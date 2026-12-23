@@ -315,12 +315,16 @@ function paint() {
    owned or earned has changed: the profile is not counted again. */
 let goods = null;
 const repaint = () => { if (scope && scope.alive && goods) paintGoods(getActive(), balanceNow()); };
+/* Which part is on show, or the finding's list. */
+function showPart(finding) {
+  for (const pnl of root.querySelectorAll("[data-depot-panel]")) pnl.hidden = pnl.dataset.depotPanel !== (finding ? "find" : part);
+  for (const b of root.querySelectorAll("[data-part]")) b.setAttribute("aria-pressed", String(!finding && b.dataset.part === part));
+}
 /* The part on show, or what was found. Only what changed is drawn again. */
 function paintGoods(p, bal, whole = false) {
   const words = fold(term).split(/\s+/).filter(Boolean);
   const finding = words.length > 0;
-  for (const pnl of root.querySelectorAll("[data-depot-panel]")) pnl.hidden = pnl.dataset.depotPanel !== (finding ? "find" : part);
-  for (const b of root.querySelectorAll("[data-part]")) b.setAttribute("aria-pressed", String(!finding && b.dataset.part === part));
+  showPart(finding);
   const st = goods;
   const say = q("[data-depot-found]");
   if (finding) {
@@ -766,7 +770,7 @@ function start(el, opts, sc) {
   part = "you";
   try { const was = sessionStorage.getItem(PART_KEY); part = PARTS.includes(was) ? was : "you"; } catch { /* storage off */ }
   if (PARTS.includes(opts.part)) part = opts.part;
-  scope.on(root, "click", (e) => { const b = e.target.closest("[data-part]"); if (b) { setPart(b.dataset.part); clearFind(); allOpen = new Set(); repaint(); } });
+  scope.on(root, "click", (e) => { const b = e.target.closest("[data-part]"); if (b) { setPart(b.dataset.part); clearFind(); allOpen = new Set(); showPart(false); scope.later(repaint, 0); } });
   wireSide();
   /* The controls keep what a reload left in them; the page starts whole. */
   clearFind();
