@@ -14,6 +14,7 @@
 })();
 </script>
 <link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="controls.css">
 <link rel="stylesheet" href="trial.css">
 </head>
 <body>
@@ -51,37 +52,36 @@
 </section>
 
 <section class="play" id="play" aria-label="The flight" hidden>
-  <div class="hud" id="hud">
-    <div class="hud-leg"><b id="hud-name"></b><span id="hud-of"></span></div>
-    <div class="hud-worked"><span id="hud-worked-l"></span><b class="num" id="hud-worked"></b></div>
-    <div class="hud-height">
-      <span><span id="hud-height-l"></span> <b class="num" id="hud-height"></b></span>
-      <span class="bar" aria-hidden="true"><i id="hud-bar"></i><em></em></span>
+  <input id="input" class="quiet" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done">
+  <div class="scene" id="scene">
+    <div class="gx-crew stage" id="stage" aria-hidden="true"><canvas id="sky"></canvas></div>
+    <div class="hud" id="hud">
+      <div class="chip hud-leg"><b id="hud-name"></b><span id="hud-of"></span></div>
+      <div class="chip hud-worked"><span class="pips" id="hud-pips" aria-hidden="true"></span><span class="sr" id="hud-worked"></span></div>
+      <ul class="crew-row" id="crew-row" hidden></ul>
+      <span class="hud-gap"></span>
+      <button type="button" class="btn icon" id="say" aria-haspopup="dialog" aria-expanded="false" hidden></button>
+      <button type="button" class="btn icon" id="kbd" hidden><svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M2 1h20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1Z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 5h0M9.600 5h0M14.400 5h0M19 5h0M5 8.500h0M9.600 8.500h0M14.400 8.500h0M19 8.500h0M7 12h10"/></svg></button>
+      <button type="button" class="btn icon" id="pause"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
     </div>
-    <button type="button" class="btn icon" id="pause"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+    <div class="gauge" id="gauge">
+      <span><span class="sr" id="hud-height-l"></span> <b class="num" id="hud-height"></b></span>
+      <span class="track" aria-hidden="true"><i id="hud-bar"></i></span>
+      <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M7 0l4 6H9l4 6H8v2H6v-2H1l4-6H3Z"/></svg>
+    </div>
+    <div class="line-place" id="mine-line"></div>
+    <div class="order-place" id="mine-order"></div>
+    <div class="hands" id="hands" hidden>
+      <p class="hands-cry" id="hands-cry"></p>
+      <p class="hands-word" id="hands-word"></p>
+      <ul class="hands-seats" id="hands-seats"></ul>
+      <p class="hands-end" id="hands-end"></p>
+    </div>
   </div>
-  <ul class="crew-row" id="crew-row" hidden></ul>
-  <div class="gx-crew stage" id="stage" aria-hidden="true"><canvas id="sky"></canvas></div>
-  <div class="deck" id="deck">
-    <div class="col-call" id="col-call">
-      <div class="seat-top" id="mine-top"></div>
-      <div class="hands" id="hands" hidden>
-        <p class="hands-cry" id="hands-cry"></p>
-        <p class="hands-word" id="hands-word"></p>
-        <ul class="hands-seats" id="hands-seats"></ul>
-        <p class="hands-end" id="hands-end"></p>
-      </div>
-    </div>
-    <div class="col-input">
-      <input id="input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done">
-      <button type="button" class="btn" id="say" aria-haspopup="dialog" aria-expanded="false" hidden></button>
-    </div>
-    <div class="col-panel" id="mine-panel"></div>
-    <div class="col-second" id="second" hidden></div>
-    <div class="phrases" id="phrases" hidden></div>
-  </div>
+  <div class="console" id="mine-panel"></div>
+  <div class="second" id="second" hidden></div>
   <p id="toast" aria-hidden="true" hidden></p>
-  <div class="over sheet" id="sheet" role="dialog" aria-label="Say" hidden><div class="card" id="sheet-card"><button type="button" class="btn" id="sheet-close"></button></div></div>
+  <div class="over sheet" id="sheet" role="dialog" aria-label="Say" hidden><div class="card" id="sheet-card"><div class="phrases" id="phrases"></div><button type="button" class="btn" id="sheet-close"></button></div></div>
   <div class="over" id="count" aria-hidden="true" hidden></div>
   <div class="over" id="rest" hidden><div class="card"><p class="kicker" id="rest-made"></p><h2 id="rest-name"></h2><p id="rest-line"></p></div></div>
   <div class="over" id="paused" role="dialog" aria-modal="true" aria-labelledby="paused-title" hidden>

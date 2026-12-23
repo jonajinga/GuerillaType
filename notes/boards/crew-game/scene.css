@@ -1,7 +1,9 @@
-/* The stages of the crew game. Each keeps a ground of its own in both
-   themes, and five stage colors, each at least 3 to 1 against it. */
+/* The stages of the crew game, each the same in both themes. The airship's
+   places are painted (crew-places.js); its ground shows only before the
+   first frame. The raft and the truck keep a ground and five stage colors,
+   each at least 3 to 1 against it. */
 .gx-crew{position:relative;background:var(--crew-ground);overflow:hidden}
 .gx-crew canvas{display:block;width:100%;height:100%}
-.gx-crew[data-setting="airship"]{--crew-ground:#222a52;--crew-1:#f4e7c5;--crew-2:#f3924e;--crew-3:#62b78c;--crew-4:#dcae64;--crew-5:#8b8cc6}
+.gx-crew[data-setting="airship"]{--crew-ground:#1b2448}
 .gx-crew[data-setting="raft"]{--crew-ground:#14333d;--crew-1:#f4e7c5;--crew-2:#f3924e;--crew-3:#72b870;--crew-4:#d6a466;--crew-5:#4fa3c4}
 .gx-crew[data-setting="truck"]{--crew-ground:#2f2244;--crew-1:#f4e7c5;--crew-2:#f08048;--crew-3:#69b489;--crew-4:#d9ab68;--crew-5:#9a86bf}

@@ -24,7 +24,10 @@ export const RULES = Object.freeze({
   DROP: 14,          // height lost for an order that runs out
   SIZE: [4, 4, 5, 5, 6], // controls on a panel, by leg
   GAP: 2.2,           // seconds before a seat's next order, at pace 40
-  GAP_LEAST: 0.6,     // and never less than this
+  PACE_K: [0.5, 0.6, 0.5, 0.5, 0.5, 0.5, 0.52, 0.52], // fixed seconds (BASE, GAP, HANDS_BASE,
+                      // FOG_S) are times (40 / pace) to this, by crew size
+  DROP_K: 0.9,        // DROP is times (40 / the crew's pace) to this
+  GAP_LEAST: 0.3,     // and never less than this
   OTHER: 0.8,         // chance an order is for another seat's panel
   OTHER_TWO: 0.7,     // the same in a crew of two
   SOLO_ASK: 0.7,      // alone: chance a game seat's order is for the person's panel
@@ -34,7 +37,7 @@ export const RULES = Object.freeze({
   BASE: 3,            // seconds every order gets, before its letters
   HOLD: 70,           // keys the holder is allowed for a call of their own, before the work
   SLACK: [0.8, 0.73, 0.67, 0.61, 0.55], // how many times the typing time an order gets
-  EASE: [1, 0.71, 0.87, 0.97, 1.03, 1.07, 1.11, 1.15], // and this many times that, in a crew of 1 to 8
+  EASE: [1, 0.752, 0.87, 0.97, 1.03, 1.07, 1.11, 1.15], // and this many times that, in a crew of 1 to 8
   SOLO_EASE: 0.93,     // the same for one person with game seats
   HANDS: [0, 1, 1, 2, 2], // all-hands events in a leg
   HANDS_BASE: 2.5,    // seconds every seat gets to land the word, before its letters
@@ -44,7 +47,9 @@ export const RULES = Object.freeze({
   FOG: [0, 1, 1, 1, 2], // fog stretches in a leg
   FOG_S: 14,          // and how long each lasts
   SWAPS: [0, 0, 1, 1, 2], // controls carried off in a leg
-  LINE: 4,            // most calls on a seat's line
+  LINE_MOST: [2, 3, 4, 4, 4], // most calls on a seat's line, by leg
+  LINE_HOLD: false,   // true also holds back orders past that, which left crews of 4 and 8 idle
+  WAITING_FIRST: 1,   // WAITING in the first leg
   POINT: 10,          // points a letter, times pace / 40
 });
 
@@ -62,7 +67,7 @@ const same = (a, b) => a.toLowerCase() === b.toLowerCase();
               game seats are decoys
      tune     figures to change in RULES, for the simulator
      on(name, detail)  leg-start, leg-made, made, lost, order, call-done,
-              ring, worked, changed, out, gap, let-go, hands-start,
+              ring, worked, streak, changed, out, gap, let-go, hands-start,
               hands-end, fog-start, fog-end, swap */
 export function voyage({ seats, deck, hands, calling = "open", solo = false, legs = 5, startLeg = 0, rand = Math.random, on = () => {}, tune = {} }) {
   const R = { ...RULES, ...tune };
@@ -75,6 +80,13 @@ export function voyage({ seats, deck, hands, calling = "open", solo = false, leg
      crew. The harmonic mean, since an order waits on its slower hand. */
   const weight = ((n * n) / seats.reduce((a, s) => a + R.WEIGHT_PACE / s.pace, 0)) * (solo ? R.SOLO_WEIGHT : R.CREW[n - 1]);
   const move = R.REF / weight;
+  /* Seconds that are not spent typing follow the pace too, a little less
+     than the typing does, since reading quickens less than the hands. */
+  const slow = (pace) => (R.WEIGHT_PACE / pace) ** R.PACE_K[n - 1];
+  /* The crew's pace, the harmonic mean. A faster crew is dealt more
+     orders in the same time, so each one that runs out costs less. */
+  const crewPace = n / seats.reduce((a, s) => a + 1 / s.pace, 0);
+  const drop = R.DROP * (R.WEIGHT_PACE / crewPace) ** R.DROP_K;
   const ease = solo ? R.SOLO_EASE : R.EASE[n - 1];
   const me = solo ? seats.findIndex((x) => !x.game) : -1;
   const at = (row, leg) => row[Math.min(leg, row.length - 1)];
@@ -85,7 +97,7 @@ export function voyage({ seats, deck, hands, calling = "open", solo = false, leg
     panels: [], orders: [], hands: null, fog: 0, targets: seats.map(() => null),
     tally: seats.map(() => ({ score: 0, points: 0, calls: 0, clean: 0, worked: 0, early: 0, missed: 0, landed: 0, idle: 0 })),
   };
-  let id = 0, started = false, wait = [], plan = [];
+  let id = 0, started = false, wait = [], plan = [], streak = 0;
 
   const pickOf = (list) => list[Math.floor(rand() * list.length)];
   function shuffled(list) {
@@ -96,7 +108,7 @@ export function voyage({ seats, deck, hands, calling = "open", solo = false, leg
     }
     return a;
   }
-  const gapOf = (seat) => Math.max(R.GAP_LEAST, (R.GAP * 40) / seats[seat].pace);
+  const gapOf = (seat) => Math.max(R.GAP_LEAST, R.GAP * slow(seats[seat].pace));
   const fits = (panel, control, without = null) => !panel.some((c) => c !== without && c.name[0] === control.name[0]);
 
   /* Near names: two controls that share a second word, one of them marked
@@ -179,7 +191,13 @@ export function voyage({ seats, deck, hands, calling = "open", solo = false, leg
   const against = (seat) => s.orders.filter((o) => o.holder === seat).length;
   const holderOf = (control) => s.panels.findIndex((p) => p.includes(control));
 
+  const lineMost = () => at(R.LINE_MOST, s.leg);
+  const waitingMost = () => (s.leg === 0 ? R.WAITING_FIRST : R.WAITING);
+  /* Every open order by another seat will stand on a seat's line. */
+  const crowded = (caller) => R.LINE_HOLD && seats.some((_, i) => i !== caller && s.orders.filter((o) => o.caller !== i).length >= lineMost());
+
   function newOrder(caller) {
+    if (crowded(caller)) return false;
     const free = (seat) => against(seat) < R.AGAINST && s.panels[seat].some((c) => !openOn(c));
     const others = seats.map((_, i) => i).filter((i) => i !== caller && free(i));
     const self = free(caller);
@@ -198,7 +216,7 @@ export function voyage({ seats, deck, hands, calling = "open", solo = false, leg
     const setting = pickOf(control.settings.map((_, i) => i).filter((i) => i !== control.at));
     const text = control.orders[setting];
     const work = control.name.length + 1 + control.settings[setting].length;
-    const total = R.BASE + (text.length * keyTime(seats[caller].pace) + (R.HOLD + work) * keyTime(seats[holder].pace)) * at(R.SLACK, s.leg) * ease;
+    const total = (R.BASE * slow(seats[holder].pace) + (text.length * keyTime(seats[caller].pace) + (R.HOLD + work) * keyTime(seats[holder].pace)) * at(R.SLACK, s.leg)) * ease;
     const decoy = solo && !!seats[caller].game && !!seats[holder].game;
     const o = { id: ++id, caller, holder, control, setting, text, words: text.split(" "), typed: 0, lost: new Set(), called: false, left: total, total, decoy };
     s.orders.push(o);
@@ -251,6 +269,7 @@ export function voyage({ seats, deck, hands, calling = "open", solo = false, leg
       rise(R.LIFT * move);
     }
     on("worked", { order: o, early });
+    if (!o.decoy) on("streak", { n: ++streak });
     /* A leg made while all hands are called is made when they are done. */
     if (s.worked < s.need) events();
     else if (!s.hands) legMade();
@@ -270,7 +289,7 @@ export function voyage({ seats, deck, hands, calling = "open", solo = false, leg
       if (i < 0) return;
       const [e] = plan.splice(i, 1);
       if (e.kind === "hands") startHands();
-      else if (e.kind === "fog") { s.fog = R.FOG_S; on("fog-start", {}); }
+      else if (e.kind === "fog") { s.fog = R.FOG_S * slow(crewPace); on("fog-start", {}); }
       else swap();
     }
   }
@@ -278,7 +297,7 @@ export function voyage({ seats, deck, hands, calling = "open", solo = false, leg
     const word = pickOf(hands).word;
     s.hands = {
       word,
-      seats: seats.map((x) => ({ typed: 0, landed: false, left: R.HANDS_BASE + word.length * keyTime(x.pace) * R.HANDS_SLACK })),
+      seats: seats.map((x) => ({ typed: 0, landed: false, left: R.HANDS_BASE * slow(x.pace) + word.length * keyTime(x.pace) * R.HANDS_SLACK })),
     };
     releaseAll();
     on("hands-start", { word });
@@ -443,15 +462,16 @@ export function voyage({ seats, deck, hands, calling = "open", solo = false, leg
       resolve(o, true);
       on("out", { order: o });
       if (!o.decoy) {
+        streak = 0;
         s.tally[o.holder].missed++;
-        fall(R.DROP);
+        fall(drop);
         if (s.over) return;
       }
     }
     for (let i = 0; i < n; i++) {
       if (orderOf(i)) continue;
       wait[i] -= dt;
-      if (wait[i] <= 0 && waitingOf(i).length < R.WAITING) newOrder(i);
+      if (wait[i] <= 0 && waitingOf(i).length < waitingMost()) newOrder(i);
     }
   }
 
@@ -475,10 +495,12 @@ export function voyage({ seats, deck, hands, calling = "open", solo = false, leg
     const shown = s.orders.filter((o) => o.caller !== seat && (direct ? o.called : o.typed > 0 || o.lost.size > 0));
     const mine = shown.filter((o) => o.holder === seat);
     const rest = shown.filter((o) => o.holder !== seat).sort((a, b) => b.id - a.id);
-    return mine.concat(rest.slice(0, Math.max(0, R.LINE - mine.length))).sort((a, b) => a.id - b.id).map((o) => ({
+    return mine.concat(rest.slice(0, Math.max(0, lineMost() - mine.length))).sort((a, b) => a.id - b.id).map((o) => ({
       id: o.id, caller: o.caller, said: saidOf(o), done: o.called, left: o.left, total: o.total,
     }));
   }
+  /* How near the crew is to trouble: the most used clock, 0 to 1. */
+  const strain = () => s.orders.reduce((most, o) => (o.decoy ? most : Math.max(most, Math.min(1, 1 - o.left / o.total))), 0);
   function view(seat) {
     const o = orderOf(seat), target = s.targets[seat], h = s.hands?.seats[seat];
     return {
@@ -492,6 +514,7 @@ export function voyage({ seats, deck, hands, calling = "open", solo = false, leg
       line: lineFor(seat),
       hands: h ? { word: s.hands.word, typed: h.typed, landed: h.landed, left: h.left } : null,
       fog: s.fog,
+      strain: strain(),
       target: !target ? null : target.kind === "order" ? { kind: "order" } : { kind: "control", name: target.control.name },
     };
   }

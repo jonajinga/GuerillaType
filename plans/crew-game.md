@@ -2,7 +2,7 @@
 
 December 23, 2026. The owner asked for a typing game about a crew that keeps a failing machine going by calling orders to one another, in the site's own gorilla theme, to play alone and together, and asked that it be the best of its kind.
 
-This plan is the answer. Nothing in it is built in the site. The trial that can be played, the boards and the sounds are a private page the owner holds; the trial's code is in `notes/boards/crew-game/`, out of the build, written so that the build can start from it. "The crew game" is a working title. The name is decision 1.
+This plan is the answer. Nothing in it is built in the site. The trial that can be played, the boards and the sounds are a private page the owner holds; the trial's code is in `notes/boards/crew-game/`, out of the build, written so that the build can start from it. "The crew game" is a working title. The name chosen is All Hands (section 14).
 
 ## 1. The idea, and what is ours
 
@@ -49,7 +49,8 @@ The other two are kept as pictures only.
 - **All hands.** At moments fixed by the seed, a gust or a flock arrives, everything else waits, and every seat types the same short word (hold fast, duck, lean left). If everyone lands it the crew is in step and the ship rises; each seat that misses costs height. This is the event that hits everyone at once.
 - **Fog.** For a stretch no call rings, however clean. The crew reads.
 - **A swap.** A gust carries a control from one panel to another, and its new holder finds it there.
-- **Pace.** Each seat has its own, the site's Pace. It sizes that seat's clocks and the weight of its score. A round never changes with how it is going.
+- **The line fills by leg.** A seat's line holds two calls at most in the first leg, three in the second, and four after, so a new person has about three things to read at once and a practiced one four or five.
+- **Pace.** Each seat has its own, the site's Pace. Every clock follows it, and so does the cost of an order that runs out, so a typist at their pace has the same chance at 20 as at 110 (section 11). It also weights the score. A round never changes with how it is going.
 - **Score.** Ten a letter for calls finished and controls worked, times the pace's weight. A crew's run also keeps the legs made and the height at the end.
 
 The constants and what they were tuned to are in `notes/boards/crew-game/crew-rules.js` and section 11.
@@ -91,7 +92,7 @@ The games' room has no proof of typing today; it bounds each message and trusts 
 
 ### Whether a board belongs
 
-**Recommended: none across the site at first, and one board later for Today's run alone.** A board of crews invites made-up crews and makes a slow friend a burden, which is the opposite of the game. Each person keeps bests, a camp's week counts the runs, and Today's run alone gets a board (one run a person a day, logs replayed). A board for crews waits until the proof has run for a month, and decision 8 asks the owner.
+**Recommended: none across the site at first, and one board later for Today's run alone.** A board of crews invites made-up crews and makes a slow friend a burden, which is the opposite of the game. Each person keeps bests, a camp's week counts the runs, and Today's run alone gets a board (one run a person a day, logs replayed). A board for crews waits until the proof has run for a month, and open decision 4 asks the owner.
 
 ## 7. Words and access
 
@@ -101,18 +102,20 @@ The games' room has no proof of typing today; it bounds each message and trusts 
 - **With motion off.** The ship stands at its height and moves in steps; nothing bobs, drifts or streaks, and the crew is drawn as seat marks.
 - **Without color.** A seat is a shape as well as a color. A rung control has a bell, a ring of ink and an arrow at the setting. A lost word is three dots on the line and a dotted line under the word in the caller's own order.
 - **Without sound.** Every sound has a mark on the screen; the bell is also drawn.
-- **Sound.** Seventeen sounds made in code in the site's form (`crew-sounds.js`), starting on and low with the switch on the start screen: paper, a speaking tube, a hand bell, wood, canvas and wind. A quiet engine putter was made and is off; decision 9.
-- **The stage** keeps a ground of its own and five colors, as the rule allows. Nothing more is asked for the stage.
+- **Sound.** Seventeen sounds made in code in the site's form (`crew-sounds.js`), starting on and low with the switch on the start screen: paper, a speaking tube, a hand bell, wood, canvas and wind. A quiet engine putter was made and is off.
+- **The stage** is painted with the shared scenery kit (`src/assets/js/games/scenery/`, from the Fireworks work): a place for each leg with its own hour and weather, far land in planes, light on the hull, a lantern in the gondola. The owner has named that scenery the standard and let the rule on colors bend for it, so the stage is no longer held to five. The ship is the game and has the room: the whole upper screen on a computer, and 150 to 230 px on a phone. Trouble shows on the ship (a sagging patch, steam, a list, treetops at the ladder, a torn place where an order ran out) and so does a good stretch (the envelope taut, pennants out).
+- **The controls are machines.** Seventeen kinds (valve, dial, jar, lever, reel, flap, press, lamp, bell, and more) serve the 84 controls. Each stands where its setting is, moves when worked, and trembles when its order is running out. To a screen reader a control is one plain label, "jam valve, at half, wanted wide", and with motion off it steps.
+- **Letters land where they belong:** on the order's slip or on the control itself. The typing field is kept for phones and screen readers and is not seen.
 
 ### Rules this game would need loosened
 
 Each is drawn both ways on the boards, and the trial switches between them.
 
-1. **The mascot acts in a second game.** The rule lets the mascot act "at first only in Keep the Fire". The crew is the heart of this game: a gorilla at each window that leans in as its seat types and looks up when an order runs out. Without the word, each window shows the seat's shape instead; the game plays the same and loses its faces. Proposed wording: "The mascot may act in the crew game's stage as it does in Keep the Fire: never over the text, and not at all with reduced motion." **Recommended:** allow it.
-2. **Several gorillas at once, with bandanas in seat colors.** Up to eight heads, each with a bandana in a color the art standard already fixes. With the seats' shapes these are colors beside the stage's five; decision 4 draws it both ways.
-3. **The start screen's count.** The together screens add a lobby. Its ceilings are new, not raised.
+1. **The mascot acts in a second game.** Settled December 23, 2026: it may, never over the text, and not at all with reduced motion, when each window shows the seat's shape.
+2. **Seat colors.** Each seat's shape, and each gorilla's bandana, is one of the eight colors the art standard fixes. Settled: yes; the shape tells seats apart without color.
+3. **The stage's colors.** The scenery kit's, as Fireworks has them.
 
-Nothing else is asked: no free text, no music, no flashing, no sixth stage color.
+Nothing else is asked: no free text, no music, and nothing that changes brightness more than twice a second.
 
 ## 8. What it takes from what is built
 
@@ -147,7 +150,7 @@ From the simulator, with crews at pace 50, a full run of five legs, and each sea
 | 8 | 347 s | 168 | 2,254 | about 115, and about 30 for coming and going | about 44 GB-s | about 50 |
 
 - **Requests.** A run of eight is at the ceiling `play-cost.test.ts` holds for a round today (115), before the coming and going. T3 gives crew its own figure, or the relay slows to one message a second.
-- **Running time is the limit that binds,** as it is for the raid. A call is always on its way, so the room does not sleep during a run: about 46 GB-s for six minutes, against about 22 for a raid. Of the day's 13,000, with half kept for the races, the rating and sync, that is about 140 full runs a day across the site. A run of three legs is about 215 seconds and 27 GB-s, or about 240 a day. Decision 6 recommends three legs together for this reason and because a round of three and a half minutes is one a crew plays twice.
+- **Running time is the limit that binds,** as it is for the raid. A call is always on its way, so the room does not sleep during a run: about 46 GB-s for six minutes, against about 22 for a raid. Of the day's 13,000, with half kept for the races, the rating and sync, that is about 140 full runs a day across the site. A run of three legs is about 215 seconds and 27 GB-s, or about 240 a day. A run together is three legs for this reason and because a round of three and a half minutes is one a crew plays twice.
 - **Per socket.** The limit of 4 messages a second, with a burst of 12, holds: a seat sends about 1.5 a second while calling.
 - **D1.** No query while a run goes on. At the start the room spends the session check, the daily counts and the block checks it spends today; at the end, the rows of T1's proof and each seat's bests. State is kept in memory and saved at most each 15 seconds, so an eviction loses at most that.
 - **Worker size.** The room needs `crew-rules.js` and `crew-words.js`, about 35 KB of source together, a few KiB compressed, to be measured by `check-worker-size` at C3 against its gate of 2,800 KiB.
@@ -166,24 +169,26 @@ The rules were played by scripted typists in Node (`notes/boards/crew-game/sim.m
 - A lost letter never mattered: the reviewer never once hesitated between two controls. Now the wind takes the whole word, and names that share a word are dealt from the second leg.
 - Alone, the run barely depended on the person (69 percent made at 1.15 of the pace against 48 at 0.85). Now most of the game crew's orders are for the person's panel (92 against 2).
 
-**Runs that bring the mail in, five legs, typists at 0.85, 1 and 1.15 of the pace:**
+**Runs in 100 that bring the mail in, five legs, typists at 0.85 of the pace, at the pace, and at 1.15 of it:**
 
-| Crew | 0.85 | At the pace | 1.15 | A leg |
+| Pace | Alone | Two | Four | Eight |
 |---|---|---|---|---|
-| Alone, with three game crew | 2% | 47% | 92% | 70 s |
-| Two | 6% | 51% | 88% | 62 s |
-| Four | 0% | 53% | 99% | 67 s |
-| Eight | 0% | 53% | 100% | 67 s |
+| 20 | 6 / 46 / 89 | 20 / 54 / 84 | 4 / 44 / 83 | 8 / 66 / 96 |
+| 40 | 4 / 50 / 85 | 8 / 56 / 94 | 1 / 53 / 96 | 1 / 60 / 100 |
+| 80 | 1 / 43 / 94 | 3 / 51 / 96 | 0 / 43 / 100 | 0 / 56 / 100 |
+| 110 | 0 / 53 / 99 | 1 / 61 / 96 | 0 / 59 / 100 | 0 / 64 / 100 |
 
-The curve is steep: with no sinking there is little chance in a run, so a step of Pace decides it. That makes Pace a true ladder, and it means a crew a little under its pace almost never arrives. Whether to soften it (a wider drop, a draw on each run's clocks) is for hands to say.
+A leg lasts 61 to 73 seconds at every pace. Before the clocks followed the pace, pace 20 was won 95 times in 100 and pace 80 never; the cause was that a faster crew is dealt more orders while a lost one cost the same. The curve is steep: with no sinking there is little chance in a run, so a step of Pace decides it. That makes Pace a true ladder, and it means a crew a little under its pace almost never arrives. Whether to soften it is for hands to say.
 
-**A mixed crew of 25, 50 and 90 wpm, each at their own pace:** the open line makes 39 percent of runs; the direct line makes none. With every seat forced to pace 50 the open line makes 1 percent, which is what a seat's own pace buys. Share of time with nothing to do: 5, 6 and 29 percent.
+**What there is to read.** At pace 40 a seat's line holds 1.8 calls on average in leg 1 of a crew of four, 2.6 in leg 2 and 2.8 after, and a seat has 2.9 things to read at once in leg 1 and about 4 later.
+
+**A mixed crew of 25, 50 and 90 wpm, each at their own pace:** the open line makes 46 percent of runs (39 before the clocks followed the pace); the direct line made none. With every seat forced to pace 50 the open line makes 1 percent, which is what a seat's own pace buys. Share of time with nothing to do: 5, 6 and 29 percent.
 
 **Care.** At one wrong key in 15, 25 and 40, a crew of four rings 12, 26 and 40 percent of its calls and makes 13, 40 and 57 percent of its runs. In the simulator a rung call is worked under a second sooner than a rough one, because a scripted reader reads at one fixed speed; how much a ring saves a person is not known.
 
 **The reviewer on the two ways of calling:** the open line "made me read"; the direct line left a seat waiting 26 to 36 percent of the time with almost nothing to read.
 
-**The stage** draws in 0.6 to 0.7 ms a frame on the main thread at the median. **The sounds** each render between 0.09 and 0.31 at the peak before the volume, and under 400 ms unless marked long.
+**The stage,** with the processor slowed four times and no graphics card: 2 to 5 ms a frame at the median and 7 to 11 at the 95th percentile, at 1440 by 600 and at 390 by 230. Each place is painted ahead in a worker; a leg's first frame took up to 58 ms. **The sounds** each render between 0.09 and 0.31 at the peak before the volume, and under 400 ms unless marked long.
 
 ## 12. Gates, ceilings and the rest
 
@@ -205,30 +210,34 @@ S is a day or less of building, M two or three, L a week. Each is one release wi
 
 | # | Release | Size | Needs |
 |---|---|---|---|
-| C1 | The game alone: legs 1 to 5, three game crew, pace, sounds, the stage, the end card; its gate, balance, icon, guide article, four achievements | L | decisions 1, 3, 4 and 5 |
+| C1 | The game alone: legs 1 to 5, three game crew, pace, sounds, the stage and its five places, the machines, the end card; its gate, balance, icon, guide article, four achievements | L | the scenery kit in the site (`task/fireworks-shells`) |
 | C2 | One at a time; Today's run; the logbook; choosing the crew; four more achievements | M | C1 |
 | C3 | Together for two to four by link, friends and camps, on the room as it stands: crew's messages, the room's rules, the phrases, drops and leavers, the mode for two | L | C1 |
 | C4 | Crews of five to eight | M | C3, T3, T4, the cost measured |
 | C5 | Symptoms in the last two legs | S | C1, hands on a sketch |
-| C6 | The board for Today's run | S | T1, decision 8 |
+| C6 | The board for Today's run | S | T1, open decision 4 |
 
 The marks on the end card come with T1, strangers with T2, and neither is this plan's to build.
 
 ## 14. Decisions open
 
-Settled on December 23, 2026: the setting is The Patchwork, and typing is the calling, as section 2 has it.
+Settled on December 23, 2026. By the owner: the setting is The Patchwork, and typing is the calling, as section 2 has it. By the coordinating session in the owner's place, the owner having left the decisions to it while away:
 
-1. **The name.** All Hands; The Mail Run; The Patchwork; Kettle Aloft; Over the Treetops. **Recommended:** All Hands. It is the cry that stops everything in the game and what the game asks of a crew. No search was made for other uses of any of the five.
-2. **A wrong key takes the word, not the letter.** The trial has the word. A letter is kinder and never leaves a guess. **Recommended:** the word.
-3. **The mascot acts in this game** (section 7, rule 1). **Recommended:** yes, and never with reduced motion.
-4. **Seat colors on the stage.** The stage keeps a ground and five colors. Each seat's mark, and each gorilla's bandana, is one of the eight colors the art standard already fixes, as the races' seats are. Counted strictly, that is more than five on the stage. Drawn both ways on the boards: seat colors, and every mark in the stage's cream with the shape alone to tell seats apart. **Recommended:** seat colors, since a person finds their own window by it and the shape still carries it without color.
-5. **Each seat's own pace** sizes its clocks, and a false low pace cheats only the crew's own record; the end card names each pace. **Recommended:** yes, as the raid has it.
-6. **A run together is three legs, with five as the long run.** For the cost (section 10) and because three and a half minutes is a round a crew plays twice. Alone it stays five. **Recommended:** yes.
-7. **Strangers.** **Recommended:** friends, links and camps first, and Play now when T2 ships, as the games plan recommends for the other rooms.
-8. **A board.** **Recommended:** none at first; one for Today's run, alone, once T1 has run a month; none for crews.
-9. **The engine's putter,** a very quiet loop under the run. It would be the second sound on the site that plays without a key, after the fire's crackle. **Recommended:** off.
-10. **How steep a run is** (section 11). **Recommended:** leave it until people have played, then soften only if crews a little under their pace give up.
-11. **A person's own figure at the window,** with what they wear, where Show what I wear is on. **Recommended:** yes, by the shared figure of the Keep the Fire plan.
+- **The name** is All Hands. One search for the name as a typing or party game found no game called that; it was one search, not a clearance.
+- **A wrong key takes the word,** not the letter.
+- **The mascot acts** in this game, never with reduced motion.
+- **Seat colors** on the stage.
+- **A run together is three legs,** with five as the long run. Alone it is five.
+- **Strangers** later, when T2 ships; friends, links and camps first.
+- **No board** at first.
+- **The engine's putter** is off.
+
+Still open:
+
+1. **Each seat's own pace** sizes its clocks, and a false low pace cheats only the crew's own record; the end card names each pace. **Recommended:** yes, as the raid has it.
+2. **How steep a run is** (section 11). **Recommended:** leave it until people have played, then soften only if crews a little under their pace give up.
+3. **A person's own figure at the window,** with what they wear, where Show what I wear is on. **Recommended:** yes, by `figureSvgWith` of `lib/og/figure.js` (drafted on `task/plan-keep-the-fire`), with view "front" and crop "bust". The stage draws each seat through one function, `drawSeat`, so the module replaces only its inside.
+4. **A board for Today's run,** once T1 has run a month. **Recommended:** yes then, alone only, never for crews.
 
 ## 15. Not verified
 
@@ -237,5 +246,7 @@ Settled on December 23, 2026: the setting is The Patchwork, and typing is the ca
 - The simulator's readers read at one fixed speed and never misread. How long a person takes to find a call for their panel, and how much a ring saves, are not known.
 - Nobody has played it in one room, shouting.
 - The service's costs are estimates, not measurements, and assume the room stays awake for the whole run.
-- The proposed names were not searched for other uses.
+- The name had one search, not a clearance.
+- The stage's frame times were taken in software, with no graphics card, and on no real phone.
+- A person's own figure is not in the trial; it shows the plain gorilla with a seat's bandana.
 - Symptoms, One at a time, Today's board and crews of five to eight are designed and not in the trial. The trial plays the first three legs.

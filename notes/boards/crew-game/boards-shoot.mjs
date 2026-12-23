@@ -59,6 +59,9 @@ const BOARDS = [
   ["marks", "screen=play&crew=marks&seed=11", BOTH, ["dark"]],
   ["still", "screen=fog&motion=off&mode=four&seed=6", BOTH, ["dark"]],
   ["direct", "screen=play&calling=direct&seed=11", BOTH, ["dark"]],
+  ...[1, 2, 3, 4, 5].map((n) => [`place-${n}`, `screen=play&leg=${n}&height=70&seed=11`, [WIDE], ["dark"]]),
+  ["trouble", "screen=trouble&leg=3&mode=four&seed=5"],
+  ["streak", "screen=streak&leg=2&seed=11"],
 ];
 
 /* What a screen must not do. */
@@ -74,12 +77,26 @@ function faults() {
     const low = document.getElementById("mine-panel").getBoundingClientRect().bottom;
     if (low > play.getBoundingClientRect().bottom) out.push(`panel out of view: ends at ${Math.round(low)} of ${play.clientHeight}`);
   }
-  if (!play.hidden && innerWidth >= 900 && play.scrollHeight > play.clientHeight) out.push(`scroll on a wide screen: ${play.scrollHeight} over ${play.clientHeight}`);
+  if (!play.hidden && innerWidth >= 900 && document.getElementById("second").hidden && play.scrollHeight > play.clientHeight) out.push(`scroll on a wide screen: ${play.scrollHeight} over ${play.clientHeight}`);
+  /* The order slip and the calls leave the crew's windows in view. A window
+     is measured on the stage, which the page asks of the game itself. */
+  const windows = !play.hidden && window.__crewTrial.layout()?.windows;
+  if (windows && document.getElementById("hands").hidden && document.getElementById("rest").hidden && document.getElementById("sheet").hidden) {
+    const stage = document.getElementById("stage").getBoundingClientRect();
+    for (const [what, pick] of [["the order slip", "#mine-order .order"], ["a waiting call", "#mine-order .wait:not(.empty)"], ["a call", "#mine-line .call:not(.empty)"]]) {
+      const over = [...document.querySelectorAll(pick)].filter((e) => shown(e)).some((e) => {
+        const r = e.getBoundingClientRect();
+        return windows.some((w) => r.left < stage.left + w.x + w.w && r.right > stage.left + w.x && r.top < stage.top + w.y + w.h - 2 && r.bottom > stage.top + w.y + 2);
+      });
+      if (over) out.push(`covered: ${what} is over the crew's windows`);
+    }
+  }
   for (const e of document.body.querySelectorAll("*")) {
     if (e.closest("svg, script") || !shown(e)) continue;
     const css = getComputedStyle(e);
     if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(css.fontSize) < 12) out.push(`small text: ${name(e)} ${css.fontSize}`);
-    if (e.matches("button, input, select, a, [role=button]")) {
+    /* The 1 px input is there for keyboards and readers, and is no target. */
+    if (e.matches("button, input:not(.quiet), select, a, [role=button]")) {
       const r = e.getBoundingClientRect();
       if (r.width < 43.5 || r.height < 43.5) out.push(`small target: ${name(e)} ${Math.round(r.width)} by ${Math.round(r.height)}`);
     }
@@ -108,6 +125,8 @@ for (const [board, query, sizes = BOTH, themes = THEMES] of BOARDS) {
       /* The lobby is ready when its Start wakes. */
       if (board === "lobby") await page.waitForSelector("#lobby-go:not([disabled])");
       await page.evaluate(() => document.fonts.ready);
+      /* A slip that has just arrived is left to finish arriving. */
+      await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect.getComputedTiming().iterations !== Infinity).map((a) => a.finished)));
       /* Two frames, so the stage is drawn with its pictures in. */
       await page.waitForFunction(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))));
       for (const f of await page.evaluate(faults)) { bad++; console.log(`${label}: ${f}`); }

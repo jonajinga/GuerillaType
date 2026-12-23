@@ -1,7 +1,7 @@
 /* Plays the crew game's rules with scripted typists and prints the
    figures. Node only; no page loads it.
 
-     node notes/boards/crew-game/sim.mjs [--runs=120] [--only=a,b,c,d,e]
+     node notes/boards/crew-game/sim.mjs [--runs=120] [--only=a,b,c,d,e,f,g]
           [--sizes=solo,2,4,8] [--speeds=0.85,1,1.15]
 
    Exits 1 when an invariant breaks. */
@@ -15,7 +15,8 @@ import { mate, person, read, own, TEMPERS } from "./crew-mates.js";
 
 const arg = (name, or) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || "").split("=")[1] || or;
 const RUNS = Number(arg("runs", 120));
-const ONLY = arg("only", "a,b,c,d,e").split(",");
+const ONLY = arg("only", "a,b,c,d,e,f,g").split(",");
+const PACES = arg("paces", "20,40,80,110").split(",").map(Number);
 const SPEEDS = arg("speeds", "0.85,1,1.15").split(",").map(Number), SIZES = arg("sizes", "solo,2,4,8").split(",");
 /* --tune='{"LIFT":3}' tries other figures without editing the rules. */
 const TUNE = JSON.parse(arg("tune", "{}"));
@@ -62,7 +63,10 @@ function check(game, known) {
   }
   for (let i = 0; i < game.state.panels.length; i++) {
     const v = game.view(i);
-    must(v.line.length <= RULES.LINE, "a line holds too many calls");
+    must(v.line.length <= RULES.LINE_MOST[v.leg], "a line holds too many calls");
+    const mine = game.state.orders.filter((o) => o.holder === i && o.caller !== i && (o.called || (game.state.calling === "open" && (o.typed || o.lost.size))));
+    must(mine.every((o) => v.line.some((c) => c.id === o.id)), "a line lacks a call for its panel");
+    must(v.strain >= 0 && v.strain <= 1, "strain is out of range");
     must(v.line.every((c) => Object.keys(c).sort().join() === LINE_KEYS), "a line tells more than it should");
     must(v.panel.every((c) => Object.keys(c).sort().join() === PANEL_KEYS), "a panel tells more than it should");
     must(!/"(holder|control|setting|decoy)":/.test(JSON.stringify(v)), "a view leaks the holder");
@@ -72,7 +76,7 @@ function check(game, known) {
 /* crew: [{ temper, pace, game }] */
 function run(crew, { seed, calling = "open", solo = false }) {
   const rand = mulberry32(seed);
-  const seen = { legs: [], calls: 0, rings: 0, worked: 0, early: 0, play: 0, idle: crew.map(() => 0), keys: crew.map(() => 0), rang: [0, 0], unrang: [0, 0], messages: 0, rests: 0 };
+  const seen = { legs: [], calls: 0, rings: 0, worked: 0, early: 0, play: 0, idle: crew.map(() => 0), keys: crew.map(() => 0), rang: [0, 0], unrang: [0, 0], messages: 0, rests: 0, byLeg: Array.from({ length: 5 }, () => ({ samples: 0, line: 0, most: 0, things: 0, play: 0, idle: crew.map(() => 0) })) };
   let from = 0;
   const sent = crew.map(() => -9), pending = crew.map(() => false);
   const send = (seat) => {
@@ -118,8 +122,14 @@ function run(crew, { seed, calling = "open", solo = false }) {
       seen.play += DT * 5;
       for (let i = 0; i < crew.length; i++) {
         const v = game.view(i);
+        const L = seen.byLeg[game.state.leg];
+        L.samples++;
+        L.play += DT * 5 / crew.length;
+        L.line += v.line.length;
+        L.most = Math.max(L.most, v.line.length);
+        L.things += v.line.length + (v.order ? 1 : 0) + v.waiting.length + v.panel.filter((c) => c.rung >= 0).length;
         const busy = v.order || v.panel.some((c) => c.rung >= 0 && c.rung !== c.at) || read(v, crew[i].temper.infers).length || own(v, calling).length || (v.hands && !v.hands.landed);
-        if (!busy) seen.idle[i] += DT * 5;
+        if (!busy) { seen.idle[i] += DT * 5; L.idle[i] += DT * 5; }
       }
     }
     /* Who types first changes each step, so no seat is always ahead. */
@@ -202,6 +212,46 @@ if (ONLY.includes("e")) {
   for (const size of [4, 8]) {
     const runs = (await cell(Array.from({ length: size }, () => human(50, 50)), {})).filter((r) => r.made);
     rows.push([`${size} people`, Math.round(mean(runs, (r) => r.seconds)), Math.round(mean(runs, (r) => r.calls)), Math.round(mean(runs, (r) => r.messages))]);
+  }
+  table(rows);
+}
+
+if (ONLY.includes("f")) {
+  console.log(`\n(f) By leg, typists at the pace, open calling, ${RUNS} runs a cell`);
+  const rows = [["crew", "pace", "leg", "made", "line mean", "line most", "things to read", "most idle seat", "s a leg", "all 5"]];
+  for (const name of SIZES.filter((x) => x !== "8" || process.argv.some((a) => a.startsWith("--sizes")))) {
+    for (const pace of [20, 40, 80]) {
+      const solo = name === "solo", size = solo ? 4 : Number(name);
+      const crew = Array.from({ length: size }, (_, i) => (solo && i ? played(pace) : human(pace)));
+      const runs = await cell(crew, { solo });
+      const made = pct(mean(runs, (r) => (r.made ? 1 : 0)));
+      for (let leg = 0; leg < 5; leg++) {
+        const all = runs.map((r) => r.byLeg[leg]);
+        const samples = sum(all, (L) => L.samples) || 1;
+        const idle = Math.max(...crew.map((_, i) => sum(all, (L) => L.idle[i]) / (sum(all, (L) => L.play) || 1)));
+        rows.push([solo ? "1 and 3 game" : `${size} people`, pace, leg + 1, pct(mean(runs, (r) => (r.legs.length > leg ? 1 : 0))), (sum(all, (L) => L.line) / samples).toFixed(1), Math.max(...all.map((L) => L.most)), (sum(all, (L) => L.things) / samples).toFixed(1), pct(idle), Math.round(mean(runs.filter((r) => r.legs.length > leg), (r) => r.legs[leg])), made]);
+      }
+    }
+  }
+  table(rows);
+}
+
+if (ONLY.includes("g")) {
+  console.log(`\n(g) The ladder: all 5 legs at 0.85, 1, and 1.15 of the pace, open calling, ${RUNS} runs a cell`);
+  const rows = [["crew", "pace", ...SPEEDS.map((x) => x.toFixed(2)), "s a leg"]];
+  for (const name of SIZES) {
+    const solo = name === "solo", size = solo ? 4 : Number(name);
+    for (const pace of PACES) {
+      const made = [];
+      let leg = 0;
+      for (const factor of SPEEDS) {
+        const crew = Array.from({ length: size }, (_, i) => (solo && i ? played(pace) : human(pace * factor, pace)));
+        const runs = await cell(crew, { solo });
+        made.push(pct(mean(runs, (r) => (r.made ? 1 : 0))));
+        if (factor === 1) leg = Math.round(mean(runs.flatMap((r) => r.legs), (x) => x));
+      }
+      rows.push([solo ? "1 and 3 game" : `${size} people`, pace, ...made, leg]);
+    }
   }
   table(rows);
 }

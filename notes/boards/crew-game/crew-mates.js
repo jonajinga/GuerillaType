@@ -74,7 +74,14 @@ export function own(view, calling = "open") {
   return out;
 }
 
+/* Reading and reacting take time too, and a faster typist is somewhat
+   quicker at both: the time goes as the square root of 40 / wpm, so a
+   typist of 80 wpm needs 0.71 of the seconds of one of 40, and one of 20
+   needs 1.41. A temper's wake and reads are what they are at 40. */
+export const readingTime = (wpm) => Math.sqrt(40 / wpm);
+
 export function mate(temper, { rand = Math.random, calling = "open" } = {}) {
+  const slow = readingTime(temper.wpm);
   const keyTime = 12 / temper.wpm;
   const gap = () => keyTime * (0.75 + rand() * 0.5);
   const WRONG = "0";
@@ -84,12 +91,12 @@ export function mate(temper, { rand = Math.random, calling = "open" } = {}) {
   /* A thing is noticed `wake` seconds after it first shows. */
   function awake(what) {
     if (!seen.has(what)) seen.set(what, now);
-    return now - seen.get(what) >= temper.wake;
+    return now - seen.get(what) >= temper.wake * slow;
   }
   /* Each call for its panel is looked for while it stands on the line. */
   function look(view, dt) {
     for (const r of read(view, temper.infers)) {
-      if (!spotted.has(r.id) && rand() < 1 - (1 - temper.reads) ** dt) spotted.add(r.id);
+      if (!spotted.has(r.id) && rand() < 1 - (1 - temper.reads) ** (dt / slow)) spotted.add(r.id);
     }
   }
   /* The most pressing thing first: a rung control, an order of its own for
@@ -140,7 +147,7 @@ export function mate(temper, { rand = Math.random, calling = "open" } = {}) {
     if (result === "done" && goal.id !== undefined) tried.add(`${goal.id} ${goal.name}`);
     if (result === "bad") return gap() * 1.5;
     /* A breath after a thing is finished, to find the next. */
-    return result === "done" ? gap() + 0.3 : gap();
+    return result === "done" ? gap() + 0.3 * slow : gap();
   }
   return {
     temper,

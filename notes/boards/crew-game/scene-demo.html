@@ -8,15 +8,17 @@
 body{margin:0;padding:16px;background:#111;color:#eee;font:14px/1.5 system-ui,sans-serif}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
 button,select{font:inherit;padding:4px 10px}
-#stage{width:100%;max-width:1440px;height:360px}
+#stage{width:100%;max-width:1440px;height:520px}
 </style>
 <div class="bar">
   <label>Setting <select id="setting"><option>airship</option><option>raft</option><option>truck</option></select></label>
   <label>Crew <select id="crew"><option>gorillas</option><option>marks</option></select></label>
-  <label>Size <select id="size"><option value="100%,360">Box</option><option value="1440px,300">Wide strip</option><option value="800px,360">Medium</option><option value="390px,96">Phone strip</option></select></label>
+  <label>Size <select id="size"><option value="1440px,520">Computer</option><option value="800px,420">Box</option><option value="390px,230">Phone</option><option value="390px,150">Phone, keyboard up</option></select></label>
   <label><input type="checkbox" id="reduced"> Reduced motion</label>
   <label>Seats <input type="number" id="seats" min="1" max="8" value="8"></label>
   <label>Height <input type="range" id="height" min="0" max="100" value="70"></label>
+  <label>Strain <input type="range" id="strain" min="0" max="100" value="0"></label>
+  <label>Leg <select id="leg"><option value="0">Morning valley</option><option value="1">The cloud bank</option><option value="2">Goose weather</option><option value="3">The long storm</option><option value="4">Night landing</option></select></label>
   <label>Progress <input type="range" id="progress" min="0" max="100" value="20"></label>
 </div>
 <div class="bar" id="events"></div>
@@ -32,6 +34,7 @@ const fire = {
   "worked": () => { $("height").value = view.height = Math.min(100, view.height + 8); sky.on("worked"); },
   "missed": () => { $("height").value = view.height = Math.max(0, view.height - 12); sky.on("missed"); const s = view.seats[0]; s.mood = "missed"; setTimeout(() => (s.mood = "rest"), 1400); },
   "type": () => { const s = view.seats[Math.floor(Math.random() * view.seats.length)]; s.typing = true; s.mood = "typing"; setTimeout(() => { s.typing = false; s.mood = "rest"; }, 2000); },
+  "streak": () => sky.on("streak", { n: 6 }),
   "hands-start": () => { view.hands = true; sky.on("hands-start"); },
   "hands-end": () => { view.hands = false; sky.on("hands-end"); },
   "fog-start": () => { view.fog = true; sky.on("fog-start"); },
@@ -46,6 +49,8 @@ for (const name of Object.keys(fire)) { const b = document.createElement("button
 const opts = () => sky.setOptions({ setting: $("setting").value, crew: $("crew").value, reduced: $("reduced").checked });
 $("setting").onchange = $("crew").onchange = $("reduced").onchange = opts;
 $("size").onchange = () => { const [w, h] = $("size").value.split(","); $("stage").style.width = w; $("stage").style.height = h + "px"; };
+$("strain").oninput = () => (view.strain = $("strain").value / 100);
+$("leg").onchange = () => { view.leg = +$("leg").value; fire["leg-start"](); };
 $("height").oninput = () => (view.height = +$("height").value);
 $("progress").oninput = () => (view.progress = $("progress").value / 100);
 $("seats").onchange = () => (view.seats = seats(Math.max(1, Math.min(8, +$("seats").value || 1))));

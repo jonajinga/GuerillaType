@@ -13,9 +13,13 @@ Branch `task/plan-crew-game`. Nothing is built in the site, and nothing is on ma
 
 One base, the room that is live. `plans/games-together.md` (branch `task/plan-keep-the-fire`) writes T1 (the round's proof), T2 (Play now), T3 (a round's limits by game) and T4 (the end card frame); the crew game names them and writes none. That session also drafts `lib/og/figure.js`; the airship needs only a front head and shoulders, cropped by a parameter.
 
-## Waits on the owner
+## Decided, and open
 
-The eleven decisions in section 14 of the plan, each with a recommended answer. The first is the name.
+The owner chose the airship and the way of calling. The coordinating session, in the owner's place while the owner was away, settled eight more on December 23, 2026: the name All Hands, a whole word lost, the mascot acts, seat colors, three legs together, strangers later, no board at first, the putter off. Four stay open in section 14 of the plan.
+
+## The second art round
+
+The stage is painted with the shared scenery kit (a copy sits in `notes/boards/crew-game/scenery/`; in the site it is `src/assets/js/games/scenery/` on `task/fireworks-shells`), with a place for each leg: `crew-scene.js`, `crew-ship.js`, `crew-places.js`, `crew-paint.js` (a worker), `crew-still.js` (the two settings not chosen). The controls are machines: `crew-controls.js`, `controls.css`. Each seat is drawn through `drawSeat` in `crew-ship.js`, which `lib/og/figure.js` (drafted on `task/plan-keep-the-fire`) is to fill.
 
 ## Not verified
 
@@ -23,4 +27,4 @@ No person has played the trial or heard its sounds; no real phone or screen read
 
 ## Next, once the owner has chosen
 
-Release C1 of the plan: the game alone, built from the trial's modules into `src/assets/js/games/` behind the shared shell, with its gate and its place in `balance`.
+Release C1 of the plan, on the newest train: the game alone, built from the trial's modules into `src/assets/js/games/` behind the shared shell, with its gate and its place in `balance`.
