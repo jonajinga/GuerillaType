@@ -7,7 +7,7 @@ A module gives two things.
 ## `story`
 
 ```js
-{ id, title, after, ages, about,          // about: one line for lists
+{ id, title, after, ages, about,          // about: one line for lists; from: { work, year } in place of after, for a rhyme from a book
   grain: "word" | "line" | "verse",       // how often it answers; the beats say when
   start: { set, look },                   // before the first key
   pages: [ { lines: ["..."],              // a page is a few lines, or a verse

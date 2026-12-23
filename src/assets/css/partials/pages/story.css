@@ -52,6 +52,9 @@
 .story__title{margin:0;font-size:clamp(1.75rem,4vw,2.5rem);line-height:1.12;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
 .story__title:focus{outline:none}
 .story__by,.story__missing{margin:0;font-size:var(--fs-400);color:var(--fg-1)}
+/* The interface's font has no italic of its own, and the site slants no
+   letters (reset.css): a title of a work asks for it. */
+.story__by cite{font-synthesis-style:auto}
 .story__view{width:min(100%,24rem)}
 .story__acts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
 .story__whole{margin-top:var(--space-4);font-family:var(--font-book);font-size:var(--fs-600);line-height:1.5;color:var(--fg-0)}

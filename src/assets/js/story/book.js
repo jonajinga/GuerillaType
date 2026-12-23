@@ -4,9 +4,9 @@
 
    One line of localStorage, gt:books, outside every profile:
 
-     { <story id>: { at, last, done, by: [{ from, to, who }] } }
+     { <story id>: { at, last, done, by: [{ from, to, who }], whole } }
 
-   `done` counts the words typed, and each turn in `by` runs from one word
+   `whole` is there once its last word is typed. `done` counts the words typed, and each turn in `by` runs from one word
    to another, so a turn may change inside a verse. `who` is a name as it
    was typed, or "" for nobody's.
 
@@ -16,11 +16,15 @@
    90 days after its last word, finished or not; main.js looks. */
 
 export const KEY_BOOKS = "gt:books";
+/* How many days a book is kept after its last word: one still being typed,
+   and a finished one (Infinity would keep it until somebody deletes it). */
 export const KEPT_DAYS = 90;
+export const FINISHED_DAYS = 90;
 export const NAME_MAX = 24;
 const DAY = 86400000;
 
-const good = (b, now) => b && Number.isInteger(b.done) && b.done >= 0 && Array.isArray(b.by) && Date.parse(b.last) + KEPT_DAYS * DAY > now;
+const daysOf = (b) => (b.whole ? FINISHED_DAYS : KEPT_DAYS);
+const good = (b, now) => b && Number.isInteger(b.done) && b.done >= 0 && Array.isArray(b.by) && Date.parse(b.last) + daysOf(b) * DAY > now;
 
 /* Every book still kept. One whose days are over is deleted here. */
 export function readBooks(now = Date.now()) {
@@ -47,17 +51,19 @@ export const newBook = (now = new Date().toISOString()) => ({ at: now, last: now
 
 /* The book after `who`, who began at `from`, has typed up to `done`. The
    words before `from` stay whose they were. */
-export function typed(book, { from, done, who }, now = new Date().toISOString()) {
+export function typed(book, { from, done, who, total = Infinity }, now = new Date().toISOString()) {
   const by = book.by.filter((t) => t.from < from).map((t) => ({ ...t, to: Math.min(t.to, from) }));
   const before = by[by.length - 1];
   if (done > from) {
     if (before && before.who === who && before.to === from) before.to = done;
     else by.push({ from, to: done, who });
   }
-  return { ...book, last: now, done, by };
+  const { whole, ...rest } = book;
+  return { ...rest, last: now, done, by, ...(done >= total ? { whole: true } : {}) };
 }
 
 /* Who typed the words from one count to another, each named once, in order. */
 export const namesIn = (book, from = 0, to = Infinity) => [...new Set(book.by.filter((t) => t.who && t.from < to && t.to > from).map((t) => t.who))];
 export const listed = (names) => (names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`);
-export const goesOn = (book) => new Date(Date.parse(book.last) + KEPT_DAYS * DAY);
+/* The day it goes, or null for one that stays. */
+export const goesOn = (book) => (Number.isFinite(daysOf(book)) ? new Date(Date.parse(book.last) + daysOf(book) * DAY) : null);

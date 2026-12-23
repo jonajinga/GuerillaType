@@ -90,7 +90,7 @@ export const boxes = { wide: "0 5 1200 600", narrow: "300 -40 720 720", page: "2
 /* ---------- The story ---------- */
 const verse = (n, lines, say, look) => ({ lines, beats: [{ at: [lines.length - 1, lines[lines.length - 1].split(" ").length - 1], set: { verse: n }, say, look }] });
 export const story = {
-  id: "ship", title: "I Saw a Ship A-Sailing", after: "The Real Mother Goose, 1916", ages: "All ages", grain: "verse",
+  id: "ship", title: "I Saw a Ship A-Sailing", from: { work: "The Real Mother Goose", year: 1916 }, ages: "All ages", grain: "verse",
   about: "A ship, four-and-twenty mice, and a duck.",
   start: { set: { verse: 0 }, look: "The sea, with low hills behind it and three clouds. There is no ship yet." },
   pages: [

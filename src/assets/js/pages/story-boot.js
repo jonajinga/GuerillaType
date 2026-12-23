@@ -241,7 +241,11 @@ async function boot() {
   scene = mountScene(picture, data.scene, { set: story.start.set });
   document.title = document.title.replace(/^[^|·:]*(?=\s[|·:])/, story.title);
   $("story-title").textContent = story.title;
-  $("story-by").textContent = `${story.grain === "verse" ? "From" : "After"} ${story.after}. ${countWords(story)} words.`;
+  /* A story taken from a book names the book, in italics, as a title is. */
+  const work = document.createElement("cite");
+  work.className = "work";
+  if (story.from) work.textContent = story.from.work;
+  $("story-by").replaceChildren(...(story.from ? ["From ", work, `, ${story.from.year}.`] : [`After ${story.after}.`]), ` ${countWords(story)} words.`);
   player = createPlayer({ host: $("story-type"), inputEl: input, textEl: $("story-text"), story, engine: engineOptions(), onWord, onEnd: finish, onMove: (ch) => { if (virtualKeyboardOn()) highlightNextKey(ch); } });
   tell = createTeller({ caption, story });
   tell.from(0);

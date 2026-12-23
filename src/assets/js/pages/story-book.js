@@ -8,7 +8,7 @@
    change, and nothing says who typed more. The book is the computer's and
    no profile's (story/book.js), and no speed is kept of it. */
 
-import { cleanName, deleteBook, goesOn, keepBook, KEY_BOOKS, listed, NAME_MAX, namesIn, newBook, readBook, typed } from "../story/book.js";
+import { cleanName, deleteBook, goesOn, keepBook, KEPT_DAYS, KEY_BOOKS, listed, NAME_MAX, namesIn, newBook, readBook, typed } from "../story/book.js";
 import { linesOf, stateAt, wordsOf } from "../story/shape.js";
 import { inChildRoom } from "../room.js";
 import { confirmModal } from "../util/modal.js";
@@ -71,7 +71,8 @@ export function openBook({ root, data, onTurn }) {
     if (!done) ask = askWho($("book-first"), names(), mine() || lastWho());
     $("story-go").textContent = done ? "See the book" : begun ? "Go on" : "Start";
     $("book-kept").hidden = !begun;
-    if (begun) $("book-until").textContent = `It is kept on this computer, for anyone who uses this browser, until ${fmtDate(goesOn(book).toISOString())}.${done ? "" : " Each word typed gives it 90 more days."}`;
+    const day = begun && goesOn(book);
+    if (begun) $("book-until").textContent = `It is kept on this computer, for anyone who uses this browser, until ${day ? fmtDate(day.toISOString()) : "somebody deletes it"}.${done ? "" : ` Each word typed gives it ${KEPT_DAYS} more days.`}`;
   }
   const paintTurn = () => { $("book-turn").textContent = who ? `${who} types` : "Who types?"; };
 
@@ -115,7 +116,7 @@ export function openBook({ root, data, onTurn }) {
       $("book-turn").hidden = false;
       return from;
     },
-    word(done) { book = typed(book, { from, done, who }); keep(); },
+    word(done) { book = typed(book, { from, done, who, total }); keep(); },
     /* The last page: who made it, and the way to paper. */
     end() {
       $("book-turn").hidden = true;

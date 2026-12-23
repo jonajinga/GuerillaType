@@ -60,6 +60,9 @@ console.log("\n## A. The record");
   const day = 86400000, last = Date.parse("2026-12-01T10:00:00.000Z");
   chk(!!K.readBook("ship", last + 89 * day), "89 days after its last word a book is there");
   chk(!K.readBook("ship", last + 91 * day) && !store.has(K.KEY_BOOKS), "after 90 it is deleted, and its line with it");
+  const whole = K.typed(K.newBook("2026-12-01T10:00:00.000Z"), { from: 0, done: total, who: "Mia", total }, "2026-12-01T10:00:00.000Z");
+  K.keepBook("ship", whole);
+  chk(whole.whole === true && !K.typed(whole, { from: 80, done: 82, who: "Mia", total }).whole && !!K.readBook("ship", last + (Math.min(K.FINISHED_DAYS, 9999) - 1) * day) && (!Number.isFinite(K.FINISHED_DAYS) || !K.readBook("ship", last + (K.FINISHED_DAYS + 1) * day)), "a finished book has a length of its own");
   store.set(K.KEY_BOOKS, "{broken"); chk(J(K.readBooks()) === "{}", "a broken line is no book, and no error");
   store.clear();
 }
@@ -123,6 +126,7 @@ else {
   console.log("\n## E. By turns");
   const { c, p } = await open();
   chk(await text(p, "#story-go") === "Start" && !(await text(p, "#book-kept")), "a new book asks for a name and offers Start");
+  chk(await text(p, "#story-by cite") === "The Real Mother Goose" && await p.evaluate(() => { const s = getComputedStyle(document.querySelector("#story-by cite")); return s.fontStyle === "italic" && s.fontSynthesisStyle === "auto"; }), "and names the book its rhyme is from, in italics");
   await p.fill("#book-first input", "Mia"); await p.click("#story-go");
   chk(await text(p, "#book-turn") === "Mia types", "the button says who types", await text(p, "#book-turn"));
   await type(p, part(0, 20)); await until(p, 20);
