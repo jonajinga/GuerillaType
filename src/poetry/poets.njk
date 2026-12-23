@@ -8,7 +8,7 @@ ogImage: "/og/poems.png"
 ogImageAlt: "Poems on GuerillaType: poems in the public domain to type"
 ---
 {% import "partials/apple.njk" as apple %}
-{{ apple.title("Poets", { back: "Poetry", backHref: "/poetry/" }) }}
+{{ apple.title("Poets") }}
 <div class="ap-rows glist poets">
   <div class="glist__group"><ul class="glist__rows">
     {%- for p in poemsAll.poets %}

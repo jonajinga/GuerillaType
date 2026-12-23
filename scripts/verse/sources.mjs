@@ -57,13 +57,22 @@ export const SE = [
 const T4 = { txt: 1, gap: 4 }, T3 = { txt: 1, gap: 3 }, T2 = { txt: 1, gap: 2 };
 
 /** Project Gutenberg: number, the book's name, the year of the text, poet, and how it is set (see cut.mjs). */
+/* Burns's book sets the parts of a cantata, the speakers of a dialogue,
+   and the second duan of "The Vision" as far apart as it sets two poems,
+   and his notes in prose between a title and its verse. The verse is
+   indented, and nothing else is. */
+const BURNS = [
+  [/\r/g, ""],
+  [/\n(?:[ \t]*\n){2,}( +)(Air|Recitativo|Chorus|Caesar|Luath|Duan Second)[ \t]*\n(?:[ \t]*\n)*(?: +Tune[—-]+(.{3,60}?)\.?(”?)[ \t]*\n(?:[ \t]*\n)*)?/g, (/** @type {string} */ _m, /** @type {string} */ sp, /** @type {string} */ name, /** @type {string} */ tune, /** @type {string} */ q) => `\n\n${sp}${name}${tune ? `. Tune—${tune}${q}` : ""}\n\n`],
+  [/(?<=\n[ \t]*\n)(?:\S.*\n){2,}(?=[ \t]*\n)/g, (/** @type {string} */ m) => ((m.match(/\b\p{Ll}[\p{L}’]{3,}/gu) || []).length > (m.match(/\b\p{Lu}\p{L}{3,}/gu) || []).length ? "" : m)],
+];
 export const PG = [
   /* A Boy’s Will (3021) is left out: the text there has lost its stanza breaks. */
   [29345, "Mountain Interval", 1916, "frost"],
   [22403, "Poems of Gerard Manley Hopkins", 1918, "hopkins"],
   [1934, "Songs of Innocence and of Experience", 1794, "blake"],
   [574, "Poems of William Blake", 1789, "blake"],
-  [1279, "Poems and Songs of Robert Burns", 1787, "burns", { ...T4, not: /^(air|recitativo|caesar|song—air)\b/i }],
+  [1279, "Poems and Songs of Robert Burns", 1787, "burns", { ...T4, from: /handsome nell/i, fix: BURNS, names: /^(Air|Recitativo|Chorus|Caesar|Luath|Duan (First|Second))\b(?!,)/ }],
   [8774, "Poems, in Two Volumes", 1807, "wordsworth", { ...T4, fix: [[/^[ *]*\* +\*[ *]*\r?$/gm, ""]] }],
   [8824, "Poems, in Two Volumes", 1807, "wordsworth", { ...T4, fix: [[/The cook is crowing/, "The Cock is crowing"], [/^[ *]*\* +\*[ *]*\r?$/gm, ""]] }],
   [8208, "Poems of Coleridge", 1905, "coleridge", { lv: 2 }],
@@ -81,7 +90,7 @@ export const PG = [
   [76703, "Sing-Song", 1872, "crossetti", { fix: [[/barlev/g, "barley"], [/yellow: pears/, "yellow? pears"], [/ripe and mellow\.\s*\n/, "ripe and mellow.<br>\n"], [/grass is green\./, "grass is green,"]], imgGap: 4, gap: 3, titleLines: 0, from: null, child: 1 }],
   [3692, "The House of Life", 1881, "dgrossetti"],
   [12242, "Poems", 1890, "dickinson", { ...T4, parts: /^(life|love|nature|time and eternity|the single hound)$/i }],
-  [1365, "The Complete Poetical Works of Henry Wadsworth Longfellow", 1882, "longfellow"],
+  [1365, "The Complete Poetical Works of Henry Wadsworth Longfellow", 1882, "longfellow", { lines: 1 }],
   [9574, "Poems of Nature, Subjective and Reminiscent", 1892, "whittier"],
   [9567, "Narrative and Legendary Poems", 1892, "whittier"],
   [12843, "Poems", 1847, "emerson", { brackets: 1 }],
@@ -93,7 +102,7 @@ export const PG = [
   [1020, "Sword Blades and Poppy Seed", 1914, "amylowell"],
   [9777, "Riley Child-Rhymes", 1898, "riley", { child: 1 }],
   [16265, "Riley Songs of Home", 1910, "riley"],
-  [15834, "The Book of Joyous Children", 1902, "riley", { lv: 2, child: 1 }],
+  [15834, "The Book of Joyous Children", 1902, "riley", { lv: 2, child: 1, drop: /^figure$/ }],
   [15862, "Afterwhiles", 1887, "riley"],
   [4783, "Riley Farm-Rhymes", 1901, "riley"],
   [23111, "Riley Songs of Friendship", 1915, "riley"],
@@ -176,7 +185,7 @@ export const PG = [
   [42290, "A Hundred and Seventy Chinese Poems", 1918, "chinese", { tr: "Arthur Waley" }],
   [16500, "More Translations from the Chinese", 1919, "chinese", { tr: "Arthur Waley" }],
   [50155, "Cathay", 1915, "chinese", { ...T4, tr: "Ezra Pound" }],
-  [6520, "The Crescent Moon", 1913, "tagore", { prose: 1, child: 1 }],
+  [6520, "The Crescent Moon", 1913, "tagore", { prose: 1, child: 1, fix: [[/\[\s*(?:<i>)?\s*from a drawing by[^\]]*\]/gi, ""]] }],
   [6686, "The Gardener", 1913, "tagore", { ...T3, prose: 1, each: "The Gardener" }],
   /* The Poems of Goethe (1287) are left out: the text there has lost its stanza breaks. */
   [31726, "Poems and Ballads of Heinrich Heine", 1881, "heine", { tr: "Emma Lazarus" }],
@@ -232,7 +241,7 @@ export const PG = [
   [35667, "Sour Grapes", 1921, "wcw"],
   [51997, "Al Que Quiere!", 1917, "wcw"],
   [13900, "Collected Poems, 1897–1907", 1910, "newbolt", { gap: 3 }],
-  [962, "The Poems of Henry Kendall", 1920, "kendall"],
+  [962, "The Poems of Henry Kendall", 1920, "kendall", { fix: [[/\n[ \t]*—[ \t]*\r?\n(?=[ \t]*\*)(?:[ \t]*[^\s<—].*\r?\n)+?[ \t]*—[ \t]*(?=\r?\n)/g, "\n"], [/<pre>[ \t]*—[ \t]*\r?\n(?:[ \t]*[^\s<—].*\r?\n)+?[ \t]*—[ \t]*\r?\n/g, "<pre>"], [/<pre>\s*<\/pre>/g, ""]] }],
   [845, "Poems of Henry Timrod", 1899, "timrod"],
   [33417, "Later Poems", 1921, "carman"],
   [12664, "Lyrics of Earth", 1895, "lampman"],

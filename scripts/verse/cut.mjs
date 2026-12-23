@@ -22,7 +22,7 @@ export function tidyTitle(/** @type {string} */ s) {
      with the rest. */
   const w = t.split(" ");
   if (w.length > 2 && w.every((x) => !/^\p{Ll}/u.test(x)) && w.slice(1, -1).some((x) => /^(The|Of|And|A|An|To|In|On|O['’])$/.test(x))) t = w.map((x, i) => (i && i < w.length - 1 && SMALL.has(x.toLowerCase().replace("’", "'")) && !/[:.—!?;]$/.test(w[i - 1]) ? x.toLowerCase() : x)).join(" ");
-  t = t.replace(/\bO['’]clock\b/g, "O’Clock").replace(/^Sean O['’]cosgair$/, "Sean O’Cosgair");
+  t = t.replace(/\bO['’]clock\b/g, "O’Clock").replace(/\bO([’'])donohue/g, "O$1Donohue").replace(/^Sean O['’]cosgair$/, "Sean O’Cosgair");
   return t;
 }
 
@@ -100,6 +100,7 @@ export function cut(lines, o = {}) {
       if (st.length > 1 && /^([IVXLC]+|\d{1,3})\.?$/.test(st[0].t) && !st[0].h) { body.push({ h: st[0].t.replace(/\.$/, "") }); st = st.slice(1); }
       if (st[0].h && st[0].h > lv) body.push({ h: st.map((x) => tidyTitle(x.t)).join(" ") });
       else if (st.length === 1 && ROMAN.test(st[0].t)) body.push({ h: st[0].t.replace(/\.$/, "") });
+      else if (st.length === 1 && o.names?.test(st[0].t)) body.push({ h: st[0].t.replace(/_/g, "") });
       else if (st.length === 1 && RULE.test(st[0].t)) body.push({ h: "" });
       else if (long) { body.push({ p: st.map((x) => x.t).join(" ") }); for (const x of st) prose += x.t.length; }
       else body.push(st.map((x) => ({ t: x.t, i: x.i })));
@@ -111,17 +112,17 @@ export function cut(lines, o = {}) {
     if (gaps.length > 4 && low > 0) ls = ls.map((x, i) => (i && !x.h ? { ...x, gap: x.gap - low } : x));
     else if (gaps.length > 7 && gaps.filter((g) => g === 1).length > gaps.length * 0.8 && gaps.some((g) => g > 1)) ls = ls.map((x, i) => (i && !x.h && x.gap ? { ...x, gap: x.gap - 1 } : x));
     let shut = 0;   // how many brackets an editor's note has open
-    const open = (t) => (t.match(/\[/g) || []).length - (t.match(/\]/g) || []).length;
+    const opened = (t) => (t.match(/\[/g) || []).length - (t.match(/\]/g) || []).length;
     for (const x of ls) {
       // An editor's bracketed note, however many lines it takes; and the notes some editions print after a poem.
-      if (!shut && !o.brackets && x.gap && /^_?\[/.test(x.t)) { flush(); shut = Math.max(0, open(x.t)); if (shut || x.t.length > 4) continue; }
-      if (shut) { shut = Math.max(0, shut + open(x.t)); continue; }
+      if (!shut && !o.brackets && x.gap && /^_?\[/.test(x.t)) { flush(); shut = Math.max(0, opened(x.t)); if (shut || x.t.length > 4) continue; }
+      if (shut) { shut = Math.max(0, shut + opened(x.t)); continue; }
       if (/^(NOTES?|CANCELLED|Notes?)( on .*| to .*)?[:.]?$/.test(x.t) || (x.gap && /^\(?_?(NOTES?|Notes?)( at [^:]{3,30})?:/.test(x.t))) break;
       if (o.gloss && /^\S.{0,60}?\] /.test(x.t)) continue;
       if (/^\*+[\p{L}“‘]/u.test(x.t) && !/\*./.test(x.t.replace(/^\*+/, ""))) { if (x.gap) flush(); continue; }
       if (o.dropLine?.test(x.t)) { if (x.gap) flush(); continue; }
       if (DROP.test(x.t)) { if (x.gap) flush(); continue; }
-      let t = x.t.replace(/\[(Page|Pg)\b[^\]]*\]?/g, "").replace(/\s?\[(\d{1,3}|[A-Z*†])\]/g, "").replace(/\{\d+\}|\^\{?[\d*]+\}?|(?<=\w)°(?=\W|$)|\*\d+\*|(\s+\*){3,}$|(?<=[\p{L},.;:!?”’])\*+(?=\W|$)/gu, "").replace(/\s+_\d+$/, "").trim();
+      let t = x.t.replace(/\[(Page|Pg)\b[^\]]*\]?/g, "").replace(/\s?\[(\d{1,3}|[A-Z*†])\]/g, "").replace(/\{\d+\}|\^\{?[\d*]+\}?|(?<=\w)°(?=\W|$)|\*\d+\*|(\s+\*){3,}$|(?<=[\p{L},.;:!?”’])\*+(?=\W|$)/gu, "").replace(/\s+_\d+[,.]?$/, "").trim();
       if (!o.keepNum) t = t.replace(/(?<=\S)\s+\[?\d{1,4}\]?$/, (m) => { const k = Number(m.replace(/\D/g, "")); return k % 5 === 0 && !(k > 1400 && k < 1931) ? "" : m; });
       if (o.brackets) t = t.replace(/[[\]]/g, "");
       if (!t) continue;
@@ -281,7 +282,9 @@ export function fronts(s) {
 
 export function typeset(/** @type {string} */ s) {
   return s.replace(/\. \. \.( \.)?/g, (_, d) => (d ? "…." : "…")).replace(/----+/g, "⸺").replace(/ ?-- ?/g, "—").replace(/\.\.\.\.?/g, (m) => (m.length === 4 ? "…." : "…")).replace(/(^|[\s(\[—“‘/]|(?<![\p{L}\d.,!?;:’—])_)"/gu, "$1“").replace(/"/g, "”")
-    .replace(/(^|[\s(\[—“_/])'(?=(tis|twas|twere|twill|twixt|neath|mid|mong|gainst|gin|em|cause|bout|tween|ere|ee|stead|scape|pon|nuff|fore|e|er|un|im|ow|ave|ome|ad|ard|ead|ell|eart|\d\d)\b)/gi, "$1’").replace(/(^|[\s(\[—“_/])'/g, "$1‘").replace(/'/g, "’").replace(/__/g, "").replace(/`/g, "‘").replace(/\s+/g, " ").trim();
+    .replace(/(^|[\s(\[—“_/])'(?=(tis|twas|twere|twill|twixt|neath|mid|mong|gainst|gin|em|cause|bout|tween|ere|ee|stead|scape|pon|nuff|fore|e|er|un|im|ow|ave|ome|ad|ard|ead|ell|eart|\d\d)\b)/gi, "$1’").replace(/(^|[\s(\[—“_/])'/g, "$1‘").replace(/'/g, "’").replace(/__/g, "").replace(/`/g, "‘").replace(/\s+/g, " ").trim()
+    /* A quotation closed after a dash, and the "'se" of a dialect set apart. */
+    .replace(/([—–])“(?=[\s,.;!?]|$)/gmu, "$1”").replace(/(?<=\p{L} )‘(?=(se|ll|m|ve|re|d)\b)/gu, "’");
 }
 
 /** The parts of one long poem (cantos, fits, numbered parts under one heading) stand as one poem. */
