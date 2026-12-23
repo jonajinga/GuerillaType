@@ -51,6 +51,8 @@ const AMEND = {
   "CVn:a": { parts: true, why: "the pair's record gives its right ascension in hours, 12.93, where degrees belong; its parts give 194.0" },
   "Lup:h": { parts: true, why: "the system's record sets a companion's blue brightness beside the bright star's own" },
   "Cru:a": { record: "Q13102", why: "the page leads to the brighter star of the pair, and this record is the pair" },
+  "Cen:a": { parts: true, why: "the system's record gives a round -0.1; the records of its two bright stars add up to -0.27" },
+  "And:g": { record: "Q13046", why: "the brighter star's own record, which gives the same 2.10 as the system's" },
   "Cen:m": { drop: true, why: "its record gives 14.059, which no eye could see" },
   "Cet:o": { drop: true, why: "it varies too much for one brightness" },
 };
