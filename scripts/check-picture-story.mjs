@@ -141,7 +141,7 @@ if (!B) {
   const same = (d, n) => Object.entries(stateAt(story, n).set).every(([k, v]) => d[k] === String(v));
   const shows = async (p, n) => same(await readUntil(() => at(p), (d) => same(d, n)), n);
   const caption = (p) => p.evaluate(() => { const e = document.getElementById("story-caption"); return e.getClientRects().length ? e.textContent : ""; });
-  const log = (p) => p.evaluate(() => (document.querySelector("#story-type .tt-sr-live") || {}).textContent || "");
+  const log = (p) => p.evaluate(() => (document.querySelector("#story-reader .tt-sr-live") || {}).textContent || "");
 
   await Promise.all([
     (async () => {
@@ -189,13 +189,14 @@ if (!B) {
       /* Read as it grows: the log lets its oldest lines go. */
       const upto = linesOf(story).map((_, i) => LINES.slice(0, i + 1).join(" ").length);
       let was = wordEnd(2);
-      for (const z of upto) { await p.keyboard.type(TEXT.slice(was, z), { delay: 8 }); was = z; await p.waitForTimeout(120); heard += ` ${await log(p)}`; }
+      for (const z of upto) { await p.keyboard.type(TEXT.slice(was, z), { delay: 8 }); was = z; const line = beatsOf(story).filter((b) => b.say && wordEnd(b.after) <= z).pop(); heard += ` ${await readUntil(() => log(p), (t) => t.includes(line.say))}`; }
       const says = beatsOf(story).filter((b) => b.say).map((b) => b.say);
       let from = 0;
       const missing = says.filter((s) => { const i = heard.indexOf(s, from); if (i < 0) return true; from = i; return false; });
       out.push([mark > 0 && !missing.length, "E. a screen reader is given every sentence, in order, at the end of its line", missing.join(" | ")]);
-      out.push([await p.evaluate(() => { const l = document.querySelector("#story-type .tt-sr-live"); return l.getAttribute("role") === "log" && l.getAttribute("aria-atomic") === "false"; }), "E. in a log, so that nothing said takes another's place"]);
+      out.push([await p.evaluate(() => { const l = document.querySelector("#story-reader .tt-sr-live"); return l.getAttribute("role") === "log" && l.getAttribute("aria-atomic") === "false"; }), "E. in a log, so that nothing said takes another's place"]);
       await p.waitForSelector("#story[data-state=end]", { timeout: 8000 }).catch(() => {});
+      out.push([await p.evaluate(() => { const l = document.querySelector("#story-reader .tt-sr-live"); return l.getClientRects().length > 0 && !l.closest("[hidden]"); }), "E. and the last is still there to be said when the story has ended"]);
       out.push([await p.evaluate(() => !Object.keys((JSON.parse(localStorage.getItem("tt:profiles"))[0].storiesDone) || {}).length), "E. with Save results off, a finished story is not kept"]);
       await close();
       const w = await open({ prefs: { storyView: "words", readAloud: "results" } });

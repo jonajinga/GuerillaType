@@ -138,7 +138,7 @@ function start() {
   player.start({ from: 0 });
   if (reader) reader.detach();
   const level = readAloudLevel(prefs());
-  reader = attachTestReader(player.engine, { host: $("story-type"), input, level, label: story.title, queue: true });
+  reader = attachTestReader(player.engine, { host: $("story-reader"), input, level, label: story.title, queue: true });
   tell = createTeller({ caption, story, reader, aloud: level !== "results" });
   tell.from(0);
   place();

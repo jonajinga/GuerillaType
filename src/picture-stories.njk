@@ -14,10 +14,10 @@ pageSlug: picture-stories
 <style>{% for s in pictureStories %}{{ s.css | safe }}{% endfor %}</style>
 <ul class="story-shelf">
   {%- for s in pictureStories %}
-  <li><a class="story-card" href="{{ s.href }}">
-    <span class="story-card__cover">{{ s.cover | safe }}</span>
-    <span class="story-card__title">{{ s.title }}<span class="story-card__done" data-story-done="{{ s.id }}" hidden>{% inlineSvg "check" %}<span class="visually-hidden">Finished</span></span></span>
-    <span class="story-card__ages">{{ s.ages }}</span>
+  <li><a class="story-cover" href="{{ s.href }}">
+    <span class="story-cover__cover">{{ s.cover | safe }}</span>
+    <span class="story-cover__title">{{ s.title }}<span class="story-cover__done" data-story-done="{{ s.id }}" hidden>{% inlineSvg "check" %}<span class="visually-hidden">Finished</span></span></span>
+    <span class="story-cover__ages">{{ s.ages }}</span>
   </a></li>
   {%- endfor %}
 </ul>
