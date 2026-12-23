@@ -69,7 +69,7 @@ const ACCOUNT = [
   /^PUT \/duels\/(daily\/sharing|listing|recording|rematches|standing\/switch|open\/:code\/listed)$/, /^POST \/duels\/:id\/decline$/,
   /^PUT \/live\/([a-z]+-switch|watch|race\/:id\/open)$/, /^POST \/live\/(guest|guest-race|guest-race\/run|record)$/, /^POST \/play\/guest$/,
   /^POST \/groups$/, /^DELETE \/groups\/:id(\/(boss|reading|members\/:handle))?$/, /^POST \/groups\/:id\/(invite|join|name|reading)$/, /^PUT \/groups\/(counting|:id\/(color|league))$/,
-  /^POST \/(brackets|relays)\/:id\/leave$/, /^(POST \/together|POST \/together\/:id\/join|DELETE \/together\/:id)$/,
+  /^POST \/(brackets|relays)\/:id\/leave$/, /^(POST \/together|POST \/together\/:id\/join|DELETE \/together\/:id)$/, /^POST \/exchanges\/:id\/leave$/, /^POST \/wishlist\/shown$/,
 ];
 console.log("\n## B. Every writing route is the profile's or the account's");
 {
