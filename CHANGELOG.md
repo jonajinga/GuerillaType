@@ -76,7 +76,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Bar 1 of the boards (plans/icons.md), the owner's choice. The capsule of glass is a plate with five keycaps on it; the current part's key is held down and lit, and so is You while its menu is open.
 - A key is at least 48 by 48 px. It was 56, which the gate check-bottom-bar held. Five keys with a gap between them cannot be 56 wide at 320 px, and a keycap's edge says where to press. This is by the same decision.
 - A press moves a key 3 px, quickly, and its icon fills. With less motion there is no slide. In forced colors a key has the system's border, and the current one the system's highlight.
-- The colors come from the theme's own ink and paper, so every theme has its keys. Below 17.4em of width, which is large text on a narrow phone, the keys stand three and two.
+- The colors come from the theme's own ink and paper, so every theme has its keys.
+- The keys show icons alone, by the owner's word of December 23, 2026: "I want icons only". The icons are larger, and the names stay in the page for a screen reader and for a person who speaks to press. The second row of keys at very large text went with the words.
 
 ## Release TBA (icons): icons of our own (2026-12-23)
 
