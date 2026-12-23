@@ -161,13 +161,14 @@
       </div>
       <h4 class="card-editor__title glist__title" id="card-sections-title">Details</h4>
       <div class="glist__rows">
-        {{ row.toggle("pref-cardSection-coaching") }}
-        {{ row.toggle("pref-cardSection-compared") }}
-        {{ row.toggle("pref-cardSection-chart") }}
-        {{ row.toggle("pref-cardSection-words") }}
-        {{ row.toggle("pref-cardSection-replay") }}
-        {{ row.toggle("pref-cardSection-earned") }}
-        {{ row.toggle("pref-cardSection-run") }}
+        {{ row.toggle("pref-cardSection-coaching", { icon: "to-train" }) }}
+        {{ row.toggle("pref-cardSection-compared", { icon: "against-record" }) }}
+        {{ row.toggle("pref-cardSection-chart", { icon: "speed-line" }) }}
+        {{ row.toggle("pref-cardSection-words", { icon: "words" }) }}
+        {{ row.toggle("pref-cardSection-replay", { icon: "replay" }) }}
+        {{ row.toggle("pref-cardSection-earned", { icon: "earned" }) }}
+        {{ row.toggle("pref-cardSection-missions", { icon: "missions" }) }}
+        {{ row.toggle("pref-cardSection-run", { icon: "run-log" }) }}
       </div>
       <p class="visually-hidden" id="card-editor-status" role="status"></p>
     </div>

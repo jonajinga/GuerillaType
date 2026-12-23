@@ -12,7 +12,7 @@ It is practice. It sets no [personal best](/guide/personal-bests/), but it is sa
 
 After a run with no wrong key, there are no words to collect, so **Practice slow words** takes its place: a short run of the words you typed slowest. Both are under **Details**, too: in **Words**, each stands beside the words it practices.
 
-**Practice weak keys**, under **Details** in **This run** after a plain test, opens adaptive practice, which gives you more of the keys that slow you down. [Adaptive practice](/guide/adaptive-practice/) describes it.
+**Practice weak keys**, under **Details** in **What to train** after a plain test, opens adaptive practice, which gives you more of the keys that slow you down. [Adaptive practice](/guide/adaptive-practice/) describes it.
 
 ### Other places to practice mistakes
 

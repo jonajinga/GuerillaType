@@ -374,7 +374,7 @@ if (!B) {
   chk(one.fixed === "1 fixed", "Details: the characters say how many mistakes were fixed", JSON.stringify(one));
   const two = await typeRun(160);
   const best1 = await p.evaluate(async () => { const pr = (await import("/assets/js/profiles.js")).getActive(); return Object.values(pr.testBests || {}).map((b) => (b.nc != null && b.ms > 0 ? b.nc / 5 / (b.ms / 60000) : b.wpm)); });
-  chk(!two.pr && !two.usual && two.under.endsWith(`under your best of ${(Math.round(Math.round(Math.max(...best1) * 100 * 1e6) / 1e6) / 100).toFixed(2)}`), "a slower second run has nothing usual to be told against yet, and Compared with you says how far under the best it was", JSON.stringify(two));
+  chk(!two.pr && !two.usual && !two.under && best1.length > 0, "a slower second run has nothing usual to be told against yet, and no section to stand against (three runs of the test first)", JSON.stringify(two));
   const three = await typeRun(60);
   const recs = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().sessions.slice(0, 3).map((s) => ({ wpm: s.wpm, exact: s.nc / 5 / (s.ms / 60000) })));
   /* The two speeds as the card shows them, to two places, and the gain between those. */

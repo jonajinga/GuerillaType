@@ -2,19 +2,23 @@
 /* Details, on the results card, in the order of a person's questions (the
    owner, December 22, 2026):
 
-     A. Seven sections: what to practice, was it good for me, its shape,
-        its words, let me watch it, what it earned, and this run. Keys is a
-        row of Coaching, Missions the last part of Earned, and the replay
-        has a section of its own.
-     B. Each has one switch in Settings, Coaching too, and what a person
-        had hidden before is still hidden: Keys, Missions, This run with
-        its replay, and Coaching by its older switch. A section turned off
-        and on again shows all of it.
-     C. Coaching opens by itself after a run under 90% accuracy, and is
-        closed after any other. Missions left open opens Earned.
-     D. Compared with you draws the last runs of the test as a line, the
-        usual across it; a new best is not said there again.
-     E. Chart has its Show list and its table over it (check-chart holds the
+     A. Eight sections, under the names the owner chose on December 23, 2026:
+        What to train, Against your record, Speed, Words, Replay, Earned,
+        Missions, and Run log. Keys is a row of What to train, with the runs
+        that practice them under it. Run log is the record of the run: Text,
+        Setup, Typed, and Tags, and Arrange this card last.
+     B. Each has one switch in Settings, and what a person had hidden before
+        is still hidden: Keys, Missions, the last section with its replay,
+        and the advice by its older switch. A section turned off and on again
+        shows all of it.
+     C. What to train opens by itself after a run under 90% accuracy, and is
+        closed after any other. Earned and Missions, one section for a day,
+        are both open for a person who left either open, until they press one.
+     D. Against your record is left out until there are three runs of the test
+        to stand against; then it draws the last runs as a line, the usual
+        across it, and ends in All your runs. A new best is not said there
+        again.
+     E. Speed has its Show list and its table over it (check-chart holds the
         chart itself), and one line of figures under it, with the fastest second;
         its speed line starts at the first whole word, it has eight time
         labels at most, one cross for five seconds of a long run, and it
@@ -26,9 +30,19 @@
      G. The replay shows no figures of its own until it moves, says what
         its tint and keys mean behind an i, and each of its controls is
         spoken as it is written.
-     H. Tags are one button, Add a tag, that says the run's tags once it
-        has some, and opens their list from the keyboard; Escape closes
-        it, and the card stays.
+     H. Tags are one button, Add a tag, that opens their list from the
+        keyboard; each one chosen stands beside it as a pressed button, and
+        it then says More tags; Escape closes the list, and the card stays.
+        On a later run the tags used most are
+        buttons, pressed or not, with their counts; a pressed one leads to
+        its runs in Stats, which open filtered; and a tag of one's own can be
+        made in the list.
+     I. Missions says what the run moved, each task with the mission it
+        belongs to and what that pays; a run that moved none shows the one
+        nearest its end, today's or this week's, with a press where one run
+        finishes it.
+     J. Each heading has one icon, 20 px, 12 px before its name, and the names
+        start at one edge.
 
    Usage: BASE_URL=http://127.0.0.1:PORT npm run results-details */
 import { existsSync, readFileSync } from "node:fs";
@@ -42,7 +56,8 @@ const chk = (ok, label, detail = "") => {
   console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${!ok && detail !== "" ? "\n        " + String(detail).slice(0, 400) : ""}`);
 };
 const rd = (f) => (existsSync(f) ? readFileSync(f, "utf8") : "");
-const ORDER = ["coaching", "compared", "chart", "words", "replay", "earned", "run"];
+const ORDER = ["coaching", "compared", "chart", "words", "replay", "earned", "missions", "run"];
+const NAMES = ["What to train", "Against your record", "Speed", "Words", "Replay", "Earned", "Missions", "Run log"];
 
 /* ---- E, the drawing ---- */
 const D = await import("../src/assets/js/stats/run-detail.js");
@@ -56,19 +71,20 @@ chk(!!D.crossesOf && D.crossesOf(errs30).length === 15 && D.crossesOf(errs120).l
 /* ---- A and B, from the sources ---- */
 const L = await import("../src/assets/js/util/results-layout.js");
 const V = rd("src/assets/js/util/results-card-view.js");
-chk(L.SECTIONS.join() === ORDER.join() && [...(/RESULT_SECTIONS = \[(.*)\];/.exec(V) || ["", ""])[1].matchAll(/\["(\w+)",/g)].map((m) => m[1]).join() === ORDER.join(), "A. seven sections, in the order of a person's questions, on the card and in Settings", L.SECTIONS.join());
+chk(L.SECTIONS.join() === ORDER.join() && [...(/RESULT_SECTIONS = \[(.*)\];/.exec(V) || ["", ""])[1].matchAll(/\["(\w+)",/g)].map((m) => m[1]).join() === ORDER.join() && ORDER.map((id) => L.SECTION_NAMES[id]).join() === NAMES.join() && NAMES.every((n) => V.includes(`"${n}"]`)), "A. eight sections, in the order of a person's questions, by the same names on the card and in Settings", L.SECTIONS.join());
 const settings = rd("src/_includes/partials/settings/after-a-run.njk");
-chk(ORDER.every((id) => settings.split(`"pref-cardSection-${id}"`).length === 2) && [...settings.matchAll(/pref-cardSection-(\w+)/g)].length === 7 && !/pref-coachCard/.test(settings), "B. Settings has one switch for each, and one for Coaching");
+chk(ORDER.every((id) => settings.split(`"pref-cardSection-${id}"`).length === 2) && [...settings.matchAll(/pref-cardSection-(\w+)/g)].length === 8 && !/pref-coachCard/.test(settings), "B. Settings has one switch for each");
 const parts = (prefs) => (L.hiddenParts ? [...L.hiddenParts(prefs)].sort().join() : "none");
 const off = (prefs) => L.hiddenSections(prefs).join();
 for (const [prefs, wantParts, wantOff, what] of [
   [{}, "", "", "a person who hid nothing sees it all"],
-  [{ cardSections: ["keys"] }, "keys", "", "Keys hidden before is hidden in Coaching, and Coaching shows"],
-  [{ cardSections: ["missions"] }, "missions", "", "Missions hidden before is hidden in Earned, and Earned shows"],
-  [{ cardSections: ["run"] }, "replay,run", "replay,run", "This run hidden before hides the replay it held"],
-  [{ cardSections: ["run", "sections:7"] }, "run", "run", "This run hidden now leaves the replay"],
-  [{ coachCard: false }, "coaching", "", "Coaching turned off by its older switch leaves the keys to work on"],
-  [{ cardSections: ["coaching", "keys", "earned"] }, "coaching,earned,keys", "coaching", "two parts hidden is the whole section, and Earned hidden leaves the missions"],
+  [{ cardSections: ["keys"] }, "keys", "", "Keys hidden before is hidden in What to train, which shows"],
+  [{ cardSections: ["missions"] }, "missions", "missions", "Missions hidden before is hidden, and Earned shows"],
+  [{ cardSections: ["earned", "missions", "sections:7"] }, "earned,missions", "earned,missions", "Earned hidden when it held the missions hides both"],
+  [{ cardSections: ["run"] }, "replay,run", "replay,run", "the last section hidden before hides the replay it held"],
+  [{ cardSections: ["run", "sections:7"] }, "run", "run", "Run log hidden now leaves the replay"],
+  [{ coachCard: false }, "coaching", "", "the advice turned off by its older switch leaves the keys to work on"],
+  [{ cardSections: ["coaching", "keys", "earned"] }, "coaching,earned,keys", "coaching,earned", "two parts hidden is the whole section, and Earned hidden leaves the missions"],
 ]) chk(parts(prefs) === wantParts && off(prefs) === wantOff, `B. ${what}`, `${parts(prefs)} | ${off(prefs)}`);
 
 if (!B) { console.log("  (no BASE_URL: the parts that need a page are skipped)"); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
@@ -100,10 +116,14 @@ const card = (p) => p.evaluate(() => {
   return {
     order: secs.map((s) => s.dataset.section), open: secs.filter((s) => s.open).map((s) => s.dataset.section),
     keysIn: (q("#results-keys-row") && q("#results-keys-row").closest(".results__section") || { dataset: {} }).dataset.section, advice: document.querySelectorAll(".coaching__item").length,
-    missionsIn: (q("#results-missions") && q("#results-missions").closest(".results__section") || { dataset: {} }).dataset.section, missionsLast: !!q("#results-missions") && !q("#results-missions").nextElementSibling,
+    missionsIn: (q("#results-missions") && q("#results-missions").closest(".results__section") || { dataset: {} }).dataset.section, names: secs.map((s) => t(`#results-sec-${s.dataset.section}-title`)),
+    missions: [...document.querySelectorAll("#results-missions .results__mission")].map((m) => ({ of: (m.querySelector(".results__mission-of") || { textContent: "" }).textContent.replace(/\s+/g, " ").trim(), go: (m.querySelector(".results__mission-finish") || { textContent: "" }).textContent.trim(), gain: !!m.querySelector(".results__mission-gain") })), nearest: t(".results__mission-lead"),
     tallies: document.querySelectorAll("#results-sec-earned .results__tally").length,
     replayIn: (q("#tt-results-replay") && q("#tt-results-replay").closest(".results__section") || { dataset: {} }).dataset.section,
-    also: [...document.querySelectorAll("#results-sec-run .results__row-title")].map((e) => e.textContent.trim()).pop(),
+    log: [...document.querySelectorAll("#results-sec-run .results__row-title, #results-sec-run .run-tags__label")].map((e) => e.textContent.trim()), last: (() => { const b = [...document.querySelectorAll("#results-sec-run .results__more-btn")].pop(); return b ? b.textContent.trim() : ""; })(),
+    text: t("#results-text"), setup: t("#results-setup-row .results__facts"), typed: t("#results-typed-row .results__facts"),
+    keyRuns: [...document.querySelectorAll("#results-keys-row .results__more-btn")].map((b) => b.textContent.trim()), all: t("#results-sec-compared [data-row-last]"),
+    gone: [...document.querySelectorAll("#tt-results button, #tt-results a")].map((b) => b.textContent.trim()).filter((x) => /^(View stats|Send feedback|Leave a review|Edit this card)$/.test(x)),
     more: [...document.querySelectorAll("#tt-results .results__row-title, #tt-results .results__details-summary")].filter((e) => /\bmore\b/i.test(e.textContent)).length,
     best: t("#tt-compare-best"), trend: t("#tt-compare-speed .results__trend-key"), points: q("#tt-compare-speed polyline") ? q("#tt-compare-speed polyline").getAttribute("points").trim().split(/\s+/).length : 0,
     pr: t("#tt-results .results__pr"), head: t("#tt-results .results__title-num"), verdict: t("#tt-verdict"),
@@ -144,34 +164,58 @@ await Promise.all([
     await typedOnce(p);
     await type(p, { wrongEvery: 6 });
     const rough = await card(p);
-    chk(rough.order.join() === ORDER.join(), "A. a run's card shows them in that order", rough.order.join());
-    chk(rough.keysIn === "coaching" && rough.advice > 0, "A. the keys to work on are in Coaching, under its advice", JSON.stringify(rough));
-    chk(rough.missionsIn === "earned" && rough.missionsLast, "A. Missions is the last part of Earned", JSON.stringify([rough.missionsIn, rough.missionsLast]));
-    chk(rough.replayIn === "replay" && rough.also === "Also" && rough.more === 0, "A. the replay has its own section, This run ends in Also, and nothing is headed More", JSON.stringify([rough.replayIn, rough.also, rough.more]));
-    chk(rough.open.join() === "coaching", "C. after a run under 90% accuracy Coaching is open, and nothing else is", rough.open.join());
+    chk(rough.order.join() === ORDER.filter((id) => id !== "compared").join() && rough.names.join() === NAMES.filter((n) => n !== "Against your record").join(), "A. a run's card shows them in that order, by those names, and D. none to stand against yet", JSON.stringify([rough.order, rough.names]));
+    chk(rough.keysIn === "coaching" && rough.advice > 0 && rough.keyRuns.includes("Practice weak keys"), "A. the keys to work on are in What to train, under its advice, with Practice weak keys beside them", JSON.stringify(rough));
+    chk(rough.missionsIn === "missions" && rough.missions.length >= 1 && rough.missions.every((m) => /^(Today|This week|This month|This year) ?(GuerillaCoin)? ?[\d,]+( [\d,]+ to go)?$/.test(m.of)), "I. Missions has the tasks, each with the mission it belongs to and what that pays", JSON.stringify(rough.missions));
+    chk(rough.replayIn === "replay" && rough.log.join() === "Text,Setup,Typed,Tags" && rough.last === "Arrange this card" && rough.more === 0 && !rough.gone.length, "A. Run log is the text, the setup, when, and the tags, with Arrange this card last, and what is not about the run is gone", JSON.stringify([rough.log, rough.last, rough.gone]));
+    chk(/, 25 words$/.test(rough.text) && /^Keyboard \S.* Punctuation off Numbers off Rules standard$/.test(rough.setup) && /^[A-Z][a-z]+ \d{1,2}, \d{4}, \d{1,2}:\d\d [AP]M Exact time [\d:.]+$/.test(rough.typed), "A. and says what was typed, under which rules, and when", JSON.stringify([rough.text, rough.setup, rough.typed]));
+    chk(rough.open.join() === "coaching", "C. after a run under 90% accuracy What to train is open, and nothing else is", rough.open.join());
     /* What a person hid before. */
     await prefs(p, { cardSections: ["keys", "missions", "run"], resultSections: { missions: true } });
     await go(p);
     await type(p, { wrongEvery: 12, delay: 70 });
     const kept = await card(p);
-    chk(kept.advice > 0 && !kept.keysIn && kept.order.includes("coaching"), "B. Keys hidden before: Coaching has its advice and no keys", JSON.stringify(kept));
-    chk(kept.tallies > 0 && !kept.missionsIn, "B. Missions hidden before: Earned has no missions", JSON.stringify(kept));
-    chk(!kept.order.includes("run") && !kept.order.includes("replay"), "B. This run hidden before: no replay either", kept.order.join());
-    chk(!kept.open.includes("coaching"), "C. after a run of 90% or better Coaching is closed", kept.open.join());
-    chk(kept.open.includes("earned"), "C. Missions left open before opens Earned", kept.open.join());
+    chk(kept.advice > 0 && !kept.keysIn && kept.order.includes("coaching"), "B. Keys hidden before: What to train has its advice and no keys", JSON.stringify(kept));
+    chk(kept.tallies > 0 && !kept.missionsIn && !kept.order.includes("missions"), "B. Missions hidden before: no such section, and Earned is there", JSON.stringify(kept));
+    chk(!kept.order.includes("run") && !kept.order.includes("replay"), "B. the last section hidden before: no replay either", kept.order.join());
+    chk(!kept.open.includes("coaching"), "C. after a run of 90% or better What to train is closed", kept.open.join());
+    chk(kept.open.includes("earned"), "C. Missions left open when it was in Earned: Earned is open still", kept.open.join());
     /* The older switch, and the new one that takes its place. */
     await prefs(p, { cardSections: null, coachCard: false, resultSections: null });
     await go(p);
     await type(p, { wrongEvery: 6 });
     const old = await card(p);
-    chk(old.advice === 0 && old.keysIn === "coaching", "B. Coaching turned off by its older switch: no advice, and the keys are still there", JSON.stringify(old));
+    chk(old.advice === 0 && old.keysIn === "coaching", "B. the advice turned off by its older switch: none, and the keys are still there", JSON.stringify(old));
     const back = await p.evaluate(async () => {
       const m = await import("/assets/js/util/results-layout.js"), { getActive } = await import("/assets/js/profiles.js");
       const now = () => getActive().preferences;
       m.writeCardSection("coaching", false); const offNow = [...m.hiddenParts(now())].sort().join();
       m.writeCardSection("coaching", true); return { offNow, onNow: [...m.hiddenParts(now())].join(), coach: now().coachCard, stored: now().cardSections || null };
     });
-    chk(back.offNow === "coaching,keys" && back.onNow === "" && back.coach !== false && !back.stored, "B. one switch turns all of Coaching off, and all of it on again", JSON.stringify(back));
+    chk(back.offNow === "coaching,keys" && back.onNow === "" && back.coach !== false && !back.stored, "B. one switch turns all of What to train off, and all of it on again", JSON.stringify(back));
+    /* Earned left open while it held the missions, and then one pressed. */
+    await prefs(p, { cardSections: null, coachCard: null, resultSections: { earned: true } });
+    await go(p);
+    await type(p, { wrongEvery: 14 });
+    const both = await card(p);
+    const apart = await p.evaluate(async () => { document.getElementById("tt-results-details").open = true; document.getElementById("results-sec-earned").open = false; await new Promise((r) => setTimeout(r, 150)); return (await import("/assets/js/profiles.js")).getActive().preferences.resultSections; });
+    chk(both.open.includes("earned") && both.open.includes("missions") && apart.earned === false && apart.missions === true, "C. Earned left open when it held the missions opens both, and each keeps its own once one is pressed", JSON.stringify([both.open, apart]));
+    /* I. every task of today's and the year's met or far: a run that moves none. */
+    const near = await p.evaluate(async () => {
+      const M = await import("/assets/js/engine/missions.js"), H = await import("/assets/js/util/results-missions.js");
+      const snap = { list: [{ id: "daily:x", kind: "daily", done: false, played: [], tasks: [{ t: "runs", n: 5, count: 1, met: false, text: "Finish 5 runs", progress: "1 of 5 runs" }, { t: "minutes", n: 10, count: 8, met: false, text: "Type 10 minutes", progress: "8 of 10 minutes" }] }, { id: "weekly:x", kind: "weekly", done: true, played: [], tasks: [{ t: "runs", n: 5, count: 5, met: true, text: "a", progress: "" }] }] };
+      const one = M.nearestTask(snap), box = document.createElement("div");
+      box.innerHTML = H.missionRowsHtml({ rows: [], nearest: one, pays: () => "10" });
+      const task = (count, n, text) => ({ t: "runs", n, count, met: false, text, progress: "" });
+      const fresh = { list: [{ id: "annual:x", kind: "annual", done: false, played: [], tasks: [task(9, 10, "year")] }, { id: "weekly:x", kind: "weekly", done: false, played: [], tasks: [task(0, 3, "week")] }, { id: "daily:x", kind: "daily", done: false, played: [], tasks: [task(0, 9, "first"), task(0, 2, "second")] }] };
+      const begun = structuredClone(fresh); begun.list[1].tasks[0].count = 1;
+      const only = M.nearestTask(fresh), week = M.nearestTask(begun);
+      return { fresh: only.name, noPress: only.finish, week: week.name, year: M.nearestTask({ list: [fresh.list[0]] }), name: one.name, go: one.finish.href, none: M.nearestTask({ list: [snap.list[1]] }), lead: box.querySelector(".results__mission-lead").textContent, rows: box.querySelectorAll(".results__mission").length, press: box.querySelector(".results__mission-finish").textContent, plus: !!box.querySelector(".results__mission-gain") };
+    });
+    chk(near.name === "Type 10 minutes" && near.go === "/practice/?mode=time&duration=120" && near.none === null && near.lead === "Nearest" && near.rows === 1 && near.press === "Take a 2-minute test" && !near.plus, "I. a run that moved none shows the task nearest its end, under Nearest, with the run that finishes it", JSON.stringify(near));
+    chk(near.fresh === "first" && !near.noPress && near.week === "week" && near.year === null, "I. a task begun comes before one that is not, then the first of today's; the year's is left out, and there is no press where no one run finishes it", JSON.stringify(near));
+    const icons = await p.evaluate(() => { document.getElementById("tt-results-details").open = true; return [...document.querySelectorAll(".results__section:not([hidden]) > summary")].map((s) => { const i = [...s.querySelectorAll("svg")].filter((x) => x !== s.lastElementChild), h = s.querySelector("h3").getBoundingClientRect(), b = i[0] ? i[0].getBoundingClientRect() : { width: 0, right: 0 }; return { n: i.length, w: Math.round(b.width), gap: Math.round(h.left - b.right), left: Math.round(h.left), hush: !!i[0] && i[0].getAttribute("aria-hidden") === "true", art: i[0] ? i[0].innerHTML : "" }; }); });
+    chk(icons.length >= 6 && icons.every((i) => i.n === 1 && i.w === 20 && i.gap === 12 && i.hush && i.left === icons[0].left) && new Set(icons.map((i) => i.art)).size === icons.length, "J. each heading has one icon of its own, 20 px, 12 px before a name that starts at the same edge on every row", JSON.stringify(icons.map(({ art, ...i }) => i)));
     chk(p.errs.length === 0, "390: no page errors", p.errs.join("; "));
     await p.context().close();
   })(),
@@ -223,6 +267,7 @@ await Promise.all([
     for (const d of [90, 95, 92]) { await type(p, { delay: d }); await again(); }
     await type(p, { delay: 140 });
     const slow = await card(p);
+    chk(slow.order.includes("compared") && slow.all === "All your runs", "D. with three runs of the test Against your record is there, and ends in All your runs", JSON.stringify([slow.order, slow.all]));
     const usual = (/Usual ([\d.]+)/.exec(slow.trend) || [])[1];
     chk(slow.points === 4 && !!usual && slow.trend === `Usual ${usual} This run ${slow.head}`, "D. the last runs are one line with this run at its end, and its key gives the usual and this run", JSON.stringify(slow));
     chk(slow.verdict.includes(`${usual} wpm`) && /under your best of/.test(slow.best), "D. the usual is the card's own, and the best is said beside it", JSON.stringify([slow.verdict, slow.best]));
@@ -243,20 +288,38 @@ await Promise.all([
     chk(still.names.length >= 6 && still.names.every(([seen, said]) => said.toLowerCase().replace(/\u00a0/g, " ").includes(seen.toLowerCase().replace(/\.$/, ""))), "G. each control is spoken as it is written", JSON.stringify(still.names));
     await p.focus("#tt-replay-play"); await p.keyboard.press("ArrowRight");
     chk((await film()).live, "G. its figures show once it moves");
-    const tags = () => p.evaluate(() => { const b = document.querySelector("#tt-run-tags button"), l = document.querySelector("#tt-run-tags .run-tags__list"); return { text: b.textContent.trim(), said: b.getAttribute("aria-label"), open: b.getAttribute("aria-expanded"), shown: !!l && l.checkVisibility(), focus: document.activeElement === b ? "button" : document.activeElement.dataset.tag || "", buttons: [...document.querySelectorAll("#tt-run-tags button")].filter((e) => e.checkVisibility()).length, card: !document.getElementById("tt-results").hidden }; });
+    const tags = () => p.evaluate(() => { const b = document.querySelector("#tt-run-tags .run-tags__btn"), l = document.querySelector("#tt-run-tags .run-tags__list"); return { text: b.textContent.trim(), said: b.getAttribute("aria-label"), open: b.getAttribute("aria-expanded"), shown: !!l && l.checkVisibility(), focus: document.activeElement === b ? "button" : document.activeElement.dataset.tag || "", buttons: [...document.querySelectorAll("#tt-run-tags button")].filter((e) => e.checkVisibility()).length, quick: [...document.querySelectorAll("#tt-run-tags [data-quick-tag]")].map((e) => `${e.textContent.trim()} ${e.getAttribute("aria-pressed")}`), lines: [...document.querySelectorAll("#tt-run-tags .run-tags__line")].map((e) => e.textContent.trim()), card: !document.getElementById("tt-results").hidden }; });
     const none = await tags();
     chk(none.text === "Add a tag" && none.buttons === 1 && !none.shown, "H. a run with no tag has one button, Add a tag", JSON.stringify(none));
-    await p.focus("#tt-run-tags button"); await p.keyboard.press("Enter");
+    await p.focus("#tt-run-tags .run-tags__btn"); await p.keyboard.press("Enter");
     const list = await tags();
     chk(list.shown && list.open === "true" && !!list.focus && list.focus !== "button", "H. it opens the list, with the first tag in hand", JSON.stringify(list));
     const under = await p.evaluate(() => { const l = document.querySelector("#tt-run-tags .run-tags__list"), f = document.querySelector(".site-footer"); l.scrollIntoView({ block: "end" }); const r = l.getBoundingClientRect(), out = []; for (let y = r.top + 6; y < Math.min(r.bottom, innerHeight) - 4; y += 12) { const h = document.elementFromPoint(r.left + 30, y); if (h && !l.contains(h)) out.push(h.className || h.tagName); } return { out, over: r.bottom > f.getBoundingClientRect().top }; });
     chk(!under.out.length, "H. nothing covers the list, the footer under it least of all", JSON.stringify(under));
     await p.keyboard.press("Enter"); await p.keyboard.press("ArrowDown"); await p.keyboard.press("Space");
     const two = await tags();
-    chk(two.shown && two.text.split(", ").length === 2 && two.said === `Tags on this run: ${two.text}`, "H. the list stays while two are chosen, and the button says them", JSON.stringify(two));
+    chk(two.shown && two.text === "More tags" && !two.said && two.quick.length === 2 && two.quick.every((q) => / 1 run true$/.test(q)), "H. the list stays while two are chosen, and each stands beside it as a pressed button", JSON.stringify(two));
     await p.keyboard.press("Escape");
     const shut = await tags();
     chk(!shut.shown && shut.focus === "button" && shut.card, "H. Escape closes the list, back on the button, and the card stays", JSON.stringify(shut));
+    /* The next run: the tags used before are buttons, and one of one's own. */
+    await again();
+    await type(p, { delay: 60 });
+    await p.evaluate(() => { document.getElementById("tt-results-details").open = true; document.getElementById("results-sec-run").open = true; });
+    const next = await tags();
+    chk(next.quick.length === 2 && next.quick.every((q) => / 1 run false$/.test(q)) && next.text === "More tags" && !next.lines.length, "H. on the next run the tags used are buttons with their counts, beside More tags", JSON.stringify(next));
+    await p.focus("#tt-run-tags [data-quick-tag]"); await p.keyboard.press("Enter");
+    const on = await tags(), tagged = next.quick[0].replace(/ 1 run false$/, "");
+    chk(on.quick[0] === `${tagged} 2 runs true` && on.lines.length === 1 && on.lines[0].endsWith(`Runs tagged ${tagged}`) && on.card, "H. pressed, it counts this run and leads to its runs in Stats", JSON.stringify(on));
+    await p.click("#tt-run-tags .run-tags__btn");
+    await p.fill("#tt-run-tags .run-tags__field", "left hand"); await p.keyboard.press("Enter");
+    const own = await tags();
+    chk(own.shown && own.quick.some((q) => q === "left hand 1 run true") && own.text === "More tags" && own.card, "H. a tag of one's own is made in the list, and is on this run", JSON.stringify(own));
+    await p.keyboard.press("Escape");
+    const to = await p.evaluate(() => document.querySelector("#tt-run-tags .run-tags__line a").getAttribute("href"));
+    await p.goto(B + to, { waitUntil: "load" });
+    const rows = await p.waitForSelector("#history-root [data-history-count]", { state: "attached", timeout: 15000 }).then(() => p.evaluate(() => ({ tag: document.querySelector('#history-root [data-filter="tag"]').value, count: document.querySelector("#history-root [data-history-count]").textContent })), () => null);
+    chk(!!rows && !!rows.tag && /^2 of \d+ runs$/.test(rows.count), "H. and Stats opens on those runs alone", JSON.stringify([to, rows]));
     chk(p.errs.length === 0, "1440: no page errors", p.errs.join("; "));
     await p.context().close();
   })(),

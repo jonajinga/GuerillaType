@@ -18,7 +18,7 @@
      D. The preview is the card, drawn by the card's own code
         (util/results-card-view.js, util/results-layout.js): the earned
         row with its marks, the actions, Details and its
-        sections closed (Earned, Missions, Words, Chart, Keys, This run),
+        sections closed (What to train, Speed, Words, Earned, Missions, Run log),
         and none of the old card's parts. It holds no id.
      E. Every control changes the preview as it changes the card: each
         layout, each part's switch, a move, the top row's places and each
@@ -183,7 +183,7 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
   chk(st.layout === "standard" && st.title === "speed" && JSON.stringify(st.side) === '["accuracy","raw","time"]' && JSON.stringify(st.parts) === '["actions","details"]',
     `D. ${w} px: a new profile's preview is the Standard card: the speed, accuracy, raw speed and time, the actions and Details`, JSON.stringify(st));
   chk(st.earned && st.marks >= 3, `D. ${w} px: with the earned row under the numbers, each figure beside its mark`, JSON.stringify([st.earned, st.marks]));
-  chk(JSON.stringify(st.sections) === '["Coaching","Chart","Words","Earned","This run"]' && st.open === 0, `D. ${w} px: Details holds the card's sections, all closed`, JSON.stringify([st.sections, st.open]));
+  chk(JSON.stringify(st.sections) === '["What to train","Speed","Words","Earned","Missions","Run log"]' && st.open === 0, `D. ${w} px: Details holds the card's sections, all closed`, JSON.stringify([st.sections, st.open]));
   chk(st.ids === 0, `D. ${w} px: the preview holds no id`, st.ids);
   chk(!/XP 1,240|Practice my mistakes\s*$/.test(st.text) && JSON.stringify(st.actions) === '["Next test","Share","Repeat","Practice my mistakes"]', `D. ${w} px: the actions are the card's, and nothing of the old preview is left`, JSON.stringify(st.actions));
 

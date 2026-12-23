@@ -1873,6 +1873,7 @@ part("#history-root", () => {
     {
       mountHistory(historyRoot, all, {
         unit: UNIT,
+        tag: new URLSearchParams(location.search).get("tag") || "",
         /* After every drawing of the rows: each run's Share button, and
            the short link under it (wireRowShare, above). */
         onRows: (tbody) => { wireRowShare(tbody); },

@@ -186,7 +186,7 @@
 .results__challenge .results__icon{width:1rem;height:1rem}
 
 /* ---- The chart: the run second by second (stats/run-detail.js,
-   viz/chart.js), in the Chart section ---- */
+   viz/chart.js), in the Speed section ---- */
 .results__chart{margin:0}
 .results__chart[hidden]{display:none}
 .results__chart .run-detail__figure{margin:0}
@@ -260,10 +260,11 @@
    disclosure of its own, its title an h3 in the summary. */
 .results__section[hidden]{display:none}
 .results__section + .results__section{border-top:1px solid var(--rule-soft)}
-.results__section > summary{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px;padding:.25rem 0;list-style:none;cursor:pointer;border-radius:var(--radius)}
+.results__section > summary{display:flex;align-items:center;gap:.75rem;min-height:44px;padding:.25rem 0;list-style:none;cursor:pointer;border-radius:var(--radius)}
 .results__section > summary::-webkit-details-marker{display:none}
 .results__section > summary:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
-.results__section-title{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.3;color:var(--fg-0);text-transform:none;letter-spacing:normal;overflow-wrap:anywhere}
+.results__section > summary > .results__icon:first-child{color:var(--fg-1)}
+.results__section-title{flex:1 1 auto;min-width:0;margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.3;color:var(--fg-0);text-transform:none;letter-spacing:normal;overflow-wrap:anywhere}
 .results__section-title:focus{outline:none}
 .results__section-title:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .results__section > summary > .results__icon:last-child{flex:none;width:1rem;height:1rem;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
@@ -300,9 +301,9 @@
 .results__tally-names{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-1)}
 /* The Missions section (release 350): a row for each task the run moved,
    its name and figures, a slim bar (done before in ink, this run's part
-   in the accent, the rest as track), "+N" as Earned writes a gain, a
-   "N to go" tag when it is close, and under the nearest done its one
-   finishing link. */
+   in the accent, the rest as track), "+N" as Earned writes a gain, and
+   under the bar the mission it belongs to, what that pays, how much is left
+   when it is close, and, on the nearest, its one link. */
 .results__row.results__mission{grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
 .results__mission-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-3)}
 /* A name never breaks inside a word, and the figures never break at
@@ -314,8 +315,10 @@
 .results__mission-bar > span{display:block;height:100%}
 .results__mission-bar-before{background:color-mix(in oklab, var(--fg-0) 45%, transparent)}
 .results__mission-bar-gain{background:var(--accent);min-width:4px}
-.results__mission-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
-.results__mission-tag{display:inline-flex;align-items:center;padding:.15rem .6rem;border-radius:var(--radius-sm);background:var(--bg-2);color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;white-space:nowrap}
+.results__mission-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-1) var(--space-3)}
+.results__mission-of{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 .5em;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.6;color:var(--fg-1)}
+.results__mission-left{color:var(--fg-0)}
+.results__mission-lead{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
 .results__mission-finish{gap:var(--space-2)}
 .results__mission-finish svg{width:1em;height:1em;flex:none}
 .results__mission-foot{padding-top:var(--space-1)}
@@ -348,7 +351,7 @@
 /* A row's title with an i beside it. The i keeps its 44 px and adds no height. */
 .results__row-head{display:flex;align-items:center;gap:var(--space-1)}
 .results__row-head .info-btn{margin-block:-12px}
-/* Missions, the last rows of Earned, under a small title of their own. */
+/* The tasks a run moved, in the Missions section. */
 .results__missions{display:grid;gap:var(--space-3)}
 /* The keys where you slowed or slipped, on a small keyboard (release 312;
    viz/results-keyboard.js): warmer the more a key cost, dashed when it
@@ -386,9 +389,11 @@
 @media (min-width:640px){.results__row:has(> .results__row-body > .results__named){align-items:center}}
 /* The chart's figures, one quiet line. */
 :is(#tt-results, .results--run) .results__actions[data-main-only] > .results__btn:not(.btn--primary):is([data-main], :not([data-main])){display:none}
-.results__facts{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.6;color:var(--fg-1)}
+.results__facts{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.6;color:var(--fg-1)}
 .results__facts > span{max-width:100%}
 .results__facts > [hidden]{display:none}
+/* A date is longer than a figure, and wraps at a larger text size. */
+#results-typed-row .results__fig{white-space:normal}
 .results__facts .info-btn{margin:-12px 0 -12px calc(var(--space-3) * -1)}
 .results #results-words-all{margin-bottom:var(--space-2)}
 .results__details .results__words-chart{height:auto;max-width:640px;margin:0 0 var(--space-3)}
@@ -404,13 +409,13 @@
 /* A short word in Each word is still 44 px wide. */
 .results .run-words__word{min-width:var(--tap-target);text-align:center}
 
-/* Tags for the run (marks-ui.js), laid out as a row of Details. */
+/* Tags for the run (marks-ui.js), laid out as a row of Run log. */
 .results__row--tags:empty{display:none}
 /* A mission's line is a row to press, whole, with a chevron at its end. */
 .results__row-link{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.2em .6em;box-sizing:border-box;min-height:var(--tap-target);max-width:100%;padding:.25rem .8rem;border-radius:var(--radius);background:var(--bg-2);color:inherit;text-decoration:none}
 @media (hover:hover){.results__row-link:hover{background:var(--bg-3)}}
 .results__row-link > .icon{flex:none;width:1rem;height:1rem;color:var(--fg-2)}
-/* Quiet lines that did not fit the first screen, in This run. */
+/* Quiet lines that did not fit the first screen, in Run log. */
 #results-notes-row .results__note{margin:0 0 var(--space-2)}
 .results .results__row--tags.run-tags{display:grid;gap:var(--space-2) var(--space-4);align-items:center;margin:0}
 .results .run-tags .pop-anchor{position:relative;display:inline-flex;max-width:100%}
@@ -422,6 +427,25 @@
 /* The card is a layer of its own (it arrives with a motion), so while its
    tags are open it stands over the footer, which would cover them. */
 .results:has(.run-tags__list:not([hidden])){position:relative;z-index:1}
+/* The tags a person uses most, each a button with its count of runs. */
+.run-tags__row,.run-tags__lines{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.run-tags__lines{flex-direction:column;align-items:flex-start;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
+.run-tags__lines:empty{display:none}
+.run-tags__lines{margin-top:var(--space-2)}
+.run-tags__line{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-3);margin:0;font-variant-numeric:tabular-nums}
+.run-tags__quick{min-height:var(--tap-target);max-width:100%;padding-block:.35rem;white-space:normal;overflow-wrap:anywhere}
+.run-tags__quick[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
+.run-tags__n{margin-left:.35em;font-weight:var(--fw-regular);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.run-tags__new{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:4px 0 0;padding:var(--space-2) .75rem;border-top:1px solid var(--rule-soft)}
+.run-tags__field{flex:1 1 8rem;min-width:0;min-height:var(--tap-target)}
+.run-tags__add{min-height:var(--tap-target)}
+.run-tags__wrong{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-1)}
+.run-tags__wrong:empty{display:none}
+@media (forced-colors:active){.run-tags__quick[aria-pressed="true"]{border:2px solid Highlight}}
+/* The text of the run, its credit, its marks, and the way back to it. */
+#results-text-row .results__row-body{display:grid;gap:var(--space-2)}
+#results-text-row .results__note{margin:0}
+#results-keys-row .results__more{margin-top:var(--space-2)}
 @media (min-width:640px){
   .results .run-tags__list{right:auto;left:0;max-height:min(24rem,60dvh)}
 }
@@ -548,7 +572,7 @@
 /* The room for the one line that arrives after the card is drawn (the
    rank, the crowd, the site's book): one line tall from the first paint,
    so the card holds still when it comes. A longer line goes under
-   Compared with you instead (pages/practice-boot.js, addLate). */
+   Against your record instead (pages/practice-boot.js, addLate). */
 .results--run .results__late{position:relative;align-self:stretch;width:100%;margin:var(--space-3) 0 0;min-height:1lh;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);text-align:center}
 .results--run .results__late .results__meta{max-width:62ch;margin:0 auto;text-align:center}
 .results__late-probe{position:absolute;inset:0 0 auto 0;visibility:hidden}
@@ -763,7 +787,7 @@
    column count comes from how many there are: --cols), and one short
    line. The detail it used to hold is a row of Details. */
 
-/* Compared with you: the last runs of the same test as a line, the usual
+/* Against your record: the last runs of the same test as a line, the usual
    speed dashed across it and this run its last, marked point
    (viz/trend-line.js), with a key that names both and gives their figures. */
 .results__trend{max-width:26rem}
@@ -805,7 +829,7 @@
 .results--run .results__head[data-uncounted] .results__value{font-size:var(--fs-400);color:var(--fg-2)}
 /* The i at the end of the setup line, a full target that adds no height. */
 .results--run .results__lead > .info-btn{margin:-13px -10px -13px -.9rem}
-/* The Coaching section (release 408; plans/coach.md, section 4): each
+/* The advice in What to train (release 408; plans/coach.md, section 4): each
    item a name, one figure and one press, all on one line. From 640 px
    the three share a row; under it the name and the figure stack at the
    left and the button sits at the right. Nothing is cut: a name too long
