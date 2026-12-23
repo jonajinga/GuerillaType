@@ -14,9 +14,9 @@ Errors in 200:
 | Spanish | 11 | 8 | 408 mended | 2 | Misspellings in the source, cells filed as anatomy. |
 | German | 14 | 4 | 319 mended | 2 | Capitals on adjectives. |
 | French | 4 | not read again | 571 mended | 1 | Medicines without their accents. |
-| Russian | 1 and 3 | not read again | no | | Single labels. |
-| Italian | 1 | not read again | no | | |
-| Polish | 2 | not read again | no | | |
+| Russian | 1 and 3 | not read again | 283 mended | 0 | Single labels. |
+| Italian | 1 | not read again | 268 mended | 1 | Foreign labels, medicines without their Italian ending. |
+| Polish | 2 | not read again | 201 mended | 0 | The same, and second forms. |
 | Arabic | 7 | 8 | 330 mended | 2 | Medicines spelled out with letters lost, a missing hamza. |
 | Portuguese | 6 | 13 | 399 mended | 1 | A syndrome without its "de", accents, old hyphens. |
 | Dutch | 6 | 16 | 594 mended | 2 | English endings on medicines, English enzyme names, single words. |
@@ -26,6 +26,8 @@ Errors in 200:
 A second reading does not measure the first mending alone: the reader's standard grew stricter between the two (a Portuguese syndrome without its "de" was doubtful the first time and an error the second).
 
 "Mended" counts entries respelled and entries left out. One or two errors in 200, or none, does not mean the list has none: the true rate could still be 2 to 4 in 100.
+
+Italian, Polish, and Russian were read whole later the same day, so every language now has been. What the readers there found unfit for a classroom was looked up at its source and is held out in all of them.
 
 A search by word had said that no entry named self-harm but two. The whole reading found a third, a syndrome known by a character's name. A search finds only what it is told to look for.
 
@@ -80,3 +82,44 @@ A sample measures a list; it does not mend one. Where a sample finds more than 5
 A fresh reading of the horse breeds after release 690 found 33 errors in 183 in Polish, 9 in 133 in Spanish, 8 in 140 in Italian, and 5 in 200 in French, most of them capitals. The dog and cat breeds, live since earlier releases, had the same fault. Two proofreaders read the lists whole in seven languages, and the reader who had found the fault then read 200 of each: Spanish 2, French 0, Italian 3, Portuguese 1, Polish 2, Russian 0, Dutch 2. Those are mended, with the same lost accents wherever else they stood.
 
 A sample drawn from all the lists of a language holds only a few entries of a small list, so a fault in a small list can pass unseen. A small list needs a sample of its own.
+
+## Insects, spiders, and creatures with shells, December 22, 2026
+
+Every list was read whole first; then another reader read a fresh sample of each language, with at least twelve entries from every list in it.
+
+| Language | Read whole | Mended or left out | Errors in the sample |
+|---|---|---|---|
+| English | 10,508 | 1,513 | 1 in 200 |
+| Dutch | 5,169 | 199 | 0 in 200 |
+| German | 3,039 | 44 | 0 in 200 |
+| Polish | 1,274 | 14 | 1 in 200 |
+| Russian | 1,219 | all but 844 | 0 in 200 |
+| French | 1,069 | 112 | 0 in 200 |
+| Spanish | 282 | all but 143 | 0 in 143 |
+
+In English the fault was one of capitals: ITIS writes many rivers, counties, and surnames small. The Russian reader struck every name they could not vouch for, and two languages lost a theme for the same reason: the bugs in Spanish and the mollusks in Russian. The Arabic was not read. A look at a sample showed mostly Latin names spelled in Arabic letters, so it was left out.
+
+## Places, December 23, 2026
+
+Some 210,000 names, too many to read whole. Errors a reader was certain of, in about 208 of each language:
+
+| Language | First | Second | Third |
+|---|---|---|---|
+| English | 1 | 6 | 5 |
+| Spanish | 18 | 8 | 8 |
+| French | 20 | 9 | 5 |
+| German | 4 | 1 | 5 |
+| Italian | 8 | 4 | 6 |
+| Portuguese | 9 | 7 | 9 |
+| Dutch | 12 | 4 | 4 |
+| Polish | 5 | 2 | 3 |
+| Russian | 6 | 7 | 3 |
+| Turkish | 6 | 5 | 5 |
+| Indonesian | 3 | 3 | 8 |
+| Arabic | 11 | 5 | 8 |
+
+The first reading's causes went into `scripts/wordlists/place-names.mjs`: the capital of the word for the kind of place, an entry in the wrong theme, a kind word left in English. After the second the rate stopped falling, at about 3 in 100: what is left is single slips of the source, which rules do not catch. So the 300 best known names of every English and Spanish list, which are the ones offered first, were read whole: 7,476 names, 112 changed in English and 80 in Spanish. What was unfit or in the wrong theme was then held out in every language.
+
+A fourth sample, of English and Spanish alone, found 6 errors in 208 in each. That is above the 2 in 100 those two are aimed at. Only a whole reading of the rest would bring it lower.
+
+The rest was then read whole in both, but for cities, rivers, and national parks, which had shown few errors: 33,248 names, 964 of them mended or left out. A fresh sample found 0 errors in 208 in English and 3 in 208 in Spanish, and those three are mended. What stood in the wrong theme is out in every language.
