@@ -1230,13 +1230,13 @@ console.log("H. Fading, blank and hidden, in a browser");
 /* ---- I. a whole keyboard draws its own form (December 2026) ----
    Under the typing text and in Stats, for each of the seven forms, with a
    layout of each kind (one more key and a tall Enter; another script): the
-   form's own keys on a computer, its typing keys alone on a phone, no legend
-   under 12 px, and the box of the first paint the box of the drawing.
+   form's own keys on a computer, its typing keys alone on a phone, every legend
+   inside its key and 12 px where the key holds that, never under 6 px, and the box of the first paint the box of the drawing.
    check-keyboards holds every layout on every form, from the table itself. */
 {
   const F = await import("../src/assets/js/viz/board-forms.js");
   const LAYS = ["qwerty", "dvorak", "qwertz", "russian", "hebrew", "azerty", "greek"];
-  const small = [], wrong = [], boxed = [], stats = [], moved = [];
+  const small = [], wide = [], wrong = [], boxed = [], stats = [], moved = [];
   await Promise.all([1280, 390].map(async (w) => {
     const ctx = w === 390 ? await touchCtx(390, 844) : await browser.newContext({ viewport: { width: w, height: 900 } });
     const p = await newPage(ctx);
@@ -1251,13 +1251,20 @@ console.log("H. Fading, blank and hidden, in a browser");
       const r = await p.evaluate(() => {
         const svg = document.getElementById("tt-live-keyboard-svg"), k = svg.getScreenCTM(), sc = Math.hypot(k.b, k.d);
         const legends = [...svg.querySelectorAll(".live-kb__lbl")].filter((t) => t.textContent.trim() && getComputedStyle(t).display !== "none" && parseFloat(getComputedStyle(t).opacity) > 0).map((t) => [t.textContent, parseFloat(getComputedStyle(t).fontSize) * sc]);
+        const wide = [...svg.querySelectorAll(".live-kb__key")].filter((g) => {
+          const t = g.querySelector(".live-kb__lbl"), all = g.querySelectorAll(".live-kb__cap"), c = all[all.length - 1];
+          if (!t || !c || !t.textContent.trim() || getComputedStyle(t).display === "none") return false;
+          const a = t.getBoundingClientRect(), b = c.getBoundingClientRect();
+          return a.left < b.left - 0.5 || a.right > b.right + 0.5 || parseFloat(getComputedStyle(t).fontSize) * sc > b.height * 0.9;
+        }).map((g) => g.querySelector(".live-kb__lbl").textContent);
         const kept = JSON.parse(localStorage.getItem("tt:first-test") || "{}");
-        return { caps: svg.querySelectorAll(".live-kb__key").length, fkeys: svg.querySelectorAll('[data-code^="F"]').length, cases: svg.querySelectorAll(".live-kb__case").length, stage: svg.querySelectorAll(".live-kb__mat,.live-kb__rest,.live-kb__cable").length, legends, vb: svg.getAttribute("viewBox"), kept: kept.kv, sw: document.documentElement.scrollWidth, ls: window.__ls };
+        return { wide, caps: svg.querySelectorAll(".live-kb__key").length, fkeys: svg.querySelectorAll('[data-code^="F"]').length, cases: svg.querySelectorAll(".live-kb__case").length, stage: svg.querySelectorAll(".live-kb__mat,.live-kb__rest,.live-kb__cable").length, legends, vb: svg.getAttribute("viewBox"), kept: kept.kv, sw: document.documentElement.scrollWidth, ls: window.__ls };
       });
       const want = F.boardCaps(form, layout).caps.length;
       if (w === 1280 ? r.caps !== want || r.cases !== (form === "split" ? 2 : 1) : r.caps >= want || r.caps < 30) wrong.push(`${at} ${r.caps}/${want} cases ${r.cases}`);
       if (r.stage || r.sw > w) wrong.push(`${at} stage ${r.stage} width ${r.sw}`);
-      for (const [t, px] of r.legends) if (px < 11.95) small.push(`${at} ${t} ${px.toFixed(1)}`);
+      for (const [t, px] of r.legends) if (px < (w === 1280 ? 11.95 : 5.95)) small.push(`${at} ${t} ${px.toFixed(1)}`);
+      for (const t of r.wide) wide.push(`${at} ${t}`);
       if (r.vb !== r.kept) boxed.push(`${at} ${r.vb} | ${r.kept}`);
       if (r.ls >= 0.02) moved.push(`${at} ${r.ls.toFixed(3)}`);
       if (w === 1280) {
@@ -1270,10 +1277,67 @@ console.log("H. Fading, blank and hidden, in a browser");
     await ctx.close();
   }));
   chk(!wrong.length, "I. each form is drawn with its own keys and cases on a computer, and its typing keys alone on a phone, with nothing round it", wrong.join("; "));
-  chk(!small.length, "I. no legend is under 12 px on any form, at 1280 and 390 px", small.slice(0, 8).join("; "));
+  chk(!small.length, "I. no legend is under 12 px on any form at 1280 px, nor under 6 px at 390 px", small.slice(0, 8).join("; "));
+  chk(!wide.length, "I. and every legend is inside its key", wide.slice(0, 8).join("; "));
   chk(!boxed.length, "I. the box kept for the first paint is the box drawn", boxed.join("; "));
   chk(!moved.length, "I. and nothing moves as the board arrives", moved.join("; "));
   chk(!stats.length, "I. the key map in Stats takes the form", stats.join("; "));
+}
+
+/* ---- J. the whole board in the workbench, and under a phone's keyboard ----
+   The workbench draws every key on a phone, so its caps are the smallest on the
+   site. Under the typing text, the drawing is out of sight while the phone's own
+   keyboard covers it, and nothing above it moves. */
+{
+  const F = await import("../src/assets/js/viz/board-forms.js"), wide = [], small = [], off = [];
+  await Promise.all([0, 1].map(async (lane) => {
+    const ctx = await touchCtx(390, 844), p = await newPage(ctx);
+    for (const [i, form] of F.BOARD_FORMS.entries()) {
+      if (i % 2 !== lane) continue;
+      const id = `keyboard-form-${form}`;
+      await setPrefs(p, { keyboardLabels: "lower", keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [id], settings: {} }] } }, { layout: "qwerty" });
+      await p.evaluate(async (id) => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.depot = { bought: { [id]: { at: "2026-11-01T00:00:00Z", price: 50 } } }; return pr; }); }, id);
+      await p.goto(BASE + "/keyboard/");
+      await p.waitForFunction(() => { const h = document.getElementById("tt-live-keyboard"); return h && h.style.getPropertyValue("--kb-min") && document.fonts.status === "loaded"; }, null, { timeout: 8000 }).catch(() => {});
+      const r = await p.evaluate(() => [...document.querySelectorAll("#tt-live-keyboard .live-kb__key")].map((g) => {
+        const t = g.querySelector(".live-kb__lbl"), all = g.querySelectorAll(".live-kb__cap"), c = all[all.length - 1];
+        if (!t || !c || !t.textContent.trim() || getComputedStyle(t).display === "none") return null;
+        const a = t.getBoundingClientRect(), b = c.getBoundingClientRect(), k = t.getScreenCTM(), px = parseFloat(getComputedStyle(t).fontSize) * Math.hypot(k.b, k.d);
+        /* how far the drawn letter's middle is from the middle of the key's face, in px */
+        const cs = getComputedStyle(t), pen = (window.__pen ||= document.createElement("canvas").getContext("2d"));
+        pen.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const m = pen.measureText(t.textContent), up = Math.hypot(k.b, k.d);
+        const base = Number(t.getAttribute("y")) + (parseFloat(t.getAttribute("dy")) || 0) * parseFloat(cs.fontSize);
+        const mid = Number(c.getAttribute("y")) + Number(c.getAttribute("height")) / 2;
+        const tilt = Math.abs(k.b) > 0.001;
+        const high = c.tagName !== "rect" || g.querySelector(".live-kb__shifted")?.getClientRects().length ? 0 : (base - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 - mid) * up;
+        const side = tilt ? 0 : (a.left + a.right - b.left - b.right) / 2;
+        return [t.textContent, px, a.left < b.left - 0.5 || a.right > b.right + 0.5 || px > b.height * 0.9, side, high];
+      }).filter(Boolean));
+      if (r.length < 30) wide.push(`${form} drew ${r.length} legends`);
+      for (const [t, px, out, side, high] of r) {
+        /* a letter with a tail, and a mark, sit on the row's line: only letters and figures without one are measured up and down */
+        if (Math.abs(side) > 0.6 || (/^[a-fhik-orstuvwxz0-9]+$/.test(t) && Math.abs(high) > 1)) off.push(`${form} ${t} ${side.toFixed(1)} ${high.toFixed(1)}`); if (out) wide.push(`${form} ${t}`); if (px < 5.95) small.push(`${form} ${t} ${px.toFixed(1)}`); }
+    }
+    await ctx.close();
+  }));
+  chk(!wide.length, "J. in the workbench on a phone every legend is inside its key, on every form", wide.slice(0, 8).join("; "));
+  chk(!off.length, "J. and stands in the middle of its key's face", off.slice(0, 8).join("; "));
+  chk(!small.length, "J. and none is under 6 px", small.slice(0, 8).join("; "));
+
+  const ctx = await touchCtx(390, 844), p = await newPage(ctx);
+  await p.addInitScript(() => {
+    const vv = new EventTarget(); Object.assign(vv, { scale: 1, offsetTop: 0, offsetLeft: 0, pageTop: 0, width: 390, height: innerHeight });
+    Object.defineProperty(window, "visualViewport", { value: vv, configurable: true });
+  });
+  await setPrefs(p, { showVirtualKeyboard: true, keyboardLabels: "lower" }, { layout: "qwerty" });
+  await p.goto(BASE + "/practice/"); await ready(p);
+  const look = () => p.evaluate(() => ({ v: getComputedStyle(document.getElementById("tt-live-keyboard")).visibility, top: document.getElementById("tt-stage").getBoundingClientRect().top + scrollY }));
+  const size = (h) => p.evaluate((h) => { visualViewport.height = h || innerHeight; visualViewport.dispatchEvent(new Event("resize")); }, h);
+  const a = await look(); await size(420); await p.waitForTimeout(700); const b = await look(); await size(0); await p.waitForTimeout(700); const c = await look();
+  chk(a.v === "visible" && b.v === "hidden" && c.v === "visible", "J. the drawing is out of sight while a phone's own keyboard covers it, and back after", JSON.stringify([a.v, b.v, c.v]));
+  chk(Math.abs(a.top - b.top) < 1, "J. and the text above it does not move", `${a.top} ${b.top}`);
+  await ctx.close();
 }
 
 chk(errors.length === 0, "no page raised an uncaught error", errors.slice(0, 3).join(" | "));

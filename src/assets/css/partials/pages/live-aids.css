@@ -10,6 +10,8 @@
   box-sizing:border-box;
 }
 .live-kb[hidden]{display:none}
+/* A phone's own keyboard stands over it (live-keyboard.js, coverCheck). */
+.live-kb[data-covered]{visibility:hidden}
 /* Shown by a lesson that teaches the keys, not by the setting: small
    enough on a computer that the hands under it are in view too. */
 @media (min-width:768px){
@@ -37,6 +39,7 @@
   font-family:var(--font-mono);font-size:18px;
   fill:var(--fg-1);dominant-baseline:central;
   pointer-events:none;font-weight:500;text-transform:none;letter-spacing:normal}
+.live-kb__lbl[data-mid]{dominant-baseline:alphabetic}
 .live-kb__lbl--big{font-size:22px;fill:var(--fg-0)}
 /* Tab, Caps Lock, Shift, Enter and Backspace (the full key count), and
    the space bar: named in small words, quieter than the characters. */
@@ -55,8 +58,8 @@
 .live-kb__cable,.live-kb__cable-edge{fill:none;stroke-linecap:round;stroke-width:8;stroke:var(--kb-cable,var(--fg-2))}
 .live-kb__cable-edge{stroke-width:11;stroke:color-mix(in oklab, var(--fg-0) 45%, var(--bg-0))}
 .live-kb__sym{fill:var(--fg-2);pointer-events:none}
-/* No word on a key under 12 px: --kb-min is 12 px in the drawing's units, and
-   a word its key cannot hold at that size is left off (fitLegends). */
+/* --kb-min is 12 px in the drawing's units, or the largest letter the caps hold
+   where that is less; a word is set to its own key (fitLegends). */
 .live-kb[data-cased] .live-kb__key .live-kb__lbl:not(.live-kb__lbl--mod){font-size:max(var(--kb-size,20px), var(--kb-min,0px))}
 .live-kb[data-cased][data-legend-size="small"]{--kb-size:16px}
 .live-kb[data-cased][data-legend-size="large"]{--kb-size:26px}

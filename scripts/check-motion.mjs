@@ -1176,7 +1176,7 @@ const PARTIALS = join(CSS_DIR, "partials");
 /* Every stylesheet is read. These keep their own times, each for its reason. */
 const OWN = {
   "tokens.css": "it defines the set",
-  "components/modifiers.css": "the test modifiers that sway and spin the text are the challenge",
+  "pages/modifiers.css": "the test modifiers that sway and spin the text are the challenge",
   "pages/quarters-art.css": "pictures that move", "pages/quarters.css": "the room's sky, a drawn scene",
   "pages/game.css": "the games are drawn scenes", "pages/game-boss.css": "the games are drawn scenes", "pages/together.css": "the games are drawn scenes",
   "pages/live-aids.css": "the on-screen keyboard has times of its own, one for a key going down and one for it coming up",

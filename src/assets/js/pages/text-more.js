@@ -90,7 +90,7 @@ export function togglePlayForm(id, btn) {
         <input id="play-filter-${id}" data-play="filter" type="text" maxlength="200" autocomplete="off" spellcheck="false" value="${htmlEscape(cur.filter)}" placeholder="For example, ing or ^un" aria-describedby="play-help-${id}">
         <span class="field__hint" id="play-help-${id}">Leave it empty to use every word. <code>ing</code> keeps words that hold "ing". A pattern such as <code>^un</code> keeps words that start with "un".</span></div>
       <p class="tp-panel__hint" data-play="error" role="alert" hidden></p>
-      <button class="btn btn--small btn--primary" type="submit" data-play="start">Start word test</button>
+      <button class="btn btn--small btn--primary" type="submit" data-play="start" data-start-key>Start word test</button>
     </form>`;
   host.hidden = false;
   if (btn) btn.setAttribute("aria-expanded", "true");

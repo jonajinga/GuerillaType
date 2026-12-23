@@ -332,13 +332,13 @@ html[data-you] .you-disc{
 }
 @media (min-width:768px) and (hover:hover){.site-header :is(.section-nav__button,.header-search,.header-pic):hover:not([aria-current],[aria-expanded="true"]){--ky:-2px;--ke:3px;--ko:1px;--kc:var(--key-cap);color:var(--key-word)}}
 @media (min-width:768px){
-  .site-header.site-header :is(.section-nav__button,.header-search,.header-pic):is(:active,[data-down]){--ky:1px;--ke:0px;--ko:1px;--kc:var(--key-cap);color:var(--key-word)}
-  .site-header :is(:active,[data-down]) :is(.section-nav__label,.icon,.you-disc,.notice-dot,.header-search__label,.header-search__key),.site-header :is(:active,[data-down])::before{transition:none}
+  .site-header.site-header :is(.section-nav__button,.header-search,.header-pic):is(:active:hover,[data-down]){--ky:1px;--ke:0px;--ko:1px;--kc:var(--key-cap);color:var(--key-word)}
+  .site-header :is(:active:hover,[data-down]) :is(.section-nav__label,.icon,.you-disc,.notice-dot,.header-search__label,.header-search__key),.site-header :is(:active:hover,[data-down])::before{transition:none}
 }
 /* From 1024 px Search is a field to look at, and the whole of it is a key. */
 @media (min-width:1024px){
   .site-header .header-search::before{inset:0}
-  .header-search:not(:hover,:focus-visible,:active,[data-down])::before{background:var(--tint);border-radius:var(--radius-pill)}
+  .header-search:not(:hover,:focus-visible,:active:hover,[data-down])::before{background:var(--tint);border-radius:var(--radius-pill)}
 }
 @media (prefers-reduced-motion:reduce){.site-header :is(.section-nav__label,.header-search > *,.header-pic *),.site-header :is(.header-search,.header-pic)::before{translate:none!important;transition:none!important}}
 :root[data-motion="off"] .site-header :is(.section-nav__label,.header-search > *,.header-pic *),:root[data-motion="off"] .site-header :is(.header-search,.header-pic)::before{translate:none!important;transition:none!important}

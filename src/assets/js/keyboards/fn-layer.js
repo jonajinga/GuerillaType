@@ -70,7 +70,7 @@ export function mountFnLayer(env) {
         if (turn) g.setAttribute("transform", turn);
         g.appendChild(el("rect", { x: left, y: num(base, "y"), width: keyW, height: num(base, "height"), rx: num(base, "rx"), ry: num(base, "ry"), class: "live-kb__wall" }));
         g.appendChild(el("rect", { x: left + side, y, width: keyW - 2 * side, height: h, rx: num(space, "rx"), ry: num(space, "ry"), class: "live-kb__cap" }));
-        const t = el("text", { x: left + keyW / 2, y: y + h / 2 + 1, "text-anchor": "middle", class: "live-kb__lbl live-kb__lbl--mod" });
+        const t = el("text", { x: left + keyW / 2, y: y + h / 2, dy: "0.32em", "text-anchor": "middle", "data-mid": "", class: "live-kb__lbl live-kb__lbl--mod" });
         t.textContent = "Fn";
         t.dataset.room = String(keyW - 6);
         g.appendChild(t);
@@ -84,7 +84,7 @@ export function mountFnLayer(env) {
       const cap = key && key.querySelector(".live-kb__cap");
       if (!cap || cap.tagName.toLowerCase() !== "rect") continue;
       const x = +cap.getAttribute("x"), y = +cap.getAttribute("y"), w = +cap.getAttribute("width"), h = +cap.getAttribute("height");
-      const t = el("text", { x: x + w / 2, y: y + h / 2 + 5, "text-anchor": "middle", class: "live-kb__fnlbl", "data-fn-index": code });
+      const t = el("text", { x: x + w / 2, y: y + h / 2, "text-anchor": "middle", class: "live-kb__fnlbl", "data-fn-index": code });
       t.textContent = a.short;
       key.appendChild(t);
       key.setAttribute("data-fn-action", code);

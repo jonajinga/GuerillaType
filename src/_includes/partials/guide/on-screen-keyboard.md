@@ -58,4 +58,4 @@ Nothing on the keyboard flashes more than three times a second, and a light that
 
 ### The keyboard on a phone or tablet
 
-The keyboard shows on phones and tablets too, drawn to the width of the screen under the text. While the typing keyboard is up, it takes this drawing's place; see [A physical keyboard on a phone or tablet](/guide/physical-keyboard-on-a-phone/). The drawing comes from the same table that [Emulate a layout](/guide/emulate-a-layout/) types from, so every layout, the national, Cyrillic, Greek, Arabic and Hebrew ones among them, shows what its keys type.
+The keyboard shows on phones and tablets too, drawn to the width of the screen under the text. While your phone's own keyboard covers it, it is out of sight. While the typing keyboard is up, it takes this drawing's place; see [A physical keyboard on a phone or tablet](/guide/physical-keyboard-on-a-phone/). The drawing comes from the same table that [Emulate a layout](/guide/emulate-a-layout/) types from, so every layout, the national, Cyrillic, Greek, Arabic and Hebrew ones among them, shows what its keys type.

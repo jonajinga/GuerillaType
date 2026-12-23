@@ -101,14 +101,14 @@ function drawCrossing(b, focus) {
       : `Step ${b.n} of ${b.steps.length}. ${list(letters)} moved.${wait.length ? ` ${list(wait)} ${wait.length > 1 ? "wait" : "waits"} where you see ${wait.length > 1 ? "them" : "it"}, and will move again.` : ""}`);
   const go = (n) => {
     const next = toStep(b, n);
-    if (!next) { if (!keep(null, b.to)) return; say(`You have crossed. You type on ${title(b.to)} now.`); board(b.to); room.replaceChildren(h("a", { class: "btn btn--primary br-main", id: "br-type", href: "/practice/", text: "Type on it" })); $("br-type").focus({ preventScroll: true }); return; }
+    if (!next) { if (!keep(null, b.to)) return; say(`You have crossed. You type on ${title(b.to)} now.`); board(b.to); room.replaceChildren(h("a", { class: "btn btn--primary br-main", "data-start-key": "", id: "br-type", href: "/practice/", text: "Type on it" })); $("br-type").focus({ preventScroll: true }); return; }
     if (keep(next, stepId(b.from, b.to, n))) draw("br-practice");
   };
   const bar = h("progress", { class: "br-bar", max: String(b.steps.length), value: String(b.n), "aria-label": `Step ${b.n} of ${b.steps.length}` });
   const rows = letters.length ? h("ul", { class: "glist__rows br-letters" }, letters.map((c) => h("li", {}, h("div", { class: "glist__row" }, h("span", { class: "glist__label", text: c.toLocaleUpperCase() }), h("span", { class: "glist__value", text: stateOf(b, c) }))))) : null;
   const practice = away
     ? h("button", { type: "button", class: "btn btn--primary br-main", id: "br-practice", text: `Go back to step ${b.n}`, on: ["click", () => { if (writeSetting("layout", b.id)) { patchKeyboardBox(); draw("br-practice"); } else say(NO_ROOM); }] })
-    : h("a", { class: `btn${ready ? "" : " btn--primary"} br-main`, id: "br-practice", href: letters.length ? `/practice/?drill=you-keys&keys=${encodeURIComponent([...letters, ...wait].join(""))}` : "/practice/", text: letters.length ? `Practice ${list(letters)}` : "Practice" });
+    : h("a", { class: `btn${ready ? "" : " btn--primary"} br-main`, "data-start-key": "", id: "br-practice", href: letters.length ? `/practice/?drill=you-keys&keys=${encodeURIComponent([...letters, ...wait].join(""))}` : "/practice/", text: letters.length ? `Practice ${list(letters)}` : "Practice" });
   const next = h("button", { type: "button", class: `btn${ready && !away ? " btn--primary" : ""} br-main`, id: "br-next", text: last ? `Finish: ${short(b.to)}` : ready ? "Next step" : "Next step anyway", on: ["click", () => go(b.n + 1)] });
   const small = (id, text, f) => h("button", { type: "button", class: "btn", id, text, on: ["click", f] });
   room.replaceChildren(...[bar, rows, h("div", { class: "br-pair" }, practice, next),

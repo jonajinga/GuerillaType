@@ -120,11 +120,13 @@ export function pageMarkdown(html, path, td = makeTurndown()) {
    encyclopedia's letters, plays, poems and parables. Not the app's pages,
    Settings, word lists or data. check-markdown fails a build that
    would send more than MAX_FILES files to the site's host, or that holds
-   more than MAX_WHOLE with the reading data kept beside the pages. */
+   more than MAX_WHOLE with the reading data kept beside the pages. The
+   whole is past what one deploy takes since December 23, 2026: a copy of
+   the site on that plan needs a data host (docs/your-own-copy.md). */
 export const COPIED = ["/about/", "/guide/", "/library/encyclopedia/", "/plays/", "/poetry/", "/parables/"];
 export const copied = (p) => COPIED.some((c) => p.startsWith(c));
 export const MAX_FILES = 13000;
-export const MAX_WHOLE = 20000;
+export const MAX_WHOLE = 24000;
 
 /* Where a sitemap address's page and copy live in _site. */
 const fileOf = (path) => join(SITE, decodeURI(path), "index.html");
