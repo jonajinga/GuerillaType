@@ -186,7 +186,7 @@ console.log("## A. The shared rules");
 /* The address and the code for the class. */
 {
   const tpl = read("src/classes-class.njk"), page = read("src/assets/js/pages/classes-page.js"), join = read("src/assets/js/pages/class-join-page.js");
-  chk(/set joinHost = site\.url \| replace/.test(tpl) && !/guerillatype\.com/.test(tpl) && tpl.includes('data-join="{{ site.url }}/classes/join/"') && tpl.includes('id="class-large"') && /\?code=\$\{data\.code\}/.test(page),
+  chk(/set joinHost = site\.url \| replace/.test(tpl) && !/guerillatype\.com/.test(tpl) && tpl.includes('data-join="{{ site.url }}/join/"') && tpl.includes('id="class-large"') && /\?code=\$\{data\.code\}/.test(page),
     "the class's page shows the address from the site's own, copies a link with the code, and shows both large");
   chk(/query\.get\("code"\)/.test(join) && /history\.replaceState/.test(join) && /form\.requestSubmit\(\)/.test(join), "that link fills the box, finds the class and takes the code out of the address");
 }

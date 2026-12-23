@@ -209,25 +209,35 @@ async function ownClass(env: Env, id: string, userId: string): Promise<ClassRow>
    the request lands, so these are sizes and not promises. */
 const HOLD_MS = 60_000;
 const held = new Map<string, number>();
-const shard = () => crypto.getRandomValues(new Uint8Array(1))[0]! & 3;
+export const spread = () => crypto.getRandomValues(new Uint8Array(1))[0]! & 3;
+
+const addressOf = (request: Request) => clientKey(request.headers.get("CF-Connecting-IP"));
+/* Refuses an address that is held (above). */
+export function holdBack(request: Request): void {
+  if ((held.get(addressOf(request)) ?? 0) > Date.now()) throw new HttpError(429, "rate_limited", "Too many requests. Try again shortly.");
+}
+/* Counts a code that matched nothing, and holds an address that goes on. */
+export async function refuseCode(env: Env, request: Request): Promise<void> {
+  const from = addressOf(request);
+  try {
+    await limitBy(env, `cw:${from}:${spread()}`);
+  } catch (e) {
+    /* Kept small: an old hold says nothing. */
+    if (held.size >= 1000) held.clear();
+    held.set(from, Date.now() + HOLD_MS);
+    throw e;
+  }
+}
 
 async function classByCode(env: Env, request: Request, body: Record<string, unknown>, step: "find" | "join"): Promise<ClassRow> {
-  const from = clientKey(request.headers.get("CF-Connecting-IP"));
-  if ((held.get(from) ?? 0) > Date.now()) throw new HttpError(429, "rate_limited", "Too many requests. Try again shortly.");
+  holdBack(request);
   const code = normalizeCode(body.code);
   const c = code ? await env.DB.prepare(`SELECT * FROM classes WHERE code = ?`).bind(code).first<ClassRow>() : null;
   if (!c) {
-    try {
-      await limitBy(env, `cw:${from}:${shard()}`);
-    } catch (e) {
-      /* Kept small: an old hold says nothing. */
-      if (held.size >= 1000) held.clear();
-      held.set(from, Date.now() + HOLD_MS);
-      throw e;
-    }
+    await refuseCode(env, request);
     throw noClass();
   }
-  await limitBy(env, step === "join" ? `cj:${c.id}` : `cf:${c.id}:${shard()}`);
+  await limitBy(env, step === "join" ? `cj:${c.id}` : `cf:${c.id}:${spread()}`);
   return c;
 }
 

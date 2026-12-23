@@ -1,0 +1,16 @@
+{#- One box for any code (plans/groups.md), on Join (src/join.njk) and on
+    Together (src/your-groups.njk), wired by social/code-box.js. -#}
+{% macro codeBox(label) %}
+<div class="glist" id="code-box">
+  <div class="glist__group">
+    <h2 class="glist__title"><label for="code-any">{{ label }}</label></h2>
+    <form id="code-form" class="glist__rows" action="/classes/join/" novalidate>
+      <div class="glist__row you-field">
+        <input type="text" id="code-any" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Such as QTR-4827" maxlength="12" required>
+        <button type="submit" class="btn btn--small" id="code-go">Join</button>
+      </div>
+    </form>
+    <p class="glist__footnote" id="code-status" role="status" hidden></p>
+  </div>
+</div>
+{% endmacro %}

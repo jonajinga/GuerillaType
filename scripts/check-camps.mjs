@@ -225,7 +225,7 @@ console.log("\n## C. The site's source");
     chk([from, bare].every((f) => redirects.some((r) => r[0] === f && r[1] === to && r[2] === "301")), `${from} still reaches ${to}`);
   }
   const nav = read("src/_data/navigation.js");
-  chk(/\{ label: "Camps", href: "\/camps\/"/.test(nav) && /line: "Camps, teams, classes, and families"/.test(nav) && !/label: "Groups"/.test(nav), "the menu's row is Camps, at /camps/");
+  chk(/\{ label: "Camps", href: "\/camps\/", searchOnly: true/.test(nav) && /\{ label: "Together", href: "\/together\/", panel: "People"/.test(nav) && !/label: "Groups"/.test(nav), "the menu's row is Together, and search still finds Camps, at /camps/");
   const page = read("src/assets/js/pages/groups-page.js");
   chk(/const out = \[art, h, line, said, now\];/.test(page) && /sec\.append\(\.\.\.top, totals, week, ul\)/.test(page) && /campWords\(\{ name: g\.name/.test(page), "each camp opens with its picture, said in words, then its name and the one thing to do");
   chk(/totalsRows\(g\.totals, /.test(page) && /th\.textContent = "This week";/.test(page) && /wh\.textContent = "Members";/.test(page) && /\.sort\(byName\)/.test(page) && !/most first/.test(page),

@@ -2,9 +2,13 @@
 
 A camp is up to eight friends together, and the site names it. [Camps](/camps/) shows the camp around its fire, which burns on what everyone typed this week, with no one named or ranked.
 
+### Camps, classes, and families on one page
+
+[Together](/together/), under You, shows your camps, classes, and families on one page. At the top is the next thing to do: the work your teacher set, your turn in a relay, or a fire that is not lit yet. Each has a card, and one box takes any code, from a teacher or from your family. [Join with a code](/join/) is the same box on a page of its own, and its address is short enough to say aloud. A camp never learns that you are in a class or a family, and they never learn of the camp.
+
 ### Make a camp
 
-You → People → Camps holds small camps of friends, up to eight people. Press **Make a camp**, and the site names it. The person who made a camp invites friends, and can remove someone or close the camp. An invitation waits on Camps until it is joined or declined. A camp holds up to eight people, invitations included. You can make 3 camps and be in 5.
+You → Together → Camps holds small camps of friends, up to eight people. Press **Make a camp**, and the site names it. The person who made a camp invites friends, and can remove someone or close the camp. An invitation waits on Camps until it is joined or declined. A camp holds up to eight people, invitations included. You can make 3 camps and be in 5.
 
 ### The banner
 

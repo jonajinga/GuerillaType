@@ -655,8 +655,13 @@ console.log("\nF. the menus");
   const viaGames = all.filter((i) => i.searchOnly);
   const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : games.filter((g) => g.id === "fireworks").map((g) => g.url);
   const gamesHeld = !viaGames.length || presses.get("/games/") <= 2;
-  chk(JSON.stringify(viaGames.map((i) => i.href)) === JSON.stringify(sixGames) && gamesHeld,
-    `the links search alone names in a menu are ${sixGames.length ? `the games the menu leaves to All games, which is two presses away at most (${sixGames.length})` : "none"} (release 385)`, viaGames.map((i) => i.href).join(" "));
+  /* Camps, Classes, and Families: one press past Together, which took the
+     place of their three rows (the owner, December 23, 2026), as the
+     games are one past All games. */
+  const viaTogether = BUILD === "on" ? ["/camps/", "/classes/", "/families/"] : [];
+  const kindsHeld = !viaTogether.length || presses.get("/together/") <= 2;
+  chk(JSON.stringify(viaGames.map((i) => i.href)) === JSON.stringify([...sixGames, ...viaTogether]) && gamesHeld && kindsHeld,
+    `the links search alone names in a menu are ${sixGames.length ? `the games the menu leaves to All games, which is two presses away at most (${sixGames.length})` : "none"}${viaTogether.length ? ", and the three kinds of group on Together" : ""} (release 385)`, viaGames.map((i) => i.href).join(" "));
   for (const i of viaGames) presses.set(i.href, 3);
   const far = all.filter((i) => !(presses.get(i.href) <= MAX_REST_PRESSES));
   const at = (n) => all.filter((i) => presses.get(i.href) === n).length;

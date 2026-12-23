@@ -209,6 +209,16 @@ export function mountFamilyJoin() {
   followProfile();
   let isNew = false;
   try { isNew = sessionStorage.getItem(NEW_KEY) === "family"; sessionStorage.removeItem(NEW_KEY); } catch {}
+  /* From the one code box, or a link: the box is filled and the family
+     found, and the code leaves the address. */
+  const query = new URLSearchParams(location.search), sent = query.get("code");
+  if (sent !== null) {
+    query.delete("code");
+    const rest = query.toString();
+    history.replaceState(history.state, "", location.pathname + (rest ? `?${rest}` : "") + location.hash);
+    input.value = sent.slice(0, 12);
+    if (!keptPlace()) form.requestSubmit();
+  }
   if (isNew && !keptPlace()) say("This is a new profile, for you. Type the code you were given.");
 
   /* A closed family, found out now or on an earlier page, named once. */

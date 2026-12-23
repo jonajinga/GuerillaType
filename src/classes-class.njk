@@ -34,8 +34,8 @@
       <div class="glist__group">
         <div class="glist__rows">
           <div class="glist__row"><span class="glist__label">Code</span><span class="glist__value class-code" id="class-code"></span><button type="button" class="btn btn--small" id="class-copy">Copy code</button></div>
-          <div class="glist__row"><span class="glist__label">{{ joinHost }}<wbr>/classes/join</span></div>
-          <button type="button" class="glist__row" id="class-link" data-join="{{ site.url }}/classes/join/"><span class="glist__label">Copy link</span></button>
+          <div class="glist__row"><span class="glist__label">{{ joinHost }}/join</span></div>
+          <button type="button" class="glist__row" id="class-link" data-join="{{ site.url }}/join/"><span class="glist__label">Copy link</span></button>
           <button type="button" class="glist__row" id="class-large-open" aria-haspopup="dialog"><span class="glist__label">Show large</span></button>
           <div class="glist__row"><span class="glist__label">Pupils</span><span class="glist__value" id="class-count"></span></div>
           <button type="button" class="glist__row" id="class-rename"><span class="glist__label">Another name</span></button>
@@ -87,7 +87,7 @@
       <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
     </div>
     <div class="dialog__body">
-      <p class="class-large__at">{{ joinHost }}<wbr>/classes/join</p>
+      <p class="class-large__at">{{ joinHost }}/join</p>
       <p class="class-large__code" id="class-large-code"></p>
     </div>
   </dialog>
@@ -127,7 +127,7 @@
       </div>
     </header>
     <div class="class-lesson__step" data-step="join">
-      <p class="class-lesson__at">{{ joinHost }}<wbr>/classes/join</p>
+      <p class="class-lesson__at">{{ joinHost }}/join</p>
       <p class="class-lesson__code" data-lesson-code></p>
       <div class="class-lesson__heads" id="lesson-heads" aria-hidden="true"></div>
       <p class="class-lesson__line" id="lesson-here"></p>
@@ -138,7 +138,7 @@
       <p class="class-lesson__line" id="lesson-told">Everyone types it on their own keys.</p>
     </div>
     <div class="class-lesson__step" data-step="bridge" hidden>
-      <p class="class-lesson__line"><b data-lesson-code></b> <span>{{ joinHost }}<wbr>/classes/join</span></p>
+      <p class="class-lesson__line"><b data-lesson-code></b> <span>{{ joinHost }}/join</span></p>
       <p class="class-lesson__line" id="lesson-typed"></p>
       <div class="class-lesson__scene"><div id="lesson-bridge"></div><div class="class-lesson__gorilla" id="lesson-gorilla">{% mascot "proud", 148 %}</div></div>
     </div>

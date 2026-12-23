@@ -699,7 +699,9 @@ console.log("\n## H. No link lost");
   const c = await context();
   const p = await page(c, you.page.href);
   const onPage = await p.evaluate(() => [...document.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href")));
-  const all = you.groups.flatMap((g) => g.items.map((i) => i.href));
+  /* Camps, classes, and families are found by search and on Together,
+     which took the place of their rows (the owner, December 23, 2026). */
+  const all = you.groups.flatMap((g) => g.items.filter((i) => !i.searchOnly).map((i) => i.href));
   const lost = all.filter((h) => !wantLinks.includes(h) && !onPage.includes(h));
   chk(all.length > 10 && lost.length === 0, `every one of You's ${all.length} links is in the menu or on You's page, which Everything in You opens`, lost.join(" "));
   await c.close();

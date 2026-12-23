@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (together): one page for your groups (2026-12-23)
+
+- /together/ (src/your-groups.njk, pages/your-groups-page.js): the one next thing, a card for each camp, class, and family, one box for any code, and the way to each kind. It takes the place of the three rows in the You menu, by the owner's decision of December 23, 2026; search still finds each by name. Join with a code and Teams stand beside it, so the menu's two columns stay even.
+- /join/ is one short address for any code. POST /join/find (social/join.ts) says whether a code is a class's or a family's and its name, in one batch of two reads, on the limits a class's code has. The page of that kind then opens with the code in it, since each says what is seen before anyone joins.
+- A class's page, its lesson, and its link give /join/. Join a family takes ?code= as Join a class does.
+- The new gate, `your-groups`.
+
 ## Release TBA (camp-fire): a camp around its fire (2026-12-23)
 
 - Each camp opens with its picture (social/camp-scene.js): its people by the fire, its flag in its color, and what it has grown. Then one thing to do, and the fire's three logs (social/camp-fire.js, shared with the service).

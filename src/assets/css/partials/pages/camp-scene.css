@@ -16,7 +16,7 @@
 .camp-scene__more{position:absolute;right:12px;bottom:8px;color:var(--cream);font-weight:var(--fw-semibold);font-size:var(--fs-300)}
 .camp-scene ~ .grp__name{margin-top:var(--space-2)}
 .camp-now{display:grid;gap:var(--space-1);margin-top:var(--space-2);padding:var(--space-4);border-radius:var(--radius-lg);background:var(--fg-0);color:var(--bg-0)}
-.camp-now h3{margin:0;font-size:var(--fs-500);line-height:1.2;color:inherit}
+.camp-now :is(h2,h3){margin:0;font-size:var(--fs-500);line-height:1.2;color:inherit}
 .camp-now p{margin:0;font-size:var(--fs-300)}
 .camp-now__go.btn{justify-self:start;margin-top:var(--space-2);min-height:var(--tap-target);background:var(--bg-0);color:var(--fg-0)}
 .camp-logs{display:grid;gap:var(--space-1);margin-top:var(--space-1)}
@@ -29,3 +29,15 @@
   .camp-scene__art--tall,.camp-scene__heads--tall{display:block}
   .camp-now__go.btn{justify-self:stretch}
 }
+/* Together's cards (src/your-groups.njk). */
+.tog-cards{display:grid;gap:var(--space-3);margin:var(--space-4) 0;padding:0;list-style:none}
+.tog-cards[hidden],.camp-now[hidden]{display:none}
+.tog-card{display:flex;align-items:center;gap:var(--space-3);min-height:var(--tap-target);padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--bg-2);color:var(--fg-0);text-decoration:none}
+.tog-card__mark{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--radius-sm);background:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-0)}
+.tog-card__mark svg{max-width:36px;height:auto}
+.tog-card__words{flex:1;min-width:0;display:grid;gap:2px}
+.tog-card__name{font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;overflow-wrap:anywhere}
+.tog-card__kind,.tog-card__line{font-size:var(--fs-300);color:var(--fg-1)}
+.tog-card__bar{display:block;height:8px;margin-top:4px;border-radius:99px;background:var(--bg-3);overflow:hidden}
+.tog-card__bar b{display:block;height:100%;border-radius:inherit;background:#C8602A}
+#code-box + .glist{margin-top:var(--space-5)}

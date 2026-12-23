@@ -609,6 +609,10 @@ const map = {
   "relay": () => import("./pages/you-boot.js" + _v),
   /* A shared boss (release 69), from a group's Boss row on Groups. */
   "groups-boss": () => import("./pages/you-boot.js" + _v),
+  /* Together: your groups on one page; and Join, the one box for any
+     code, which needs no account. */
+  "your-groups": () => import("./pages/your-groups-page.js" + _v).then((m) => m.mountYourGroups()),
+  "join": () => import("./pages/join-page.js" + _v).then((m) => m.mountJoin()),
   /* Classes (release 75), from Groups: a teacher's classes and one
      class, wired as the You pages are; and Join a class, which needs no
      account and so is not an account page. */

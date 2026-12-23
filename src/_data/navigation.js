@@ -819,14 +819,16 @@ const sections = [
       {
         id: "together",
         label: "Together",
-        line: "Camps, teams, classes, and families",
+        line: "Camps, classes, families, and teams",
         items: [
-          { label: "Camps", href: "/camps/", panel: "People", at: 2, icon: "tent", keywords: "camps camp groups group friends this week time typed runs best run banner together invite join camp race reading league bracket relay boss" },
-          { label: "Teams", href: "/teams/", keywords: "teams team bandana color red gold green blue week score choose for me" },
-          /* Classes (release 75) and Families (release 70), beside Groups
-             (S.7 A, 70.6 A). */
-          { label: "Classes", href: "/classes/", panel: "People", at: 3, icon: "school", keywords: "classes class teacher pupils school code set work lessons" },
-          { label: "Families", href: "/families/", panel: "People", at: 4, icon: "house", keywords: "families family household parent child children code goal set work" },
+          { label: "Together", href: "/together/", panel: "People", at: 2, icon: "camps", keywords: "together groups camps camp classes class families family join code friends teacher pupils household" },
+          { label: "Join with a code", href: "/join/", panel: "People", at: 3, icon: "link", keywords: "join code class code family code teacher gave me a code" },
+          { label: "Teams", href: "/teams/", panel: "People", at: 4, icon: "teams", keywords: "teams team bandana color red gold green blue week score choose for me" },
+          /* One row for the three since Together (the owner, December 23,
+             2026). Search still finds each by its name. */
+          { label: "Camps", href: "/camps/", searchOnly: true, keywords: "camps camp groups group friends this week fire time typed runs best run banner invite join camp race reading league bracket relay boss" },
+          { label: "Classes", href: "/classes/", searchOnly: true, keywords: "classes class teacher pupils school code set work lessons" },
+          { label: "Families", href: "/families/", searchOnly: true, keywords: "families family household parent child children code goal set work" },
         ],
       }] : []),
       {

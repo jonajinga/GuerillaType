@@ -1,0 +1,29 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Join",
+  description: "Type a code from a teacher or from someone in your family. No account is needed.",
+  pageSlug: "join",
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/join/" : false),
+  },
+}
+---
+{#- The one address to say aloud (plans/groups.md, "Shared decisions", 1):
+    a code from a teacher or from a family, in one box. The service says
+    which it is, and Join a class or Join a family takes over with the
+    code already in it, since each says what is seen before anyone joins.
+    /join/?code= is the link a teacher copies. Built only with accounts,
+    and wired by pages/join-page.js; nothing here asks anyone to sign in. -#}
+{% import "partials/you/macros.njk" as you %}
+{% import "partials/you/code-box.njk" as box %}
+<div class="you-page" data-you-page="join">
+  {{ you.itemTitle("Join", "anyjoin-help", "How a code works", "classes") }}
+  {{ box.codeBox("The code you were given") }}
+  {{ you.help("anyjoin-help", "How a code works", [
+    ["A code", "Three letters and four numbers, such as QTR-4827, from your teacher or from someone in your family."],
+    ["No account", "You need none. The next page says what is seen of you before you join."],
+    ["A camp", "Friends join a camp by invitation, which waits on Camps."]
+  ], "", "classes") }}
+</div>

@@ -355,6 +355,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | POST | `/families/join` | Joins with a code, signed in or with a key for a young child. |
 | DELETE | `/family-members/me` | A child leaves. |
 | PUT | `/family-members/me` | A child's browser sends their summary. Needs their key. |
+| POST | `/join/find` | Says whether a code is a class's or a family's, and its name. No account. |
 | DELETE | `/pupils/me` | A pupil leaves. Their row is deleted. |
 | PUT | `/pupils/me` | A pupil's browser sends the pupil's summary. Needs the pupil's key. |
 

@@ -341,6 +341,9 @@ export const PAGES = [
   /* Classes (release 75), from Groups: a teacher's classes, one class
      (measured without the service: nothing to press until it answers),
      and Join a class, which needs no account. */
+  /* Your groups on one page, and the one box for any code. */
+  { slug: "your-groups", url: "/together/", builds: ON },
+  { slug: "join", url: "/join/", builds: ON },
   { slug: "classes", url: "/classes/", builds: ON },
   { slug: "classes-class", url: "/classes/class/", builds: ON },
   { slug: "classes-join", url: "/classes/join/", builds: ON },

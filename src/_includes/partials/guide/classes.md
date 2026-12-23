@@ -22,7 +22,7 @@ Press **Next** to go on, or the Right Arrow or Page Down key, as a presenter's r
 
 ### Join a class
 
-Pupils type the code on [Join a class](/classes/join/), with no account; the site picks a name for each, which only the teacher and that pupil see.
+Pupils type the code on [Join a class](/classes/join/), with no account; the site picks a name for each, which only the teacher and that pupil see. [Join](/join/) takes the code too, and is the shorter address to say aloud.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}

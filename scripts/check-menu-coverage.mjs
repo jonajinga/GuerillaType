@@ -1463,7 +1463,7 @@ const ROWS = [
     /* Release 407: the menu's three rows alone come first (panelOnly). */
     ["compete", "Leaderboards", ["60 seconds", "15 seconds", "Daily 50 words", "Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Game boards", "Endless boards"]],
     ["compete", "This week", ["Weekly hour", "Your rival"]],
-    ["you", "Together", ["Camps", "Teams", "Classes", "Families"]],
+    ["you", "Together", ["Together", "Join with a code", "Teams"]],
     ["you", "People", ["Friends", "Duels", "Discover", "Books together", "Your public page"]],
   ] : []),
   /* Ideas and problems is the Assembly since 22 November 2026 (the owner),
