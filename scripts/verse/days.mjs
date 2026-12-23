@@ -1,6 +1,5 @@
 // The poem of each day: one for every date, the 29th of February too, the same each year. Each is
-// short enough to read aloud at dinner, fit for the youngest at the table, and in season; the dates that have a poem
-// of their own keep it (the New Year, Burns Night, the Fourth of July, Armistice Day, Christmas).
+// short, fit for any age, and in season; the dates that have a poem of their own keep it (the New Year, Burns Night, the Fourth of July, Armistice Day, Christmas).
 
 /** @type {Record<number, string[]>} */
 export const DAYS = {

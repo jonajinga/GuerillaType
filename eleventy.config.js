@@ -739,7 +739,7 @@ export default function (eleventyConfig) {
            The stories are written below, the same way. */
         /* src/data/held waits for its own release (src/_data/held.js)
            and is never published. */
-        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && from !== path.join(src, "poems") && !["poems-held.json", "poems-left-out.json", "poems-grown.json", "poets.json"].some((x) => from === path.join(src, x)) && !(SMALL && from === ebSrc) && !(from.startsWith(bookFile) && from.endsWith(".json")) && !(OFF && ["books", "eb1911", "dictionary"].some((d) => from === path.join(src, d))),
+        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && from !== path.join(src, "poems") && !["poems-held.json", "poems-left-out.json", "poems-grown.json", "poems-read.json", "poets.json"].some((x) => from === path.join(src, x)) && !(SMALL && from === ebSrc) && !(from.startsWith(bookFile) && from.endsWith(".json")) && !(OFF && ["books", "eb1911", "dictionary"].some((d) => from === path.join(src, d))),
       });
       /* The encyclopedia and the dictionary, copied as they are, to the
          data host's folder instead. */

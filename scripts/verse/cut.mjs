@@ -114,7 +114,7 @@ export function cut(lines, o = {}) {
     const open = (t) => (t.match(/\[/g) || []).length - (t.match(/\]/g) || []).length;
     for (const x of ls) {
       // An editor's bracketed note, however many lines it takes; and the notes some editions print after a poem.
-      if (!shut && x.gap && /^_?\[/.test(x.t)) { flush(); shut = Math.max(0, open(x.t)); if (shut || x.t.length > 4) continue; }
+      if (!shut && !o.brackets && x.gap && /^_?\[/.test(x.t)) { flush(); shut = Math.max(0, open(x.t)); if (shut || x.t.length > 4) continue; }
       if (shut) { shut = Math.max(0, shut + open(x.t)); continue; }
       if (/^(NOTES?|CANCELLED|Notes?)( on .*| to .*)?[:.]?$/.test(x.t) || (x.gap && /^\(?_?(NOTES?|Notes?)( at [^:]{3,30})?:/.test(x.t))) break;
       if (o.gloss && /^\S.{0,60}?\] /.test(x.t)) continue;
@@ -123,6 +123,7 @@ export function cut(lines, o = {}) {
       if (DROP.test(x.t)) { if (x.gap) flush(); continue; }
       let t = x.t.replace(/\[(Page|Pg)\b[^\]]*\]?/g, "").replace(/\s?\[(\d{1,3}|[A-Z*†])\]/g, "").replace(/\{\d+\}|\^\{?[\d*]+\}?|(?<=\w)°(?=\W|$)|\*\d+\*|(\s+\*){3,}$|(?<=[\p{L},.;:!?”’])\*+(?=\W|$)/gu, "").replace(/\s+_\d+$/, "").trim();
       if (!o.keepNum) t = t.replace(/(?<=\S)\s+\[?\d{1,4}\]?$/, (m) => { const k = Number(m.replace(/\D/g, "")); return k % 5 === 0 && !(k > 1400 && k < 1931) ? "" : m; });
+      if (o.brackets) t = t.replace(/[[\]]/g, "");
       if (!t) continue;
       if (x.gap || (st.length && !!st[0].h !== !!x.h)) flush();
       chars += t.length;
