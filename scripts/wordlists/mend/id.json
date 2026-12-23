@@ -1204,14 +1204,13 @@
  },
  "cheeses": {
   "parmigiano-Reggiano": "parmigiano-reggiano",
-  "tilsiter": "tilsiter",
   "keju colby": "keju Colby",
   "Saint Marcellin": "Saint-Marcellin",
   "Saint Paulin": "Saint-Paulin",
   "cashel Blue": "",
-  "Tilsiter": "tilsiter",
   "Parmigiano-Reggiano": "parmigiano-reggiano",
-  "Époisses de Bourgogne": "époisses de Bourgogne"
+  "Époisses de Bourgogne": "époisses de Bourgogne",
+  "Tilsiter": "tilsiter"
  },
  "cakes-sweets": {
   "puding natal": "puding Natal",
