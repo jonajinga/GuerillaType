@@ -22,18 +22,14 @@
         card's words gives it again.
      F. The greatest show on a phone, four times slower: no frame costs
         12 ms to draw, and it ends on time.
-     H. No show flashes more than three times in a second (WCAG 2.3.1):
-        measured frame by frame, from a phone to a large screen, on a dark
-        ground and a light one. The rule is broken when four flashes in one
-        second cover a quarter of a ten-degree part of the view; the gate
-        stops at a fifth, since every show has a seed of its own.
      G. Every step's sound, rendered: heard, under 0.9, and over in time.
+
+   Whether it flashes is a gate of its own, best-flash.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-best-fireworks.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
 import * as Show from "../src/assets/js/fx/best-show.js";
 import { colorsOn, contrast, writing } from "../src/assets/js/fx/shell-sky.js";
-import { flashCount } from "./lib/flash-count.mjs";
 import { COUNT_MS } from "../src/assets/js/fx/count-up.js";
 
 let pass = 0, fail = 0;
@@ -274,36 +270,6 @@ async function partG() {
   await ctx.close();
 }
 
-async function partH() {
-  const jobs = [];
-  for (const [w, h] of [[1920, 1080], [1440, 900], [1024, 768], [768, 1024], [600, 900], [390, 844]]) {
-    for (const step of ["first", "leap", "round", "place"]) jobs.push({ w, h, step, ground: [27, 27, 27], seed: w + step.length });
-    jobs.push({ w, h, step: "place", ground: [244, 244, 243], seed: w });
-  }
-  const rows = [], all = jobs.length;
-  await Promise.all([0, 1, 2, 3].map(async () => {
-    const { ctx, p } = await fresh();
-    await p.goto(B + "/404.html", { waitUntil: "load" });
-    let j;
-    while ((j = jobs.shift())) {
-      const share = await p.evaluate(async ({ w, h, step, ground, seed, count }) => {
-        const A = await import("/assets/js/fx/best-show.js"), K = await import("/assets/js/fx/shell-sky.js");
-        const wide = w >= 900, fig = { x: w / 2, y: wide ? 253 : 152 };
-        const room = wide ? { x: w / 2 + 242, y: 176, w: Math.min(270, w / 2 - 260), h: 170 } : { x: 14, y: 595, w: w - 28, h: 163 };
-        const plan = A.planShow(step, { w, h, fig, room, say: { leap: "+8.05", round: "100", place: "1st" }[step] || "", seed });
-        const canvas = document.createElement("canvas"), sky = K.createShellSky(canvas, { ground }), edge = [];
-        for (let i = 0; i < 150; i++) edge.push([fig.x + ((i % 25) / 25 - 0.5) * (wide ? 350 : 260), fig.y + (Math.floor(i / 25) / 5 - 0.5) * 70]);
-        sky.resize(w, h); sky.load(plan, edge);
-        return (0, eval)(`(${count})`)({ canvas, w, h, ground, seconds: plan.lasts, draw: (t) => sky.draw(t) });
-      }, { ...j, count: flashCount.toString() });
-      rows.push({ at: `${j.w} ${j.ground[0] < 99 ? "dark" : "light"} ${j.step}`, share: +share.toFixed(3) });
-    }
-    await ctx.close();
-  }));
-  rows.sort((a, b) => b.share - a.share);
-  chk(rows.length === all && rows[0].share > 0 && rows[0].share < 0.2, "H. no show flashes more than three times in a second, at any size, on a dark ground or a light one", rows.slice(0, 4).map((r) => `${r.at}: ${r.share}`).join("; "));
-}
-
 console.log("\nIn the browser");
 await Promise.all([partA(), partB(), partC(), partD()]);
 await Promise.all([
@@ -314,7 +280,6 @@ await Promise.all([
   partG(),
 ]);
 await partF();
-await partH();
 
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
