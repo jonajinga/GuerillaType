@@ -7,6 +7,7 @@ A picture story is a short story to type. Its picture moves as you go: finish a 
 Press **Learn**, then **Picture stories**, choose a story, and press **Start**. Type the line under the picture.
 
 - A word counts once it is right. A wrong key waits for the right one, and the picture stays as it is.
+- One line shows at a time. At its end, <kbd>Space</kbd> brings the next.
 - <kbd>Backspace</kbd> takes a word back, and the picture steps back with it.
 - Nothing counts down. Stop and look for as long as you like.
 

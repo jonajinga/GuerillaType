@@ -16,7 +16,8 @@ import { createPlayer } from "../story/player.js";
 import { createTeller } from "../story/tell.js";
 import { attachTestReader, readAloudLevel } from "../a11y/test-reader.js";
 import { gamePlayer } from "../games/sounds.js";
-import { applyCursorLook, cursorLook, rendererCursor } from "../util/cursor-look.js";
+import { applyCursorLook, cursorLook, rendererCursor, watchCursorInks } from "../util/cursor-look.js";
+import { showDepotCursor } from "../util/depot-cursor.js";
 import { createEmulator } from "../engine/layout-emulation.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, virtualKeyboardOn, highlightNextKey } from "../engine/virtual-keyboard.js";
 import { writePreference } from "../util/pref-write.js";
@@ -103,6 +104,16 @@ function onWord(done, before) {
   place();
 }
 
+/* The cursor worn from the Shop, drawn again when the theme changes. */
+const worn = () => (Array.isArray(prefs().outfit) ? prefs().outfit : []).find((id) => typeof id === "string" && id.startsWith("cursor-")) || "";
+function paintCursor() {
+  const look = cursorLook(prefs(), (getActive() || {}).settings);
+  applyCursorLook($("story-type"), look);
+  showDepotCursor($("story-type"), worn());
+  return look;
+}
+addEventListener("gt:outfit", paintCursor);
+
 function engineOptions() {
   const p = getActive() || {}, c = testConfig(p), pr = prefs(), out = {};
   /* Another layout than the computer's own, when Settings translates it. */
@@ -114,7 +125,7 @@ function engineOptions() {
     indicateTypos: c.indicateTypos,
     caret: (p.settings || {}).caret || "line",
     cursor: rendererCursor(cursorLook(pr, p.settings)),
-    autoScroll: true,
+    autoScroll: false,                          // the page is one screen, and never scrolls by itself
     physicalKeyboard: () => physicalKeyboardOn(),
   };
 }
@@ -135,6 +146,8 @@ function start() {
     mountVirtualKeyboard({ layout: prefs().layout || "qwerty", needed: linesOf(story).join(""), input });
     highlightNextKey(linesOf(story)[0][0]);
   }
+  scrollTo(0, 0);
+  fit();
   player.focus();
 }
 
@@ -161,15 +174,29 @@ input.addEventListener("blur", () => { if (player) player.rest(); });
 input.addEventListener("keydown", () => { if (sounds) sounds.key(); });
 input.addEventListener("input", () => { if (sounds) sounds.key(); });
 
-/* The room there is above a phone's keyboard, for the picture's height. */
-const room = () => root.style.setProperty("--room", `${Math.round((window.visualViewport ? window.visualViewport.height : window.innerHeight) - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vkbd-h")) || 0))}px`);
-room();
-addEventListener("resize", room);
-if (window.visualViewport) window.visualViewport.addEventListener("resize", room);
+/* The picture and the words are in view together, above a phone's
+   keyboard as well: the words take what they need, and the picture the
+   rest of the height, never less than LEAST_PICTURE px. */
+const LEAST_PICTURE = 110;
+function fit() {
+  const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const room = height - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vkbd-h")) || 0);
+  root.style.setProperty("--room", `${Math.round(room)}px`);
+  if (root.dataset.state !== "run" || root.dataset.view === "words") return;
+  const pic = picture.getBoundingClientRect(), all = $("story-run").getBoundingClientRect();
+  const beside = all.top < pic.bottom - 1;           // a phone on its side: the words stand beside the picture
+  const under = beside ? 0 : all.bottom - pic.bottom;
+  root.style.setProperty("--pic", `${Math.max(LEAST_PICTURE, Math.floor(room - (pic.top + scrollY) - under - 12))}px`);
+}
+fit();
+addEventListener("resize", fit);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", fit);
+new ResizeObserver(fit).observe($("story-run"));
 
 async function boot() {
   paintView();
-  applyCursorLook($("story-type"), cursorLook(prefs(), (getActive() || {}).settings));
+  paintCursor();
+  watchCursorInks($("story-type"), paintCursor);
   const id = new URLSearchParams(location.search).get("s") || "crow";
   let data = null, gone = false;
   try {

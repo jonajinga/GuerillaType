@@ -157,7 +157,7 @@ const CROW = `<g transform="translate(${FX} ${FY})"><g class="c-crow">
 <g transform="translate(6-56)"><g class="c-body"><g class="c-breath">
 <g transform="translate(-8-26)"><g class="c-wing c-wingb"><path fill="${v("crow")}" d="${WINGUP}"/></g></g>
 <path fill="${v("crow")}" d="M52-34L186 18L176 28L190 36L172 42L178 54L46 28Z"/>
-<path fill="${v("crow")}" d="M-94-84C-108-46-100 2-62 26C-30 46 24 42 58 22C78 10 92 4 104 2L92-30C62-46 18-60-20-96C-38-116-84-114-94-84Z"/><path class="c-belly" fill="${v("belly")}" d="M-94-84C-108-46-100 2-62 26C-30 46 24 42 58 22C6 32-68 8-94-84Z"/>
+<path fill="${v("crow")}" d="M-94-84C-108-46-100 2-62 26C-30 46 24 42 58 22C78 10 92 4 104 2L92-30C62-46 18-60-20-96C-38-116-84-114-94-84Z"/><path class="c-belly" fill="${v("belly")}" d="M-99.7-35.8C-96.8-11.4-84.8 11.6-62 26C-30 46 24 42 58 22C6 32-62 18-99.7-35.8Z"/>
 <g class="c-fold"><path fill="${v("crow2")}" d="M-50-52C-30-82 26-64 72-24L156 30C132 36 116 36 104 32C100 40 84 40 70 34C62 42 44 40 34 32C2 32-26 16-42-8C-52-24-56-40-50-52Z"/><path fill="${v("crow3")}" d="M-50-52C-30-82 26-64 72-24C40-38 2-46-22-40C-36-36-46-42-50-52Z"/><path fill="none" stroke="${v("crow")}" stroke-width="4" stroke-linecap="round" d="M8-14C40-4 72 12 104 32M-6 4C24 10 48 20 70 34M-14 18C4 20 20 24 34 32"/></g>
 <g transform="translate(-58-86)"><g class="c-head">${HEAD}</g></g>
 <g transform="translate(-34-74)"><g class="c-tails"><path fill="${v("scarfd")}" d="M0-8C24-14 50-6 74 12L66 20L72 30C48 24 20 18-2 10Z"/><path fill="${v("scarf")}" d="M0-4C20 2 40 18 52 42L42 44L40 54C22 40 6 26-6 10Z"/></g></g>
