@@ -261,7 +261,8 @@ function boardChoices() {
   return [layoutField(), changeField(), ...free.fields(), grid("Your boards", [plain, ...own, ...mine.map(one)]),
     /* A whole keyboard has a form of its own; the plain one takes any of the seven shapes. */
     boardId ? null : grid("Shape", FORMS.map((f) => ({ kind: "form", v: f, name: FORM_NAMES[f], on: resolved().form === f, pic: boardPic("", f), pick: () => set({ form: f }, `Shape: ${FORM_NAMES[f]}.`) }))),
-    more.length ? grid("More boards", more.map(one)) : null];
+    more.length ? grid("More boards", more.map(one)) : null,
+    root.dataset.shelf !== undefined ? h("a", { class: "wb-note wb-link", id: "wb-shelf", href: "/keyboard/shelf/", text: "Keyboards people made" }) : null];
 }
 /* The layout is a person's, not a build's: this is the choice Settings,
    Keyboard layout keeps, shown here because here the keys can be seen to go

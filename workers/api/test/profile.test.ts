@@ -243,7 +243,7 @@ describe("public profile: the parts a person chooses (release 23)", () => {
       pinned: ["ten-k-chars", "not-earned"],
       fav: { book: "emma", layout: "dvorak", lang: "pl", mods: ["backward", "a b"], note: "hello" },
     });
-    expect(s.show).toEqual({ level: true, records: false, activity: true, library: true, achievements: true, favorites: true, curve: false, ranks: false, quarters: false, keyboard: false, service: false });
+    expect(s.show).toEqual({ level: true, records: false, activity: true, library: true, achievements: true, favorites: true, curve: false, ranks: false, quarters: false, keyboard: false, shelf: false, service: false });
     expect(s.bests).toEqual({});
     expect(s.library).toEqual([{ s: "emma", n: 12, r: true }, { s: "persuasion", n: 0 }]);
     expect(s.ach).toEqual(["first-session", "ten-k-chars"]);

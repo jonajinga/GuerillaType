@@ -85,6 +85,8 @@ A trial is seen only on this page. It is not saved, no one else sees it, and it 
 
 **Try it on your workbench**, on a person's public page, puts their whole keyboard here. The line under it names the parts that are not yours. **Keep it** makes a build of your own from the rest: the shape, the lights, the feel, and the parts you own. **Put back** brings your own keyboard back, and nothing is saved.
 
+[Keyboards people made](/keyboard/shelf/), at the foot of the Board row, is a shelf of them, picked from people's public pages. Each has **Try it**.
+
 {% endif -%}
 ### Caps that wear
 

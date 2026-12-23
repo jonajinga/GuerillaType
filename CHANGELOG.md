@@ -39,6 +39,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (the shelf): keyboards people made, on a page of their own (2026-12-23)
+
+- Migration 0124, keyboard_shelf: whose keyboard the desk put on the shelf, and when. It holds no keyboard. workers/api/src/social/keyboard-shelf.ts reads each from its maker's public page at every request, so a page, Show my keyboard or Show it on the shelf turned off takes it away at once. Blocks hold, and the row goes with the account.
+- A board set out key by key that two or more people reported is held back from the public page and the shelf until the desk clears the page (profile/routes.ts, onlyHeld).
+- /keyboard/shelf/, with accounts, draws them, each with Try it. The desk's Keyboards has the list. The public page's switches gain Show it on the shelf, on from the start.
+
 ## Release TBA (keyboards together): try somebody's keyboard, and see everyone's in a race (2026-12-22)
 
 - keyboards/public-build.js: a public build may carry `free`, the line of a board set out key by key, in place of a board's id. Its keys must be a keyboard's own by name, and it is written afresh, so it says only where keys stand. It has the limit of viz/free-board.js; the rest keeps BUILD_MAX. The account service reads the same module, so nothing in it changes. A page is reported as before.

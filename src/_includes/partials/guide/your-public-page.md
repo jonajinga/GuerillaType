@@ -30,7 +30,7 @@ The address is your codename. A new codename changes the address, and turning th
 
 ### Your keyboard and your best runs
 
-Show my keyboard shows the build you type on, its board and its parts together, as a picture with its name and what it is made of, and a visitor can press Hear it to play a few keys. With Show my best runs on too, Play types your fastest verified run out on your build, with its lights; it is silent unless the visitor turns Sound with Play on. A board you set out key by key shows as you made it. **Try it on your workbench** puts the keyboard on the visitor's own workbench, where they can type on it and keep it. A page with something rude on it, a keyboard among them, can be reported with **Report this page**.
+Show my keyboard shows the build you type on, its board and its parts together, as a picture with its name and what it is made of, and a visitor can press Hear it to play a few keys. With Show my best runs on too, Play types your fastest verified run out on your build, with its lights; it is silent unless the visitor turns Sound with Play on. A board you set out key by key shows as you made it. **Try it on your workbench** puts the keyboard on the visitor's own workbench, where they can type on it and keep it. A page with something rude on it, a keyboard among them, can be reported with **Report this page**. A board that more than one person reported is held back until it has been looked at. The site picks some keyboards for [Keyboards people made](/keyboard/shelf/), and **Show it on the shelf** keeps yours off it.
 
 ### Rating and season honors
 

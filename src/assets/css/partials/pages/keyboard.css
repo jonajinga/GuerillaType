@@ -131,6 +131,16 @@
 .wb-depth__glass{display:block;width:100%;height:min(62vh,34rem);border-radius:var(--radius);touch-action:none;cursor:grab}
 .wb-depth__glass:focus-visible{outline:2px solid var(--ring, var(--accent));outline-offset:2px}
 .wb-depth .wb-note{margin-block:var(--space-3)}
+/* The shelf of keyboards people made (src/keyboard-shelf.njk). */
+.kb-shelf__line:empty{display:none}
+.kb-shelf__list{list-style:none;margin:var(--space-5) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:var(--space-5)}
+.kb-shelf__card{display:flex;flex-direction:column;background:var(--bg-1);border-radius:var(--radius);padding:var(--space-4)}
+.kb-shelf__pic{flex:1;display:grid;place-items:center;min-height:7.5rem}
+.kb-shelf__pic .wb-mini--board{display:block;width:100%;max-width:none;height:auto;max-height:11rem}
+.kb-shelf__foot{display:flex;align-items:center;gap:var(--space-3);margin-block-start:var(--space-4)}
+.kb-shelf__words{flex:1;min-width:0;display:grid}
+.kb-shelf__name{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere;font-weight:var(--fw-semibold);color:var(--fg-0)}
+.kb-shelf__what{font-size:var(--fs-200);color:var(--fg-2)}
 .wb-paper{position:fixed;inset:auto auto 0 0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
 .wb-real h3{margin-block:var(--space-4) var(--space-2)}
 .wb-real .wb-field{margin-block-start:var(--space-4)}

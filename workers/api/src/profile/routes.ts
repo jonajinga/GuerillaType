@@ -107,7 +107,7 @@ export interface Summary {
      the keyboard, under the same switch: its name from the site's list,
      its free choices and the ids of the parts it wears, well under 1 KB
      (keyboards/public-build.js). */
-  build?: { name: string; settings: object; parts: string[] };
+  build?: { name: string; settings: object; parts: string[]; free?: string };
   /* The ribbons (plans/ranks-and-honors.md; src/assets/js/engine/
      ribbons-held.js): the order chosen, the ribbons worn with their
      devices, and every ribbon held, all ids of the site's own list. Kept
@@ -119,7 +119,7 @@ export interface Summary {
    frame of the list, and how often the art changes. */
 export interface PetLook { name: string; coat: string; home: string; cloth: string; collar: string }
 export interface QuartersArt { pieces: string[]; frame: string; every: string }
-export const SHOW_PARTS = ["level", "records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard", "service"] as const;
+export const SHOW_PARTS = ["level", "records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard", "shelf", "service"] as const;
 export const CURVE_MINUTES = ["1", "5", "10", "20", "30", "60"] as const;
 /* The most boards a profile lists its places on. */
 export const MAX_PLACES = 24;
@@ -315,6 +315,15 @@ export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
   return out;
 }
 
+/* Has more than one person reported this page, and the desk not yet looked? */
+const REPORTS_TO_HIDE = 2;
+async function reportedByMany(env: Env, userId: string): Promise<boolean> {
+  try {
+    const r = await env.DB.prepare(`SELECT COUNT(*) AS n FROM lb_flags WHERE board = 'page' AND period = 'page' AND user_id = ? AND run_kind = 'page' AND cleared_at IS NULL AND entry_gone_at IS NULL`).bind(userId).first<{ n: number }>();
+    return (r?.n ?? 0) >= REPORTS_TO_HIDE;
+  } catch { return false; }
+}
+
 /* The summary with only what the account may show of the Supply Depot
    (social/holds.ts): the keyboard, the parts of the build, and the
    keyboard and the country flag in the quarters. A thing not held is left
@@ -323,6 +332,10 @@ export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
    page kept from before needs no change. What was sent is kept as it was,
    so a thing bought again shows again without being sent again. */
 export async function onlyHeld(env: Env, userId: string, s: Summary, needed?: boolean): Promise<Summary> {
+  /* A board set out key by key (build.free) that two or more people reported is
+     held back until the desk has looked at the page and cleared it, so nobody
+     can hide another person's alone. */
+  if (s.build?.free && await reportedByMany(env, userId)) { const { free: _free, ...rest } = s.build; s = { ...s, build: rest }; }
   const places = s.quarters?.places;
   const inRoom = [KEYBOARD_PLACE, FLAG_PLACE].map((k) => places?.[k]).filter((v): v is string => typeof v === "string");
   const ids = [...(s.keyboard ? [s.keyboard] : []), ...(s.build?.parts ?? []), ...inRoom];
