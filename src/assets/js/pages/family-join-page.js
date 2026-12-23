@@ -9,8 +9,8 @@
    (social/family-place.js). Signed in, Join without my account does the
    second for somebody else who types here: into a new profile, made once
    the family has said yes and then open, or into the one open now. Once joined: the family, your name in it,
-   your week against the goal, the work, and Leave the family, which
-   asks for a typed word. With ?id=<family>, signed in, the page opens
+   your week against the goal, the work, Start typing, and Leave the
+   family, which asks for a typed word. With ?id=<family>, signed in, the page opens
    your account's place in that family (a row on Families).
 
    With a place kept, opening the page sends the summary first, so what
@@ -24,8 +24,12 @@ import { themeOf, settleTheme } from "../util/open-profile.js";
 import { readSession } from "../auth/session.js";
 import { weekSecs } from "../stats/week-time.js";
 import { keepPlace, keptPlace, sendSummary } from "../social/family-place.js";
+import { wentNow } from "../social/send-soon.js";
+import { takeClosed } from "../social/closed-place.js";
+import { NEW_KEY, notYou, othersIn } from "../social/not-you.js";
+import { followProfile } from "../social/places.js";
 import { setCount } from "../util/count.js";
-import { WORDS, goalText, normalizeCode, weekLine, workDone, workHref, workText } from "../social/families.js";
+import { WORDS, goalText, normalizeCode, startHref, weekLine, workDone, workHref, workText } from "../social/families.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/families-api.js"));
@@ -51,6 +55,7 @@ export function mountFamilyJoin() {
   function paint(place) {
     const inFamily = !!(place && !place.gone && place.family);
     formBox.hidden = inFamily;
+    $("#fjoin-others").hidden = inFamily || !othersIn("family").length;
     placeBox.hidden = !inFamily;
     if (!inFamily) return;
     $("#fjoin-name").textContent = place.name || "Your family";
@@ -59,6 +64,7 @@ export function mountFamilyJoin() {
     setCount($("#fjoin-week"), weekLine(wk, place.goal, true), weekLine(wk, place.goal));
     const row = $("#fjoin-work");
     const w = place.work;
+    $("#fjoin-start").href = startHref(w && w.work, w && w.at, getActive());
     row.hidden = !w;
     if (w) {
       $("#fjoin-work-what").textContent = workText(w.work);
@@ -78,6 +84,7 @@ export function mountFamilyJoin() {
     if (!place) return;
     try {
       const now = await sendSummary();
+      if (now) wentNow("family");
       if (now && now.gone) { paint(null); say(WORDS.gone); return; }
       if (now) paint(now);
     } catch (e) {
@@ -197,7 +204,15 @@ export function mountFamilyJoin() {
     }
   });
 
-  refresh();
+  $("#fjoin-not-you").addEventListener("click", () => notYou({ say, kind: "family" }));
+  $("#fjoin-others-open").addEventListener("click", () => notYou({ say, kind: "family", someoneNew: false }));
+  followProfile();
+  let isNew = false;
+  try { isNew = sessionStorage.getItem(NEW_KEY) === "family"; sessionStorage.removeItem(NEW_KEY); } catch {}
+  if (isNew && !keptPlace()) say("This is a new profile, for you. Type the code you were given.");
+
+  /* A closed family, found out now or on an earlier page, named once. */
+  refresh().then(() => { const t = takeClosed("family"); if (t) say(t); });
   if (new URLSearchParams(location.search).has("joined")) {
     const place = keptPlace();
     if (place) say(`${getActive().name} joined ${place.name}, and is the profile open now.`);

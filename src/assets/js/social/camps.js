@@ -66,7 +66,8 @@ export const MAX_WPM = 400;
    typed and runs, as the daily goal and the field report count them
    (profile.daily, Monday to today on this device's calendar), and the
    fastest counted run (profile.sessions, as the field report's best
-   run). -> { secs, runs, best } with best a wpm or null. */
+   run). -> { week, secs, runs, best } with week its Monday as
+   YYYY-MM-DD and best a wpm or null. */
 export function memberWeek(profile, now = new Date()) {
   const p = profile && typeof profile === "object" ? profile : {};
   const back = (now.getDay() + 6) % 7;
@@ -90,6 +91,9 @@ export function memberWeek(profile, now = new Date()) {
     if (Number.isFinite(w) && w > 0 && (best == null || w > best)) best = w;
   }
   return {
+    /* Which week this is, so that the service files it there, whatever
+       the day by its own clock. */
+    week: from,
     secs: Math.min(Math.round(ms / 1000), WEEK_SECS),
     runs: Math.min(runs, MAX_WEEK_RUNS),
     best: best == null ? null : Math.round(Math.min(best, MAX_WPM) * 10) / 10,

@@ -185,6 +185,42 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA: a closed family says so (2026-12-23)
+
+- A browser that finds its family or class gone keeps the name under tt:closed-places (social/closed-place.js) and says it once, on Practice or the Join page.
+- Join a family has Not you? as Join a class has, for a computer the family shares: social/not-you.js takes the kind of place. Practice says whose place is open whenever one is, work or none, in one row with Not you?.
+- A family's and a class's code no longer breaks over two lines.
+- GET /families/:id no longer answers when each member's summary came; no page used it. The privacy page says what is kept.
+- The maker's You row comes from the profile that speaks for the account, or reads Not on this device.
+- Join a family has a Start typing button for a member: the work set while it is to be done, then the first lesson not passed yet (startHref, social/classes.js).
+
+## Release TBA: summaries go together (2026-12-23)
+
+- A pupil's run wrote three rows (the summary, the class's visit, and the visit's index). The visit is written once a day for a family as for a class (visit(), social/families.ts), the browser sends at most every five minutes (social/send-soon.js), and a summary or a camp week that says nothing new writes no row (classes.ts, families.ts, putTime in groups.ts).
+- GET /classes/:id no longer gives the time of a pupil's last summary, which no page showed.
+- The new gate, `group-cost`, puts a lesson of 30 pupils and 25 runs each through the service's own code on send-soon's times and counts the rows the database says it wrote: at most a dozen requests and a dozen rows a pupil.
+- The privacy page says when a summary goes, and that `tt:owed` is kept for a class and a family too.
+
+## Release TBA: a whole class joins at once (2026-12-23)
+
+- A class code that matches spends a key for its step (cj: and cf: in social/classes.ts, find over four), and a wrong one a key of its own over four (cw:), so 40 pupils behind one address find and join in a minute. An address refused a wrong code is refused every code for a minute. The new gate, `class-rush`, runs the whole class against the limiter's real numbers.
+- A join writes its row in one statement that holds to the name and to the room's size (addNamed, social/classes.ts, for classes and families): two in the same instant draw two names, where one was answered 500, and a class never passes 40.
+- The teacher's rows mark who has done the work set (a check and a hidden word), those who have not come first (byWork, social/classes.js), and a pupil's sheet says it.
+- The class page reads the class every half minute while it is looked at (util/follow.js), draws only what changed, and writes the visit once a day.
+- A class's and a family's summary go on send-soon's times (social/place-send.js): a few seconds after a run, at once when the work set is done, and as the page is left, with keepalive.
+- Small: Another name has an Undo (POST /classes/:id/name takes { back } when the site could have made it), the class's and family's groups keep the list's gap, Sign in from their pages leads back, a row says none this week in lower case, a code with a 0, 1, I, L, or O is named as that, and the sample code reads Such as QTR-4827.
+- The class page shows the address to join at (from site.url), Copy link (the join page with ?code=) and Show large; Join a class reads ?code=, finds the class and takes it out of the address.
+
+## Release TBA: camps mended (2026-12-23)
+
+- A keeper's deleted account took the camp with it: every race, book, bracket, and relay, by cascade. passOnStatements (social/groups.ts) now runs in the deletion's batch before the row in users: the camp goes to another joined member, what the person started is the keeper's, and the others' notices of it stay. No migration.
+- A member's week was sent only from Camps. social/week-send.js registers the "camp" sender of social/send-soon.js on every signed-in page of someone in a camp; Camps still sends as it opens. tt:owed is named on the privacy page.
+- PUT /groups/time overwrote the week it filed under the service's own. It now takes the browser's Monday (400 bad_week unless it is this week somewhere within 14 hours), and keeps the larger of each number.
+- firstRound padded to a power of two, so five made one duel and three byes. Now ceil(n/2) slots, at most one bye a round, never the same person's twice running; rounds are roundsFor(n) as before, and a bracket under way goes on.
+- say() on Camps wrote to one line below every camp. A message about a camp now shows under its name, survives the repaint, and is scrolled into view.
+- Remove someone, for the camp's maker: the guide and the page promised it, the service had the route, and no button did it. It lists the members and those invited; a member is asked about first.
+- Small: the Camp league row says Needs 5 people for a small camp (the league itself already placed none); bracket and relay values break between words; the guide says You, People, Camps.
+
 ## Release TBA: each profile chooses whether it speaks for your account (2026-12-22)
 
 - A profile either speaks for the account or does not (social/speaks.js; preferences.speaks, so it syncs with the profile and needs no migration). One that does not sends nothing others see and nothing that counts: picture, flag, what it wears, rank, service points, the friends feed, a partner's or rival's day, camp time, reading together, every board, duels, races, rooms, camp runs and coins. It takes nothing either: no rank is folded into it, and its Shop is as it is signed out.

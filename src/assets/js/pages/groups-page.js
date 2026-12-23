@@ -75,6 +75,9 @@ import { insigniaInLine } from "../social/rank-tag.js";
 import { friendButton, friendStates } from "../social/add-friend.js";
 import { fillBookPick, LIST_FAILED } from "../social/together.js";
 import { setInGroup } from "../social/in-group.js";
+import { reducedMotion } from "../util/motion.js";
+import { wentNow } from "../social/send-soon.js";
+import { MIN_MEMBERS } from "../social/group-league.js";
 import { icon } from "../util/icons.js";
 import { rowText as bossRowText, winsText as bossWinsText } from "../social/shared-boss.js";
 import { iconNode } from "../util/icons.js";
@@ -153,6 +156,7 @@ export function mountGroups() {
   const pick = $("#groups-pick");
   const pickTitle = $("#groups-pick-title");
   const pickRows = $("#groups-pick-list");
+  const byName = (a, b) => (a.handle < b.handle ? -1 : a.handle > b.handle ? 1 : 0);
   const bookSheet = $("#groups-books");
   const bookPick = $("#groups-book-pick");
   const bookAsk = $("#groups-book-ask");
@@ -162,20 +166,40 @@ export function mountGroups() {
   const counting = $("#camps-counting");
   const countingInput = $("#camps-counting-on");
   if (!list) return;
-  const say = (msg) => { status.textContent = msg || ""; status.hidden = !msg; };
+  /* A message about one camp stands in that camp, under its name, in
+     view; any other, and one about a camp that is gone, in #groups-status
+     below them all. The camp's is kept so that a repaint shows it again. */
+  let note = null;
+  const noteOf = (id) => list.querySelector(`[data-camp="${CSS.escape(id)}"] .grp__status`);
+  const show = (p, msg) => { p.textContent = msg || ""; p.hidden = !msg; };
+  function say(msg, camp) {
+    note = msg && camp ? { camp, text: msg } : null;
+    const at = note && noteOf(camp);
+    for (const p of list.querySelectorAll(".grp__status")) show(p, "");
+    show(status, at ? "" : msg);
+    if (!msg) return;
+    const p = at || status;
+    if (at) show(at, msg);
+    p.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "instant" : "smooth" });
+  }
   let sheetFor = null;
   let bookFor = null;
   let colorFor = null;
 
-  async function act(fn, done) {
+  /* `camp` is the id of the camp it is about, or finds it in the answer. */
+  async function act(fn, done, camp) {
     const m = await loadApi();
+    let msg = done || "", out = null, failed = false;
     try {
-      await fn(m);
-      say(done || "");
+      out = await fn(m);
     } catch (e) {
-      say(m.groupErrorText(e));
+      msg = m.groupErrorText(e);
+      failed = true;
     }
-    await paint();
+    /* Painted first, so the message is written into what stands. A
+       repaint that fails has said so itself. */
+    if ((await paint()) === false && !failed) return;
+    say(msg, typeof camp === "function" ? (out ? camp(out) : null) : camp);
   }
 
   /* Closing deletes the camp for everyone in it, and leaving deletes what
@@ -194,7 +218,7 @@ export function mountGroups() {
       danger: true,
       typed: "close",
     });
-    if (ok) act((m) => m.leaveGroup(g.id), `${g.name} is closed.`);
+    if (ok) act((m) => m.leaveGroup(g.id), `${g.name} is closed.`, g.id);
   }
   async function leaveCamp(g) {
     const { confirmModal } = await import("../util/modal.js");
@@ -205,7 +229,35 @@ export function mountGroups() {
       danger: true,
       typed: "leave",
     });
-    if (ok) act((m) => m.leaveGroup(g.id), `You left ${g.name}.`);
+    if (ok) act((m) => m.leaveGroup(g.id), `You left ${g.name}.`, g.id);
+  }
+
+  /* The maker takes someone out, or takes an invitation back. What the
+     person did here goes with them, as when they leave (workers/api,
+     social/groups.ts, removeMember), so that asks first; an invitation
+     can simply be sent again. */
+  async function removeOne(g, handle, invited) {
+    if (!invited) {
+      const { confirmModal } = await import("../util/modal.js");
+      const ok = await confirmModal({
+        title: `Remove ${handle} from ${g.name}?`,
+        message: "What they did in the camp's races, books, and brackets, and to its boss, is deleted for good. They keep their own runs. To come back, they need a new invitation.",
+        confirmLabel: "Remove",
+        danger: true,
+        typed: "remove",
+      });
+      if (!ok) return;
+    }
+    act((m) => m.removeMember(g.id, handle), invited ? `The invitation to ${handle} is taken back.` : `${handle} is out of ${g.name}.`, g.id);
+  }
+  function openRemove(g) {
+    if (!pick || !pickRows) return;
+    pickTitle.textContent = "Remove someone";
+    pickRows.replaceChildren();
+    const add = (handle, invited) => sheetRow(pickRows, invited ? `${handle}, invited` : handle, () => { pick.close(); removeOne(g, handle, invited); }, handle);
+    for (const p of (g.members || []).slice().sort(byName)) if (!p.me) add(p.handle, false);
+    for (const handle of g.invited || []) add(handle, true);
+    pick.showModal();
   }
 
   /* A friend in a sheet: their disc, then their handle. */
@@ -226,7 +278,7 @@ export function mountGroups() {
 
   /* Duel: the account service picks the text and asks the friend; the
      duel opens at once, so the one who asked types it first. */
-  async function duel(handle) {
+  async function duel(handle, camp) {
     const m = await import("../net/inbox-api.js");
     try {
       const d = await m.startDuel(handle);
@@ -234,7 +286,7 @@ export function mountGroups() {
     } catch (e) {
       say(e && e.code === "open" ? `You already have a duel open with ${handle}.`
         : e && e.code === "off" ? `${handle} has duels turned off.`
-        : m.inboxErrorText(e));
+        : m.inboxErrorText(e), camp);
     }
   }
 
@@ -249,14 +301,14 @@ export function mountGroups() {
       location.assign(`/practice/?grouprace=${encodeURIComponent(race.id)}`);
     } catch (e) {
       if (b) b.disabled = false;
-      say(m.raceErrorText(e));
+      say(m.raceErrorText(e), g.id);
     }
   }
 
   /* Type a book together: any book of the library, then Ask. */
-  async function chooseBook(handle) {
+  async function chooseBook(handle, camp) {
     if (!bookSheet || !bookPick || !bookAsk) return;
-    bookFor = handle;
+    bookFor = { handle, camp };
     const n = await fillBookPick(bookPick);
     bookAsk.querySelector(".glist__label").textContent = `Ask ${handle}`;
     bookAsk.disabled = !n;
@@ -267,23 +319,23 @@ export function mountGroups() {
   if (bookAsk) {
     bookAsk.addEventListener("click", () => {
       const book = bookPick.value;
-      const handle = bookFor;
+      const { handle, camp } = bookFor || {};
       if (!book || !handle) return;
       bookSheet.close();
-      act((m) => m.askTogether(book, handle), `Asked ${handle}. It begins when they join.`);
+      act((m) => m.askTogether(book, handle), `Asked ${handle}. It begins when they join.`, camp);
     });
   }
 
   /* The group's friends, for Duel or for Type a book together. */
-  function openPick(kind, handles) {
+  function openPick(kind, handles, camp) {
     if (!pick || !pickRows) return;
     pickTitle.textContent = kind === "duel" ? "Duel" : "Type a book together";
     pickRows.replaceChildren();
     for (const h of handles) {
       sheetRow(pickRows, h, () => {
         pick.close();
-        if (kind === "duel") duel(h);
-        else chooseBook(h);
+        if (kind === "duel") duel(h, camp);
+        else chooseBook(h, camp);
       }, h);
     }
     pick.showModal();
@@ -300,6 +352,7 @@ export function mountGroups() {
     sec.className = "glist__group grp";
     const color = campColor(g.id, g.color);
     sec.dataset.campColor = color;
+    sec.dataset.camp = g.id;
     const banner = document.createElement("div");
     banner.className = "grp__banner";
     banner.innerHTML = bannerSvg({ band: color, width: 112, label: `${g.name}'s banner, ${campColorName(color).toLowerCase()}` });
@@ -308,7 +361,11 @@ export function mountGroups() {
     h.id = `group-${g.id}-h`;
     h.textContent = g.name;
     sec.setAttribute("aria-labelledby", h.id);
-    const byName = (a, b) => (a.handle < b.handle ? -1 : a.handle > b.handle ? 1 : 0);
+    /* What was last said about this camp (say, above). */
+    const said = document.createElement("p");
+    said.className = "glist__footnote grp__status";
+    said.setAttribute("role", "status");
+    said.hidden = true;
     const members = (g.members || []).slice().sort(byName);
     const line = document.createElement("p");
     line.className = "grp__line";
@@ -383,7 +440,7 @@ export function mountGroups() {
       }
       /* Add friend (release 83), beside each member but you: Friends,
          Request sent, Accept request or Add friend. */
-      const add = p.me ? null : friendButton(p.handle, states, say);
+      const add = p.me ? null : friendButton(p.handle, states, (msg) => say(msg, g.id));
       if (!p.me) noteMet(p.handle, "group");
       if (add) li.append(add);
       wul.append(li);
@@ -397,7 +454,7 @@ export function mountGroups() {
     if (here.length) {
       for (const [label, kind] of [["Duel", "duel"], ["Type a book together", "together"]]) {
         const li = document.createElement("li");
-        li.append(button(label, () => openPick(kind, here)));
+        li.append(button(label, () => openPick(kind, here, g.id)));
         li.firstChild.dataset.groupAction = kind;
         li.firstChild.setAttribute("aria-haspopup", "dialog");
         ul.append(li);
@@ -450,7 +507,8 @@ export function mountGroups() {
       l.textContent = "Camp league";
       const v = document.createElement("span");
       v.className = "glist__value";
-      v.textContent = g.league ? "On" : "Off";
+      /* A camp too small to be placed is not in it yet, on or not. */
+      v.textContent = !g.league ? "Off" : members.length < MIN_MEMBERS ? `Needs ${MIN_MEMBERS} people` : "On";
       const ch = document.createElement("span");
       ch.className = "glist__chevron";
       ch.setAttribute("aria-hidden", "true");
@@ -524,6 +582,13 @@ export function mountGroups() {
       li.firstChild.dataset.groupAction = "invite";
       li.firstChild.setAttribute("aria-haspopup", "dialog");
       ul.append(li);
+      if (members.length > 1 || (g.invited || []).length) {
+        const out = document.createElement("li");
+        out.append(button("Remove someone", () => openRemove(g)));
+        out.firstChild.dataset.groupAction = "remove";
+        out.firstChild.setAttribute("aria-haspopup", "dialog");
+        ul.append(out);
+      }
       const close = document.createElement("li");
       close.append(button("Close the camp", () => closeCamp(g)));
       ul.append(close);
@@ -532,6 +597,7 @@ export function mountGroups() {
       ul.append(li);
     }
     sec.append(banner, h, line, pair, totals, week, ul);
+    line.after(said);
     return sec;
   }
 
@@ -566,7 +632,7 @@ export function mountGroups() {
       b.addEventListener("click", () => {
         const target = colorFor;
         colorSheet.close();
-        if (target && c.id !== now) act((m) => m.setCampColor(target.id, c.id), `${target.name}'s banner is ${c.name.toLowerCase()} now.`);
+        if (target && c.id !== now) act((m) => m.setCampColor(target.id, c.id), `${target.name}'s banner is ${c.name.toLowerCase()} now.`, target.id);
       });
       li.append(b);
       colorRows.append(li);
@@ -589,13 +655,13 @@ export function mountGroups() {
         li.append(button(f.handle, () => {
           const target = sheetFor;
           sheet.close();
-          if (target) act((m) => m.inviteTo(target.id, f.handle), `${f.handle} is invited.`);
+          if (target) act((m) => m.inviteTo(target.id, f.handle), `${f.handle} is invited.`, target.id);
         }));
         friendRows.append(li);
       }
       sheet.showModal();
     } catch (e) {
-      say((await loadApi()).groupErrorText(e));
+      say((await loadApi()).groupErrorText(e), g.id);
     }
   }
 
@@ -621,7 +687,7 @@ export function mountGroups() {
         const li = row(inv.name, `From ${inv.from}`);
         inviteList.append(li);
         const join = document.createElement("li");
-        join.append(button(`Join ${inv.name}`, () => act((a) => a.joinGroup(inv.id), `You joined ${inv.name}.`)));
+        join.append(button(`Join ${inv.name}`, () => act((a) => a.joinGroup(inv.id), `You joined ${inv.name}.`, inv.id)));
         const decline = document.createElement("li");
         decline.append(button("Decline", () => act((a) => a.leaveGroup(inv.id), "Declined.")));
         inviteList.append(join, decline);
@@ -634,6 +700,8 @@ export function mountGroups() {
       const states = await friendStates((data.groups || []).flatMap((g) => (g.members || []).filter((p) => !p.me).map((p) => p.handle)));
       list.replaceChildren(...(data.groups || []).map((g) => drawGroup(g, mine, states)));
       list.setAttribute("aria-busy", "false");
+      const at = note && noteOf(note.camp);
+      if (at) show(at, note.text);
       /* Count me in camp totals (camps): shown once the account service
          says where it stands; one from before camps says nothing. */
       if (counting && countingInput && typeof data.counting === "boolean") {
@@ -644,6 +712,7 @@ export function mountGroups() {
     } catch (e) {
       list.setAttribute("aria-busy", "false");
       say(m.groupErrorText(e));
+      return false;
     }
   }
 
@@ -652,11 +721,11 @@ export function mountGroups() {
     const m = await loadApi();
     /* Kept by the account service only while this person is in a camp,
        and counted toward it unless they turned that off. */
-    try { await m.putWeekTime(memberWeek(getActive())); } catch {}
+    try { await m.putWeekTime(memberWeek(getActive())); wentNow("camp"); } catch {}
     await paint();
   }
 
-  if (make) make.addEventListener("click", () => act((m) => m.makeGroup(), "The camp is made. Invite a friend to it."));
+  if (make) make.addEventListener("click", () => act((m) => m.makeGroup(), "The camp is made. Invite a friend to it.", (r) => r.id));
   if (countingInput) {
     countingInput.addEventListener("change", async () => {
       const want = countingInput.checked;

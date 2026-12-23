@@ -51,7 +51,8 @@
 {% endinfoSheet %}
 {% endmacro %}
 
-{#- What a page other than Account shows signed out: one row to Sign in. -#}
+{#- What a page other than Account shows signed out: one row to Sign in.
+    `from` is the page's own address, where signing in then ends. -#}
 {% macro signedOut(why, from = "") %}
 <div id="account-signed-out" class="glist">
   <div class="glist__group">

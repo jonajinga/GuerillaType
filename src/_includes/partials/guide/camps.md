@@ -4,7 +4,7 @@ A camp is up to eight friends together, and the site names it. [Camps](/camps/) 
 
 ### Make a camp
 
-You → Together → Camps holds small camps of friends, up to eight people. Press **Make a camp**, and the site names it. The person who made a camp invites friends, and can remove someone or close the camp. An invitation waits on Camps until it is joined or declined. A camp holds up to eight people, invitations included. You can make 3 camps and be in 5.
+You → People → Camps holds small camps of friends, up to eight people. Press **Make a camp**, and the site names it. The person who made a camp invites friends, and can remove someone or close the camp. An invitation waits on Camps until it is joined or declined. A camp holds up to eight people, invitations included. You can make 3 camps and be in 5.
 
 ### The banner
 

@@ -6,16 +6,18 @@ A class lets a teacher, or another adult in charge of pupils, see how each pupil
 
 [Classes](/classes/), from You → Together, is for a teacher, or another adult in charge of pupils. Make a class, tick the box that says you are, and the site names it and gives it a code. A code looks like QTR-4827. The teacher signs in to make a class.
 
+The class's page shows the address to join at under the code. Copy link copies that address with the code in it, and Show large fills the screen with the address and the code for the room to read.
+
 ### Join a class
 
 Pupils type the code on [Join a class](/classes/join/), with no account; the site picks a name for each, which only the teacher and that pupil see.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "join-class", "phone", "Join a class on a phone: The code from your teacher, a box with a sample code and the button Find the class, and the four things your teacher sees.", "The Join a class page on a phone." %}
+{% guideShot "join-class", "phone", "Join a class on a phone: Your teacher's code, a box with a sample code and the button Find the class, and the four things your teacher sees.", "The Join a class page on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "join-class", "computer", "Join a class on a computer: The code from your teacher, a box with a sample code and the button Find the class, and the four things your teacher sees.", "The Join a class page on a computer." %}
+{% guideShot "join-class", "computer", "Join a class on a computer: Your teacher's code, a box with a sample code and the button Find the class, and the four things your teacher sees.", "The Join a class page on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -33,7 +35,7 @@ The teacher can set one piece of work at a time, a lesson stage, a test, Trainin
 
 ### Leave or close a class
 
-A pupil can leave at any time, and their numbers are deleted at once. A class is kept until its teacher closes it, or for a year after anyone last visited it. The teacher can take a pupil out, or close the class, which deletes it and every pupil's numbers for good.
+A pupil can leave at any time, and their numbers are deleted at once. A class is kept until its teacher closes it, or for a year after anyone last visited it. The teacher can take a pupil out, or close the class, which deletes it and every pupil's numbers for good. A pupil whose class was closed, or who was taken out of it, is told the next time they open Practice or Join a class.
 
 ### For pupils under 13
 

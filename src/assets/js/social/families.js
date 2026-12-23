@@ -23,10 +23,10 @@
    Shared, unchanged, by the account service (workers/api/src/social/
    families.ts) and the site. Pure: no DOM. */
 
-import { FAMILY_FIELDS, KEEP_DAYS, checkSummary, checkWork, normalizeCode, workDone, workHref, workText } from "./classes.js";
+import { FAMILY_FIELDS, KEEP_DAYS, checkSummary, checkWork, normalizeCode, startHref, workDone, workHref, workText } from "./classes.js";
 
 import { wholeAccuracy } from "../util/number-look.js";
-export { FAMILY_FIELDS, KEEP_DAYS, checkSummary, checkWork, normalizeCode, workDone, workHref, workText };
+export { FAMILY_FIELDS, KEEP_DAYS, checkSummary, checkWork, normalizeCode, startHref, workDone, workHref, workText };
 
 export const MAX_MEMBERS = 12;    // in one family, the maker apart
 export const MAX_FAMILIES = 3;    // made by one account

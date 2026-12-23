@@ -22,7 +22,8 @@
    family asks for a typed word too. Every row is built with DOM calls. */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
-import { getActive } from "../profiles.js";
+import { getActive, getProfiles } from "../profiles.js";
+import { SPEAKS_EVENT, speaker } from "../social/speaks.js";
 import { $ } from "../util/dom.js";
 import { iconNode } from "../util/icons.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
@@ -131,6 +132,9 @@ export function mountFamily() {
   const status = $("#family-status");
   if (!view) return;
   const id = new URLSearchParams(location.search).get("id") || "";
+  /* Sign in leads back here, the ?id= and all. */
+  const signIn = $("#account-signed-out a");
+  if (signIn) signIn.href = `/you/account/?from=${encodeURIComponent(location.pathname + location.search)}`;
   const say = (msg) => { status.textContent = msg || ""; status.hidden = !msg; };
   const sp = (w) => speedText(w, speedUnit(getActive()));
   let data = null;
@@ -138,12 +142,12 @@ export function mountFamily() {
   const pick = $("#family-goal-pick");
   pick.replaceChildren(...GOALS.map((g) => new Option(`${g} minutes`, String(g))));
 
-  function memberRow(label, s, onClick) {
+  function memberRow(label, s, onClick, none) {
     const li = document.createElement("li");
     const el = document.createElement(onClick ? "button" : "div");
     if (onClick) { el.type = "button"; el.addEventListener("click", onClick); }
     el.className = "glist__row";
-    const lines = memberLines(s, data.goal, sp);
+    const lines = none ? { sub: none, value: "" } : memberLines(s, data.goal, sp);
     const l = span("glist__label", label);
     l.append(span("glist__sub", lines.sub));
     el.append(l);
@@ -165,9 +169,12 @@ export function mountFamily() {
     if (w) setCount($("#family-work-done"), doneShort(done, d.members.length), doneText(done, d.members.length)); else $("#family-work-done").textContent = "";
     $("#family-work-act").textContent = w ? "Change" : "Set work";
     $("#family-week-title").textContent = `This week, goal ${d.goal} minutes each`;
-    /* You: from this browser, sent nowhere. */
-    const mine = buildSummary(getActive(), null, FAMILY_FIELDS);
-    const rows = [memberRow("You", mine, null)];
+    /* You: from this browser, sent nowhere, and only from the profile
+       that speaks for your account (social/speaks.js). The open one may
+       be someone else's. */
+    const who = speaker();
+    const me = who && getProfiles().find((p) => p.id === who.id);
+    const rows = [memberRow("You", me && buildSummary(me, null, FAMILY_FIELDS), null, me ? "" : "Not on this device")];
     for (const p of d.members) {
       const row = memberRow(p.name, p.summary, () => takeOut(p));
       row.firstChild.dataset.member = p.id;
@@ -219,6 +226,8 @@ export function mountFamily() {
     }
   }
 
+  /* Which profile speaks can be settled after the page is drawn. */
+  window.addEventListener(SPEAKS_EVENT, () => { if (data && !view.hidden) draw(); });
   $("#family-new-code").addEventListener("click", () => act((m) => m.newCode(id), "A new code is made. The old one no longer works."));
   $("#family-copy").addEventListener("click", async () => {
     if (!data || !data.code) { say("There is no code now. Make a new one."); return; }
@@ -246,7 +255,7 @@ export function mountFamily() {
     const { confirmModal } = await import("../util/modal.js");
     const ok = await confirmModal({
       title: `Close ${data.name}?`,
-      message: "The family and every member's numbers are deleted for good. Members see that the family was closed.",
+      message: "The family and every member's numbers are deleted for good. Each member is told when they next open Practice or Join a family.",
       confirmLabel: "Close the family",
       danger: true,
       typed: "close",

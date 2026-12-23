@@ -1361,7 +1361,7 @@ mounted.add(card);
     const handle = (s && s.user && s.user.handle) || "delete";
     const ok = await confirmModal({
       title: "Delete your account?",
-      message: "Erases your account and everything stored for it on the server, on every device. This is immediate and cannot be undone. The copy of your progress in this browser is not touched.",
+      message: "Erases your account and everything stored for it on the server, on every device. A camp you made passes to another member. This is immediate and cannot be undone. The copy of your progress in this browser is not touched.",
       confirmLabel: "Delete account",
       danger: true,
       typed: handle,

@@ -99,14 +99,41 @@ console.log("\n## A. The rules");
   chk(MIN_PLAYERS === 2 && MIN_MEMBERS === 2 && ROUND_DAYS === 3 && TURN_HOURS === 24 && RELAY_BOARD === "words-100",
     "two people for either, three days a round (68.2 A), a day a turn, 100 common words for a relay");
   chk([2, 3, 4, 5, 8].map(roundsFor).join() === "1,2,2,3,3", "2 players play one round, 3 or 4 two, 5 to 8 three");
-  let whole = true;
-  for (let n = 2; n <= 8; n++) {
+  /* Every size of camp, played to the end. `outcome(r)` says who goes
+     through a match of two: 0, 1, or 2 for nobody. */
+  const playOut = (n, outcome) => {
     const ids = Array.from({ length: n }, (_, i) => `p${i}`);
-    const r = firstRound(ids);
-    if (r.length !== 2 ** roundsFor(n) / 2 || r.some(([a, b]) => !a && !b) || r.flat().filter(Boolean).length !== n) whole = false;
+    let pairs = firstRound(ids), rounds = 1, last = new Set(), bad = "";
+    for (;;) {
+      const byes = pairs.filter(([a, b]) => !a !== !b);
+      const inIt = pairs.flat().filter(Boolean);
+      if (rounds === 1 && inIt.length !== n) bad ||= "not everyone is in the first round";
+      if (new Set(inIt).size !== inIt.length) bad ||= "someone is in twice";
+      if (byes.length > 1) bad ||= `two byes in round ${rounds}`;
+      if (byes.length && last.has(byes[0][0] || byes[0][1]) && inIt.length > 1) bad ||= `a second bye running in round ${rounds}`;
+      if (rounds === roundsFor(n)) break;
+      last = new Set(byes.map(([a, b]) => a || b));
+      const winners = pairs.map(([a, b]) => (a && b ? [a, b, null][outcome()] : a || b));
+      pairs = nextRound(winners, pairs.map(([a, b]) => !a !== !b));
+      rounds++;
+    }
+    if (pairs.length !== 1) bad ||= "the final is not one match";
+    return bad && `${n} people: ${bad}`;
+  };
+  let seed = 7;
+  const rand = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const faults = new Set();
+  for (let n = 2; n <= 50; n++) {
+    faults.add(playOut(n, () => 0));
+    faults.add(playOut(n, () => 1));
+    for (let k = 0; k < 400; k++) faults.add(playOut(n, () => (rand() < 0.5 ? 0 : 1)));
+    for (let k = 0; k < 400; k++) faults.add(playOut(n, () => Math.floor(rand() * 3)));
   }
-  chk(whole, "the first round holds everyone once, and no slot is two byes");
-  chk(JSON.stringify(nextRound(["a", null, "c", "d"])) === '[["a",null],["c","d"]]', "the next round pairs this round's winners in order");
+  faults.delete("");
+  chk(!faults.size, "2 to 50 people: one bye a round at most, never two running while there is another, in roundsFor(n) rounds", [...faults].slice(0, 4).join("; "));
+  chk(JSON.stringify(firstRound(["a", "b", "c", "d", "e"])) === '[["a","d"],["b","e"],["c",null]]', "five people make two matches and one bye");
+  chk(JSON.stringify(nextRound(["a", "b", "c"], [false, false, true])) === '[["b","c"],["a",null]]', "the odd one out is not the one who just had a bye");
+  chk(JSON.stringify(nextRound(["a", null, "c", "d"])) === '[["a","c"],["d",null]]' && JSON.stringify(nextRound([null, null])) === "[[null,null]]", "those who went through meet in order, and an empty round still has its slot");
   const s = shuffled(["a", "b", "c", "d"], () => 0.3);
   chk(s.length === 4 && [...s].sort().join() === "a,b,c,d", "seeding is a shuffle of everyone (68.1 A)");
   const there = (typed, wpm = 50, acc = 97, share = null) => ({ there: true, typed, wpm, acc, share });
@@ -151,7 +178,7 @@ console.log("\n## B. The account service");
   const gg = read("workers/api/src/social/group-games.ts");
   const settle = br.slice(br.indexOf("export async function settle"), br.indexOf("/* The bracket as `viewer` may see it"));
   chk(/const s = settleMatch\(/.test(settle) && (settle.match(/UPDATE bracket_matches SET winner/g) || []).length === 1, "every duel is decided only by settleMatch, the rules the site shows");
-  chk(/if \(waiting\) break;/.test(settle) && /if \(!done\.length \|\| done\.some\(\(m\) => !m\.winner\)\) break;/.test(settle) && settle.indexOf("nextRound(winners)") > settle.indexOf("done.some"),
+  chk(/if \(waiting\) break;/.test(settle) && /if \(!done\.length \|\| done\.some\(\(m\) => !m\.winner\)\) break;/.test(settle) && settle.indexOf("nextRound(winners") > settle.indexOf("done.some"),
     "a round opens only once every duel of the last is decided (the plan's gate)");
   chk(/WHERE id = \? AND round = \?/.test(settle) && /INSERT OR IGNORE INTO bracket_matches/.test(br), "two requests that race open a round once");
   chk(/firstRound\(shuffled\(members, rand\)\)/.test(br) && /shuffled\(members, rand\)/.test(rl), "seeding and the relay's order are drawn at random (68.1 A, 68.3 A)");
@@ -192,6 +219,8 @@ console.log("\n## C. The site's source");
   }
   chk(squash(read("src/bracket.njk")).includes(BRACKET_NOTE), "the bracket page says, as drawn, that it moves on only when a duel is finished");
   chk(squash(read("src/relay.njk")).includes(RELAY_LEDE) && squash(read("src/relay.njk")).includes(RELAY_NOTE), "the relay page says, as drawn, that the times add up and come from replayed runs");
+  chk(read("src/assets/css/partials/components/grouped-list.css").includes("#bracket-list .glist__value,#relay-list .glist__value{min-width:min-content;overflow-wrap:normal}"),
+    "a bracket's and a relay's values break between words only");
   const gp = read("src/assets/js/pages/groups-page.js");
   chk(/if \(typeof g\[kind\] !== "string"\) continue;/.test(gp) && /\["Bracket", "bracket", "\/bracket\/"\], \["Relay", "relay", "\/relay\/"\]/.test(gp), "Groups draws a Bracket and a Relay row only when the service says");
   const boot = read("src/assets/js/pages/practice-boot.js");

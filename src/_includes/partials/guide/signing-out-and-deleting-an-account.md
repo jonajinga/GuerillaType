@@ -16,7 +16,7 @@ You can sign out of one device, sign out of every device at once, or delete the 
 
 ### What deleting takes with it
 
-Your public page goes with the account, and so do your entries on the boards and every follow between you and other people. The [privacy page](/privacy/) lists what the service keeps and for how long.
+Your public page goes with the account, and so do your entries on the boards and every follow between you and other people. A camp you made passes to another member. The [privacy page](/privacy/) lists what the service keeps and for how long.
 
 ### Before you delete
 

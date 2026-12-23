@@ -35,6 +35,14 @@ export function generateGroupName(): string {
   return `${cap(a)} ${cap(n)}`;
 }
 
+/* Whether generateGroupName could have made it, so that a name can be
+   given back and still no one types one. */
+export function isGroupName(v: unknown): v is string {
+  if (typeof v !== "string") return false;
+  const [a, n, ...more] = v.split(" ");
+  return !more.length && ADJECTIVES.some((x) => cap(x) === a) && NOUNS.some((x) => cap(x) === n);
+}
+
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /* Rejection sampling -- `% n` on a uint32 skews toward low values when n
