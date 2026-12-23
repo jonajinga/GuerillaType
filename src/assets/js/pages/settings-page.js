@@ -44,7 +44,7 @@ import { getActive } from "../profiles.js";
 import { fitCursor } from "../engine/cursor-fit.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { readableAccent } from "../util/text-look.js";
-import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
+import { cursorLook, applyCursorLook, CARET_SPEED } from "../util/cursor-look.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
 import { isDepotCursor } from "../util/pref-write.js";
 import { WordEffects, wordEffectOf, wordEffectOnOf, MOVING_EFFECTS } from "../engine/word-effects.js";
@@ -715,7 +715,7 @@ function mountPreview({ signal, later = setTimeout } = {}) {
   }
   function paint() {
     box.dataset.typos = val("pref-indicateTypos") || "below";
-    box.dataset.smooth = val("set-smooth-caret") === false ? "off" : (val("pref-caretSmoothSpeed") || "slow");
+    box.dataset.smooth = val("set-smooth-caret") === false ? "off" : (val("pref-caretSmoothSpeed") || CARET_SPEED);
     const l = cursorNow();
     caret.className = "tt-caret tt-caret--" + l.shape;
     applyCursorLook(box, l);

@@ -131,6 +131,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - On the workbench, new colors cross the keyboard from left to right, and the keys of another board come up in the same order (dressKeyboard). Nothing moves on the first drawing or with less motion asked for.
 - A thing bought in the Shop lands in its sheet, once (social/item-sheet.js), and its drawing no longer empties while the sheet changes its words. check-depot holds it.
 - check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
+## Release TBA (M2): the key answers at once (2026-12-22)
+
+- plans/motion-2.md, M2, by the owner's yes to its questions 1 and 2. .tt-char lost its 60 ms color transition, so a letter is drawn typed in the key's own frame; the look named Fade keeps its own.
+- Cursor glide speed starts at Fast (80 ms), not Slow (180 ms). The profile holds caretSmoothSpeed only once a person has picked a speed, so a choice, Slow included, is kept and only those who never chose move. The default has one name now, CARET_SPEED in util/cursor-look.js.
+- renderer.js places the cursor when the line changes (_lineChanged, from the position cache) and does not slide it back across the text.
+- The run's buttons above the text (.tt-live-acts) are clear before a run, so the first key has nothing to fade away.
+- Gates: motion has a part K, which holds all of this, and no longer allows a typed letter a transition; settings-effects expects 80 ms.
 
 ## Release 706: fifteen faults of motion (2026-12-22)
 

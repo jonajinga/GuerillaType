@@ -96,6 +96,13 @@
               is judged only when MOTION_PAGE_ALLOWANCE_MS is set (the
               allowance waits on a reading from a real device,
               plans/motion.md, section 1); otherwise the line is a NOTE.
+     K. The key answers at once (plans/motion-2.md, M2). On a words test at
+        both widths: the frame after a key, the typed letter already has
+        the color it will keep, and a wrong one too, with no transition of
+        its own; the cursor slides within a line and is placed, with no
+        animation, when the line changes; and on a computer the run's
+        buttons above the text are clear from the run's first frame, then
+        come when the mouse moves.
      S. The switch. On /settings/accessibility/ it is there, on, with an
         empty note; turning it off sets the attribute and the stored
         value with no reload, the reload keeps it off (and the attribute
@@ -112,7 +119,7 @@ import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const BASE = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
-const ONLY = new Set((process.env.MOTION_ONLY || "A,B,C,D,E,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
+const ONLY = new Set((process.env.MOTION_ONLY || "A,B,C,D,E,K,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
 const NOTE = "This device asks for less motion, so motion is off.";
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -188,7 +195,7 @@ const ALLOWED = [
   { what: "cursor glide", test: (r) => r.type === "transition" && /(tt-cursor|tt-caret|tt-cur\b)/.test(r.chain) },
   /* A typed letter: its small glow, and the two steps of an erased one. */
   { what: "typed-letter effects (ttTypedGlow, ttErased1, ttErased2)", test: (r) => r.type === "animation" && /^(ttTypedGlow|ttErased[12])$/.test(r.name) },
-  { what: "typed letters taking their color (correct, wrong, current)", test: (r) => r.type === "transition" && /\btt-(char|word)\b/.test(r.sel) && FADE_PROPS.test(r.name) },
+  /* A letter's color is not here: it is drawn at once (part K). */
   /* The numbers and the bar under the text. */
   { what: "readouts and progress (#tt-live, .tt-progress)", test: (r) => /(tt-live|tt-progress|tt-readout|tt-stat)/.test(r.chain) && (r.type === "transition" ? FADE_PROPS.test(r.name) : true) },
   /* The header, mode row, caption, test bar, bottom bar and the area under the test (.practice-page__bottom) fading while a run starts and ends. */
@@ -365,6 +372,67 @@ async function partD(browser) {
     const l = (await takeStarts(p)).filter((r) => r.dur > 1).map((r) => `${r.what} ${r.dur}ms`);
     chk(l.length > 0, "D. control: with nothing set, opening the search panel starts an animation or transition longer than 1 ms, so the checks above can fail", l.join(", "));
   }));
+}
+
+/* ---- K. the key answers at once ---- */
+async function partK(browser) {
+  console.log("K. The key answers at once");
+  for (const sz of SIZES) {
+    const label = `K. ${sz.name}`;
+    await attempt(label, () => withPage(browser, sz, async (p) => {
+      const text = await openTest(p, 50);
+      if (!text) { chk(false, `${label}: the words could not be read from the page`); return; }
+      /* On each key: the frame after it, and what the cursor does. */
+      await p.evaluate(() => {
+        window.__keys = [];
+        const acts = document.querySelector(".tt-live-acts");
+        window.__acts = [];
+        const watch = () => {
+          if (document.body.hasAttribute("data-running") && acts) window.__acts.push(+getComputedStyle(acts).opacity);
+          if (window.__acts.length < 30) requestAnimationFrame(watch);
+        };
+        requestAnimationFrame(watch);
+        document.addEventListener("keydown", () => requestAnimationFrame(() => {
+          const chars = [...document.querySelectorAll("#tt-text .tt-char")];
+          const i = chars.findIndex((c) => !/tt-char--(correct|incorrect)/.test(c.className));
+          const c = chars[i - 1], n = chars[i], caret = document.querySelector("#tt-text .tt-caret");
+          if (!c || !n) return;
+          window.__keys.push({
+            i, cls: c.className, color: getComputedStyle(c).color, own: c.getAnimations().length, el: i - 1,
+            line: Math.abs(c.getBoundingClientRect().top - n.getBoundingClientRect().top) > 4,
+            slides: caret.getAnimations().filter((a) => a.playState === "running" && a.effect.getKeyframes().some((k) => "transform" in k)).length,
+          });
+        }), true);
+      });
+      await p.keyboard.type(text[0]);
+      await p.waitForFunction(() => window.__acts.length >= 20, null, { timeout: 15000 });
+      if (!sz.touch) {
+        const acts = await p.evaluate(() => window.__acts);
+        chk(Math.max(...acts) < 0.02, `${label}: the run's buttons are clear from the run's first frame`, `at most ${Math.max(...acts)}`);
+        await p.mouse.move(600, 600); await p.mouse.move(640, 620);
+        const shown = await p.waitForFunction(() => +getComputedStyle(document.querySelector(".tt-live-acts")).opacity > 0.98, null, { timeout: 5000 }).then(() => true, () => false);
+        chk(shown, `${label}: and come when the mouse moves`);
+      }
+      /* One wrong key, then on over three line ends. */
+      await p.keyboard.type(text[1] === "q" ? "z" : "q");
+      for (let i = 2, lines = 0; i < text.length - 2 && lines < 3; i++) {
+        await p.keyboard.type(text[i]);
+        await p.waitForTimeout(30);
+        if (i % 8 === 0) lines = await p.evaluate(() => window.__keys.filter((k) => k.line).length);
+      }
+      await p.waitForTimeout(400);
+      const { keys, last } = await p.evaluate(() => {
+        const chars = [...document.querySelectorAll("#tt-text .tt-char")];
+        return { keys: window.__keys, last: window.__keys.map((k) => getComputedStyle(chars[k.el]).color) };
+      });
+      const late = keys.filter((k, n) => k.own || k.color !== last[n]);
+      chk(keys.length > 20 && !late.length, `${label}: each of ${keys.length} typed letters has its color in the frame after its key`, late.length ? `${late.length} late, such as ${JSON.stringify(late[0])}` : "");
+      chk(keys.some((k) => /incorrect/.test(k.cls)), `${label}: a wrong letter among them`);
+      const ends = keys.filter((k) => k.line), inside = keys.filter((k) => !k.line);
+      chk(ends.length >= 3 && ends.every((k) => !k.slides), `${label}: the cursor is placed, not slid, at ${ends.length} line ends`, JSON.stringify(ends.filter((k) => k.slides).slice(0, 2)));
+      chk(inside.filter((k) => k.slides).length > inside.length * 0.8, `${label}: and slides from letter to letter within a line`, `${inside.filter((k) => k.slides).length} of ${inside.length}`);
+    }));
+  }
 }
 
 /* ---- E. focus moves at once ---- */
@@ -875,7 +943,7 @@ function partA() {
 
 /* ---- run ---- */
 if (ONLY.has("A")) attempt("A. part", async () => partA());
-const BROWSER_PARTS = [["B", partB], ["C", partC], ["D", partD], ["E", partE], ["S", partS]].filter(([id]) => ONLY.has(id));
+const BROWSER_PARTS = [["B", partB], ["C", partC], ["D", partD], ["E", partE], ["K", partK], ["S", partS]].filter(([id]) => ONLY.has(id));
 if (BROWSER_PARTS.length && !process.env.BASE_URL) console.log("\n(no BASE_URL: the browser parts are skipped)");
 else if (BROWSER_PARTS.length) {
   const browser = await chromium.launch();

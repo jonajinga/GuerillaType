@@ -390,7 +390,11 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    inline-block, so it wraps at what is left of the line (an indent takes some) and not at the whole box. */
 .tt-word[data-wide]{display:inline;white-space:normal;overflow-wrap:anywhere}
 
-.tt-char{position:relative;color:var(--fg-2);transition:color 60ms linear}
+/* A typed letter takes its color in the key's own frame, with no
+   transition (plans/motion-2.md, M2): 60 ms of one held back the only
+   answer a typist waits for. The look named Fade, which a person
+   chooses, keeps its own. */
+.tt-char{position:relative;color:var(--fg-2)}
 .tt-char--correct{color:var(--fg-0)}
 .tt-char--incorrect{color:var(--bad);text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:2px}
 .tt-char--extra{color:var(--bad);background:color-mix(in oklab, var(--bad) 15%, transparent)}
@@ -788,15 +792,11 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    out (renderer.js keeps a few and animates opacity only). */
 .tt-caret.tt-caret--trail{animation:none;opacity:0;transition:none}
 
-/* Smooth caret. The renderer sets left/top; a transition on them
-   makes the move glide. Three speeds, and "off" (no attribute) keeps
-   the instant jump. The transition is on the compositor-unfriendly
-   left/top rather than transform because the renderer owns transform
-   for the tape slide; at one element the cost is nil.
-   Each glide is shorter than the time between two keys inside a word
-   at a good pace (about 100 ms at 60 wpm): a longer glide began again
-   at every key before it had arrived, so the cursor trailed the text
-   (owner, December 7, 2026). */
+/* Smooth caret. Three speeds, and "off" (no attribute) keeps the
+   instant jump. Fast, 80 ms, is the one a person starts with
+   (util/cursor-look.js, CARET_SPEED; the owner, December 22, 2026): at
+   180 ms the cursor was still between two letters in nearly every frame
+   at 120 wpm. */
 html[data-caret-smooth] .tt-caret.tt-caret--trail{transition:none}
 /* The glide moves the cursor with a transform (engine/renderer.js). Kept
    on its own layer for the whole run, the browser does not build and
