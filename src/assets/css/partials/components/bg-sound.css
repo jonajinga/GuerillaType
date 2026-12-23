@@ -28,6 +28,14 @@ html[data-bg-float] .site-footer{padding-bottom:calc(44px + 2 * var(--space-3) +
 @media (max-width:767.98px) and (min-height:500px){
   .bg-float{bottom:calc(var(--bar-clear, 84px) + env(safe-area-inset-bottom) + var(--space-3))}
 }
+/* A station's name and its piece, on the typing pages between runs. While
+   a run goes, the button is its icon alone. */
+.bg-float__text{display:none}
+body:not([data-running]) .bg-float[data-says]{width:auto;max-width:min(22rem,calc(100vw - 2 * var(--space-3)));height:auto;min-height:44px;gap:var(--space-2);padding:5px 16px 5px 12px;color:var(--fg-0)}
+body:not([data-running]) .bg-float[data-says] .bg-float__text{display:block;min-width:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.3;text-align:left}
+.bg-float__text > *{display:block}
+.bg-float__text > b{font-weight:var(--fw-semibold)}
+.bg-float__text > span{color:var(--fg-2)}
 html[data-zen] .bg-float{display:none}
 /* From 768 px a run's own line holds the sound's button while a run goes. */
 @media (min-width:768px){body[data-running] .bg-float{display:none}}
