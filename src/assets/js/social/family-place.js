@@ -44,20 +44,21 @@ export function keepPlace(place) {
   } : null);
 }
 
-let api = null;
-const loadApi = () => (api ||= import("../net/families-api.js"));
+let api = null, loading = null;
+/* Everything sending needs: a page being closed can fetch nothing more. */
+export const load = () => (loading ||= import("../net/families-api.js").then((m) => (api = m), (e) => { loading = null; throw e; }));
 
 /* Sends the open profile's summary, and returns the place as the
    service now says it, or { gone: true } when the family is gone, or
    null when nothing is kept. */
-export async function sendSummary() {
+export async function sendSummary(keepalive = false) {
   const place = keptPlace();
   if (!place) return null;
-  const m = await loadApi();
+  const m = api || await load();
   const profile = getActive();
   const put = (work) => {
     const s = buildSummary(profile, work, FAMILY_FIELDS);
-    return place.account ? m.putMine(place.family, s) : m.putKeyed(place, s);
+    return place.account ? m.putMine(place.family, s, keepalive) : m.putKeyed(place, s, keepalive);
   };
   try {
     let r = await put(place.work);

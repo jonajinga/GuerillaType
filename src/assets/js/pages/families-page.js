@@ -131,6 +131,9 @@ export function mountFamily() {
   const status = $("#family-status");
   if (!view) return;
   const id = new URLSearchParams(location.search).get("id") || "";
+  /* Sign in leads back here, the ?id= and all. */
+  const signIn = $("#account-signed-out a");
+  if (signIn) signIn.href = `/you/account/?from=${encodeURIComponent(location.pathname + location.search)}`;
   const say = (msg) => { status.textContent = msg || ""; status.hidden = !msg; };
   const sp = (w) => speedText(w, speedUnit(getActive()));
   let data = null;

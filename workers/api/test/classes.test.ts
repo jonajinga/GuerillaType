@@ -55,6 +55,20 @@ describe("making a class", () => {
     expect((await r.json<any>()).name).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/);
   });
 
+  it("takes a name back only if the site could have made it", async () => {
+    const t = await signIn(), o = await signIn();
+    const c = await makeClass(t);
+    await call("POST", `/classes/${c.id}/name`, t.h);
+    const back = await call("POST", `/classes/${c.id}/name`, t.h, { back: c.name });
+    expect(await back.json()).toEqual({ name: c.name });
+    expect((await view(t, c.id)).name).toBe(c.name);
+    for (const bad of ["Mrs Smith", "amber otter", "Amber", "Amber Otter Club", "", 7, null]) {
+      expect((await call("POST", `/classes/${c.id}/name`, t.h, { back: bad })).status).toBe(422);
+    }
+    expect((await call("POST", `/classes/${c.id}/name`, o.h, { back: c.name })).status).toBe(404);
+    expect((await view(t, c.id)).name).toBe(c.name);
+  });
+
   it("keeps at most ten for one account", async () => {
     const t = await signIn();
     for (let i = 0; i < 10; i++) await makeClass(t);
@@ -249,6 +263,23 @@ describe("leaving and keeping (S.6 A)", () => {
     const left = await env.DB.prepare("SELECT id FROM classes").all<any>();
     expect(left.results.map((r: any) => r.id)).toEqual([kept.id]);
     expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM class_pupils").first<any>()).toEqual({ n: 1 });
+  });
+
+  it("writes the visit once a day, however often the class is read", async () => {
+    const t = await signIn();
+    const c = await makeClass(t);
+    const { body: p } = await joinClass(c.code);
+    const visited = async () => (await env.DB.prepare("SELECT visited_at FROM classes WHERE id = ?").bind(c.id).first<any>()).visited_at;
+    const early = new Date().toISOString().slice(0, 10) + "T00:00:00.000Z";
+    await env.DB.prepare("UPDATE classes SET visited_at = ?").bind(early).run();
+    await view(t, c.id);
+    await putMe(p, SUMMARY);
+    expect(await visited()).toBe(early);
+    for (const again of [() => view(t, c.id), () => putMe(p, SUMMARY)]) {
+      await env.DB.prepare("UPDATE classes SET visited_at = '2026-01-01T00:00:00.000Z'").run();
+      await again();
+      expect((await visited()) > early).toBe(true);
+    }
   });
 
   it("holds up to forty pupils", async () => {

@@ -39,6 +39,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA: a whole class joins at once (2026-12-23)
+
+- A class code that matches spends a key for its step (cj: and cf: in social/classes.ts, find over four), and a wrong one a key of its own over four (cw:), so 40 pupils behind one address find and join in a minute. An address refused a wrong code is refused every code for a minute. The new gate, `class-rush`, runs the whole class against the limiter's real numbers.
+- A join writes its row in one statement that holds to the name and to the room's size (addNamed, social/classes.ts, for classes and families): two in the same instant draw two names, where one was answered 500, and a class never passes 40.
+- The teacher's rows mark who has done the work set (a check and a hidden word), those who have not come first (byWork, social/classes.js), and a pupil's sheet says it.
+- The class page reads the class every half minute while it is looked at (util/follow.js), draws only what changed, and writes the visit once a day.
+- A class's and a family's summary go on send-soon's times (social/place-send.js): a few seconds after a run, at once when the work set is done, and as the page is left, with keepalive.
+- Small: Another name has an Undo (POST /classes/:id/name takes { back } when the site could have made it), the class's and family's groups keep the list's gap, Sign in from their pages leads back, a row says none this week in lower case, a code with a 0, 1, I, L, or O is named as that, and the sample code reads Such as QTR-4827.
+- The class page shows the address to join at (from site.url), Copy link (the join page with ?code=) and Show large; Join a class reads ?code=, finds the class and takes it out of the address.
+
 ## Release TBA: camps mended (2026-12-23)
 
 - A keeper's deleted account took the camp with it: every race, book, bracket, and relay, by cascade. passOnStatements (social/groups.ts) now runs in the deletion's batch before the row in users: the camp goes to another joined member, what the person started is the keeper's, and the others' notices of it stay. No migration.

@@ -14,6 +14,7 @@
 
 import { getActive } from "../profiles.js";
 import { workDone, workHref, workText } from "./classes.js";
+import { wentNow } from "./send-soon.js";
 
 const SOURCES = [
   { id: "class-work", key: "tt:classes", kind: "class", title: "From your class", by: "Your teacher set it.", load: () => import("./class-place.js") },
@@ -76,7 +77,7 @@ export async function mountWorkCards() {
     const place = m.keptPlace();
     if (!place) continue;
     draw(src, place);
-    m.sendSummary().then((p) => draw(src, p && !p.gone ? p : null)).catch(() => {});
+    m.sendSummary().then((p) => { if (p) wentNow(src.kind); draw(src, p && !p.gone ? p : null); }).catch(() => {});
   }
 }
 /* Release 75's name for it. */

@@ -4,7 +4,7 @@ import { DAY_MS, nowIso, randomToken, sha256Hex } from "../crypto.js";
 import { generateGroupName } from "../auth/handle.js";
 import { limitBy, limitClient, limitUser, readJsonObject } from "./common.js";
 import { weekOf } from "./groups.js";
-import { freeName, keyMatches, randomCode, readKeyed, summaryOf, workFrom, workOf } from "./classes.js";
+import { addNamed, keyMatches, randomCode, readKeyed, summaryOf, workFrom, workOf } from "./classes.js";
 import type { WorkRow } from "./classes.js";
 import type { Env } from "../env.js";
 import {
@@ -264,19 +264,23 @@ export async function join(request: Request, env: Env, ctx: ExecutionContext): P
     const there = await env.DB.prepare(`SELECT * FROM family_members WHERE family_id = ? AND user_id = ?`).bind(f.id, session.user.id).first<MemberRow>();
     if (there) return json(answer(f, there), request, env);
   }
+  const full = () => new HttpError(409, "full", `A family holds up to ${MAX_MEMBERS} people besides the person who made it.`);
   const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM family_members WHERE family_id = ?`).bind(f.id).first<{ n: number }>();
-  if ((n?.n ?? 0) >= MAX_MEMBERS) throw new HttpError(409, "full", `A family holds up to ${MAX_MEMBERS} people besides the person who made it.`);
+  if ((n?.n ?? 0) >= MAX_MEMBERS) throw full();
   const id = randomToken(12);
   const key = session ? null : randomToken(32);
-  const me = await freeName(env, "family_members", "family_id", f.id);
   const at = nowIso();
   /* The code works once: it is used up as the member joins, and only if
      it is still this one, so two joining at once cannot both use it. */
   const used = await env.DB.prepare(`UPDATE families SET code = NULL, code_until = NULL, visited_at = ? WHERE id = ? AND code = ?`)
     .bind(at, f.id, f.code).run();
   if ((used.meta.changes ?? 0) !== 1) throw noFamily();
-  await env.DB.prepare(`INSERT INTO family_members (id, family_id, user_id, key_hash, name, joined_at) VALUES (?, ?, ?, ?, ?, ?)`)
-    .bind(id, f.id, session ? session.user.id : null, key ? await sha256Hex(key) : null, me, at).run();
+  /* The count above can be passed by two codes used at once, and a name
+     can be drawn twice; the write holds to both. */
+  const me = await addNamed(env, "family_members", "family_id", f.id, MAX_MEMBERS, {
+    id, user_id: session ? session.user.id : null, key_hash: key ? await sha256Hex(key) : null, joined_at: at,
+  });
+  if (!me) throw full();
   const m: MemberRow = { id, family_id: f.id, user_id: session ? session.user.id : null, key_hash: null, name: me };
   return json({ ...answer(f, m), ...(key ? { member: id, key } : {}) }, request, env, { status: 201 });
 }

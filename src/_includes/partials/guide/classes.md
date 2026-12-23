@@ -6,6 +6,8 @@ A class lets a teacher, or another adult in charge of pupils, see how each pupil
 
 [Classes](/classes/), from You → Together, is for a teacher, or another adult in charge of pupils. Make a class, tick the box that says you are, and the site names it and gives it a code. A code looks like QTR-4827. The teacher signs in to make a class.
 
+The class's page shows the address to join at under the code. Copy link copies that address with the code in it, and Show large fills the screen with the address and the code for the room to read.
+
 ### Join a class
 
 Pupils type the code on [Join a class](/classes/join/), with no account; the site picks a name for each, which only the teacher and that pupil see.

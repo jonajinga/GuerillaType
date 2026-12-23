@@ -32,22 +32,23 @@ export function keepPlace(place) {
   store.keepPlace(place ? { pupil: place.pupil, key: place.key, name: place.name || "", me: place.me || "", work: place.work || null } : null);
 }
 
-let api = null;
-const loadApi = () => (api ||= import("../net/classes-api.js"));
+let api = null, loading = null;
+/* Everything sending needs: a page being closed can fetch nothing more. */
+export const load = () => (loading ||= import("../net/classes-api.js").then((m) => (api = m), (e) => { loading = null; throw e; }));
 
 /* Sends the open profile's summary, and returns the place as the
    service now says it, or { gone: true } when the class is gone, or
    null when nothing is kept or the service could not be asked. */
-export async function sendSummary() {
+export async function sendSummary(keepalive = false) {
   const place = keptPlace();
   if (!place) return null;
-  const m = await loadApi();
+  const m = api || await load();
   const profile = getActive();
   try {
-    let r = await m.putPupil(place, buildSummary(profile, place.work));
+    let r = await m.putPupil(place, buildSummary(profile, place.work), keepalive);
     /* New work this profile has already done is said at once. */
     if (r && r.work && (!place.work || place.work.id !== r.work.id) && workDone(r.work.work, r.work.at, profile)) {
-      r = await m.putPupil(place, buildSummary(profile, r.work));
+      r = await m.putPupil(place, buildSummary(profile, r.work), keepalive);
     }
     const next = { ...place, name: r.name, me: r.me, work: r.work || null };
     keepPlace(next);

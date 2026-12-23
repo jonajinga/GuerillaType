@@ -24,6 +24,7 @@ import { themeOf, settleTheme } from "../util/open-profile.js";
 import { readSession } from "../auth/session.js";
 import { weekSecs } from "../stats/week-time.js";
 import { keepPlace, keptPlace, sendSummary } from "../social/family-place.js";
+import { wentNow } from "../social/send-soon.js";
 import { setCount } from "../util/count.js";
 import { WORDS, goalText, normalizeCode, weekLine, workDone, workHref, workText } from "../social/families.js";
 
@@ -78,6 +79,7 @@ export function mountFamilyJoin() {
     if (!place) return;
     try {
       const now = await sendSummary();
+      if (now) wentNow("family");
       if (now && now.gone) { paint(null); say(WORDS.gone); return; }
       if (now) paint(now);
     } catch (e) {

@@ -5,7 +5,11 @@
    put aside, and not when it leads to another page of the site; again on
    the next page when it did not go; and for the profile it was typed in.
 
+   And the class's and family's senders (social/place-send.js).
+
    Usage: node scripts/check-send-soon.mjs   (needs no build) */
+import { readFileSync } from "node:fs";
+
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { ok ? pass++ : fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${ok || !x ? "" : "  -- " + x}`); };
 
@@ -90,5 +94,42 @@ chk(p.sent.length === 1, "and it goes when this one is open again", String(p.sen
 
 const { waitFor, GAP_MS } = p.m;
 chk(waitFor(clock + 9e9, clock) === GAP_MS && waitFor(0, clock) === 4000, "a clock set back waits one gap at most");
+/* A pupil who leaves at once (plans/classes.md, C1): social/place-send.js,
+   which main.js mounts for a kept place, with a stand-in for the place
+   (social/class-place.js, whose own requests need a build). */
+{
+  store.clear(); clock += 3_600_000;
+  const work = { id: "w".repeat(16), at: "2026-01-01T00:00:00Z", work: { kind: "training" } };
+  const me = { id: "a", name: "A", sessions: [] };
+  store.set("tt:profiles", JSON.stringify([me])); open("a");
+  timers = new Map(); on.win = {}; on.doc = {}; on.nav = {};
+  const sent = [];
+  let refuse = 0;
+  const stand = {
+    load: async () => {}, keptPlace: () => ({ work }),
+    sendSummary: async (keep) => { sent.push(keep); if (refuse) throw Object.assign(new Error("no"), { status: refuse }); },
+  };
+  const { mountPlaceSends } = await import("../src/assets/js/social/place-send.js");
+  mountPlaceSends(["class"], { class: async () => stand });
+  await rest();
+  const run = async () => { say("win", "gt:run-recorded"); await rest(); };
+  const leave = async () => { say("win", "pagehide"); await rest(); };
+  await run(); await leave();
+  chk(sent.length === 1 && sent[0] === true, "a run's summary goes as the page is left, before its four seconds", JSON.stringify(sent));
+  /* The work is done: at once, gap or no gap. */
+  me.sessions = [{ at: "2026-12-22T09:00:00Z", mode: "letters" }];
+  store.set("tt:profiles", JSON.stringify([me]));
+  await run(); await wait(1);
+  chk(sent.length === 2 && sent[1] === false, "the work just done is said at once", JSON.stringify(sent));
+  await run(); await wait(1);
+  chk(sent.length === 2, "and the next run waits its turn again", JSON.stringify(sent));
+  refuse = 429; await leave(); await leave();
+  const busy = sent.length;
+  refuse = 422; await leave(); await leave();
+  chk(busy === 4 && sent.length === 5, "a refusal is not owed again, but too many at once is", JSON.stringify([busy, sent.length]));
+  const place = (n) => readFileSync(new URL(`../src/assets/js/social/${n}-place.js`, import.meta.url), "utf8");
+  chk(["class", "family"].every((n) => /export async function sendSummary\(keepalive = false\)/.test(place(n)) && /buildSummary[\s\S]*keepalive\)/.test(place(n))), "and each place hands keepalive to its request");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exitCode = fail ? 1 : 0;

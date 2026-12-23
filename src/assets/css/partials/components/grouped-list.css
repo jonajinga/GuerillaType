@@ -53,6 +53,9 @@
    and [aria-current] on a row (the page or the section now shown). */
 .glist{display:flex;flex-direction:column;gap:var(--space-5);min-width:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.25;text-align:left}
 .glist__group{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;padding:0;border:0}
+/* A class's and a family's page hold their groups in one box, shown once
+   read, which keeps the list's own gap. */
+#class-view:not([hidden]),#family-view:not([hidden]){display:flex;flex-direction:column;gap:var(--space-5)}
 .glist__title{margin:0;padding:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;letter-spacing:0;color:var(--fg-2)}
 .glist__rows{margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
 .glist__rows > li{margin:0;padding:0}

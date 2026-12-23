@@ -16,7 +16,8 @@ import { $ } from "../util/dom.js";
 import { wireOpens } from "../util/opens.js";
 import { getActive } from "../profiles.js";
 import { keepPlace, keptPlace, sendSummary } from "../social/class-place.js";
-import { WORDS, normalizeCode, workDone, workHref, workText } from "../social/classes.js";
+import { wentNow } from "../social/send-soon.js";
+import { WORDS, miswritten, normalizeCode, workDone, workHref, workText } from "../social/classes.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/classes-api.js"));
@@ -59,6 +60,7 @@ export function mountClassJoin() {
     if (!kept) return;
     try {
       const now = await sendSummary();
+      if (now) wentNow("class");
       if (now && now.gone) { paint(null); say(WORDS.gone); return; }
       if (now) paint(now);
     } catch (e) {
@@ -70,7 +72,7 @@ export function mountClassJoin() {
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const c = normalizeCode(input.value);
-    if (!c) { say("A class code is three letters and four numbers, such as QTR-4827."); input.focus(); return; }
+    if (!c) { say(miswritten(input.value) ? WORDS.miswritten : WORDS.notACode); input.focus(); return; }
     find.disabled = true;
     const m = await loadApi();
     try {
@@ -134,4 +136,16 @@ export function mountClassJoin() {
   });
 
   refresh();
+
+  /* The teacher's link carries the code: the box is filled and the class
+     found, and the code leaves the address. */
+  const query = new URLSearchParams(location.search);
+  const asked = query.get("code");
+  if (asked !== null) {
+    query.delete("code");
+    const rest = query.toString();
+    history.replaceState(history.state, "", location.pathname + (rest ? `?${rest}` : "") + location.hash);
+    input.value = asked.slice(0, 12);
+    if (!keptPlace()) form.requestSubmit();
+  }
 }

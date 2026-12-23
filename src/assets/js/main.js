@@ -107,7 +107,8 @@ if (document.querySelector('meta[name="gt-api"]')) {
   /* Classes (release 75): a pupil needs no account, so this is not tied
      to signing in. Only when this browser keeps a place in a class
      (social/class-place.js): the class's work at the top of Practice,
-     and the summary sent after a run, a few seconds after the last. */
+     and the summary sent after a run, or as the page is left
+     (social/place-send.js). */
   /* A family (release 70) the same way, for a member with or without an
      account (social/family-place.js). */
   /* Since release 249 the place is the open profile's (social/places.js),
@@ -125,14 +126,7 @@ if (document.querySelector('meta[name="gt-api"]')) {
     if (["practice", "index", "home"].includes(document.body.dataset.page)) {
       import("./social/class-work-card.js").then((m) => m.mountWorkCards()).catch(() => {});
     }
-    let classTimer = 0;
-    window.addEventListener("gt:run-recorded", () => {
-      clearTimeout(classTimer);
-      classTimer = setTimeout(() => {
-        if (inClass) import("./social/class-place.js").then((m) => m.sendSummary()).catch(() => {});
-        if (inFamily) import("./social/family-place.js").then((m) => m.sendSummary()).catch(() => {});
-      }, 4000);
-    });
+    import("./social/place-send.js").then((m) => m.mountPlaceSends([inClass && "class", inFamily && "family"].filter(Boolean))).catch(() => {});
   }
   /* The dot on You for a notice waiting in the inbox (release 35). Only
      signed in, by the session cache; signed out, nothing is loaded. */

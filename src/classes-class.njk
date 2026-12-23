@@ -21,19 +21,26 @@
     pages/classes-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/you/work-sheet.njk" as work %}
+{#- The address a teacher reads aloud, from the site's own (a copy of the
+    site says its own), broken only before its path. -#}
+{% set joinHost = site.url | replace("https://", "") | replace("http://", "") %}
 <div class="you-page" data-account-root data-you-page="classes-class">
   {{ you.itemTitle("A class", "class-help", "How a class works", "classes") }}
 
-  {{ you.signedOut("Only the teacher who made a class sees it.") }}
+  {{ you.signedOut("Only the teacher who made a class sees it.", "/classes/class/") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <div id="class-view" hidden>
       <div class="glist__group">
         <div class="glist__rows">
           <div class="glist__row"><span class="glist__label">Code</span><span class="glist__value class-code" id="class-code"></span><button type="button" class="btn btn--small" id="class-copy">Copy code</button></div>
+          <div class="glist__row"><span class="glist__label">{{ joinHost }}<wbr>/classes/join</span></div>
+          <button type="button" class="glist__row" id="class-link" data-join="{{ site.url }}/classes/join/"><span class="glist__label">Copy link</span></button>
+          <button type="button" class="glist__row" id="class-large-open" aria-haspopup="dialog"><span class="glist__label">Show large</span></button>
           <div class="glist__row"><span class="glist__label">Pupils</span><span class="glist__value" id="class-count"></span></div>
           <button type="button" class="glist__row" id="class-rename"><span class="glist__label">Another name</span></button>
         </div>
+        <p class="glist__footnote" id="class-renamed" hidden><span id="class-renamed-what" role="status"></span> <button type="button" class="btn btn--small" id="class-undo">Undo</button></p>
       </div>
 
       <section class="glist__group" aria-labelledby="class-work-title">
@@ -65,6 +72,19 @@
       the sheet a family's maker has too (release 70). -#}
   {{ work.workSheet("each pupil's") }}
 
+  {#- Show large: the address and the code, for the room to read. Escape
+      or Close puts it away. -#}
+  <dialog class="dialog class-large" id="class-large" aria-labelledby="class-large-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="class-large-title">Join the class</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <p class="class-large__at">{{ joinHost }}<wbr>/classes/join</p>
+      <p class="class-large__code" id="class-large-code"></p>
+    </div>
+  </dialog>
+
   {#- A pupil: their five weakest keys, and Take out. -#}
   <dialog class="dialog" id="class-pupil" aria-labelledby="class-pupil-title">
     <div class="dialog__head">
@@ -73,6 +93,11 @@
     </div>
     <div class="dialog__body">
       <div class="glist glist--inset">
+        <div class="glist__group" id="class-pupil-work" hidden>
+          <div class="glist__rows">
+            <div class="glist__row"><span class="glist__label" id="class-pupil-work-what"></span><span class="glist__value" id="class-pupil-done"></span></div>
+          </div>
+        </div>
         <section class="glist__group" aria-labelledby="class-pupil-keys-h">
           <h3 class="glist__title" id="class-pupil-keys-h">Weakest keys</h3>
           <ul class="glist__rows" id="class-pupil-keys"></ul>
@@ -87,7 +112,7 @@
   </dialog>
 
   {{ you.help("class-help", "How a class works", [
-    ["The code", "Pupils type it on Join a class. They need no account."],
+    ["The code", "Pupils type it on Join a class. They need no account. Copy link gives an address with the code already in it, and Show large fills the screen with both."],
     ["Names", "The site picks each pupil's name. Ask each pupil which name is theirs, and keep your own list."],
     ["What you see", "Lessons passed, speed and accuracy over the last 30 runs, minutes typed this week (since Monday), and the five weakest keys. A pupil's browser sends these when Practice opens and after a run."],
     ["Work", "One piece at a time. A lesson stage is done when every lesson in it is passed; a test, Training or adaptive practice when the pupil has typed it once since you set it."],
