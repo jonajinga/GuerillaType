@@ -59,7 +59,7 @@ The same rules, in the form the maintainer's coding sessions read, are in `CLAUD
 
 **Every change a visitor would notice has a line in What's new.** *Checked by:* `npm run changelog`.
 
-**A browser that used the site keeps working after a release.** *Checked by:* `npm run upgrade`.
+**A browser that used the site keeps working after a release.** *Checked by:* `npm run upgrade` and `npm run handover`.
 
 **How each gate measures.** A gate that seems wrong can be argued in an issue. A gate is never weakened in a pull request to make that pull request pass.
 
