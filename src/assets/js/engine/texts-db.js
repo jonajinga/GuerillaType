@@ -29,6 +29,8 @@
    Promise-based, and every failure is a rejection the caller reports,
    as in custom-store.js. */
 
+import { dbName } from "../room.js";
+
 const DB_NAME = "tt-texts";
 const DB_VERSION = 1;
 const DOCS = "docs";
@@ -42,7 +44,7 @@ function openDb() {
     let req;
     try {
       if (typeof indexedDB === "undefined" || indexedDB === null) throw new Error("IndexedDB is not available in this browser.");
-      req = indexedDB.open(DB_NAME, DB_VERSION);
+      req = indexedDB.open(dbName(DB_NAME), DB_VERSION);
     } catch (e) { reject(e); return; }
     req.onupgradeneeded = () => {
       const db = req.result;

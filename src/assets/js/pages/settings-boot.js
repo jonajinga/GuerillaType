@@ -7,6 +7,7 @@
    starts that is not part of that markup, a listener on the window or a
    timer, ends when `signal` aborts, as the dialog closes. */
 
+import { dbName, readRoom } from "../room.js";
 import { listOption, carryMixedLanguages } from "../word-mixes.js";
 import { themeOf, settleTheme } from "../util/open-profile.js";
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor, runningProfileId } from "../profiles.js";
@@ -1462,8 +1463,10 @@ export async function mountSettings({ signal } = {}) {
     await clearOwnFonts();
     // The Wikipedia articles kept for reading offline (wikipedia/store.js).
     await new Promise((done) => {
-      try { const r = indexedDB.deleteDatabase("gt-wikipedia"); r.onsuccess = r.onerror = r.onblocked = () => done(); } catch { done(); }
+      try { const r = indexedDB.deleteDatabase(dbName("gt-wikipedia")); r.onsuccess = r.onerror = r.onblocked = () => done(); } catch { done(); }
     });
+    // Any child's place on this computer (child-room.js).
+    if (readRoom()) try { await (await import("../child-room.js")).wipeChildren(); } catch {}
     // Highlights and notes, in their own IndexedDB database.
     try { await (await import("../highlights/store.js")).clearAll(); } catch {}
     location.reload();

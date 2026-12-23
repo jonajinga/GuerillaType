@@ -31,9 +31,9 @@ A free typing tutor at guerillatype.com: an Eleventy 3 static site with pages an
 
 The owner's standing decisions.
 
-- Free, with one gift link to Ko-fi. Giving buys, unlocks and marks nothing, and every feature stays there for everyone. One campaign a year, from Giving Tuesday to December 31, the same for everyone (`plans/support.md`).
+- Free, with one gift link to Ko-fi. Giving buys, unlocks and marks nothing, and every feature stays there for everyone. One campaign a year, from Giving Tuesday to December 31, the same for everyone (`plans/support.md`). A child's place on a shared computer is the one exception (the owner, December 23, 2026): it has no boards, strangers, friends, chat, model's answers, or giving (`src/_data/childAway.js`), and the campaign does not show there.
 - Accounts are optional and lock nothing. Handles are generated, never typed. The one typed handle is the founder's in chat, set from the desk, kept in the account service, never the owner's personal name, and never written into the repository or the built site as the founder's. The owner's GitHub account name may stand where it is.
-- Every feature and notification starts on, including what shows a person to others. Each can be turned off, and the privacy page says how. The yearly campaign banner alone has no switch.
+- Every feature and notification starts on, including what shows a person to others. Each can be turned off, and the privacy page says how. The yearly campaign banner has no switch, and neither has the lock on an adult's place while a child's place is on the computer (the owner, December 23, 2026).
 - Never copy code from other typing sites or from any GPL or AGPL source; learn from ideas, write every line fresh.
 - What's new never names Apple: the design's working name stays in the plans.
 - The roadmap and the changelog are public pages. Internal stats, the owner's desk and the owner's notes stay off the public site.

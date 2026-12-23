@@ -22,6 +22,7 @@
       exists for exactly that. */
 
 import { getMe } from "./net/api.js";
+import { inChildRoom } from "./room.js";
 import { HANDS_OVER_EARLY } from "./social/hand-over-switch.js";
 import { readSession, writeSession, clearSession, resolveStartup } from "./auth/session.js";
 import { KEY_PUBLIC } from "./storage.js";
@@ -268,6 +269,9 @@ if (typeof window !== "undefined") {
 }
 
 export function bootAccount() {
+  /* A child's place has no account, and a sign-in that ends here is the
+     adult's way back: /who/ alone deals with it (pages/who-page.js). */
+  if (inChildRoom()) return Promise.resolve({ state: "signed-out", reason: "child" });
   if (!booted) booted = run().catch(() => ({ state: current ? "signed-in" : "signed-out", offline: true }));
   return booted;
 }

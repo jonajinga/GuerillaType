@@ -391,6 +391,7 @@ crumbs:
 {% if site.accounts.enabled %}{% include "partials/guide/classes.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/families.md" %}
+{% include "partials/guide/a-childs-place.md" %}
 {% endif %}
 {% include "partials/guide/profiles.md" %}
 {% include "partials/guide/backups.md" %}

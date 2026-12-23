@@ -24,6 +24,7 @@ import "./pwa.js";
 try {
   if (new URLSearchParams(location.search).get("debug") === "1" || localStorage.getItem("tt:debug") === "true") import("./debug-overlay.js");
 } catch {}
+import { fence } from "./room.js";
 import { applyLook } from "./look.js";
 import { setMotionPref } from "./util/motion.js";
 import { paintCustomTheme, liftCustomTheme, isCustomThemeChoice } from "./util/custom-theme.js";
@@ -34,6 +35,13 @@ import { initThemeAuto } from "./theme-auto.js";
 import { watchPaint } from "./util/paint-mirror.js";
 import { speedUnit, fillUnitLabels } from "./util/speed-unit.js";
 import { wireOpens } from "./util/opens.js";
+
+/* A browser with a child's place (room.js): loaded only there. */
+try {
+  const watch = (at) => import("./room-watch.js" + (window.__cssVersion ? "?v=" + window.__cssVersion : "")).then((m) => m.watchRoom(at)).catch(() => {});
+  if (localStorage.getItem("gt:room")) { fence(); watch(); }
+  else window.addEventListener("storage", function first(e) { if (e.key !== "gt:room") return; window.removeEventListener("storage", first); fence("own"); watch("own"); });
+} catch {}
 
 /* A migration that cannot finish (a full disk, mostly) throws rather
    than advance the version marker past work it did not do, so the next
@@ -612,6 +620,8 @@ const map = {
   /* Together: your groups on one page; and Join, the one box for any
      code, which needs no account. */
   "your-groups": () => import("./pages/your-groups-page.js" + _v).then((m) => m.mountYourGroups()),
+  /* Who is typing: a child's place on this computer, and the way back. */
+  "who": () => import("./pages/who-page.js" + _v).then((m) => m.mountWho()),
   "join": () => import("./pages/join-page.js" + _v).then((m) => m.mountJoin()),
   /* Classes (release 75), from Groups: a teacher's classes and one
      class, wired as the You pages are; and Join a class, which needs no

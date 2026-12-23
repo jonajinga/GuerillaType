@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (childs-place): a child's place on a shared computer (2026-12-23)
+
+- A browser can have two rooms (room.js, room-move.js): the adult's own and the child's. Changing rooms copies every localStorage key of the open one into a database, reads the copy back, and only then puts the other room's keys in place, so no page has to know what to hide. A move cut short is finished by the next page, or undone where the browser has no room. A page can write only while the room it was drawn for is open (the fence in room.js), so a sync that ends late puts nothing back. The seven databases have a name for each room.
+- The lock is the account service's (workers/api/src/auth/place.ts; migration 0126, `places`). Putting a place away takes its row out of sessions, so every account address refuses it, and thirty days or signing out elsewhere do not open it. A passkey that verified the person, six numbers judged and counted in one statement, a link by email, or the person's press on another device opens it; Google or GitHub alone does not.
+- What a child's place leaves out is one list, src/_data/childAway.js, which turns a child away from those addresses and hides every link to them.
+- The owner's decisions of December 23, 2026: rules in CLAUDE.md and docs/rules.md.
+- The new gate, `family-lock`.
+
 ## Release TBA (camp-keeper): a camp outlives the one who made it (2026-12-23)
 
 - The keeper of a camp can leave it. DELETE /groups/:id?pass=1 hands that one camp on by the rule a deleted account uses (passOnStatements, now with one camp or all), then takes the person out as any member, and says who keeps it. Without pass=1, a camp others are in answers 409 and nothing is done, so an older page cannot close it. With nobody else joined it closes, as before. The new keeper has one line in the inbox, a notice of its own kind (camp_keeper), which does not say who left. No migration.

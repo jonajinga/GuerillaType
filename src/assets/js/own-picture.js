@@ -32,6 +32,8 @@ export const MAX_SIDE = 2560;
 const SAMPLE_SIDE = 200;
 const QUALITY = 0.86;
 
+import { dbName } from "./room.js";
+
 const DB_NAME = "gt-own-picture";
 const DB_VERSION = 1;
 const STORE = "pictures";
@@ -43,7 +45,7 @@ function openDb() {
     let req;
     try {
       if (typeof indexedDB === "undefined" || !indexedDB) throw new Error("no IndexedDB");
-      req = indexedDB.open(DB_NAME, DB_VERSION);
+      req = indexedDB.open(dbName(DB_NAME), DB_VERSION);
     } catch (e) { reject(e); return; }
     req.onupgradeneeded = () => {
       const db = req.result;

@@ -19,6 +19,8 @@
    whole file is fixing -- it must not be reintroduced by swallowing an
    error here. */
 
+import { dbName } from "../room.js";
+
 const DB_NAME = "tt-custom";
 const DB_VERSION = 1;
 const STORE = "segments";
@@ -41,7 +43,7 @@ function openDb() {
   const p = new Promise((resolve, reject) => {
     if (!idbSupported()) { reject(new Error("IndexedDB is not available in this browser.")); return; }
     let req;
-    try { req = indexedDB.open(DB_NAME, DB_VERSION); }
+    try { req = indexedDB.open(dbName(DB_NAME), DB_VERSION); }
     catch (e) { reject(e); return; }
     req.onupgradeneeded = () => {
       const db = req.result;

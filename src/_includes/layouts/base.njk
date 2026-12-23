@@ -91,6 +91,30 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/gt-apple-touch-180.png?v={{ cssVersion }}">
 <link rel="manifest" href="/site.webmanifest">
 
+{# A child's place (room.js; src/_data/childAway.js), before anything is
+   painted: whose room this browser has open, this tab's own keys put
+   aside when it has changed, and nothing shown while a move is finished
+   or on a page that is no part of a child's place. #}
+{%- if site.accounts.enabled %}<script>
+(function(){try{
+var s = JSON.parse(localStorage.getItem("gt:room") || "null"); if (!s) return;
+var d = document.documentElement, at = s.at === "child" ? "child" : "own", t = sessionStorage, was = t.getItem("gt:room-tab") || "own";
+if (was !== at) {
+var kept = {}, back = JSON.parse(t.getItem("gt:room-tab-" + at) || "{}"), k;
+for (var i = 0; i < t.length; i++) { k = t.key(i); if (k.indexOf("gt:room-tab") !== 0) kept[k] = t.getItem(k); }
+for (k in kept) t.removeItem(k);
+t.setItem("gt:room-tab-" + was, JSON.stringify(kept)); t.removeItem("gt:room-tab-" + at); t.setItem("gt:room-tab", at);
+for (k in back) t.setItem(k, back[k]);
+}
+var p = location.pathname, who = p === "/who/", idle = at === "own" && (s.kids || []).length && +localStorage.getItem("gt:room-last") && Date.now() - localStorage.getItem("gt:room-last") > 18e5;
+if ((!who && s.to) || idle || (!who && s.leave > Date.now() - 1e4)) d.setAttribute("data-room-moving", "");
+if (at === "own") { if ((s.kids || []).length) d.setAttribute("data-kids", ""); return; }
+d.setAttribute("data-child", "");
+document.write('<link rel="stylesheet" href="/assets/css/rooms/child.css?v={{ cssVersion }}">');
+if ({{ childAway.pattern | safe }}.test(p) && !(s.lost && p === "/you/account/") || /[?&]({{ childAway.queries }})=/.test(location.search) && !who) { d.setAttribute("data-room-moving", ""); location.replace("/who/?not=1"); }
+}catch(e){}})();
+</script>{% endif %}
+
 {# No-flash theme — runs synchronously before paint. Light and Dark are in
    global.css; every other theme is a file of its own (src/_data/themes.js,
    DEFAULT_THEMES), written here with document.write so that it is a
