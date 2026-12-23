@@ -178,7 +178,10 @@ html[data-reading-font="site"] .practice-page > .tt-stage > .tt-text--reader{fon
    `tt-char--paraspace` class and are hidden visually (the block break
    already separates paragraphs) but still count as a typeable space
    the user types to cross from one paragraph to the next. */
-.tt-paragraph{display:block;margin:0 0 var(--text-para-gap, 1.1em)}
+/* Laid out and painted on its own (contain), so a key repaints its
+   paragraph and not the chapter. Nothing is clipped, which paint
+   containment would do to a word that flies out when it is finished. */
+.tt-paragraph{display:block;margin:0 0 var(--text-para-gap, 1.1em);contain:layout style}
 .tt-paragraph:last-child{margin-bottom:0}
 /* A line of verse followed by another line of its stanza (renderer.js). */
 .tt-paragraph--joined{margin-bottom:.2em}
@@ -394,7 +397,11 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    transition (plans/motion-2.md, M2): 60 ms of one held back the only
    answer a typist waits for. The look named Fade, which a person
    chooses, keeps its own. */
-.tt-char{position:relative;color:var(--fg-2)}
+/* Not position:relative: each letter was then a layer of its own, 17,000 in
+   a long chapter, painted and looked through for the mouse at every key.
+   Only what a mark hangs from is a place for it: a letter typed wrong
+   (Indicate typos) and a space with a mark (Whitespace, Underscores). */
+.tt-char{color:var(--fg-2)}
 .tt-char--correct{color:var(--fg-0)}
 .tt-char--incorrect{color:var(--bad);text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:2px}
 /* The empty room for extra letters (engine/renderer.js, holder) takes no
@@ -408,7 +415,6 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    skipped letter never looks typed. Color and a line only, so nothing
    moves. */
 .tt-text .tt-char.tt-char--skipped{color:var(--fg-2) !important;text-decoration:line-through;text-decoration-color:var(--fg-2);text-decoration-thickness:1px}
-.tt-char--space{position:relative}
 .tt-char--space.tt-char--incorrect{background:color-mix(in oklab, var(--bad) 15%, transparent)}
 /* A letter too many that is not drawn: its space carries the mark. */
 .tt-char--gap{background:color-mix(in oklab, var(--bad) 15%, transparent)}
@@ -416,13 +422,13 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    stays put and what was typed hangs under it. Absolutely positioned,
    so it takes no room in the line and cannot move a character: the
    renderer's position cache stays valid. */
-.tt-text[data-typos="below"] .tt-char{position:relative}
+.tt-text[data-typos="below"] .tt-char--incorrect{position:relative}
 .tt-text[data-typos="below"] .tt-char--incorrect[data-typed]:not([data-typed=""])::after{content:attr(data-typed);position:absolute;left:0;right:0;top:92%;font-size:max(.55em, var(--fs-100));line-height:1;text-align:center;color:var(--bad);text-decoration:none;pointer-events:none}
 /* "both" (9 November 2026): what was typed in the letter's place, as
    replace draws it, and under it the letter it should have been, in a
    quiet color. A letter typed where a space belongs hangs under the
    space, as with below. */
-.tt-text[data-typos="both"] .tt-char{position:relative}
+.tt-text[data-typos="both"] .tt-char--incorrect{position:relative}
 .tt-text[data-typos="both"] .tt-char--incorrect[data-target]::after{content:attr(data-target);position:absolute;left:0;right:0;top:92%;font-size:max(.55em, var(--fs-100));line-height:1;text-align:center;color:var(--fg-2);text-decoration:none;pointer-events:none}
 .tt-text[data-typos="both"] .tt-char--space.tt-char--incorrect[data-typed]:not([data-typed=""])::after{content:attr(data-typed);position:absolute;left:0;right:0;top:92%;font-size:max(.55em, var(--fs-100));line-height:1;text-align:center;color:var(--bad);text-decoration:none;pointer-events:none}
 /* Hide extra letters: nothing drawn under a space typed wrong; its tint
@@ -434,6 +440,7 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    is rendered as a ::before overlay positioned absolutely so it doesn't
    add width — only the natural space character contributes layout
    width. Default: NONE (no visual mark) — user opts in via Settings. */
+:is([data-whitespace="bullet"], [data-whitespace="bar"]) .tt-char--space{position:relative}
 [data-whitespace="bullet"] .tt-char--space::before{
   content:"·";position:absolute;inset:0;display:flex;
   align-items:center;justify-content:center;

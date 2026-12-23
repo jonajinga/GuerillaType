@@ -310,8 +310,11 @@ console.log("\nB. fast to open and type into");
   await p.keyboard.type(first);
   await p.keyboard.press("Slash");
   await p.waitForTimeout(150);
-  t = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, running: document.body.hasAttribute("data-running"), cursor: window.__tt.cursor, typed: window.__tt.typed.slice(0, 4).map((x) => x && x.ch).join("") }));
-  chk(!t.open && t.running && t.cursor === 4 && t.typed.endsWith("/"), "during a run \"/\" is typed into the test, and opens nothing", JSON.stringify(t));
+  t = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, running: document.body.hasAttribute("data-running"), cursor: window.__tt.cursor, keys: window.__tt.totalKeystrokes, last: (window.__tt.keylog.at(-1) || [])[0] }));
+  /* Asked of the run's own log, not of the cursor: after a first word of
+     three letters the "/" stands where the space belongs, is held as an extra
+     letter (engine/word-line.js), and the cursor stays. */
+  chk(!t.open && t.running && t.keys === 4 && t.last === "/" && t.cursor >= 3, "during a run \"/\" is typed into the test, and opens nothing", JSON.stringify(t));
   /* Pause, past the guard against a tap that bled from typing. */
   await p.waitForTimeout(600);
   await p.evaluate(() => window.ttPause && window.ttPause());
@@ -729,11 +732,11 @@ console.log("\nJ. no key lost on a slow machine");
     const { ctx, p } = await slow("/practice/", false);
     await shown(p, "/practice/");
     await p.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
-    const first = await p.evaluate(() => [...document.querySelectorAll("#tt-text .tt-char")].slice(0, 2).map((e) => e.textContent).join(""));
+    const first = await p.evaluate(() => [...document.querySelectorAll("#tt-text .tt-char")].slice(0, 2).map((e) => e.textContent).join("").replace(/\u00a0/g, " "));
     await p.keyboard.type(first + "/");
-    await p.waitForFunction(() => window.__tt && window.__tt.cursor >= 3, null, { timeout: 20000 }).catch(() => {});
-    const r = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, cursor: window.__tt && window.__tt.cursor, running: document.body.hasAttribute("data-running") }));
-    chk(!r.open && r.cursor === 3 && r.running, "a first visit to the practice page: two letters as it shows, then \"/\": the run has all three, and search stays shut", JSON.stringify(r));
+    await p.waitForFunction(() => window.__tt && window.__tt.totalKeystrokes >= 3, null, { timeout: 20000 }).catch(() => {});
+    const r = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, keys: window.__tt && window.__tt.totalKeystrokes, last: window.__tt && (window.__tt.keylog.at(-1) || [])[0], running: document.body.hasAttribute("data-running") }));
+    chk(!r.open && r.keys === 3 && r.last === "/" && r.running, "a first visit to the practice page: two letters as it shows, then \"/\": the run has all three, and search stays shut", JSON.stringify(r));
     await ctx.close();
   }
   /* Closed with Escape (it was opened with nothing focused, so there is

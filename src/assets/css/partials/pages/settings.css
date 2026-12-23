@@ -227,6 +227,7 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 .settings-preview__text[data-look~="next-three"] .tt-word--current + .tt-word + .tt-word + .tt-word .tt-char{color:var(--fg-0)}
 .settings-preview__text[data-look~="fx-fade"] .tt-char{transition:color var(--t-enter) var(--ease-exit)}
 .settings-preview__text[data-look~="fx-glow"] .tt-char--correct{animation:ttTypedGlow var(--t-enter) var(--ease-exit)}
+.settings-preview__text:is([data-typos="both"], [data-typos="below"]) .tt-char--incorrect{position:relative}
 .settings-preview__text[data-typos="both"] .tt-char--incorrect[data-target]::after{
   content:attr(data-target);position:absolute;left:0;right:0;top:92%;
   font-size:max(.55em, var(--fs-100));line-height:1;text-align:center;color:var(--fg-2);text-decoration:none;pointer-events:none;
