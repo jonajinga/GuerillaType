@@ -295,7 +295,8 @@ async function browserHalf(B) {
       return s && s !== t && document.querySelector("#tt-text .tt-char");
     }, text, { timeout: 15000 }).catch(() => {});
     const again = await targetOf(p);
-    chk(again !== text && /[“”]/.test(again) && (isPart || dialogueBucket([again]) === "medium") && await p.evaluate(() => window.__tt.mode) === "dialogue", `I. ${vpName}: ${isPart ? "Next part brings the exchange's next part" : "Next passage brings another medium passage"}`, again.slice(0, 60));
+    /* The middle of one long speech may hold no mark of its own, as in G. */
+    chk(again !== text && (/[“”‘]|(?:^|\s)[―—–]/.test(again) || noMarkStarts.has(again.slice(0, 80))) && (isPart || dialogueBucket([again]) === "medium") && await p.evaluate(() => window.__tt.mode) === "dialogue", `I. ${vpName}: ${isPart ? "Next part brings the exchange's next part" : "Next passage brings another medium passage"}`, again.slice(0, 60));
 
     // J. The phone sheet and the menu.
     if (vpName === "phone") {
