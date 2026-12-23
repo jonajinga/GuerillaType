@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The page's frame is styled by marks, not by looking at the whole page (2026-12-23)
+
+- A :has() on html, body, main, or the practice page is looked at again by the browser whenever anything is added anywhere on the page. Together they cost 1.7 ms for one element added to a word on the practice page, and a key could pay it. Now 0.5.
+- What a page has is written on <html> at the build, as data-page-has (lib/page-has.js): a test, its bar, a table of contents, a book's header. What comes and goes is kept in util/page-marks.js alone: data-sheet, data-sheet-menu, data-sheet-pins, data-results-up, data-text-whole, data-tags-open, data-held-header, data-held-bar. A mark is read again from the page whenever the state could have changed, by the attribute itself, by the thing being taken off the page, or by a return to the page, so no way of closing a sheet can leave it behind. The rules on the keyboard, the hands, and a run in progress became plain siblings.
+- New gate: page-marks asks each rule its old way and its new one and holds them to the same elements, on 15 pages and through each way in and out: Escape, a pull, a script, a sheet taken away, the picture menu, the pinned tests, a run and its card, and a page come back to.
+- No What's new entry: a visitor sees nothing new.
+
 ## Release TBA (long-facts-arts): fifty long facts about the arts (2026-12-23)
 
 - The batch arts-1, read and signed by the coordinating session (notes/long-facts/arts-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/arts-1.js behind a board of its own, fact-arts-1. No migration.

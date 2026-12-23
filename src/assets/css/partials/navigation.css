@@ -420,7 +420,6 @@ html[data-you] .you-disc{
   margin:0;padding:0;border:0;background:transparent;color:var(--fg-0);
   overflow:visible;
 }
-html:has(.tab-sheet[open]){overflow:hidden}
 .tab-sheet__inner{
   max-width:40rem;margin:0 auto;
   max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;
@@ -571,7 +570,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
     padding-bottom:env(safe-area-inset-bottom);
   }
   .picture-menu::backdrop{background:rgba(0,0,0,.35)}
-  html:has(.picture-menu[open]){overflow:hidden}
+  html[data-sheet-menu]{overflow:hidden}
   .pm__inner{padding:0 max(var(--space-3), env(safe-area-inset-right)) var(--space-4) max(var(--space-3), env(safe-area-inset-left))}
   /* The grabber's strip: the sheet is dragged down by it (picture-menu.js). */
   .pm__top{position:sticky;top:0;z-index:1;display:flex;justify-content:flex-end;min-height:44px;background:var(--bg-0);touch-action:none}

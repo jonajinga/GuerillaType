@@ -125,8 +125,8 @@ a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text
    changed sits beside the title, and the room under the list is small. */
 .settings-hub{max-width:42rem;margin-inline:auto}
 html[data-settings-forward] .settings-hub{visibility:hidden}
-.site-main:has(> .settings-hub){min-height:0;padding-bottom:var(--space-2)}
-.site-main:has(> .settings-hub) + .site-footer{margin-top:var(--space-3)}
+html[data-page-has~="hub"] .site-main{min-height:0;padding-bottom:var(--space-2)}
+html[data-page-has~="hub"] .site-main + .site-footer{margin-top:var(--space-3)}
 .settings-hub__head{margin-bottom:var(--space-2)}
 .settings-hub .settings-search{margin-bottom:var(--space-3)}
 .settings-search__box{position:relative}
@@ -297,7 +297,7 @@ a.settings-back:visited{color:var(--fg-1)}
    so the footer is left out here (the tour's row at the foot of the list,
    the owner's, 22 November 2026, needs its room). */
 @media (max-width:767.98px) and (min-height:500px){
-  body:has(#start-here) .site-footer{display:none}
+  html[data-page-has~="start-here"] .site-footer{display:none}
 }
 
 /* ════════ A group's page on a computer: the groups beside it ════════ */

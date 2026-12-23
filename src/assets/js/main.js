@@ -7,6 +7,8 @@ import { getActive, updateActive } from "./profiles.js";
 import { Analytics } from "./analytics.js";
 import { wireShareButtons } from "./share/share.js";
 import "./nav.js";
+/* The marks on <html> that the page's frame is styled by. */
+import "./util/page-marks.js";
 /* Your picture on You, in the tab bar and the header (release 41b). */
 import "./social/you-button.js";
 import "./shortcuts.js";

@@ -209,9 +209,9 @@ html[data-text-indent="on"] .reader:not(:is([data-kind="poem"], [data-kind="song
   html:not([data-zen]) .reader[data-view="paragraph"] .reader__single{bottom:calc(58px + env(safe-area-inset-bottom) + var(--space-2))}
 }
 /* The note "Swipe to turn the page" rises above the bar, not over it. */
-body:has(.reader[data-view="paragraph"]) .swipe-hint{bottom:calc(var(--space-3) + env(safe-area-inset-bottom) + 64px)}
+html[data-reader-one] .swipe-hint{bottom:calc(var(--space-3) + env(safe-area-inset-bottom) + 64px)}
 @media (max-width:767.98px) and (min-height:500px){
-  html:not([data-zen]) body:has(.reader[data-view="paragraph"]) .swipe-hint{bottom:calc(58px + env(safe-area-inset-bottom) + var(--space-2) + 64px)}
+  html[data-reader-one]:not([data-zen]) .swipe-hint{bottom:calc(58px + env(safe-area-inset-bottom) + var(--space-2) + 64px)}
 }
 @media print{.reader[data-view="paragraph"] .reader__single{position:static;transform:none}}
 
@@ -350,7 +350,7 @@ html[data-zen] .bg-corner:focus-visible{outline:2px solid var(--ring,var(--focus
 /* One paragraph alone shows no title (the owner's request of 8 November
    2026): the title row above it is left out of sight, keeping its room,
    so the paragraph does not move as the view changes. */
-.practice-page[data-reading]:has(#tt-read .reader[data-view="paragraph"]) .tt-head{visibility:hidden}
+html[data-reader-one] .practice-page[data-reading] .tt-head{visibility:hidden}
 .practice-page[data-reading] :is(.tt-stage,#tt-results,.tt-font-notice,#tt-live-keyboard,#tt-hands,.practice-page__bottom){display:none}
 
 /* High contrast mode: the system's colors; the way out of Zen reading

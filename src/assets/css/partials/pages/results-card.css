@@ -425,7 +425,7 @@
 }
 /* On a phone the list rises from the bottom, in the tab bar's place. */
 @media (max-width:639.98px){
-  body:has(.run-tags__list:not([hidden])) .tab-bar{visibility:hidden}
+  html[data-tags-open] .tab-bar{visibility:hidden}
 }
 .results .quote-marks{margin:0}
 

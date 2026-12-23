@@ -1087,6 +1087,8 @@
           caret.className = "tt-caret tt-caret--" + shape;
           if (tape) cls = "tt-text--tape";
           tx.className = "tt-text" + (cls ? " " + cls : "");
+          /* util/page-marks.js keeps it from here on. */
+          if (/tt-text--(full|reader)/.test(tx.className)) d.documentElement.setAttribute("data-text-whole", ""); else d.documentElement.removeAttribute("data-text-whole");
           if (kind) tx.setAttribute("data-kind", kind); else tx.removeAttribute("data-kind");
           tx.textContent = "";
           /* The still layer that clips and fades the lines, as the renderer
