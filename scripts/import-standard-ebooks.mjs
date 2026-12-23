@@ -328,6 +328,10 @@ function lines(s) {
 }
 
 const ABBR = /\b(?:Mr|Mrs|Messrs|Dr|St|Mt|M|Mme|Mlle|Col|Capt|Gen|Lt|Sgt|Rev|Hon|Prof|Sr|Jr|No|vs|viz|i\.e|e\.g|cf|Co|Esq)\.$/;
+/* Nor after an initial ("Captain R. C. Temple"), for a book that asks:
+   the books already here keep the cuts that readers' places count by. */
+let initials = false;
+export const keepInitials = (on = true) => { initials = on; };
 /* A prose paragraph over MAX characters, cut at sentence ends like the
    ingest's chunkParagraphs, but never after a title such as "Mr." (the
    readiness review found that cut in every book alike). */
@@ -337,7 +341,7 @@ function cutProse(p) {
   const out = [];
   let buf = "";
   for (const s of parts) {
-    if (buf && (buf + " " + s).length > MAX && !ABBR.test(buf)) { out.push(buf); buf = s; }
+    if (buf && (buf + " " + s).length > MAX && !ABBR.test(buf) && !(initials && /\b[A-Z]\.$/.test(buf))) { out.push(buf); buf = s; }
     else buf = buf ? buf + " " + s : s;
   }
   if (buf) out.push(buf);

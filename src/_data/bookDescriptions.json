@@ -40,6 +40,12 @@
   ],
   "commit": "2d77f76ca381bed702893fd4e5fb4b6938a06f23"
  },
+ "a-brief-account-of-the-destruction-of-the-indies": {
+  "paras": [
+   "Bartolomé de las Casas was a Spanish friar who had seen the conquest of the Americas and had once held land and workers there himself. He wrote this to the king’s son to make it stop. Island by island he sets down what was done to the people. It is short, and it is terrible."
+  ],
+  "ours": true
+ },
  "a-christmas-carol": {
   "paras": [
    "Charles Dickens wrote <i>A Christmas Carol</i> in 1843 and the first edition, published on 19th December, was so successful that it sold out in just six days. The publishers had to produce two further editions between Christmas and the new year to meet the demand, and the novella has never been out of print.",
@@ -239,6 +245,12 @@
   ],
   "commit": "13016b0e2d22c32977fbf3533acf2dc0672145bd"
  },
+ "a-short-history-of-the-world": {
+  "paras": [
+   "H. G. Wells tells the story of the world from the making of the planet to the years just after the First World War, in sixty-seven short chapters meant to be read straight through, almost as a novel is read. Some of its science has been overtaken since, and so have some of its views of peoples."
+  ],
+  "ours": true
+ },
  "a-sicilian-romance": {
   "paras": [
    "<i>A Sicilian Romance</i> begins when a tourist meets a local monk at the crumbling ruins of the castle Mazzini. The monk invites her to the monastery to view a manuscript that records the mysterious happenings that occurred hundreds of years ago in the once-great castle. The manuscript tells of the plight of two sisters, Julia and Emilia Mazzini, who, after the return of their tyrannical father, witness supernatural phenomena around the castle’s neglected southern wing.",
@@ -350,6 +362,12 @@
    "Before the United States entered the First World War, Robert Derby Holmes made his way from Boston to England to join the British army. He’s looking for adventure, and has some vague sympathy for the Allied side. Afterwards, he wrote this personal memoir about his experiences. The narrative ranges from the everyday discomforts of living in the trenches—with the mud, “cooties,” and work details—to the terrifying and deadly battles against the Germans on the Western Front. The horror of war is lightened by Holmes’ sense of humor, and scenes include going “over the top,” sneaking around on patrol, and seeing some of the first tanks in action."
   ],
   "commit": "9ac77a58945c119b469b010ffeca8debe61f9b9c"
+ },
+ "acres-of-diamonds": {
+  "paras": [
+   "A farmer sells his land to go and look for diamonds, and the diamonds turn up in the stream behind the house. Russell Conwell gave the lecture that begins with that story some six thousand times, and built a university with what it earned. A friend’s account of his life follows it."
+  ],
+  "ours": true
  },
  "adams-breed": {
   "paras": [
@@ -507,6 +525,12 @@
   ],
   "commit": "a74c9547885074791a49122e1ab346fd864b861c"
  },
+ "american-notes": {
+  "paras": [
+   "Charles Dickens went to the United States in 1842, at twenty-nine, already famous. He looked into prisons, schools, factories, and Congress, and traveled by canal boat and steamer as far as St. Louis. He liked Boston, and he disliked spitting. He hated slavery, and gives it a chapter of its own."
+  ],
+  "ours": true
+ },
  "an-american-tragedy": {
   "paras": [
    "Clyde Griffith’s parents are poor street-preachers, but Clyde doesn’t “believe,” and finds their work demeaning. At fifteen he gets a job and starts to ease out of their lives, eventually landing in some trouble that causes him to flee the town where they live. Two years later, Clyde meets his well-off uncle, who owns a large factory in upstate New York. Clyde talks his way into a job at the factory, and soon finds himself supervising a roomful of women. All alone, generally shunned by his uncle’s family, and starved for companionship, he breaks the factory’s rules and begins a relationship with a young woman who works for him. But Clyde has visions of marrying a high-society woman, and fortune smiles on him in the form of the daughter of one of his uncle’s neighbors. Soon Clyde finds himself in a love triangle of his own making, and one from which he seems incapable of extracting himself.",
@@ -529,6 +553,12 @@
   ],
   "commit": "8606c70ac97222fb90dead5c69e5239b6d84a3dd"
  },
+ "an-autobiography-anthony-trollope": {
+  "paras": [
+   "Anthony Trollope left this to be printed after he died. He tells of a wretched boyhood, of his work at the post office, and of how he wrote forty-seven novels: so many words a quarter of an hour, by the watch, before breakfast. He gives his opinion of each of them."
+  ],
+  "ours": true
+ },
  "an-enquiry-concerning-human-understanding": {
   "paras": [
    "A foundational text in empiricism and skepticism, <i>An Enquiry Concerning Human Understanding</i> comprehensively examines the nature of human cognition, the limits of human knowledge, and the role of reason in understanding the world. Hume argues that our understanding of the world is based on custom, habit, and experience, rather than pure reason or innate knowledge. He challenges the notions of causality, induction, and the concepts of connections between cause and effect, arguing that our understanding of these relationships is based on probability and custom. It lays the groundwork for modern philosophy, emphasizing the importance of empirical evidence and the role of human psychology in shaping our beliefs and understanding of reality."
@@ -547,6 +577,12 @@
    "In his <i>Inquiry</i>, the early 19th-century Quaker philosopher Jonathan Dymond investigates the centuries-old question of whether war is compatible with the teachings of Christianity. Examining the question through both the lenses of Christian tradition and secular philosophy, Dymond argues that war is thoroughly incompatible with Christianity in its preceding causes, present reality, and following consequences. Much of the tract is dedicated to refuting the arguments of his opponents, such as claims that certain passages of the Bible sanction war or that the moral commandments of Christianity can be superseded on a case-to-case basis on utilitarian grounds of “expediency.” Dymond’s <i>Inquiry</i> was later cited by his fellow Christian pacifist Leo Tolstoy in <i>The Kingdom of God Is Within You</i>, further advancing Dymond’s argument that it is the duty of a Christian “mildly and temperately, yet firmly, to refuse to serve” in the military."
   ],
   "commit": "cb25c4a0f988c0d1618f1bc33edb8f9fe78ab842"
+ },
+ "an-old-fashioned-girl": {
+  "paras": [
+   "Polly Milton comes from the country to stay with the rich Shaws in the city, where the girls dress like grown women and nobody seems very happy. Six years later she is back to earn her living as a music teacher, and it is the Shaws who need help."
+  ],
+  "ours": true
  },
  "an-outback-marriage": {
   "paras": [
@@ -626,6 +662,18 @@
    "The play was published in 1606 after the great success of <i>Macbeth</i>. This Standard Ebooks edition is based on William George Clark and William Aldis Wright’s 1887 Victoria edition, which is taken from the Globe edition."
   ],
   "commit": "37962f88ac88e4b9af6de88057b1fa4f749272a0"
+ },
+ "apologia-pro-vita-sua": {
+  "paras": [
+   "John Henry Newman had been a leader of the Church of England when he became a Roman Catholic in 1845. Nearly twenty years later Charles Kingsley wrote that truth was no virtue with him, and Newman answered with this history of his own mind. It won over many who did not share his faith."
+  ],
+  "ours": true
+ },
+ "areopagitica": {
+  "paras": [
+   "In 1643 Parliament ordered that no book be printed without a license. John Milton answered with this speech, printed without one. To kill a good book, he says, is almost to kill a man, and truth has nothing to fear from an open fight. The order stood for fifty years more."
+  ],
+  "ours": true
  },
  "armageddon-2419-a-d": {
   "paras": [
@@ -746,6 +794,12 @@
    "The novel was published in 1863 after having been serialized in <i>Temple Bar</i> magazine. This came only a year after Braddon first achieved wide popularity with her best-selling novel <i>Lady Audley’s Secret</i>. <i>Aurora Floyd</i> didn’t achieve the same level of popularity, but it was nevertheless well received. It was almost immediately turned into a stage play, and was the basis of a short silent film in 1912."
   ],
   "commit": "3826fdeadfe0b0321654ee8fe83b9166034b3c5b"
+ },
+ "autobiography-of-andrew-carnegie": {
+  "paras": [
+   "Andrew Carnegie was a weaver’s son from Dunfermline who went to Pittsburgh as a boy, worked in a cotton mill, and became the richest maker of steel in the world. He tells of the telegraph, the railroad, the mills, and how he gave his money away. He tells his own side of the strike at Homestead."
+  ],
+  "ours": true
  },
  "babbitt": {
   "paras": [
@@ -1000,6 +1054,12 @@
   ],
   "commit": "e43b177f62328185d98bdc5967f77f48ffd4d974"
  },
+ "bliss-and-other-stories": {
+  "paras": [
+   "Fourteen stories by Katherine Mansfield. In “Prelude” a family moves house, out of the town of Wellington to the country. In “Bliss” a young wife gives a dinner party, happier than she has ever been, and sees one thing too many before the guests have gone."
+  ],
+  "ours": true
+ },
  "blue-hand": {
   "paras": [
    "Jim Steele, a clerk for a prominent London attorney, has the distasteful task of assisting a notorious client, Digby Groat, who stands to inherit the Jonathan Danton fortune. Danton’s infant daughter and closest heir, Dorothy, was thought to have died in a boating accident twenty years ago. Adding to the mystery, Dorothy’s mother, Lady Mary Danton, also disappeared around the same time.",
@@ -1067,6 +1127,12 @@
    "<i>Bulldog Drummond</i> was the first book of ten by H. C. McNeile (writing under the pen name of “Sapper”) to deal with the eponymous hero; a series that was later expanded to nineteen novels and many further plays, films and short stories by later authors. The novel was an immediate success, with its combination of gentlemanly daring and high melodrama striking a chord with the public of the time. Drummond’s appeal to the modern audience has faded: he’s a character of his time, with views that reflect the British Empire’s thinking of the 1920s. His influence, however, lives on in later men of adventure, including James Bond and Biggles."
   ],
   "commit": "164fac8cd65b2b394d4059008c214ae5245560cf"
+ },
+ "bushido": {
+  "paras": [
+   "A friend asked Inazo Nitobe how children in Japan were taught right and wrong without lessons in religion. He answered with this book, written in English, on the code of the samurai: courage, honor, courtesy, and self-control. It shows the code as he wished it seen, and it formed the West’s idea of it."
+  ],
+  "ours": true
  },
  "cakes-and-ale": {
   "paras": [
@@ -1319,6 +1385,12 @@
    "Twain’s talent for humor and satire are on full display in <i>Yankee</i>, and he doesn’t waste the opportunity to use Hank as a mouthpiece for his views on things like politics, capitalism, and justice. Many consider it to be his best work."
   ],
   "commit": "36274ed2a529e9963c560465003aa770c369caa8"
+ },
+ "considerations-on-representative-government": {
+  "paras": [
+   "John Stuart Mill asks what government is for, and holds that the best is one in which the people share, because sharing in it improves them. He goes on to who should vote, how votes should be counted, and what a parliament can and cannot do well. His views on the rule of colonies are of his time."
+  ],
+  "ours": true
  },
  "contending-forces": {
   "paras": [
@@ -1582,6 +1654,18 @@
   ],
   "commit": "a26abed042b818f27ed5f07025a58af8f8104dda"
  },
+ "devotions-upon-emergent-occasions": {
+  "paras": [
+   "John Donne wrote these twenty-three devotions as he got over a fever in the winter of 1623, one for each stage of the illness. In the seventeenth he hears a bell toll for another man, and writes that no man is an island. With them are Izaak Walton’s life of Donne and Donne’s last sermon, <i>Death’s Duel</i>."
+  ],
+  "ours": true
+ },
+ "dialogues-concerning-natural-religion": {
+  "paras": [
+   "Three men talk over whether the order of the world proves that a mind made it. Cleanthes thinks it does, Demea thinks God is past knowing, and Philo doubts them both. David Hume worked on the book for twenty-five years and arranged for it to be printed after his death."
+  ],
+  "ours": true
+ },
  "dialogues-plato": {
   "paras": [
    "Alfred North Whitehead once said, “the safest general characterization of the European philosophical tradition is that it consists of a series of footnotes to Plato.”",
@@ -1767,6 +1851,12 @@
   ],
   "commit": "e9968b274918e5a79b8e34cc93e50492363d1612"
  },
+ "draculas-guest": {
+  "paras": [
+   "Nine stories that Bram Stoker’s widow published after his death. The first tells of an Englishman near Munich who leaves his carriage on the night when the dead walk, and she said that it had been cut from <i>Dracula</i>. “The Judge’s House” and “The Squaw” are among the others."
+  ],
+  "ours": true
+ },
  "driven-back-to-eden": {
   "paras": [
    "First serialized in the popular children’s magazine <i>St. Nicholas</i>, <i>Driven Back to Eden</i> is a classic of the 19th-century “back-to-the-land” genre. In the preface, author Edward Payson Roe explains that he intended to write a realistic story that could serve as a practical and encouraging guide for families wishing to escape urban tenements for a healthier, more wholesome life in the country.",
@@ -1803,6 +1893,12 @@
    "<i>De la Terre à la Lune</i>, number 4 in the <i>Voyages Extraordinaires</i> collection, is one of Jules Verne’s best-known novels. It inspired numerous adaptations, from movies to theme parks to video games."
   ],
   "commit": "b68b0d62bc0ea0fed25204711041fb31416a3eee"
+ },
+ "edison-his-life-and-inventions": {
+  "paras": [
+   "Two men who knew Thomas Edison well wrote his life while he was alive to be asked. It goes from the train where he sold newspapers and printed his own to the telegraph, the phonograph, the lamp, the first power station, and moving pictures. It is a friend’s account, long and full of facts."
+  ],
+  "ours": true
  },
  "edward-ii": {
   "paras": [
@@ -2121,6 +2217,12 @@
   ],
   "commit": "289210747a9cc64da22a4172bbf358f3cc549328"
  },
+ "folk-tales-of-bengal": {
+  "paras": [
+   "Lal Behari Day was asked to set down the stories that old women in Bengal told children in the evening. He went to those who still knew them, and wrote out twenty-two, of kings and their queens, of Rakshasis who eat men, and of the ghost who was a Brahman."
+  ],
+  "ours": true
+ },
  "food-of-the-gods": {
   "paras": [
    "In the early twentieth century, two scientists develop a substance to promote continuous growth in plants and animals. In testing it on poultry at an experimental farm, the “Food of the Gods” is carelessly scattered about, resulting in giant insects, giant rats, and so on. When anxious parents give it to sickly children, it creates a race of giant humans.",
@@ -2203,6 +2305,12 @@
   ],
   "commit": "4d372eafa41cbe9a28c0b5a6cc5ca339d6b61e13"
  },
+ "germania": {
+  "paras": [
+   "Tacitus describes the tribes who lived beyond the Rhine and the Danube: how they fought, married, held their councils, and kept their word. He had most of it from others, and he meant it partly as a reproach to Rome. In later times the book was put to uses he could not have thought of."
+  ],
+  "ours": true
+ },
  "germinal": {
   "paras": [
    "<i>Germinal</i>, named after the spring month in the French Republican Calendar, is often considered to be Zola’s masterpiece. The book follows Étienne Lantier, a young man whose career as a railway worker is abruptly cut short after he attacks a superior. He arrives in Montsou, a coal mining town in the north of France, to begin a new life in a different industry. And the only industry around is mining coal.",
@@ -2281,6 +2389,12 @@
   ],
   "commit": "9cf7ea6a4b841d10e2fa730e5bf1be957e819a21"
  },
+ "gods-and-fighting-men": {
+  "paras": [
+   "Lady Gregory put the old Irish stories into the English of the country people of Galway. The first part tells of the gods, the Tuatha de Danaan, and the second of Finn and his men, down to the pursuit of Diarmuid and Grania and Oisin’s return. W. B. Yeats wrote the preface."
+  ],
+  "ours": true
+ },
  "gods-of-mars": {
   "paras": [
    "<i>The Gods of Mars</i> is Burroughs’ sequel to <i>A Princess of Mars</i>. After ten long years, John Carter is again transported to Mars to try and determine the fate of his wife Dejah Thoris, but finds himself in the forbidden Valley Dor, from which no man may return. Published serially in five parts between January and May 1913, this sequel appeared a year after the initial serialization of its predecessor. It was eventually published in its full novel form in 1918.",
@@ -2352,6 +2466,12 @@
    "The book was popular when first published and although it has never been made into a film, the director Alfred Hitchcock was said to prefer <i>Greenmantle</i> to <i>The Thirty-Nine Steps</i>, and considered filming it on several occasions."
   ],
   "commit": "f06ab397f23d4fa875ba1dad4e8d432a44fd8017"
+ },
+ "groundwork-of-the-metaphysics-of-morals": {
+  "paras": [
+   "Immanuel Kant looks for the one rule under all our duties and finds it: act only as you could will that everyone should act. In the same short book he says that a person must always be treated as an end, and never only as a means. It is hard going and well worth it."
+  ],
+  "ours": true
  },
  "growth-of-the-soil": {
   "paras": [
@@ -2570,6 +2690,12 @@
    "Originally published serially in <i>The Forerunner</i> in 1915, <i>Herland</i> was not republished as a standalone work until decades later. It is the second in Gilman’s Utopian trilogy, along with <i>Moving the Mountain</i> and <i>With Her in Ourland</i>."
   ],
   "commit": "0a2468676ff8934d918cf0f484dac68ce7a0e01b"
+ },
+ "hero-myths-and-legends-of-the-british-race": {
+  "paras": [
+   "Sixteen long tales from Britain and Ireland, with verse set among the prose: Beowulf, Cuchulain, Havelok the Dane, Sir Gawain’s marriage, Roland, Howard the Halt, and Robin Hood. M. I. Ebbutt says before each where it comes from."
+  ],
+  "ours": true
  },
  "herodotus-histories": {
   "paras": [
@@ -2802,6 +2928,12 @@
    "The publication of <i>In Darkest London</i> led to increased interest in the lives of homeless people and improving public shelters. Chesterton herself went on to found the Cecil Houses, a system of shelters still in operation today, and named after her late husband Cecil Chesterton, G. K. Chesterton’s brother."
   ],
   "commit": "95ea503b2f9a6e53a8098ce8037652543669c11d"
+ },
+ "in-praise-of-folly": {
+  "paras": [
+   "Folly herself gets up in cap and bells to praise herself, and shows that without her there would be no marriages, no friendships, no wars, and no learned men. Then she turns to monks, bishops, and popes, and the joke grows sharp. Erasmus wrote it in a week, in the house of Thomas More."
+  ],
+  "ours": true
  },
  "in-search-of-lost-time": {
   "paras": [
@@ -3312,6 +3444,12 @@
   ],
   "commit": "376d1e75cd2ccd4e7862c4e3b97cc1ea3fda7fe3"
  },
+ "laughter": {
+  "paras": [
+   "Henri Bergson asks why we laugh, and finds that it is at a person who acts like a machine: one who trips, or repeats, or cannot bend. He tries the idea on clowns, puns, and the comedies of Molière."
+  ],
+  "ours": true
+ },
  "lavengro": {
   "paras": [
    "<i>Lavengro, the Scholar, the Gypsy, the Priest</i>, published in 1851, is a heavily fictionalized account of George Borrow’s early years. Borrow, born in 1803, was a writer and self-taught polyglot, fluent in many European languages, and a lover of literature.",
@@ -3372,6 +3510,24 @@
    "The book was highly anticipated in 1862, having been advertised from as early as 1860. Hugo did not allow the publishers to summarise the story in advance, surely because any summary could not do a novel of this length any justice."
   ],
   "commit": "c7f2bff2c65d71dad16722d7ca924d6988bb1883"
+ },
+ "letters-of-anton-chekhov": {
+  "paras": [
+   "Chekhov’s letters to his family and friends, from his student days until a few weeks before his death. He writes of money, of medicine, of how a story should be made, of his journey across Siberia to the prison island of Sakhalin, and of plants. Constance Garnett chose and translated them."
+  ],
+  "ours": true
+ },
+ "letters-of-john-keats": {
+  "paras": [
+   "John Keats wrote these letters in four years, and died at twenty-five. They hold his thoughts on poetry, much of his gossip, and news for his brother in America, with some of his best poems copied out as he made them. Sidney Colvin gathered them, and left out those to Fanny Brawne."
+  ],
+  "ours": true
+ },
+ "letters-of-pliny": {
+  "paras": [
+   "Pliny kept copies of his best letters and saw most of them into print. In two of them he tells Tacitus how Vesuvius erupted, how his uncle died there, and how he and his mother got away. In others he describes his villas, his dinners, and a haunted house, and asks the emperor Trajan what to do about the Christians."
+  ],
+  "ours": true
  },
  "letters-of-two-brides": {
   "paras": [
@@ -3450,6 +3606,12 @@
   ],
   "commit": "6fe93a7420f5a386c2185c6bdd15be653a80c973"
  },
+ "little-wars": {
+  "paras": [
+   "H. G. Wells and his friends fought battles on the floor with tin soldiers and a toy gun that shot wooden pegs, and here he sets down the rules and tells the story of one fight. It is among the first books of rules for such games. He ends by saying how much better little wars are than real ones."
+  ],
+  "ours": true
+ },
  "little-women": {
   "paras": [
    "<i>Little Women</i> is the classic coming-of-age tale of four sisters on their journey to adulthood. Though today it’s considered a classic, <i>Little Women</i> almost wasn’t written: Alcott wanted to publish a collection of short stories instead, but her publisher and her father pressed her to write a book that would appeal to a wide audience of young girls.",
@@ -3465,6 +3627,12 @@
    "<i>Lolly Willowes</i> was well received on its publication in 1926, especially in France and North America. In depicting an unmarried and childless woman who seeks independence in middle age, it was unusual in its time and anticipated feminist concerns of later decades, well encapsulated by Laura’s passionately stated ambition “to have a life of one’s own, not an existence doled out to you by others.” The notion that a middle-aged spinster who abjures a life of service is likely to be a witch indentured to Satan may strike modern readers as a derisive joke. However, Townsend Warner’s satire can also be interpreted as raising serious questions about the stereotypes and social norms, perhaps especially those influenced by religion, that curtail women’s freedom."
   ],
   "commit": "9e5d88b17e97f98cfeb80772a327c9b69a08023a"
+ },
+ "lombard-street": {
+  "paras": [
+   "Walter Bagehot edited <i>The Economist</i>, and here he explains the money market of London and what the Bank of England ought to do in a panic: lend freely, at a high rate, to all who bring good security. Central bankers still quote him."
+  ],
+  "ours": true
  },
  "look-homeward-angel": {
   "paras": [
@@ -4093,6 +4261,12 @@
   ],
   "commit": "adda4eb188652da586eac26200b5aad9e151eeaf"
  },
+ "mrs-spring-fragrance": {
+  "paras": [
+   "Stories of the Chinese in Seattle and San Francisco, by the daughter of a Chinese mother and an English father, who signed her work Sui Sin Far. Some are comedies of matchmaking. Others tell what the law did to families, such as “In the Land of the Free,” where a small boy is kept back at the dock. The second part is tales for children."
+  ],
+  "ours": true
+ },
  "mrs-warrens-profession": {
   "paras": [
    "Vivie Warren is a well-educated young woman, with clear, dispassionate plans for her future life and career. Over the course of two days, those plans are upended as she discovers how her mother earned the fortune on which they both live.",
@@ -4188,6 +4362,12 @@
   ],
   "commit": "446e1f293eb53c4befcbf79b70b200af7e296e1a"
  },
+ "my-own-story": {
+  "paras": [
+   "Emmeline Pankhurst led the women who broke windows, went to prison, and refused food so that women in Britain could vote. She tells it from the inside, up to the summer of 1914, when war came and she called a truce. The vote was won, for some women, in 1918."
+  ],
+  "ours": true
+ },
  "my-reminiscences": {
   "paras": [
    "Rabindranath Tagore, sometimes referred to as the Bard of Bengal, was a poet, composer, and artist active in the latter half of the 19th century and the first half of the 20th century. His poetry had a profound impact on Bengali literature—so much so that in 1913 he became the first non-European to win the Nobel Prize in Literature.",
@@ -4216,6 +4396,24 @@
    "<i>Mystery at Lynden Sands</i> is the third in a series of detective novels by J. J. Connington that feature Sir Clinton Driffield. It was first published in Britain in 1928."
   ],
   "commit": "eee0aca49cc04cedef1e9ccea8be10b8c65b5402"
+ },
+ "mysticism-and-logic": {
+  "paras": [
+   "Ten essays by Bertrand Russell. The first weighs the mystic’s way of knowing against the scientist’s. “A Free Man’s Worship” asks how to live in a universe that does not care, and the later essays turn to mathematics, to matter, and to what a cause is."
+  ],
+  "ours": true
+ },
+ "myths-and-legends-of-ancient-greece-and-rome": {
+  "paras": [
+   "A plain account of the Greek and Roman gods and of how they were worshiped, followed by the legends of the heroes: Perseus, Jason, Heracles, Theseus, Oedipus, and the war at Troy. Berens wrote it for schools and for any reader who wanted the stories in order."
+  ],
+  "ours": true
+ },
+ "myths-of-the-norsemen": {
+  "paras": [
+   "The gods of the North, one by one, from the making of the world out of the giant Ymir to its end in fire: Odin, Thor, Loki, Balder, Freya, and the rest. The sagas of Sigurd and of Frithiof follow. Verses by many hands are set among the tales."
+  ],
+  "ours": true
  },
  "national-avenue": {
   "paras": [
@@ -4463,6 +4661,12 @@
   ],
   "commit": "bbe6b1e4120119fdc19493120bdee8e35c40ffd1"
  },
+ "old-peters-russian-tales": {
+  "paras": [
+   "Old Peter lives in a hut in the forest with his two grandchildren, Vanya and Maroosia, and tells them stories by the stove: the Fool of the World and his flying ship, Baba Yaga, Sadko, and the little girl made of snow. Arthur Ransome gathered them in Russia before he wrote <i>Swallows and Amazons</i>."
+  ],
+  "ours": true
+ },
  "oliver-goldsmith-vicar": {
   "paras": [
    "Though published in 1766, <i>The Vicar of Wakefield</i> was one of the most popular and widely read books of the Victorian era. References to <i>Vicar</i> in Victorian literature abound: George Eliot, Austen, Dickens, Mary Shelly, Charlotte Brontë, Alcott, Goethe, and many more famous writers all mention <i>Vicar</i> in their books.",
@@ -4511,6 +4715,18 @@
   ],
   "commit": "1b3785ce13ddff471cdcbe636c1f363c877ecb87"
  },
+ "on-friendship-and-on-old-age": {
+  "paras": [
+   "Two short works that Cicero wrote near the end of his life, both as talk among Romans of an older time. In one Laelius, whose friend Scipio has just died, says what friendship is and where it must stop. In the other Cato, at eighty-four, answers the complaints made against old age."
+  ],
+  "ours": true
+ },
+ "on-heroes-and-hero-worship": {
+  "paras": [
+   "Six lectures that Thomas Carlyle gave in London in May 1840. He held that the history of the world is the biography of great men, and took them as god, prophet, poet, priest, man of letters, and king, from Odin to Napoleon. Few now agree with him, and few have made the case with more force."
+  ],
+  "ours": true
+ },
  "on-liberty-mill": {
   "paras": [
    "John Stuart Mill was a prolific and well-regarded author and philosopher in his day, but perhaps his most enduring work is <i>On Liberty</i>, an essay developed over several years and with significant input from his wife. In it, he applies his views on the Utilitarian ethical theory to systems of society and governance. The result became one of the most influential essays on liberal political thought in modern history.",
@@ -4555,6 +4771,12 @@
    "<i>One of Ours</i> is Cather’s first novel following the completion of her Prairie Trilogy, which she finished before the U.S. had entered the war. Cather’s cousin Grosvenor had grown up on the farm next to hers, had many of the traits she gave to Claude, and, like her protagonist, went with the Army to France towards the end of the war. After the war was over, she felt compelled to write something different than the novels she had become known for, saying that this one “stood between me and anything else.” Although today it’s not considered her best work, the novel won the Pulitzer Prize for Fiction in 1923."
   ],
   "commit": "403c59e8976c289078bd1f682e10197760a0afb5"
+ },
+ "optimism": {
+  "paras": [
+   "Helen Keller was a student at college when she wrote this essay in three short parts. If she could be happy, she says, her happiness ought to count as evidence."
+  ],
+  "ours": true
  },
  "origin-of-species": {
   "paras": [
@@ -4933,6 +5155,12 @@
    "<i>Plum Bun</i>, Jessie Redmon Fauset’s second novel, explores the tensions between racial identity and individual ambition, especially as they relate to gender and social class. Published a year before Nella Larsen’s novella “Passing,” <i>Plum Bun</i> was one of the first works of literature to explore “passing” from a female perspective."
   ],
   "commit": "a606fc34f82a2934d007fabc4af4c9ee10a2dfe1"
+ },
+ "plutarchs-morals": {
+  "paras": [
+   "Twenty-six essays by the writer of the <i>Lives</i>, on how to live from day to day: how to keep one’s temper, how to tell a flatterer from a friend, how to profit by an enemy, how to talk less. Plutarch is a kind teacher, and he has a story for everything."
+  ],
+  "ours": true
  },
  "poems-on-various-subjects-religious-and-moral": {
   "paras": [
@@ -5513,6 +5741,12 @@
   ],
   "commit": "473b1d7fa3f28ed9e5830b04507974c69ad418b7"
  },
+ "revelations-of-divine-love": {
+  "paras": [
+   "In May 1373 a woman of thirty, thought to be dying, saw sixteen visions. She recovered, lived shut in a cell beside a church in Norwich, and thought about what she had seen for twenty years before she wrote this. It is the earliest book in English known to be by a woman, and from it comes “All shall be well.”"
+  ],
+  "ours": true
+ },
  "revolving-lights": {
   "paras": [
    "<i>Revolving Lights</i> is the seventh “chapter volume” of Dorothy M. Richardson’s pioneering semi-autobiographical series, Pilgrimage.",
@@ -5767,6 +6001,12 @@
   ],
   "commit": "218df840d4e4746068e4c448def8d0e347bf4e0f"
  },
+ "scenes-in-the-life-of-harriet-tubman": {
+  "paras": [
+   "Sarah Bradford wrote this short life from talks with Harriet Tubman herself, and what the book earned went to Tubman. It tells how she got away from slavery in Maryland, went back again and again to bring others out, and served with the Union army. Bradford spells her speech in a dialect, as writers of the time did."
+  ],
+  "ours": true
+ },
  "school-stories": {
   "paras": [
    "<i>School Stories</i> is a collection of humorous short stories by P. G. Wodehouse that feature the trials, tribulations and adventures of the denizens of the turn-of-the-century English boarding school.",
@@ -5820,6 +6060,12 @@
    "<i>The Secret Agent</i> is widely considered one of Conrad’s finest novels, with modern critics praising its prescient forecast of 20th century politics and society."
   ],
   "commit": "5153808ff953a466f100d47e0572cf3da25aa938"
+ },
+ "self-help": {
+  "paras": [
+   "Samuel Smiles gave these talks to young working men in Leeds and then made a book of them. He tells of inventors, potters, engineers, and soldiers who rose by hard work and patience. It sold in great numbers at home and abroad, and it gave a name to a whole shelf of books."
+  ],
+  "ours": true
  },
  "self-reliance": {
   "paras": [
@@ -6604,6 +6850,12 @@
   ],
   "commit": "233aa69e707ecc348ceef2eb1c167ada6a28ac24"
  },
+ "southern-horrors": {
+  "paras": [
+   "In 1892 three friends of Ida B. Wells were lynched in Memphis, and the newspaper she edited there was wrecked for what she wrote of it. In this pamphlet she shows, from the white papers’ own reports, that the usual excuse for lynching was false. The facts she sets down are terrible, and she sets them down plainly."
+  ],
+  "ours": true
+ },
  "space-viking": {
   "paras": [
    "Initially serialized in <i>Analog</i> magazine between 1962 and 1963, <i>Space Viking</i> takes place after the events of H. Beam Piper’s earlier serialization, <i>The Cosmic Computer</i>. <i>Space Viking</i> is a classic space opera: what begins as an interstellar tale of revenge turns into a swashbuckling adventure yarn, and finally into a meditation on empire-building and galactic governance with direct allusions to our modern history.",
@@ -6656,6 +6908,12 @@
    "In particular, the architecture of a society embodies specific values and encourages certain kinds of relationships between people. Mumford claims that mass-produced, mechanical architecture has led to an increasingly uniform urban society that has lost touch with nature and tends to minimize genuine human contact. The most visible effect of this are the sprawling suburbs and commuter lifestyle that were becoming increasingly larger and more common in the early twentieth century. Mumford concludes by imploring the need for a new, human-centered kind of architectural framework, including urban design, that could encourage a better, healthier, society."
   ],
   "commit": "ad3b5c2b2397f74d13bf905ac39c4ac631a8411d"
+ },
+ "stories-from-tagore": {
+  "paras": [
+   "Ten stories by Rabindranath Tagore, chosen for students in Indian schools. In “The Cabuliwallah” a peddler from Afghanistan makes friends with a little girl in Calcutta because he has one of his own at home. In others a boy is sent to the city, and an old family lives on its name."
+  ],
+  "ours": true
  },
  "storm-over-warlock": {
   "paras": [
@@ -6778,6 +7036,12 @@
    "<i>Table-Talk</i> was originally published in two separate volumes, and, largely due to Hazlitt’s political activism, was received poorly by his contemporaries. Today it’s considered one of his masterpieces."
   ],
   "commit": "f236abb100b3c0e5cf2933045de27fd337c5002d"
+ },
+ "tales-of-giants-from-brazil": {
+  "paras": [
+   "Twelve tales from Brazil, told in short sentences for children: a fountain in the land of giants, a boy and his violin, a princess who would not laugh, a cat that made a man’s fortune. Many of them came over the sea from Portugal and changed on the way."
+  ],
+  "ours": true
  },
  "tao-te-ching": {
   "paras": [
@@ -6963,6 +7227,12 @@
   ],
   "commit": "7ab562bbd7e12be8dec56414260c1263cdda50c0"
  },
+ "the-antiquities-of-the-jews": {
+  "paras": [
+   "Josephus wrote this history of his people in Greek, at Rome, and finished it about the year 94. Its twenty books run from the Creation to the eve of the war with Rome. The early books follow the Hebrew Bible, and the later ones are a chief source for the times of Herod."
+  ],
+  "ours": true
+ },
  "the-apple-cart": {
   "paras": [
    "It is some time in the future, and the King of England is beset by his ministers, who want him to stop expressing political opinions; around him circle his mistress, his Queen, his secretaries, and the American ambassador. What ensues is a battle of wits over who will run the country: will it be the King, the Prime Minister, or the powerful corporation Breakages, Limited?",
@@ -7044,6 +7314,12 @@
    "Despite its brevity, Coolidge’s autobiography reveals a portrait of a thoughtful, considerate man who cared much for his countrymen and held modesty and hard work as two of the most important traits a leader can have."
   ],
   "commit": "4b9f26900c93f5623c4c2cf512849160aa4c1fcf"
+ },
+ "the-autobiography-of-charles-darwin": {
+  "paras": [
+   "Charles Darwin wrote this for his children when he was sixty-seven. He tells of the beetles he collected as a boy, of the voyage of the <i>Beagle</i>, of how he came to his theory and why he kept it back, and of what he took to be the strong and weak parts of his mind. His son Francis printed it after his death with some passages left out."
+  ],
+  "ours": true
  },
  "the-autobiography-of-john-stuart-mill": {
   "paras": [
@@ -7268,6 +7544,12 @@
    "This Standard Ebooks edition includes the final chapter of Berkman’s original manuscript, which was rejected by the publisher Boni &amp; Liveright as a literary “anti-climax.” Berkman later published the final chapter, which provides a theoretical analysis on the Bolshevik regime from an anarchist perspective, separately under the title of “The Anti-Climax.”"
   ],
   "commit": "ce167f0c4dff94bc0436161f215d1f238e0ab05c"
+ },
+ "the-book-of-dragons": {
+  "paras": [
+   "Eight stories about dragons and the children who deal with them. One dragon gets out of a book when a small king opens it. One is made of ice, and one is so large that it takes a whole town to hold it down. E. Nesbit tells them with a straight face."
+  ],
+  "ours": true
  },
  "the-book-of-jade": {
   "paras": [
@@ -7589,6 +7871,12 @@
    "<i>The Coming Race</i> was published anonymously in 1871, and is considered one of the earliest works of science fiction."
   ],
   "commit": "587b0cceeabe6322879ff17a4f4ef99e465a91bd"
+ },
+ "the-common-reader": {
+  "paras": [
+   "Virginia Woolf writes on what she has read, not as a scholar but as one who reads for pleasure. Here are Chaucer, Montaigne, Defoe, Jane Austen, the Brontës, George Eliot, and the Russians, with some whom nobody remembers, and an essay on what modern fiction should be."
+  ],
+  "ours": true
  },
  "the-condition-of-the-working-class-in-england": {
   "paras": [
@@ -8020,6 +8308,12 @@
   ],
   "commit": "e333149de2df055b8bbd1c031650eab02829577f"
  },
+ "the-empty-house-and-other-ghost-stories": {
+  "paras": [
+   "Algernon Blackwood’s first book. In the story that names it a young man and his aunt spend a night in a house where a servant was once killed. Others are set in a New York boarding house and on an island in a Canadian lake, both of which he knew."
+  ],
+  "ours": true
+ },
  "the-enchanted-april": {
   "paras": [
    "Four strangers, each enchanted by an advertisement addressed “To Those who Appreciate Wistaria and Sunshine,” impulsively pool their savings to lease a medieval Italian castle for the month of April. All are deeply dissatisfied with life and in need of escape: awkward Mrs. Wilkins, increasingly resentful of a husband who largely ignores her; proper Mrs. Arbuthnot, whose own marriage seems headed toward estrangement; beautiful and unmarried Lady Caroline Dester, tired of men constantly “grabbing” at her; and elderly Mrs. Fisher, widowed and walled off in memories of the past. As they come to know one another, each woman finds herself gradually transformed by the beauty of San Salvatore—a magical place where conflict just might turn to friendship, and even the most soured relationship has a chance of being salvaged.",
@@ -8066,6 +8360,12 @@
    "During his imprisonment, Cummings’ father petitioned the U.S. and French authorities for his liberty. This, and his eventual return home, are described in the book’s introduction."
   ],
   "commit": "a081c1d82c77d36976f75079a8d8e350d7ff5a35"
+ },
+ "the-essays-of-francis-bacon": {
+  "paras": [
+   "Fifty-eight short essays on truth, death, revenge, marriage, riches, gardens, and how to get on at court. Francis Bacon had been Lord Chancellor of England and had fallen, and he wrote what he had learned in sentences packed tight. Many of them have become proverbs."
+  ],
+  "ours": true
  },
  "the-eumenides": {
   "paras": [
@@ -8226,6 +8526,12 @@
    "During a period of five days in 1902, including All-Halloween, All-Hallows’ Day, and ending on the Day of the Dead, Belloc walks from the east end of the County of Sussex to the west, finally arriving at his boyhood home. “Four Men,” each an aspect of Belloc’s personality, travel together on this walk: Myself, Grizzlebeard, the Sailor, and the Poet. They tell tales, sermonize, versify, feast, and sing as they go, holding forth on subjects such as: St. Dunstan pulling the Devil by the nose; how all animals’ hides are covered in hair (and why Myself is glad that he is not); the Pelagian Heresy (as related in song); all the inns of the world and their ale (and how Alexander fought his way to Indus to seek a certain one); tales of each man’s first love (the Sailor has a bit of trouble with his); and finally ending in a fine piece of verse on “the way in which our land and we mix up together and are part of the same thing.”"
   ],
   "commit": "583088eae25992f493719d4c3de148e8aea32cc4"
+ },
+ "the-frontier-in-american-history": {
+  "paras": [
+   "In 1893 Frederick Jackson Turner told a meeting of historians in Chicago that free land to the west had made the American character, and that the frontier was now closed. That paper opens this book, with twelve more that carry the idea on. Historians have argued with it ever since, not least for how little it says of the people who were there already."
+  ],
+  "ours": true
  },
  "the-fur-country": {
   "paras": [
@@ -8821,6 +9127,12 @@
   ],
   "commit": "40c50257b178aa8a18c856f337a2d36cd2b3f427"
  },
+ "the-kreutzer-sonata-and-other-stories": {
+  "paras": [
+   "On a long train journey a man tells a stranger how jealousy led him to kill his wife, and what he has come to think of marriage. Censors stopped the story in Russia, and the American post office refused to carry it. With it are Tolstoy’s reply to his critics and some of his plain tales for the people, among them “Ivan the Fool.”"
+  ],
+  "ours": true
+ },
  "the-kural": {
   "paras": [
    "Traditionally attributed to the weaver-philosopher Thiruvalluvar, the <i>Kural</i> is a philosophical text composed of 1,330 Tamil couplets called <i>kurals</i>. Written sometime before the 5th century CE, the <i>Kural</i> is a comprehensive ethical work divided into three parts, which address righteousness, wealth, and love respectively. (These largely correspond with the life objectives of <i>dharma</i>, <i>artha</i>, and <i>kama</i> found in Hindu thought and Sanskrit literature, omitting the fourth, <i>moksha</i>, or liberation from the cycle of reincarnation.)",
@@ -8926,6 +9238,12 @@
    "<i>The Leavenworth Case</i> is also notable for having launched the career of the character Ebenezer Gryce, one of the first “series” detectives, years before his more famous English counterpart, Sherlock Holmes. He appears in a dozen of Green’s later whodunits."
   ],
   "commit": "5b4ab969d674f2842d38b0914eab8e667a219718"
+ },
+ "the-legends-of-king-arthur-and-his-knights": {
+  "paras": [
+   "James Knowles took Sir Thomas Malory’s long book of King Arthur, and older legends with it, and made a shorter one that a boy or girl could follow. Merlin, the sword in the stone, the Round Table, Lancelot, and the Holy Grail are all here, down to the last battle."
+  ],
+  "ours": true
  },
  "the-lerouge-case": {
   "paras": [
@@ -9330,6 +9648,12 @@
   ],
   "commit": "21c0f96114dc6b393c47988d09d6b6e18c80725a"
  },
+ "the-montessori-method": {
+  "paras": [
+   "Maria Montessori was a doctor who opened a school in 1907 for the small children of a poor quarter of Rome. She gave them things to handle and let them choose, and found that they taught themselves to read and write. This is her own account of how it was done."
+  ],
+  "ours": true
+ },
  "the-moon-maid": {
   "paras": [
    "Not content with having hollowed out the center of the Earth in his earlier novels <i>At the Earth’s Core</i> and <i>Pellucidar</i>, in <i>The Moon Maid</i> Edgar Rice Burroughs has his hero voyage to the Moon, which <i>also</i> turns out to be hollow and inhabited on the inside by human-like creatures. The hero and his companion have a series of adventures there, and discover both the sophisticated Va-gas and the malevolent Kalkars. Time passes, and we turn to following the hero’s descendants as they fight against an invasion of the Earth by the Kalkars. In these episodes, the American flag has become a holy totem, uniting the human rebels.",
@@ -9713,6 +10037,12 @@
   ],
   "commit": "c1f3cfc0145f148530ebcf34c8ef88fbb2254027"
  },
+ "the-philippines-a-century-hence": {
+  "paras": [
+   "José Rizal asked in 1889 what would become of his country in a hundred years, and answered that Spain must reform its rule there or lose it. Spain lost it nine years later. The book also holds his last poem and the defense he wrote at his trial in 1896."
+  ],
+  "ours": true
+ },
  "the-phoenix-and-the-carpet": {
   "paras": [
    "Like other E. Nesbit stories, <i>The Phoenix and the Carpet</i> was initially published in <i>The Strand Magazine</i>. While <i>The Railway Children</i> or <i>Five Children and It</i> proved more popular, <i>Phoenix</i> has still been adapted into three BBC TV series and a film.",
@@ -9825,6 +10155,12 @@
   ],
   "commit": "f6539e5272cd9e52533ccb4cb41a0cff85217312"
  },
+ "the-practice-of-the-presence-of-god": {
+  "paras": [
+   "Brother Lawrence had been a soldier and a footman before he went to work in the kitchen of a monastery in Paris. He found that he could be with God as well among the pots as at prayer. After he died a friend printed what he had said and fifteen of his letters."
+  ],
+  "ours": true
+ },
  "the-prime-minister": {
   "paras": [
    "Plantagenet Palliser, now the Duke of Omnium, is a familiar character to the readers of the Barchester and Palliser series, but only now, at a moment of political crisis, does he take center stage. Neither the Liberals nor the Conservatives can command a majority in Parliament; the Duke is called upon as the only figure capable of forming a coalition government. He does so, but only with deep misgivings about whether the role of Prime Minister suits his character. As he assumes the role, the irrepressible Duchess, still known as Lady Glencora to her friends as well as her enemies, forms an ambition of her own to bolster his administration with lavish social display, much to her husband’s consternation.",
@@ -9847,6 +10183,12 @@
    "Bestowed with a supernatural ability to aid him on his mission, Curdie and a ferocious new companion must journey to the capital where Princess Irene and her father, the king, face a grave threat to the entire kingdom."
   ],
   "commit": "6834b9f2668165b95ce149d84bd19b1543d19e45"
+ },
+ "the-principles-of-scientific-management": {
+  "paras": [
+   "Frederick Winslow Taylor timed men with a stopwatch as they loaded iron and shoveled ore, and held that there was one best way to do any work. Managers took up his method around the world. Workers often fought it, and his picture of the laborer Schmidt shows some of the reasons."
+  ],
+  "ours": true
  },
  "the-prisoner-in-the-opal": {
   "paras": [
@@ -9885,6 +10227,12 @@
    "Published in 1925, <i>The Professor’s House</i> remains one of Willa Cather’s most understated works. While initially received poorly, it has since risen in stature as one of Cather’s most formally inventive novels."
   ],
   "commit": "457e5bf2b79b1c5a1babd595a0b8b4c31a2a2578"
+ },
+ "the-promised-land": {
+  "paras": [
+   "Mary Antin was born in Polotzk, in the part of Russia where Jews were made to live, and came to Boston at thirteen. She tells of the old life and its rules, the voyage, the public school she loved, and the slums the family lived in. It was among the most widely read books of its kind."
+  ],
+  "ours": true
  },
  "the-prophet": {
   "paras": [
@@ -9974,6 +10322,12 @@
    "<i>The Red House Mystery</i> has divided opinion on its literary merit but it remains an entertaining and intriguing read nonetheless."
   ],
   "commit": "361197ba7172fec66ee5eb712840f89c3684982a"
+ },
+ "the-red-record": {
+  "paras": [
+   "Ida B. Wells counted the lynchings of three years, 1892 to 1894, from the figures of a Chicago newspaper, and printed the names, the places, and the charges made. Around the lists she tells what was done, case by case, and what readers could do to stop it. It is hard reading."
+  ],
+  "ours": true
  },
  "the-red-room-strindberg": {
   "paras": [
@@ -10069,6 +10423,12 @@
    "<i>The Roman Hat Mystery</i> is the first of the Ellery Queen detective novels. Ellery Queen is the pseudonym of a pair of cousins who wrote most of the novels, as well as the name of their fictional amateur detective."
   ],
   "commit": "7376be7e2f8d75ee5e2a978a585350814a94b697"
+ },
+ "the-romance-of-tristan-and-iseult": {
+  "paras": [
+   "A knight is sent to bring home his uncle’s bride, and by mistake the two of them drink the wine that was meant for the wedding night. Joseph Bédier made one story of what remains of the old French poems, and Hilaire Belloc put it into an English to match."
+  ],
+  "ours": true
  },
  "the-room-in-the-dragon-volant": {
   "paras": [
@@ -10462,6 +10822,12 @@
   ],
   "commit": "7b6774ba44d97cdd21e10878bd92b8131cfdf63a"
  },
+ "the-story-of-mankind": {
+  "paras": [
+   "Hendrik Willem van Loon tells children the history of the world, from the first people to the years after the First World War, in a voice that stops to explain and to joke. In 1922 it won the first Newbery Medal. Some of what it says of early peoples and of other faiths is of its time."
+  ],
+  "ours": true
+ },
  "the-story-of-my-experiments-with-truth": {
   "paras": [
    "In <i>The Story of My Experiments with Truth</i>, Gandhi relates his life story through a series of personal reflections, described by Gandhi as his “experiments with Truth.” The autobiography provides a look at his moral and spiritual development from his birth in Gujarat in 1869 through the beginnings of his practice of “satyagraha” (nonviolent resistance) in India in the early 1900s. It explores foundational periods in his life such as his childhood in Gujarat, his arranged marriage at a young age, his education in England, and the early stages of his professional and political life in South Africa.",
@@ -10486,6 +10852,12 @@
    "The book’s legacy can be found in the works of other writers. Most notably, C. S. Lewis incorporated several elements in his <i>Chronicles of Narnia</i>: the Calormene civilization of <i>The Horse and His Boy</i> draws heavily from <i>The Amulet</i>’s Babylon, and the episode in <i>The Magician’s Nephew</i> where Jadis, the White Witch, causes chaos during her short stay in London is also a direct homage to the aforementioned visit from the Queen. The format of these stories, where a group of people take their audience on adventures through time and space to learn about distant cultures, is an uncanny precursor to the popular British TV series <i>Doctor Who</i>."
   ],
   "commit": "e04fcb3ff673477648f550412c117320592c956f"
+ },
+ "the-story-of-the-greeks": {
+  "paras": [
+   "The history of ancient Greece for young readers, in more than a hundred short chapters. It begins with the first comers and the war at Troy, goes on by way of Sparta, Athens, Socrates, and Alexander, and ends when Greece becomes a province of Rome."
+  ],
+  "ours": true
  },
  "the-story-of-the-treasure-seekers": {
   "paras": [
@@ -10718,6 +11090,12 @@
   ],
   "commit": "3b66a81212f4bcd5b8558b76338f5ce662fee5a1"
  },
+ "the-travels-of-sir-john-mandeville": {
+  "paras": [
+   "The writer says he is a knight of St. Albans who set out in 1322 and saw Jerusalem, Egypt, India, and China. Nobody knows who he was or how far he went, and most of the book comes from other books. It tells of dog-headed men and trees that bear lambs, and it was copied and read all over Europe. This is the English of the Cotton manuscript, in modern spelling."
+  ],
+  "ours": true
+ },
  "the-triumph-of-the-scarlet-pimpernel": {
   "paras": [
    "At one of Robespierre’s “Fraternal Suppers,” a young man denounces Robespierre but is saved by an asthmatic vagabond. The young man flees to the home of his friend Theresia Cabarrus, who is engaged to one of the most important men in the government, and who is also desired by Robespierre himself. When the young man disappears from her home, allegedly at the hands of the Scarlet Pimpernel, the ever-present Chauvelin enlists her help in trying to capture the elusive Pimpernel. Events lead to the Pimpernel’s wife being kidnapped, and once again the Pimpernel has to use all of his wits to escape Chauvelin’s clutches with his life, and wife, intact.",
@@ -10903,6 +11281,12 @@
   ],
   "commit": "08afa9606fb7e7b5b2892a9ab4b0d9dcec7b8840"
  },
+ "the-wars-of-the-jews": {
+  "paras": [
+   "Josephus commanded in Galilee against Rome, was taken, and was with the Roman army when Jerusalem fell in the year 70. His seven books tell of the revolt from its causes to the end at Masada. He knew both sides, and each had reason to mistrust him."
+  ],
+  "ours": true
+ },
  "the-water-babies": {
   "paras": [
    "Uneducated and regularly mistreated by his master, his filth only matched by his moral and spiritual baseness, Tom is a typical Victorian chimney sweep. While on a special job at a noble’s estate, prejudice pins a crime on him and he flees in fear of retaliation. The chase eventually takes him to a stream in which he bathes for the first time and, doing so, finds himself reborn as a water-baby. Now a denizen of the fairy world, so close yet so alien to ours, Tom begins a journey of moral and spiritual growth. Through the teachings of the fairies, he is made aware of the consequences of his own cruelty and ignorance, for which he learns to own up to, and ultimately understands the importance of doing as he would be done by.",
@@ -10936,6 +11320,12 @@
    "The theology laid out by Moody in this book is explicitly non-denominational in nature, relying on specific examples in the Bible to make its points rather than the history or tradition of any particular church or denomination—a philosophy which has been highly influential in American evangelical Christianity."
   ],
   "commit": "f5159beafe82d81fbe12ea6ff64349600fcdb7b7"
+ },
+ "the-way-to-wealth": {
+  "paras": [
+   "For the last of his almanacs Benjamin Franklin had an old man, Father Abraham, speak to a crowd waiting for a sale to begin, in sayings out of Poor Richard. The people listen, approve, and at once do the contrary. Many of the proverbs are still in use."
+  ],
+  "ours": true
  },
  "the-way-we-live-now": {
   "paras": [
@@ -10999,6 +11389,12 @@
   ],
   "commit": "12c3b629f695038d47c8217b6ee18acd21b261e5"
  },
+ "the-will-to-believe": {
+  "paras": [
+   "Ten essays by William James, who gave most of them first as talks. The one that names the book argues that where proof cannot be had and a choice must be made, a person has a right to believe. Others ask whether life is worth living, what makes a great man, and what research into spirits had shown."
+  ],
+  "ours": true
+ },
  "the-windfairies": {
   "paras": [
    "<i>The Windfairies</i> is Mary De Morgan’s third and final collection of fairy tales. Like its predecessors, it draws inspiration from other stories in the fairy tale genre. Among the tales in this collection are “Vain Kesta,” a story about pride and greed, “The Story of a Cat,” which tells of how a miser learns to care for other people, and the titular “The Windfairies,” a fairy tale in a more traditional mode that involves fairies and a young woman. Intelligent animals, supernatural beings, and moral lessons appear in some degree across all stories."
@@ -11045,6 +11441,12 @@
   ],
   "commit": "419ec7fd0e299e4a683d89f4e4312a3f92235be2"
  },
+ "the-wonders-of-the-invisible-world": {
+  "paras": [
+   "Cotton Mather, a minister in Boston, wrote this defense of the witch trials at Salem while people were still in jail. He gives an account of five of the trials. With it is his father Increase Mather’s <i>Cases of Conscience</i>, which warned the judges against evidence from specters. It is read now to learn how such a thing could happen."
+  ],
+  "ours": true
+ },
  "the-wood-beyond-the-world": {
   "paras": [
    "William Morris is famous in no small part for his contributions to defining the genre of modern fantasy literature, and <i>The Wood Beyond the World</i> is a classic example of that influence. Written in a purposefully antiquated prose style reminiscent of Sir Thomas Malory or other aged fairy tales, <i>The Wood Beyond the World</i> can be difficult for some readers; but those who follow through will enjoy a charming and influential series of picaresque adventures.",
@@ -11072,6 +11474,12 @@
    "S. Fowler Wright originally intended to write a trilogy. The first part, <i>The Amphibians</i> was published in 1924, followed by the second part in 1929. The third part was never written. This edition includes both published parts, with the ending being a symptom of Wright’s having left the trilogy incomplete."
   ],
   "commit": "501197aaf20ba1f9c8f7e821058bb3c64e37deea"
+ },
+ "the-world-i-live-in": {
+  "paras": [
+   "Helen Keller had been asked so often how she knew the world without sight or hearing that she wrote this book to answer. She tells what hands say, what she learns from smell and from the shaking of a floor, what she dreams, and what it was to have no words at all."
+  ],
+  "ours": true
  },
  "the-world-set-free": {
   "paras": [
@@ -11158,6 +11566,12 @@
    "As the vacation winds down, we’re left with a biting lampoon of the elites who suppose themselves to be at the height of art and culture—the kinds of personalities that arise in every generation, sure of their own greatness but unable to actually contribute anything to the world of art and culture that they feel is so important."
   ],
   "commit": "8f94079c47dcd12a59232955577c8794ad9ff670"
+ },
+ "three-ghost-stories": {
+  "paras": [
+   "In “The Signal-Man” a man alone in a railway cutting sees a figure at the mouth of the tunnel before each accident. In “The Trial for Murder” a juryman counts one more on the jury than the twelve there should be. The third is about a haunted house, and is mostly in fun."
+  ],
+  "ours": true
  },
  "three-lives": {
   "paras": [
@@ -11344,6 +11758,12 @@
    "The country estate is a charming character in its own right, with interesting features like “fairy houses” maintained through generations due to a clause in a will, a family curse, a museum for precious artifacts, secret passages, ruins, and an old quarry."
   ],
   "commit": "0ec1138813e5c4ce8ac26468c39da24ee1c4978b"
+ },
+ "tragic-sense-of-life": {
+  "paras": [
+   "Miguel de Unamuno begins with the man of flesh and bone, who is born, suffers, and does not want to die. Reason tells that man he must, and the heart will not have it. Out of the quarrel, Unamuno says, come faith, doubt, and all philosophy, with Don Quixote for its patron."
+  ],
+  "ours": true
  },
  "travel-essays": {
   "paras": [
@@ -11935,6 +12355,12 @@
    "George MacDonald’s earliest published work, and his only poetic drama, <i>Within and Without</i> chronicles a monk’s journey to know God as he experiences love, death, and joy. Notably, it contains one of MacDonald’s earliest works of fantasy prose: a passage read by Julian from the fictitious book, <i>The Singer</i>."
   ],
   "commit": "562e9e26c95600a198fe96c0e76c008bd2883cdc"
+ },
+ "wives-and-daughters": {
+  "paras": [
+   "Molly Gibson, a country doctor’s only child, is seventeen when her father marries again and brings home a silly stepmother and a dazzling stepsister. Elizabeth Gaskell’s last novel is a comedy of a small town and a study of what people hide. She died with one chapter to write, and her editor tells how it was to end."
+  ],
+  "ours": true
  },
  "wizard-of-oz": {
   "paras": [

@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (books-gutenberg): 96 more books (2026-12-23)
+
+- `scripts/import-gutenberg.mjs` reads Project Gutenberg's web pages, which mark their headings, notes, and page numbers as the plain texts do not. It finds the chapters by the page's own headings, leaves out notes, captions, page numbers, contents, and publishers' lists, and hands the rest to the Standard Ebooks importer, so both kinds of book are cut and checked by the same rules. `scripts/lib/gutenberg-books.json` lists the books, with what each needed said of it, and `scripts/fetch-gutenberg.mjs` saves the pages from a mirror Gutenberg names for programs.
+- Every book holds every word it was given (0 missing, 0 extra), and what was left out before that is listed for each in its report, which was searched for passages that belong to the book.
+- Read in samples by second readers (coding agents, not people): 43,000 words of the first 25 books, and three passages from each of 72 more. The faults they found, footnotes in the text, lost first letters, lines of title pages, lists of contents, and words in capitals, became rules for every book. The books were not read whole.
+- Left out of the batch for faults or for what they say: a treatise on color full of diagrams, a school reader printed with its words cut into syllables, and a businessman's memoir that turns on Jews.
+- The descriptions are our own, and a book page says where its text is from. A book with no cover picture has one drawn in CSS from its title and its author.
+- `sync-standard-ebooks.mjs check` asks GitHub for the list of repositories, in place of the site's feed. It is not tested yet.
+
 ## Release TBA (poems-shared): 23,896 more poems (2026-12-23)
 
 - `scripts/import-verse.mjs` cuts poems out of 254 books of verse from Standard Ebooks (GitHub only), Project Gutenberg, and two books proofread at Wikisource, into `src/data/poems/`, one file for a book. `scripts/verse/` holds the sources, the poets, and the rules. `scripts/check-verse-source.mjs` compares every poem with its book by a reading that shares nothing with the importer, and holds back what does not agree, or stops before the book does (`src/data/poems-held.json`).

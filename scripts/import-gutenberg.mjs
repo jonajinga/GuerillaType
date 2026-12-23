@@ -35,11 +35,15 @@
      begin    the line the book begins at, where no heading marks it
      alone    true: a chapter's title goes without its part's
      titles   { "as printed": "as shown" }
+     lines    what a line set as a paragraph says when it is a chapter's
+              name, where the page has no headings
+     named    true where a numbered chapter's name is its first line
+     keep     true where the numbers before the chapters' names stay
      drop     classes left out besides the usual */
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { parseXml, importChecked, bookWords, wordsOf } from "./import-standard-ebooks.mjs";
+import { parseXml, importChecked, keepInitials, bookWords, wordsOf } from "./import-standard-ebooks.mjs";
 
 const CACHE = ".cache/gutenberg", LIST = "scripts/lib/gutenberg-books.json";
 const LAT = "Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml".split(" ");
@@ -76,7 +80,7 @@ export function flow(body, row = {}) {
   const inline = (n) => {
     if (n.text != null) return esc(n.text);
     if (n.name === "br") return "<br/>";
-    if (n.name === "img" || n.name === "hr") return n.name === "img" && /^[A-Z“"']{1,2}$/.test(n.attrs.alt || "") ? n.attrs.alt : "";
+    if (n.name === "img" || n.name === "hr") return n.name === "img" && /^(Drop (?:Case|Cap) )?[A-Z“"']{1,2}$/i.test(n.attrs.alt || "") ? n.attrs.alt.replace(/^Drop \w+ /i, "").toUpperCase() : "";
     if (toNote(n) || (n.name === "sup" && /^\W*\d*\W*$/.test(plain(n)))) return "";
     if (isNote(n)) { if (!/^\W*(\[?(pg|p\.|page)?\s*[\divxlc]+\]?)?\W*$/i.test(plain(n))) say(n, "a note or a caption"); return ""; }
     const inner = (n.children || []).map(inline).join("");
@@ -136,17 +140,38 @@ export function flow(body, row = {}) {
     let x = "", note = "";
     for (let i = 0; i < p.x.length; i++) {
       const c = p.x[i];
-      if (!open && c === "[" && /^\[_?\s*(foot|illus|side|transcriber)/i.test(p.x.slice(i, i + 20).replace(/<[^>]+>/g, ""))) { open = 1; continue; }
+      if (!open && c === "[" && /^\[[_*]?\s*(foot|illus|side|transcriber)/i.test(p.x.slice(i, i + 20).replace(/<[^>]+>/g, ""))) { open = 1; continue; }
       if (open) { if (c === "[") open++; else if (c === "]") open--; if (c === "<") { const e = p.x.indexOf(">", i); if (/^<\/?(p|blockquote)/.test(p.x.slice(i, e + 1))) x += p.x.slice(i, e + 1); i = e; } else note += c; continue; }
       x += c;
     }
     if (note.trim()) out.push(["a note in the text", tidy(note).slice(0, 200), tidy(note).split(" ").length]);
-    x = x.replace(/\s?\[\d{1,3}\]/g, "").replace(/(^|[\s>])\*[a-z]{1,2}(?=[\s<.,;:]|$)/g, "$1");
+    x = x.replace(/\s?\[(\d{1,3}|\*+)\]/g, "").replace(/(^|[\s>])\*[a-z]{1,2}(?=[\s<.,;:]|$)/g, "$1");
     if (row.refs) { if (/^<p>\s*\(\d{1,2}\)/.test(x)) { out.push(["a note under the text", tidy(x.replace(/<[^>]+>/g, "")).slice(0, 200), x.split(" ").length]); continue; } x = x.replace(/\s?\(\d{1,2}\)/g, ""); }
+    x = x.replace(/\s?\{(illust(ration)?|sic|signature)\.?\}/gi, "").replace(/\s*[{}]\s*/g, " ");
     x = x.replace(/ {2,}/g, " ").replace(/ ([,.;:])/g, "$1").replace(/ <\/p>/g, "</p>");
     if (x.replace(/<[^>]+>/g, "").trim()) kept.push({ ...p, x });
   }
-  return { parts: kept, out };
+  /* A note under its paragraph, both marked with a star. */
+  if (kept.some((p) => p.x && /[\p{L}.,;:”"')] ?\*(?=[\s.,;:)<]|$)/u.test(p.x))) {
+    for (let i = kept.length - 1; i >= 0; i--) if (kept[i].x) {
+      const t = tidy(kept[i].x.replace(/<[^>]+>/g, " "));
+      if (/^\*+ ?[\p{L}(“"‘]/u.test(t)) { out.push(["a note under the text", t.slice(0, 200), t.split(" ").length]); kept.splice(i, 1); }
+      else kept[i] = { ...kept[i], x: kept[i].x.replace(/([\p{L}.,;:”"')]) ?\*+(?! \*)(?=[\s.,;:)<]|$)/gu, "$1") };
+    }
+  }
+  /* A rule drawn with dashes is no text. */
+  const text = (p) => tidy(p.x.replace(/<[^>]+>/g, " "));
+  const JOIN = /^(\p{Ll}|\p{Lu}{2})/u;
+  let all = kept.filter((p) => p.h || /[\p{L}\d]/u.test(text(p)));
+  /* A first letter that was a picture belongs to the word after it. */
+  all = all.flatMap((p, i) => {
+    const next = all[i + 1], prev = all[i - 1], one = (q) => q?.x && /^[A-Z“"']{1,2}$/.test(text(q));
+    if (one(p) && next?.x && JOIN.test(text(next))) return [];
+    if (p.x && one(prev) && JOIN.test(text(p))) return [{ ...p, x: p.x.replace(/^((?:<[^>]+>)*)/, (m) => m + text(prev)) }];
+    return [p];
+  });
+  if (row.lines) { const re = new RegExp(row.lines); all = all.map((p) => (p.x && text(p).length < 100 && re.test(text(p)) ? { h: 2, t: text(p) } : p)); }
+  return { parts: all, out };
 }
 const verseOf = (t) => `<blockquote epub:type="z3998:verse"><p>${t.split("\n").filter((l) => l.trim()).map((l) => `<span>${esc(tidy(l))}</span>`).join("<br/>")}</p></blockquote>`;
 
@@ -162,6 +187,26 @@ export function titleCase(t) {
     return w.map((x, i) => (w.length > 3 && i && i < w.length - 1 && SMALL.has(x.toLowerCase()) && !/[:.—;]$/.test(w[i - 1]) ? x.toLowerCase() : x)).join(" ");
   }
   return t.toLowerCase().split(" ").map((w, i, a) => (/^\W*[ivxlc]+(\W*|[.:]\W.*)$/.test(w) && (w.length > 1 || i > 0) && !/^\W*(mix|civil|dim|mild|ill|did|lid)\W*$/.test(w) ? w.toUpperCase() : i && i < a.length - 1 && SMALL.has(w) && !/[:.—]$/.test(a[i - 1]) ? w : w.replace(/(^|[-—“‘("'’])(\p{L})/gu, (m, q, c, at) => (at > 0 && /['’]/.test(q) ? m : q + c.toUpperCase())))).join(" ");
+}
+
+/* A heading's name: no mark of a note, no comma at its end. */
+const nameOf = (h, row) => row.titles?.[h] ?? titleCase(h.replace(/\s*\[[\s\d]*\]/g, "").replace(/\s+([.,;])/g, "$1").replace(/[,;:]$/, ""));
+/* A heading of the title page: by whom, or the writer's or the
+   translator's name alone. */
+const titlePage = (h, row) => !/^(the|a|life)\b/i.test(h) && (/^(by|written|translated|edited|retold|illustrated)\b/i.test(h) || [row.author, row.translator].some((n) => n && h.length < n.length + 14 && new RegExp(`\\b${n.split(" ").at(-1)}\\b`, "i").test(h)));
+
+/* The numbers printed before the names ("III.—TO HIS BROTHER", "XII THE
+   GIANT'S PUPIL") go, as they do from "Chapter XII: The Giant's Pupil";
+   but where two chapters would then have one name, they stay. */
+const NUM = /^(?:(?:chapter|part|lecture|letter)\s+)?([IVXLC]+|\d+)(?:\s*[.:]\s*[—–-]?\s*|\s*[—–]\s*|\s+)(?=\S*[A-Za-z“‘])/i;
+function unnumber(chapters) {
+  const hit = chapters.filter((c) => NUM.test(c.title));
+  if (hit.length < 3 || !hit.some((c) => /^\W*(chapter |part |lecture |letter )?(II|2)\b/i.test(c.title))) return;
+  const bare = (c) => { const t = c.title.replace(NUM, ""); return t === t.toUpperCase() ? titleCase(t) : titleCase(t[0].toUpperCase() + t.slice(1)); };
+  const name = (c) => `${c.part}|${bare(c)}`, count = {};
+  for (const c of hit) count[name(c)] = (count[name(c)] || 0) + 1;
+  const twins = new Set(hit.filter((c) => count[name(c)] > 1));
+  for (const c of hit) c.title = twins.has(c) ? `${bare(c)} (${c.title.match(NUM)[1].toUpperCase()})` : bare(c);
 }
 
 /* The chapters: [{ part, title, x: [...] }]. */
@@ -186,8 +231,8 @@ export function chaptersOf(parts, row) {
     if (p.h && flat.some((re) => re.test(p.t))) p = { h: 9, t: p.t };
     if (p.h && ended) ended = false;
     if (p.h && (levels.includes(p.h) || p.h < levels[0])) {
-      const t = row.titles?.[p.t] ?? titleCase(p.t);
-      off = SKIP.test(p.t) || skip.some((re) => re.test(p.t));
+      const t = nameOf(p.t, row);
+      off = SKIP.test(p.t) || skip.some((re) => re.test(p.t)) || (!chapters.some((c) => c.x.length > 3) && !row.titles?.[p.t] && titlePage(p.t, row));
       if (off) { cur = null; out.push(["a part left out", p.t, 0]); continue; }
       if (!levels.includes(p.h)) { if (row.from || chapters.length) { cur = { part: "", title: t, x: [] }; chapters.push(cur); bare = true; } continue; }
       /* "Chapter I" and then its name, in two headings of one level. */
@@ -195,13 +240,13 @@ export function chaptersOf(parts, row) {
       if (p.h !== deep && levels.length > 1) { part = t; cur = { part: "", title: t, x: [], over: 1 }; chapters.push(cur); bare = false; continue; }
       /* "A Voyage to Lilliput", with nothing under it, and then "Chapter I":
          its chapters go by its name. */
-      if (cur && !cur.x.length && !NUMBERED.test(cur.title) && NUMBERED.test(t) && levels.length === 1) under = cur.title;
+      if (cur && !cur.x.length && !NUMBERED.test(cur.title) && NUMBERED.test(t) && levels.length === 1) under = same(cur.title, row.title) || titlePage(cur.title, row) ? "" : cur.title;
       else if (!NUMBERED.test(t)) under = "";
       cur = { part: row.alone ? "" : levels.length > 1 ? part : under, title: t, x: [] }; chapters.push(cur); bare = true;
       continue;
     }
     if (off || !cur) { const w = (p.x || p.t).replace(/<[^>]+>/g, " "); out.push([off ? "a part left out" : "before the first chapter", tidy(w).slice(0, 160), tidy(w).split(" ").length]); continue; }
-    if (p.h) { if (!cur.x.length && bare && /^(chapter|book|letter|lecture|part)?\s*[IVXLC\d]+\.?$/i.test(cur.title)) { cur.title = `${cur.title.replace(/\.$/, "")}: ${row.titles?.[p.t] ?? titleCase(p.t)}`; bare = false; } else cur.x.push(`<p>${esc(p.t)}</p>`); continue; }
+    if (p.h) { if (!cur.x.length && bare && /^(chapter|book|letter|lecture|part)?\s*[IVXLC\d]+\.?$/i.test(cur.title)) { cur.title = `${cur.title.replace(/\.$/, "")}: ${nameOf(p.t, row)}`; bare = false; } else cur.x.push(`<p>${esc(p.t)}</p>`); continue; }
     if (stop && stop.test(p.x.replace(/<[^>]+>/g, " "))) { ended = true; }
     if (ended) { out.push(["after the end", tidy(p.x.replace(/<[^>]+>/g, " ")).slice(0, 160), 1]); continue; }
     if (begin && !begun) { if (!begin.test(tidy(p.x.replace(/<[^>]+>/g, " ")))) { out.push(["before the beginning", tidy(p.x.replace(/<[^>]+>/g, " ")).slice(0, 160), 1]); continue; } begun = true; }
@@ -210,11 +255,30 @@ export function chaptersOf(parts, row) {
   /* "The End", a heading for notes with none under it, and what a
      transcriber says of the file. */
   const words = (x) => tidy(x.replace(/<[^>]+>/g, " "));
+  for (const c of chapters) c.x = c.x.filter((x) => !/^return to contents$/i.test(words(x)));
   for (const c of chapters) c.x = c.x.filter((x) => { const t = words(x), no = /^(foot)?notes?[:.]?$/i.test(t) || /\b(this|the) e-?book\b|project gutenberg|transcriber/i.test(t); if (no) out.push(["not the book's words", t.slice(0, 160), 1]); return !no; });
+  for (const c of chapters) if (c.x.length === 1 && /^[IVXLC\d]*\.?$/.test(words(c.x[0]))) c.x = [];
+  /* A list of the chapters set as if it were the chapters. */
+  for (const c of chapters) { const twin = c.x.length < 4 && chapters.find((d) => d !== c && d.x.length > 9 && same(d.title, c.title) && (d.part === c.part || !NUMBERED.test(c.title))); if (twin && !row.keep) { out.push(["a contents list", `${c.title}: ${c.x.map(words).join(" ")}`.slice(0, 160), 1]); c.x = []; } }
+  /* "Chapter I", and its name set as a line of the text. */
+  const named = row.named && new RegExp(row.named === true ? "." : row.named, "i");
+  if (named) for (const c of chapters) if (named.test(c.title) && c.x.length > 1 && NUMBERED.test(c.title) && words(c.x[0]).length < 300) { const n = c.x.shift(); c.title = `${c.title.replace(/\.$/, "")}: ${nameOf(words(n), row)}`; }
+  if (!row.keep) unnumber(chapters);
+  for (const c of chapters) if (same(c.part, c.title)) c.part = "";
   /* A chapter's name set again as its first line. */
   for (const c of chapters) if (c.x.length > 1 && same(words(c.x[0]), c.title.replace(/^.*?: /, ""))) c.x.shift();
   /* Nor does a chapter open on the number of its first section. */
   for (const c of chapters) if (c.x.length > 1 && /^([IVXLC]+|\d{1,2})\.?$/.test(words(c.x[0]))) c.x.shift();
+  /* A row of figures from a table, a lone number that marked a section,
+     and the owner of a photograph. */
+  const FIGURES = (t) => { const w = t.split(" "), n = w.filter((v) => /\d/.test(v)).length; return w.length > 12 && n > w.length * 0.4; };
+  for (const c of chapters) c.x = c.x.filter((x) => { const t = words(x), why = FIGURES(t) ? "a table" : /^([IVXLC]+|\d{1,3})\.?$/.test(t) && c.x.length > 1 ? "a section's number" : /^©/.test(t) ? "not the book's words" : ""; if (why) out.push([why, t.slice(0, 160), t.split(" ").length]); return !why; });
+  /* A line all in capitals is set as a title is. */
+  for (const c of chapters) c.x = c.x.map((x) => { const t = words(x); return !/\p{Ll}/u.test(t) && t.split(" ").length > 3 && (t.match(/\p{Lu}/gu) || []).length > 12 && /^<p>/.test(x) && !/<br/.test(x) ? `<p>${esc(titleCase(t))}${/[.]$/.test(t) ? "." : ""}</p>` : x; });
+  /* Words an old book sets in capitals to open a chapter. */
+  const text = chapters.map((c) => c.x.map(words).join(" ")).join(" "), seen = (w) => (text.match(new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, "gu")) || []).length;
+  for (const c of chapters) if (c.x.length) c.x[0] = c.x[0].replace(/^((?:<[^>]+>)*[“‘"']?\p{Lu})\s*<b>(\p{Lu}+)<\/b>/u, "$1$2").replace(/^(<p>)<b>(\p{Lu}+)<\/b>/u, "$1$2");
+  for (const c of chapters) if (c.x.length) c.x[0] = c.x[0].replace(/^((?:<[^>]+>|[“‘"'\s])*)((?:[AI]\s(?=\p{Lu}{2}))?\p{Lu}[\p{Lu}’']+(?:[\s,]+(?:\p{Lu}[\p{Lu}’']+|[AI](?=\s\p{Lu}\p{Lu})))*)(?=[\s,;]+(?:<[^>]+>)*[“‘"']?(?:\p{Ll}|I\b|\p{Lu}[\p{Ll}. ]))/u, (m, a, b) => a + b.split(/([\s,]+)/).map((w, k) => { if (!/\p{Lu}{2}|\p{Lu}['’]\p{Lu}/u.test(w)) return w; const low = w.toLowerCase(), cap = low.replace(/\p{L}/u, (l) => l.toUpperCase()); if (/^I['’]/.test(w)) return `I${low.slice(1)}`; return !k || !seen(low) || seen(cap) > seen(low) ? cap : low; }).join(""));
   const end = chapters.filter((c) => c.x.length).at(-1);
   while (end && end.x.length > 1 && /^(the end|finis|end|\*+)[.!]?$/i.test(words(end.x.at(-1)))) end.x.pop();
   return { chapters: chapters.filter((c) => c.x.length), out };
@@ -254,6 +318,7 @@ export function importGutenberg(row) {
   fs.writeFileSync(path.join(epub, "text/body.xhtml"), `<html><body epub:type="bodymatter">${ch.map((c, i) => `<section id="c${i}"><h2>${esc(c.title)}</h2>${c.x.join("")}</section>`).join("")}</body></html>`);
   fs.writeFileSync(path.join(epub, "toc.xhtml"), `<html><body><nav epub:type="toc"><ol>${ch.map((c, i) => `<li><a href="text/body.xhtml#c${i}">${esc(c.part && !c.over ? `${c.part}, ${c.title}` : c.title)}</a></li>`).join("")}</ol></nav></body></html>`);
   let r;
+  keepInitials();
   try { r = importChecked(dir, { slug: row.slug }); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   const book = r.book;
   book.year = String(row.year); book.pubYear = row.year;
