@@ -1,0 +1,125 @@
+/* The controls as machinery. Needs the tokens of trial.css. */
+.ctl{
+  --plate:color-mix(in srgb,var(--fg-0) 6%,var(--bg-0));
+  --line:var(--fg-0);
+  --base:color-mix(in srgb,var(--fg-0) 27%,var(--bg-0));
+  --shade:color-mix(in srgb,var(--base) 80%,#000);
+  --lit:color-mix(in srgb,var(--base) 55%,#fff);
+  --deep:color-mix(in srgb,var(--fg-0) 66%,var(--bg-0));
+  --brass:#96701A;--glass:#2F7488;--liquid:#A4542A;--glow:#B26A00;--wood:#8A5A34;
+  --stage:80px;--col:64px;
+  position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;min-height:118px;padding:5px 6px 5px;
+  border:1px solid var(--rule);border-radius:10px;background:var(--plate);color:var(--fg-0);
+}
+:root[data-theme=dark] .ctl{
+  --plate:color-mix(in srgb,var(--fg-0) 8%,var(--bg-0));
+  --base:color-mix(in srgb,var(--fg-0) 36%,var(--bg-0));
+  --shade:color-mix(in srgb,var(--base) 74%,#000);
+  --lit:color-mix(in srgb,var(--base) 70%,#fff);
+  --deep:#000;
+  --brass:#B88F2E;--glass:#73B4C8;--liquid:#D27B45;--glow:#F0B445;--wood:#A9744A;
+}
+/* the two screws of the console plate */
+.ctl::before,.ctl::after{content:"";position:absolute;top:5px;width:7px;height:7px;border-radius:50%;
+  background:linear-gradient(135deg,transparent 42%,var(--line) 43% 57%,transparent 58%),var(--brass)}
+.ctl::before{left:5px}.ctl::after{right:5px}
+.ctl-name{min-height:20px;padding:0 17px;font-size:16px;font-weight:600;line-height:20px;text-align:center}
+.ctl-name b,.ctl-word b{font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.ctl-stage{flex:1;display:flex;min-width:0}
+.ctl-side .ctl-stage{align-items:center;gap:3px}
+.ctl-under .ctl-stage{flex-direction:column;justify-content:center;gap:2px}
+.ctl-art{min-width:0}
+.ctl-side .ctl-art{flex:1;height:var(--stage)}
+.ctl-under .ctl-art{height:calc(var(--stage) - 19px)}
+.ctl-art svg{display:block;width:100%;height:100%;overflow:visible}
+
+.ctl-sets{font-size:13px;line-height:16px}
+.ctl-set{display:flex;align-items:center;gap:2px;font-weight:400;color:var(--fg-2);white-space:nowrap}
+.ctl-set.at{font-weight:800;color:var(--fg-0)}
+.ctl-set.want{font-weight:700;color:var(--fg-0)}
+.ctl-set.want .ctl-word{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:2px}
+.ctl-arrow{flex:none;width:10px;height:10px;fill:currentColor;visibility:hidden}
+.want>.ctl-arrow{visibility:visible}
+.ctl-side .ctl-sets{position:relative;flex:none;width:var(--col);height:var(--stage)}
+.ctl-side .ctl-set{position:absolute;left:0;transform:translateY(-50%)}
+.ctl-under .ctl-sets{display:grid;grid-template-columns:1fr 1fr;align-items:end}
+.ctl-under .ctl-sets[data-n="3"]{grid-template-columns:1fr 1fr 1fr}
+.ctl-under .ctl-set{justify-self:center}
+.ctl-under .ctl-arrow{width:9px;height:9px}
+
+/* ------------ the drawing ------------ */
+.ctl svg .b,.ctl svg .s,.ctl svg .h,.ctl svg .d,.ctl svg .p,.ctl svg .br,.ctl svg .bs,.ctl svg .wd,.ctl svg .lq,.ctl svg .gl,.ctl svg .gw{stroke:var(--line);stroke-width:2;stroke-linejoin:round}
+.ctl svg .b{fill:var(--base)}.ctl svg .s{fill:var(--shade)}.ctl svg .h{fill:var(--lit)}.ctl svg .d{fill:var(--deep)}
+.ctl svg .p{fill:var(--bg-0)}.ctl svg .br{fill:var(--brass)}.ctl svg .bs{fill:color-mix(in srgb,var(--brass) 72%,#000)}
+.ctl svg .br0{fill:var(--brass)}.ctl svg .wd{fill:var(--wood)}.ctl svg .wd0{fill:color-mix(in srgb,var(--wood) 60%,#000)}
+.ctl svg .lq{fill:var(--liquid)}.ctl svg .lq0{fill:var(--liquid)}.ctl svg .lqc{fill:var(--liquid);stroke:var(--line);stroke-width:2}
+.ctl svg .gl{fill:color-mix(in srgb,var(--glass) 20%,var(--bg-0));stroke:var(--glass);stroke-width:2.6}
+.ctl svg .gl0{fill:none;stroke:var(--glass);stroke-width:2.6}
+.ctl svg .gw{fill:var(--glow);stroke-width:1.4}.ctl svg .gwf{fill:var(--glow);opacity:.4}
+.ctl svg .p0{fill:#fff3d0}.ctl svg .f{fill:var(--line);stroke:none}
+.ctl svg .th{stroke-width:1.2}
+.ctl svg path.th,.ctl svg .th0{fill:none;stroke:var(--line);stroke-width:1.2;stroke-linecap:round}
+.ctl svg path.br.th,.ctl svg circle.br.th{fill:var(--brass)}.ctl svg path.p.th{fill:var(--bg-0)}
+.ctl svg path.wd.th{fill:var(--wood)}
+.ctl svg .ln,.ctl svg .mk,.ctl svg .frame,.ctl svg .st,.ctl svg .wave,.ctl svg .ray{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ctl svg .mk{stroke-width:1.5}.ctl svg .hv{stroke-width:3.4}.ctl svg .frame{stroke-width:4}
+.ctl svg .st{stroke-width:1.4;stroke-dasharray:3 3}
+.ctl svg .wave{stroke-width:2.8}
+.ctl svg .ray{stroke:var(--glow);stroke-width:3}
+.ctl svg .hl,.ctl svg .gh{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;opacity:.6}
+.ctl svg .fold{fill:none;stroke:#000;stroke-width:2.4;opacity:.28;stroke-linecap:round}
+.ctl svg .cu,.ctl svg .cb,.ctl svg .cw,.ctl svg .leafy,.ctl svg .wire,.ctl svg .noodle,.ctl svg .spout,.ctl svg .hoop,.ctl svg .rim,.ctl svg .rimu,.ctl svg .pipe,.ctl svg .pipeu,.ctl svg .teeth,.ctl svg .steam,.ctl svg .ring{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ctl svg .cu{stroke:var(--line);stroke-width:6}
+.ctl svg .cb{stroke:var(--brass);stroke-width:2.8}
+.ctl svg .cw{stroke:var(--wood);stroke-width:2.8}
+.ctl svg .leafy{stroke:#4C7A3A;stroke-width:3.2;stroke-dasharray:6 2}
+.ctl svg .cu,.ctl svg .cw,.ctl svg .leafy{vector-effect:non-scaling-stroke}
+.ctl svg .rimu{stroke:var(--line);stroke-width:7}.ctl svg .rim{stroke:var(--brass);stroke-width:4}
+.ctl svg .wire{stroke:var(--line);stroke-width:1.8}
+.ctl svg .noodle{stroke:var(--brass);stroke-width:1.8}
+.ctl svg .spout{stroke:var(--line);stroke-width:6}
+.ctl svg .hoop{stroke:var(--brass);stroke-width:4}
+.ctl svg .ring{stroke:var(--line);stroke-width:2.6}
+.ctl svg .pipeu{stroke:var(--line);stroke-width:18;stroke-linecap:butt}.ctl svg .pipe{stroke:var(--base);stroke-width:14;stroke-linecap:butt}
+.ctl svg .teeth{stroke:var(--line);stroke-width:5;stroke-dasharray:2 2.4;stroke-linecap:butt}
+.ctl svg .steam{stroke:var(--line);stroke-width:2.2}
+.ctl svg .coil{fill:var(--wood);stroke:var(--line);stroke-width:2}
+.ctl svg .halo{fill:var(--glow);opacity:.3}
+
+.ctl svg .slot,.ctl svg .slotu,.ctl svg .rod,.ctl svg .rodu{fill:none;stroke-linecap:round}
+.ctl svg .slotu{stroke:var(--line);stroke-width:8}.ctl svg .slot{stroke:var(--deep);stroke-width:5}
+.ctl svg .rodu{stroke:var(--line);stroke-width:9}.ctl svg .rod{stroke:var(--brass);stroke-width:5}
+
+/* ------------ moving ------------ */
+.ctl [data-m]{transition:transform .35s cubic-bezier(.34,1.5,.55,1),opacity .35s linear}
+.ctl.worked .ctl-art{animation:ctl-thud .35s ease-out .28s}
+@keyframes ctl-thud{35%{transform:translateY(2px)}70%{transform:translateY(-1px)}}
+.ctl.urgent .ctl-art svg{animation:ctl-shake .5s linear infinite}
+@keyframes ctl-shake{
+  25%{transform:translateX(calc(-.4px - var(--urgent) * 1.8px)) rotate(calc(var(--urgent) * -1.2deg))}
+  75%{transform:translateX(calc(.4px + var(--urgent) * 1.8px)) rotate(calc(var(--urgent) * 1.2deg))}
+}
+.ctl[data-spin=slow][data-kind=mill] [data-m=s]{animation:ctl-rock 2.4s ease-in-out infinite}
+.ctl[data-spin=fast][data-kind=mill] [data-m=s]{animation:ctl-rock 1s ease-in-out infinite}
+@keyframes ctl-rock{50%{rotate:14deg}}
+
+/* rung: a ring of ink and a swinging bell */
+.ctl.rung{border-color:var(--fg-0);box-shadow:0 0 0 3px var(--fg-0) inset,0 0 0 1px var(--fg-0);background:var(--bg-0)}
+.ctl-bell{display:none;position:absolute;top:4px;right:4px;width:19px;height:19px;fill:var(--fg-0);transform-origin:50% 8%}
+.ctl.rung .ctl-bell{display:block;animation:ctl-ring 1s ease-in-out infinite}
+.ctl.rung::after{display:none}
+@keyframes ctl-ring{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(18deg)}20%,40%{transform:rotate(-18deg)}}
+.ctl.held{outline:3px solid var(--focus);outline-offset:1px}
+
+/* a phone with its keyboard up: an ancestor says so */
+.short .ctl{--stage:63px;min-height:96px;padding:3px 6px 3px;gap:1px}
+.short .ctl-name{line-height:19px;min-height:19px;padding:0 14px;letter-spacing:-.01em}
+.short .ctl-under .ctl-art{height:calc(var(--stage) - 17px)}
+@media(min-width:900px){
+  .ctl{--stage:104px;--col:78px;min-height:150px;padding:8px 10px}
+  .ctl-name{font-size:18px;line-height:22px}
+  .ctl-sets{font-size:15px;line-height:18px}
+  .ctl-under .ctl-art{height:calc(var(--stage) - 22px)}
+}
+:root[data-motion=off] .ctl *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.ctl *{animation:none!important;transition:none!important}}

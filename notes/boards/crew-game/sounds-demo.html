@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crew game sounds</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 1rem/1.5 system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; }
+  .buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+  button { font: inherit; min-width: 44px; min-height: 44px; padding: .25rem .9rem; }
+  label { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1rem 0; min-height: 44px; }
+</style>
+</head>
+<body>
+<h1>Crew game sounds</h1>
+<p>Press a button to hear a sound. Built by sounds-check.mjs.</p>
+<div class="buttons" id="buttons"></div>
+<label>Combo <input type="range" id="combo" min="0" max="12" value="0"> <output id="combo-out">0</output></label>
+<label>Volume <input type="range" id="volume" min="0" max="100" value="30"> <output id="volume-out">30%</output></label>
+<label><input type="checkbox" id="loop"> Loop the engine putter (optional, off unless chosen)</label>
+<script type="module">
+/* The crew game's sounds, as data in the form of the site's game sounds:
+   { ms, long?, make(v) } with v.tone and v.noise. Small, warm, wooden, and
+   brassy. Every voice ends inside its sound's `ms`. `putter` is optional:
+   nothing plays it unless a person chooses it. */
+
+/* One small bell: a note, a fainter octave, and a brief bright strike. */
+const bell = (v, from, ms, peak, at = 0) => {
+  v.tone({ from, ms, peak, at });
+  v.tone({ from: from * 2, ms: ms * 0.6, peak: peak * 0.3, at });
+  v.tone({ from: from * 2.76, ms: ms * 0.3, peak: peak * 0.22, at });
+};
+
+const CREW_SOUNDS = {
+  /* A tiny slip of paper. */
+  order: { ms: 130, make: (v) => { v.noise({ band: 3400, ms: 45, peak: 0.16 }); v.noise({ band: 2500, ms: 60, peak: 0.13, at: 60 }); } },
+  /* A short toot down the speaking tube. */
+  call: { ms: 240, make: (v) => { v.tone({ from: 330, to: 349, ms: 220, peak: 0.2, wave: "triangle" }); v.tone({ from: 660, to: 698, ms: 160, peak: 0.07 }); v.noise({ band: 900, ms: 60, peak: 0.08 }); } },
+  /* A letter lost to the wind: one soft breath. */
+  gap: { ms: 150, make: (v) => { v.noise({ band: 1000, ms: 140, peak: 0.22 }); } },
+  /* The toot, muffled. */
+  rough: { ms: 240, make: (v) => { v.tone({ from: 320, to: 300, ms: 210, peak: 0.16 }); v.noise({ low: 500, ms: 140, peak: 0.12 }); } },
+  /* One small hand bell. */
+  ring: { ms: 390, make: (v) => { bell(v, 1047, 380, 0.17); } },
+  /* A wooden clack and a puff. The combo raises it. */
+  work: { ms: 270, make: (v) => { v.tone({ from: 640, to: 330, ms: 55, peak: 0.26, wave: "triangle" }); v.noise({ band: 1900, ms: 25, peak: 0.16 }); v.noise({ low: 1100, ms: 200, peak: 0.2, at: 60 }); } },
+  /* A duller clack. */
+  turn: { ms: 90, make: (v) => { v.tone({ from: 320, to: 210, ms: 70, peak: 0.2, wave: "triangle" }); v.noise({ low: 800, ms: 30, peak: 0.12 }); } },
+  /* A creak, then a flap of canvas. */
+  out: { ms: 390, make: (v) => {
+    [0, 34, 64, 90, 112].forEach((at, i) => v.tone({ from: 190 + i * 14, to: 180 + i * 14, ms: 40, peak: 0.13, wave: "triangle", at }));
+    v.noise({ low: 750, ms: 110, peak: 0.28, at: 165 });
+    v.noise({ low: 550, ms: 120, peak: 0.22, at: 265 });
+  } },
+  /* All hands: a gust that rises. */
+  hands: { ms: 1100, long: true, make: (v) => {
+    [380, 480, 620, 800, 1050].forEach((band, i) => v.noise({ band, ms: 420, peak: 0.12 + i * 0.045, at: i * 165 }));
+    v.tone({ from: 196, to: 392, ms: 900, peak: 0.07, at: 150 });
+  } },
+  /* This seat landed the word: a knock and a bright answer. */
+  landed: { ms: 210, make: (v) => { v.tone({ from: 587, ms: 90, peak: 0.19, wave: "triangle" }); v.tone({ from: 880, ms: 140, peak: 0.17, at: 65 }); } },
+  /* The crew in step: three small bells together. */
+  step: { ms: 390, make: (v) => { bell(v, 784, 380, 0.1); bell(v, 988, 360, 0.09, 18); bell(v, 1175, 340, 0.08, 36); } },
+  /* Fog: a low soft pad. */
+  fog: { ms: 1800, long: true, make: (v) => {
+    [0, 280, 560].forEach((at) => { v.tone({ from: 147, to: 144, ms: 1200, peak: 0.1, at }); v.tone({ from: 221, to: 218, ms: 1100, peak: 0.055, wave: "triangle", at: at + 90 }); });
+    v.noise({ low: 320, ms: 1500, peak: 0.1, at: 100 });
+  } },
+  /* A control blown to another panel: a flutter. */
+  swap: { ms: 340, make: (v) => {
+    for (let i = 0; i < 6; i++) v.noise({ band: i % 2 ? 2100 : 1400, ms: 40, peak: 0.19 - i * 0.012, at: i * 48 });
+    v.tone({ from: 390, to: 620, ms: 280, peak: 0.07, at: 30 });
+  } },
+  /* A leg made: a bell, then a chord that settles. */
+  leg: { ms: 1400, long: true, make: (v) => {
+    bell(v, 1047, 500, 0.14);
+    [262, 330, 392].forEach((from, i) => v.tone({ from, ms: 1050 - i * 40, peak: 0.11, wave: "triangle", at: 260 + i * 40 }));
+  } },
+  /* The run made: the fullest sound here, still modest. */
+  made: { ms: 2400, long: true, make: (v) => {
+    [523, 659, 784, 1047].forEach((from, i) => bell(v, from, 520, 0.13, i * 170));
+    [262, 392, 523].forEach((from, i) => v.tone({ from, ms: 1500, peak: 0.1, wave: "triangle", at: 700 + i * 30 }));
+    bell(v, 1319, 800, 0.1, 900);
+    bell(v, 1047, 900, 0.08, 1350);
+    v.noise({ band: 2600, ms: 700, peak: 0.05, at: 900 });
+  } },
+  /* The ship settles into the treetops: a slow soft descent and a rustle. */
+  lost: { ms: 2200, long: true, make: (v) => {
+    [330, 294, 247, 196].forEach((from, i) => v.tone({ from, to: from * 0.94, ms: 700, peak: 0.14, at: i * 300 }));
+    [1300, 1420, 1500, 1640, 1760].forEach((at, i) => v.noise({ band: i % 2 ? 1700 : 1200, ms: 260, peak: 0.13 - i * 0.015, at }));
+    v.noise({ low: 500, ms: 600, peak: 0.1, at: 1500 });
+  } },
+  /* Optional: a very quiet engine putter that loops every 2 s. */
+  putter: { ms: 2000, long: true, make: (v) => {
+    for (let i = 0; i < 8; i++) {
+      const at = i * 250;
+      v.tone({ from: i % 2 ? 92 : 104, to: 68, ms: 110, peak: 0.075, at });
+      v.noise({ low: 380, ms: 80, peak: 0.06, at });
+    }
+  } },
+};
+
+
+
+/* The trial's sound player. It reads the specs in crew-sounds.js with the
+   same meaning as the site's renderer: peaks out of 1, times in ms, a
+   4 ms attack and an exponential fall to the end of each voice. Nothing
+   plays, and no audio context is made, before the first key. */
+
+
+
+const MAX_VOICES = 12;
+const COMBO_MOST = 12;
+
+/* The two typing ticks: a small wooden tap, and a soft low one. */
+const TICKS = {
+  key: { ms: 40, make: (v) => { v.tone({ from: 760, to: 520, ms: 30, peak: 0.11, wave: "triangle" }); v.noise({ band: 2600, ms: 12, peak: 0.07 }); } },
+  wrong: { ms: 90, make: (v) => { v.tone({ from: 196, to: 160, ms: 80, peak: 0.22 }); v.noise({ low: 600, ms: 30, peak: 0.08 }); } },
+};
+
+const note = (semitones) => Math.pow(2, semitones / 12);
+const clamp = (x, low, high) => Math.max(low, Math.min(high, x));
+
+function voices(c, out, t0, scale, pitch) {
+  const env = (t, ms, peak) => {
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * scale), t + Math.min(0.004, ms / 4000));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+    g.connect(out);
+    return g;
+  };
+  return {
+    tone({ from, to = from, ms, peak = 0.3, wave = "sine", at = 0 }) {
+      const t = t0 + at / 1000, end = t + ms / 1000;
+      const o = c.createOscillator();
+      o.type = wave;
+      o.frequency.setValueAtTime(from * pitch, t);
+      if (to !== from) o.frequency.exponentialRampToValueAtTime(Math.max(20, to * pitch), end);
+      o.connect(env(t, ms, peak));
+      o.start(t);
+      o.stop(end);
+    },
+    noise({ ms, peak = 0.3, low = 0, band = 0, at = 0 }) {
+      const t = t0 + at / 1000;
+      const source = c.createBufferSource();
+      const buffer = c.createBuffer(1, Math.max(1, Math.ceil((c.sampleRate * ms) / 1000)), c.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      source.buffer = buffer;
+      const filter = c.createBiquadFilter();
+      filter.type = band ? "bandpass" : "lowpass";
+      filter.frequency.value = (band || low || 1200) * pitch;
+      source.connect(filter);
+      filter.connect(env(t, ms, peak));
+      source.start(t);
+    },
+  };
+}
+
+/* One sound into a context, live or offline. */
+function render(c, out, spec, { combo = 0, soft = 1, shift = 0, at = c.currentTime } = {}) {
+  spec.make(voices(c, out, at, clamp(soft, 0, 1), note(clamp(combo, 0, COMBO_MOST) + shift)));
+}
+
+function player({ volume = 0.3 } = {}) {
+  let on = true;
+  let level = clamp(volume, 0, 1);
+  let typed = false;
+  let context = null, bus = null, gain = null;
+  let ends = [];               // when each sound now playing will be done
+
+  function open() {
+    if (!context) {
+      const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!Context) return null;
+      context = new Context();
+      bus = context.createGain();
+      const limiter = context.createDynamicsCompressor();
+      limiter.threshold.value = -12;
+      limiter.knee.value = 6;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.12;
+      gain = context.createGain();
+      gain.gain.value = level;
+      bus.connect(limiter);
+      limiter.connect(gain);
+      gain.connect(context.destination);
+    }
+    if (context.state === "suspended") context.resume();
+    return context;
+  }
+
+  function sound(spec, { combo = 0, soft = 1, pan = 0 } = {}) {
+    if (!spec || !on || level <= 0 || !typed) return false;
+    const c = open();
+    if (!c) return false;
+    const now = c.currentTime;
+    ends = ends.filter((t) => t > now);
+    if (ends.length >= MAX_VOICES) return false;
+    ends.push(now + spec.ms / 1000);
+    let out = bus;
+    if (pan && c.createStereoPanner) {
+      out = c.createStereoPanner();
+      out.pan.value = clamp(pan, -1, 1);
+      out.connect(bus);
+    }
+    /* Up to a third of a semitone either way, so repeats do not rattle. */
+    render(c, out, spec, { combo, soft, shift: (Math.random() - 0.5) * 0.66, at: now });
+    return true;
+  }
+
+  const tick = (spec) => { typed = true; return sound(spec); };
+
+  return {
+    play: (id, options) => sound(CREW_SOUNDS[id], options),
+    /* A right key and a wrong one. Either unlocks the sounds. */
+    key: () => tick(TICKS.key),
+    wrong: () => tick(TICKS.wrong),
+    set({ on: nextOn, volume: nextVolume } = {}) {
+      if (typeof nextOn === "boolean") on = nextOn;
+      if (Number.isFinite(nextVolume)) level = clamp(nextVolume, 0, 1);
+      if (gain) gain.gain.value = on ? level : 0;
+    },
+    get on() { return on && level > 0; },
+  };
+}
+
+const sounds = player({ volume: 0.3 });
+const $ = (id) => document.getElementById(id);
+const button = (name, press) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = name;
+  b.addEventListener("click", press);
+  $("buttons").append(b);
+};
+/* A press counts as the first key; it makes no tick of its own here. */
+let unlocked = false;
+const unlock = () => { if (unlocked) return; unlocked = true; sounds.set({ on: false }); sounds.key(); sounds.set({ on: true }); };
+for (const id of Object.keys(CREW_SOUNDS)) button(id, () => { unlock(); sounds.play(id, { combo: Number($("combo").value) }); });
+button("key tick", () => { unlocked = true; sounds.key(); });
+button("wrong tick", () => { unlocked = true; sounds.wrong(); });
+$("combo").addEventListener("input", (e) => { $("combo-out").value = e.target.value; });
+$("volume").addEventListener("input", (e) => { $("volume-out").value = e.target.value + "%"; sounds.set({ volume: e.target.value / 100 }); });
+let timer = 0;
+$("loop").addEventListener("change", (e) => {
+  clearInterval(timer);
+  if (!e.target.checked) return;
+  unlock();
+  sounds.play("putter");
+  timer = setInterval(() => sounds.play("putter"), 2000);
+});
+</script>
+</body>
+</html>
