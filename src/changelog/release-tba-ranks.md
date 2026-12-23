@@ -1,0 +1,11 @@
+---
+release: tba-ranks
+date: 2026-12-23
+order: 9846
+title: "Your way up the ranks"
+labels: [stats, practice]
+---
+- Better: On Ranks, a line joins the ranks you have, and a bar in your own row shows how near the next one is.
+- Better: On Missions, a count of seven or fewer is a row of marks that fill as you go.
+- Fixed: On a phone, the word Quote no longer breaks in two in a shared collection.
+- Fixed: In Stats, Games says so when you have not played one yet.

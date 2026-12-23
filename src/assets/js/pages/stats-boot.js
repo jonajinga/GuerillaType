@@ -1457,6 +1457,8 @@ part("#game-stats-root", () => {
     games, unit: UNIT, speedText,
     dateText: (iso) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
   });
+  /* Opened by its address with nothing to show, the report says so. */
+  $("#game-stats-none").hidden = !!$("#game-stats-root").firstElementChild;
 });
 
 // ── A past run's Share button, in History's rows and the day's runs ──

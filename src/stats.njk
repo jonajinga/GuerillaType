@@ -716,6 +716,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 <section class="stats-view stats-category" id="games" data-stats-view data-off aria-labelledby="games-title">
   {{ top("games-title", "Games") }}
   <section class="stats-section" id="game-stats">
+    <p class="stats-report__empty" id="game-stats-none" hidden>No games yet.</p>
     <div id="game-stats-root" class="game-stats"></div>
     <script type="application/json" id="game-stats-names">[
       {%- for g in games -%}
