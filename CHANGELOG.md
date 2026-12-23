@@ -195,6 +195,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 773: four small faults of the page, found in the guide's pictures (2026-12-23)
 
+- The bar's keys (the owner: "It still takes too long for the bottom navbar buttons to turn white/dark whenever I press them"). A key went down with the touch and took its color with the click, and a phone may draw nothing between a click that opens a page and the page itself. Color and icon now change with the touch, the old key goes out with it (data-pressing), and a finger that slides off puts both back. Gate: bottom-bar, J.
+- The library's first shelf (the owner: "Covers for short books to start with are very slow to load"). Some thirty covers were asked for at once, all alike. The six are now eager and high, the shelves' below low. Measured on a copy of the live page at 2.25 megabits a second: the last of the four in view on a phone went from 3.0 seconds to 1.0, and of the six on a computer from 3.8 to 0.8 and 1.1. Gate: library-shelves, A5.
 - Challenges: a tier's words are one run of text, so the row's gap no longer stands before the comma ("40 wpm , Bronze").
 - /drills/<language>/ has its own link back over the title, Drills, and no breadcrumb as well (navigation.js, OWN_WAY_BACK). With the breadcrumb goes the BreadcrumbList for search engines, as on every page with its own way back. The 18 pages of drills were the only ones with both.
 - "Swipe to turn the page" stands in the page, under the text and its Previous and Next, and not over it. It has no clock now: it goes at the first swipe, or when the page is left, and the device remembers it only once it has been on the screen.

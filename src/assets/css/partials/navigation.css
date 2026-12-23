@@ -398,12 +398,14 @@ html[data-you] .you-disc{
 .tab-bar__tab:is(:active,[data-down],[data-going]) .icon--rest{display:none}
 .tab-bar__tab:is(:active,[data-down],[data-going]) .icon--on{display:inline}
 /* The key of the part you are on, and You while its menu is open, stays
-   down and lit. A key that is taking you somewhere (data-going) lights at
-   once and stays so until its page is there, and the old one comes up. */
-.tab-bar__tab:is([aria-current],[data-going]),.tab-bar__you[aria-expanded="true"]{background:var(--fg-0);color:var(--bg-0);transform:translateY(3px);box-shadow:0 1px 0 var(--key-on-side);transition:none}
-.tab-bar[data-going] .tab-bar__tab[aria-current]:not([data-going],[data-down],:active){background:var(--key-cap);color:var(--fg-0);transform:none;box-shadow:0 4px 0 var(--key-side);transition:transform var(--t-key) var(--ease-exit), box-shadow var(--t-key) var(--ease-exit)}
-.tab-bar[data-going] .tab-bar__tab[aria-current]:not([data-going],[data-down],:active) .icon--rest{display:inline}
-.tab-bar[data-going] .tab-bar__tab[aria-current]:not([data-going],[data-down],:active) .icon--on{display:none}
+   down and lit. A key lights in the frame it is touched, and the old one
+   goes out with it (data-pressing): a phone may draw nothing between the
+   click that opens a page and the page itself. A key that is taking you
+   somewhere (data-going) stays so until its page is there. */
+.tab-bar__tab:is([aria-current],[data-going],[data-down]),.tab-bar__you[aria-expanded="true"]{background:var(--fg-0);color:var(--bg-0);transform:translateY(3px);box-shadow:0 1px 0 var(--key-on-side);transition:none}
+.tab-bar:is([data-going],[data-pressing]) .tab-bar__tab[aria-current]:not([data-going],[data-down],:active){background:var(--key-cap);color:var(--fg-0);transform:none;box-shadow:0 4px 0 var(--key-side);transition:transform var(--t-key) var(--ease-exit), box-shadow var(--t-key) var(--ease-exit)}
+.tab-bar:is([data-going],[data-pressing]) .tab-bar__tab[aria-current]:not([data-going],[data-down],:active) .icon--rest{display:inline}
+.tab-bar:is([data-going],[data-pressing]) .tab-bar__tab[aria-current]:not([data-going],[data-down],:active) .icon--on{display:none}
 @media (prefers-reduced-motion:reduce){.tab-bar .tab-bar__tab{transition:none!important}}
 :root[data-motion="off"] .tab-bar .tab-bar__tab{transition:none!important}
 .tab-bar__you .you-disc{width:min(1.875rem, 38px);height:min(1.875rem, 38px)}
@@ -411,7 +413,7 @@ html[data-you] .you-disc{
 @media (forced-colors:active){
   .tab-bar{border-color:CanvasText}
   .tab-bar__tab{border:1px solid ButtonText}
-  .tab-bar__tab:is([aria-current],[data-going]),.tab-bar__you[aria-expanded="true"]{background:Highlight;color:HighlightText;forced-color-adjust:none}
+  .tab-bar__tab:is([aria-current],[data-going],[data-down]),.tab-bar__you[aria-expanded="true"]{background:Highlight;color:HighlightText;forced-color-adjust:none}
   .section-nav__button[aria-current="true"]{text-decoration:underline}
   .header-pic[aria-current]::after{background:CanvasText}
 }
