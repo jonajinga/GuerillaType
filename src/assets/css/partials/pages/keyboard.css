@@ -208,3 +208,10 @@
 .br-sum{display:flex;align-items:center;min-height:var(--tap-target);font-weight:var(--fw-semibold);cursor:pointer}
 .br-letters .btn{min-height:var(--tap-target)}
 .bridge .live-kb__key[data-code]{cursor:pointer}
+/* The keys set to a person's hands (src/keyboard-hands.njk). */
+.hands-line{margin:0 0 var(--space-3);font-family:var(--font-mono);font-size:var(--fs-400);color:var(--fg-2);overflow-wrap:anywhere}
+.hands-line .is-done{color:var(--fg-0)}
+.hands-line .is-cur{background:var(--fg-0);color:var(--bg-0);border-radius:3px}
+.hands-try{width:100%;min-height:var(--tap-target);font-family:var(--font-mono);font-size:max(16px,var(--fs-300))}
+.hands-page .glist__title{padding-inline:0}
+.hands-page .wb-field{margin-block-end:var(--space-4)}

@@ -486,6 +486,7 @@ const PARTS = {
   feel: {
     value: (r) => `${FEEL_NAMES[r.feel]}, ${DEPTH_NAMES[r.depth].toLowerCase()}`,
     body: (r) => [
+      h("a", { class: "wb-note wb-link", id: "wb-hands-link", href: "/keyboard/your-hands/", text: "Set the keys to your hands" }),
       segField(FEELS, r.feel, FEEL_NAMES, (v) => set({ feel: v }, `Feel: ${FEEL_NAMES[v]}.`), "Feel"),
       segField(DEPTHS, r.depth, DEPTH_NAMES, (v) => set({ depth: v }, `Depth: ${DEPTH_NAMES[v]}.`), "Depth"),
     ],

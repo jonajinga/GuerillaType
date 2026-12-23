@@ -63,10 +63,12 @@ export function field(at, high, x, y) {
 }
 
 /* ---- the drawing ---- */
-const W = 720, H = 330, LINES = 34, COLS = 150, NS = "http://www.w3.org/2000/svg";
+const LINES = 34, COLS = 150, NS = "http://www.w3.org/2000/svg";
 const mk = (t, a, text) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v)); if (text) e.textContent = text; return e; };
-const put = (x, y, h) => { const near = 0.8 + y * 0.2; return [W / 2 + (x - 0.5) * W * 0.9 * near, 96 + y * 205 - h * 92]; };
+/* Drawn at the width it is given, so its letters are their true size on a phone too. */
 export function drawLand(svg, layout, high) {
+  const W = Math.round(Math.max(300, Math.min(960, svg.clientWidth || 720))), k = Math.max(0.62, Math.min(1, W / 720)), H = Math.round(330 * k);
+  const put = (x, y, h) => { const near = 0.8 + y * 0.2; return [W / 2 + (x - 0.5) * W * 0.9 * near, (96 + y * 205 - h * 92) * k]; };
   const at = spots(layout), kids = [], tops = Object.entries(high).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c]) => c);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   for (let j = 0; j < LINES; j++) {
@@ -97,5 +99,6 @@ export function mountLand(host, o) {
   };
   host.append(svg);
   if (steps.length > 2) { const l = document.createElement("label"), r = document.createElement("input"); l.className = "land__when"; l.textContent = "Month "; Object.assign(r, { type: "range", id: "land-when", min: "0", max: String(steps.length - 1), step: "1", value: String(steps.length - 1) }); const said = () => r.setAttribute("aria-valuetext", steps[r.value].name); said(); r.addEventListener("input", () => { said(); show(Number(r.value), true); }); l.append(r); host.append(l); }
+  if (typeof ResizeObserver === "function") { let w = 0; new ResizeObserver(() => { if (svg.clientWidth && svg.clientWidth !== w) { w = svg.clientWidth; drawLand(svg, o.layout, shown); } }).observe(svg); }
   host.append(line, p("kb-summary", "A hill is a slow key, measured against your own middle speed.")); show(steps.length - 1, false);
 }

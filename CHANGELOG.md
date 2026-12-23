@@ -39,6 +39,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (any hand): the keys set to a person's hands (2026-12-23)
+
+- keyboards/any-hand.js: one filter in front of every place the site is typed in, only where a person chose it (preferences.hands). Space held types the key across, Shift pressed once gives a capital, and a press may need holding or a pause before it repeats. What it takes is typed by a key event of the page's own, which the typing input already accepts. The engine changes by one mark on its input.
+- /keyboard/your-hands/ sets it, in both builds, with a line to try it on. The keyboard drawn on the page turns its letters over while Space is held.
+- New gate: any-hand, with a pretend typist for each kind of hand: one hand, a brush, a finger that lands twice, and no held Shift.
+
 ## Release TBA (tune, knobs, land): letters as notes, a pad of knobs, and your keys as ground (2026-12-23)
 
 - engine/tune.js, and the key sound Tune: a letter is always the same step of a scale of five notes, the common ones close together, and each space moves to the next of four chords. A slip is a rest: with Tune on, the error sound plays only when Error sound with the key sounds off is on.

@@ -178,6 +178,10 @@
   "title": "English idioms",
   "description": "Browse English idioms with their meanings, search and filter them, and type any of them."
  },
+ "/keyboard/your-hands/": {
+  "title": "Set the keys to your hands",
+  "description": "Type the whole keyboard with one hand, press Shift once for a capital, and choose how long a key is held before it types."
+ },
  "/keyboard/": {
   "title": "Workbench",
   "description": "Build the on-screen keyboard under your typing text: its form, legends, switches, lights and parts. Kept as builds, and ready to type on."

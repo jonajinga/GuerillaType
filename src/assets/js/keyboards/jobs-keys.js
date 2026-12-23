@@ -49,5 +49,7 @@ function up() { if (!down) return; down = false; if (watcher) watcher(false); }
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
 window.addEventListener("gt:profiles-saved", () => idle(readKeyJobs));
 idle(readKeyJobs);
+/* The keys set to a person's hands (keyboards/any-hand.js), where they chose any of it. At once: the first key may be soon. */
+{ const p = ((getActive() || {}).preferences) || {}; if (p.hands && typeof p.hands === "object") import("./any-hand.js").then((m) => m.startHands()).catch(() => {}); }
 /* A pad of knobs the person has set up (keyboards/knob-pad.js) is listened to on every page. */
 idle(() => { const p = ((getActive() || {}).preferences) || {}; if (p.pad && typeof p.pad === "object" && navigator.requestMIDIAccess) import("./knob-pad.js").then((m) => m.startPad()).catch(() => {}); });

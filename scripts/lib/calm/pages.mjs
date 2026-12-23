@@ -270,6 +270,8 @@ export const PAGES = [
   /* The Race page (release 537; plans/races-more.md, change 1): Compete's
      Race row. Signed out, as the gate opens it: the code field and Sign
      in; the quiet line needs the service and is not shown. */
+  /* The keys set to a person's hands. */
+  { slug: "keyboard-your-hands", url: "/keyboard/your-hands/", builds: BOTH },
   /* The shelf of keyboards people made: with none on it, as a new service has it. */
   { slug: "keyboard-shelf", url: "/keyboard/shelf/", builds: ON },
   { slug: "race-live", url: "/race/", builds: ON },
