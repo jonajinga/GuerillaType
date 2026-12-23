@@ -14,6 +14,10 @@
      text (fg-2) reach 4.5:1 on the paper (bg-0), and the wrong-key
      colour (bad), the caret (accent), good, warn, focus and the rule
      reach 3:1. These are the ratios the original eleven themes met;
+   - the focus ring reaches 3:1 on every ground it is drawn on, not only
+     the paper: the panels, and the header's row, Search under the pointer,
+     and the phone bar's plate, which are tints of the ink. The tints are
+     read out of navigation.css, so a new one is measured too;
    - ids are unique and kebab-case, since they become attribute values
      and localStorage entries;
    - the eleven ids that existed before M7a still exist, because they
@@ -58,6 +62,13 @@ const LEGACY_IDS = ["light", "dark", "solarized-dark", "solarized-light", "dracu
 const TEXT = [["fg-0", 4.5], ["fg-2", 4.5], ["fg-1", 4.5]];
 const UI = [["bad", 3], ["accent", 3], ["good", 3], ["warn", 3], ["focus", 3], ["rule", 3], ["secondary", 3]];
 
+/* The ink in each tinted ground, as the stylesheet has it: --tint, Search
+   under the pointer, and --key-plate in light and in dark. */
+const navCss = fs.readFileSync(path.join(root, "src/assets/css/partials/navigation.css"), "utf8");
+const inkIn = (part) => [...((navCss.match(part) || [""])[0]).matchAll(/var\(--fg-0\) (\d+)%/g)].map((m) => Number(m[1]) / 100);
+const TINTS = [["the header's row", inkIn(/--tint:[^;}]*/)], ["Search under the pointer", inkIn(/\.header-search:hover\{[^}]*/)], ["the phone bar's plate", inkIn(/--key-plate:color-mix[^;}]*/)]];
+function over(bg, fg, k) { const at = (h, s) => (parseInt(h.slice(1), 16) >> s) & 255; return "#" + [16, 8, 0].map((s) => Math.round(at(bg, s) + (at(fg, s) - at(bg, s)) * k).toString(16).padStart(2, "0")).join(""); }
+
 const notices = fs.readFileSync(path.join(root, "THIRD-PARTY-NOTICES.md"), "utf8");
 /* The copyright lines themselves ship with the site (MIT asks for the
    notice to accompany the work); see THIRD-PARTY-NOTICES.md. */
@@ -65,6 +76,7 @@ const shippedNotices = fs.readFileSync(path.join(root, "src/assets/vendor/licens
 const seen = new Set();
 console.log(`themes: ${themes.length} rows`);
 ok(themes.length >= 180, `at least 180 themes (have ${themes.length})`);
+for (const [what, ks] of TINTS) ok(ks.length === 1, `navigation.css says how much ink is in ${what} (found ${ks.length})`);
 const names = new Set();
 for (const t of themes) {
   const where = `theme ${t.id}`;
@@ -84,6 +96,8 @@ for (const t of themes) {
   for (const [k, min] of UI) ok(ratio(tok[k], bg) >= min, `${where}: --${k} ${tok[k]} on ${bg} is ${ratio(tok[k], bg).toFixed(2)}, needs ${min}`);
   // The inset surfaces must stay readable too: typed text on bg-2 (code, kbd).
   ok(ratio(tok["fg-0"], tok["bg-2"]) >= 4.5, `${where}: --fg-0 on --bg-2 is ${ratio(tok["fg-0"], tok["bg-2"]).toFixed(2)}`);
+  for (const surface of ["bg-1", "bg-2", "bg-3"]) ok(ratio(tok.focus, tok[surface]) >= 3, `${where}: --focus on --${surface} is ${ratio(tok.focus, tok[surface]).toFixed(2)}, needs 3`);
+  for (const [what, ks] of TINTS) for (const k of ks) { const r = ratio(tok.focus, over(bg, tok["fg-0"], k)); ok(r >= 3, `${where}: --focus on ${what} is ${r.toFixed(2)}, needs 3`); }
   if (!t.source) {
     for (const surface of ["bg-1", "bg-2"]) {
       for (const [k, min] of TEXT) ok(ratio(tok[k], tok[surface]) >= min, `${where}: --${k} on --${surface} is ${ratio(tok[k], tok[surface]).toFixed(2)}, needs ${min}`);
