@@ -26,6 +26,7 @@
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
 import { $ } from "../util/dom.js";
+import { defaultPicture } from "../util/default-picture.js";
 import { follow } from "../util/follow.js";
 import { iconNode } from "../util/icons.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
@@ -316,7 +317,8 @@ export function mountClass() {
       lesson ||= m.wireLesson({
         data: () => data,
         read: paint,
-        head: (name) => discNode(name, "", undefined, undefined, { patch: false }),
+        /* The picture everyone starts with, its bandana from the name. */
+        head: (name) => discNode(name, "", defaultPicture(name), undefined, { patch: false }),
         setWork: async (w) => {
           const a = await loadApi();
           try { await a.setWork(id, w); } catch (e) { throw new Error(a.classErrorText(e)); }
