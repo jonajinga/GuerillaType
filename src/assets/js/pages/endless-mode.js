@@ -363,7 +363,7 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
     resultsEl.querySelector("#tt-seq-share").addEventListener("click", (e) => shareModeTest(setup, e.currentTarget));
     const h = resultsEl.querySelector("#tt-seq-title");
     if (h) h.focus({ preventScroll: true });
-    if (best && prev) import("../fx/best-fireworks.js").then((fx) => fx.celebrateBest({ prefs: profile().preferences || null })).catch(() => {});
+    if (best && prev) import("../fx/best-fireworks.js").then((fx) => fx.celebrateBest({ prefs: profile().preferences || null, host: resultsEl, deed: must ? { now: 1 / best.ms, prev: 1 / prev.ms, unit: "" } : { now: best.items, prev: prev.items, unit: "" } })).catch(() => {});
     const board = boardOf(seq.id, rule, layoutId());
     const line = resultsEl.querySelector("#tt-seq-board");
     if (ticket && board && line) {

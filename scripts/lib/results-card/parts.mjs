@@ -1050,7 +1050,7 @@ for (const [w, theme] of [[320, "light"], [360, "light"], [390, "light"], [390, 
     const cur = document.querySelector("#tt-results .results__fx");
     const after = cur ? cur.getAnimations({ subtree: true }) : [];
     const ct2 = after.length ? Math.min(...after.map((a) => a.currentTime)) : null;
-    return { same: cur === node, n1: before.length, n2: after.length, ct1, ct2, play: node.querySelector("svg")?.getAttribute("data-fx") || "", fw: !!document.querySelector(".tt-fireworks canvas") };
+    return { same: cur === node, n1: before.length, n2: after.length, ct1, ct2, play: node.querySelector("svg")?.getAttribute("data-fx") || "", fw: !!document.querySelector("canvas.tt-fireworks") };
   });
   chk(fx && fx.same && fx.play === "play" && fx.n1 > 0 && fx.n2 === fx.n1 && fx.ct2 !== null && fx.ct2 >= fx.ct1, `P. ${tag}: a card laid out again keeps the effect, and it goes on from where it was`, JSON.stringify(fx));
   chk(fx && fx.fw, `P. ${tag}: the fireworks are over the page while it plays`, JSON.stringify(fx));
@@ -1083,9 +1083,9 @@ if (want("P effect")) {
     window.dispatchEvent(new Event("gt:results-card"));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const n = document.querySelector("#tt-results .results__fx");
-    return { fx: !!n, play: n ? n.querySelector("svg").getAttribute("data-fx") : "", anims: n ? n.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length : -1, fw: !!document.querySelector(".tt-fireworks") };
+    return { fx: !!n, play: n ? n.querySelector("svg").getAttribute("data-fx") : "", anims: n ? n.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length : -1, moved: await (async () => { const c = document.querySelector("canvas.tt-fireworks"), one = c ? c.toDataURL() : ""; await new Promise((r) => setTimeout(r, 300)); return !c || !one || c.toDataURL() !== one; })() };
   });
-  chk(rm.fx && !rm.play && rm.anims === 0 && !rm.fw, "P. with reduced motion the effect is its still frame, through a new layout too, and no fireworks", JSON.stringify(rm));
+  chk(rm.fx && !rm.play && rm.anims === 0 && !rm.moved, "P. with reduced motion the effect is its still frame, through a new layout too, and the fireworks are one still mark", JSON.stringify(rm));
   await ctx.close();
 }
 

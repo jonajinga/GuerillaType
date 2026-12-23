@@ -2,6 +2,20 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 811: the fireworks on a new best, made again (2026-12-23)
+
+- The owner: "the fireworks when setting a best are underwhelming and lack sound make it world class and worthy of celebration".
+- fx/best-show.js plans a show by what was done (first, best, leap, top, round, place) and says why each gets what it gets. A second show in one sitting that is no larger is a step smaller. fx/shell-sky.js draws it behind the card's words, each moment worked out from its age, as light on a dark ground and colored smoke on a light one. fx/shell-sound.js sounds the same plan, set down on the sound card's clock at the start. fx/best-stage.js puts it on the page.
+- The new preference bestSound, on, obeys Mute all sounds. Settings has it, and a row that plays one show. "New personal best" on the card is a button that plays the show again.
+- With less motion one still shell stands behind the number, silent. A key typed, the next run, and leaving the page end the show at once, picture and sound. A run with its results in the console has none.
+- When frames run long the show drops its glow, its sharpness, its spare shells and then half its sparks.
+- The recorder tells the card the fastest speed before this run and how many kinds of test have a best (meta.prevTop, meta.kinds).
+- fireworks-js has left the site: Star Shooter now has the same show as every game.
+- Nothing of it loads before a best is made. If its modules come a moment late, the show takes itself up at the place the counting number has reached.
+- shell-sky.js and shell-sound.js are the one engine of shells, for the Fireworks game too: each takes a plan whole, or one event at a time.
+- Gate: best-fireworks is rewritten to hold all of this.
+- Two older checks failed on the live version too. `site-hygiene` knew a script's version only from the page; a script that takes it from its own address (`import.meta.url`) passes it on as well. `profile-null` had not been told of `child-room.js`, which reads a child's list of profiles; it now skips an entry that is empty or not a profile, as every other reader does.
+
 ## Release 810: a subject learned by typing it (2026-12-23)
 
 - C1 of plans/stories-and-courses.md: Subjects (/courses/), with Biology's first unit, The cell. Its nine sentences are a picture story (art/stories/cell.mjs); art/subjects/biology-cell.mjs holds its terms, its check, and its sources.

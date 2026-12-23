@@ -1,9 +1,11 @@
 <h2 id="sound-settings">Sound</h2>
 
-These settings give each key you press a sound, and put a steady sound under your typing and reading. Sound starts off. A background sound never starts by itself: you press **Play**.
+These settings give each key you press a sound, and put a steady sound under your typing and reading. The sounds under your typing start off. A background sound never starts by itself: you press **Play**.
 {% if site.gameSounds %}
 The games are the exception: their own sounds start on.
 {% endif %}
+The [fireworks on a new best](/settings/after-a-run/#pref-bestSound) have a low sound of their own, which starts on.
+
 ### Key sounds and the error sound
 
 | Setting | What it does | Choices |

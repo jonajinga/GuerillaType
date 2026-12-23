@@ -465,6 +465,7 @@ export function mountSettingsPage({ signal } = {}) {
     set("settings-theme-name", themeName());
     set("pref-background-value", shortValue(document.getElementById("pref-background")));
     set("results-card-value", shortValue(document.getElementById("pref-resultsCard")));
+    { const show = document.getElementById("pref-bestFireworks"); if (show) set("best-show-value", show.checked ? "On" : "Off"); }
   }
 
   /* ---------------- Show only changed ---------------- */
