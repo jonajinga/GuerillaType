@@ -65,7 +65,7 @@ for (const { story, scene } of STORIES) {
   const told = [story.start.look, ...beats.flatMap((b) => [b.say, b.look])].filter(Boolean);
   chk(story.start.look && beats[beats.length - 1].look, "the first picture and the last are told whole");
   chk(told.every((t) => /^[A-Z][^\n]*[.?!]$/.test(t) && !/[\u2013\u2014]/.test(t)), "each is a sentence", told.filter((t) => !/^[A-Z][^\n]*[.?!]$/.test(t)).join(" | "));
-  const typed = lines.join(" ").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+  const typed = lines.join(" ").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2014/g, story.poem ? "-" : "$&");
   chk(/^[\x20-\x7e]+$/.test(typed) && !/ {2}/.test(typed), "a plain keyboard types every character");
   {
     /* A poem's own words stay, in a story too (docs/rules.md): only ours are read. */
@@ -299,7 +299,7 @@ if (!B) {
     ...STORIES.slice(1).map(({ story: s }) => (async () => {
       /* Every other story, typed to its end above a phone's keyboard: each page whole and in view. */
       const { p, errors, close } = await open({ viewport: { width: 360, height: 480 } }, s.id);
-      const short = [], text = linesOf(s).join(" ").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+      const short = [], text = linesOf(s).join(" ").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2014/g, "-");
       let was = 0, n = 0;
       for (const page of s.pages) {
         await p.waitForTimeout(250);

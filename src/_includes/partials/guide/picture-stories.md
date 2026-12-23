@@ -28,7 +28,7 @@ At the end the whole story stands under its picture. **Type it again** starts it
 
 ### A poem as a story
 
-“The Owl and the Pussy-Cat” is Edward Lear's poem, word for word, with a picture for each line. It is the longest of the stories. Its curly quotation marks are typed with the plain quotation mark key.
+“The Owl and the Pussy-Cat” is Edward Lear's poem, and “Ozymandias” is Percy Bysshe Shelley's, each word for word, with a picture for each line. The owl's is the longest of the stories. “Ozymandias” is for older readers. The curly quotation marks are typed with the plain quotation mark key, and the long dash with the hyphen.
 
 ### Follow the story without the picture
 

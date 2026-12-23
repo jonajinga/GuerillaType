@@ -22,7 +22,7 @@ A module gives two things.
 - `after` names whose story it is, and is empty for one written for the site.
 - `poem: true` says that the words are a poem's own. The page then says "By" and not "After". A poem's words stay as they were written, in a story offered to children too (the owner, December 23, 2026), so the word filter reads only the title's line for lists, `say`, and `look`, which are ours.
 - A story with a `lesson`, an id of `src/_data/lessons.js`, uses no key that the course has not taught by the end of that lesson, and it stands on the lessons page after it. `npm run story-keys` holds it to both.
-- A line may hold curly quotes; a person types the straight ones.
+- A line may hold curly quotes; a person types the straight ones. A poem may hold its long dash, typed with the hyphen.
 - A sound's parts are the two voices of `src/assets/js/games/sounds.js`. `step` raises it by half steps.
 
 The picture after any number of words is `stateAt(story, words)` (`src/assets/js/story/shape.js`), and nothing else decides it. So Backspace, a story taken up again, and a printed page all ask the same function.
@@ -44,3 +44,4 @@ The picture after any number of words is `stateAt(story, words)` (`src/assets/js
 - `crow.mjs`: The Crow and the Pitcher, after Aesop, in our own words. Eight pebbles, each its own, so that a child can count them.
 - `salad.mjs`: A Sad Salad, written for the site in the keys of the home row. The same three people and the cat from the first line to the last.
 - `owl.mjs`: The Owl and the Pussy-Cat, Edward Lear's poem as his book of 1871 prints it. We call her the Cat. Night is laid over the sky, the sea, and the land, and never over the four who act.
+- `ozymandias.mjs`: "Ozymandias", Shelley's sonnet as `src/data/poetry.json` has it. The ruin is stone and stays; what is long gone is drawn in gold, and goes again.

@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (story-ozymandias): a sonnet as a picture story (2026-12-23)
+
+- The second story of P4 in plans/stories-and-courses.md: "Ozymandias", 110 words, as the site's own poems have it. What the traveller tells of comes in gold and goes again.
+- A poem may keep its long dash in a story. The gate types it with the hyphen, as the engine does.
+
 ## Release TBA (story-owl): a poem as a picture story (2026-12-23)
 
 - The first story of P4 in plans/stories-and-courses.md: The Owl and the Pussy-Cat, 221 words, from Edward Lear's book of 1871. "Dined" loses its accent, which a plain keyboard does not type.

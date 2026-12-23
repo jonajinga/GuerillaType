@@ -3,5 +3,6 @@
 import * as crow from "./crow.mjs";
 import * as salad from "./salad.mjs";
 import * as owl from "./owl.mjs";
+import * as ozymandias from "./ozymandias.mjs";
 
-export const STORIES = [crow, salad, owl];
+export const STORIES = [crow, salad, owl, ozymandias];
