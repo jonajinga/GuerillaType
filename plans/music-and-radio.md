@@ -20,18 +20,35 @@ The owner, in the coordinating session, after seeing the plan's questions and th
 
 **The classical recordings, measured** (`notes/data/music-classical-measured.tsv`), by the same rules, on December 23, 2026: all 342 files came, 28.3 hours, each as long as its record says, and none twice. **230 pass every measure, 13.9 hours.** Nobody has listened to them.
 
-| Played by | Recordings | Pass |
+| From | Recordings | Pass |
 |---|---|---|
-| Kimiko Ishizaka, Bach | 99 | 96 |
+| The three open Bach projects | 99 | 96 |
 | For Musopen, Chopin | 99 | 68 |
-| Shelley Katz, Bach | 32 | 28 |
+| Musopen, Bach | 32 | 28 |
 | Musopen String Quartet | 37 | 21 |
-| Paul Pitman, Schubert | 26 | 12 |
+| Musopen, Schubert | 26 | 12 |
 | Czech National Symphony Orchestra | 49 | 5 |
 
 - **The other 112 are as free as these.** They rise 12 LU or more within three seconds (70), range more than 15 LU (73), or scored above 0.1 for a voice (27); many do two of these. The voice score is mostly an orchestra taken for a choir. One should be heard: "La Malinconia", in Beethoven's sixth quartet, where the classifier heard speech at the 24th second.
 - **So there is no Orchestra station.** An orchestra goes from a whisper to a shout, by as much as 33 LU at once. Those recordings belong on their composers' shelves, where a person chooses them.
 - **Stations the 230 allow:** Bach at the keyboard (124 pieces), Quiet piano grown with the calm Chopin and Schubert, and Strings (21).
+
+### The ten to hear first
+
+Nobody has listened to the 224 pieces that joined. These came nearest the limits: 12 LU for the steepest rise, 15 LU for the range, 0.1 for a voice.
+
+| Piece | Hear it at | Why |
+|---|---|---|
+| Chopin, Impromptu No. 3 in G-flat major | 6:13 | rises 11.8 LU |
+| Chopin, Polonaise in G minor, B. 1 | 0:24 | rises 11.7 LU |
+| Haydn, "The Lark", Allegro moderato | 3:55 | rises 11.7 LU |
+| Schubert, Sonata D. 568, Andante molto | 5:03 | rises 11.5 LU |
+| Chopin, Prelude in G-sharp minor, Op. 28 No. 12 | 1:12 | rises 11.5 LU |
+| Chopin, Impromptu No. 1 in A-flat major | 4:26 | rises 11.5 LU |
+| Chopin, Mazurka in A-flat major, Op. 24 No. 3 | 1:05 | ranges 14.5 LU |
+| Chopin, Waltz in A minor, Op. 34 No. 2 | 0:58 | ranges 14.2 LU |
+| Chopin, Cello Sonata, Largo | 1:58 | ranges 14.0 LU; voice 0.06 |
+| Borodin, Quartet No. 1, first movement | 0:41 | highest voice score, 0.08; rises 10.8 LU |
 
 ## To decide
 
@@ -61,7 +78,7 @@ That label is not enough. The Archive says it does not vouch for it, and the per
 
 | Recordings | Count | The work | The recording | Use? |
 |---|---|---|---|---|
-| Bach by Kimiko Ishizaka | 99 | Free everywhere | CC0, by the player's own project | Yes |
+| Bach, from three open projects | 99 | Free everywhere | CC0, by the player's own project | Yes |
 | Chopin, for Musopen | 99 | Free everywhere | CC0, uploaded by Musopen's founder | Yes |
 | Orchestra, string quartets, Schubert, and a second Goldberg, for Musopen | 144 | Free everywhere | Public domain: paid for by Musopen's backers so that it would be | Yes |
 | Bands of the United States services | 127 | Some are not free outside the United States | Works of the United States government | No |
