@@ -314,14 +314,16 @@ export async function putTime(request: Request, env: Env, ctx: ExecutionContext)
   const week = (body.week as string | undefined) ?? weekOf(), at = nowIso();
   const writes = [env.DB.prepare(
     `INSERT INTO week_time (user_id, week, secs, at) VALUES (?, ?, ?, ?)
-     ON CONFLICT (user_id, week) DO UPDATE SET secs = MAX(secs, excluded.secs), at = excluded.at`,
+     ON CONFLICT (user_id, week) DO UPDATE SET secs = excluded.secs, at = excluded.at
+       WHERE excluded.secs > secs`,
   ).bind(user.id, week, Math.min(Math.round(secs), WEEK_SECS), at)];
   if (typeof runs === "number") {
     const b = typeof best === "number" ? Math.round(Math.min(best, MAX_WPM) * 10) / 10 : null;
     writes.push(env.DB.prepare(
       `INSERT INTO camp_week (user_id, week, runs, best_wpm, at) VALUES (?, ?, ?, ?, ?)
        ON CONFLICT (user_id, week) DO UPDATE SET runs = MAX(runs, excluded.runs), at = excluded.at,
-         best_wpm = CASE WHEN best_wpm IS NULL OR excluded.best_wpm > best_wpm THEN excluded.best_wpm ELSE best_wpm END`,
+         best_wpm = CASE WHEN best_wpm IS NULL OR excluded.best_wpm > best_wpm THEN excluded.best_wpm ELSE best_wpm END
+       WHERE excluded.runs > runs OR excluded.best_wpm > IFNULL(best_wpm, 0)`,
     ).bind(user.id, week, Math.min(runs, MAX_WEEK_RUNS), b, at));
   }
   await env.DB.batch(writes);

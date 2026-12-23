@@ -75,6 +75,11 @@ export async function ensureFamilies(env: Env): Promise<void> {
 type FamilyRow = WorkRow & { id: string; name: string; owner_id: string; code: string | null; code_until: string | null; goal: number; created_at: string; visited_at: string };
 type MemberRow = { id: string; family_id: string; user_id: string | null; key_hash: string | null; name: string };
 
+/* A visit is kept by its day, as a class's is: the sweep counts in days,
+   so a second visit in one day writes nothing. */
+const visit = (env: Env, id: string, at = nowIso()) =>
+  env.DB.prepare(`UPDATE families SET visited_at = ? WHERE id = ? AND visited_at < ?`).bind(at, id, at.slice(0, 10));
+
 const notFound = () => new HttpError(404, "not_found", "That family is gone.");
 const gone = () => new HttpError(404, "gone", "This family was closed, or you were taken out of it.");
 const noFamily = () => new HttpError(404, "no_family", "That code does not work. A code works once and ends in seven days. Ask for a new one.");
@@ -165,7 +170,7 @@ export async function get(request: Request, env: Env, ctx: ExecutionContext, id:
   await limitUser(env, user.id);
   await ensureFamilies(env);
   const f = await ownFamily(env, id, user.id);
-  await env.DB.prepare(`UPDATE families SET visited_at = ? WHERE id = ?`).bind(nowIso(), id).run();
+  await visit(env, id).run();
   const rows = await env.DB.prepare(`SELECT id, name, summary, week, at FROM family_members WHERE family_id = ? ORDER BY name`)
     .bind(id).all<{ id: string; name: string; summary: string | null; week: string | null; at: string | null }>();
   const members = (rows.results ?? []).map((m) => ({ id: m.id, name: m.name, summary: summaryOf(m.summary, m.week, FAMILY_FIELDS), at: m.at }));
@@ -287,11 +292,14 @@ export async function join(request: Request, env: Env, ctx: ExecutionContext): P
 
 async function putSummary(env: Env, f: FamilyRow, m: MemberRow, body: Record<string, unknown>): Promise<void> {
   const at = nowIso();
-  const writes = [env.DB.prepare(`UPDATE families SET visited_at = ? WHERE id = ?`).bind(at, f.id)];
+  const writes = [visit(env, f.id, at)];
   if (body.summary !== undefined) {
     const s = checkSummary(body.summary, FAMILY_FIELDS);
     if (!s) throw new HttpError(422, "bad_summary", "A family keeps only minutes this week, speed and accuracy.");
-    writes.push(env.DB.prepare(`UPDATE family_members SET summary = ?, week = ?, at = ? WHERE id = ?`).bind(JSON.stringify(s), weekOf(), at, m.id));
+    /* The same summary again writes nothing, as in a class. */
+    const text = JSON.stringify(s), week = weekOf();
+    writes.push(env.DB.prepare(`UPDATE family_members SET summary = ?, week = ?, at = ? WHERE id = ? AND (summary IS NOT ? OR week IS NOT ?)`)
+      .bind(text, week, at, m.id, text, week));
   }
   await env.DB.batch(writes);
 }

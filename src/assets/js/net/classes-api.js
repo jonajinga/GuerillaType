@@ -20,7 +20,7 @@ const anon = { quiet: true, anonymous: true };
 export const getClasses = () => apiFetch("/classes", { quiet: true });
 /* POST /classes { adult: true } -> { id, name, code } */
 export const makeClass = () => apiFetch("/classes", { method: "POST", body: JSON.stringify({ adult: true }) });
-/* GET /classes/:id -> { id, name, code, work, pupils: [{ id, name, summary, at }], max } */
+/* GET /classes/:id -> { id, name, code, work, pupils: [{ id, name, summary }], max } */
 export const getClass = (id) => apiFetch(`/classes/${enc(id)}`, { quiet: true });
 /* POST /classes/:id/name { back? } -> { name }: `back` is a name it had. */
 export const renameClass = (id, back) => apiFetch(`/classes/${enc(id)}/name`, { method: "POST", ...(back ? { body: JSON.stringify({ back }) } : {}) });

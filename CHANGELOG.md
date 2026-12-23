@@ -39,6 +39,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA: summaries go together (2026-12-23)
+
+- A pupil's run wrote three rows (the summary, the class's visit, and the visit's index). The visit is written once a day for a family as for a class (visit(), social/families.ts), the browser sends at most every five minutes (social/send-soon.js), and a summary or a camp week that says nothing new writes no row (classes.ts, families.ts, putTime in groups.ts).
+- GET /classes/:id no longer gives the time of a pupil's last summary, which no page showed.
+- The new gate, `group-cost`, puts a lesson of 30 pupils and 25 runs each through the service's own code on send-soon's times and counts the rows the database says it wrote: at most a dozen requests and a dozen rows a pupil.
+- The privacy page says when a summary goes, and that `tt:owed` is kept for a class and a family too.
+
 ## Release TBA: a whole class joins at once (2026-12-23)
 
 - A class code that matches spends a key for its step (cj: and cf: in social/classes.ts, find over four), and a wrong one a key of its own over four (cw:), so 40 pupils behind one address find and join in a minute. An address refused a wrong code is refused every code for a minute. The new gate, `class-rush`, runs the whole class against the limiter's real numbers.

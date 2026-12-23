@@ -220,7 +220,7 @@ console.log("\n## C. The site's source");
   chk(["src/assets/js/pages/account-panel.js", "src/_includes/partials/guide/signing-out-and-deleting-an-account.md"].every((f) => read(f).includes("A camp you made passes to another member.")),
     "the delete dialog and the guide say what becomes of a camp");
   const put = read("workers/api/src/social/groups.ts");
-  chk(/"bad_week"/.test(put) && /secs = MAX\(secs, excluded\.secs\)/.test(put) && /runs = MAX\(runs, excluded\.runs\)/.test(put),
+  chk(/"bad_week"/.test(put) && /secs = excluded\.secs, at = excluded\.at\s+WHERE excluded\.secs > secs/.test(put) && /runs = MAX\(runs, excluded\.runs\)/.test(put),
     "the service files a week under the browser's Monday, and never makes one smaller");
   /* The week goes after a run on any page, not only from Camps. */
   const send = read("src/assets/js/social/week-send.js");
