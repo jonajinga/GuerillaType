@@ -1082,8 +1082,9 @@ const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)
    pages under Your texts (Add a text, and a text's own page, release
    484) do the same: each has "Your texts" above its title, and a second
    link of the same words over it said nothing new. So do the drills of
-   a language (/drills/fr/), whose title has "Drills" over it. */
-const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/"]);
+   a language (/drills/fr/), whose title has "Drills" over it. The page
+   that plays a picture story leaves by the button at its top. */
+const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/picture-stories/"]);
 /* A page the menus link is not an item of the page above it: the
    dictionary, A to Z (release 214), at /library/dictionary/, is the
    Library's, not a book's. */
