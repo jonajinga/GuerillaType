@@ -102,5 +102,7 @@ export function soon(name, { now = false } = {}) {
   write(name, { owed: Math.max(Date.now(), mark(name).owed + 1) });
   start(name, now ? 0 : waitFor(mark(name).sent, Date.now()));
 }
-/* It has just gone some other way (a page that sends when it opens). */
-export const wentNow = (name) => { clearTimeout(timers.get(name)); timers.delete(name); write(name, { owed: 0, sent: Date.now() }); };
+/* It has just gone some other way (a page that sends when it opens). The
+   next run still goes soon: a pupil who has just joined types their first
+   run then, and the teacher waits to see it. */
+export const wentNow = (name) => { clearTimeout(timers.get(name)); timers.delete(name); write(name, { owed: 0 }); };

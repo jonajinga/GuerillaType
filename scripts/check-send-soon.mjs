@@ -92,6 +92,24 @@ chk(p.sent.length === 0, "another profile does not send what this one owes", sto
 open("a"); p = await page(); await wait(6 * 60_000);
 chk(p.sent.length === 1, "and it goes when this one is open again", String(p.sent.length));
 
+/* A page that sends as it opens, then a first run; and a profile changed
+   while a send is on its way. */
+store.delete("tt:owed");
+p = await page();
+p.m.wentNow("class");
+p.m.soon("class");
+await wait(4000);
+chk(p.sent.length === 1, "a page that sent as it opened does not hold back the first run", JSON.stringify(p.sent));
+store.delete("tt:owed");
+p = await page(() => { open("b"); return true; });
+p.m.soon("class");
+await wait(4000);
+{
+  const left = JSON.parse(store.get("tt:owed"));
+  chk(left["class|a"].owed === 0 && left["class|a"].sent > 0 && !left["class|b"], "what went is settled for the profile it was of", JSON.stringify(left));
+}
+open("a");
+
 const { waitFor, GAP_MS } = p.m;
 chk(waitFor(clock + 9e9, clock) === GAP_MS && waitFor(0, clock) === 4000, "a clock set back waits one gap at most");
 /* A pupil who leaves at once (plans/classes.md, C1): social/place-send.js,
