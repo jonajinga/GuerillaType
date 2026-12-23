@@ -141,7 +141,7 @@ console.log(`\n## A. The header${ACCOUNTS ? " (accounts on)" : ""}`);
   });
   chk(ph.tools.join() === (GUIDE ? "header-search,header-guide" : "header-search"), "on a phone in portrait the header's tools are Search (and Ask the guide with accounts), and not your picture (release 400)", ph.tools.join(" "));
   chk(ph.inPage && !ph.shown && ph.search.name === "Search" && ph.search.w === 44 && ph.search.h >= 44, "your picture is in the page but not shown, and Search is a 44 px icon button named Search (release 400)", JSON.stringify(ph));
-  chk(ph.tabs === "5" && ph.n === 5 && ph.you && ph.you.tag === "BUTTON" && ph.you.label === "You" && ph.you.popup === "dialog" && ph.you.controls === "picture-menu" && ph.you.exp === "false" && ph.you.h >= 56, "the bar has five tabs, the fifth a button named You that controls the menu, collapsed, 56 px tall (release 400)", JSON.stringify(ph));
+  chk(ph.tabs === "5" && ph.n === 5 && ph.you && ph.you.tag === "BUTTON" && ph.you.label === "You" && ph.you.popup === "dialog" && ph.you.controls === "picture-menu" && ph.you.exp === "false" && ph.you.h >= 48, "the bar has five tabs, the fifth a button named You that controls the menu, collapsed, at least 48 px tall (Release 712)", JSON.stringify(ph));
   await pc.close();
 }
 

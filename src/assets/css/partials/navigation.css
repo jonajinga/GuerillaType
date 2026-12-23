@@ -18,7 +18,12 @@
 /* Glass (the owner's choice of December 10, 2026: direction B in A's
    look): the page shows softly through the header and the phone's bar.
    --glass is set solid for someone who asks for less transparency. */
-:root{--bar-clear:84px;--glass:color-mix(in srgb, var(--bg-0) 74%, transparent);--glass-blur:saturate(1.8) blur(20px);--tint:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+:root{--bar-clear:84px;
+  /* The phone's bar as five keys: a key's top and its front edge, the
+     plate they stand on, and the key that is held down. */
+  --key-cap:var(--bg-0);--key-side:color-mix(in srgb, var(--fg-0) 30%, var(--bg-0));--key-plate:color-mix(in srgb, var(--fg-0) 14%, var(--bg-0));--key-on-side:color-mix(in srgb, var(--fg-0) 60%, var(--bg-0));
+  --glass:color-mix(in srgb, var(--bg-0) 74%, transparent);--glass-blur:saturate(1.8) blur(20px);--tint:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+@supports (color:light-dark(#000,#fff)){:root{--key-cap:light-dark(var(--bg-0), color-mix(in srgb, var(--fg-0) 20%, var(--bg-0)));--key-side:light-dark(color-mix(in srgb, var(--fg-0) 30%, var(--bg-0)), color-mix(in srgb, #000 70%, var(--bg-0)));--key-plate:light-dark(color-mix(in srgb, var(--fg-0) 14%, var(--bg-0)), color-mix(in srgb, var(--fg-0) 9%, var(--bg-0)))}}
 @media (prefers-reduced-transparency:reduce){:root{--glass:var(--bg-0);--glass-blur:none}}
 .site-header{
   position:sticky;top:0;z-index:var(--z-header);
@@ -354,13 +359,13 @@ html[data-you] .you-disc{
 .tab-bar{display:none}
 @media (max-width:767.98px) and (min-height:500px){
   .tab-bar{
-    /* A capsule that floats over the page's foot, the page blurred
-       behind it. Five tabs in both builds, You the last: equal columns. */
+    /* Five keycaps on a plate that floats over the page's foot (Release
+       712, plans/icons.md). You the last, in both builds: equal columns. */
     position:fixed;z-index:var(--z-bar);
     left:max(12px, env(safe-area-inset-left));right:max(12px, env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
     display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0, 1fr);
-    padding:4px;border:1px solid var(--sep);border-radius:32px;
-    background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    gap:4px;padding:5px 5px 8px;border:1px solid var(--key-side);border-radius:18px;
+    background:var(--key-plate);
     box-shadow:0 10px 30px rgba(0,0,0,.16), 0 1px 2px rgba(0,0,0,.10);
   }
   /* Any reason to step aside (nav.js) hides it at once, with no slide. */
@@ -385,23 +390,36 @@ html[data-you] .you-disc{
 @keyframes tab-bar-in{from{transform:translateY(100%)}to{transform:none}}
 .tab-bar__tab{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-width:0;min-height:56px;padding:4px 2px;border:0;border-radius:28px;
-  background:transparent;color:var(--fg-2);cursor:pointer;text-decoration:none;
-  font-family:var(--font-sans);
+  min-width:0;min-height:51px;padding:3px 0;border:0;border-radius:10px;
+  background:var(--key-cap);color:var(--fg-0);box-shadow:0 4px 0 var(--key-side);cursor:pointer;text-decoration:none;
+  font-family:var(--font-sans);-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
 }
-.tab-bar__tab:hover{color:var(--fg-0)}
-.tab-bar__icon{position:relative;display:flex;align-items:center;justify-content:center;width:min(56px, 100%);height:26px}
+.tab-bar__icon{position:relative;display:flex;align-items:center;justify-content:center;width:min(56px, 100%);height:1.625rem}
 .tab-bar__icon .icon{width:1.5rem;height:1.5rem}
-.tab-bar__label{font-size:.75rem;line-height:1.15;text-align:center;overflow-wrap:anywhere}
-.tab-bar__tab[aria-current]{color:var(--fg-0)}
+.tab-bar__label{font-size:.75rem;line-height:1.15;text-align:center}
 .tab-bar__tab[aria-current] .tab-bar__label{font-weight:var(--fw-semibold)}
-/* The tab you are on, and You while its menu is open: a tint around the whole tab. */
-.tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{background:color-mix(in srgb, var(--fg-0) 10%, transparent)}
-.tab-bar__you .you-disc{width:26px;height:26px}
+/* A key under the thumb goes down, and its icon fills. The key of the
+   part you are on, and You while its menu is open, stays down and lit. */
+.tab-bar__tab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--key-side)}
+.tab-bar__tab:active .icon--rest{display:none}
+.tab-bar__tab:active .icon--on{display:inline}
+.tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{background:var(--fg-0);color:var(--bg-0);transform:translateY(3px);box-shadow:0 1px 0 var(--key-on-side)}
+@media (prefers-reduced-motion:reduce){.tab-bar__tab{transition:none}}
+/* Large text on a narrow phone: two rows of keys, three and two. The
+   width is in em so that it grows with the text. */
+@media (max-width:17.4em) and (min-height:500px){
+  :root{--bar-clear:calc(5rem + 66px)}
+  .tab-bar{display:flex;flex-wrap:wrap;row-gap:8px}
+  .tab-bar__tab{flex:1 1 30%}
+  .tab-bar__label{font-size:min(.75rem, 6.4vw)}
+}
+.tab-bar__you .you-disc{width:1.625rem;height:1.625rem}
 .tab-bar__you .notice-dot{top:-1px;right:calc(50% - 18px)}
 @media (forced-colors:active){
   .tab-bar{border-color:CanvasText}
-  .tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{outline:2px solid CanvasText;outline-offset:-2px}
+  .tab-bar__tab{border:1px solid ButtonText}
+  .tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{background:Highlight;color:HighlightText;forced-color-adjust:none}
   .section-nav__button[aria-current="true"]{text-decoration:underline}
   .header-pic[aria-current]::after{background:CanvasText}
 }
@@ -675,7 +693,6 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
   .picture-menu .sheet__close:hover,.pm-window .sheet__close:hover,
   .tab-sheet__close:hover,
   .section-panel__row:not(:has(> [aria-current])):hover{background:transparent}
-  .tab-bar__tab:not([aria-current]):hover{color:var(--fg-2)}
 }
 
 /* ---- Printing: no navigation on paper ---- */
