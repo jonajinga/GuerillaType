@@ -31,6 +31,7 @@
      sweep    its light goes round it, so many times a second (under 1.5)
      glitter  comes and goes from this share of its life, not only at the end
      heart    a bright middle that fades slowly, so the burst has a body
+     held     it opens and then hangs, until release() lets it go
      smoke    a night burst leaves smoke, and the next bursts light it
 
    And one more kind, "spray": sparks that each start at a place and a time of
@@ -40,7 +41,8 @@
    And "constellation": stars that hang where `stars` puts them
    ([x, y, magnitude, tint], in a circle of radius 1), then faint lines along
    `links`, and `name` small beneath, if given. A star may wait for its turn:
-   `born[i]` is its age when it is lit, and Infinity until then.
+   `born[i]` is its age when it is lit, and Infinity until then. `clear[i]`,
+   0 to 1, is how sharp a star hangs; without it, all are sharp.
 
      load(plan, points)   a whole plan at once, from its seed
      add(event)           one more, for a show made as it goes
@@ -190,7 +192,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
         : s.dots;
       const own = e.dots || e.loose != null;
       parts.push({
-        kind: "burst", t: e.t + e.lift, speed: e.speed || 1, swirl: (e.swirl || 0) * TAU, wind: e.wind || 0, c3: e.c3, turns: e.turns || 0.45, sweep: e.sweep || 0, heart: e.heart || 0, glitter: e.glitter ?? 0.62, x: e.x, y: e.y, r: e.r, c1: e.c1, c2: e.c2, glow: e.glow, extra: e.extra,
+        kind: "burst", held: !!e.held, t: e.t + e.lift, speed: e.speed || 1, swirl: (e.swirl || 0) * TAU, wind: e.wind || 0, c3: e.c3, turns: e.turns || 0.45, sweep: e.sweep || 0, heart: e.heart || 0, glitter: e.glitter ?? 0.62, x: e.x, y: e.y, r: e.r, c1: e.c1, c2: e.c2, glow: e.glow, extra: e.extra,
         life: e.life * (e.shape === "willow" ? 1.75 : Math.min(1.35, s.hang)), fall: e.holds ? s.fall : e.shape === "willow" ? 0.3 : 0.09 + s.fall * 0.5,
         tail: e.tail ?? (e.shape === "willow" ? 0.4 : loose ? 0.24 : 0.13),
         sparks: own ? ready(dots, e.r, rand, { turn: e.turn || 0, loose: e.loose ?? 0.03, rich: e.rich || 0 }) : ready(dots, e.r, rand, { turn: loose && e.shape !== "willow" ? rand() * TAU : 0, rich: loose && e.shape !== "willow" ? Math.round(e.r / 5) : 0 }),
@@ -205,9 +207,9 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     } else if (e.kind === "spray") {
       let end = 0;
       for (let i = 0; i < e.list.length; i += 9) end = Math.max(end, e.list[i + 4] + e.list[i + 5]);
-      parts.push({ kind: "spray", t: e.t, life: end, list: e.list, fall: e.fall ?? 0.3, tail: e.tail ?? 0.14, wind: e.wind || 0, glow: e.glow, x: e.x, y: e.y, r: e.r || 0, c1: e.c1 || 0, extra: e.extra, crackle: e.crackle });
+      parts.push({ kind: "spray", t: e.t, life: end, held: !!e.held, list: e.list, fall: e.fall ?? 0.3, tail: e.tail ?? 0.14, wind: e.wind || 0, glow: e.glow, x: e.x, y: e.y, r: e.r || 0, c1: e.c1 || 0, extra: e.extra, crackle: e.crackle });
     } else if (e.kind === "constellation") {
-      parts.push({ kind: "stars", t: e.t + (e.lift || 0), x: e.x, y: e.y, r: e.r, life: e.life, stars: e.stars, links: e.links, name: e.name || "", born: e.born || null, seeds: e.stars.map(() => rand()) });
+      parts.push({ kind: "stars", t: e.t + (e.lift || 0), x: e.x, y: e.y, r: e.r, life: e.life, stars: e.stars, links: e.links, name: e.name || "", born: e.born || null, clear: e.clear || null, seeds: e.stars.map(() => rand()) });
       if (e.lift && !e.bare) parts.push({ kind: "rocket", t: e.t, lift: e.lift, x: e.x, y: e.y, from: e.from, bend: (rand() - 0.5) * 0.05 * g.u, big: false, seed: rand() });
     } else if (e.kind === "figure" && points.length) {
       const list = [];
@@ -332,10 +334,10 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     s.links.forEach(([i, j], q) => { const from = s.born ? Math.max(s.born[i], s.born[j]) + 0.1 : 0.75 + (q / Math.max(1, s.links.length)) * 0.8, k = Math.min(1, (a - from) / 0.35); if (!(k > 0)) return; const [x1, y1] = at(i), [x2, y2] = at(j), d = Math.hypot(x2 - x1, y2 - y1) || 1, gap = Math.min(d * 0.2, thick * 5), ux = (x2 - x1) / d, uy = (y2 - y1) / d, l = (d - gap * 2) * k; ctx.globalAlpha = 0.42 * Math.min(1, Math.max(0, (ends + 0.3 - a) / 0.9)); ctx.beginPath(); ctx.moveTo(x1 + ux * gap, y1 + uy * gap); ctx.lineTo(x1 + ux * (gap + l), y1 + uy * (gap + l)); ctx.stroke(); });
     for (let i = 0; i < n; i++) {
       const k = lit(i); if (!k) continue;
-      const [x, y] = at(i), mag = s.stars[i][2], size = thick * Math.max(1.05, 3.3 - mag * 0.55), c = TINTS[s.stars[i][3] || 0], shine = 0.86 + 0.14 * Math.sin(a * 2.2 + s.seeds[i] * 9);
+      const sharp = s.clear ? s.clear[i] ?? 1 : 1, [x, y] = at(i), mag = s.stars[i][2], size = thick * Math.max(1.05, 3.3 - mag * 0.55) * (1 + (1 - sharp) * 1.6), c = TINTS[s.stars[i][3] || 0], shine = 0.86 + 0.14 * Math.sin(a * 2.2 + s.seeds[i] * 9);
       if (night) { const halo = ctx.createRadialGradient(x, y, 0, x, y, size * 6); halo.addColorStop(0, css(c, 0.42 * k * shine)); halo.addColorStop(1, css(c, 0)); ctx.globalAlpha = 1; ctx.fillStyle = halo; ctx.fillRect(x - size * 6, y - size * 6, size * 12, size * 12); }
-      ctx.globalAlpha = k * shine; ctx.fillStyle = css(c); ctx.beginPath(); ctx.arc(x, y, size, 0, TAU); ctx.fill();
-      if (mag < 1.6) { ctx.strokeStyle = css(c); ctx.lineWidth = thick * 0.6; ctx.globalAlpha = 0.6 * k * shine; ctx.beginPath(); ctx.moveTo(x - size * 3, y); ctx.lineTo(x + size * 3, y); ctx.moveTo(x, y - size * 3); ctx.lineTo(x, y + size * 3); ctx.stroke(); }
+      ctx.globalAlpha = k * shine * (0.35 + 0.65 * sharp); ctx.fillStyle = css(c); ctx.beginPath(); ctx.arc(x, y, size, 0, TAU); ctx.fill();
+      if (mag < 1.6 && sharp > 0.7) { ctx.strokeStyle = css(c); ctx.lineWidth = thick * 0.6; ctx.globalAlpha = 0.6 * k * shine; ctx.beginPath(); ctx.moveTo(x - size * 3, y); ctx.lineTo(x + size * 3, y); ctx.moveTo(x, y - size * 3); ctx.lineTo(x, y + size * 3); ctx.stroke(); }
     }
     if (s.name && a > 1.2) { ctx.globalAlpha = 0.8 * Math.min(1, (a - 1.2) / 0.5) * Math.min(1, Math.max(0, (ends + 0.6 - a) / 0.6)); ctx.fillStyle = css(night ? [214, 224, 248] : [50, 60, 90]); ctx.font = `500 ${Math.max(13, thick * 7)}px Inter, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.fillText(s.name, s.x, Math.min(h - 8, s.y + s.r * Math.max(...s.stars.map((v) => v[1])) + thick * 15)); }
   }
@@ -432,17 +434,22 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   }
 
   function wipe() { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, canvas.width, canvas.height); }
-  const overAt = (b) => b.t + (b.kind === "rocket" ? b.lift * 1.5 : b.kind === "figure" ? 1.4 : b.life);
+  /* A held burst opens as any other, then settles ever more slowly at this
+     share of its life, and is not over until it is let go. */
+  const HANG = 0.4, ageOf = (b, t) => { const a = t - b.t; if (!b.held) return a; const still = b.life * HANG; return a <= still ? a : still + b.life * 0.07 * (1 - Math.exp((still - a) * 0.5)); };
+  /* Lets every held burst go: thrown wide, or let fall. */
+  function release(t, outward) { let n = 0; for (const b of parts) { if (!b.held) continue; const a = Math.max(0, ageOf(b, t)); if (a > 0) { b.t = t - a; b.life = Math.min(b.life, a + (outward ? 1.1 : 0.6)); if (!outward) b.fall = (b.fall || 0.1) + 0.25; } b.held = false; n++; } return n; }
+  const overAt = (b) => b.held ? Infinity : b.t + (b.kind === "rocket" ? b.lift * 1.5 : b.kind === "figure" ? 1.4 : b.life);
   function draw(t) {
     if (!keep) parts = parts.filter((b) => overAt(b) > t);
     wipe();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     if (night) ctx.globalCompositeOperation = "lighter";
-    if (shared) { haze = 1 / Math.max(1, parts.reduce((n, b) => n + (b.kind === "smoke" && t > b.t ? 1 : 0), 0) / 2.5); let n = 0; for (const b of parts) if (b.kind === "burst" && t > b.t && t < b.t + b.life) n += Math.min(1.6, b.r / (g.u * 0.3)); part = 1 / Math.max(1, n / 2.2); }
+    if (shared) { haze = 1 / Math.max(1, parts.reduce((n, b) => n + (b.kind === "smoke" && t > b.t ? 1 : 0), 0) / 2.5); let n = 0; for (const b of parts) if (b.kind === "burst" && t > b.t && (b.held || t < b.t + b.life)) n += (b.held && t - b.t > 1 ? 0.5 : 1) * Math.min(1.6, b.r / (g.u * 0.3)); part = 1 / Math.max(1, n / 2.2); }
     let lit = 0;
     for (const b of parts) {
-      const a = t - b.t;
+      const a = ageOf(b, t);
       if (a <= 0 || (spare && b.extra)) continue;
       if (b.kind === "rocket") { if (a < b.lift * 1.5) { rocket(b, a); lit++; } }
       else if (b.kind === "figure") { if (a < 1.4) { figure(b, a); lit++; } }
@@ -496,5 +503,5 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   /* Ends a constellation at an age: the stars go from there. */
   function forget(e, age) { for (const b of parts) if (b.kind === "stars" && b.stars === e.stars && b.x === e.x) b.life = Math.min(b.life, age); }
 
-  return { resize, load, add, forget, draw, still, wipe, clear, ease(n) { if (n <= spare || n > 3) return; spare = n; resize(w, h); }, get spare() { return spare; }, get lasts() { return lasts; }, night, colors };
+  return { resize, load, add, forget, release, get held() { return parts.filter((b) => b.held && b.kind === "burst").length; }, draw, still, wipe, clear, ease(n) { if (n <= spare || n > 3) return; spare = n; resize(w, h); }, get spare() { return spare; }, get lasts() { return lasts; }, night, colors };
 }
