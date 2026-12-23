@@ -172,8 +172,8 @@ else {
   chk(await q.evaluate(() => { const r = document.getElementById("story-picture").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "Start brings the picture into view");
   for (const [vw, vh, what] of [[390, 508, "with a phone's keyboard up"], [360, 420, "on a small phone with its keyboard up"], [390, 844, "on a whole phone"]]) {
     await q.setViewportSize({ width: vw, height: vh }); await q.waitForTimeout(350);
-    const v = await q.evaluate(() => { const on = [...document.querySelectorAll("#story-text .tt-paragraph.is-now")], r = on.map((e) => e.getBoundingClientRect()), pic = document.getElementById("story-picture").getBoundingClientRect(); return { rows: on.length, one: r.every((x) => x.height < 2 * parseFloat(getComputedStyle(on[0]).fontSize)), foot: r[r.length - 1].bottom <= innerHeight, pic: Math.round(pic.height), top: pic.top >= 0 }; });
-    chk(v.rows === 4 && v.one && v.foot && v.top && v.pic >= 110, `${what}, a verse is four rows, whole, under its picture`, J(v));
+    const v = await q.evaluate(() => { const on = [...document.querySelectorAll("#story-text .tt-paragraph.is-now")], r = on.map((e) => e.getBoundingClientRect()), pic = document.getElementById("story-picture").getBoundingClientRect(); return { rows: on.length, one: r.every((x) => x.height < 2 * parseFloat(getComputedStyle(on[0]).fontSize)), foot: r[r.length - 1].bottom <= innerHeight, pic: Math.round(pic.height), square: pic.height <= pic.width + 1, top: pic.top >= 0 }; });
+    chk(v.rows === 4 && v.one && v.foot && v.top && v.square && v.pic >= 110, `${what}, a verse is four rows, whole, under its picture`, J(v));
   }
   chk(seen.wide && seen.foot, "the whole verse is on the screen under its picture", J(seen));
   chk(await text(q, "#book-turn") === "Who types?", "with no name, the button asks for one");

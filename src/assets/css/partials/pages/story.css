@@ -100,7 +100,7 @@
   html[data-story-run] .site-main{padding-top:var(--space-1);padding-bottom:0}
   .story[data-state="run"] .story__bar{margin-bottom:var(--space-1)}
   .story[data-state="run"] .story__stage{width:100%}
-  .story[data-state="run"] .story__picture{aspect-ratio:auto;height:min(var(--pic,20rem),100vw)}
+  .story[data-state="run"] .story__picture{aspect-ratio:auto;height:min(var(--pic,20rem),100vw - 2rem)}
 }
 /* A phone on its side: the picture and the words side by side. */
 @media (orientation:landscape) and (max-height:520px) and (min-width:560px){
