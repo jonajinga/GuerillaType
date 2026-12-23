@@ -76,6 +76,13 @@
      M. Music: streamed with range requests (206), it plays, Next track
         moves on in the shuffled order; the system's media controls know
         the track.
+     T. Stations (plans/music-and-radio.md): the running order in four
+        thousand pieces, with every piece followed by the one it named and
+        none twice running; tuned in, a page plays the piece the clock
+        names at the second it has reached, with the device's clock an
+        hour off; it goes on over a link and after a pause by the clock;
+        no Next on the lock screen; Stop after fades the sound, stops it,
+        and leaves it stopped on the next page.
      N. Settings > Sound > Background sound: the picker lists every
         sound, grouped, Play and Pause, the volume, the switch, and the
         credit of what plays with a link to its source; Reset puts the
@@ -112,7 +119,7 @@ function chk(ok, label, detail = "") {
 }
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
-const { BG_SOUNDS, BG_NOISES, BG_LOOPS, BG_MUSIC, bgById } = await import(join(ROOT, "src/assets/js/engine/bg-catalog.js"));
+const { BG_SOUNDS, BG_STATIONS, BG_NOISES, BG_LOOPS, BG_MUSIC, bgById, bgOnAir } = await import(join(ROOT, "src/assets/js/engine/bg-catalog.js"));
 const { BG_TRACKS } = await import(join(ROOT, "src/assets/js/engine/bg-tracks.js"));
 const NOISE = await import(join(ROOT, "src/assets/js/engine/bg-noise.js"));
 const sources = JSON.parse(read("scripts/bg-audio-sources.json")).sounds;
@@ -273,7 +280,7 @@ console.log("\nF. no analytics");
   const hits = files.filter((f) => /\bAnalytics\b|umami|analytics\.js|\btrack\(\s*["']/.test(read(f).replace(/\/\*[\s\S]*?\*\//g, "")));
   chk(hits.length === 0, "the player and its controls never call the tracker", hits.join(", "));
   const pw = read("src/assets/js/util/pref-write.js");
-  chk(/const BG_KEYS = new Set\(\["bgSound", "bgVolume", "bgFirstKey"\]\)/.test(pw) && /if \(quiet \|\| BG_KEYS\.has\(key\)( \|\| PRIVATE_KEYS\.has\(key\))?\) return !!saved;/.test(pw), "a background preference is saved and never counted");
+  chk(/const BG_KEYS = new Set\(\["bgSound", "bgVolume", "bgFirstKey", "bgStopAfter"\]\)/.test(pw) && /if \(quiet \|\| BG_KEYS\.has\(key\)( \|\| PRIVATE_KEYS\.has\(key\))?\) return !!saved;/.test(pw), "a background preference is saved and never counted");
 }
 
 /* ── G. the copy ── */
@@ -608,6 +615,69 @@ console.log("\nM. music");
   await ctx.close();
 }
 
+/* ── T. stations ── */
+console.log("\nT. stations");
+{
+  let astray = 0, twice = 0;
+  for (const s of BG_STATIONS) {
+    let t = s.lists[0].from, before = null;
+    for (let k = 0; k < 4000; k++) {
+      const a = bgOnAir(s, t + 0.01);
+      if (before && a.piece !== before.next[0]) astray++;
+      if (before && a.piece === before.piece) twice++;
+      t += a.left + 0.01; before = a;
+    }
+  }
+  chk(BG_STATIONS.length >= 2 && !astray && !twice, `${BG_STATIONS.length} stations: each piece is followed by the one it named, and none plays twice running`, `${astray} astray, ${twice} twice`);
+  const st = BG_STATIONS[0];
+  const { ctx, p } = await fresh(DESK, { bgSound: st.id });
+  /* The device's clock runs an hour fast, and the page's sound is kept in hand. */
+  await ctx.addInitScript(() => {
+    const now = Date.now.bind(Date); Date.now = () => now() + 3600e3;
+    const A = window.Audio; window.Audio = function (...a) { const e = new A(...a); (window.__els = window.__els || []).push(e); return e; };
+  });
+  const where = () => p.evaluate(() => { const e = (window.__els || []).filter((x) => !x.paused).pop(); return e ? { file: new URL(e.src).pathname, at: e.currentTime, playing: (window.__els || []).filter((x) => !x.paused).length } : null; });
+  /* Where the clock says it should be, or null in the last seconds of a piece. */
+  const off = async () => { const a = bgOnAir(st, Date.now() / 1000), w = await where(); if (!w) return 999; return w.file === a.piece.file && w.playing === 1 ? Math.abs(w.at - a.at) : 998; };
+  const settle = async () => { const a = bgOnAir(st, Date.now() / 1000); if (a.left < 25) await p.waitForTimeout(a.left * 1000 + 2000); };
+  await settle();
+  served.length = 0;
+  await practice(p);
+  chk(audioAsked().length === 0, "nothing is fetched before a press");
+  await p.click(".bg-float");
+  let s = await until(p, (x) => x.status === "playing");
+  await p.waitForTimeout(1800);
+  let d = await off();
+  chk(s.status === "playing" && d < 2, "a page plays the piece the clock names, at its second, with the device's clock an hour off", d.toFixed(2));
+  const says = await p.$eval(".bg-float", (b) => ({ text: b.innerText, name: b.getAttribute("aria-label") }));
+  chk(says.text.includes(st.name) && says.name.includes(st.name) && says.text.split("\n").every((l) => says.name.includes(l.trim())), "the corner's button says the station and the piece, and its name holds the same words", JSON.stringify(says));
+  await p.focus("#tt-input"); await p.keyboard.type("th", { delay: 40 }); await p.waitForTimeout(300);
+  const run = await p.evaluate(() => ({ running: document.body.hasAttribute("data-running"), words: !!document.querySelector(".bg-float__text").getClientRects().length }));
+  chk(run.running && !run.words, "and nothing of it shows while a run goes", JSON.stringify(run));
+  await p.evaluate(() => { const a = document.createElement("a"); a.href = "/privacy/"; document.body.append(a); a.click(); });
+  await p.waitForURL("**/privacy/"); await p.waitForLoadState("load"); await p.waitForTimeout(2500);
+  d = await off(); s = await STATE(p);
+  chk(s.status === "playing" && s.id === st.id && d < 2, "over a link it goes on by the clock, one sound at a time", `${s.status} ${d.toFixed(2)}`);
+  await p.click(".bg-float"); await p.waitForTimeout(3000); await p.click(".bg-float");
+  await until(p, (x) => x.status === "playing"); await p.waitForTimeout(700);
+  d = await off();
+  chk(d < 2, "after a pause it joins what is on now", d.toFixed(2));
+  const stop = await p.evaluate(async () => {
+    const m = await import(performance.getEntriesByType("resource").map((r) => r.name).find((n) => /engine\/bg-sound\.js/.test(n)));
+    const el = window.__els.filter((x) => !x.paused).pop(), before = el.volume;
+    m.bgStopAt(Date.now() + 5000);
+    await new Promise((r) => setTimeout(r, 3000));
+    const mid = el.volume;
+    await new Promise((r) => setTimeout(r, 3500));
+    return { before, mid, status: m.bgState().status, paused: el.paused };
+  });
+  chk(stop.mid < stop.before / 2 && stop.status === "paused" && stop.paused, "Stop after fades the sound and stops it", JSON.stringify(stop));
+  await practice(p); await p.waitForTimeout(1500);
+  s = await STATE(p);
+  chk(s.status !== "playing", "and the next page leaves it stopped", s.status);
+  await ctx.close();
+}
+
 /* ── N. Settings ── */
 console.log("\nN. Settings");
 {
@@ -617,7 +687,7 @@ console.log("\nN. Settings");
   const opts = await p.$$eval("#pref-bgSound option", (os) => os.map((o) => o.value));
   const groupsN = await p.$$eval("#pref-bgSound optgroup", (gs) => gs.map((g) => g.label));
   chk(BG_SOUNDS.every((s) => opts.includes(s.id)) && opts.length === BG_SOUNDS.length, "the picker lists every sound", `${opts.length} of ${BG_SOUNDS.length}`);
-  chk(JSON.stringify(groupsN) === JSON.stringify(["Made in your browser", "Recorded", "Music"]), "grouped: made in your browser, recorded, music", groupsN.join(", "));
+  chk(JSON.stringify(groupsN) === JSON.stringify(["Stations", "Made in your browser", "Recorded", "Music"]), "grouped: stations, made in your browser, recorded, music", groupsN.join(", "));
   const base = await p.evaluate(() => ({ sound: document.getElementById("pref-bgSound").value, vol: document.getElementById("pref-bgVolume").value, first: document.getElementById("pref-bgFirstKey").checked, play: document.getElementById("bg-play").disabled }));
   chk(base.sound === "off" && base.vol === "30" && base.first === false && base.play, "off at first, 30%, the switch off, Play waiting for a choice", JSON.stringify(base));
   await p.selectOption("#pref-bgSound", "m-goldberg-aria").catch(() => p.selectOption("#pref-bgSound", BG_MUSIC[0].id));
