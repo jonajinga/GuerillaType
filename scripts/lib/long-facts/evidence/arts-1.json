@@ -1,0 +1,919 @@
+{
+ "batch": "arts-1",
+ "facts": {
+  "lf-arts-0001": {
+   "text": "3107f94a65c148c384bb984b866f6ac855b2b9c4e987f57a53d91d7d9445bab8",
+   "revision": "1384573364",
+   "article": "43408f5e90ee100e36bb755d1d47a9ba8a76e4c1f99b0dd9e67424068e1dbf4e",
+   "source": "6459bf0a00d1051f1e99adc9f61aced43817526e0dec52502ea67145a8e489ff",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1885",
+     "quote": "bronze was unveiled in 1997. In 1885, Saint-Gaudens began working on modeling a"
+    },
+    {
+     "in": "12",
+     "quote": "Augustus Saint-Gaudens (1848-1907).The placement of the 12 ft. bronze cast on the grounds"
+    }
+   ]
+  },
+  "lf-arts-0002": {
+   "text": "e70404af56cca05a0ff8887d7e5a094e21242c8a256b640a94dcd6dec50f03aa",
+   "revision": "1384573364",
+   "article": "43408f5e90ee100e36bb755d1d47a9ba8a76e4c1f99b0dd9e67424068e1dbf4e",
+   "source": "6459bf0a00d1051f1e99adc9f61aced43817526e0dec52502ea67145a8e489ff",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1920",
+     "quote": "times, usually for diplomatic purposes. In 1920, a cast was presented to Great"
+    },
+    {
+     "in": "1964",
+     "quote": "and placed in Parliament Square. In 1964, as a symbol of Mexican and"
+    }
+   ]
+  },
+  "lf-arts-0003": {
+   "text": "b8284d679e235f246a08be4a31458dc87f732589575d6ab8527236375baddcdf",
+   "revision": "1392063419",
+   "article": "aa8cc0330237390a4afa710031c3bfa65fbf22e54eb19c05b8a40deaa592d667",
+   "source": "8b2d2d607687850c1e62ef10c4842d2b03cf60dea0f4e9034e4710262fd4ddee",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "14",
+     "quote": "a cold one day at age 14, Ansel read a book that would"
+    },
+    {
+     "in": "1916",
+     "quote": "camera his parents gave him in 1916, the young Yosemite visitor tramped through"
+    }
+   ]
+  },
+  "lf-arts-0004": {
+   "text": "3f87f03aff9bf050e2d287a1428b1c04f52ce18b0cedbae458187e16f0d85dc4",
+   "revision": "1392063419",
+   "article": "aa8cc0330237390a4afa710031c3bfa65fbf22e54eb19c05b8a40deaa592d667",
+   "source": "8b2d2d607687850c1e62ef10c4842d2b03cf60dea0f4e9034e4710262fd4ddee",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1927",
+     "quote": "in the Club's 1922 Bulletin. In 1927, Adams received critical acclaim for his"
+    }
+   ]
+  },
+  "lf-arts-0005": {
+   "text": "b454c3f6dbea0b1c5bd52abd34ca8b23a630ade6bf6f484b49be06ec57eec3eb",
+   "revision": "1384675835",
+   "article": "4423707f688b1cad9a70b170fc7c8e498ff7df3cd942528a5149905d32b1a450",
+   "source": "0b2eaff7f91a7cfe798c87d5f3ec1ada3a306619cfbf77e6975467acc28bbf79",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1848",
+     "quote": "Augustus was born on March 1, 1848, at 35 Charlemont St. in Dublin,"
+    },
+    {
+     "in": "six",
+     "quote": "United States at the age of six months on the ship Desdemona ."
+    }
+   ]
+  },
+  "lf-arts-0006": {
+   "text": "80c21d483fb78d1cb649541fe75f0819375069bd6c388bfc11e3f779c84a7064",
+   "revision": "1391598323",
+   "article": "f16e43bb1fa7d590fa5694cdcd4938d7ce94bd2fcd7acdf66bfc4b6dde02c78e",
+   "source": "428d2137d44ebbc3fff149762c98f7a2b691ce4dc7907db4c6aecea1c3571908",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1945",
+     "quote": "this property? In the fall of 1945, the Sandburg's paid $45,000 for 248"
+    },
+    {
+     "in": "16,000",
+     "quote": "Sandburg's moved to Connemara with over 16,000 volumes. Over 11,000 are still at"
+    },
+    {
+     "in": "11,000",
+     "quote": "Connemara with over 16,000 volumes. Over 11,000 are still at the park today."
+    }
+   ]
+  },
+  "lf-arts-0007": {
+   "text": "9dade71b0ba39de52166cdd705a42ff3a6679ffdce3cd82e07f051e5daf20655",
+   "revision": "1388509005",
+   "article": "7447303dac9e6440283696ca7badb9b4a11f319a05ec9a4cbef637d486e4df95",
+   "source": "a0230b6b0b46cb017fab5d21072896661cf49d77e9d45d665c7b6bb7dacba117",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1907",
+     "quote": "Steichen Sandburg, whom he met in 1907. Lilian was born in Hancock, Michigan"
+    }
+   ]
+  },
+  "lf-arts-0008": {
+   "text": "32ec7033c740e08a7c9c699c25591efd89b7147f1ab39a5722ceef57d074727a",
+   "revision": "1385213429",
+   "article": "b1dc0e469fca5dcb76c867af5791ce4c4ba7bd854223e39aa7e57130a4cc59f4",
+   "source": "a3abd28a18bde1fc1239060f6132193e280c095137b779231f532f324afa7443",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1865",
+     "quote": "of the Booth conspirators in July 1865, the government returned the theatre to"
+    },
+    {
+     "in": "1893",
+     "quote": "clerks working in the building by 1893. Several workers expressed concerns about the"
+    },
+    {
+     "in": "500",
+     "quote": "Collection, UC Riverside There were over 500 government clerks working in the building"
+    },
+    {
+     "in": "9",
+     "quote": "On Friday, June 9, 1893, at 9:30 am one of the brick support"
+    },
+    {
+     "in": "1893",
+     "quote": "clerks working in the building by 1893. Several workers expressed concerns about the"
+    },
+    {
+     "in": "22",
+     "quote": "the lowest level of the building. 22 workers died, and at least 68"
+    }
+   ]
+  },
+  "lf-arts-0009": {
+   "text": "57e5263207e842add7b69f70afa8ee1e26c332e62a26deb8dcaaeb5aa342f8e7",
+   "revision": "1385213429",
+   "article": "b1dc0e469fca5dcb76c867af5791ce4c4ba7bd854223e39aa7e57130a4cc59f4",
+   "source": "a3abd28a18bde1fc1239060f6132193e280c095137b779231f532f324afa7443",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1893",
+     "quote": "clerks working in the building by 1893. Several workers expressed concerns about the"
+    },
+    {
+     "in": "20",
+     "quote": "new building on the National Mall twenty years later. At that time, the"
+    },
+    {
+     "in": "seven",
+     "quote": "month. Sadly, he lost this job seven months later due to budget cuts."
+    }
+   ]
+  },
+  "lf-arts-0010": {
+   "text": "4c8955a9f77928533e5e4441f927b77f9b1685d43d4d33f0044cc7389e7cd856",
+   "revision": "1391596184",
+   "article": "e7d580796bc1955842c3df7a29f48d4d1881076b90464731d0b19ce5a32cb966",
+   "source": "e2a2c7281af06054ec0849fa87bcaf5416e914679f5b70635b463eb6f2bb4f54",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "70",
+     "quote": "this policy? For 63 of the 70 years of its amusement park history,"
+    },
+    {
+     "in": "30",
+     "quote": "the 20 th century. One June 30, 1960, a small group of college"
+    },
+    {
+     "in": "1960",
+     "quote": "20 th century. One June 30, 1960, a small group of college students"
+    },
+    {
+     "in": "11",
+     "quote": "arrested. This incident led to an 11-week civil rights picketing campaign at Glen"
+    }
+   ]
+  },
+  "lf-arts-0011": {
+   "text": "c8cee9b9513b86fcdd2b9b8441f3f8c8623b1f78b6429f0a61f4062aec1f0205",
+   "revision": "1391385034",
+   "article": "822d05eafba0ffd868822ceb66567c191ea22f9e3cfaf63322a68087cede696b",
+   "source": "c12e134888fc41bf6d80ff9ab30c69a4cfb9a0fbdff839b876b8df6d12f1d138",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2006",
+     "quote": "on a newspaper article from November 2006, in which a reporter interviewed the"
+    },
+    {
+     "in": "60",
+     "quote": "did not provide access for nearly 60 years to hundreds of these images."
+    },
+    {
+     "in": "1946",
+     "quote": "Department of the Interior in June 1946. Included was the WRA central file—what"
+    }
+   ]
+  },
+  "lf-arts-0012": {
+   "text": "fc894ad45c3e8679ed3a7d304f42fa3ccb25513307fca37ee7d9f8f10e41baf0",
+   "revision": "1391946518",
+   "article": "c9b0713bd7582fa750d3bc17f3d0fb9a60cf67e18b5f3824f9c3279e886aa105",
+   "source": "edeff1946229754c73423e5cc3f6b79c86711a1776fd5602f373fe049a06541f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1861",
+     "quote": "in an accidental fire in July 1861. On the first Christmas day after"
+    },
+    {
+     "in": "1863",
+     "quote": "touched Longfellow’s family when in March 1863 his oldest son Charley ran away"
+    },
+    {
+     "in": "Two",
+     "quote": "on earth, good-will to men! These two stanzas, usually left out of the"
+    }
+   ]
+  },
+  "lf-arts-0013": {
+   "text": "22421dbca2cc6eb9f19909db312cb87341e578b7dfea6d69e9d02a6d7a394287",
+   "revision": "1362947599",
+   "article": "7c8f97bb3c3d596c6fdca8f257e78797051503ebd20b709a1fdb4867c2354993",
+   "source": "eea9c163214e33c3eb0fb8d3a1e5003b4d51f1b05c9e2302670ed166e6ac9c98",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1882",
+     "quote": "with Davis and on July 19, 1882, for a painting and ten dollars,"
+    },
+    {
+     "in": "153",
+     "quote": "a deal. Davis would trade a 153-acre farm in Branchville, Connecticut for the"
+    },
+    {
+     "in": "1919",
+     "quote": "art. Julian Alden Weir died in 1919 having begun an artistic legacy at"
+    },
+    {
+     "in": "ten",
+     "quote": "19, 1882, for a painting and ten dollars, he received the 153-acre Branchville"
+    }
+   ]
+  },
+  "lf-arts-0014": {
+   "text": "ad857a1ad810981a3f5324c3ff431aebe02ad17f3347dd701b3362e2b89a2096",
+   "revision": "1392616354",
+   "article": "3d54f42b3d54c83667e58743b48071d16ef1d9af936dec62b0dfe83a91458feb",
+   "source": "4fc053c0e98bdb9cd695f1acb7fcafe496e3a1ca1f9eeee62e8944a083c5a205",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1956",
+     "quote": "served as the lookout here in 1956. He wrote the classic book Desolation"
+    },
+    {
+     "in": "two",
+     "quote": "a dock for the Desolation Trail 2 miles (3.2 km) north of Lightning Creek."
+    }
+   ]
+  },
+  "lf-arts-0015": {
+   "text": "cc7732df16401778341a5a1d77c0182546ab7e279a0f11a209f0531806da6407",
+   "revision": "1392433027",
+   "article": "99f0581f8392db4979d3d24297df23995181073880ddfeafa63b9f61dc76904b",
+   "source": "b4e26b8affcdafe62aa6bc656967332b1f471643ce4f5a96aa0025c268a03ba1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0016": {
+   "text": "37689b065c3b11e565f0d28c30bd8012d9b6b3c56d471b898500f4e05708dd58",
+   "revision": "1392433027",
+   "article": "99f0581f8392db4979d3d24297df23995181073880ddfeafa63b9f61dc76904b",
+   "source": "b4e26b8affcdafe62aa6bc656967332b1f471643ce4f5a96aa0025c268a03ba1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0017": {
+   "text": "0cf16c34e0a441f2da9b7ebf6b2a10fe38e7093f8c3cac8e5056fa4e89c45785",
+   "revision": "1392433027",
+   "article": "99f0581f8392db4979d3d24297df23995181073880ddfeafa63b9f61dc76904b",
+   "source": "b4e26b8affcdafe62aa6bc656967332b1f471643ce4f5a96aa0025c268a03ba1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1917",
+     "quote": "Sidney Bechet left for Chicago in 1917, and cornetist Joe \"King\" Oliver followed"
+    },
+    {
+     "in": "two",
+     "quote": "and cornetist Joe \"King\" Oliver followed two years later. The appeal of the"
+    }
+   ]
+  },
+  "lf-arts-0018": {
+   "text": "b47dd34d9b9b2f1fbe186c34288eca7487414137f75e35b7890fd2c5bc5828d3",
+   "revision": "1389188935",
+   "article": "c6a8fd9282c78e6af44ac818ff10d129d0c1528191255c1a9b7928325dbcb5b6",
+   "source": "b4e26b8affcdafe62aa6bc656967332b1f471643ce4f5a96aa0025c268a03ba1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "and cornetist Joe \"King\" Oliver followed two years later. The appeal of the"
+    }
+   ]
+  },
+  "lf-arts-0019": {
+   "text": "e3bfa3defba1e496251aaa985bea75c90e13f8ef64555b18208414c0c595ce5c",
+   "revision": "1389713684",
+   "article": "f5f7a957ee7d77aff304916efc405fedd4cdef8ac537a14acae5b5f4eb6212af",
+   "source": "09e977eb04652f628c8e3a052b91de5541a550ad03b600ea70bb55d821baf7cc",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "Science Timeline Spacecraft Voyager 1 Voyager 2 The Golden Record Overview The Cover"
+    },
+    {
+     "in": "three",
+     "quote": "Louis Armstrong and his Hot Seven 3:05 Azerbaijan Azerbaijan S.S.R., bagpipes recorded by"
+    },
+    {
+     "in": "Seven",
+     "quote": "by Louis Armstrong and his Hot Seven 3:05 Azerbaijan Azerbaijan S.S.R., bagpipes recorded"
+    },
+    {
+     "in": "seven",
+     "quote": "by Louis Armstrong and his Hot Seven 3:05 Azerbaijan Azerbaijan S.S.R., bagpipes recorded"
+    }
+   ]
+  },
+  "lf-arts-0020": {
+   "text": "e20cf2a89c12137b596738ec026d445795c9e026c81a2d188c6dbc79580958da",
+   "revision": "1388678919",
+   "article": "4933f569089ccad86bc74cced8071708927f7df6612982dcaf16856e8b1b22c5",
+   "source": "71968a8639e760a588b77924d828f8fb516faae7398421e0477a1cf057db1ebe",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1977",
+     "quote": "Nick was six years old in 1977 when the Voyager records were being"
+    },
+    {
+     "in": "six",
+     "quote": "irresistible.\" Carl Sagan's son Nick was six years old in 1977 when the"
+    },
+    {
+     "in": "six",
+     "quote": "irresistible.\" Carl Sagan's son Nick was six years old in 1977 when the"
+    }
+   ]
+  },
+  "lf-arts-0021": {
+   "text": "189c15444fd5ffa379774c4e0aee6fd0b0776abbbe6c2c4b0680b916f207e290",
+   "revision": "1392932521",
+   "article": "06cdc373415ebb2ca02e3216b676e3228729326e1bfcf39d6403caaf9a536a70",
+   "source": "9e70bac339022af3b60df5a685d1aab298400eb4c5bd359edf71f6b66f374200",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0022": {
+   "text": "ba0f8b4b7dc6757ba4be8986cf6fca304cff57f9de3cb428f160bbd366985d0c",
+   "revision": "1392219612",
+   "article": "133f0105aed9edfbb7cadab55b29da7534de9cf2284c3665bc850bd80a31f766",
+   "source": "bd494c8e191e9ae14d0317e17184b7e8046b7bf574b13c5095974316617f84a9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1941",
+     "quote": "Us Long Day's Journey Into Night (1941) O'Neill's Masterpiece of Family and Despair"
+    },
+    {
+     "in": "25",
+     "quote": "that the play remain unpublished for 25 years after his death due to"
+    },
+    {
+     "in": "1956",
+     "quote": "but not published or performed until 1956, three years after O'Neill’s death, the"
+    },
+    {
+     "in": "1957",
+     "quote": "success, earning a Pulitzer Prize in 1957 and solidifying O'Neill’s reputation as one"
+    },
+    {
+     "in": "three",
+     "quote": "not published or performed until 1956, three years after O'Neill’s death, the play"
+    }
+   ]
+  },
+  "lf-arts-0023": {
+   "text": "fcb70b9f13b2e71b9533ed9d4382f8852d496e5255ea6b3fd3a3eed1f22512b1",
+   "revision": "1379402513",
+   "article": "46b96b97c8eb521b850b8aae8774aabb8a70063d7904354ab3200a120c5e2ca4",
+   "source": "41d39fb9cb81fe33ee4cc47934de63d90f1fdc7e24c7171c9d7775309cc44cc9",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0024": {
+   "text": "fef44f660a80c29912170598631fb858ec17ad12e611135905f1bdb9e5fc6e1d",
+   "revision": "1390592568",
+   "article": "cf8bd759713d3cbdfc8bfebe020661d8bbdae4a06cc42177018c155d1950dc55",
+   "source": "316dd6ee4bac0a291778b13a2ea8c302081bbe6469e8a274f530c9f38fdcf0a5",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1939",
+     "quote": "Memorial on Easter Sunday, April 9, 1939. More than 75,000 people were in"
+    },
+    {
+     "in": "75,000",
+     "quote": "Sunday, April 9, 1939. More than 75,000 people were in attendance at this"
+    }
+   ]
+  },
+  "lf-arts-0025": {
+   "text": "764f29389f69e2558987a2acd5674b04f51995e44d5acce1384509d979e3ebfb",
+   "revision": "1392926710",
+   "article": "e03ee43b00303fda9d7214d3fea2d75df17b33531d7d30640d500cf4c84d3b9b",
+   "source": "647916286bf390c22fd4e87c7ee72e6328b3e0bad52ddb3f5b6109a02d8d2d08",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0026": {
+   "text": "df407b2055523941cc101e936feaf193c831a4c1a42a8c23ed6c06bc1dc837f2",
+   "revision": "1316458988",
+   "article": "84762f124ece0a9930a6d1b70b49631826801a180527e6c2c7c7d883da8ad8f0",
+   "source": "f0ea599a692adae83b29e3ea0abddb5dbc5bfb3336b47e4349f77fdd0b4e8d27",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "24",
+     "quote": "the base is surmounted by a 24-foot high figure of Orpheus in bronze,"
+    },
+    {
+     "in": "34",
+     "quote": "May 28, 1916. One of the 34 entries was a design by Charles"
+    },
+    {
+     "in": "1916",
+     "quote": "“Fine Arts Commission” on May 28, 1916. One of the 34 entries was"
+    },
+    {
+     "in": "14",
+     "quote": "was held on Flag Day, June, 14, 1922. The ceremony was attended by"
+    },
+    {
+     "in": "1922",
+     "quote": "and was completed on June 1, 1922 as the bronze statue was lowered"
+    }
+   ]
+  },
+  "lf-arts-0027": {
+   "text": "eab61f4de5b182da0944188fe625b6b8a9ce28cf7d33b0c37def77123ac84e44",
+   "revision": "1387931299",
+   "article": "f7e2fd86533626077c8ca0a7a8143ff7a2322fbf1ad88c19b30df7f639454754",
+   "source": "4472817ea7231b2a12a7e51182d781f2f07062155b91dc07c7a155ff2e616ec6",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1813",
+     "quote": "a distance.\" In the summer of 1813, Armistead ordered a large garrison flag"
+    },
+    {
+     "in": "13",
+     "quote": "labored for seven weeks with her 13-year-old daughter, Caroline, two nieces, 13-year-old Eliza"
+    },
+    {
+     "in": "30",
+     "quote": "Armistead ordered a large garrison flag (30 feet by 42 feet) as well"
+    },
+    {
+     "in": "42",
+     "quote": "large garrison flag (30 feet by 42 feet) as well as with a"
+    },
+    {
+     "in": "seven",
+     "quote": "signal flag maker. She labored for seven weeks with her 13-year-old daughter, Caroline,"
+    },
+    {
+     "in": "two",
+     "quote": "weeks with her 13-year-old daughter, Caroline, two nieces, 13-year-old Eliza Young and 15-year-old"
+    }
+   ]
+  },
+  "lf-arts-0028": {
+   "text": "24e1714639fb136db9e9a5607ba8eece644897f53a80d6dbe84eb843a54bafed",
+   "revision": "1363684618",
+   "article": "dfed3db2f05e98ec6c38db8f94b1d5cedf16ddb0f7764ce5e396e6e93880e22e",
+   "source": "af0df75504c868085323e233b300994cb5877f9376e6b5e2876c467709fd0b97",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "19",
+     "quote": "celebration of the battle on April 19, 1875, The Minute Man statue, by"
+    },
+    {
+     "in": "1875",
+     "quote": "of the battle on April 19, 1875, The Minute Man statue, by sculptor"
+    },
+    {
+     "in": "1975",
+     "quote": "the 1875 celebration. In January of 1975 the Minute Man was removed from"
+    }
+   ]
+  },
+  "lf-arts-0029": {
+   "text": "a8e78a9221eaa4da71a14af55cbb707c2733abcd1ce58736efb36849820aa69a",
+   "revision": "1385540266",
+   "article": "80b018436baa41dec9a6b5a7f3bbb142e2f6667366b83548e53af80d071ba49c",
+   "source": "c857c2c80166353fa2fa707a7390b77bb7dffd12ecac454b7cdbccb6f50ad9ac",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1883",
+     "quote": "\"The New Colossus\" on November 2, 1883. After the auction, the sonnet appeared"
+    },
+    {
+     "in": "1887",
+     "quote": "New York City on November 19, 1887, most likely from Hodgkin's lymphoma and"
+    },
+    {
+     "in": "1901",
+     "quote": "public memory. It was not until 1901, approximately 14 years after Lazarus's death,"
+    },
+    {
+     "in": "Two",
+     "quote": "wrote \"The New Colossus\" on November 2, 1883. After the auction, the sonnet"
+    }
+   ]
+  },
+  "lf-arts-0030": {
+   "text": "3d6d6b6047fe9999cad3a83eb17f8a063cf5a150584578fb4b458886fb9a0461",
+   "revision": "1384338520",
+   "article": "2c29e6c0c79842bb3efeef2ecac927676b9a3e16a9cfd95717a4cd115fc41816",
+   "source": "56b6e6679013ca70786c33198a1db1425c1692979d052b40b5c9c272ff9527c2",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "eight",
+     "quote": "work. He crafted it over an eight-year period, fusing the American vernacular with"
+    }
+   ]
+  },
+  "lf-arts-0031": {
+   "text": "9fa218a70a9766e6ca138ca8df43612ec132fac76a4f3062846418bb9b049bb4",
+   "revision": "1391596657",
+   "article": "0b64454fe3a2761338140f34952a4b92da794de08594699078735bd8dce66ba3",
+   "source": "24fd7210b152c23de08db5387260300b993dacd64ee1a3b3310b0dc41293e4ae",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1852",
+     "quote": ", who owned the house from 1845-1852, called it \"Hillside.\" Here Louisa May"
+    },
+    {
+     "in": "1883",
+     "quote": "Underground Railroad Network to Freedom. In 1883 Harriett Lothrop (pen name Margaret Sidney),"
+    },
+    {
+     "in": "three",
+     "quote": "House NPS Photo Over more than three hundred years, The Wayside and its"
+    },
+    {
+     "in": "Five",
+     "quote": "children's author and creator of the \"Five Little Peppers,\" her husband Daniel and"
+    }
+   ]
+  },
+  "lf-arts-0032": {
+   "text": "f4eebd99a90a6ca6c813cbd43bc9472bef1f7d5be3559cdec3c35cd4532ff315",
+   "revision": "1391596657",
+   "article": "0b64454fe3a2761338140f34952a4b92da794de08594699078735bd8dce66ba3",
+   "source": "24fd7210b152c23de08db5387260300b993dacd64ee1a3b3310b0dc41293e4ae",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "19",
+     "quote": "Concord's minute man companies. On April 19, 1775 the house was directly mentioned"
+    },
+    {
+     "in": "1775",
+     "quote": "Concord's and America's recorded history. In 1775 the Wayside was home to Samuel"
+    },
+    {
+     "in": "1965",
+     "quote": "private family to live here. In 1965, The Wayside became part of Minute"
+    }
+   ]
+  },
+  "lf-arts-0033": {
+   "text": "9ec88a82bbc6b109c38677d06dab660b53908e2ef6b3a66baa37f1df01dbe88f",
+   "revision": "1391585740",
+   "article": "96b31a86236ad2c0d39ffc8b4121cb1abfea3c3340c3d1d9ab75283a38350b0a",
+   "source": "a02fd24eb1ad9a47a21d5d287ad7fbb5a07bd94cb3be8773c15511f9aa8508f5",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1982",
+     "quote": "Memorial was dedicated on November 10, 1982, with 57,939 names. Since then, 379"
+    }
+   ]
+  },
+  "lf-arts-0034": {
+   "text": "1bb1af0671d465c27bcdfcf350b6d9057a1fcec4355067bf8ea866b5fa1879b8",
+   "revision": "1391585740",
+   "article": "96b31a86236ad2c0d39ffc8b4121cb1abfea3c3340c3d1d9ab75283a38350b0a",
+   "source": "ae0688a304a7c1f1bb363fbb28cc65b95aa8657810891589f835d2dfe662d46b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1982",
+     "quote": "Veterans Memorial Since its dedication in 1982, visitors have brought offerings to the"
+    }
+   ]
+  },
+  "lf-arts-0035": {
+   "text": "74bc4aceb3508bbf514b1b44c8deb8975f2acbaa0ff0ae97d86d63f8b34e3f14",
+   "revision": "1362947599",
+   "article": "7c8f97bb3c3d596c6fdca8f257e78797051503ebd20b709a1fdb4867c2354993",
+   "source": "43215032877be882be36915d45e13517b3cb35205b5d61c43d3fd72aa1242291",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1920",
+     "quote": "her occupation as “artist” in the 1920 U.S. census. In addition to painting,"
+    },
+    {
+     "in": "1947",
+     "quote": "at Weir Farm NPS Artistic Career (1890-1947) Dorothy Weir Young was the middle"
+    },
+    {
+     "in": "13",
+     "quote": "Letters of J. Alden Weir . Thirteen years after her death, her unfinished"
+    }
+   ]
+  },
+  "lf-arts-0036": {
+   "text": "392edb0f15c05ed60882f760789c1cd98e9f3d27079b5dd23bb425d9e1aa2c12",
+   "revision": "1362947599",
+   "article": "7c8f97bb3c3d596c6fdca8f257e78797051503ebd20b709a1fdb4867c2354993",
+   "source": "4a649c48a0748a5f1acb90749c374c9367261e8e260d97efdd69851a55885e83",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1952",
+     "quote": "and one exhibition they attended in 1952 was a catalyst for a profound"
+    }
+   ]
+  },
+  "lf-arts-0037": {
+   "text": "38651643bce25a6cfe95970a27e3c2b17532d0c478803a6972cebb3f31fd2ba7",
+   "revision": "1384430032",
+   "article": "65895689c958487b84e9c51f1fd1cba723968344e972cdf9c064640cf6299b3d",
+   "source": "215ad1f172239f1a4a900d27d5defce3a867dad1679e1a40014f84d6812c82a2",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1842",
+     "quote": "movement in the mid-nineteenth century. In 1842 Longfellow wrote Poems on Slavery to"
+    }
+   ]
+  },
+  "lf-arts-0038": {
+   "text": "fcad46c3c7ec18aefc097cdae1e0825d7a13e9cf6cd04dbf415a1395834ce23c",
+   "revision": "1381314546",
+   "article": "718e9fcc5e7d6a9ecf56cf58ae2607fa52d4f29a216e01f442f32107339cdaa5",
+   "source": "64c8f380ed535a66bec9c9eda7bd6f6af82e387447f6dd9ed1ee2d13645992f4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1918",
+     "quote": "I Enlarge Hemingway posed for this 1918 portrait in Milan, Italy. (Ernest Hemingway"
+    },
+    {
+     "in": "19",
+     "quote": "to the portrait of the young 19-year-old who volunteered in World War I,"
+    },
+    {
+     "in": "two",
+     "quote": "would be the genesis of Big Two-Hearted River —a story that follows one"
+    },
+    {
+     "in": "two",
+     "quote": "would be the genesis of Big Two-Hearted River —a story that follows one"
+    },
+    {
+     "in": "Two",
+     "quote": "would be the genesis of Big Two-Hearted River —a story that follows one"
+    }
+   ]
+  },
+  "lf-arts-0039": {
+   "text": "98dadfb7fa331b74da80d28d479e0728dd751adea12aff007bece88b33980c25",
+   "revision": "1392755786",
+   "article": "6c33c85c41f2a880fa4d4ea89ff9d8e15384469d22954053abb06b56b8ab7deb",
+   "source": "0ece442dc00558661deabe8ec1689df10c6a1004f7657c898fa46a8420069a10",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0040": {
+   "text": "3369e9944b195034977c2cfa960f3ce4d1d1043cbe119f513d96fd03a3dddf7f",
+   "revision": "1391458293",
+   "article": "a66c344bd311aed21403516e922993bd15a8c102b4e1d78683718af0d9be4123",
+   "source": "60a04eed6f798cad74f73f934f4c63cdf95d2d65777eb88b5f05a961f7308a7b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1950",
+     "quote": "prime target of militant anticommunists. In 1950 the State Department revoked his passport,"
+    },
+    {
+     "in": "1958",
+     "quote": "may enjoy their constitutional rights.\" In 1958 the U.S. Supreme Court finally agreed,"
+    }
+   ]
+  },
+  "lf-arts-0041": {
+   "text": "bd2a7630f7480b8629812cc759f02302fafe3cbec7ee466b1dbd68f8dfa64b69",
+   "revision": "1386679764",
+   "article": "704bf81b819f001ad8ba8d89abaa62bdd57c01320254cf9504f93f2f8a4836bd",
+   "source": "2f2bfdf7798215f91bbd65da3707c87346835fdd3754a68f90603f12edf6cf03",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1969",
+     "quote": "second moon landing mission, in November 1969, and then as commander of the"
+    },
+    {
+     "in": "12",
+     "quote": "the lunar module pilot on Apollo 12, the second moon landing mission, in"
+    }
+   ]
+  },
+  "lf-arts-0042": {
+   "text": "78bf977ff393f9e7e58cbe35474daa4ea70716af87f154234e6d767a04031a7a",
+   "revision": "1392356559",
+   "article": "57d10178deed16be1676345ed14d1dec9f7965adc2467b2a90030cd776e60eb4",
+   "source": "9a850ee1dcd60f48c1a3f7a6c2db739a1122af5329237a254419d7bf8931941b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "19",
+     "quote": "\"When he came West, Almanzo was nineteen years old. But that was a"
+    },
+    {
+     "in": "21",
+     "quote": "to law a man must be twenty-one to do that.\" (p. 99) Top"
+    },
+    {
+     "in": "1880",
+     "quote": "Bryan as a builder, and in 1880 he took the census for De"
+    },
+    {
+     "in": "22",
+     "quote": "census, where he is listed as twenty-two years old. Almanzo came to Dakota"
+    }
+   ]
+  },
+  "lf-arts-0043": {
+   "text": "e99e658ccc25cbeec5c6a1f4f84fe92e86f7af046c520645cac7cf15f30ca487",
+   "revision": "1392702621",
+   "article": "8a2a668a38bbea5d75e420c70a6cea4d20050c80d90afc2b853f210ec76cbd5a",
+   "source": "a15de9538d910cddf97380254ab245be649d833f0f5a4c23609fa5e5842682c7",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "12",
+     "quote": "in the streets of Baltimore. At twelve, he bought a book called The"
+    },
+    {
+     "in": "1838",
+     "quote": "seize his freedom. On September 3, 1838, with the ticket in hand, he"
+    },
+    {
+     "in": "1845",
+     "quote": "of Frederick Douglass, an American Slave (1845), which became a bestseller and was"
+    }
+   ]
+  },
+  "lf-arts-0044": {
+   "text": "6bfc15d25b4c49d9402decd19a65424caa927547207e76799297cd3a44b8ebb7",
+   "revision": "1362893382",
+   "article": "4213a9b0dbef748b0ee6897a3e89c8a9c8a62d33861752a379f6a9fca5e45426",
+   "source": "c129408d3fa2e1733f7585d6b2f404c668d28a490f196255d68d413d468b0b86",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0045": {
+   "text": "24bcfb996ade6405090728e6ed26196df2fa09c1a1c1919f3434a28dda805dd6",
+   "revision": "1362893382",
+   "article": "4213a9b0dbef748b0ee6897a3e89c8a9c8a62d33861752a379f6a9fca5e45426",
+   "source": "71a4be2abfcaae1be3172eec7d17834596e33b6d30c193fab59124dbb306e401",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1,200",
+     "quote": "ancestral Puebloans made most of the 1,200 petroglyphs in Rinconada Canyon 400 to"
+    },
+    {
+     "in": "400",
+     "quote": "the 1,200 petroglyphs in Rinconada Canyon 400 to 700 hundred years ago. Pueblo"
+    },
+    {
+     "in": "700",
+     "quote": "petroglyphs in Rinconada Canyon 400 to 700 hundred years ago. Pueblo elders believe"
+    },
+    {
+     "in": "two",
+     "quote": "controlled execution was developed by using two stones, in much the way a"
+    }
+   ]
+  },
+  "lf-arts-0046": {
+   "text": "7e7678e0a571b098a8d053cc0fa0e22a98cf81283bbd500b6271b01f62ceac61",
+   "revision": "1391582943",
+   "article": "7854be0bf4459a1632877684be292934ba40fd04bdc0ba21e8e44e88def2020b",
+   "source": "70d0adaf3e40b85e8572e40ee2bf77c2d24f9a8f1cab8545fc2955de1511acea",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "six",
+     "quote": "Poe House Poe stated that his six years living in Philadelphia were his"
+    },
+    {
+     "in": "five",
+     "quote": "(1838-1844), Edgar Allan Poe lived in five different houses. Only this house survives."
+    }
+   ]
+  },
+  "lf-arts-0047": {
+   "text": "ee8f3cc4e5cb43f863e5bf0c8dcb8d0f74af2075dcf16e9d8aba5003a6bc772c",
+   "revision": "1389879578",
+   "article": "e1edf4013f06e63fd8674014ff4b90e10825ab6c2f9675b4604830866b592d87",
+   "source": "6d47baad4a09484f6c1222fe66ebb03ddaf0ee84315f633150c8c429b268cbbb",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1914",
+     "quote": "dedication of the monument in October 1914. Longfellow House Washington's Headquarters National Historic"
+    },
+    {
+     "in": "Six",
+     "quote": "poet in front. The bas-relief depicts six figures from Longfellow’s works: Miles Standish,"
+    }
+   ]
+  },
+  "lf-arts-0048": {
+   "text": "a969680c48b008c50d2745cfa6e2882cafd7f5987595d3c24fdc7ab2c9cac29c",
+   "revision": "1383623546",
+   "article": "9404f5b4ce5444fd9ced08aff45cd4426da6fb465a6651a587d2e496742579a3",
+   "source": "7af92d1e4f34ca6ae3aab453949183c4eec3ce66fbe9c3eafaac91fc76624be3",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "14",
+     "quote": "September 1865. Augustus Saint-Gaudens took nearly fourteen years to complete this high-relief bronze"
+    },
+    {
+     "in": "1863",
+     "quote": "Beacon Street off for war in 1863. The Memorial is located on Boston"
+    },
+    {
+     "in": "40",
+     "quote": "studio in New York, he hired forty men to serve as models for"
+    }
+   ]
+  },
+  "lf-arts-0049": {
+   "text": "3b6d5af0fc262ce376169fe2ad0aed6e19c5e93fe4c9dbd8a3fbb9c78cfe7a2a",
+   "revision": "1391707325",
+   "article": "9626b04f7546eb5e074fe53bc2ecbf06338f67a41e6260135a55ce281af280fc",
+   "source": "2b07bc602061ae75ea6e2cadae7d783a9545a25ea69f6d41afee241cc3f441f0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0050": {
+   "text": "5a9390d20599f3fa97815b072d001516726a2fba0469eb83f21b1eed2716a539",
+   "revision": "1372472816",
+   "article": "d4797047f26519f674cd188720205f58d83dd3afaf4c60b8b871bfcd1201046b",
+   "source": "753943d1474ca3c9abbc89e24e8664ef037ceedc6f1a19f06a05c3055ab17a72",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "780",
+     "quote": "or more. A steep descent of 780 feet (237 m) at the beginning"
+    },
+    {
+     "in": "1971",
+     "quote": "Canyon was added to Canyonlands in 1971. Learn more about the archeology of"
+    },
+    {
+     "in": "seven",
+     "quote": "hike to the Great Gallery is seven miles (11.2 km) roundtrip, requiring five"
+    }
+   ]
+  }
+ }
+}

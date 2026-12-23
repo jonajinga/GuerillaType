@@ -149,8 +149,11 @@ function partA() {
   if (!existsSync(join(SITE_DIR, "index.html"))) { chk(false, "the site is built", SITE_DIR); return; }
   const TERMS = [
     ["gtGift", /gtGift/],
-    ["data-gift", /data-gift/],
-    ["gift-note", /gift-note/],
+    /* The names the appeal's own markup uses. Presents between friends
+       (social/gift-sheet.js) have others: data-gift, data-gift-note,
+       data-gift-to and data-gift-secret. */
+    ["data-gift-link and the rest", /data-gift-(?:link|text|close|give|thanks|synced)\b/],
+    ["gift-note", /(?<!data-)gift-note/],
     ["gift-appeal", /gift-appeal/],
     ["assets/support", /assets\/support/],
     ["Giving Tuesday", /giving\s+tuesday/i],

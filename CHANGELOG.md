@@ -21,9 +21,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - A :has() on html, body, main, or the practice page is looked at again by the browser whenever anything is added anywhere on the page. Together they cost 1.7 ms for one element added to a word on the practice page, and a key could pay it. Now 0.5.
 - What a page has is written on <html> at the build, as data-page-has (lib/page-has.js): a test, its bar, a table of contents, a book's header. What comes and goes is kept in util/page-marks.js alone: data-sheet, data-sheet-menu, data-sheet-pins, data-results-up, data-text-whole, data-tags-open, data-held-header, data-held-bar. A mark is read again from the page whenever the state could have changed, by the attribute itself, by the thing being taken off the page, or by a return to the page, so no way of closing a sheet can leave it behind. The rules on the keyboard, the hands, and a run in progress became plain siblings.
-- Two rules for the settings hub matched nothing since it moved into its panel, and are gone.
 - New gate: page-marks asks each rule its old way and its new one and holds them to the same elements, on 15 pages and through each way in and out: Escape, a pull, a script, a sheet taken away, the picture menu, the pinned tests, a run and its card, and a page come back to.
 - No What's new entry: a visitor sees nothing new.
+
+## Release TBA (long-facts-arts): fifty long facts about the arts (2026-12-23)
+
+- The batch arts-1, read and signed by the coordinating session (notes/long-facts/arts-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/arts-1.js behind a board of its own, fact-arts-1. No migration.
+- 38 medium and 12 long. Its sources are pages of the National Park Service, of the National Archives, and of NASA.
+- The arts is a new topic, with no short facts yet: it is named in facts.njk, _data/facts.js, shorts/data.js, search-core.js, and the guide's page on facts.
 
 ## The timing gate looks again before it fails (2026-12-23)
 
