@@ -1,0 +1,2302 @@
+{
+ "_about": "Entries struck from these lists, with the reason. Same shape as first.json.",
+ "cheeses": [
+  {
+   "id": "Q1501260",
+   "label": "The Laughing Cow",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2085762",
+   "label": "Philadelphia Cream Cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2329767",
+   "label": "Cambozola",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q815080",
+   "label": "Bel Paese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1854615",
+   "label": "Port Salut",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1423094",
+   "label": "Leerdammer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q895261",
+   "label": "Boursin cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1244306",
+   "label": "Saint Agur Blue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q797880",
+   "label": "Babybel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2561991",
+   "label": "Castello",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1068392",
+   "label": "Chaumes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q536691",
+   "label": "Cheez Whiz",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3184038",
+   "label": "Président",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q531501",
+   "label": "Etorki",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7919370",
+   "label": "Velveeta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1024912",
+   "label": "Caboc",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1218531",
+   "label": "Saint Albray",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q58730",
+   "label": "Snøfrisk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q746638",
+   "label": "Norvegia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5331102",
+   "label": "Easy Cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2797509",
+   "label": "Rochebaron",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q537897",
+   "label": "Lanark Blue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1057544",
+   "label": "Gubbeen Farmhouse Cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1057555",
+   "label": "Maytag Blue cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q282085",
+   "label": "Dubliner Cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q647180",
+   "label": "Le Rustique",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q958233",
+   "label": "Chavroux",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2744126",
+   "label": "Ardrahan Cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2937903",
+   "label": "Caravane",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3057964",
+   "label": "Lincolnshire Poacher cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3197332",
+   "label": "Kiri",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3965203",
+   "label": "Kraft Singles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2088439",
+   "label": "Édel de Cléron",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q476512",
+   "label": "aura",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q27516978",
+   "label": "Belper ball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q27517184",
+   "label": "Belper Hirn",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5421317",
+   "label": "Explorateur",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3143234",
+   "label": "Humboldt Fog",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5305039",
+   "label": "Dragon's Breath Blue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3227871",
+   "label": "Trou du Cru",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3529217",
+   "label": "Tintern cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4209834",
+   "label": "Coolea Cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7139760",
+   "label": "Parrano",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7304235",
+   "label": "Red Hawk cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q27957328",
+   "label": "kraftkar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q61654195",
+   "label": "Maaslander",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2616602",
+   "label": "Pié d'Angloys",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3043331",
+   "label": "Délice d'Argental",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3088340",
+   "label": "Fromager d'Affinois",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3148632",
+   "label": "Ilchester Cheese Company",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5167429",
+   "label": "Cooleeney Farmhouse Cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5462235",
+   "label": "flower of Rajya",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7252323",
+   "label": "Provel cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2858754",
+   "label": "Applewood cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2961937",
+   "label": "Coleraine cheddar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2996934",
+   "label": "Coquetdale cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3041621",
+   "label": "Durrus cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3184021",
+   "label": "Parlick Fell cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3222418",
+   "label": "Le Douanier",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3362437",
+   "label": "Pantysgawn",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3505742",
+   "label": "Sussex Slipcote",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q132200539",
+   "label": "Chällerhocker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5167660",
+   "label": "cheer cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5209593",
+   "label": "Dairylea",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5450076",
+   "label": "Fine Fettle Yorkshire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6544096",
+   "label": "Liederkranz cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7398882",
+   "label": "saga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16920603",
+   "label": "isle of mull cheddar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16952139",
+   "label": "Cougar Gold cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25099961",
+   "label": "Scharfe Maxx",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q39047337",
+   "label": "Berkswell Cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4734660",
+   "label": "Alouette cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4929659",
+   "label": "Blue Rathgore",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5000420",
+   "label": "Burren Gold",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5004969",
+   "label": "Béal Organic Cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5052218",
+   "label": "Cathedral City Cheddar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5092963",
+   "label": "Cheshire Mammoth Cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5203149",
+   "label": "D'Isigny",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5298849",
+   "label": "Dorset Drum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5518184",
+   "label": "Galbanino",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5654906",
+   "label": "Harbourne Blue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6507021",
+   "label": "Le Gré des Champs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7050450",
+   "label": "Norbury Blue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7193978",
+   "label": "Pilgrims Choice",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7370939",
+   "label": "Roule Cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7528243",
+   "label": "Sir Laurier d'Arthabaska",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16248669",
+   "label": "Davidstow Cheddar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16834449",
+   "label": "Ashdown Foresters",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16839757",
+   "label": "Beenleigh Blue cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16846615",
+   "label": "Brighton Blue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16951737",
+   "label": "Cornish Blue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16967361",
+   "label": "Duddleswell cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16984089",
+   "label": "Tesyn",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16988862",
+   "label": "Keltic Gold",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16997125",
+   "label": "Lymeswold cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17026015",
+   "label": "Suffolk Gold cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17182822",
+   "label": "capricious",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28452957",
+   "label": "Eden",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97704154",
+   "label": "Renegade Monk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q120961739",
+   "label": "Wyfe of Bath",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124047868",
+   "label": "Big Woods Blue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124096637",
+   "label": "Morcella",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124528358",
+   "label": "Amablu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q136557361",
+   "label": "Allegretto cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q138543606",
+   "label": "Gran Moravia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3566692",
+   "label": "Waterloo cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q658814",
+   "label": "Pied-De-Vent",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q377020",
+   "label": "Yarg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q572557",
+   "label": "Stinking Bishop cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3325365",
+   "label": "Mottin charentais",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1329765",
+   "label": "Jarlsberg cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2096655",
+   "label": "Västerbottenost cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4891583",
+   "label": "Bergenost",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3748119",
+   "label": "Bastardo del Grappa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q85991120",
+   "label": "Hutsul sheep bryndzya",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1047384",
+   "label": "J&L Grubb",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25395598",
+   "label": "Tartare",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28493422",
+   "label": "Rambol",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19348479",
+   "label": "Kidiboo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3487556",
+   "label": "Société",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3388348",
+   "label": "Pikauba (cheese)",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2944217",
+   "label": "Cendrillon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2309084",
+   "label": "Spenwood",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q115294063",
+   "label": "Zaanlander",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q115314439",
+   "label": "Uniekaas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q115574159",
+   "label": "Milner",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1962483",
+   "label": "Affidélice",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19359994",
+   "label": "Swiss cheeses",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4166577",
+   "label": "Dorblue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8245014",
+   "label": "Bavaria blu",
+   "why": "not of the theme"
+  }
+ ],
+ "breads": [
+  {
+   "id": "Q3949465",
+   "label": "Blessed Sacrament",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1856158",
+   "label": "Viaticum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2267393",
+   "label": "mola salsa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2190250",
+   "label": "Filipinos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8031737",
+   "label": "Wonder Bread",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17116102",
+   "label": "Holsum Bread",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4185902",
+   "label": "parbaking",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1794677",
+   "label": "Kutia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2744577",
+   "label": "koliva",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q959390",
+   "label": "fermentum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7440625",
+   "label": "sealed crustless sandwich",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11697583",
+   "label": "Panrico",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q614757",
+   "label": "Ovelgönne bread roll",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1413469",
+   "label": "Filinchen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7042787",
+   "label": "no-knead bread",
+   "why": "not of the theme"
+  }
+ ],
+ "cakes-sweets": [
+  {
+   "id": "Q878624",
+   "label": "congee",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1520778",
+   "label": "ketupat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1683716",
+   "label": "lontong",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q525586",
+   "label": "Twinkie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14524937",
+   "label": "Cronut",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2348879",
+   "label": "Viennetta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q906754",
+   "label": "McFlurry",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6441202",
+   "label": "Kubdari",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16909052",
+   "label": "Lobiani",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q542790",
+   "label": "hujiao bing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7808550",
+   "label": "tinutuan porridge",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7447857",
+   "label": "Teh Talua",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14554958",
+   "label": "Moon Pie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25700572",
+   "label": "arroz caldo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1145832",
+   "label": "fried Coke",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2591051",
+   "label": "Tiết canh",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1259136",
+   "label": "drisheen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q112610072",
+   "label": "Okpa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q383284",
+   "label": "Afikoman",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q595784",
+   "label": "Calippo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2560560",
+   "label": "blodpalt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2436547",
+   "label": "Cơm rượu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7386962",
+   "label": "rượu nếp",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q834563",
+   "label": "Jiuniang",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1690265",
+   "label": "Kugelis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16847884",
+   "label": "spicy porridge",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30061155",
+   "label": "mimosa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5169969",
+   "label": "cordial",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3308519",
+   "label": "Girl Scout Cookies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12879259",
+   "label": "Copenhagen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17116381",
+   "label": "Milano",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6858156",
+   "label": "Milky",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14128832",
+   "label": "Sì",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106748665",
+   "label": "Pon de Ring",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5521499",
+   "label": "Gansito",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7070573",
+   "label": "Nutter Butter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7123345",
+   "label": "Paddle Pop",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5909392",
+   "label": "Hostess CupCake",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25060329",
+   "label": "deep fried Oreo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17108537",
+   "label": "Nilla Wafers",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5573091",
+   "label": "Nucrem",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5579476",
+   "label": "Golden Gaytime",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2877740",
+   "label": "Dole Whip",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17042158",
+   "label": "Lorna Doone",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3308815",
+   "label": "Michel et Augustin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4891611",
+   "label": "Berger Cookies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5506331",
+   "label": "Frozie cup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5507065",
+   "label": "Fudge Rounds",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5507072",
+   "label": "Fudgie the Whale",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5874068",
+   "label": "Ho Hos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6796608",
+   "label": "Mae West",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7784272",
+   "label": "Thin Mints",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q95000248",
+   "label": "Mazapán de la Rosa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60742998",
+   "label": "Bromangelon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5494294",
+   "label": "Freaky Ice",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5139714",
+   "label": "Cocktion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4982207",
+   "label": "bubble O' bill",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6944783",
+   "label": "my-T-fine",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7070588",
+   "label": "Nutty Buddy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7998075",
+   "label": "Wibbly Wobbly Wonder",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q55075230",
+   "label": "Smiley Cookies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q109058076",
+   "label": "Oatmeal Creme Pie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q140357877",
+   "label": "Kool-Aid pineapples",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q141309294",
+   "label": "Granny's Apple Fries",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21994744",
+   "label": "Delimanjoo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24864026",
+   "label": "moonlight",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5100751",
+   "label": "Chinese desserts",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q116814536",
+   "label": "cake dress",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28405077",
+   "label": "table cream",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25221878",
+   "label": "poke",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10514423",
+   "label": "Milkfish congee",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7212637",
+   "label": "sampan congee",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q121089786",
+   "label": "juk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6466695",
+   "label": "Laba congee",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10748166",
+   "label": "cháo lòng",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1527806",
+   "label": "Hoppelpoppel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7215544",
+   "label": "tube rice pudding",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2190250",
+   "label": "Filipinos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3377698",
+   "label": "pets de sœurs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3571325",
+   "label": "Chireta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2053178",
+   "label": "Mantecol",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3776843",
+   "label": "Grisbì",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18088406",
+   "label": "LiGA",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14914664",
+   "label": "cold sweet soup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111834905",
+   "label": "liver cake",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5278120",
+   "label": "Ding Dong",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q91227121",
+   "label": "Marlenka",
+   "why": "not of the theme"
+  }
+ ],
+ "soups-sauces": [
+  {
+   "id": "Q834563",
+   "label": "Jiuniang",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q26081",
+   "label": "Shark Fin Soup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q690048",
+   "label": "turtle soup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q675466",
+   "label": "bosintang",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17052971",
+   "label": "pig fallopian tubes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7565044",
+   "label": "Soup Number Five",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1565841",
+   "label": "HP Sauce",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q43514443",
+   "label": "Lao Gan Ma",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2402909",
+   "label": "Valentina",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3315811",
+   "label": "Miracle Whip",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q536691",
+   "label": "Cheez Whiz",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5700891",
+   "label": "Heinz Tomato Ketchup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1297610",
+   "label": "Erős Pista",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2412062",
+   "label": "Chicken Tonight",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4839961",
+   "label": "Baconnaise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q113466947",
+   "label": "Pink Sauce",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5312718",
+   "label": "Duke's Mayonnaise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6435808",
+   "label": "Kraft Mayo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7072636",
+   "label": "OK Sauce",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7239913",
+   "label": "Prego",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11766465",
+   "label": "Kielecki Mayonnaise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17116345",
+   "label": "Magic Shell",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q118906653",
+   "label": "Big Mac Sauce",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4694848",
+   "label": "Ah-So",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16885102",
+   "label": "Chef Brown Sauce",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16926266",
+   "label": "Tong Sui Shop",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23020291",
+   "label": "Tiparos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65075484",
+   "label": "Halford Leicestershire Table Sauce",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17008986",
+   "label": "Louisiana Hot Sauce",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2700187",
+   "label": "cup-a-soup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7186598",
+   "label": "Pho Ta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104158392",
+   "label": "French mother sauces",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1068180",
+   "label": "Chateaubriand steak",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6024679",
+   "label": "Empanada",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65054415",
+   "label": "conveyor belt hot pot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5179420",
+   "label": "cow cod soup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q126190581",
+   "label": "ginseng chicken soup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3556757",
+   "label": "Viandox",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q610794",
+   "label": "joppie sauce",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20182063",
+   "label": "Maggi seasoning",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q108210209",
+   "label": "YGF Malatang",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2235574",
+   "label": "turtle sauce",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12244832",
+   "label": "Negresco pasta",
+   "why": "not of the theme"
+  }
+ ],
+ "pasta": [
+  {
+   "id": "Q491517",
+   "label": "samosa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q747457",
+   "label": "empanada",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q877913",
+   "label": "dango",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1137679",
+   "label": "baozi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q339836",
+   "label": "dim sum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1455040",
+   "label": "chebureki",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q716797",
+   "label": "Songpyeon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10997735",
+   "label": "gujia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q713125",
+   "label": "Ba-wan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2461918",
+   "label": "Pamonha",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1091253",
+   "label": "nikuman",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1742211",
+   "label": "Kenkey",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3298630",
+   "label": "crab rangoon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3953541",
+   "label": "Sebada",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3694877",
+   "label": "Corunda",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17030355",
+   "label": "garlic chives pocket",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20984302",
+   "label": "bánh bột lọc",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3341335",
+   "label": "Niflettes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q83629834",
+   "label": "Italian stuffed pasta",
+   "why": "not of the theme"
+  }
+ ],
+ "dishes": [
+  {
+   "id": "Q81",
+   "label": "carrot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q192892",
+   "label": "ayran",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q827654",
+   "label": "lassi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8265768",
+   "label": "lower leg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1391582",
+   "label": "national dish",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3230686",
+   "label": "snail as food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q135888",
+   "label": "Chicken McNuggets",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3293380",
+   "label": "Twelve Grapes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q701767",
+   "label": "hoe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1075514",
+   "label": "McMuffin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3516025",
+   "label": "Tater Tots",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5574228",
+   "label": "Gnetum africanum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q170883",
+   "label": "Noon Chai",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1934690",
+   "label": "sea cucumber as food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2580257",
+   "label": "Ipoh white coffee",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1349413",
+   "label": "Bamba",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3058650",
+   "label": "McRib",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12476406",
+   "label": "bir pletok",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22984746",
+   "label": "Volkswagen currywurst",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q597921",
+   "label": "brem",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2937886",
+   "label": "tapir casero de marte",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q872611",
+   "label": "Mohr im Hemd",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2955932",
+   "label": "Champurrado",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6801475",
+   "label": "McGriddles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9060549",
+   "label": "combination meal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3537474",
+   "label": "neera",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6435805",
+   "label": "Kraft Dinner",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1389341",
+   "label": "Tejate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3962539",
+   "label": "Skippy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4835804",
+   "label": "BK Chicken Fries",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5910228",
+   "label": "Hot Pockets",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15794115",
+   "label": "cholera",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16180623",
+   "label": "Dosirac",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16773162",
+   "label": "es kelapa muda",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2382369",
+   "label": "sweet dish",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5700576",
+   "label": "Heinz Baked Beans",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6333230",
+   "label": "signature dish",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7572807",
+   "label": "SpaghettiOs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4741197",
+   "label": "Ambelopoulia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4904725",
+   "label": "Bife de tartaruga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5433347",
+   "label": "family meal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6192239",
+   "label": "Jif",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7553206",
+   "label": "soda sữa hột gà",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10647926",
+   "label": "Easter food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111940640",
+   "label": "McPlant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q120176394",
+   "label": "peanuts and Coke",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1067884",
+   "label": "chartreuse",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1485476",
+   "label": "cold dishes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2401459",
+   "label": "Laurices",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2919985",
+   "label": "Cacasse à cul nu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4938317",
+   "label": "bile up",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5287909",
+   "label": "Dodger Dog",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5644337",
+   "label": "Hamburger Helper",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5876127",
+   "label": "Christmas food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7125901",
+   "label": "Pakistani meat dishes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7487184",
+   "label": "Shalgam",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7709195",
+   "label": "Thai salads",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17053738",
+   "label": "noodles stirred",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q54952474",
+   "label": "Snack Wrap",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q85784605",
+   "label": "McVeggie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111938080",
+   "label": "happy pizza",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q122423459",
+   "label": "Costco hot dog",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q122723474",
+   "label": "goose as food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1566840",
+   "label": "supersize",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6404743",
+   "label": "Kidfresh",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6539373",
+   "label": "Lia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7304838",
+   "label": "Red River Cereal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11559422",
+   "label": "seafood dish",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q56292893",
+   "label": "brown shrimp as food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104845393",
+   "label": "Bhutan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107598863",
+   "label": "meal deal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q116745181",
+   "label": "Edo traditional food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124437025",
+   "label": "Chighitma",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1309680",
+   "label": "Teste de Turke",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5182787",
+   "label": "Crawfish Monica",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5331296",
+   "label": "eating live seafood",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7321653",
+   "label": "rhyming recipe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7582324",
+   "label": "squirrel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25324560",
+   "label": "miniature food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25418402",
+   "label": "Ốc vú nàng",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28498840",
+   "label": "Mbongo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107414117",
+   "label": "cowpea",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q133289564",
+   "label": "Office Burger",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q135921166",
+   "label": "South American",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q140419602",
+   "label": "Adidas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q136342065",
+   "label": "Giant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q56702339",
+   "label": "Bushman fondue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2184872",
+   "label": "Brinta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9323639",
+   "label": "ruchanki",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q510387",
+   "label": "faggot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1552373",
+   "label": "crumb",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25452130",
+   "label": "pulled oats",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q135921156",
+   "label": "Hot dago",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q81799",
+   "label": "fast food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1316209",
+   "label": "street food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q748611",
+   "label": "finger food",
+   "why": "not of the theme"
+  }
+ ],
+ "kitchen-words": [
+  {
+   "id": "Q181055",
+   "label": "hot dog",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6460735",
+   "label": "meal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q192935",
+   "label": "seafood",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1316209",
+   "label": "street food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q47564",
+   "label": "Mediterranean diet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q220964",
+   "label": "tapas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q640769",
+   "label": "jiaozi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q126777",
+   "label": "pasty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7887327",
+   "label": "comfort food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19708506",
+   "label": "traditional food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3133701",
+   "label": "dissolution",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4803469",
+   "label": "asam pedas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5408968",
+   "label": "makki ki roti",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4102393",
+   "label": "Wazwan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4348225",
+   "label": "tea culture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2352129",
+   "label": "chuño",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q116271874",
+   "label": "Yavoriv pie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5617121",
+   "label": "guksi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q564278",
+   "label": "meunière sauce",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2941222",
+   "label": "nutcracker doll",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4208154",
+   "label": "mie aceh",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9061039",
+   "label": "plecing kangkung",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q716622",
+   "label": "anju",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1393428",
+   "label": "salmis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5556168",
+   "label": "Gheimeh",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10271107",
+   "label": "Ekuru",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3192626",
+   "label": "Cinnamon Roll Day",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3296567",
+   "label": "Frigărui",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8011654",
+   "label": "sakana",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q45540",
+   "label": "Maggi goreng",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3530208",
+   "label": "tocosh",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3895235",
+   "label": "Hildebrand solubility parameter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5175921",
+   "label": "coo-coo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65087240",
+   "label": "Philippine asado",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q610417",
+   "label": "Marquina non-drip oil bottle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3699129",
+   "label": "futurist meals",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5102127",
+   "label": "chislic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28598503",
+   "label": "callus shaver",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q116056096",
+   "label": "rice with two sides",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2151369",
+   "label": "Microplane",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3895837",
+   "label": "Jalea",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6918985",
+   "label": "Mouli grater",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7190499",
+   "label": "Picantería",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8347401",
+   "label": "Novoandina",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7620632",
+   "label": "Stove Top stuffing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18207585",
+   "label": "gutter guard",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q85735249",
+   "label": "Gbegiri",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q96386076",
+   "label": "kitchen hack",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q117841856",
+   "label": "champagne stirrer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124448968",
+   "label": "sombe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q129747443",
+   "label": "white people food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q130470549",
+   "label": "Tabak maaz",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4899368",
+   "label": "beverage opener",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5561803",
+   "label": "Gilhoolie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5639523",
+   "label": "hair receiver",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6468645",
+   "label": "lacing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1410862",
+   "label": "herb grinder",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12070326",
+   "label": "surform",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30918987",
+   "label": "Abisinios",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107733165",
+   "label": "Sheep's head soup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2291639",
+   "label": "The Skarpsalling Pot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11270244",
+   "label": "zenzai",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1371347",
+   "label": "ethnic food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1434260",
+   "label": "lint filter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5465449",
+   "label": "food cart",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7042787",
+   "label": "no-knead bread",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134376083",
+   "label": "cake mixing techniques",
+   "why": "not of the theme"
+  }
+ ]
+}

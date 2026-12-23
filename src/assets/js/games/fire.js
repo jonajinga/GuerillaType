@@ -85,7 +85,11 @@ export default {
       return p;
     }
     const cover = (a, b) => { const x = (a.w + b.w) / 2 + 4 - Math.abs(a.x - b.x), y = (a.h + b.h) / 2 + 3 - Math.abs(a.y - b.y); return x > 0 && y > 0 ? [x, y] : null; };
-    function layPlates() {
+    /* `dt`: the ms since they were last laid. They glide by time and not by
+       the frame, so a slow phone's plates arrive when a fast one's do. */
+    let owed = 0;
+    function layPlates(dt) {
+      const near = 1 - Math.exp(-dt / 47);
       const W = api.width, H = api.height, k = wood.size, f = wood.fire, seen = new Set(), list = [];
       for (const c of s.creatures) {
         const p = paintPlate(c);
@@ -124,8 +128,8 @@ export default {
       }
       for (const q of list) {
         /* Plates glide to their places, so one never jumps under the eye. */
-        q.p.x = q.p.x == null ? q.x : q.p.x + (q.x - q.p.x) * 0.3;
-        q.p.y = q.p.y == null ? q.y : q.p.y + (q.y - q.p.y) * 0.3;
+        q.p.x = q.p.x == null ? q.x : q.p.x + (q.x - q.p.x) * near;
+        q.p.y = q.p.y == null ? q.y : q.p.y + (q.y - q.p.y) * near;
         q.p.el.style.transform = `translate(${(q.p.x - q.w / 2).toFixed(1)}px,${(q.p.y - q.h / 2).toFixed(1)}px)`;
         q.p.el.classList.toggle("is-far", q.c.p > game.light() + 0.02 && q.c !== s.target);
       }
@@ -207,14 +211,15 @@ export default {
 
     return {
       start() { paint(); },
-      frame(dt) {
+      frame(dt, _ms, last = true) {
         const d = dt / 1000, phase = s.phase, logs = s.logs;
         game.step(d);
         if (s.over) { api.end({}); return; }
-        wood.step(d, s.logs);
+        wood.step(d, s.logs, s.creatures);
         hurt = Math.max(0, hurt - dt);
-        wood.draw(s, { lightAt: game.light(), done: game.progress(), mood: s.phase === "dawn" ? "dawn" : s.phase === "out" ? "tired" : hurt > 0 || s.logs <= 1 ? "worried" : "calm" });
-        layPlates();
+        owed += dt;
+        if (last) wood.draw(s, { lightAt: game.light(), done: game.progress(), mood: s.phase === "dawn" ? "dawn" : s.phase === "out" ? "tired" : hurt > 0 || s.logs <= 1 ? "worried" : "calm" });
+        if (last) { layPlates(owed); owed = 0; }
         if (titleLeft > 0 && (titleLeft -= dt) <= 0) ui.title.classList.remove("is-on");
         if (!calm && (crackle -= d) <= 0) { crackle = 2.5 + Math.random() * 4; if (s.logs) sound("crackle", { soft: 0.5 }); }
         if (phase !== s.phase || logs !== s.logs) paint();

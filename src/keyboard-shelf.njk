@@ -1,0 +1,34 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Keyboards people made",
+  description: "Keyboards built on the workbench by people here. Look at each, see who made it, and try it on your own workbench.",
+  pageSlug: "keyboard-shelf",
+  hidePageHeader: true,
+  hideBreadcrumbs: true,
+  /* Built only with accounts, as /race/ is: what is on the shelf is on people's public pages. */
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/keyboard/shelf/" : false),
+  },
+}
+---
+{#- The shelf (plans/keyboards-free.md, release 9; pages/keyboard-shelf.js):
+    keyboards the desk chose from people's public pages. Each is drawn in its own
+    form and colors, with its maker's codename and Try it. -#}
+{% import "partials/apple.njk" as apple %}
+<div class="kb-shelf" data-kb-shelf>
+  {{ apple.title("Keyboards people made", {
+    back: "Workbench", backHref: "/keyboard/",
+    id: "kb-shelf-title",
+    info: { label: "About these keyboards", guide: "the-workbench" },
+    lede: "Built on the workbench by people here.",
+    more: [
+      "Try it puts the keyboard on your own workbench. Nothing of yours changes until you keep it.",
+      "A keyboard is here while its maker shows it. Yours could be: turn it off with Show it on the shelf, on Your public page."
+    ]
+  }) }}
+  <p class="kb-shelf__line" id="kb-shelf-line" role="status">Loading.</p>
+  <ul class="kb-shelf__list" id="kb-shelf-list" aria-labelledby="kb-shelf-title" hidden></ul>
+  <noscript><p class="lib-empty">This page needs JavaScript to draw the keyboards.</p></noscript>
+</div>
+<script type="module" src="/assets/js/pages/keyboard-shelf.js?v={{ cssVersion }}"></script>

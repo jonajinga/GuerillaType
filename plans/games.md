@@ -200,6 +200,8 @@ The race room (`workers/api/src/live/room.ts`) relays positions and decides a ra
 
 **Cost.** On the plan the service runs on, a day allows 100,000 requests to Durable Objects, with incoming socket messages counted twenty to one, 13,000 gigabyte-seconds of their running time, and 100,000 rows written. The races use almost none of it today (1 to 73 requests a day when last measured). Estimates for one full round, taking the worst case that the room stays awake for the whole of it:
 
+*Measured, December 22, 2026.* The table below was a guess. A raid of four takes about 76 requests and 47 rows, and a match of eight 50 and 51. An idle room sleeps and costs no running time. The day's limits, and the test that does the sum, are in `workers/api/src/play/limits.ts`.
+
 | Game | Messages in | Requests | Running time | Rows written |
 |---|---|---|---|---|
 | Boss raid, 4 people, 170 s | about 450 | about 30 | about 22 GB-s | about 20 |

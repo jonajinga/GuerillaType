@@ -1,0 +1,45 @@
+---
+layout: layouts/base.njk
+title: "Set the keys to your hands"
+description: "Type the whole keyboard with one hand, press Shift once for a capital, and choose how long a key is held before it types."
+pageSlug: "keyboard-hands"
+permalink: /keyboard/your-hands/
+hidePageHeader: true
+hideBreadcrumbs: true
+---
+{#- The keys set to a person's hands (plans/keyboards-free.md, release 11;
+    keyboards/any-hand.js), in both builds. Four choices, each off until it is
+    chosen, and a line to try them on. -#}
+{% import "partials/apple.njk" as apple %}
+<div class="hands-page" data-hands>
+  {{ apple.title("Set the keys to your hands", {
+    back: "Workbench", backHref: "/keyboard/",
+    id: "hands-title",
+    info: { label: "About these choices", guide: "set-the-keys-to-your-hands" },
+    lede: "Choose what suits you, and try it on the line below.",
+    more: ["What you choose works wherever you type on this site. Your other programs stay as they are."]
+  }) }}
+  <div class="glist ap-rows">
+    <section class="glist__group" aria-labelledby="hands-h-one">
+      <h2 class="glist__title" id="hands-h-one">Which keys</h2>
+      <ul class="glist__rows">
+        <li><label class="glist__row"><span class="glist__label">One hand types every key<span class="glist__sub">Hold Space, and each key types the one across from it</span></span><span class="switch"><input type="checkbox" id="hands-over"><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Press Shift once for a capital<span class="glist__sub">Let it go, and the next letter is large</span></span><span class="switch"><input type="checkbox" id="hands-shift"><span class="switch__track"></span></span></label></li>
+      </ul>
+    </section>
+    <section class="glist__group" aria-labelledby="hands-h-press">
+      <h2 class="glist__title" id="hands-h-press">What counts as a press</h2>
+      <div class="wb-field"><label class="wb-field__name" for="hands-hold">A key types once it is held for</label><select id="hands-hold" class="wb-select"></select></div>
+      <div class="wb-field"><label class="wb-field__name" for="hands-quiet">The same key again counts after</label><select id="hands-quiet" class="wb-select"></select></div>
+    </section>
+    <section class="glist__group" aria-labelledby="hands-h-try">
+      <h2 class="glist__title" id="hands-h-try">Try it</h2>
+      <p class="hands-line" id="hands-line" aria-hidden="true"></p>
+      <label class="visually-hidden" for="hands-try">Type the line: The quick brown fox can type.</label>
+      <input type="text" class="hands-try" id="hands-try" data-kb-try autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Type the line here">
+      <p class="glist__footnote" id="hands-status" role="status"></p>
+    </section>
+  </div>
+  <noscript><p class="lib-empty">This page needs JavaScript: your choices are kept in your browser.</p></noscript>
+</div>
+<script type="module" src="/assets/js/pages/hands-page.js?v={{ cssVersion }}"></script>

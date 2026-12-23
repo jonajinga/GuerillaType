@@ -161,7 +161,7 @@ It adds about 300 ms to the new page's first frame in the test browser. Pages of
 | The other racer's cursor, first second | bolted across half the text, then snapped back | **Mended** (fault 14) |
 | The other racer's cursor, after | a guess corrected in one frame twice a second: hops of 9 to 40 px, forward and back | **Mend:** close the difference over `--t-fast` |
 | The finish | Race again takes four places, about 74 px in all, after it can be pressed, as the lines above it arrive | **Mend:** keep each line's room from the first paint |
-| A replay before Play | every racer wears place 1 | **Mend:** the final places until Play is pressed |
+| A replay before Play | every racer wears place 1 | **Mended** by the races plan (RR0): no place until someone leads |
 | A live race on a slow phone | 33 to 37 frames in nine seconds run long; the letters' styles cost most | **Mend** with question 1 |
 | The Shop | no loops, one spring, a purchase settled in under 0.1 s | **Keep** |
 | Buying | pushes the shelves down 62 px behind the sheet | **Mend:** say it in the sheet |
@@ -233,9 +233,53 @@ Each is small, has its What's new and CHANGELOG entries, and runs its gates in b
 | M5 | Menus and panels alike | The four test-bar menus; the header panels' ground and their fade; the picture menu's dim and windows; the bottom bar's needless return; search on a phone; the settings panel's blank frame | M |
 | M6 | The rest onto the set | `--t-count`; the mapping of section 5; the two tokens retired; part A over every stylesheet | M |
 | M7 | Letting go | One helper for every dragged sheet: settle on the spring, carry on down, the dim by the distance pulled | M |
-| M8 | The races and the games | The other cursor closes its difference smoothly; the finish holds its lines' room; a replay's places before Play; a long frame stepped in pieces; the end card counts the score alone and arrives on the spring; Ciphers reads once; Catch on opacity and transform | M |
-| M9 | The card comes sooner | Show the card first; save, reward and chart after | M to L |
+| M8 | The races and the games | The other cursor closes its difference smoothly; the finish holds its lines' room; a long frame stepped in pieces; the end card counts the score alone and arrives on the spring; Ciphers reads once; Catch on opacity and transform | M |
+| M9 | The card comes sooner | The profiles read once a pass, not 123 times; the days of a mission kept; the replay store opened during the run; no chart drawn for a closed section. Painting the speed before the save is left out (CHANGELOG.md says why) | M |
 | M10 | The page change on a phone | The reading, and then keep it or not | the owner's own step |
+
+## 7a. Notes for a builder who has not seen the films
+
+What building M1 taught, and where each later release will catch.
+
+**For every release**
+
+- Less motion is two things: the system's setting and the Motion switch (`data-motion="off"`). `reset.css` now sets every transition to 0 s and every animation to .01 ms under either, so a stylesheet needs no guard of its own. Scripted motion does: anything that moves by `requestAnimationFrame`, a timer or `scrollTo` asks `reducedMotion()` in `util/motion.js`, never a media query of its own. Three of the faults were scripts that asked the system and not the switch.
+- A dialog fades for 130 ms after its `close` event. Whatever empties it, removes it or moves its contents at that event cuts the fade at its start. Use `afterClose(dialog, then)` in `util/close-after-fade.js`, and guard `then` against a dialog opened again meanwhile.
+- Before a transition is removed, find out whether a script writes the place on every frame or only on every key. I removed the replay cursor's 100 ms transition as a second motion (fault 5) and was wrong: `live/watch-view.js` writes whole letters, so the transition is the glide. `check-live` holds it.
+- Measure on a phone's width (390) and a computer's (1440), in both themes, with the processor slowed four times, and count frames over 33 ms. A film at full speed hides most of what is wrong; step through the frames.
+- Canvas is painted in software in a container, so a game's dropped frames here may not be dropped on a phone. Say so and do not chase them alone.
+- `typing-perf` reads slightly over its limit in a container on every version. Run it alone, with nothing else running, and compare with the same run on the train before the change.
+
+**Gates that pin what these releases change**
+
+- `check-practice-shift`, part C: opening and closing the test sheet on a phone must shift nothing. The bar goes back to the page the moment the sheet closes, so a picture of the bar stands in the sheet until the fade is over (`leaveSheetPicture` in `practice-boot.js`). M3 and M5 must keep that, or move the bar after the fade and change every caller that waits on `closeModeSheet()`.
+- `check-open-duels` and any gate that asks whether a sheet is gone must wait for it to leave the page, since it now fades first.
+- `check-leaderboards-hub` reads `lb/find-field.js` for `reducedMotion`. `check-live` slices `practice.css` up to the rule `.live-watch--driven .live-watch__cursor{transition:transform`; keep that rule or move the mark in the same commit.
+- `check-motion`, part A, reads eight stylesheets. M6 widens it to all; expect it to find hand-written values that section 5 does not list, and add them to the mapping, not to an allow list.
+- `check-swipe`, `check-search`, `check-panels`, `check-contents` and `check-overlay-panels` cover the sheets; `check-first-key`, `check-engine-restart` and `check-long-text` cover the test; `check-games` and `check-games-frames` the games. All passed on M1.
+
+**M2**
+
+- The letter's color: `.tt-char{transition:color 60ms linear}` in `typing-surface.css`. The looks that fade on purpose (`fx-fade`, the word effect) have their own rules below it and stay.
+- The cursor's default: the saved setting is `caretSmoothSpeed`, and three places fall back to `"slow"` when it is absent (`practice-boot.js`, `settings-boot.js`, `settings-page.js`). A person who never chose has no saved value, so changing the fallback moves only them. Check two things first: that opening Settings does not save the shown default, and that the account's copy of settings (`engine/social.js`, `settings-boot.js`) carries the value only when it is set. If either writes `"slow"` for people who never chose, they cannot be told apart, and the owner should hear that before the default moves.
+- A line change: the cursor should be placed, not slid, when its line changes. The glide is `_glide` in `engine/renderer.js`; the fault shows as a diagonal sweep across the text at the end of each line.
+
+**M4 and the results card's wait**
+
+- The guard is `GUARD_MIN_MS = 900` in `practice-boot.js`, with `GUARD_QUIET_MS = 450` and `GUARD_MAX_MS = 2500`. The quiet time is what protects a fast typist who runs past the end, so lower the minimum to 500 and leave the quiet time alone. Test by typing the text at 150 wpm and carrying on for three keys, Enter and Space among them: none may leave the card. Then press Enter once at 0.3 s and nothing else: it should act when the guard ends.
+- On a phone the card steps 16 px about 0.7 s after it settles, which moves the buttons under a thumb. Place it once. `check-practice-shift` part F and `check-cls` read this.
+- A count that runs up needs a held width (tabular figures and a minimum width), or the line beside it shifts on every frame.
+
+**M3, M5 and M7**
+
+- A sheet dragged down and let go is `util/sheet-swipe.js`. It leaves its inline transform in place until the fade is over; a caller must not clear it on `close`.
+- The blur behind dialogs is gone for good (question 4), so the dim alone carries the layering. Keep it at one value for every sheet.
+- The bottom bar is being redrawn in another session; leave its own press alone and ask before touching it.
+
+**M8**
+
+- A rival's cursor in a live race is `theirChars` in `pages/live-run.js`. Its speed between two reports is now held between 0 and 300 wpm, which stopped the overshoot; the small step back that remains (about 20 px) is what M8 smooths.
+- The game strip writes its numbers through `hud()` in `games/shell.js`, which now changes a text node only when the value changes. Keep every per-frame write to opacity and transform.
 
 ## 8. Questions for the owner
 

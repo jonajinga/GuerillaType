@@ -45,7 +45,6 @@
    time, with Show more; and a draw only moves the rows it shows. */
 
 import { foldText } from "./fold.js";
-import { swipeToClose } from "./sheet-swipe.js";
 
 const NS = "tt:list:";
 const ORDER_NS = "tt:list-order:";
@@ -62,6 +61,12 @@ export function foldsFollowFilters(root, results) {
   return () => {
     const on = !!(root.querySelector("[data-lc-q]").value.trim()) || [...root.querySelectorAll("[data-lc-filter]")].some((el) => el.value);
     const folds = [...results.querySelectorAll("details[data-lc-group]")];
+    /* The groups open and shut together: their chevrons do not each turn
+       (plans/motion-2.md, M6). */
+    if (on === !wasOpen) {
+      results.setAttribute("data-no-ease", "");
+      requestAnimationFrame(() => requestAnimationFrame(() => results.removeAttribute("data-no-ease")));
+    }
     if (on && !wasOpen) {
       wasOpen = new Set(folds.filter((d) => d.open));
       for (const d of folds) d.open = true;
@@ -410,8 +415,22 @@ export function mountListControls(opts) {
     sheet.addEventListener("click", (e) => {
       if (e.target.closest(".lc-sheet__more button") && sheet.open) { returnFocus = false; sheet.close(); }
     }, true);
-    /* The sheet is the box that moves (components/sheet.css). */
-    swipeToClose(sheet, closeSheet);
+  }
+
+  /* An address that names a row (/changelog/#release-47) shows it, however
+     far down the list it stands: the list draws one page at a time, and a
+     row past the first page was hidden, so the address led nowhere. */
+  const named = () => {
+    let id = "";
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch {}
+    return (id && rows.find((r) => r.el.id === id)) || null;
+  };
+  function showNamed() {
+    const r = named(), i = r ? matched.indexOf(r) : -1;
+    if (i < limit) return;
+    limit = Math.ceil((i + 1) / pageSize) * pageSize;
+    draw();
+    r.el.scrollIntoView();
   }
 
   /* ── Back and Forward, and a page shown again from memory ────────── */
@@ -421,6 +440,7 @@ export function mountListControls(opts) {
     toControls();
     draw();
     save();
+    showNamed();
   });
   window.addEventListener("pageshow", (e) => { if (e.persisted) { loadProgress(); draw(); } });
 
@@ -435,13 +455,15 @@ export function mountListControls(opts) {
     try { history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash); } catch {}
   }
   let stored = null;
-  if (!anyOurs(sp)) { try { stored = localStorage.getItem(NS + page); } catch {} }
+  /* Nor may a search kept from last time hide the row an address names. */
+  if (!anyOurs(sp) && !named()) { try { stored = localStorage.getItem(NS + page); } catch {} }
   Object.assign(state, fromParams(stored ? new URLSearchParams(stored) : sp));
   loadProgress();
   if (opts.prepare) { try { opts.prepare(rows); } catch (e) { console.warn("[list] prepare", e); } }
   toControls();
   draw();
   if (stored) commit(false);
+  showNamed();
   root.dataset.lcReady = "";
 
   return {

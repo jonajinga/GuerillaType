@@ -155,12 +155,12 @@ export const mySellable = (id, now = new Date()) => { const p = getActive(); ret
 /* Record a sale back the account service made (POST /trade/sell): the
    service moved the coins, so this browser's count only lets the item
    go, from your picture and your kits too. */
-export function recordSold(id, now = new Date()) {
+export function recordSold(id, coins, now = new Date()) {
   const saved = updateActive((p) => {
     const s = sellable(p, id, new Date(8.64e15));
     if (s.ok || s.reason === "cooldown") {
       const dep = depotOf(p);
-      dep.sold[s.key || `t:svc:${id}`] = { item: id, at: new Date(now).toISOString() };
+      dep.sold[s.key || `t:svc:${id}`] = { item: id, at: new Date(now).toISOString(), ...(Number.isInteger(coins) ? { coins } : {}) };
       p.depot = dep;
     }
     takeOffEverywhere(p, id);

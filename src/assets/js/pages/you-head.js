@@ -39,7 +39,7 @@ import { setCodename, rankTag } from "../social/rank-tag.js";
 import { insigniaSvg } from "../og/rank-art.js";
 import { speedText, speedUnit, speedValue, speedUnitOf } from "../util/speed-unit.js";
 import { totalsOf } from "../engine/service.js";
-import { ledgerOf } from "../engine/depot.js";
+import { coinsNow } from "../social/my-coins.js";
 import { headLine } from "../util/service-line.js";
 import { daysBack, rangeEnd, speedDays, meanOf } from "../stats/kept-range.js";
 
@@ -127,7 +127,7 @@ function paintRack(head, p) {
    the tile below, so it is not said here too. */
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const ARROW = (up) => `<svg class="you-mark__arrow" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false"><path d="${up ? "M5 1.5L9 8H1z" : "M5 8.5L9 2H1z"}" fill="currentColor"/></svg>`;
-function paintMarks(sub, level, shown, days = "") {
+function paintMarks(sub, level, shown) {
   const marks = [];
   if (level >= 1) {
     const said = `Level ${level.toLocaleString()}`;
@@ -139,8 +139,8 @@ function paintMarks(sub, level, shown, days = "") {
     marks.push(`<span class="you-mark you-mark--pace" data-tip="${esc(said)}" data-tip-quiet><span class="you-mark__pace" aria-hidden="true">${ARROW(pace.n > shown.rank.n)}${insigniaSvg(pace.n, { size: 20 })}</span><span class="you-mark__word" aria-hidden="true">This week</span><span class="visually-hidden">${esc(said)}.</span></span>`);
   }
   sub.classList.toggle("you-head__sub--marks", marks.length > 0);
-  /* No level yet: the streak, in words, as before. */
-  if (!marks.length) { sub.textContent = days; return; }
+  /* The streak has a tile of its own under the head, so it is not said
+     here as well (plans/small-details.md, number 12). */
   sub.innerHTML = marks.join("");
 }
 
@@ -213,15 +213,15 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
        codename the rank stands alone, the level under it. */
     if (handle) {
       setCodename(name, handle, rank && rank.n);
-      paintMarks(sub, cur && cur.l >= 1 ? cur.l : 0, shown, days);
+      paintMarks(sub, cur && cur.l >= 1 ? cur.l : 0, shown);
     } else if (rank) {
       name.textContent = "";
       name.append(rankTag(rank.n));
-      paintMarks(sub, cur && cur.l >= 1 ? cur.l : 0, shown, days);
+      paintMarks(sub, cur && cur.l >= 1 ? cur.l : 0, shown);
     } else {
       name.textContent = level || days;
       sub.classList.remove("you-head__sub--marks");
-      sub.textContent = level ? days : "";
+      sub.textContent = "";
     }
     const tag = name.querySelector(".rank-tag");
     if (tag) {
@@ -258,18 +258,15 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
       svc.querySelector("[data-you-service-n]").textContent = t ? Number(t.week.pts).toLocaleString("en-US") : "0";
       svc.setAttribute("aria-label", t ? headLine(t.week.pts, t.all.pts) : "Service points this week");
     }
-    /* Your coins: this browser's count (engine/depot.js), and the account
-       service's own once it has been seen (social/trade-sync.js, loaded
-       only for a signed-in person, so no account module loads otherwise). */
+    /* Your coins, the one figure (social/my-coins.js). */
     const coins = head.querySelector("[data-you-coins]");
     if (coins) {
       let n = 0;
-      try { n = p ? ledgerOf(p).balance : 0; } catch {}
+      try { n = coinsNow().coins; } catch {}
       coins.textContent = Number(n || 0).toLocaleString("en-US");
       if (document.documentElement.hasAttribute("data-signed-in")) {
         import("../social/trade-sync.js").then((m) => { 
           const purse = m.keptPurse();
-          if (purse) coins.textContent = Number(purse.coins).toLocaleString("en-US");
           /* Coins still on their way, under the two counts (release 612b). */
           const text = m.comingLine(purse);
           let line = head.querySelector("[data-you-coming]");

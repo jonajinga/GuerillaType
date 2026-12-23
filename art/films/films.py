@@ -43,6 +43,33 @@ FILMS = {
     ('The first lesson shows where your hands go.', [('lesson-b', 0.3, ('typing', -0.4))]),
     ('Each lesson shows which finger to use.', [('lesson-b', ('typing', 0.2), ('typing', 6.0))]),
     ('Pass it, and the next lesson is one key away.', [('lesson-b', (D, -1.5), (D, 4.2))])]),
+  # The keyboards (keyboards.cjs).
+  'kb-morph': ('A keyboard that rearranges itself', False, [
+    ('Choose a layout, and watch every letter travel.', [('kb-morph-a', 0.4, ('back', -0.1))]),
+    ('Slide back and forth to see where each one went.', [('kb-morph-a', ('back', 0), None)])]),
+  'kb-bridge': ('A new layout, a few letters at a time', False, [
+    ('Learn a new layout two or three letters at a time.', [('kb-bridge-a', 0.3, ('begin', 0.2))]),
+    ('Keep typing at every step.', [('kb-bridge-a', ('begin', 0.2), None)])]),
+  'kb-free': ('A keyboard shaped to your hands', False, [
+    ('Make a keyboard shaped to your hands.', [('kb-free-a', 0.3, ('drag', -0.1))]),
+    ('Then drag any key where you want it.', [('kb-free-a', ('drag', 0), None)])]),
+  'kb-light': ('Your keyboard in the light', False, [
+    ('Turn your keyboard in the light.', [('kb-light-a', 0.3, None)])]),
+  'kb-wear': ('The life of a keyboard', False, [
+    ('Play its life, from the first day to today.', [('kb-wear-a', 0.3, None)])]),
+  'kb-real': ('Make your keyboard real', False, [
+    ('Take it off the screen.', [('kb-real-a', 0.4, None)]),
+    ('Print it at its true size, and lay your hands on it.', [('kb-real-b', 0.2, None)])]),
+  'kb-tune': ('The land you type on', False, [
+    ('A slow key is a hill. Practice wears it down.', [('kb-tune-a', 0.3, None)])]),
+  'kb-hands': ('Type every key with one hand', False, [
+    ('One hand can type every key. Hold Space, and the letters turn over.', [('kb-hands-a', 0.3, None)])]),
+  'kb-all': ('The keyboards, all together', False, [
+    ('Watch every letter travel to a new layout.', [('kb-morph-a', 0.8, ('azerty', -0.1))]),
+    ('Shape a keyboard to your hands.', [('kb-free-a', ('made', -0.4), ('drag', -1.6))]),
+    ('Turn it in the light.', [('kb-light-a', 0.6, ('low', 1.6))]),
+    ('Print it at its true size.', [('kb-real-b', 0.2, 2.6)]),
+    ('See your practice wear the hills down.', [('kb-tune-a', 0.6, None)])]),
   'public': ('Free, and in the public domain', True, [
     ('Everything the site made is in the public domain.', [('public-a', 0.3, 3.6)]),
     ('The code, the words, the name, and the gorilla.', [('public-a', 3.6, None)]),

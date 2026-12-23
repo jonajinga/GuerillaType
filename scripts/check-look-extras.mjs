@@ -242,11 +242,11 @@ async function openPractice(p, url = "/practice/?mode=words&words=10") {
 }
 /* Ten words, at 80 ms a key or slower, through to the card: six seconds at
    least, since a run under five has no chart. */
-async function typeRun(p, url = "/practice/?mode=words&words=10", delay = 0) {
+async function typeRun(p, url = "/practice/?mode=words&words=10") {
   await openPractice(p, url);
   await p.click(".tt-stage").catch(() => {});
   const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
-  delay = delay || Math.max(80, Math.ceil(6000 / t.length));
+  const delay = Math.max(80, Math.ceil(6000 / t.length));
   for (const ch of t) await p.keyboard.type(ch, { delay });
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   await p.waitForSelector("#results-speed .run-detail__chart svg path", { timeout: 15000 }).catch(() => {});
@@ -475,7 +475,9 @@ console.log("B, C. Decimals on the card, and charts from zero");
       return p;
     });
   });
-  await typeRun(page, "/practice/?mode=words&words=10", 70);
+  /* Timed by the clock, as every run here is (typeRun: six seconds at
+     least), so ten short words have a chart too. */
+  await typeRun(page);
   c = await cardNumbers();
   s = await lastRun();
   const acc2 = c.by.accuracy, raw2 = c.by.raw, cons2 = c.by.consistency;

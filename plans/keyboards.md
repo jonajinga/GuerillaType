@@ -78,7 +78,7 @@ Position (top left, center, front edge), size (three), case (lower, upper), shif
 
 ### Switches and sound
 
-- **Feel:** linear, tactile or clicky. Each has its own press: linear goes down in 60 ms and up in 110; tactile in 70 with a small bump; clicky in 45 and up in 150. Depth: shallow, normal or deep.
+- **Feel:** linear, tactile or clicky. Each has its own press: linear goes down in 60 ms and up in 120; tactile in 70 with a small bump; clicky in 45 and up in 150. Depth: shallow, normal or deep.
 - **Voices:** each feel has a voice, and three more are sold: Deep (a low, soft knock), Quiet (short and soft) and Typewriter (a bar's strike, and a small bell on Enter).
 - **How it sounds.** Every sound is synthesized fresh in the browser, as the site's sounds are now: a short filtered burst for the key reaching bottom, a click for clicky switches, a soft bump for tactile, and a quieter sound as the key comes up (which can be turned off). The pitch varies a little from key to key so it never sounds like one recording. The space bar, Enter, Shift and Backspace are deeper, with a faint rattle. The case colors the tone: walnut warm and low, metal brighter with a short ring, acrylic bright and hollow.
 - **Under Sound.** In Settings, Sound, "Your keyboard" joins the key sounds. Volume, the error sound and haptics stay where they are and apply to it. On a phone that vibrates, each feel has its own short pattern when haptics are on.

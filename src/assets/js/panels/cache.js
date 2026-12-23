@@ -22,9 +22,11 @@
    (social/my-outfit.js): there is nothing to save. */
 
 import { getActive } from "../profiles.js";
-import { ITEMS, itemById, ownedIds, MAX_GEAR, gearCount, SLOTS, purchasesOf, depotOf, cleanTrade } from "../engine/depot.js";
-import { myWorn, myKits, saveKit, deleteKit, wearKit, setWorn, onMyOutfit, codenameFlagOn, setCodenameFlag, setShowWorn, myLedger } from "../social/my-outfit.js";
+import { ITEMS, itemById, ownedIds, MAX_GEAR, gearCount, SLOTS, purchasesOf, depotOf, cleanTrade, setText } from "../engine/depot.js";
+import { myWorn, myKits, saveKit, deleteKit, wearKit, setWorn, onMyOutfit, codenameFlagOn, setCodenameFlag, setShowWorn } from "../social/my-outfit.js";
 import { showWornOn } from "../social/worn.js";
+import { coinsNow } from "../social/my-coins.js";
+import { listedHere } from "../social/purse-kept.js";
 import { mountItemSheet, sellBackWhereKept, isUsed, itemName } from "../social/item-sheet.js";
 import { quartersShown } from "../util/quarters-switch.js";
 import { room } from "./quarters-part.js";
@@ -70,7 +72,7 @@ const FIRST = 12;
 const GRADES = ["standard", "rare", "unique"];
 
 /* Find, Kind and Sort, and the groups opened to their end: for the visit. */
-let find = "", kind = "", sort = "new", opened = new Set(), built = "", listed = new Set();
+let find = "", kind = "", sort = "new", opened = new Set(), built = "";
 
 function wearer() {
   const pic = parsePicture(myPicture());
@@ -241,7 +243,7 @@ function paintCollection(p, owned, boards, worn, fitted) {
     el.innerHTML = groups.map((g) => {
       const all = opened.has(g.key) || g.shown.length <= FIRST;
       const h = `cache-${g.key}-h`;
-      const how = g.total ? `${g.title}, ${g.count} of ${g.total}${g.count >= g.total ? ". Complete." : ""}` : `${g.title}, ${g.count}`;
+      const how = g.total ? setText(g.title, { have: g.count, of: g.total, done: g.count >= g.total }) : `${g.title}, ${g.count}`;
       return `<section class="cache-group" aria-labelledby="${h}"><h2 class="glist__title" id="${h}">${htmlEscape(how)}</h2><ul class="cache-tiles">${(all ? g.shown : g.shown.slice(0, FIRST)).map(tile).join("")}</ul>`
         + `${all ? "" : `<button type="button" class="btn cache-all" data-cache-all="${g.key}">Show all ${g.shown.length.toLocaleString("en-US")}</button>`}</section>`;
     }).join("");
@@ -256,7 +258,7 @@ function paintCollection(p, owned, boards, worn, fitted) {
     const b = li.querySelector(".cache-tile__btn"), id = li.id;
     const it = b.dataset.wear ? itemById(id) : null;
     const isOn = it ? worn.includes(id) : fitted.has(id);
-    const text = isOn ? (it && !isUsed(it) ? "Worn" : "In use") : listed.has(id) ? "Listed" : "";
+    const text = isOn ? (it && !isUsed(it) ? "Worn" : "In use") : listedHere(id) ? "Listed" : "";
     if (li.dataset.said === text) continue;
     li.dataset.said = text;
     li.toggleAttribute("data-on", isOn);
@@ -303,7 +305,7 @@ export const mount = definePanel({ root: "[data-cache]", start });
 function start(el, opts, scope) {
   root = el;
   status = document.getElementById("cache-status");
-  find = ""; kind = ""; sort = "new"; opened = new Set(); built = ""; listed = new Set(); undo = null;
+  find = ""; kind = ""; sort = "new"; opened = new Set(); built = ""; undo = null;
   part = "you";
   if (QUARTERS) { try { part = sessionStorage.getItem(PART_KEY) === "quarters" ? "quarters" : "you"; } catch {} if (opts.part) part = opts.part === "quarters" ? "quarters" : "you"; }
   const kindSel = q("[data-cache-kind]");
@@ -331,17 +333,11 @@ function start(el, opts, scope) {
   scope.on(q("[data-cache-tools]"), "submit", (e) => e.preventDefault());
 
   const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
-  let purseCoins = null;
-  if (ACCOUNTS) import("../social/trade-sync.js").then((m) => { const v = m.keptPurse(); purseCoins = v ? v.coins : null; }).catch(() => {});
   /* A sale back is made where the coins are kept: by the account service
      once it keeps them, else in this browser. One road for gear, a
      keyboard and a thing of the room. */
-  const sellVia = async (it) => {
-    const r = await sellBackWhereKept(it);
-    if (ACCOUNTS) { const m = await import("../social/trade-sync.js"); const v = m.keptPurse(); purseCoins = v ? v.coins : null; }
-    return r;
-  };
-  const balanceNow = () => (purseCoins != null ? purseCoins : (myLedger() || { balance: 0 }).balance);
+  const sellVia = (it) => sellBackWhereKept(it);
+  const balanceNow = () => coinsNow().coins;
   /* The row a sheet was opened from may be gone when it closes: a sale
      takes its tile away. */
   const onClose = () => setTimeout(() => { if (scope.alive && (document.activeElement === document.body || !document.activeElement)) focusOn(q("[data-cache-count]")); }, 0);
@@ -352,7 +348,6 @@ function start(el, opts, scope) {
     buyVia: async () => ({ ok: false, reason: "not-sold" }),
     sellVia,
     say, change,
-    listed: (id) => listed.has(id),
     onChange: () => paint(),
     onClose,
   });
@@ -433,9 +428,7 @@ function start(el, opts, scope) {
      of them you have listed. */
   if (ACCOUNTS) {
     const refresh = () => import("../social/trade-sync.js").then((m) => m.refreshFromService()).then((view) => {
-      if (!scope.alive || !view) return;
-      listed = new Set((Array.isArray(view.mine) ? view.mine : []).map((l) => l && l.item).filter((x) => typeof x === "string"));
-      paint();
+      if (scope.alive && view) paint();
     }).catch(() => {});
     refresh();
     scope.on(document, "visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });

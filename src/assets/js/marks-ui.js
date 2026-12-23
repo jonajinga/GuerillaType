@@ -13,7 +13,7 @@
    another device (after a sync) always agree. Neither ever asks the
    network for anything: they are part of the profile, which is in this
    browser. Built with DOM calls only; every word on them comes from the
-   fixed lists in engine/social.js, and every icon is Lucide
+   fixed lists in engine/social.js, and every icon is our own
    (util/icons.js). */
 
 import { getActive } from "./profiles.js";

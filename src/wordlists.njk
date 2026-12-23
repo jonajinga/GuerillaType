@@ -38,8 +38,9 @@ description: "Every word list on GuerillaType: English by frequency, other langu
    when it is not a new profile's (L.defaultList, English 1k). A
    search or a filter opens every group, so what matches
    shows (pages/wordlists-boot.js). What each list is (its summary) is
-   in its own page's i box, and still found by the search (data-more). #}
-{% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
+   in its own page's i box, and still found by the search (data-more).
+   The folds hold the rows, so all of them stand here at once (page). #}
+{% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length, page: L.rows.length } %}
 {% call lc.bar(cfg) %}
 {#- One of the lists shown, at random (release 614): in Filters, since it
     draws from what the filters leave. -#}

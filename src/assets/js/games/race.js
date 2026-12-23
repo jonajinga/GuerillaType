@@ -174,8 +174,15 @@ export default {
       you.style.transform = `translate3d(${((cursor / N) * roadW).toFixed(1)}px, 0, 0)`;
       ghost.style.transform = `translate3d(${((ghostAt() / N) * roadW).toFixed(1)}px, 0, 0)`;
     }
+    /* A whole number, four times a second: "105.35 wpm" changed on every
+       frame, and could not be read (plans/motion-2.md, M8). The card has it
+       exact. */
+    let hudAt = -Infinity;
     function paintHud() {
-      api.hud("speed", speedText(wpm(), api.unit));
+      const now = performance.now();
+      if (now - hudAt < 250) return;
+      hudAt = now;
+      api.hud("speed", speedText(wpm(), api.unit, 0));
       api.hud("you", pct(cursor));
       api.hud("ghost", pct(ghostAt()));
     }
@@ -255,7 +262,7 @@ export default {
           title: out.quit ? "Race ended" : rec ? (won ? "You beat the record" : "The record stands") : won ? "You won" : "The ghost won",
           rows: [
             ["Result", won ? "Won" : `${pct(cursor)} of the way`],
-            ["Time", (ms / 1000).toFixed(1) + "s"],
+            ["Time", (ms / 1000).toFixed(1) + " s"],
             rec ? ["Record", speedText(rec.wpm, api.unit)] : ["Ghost", ruleText(ghostWpm, api.unit)],
           ],
         };

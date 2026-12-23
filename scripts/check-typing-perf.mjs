@@ -24,6 +24,7 @@ const BASE = process.env.BASE_URL || "http://localhost:8765";
 // and the handler is only part of a frame's work, so 4ms is a deliberately
 // tight ceiling that still leaves headroom on slow CI hardware.
 const P99_BUDGET_MS = Number(process.env.TYPING_P99_BUDGET || 4);
+const TEXT_BUDGET_MS = 10;
 
 const CASES = [
   { name: "time  (scrolling branch)", url: "/practice/?mode=time&duration=60", type: 90 },
@@ -293,6 +294,9 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
       window.__aw = 0;
       const al = document.querySelector("#tt-live-keyboard .live-kb__under--alive, #tt-live-keyboard-svg .live-kb__carriage-head");
       if (al) new MutationObserver((l) => { window.__aw += l.length; }).observe(al, { attributes: true });
+      /* Nothing is added inside the keyboard or the live numbers by a key: anything added has the browser look again at the whole page (util/write-text.js). */
+      window.__added = 0;
+      for (const box of document.querySelectorAll("#tt-live-keyboard, #tt-live")) new MutationObserver((l) => { for (const m of l) window.__added += m.addedNodes.length; }).observe(box, { subtree: true, childList: true });
       /* The sounds scheduled (release K4): every source node a key starts. */
       for (const N of [window.AudioBufferSourceNode, window.OscillatorNode]) {
         if (!N) continue;
@@ -322,7 +326,7 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
       await page.keyboard.type(ch, { delay: 6 });
     }
     /* The reads are counted as the typing ends, before the check below reads rects itself. */
-    const typed = await page.evaluate(() => ({ reads: window.__gbcr, kbReads: window.__kbr, hs: window.__hs.slice(), raf: window.__raf.slice() }));
+    const typed = await page.evaluate(() => ({ reads: window.__gbcr, kbReads: window.__kbr, hs: window.__hs.slice(), raf: window.__raf.slice(), added: window.__added }));
     await page.waitForTimeout(400);
     const at = await page.evaluate(caretSpot);
     const r = { dx: Math.abs(at.caretX - at.charX), tape: at.tape, marks: await page.evaluate(() => document.querySelectorAll(".live-kb__bump").length) };
@@ -348,6 +352,10 @@ const SOUND_PREFS = { soundTheme: "keyboard", soundVolume: 0.5, soundRelease: tr
 /* "skin" runs the same with a keyboard on the desk (release 306): the colors are custom properties on the box, so the keypress costs what it did. */
 for (const c of KB_CASES) {
   const off = await runKeyboard(c, { showVirtualKeyboard: false }, { mistakes: true }).catch((e) => ({ failed: e.message }));
+  /* The text alone, a fifth of its keys wrong, has a ceiling of its own: the keyboard is held only to 1 ms more than the text, so a slow text would raise its own limit. An extra letter took 14 to 22 ms here before it was drawn in room made for it (December 23, 2026), and takes 2 to 4. */
+  { const p99 = off.hs ? pctOf(off.hs.slice(1), 0.99) : Infinity, ok = p99 <= TEXT_BUDGET_MS;
+    console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, with mistakes, no keyboard: keydown p99=${p99.toFixed(2)} ms (must be <= ${TEXT_BUDGET_MS})${off.failed ? "  " + off.failed : ""}`);
+    ok ? pass++ : fail++; }
   /* "fading" is the fading keyboard with every letter learned and the hidden board on (release 312): blank caps, and the board out of sight and back at each mistake. */
   /* "ripple" and "wave" are the busiest of the lights of release K6, bought, at their fastest and brightest with the underglow on and Effects on: a ring from every key typed at about 160 keys a second, and every key's glow redrawn 30 times a second. The keypress costs what it did, the frame callbacks stay under 4 ms, and the glow is drawn. */
   for (const lights of ["next", "react", "skin", "board", "fading", "sound", "ripple", "wave", "afterglow", "daylight", "carriage", "rhythm"]) {
@@ -377,6 +385,7 @@ for (const c of KB_CASES) {
       if (!(p99 <= limit)) why.push(`keydown p99 ${p99.toFixed(2)} over ${limit.toFixed(2)}`);
       if (!(raf99 <= rafLimit)) why.push(`frame callbacks p99 ${raf99.toFixed(2)} over ${rafLimit.toFixed(2)}`);
       if (!readsOk) why.push(`${perKey.toFixed(2)} layout reads a key, ${perKeyOff.toFixed(2)} with the keyboard off, ${on.kbReads} from the keyboard`);
+      if (!(on.added <= on.keys * 0.05)) why.push(`${on.added} pieces added to the keyboard and the live numbers in ${on.keys} keys`);
       if (!(on.dx < 3)) why.push(`caret off by ${on.dx.toFixed(1)}px`);
       if (on.errors.length) why.push(on.errors.join(" | "));
       if (c.url === LONG_QUOTE && on.keys < 400) why.push(`only ${on.keys} keys of the long quote were typed`);

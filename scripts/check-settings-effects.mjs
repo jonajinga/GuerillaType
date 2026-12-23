@@ -803,7 +803,7 @@ await category("Look", async () => {
     await openSettings(); await settle();
     await openPractice();
     const g = await glide();
-    chk(g === "180", "Smooth cursor motion (on by default): the cursor glides, slow by default (the owner, December 14, 2026)", g);
+    chk(g === "80", "Smooth cursor motion (on by default): the cursor glides, fast by default (the owner, December 22, 2026)", g);
     /* The slide adds to the cursor's own transform, so an underline, a dot
        or a wedge stays under the letter while it glides (the owner's
        report of December 16, 2026: it rode at the letter's top). */
@@ -816,8 +816,8 @@ await category("Look", async () => {
     const g = await glide();
     return [g === "none" && await attr("html", "data-caret-smooth") === null, "the cursor jumps", g];
   } });
-  for (const [pick, d] of [["fast", "80"], ["medium", "120"]]) {
-    await setting(`Cursor glide speed, ${pick}`, "pref-caretSmoothSpeed", { pick }, { path: "p.caretSmoothSpeed", value: pick, def: ["slow", undefined], effect: async () => {
+  for (const [pick, d] of [["medium", "120"], ["slow", "180"]]) {
+    await setting(`Cursor glide speed, ${pick}`, "pref-caretSmoothSpeed", { pick }, { path: "p.caretSmoothSpeed", value: pick, def: ["fast", undefined], effect: async () => {
       await openPractice();
       const g = await glide();
       return [g === d, `the glide takes ${d} ms`, g];
@@ -1198,7 +1198,7 @@ await category("Profiles", async () => {
     ["pref-randomTheme", { pick: "light" }], ["pref-typingFont", { pick: "roboto-mono" }], ["pref-fontSize", { slide: 2.2 }],
     ["pref-maxLineWidth", { slide: 80 }], ["pref-whitespaceMark", { pick: "bar" }], ["pref-smoothLines", { click: true }], ["pref-highlightWord", { pick: "next" }],
     ["pref-flipColors", { click: true }], ["pref-colorfulWords", { click: true }], ["pref-typedEffect", { pick: "fade" }], ["pref-showAllLines", { click: true }],
-    ["set-caret", { pick: "block" }], ["set-smooth-caret", { click: true }], ["pref-caretSmoothSpeed", { pick: "fast" }], ["pref-soundTheme", { pick: "pop" }],
+    ["set-caret", { pick: "block" }], ["set-smooth-caret", { click: true }], ["pref-caretSmoothSpeed", { pick: "medium" }], ["pref-soundTheme", { pick: "pop" }],
     ["pref-errorSound", { pick: "tick" }], ["pref-soundVolume", { slide: 80 }], ["pref-timeWarning", { pick: "10" }], ["pref-haptics", { click: true }],
     ["pref-showVirtualKeyboard", { click: true }], ["pref-keyboardMode", { pick: "react" }], ["pref-keyboardSize", { slide: 70 }], ["pref-keyboardFingerColors", { click: true }],
     ["pref-mobileKeyboard", { click: true }], ["pref-autoAdvance-quote", { click: true }], ["pref-readAloud", { pick: "results" }], ["pref-singleKeyShortcutsOff", { click: true }],

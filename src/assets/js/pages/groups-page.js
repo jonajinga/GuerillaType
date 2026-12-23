@@ -178,6 +178,36 @@ export function mountGroups() {
     await paint();
   }
 
+  /* Closing deletes the camp for everyone in it, and leaving deletes what
+     you did in it (workers/api, social/groups.ts, close), so each asks
+     first, with a typed word, as a class and a family do. */
+  async function closeCamp(g) {
+    const n = (g.members || []).length, asked = (g.invited || []).length;
+    const { confirmModal } = await import("../util/modal.js");
+    const ok = await confirmModal({
+      title: `Close ${g.name}?`,
+      message: [
+        n > 1 ? `The camp closes for ${n === 2 ? "both people" : `all ${n} people`} in it, you included.` : "You are the only person in it.",
+        `Its races, books, brackets, relays, boss, and marks are deleted for good${asked ? `, and ${asked === 1 ? "one invitation" : `${asked} invitations`} not yet answered` : ""}. Everyone keeps their own runs.`,
+      ],
+      confirmLabel: "Close the camp",
+      danger: true,
+      typed: "close",
+    });
+    if (ok) act((m) => m.leaveGroup(g.id), `${g.name} is closed.`);
+  }
+  async function leaveCamp(g) {
+    const { confirmModal } = await import("../util/modal.js");
+    const ok = await confirmModal({
+      title: `Leave ${g.name}?`,
+      message: "What you did in the camp's races, books, and brackets, and to its boss, is deleted for good. You keep your own runs. To come back, you need a new invitation.",
+      confirmLabel: "Leave the camp",
+      danger: true,
+      typed: "leave",
+    });
+    if (ok) act((m) => m.leaveGroup(g.id), `You left ${g.name}.`);
+  }
+
   /* A friend in a sheet: their disc, then their handle. */
   function sheetRow(ul, label, onClick, handle) {
     const li = document.createElement("li");
@@ -495,10 +525,10 @@ export function mountGroups() {
       li.firstChild.setAttribute("aria-haspopup", "dialog");
       ul.append(li);
       const close = document.createElement("li");
-      close.append(button("Close the camp", () => act((m) => m.leaveGroup(g.id), `${g.name} is closed.`)));
+      close.append(button("Close the camp", () => closeCamp(g)));
       ul.append(close);
     } else {
-      li.append(button("Leave", () => act((m) => m.leaveGroup(g.id), `You left ${g.name}.`)));
+      li.append(button("Leave", () => leaveCamp(g)));
       ul.append(li);
     }
     sec.append(banner, h, line, pair, totals, week, ul);

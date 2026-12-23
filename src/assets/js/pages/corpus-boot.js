@@ -81,8 +81,8 @@ if (host) {
     },
   });
 
-  /* A riddle's answer (release 215): hidden until Show the answer, and
-     hidden again on Hide the answer. */
+  /* A riddle's answer (release 215): hidden until Answer is pressed, and
+     hidden again when it is pressed once more. */
   host.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-show-answer]");
     if (!b) return;
@@ -91,7 +91,6 @@ if (host) {
     const open = a.hidden;
     a.hidden = !open;
     b.setAttribute("aria-expanded", String(open));
-    b.textContent = open ? "Hide the answer" : "Show the answer";
   });
 
   randomBtn.addEventListener("click", () => {

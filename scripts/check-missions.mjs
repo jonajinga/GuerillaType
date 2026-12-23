@@ -85,6 +85,17 @@ console.log("## A. The picker");
   chk(per.daily.id === "daily:2026-11-25" && per.weekly.id === "weekly:2026-11-23" && per.weekly.to === "2026-11-29" && per.monthly.id === "monthly:2026-11" && per.monthly.to === "2026-11-30" && per.annual.id === "annual:2026" && per.annual.from === "2026-01-01",
     "the four periods of a day, a week from Monday to Sunday, with ids that never change", JSON.stringify(per));
   chk(M.periodsOf(day(2026, 11, 29)).weekly.key === "2026-11-23" && M.periodsOf(day(2026, 11, 30)).weekly.key === "2026-11-30", "Sunday ends the week, Monday begins the next");
+  /* A person's own year. */
+  {
+    const y = (now, first) => { const p = M.periodsOf(now, first).annual; return `${p.key} ${p.from} ${p.to}`; };
+    chk(y(day(2026, 12, 30), "2026-11-23") === "2026 2026-01-01 2027-11-22" && y(day(2027, 11, 22), "2026-11-23") === "2026 2026-01-01 2027-11-22" && y(day(2027, 11, 23), "2026-11-23") === "2027 2027-11-23 2028-11-22",
+      "the year of 2026 counts from January 1 and runs on to a person's own day in 2027", y(day(2027, 11, 23), "2026-11-23"));
+    chk(y(day(2027, 3, 1), "2027-03-01") === "2027 2027-03-01 2028-02-29" && y(day(2028, 2, 29), "2027-03-01") === "2027 2027-03-01 2028-02-29" && y(day(2028, 3, 1), "2027-03-01") === "2028 2028-03-01 2029-02-28",
+      "someone who starts later has a whole year from their first day");
+    let bad = 0;
+    for (const first of ["2025-06-10", "2026-01-01", "2026-11-23", "2027-12-31", "2028-02-29"]) for (let i = 0; i < 1500; i += 7) { const d = add(day(2026, 1, 1), i); if (iso(d) < first) continue; const p = M.periodsOf(d, first).annual; if (!(p.from <= iso(d) && iso(d) <= p.to) || (iso(d) >= "2027-01-01" && M.periodsOf(add(new Date(`${p.to}T12:00:00`), 1), first).annual.key !== String(Number(p.key) + 1))) bad++; }
+    chk(!bad, "every day is in one year, and each year follows the last", bad);
+  }
   /* The same day, the same mission, however often it is asked. */
   const twice = [0, 1, 2].map(() => M.pickOf("daily", "2026-11-25"));
   chk(twice.every((x) => x === twice[0]), "the same day always has the same daily mission");
@@ -239,7 +250,13 @@ console.log("\n## B. Progress, counted from a profile");
   chk(!thisWeek.done && thisWeek.marks[0].today && thisWeek.marks.slice(1).every((m) => m.future && !m.done), "this week: today marked, the rest still ahead");
   const gap = { ...wdays }; delete gap[iso(add(mon, -4))];
   const gidx = M.indexProfile(profile({ days: gap, runs: wruns.filter((r) => localDayIso(new Date(r.at)) !== iso(add(mon, -4))) }));
-  chk(M.campaignOf(gidx, lastMon, now).count === 6 && !M.campaignOf(gidx, lastMon, now).done, "a day without the daily mission leaves the campaign at six of seven");
+  chk(M.campaignOf(gidx, lastMon, now).count === 6 && !M.campaignOf(gidx, lastMon, now).done && M.campaignOf(gidx, lastMon, now).need === 7, "a week before December 21, 2026 asked for all seven, and still does");
+  /* From the week of December 21, 2026, any five of the seven. */
+  {
+    const five = "2026-12-21", ends = new Date(2026, 11, 27, 23);
+    const wk5 = (n) => M.campaignOf(M.indexProfile({ ...profile({ days: Object.fromEntries(Array.from({ length: 7 }, (_, i) => [iso(add(day(2026, 12, 21), i)), { sessions: 1 }])) }), depot: { banked: Object.fromEntries([6, 0, 3, 5, 1, 2, 4].slice(0, n).map((i) => [`daily:${iso(add(day(2026, 12, 21), i))}`, 1])) } }), five, ends);
+    chk(M.CAMPAIGN_FIVE_FROM === five && wk5(5).done && wk5(5).need === 5 && wk5(5).count === 5 && wk5(7).done && !wk5(4).done && wk5(4).count === 4, "from the week of December 21, 2026, any five days complete it, and four do not", [4, 5, 7].map((n) => `${wk5(n).count}/${wk5(n).need} ${wk5(n).done}`).join(", "));
+  }
   const wk = M.progressOf({ kind: "weekly", key: lastMon, id: `weekly:${lastMon}`, from: lastMon, to: iso(add(mon, -1)), tasks: [{ t: "days", n: 4 }, { t: "dailies", n: 7 }, { t: "minutes", n: 200 }] }, widx);
   chk(wk.tasks[0].count === 7 && wk.tasks[1].count === 7 && wk.tasks[2].count === 182 && wk.done, "a past week counted to its end: days, dailies and minutes", JSON.stringify(wk.tasks.map((x) => x.count)));
   const mo = M.progressOf({ kind: "monthly", key: "2026-11", id: "monthly:2026-11", from: "2026-11-01", to: "2026-11-30", tasks: [{ t: "campaigns", n: 1 }] }, widx, now);
@@ -247,9 +264,10 @@ console.log("\n## B. Progress, counted from a profile");
   const all = M.missionsNow(profile({ days: wdays, runs: wruns }), now);
   chk(all.campaignsWon === 1 && M.KINDS.every((k) => all[k] && all[k].tasks.length >= 2), "Missions as of now: four missions and the campaigns completed", all.campaignsWon);
   /* The results card's line. */
-  const ids = (list, count = 3) => ({ ids: new Set(list), campaign: { count } });
-  chk(M.missionLine(ids([]), ids(["daily:x"], 4)) === "Daily mission done: 4 of 7 days.", "the card: a daily mission", M.missionLine(ids([]), ids(["daily:x"], 4)));
-  chk(M.missionLine(ids(["weekly:y"]), ids(["weekly:y", "daily:x", "campaign:w"], 7)) === "Daily mission done. Campaign complete.", "the card: the seventh daily completes the campaign");
+  const ids = (list, count = 3, done = false) => ({ ids: new Set(list), campaign: { count, need: 5, done } });
+  chk(M.missionLine(ids([]), ids(["daily:x"], 4)) === "Daily mission done: 4 of 5 days.", "the card: a daily mission", M.missionLine(ids([]), ids(["daily:x"], 4)));
+  chk(M.missionLine(ids(["weekly:y"]), ids(["weekly:y", "daily:x", "campaign:w"], 5, true)) === "Daily mission done. Campaign complete.", "the card: the fifth daily completes the campaign");
+  chk(M.missionLine(ids(["campaign:w"], 5, true), ids(["campaign:w", "daily:x"], 6, true)) === "Daily mission done." && M.campaignDayLine(ids(["campaign:w"], 5, true), ids(["campaign:w", "daily:2026-12-26"], 6, true)) === "", "the card: a sixth daily is a daily mission done, and nothing more of a campaign already complete");
   chk(M.missionLine(ids([]), ids(["daily:x", "weekly:y"])) === "Daily and weekly missions done." && M.missionLine(ids(["daily:x"]), ids(["daily:x"])) === "" && M.missionLine(null, ids(["daily:x"])) === "",
     "the card: two at once, and nothing for a run that completes nothing");
   chk([M.missionLine(ids([]), ids(["daily:x"], 4)), "Daily mission done. Campaign complete.", "Daily, weekly, monthly, and annual missions done."].every((l) => l.length <= 50), "every line is short enough for one line on a phone");
@@ -275,15 +293,17 @@ console.log("\n## C. The field report");
   const r = F.fieldReport(prof, iso(mon), { now });
   const text = F.reportText(r);
   chk(r && r.id === "fr-2026-11-16" && r.kind === "field_report" && r.at === new Date(2026, 10, 23).toISOString(), "one report for the week, dated the Monday after", r && r.at);
-  chk(r.title === "Field report: the week of November 16" && r.lead === "Briefing for November 16 to 22.", "its title and its lead, as a briefing", `${r.title} | ${r.lead}`);
-  chk(r.body[0] === "You typed for one hour and 40 minutes on five days: 20 runs and three rounds of games.", "what you typed: the time typed without the games' (release 243), days, runs and rounds", r.body[0]);
-  chk(r.body[1] === "Your best run was 37.00 wpm at 95% accuracy, a quote, on Friday.", "the best run, leaving out the flagged one", r.body[1]);
-  chk(r.body[2] === "Your pace rose from Lookout to Scout. Courier begins at 40 wpm. Your measured speed is 36.00 wpm.", "the rank's progress and where the next begins, the speed never rounded up (release 243)", r.body[2]);
-  chk(r.key && r.key.k === "j" && r.key.acc === 85 && /One key to work on: j, typed right 85% of the time\./.test(text), "one key to work on, never the space bar", JSON.stringify(r.key));
+  const v = (rep, id) => { const x = rep.rows.find((y) => y.id === id); return x ? `${x.label} = ${x.value}${x.sub ? ` | ${x.sub}` : ""}` : ""; };
+  chk(r.title === "Field report: the week of November 16", "its title names the week", r.title);
+  chk(r.rows.map((x) => x.id).slice(0, 7).join() === "time,days,runs,games,best,pace,measured" && r.rows.some((x) => x.id === "key"), "the week as rows, a name and its figure (the owner, December 22, 2026)", r.rows.map((x) => x.id).join());
+  chk(v(r, "time") === "Time typed = 1 h 40 min" && v(r, "days") === "Days = 5 of 7" && v(r, "runs") === "Runs = 20" && v(r, "games") === "Rounds of games = 3", "what you typed: the time typed without the games' (release 243), days, runs and rounds", text);
+  chk(v(r, "best") === "Best run = 37.00 wpm | Quote, Friday, 95%", "the best run, leaving out the flagged one", v(r, "best"));
+  chk(v(r, "pace") === "Pace = Scout | Up from Lookout" && v(r, "measured") === "Measured speed = 36.00 wpm | Courier begins at 40 wpm", "the rank's progress and where the next begins, the speed never rounded up (release 243)", `${v(r, "pace")} / ${v(r, "measured")}`);
+  chk(r.key && r.key.k === "j" && v(r, "key") === "Key to work on = 85% | Typed right" && /Key to work on: j 85%/.test(text), "one key to work on, never the space bar", JSON.stringify(r.key));
   chk(!DASH.test(text) && !/undefined|NaN|null/.test(text), "no dash, and nothing missing", text);
   chk(F.fieldReport(prof, iso(add(mon, -7)), { now }) === null, "no report for a week with nothing typed");
   const cpm = F.fieldReport(prof, iso(mon), { now, unit: "cpm", speed: (w) => `${Math.round(w * 5)} cpm` });
-  chk(/Courier begins at 200 cpm/.test(cpm.body[2]) && /185 cpm/.test(cpm.body[1]), "every speed in the person's unit");
+  chk(/Courier begins at 200 cpm/.test(v(cpm, "measured")) && /185 cpm/.test(v(cpm, "best")), "every speed in the person's unit");
   const listed = F.fieldReports(prof, { now });
   chk(listed.length === 1 && listed[0].week === "2026-11-16", "the inbox shows the finished weeks with typing, within 30 days", listed.map((x) => x.week).join(","));
   chk(F.fieldReports({ ...prof, preferences: { fieldReport: false } }, { now }).length === 0, "none with Field reports off");
@@ -292,15 +312,15 @@ console.log("\n## C. The field report");
   chk(F.unseenReports(prof, now) === 1 && F.unseenReports(F.markSeen(JSON.parse(JSON.stringify(prof)), listed), now) === 0, "new until the inbox is opened");
   chk(F.fieldReports(prof, { now: new Date(2026, 11, 24) }).length === 0, "after 30 days it is no longer shown, as any dispatch");
   const down = { ...prof, skill: { ...skill, days: { [iso(add(mon, -2))]: { [tid]: [5000, 41, 9, atMin] }, [iso(add(mon, 4))]: { [tid]: [5000, 36, 8, atMin] } } } };
-  chk(/^Your pace is Scout now, down from Courier\. Your rank is kept\./.test(F.fieldReport(down, iso(mon), { now }).body[2]), "a pace that fell says so plainly, and that the rank is kept");
+  chk(v(F.fieldReport(down, iso(mon), { now }), "pace") === "Pace = Scout | Down from Courier. Your rank is kept.", "a pace that fell says so plainly, and that the rank is kept");
   /* C4: the Coach's result for the week, one line, from its log. */
   const outcome = (week, over = {}) => ({ week, aim: "accuracy", sittings: { done: 3, of: 4 }, followed: true, measures: [{ id: "acc", finding: null, keys: [], before: 94, after: 95.2, better: true }], steps: ["test-accuracy"], ...over });
   chk(r.coach === null && !/From the Coach/.test(text), "C4. no Coach line when the Coach holds no result for the week", JSON.stringify(r.coach));
   const withCoach = { ...prof, coach: { aim: "accuracy", plan: null, log: [outcome("2026-11-16")] } };
   const rc = F.fieldReport(withCoach, iso(mon), { now });
   chk(rc.coach && rc.coach.text === "Accuracy went from 94.0% to 95.2%" && rc.coach.href === "/coach/", "C4. the Coach's line is the Coach's own words (lastWeekWords), linked to the Coach", JSON.stringify(rc.coach));
-  chk(F.reportText(rc).split("\n").some((l) => l === "From the Coach: Accuracy went from 94.0% to 95.2%."), "C4. the report's text carries the line", F.reportText(rc));
-  chk(rc.body.length === r.body.length && JSON.stringify(rc.body) === JSON.stringify(r.body), "C4. the rest of the report is the same with the line");
+  chk(F.reportText(rc).split("\n").some((l) => l === "From the Coach: Accuracy went from 94.0% to 95.2%"), "C4. the report's text carries the line", F.reportText(rc));
+  chk(JSON.stringify(rc.rows) === JSON.stringify(r.rows), "C4. the rest of the report is the same with the line");
   chk(F.fieldReport({ ...prof, coach: { aim: "auto", plan: null, log: [outcome("2026-11-09")] } }, iso(mon), { now }).coach === null, "C4. another week's result is not this week's line");
   const still = F.fieldReport({ ...prof, coach: { aim: "auto", plan: null, log: [outcome("2026-11-16", { followed: false, sittings: { done: 0, of: 4 } })] } }, iso(mon), { now });
   chk(still.coach.text === "Last week's plan is still good" && !DASH.test(F.reportText(still)), "C4. a week not followed says the plan is still good, with no dash", F.reportText(still));
@@ -511,7 +531,7 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
     }
     const prof = profile({ days: wdays, runs: wruns });
     const log = D.missionLog(prof, new Date(2026, 10, 29, 22));
-    const ledger = D.ledgerOf(prof, new Date(2026, 10, 29, 22)).earned.filter((e) => e.kind !== "achievement");
+    const ledger = D.ledgerOf(prof, new Date(2026, 10, 29, 22)).earned.filter((e) => e.kind !== "achievement" && e.kind !== "first");
     chk(log.total === ledger.filter((e) => e.kind !== "campaign").length && log.campaigns === ledger.filter((e) => e.kind === "campaign").length && log.months.length === 1 && log.months[0].month === "2026-11" && log.months[0].total === log.total,
       "the log: missions done and campaigns finished, by month, from the same count as the coins", JSON.stringify(log));
     const dailies = ledger.filter((e) => e.kind === "daily").map((e) => e.id.slice(6)).sort();
@@ -525,7 +545,7 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
   /* 6. Each mission shows its reward, from the rewards table. */
   {
     const page = read("src/you-missions.njk"), guide = read("src/_includes/partials/guide/missions.md"), data = read("src/_data/rewards.js");
-    chk(/import \{ REWARDS \} from "\.\.\/assets\/js\/engine\/depot\.js";\s*export default REWARDS;/.test(data), "the pages read the rewards table itself (src/_data/rewards.js)");
+    chk(/import \{ REWARDS, DROP_COINS \} from "\.\.\/assets\/js\/engine\/depot\.js";\s*export default \{ \.\.\.REWARDS, drop: DROP_COINS \};/.test(data), "the pages read the rewards table itself (src/_data/rewards.js)");
     const marks = page.match(/depotArt\.coin\(16, "GuerillaCoin"\) \| safe \}\}<span>\{\{ rewards[.[]/g) || [];
     chk(marks.length === 3 && /rewards\.daily/.test(page) && /rewards\.campaign/.test(page) && /rewards\[m\[0\]\]/.test(page) && !/>\s*(10|50|200|1,000|100)\s*</.test(page),
       "Missions: the coin drawing and the number beside today's mission, the campaign, and the week's, the month's and the year's, none written by hand", marks.length);
@@ -650,7 +670,7 @@ console.log("\n## D. The words");
   const guide = read("src/_includes/partials/guide/missions.md");
   chk(/^## Missions/.test(guide) && read("src/guide.md").includes('{% include "partials/guide/missions.md" %}'), "the guide has Missions, in both builds");
   chk(/\{% if site\.accounts\.enabled %\}[^]*### The field report[^]*\{% endif %\}/.test(guide), "the guide's field report is inside the build with accounts");
-  chk(/"Type for 15 minutes, and type three quotes at 95% accuracy or better"/.test(guide) && /a mission is done when all its tasks are done/.test(guide) && guide.includes(M.missionLine({ ids: new Set() }, { ids: new Set(["weekly:x"]), campaign: { count: 4 } })) && guide.includes(M.campaignDayLine({ ids: new Set() }, { ids: new Set(["daily:2026-12-08"]) })), "the guide quotes the missions and the card as they are written");
+  chk(/"Type for 15 minutes, and type three quotes at 95% accuracy or better"/.test(guide) && /a mission is done when all its tasks are done/.test(guide) && guide.includes(M.missionLine({ ids: new Set() }, { ids: new Set(["weekly:x"]), campaign: { count: 4, need: 5 } })) && guide.includes(M.faceNotes({ ids: new Set(), campaign: { count: 3, need: 5 } }, { ids: new Set(["daily:2026-12-08"]), campaign: { count: 4, need: 5 } }).line), "the guide quotes the missions and the card as they are written");
   const page = read("src/you-missions.njk");
   chk(/permalink: "\/you\/missions\/"/.test(page) && !/site\.accounts\.enabled \?/.test(page), "Missions is built in both builds");
   const entry = read("src/changelog/release-144.md");
@@ -755,10 +775,10 @@ console.log("## R350. Missions on the results card (release 350)");
   chk(M.campaignDayLine({ ids: new Set(["daily:2026-12-08"]), campaign: {} }, { ids: new Set(["daily:2026-12-08"]), campaign: {} }) === "" && M.campaignDayLine(dBefore, { ids: new Set(["weekly:2026-12-07"]), campaign: {} }) === "" && M.campaignDayLine(null, dDone) === "", "said once, by the first run that finishes it, and by no other mission");
   chk(["2026-12-07", "2026-12-08", "2026-12-13"].map((d) => M.campaignDayLine(dBefore, { ids: new Set([`daily:${d}`]), campaign: {} })).join(" ") === "Monday's campaign day done. Tuesday's campaign day done. Sunday's campaign day done.", "Monday first, Sunday last");
   /* The face: one line when the daily alone was finished, both when more was. */
-  const fb = { ids: new Set(), campaign: { count: 4 } };
-  const fa = (...ids) => ({ ids: new Set(ids), campaign: { count: 4 } });
+  const fb = { ids: new Set(), campaign: { count: 3, need: 5 } };
+  const fa = (...ids) => ({ ids: new Set(ids), campaign: { count: 4, need: 5 } });
   const one1 = M.faceNotes(fb, fa("daily:2026-12-08"));
-  chk(one1.line === "Tuesday's campaign day done." && one1.day === "", "the daily alone finished: one line, the campaign day, and no second line", JSON.stringify(one1));
+  chk(one1.line === "Tuesday's campaign day done: 4 of 5." && one1.day === "", "the daily alone finished: one line, the campaign day with the days so far, and no second line", JSON.stringify(one1));
   const two = M.faceNotes(fb, fa("daily:2026-12-08", "weekly:2026-12-07"));
   chk(two.line === "Daily and weekly missions done." && two.day === "Tuesday's campaign day done.", "the daily and another mission: both lines as before", JSON.stringify(two));
   const cmp = M.faceNotes(fb, fa("daily:2026-12-13", "campaign:2026-12-07"));
@@ -845,7 +865,7 @@ if (built) {
   chk(API ? !/id=section-panel-play\b/.test(home) && !/id=section-panel-play\b/.test(games) : /id=section-panel-play\b/.test(home) && !MISSIONS.test(panelOf(home, "play")),
     API ? "with accounts, there is no Play panel (release 385)" : "without accounts, there is a Play panel, with no Missions in it (release 407)");
   const guide = readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8").replace(/<[^>]+>/g, "");
-  chk(/id=missions\b/.test(unq(readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8"))) && /Finish the daily mission on all seven days of a week/.test(guide), "the guide's Missions, with its anchor");
+  chk(/id=missions\b/.test(unq(readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8"))) && /Finish the daily mission on any five days of a week/.test(guide), "the guide's Missions, with its anchor");
   chk(API ? /The field report/.test(guide) : !/field report/i.test(guide), API ? "with accounts, the guide's field report" : "without accounts, the guide never names a field report");
   chk(!API || existsSync(join(SITE, "ranked/index.html")), "with accounts, a ranked task's page, Ranked runs, is built");
   const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");
@@ -1042,8 +1062,8 @@ if (B && built) {
       });
       chk(JSON.stringify(got.daily) === JSON.stringify(want.daily) && JSON.stringify(got.weekly) === JSON.stringify(want.weekly), `Missions (${where}): each task and its count, as the profile has them`, JSON.stringify({ got: got.daily, want: want.daily }));
       chk(got.big >= 20 && got.big > got.small && got.state === (want.done ? "Done for today." : want.all ? "" : "Do one of these today."), "today's mission large, the rest smaller; no line says again that every task completes it (release 258)", `${got.big} ${got.small} ${got.state}`);
-      chk(got.marks.length === 7 && got.marks.filter((s) => s === "done").length === want.count && got.said.every((s, i) => s.startsWith(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][i])) && got.campaign === (want.campaignDone ? "Complete: all seven days done." : want.count ? `${want.count} of 7 days done.` : "") && !/Finish the daily mission/.test(got.campaign) && got.notes.every((t) => !/^Do all of these/.test(t)),
-        "the campaign's seven marks, Monday first, each named for a screen reader; under them only the days done, how a campaign is won left to the i box (release 258)", JSON.stringify({ marks: got.marks, campaign: got.campaign, notes: got.notes }));
+      chk(got.marks.length === 7 && got.marks.filter((s) => s === "done").length === want.count && got.said.every((s, i) => s.startsWith(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][i])) && got.campaign === (want.campaignDone ? "Complete." : want.count ? `${want.count}/5${want.count} of 5 days done` : "") && !/Finish the daily mission/.test(got.campaign) && got.notes.every((t) => !/^Do all of these/.test(t)),
+        "the campaign's seven marks, Monday first, each named for a screen reader; under them the days done of the five that complete it, and nothing before the first", JSON.stringify({ marks: got.marks, campaign: got.campaign, notes: got.notes }));
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44));
       if (theme === "dark") chk(/rgb\((\d{1,2}), (\d{1,2}), (\d{1,2})\)/.test(got.bg), "the dark theme's paper", got.bg);
       /* Release 223: each mission's and the campaign's reward, the
@@ -1067,7 +1087,7 @@ if (B && built) {
       /* Release 350: This week and This month line up with Today and the campaign: the headings' text at one left edge, the coins at one right edge. */
       const al = await p.evaluate(() => [...document.querySelectorAll(".missions-head")].map((h) => { const g = document.createRange(); g.selectNodeContents(h.querySelector("h2")); return [Math.round(g.getBoundingClientRect().left), Math.round(h.querySelector(".missions-reward").getBoundingClientRect().right)]; }));
       chk(al.length >= 5 && al.every((x) => x[0] === al[0][0] && x[1] === al[0][1]), `Missions (${where}): every heading starts at one left edge and every coin amount ends at one right edge`, JSON.stringify(al));
-      const FOR = { daily: "for today", weekly: "for this week", monthly: "for this month", annual: "for this year" };
+      const FOR = { daily: "for today", weekly: "for this week", monthly: "for this month", annual: "for your year" };
       chk(m1.swaps.length === Object.values(m1.other).filter(Boolean).length && m1.swaps.every(([k, t, pop, h]) => m1.other[k] && t === `Swap mission ${FOR[k]}` && pop === "dialog" && h <= 60),
         "at the heading of each mission not done, one shuffle button, Swap mission, named for its period and opening a window (the declutter, December 9, 2026)", JSON.stringify(m1.swaps));
       /* Release 270 (M2): the week's operation, when the week has one,
@@ -1210,9 +1230,9 @@ if (B && built) {
       /* Release 350: the first run that finishes the day says so, by its weekday, in a note of its own; the row lists no mission this run finished. */
       const cr = await cardRow(p);
       const weekday = await p.evaluate(() => new Date().toLocaleDateString("en-US", { weekday: "long" }));
-      /* One line when the daily alone was finished ("Wednesday's campaign day done."); both lines when other missions finished too, or the campaign did. */
-      const only = new RegExp(`^${weekday}'s campaign day done\\.`).test(cr.noteText);
-      chk(only ? !cr.day : cr.day && cr.day.text === `${weekday}'s campaign day done.` && cr.day.href === "/you/missions/" && /^Daily and |Campaign complete/.test(cr.noteText), `the card: the daily alone finished is one line, "${weekday}'s campaign day done.", and no second line; with other missions or the campaign finished, both lines`, JSON.stringify([cr.noteText, cr.day]));
+      /* One line when the daily alone was finished ("Wednesday's campaign day done: 1 of 5."); both lines when other missions finished too, or the campaign did. */
+      const only = new RegExp(`^${weekday}'s campaign day done: \\d of 5\\.`).test(cr.noteText);
+      chk(only ? !cr.day : cr.day && cr.day.text === `${weekday}'s campaign day done.` && cr.day.href === "/you/missions/" && /^Daily and |Campaign complete/.test(cr.noteText), `the card: the daily alone finished is one line, "${weekday}'s campaign day done: 1 of 5.", and no second line; with other missions or the campaign finished, both lines`, JSON.stringify([cr.noteText, cr.day]));
       chk(JSON.stringify(cr.got ? cr.got.rows.map((x) => [x.name, x.figure, x.gain, x.said]) : []) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && (!cr.got || (cr.got.rows.length <= 3 && cr.got.finish.length <= 1 && cr.got.title === "Missions" && cr.got.lastOfEarned && !cr.got.mark)) && (cr.expected.rows.length > 0) === !!cr.got,
         "the card: the Missions part of Earned is there when the run moved a mission, with the engine's rows, three at most, one link at most, and none when it moved none", JSON.stringify(cr));
       const note = await p.evaluate(() => {
@@ -1227,7 +1247,7 @@ if (B && built) {
       const rewards = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).REWARDS);
       chk(note && note.coin === "GuerillaCoin" && Number(note.n.replace(/,/g, "")) >= rewards.daily && Number(note.n.replace(/,/g, "")) % 10 === 0 && !/coin/i.test(note.text.replace(note.link, "")),
         `the card's mission line: the coin drawing and what the missions earn, from the table`, JSON.stringify(note));
-      chk(note && /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)'s campaign day done\.|^Daily (and weekly )?missions? done|^Daily mission done\. Campaign complete/.test(note.text) && !/^Daily mission done: \d of 7 days/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1 && note.row >= 44 && note.chevron && note.whole,
+      chk(note && /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)'s campaign day done(: \d of 5)?\.|^Daily (and weekly )?missions? done|^Daily mission done\. Campaign complete/.test(note.text) && !/^Daily mission done: \d of 7 days/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1 && note.row >= 44 && note.chevron && note.whole,
         `the card (task ${t.t} ${n}): one line, the whole of it a row to press that leads to Missions`, JSON.stringify(note));
       /* Release 201 (the owner's approval of 28 November 2026): a run that raises the coin balance shows one line under the numbers, the coin drawing, "+N" and the reason, in both builds. */
       const coin = await p.evaluate(() => {
@@ -1372,8 +1392,9 @@ if (B && built) {
            levels are 12 and 3 days back, so on a Sunday last week's report
            starts before the first of them and says the first measured pace
            (engine/field-report.js), which is true of that profile. */
-        chk(/^Briefing for /.test(b) && /You typed for .* on seven days/.test(b) && /Your best run was \d+\.\d\d wpm at \d+% accuracy/.test(b) && /(rose from|held at|first measured pace was) /.test(b) && /One key to work on: j, typed right 91% of the time\./.test(b) && /This week's orders are on Missions\./.test(b),
-          "the briefing: what you typed, the best run, the rank, one key, and the way to Missions", b);
+        chk(/^Time typed\d+ h|^Time typed\d+ min/.test(b) && /Days7 of 7/.test(b) && /Best run.*\d+\.\d\d wpm/.test(b) && /Pace(Up from|Held at|Your first measured pace)/.test(b) && /Key to work onTyped rightj 91%/.test(b),
+          "the ledger: what you typed, the best run, the pace, and one key", b);
+        chk(await p.evaluate(() => { const a = document.querySelector('.inbox__row[data-kind="field_report"] [data-action="open"]'); return !!a && a.textContent === "This week's missions" && a.getAttribute("href") === "/you/missions/"; }), "and the way to Missions");
         if (width === 390 && theme === "light") {
           const sw = await p.evaluate(() => { const i = document.getElementById("inbox-fieldreport"); return i && { checked: i.checked, disabled: i.disabled }; });
           chk(sw && sw.checked && !sw.disabled, "Field reports, in What can reach you, on to begin with", JSON.stringify(sw));
@@ -1395,7 +1416,7 @@ if (B && built) {
           chk(!del.rows.includes(want[0].id) && del.gone.includes(want[0].id.slice(3)), "Delete keeps a report away", JSON.stringify(del));
         }
         if (width === 390 && theme === "light") {
-          /* C4: the Coach's result for the newest report's week, one line, linked to the Coach. */
+          /* C4: the Coach's result for the newest report's week, one row, linked to the Coach. */
           const week = want[0].id.slice(3);
           await p.evaluate(async (w) => {
             const { updateActive } = await import("/assets/js/profiles.js");
@@ -1407,9 +1428,9 @@ if (B && built) {
           const line = await p.evaluate(() => {
             const li = document.querySelector('.inbox__row[data-kind="field_report"]');
             const a = li && li.querySelector('.inbox__report a[href="/coach/"]');
-            return { text: a ? a.parentElement.textContent : "", link: a ? a.textContent : "", paras: li ? li.querySelectorAll(".inbox__report p").length : 0 };
+            return { text: a ? a.textContent : "" };
           });
-          chk(line.text === "From the Coach: Accuracy went from 94.0% to 95.2%." && line.link === "Accuracy went from 94.0% to 95.2%", "C4. the Field Post draws the Coach's line, linked to the Coach", JSON.stringify(line));
+          chk(line.text === "From the CoachAccuracy went from 94.0% to 95.2%", "C4. the Field Post draws the Coach's row, linked to the Coach", JSON.stringify(line));
           await shot(p, `field-post-coach-${width}-${theme}`);
         }
         await shot(p, `field-post-${width}-${theme}`);

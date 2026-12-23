@@ -1,27 +1,20 @@
-/* The settings keys: the Fn layer and the knob (release K6;
-   plans/keyboards.md, "Settings keys").
+/* The jobs on the drawn keyboard, and the knob (release K6, made general by
+   plans/keyboards-free.md, release 2).
 
    The workbench draws a key called Fn on the bottom row, left of the space
-   bar, or takes the board's own Fn key where it has one. While it is held, or while the workbench's switch is on, the number
-   row shows second legends, and each of its first eight keys changes one
-   setting at once:
+   bar, or takes the board's own Fn key where it has one. While it is held, or
+   while the workbench's switch is on, every key with a job (keyboards/jobs.js)
+   shows the job's short word in place of its letter, and a press on the cap,
+   or on the real key, does it.
 
-     1 Dim        2 Lit        brightness down and up
-     3 Prev       4 Next       the light before and after, among those the
-                               person may use
-     5 Soft       6 Loud       volume down and up
-     7 Off        8 On         sound off and on
+   A browser cannot read a real keyboard's Fn key, so none is borrowed for it:
+   a person may choose a key of their own to hold (jobs-keys.js), which works
+   on every page. This file is the drawing alone, and only the workbench
+   loads it.
 
-   A browser cannot read a real keyboard's Fn key, so no real key is
-   borrowed for it: the layer opens by holding the drawn key, by the switch,
-   and with the layer shown the real keys 1 to 8 (and a click on the cap)
-   do what their second legends say. Nothing here is loaded by the typing
-   page, so no Fn shortcut can ever act during a run.
-
-   The knob is for a 75 percent keyboard (a keyboard on the desk of the
-   person's quarters, since the workbench's own forms do not include one).
-   It is a slider to a screen reader: arrow keys, Home and End move it, and
-   dragging it turns it. 44 px, so a finger can find it.
+   The knob is for a 75 percent keyboard. It is a slider to a screen reader:
+   arrow keys, Home and End move it, and dragging it turns it. 44 px, so a
+   finger can find it.
 
    This module draws onto the keyboard the live keyboard has drawn (it reads
    attributes, never layout), and is drawn again after each redraw. */
@@ -33,19 +26,7 @@ const el = (tag, attrs = {}) => {
   return e;
 };
 
-/* The eight actions, by the digit key that does them. */
-export const FN_ACTIONS = [
-  { code: "Digit1", legend: "Dim", name: "Brightness down" },
-  { code: "Digit2", legend: "Lit", name: "Brightness up" },
-  { code: "Digit3", legend: "Prev", name: "Previous light" },
-  { code: "Digit4", legend: "Next", name: "Next light" },
-  { code: "Digit5", legend: "Soft", name: "Volume down" },
-  { code: "Digit6", legend: "Loud", name: "Volume up" },
-  { code: "Digit7", legend: "Off", name: "Sound off" },
-  { code: "Digit8", legend: "On", name: "Sound on" },
-];
-
-/* env: { host, svg, onAction(index), onHold(on) }. */
+/* env: { host, svg, jobs() -> { code: { short, name } }, onAction(code), onHold(on), onShow(on) }. */
 export function mountFnLayer(env) {
   const { host, svg } = env;
   let shown = false, held = false, switched = false;
@@ -78,14 +59,17 @@ export function mountFnLayer(env) {
     if (own) { own.classList.add("live-kb__fn"); own.dataset.own = ""; own.setAttribute("data-held", shown ? "true" : "false"); holds(own); }
     const space = own || svg.querySelector('[data-key="_fn"]') ? null : svg.querySelector('.live-kb__key--space .live-kb__cap, [data-key="_space"] .live-kb__cap');
     if (space) {
-      const x = +space.getAttribute("x"), y = +space.getAttribute("y"), w = +space.getAttribute("width"), h = +space.getAttribute("height");
+      /* It stands on a base like the space bar's, in the same profile. */
+      const num = (e, a) => +e.getAttribute(a), base = space.parentNode.querySelector(".live-kb__wall") || space;
+      const x = num(base, "x"), y = num(space, "y"), h = num(space, "height"), side = num(space, "x") - x;
       const keyW = 56, left = x - keyW - 6;
       if (left >= 0) {
         const g = el("g", { class: "live-kb__key live-kb__key--mod live-kb__fn", "data-key": "_fn", "data-finger": "", "data-hand": "left", "data-held": shown ? "true" : "false" });
         /* turned with the space bar beside it (Alice) */
         const turn = space.parentNode.getAttribute("transform");
         if (turn) g.setAttribute("transform", turn);
-        g.appendChild(el("rect", { x: left, y, width: keyW, height: h, rx: 3, ry: 3, class: "live-kb__cap" }));
+        g.appendChild(el("rect", { x: left, y: num(base, "y"), width: keyW, height: num(base, "height"), rx: num(base, "rx"), ry: num(base, "ry"), class: "live-kb__wall" }));
+        g.appendChild(el("rect", { x: left + side, y, width: keyW - 2 * side, height: h, rx: num(space, "rx"), ry: num(space, "ry"), class: "live-kb__cap" }));
         const t = el("text", { x: left + keyW / 2, y: y + h / 2 + 1, "text-anchor": "middle", class: "live-kb__lbl live-kb__lbl--mod" });
         t.textContent = "Fn";
         t.dataset.room = String(keyW - 6);
@@ -94,16 +78,17 @@ export function mountFnLayer(env) {
         svg.appendChild(g);
       }
     }
-    FN_ACTIONS.forEach((a, i) => {
-      const key = svg.querySelector(`[data-code="${a.code}"]`);
+    for (const key of svg.querySelectorAll("[data-fn-action]")) key.removeAttribute("data-fn-action");
+    for (const [code, a] of Object.entries(env.jobs())) {
+      const key = svg.querySelector(`[data-code="${code}"]`);
       const cap = key && key.querySelector(".live-kb__cap");
-      if (!cap || cap.tagName.toLowerCase() !== "rect") return;
+      if (!cap || cap.tagName.toLowerCase() !== "rect") continue;
       const x = +cap.getAttribute("x"), y = +cap.getAttribute("y"), w = +cap.getAttribute("width"), h = +cap.getAttribute("height");
-      const t = el("text", { x: x + w / 2, y: y + h / 2 + 5, "text-anchor": "middle", class: "live-kb__fnlbl", "data-fn-index": String(i) });
-      t.textContent = a.legend;
+      const t = el("text", { x: x + w / 2, y: y + h / 2 + 5, "text-anchor": "middle", class: "live-kb__fnlbl", "data-fn-index": code });
+      t.textContent = a.short;
       key.appendChild(t);
-      key.setAttribute("data-fn-action", String(i));
-    });
+      key.setAttribute("data-fn-action", code);
+    }
   }
 
   /* A click on a cap with the layer shown. */
@@ -112,7 +97,7 @@ export function mountFnLayer(env) {
     const key = e.target.closest && e.target.closest("[data-fn-action]");
     if (!key || !svg.contains(key)) return;
     e.preventDefault();
-    env.onAction(Number(key.getAttribute("data-fn-action")));
+    env.onAction(key.getAttribute("data-fn-action"));
   };
   svg.addEventListener("click", onClick);
 
@@ -121,8 +106,6 @@ export function mountFnLayer(env) {
     /* The workbench's switch. */
     setSwitch(on) { switched = !!on; apply(); },
     get shown() { return shown; },
-    /* The action of a real key while the layer is shown, or -1. */
-    actionOf(code) { return shown ? FN_ACTIONS.findIndex((a) => a.code === code) : -1; },
     destroy() { svg.removeEventListener("click", onClick); },
   };
 }
@@ -139,6 +122,7 @@ export function mountKnob(env) {
   function paint() {
     if (!node) return;
     const v = clamp(env.get());
+    node.setAttribute("aria-label", typeof env.label === "function" ? env.label() : env.label || "Volume");
     node.setAttribute("aria-valuenow", String(Math.round(v * 100)));
     node.setAttribute("aria-valuetext", text(v));
     node.style.setProperty("--knob-turn", `${-135 + v * 270}deg`);
@@ -148,8 +132,7 @@ export function mountKnob(env) {
     node.className = "live-kb__knob";
     node.setAttribute("role", "slider");
     node.setAttribute("tabindex", "0");
-    node.setAttribute("aria-label", env.label || "Volume");
-    node.setAttribute("aria-valuemin", "0");
+        node.setAttribute("aria-valuemin", "0");
     node.setAttribute("aria-valuemax", "100");
     node.setAttribute("aria-orientation", "horizontal");
     node.innerHTML = '<span class="live-kb__knob-dial" aria-hidden="true"><span class="live-kb__knob-mark"></span></span>';

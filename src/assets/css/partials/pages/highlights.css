@@ -49,7 +49,7 @@
   border:1px solid transparent;border-radius:var(--radius-sm);background:none;color:var(--fg-0);cursor:pointer;
 }
 .hl-bar__btn[hidden]{display:none}
-.hl-bar__btn .icon{width:18px;height:18px}
+.hl-bar__btn .icon{width:1.25rem;height:1.25rem}
 .hl-bar__btn:hover{background:var(--bg-1)}
 .hl-bar__btn:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .hl-bar__style[aria-pressed="true"]{border-color:var(--fg-0);background:var(--bg-1)}
@@ -119,9 +119,9 @@
 .hl-note-dialog__gap{flex:1}
 
 /* ── One text's list: a side panel on a wide screen, a sheet on a phone ── */
-.hl-panel{max-width:28rem;width:100%;height:100%;max-height:100%;margin:0 0 0 auto;border-width:0 0 0 1px}
+.hl-panel{--from:translateX(100%);--from-o:1;--from-ease:var(--ease);max-width:28rem;width:100%;height:100%;max-height:100%;margin:0 0 0 auto;border-width:0 0 0 1px}
 @media (max-width:639.98px){
-  .hl-panel{max-width:none;height:auto;max-height:85vh;margin:auto 0 0;border-width:1px 0 0}
+  .hl-panel{--from:translateY(100%);max-width:none;height:auto;max-height:85vh;margin:auto 0 0;border-width:1px 0 0}
 }
 .hl-panel__body{display:flex;flex-direction:column;gap:var(--space-5);overflow:auto}
 .hl-panel__h{margin:0 0 var(--space-2);font-size:var(--fs-300);font-weight:var(--fw-semibold, 600)}
@@ -130,7 +130,7 @@
 .hl-panel__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-3)}
 .hl-panel__text-note .note-md{margin-bottom:var(--space-2)}
 .hl-panel__foot{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-.hl-panel__foot .btn .icon{width:16px;height:16px}
+.hl-panel__foot .btn .icon{width:1rem;height:1rem}
 
 /* One highlight in a list (the reader's, and /highlights/). */
 .hl-item{padding:var(--space-2) 0;border-bottom:1px solid var(--rule-soft)}
@@ -165,7 +165,7 @@ a.hl-item__quote{text-decoration:none}
 .hl-page__empty-cta{margin:var(--space-4) 0 0}
 .hl-page__status{min-height:1.5em;color:var(--fg-2);font-size:var(--fs-200)}
 .hl-page__export{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-6) 0 0}
-.hl-page__export .btn .icon{width:16px;height:16px}
+.hl-page__export .btn .icon{width:1rem;height:1rem}
 
 /* ── Settings > Reading: the styles, as they look in this theme ── */
 .hl-preview{margin:0;padding:var(--space-3) var(--space-4);border:1px solid var(--rule-soft);background:var(--bg-0);font-family:var(--font-reading);font-size:1.15rem;line-height:1.7}

@@ -11,7 +11,8 @@
    is fixed, takes no pointer events and is hidden from assistive
    technology. The library loads only when a best is set. */
 
-import { reducedMotion } from "../util/motion.js";
+import { reducedMotion, motionToken } from "../util/motion.js";
+import { COUNT_MS } from "./count-up.js";
 
 export const FIREWORKS_URL = "/assets/vendor/fireworks-2.10.8/fireworks.js";
 
@@ -39,12 +40,22 @@ function wanted(prefs) {
   return true;
 }
 
-export async function celebrateBest({ prefs = null, ms = 3200 } = {}) {
+/* `delay`: after the card's numbers have counted (fx/count-up.js), so
+   nothing bursts over a figure still being read. The whole of it, the last
+   sparks included, is over 2.5 s after the best is known (plans/motion-2.md,
+   M4): shells rise for `ms`, what is in the air has FALL_MS more, and the
+   layer fades with the sparks still in it. */
+const FALL_MS = 350;
+const FADE_MS = 350;
+export async function celebrateBest({ prefs = null, delay = COUNT_MS, ms = 1200 } = {}) {
   if (!wanted(prefs)) return false;
+  const since = performance.now();
   let mod = null;
   const asked = stops;
   try { mod = await import(FIREWORKS_URL); } catch { return false; }
   if (!mod || !mod.Fireworks) return false;
+  const wait = delay - (performance.now() - since);
+  if (wait > 0) await new Promise((go) => setTimeout(go, wait));
   if (asked !== stops) return false;
   if (running) { try { running.stop(true); } catch {} running = null; }
   document.querySelectorAll(".tt-fireworks").forEach((e) => e.remove());
@@ -62,8 +73,12 @@ export async function celebrateBest({ prefs = null, ms = 3200 } = {}) {
   running = fw;
   fw.start();
   setTimeout(() => {
-    try { fw.waitStop(true).then(() => box.remove()); } catch { box.remove(); }
-    if (running === fw) running = null;
+    try { fw.waitStop(true).then(() => box.remove(), () => {}); } catch {}
+    setTimeout(() => {
+      box.style.transition = `opacity ${FADE_MS}ms ${motionToken("--ease-exit")}`;
+      box.style.opacity = "0";
+      setTimeout(() => { try { fw.stop(true); } catch {} box.remove(); if (running === fw) running = null; }, FADE_MS);
+    }, FALL_MS);
   }, ms);
   return true;
 }

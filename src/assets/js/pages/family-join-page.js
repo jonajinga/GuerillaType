@@ -6,7 +6,9 @@
    Find the family names it and its goal; Join the family joins, with the
    account when one is signed in here (13 or older), and with no account
    otherwise, when this browser keeps a key for the open profile
-   (social/family-place.js). Once joined: the family, your name in it,
+   (social/family-place.js). Signed in, Join without my account does the
+   second for somebody else who types here: into a new profile, made once
+   the family has said yes and then open, or into the one open now. Once joined: the family, your name in it,
    your week against the goal, the work, and Leave the family, which
    asks for a typed word. With ?id=<family>, signed in, the page opens
    your account's place in that family (a row on Families).
@@ -17,7 +19,8 @@
 
 import { $ } from "../util/dom.js";
 import { wireOpens } from "../util/opens.js";
-import { getActive } from "../profiles.js";
+import { getActive, getProfiles, addProfile, runningProfileId } from "../profiles.js";
+import { themeOf, settleTheme } from "../util/open-profile.js";
 import { readSession } from "../auth/session.js";
 import { weekSecs } from "../stats/week-time.js";
 import { keepPlace, keptPlace, sendSummary } from "../social/family-place.js";
@@ -41,6 +44,8 @@ export function mountFamilyJoin() {
   const status = $("#fjoin-status");
   if (!form || !placeBox) return;
   const say = (msg) => { status.textContent = msg || ""; status.hidden = !msg; };
+  const apart = $("#fjoin-apart"), who = $("#fjoin-who");
+  const showWho = (on) => { who.hidden = !on; apart.setAttribute("aria-expanded", on ? "true" : "false"); };
   let code = null;
 
   function paint(place) {
@@ -80,7 +85,8 @@ export function mountFamilyJoin() {
     }
   }
 
-  input.addEventListener("input", () => { found.hidden = true; code = null; });
+  const forget = () => { found.hidden = true; showWho(false); code = null; };
+  input.addEventListener("input", forget);
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const c = normalizeCode(input.value);
@@ -92,43 +98,75 @@ export function mountFamilyJoin() {
       code = c;
       $("#fjoin-found-name").textContent = r.name;
       $("#fjoin-found-goal").textContent = goalText(r.goal);
-      $("#fjoin-how").textContent = uidNow() ? "You join with your account." : "No account is needed. The site picks your name in the family.";
+      const signedIn = !!uidNow();
+      $("#fjoin-go-name").textContent = signedIn ? "Join with my account" : "Join the family";
+      $("#fjoin-how").textContent = signedIn ? "The site picks a name in the family for whoever joins." : "No account is needed. The site picks your name in the family.";
+      apart.hidden = !signedIn;
+      showWho(false);
       found.hidden = false;
       say("");
       go.focus();
     } catch (e) {
-      found.hidden = true;
+      forget();
       say(m.familyErrorText(e));
     } finally {
       find.disabled = false;
     }
   });
 
-  /* The form is handled now: Find, disabled in the page until here, can be
-     pressed (src/families-join.njk). */
-  find.disabled = false;
-
-  go.addEventListener("click", async () => {
+  const joined = (r) => {
+    input.value = "";
+    forget();
+    say(`You joined ${r.name}.`);
+  };
+  const buttons = [go, apart, $("#fjoin-new"), $("#fjoin-open")];
+  /* `account`: join with it. `name`: join a new profile of that name. */
+  async function joinNow({ account = null, name = "" } = {}) {
     if (!code) return;
-    go.disabled = true;
+    for (const b of buttons) b.disabled = true;
     const m = await loadApi();
-    const uid = uidNow();
     try {
-      const r = await m.joinFamily(code, !!uid);
+      const r = await m.joinFamily(code, !!account);
+      if (name) {
+        const before = themeOf();
+        const np = addProfile(name);
+        /* A browser with no room keeps no new profile: the open one has the place. */
+        if (getProfiles().some((p) => p.id === np.id)) settleTheme(before);
+        else name = "";
+      }
       keepPlace(r.key ? { family: r.family, member: r.member, key: r.key, name: r.name, me: r.me, goal: r.goal, work: r.work }
-        : { family: r.family, account: uid, name: r.name, me: r.me, goal: r.goal, work: r.work });
-      input.value = "";
-      found.hidden = true;
-      code = null;
-      say(`You joined ${r.name}.`);
+        : { family: r.family, account, name: r.name, me: r.me, goal: r.goal, work: r.work });
+      joined(r);
+      if (name) {
+        /* The whole page opens again in the new profile, and says so (below). */
+        location.assign("/families/join/?joined=1");
+        return;
+      }
       await refresh();
       const h = $("#fjoin-name");
       if (h) { h.tabIndex = -1; h.focus(); }
     } catch (e) {
-      say(m.familyErrorText(e));
+      say(e && e.code === "own" ? WORDS.own : m.familyErrorText(e));
     } finally {
-      go.disabled = false;
+      for (const b of buttons) b.disabled = false;
     }
+  }
+
+  /* The form is handled now: Find, disabled in the page until here, can be
+     pressed (src/families-join.njk). */
+  find.disabled = false;
+
+  go.addEventListener("click", () => joinNow({ account: uidNow() }));
+  apart.addEventListener("click", () => {
+    $("#fjoin-open-name").textContent = getActive().name || "Default";
+    showWho(who.hidden);
+  });
+  $("#fjoin-open").addEventListener("click", () => joinNow());
+  $("#fjoin-new").addEventListener("click", async () => {
+    if (runningProfileId()) { say("A run is going on in another tab. Finish it, then join."); return; }
+    const { promptModal } = await import("../util/modal.js");
+    const name = ((await promptModal({ title: "New profile", label: "Profile name", initial: "", placeholder: "For example, Evenings", confirmLabel: "Create profile and join" })) || "").trim();
+    if (name) await joinNow({ name });
   });
 
   $("#fjoin-leave").addEventListener("click", async () => {
@@ -157,4 +195,9 @@ export function mountFamilyJoin() {
   });
 
   refresh();
+  if (new URLSearchParams(location.search).has("joined")) {
+    const place = keptPlace();
+    if (place) say(`${getActive().name} joined ${place.name}, and is the profile open now.`);
+    try { history.replaceState(history.state, "", location.pathname); } catch {}
+  }
 }

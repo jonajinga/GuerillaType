@@ -1554,8 +1554,8 @@
           window.__ttWait = get("/data/lessons/" + lid + ".json").then(function (L) {
             if (!L || L.id !== lid) return;
             title("tt-lesson-header", "Lesson " + (L.n || lid) + ": " + (L.title || ""));
-            var R = L.pass || { wpm: {{ course.passWpm }}, acc: {{ course.passAcc }} };
-            var parts = [["tt-attribution__cite", L.author ? esc(L.author) + (L.year ? " · " + esc(String(L.year)) : "") : ""], ["tt-lesson-keys", L.keys ? 'Keys: <span class="tt-lesson-keys__set">' + esc(Array.from(L.keys).join(" ")) + "</span>" : L.pairs ? 'Pairs: <span class="tt-lesson-keys__set">' + esc(L.pairs.join(" ")) + "</span>" : ""], ["tt-lesson-rule", "Pass at " + (window.__gtSpeed ? window.__gtSpeed(R.wpm) : R.wpm + " wpm") + " and " + R.acc + "% accuracy."]];
+            var R = L.pass || { wpm: {{ course.passWpm }}, acc: {{ course.passAcc }} }, RS = window.__gtSpeed ? window.__gtSpeed(R.wpm) : R.wpm + " wpm";
+            var parts = [["tt-attribution__cite", L.author ? esc(L.author) + (L.year ? " · " + esc(String(L.year)) : "") : ""], ["tt-lesson-keys", L.keys ? 'Keys: <span class="tt-lesson-keys__set">' + esc(Array.from(L.keys).join(" ")) + "</span>" : L.pairs ? 'Pairs: <span class="tt-lesson-keys__set">' + esc(L.pairs.join(" ")) + "</span>" : ""], ["tt-lesson-rule tt-lesson-pass", '<span class="sr-only">Pass at ' + RS + " and " + R.acc + '% accuracy.</span><span aria-hidden="true">To pass</span> <b aria-hidden="true">' + RS + '</b> <b aria-hidden="true">' + R.acc + "%</b>"]];
             if (L.source === "literal" && L.text && !(L.adaptive && !L.keys)) {
               var text = String(L.text).trim();
               draw(text, "tt-text--full", "", "lesson");

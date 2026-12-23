@@ -1,57 +1,103 @@
-/* Swipe down to close a sheet that rises from the bottom: the bottom
-   bar's sheets (nav.js) and the contents sheet (contents.js).
+/* Pull a sheet down to close it: every sheet that rises from the bottom of a
+   phone, by one helper (plans/motion-2.md, M7). Until it there were three,
+   each letting go in its own way, and most of the site's sheets had a grip
+   that could not be pulled.
 
-   The sheet follows the finger and closes past `distance` px or on a
-   quick flick; a shorter swipe settles it back. With reduced motion it
-   closes at once, without sliding away. `inner` is the box that moves;
-   `close` closes the dialog it sits in. A sheet whose list is scrolled
-   down scrolls back up first: the swipe only starts from its top.
+   The sheet follows the finger, and the page behind it brightens by the
+   distance. Let go past a third of its height (120 px at most), or flicked,
+   it carries on down and is gone; short of that it settles back on the
+   spring. The page writes the sheet's place only while the finger is down:
+   what follows is the one rule every dialog moves by (components/sheet.css,
+   "Under the finger"), so nothing is left behind to stand over the next
+   opening. With less motion it follows the finger still, and goes or
+   settles at once.
 
-   The helper puts the box back itself (plans/motion-2.md, fault 1). It
-   writes the box's place inline while the finger is down, and what it
-   wrote must not outlive the sheet: left behind, the next opening plays
-   over it and then drops the sheet to where the finger left it, off the
-   screen, with the page dimmed and locked behind. So the place is cleared
-   once the sheet has closed and its fade (--t-exit) is over; clearing it
-   sooner would show the sheet jump back up while it fades. A caller has
-   nothing to clear. */
+   It closes as Escape does: a "cancel" event the sheet may keep, then its
+   close. So a sheet needs nothing of its own. Close, Escape and a tap on the
+   page stay the other ways. A sheet that is scrolled down scrolls back up
+   first, a field keeps the finger to itself, and one marked
+   data-page="mode" (the test's list of modes) is a page inside a sheet,
+   whose way out is Back.
 
-import { reducedMotion } from "./motion.js";
+   main.js wires it once for the page. */
 
-const reduceMotion = () => reducedMotion();
+import { afterClose } from "./close-after-fade.js";
 
-/* Longer than --t-exit (130 ms), shorter than --t-enter (350 ms): the
-   closing fade is over, and an opening that began at once is still
-   playing over the inline place when it goes. */
-const SETTLE_MS = 200;
+const START = 6;          // px before a touch is a pull
+const FLICK = 0.5;        // px a ms
+const FAR = 120;          // px, or a third of the sheet
+const HANDS_OFF = "input, select, textarea, canvas, [contenteditable], [data-page='mode']";
 
-export function swipeToClose(inner, close, { distance = 64 } = {}) {
-  let startY = null, startT = 0, dy = 0;
-  inner.addEventListener("touchstart", (e) => {
-    if (e.touches.length !== 1 || inner.scrollTop > 0) { startY = null; return; }
-    startY = e.touches[0].clientY; startT = performance.now(); dy = 0;
-    inner.style.transition = "none";
+const shift = (el) => { const t = getComputedStyle(el).transform; return t && t !== "none" ? new DOMMatrix(t).m42 : 0; };
+
+/* The sheet a touch lands on, if it is one that may be pulled now. */
+function sheetAt(target) {
+  const d = target && target.closest ? target.closest("dialog:modal") : null;
+  if (!d || (typeof matchMedia === "function" && !matchMedia("(max-width: 767.98px)").matches)) return null;
+  if (target.closest(HANDS_OFF)) return null;
+  const y = shift(d), r = d.getBoundingClientRect();
+  /* From edge to edge, standing on the bottom one, with the page above it. */
+  if (r.width < innerWidth - 1 || Math.abs(r.bottom - y - innerHeight) > 2 || r.top - y < 1) return null;
+  for (let n = target; n && n !== d.parentNode; n = n.parentElement) if (n.scrollTop > 0) return null;
+  return { d, y, h: r.height };
+}
+
+/* For a page opened before this release and still open: its script asks this
+   file for the old helper, and must find it to run at all. The sheet it
+   names is pulled by the listeners below. */
+export function swipeToClose() {}
+
+export function wireSheets() {
+  let s = null;
+  document.addEventListener("touchstart", (e) => {
+    if (s && s.on) letGo(false);
+    s = null;
+    if (e.touches.length !== 1) return;
+    const at = sheetAt(e.target);
+    if (!at) return;
+    const t = e.touches[0];
+    s = { ...at, x0: t.clientX, y0: t.clientY, dy: 0, on: false, last: [] };
   }, { passive: true });
-  inner.addEventListener("touchmove", (e) => {
-    if (startY == null) return;
-    dy = Math.max(0, e.touches[0].clientY - startY);
-    inner.style.transform = dy ? `translateY(${dy}px)` : "";
-  }, { passive: true });
-  const release = () => {
-    if (startY == null) return;
-    const fast = dy > 24 && dy / Math.max(1, performance.now() - startT) > 0.5;
-    startY = null;
-    if (dy > distance || fast) {
-      const settle = () => { inner.style.transform = ""; inner.style.transition = ""; };
-      if (reduceMotion()) { close(); settle(); return; }
-      inner.style.transition = "transform var(--t-fast) var(--ease)";
-      inner.style.transform = "translateY(100%)";
-      setTimeout(() => { close(); setTimeout(settle, SETTLE_MS); }, 150);
-    } else {
-      inner.style.transition = reduceMotion() ? "none" : "transform var(--t-fast) var(--ease)";
-      inner.style.transform = "";
+  document.addEventListener("touchmove", (e) => {
+    if (!s) return;
+    const t = e.touches[0], dx = t.clientX - s.x0, dy = t.clientY - s.y0;
+    if (!s.on) {
+      if (Math.abs(dx) < START && Math.abs(dy) < START) return;
+      if (dy < START || Math.abs(dx) > dy) { s = null; return; }
+      s.on = true;
+      s.d.dataset.pull = "";
+      s.d.style.transition = "none";
     }
+    s.dy = Math.max(0, dy);
+    s.last.push([performance.now(), s.dy]);
+    if (s.last.length > 6) s.last.shift();
+    s.d.style.transform = `translateY(${s.y + s.dy}px)`;
+    s.d.style.setProperty("--pull", Math.min(1, (s.y + s.dy) / s.h).toFixed(3));
+  }, { passive: true });
+  const letGo = (may) => {
+    const { d, dy, h, last, on } = s;
+    s = null;
+    if (!on) return;
+    /* How fast it was going in its last tenth of a second. */
+    const now = performance.now(), from = last.find(([t]) => now - t < 100) || last[0];
+    const speed = (dy - from[1]) / Math.max(1, now - from[0]);
+    const close = may && (dy > Math.min(h / 3, FAR) || (dy > 24 && speed > FLICK));
+    /* What the finger wrote goes first, so the closing starts from where
+       the sheet is drawn and by the stylesheet's rule. */
+    if (close) d.dataset.pulled = "";
+    d.style.removeProperty("transition");
+    d.style.removeProperty("transform");
+    delete d.dataset.pull;
+    if (close && d.dispatchEvent(new Event("cancel", { cancelable: true })) && d.open) d.close();
+    if (!d.open) {
+      afterClose(d, () => { delete d.dataset.pulled; d.style.removeProperty("--pull"); });
+      return;
+    }
+    delete d.dataset.pulled;
+    d.style.removeProperty("--pull");
+    d.dataset.settling = "";
+    setTimeout(() => { delete d.dataset.settling; }, 400);
   };
-  inner.addEventListener("touchend", release);
-  inner.addEventListener("touchcancel", release);
+  document.addEventListener("touchend", () => { if (s) letGo(true); }, { passive: true });
+  document.addEventListener("touchcancel", () => { if (s) letGo(false); }, { passive: true });
 }

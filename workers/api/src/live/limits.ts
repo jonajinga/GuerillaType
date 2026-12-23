@@ -79,7 +79,7 @@ export const seatsFor = (kind: string): { min: number; max: number } =>
    all at once, as GUIDE_ON does for the guide. */
 export const liveOn = (env: Env): boolean => env.LIVE_ON === "1";
 
-export type DailyKind = "live_room" | "live_race" | "live_guest" | "race_now";
+export type DailyKind = "live_room" | "live_race" | "live_guest" | "race_now" | "play_room" | "play_round";
 
 /* One of a day's counts spent, or a refusal past its cap. Atomic: the
    count rises only while under the cap, as chat/limits.ts spendMessage. */

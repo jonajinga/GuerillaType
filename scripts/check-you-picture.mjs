@@ -307,13 +307,13 @@ console.log("\nH. The You page's head");
   await p.goto(B + "/menu/you/", { waitUntil: "load" });
   await headDrawn(p);
   const c = await head();
-  chk(!!c && c.shown && /^(Level \d+|\d+-day streak)$/.test(c.name) && (!c.sub || /^\d+-day streak$/.test(c.sub)), "after a run: the level, and the streak, beside the picture", JSON.stringify(c));
+  chk(!!c && c.shown && /^(Level \d+|\d+-day streak)$/.test(c.name) && !c.sub, "after a run: the level beside the picture, or the streak while there is no level, and the streak not said twice", JSON.stringify(c));
   if (ON) {
     await p.evaluate((s) => localStorage.setItem("tt:session.v1", s), session());
     await p.goto(B + "/menu/you/", { waitUntil: "load" });
     await headDrawn(p, "signed-in");
     const d = await head();
-    chk(!!d && d.shown && d.name === HANDLE && /Level|streak/.test(d.sub), "signed in: the handle, with the level and streak under it", JSON.stringify(d));
+    chk(!!d && d.shown && d.name === HANDLE && (d.sub === "" || /Level/.test(d.sub)) && !/streak/.test(d.sub), "signed in: the handle, with the level under it once there is one; the streak has its own tile", JSON.stringify(d));
   }
   await ctx.close();
 }

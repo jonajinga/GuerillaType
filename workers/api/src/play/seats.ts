@@ -1,5 +1,6 @@
 import { sha256Hex, timingSafeEqual } from "../crypto.js";
 import { MAX_FRAME_BYTES, MESSAGES_PER_SECOND, PHRASE_GAP_MS, RECONNECT_GRACE_MS } from "../live/limits.js";
+import { isSpent } from "./limits.js";
 import { RoomBase, send, type Person } from "../rooms/base.js";
 
 /* A room with seats (plans/games.md, section 7): what any room for
@@ -25,6 +26,9 @@ type Hello = { seat: string | null; pace: number };
    lets go, but on the whole no faster than the races allow. */
 const BURST = MESSAGES_PER_SECOND * 3;
 
+/* The room could not write down what it must keep. */
+export class NotKept extends Error {}
+
 export abstract class SeatRoom extends RoomBase<Att> {
   /* ---- what each room says for itself ---- */
   protected abstract seatCap(): number;
@@ -35,8 +39,25 @@ export abstract class SeatRoom extends RoomBase<Att> {
   protected abstract on(ws: WebSocket, att: Att, msg: Record<string, unknown> & { t: string }): Promise<void> | void;
   protected abstract tellAll(): Promise<void>;
   protected abstract phrases(): number;
+  /* A message came. False when the room has closed instead of hearing it. */
+  protected abstract tally(): Promise<boolean>;
 
   /* ---- storage ---- */
+  /* A write that is refused ends the room (`ended`): one that went on
+     without it would lose its next alarm and stand still. */
+  protected override run(query: string, ...binds: unknown[]) {
+    try { super.run(query, ...binds); } catch (e) { throw new NotKept(String((e as Error)?.message ?? e)); }
+  }
+  /* Told in words to everyone here, and closed. What it stored goes if it
+     can; if not, the room is over all the same. */
+  protected abstract forget(): void;
+  protected async ended(e: unknown) {
+    if (!(e instanceof NotKept) && !isSpent(e)) throw e;
+    console.error("[guerillatype-api] play: the room could not go on", e);
+    for (const ws of this.ctx.getWebSockets()) this.err(ws, isSpent(e) ? "spent" : "broke", 4429);
+    this.forget();
+    try { await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); } catch { /* left behind */ }
+  }
   /* Made when a room is made, never by a stranger's guess at a code. */
   protected makeTables() {
     this.run(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)`);
@@ -100,6 +121,9 @@ export abstract class SeatRoom extends RoomBase<Att> {
   protected attOf(who: Person): Att { return { n: -1, ...who, left: BURST, at: this.now(), bad: 0, phr: 0 }; }
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
+    try { if (await this.tally()) await this.heard(ws, raw); } catch (e) { await this.ended(e); }
+  }
+  private async heard(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
     const att = ws.deserializeAttachment() as Att | null;
     if (!att) { try { ws.close(4400, "bad"); } catch { /* gone */ } return; }
     const now = this.now();
@@ -124,7 +148,7 @@ export abstract class SeatRoom extends RoomBase<Att> {
   }
 
   private async hello(ws: WebSocket, att: Att, m: Hello) {
-    await this.ctx.blockConcurrencyWhile(async () => {
+    await this.alone(async () => {
       const mine = this.rows<Seat>(`SELECT * FROM seat WHERE key = ?`, att.key)[0];
       if (mine) {
         if (m.seat && !timingSafeEqual(await sha256Hex(m.seat), mine.token_hash)) { this.err(ws, "bad_message", 4400); return; }
@@ -152,6 +176,14 @@ export abstract class SeatRoom extends RoomBase<Att> {
     });
   }
 
+  /* One at a time. What goes wrong inside is thrown outside it, since the
+     platform forgets a room whose turn fails. */
+  protected async alone(fn: () => Promise<void>) {
+    let wrong: unknown = null;
+    await this.ctx.blockConcurrencyWhile(async () => { try { await fn(); } catch (e) { wrong = e ?? new Error("unknown"); } });
+    if (wrong) throw wrong;
+  }
+
   private say(ws: WebSocket, att: Att, k: number) {
     const now = this.now();
     if (k >= this.phrases()) { this.err(ws, "bad_message"); return; }
@@ -173,6 +205,9 @@ export abstract class SeatRoom extends RoomBase<Att> {
   }
 
   async webSocketClose(ws: WebSocket, code: number): Promise<void> {
+    try { await this.wentAway(ws, code); } catch (e) { await this.ended(e); }
+  }
+  private async wentAway(ws: WebSocket, code: number): Promise<void> {
     try { ws.close(code === 1005 || code === 1006 ? 1000 : code, "closed"); } catch { /* already closed */ }
     const att = ws.deserializeAttachment() as Att | null;
     if (!att || att.n < 0 || !this.isOpen() || this.isHere(att.n, ws)) return;

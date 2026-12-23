@@ -1,5 +1,5 @@
 ---
-release: TBA
+release: tba
 date: 2026-12-22
 order: 0
 title: "A slip spoils only its own word"

@@ -98,7 +98,7 @@ console.log("\nA. the list");
   const rows = section.split("\n").filter((l) => l.startsWith("| ") && !/^\| (Considered|---)/.test(l)).map((l) => l.split("|").map((c) => c.trim()));
   const unanswered = rows.filter((c) => !c[1] || !c[2] || !c[3]).map((c) => c[1]);
   chk(rows.length === 48 && !unanswered.length, "notes/modifiers.md maps all 48 modifier ideas considered", `${rows.length} rows; ${unanswered.join(", ")}`);
-  chk(existsSync(join(ROOT, "src/assets/img/icons/wand-sparkles.svg")) && /lucide-static/.test(read("src/assets/img/icons/wand-sparkles.svg")), "the control's icon is Lucide's wand");
+  chk(existsSync(join(ROOT, "src/assets/img/icons/modifier.svg")), "the control's icon is our own wand");
 }
 
 /* ── B ── */

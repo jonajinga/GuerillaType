@@ -86,9 +86,9 @@
     <nav class="u-owner" id="u-owner" aria-label="Your page" hidden>
       <p class="u-owner__words" id="u-owner-words">This is your page, as others see it.</p>
       <div class="u-owner__acts">
-        <a class="btn" href="/you/page/">Edit your page</a>
-        <a class="btn" href="/you/picture/">Change picture</a>
-        <a class="btn" href="/you/items/">Your items</a>
+        <a class="btn" href="/you/page/" data-short="Edit"><span>Edit your page</span></a>
+        <a class="btn" href="/you/picture/" data-short="Picture"><span>Change picture</span></a>
+        <a class="btn" href="/you/items/" data-short="Items"><span>Your items</span></a>
       </div>
     </nav>
     {#- The picture large, the codename under its rank (no patch on the
@@ -152,7 +152,7 @@
         </div>
         <dl class="u-perf" id="u-perf" aria-labelledby="u-standing-h" hidden>
           <div class="u-perf__tile" id="u-perf-speed" hidden><dt>{% inlineSvg "gauge" %}<span>Measured speed</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd></div>
-          <div class="u-perf__tile" id="u-perf-acc" hidden><dt>{% inlineSvg "target" %}<span>Accuracy</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd></div>
+          <div class="u-perf__tile" id="u-perf-acc" hidden><dt>{% inlineSvg "aim" %}<span>Accuracy</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd></div>
           <div class="u-perf__tile" id="u-perf-place" hidden><dt>{% inlineSvg "list-ordered" %}<span>Place</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd><dd class="u-perf__line" id="u-perf-flag" hidden></dd></div>
           <div class="u-perf__tile" id="u-perf-service" hidden><dt>{% inlineSvg "medal" %}<span>Service this week</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd></div>
         </dl>
@@ -234,6 +234,7 @@
           <li><button type="button" class="glist__row" id="u-build-hear"><span class="glist__label">Hear it</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "volume-2" %}</span></button></li>
           <li id="u-build-sound-row" hidden><label class="glist__row" for="u-build-sound"><span class="glist__label" id="u-build-sound-name">Sound with Play</span><span class="switch"><input type="checkbox" id="u-build-sound" aria-labelledby="u-build-sound-name"><span class="switch__track"></span></span></label></li>
           <li id="u-build-play-row" hidden><button type="button" class="glist__row" id="u-build-play" aria-pressed="false"><span class="glist__label" id="u-build-play-name">Play their best run</span><span class="glist__value" id="u-build-play-value"></span><span class="glist__chevron" aria-hidden="true" id="u-build-play-icon">{% inlineSvg "play" %}</span></button></li>
+          <li><button type="button" class="glist__row" id="u-build-try"><span class="glist__label">Try it on your workbench</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button></li>
         </ul>
         <p class="glist__footnote" id="u-build-status" role="status"></p>
         <template id="u-build-icons"><span data-icon="play">{% inlineSvg "play" %}</span><span data-icon="square">{% inlineSvg "square" %}</span></template>

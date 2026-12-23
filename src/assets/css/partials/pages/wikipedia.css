@@ -29,6 +29,6 @@
   margin:var(--space-3) 0 0;font-family:var(--font-reading);font-size:var(--fs-300);line-height:1.6;color:var(--fg-1);
 }
 .wiki-featured__acts{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-4) 0 0}
-.wiki-featured__acts .icon{width:18px;height:18px}
+.wiki-featured__acts .icon{width:1.25rem;height:1.25rem}
 .wiki-about{margin-block:var(--space-7) 0}
 .wiki-status .lib-summary__count a{color:var(--fg-1);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}

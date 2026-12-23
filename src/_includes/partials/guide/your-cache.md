@@ -14,7 +14,7 @@ Gear is worn on a character's head, so with no character chosen the page sends y
 
 ### Finding a thing
 
-Your things stand in groups by kind, and each group says how many of its kind are yours, such as "Head, 5 of 17". When you have them all it says Complete. **Find by name** looks through every group, **Kind** shows one group, and **Sort** puts the newest first, or goes by name or by grade. Flags go by name. A large group shows its first twelve, with **Show all** under them.
+Your things stand in groups by kind, and each group says how many of its kind are yours, such as "Head, 5 of {{ depotSets.head }}". When you have them all it says Complete. A thing sold only in its season counts too, and comes back every year. **Find by name** looks through every group, **Kind** shows one group, and **Sort** puts the newest first, or goes by name or by grade. Flags go by name. A large group shows its first twelve, with **Show all** under them.
 
 ### How many pieces you can wear
 

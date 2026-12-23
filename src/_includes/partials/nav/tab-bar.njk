@@ -32,7 +32,7 @@
   {%- for s in navigation.barSections %}
   <a class="tab-bar__tab" href="{{ s.page.href }}" data-tab="{{ s.id }}"
      {% if here == s.id %}aria-current="{% if page.url == s.page.href %}page{% else %}true{% endif %}"{% endif %}>
-    <span class="tab-bar__icon">{% inlineSvg s.icon %}</span>
+    <span class="tab-bar__icon">{% tabIcon s.icon, here == s.id %}</span>
     <span class="tab-bar__label">{{ s.label }}</span>
   </a>
   {%- endfor %}
@@ -44,7 +44,7 @@
   <button type="button" class="tab-bar__tab tab-bar__you" id="you-tab" data-tab="you" data-you-tab
           aria-haspopup="dialog" aria-expanded="false" aria-controls="picture-menu"
           {% if here == "you" %}aria-current="true"{% endif %}>
-    <span class="tab-bar__icon"><span class="you-icon">{% inlineSvg "circle-user" %}</span><span class="you-disc" data-you-nav aria-hidden="true"></span>
+    <span class="tab-bar__icon"><span class="you-icon">{% tabIcon "you", here == "you" %}</span><span class="you-disc" data-you-nav aria-hidden="true"></span>
       {%- if site.accounts.enabled %}<span class="notice-dot" data-notice-dot hidden></span>{% endif %}</span>
     <span class="tab-bar__label">You</span>
   </button>

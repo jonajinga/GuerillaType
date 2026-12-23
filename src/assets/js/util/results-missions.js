@@ -6,7 +6,7 @@
    says how much is left) and, on one row only, the link that
    starts the run that finishes it. Progress is whole units, "12/15". The bar reads as one picture for a
    screen reader (its label says the same as the row). Pure: HTML in a
-   string, no DOM. `arrow` is the card's own Lucide arrow-right. */
+   string, no DOM. `arrow` is the card's own arrow. */
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");

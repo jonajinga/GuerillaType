@@ -77,7 +77,7 @@
 import { ITEMS as GEAR, SEASON_NAMES } from "./depot-catalog.js";
 import { KEYBOARDS } from "./keyboard-catalog.js";
 import { partnerItem, partnerOnSale } from "./partner-keyboards.js";
-import { indexProfile, missionOf, progressOf, campaignOf, dailyDone, doneOf, weekStart, usualSpeed, hash, KINDS, periodsOf, SWAP_ID } from "./missions.js";
+import { indexProfile, missionOf, progressOf, campaignOf, dailyDone, doneOf, weekStart, usualSpeed, KINDS, periodsOf, firstDayOf, yearPeriod, yearKeyOf, SWAP_ID } from "./missions.js";
 import { localDayIso } from "../util/format.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { spentOf as quartersSpent, refundedOf as quartersRefunded, SELL_SHARE, COOLDOWN_MS, sellPriceOfKey, isSellableKey, purchasesQ, tradesQ, heldKeys, paidOf, PREFIX as Q_PREFIX } from "./quarters.js";
@@ -85,6 +85,7 @@ import { rankById } from "./rank.js";
 import { ACHIEVEMENT_IDS, ACHIEVEMENT_ALIASES } from "./achievement-ids.js";
 import { isServiceId, serviceIdsEarned, MILESTONE_COINS } from "./service.js";
 import { isRaceId, raceIdsEarned, RACE_COINS } from "./race-coins.js";
+import { paidView } from "./paid.js";
 
 /* The keyboards (release 303, WQ6; plans/keyboards.md) are Depot items of
    the Keyboard slot: bought, sold back at half and traded as gear is, by
@@ -115,8 +116,17 @@ export { SEASON_NAMES };
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400, revolutionary: null });
 export const GRADE_NAMES = Object.freeze({ standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" });
 export const SOLD_GRADES = Object.freeze(["standard", "rare", "unique"]);
-export const REWARDS = Object.freeze({ daily: 10, weekly: 50, monthly: 200, annual: 1000, campaign: 100, achievement: 10, service: MILESTONE_COINS, race: RACE_COINS });
+export const REWARDS = Object.freeze({ daily: 10, weekly: 50, monthly: 200, annual: 1000, campaign: 100, achievement: 10, first: 50, service: MILESTONE_COINS, race: RACE_COINS });
+/* A supply drop holds the same coins for everyone. Before December 28,
+   2026 the run decided, 5 to 25, and a drop found then keeps its own. */
+export const DROP_COINS = 15, DROP_EVEN_FROM = "2026-12-28";
 export const DROP_MIN = 5, DROP_MAX = 25;
+/* The coins of a day's drop, from what was kept for it, or null. */
+export const dropCoinsOn = (day, kept) => { const c = Math.round(Number(kept)); return !(c >= DROP_MIN && c <= DROP_MAX) ? null : String(day) >= DROP_EVEN_FROM ? DROP_COINS : c; };
+/* The first run a person finishes, at any speed: 50 coins, once, so the
+   Shop has something for them on their first day. It has no period, and
+   everyone who had run before it paid is paid once too. */
+export const FIRST_RUN = "first:run";
 
 export const SLOTS = Object.freeze([
   { id: "head", name: "Head" },
@@ -275,6 +285,9 @@ export function purchasesOf(dep) {
   }
   return out;
 }
+/* What a sale back brought, kept with it; one from before it was kept, at
+   half of what that copy cost. */
+const saleCoins = (r, half) => { const c = Number(obj(r).coins); return Number.isInteger(c) && c >= 0 && c <= 1e6 ? c : half; };
 /* The sales back that stand: each names a purchase (or a trade's copy)
    of its own item, and is no earlier than it. */
 export function salesOf(dep) {
@@ -284,10 +297,10 @@ export function salesOf(dep) {
     const at = atOf(r), item = obj(r).item;
     if (!at || typeof item !== "string" || !itemById(item)) continue;
     const b = buys.get(key);
-    if (b) { if (b.id === item && at >= b.at) out.push({ key, id: item, at, coins: Math.floor(b.price * SELL_SHARE) }); continue; }
+    if (b) { if (b.id === item && at >= b.at) out.push({ key, id: item, at, coins: saleCoins(r, Math.floor(b.price * SELL_SHARE)) }); continue; }
     const m = /^t:([A-Za-z0-9_-]{4,64}):([a-z0-9-]+)$/.exec(key);
     const t = m && cleanTrade(m[1], dep.trades[m[1]]);
-    if (t && m[2] === item && t.in.includes(item) && at >= t.at) out.push({ key, id: item, at, coins: refundOf(itemById(item)) });
+    if (t && m[2] === item && t.in.includes(item) && at >= t.at) out.push({ key, id: item, at, coins: saleCoins(r, refundOf(itemById(item))) });
   }
   return out;
 }
@@ -309,10 +322,11 @@ export function cleanTrade(id, t) {
 }
 
 /* Revolutionary gear is earned by a feat, never sold (release 195): the
-   Signal flare frame for a 100-day streak, the Aurora for reaching Legend
-   rank. Each is read from what the profile already keeps: the longest
-   streak (the achievements' rule: the daily record or the lifetime count,
-   whichever is longer, and the badge if it was earned), and the kept rank
+   Signal flare frame for 100 days of practice, the Aurora for reaching Legend
+   rank. Each is read from what the profile already keeps: the days with a
+   run, which need not be in a row (a streak of a hundred counts too, by
+   the daily record, the lifetime count or the badge, whichever says so),
+   and the kept rank
    (skill.kept, engine/rank.js: Legend is earned with ten runs and never
    lost, so a feat once done stays done). A profile whose highest level
    had reached Legend's before ranks were kept is given the rank when it loads
@@ -328,17 +342,37 @@ function longestStreak(p) {
   }
   return Math.max(best, Number(obj(p.lifetime).streakDays) || 0);
 }
+/* A hundred days of practice, in a row or not. */
+const practiceDays = (p) => Object.entries(obj(p.daily)).filter(([k, d]) => DAY_RE.test(k) && d && Number(d.sessions) > 0).length;
+const hundredDays = (p) => hasBadge(p, "streak-100") || practiceDays(p) >= 100 || longestStreak(p) >= 100;
 const hasBadge = (p, id) => Array.isArray(p.achievements) && p.achievements.includes(id);
 export const FEATS = Object.freeze({
-  "frame-flare": { how: "Earned with a 100-day streak", test: (p) => hasBadge(p, "streak-100") || longestStreak(p) >= 100 },
+  "frame-flare": { how: "Earned with 100 days of practice", test: hundredDays },
   "effect-aurora": { how: "Earned by reaching Legend rank", test: (p) => (Number(obj(obj(p.skill).kept).n) || 0) >= (LEGEND ? LEGEND.n : 12) },
   /* Keyboard things earned (release K8; the Keyboards part, engine/keyboard-catalog.js): gold keycaps
-     for every lesson of the course, a keyboard for a 100-day streak, and the afterglow light for a
+     for every lesson of the course, a keyboard for 100 days of practice, and the afterglow light for a
      spotless run at 80 wpm. Each is the achievement's badge, as the pets' are. */
   "keyboard-caps-gold": { how: "Earned by clearing every lesson of the course", test: (p) => hasBadge(p, "lesson-500") },
-  "keyboard-streak-100": { how: "Earned with a 100-day streak", test: (p) => hasBadge(p, "streak-100") || longestStreak(p) >= 100 },
+  "keyboard-streak-100": { how: "Earned with 100 days of practice", test: hundredDays },
   "keyboard-lights-afterglow": { how: "Earned with a spotless run at 80 wpm", test: (p) => hasBadge(p, "clean-80-100") },
 });
+/* A set: every thing of one kind this build has, and how many of them are
+   held, { name, have, of, done }. What a season sells counts too, since
+   the season comes round every year; the country flags are a set of their
+   own, and a partner's things are in none. */
+export function setsOf(profile) {
+  const own = new Set(ownedIds(profile)), sets = new Map();
+  for (const it of ITEMS) {
+    const id = it.country ? "country" : it.slot === "keyboard" ? it.group : it.slot;
+    if (!sets.has(id)) sets.set(id, { id, have: 0, of: 0 });
+    const s = sets.get(id);
+    s.of++;
+    if (own.has(it.id)) s.have++;
+  }
+  return [...sets.values()].map((s) => ({ ...s, done: s.have === s.of }));
+}
+/* "Head, 17 of 17. Complete." */
+export const setText = (name, s) => `${name}, ${s.have.toLocaleString("en-US")} of ${s.of.toLocaleString("en-US")}${s.done ? ". Complete." : ""}`;
 /* The Revolutionary items this profile has earned. */
 export const featsEarned = (profile) => Object.keys(FEATS).filter((id) => itemById(id) && FEATS[id].test(obj(profile)));
 
@@ -371,6 +405,7 @@ const ACH_IDS = new Set(ACHIEVEMENT_IDS);
 export const isAchievementId = (id) => typeof id === "string" && id.startsWith("ach:") && ACH_IDS.has(id.slice(4));
 export function idKind(id, today) {
   if (isAchievementId(id)) return "achievement";
+  if (id === FIRST_RUN) return "first";
   /* A Service milestone (release 311): a week begun by today, and one
      of its five (engine/service.js). */
   if (isServiceId(id, today)) return "service";
@@ -404,11 +439,11 @@ export function missionIdsDone(profile, now = new Date(), skip = null) {
   const ids = new Set();
   if (!days.length) return ids;
   const at = (to) => (to >= today ? now : null);
-  const weeks = new Set(), months = new Set(), years = new Set();
+  const weeks = new Set(), months = new Set(), years = new Set(), first = firstDayOf(idx);
   for (const d of days) {
     weeks.add(localDayIso(weekStart(dayOf(d))));
     months.add(d.slice(0, 7));
-    years.add(d.slice(0, 4));
+    years.add(yearKeyOf(d, first));
   }
   for (const d of days) {
     if (has(`daily:${d}`)) continue;
@@ -429,7 +464,8 @@ export function missionIdsDone(profile, now = new Date(), skip = null) {
     if (!has(`monthly:${mo}`) && doneOf(missionOf({ kind: "monthly", key: mo, id: `monthly:${mo}`, from: `${mo}-01`, to: end }, false, idx), idx, at(end))) ids.add(`monthly:${mo}`);
   }
   for (const y of years) {
-    if (!has(`annual:${y}`) && doneOf(missionOf({ kind: "annual", key: y, id: `annual:${y}`, from: `${y}-01-01`, to: `${y}-12-31` }, false, idx), idx, at(`${y}-12-31`))) ids.add(`annual:${y}`);
+    const per = yearPeriod(y, first);
+    if (!has(per.id) && doneOf(missionOf(per, false, idx), idx, at(per.to))) ids.add(per.id);
   }
   return ids;
 }
@@ -449,6 +485,10 @@ export function achievementIdsEarned(profile) {
   }
   return out;
 }
+
+/* Has this profile finished a run that counts (engine/run-counts.js)? */
+/* A run judged not typed by this person is not the first (paid.js). */
+const firstRunDone = (whole, p = paidView(whole)) => Object.values(obj(obj(p).daily)).some((d) => d && Number(d.sessions) - (Number(d.short) || 0) > 0);
 
 /* Coins for testing (plans/test-coins.md): the owner's desk can grant an
    account some GuerillaCoin to try the Depot, the quarters and the
@@ -486,6 +526,7 @@ export function ledgerOf(profile, now = new Date()) {
   for (const id of serviceIdsEarned(profile)) counted.add(id);
   /* Live races finished (release 543), from the profile's runs. */
   for (const id of raceIdsEarned(profile)) counted.add(id);
+  if (firstRunDone(profile)) counted.add(FIRST_RUN);
   const all = new Set([...counted, ...Object.keys(dep.banked)]);
   const earned = [];
   for (const id of all) {
@@ -496,8 +537,8 @@ export function ledgerOf(profile, now = new Date()) {
   const drops = [];
   for (const [day, d] of Object.entries(dep.drops)) {
     const r = obj(d);
-    const n = Math.round(Number(r.n));
-    if (!DAY_RE.test(day) || day > today || !(n >= DROP_MIN && n <= DROP_MAX)) continue;
+    const n = dropCoinsOn(day, r.n);
+    if (!DAY_RE.test(day) || day > today || n == null) continue;
     drops.push({ day, coins: n, at: typeof r.at === "string" ? r.at : "" });
   }
   drops.sort((a, b) => (a.day < b.day ? -1 : 1));
@@ -527,7 +568,7 @@ export function ledgerOf(profile, now = new Date()) {
    drop (release 229): the card shows a drop's coins rising out of its
    crate, without words, and the rest on the coin line. The amounts are
    the coins themselves, from REWARDS and the drop. */
-const MISSION_WHOSE = Object.freeze({ daily: "today's", weekly: "this week's", monthly: "this month's", annual: "this year's" });
+const MISSION_WHOSE = Object.freeze({ daily: "today's", weekly: "this week's", monthly: "this month's", annual: "your year's" });
 const listWords = (xs) => (xs.length <= 2 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}`);
 export function coinsEarned(before, after) {
   if (!before || !after) return null;
@@ -543,6 +584,7 @@ export function coinsEarned(before, after) {
   const whose = Object.keys(MISSION_WHOSE).filter((k) => gained.some((e) => e.kind === k)).map((k) => MISSION_WHOSE[k]);
   if (whose.length) parts.push(`${listWords(whose)} ${whose.length === 1 ? "mission" : "missions"}`);
   if (gained.some((e) => e.kind === "campaign")) parts.push("this week's campaign");
+  if (gained.some((e) => e.kind === "first")) parts.push("your first run");
   /* Achievements pay too (release 206), named as one kind. */
   const ach = gained.filter((e) => e.kind === "achievement").length;
   if (ach) parts.push(ach === 1 ? "an achievement" : `${ach.toLocaleString("en-US")} achievements`);
@@ -653,7 +695,7 @@ export function sellBack(profile, id, now = new Date()) {
   const dep = depotOf(profile);
   for (const f of l.fresh) dep.banked[f] = bankStamp(now);
   const at = new Date(Math.max(+new Date(now), Date.parse(s.at) || 0)).toISOString();
-  dep.sold[s.key] = { item: id, at };
+  dep.sold[s.key] = { item: id, at, coins: s.coins };
   return { ok: true, reason: "", profile: { ...profile, depot: dep }, coins: s.coins, balance: l.balance + s.coins };
 }
 
@@ -676,20 +718,13 @@ export function goodRun(profile, run, meta = {}) {
   return usual != null && Number(run.wpm) >= usual && Number(run.acc) >= DROP_ACC;
 }
 
-/* The coins in a run's drop, 5 to 25, from the run itself: the same run
-   always gives the same coins, so a reload changes nothing. */
-export function dropCoins(run) {
-  const key = `${run.at}|${Number(run.wpm)}|${Number(run.acc)}|${Number(run.chars)}`;
-  return DROP_MIN + (hash(key) % (DROP_MAX - DROP_MIN + 1));
-}
-
 /* The drop a run brings, or null: at most one a day, on the first good
    run of the day. `profile` is the profile with the run saved. */
 export function dropFor(profile, run, meta = {}) {
   if (!goodRun(profile, run, meta)) return null;
   const day = localDayIso(new Date(run.at));
   if (depotOf(profile).drops[day]) return null;
-  return { day, n: dropCoins(run), at: run.at };
+  return { day, n: DROP_COINS, at: run.at };
 }
 export function withDrop(profile, drop) {
   const dep = depotOf(profile);
@@ -804,7 +839,9 @@ export function mergeDepot(a, b) {
     for (const [key, r] of Object.entries(src.buys)) if (!out.buys[key]) out.buys[key] = { item: obj(r).item, at: atOf(r), price: Number(obj(r).price) || 0 };
     for (const [key, r] of Object.entries(src.sold)) {
       const cur = out.sold[key], at = atOf(r);
-      if (!cur || (at && at < cur.at)) out.sold[key] = { item: obj(r).item, at };
+      const coins = Number.isInteger(obj(r).coins) ? r.coins : cur && Number.isInteger(cur.coins) ? cur.coins : null;
+      const first = !cur || (at && at < cur.at);
+      out.sold[key] = { item: first ? obj(r).item : cur.item, at: first ? at : cur.at, ...(coins != null ? { coins: first || !Number.isInteger(cur.coins) ? coins : cur.coins } : {}) };
     }
     for (const [id, v] of Object.entries(src.banked)) if (v) out.banked[id] = earlierBank(out.banked[id], v);
     /* A swap is made once: kept on every device, at its earlier time. */
@@ -836,11 +873,11 @@ export const emptyDepot = (d) => { const x = depotOf({ depot: d }); return !Obje
    or done, so a mission done is never taken back). The reward is the
    same, since the id is. */
 export function withSwap(profile, kind, now = new Date()) {
-  const per = periodsOf(now)[kind];
+  const idx = indexProfile(profile);
+  const per = periodsOf(now, firstDayOf(idx))[kind];
   if (!per) return null;
   const dep = depotOf(profile);
   if (dep.swaps[per.id] || dep.banked[per.id]) return null;
-  const idx = indexProfile(profile);
   if (progressOf(missionOf(per, false, idx), idx, now).done) return null;
   dep.swaps[per.id] = new Date(now).toISOString();
   return dep;
@@ -860,7 +897,7 @@ export function withSwap(profile, kind, now = new Date()) {
      longest  the most days in a row with the daily mission done */
 export function missionLog(profile, now = new Date()) {
   const today = localDayIso(now);
-  const l = ledgerOf(profile, now);
+  const l = ledgerOf(profile, now), first = firstDayOf(indexProfile(profile));
   const months = new Map();
   const dailies = [];
   let total = 0, campaigns = 0;
@@ -868,10 +905,10 @@ export function missionLog(profile, now = new Date()) {
     if (kind === "daily") return key;
     if (kind === "weekly" || kind === "campaign") { const d = dayOf(key); return localDayIso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6)); }
     if (kind === "monthly") { const [y, m] = key.split("-").map(Number); return localDayIso(new Date(y, m, 0)); }
-    return `${key}-12-31`;
+    return yearPeriod(key, first).to;
   };
   for (const e of l.earned) {
-    if (e.kind === "achievement" || e.kind === "service") continue;
+    if (!KINDS.includes(e.kind) && e.kind !== "campaign") continue;
     const key = e.id.slice(e.kind.length + 1);
     const end = endOf(e.kind, key);
     const month = (end > today ? today : end).slice(0, 7);

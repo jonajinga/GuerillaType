@@ -9,8 +9,9 @@
    drawing; a line on where it goes; its state ("You own this", "Worn",
    "On your desk", "Not placed"); at most two equal buttons that fit the
    state; and under them plain links (Sell back, List on the Trading
-   Post). Paired buttons may wrap to two lines; text is never cut off. The
-   sheet never shows a balance after a purchase: the page has it.
+   Post). Paired buttons may wrap to two lines; text is never cut off. A
+   thing for sale says the coins you have and what is left after, or how
+   many more it takes.
 
    This file has two layers.
 
@@ -23,29 +24,37 @@
                        or Take off, Sell back, List on the Trading Post),
                        and the steps after each, in the same sheet.
                        The Supply Depot passes keepOut: it shows only
-                       what is for sale, so a thing bought is not shown
-                       as owned there; the sheet says it is in Your
-                       cache and offers the way there. A thing you own,
-                       pressed there, goes to Your cache.
+                       what is for sale, so a thing bought leaves its
+                       shelf; the sheet says what coins are left and
+                       offers Wear it or Use it, once, right after the
+                       purchase. A thing you own, pressed there, goes to
+                       Your cache.
 
    A spec: { name, pic (html, or a function giving a promise of it),
    wide (a scene, not a square), ring (dashed: only tried on), grade,
    price (coins), priceText (words instead of coins), where, state, line,
+   ledger (its rows over the buttons, social/ledger.js buyRows),
    note, buttons [{ label, act, href }], links [{ label, act, href } or
    { text }], rows [{ label, href }] (in place of links, a list of places
    to go), extra (an element the page keeps its form in), focus (a
    selector inside the sheet), onAct(act), onClose() }. */
 
+import { previewLabel, playPreview, stopPreview, SOUND_OFF } from "./try-preview.js";
 import { getActive } from "../profiles.js";
 import { itemById, priceOf, forSale, owns, ownedIds, tryOn, depotOf, purchasesOf, cleanTrade, SEASON_NAMES, SEASON_WHEN, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { tradable } from "../engine/trading-post.js";
 import { myWorn, myKits, mySellable, setWorn, toggleItem } from "./my-outfit.js";
+import { listedHere } from "./purse-kept.js";
 import { flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
+import { buyRows, ledgerHtml } from "./ledger.js";
 import { icon } from "../util/icons.js";
 import { quartersShown } from "../util/quarters-switch.js";
 
 const n = (v) => Number(v).toLocaleString("en-US");
+/* Your coins before and after a purchase, or how many more it takes: the
+   sheet says it before the press (gear here, keyboards in panels/
+   depot-keyboards.js). */
 const lower = (s) => s.replace(/^./, (c) => c.toLowerCase());
 const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
 const list = (names) => (names.length > 2 ? `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}` : names.join(" and "));
@@ -63,10 +72,10 @@ const USED = new Set(["background", "cursor", "nameplate", "effect"]);
 export const isUsed = (it) => !!it && USED.has(it.slot);
 /* Where each kind of gear goes, in a line. */
 const WHERE = {
-  head: "Goes on your head. It shows wherever your picture does.",
+  head: "Goes on your head.",
   face: "Goes on your face, and shows on every picture.",
-  neck: "Goes at your neck. It shows wherever your picture does.",
-  back: "Goes on your back. It shows wherever your picture does.",
+  neck: "Goes at your neck.",
+  back: "Goes on your back.",
   flag: "Flies beside your picture, in place of any other flag.",
   frame: "Frames your picture.",
   bandana: "Ties on your picture.",
@@ -92,8 +101,8 @@ export function sheetCore() {
   const $ = (sel) => dlg.querySelector(sel);
   const title = $("#item-sheet-title"), pic = $("[data-item-pic]"), meta = $("[data-item-meta]"), priceEl = $("[data-item-price]"), where = $("[data-item-where]"), stateEl = $("[data-item-state]");
   const lineEl = $("[data-item-line]"), extraBox = $("[data-item-extra]"), btns = $("[data-item-buttons]"), more = $("[data-item-more]"), note = $("[data-item-note]");
-  const marks = $("[data-item-marks]");
-  let spec = null, opener = null, ticket = 0, copies = 0;
+  const marks = $("[data-item-marks]"), band = $("[data-item-band]"), by = $("[data-item-by]"), facts = $("[data-item-facts]"), ledger = $("[data-item-ledger]");
+  let spec = null, opener = null, ticket = 0, copies = 0, shown = null;
 
   const coin = () => {
     const el = marks && marks.content.firstElementChild;
@@ -106,12 +115,19 @@ export function sheetCore() {
 
   async function drawPic(s) {
     const t = ++ticket;
+    stopPreview();
+    pic.classList.remove("item-sheet__pic--wide");
     pic.classList.toggle("item-sheet__pic--try", !!s.ring);
     pic.classList.toggle("item-sheet__pic--scene", !!s.wide);
-    pic.innerHTML = "";
+    /* The thing just bought lands in the sheet, once. The drawing already
+       there stays until the next is ready, so the sheet never jumps. */
+    if (s.name !== shown) pic.innerHTML = "";
+    shown = s.name;
     let svg = "";
     try { svg = typeof s.pic === "function" ? await s.pic() : s.pic || ""; } catch { svg = ""; }
-    if (t === ticket) pic.innerHTML = svg;
+    if (t !== ticket) return;
+    pic.innerHTML = svg;
+    pic.classList.toggle("item-sheet__pic--got", /^Bought/.test(s.state || ""));
   }
 
   /* Fill the sheet from a spec and open it, or change what it shows. */
@@ -120,12 +136,21 @@ export function sheetCore() {
     parkExtra();
     title.textContent = spec.name || "";
     text(meta, spec.grade);
-    if (spec.price != null) { priceEl.innerHTML = `${coin()}<span>${n(spec.price)}</span>`; priceEl.hidden = false; }
+    if (spec.price != null) { priceEl.innerHTML = `${spec.lead ? `<span>${htmlEscape(spec.lead)}</span> ` : ""}${coin()}<span>${n(spec.price)}${spec.lead ? (spec.price === 1 ? " coin" : " coins") : ""}</span>`; priceEl.hidden = false; }
     else if (spec.priceText) { priceEl.textContent = spec.priceText; priceEl.hidden = false; }
     else { priceEl.innerHTML = ""; priceEl.hidden = true; }
     text(where, spec.where);
     text(stateEl, spec.state);
+    /* In Trades: what the Shop asks, whose listing it is, and both sides
+       of a trade about to be made. */
+    text(band, spec.band);
+    by.innerHTML = spec.by ? `Listed by <a href="${htmlEscape(spec.by.href)}">${htmlEscape(spec.by.name)}</a>` : "";
+    by.hidden = !spec.by;
+    facts.innerHTML = (spec.facts || []).map(([k, t]) => `<div><dt>${htmlEscape(k)}</dt><dd>${t && t.coins ? `${coin()}<span>${n(t.coins)} ${t.coins === 1 ? "coin" : "coins"}</span>` : `<span>${htmlEscape(t)}</span>`}</dd></div>`).join("");
+    facts.hidden = !(spec.facts || []).length;
     text(lineEl, spec.line);
+    ledger.innerHTML = ledgerHtml(spec.ledger || [], coin);
+    ledger.hidden = !(spec.ledger || []).length;
     text(note, spec.note);
     if (spec.extra) { if (!spec.extra._home) spec.extra._home = spec.extra.parentNode; extraBox.append(spec.extra); spec.extra.hidden = false; }
     extraBox.hidden = !spec.extra;
@@ -136,7 +161,6 @@ export function sheetCore() {
         : `<button type="button" class="${cls}" data-act="${htmlEscape(b.act)}"><span>${htmlEscape(b.label)}</span></button>`;
     }).join("");
     btns.hidden = !bs.length;
-    btns.classList.toggle("item-sheet__pair--one", bs.length === 1);
     const ls = spec.links || [], rows = spec.rows || [];
     more.innerHTML = rows.length ? `<ul class="glist__rows item-sheet__rows">${rows.map((r) => `<li><a class="glist__row" href="${htmlEscape(r.href)}"><span class="glist__label">${htmlEscape(r.label)}</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a></li>`).join("")}</ul>` : ls.map((l) => (l.text ? `<p class="item-sheet__aside">${htmlEscape(l.text)}</p>`
       : l.href ? `<a class="item-sheet__link" href="${htmlEscape(l.href)}">${htmlEscape(l.label)}</a>`
@@ -153,7 +177,7 @@ export function sheetCore() {
   }
   /* The way back is kept as a selector too: the page may draw its
      cards again while the sheet is open. */
-  const KEYS = ["try", "buy", "more", "wear", "keyboard", "seeQ", "buyQ", "qSee", "thing"];
+  const KEYS = ["try", "seeK", "buy", "more", "wear", "keyboard", "seeQ", "buyQ", "qSee", "thing"];
   function selectorOf(a) {
     if (!a || !a.dataset) return "";
     const k = KEYS.find((x) => a.dataset[x] != null);
@@ -161,8 +185,20 @@ export function sheetCore() {
     return a.id ? `#${CSS.escape(a.id)}` : "";
   }
   function close() { if (dlg.open) dlg.close(); }
+  /* What a thing does (social/try-preview.js), in the picture's place. The
+     button pressed keeps the focus, so it can be pressed again. */
+  async function play(id, o) {
+    const s = spec, t = ++ticket;
+    pic.classList.remove("item-sheet__pic--try", "item-sheet__pic--scene");
+    let said = "";
+    try { said = await playPreview(id, pic, o); } catch { said = "That could not be shown. Try again."; }
+    if (t !== ticket || spec !== s) return;
+    if (said === SOUND_OFF) { show({ ...s, line: said, links: [{ label: "Sound settings", href: "/settings/sound/#pref-soundTheme" }], focus: "[data-act=preview]" }); return; }
+    if (said) text(lineEl, said);
+  }
   dlg.addEventListener("close", () => {
     ticket++;
+    stopPreview();
     pic.innerHTML = "";
     parkExtra();
     const s = spec, was = opener;
@@ -180,7 +216,7 @@ export function sheetCore() {
     if (act === "close" || act === "done") { close(); return; }
     if (spec.onAct) await spec.onAct(act, b);
   });
-  const core = { show, close, el: dlg, get open() { return dlg.open; }, get spec() { return spec; }, set: (patch) => { if (spec) show({ ...spec, ...patch }); } };
+  const core = { show, close, play, el: dlg, get open() { return dlg.open; }, get spec() { return spec; }, set: (patch) => { if (spec) show({ ...spec, ...patch }); } };
   cores.set(dlg, core);
   return core;
 }
@@ -214,27 +250,35 @@ export function mountItemSheet(o) {
     }
     cur = { id, mode: "try" };
     const wearable = IN_PICTURE.has(it.slot);
-    const r = tryOn(myWorn(p), id, ownedIds(p));
+    /* On the stage of the Shop (o.stage), with what is kept on there. */
+    const stage = o.stage, kept = !!stage && stage.has(id);
+    if (kept) trying = true;
+    const r = kept ? { worn: stage.worn(), replaced: [] } : tryOn(stage ? stage.worn() : myWorn(p), id, stage ? [...ownedIds(p), ...stage.ids()] : ownedIds(p));
     const price = priceOf(it), bal = o.balanceNow();
     const instead = trying ? r.replaced.map((x) => yourItem(itemById(x))) : [];
     const parts = [];
     if (instead.length) parts.push(`In place of ${list(instead)}.`);
     const buttons = [];
+    const shows = previewLabel(id);
     if (wearable && !trying) buttons.push({ label: "Try on", act: "try" });
-    const over = { state: trying ? "Trying on" : "Not yours yet" };
+    else if (kept) buttons.push({ label: "Take it off", act: "unkeep" });
+    else if (trying && stage) buttons.push({ label: "Keep it on", act: "keepon" });
+    else if (shows) buttons.push({ label: shows, act: "preview" });
+    const over = { state: trying ? "Trying on" : "" };
     if (!forSale(it, new Date())) {
       parts.push(FEATS[id] ? `${FEATS[id].how}, never sold.` : "Not on sale today.");
       over.price = null; over.priceText = "";
-    } else if (bal < price) {
-      parts.push(`You have ${n(bal)}.`, (o.comingNow && o.comingNow()) || "Missions, achievements, and supply drops earn more.");
-      buttons.push({ label: "Missions", act: "missions" });
-    } else buttons.push({ label: "Buy", act: "buy" });
+    } else {
+      over.price = null; over.ledger = buyRows(price, bal);
+      if (bal < price && o.comingNow && o.comingNow()) parts.push(o.comingNow());
+      buttons.unshift(bal < price ? { label: "Earn coins", act: "missions" } : { label: "Buy", act: "buy" });
+    }
     if (!buttons.length) buttons.push({ label: "Close", act: "close" });
     core.show(base(it, {
       ...over, line: parts.join(" "), buttons,
       ring: trying, pic: trying ? () => o.picture(r.worn, { size: 200, seed: "is" }) : alone(it),
-      note: trying ? "Only a preview: your picture is as it was until you choose to wear it." : "",
-      focus: ready || trying ? "[data-act=buy]" : "",
+      note: trying ? (stage && !kept ? "Only a preview. Keep it on to try more things with it." : "Only a preview: your picture is as it was until you choose to wear it.") : "",
+      focus: trying && stage ? "[data-item-buttons] .btn:last-child" : ready || trying ? "[data-act=buy]" : "",
     }));
   }
 
@@ -249,15 +293,17 @@ export function mountItemSheet(o) {
     const s = mySellable(id);
     /* A thing listed in Trades is promised to whoever takes it: it is not
        sold back, nor listed twice, while the listing stands. */
-    const isListed = !!(o.listed && o.listed(id));
+    const isListed = ACCOUNTS && listedHere(id);
     const links = [];
+    /* What was earned is never listed. */
     if (s.ok && !isListed) links.push({ label: `Sell back for ${n(s.coins)} GuerillaCoin`, act: "sell" });
-    if (isListed) links.push({ label: "See the listing in Trades", href: "/you/trades/" });
-    else if (ACCOUNTS && tradable(id)) links.push({ label: "List in Trades", href: `/you/trades/#list-${id}` });
+    if (isListed) links.push({ label: "See your listing", href: "/you/trades/" });
+    else if (ACCOUNTS && tradable(id) && (s.ok || s.reason === "cooldown")) links.push({ label: "List in Trades", href: `/you/trades/#list-${id}` });
     /* What it would take the place of, said before the press. */
     const instead = on ? [] : tryOn(worn, id, ownedIds(p)).replaced.map((x) => yourItem(itemById(x)));
     let note = "";
-    if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
+    if (isListed) note = "Withdraw the listing to sell it back.";
+    else if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
     core.show(base(it, {
       state: isListed ? "Listed in Trades" : on ? (isUsed(it) ? "In use" : "Worn") : instead.length ? `Takes the place of ${list(instead)}.` : "You own this", line: said || cameHow(p, it), note,
       pic: () => (IN_PICTURE.has(it.slot) ? o.picture(on ? worn : tryOn(worn, id, ownedIds(p)).worn, { size: 200, seed: "is" }) : o.art(it.id, { size: 160, seed: "is" })),
@@ -306,9 +352,28 @@ export function mountItemSheet(o) {
     if (!cur || busy) return;
     const it = itemById(cur.id);
     if (act === "try") { tryIt(cur.id, false, true); return; }
+    if (act === "keepon" || act === "unkeep") {
+      if (act === "keepon") o.stage.keep(cur.id); else o.stage.drop(cur.id);
+      core.close();
+      return;
+    }
+    if (act === "preview") { await core.play(cur.id, { picture: () => o.picture(myWorn(), { size: 96, seed: "tp" }) }); return; }
     if (act === "missions") { location.href = "/you/missions/"; return; }
     if (act === "keep") { ownIt(cur.id); return; }
     if (act === "sell") { askSell(); return; }
+    /* Right after a purchase: worn or used from here, in the same sheet,
+       which then shows it on. */
+    if (act === "wearnow") {
+      const text = wearIt(cur.id);
+      const ok = myWorn().includes(cur.id);
+      if (ok && o.say) o.say(text);
+      core.show(base(it, {
+        state: ok ? (isUsed(it) ? "In use" : "Worn") : "Bought", price: null, priceText: "", line: text, pic: () => afterPic(it),
+        buttons: [ok ? { label: "Done", act: "done" } : { label: isUsed(it) ? "Use it" : "Wear it", act: "wearnow" }], links: [{ label: "Your items", href: `/you/items/#${it.id}` }], focus: "[data-act=done]",
+      }));
+      if (o.onChange) o.onChange();
+      return;
+    }
     if (act === "wear" || act === "off") {
       const go = () => (act === "wear" ? wearIt(it.id) : takeOff(it.id));
       if (o.change) o.change(go);
@@ -330,9 +395,11 @@ export function mountItemSheet(o) {
       if (o.keepOut) {
         if (o.say) o.say(`Bought ${theItem(it)}. It is in Your items.`);
         cur = { id: it.id, mode: "after" };
+        const off = tryOn(myWorn(), it.id, ownedIds(getActive())).replaced.map((x) => yourItem(itemById(x)));
         core.show(base(it, {
-          state: "Bought", price: null, priceText: "", line: "It is in Your items.",
-          buttons: [{ label: "Your items", href: `/you/items/#${it.id}` }, { label: "Done", act: "done" }],
+          state: `Bought. You have ${n(o.balanceNow())} coins.`, price: null, priceText: "", pic: () => afterPic(it),
+          line: `It is in Your items. ${isUsed(it) ? "Use" : "Wear"} it now${off.length ? `, in place of ${list(off)},` : ""} or leave it for later.`,
+          buttons: [{ label: isUsed(it) ? "Use it" : "Wear it", act: "wearnow" }, { label: "Done", act: "done" }], focus: "[data-act=wearnow]",
         }));
         if (o.onChange) o.onChange();
         return;
@@ -354,6 +421,9 @@ export function mountItemSheet(o) {
       if (o.onChange) o.onChange();
     }
   }
+
+  /* After a purchase: on you, when it is worn; alone, when it is used. */
+  const afterPic = (it) => (IN_PICTURE.has(it.slot) ? o.picture(tryOn(myWorn(), it.id, ownedIds(getActive())).worn, { size: 200, seed: "is" }) : o.art(it.id, { size: 160, seed: "is" }));
 
   /* Wear it, by the wearing rules: a fifth piece of gear takes the place
      of the last one (B13), and the line names what came off. */
@@ -384,7 +454,7 @@ export async function sellBackWhereKept(it) {
         try {
           const v = await api.sellTrade(it.id);
           m.fold(v);
-          recordSold(it.id);
+          recordSold(it.id, v.sold ? v.sold.coins : undefined);
           return { ok: true, coins: v.sold ? v.sold.coins : 0, balance: v.coins };
         } catch (e) { return { ok: false, reason: "service", text: api.tradeErrorText(e) }; }
       } catch { return { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." }; }

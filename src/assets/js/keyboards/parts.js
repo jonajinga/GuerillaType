@@ -59,6 +59,7 @@ import { ownedIds } from "../engine/depot.js";
 import { isPartnerKeyboard, partnerDef } from "../engine/partner-keyboards.js";
 import { cleanKeyboard, defaultBuild, buildsOf } from "./build.js";
 import { deskBuildOf } from "./desk-build.js";
+import { isFreeId, knowAll, isKnown } from "../viz/free-board.js";
 
 /* The order the workbench lists them in, and their names. */
 export const PART_KINDS = ["keycaps", "case", "profile", "artisan", "cable", "rest", "mat", "voice"];
@@ -96,14 +97,16 @@ export const partsOfKind = (kind) => PARTS.filter((p) => p.kind === kind);
 export const PLAIN_BOARD = "board-plain";
 export const BOARDS = Object.freeze(KEYBOARDS.filter((k) => k.group === "boards").map((k) => Object.freeze({ id: k.id, kind: "board", name: k.name, grade: k.grade })));
 const BOARD_IDS = new Set(BOARDS.map((b) => b.id));
-export const isBoardId = (id) => BOARD_IDS.has(id) || isPartnerKeyboard(id);
+/* A board of the person's own making is a board too (viz/free-board.js): it
+   costs nothing and is theirs, while the profile holds it. */
+export const isBoardId = (id) => BOARD_IDS.has(id) || isPartnerKeyboard(id) || (isFreeId(id) && isKnown(id));
 /* An id that is none of the site's: a partner's keyboard, on a page the
    account service has not told of it yet. */
 const maybePartner = (id) => typeof id === "string" && /^[a-z0-9-]{3,60}$/.test(id) && id !== PLAIN_BOARD && !BOARD_IDS.has(id) && !BY_ID.has(id);
 const isAnyBoard = (id) => id === PLAIN_BOARD || isBoardId(id) || maybePartner(id);
 /* The form a board is drawn in ("75", "split"), or "". */
 const FORMS_OF = new Map(KEYBOARDS.filter((k) => k.group === "boards").map((k) => [k.id, String(k.def.form)]));
-export const formOf = (id) => (id ? FORMS_OF.get(id) || String((partnerDef(id) || {}).form || "") : "");
+export const formOf = (id) => (isFreeId(id) ? (isKnown(id) ? id : "") : id ? FORMS_OF.get(id) || String((partnerDef(id) || {}).form || "") : "");
 /* What an id is on a public build: a part, a board, or null. */
 export const pieceOf = (id) => partOf(id) || (isBoardId(id) ? { id, kind: "board" } : null);
 
@@ -154,7 +157,8 @@ export function settledKeyboard(profile) {
    for it. Changes `prefs`; the caller is saving it. */
 export function mirrorBoard(prefs) {
   const k = cleanKeyboard(prefs.keyboard), b = k && k.builds.find((x) => x.id === k.active);
-  const id = (b && boardIn(b)) || "";
+  /* A board of the person's own is no keyboard of the Shop: the old place holds none. */
+  const has = (b && boardIn(b)) || "", id = isFreeId(has) ? "" : has;
   if (placeOf(prefs) === id) return prefs;
   const q = obj(prefs.quarters), places = { ...obj(q.places) };
   if (id) places.keyboard = id; else delete places.keyboard;
@@ -190,17 +194,18 @@ export function wornOf(build, owned) {
    what it owns, engine/depot.js). */
 export function wornFor(profile, build) {
   const prefs = obj(profile && profile.preferences), kept = cleanKeyboard(prefs.keyboard);
+  knowAll(prefs);
   const k = settledKeyboard(profile) || buildsOf(prefs);
   const b = build ? settledBuild(build, placeOf(prefs), placeIsLater(obj(profile && profile.preferencesAt)) && !!kept && kept.active === build.id)
     : k.builds.find((x) => x.id === k.active) || k.builds[0];
-  const w = wornOf(b, () => new Set(ownedIds(profile)));
+  const w = wornOf(b, () => ownedSet(profile));
   /* Use the plain keyboard (Settings) turns the board off, its form with its colors. */
   if (prefs.plainKeyboard === true) w.form = "";
   /* `desk` is what a partner keyboard lends to the build that has it as its
      board and leaves its voice and lights unset (release K9; keyboards/desk-build.js). */
   return { ...w, desk: deskBuildOf(profile, w.ids.board || "") };
 }
-export const ownedSet = (profile) => new Set(ownedIds(profile));
+export const ownedSet = (profile) => new Set([...ownedIds(profile), ...Object.keys(knowAll(profile && profile.preferences))]);
 
 /* ---- changes, as new maps (the workbench keeps the old for Undo) ----
    Wearing a part puts its id in the build's list and takes out any other
