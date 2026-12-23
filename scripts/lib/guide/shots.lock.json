@@ -4479,11 +4479,11 @@
     "file": "game-fireworks-computer-dark.webp",
     "width": 1568,
     "height": 826,
-    "bytes": 20414,
-    "sha": "89e07c268c206747b4d4a83a957411abb47b8e52cd5096f7187f37c42fc4cbaf",
+    "bytes": 20452,
+    "sha": "9ae77cf57715d97125a5275293e3e00a306216aa19f19150d8aa252b26f39e17",
     "fp": {
       "off": {
-        "hash": "44c1383b56ae75e70799365238ad9bd9e889011d48fefc4a0ddab01d74232f5d",
+        "hash": "5f437239a16c87c2751cb08c0bb57e674e0a710412d4b40864add50347db9e19",
         "n": 54,
         "texts": [
           "40 wpm",
@@ -4500,7 +4500,7 @@
         "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
       },
       "on": {
-        "hash": "44c1383b56ae75e70799365238ad9bd9e889011d48fefc4a0ddab01d74232f5d",
+        "hash": "5f437239a16c87c2751cb08c0bb57e674e0a710412d4b40864add50347db9e19",
         "n": 54,
         "texts": [
           "40 wpm",
@@ -4522,11 +4522,11 @@
     "file": "game-fireworks-computer-light.webp",
     "width": 1568,
     "height": 826,
-    "bytes": 21022,
-    "sha": "9cb50593132b4db8195a79ad5528510f0fd18eabd8886acaacc96bf54617f10b",
+    "bytes": 20962,
+    "sha": "bdcc31350dbdc0e3df16225fe23b6019f4c5bc9922893162275b807deac9a537",
     "fp": {
       "off": {
-        "hash": "f87594761f245da5eb856b0a3ac57fb7e0889ed48bd9b5b6587f2c9287f5534b",
+        "hash": "48feb7239828bf72df8b535648a339a8abab5e99fadac0444883aa34e838b93e",
         "n": 54,
         "texts": [
           "40 wpm",
@@ -4543,7 +4543,7 @@
         "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
       },
       "on": {
-        "hash": "f87594761f245da5eb856b0a3ac57fb7e0889ed48bd9b5b6587f2c9287f5534b",
+        "hash": "48feb7239828bf72df8b535648a339a8abab5e99fadac0444883aa34e838b93e",
         "n": 54,
         "texts": [
           "40 wpm",
