@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (story-owl): a poem as a picture story (2026-12-23)
+
+- The first story of P4 in plans/stories-and-courses.md: The Owl and the Pussy-Cat, 221 words, from Edward Lear's book of 1871. "Dined" loses its accent, which a plain keyboard does not type.
+- A story whose words are a poem's own says so (`poem: true`). The owner's choice: Lear's words stay, and we write "the Cat". The word filter reads only what we wrote.
+- picture-story now types every story to its end on a small phone with its keyboard up, and checks that each page's lines are whole and in view.
+
 ## Release TBA (story-salad): a story in the keys of the home row (2026-12-23)
 
 - P3 of plans/stories-and-courses.md. A beginner who has met only the home row had nothing to read but drills. A Sad Salad gives them nine lines and 52 words typed with those keys and the space bar.

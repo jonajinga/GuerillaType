@@ -68,8 +68,9 @@ for (const { story, scene } of STORIES) {
   const typed = lines.join(" ").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
   chk(/^[\x20-\x7e]+$/.test(typed) && !/ {2}/.test(typed), "a plain keyboard types every character");
   {
-    const bad = `${typed} ${told.join(" ")} ${story.about}`.split(/[^A-Za-z']+/).filter((w) => w && isBlocked(w));
-    chk(!bad.length, "the word filter lets every word by", bad.join(", "));
+    /* A poem's own words stay, in a story too (docs/rules.md): only ours are read. */
+    const bad = `${story.poem ? "" : typed} ${told.join(" ")} ${story.about}`.split(/[^A-Za-z']+/).filter((w) => w && isBlocked(w));
+    chk(!bad.length, story.poem ? "the word filter lets every word of ours by" : "the word filter lets every word by", bad.join(", "));
   }
   chk(Object.values(story.sounds || {}).every((s) => s.long || s.ms <= 400) && beats.every((b) => !b.sound || (story.sounds || {})[b.sound]), "its sounds are short, and each belongs to a beat");
 
@@ -295,6 +296,33 @@ if (!B) {
       await none.close();
       return out;
     })(),
+    ...STORIES.slice(1).map(({ story: s }) => (async () => {
+      /* Every other story, typed to its end above a phone's keyboard: each page whole and in view. */
+      const { p, errors, close } = await open({ viewport: { width: 360, height: 480 } }, s.id);
+      const short = [], text = linesOf(s).join(" ").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+      let was = 0, n = 0;
+      for (const page of s.pages) {
+        await p.waitForTimeout(250);
+        const r = await p.evaluate(() => {
+          const now = [...document.querySelectorAll("#story-text .tt-paragraph")].filter((e) => getComputedStyle(e).visibility !== "hidden"), f = document.getElementById("story-picture").getBoundingClientRect();
+          return { lines: now.length, pic: Math.round(f.height), top: f.top >= 0, wide: document.documentElement.scrollWidth <= innerWidth, words: now.flatMap((e) => [...e.querySelectorAll(".tt-char")]).every((c) => { const b = c.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= f.bottom - 1 && b.bottom <= innerHeight + 1; }) };
+        });
+        if (r.lines !== page.lines.length || r.pic < 100 || !r.top || !r.wide || !r.words) short.push(`${page.lines[0]} ${J(r)}`);
+        n += page.lines.reduce((k, l) => k + wordsOf(l).length, 0);
+        const end = text.split(" ").slice(0, n).join(" ").length;
+        await p.keyboard.type(text.slice(was, end + 1), { delay: 4 });
+        was = end + 1;
+      }
+      const ended = await readUntil(() => p.evaluate(() => document.getElementById("story").dataset.state), (v) => v === "end");
+      const by = await p.evaluate(() => document.getElementById("story-by").textContent);
+      const last = stateAt(s, countWords(s)).set, d = await at(p);
+      await close();
+      return [
+        [!short.length, `J. ${s.title}: each page's lines are whole and in view under the picture, above a phone's keyboard`, short.join(" | ")],
+        [ended === "end" && Object.entries(last).every(([k, v]) => d[k] === String(v)) && !errors.length, `J. ${s.title}: a plain keyboard types it to its end`, `${ended} ${errors.join()}`],
+        [by === `${s.after ? `${s.poem ? "By" : "After"} ${s.after}. ` : ""}${countWords(s)} words.`, `J. ${s.title}: its first page says whose it is and how long`, by],
+      ];
+    })()),
     (async () => {
       /* A child's place (room.js) is only in a build with accounts. */
       const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
