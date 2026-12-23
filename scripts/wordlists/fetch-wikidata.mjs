@@ -60,6 +60,11 @@ export function itemsQuery(t) {
 export function labelsQuery(ids) {
   return `${PREFIX} SELECT ?i ?l WHERE { VALUES ?i { ${ids.map((id) => "wd:" + id).join(" ")} } ?i rdfs:label ?l . FILTER(LANG(?l) IN (${CODES.map((c) => `"${c}"`).join(", ")})) }`;
 }
+/* Which of the lists' languages have a Wikipedia article on the item, for a
+   theme that keeps a name only where its language has one (`paged`). */
+export function pagesQuery(ids) {
+  return `${PREFIX} PREFIX schema: <http://schema.org/> SELECT ?i ?w WHERE { VALUES ?i { ${ids.map((id) => "wd:" + id).join(" ")} } VALUES ?w { ${LANGS.map((c) => `<https://${c}.wikipedia.org/>`).join(" ")} } ?a schema:about ?i ; schema:isPartOf ?w . }`;
+}
 export const itemsHash = (items) => createHash("sha256").update(JSON.stringify(items)).digest("hex");
 
 /* A clade too large to be walked in one query (the beetles, the mollusks) is
@@ -146,6 +151,11 @@ for (const t of THEMES.filter((x) => !wanted.length || wanted.includes(x.slug)))
       (it.labels ||= {})[b.l["xml:lang"]] = b.l.value;
     }
   }
+  if (t.paged) for (let k = 0; k < ids.length; k += 300) {
+    await sleep(1500);
+    for (const b of await sparql(pagesQuery(ids.slice(k, k + 300)))) (byId.get(qid(b.i.value)).pages ||= []).push(b.w.value.slice(8).split(".")[0]);
+  }
+  for (const it of byId.values()) if (it.pages) it.pages = [...new Set(it.pages)].sort();
   const items = [...byId.values()].map((it) => ({ ...it, labels: Object.fromEntries(Object.entries(it.labels || {}).sort(([a], [b]) => a.localeCompare(b))) }))
     .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
   const snap = {
@@ -155,6 +165,7 @@ for (const t of THEMES.filter((x) => !wanted.length || wanted.includes(x.slug)))
     retrieved: today,
     itemsQuery: itemsQuery(t),
     labelsQuery: labelsQuery(["<each item>"]).replace("wd:<each item>", "<each item, 300 at a time>"),
+    ...(t.paged ? { pagesQuery: pagesQuery(["<each item>"]).replace("wd:<each item>", "<each item, 300 at a time>") } : {}),
     langs: LANGS,
     sha256: itemsHash(items),
   };

@@ -43,6 +43,9 @@
                 procedure, and the classes that never do.
      itis       the clades, by scientific name, whose common names ITIS
                 adds (fetch-itis.mjs); needs ?taxon.
+     paged      true where a name stands in a language only if that language's
+                Wikipedia has an article on the item, which leaves out the
+                labels copied from another language.
      scientific true where the taxa's Latin names make a list of their
                 own (SCIENTIFIC), with the binomials, best known first.
      family     the family the theme stands in (FAMILIES).

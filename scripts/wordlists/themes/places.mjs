@@ -8,7 +8,7 @@ const EN = `?i rdfs:label ?en . FILTER(LANG(?en) = "en")`;
 const kind = (id, min) => `?i wdt:P31/wdt:P279? wd:${id} . ?i wikibase:sitelinks ?s . FILTER(?s >= ${min}) ${EN}`;
 /* Not of this earth, or a district by the name of its city. */
 const NOT_PLACES = /^(?:Mons|Montes|Mare|Sinus|Lacus) | (?:Mons|Patera|Tholus|Planitia|Chasma)$|\b(?:city|municipality|district|metropolitan area)$|^(?:City|Municipality) of\b/;
-const place = (slug, name, short, about, select, has, not, more = {}) => ({ slug, family: "places", name, short, about, select, max: 5000, drop: NOT_PLACES, facts: { has: { en: has }, not }, ...more });
+const place = (slug, name, short, about, select, has, not, more = {}) => ({ slug, family: "places", name, short, about, select, max: 5000, paged: true, drop: NOT_PLACES, facts: { has: { en: has }, not }, ...more });
 
 export default [
   /* Every city of a hundred thousand people or more. */

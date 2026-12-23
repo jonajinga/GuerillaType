@@ -42,6 +42,7 @@ import { BLOCKED_BY_LANG } from "../../src/assets/js/engine/wordfilter-langs.js"
 import LANGUAGES from "../../src/_data/languages.js";
 import PLANT_THEMES from "./themes/plants.mjs";
 import { livingCase, livingFirst } from "./living-case.mjs";
+import { notPlace, placeName } from "./place-names.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../..");
@@ -170,6 +171,7 @@ export const HURTFUL = /leprech?aun|лепр[еи]кон|leporin(?!us)|заяч�
 /* One label, cleaned, or the reason it is dropped. */
 export function clean(label, lang, item, theme) {
   if (!label) return { why: "no label" };
+  if (theme.paged && !(item.pages || []).includes(lang)) return { why: "no page in the language" };
   let s = label.normalize("NFC").replace(/[\u2019\u02bc]/g, "'").replace(/\s+/g, " ").trim();
   /* Arabic script: no vowel marks (harakat, the dagger alef) and no
      tatweel, the stretching stroke; the forms of alef and hamza are
@@ -219,8 +221,10 @@ export function clean(label, lang, item, theme) {
     if (foreign && foreign.test(s)) return { why: "the English name" };
   }
   if ((theme.common || theme.terms) && lang !== "en" && /[ ]/.test(s) && item.labels.en && s.toLowerCase() === item.labels.en.toLowerCase()) return { why: "the English name" };
-  if (theme.family === "places" && REGION.test(s)) return { why: "not of the theme" };
-  if (theme.family === "places" && lang !== "en" && s === (item.labels.en || "").normalize("NFC").replace(/[\u2019\u02bc]/g, "'") && ENGLISH_PLACE.test(s)) return { why: "the English name" };
+  if (theme.family === "places") {
+    const why = notPlace(s, lang, theme.slug, inEnglish);
+    if (why) return { why };
+  }
   if (theme.clade && looksLatin(s)) return { why: "the Latin name" };
   const code = lang === "no" ? "no" : lang;
   if (lang === "en" ? isBlocked(s) : isBlocked(s, BLOCKED_BY_LANG[code] || new Set())) return { why: "the word filter" };
@@ -456,43 +460,6 @@ function ofScience(word, theme, lang) {
   const first = FIRST_SMALL[lang];
   return first && first.test(word) ? word[0].toLowerCase() + word.slice(1) : word;
 }
-/* The word for the kind of place, small before the name in the languages that
-   write it so ("río Ebro", "lac Léman", "пролив Босфор"). The rest write it
-   large, or, as Polish does, by a rule of grammar no list of words can hold. */
-const KIND = (words) => new RegExp(`^(?:${words})(?= \\p{L}| d')`, "iu");
-const PLACE_KIND = {
-  es: KIND("río|lago|laguna|embalse|bahía|golfo|estrecho|mar|canal|fiordo|ensenada|océano|monte|montes|volcán|pico|cerro|isla|islas|archipiélago|península|cabo|desierto|parque nacional|sierra|cordillera|montañas|catarata|cataratas|cascada|cascadas|salto|saltos|punta"),
-  fr: KIND("rivière|fleuve|lac|lagune|étang|réservoir|baie|golfe|détroit|mer|océan|canal|fjord|anse|mont|monts|montagnes|pic|pointe|aiguille|volcan|île|îles|archipel|péninsule|presqu'île|cap|désert|parc national|massif|chaîne|cascade|cascades|chute|chutes"),
-  it: KIND("fiume|lago|laguna|baia|stretto|golfo|insenatura|canale|mar|mare|oceano|fiordo|monte|monti|vulcano|picco|isola|isole|arcipelago|penisola|capo|deserto|parco nazionale|catena|massiccio|cascata|cascate"),
-  pt: KIND("rio|lago|lagoa|laguna|baía|estreito|golfo|mar|oceano|canal|fiorde|enseada|monte|montes|montanhas|pico|vulcão|ilha|ilhas|arquipélago|península|cabo|deserto|parque nacional|serra|cordilheira|catarata|cataratas|cachoeira|cascata|quedas"),
-  ru: KIND("река|озеро|пролив|залив|бухта|море|гора|горы|пик|вулкан|остров|острова|архипелаг|полуостров|мыс|пустыня|национальный парк|хребет|водопад|водопады|водохранилище|лагуна"),
-};
-/* Names that are a country's or a whole of their own, though they begin so. */
-const PLACE_WHOLE = /^(?:Cabo Verde|Sierra Leona|Serra Leoa|Costa Rica|Cap-Vert)$/u;
-/* Where the word for the kind is written large, it is large in every entry
-   ("Socorro Adası", "Nationaal Park Muddus", "Atysh Waterfall"). */
-const PLACE_LARGE = {
-  en: / (?:waterfalls?|falls|mountain range|mountains?|range|desert|river|lake|bay|sea|strait|gulf|island|islands|archipelago|peninsula|national park|volcano|hills|plateau|canal|channel|lagoon)$/u,
-  nl: /^nationaal park(?= )| nationaal park$/iu,
-  pl: /^(?:park narodowy|jezioro|morze|zatoka|cieśnina|góry|półwysep|przylądek|pustynia|wodospad)(?= )/iu,
-  tr: / (?:ulusal parkı|mill[iî] parkı|adası|adaları|takımadaları|gölü|nehri|çayı|dağı|dağları|körfezi|denizi|boğazı|yarımadası|burnu|çölü|şelalesi|yanardağı|platosu)$/iu,
-  id: /^(?:air terjun|gunung berapi|taman nasional|gunung|danau|sungai|pulau|kepulauan|teluk|selat|laut|tanjung|semenanjung|pegunungan|gurun)(?= )/iu,
-};
-/* A label that is of the region, not the place. */
-const REGION = /^(?:provincia|prefettura|prefectura|préfecture|province|provinz|provincie|distrito|district|distretto|distrik|distrikt|kabupaten|gemeente|comune|municipio|município|municipality|municipalité|prowincja|prefektura|gmina|powiat|prowincja|провинция|район|округ|городской округ|محافظة|مقاطعة|بلدية|ولاية|исторический центр|centro storico|centro histórico) /iu;
-const large = (words, lang) => words.replace(/(^| )(\p{L})/gu, (_, gap, c) => gap + c.toLocaleUpperCase(lang));
-function ofPlaces(word, lang) {
-  if (PLACE_WHOLE.test(word)) return word;
-  if (PLACE_LARGE[lang]) word = word.replace(PLACE_LARGE[lang], (m) => large(m.toLocaleLowerCase(lang), lang));
-  const kind = PLACE_KIND[lang] && PLACE_KIND[lang].exec(word);
-  if (kind) return kind[0].toLocaleLowerCase(lang) + word.slice(kind[0].length);
-  /* A place's name begins large in every language that has large letters,
-     but for a small word of its own ("'s-Hertogenbosch", "ʻEua"). */
-  return /^\p{Ll}{2}/u.test(word) ? word[0].toLocaleUpperCase(lang) + word.slice(1) : word;
-}
-/* An English name left standing in another language: it is the English one,
-   and holds the English word for the kind of place. */
-const ENGLISH_PLACE = /(?:^| )(?:River|Lake|Lakes|Mount|Mountain|Mountains|Bay|Sea|Ocean|Strait|Straits|Island|Islands|Isle|Park|Falls|Waterfall|Cape|Peninsula|Range|Hills?|Gulf|Desert|City|Channel|Sound|Harbou?r|Reservoir|Volcano|Peak|Point|Creek|Lagoon|Of|of|the|and)(?: |$)/;
 /* The word for the animal is small before a breed's name, though the sources
    begin most of them with a capital ("koń huculski", "cheval mongol"). */
 export const HORSE = { pl: /^(?:Koń|Kuc|Walijski kuc)(?= )/u, es: /^Caballo(?= )/u, fr: /^(?:Cheval|Poney|Trotteur)(?= )/u, it: /^(?:Cavallo|Trottatore)(?= )/u };
@@ -503,7 +470,7 @@ export function evenCase(out, theme, lang) {
   if (theme.varieties && lang !== "en") return lang === "de" ? out : out.map((e) => { const [w] = e.word.split(" "), low = w.toLocaleLowerCase(lang); return smallIn(lang).has(low) || kindsOfFood(lang).has(low) ? { ...e, word: low + e.word.slice(w.length) } : e; });
   if (theme.slug === "plant-families") return out.map((e) => ({ ...e, word: e.word[0].toLocaleUpperCase(lang) + e.word.slice(1) }));
   if (lang === "de" && theme.terms) return out.map((e) => ({ ...e, word: germanFirst(e.word, theme.family, theme.slug) }));
-  if (theme.family === "places") return out.map((e) => ({ ...e, word: ofPlaces(e.word, lang) }));
+  if (theme.family === "places") return out.map((e) => ({ ...e, word: placeName(e.word, lang, theme.slug) }));
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
   for (const { word } of out) for (const w of word.split(/[ -]/)) if (w && w === w.toLocaleLowerCase(lang)) small.add(w);
