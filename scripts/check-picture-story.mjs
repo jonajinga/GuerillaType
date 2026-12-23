@@ -315,7 +315,7 @@ if (!B) {
       }
       const ended = await readUntil(() => p.evaluate(() => document.getElementById("story").dataset.state), (v) => v === "end");
       const by = await p.evaluate(() => document.getElementById("story-by").textContent);
-      const last = stateAt(s, countWords(s)).set, d = await at(p);
+      const last = stateAt(s, countWords(s)).set, d = await readUntil(() => at(p), (v) => Object.entries(last).every(([k, x]) => v[k] === String(x)));
       await close();
       return [
         [!short.length, `J. ${s.title}: each page's lines are whole and in view under the picture, above a phone's keyboard`, short.join(" | ")],

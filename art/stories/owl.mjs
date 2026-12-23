@@ -177,10 +177,11 @@ export const story = {
     { lines: ["\u201CO lovely Pussy! O Pussy, my love,", "What a beautiful Pussy you are,"], beats: [
       b(0, 6, { song: 2, cat: "shy" }, "Notes rise over the boat. The Cat lifts a paw and smiles.", "", "strum", 2),
       b(1, 5, { song: 3 }, "More notes rise.", "", "strum", 4)] },
-    { lines: ["You are,", "You are!", "What a beautiful Pussy you are!\u201D"], beats: [
+    { lines: ["You are,", "You are!"], beats: [
       b(0, 1, { go: 2 }, "The boat rocks to the tune.", "", "strum", 5),
-      b(1, 1, { cat: "glad" }, "The Cat throws up her paws.", "", "strum", 7),
-      b(2, 5, { song: 4, cat: "shy" }, "Three hearts float up among the notes.", "The Owl sings with his guitar, and notes and hearts float over the boat. The Cat smiles with one paw in the air.", "strum", 9)] },
+      b(1, 1, { cat: "glad" }, "The Cat throws up her paws.", "", "strum", 7)] },
+    { lines: ["What a beautiful Pussy you are!\u201D"], beats: [
+      b(0, 5, { song: 4, cat: "shy" }, "Three hearts float up among the notes.", "The Owl sings with his guitar, and notes and hearts float over the boat. The Cat smiles with one paw in the air.", "strum", 9)] },
     { lines: ["Pussy said to the Owl, \u201CYou elegant fowl!", "How charmingly sweet you sing!"], beats: [
       b(0, 1, { song: 0, owl: "sit", cat: "speak" }, "The Owl puts his guitar away, and the Cat holds out a paw to him."),
       b(1, 4, { cat: "clap" }, "She claps.", "", "land", 5)] },
@@ -195,9 +196,10 @@ export const story = {
     { lines: ["And there in a wood a Piggy-wig stood", "With a ring at the end of his nose,"], beats: [
       b(0, 7, { pig: "in" }, "A pig comes out of the wood in a blue coat and a curly wig.", "", "land"),
       b(1, 8, { pig: "turn" }, "He has a gold ring in his nose, and it shines.", "", "ring")] },
-    { lines: ["His nose,", "His nose,", "With a ring at the end of his nose."], beats: [
-      b(0, 1, { pig: "in", owl: "up" }, "The Owl looks at it."), b(1, 1, { cat: "speak" }, "The Cat looks at it."),
-      b(2, 8, { pig: "turn", owl: "oh" }, "It is just the ring they want.", "The pig stands before the Owl and the Cat with his eyes shut, proud of the gold ring in his nose. The Owl's wings are wide.", "ring", 3)] },
+    { lines: ["His nose,", "His nose,"], beats: [
+      b(0, 1, { pig: "in", owl: "up" }, "The Owl looks at it."), b(1, 1, { cat: "speak" }, "The Cat looks at it.")] },
+    { lines: ["With a ring at the end of his nose."], beats: [
+      b(0, 8, { pig: "turn", owl: "oh" }, "It is just the ring they want.", "The pig stands before the Owl and the Cat with his eyes shut, proud of the gold ring in his nose. The Owl's wings are wide.", "ring", 3)] },
     { lines: ["\u201CDear pig, are you willing to sell for one shilling", "Your ring?\u201D Said the Piggy, \u201CI will.\u201D"], beats: [
       b(0, 9, { owl: "coin", cat: "sit", pig: "in" }, "The Owl holds out a silver coin.", "", "ring", 7),
       b(1, 1, { cat: "speak" }), b(1, 6, { pig: "nod", cat: "clap", ring: "held", owl: "show" }, "The pig nods. The Owl holds up the ring, and the Cat claps.", "The Owl holds the gold ring high. The Cat claps her paws, and the pig smiles.", "bright")] },
@@ -215,10 +217,11 @@ export const story = {
       b(0, 9, { sky: "dusk" }, "The sun goes down behind the sea.", "", "low"),
       b(1, 1, { step: 1 }, "They lean to one side.", "", "dance"),
       b(1, 7, { sky: "moon", step: 2 }, "They lean to the other. A great moon has come up behind them.", "The Owl and the Cat dance hand in hand on the sand, before a great yellow moon.", "dance", 2)] },
-    { lines: ["The moon,", "The moon,", "They danced by the light of the moon."], beats: [
-      b(0, 1, { step: 1 }, "To one side again.", "", "dance", 4), b(1, 1, { step: 3 }, "And up!", "", "dance", 7),
-      b(2, 1, { step: 2, pig: "glad" }, "The pig dances too.", "", "dance", 4), b(2, 4, { hen: "glad", step: 1 }, "So does the turkey.", "", "dance", 7),
-      b(2, 7, { step: 4, owl: "glad", cat: "glad" }, "Petals fall over them all.", "Under a great moon and a sky of stars, the turkey, the Owl, the Cat, and the pig dance on the sand with their eyes shut and their arms in the air. Petals fall over them.", "rest")] },
+    { lines: ["The moon,", "The moon,"], beats: [
+      b(0, 1, { step: 1 }, "To one side again.", "", "dance", 4), b(1, 1, { step: 3 }, "And up!", "", "dance", 7)] },
+    { lines: ["They danced by the light of the moon."], beats: [
+      b(0, 1, { step: 2, pig: "glad" }, "The pig dances too.", "", "dance", 4), b(0, 4, { hen: "glad", step: 1 }, "So does the turkey.", "", "dance", 7),
+      b(0, 7, { step: 4, owl: "glad", cat: "glad" }, "Petals fall over them all.", "Under a great moon and a sky of stars, the turkey, the Owl, the Cat, and the pig dance on the sand with their eyes shut and their arms in the air. Petals fall over them.", "rest")] },
   ],
   cover: { at: "sea", sky: "night", owl: "sing", cat: "shy", go: 1, goods: 3, song: 4, wish: 0, land: 0, pig: "out", ring: "nose", hen: "hill", meal: 0, step: 0 },
   sounds: {
