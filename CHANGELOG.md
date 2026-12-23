@@ -13,6 +13,51 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The count of people online stands under the closing line at every width. A background picture's halo no longer reaches the footer, which has a ground of its own.
 - New gate `footer`. `online` and `bottom-bar` follow the new places. The calm ceilings rose once (plans/quiet.md).
 
+## Release 831: how cells get energy, and a shelf for the units (2026-12-23)
+
+- Biology's fourth unit, How cells get energy, for age 14 and up (art/stories/how-cells-get-energy.mjs, art/subjects/biology-energy.mjs). Nine sentences, six terms, and six questions, read three times at their sources and signed (notes/boards/stories/unit-how-cells-get-energy.md). Approved by the coordinating session in the owner's place.
+- The Subjects page shows each unit by its own picture, in named groups, and counts the units done of those on the page.
+
+## Release 830: what a story says when it ends (2026-12-23)
+
+- The owner approved the drawings: "yes to both, build the keys and the last page". Speed, accuracy, and time beside the story's best, or the gentler form, words typed and how many without a slip, which a child's place shows first (story/last-page.js, story/last-run.js).
+- A finished story, and the sentences of a unit, are runs: mode "story" or "subject", with `st` for which (story/save-run.js, engine/session-recorder.js). They count as other practice does, set no best of a test, and feed no measured speed. History names them, and By kind of typing has a row for each.
+- A slip is a letter wrong at the first press; a stop counts as three seconds at most; time typed keeps its one second.
+- storiesDone keeps the time of the best run beside its speed and accuracy. The privacy page says so.
+- A unit's last page is the same page, with what to look at again beside its picture.
+
+## Release 829: 53 more books (2026-12-23)
+
+- The next 53 books from Project Gutenberg, by `scripts/import-gutenberg.mjs`, which has learned four things: a paragraph of short lines that begin with capitals is verse, and keeps its lines; a table of one cell is only a way to center a verse; notes gathered at a chapter's end behind "(return)" are left out; and a long paragraph is not cut after "p." or "vol.". A book's row may now say `marks`, what is taken out wherever it stands, and `leave`, paragraphs that are left out.
+- The first 157 were read again by the same rules. About 45 changed, most by a verse that has its lines back; the notes at the ends of _The Wars of the Jews_ and _Four Arthurian Romances_, and the errata of one book of letters, are gone. A few have a paragraph or so fewer, so this should go out together with the first 157.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all 53, and what they found was mended or left as the book's own. The books were not read whole.
+- Left out for how they are made: a treatise on painting in 368 pieces, a novel of four hundred headings, a book of letters with no headings, and two collections whose stories bear their tellers' names as titles.
+
+## Release 828: 157 more books (2026-12-23)
+
+- `scripts/import-gutenberg.mjs` reads Project Gutenberg's web pages, which mark their headings, notes, and page numbers as the plain texts do not. It finds the chapters by the page's own headings, leaves out notes, captions, page numbers, contents, and publishers' lists, and hands the rest to the Standard Ebooks importer, so both kinds of book are cut and checked by the same rules. `scripts/lib/gutenberg-books.json` lists the books, with what each needed said of it, and `scripts/fetch-gutenberg.mjs` saves the pages from a mirror Gutenberg names for programs.
+- The library has 1,722 books on its list with these. A new book is one page on the site's host and two files on the data host, and the 157 are 82 MB of text, about 30 MB as the repository packs it.
+- The built site with its reading data passes 20,000 files, which `MAX_WHOLE` now allows, to 24,000. What a deploy sends stays under 13,000. A copy of the site on Cloudflare Pages' free plan now needs a data host of its own; `docs/your-own-copy.md` says so.
+- Every book holds every word it was given (0 missing, 0 extra), and what was left out before that is listed for each in its report, which was searched for passages that belong to the book.
+- Read in samples by second readers (coding agents, not people): 43,000 words of the first 25 books, then three passages from each of the rest. The faults they found, footnotes in the text, lost first letters, lines of title pages, lists of contents, and words in capitals, became rules for every book. The books were not read whole.
+- Left out of the batch for faults or for what they say: a treatise on color full of diagrams, a school reader printed with its words cut into syllables, a handbook of speaking whose exercises point to its own pages, and a businessman's memoir that turns on Jews.
+- The descriptions are our own, and a book page says where its text is from. A book with no cover picture has one drawn in CSS from its title.
+- `sync-standard-ebooks.mjs check` asks GitHub for the list of repositories, in place of the site's feed. It is not tested yet.
+
+## Release 827: choices side by side are keys when touched (2026-12-23)
+
+- The second release of plans/keys.md. Every segmented choice (Stats, Settings, the games, the Shop, the lists), the mode bar with the sheet it becomes on a phone, and a run's tools come up as keys under the pointer or the focus and go flat with the press. The chosen one is a key held down.
+- One rule in `segmented.css` draws them all. Its front edge is inside the cap, since the well cuts what leaves it, so nothing moves and nothing is cut. `wireKeys` in `nav.js` answers the press.
+
+## Release 826: Keep the Fire in a clearing seen from above, with your own gorilla (2026-12-23)
+
+- Steps 1 and 2 of plans/keep-the-fire.md, section 33. The stage is new and the rules are not: `games/fire-rules.js` is untouched, so Short night, Long night and One at a time keep their waves, their five kinds, their cards and their bests.
+- `games/fire-stage.js` takes the place of `games/fire-scene.js` on the same contract with `games/fire.js`. The clearing is painted once for each size and kept on a canvas under the moving one; a frame draws only the flames, the keeper, the creatures and sparks. The edge of the light and the dawn are sheets the browser lays.
+- `games/fire-figures.js`: the moth, the beetle, the boar, the gnats and the Elder, each from the side, the front and behind, lit from the fire's side. Four more kinds are drawn there for the releases that follow and are not in any night yet.
+- `games/scenery/light.js` and `kit.js` come from the Fireworks game's branch as they are; `scenery/woods.js` is new beside them.
+- `lib/og/figure.js`: a person's figure in what they wear, from a side, the front and behind. The keeper is the player's own picture through it. It has no gate of its own yet; that is owed before another page uses it.
+- The owner set the limit of five stage colors aside for this ground (docs/rules.md, December 23, 2026). The gate's sentence on reduced motion changes with it: the keeper stands still by the fire and no longer vanishes. A new check holds the kept picture's painting under a quarter of a second.
+
 ## Release 825: the reports on a phone, as tiles (2026-12-23)
 
 - `plans/plain-to-seen.md`, PS6, below 1024 px only; the sidebar is as it was. Each report is a tile with a drawing or its one figure: a line of each day's speed, the runs on each day of the week, a column for each kind, the slowest keys, the share of the commonest error, and the best speeds. The old line stays for a screen reader. The page is taller on a phone by the owner's word (`plans/quiet.md`).

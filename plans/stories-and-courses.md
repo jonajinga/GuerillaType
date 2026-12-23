@@ -113,7 +113,7 @@ The families session read this engine against its drawings on December 23, 2026,
 1. **A book begun together has a home.** It is kept on the computer, outside any profile, with each verse and who typed it, so that anyone there can finish it. One person may type a whole book alone, and one person may finish a book begun by turns.
 2. **That record never syncs.** If it did, names would leave the browser with a profile.
 3. **Turns change within a verse too.** A child of five types one word, and an adult the rest.
-4. **In a child's place no speed and no accuracy is kept,** so `storiesDone` leaves both out there.
+4. **In a child's place no speed and no accuracy is kept,** so `storiesDone` leaves both out there. This holds for a book typed by turns. For a story typed alone it gave way on December 23, 2026: the owner chose a last page with two forms, the gentler one first in a child's place, and speed for whoever asks. The figures then stay on the child's own computer, as every run there does.
 5. **Print needs the name for each verse,** and makes the title page from them: "Made by Mia", or "Made by Mia and Dad".
 
 Since a book begun together is open to anyone at that computer, it has a plain Delete this book, and an unfinished one goes by itself 90 days after its last verse. Ninety days is a school term or a long gap between a grandparent's visits, and it is short enough that names typed on a shared computer are not kept for good. The page shows the day it will go, and the privacy page gains a line.
@@ -122,7 +122,7 @@ Since a book begun together is open to anyone at that computer, it has a plain D
 
 In the profile, where lessons' progress is kept today, and nowhere else:
 
-- `storiesDone`: for each story, the day it was finished, the endings seen, and the best run's speed and accuracy.
+- `storiesDone`: for each story, the day it was finished, the endings seen, and the best run's speed, accuracy, and time.
 - `courseUnits`: for each unit, the day it was typed, the last check's count right, and the day it is due again.
 - `courseTerms`: for each term missed in a check, a box from one to five and the day it is due. **This one never leaves the device,** for anyone: which words a person got wrong is not the service's to hold.
 
@@ -345,6 +345,24 @@ Written while building, December 23, 2026.
 - **Where a returning check shows.** Decided by the coordinating session in the owner's place, December 23, 2026: the switch for checks that come back stands on the page of subjects, beside what it governs, and not in Settings, and a check that is due shows there alone. A later question is whether it should show in Practice too, once people use it.
 - **How long a check is.** Six questions the first time, and four when it comes back, with the words missed asked first.
 - **P4 is taken in parts:** the Owl first, then "Ozymandias", then Read to me.
+
+## What the last page settled
+
+The owner approved the drawings and the figures on December 23, 2026: "yes to both, build the keys and the last page".
+
+- **Nothing counts while a story is told.** The figures wait for the last page: speed, accuracy, and time, beside the best. The gentler form shows the words typed and how many without a slip. Two buttons change the form, and the choice is a preference, `storyFigures`, so it syncs and goes into the file a person takes away. A child's place starts with the gentler form.
+- **A slip is a letter,** wrong at the first press, however many wrong keys were pressed at it. Accuracy is the letters right at the first press.
+- **Time at the keys:** a stop counts as three seconds at most (`LOOK_MS`). Time typed, for the totals and Service, keeps the site's own measure of one second.
+- **A story is a run.** `mode` is "story", or "subject" for the sentences of a unit, and `st` is its id. It counts as other practice does. It has a best of its own, sets none of a test's, feeds no measured speed, and has no link, so it is not shared.
+- **A unit's last page is the same page,** with the check's count first, what to look at again beside its picture, and what is known in a line each.
+
+## How Subjects shows its units
+
+Decided by the coordinating session on December 23, 2026, in the place of the owner, who was away.
+
+- **Each unit has its own small picture,** in groups named for what they are about. A group of one shows no name until it has two.
+- **The count is of the units on the page:** "1 of 4 done". No unit that is not yet drawn is shown, counted, or named.
+- **The page keeps its heading, Subjects,** with Biology under it, until there is a second subject. When another has two units, each subject gets one large picture and a page of its own, and a check that is due stands above them.
 
 ## Not verified
 
