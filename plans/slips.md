@@ -4,7 +4,7 @@ The owner's decision (December 22, 2026): a slip spoils "Only its own word". Spa
 
 **The owner's answer (December 22, 2026): "yes build the slips plan",** as described: an extra letter shows in the line, after its word; ranked runs change on January 1, 2027, at 00:00 UTC, and every old entry stands; Strict matching is not for ranked runs; Space skips words becomes the rule and its setting retires; lessons and letter practice line up too; today's rule stays for practice as Strict matching.
 
-**Built:** S1 (`task/slips-s1`), S2 (`task/slips-s2`).
+**Built:** S1 (`task/slips-s1`), S2 (`task/slips-s2`), S3 (`task/slips-s3`).
 
 What is said here was tried. A throwaway prototype of the rule was put into the real engine, the replay's walk, the renderer, and the replay page, and typed in Chromium at 390 and 1440 px in both themes. It is not in the repository. Where something was only read in the code, or is a judgment, the text says so.
 

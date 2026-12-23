@@ -186,7 +186,8 @@ const state = (p = page) => p.evaluate(() => {
   return {
     cursor: e.cursor, errors: e.errors, keys: e.totalKeystrokes,
     typed: e.typed.map((t) => (t ? t.ch + (t.correct ? "" : "!") : "_")).join(""),
-    log: e.keylog.map((k) => (k[0].length === 1 && k[0].charCodeAt(0) < 32 ? "<" + k[0].charCodeAt(0) + ">" : k[0])).join(""),
+    /* Without the mark that says the run lines up (plans/slips.md), which is no key. */
+    log: e.keylog.filter((k) => k[0].charCodeAt(0) !== 6).map((k) => (k[0].length === 1 && k[0].charCodeAt(0) < 32 ? "<" + k[0].charCodeAt(0) + ">" : k[0])).join(""),
     done: e.finished, failed: e.failed && e.failed.reason, wait: e.host.dataset.fixLast === "true",
   };
 });
@@ -325,10 +326,11 @@ console.log("\nB. the text");
   await useText("ab cd");
   await page.keyboard.type("abx");
   v = await page.evaluate(() => {
-    const c = document.querySelector("#tt-text .tt-char--space.tt-char--incorrect");
-    return { attr: document.getElementById("tt-text").dataset.hideExtra, after: c && getComputedStyle(c, "::after").content };
+    /* It is held after the word, in no place of the text (plans/slips.md);
+       hidden, the word's space takes the color of a mistake instead. */
+    return { attr: document.getElementById("tt-text").dataset.hideExtra, held: window.__tt.errors, drawn: document.querySelectorAll("#tt-text .tt-char--extra").length };
   });
-  chk(v.attr === "true" && (v.after === "none" || v.after === "normal"), "B. Hide extra letters: nothing drawn under a space typed wrong", JSON.stringify(v));
+  chk(v.attr === "true" && v.held === 1 && v.drawn === 0, "B. Hide extra letters: a letter too many is a mistake, and is not drawn", JSON.stringify(v));
   await setPrefs({ hideExtraLetters: false, tapeBy: "word" });
   await openPractice("/practice/?mode=time&duration=30&tape=1");
   const tw = await page.evaluate(() => window.__tt.renderer.tapeWord);

@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (slips S3): a slip spoils only its own word (2026-12-22)
+
+- The owner's decision of December 22, 2026 (plans/slips.md). In tests and practice, lessons and letter practice included, typing lines up again at each space. `LINES_UP` in engine/word-line.js is on; false is the way back, and needs nothing else.
+- An extra letter shows in the line, after its word. Hide extra letters, and Show a wrong key at Color only, tint the space instead. Its room is an empty element made with each word, since adding one while a person types has the browser check every :has() rule again; and a word that moved is placed by its first letter, one read, as far as the first line that did not move. On a chapter only the letters near the cursor are placed on that key, and the rest when the keys rest. An extra letter took 5 ms, and 28 on a slow phone; now 1 to 2, and 4 to 8. The cursor is placed before the frame is drawn, not inside the key (_placeSoon). The line under the keyboard that names the finger, and the live numbers, are written into the text already there (util/write-text.js): put in anew at every key, the finger's line cost each frame 1 to 3 ms in the same way. After a paragraph's last word it stands on that word's line. check-caret-proportional compares every letter's remembered place with the true one after every key, and typing-perf has a ceiling for the text alone.
+- A non-breaking space, as Option and Space type on a Mac, is a space (typing-engine.js, onChar). It was one wrong key; under the new rule it would have been an extra letter and joined two words.
+- Strict matching (Settings, Typing test, Mistakes, Advanced; `strictMatching`) is the rule before this. It has no level of its own. Space skips words left the assists; its address leads to Strict matching, and an old profile that has it on is no longer Assisted for it.
+- One place at a time still: ranked runs, until January 1, 2027; races and duels, which stop at a mistake; the number pad, mental math, Morse code, riddles, and numbers in words. A quote typed on the practice page is read for its own board as the board reads every run, and a run sent as a duel goes without its mark.
+- A test or a quote that posts itself is still judged one place at a time until January 1, 2027. Where that changes its speed or accuracy, or keeps it off the board, the card says so in one line (lb/boards.js, ruleNote). From the day tickets name the rule, the line is never wanted again. Which board a test qualifies for does not ask whether it lines up (lb/qualifying.js). A quote run with a slip left in it is not offered as a duel.
+- Back on track and From the pit ask for a run at 80% to come back from (60% before): one slip no longer brings a run that low.
+
 ## Release TBA (key bar): the phone's bar is five keys (2026-12-23)
 
 - Bar 1 of the boards (plans/icons.md), the owner's choice. The capsule of glass is a plate with five keycaps on it; the current part's key is held down and lit, and so is You while its menu is open.
@@ -327,6 +337,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - On the workbench, new colors cross the keyboard from left to right, and the keys of another board come up in the same order (dressKeyboard). Nothing moves on the first drawing or with less motion asked for.
 - A thing bought in the Shop lands in its sheet, once (social/item-sheet.js), and its drawing no longer empties while the sheet changes its words. check-depot holds it.
 - check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
+## Release TBA (M9): the card comes sooner (2026-12-23)
+
+- plans/motion-2.md, M9. At six times slower, from the last key to the card painted: 3.4 s to 1.3 s with a history of 1,000 runs, and 0.89 s to 0.67 s for a new visitor. Its own drawing went from 1.5 s to 0.3 s.
+- The wait was mostly one thing done over and over: between the last key and the card the stored profiles were read and parsed 123 times. The end of a run and its card are each one pass now, with one reading between saves (profiles.js, readingOnce), and 23 parses. A save made inside a pass reads afresh and lets the shared copy go; everything that listens for a save shares one reading.
+- engine/missions.js wrote out every day of the year for each task of the year's mission, several times a run. The days are kept, and each task asks only for the days that hold something.
+- The store for replays opens a second into the first run, so the card does not wait for it. The words' chart is drawn when its section opens, not while nobody can see it.
+- Not done: a card with the speed alone, painted before the run is saved. On a slow phone its number would stand at 0.00 while the save ran, and on a quick one there is nothing left to gain.
+- Read on the practice page lost a press made after its script had begun to answer and before the first text was set up (openRead found no text and returned). The press is kept now, as an earlier one already was. It is why check-swipe timed out now and then. Gate: read-mode presses at three moments of loading.
+- look-extras types its second run for six seconds by the clock, so its chart is always there. Nothing it tests was removed.
+- The closed picture menu is painted once after the last save of a run, not after each of three. Opening it paints it, as before.
+- The Shop's new motions take the set: the bar's visibility an easing, and the tried cursor's 90 ms a name (--step), as motion's part A asks.
+- Gate: results-guard has a part H. On the train it fails all three.
+
 ## Release TBA (M8): the races and the games (2026-12-22)
 
 - plans/motion-2.md, M8. In a live race the other cursor closes the difference between a guess and the place that arrives over 150 ms (live-run.js, theirShown); it hopped 9 to 40 px twice a second. At the finish the line about the racer beside you and the line between races have their room from the first paint, so Race again stays where it is.

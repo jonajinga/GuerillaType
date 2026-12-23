@@ -22,7 +22,8 @@ import { errorKinds, KINDS } from "../src/assets/js/engine/error-kinds.js";
 import { verifyRun } from "../src/assets/js/engine/verify.js";
 import { activeMsOfLog } from "../src/assets/js/engine/active-time.js";
 import { rankedText } from "../src/assets/js/engine/ranked.js";
-import { furthestCursor } from "../src/assets/js/lb/boards.js";
+import { furthestCursor, preflight, ruleNote, RANKED_ENGINE } from "../src/assets/js/lb/boards.js";
+import { qualifyingBoard } from "../src/assets/js/lb/qualifying.js";
 import { encodeLog, decodeLog, linesUp, withoutRule, MARK_RULE, MARK_BACKSPACE, VERSION_RULE, VERSION } from "../src/assets/js/share/codec.js";
 noPage();
 const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js");
@@ -78,6 +79,9 @@ console.log("\n## A. The rule, case by case");
     const c = Object.values(a.chars).join("/");
     chk(r.endCursor === 42 && !r.stopped && r.errors === wrong && r.correctChars === earned && c === chars && !parts(r), `${name}: ${wrong} wrong, ${earned} of 42 earned`, `${r.errors} ${r.correctChars} ${c} ${r.endCursor} ${parts(r)}`);
   }
+  /* Option and Space on a Mac types a non-breaking space, and it is a space. */
+  { const plain = run(T, T), odd = run(T, T.replace(/ /g, "\u00a0")), thin = run(T, T.replace(/ /g, "\u202f"));
+    chk(odd.errors === 0 && thin.errors === 0 && odd.correctChars === 42 && JSON.stringify(odd.keylog) === JSON.stringify(plain.keylog) && JSON.stringify(thin.keylog) === JSON.stringify(plain.keylog), "a non-breaking space is typed as a space, and logged as one", `${odd.errors} ${thin.errors} ${odd.correctChars}`); }
   /* One key, one Backspace. After any keys, the state before the last one
      comes back when it is taken back. */
   const rnd = mulberry32(5);
@@ -168,6 +172,19 @@ console.log("\n## B. The engine and the walk agree");
   }
   chk(bad === 0, `${runs} random runs under every setting that changes what a key means`, `${bad} part: ${first}`);
 }
+/* A phrase the keyboard has no keys for is passed whole, its spaces with
+   it, and a slip beside it still spoils one word. */
+console.log("\n## B2. A phrase passed whole");
+{
+  const T = "he said \u03bc\u1fc6\u03bd\u03b9\u03bd \u1f04\u03b5\u03b9\u03b4\u03b5, \u03b8\u03b5\u03ac and went on to the end of it", greek = (c) => /[\u0370-\u03ff\u1f00-\u1fff]/.test(c);
+  const bad = [];
+  for (const [name, typed, errors] of [["no slip", "he said  and went on to the end of it", 0], ["a letter too many before it", "he saidd  and went on to the end of it", 1], ["a space early before it", "he sai  and went on to the end of it", 1], ["a letter too few after it", "he said  ad went on to the end of it", 2], ["a letter after it", "he said x and went on to the end of it", 1]]) {
+    const r = play(TypingEngine, T, keysOf(typed), { engine: { autoSkip: greek, lineUp: true } }), w = analyseRun(r.keylog, T, { ms: r.ms });
+    if (r.errors !== errors || !near(w.wpm, r.wpm) || !near(w.accuracy, r.accuracy)) bad.push(`${name}: ${r.errors} wrong, ${r.wpm} and ${w.wpm} wpm`);
+  }
+  chk(!bad.length, "a slip beside a phrase with no keys spoils one word, and the walk agrees", bad.join("; "));
+}
+
 {
   const rnd = mulberry32(7);
   let runs = 0, bad = 0, first = "", clean = 0, moved = 0, cascOld = 0, cascNew = 0, slipped = 0;
@@ -265,6 +282,32 @@ console.log("\n## F. The judge");
   const plain = run(T, keys), v1 = verifyRun({ target: T, log: plain.keylog, board, lines: true }), v2 = verifyRun({ target: T, log: withoutRule(plain.keylog), board });
   chk(v1.flags.length === 0 && JSON.stringify(v1) === JSON.stringify(v2), "a clean run is judged the same by both", `${JSON.stringify(v1)} ${JSON.stringify(v2)}`);
   chk(verifyRun({ target: T, log: [...plain.keylog.slice(1, 9), [MARK_RULE, 0], ...plain.keylog.slice(9)], board, lines: true }).flags.includes("bad_log"), "a mark in the middle is refused");
+}
+
+console.log("\n## F2. A practice run on a board that reads one place at a time (lb/boards.js)");
+{
+  const board = "words-50", T = rankedText(board, 11), sp = T.indexOf(" ", 60);
+  const { keys } = typist(T, { rate: 0, rnd: mulberry32(8) });
+  const go = (r) => preflight({ board, text: T, result: r });
+  const note = (c) => ruleNote(c, (n) => `${n.toFixed(2)} wpm`, (n) => String(Math.floor(n)));
+  const clean = go(run(T, keys));
+  chk(clean.ok && !clean.ruled && note(clean) === "", "no slip: it is posted, and the card says nothing of a rule");
+  const early = keys.slice(); early.splice(sp, 0, ["e", 140]);
+  const er = run(T, early), e = go(er);
+  chk(er.accuracy >= 95 && !e.ok && e.ruled && note(e).startsWith("Not posted. Until January 1, 2027"), "a slip the board would refuse the run for: the card says it was not posted, and why", JSON.stringify([er.accuracy, e.ok, e.reason, e.ruled]));
+  /* A time test, stopped by its clock: the slip is in its last words. */
+  const TT = rankedText("time-60", 11), tk = typist(TT, { rate: 0, rnd: mulberry32(8) }).keys;
+  let ms = 0, end = 0; while (end < tk.length && ms + tk[end][1] < 60000) ms += tk[end++][1];
+  const slip = TT.lastIndexOf(" ", end - 3), late = tk.slice(0, end - 1); late.splice(slip, 0, ["e", 1]);
+  const lr = run(TT, late, {}, { seconds: 60 }), l = preflight({ board: "time-60", text: TT, result: lr });
+  const lb = verifyRun({ target: TT, log: withoutRule(lr.keylog), board: "time-60" });
+  chk(l.ok && l.ruled && near(l.claimed.wpm, lb.wpm) && note(l).includes(`${lb.wpm.toFixed(2)} wpm at `), "a slip the board takes the run with: the card says the board's own speed", JSON.stringify([lr.wpm, lb.wpm, lb.flags, l.ok, l.reason, l.claimed]));
+  const low = keys.map(([k, ms], i) => (i % 9 === 4 ? ["#", ms] : [k, ms])), w = go(run(T, low));
+  chk(!w.ok && !w.ruled, "a run neither rule would take is practice, and nothing is said of it", w.reason);
+  const old = go(run(T, early, { lineUp: false }));
+  chk(!old.ruled, "nor of one typed with Strict matching");
+  const plain = { plain: true, mode: "words", words: 50, language: "en-1k", layout: "qwerty", engine: { ...RANKED_ENGINE, lineUp: true } };
+  chk(qualifyingBoard(plain) === "words-50" && qualifyingBoard({ ...plain, engine: { ...RANKED_ENGINE } }) === "words-50", "a test that lines up still has its board, and posts itself as before");
 }
 
 console.log("\n## G. What a run says of its words and its mistakes");

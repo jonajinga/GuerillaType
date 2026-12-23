@@ -5,6 +5,7 @@
    matches the toolbar exactly (same cumulative net-WPM calculation). */
 
 import { speedText, speedUnitOf } from "../util/speed-unit.js";
+import { writeText } from "../util/write-text.js";
 
 const MAX_CELLS = 40;
 /* The person's speed unit (util/speed-unit.js), set by the practice page
@@ -46,7 +47,7 @@ export function recordKeystroke(ok, ms) {
 export function updateWpm(wpm) {
   if (!wpmEl) return;
   const t = speedText(wpm, unit);
-  if (wpmEl.textContent !== t) wpmEl.textContent = t;
+  writeText(wpmEl, t);
 }
 
 export function resetTicker() {

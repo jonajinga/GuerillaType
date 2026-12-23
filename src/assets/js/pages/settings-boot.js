@@ -370,11 +370,11 @@ export async function mountSettings({ signal } = {}) {
      ("off" | "word" | "letter") and has its own two-control wiring
      further down, bindStopOnError(). */
   const PREF_BOOLS = [
-    "forgiveErrors", "spaceSkipsWords",
+    "forgiveErrors",
     "capsLockWarning",   // on by default: see DEFAULT_ON below
     "singleKeyShortcutsOff",   // the ? and / keys; WCAG 2.1.4
     /* Test behaviour card. */
-    "lazyMode", "strictSpace", "blindMode",
+    "lazyMode", "strictSpace", "strictMatching", "blindMode",
     "ignoreCapitalization", "skipPunctuation",
     /* The input extras (plans/options.md, section 6), off by default. */
     "oppositeShift", "britishSpelling",

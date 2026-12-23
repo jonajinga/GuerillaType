@@ -416,7 +416,7 @@ html[data-age13="no"] .signin-under{display:flex}
 /* The slim bar on a phone (panels/depot.js wireBar). */
 .depot-bar{display:none}
 @media (max-width:767.98px){
-  .depot-bar{position:fixed;z-index:4;top:var(--header-h, 56px);left:0;right:0;display:flex;align-items:center;gap:var(--space-2);height:52px;padding:0 var(--gutter);background:var(--bg-0);border-bottom:1px solid var(--rule-soft);font-family:var(--font-sans);visibility:hidden;opacity:0;transition:opacity var(--t-fast) var(--ease),visibility var(--t-fast)}
+  .depot-bar{position:fixed;z-index:4;top:var(--header-h, 56px);left:0;right:0;display:flex;align-items:center;gap:var(--space-2);height:52px;padding:0 var(--gutter);background:var(--bg-0);border-bottom:1px solid var(--rule-soft);font-family:var(--font-sans);visibility:hidden;opacity:0;transition:opacity var(--t-fast) var(--ease),visibility var(--t-fast) var(--ease)}
   .depot-bar[data-on]{visibility:visible;opacity:1}
   .depot-bar__me{display:inline-flex;align-items:center;gap:var(--space-2);min-width:0}
   .depot-bar__try{margin-left:auto}
@@ -482,7 +482,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .try-line__ch[data-typed]{color:var(--fg-0)}
 .try-line__at{position:absolute;left:0;top:5px;line-height:0;pointer-events:none}
 .item-sheet__pic .try-line__at svg{width:17px;height:34px}
-.try-line[data-glide] .try-line__at{transition:transform 90ms linear}
+.try-line[data-glide] .try-line__at{--step:90ms;transition:transform var(--step) linear}
 .try-head{position:relative;display:grid;place-items:center;width:100%;border-radius:var(--radius);overflow:hidden;line-height:0}
 .try-head__bg{grid-area:1/1;width:100%}
 .item-sheet__pic .try-head__bg svg{width:100%;height:auto}

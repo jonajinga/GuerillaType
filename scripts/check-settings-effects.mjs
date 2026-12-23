@@ -339,12 +339,25 @@ await category("Typing test", async () => {
     const e = await eng();
     return [e.cursor === 2, "no backspace at all", JSON.stringify(e)];
   } });
-  await setting("Strict space", "pref-strictSpace", { click: true }, { path: "p.strictSpace", value: true, before: () => setPrefs({ spaceSkipsWords: true }), effect: async () => {
+  await setting("Strict space", "pref-strictSpace", { click: true }, { path: "p.strictSpace", value: true, effect: async () => {
     await openPractice(); await useText("abc de"); await keys(["a", " "]);
     const e = await eng();
-    return [e.cursor === 2 && e.errors === 1, "a space inside a word is a mistake on that letter, even with Space skips words on", JSON.stringify(e)];
+    return [e.cursor === 2 && e.errors === 1, "a space inside a word is a mistake on that letter, and the cursor stays in the word", JSON.stringify(e)];
   } });
-  await setPrefs({ spaceSkipsWords: false });
+  {
+    await openSettings();
+    await settle();
+    await setPrefs({ strictSpace: false });
+    await openPractice(); await useText("the cat sat"); await keys(["t", "h", "e", "e", " ", "c", "a"]);
+    const e = await eng();
+    chk(e.cursor === 6 && e.errors === 1, "Strict matching off: a letter too many spoils its own word and the next lines up", JSON.stringify(e));
+  }
+  await setting("Strict matching", "pref-strictMatching", { click: true }, { path: "p.strictMatching", value: true, effect: async () => {
+    await openPractice(); await useText("the cat sat"); await keys(["t", "h", "e", "e", " ", "c", "a"]);
+    const e = await eng();
+    const word = await page.evaluate(() => document.getElementById("tt-rules-word").textContent);
+    return [[e.cursor === 7 && e.errors === 4, "each key is compared with its place, and nothing lines up", JSON.stringify(e)], [word !== "assisted" && word !== "strict", "and the test keeps its level", word]];
+  } });
 
   /* The input extras (plans/options.md, sections 6 and 12;
      check-input-extras has the rest). */
@@ -413,7 +426,18 @@ await category("Typing test", async () => {
     return [[word === "assisted", "the rule button says assisted", word], [want(e), "the engine takes it", JSON.stringify(e)]];
   } });
   await assist("Forgive errors", "pref-forgiveErrors", "p.forgiveErrors", "abc de", ["b"], (e) => e.cursor === 2 && e.errors === 1);
-  await assist("Space skips words", "pref-spaceSkipsWords", "p.spaceSkipsWords", "abc de", ["a", " "], (e) => e.cursor === 4);
+  /* Space skips words was the fifth until every test did what it did. */
+  {
+    await openSettings();
+    await settle();
+    await setPrefs({ spaceSkipsWords: true });
+    await openPractice();
+    const word = await page.evaluate(() => document.getElementById("tt-rules-word").textContent);
+    await useText("abc de"); await keys(["a", " "]);
+    const e = await eng();
+    chk(word !== "assisted" && e.cursor === 4, "Space skips words left on in an old profile helps nothing and marks nothing: every test goes on at a space", JSON.stringify([word, e]));
+    await setPrefs({ spaceSkipsWords: false });
+  }
   await assist("Ignore capitalization", "pref-ignoreCapitalization", "p.ignoreCapitalization", "abc de", ["A", "B", "C"], (e) => e.cursor === 3 && e.errors === 0);
   await assist("Skip punctuation", "pref-skipPunctuation", "p.skipPunctuation", "a, b", ["a", " "], (e) => e.cursor === 3 && e.errors === 0);
   await assist("Lazy mode", "pref-lazyMode", "p.lazyMode", "été x", ["e", "t", "e"], (e) => e.cursor === 3 && e.errors === 0);
@@ -422,18 +446,18 @@ await category("Typing test", async () => {
      does at the space. */
   {
     await openSettings(); await settle();
-    await setPrefs({ stopOnError: "letter", forgiveErrors: true, spaceSkipsWords: true });
+    await setPrefs({ stopOnError: "letter", forgiveErrors: true });
     await openPractice(); await useText("abc de"); await keys(["b"]);
     const a = await eng();
     await useText("abc de"); await keys(["a", " "]);
     const b = await eng();
-    chk(a.cursor === 0 && b.cursor === 1, "Stop on error, Letter, with Forgive errors and Space skips words: the cursor still waits for the right key", JSON.stringify([a, b]));
+    chk(a.cursor === 0 && b.cursor === 1, "Stop on error, Letter, with Forgive errors: the cursor still waits for the right key", JSON.stringify([a, b]));
     chk(await page.evaluate(() => document.getElementById("tt-rules-word").textContent) === "assisted", "and the run is still assisted, as Settings says of any assist");
     await setPrefs({ stopOnError: "word" });
     await openPractice(); await useText("abc de"); await keys(["b", "c", " "]);
     const w = await eng();
     chk(w.cursor === 3, "Stop on error, Word, with Forgive errors: the forgiven letter is a mistake the space will not leave", JSON.stringify(w));
-    await setPrefs({ stopOnError: "off", forgiveErrors: false, spaceSkipsWords: false });
+    await setPrefs({ stopOnError: "off", forgiveErrors: false });
   }
 
   const restart = (label, pick, key) => setting(label, "pref-quickRestart", { pick }, { path: "p.quickRestart", value: pick, def: ["off"], effect: async () => {

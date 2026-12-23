@@ -242,10 +242,10 @@ row("pin-first", "a pin kept (not deleted)", ...pp(() => pins(1), () => pins(0, 
 row("pins-5", "5 pins kept at once", ...pp(() => pins(5), () => pins(4, 1)));
 
 /* ── Recovery ────────────────────────────────────────────────────── */
-row("recover-bad-session", "after a run at 60% accuracy or less, one at 95% or more within the next three, in the order typed",
-  ...pp(() => withRuns([run(0, { acc: 60 }), run(1, { acc: 80 }), run(2, { acc: 80 }), run(3, { acc: 95 })]), () => withRuns([run(0, { acc: 95 }), run(1, { acc: 60 }), run(2, { acc: 80 }), run(3, { acc: 80 }), run(4, { acc: 80 }), run(5, { acc: 95 })])));
-row("from-the-pit", "after a run under 60% accuracy, one at 90% or more within the next three, in the order typed",
-  ...pp(() => withRuns([run(0, { acc: 59.9 }), run(1, { acc: 90 })]), () => withRuns([run(0, { acc: 90 }), run(1, { acc: 60 }), run(2, { acc: 90 }), run(3, { acc: 0 }), run(4, { acc: 89.9 })])));
+row("recover-bad-session", "after a run at 80% accuracy or less, one at 95% or more within the next three, in the order typed",
+  ...pp(() => withRuns([run(0, { acc: 80 }), run(1, { acc: 85 }), run(2, { acc: 85 }), run(3, { acc: 95 })]), () => withRuns([run(0, { acc: 95 }), run(1, { acc: 80 }), run(2, { acc: 85 }), run(3, { acc: 85 }), run(4, { acc: 85 }), run(5, { acc: 95 })])));
+row("from-the-pit", "after a run under 80% accuracy, one at 90% or more within the next three, in the order typed",
+  ...pp(() => withRuns([run(0, { acc: 79.9 }), run(1, { acc: 90 })]), () => withRuns([run(0, { acc: 90 }), run(1, { acc: 80 }), run(2, { acc: 90 }), run(3, { acc: 0 }), run(4, { acc: 89.9 })])));
 row("return-30", "30 days or more with no run, between two days with runs", ...pp(() => onDays([0, 31]), () => onDays([0, 30])));
 row("return-90", "90 days or more with no run, between two days with runs", ...pp(() => onDays([0, 91]), () => onDays([0, 90])));
 row("streak-rebuilt", "two separate streaks of 7 days", ...pp(() => onDays([...range(7), ...range(7, 20)]), () => onDays([...range(7), ...range(6, 20)])));

@@ -128,9 +128,12 @@ export function noBestText(code, result) {
    the rules are stored from now on (session-recorder.js: `extras`, a
    code, and `rule`, a word). */
 
-/* The five assists. Any of them makes a run "assisted": each can only
-   make a test easier, and an assisted test keeps bests of its own. */
-export const ASSISTS = ["forgiveErrors", "spaceSkipsWords", "ignoreCapitalization", "skipPunctuation", "lazyMode"];
+/* The four assists. Any of them makes a run "assisted": each can only
+   make a test easier, and an assisted test keeps bests of its own. There
+   was a fifth, Space skips words: since typing lines up at each space
+   (engine/word-line.js) every test does what it did, so it helps no one
+   more than another. Its preference stays in old profiles and is not read. */
+export const ASSISTS = ["forgiveErrors", "ignoreCapitalization", "skipPunctuation", "lazyMode"];
 
 /* The rule level, one word (the owner's decision of 1 November 2026):
    "assisted" when any assist is on; otherwise "expert" or "master" by

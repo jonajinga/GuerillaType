@@ -300,12 +300,12 @@ await open("/practice/?mode=words&words=10");
 
 /* ── F. assists still apply in a lesson ─────────────────────────────── */
 console.log("\nF. assists and stop on error still apply in a lesson");
-await prefs({ ...STRICT, spaceSkipsWords: true });
+await prefs({ ...STRICT, forgiveErrors: true });
 await open("/practice/?lesson=1");
 {
   await page.evaluate(() => window.__tt.start("alpha beta gamma"));
   await page.keyboard.type("al ", { delay: 40 });
-  chk(await eng("e.cursor") === 6 && await eng("e.spaceSkipsWords") === true, "space skips words: a space mid-word jumps to the next one", `cursor=${await eng("e.cursor")}`);
+  chk(await eng("e.cursor") === 6 && await eng("e.forgiveErrors") === true, "an assist applies, and a space mid-word goes on to the next one", `cursor=${await eng("e.cursor")}`);
   chk(await eng("e.difficulty") === "normal", "and the lesson is still at normal difficulty");
 }
 await prefs({ ...STRICT, stopOnError: "letter" });

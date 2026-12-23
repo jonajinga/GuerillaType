@@ -204,6 +204,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .ranked-result__place{font-weight:var(--fw-bold);color:var(--fg-0)}
 .ranked-result__place.is-first{padding:0 .4em;border-radius:999px;background:color-mix(in oklab, #c9a227 22%, transparent);color:color-mix(in oklab, #8a6a00 70%, var(--fg-0))}
 .ranked-result__verdict{margin:0;max-width:62ch;line-height:1.5;color:var(--fg-1)}
+.ranked-result__rule{margin:var(--space-2) auto 0;max-width:62ch;font-size:var(--fs-200);line-height:1.5;color:var(--fg-1)}
 .ranked-result__rating{margin:var(--space-1) 0 0;max-width:62ch;line-height:1.5;color:var(--fg-1)}
 .ranked-result__verdict[data-accepted="1"]{color:var(--fg-0);font-weight:var(--fw-medium)}
 /* The place list (release 405; social/place-list.js): one row for each

@@ -134,6 +134,12 @@ function openDb() {
   return p;
 }
 
+/* Opens the store ahead of a write. The practice page asks for it a
+   second into its first run, so that the end of the run, which files the
+   run here before it shows the card, does not wait for a database to
+   open: on a slow phone that alone was 0.1 s. */
+export function warm() { openDb().catch(() => {}); }
+
 function tx(mode, fn) {
   return openDb().then((db) => new Promise((resolve, reject) => {
     let t;
