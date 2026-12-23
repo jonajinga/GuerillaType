@@ -32,7 +32,7 @@
 /* The gorilla looks up over the foot of the picture, on the first page
    and the last, and sinks out of sight between them. */
 .story__gorilla{position:absolute;inset:0;overflow:hidden;border-radius:var(--radius-lg);pointer-events:none;--pic-ink:#141a2c;--pic-paper:#fff9e8}
-.story__gorilla > span{position:absolute;right:4%;bottom:0;width:clamp(4.75rem,15%,8.5rem);transform:translateY(104%);transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+.story__gorilla > span{position:absolute;right:4%;bottom:0;width:clamp(4.75rem,15%,8.5rem);transform:translateY(104%);transition:transform var(--t-enter) var(--ease-spring)}
 .story__gorilla .mascot,.story__gorilla svg{display:block;width:100%;height:auto}
 .story[data-state="start"][data-ready] .story__gorilla > [data-on="start"],
 .story[data-state="end"] .story__gorilla > [data-on="end"]{transform:translateY(3%)}
