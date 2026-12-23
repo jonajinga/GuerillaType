@@ -2,6 +2,50 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 811: the fireworks on a new best, made again (2026-12-23)
+
+- The owner: "the fireworks when setting a best are underwhelming and lack sound make it world class and worthy of celebration".
+- fx/best-show.js plans a show by what was done (first, best, leap, top, round, place) and says why each gets what it gets. A second show in one sitting that is no larger is a step smaller. fx/shell-sky.js draws it behind the card's words, each moment worked out from its age, as light on a dark ground and colored smoke on a light one. fx/shell-sound.js sounds the same plan, set down on the sound card's clock at the start. fx/best-stage.js puts it on the page.
+- The new preference bestSound, on, obeys Mute all sounds. Settings has it, and a row that plays one show. "New personal best" on the card is a button that plays the show again.
+- With less motion one still shell stands behind the number, silent. A key typed, the next run, and leaving the page end the show at once, picture and sound. A run with its results in the console has none.
+- When frames run long the show drops its glow, its sharpness, its spare shells and then half its sparks.
+- The recorder tells the card the fastest speed before this run and how many kinds of test have a best (meta.prevTop, meta.kinds).
+- No show flashes more than three times in a second. The picture is measured for it (scripts/lib/flash-count.mjs), after the first build of this reached five on a tablet: the sparks' ends blinked too fast, and a tablet's shells were too large for its width.
+- fireworks-js has left the site: Star Shooter now has the same show as every game.
+- Nothing of it loads before a best is made. If its modules come a moment late, the show takes itself up at the place the counting number has reached.
+- shell-sky.js and shell-sound.js are the one engine of shells, for the Fireworks game too: each takes a plan whole, or one event at a time.
+- Gate: best-fireworks is rewritten to hold all of this.
+- Two older checks failed on the live version too. `site-hygiene` knew a script's version only from the page; a script that takes it from its own address (`import.meta.url`) passes it on as well. `profile-null` had not been told of `child-room.js`, which reads a child's list of profiles; it now skips an entry that is empty or not a profile, as every other reader does.
+
+## Release 810: a subject learned by typing it (2026-12-23)
+
+- C1 of plans/stories-and-courses.md: Subjects (/courses/), with Biology's first unit, The cell. Its nine sentences are a picture story (art/stories/cell.mjs); art/subjects/biology-cell.mjs holds its terms, its check, and its sources.
+- A unit is played by the story's own page script, which hands over to pages/unit-boot.js when the last sentence is typed: seven terms, then six questions with the sentences and the drawing's names taken away.
+- An answer is marked by its key words (story/check.js), so that no sentence has to be matched. A slip of spelling in a long word is right.
+- A check comes back two days later and again a week after that, with the words missed asked first. A switch on /courses/ stops it. profile.courseUnits syncs, the newer check winning; profile.courseTerms, the words missed, never leaves the browser.
+- A second reader read every caption, term, and question against pages of public bodies, and 13 of 50 were changed (notes/boards/stories/unit-the-cell.md).
+- A drawing is told whether its frame is wide or narrow (data-box), so that a diagram can leave out its small words on a phone.
+- New gate: courses.
+
+## Release 809: a sonnet as a picture story (2026-12-23)
+
+- The second story of P4 in plans/stories-and-courses.md: "Ozymandias", 110 words, as the site's own poems have it. What the traveller tells of comes in gold and goes again.
+- A poem may keep its long dash in a story. The gate types it with the hyphen, as the engine does.
+
+## Release 808: a poem as a picture story (2026-12-23)
+
+- The first story of P4 in plans/stories-and-courses.md: The Owl and the Pussy-Cat, 221 words, from Edward Lear's book of 1871. "Dined" loses its accent, which a plain keyboard does not type.
+- A story whose words are a poem's own says so (`poem: true`). The owner's choice: Lear's words stay, and we write "the Cat". The word filter reads only what we wrote.
+- picture-story now types every story to its end on a small phone with its keyboard up, and checks that each page's lines are whole and in view.
+
+## Release 807: the header's buttons are keys when touched (2026-12-23)
+
+- The owner's choice of three boards (art/header-keys, board 1). From 768 px a button in the header comes up as a key under the pointer or the focus, goes down from the press itself, and comes up again. The section a page is in stays down, so its mark is a little smaller and squarer than it was. At rest nothing else changes, and nothing moves round a key.
+- `wireKeys` in `nav.js` takes the row and its keys, and serves the phone's bar and the header. A mouse that slides off a key lets it up and may come back to click; a finger that slides off still opens nothing.
+- Words on a dark key take `--key-word`, since the page's ink fell under 4.5 to 1 there in three themes.
+- Sixteen rules drew their focus ring in the accent. Four stand on a panel where the accent falls under 3 to 1 in a few themes (the keyboard page's pictures, voices, and swatches, and the slowest keys in Stats) and now use `--focus`. The knob's ring on a keyboard with a case takes the case's own ink. `themes` holds the other twelve to the ground each is on, and fails on a new one it does not know.
+- New gate: `header-keys`. It took about 350 bytes of `global.css`, compressed, which stands at 43.4 KB of its 44.
+
 ## Release 806: the coach shows its figures (2026-12-23)
 
 - The first of `plans/plain-to-seen.md`, approved whole by the owner on December 23, 2026: Coach in direction A. The week comes first and holds the page's one black button; each finding is a card with its drawing, and opens to the small keyboard, the figures the drawing does not hold, its own practice, and Stats.
@@ -23,17 +67,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - An icon of its own, a missile rising between two towers (art/icons/places.mjs). The other icons are unchanged.
 - check-skyline-guard replaces check-guard and holds what came back.
 
-## Release 803: 24,257 more poems (2026-12-23)
+## Release 803: 24,254 more poems (2026-12-23)
 
 - `scripts/import-verse.mjs` cuts poems out of 254 books of verse from Standard Ebooks (GitHub only), Project Gutenberg, and two books proofread at Wikisource, into `src/data/poems/`, one file for a book. `scripts/verse/` holds the sources, the poets, and the rules. `scripts/check-verse-source.mjs` compares every poem with its book by a reading that shares nothing with the importer, and holds back what does not agree, or stops before the book does (`src/data/poems-held.json`).
-- Read beside their books by second readers (coding agents, not people), in four draws of one poem from each book. The first three found 5 of 272, 4 of 269, and 4 of 251 with a serious fault, and each fault became a rule for every poem. The fourth, after the last rules, found 1 of 126, and 6 with a small one. That is inside the bar of `plans/poems.md` (1 in 100 and 5 in 100), though a sample of 126 cannot show it closely, and the 40 poems a book that the bar asks for were not read.
-- The comparison first held back 463 poems. Two readers (agents again) went through every one beside its book. 330 were whole: what the book had more was a note, a glossary, or a caption. They showed two real faults, a refrain within a quotation that was not read in Yeats, and lines in an editor's brackets that were dropped in the old ballads, Kipling, and Emerson. Both are mended, and 361 poems came back, among them "The Lady of Shalott", "Lycidas", and "The Stolen Child". `poems-read.json` names those judged whole with a sum of their words, so a poem that changes is held again. 102 are still held.
+- Read beside their books by second readers, who were coding agents, not people. Four early draws took one poem from each book, and each fault they found became a rule for every poem. The bar in `plans/poems.md` asked for 40 poems read from every book. The coordinating session, deciding in the owner's place, set this instead: 300 poems drawn at random, none read before, with at most 3 serious faults. The first 300 had 8, so the rule behind each was mended for every poem and 300 others were drawn. Those had 1, and 8 small ones. The true rate could still be more than 1 in 100. Seeds, poems, and faults are in `notes/poem-readings.md`.
+- What the first 300 led to: more than thirty pieces of Burns went back into their poems, which footnotes had cut apart; about 80 poems that ran on from the one before them stand by themselves (`scripts/verse/joined.mjs`), "Fuzzy-Wuzzy" and Hardy's "Afterwards" among them; notes and captions set as verse are out; and 31 poems of Longfellow's whose lines run together in their book are left out.
+- The comparison first held back 463 poems. Two readers (agents again) went through every one beside its book. 330 were whole: what the book had more was a note, a glossary, or a caption. They showed two real faults, a refrain within a quotation that was not read in Yeats, and lines in an editor's brackets that were dropped in the old ballads, Kipling, and Emerson. Both are mended, and 361 poems came back, among them "The Lady of Shalott", "Lycidas", and "The Stolen Child". `poems-read.json` names those judged whole with a sum of their words, so a poem that changes is held again. 101 are still held.
 - They are published as about 360 shared files under `/data/poems/` on the data host (`lib/poems-shared.js`): 256 of the poems, spread by a sum of their ids, and the rest rows for the search, the shelves, and the poets. The site sends three pages more.
 - An id is `<poet>--<title>`, which every rule for an id on the site already takes, and the address is `/poem/<poet>/<title>/`, answered by `functions/poem/[[path]].js` with the poem in the page. The first 267 keep their ids and pages, and a shared copy of one of them is not published.
 - `util/list-controls.js` can take its rows from data files (`load`), so the poetry page searches 24,000 poems and never holds them.
 - A poem over 2,000 characters is typed in parts (`partsOf`, `partOf`). A part's place is kept under `<id>--p<n>`, and the poem is marked typed with its last part.
 - Left out: poems with a slur, unless a Black poet wrote them; a short list made by reading (`poems-left-out.json`); plays; books whose text has lost its stanza breaks. A child's place has the children's shelf alone, less the poems read and taken off it (`poems-grown.json`).
-- `npm run poems` is the new gate.
+- The function keeps a finished page for a day, under its address and a sum of the built page, so a page of one build is not sent by the next.
+- `npm run poems` is the new gate, in both builds of `release-check`.
 
 ## Release 802: the run's chart has a list of its lines, and a table (2026-12-23)
 
@@ -67,7 +113,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 798: a focus ring that shows on every ground (2026-12-23)
 
 - Every theme's focus ring reached 3 to 1 on its own paper. In 18 of the 190 it fell short on some other ground the ring is drawn on, down to 2.0. `expand` in `src/_data/themes.js` now moves such a ring toward the theme's ink until it reaches 3 to 1 on every one of them. Light and Dark are unchanged, and so are the other 170 themes and every other color.
-- The gate `themes` asked for 3 to 1 on the paper alone, so it passed them all. It now measures the ring on the paper, the three panels, and the tints of the header's row, Search under the pointer, and the phone bar's plate, and it reads the tints out of `navigation.css`.
+- The gate `themes` asked for 3 to 1 on the paper alone, so it passed them all. It now measures the ring on the paper, the three panels, and the tints of the header's row and the phone bar's plate, and it reads the tints out of `navigation.css`.
 
 ## Release 797: two stations that keep to the clock (2026-12-23)
 

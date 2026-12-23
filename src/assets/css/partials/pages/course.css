@@ -1,0 +1,30 @@
+/* Subjects (plans/stories-and-courses.md, C1): their page
+   (src/courses.njk), and what a unit adds to the page of a story
+   (src/course-unit.njk; story.css, which stands before this). */
+.subjects{width:100%;max-width:60rem;margin-inline:auto}
+.subject{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);margin:var(--space-4) 0 var(--space-6)}
+.subject__cover{aspect-ratio:4/3;border-radius:var(--radius-lg);overflow:hidden}
+.subject__title{margin:0;font-size:var(--fs-700);line-height:1.15}
+.subject__about{margin:var(--space-1) 0 var(--space-4);color:var(--fg-1)}
+.subjects__set{max-width:30rem}
+@media (min-width:768px){.subject{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--space-6);align-items:center}}
+
+/* ---- the terms and the check ---- */
+.unit[data-unit-picture="off"][data-state="study"] .story__stage{display:none}
+.unit[data-state="study"] .story__stage{width:min(100%,calc(max(10rem,var(--room) - 29rem) * var(--ratio)))}
+.unit[data-state="study"] .story__caption,.unit[data-state="end"] .story__caption:empty{display:none}
+.unit[data-state="study"][data-described][data-unit-picture="on"] .story__caption{display:block}
+.unit__study{display:grid;justify-items:center;gap:var(--space-3);width:100%;max-width:44rem;margin:var(--space-5) auto 0;text-align:center}
+.unit__study[hidden],.unit__form[hidden]{display:none}
+.unit__ask{margin:0;font-size:clamp(1.5rem,3.4vw,2.25rem);line-height:1.18;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere}
+.unit__means{margin:0;font-size:var(--fs-500);line-height:1.45;color:var(--fg-1);text-wrap:balance}
+.unit__means:empty{display:none}
+.unit__form{display:grid;justify-items:center;gap:var(--space-3);width:100%}
+.unit__answer{width:min(100%,30rem);min-height:3.5rem;padding:0 var(--space-4);border:2px solid var(--fg-1);border-radius:var(--radius-lg);background:var(--bg-0);color:var(--fg-0);font-family:var(--font-mono);font-size:max(1.25rem,var(--fs-500));text-align:center}
+.unit[data-right=""] .unit__answer{border-color:var(--fg-0);background:var(--bg-2)}
+.unit__told{min-height:3em;font-size:var(--fs-500);line-height:1.45;color:var(--fg-0);text-wrap:balance}
+.unit__told strong{display:block}
+.unit__sources{width:min(100%,40rem);margin-top:var(--space-4);font-size:var(--fs-300);text-align:left}
+.unit__sources summary{min-height:var(--tap-target);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--fg-1)}
+.unit__sources li{margin:.35em 0;overflow-wrap:anywhere}
+.unit__wrong{margin:0;font-size:var(--fs-300);color:var(--fg-1)}

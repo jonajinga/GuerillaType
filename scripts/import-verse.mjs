@@ -15,6 +15,7 @@ import { sePoems } from "./verse/se.mjs";
 import { htmlLines, textLines } from "./verse/lines.mjs";
 import { cut, tidyTitle, typeset, ROMAN } from "./verse/cut.mjs";
 import { SE, PG, MANY } from "./verse/sources.mjs";
+import { JOINED, RETITLE, NO_POEM } from "./verse/joined.mjs";
 import { MORE } from "./verse/more.mjs";
 import { POETS } from "./verse/poets.mjs";
 import { FORMS, SUBJECTS, subjectsOf, formOf } from "./verse/shelves.mjs";
@@ -98,6 +99,8 @@ const capital = (/** @type {string} */ t) => t.replace(/\p{Lu}{3,}/gu, (w) => (R
 
 function add(/** @type {any} */ p, /** @type {any} */ book, /** @type {any} */ o) {
   const body = p.body.map((/** @type {any} */ b) => (Array.isArray(b) ? b.map((l) => l.replace(/\u00ad/g, "").replace(/\[(\d+|[a-z*])\]|\{\d+\}|\s*\|\s*$/g, "").replace(/\[(?!illus|page|foot)([^\]]*)\]?/gi, "$1").replace(/^([^[]*)\]/, "$1").trimEnd()).filter((l) => l.trim()) : b)).filter((/** @type {any} */ b) => !Array.isArray(b) || b.length);
+  /* A first line set apart by its tall letter goes back to its stanza. */
+  if (body.length > 2 && body.every(Array.isArray) && body[0].length === 1 && body[1].length > 1 && body.slice(2).every((/** @type {any} */ b) => b.length === body[1].length + 1)) body.splice(0, 2, [...body[0], ...body[1]]);
   // The first words in capitals are the printer's flourish, at the head of a poem and of its parts.
   for (const [i, one] of body.entries()) {
     if (!Array.isArray(one) || (i && book.from !== "pg") || !/\p{Ll}{2}/u.test(one.slice(1, 3).join(" ") + one[0])) continue;
@@ -121,6 +124,9 @@ function add(/** @type {any} */ p, /** @type {any} */ book, /** @type {any} */ o
   /* A book whose pages lost some of its stanza breaks, or made others:
      a poem with many stanzas of one line is held to be broken. */
   if (BROKEN.has(book.ref)) { const st = body.filter(Array.isArray); if (st.length > 2 && st.filter((b) => b.length === 1).length > st.length * 0.25) return drop("its stanzas are broken", row); }
+  /* A page that lost the ends of its lines, so that a stanza is one line
+     or two: a word with a capital stands in the middle of each. */
+  if (o.lines && lines.filter((/** @type {string} */ l) => l.length > 80 && (l.match(/(?<=[\p{Ll},;:—’!?] )\p{Lu}\p{Ll}*/gu) || []).length > 1).length > Math.max(1, lines.length * 0.2)) return drop("its lines run together", row);
   // Lines that name a speaker over and over: a play, not a poem.
   const said = lines.map((l) => /^\W*(\p{Lu}[\p{Lu}’ ]{2,24})[.:]_?(\s|$)/u.exec(l)?.[1]).filter(Boolean);
   const short = lines.map((l) => /^\s*(\p{Lu}\p{Ll}{1,5})\. \p{Lu}/u.exec(l)?.[1]).filter((w) => w && !/^(Mr|Mrs|Dr|St)$/.test(w));
@@ -185,6 +191,34 @@ for (const b of JSON.parse(readFileSync("scripts/verse/wikisource.json", "utf8")
   books.push(book);
   for (const p of b.poems) add({ ...p, body: p.body.map((x) => (typeof x === "string" ? x.split("\n") : x)) }, book, { poet: b.poet });
 }
+/* The poems a book ran together, each by itself. */
+function parted(/** @type {any} */ p, /** @type {number} */ id) {
+  const names = JOINED[id], own = plain(p.title || ""), out = [p], who = p.poet;
+  if (NO_POEM[id]?.test(own)) { drop("not a poem", p); return []; }
+  const as = RETITLE[`${id}|${own}`]; if (as) { p.title = as[0]; p.sub = as[1] || ""; }
+  if (!names) return out;
+  let cur = p, body = p.body; cur.body = [];
+  const quiet = (/** @type {any} */ b) => !b.p && (b.h !== undefined || b.length === 1);
+  for (let i = 0; i < body.length; i++) {
+    const b = body[i], one = b.h ?? (Array.isArray(b) && b.length < 3 ? String(b[0]?.t ?? b[0]) : ""), hit = one && i && names.find((n) => plain(one.replace(/[’']/g, "")) === (Array.isArray(n) ? n[0] : n));
+    if (!hit) { cur.body.push(b); continue; }
+    /* A numeral, or the name of whoever wrote or translated the poem before, stands over the new name. */
+    while (cur.body.length && quiet(cur.body.at(-1))) { const t = String(cur.body.at(-1).h ?? cur.body.at(-1)[0]?.t ?? cur.body.at(-1)[0]).trim(); if (!t || ROMAN.test(t) || (!/\d{4}\.$/.test(t) && t === t.toUpperCase()) || Array.isArray(hit)) cur.body.pop(); else break; }
+    if (Array.isArray(hit)) cur.poet = hit[1];
+    cur = { ...p, title: tidyTitle(one.replace(/^\d+\. |^[IVX]+\. |[.?]$/g, "")), sub: "", num: "", body: [], motto: undefined, tune: undefined, date: undefined };
+    if (Array.isArray(hit)) cur.poet = who;
+    out.push(cur);
+    /* A line in brackets under the name says what the poem is. */
+    if (Array.isArray(b) && b.length === 2) cur.sub = String(b[1]?.t ?? b[1]).replace(/^\((.*)\)$/, "$1");
+    for (let next = body[i + 1]; next; next = body[++i + 1]) {
+      const l = next.h !== undefined ? [String(next.h)] : Array.isArray(next) ? next.map((/** @type {any} */ x) => String(x.t ?? x).trim()) : [], t = l.join(" ");
+      if (l.length === 1 && (/^\(.*\)$/.test(t) || (next.h && /^Or, /.test(t)))) cur.sub = t.replace(/^\((.*)\)$/, "$1");
+      else if (l.length && l.length < 5 && (/^\(.*\)$/.test(t) || /^(two poems, written|a fantasy, dedicated|paraphrase of)/i.test(t))) cur.motto = l;
+      else break;
+    }
+  }
+  return out;
+}
 /* Books that set a place, a translator or a next part's name after a
    poem: 1 keeps the words as the poem's date and place, 2 drops them. */
 const TAIL = { 2997: 1, 3168: 1, 3255: 1, 4758: 1, 2863: 1, 8497: 1, 579: 1, 8775: 2, 28375: 2, 66619: 2, 8426: 2, 15529: 2, 1287: 2, 11986: 2, 50155: 2, 55564: 2, 2621: 2, 1279: 2, 3545: 2 };
@@ -197,12 +231,12 @@ const read = (/** @type {number} */ id, /** @type {any} */ o) => {
 for (const [id, name, year, poet, o = {}] of /** @type {any[]} */ (PG)) {
   let book = books.find((b) => b.ref === id);
   if (!book) { book = { i: books.length, name, poet, from: "pg", ref: id, year, n: 0 }; books.push(book); }
-  for (const p of read(id, o)) if (!o.stanzas || /^\t*There (was|is)/.test(p.body[0][0])) add({ ...p, poet: "" }, book, { ...o, poet });
+  for (const q of read(id, o)) for (const p of parted(q, id)) if (!o.stanzas || /^\t*There (was|is)/.test(p.body[0][0])) add({ ...p, poet: "" }, book, { ...o, poet });
 }
 for (const [id, name, year, o] of /** @type {any[]} */ (MANY)) {
   const book = { i: books.length, name, poet: "", from: "pg", ref: id, year, n: 0 };
   books.push(book);
-  for (const p of read(id, o)) {
+  for (const q of read(id, o)) for (const p of parted(q, id)) {
     const key = p.poet ? poetOf(p.poet) : "";
     if (!key) { drop("no poet", { ...p, book: book.i }); continue; }
     years(key, `${p.poet} ${p.poetYears || ""}`);

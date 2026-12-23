@@ -62,7 +62,7 @@ export function isEmptyProfile(p) {
   if (!p || typeof p !== "object") return true;
   const lt = obj(p.lifetime);
   if ((lt.sessions || 0) > 0 || arr(p.sessions).length) return false;
-  if (Object.keys(obj(p.storiesDone)).length) return false;
+  if (Object.keys(obj(p.storiesDone)).length || Object.keys(obj(p.courseUnits)).length) return false;
   if (Object.keys(obj(p.lessonBests)).length || arr(p.lessonResults).length) return false;
   if (Object.keys(obj(p.testBests)).length || Object.keys(obj(p.challengeBests)).length) return false;
   if (Object.keys(obj(p.missedWords)).length || Object.keys(obj(p.perKey)).length) return false;

@@ -44,7 +44,24 @@ Tags are words such as "warm-up" or "tired" that you put on a run. See [Tags, pi
 
 **Edit this card**, or [Settings, After a run](/settings/after-a-run/#pref-resultsCard), picks a layout: Minimal, Standard, Everything or Custom. Standard is the first choice. Custom lets you choose which numbers sit in the top row, which parts show, and how tall and how smooth the chart is.
 
-A new personal best can set off fireworks, and the card can show coaching; each has a switch in [Settings, After a run](/settings/after-a-run/#pref-bestFireworks).
+The card can show coaching; [Settings, After a run](/settings/after-a-run/#pref-cardSection-coaching) has the switch.
+
+### Fireworks on a new best
+
+A new personal best sets off fireworks behind the card. One shell climbs as your speed counts up and opens as it lands. What follows depends on what you did:
+
+| What you did | What you see |
+| --- | --- |
+| Your first result on a kind of test | One small gold shell. |
+| A best by less than 5% | A larger shell, and two small ones after it. |
+| A best by 5% or more | A longer show, with what you gained written in the sky. |
+| Your fastest of every kind of test, once you have a best in two kinds | A long show with a gold finish. |
+| Your first time past a round number, such as 100 wpm | A long show, with the number written in the sky. |
+{% if site.accounts.enabled %}| First place on a board | The longest show, with "1st" written in the sky. |
+{% endif %}
+When you set several bests within half an hour, the shows after the first are smaller, unless you do something larger than before. Any key ends a show. Press **New personal best** on the card to see it again.
+
+The fireworks have [a sound](/settings/after-a-run/#pref-bestSound) and [a switch](/settings/after-a-run/#pref-bestFireworks) of their own. When your device asks for less motion, one still shell stands behind the number, with no sound.
 
 <h3 id="saving-results">Saving results</h3>
 

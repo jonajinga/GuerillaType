@@ -656,7 +656,7 @@ export function runGame(game) {
 
   async function begin() {
     /* No burst from the last round over this one (plans/motion-2.md,
-       fault 13). The module is asked for only where a burst can be: once
+       fault 13). The module is asked for only where a show can be: once
        it has been loaded for a best, the browser has it at hand. */
     if (document.querySelector(".tt-fireworks")) import("../fx/best-fireworks.js").then((m) => m.stopFireworks()).catch(() => {});
     if (game.modeBlocked && game.modeBlocked(mode, { readBest })) return;
@@ -1043,7 +1043,16 @@ export function runGame(game) {
       /* Every game's new best has fireworks (fx/best-fireworks.js); a game
          may still draw its own celebration. */
       if (game.celebrate) { try { Promise.resolve(game.celebrate({ reduced, root: el.end })).catch(() => {}); } catch {} }
-      else import("../fx/best-fireworks.js").then((m) => m.celebrateBest({ prefs: (getActive && getActive() || {}).preferences || null })).catch(() => {});
+      else import("../fx/best-fireworks.js").then((m) => {
+        const prefs = (getActive && getActive() || {}).preferences || null;
+        const big = el.endScore.querySelector(".gx-end__big");
+        /* A score has no unit, so no round numbers. With the games' sounds
+           off, the show at a game's end is quiet too. */
+        return m.celebrateBest({
+          prefs, host: el.end, quiet: !sounds.on,
+          deed: { now: score, prev: before.score, unit: "", figure: big ? fmt(score) : "", gain: game.formatScore || !before.score ? "" : (score - before.score).toLocaleString("en-US") },
+        });
+      }).catch(() => {});
     }
     /* The board (lb/game-post.js): the round posts itself, and one line
        under the buttons says where it went. A round that is not kept

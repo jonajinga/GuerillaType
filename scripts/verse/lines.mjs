@@ -95,13 +95,28 @@ const all2 = (/** @type {any} */ n, /** @type {string} */ tag) => n.kids.some((/
 export function textLines(/** @type {string} */ src) {
   const a = src.search(/\*\*\* ?START OF (THE|THIS) PROJECT[^\n]*\n/), b = src.search(/\*\*\* ?END OF (THE|THIS) PROJECT/);
   // Pictures and footnotes stand in brackets; the lines they took stay blank, so the gaps are as they were.
-  const body = src.slice(a < 0 ? 0 : src.indexOf("\n", a) + 1, b < 0 ? undefined : b).replace(/\[(Illustration|Footnote|Transcriber|Sidenote|Music)[^\]]*(\[[^\]]*\][^\]]*)*\]/gi, "").replace(/=(?=\S)|(?<=\S)=/g, "");
+  const body = src.slice(a < 0 ? 0 : src.indexOf("\n", a) + 1, b < 0 ? undefined : b).replace(/\[(Illustration|Footnote|Transcriber|Sidenote|Music)[^\]]*(\[[^\]]*\][^\]]*)*\]/gi, (m, k) => (/^(foot|side|trans)/i.test(k) ? "\u0001" : "")).replace(/=(?=\S)|(?<=\S)=/g, "");
   const out = [];
-  let gap = 3;
+  /** @type {any[]} */
+  const kept = [];
+  let gap = 3, least = -1;   // least: the gap before a note, when one stood in it
   for (const l of body.split(/\r?\n/)) {
+    /* A note under a page falls where the page ended, often inside a poem
+       and at times inside a stanza. The space is as wide as the wider of
+       its two sides, not both together. */
+    if (l.includes("\u0001")) { least = Math.max(least, gap); gap = 0; if (!l.replace(/\u0001/g, "").trim()) continue; }
     if (!l.trim()) { gap++; continue; }
+    if (least >= 0) { gap = Math.max(least, gap); least = -1; kept.push(out.length); }
     out.push({ t: l.replace(/\s+/g, " ").trim(), i: Math.round((l.length - l.trimStart().length) / 2), gap, h: 0 });
     gap = 0;
+  }
+  /* Where a note parted a stanza, its two pieces make one of the size of
+     the stanzas beside it. */
+  const runs = (/** @type {number} */ n, /** @type {number} */ way) => { let k = n; while (out[k + way] && !out[way > 0 ? k + 1 : k].gap) k += way; return k; };
+  for (const n of kept) if (out[n] && n && out[n].gap && out[n].gap < 3) {
+    const a = runs(n - 1, -1), b = runs(n, 1), whole = b - a + 1, near = [];
+    if (a > 0) near.push(a - runs(a - 1, -1)); if (out[b + 1]) near.push(runs(b + 1, 1) - b);
+    if (near.length && near.every((x) => x === whole) && whole > n - a) out[n].gap = 0;
   }
   return out;
 }

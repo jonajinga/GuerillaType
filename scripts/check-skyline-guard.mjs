@@ -325,12 +325,14 @@ console.log("\n## 5. Sprint: two minutes, and a new best");
   const m = prof.gameStats.byMode["skyline-sprint"] || {};
   chk(m.highScore === s2.score && m.highScore > 20 && m.rounds === 2 && e.score.startsWith(m.highScore.toLocaleString("en-US")), "the new best is saved under skyline-sprint", JSON.stringify(m));
   await p.clock.runFor(500);
-  /* Its script comes over the network, so the canvas is waited for: a fixed
-     200 ms was too short with other gates beside this one. */
-  for (let i = 0; i < 40 && !(await p.evaluate(() => !!document.querySelector(".tt-fireworks canvas"))); i++) { await p.waitForTimeout(100); await p.clock.runFor(50); }
-  const fw = await p.evaluate(() => { const b = document.querySelector(".tt-fireworks"); return !!b && !!b.querySelector("canvas") && b.getAttribute("aria-hidden") === "true" && getComputedStyle(b).pointerEvents === "none"; });
-  const fwReq = requests.filter((r) => /\/assets\/vendor\/fireworks-[\d.]+\/fireworks\.js/.test(r.url));
-  chk(fw && fwReq.length === 1 && fwReq[0].url.startsWith(ORIGIN + "/") && fwReq[0].status === 200, "the shell's fireworks mark it, served from the site", JSON.stringify({ fw, fwReq }));
+  /* The show every game has (fx/best-fireworks.js; check-best-fireworks
+     holds the rest of it). Its scripts come over the network, so it is
+     waited for. */
+  for (let i = 0; i < 40 && !(await p.evaluate(() => !!document.querySelector("#gx-end .tt-fireworks"))); i++) { await p.waitForTimeout(100); await p.clock.runFor(50); }
+  const fw = await p.evaluate(() => { const b = document.querySelector("#gx-end .tt-fireworks"); return b ? { canvas: b.localName, hidden: b.getAttribute("aria-hidden"), pe: getComputedStyle(b).pointerEvents } : null; });
+  chk(!!fw && fw.canvas === "canvas" && fw.hidden === "true" && fw.pe === "none", "the show every game has marks it, hidden from screen readers and from clicks", JSON.stringify(fw));
+  const others = requests.filter((r) => /fireworks|\/fx\/(best|shell)-/.test(r.url) && !(r.url.startsWith(ORIGIN + "/assets/js/") && r.status === 200));
+  chk(others.length === 0, "all of it our own, with no library", JSON.stringify(others));
   const tab = await p.goto(B + URL_ + "?mode=sprint", { waitUntil: "load" }).then(() => p.evaluate(() => document.querySelector('[data-gx-mode="sprint"] [data-gx-best]').textContent));
   chk(tab.replace(/\s+/g, " ").includes(m.highScore.toLocaleString("en-US")), "the Sprint tab shows the best after a reload", tab);
   chk(errors.length === 0, "no console errors", errors.join(" | "));
@@ -367,8 +369,9 @@ console.log("\n## 6. Reduced motion");
   await p.click("#gx-quit");
   await waitState(p, "end");
   await p.waitForTimeout(500);
-  const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, fw: !!document.querySelector(".tt-fireworks") }));
-  chk(/New personal best/.test(e.title) && !e.fw && !requests.some((r) => /fireworks-[\d.]+\/fireworks\.js/.test(r.url)), "a new personal best is shown with no fireworks", JSON.stringify(e));
+  const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, mark: document.querySelectorAll("#gx-end .tt-fireworks").length }));
+  const sound = requests.some((r) => /shell-sound/.test(r.url));
+  chk(/New personal best/.test(e.title) && e.mark === 1 && !sound, "a new personal best is shown with a still mark, and no show or sound", JSON.stringify(e));
   chk(errors.length === 0, "no console errors", errors.join(" | "));
   await ctx.close();
 }
