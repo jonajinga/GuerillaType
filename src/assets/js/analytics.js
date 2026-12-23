@@ -78,8 +78,10 @@ function scrub(props) {
 
 /* Count my visits, off (Settings > Privacy): read at every event, so
    turning it off in another tab stops a page that had already loaded
-   Umami from sending a run's numbers (release 244). */
+   Umami from sending a run's numbers (release 244). A child's place
+   (html[data-child]) is counted nowhere. */
 function countingOff() {
+  if (document.documentElement?.hasAttribute?.("data-child")) return true;
   try { return localStorage.getItem("tt:count-visits") === "0"; } catch { return false; }
 }
 

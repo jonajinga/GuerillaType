@@ -829,6 +829,10 @@ const sections = [
           { label: "Camps", href: "/camps/", searchOnly: true, keywords: "camps camp groups group friends this week fire time typed runs best run banner invite join camp race reading league bracket relay boss" },
           { label: "Classes", href: "/classes/", searchOnly: true, keywords: "classes class teacher pupils school code set work lessons" },
           { label: "Families", href: "/families/", searchOnly: true, keywords: "families family household parent child children code goal set work" },
+          /* A child's place on a shared computer. In your picture's menu it
+             has a row of its own, first, once a place is made
+             (partials/nav/picture-menu.njk). */
+          { label: "Who is typing?", href: "/who/", searchOnly: true, keywords: "who is typing child place kids children family computer shared computer lock put away six numbers parent" },
         ],
       }] : []),
       {

@@ -111,6 +111,11 @@
       side by side. A row of the account's is left out for someone signed
       out, as You's page leaves it out ([data-signed-in-only]). -#}
   <ul class="pm-post pm-rows">
+    {%- if site.accounts.enabled %}
+    {#- Who is typing? only in a browser that has a child's place
+        (html[data-kids], html[data-child]; base.njk). -#}
+    <li data-kids-only><a class="pm-row" href="/who/"{% if page.url == "/who/" %} aria-current="page"{% endif %}>{% inlineSvg "switch" %}<span class="pm-row__label">Who is typing?</span></a></li>
+    {%- endif %}
     {%- for i in pm.news %}
     <li{% if i.signedIn %} data-signed-in-only{% endif %}><a class="pm-row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{% menuIcon i.icon, page.url == i.href %}<span class="pm-row__label">{{ i.label }}</span>{% if i.note == "inbox" %}<span class="pm-row__value" data-notice-count hidden></span>{% endif %}</a></li>
     {%- endfor %}

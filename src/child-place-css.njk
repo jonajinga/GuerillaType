@@ -1,0 +1,13 @@
+---
+permalink: "/assets/css/rooms/child.css"
+eleventyExcludeFromCollections: true
+layout: false
+---
+/* A child's place (src/_data/childAway.js), loaded only there. Every link
+   to a page that is no part of it goes, with the row that holds it, and so
+   do the controls that sign in, share, or ask someone. */
+{{ childAway.links | safe }}{display:none!important}
+li:has(> :is({{ childAway.links | safe }})):not(:has(> a:not({{ childAway.links | safe }}))){display:none!important}
+/* A heading with nothing left under it goes too. */
+:is(section,.glist__group):has(a[href]):not(:has(a[href]:not({{ childAway.links | safe }}))):not(:has(button,input,select)){display:none!important}
+{{ childAway.shares | safe }},li:has(> :is({{ childAway.shares | safe }})),[data-not-for-a-child]{display:none!important}

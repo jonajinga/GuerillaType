@@ -17,7 +17,8 @@
     this device says "0" under tt:count-visits. The tag below is inert
     (text/plain), and the line after it makes the real one from it only
     when counting is on, so a device that turned it off never asks
-    Umami's server for anything, not even the script. -#}
+    Umami's server for anything, not even the script. Nor does a child's
+    place (html[data-child]; layouts/base.njk), which is counted nowhere. -#}
 <script type="text/plain" id="gt-umami" data-src="{{ site.umami.src }}" data-website-id="{{ site.umami.websiteId }}" data-exclude-search="true" data-exclude-hash="true"></script>
-<script>(function(){try{if(localStorage.getItem("tt:count-visits")==="0")return;}catch(e){}var t=document.getElementById("gt-umami");if(!t)return;var s=document.createElement("script");s.defer=true;s.src=t.getAttribute("data-src");["data-website-id","data-exclude-search","data-exclude-hash"].forEach(function(a){s.setAttribute(a,t.getAttribute(a));});document.head.appendChild(s);})();</script>
+<script>(function(){if(document.documentElement.hasAttribute("data-child"))return;try{if(localStorage.getItem("tt:count-visits")==="0")return;}catch(e){}var t=document.getElementById("gt-umami");if(!t)return;var s=document.createElement("script");s.defer=true;s.src=t.getAttribute("data-src");["data-website-id","data-exclude-search","data-exclude-hash"].forEach(function(a){s.setAttribute(a,t.getAttribute(a));});document.head.appendChild(s);})();</script>
 {% endif %}

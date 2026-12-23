@@ -4,6 +4,7 @@ import { runIndexNow } from "./indexnow.js";
 import * as auth from "./auth/routes.js";
 import * as email from "./auth/email.js";
 import * as passkey from "./auth/passkey.js";
+import * as place from "./auth/place.js";
 import * as sync from "./sync/routes.js";
 import * as keep from "./sync/keep.js";
 import * as profile from "./profile/routes.js";
@@ -129,6 +130,15 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const pk = match(pathname, "/auth/passkeys/:id");
   if (pk && m === "DELETE") return passkey.remove(request, env, ctx, pk.id!);
 
+  // A place put away on a shared computer. See src/auth/place.ts.
+  if (m === "GET" && pathname === "/auth/place") return place.state(request, env, ctx);
+  if (m === "PUT" && pathname === "/auth/place/numbers") return place.setNumbers(request, env, ctx);
+  if (m === "POST" && pathname === "/auth/place/away") return place.putAway(request, env, ctx);
+  if (m === "POST" && pathname === "/auth/place/open") return place.open(request, env);
+  if (m === "POST" && pathname === "/auth/place/mail") return email.mailPlace(request, env, ctx);
+  if (m === "GET" && pathname === "/auth/places") return place.list(request, env, ctx);
+  if (m === "POST" && pathname === "/auth/places/end") return place.end(request, env, ctx);
+  if (m === "POST" && pathname === "/auth/places/let-in") return place.letItIn(request, env, ctx);
   const cb = match(pathname, "/auth/callback/:provider");
   if (cb && m === "GET") return auth.callback(request, env, cb.provider!);
 

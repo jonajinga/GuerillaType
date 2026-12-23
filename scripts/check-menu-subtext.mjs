@@ -217,7 +217,7 @@ const phoneExpected = [
      no row any more: it stands in the card, in the name's place. */
   ...(youSec.page.panel.account ? [[youSec.page.panel.account.label, youSec.page.panel.account.href]] : []),
 ];
-const phoneRendered = await page.$$eval("#picture-menu a.pm-row", (els) => els.map((a) => [a.querySelector(".pm-row__label").textContent.trim(), a.getAttribute("href")]));
+const phoneRendered = await page.$$eval("#picture-menu li:not([data-kids-only]) > a.pm-row", (els) => els.map((a) => [a.querySelector(".pm-row__label").textContent.trim(), a.getAttribute("href")]));
 chk(JSON.stringify(phoneRendered) === JSON.stringify(phoneExpected), `E. and in your picture's menu: the section pages, what has arrived, You's groups${site.accounts.enabled ? " and Account" : ""}`, `${phoneRendered.length} of ${phoneExpected.length}: ${JSON.stringify(phoneRendered)}`);
 const phoneWords = await page.$$eval("#picture-menu .pm-row", (els) => els.filter((r) => r.textContent.replace(/\s+/g, " ").trim() !== r.querySelector(".pm-row__label").textContent.trim()).map((r) => r.textContent.trim()));
 chk(phoneWords.length === 0, "A. a row of your picture's menu holds no words but its label", phoneWords.join(" | "));

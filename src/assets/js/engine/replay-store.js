@@ -39,6 +39,8 @@
    costs a nice-to-have; throwing at the end of somebody's session
    costs them the session. */
 
+import { dbName } from "../room.js";
+
 const DB_NAME = "tt-replays";
 const DB_VERSION = 1;
 const STORE = "replays";
@@ -114,7 +116,7 @@ function openDb() {
   const p = new Promise((resolve, reject) => {
     if (!idbSupported()) { reject(new Error("IndexedDB is not available in this browser.")); return; }
     let req;
-    try { req = indexedDB.open(DB_NAME, DB_VERSION); }
+    try { req = indexedDB.open(dbName(DB_NAME), DB_VERSION); }
     catch (e) { reject(e); return; }
     req.onupgradeneeded = () => {
       const db = req.result;

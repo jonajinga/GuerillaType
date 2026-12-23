@@ -2,7 +2,8 @@ import { forgetRacer } from "../live/forget.js";
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { leaveAll } from "../social/exchanges.js";
 import { authorizeUrl, exchangeCode, fetchProfile, isProviderName } from "./providers.js";
-import { clearCookie, mintSession, readSessionToken, requireUser, revokeAllForUser, revokeSession, sessionCookie } from "./session.js";
+import { clearCookie, readSessionToken, requireUser, revokeAllForUser, revokeSession } from "./session.js";
+import { signInHere } from "./place.js";
 import { clearStateCookie, mintState, verifyState } from "./state.js";
 import { listIdentities, rerollHandle as rerollHandleFor, resolveUser } from "../db.js";
 import { nowIso, sha256Hex } from "../crypto.js";
@@ -150,9 +151,11 @@ export async function callback(request: Request, env: Env, providerParam: string
     throw e;
   }
 
-  const { token: sessionToken, expiresAt } = await mintSession(env, user.id, request.headers.get("User-Agent"));
-  const headers = new Headers({ Location: landing(env, checked.redirect) });
-  headers.append("Set-Cookie", sessionCookie(env, sessionToken, expiresAt));
+  /* Google or GitHub may answer without asking anyone anything, so on a
+     computer where this account is put away it is not a proof (place.ts). */
+  const { away, cookies } = await signInHere(env, request, user.id, false);
+  const headers = new Headers({ Location: away ? `${env.APP_ORIGIN}/who/?need=proof` : landing(env, checked.redirect) });
+  for (const c of cookies) headers.append("Set-Cookie", c);
   // The nonce cookie has done its job. Clearing it is also what makes a
   // second run of this same callback URL fail the state check.
   headers.append("Set-Cookie", clearStateCookie(env));
