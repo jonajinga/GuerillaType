@@ -270,6 +270,36 @@ for (const w of [1280, 390]) {
 }
 chk(true, "fourteen pages and your picture's menu looked over, at 1280 and 390 px");
 await p.setViewportSize({ width: 1280, height: 900 });
+const typeRun = async (q) => {
+  await q.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+  await q.click("#tt-text").catch(() => {});
+  await q.keyboard.type(await q.$$eval("#tt-text .tt-char", (c) => c.map((x) => (x.classList.contains("tt-char--space") ? " " : x.textContent)).join("")), { delay: 110 }); /* a person's speed: a faster run is not counted for anyone */
+  await q.waitForSelector("#tt-share", { state: "attached", timeout: 15000 }).catch(() => {});
+  await settle(1500);
+};
+const counted = (q) => { const got = []; q.on("request", (r) => { const u = r.url(); if (/umami/.test(u) || /\/(totals|ticker|passages)\b/.test(u) && r.method() === "POST") got.push(`${r.method()} ${u}`); }); return got; };
+const forChild = counted(p);
+/* Share: a run's link carries the words typed and every key pressed. */
+const shown = () => p.evaluate((sel) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).map((e) => e.id || e.outerHTML.slice(0, 60)), CHILD.shares);
+const book = "/library/moby-dick/";
+for (const path of [book, "/today/", "/stats/", "/practice/?mode=words&words=10"]) {
+  await p.goto(B + path); await settle(700);
+  const s = await shown(); if (s.length) chk(false, `${path} shows no Share`, s.join(", "));
+}
+await typeRun(p);
+chk(!!(await p.$("#tt-share")) && !(await shown()).length, "a run's card has no Share, nor has a book, Today, or Stats", (await shown()).join(", "));
+await p.evaluate(() => { document.getElementById("tt-share")?.click(); window.ttOpenShareSheet({ title: "x", text: "x", fullUrl: "/", kind: "result" }); }); await settle(400);
+chk(!(await p.$("[data-share-heading]")), "and the sheet opens for nobody there");
+/* A picture book is the computer's: the child types in it, and the adult finishes it. */
+const BOOK = JSON.stringify({ ship: { at: new Date().toISOString(), last: new Date().toISOString(), done: 20, by: [{ from: 0, to: 20, who: CHILD_NAME }] } });
+await p.evaluate((b) => localStorage.setItem("gt:books", b), BOOK);
+chk(!forChild.length, "a child's run and visits are counted nowhere", forChild.join(", "));
+{
+  const v = await browser.newContext(), q = await v.newPage(), got = counted(q);
+  await q.goto(`${B}/practice/?mode=words&words=10`); await typeRun(q);
+  chk(got.some((x) => /\/totals\//.test(x)), "though a visitor's run is", got.join(", "));
+  await v.close();
+}
 await p.goto(`${B}/privacy/`);
 await p.locator('header [aria-controls="picture-menu"]:visible').first().click(); await settle(300);
 chk(await p.isVisible('.picture-menu a[href="/who/"]') && !(await p.isVisible("#header-signin")), "your picture's menu has Who is typing?, and no Sign in");
@@ -284,6 +314,8 @@ await tryNumbers(p, "202481");
 chk(/4 tries are left/.test(await text(p, "#who-back-note")) && (await room(p)).at === "child" && await p.inputValue("#who-code") === "", "wrong numbers open nothing, and say how many tries are left", await text(p, "#who-back-note"));
 await tryNumbers(p, SIX);
 chk(await at(p, "own") === "own" && await signedIn(p), "the right ones open it, signed in", p.url());
+chk((await p.evaluate(() => localStorage.getItem("gt:books"))) === BOOK, "a picture book the child began is there for the adult to finish");
+await p.evaluate(() => localStorage.removeItem("gt:books"));
 const after = await keys(p);
 const same = ["tt:word-lists", "gt:messages", "gt:search-recent", "tt:custom-texts"].filter((k) => before[k] !== after[k]);
 chk(!same.length && JSON.parse(after["tt:profiles"]).some((x) => x.name === MARK) && !after["tt:profiles"].includes(CHILD_NAME), "everything of the adult's is as it was, and nothing of the child's is among it", same.join(", "));

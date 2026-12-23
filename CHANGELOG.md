@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The offline check sees whether a new release takes over (2026-12-23)
+
+- offline failed now and then: an open page did not reload once hidden after a deploy. The new service worker was held back five minutes, Chromium's own limit, though the old one had nothing open. It was seen under the test tool alone, and only when the new worker came while the page was still loading: 17 of 30, against none of 40 at rest and none of 93 in a browser started plainly. sw.njk is as it was, and the check lets the page come to rest first.
+- Its line on the new worker taking over passed whatever happened, since waitForFunction takes the promise of an async question for a yes. It asks the page itself now, and was seen to fail in the failing case.
+- No What's new entry: a visitor sees nothing new.
+
 ## v0.19 — Optional accounts, and profiles that follow you between devices (2026-10-07)
 
 - Settings has an Account card. Sign in with Google, GitHub, or a link sent to your email; there is no password. Your name on the site is a generated handle, which you can swap for another generated one. Signing in is optional, and nothing on the site is locked behind it.
@@ -29,7 +35,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - A browser can have two rooms (room.js, room-move.js): the adult's own and the child's. Changing rooms copies every localStorage key of the open one into a database, reads the copy back, and only then puts the other room's keys in place, so no page has to know what to hide. A move cut short is finished by the next page, or undone where the browser has no room. A page can write only while the room it was drawn for is open (the fence in room.js), so a sync that ends late puts nothing back. The seven databases have a name for each room.
 - The lock is the account service's (workers/api/src/auth/place.ts; migration 0126, `places`). Putting a place away takes its row out of sessions, so every account address refuses it, and thirty days or signing out elsewhere do not open it. A passkey that verified the person, six numbers judged and counted in one statement, a link by email, or the person's press on another device opens it; Google or GitHub alone does not.
-- What a child's place leaves out is one list, src/_data/childAway.js, which turns a child away from those addresses and hides every link to them.
+- What a child's place leaves out is one list, src/_data/childAway.js, which turns a child away from those addresses and hides every link to them. Share is out as well, since a run's link carries the words typed and every key, and so are the visit count and the site totals.
 - The owner's decisions of December 23, 2026: rules in CLAUDE.md and docs/rules.md.
 - The new gate, `family-lock`.
 

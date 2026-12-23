@@ -10,4 +10,4 @@ layout: false
 li:has(> :is({{ childAway.links | safe }})):not(:has(> a:not({{ childAway.links | safe }}))){display:none!important}
 /* A heading with nothing left under it goes too. */
 :is(section,.glist__group):has(a[href]):not(:has(a[href]:not({{ childAway.links | safe }}))):not(:has(button,input,select)){display:none!important}
-[data-not-for-a-child]{display:none!important}
+{{ childAway.shares | safe }},li:has(> :is({{ childAway.shares | safe }})),[data-not-for-a-child]{display:none!important}
