@@ -212,9 +212,16 @@ async function withPage(browser, o, fn) {
 const frames = (p, n = 2) => p.evaluate((n) => new Promise((done) => { const f = (i) => (i ? requestAnimationFrame(() => f(i - 1)) : done()); f(n); }), n);
 
 /* ---- the words of a test, and typing them ---- */
+/* The typing page is painted before its engine is there, and a press before
+   then finds nothing: on a busy machine that is later than any fixed pause. */
+async function engineUp(p) {
+  if (!/\/practice\/(\?|$)/.test(p.url())) return;
+  await p.waitForFunction(() => !!(window.__tt && window.__tt.renderer), null, { timeout: 15000 });
+}
 async function openTest(p, count) {
   await p.goto(`${BASE}/practice/?mode=words&words=${count}`, { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 });
+  await engineUp(p);
   await p.waitForTimeout(300);
   const text = await p.evaluate(() => {
     const words = [...document.querySelectorAll(".tt-word")].map((w) => [...w.querySelectorAll(".tt-char")].map((c) => c.textContent).join("")).filter((w) => w !== "");
@@ -597,6 +604,7 @@ async function partP(browser) {
     const label = `P. ${name}`;
     await p.goto(BASE + url, { waitUntil: "load" });
     await p.waitForSelector(sel, { state: "attached", timeout: 15000 });
+    await engineUp(p);
     await p.waitForTimeout(600);
     const open = async () => { if (opener) await p.tap(opener); else await p.evaluate((s) => { document.querySelector(s).showModal(); }, sel); await p.waitForTimeout(450); };
     await open();
@@ -653,6 +661,7 @@ async function partQ(browser) {
     for (const [name, url, btn, menu] of MENUS) await attempt(`Q. ${name}`, async () => {
       await p.goto(BASE + url, { waitUntil: "load" });
       await p.waitForFunction((b) => [...document.querySelectorAll(b)].some((e) => e.getClientRects().length), btn, { timeout: 15000 });
+      await engineUp(p);
       await p.waitForTimeout(500);
       const [a] = await pressAndWatch(p, btn, [menu]);
       const on = a.filter((r) => r.seen);
@@ -1167,7 +1176,7 @@ const PARTIALS = join(CSS_DIR, "partials");
 /* Every stylesheet is read. These keep their own times, each for its reason. */
 const OWN = {
   "tokens.css": "it defines the set",
-  "components/modifiers.css": "the test modifiers that sway and spin the text are the challenge",
+  "pages/modifiers.css": "the test modifiers that sway and spin the text are the challenge",
   "pages/quarters-art.css": "pictures that move", "pages/quarters.css": "the room's sky, a drawn scene",
   "pages/game.css": "the games are drawn scenes", "pages/game-boss.css": "the games are drawn scenes", "pages/together.css": "the games are drawn scenes",
   "pages/live-aids.css": "the on-screen keyboard has times of its own, one for a key going down and one for it coming up",

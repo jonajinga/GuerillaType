@@ -304,8 +304,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-stars.is-hit{animation:gx-stars-hit var(--gx-hit) ease-out}
 @keyframes gx-stars-hit{from{box-shadow:inset 0 0 0 4px var(--bad)}to{box-shadow:inset 0 0 0 0 var(--bad)}}
 /* A new personal best: fireworks over the end screen, never in the way. */
-.gx-fireworks{position:fixed;inset:0;z-index:60;pointer-events:none}
-.gx-fireworks canvas{display:block;width:100%;height:100%}
 
 /* ── Typing Golf (games/golf.js): the hole's text set large, done
    letters dimmed and underlined, the cursor under the next one, a wrong
@@ -401,7 +399,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx[data-reduced] .gx[data-reduced] .gx-count.is-tick,.gx[data-reduced] .gx-catch__ground.is-hit,.gx[data-reduced] .gx-storm__gutter.is-hit,.gx[data-reduced] .gx-stars.is-hit,.gx[data-reduced] .gx-sky.is-hit,.gx[data-reduced] .gx-ciph__cell.is-new .gx-ciph__p{animation:none}
 @media (prefers-reduced-motion:reduce){
   .gx-count.is-tick,.gx-fall.is-caught,.gx-fall.is-missed,.gx-float,.gx-catch__ground.is-hit,.gx-storm__gutter.is-hit,.gx-stars.is-hit,.gx-sky.is-hit,.gx-ciph__cell.is-new .gx-ciph__p{animation:none}
-  .gx-fireworks{display:none}
 }
 :root[data-motion="off"] .gx-count.is-tick,
 :root[data-motion="off"] .gx-fall.is-caught,
@@ -412,7 +409,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 :root[data-motion="off"] .gx-stars.is-hit,
 :root[data-motion="off"] .gx-sky.is-hit,
 :root[data-motion="off"] .gx-ciph__cell.is-new .gx-ciph__p{animation:none}
-:root[data-motion="off"] .gx-fireworks{display:none}
 
 /* With reduced motion nothing on a game's stage moves or fades: every
    transition there is off too, not only the animations named above

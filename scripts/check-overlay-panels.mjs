@@ -24,7 +24,7 @@
         7 November 2026 put both at the top right, Settings as a button
         of its own), the site search, Alt+S (the Settings row of a test's More menu went with that menu in release 80); on a phone the menu's Settings row (the You tab is a
         link to the You page since the quiet redesign, decision 6); the
-        results card's View stats. The page underneath is the same
+        results card's All your runs. The page underneath is the same
         document (a mark left on it survives), at the same address
         once the dialog closes.
      B. A run going on is paused, never ended: the keys typed are all
@@ -231,7 +231,8 @@ for (const [name, url] of [["the practice page", "/practice/"], ["the home page"
     await ctx.close();
   }
 }
-/* The results card's View stats. */
+/* The results card's All your runs, in Against your record, which a test has
+   once three earlier runs of it are kept. */
 {
   const { ctx, p } = await open("/practice/?mode=words&words=10");
   const text = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
@@ -239,13 +240,21 @@ for (const [name, url] of [["the practice page", "/practice/"], ["the home page"
      types, and kept out of the totals Stats counts (22 November 2026). */
   await p.keyboard.type(text, { delay: 100 });
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+  await p.evaluate(async () => { const m = await import("/assets/js/profiles.js?v=" + (window.__cssVersion || "")); m.updateActive((pr) => { for (const i of [1, 2, 3]) pr.sessions.push({ ...pr.sessions[0], id: `before-${i}`, pb: 0 }); return pr; }); window.ttRestart(); });
+  await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  await p.waitForFunction(() => window.__tt && window.__tt.target && !window.__tt.finished);
+  const again = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  await p.keyboard.type(again, { delay: 100 });
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   const before = (await state(p)).address;
-  await p.evaluate(() => { const a = document.querySelector('#tt-results a[href="/stats/"]'); for (let d = a && a.closest("details"); d; d = d.parentElement.closest("details")) d.open = true; a && a.scrollIntoView(); });
-  await p.click('#tt-results a[href="/stats/"]');
+  await p.evaluate(() => { const a = document.querySelector('#tt-results a[href="/stats/#history"]'); for (let d = a && a.closest("details"); d; d = d.parentElement.closest("details")) d.open = true; a && a.scrollIntoView(); });
+  await p.click('#tt-results a[href="/stats/#history"]');
   await ready(p, "stats");
   const s = await state(p);
-  const runs = await p.$eval('#gt-panel [data-tile="sessions"]', (el) => el.textContent.trim());
-  chk(s.open && s.kind === "stats" && s.mark === 7 && runs === "1", "the results card's View stats opens Stats over the card, with the run in it", `${JSON.stringify(s)} runs=${runs}`);
+  const runs = await p.waitForFunction(() => { const e = document.querySelector("#gt-panel [data-history-count]"); return e && e.textContent; }, null, { timeout: 15000 }).then((h) => h.jsonValue(), () => "");
+  chk(s.open && s.kind === "stats" && s.mark === 7 && runs === "5 runs", "the results card's All your runs opens Stats over the card at the list of them, this one among them", `${JSON.stringify(s)} runs=${runs}`);
+  await p.evaluate(() => { const b = document.querySelector('#gt-panel a[href="/stats/"], #gt-panel a[href="/stats/#summary"], #gt-panel a[href="#summary"]'); if (b) b.click(); });
+  await p.waitForFunction(() => { const e = document.querySelector("#gt-panel #summary-svg"); return e && e.getBoundingClientRect().width > 0; }, null, { timeout: 8000 }).catch(() => {});
   /* Charts drawn to the width of their boxes, measured with the dialog showing. */
   const chart = await p.evaluate(() => {
     const svg = document.querySelector("#gt-panel #summary-svg");

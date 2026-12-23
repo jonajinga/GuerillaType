@@ -225,10 +225,10 @@ const PARTS = {
       });
       await p.reload({ waitUntil: "load" });
       await seen(p, "#now .stats-move");
-      const r = await p.evaluate(() => { const v = document.querySelector('[data-now="wpm"]'), mv = v.querySelector(".stats-move > [aria-hidden]"), k = document.getElementById("now-key"); return { said: v.textContent.replace(/\s+/g, " "), dir: v.querySelector(".stats-move").dataset.dir, arrow: !!mv.querySelector("svg"), key: !k.hidden && !!k.querySelector(".key-cap"), pct: k.textContent, words: !!document.getElementById("now-words"), faces: new Set([...document.querySelectorAll("#now .glist__value")].map((e) => getComputedStyle(e).fontFamily)).size }; });
+      const r = await p.evaluate(() => { const v = document.querySelector('[data-now="wpm"]'), mv = v.querySelector(".stats-move > [aria-hidden]"), k = document.getElementById("now-key"); return { said: v.textContent.replace(/\s+/g, " "), dir: v.querySelector(".stats-move").dataset.dir, arrow: !!mv.querySelector("svg"), key: !k.hidden && !!k.querySelector(".fig-cap"), pct: k.textContent, words: !!document.getElementById("now-words"), faces: new Set([...document.querySelectorAll("#now .fig-row__fig, #now .fig-note__fig")].map((e) => getComputedStyle(e).fontFamily)).size }; });
       chk(r.dir === "up" && r.arrow && /4\.00 wpm higher than last month, at 64\.00 wpm$/.test(r.said), `Stats, This month, ${width} px: an arrow and how far, before the figure, and the whole of it in words for a screen reader`, r);
       chk(r.key && /\d%$/.test(r.pct.trim()) && !r.words && r.faces === 1, `Stats, This month, ${width} px: the key missed most is the last row, and no sentence repeats the table`, r);
-      chk((await lines(p, '#now .glist__value')).every((n) => n === 1), `Stats, This month, ${width} px: every figure on one line`);
+      chk((await lines(p, '#now .fig-row__fig')).every((n) => n === 1), `Stats, This month, ${width} px: every figure on one line`);
       await done();
     }
   },

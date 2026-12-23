@@ -131,7 +131,7 @@ export function openKeyCard({ keys, first, layoutId, start }) {
     <div class="dialog__body">
       ${cardKeyboard({ keys: words.keys, first, shift: words.shift, layoutId })}
       <ul class="key-card__lines">${words.lines.map((l) => `<li>${l}</li>`).join("")}</ul>
-      <button type="button" class="btn btn--primary key-card__start" data-key-card-close autofocus>Start</button>
+      <button type="button" class="btn btn--primary key-card__start" data-start-key data-key-card-close autofocus>Start</button>
     </div>`;
   for (const b of d.querySelectorAll("[data-key-card-close]")) b.addEventListener("click", () => d.close());
   /* A press on the page behind closes it too. */

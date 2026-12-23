@@ -26,6 +26,11 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 {%- macro fig(label, attr, key, init, sub, subInit) -%}
 <div class="glist__row"><span class="glist__label">{{ label | safe }}{% if sub %}<span class="glist__sub" data-tip-sub data-{{ attr }}="{{ sub }}">{{ subInit | safe }}</span>{% endif %}</span><span class="glist__value" data-{{ attr }}="{{ key }}">{{ init }}</span></div>
 {%- endmacro -%}
+{#- A figure as a bar (util/figures.js, barHtml; plans/plain-to-seen.md):
+    its name with its line in a tip, the bar, and the figure at its end. -#}
+{%- macro bar(label, attr, key, init, sub, subInit) -%}
+<div class="fig-row"><span class="fig-row__name"><span>{{ label }}{% if sub %}<span class="glist__sub" data-tip-sub data-{{ attr }}="{{ sub }}">{{ subInit | safe }}</span>{% endif %}</span></span><span class="fig-bar fig-bar--track" aria-hidden="true" data-bar="{{ key }}"></span><span class="fig-row__fig" data-{{ attr }}="{{ key }}">{{ init }}</span></div>
+{%- endmacro -%}
 {%- macro head(id, title, guide, about, extra, lead) -%}
 <div class="stats-section__title"><h3 id="{{ id }}" tabindex="-1">{{ lead | safe }}{{ title }}</h3>{% if guide %}<a class="info-btn info-btn--hang" href="{{ guide | guideHref }}" aria-label="About {{ about }}">{% inlineSvg "info" %}</a>{% endif %}{{ extra | safe }}</div>
 {%- endmacro -%}
@@ -165,7 +170,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 
   {# With no runs yet: one line and one button. The short script above
      the markup shows it before the first paint. #}
-  {{ apple.empty("Type your first test and your stats will appear here.", "Start a 30-second test", { cls: "stats-first", href: "/practice/?mode=time&duration=30", btnCls: "stats-cta" }) }}
+  {{ apple.empty("Type your first test and your stats will appear here.", "Start a 30-second test", { start: true, cls: "stats-first", href: "/practice/?mode=time&duration=30", btnCls: "stats-cta" }) }}
 
   <div class="stats-sum">
     {#- 7 days is today and the six days before it, 30 days and 12 months
@@ -267,26 +272,31 @@ description: "Your progress: your speed over time, a calendar of the days you pr
      last month, and the key missed most often. #}
   <section class="stats-section" id="now">
     {{ head("now-title", "This month", "this-month", "this month's figures") }}
-    <div class="glist"><div class="glist__rows" id="now-tiles">
-      {{ fig("Average speed", "now", "wpm", "None yet", "wpmSub", "&nbsp;") }}
-      {{ fig("Average accuracy", "now", "acc", "None yet", "accSub", "&nbsp;") }}
-      {{ fig("Time typed", "now", "hours", "None yet", "hoursSub", "&nbsp;") }}
-      {{ fig("Words typed", "now", "words", "0", "wordsSub", "&nbsp;") }}
-      {{ fig("Days practiced", "now", "days", "0", "daysSub", "&nbsp;") }}
-      <div class="glist__row" id="now-key" hidden><span class="glist__label">Most missed key</span><span class="glist__value" data-now="key"></span></div>
-    </div></div>
+    <div class="fig-card">
+      <div class="fig-rows" id="now-tiles">
+        {{ bar("Speed", "now", "wpm", "None yet", "wpmSub", "&nbsp;") }}
+        {{ bar("Accuracy", "now", "acc", "None yet", "accSub", "&nbsp;") }}
+        {{ bar("Time", "now", "hours", "None yet", "hoursSub", "&nbsp;") }}
+        {{ bar("Words", "now", "words", "0", "wordsSub", "&nbsp;") }}
+        {{ bar("Days", "now", "days", "0", "daysSub", "&nbsp;") }}
+      </div>
+      <p class="fig-key" id="now-mark" aria-hidden="true" hidden><i></i>Last month</p>
+      <p class="fig-note" id="now-key" hidden><span>Most missed key</span><span class="fig-note__fig" data-now="key"></span></p>
+    </div>
   </section>
 
   {# Accuracy that means something (stats/accuracy-view.js). #}
   <section class="stats-section" id="accuracy">
     {{ head("accuracy-title", "Accuracy", "accuracy-in-stats", "the accuracy figures", '<span class="stats-section__note" id="accuracy-note"></span>') }}
-    <div class="glist"><div class="glist__rows" id="accuracy-tiles">
-      {{ fig("Average accuracy", "acc", "average", "None yet", "averageSub", "") }}
-      {{ fig("Clean runs", "acc", "clean", "None yet") }}
-      {{ fig("Errors per 1,000 keys", "acc", "errors", "None yet", "errorsSub", "") }}
-      {{ fig("Accuracy at speed", "acc", "fast", "None yet", "fastSub", "") }}
-      {{ fig("Mistakes fixed", "acc", "fixed", "None yet", "fixedSub", "") }}
-    </div></div>
+    <div class="fig-card">
+      <p class="fig-lead"><b data-acc="average">None yet</b><span class="visually-hidden">average accuracy. <span data-acc="averageSub"></span></span><span class="fig-lead__note" data-tip-row><span data-acc="errors"></span> errors per 1,000 keys<span class="glist__sub" data-tip-sub data-acc="errorsSub"></span></span></p>
+      <div class="fig-rows" id="accuracy-tiles">
+        {{ bar("Faster runs", "acc", "fast", "None yet", "fastSub", "") }}
+        {{ bar("Slower runs", "acc", "slow", "None yet") }}
+        {{ bar("Clean runs", "acc", "clean", "None yet") }}
+        {{ bar("Mistakes fixed", "acc", "fixed", "None yet", "fixedSub", "") }}
+      </div>
+    </div>
   </section>
 
   {# Level and measured speed (engine/skill.js; T7). Filled by stats/skill-view.js;
@@ -550,16 +560,19 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <p class="stats-section__note" id="error-kinds-note"></p>
     {#- Keys you mix up (release 260; engine/confusions.js): each pair
         worth a drill starts one. -#}
-    <p class="mix-ups" id="mix-ups" hidden></p>
+    <div class="fig-card mix-ups" id="mix-ups" hidden></div>
   </section>
   <section class="stats-section" id="early-and-late">
     {{ head("early-and-late-title", "Early and late in a run") }}
     <p class="stats-section__lede" id="error-halves-line"></p>
-    <div class="glist"><div class="glist__rows" id="error-halves">
-      {{ fig("First half", "halves", "early", "None yet") }}
-      {{ fig("Second half", "halves", "late", "None yet") }}
-      {{ fig("Speed, second half", "halves", "pace", "None yet", "paceSub", "") }}
-    </div></div>
+    <div class="fig-card">
+      <div class="fig-rows" id="error-halves">
+        {{ bar("First half", "halves", "early", "None yet") }}
+        {{ bar("Second half", "halves", "late", "None yet") }}
+      </div>
+      <p class="fig-key">Errors per 1,000 keys</p>
+      <p class="fig-note" data-tip-row><span>Speed, second half<span class="glist__sub" data-tip-sub data-halves="paceSub"></span></span><b data-halves="pace">None yet</b></p>
+    </div>
   </section>
 </section>
 
@@ -579,7 +592,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <div class="missed-words" id="missed-words-list"></div>
     <div class="glist" id="slow-words-box" hidden><ol class="glist__rows slow-words" id="slow-words-list"></ol></div>
     <div class="stats-section__actions">
-      <a class="btn btn--primary" id="word-list-practice" href="/practice/?mode=words&words=25&lang=missed">Practice these</a>
+      <a class="btn btn--primary" id="word-list-practice" data-start-key href="/practice/?mode=words&words=25&lang=missed">Practice these</a>
       <button type="button" class="btn" id="missed-words-reset">Clear</button>
     </div>
   </section>

@@ -13,8 +13,9 @@
    takes its new state at once. Going back a word is never played.
 
    `box` names one of the drawing's places; left out, the wide one is
-   used where the frame is wide and the narrow one where it is not. The
-   land goes on past every place, so nothing is cut off by the frame. */
+   used where the frame is wide and the narrow one where it is not, and
+   data-box says which, so that a diagram can leave its small words out
+   of a narrow one. The land goes on past every place, so nothing is cut off by the frame. */
 
 import { draw } from "./shape.js";
 import { reducedMotion } from "../util/motion.js";
@@ -38,7 +39,7 @@ export function mountScene(host, scene, { set = {}, box = "", day = false } = {}
     const r = host.getBoundingClientRect();
     if (!r.width || !r.height) return;
     const now = r.width / r.height >= WIDE_FROM ? "wide" : "narrow";
-    if (now !== place) { place = now; el.setAttribute("viewBox", scene.boxes[now]); }
+    if (now !== place) { place = el.dataset.box = now; el.setAttribute("viewBox", scene.boxes[now]); }
   };
   if (!box) {
     fit();

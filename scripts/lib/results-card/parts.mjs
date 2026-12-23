@@ -15,7 +15,7 @@
         has no words above the numbers but the short line of what the run
         was, with one i that says what the figures count. There is no More
         menu (December 22, 2026): Share this test is at the end of the
-        Share sheet's ways to share, and Edit this card is the last button
+        Share sheet's ways to share, and Arrange this card is the last button
         of Details. The chart is in the
         Chart section of Details (December 8, 2026), drawn at
         the section's width with its tick text at 12 px or more, and no
@@ -33,7 +33,7 @@
         the XP tally when the run raised XP (release 346, with the level
         and its band in its words), each word, the keys
         that slowed you down, the tags, a replay and every other action
-        (View stats, Send feedback, Leave a review, Practice weak keys);
+        (Practice weak keys, Arrange this card), and none that is not about the run;
         and it is remembered, open on the next run and closed on the one
         after it was closed.
      F. Enter, with the card's heading focused as the card leaves it,
@@ -55,7 +55,7 @@
      K. A Repeat of a quote, the fullest card a test makes (its setup,
         why it set no best for its length, and the quote's own best),
         still fits the first screen at every size.
-     M. The time typed today is a row of Compared with you, Today: "Under a
+     M. The time typed today is a row of Against your record, Today: "Under a
         minute", "18 min", "1 h 5 min", the tests' time only, as Stats
         counts it. It was on the card's face from release 91 to December 22,
         2026, where it was not about the run.
@@ -69,7 +69,7 @@
      L. The layout (util/results-layout.js; the owner's request of 8
         November 2026): Standard is the board's card above; Minimal and
         Everything; a custom layout's order, hidden parts, top row and
-        chart; Enter with the actions hidden; and Edit this card, in
+        chart; Enter with the actions hidden; and Arrange this card, in
         Details, which opens the editor over the card, with a preview of
         the run just typed.
      R. (the audit of December 9, 2026) Every part shown and every
@@ -305,7 +305,7 @@ for (const size of [
     chk(!!c && c.raw, `A. ${size.name}: and raw speed and consistency sit under it, in the same section`);
   }
   /* What the More menu held: Share this test is among the ways to share,
-     and Edit this card is the last button of Details (E). */
+     and Arrange this card is the last button of Details (E). */
   {
     await pressShare(p);
     await p.waitForSelector("#share-sheet[open]", { timeout: 8000 });
@@ -444,7 +444,7 @@ for (const size of [
   /* The line's link opens Details at Earned and moves focus
      to its heading. */
   const closedAtFirst = await p.evaluate(() => [...document.querySelectorAll(".results__section")].every((s) => s.open === false));
-  chk(closedAtFirst, `C. ${size.name}: with no choice remembered, every section starts closed, Coaching too (release 450)`, closedAtFirst);
+  chk(closedAtFirst, `C. ${size.name}: with no choice remembered, every section starts closed, What to train too (release 450)`, closedAtFirst);
   const control = await p.evaluate(() => { const b = document.querySelector(".results__earned-link"); const d = b && document.getElementById(b.getAttribute("aria-describedby")); return { tag: b && b.tagName, text: b && b.getAttribute("aria-label"), line: [...b.querySelectorAll(".results__fig")].map((f) => f.getAttribute("data-tip")).join(" | "), hint: d ? d.textContent.trim() : "", links: document.querySelectorAll(".results__earned-box a").length }; });
   chk(control.tag === "BUTTON" && /^Earned .+\.$/.test(control.text) && control.line.length > 0 && control.line.split(" | ").every((tip) => control.text.includes(tip.split(" ")[0])) && /what each was for/i.test(control.hint) && control.links === 0, `C. ${size.name}: the earned line is the button that opens Earned, described by a hidden sentence`, JSON.stringify(control));
   /* December 22, 2026 (question 8 of the card's evaluation): the word
@@ -552,8 +552,8 @@ for (const size of [
   chk(det.open, `E. ${size.name}: Details opens`);
   chk(/correct.*incorrect.*extra.*missed/.test(det.chars), `E. ${size.name}: it holds the four character counts`, det.chars);
   chk(det.raw, `E. ${size.name}: raw speed and consistency`, JSON.stringify(det.raw));
-  chk(det.timeRow === 0 && /^Today\s*\S/.test(det.today) && !det.face, `E. ${size.name}: This run has no Time row; the time typed today is a row of Compared with you, and not on the card's face`, JSON.stringify([det.timeRow, det.today, det.face]));
-  chk(det.last === "Edit this card /settings/#results-card", `E. ${size.name}: Edit this card is the last button, and leads to the card's layout`, det.last);
+  chk(det.timeRow === 0 && !det.today && !det.face, `E. ${size.name}: Run log has no Time row, and a first run has nothing to stand against, nor the time typed today on its face`, JSON.stringify([det.timeRow, det.today, det.face]));
+  chk(det.last === "Arrange this card /settings/#results-card", `E. ${size.name}: Arrange this card is the last button, and leads to the card's layout`, det.last);
   /* The measured speed is what skill measures (engine/skill.js): a run that raised it has the
      tally, its rise the earned line's, and its words the speed before and after and the level and band;
      a run that did not has none. */
@@ -561,12 +561,13 @@ for (const size of [
   chk(xpN
     ? det.xp && det.xpGain === `+${xpN} wpm` && det.xpBar && /^Measured speed on .+: [\d.,]+ wpm before this run, [\d.,]+ wpm now\.( New level\.)? Level \d+ on .+: \d+ up to \d+ wpm\./.test(det.xpTip) && !/\bXP\b/.test(det.xpTip)
     : !det.xp, `E. ${size.name}: the measured speed tally, with its level bar and its words, when the run raised it, and none when it did not`, JSON.stringify([det.xp, det.xpGain, det.xpTip, det.xpFace]));
-  chk(det.words === 10 && (det.weak || !firstRun.keysShown), `E. ${size.name}: each word and the keys that slowed you down (once three keys have five presses, release 247), under Coaching`, JSON.stringify([det.words, det.weak, firstRun.keysShown]));
+  chk(det.words === 10 && (det.weak || !firstRun.keysShown), `E. ${size.name}: each word and the keys that slowed you down (once three keys have five presses, release 247), under What to train`, JSON.stringify([det.words, det.weak, firstRun.keysShown]));
   chk(det.tags > 0, `E. ${size.name}: the run's tags, in one button's list`, String(det.tags));
   chk(det.replay, `E. ${size.name}: and a replay of the run`);
-  for (const a of ["View stats", "Send feedback", "Leave a review", "Practice weak keys", "Edit this card"]) {
+  for (const a of [...(det.weak ? ["Practice weak keys"] : []), "Arrange this card"]) {
     chk(det.more.includes(a), `E. ${size.name}: ${a} is in Details`, JSON.stringify(det.more));
   }
+  chk(!det.more.some((a) => /^(View stats|Send feedback|Leave a review)$/.test(a)), `E. ${size.name}: and nothing there that is not about the run`, JSON.stringify(det.more));
   chk(det.share === 1 && !det.shareInDetails && await p.evaluate(() => !!document.querySelector("#tt-results .results__actions > #tt-share")), `E. ${size.name}: Share is on the card once, beside Next test`, JSON.stringify([det.share, det.shareInDetails]));
   chk(await p.evaluate(() => { const sm = document.querySelector("#tt-results-details > summary"); return sm.checkVisibility() && sm.textContent.trim() === "Details" && sm.getBoundingClientRect().height >= 44; }), `E. ${size.name}: open, its heading shows, and closes it`);
   chk(det.remembered, `E. ${size.name}: opening Details is remembered in the profile`);
@@ -730,7 +731,7 @@ if (want("H")) {
   chk(/^Your keys averaged \d+ ms in this run\.$/.test(row.avg) && /The average leaves out pauses over 2 seconds\./.test(row.info) && /A dashed edge means you missed it\./.test(row.info), "H. the line under them names the run's average; what it leaves out, and what the marks mean, are behind the i", JSON.stringify([row.avg, row.info]));
   /* December 22, 2026: the keyboard is the list. Each marked key takes
      focus and shows its numbers; there is no second row of the same keys. */
-  chk(row.keys.length > 0 && row.keys.every((k) => k.board && k.tab === "0" && k.said === k.tip) && row.inCoaching, "H. the keys are on the keyboard in Coaching, each with the numbers it shows and says", JSON.stringify(row));
+  chk(row.keys.length > 0 && row.keys.every((k) => k.board && k.tab === "0" && k.said === k.tip) && row.inCoaching, "H. the keys are on the keyboard in What to train, each with the numbers it shows and says", JSON.stringify(row));
   chk(row.keys.every((k) => k.key && k.key.trim() !== ""), "H. no space or line end is listed: a pause before a word is reading", JSON.stringify(row.keys.map((k) => k.key)));
   await ctx.close();
 }
@@ -809,7 +810,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   chk(st.layout === "standard" && st.title === "speed" && JSON.stringify(st.side) === '["accuracy","raw","time"]' && st.numbers.length === 0 && st.pbInHead,
     `L. ${size.name}: a new profile's card is Standard, the board's card: the speed very large, accuracy, raw speed and time under it, the personal best right under the speed`, JSON.stringify(st));
   chk(JSON.stringify(st.parts) === '["actions","details"]', `L. ${size.name}: then the actions and Details (the chart is in Details, in Chart)`, JSON.stringify(st.parts));
-  chk(st.edit === "/settings/#results-card" && st.editName === "Edit this card", `L. ${size.name}: the card has Edit this card, in Details, which opens its layout in Settings`, JSON.stringify([st.edit, st.editName]));
+  chk(st.edit === "/settings/#results-card" && st.editName === "Arrange this card", `L. ${size.name}: the card has Arrange this card, in Details, which opens its layout in Settings`, JSON.stringify([st.edit, st.editName]));
 
   await setPrefs({ resultsCard: "minimal" });
   await typeRun(p);
@@ -893,7 +894,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
     await p.waitForFunction(() => !document.querySelector(".gt-panel[open]"), null, { timeout: 5000 }).catch(() => {});
     await p.waitForFunction(() => document.activeElement && document.activeElement.id === "tt-card-edit", null, { timeout: 2000 }).catch(() => {});
     const back = await p.evaluate(() => ({ focus: document.activeElement && document.activeElement.id, card: !document.getElementById("tt-results").hidden }));
-    chk(back.focus === "tt-card-edit" && back.card, "L. closing the editor returns focus to Edit this card, on the card", JSON.stringify(back));
+    chk(back.focus === "tt-card-edit" && back.card, "L. closing the editor returns focus to Arrange this card, on the card", JSON.stringify(back));
   }
   chk(errs.length === 0, `L. ${size.name}: no page errors`, errs.join(" | "));
   await ctx.close();
@@ -945,9 +946,13 @@ if (want("M")) {
     m.updateActive((pr) => { pr.preferences = pr.preferences || {}; pr.preferences.resultsCard = "custom"; pr.preferences.cardHead = cardHead; pr.preferences.cardParts = cardParts; return pr; });
   }, [cardParts, cardHead]);
 
+  /* The section waits for three earlier runs of the test, so three are kept
+     from days before, with nothing in today's time. */
+  await typeRun(p);
+  await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { const base = pr.sessions[0]; for (const i of [1, 2, 3]) pr.sessions.push({ ...base, id: `before-${i}`, at: `2026-11-1${i}T12:00:00.000Z`, pb: 0 }); return pr; }); });
   await typeRun(p);
   let t = await today();
-  chk(t.ms > 0 && t.ms < 60000 && t.title === "Today" && t.sub === "Under a minute" && t.inCompared && t.subs === 1 && !t.face, "M. after one short run, Compared with you has a row, Today: \"Under a minute\"; the run is in it, and the card's face says nothing of today", JSON.stringify(t));
+  chk(t.ms > 0 && t.ms < 60000 && t.title === "Today" && t.sub === "Under a minute" && t.inCompared && t.subs === 1 && !t.face, "M. after two short runs, Against your record has a row, Today: \"Under a minute\"; the runs are in it, and the card's face says nothing of today", JSON.stringify(t));
   chk(t.fs >= 12 && t.cardH <= t.vh, "M. the row is 12 px or more, and the card is no taller than the window", JSON.stringify(t));
   await addToday(18);
   await typeRun(p);
@@ -966,7 +971,7 @@ if (want("M")) {
 }
 
 /* N. No line of the card asks for anything: not feedback (it had one from
-   22 November to 22 December 2026, and Send feedback is in Details), nor a
+   22 November to 22 December 2026, and Send feedback left Details on December 23), nor a
    picture (the declutter, December 9, 2026). */
 if (want("N")) {
   console.log("\nN. nothing asked on the card");
@@ -977,7 +982,7 @@ if (want("N")) {
   for (const n of ["first", "second"]) {
     await typeRun(p);
     const got = await p.evaluate(() => ({ lines: document.querySelectorAll("#tt-assembly, #tt-picture-invite").length, says: /Idea or problem|Make it yours/.test(document.getElementById("tt-results").textContent), send: [...document.querySelectorAll("#tt-results-details .results__more-btn")].some((b) => b.textContent.trim() === "Send feedback") }));
-    chk(got.lines === 0 && !got.says && got.send, `N. the ${n} card of the day asks for nothing, and Send feedback is in Details`, JSON.stringify(got));
+    chk(got.lines === 0 && !got.says && !got.send, `N. the ${n} card of the day asks for nothing`, JSON.stringify(got));
   }
   await ctx.close();
 }
@@ -1050,7 +1055,7 @@ for (const [w, theme] of [[320, "light"], [360, "light"], [390, "light"], [390, 
     const cur = document.querySelector("#tt-results .results__fx");
     const after = cur ? cur.getAnimations({ subtree: true }) : [];
     const ct2 = after.length ? Math.min(...after.map((a) => a.currentTime)) : null;
-    return { same: cur === node, n1: before.length, n2: after.length, ct1, ct2, play: node.querySelector("svg")?.getAttribute("data-fx") || "", fw: !!document.querySelector(".tt-fireworks canvas") };
+    return { same: cur === node, n1: before.length, n2: after.length, ct1, ct2, play: node.querySelector("svg")?.getAttribute("data-fx") || "", fw: !!document.querySelector("canvas.tt-fireworks") };
   });
   chk(fx && fx.same && fx.play === "play" && fx.n1 > 0 && fx.n2 === fx.n1 && fx.ct2 !== null && fx.ct2 >= fx.ct1, `P. ${tag}: a card laid out again keeps the effect, and it goes on from where it was`, JSON.stringify(fx));
   chk(fx && fx.fw, `P. ${tag}: the fireworks are over the page while it plays`, JSON.stringify(fx));
@@ -1083,25 +1088,25 @@ if (want("P effect")) {
     window.dispatchEvent(new Event("gt:results-card"));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const n = document.querySelector("#tt-results .results__fx");
-    return { fx: !!n, play: n ? n.querySelector("svg").getAttribute("data-fx") : "", anims: n ? n.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length : -1, fw: !!document.querySelector(".tt-fireworks") };
+    return { fx: !!n, play: n ? n.querySelector("svg").getAttribute("data-fx") : "", anims: n ? n.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length : -1, moved: await (async () => { const c = document.querySelector("canvas.tt-fireworks"), one = c ? c.toDataURL() : ""; await new Promise((r) => setTimeout(r, 300)); return !c || !one || c.toDataURL() !== one; })() };
   });
-  chk(rm.fx && !rm.play && rm.anims === 0 && !rm.fw, "P. with reduced motion the effect is its still frame, through a new layout too, and no fireworks", JSON.stringify(rm));
+  chk(rm.fx && !rm.play && rm.anims === 0 && !rm.moved, "P. with reduced motion the effect is its still frame, through a new layout too, and the fireworks are one still mark", JSON.stringify(rm));
   await ctx.close();
 }
 
-/* Q. Compared with you (December 8, 2026): this run beside the personal
+/* Q. Against your record (December 8, 2026): this run beside the personal
    best for the same test, and beside its last ten runs (a line, with the
    usual across it), once three earlier runs of the test are kept. A
    first run has nothing to compare. */
 if (want("Q")) {
-  console.log("\nQ. Compared with you");
+  console.log("\nQ. Against your record");
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
   const p = await ctx.newPage();
   await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
   await p.evaluate(() => { try { localStorage.clear(); } catch {} });
   await typeRun(p, { wrong: false });
   const first = await p.evaluate(() => { const s = document.getElementById("results-sec-compared"); return { today: !!document.querySelector("#results-sec-compared #results-today-row"), present: !!s, shown: !!s && !s.hidden, rows: s ? s.querySelectorAll(":scope > .results__section-body > .results__row:not([hidden])").length : 0 }; });
-  chk(first.shown && first.rows === 1 && first.today, "Q. a first run has nothing to compare with, so Compared with you has the time typed today alone", JSON.stringify(first));
+  chk(!first.shown && first.rows === 0 && !first.today, "Q. a first run has nothing to stand against, so the section is left out", JSON.stringify(first));
   /* Four earlier runs of the same test, a best far above this run. */
   await p.evaluate(async () => {
     const m = await import("/assets/js/profiles.js");
@@ -1132,7 +1137,7 @@ if (want("Q")) {
       title: [...document.querySelectorAll("#results-sec-compared .results__row-title")].map((e) => e.textContent.trim()),
     };
   });
-  chk(c.shown && JSON.stringify(c.title) === '["Personal best","Speed","Accuracy","Today"]', "Q. with earlier runs, Compared with you has Personal best, Speed, Accuracy, and Today", JSON.stringify(c.title));
+  chk(c.shown && JSON.stringify(c.title) === '["Personal best","Speed","Accuracy","Today"]', "Q. with earlier runs, Against your record has Personal best, Speed, Accuracy, and Today", JSON.stringify(c.title));
   chk(/^\d+\.\d\d wpm under your best of 400\.00$/.test(c.best || ""), "Q. the personal best row says how far under the best this run was, in the person's unit and decimals", c.best);
   chk(new RegExp(`^Usual \\d+\\.\\d\\d This run ${(c.head || "").replace(".", "\\.")}$`).test(c.speed || "") && (c.verdict === "About your usual" || (c.verdict || "").includes((/Usual ([\d.]+)/.exec(c.speed || "") || [0, "none"])[1])) && /^(Level with|\d+\.\d points (over|under)) your usual \d+\.\d%$/.test(c.acc || ""), "Q. the key names the usual and this run with the figures on the card, and a line says the accuracy against the usual", JSON.stringify([c.speed, c.acc, c.head, c.verdict]));
   chk(!!c.line && c.line.role === "img" && c.line.at && c.line.points === (/oldest first: ([^a-z]+) wpm/.exec(c.line.label) || [0, ""])[1].split(", ").length + 1 && /^Your last \d+ runs of this test before this one, oldest first: .+ wpm\. Your usual is \d+\.\d\d, and this run is \d+\.\d\d\.$/.test(c.line.label), "Q. the last runs are one line, this run its last, marked point, and a screen reader hears each of them, the usual, and this run", JSON.stringify(c.line));

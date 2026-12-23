@@ -39,7 +39,7 @@
   {%- if ft.day %}
   <script>(function(s){var d=new Date();if(s.dataset.day!==("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2))s.classList.add("is-waiting")})(document.currentScript.parentElement)</script>
   {%- endif %}
-  {{ apple.pair({ label: "Start typing", href: ft.type, attrs: 'aria-describedby="kind-feature-title"' }, { label: "Read", href: ft.read, icon: "book-open-text", attrs: 'aria-describedby="kind-feature-title"' }, { cls: "kind-feature__go" }) }}
+  {{ apple.pair({ label: "Start typing", start: true, href: ft.type, attrs: 'aria-describedby="kind-feature-title"' }, { label: "Read", href: ft.read, icon: "book-open-text", attrs: 'aria-describedby="kind-feature-title"' }, { cls: "kind-feature__go" }) }}
 </section>
 {%- endif %}
 {#- Ways to browse, where a kind has too many texts for one list

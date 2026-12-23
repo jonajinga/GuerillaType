@@ -1,6 +1,6 @@
 /* The small controls social-lite (M9) puts on other pages' cards:
 
-     mountRunTags(el, sessionId)    the tags' pop-up button on a results card
+     mountRunTags(el, sessionId)    a run's tags, in Run log on a results card
      mountQuoteMarks(el, id, kind)  the favorite switch and the 1-to-5
                                     rating, on a quote's results card, in
                                     the reader's More, and in the More of a
@@ -17,8 +17,8 @@
    (util/icons.js). */
 
 import { getActive } from "./profiles.js";
-import { setSessionTags, setFavorite, setRating, setItemFavorite, setItemRating } from "./personal.js";
-import { enabledTags, ownTagsOf, tagLabel, cleanTags, TAGS_PER_RUN, isFavorite, ratingOf, isQuoteId, ITEM_KINDS, isItemFavorite, itemRatingOf } from "./engine/social.js";
+import { setSessionTags, addOwnTag, setFavorite, setRating, setItemFavorite, setItemRating } from "./personal.js";
+import { enabledTags, ownTagsOf, tagLabel, cleanTags, TAGS_PER_RUN, OWN_TAG_MAX, isFavorite, ratingOf, isQuoteId, ITEM_KINDS, isItemFavorite, itemRatingOf } from "./engine/social.js";
 import { iconNode } from "./util/icons.js";
 import { menuButton } from "./util/menu-button.js";
 
@@ -34,83 +34,144 @@ function note(el, cls) {
 
 /* ---------------- a run's tags ---------------- */
 
-/* One pop-up button (the owner's rule of November 28, 2026: no chips, and
-   more than three choices is a pop-up button). It says "Add a tag", or the
-   tags the run has, and opens the list of them, each a row with a check.
-   The list stays open while tags are pressed: a run may carry several. */
-export function mountRunTags(el, sessionId) {
+/* The person's three most used tags are buttons, each pressed or not, with how
+   many runs it has gathered: the one place where a row of short buttons is
+   right, since a tag is chosen by its name and a list would hide the names
+   (plans/results-sections.md, section 8). A person who has used none sees one
+   button, Add a tag. A tag the run carries is always one of the buttons,
+   pressed. More tags, beside them, opens the whole list, each a row with a
+   check, and under it a field that makes a new one. The list stays open while
+   tags are pressed: a run may carry several.
+
+   Under a pressed tag that has gathered more than this run, one line leads to
+   those runs in Stats, and says their usual speed in this test when there are
+   enough of them (`usualWith(tag)`, from the page). */
+const QUICK_TAGS = 3;
+export function mountRunTags(el, sessionId, { usualWith = null } = {}) {
   if (!el || typeof sessionId !== "string" || !sessionId) return;
   const run = () => (getActive().sessions || []).find((s) => s && s.id === sessionId) || null;
   if (!run()) return;
   el.textContent = "";
   el.classList.add("run-tags");
-  const label = document.createElement("h4");
-  label.className = "run-tags__label";
-  label.textContent = "Tags";
-  const box = document.createElement("div");
-  box.className = "run-tags__box";
+  const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const label = make("h4", "run-tags__label", "Tags");
+  const box = make("div", "run-tags__box");
   el.append(label, box);
+  const row = make("div", "run-tags__row"), lines = make("div", "run-tags__lines");
+  box.append(row, lines);
   const say = note(box, "run-tags__note");
   const tagsNow = () => cleanTags((run() || {}).tags);
+  /* How many kept runs carry each tag, this one among them. */
+  const counts = () => {
+    const n = new Map();
+    for (const s of getActive().sessions || []) for (const t of cleanTags(s && s.tags)) n.set(t, (n.get(t) || 0) + 1);
+    return n;
+  };
   // A tag the run carries stays on its card even if it is no longer
   // offered in Settings, so it can still be taken off.
   const offer = [...new Set([...enabledTags(getActive()), ...ownTagsOf(getActive()), ...tagsNow()])];
-  if (!offer.length) { say("No tags are offered. Choose some under Settings, Result tags, or write your own in Options, Tags."); return; }
+  const used = counts();
+  const most = offer.filter((t) => used.get(t) > 0).sort((a, b) => used.get(b) - used.get(a) || offer.indexOf(a) - offer.indexOf(b)).slice(0, QUICK_TAGS);
 
-  const anchor = document.createElement("div");
-  anchor.className = "pop-anchor";
-  const btn = document.createElement("button");
+  const toggle = (id) => {
+    const cur = new Set(tagsNow());
+    if (cur.has(id)) cur.delete(id);
+    else if (cur.size >= TAGS_PER_RUN) { say(`A run can carry up to ${TAGS_PER_RUN} tags.`); return; }
+    else cur.add(id);
+    if (!setSessionTags(sessionId, [...cur])) { say(NOT_SAVED); return; }
+    say("");
+    /* The buttons change in place. Drawn again, the pressed one left the page
+       with the keyboard's focus, and the next Enter was the card's own. */
+    paint();
+  };
+
+  const anchor = make("div", "pop-anchor");
+  const btn = make("button", "btn pop-btn run-tags__btn");
   btn.type = "button";
-  btn.className = "btn pop-btn run-tags__btn";
   btn.id = `run-tags-${sessionId}`;
   btn.setAttribute("aria-expanded", "false");
   btn.setAttribute("aria-controls", `${btn.id}-list`);
-  const text = document.createElement("span");
-  text.className = "pop-btn__text";
-  const chev = document.createElement("span");
-  chev.className = "pop-btn__chev";
+  const text = make("span", "pop-btn__text");
+  const chev = make("span", "pop-btn__chev");
   chev.append(iconNode("chevron-down"));
-  btn.append(iconNode("tag"), text, chev);
-  const list = document.createElement("div");
-  list.className = "more-menu pop-menu run-tags__list";
+  btn.append(text, chev);
+  const list = make("div", "more-menu pop-menu run-tags__list");
   list.id = `${btn.id}-list`;
   list.setAttribute("role", "group");
   list.setAttribute("aria-label", "Tags");
   list.hidden = true;
   anchor.append(btn, list);
-  box.prepend(anchor);
-
-  const paint = () => {
-    const have = tagsNow(), names = have.map(tagLabel).join(", ");
-    text.textContent = names || "Add a tag";
-    if (names) btn.setAttribute("aria-label", `Tags on this run: ${names}`); else btn.removeAttribute("aria-label");
-    for (const b of list.children) b.setAttribute("aria-pressed", String(have.includes(b.dataset.tag)));
-  };
-  for (const id of offer) {
-    const b = document.createElement("button");
+  row.append(anchor);
+  /* A button for one of the most used, or for a tag this run carries. It
+     stays once it is there, so a tag taken off can be put back. */
+  const quick = new Map();
+  const addQuick = (id) => {
+    const b = make("button", "btn run-tags__quick");
     b.type = "button";
-    b.className = "more-menu__item";
+    b.dataset.quickTag = id;
+    b.append(make("span", "run-tags__name", tagLabel(id)), " ", make("span", "run-tags__n"));
+    b.addEventListener("click", () => toggle(id));
+    row.insertBefore(b, anchor);
+    quick.set(id, b);
+  };
+  for (const id of new Set([...most, ...tagsNow()])) addQuick(id);
+  const mark = quick.size ? null : iconNode("tag");
+  if (mark) btn.prepend(mark);
+
+  const addRow = (id, before = null) => {
+    const b = make("button", "more-menu__item");
+    b.type = "button";
     b.dataset.tag = id;
     b.dataset.keepOpen = "";
-    const name = document.createElement("span");
-    name.className = "more-menu__label";
-    name.textContent = tagLabel(id);
-    const check = document.createElement("span");
-    check.className = "more-menu__check";
+    const check = make("span", "more-menu__check");
     check.append(iconNode("check"));
-    b.append(name, check);
-    b.addEventListener("click", () => {
-      const cur = new Set(tagsNow());
-      if (cur.has(id)) cur.delete(id);
-      else if (cur.size >= TAGS_PER_RUN) { say(`A run can carry up to ${TAGS_PER_RUN} tags.`); return; }
-      else cur.add(id);
-      if (!setSessionTags(sessionId, [...cur])) { say(NOT_SAVED); return; }
-      say("");
-      /* The rows change in place. Drawn again, the pressed one left the page
-         with the keyboard's focus, and the next Enter was the card's own. */
-      paint();
-    });
-    list.append(b);
+    b.append(make("span", "more-menu__label", tagLabel(id)), check);
+    b.addEventListener("click", () => toggle(id));
+    list.insertBefore(b, before);
+  };
+  for (const id of offer) addRow(id);
+  /* A tag of your own, made here and put on this run. */
+  const form = make("form", "run-tags__new");
+  const field = make("input", "run-tags__field");
+  field.type = "text"; field.maxLength = OWN_TAG_MAX; field.autocomplete = "off"; field.placeholder = "Your own tag";
+  field.setAttribute("aria-label", "Your own tag");
+  const add = make("button", "btn run-tags__add", "Add");
+  add.type = "submit";
+  const wrong = make("p", "run-tags__wrong");
+  wrong.setAttribute("role", "status");
+  form.append(field, add, wrong);
+  list.append(form);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const made = addOwnTag(field.value, false);
+    if (made.error || !made.id) { wrong.textContent = made.error || NOT_SAVED; field.focus(); return; }
+    wrong.textContent = "";
+    field.value = "";
+    if (![...list.querySelectorAll("[data-tag]")].some((b) => b.dataset.tag === made.id)) addRow(made.id, form);
+    if (!tagsNow().includes(made.id)) toggle(made.id);
+    field.focus();
+  });
+
+  function paint() {
+    const have = tagsNow(), n = counts();
+    for (const id of have) if (!quick.has(id)) addQuick(id);
+    for (const [id, b] of quick) {
+      const k = n.get(id) || 0;
+      b.setAttribute("aria-pressed", String(have.includes(id)));
+      b.querySelector(".run-tags__n").textContent = `${k.toLocaleString("en-US")} ${k === 1 ? "run" : "runs"}`;
+    }
+    text.textContent = quick.size ? "More tags" : "Add a tag";
+    if (mark && quick.size) mark.remove();
+    for (const b of list.querySelectorAll("[data-tag]")) b.setAttribute("aria-pressed", String(have.includes(b.dataset.tag)));
+    lines.textContent = "";
+    for (const id of have.filter((t) => n.get(t) > 1)) {
+      const p = make("p", "run-tags__line"), usual = usualWith ? usualWith(id) : "", name = tagLabel(id);
+      if (usual) p.append(make("span", "", `With ${name}: usual ${usual}`));
+      const a = make("a", "btn btn--small results__more-btn", `Runs tagged ${name}`);
+      a.href = `/stats/?tag=${encodeURIComponent(id)}#history`;
+      p.append(a);
+      lines.append(p);
+    }
   }
   paint();
   menuButton(btn, list);

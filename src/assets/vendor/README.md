@@ -17,10 +17,9 @@ version can never be mixed with a cached old one.
 | `fflate-0.8.2/` | importing an EPUB on the your-texts page (`src/assets/js/engine/import-parsers.js`) |
 | `pdfjs-4.5.136/` | importing a PDF, same file |
 | `animejs-4.5.0/` | Star Shooter's motion: the ship's turn, the shots and the bursts (`src/assets/js/games/stars.js`) |
-| `fireworks-2.10.8/` | Star Shooter's new personal best, same file |
 | `tesseract-7.0.0/` | reading a PDF that holds pictures of pages, on Add a text: only when a person presses Read the pages (`src/assets/js/engine/scan-read.js`, the one module that names this folder) |
 
-## D3, Tippy, fflate, PDF.js, anime.js and fireworks-js
+## D3, Tippy, fflate, PDF.js and anime.js
 
 Until 31 October 2026 these came from esm.sh at run time. The owner
 decided that all outside code is served from this site (plans/app.md,
@@ -34,8 +33,8 @@ single-file ES modules, `pdf.min.mjs` and `pdf.worker.min.mjs`, which
 are copied unmodified. Each folder holds the library's licence; Tippy's
 also holds Popper's, since its bundle contains Popper.
 
-anime.js and fireworks-js (both MIT) were added in release 110 for Star
-Shooter and never came from another server. The anime.js bundle holds
+anime.js (MIT) was added in release 110 for Star Shooter and never
+came from another server. The anime.js bundle holds
 only the part the game imports (`animate`); add a name to its entry in the script before a page
 imports anything else.
 

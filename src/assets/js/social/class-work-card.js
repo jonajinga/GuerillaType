@@ -79,6 +79,7 @@ function card(src, place) {
   what.textContent = `${workText(w.work)}. ${src.by}`;
   const go = document.createElement("a");
   go.className = "btn btn--primary class-work__go";
+  go.dataset.startKey = "";
   go.href = workHref(w.work, getActive());
   go.textContent = "Start it";
   sec.append(top, what);

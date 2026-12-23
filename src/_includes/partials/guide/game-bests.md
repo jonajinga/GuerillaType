@@ -38,7 +38,7 @@ A game's best belongs to its mode alone. Your word list, punctuation, and the ru
 4. On the [games page](/games/), on each game's tile as **Best**: the highest of its modes.
 5. In [Stats](/stats/), for each game and mode: your best score, the rounds you kept, your wins in Typing Race and Boss Battle, and when you last played.
 
-A new best can set off fireworks. [Fireworks on a new best](/settings/after-a-run/#pref-bestFireworks) turns them off, and they never show when your device asks for less motion.
+A new best can set off fireworks. They are larger the more you beat your last best by. [Fireworks on a new best](/settings/after-a-run/#pref-bestFireworks) turns them off.
 
 {% if site.accounts.enabled %}
 ### Game bests on your devices

@@ -603,6 +603,10 @@ test("achievements, lesson bests and lesson history join; the per-lesson index i
   a.p.lessonBests = { 3: { wpm: 30, acc: 95, at: "2026-03-01T00:00:00.000Z" } };
   a.p.storiesDone = { crow: { wpm: 30, acc: 99, at: "2026-12-24T00:00:00.000Z" } };
   b.p.storiesDone = { crow: { wpm: 34, acc: 96, at: "2026-12-25T00:00:00.000Z" } };
+  /* A unit's newer check wins, better or worse, since the day it comes back follows from it. */
+  a.p.courseUnits = { "biology-cell": { typed: "2026-12-24T00:00:00.000Z", at: "2026-12-24T00:00:00.000Z", right: 6, of: 6, round: 1, due: "2026-12-26T00:00:00.000Z" } };
+  b.p.courseUnits = { "biology-cell": { typed: "2026-12-24T00:00:00.000Z", at: "2026-12-26T00:00:00.000Z", right: 2, of: 4, round: 2, due: "2027-01-02T00:00:00.000Z" } };
+  b.p.courseTerms = { "biology-cell:nucleus": { box: 1, due: "2026-12-28T00:00:00.000Z" } };
   b.p.lessonBests = { 3: { wpm: 41, acc: 92, at: "2026-03-02T00:00:00.000Z" }, 4: { wpm: 20, acc: 91, at: "2026-03-02T00:00:00.000Z" } };
   a.p.lessonResults = [{ lessonId: 3, sessionId: "s1", at: "2026-03-01T00:00:00.000Z", wpm: 30 }];
   b.p.lessonResults = [{ lessonId: 3, sessionId: "s2", at: "2026-03-02T00:00:00.000Z", wpm: 41 }, { lessonId: 4, sessionId: "s3", at: "2026-03-02T01:00:00.000Z", wpm: 20 }];
@@ -610,6 +614,9 @@ test("achievements, lesson bests and lesson history join; the per-lesson index i
   eq(a.p.achievements, ["first-steps", "night-owl"]);
   assert.equal(a.p.lessonBests[3].wpm, 41);
   assert.equal(a.p.storiesDone.crow.wpm, 34);
+  assert.equal(a.p.courseUnits["biology-cell"].round, 2);
+  assert.ok(!Object.keys(a.p.courseTerms || {}).length, "the words missed in a check never leave the browser");
+  assert.ok(!JSON.stringify(upload(b)).includes("courseTerms"), "nor stand in what is sent");
   assert.equal(a.p.lessonBests[4].wpm, 20);
   eq(a.p.sessionsByLesson, { 3: ["s2", "s1"], 4: ["s3"] });
 });

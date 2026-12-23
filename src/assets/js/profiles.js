@@ -261,14 +261,15 @@ const DEFAULT_PREFERENCES = {
        focusBlur         the words blurred while the text lacks the keyboard
                          (release 221); off shows them sharp
        glarses           the results card hidden, the numbers in the console
-       bestFireworks     a few seconds of fireworks on any new personal best
+       bestFireworks     fireworks on any new personal best
+                         (fx/best-fireworks.js); a still mark with less motion
+       bestSound         and their sound
        askCoach          the coach's field on /coach/, in the build with accounts
                          (release 433); off, the field and every word of it
                          leave the page and the account service is never asked
-       coachCard         the Coaching section of the results card (release 408)
+       coachCard         the advice in What to train on the results card (release 408)
        resultsJump       the page scrolls to the results card when a run ends;
                          off, it stays where it is (polish S1)
-                         (fx/best-fireworks.js); never with reduced motion
        replayColors      "letters" | "words": how the replay colors speed
                          (share/replay.js; polish S2)
        fpsLimit          0 (none) | 60 | 30 | 15: frames a second for the
@@ -283,7 +284,7 @@ const DEFAULT_PREFERENCES = {
        teasing           a teasing remark on the results card */
   lockCorrectWords: false, ignoreLeadSpace: false, minBurstMode: "fixed", quickEnd: true,
   hideExtraLetters: false, liveBurst: "seconds", timerFlash: false, tapeBy: "letter",
-  showKeyTips: true, focusWarning: false, focusBlur: true, glarses: false, bestFireworks: true, coachCard: true, resultsJump: true, replayColors: "letters", fpsLimit: 0,
+  showKeyTips: true, focusWarning: false, focusBlur: true, glarses: false, bestFireworks: true, bestSound: true, coachCard: true, resultsJump: true, replayColors: "letters", fpsLimit: 0,
   errorSoundAlone: false, backgroundFit: "cover", backgroundUrl: "",
   commandList: "flat", recentSearches: true, teasing: false,   // stayed off on 23 November 2026, as the daily goal did (notes/defaults.md)
   /* Ghosts on the daily text (release 59; engine/crowd.js): faint
@@ -469,6 +470,8 @@ export function newProfile(name = "Default") {
     // every profile: tt:lesson-best-<n> and tt:collections.
     lessonBests: {},
     storiesDone: {},           // picture stories finished: { <id>: { wpm, acc, at } }, the best run of each
+    courseUnits: {},           // units of subjects typed and checked: { <id>: { typed, at, right, of, round, due } }
+    courseTerms: {},           // the words missed in a check, each with its box and its day; never synced
     collections: [],
     /* Schema 8: XP and levels, measured from skill (engine/skill.js):
        a table per layout and kind of input, the last reading of each

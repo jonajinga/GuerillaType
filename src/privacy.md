@@ -22,6 +22,7 @@ All of it:
 - What the Coach says. It reads the stats kept in this browser to work out what to practice. Its findings and its plan are worked out here and sent nowhere{% if site.coach.askOn %}; only a question you ask the coach sends anything, as [Ask the coach](#ask-the-coach) says{% endif %}.
 - Your letter practice: for each language and keyboard layout, the letters you have unlocked and each letter's recent speed and accuracy.
 - The picture stories you finished, with your best speed and accuracy in each.
+- The units you typed in Subjects, how many answers of each check were right, and the day the check comes back. A word you missed in a check is kept too, and never leaves this browser. What you type as an answer is not kept.
 - Theme preference, keyboard layout selection.
 - Your tags: the ones you choose before a test, the ones you write yourself, up to 16 characters each, and the tags on each run. Nobody else sees them{% if site.accounts.enabled %}; signed in, they travel only in your sync copy, below{% endif %}.
 - Your presets: each a name you write and a copy of your settings. Nobody else sees them{% if site.accounts.enabled %}; signed in, they travel only in your sync copy, below{% endif %}.
@@ -52,6 +53,7 @@ All of it:
 {%- if site.help.on %}
 - The id of a conversation with me, for the tab you chatted in only, in its `sessionStorage`.{% endif %}{% endif %}
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
+- When you set personal bests, the times of the last few and how large each one's fireworks were, kept for this tab only, in its `sessionStorage`, so that several bests in one sitting do not each set off a long show.
 - When a page's scripts came from two versions of the site and it loaded itself again, the version it did that for, kept for this tab only, in its `sessionStorage`, so it tries once and no more.
 {%- if site.accounts.enabled %}
 - On a class's page, how far the lesson on the big screen has come, for this tab only, in its `sessionStorage`: the keys, the step, and each pupil's minutes when it began, so the class's own can be counted. It goes when the lesson ends.
@@ -501,7 +503,7 @@ Duels, reactions and phrases, and suggestions from friends are on until you turn
 - **Import:** Settings → Import JSON brings it back on another device.
 - **Delete:** Settings → Delete everything deletes everything from this device.
 - **Check it yourself:** The site's code is public, so anyone can read what it does with your data.
-- **Coaching on the results card:** Settings → After a run → Results card → Coaching turns the section off.
+- **What to train, on the results card:** Settings → After a run → Results card → What to train turns the section off.
 {% if site.accounts.enabled %}- **Turn off what others see:** Everything starts on, and each part has its own switch. Public page and each part of it, Show my rating, Show my season honors, Show my flag beside my codename, and Show what I wear are on You → Your public page; Share with friends, its three kinds, and People your friends know are on You → Friends; Post my runs to the boards is on You → Account and under More on the leaderboards page; Leave weekly leagues is on the [leagues page](/leagues/); the person who made a camp turns off Enter the camp league on the [Camp league page](/camp-league/); Count me in camp totals is at the foot of the Camps page; and What can reach you, on your inbox, turns off each kind of notice. Each stays off, on every device, until you turn it back on.
 - **Remove my entries:** On the Leaderboards page, More → Remove my entries takes every entry and keystroke log of yours off every board, immediately.
 {% if site.coach.askOn %}- **Ask the coach:** Settings → Profile and data → Privacy → Ask the coach turns the field off.

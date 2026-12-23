@@ -26,6 +26,10 @@ At the end the whole story stands under its picture. **Type it again** starts it
 
 *A Sad Salad* uses only the keys of the home row, the semicolon, and the space bar. It has no capital letters. You can type it as soon as you have met those keys, and the [lessons page](/lessons/) offers it after the lesson on H, on a layout with that home row.
 
+### A poem as a story
+
+“The Owl and the Pussy-Cat” is Edward Lear's poem, and “Ozymandias” is Percy Bysshe Shelley's, each word for word, with a picture for each line. The owl's is the longest of the stories. “Ozymandias” is for older readers. The curly quotation marks are typed with the plain quotation mark key, and the long dash with the hyphen.
+
 ### Follow the story without the picture
 
 Before you start, choose what to show:
