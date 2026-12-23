@@ -165,7 +165,7 @@ console.log("\n## F. The site's source");
   const groups = (await import("../src/_data/modeGroups.js")).default;
   const g = groups.find((x) => x.id === "games-of-words");
   const lr = g && g.rows.find((r) => r.id === "ladder");
-  chk(lr && lr.name === "Word ladder" && lr.count === LADDERS.length && lr.icon === "git-commit-vertical" && fs.existsSync("src/assets/img/icons/git-commit-vertical.svg") && /lucide/.test(read("src/assets/img/icons/git-commit-vertical.svg")), "Every mode: a row in Games of words beside Word chain, its count from the data, a Lucide icon");
+  chk(lr && lr.name === "Word ladder" && lr.count === LADDERS.length && lr.icon === "wordladder" && fs.existsSync("src/assets/img/icons/wordladder.svg"), "Every mode: a row in Games of words beside Word chain, its count from the data, its own icon");
   const panel = (await import("../src/_data/modePanel.js")).default;
   chk(panel.groups.find((x) => x.id === "quizzes").rows.some((r) => r.id === "ladder" && r.href === "/practice/?mode=ladder"), "the mode bar's panel, in Quizzes");
   const nav = (await import("../src/_data/navigation.js")).default;

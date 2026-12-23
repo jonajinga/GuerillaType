@@ -22,7 +22,7 @@ The section headed **This month**, with the month's name, sits further down Prog
 
 A word is five characters, as in wpm, and months follow your own calendar. The summary's **30 days** is the last 30 days instead, whatever the month.
 
-**Summary in words**, in Settings under [After a run](/settings/after-a-run/#pref-statsSummary), adds a few sentences above those rows. It is on at first. Once this month and last month have 5 runs each, they say how this month's speed and accuracy compare with last month's. If you have pressed a key 50 times or more and missed it about 2 times in 100 or more, they also name the key you miss most often.
+Once this month and last month have 5 runs each, an arrow beside your speed and your accuracy shows how far they moved from last month. If you have pressed a key 50 times or more and missed it about 2 times in 100 or more, the last row names the key you miss most often. **Compare months**, in Settings under [After a run](/settings/after-a-run/#pref-statsSummary), turns both off. It is on at first.
 
 ### What to do with these charts
 

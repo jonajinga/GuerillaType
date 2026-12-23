@@ -17,26 +17,26 @@
 export const EPOCH = "2026-11-01";
 
 /* A kind of pick: the word on its row, what one of it is in a sentence
-   ("a paragraph of a book"), its Lucide icon, and its list in the
+   ("a paragraph of a book"), its icon (the one its list has), and its list in the
    Library, which the row opens until the day's pick is known. */
 export const KINDS = {
-  proverb: { label: "Proverb", one: "a proverb", icon: "scroll-text", list: "/proverbs/" },
-  idiom: { label: "Idiom", one: "an idiom", icon: "message-square", list: "/idioms/" },
-  riddle: { label: "Riddle", one: "a riddle", icon: "puzzle", list: "/riddles/" },
-  twister: { label: "Tongue twister", one: "a tongue twister", icon: "ear", list: "/tongue-twisters/" },
-  fact: { label: "Fact", one: "a fact", icon: "info", list: "/facts/" },
-  selftalk: { label: "Self-talk", one: "a line of self-talk", icon: "hand-heart", list: "/self-talk/" },
-  quote: { label: "Quote", one: "a quote", icon: "quote", list: "/quotes/" },
-  poem: { label: "Poem", one: "a poem", icon: "feather", list: "/poetry/" },
-  song: { label: "Song", one: "a song", icon: "radio", list: "/songs/" },
-  rhyme: { label: "Rhyme", one: "a rhyme", icon: "star", list: "/rhymes/" },
-  book: { label: "Book", one: "a paragraph of a book", icon: "book", list: "/library/" },
-  story: { label: "Story", one: "a paragraph of a story", icon: "book-open-text", list: "/stories/" },
-  myth: { label: "Myth", one: "a myth", icon: "landmark", list: "/myths/" },
-  parable: { label: "Fable or parable", one: "a fable or a parable", icon: "turtle", list: "/parables/" },
-  letter: { label: "Letter", one: "a letter", icon: "inbox", list: "/letters/" },
-  speech: { label: "Speech", one: "a speech", icon: "mic", list: "/speeches/" },
-  daily: { label: "Daily text", one: "the daily text", icon: "keyboard", list: "/practice/?mode=words&words=50&lang=en-1k&daily=1" },
+  proverb: { label: "Proverb", one: "a proverb", icon: "proverbs", list: "/proverbs/" },
+  idiom: { label: "Idiom", one: "an idiom", icon: "idioms", list: "/idioms/" },
+  riddle: { label: "Riddle", one: "a riddle", icon: "riddles", list: "/riddles/" },
+  twister: { label: "Tongue twister", one: "a tongue twister", icon: "twisters", list: "/tongue-twisters/" },
+  fact: { label: "Fact", one: "a fact", icon: "facts", list: "/facts/" },
+  selftalk: { label: "Self-talk", one: "a line of self-talk", icon: "selftalk", list: "/self-talk/" },
+  quote: { label: "Quote", one: "a quote", icon: "quotes", list: "/quotes/" },
+  poem: { label: "Poem", one: "a poem", icon: "poetry", list: "/poetry/" },
+  song: { label: "Song", one: "a song", icon: "songs", list: "/songs/" },
+  rhyme: { label: "Rhyme", one: "a rhyme", icon: "rhymes", list: "/rhymes/" },
+  book: { label: "Book", one: "a paragraph of a book", icon: "books", list: "/library/" },
+  story: { label: "Story", one: "a paragraph of a story", icon: "stories", list: "/stories/" },
+  myth: { label: "Myth", one: "a myth", icon: "myths", list: "/myths/" },
+  parable: { label: "Fable or parable", one: "a fable or a parable", icon: "parables", list: "/parables/" },
+  letter: { label: "Letter", one: "a letter", icon: "letter", list: "/letters/" },
+  speech: { label: "Speech", one: "a speech", icon: "speeches", list: "/speeches/" },
+  daily: { label: "Daily text", one: "the daily text", icon: "dailytext", list: "/practice/?mode=words&words=50&lang=en-1k&daily=1" },
 };
 
 /* The slots, in the order of the page. `cap` is the longest a pick may

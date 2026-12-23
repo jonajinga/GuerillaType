@@ -85,6 +85,19 @@ export function gapLine({ me, rows, unit = "wpm", total }) {
   return `${whole(n)} ${n === 1 ? "typist is" : "typists are"} on it. A run the server accepts gets you a place.`;
 }
 
+/* The same gaps as figures (plans/small-details.md, numbers 4 and 7):
+   [{ to: "12th", by: "1.26", unit: "wpm" }, { to: "10th", ... }], the
+   place above and, past it, the tenth; none in first place, off the
+   board, or while the rows do not hold them. */
+export function gapFigures({ me, rows, unit = "wpm" }) {
+  if (!me || !(me.rank > 1)) return [];
+  const { above, tenth } = targetsFor(me.rank, rows);
+  return [above, tenth && tenth !== above ? tenth : null].filter(Boolean).map((e) => {
+    const [by, u] = gap(e.wpm, me.wpm, unit).split(/\s+/);
+    return { to: ordinal(e.rank), by, unit: u || unit };
+  });
+}
+
 /* The one button's words: "Try for 11th", "Get ranked", "Try again"
    when first. */
 export function goalLabel(me) {

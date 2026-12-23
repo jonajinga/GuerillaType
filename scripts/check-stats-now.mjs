@@ -22,7 +22,7 @@
    Usage: node scripts/check-stats-now.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-stats-now.mjs */
 
-import { nowSummary, plainWords, progressSeries, recordBests, bestHistories, mostMissedKey } from "../src/assets/js/stats/now-view.js";
+import { nowSummary, monthMoves, progressSeries, recordBests, bestHistories, mostMissedKey } from "../src/assets/js/stats/now-view.js";
 
 const B = process.env.BASE_URL || "";
 let pass = 0, fail = 0;
@@ -56,16 +56,17 @@ const sum = nowSummary(P, NOW);
   chk(jan.last.runs === 1 && jan.month.runs === 0, "in January, last month is December of the year before");
 }
 
-console.log("\n## B. The summary in words");
+console.log("\n## B. How the month moved");
 {
-  const sp = (w) => `${Math.round(w)} wpm`;
-  const lines = plainWords(P, sum, sp);
-  chk(lines[0] === `Your average speed this month is ${sp(sum.month.wpm - sum.last.wpm)} higher than last month's, at ${sp(sum.month.wpm)}.`, "it says how speed changed", lines[0]);
-  chk(lines.some((l) => /^Your accuracy is \d+\.\d points higher, at \d+\.\d%\.$/.test(l)), "and accuracy", lines.join(" | "));
-  chk(lines[lines.length - 1] === "You miss the e key most often, about 10 times in 100.", "and the key missed most, a key typed under 50 times left out", lines[lines.length - 1]);
+  const got = monthMoves(P, sum);
+  chk(Math.abs(got.wpm - (sum.month.wpm - sum.last.wpm)) < 1e-9 && got.wpm > 0, "it says how far speed moved", String(got.wpm));
+  chk(got.acc >= 0.5, "and accuracy", String(got.acc));
+  chk(got.key && got.key.key === "e" && Math.round(got.key.rate * 100) === 10, "and the key missed most, a key typed under 50 times left out", JSON.stringify(got.key));
   chk(mostMissedKey({ perKey: { e: { n: 400, errors: 2 } } }) === null, "a key missed under 2 times in 100 is not named");
-  const few = nowSummary({ sessions: sessions.slice(0, 3), daily: {} }, NOW);
-  chk(plainWords({}, few, sp).length === 0, "with fewer than five runs this month it says nothing");
+  const near = monthMoves(P, { month: { runs: 9, wpm: 50.4, acc: 95.2 }, last: { runs: 9, wpm: 50, acc: 95 } });
+  chk(near.wpm === null && near.acc === null, "under 1 wpm, or half a point, is no move", JSON.stringify(near));
+  const few = nowSummary({ sessions: sessions.slice(0, 3), daily: {} }, NOW), none = monthMoves(P, few);
+  chk(none.wpm === null && none.acc === null && none.key === null, "with fewer than five runs this month it says nothing");
 }
 
 console.log("\n## C. Progress over time");
@@ -135,7 +136,7 @@ if (B) {
   await seed({}, runs);
   let got = await p.evaluate(() => ({
     wpm: document.querySelector('[data-now="wpm"]').textContent,
-    words: !document.getElementById("now-words").hidden,
+    words: !!document.querySelector("#now .stats-move") || !document.getElementById("now-key").hidden,
     rows: [...document.querySelectorAll("#progress-rows tr")].map((r) => r.textContent),
     pressed: document.querySelector('#speed-by [aria-pressed="true"]').textContent,
     records: [...document.querySelectorAll("#mode-bests .mode-best__history li")].map((li) => li.textContent.trim()),
@@ -145,7 +146,7 @@ if (B) {
     toc: document.querySelector("#now-title") && document.querySelector("#now-title").textContent,
   }));
   chk(got.wpm === "58.00 wpm", "this month's average speed", got.wpm);
-  chk(!got.words, "the summary in words, on at first, says nothing with three runs this month");
+  chk(!got.words, "the comparison, on at first, says nothing with three runs this month");
   chk(got.pressed === "Week" && got.rows.length === 1 && /New best|Yes$/.test(got.rows[0]), "progress is by week at first, with its best marked", got.rows.join(" | "));
   chk(got.histories.length === 1 && !got.histories[0].open && /^Its history 3 bests$/.test(got.histories[0].summary), "the 30-second best has its history, closed, saying how many bests it holds", JSON.stringify(got.histories));
   chk(got.records.length === 3 && /New best: 61.00 wpm at 96%$/.test(got.records[0].replace(/\s+/g, " ")) && /First best: 55.00 wpm at 96%$/.test(got.records[2].replace(/\s+/g, " ")), "it lists each best, newest first, the oldest the first", got.records.join(" | "));
@@ -161,22 +162,22 @@ if (B) {
   const shown = await p.evaluate(() => document.getElementById("stats-main").dataset.view);
   chk(shown === "runs-and-bests", "/stats/#records-list opens Runs and bests", shown);
   await seed({ statsSummary: true }, runs);
-  got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden, text: document.getElementById("now-words").textContent }));
-  chk(!got.shown, "with the summary on, three runs this month are too few for a sentence", got.text);
+  got = await p.evaluate(() => ({ shown: !!document.querySelector("#now .stats-move"), text: document.querySelector('[data-now="wpm"]').textContent }));
+  chk(!got.shown, "with the comparison on, three runs this month are too few", got.text);
   await seed({ statsSummary: true }, [...runs, mk("r4", 4, 52), mk("r5", 5, 54)]);
-  got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden, text: document.getElementById("now-words").textContent }));
-  chk(!got.shown, "with five runs this month and none last month it says nothing: the tiles beneath already say the average (the declutter, December 9, 2026)", got.text);
+  got = await p.evaluate(() => ({ shown: !!document.querySelector("#now .stats-move"), text: document.querySelector('[data-now="wpm"]').textContent }));
+  chk(!got.shown, "with five runs this month and none last month it says nothing", got.text);
   /* Five runs on the 15th of last month give it something to compare. */
   const ago = Math.round((now.getTime() - new Date(now.getFullYear(), now.getMonth() - 1, 15, 12).getTime()) / 60000);
   const lastMonth = [1, 2, 3, 4, 5].map((i) => mk(`l${i}`, ago + i, 50));
   await seed({ statsSummary: true }, [...runs, mk("r4", 4, 52), mk("r5", 5, 54), ...lastMonth]);
-  got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden, text: document.getElementById("now-words").textContent }));
-  chk(got.shown && got.text === "Your average speed this month is 6.00 wpm higher than last month's, at 56.00 wpm.", "with five runs each month it says how the average moved", got.text);
+  got = await p.evaluate(() => ({ shown: !!document.querySelector("#now .stats-move"), text: document.querySelector('[data-now="wpm"]').textContent }));
+  chk(got.shown && got.text.replace(/\s+/g, " ") === "6.006.00 wpm higher than last month, at 56.00 wpm", "with five runs each month it says how the average moved, and a screen reader hears it in words", got.text);
   await seed({}, [...runs, mk("r4", 4, 52), mk("r5", 5, 54), ...lastMonth]);
-  got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden }));
+  got = await p.evaluate(() => ({ shown: !!document.querySelector("#now .stats-move") }));
   chk(got.shown, "a profile that never touched the switch has it on (23 November 2026)");
   await seed({ statsSummary: false }, [...runs, mk("r4", 4, 52), mk("r5", 5, 54), ...lastMonth]);
-  got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden }));
+  got = await p.evaluate(() => ({ shown: !!document.querySelector("#now .stats-move") }));
   chk(!got.shown, "and one turned off stays off");
   chk(!errors.length, "no page errors", errors.join(" | "));
   await b.close();

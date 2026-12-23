@@ -117,12 +117,12 @@
           {%- else %}<p class="lib-item__line lib-item__line--timed">{% if it.author %}<span class="lib-item__by">{{ it.author }}{% if it.year %}<span class="lib-item__wide"> · {{ it.year }}</span>{% endif %}</span>{% endif %}<span class="lib-item__when">{% if it.author %}&nbsp;·&nbsp;{% endif %}{{ time.type(it.text | length) }}</span></p>{% endif %}
         </div>
         <span class="lib-item__marks"></span>
-        {#- A riddle's answer stays hidden until Show the answer
+        {#- A riddle's answer stays hidden until Answer is pressed
             (corpus-boot.js), outside the row's main part, so the search
             does not read it. Without a script it shows, and the button
             does not (the style below). -#}
         {%- if lib.kind == "riddle" %}
-        <div class="riddle-reveal"><button type="button" class="riddle-show" data-show-answer aria-expanded="false" aria-controls="answer-{{ it.id }}" aria-describedby="t-{{ it.id }}">Show the answer</button><p class="lib-item__line riddle-answer" id="answer-{{ it.id }}" hidden>{{ it.answer }}</p></div>
+        <div class="riddle-reveal"><button type="button" class="riddle-show btn btn--small" data-show-answer aria-expanded="false" aria-controls="answer-{{ it.id }}" aria-describedby="t-{{ it.id }}">Answer{% inlineSvg "chevron-down" %}</button><p class="lib-item__line riddle-answer" id="answer-{{ it.id }}" hidden>{{ it.answer }}</p></div>
         {%- endif %}
         {#- A myth, a recipe and a letter have no page of their own: Read
             opens them in the reader (release 281), as a song's does. -#}

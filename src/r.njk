@@ -60,7 +60,6 @@ hidePageHeader: true
           vouches for it (release 612c; share-boot.js). -#}
       <p class="results__sub" id="tt-shared-unchecked" hidden></p>
       {%- endif %}
-      <p class="results__sub" id="tt-shared-sub" hidden></p>
     </header>
     {#- Whose run it is, with their picture and Add friend (plans/quiet.md,
         the profiles board; release 41b; release 83): only in builds with
@@ -85,6 +84,7 @@ hidePageHeader: true
       <div class="results__meta-wrap">
         <span class="results__pr" data-r="pb" hidden></span>
         <span class="results__meta" data-r="meta"></span>
+        <span class="results__meta results__day" data-r="day"></span>
       </div>
     </div>
     <div class="results__grid">
@@ -92,6 +92,7 @@ hidePageHeader: true
       <div class="results__metric"><span class="results__value" data-r="raw">0</span><span class="results__label">raw</span></div>
       <div class="results__metric"><span class="results__value" data-r="acc">0%</span><span class="results__label">accuracy</span></div>
       <div class="results__metric"><span class="results__value" data-r="con">0%</span><span class="results__label">consistency</span></div>
+      <div class="results__metric" data-tip-touch data-tip-quiet><span class="results__value" data-r="err" aria-hidden="true">0</span><span class="results__label" data-r="err-label" aria-hidden="true">mistakes</span><span class="visually-hidden" id="tt-shared-sub"></span></div>
     </div>
     <p class="results__challenge results__challenge--pass" data-r="ok" hidden></p>
 
@@ -121,7 +122,7 @@ hidePageHeader: true
           <button type="button" class="more-menu__item" role="menuitem" tabindex="-1" id="tt-send-phrase" hidden><span class="more-menu__icon">{% inlineSvg "message-square" %}</span><span class="more-menu__label">Send a phrase</span></button>
           {%- endif %}
           <button type="button" class="more-menu__item" role="menuitem" tabindex="-1" id="tt-reshare"><span class="more-menu__icon">{% inlineSvg "share-2" %}</span><span class="more-menu__label">Share this</span></button>
-          <a class="more-menu__item" role="menuitem" tabindex="-1" href="/stats/"><span class="more-menu__icon">{% inlineSvg "gauge" %}</span><span class="more-menu__label">Your own stats</span></a>
+          <a class="more-menu__item" role="menuitem" tabindex="-1" href="/stats/"><span class="more-menu__icon">{% inlineSvg "stats" %}</span><span class="more-menu__label">Your own stats</span></a>
         </div>
       </div>
     </div>

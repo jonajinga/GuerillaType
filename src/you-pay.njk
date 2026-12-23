@@ -71,14 +71,14 @@
   <noscript><p class="lib-empty">The Pay book needs JavaScript: it is worked out in your browser.</p></noscript>
 
   {#- The kinds' marks, which the script copies into each row: the medal
-      for an achievement, the logbook for a Service milestone, and Lucide
+      for an achievement, the logbook for a Service milestone, and our icons
       for the rest (the owner, December 8, 2026). -#}
-  <template data-mark="mission">{% inlineSvg "target" %}</template>
+  <template data-mark="mission">{% inlineSvg "missions" %}</template>
   <template data-mark="achievement">{{ depotArt.honor(24) | safe }}</template>
   <template data-mark="drop">{% inlineSvg "package" %}</template>
   <template data-mark="service">{{ depotArt.logbook(24) | safe }}</template>
   <template data-mark="depot">{% inlineSvg "store" %}</template>
-  <template data-mark="quarters">{% inlineSvg "house" %}</template>
+  <template data-mark="quarters">{% inlineSvg "quarters" %}</template>
   <template data-mark="trade">{% inlineSvg "arrow-left-right" %}</template>
   <template data-mark="chevron">{% inlineSvg "chevron-right" %}</template>
 

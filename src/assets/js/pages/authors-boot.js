@@ -39,7 +39,7 @@ function titleHtml(t, how) {
 }
 const yearText = (year) => (year == null ? "" : year < 0 ? `${num(-year)} BCE` : String(year));
 const head = (id, label) => `<h2 class="author-works__head" id="${id}">${label}</h2>`;
-const moreBtn = (id, n, many) => (n > SHOWN ? `<button type="button" class="author-works__more" aria-controls="${id}-list">Show all ${num(n)} ${many}</button>` : "");
+const moreBtn = (id, n, many) => (n > SHOWN ? `<button type="button" class="btn author-works__more" aria-controls="${id}-list">Show all ${num(n)} ${many}</button>` : "");
 
 /* The share of a book this device has typed, from the profile, as the
    book's own page counts it (book-reader.njk, totalProgress). */

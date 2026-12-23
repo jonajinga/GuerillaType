@@ -475,7 +475,8 @@ console.log("B, C. Decimals on the card, and charts from zero");
       return p;
     });
   });
-  await typeRun(page, "/practice/?mode=words&words=10", 70);
+  /* Slow enough that ten short words still last long enough to have a chart. */
+  await typeRun(page, "/practice/?mode=words&words=10", 110);
   c = await cardNumbers();
   s = await lastRun();
   const acc2 = c.by.accuracy, raw2 = c.by.raw, cons2 = c.by.consistency;

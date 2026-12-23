@@ -27,7 +27,7 @@
         it (the owner's answer of 23 November 2026). S holds every page,
         those still on STILL too: family B moved every sheet at once.
      A. No arrows in words: no link or button whose text has an arrow
-        character (→ › » ⟶); a row that opens a page ends in Lucide's
+        character (→ › » ⟶); a row that opens a page ends in the
         chevron, drawn by the row.
 
    With BASE_URL, two more for each page that is the Apple way, on one

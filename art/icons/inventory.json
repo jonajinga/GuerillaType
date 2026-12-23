@@ -1,0 +1,4515 @@
+{
+ "summary": {
+  "files": 171,
+  "jsCopies": 86,
+  "fileBytes": 80290,
+  "iconsJsBytes": 19429,
+  "distinctPlaces": 171,
+  "iconsServingOnePlace": 63,
+  "sharedIcons": 46,
+  "unusedIcons": 12,
+  "unused": [
+   "a-arrow-down",
+   "a-arrow-up",
+   "bomb",
+   "circle-question-mark",
+   "door-open",
+   "hand-coins",
+   "menu",
+   "moon",
+   "move-horizontal",
+   "orbit",
+   "rotate-cw",
+   "skip-back"
+  ],
+  "onlyInStatsStock": [
+   "building-2",
+   "coffee",
+   "ribbon",
+   "sun-moon",
+   "wand-sparkles",
+   "worm"
+  ],
+  "noFile": [
+   "arrow-big-up",
+   "corner-down-left",
+   "delete",
+   "keyboard-off",
+   "table",
+   "tag",
+   "trending-down",
+   "trending-up",
+   "video"
+  ],
+  "placesWithMoreThanOneIcon": [
+   {
+    "href": "/practice/?mode=spelling",
+    "icons": [
+     "case-lower",
+     "ear"
+    ]
+   },
+   {
+    "href": "/myths/",
+    "icons": [
+     "castle",
+     "landmark"
+    ]
+   },
+   {
+    "href": "/stats/",
+    "icons": [
+     "chart-column",
+     "gauge"
+    ]
+   },
+   {
+    "href": "/riddles/",
+    "icons": [
+     "circle-help",
+     "puzzle"
+    ]
+   },
+   {
+    "href": "/you/account/",
+    "icons": [
+     "circle-user",
+     "log-in"
+    ]
+   },
+   {
+    "href": "/practice/boss/",
+    "icons": [
+     "crown",
+     "swords"
+    ]
+   },
+   {
+    "href": "/tongue-twisters/",
+    "icons": [
+     "ear",
+     "shuffle"
+    ]
+   },
+   {
+    "href": "/practice/?mode=capitals",
+    "icons": [
+     "globe",
+     "landmark"
+    ]
+   },
+   {
+    "href": "/lessons/",
+    "icons": [
+     "graduation-cap",
+     "list-ordered"
+    ]
+   },
+   {
+    "href": "/self-talk/",
+    "icons": [
+     "hand-heart",
+     "sparkles"
+    ]
+   },
+   {
+    "href": "/contact/",
+    "icons": [
+     "inbox",
+     "message-square-quote"
+    ]
+   },
+   {
+    "href": "/",
+    "icons": [
+     "keyboard",
+     "play"
+    ]
+   },
+   {
+    "href": "/library/encyclopedia/",
+    "icons": [
+     "landmark",
+     "library"
+    ]
+   },
+   {
+    "href": "/songs/",
+    "icons": [
+     "radio",
+     "volume-2"
+    ]
+   },
+   {
+    "href": "/practice/star-shooter/",
+    "icons": [
+     "rocket",
+     "star"
+    ]
+   },
+   {
+    "href": "/proverbs/",
+    "icons": [
+     "scroll-text",
+     "sprout"
+    ]
+   },
+   {
+    "href": "/rhymes/",
+    "icons": [
+     "shell",
+     "star"
+    ]
+   },
+   {
+    "href": "/today/",
+    "icons": [
+     "sparkles",
+     "sun"
+    ]
+   },
+   {
+    "href": "/leaderboards/?board=daily",
+    "icons": [
+     "sun",
+     "trophy"
+    ]
+   }
+  ],
+  "pastedDrawingsWithNoFile": [
+   "src/assets/js/util/results-card-view.js:21",
+   "src/assets/js/util/results-card-view.js:24",
+   "src/assets/js/util/results-card-view.js:29"
+  ],
+  "sharedList": [
+   {
+    "name": "keyboard",
+    "places": 8,
+    "labels": [
+     "Start typing",
+     "Keyboard shortcuts",
+     "Workbench",
+     "Practice tab",
+     "The keyboard's rows",
+     "Daily text",
+     "Keyboard",
+     "Keyboards"
+    ]
+   },
+   {
+    "name": "flag",
+    "places": 6,
+    "labels": [
+     "All challenges",
+     "Flags",
+     "Weekly leagues",
+     "Typing Golf",
+     "After a run",
+     "Teams"
+    ]
+   },
+   {
+    "name": "list-ordered",
+    "places": 5,
+    "labels": [
+     "Guide, A to Z",
+     "All leaderboards",
+     "All lessons",
+     "Count up",
+     "Word lists"
+    ]
+   },
+   {
+    "name": "inbox",
+    "places": 4,
+    "labels": [
+     "Contact",
+     "Desk: Messages",
+     "Letter",
+     "Inbox"
+    ]
+   },
+   {
+    "name": "radio",
+    "places": 4,
+    "labels": [
+     "911 dispatcher",
+     "Morse code",
+     "Race",
+     "Song"
+    ]
+   },
+   {
+    "name": "sparkles",
+    "places": 4,
+    "labels": [
+     "Fireworks",
+     "Self-talk",
+     "Thanks wall",
+     "Today"
+    ]
+   },
+   {
+    "name": "trophy",
+    "places": 4,
+    "labels": [
+     "Daily board",
+     "60 seconds",
+     "Compete tab",
+     "Personal bests"
+    ]
+   },
+   {
+    "name": "circle-help",
+    "places": 3,
+    "labels": [
+     "Questions and answers",
+     "Riddles",
+     "Riddles"
+    ]
+   },
+   {
+    "name": "circle-user",
+    "places": 3,
+    "labels": [
+     "You tab",
+     "Account settings",
+     "Account"
+    ]
+   },
+   {
+    "name": "ear",
+    "places": 3,
+    "labels": [
+     "Dictation",
+     "Spelling bee",
+     "Tongue twister"
+    ]
+   },
+   {
+    "name": "gauge",
+    "places": 3,
+    "labels": [
+     "Rating",
+     "While you type",
+     "Your own stats"
+    ]
+   },
+   {
+    "name": "globe",
+    "places": 3,
+    "labels": [
+     "Capitals",
+     "Countries A to Z",
+     "Wikipedia"
+    ]
+   },
+   {
+    "name": "graduation-cap",
+    "places": 3,
+    "labels": [
+     "Next lesson",
+     "Learn tab",
+     "Start lessons"
+    ]
+   },
+   {
+    "name": "landmark",
+    "places": 3,
+    "labels": [
+     "1911 encyclopedia",
+     "Myth",
+     "Capitals"
+    ]
+   },
+   {
+    "name": "library",
+    "places": 3,
+    "labels": [
+     "1911 encyclopedia",
+     "Library tab",
+     "Shelves"
+    ]
+   },
+   {
+    "name": "message-square-quote",
+    "places": 3,
+    "labels": [
+     "Feedback",
+     "Contact",
+     "Dialogue"
+    ]
+   },
+   {
+    "name": "scroll-text",
+    "places": 3,
+    "labels": [
+     "Plays",
+     "Proverbs",
+     "Proverb"
+    ]
+   },
+   {
+    "name": "sprout",
+    "places": 3,
+    "labels": [
+     "Most improved",
+     "Proverbs",
+     "Why contribute"
+    ]
+   },
+   {
+    "name": "star",
+    "places": 3,
+    "labels": [
+     "Star Shooter",
+     "Reviews",
+     "Rhyme"
+    ]
+   },
+   {
+    "name": "sun",
+    "places": 3,
+    "labels": [
+     "Desk: Today",
+     "Daily 50 words",
+     "Today's picks"
+    ]
+   },
+   {
+    "name": "users",
+    "places": 3,
+    "labels": [
+     "Authors",
+     "Play together",
+     "Friends"
+    ]
+   },
+   {
+    "name": "book-open",
+    "places": 2,
+    "labels": [
+     "Dictionary",
+     "Reading"
+    ]
+   },
+   {
+    "name": "book-open-check",
+    "places": 2,
+    "labels": [
+     "This season's book",
+     "Books together"
+    ]
+   },
+   {
+    "name": "book-open-text",
+    "places": 2,
+    "labels": [
+     "Encyclopedia",
+     "Short stories"
+    ]
+   },
+   {
+    "name": "case-lower",
+    "places": 2,
+    "labels": [
+     "The alphabet",
+     "Spelling bee"
+    ]
+   },
+   {
+    "name": "castle",
+    "places": 2,
+    "labels": [
+     "Myths",
+     "Myths"
+    ]
+   },
+   {
+    "name": "chef-hat",
+    "places": 2,
+    "labels": [
+     "Recipes",
+     "Recipes"
+    ]
+   },
+   {
+    "name": "chevrons-up",
+    "places": 2,
+    "labels": [
+     "Powers of two",
+     "Ranks"
+    ]
+   },
+   {
+    "name": "compass",
+    "places": 2,
+    "labels": [
+     "Guide",
+     "Discover"
+    ]
+   },
+   {
+    "name": "feather",
+    "places": 2,
+    "labels": [
+     "Poetry",
+     "Correspondence"
+    ]
+   },
+   {
+    "name": "gamepad-2",
+    "places": 2,
+    "labels": [
+     "All games",
+     "Game boards"
+    ]
+   },
+   {
+    "name": "infinity",
+    "places": 2,
+    "labels": [
+     "Endless boards",
+     "Zen"
+    ]
+   },
+   {
+    "name": "info",
+    "places": 2,
+    "labels": [
+     "Facts",
+     "Who it is for"
+    ]
+   },
+   {
+    "name": "medal",
+    "places": 2,
+    "labels": [
+     "Service board",
+     "Achievements"
+    ]
+   },
+   {
+    "name": "message-square",
+    "places": 2,
+    "labels": [
+     "Idioms",
+     "Messages"
+    ]
+   },
+   {
+    "name": "mic",
+    "places": 2,
+    "labels": [
+     "The phonetic alphabet",
+     "Speeches"
+    ]
+   },
+   {
+    "name": "milestone",
+    "places": 2,
+    "labels": [
+     "Roman numerals",
+     "Roadmap"
+    ]
+   },
+   {
+    "name": "puzzle",
+    "places": 2,
+    "labels": [
+     "Word chain",
+     "Riddle"
+    ]
+   },
+   {
+    "name": "quote",
+    "places": 2,
+    "labels": [
+     "Today's quote",
+     "Quotes"
+    ]
+   },
+   {
+    "name": "rocket",
+    "places": 2,
+    "labels": [
+     "Quick start",
+     "Star Shooter"
+    ]
+   },
+   {
+    "name": "shell",
+    "places": 2,
+    "labels": [
+     "Fibonacci numbers",
+     "Rhymes"
+    ]
+   },
+   {
+    "name": "sigma",
+    "places": 2,
+    "labels": [
+     "e",
+     "Site stats"
+    ]
+   },
+   {
+    "name": "swords",
+    "places": 2,
+    "labels": [
+     "Duels",
+     "Boss Battle"
+    ]
+   },
+   {
+    "name": "type",
+    "places": 2,
+    "labels": [
+     "Letter practice",
+     "The pangram"
+    ]
+   },
+   {
+    "name": "volume-2",
+    "places": 2,
+    "labels": [
+     "Sound",
+     "Songs"
+    ]
+   },
+   {
+    "name": "zap",
+    "places": 2,
+    "labels": [
+     "15 seconds",
+     "Ranked runs"
+    ]
+   }
+  ]
+ },
+ "icons": [
+  {
+   "name": "a-arrow-down",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 432,
+   "places": [],
+   "signs": [],
+   "meaning": "smaller text, not used",
+   "shared": false
+  },
+  {
+   "name": "a-arrow-up",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 430,
+   "places": [],
+   "signs": [],
+   "meaning": "larger text, not used",
+   "shared": false
+  },
+  {
+   "name": "a-large-small",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 475,
+   "places": [
+    {
+     "label": "Accessibility",
+     "href": "/settings/accessibility/",
+     "source": "src/_data/settingsGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "accessibility and text size",
+   "shared": false
+  },
+  {
+   "name": "alarm-clock",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 466,
+   "places": [],
+   "signs": [
+    "src/assets/js/games/boss-rules.js:62",
+    "src/assets/js/social/shared-boss.js:30"
+   ],
+   "meaning": "the Deadline boss",
+   "shared": false
+  },
+  {
+   "name": "arrow-big-up",
+   "hasFile": false,
+   "inJs": true,
+   "bytes": 0,
+   "places": [],
+   "signs": [
+    "src/assets/js/engine/virtual-keyboard.js:158",
+    "src/assets/js/games/boss-rules.js:60",
+    "src/assets/js/social/shared-boss.js:28"
+   ],
+   "meaning": "the Shift key",
+   "shared": false
+  },
+  {
+   "name": "arrow-big-up-dash",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 509,
+   "places": [],
+   "signs": [
+    "src/assets/js/engine/virtual-keyboard.js:158",
+    "src/assets/js/pages/practice-boot.js:871"
+   ],
+   "meaning": "Caps Lock",
+   "shared": false
+  },
+  {
+   "name": "arrow-down",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 343,
+   "places": [],
+   "signs": [
+    "src/assets/js/pages/stats-boot.js:1707",
+    "src/assets/js/stats/viz-lesson-trends.js:70",
+    "src/stats.njk:776"
+   ],
+   "meaning": "value went down",
+   "shared": false
+  },
+  {
+   "name": "arrow-down-to-line",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 374,
+   "places": [
+    {
+     "label": "Catch the Word",
+     "href": "/practice/game/",
+     "source": "src/_data/navigation.js"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "words falling to catch",
+   "shared": false
+  },
+  {
+   "name": "arrow-left-right",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 400,
+   "places": [
+    {
+     "label": "Trades",
+     "href": "/you/trades/",
+     "source": "src/_data/navigation.js:880"
+    }
+   ],
+   "signs": [
+    "src/leaderboards.njk:112",
+    "src/you-pay.njk:82"
+   ],
+   "meaning": "exchange or switch over",
+   "shared": false
+  },
+  {
+   "name": "arrow-up",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 340,
+   "places": [],
+   "signs": [
+    "src/assets/js/pages/stats-boot.js:1707",
+    "src/assets/js/stats/viz-lesson-trends.js:70",
+    "src/stats.njk:776",
+    "src/you-cache.njk:36"
+   ],
+   "meaning": "up, or value rose",
+   "shared": false
+  },
+  {
+   "name": "atom",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 598,
+   "places": [
+    {
+     "label": "The periodic table",
+     "href": "/practice/?mode=periodic",
+     "source": "src/_data/modeGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "the chemical elements",
+   "shared": false
+  },
+  {
+   "name": "award",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 452,
+   "places": [],
+   "signs": [
+    "src/assets/js/lb/honors.js:39",
+    "src/assets/js/pages/quarters-page.js:681",
+    "src/assets/js/pages/u-boot.js:536",
+    "src/assets/js/pages/you-honors.js:34",
+    "src/assets/js/panels/missions.js:226"
+   ],
+   "meaning": "an honor earned",
+   "shared": false
+  },
+  {
+   "name": "badge-check",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 494,
+   "places": [
+    {
+     "label": "Your public page",
+     "href": "/you/page/",
+     "source": "src/_data/everything.js:97"
+    }
+   ],
+   "signs": [
+    "src/assets/js/help/chat.js:77",
+    "src/assets/js/lb/verified.js:14"
+   ],
+   "meaning": "verified or confirmed identity",
+   "shared": false
+  },
+  {
+   "name": "binary",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 486,
+   "places": [
+    {
+     "label": "Count in binary",
+     "href": "/practice/?mode=binary",
+     "source": "src/_data/modeGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "counting in binary",
+   "shared": false
+  },
+  {
+   "name": "blocks",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 444,
+   "places": [
+    {
+     "label": "All drills",
+     "href": "/drills/",
+     "source": "src/_data/everything.js:85"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "drills as building blocks",
+   "shared": false
+  },
+  {
+   "name": "bomb",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 444,
+   "places": [],
+   "signs": [],
+   "meaning": "explosion, not used",
+   "shared": false
+  },
+  {
+   "name": "book",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 385,
+   "places": [
+    {
+     "label": "Books",
+     "href": "/library/",
+     "source": "src/_data/navigation.js:476"
+    }
+   ],
+   "signs": [
+    "src/assets/js/reader/reader.js:261"
+   ],
+   "meaning": "a book or chapter",
+   "shared": false
+  },
+  {
+   "name": "book-open",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 467,
+   "places": [
+    {
+     "label": "Dictionary",
+     "href": "/library/dictionary/",
+     "source": "src/_data/navigation.js:537"
+    },
+    {
+     "label": "Reading",
+     "href": "/settings/reading/",
+     "source": "src/_data/settingsGroups.js"
+    }
+   ],
+   "signs": [
+    "src/assets/js/engine/achievement-family-list.js:18",
+    "src/assets/js/reader/reader.js:398",
+    "src/assets/js/search.js:531",
+    "src/assets/js/search.js:534",
+    "src/assets/js/stats/together-view.js:22",
+    "src/menu.njk:63",
+    "src/stats.njk:776"
+   ],
+   "meaning": "reading and reference",
+   "shared": true
+  },
+  {
+   "name": "book-open-check",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 510,
+   "places": [
+    {
+     "label": "This season's book",
+     "href": "/site-book/",
+     "source": "src/_data/everything.js:72"
+    },
+    {
+     "label": "Books together",
+     "href": "/you/books/",
+     "source": "src/_data/everything.js:96"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/book-reader.njk:166",
+    "src/_includes/partials/corpus/detail-actions.njk:104",
+    "src/assets/js/pages/corpus-boot.js:35",
+    "src/assets/js/pages/library-boot.js:133",
+    "src/assets/js/pages/quotes-boot.js:178",
+    "src/assets/js/pages/wikipedia-boot.js:162",
+    "src/assets/js/reader/reader.js:527",
+    "src/assets/js/reader/reader.js:536",
+    "src/facts.njk:83",
+    "src/plays.njk:63",
+    "src/rhymes.njk:63",
+    "src/self-talk.njk:53",
+    "src/songs.njk:75",
+    "src/speeches.njk:69",
+    "src/stories.njk:61",
+    "src/tongue-twisters.njk:54"
+   ],
+   "meaning": "read to the end",
+   "shared": true
+  },
+  {
+   "name": "book-open-text",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 564,
+   "places": [
+    {
+     "label": "Encyclopedia",
+     "href": "/practice/?mode=encyclopedia",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Short stories",
+     "href": "/stories/",
+     "source": "src/_data/navigation.js:477"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/book-reader.njk:68",
+    "src/_includes/partials/corpus/detail-actions.njk:38",
+    "src/_includes/partials/kind-front.njk:34",
+    "src/_includes/partials/practice/shell/test-bar.njk:419",
+    "src/assets/js/pages/read-boot.js:396",
+    "src/assets/js/pages/wikipedia-boot.js:84",
+    "src/site-book.njk:40"
+   ],
+   "meaning": "open a text to read",
+   "shared": true
+  },
+  {
+   "name": "brain",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 677,
+   "places": [
+    {
+     "label": "Adaptive practice",
+     "href": "/practice/?mode=adaptive",
+     "source": "src/_data/navigation.js:673"
+    }
+   ],
+   "signs": [],
+   "meaning": "practice that adapts",
+   "shared": false
+  },
+  {
+   "name": "bug",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 689,
+   "places": [],
+   "signs": [
+    "src/assets/js/games/boss-rules.js:58",
+    "src/assets/js/social/shared-boss.js:26"
+   ],
+   "meaning": "the Typo boss",
+   "shared": false
+  },
+  {
+   "name": "building-2",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 522,
+   "places": [],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "a city of buildings",
+   "shared": false
+  },
+  {
+   "name": "calculator",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 604,
+   "places": [
+    {
+     "label": "Mental math",
+     "href": "/practice/?mode=math",
+     "source": "src/_data/navigation.js:257"
+    }
+   ],
+   "signs": [],
+   "meaning": "mental arithmetic",
+   "shared": false
+  },
+  {
+   "name": "car",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 560,
+   "places": [
+    {
+     "label": "Typing Race",
+     "href": "/practice/race/",
+     "source": "src/_data/navigation.js"
+    }
+   ],
+   "signs": [
+    "src/assets/js/games/race.js:132",
+    "src/stats.njk:776"
+   ],
+   "meaning": "the typing race",
+   "shared": false
+  },
+  {
+   "name": "case-lower",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 417,
+   "places": [
+    {
+     "label": "The alphabet",
+     "href": "/practice/?mode=alphabet",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Spelling bee",
+     "href": "/practice/?mode=spelling",
+     "source": "src/_data/navigation.js:270"
+    }
+   ],
+   "signs": [],
+   "meaning": "lowercase letters and spelling",
+   "shared": true
+  },
+  {
+   "name": "castle",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 520,
+   "places": [
+    {
+     "label": "Myths",
+     "href": "/myths/",
+     "source": "src/_data/everything.js:83"
+    },
+    {
+     "label": "Myths",
+     "href": "/practice/?mode=myth",
+     "source": "src/_data/modeGroups.js"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "myths and legends",
+   "shared": true
+  },
+  {
+   "name": "chart-column",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 403,
+   "places": [
+    {
+     "label": "Stats",
+     "href": "/stats/",
+     "source": "src/_data/navigation.js:758"
+    }
+   ],
+   "signs": [],
+   "meaning": "your statistics",
+   "shared": false
+  },
+  {
+   "name": "check",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 315,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/corpus/detail-actions.njk:103",
+    "src/_includes/partials/practice/shell/mode-pick.njk:26",
+    "src/_includes/partials/practice/shell/mode-sheet.njk:44",
+    "src/about.njk:108",
+    "src/assets/js/collect-ui.js:96",
+    "src/assets/js/marks-ui.js:100",
+    "src/assets/js/pages/board-vote.js:105",
+    "src/assets/js/pages/challenges-boot.js:79",
+    "src/assets/js/pages/challenges-boot.js:116",
+    "src/assets/js/pages/challenges-boot.js:118",
+    "src/assets/js/pages/challenges-boot.js:135",
+    "src/assets/js/pages/challenges-boot.js:153",
+    "src/assets/js/pages/challenges-boot.js:202",
+    "src/assets/js/pages/coach-boot.js:55",
+    "src/assets/js/pages/corpus-boot.js:34",
+    "src/assets/js/pages/custom-boot.js:111",
+    "src/assets/js/pages/dictionary-page.js:122",
+    "src/assets/js/pages/drills-boot.js:113",
+    "src/assets/js/pages/encyclopedia-page.js:106",
+    "src/assets/js/pages/keyboard-page.js:628",
+    "src/assets/js/pages/lessons-boot.js:32",
+    "src/assets/js/pages/library-boot.js:134",
+    "src/assets/js/pages/live-run.js:435",
+    "src/assets/js/pages/own-head.js:62",
+    "src/assets/js/pages/quarters-page.js:419",
+    "src/assets/js/pages/quarters-page.js:679",
+    "src/assets/js/pages/quarters-page.js:857",
+    "src/assets/js/pages/quotes-boot.js:177",
+    "src/assets/js/pages/settings-personal.js:46",
+    "src/assets/js/pages/text-page.js:118",
+    "src/assets/js/pages/texts-menus.js:88",
+    "src/assets/js/pages/wordlists-boot.js:53",
+    "src/assets/js/panels/cache.js:206",
+    "src/assets/js/panels/cache.js:264",
+    "src/assets/js/panels/missions.js:84",
+    "src/assets/js/panels/missions.js:169",
+    "src/assets/js/reader/reader.js:502",
+    "src/assets/js/reader/reader.js:526",
+    "src/assets/js/social/duel-sheet.js:401",
+    "src/assets/js/social/suggest.js:162",
+    "src/assets/js/stats/achievements-view.js:147",
+    "src/assets/js/util/popup-button.js:74",
+    "src/assets/js/util/results-card-view.js:22",
+    "src/facts.njk:83",
+    "src/keyboard.njk:121",
+    "src/leaderboards.njk:344",
+    "src/plays.njk:64",
+    "src/rhymes.njk:63",
+    "src/self-talk.njk:53",
+    "src/songs.njk:76",
+    "src/speeches.njk:70",
+    "src/stats.njk:776",
+    "src/stories.njk:62",
+    "src/today.njk:163",
+    "src/tongue-twisters.njk:54",
+    "src/u.njk:134"
+   ],
+   "meaning": "done or selected",
+   "shared": false
+  },
+  {
+   "name": "chef-hat",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 486,
+   "places": [
+    {
+     "label": "Recipes",
+     "href": "/practice/?mode=recipe",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Recipes",
+     "href": "/recipes/",
+     "source": "src/_data/everything.js:81"
+    }
+   ],
+   "signs": [],
+   "meaning": "recipes to type",
+   "shared": true
+  },
+  {
+   "name": "chevron-down",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 319,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/book-reader.njk:276",
+    "src/_includes/partials/contents.njk:47",
+    "src/_includes/partials/footer/site-footer.njk:25",
+    "src/_includes/partials/game-shell.njk:60",
+    "src/_includes/partials/mods-picker.njk:53",
+    "src/_includes/partials/nav/picture-menu.njk:167",
+    "src/_includes/partials/nav/picture-menu.njk:184",
+    "src/_includes/partials/nav/picture-menu.njk:188",
+    "src/_includes/partials/practice/shell/mode-pick.njk:18",
+    "src/_includes/partials/practice/shell/test-bar.njk:36",
+    "src/_includes/partials/practice/typing-shell.njk:845",
+    "src/_includes/partials/settings/after-a-run.njk:9",
+    "src/assets/css/partials/components/forms.css:52",
+    "src/assets/css/partials/components/forms.css:53",
+    "src/assets/css/partials/components/test-bar.css:399",
+    "src/assets/css/partials/components/test-bar.css:400",
+    "src/assets/js/help/panel.js:211",
+    "src/assets/js/honors/ribbons-view.js:82",
+    "src/assets/js/live/race-results.js:81",
+    "src/assets/js/live/say.js:36",
+    "src/assets/js/marks-ui.js:72",
+    "src/assets/js/pages/coach-boot.js:31",
+    "src/assets/js/pages/coach-boot.js:40",
+    "src/assets/js/pages/collections-boot.js:80",
+    "src/assets/js/pages/own-head.js:50",
+    "src/assets/js/pages/pinned-page.js:41",
+    "src/assets/js/pages/stats-boot.js:1039",
+    "src/assets/js/pages/stats-boot.js:1120",
+    "src/assets/js/pages/texts-menus.js:37",
+    "src/assets/js/pages/u-boot.js:542",
+    "src/assets/js/pages/wordlist-find.js:141",
+    "src/assets/js/panels/depot.js:373",
+    "src/assets/js/social/wearing.js:63",
+    "src/assets/js/stats/achievements-view.js:166",
+    "src/assets/js/stats/achievements-view.js:185",
+    "src/assets/js/stats/reports-paint.js:76",
+    "src/assets/js/stats/together-view.js:38",
+    "src/assets/js/stats/viz-lesson-trends.js:94",
+    "src/assets/js/together/say.js:14",
+    "src/assets/js/util/popup-button.js:40",
+    "src/assets/js/util/results-card-view.js:32",
+    "src/challenges.njk:101",
+    "src/coach.njk:25",
+    "src/contact.njk:97",
+    "src/d.njk:66",
+    "src/desk.njk:101",
+    "src/dialogue.njk:44",
+    "src/endurance.njk:62",
+    "src/facts.njk:36",
+    "src/keyboard.njk:63",
+    "src/leaderboards.njk:130",
+    "src/leaderboards.njk:131",
+    "src/leaderboards.njk:132",
+    "src/leaderboards.njk:133",
+    "src/leaderboards.njk:249",
+    "src/leaderboards.njk:253",
+    "src/leaderboards.njk:257",
+    "src/lessons.njk:105",
+    "src/library-dictionary.njk:66",
+    "src/modes.njk:30",
+    "src/ranked.njk:73",
+    "src/ranked.njk:74",
+    "src/sitemap-human.njk:31",
+    "src/sitemap-human.njk:41",
+    "src/sitemap-human.njk:53",
+    "src/sitemap-human.njk:87",
+    "src/sitemap-human.njk:97",
+    "src/sitemap-human.njk:107",
+    "src/sitemap-human.njk:117",
+    "src/sitemap-human.njk:130",
+    "src/sitemap-human.njk:143",
+    "src/sitemap-human.njk:236",
+    "src/sitemap-human.njk:287",
+    "src/sitemap-human.njk:311",
+    "src/sitemap-human.njk:332",
+    "src/sitemap-human.njk:341",
+    "src/sitemap-human.njk:350",
+    "src/sitemap-human.njk:387",
+    "src/stats.njk:745",
+    "src/stats.njk:749",
+    "src/stats.njk:753",
+    "src/stats.njk:776",
+    "src/together.njk:57",
+    "src/wordlist-detail.njk:128",
+    "src/wordlists.njk:59",
+    "src/wordlists.njk:96",
+    "src/you-pay.njk:63"
+   ],
+   "meaning": "opens or expands below",
+   "shared": false
+  },
+  {
+   "name": "chevron-left",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 321,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/apple.njk:45",
+    "src/_includes/partials/board/post.njk:14",
+    "src/_includes/partials/book-reader.njk:328",
+    "src/_includes/partials/corpus/detail-actions.njk:101",
+    "src/_includes/partials/game-shell.njk:19",
+    "src/_includes/partials/list-controls.njk:31",
+    "src/_includes/partials/nav/breadcrumbs.njk:30",
+    "src/_includes/partials/nav/picture-menu.njk:155",
+    "src/_includes/partials/nav/picture-menu.njk:177",
+    "src/_includes/partials/practice/shell/mode-sheet.njk:35",
+    "src/_includes/partials/practice/shell/test-bar.njk:24",
+    "src/_includes/partials/shelf.njk:22",
+    "src/assets/js/live/replay-view.js:87",
+    "src/assets/js/panels/depot.js:375",
+    "src/assets/js/reader/reader.js:394",
+    "src/assets/js/reader/reader.js:435",
+    "src/assets/js/reader/reader.js:458",
+    "src/assets/js/stats/viz-month.js:55",
+    "src/board-vote.njk:27",
+    "src/board.njk:35",
+    "src/compare-site.njk:21",
+    "src/custom.njk:13",
+    "src/custom.njk:84",
+    "src/desk.njk:274",
+    "src/desk.njk:416",
+    "src/dialogue.njk:66",
+    "src/dictation.njk:18",
+    "src/endurance.njk:28",
+    "src/games.njk:31",
+    "src/leaderboards-endless.njk:23",
+    "src/leaderboards-games.njk:27",
+    "src/leaderboards.njk:68",
+    "src/leaderboards.njk:293",
+    "src/leagues.njk:32",
+    "src/library.njk:139",
+    "src/long-run.njk:14",
+    "src/most-improved.njk:27",
+    "src/quotes.njk:97",
+    "src/ranked.njk:51",
+    "src/rating.njk:22",
+    "src/read.njk:33",
+    "src/settings.njk:188",
+    "src/site-book.njk:24",
+    "src/stats.njk:34",
+    "src/stats.njk:40",
+    "src/stats.njk:716",
+    "src/stats.njk:776",
+    "src/texts-add.njk:19",
+    "src/texts-text.njk:20",
+    "src/totals.njk:39",
+    "src/weekly-hour.njk:27",
+    "src/you-pay.njk:27",
+    "src/you-quarters.njk:62",
+    "src/you-quarters.njk:185",
+    "src/you-service.njk:27"
+   ],
+   "meaning": "go back or previous",
+   "shared": false
+  },
+  {
+   "name": "chevron-right",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 321,
+   "places": [],
+   "signs": [
+    "eleventy.config.js:1102",
+    "eleventy.config.js:1834",
+    "src/_includes/partials/apple.njk:88",
+    "src/_includes/partials/book-reader.njk:331",
+    "src/_includes/partials/corpus/detail-actions.njk:106",
+    "src/_includes/partials/friends/sheets.njk:19",
+    "src/_includes/partials/friends/sheets.njk:22",
+    "src/_includes/partials/friends/sheets.njk:26",
+    "src/_includes/partials/friends/sheets.njk:31",
+    "src/_includes/partials/menu/rows.njk:30",
+    "src/_includes/partials/nav/header.njk:56",
+    "src/_includes/partials/nav/menu-contents.njk:43",
+    "src/_includes/partials/nav/menu-contents.njk:49",
+    "src/_includes/partials/nav/menu-contents.njk:84",
+    "src/_includes/partials/nav/menu-contents.njk:86",
+    "src/_includes/partials/nav/picture-menu.njk:69",
+    "src/_includes/partials/nav/picture-menu.njk:171",
+    "src/_includes/partials/nav/picture-menu.njk:192",
+    "src/_includes/partials/practice/shell/test-bar.njk:301",
+    "src/_includes/partials/practice/shell/test-bar.njk:307",
+    "src/_includes/partials/practice/shell/test-bar.njk:327",
+    "src/_includes/partials/practice/shell/test-bar.njk:333",
+    "src/_includes/partials/practice/shell/test-rules.njk:50",
+    "src/_includes/partials/settings/row.njk:198",
+    "src/_includes/partials/settings/start-here.njk:21",
+    "src/_includes/partials/shelf.njk:23",
+    "src/_includes/partials/you/header.njk:124",
+    "src/_includes/partials/you/macros.njk:61",
+    "src/about.njk:29",
+    "src/about.njk:131",
+    "src/assets/js/board/view.js:52",
+    "src/assets/js/fx/coin-line.js:192",
+    "src/assets/js/help/panel.js:359",
+    "src/assets/js/live/race-more.js:60",
+    "src/assets/js/pages/classes-page.js:39",
+    "src/assets/js/pages/coach-boot.js:55",
+    "src/assets/js/pages/collection-shared-boot.js:63",
+    "src/assets/js/pages/endurance-run.js:339",
+    "src/assets/js/pages/families-page.js:42",
+    "src/assets/js/pages/groups-page.js:90",
+    "src/assets/js/pages/groups-page.js:427",
+    "src/assets/js/pages/messages-page.js:99",
+    "src/assets/js/pages/open-duel-page.js:136",
+    "src/assets/js/pages/open-duel-page.js:163",
+    "src/assets/js/pages/popular-passages.js:57",
+    "src/assets/js/pages/practice-boot.js:7393",
+    "src/assets/js/pages/quarters-page.js:436",
+    "src/assets/js/pages/quarters-page.js:444",
+    "src/assets/js/pages/quarters-page.js:458",
+    "src/assets/js/pages/roadmap-page.js:51",
+    "src/assets/js/panels/depot.js:375",
+    "src/assets/js/panels/missions.js:85",
+    "src/assets/js/reader/reader.js:397",
+    "src/assets/js/reader/reader.js:435",
+    "src/assets/js/reader/reader.js:459",
+    "src/assets/js/social/duel-record-sheet.js:105",
+    "src/assets/js/social/duel-sheet.js:476",
+    "src/assets/js/social/item-sheet.js:141",
+    "src/assets/js/social/partner-line.js:86",
+    "src/assets/js/social/racer-sheet.js:53",
+    "src/assets/js/stats/endurance-view.js:68",
+    "src/assets/js/stats/reports-paint.js:202",
+    "src/assets/js/stats/viz-month.js:57",
+    "src/assets/js/stats/works-view.js:160",
+    "src/board.njk:61",
+    "src/board.njk:82",
+    "src/bracket.njk:41",
+    "src/classes-join.njk:54",
+    "src/classes.njk:33",
+    "src/compare.njk:31",
+    "src/d.njk:75",
+    "src/d.njk:91",
+    "src/desk.njk:81",
+    "src/desk.njk:82",
+    "src/desk.njk:276",
+    "src/desk.njk:649",
+    "src/dictation.njk:66",
+    "src/dispatcher.njk:50",
+    "src/endurance.njk:52",
+    "src/endurance.njk:53",
+    "src/endurance.njk:60",
+    "src/endurance.njk:65",
+    "src/endurance.njk:69",
+    "src/families-join.njk:61",
+    "src/families.njk:32",
+    "src/groups-boss.njk:77",
+    "src/groups-race.njk:40",
+    "src/groups-reading.njk:42",
+    "src/groups.njk:55",
+    "src/groups.njk:56",
+    "src/guide-a-z.md:22",
+    "src/guide-article.md:22",
+    "src/guide-article.md:31",
+    "src/guide-article.md:40",
+    "src/guide-front.md:42",
+    "src/guide-front.md:55",
+    "src/guide-front.md:66",
+    "src/guide-front.md:67",
+    "src/guide-topic.md:21",
+    "src/keyboard.njk:76",
+    "src/leaderboards.njk:118",
+    "src/leaderboards.njk:295",
+    "src/leaderboards.njk:354",
+    "src/lessons.njk:73",
+    "src/library.njk:145",
+    "src/menu.njk:63",
+    "src/modes.njk:36",
+    "src/p.njk:67",
+    "src/quotes.njk:103",
+    "src/rating.njk:43",
+    "src/relay.njk:40",
+    "src/roadmap.njk:48",
+    "src/roadmap.njk:57",
+    "src/roadmap.njk:65",
+    "src/shelves.njk:28",
+    "src/stats.njk:122",
+    "src/stats.njk:133",
+    "src/stats.njk:185",
+    "src/stats.njk:263",
+    "src/stats.njk:354",
+    "src/stats.njk:776",
+    "src/texts-text.njk:113",
+    "src/texts-text.njk:117",
+    "src/texts-text.njk:121",
+    "src/today.njk:104",
+    "src/today.njk:139",
+    "src/today.njk:147",
+    "src/u.njk:159",
+    "src/u.njk:204",
+    "src/u.njk:249",
+    "src/u.njk:258",
+    "src/u.njk:259",
+    "src/you-account.njk:63",
+    "src/you-account.njk:106",
+    "src/you-account.njk:122",
+    "src/you-cache.njk:61",
+    "src/you-cache.njk:62",
+    "src/you-cache.njk:145",
+    "src/you-cache.njk:147",
+    "src/you-depot.njk:50",
+    "src/you-depot.njk:76",
+    "src/you-depot.njk:94",
+    "src/you-depot.njk:99",
+    "src/you-friends-people.njk:109",
+    "src/you-friends-people.njk:113",
+    "src/you-friends.njk:62",
+    "src/you-friends.njk:66",
+    "src/you-friends.njk:70",
+    "src/you-friends.njk:74",
+    "src/you-messages.njk:43",
+    "src/you-messages.njk:48",
+    "src/you-page.njk:35",
+    "src/you-page.njk:123",
+    "src/you-page.njk:133",
+    "src/you-pay.njk:83",
+    "src/you-picture.njk:112",
+    "src/you-picture.njk:119",
+    "src/you-quarters.njk:95",
+    "src/you-quarters.njk:170",
+    "src/you-service.njk:62"
+   ],
+   "meaning": "goes onward or next",
+   "shared": false
+  },
+  {
+   "name": "chevron-up",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 319,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/settings/after-a-run.njk:9",
+    "src/assets/js/honors/ribbons-view.js:82",
+    "src/assets/js/pages/collections-boot.js:79",
+    "src/assets/js/pages/pinned-page.js:40",
+    "src/stats.njk:776"
+   ],
+   "meaning": "move up",
+   "shared": false
+  },
+  {
+   "name": "chevrons-up",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 350,
+   "places": [
+    {
+     "label": "Powers of two",
+     "href": "/practice/?mode=powers",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Ranks",
+     "href": "/ranks/",
+     "source": "src/_data/everything.js:93"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "rising powers or ranks",
+   "shared": true
+  },
+  {
+   "name": "circle-alert",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 415,
+   "places": [],
+   "signs": [
+    "src/assets/js/util/dom.js:19"
+   ],
+   "meaning": "something went wrong",
+   "shared": false
+  },
+  {
+   "name": "circle-check",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 356,
+   "places": [],
+   "signs": [
+    "src/assets/js/util/dom.js:18"
+   ],
+   "meaning": "it worked",
+   "shared": false
+  },
+  {
+   "name": "circle-help",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 404,
+   "places": [
+    {
+     "label": "Questions and answers",
+     "href": "/guide/faq/",
+     "source": "src/_data/everything.js"
+    },
+    {
+     "label": "Riddles",
+     "href": "/practice/?mode=riddle",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Riddles",
+     "href": "/riddles/",
+     "source": "src/_data/everything.js:80"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/help/button.njk:14",
+    "src/about.njk:108"
+   ],
+   "meaning": "question or riddle",
+   "shared": true
+  },
+  {
+   "name": "circle-question-mark",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 413,
+   "places": [],
+   "signs": [],
+   "meaning": "question mark, not used",
+   "shared": false
+  },
+  {
+   "name": "circle-user",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 425,
+   "places": [
+    {
+     "label": "You tab",
+     "href": "/menu/you/",
+     "source": "src/_data/navigation.js:710"
+    },
+    {
+     "label": "Account settings",
+     "href": "/settings/account/",
+     "source": "src/_data/settingsGroups.js"
+    },
+    {
+     "label": "Account",
+     "href": "/you/account/",
+     "source": "src/_data/navigation.js:889"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/nav/header.njk:181",
+    "src/_includes/partials/nav/tab-bar.njk:47"
+   ],
+   "meaning": "you and your account",
+   "shared": true
+  },
+  {
+   "name": "clipboard-list",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 537,
+   "places": [
+    {
+     "label": "Coach",
+     "href": "/coach/",
+     "source": "src/_data/navigation.js:671"
+    }
+   ],
+   "signs": [],
+   "meaning": "coaching findings",
+   "shared": false
+  },
+  {
+   "name": "clock",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 347,
+   "places": [
+    {
+     "label": "Weekly hour",
+     "href": "/weekly-hour/",
+     "source": "src/_data/navigation.js:390"
+    }
+   ],
+   "signs": [
+    "src/assets/js/pins-ui.js:116",
+    "src/assets/js/search.js:596",
+    "src/stats.njk:776"
+   ],
+   "meaning": "time of day, recent",
+   "shared": false
+  },
+  {
+   "name": "cloud-lightning",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 398,
+   "places": [
+    {
+     "label": "Punctuation Storm",
+     "href": "/practice/storm/",
+     "source": "src/_data/navigation.js"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "the punctuation storm",
+   "shared": false
+  },
+  {
+   "name": "coffee",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 456,
+   "places": [],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "stocked for Stats only",
+   "shared": false
+  },
+  {
+   "name": "compass",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 429,
+   "places": [
+    {
+     "label": "Guide",
+     "href": "/guide/",
+     "source": "src/_data/everything.js:385"
+    },
+    {
+     "label": "Discover",
+     "href": "/you/friends/discover/",
+     "source": "src/_data/everything.js:95"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/practice/typing-shell.njk:845",
+    "src/_includes/partials/practice/typing-shell.njk:847",
+    "src/assets/js/engine/achievement-family-list.js:24",
+    "src/guide-front.md:42",
+    "src/stats.njk:776"
+   ],
+   "meaning": "guidance and finding your way",
+   "shared": true
+  },
+  {
+   "name": "copy",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 414,
+   "places": [
+    {
+     "label": "License",
+     "href": "/license/",
+     "source": "src/_data/everything.js:447"
+    }
+   ],
+   "signs": [
+    "src/assets/js/highlights/controller.js:235",
+    "src/assets/js/share/daily-share.js:84",
+    "src/assets/js/share/daily-share.js:86",
+    "src/contact.njk:341",
+    "src/you-messages.njk:84",
+    "src/you-progress-link.njk:60"
+   ],
+   "meaning": "copy to the clipboard",
+   "shared": false
+  },
+  {
+   "name": "corner-down-left",
+   "hasFile": false,
+   "inJs": true,
+   "bytes": 0,
+   "places": [],
+   "signs": [
+    "src/assets/js/engine/virtual-keyboard.js:209"
+   ],
+   "meaning": "the Return key",
+   "shared": false
+  },
+  {
+   "name": "crosshair",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 492,
+   "places": [
+    {
+     "label": "Your rival",
+     "href": "/you/rival/",
+     "source": "src/_data/navigation.js:391"
+    }
+   ],
+   "signs": [
+    "src/assets/js/engine/achievement-family-list.js:12",
+    "src/stats.njk:776"
+   ],
+   "meaning": "aim, accuracy, or rival",
+   "shared": false
+  },
+  {
+   "name": "crown",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 540,
+   "places": [
+    {
+     "label": "Boss Battle",
+     "href": "/practice/boss/",
+     "source": "src/_data/navigation.js"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "a boss to beat",
+   "shared": false
+  },
+  {
+   "name": "delete",
+   "hasFile": false,
+   "inJs": true,
+   "bytes": 0,
+   "places": [],
+   "signs": [
+    "src/assets/js/engine/virtual-keyboard.js:162",
+    "src/assets/js/games/boss-rules.js:61",
+    "src/assets/js/social/shared-boss.js:29"
+   ],
+   "meaning": "the Backspace key",
+   "shared": false
+  },
+  {
+   "name": "diamond",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 435,
+   "places": [
+    {
+     "label": "Primes",
+     "href": "/practice/?mode=primes",
+     "source": "src/_data/modeGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "prime numbers",
+   "shared": false
+  },
+  {
+   "name": "door-open",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 495,
+   "places": [],
+   "signs": [],
+   "meaning": "an open door, not used",
+   "shared": false
+  },
+  {
+   "name": "download",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 397,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/nav/picture-menu.njk:147",
+    "src/assets/js/highlights/reader-hl.js:253",
+    "src/assets/js/live/replay-view.js:214",
+    "src/assets/js/share/daily-share.js:85",
+    "src/custom.njk:46",
+    "src/highlights.njk:44",
+    "src/highlights.njk:45",
+    "src/you-pay.njk:64",
+    "src/you-service.njk:54"
+   ],
+   "meaning": "save or export a file",
+   "shared": false
+  },
+  {
+   "name": "dumbbell",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 699,
+   "places": [
+    {
+     "label": "Training",
+     "href": "/lessons/?view=training",
+     "source": "src/_data/navigation.js:674"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "training exercises",
+   "shared": false
+  },
+  {
+   "name": "ear",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 411,
+   "places": [
+    {
+     "label": "Dictation",
+     "href": "/dictation/",
+     "source": "src/_data/navigation.js:225"
+    },
+    {
+     "label": "Spelling bee",
+     "href": "/practice/?mode=spelling",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Tongue twister",
+     "href": "/tongue-twisters/",
+     "source": "src/assets/js/today/set.js:26"
+    }
+   ],
+   "signs": [],
+   "meaning": "listening to spoken text",
+   "shared": true
+  },
+  {
+   "name": "ellipsis",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 391,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/corpus/detail-actions.njk:41",
+    "src/assets/js/pages/account-panel.js:867",
+    "src/assets/js/pages/feed-page.js:257",
+    "src/assets/js/pages/live-run.js:1555",
+    "src/assets/js/pages/messages-page.js:62",
+    "src/assets/js/reader/reader.js:242",
+    "src/desk.njk:419",
+    "src/leaderboards.njk:193",
+    "src/r.njk:114",
+    "src/texts-text.njk:23",
+    "src/u.njk:123"
+   ],
+   "meaning": "more actions",
+   "shared": false
+  },
+  {
+   "name": "eraser",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 460,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/book-reader.njk:166",
+    "src/_includes/partials/book-reader.njk:231",
+    "src/_includes/partials/book-reader.njk:311",
+    "src/_includes/partials/corpus/detail-actions.njk:81",
+    "src/_includes/partials/corpus/detail-actions.njk:84",
+    "src/assets/js/reader/reader.js:318",
+    "src/assets/js/reader/reader.js:319"
+   ],
+   "meaning": "clear marks or progress",
+   "shared": false
+  },
+  {
+   "name": "eye",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 434,
+   "places": [],
+   "signs": [
+    "src/assets/js/pages/live-run.js:472",
+    "src/assets/js/pages/quarters-page.js:574"
+   ],
+   "meaning": "watching or shown",
+   "shared": false
+  },
+  {
+   "name": "eye-off",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 582,
+   "places": [],
+   "signs": [
+    "src/assets/js/pages/quarters-page.js:574",
+    "src/assets/js/stats/achievements-view.js:156",
+    "src/stats.njk:776",
+    "src/you-quarters.njk:65"
+   ],
+   "meaning": "hidden from view",
+   "shared": false
+  },
+  {
+   "name": "fast-forward",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 463,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/practice/shell/test-bar.njk:414"
+   ],
+   "meaning": "skip the paragraph",
+   "shared": false
+  },
+  {
+   "name": "feather",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 445,
+   "places": [
+    {
+     "label": "Poetry",
+     "href": "/poetry/",
+     "source": "src/_data/navigation.js:514"
+    },
+    {
+     "label": "Correspondence",
+     "href": "/practice/?mode=correspondence",
+     "source": "src/_data/modeGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "writing with a pen",
+   "shared": true
+  },
+  {
+   "name": "file-plus",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 501,
+   "places": [
+    {
+     "label": "Your texts",
+     "href": "/texts/",
+     "source": "src/_data/navigation.js:214"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/corpus/detail-actions.njk:44",
+    "src/assets/js/pages/read-boot.js:224",
+    "src/custom.njk:113",
+    "src/texts-add.njk:44"
+   ],
+   "meaning": "add your own text",
+   "shared": false
+  },
+  {
+   "name": "flag",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 445,
+   "places": [
+    {
+     "label": "All challenges",
+     "href": "/challenges/",
+     "source": "src/_data/everything.js:86"
+    },
+    {
+     "label": "Flags",
+     "href": "/leaderboards/flags/",
+     "source": "src/_data/everything.js:270"
+    },
+    {
+     "label": "Weekly leagues",
+     "href": "/leagues/",
+     "source": "src/_data/navigation.js:373"
+    },
+    {
+     "label": "Typing Golf",
+     "href": "/practice/typing-golf/",
+     "source": "src/_data/navigation.js"
+    },
+    {
+     "label": "After a run",
+     "href": "/settings/after-a-run/",
+     "source": "src/_data/settingsGroups.js"
+    },
+    {
+     "label": "Teams",
+     "href": "/teams/",
+     "source": "src/_data/everything.js:98"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/game-shell.njk:103",
+    "src/assets/js/live/track.js:46",
+    "src/assets/js/pages/leaderboards-boot.js:779",
+    "src/leaderboards.njk:349",
+    "src/stats.njk:776"
+   ],
+   "meaning": "finish line or goal",
+   "shared": true
+  },
+  {
+   "name": "flame",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 390,
+   "places": [
+    {
+     "label": "Keep the Fire",
+     "href": "/practice/keep-the-fire/",
+     "source": "src/_data/navigation.js"
+    }
+   ],
+   "signs": [
+    "src/assets/js/engine/achievement-family-list.js:14",
+    "src/stats.njk:776"
+   ],
+   "meaning": "fire and streaks",
+   "shared": false
+  },
+  {
+   "name": "flask-conical",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 467,
+   "places": [
+    {
+     "label": "Element symbols",
+     "href": "/practice/?mode=elements",
+     "source": "src/_data/modeGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "chemistry symbols",
+   "shared": false
+  },
+  {
+   "name": "footprints",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 601,
+   "places": [
+    {
+     "label": "Where to start",
+     "href": "/guide/where-to-start/",
+     "source": "src/_data/everything.js"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "first steps",
+   "shared": false
+  },
+  {
+   "name": "gamepad-2",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 760,
+   "places": [
+    {
+     "label": "All games",
+     "href": "/games/",
+     "source": "src/_data/navigation.js:412"
+    },
+    {
+     "label": "Game boards",
+     "href": "/leaderboards/games/",
+     "source": "src/_data/everything.js:90"
+    }
+   ],
+   "signs": [
+    "src/assets/js/engine/achievement-family-list.js:23",
+    "src/stats.njk:776"
+   ],
+   "meaning": "games",
+   "shared": true
+  },
+  {
+   "name": "gauge",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 354,
+   "places": [
+    {
+     "label": "Rating",
+     "href": "/rating/",
+     "source": "src/_data/everything.js:88"
+    },
+    {
+     "label": "While you type",
+     "href": "/settings/while-you-type/",
+     "source": "src/_data/settingsGroups.js"
+    },
+    {
+     "label": "Your own stats",
+     "href": "/stats/",
+     "source": "src/r.njk:124"
+    }
+   ],
+   "signs": [
+    "src/assets/js/engine/achievement-family-list.js:11",
+    "src/stats.njk:776",
+    "src/u.njk:154"
+   ],
+   "meaning": "speed and measurement",
+   "shared": true
+  },
+  {
+   "name": "ghost",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 521,
+   "places": [],
+   "signs": [
+    "src/assets/js/games/race.js:133"
+   ],
+   "meaning": "a recorded ghost racer",
+   "shared": false
+  },
+  {
+   "name": "git-commit-vertical",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 380,
+   "places": [
+    {
+     "label": "Word ladder",
+     "href": "/practice/?mode=ladder",
+     "source": "src/_data/modeGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "steps on a word ladder",
+   "shared": false
+  },
+  {
+   "name": "globe",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 407,
+   "places": [
+    {
+     "label": "Capitals",
+     "href": "/practice/?mode=capitals",
+     "source": "src/_data/navigation.js:268"
+    },
+    {
+     "label": "Countries A to Z",
+     "href": "/practice/?mode=countries",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Wikipedia",
+     "href": "/wikipedia/",
+     "source": "src/_data/everything.js:73"
+    }
+   ],
+   "signs": [],
+   "meaning": "the wider world",
+   "shared": true
+  },
+  {
+   "name": "graduation-cap",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 497,
+   "places": [
+    {
+     "label": "Next lesson",
+     "href": "/lessons/",
+     "source": "src/assets/js/search.js:544"
+    },
+    {
+     "label": "Learn tab",
+     "href": "/menu/learn/",
+     "source": "src/_data/navigation.js:630"
+    },
+    {
+     "label": "Start lessons",
+     "href": "/practice/?lesson=81",
+     "source": "src/_data/navigation.js"
+    }
+   ],
+   "signs": [
+    "src/assets/js/engine/achievement-family-list.js:16",
+    "src/assets/js/util/results-card-view.js:36",
+    "src/stats.njk:776"
+   ],
+   "meaning": "lessons and learning",
+   "shared": true
+  },
+  {
+   "name": "grid-3x3",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 434,
+   "places": [
+    {
+     "label": "Number pad",
+     "href": "/practice/?mode=numpad",
+     "source": "src/_data/navigation.js:260"
+    }
+   ],
+   "signs": [],
+   "meaning": "the number pad",
+   "shared": false
+  },
+  {
+   "name": "grip-vertical",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 497,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/settings/after-a-run.njk:7"
+   ],
+   "meaning": "drag to reorder",
+   "shared": false
+  },
+  {
+   "name": "hand-coins",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 554,
+   "places": [],
+   "signs": [],
+   "meaning": "handing over coins, not used",
+   "shared": false
+  },
+  {
+   "name": "hand-heart",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 648,
+   "places": [
+    {
+     "label": "Self-talk",
+     "href": "/self-talk/",
+     "source": "src/assets/js/today/set.js:28"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/book-reader.njk:229",
+    "src/_includes/partials/corpus/detail-actions.njk:59",
+    "src/assets/js/pages/read-boot.js:303",
+    "src/assets/js/util/results-card-view.js:34",
+    "src/shelf.njk:42"
+   ],
+   "meaning": "kind words or suggestions",
+   "shared": false
+  },
+  {
+   "name": "hash",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 448,
+   "places": [
+    {
+     "label": "Numbers and dates",
+     "href": "/practice/?mode=numbers",
+     "source": "src/_data/navigation.js:258"
+    }
+   ],
+   "signs": [],
+   "meaning": "numbers and dates",
+   "shared": false
+  },
+  {
+   "name": "heart",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 449,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/corpus/detail-actions.njk:66",
+    "src/about.njk:147",
+    "src/assets/js/games/shell.js:308",
+    "src/assets/js/marks-ui.js:192",
+    "src/assets/js/pages/corpus-boot.js:40",
+    "src/assets/js/pages/play-together-page.js:334",
+    "src/assets/js/pages/play-together-page.js:355",
+    "src/assets/js/pages/quotes-boot.js:179",
+    "src/assets/js/pages/read-boot.js:268",
+    "src/support.njk:28",
+    "src/wordlist-detail.njk:100"
+   ],
+   "meaning": "favorite, life, or gift",
+   "shared": false
+  },
+  {
+   "name": "hexagon",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 423,
+   "places": [
+    {
+     "label": "Count in hexadecimal",
+     "href": "/practice/?mode=hex",
+     "source": "src/_data/modeGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "counting in hexadecimal",
+   "shared": false
+  },
+  {
+   "name": "highlighter",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 399,
+   "places": [
+    {
+     "label": "Highlights and notes",
+     "href": "/highlights/",
+     "source": "src/_data/everything.js:101"
+    }
+   ],
+   "signs": [
+    "src/assets/js/reader/reader.js:268"
+   ],
+   "meaning": "highlights and notes",
+   "shared": false
+  },
+  {
+   "name": "history",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 402,
+   "places": [],
+   "signs": [
+    "src/assets/js/games/race.js:38",
+    "src/assets/js/live/track.js:67",
+    "src/assets/js/live/watch-view.js:207",
+    "src/assets/js/pages/live-run.js:142"
+   ],
+   "meaning": "a recording replayed",
+   "shared": false
+  },
+  {
+   "name": "hourglass",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 512,
+   "places": [
+    {
+     "label": "Endurance",
+     "href": "/endurance/",
+     "source": "src/_data/navigation.js:223"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "long, timed endurance",
+   "shared": false
+  },
+  {
+   "name": "house",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 459,
+   "places": [
+    {
+     "label": "Families",
+     "href": "/families/",
+     "source": "src/_data/navigation.js:826"
+    }
+   ],
+   "signs": [
+    "src/you-pay.njk:81"
+   ],
+   "meaning": "a household or home",
+   "shared": false
+  },
+  {
+   "name": "image",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 434,
+   "places": [
+    {
+     "label": "Your picture",
+     "href": "/you/picture/",
+     "source": "src/_data/everything.js:102"
+    }
+   ],
+   "signs": [
+    "src/assets/js/background-picker.js:103",
+    "src/assets/js/background-picker.js:121",
+    "src/assets/js/share/daily-share.js:64"
+   ],
+   "meaning": "a picture",
+   "shared": false
+  },
+  {
+   "name": "inbox",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 464,
+   "places": [
+    {
+     "label": "Contact",
+     "href": "/contact/",
+     "source": "src/_data/everything.js:437"
+    },
+    {
+     "label": "Desk: Messages",
+     "href": "/desk/#messages",
+     "source": "src/assets/js/desk-row.js:52"
+    },
+    {
+     "label": "Letter",
+     "href": "/letters/",
+     "source": "src/assets/js/today/set.js:37"
+    },
+    {
+     "label": "Inbox",
+     "href": "/you/inbox/",
+     "source": "src/_data/navigation.js:740"
+    }
+   ],
+   "signs": [],
+   "meaning": "messages and letters received",
+   "shared": true
+  },
+  {
+   "name": "infinity",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 363,
+   "places": [
+    {
+     "label": "Endless boards",
+     "href": "/leaderboards/endless/",
+     "source": "src/_data/everything.js:91"
+    },
+    {
+     "label": "Zen",
+     "href": "/practice/?mode=zen",
+     "source": "src/_data/everything.js:232"
+    }
+   ],
+   "signs": [],
+   "meaning": "endless, no finish",
+   "shared": true
+  },
+  {
+   "name": "info",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 369,
+   "places": [
+    {
+     "label": "Facts",
+     "href": "/facts/",
+     "source": "src/_data/navigation.js:538"
+    },
+    {
+     "label": "Who it is for",
+     "href": "/guide/who-it-is-for/",
+     "source": "src/_data/everything.js"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/apple.njk:52",
+    "src/_includes/partials/book-reader.njk:208",
+    "src/_includes/partials/book-reader.njk:214",
+    "src/_includes/partials/friends/sheets.njk:58",
+    "src/_includes/partials/game-shell.njk:30",
+    "src/_includes/partials/list-controls.njk:35",
+    "src/_includes/partials/practice/typing-shell.njk:848",
+    "src/_includes/partials/settings/row.njk:135",
+    "src/_includes/partials/settings/sound.njk:29",
+    "src/_includes/partials/tip.njk:9",
+    "src/_includes/partials/you/macros.njk:29",
+    "src/assets/js/pages/coach-ask.js:318",
+    "src/assets/js/pages/settings-boot.js:1218",
+    "src/assets/js/pages/wordlist-find.js:139",
+    "src/assets/js/panels/cache.js:232",
+    "src/assets/js/reader/myth-picture.js:50",
+    "src/assets/js/util/picture-viewer.js:63",
+    "src/assets/js/util/tip-button.js:9",
+    "src/board-vote.njk:29",
+    "src/board.njk:37",
+    "src/custom.njk:16",
+    "src/custom.njk:98",
+    "src/dictation.njk:21",
+    "src/endurance.njk:31",
+    "src/games.njk:36",
+    "src/leaderboards-endless.njk:26",
+    "src/leaderboards-games.njk:30",
+    "src/leaderboards-service.njk:32",
+    "src/leagues.njk:35",
+    "src/long-run.njk:17",
+    "src/most-improved.njk:38",
+    "src/ranked.njk:54",
+    "src/ranks.njk:40",
+    "src/rating.njk:25",
+    "src/settings.njk:200",
+    "src/site-book.njk:27",
+    "src/stats.njk:30",
+    "src/stats.njk:42",
+    "src/stats.njk:163",
+    "src/stats.njk:718",
+    "src/texts-add.njk:22",
+    "src/together.njk:33",
+    "src/totals.njk:42",
+    "src/u.njk:151",
+    "src/weekly-hour.njk:30",
+    "src/wordlist-detail.njk:20",
+    "src/you-pay.njk:30",
+    "src/you-service.njk:30"
+   ],
+   "meaning": "more about this",
+   "shared": true
+  },
+  {
+   "name": "key-round",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 533,
+   "places": [
+    {
+     "label": "Ciphers",
+     "href": "/practice/ciphers/",
+     "source": "src/_data/navigation.js"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776",
+    "src/you-account.njk:36"
+   ],
+   "meaning": "keys, passkeys, and ciphers",
+   "shared": false
+  },
+  {
+   "name": "keyboard",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 540,
+   "places": [
+    {
+     "label": "Start typing",
+     "href": "/",
+     "source": "src/_data/everything.js:67"
+    },
+    {
+     "label": "Keyboard shortcuts",
+     "href": "/guide/keyboard-shortcuts/",
+     "source": "src/_data/everything.js"
+    },
+    {
+     "label": "Workbench",
+     "href": "/keyboard/",
+     "source": "src/_data/everything.js:103"
+    },
+    {
+     "label": "Practice tab",
+     "href": "/menu/practice/",
+     "source": "src/_data/navigation.js:183"
+    },
+    {
+     "label": "The keyboard's rows",
+     "href": "/practice/?mode=rows",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Daily text",
+     "href": "/practice/?mode=words&words=50&lang=en-1k&daily=1",
+     "source": "src/assets/js/today/set.js:39"
+    },
+    {
+     "label": "Keyboard",
+     "href": "/settings/keyboard/",
+     "source": "src/_data/settingsGroups.js"
+    },
+    {
+     "label": "Keyboards",
+     "href": "/you/shop/#keyboards",
+     "source": "src/_data/navigation.js:877"
+    }
+   ],
+   "signs": [
+    "src/assets/js/pages/read-boot.js:387",
+    "src/assets/js/pages/read-boot.js:393",
+    "src/assets/js/pages/wikipedia-boot.js:84",
+    "src/assets/js/reader/reader.js:232",
+    "src/stats.njk:776"
+   ],
+   "meaning": "typing and keyboards",
+   "shared": true
+  },
+  {
+   "name": "keyboard-off",
+   "hasFile": false,
+   "inJs": true,
+   "bytes": 0,
+   "places": [],
+   "signs": [
+    "src/assets/js/engine/virtual-keyboard.js:203"
+   ],
+   "meaning": "close the on-screen keyboard",
+   "shared": false
+  },
+  {
+   "name": "landmark",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 511,
+   "places": [
+    {
+     "label": "1911 encyclopedia",
+     "href": "/library/encyclopedia/",
+     "source": "src/_data/everything.js:74"
+    },
+    {
+     "label": "Myth",
+     "href": "/myths/",
+     "source": "src/assets/js/today/set.js:35"
+    },
+    {
+     "label": "Capitals",
+     "href": "/practice/?mode=capitals",
+     "source": "src/_data/modeGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "famous places and lore",
+   "shared": true
+  },
+  {
+   "name": "layers",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 587,
+   "places": [
+    {
+     "label": "Every mode",
+     "href": "/modes/",
+     "source": "src/_data/everything.js:69"
+    }
+   ],
+   "signs": [
+    "src/assets/js/engine/achievement-family-list.js:15",
+    "src/stats.njk:776"
+   ],
+   "meaning": "many kinds together",
+   "shared": false
+  },
+  {
+   "name": "library",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 382,
+   "places": [
+    {
+     "label": "1911 encyclopedia",
+     "href": "/library/encyclopedia/",
+     "source": "src/_data/navigation.js:488"
+    },
+    {
+     "label": "Library tab",
+     "href": "/menu/library/",
+     "source": "src/_data/navigation.js:1106"
+    },
+    {
+     "label": "Shelves",
+     "href": "/shelves/",
+     "source": "src/_data/everything.js:71"
+    }
+   ],
+   "signs": [
+    "src/assets/js/search.js:786"
+   ],
+   "meaning": "shelves of books",
+   "shared": true
+  },
+  {
+   "name": "link",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 434,
+   "places": [
+    {
+     "label": "Word chain",
+     "href": "/practice/?mode=chain",
+     "source": "src/_data/navigation.js:271"
+    }
+   ],
+   "signs": [
+    "src/assets/js/live/replay-view.js:267",
+    "src/assets/js/pages/live-run.js:1431",
+    "src/assets/js/social/duel-sheet.js:374",
+    "src/assets/js/util/results-card-view.js:38"
+   ],
+   "meaning": "a link or chain",
+   "shared": false
+  },
+  {
+   "name": "list-ordered",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 483,
+   "places": [
+    {
+     "label": "Guide, A to Z",
+     "href": "/guide/a-z/",
+     "source": "src/_data/everything.js:427"
+    },
+    {
+     "label": "All leaderboards",
+     "href": "/leaderboards/",
+     "source": "src/_data/navigation.js:364"
+    },
+    {
+     "label": "All lessons",
+     "href": "/lessons/",
+     "source": "src/_data/navigation.js:657"
+    },
+    {
+     "label": "Count up",
+     "href": "/practice/?mode=count",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Word lists",
+     "href": "/wordlists/",
+     "source": "src/_data/navigation.js:530"
+    }
+   ],
+   "signs": [
+    "src/u.njk:156"
+   ],
+   "meaning": "an ordered list",
+   "shared": true
+  },
+  {
+   "name": "list-plus",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 407,
+   "places": [
+    {
+     "label": "Your collections",
+     "href": "/you/collections/",
+     "source": "src/_data/everything.js:100"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/corpus/detail-actions.njk:77",
+    "src/assets/js/marks-ui.js:176",
+    "src/assets/js/pages/read-boot.js:283"
+   ],
+   "meaning": "add to a collection",
+   "shared": false
+  },
+  {
+   "name": "lock",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 384,
+   "places": [],
+   "signs": [
+    "src/assets/js/pages/quarters-page.js:684"
+   ],
+   "meaning": "not yet unlocked",
+   "shared": false
+  },
+  {
+   "name": "log-in",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 396,
+   "places": [
+    {
+     "label": "Sign in to get ranked",
+     "href": "/you/account/",
+     "source": "src/_includes/partials/nav/menu-contents.njk:62"
+    }
+   ],
+   "signs": [],
+   "meaning": "sign in",
+   "shared": false
+  },
+  {
+   "name": "map-pin",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 437,
+   "places": [
+    {
+     "label": "Sitemap",
+     "href": "/sitemap/",
+     "source": "src/_data/everything.js:448"
+    }
+   ],
+   "signs": [],
+   "meaning": "map of the site",
+   "shared": false
+  },
+  {
+   "name": "maximize",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 445,
+   "places": [],
+   "signs": [
+    "src/assets/js/reader/reader.js:272"
+   ],
+   "meaning": "fill the screen, Zen",
+   "shared": false
+  },
+  {
+   "name": "medal",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 561,
+   "places": [
+    {
+     "label": "Service board",
+     "href": "/leaderboards/service/",
+     "source": "src/_data/everything.js:275"
+    },
+    {
+     "label": "Achievements",
+     "href": "/stats/#achievements",
+     "source": "src/_data/navigation.js:771"
+    }
+   ],
+   "signs": [
+    "src/assets/js/stats/together-view.js:23",
+    "src/assets/js/util/results-card-view.js:31",
+    "src/stats.njk:776",
+    "src/u.njk:157"
+   ],
+   "meaning": "achievements and service awards",
+   "shared": true
+  },
+  {
+   "name": "menu",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 354,
+   "places": [],
+   "signs": [],
+   "meaning": "a menu, not used",
+   "shared": false
+  },
+  {
+   "name": "message-square",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 424,
+   "places": [
+    {
+     "label": "Idioms",
+     "href": "/idioms/",
+     "source": "src/_data/navigation.js:500"
+    },
+    {
+     "label": "Messages",
+     "href": "/you/messages/",
+     "source": "src/_data/navigation.js:745"
+    }
+   ],
+   "signs": [
+    "src/assets/js/live/say.js:36",
+    "src/assets/js/search.js:660",
+    "src/assets/js/together/say.js:14",
+    "src/r.njk:121"
+   ],
+   "meaning": "a message or saying",
+   "shared": true
+  },
+  {
+   "name": "message-square-quote",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 510,
+   "places": [
+    {
+     "label": "Feedback",
+     "href": "/board/",
+     "source": "src/_data/everything.js:92"
+    },
+    {
+     "label": "Contact",
+     "href": "/contact/",
+     "source": "src/assets/js/search.js:661"
+    },
+    {
+     "label": "Dialogue",
+     "href": "/dialogue/",
+     "source": "src/_data/navigation.js:213"
+    }
+   ],
+   "signs": [],
+   "meaning": "people talking or feedback",
+   "shared": true
+  },
+  {
+   "name": "mic",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 400,
+   "places": [
+    {
+     "label": "The phonetic alphabet",
+     "href": "/practice/?mode=phonetic",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Speeches",
+     "href": "/speeches/",
+     "source": "src/_data/navigation.js:478"
+    }
+   ],
+   "signs": [
+    "src/assets/js/help/panel.js:137"
+   ],
+   "meaning": "speech and speaking",
+   "shared": true
+  },
+  {
+   "name": "milestone",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 480,
+   "places": [
+    {
+     "label": "Roman numerals",
+     "href": "/practice/?mode=roman",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Roadmap",
+     "href": "/roadmap/",
+     "source": "src/_data/everything.js:433"
+    }
+   ],
+   "signs": [],
+   "meaning": "a marker on the road",
+   "shared": true
+  },
+  {
+   "name": "minus",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 308,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/game-shell.njk:69",
+    "src/about.njk:108",
+    "src/assets/js/stats/viz-lesson-trends.js:70",
+    "src/stats.njk:776",
+    "src/together.njk:47"
+   ],
+   "meaning": "less, or no",
+   "shared": false
+  },
+  {
+   "name": "moon",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 409,
+   "places": [],
+   "signs": [],
+   "meaning": "night theme, not used",
+   "shared": false
+  },
+  {
+   "name": "move-horizontal",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 375,
+   "places": [],
+   "signs": [],
+   "meaning": "move sideways, not used",
+   "shared": false
+  },
+  {
+   "name": "notebook-pen",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 602,
+   "places": [
+    {
+     "label": "Correspondence",
+     "href": "/correspondence/",
+     "source": "src/_data/everything.js:82"
+    }
+   ],
+   "signs": [
+    "src/assets/js/highlights/controller.js:234"
+   ],
+   "meaning": "writing notes or letters",
+   "shared": false
+  },
+  {
+   "name": "orbit",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 494,
+   "places": [],
+   "signs": [],
+   "meaning": "an orbit, not used",
+   "shared": false
+  },
+  {
+   "name": "package",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 524,
+   "places": [
+    {
+     "label": "Your items",
+     "href": "/you/items/",
+     "source": "src/_data/navigation.js:869"
+    }
+   ],
+   "signs": [
+    "src/you-pay.njk:78"
+   ],
+   "meaning": "your items",
+   "shared": false
+  },
+  {
+   "name": "palette",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 649,
+   "places": [
+    {
+     "label": "Look",
+     "href": "/settings/look/",
+     "source": "src/_data/settingsGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "colors and appearance",
+   "shared": false
+  },
+  {
+   "name": "pause",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 389,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/game-shell.njk:81",
+    "src/_includes/partials/practice/shell/test-bar.njk:391",
+    "src/_includes/partials/practice/typing-shell.njk:657",
+    "src/assets/js/bg-sound-ui.js:493",
+    "src/assets/js/live/replay-view.js:312"
+   ],
+   "meaning": "pause",
+   "shared": false
+  },
+  {
+   "name": "pi",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 401,
+   "places": [
+    {
+     "label": "Pi",
+     "href": "/practice/?mode=pi",
+     "source": "src/_data/modeGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "the digits of pi",
+   "shared": false
+  },
+  {
+   "name": "pin",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 524,
+   "places": [
+    {
+     "label": "Pinned",
+     "href": "/you/pinned/",
+     "source": "src/_data/everything.js:99"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/game-shell.njk:24",
+    "src/_includes/partials/list-controls.njk:89",
+    "src/_includes/partials/practice/shell/test-bar.njk:352",
+    "src/_includes/partials/practice/typing-shell.njk:133",
+    "src/assets/js/pins-ui.js:77",
+    "src/assets/js/pins-ui.js:116",
+    "src/leaderboards.njk:192",
+    "src/stats.njk:776"
+   ],
+   "meaning": "pinned for quick return",
+   "shared": false
+  },
+  {
+   "name": "play",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 381,
+   "places": [
+    {
+     "label": "Start typing",
+     "href": "/",
+     "source": "src/assets/js/search.js:588"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/game-shell.njk:75",
+    "src/_includes/partials/game-shell.njk:98",
+    "src/_includes/partials/practice/shell/test-bar.njk:391",
+    "src/_includes/partials/practice/typing-shell.njk:657",
+    "src/_includes/partials/settings/sound.njk:32",
+    "src/_includes/partials/settings/sound.njk:78",
+    "src/_includes/partials/settings/text-and-cursor.njk:31",
+    "src/assets/js/bg-sound-ui.js:493",
+    "src/assets/js/live/replay-view.js:312",
+    "src/assets/js/pages/keyboard-page.js:764",
+    "src/assets/js/pages/leaderboards-boot.js:779",
+    "src/assets/js/pages/live-run.js:1279",
+    "src/assets/js/pages/live-run.js:1285",
+    "src/assets/js/pages/u-boot.js:307",
+    "src/assets/js/pages/u-boot.js:807",
+    "src/assets/js/search.js:602",
+    "src/keyboard.njk:88",
+    "src/keyboard.njk:121",
+    "src/leaderboards.njk:348",
+    "src/together.njk:63",
+    "src/u.njk:236",
+    "src/u.njk:239"
+   ],
+   "meaning": "start or resume",
+   "shared": false
+  },
+  {
+   "name": "plus",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 331,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/game-shell.njk:71",
+    "src/custom.njk:45",
+    "src/d.njk:33",
+    "src/desk.njk:100",
+    "src/together.njk:49",
+    "src/you-cache.njk:79",
+    "src/you-passkeys.njk:32",
+    "src/you-trading-post.njk:91"
+   ],
+   "meaning": "add or increase",
+   "shared": false
+  },
+  {
+   "name": "printer",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 484,
+   "places": [],
+   "signs": [
+    "src/stats.njk:128"
+   ],
+   "meaning": "print the page",
+   "shared": false
+  },
+  {
+   "name": "puzzle",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 762,
+   "places": [
+    {
+     "label": "Word chain",
+     "href": "/modes/word-chain/",
+     "source": "src/_data/gameBoards.js:31"
+    },
+    {
+     "label": "Riddle",
+     "href": "/riddles/",
+     "source": "src/assets/js/today/set.js:25"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "word puzzles",
+   "shared": true
+  },
+  {
+   "name": "quote",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 567,
+   "places": [
+    {
+     "label": "Today's quote",
+     "href": "/practice/?mode=quote&quote=daily",
+     "source": "src/assets/js/search.js:590"
+    },
+    {
+     "label": "Quotes",
+     "href": "/quotes/",
+     "source": "src/_data/navigation.js:496"
+    }
+   ],
+   "signs": [],
+   "meaning": "quotations",
+   "shared": true
+  },
+  {
+   "name": "radio",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 513,
+   "places": [
+    {
+     "label": "911 dispatcher",
+     "href": "/dispatcher/",
+     "source": "src/_data/everything.js:68"
+    },
+    {
+     "label": "Morse code",
+     "href": "/practice/?mode=morse",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Race",
+     "href": "/race/",
+     "source": "src/_data/navigation.js:341"
+    },
+    {
+     "label": "Song",
+     "href": "/songs/",
+     "source": "src/assets/js/today/set.js:31"
+    }
+   ],
+   "signs": [
+    "src/assets/js/pages/live-run.js:277",
+    "src/assets/js/pages/live-run.js:477",
+    "src/assets/js/pages/live-run.js:1409",
+    "src/assets/js/pages/live-run.js:2488",
+    "src/assets/js/social/duel-sheet.js:280"
+   ],
+   "meaning": "live signals on air",
+   "shared": true
+  },
+  {
+   "name": "ratio",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 390,
+   "places": [
+    {
+     "label": "The golden ratio",
+     "href": "/practice/?mode=phi",
+     "source": "src/_data/modeGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "the golden ratio",
+   "shared": false
+  },
+  {
+   "name": "refresh-cw",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 473,
+   "places": [],
+   "signs": [
+    "src/you-account.njk:34"
+   ],
+   "meaning": "synced across devices",
+   "shared": false
+  },
+  {
+   "name": "ribbon",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 723,
+   "places": [],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "ribbon awards",
+   "shared": false
+  },
+  {
+   "name": "rocket",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 606,
+   "places": [
+    {
+     "label": "Quick start",
+     "href": "/guide/quick-start/",
+     "source": "src/_data/everything.js"
+    },
+    {
+     "label": "Star Shooter",
+     "href": "/practice/star-shooter/",
+     "source": "src/_data/games.js:151"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "launch and quick start",
+   "shared": true
+  },
+  {
+   "name": "rotate-ccw",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 378,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/game-shell.njk:99",
+    "src/_includes/partials/game-shell.njk:117",
+    "src/_includes/partials/practice/shell/test-bar.njk:423",
+    "src/_includes/partials/practice/typing-shell.njk:656",
+    "src/assets/js/live/replay-view.js:245",
+    "src/assets/js/pages/leaderboards-boot.js:769",
+    "src/together.njk:101"
+   ],
+   "meaning": "start again",
+   "shared": false
+  },
+  {
+   "name": "rotate-cw",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 381,
+   "places": [],
+   "signs": [],
+   "meaning": "turn clockwise, not used",
+   "shared": false
+  },
+  {
+   "name": "rss",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 389,
+   "places": [
+    {
+     "label": "What's new",
+     "href": "/changelog/",
+     "source": "src/_data/everything.js:432"
+    }
+   ],
+   "signs": [
+    "src/changelog.njk:30"
+   ],
+   "meaning": "follow the news feed",
+   "shared": false
+  },
+  {
+   "name": "scale",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 471,
+   "places": [
+    {
+     "label": "Terms",
+     "href": "/terms/",
+     "source": "src/_data/everything.js:446"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "terms and rules",
+   "shared": false
+  },
+  {
+   "name": "school",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 581,
+   "places": [
+    {
+     "label": "Classes",
+     "href": "/classes/",
+     "source": "src/_data/navigation.js:825"
+    }
+   ],
+   "signs": [],
+   "meaning": "classes at school",
+   "shared": false
+  },
+  {
+   "name": "scroll-text",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 501,
+   "places": [
+    {
+     "label": "Plays",
+     "href": "/plays/",
+     "source": "src/_data/navigation.js:483"
+    },
+    {
+     "label": "Proverbs",
+     "href": "/practice/?mode=proverb",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Proverb",
+     "href": "/proverbs/",
+     "source": "src/assets/js/today/set.js:23"
+    }
+   ],
+   "signs": [],
+   "meaning": "old texts on scrolls",
+   "shared": true
+  },
+  {
+   "name": "search",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 352,
+   "places": [
+    {
+     "label": "Search",
+     "href": "/search/",
+     "source": "src/_data/everything.js:429"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/list-controls.njk:47",
+    "src/_includes/partials/menu/everything.njk:21",
+    "src/_includes/partials/mods-picker.njk:39",
+    "src/_includes/partials/nav/header.njk:169",
+    "src/_includes/partials/nav/picture-menu.njk:93",
+    "src/_includes/partials/settings/sidebar.njk:20",
+    "src/custom.njk:42",
+    "src/guide-front.md:24",
+    "src/guide.md:24",
+    "src/leaderboards.njk:240",
+    "src/library-dictionary.njk:61",
+    "src/library-encyclopedia.njk:61",
+    "src/search.njk:18",
+    "src/settings.njk:102",
+    "src/wikipedia.njk:18",
+    "src/wikipedia.njk:22",
+    "src/wordlist-detail.njk:109",
+    "src/you-cache.njk:88",
+    "src/you-depot.njk:116"
+   ],
+   "meaning": "search",
+   "shared": false
+  },
+  {
+   "name": "settings",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 665,
+   "places": [
+    {
+     "label": "All settings",
+     "href": "/settings/",
+     "source": "src/_data/everything.js:104"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/nav/picture-menu.njk:96",
+    "src/you-inbox.njk:32"
+   ],
+   "meaning": "settings",
+   "shared": false
+  },
+  {
+   "name": "share-2",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 496,
+   "places": [
+    {
+     "label": "Share my progress",
+     "href": "/you/progress-link/",
+     "source": "src/_data/everything.js:94"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/book-reader.njk:224",
+    "src/_includes/partials/corpus/detail-actions.njk:53",
+    "src/_includes/partials/practice/shell/test-bar.njk:372",
+    "src/assets/js/live/replay-view.js:218",
+    "src/assets/js/live/replay-view.js:249",
+    "src/assets/js/pages/live-run.js:2397",
+    "src/assets/js/pages/read-boot.js:249",
+    "src/assets/js/util/results-card-view.js:27",
+    "src/r.njk:123",
+    "src/u.njk:122",
+    "src/you-page.njk:49"
+   ],
+   "meaning": "share with others",
+   "shared": false
+  },
+  {
+   "name": "shell",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 429,
+   "places": [
+    {
+     "label": "Fibonacci numbers",
+     "href": "/practice/?mode=fibonacci",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Rhymes",
+     "href": "/rhymes/",
+     "source": "src/_data/everything.js:79"
+    }
+   ],
+   "signs": [],
+   "meaning": "shells, spirals, and rhymes",
+   "shared": true
+  },
+  {
+   "name": "shield",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 463,
+   "places": [
+    {
+     "label": "Privacy",
+     "href": "/privacy/",
+     "source": "src/_data/everything.js:445"
+    }
+   ],
+   "signs": [],
+   "meaning": "privacy and protection",
+   "shared": false
+  },
+  {
+   "name": "shuffle",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 522,
+   "places": [
+    {
+     "label": "Tongue twisters",
+     "href": "/tongue-twisters/",
+     "source": "src/_data/everything.js:331"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/list-controls.njk:53",
+    "src/assets/js/panels/missions.js:105",
+    "src/games.njk:35",
+    "src/stats.njk:776",
+    "src/wikipedia.njk:23",
+    "src/wordlists.njk:46"
+   ],
+   "meaning": "random pick or twist",
+   "shared": false
+  },
+  {
+   "name": "sigma",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 406,
+   "places": [
+    {
+     "label": "e",
+     "href": "/practice/?mode=e",
+     "source": "src/_data/modeGroups.js"
+    },
+    {
+     "label": "Site stats",
+     "href": "/totals/",
+     "source": "src/_data/everything.js:309"
+    }
+   ],
+   "signs": [],
+   "meaning": "totals and mathematical sums",
+   "shared": true
+  },
+  {
+   "name": "skip-back",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 415,
+   "places": [],
+   "signs": [],
+   "meaning": "previous track, not used",
+   "shared": false
+  },
+  {
+   "name": "skip-forward",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 416,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/settings/sound.njk:79",
+    "src/assets/js/util/results-card-view.js:30"
+   ],
+   "meaning": "next track or item",
+   "shared": false
+  },
+  {
+   "name": "sliders-horizontal",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 511,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/list-controls.njk:51",
+    "src/_includes/partials/practice/shell/test-bar.njk:34",
+    "src/_includes/partials/practice/shell/test-bar.njk:222",
+    "src/assets/js/search.js:602",
+    "src/desk.njk:149",
+    "src/leaderboards.njk:134",
+    "src/most-improved.njk:37",
+    "src/stats.njk:776"
+   ],
+   "meaning": "options and filters",
+   "shared": false
+  },
+  {
+   "name": "snowflake",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 676,
+   "places": [],
+   "signs": [
+    "src/assets/js/games/catch.js:106",
+    "src/assets/js/games/catch.js:229"
+   ],
+   "meaning": "frozen words",
+   "shared": false
+  },
+  {
+   "name": "sparkles",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 646,
+   "places": [
+    {
+     "label": "Fireworks",
+     "href": "/practice/fireworks/",
+     "source": "src/_data/navigation.js"
+    },
+    {
+     "label": "Self-talk",
+     "href": "/self-talk/",
+     "source": "src/_data/everything.js:77"
+    },
+    {
+     "label": "Thanks wall",
+     "href": "/thanks-wall/",
+     "source": "src/_data/everything.js:439"
+    },
+    {
+     "label": "Today",
+     "href": "/today/",
+     "source": "src/assets/js/search.js:576"
+    }
+   ],
+   "signs": [
+    "src/assets/js/engine/achievement-family-list.js:25",
+    "src/stats.njk:776"
+   ],
+   "meaning": "something special or delightful",
+   "shared": true
+  },
+  {
+   "name": "sprout",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 474,
+   "places": [
+    {
+     "label": "Most improved",
+     "href": "/most-improved/",
+     "source": "src/_data/everything.js:89"
+    },
+    {
+     "label": "Proverbs",
+     "href": "/proverbs/",
+     "source": "src/_data/everything.js:76"
+    },
+    {
+     "label": "Why contribute",
+     "href": "/why-contribute/",
+     "source": "src/_data/everything.js:441"
+    }
+   ],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "growth and small beginnings",
+   "shared": true
+  },
+  {
+   "name": "square",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 338,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/practice/shell/test-bar.njk:391",
+    "src/_includes/partials/practice/typing-shell.njk:658",
+    "src/assets/js/pages/keyboard-page.js:764",
+    "src/assets/js/pages/u-boot.js:307",
+    "src/keyboard.njk:121",
+    "src/u.njk:239"
+   ],
+   "meaning": "stop",
+   "shared": false
+  },
+  {
+   "name": "square-radical",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 380,
+   "places": [
+    {
+     "label": "The square root of 2",
+     "href": "/practice/?mode=sqrt2",
+     "source": "src/_data/modeGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "the square root",
+   "shared": false
+  },
+  {
+   "name": "star",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 663,
+   "places": [
+    {
+     "label": "Star Shooter",
+     "href": "/practice/star-shooter/",
+     "source": "src/_data/navigation.js"
+    },
+    {
+     "label": "Reviews",
+     "href": "/reviews/",
+     "source": "src/_data/everything.js:438"
+    },
+    {
+     "label": "Rhyme",
+     "href": "/rhymes/",
+     "source": "src/assets/js/today/set.js:32"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/corpus/detail-actions.njk:70",
+    "src/_includes/partials/settings/look.njk:91",
+    "src/assets/js/marks-ui.js:165",
+    "src/assets/js/pages/dictionary-page.js:160",
+    "src/assets/js/pages/read-boot.js:276",
+    "src/library-dictionary.njk:30"
+   ],
+   "meaning": "favorite, rating, or star",
+   "shared": true
+  },
+  {
+   "name": "step-forward",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 416,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/practice/shell/test-bar.njk:413"
+   ],
+   "meaning": "skip one sentence",
+   "shared": false
+  },
+  {
+   "name": "sticky-note",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 458,
+   "places": [],
+   "signs": [
+    "src/assets/js/highlights/controller.js:186"
+   ],
+   "meaning": "a note is attached",
+   "shared": false
+  },
+  {
+   "name": "store",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 663,
+   "places": [
+    {
+     "label": "Shop",
+     "href": "/you/shop/",
+     "source": "src/_data/navigation.js:868"
+    }
+   ],
+   "signs": [
+    "src/you-pay.njk:80"
+   ],
+   "meaning": "the Shop",
+   "shared": false
+  },
+  {
+   "name": "sun",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 559,
+   "places": [
+    {
+     "label": "Desk: Today",
+     "href": "/desk/",
+     "source": "src/assets/js/desk-row.js:52"
+    },
+    {
+     "label": "Daily 50 words",
+     "href": "/leaderboards/?board=daily",
+     "source": "src/_data/navigation.js:363"
+    },
+    {
+     "label": "Today's picks",
+     "href": "/today/",
+     "source": "src/_data/navigation.js:422"
+    }
+   ],
+   "signs": [],
+   "meaning": "today",
+   "shared": true
+  },
+  {
+   "name": "sun-moon",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 531,
+   "places": [],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "stocked for Stats only",
+   "shared": false
+  },
+  {
+   "name": "sword",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 452,
+   "places": [],
+   "signs": [
+    "src/assets/js/engine/achievement-family-list.js:22",
+    "src/stats.njk:776"
+   ],
+   "meaning": "duels and races",
+   "shared": false
+  },
+  {
+   "name": "swords",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 633,
+   "places": [
+    {
+     "label": "Duels",
+     "href": "/d/",
+     "source": "src/_data/navigation.js:344"
+    },
+    {
+     "label": "Boss Battle",
+     "href": "/practice/boss/",
+     "source": "src/_data/games.js:95"
+    }
+   ],
+   "signs": [
+    "src/assets/js/engine/achievement-family-list.js:17",
+    "src/assets/js/live/replay-view.js:256",
+    "src/assets/js/pages/ranked-run.js:470",
+    "src/assets/js/stats/together-view.js:22",
+    "src/assets/js/util/results-card-view.js:40",
+    "src/r.njk:120",
+    "src/stats.njk:776"
+   ],
+   "meaning": "head-to-head contests",
+   "shared": true
+  },
+  {
+   "name": "table",
+   "hasFile": false,
+   "inJs": true,
+   "bytes": 0,
+   "places": [],
+   "signs": [
+    "src/assets/js/viz/race-chart.js:106"
+   ],
+   "meaning": "show figures as table",
+   "shared": false
+  },
+  {
+   "name": "table-2",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 385,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/work/your-typing.njk:14",
+    "src/stats.njk:211",
+    "src/stats.njk:236",
+    "src/stats.njk:371",
+    "src/stats.njk:514",
+    "src/texts-text.njk:89",
+    "src/you-service.njk:47"
+   ],
+   "meaning": "show figures as table",
+   "shared": false
+  },
+  {
+   "name": "tag",
+   "hasFile": false,
+   "inJs": true,
+   "bytes": 0,
+   "places": [],
+   "signs": [
+    "src/assets/js/marks-ui.js:73"
+   ],
+   "meaning": "tags on a run",
+   "shared": false
+  },
+  {
+   "name": "target",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 391,
+   "places": [
+    {
+     "label": "Today's mission",
+     "href": "/you/missions/",
+     "source": "src/_data/navigation.js:181"
+    }
+   ],
+   "signs": [
+    "src/assets/js/pages/practice-boot.js:8198",
+    "src/assets/js/util/results-card-view.js:25",
+    "src/stats.njk:776",
+    "src/today.njk:152",
+    "src/u.njk:155",
+    "src/you-pay.njk:76"
+   ],
+   "meaning": "a goal to hit",
+   "shared": false
+  },
+  {
+   "name": "tent",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 401,
+   "places": [
+    {
+     "label": "Camps",
+     "href": "/camps/",
+     "source": "src/_data/navigation.js:821"
+    }
+   ],
+   "signs": [],
+   "meaning": "camps along the way",
+   "shared": false
+  },
+  {
+   "name": "text-cursor",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 420,
+   "places": [
+    {
+     "label": "First and last lines",
+     "href": "/first-lines/",
+     "source": "src/_data/everything.js:75"
+    }
+   ],
+   "signs": [],
+   "meaning": "first and last lines",
+   "shared": false
+  },
+  {
+   "name": "text-cursor-input",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 538,
+   "places": [
+    {
+     "label": "Fill in the blank",
+     "href": "/practice/?mode=blank",
+     "source": "src/_data/navigation.js:283"
+    }
+   ],
+   "signs": [],
+   "meaning": "fill in the blank",
+   "shared": false
+  },
+  {
+   "name": "timer",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 403,
+   "places": [
+    {
+     "label": "Typing test",
+     "href": "/settings/typing-test/",
+     "source": "src/_data/settingsGroups.js"
+    }
+   ],
+   "signs": [
+    "src/assets/js/engine/achievement-family-list.js:13",
+    "src/assets/js/util/results-card-view.js:26",
+    "src/stats.njk:776"
+   ],
+   "meaning": "timed typing tests",
+   "shared": false
+  },
+  {
+   "name": "trash-2",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 467,
+   "places": [],
+   "signs": [
+    "src/assets/js/highlights/controller.js:236",
+    "src/assets/js/highlights/reader-hl.js:226",
+    "src/assets/js/pages/highlights-boot.js:79",
+    "src/assets/js/pages/highlights-boot.js:122",
+    "src/assets/js/pages/inbox-page.js:726",
+    "src/assets/js/pages/inbox-page.js:899",
+    "src/assets/js/panels/cache.js:207",
+    "src/assets/js/search.js:597",
+    "src/desk.njk:633",
+    "src/desk.njk:650",
+    "src/you-messages.njk:85"
+   ],
+   "meaning": "delete for good",
+   "shared": false
+  },
+  {
+   "name": "trending-down",
+   "hasFile": false,
+   "inJs": true,
+   "bytes": 0,
+   "places": [],
+   "signs": [
+    "src/assets/js/pages/practice-boot.js:8337"
+   ],
+   "meaning": "below your usual",
+   "shared": false
+  },
+  {
+   "name": "trending-up",
+   "hasFile": false,
+   "inJs": true,
+   "bytes": 0,
+   "places": [],
+   "signs": [
+    "src/assets/js/pages/practice-boot.js:7909",
+    "src/assets/js/pages/practice-boot.js:8333",
+    "src/assets/js/pages/practice-boot.js:8337"
+   ],
+   "meaning": "improving or above usual",
+   "shared": false
+  },
+  {
+   "name": "trophy",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 631,
+   "places": [
+    {
+     "label": "Daily board",
+     "href": "/leaderboards/?board=daily",
+     "source": "src/today.njk:144"
+    },
+    {
+     "label": "60 seconds",
+     "href": "/leaderboards/?board=time-60",
+     "source": "src/_data/navigation.js:361"
+    },
+    {
+     "label": "Compete tab",
+     "href": "/menu/compete/",
+     "source": "src/_data/navigation.js:316"
+    },
+    {
+     "label": "Personal bests",
+     "href": "/stats/#mode-bests",
+     "source": "src/_data/navigation.js:759"
+    }
+   ],
+   "signs": [
+    "src/assets/js/games/shell.js:983",
+    "src/assets/js/pages/duel-run.js:974",
+    "src/assets/js/pages/ranked-run.js:433",
+    "src/assets/js/pages/read-boot.js:294",
+    "src/assets/js/pages/u-boot.js:394",
+    "src/assets/js/pages/u-boot.js:687",
+    "src/assets/js/pages/u-boot.js:691",
+    "src/assets/js/social/place-list.js:149",
+    "src/stats.njk:776",
+    "src/you-account.njk:35"
+   ],
+   "meaning": "ranked bests and prizes",
+   "shared": true
+  },
+  {
+   "name": "turtle",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 509,
+   "places": [
+    {
+     "label": "Fables and parables",
+     "href": "/parables/",
+     "source": "src/_data/navigation.js:505"
+    }
+   ],
+   "signs": [
+    "src/assets/js/games/boss-rules.js:59",
+    "src/assets/js/social/shared-boss.js:27"
+   ],
+   "meaning": "slow and steady fables",
+   "shared": false
+  },
+  {
+   "name": "type",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 385,
+   "places": [
+    {
+     "label": "Letter practice",
+     "href": "/practice/?mode=letters",
+     "source": "src/_data/navigation.js:672"
+    },
+    {
+     "label": "The pangram",
+     "href": "/practice/?mode=pangram",
+     "source": "src/_data/modeGroups.js"
+    }
+   ],
+   "signs": [],
+   "meaning": "letters and type",
+   "shared": true
+  },
+  {
+   "name": "undo-2",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 386,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/practice/shell/test-bar.njk:412",
+    "src/stats.njk:776"
+   ],
+   "meaning": "restart the paragraph",
+   "shared": false
+  },
+  {
+   "name": "user-check",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 409,
+   "places": [
+    {
+     "label": "Profile and data",
+     "href": "/settings/profile-and-data/",
+     "source": "src/_data/settingsGroups.js"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/nav/header.njk:181"
+   ],
+   "meaning": "your profile",
+   "shared": false
+  },
+  {
+   "name": "users",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 459,
+   "places": [
+    {
+     "label": "Authors",
+     "href": "/authors/",
+     "source": "src/_data/everything.js:307"
+    },
+    {
+     "label": "Play together",
+     "href": "/games/together/",
+     "source": "src/games.njk:52"
+    },
+    {
+     "label": "Friends",
+     "href": "/you/friends/",
+     "source": "src/_data/navigation.js:797"
+    }
+   ],
+   "signs": [
+    "src/together.njk:64"
+   ],
+   "meaning": "people together",
+   "shared": true
+  },
+  {
+   "name": "video",
+   "hasFile": false,
+   "inJs": true,
+   "bytes": 0,
+   "places": [],
+   "signs": [
+    "src/assets/js/live/replay-view.js:161",
+    "src/assets/js/live/replay-view.js:170"
+   ],
+   "meaning": "make a video",
+   "shared": false
+  },
+  {
+   "name": "volume-2",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 555,
+   "places": [
+    {
+     "label": "Sound",
+     "href": "/settings/sound/",
+     "source": "src/_data/settingsGroups.js"
+    },
+    {
+     "label": "Songs",
+     "href": "/songs/",
+     "source": "src/_data/everything.js:78"
+    }
+   ],
+   "signs": [
+    "src/_includes/partials/game-shell.njk:28",
+    "src/_includes/partials/game-shell.njk:101",
+    "src/_includes/partials/nav/picture-menu.njk:97",
+    "src/_includes/partials/practice/shell/prompt.njk:38",
+    "src/_includes/partials/practice/typing-shell.njk:659",
+    "src/_includes/partials/practice/typing-shell.njk:660",
+    "src/_includes/partials/settings/accessibility.njk:24",
+    "src/assets/js/bg-sound-ui.js:368",
+    "src/assets/js/games/shell.js:150",
+    "src/assets/js/help/panel.js:110",
+    "src/assets/js/pages/live-run.js:373",
+    "src/assets/js/pages/play-together-page.js:303",
+    "src/keyboard.njk:121",
+    "src/together.njk:31",
+    "src/u.njk:234"
+   ],
+   "meaning": "sound on",
+   "shared": true
+  },
+  {
+   "name": "volume-x",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 522,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/practice/typing-shell.njk:659",
+    "src/_includes/partials/practice/typing-shell.njk:660",
+    "src/assets/js/bg-sound-ui.js:368",
+    "src/assets/js/games/shell.js:150",
+    "src/assets/js/pages/live-run.js:373",
+    "src/assets/js/pages/play-together-page.js:303"
+   ],
+   "meaning": "sound off",
+   "shared": false
+  },
+  {
+   "name": "wand-sparkles",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 613,
+   "places": [],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "text modifiers",
+   "shared": false
+  },
+  {
+   "name": "wifi-off",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 573,
+   "places": [],
+   "signs": [
+    "src/assets/js/live/watch-view.js:244",
+    "src/assets/js/pages/live-run.js:432",
+    "src/assets/js/pages/live-run.js:1031"
+   ],
+   "meaning": "connection lost",
+   "shared": false
+  },
+  {
+   "name": "worm",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 557,
+   "places": [],
+   "signs": [
+    "src/stats.njk:776"
+   ],
+   "meaning": "stocked for Stats only",
+   "shared": false
+  },
+  {
+   "name": "x",
+   "hasFile": true,
+   "inJs": true,
+   "bytes": 332,
+   "places": [],
+   "signs": [
+    "src/_includes/partials/announcement.njk:14",
+    "src/_includes/partials/apple.njk:144",
+    "src/_includes/partials/book-reader.njk:129",
+    "src/_includes/partials/book-reader.njk:241",
+    "src/_includes/partials/contents.njk:68",
+    "src/_includes/partials/friends/sheets.njk:13",
+    "src/_includes/partials/friends/sheets.njk:47",
+    "src/_includes/partials/friends/sheets.njk:69",
+    "src/_includes/partials/list-controls.njk:63",
+    "src/_includes/partials/nav/picture-menu.njk:50",
+    "src/_includes/partials/nav/picture-menu.njk:155",
+    "src/_includes/partials/nav/picture-menu.njk:177",
+    "src/_includes/partials/practice/shell/mode-sheet.njk:28",
+    "src/_includes/partials/practice/shell/modifiers.njk:16",
+    "src/_includes/partials/practice/shell/tags.njk:12",
+    "src/_includes/partials/practice/shell/test-bar.njk:357",
+    "src/_includes/partials/practice/shell/test-rules.njk:22",
+    "src/_includes/partials/practice/typing-shell.njk:851",
+    "src/_includes/partials/support-banner.njk:11",
+    "src/_includes/partials/you/item-sheet.njk:20",
+    "src/_includes/partials/you/work-sheet.njk:11",
+    "src/assets/js/collect-ui.js:34",
+    "src/assets/js/help/panel.js:296",
+    "src/assets/js/highlights/controller.js:238",
+    "src/assets/js/highlights/controller.js:456",
+    "src/assets/js/highlights/reader-hl.js:246",
+    "src/assets/js/live/race-more.js:34",
+    "src/assets/js/menu-custom.js:54",
+    "src/assets/js/pages/coach-ask.js:265",
+    "src/assets/js/pages/collections-boot.js:81",
+    "src/assets/js/pages/live-run.js:1279",
+    "src/assets/js/pages/pinned-page.js:42",
+    "src/assets/js/pages/practice-tags.js:108",
+    "src/assets/js/pages/quote-search.js:93",
+    "src/assets/js/pages/settings-boot.js:1227",
+    "src/assets/js/pages/wordlist-find.js:190",
+    "src/assets/js/panels.js:136",
+    "src/assets/js/pins-ui.js:117",
+    "src/assets/js/reader/myth-picture.js:76",
+    "src/assets/js/reader/reader.js:347",
+    "src/assets/js/share/daily-share.js:77",
+    "src/assets/js/shortcuts.js:139",
+    "src/assets/js/social/duel-record-sheet.js:58",
+    "src/assets/js/social/duel-sheet.js:187",
+    "src/assets/js/social/racer-sheet.js:32",
+    "src/assets/js/social/report-run.js:50",
+    "src/assets/js/social/suggest.js:47",
+    "src/assets/js/tooltips.js:223",
+    "src/assets/js/tour/tour.js:98",
+    "src/assets/js/util/picture-viewer.js:57",
+    "src/assets/js/util/picture-viewer.js:77",
+    "src/assets/js/util/results-card-view.js:23",
+    "src/assets/js/viz/key-card.js:128",
+    "src/classes-class.njk:72",
+    "src/classes.njk:58",
+    "src/desk.njk:588",
+    "src/desk.njk:606",
+    "src/desk.njk:625",
+    "src/desk.njk:643",
+    "src/desk.njk:659",
+    "src/families-family.njk:74",
+    "src/families.njk:61",
+    "src/groups-reading.njk:60",
+    "src/groups.njk:81",
+    "src/groups.njk:98",
+    "src/groups.njk:112",
+    "src/groups.njk:128",
+    "src/leaderboards.njk:207",
+    "src/leaderboards.njk:235",
+    "src/leaderboards.njk:275",
+    "src/leaderboards.njk:334",
+    "src/leaderboards.njk:366",
+    "src/most-improved.njk:75",
+    "src/settings.njk:105",
+    "src/together.njk:74",
+    "src/u.njk:290",
+    "src/u.njk:337",
+    "src/u.njk:348",
+    "src/u.njk:356",
+    "src/u.njk:369",
+    "src/you-books.njk:50",
+    "src/you-books.njk:69",
+    "src/you-depot.njk:124",
+    "src/you-inbox.njk:118",
+    "src/you-messages.njk:79",
+    "src/you-missions.njk:105",
+    "src/you-page.njk:163",
+    "src/you-page.njk:182",
+    "src/you-picture.njk:139",
+    "src/you-quarters.njk:107",
+    "src/you-quarters.njk:125",
+    "src/you-quarters.njk:144",
+    "src/you-quarters.njk:164",
+    "src/you-quarters.njk:203",
+    "src/you-quarters.njk:221"
+   ],
+   "meaning": "close or remove",
+   "shared": false
+  },
+  {
+   "name": "zap",
+   "hasFile": true,
+   "inJs": false,
+   "bytes": 464,
+   "places": [
+    {
+     "label": "15 seconds",
+     "href": "/leaderboards/?board=time-15",
+     "source": "src/_data/navigation.js:362"
+    },
+    {
+     "label": "Ranked runs",
+     "href": "/ranked/",
+     "source": "src/_data/everything.js:87"
+    }
+   ],
+   "signs": [
+    "src/assets/js/games/catch.js:106"
+   ],
+   "meaning": "quick bursts of speed",
+   "shared": true
+  }
+ ]
+}

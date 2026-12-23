@@ -19,7 +19,7 @@
 .live-result .live-actions .btn{flex:1 1 auto;min-width:0;min-height:44px;gap:var(--space-2);justify-content:center}
 .live-result .live-actions .live-actions__main{width:auto;min-height:44px}
 .live-result .live-actions .live-actions__more{flex:none;width:44px;padding:0;background:none}
-.live-actions .btn .icon{width:18px;height:18px;flex:none}
+.live-actions .btn .icon{width:1.25rem;height:1.25rem;flex:none}
 @media (max-width:47.99em){.live-result .live-actions__share{display:none}}
 @media (min-width:48em){.race-more__phone{display:none}}
 .live-result .ranked-result__friend-note{text-align:left;margin:var(--space-2) 0 0}

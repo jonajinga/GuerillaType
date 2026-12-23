@@ -432,7 +432,7 @@ export function mountReader(host, opts) {
     pager = document.createElement("nav");
     pager.className = "reader__pager";
     pager.setAttribute("aria-label", `${Chap}s`);
-    pager.innerHTML = `<button type="button" class="btn reader__prev">${icon("chevron-left")}<span>Previous ${chap}</span></button><span class="reader__count-short" aria-hidden="true"></span><span class="reader__count visually-hidden"></span><button type="button" class="btn reader__next"><span>Next ${chap}</span>${icon("chevron-right")}</button>`;
+    pager.innerHTML = `<button type="button" class="btn reader__prev">${icon("chevron-left")}<span>Previous ${chap}</span></button><span class="reader__count-short" aria-hidden="true"></span><span class="reader__count visually-hidden"></span><button type="button" class="btn reader__next"><span>Next ${chap}</span>${icon("chevron-right")}</button><span class="reader__fin" hidden>The end</span>`;
     end.appendChild(pager);
   }
   /* The texts either side, in their list's order (the owner's request
@@ -540,7 +540,10 @@ export function mountReader(host, opts) {
   function paintPager() {
     if (!pager) return;
     pager.querySelector(".reader__prev").disabled = ch <= 0;
-    pager.querySelector(".reader__next").disabled = ch >= lastCh;
+    /* On the last chapter the button has nowhere to go, so its place says
+       so (plans/small-details.md, number 15). */
+    pager.querySelector(".reader__next").hidden = ch >= lastCh;
+    pager.querySelector(".reader__fin").hidden = ch < lastCh;
     /* "3/18" to see, "Chapter 3 of 18" for a screen reader (the card rules of 9 December 2026). */
     pager.querySelector(".reader__count").textContent = `${Chap} ${ch + 1} of ${lastCh + 1}`;
     pager.querySelector(".reader__count-short").textContent = `${ch + 1}/${lastCh + 1}`;

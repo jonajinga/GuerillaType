@@ -103,7 +103,7 @@ export default {
 
     function draw(w, typed) {
       const n = typed || 0;
-      w.el.innerHTML = (w.power ? `<span class="gx-fall__badge">${icon(w.power === "freeze" ? "snowflake" : "zap")}</span>` : "")
+      w.el.innerHTML = (w.power ? `<span class="gx-fall__badge">${icon(w.power === "freeze" ? "snowflake" : "bolt")}</span>` : "")
         + `<span class="gx-fall__done">${esc(w.text.slice(0, n))}</span><span class="gx-fall__rest">${esc(w.text.slice(n))}</span>`
         + (single ? `<span class="gx-fall__bar"><span class="gx-fall__fill"></span></span>` : "");
       w.fill = single ? w.el.querySelector(".gx-fall__fill") : null;

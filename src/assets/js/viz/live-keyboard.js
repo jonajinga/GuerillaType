@@ -76,12 +76,19 @@ let askedLook = null;
    shows the Shift character (a build's choices; keyboards/build.js). */
 let legendAt = "center";
 let showShifted = false;
-/* The profile of the caps (release K5; keyboards/parts.js): "low" as they
-   have always been, "sculpted" (each row with a front wall of its own
-   height) or "round" (tall, with round tops). Only the drawing of a cap
-   changes: a wall under it, and the cap a little narrower. */
+/* The profile of the caps (release K5; keyboards/parts.js). Every key stands
+   on a base (December 2026), so a press sinks into something: "low" on a
+   short one, the same in every row; "sculpted" tilted by its row, tall in
+   front at the top of the board and showing its back below the middle, with
+   a scooped top; "round" on a tall one, with a domed top that takes the
+   light. `front` and `back` are what shows of the base below and above the
+   cap, `side` at each side. */
 let profile = "low";
-const WALL = { sculpted: [5, 4.4, 3.8, 3.2, 2.6, 2.6], round: [6, 6, 6, 6, 6, 6] };
+const PROFILE = {
+  low: { front: [6, 6, 6, 6, 6, 6], back: [0, 0, 0, 0, 0, 0], side: 3, r: 5, base: 6 },
+  sculpted: { front: [12, 11, 8, 5, 4, 4], back: [0, 0, 0, 3, 5, 5], side: 5, r: 6, base: 5 },
+  round: { front: [9, 9, 9, 9, 9, 9], back: [1, 1, 1, 1, 1, 1], side: 5, r: 17, base: 14 },
+};
 let mode = "next";
 let reactBound = false;
 let shiftBound = false;
@@ -303,14 +310,17 @@ function pressDown(e) {
 }
 function pressUp(e) {
   const list = caps.get(e.code);
-  if (!list || !down.size) return;
+  if (!list || (!down.size && !toDown.length)) return;
   toUp.push(list);
   if (!pressFrame) pressFrame = requestAnimationFrame(flushPress);
 }
 function flushPress() {
   pressFrame = 0;
-  const ups = toUp, downs = toDown;
-  toUp = []; toDown = [];
+  /* A key that went down and up inside one frame is shown down for that frame
+     and comes up in the next: a quick tap is seen, and no key stays down. */
+  const downs = toDown, quick = toUp.filter((u) => downs.includes(u)), ups = quick.length ? toUp.filter((u) => !downs.includes(u)) : toUp;
+  toUp = quick; toDown = [];
+  if (quick.length) pressFrame = requestAnimationFrame(flushPress);
   for (const list of ups) for (const cap of list) { cap.classList.remove("is-down"); down.delete(cap); }
   for (const list of downs) for (const cap of list) { cap.classList.add("is-down"); down.add(cap); }
 }
@@ -361,6 +371,24 @@ export function setKeyboardTaught(chars) {
   const taught = new Set();
   if (chars) for (const ch of chars) for (const cap of capsFor(ch).keys) taught.add(cap);
   svg.querySelectorAll(".live-kb__key--char").forEach((g) => g.toggleAttribute("data-untaught", taught.size > 0 && !taught.has(g)));
+}
+
+/* A part going on, on the workbench alone: the new colors cross the keyboard
+   from left to right, each key dipping as it changes ("colors"), or the keys
+   of another board come up in the same order ("board"). Called before the
+   colors change. Nothing moves with less motion asked for. */
+let dressTimer = 0;
+export function dressKeyboard(kind) {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host || !svg || host.hidden) return;
+  clearTimeout(dressTimer);
+  host.removeAttribute("data-dressing");
+  if (host.hasAttribute("data-still") || reducedMotion()) return;
+  for (const k of placedKeys) k.g.style.setProperty("--kb-x", (k.x / placedW).toFixed(3));
+  void svg.getBoundingClientRect();
+  host.setAttribute("data-dressing", kind);
+  void svg.getBoundingClientRect();
+  dressTimer = setTimeout(() => host.removeAttribute("data-dressing"), 640);
 }
 
 /* The hidden board (release 312). Set when a test starts: the keyboard
@@ -727,24 +755,27 @@ function buildSvg(layoutName) {
     /* Alice turns each half inward (keyboard-geometry.js). */
     if (cap.rot) attrs.transform = `rotate(${cap.rot} ${cap.px} ${cap.py})`;
     const g = el("g", attrs);
-    /* A sculpted or round cap stands on a wall: the cap is drawn a little
-       narrower and shorter, the wall under it, and its legend moves up to
-       stay in the middle of the top. The tall Enter keeps its shape. */
-    const wall = profile !== "low" && !cap.notch ? WALL[profile][Math.min(5, Math.max(0, Math.round(cap.y)))] : 0;
-    const side = wall ? (profile === "round" ? 5 : 2) : 0;
-    if (wall) g.appendChild(el("rect", { x, y, width: w, height: h, rx: profile === "round" ? 12 : 4, ry: profile === "round" ? 12 : 4, class: "live-kb__wall" }));
+    /* The base, and the cap on it, drawn a little narrower and shorter; the
+       legend moves with the middle of the cap. */
+    const P = PROFILE[profile] || PROFILE.low, row = Math.min(5, Math.max(0, Math.round(cap.y)));
+    const front = P.front[row], back = P.back[row], side = P.side, lift = (front - back) / 2;
+    const top = { x: x + side, y: y + back, w: w - 2 * side, h: h - front - back };
     if (cap.notch) {
       /* The tall ISO Enter: full width in the top row, narrower below. */
-      const nx = x + cap.notch * PITCH_X;
-      g.appendChild(el("path", { d: `M${x} ${y}H${x + w}V${y + h}H${nx}V${y + CELL_H}H${x}Z`, class: "live-kb__cap" }));
+      const nx = x + cap.notch * PITCH_X, tall = (s, b, f) => `M${x + s} ${y + b}H${x + w - s}V${y + h - f}H${nx + s}V${y + CELL_H - f}H${x + s}Z`;
+      g.appendChild(el("path", { d: tall(0, 0, 0), class: "live-kb__wall" }));
+      g.appendChild(el("path", { d: tall(side, back, front), class: "live-kb__cap" }));
     } else {
-      g.appendChild(wall
-        ? el("rect", { x: x + side, y, width: w - 2 * side, height: h - wall, rx: profile === "round" ? 12 : 4, ry: profile === "round" ? 12 : 4, class: "live-kb__cap" })
-        : el("rect", { x, y, width: w, height: h, rx: round ? h / 2 : 3, ry: round ? h / 2 : 3, class: "live-kb__cap" }));
+      const r = round ? h / 2 : P.base, rt = round ? top.h / 2 : Math.min(P.r, top.h / 2);
+      g.appendChild(el("rect", { x, y, width: w, height: h, rx: r, ry: r, class: "live-kb__wall" }));
+      g.appendChild(el("rect", { x: top.x, y: top.y, width: top.w, height: top.h, rx: rt, ry: rt, class: "live-kb__cap" }));
+      /* What the top of a cap does with the light: a scoop, or a dome. */
+      if (profile === "sculpted" && !round) g.appendChild(el("path", { d: `M${top.x + 5} ${top.y + 3}H${top.x + top.w - 5}Q${top.x + top.w / 2} ${top.y + 12} ${top.x + 5} ${top.y + 3}Z`, class: "live-kb__top live-kb__top--scoop" }));
+      else if (profile === "round") g.appendChild(el("rect", { x: top.x + 9, y: top.y + 3, width: Math.max(6, top.w - 18), height: 5, rx: 2.5, ry: 2.5, class: "live-kb__top live-kb__top--dome" }));
     }
     if (cap.code && bumps.has(cap.code)) {
       g.setAttribute("data-home", "true");
-      g.appendChild(bump(x + w / 2, y));
+      g.appendChild(bump(x + w / 2, y + back));
     }
     const label = capLabel(cap);
     if (label || cap.kind === "char") {
@@ -752,21 +783,21 @@ function buildSvg(layoutName) {
          front edge (a build's choice). A modifier's name keeps the
          middle: it is a word. */
       const here = cap.kind === "char" ? legendAt : "center";
-      const up = wall / 2;
+      const up = lift;
       const t = el("text", here === "top-left"
-        ? { x: x + 9 + side, y: y + 20 - up, "text-anchor": "start", class: "live-kb__lbl" }
+        ? { x: x + 9 + side, y: y + 20 + back, "text-anchor": "start", class: "live-kb__lbl" }
         : here === "front"
-          ? { x: x + w / 2, y: y + h - 14 - wall, "text-anchor": "middle", class: "live-kb__lbl" }
+          ? { x: x + w / 2, y: y + h - 14 - front, "text-anchor": "middle", class: "live-kb__lbl" }
           : { x: x + w / 2, y: y + (space ? CELL_H / 2 : CELL_H / 2 + 5) - up, "text-anchor": "middle", class: cap.kind === "char" ? "live-kb__lbl" : "live-kb__lbl live-kb__lbl--mod" });
       t.textContent = label;
       if (cap.kind !== "char") t.dataset.room = String(Math.round(w - 8 - (round ? 12 : 0)));
       g.appendChild(t);
     }
-    if (cap.sym) g.appendChild(el("path", { d: SYM[cap.sym](x + w / 2, y + h / 2, 10), class: "live-kb__sym" }));
+    if (cap.sym) g.appendChild(el("path", { d: SYM[cap.sym](x + w / 2, y + h / 2 - lift, 10), class: "live-kb__sym" }));
     /* The Shift mark, small, in the other corner: only where it is a
        different character that is not a capital. */
     if (showShifted && cap.kind === "char" && cap.shift && cap.shift !== cap.base && !isLetter(cap.base) && currentLook.labels !== "blank") {
-      const m = el("text", { x: x + w - 8, y: y + 15, "text-anchor": "end", class: "live-kb__shifted" });
+      const m = el("text", { x: x + w - 6 - side, y: y + 15 + back, "text-anchor": "end", class: "live-kb__shifted" });
       m.textContent = cap.shift;
       g.appendChild(m);
     }
@@ -861,14 +892,16 @@ function buildNumpad() {
     const finger = fingerForKey(k.ch, "numpad");
     const id = k.ch === "\n" ? "_enter" : k.ch;
     const g = el("g", { class: "live-kb__key", "data-key": id, "data-finger": finger || "" });
-    g.appendChild(el("rect", { x, y, width: w, height: h, rx: 3, ry: 3, class: "live-kb__cap" }));
-    const t = el("text", { x: x + w / 2, y: y + h / 2 + 7, "text-anchor": "middle", class: "live-kb__lbl live-kb__lbl--big" });
-    t.textContent = k.label || k.ch;
-    g.appendChild(t);
+    const P = PROFILE.low, front = P.front[0];
+    g.appendChild(el("rect", { x, y, width: w, height: h, rx: P.base, ry: P.base, class: "live-kb__wall" }));
+    g.appendChild(el("rect", { x: x + P.side, y, width: w - 2 * P.side, height: h - front, rx: P.r, ry: P.r, class: "live-kb__cap" }));
     if (bumps.has(k.ch)) {
       g.setAttribute("data-home", "true");
       g.appendChild(bump(x + w / 2, y));
     }
+    const t = el("text", { x: x + w / 2, y: y + (h - front) / 2 + 7, "text-anchor": "middle", class: "live-kb__lbl live-kb__lbl--big" });
+    t.textContent = k.label || k.ch;
+    g.appendChild(t);
     svg.appendChild(g);
   }
 }

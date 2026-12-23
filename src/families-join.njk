@@ -15,8 +15,10 @@
     at the top of the family's page once joined (70.3 A). The code you
     were given, then the family's goal and Join the family. Signed in,
     you join with your account (13 or older, since an account is: S.1
-    A); otherwise with no account, as a pupil joins a class, and this
-    browser keeps a key for the open profile (social/family-place.js).
+    A), or, for somebody else on the computer, without it, into the open
+    profile or a new one; signed out, with no account, as a pupil joins
+    a class. Without an account the browser keeps a key for the profile
+    (social/family-place.js).
     Once joined: the family, your name in it, your week against the goal,
     the work, and Leave the family. Built only with accounts, and wired
     by pages/family-join-page.js; nothing here asks anyone to sign in. -#}
@@ -44,9 +46,20 @@
       <h2 class="glist__title" id="fjoin-found-name"></h2>
       <div class="glist__rows">
         <div class="glist__row"><span class="glist__label">This family's goal</span><span class="glist__value" id="fjoin-found-goal"></span></div>
-        <button type="button" class="glist__row" id="fjoin-go"><span class="glist__label">Join the family</span></button>
+        <button type="button" class="glist__row" id="fjoin-go"><span class="glist__label" id="fjoin-go-name">Join the family</span></button>
+        <button type="button" class="glist__row" id="fjoin-apart" aria-expanded="false" aria-controls="fjoin-who" hidden><span class="glist__label">Join without my account<span class="glist__sub">For someone else who types here</span></span></button>
       </div>
       <p class="glist__footnote" id="fjoin-how"></p>
+    </div>
+    {#- Signed in, for somebody else on this computer: the place goes to a
+        profile, with a key, and the account is not told. -#}
+    <div class="glist__group" id="fjoin-who" hidden>
+      <h2 class="glist__title">Which profile joins?</h2>
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="fjoin-new"><span class="glist__label">A new profile<span class="glist__sub">Opens as soon as it joins</span></span></button>
+        <button type="button" class="glist__row" id="fjoin-open"><span class="glist__label"><span id="fjoin-open-name"></span><span class="glist__sub">The profile open now</span></span></button>
+      </div>
+      <p class="glist__footnote">Each person who types here needs a profile of their own. To change profiles, open <a href="/settings/profile-and-data/#profiles">Settings, Profiles</a>.</p>
     </div>
   </div>
 
@@ -72,7 +85,7 @@
   <p class="glist__footnote" id="fjoin-status" role="status" hidden></p>
 
   {{ you.help("fjoin-help", "How joining a family works", [
-    ["With or without an account", "Signed in, you join with your account. A child under 13 joins with no account, and their place is kept with the profile open."],
+    ["With or without an account", "Signed in, you join with your account. A child under 13 joins with no account, and their place is kept with a profile. On a computer where your account is signed in, press Join without my account, then choose their profile or make a new one."],
     ["Your name", "The site picks it. Only you and the person who made the family see it."],
     ["What is seen", "The person who made the family sees your minutes typed this week, your speed and accuracy, and whether you met the goal. Nothing you type."],
     ["Work", "When work is set, it shows at the top of Practice until you have done it."],

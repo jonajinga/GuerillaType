@@ -63,7 +63,7 @@ import { myPicture } from "../social/my-picture.js";
 import { forgetOwn } from "../lb/percentile.js";
 import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, periodName, periodPhrase } from "../lb/boards.js";
 import { setCount } from "../util/count.js";
-import { placeLine, gapLine, goalLabel, foldBoard, foldText, yourBoards, periodWords, fieldOf } from "../lb/standing.js";
+import { placeLine, gapLine, gapFigures, goalLabel, foldBoard, foldText, yourBoards, periodWords, fieldOf } from "../lb/standing.js";
 import { mountFinder } from "../lb/finder.js";
 import { mountFindField, matchIndex } from "../lb/find-field.js";
 import { whenText, tick } from "../lb/countdown.js";
@@ -112,6 +112,7 @@ const el = {
   standMain: $("lb-stand-main"),
   standPlace: $("lb-stand-place"),
   standGap: $("lb-stand-gap"),
+  standFigs: $("lb-stand-figs"),
   standGo: $("lb-stand-go"),
   standTitle: $("lb-stand-title"),
   standWhen: $("lb-stand-when"),
@@ -548,6 +549,8 @@ function paintReset() {
   const left = at - now();
   if (left <= 0) { el.reset.hidden = true; period = null; load(); return; }
   el.reset.textContent = `Resets in ${leftShort(left)}`;
+  const leftNow = document.getElementById("lb-stand-left");
+  if (leftNow && leftNow.textContent !== leftShort(left)) leftNow.textContent = leftShort(left);
   if (el.standWhen) { el.standWhen.textContent = WINDOW_SAID[winNow()] || ""; el.standWhen.hidden = !el.standWhen.textContent; }
   if (saidAt !== at) {
     const when = whenText(at, now());
@@ -601,7 +604,7 @@ function paintStand(data, closed) {
   el.stand.hidden = false; el.stand.setAttribute("data-painted", "");
   const on = signedIn() && !friends && !closed && !legacy;
   el.standMain.hidden = !on;
-  if (!on) return;
+  if (!on) { el.stand.removeAttribute("data-figs"); return; }
   const me = data.me && data.me.rank > 0 ? data.me : null;
   const stand = { rank: me ? me.rank : 0, total: data.total, period: data.period, board: data.board, now: now() };
   /* The card's small line names the board and its period ("Your place
@@ -618,6 +621,21 @@ function paintStand(data, closed) {
   const rows = [...(data.entries || []), ...(nearRows || [])];
   el.standGap.textContent = gapLine({ me, rows, unit: UNIT, total: data.total });
   el.standGap.hidden = !el.standGap.textContent;
+  const gaps = gapFigures({ me, rows, unit: UNIT }).map((g) => [`To ${g.to}`, g.by, g.unit]);
+  const ends = Date.parse(data.resetsAt) - now();
+  if (gaps.length && data.period !== "all" && ends > 0) gaps.push(["Time left", leftShort(ends), when, "lb-stand-left"]);
+  el.standFigs.replaceChildren(...gaps.map(([name, value, small, id]) => {
+    const box = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"), v = span("", value), s = document.createElement("small");
+    dt.textContent = name;
+    if (id) v.id = id;
+    s.textContent = small;
+    dd.append(v, " ", s);
+    box.append(dt, dd);
+    return box;
+  }));
+  el.standFigs.hidden = !gaps.length;
+  el.standGap.classList.toggle("visually-hidden", gaps.length > 0);
+  el.stand.toggleAttribute("data-figs", gaps.length > 0 && gaps.at(-1)[0] === "Time left");
   el.standGo.textContent = goalLabel(me);
   el.standGo.href = runHref(data.board);
 }

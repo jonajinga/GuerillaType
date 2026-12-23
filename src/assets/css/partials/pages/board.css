@@ -37,6 +37,8 @@
    same number. Your own answer has a check, kept on this device. */
 .board-vote[hidden],.board-vote-page [hidden]{display:none}
 .board-vote{margin-bottom:var(--space-4)}
+/* Open or Closed is one word: the question wraps beside it. */
+.board-vote .glist__value{flex:none;max-width:none;overflow-wrap:normal}
 .board-vote-page{display:grid;gap:var(--space-3)}
 .board-vote-page > .board-line,.board-vote__form > .board-line{margin:0}
 .board-vote__form{display:grid;gap:var(--space-3)}
@@ -49,8 +51,8 @@
 .board-vote__top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:1.5rem}
 .board-vote__top .glist__label{display:inline-flex;align-items:center;gap:.4rem}
 .board-vote__mine svg{width:1rem;height:1rem;vertical-align:middle}
-.board-vote__meter{display:block;height:6px;background:var(--rule-soft);overflow:hidden}
-.board-vote__meter > i{display:block;height:100%;background:var(--fg-0)}
+.board-vote__meter{display:block;height:6px;border-radius:3px;background:var(--bg-3);overflow:hidden}
+.board-vote__meter > i{display:block;height:100%;border-radius:3px;background:var(--fg-0)}
 .board-post__h{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
 .board-post__text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:40em}
 .board-post__live{margin:0}
@@ -73,7 +75,8 @@
 
 /* Everything live, the last row under the list, with the rows' hairline. */
 .roadmap__all::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
-.roadmap-row__entry{display:flex;align-items:center;min-height:var(--tap-target);padding:0 var(--space-3) 0 var(--space-4);font-size:var(--fs-200)}
+.roadmap-row__foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:0 var(--space-3) var(--space-3) var(--space-4);font-size:var(--fs-200);color:var(--fg-2)}
+.roadmap-row:has(> .roadmap-row__foot) > .glist__row{padding-bottom:0}
 
 /* The Apple way (family G, 23 November 2026; artboard G1): the four
    boards as the segmented switch under the title, one quiet line at

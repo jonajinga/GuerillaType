@@ -62,6 +62,19 @@
 .sbook__bar{height:.6rem;border-radius:.3rem;background:var(--bg-2);overflow:hidden}
 .sbook__fill{display:block;height:100%;width:calc(var(--p) * 100%);background:var(--accent)}
 .sbook__line{min-height:1.5em;margin:var(--space-2) 0 0;max-width:none;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.sbook__say{min-height:2.75rem}
+.sbook__figs{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--space-3);max-width:none;margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.sbook__figs[hidden]{display:none}
+.sbook__figs b{font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1.2;color:var(--fg-0)}
+/* A chapter: its number in a column, its title, and a check, Open, or a
+   lock. */
+[data-sb-ch]{flex-wrap:wrap}
+[data-sb-ch] > .glist__label.sbook__ch{display:flex;flex:1 1 6rem;gap:var(--space-3)}
+.sbook__ch > :last-child{min-width:0;overflow-wrap:anywhere}
+.sbook__n{flex:none;min-width:1.5rem;text-align:right;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.sbook [data-sb-state]{flex:none}
+.sbook [data-sb-state] .icon{display:block;width:1.25rem;height:1.25rem}
 .sbook .glist__row[aria-current]{font-weight:inherit}
-.sbook__type{width:100%;justify-content:center;margin-top:var(--space-2)}
+.sbook__type{width:100%;justify-content:center}
+.sbook__go{margin-bottom:var(--space-5)}
 @media (forced-colors:active){.sbook__bar{border:1px solid CanvasText}.sbook__fill{background:CanvasText}}

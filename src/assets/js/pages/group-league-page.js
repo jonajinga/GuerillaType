@@ -75,6 +75,19 @@ export function mountGroupLeague() {
     ul.append(li);
     input.addEventListener("change", async () => {
       const want = input.checked;
+      /* Off deletes the week's typing counted for its members (workers/
+         api, social/group-league.ts, put), so it asks first. */
+      if (!want) {
+        const { confirmModal } = await import("../util/modal.js");
+        const ok = await confirmModal({
+          title: `Take ${g.name} out of the camp league?`,
+          message: "What everyone in the camp typed for the league this week is deleted for good, except for a member who is also in another camp in the league. You can enter the camp again, and it starts from nothing.",
+          confirmLabel: "Leave the league",
+          danger: true,
+          typed: "leave",
+        });
+        if (!ok) { input.checked = true; return; }
+      }
       input.disabled = true;
       const m = await loadApi();
       try {
