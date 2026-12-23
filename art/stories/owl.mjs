@@ -21,6 +21,7 @@
 
    Flat shapes, no outlines, two tones for each thing. Night is laid over the sky, the sea and the
    land alone, so that the Owl and the Cat keep their colors under the moon. */
+import { apart } from "./apart.mjs";
 
 const r1 = (n) => Math.round(n * 10) / 10;
 const v = (n) => `var(--o-${n})`;
@@ -133,7 +134,7 @@ ${on("sky", ["dawn"], ".o-dawn", "opacity:1")}${on("sky", ["dusk"], ".o-dusk", "
 .o-sun{transform:translate(0,0)}${on("sky", ["dawn"], ".o-sun", "transform:translate(-460px,150px)")}${on("sky", ["dusk"], ".o-sun", "transform:translate(-460px,190px)")}${on("sky", ["night", "moon"], ".o-sun", "transform:translate(-600px,420px);opacity:0")}
 .o-moon{transform:translate(630px,470px);opacity:0}${on("sky", ["night"], ".o-moon", "transform:translate(870px,196px);opacity:1")}${on("sky", ["moon"], ".o-moon", "transform:translate(630px,190px) scale(2.1);opacity:1")}${on("sky", ["night"], ".o-path", "transform:translateX(240px)")}${on("sky", ["night", "moon"], ".o-clouds", "opacity:.12")}
 ${[1, 2, 3, 4].map((n) => `${on("go", [n], ".o-w1", `transform:translateX(${-120 * n}px)`)}${on("go", [n], ".o-w2", `transform:translateX(${-200 * n}px)`)}${on("go", [n], ".o-isle", `transform:translateX(${-190 * n}px)`)}${on("go", [n], ".o-clouds", `transform:translateX(${-60 * n}px)`)}${on("go", [n], ".o-bob", `transform:translateY(${n % 2 ? 7 : -3}px)`)}`).join("")}
-.o-land{transform:translateX(1500px);opacity:0}${on("land", [1, 2], ".o-land", "transform:none;opacity:1")}.o-tree{transform:scale(.7,0)}${on("land", [2], ".o-tree", "transform:none")}${on("land", [1, 2], ".o-front", "transform:translateY(260px)")}${on("land", [1, 2], ".o-boat", "transform:translate(-385px,92px) scale(.74)")}${on("land", [1, 2], ".o-isle", "opacity:0")}
+.o-land{transform:translateX(1500px);opacity:0}${on("land", [1, 2], ".o-land", "transform:none;opacity:1")}.o-tree{transform:scale(.7,0)}${on("land", [2], ".o-tree", "transform:none")}${on("land", [1, 2], ".o-front", "transform:translateY(1200px)")}${on("land", [1, 2], ".o-boat", "transform:translate(-385px,92px) scale(.74)")}${on("land", [1, 2], ".o-isle", "opacity:0")}
 ${on("goods", [1, 2, 3], ".o-honey", "opacity:1;transform:none")}${on("goods", [2, 3], ".o-money", "opacity:1;transform:none")}${on("goods", [3], ".o-wrap", "opacity:1")}.o-honey,.o-money{transform:translateY(-90px)}
 ${["owl", "cat"].map((w, i) => `${Object.entries(PLACE).map(([a, q]) => `${S}${at("at", a)} .o-${w}{transform:translate(${q[i * 2]}px,${q[i * 2 + 1]}px)}`).join("")}`).join("")}${on("owl", ["out"], ".o-owl", "transform:translate(300px,-300px) rotate(20deg)")}${on("cat", ["out"], ".o-cat", "transform:translate(1500px,300px) rotate(-14deg)")}
 .o-pig{transform:translate(866px,608px)}${on("pig", ["out"], ".o-pig", "transform:translate(1960px,608px)")}${on("pig", ["by"], ".o-pig", "transform:translate(912px,604px)")}${on("pig", ["far"], ".o-pig", "transform:translate(1080px,596px)")}${on("pig", ["glad"], ".o-pig", "transform:translate(924px,604px)")}
@@ -161,7 +162,7 @@ export const story = {
   about: "An owl and a cat go to sea in a green boat, and look for a ring.",
   start: { set: { at: "quay", sky: "day", owl: "out", cat: "out", go: 0, goods: 0, song: 0, wish: 0, land: 0, pig: "out", ring: "nose", hen: "hill", meal: 0, step: 0 },
     look: "A small green boat with a red flag rests on a calm blue sea. The sun is out, and there is nobody aboard." },
-  pages: [
+  pages: apart([
     { lines: ["The Owl and the Pussy-Cat went to sea", "In a beautiful pea-green boat,"], beats: [
       b(0, 1, { owl: "sit" }, "A brown owl in a red bow tie flies down into the boat.", "", "land"),
       b(0, 4, { cat: "sit" }, "A white cat with a blue bow climbs in and sits across from him.", "", "land", 3),
@@ -222,7 +223,7 @@ export const story = {
     { lines: ["They danced by the light of the moon."], beats: [
       b(0, 1, { step: 2, pig: "glad" }, "The pig dances too.", "", "dance", 4), b(0, 4, { hen: "glad", step: 1 }, "So does the turkey.", "", "dance", 7),
       b(0, 7, { step: 4, owl: "glad", cat: "glad" }, "Petals fall over them all.", "Under a great moon and a sky of stars, the turkey, the Owl, the Cat, and the pig dance on the sand with their eyes shut and their arms in the air. Petals fall over them.", "rest")] },
-  ],
+  ]),
   cover: { at: "sea", sky: "night", owl: "sing", cat: "shy", go: 1, goods: 3, song: 4, wish: 0, land: 0, pig: "out", ring: "nose", hen: "hill", meal: 0, step: 0 },
   sounds: {
     land: { ms: 130, parts: [["tone", { from: 190, to: 140, ms: 90, peak: 0.14 }], ["noise", { low: 520, ms: 60, peak: 0.08 }]] },

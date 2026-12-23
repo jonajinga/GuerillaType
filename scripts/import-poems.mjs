@@ -111,6 +111,12 @@ export function listedPoems(manifest = readPoemManifest()) {
         tags: p.tags || col.tags,
         text: poemText(art, { indent: !!col.indent }),
       };
+      /* A plain misprint of the edition's, put right: [as printed, as it
+         should be]. One the edition no longer has stops the import. */
+      for (const [was, is] of p.fix || []) {
+        if (!entry.text.includes(was)) throw new Error(`${p.id}: "${was}" is not in the edition any more; take its fix out of ${MANIFEST}`);
+        entry.text = entry.text.replace(was, is);
+      }
       out.push(entry);
     }
   }
