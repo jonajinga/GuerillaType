@@ -22,5 +22,6 @@ export default {
   /* The poem the front already features is not listed a second time. */
   known: KNOWN.filter((id) => id !== kindFronts.poetry?.feature?.id).map((id) => byId.get(id)).filter(Boolean).map(card),
   subjects: subjects.map((name, i) => ({ name, slug: shelfSlug(name), n: count((r) => r[5].includes(i)) })),
+  children: count((r) => r[6]),
   forms: forms.map((name, i) => ({ name, slug: shelfSlug(name), n: count((r) => r[4] === i) })).slice(1),
 };
