@@ -311,7 +311,7 @@ try {
     await p.goto(`${B}/settings/look/`, { waitUntil: "load" });
     await ready(p);
     const v = await readUntil(() => p.evaluate(() => ({ theme: document.getElementById("settings-theme-name").textContent, bg: document.getElementById("pref-background-value").textContent })), (x) => x.theme && x.bg);
-    chk(v.theme === "Light" && v.bg === "New each day", "a row that opens a picker shows the choice now made (Light: this browser asks for a light page; a new picture each day)", JSON.stringify(v));
+    chk(v.theme === "Light" && v.bg === "Daily", "a row that opens a picker shows the choice now made (Light: this browser asks for a light page; a new picture each day)", JSON.stringify(v));
     await p.$eval("#pref-background", (el) => { el.value = ""; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); });
     const none = await readUntil(() => p.evaluate(() => document.getElementById("pref-background-value").textContent), (x) => x === "None");
     chk(none === "None", "and None, once None is chosen", none);
@@ -452,9 +452,9 @@ try {
     chk(bgp.hash === "#background-picker" && bgp.overflow === "visible" && bgp.rows === bgp.kinds && bgp.rows > 10 && bgp.most <= 4 && bgp.tall < bgp.rows * 300, "the Picture row opens the chooser one level down: one short row of each kind, scrolling with the page", JSON.stringify(bgp));
     await p.$eval("#pref-background", (el) => { el.selectedIndex = 3; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); });
     await p.click("#settings-back");
-    await p.waitForFunction(() => document.getElementById("pref-backgroundDim-row").getClientRects().length > 0, null, { timeout: 8000 }).catch(() => {});
-    const bg = await p.evaluate(() => ({ dim: document.getElementById("pref-backgroundDim-row").getClientRects().length > 0, dimChanged: document.getElementById("pref-backgroundDim-row").hasAttribute("data-changed"), changed: document.getElementById("pref-background-row").hasAttribute("data-changed"), value: document.getElementById("pref-background-value").textContent }));
-    chk(bg.dim && !bg.dimChanged && bg.changed && bg.value.length > 2 && bg.value !== "None", "a picture chosen shows on its row, with its dimming row at its default", JSON.stringify(bg));
+    await p.waitForFunction(() => !document.getElementById("pref-backgroundDim-row").closest("[hidden]"), null, { timeout: 8000 }).catch(() => {});
+    const bg = await p.evaluate(() => ({ dim: !document.getElementById("pref-backgroundDim-row").closest("[hidden]"), dimChanged: document.getElementById("pref-backgroundDim-row").hasAttribute("data-changed"), changed: document.getElementById("pref-background-row").hasAttribute("data-changed"), value: document.getElementById("pref-background-value").textContent }));
+    chk(bg.dim && !bg.dimChanged && bg.changed && bg.value.length > 2 && bg.value !== "None", "a picture chosen shows on its row, and its dimming is offered in the chooser, at its default", JSON.stringify(bg));
     await ctx.close();
   }
 
@@ -738,6 +738,7 @@ try {
     ["pref-mod-backward", "pref-mod-backward", "a modifier in a closed group, which opens"],
     ["pref-modLetter", "pref-mod-noLetter", "a modifier's choice while the modifier is off: the modifier"],
     ["modifiers-listen", "", "a group of modifiers, which opens"],
+    ["pref-background", "pref-background-open", "the picture: the row that says the choice"],
     ["pref-backgroundDim", "pref-background-open", "a picture's dimming with no picture: the Picture row", { background: "" }],
     ["pref-backgroundDim", "pref-backgroundDim", "a picture's dimming with the day's picture: the row itself"],
     ["pref-paceCaretWpm", "pref-paceCaret", "the pace cursor's own speed while another pace is chosen: the pace cursor"],

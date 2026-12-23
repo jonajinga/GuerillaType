@@ -872,7 +872,7 @@ if (!BASE) {
       };
     });
     if (how === "None") {
-      chk(before.on && before.value === "New each day" && !before.dim && before.marked === 0, "with nothing chosen the switch is on, the row reads New each day, its dimming shows, and no picture is marked", JSON.stringify({ ...before, note: "", credit: "" }));
+      chk(before.on && before.value === "Daily" && !before.dim && before.marked === 0, "with nothing chosen the switch is on, the row reads New each day, its dimming shows, and no picture is marked", JSON.stringify({ ...before, note: "", credit: "" }));
       chk(before.described && /turn this off/.test(before.note) && /press None/.test(before.note), "the switch's note tells how to have no picture", before.note);
       const named = DATA ? (LIB.find((p) => before.src.includes(`/${p.id}-${p.v}-`)) || {}).t : (B.BACKGROUNDS.find((b) => before.src.includes(`/${b.id}-${b.v}-`)) || {}).title;
       chk(!!named && before.credit.includes(named), "the chooser credits the day's picture", `${named} | ${before.credit}`);
@@ -1260,17 +1260,6 @@ if (!BASE) {
     /* Release 296: the picture viewer's rule, in Settings: one line (the work in italics, the artist, the year) and an i button for the source and license. */
     const bl = await page.evaluate((id) => { const l = document.querySelector(`[data-background-credit="${id}"] .background-credit__line`); return { first: l.firstChild.tagName, text: l.textContent.replace(/\s+/g, " ").trim(), btn: !!l.querySelector('a.info-btn[data-opens="bg-rights"][aria-label]'), links: l.querySelectorAll("a:not(.info-btn)").length, h: Math.round(l.getBoundingClientRect().height) }; }, met.id);
     chk(bl.first === "I" && bl.text.includes(met.artist) && bl.btn && bl.links === 0, "a museum picture's credit is one line, the work in italics and the artist, with an i button beside it", JSON.stringify(bl));
-    /* A link to the setting lands on the row that opens the chooser and
-       says the choice, not on the hidden select. */
-    for (const [value, what] of [["", "None"], [want[0].ids[0], ""]]) {
-      await setPrefs(page, { background: value });
-      await page.goto(BASE + "/privacy/");
-      await page.goto(BASE + "/settings/#pref-background");
-      await settled(page);
-      await page.waitForTimeout(800);
-      const landed = await page.evaluate(() => ({ id: document.activeElement.id, says: document.getElementById("pref-background-value").textContent }));
-      chk(landed.id === "pref-background-open" && (value ? landed.says && landed.says !== "None" : landed.says === what), `a link to the setting puts the focus on its row, which says ${value ? "the picture" : what}`, JSON.stringify(landed));
-    }
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
   }

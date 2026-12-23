@@ -1232,7 +1232,7 @@ export async function mountSettings({ signal } = {}) {
       if (address && pick.value === "url") address.hidden = false;
       if (ownActions && (pick.value === "own" || ownKept)) ownActions.hidden = false;
       const said = document.getElementById("pref-background-value");
-      if (said && dailyBox) said.textContent = daily ? "New each day" : (pick.options[pick.selectedIndex] || { textContent: "" }).textContent.split(/[:,]/)[0].trim();
+      if (said && dailyBox) said.textContent = daily ? "Daily" : (pick.options[pick.selectedIndex] || { textContent: "" }).textContent.split(/[:,]/)[0].trim();
       ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row", "pref-backgroundFit-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
       const looks = document.getElementById("background-look");
       if (looks) looks.hidden = !on;

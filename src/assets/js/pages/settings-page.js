@@ -42,6 +42,7 @@
 import { reducedMotion } from "../util/motion.js";
 import { GLIDE_MS, glideFrames } from "../engine/caret-glide.js";
 import { getActive } from "../profiles.js";
+import { dailyOn } from "../engine/daily-picture.js";
 import { fitCursor } from "../engine/cursor-fit.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { readableAccent } from "../util/text-look.js";
@@ -351,10 +352,10 @@ export function mountSettingsPage({ signal } = {}) {
      modifier's choice for its modifier, a picture's dimming for a
      picture. The address leads to the setting it waits for: the
      modifier's own row, the Picture row, or the last row drawn before it. */
+  const OVER_PICTURE = /^pref-background(Dim|Blur|Brightness|Saturation|Opacity|Fit)\b/;
+  const pictureOn = () => { const p = profilePrefs(); return dailyOn(p) || !!p.background; };
   function standIn(target) {
     const row = target.closest(".settings__row") || target;
-    const picture = /^pref-background(Dim|Blur|Brightness|Saturation|Opacity|Fit)\b/.test(target.id) && document.getElementById("pref-background-open");
-    if (picture && drawn(picture)) return picture;
     if (drawn(row)) return row.querySelector(FOCUSABLE) || row;
     const mod = row.dataset.optsFor && main.querySelector(`[data-mod-row="${CSS.escape(row.dataset.optsFor)}"]`);
     if (drawn(mod)) return mod.querySelector("input");
@@ -366,7 +367,7 @@ export function mountSettingsPage({ signal } = {}) {
     if (!target || !document.contains(target)) return;
     /* The picture's own control is hidden; the row that opens the chooser
        and says the choice stands for it. */
-    if (target.id === "pref-background") target = document.getElementById("pref-background-open") || target;
+    if (target.id === "pref-background" || (OVER_PICTURE.test(target.id) && !pictureOn())) target = document.getElementById("pref-background-open") || target;
     for (let d = target.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
     const page = target.closest("[data-settings-sub]");
     if (page !== sub) show(page, { top: false });
@@ -472,7 +473,7 @@ export function mountSettingsPage({ signal } = {}) {
     const set = (id, text) => { const el = document.getElementById(id); if (el && main.contains(el)) el.textContent = text; };
     set("settings-theme-name", themeName());
     const daily = document.getElementById("pref-dailyPicture");
-    set("pref-background-value", daily && daily.checked ? "New each day" : shortValue(document.getElementById("pref-background")));
+    set("pref-background-value", daily && daily.checked ? "Daily" : shortValue(document.getElementById("pref-background")));
     set("results-card-value", shortValue(document.getElementById("pref-resultsCard")));
   }
 
