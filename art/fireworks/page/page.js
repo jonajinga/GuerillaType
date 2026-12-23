@@ -1,4 +1,4 @@
-import { SHELLS, SHELL, GROUPS, SETS, C, throwShell, lights, shellFor, lineFor, figureOf, FIGURE, LOW, finale } from "../../../src/assets/js/games/fireworks-shells.js";
+import { SHELLS, SHELL, GROUPS, SETS, C, throwShell, lights, shellFor, lineFor, space, figureOf, FIGURE, LOW, finale } from "../../../src/assets/js/games/fireworks-shells.js";
 import { createStage } from "../../../src/assets/js/games/fireworks-stage.js";
 import { shellSounds } from "../../../src/assets/js/fx/shell-sound.js";
 import square from "../../../src/assets/js/games/scenery/places/square.js";
@@ -58,7 +58,7 @@ const LINES = ["The baker sets out nine quiet lanterns.", "Everybody on the brid
 let firstLong = 0, line = 0, wi = 0, ci = 0, bad = false, chain = 0, clean = 0, words = [], began = 0, lineBad = false;
 function setLine() { words = LINES[line % LINES.length].split(" "); firstLong = words.findIndex((v) => { const n = v.replace(/[^A-Za-z]/g, "").length; return n > 3 && figureOf(n, Math.random); }); wi = 0; ci = 0; bad = false; clean = 0; began = 0; paint(); }
 function paint() { $("line").innerHTML = words.map((v, i) => `<span class="${i < wi ? "done" : ""}">${[...v].map((c, j) => `<i class="${i < wi || (i === wi && j < ci) ? "d" : i === wi && j === ci ? "n" : ""}">${c}</i>`).join("")}</span>`).join(" "); }
-let forming = null;
+let forming = null, sent = [];
 /* The first long word of a line lights a constellation, a letter to a star. */
 function form(word) {
   const plain = word.replace(/[^A-Za-z]/g, ""), f = plain.length > 3 && figureOf(plain.length, Math.random); if (!f || reduced) return;
@@ -71,7 +71,7 @@ function sendWord(word, fast, first) {
   if (first && forming) { const f = forming; mark("sky-" + f.f.id); say(`${f.f.name}: a letter to a star.`); typed.push({ id: "sky-" + f.f.id, word: plain, colors: SETS[0] }); forming = null; stage.forget && stage.forget(f.e, stage.now - f.t0 + 3.2); return; }
   const r = shellFor(word, { fast, chain, place, seen, rand: Math.random }), { w, h, u, foot, at } = stage.size, colors = SETS[Math.floor(Math.random() * SETS.length)];
   const x = w * (0.14 + 0.72 * ((typed.length * 0.618 + 0.2) % 1)), y = h * (0.16 + 0.2 * Math.random());
-  up(throwShell(r.id, { t: 0, x, y, w, h, u, foot, at, named, rand: dice(), colors, letter: r.letter || plain.slice(-1), size: 0.8 + Math.min(0.5, plain.length * 0.045), wind: 8, lift: 0.5 })); mark(r.id);
+  const thrown = throwShell(r.id, { t: 0, x, y, w, h, u, foot, at, named, rand: dice(), colors, letter: r.letter || plain.slice(-1), size: 0.8 + Math.min(0.5, plain.length * 0.045), wind: 8, lift: 0.5 }).map((e) => ({ ...e, group: 1 })); sent = space(thrown, { w, u, held: sent.map((v) => ({ ...v, at: v.at - stage.now })).filter((v) => v.at > -1.2) }).map((v) => ({ ...v, at: v.at + stage.now })); up(thrown); mark(r.id);
   if (chain % 3 === 0) stage.cheer(); typed.push({ id: r.id, word: plain, colors, letter: r.letter }); say(`${SHELL[r.id].name}: ${r.why}.`);
 }
 $("type").addEventListener("beforeinput", (e) => {
@@ -99,6 +99,7 @@ $("finale").onclick = () => {
   hush(); stage.clear(); lastGlow = -9; const f = finale(from, { w, h, u, foot, at, place, rand: dice() }); over = stage.now + f.lasts; up(f.events);
   say(typed.length >= 4 ? `Made from the ${typed.length} words you typed. The word it writes is your longest clean one.` : "Made from a sample sentence. Type a line below first, and it is made from yours."); $("box").scrollIntoView({ block: "nearest" });
 };
+$("stop").onclick = () => { hush(); if (tour) $("tour").click(); stopPass(); forming = null; over = 0; lastGlow = -9; stage.clear(); say("Stopped."); };
 const press = (g, b) => document.querySelectorAll(`[data-${g}]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
 SHELVES = SHELVES.filter((v) => v[1].length); if (!NEW) $("six").remove();
 $("places").innerHTML = SHELVES.map(([n, ids]) => `<span role="group" aria-label="${n}">${ids.map((i) => `<button data-place="${i}" aria-pressed="${i === place}">${PLACES[i].name}</button>`).join("")}</span>`).join("");

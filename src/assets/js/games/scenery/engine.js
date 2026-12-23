@@ -10,6 +10,9 @@
    inside of a dark doorway. Both are painted once for each size; a frame
    only lays them down.
 
+   A plane that is `dark` takes no light from a burst, which saves its bare
+   painting and most of its cost: for one too far off to show it.
+
    Units: a plane is in its own units, y 0 at its foot and up less than 0,
    scale() of them to a pixel. x 0 is the middle of the stage, so a phone
    sees the middle of a picture whose sides are for a wide screen. */
@@ -43,7 +46,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
     plane.paint(p, def);
     return { cv, pad, top, cw: cv.width, ch: cv.height };
   }
-  const planes = def.planes.map((pl, i) => ({ ...pl, base: paint(pl, false, i), bare: L.night ? paint(pl, true, i) : null }));
+  const planes = def.planes.map((pl, i) => ({ ...pl, base: paint(pl, false, i), bare: L.night && !pl.dark ? paint(pl, true, i) : null }));
 
   /* ---- the light of the bursts ---- */
   const lw = Math.max(40, Math.round(w / 8)), lh = Math.max(30, Math.round(h / 8)), pool = canvas(lw, lh), pc = pool.getContext("2d"), now = canvas(lw, lh), nc = now.getContext("2d"), tmp = canvas(w * 0.75, h * 0.75), tc = tmp.getContext("2d");
@@ -70,9 +73,9 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   const COLS = 12, soft = new Float32Array(COLS * 3 + 3);
   function follow3(dt) { const f = reduced || dt <= 0 || dt > 0.5 ? 1 : 1 - Math.exp(-dt * 2.4), y = h * 0.86; for (let i = 0; i < COLS; i++) { const x = ((i + 0.5) / COLS) * w; let r = 0, g = 0, b = 0; for (const v of lights) { const k = v.k * Math.max(0, 1 - Math.hypot(v.x - x, (v.y - y) * 0.7) / v.r); r += (v.c[0] / 255) * k; g += (v.c[1] / 255) * k; b += (v.c[2] / 255) * k; } soft[i * 3] += (r - soft[i * 3]) * f; soft[i * 3 + 1] += (g - soft[i * 3 + 1]) * f; soft[i * 3 + 2] += (b - soft[i * 3 + 2]) * f; } for (let c = 0; c < 3; c++) soft[COLS * 3 + c] = soft[COLS * 3 - 3 + c]; }
   /* A thing drawn each frame: its paint in the hour, and what falls on it. */
-  function tone(x, y, far = 0) {
+  function tone(x, y, far = 0, gain = 0.95) {
     const q = Math.max(0, Math.min(COLS - 1.001, (x / w) * COLS - 0.5)), i = Math.floor(q), f = q - i, [r, g, b] = [0, 1, 2].map((c) => soft[i * 3 + c] * (1 - f) + soft[i * 3 + 3 + c] * f);
-    return (paintOf) => { const c = rgb(paintOf), a = L.paint(paintOf, far); return css([a[0] + c[0] * r * 0.95, a[1] + c[1] * g * 0.95, a[2] + c[2] * b * 0.95]); };
+    return (paintOf) => { const c = rgb(paintOf), a = L.paint(paintOf, far); return css([a[0] + c[0] * r * gain, a[1] + c[1] * g * gain, a[2] + c[2] * b * gain]); };
   }
 
   /* ---- the crowd ---- */
@@ -90,9 +93,9 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   const wets = planes.findIndex((pl) => pl.water), runs = (wets > 0 ? [[0, wets - 1], [wets, planes.length - 1]] : [[0, planes.length - 1]]).map(([from, to]) => ({ from, to, at: -9, cv: null }));
   const k1 = tmp.width / w;
   function shine(g, i, t) {
-    const run = runs.find((v) => v.to === i); if (!run || !planes[run.to].bare) return;
+    const run = runs.find((v) => v.to === i); if (!run || !planes.slice(run.from, run.to + 1).some((pl) => pl.bare)) return;
     if (!run.cv) run.cv = canvas(tmp.width, tmp.height);
-    if (t - run.at > 0.5 || t < run.at) { run.at = t; const c = run.cv.getContext("2d"); c.clearRect(0, 0, tmp.width, tmp.height); for (let q = run.from; q <= run.to; q++) put(c, planes[q], planes[q].bare.cv, reduced ? 0 : Math.sin(t * 0.05) * (planes[q].drift || 0) * S, k1); }
+    if (t - run.at > 0.5 || t < run.at) { run.at = t; const c = run.cv.getContext("2d"); c.clearRect(0, 0, tmp.width, tmp.height); for (let q = run.from; q <= run.to; q++) if (planes[q].bare) put(c, planes[q], planes[q].bare.cv, reduced ? 0 : Math.sin(t * 0.05) * (planes[q].drift || 0) * S, k1); }
     tc.globalCompositeOperation = "copy"; tc.drawImage(run.cv, 0, 0);
     tc.globalCompositeOperation = "multiply"; tc.drawImage(pool, 0, 0, tmp.width, tmp.height);
     tc.globalCompositeOperation = "destination-in"; tc.drawImage(run.cv, 0, 0);
@@ -123,7 +126,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
     if (def.over) { g.save(); def.over(g, env); g.restore(); }
     fallOf(g, t);
   }
-  const live = (g, plane, f, env, dx) => { g.save(); g.translate(w / 2 + dx, h - (plane.up || 0) * S); g.scale(S, S); f(g, { ...env, k: (x, y) => tone(w / 2 + dx + x * S, h - (plane.up || 0) * S + y * S, plane.far || 0) }, def); g.restore(); };
+  const live = (g, plane, f, env, dx) => { g.save(); g.translate(w / 2 + dx, h - (plane.up || 0) * S); g.scale(S, S); f(g, { ...env, k: (x, y, gain) => tone(w / 2 + dx + x * S, h - (plane.up || 0) * S + y * S, plane.far || 0, gain) }, def); g.restore(); };
   function smoke(g, plane, s, t, dx) {
     const x0 = w / 2 + dx + s.x * S, y0 = h - (plane.up || 0) * S + s.y * S; let q = 0; for (const v of lights) q = Math.max(q, v.k * Math.max(0, 1 - Math.hypot(v.x - x0, v.y - y0) / v.r));
     const c = mix(L.haze, L.night ? "#8a93b4" : "#ffffff", 0.45);

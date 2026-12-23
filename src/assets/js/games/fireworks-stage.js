@@ -56,6 +56,9 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
   /* A frame over 14 ms, thirty times running, gives up some finery. */
   function step(dt) {
     t += dt;
+    /* Before anything is painted, never after: easing empties the canvas, and
+       an empty frame in the middle of a show is a flash of the whole sky. */
+    if (slow > 30) { slow = 0; sky.ease(sky.spare + 1); ground.ease(ground.spare + 1); }
     const t0 = performance.now(), n = sky.draw(t), m = ground.draw(t);
     busyLow = m > 0;
     /* The town turns its lamps down as the sky fills: by the finale's own
@@ -65,7 +68,6 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     glows = glows.filter((b) => t - b.at < (b.lasts || 1.9)); boards = boards.filter((b) => t - b.t < b.lasts);
     paint(dt);
     slow = performance.now() - t0 > 14 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 30) { slow = 0; sky.ease(sky.spare + 1); ground.ease(ground.spare + 1); }
     return n + m;
   }
   const colorOf = (c) => (day() ? DAY_COLORS : NIGHT_COLORS)[c] || NIGHT_COLORS[0];

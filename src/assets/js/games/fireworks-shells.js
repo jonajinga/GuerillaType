@@ -219,6 +219,33 @@ export function lights(events, last = -9) {
   return last;
 }
 
+/* Room between openings. Each large shell brightens what it crosses and lets
+   it go dark again, so three over one part of the sky within a second would
+   be three flashes there. No part gets more than ONE_PLACE in a second: a
+   shell too many moves to the emptiest part, or waits. A shell's own events
+   go together. A shell of long threads, or a thick one, counts for more, since
+   its threads cross whatever is behind them. `held` are openings already
+   sent, as space() gave them back. */
+const heavy = (e) => (e.shape === "willow" || (e.tail || 0) > 0.38 ? 1.4 : (e.dots || []).length > 110 ? 1.2 : 1);
+export const ONE_PLACE = 2;
+export function space(events, { w, u, held = [] }) {
+  const groups = new Map(), done = [...held], opensAt = (e) => e.t + (e.lift || 0);
+  for (const e of events) { const k = e.group ?? e; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+  const big = (g) => g.find((e) => e.kind === "shell" && !e.holds && !e.low && e.r > u * 0.1);
+  for (const g of [...groups.values()].filter(big).sort((a, b) => opensAt(big(a)) - opensAt(big(b)))) {
+    const e = big(g), much = heavy(e), near = (x, at) => done.reduce((n, d) => n + (Math.abs(d.at - at) < 1.15 && Math.abs(d.x - x) < (d.r + e.r) * 0.7 ? d.much : 0), much);
+    let x = e.x, late = 0;
+    for (let i = 0; i < 14 && near(x, opensAt(e) + late) > ONE_PLACE; i++) {
+      const spots = Array.from({ length: 11 }, (_, q) => w * (0.06 + 0.088 * q)).map((v) => [near(v, opensAt(e) + late), Math.abs(v - e.x), v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      if (spots[0][0] <= ONE_PLACE) x = spots[0][2]; else late += 0.22;
+    }
+    const dx = x - e.x;
+    for (const v of g) { v.t += late; if (v.low) continue; v.x += dx; if (v.from != null) v.from += dx; if (v.list && dx) for (let i = 0; i < v.list.length; i += 9) v.list[i] += dx; }
+    done.push({ at: opensAt(e), x: e.x, r: e.r, much });
+  }
+  return done;
+}
+
 /* ── what a word sends up ──
    So a player learns to compose, and the sky and the ground answer
    different things:
@@ -279,7 +306,8 @@ export const lineFor = (share) => (share >= 1 ? "set-piece" : LINE[Math.max(0, M
    the show is, 0 to 1], by which the town dims its windows. */
 export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, place = "square" }) {
   const out = [], word = typed.map((v) => String(v.word || "").replace(/[^A-Za-z]/g, "")).filter((v) => v.length <= 9).sort((a, b) => b.length - a.length)[0] || "";
-  const send = (id, at, x, y, o = {}) => out.push(...throwShell(id, { t: Math.max(0, at), x: x * w, y: y * h, w, h, u, rand, foot, at: put, ...o }));
+  let one = 0;
+  const send = (id, at, x, y, o = {}) => { one++; out.push(...throwShell(id, { t: Math.max(0, at), x: x * w, y: y * h, w, h, u, rand, foot, at: put, ...o }).map((e) => ({ ...e, group: one }))); };
   /* A wide stage wants more shells across it than a phone does. */
   const wide = Math.max(1, Math.min(2.1, w / u)), GOLDS = [[C.AMBER, C.GOLD, C.WHITE], [C.GOLD, C.WHITE, C.WHITE], [C.SILVER, C.WHITE, C.BLUE]];
   let at = t;
@@ -308,13 +336,13 @@ export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, 
   const row = Math.max(3, Math.round(2.4 * wide)) | 1, mid = (row - 1) / 2, spread = (i) => 0.5 + ((i - mid) / Math.max(1, mid)) * 0.42;
   for (let i = 0; i < row; i++) send(i % 2 ? "silver-willow" : "brocade", at + 0.2 + Math.abs(i - mid) * 0.24, spread(i), 0.32, { size: 1.35, lift: 0.7, colors: GOLDS[i % 3] });
   send("wall", at + 0.9, 0.5, 1);
-  const many = Math.round(9 * wide);
-  for (let i = 0; i < many; i++) send(["chrysanthemum", "eye", "harlequin", "peony", "turncoat", "crossette"][i % 6], at + 1.0 + i * (2.2 / many), 0.06 + 0.88 * ((i * 0.618 + 0.13) % 1), 0.12 + 0.28 * ((i * 0.377) % 1), { size: 0.95, lift: 0.55, colors: SETS[(i * 5 + 1) % SETS.length] });
-  for (let i = 0; i < row - 1; i++) send(i % 2 ? "brocade" : "willow", at + 2.1 + i * 0.16, spread(i + 0.5), 0.2, { size: 1.4, lift: 0.75, colors: GOLDS[(i + 1) % 3] });
+  const many = Math.round(7.5 * wide);
+  for (let i = 0; i < many; i++) send(["chrysanthemum", "eye", "harlequin", "peony", "turncoat", "crossette"][i % 6], at + 1.0 + i * (3.1 / many), 0.06 + 0.88 * ((i * 0.618 + 0.13) % 1), 0.12 + 0.28 * ((i * 0.377) % 1), { size: 0.95, lift: 0.55, colors: SETS[(i * 5 + 1) % SETS.length] });
+  for (let i = 0; i < row - 1; i++) send(i % 2 ? "brocade" : "willow", at + 2.5 + i * 0.3, spread(i + 0.5), 0.2, { size: 1.4, lift: 0.75, colors: GOLDS[(i + 1) % 3] });
   send("blossoms", at + 2.6, 0.26, 0.3, { size: 1.2 }); send("blossoms", at + 2.9, 0.74, 0.3, { size: 1.2 });
-  send("brocade", at + 3.4, 0.5, 0.3, { size: Math.min(2.1, 1.3 + wide * 0.4), lift: 0.9, colors: GOLDS[0] });
-  send("popcorn", at + 4.1, 0.5, 0.32, { size: 1.8, lift: 0.7, colors: [C.GOLD, C.WHITE, C.WHITE] });
-  send("stardust", at + 5.6, 0.5, 0.3, { size: 1.9, lift: 0.8 });
-  lights(out);
-  return { events: out, lasts: at - t + 9.4, word, swell: [[0, 0], [t + 1.5, 0.25], [full - 0.4, 0.5], [full + 1.6, 1], [full + 5.2, 1], [full + 8, 0]] };
+  send("brocade", at + 4.4, 0.5, 0.3, { size: Math.min(2.1, 1.3 + wide * 0.4), lift: 0.9, colors: GOLDS[0] });
+  send("popcorn", at + 5.3, 0.5, 0.32, { size: 1.8, lift: 0.7, colors: [C.GOLD, C.WHITE, C.WHITE] });
+  send("stardust", at + 6.9, 0.5, 0.3, { size: 1.9, lift: 0.8 });
+  space(out, { w, u }); lights(out);
+  return { events: out, lasts: Math.max(at - t + 9.4, ...out.map((e) => e.t - t + (e.lift || 0) + 3.4)), word, swell: [[0, 0], [t + 1.5, 0.25], [full - 0.4, 0.5], [full + 1.6, 1], [full + 6.4, 1], [full + 9.4, 0]] };
 }
