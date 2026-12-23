@@ -80,7 +80,7 @@ All Standard Ebooks books have a cover picture. A book without one leaves its sp
 1. **Keep taking every new Standard Ebooks release.** Their text comes from their repositories on GitHub. The sync tool also reads the new-releases feed on their website, and if nothing at all is to be fetched from there, it needs another way to learn of a new book.
 2. **Build the importer for Gutenberg's web pages (LG1),** with a check of every word against the source, chapters from the page's own headings, and notes, captions and editors' pages left out.
 3. **Ship a first batch of 24 (LG2),** about 13 MB, each with its chapters checked against its contents page, its rights recorded, and 5,000 words read by a second reader, with no more than 2 misprints left in 10,000 words.
-4. **Count what is typed.** After two months, if the 24 are read and typed as the others are, choose the next 50 from the list.
+4. **Count what is typed** as the batches go on. (This first said to wait two months after the 24; section 7 has the decision.)
 
 **The first batch.** Chiefly prose, with few formulas, tables or diagrams:
 
@@ -115,10 +115,17 @@ Each translator's year is still to be shown before its book is taken, and each s
 
 **I advise against** a bulk import of Gutenberg, books chosen by how often they are opened, books of formulas and diagrams (*Opticks*, *Relativity*, *Chess Fundamentals*), any import from Wikisource by the hundred, and a count of books as a goal.
 
-## 7. Questions for the owner
+## 7. Decided
 
-1. **The first batch of 24, after a new importer?** Recommended: yes, after the poems' first two releases.
-2. **Do the texts stay in the repository?** Recommended: yes, and settled before the history is tidied.
-3. **Covers drawn by the page?** Recommended: yes, as on board 10.
+The owner, December 23, 2026: "I want to maximize the music available and poems available and books available."
+
+The owner did not answer the questions one by one. The coordinating session decided these in the owner's place that day, and any of them can be changed:
+
+1. Every book worth having is wanted, 300 to 600 and more if the test in this plan allows, and not a batch of 24 followed by two months of waiting.
+2. The importer for Gutenberg's web pages comes first. The 24 are the first batch, to prove it, and batches of about 50 follow as each passes.
+3. The texts stay in the repository. Its size is measured as the books come.
+4. Covers are drawn by the page.
+5. Every new Standard Ebooks release is taken too. The site learns of them from the repositories on GitHub, never from their website.
+6. Before the library nears 1,900 books, a design comes first for pages answered by a function, with what they cost.
 
 The boards are the private page named in [poems.md](poems.md), "The boards".

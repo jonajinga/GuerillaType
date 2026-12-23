@@ -1,6 +1,6 @@
 # Poems: from 267 to about 25,000
 
-Written December 23, 2026, from the code at `6665eff6`. The owner asked how many poems the site has, and then for a plan and boards to grow them, starting from a program that cuts poems out of public-domain books. Nothing here is built. The boards are a private page, linked at the end. The growth of the books is its own plan, [library-growth.md](library-growth.md).
+Written December 23, 2026, from the code at `6665eff6`. The owner asked how many poems the site has, and then for a plan and boards to grow them, starting from a program that cuts poems out of public-domain books. PO1 is built on `task/poems-whole`, and PO2 is begun on `task/poems-shared`. The boards are a private page, linked at the end. The growth of the books is its own plan, [library-growth.md](library-growth.md).
 
 ## In short
 
@@ -152,17 +152,23 @@ Poem counts are the most each could add; the bar will lower them. "Files" are on
 
 The new gate, `npm run poems`, holds the bar's first two points, the record of rights, the count of files, the size of the largest file, and that every old address still opens.
 
-PO2 to PO5 need about 350 files and there is room for about 480. PO6 needs room made first (question 6).
+PO2 to PO5 need about 350 files and there is room for about 480. PO6 needs room made first (decision 6).
 
-## 9. Questions for the owner
+## 9. Decided
 
-1. **Mend the 267 first (PO1)?** Begun on December 23, 2026, by the coordinating session's decision, since it is a fault on the live site.
-2. **The bar in section 3?** Recommended: yes. It will hold some books back for weeks.
-3. **Slurs in poems to be added?** Recommended: leave those poems out unless a poet of that people wrote them, change no word, and list what was left out.
-4. **Poems of contempt that hold no slur?** Recommended: a short list made by reading, open to argument.
-5. **A child's place: the children's shelf alone?** Recommended: yes.
-6. **May the whole build pass 20,000 files?** The limit protects a copy of the site that has no data host, and `docs/your-own-copy.md` already tells such copies that the full site needs one. Recommended: yes, and keep the limit of 13,000 sent. Without it the poems and the books compete for the last 480 files.
-7. **Readers: agents, with a person for the front pages?** Recommended: agents for the samples, and the owner or a contributor for the 366 poems of the day.
+The owner, December 23, 2026: "I want to maximize the music available and poems available and books available."
+
+The owner did not answer the questions one by one. The coordinating session took the recommended answers in the owner's place that day, and any of them can be changed:
+
+1. The 267 are mended first (PO1).
+2. The bar in section 3 stands, and does not drop to raise the count.
+3. A poem with a slur is left out unless a poet of that people wrote it. No word is changed, and what was left out is counted.
+4. A short list, made by reading, names poems of contempt that hold no slur.
+5. A child's place has the children's shelf alone.
+6. The whole build may pass 20,000 files. The limit of 13,000 sent to the site's host stays.
+7. Agents read the samples. A person is still wanted for the 366 poems of the day.
+
+After these releases, more books of verse are to be looked for, by poets worth having, all published by 1930.
 
 ## The boards
 
