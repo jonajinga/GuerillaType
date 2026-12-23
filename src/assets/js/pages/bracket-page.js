@@ -190,8 +190,14 @@ export function mountBracket() {
       (d) => `The bracket is on. ${roundLine(d.bracket.round, d.bracket.rounds, d.bracket.endsAt)}`)
       .finally(() => { start.disabled = false; });
   });
-  if (leave) leave.addEventListener("click", () => {
+  if (leave) leave.addEventListener("click", async () => {
     if (!current || !current.bracket) return;
+    const { confirmModal } = await import("../util/modal.js");
+    if (!(await confirmModal({
+      title: "Leave the bracket?",
+      message: "You cannot come back to it, and your opponent goes through.",
+      confirmLabel: "Leave the bracket",
+    }))) return;
     act((m) => m.leaveBracket(current.bracket.id), "You left the bracket.");
   });
 

@@ -39,6 +39,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release 710: Camps ask before they delete (2026-12-22)
+
+- Close the camp deleted the camp, its races, books, brackets, relays, boss and marks for everyone at one press. It asks first, with the site's own question and a typed word, as a class and a family do, and says how many people are in it.
+- The same for Leave (what you did in the camp goes), Stop reading (everyone's place in the book), Stop the boss (the week's damage) and turning the camp league off (the week's typing). Leaving a bracket or a relay deletes nothing but cannot be taken back, so it asks once, with no typed word.
+- check-camps reads every such button on Camps, Classes and Families, and presses the first two.
+
+## Release 709: each pupil on a shared computer has a place of their own (2026-12-22)
+
+- Join a class and the class's card on Practice say whose place is open, with Not you? beside the name (social/not-you.js). It opens a new profile, or lists the profiles here by each pupil's name in the class, and leads to Join a class. Nothing of the other profile changes.
+- A profile made there stays in the browser (addProfile, local), since the account signed in on a shared computer may be another person's.
+- An answer about a class or a family goes to the profile that asked, whichever is open when it comes (keepPlace takes the profile).
+- check-classes: two pupils in turn in one browser, a run by each under the right one, and back to the first.
+
 ## Release 708: join a family without your account (2026-12-22)
 
 - /families/join/, signed in: Join with my account, and Join without my account, which asks which profile joins, a new one or the one open now. The request goes with no cookie, as a signed-out join does, and the profile keeps the key.
