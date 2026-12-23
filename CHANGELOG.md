@@ -50,7 +50,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - With less motion one still shell stands behind the number, silent. A key typed, the next run, and leaving the page end the show at once, picture and sound. A run with its results in the console has none.
 - When frames run long the show drops its glow, its sharpness, its spare shells and then half its sparks.
 - The recorder tells the card the fastest speed before this run and how many kinds of test have a best (meta.prevTop, meta.kinds).
-- No show flashes more than three times in a second. The picture is measured for it (scripts/lib/flash-count.mjs), after the first build of this reached five on a tablet: the sparks' ends blinked too fast, and a tablet's shells were too large for its width.
+- No show flashes more than three times in a second. The picture is measured for it (new gate: best-flash), after the first build of this reached five on a tablet: the sparks' ends blinked too fast, and a tablet's shells were too large for its width.
 - fireworks-js has left the site: Star Shooter now has the same show as every game.
 - Nothing of it loads before a best is made. If its modules come a moment late, the show takes itself up at the place the counting number has reached.
 - shell-sky.js and shell-sound.js are the one engine of shells, for the Fireworks game too: each takes a plan whole, or one event at a time.
