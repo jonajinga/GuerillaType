@@ -27,6 +27,7 @@ import { stepOf, kindOf, styleOf, placesOf, artOf, petOfThing, petLookOf, PREFIX
 import { itemById, ownedIds, countryWorn } from "./depot.js";
 import { pieceOf, settledKeyboard, wornFor } from "../keyboards/parts.js";
 import { publicBuildOf } from "../keyboards/public-build.js";
+import { boardMark } from "./board-time.js";
 import { quartersShown } from "../util/quarters-switch.js";
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -65,11 +66,11 @@ export function deskKeyboard(profile) {
 
 /* The active build, while Show my keyboard is on (release K7, "The
    showcase"): its name, its free choices and the ids of the parts it wears
-   and the person owns, its board among them, well under 1 KB (keyboards/
-   public-build.js). None for a person with no build and no board. */
+   and the person owns, its board among them, with the mark its board has
+   earned by use, well under 1 KB (keyboards/public-build.js). None for a person with no build and no board. */
 export function buildPart(profile) {
   const p = profile && typeof profile === "object" ? profile : {};
-  try { return publicBuildOf(settledKeyboard(p), new Set(ownedIds(p)), pieceOf, (p.preferences || {}).freeBoards); } catch { return null; }
+  try { return publicBuildOf(settledKeyboard(p), new Set(ownedIds(p)), pieceOf, (p.preferences || {}).freeBoards, (id) => boardMark(p, id)); } catch { return null; }
 }
 
 /* A summary with its quarters part, while the switch is on, and its

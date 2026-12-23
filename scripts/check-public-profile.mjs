@@ -353,6 +353,10 @@ console.log("\n## A1. The build a profile carries (release K7)");
   const prefs = { keyboard: { active: "b2", builds: [{ id: "b1", name: "Everyday", parts: [], settings: {} }, { id: "b2", name: "Sprint", parts: ["keyboard-caps-navy", "keyboard-case-silver", "keyboard-voice-deep"], settings: { feel: "clicky", form: "split" } }] } };
   const got = pb.publicBuildOf(prefs.keyboard, new Set(["keyboard-caps-navy", "keyboard-voice-deep"]), pt.pieceOf);
   chk(JSON.stringify(got) === JSON.stringify({ name: "Sprint", settings: { form: "split", feel: "clicky" }, parts: ["keyboard-caps-navy", "keyboard-voice-deep"] }), "only the active build, with only the parts the person owns", JSON.stringify(got));
+  /* The mark a whole keyboard earns by use goes with it: 10, 50, or 100, and never the hours. */
+  const { buildPart } = await mod("src/assets/js/engine/quarters-public.js"), H = 3600000;
+  const typed = (h, id = "keyboard-form-75") => buildPart({ preferences: { keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [id], settings: {} }] } }, depot: { bought: { [id]: { at: "2026-11-01T00:00:00.000Z" } } }, boardTime: { [id]: { ms: h * H } } });
+  chk([0, 9.9, 10, 49, 50.5, 100, 731].map((h) => typed(h).mark || 0).join() === "0,0,10,10,50,100,100" && !/731|ms/.test(JSON.stringify(typed(731))) && !("mark" in typed(60, "keyboard-caps-olive")), "a keyboard carries the mark it has earned, 10, 50, or 100, and never its hours; a part carries none", JSON.stringify(typed(731)));
   chk(pb.publicBuildOf({}, new Set(), pt.partOf) === null, "a person who has made no build shows none");
   chk(pb.cleanPublicBuild({ name: "Typed by hand", settings: {}, parts: [] }, pt.partOf) === null, "a name that is not on the site's list is no build: nothing typed can show");
   chk(JSON.stringify(pb.cleanPublicBuild({ name: "Sprint", settings: { feel: "<b>" }, parts: ["frame-rope", 7] }, pt.partOf)) === '{"name":"Sprint","settings":{},"parts":[]}', "a choice or an id the site does not have is dropped");
@@ -1258,6 +1262,7 @@ try {
     const ps = JSON.parse(localStorage.getItem("tt:profiles"));
     ps[0].preferences = { ...(ps[0].preferences || {}), keyboard: { active: b.id, builds: [b] } };
     ps[0].depot = { ...(ps[0].depot || {}), bought: { ...((ps[0].depot || {}).bought || {}), "keyboard-caps-olive": { at: "2026-11-01T00:00:00.000Z" }, "keyboard-form-75": { at: "2026-11-01T00:00:00.000Z" } } };
+    ps[0].boardTime = { "keyboard-form-75": { ms: 51.5 * 3600000 } };
     localStorage.setItem("tt:profiles", JSON.stringify(ps));
   }, [BUILD]);
   /* The account holds the two, as it does once they are bought: its first
@@ -1272,7 +1277,7 @@ try {
   chk(buildPut.status() === 200, "a build made after the page was published republishes it", buildPut.status());
   await sleep(800);
   const withB = await (await fetch(`${API}/u/${handle}`)).json();
-  const wantBuild = { name: "Evening", settings: { feel: "tactile", light: { mode: "press" }, legend: { size: "large" } }, parts: ["keyboard-caps-olive", "keyboard-form-75"] };
+  const wantBuild = { name: "Evening", settings: { feel: "tactile", light: { mode: "press" }, legend: { size: "large" } }, parts: ["keyboard-caps-olive", "keyboard-form-75"], mark: 50 };
   const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
   chk(canon(withB.summary.build) === canon(wantBuild), "the public summary carries the active build: its name, its choices, and its board and the parts it wears that the owner owns", JSON.stringify(withB.summary.build));
   chk(JSON.stringify(withB.summary.build).length < 1024, "well under 1 KB", JSON.stringify(withB.summary.build).length);
@@ -1320,7 +1325,7 @@ try {
       typedHidden: document.getElementById("u-build-typed").hidden,
     };
   });
-  chk(built.shown && built.heading === "Keyboard" && built.sections === 1 && built.name === "Evening" && built.what === "75 percent board, olive and sand keycaps.", "the keyboard is one section, with the build's name and what it is made of", JSON.stringify(built));
+  chk(built.shown && built.heading === "Keyboard" && built.sections === 1 && built.name === "Evening" && built.what === "75 percent board, olive and sand keycaps, typed on for over 50 hours." && built.label.includes("typed on for over 50 hours"), "the keyboard is one section, with the build's name, what it is made of, and the mark it has earned", JSON.stringify(built));
   chk(built.keys > 40 && built.feel === "tactile" && built.legend === "large" && /olive/.test(built.skin) && built.light === "press", "drawn as the owner built it: the keys, the feel, big legends, the olive caps they own and the light they chose", JSON.stringify(seen));
   chk(built.still, "in a still frame, until Play");
   /* The colors, the flag and the figures as drawn (the profile's repairs, December 22, 2026). The page once lacked

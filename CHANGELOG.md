@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (worn-mark): a keyboard's mark on the public page (2026-12-23)
+
+- The last of number 19 of the build order. The public summary's build carries `mark`, 10, 50, or 100, for a whole keyboard of the Shop's (keyboards/public-build.js). The hours stay in the profile and are never sent. The account service keeps those three values and drops any other, and the mark goes when the board does.
+- It is the browser's own count, as the level and the streak are, and the page already says that such figures are. Show my keyboard removes it with the rest; there is no new switch, column, or migration.
+
 ## The page's frame is styled by marks, not by looking at the whole page (2026-12-23)
 
 - A :has() on html, body, main, or the practice page is looked at again by the browser whenever anything is added anywhere on the page. Together they cost 1.7 ms for one element added to a word on the practice page, and a key could pay it. Now 0.5.

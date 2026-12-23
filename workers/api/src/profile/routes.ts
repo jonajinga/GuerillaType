@@ -108,7 +108,7 @@ export interface Summary {
      the keyboard, under the same switch: its name from the site's list,
      its free choices and the ids of the parts it wears, well under 1 KB
      (keyboards/public-build.js). */
-  build?: { name: string; settings: object; parts: string[]; free?: string };
+  build?: { name: string; settings: object; parts: string[]; free?: string; mark?: number };
   /* The ribbons (plans/ranks-and-honors.md; src/assets/js/engine/
      ribbons-held.js): the order chosen, the ribbons worn with their
      devices, and every ribbon held, all ids of the site's own list. Kept

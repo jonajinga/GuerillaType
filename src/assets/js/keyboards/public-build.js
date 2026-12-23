@@ -27,10 +27,16 @@
    stand; a shape can still be made rude, which is what Report this page is for.
    It has a limit of its own, LINE_MAX, and the rest keeps BUILD_MAX.
 
+   `mark` is the highest mark the build's board has earned by use: 10, 50, or
+   100 hours typed on it (engine/board-time.js BOARD_MARKS). Only the mark is
+   sent, never the hours, and it goes only with a whole keyboard of the
+   Shop's: without the board, there is no mark.
+
    Pure: no DOM, no storage, and the part lookup is handed in, so the
    browser, the account service and the gates read one module. */
 
 import { isBuildName, cleanSettings, cleanKeyboard, PART_LIGHTS } from "./build.js";
+import { BOARD_MARKS } from "../engine/board-time.js";
 import { isFreeId, readPlaces, writePlaces, cleanFree, knowShown } from "../viz/free-board.js";
 
 export const BUILD_MAX = 1024;
@@ -64,19 +70,22 @@ export function cleanPublicBuild(raw, partOf) {
   const out = { name, settings, parts };
   if (JSON.stringify(out).length > BUILD_MAX) return null;
   if (free) out.free = free;
+  else if (kinds.has("board") && BOARD_MARKS.includes(raw.mark)) out.mark = raw.mark;
   return out;
 }
 
 /* The build a profile publishes, or null: its active build, when the
    person has made one or uses a board (a person with neither shows none),
    with only what they own. `kb` is keyboards/parts.js settledKeyboard();
-   `owned` is a Set of ids; `boards` is preferences.freeBoards. */
-export function publicBuildOf(kb, owned, partOf, boards) {
+   `owned` is a Set of ids; `boards` is preferences.freeBoards; `markOf`
+   gives the mark a board has earned, by its id, or 0. */
+export function publicBuildOf(kb, owned, partOf, boards, markOf = () => 0) {
   const k = cleanKeyboard(kb);
   if (!k) return null;
   const b = k.builds.find((x) => x.id === k.active) || k.builds[0];
   const mine = b.parts.find(isFreeId), free = mine ? cleanFree(boards)[mine] : "";
-  return cleanPublicBuild({ name: b.name, settings: b.settings, parts: b.parts.filter((id) => owned.has(id)), ...(free ? { free } : {}) }, partOf);
+  const parts = b.parts.filter((id) => owned.has(id)), board = parts.find((id) => (partOf(id) || {}).kind === "board");
+  return cleanPublicBuild({ name: b.name, settings: b.settings, parts, ...(free ? { free } : {}), ...(board ? { mark: markOf(board) } : {}) }, partOf);
 }
 
 /* The build as keyboards/build.js reads one (a drawn build: id, name,
