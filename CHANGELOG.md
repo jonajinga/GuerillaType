@@ -35,6 +35,27 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - npm run icons, new, holds the table of meanings, a link to its own icon, every name asked for, and that nothing pasted comes back. The gates that pinned an old drawing read the family instead.
 - The old set's notice and license file go, since none of its drawings are left.
 
+## Release TBA (world-places): places of the world (2026-12-23)
+
+- Thirteen themes (scripts/wordlists/themes/places.mjs), in a family of their own, Places: 148 lists in twelve languages, 35,333 entries in English, all by Wikidata's own labels (CC0).
+- A name stands in a language only where that language's Wikipedia has an article on the place (`paged`; fetch-wikidata.mjs asks for the articles, build-themes.mjs reads them). That left out most labels copied from another language.
+- The lists are too long to read whole. Samples of 200 a language were read three times, and in English and Spanish every list but cities, rivers, and national parks was read whole, with the 300 best known of those three. What each reading showed was mended, by its cause where it had one, in scripts/wordlists/place-names.mjs: the word for the kind of place small or large by the language's rule, an entry in the wrong theme, a kind word left in English, and places on the Moon and other worlds (notes/word-list-readings.md).
+- The word lists page has more than 200 rows now, so it no longer stops at 200 and asks to show more: they are folded, and all stand there.
+- Deserts are left out in five languages, and waterfalls in three, where fewer than 100 names remain.
+
+## Release TBA (small-animals): insects, spiders, and creatures with shells (2026-12-22)
+
+- Nine themes (scripts/wordlists/themes/animals.mjs): spiders, bugs, grasshoppers, crustaceans, mollusks, bees and wasps and ants, flies, beetles, and moths. 48 lists: 10,282 English entries, 64,193 scientific names, and seven languages where enough names are sure. Sources are Wikidata's own labels and ITIS, both CC0.
+- These clades are too large for one query, so fetch-wikidata.mjs walks them genus by genus (`clade`), and `without` takes a branch out: butterflies are not among the moths.
+- Left out: Arabic in all nine, since most of its names are the Latin ones spelled in Arabic letters; the bugs in Spanish; the mollusks in Russian; and every list under 100 names.
+- Every list but the scientific ones was read whole, and a fresh reading of 1,343 entries found 2 errors (notes/word-list-readings.md). The capitals of the older lists are judged without the new names (`evidence` in build-themes.mjs), so none of them changed.
+- A few names are held out in every language.
+
+## Release TBA (medicine-read): medicine read whole in Italian, Polish, and Russian (2026-12-22)
+
+- The medical lists of these three languages, 21,693 entries, were read from end to end, the last of the twelve. 752 entries were respelled or left out, and a fresh reading of 200 in each found 1 error in Italian and none in Polish or Russian (notes/word-list-readings.md).
+- Held out in every language: seven conditions and tests of the genitals or of sex, and three names that demean the people who have the condition. "Leprechaun", "harelip", and "eunuch" join the words no list may hold (HURTFUL).
+
 ## Release (to be numbered): larger letters, and a few last faults (2026-12-22)
 
 - Found while the screens named under "Not seen" in plans/small-details.md were looked at: each game's end, a vote with answers, a friend request, a race's finish, the support page, and the pages of the fifteen changes with a browser's text at twice its size.

@@ -1097,5 +1097,21 @@
   "Bola Bernal": "bola Bernal",
   "Satelit mata-mata": "satelit mata-mata",
   "Habitat antariksa": "habitat antariksa"
+ },
+ "volcanoes": {
+  "Vurcanu": "Vulcano",
+  "Gunung San Cristobal": "Gunung San Cristóbal",
+  "Gunung Mont Pelee": "Gunung Pelée"
+ },
+ "mountains": {
+  "Kepulauan Amsterdam": "Pulau Amsterdam",
+  "Banikov": "Baníkov"
+ },
+ "mountain-ranges": {
+  "Bajío": ""
+ },
+ "cities": {
+  "Sōka City": "Sōka",
+  "Udǭn Thānī": "Udon Thani"
  }
 }

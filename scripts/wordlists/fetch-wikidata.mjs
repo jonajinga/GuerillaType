@@ -53,20 +53,86 @@ const qid = (v) => v.replace("http://www.wikidata.org/entity/", "");
 
 /* One query, or one for each part of a theme too large for one. */
 export function itemsQuery(t) {
+  if (t.clade) return [...cladeQueries(t.clade), ...(t.without ? cladeQueries(t.without) : []), generaQuery(["<each genus>"]).replace("wd:<each genus>", "<each genus, 200 at a time>")];
   const one = (body) => `${PREFIX} SELECT DISTINCT ?i ?s ?n ?sym ?taxon WHERE { ${body} }`;
   return Array.isArray(t.select) ? t.select.map(one) : one(t.select);
 }
 export function labelsQuery(ids) {
   return `${PREFIX} SELECT ?i ?l WHERE { VALUES ?i { ${ids.map((id) => "wd:" + id).join(" ")} } ?i rdfs:label ?l . FILTER(LANG(?l) IN (${CODES.map((c) => `"${c}"`).join(", ")})) }`;
 }
+/* Which of the lists' languages have a Wikipedia article on the item, for a
+   theme that keeps a name only where its language has one (`paged`). */
+export function pagesQuery(ids) {
+  return `${PREFIX} PREFIX schema: <http://schema.org/> SELECT ?i ?w WHERE { VALUES ?i { ${ids.map((id) => "wd:" + id).join(" ")} } VALUES ?w { ${LANGS.map((c) => `<https://${c}.wikipedia.org/>`).join(" ")} } ?a schema:about ?i ; schema:isPartOf ?w . }`;
+}
 export const itemsHash = (items) => createHash("sha256").update(JSON.stringify(items)).digest("hex");
+
+/* A clade too large to be walked in one query (the beetles, the mollusks) is
+   walked in steps (`clade`): its genera, the species whose common name
+   Wikidata records, and then, some genera at a time, the species with a label
+   in one of the lists' languages that is not their Latin name. A step that
+   runs out of time is asked again of its parts. */
+const LABELS = `?i rdfs:label ?l . FILTER(LANG(?l) IN (${LANGS.map((c) => `"${c}"`).join(", ")})) FILTER(LCASE(STR(?l)) != LCASE(STR(?taxon)))`;
+const SPECIES = "?i wdt:P105 wd:Q7432 . ?i wdt:P225 ?taxon . ?i wikibase:sitelinks ?s . FILTER(?s >= 1)";
+export const cladeQueries = (c) => [
+  `${PREFIX} SELECT DISTINCT ?i WHERE { hint:Query hint:optimizer "None". wd:${c} ^wdt:P171+ ?i . ?i wdt:P105 wd:Q34740 }`,
+  `${PREFIX} SELECT DISTINCT ?i ?s ?taxon WHERE { hint:Query hint:optimizer "None". wd:${c} ^wdt:P171+ ?i . ?i wdt:P1843 ?name . ${SPECIES} }`,
+];
+export const generaQuery = (ids) => `${PREFIX} SELECT DISTINCT ?i ?s ?taxon WHERE { VALUES ?g { ${ids.map((id) => "wd:" + id).join(" ")} } ?i wdt:P171 ?g . ${SPECIES} ${LABELS} }`;
+const childrenQuery = (c) => `${PREFIX} SELECT DISTINCT ?i ?r WHERE { ?i wdt:P171 wd:${c} . OPTIONAL { ?i wdt:P105 ?r } }`;
+async function once(query) {
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    let text = "", r;
+    try {
+      r = await fetch(ENDPOINT, { method: "POST", signal: AbortSignal.timeout(80000), headers: { "User-Agent": UA, Accept: "application/sparql-results+json", "Content-Type": "application/x-www-form-urlencoded" }, body: "query=" + encodeURIComponent(query) });
+      text = await r.text();
+    } catch { if (attempt > 1) return null; await sleep(5000); continue; }
+    /* Cut off half way, or out of time: the caller asks for less. */
+    if (r.ok) { try { const out = JSON.parse(text).results.bindings; await sleep(1500); return out; } catch { return null; } }
+    if (/Timeout/.test(text)) return null;
+    await sleep(Math.max(1000 * (Number(r.headers.get("retry-after")) || 0), 5000 * attempt));
+  }
+  return null;
+}
+async function walkClade(clade, without) {
+  const genera = new Set(), rows = [], lost = [];
+  const down = async (c, k, found, depth = 0) => {
+    const out = await once(cladeQueries(c)[k]);
+    if (out) { found(out); return; }
+    const children = depth < 9 ? await once(childrenQuery(c)) : null;
+    if (!children) { lost.push(c); return; }
+    for (const b of children) {
+      const rank = b.r ? qid(b.r.value) : "", id = qid(b.i.value);
+      if (rank === "Q34740") genera.add(id);
+      else if (rank !== "Q7432") await down(id, k, found, depth + 1);
+    }
+  };
+  await down(clade, 0, (out) => out.forEach((b) => genera.add(qid(b.i.value))));
+  await down(clade, 1, (out) => rows.push(...out));
+  /* A branch with a theme of its own: the butterflies among the moths. */
+  const aside = new Set();
+  if (without) for (const k of [0, 1]) await down(without, k, (out) => out.forEach((b) => aside.add(qid(b.i.value))));
+  for (const id of aside) genera.delete(id);
+  console.log(`  ${clade}: ${genera.size} genera, ${rows.length} species with a recorded common name`);
+  const some = async (ids) => {
+    const out = await once(generaQuery(ids));
+    if (out) rows.push(...out);
+    else if (ids.length > 1) { const half = ids.length >> 1; await some(ids.slice(0, half)); await some(ids.slice(half)); }
+    else lost.push(ids[0]);
+  };
+  const all = [...genera];
+  for (let k = 0; k < all.length; k += 200) { await some(all.slice(k, k + 200)); if (k % 4000 === 0) console.log(`  ${k} of ${all.length}, ${rows.length} rows`); }
+  if (lost.length) console.log(`  not answered: ${lost.join(" ")}`);
+  return rows.filter((b) => !aside.has(qid(b.i.value)));
+}
 
 const wanted = process.argv.slice(2);
 const today = new Date().toISOString().slice(0, 10);
 mkdirSync(join(HERE, "snapshots"), { recursive: true });
 for (const t of THEMES.filter((x) => !wanted.length || wanted.includes(x.slug))) {
   const rows = [];
-  for (const q of [itemsQuery(t)].flat()) { for (const b of await sparql(q)) rows.push(b); await sleep(2000); }
+  if (t.clade) rows.push(...await walkClade(t.clade, t.without));
+  else for (const q of [itemsQuery(t)].flat()) { for (const b of await sparql(q)) rows.push(b); await sleep(2000); }
   const byId = new Map();
   for (const b of rows) {
     const id = qid(b.i.value);
@@ -85,6 +151,11 @@ for (const t of THEMES.filter((x) => !wanted.length || wanted.includes(x.slug)))
       (it.labels ||= {})[b.l["xml:lang"]] = b.l.value;
     }
   }
+  if (t.paged) for (let k = 0; k < ids.length; k += 300) {
+    await sleep(1500);
+    for (const b of await sparql(pagesQuery(ids.slice(k, k + 300)))) (byId.get(qid(b.i.value)).pages ||= []).push(b.w.value.slice(8).split(".")[0]);
+  }
+  for (const it of byId.values()) if (it.pages) it.pages = [...new Set(it.pages)].sort();
   const items = [...byId.values()].map((it) => ({ ...it, labels: Object.fromEntries(Object.entries(it.labels || {}).sort(([a], [b]) => a.localeCompare(b))) }))
     .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
   const snap = {
@@ -94,6 +165,7 @@ for (const t of THEMES.filter((x) => !wanted.length || wanted.includes(x.slug)))
     retrieved: today,
     itemsQuery: itemsQuery(t),
     labelsQuery: labelsQuery(["<each item>"]).replace("wd:<each item>", "<each item, 300 at a time>"),
+    ...(t.paged ? { pagesQuery: pagesQuery(["<each item>"]).replace("wd:<each item>", "<each item, 300 at a time>") } : {}),
     langs: LANGS,
     sha256: itemsHash(items),
   };
