@@ -1,7 +1,7 @@
 ---
-release: tba-class-places
+release: 709
 date: 2026-12-22
-order: 9070
+order: 741
 title: "A place for each pupil"
 labels: [lessons, profiles]
 accounts: true

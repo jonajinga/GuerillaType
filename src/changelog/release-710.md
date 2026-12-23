@@ -1,7 +1,7 @@
 ---
-release: tba-asks-first
+release: 710
 date: 2026-12-22
-order: 9071
+order: 742
 title: "Camps ask before they delete"
 labels: [friends]
 accounts: true
