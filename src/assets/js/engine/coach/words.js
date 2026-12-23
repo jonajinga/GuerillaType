@@ -47,6 +47,23 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ── Findings ──────────────────────────────────────────────────────── */
 
+/* The drawings (plans/plain-to-seen.md). Each finding has a `view`: the
+   numbers its picture needs and the words on it, so that no page reads a
+   figure back out of a sentence. util/figures.js draws each `kind`:
+
+     bars    rows [{ name | keys, v, text, soft }], one scale from zero;
+             gap: true hatches what the shorter lacks
+     usual   rows [{ keys, v, text }] of `top`, with a tick at usual.v
+     pairs   items [{ want, typed, n }]
+     line    points, oldest first, with what is said at each end
+     part    v, a percent, of a whole, and the name of each part
+     marks   on, a count or a list of true and false, of `of`
+     big     one figure and a note
+
+   `board` is the small keyboard a finding shows once open: the keys to
+   mark (3 weighs most) and the paths between keys. `more` is what the
+   facts hold that the picture does not. */
+
 export function mistakesCost({ raw, wpm, acc, runs, target, unit }) {
   return {
     title: `Mistakes cost you ${gapFig(raw, wpm, unit)} ${unitOf(unit)}`,
@@ -54,6 +71,7 @@ export function mistakesCost({ raw, wpm, acc, runs, target, unit }) {
     facts: [["Speed before mistakes", sp(raw, unit)], ["Speed after mistakes", sp(wpm, unit)], ["Accuracy", pct1(acc)], ["Runs counted", String(runs)]],
     go: `Start a 60-second test at ${target}%`,
     stats: "Accuracy in Stats",
+    view: { kind: "bars", gap: true, rows: [{ name: "Before", v: raw, text: sp(raw, unit) }, { name: "After", v: wpm, text: sp(wpm, unit) }], more: [["Accuracy", pct1(acc)], ["Runs counted", String(runs)]] },
   };
 }
 
@@ -66,6 +84,10 @@ export function weakKeys({ keys, overall }) {
     facts: [...keys.slice(0, 3).map((x) => [`Key ${x.k}`, `${pct0(x.acc)} over ${x.n} presses`]), ["All keys", pct0(overall)]],
     go: `Drill ${list(ks)}`,
     stats: "Keys in Stats",
+    view: {
+      kind: "usual", top: 100, usual: { v: overall, text: `All keys ${pct0(overall)}` }, rows: keys.map((x) => ({ keys: [x.k], v: x.acc, text: pct0(x.acc) })),
+      board: { marks: keys.map((x, i) => [x.k, 3 - i]), paths: [] }, more: keys.map((x) => [`Presses of ${x.k}`, String(x.n)]),
+    },
   };
 }
 
@@ -78,6 +100,10 @@ export function weakPairs({ pairs, usual }) {
     facts: [...pairs.slice(0, 3).map((x) => [`Pair ${x.p}`, `${x.ms} ms over ${x.timed} presses`]), ["Your usual pair", `${whole(usual)} ms`]],
     go: "Drill your weakest pairs",
     stats: "Pairs in Stats",
+    view: {
+      kind: "bars", rows: [...pairs.map((x) => ({ keys: Array.from(x.p), v: x.ms, text: `${x.ms} ms` })), { name: "Usual", v: usual, text: `${whole(usual)} ms`, soft: true }],
+      board: { marks: [], paths: pairs.map((x) => Array.from(x.p)) }, more: pairs.map((x) => [`Presses of ${x.p}`, String(x.timed)]),
+    },
   };
 }
 
@@ -89,6 +115,7 @@ export function mixUps({ items, pairs }) {
     facts: [...items.slice(0, 3).map((x) => [`${x.typed} for ${x.want}`, times(x.n)]), ["Pairs worth drilling", String(pairs)]],
     go: "Practice the keys you mix up",
     stats: "Mix-ups in Stats",
+    view: { kind: "pairs", items, board: { marks: items.map((x) => [x.want, 1]), paths: items.map((x) => [x.want, x.typed]) }, more: [["Pairs worth drilling", String(pairs)]] },
   };
 }
 
@@ -111,6 +138,7 @@ export function kindOfMistake({ kind, share, total, runs }) {
     facts: [["Share of mistakes", `${share}%`], ["Mistakes counted", String(total)], ["Runs counted", String(runs)]],
     go: kind === "swapped" ? "Drill your weakest pairs" : kind === "next" ? "Drill your weakest keys" : "Start a 60-second test",
     stats: "Mistakes in Stats",
+    view: { kind: "part", v: share, name: `${w.name} ${share}%`, rest: `All others ${100 - share}%`, more: [["Mistakes counted", String(total)], ["Runs counted", String(runs)]] },
   };
 }
 
@@ -123,6 +151,7 @@ export function lateMistakes({ early, late, runs, speed = null, unit }) {
       facts: [["Second half", `1 key in ${late}`], ["First half", `1 key in ${early}`], ["First quarter", sp(speed.first, unit)], ["Last quarter", sp(speed.last, unit)]],
       go: "Start a 30-second test",
       stats: "Early and late in Stats",
+      view: { kind: "bars", rows: [{ name: "First half", v: 1 / early, text: `1 in ${early}`, soft: true }, { name: "Second half", v: 1 / late, text: `1 in ${late}` }], more: [["First quarter", sp(speed.first, unit)], ["Last quarter", sp(speed.last, unit)]] },
     };
   }
   return {
@@ -132,6 +161,7 @@ export function lateMistakes({ early, late, runs, speed = null, unit }) {
       ...(speed ? [["First to last quarter", `${fig(speed.first, unit)} to ${sp(speed.last, unit)}`]] : [])],
     go: "Start a 30-second test",
     stats: "Early and late in Stats",
+    view: { kind: "bars", rows: [{ name: "First half", v: 1 / early, text: `1 in ${early}`, soft: true }, { name: "Second half", v: 1 / late, text: `1 in ${late}` }], more: [["Runs counted", String(runs)], ...(speed ? [["First to last quarter", `${fig(speed.first, unit)} to ${sp(speed.last, unit)}`]] : [])] },
   };
 }
 
@@ -146,18 +176,20 @@ export function noticeLate({ cost, notice, fix, runs, unit }) {
     facts: [["Noticing, a run", secs(notice)], ["Fixing, a run", secs(fix)], ["Cost, a run", rateText(cost, unit)], ["Runs counted", String(runs)]],
     go: "Start a 60-second test",
     stats: "Mistakes in Stats",
+    view: { kind: "bars", rows: [{ name: "Noticing", v: notice, text: secs(notice) }, { name: "Fixing", v: fix, text: secs(fix), soft: true }], more: [["Cost, a run", rateText(cost, unit)], ["Runs counted", String(runs)]] },
   };
 }
 
 /* Speed that falls over an ordinary test (C4); the figures are the means
    of the first and the last quarter of the runs counted. */
-export function fades({ first, last, runs, unit }) {
+export function fades({ quarters = [], first, last, runs, unit }) {
   return {
     title: "Your speed fades late in a test",
     sub: `You start at ${sp(first, unit)} and end at ${fig(last, unit)}.`,
     facts: [["First quarter", sp(first, unit)], ["Last quarter", sp(last, unit)], ["Runs counted", String(runs)]],
     go: "Start a stamina run",
     stats: "Speed in Stats",
+    view: { kind: "line", points: quarters.length ? quarters : [first, last], from: fig(first, unit), to: sp(last, unit), more: [["Runs counted", String(runs)]] },
   };
 }
 
@@ -169,30 +201,36 @@ export function hesitation({ keys, own }) {
     facts: [...keys.slice(0, 3).map((x) => [`Key ${x.k}`, `1 press in ${x.every}`]), ["All keys", `1 press in ${own}`]],
     go: "Start letter practice",
     stats: "Keys in Stats",
+    view: {
+      kind: "bars", rows: [...keys.map((x) => ({ keys: [x.k], v: 1 / x.every, text: `1 in ${x.every}` })), { name: "All keys", v: 1 / own, text: `1 in ${own}`, soft: true }],
+      board: { marks: keys.map((x, i) => [x.k, 3 - i]), paths: [] }, more: [],
+    },
   };
 }
 
-export function unsteady({ cons, runs }) {
+export function unsteady({ steady = 60, cons, runs }) {
   return {
     title: "Your speed swings from word to word",
     sub: `Your consistency averages ${whole(cons)}%, and steadier typing is faster typing.`,
     facts: [["Consistency", `${whole(cons)}%`], ["Runs counted", String(runs)]],
     go: "Practice your slow words",
     stats: "Trend in Stats",
+    view: { kind: "bars", gap: true, rows: [{ name: "Yours", v: cons, text: `${whole(cons)}%` }, { name: "Steady", v: steady, text: `${steady}%`, soft: true }], more: [["Runs counted", String(runs)]] },
   };
 }
 
-export function plateau({ wpm, weeks, runs, costs, target, unit }) {
+export function plateau({ line = [], wpm, weeks, runs, costs, target, unit }) {
   return {
     title: `Your speed has held at ${sp(wpm, unit)} for ${weeks} weeks`,
     sub: costs ? "Fewer mistakes is the surest way past it." : "Short sprints and one longer test now and then can move it.",
     facts: [["Usual speed", sp(wpm, unit)], ["Weeks flat", String(weeks)], ["Runs in that time", String(runs)]],
     go: costs ? `Start a 60-second test at ${target}%` : "Start a 30-second test",
     stats: "Trend in Stats",
+    view: { kind: line.length > 1 ? "line" : "big", points: line, from: `${weeks} weeks`, to: sp(wpm, unit), text: sp(wpm, unit), note: "", more: [["Runs in that time", String(runs)]] },
   };
 }
 
-export function rising({ perWeek, weeks, unit }) {
+export function rising({ line = [], perWeek, weeks, unit }) {
   const rate = rateText(perWeek, unit);
   return {
     title: "Your speed is rising",
@@ -200,10 +238,11 @@ export function rising({ perWeek, weeks, unit }) {
     facts: [["Change a week", `up ${rate}`], ["Weeks measured", String(weeks)]],
     go: null,
     stats: "Trend in Stats",
+    view: { kind: line.length > 1 ? "line" : "big", points: line, from: `${weeks} weeks`, to: `+${rate}`, text: `+${rate}`, note: "a week", more: [] },
   };
 }
 
-export function slipping({ perWeek, weeks, unit }) {
+export function slipping({ line = [], perWeek, weeks, unit }) {
   const rate = rateText(perWeek, unit);
   return {
     title: "Your speed has eased",
@@ -211,6 +250,7 @@ export function slipping({ perWeek, weeks, unit }) {
     facts: [["Change a week", `down ${rate}`], ["Weeks measured", String(weeks)]],
     go: null,
     stats: "Trend in Stats",
+    view: { kind: line.length > 1 ? "line" : "big", points: line, from: `${weeks} weeks`, to: `\u2212${rate}`, text: `\u2212${rate}`, note: "a week", more: [] },
   };
 }
 
@@ -221,16 +261,18 @@ export function shortRuns({ median, share, runs }) {
     facts: [["Typical run", `${whole(median)} seconds`], ["Runs under 30 seconds", pct0(share * 100)], ["Runs counted", String(runs)]],
     go: "Start a 60-second test",
     stats: "Habits in Stats",
+    view: { kind: "part", v: whole(share * 100), name: `Under 30 seconds ${pct0(share * 100)}`, rest: `Longer ${pct0(100 - whole(share * 100))}`, more: [["Runs counted", String(runs)]] },
   };
 }
 
-export function fewDays({ d14, d28, minutes7 }) {
+export function fewDays({ last14 = [], d14, d28, minutes7 }) {
   return {
     title: `You typed on ${d14} of the last 14 days`,
     sub: "A few minutes on most days does more than one long sitting.",
     facts: [["Days in the last 14", `${d14} of 14`], ["Days in the last 28", `${d28} of 28`], ["Minutes in the last 7 days", String(whole(minutes7))]],
     go: "Start a 60-second test",
     stats: "Calendar in Stats",
+    view: { kind: "marks", on: last14.length ? last14 : d14, of: 14, row: 7, more: [["Days in the last 28", `${d28} of 28`], ["Minutes in the last 7 days", String(whole(minutes7))]] },
   };
 }
 
@@ -244,16 +286,18 @@ export function modeGap({ mode, plain, other, gap, nPlain, nOther, unit }) {
     facts: [["Plain words", `${sp(plain, unit)} over ${nPlain} runs`], [cap(name), `${sp(other, unit)} over ${nOther} runs`], ["Gap", `${gap}%`]],
     go: "Practice words with punctuation",
     stats: "Kinds of typing in Stats",
+    view: { kind: "bars", gap: true, rows: [{ name: "Plain words", v: plain, text: sp(plain, unit), soft: true }, { name: cap(name), v: other, text: sp(other, unit) }], more: [["Runs of plain words", String(nPlain)], [`Runs of ${name}`, String(nOther)]] },
   };
 }
 
-export function fatigue({ first, last, pct, minutes, runs, unit }) {
+export function fatigue({ quarters = [], first, last, pct, minutes, runs, unit }) {
   return {
     title: `Your speed falls ${pct}% over a long run`,
     sub: `Over ${minutes} minutes it falls from ${fig(first, unit)} to ${sp(last, unit)}.`,
     facts: [["First quarter", sp(first, unit)], ["Last quarter", sp(last, unit)], ["Long runs counted", String(runs)]],
     go: "Start a stamina run",
     stats: "Endurance in Stats",
+    view: { kind: "line", points: quarters.length ? quarters : [first, last], from: fig(first, unit), to: sp(last, unit), more: [["Long runs counted", String(runs)]] },
   };
 }
 
@@ -264,6 +308,7 @@ export function reviewDue({ count, num, id }) {
     facts: [["Lessons waiting", String(count)], ["First in the course", `Lesson ${num}`]],
     go: `Review lesson ${num}`,
     stats: "Lessons in Stats",
+    view: { kind: "marks", on: 0, of: Math.min(count, 14), row: Math.max(7, Math.min(count, 14)), more: [["First in the course", `Lesson ${num}`]] },
   };
 }
 
@@ -274,6 +319,7 @@ export function nextLesson({ num, stage, acc, wpm, passed, total, unit }) {
     facts: [["Stage", stage], ["To pass", `${acc}% at ${sp(wpm, unit)}`], ["Lessons passed", `${passed} of ${total}`]],
     go: `Start lesson ${num}`,
     stats: "Lessons in Stats",
+    view: { kind: "part", v: (passed / Math.max(1, total)) * 100, name: `${passed} of ${total} passed`, rest: "", more: [["Stage", stage], ["To pass", `${acc}% at ${sp(wpm, unit)}`]] },
   };
 }
 
@@ -286,6 +332,7 @@ export function welcomeBack({ days, before, ongoing, runsSince, unit }) {
     facts: [[ongoing ? "Days since your last run" : "Days away", String(days)], ["Speed before the break", sp(before, unit)], ["Runs since", String(runsSince)]],
     go: "Take one 60-second test",
     stats: "Progress in Stats",
+    view: { kind: "big", text: sp(before, unit), note: "before the break", more: [[ongoing ? "Days since your last run" : "Days away", String(days)], ["Runs since", String(runsSince)]] },
   };
 }
 
@@ -296,6 +343,7 @@ export function newLayout({ name, wpm, otherName, otherWpm, runs, unit }) {
     facts: [[name, sp(wpm, unit)], [otherName, sp(otherWpm, unit)], [`Runs on ${name}`, String(runs)]],
     go: "Start letter practice",
     stats: "Letters in Stats",
+    view: { kind: "bars", gap: true, rows: [{ name, v: wpm, text: sp(wpm, unit) }, { name: otherName, v: otherWpm, text: sp(otherWpm, unit), soft: true }], more: [[`Runs on ${name}`, String(runs)]] },
   };
 }
 
@@ -349,7 +397,13 @@ export function runFade({ first, last, unit }) {
 /* The aims a person may choose, by id (summary.js, AIM_IDS). */
 export const AIM_LABELS = { auto: "Let the coach choose", keys: "Learning the keys", speed: "Speed", accuracy: "Accuracy", steadiness: "Steadiness" };
 /* The page's own words. */
-export const PAGE = { workingOn: "Working on", thisWeek: "This week", lastWeek: "Last week", start: "Start today's practice", sittings: "Sittings", remake: "Make a new plan", doneToday: "Today's practice is done" };
+export const PAGE = { workingOn: "Working on", thisWeek: "This week", lastWeek: "Last week", start: "Start today's practice", sittings: "Sittings", remake: "New plan", doneToday: "Today's practice is done", findings: "What your stats say", nothing: "Nothing stands out in your runs" };
+/* The button that opens the rest of the findings. */
+export const moreWords = (n) => `Show ${n} more`;
+/* How far a person is from the ten runs the coach needs. */
+export const toGoWords = (n) => `${n} more ${plural(n, "run", "runs")}, and the coach can start.`;
+/* The done and the whole of a count drawn as marks: "1 of 2 done". */
+export const countWords = (done, of) => `${done} of ${of} done`;
 
 const NUMBER_WORDS = ["Zero", "One", "Two", "Three"];
 const countWord = (n) => NUMBER_WORDS[n] || String(n);
@@ -387,7 +441,7 @@ export function aimWords({ acc }) {
 }
 
 /* A sitting count, "3 of 4 sittings". */
-const sittingsText = (s) => `${s.done} of ${s.of} ${plural(s.of, "sitting", "sittings")}`;
+export const sittingsText = (s) => `${s.done} of ${s.of} ${plural(s.of, "sitting", "sittings")}`;
 
 /* How far a measure must move, in its own figure, to count as moved. */
 export const MOVE = { "keys-acc": 1, acc: 1, speed: 1, late: 0.2, mixups: 1 };
@@ -411,8 +465,18 @@ function measureText(m, unit) {
   return `${subject} went from ${shown(m.before)} to ${shown(m.after)}${tail}`;
 }
 
+/* The same measure for its drawing: the keys or the name, and the figure
+   before and after. Null when it did not move: the words say that. */
+function measureMove(m, unit) {
+  if (Math.abs(m.after - m.before) < MOVE[m.id]) return null;
+  const shown = (v) => (m.id === "keys-acc" ? pct0(v) : m.id === "acc" ? pct1(v) : m.id === "speed" ? sp(v, unit) : m.id === "late" ? (Math.round(v * 10) / 10).toFixed(1) : String(whole(v)));
+  const name = m.id === "acc" ? "Accuracy" : m.id === "speed" ? "Speed" : m.id === "late" ? "Late mistakes" : m.id === "mixups" ? "Your mix-ups" : "";
+  return { keys: m.id === "keys-acc" ? m.keys : [], name, from: shown(m.before), to: shown(m.after) };
+}
+
 /* The line about last week, from an outcome (plan.js, outcome()):
-   { title, sub }. Never blame: a week not followed says the plan is
+   { title, sub, move, also }: `move` is its drawing (measureMove) and
+   `also` what sub says beyond the sittings. Never blame: a week not followed says the plan is
    still good. */
 export function lastWeekWords(outcome, unit = "wpm") {
   const o = outcome || {};
@@ -422,13 +486,14 @@ export function lastWeekWords(outcome, unit = "wpm") {
   const m = measures.find((x) => x && Number.isFinite(x.after) && Number.isFinite(x.before));
   if (!o.followed || !m) return { title: "Last week's plan is still good", sub: did };
   const title = measureText(m, unit);
+  const move = measureMove(m, unit);
   const speed = measures.find((x) => x && x.id === "speed" && x !== m && Number.isFinite(x.after) && Number.isFinite(x.before));
   if (m.better && speed) {
     const held = Math.abs(speed.after - speed.before) < MOVE.speed;
-    if (held) return { title, sub: `${did} Speed held at ${sp(speed.after, unit)}.` };
-    if (speed.after > speed.before) return { title, sub: `${did} Speed rose to ${sp(speed.after, unit)}.` };
+    if (held) return { title, sub: `${did} Speed held at ${sp(speed.after, unit)}.`, move, also: `Speed held at ${sp(speed.after, unit)}.` };
+    if (speed.after > speed.before) return { title, sub: `${did} Speed rose to ${sp(speed.after, unit)}.`, move, also: `Speed rose to ${sp(speed.after, unit)}.` };
   }
-  return { title, sub: did };
+  return { title, sub: did, move };
 }
 
 /* The second prescription (plan.js, makePlan): why a step is not what it

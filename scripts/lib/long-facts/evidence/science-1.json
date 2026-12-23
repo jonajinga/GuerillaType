@@ -1,0 +1,212 @@
+{
+ "batch": "science-1",
+ "facts": {
+  "lf-body-0002": {
+   "text": "4975d6e744da0d2691bbd1000df4eecd5a13159058e6a33ed8abac35d1efe0c7",
+   "revision": "1392468434",
+   "article": "8e417e4b03813c9a893fd711cf5461899b441f9342ea2bec65aafa0e9addb643",
+   "source": "417c1a71ba9c557ea79788953f49746cdb07c669efce9b8ff68ce4915aa2dd54",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-body-0003": {
+   "text": "309124bd59356396054b62b66379e8a68f299910738524049c3ac782d90ddc74",
+   "revision": "1385216008",
+   "article": "753e9a403de1750bd0aae579e8a6ca5b8c66aa9ef05172ef06ca8f0e246c1fd4",
+   "source": "444b3241a7c51f7095b6540a29b38f57a48683956cd27467717dfc5078dbe0b8",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-body-0004": {
+   "text": "24ed527f2123e193479fb8001003d93bb0bd704bbaa26ce401286da507379898",
+   "revision": "1389884830",
+   "article": "b09b2f609d7cff98c1176fbeaff216976cde2a9003ed973823a52329c5b87b5a",
+   "source": "07ecdebd88dbfe6cab74dd5d16244884d0727410309b6b007db0c154479df742",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-body-0005": {
+   "text": "7ab05f69102122b2283e9f18b163d0afd5f1290e5ce9674f5c0ab300cde4eeb0",
+   "revision": "1388530071",
+   "article": "f018ed0ca63ca12d6d3134a1138b297f7a65e88b993d76bfa70ac49a02bc5e66",
+   "source": "e10a82d0af09db15ab50e93ae323a2f818eccb50cbb69cf7576b850d3263ee6f",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-body-0007": {
+   "text": "7794a984bb7d70baff7541a9b9ea4078dde2ef1dd95f30be8aed97bae1e25b5a",
+   "revision": "1361748973",
+   "article": "b64571d7c5e6deff620cd2e50805affe17e418ea823e87588b5a614c6b6417e2",
+   "source": "d32826e35bb57711d4130c9e588f82702bd581ecf56bf8f490a2c509b0d07a3d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1985",
+     "quote": "and the Rejection of Laparoscopic Cholecystectomy (1985): A Surgeon Ahead of His Time"
+    }
+   ]
+  },
+  "lf-body-0008": {
+   "text": "a7d829f00e8f257d72af5d08b715accf575f76af3224425d468eafd8b73acc88",
+   "revision": "1392263259",
+   "article": "e377f38104627a6977b49410835f478bb7d1da02ab169e28f31addf1510a0241",
+   "source": "32d6ca1464390a955786baa94cef392eb70cac3133a46c5c601de27896b8dca0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-body-0009": {
+   "text": "45e5cce016837407ffdc754d31f6dd201467137aaa3fdf6caf4fe6628d8addac",
+   "revision": "1369100016",
+   "article": "e10ad106a3091b456c578d29abfadd7bef7b115b8f94bd8e435a44479c1e188e",
+   "source": "b13502f81a621f359d6fefa59c0e701ada3ab5715d4973c3f62cf071a80bbd3d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-body-0010": {
+   "text": "f5e692b267c24c6b4026bf174bb796b4bd27d2ffa4f06fed0cb4625a81aa2bdf",
+   "revision": "1387339078",
+   "article": "61469d810a5229a51af5324a5ea19c7dfc548621fed7c7a334b82e98870bbe26",
+   "source": "7f90faffcf8763b22a31016949c8c8d6b9ede57bb2d62f56b2f6d513745ba169",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-body-0012": {
+   "text": "67933df6088db4ab670b71fa7267dc01d075902ab704ce6ba8f2da83172a9a52",
+   "revision": "1359122392",
+   "article": "e56d08bd9ec383d8fd086f388e9ea6ea0de331091ec3991ee7d5a707f4992b03",
+   "source": "0d1732c471cfdd6373f1c4c1a8109c3ae95e3c780d39c08e97f3aa266f4e33da",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-body-0013": {
+   "text": "650de881a5bdc6ba04205b337b476440458b188b19836ede3e7a474b808bd9be",
+   "revision": "1363375467",
+   "article": "55989cc46fef47f5ac57aaae64bf2c75cf43df6bf9236fd49692f765ef7ea2f1",
+   "source": "1994b2fa3fa9443dab79c444b9f67abab63752fb3b4a067134ae5e17e0f467d4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1886",
+     "quote": "[In memoriam Fidel Pagés Miravé (1886-1923) on the 75th anniversary of the"
+    },
+    {
+     "in": "1921",
+     "quote": "also briefly sent to Melilla in 1921 as a consequence of the military"
+    },
+    {
+     "in": "1923",
+     "quote": "Commandant. On the 21st of September 1923, Pagés died in a traffic accident"
+    }
+   ]
+  },
+  "lf-body-0014": {
+   "text": "97042d5ff5656a9dfcf325062b43979c55ffac832a898fdd7da3b752875964cf",
+   "revision": "1335142395",
+   "article": "02a6d0b3dba1b7d7388dd4501aaa3f2726a385034a3d66599e93187cba0c572b",
+   "source": "e385efd0e29b34fc9cab3bf747b37e61b0a5bada0ac2fff3b52a9441e53eb7c3",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-body-0015": {
+   "text": "8f6d44e50b1f867187bb3f4329fc3542bbd70658e3de0a56455097bd16aad1d9",
+   "revision": "1354942271",
+   "article": "cb7881ec961347c15dd0d20f09431b14551cf3a59e79456e899aeb7d48668e2b",
+   "source": "1eb3dd7e238d17dd1a4b0d2037fcaaaa8b4a237739c14d4dc62c66bd682e3d98",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1789",
+     "quote": "sepsis that began in Aberdeen in 1789. Gordon's thesis was reprinted three times"
+    },
+    {
+     "in": "1795",
+     "quote": "prevention in a thesis published in 1795. This work described an epidemic of"
+    }
+   ]
+  },
+  "lf-body-0016": {
+   "text": "f588fac25a04ccd7dba017f18ac9696a2dbfb177bd958857451dd2b6bb0cf610",
+   "revision": "1341757765",
+   "article": "81ee4e93a317858d6c09cf57947828ee0e3e7da436663e95055cc5567786d596",
+   "source": "7308313e051d0e3917993d0a19c9bd16318d52db83d0caad24fd0efec0628dea",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "a familiar sensation that may have two components: a light or feather-type noxious"
+    }
+   ]
+  },
+  "lf-chemistry-0001": {
+   "text": "b76e1bdb59030b9a615dca646b62309eef9a64a62af61b0616a864793bc19fdf",
+   "revision": "1380090629",
+   "article": "d31c6806c3c6c7896cbfc42b8ebb1171b1a13839e93341bad8e4521edc9b241e",
+   "source": "f2348157f32e7d13c5b8828f1686af400b10a70e78a4d4e556d82ac44a03c5fa",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-chemistry-0002": {
+   "text": "9dcfa4f6174e0cea9a149666b0ea3b4c67ec40ad387024dc3df5dc76c21c287a",
+   "revision": "1199497950",
+   "article": "c209fe0534d87c95127f0a443c35fb72e23c44ab95f2aae75ad5741185b757f1",
+   "source": "01bdaa478cb1ba55c379e837a854849cd792a88a3551c41d6922a7f959922849",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0051": {
+   "text": "0940877be2f6d349882116e33b89ebd0ed63380e435735f1bc260c8022c669e4",
+   "revision": "1375125313",
+   "article": "7e8dc026ce2c3603c3e768daa3885bcc4caf8129cd034bc5df55c4746b493683",
+   "source": "987504268831d22066b1b0737203a43fc55fa457ab4c9c56660508124e0f74f5",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "single-stranded DNA with one leg and two foot domains for walking, and one"
+    },
+    {
+     "in": "two",
+     "quote": "single-stranded DNA with one leg and two foot domains for walking, and one"
+    },
+    {
+     "in": "two",
+     "quote": "single-stranded DNA with one leg and two foot domains for walking, and one"
+    }
+   ]
+  },
+  "lf-inventions-0052": {
+   "text": "3542d8e681e70cc663ae6f59dbd13b2ef15d4dacfeb30048f818cae32d16697f",
+   "revision": "1389727026",
+   "article": "d1b223e9266a0432300e08f52df591c208026f1067720aba88c75755b927a749",
+   "source": "0cdcd51550b6c81af08a2c8006f2aa44e06a07d1de507203808548aa74f234d1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "75",
+     "quote": "fracture experiments yield as much as 75% recovery in toughness, and we expect"
+    }
+   ]
+  },
+  "lf-inventions-0053": {
+   "text": "d57442b2e139747ced27569120c216bdd5a5b4c1cca9c735212b24f204a2b103",
+   "revision": "1301827273",
+   "article": "a3e4637fd8f9a9bd61b1fd30c6951620c927f45e542885c004c2c9b215026707",
+   "source": "dd677041d8db64aceb71541de3c4ecd1121457dbbb6939280494d1a46d0471b8",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0054": {
+   "text": "784d6cbd00c50b93541af1038b0908ca93f196d57ecab06b13f3e9ac184de651",
+   "revision": "1388651959",
+   "article": "2271f82dfb64f84bd6a3b887aae71e4f66cf50d1b2c92d511c16739850ccbcf6",
+   "source": "d8690e45e46f7a0fe9da228a44b66ba2a95146c72c8fa164e996b2d55edbf03b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "30",
+     "quote": "structures and devices over the past 30 years, and potential applications have begun"
+    }
+   ]
+  }
+ }
+}

@@ -26,6 +26,16 @@ const offQwerty = LAYOUT_LIST.map((l) => l.id).filter((id) => {
   return [...QWERTY].some(([c, code]) => at.get(c) !== code);
 });
 
+/* The layouts on which some key of QWERTY's home row, the semicolon among
+   them, is elsewhere or needs Shift: a story typed on the home row alone
+   is not offered in the course there (src/lessons.njk). */
+const HOME = Object.entries({ KeyA: "a", KeyS: "s", KeyD: "d", KeyF: "f", KeyG: "g", KeyH: "h", KeyJ: "j", KeyK: "k", KeyL: "l", Semicolon: ";" });
+const offHome = LAYOUT_LIST.map((l) => l.id).filter((id) => {
+  if (!courseTypes(id)) return false;
+  const at = new Map(layoutRows(id).flat().map((k) => [k.code, String(k.ch || "").toLowerCase()]));
+  return HOME.some(([code, c]) => at.get(code) !== c);
+});
+
 /* handRanges: the lessons where the hand guide shows by default, for
    the practice page's first paint (partials/practice/typing-shell.njk). */
 export default {
@@ -36,4 +46,5 @@ export default {
   stageCount: COURSE_STAGES.length,
   lessonCount: lessons.length,
   offQwerty,
+  offHome,
 };

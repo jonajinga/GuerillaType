@@ -224,7 +224,7 @@ async function boot() {
   scene = mountScene(picture, data.scene, { set: story.start.set });
   document.title = document.title.replace(/^[^|·:]*(?=\s[|·:])/, story.title);
   $("story-title").textContent = story.title;
-  $("story-by").textContent = `After ${story.after}. ${countWords(story)} words.`;
+  $("story-by").textContent = `${story.after ? `After ${story.after}. ` : ""}${countWords(story)} words.`;
   player = createPlayer({ host: $("story-type"), inputEl: input, textEl: $("story-text"), story, engine: engineOptions(), onWord, onEnd: finish, onMove: (ch) => { if (virtualKeyboardOn()) highlightNextKey(ch); } });
   tell = createTeller({ caption, story });
   tell.from(0);

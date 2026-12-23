@@ -1,0 +1,68 @@
+/* Figures you see (util/figures.js; plans/plain-to-seen.md): bars against
+   a usual, keys, pairs of keys, a line, and marks. Every color is a
+   token, so each theme follows; no drawing tells anything by color
+   alone. In the bundle of each page that draws them. */
+.fig{display:block;font-family:var(--font-sans);color:var(--fg-0)}
+.fig__in{display:block}
+.fig small{font-size:var(--fs-150);font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
+.fig-cap.fig-cap{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:30px;height:30px;margin:0;padding:0 6px;border:1.5px solid var(--fg-1);border-bottom-width:3px;border-radius:6px;background:var(--bg-0);box-shadow:none;color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1;letter-spacing:0;vertical-align:middle}
+.fig-cap--wrong.fig-cap--wrong{border-style:dashed;border-bottom-width:1.5px}
+
+/* The rows share three columns: the name, the bar, the figure. */
+.fig-bars > .fig__in{display:grid;grid-template-columns:auto minmax(3rem,1fr) auto;gap:var(--space-2) 10px}
+.fig-row{display:grid;grid-column:1 / -1;grid-template-columns:subgrid;align-items:center}
+.fig-row__name{display:flex;align-items:center;gap:4px;max-width:7.5rem;font-size:var(--fs-200);line-height:1.2;color:var(--fg-1);overflow-wrap:anywhere}
+.fig-row__fig{font-size:var(--fs-500);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig-bar{position:relative;display:block;height:14px;border-radius:4px}
+.fig-bar--track{background:var(--bg-3)}
+.fig-bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--fg-0)}
+.fig-bar i.is-soft{background:var(--rule)}
+.fig-bar b{position:absolute;inset-block:0;background:repeating-linear-gradient(135deg,var(--fg-0) 0 1.5px,transparent 1.5px 5px)}
+.fig-bar u{position:absolute;inset-block:-4px;width:2px;margin-left:-1px;background:var(--fg-0)}
+.fig-key{display:flex;align-items:center;gap:var(--space-2);margin-top:10px;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.fig-key i{flex:none;width:2px;height:16px;background:var(--fg-0)}
+
+.fig-pairs > .fig__in{display:flex;flex-wrap:wrap;gap:10px 20px}
+.fig-pair{display:inline-flex;align-items:center;gap:5px}
+.fig-pair svg{flex:none;width:22px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fig-pair b{margin-left:4px;font-size:var(--fs-500);font-weight:var(--fw-bold);line-height:1;font-variant-numeric:tabular-nums}
+
+.fig-line > .fig__in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.fig-line b{font-size:var(--fs-500);font-weight:var(--fw-bold);letter-spacing:-.02em;color:var(--fg-0);white-space:nowrap}
+.fig-line svg{display:block;width:100%;height:56px;overflow:visible}
+.fig-line path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+/* The strokes of the chart (viz/chart.js): the line in the accent, a
+   level thinner, in dashes of 12 and 4. */
+.fig-line__run{stroke:var(--accent);stroke-width:2.5}
+.fig-line__level{stroke:var(--fg-1);stroke-width:1.25;stroke-dasharray:12 4}
+
+.fig-marks{display:inline-grid;grid-template-columns:repeat(var(--n),auto);gap:5px;vertical-align:middle}
+.fig-marks i{width:14px;height:14px;box-sizing:border-box;border:1.5px solid var(--rule);border-radius:4px}
+.fig-marks i.is-on{border-color:var(--fg-0);background:var(--fg-0)}
+.fig-marks--wide{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.fig-marks--wide i{width:auto}
+
+.fig-part .fig-bar{height:18px}
+.fig-part__names{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px var(--space-3);margin-top:7px;font-size:var(--fs-200);color:var(--fg-1)}
+.fig-part__names b{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.fig-big > .fig__in{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) 10px;font-size:var(--fs-300);color:var(--fg-1)}
+.fig-big b{font-size:var(--fs-800);font-weight:var(--fw-bold);line-height:1;letter-spacing:-.03em;color:var(--fg-0)}
+
+.fig-board{display:block;width:100%;max-width:26rem;height:auto;margin-inline:auto;overflow:visible}
+.fig-board rect{fill:var(--bg-0);stroke:var(--rule);stroke-width:2}
+.fig-board text{font:500 30px var(--font-mono);fill:var(--fg-2);text-anchor:middle;dominant-baseline:central}
+.fig-board [class^="is-"] text{font-weight:700;fill:var(--fg-0)}
+.fig-board .is-1 rect{fill:var(--bg-3);stroke:var(--fg-0);stroke-width:3}
+.fig-board .is-2 rect,.fig-board .is-3 rect{stroke:var(--fg-0);stroke-width:3}
+.fig-board .is-2 rect{fill:var(--fg-1)}
+.fig-board .is-3 rect{fill:var(--fg-0);stroke-width:7}
+.fig-board .is-2 text,.fig-board .is-3 text{fill:var(--bg-0)}
+.fig-board > path{fill:none;stroke:var(--fg-0);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+
+/* Forced colors take a background away: the bars and marks keep theirs. */
+@media (forced-colors:active){
+  .fig-bar i,.fig-bar u,.fig-key i,.fig-marks i.is-on{forced-color-adjust:none;background:CanvasText}
+  .fig-bar--track{outline:1px solid CanvasText}
+  .fig-line path{stroke:CanvasText}
+}
+@media print{.fig-bar,.fig-bar *,.fig-key i,.fig-marks i{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

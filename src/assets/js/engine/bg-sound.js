@@ -25,6 +25,15 @@
      ends; one track chosen alone repeats. The track and artist go to
      the system's media controls (Media Session).
 
+   - station: music that keeps to the clock (engine/bg-stations.js). It
+     joins the piece that is on at the second it has reached, goes on to
+     the next when it ends, and after a pause joins what is on then. The
+     device's clock is held to the site's own (clockSkew).
+
+   Stop after: bgStopAt() sets the moment every sound stops, with a fade
+   over the last STOP_FADE seconds. The moment goes from page to page in
+   bgPlace().
+
    The key sounds and the background share one AudioContext
    (engine/audio-context.js), each through its own gain. When nothing
    plays and the key sounds are off, the context is suspended so the
@@ -37,7 +46,7 @@
    tab in the background keeps playing: the person chose it. No analytics
    event is sent, ever (question 37). */
 import { liveContext, existingContext, bgOutput, keySoundsOn } from "./audio-context.js";
-import { bgById, BG_MUSIC, BG_DEFAULT_VOLUME, bgName } from "./bg-catalog.js";
+import { bgById, BG_MUSIC, BG_DEFAULT_VOLUME, bgName, bgOnAir } from "./bg-catalog.js";
 
 const FADE_IN = 1.0;
 /* Going on from the last page: short, so the change of page is barely
@@ -49,6 +58,8 @@ const FADE_OUT = 0.5;
 const PRIMING = 1024;
 
 let volume = BG_DEFAULT_VOLUME;
+let dim = 1;                // 1, or less while Stop after fades the sound
+const loud = () => volume * dim;
 let player = null;          // the sound in use: { id, kind, row, stop(), ... }
 let status = "stopped";     // stopped | loading | playing | paused | failed
 let error = "";
@@ -62,8 +73,9 @@ function emit() {
 export function onBgChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
 export function bgState() {
-  const track = player && player.kind === "music" ? player.track() : null;
-  return { id: player ? player.id : null, kind: player ? player.kind : null, status, error, track, volume };
+  const music = !!player && (player.kind === "music" || player.kind === "station");
+  const track = music ? player.track() : null;
+  return { next: player && player.kind === "station" ? player.coming() : null, id: player ? player.id : null, kind: player ? player.kind : null, status, error, track, volume };
 }
 
 /* ── noise ── */
@@ -166,7 +178,7 @@ function setBusVolume(c) {
   const g = bgOutput(c).gain;
   const t = c.currentTime;
   g.cancelScheduledValues(t);
-  g.setTargetAtTime(volume, t, 0.03);
+  g.setTargetAtTime(loud(), t, 0.03);
 }
 
 /* Rest the audio hardware once nothing plays, unless the key sounds
@@ -220,16 +232,135 @@ function fadeElement(el, to, secs, done) {
     if (n >= steps) { clearInterval(fadeTimer); if (done) done(); }
   }, 40);
 }
-function setMediaSession(track) {
+function setMediaSession(track, album = "GuerillaType") {
   const ms = typeof navigator !== "undefined" ? navigator.mediaSession : null;
   if (!ms || typeof window.MediaMetadata !== "function") return;
   try {
     ms.metadata = track ? new window.MediaMetadata({
-      title: track.name, artist: track.composer ? `${track.composer}, played by ${track.artist}` : track.artist, album: "GuerillaType",
+      title: track.name, artist: track.composer ? `${track.composer}, played by ${track.artist}` : track.artist, album,
       artwork: [{ src: "/assets/img/gt-apple-touch-180.png", sizes: "180x180", type: "image/png" }],
     }) : null;
   } catch {}
 }
+/* ── the clock ── */
+/* How far the device's clock is from the site's, in seconds, read from
+   the date the site puts on an answer, once a page, when a station first
+   plays. Under two seconds it is left alone: the date has no parts of a
+   second. */
+let skew = 0, clockAsked = null;
+const clockNow = () => Date.now() / 1000 + skew;
+function clockSkew() {
+  if (clockAsked) return clockAsked;
+  const t0 = Date.now();
+  clockAsked = fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => {
+    const t1 = Date.now(), said = Date.parse(r.headers.get("date") || "");
+    if (!r.ok || !Number.isFinite(said) || t1 - t0 > 4000) return false;
+    const off = (said + 500 - (t0 + t1) / 2) / 1000;
+    if (Math.abs(off - skew) < 2) return false;
+    skew = Math.abs(off) < 2 ? 0 : off;
+    return true;
+  }).catch(() => false);
+  return clockAsked;
+}
+
+function stationPlayer(row, { startSkew } = {}) {
+  if (Number.isFinite(startSkew)) skew = startSkew;
+  let now = bgOnAir(row, clockNow());
+  const early = window.__gtBgEarly;
+  const wasEarly = !!early && early.file === now.piece.file && !early.el.paused;
+  const el = media(now.piece.file);
+  let going = wasEarly, wanted = false;
+  const ms = typeof navigator !== "undefined" ? navigator.mediaSession : null;
+  /* Joins what is on, at the second it has reached. */
+  const tune = () => {
+    now = bgOnAir(row, clockNow());
+    /* At the last breath of a piece, the next one from its start. */
+    let { piece, at } = now;
+    if (now.left < 0.6) { now = bgOnAir(row, clockNow() + now.left + 0.05); ({ piece, at } = now); }
+    el.loop = false;
+    if (!el.src || !el.src.endsWith(piece.file)) el.src = piece.file;
+    const seek = () => {
+      const a = bgOnAir(row, clockNow());
+      const to = a.piece === piece ? a.at : at;
+      if (Math.abs((el.currentTime || 0) - to) > 0.35) { try { el.currentTime = to; } catch {} }
+    };
+    if (el.readyState < 1) el.addEventListener("loadedmetadata", () => { if (now.piece === piece) seek(); }, { once: true });
+    else seek();
+    setMediaSession(piece, row.name);
+  };
+  const onEnded = () => {
+    if (!wanted) return;
+    tune();
+    const p = el.play(); if (p && p.catch) p.catch(() => {});
+    emit();
+  };
+  el.addEventListener("ended", onEnded);
+  const handlers = { play: () => bgResume(), pause: () => bgPause() };
+  if (ms) for (const [k, fn] of Object.entries(handlers)) { try { ms.setActionHandler(k, fn); } catch {} }
+  const playing = (on) => { if (ms) { try { ms.playbackState = on ? "playing" : "paused"; } catch {} } };
+  return {
+    id: row.id, kind: "station", row,
+    track: () => now.piece,
+    coming: () => now.next,
+    time: () => el.currentTime || 0,
+    order: () => null,
+    async play(fadeIn = FADE_IN) {
+      wanted = true;
+      if (going) setMediaSession(now.piece, row.name); else { tune(); el.volume = 0; }
+      going = false;
+      await el.play();
+      playing(true);
+      fadeElement(el, loud(), fadeIn);
+      clockSkew().then((moved) => { if (moved && wanted) { tune(); const p = el.play(); if (p && p.catch) p.catch(() => {}); emit(); } });
+    },
+    setVolume() { clearInterval(fadeTimer); try { el.volume = loud(); } catch {} },
+    pause(quick) {
+      wanted = false;
+      playing(false);
+      if (quick) { clearInterval(fadeTimer); el.pause(); return; }
+      fadeElement(el, 0, FADE_OUT, () => el.pause());
+    },
+    stop(quick) {
+      this.pause(quick);
+      el.removeEventListener("ended", onEnded);
+      if (ms) { for (const k of Object.keys(handlers)) { try { ms.setActionHandler(k, null); } catch {} } try { ms.playbackState = "none"; } catch {} }
+      setMediaSession(null);
+    },
+  };
+}
+
+/* ── Stop after ── */
+const STOP_FADE = 20;
+let stopAt = 0, stopTimer = 0;
+const stopHeard = new Set();
+export function onBgTimeUp(fn) { stopHeard.add(fn); return () => stopHeard.delete(fn); }
+function setDim(v) {
+  if (v === dim) return;
+  dim = v;
+  const c = existingContext();
+  if (c) setBusVolume(c);
+  if (player && player.setVolume && status === "playing") player.setVolume();
+}
+/* The time is read from the clock at each beat, so a beat that a hidden
+   tab holds back makes the stop late by that much and no more. */
+function stopBeat() {
+  if (!stopAt) return;
+  const left = (stopAt - Date.now()) / 1000;
+  if (left <= 0) {
+    bgStopAt(0);
+    if (status === "playing" || status === "loading") { bgPause({ quick: true }); for (const fn of stopHeard) { try { fn(); } catch {} } }
+    return;
+  }
+  setDim(left < STOP_FADE ? Math.max(0.02, (left / STOP_FADE) ** 2) : 1);
+}
+/* The moment to stop, in milliseconds since 1970, or 0 for none. */
+export function bgStopAt(at) {
+  stopAt = Number(at) > 0 ? Number(at) : 0;
+  clearInterval(stopTimer);
+  if (stopAt) stopTimer = setInterval(stopBeat, 500); else setDim(1);
+  return stopAt;
+}
+
 /* The shuffled order the last page left, the track it played first: the
    tracks still to come are heard before any comes round again. */
 function keptOrder(ids, firstId) {
@@ -302,15 +433,15 @@ function musicPlayer(id, { startTrack, startTime, startOrder } = {}) {
         await el.play();
         playing(true);
         position();
-        fadeElement(el, volume, Math.max(0.05, fadeIn * (1 - Math.min(1, (el.volume || 0) / (volume || 1)))));
+        fadeElement(el, loud(), Math.max(0.05, fadeIn * (1 - Math.min(1, (el.volume || 0) / (volume || 1)))));
         return;
       }
       el.volume = 0;
       await el.play();
       playing(true);
-      fadeElement(el, volume, fadeIn);
+      fadeElement(el, loud(), fadeIn);
     },
-    setVolume() { clearInterval(fadeTimer); try { el.volume = volume; } catch {} },
+    setVolume() { clearInterval(fadeTimer); try { el.volume = loud(); } catch {} },
     pause(quick) {
       playing(false);
       if (quick) { clearInterval(fadeTimer); el.pause(); return; }
@@ -347,7 +478,12 @@ export async function bgPlay(id, { from, fadeIn = FADE_IN, quiet = false } = {})
   status = "loading";
   emit();
   try {
-    if (row.kind === "shuffle" || row.kind === "music") {
+    if (row.kind === "station") {
+      const p = stationPlayer(row, { startSkew: from && from.skew });
+      player = p;
+      await p.play(fadeIn);
+      if (mine !== ticket) return bgState();
+    } else if (row.kind === "shuffle" || row.kind === "music") {
       const p = musicPlayer(id, { startTrack: from && from.track, startTime: from && from.time, startOrder: from && from.order });
       player = p;
       await p.play(fadeIn);
@@ -392,7 +528,7 @@ export async function bgPlay(id, { from, fadeIn = FADE_IN, quiet = false } = {})
 export function bgPause({ quick = false } = {}) {
   ticket++;
   if (!player) { if (status !== "stopped") { status = "stopped"; emit(); } return bgState(); }
-  if (player.kind === "music") {
+  if (player.kind === "music" || player.kind === "station") {
     player.pause(quick);
     status = "paused";
   } else {
@@ -409,7 +545,7 @@ export function bgPause({ quick = false } = {}) {
 export async function bgResume() {
   if (!player) return bgState();
   if (status === "playing") return bgState();
-  if (player.kind === "music") {
+  if (player.kind === "music" || player.kind === "station") {
     const mine = ++ticket;
     status = "loading"; emit();
     try {
@@ -451,11 +587,14 @@ export function bgNext() {
 export function bgPlace() {
   if (!player || !player.time) return null;
   const time = Math.round((player.time() || 0) * 1000) / 1000;
-  if (player.kind !== "music") return { time };
+  const stop = stopAt ? { stopAt } : {};
+  /* A station's next page works out its own second, the skew with it. */
+  if (player.kind === "station") { const t = player.track(); return { track: t.id, file: t.file, time, live: t.seconds, skew, ...stop }; }
+  if (player.kind !== "music") return { time, ...stop };
   const t = player.track();
   if (!t) return null;
   const order = player.order ? player.order() : null;
-  return order ? { track: t.id, file: t.file, time, order } : { track: t.id, file: t.file, time };
+  return { track: t.id, file: t.file, time, ...(order ? { order } : {}), ...stop };
 }
 
 export function bgSetVolume(v) {
@@ -463,7 +602,7 @@ export function bgSetVolume(v) {
   volume = Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : BG_DEFAULT_VOLUME;
   const c = existingContext();
   if (c) setBusVolume(c);
-  if (player && player.kind === "music" && player.setVolume && status === "playing") player.setVolume();
+  if (player && player.setVolume && status === "playing") player.setVolume();
   emit();
 }
 
@@ -475,7 +614,7 @@ function watchContext() {
   if (!c || c.__bgWatched) return;
   c.__bgWatched = true;
   c.addEventListener("statechange", () => {
-    if (status === "playing" && player && player.kind !== "music" && c.state !== "running") bgPause({ quick: true });
+    if (status === "playing" && player && player.kind !== "music" && player.kind !== "station" && c.state !== "running") bgPause({ quick: true });
   });
 }
 onBgChange(() => watchContext());
