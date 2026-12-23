@@ -12,6 +12,10 @@
      data-bloom    0 to 6   the flowers that the spilled water wakes
      data-day      0 to 6   the sun, from noon to evening
 
+   Every color is on the drawing's own root, so several can stand on one page, and data-by="day"
+   keeps one by day in either theme, for print. An id begins with "~", which art/stories/shape.mjs
+   makes unique for each drawing.
+
    Flat shapes, no outlines, two or three tones for each thing, light from the top left. Dark is
    the same yard by moonlight. A moving part turns about a joint: an outer group puts the joint
    in its place, and the group inside it, which has a class, turns about nought. */
@@ -71,8 +75,8 @@ const PEB = [
   ["#8B93A1", "#6A7281", `<path fill="#EFF2F5" d="M-4-8L-2-4L2-4L-1-1L0 3L-4 1L-8 3L-7-1L-10-4L-6-4Z"/>`],
 ];
 const pebble = (i) => `<ellipse rx="17" ry="12.6" fill="${PEB[i][0]}"/><path fill="${PEB[i][1]}" d="M-16 3.6C-8 10 8 9.6 16.8 1.6C15.6 8.6 8.4 12.6 0 12.6C-7.6 12.6-14 9.4-16 3.6Z"/>${PEB[i][2]}`;
-/* On the pier at her feet, in the order she takes them; and in the pitcher, as they come to rest. */
-const OUT = [[728, 308], [764, 309], [800, 308], [836, 309], [871, 308], [782, 289], [818, 289], [853, 290]];
+/* On the pier at her feet, in the order she takes them, the top of the pile first; and in the pitcher, as they come to rest. */
+const OUT = [[782, 289], [818, 289], [853, 290], [728, 308], [764, 309], [800, 308], [836, 309], [871, 308]];
 const IN = [[596, 567, 4], [562, 565, -10], [632, 566, 12], [579, 545, -6], [617, 544, 8], [545, 542, -22], [653, 541, 20], [598, 524, -3]];
 const MOUTH = [600, 250];
 
@@ -99,12 +103,12 @@ const house = (x, y, s, w = 60) => `<g transform="translate(${x} ${y}) scale(${s
 const tuft = (x, y, s = 1) => `<path transform="translate(${x} ${y}) scale(${s} ${Math.abs(s)})" fill="${v("dry")}" d="M-4 2C-8-14-16-24-28-32C-14-28-6-20-2-12C-4-26-6-36-12-46C-1-36 4-24 5-12C8-24 14-34 26-40C18-28 14-14 12 2Z"/>`;
 const scarecrow = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path stroke="${v("trunk")}" stroke-width="11" stroke-linecap="round" d="M0 30V-150M-92-112L92-122"/><path fill="${v("gate")}" d="M-84-126L82-136L84-104L34-98L40-24C14-14-20-14-42-22L-34-94L-82-96Z"/><path fill="${v("gated")}" d="M34-98L40-24C28-19 16-17 4-16L10-100L84-104L83-116Z"/><path fill="${v("gold")}" d="M-84-126L-104-136L-98-120L-112-112L-96-106L-102-94L-82-96ZM82-136L104-146L98-130L112-124L98-116L104-104L84-104Z"/><path fill="${v("slip")}" d="M-30-146C-36-186-20-200 2-200C24-200 36-182 30-150C16-138-16-136-30-146Z"/><path fill="${v("scarf")}" d="M-32-146C-12-134 14-136 32-150L36-138C16-122-14-120-34-132Z"/><path fill="${v("ink")}" d="M-15-172a5 5 0 1 0 10 0a5 5 0 1 0-10 0M9-174a5 5 0 1 0 10 0a5 5 0 1 0-10 0"/><path fill="none" stroke="${v("ink")}" stroke-width="4" stroke-linecap="round" d="M-10-156Q4-148 16-158"/><path fill="${v("roofd")}" d="M-56-186C-20-200 26-204 58-194L56-184C24-192-20-188-52-176Z"/><path fill="${v("roof")}" d="M-34-190C-34-222-14-236 6-234C28-232 36-216 36-196C14-200-14-198-34-190Z"/><rect x="-28" y="-72" width="24" height="24" rx="3" fill="${v("scarf")}" transform="rotate(-6 -16 -60)"/></g>`;
 /* A well gone dry, its bucket on its side. */
-const dryWell = `<g transform="translate(1530 640)"><path stroke="${v("trunk")}" stroke-width="13" stroke-linecap="round" d="M-74-60V-196M74-60V-196"/><path fill="${v("roof")}" d="M-112-184L0-250L112-184Z"/><path fill="${v("roofd")}" d="M0-250L112-184H34Z"/><path stroke="${v("trunk")}" stroke-width="9" stroke-linecap="round" fill="none" d="M-74-140H92V-122"/><path fill="${v("cap")}" d="M-104-84H104V-64H-104Z"/>${stones(-94, 94, -66, 4, 3, 77, 40)}<g transform="translate(152-14) rotate(72)"><path fill="${v("clay")}" d="M-24-24H24L18 24H-18Z"/><path fill="${v("clayd")}" d="M6-24H24L18 24H6Z"/><path fill="none" stroke="${v("ink")}" stroke-width="4" d="M-24-24C-20-54 20-54 24-24"/></g></g>`;
+const dryWell = `<g transform="translate(2130 640)"><path stroke="${v("trunk")}" stroke-width="13" stroke-linecap="round" d="M-74-60V-196M74-60V-196"/><path fill="${v("roof")}" d="M-112-184L0-250L112-184Z"/><path fill="${v("roofd")}" d="M0-250L112-184H34Z"/><path stroke="${v("trunk")}" stroke-width="9" stroke-linecap="round" fill="none" d="M-74-140H92V-122"/><path fill="${v("cap")}" d="M-104-84H104V-64H-104Z"/>${stones(-94, 94, -66, 4, 3, 77, 40)}<g transform="translate(-150-14) rotate(-72)"><path fill="${v("clay")}" d="M-24-24H24L18 24H-18Z"/><path fill="${v("clayd")}" d="M6-24H24L18 24H6Z"/><path fill="none" stroke="${v("ink")}" stroke-width="4" d="M-24-24C-20-54 20-54 24-24"/></g></g>`;
 
 const FAR = `<path fill="${v("far")}" d="M-1200 420Q-900 380-600 408T-60 396Q160 352 380 398T820 388Q1080 344 1300 392T1900 384T2600 400V720H-1200Z"/>
 <path fill="${v("hill")}" d="M-1200 470Q-700 420-320 462T240 452Q520 420 760 446T1240 430Q1500 396 1760 446T2600 440V720H-1200Z"/>${house(150, 438, .9)}${house(206, 446, 1.05, 74)}${house(292, 450, .8)}${cypress(136, 452, .52)}${cypress(352, 456, .44)}${house(960, 442, .9)}${house(1016, 440, .72, 80)}${cypress(1090, 440, .5)}${house(1380, 428, 1)}${cypress(1360, 434, .6)}${cypress(1470, 432, .46)}`;
 const MID = `<path fill="${v("hilld")}" d="M-1200 520Q-700 480-240 512T420 500Q700 476 960 500T1500 488T2600 500V720H-1200Z"/>${olive(60, 536, .92)}${olive(424, 530, .8)}${olive(1010, 524, .74)}${olive(1180, 532, 1)}${olive(1660, 528, .9)}
-<path fill="${v("field")}" d="M-1200 552Q-500 528 0 544T1100 538T2600 548V760H-1200Z"/><path fill="${v("fieldd")}" d="M-1200 586Q-400 566 100 580T1200 574T2600 584V760H-1200Z"/>${scarecrow(1330, 600, .92)}${list(9, (i) => tuft(1130 + i * 88 + (i % 3) * 17, 606 - (i % 2) * 20, (i % 2 ? -1 : 1) * .72))}`;
+<path fill="${v("field")}" d="M-1200 552Q-500 528 0 544T1100 538T2600 548V760H-1200Z"/><path fill="${v("fieldd")}" d="M-1200 586Q-400 566 100 580T1200 574T2600 584V760H-1200Z"/>${scarecrow(1370, 600, .92)}${list(9, (i) => tuft(1180 + i * 88 + (i % 3) * 17, 606 - (i % 2) * 20, (i % 2 ? -1 : 1) * .72))}`;
 
 /* ---------- The yard ---------- */
 const plank = (x) => `<path fill="${v("gate")}" d="M${x} 640V432Q${x + 19} 404 ${x + 38} 432V640Z"/><path fill="${v("gated")}" d="M${x + 28} 640V417Q${x + 34} 424 ${x + 38} 432V640Z"/>`;
@@ -117,7 +121,7 @@ ${stones(702, 900, 340, 648, 9, 4242, 52)}<path fill="${v("capd")}" opacity=".5"
 <rect x="690" y="320" width="222" height="26" rx="8" fill="${v("cap")}"/><path fill="${v("capd")}" d="M690 337H912V338Q912 346 904 346H698Q690 346 690 338Z"/>${ivy}
 <path fill="${v("groundd")}" d="M-1200 644H900L968 672H-1200Z" opacity=".55"/>
 <g fill="${v("groundd")}"><path d="M250 700l40-8 22 10-34 4zM1010 706l52-6 18 8-44 6zM1330 690l60-8 20 9-52 6zM1800 704l44-7 26 9-46 5z"/></g>
-${[[96, 684, 1.1], [292, 672, -1], [986, 676, 1], [1120, 690, -1.1], [1296, 676, 1], [1700, 684, -1.1], [1850, 672, 1], [2060, 688, 1.1], [2230, 674, -1]].map((t) => tuft(...t)).join("")}</g>`;
+${[[96, 684, 1.1], [292, 672, -1], [986, 676, 1], [1120, 690, -1.1], [1296, 676, 1], [1700, 684, -1.1], [1850, 672, 1], [1990, 690, 1.1], [2290, 678, -1]].map((t) => tuft(...t)).join("")}</g>`;
 
 /* ---------- The pitcher ---------- */
 const zig = (t, h, n) => { const w = half(t) - 5, s = 2 * w / n; return `<path fill="${v("slip")}" d="${list(n, (i) => `M${r1(-w + i * s + 1)} ${-t}L${r1(-w + (i + .5) * s)} ${-t - h}L${r1(-w + (i + 1) * s - 1)} ${-t}Z`)}"/>`; };
@@ -131,7 +135,7 @@ const PITCHER = `<g transform="translate(${PX} ${PY})">
 <path fill="none" stroke="${v("clayd")}" stroke-width="20" stroke-linecap="round" d="M-46-276C-112-300-140-214-82-150"/><path fill="none" stroke="${v("clay")}" stroke-width="13" stroke-linecap="round" d="M-47-279C-110-301-139-217-84-153"/><path fill="none" stroke="${v("slip")}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 13" d="M-60-281C-108-288-128-222-90-164"/>
 <path fill="${v("clay")}" d="${band(0, TOP)}"/><path fill="${v("clayd")}" d="${band(0, TOP, (t) => half(t) - 15, 0)}"/><path fill="${v("clayd")}" d="${band(0, 7)}"/>
 <path fill="${v("in")}" d="${HOLLOW}"/><path fill="${v("ind")}" d="${band(FLOOR, TOP, (t) => half(t) * .3, WALL)}"/>
-<g clip-path="url(#c-hollow)"><g class="c-water"><path fill="${v("water")}" d="M-130 0H130V340H-130Z"/><path fill="${v("waterd")}" d="M34 0H130V340H34Z"/><path fill="${v("waterl")}" d="M-130 0H130V8H-130Z"/><g class="c-ripple"><path fill="${v("pale")}" d="M-26 0Q0-9 26 0Q0 5-26 0Z"/></g></g></g>
+<g clip-path="url(#~hollow)"><g class="c-water"><path fill="${v("water")}" d="M-130 0H130V340H-130Z"/><path fill="${v("waterd")}" d="M34 0H130V340H34Z"/><path fill="${v("waterl")}" d="M-130 0H130V8H-130Z"/><g class="c-ripple"><path fill="${v("pale")}" d="M-26 0Q0-9 26 0Q0 5-26 0Z"/></g></g></g>
 </g>`;
 const FACE = `<g transform="translate(${PX} ${PY})"><g class="c-front">${FRONT}</g></g>`;
 const LIP = `<g transform="translate(${PX} ${PY})"><path fill="${v("clayl")}" d="M-64-${TOP}a9 9 0 0 1 0-15H64a9 9 0 0 1 0 15Z" transform="translate(0 6)"/><path fill="${v("clayd")}" d="M24-${TOP + 15}H64a9 9 0 0 1 0 15H24Z" transform="translate(0 6)"/></g>`;
@@ -146,7 +150,7 @@ const HEAD = `<g class="c-jaw"><path fill="${v("beakd")}" d="M-26-22L-84-14C-70-
 <circle cx="0" cy="-32" r="41" fill="${v("crow")}"/><path fill="${v("crow2")}" d="M-41-32A41 41 0 0 1 15-70C-8-66-26-54-32-30Z"/>
 <path fill="${v("beak")}" d="M-24-50C-52-56-84-44-104-14C-82-22-52-20-22-14C-32-26-32-40-24-50Z"/><path fill="${v("beakd")}" d="M-104-14C-82-22-52-20-22-14C-24-17-26-20-27-24C-54-30-84-26-104-14Z"/>
 <g class="c-eye"><circle cx="-7" cy="-40" r="15" fill="${v("eye")}"/><g class="c-pupil"><circle cx="-10" cy="-39" r="8" fill="${v("ink")}"/><circle cx="-13" cy="-43" r="2.8" fill="${v("eye")}"/></g>
-<g clip-path="url(#c-eye)"><g class="c-lid"><path fill="${v("crow2")}" d="M-28-90H14V-56H-28Z"/></g></g></g><path class="c-smile" fill="none" stroke="${v("eye")}" stroke-width="5" stroke-linecap="round" d="M-21-36Q-8-52 6-37"/>`;
+<g clip-path="url(#~eye)"><g class="c-lid"><path fill="${v("crow2")}" d="M-28-90H14V-56H-28Z"/></g></g></g><path class="c-smile" fill="none" stroke="${v("eye")}" stroke-width="5" stroke-linecap="round" d="M-21-36Q-8-52 6-37"/>`;
 const CROW = `<g transform="translate(${FX} ${FY})"><g class="c-crow">
 <g class="c-legs"><path fill="none" stroke="${v("leg")}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" d="M-6-42L-12-4M-30-3H2M18-42L22-4M6-3H36"/></g>
 <g class="c-tuck"><path fill="none" stroke="${v("leg")}" stroke-width="7" stroke-linecap="round" d="M30-44L58-24M46-48L74-30"/></g>
@@ -172,7 +176,7 @@ const FLUTTER = `<g class="c-flies">${[[470, 540, "red"], [560, 214, "gold"], [9
 
 const PEBBLES = `<g>${list(8, (i) => `<g class="c-peb c-p${i + 1}" style="--x:${IN[i][0]}px;--y:${IN[i][1]}px;--r:${IN[i][2]}deg;--ox:${OUT[i][0]}px;--oy:${OUT[i][1]}px"><g>${pebble(i)}</g></g>`)}</g>`;
 
-const DEFS = `<defs><clipPath id="c-hollow"><path d="${HOLLOW}"/></clipPath><clipPath id="c-eye"><circle cx="-7" cy="-40" r="16"/></clipPath></defs>`;
+const DEFS = `<defs><clipPath id="~hollow"><path d="${HOLLOW}"/></clipPath><clipPath id="~eye"><circle cx="-7" cy="-40" r="16"/></clipPath></defs>`;
 
 export const svg = `<svg class="c-pic" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DEFS}
 <path fill="${v("sky")}" d="M-1200-900H2400V1600H-1200Z"/><path class="c-dusk" fill="${v("dusk")}" d="M-1200-900H2400V1600H-1200Z"/>
@@ -187,18 +191,18 @@ ${CROW}
 /* ---------- The style sheet: each state, and the way from one to the next ---------- */
 const POSES = {
   /*        body  head  jaw  dx   dy   tails lid pupil */
-  fly:   { b: -46, h: 30, j: 0, x: -20, y: 6, t: -14, l: 6 },
+  fly:   { b: -46, h: 30, j: 0, x: -20, y: 62, t: -14, l: 6 },
   land:  { b: -13, h: 13, j: 0, t: 6, l: 12 },
   see:   { b: -18, h: -12, j: 10, t: 4, l: 0 },
-  lean:  { b: -36, h: -44, j: 0, t: 24, l: 0 },
-  reach: { b: -55, h: -42, j: 12, y: -14, t: 50, l: 0 },
+  lean:  { b: -36, h: -42, j: 0, t: 24, l: 0 },
+  reach: { b: -55, h: -42, j: 5, y: -14, t: 50, l: 0 },
   sad:   { b: -8, h: -22, j: 0, t: 0, l: 20 },
   think: { b: -14, h: 24, j: 0, t: 4, l: 0 },
-  pick:  { b: -31, h: -32, j: 15, t: 22, l: 0 },
-  drop:  { b: -37, h: -40, j: 24, t: 26, l: 0 },
-  toss:  { b: -37, h: -40, j: 24, t: 26, l: 0 },
+  pick:  { b: -29, h: -26, j: 9, t: 22, l: 0 },
+  drop:  { b: -31, h: -24, j: 13, t: 26, l: 0 },
+  toss:  { b: -31, h: -24, j: 13, t: 26, l: 0 },
   sip:   { b: -46, h: -48, j: 6, t: 36, l: 8 },
-  drink: { b: -53, h: -42, j: 8, y: -12, t: 46, l: 0 },
+  drink: { b: -53, h: -42, j: 4, y: -12, t: 46, l: 0 },
   full:  { b: -4, h: 26, j: 14, t: -4, l: 0 },
   rest:  { b: -10, h: 8, j: 0, t: 2, l: 0 },
 };
@@ -210,17 +214,18 @@ const pose = (p) => `[data-pose="${p}"]`;
    wall by her beak (toss); the water answers when it lands; she nods. Names go by turns, odd and
    even, so that the same movement can begin again. */
 const L = `${S}.is-live`, odd = (n) => (n % 2 ? "a" : "b");
-const MOVES = `${L} .c-water{transition-delay:.26s}${L} .c-front{transition-duration:.9s}
+const MOVES = `${L} .c-water{transition-delay:.26s}${L} .c-front{transition-duration:.9s}${L} .c-liz{transition-duration:1.4s}
 ${Array.from({ length: 8 }, (_, i) => `${L}[data-pebbles="${i + 1}"]${pose("drop")} .c-p${i + 1}{animation:c-fall .46s cubic-bezier(.5,0,.8,.6)}${L}[data-pebbles="${i + 1}"]${pose("toss")} .c-p${i + 1}{animation:c-toss .62s linear}${L}[data-pebbles="${i + 1}"]:is(${pose("drop")},${pose("toss")}) .c-ripple{animation:c-ring-${odd(i)} .5s .36s ease-out}${L}[data-pebbles="${i + 1}"]${pose("toss")} .c-breath{animation:c-nod-${odd(i)} .5s ease-out}`).join("")}
 ${L}[data-day="6"] .c-flies{transition-duration:1.2s}
 @keyframes c-fall{0%{transform:translate(${MOUTH[0]}px,${MOUTH[1] + 50}px)}}
 @keyframes c-toss{0%{transform:translate(var(--ox),var(--oy))}26%{transform:translate(${MOUTH[0] + 50}px,${MOUTH[1] - 22}px)}42%{transform:translate(${MOUTH[0]}px,${MOUTH[1] + 30}px);animation-timing-function:cubic-bezier(.5,0,.8,.6)}}
 ${["a", "b"].map((k) => `@keyframes c-ring-${k}{0%{opacity:.9;transform:scale(.3,1)}100%{opacity:0;transform:scale(2.6,1.3)}}@keyframes c-nod-${k}{0%{transform:rotate(9deg) translate(8px,-8px)}55%{transform:rotate(-4deg)}}`).join("")}`;
-export const css = `:root{${vars(LIGHT)}}:root[data-theme=dark]{${vars(DARK)}}
+export const css = `${S}{${vars(LIGHT)}}[data-theme="dark"] ${S}{${vars(DARK)}}${S}[data-by="day"]{color-scheme:light;${vars(LIGHT)}}
+@supports (color:light-dark(#000,#fff)){${S}{${vars(Object.fromEntries(Object.entries(LIGHT).map(([k, c]) => [k, c === DARK[k] ? c : `light-dark(${c},${DARK[k]})`])))}}}
 ${S}{display:block;width:100%;height:100%;background:${v("sky")};--b:0deg;--h:0deg;--j:0deg;--x:0px;--y:0px;--t:0deg;--l:0px;--w:0;--go:0}
 ${S} :is(.c-near,.c-mid,.c-far,.c-sun,.c-crow,.c-body,.c-head,.c-jaw,.c-lid,.c-tails,.c-water,.c-wing,.c-up,.c-fl,.c-front,.c-fold,.c-legs,.c-tuck,.c-dusk,.c-spill,.c-trick,.c-flies,.c-glow,.c-eye,.c-smile,.c-breath,.c-liz){transition:transform var(--ms,.5s) cubic-bezier(.3,.7,.3,1),opacity .4s}
-${Array.from({ length: 8 }, (_, n) => `${S}[data-fly="${n}"]{--go:${r1(1 - n / 8) || 0};--bob:${n % 2 ? 16 : -10}px;--flap:${n % 2 ? -.62 : 1};--flapr:${n % 2 ? 14 : 0}deg}`).join("")}
-.c-near{transform:translateX(calc(var(--go)*-1250px))}.c-mid{transform:translateX(calc(var(--go)*-620px))}.c-far{transform:translateX(calc(var(--go)*-240px))}
+${Array.from({ length: 9 }, (_, n) => `${S}[data-fly="${n}"]{--go:${r1(1 - n / 8) || 0};--bob:${(n % 2 ? 14 : -8) - Math.max(0, n - 4) * 14}px;--flap:${n % 2 ? -.62 : .82};--flapr:${n % 2 ? 14 : 0}deg}${n === 8 ? `${S}[data-fly="8"]:not([data-pose="fly"]){--bob:0px}` : ""}`).join("")}
+.c-near{transform:translateX(calc(var(--go)*-1250px))}.c-mid{transform:translateX(calc(var(--go)*-900px))}.c-far{transform:translateX(calc(var(--go)*-240px))}
 ${Object.entries(POSES).map(([k, o]) => `${S}${pose(k)}{--b:${o.b}deg;--h:${o.h}deg;--j:${-o.j}deg;--x:${o.x || 0}px;--y:${o.y || 0}px;--t:${o.t}deg;--l:${o.l}px}`).join("")}
 .c-crow{transform:translate(var(--x),calc(var(--y) + var(--bob,0px)))}.c-body{transform:rotate(var(--b))}.c-head{transform:rotate(var(--h))}.c-jaw{transform:rotate(var(--j))}.c-tails{transform:rotate(calc(var(--t) - var(--b)*.55))}.c-lid{transform:translateY(var(--l))}
 .c-smile,.c-tuck,.c-wing{opacity:0}${S}:is(${HAPPY.map(pose)}) .c-smile{opacity:1}${S}:is(${HAPPY.map(pose)}) .c-eye{opacity:0}
@@ -239,18 +244,17 @@ ${Array.from({ length: 6 }, (_, i) => `${S}[data-day="${i + 1}"]{--d:${r1((i + 1
 .c-up{transform:scale(.2);opacity:0}.c-spill,.c-trick,.c-flies{opacity:0}
 ${Array.from({ length: 6 }, (_, i) => `${S}${from("bloom", i + 1, 6)} .c-up.c-f${i + 1}{transform:none;opacity:1}${S}${from("bloom", i + 1, 6)} .c-fl.c-f${i + 1}{transform:scale(.7);opacity:0}`).join("")}
 ${S}:is(${pose("drink")},[data-drunk="1"]) :is(.c-spill,.c-trick){opacity:1}${S}[data-bloom="6"] .c-flies{opacity:1}
-.c-liz{transform:translateX(-150px)}${S}[data-drunk="1"] .c-liz{transform:translateX(28px)}
+.c-liz{transform:translateX(-1400px)}${S}[data-drunk="1"] .c-liz{transform:translateX(28px)}
 ${MOVES}`;
 
-/* A still picture of any state, for the boards, the cover and print. */
-export const still = (set, viewBox = "-30 84 1260 630") => svg.replace(/viewBox="[^"]+"/, `viewBox="${viewBox}"`).replace("<svg ", `<svg ${Object.entries(set).map(([k, x]) => `data-${k}="${x}"`).join(" ")} `);
-export const BOX = { wide: "-30 84 1260 630", narrow: "364 84 630 630" };
+/* Which part of the land each place shows: beside the words on a computer, above them on a phone. */
+export const boxes = { wide: "-30 84 1260 630", narrow: "364 84 630 630", cover: "250 84 840 630" };
 
 /* ---------- The story ----------
    A beat: when this word is typed right, the picture takes this state (`set`), and `say` tells
    what just happened. `look` tells the whole picture as it then stands, for Describe the picture
    and Words only. A small change, such as a wingbeat, needs no sentence of its own. */
-const fly = (n, more = {}) => ({ at: [0, n - 1], set: { fly: n, ...more.set }, ...(more.say ? { say: more.say } : {}), ...(more.look ? { look: more.look } : {}) });
+const flown = (n, more = {}) => ({ at: [0, n - 1], set: { fly: n, ...more.set }, ...(more.say ? { say: more.say } : {}), ...(more.look ? { look: more.look } : {}) });
 const b = (line, word, set, say, look) => ({ at: [line, word], set, ...(say ? { say } : {}), ...(look ? { look } : {}) });
 export const story = {
   id: "crow", title: "The Crow and the Pitcher", after: "Aesop", ages: "Age 7 and up", grain: "word",
@@ -259,8 +263,8 @@ export const story = {
     look: "A dry field under a wide sky, with houses on a far hill. A crow in a red scarf flies over a scarecrow and a well with no water." },
   pages: [
     { lines: ["A crow flew far in the summer heat."], beats: [
-      fly(1), fly(2, { say: "The crow beats her wings." }), fly(3), fly(4, { say: "The scarecrow and the dry well fall behind." }), fly(5), fly(6), fly(7),
-      fly(8, { set: { day: 1 }, say: "She comes to a yard with a stone wall.", look: "A yard with a stone wall, a blue gate, and a row of wilted flowers. A tall painted pitcher stands on the wall. The crow is about to land." })] },
+      flown(1), flown(2, { say: "The crow beats her wings." }), flown(3), flown(4, { say: "The scarecrow and the dry well fall behind." }), flown(5), flown(6), flown(7),
+      flown(8, { set: { day: 1 }, say: "She comes to a yard with a stone wall.", look: "A yard with a stone wall, a blue gate, and a row of wilted flowers. A tall painted pitcher stands on the wall. The crow is about to land." })] },
     { lines: ["She found a pitcher with a little water."], beats: [
       b(0, 1, { pose: "land" }, "She lands on the wall, beside eight pebbles."),
       b(0, 3, { pose: "see" }, "She looks at the pitcher. A bird like her is painted on it."),
@@ -289,3 +293,5 @@ export const story = {
   ],
   cover: { fly: 8, pose: "drop", open: 1, pebbles: 5, drunk: 0, bloom: 0, day: 3 },
 };
+
+export const scene = { css, svg, boxes };
