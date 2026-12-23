@@ -7,7 +7,7 @@
 
    Always (node):
      A. The story files: each beat waits for a word that is there, each
-        line has a sentence, every sentence is plain, the words can be
+        line (or verse, in a story by the verse) has a sentence, every sentence is plain, the words can be
         typed on a plain keyboard and pass the word filter.
      B. The drawings: every state a story uses is one its style sheet
         knows; every selector and color is under the drawing's own root;
@@ -51,9 +51,12 @@ for (const { story, scene } of STORIES) {
   const beats = beatsOf(story), total = countWords(story), lines = linesOf(story);
   chk(story.pages.every((p) => p.beats.every((b) => p.lines[b.at[0]] && wordsOf(p.lines[b.at[0]])[b.at[1]] !== undefined)), "every beat waits for a word that is there");
   {
+    /* A story by the verse changes only at the verse's last word, so it has
+       one sentence for a page; any other has one for each line. */
+    const parts = story.grain === "verse" ? story.pages.map((p) => p.lines.join(" ")) : lines;
     let n = 0;
-    const bare = lines.filter((l) => { const from = n; n += wordsOf(l).length; return !beats.some((b) => b.say && b.after > from && b.after <= n); });
-    chk(!bare.length, "every line has a sentence that tells what happens", bare.join(" | "));
+    const bare = parts.filter((l) => { const from = n; n += wordsOf(l).length; return !beats.some((b) => b.say && b.after > from && b.after <= n); });
+    chk(!bare.length, `every ${story.grain === "verse" ? "verse" : "line"} has a sentence that tells what happens`, bare.join(" | "));
   }
   const told = [story.start.look, ...beats.flatMap((b) => [b.say, b.look])].filter(Boolean);
   chk(story.start.look && beats[beats.length - 1].look, "the first picture and the last are told whole");

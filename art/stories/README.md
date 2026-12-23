@@ -17,7 +17,7 @@ A module gives two things.
 ```
 
 - A **beat** waits for the word at `at`, counted from nought in its page, to be typed right. Its `set` then goes on the drawing's root as data attributes.
-- `say` tells what just happened, in a sentence. Each line needs at least one. `look` tells the whole picture as it then stands. The first state and the last need one.
+- `say` tells what just happened, in a sentence. Each line needs at least one, or each verse where the grain is the verse. `look` tells the whole picture as it then stands. The first state and the last need one.
 - A line may hold curly quotes; a person types the straight ones.
 - A sound's parts are the two voices of `src/assets/js/games/sounds.js`. `step` raises it by half steps.
 
