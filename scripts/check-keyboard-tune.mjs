@@ -63,6 +63,33 @@ await p.evaluate(() => { const d = document.getElementById("key-land"); d.open =
 const land = await p.evaluate(async () => { const s = document.querySelector("#key-land-host svg"), n = s.querySelectorAll(".land__ch").length, one = s.innerHTML, r = document.getElementById("land-when"), label = s.getAttribute("aria-label"); r.value = "0"; r.dispatchEvent(new Event("input")); await new Promise((x) => setTimeout(x, 900)); return { n, moved: s.innerHTML !== one, label, was: s.getAttribute("aria-label"), px: Math.min(...[...s.querySelectorAll(".land__ch")].map((t) => parseFloat(getComputedStyle(t).fontSize) * s.getBoundingClientRect().width / s.viewBox.baseVal.width)), wide: document.documentElement.scrollWidth <= innerWidth + 1, max: r.max }; });
 chk(land.n === 26 && land.px >= 12 && land.wide && land.max === "2" && /highest hills are z, y, x\. The lowest ground is a, b, c/.test(land.label), "Stats draws the land with its letters, and says it in words", JSON.stringify(land));
 chk(land.moved && /^October 2026/.test(land.was), "the slider goes back a month at a time", land.was);
+/* Nothing of the land is cut off, and no hill covers a letter or runs one into
+   another: every layout, with every row at its tallest, at five widths. */
+for (const width of [320, 390, 768, 1024, 1440]) {
+  await p.setViewportSize({ width, height: 900 });
+  const lost = await p.evaluate(async (ids) => {
+    const m = await import(__mod("/assets/js/stats/key-land.js")), s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), out = []; let drawn = 0;
+    s.setAttribute("class", "land"); document.querySelector("main").append(s);
+    const hills = { "every key": () => 1, "the top row": (q) => (q.y < 0.3 ? 1 : 0.04), "the middle rows": (q) => (q.y > 0.3 && q.y < 0.7 ? 1 : 0.04), "the bottom row": (q) => (q.y > 0.7 ? 1 : 0.04), "every other key": (q, i) => (i % 2 ? 1 : 0.04), "a mixture": (q, i) => [0.3, 0.6, 0.15, 0.45, 0.9][(i * 7) % 5], "no key": () => 0.04 };
+    for (const id of ids) for (const [name, f] of Object.entries(hills)) {
+      const at = m.spots(id); m.drawLand(s, id, Object.fromEntries(at.map((q, i) => [q.ch, f(q, i)])));
+      const v = s.viewBox.baseVal, all = [...s.children], text = [...s.querySelectorAll("text")], box = text.map((t) => t.getBBox()), bad = (what) => out.push(`${id}, ${name}: ${what}`);
+      drawn += text.length;
+      if (!v.width || text.length !== new Set(at.map((q) => q.ch)).size) bad(`${text.length} letters`);
+      const past = (b) => b.x < v.x - 0.5 || b.y < v.y - 0.5 || b.x + b.width > v.x + v.width + 0.5 || b.y + b.height > v.y + v.height + 0.5;
+      text.forEach((t, i) => {
+        const b = box[i], y0 = b.y + b.height * 0.25, y1 = b.y + b.height * 0.8;
+        if (past(b)) bad(`${t.textContent} is cut off`);
+        const spots = [0.35, 0.5, 0.65].map((g) => { const q = s.createSVGPoint(); q.x = b.x + b.width * g; q.y = b.y + b.height * 0.55; return q; });
+        if (all.slice(all.indexOf(t)).some((e) => e.classList.contains("land__fill") && spots.some((q) => e.isPointInFill(q)))) bad(`${t.textContent} is behind a hill`);
+        for (let j = 0; j < i; j++) { const o = box[j]; if (Math.min(b.x + b.width, o.x + o.width) - Math.max(b.x, o.x) > 1 && Math.min(y1, o.y + o.height * 0.8) - Math.max(y0, o.y + o.height * 0.25) > 1) bad(`${t.textContent} lies over ${text[j].textContent}`); }
+      });
+      if ([...s.querySelectorAll(".land__line")].some((l) => past(l.getBBox()))) bad("the ground is cut off");
+    }
+    s.remove(); return { out, drawn };
+  }, LAYOUT_LIST.filter((l) => l.id !== "numpad").map((l) => l.id));
+  chk(lost.drawn > 10000 && !lost.out.length, `the land is whole at ${width} px, in every layout and with any hill at its tallest`, `${lost.out.length} faults: ${lost.out.slice(0, 5).join("; ")}`);
+}
 chk(!errors.length, "no errors", errors.join(" "));
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
