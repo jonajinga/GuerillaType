@@ -2,6 +2,7 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+<<<<<<< HEAD
 ## Release TBA (story-owl): a poem as a picture story (2026-12-23)
 
 - The first story of P4 in plans/stories-and-courses.md: The Owl and the Pussy-Cat, 221 words, from Edward Lear's book of 1871. "Dined" loses its accent, which a plain keyboard does not type.
@@ -14,6 +15,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A story may name a lesson. The lessons page then offers it between that lesson and the next, as a row that is no lesson: it has no number, nothing waits on it, and a search, a filter, or another sort leaves it out. It is not offered on a layout whose home row differs (offHome in src/_data/course.js).
 - New gate: story-keys holds such a story to the keys taught by its lesson, and checks its place in the course.
 - A story written for the site has no "After" line.
+=======
+## Release 795: the cards between waves, whole on a phone (2026-12-23)
+
+- In Keep the Fire, with a phone's keyboard up, two cards of two lines made the panel about 22 px taller than the stage. It was centered, so its top went under the figures, where scrolling cannot reach. The panel is centered only while it fits, and its spaces are smaller on any stage under 560 px tall (`game.css`, `games/shell.js`).
+- `check-keep-the-fire`, part 11, puts the two longest descriptions there are on the cards and holds the whole panel at 390 by 460 and 360 by 400.
+
+## Release 794: room above Build your keyboard (2026-12-23)
+
+- In the Shop's Keyboards part, the row Build your keyboard touched the cards above it, because a row under a part's shelves had no margin above (`profile.css`). `check-depot` measures the space.
+
+>>>>>>> 5bde8a1aebbd1a2cb5886037ec95181b0827d603
 ## Release 793: a race's results stand in line (2026-12-23)
 
 - On a race's results page the winner's flag lay on the word Recording, and a picture that wears something is drawn larger and pushed its row's name and rating out of line with the others. The word has a column of its own, under the name between 768 and 1023 px, and every picture has one width of column (`race-results.css`).
