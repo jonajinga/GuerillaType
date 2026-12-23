@@ -24,7 +24,7 @@ Direction 1 takes in the idea of direction 3. Direction 2 is left out of it on p
 
 - **One drawing, at any size.** `art/footer/foot.js` reads the mark's own paths (`lib/og/picture.js`) and lengthens them: points to the right of the back and below the belly move, and the rest stay. The head, the face, and the bandana keep their shapes. The back has a dip and a rise added, since a straight one read as a table.
 - **The G.** The board's upper right corner is the mark's own arc, and the notch under it stands beside the second row, as in the mark. The rows shorten to make way for both.
-- **The keys** are the phone bar's: the same cap, front edge, plate, press, and time (`--key-cap`, `--key-side`, `--key-plate`, `--key-on-side`, `--t-key`). The page a person is on is the key held down. Words on a dark key fall under 4.5 to 1 in three dark themes, as the header's work found, so the keys take its `--key-word` once that lands.
+- **The keys** are the phone bar's: the same cap, front edge, plate, press, and time (`--key-cap`, `--key-side`, `--key-plate`, `--key-on-side`, `--t-key`). The page a person is on is the key held down. Words on a dark key fall under 4.5 to 1 in three dark themes, as the header's work found, so the keys take its `--key-word` once that lands. The header's boards (`task/header-keys`, `art/header-keys/`) use the same tokens and the same 10 px corners. The header has three versions and no choice yet; the footer follows the phone bar, which is settled.
 - **Ink and paper** follow the theme. The board and its keys are an object, so they carry the bar's tones.
 - **No icons on the keys.** Twenty-five words with twenty-five icons is a crowd, and the words are enough.
 
@@ -48,12 +48,14 @@ Measured on December 23, 2026, on a build of 4,941 pages, with `node art/footer/
 | HTML on every page, the row script with it | 5,392 bytes | 3,353 bytes |
 | The About page, gzip | 28,627 | 28,581 |
 | The About page, brotli | 23,564 | 23,655 |
-| Style, minified | in `global.css` | 6,225 bytes; the sheet grows by 1,554 gzip before today's footer rules go |
+| Style, minified | in `global.css` | 6,226 bytes in a file of its own, 2.1 KB gzip; `global.css` falls by about 540 gzip |
 | Script and drawing, when the footer comes near, gzip | none | 5,734 still; 6,512 moving |
 | A month of lines, gzip | none | 1,160 |
 | Height at 390, 768, and 1440 px, all closed | 398, 499, 476 | 710, 604, 684 |
 
 The markup is smaller because five copies of one chevron became one mask in the stylesheet. Direction 2's script and drawing are 5,477 bytes gzip.
+
+**The stylesheet stands alone.** `theme-grid` holds `global.css` under 44 KB gzip (45,056 bytes), and it is 44,226 today. With today's footer rules out and the new ones in, it would be 45,241 and fail, before the header's keys ask for about 0.6 KB. So the footer's rules go in a file of their own, linked just above the footer: the browser waits for it only before it draws what follows, so the page above is not held up and nothing shifts. It is one more small request, kept after the first page. This is a plan, not yet tried in a build.
 
 One drawing takes about half a millisecond on the build machine, and it is made again only when the body's size changes. It moves nothing: its room is padding from the first paint. The height is the real price.
 
@@ -65,7 +67,7 @@ Not yet tried: a real phone, a screen reader, the site's other themes, and text 
 
 Each is on its own branch, in both builds, with its What's new entry.
 
-1. **The board.** The rows as keys, the plate, the closing line, and the new markup and style in place of today's. No drawing, so it can be judged as a footer alone. Gates: `menu-coverage`, `calm`, `no-cut`, `theme-grid`, `screen-reader`, `keyboard-paths`, `bottom-bar`, `small-details`, `support`, `changelog`.
+1. **The board.** The rows as keys, the plate, the closing line, and the new markup and style in place of today's. No drawing, so it can be judged as a footer alone. The footer's own stylesheet comes here. Gates: `menu-coverage`, `calm`, `no-cut`, `theme-grid`, `screen-reader`, `keyboard-paths`, `bottom-bar`, `small-details`, `support`, `changelog`.
 2. **The gorilla.** `assets/js/foot.js`, asked for when the footer is within 600 px of the window. Gates: `pictures`, so that his paths never drift from the mark's, `theme-grid`, `no-cut`, and the layout-shift figures.
 3. **The line.** The months of lines and the typing. Gates: `keyboard-paths`, `screen-reader`, `calm`, `voice`.
 4. **Next.** The key, and the pages that name their own. Gates: `menu-coverage`, `calm`, `icons`.

@@ -1,5 +1,5 @@
 /* The footer as the mark's own keyboard (plans/footer.md, direction 1),
-   as it would stand in css/partials/navigation.css. The one difference:
+   as it would stand in a stylesheet of its own. The one difference:
    the prototype asks its stage for its width (@container site), and the
    site would ask the window (@media). */
 .gf{--k:.62px;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m10.7 14 6.7-6.6q.3-.3.3-.7l-.3-.8a1 1 0 0 0-1.5 0L10 12 4 6l-.7-.3-.7.3a1 1 0 0 0 0 1.5l6.7 6.7q.7.6 1.4 0'/%3E%3C/svg%3E");position:relative;margin-top:var(--space-4);padding:0 0 var(--space-4);font-family:var(--font-sans);color:var(--fg-0);
@@ -19,7 +19,7 @@
 .gf__title{margin:0;font-size:1rem;font-weight:600;line-height:1.25}
 .gf__name{display:none}
 .gf__links{list-style:none;margin:0;padding:8px 0 4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 6px}
-.gf__group,.gf__links a,.gf__bar,.gf__next{box-sizing:border-box;display:flex;align-items:center;min-height:48px;margin:0;border:0;border-radius:9px;
+.gf__group,.gf__links a,.gf__bar,.gf__next{box-sizing:border-box;display:flex;align-items:center;min-height:48px;margin:0;border:0;border-radius:10px;
   background:var(--key-cap);color:var(--word);box-shadow:0 4px 0 var(--key-side);font:600 1rem/1.25 var(--font-sans);text-decoration:none;text-align:left;
   cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform var(--t-key) ease-out,box-shadow var(--t-key) ease-out}
 .gf__group{width:100%;gap:8px;padding:6px 14px}
