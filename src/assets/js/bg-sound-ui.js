@@ -102,6 +102,8 @@ export function loadEngine() {
       engine = m;
       m.bgSetVolume(prefs().volume);
       m.onBgChange(paintAll);
+      /* Stop after: stopped, it stays stopped in this tab until a press. */
+      m.onBgTimeUp(() => { ss.set(PAUSED_KEY, "1"); ss.del(RESUME_KEY); paintAll(); });
       return m;
     }).catch((e) => { asked = null; throw e; });
   }
@@ -173,16 +175,19 @@ export function playBg(id) {
   ss.del(PAUSED_KEY);
   disarm();
   const offer = resumeOffer();
-  const from = offer && offer.id === sound ? { track: offer.track, time: offer.time, order: offer.order } : null;
+  const from = offer && offer.id === sound ? { track: offer.track, time: offer.time, order: offer.order, skew: offer.skew } : null;
+  const kept = offer && offer.id === sound && offer.stopAt > Date.now() ? offer.stopAt : 0;
   ss.del(RESUME_KEY);
-  const go = (m) => { m.bgSetVolume(prefs().volume); return m.bgPlay(sound, from ? { from, fadeIn: FADE_ON } : {}); };
+  const go = (m) => { m.bgSetVolume(prefs().volume); m.bgStopAt(kept || stopFrom()); return m.bgPlay(sound, from ? { from, fadeIn: FADE_ON } : {}); };
   return engine ? go(engine) : loadEngine().then(go).catch(() => null);
 }
+/* The moment Stop after ends, counted from now; 0 for none. */
+const stopFrom = () => { const n = prefs().stopAfter; return n ? Date.now() + n * 60000 : 0; };
 export function pauseBg() {
   ss.set(PAUSED_KEY, "1");
   ss.del(RESUME_KEY);
   disarm();
-  if (engine) engine.bgPause();
+  if (engine) { engine.bgPause(); engine.bgStopAt(0); }
   paintAll();
   return Promise.resolve(engine ? engine.bgState() : null);
 }
@@ -200,6 +205,7 @@ export function applyBgPrefs(key, opts = {}) {
   let started = null;
   mirror(p.sound);
   if (key === "bgVolume" && engine) engine.bgSetVolume(p.volume);
+  if (key === "bgStopAfter" && engine && engine.bgState().status === "playing") engine.bgStopAt(stopFrom());
   if (key === "bgSound") {
     const st = engine ? engine.bgState() : null;
     const busy = st && (st.status === "playing" || st.status === "loading");
@@ -316,6 +322,8 @@ export function continueBg() {
     const st = engine.bgState();
     if (st.status === "playing" || st.status === "loading") { paintAll(); return Promise.resolve(st); }
   }
+  /* Its time ran out between the pages: it stays stopped. */
+  if (r.stopAt && r.stopAt <= Date.now()) { dropEarly(); ss.del(RESUME_KEY); ss.set(PAUSED_KEY, "1"); paintAll(); return Promise.resolve(null); }
   /* Left long ago: offered, as a page of its own would be. */
   if (!(Date.now() - (Number(r.at) || 0) < GO_ON_FOR)) { dropEarly(); paintAll(); return Promise.resolve(null); }
   const row = bgById(r.id);
@@ -325,7 +333,8 @@ export function continueBg() {
     if (!now || now.id !== prefs().sound || ss.get(PAUSED_KEY) === "1") return null;
     if (row.kind === "noise" || row.kind === "loop") liveContext();
     m.bgSetVolume(prefs().volume);
-    return m.bgPlay(now.id, { from: { track: now.track, time: now.time, order: now.order }, fadeIn: FADE_ON, quiet: true }).then((st) => {
+    m.bgStopAt(now.stopAt || 0);
+    return m.bgPlay(now.id, { from: { track: now.track, time: now.time, order: now.order, skew: now.skew }, fadeIn: FADE_ON, quiet: true }).then((st) => {
       if (st && st.blocked) arm();
       else if (st && st.status === "playing") ss.del(RESUME_KEY);
       paintAll();
@@ -335,6 +344,7 @@ export function continueBg() {
 }
 
 /* ── the button beside the text ── */
+const pieceLine = (t) => `${t.name}, ${t.composer || t.artist}`;
 function paintButton(btn, s) {
   const on = s.playing;
   const show = !!s.row && s.p.sound !== "off";
@@ -352,6 +362,20 @@ function paintButton(btn, s) {
       : s.st.status === "failed" && s.st.error
         ? `<strong>Background sound</strong><br>${s.st.error}`
         : `<strong>Background sound</strong><br>${name}. Press to play.`;
+  /* A station says itself, on the typing pages between runs. The words
+     are in the button, so they are in its name too. */
+  const words = btn.querySelector(".bg-float__text");
+  if (words) {
+    const t = on && s.row && s.row.kind === "station" ? s.st.track : null;
+    const line = t ? pieceLine(t) : "";
+    if (words.dataset.said !== line) {
+      words.dataset.said = line;
+      words.replaceChildren();
+      if (t) for (const [tag, text] of [["b", s.row.name], ["span", line]]) { const el = document.createElement(tag); el.textContent = text; words.append(el); }
+      btn.setAttribute("aria-label", t ? `Background sound: ${s.row.name}. ${line}` : "Background sound");
+    }
+    btn.toggleAttribute("data-says", !!t);
+  }
   if (btn.dataset.tip !== tip) {
     btn.dataset.tip = tip;
     if (btn._tippy && btn._tippy.setContent) { try { btn._tippy.setContent(tip); } catch {} }
@@ -395,6 +419,7 @@ function mountFloat() {
   if (floatBtn || !document.body || hasOwnButton()) return;
   const btn = makeBgButton("bg-float");
   btn.hidden = true;
+  if (document.getElementById("tt-input")) btn.insertAdjacentHTML("beforeend", '<span class="bg-float__text"></span>');
   btn.addEventListener("click", (e) => { e.preventDefault(); toggleBg(); });
   document.body.appendChild(btn);
   floatBtn = btn;
@@ -461,6 +486,7 @@ export function mountSettingsBg({ save, signal } = {}) {
   const vol = document.getElementById("pref-bgVolume");
   const out = document.getElementById("pref-bgVolume-out");
   const first = document.getElementById("pref-bgFirstKey");
+  const stop = document.getElementById("pref-bgStopAfter");
   const play = document.getElementById("bg-play");
   const next = document.getElementById("bg-next");
   const now = document.getElementById("bg-now");
@@ -473,6 +499,7 @@ export function mountSettingsBg({ save, signal } = {}) {
     if (vol) vol.setAttribute("aria-valuetext", `${vol.value}%`);
     if (out) out.textContent = `${Math.round(p.volume * 100)}%`;
     if (first) first.checked = p.firstKey;
+    if (stop) stop.value = String(p.stopAfter);
     mirror(p.sound);
     paintAll();
   };
@@ -483,6 +510,7 @@ export function mountSettingsBg({ save, signal } = {}) {
     vol.addEventListener("change", onVol, o);
   }
   if (first) first.addEventListener("change", () => { save("bgFirstKey", first.checked); paintAll(); }, o);
+  if (stop) stop.addEventListener("change", () => { save("bgStopAfter", stop.value); applyBgPrefs("bgStopAfter"); }, o);
   if (play) play.addEventListener("click", () => { toggleBg(); }, o);
   if (next) next.addEventListener("click", () => { nextBg(); }, o);
   controls.add((s) => {
@@ -503,6 +531,8 @@ export function mountSettingsBg({ save, signal } = {}) {
         if (typeof part === "string") now.append(part);
         else { const a = document.createElement("a"); a.href = part.href; a.rel = "noopener"; a.textContent = part.text; now.append(a); }
       }
+      const next = on && s.st.next ? s.st.next[0] : null;
+      if (next) now.append(` Next: ${pieceLine(next)}.`);
       now.hidden = parts.length === 0;
     }
   });

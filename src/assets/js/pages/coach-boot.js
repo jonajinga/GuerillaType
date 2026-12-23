@@ -5,8 +5,9 @@
    draws them and writes none of its own beyond the page's fixed words.
 
    Fewer than 10 counted runs, or a Coach that cannot read the profile, and
-   the page stays its empty state. Otherwise the three strongest findings
-   open in place, and "More findings" opens the rest in the same list. */
+   the page stays its empty state. Otherwise the week's plan comes first,
+   with the page's one black button; the three strongest findings follow
+   as drawings that open in place, and one more button shows the rest. */
 
 import { getActive, updateActive } from "../profiles.js";
 import { speedUnit } from "../util/speed-unit.js";
@@ -14,30 +15,34 @@ import { icon } from "../util/icons.js";
 import { coach, NEW_RUNS } from "../engine/coach/index.js";
 import { AIM_IDS } from "../engine/coach/kinds.js";
 import { coachState, advance, remake, progress, lastWeek } from "../engine/coach/plan.js";
-import { AIM_LABELS, PAGE, lastWeekWords, altWords } from "../engine/coach/words.js";
+import { AIM_LABELS, PAGE, lastWeekWords, altWords, moreWords, toGoWords, countWords, sittingsText } from "../engine/coach/words.js";
+import { viewHtml, boardHtml, marksHtml, capHtml, unitHtml } from "../util/figures.js";
 
 const SHOWN = 3;
 const NEEDED = NEW_RUNS;
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
-/* A finding's second line with its figures in bold (the owner, December
-   12, 2026): "81% on 8, against 95% on all keys." The words are the
-   coach's own (engine/coach/words.js), unchanged. */
-const figs = (s) => esc(s).replace(/(\d[\d,.]*\s?(?:%|ms\b|wpm\b|cpm\b|wps\b|cps\b|wph\b))/g, '<b class="coach-fig">$1</b>');
-
-const findingHtml = (f) => {
-  const facts = (f.facts || []).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
+/* A finding as a card: its title and its drawing, both on the button that
+   opens it, and inside, the small keyboard, the figures the drawing does
+   not hold, its own practice and its report. The drawing's words for a
+   screen reader are the coach's sentence (engine/coach/words.js). */
+const findingHtml = (f, layout) => {
+  const v = f.view || {}, more = v.more || [];
   return `<li><details class="coach-finding" id="coach-f-${esc(f.id)}" data-finding="${esc(f.id)}">
-  <summary class="glist__row"><span class="glist__label">${esc(f.title)}<span class="glist__sub">${figs(f.sub)}</span></span>${icon("chevron-down")}</summary>
+  <summary><span class="coach-finding__title">${esc(f.title)}</span>${icon("chevron-down")}<span class="coach-finding__draw">${viewHtml(v, { words: f.sub, tag: "span" })}</span></summary>
   <div class="coach-finding__body">
-    ${facts ? `<dl class="coach-facts">${facts}</dl>` : ""}
-    ${f.go ? `<a class="btn btn--primary btn--block coach-finding__go" href="${esc(f.go.href)}">${esc(f.go.label)}</a>` : ""}
-    ${f.stats ? `<a class="coach-finding__more" href="${esc(f.stats.href)}">${esc(f.stats.label)}</a>` : ""}
+    ${v.board ? boardHtml(layout, v.board) : ""}
+    ${more.length ? `<dl class="coach-facts">${more.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${unitHtml(b)}</dd></div>`).join("")}</dl>` : ""}
+    <div class="coach-finding__acts">
+      ${f.go ? `<a class="btn coach-finding__go" href="${esc(f.go.href)}">${esc(f.go.label)}</a>` : ""}
+      ${f.stats ? `<a class="btn coach-finding__more" href="${esc(f.stats.href)}" aria-label="${esc(f.stats.label)}">Stats</a>` : ""}
+    </div>
   </div>
 </details></li>`;
 };
-
-const moreHtml = (n) => `<li class="coach-more"><button type="button" class="glist__row" data-coach-more><span class="glist__label">More findings</span><span class="glist__value">${n}</span>${icon("chevron-down")}</button></li>`;
+const nothingHtml = `<li class="coach-nothing"><span class="coach-step" data-done aria-hidden="true">${icon("check")}</span><span>${esc(PAGE.nothing)}</span></li>`;
+const moreHtml = (n) => `<li class="coach-more"><button type="button" class="btn btn--block" data-coach-more>${esc(moreWords(n))}</button></li>`;
+const sitHtml = (s) => { const [n, ...rest] = sittingsText(s).split(" "); return `${marksHtml(s.done, s.of, { wide: true })}<p><b>${esc(n)}</b> ${esc(rest.join(" "))}</p>`; };
 
 let revealed = false;
 let saving = false;
@@ -52,7 +57,10 @@ function keep(next) {
   try { updateActive((p) => { p.coach = next; return p; }); } finally { saving = false; }
 }
 
-const stepHtml = (step, i, done) => `<li><a class="glist__row coach-step-row" href="${esc(step.href)}" data-step="${esc(step.id)}"><span class="coach-step"${done ? " data-done" : ""} aria-hidden="true">${done ? icon("check") : i + 1}</span>${done ? `<span class="visually-hidden">Done. </span>` : ""}<span class="glist__label">${esc(step.label)}</span>${step.value ? `<span class="glist__value">${esc(step.value)}</span>` : ""}<span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a></li>`;
+const stepHtml = (step, i, count) => {
+  const of = step.count || 1, done = count >= of;
+  return `<li${done ? " data-done" : ""}><a class="coach-step-row" href="${esc(step.href)}" data-step="${esc(step.id)}"><span class="coach-step"${done ? " data-done" : ""} aria-hidden="true">${done ? icon("check") : i + 1}</span>${done ? `<span class="visually-hidden">Done. </span>` : ""}<span class="coach-step__label">${esc(step.label)}</span>${step.value && !done ? `<span class="coach-step__value">${esc(step.value)}</span>` : ""}${of > 1 ? marksHtml(Math.min(count, of), of, { words: countWords(Math.min(count, of), of) }) : ""}${done ? "" : icon("chevron-right")}</a></li>`;
+};
 
 function paintAim(root, c) {
   const wrap = root.querySelector("[data-coach-aim]");
@@ -71,13 +79,14 @@ function paintWeek(root, c, view, now) {
   const plan = c.plan;
   if (!plan || !plan.steps || !plan.steps.length) { wrap.hidden = true; return; }
   const pr = progress(plan, view, { now });
-  wrap.querySelector("#coach-week-title").textContent = PAGE.thisWeek;
-  const go = wrap.querySelector("[data-coach-go]");
   const next = pr.today && pr.today.next;
-  go.innerHTML = next ? `<a class="btn btn--primary btn--block coach-week__go" href="${esc(next.href)}">${esc(PAGE.start)}</a>` : `<p class="coach-week__done">${esc(PAGE.doneToday)}</p>`;
+  const title = wrap.querySelector("#coach-week-title");
+  title.textContent = next ? PAGE.thisWeek : PAGE.doneToday;
+  title.classList.toggle("coach-week__done", !next);
+  wrap.querySelector("[data-coach-sit]").innerHTML = sitHtml(pr.sittings);
+  wrap.querySelector("[data-coach-go]").innerHTML = next ? `<a class="btn btn--primary btn--block coach-week__go" href="${esc(next.href)}">${esc(PAGE.start)}</a>` : "";
   const counts = (pr.today && pr.today.steps) || [];
-  wrap.querySelector("[data-coach-steps]").innerHTML = plan.steps.map((st, i) => stepHtml(st, i, (counts[i] || 0) >= (st.count || 1))).join("")
-    + `<li><div class="glist__row"><span class="glist__label">${esc(PAGE.sittings)}</span><span class="glist__value">${esc(`${pr.sittings.done}/${pr.sittings.of}`)}</span>${pr.sittings.done > 0 && pr.sittings.of > 0 ? `<span class="glist__bar" aria-hidden="true"${pr.sittings.done >= pr.sittings.of ? " data-met" : ""} style="--p:${Math.min(100, Math.round((pr.sittings.done / pr.sittings.of) * 1000) / 10)}%"></span>` : ""}</div></li>`;
+  wrap.querySelector("[data-coach-steps]").innerHTML = plan.steps.map((st, i) => stepHtml(st, i, counts[i] || 0)).join("");
   const alt = plan.steps.find((st) => st && st.alt);
   const foot = wrap.querySelector("[data-coach-foot]");
   foot.textContent = alt ? altWords(alt) : "";
@@ -93,7 +102,11 @@ function paintLast(root, c, unit, now) {
   if (!lw) { wrap.hidden = true; return; }
   const w = lastWeekWords(lw, unit);
   wrap.querySelector("#coach-last-title").textContent = PAGE.lastWeek;
-  wrap.querySelector("[data-coach-last-list]").innerHTML = `<li><div class="glist__row"><span class="glist__label">${esc(w.title)}${w.sub ? `<span class="glist__sub">${esc(w.sub)}</span>` : ""}</span></div></li>`;
+const m = w.move;
+  wrap.querySelector("[data-coach-last-list]").innerHTML = (m
+    ? `<p class="coach-move"><span class="visually-hidden">${esc(w.title)}.</span><span class="coach-move__what" aria-hidden="true">${m.keys.length ? m.keys.map((k) => capHtml(k)).join("") : esc(m.name)}</span><span class="coach-move__figs" aria-hidden="true">${unitHtml(m.from)}<svg viewBox="0 0 24 12"><path d="M1 6h20M16 1.5 21.5 6 16 10.5"/></svg><b>${unitHtml(m.to)}</b></span></p>`
+    : `<p class="coach-last__title">${esc(w.title)}</p>`)
+    + `<div class="coach-sit">${sitHtml(lw.sittings)}</div>${w.also ? `<p class="coach-last__also">${esc(w.also)}</p>` : ""}`;
   wrap.hidden = false;
 }
 
@@ -137,13 +150,21 @@ export function paintCoach(root = document, profile = getActive(), change = null
     c = null;
   }
   const line = empty.querySelector(".ap-empty__line");
+  /* The way to the ten runs, as marks, once there is a run to mark. */
+  const marks = empty.querySelector(".fig-marks");
+  if (marks) marks.remove();
   const hideCoach = () => {
     for (const sel of ["[data-coach-aim]", "[data-coach-week]", "[data-coach-last]"]) { const el = root.querySelector(sel); if (el) el.hidden = true; }
   };
-  if (!r || !r.enough || !r.findings || !r.findings.length) {
+  /* With runs enough and nothing that stands out, the week's plan still
+     shows; without a plan either, one line says so. */
+  if (!r || !r.enough || (!r.findings.length && !(c && c.plan))) {
     const have = r ? Math.max(0, NEEDED - (Number(r.runsToGo) || 0)) : 0;
-    if (r && r.enough) line.textContent = "Nothing stands out in your runs yet.";
-    else line.textContent = have > 0 ? `The coach needs ${NEEDED} runs before it can tell you what to practice. You have ${have} so far.` : `The coach needs ${NEEDED} runs before it can tell you what to practice.`;
+    if (r && r.enough) line.textContent = `${PAGE.nothing}.`;
+    else {
+      line.textContent = have > 0 ? toGoWords(NEEDED - have) : `The coach needs ${NEEDED} runs before it can tell you what to practice.`;
+      if (have > 0) line.insertAdjacentHTML("afterend", marksHtml(have, NEEDED, { wide: true }));
+    }
     empty.hidden = false;
     wrap.hidden = true;
     list.innerHTML = "";
@@ -155,7 +176,7 @@ export function paintCoach(root = document, profile = getActive(), change = null
   const all = r.findings;
   const rest = all.length - SHOWN;
   const showAll = revealed || rest <= 0;
-  list.innerHTML = (showAll ? all : all.slice(0, SHOWN)).map(findingHtml).join("") + (showAll ? "" : moreHtml(rest));
+  list.innerHTML = (showAll ? all : all.slice(0, SHOWN)).map((f) => findingHtml(f, layout || "qwerty")).join("") + (all.length ? "" : nothingHtml) + (showAll ? "" : moreHtml(rest));
   for (const d of list.querySelectorAll("details")) if (open.has(d.dataset.finding)) d.open = true;
   empty.hidden = true;
   wrap.hidden = false;

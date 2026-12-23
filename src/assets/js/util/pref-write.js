@@ -148,7 +148,7 @@ export function writeLiveSpeed(on) {
 const SOUND_KEYS = new Set(["soundTheme", "errorSound", "soundVolume", "haptics", "errorSoundAlone", "soundRelease"]);
 /* The background sound (bg-sound-ui.js), which plays on the typing
    pages and in the reader. */
-const BG_KEYS = new Set(["bgSound", "bgVolume", "bgFirstKey"]);
+const BG_KEYS = new Set(["bgSound", "bgVolume", "bgFirstKey", "bgStopAfter"]);
 /* Text layout (look.js applyTextLayout): the typing text's and the
    reader's line height, paragraph room, indent, letter spacing and
    justification, and the reader's font and width. */

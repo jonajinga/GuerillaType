@@ -19,8 +19,8 @@
         read cannot pass: a picture, a chart, a flow chart, a set of tabs.
    Browser (BASE_URL; GT_ACCOUNTS=1 for the build with accounts):
      C. Each picture in this build shows its page still: the page is
-        opened as the maker opens it and its fingerprint is the one in
-        the lock. When it is not, run npm run guide-shots -- --stale.
+        opened as the maker opens it and its fingerprint, the shapes of its
+        icons with it, is the one in the lock. When it is not, run npm run guide-shots -- --stale.
      D. The guide at 390 and 1440 px: the arrow keys move between tabs
         and show the right panel; a choice moves every list of its label
         and is kept for the visit; no horizontal scroll; the picture of
@@ -38,7 +38,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 import { readLock, SHOT_DIR, SHOT_URL, THEMES, CEILING, keyOf } from "./lib/guide/lock.mjs";
 import { SHOTS, inBuild } from "./lib/guide/shots.mjs";
 import { openShot } from "./lib/guide/capture.mjs";
-import { describeDifference } from "./lib/guide/fingerprint.mjs";
+import { describeDifference, sameState } from "./lib/guide/fingerprint.mjs";
 import { GUIDE_ALL, GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -272,12 +272,30 @@ if (!B) {
           const was = e.fp?.[BUILD];
           n++;
           if (!was) wrong.push(`${key}: the lock has no fingerprint for this build`);
-          else if (was.hash !== now.hash) wrong.push(`${key}: ${describeDifference(was, now)}`);
+          else if (!sameState(was, now)) wrong.push(`${key}: ${describeDifference(was, now)}`);
         } finally { await o.ctx.close(); }
       }
     }
     chk(n >= 2, "pictures were compared", `${n}`);
     chk(!wrong.length, "each picture shows its page as it is now", `${few(wrong, 3)}. Run npm run guide-shots -- --stale`);
+
+    /* An icon drawn anew in the same place is seen, however it comes to the
+       page: in it (the tour's bar at the foot, missed once), from the sprite, which
+       only closed menus use today and so is put on the page here, and by a
+       stylesheet's mask. */
+    const anew = (body) => body.replace(/ d="[^"]*"/g, ' d="M1 1h18v18H1z"');
+    for (const [how, name, size, icon, redraw] of [
+      ["the sprite", "wordlists", "phone", "practice", (o) => o.ctx.route("**/menu-icons.svg*", async (r) => { const q = await r.fetch(); return r.fulfill({ response: q, body: (await q.text()).replace(/<symbol id="practice"[\s\S]*?<\/symbol>/, anew) }); })],
+      ["the page", "tour", "phone", "practice", (o) => o.page.evaluate(() => document.querySelectorAll("#tab-bar .icon--on.icon--practice path").forEach((e) => e.setAttribute("d", "M1 1h18v18H1z")))],
+      ["a stylesheet", "wordlists", "phone", "outside", (o) => o.ctx.route("**/icons/outside.svg*", async (r) => { const q = await r.fetch(); return r.fulfill({ response: q, body: anew(await q.text()) }); })],
+    ]) {
+      const o = await openShot(browser, B, SHOTS.find((s) => s.name === name), size, "light");
+      try {
+        if (how === "the sprite") await o.page.evaluate(() => document.querySelector("main h1").insertAdjacentHTML("beforeend", '<svg class="icon" width="20" height="20"><use href="/assets/img/menu-icons.svg#practice"/></svg>')).then(() => o.page.waitForFunction(() => { const u = document.querySelector("main h1 use"); return !!u && u.getBBox().width > 0; }));
+        const was = await o.fp(), again = await o.fp(); await redraw(o); const now = await o.fp(), said = describeDifference(was, now);
+        chk(sameState(was, again) && !sameState(was, now) && new RegExp(`icons drawn anew, new or gone: .*\\b${icon}\\b`).test(said), `an icon of ${how}, drawn anew, makes its picture stale and is named`, said);
+      } finally { await o.ctx.close(); }
+    }
   }
 
   console.log("\nD. the guide at 390 and 1440 px");

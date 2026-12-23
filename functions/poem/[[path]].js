@@ -13,9 +13,10 @@
  *   3. Write the poem and its head into the page with HTMLRewriter.
  *
  * Reading a shared file costs under 1 ms. The answer is kept in the
- * cache for a day, so a poem that is asked for often runs this once in
- * each place, and a change of the data's version is a change of the
- * page's build.
+ * cache for a day, so a poem that is asked for often has its file read
+ * once in each place. It is kept under its address and a sum of the
+ * built page, which holds the stamps of the build's scripts and styles
+ * and the data's version: a page of one build is never sent by the next.
  *
  * An address with no poem behind it is a 404, with the site's own page. A
  * shared file that could not be had is not a 404: the page goes out as it
@@ -37,6 +38,13 @@ export function dataOf(html, origin) {
   return { at: /^https?:\/\//.test(at) ? at.replace(/\/$/, "") : origin, own: !/^https?:\/\//.test(at), v: /^[0-9a-z]{1,32}$/i.test(v) ? v : "" };
 }
 
+/* A short sum of the built page: another build's page has another. */
+export function sumOf(text) {
+  let a = 2166136261, b = 5381;
+  for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = (Math.imul(b, 33) + c) | 0; }
+  return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+}
+
 function headers(cache, index) {
   const h = new Headers({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": cache, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY" });
   if (!index) h.set("X-Robots-Tag", "noindex");
@@ -56,13 +64,15 @@ export async function onRequestGet(context) {
   if (!id) return missing();
   if (url.pathname !== poemHref(id)) return Response.redirect(url.origin + poemHref(id) + url.search, 301);
 
-  const cache = typeof caches !== "undefined" ? caches.default : null, key = new Request(url.origin + url.pathname);
-  const kept = cache ? await cache.match(key).catch(() => null) : null;
-  if (kept) return kept;
-
+  /* The built page first: it is an asset beside this code, and its sum is
+     part of the name the finished page is kept by. */
   const shell = await own("/poem/").catch(() => null);
   if (!shell || !shell.ok) return missing();
   const html = await shell.text(), data = dataOf(html, url.origin);
+  const cache = typeof caches !== "undefined" ? caches.default : null, key = new Request(`${url.origin}${url.pathname}?build=${sumOf(html)}`);
+  const kept = cache ? await cache.match(key).catch(() => null) : null;
+  if (kept) return kept;
+
   let poem = null, had = false;
   try {
     const p = `/data/poems/t/${shardOf(id)}.json${data.v ? `?v=${data.v}` : ""}`;

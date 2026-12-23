@@ -469,9 +469,9 @@ console.log("\n## The results card and the /r/ page carry the run detail");
   /* Since December 8, 2026 the chart is in the Chart section of More
      about this run (#results-speed), with the characters and the words
      in the Words section (#results-detail), all opened here. */
-  const drawn = await p.waitForSelector("#results-speed path.run-chart__wpm", { state: "attached", timeout: 25000 }).then(() => true).catch(() => false);
-  chk(drawn, "the per-second chart is drawn, in the Chart section of Details");
   await openDetails(p);
+  const drawn = await p.waitForSelector("#results-speed path.run-chart__wpm", { state: "attached", timeout: 25000 }).then(() => true).catch(() => false);
+  chk(drawn, "the per-second chart is drawn once the Chart section of Details opens");
   const d = await p.evaluate(async () => {
     const host = document.getElementById("results-detail");
     const prof = await import("/assets/js/profiles.js");
