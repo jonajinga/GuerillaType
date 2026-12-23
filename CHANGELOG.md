@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 821: a picture book to type alone or together (2026-12-23)
+
+- "I Saw a Ship A-Sailing" (art/stories/ship.mjs) runs on the picture stories' engine: one drawing whose parts come with the verse. The owner approved the drawings on December 23, 2026.
+- The book is the computer's (story/book.js, gt:books): the count of words done, and each turn as { from, to, who }. It is in no profile, so it never syncs; a child's place and the adult's own show the same book; an unfinished one goes 90 days after its last word, and a finished one stays until it is deleted (the owner's answer of December 23, 2026). No speed is kept of it.
+- pages/story-book.js asks who types and changes a turn at any word; story/print.js lays the finished book on two sheets, in a frame of its own.
+- In a child's place a finished picture story keeps its day alone, with no speed and no accuracy.
+- The new gate, `picture-book`.
+
 ## Release 820: the button that starts typing is a key (2026-12-23)
 
 - The first of two releases of plans/keys.md. The one button on a page that starts typing (Start typing, Type, Next test, Play again, and a game's Start) is always up, as a key, and goes down from the press itself. The results card's other buttons come up as keys when touched.

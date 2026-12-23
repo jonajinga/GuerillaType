@@ -14,6 +14,12 @@
 .story-cover__ages{font-size:var(--fs-300);color:var(--fg-1)}
 /* While there is one story, it has the room of two. */
 .story-shelf > :only-child{grid-column:1/-1;max-width:42rem}
+/* On a phone two stand side by side, so that the shelf is seen whole; larger
+   text takes the width of one. */
+@media (max-width:560px){
+  .story-shelf{grid-template-columns:repeat(auto-fill,minmax(min(100%,8.5rem),1fr));gap:var(--space-4) var(--space-3)}
+  .story-cover__title{font-size:var(--fs-400)}
+}
 @media (hover:hover){.story-cover:hover .story-cover__title{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}}
 
 /* ---- the page of a story ----
@@ -73,8 +79,25 @@
 .story[data-state="run"] .story__stage{width:min(100%,calc(var(--pic,20rem) * var(--ratio)))}
 .story[data-state="run"] .story__caption{margin-top:var(--space-2)}
 
+/* A picture book: who types it, and the book kept. A verse keeps its own
+   lines, so its size is what fits the longest (--longest, in characters
+   of .6 of the size) on one row. */
+.story[data-grain="verse"] .story__type .tt-text{--fs-typing:max(.95rem,min(2.75rem,calc((100vw - 2.5rem) / (var(--longest,34) * .6))))}
+.story[data-grain="verse"][data-state="start"]{--words:25rem}
+.story-book{display:grid;justify-items:center;gap:var(--space-2);width:min(100%,24rem)}
+.story-book[hidden]{display:none}
+.story-book__who{display:grid;gap:var(--space-2);width:100%}
+.story-book__names{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin:0;padding:0;border:0}
+.story-book__names .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.story-book__names .btn[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+.story-book__who input{width:100%;min-height:var(--tap-target);padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius-md);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:max(16px,var(--fs-400))}
+#book-form .btn{margin-top:var(--space-3)}
+.story-book__note{max-width:26rem;margin:0;font-size:var(--fs-300);line-height:1.45;color:var(--fg-1);text-align:center;text-wrap:balance}
+.story__turn{max-width:50%;white-space:normal;overflow-wrap:anywhere}
+
 @media (max-width:767.98px){
   .story{--ratio:1;--words:13rem}
+  .story[data-grain="verse"][data-state="start"]{--ratio:1.6}
   .story__go{width:100%}
   .story__type.tt-stage{margin-top:var(--space-2)}
 }
@@ -84,7 +107,7 @@
   html[data-story-run] .site-main{padding-top:var(--space-1);padding-bottom:0}
   .story[data-state="run"] .story__bar{margin-bottom:var(--space-1)}
   .story[data-state="run"] .story__stage{width:100%}
-  .story[data-state="run"] .story__picture{aspect-ratio:auto;height:min(var(--pic,20rem),100vw)}
+  .story[data-state="run"] .story__picture{aspect-ratio:auto;height:min(var(--pic,20rem),100vw - 2rem)}
 }
 /* A phone on its side: the picture and the words side by side. */
 @media (orientation:landscape) and (max-height:520px) and (min-width:560px){

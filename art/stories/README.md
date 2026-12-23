@@ -7,7 +7,7 @@ A module gives two things.
 ## `story`
 
 ```js
-{ id, title, after, ages, about,          // about: one line for lists
+{ id, title, after, ages, about,          // about: one line for lists; from: { work, year } in place of after, for a rhyme from a book
   grain: "word" | "line" | "verse",       // how often it answers; the beats say when
   start: { set, look },                   // before the first key
   pages: [ { lines: ["..."],              // a page is a few lines, or a verse
@@ -46,3 +46,4 @@ The picture after any number of words is `stateAt(story, words)` (`src/assets/js
 - `apart.mjs`: gives each line of a poem a page of its own, so that a phone with its keyboard up has room for the picture.
 - `owl.mjs`: The Owl and the Pussy-Cat, Edward Lear's poem as his book of 1871 prints it. We call her the Cat. Night is laid over the sky, the sea, and the land, and never over the four who act.
 - `ozymandias.mjs`: "Ozymandias", Shelley's sonnet as `src/data/poetry.json` has it. The ruin is stone and stays; what is long gone is drawn in gold, and goes again.
+- `ship.mjs`: I Saw a Ship A-Sailing, the first picture book (`plans/families.md`, F4). Four verses, four parts. The list `MICE` holds four-and-twenty, so a child who counts them finds the number the rhyme gives. The owner approved the drawings on December 23, 2026.

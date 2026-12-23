@@ -8,7 +8,7 @@ import { countWords, draw } from "../../art/stories/shape.mjs";
 export default STORIES.map(({ story, scene }) => ({
   id: story.id,
   title: story.title,
-  after: story.after,
+  after: story.after || story.from?.work || "",
   about: story.about,
   ages: story.ages,
   /* The lesson it stands after on the lessons page, when it is typed with
