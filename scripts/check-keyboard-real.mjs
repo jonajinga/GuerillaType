@@ -70,6 +70,7 @@ chk(worn[0] === 1 && worn[1] === handPlaces({}).length && JSON.stringify(M.fromK
    narrow that one would be under 6 px it is left off the key, as in a window
    200 px wide; a saved picture has every word all the same. */
 await p.evaluate(async () => { const m = await import(__mod("/assets/js/profiles.js")); m.updateActive((q) => { q.preferences = { ...(q.preferences || {}), keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: ["keyboard-form-tkl"], settings: {} }] } }; q.depot = { bought: { "keyboard-form-tkl": { at: "2026-12-01T00:00:00.000Z", price: 50 } } }; return q; }); });
+await p.setViewportSize({ width: 390, height: 844 });
 await p.goto(`${BASE}/keyboard/`, { waitUntil: "load" }); await p.waitForFunction(() => document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key").length > 60, null, { timeout: 20000 });
 const offNow = () => p.evaluate(() => document.querySelectorAll("#tt-live-keyboard-svg .live-kb__lbl--mod[data-off]").length);
 const onPhone = await offNow(); await p.setViewportSize({ width: 200, height: 800 });
