@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (portraits): a file of portraits lost once is asked for again (2026-12-23)
+
+- util/shop-portrait.js and keyboards/draw.js kept a failed load, so every portrait of that kind stayed blank until a reload. The next portrait now asks again.
+- check-shop-previews loses each file once to prove it, counts its looks in place of seconds, and says what it saw when a sheet has no finished drawing.
+
 ## The page's frame is styled by marks, not by looking at the whole page (2026-12-23)
 
 - A :has() on html, body, main, or the practice page is looked at again by the browser whenever anything is added anywhere on the page. Together they cost 1.7 ms for one element added to a word on the practice page, and a key could pay it. Now 0.5.
