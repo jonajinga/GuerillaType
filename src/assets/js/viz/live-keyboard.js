@@ -375,6 +375,8 @@ export function setKeyboardTaught(chars) {
   const taught = new Set();
   if (chars) for (const ch of chars) for (const cap of capsFor(ch).keys) taught.add(cap);
   svg.querySelectorAll(".live-kb__key--char").forEach((g) => g.toggleAttribute("data-untaught", taught.size > 0 && !taught.has(g)));
+  /* The Fn key drawn by the space bar is not taught there either. */
+  const fn = svg.querySelector(".live-kb__fn"); if (fn) fn.toggleAttribute("data-untaught", taught.size > 0);
 }
 
 /* A part going on, on the workbench alone: the new colors cross the keyboard
