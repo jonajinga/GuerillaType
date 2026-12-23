@@ -29,7 +29,7 @@ export const THEMES = [["calm", "Calm"], ["courage", "Courage"], ["persistence",
 export const TOPICS = [
   ["space", "Space"], ["body", "The human body"], ["animals", "Animals"], ["plants", "Plants"],
   ["earth", "The earth and weather"], ["oceans", "Oceans"], ["physics", "Physics"], ["chemistry", "Chemistry"],
-  ["numbers", "Numbers and mathematics"], ["language", "Language and words"], ["inventions", "Inventions"], ["flight", "Flight"], ["geography", "Geography"], ["history", "History"],
+  ["numbers", "Numbers and mathematics"], ["language", "Language and words"], ["inventions", "Inventions"], ["flight", "Flight"], ["geography", "Geography"], ["history", "History"], ["arts", "The arts"],
 ];
 const TOPIC_NAME = new Map(TOPICS);
 
