@@ -89,7 +89,7 @@ const place = () => {
   const at = linesOf(story);
   let n = 0, i = 0;
   while (i < at.length - 1 && n + at[i].split(" ").length <= player.done) n += at[i++].split(" ").length;
-  $("story-place").textContent = root.dataset.state === "run" ? `${i + 1} of ${at.length}` : "";
+  $("story-place").textContent = root.dataset.state !== "run" ? "" : book ? book.place(player.done) : `${i + 1} of ${at.length}`;
 };
 
 const beatAt = new Map();
@@ -127,6 +127,8 @@ function engineOptions() {
 function start() {
   if (book && book.finished) { end(); return; }
   go("run");
+  /* Start may stand below the fold; the picture is what is wanted now. */
+  scrollTo({ top: 0, behavior: "instant" });
   play(book ? book.begin() : 0);
 }
 /* The words from `from` on: the whole story, or one person's turn. */

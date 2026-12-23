@@ -83,8 +83,9 @@ ${at(0)} .s-a1,${at(0, 1)} .s-a2,${at(0, 1, 2)} .s-a3,${at(0, 1, 2, 3)} .s-a4,${
 .s-tilt{transform-box:view-box;transform-origin:600px 480px;transform:rotate(-2deg)}${at(4)} .s-tilt{transform:rotate(-4deg)}
 ${S}.is-live :is(.s-a1,.s-a2,.s-a4,.s-u1,.s-u3){transition:opacity .5s}${S}.is-live .s-p1{transition:opacity 0s .5s}${S}.is-live .s-a3{transition:opacity .2s calc(var(--i)*45ms)}${S}.is-live .s-tilt{transition:transform 1.2s ease-in-out}`;
 
-/* Where to look: `narrow` for a phone, `page` for a printed page, `cover` for its cover. */
-export const boxes = { wide: "0 5 1200 600", narrow: "300 -40 720 720", page: "250 -10 780 690", cover: "260 -20 760 760" };
+/* Where to look: `narrow` for a phone, `page` for a printed page and
+   `front` for its cover, `cover` for the shelf. */
+export const boxes = { wide: "0 5 1200 600", narrow: "300 -40 720 720", page: "250 -10 780 690", front: "260 -20 760 760", cover: "200 -32 880 660" };
 
 /* ---------- The story ---------- */
 const verse = (n, lines, say, look) => ({ lines, beats: [{ at: [lines.length - 1, lines[lines.length - 1].split(" ").length - 1], set: { verse: n }, say, look }] });
@@ -109,4 +110,7 @@ export const story = {
   cover: { verse: 4 },
 };
 
-export const scene = { css, svg, boxes };
+/* A small picture for the last printed page: one of the crew. */
+const spot = `<svg class="s-pic" viewBox="-104 -84 200 200" aria-hidden="true"><circle cx="-4" cy="16" r="96" fill="var(--s-sky)"/>${mouse(0, 0, 1, { body: 1 }).replaceAll("var(--", "var(--s-")}</svg>`;
+
+export const scene = { css, svg, boxes, spot };

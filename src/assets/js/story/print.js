@@ -24,7 +24,9 @@ export function sidesOf(count) {
 
 /* Every page's markup, in the order it is read. */
 export function pagesOf({ story, scene }, book) {
-  const pic = (set, box, uid) => draw(scene, set, { box: scene.boxes[box] ? box : "cover", uid, day: true });
+  /* The whole place is on the paper, and the land goes on past it to the
+     edge of the picture. */
+  const pic = (set, box, uid) => draw(scene, set, { box: scene.boxes[box] ? box : "cover", uid, day: true }).replace(/(preserveAspectRatio="\w+) slice"/, '$1 meet"');
   const title = `<h1>${esc(story.title)}</h1>`, made = listed(namesIn(book));
   const month = new Date(book.last).toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const set = { ...story.start.set };
@@ -37,10 +39,10 @@ export function pagesOf({ story, scene }, book) {
     return `<section class="verse"><div class="pic">${pic(set, "page", `p${i}`)}</div><p class="lines">${p.lines.map(esc).join("<br>")}</p><p class="by">${who ? `Typed by ${esc(who)}` : ""}</p></section>`;
   });
   const pages = [
-    `<section class="cover">${title}<div class="pic">${pic(story.cover, "cover", "cover")}</div></section>`,
+    `<section class="cover">${title}<div class="pic">${pic(story.cover, "front", "cover")}</div></section>`,
     `<section class="made">${title}${made ? `<p>Made by<br>${esc(made)}</p>` : ""}<p>${esc(month)}</p></section>`,
     ...verses,
-    `<section class="made"><p>The End</p></section>`,
+    `<section class="made">${scene.spot ? `<div class="spot">${scene.spot.replace("<svg ", '<svg data-by="day" ')}</div>` : ""}<p>The End</p></section>`,
   ];
   while ((pages.length + 1) % 4) pages.push("<section></section>");
   return [...pages, `<section class="back"></section>`];
@@ -50,10 +52,10 @@ const CSS = (font) => `@font-face{font-family:Book;src:url("${font}") format("wo
 @page{size:landscape;margin:0}*{box-sizing:border-box;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html{color-scheme:light;background:#fff}body{font-family:Book,Georgia,serif;color:#1d1a16}
 .side{display:grid;grid-template-columns:1fr 1fr;width:100vw;height:100vh;overflow:hidden;break-after:page}.side:last-child{break-after:auto}
-section{min-width:0;height:100vh;padding:6vh 3.6vw;overflow:hidden}.pic{overflow:hidden}.pic svg{display:block;width:100%;height:100%}h1{font-weight:400;overflow-wrap:anywhere}
+section{min-width:0;height:100vh;padding:6vh 3.6vw;overflow:hidden}.pic{overflow:hidden}.pic svg{display:block;width:100%;height:100%;overflow:visible}.spot{width:14vw;margin:auto}h1{font-weight:400;overflow-wrap:anywhere}
 .cover{display:grid;grid-template-rows:auto minmax(0,1fr);padding:0;background:#BFE0DA;color:#26304E;text-align:center}.cover h1{padding:6vh 4vw 3vh;font-size:3.6vw;line-height:1.1}
 .made{display:grid;align-content:center;gap:5vh;text-align:center;font-size:1.8vw;line-height:1.5;overflow-wrap:anywhere}.made h1{font-size:2.9vw;line-height:1.15}
-.verse{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:3vh}.verse .pic{border-radius:4px}.lines{font-size:1.85vw;line-height:1.45}.by{min-height:1.5em;font-size:1.35vw;color:#5d574c;overflow-wrap:anywhere}.back{background:#1F636F}`;
+.verse{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:4vh}.verse .pic{border-radius:4px}.lines{font-size:2.15vw;line-height:1.45}.by{min-height:1.5em;font-size:1.35vw;color:#5d574c;overflow-wrap:anywhere}.back{background:#1F636F}`;
 
 export function bookDocument(data, book, { font = "/assets/fonts/site/eb-garamond-latin-400-normal.woff2" } = {}) {
   const pages = pagesOf(data, book);

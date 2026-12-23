@@ -103,6 +103,7 @@ export function openBook({ root, data, onTurn }) {
   return {
     get finished() { return finished(); },
     get at() { return book ? Math.min(book.done, total) : 0; },
+    place: (done) => `Verse ${Math.min(ends.length, ends.filter((e) => e <= done).length + 1)} of ${ends.length}`,
     set: () => stateAt(story, book ? book.done : 0).set,
     /* The first turn, or the next one of a book taken up again. */
     begin() {

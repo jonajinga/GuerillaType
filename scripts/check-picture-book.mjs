@@ -144,18 +144,19 @@ else {
   chk(b && J(b.by) === J([{ from: 0, to: 25, who: "Mia" }, { from: 25, to: 44, who: "Dad" }, { from: 44, to: 84, who: "Mia" }]), "every word has the one who typed it", J(b && b.by));
 
   console.log("\n## G. The end");
-  chk(await text(p, "#story-end-title") === "The book is done" && await text(p, "#story-end-line") === "Made by Mia and Dad" && await verse(p) === "4", "the last page says who made it, over the whole picture", await text(p, "#story-end-line"));
+  chk(await text(p, "#story-end-title") === "The book is done" && await text(p, "#story-end-line") === "Made by Mia and Dad" && await readUntil(() => verse(p), (v) => v === "4") === "4", "the last page says who made it, over the whole picture", await text(p, "#story-end-line"));
   chk(!/wpm|accuracy/.test(await text(p, "#story-end")), "and gives no speed");
   chk(await p.evaluate(() => { const x = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); return !JSON.stringify(x).match(/Mia|Dad/) && !x.some((q) => (q.storiesDone || {}).ship); }), "nothing of it is in a profile");
   await p.click("#book-print");
   chk(await readUntil(() => p.evaluate(() => window.__printed || 0), (n) => n === 1) === 1, "Print the book opens the browser's print");
-  const paper = await p.evaluate(() => { const d = document.getElementById("book-paper").contentDocument; return { sides: d.querySelectorAll(".side").length, over: [...d.querySelectorAll(".lines,.by,h1,.made p")].filter((e) => { const s = e.closest("section").getBoundingClientRect(), r = e.getBoundingClientRect(); return r.right > s.right + 1 || r.bottom > s.bottom + 1; }).length }; });
-  chk(paper.sides === 4 && !paper.over, "on four sides, with nothing past its page", J(paper));
+  const paper = await p.evaluate(() => { const d = document.getElementById("book-paper").contentDocument; return { sides: d.querySelectorAll(".side").length, over: [...d.querySelectorAll(".lines,.by,h1,.made p")].filter((e) => { const s = e.closest("section").getBoundingClientRect(), r = e.getBoundingClientRect(); return r.right > s.right + 1 || r.bottom > s.bottom + 1; }).length, spot: d.querySelectorAll(".spot svg").length, cut: [...d.querySelectorAll(".pic svg")].filter((e) => !/meet/.test(e.getAttribute("preserveAspectRatio"))).length }; });
+  chk(paper.sides === 4 && !paper.over && !paper.cut && paper.spot === 1, "on four sides, with nothing past its page and no picture cut", J(paper));
   await p.goto(`${B}/picture-stories/`);
   chk(await readUntil(() => p.locator('[data-story-done="ship"]').isVisible(), (v) => v), "the shelf has a check beside it");
   await p.goto(URL_); await p.waitForSelector("#story[data-ready]");
   chk(await text(p, "#story-go") === "See the book", "a finished book opens at its end");
   await p.click("#story-go");
+  chk(await p.evaluate(() => scrollY) === 0 || await p.evaluate(() => document.getElementById("story-picture").getBoundingClientRect().bottom > 0), "with its picture in view");
   chk(await text(p, "#story-end-line") === "Made by Mia and Dad", "and can be printed again");
   await p.goto(URL_); await p.waitForSelector("#story[data-ready]");
   chk(/until .+\d{4}/.test(await text(p, "#book-until")), "the page says until when it is kept", await text(p, "#book-until"));
@@ -165,8 +166,10 @@ else {
 
   console.log("\n## F. Alone, and H. on a phone");
   const { c: c2, p: q } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await q.click("#story-go");
+  chk(await q.evaluate(() => { const g = document.getElementById("story-go").getBoundingClientRect(), n = document.querySelector(".tab-bar"), r = n && n.getClientRects().length ? n.getBoundingClientRect().top : innerHeight; return scrollY === 0 && g.bottom <= r; }), "Start is on the first screen, above the bar");
+  await q.evaluate(() => scrollTo(0, 300)); await q.click("#story-go");
   const seen = await q.evaluate(() => { const t = document.getElementById("story-text").getBoundingClientRect(); return { wide: document.documentElement.scrollWidth <= innerWidth, foot: t.bottom <= innerHeight, lines: t.height }; });
+  chk(await q.evaluate(() => { const r = document.getElementById("story-picture").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "Start brings the picture into view");
   chk(seen.wide && seen.foot, "the whole verse is on the screen under its picture", J(seen));
   chk(await text(q, "#book-turn") === "Who types?", "with no name, the button asks for one");
   await type(q, part(0, 84)); await q.waitForSelector("#story[data-state=end]", { timeout: 9000 }).catch(() => {});
