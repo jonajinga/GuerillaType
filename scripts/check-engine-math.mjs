@@ -389,7 +389,7 @@ console.log("\n## 14. The last word of a finished text counts in consistency (De
   }
   chk(far === 0, `the engine and the judge agree on ${n} runs with slips, corrections, and a last word typed again`, far);
   const boards = readFileSync(join(ROOT, "src/assets/js/lb/boards.js"), "utf8"), routes = readFileSync(join(ROOT, "workers/api/src/lb/routes.ts"), "utf8");
-  chk(/lastWord: true,/.test(boards) && /\.lastWord === true;/.test(routes) && /verifyRun\(\{ target, log: entries, board, lastWord,/.test(routes), "a page says in its claim that it counts the last word, and the service judges a page that does not by the figure it showed");
+  chk(/lastWord: true,/.test(boards) && /\.lastWord === true;/.test(routes) && /verifyRun\(\{ target, log: entries, board, lines: t\.r === 1, lastWord,/.test(routes), "a page says in its claim that it counts the last word, and the service judges a page that does not by the figure it showed; and the ticket names the rule");
   /* Finished, no word is left: the replay ended on "1 word left". */
   const seen = [];
   const left = drive("aa bb cc", keys("aa bb cc").flatMap((k) => [k, { fn: (e) => seen.push(e._wordsLeft()), wait: 0 }]), { words: 3 }, 100);
