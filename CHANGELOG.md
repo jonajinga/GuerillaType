@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (subject-dna): what DNA is, and what a gene is (2026-12-23)
+
+- C2 of plans/stories-and-courses.md, its second part: Biology's third unit, DNA and genes, for age 14 and up (art/stories/dna-and-genes.mjs, art/subjects/biology-dna.mjs). Nine sentences, six terms, and six questions, written from the public bodies' pages.
+- A second reader changed 22 of 50 items before it was drawn for good, and signed it (notes/boards/stories/unit-dna-and-genes.md).
+
 ## Release TBA (subject-proteins): how a cell makes a protein (2026-12-23)
 
 - C2 of plans/stories-and-courses.md, its first part: Biology's second unit, Making proteins, for age 14 and up (art/stories/making-proteins.mjs, art/subjects/biology-proteins.mjs). Nine sentences, six terms, and six questions, written from the public bodies' pages.

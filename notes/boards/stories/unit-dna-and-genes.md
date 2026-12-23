@@ -2,6 +2,8 @@
 
 For age 14 and up. Written December 23, 2026 from pages of public bodies that were open as it was written. The nine sentences and their captions are in `art/stories/dna-and-genes.mjs`; the terms, the check, and the source of each line are in `art/subjects/biology-dna.mjs`.
 
+The owner approved the drawings and the nine sentences as they are on December 23, 2026.
+
 ## A second reading
 
 Somebody who had not written it read all 50 items at the sources the same day: 28 passed and 22 changed, and every change was taken as worded. The reader then looked at the mended drawing and signed the unit.
