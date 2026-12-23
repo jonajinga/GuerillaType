@@ -187,6 +187,11 @@ export interface Env {
      a release: rooms an account may open, races it may type, and rooms a
      signed-out browser may join. Unset: the defaults in src/live/limits.ts
      (30, 100 and 10). */
+  /* A phone as a pad for the computer beside it (src/pad/): off until the owner
+     has seen it. PAD_DAILY is the site's openings a day (100 unset). */
+  PAD_ROOM?: DurableObjectNamespace<import("./pad/room.js").PadRoom>;
+  PAD_ON?: string;
+  PAD_DAILY?: string;
   RACE_ROOM?: DurableObjectNamespace<import("./live/room.js").RaceRoom>;
   LIVE_ON?: string;
   LIVE_ROOMS_DAILY?: string;

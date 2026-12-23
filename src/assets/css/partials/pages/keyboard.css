@@ -215,3 +215,14 @@
 .hands-try{width:100%;min-height:var(--tap-target);font-family:var(--font-mono);font-size:max(16px,var(--fs-300))}
 .hands-page .glist__title{padding-inline:0}
 .hands-page .wb-field{margin-block-end:var(--space-4)}
+/* A phone as a pad (src/pad.njk). */
+.wb-qr{width:180px;border-radius:var(--radius);overflow:hidden;line-height:0}
+.pad{max-width:28rem;margin-inline:auto}
+.pad__line{min-height:3rem;font-family:var(--font-sans);color:var(--fg-2)}
+.pad__knob{display:grid;place-items:center;min-height:14rem}
+.pad__knob .live-kb__knob{position:static;width:13rem;height:13rem}
+.pad__knob .live-kb__knob-dial{width:12rem;height:12rem}
+.pad__knob .live-kb__knob-mark{top:.8rem;width:.5rem;height:2.6rem;margin-left:-.25rem}
+.pad__turns,.pad__keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin-block-start:var(--space-4)}
+.pad__key{min-height:3.75rem;min-width:0;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+.pad__key[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}

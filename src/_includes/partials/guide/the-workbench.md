@@ -112,7 +112,9 @@ Some keys never reach a web page. If nothing happens when you press one, your co
 
 A 75 percent board adds a knob. It turns the volume, or the background sound, the text size, or the lights, as you choose.
 
-A pad of knobs made for music can turn things too, in browsers that can hear one, as Chrome and Edge can. Press **Use a pad of knobs**, under Single keys, and say yes when the browser asks. Then press a line, such as **Volume**, and turn the knob you want for it. A button on the pad can do any job on the list. The site hears only which knob or button you moved, and keeps only what you taught it. **Forget the pad** ends it.
+A pad of knobs made for music can turn things too, in browsers that can hear one, as Chrome and Edge can. Press **Use a pad of knobs**, under Single keys, and say yes when the browser asks. Then press a line, such as **Volume**, and turn the knob you want for it. A button on the pad can do any job on the list. The site hears only which knob or button you moved, and keeps only what you taught it. **Forget the pad** ends it.{% if site.pad %}
+
+Your phone can be such a pad. Press **Use your phone as a pad**, open the address it gives on your phone, signed in to the same account, and turn its knob. It lasts half an hour. The two devices speak straight to each other where your network lets them; where it does not, the account service passes the messages on and keeps none.{% endif %}
 
 The [list of shortcuts](/guide/keyboard-shortcuts/) shows the keys you gave jobs.
 

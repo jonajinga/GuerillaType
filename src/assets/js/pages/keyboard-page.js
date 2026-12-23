@@ -761,10 +761,21 @@ function jobFields() {
   out.push(h("div", { class: "wb-field", role: "group", "aria-label": "A key to hold" }, h("p", { class: "wb-field__name", text: "A key to hold", "aria-hidden": "true" }),
     h("p", { class: "wb-note", text: hold ? `Hold ${titleOf(hold)} on any page, and the keys do their jobs.` : "Hold one key of your own, such as Menu or a spare F key, and the letters do their jobs on every page. A page cannot see a keyboard's own Fn key." }), h("div", { class: "wb-pair" }, holdBtn, off)));
   if (seen().form === "75") out.push(selectField("wb-knob-turns", "The knob turns", Object.entries(KNOBS).map(([v, t]) => h("option", { value: v, text: t })), turns, (v) => saveJobs({ ...cleanKeyJobs(prefs().keyJobs), knob: v }, `The knob turns: ${KNOBS[v].toLowerCase()}.`)));
+  if (root.dataset.phonePad !== undefined) out.push(phoneField());
   if (padMod) out.push(padMod.padField({ h, say, select: selectField, options: jobOptions, redraw: () => drawParts() }));
   else if (navigator.requestMIDIAccess) { const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-pad", text: "Use a pad of knobs" }); b.addEventListener("click", openPad); out.push(h("div", { class: "wb-field" }, h("p", { class: "wb-note", text: "A pad of knobs made for music can turn the volume and the text size, and its buttons can do jobs." }), b)); }
   out.push(switchRow("wb-fn", "Show the jobs on the keys", fnSwitch, (on) => { fnSwitch = on; fn.setSwitch(on); say(on ? "The keys show their jobs." : "The keys show their letters."); }));
   return out;
+}
+/* A phone as a pad for this computer (keyboards/pad-desk.js), where the build has it. */
+let phone = null;
+const PHONE_WORDS = { "": "", waiting: "Waiting for your phone.", joined: "Your phone is joined. Turn its knob.", over: "The pad has ended.", lost: "The account service could not be reached, or you are not signed in." };
+function phoneField() {
+  const on = phone && /^(waiting|joined)$/.test(phone.padState()), b = h("button", { type: "button", class: "btn wb-listen", id: "wb-phone", "aria-pressed": on ? "true" : "false", text: on ? "Stop using your phone" : "Use your phone as a pad" });
+  b.addEventListener("click", async () => { if (on) { phone.closePad(); drawParts(); return; } try { phone = phone || await import("../keyboards/pad-desk.js"); } catch { say("That could not be opened. Try again.", true); return; } phone.watchPad((s) => { say(PHONE_WORDS[s]); drawParts(); }); phone.openPad(); drawParts(); });
+  const box = h("div", { class: "wb-field", role: "group", "aria-label": "Your phone" }, b, h("p", { class: "wb-note", text: on ? `${PHONE_WORDS[phone.padState()]} On your phone, signed in to the same account, open this address:` : phone ? PHONE_WORDS[phone.padState()] : "It becomes a knob and a row of keys for this computer, for half an hour." }));
+  if (on && phone.padState() === "waiting") { const url = `${location.origin}/pad/`, code = h("div", { class: "wb-qr", role: "img", "aria-label": `A code for your phone's camera, for ${url}` }); box.append(h("p", { class: "wb-field__name", text: url.replace(/^https?:\/\//, "") }), code); import("../og/qr.js").then(({ qrSvg }) => { code.innerHTML = qrSvg(url, { size: 180, ink: "#111111", paper: "#FFFFFF", margin: 4 }); }).catch(() => {}); }
+  return box;
 }
 /* A pad of knobs made for music (keyboards/knob-pad.js). Its code loads, and the
    browser asks, when the person presses the button. */

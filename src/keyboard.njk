@@ -19,7 +19,7 @@ hidePageHeader: true
     one. Every change to a build is kept at once (keyboards/build.js, parts.js;
     pages/keyboard-page.js draws this page). -#}
 {% import "partials/apple.njk" as apple %}
-<div class="workbench" data-workbench{% if site.accounts.enabled %} data-shelf{% endif %}>
+<div class="workbench" data-workbench{% if site.accounts.enabled %} data-shelf{% endif %}{% if site.pad %} data-phone-pad{% endif %}>
   {{ apple.title("Workbench", {
     back: "You", backHref: "/menu/you/", id: "wb-title",
     info: { label: "About the workbench", guide: "the-workbench" },

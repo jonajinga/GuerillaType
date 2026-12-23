@@ -142,6 +142,9 @@ const site = {
   quarters: {
     shown: ROOM_SHOWN || process.env.GT_QUARTERS === "1",
   },
+  /* A phone as a pad for the computer beside it (keyboards/pad-link.js): off
+     until the owner has seen it. The account service has its own switch, PAD_ON. */
+  pad: process.env.GT_ACCOUNTS === "1" && process.env.GT_PAD === "1",
   accounts: {
     enabled: process.env.GT_ACCOUNTS === "1",
     api: API,

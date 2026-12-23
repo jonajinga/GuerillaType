@@ -51,5 +51,7 @@ window.addEventListener("gt:profiles-saved", () => idle(readKeyJobs));
 idle(readKeyJobs);
 /* The keys set to a person's hands (keyboards/any-hand.js), where they chose any of it. At once: the first key may be soon. */
 { const p = ((getActive() || {}).preferences) || {}; if (p.hands && typeof p.hands === "object") import("./any-hand.js").then((m) => m.startHands()).catch(() => {}); }
+/* A phone joined as a pad goes on for its half hour, on each page this tab opens (keyboards/pad-desk.js). */
+idle(() => { let on = false; try { on = Number(sessionStorage.getItem("gt:pad-until")) > Date.now(); } catch { /* no */ } if (on) import("./pad-desk.js").then((m) => m.goOn()).catch(() => {}); });
 /* A pad of knobs the person has set up (keyboards/knob-pad.js) is listened to on every page. */
 idle(() => { const p = ((getActive() || {}).preferences) || {}; if (p.pad && typeof p.pad === "object" && navigator.requestMIDIAccess) import("./knob-pad.js").then((m) => m.startPad()).catch(() => {}); });

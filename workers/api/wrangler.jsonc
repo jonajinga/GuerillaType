@@ -70,6 +70,9 @@
     // commit opens or shuts both. "0" shuts every room, answers its routes
     // as unknown ones and leaves the page out (docs/runbook.md). A guest's
     // rooms are counted with their live races, by LIVE_GUEST_DAILY.
+    // The phone pad (src/pad/), off until the owner has seen it. The site
+    // shows it when it is built with GT_PAD=1.
+    "PAD_ON": "0",
     "PLAY_ON": "1",
     // Rooms opened and rounds started in a day, across the site. Together
     // they hold the rooms to half of what the service may do in a day
@@ -134,13 +137,17 @@
       { "name": "RACE_ROOM", "class_name": "RaceRoom" },
       // Games played together (src/play/): one GameRoom for each room,
       // named by its code. It writes nothing to D1.
-      { "name": "GAME_ROOM", "class_name": "GameRoom" }
+      { "name": "GAME_ROOM", "class_name": "GameRoom" },
+      // A phone as a pad for the computer beside it (src/pad/): one PadRoom
+      // for each account, which introduces the two and keeps nothing.
+      { "name": "PAD_ROOM", "class_name": "PadRoom" }
     ]
   },
   "migrations": [
     { "tag": "chat-v1", "new_sqlite_classes": ["ChatRoom", "FounderHub"] },
     { "tag": "live-v1", "new_sqlite_classes": ["RaceRoom"] },
-    { "tag": "play-v1", "new_sqlite_classes": ["GameRoom"] }
+    { "tag": "play-v1", "new_sqlite_classes": ["GameRoom"] },
+    { "tag": "pad-v1", "new_sqlite_classes": ["PadRoom"] }
   ],
 
   "r2_buckets": [

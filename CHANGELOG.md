@@ -39,6 +39,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## A phone as a pad for the computer beside it, held until the owner has seen it (2026-12-23)
+
+- workers/api/src/pad/: PadRoom, one Durable Object for each account (tag pad-v1), behind PAD_ON, "0" in wrangler.jsonc. It introduces a person's phone to their computer and keeps nothing: no storage, no alarm, no row but the two daily counts. An opening is 30 minutes or 300 messages; 30 openings a day for an account and 100 for the site. test/pad.test.ts holds the pads and the games' rooms together under half of what the service may do in a day.
+- keyboards/pad-link.js joins the two directly (WebRTC, with no other server asked), and falls back to the room where the network refuses it. Only the jobs and the three things a knob may turn are passed on, checked at both ends.
+- The site shows it only when built with GT_ACCOUNTS=1 and GT_PAD=1: /pad/ for the phone, and Use your phone as a pad on the workbench, under Single keys. It has no What's new entry until it is on. New gate: phone-pad.
+
 ## Release TBA (any hand): the keys set to a person's hands (2026-12-23)
 
 - keyboards/any-hand.js: one filter in front of every place the site is typed in, only where a person chose it (preferences.hands). Space held types the key across, Shift pressed once gives a capital, and a press may need holding or a pause before it repeats. What it takes is typed by a key event of the page's own, which the typing input already accepts. The engine changes by one mark on its input.

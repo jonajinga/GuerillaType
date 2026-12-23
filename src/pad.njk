@@ -1,0 +1,27 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Your phone as a pad",
+  description: "Use your phone as a knob and a row of keys for GuerillaType on the computer beside it.",
+  pageSlug: "pad",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  /* Off until the owner has seen it: built with GT_PAD=1 in a build with
+     accounts, and answered by an account service whose PAD_ON is 1. */
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.pad ? "/pad/" : false),
+  },
+}
+---
+{% import "partials/apple.njk" as apple %}
+<div class="pad" data-phone-pad>
+  {{ apple.title("Your phone as a pad", { back: "Workbench", backHref: "/keyboard/", id: "pad-title" }) }}
+  <p class="pad__line" data-pad-line role="status"></p>
+  <button type="button" class="btn btn--primary" data-pad-again hidden>Join again</button>
+  <div class="pad__knob" data-pad-knob></div>
+  <div class="pad__turns" data-pad-turns role="group" aria-label="The knob turns"></div>
+  <div class="pad__keys" data-pad-keys role="group" aria-label="Keys"></div>
+</div>
+<script type="module" src="/assets/js/pages/pad-page.js?v={{ cssVersion }}"></script>
