@@ -94,6 +94,9 @@ eleventyExcludeFromCollections: true
   {%- set entries = (entries.push({ title: d.name, url: url, section: "Learn", sub: "Drill", w: 0.8 }), entries) -%}
   {%- endif -%}
 {%- endfor -%}
+{%- for s in pictureStories -%}
+  {%- set entries = (entries.push({ title: s.title, url: s.href, section: "Learn", sub: "Picture story", keywords: "picture story " + s.after, w: 0.9 }), entries) -%}
+{%- endfor -%}
 {%- for r in modeLists.challenges.rows -%}
   {%- set entries = (entries.push({ title: r.name, url: "/challenges/#c-" + r.id, section: "Learn", sub: "Challenge", w: 0.8 }), entries) -%}
 {%- endfor -%}

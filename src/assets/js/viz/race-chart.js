@@ -20,9 +20,9 @@
    One stop for the keyboard, a slider: left and right move a word, Home
    and End jump, up and down bring a racer forward, Escape puts the chart
    back at rest, and what the readout shows is its spoken value. The
-   readout is in the page's flow and never a floating box, so it cannot be
-   cut off: above the chart by touch, clear of the finger, and under it
-   where there is a pointer, in room kept for it, so nothing moves. At rest
+   readout is above the chart by touch, clear of the finger. Where there is
+   a pointer it opens under the chart, as wide as the chart and over what
+   follows, so nothing moves and no room stands empty for it. At rest
    it says nothing; how to read the chart is behind the i beside its name. By touch a press sets the rule and a
    drag along the chart moves it, while the page still scrolls up and down.
    The same figures open as a table, from the icon beside the i. */
