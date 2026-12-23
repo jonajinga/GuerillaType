@@ -112,9 +112,10 @@ const PAGES = [
   { key: "drills-en", path: "/drills/en/", many: "drills", data: "drillsEn" },
   /* The lessons' stages are folded (release 224), so every lesson is
      drawn at once (`shows`), and a row in a closed stage counts as
-     shown: the list holds it, one press away. */
+     shown: the list holds it, one press away. The word lists' families
+     are folds too, and their page asks for every row (wordlists.njk). */
   { key: "lessons", path: "/lessons/", many: "lessons", shows: Infinity },
-  { key: "wordlists", path: "/wordlists/", many: "word lists" },
+  { key: "wordlists", path: "/wordlists/", many: "word lists", shows: Infinity },
   { key: "quotes", path: "/quotes/", many: "quotes", paged: 150, pager: "quotes" },
   { key: "poem", path: "/poetry/", many: "poems", data: "poetry" },
   { key: "idiom", path: "/idioms/", many: "idioms", data: "idioms" },
