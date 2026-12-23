@@ -390,7 +390,8 @@ export function mountHistory(root, sessions, opts = {}) {
      results card rounds them. */
   const unit = speedUnitOf(opts.unit || speedUnit());
   const state = {
-    filter: { ...EMPTY_FILTER },
+    /* `opts.tag`: opened on the runs of one tag (Run log on a results card). */
+    filter: { ...EMPTY_FILTER, tag: cleanTags([opts.tag])[0] || "" },
     sort: { key: "at", dir: "desc" },
     page: 0,
     presets: normalisePresets(opts.presets),
@@ -604,6 +605,8 @@ export function mountHistory(root, sessions, opts = {}) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+
+  if (state.filter.tag) writeFilter(state.filter);
 
   // Presets
   const pick = $("[data-preset-pick]");

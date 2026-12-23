@@ -347,7 +347,7 @@ export function newLayout({ name, wpm, otherName, otherWpm, runs, unit }) {
   };
 }
 
-/* ── The results card's Coaching section (one run) ─────────────────── */
+/* ── The results card's What to train (one run) ─────────────────── */
 
 export function runMistakes({ raw, wpm, target, unit }) {
   return {

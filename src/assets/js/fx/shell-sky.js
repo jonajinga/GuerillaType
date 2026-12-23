@@ -207,8 +207,10 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     for (let i = 0; i < S.length; i += step) {
       if (second >= 0 && S[i + 2] !== second) continue;
       if (late > S[i + 3]) continue;
-      /* The end of a spark is glitter: it comes and goes, each to its own time. */
-      if (late > 0.62 && ((S[i + 4] * 7 + a * (5 + S[i + 4] * 6)) % 1) < 0.4) continue;
+      /* The end of a spark is glitter: it comes and goes, each to its own
+         time, at most once and a half in a second. Quicker, many together
+         were a strobe (WCAG 2.3.1; check-best-flash). */
+      if (late > 0.62 && ((S[i + 4] * 7 + a * (0.6 + S[i + 4] * 0.8)) % 1) < 0.4) continue;
       ctx.moveTo(b.x + S[i] * P[0], b.y + S[i + 1] * P[0] + F[0]);
       for (let q = 1; q <= bends; q++) ctx.lineTo(b.x + S[i] * P[q] + (q === bends ? 0.02 : 0), b.y + S[i + 1] * P[q] + F[q]);
     }
@@ -227,9 +229,9 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     const c1 = colors[b.c1], c2 = colors[b.c2];
     const white = hot && a < 0.2;
     const back = b.tail * (1 + a * 0.5);
-    if (!spare && night) { strokes(b, a, 0.2 * fade, css(c1), 0, back, thick * 4.2); strokes(b, a, 0.2 * fade, css(c2), 1, back, thick * 4.2); }
-    strokes(b, a, 0.5 * fade, css(c1), 0, back, thick);
-    strokes(b, a, 0.5 * fade, css(c2), 1, back, thick);
+    if (!spare && night) { strokes(b, a, 0.15 * fade, css(c1), 0, back, thick * 4.2); strokes(b, a, 0.15 * fade, css(c2), 1, back, thick * 4.2); }
+    strokes(b, a, 0.34 * fade, css(c1), 0, back, thick);
+    strokes(b, a, 0.34 * fade, css(c2), 1, back, thick);
     /* The head of each spark, brighter and thicker. */
     strokes(b, a, fade, white ? css(hot) : css(c1), 0, 0.022, thick * 1.75);
     strokes(b, a, fade, white ? css(hot) : css(c2), 1, 0.022, thick * 1.75);

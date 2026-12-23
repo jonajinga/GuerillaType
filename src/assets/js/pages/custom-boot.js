@@ -45,6 +45,13 @@ import { kindOf, typedChapters } from "../engine/text-kind.js";
 
 const list = $("#saved-list");
 const leftOff = $("#left-off");
+/* The page has one black button (December 23, 2026): Continue while Where
+   you left off is there, and Add when it is not. */
+function showLeftOff(on) {
+  if (!leftOff) return;
+  leftOff.hidden = !on;
+  $("#texts-add").classList.toggle("btn--primary", !on);
+}
 const exportAllBtn = $("#export-all");
 
 /* ── Texts and Word lists ───────────────────────────────────────────
@@ -226,7 +233,7 @@ function paintLeftOff() {
     const key = Number.isNaN(t) ? -1 : t;
     if (!best || key > best.key) best = { it, inf, key, order };
   });
-  leftOff.hidden = !best;
+  showLeftOff(!!best);
   if (!best) return;
   const { it, inf } = best;
   leftOff.dataset.id = it.id;
@@ -280,7 +287,7 @@ function offerHtml(data) {
           <p class="saved-item__tags"><span class="saved-item__size">${size}</span><span class="saved-item__sample">Sample</span></p>
         </div>
         <div class="saved-item__side">
-          <button class="btn btn--small btn--primary" type="button" data-action="sample-type">Type</button>
+          <button class="btn btn--small" type="button" data-action="sample-type">Type</button>
           <button class="btn btn--small" type="button" data-action="sample-keep">Keep</button>
         </div>
       </div>
@@ -736,7 +743,7 @@ function render() {
   /* Export all is shown when there is a text to save. */
   if (exportAllBtn) exportAllBtn.hidden = !saved.length;
   if (!saved.length) {
-    if (leftOff) leftOff.hidden = true;
+    showLeftOff(false);
     paintControls();
     if (foundEl) foundEl.textContent = "";
     if (offer) {

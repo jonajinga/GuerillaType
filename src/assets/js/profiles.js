@@ -267,7 +267,7 @@ const DEFAULT_PREFERENCES = {
        askCoach          the coach's field on /coach/, in the build with accounts
                          (release 433); off, the field and every word of it
                          leave the page and the account service is never asked
-       coachCard         the Coaching section of the results card (release 408)
+       coachCard         the advice in What to train on the results card (release 408)
        resultsJump       the page scrolls to the results card when a run ends;
                          off, it stays where it is (polish S1)
        replayColors      "letters" | "words": how the replay colors speed

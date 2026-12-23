@@ -261,7 +261,7 @@ const surfaceCredit = () => page.evaluate(() => {
   const hit = (text.match(/[^\n]*(Tatoeba|wordfreq|FrequencyWords|CC BY|licensed)[^\n]*/) || [""])[0];
   return { quiet: !document.getElementById("tt-list-credit") && !hit, hit };
 });
-/* The Source row in the results card's Details, once the card is armed. */
+/* The source, in Run log on the results card, once the card is armed. */
 const cardCredit = async () => {
   await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).catch(() => {});
   return page.evaluate(() => {

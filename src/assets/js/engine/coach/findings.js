@@ -14,7 +14,7 @@
 
    Pure: no page, no storage. */
 
-import { fold, drillHref } from "../confusions.js";
+import { drillHref, mixedWay } from "../confusions.js";
 import { stageOf, passRule } from "../course.js";
 import { layoutTitle } from "../layouts.js";
 import { KINDS } from "../error-kinds.js";
@@ -166,25 +166,13 @@ export function weakPairs(summary, profile, ctx) {
   return make("weak-pairs", over, ctx, w, at("drill=you-pairs"), "slow-pairs", { id: "pair-ms", value: r1(mean(rows.map((r) => r.ms))) });
 }
 
-/* Times `typed` was pressed where `want` was the text's key, either case. */
-function direction(map, want, typed) {
-  let n = 0;
-  for (const [x, inner] of Object.entries(map && typeof map === "object" ? map : {})) {
-    if (fold(x) !== want || !inner || typeof inner !== "object") continue;
-    for (const [y, c] of Object.entries(inner)) if (fold(y) === typed && Number(c) > 0) n += Math.round(Number(c));
-  }
-  return n;
-}
 export function mixUps(summary, profile, ctx) {
   let rows = ctx.mixRows;
   if (has(ctx, "phone")) rows = rows.filter((r) => r.tags.includes("neighbor"));
   if (!rows.length) return null;
   /* The three pairs that weigh most now (a slip fades with time), said in
      the order of the counts a person reads, the most first. */
-  const items = rows.slice(0, 3).map((r) => {
-    const ab = direction(profile.typedInstead, r.a, r.b), ba = direction(profile.typedInstead, r.b, r.a);
-    return ab >= ba ? { want: r.a, typed: r.b, n: ab, id: r.id } : { want: r.b, typed: r.a, n: ba, id: r.id };
-  }).sort((a, b) => b.n - a.n);
+  const items = rows.slice(0, 3).map((r) => ({ ...mixedWay(profile.typedInstead, r), id: r.id })).sort((a, b) => b.n - a.n);
   const w = W.mixUps({ items, pairs: rows.length });
   return make("mix-ups", (rows[0].w - 5) / 15, ctx, w, drillHref(rows.slice(0, 3).map((r) => r.id)), "mix-ups", { id: "mix-ups", value: items.reduce((a, x) => a + x.n, 0) });
 }

@@ -257,7 +257,7 @@ async function browserHalf(B) {
     await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 90000 });
     await p.waitForTimeout(800);
     const h = await p.evaluate(async () => {
-      const row = document.querySelector("#results-source-row .results__row-body");
+      const row = document.querySelector("#results-source-row");
       const a = row && row.querySelector("a[data-dialogue-link]");
       const next = [...document.querySelectorAll("#tt-results button, #tt-results a")].find((b) => /^\s*Next (passage|part)/.test(b.textContent));
       const me = (await import("/assets/js/profiles.js")).getActive() || {};

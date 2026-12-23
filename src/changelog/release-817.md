@@ -1,7 +1,7 @@
 ---
-release: tba-subject-proteins
+release: 817
 date: 2026-12-23
-order: 9827
+order: 849
 title: "How a cell makes a protein"
 labels: [lessons]
 ---

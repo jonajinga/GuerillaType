@@ -165,7 +165,8 @@ if (!B) {
       const { ctx: c2, page: p2 } = await open(pg.path, 390);
       await p2.waitForSelector("[data-lc][data-lc-ready]", { timeout: 30000 }).catch(() => {});
       const inPage = await p2.evaluate(() => document.querySelectorAll(".lc-row").length);
-      chk(inHtml > 100 && inPage === inHtml, `${pg.name}: every row of the HTML is in the page`, `${inPage} of ${inHtml}`);
+      /* Poetry's page holds its well-known poems; a search brings the rest. */
+      chk(inHtml > (pg.path === "/poetry/" ? 20 : 100) && inPage === inHtml, `${pg.name}: every row of the HTML is in the page`, `${inPage} of ${inHtml}`);
       await c2.close();
     }
   }

@@ -503,7 +503,7 @@ Duels, reactions and phrases, and suggestions from friends are on until you turn
 - **Import:** Settings → Import JSON brings it back on another device.
 - **Delete:** Settings → Delete everything deletes everything from this device.
 - **Check it yourself:** The site's code is public, so anyone can read what it does with your data.
-- **Coaching on the results card:** Settings → After a run → Results card → Coaching turns the section off.
+- **What to train, on the results card:** Settings → After a run → Results card → What to train turns the section off.
 {% if site.accounts.enabled %}- **Turn off what others see:** Everything starts on, and each part has its own switch. Public page and each part of it, Show my rating, Show my season honors, Show my flag beside my codename, and Show what I wear are on You → Your public page; Share with friends, its three kinds, and People your friends know are on You → Friends; Post my runs to the boards is on You → Account and under More on the leaderboards page; Leave weekly leagues is on the [leagues page](/leagues/); the person who made a camp turns off Enter the camp league on the [Camp league page](/camp-league/); Count me in camp totals is at the foot of the Camps page; and What can reach you, on your inbox, turns off each kind of notice. Each stays off, on every device, until you turn it back on.
 - **Remove my entries:** On the Leaderboards page, More → Remove my entries takes every entry and keystroke log of yours off every board, immediately.
 {% if site.coach.askOn %}- **Ask the coach:** Settings → Profile and data → Privacy → Ask the coach turns the field off.

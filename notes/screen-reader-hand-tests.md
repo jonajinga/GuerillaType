@@ -138,7 +138,7 @@ Before each test, open Settings, find Screen reader, and choose the level the te
 
 ## 14. The chart of a run (all screen readers)
 
-1. Finish a test of ten words or more, press Details, then open Chart. Press Tab to Show, then Enter.
+1. Finish a test of ten words or more, press Details, then open Speed. Press Tab to Show, then Enter.
    You should hear Show as a button that is collapsed, then "Speed, switch, on", inside a group named "Lines on the chart".
 2. Press Down Arrow, then Space, then Escape.
    You should hear "Raw speed, switch, on", then off, and land back on Show.

@@ -6,7 +6,7 @@ Adaptive practice gives you words that lean on the keys and pairs of letters you
 
 [Letter practice](/practice/?mode=letters) and [Adaptive practice](/practice/?mode=adaptive) are chosen from Learn.
 
-Learn's Training group lists **Adaptive practice** beside the Coach and Letter practice. **Practice these keys**, on the [stats page](/stats/), opens it, and so does **Practice weak keys**, in More on the results card of a plain test. See [Practice my mistakes](/guide/practice-my-mistakes/) for the other button on that card.
+Learn's Training group lists **Adaptive practice** beside the Coach and Letter practice. **Practice these keys**, on the [stats page](/stats/), opens it, and so does **Practice weak keys**, under What to train on the results card of a plain test. See [Practice my mistakes](/guide/practice-my-mistakes/) for the other button on that card.
 
 ### How adaptive practice chooses your words
 
