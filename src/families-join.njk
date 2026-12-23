@@ -63,11 +63,19 @@
     </div>
   </div>
 
+  <div class="glist" id="fjoin-others" hidden>
+    <div class="glist__group">
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="fjoin-others-open" aria-haspopup="dialog"><span class="glist__label">Already in a family here? Choose your name</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+      </div>
+    </div>
+  </div>
+
   <div class="glist" id="fjoin-place" hidden>
     <section class="glist__group" aria-labelledby="fjoin-name">
       <h2 class="glist__title" id="fjoin-name"></h2>
       <div class="glist__rows">
-        <div class="glist__row"><span class="glist__label">Your name in this family</span><span class="glist__value" id="fjoin-me"></span></div>
+        <div class="glist__row"><span class="glist__label"><span id="fjoin-me"></span><span class="glist__sub">Your name in this family</span></span><button type="button" class="btn btn--small" id="fjoin-not-you">Not you?</button></div>
         <div class="glist__row"><span class="glist__label">This week</span><span class="glist__value" id="fjoin-week"></span></div>
         <a class="glist__row" id="fjoin-work" href="/practice/" hidden>
           <span class="glist__label"><span id="fjoin-work-what"></span><span class="glist__sub" id="fjoin-work-state"></span></span>
@@ -91,6 +99,7 @@
   {{ you.help("fjoin-help", "How joining a family works", [
     ["With or without an account", "Signed in, you join with your account. A child under 13 joins with no account, and their place is kept with a profile. On a computer where your account is signed in, press Join without my account, then choose their profile or make a new one."],
     ["Your name", "The site picks it. Only you and the person who made the family see it."],
+    ["A computer you share", "Press Not you? beside the name, here or on Practice, to open a new profile or your own. Nobody else's place or numbers change."],
     ["What is seen", "The person who made the family sees your minutes typed this week, your speed and accuracy, and whether you met the goal. Nothing you type."],
     ["Work", "When work is set, it shows at the top of Practice until you have done it."],
     ["Leaving", "You can leave at any time, and your numbers are deleted at once."]

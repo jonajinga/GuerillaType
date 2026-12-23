@@ -12,26 +12,57 @@
    once from what the service last said, then the summary is sent and
    the card follows the answer.
 
+   The card says whose place it is, with Not you? beside the name, for
+   a computer that several people share (social/not-you.js), and with no
+   work to do that row stands alone.
+
    Where the class or the family was closed, or you were taken out, one
    quiet line takes the card's place, once, with Close
    (social/closed-place.js). */
 
 import { getActive } from "../profiles.js";
+import { toast } from "../util/dom.js";
 import { workDone, workHref, workText } from "./classes.js";
+import { followProfile } from "./places.js";
 import { wentNow } from "./send-soon.js";
 import { takeClosed } from "./closed-place.js";
 
 const SOURCES = [
-  { id: "class-work", key: "tt:classes", kind: "class", title: "From your class", by: "Your teacher set it.", load: () => import("./class-place.js") },
-  { id: "family-work", key: "tt:families", kind: "family", title: "From your family", by: "It was set for your family.", load: () => import("./family-place.js") },
+  { id: "class-work", key: "tt:classes", kind: "class", title: "From your class", place: "Your class", by: "Your teacher set it.", load: () => import("./class-place.js") },
+  { id: "family-work", key: "tt:families", kind: "family", title: "From your family", place: "Your family", by: "It was set for your family.", load: () => import("./family-place.js") },
 ];
 
+/* Whose place is open, and a way to one's own. */
+function whose(src, place) {
+  if (!place.me) return null;
+  const me = document.createElement("p");
+  me.className = "class-work__me";
+  const who = document.createElement("span");
+  who.textContent = `Typing as ${place.me}.`;
+  const not = document.createElement("button");
+  not.type = "button";
+  not.className = "btn btn--small";
+  not.id = `${src.id}-not-you`;
+  not.textContent = "Not you?";
+  not.addEventListener("click", () => import("./not-you.js").then((m) => m.notYou({ kind: src.kind, say: (msg) => toast(msg, "bad") })));
+  me.append(who, not);
+  return me;
+}
+
 function card(src, place) {
-  const w = place && place.work;
-  if (!w || workDone(w.work, w.at, getActive())) return null;
+  if (!place) return null;
+  const w = place.work;
   const sec = document.createElement("section");
   sec.className = "class-work";
   sec.id = src.id;
+  if (!w || workDone(w.work, w.at, getActive())) {
+    const me = whose(src, place);
+    if (!me) return null;
+    sec.classList.add("class-work--who");
+    sec.setAttribute("aria-label", src.place);
+    sec.append(me);
+    return sec;
+  }
   sec.setAttribute("aria-labelledby", `${src.id}-h`);
   const top = document.createElement("div");
   top.className = "class-work__top";
@@ -50,7 +81,10 @@ function card(src, place) {
   go.className = "btn btn--primary class-work__go";
   go.href = workHref(w.work, getActive());
   go.textContent = "Start it";
-  sec.append(top, what, go);
+  sec.append(top, what);
+  const me = whose(src, place);
+  if (me) sec.append(me);
+  sec.append(go);
   return sec;
 }
 
@@ -97,6 +131,7 @@ function tellClosed(src) {
 let mounted = null;
 export const mountWorkCards = () => (mounted ||= mount());
 async function mount() {
+  followProfile();
   if (location.search) return;
   for (const src of SOURCES) {
     tellClosed(src);

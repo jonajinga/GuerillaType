@@ -12,3 +12,4 @@ accounts: true
 - Better: A new bracket gives at most one bye a round, so five people type two duels in the first round, not one.
 - Fixed: A message about one camp, such as why a race cannot start, shows in that camp and not below them all.
 - Fixed: A camp of fewer than 5 no longer reads as in the camp league, and on a phone "Waiting" no longer breaks in two on Bracket.
+- New: The person who made a camp can remove someone, or take back an invitation, from the camp itself.

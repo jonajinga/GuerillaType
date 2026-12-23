@@ -235,9 +235,12 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
 /* A code is read out or copied whole: the name beside it wraps instead. */
 .glist__value.class-code{flex:none;max-width:none;white-space:nowrap}
 .class-work{display:flex;flex-direction:column;gap:var(--space-2);margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--rule);border-radius:var(--radius-lg);background:var(--bg-0)}
+.class-work--who{padding-block:var(--space-1)}
+.class-work--who .class-work__me{justify-content:space-between}
 .class-work__top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}
 .class-work__title{margin:0;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
 .class-work__class,.class-work__what{margin:0;color:var(--fg-1);font-size:var(--fs-300)}
+.class-work__me{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-3);margin:0;color:var(--fg-1);font-size:var(--fs-300)}
 .class-work__go{align-self:flex-start;min-height:var(--tap-target)}
 /* The owner's picture beside the welcome's P.S. (22 November 2026). */
 .inbox__welcome-ps:has(.inbox__welcome-pic){display:flex;align-items:flex-start;gap:var(--space-2)}

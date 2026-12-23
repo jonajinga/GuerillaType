@@ -171,7 +171,7 @@ console.log("\n## C. The site");
   const guide = unlink(squash(competePart("families")));
   chk(GUIDE.every((s) => guide.includes(s)), "the guide's sentences are as pinned", GUIDE.filter((s) => !guide.includes(s)).join(" | "));
   for (const [kind, f] of [["family", "family"], ["class", "class"]]) {
-    chk(read(`src/assets/js/social/${f}-place.js`).includes(`keepClosed("${kind}", place.name, profile.id); keepPlace(null);`)
+    chk(read(`src/assets/js/social/${f}-place.js`).includes(`keepClosed("${kind}", place.name, profile.id); keepPlace(null, profile.id);`)
       && read(`src/assets/js/pages/${f}-join-page.js`).includes(`takeClosed("${kind}")`), `a ${kind} found gone keeps its name, and Join a ${kind} says it`);
   }
   chk(/tellClosed\(src\)/.test(card) && /close\.textContent = "Close"/.test(card) && read("src/assets/js/main.js").includes('localStorage.getItem("tt:closed-places")'), "and so does Practice, with Close, when no place is left");
@@ -448,6 +448,21 @@ const keptIn = (p, kind) => p.evaluate((k) => {
         await p.waitForSelector("#fjoin-place:not([hidden])", { timeout: 10000 }).catch(() => {});
         const b = await p.evaluate(() => { const a = document.getElementById("fjoin-start"), l = document.getElementById("fjoin-leave"); return a && { text: a.textContent.trim(), href: a.getAttribute("href"), above: !!(a.compareDocumentPosition(l) & 4), seen: a.offsetParent !== null }; });
         chk(b && b.text === "Start typing" && b.seen && b.above && b.href === F.startHref(null, null, null), "joined with no work set: Start typing, to the first lesson", J(b));
+        /* No work to do: Practice still says whose place is open, and Not
+           you? opens a profile of one's own. */
+        await p.goto(`${B}/practice/`, { waitUntil: "load" });
+        await p.waitForSelector("#family-work-not-you", { timeout: 10000 }).catch(() => {});
+        const row = await p.evaluate(() => { const s = document.getElementById("family-work"); return s && { text: s.textContent.trim(), h: Math.round(s.getBoundingClientRect().height), heads: s.querySelectorAll("h2").length }; });
+        chk(row && row.text === "Typing as Calm Finch.Not you?" && row.heads === 0 && row.h <= 64, "with no work, Practice says whose place is open in one row", J(row));
+        await p.click("#family-work-not-you").catch(() => {});
+        await p.waitForURL("**/families/join/", { timeout: 15000 }).catch(() => {});
+        await p.waitForFunction(() => !document.getElementById("fjoin-status").hidden, null, { timeout: 10000 }).catch(() => {});
+        const kept2 = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getProfiles().map((x) => [x.name, (((x.memberships || {}).family || {}).place || {}).me || null]); });
+        chk(await p.isVisible("#fjoin-form") && await p.isVisible("#fjoin-others-open") && /new profile, for you/.test(await p.textContent("#fjoin-status")) && kept2.length === 2 && kept2[0][1] === "Calm Finch" && kept2[1][1] === null, "Not you? opens a new profile on Join a family, and the first keeps its place", J(kept2));
+        await p.click("#fjoin-others-open");
+        await p.locator("#not-you-list .glist__row").first().click();
+        await p.waitForSelector("#fjoin-place:not([hidden])", { timeout: 15000 }).catch(() => {});
+        chk((await p.textContent("#fjoin-me")) === "Calm Finch", "and Already in a family here goes back to it");
         await ctx.close();
       }
       {

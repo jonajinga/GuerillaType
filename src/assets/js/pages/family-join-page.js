@@ -26,6 +26,8 @@ import { weekSecs } from "../stats/week-time.js";
 import { keepPlace, keptPlace, sendSummary } from "../social/family-place.js";
 import { wentNow } from "../social/send-soon.js";
 import { takeClosed } from "../social/closed-place.js";
+import { NEW_KEY, notYou, othersIn } from "../social/not-you.js";
+import { followProfile } from "../social/places.js";
 import { setCount } from "../util/count.js";
 import { WORDS, goalText, normalizeCode, startHref, weekLine, workDone, workHref, workText } from "../social/families.js";
 
@@ -53,6 +55,7 @@ export function mountFamilyJoin() {
   function paint(place) {
     const inFamily = !!(place && !place.gone && place.family);
     formBox.hidden = inFamily;
+    $("#fjoin-others").hidden = inFamily || !othersIn("family").length;
     placeBox.hidden = !inFamily;
     if (!inFamily) return;
     $("#fjoin-name").textContent = place.name || "Your family";
@@ -200,6 +203,13 @@ export function mountFamilyJoin() {
       say(m.familyErrorText(e));
     }
   });
+
+  $("#fjoin-not-you").addEventListener("click", () => notYou({ say, kind: "family" }));
+  $("#fjoin-others-open").addEventListener("click", () => notYou({ say, kind: "family", someoneNew: false }));
+  followProfile();
+  let isNew = false;
+  try { isNew = sessionStorage.getItem(NEW_KEY) === "family"; sessionStorage.removeItem(NEW_KEY); } catch {}
+  if (isNew && !keptPlace()) say("This is a new profile, for you. Type the code you were given.");
 
   /* A closed family, found out now or on an earlier page, named once. */
   refresh().then(() => { const t = takeClosed("family"); if (t) say(t); });

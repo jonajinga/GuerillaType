@@ -31,14 +31,14 @@ let wired = false, inside = false;
 function read() {
   try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; }
 }
-function write(name, part) {
+function write(name, part, who = getActiveId()) {
   try {
-    const all = read(), id = `${name}|${getActiveId()}`;
+    const all = read(), id = `${name}|${who}`;
     all[id] = { owed: 0, sent: 0, ...all[id], ...part };
     localStorage.setItem(KEY, JSON.stringify(all));
   } catch { /* no storage: this page still sends on its own timer */ }
 }
-const mark = (name) => ({ owed: 0, sent: 0, ...read()[`${name}|${getActiveId()}`] });
+const mark = (name, who = getActiveId()) => ({ owed: 0, sent: 0, ...read()[`${name}|${who}`] });
 
 /* How long to wait for the next send, from when the last one went. A
    clock set back never makes anyone wait longer than one gap. */
@@ -55,12 +55,13 @@ function go(name, keepalive = false) {
   clearTimeout(timers.get(name));
   timers.delete(name);
   if (!s || busy.get(name)) return busy.get(name) || Promise.resolve(false);
-  const owed = mark(name).owed;
+  /* Another profile may be open by the time the answer is here. */
+  const who = getActiveId(), owed = mark(name, who).owed;
   if (!owed) return Promise.resolve(false);
   const p = Promise.resolve().then(() => s.send(keepalive)).then(() => {
     /* A run that ended while this was on its way is still owed. */
-    const later = mark(name).owed > owed;
-    write(name, { sent: Date.now(), ...(later ? {} : { owed: 0 }) });
+    const later = mark(name, who).owed > owed;
+    write(name, { sent: Date.now(), ...(later ? {} : { owed: 0 }) }, who);
     if (later) start(name, GAP_MS);
     return true;
   }, () => false).finally(() => busy.delete(name));
@@ -101,5 +102,7 @@ export function soon(name, { now = false } = {}) {
   write(name, { owed: Math.max(Date.now(), mark(name).owed + 1) });
   start(name, now ? 0 : waitFor(mark(name).sent, Date.now()));
 }
-/* It has just gone some other way (a page that sends when it opens). */
-export const wentNow = (name) => { clearTimeout(timers.get(name)); timers.delete(name); write(name, { owed: 0, sent: Date.now() }); };
+/* It has just gone some other way (a page that sends when it opens). The
+   next run still goes soon: a pupil who has just joined types their first
+   run then, and the teacher waits to see it. */
+export const wentNow = (name) => { clearTimeout(timers.get(name)); timers.delete(name); write(name, { owed: 0 }); };
