@@ -9,7 +9,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 824: Ranks and Missions, drawn (2026-12-23)
 
 - `plans/plain-to-seen.md`, PS7. The list of ranks has a rail, solid through the ranks you have and dashed past them, and your row a bar toward the next. A mission's count of seven or fewer is marks (`marksHtml`); a larger one keeps its figures and its slim bar.
-- Two faults the sweep met: "Quote" broke inside the word on a shared collection at 390 px, and Games, in Stats, opened to a bare title when it held nothing. By work still does: its three words would pass its ceiling, which the owner has not raised.
+- Two faults the sweep met: "Quote" broke inside the word on a shared collection at 390 px, and Games and By work, in Stats, opened to a bare title when they held nothing.
 
 ## Release 823: kinds and lengths, drawn (2026-12-23)
 
