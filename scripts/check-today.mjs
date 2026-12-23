@@ -104,6 +104,7 @@ import riddles from "../src/_data/riddles.js";
 import twisters from "../src/_data/twisters.js";
 import selfTalk from "../src/_data/selfTalk.js";
 import poems from "../src/_data/poems.js";
+import { poemBefore } from "../src/assets/js/engine/poem-before.js";
 import songs from "../src/_data/songs.js";
 import rhymes from "../src/_data/rhymes.js";
 import myths from "../src/_data/myths.js";
@@ -176,6 +177,10 @@ const SRC = {
   quote: byId(quotes), poem: byId(poems), song: byId(songs), rhyme: byId(rhymes), book: bySlug(books), story: bySlug(stories), myth: byId(myths.items),
   parable: byId(parables), letter: byId(correspondence.items), speech: bySlug(speeches),
 };
+/* A pick's source. A poem made whole since the pick's day is read as it
+   stood that day (src/data/poetry-before.json). */
+const poemsBefore = JSON.parse(read("src/data/poetry-before.json"));
+const srcOf = (p) => { const x = SRC[p.k].get(p.id); return x && p.k === "poem" ? { ...x, ...poemBefore(poemsBefore, p.id, p.day) } : x; };
 const fileCache = new Map();
 const textFile = (dir, slug) => {
   const k = `${dir}/${slug}`;
@@ -186,7 +191,7 @@ const enc = encodeURIComponent;
 /* What a pick should be, from its source: [href, words, characters,
    and the paragraph typed on its own, where it is one]. */
 function expected(p) {
-  const x = SRC[p.k].get(p.id);
+  const x = srcOf(p);
   if (!x) return null;
   const whole = (t, href) => [href, countWords(t), t.length];
   const para = (dir) => {
@@ -349,7 +354,7 @@ console.log("\n## O. Days and sharing");
   const withO = all.filter((p) => p.o);
   const badO = withO.filter((p) => p.o.length > picks.openMax || /…$|\.\.\.$/.test(p.o) || p.o !== p.o.trim() || p.o === p.t[0] || (!p.o.includes("\n") && !/[.!?…]["'”’)\]]*$/.test(p.o) && !["riddle", "twister", "rhyme", "song", "poem", "quote", "letter"].includes(p.k)));
   chk(withO.length > all.length / 2 && badO.length === 0, `how a pick opens is whole sentences or whole lines, at most ${picks.openMax} characters, never cut and never its name again (${withO.length} of ${all.length} picks)`, badO.slice(0, 3).map((p) => `${p.day} ${p.k}: ${p.o.slice(-60)}`).join(" | "));
-  const fromText = withO.filter((p) => ["quote", "selftalk", "parable", "poem", "riddle"].includes(p.k)).filter((p) => !SRC[p.k].get(p.id).text.startsWith(p.o));
+  const fromText = withO.filter((p) => ["quote", "selftalk", "parable", "poem", "riddle"].includes(p.k)).filter((p) => !srcOf(p).text.trimStart().startsWith(p.o));
   const fromPara = withO.filter((p) => p.k === "book" || p.k === "story").filter((p) => { const e = expected(p); return !e || !e[3] || !e[3].startsWith(p.o); });
   chk(fromText.length === 0 && fromPara.length === 0, "and it is how the text itself begins, as written", fromText.concat(fromPara).slice(0, 3).map((p) => `${p.k} ${p.id}`).join(" | "));
   chk(picks.opening("One. Two. Three.") === "One. Two. Three." && picks.opening(`${"A".repeat(250)}. Two.`) === "" && picks.opening("a\nb\nc\nd\ne") === "a\nb\nc\nd" && picks.opening("First para.\n\nSecond.") === "First para.", "sentences while they fit, nothing where the first is too long, four lines of verse, the first paragraph only");
@@ -445,7 +450,7 @@ if (B) {
     under: document.getElementById("today-date").getBoundingClientRect().top >= document.getElementById("today-title").getBoundingClientRect().bottom,
     day: document.getElementById("today").dataset.day,
     height: document.querySelector("#today .glist").getBoundingClientRect().height,
-    rows: [...document.querySelectorAll("#today a.glist__row")].map((a) => ({
+    rows: [...document.querySelectorAll("#today .today-page__list a.glist__row")].map((a) => ({
       id: a.id, href: a.getAttribute("href"), kind: a.querySelector("[data-today-kind]").textContent,
       icon: (a.querySelector("[data-today-icon] svg")?.getAttribute("class") || "").replace("icon icon--", ""),
       name: a.querySelector("[data-today-pick]")?.textContent ?? null, cite: a.querySelector("[data-today-pick] cite")?.textContent ?? null,
@@ -543,7 +548,7 @@ if (B) {
         count: document.querySelector("#today-count [aria-hidden]")?.textContent ?? null,
         said: document.querySelector("#today-count .visually-hidden")?.textContent ?? null,
         start: (() => { const a = document.getElementById("today-start"); if (a.hidden) return null; const r = document.createRange(); r.selectNodeContents(a); return [a.textContent.trim(), a.getAttribute("href"), new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1]; })(),
-        rows: [...document.querySelectorAll("#today a.glist__row")].map((a) => ({
+        rows: [...document.querySelectorAll("#today .today-page__list a.glist__row")].map((a) => ({
           slot: a.id.replace("today-", ""), href: a.getAttribute("href"), typed: a.hasAttribute("data-typed"), next: a.hasAttribute("data-next"),
           time: (() => { const t = a.querySelector("[data-today-time]"); return t && !t.hidden ? t.textContent : null; })(),
           said: a.querySelector("[data-today-typed]").textContent, check: !!a.querySelector("[data-today-go] .icon--check"), chevron: !!a.querySelector("[data-today-go] .icon--chevron-right"),
@@ -623,7 +628,7 @@ if (B) {
     await q.goto(`${B}/today/?day=${past}`, { waitUntil: "load" });
     await q.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
     const pastWant = pickOf(JSON.parse(fs.readFileSync(path.join(SITE, monthFile(parseDay(past))), "utf8")), parseDay(past)).p;
-    const pastPage = await q.evaluate(() => ({ date: document.getElementById("today-date").textContent, day: document.getElementById("today").dataset.day, count: document.querySelector("#today-count [aria-hidden]").textContent, hrefs: [...document.querySelectorAll("#today a.glist__row")].map((a) => a.getAttribute("href")), current: document.querySelector("#today-week [aria-current]")?.dataset.day, start: !document.getElementById("today-start").hidden }));
+    const pastPage = await q.evaluate(() => ({ date: document.getElementById("today-date").textContent, day: document.getElementById("today").dataset.day, count: document.querySelector("#today-count [aria-hidden]").textContent, hrefs: [...document.querySelectorAll("#today .today-page__list a.glist__row")].map((a) => a.getAttribute("href")), current: document.querySelector("#today-week [aria-current]")?.dataset.day, start: !document.getElementById("today-start").hidden }));
     chk(pastPage.date === dateLine(parseDay(past)) && pastPage.day === past && pastPage.count === "0/6" && pastPage.start && pastPage.current === past && pastWant.every((w, i) => pastPage.hrefs[i] === withPick(w.href, past, w.s)), "a past day's address shows that day's date, its set, its own marks, and its ring marked", JSON.stringify(pastPage).slice(0, 400));
     const tomorrow = dayKey(new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + 1));
     await q.goto(`${B}/today/?day=${tomorrow}`, { waitUntil: "load" });

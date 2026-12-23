@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 800: 42 poems made whole (2026-12-23)
+
+- 27 of the 267 poems stopped before their end with nothing in the title to say so, and 48 said they were a part. The 27 are whole, and so are 15 of the 48: those of at most 400 words and 2,000 characters, the longest a pick of Today's may be. 33 keep "(opening)", "(excerpt)" or the like.
+- Ten come from Standard Ebooks (`scripts/lib/se-poems.json`, which may now put right a plain misprint with `fix`), the rest from Project Gutenberg, Wikisource, and our own Merchant of Venice. Each was compared word for word with its source and read whole beside it by a second reader.
+- Ids and addresses are the same, so favorites, ratings, collections, typed marks, and highlights stay. A place saved part way in an old text is passed over by the existing rule (`len` in `engine/resume-spot.js`), and the poem starts at the top. A poem has no personal best and no board. Its best speed in Stats, By work, stays, though it was set on the shorter text.
+- Today's deal is the same for every day built. Days before the change keep the pick as it was, its name, length, and words: `src/data/poetry-before.json` holds the old texts and the day, and `engine/poem-before.js` the rule. A shared run typed before that day is read against the old words too.
+- Seven poems by Emily Dickinson, four of them mended here, were printed in the words of an edition of 1955 while their pages named her books of 1890 to 1896. They have the words of those books now (Project Gutenberg 12242), and their titles follow. The other three were whole. `poetry-before.json` holds 45 poems in all.
+- **When this ships, set `day` in `src/data/poetry-before.json` to the day it goes live.**
+- `check-poetry` fails for a poem that has fewer lines than its source, or ends on another line, unless its title says it is a part (`scripts/lib/poem-wholes.json`).
+
 ## Release 799: 195 long facts in eight sets, and fossils (2026-12-23)
 
 - The proof of plans/facts.md, read and signed by the coordinating session (notes/facts-proof.md, notes/long-facts/): animals-2, oceans-2, plants-2, fossils-1, space-2, earth-2, science-1, and history-2, built into src/data/long-facts/. None is rated and none has a board. No migration.
