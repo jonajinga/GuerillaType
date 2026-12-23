@@ -87,6 +87,7 @@
 
    Usage: node scripts/check-sounds-backgrounds.mjs
           BASE_URL=http://127.0.0.1:8778 node scripts/check-sounds-backgrounds.mjs */
+import { pageModules } from "./lib/page-module.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -419,6 +420,7 @@ if (!BASE) {
   async function fresh(viewport = { width: 1280, height: 900 }) {
     const context = await browser.newContext({ viewport });
     await context.addInitScript(AUDIO_SPY);
+    await pageModules(context);
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -619,7 +621,7 @@ if (!BASE) {
     requests.length = 0;
     await page.goto(BASE + "/practice/");
     await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
-    await page.waitForFunction(async (id) => { const S = await import("/assets/js/engine/sounds.js"); return S.soundSetStatus(id).state === "ready"; }, set.id, { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction(async (id) => { const S = await import(__mod("/assets/js/engine/sounds.js")); return S.soundSetStatus(id).state === "ready"; }, set.id, { timeout: 10000 }).catch(() => {});
     const fetched = requests.filter((u) => u.includes("/assets/sounds/"));
     chk(fetched.length === 1 && fetched[0].startsWith(origin + set.file), `with ${set.name} chosen, its one file is fetched from this site, once`, fetched.join(" "));
     await page.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.target.length > 12, null, { timeout: 10000 }).catch(() => {});
