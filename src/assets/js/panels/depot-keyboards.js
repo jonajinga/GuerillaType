@@ -235,7 +235,7 @@ export function openKeyboard(e, ctx, said = "") {
     if (r.ok) {
       if (isBoard(e.id)) boardArrived(e.id);
       /* In the Depot a keyboard bought leaves the shelf: say where it is. */
-      ctx.say(`Bought: the ${low(e.name)}. It is in Your items.`);
+      ctx.say(`Bought: the ${low(e.name)}. It is in Your items.`, true);
       if (ctx.changed) await ctx.changed();
       core.show({
         ...spec, ledger: null, state: "Bought", lead: "You have", price: ctx.balanceNow(), priceText: "", line: "",

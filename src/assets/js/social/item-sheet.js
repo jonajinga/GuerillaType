@@ -453,7 +453,7 @@ export function mountItemSheet(o) {
         return;
       }
       if (o.keepOut) {
-        if (o.say) o.say(`Bought ${theItem(it)}. It is in Your items.`);
+        if (o.say) o.say(`Bought ${theItem(it)}. It is in Your items.`, true);
         cur = { id: it.id, mode: "after" };
         const off = tryOn(myWorn(), it.id, ownedIds(getActive())).replaced.map((x) => yourItem(itemById(x)));
         core.show(base(it, {
