@@ -68,13 +68,35 @@
 .fig-lead{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3);margin:0 0 var(--space-4)}
 .fig-lead > b{font-size:var(--fs-800);font-weight:var(--fw-bold);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .fig-lead__note{font-size:var(--fs-200);color:var(--fg-2)}
+.fig-foot{max-width:none;margin:10px 0 0;font-size:var(--fs-200);color:var(--fg-2);text-align:center}
 .fig-note{max-width:none;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin:var(--space-4) 0 0;padding-top:var(--space-3);border-top:1px solid var(--sep);font-size:var(--fs-200);color:var(--fg-1)}
 .fig-note__fig{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--fs-500);font-weight:var(--fw-bold);color:var(--fg-0);font-variant-numeric:tabular-nums}
 
+/* A bar for each kind, its runs and accuracy under its name. */
+.fig-rows{margin:0;padding:0;list-style:none}
+.fig-rows--wide{grid-template-columns:minmax(6.5rem,auto) minmax(3rem,1fr) auto;gap:var(--space-3) 10px}
+.fig-rows--wide .fig-row__name{max-width:11rem;color:var(--fg-0)}
+.seg + * + .fig-card,.fig-card + .btn{margin-top:var(--space-3)}
+/* On a phone the bar has a line of its own, as wide as the card. */
+@media (max-width:599.98px){
+  .fig-rows--wide{grid-template-columns:minmax(0,1fr) auto;gap:var(--space-4) 10px}
+  .fig-rows--wide .fig-row{row-gap:6px}
+  .fig-rows--wide .fig-row__name{max-width:none}
+  .fig-rows--wide .fig-bar{grid-row:2;grid-column:1 / -1}
+}
+
+/* Upright bars, their figures over them, on one line at the foot. */
+.fig-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:var(--space-2);max-width:34rem;margin:0 auto;padding:0;list-style:none;text-align:center;font-variant-numeric:tabular-nums}
+.fig-col__in{display:flex;flex-direction:column;justify-content:flex-end;height:7.5rem;padding-top:1.6rem;box-sizing:border-box}
+.fig-col b{font-size:var(--fs-500);font-weight:var(--fw-bold);line-height:1.6rem;margin-top:-1.6rem}
+.fig-col i{display:block;flex:none;border-radius:4px 4px 0 0;background:var(--fg-0)}
+.fig-col u{height:1.6rem;border:1.5px dashed var(--rule);border-bottom:0;border-radius:4px 4px 0 0}
+.fig-col__name{display:block;padding-top:6px;border-top:1px solid var(--rule);font-size:var(--fs-200);color:var(--fg-1)}
+
 /* Forced colors take a background away: the bars and marks keep theirs. */
 @media (forced-colors:active){
-  .fig-bar i,.fig-bar u,.fig-key i,.fig-marks i.is-on{forced-color-adjust:none;background:CanvasText}
+  .fig-col i,.fig-bar i,.fig-bar u,.fig-key i,.fig-marks i.is-on{forced-color-adjust:none;background:CanvasText}
   .fig-bar--track{outline:1px solid CanvasText}
   .fig-line path{stroke:CanvasText}
 }
-@media print{.fig-bar,.fig-bar *,.fig-key i,.fig-marks i{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{.fig-col i,.fig-bar,.fig-bar *,.fig-key i,.fig-marks i{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

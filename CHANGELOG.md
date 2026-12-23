@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: kinds and lengths, drawn (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS5. By kind of typing is a bar for each kind from zero on one scale, the fastest first, with a tick at the average of the runs shown (`kindsReport` gives it). Speed by length is six upright bars (`columnsHtml`) in place of a curve and six rows, and "None yet", five times on many people's page, is a dashed outline; one button starts the shortest length not yet reached.
+
 ## Release 816: one black button in Your texts (2026-12-23)
 
 - The last three views on `check-one-button`'s list. Continue is the black button while Where you left off is there, and Add when it is not; Type on the sample and Save on a folder's new name are quiet. The list is empty, so every page the gate reads now holds the rule.

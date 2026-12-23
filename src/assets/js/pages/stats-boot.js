@@ -1866,8 +1866,8 @@ part("#by-work-list", () => mountWorks({
 }), { now: true });
 /* Endurance (release 33; stats/endurance-view.js): the speed by
    length and the long runs, with its own range, and its row's figure. */
-part("#endurance-curve-svg", () => mountEndurance({
-  root, profile, sp, spv, fromZero, signal,
+part("#endurance-lengths", () => mountEndurance({
+  root, profile, sp, spv, signal,
   onPreview: preview,
 }), { now: true });
 /* Training (release 40, P8; stats/training-view.js): Training's letters

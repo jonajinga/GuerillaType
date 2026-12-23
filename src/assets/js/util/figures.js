@@ -41,6 +41,14 @@ export function barsHtml(rows, { top = 0, usual = null, gap = false, words = "",
   return drawn("fig-bars", html, words, tag) + (usual && usual.text ? `<${tag} class="fig-key" aria-hidden="true"><i></i>${esc(usual.text)}</${tag}>` : "");
 }
 
+/* Upright bars from zero, as the items of a list, each with its figure
+   over it and its name under it: { name, v, fig, say }. One with no
+   figure yet is an empty mark. */
+export function columnsHtml(items) {
+  const top = Math.max(...items.map((x) => x.v || 0)) || 1;
+  return items.map((x) => `<li class="fig-col"><span class="visually-hidden" data-tip-sub>${esc(x.say)}</span><span class="fig-col__in" aria-hidden="true">${x.v == null ? "<u></u>" : `<b>${esc(x.fig)}</b><i style="height:${pct((x.v / top) * 100)}%"></i>`}</span><span class="fig-col__name" aria-hidden="true">${esc(x.name)}</span></li>`).join("");
+}
+
 /* One pair: the key wanted, then the key pressed, and how often. */
 export const pairHtml = (x) => `${capHtml(x.want)}<svg viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h20M16 1.5 21.5 6 16 10.5"/></svg>${capHtml(x.typed, { wrong: true })}<b>${esc(x.n)}</b>`;
 /* The keys mixed up: the one wanted, then the one pressed, and how often. */

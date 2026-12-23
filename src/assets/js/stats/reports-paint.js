@@ -6,7 +6,7 @@
    typed in a book, a story or a poem. */
 
 import { isShared, poemHref } from "../engine/poem-id.js";
-import { barHtml } from "../util/figures.js";
+import { barHtml, unitHtml } from "../util/figures.js";
 import { tipOn, headingOf } from "./quiet-subs.js";
 import { errorsReport, habitsReport, kindsReport, kindViews, libraryReport, libraryWanted, reportPreviews, reportCut, KIND_NAMES, hourWords, DAY_NAMES, MIN_RUNS, HOUR_RUNS, MIN_PACE_RUNS, paceText } from "./reports-view.js";
 import { capNote } from "./kept-range.js";
@@ -141,16 +141,15 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     });
     const r = kindsReport(profile, ranges["by-kind"], kindView, names);
     empty("by-kind", r.runs ? "" : "No runs in this time.");
-    /* Speed and accuracy in two columns, each named once above the list;
-       a screen reader hears "57.43 wpm, 96%" on the row. */
-    const kindPair = (x) => {
-      const [n, u] = sp(x.wpm).split(/\s+/);
-      return `<span class="kind-pair"><b>${esc(n)}</b><span class="visually-hidden"> ${esc(u)}${x.acc == null ? "" : ", "}</span><span>${x.acc == null ? "" : `${wholeAccuracy(x.acc)}%`}</span></span>`;
-    };
-    $("by-kind-head").hidden = !r.rows.length;
-    if (r.rows.length) $("by-kind-head").firstElementChild.textContent = sp(1).split(/\s+/)[1];
-    $("by-kind-list").hidden = !r.rows.length;
-    $("by-kind-list").innerHTML = r.rows.map((x) => `<li><div class="glist__row"><span class="glist__label">${esc(x.label)}<span class="glist__sub">${count(x.runs, "run", "runs")}</span></span><span class="glist__value">${kindPair(x)}</span></div></li>`).join("");
+    /* A bar for each, from zero and on one scale, the fastest first, with
+       a tick at the average of all these runs. */
+    const rows = [...r.rows].sort((a, b) => b.wpm - a.wpm);
+    const top = (rows.length ? rows[0].wpm : 1) * 1.04, usual = rows.length > 1 ? r.wpm : null;
+    $("by-kind-card").hidden = !rows.length;
+    $("by-kind-list").innerHTML = rows.map((x) => `<li class="fig-row"><span class="fig-row__name"><span>${esc(x.label)}<span class="glist__sub">${count(x.runs, "run", "runs")}${x.acc == null ? "" : `, ${wholeAccuracy(x.acc)}% accuracy`}</span></span></span><span class="fig-bar fig-bar--track" aria-hidden="true">${barHtml(x.wpm, top, { usual })}</span><span class="fig-row__fig">${unitHtml(sp(x.wpm))}</span></li>`).join("");
+    const line = $("by-kind-usual");
+    line.hidden = usual == null;
+    line.lastElementChild.textContent = usual == null ? "" : `Your average, ${sp(usual)}`;
     $("by-kind-note").textContent = r.runs && kindView === "language" ? "A run's language is its word list's, so only runs from a word list are here." : "";
   }
 

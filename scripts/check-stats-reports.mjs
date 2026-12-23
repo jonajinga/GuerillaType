@@ -284,7 +284,7 @@ if (B) {
      95.5% accuracy shown rounded down (release 241). */
   r = await report("by-kind");
   const seg = await p.evaluate(() => [...document.querySelectorAll("#by-kind-view [data-kind-view]")].filter((b) => !b.hidden).map((b) => b.textContent.trim()).join());
-  chk(r.shown && seg === "Mode,Text" && /Word lists\s+22 runs\s+57\.09\s+wpm,\s+95%/.test(r.text) && /Quotes\s+6 runs\s+63\.\d\d\s+wpm,\s+96%/.test(r.text), "By kind of typing: one choice above one list, Language and Layout hidden with one of each (S6)", seg + " / " + r.text.slice(0, 300));
+  chk(r.shown && seg === "Mode,Text" && /Word lists\s+22 runs, 95% accuracy\s+57\.09\s+wpm/.test(r.text) && /Quotes\s+6 runs, 96% accuracy\s+63\.\d\d\s+wpm/.test(r.text), "By kind of typing: one choice above one list, Language and Layout hidden with one of each (S6)", seg + " / " + r.text.slice(0, 300));
   await p.click('#by-kind-view [data-kind-view="mode"]');
   chk(/Time\s+22 runs/.test(await p.evaluate(() => document.getElementById("by-kind-list").innerText)), "Mode lists the runs by their mode");
   await p.click("#by-kind .page-title__back");

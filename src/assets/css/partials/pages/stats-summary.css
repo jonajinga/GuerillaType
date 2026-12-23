@@ -462,15 +462,6 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
   .stats-fig dd{font-size:var(--fs-300);font-weight:var(--fw-regular);color:var(--fg-1);text-align:right}
 }
 
-/* By kind of typing: speed and accuracy in two columns, named once at
-   the top. */
-.kind-head{display:flex;gap:var(--space-4);justify-content:flex-end;padding:var(--space-2) var(--space-4) 0;font-size:var(--fs-150);color:var(--fg-2)}
-.kind-head[hidden]{display:none}
-.kind-head > :last-child,.kind-pair > :last-child{min-width:4.5rem;text-align:right}
-.kind-pair{display:inline-flex;align-items:baseline;gap:var(--space-4)}
-.glist__row:has(.kind-pair){flex-wrap:wrap}
-.glist__row:has(.kind-pair) > .glist__label{flex:1 1 6rem}
-.kind-pair b{font-weight:var(--fw-bold)}
 /* ---- The reports of release 30 (stats/reports-paint.js) ---- */
 .stats-range{margin-bottom:var(--space-4)}
 .stats-report__empty{margin:var(--space-3) 0;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
@@ -516,10 +507,8 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
   .stats-view#summary{break-before:auto}
 }
 
-/* Endurance (release 33; stats/endurance-view.js): a curve shorter than
-   the summary's chart. */
-.stats-endurance__chart svg{height:180px}
-/* Training (release 40; stats/training-view.js): the same height. */
+/* Training (release 40; stats/training-view.js): shorter than the summary's
+   chart. */
 .stats-training__chart svg{height:180px}
 /* Its letters to pick wait, hidden, until there are some (.seg--full
    would draw them). */

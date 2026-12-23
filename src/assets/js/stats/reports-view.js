@@ -233,7 +233,8 @@ export function kindsReport(profile, range = "30", view = "text", names = {}, no
     (by.get(k) || by.set(k, []).get(k)).push(s);
   }
   const rows = [...by.entries()].map(([label, list]) => ({ label, ...avg(list) })).sort((a, b) => b.runs - a.runs || b.wpm - a.wpm || (a.label < b.label ? -1 : 1));
-  return { runs: runs.length, rows };
+  /* The average of every run in a row, whatever its row. */
+  return { runs: runs.length, rows, wpm: avg([...by.values()].flat()).wpm };
 }
 
 /* The row's figure (S2): the fastest kind of text with enough runs to
