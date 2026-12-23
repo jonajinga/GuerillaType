@@ -356,6 +356,8 @@ const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page
   "ladders", "recipes",
   /* The race chart (plans/race-results.md, RR4): drawn from a made-up race. */
   "race-chart",
+  /* The chart of a run, its Show list, and its table. */
+  "chart",
   /* Endless runs (plans/boards.md, "Endless runs"): the page in both
      builds, its boards only with accounts. */
   "sequences",
