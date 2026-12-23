@@ -37,7 +37,7 @@ All of it:
 {%- if site.accounts.enabled %}
 - The name of a class or a family that was closed, or that you were taken out of, for each profile, until it has been shown to you.{% endif %}
 {%- if site.accounts.enabled %}
-- If you make a child's place: the name you typed for it, everything done in it, your codename, a scrambled form of your address that cannot be read back, and random numbers that it and your six numbers are mixed with. The numbers themselves are not kept.{% endif %}
+- If you make a child's place: the name you typed for it, everything done in it, your codename, a scrambled form of your email address that cannot be read back, and random numbers that it and your six numbers are mixed with. The numbers themselves are not kept.{% endif %}
 - The Mastodon server you share to, if you gave one.
 - Your pins, and Recent: the last five things you started.
 - Search keeps the last three results you opened, in this browser only. Clear them from the search panel, or turn Recent searches off in Settings.
