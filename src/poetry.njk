@@ -33,8 +33,7 @@ ogImageAlt: "Poems on GuerillaType: poems in the public domain to type"
 {%- set kfFilters = [] %}{% for fl in filters %}{% set kfFilters = (kfFilters.push(fl.key), kfFilters) %}{% endfor %}
 {% set kf = { key: cfg.key, filters: kfFilters, front: kindFronts.poetry, all: "Well-known poems", browse: [
   ["Poets", "/poetry/poets/"],
-  ["Subjects", "/poetry/shelves/"],
-  ["Children", "/poetry/?for=children"]
+  ["Subjects", "/poetry/shelves/"]
 ] } %}
 {% include "partials/kind-front.njk" %}
 

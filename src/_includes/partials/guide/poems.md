@@ -13,7 +13,7 @@ The [poetry](/poetry/) page holds {{ poemsAll.total | num }} poems in the public
 
 ### Find a poem
 
-The page opens on the poem of the day, ways to browse, and a short list of well-known poems. There is a poem for every date of the year, short, in season, and the same for everyone. From January 1, 2027, when the verse in [Today's picks](/guide/todays-picks/) is a poem, it is this one, unless the poem is too long for one sitting or the date belongs to an author. **Poets** lists every poet from A to Z. **Subjects** has poems of spring, the sea, or love, and forms such as sonnets, ballads, and limericks. **Children** has poems from children's books. A search or a filter puts all this away and shows the list alone.
+The page opens on the poem of the day, ways to browse, and a short list of well-known poems. There is a poem for every date of the year, short, in season, and the same for everyone. From January 1, 2027, when the verse in [Today's picks](/guide/todays-picks/) is a poem, it is this one, unless the poem is too long for one sitting or the date belongs to an author. **Poets** lists every poet from A to Z. **Subjects** has poems of spring, the sea, or love, forms such as sonnets, ballads, and limericks, and poems from children's books. A search or a filter puts all this away and shows the list alone.
 
 Search reads titles and poets. **Filters** keep one subject, one form, one length (up to 14 lines, 15 to 40, 41 to 100, or over 100), one poet, the poems for children, or the poems you have typed, not typed yet, or read in the reader. The list sorts by name, by length either way, or by what you typed last. Each row shows the poet and how long the poem takes to type.
 
