@@ -12,7 +12,8 @@ export default SUBJECTS.map((s) => ({
   title: s.title,
   about: s.about,
   css: [...new Set(s.units.map((u) => u.scene.css))].join(""),
-  cover: draw(s.units[0].scene, s.units[0].story.cover, { box: "cover", uid: `subject-${s.id}` }),
+  /* The cover is small, so it carries no words: the names and their numbers would be under 12 px. */
+  cover: draw(s.units[0].scene, s.units[0].story.cover, { box: "cover", uid: `subject-${s.id}` }).replace(/<text[^>]*>.*?<\/text>/gs, ""),
   units: s.units.map((u, i) => {
     const sources = usedBy(u).map((id) => ({ id, ...u.sources[id] }));
     return {

@@ -29,7 +29,7 @@ Each importer reads a list in `scripts/lib/` that names every item, its source a
 - Plays: `scripts/import-plays.mjs`, list `scripts/lib/plays.json`.
 - Speeches: `scripts/import-speeches.mjs`, list `scripts/lib/speeches.json`, text in `src/content/speeches/`.
 - Songs: `scripts/import-songs.mjs`, list `scripts/lib/songs.json`, data in `src/data/songs/`.
-- Poems: `scripts/import-poems.mjs` (from Standard Ebooks collections, list `scripts/lib/se-poems.json`), and `scripts/add-poetry-batch*.mjs` for single poems. Data in `src/data/poetry.json`.
+- Poems: `scripts/import-poems.mjs` (from Standard Ebooks collections, list `scripts/lib/se-poems.json`), and `scripts/add-poetry-batch*.mjs` for single poems. Data in `src/data/poetry.json`. `scripts/lib/poem-wholes.json` holds how many lines each whole poem has, its last line, and the source; a new poem needs its row, or `npm run poetry` fails. `src/data/poetry-before.json` keeps the words of poems that were once cut short, for days and shared runs before they were mended.
 - Also: proverbs, myths, riddles, rhymes, recipes, letters, parables and facts have an `import-*.mjs` each. Facts are written for the site, each with its checked source (`scripts/lib/facts.json`).
 
 ## Quotes and idioms

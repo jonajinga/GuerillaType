@@ -21,14 +21,18 @@
    Empty lines (stanza breaks) are dropped rather than becoming blank
    paragraphs nobody can type. Lines lose trailing whitespace but keep
    leading indentation: many poems indent every other line (Keats,
-   Frost) and that indent is part of the intended formatting. */
+   Frost) and that indent is part of the intended formatting. The first
+   line loses its own: the engine passes over an indent as it comes to a
+   line, and nothing comes before the first, so its spaces would have to
+   be typed. */
 export function poemToLines(text) {
   if (!text) return [];
   return String(text)
     .replace(/\r\n?/g, "\n")
     .split("\n")
     .map((l) => l.replace(/[ \t]+$/, ""))
-    .filter((l) => l.trim());
+    .filter((l) => l.trim())
+    .map((l, i) => (i ? l : l.trimStart()));
 }
 
 /* A quote: one block, or its lines when it is verse (plans/copy.md,

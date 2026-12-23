@@ -32,6 +32,10 @@
      S. Noticing a mistake late (polish S2): the finding fires over 20 runs
         that kept what their mistakes cost, and stays quiet under 20 and
         when fixing takes longer.
+     T. Counts are whole and in order: with a skill track whose counts
+        have faded, no finding, here or in Stats' own lists, says a part
+        of a press; and the mix-ups lead with the one made most, though a
+        newer one weighs more in the drill.
      O. Ask the coach in the browser, with the service stubbed: only in the
         build with accounts. In the build without, the page and the scripts
         and styles it loads hold no word of it.
@@ -60,7 +64,8 @@ import { makeHistories, NOW, markers, runRecord } from "./lib/coach/histories.mj
 import { counted } from "../src/assets/js/stats/kept-range.js";
 import { countsAsRun } from "../src/assets/js/engine/run-counts.js";
 import { weakestKeys } from "../src/assets/js/engine/weak-keys.js";
-import { slowPairs } from "../src/assets/js/stats/slow-pairs.js";
+import { slowPairs, pairTriples } from "../src/assets/js/stats/slow-pairs.js";
+import { keyNumbers } from "../src/assets/js/stats/key-numbers.js";
 import { confusionPairs } from "../src/assets/js/engine/confusions.js";
 import { dayNumber } from "../src/assets/js/engine/typed-instead.js";
 import { measuredReadings, trendOf } from "../src/assets/js/stats/measured-view.js";
@@ -137,10 +142,9 @@ const expectFor = {
   "mix-ups"(p) {
     const rows = confusionPairs(p.typedInstead, { layout: p.settings.layout, last: p.typedInsteadDay, today: dayNumber(NOW) });
     const phone = scopeOf(p).runs[0].tch;
-    const row = rows.find((r) => !phone || r.tags.includes("neighbor"));
+    const shown = rows.filter((r) => !phone || r.tags.includes("neighbor")).slice(0, 3);
     const n = (want, typed) => Object.entries(p.typedInstead).reduce((a, [x, inner]) => a + (x.toLowerCase() === want ? Object.entries(inner).filter(([y]) => y.toLowerCase() === typed).reduce((b, [, c]) => b + c, 0) : 0), 0);
-    const ab = n(row.a, row.b), ba = n(row.b, row.a);
-    const [want, typed, c] = ab >= ba ? [row.a, row.b, ab] : [row.b, row.a, ba];
+    const [want, typed, c] = shown.map((row) => { const ab = n(row.a, row.b), ba = n(row.b, row.a); return ab >= ba ? [row.a, row.b, ab] : [row.b, row.a, ba]; }).sort((x, y) => y[2] - x[2])[0];
     return [`You pressed ${typed} for ${want} ${c} times.`, `You press ${typed} for ${want}`];
   },
   "kind-of-mistake"(p) {
@@ -1201,6 +1205,33 @@ console.log("R. Keys by layout and input");
   chk(ks(onKb)[0] === "q" && !ks(onKb).includes("p") && ks(onTouch)[0] === "p" && !ks(onTouch).includes("q"), "R. the Coach names the keyboard's weak key at the keyboard and the phone's on the phone", JSON.stringify([ks(onKb), ks(onTouch)]));
   chk(JSON.stringify(ks(plain)) !== JSON.stringify(ks(onKb)) && ks(plain).length > 0, "R. a profile with no track reads its whole table, as before", JSON.stringify(ks(plain)));
   chk((onKb.summary.pairs || []).some((x) => x.p === "ox") && !(onKb.summary.pairs || []).some((x) => x.p === "th"), "R. and the slow pairs likewise", JSON.stringify(onKb.summary.pairs));
+  /* ---- T. Counts are whole, and the most comes first ---- */
+  console.log("T. Counts");
+  {
+    /* A count with a part: "102.2 presses", "3.5 times", "over 12.4 runs",
+       or a fact that is a bare number with a part. */
+    const parts = (f) => [f.title, f.sub, ...f.facts.map((x) => x.join(": "))].filter((x) => /\d\.\d+ (?:press|time|run|day|week|mistake|word|lesson)/.test(x) || /: \d+\.\d+$/.test(x) || /1 (?:key|press) in \d+\.\d/.test(x));
+    const all = histories.flatMap((x) => results.get(x.name).findings.flatMap(parts));
+    chk(all.length === 0, "T. no finding of any history says a part of a count", all.join(" | "));
+    const fade = (t, by) => { const c = structuredClone(t); for (const m of [c.keys, c.bg]) for (const k of Object.keys(m)) m[k] = m[k].map((v, i) => (i < 5 ? v * by : v)); return c; };
+    const faded = { ...withTracks(false), skill: { tracks: { "qwerty|keyboard": fade(trackOf("q", "ox", 20), 0.6387) } } };
+    const m = scopedMaps(faded, { layout: "qwerty" });
+    const r = coach(faded, { now: NOW });
+    const keys = r.findings.find((f) => f.id === "weak-keys"), pairs = r.findings.find((f) => f.id === "weak-pairs");
+    chk(!Number.isInteger(m.perKey.q.n) && !!keys && !!pairs, "T. a track that has faded holds counts with a part, and the keys and pairs are still found", `${m.perKey.q.n} ${r.findings.map((f) => f.id)}`);
+    chk(keys && keys.facts[0][1].endsWith(` over ${Math.round(m.perKey.q.n)} presses`), "T. a weak key's presses are said whole", keys && JSON.stringify(keys.facts));
+    chk(r.findings.flatMap(parts).length === 0, "T. and no finding from the faded track says a part of a count", r.findings.flatMap(parts).join(" | "));
+    const e = { n: 41.3, errors: 3.7, sumMs: 8260.4, t: 40.6, tMs: 8120.2 };
+    const pr = slowPairs({ th: e, he: e }).rows, tr = pairTriples({ eth: e }, "th"), kn = keyNumbers({ q: { ...e, h0: 1.5 } }, {}).q;
+    chk(pr.every((x) => Number.isInteger(x.n) && Number.isInteger(x.timed)) && tr.length === 1 && Number.isInteger(tr[0].n) && [kn.n, kn.errors, kn.timedN, ...kn.hist].every(Number.isInteger), "T. the pairs, triples and keys that Stats lists are whole too", JSON.stringify([pr[0], tr[0], kn]));
+    /* As on the owner's page of December 23, 2026: w for e weighs most now, since
+       t for y, made more often, was made two weeks ago. */
+    const today = dayNumber(NOW);
+    const mixed = coach({ ...h.profile, typedInstead: { g: { f: 5 }, y: { t: 7 }, e: { w: 6 } }, typedInsteadDay: { g: { f: today }, y: { t: today - 14 }, e: { w: today - 5 } } }, { now: NOW }).findings.find((f) => f.id === "mix-ups");
+    chk(mixed && mixed.title === "You press t for y, w for e, and f for g" && mixed.sub === "You pressed t for y 7 times.", "T. the mix-ups lead with the most, in the title and the sentence", mixed && `${mixed.title} | ${mixed.sub}`);
+    chk(mixed && mixed.facts.slice(0, 3).map((x) => x.join(": ")).join("|") === "t for y: 7 times|w for e: 6 times|f for g: 5 times", "T. and in the rows", mixed && JSON.stringify(mixed.facts));
+    chk(mixed && mixed.go.href.endsWith("pairs=ew,ty,fg"), "T. the drill still starts with the pair that weighs most now", mixed && mixed.go.href);
+  }
 }
 
 /* ---- H. The browser half ---- */

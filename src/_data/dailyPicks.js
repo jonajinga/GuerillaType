@@ -98,6 +98,7 @@ import riddles from "./riddles.js";
 import twisters from "./twisters.js";
 import selfTalk from "./selfTalk.js";
 import poems from "./poems.js";
+import { poemBefore } from "../assets/js/engine/poem-before.js";
 import songs from "./songs.js";
 import rhymes from "./rhymes.js";
 import myths from "./myths.js";
@@ -286,6 +287,11 @@ function load({ themes = true } = {}) {
   const enc = encodeURIComponent;
   const rhymeText = shardTexts("src/data/rhymes"), twisterText = shardTexts("src/data/twisters");
   shardTexts("src/data/songs");
+  /* The poems that were cut short, and the day they were made whole: a
+     day before it keeps the pick it had, words and length and all. */
+  const poemsBefore = JSON.parse(fs.readFileSync(path.resolve("src/data/poetry-before.json"), "utf8"));
+  let today = "";
+  const poemOn = (p) => ({ ...p, ...poemBefore(poemsBefore, p.id, today) });
 
   /* For each kind: its list in a fixed order, and `make`, which gives a
      pick's own part ({ id, href, t, w, c, x }) or null where the text
@@ -318,7 +324,7 @@ function load({ themes = true } = {}) {
     },
     poem: {
       list: dealt(poems.filter((p) => fits(countWords(p.text), p.text.length)), (p) => p.id, 127),
-      make: (p) => ({ id: p.id, href: `/practice/?mode=poem&pid=${enc(p.id)}`, t: [p.title, p.author], w: countWords(p.text), c: p.text.length, x: p, o: opening(p.text) }),
+      make: (whole) => { const p = poemOn(whole); return { id: p.id, href: `/practice/?mode=poem&pid=${enc(p.id)}`, t: [p.title, p.author], w: countWords(p.text), c: p.text.length, x: p, o: opening(p.text) }; },
     },
     song: {
       list: dealt(songs.filter((s) => fits(s.words, s.chars)), (s) => s.id, 131),
@@ -459,6 +465,7 @@ function load({ themes = true } = {}) {
   for (let n = first; n <= last; n++) {
     const date = new Date(n * 864e5), year = date.getUTCFullYear(), month = date.getUTCMonth() + 1, i = n - first;
     const md = `${String(month).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+    today = `${year}-${md}`;
     const claimed = {};
     /* Whose day it is, if anyone's: the author of the pick the date
        brings, the speech's before the born or died. */

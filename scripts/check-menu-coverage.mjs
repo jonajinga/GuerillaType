@@ -691,8 +691,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const sorted = (a) => JSON.stringify([...a].sort());
   chk(secPages.every((s) => sorted(s.page.links.map((i) => i.href)) === sorted(s.groups.flatMap((g) => g.items).filter((i) => !i.searchOnly && !i.panelOnly).map((i) => i.href)) && s.page.groups.every((g) => !!g.label && !!g.line)),
     "J. every link of a section is in one of its titled groups, each with its line (the menu's own rows, panelOnly, are in none: release 407)", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
-  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Lessons", ["Picture stories"]], ["Training", ["Coach", "Letter practice", "Adaptive practice", "Training", "Change your layout"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]]]) && byId.learn.page.lead.id === "places",
-    "J. Learn: the large places, then Picture stories, what is left of Lessons (December 23, 2026), Training whole, and what is left of Drills and Challenges; the games are Play's (release 119), and Together is You's (the owner, 22 November 2026); Lessons keeps its anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
+  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Lessons", ["Picture stories", "Subjects"]], ["Training", ["Coach", "Letter practice", "Adaptive practice", "Training", "Change your layout"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]]]) && byId.learn.page.lead.id === "places",
+    "J. Learn: the large places, then Picture stories and Subjects, what is left of Lessons (December 23, 2026), Training whole, and what is left of Drills and Challenges; the games are Play's (release 119), and Together is You's (the owner, 22 November 2026); Lessons keeps its anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
   /* Browse (The whole site until release 125) comes first (N.1): since
      the menu review of 22 November 2026 it holds Today and Shelves, and
      with accounts This season's book, in both builds, so no group is
@@ -855,7 +855,12 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     { name: "390x844", viewport: { width: 390, height: 844 }, touch: true },
     { name: "1440x900", viewport: { width: 1440, height: 900 } },
   ];
-  const FITS = ["/menu/learn/"];
+  /* Learn's page fit one phone screen until Subjects joined it (decided
+     in the owner's place by the coordinating session, December 23, 2026).
+     It may scroll by one row and no more. Its last row starts above the
+     bar, so the page shows that there is more, and scrolled to its end
+     the whole row stands above the bar. */
+  const NEARLY = "/menu/learn/", ROW = 48, PEEK = 10;
   const fitReport = [], colReport = [];
   const bad = { everything: [], h1: [], links: [], repeat: [], words: [], groups: [], rowShape: [], rowSize: [], rowFit: [], counts: [], youValues: [], find: [], held: [], primary: [], back: [], sideways: [], current: [], errors: [] };
   let rowsSeen = 0, rowsAt390 = 0, findsTried = 0;
@@ -906,7 +911,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
         const words = got.words.replace(/\b0\/\d+ tasks done/, "0/N tasks done").replace(/\b0\/\d+ picks typed/, "0/N picks typed").trim();
         if (words !== allowed) bad.words.push(`${where}: "${got.words.slice(0, 200)}" wanted "${allowed.slice(0, 200)}"`);
         if (got.back || got.find) bad.back.push(`${where}: a way back or a find field on a section's page`);
-        if (size.name === "390x844") fitReport.push({ href: m.href, scroll: got.scroll, rowEnds: a ? Math.round(a.bottom) : 0, barTop: Math.round(got.barTop) });
+        if (size.name === "390x844") fitReport.push({ href: m.href, scroll: got.scroll, rowStarts: a ? Math.round(a.bottom - a.h) : 0, rowEnds: a ? Math.round(a.bottom) : 0, barTop: Math.round(got.barTop) });
       }
 
       if (ev) {
@@ -1027,8 +1032,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   chk(colReport.filter((r) => r.href === "/menu/you/").every((r) => r.lastBottom <= 900), "J. and every group of You's is in view at 1440 by 900, with nothing to scroll for", JSON.stringify(colReport.filter((r) => r.href === "/menu/you/")));
   chk(rowsAt390 > 100 && bad.rowFit.length === 0, `J. at 390 px no row's name wraps, and at no width is a name or a value cut short (${rowsAt390} rows at 390 px)`, bad.rowFit.slice(0, 4).join(" | "));
   console.log(`  ....  at 390 by 844: ${JSON.stringify(fitReport)}`);
-  chk(fitReport.length === (ON ? 4 : 3) && fitReport.every((r) => FITS.includes(r.href) === (r.scroll <= 0 && r.rowEnds <= r.barTop)),
-    "J. at 390 by 844 Learn's page fits one screen, its menu and the Everything row above the bar with nothing to scroll; Practice's, Compete's and the Library's are longer and scroll (releases 407 and 436)", fitReport.map((r) => `${r.href} scrolls ${r.scroll} px, row ends ${r.rowEnds}, bar ${r.barTop}`).join(" | "));
+  chk(fitReport.length === (ON ? 4 : 3) && fitReport.every((r) => r.rowEnds - Math.max(0, r.scroll) <= r.barTop && (r.href === NEARLY) === (r.scroll <= ROW)
+      && (r.href !== NEARLY || r.rowEnds <= r.barTop || r.rowStarts <= r.barTop - PEEK)),
+    "J. at 390 by 844 Learn's page scrolls by one row at most, and its last row starts above the bar; Practice's, Compete's, and the Library's are longer; and scrolled to its end each page shows its last row whole above the bar (releases 407 and 436; December 23, 2026)", fitReport.map((r) => `${r.href} scrolls ${r.scroll} px, last row ${r.rowStarts} to ${r.rowEnds}, bar ${r.barTop}`).join(" | "));
   chk(bad.everything.length === 0, "J. a section's page ends with one row, Everything in <section>, a link to that section's Everything page at every width, 44 px at least; the fold-out list of release 407 is gone from every page (release 436; the owner, December 11, 2026)", bad.everything.slice(0, 2).join(" | "));
   chk(bad.primary.length === 0, "J. no filled button on a section's page or an Everything page", bad.primary.slice(0, 2).join(" | "));
   chk(bad.back.length === 0, "J. a section's page has no way back and no find field; an Everything page's way back is its section's name, to its section's page, 44 px; You's and The site's have none", bad.back.slice(0, 2).join(" | "));

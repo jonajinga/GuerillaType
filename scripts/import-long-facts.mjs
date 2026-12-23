@@ -97,10 +97,41 @@ export function plainText(html) {
 }
 
 const UA = "GuerillaTypeFactCheck/1.0 (reads one page once for a checked fact)";
-async function get(url) {
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+/* A busy shared address answers HTTP 429 and says how long to wait; the
+   wait is kept, a few times. Any other refusal is final. */
+async function get(url, tries = 4) {
   const r = await fetch(url, { headers: { "user-agent": UA } });
+  if (r.status === 429 && tries > 1) {
+    await sleep(1000 * Math.min(120, Number(r.headers.get("retry-after")) || 20));
+    return get(url, tries - 1);
+  }
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
   return r.text();
+}
+
+/* A paper is cited by the page a person opens, at PubMed or PubMed
+   Central, and those pages turn programs away. The same library serves
+   the abstract, or the free paper, to programs at an address of its own,
+   and that is the one read here. */
+export function programAddress(url) {
+  const a = /^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/(\d+)\/$/.exec(url), p = /^https:\/\/www\.ncbi\.nlm\.nih\.gov\/pmc\/articles\/PMC(\d+)\/$/.exec(url);
+  const at = "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful";
+  return a ? `${at}/pubmed.cgi/BioC_json/${a[1]}/unicode` : p ? `${at}/pmcoa.cgi/BioC_json/PMC${p[1]}/unicode` : null;
+}
+/* The words of a paper in that service's form: its passages in order. */
+export function paperText(json) {
+  const out = [];
+  (function walk(x) {
+    if (Array.isArray(x)) x.forEach(walk);
+    else if (x && typeof x === "object") { if (Array.isArray(x.passages)) for (const q of x.passages) if (q.text) out.push(q.text); if (x.documents) walk(x.documents); }
+  })(JSON.parse(json));
+  if (!out.length) throw new Error("no words in the paper's record");
+  return out.join(" ").replace(/\s+/g, " ").trim();
+}
+async function sourceText(url) {
+  const at = programAddress(url);
+  return at ? paperText(await get(at)) : plainText(await get(url));
 }
 
 /* The article's body at its revision: the API's parse of that revision id,
@@ -138,7 +169,7 @@ export async function fetchFact(batch, f) {
     done.push("article");
   }
   if (!fs.existsSync(src)) {
-    fs.writeFileSync(src, plainText(await get(f.source.url)) + "\n");
+    fs.writeFileSync(src, (await sourceText(f.source.url)) + "\n");
     done.push("source");
   }
   return done;
