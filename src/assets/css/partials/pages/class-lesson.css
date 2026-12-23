@@ -1,0 +1,55 @@
+/* A class's lesson on the big screen (pages/class-lesson.js, on the
+   class's page): type for the back row, and two drawings. The bridge is a
+   stage (CLAUDE.md, December 23, 2026): a ground of its own in each theme
+   and five colors, --lb-1 to --lb-5, each 3 to 1 or better on it
+   (scripts/check-class-lesson.mjs holds them). Its keys, and the hands,
+   are in the theme's ink and paper, with the first color for what is lit. */
+.class-lesson{--lb-ground:#F8E7C6;--lb-1:#C8402F;--lb-2:#8E4B3C;--lb-3:#2F7480;--lb-4:#3F7A4B;--lb-5:#8A6414;
+  position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:clamp(12px,2.6vh,32px) clamp(16px,3.4vw,56px);border:0;border-radius:0;background:var(--bg-0);color:var(--fg-0);overflow:auto}
+@supports (color:light-dark(#000,#fff)){.class-lesson{--lb-ground:light-dark(#F8E7C6,#17223A);--lb-1:light-dark(#C8402F,#E8705E);--lb-2:light-dark(#8E4B3C,#C08A78);--lb-3:light-dark(#2F7480,#5FA8BC);--lb-4:light-dark(#3F7A4B,#66AD7C);--lb-5:light-dark(#8A6414,#D9B46A)}}
+.class-lesson[open]{display:flex;flex-direction:column;gap:clamp(12px,2.4vh,28px)}
+.class-lesson__head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-2) var(--space-5)}
+.class-lesson__title{margin:0;font-size:clamp(1.75rem,min(5vw,8vh),4.5rem);line-height:1.1;letter-spacing:-.02em;outline:0;overflow-wrap:anywhere}
+.class-lesson__title b{margin-right:.2em;font-size:1.9em;line-height:.9;vertical-align:-.12em}
+.class-lesson__acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);font-size:clamp(1rem,1.8vw,1.75rem);font-variant-numeric:tabular-nums}
+.class-lesson__acts .btn{min-height:clamp(44px,7vh,68px);padding-inline:clamp(16px,2vw,32px);font-size:inherit}
+.class-lesson__go{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-4) 0 0}
+.class-lesson__step{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,36px);text-align:center}
+.class-lesson__step[hidden]{display:none}
+.class-lesson__code{margin:0;font-size:clamp(3.25rem,min(18vw,34vh),17rem);font-weight:var(--fw-bold);line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.class-lesson__line{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1em;margin:0;font-size:clamp(1.125rem,min(3.4vw,5vh),2.75rem);line-height:1.3}
+.class-lesson__line:empty{display:none}
+.class-lesson__heads{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(4px,.8vw,12px)}
+.class-lesson__heads .disc{width:clamp(2rem,min(5vw,8vh),4.5rem);height:clamp(2rem,min(5vw,8vh),4.5rem)}
+.class-lesson__type{margin:0;font-family:var(--font-typing);font-size:clamp(2rem,min(7.4vw,18vh),7rem);line-height:1.3;color:var(--fg-2);outline:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.class-lesson__type .is-typed{color:var(--fg-0);font-weight:var(--fw-bold)}
+.class-lesson__type i{display:inline-block;width:.07em;height:1em;margin:0 .02em;vertical-align:-.14em;background:var(--lb-1)}
+.ls{display:block;width:100%;height:100%}
+.class-lesson__step[data-step="key"]{justify-content:flex-start}
+.ls-hands{flex:1;min-height:0;font-family:var(--font-ui,inherit)}
+.ls-hands text{fill:var(--fg-2);font-size:32px;font-weight:600}
+.ls-cap{fill:var(--bg-2)}.ls-side{fill:var(--bg-3,var(--rule))}
+.is-known .ls-cap{fill:var(--rule)}.is-known text{fill:var(--fg-0)}
+.is-on .ls-cap,.is-on .ls-side{fill:var(--lb-1)}.ls-hands .is-on text{fill:var(--bg-0);font-size:42px;font-weight:700}
+.ls-edge{fill:none;stroke:var(--bg-0);stroke-width:78;stroke-linecap:round}
+.ls-finger{fill:none;stroke:color-mix(in srgb,var(--fg-0) 82%,var(--bg-0));stroke-width:64;stroke-linecap:round}
+.ls-palm{fill:color-mix(in srgb,var(--fg-0) 82%,var(--bg-0))}
+.ls-finger.is-on{stroke:var(--lb-1)}
+.ls-nail{fill:var(--bg-0);opacity:.35}
+.class-lesson[data-at="bridge"]{background:var(--lb-ground)}
+.class-lesson__scene{position:relative;flex:1;align-self:stretch;min-height:0;aspect-ratio:1440/680;max-width:100%;margin-inline:auto}
+#lesson-bridge{position:absolute;inset:0}
+.class-lesson__gorilla{position:absolute;left:calc(var(--x,0)*100%);top:calc(var(--y,0)*100%);width:10.3%;transform:translate(-50%,-94%)}
+.class-lesson__gorilla .mascot,.class-lesson__gorilla svg{display:block;width:100%;height:auto}
+.lb-far{fill:var(--lb-2);opacity:.22}.lb-water{fill:var(--lb-3)}.lb-wave{fill:none;stroke:var(--lb-ground);stroke-width:7;stroke-linecap:round;opacity:.5}
+.lb-rock{fill:var(--lb-2)}.lb-leaf{fill:var(--lb-4)}.lb-flag{fill:var(--lb-1)}
+.lb-rope{fill:none;stroke:var(--lb-5);stroke-width:6;stroke-linecap:round}.lb-rope--thin{stroke-width:2.5}
+.lb-side{fill:var(--lb-5)}.lb-cap{fill:var(--bg-0)}
+.ls-bridge text{fill:var(--fg-0);font-size:22px;font-weight:700;text-anchor:middle}
+.lb-key[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion="off"]) .class-lesson__gorilla{transition:left .9s ease-in-out,top .9s ease-in-out}
+  html:not([data-motion="off"]) .ls-hands.is-pressed .ls-hand .is-on{animation:ls-press .22s ease-out}
+}
+@keyframes ls-press{50%{transform:translateY(10px)}}
+@media (max-width:767px){.class-lesson__scene{flex:none;width:100%}.class-lesson__acts{width:100%}.class-lesson__acts .btn{flex:1}.class-lesson__acts span{white-space:nowrap}}

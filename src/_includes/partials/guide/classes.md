@@ -8,6 +8,18 @@ A class lets a teacher, or another adult in charge of pupils, see how each pupil
 
 The class's page shows the address to join at under the code. Copy link copies that address with the code in it, and Show large fills the screen with the address and the code for the room to read.
 
+### Teach a lesson on the big screen
+
+**Start the lesson**, on the class's page, fills the screen with five steps for the room to follow. Choose the keys to teach and the class's keyboard, then press Start, which sets those keys as the class's work.
+
+1. **Join.** The address, the code, and a picture for each pupil who is in.
+2. **The new keys.** One key at a time, with the finger that types it lit. Say the finger aloud, and have everyone press the key.
+3. **Type together.** One short line, made only of keys taught so far.
+4. **Practice.** Pupils press Start it on their own Practice, and the class builds a bridge of keys. It grows with the minutes the class types and with each pupil who finishes the work.
+5. **Stop.** Hands off the keys, and what was learned.
+
+Press **Next** to go on, or the Right Arrow or Page Down key, as a presenter's remote does. The lesson shows no pupil's name and makes no sound. A pupil's minutes come at most every five minutes, so the bridge grows in small jumps. Closed by mistake, the lesson goes on from the same tab.
+
 ### Join a class
 
 Pupils type the code on [Join a class](/classes/join/), with no account; the site picks a name for each, which only the teacher and that pupil see.
@@ -27,11 +39,11 @@ Each pupil on a shared computer has a place of their own. Join a class, and the 
 
 ### What the teacher sees
 
-The teacher sees each pupil's lessons passed, speed and accuracy, minutes typed this week and five weakest keys, and nothing they type. Speed and accuracy are over the last 30 runs, and minutes are since Monday. A pupil's browser sends these when Practice opens and after a run. Names are the site's, so ask each pupil which name is theirs.
+The teacher sees each pupil's lessons passed, speed and accuracy, minutes typed this week and five weakest keys, and nothing they type. Speed and accuracy are over the last 30 runs, and minutes are since Monday. A pupil's browser sends these when Practice opens, soon after they type and then at most every five minutes, and as they leave the site. Names are the site's, so ask each pupil which name is theirs.
 
 ### Set work for pupils
 
-The teacher can set one piece of work at a time, a lesson stage, a test, Training or adaptive practice, and it shows at the top of each pupil's Practice until they have done it. A lesson stage is done when every lesson in it is passed; a test, Training or adaptive practice when the pupil has typed it once since the teacher set it.
+The teacher can set one piece of work at a time, new keys such as D and K, a lesson stage, a test, Training or adaptive practice, and it shows at the top of each pupil's Practice until they have done it. New keys and a lesson stage are done when every lesson in them is passed; a test, Training or adaptive practice when the pupil has typed it once since the teacher set it.
 
 ### Leave or close a class
 

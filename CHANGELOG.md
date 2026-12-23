@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (class-lesson): a lesson on the big screen (2026-12-23)
+
+- Start the lesson, on a class's page (pages/class-lesson.js, src/classes-class.njk): join, the new keys, a line typed together, the bridge, and stop. The drawings are viz/lesson-scenes.js, from the layout tables, so every keyboard with the letters a to z has them. No migration, no new route, nothing new about a pupil.
+- A piece of work may be named for its keys (social/class-pieces.js, kind "piece"): 11 pieces, from F and J to every letter. A piece's place in the list is permanent.
+- The bridge is counted from the summaries the class page reads already. The class is read every 10 seconds while it joins (10 minutes at most), every half minute at the bridge, and not at all between.
+- The owner's decision of December 23, 2026: CLAUDE.md and docs/rules.md name the bridge as a stage with its own ground and five colors, where the gorilla may walk, with no sound.
+- The new gate, `class-lesson`, reads every key of every piece on every keyboard offered, and plays a lesson in a browser.
+
 ## Release TBA (long-facts-inventions): fifty long facts about inventions (2026-12-23)
 
 - The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.

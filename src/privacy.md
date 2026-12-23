@@ -50,6 +50,7 @@ All of it:
 - The id of a conversation with me, for the tab you chatted in only, in its `sessionStorage`.{% endif %}{% endif %}
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
 {%- if site.accounts.enabled %}
+- On a class's page, how far the lesson on the big screen has come, for this tab only, in its `sessionStorage`: the keys, the step, and each pupil's minutes when it began, so the class's own can be counted. It goes when the lesson ends.
 - Signed in, the rank this browser last sent to your account and when, and what your account answered, the rank your ranked runs have earned and the day your rank shows to others, kept for this tab only, in its `sessionStorage`, so the next page does not send an unchanged rank again.
 - Signed in, your coins as your account last gave them, which of your profiles have sent the gear and coins they counted (see Trades), and any such count that waits to be sent.{% endif %}
 {%- if site.accounts.enabled %}

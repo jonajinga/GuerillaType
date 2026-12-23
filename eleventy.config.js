@@ -320,6 +320,8 @@ const CSS_ORDER = [
   "pages/site-pages.css",
   /* The About page (the owner's request of December 13, 2026). */
   "pages/about.css",
+  /* A class's lesson on the big screen (pages/class-lesson.js). */
+  "pages/class-lesson.css",
   "components/social.css",
   "components/people.css",
   "print.css",

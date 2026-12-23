@@ -377,7 +377,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       await p.selectOption("#work-kind", "training");
       await p.click("#work-set");
       await p.waitForFunction(() => document.getElementById("family-work-what").textContent === "Training: letter practice", null, { timeout: 10000 }).catch(() => {});
-      chk(J(kinds) === J(["A lesson stage", "A test", "Training", "Adaptive practice"]) && work && J(work.work) === J({ kind: "training" }), "the maker sets the same kinds of work as a teacher", J(work));
+      chk(J(kinds) === J(["New keys", "A lesson stage", "A test", "Training", "Adaptive practice"]) && work && J(work.work) === J({ kind: "training" }), "the maker sets the same kinds of work as a teacher", J(work));
       await ctx.close();
     }
 

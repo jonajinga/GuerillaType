@@ -185,6 +185,7 @@
     "popular-passages": "node scripts/check-popular-passages.mjs",
     "classes": "node scripts/check-classes.mjs",
     "class-rush": "node scripts/check-class-rush.mjs",
+    "class-lesson": "node scripts/check-class-lesson.mjs",
     "group-cost": "node scripts/check-group-cost.mjs",
     "families": "node scripts/check-families.mjs",
     "speaks": "node scripts/check-speaks.mjs",

@@ -38,6 +38,7 @@
    (FAMILY_FIELDS). */
 
 import { STAGES, stageIds } from "../engine/course.js";
+import { pieceName, pieceOf } from "./class-pieces.js";
 import { MAX_WPM, WEAK_KEYS, isKeyChar } from "./progress-link.js";
 import { wholeAccuracy } from "../util/number-look.js";
 
@@ -76,7 +77,7 @@ export function normalizeCode(s) {
 export const miswritten = (s) => /[01ILO]/i.test(String(s == null ? "" : s));
 
 export const TEST_SETUPS = { time: [15, 30, 60, 120], words: [10, 25, 50, 100] };
-export const WORK_KINDS = ["stage", "test", "training", "adaptive"];
+export const WORK_KINDS = ["piece", "stage", "test", "training", "adaptive"];
 
 const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 const sameFields = (o, want) => {
@@ -94,6 +95,10 @@ export function checkWork(w) {
     if (!sameFields(w, ["kind", "stage"]) || !Number.isInteger(w.stage) || w.stage < 1 || w.stage > STAGES.length) return null;
     return { kind: "stage", stage: w.stage };
   }
+  if (w.kind === "piece") {
+    if (!sameFields(w, ["kind", "piece"]) || !pieceOf(w.piece)) return null;
+    return { kind: "piece", piece: w.piece };
+  }
   if (w.kind === "test") {
     if (!sameFields(w, ["kind", "mode", "n"]) || !TEST_SETUPS[w.mode] || !TEST_SETUPS[w.mode].includes(w.n)) return null;
     return { kind: "test", mode: w.mode, n: w.n };
@@ -109,6 +114,7 @@ export function workText(w) {
     const s = STAGES[w.stage - 1];
     return s ? s.label : "";
   }
+  if (w.kind === "piece") return pieceOf(w.piece) ? `Keys: ${pieceName(pieceOf(w.piece))}` : "";
   if (w.kind === "test") return w.mode === "time" ? `A ${w.n}-second test` : `A ${w.n}-word test`;
   if (w.kind === "training") return "Training: letter practice";
   if (w.kind === "adaptive") return "Adaptive practice";
@@ -120,17 +126,21 @@ export function stageLessons(stage) {
   return stageIds(STAGES[stage - 1]);
 }
 
+/* The lessons of a stage or of a piece, which is work done by passing
+   each of them; null for any other kind. */
+const lessonsOf = (w) => (w.kind === "stage" ? stageLessons(w.stage) : w.kind === "piece" ? pieceOf(w.piece).ids : null);
+
 const passedSet = (profile) => new Set(Object.keys((profile && profile.lessonBests) || {}).filter((k) => /^\d+$/.test(k)).map(Number));
 const runsSince = (profile, at) => ((profile && profile.sessions) || []).filter((s) => s && typeof s.at === "string" && (!at || s.at >= at));
 
-/* Whether this profile has done the work, set at `at` (ISO). A stage is
-   done when every lesson in it is passed, whenever; anything else by a
+/* Whether this profile has done the work, set at `at` (ISO). A stage or a
+   piece is done when every lesson in it is passed, whenever; anything else by a
    run since the work was set. */
 export function workDone(w, at, profile) {
   if (!w) return false;
-  if (w.kind === "stage") {
+  const ids = lessonsOf(w);
+  if (ids) {
     const passed = passedSet(profile);
-    const ids = stageLessons(w.stage);
     return ids.length > 0 && ids.every((id) => passed.has(id));
   }
   const runs = runsSince(profile, at);
@@ -142,13 +152,13 @@ export function workDone(w, at, profile) {
   return false;
 }
 
-/* Where Start it goes: the stage's first lesson not yet passed, the
+/* Where Start it goes: the stage's or the piece's first lesson not yet passed, the
    test, Training or the adaptive mode, on Practice. */
 export function workHref(w, profile) {
   if (!w) return "/practice/";
-  if (w.kind === "stage") {
+  const ids = lessonsOf(w);
+  if (ids) {
     const passed = passedSet(profile);
-    const ids = stageLessons(w.stage);
     const next = ids.find((id) => !passed.has(id)) ?? ids[0];
     return `/practice/?lesson=${next}`;
   }
