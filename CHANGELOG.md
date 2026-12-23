@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (results-tables): tables in Words and What to train (2026-12-23)
+
+- `stats/run-tables.js`, new, puts the shared table under Every word (it was Each word) and Keys to work on. It is asked for when a section that has one opens.
+- Missed or Slow says what the small keyboard is tinted by, where a run has both; until now one tint stood for either. The sentence under it is two figures, Average key and Slowest. Which keys are named, and the presses that takes, did not change.
+- What is chosen is kept as `preferences.charts.keys` and `charts.words`; the four places on the card share one reader and one writer (`choicesOf`, `keepChoices` in util/chart-choices.js).
+- results-details gains K. onscreen-keyboard, results-card (H), coach, engine-math, and tooltips read the new row.
+
 ## Release 845: Against your record is a chart of the runs (2026-12-23)
 
 - `stats/record-chart.js`, new, hands the shared chart every kept run of the test, this one last. `viz/chart.js` learned dots, a level line of a second kind, a view with a fixed top and foot, and a further choice in the Show list (`sets`). Its code is asked for when the section opens.

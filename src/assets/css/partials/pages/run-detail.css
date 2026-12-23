@@ -58,6 +58,7 @@
 /* At a larger text size its two words stand one over the other, whole. */
 .run-chart__views{margin-right:auto;flex-wrap:wrap}
 .run-chart__views > .seg__opt{padding-inline:.6rem}
+.run-chart__views[hidden]{display:none}
 .run-chart__btn[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
 .run-chart__show::after{content:"";width:.45em;height:.45em;margin:-.25em 0 0 .6em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .run-chart__list{position:absolute;right:0;top:calc(100% + 4px);z-index:var(--z-popover);display:flex;flex-direction:column;box-sizing:border-box;width:max-content;min-width:min(16rem,100%);max-width:100%;padding:4px;background:var(--bg-0);border:1px solid var(--rule-soft);border-radius:var(--radius);box-shadow:var(--shadow-2)}

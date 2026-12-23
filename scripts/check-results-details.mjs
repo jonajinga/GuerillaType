@@ -41,6 +41,11 @@
         belongs to and what that pays; a run that moved none shows the one
         nearest its end, today's or this week's, with a press where one run
         finishes it.
+     K. The two tables. Every word is In order or a table, slowest first, a row
+        for each word. Keys to work on shows the keys missed or the slow ones,
+        and a table of every key; its figures are the average key and the
+        slowest. Each choice is kept, nothing of them is asked for before the
+        section opens, and nothing is cut at 320 or 390 px.
      J. Each heading has one icon, 20 px, 12 px before its name, and the names
         start at one edge.
 
@@ -225,6 +230,29 @@ await Promise.all([
       return { fresh: only.name, noPress: only.finish, week: week.name, year: M.nearestTask({ list: [fresh.list[0]] }), name: one.name, go: one.finish.href, none: M.nearestTask({ list: [snap.list[1]] }), lead: box.querySelector(".results__mission-lead").textContent, rows: box.querySelectorAll(".results__mission").length, press: box.querySelector(".results__mission-finish").textContent, plus: !!box.querySelector(".results__mission-gain") };
     });
     chk(near.name === "Type 10 minutes" && near.go === "/practice/?mode=time&duration=120" && near.none === null && near.lead === "Nearest" && near.rows === 1 && near.press === "Take a 2-minute test" && !near.plus, "I. a run that moved none shows the task nearest its end, under Nearest, with the run that finishes it", JSON.stringify(near));
+    /* K. The keys, on a run that missed some. */
+    const keysNow = () => p.evaluate(() => { const r = document.getElementById("results-keys-row"), c = (e) => e.textContent.trim(), t = r.querySelector("[data-keys-table] table"), k = [...r.querySelectorAll(".results__weakkey")].map((e) => e.dataset.tip || ""); return { on: [...r.querySelectorAll(".run-chart__bar button")].filter((b) => b.checkVisibility()).map((b) => `${c(b)} ${b.getAttribute("aria-pressed")}`), label: (r.querySelector(".results__slowkb") || { getAttribute: () => "" }).getAttribute("aria-label"), board: !!r.querySelector(".results__slowkb") && r.querySelector(".results__slowkb").checkVisibility(), marked: k, figs: c(r.querySelector(".results__weakavg")).replace(/\s+/g, " "), cap: t && t.checkVisibility() ? c(t.caption) : "", heads: t ? [...t.tHead.rows[0].cells].map(c).join() : "", rows: t ? [...t.tBodies[0].rows].map((x) => [...x.cells].map(c)) : [], side: document.documentElement.scrollWidth - innerWidth }; });
+    await prefs(p, { cardSections: null, coachCard: null, resultSections: null, resultDetailsOpen: false });
+    await go(p);
+    p.asked.length = 0;
+    await type(p, { wrongEvery: 7 });
+    const early = asked(p, /run-tables/);
+    await p.evaluate(() => { document.getElementById("tt-results-details").open = true; document.getElementById("results-sec-coaching").open = true; });
+    await p.waitForTimeout(400);
+    const k1 = await keysNow();
+    chk(!early && asked(p, /run-tables/) && !asked(p, /data-table/) && k1.on.at(-1) === "Table false" && /^Average key \d+ ms Slowest \S+ \d+ ms$/.test(k1.figs) && /^Keyboard with the keys you missed marked: /.test(k1.label) && k1.marked.length > 0 && k1.marked.every((x) => /missed \d+ of \d+$/.test(x)), "K. the keyboard opens on the keys missed, with the average key and the slowest under it, and its code is asked for then", JSON.stringify([early, k1]));
+    const twoLooks = k1.on.length === 3;
+    if (twoLooks) {
+      await p.click('[data-keys-view="slow"]');
+      const k2 = await keysNow();
+      chk(k1.on.join() === "Missed true,Slow false,Table false" && k2.on.join() === "Missed false,Slow true,Table false" && /^Keyboard with your slow keys marked: /.test(k2.label) && k2.marked.length > 0, "K. Slow marks the slow keys in their place", JSON.stringify(k2));
+    }
+    await p.click("[data-keys-as-table]");
+    await p.waitForSelector("[data-keys-table] table", { timeout: 10000 }).catch(() => {});
+    const k3 = await keysNow(), store = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences.charts);
+    chk(!k3.board && k3.on.join() === "Table true" && k3.cap === "Every key in this run" && k3.heads === "Key,Presses,Missed,Average" && k3.rows.length >= 10 && k3.rows.every((x, i) => !i || Number(x[2]) <= Number(k3.rows[i - 1][2])) && k3.side <= 0 && store.keys.table === true && (!twoLooks || store.keys.view === "slow"), "K. Table has a row for each key, most missed first, and what was chosen is kept", JSON.stringify([k3, store]));
+    await p.click("[data-keys-as-table]");
+    chk((await keysNow()).board, "K. and Table, pressed again, brings the keyboard back");
     chk(near.fresh === "first" && !near.noPress && near.week === "week" && near.year === null, "I. a task begun comes before one that is not, then the first of today's; the year's is left out, and there is no press where no one run finishes it", JSON.stringify(near));
     const icons = await p.evaluate(() => { document.getElementById("tt-results-details").open = true; return [...document.querySelectorAll(".results__section:not([hidden]) > summary")].map((s) => { const i = [...s.querySelectorAll("svg")].filter((x) => x !== s.lastElementChild), h = s.querySelector("h3").getBoundingClientRect(), b = i[0] ? i[0].getBoundingClientRect() : { width: 0, right: 0 }; return { n: i.length, w: Math.round(b.width), gap: Math.round(h.left - b.right), left: Math.round(h.left), hush: !!i[0] && i[0].getAttribute("aria-hidden") === "true", art: i[0] ? i[0].innerHTML : "" }; }); });
     chk(icons.length >= 6 && icons.every((i) => i.n === 1 && i.w === 20 && i.gap === 12 && i.hush && i.left === icons[0].left) && new Set(icons.map((i) => i.art)).size === icons.length, "J. each heading has one icon of its own, 20 px, 12 px before a name that starts at the same edge on every row", JSON.stringify(icons.map(({ art, ...i }) => i)));
@@ -250,11 +278,28 @@ await Promise.all([
     }
     await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
     const d = await inside(p);
-    chk(d.rows.slice(0, 4).join() === "Missed words,Slowest words,Characters,Each word", "F. Words gives the missed words, the slowest, the characters, then every word", d.rows.join());
+    chk(d.rows.slice(0, 4).join() === "Missed words,Slowest words,Characters,Every word", "F. Words gives the missed words, the slowest, the characters, then every word", d.rows.join());
     chk(d.missed && d.missed.words.join() === [words[a], words[b]].join() && /^2\/55 /.test(d.missed.text) && d.missed.button === "Practice my mistakes", "F. the missed words by name, with Practice my mistakes beside them", JSON.stringify(d.missed));
     chk(d.slowest && d.slowest.words.length === 3 && d.slowest.words[0] === words[c] && /^\S+ \d+, \S+ \d+, \S+ \d+$/.test(d.slowest.text) && d.slowest.button === "Practice slow words", "F. the three slowest by name with their speeds, and Practice slow words beside them", JSON.stringify([words[c], d.slowest]));
     chk(!d.also.includes("Practice slow words"), "F. and it is not said again at the foot of the card", d.also.join());
     chk(/^2 mistakes ?\d+ correct 1 incorrect 0 extra 0 missed 1 fixed$/.test(d.chars), "F. the characters say the mistakes once, and how many were fixed", d.chars);
+    /* K, on this run. */
+    const see = (row, box) => p.evaluate(([row, box]) => { const r = document.querySelector(row), t = r.querySelector(`${box} table`), c = (e) => e.textContent.trim(); return { on: [...r.querySelectorAll(".run-chart__bar button")].filter((b) => b.checkVisibility()).map((b) => `${c(b)} ${b.getAttribute("aria-pressed")}`), high: [...r.querySelectorAll(".run-chart__bar button")].filter((b) => b.checkVisibility()).every((b) => b.getBoundingClientRect().height >= 43.5), cap: t && t.checkVisibility() ? c(t.caption) : "", heads: t ? [...t.tHead.rows[0].cells].map(c) : [], sort: t ? [...t.tHead.rows[0].cells].map((e) => e.getAttribute("aria-sort") || "").join() : "", rows: t ? [...t.tBodies[0].rows].map((x) => [...x.cells].map(c)) : [], all: (r.querySelector("[data-all]") || { textContent: "" }).textContent, side: document.documentElement.scrollWidth - innerWidth, cut: t ? [...t.querySelectorAll("th, td")].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth).length : 0, marked: [...r.querySelectorAll(".results__weakkey")].map((e) => e.dataset.tip), label: (r.querySelector(".results__slowkb") || { getAttribute: () => "" }).getAttribute("aria-label") }; }, [row, box]);
+    const kept = () => p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences.charts || {});
+    await p.waitForTimeout(300);
+    const w0 = await see("#results-words-row", "[data-words-table]");
+    await p.click('#results-words-row [data-words-as="table"]');
+    await p.waitForSelector("[data-words-table] table", { timeout: 10000 }).catch(() => {});
+    const w1 = await see("#results-words-row", "[data-words-table]"), w1kept = await kept();
+    chk(w0.on.join() === "In order true,Table false" && !w0.cap && w1.on.join() === "In order false,Table true" && w1.high && /^Every word of this run, speed in wpm$/.test(w1.cap) && w1.heads.join() === "Word,Speed,Mistakes,Fixed" && w1.sort === ",ascending,," && w1.rows.length === 12 && w1.all === "All 55 rows" && w1.rows[0][0] === words[c] && w1.rows.every((x, i) => !i || !x[1] || Number(x[1]) >= Number(w1.rows[i - 1][1])), "K. Every word is In order, or a table that opens on the slowest", JSON.stringify([w0.on, w1]));
+    await p.click('#results-words-row [data-sort="errors"]');
+    const w2 = await see("#results-words-row", "[data-words-table]");
+    chk(w2.rows.slice(0, 2).map((x) => `${x[0]} ${x[2]} ${x[3]}`).sort().join() === [`${words[a]} 1 Yes`, `${words[b]} 1 No`].sort().join() && w2.rows[2][2] === "0" && w2.rows[2][3] === "", "K. sorted by mistakes, the two words that had one come first, one fixed and one left in", JSON.stringify(w2.rows.slice(0, 3)));
+    await p.setViewportSize({ width: 320, height: 800 });
+    const w3 = await see("#results-words-row", "[data-words-table]");
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.click('#results-words-row [data-words-as="strip"]');
+    chk(w1.side <= 0 && !w1.cut && w3.side <= 0 && !w3.cut && w1kept.words && w1kept.words.table === true, "K. nothing of it is cut at 390 or 320 px, and the choice is kept", JSON.stringify([w1.cut, w3.cut, w3.side, w1kept]));
     chk(!d.tiles && d.all && d.all.text === "All 55 words" && d.all.open === "false", "F. the words of a long run are behind a button that says how many", JSON.stringify([d.tiles, d.all]));
     await p.click("#results-words-all");
     const opened = await inside(p);

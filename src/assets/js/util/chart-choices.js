@@ -51,24 +51,32 @@ export function runChoices(prefs = prefsNow()) {
   };
 }
 
-/* The chart of a test's runs, in Against your record: the two level lines that
-   can be turned off, Speed or Accuracy, how many runs, and the table. Kept as
-   `charts.record`. */
-const RECORD = { off: ["usual", "best"], view: ["speed", "accuracy"], runs: ["30", "10", "all"], by: ["run", "speed", "accuracy"] };
-const NEWEST = { by: "run", dir: "desc" };
-export function recordChoices(prefs = prefsNow()) {
-  const c = map(map(map(prefs).charts).record), sort = map(c.sort), one = (k) => (RECORD[k].includes(c[k]) ? c[k] : RECORD[k][0]);
-  return { off: Array.isArray(c.off) ? RECORD.off.filter((id) => c.off.includes(id)) : [], view: one("view"), runs: one("runs"), table: c.table === true,
-    sort: RECORD.by.includes(sort.by) ? { by: sort.by, dir: sort.dir === "asc" ? "asc" : "desc" } : { ...NEWEST } };
+/* The other places on the card with a table or a view, each kept under its own
+   name in `charts`: "record", the chart of a test's runs (the two level lines
+   that can be turned off, Speed or Accuracy, how many runs, and the table);
+   "keys", Keys to work on (Missed or Slow, and the table); and "words", Every
+   word (In order, or the table). The first of each list is the default, and
+   `first` is how the table opens. */
+const PLACES = {
+  record: { off: ["usual", "best"], view: ["speed", "accuracy"], runs: ["30", "10", "all"], by: ["run", "speed", "accuracy"], first: { by: "run", dir: "desc" } },
+  keys: { view: ["missed", "slow"], by: ["key", "n", "missed", "ms"], first: { by: "missed", dir: "desc" } },
+  words: { by: ["word", "speed", "errors", "fixed"], first: { by: "speed", dir: "asc" } },
+};
+export function choicesOf(place, prefs = prefsNow()) {
+  const P = PLACES[place], c = map(map(map(prefs).charts)[place]), sort = map(c.sort), out = { table: c.table === true };
+  if (P.off) out.off = Array.isArray(c.off) ? P.off.filter((id) => c.off.includes(id)) : [];
+  for (const k of ["view", "runs"]) if (P[k]) out[k] = P[k].includes(c[k]) ? c[k] : P[k][0];
+  out.sort = P.by.includes(sort.by) ? { by: sort.by, dir: sort.dir === "asc" ? "asc" : "desc" } : { ...P.first };
+  return out;
 }
-export const keepRecordChoices = (next) => !!updateActive((p) => {
+export const keepChoices = (place, next) => !!updateActive((p) => {
   p.preferences = p.preferences || {};
-  const charts = { ...map(p.preferences.charts) }, out = {}, off = RECORD.off.filter((id) => (next.off || []).includes(id));
+  const P = PLACES[place], charts = { ...map(p.preferences.charts) }, out = {}, off = (P.off || []).filter((id) => (next.off || []).includes(id));
   if (off.length) out.off = off;
-  for (const k of ["view", "runs"]) if (RECORD[k].indexOf(next[k]) > 0) out[k] = next[k];
+  for (const k of ["view", "runs"]) if (P[k] && P[k].indexOf(next[k]) > 0) out[k] = next[k];
   if (next.table) out.table = true;
-  if (next.sort && RECORD.by.includes(next.sort.by) && !(next.sort.by === NEWEST.by && next.sort.dir === NEWEST.dir)) out.sort = { by: next.sort.by, dir: next.sort.dir };
-  if (Object.keys(out).length) charts.record = out; else delete charts.record;
+  if (next.sort && P.by.includes(next.sort.by) && !(next.sort.by === P.first.by && next.sort.dir === P.first.dir)) out.sort = { by: next.sort.by, dir: next.sort.dir };
+  if (Object.keys(out).length) charts[place] = out; else delete charts[place];
   if (Object.keys(charts).length) p.preferences.charts = charts; else delete p.preferences.charts;
   return p;
 });
