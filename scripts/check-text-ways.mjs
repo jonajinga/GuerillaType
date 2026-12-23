@@ -678,7 +678,16 @@ await seedTexts(p, [LONGCH]);
   await p.click("#tt-stage").catch(() => {});
   await p.focus("#tt-input").catch(() => {});
   const drawnBefore = await p.evaluate(() => document.querySelectorAll("#tt-text .tt-char").length);
-  await p.keyboard.type(target.slice(0, 12000), { delay: 1 });
+  /* A key deep in the chapter costs about what one costs at its start: each
+     takes its own frame, so what grows with the letters drawn shows here
+     (60 to 75 ms a key on December 22, 2026, against 10 in a short text). */
+  const perKey = async (from, n) => { const t = Date.now(); await p.keyboard.type(target.slice(from, from + n)); return (Date.now() - t) / n; };
+  await p.keyboard.type(target.slice(0, 200), { delay: 1 });
+  const early = await perKey(200, 200);
+  await p.keyboard.type(target.slice(400, 11800), { delay: 1 });
+  const late = await perKey(11800, 200);
+  chk(late <= early + 8, "F. a key deep in the chapter costs what one costs at its start", `${early.toFixed(1)} ms a key at the start, ${late.toFixed(1)} after 11,800`);
+  console.log(`  NOTE  ${early.toFixed(1)} ms a key at the start, ${late.toFixed(1)} after 11,800`);
   await p.waitForTimeout(800);
   const drawnAfter = await p.evaluate(() => document.querySelectorAll("#tt-text .tt-char").length);
   chk(drawnAfter > 12000 + 2000 && drawnAfter > drawnBefore, "F. the rest of the chapter is drawn as it is typed into", `${drawnBefore.toLocaleString("en-US")} then ${drawnAfter.toLocaleString("en-US")} letters`);

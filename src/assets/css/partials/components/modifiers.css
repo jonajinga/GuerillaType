@@ -63,6 +63,7 @@
    narrow, or as an underscore. The space is still there, for the
    cursor and a screen reader. */
 .tt-text[data-mods~="noSpace"] .tt-char--space{font-size:.3em}
+.tt-text[data-mods~="underscores"] .tt-char--space{position:relative}
 .tt-text[data-mods~="underscores"] .tt-char--space::after{content:"_";position:absolute;left:0;right:0;text-align:center;color:var(--fg-2)}
 .tt-text[data-mods~="underscores"] .tt-char--space.tt-char--correct::after{color:var(--fg-1)}
 
