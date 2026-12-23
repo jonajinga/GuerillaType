@@ -47,7 +47,11 @@ html[data-page-has~="book"] .breadcrumbs__link .icon{display:none}
 .book-header__details:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:3px}
 .book-header__cover-img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .book-header__blank{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--space-5);text-align:center;font-family:var(--font-display);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;text-wrap:balance}
-.book-header__details:hover .book-header__blank{color:var(--fg-0)}
+/* The drawn cover of a book with no picture (apple.css, .author-book__blank). */
+.book-header__blank{background:#2c3551;color:#e9edf7}
+.book-header__blank::before,.book-header__blank::after{content:"";position:absolute;left:var(--space-4);right:var(--space-4);height:4px;border:solid currentColor;border-width:1px 0;opacity:.7}
+.book-header__blank::before{top:var(--space-4)}
+.book-header__blank::after{bottom:var(--space-4)}
 
 /* A phone: one column, centered; the description after the buttons. */
 @media (max-width:767.98px){
