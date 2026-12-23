@@ -168,19 +168,29 @@ function differ(a, b) {
 }
 
 /* The sheet's picture, once it has finished drawing: an svg in the box
-   that has stopped changing. */
+   that has stopped changing. The time is counted in looks, not only seconds: a page that a busy
+   machine has let look only a few times has not failed yet. `unsettled`
+   says what it saw last. */
+const LOOKS = 140, LOOK_MS = 60;
+const unsettled = new WeakMap();
 async function settled(p) {
-  try {
-    await p.waitForFunction(() => {
-      const d = document.getElementById("item-sheet");
-      const pic = d && d.open && d.querySelector("[data-item-pic]");
-      if (!pic || !pic.querySelector("svg")) return false;
-      const h = pic.innerHTML.length;
-      if (window.__picLen === h) { window.__picN = (window.__picN || 0) + 1; } else { window.__picLen = h; window.__picN = 0; }
-      return window.__picN >= 2;
-    }, null, { timeout: 8000, polling: 60 });
-    return true;
-  } catch { return false; }
+  await p.evaluate(() => { window.__looks = 0; });
+  const r = await p.evaluate(({ ms, most }) => new Promise((done) => {
+      const look = () => {
+        const d = document.getElementById("item-sheet"), pic = d && d.open && d.querySelector("[data-item-pic]");
+        window.__looks++;
+        if (pic && pic.querySelector("svg")) {
+          const h = pic.innerHTML.length;
+          if (window.__picLen === h) window.__picN = (window.__picN || 0) + 1; else { window.__picLen = h; window.__picN = 0; }
+          if (window.__picN >= 2) { done({ ok: true }); return; }
+        }
+        if (window.__looks >= most) { done({ ok: false, why: !d || !d.open ? "the sheet is not open" : !pic.querySelector("svg") ? `the sheet of "${d.querySelector("#item-sheet-title").textContent}" has no drawing` : "the drawing kept changing" }); return; }
+        setTimeout(look, ms);
+      };
+      look();
+    }), { ms: LOOK_MS, most: LOOKS }).catch((e) => ({ ok: false, why: String(e).slice(0, 120) }));
+  unsettled.set(p, r.ok ? "" : r.why);
+  return r.ok;
 }
 /* A dialog's close event comes a moment after close(), and the sheet
    clears its picture then; the next card is pressed only after it. */
@@ -280,7 +290,7 @@ async function checkSheet(p, errors, where, it, pressJs) {
   const ok = await settled(p);
   const label = `${where}: ${it.name} (${it.id})`;
   const safe = `${where}-${it.id}`.replace(/[^a-z0-9-]+/gi, "_");
-  if (!chk(ok, `C. ${label} draws a picture in its sheet`)) { fault(kind, "blank"); return null; }
+  if (!chk(ok, `C. ${label} draws a picture in its sheet`, unsettled.get(p))) { fault(kind, "blank"); return null; }
   const title = await p.evaluate(() => document.getElementById("item-sheet-title").textContent.trim());
   if (!chk(it.flag ? title.toLowerCase().includes(it.name.toLowerCase()) : title.toLowerCase() === it.name.toLowerCase(), `B. ${label}: the sheet's title is the card's name`, `"${title}"`)) fault(kind, "wrong item");
   const missing = await p.evaluate(UNDEFINED_VARS);
@@ -325,6 +335,17 @@ async function checkSheet(p, errors, where, it, pressJs) {
   const errs = errors.slice(before);
   if (!chk(!errs.length, `A. ${label}: no error`, errs.join(" | "))) fault(kind, "error");
   return m;
+}
+
+/* And a whole file of portraits, lost once: the next portrait asks for it again. */
+for (const [file, one] of [["gear", "head-boonie"], ["keyboards", "keyboard-form-60"]]) {
+  const { ctx, p } = await open(390, "light");
+  await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+  let lost = 0;
+  await p.route(new RegExp(`/shop-art/${file}\\.js`), (r) => (lost++ ? r.continue() : r.abort()));
+  const got = await p.evaluate(async ([f, id]) => { const m = await import(f === "gear" ? "/assets/js/util/shop-portrait.js" : "/assets/js/keyboards/draw.js"); const a = await m.portraitSvg(id, 96), b = await m.portraitSvg(id, 96); return [a.length, b.length]; }, [file, one]);
+  chk(got[0] === 0 && got[1] > 200, `I. the portraits' file (${file}) lost once is asked for again`, JSON.stringify([got, lost]));
+  await ctx.close();
 }
 
 /* I. A drawing whose file is lost once on the way is asked for again: the

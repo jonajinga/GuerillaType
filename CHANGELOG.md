@@ -21,6 +21,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The last of number 19 of the build order. The public summary's build carries `mark`, 10, 50, or 100, for a whole keyboard of the Shop's (keyboards/public-build.js). The hours stay in the profile and are never sent. The account service keeps those three values and drops any other, and the mark goes when the board does.
 - It is the browser's own count, as the level and the streak are, and the page already says that such figures are. Show my keyboard removes it with the rest; there is no new switch, column, or migration.
+## Release TBA (portraits): a file of portraits lost once is asked for again (2026-12-23)
+
+- util/shop-portrait.js and keyboards/draw.js kept a failed load, so every portrait of that kind stayed blank until a reload. The next portrait now asks again.
+- check-shop-previews loses each file once to prove it, counts its looks in place of seconds, and says what it saw when a sheet has no finished drawing.
 
 ## The page's frame is styled by marks, not by looking at the whole page (2026-12-23)
 

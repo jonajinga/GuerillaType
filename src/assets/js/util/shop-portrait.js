@@ -20,7 +20,8 @@ import { flagCode, flagSrc } from "../og/flags.js";
 const kindOf = (id) => (/^q:/.test(String(id)) ? (/^q:animal-/.test(String(id)) ? "" : "quarters") : /^(head|face|neck|back)-/.test(String(id)) ? "gear" : /^(flag|look|band|frame)-/.test(String(id)) ? "picture" : /^(nameplate|cursor|effect|background)-/.test(String(id)) ? "typing" : "");
 const LOAD = { gear: () => import("../shop-art/gear.js"), picture: () => import("../shop-art/picture.js"), typing: () => import("../shop-art/typing.js"), quarters: () => import("../shop-art/quarters.js") };
 const mods = {};
-const load = (kind) => (mods[kind] ||= LOAD[kind]());
+/* A file lost on the way is not kept as lost: the next portrait asks again. */
+const load = (kind) => (mods[kind] ||= LOAD[kind]().catch((e) => { delete mods[kind]; throw e; }));
 
 export const hasPortrait = (id) => !!kindOf(id);
 let copies = 0;
