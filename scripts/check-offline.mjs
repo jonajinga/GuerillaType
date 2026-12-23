@@ -186,12 +186,29 @@ console.log("\na new worker takes over an open page");
   /* A returning visit: the page opens under the worker already in place. */
   await p.reload({ waitUntil: "load" });
   const under = await p.evaluate(() => !!navigator.serviceWorker.controller);
-  await p.evaluate(() => { window.__gtMark = 1; });
+  await p.evaluate(() => { window.__gtMark = 1; navigator.serviceWorker.addEventListener("controllerchange", () => { window.__gtTook = true; }); });
   loads = 0;
+  /* The page comes to rest first, as one come back to has. A new worker
+     that arrives while the page is still loading is at times held back
+     five minutes, Chromium's own limit, though the old worker has nothing
+     open. It was seen under this tool alone: 17 of 30 while loading, none
+     of 40 at rest, and none of 93 in a browser started plainly. */
+  for (let n = -1, still = 0, end = Date.now() + 20000; still < 8 && Date.now() < end; await p.waitForTimeout(250)) {
+    const now = await p.evaluate(() => performance.getEntriesByType("resource").length);
+    still = now === n ? still + 1 : 0; n = now;
+  }
   swVersion = "next-deploy";
   /* What coming back to the tab does (pwa.js, visibilitychange). */
   await p.evaluate(async () => { const reg = await navigator.serviceWorker.getRegistration(); await reg.update(); });
-  const took = await p.waitForFunction(async () => (await caches.keys()).includes("gt-shell-next-deploy") && !(await caches.keys()).some((k) => k.startsWith("gt-shell-") && k !== "gt-shell-next-deploy"), null, { timeout: 20000, polling: 250 }).then(() => true).catch(() => false);
+  /* Asked again and again from here: waitForFunction takes the promise an
+     async question gives for a yes. */
+  const took = await (async () => {
+    for (const end = Date.now() + 20000; Date.now() < end; await p.waitForTimeout(250)) {
+      const shells = await p.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith("gt-shell-")));
+      if (shells.length === 1 && shells[0] === "gt-shell-next-deploy" && await p.evaluate(() => window.__gtTook === true)) return true;
+    }
+    return false;
+  })();
   await p.waitForTimeout(2000);
   const same = await p.evaluate(() => window.__gtMark === 1).catch(() => false);
   chk(under && took, "G. the next deploy's worker takes over the open home page", JSON.stringify({ under, took }));
