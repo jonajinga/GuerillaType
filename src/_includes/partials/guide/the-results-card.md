@@ -30,7 +30,7 @@ The sections, in order:
 | --- | --- |
 | **Coaching** | Up to three things to work on, each with a button to practice it: how far mistakes kept you under your raw speed, the key you missed most, mistakes that came late, or a finish slower than the start. Then **Keys to work on**, on a keyboard. A key is warm because it was slow or because you missed it, and a dashed edge means you missed it; press one for its numbers. |
 | **Compared with you** | The run against your own runs of the same test: how far it was under your personal best and, once you have 3, a line of your last 10 with your usual speed across it, and your accuracy against your usual. Your usual is the middle of those runs. **Today** is the time you have typed today{% if site.accounts.enabled %}, with lines about other typists{% endif %}. |
-| **Chart** | Your speed through the run, from the first whole word, with the raw line and the mistakes marked. In a run over 30 seconds one cross stands for each five seconds that had a mistake. Under it are your raw speed, your consistency, which is how even your speed was from word to word, and your fastest second. |
+| **Chart** | Your speed through the run, from the first whole word, with the raw line and the mistakes marked. In a run over 30 seconds one cross stands for each five seconds that had a mistake. Point at the chart, drag a finger along it, or use the arrow keys, to read any second. **Show** turns each line on or off, and **Table** gives the same figures second by second, to sort by any column. Under the chart are your raw speed, your consistency, which is how even your speed was from word to word, and your fastest second. |
 | **Words** | The words you missed and your three slowest, by name, each with a button to practice them. Then your mistakes and characters, and the speed of each word. A wavy line marks a mistake left in, and a dotted line one you fixed. |
 | **Replay** | Your run again, at 0.5x to 4x. Its speed, accuracy and words left show once it plays. |
 | **Earned** | The coins, measured speed, service points, and achievements the run earned, and what each was for. Then your missions, and how far the run moved them. |
@@ -42,7 +42,7 @@ Tags are words such as "warm-up" or "tired" that you put on a run. See [Tags, pi
 
 ### Choose what the card shows
 
-**Edit this card**, or [Settings, After a run](/settings/after-a-run/#pref-resultsCard), picks a layout: Minimal, Standard, Everything or Custom. Standard is the first choice. Custom lets you choose which numbers sit in the top row, which parts show, and how the chart is drawn.
+**Edit this card**, or [Settings, After a run](/settings/after-a-run/#pref-resultsCard), picks a layout: Minimal, Standard, Everything or Custom. Standard is the first choice. Custom lets you choose which numbers sit in the top row, which parts show, and how tall and how smooth the chart is.
 
 A new personal best can set off fireworks, and the card can show coaching; each has a switch in [Settings, After a run](/settings/after-a-run/#pref-bestFireworks).
 

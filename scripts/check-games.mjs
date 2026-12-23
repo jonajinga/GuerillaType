@@ -74,7 +74,7 @@
      check-games          catch and boss (with E, G, H, M and P)
      check-games-words    race (with M and N), words (L, in three games)
                           and pages (J, and How to play in the guide)
-     check-games-sky      storm and stars
+     check-games-sky      storm, stars and skyline
      check-games-more     golf, ciphers, fireworks and fire
      check-games-frames   frames (I), which times frames and runs alone
 
@@ -105,7 +105,7 @@ let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`); ok ? pass++ : fail++; };
 
 const ALL_GAMES = [
-  { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic-90"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse-90"], ["guard", "skyline-sprint"], ["classic-endless", "catch-classic"], ["defuse-endless", "catch-defuse"], ["guard-endless", "skyline-classic"]] },
+  { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic-90"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse-90"], ["classic-endless", "catch-classic"], ["defuse-endless", "catch-defuse"]] },
   { id: "race", url: "/practice/race/", modes: [["easy", "race-easy"], ["medium", "race-medium"], ["hard", "race-hard"], ["pro", "race-pro"], ["best", "race-best"]] },
   { id: "boss", url: "/practice/boss/", modes: [["battle", "boss-battle"], ["calm", "boss-calm"]] },
   { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm-mixed-90"], ["prose", "storm-prose-90"], ["code", "storm-code-90"], ["numbers", "storm-numbers"], ["mixed-endless", "storm"]], rate: 8 },
@@ -115,6 +115,10 @@ const ALL_GAMES = [
      longer than the other games' rounds, so it is ended from the pause
      menu too. */
   { id: "golf", url: "/practice/typing-golf/", modes: [["short", "golf-short"], ["long", "golf-long"], ["daily", "golf-daily"]], quit: true },
+  /* Release 127; its own gate is check-skyline-guard.mjs. Classic ends
+     when six words have landed, and Sprint lasts two minutes, so game
+     time runs faster here. */
+  { id: "skyline", url: "/practice/guard/", modes: [["classic", "skyline-classic"], ["sprint", "skyline-sprint"]], rate: 8 },
   /* Ciphers (plans/guerrilla-theme.md, item 9); its own gate is
      check-ciphers.mjs. Five dispatches take a while, so Classic is ended
      from the pause menu too; Daily is one dispatch. */
@@ -194,6 +198,11 @@ function nextText(s) {
     const r = s.rocks.slice().sort((a, b) => b.p - a.p)[0];
     return r ? r.text : "";
   }
+  if (s.game === "skyline") {
+    if (s.target) { const w = s.words.find((x) => x.text === s.target); return w ? w.text.slice(s.buffer.length) : ""; }
+    const w = s.words.slice().sort((a, b) => b.p - a.p)[0];
+    return w ? w.text : "";
+  }
   /* Ciphers: the keys left in the dispatch, hidden letters too. */
   if (s.game === "ciphers") return s.between ? "" : (s.rest || "").slice(0, 12);   // no rest once the round is over
   if (s.game === "golf") return s.between || s.error !== null ? "" : s.text.slice(s.pos, s.pos + 12).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
@@ -217,8 +226,8 @@ async function typeFor(p, ms, { stopWhen } = {}) {
     if (st !== "play") { if (st === "end" || st === "ending") return typed; await p.waitForTimeout(40); continue; }
     const s = await snap(p);
     if (stopWhen && stopWhen(s)) return typed;
-    /* Typing Golf holds the cursor on a wrong key until Backspace. */
-    if (s.game === "golf" && s.error !== null) { await p.keyboard.press("Backspace"); continue; }
+    /* Typing Golf and Fireworks hold the cursor on a wrong key until Backspace. */
+    if ((s.game === "golf" && s.error !== null) || (s.game === "fireworks" && s.err != null)) { await p.keyboard.press("Backspace"); continue; }
     const t = nextText(s);
     if (!t) { await p.waitForTimeout(60); continue; }
     await p.keyboard.type(t, { delay: 8 });
@@ -782,13 +791,13 @@ if (has("pages")) {
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
   const GAMES = (await import("../src/_data/games.js")).default;
-  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,ciphers,fireworks,fire" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
   /* The page no longer links each mode, so the search does. */
   const found = JSON.parse(await (await fetch(B + "/data/search-pages.json")).text()).pages.map((x) => x.url);
   const unfound = GAMES.flatMap((g) => g.modes.slice(1).map((m) => `${g.url}?mode=${m.id}`)).filter((u) => !found.includes(u));
   chk(unfound.length === 0 && GAMES.every((g) => found.includes(g.url)), "J. the search finds every game, and each of its modes by name", unfound.slice(0, 4).join(" "));
   chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
-  chk(j.feature === 0 && j.tiles === GAMES.length + j.together && j.together <= 1 && new Set(j.heights).size === 1 && j.tops.catch === "Best 1,234" && j.tops.race === "Best 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && !("skyline" in j.tops),
+  chk(j.feature === 0 && j.tiles === GAMES.length + j.together && j.together <= 1 && new Set(j.heights).size === 1 && j.tops.catch === "Best 1,234" && j.tops.race === "Best 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
     "J. every game a tile of one size, none large, with its best from any mode, or nothing while unplayed", JSON.stringify({ feature: j.feature, tiles: j.tiles, heights: j.heights, tops: j.tops }));
   /* The best of each mode, which the tile no longer lists, is on the
      game's own start screen, and nothing beside a mode with none. */
@@ -807,7 +816,7 @@ if (has("pages")) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "ciphers", "fireworks", "keep-the-fire"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
   await p.goto(B + GUIDE_ALL + "#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { top: Math.round(r.top) }; });
@@ -881,7 +890,7 @@ const TARGETS = { catch: [".gx-fall", 1], storm: [".gx-fall", 2], boss: [".gx-bl
   ciphers: [".gx-ciph__cell:not(.is-space):not(.is-mark) .gx-ciph__c", 2, "ILJ"] };
 /* Catch the Word's Classic opens with one word at a time, so its Sprint
    and its Guard are looked at too, where two or more are in the air. */
-const ALSO = { catch: [["sprint", 2], ["guard", 2]] };
+const ALSO = { catch: [["sprint", 2]] };
 const LOOKS = GAMES.flatMap((g) => [[g, g.modes[0][0], null], ...(ALSO[g.id] || []).map(([mode, need]) => [g, mode, need])]);
 for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g, mode, needHere] of LOOKS) {
   /* Star Shooter draws its words on a canvas, which has no elements to

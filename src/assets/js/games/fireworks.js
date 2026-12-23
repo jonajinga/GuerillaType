@@ -171,22 +171,25 @@ export default {
     const padX = (at, of) => 0.13 + 0.74 * (of > 1 ? at / (of - 1) : 0.5);
 
     /* ---- the line ---- */
-    let drawn = null, spans = [], said = "", noteLeft = 0;
+    let drawn = null, spans = [], gaps = [], said = "", noteLeft = 0, saidErr = false;
     function note(text) { said = text; noteLeft = 1500; paintHeld(); }
     function paintText() {
       if (drawn !== s.words) {
         drawn = s.words;
-        ui.now.innerHTML = s.words.map((w) => `<span class="gx-fw__w">${[...w.text].map((c) => `<span>${esc(c)}</span>`).join("")}</span>`).join(" ");
-        spans = [...ui.now.children];
+        ui.now.innerHTML = s.words.map((w) => `<span class="gx-fw__w">${[...w.text].map((c) => `<span>${esc(c)}</span>`).join("")}</span>`).join(`<span class="gx-fw__sp"> </span>`);
+        spans = [...ui.now.querySelectorAll(".gx-fw__w")];
+        gaps = [...ui.now.querySelectorAll(".gx-fw__sp")];
         ui.next.textContent = s.next ? s.next.text : "";
       }
       spans.forEach((w, i) => {
         const word = s.words[i], now = i === s.wi;
         w.className = "gx-fw__w" + (now ? " is-now" : "") + (word.done ? " is-done" : "") + (word.bad ? " is-dud" : "");
         if (!now && !w.dataset.was) return;
-        [...w.children].forEach((c, k) => { c.className = !now ? "" : k < s.ci ? "is-done" : k === s.ci ? "is-cur" : ""; });
+        [...w.children].forEach((c, k) => { c.className = !now ? "" : k < s.ci ? "is-done" : k === s.ci && !s.gap ? "is-cur" : ""; if (now) c.textContent = c.classList.contains("is-cur") && s.err !== null && s.err !== " " ? s.err : [...word.text][k]; });
         if (now) w.dataset.was = "1"; else delete w.dataset.was;
       });
+      /* The space is a key like any other, so the mark of the next key stands on it. */
+      gaps.forEach((g, i) => { g.className = "gx-fw__sp" + (s.gap && i === s.wi - 1 ? " is-cur" : ""); });
       const w = s.words[s.wi];
       sky.stand(s.phase === "acts" && w ? { x: padX(s.wi, s.words.length), of: w.text.length, typed: s.gap ? 0 : s.ci, bad: w.bad, color: colors[0] } : null);
     }
@@ -199,10 +202,10 @@ export default {
       off.hidden = !acts;
       line.toggleAttribute("data-low", acts && s.volley > 0 && game.fuse() < 0.35);
     }
-    function paint() { paintText(); paintHeld(); api.hud("score", fmt(s.score)); }
+    function paint() { line.toggleAttribute("data-bad", s.err !== null); paintText(); paintHeld(); api.hud("score", fmt(s.score)); }
     function nextKey() {
       const w = s.words[s.wi];
-      api.nextKey(!w ? null : s.gap ? " " : w.text[s.ci]);
+      api.nextKey(!w || s.err !== null ? null : s.gap ? " " : w.text[s.ci]);
     }
     function setOff() { if (game.setOff()) { paint(); } }
 
@@ -225,13 +228,13 @@ export default {
       key(ch) {
         const res = game.key(ch);
         if (res === "ignore") return "ignore";
-        line.toggleAttribute("data-bad", res === "bad");
+        if (res === "bad" && !saidErr) { saidErr = true; api.say("Wrong key. Backspace takes it out."); }
         api.streak(s.chain);
         paint();
         return res;
       },
       afterKey() { nextKey(); },
-      backspace() { /* A slip stands: there is nothing to take back. */ },
+      backspace() { if (game.backspace()) { paint(); nextKey(); } },
       enter() { setOff(); return "handled"; },
       paintLine() {},
       resize(w, h) { sky.resize(w, h); },
@@ -261,7 +264,7 @@ export default {
       snapshot() {
         const w = s.words[s.wi];
         return {
-          place: place.id, pace, phase: s.phase, act: s.act, line: s.line, next: s.next ? s.next.text : "", word: w ? w.text : "", at: s.ci, gap: s.gap,
+          place: place.id, pace, phase: s.phase, act: s.act, line: s.line, next: s.next ? s.next.text : "", word: w ? w.text : "", at: s.ci, gap: s.gap, err: s.err,
           volley: s.volley, held: s.held, chain: s.chain, points: Math.round(s.score), fuse: game.fuse(), clean: s.clean, total: s.total, duds: s.duds, lost: s.lost, offs: s.offs,
           shells: s.shells.slice(), sparks: sky.sparks, stills: sky.stills, rockets: sky.rockets, lit: sky.lit, t: s.t,
         };

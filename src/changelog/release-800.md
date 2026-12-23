@@ -1,7 +1,7 @@
 ---
-release: tba-poems-whole
+release: 800
 date: 2026-12-23
-order: 9830
+order: 832
 title: "Whole poems"
 labels: [library]
 ---

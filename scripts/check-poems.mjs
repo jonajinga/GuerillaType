@@ -134,6 +134,25 @@ const built = await fetch(`${BASE}/poem/`).then((r) => (r.ok ? r.text() : "")).c
   chk((await ask("/poem/robert-frost/the-road-not-taken")).status === 301, "an address with no last slash is sent to the one with it");
   const b = await ask(poemHref(p.id), true);
   chk(b.status === 200 && b.headers.get("Cache-Control") === "no-store", "a file that cannot be had is not called a missing poem, and is not kept");
+  /* The finished page is kept a day. A deploy changes the built page, by a
+     script's stamp if by nothing else, and what was kept is not sent then. */
+  const kept = new Map(), waits = [];
+  globalThis.caches = { default: { match: async (k) => kept.get(k.url)?.clone(), put: async (k, v) => { kept.set(k.url, new Response(await v.text(), { headers: v.headers })); } } };
+  let stamp = "one", files = 0;
+  const visit = async () => {
+    const r = await onRequestGet({ request: new Request(BASE + poemHref(p.id)), waitUntil: (w) => waits.push(w), env: { ASSETS: { fetch: async (r) => {
+      if (/\/data\/poems\//.test(r.url)) files++;
+      const a = await fetch(r);
+      return /\/poem\/$/.test(r.url) ? new Response((await a.text()).replace("<title", `<meta name="build" content="${stamp}"><title`), { status: a.status }) : a;
+    } } } });
+    const t = await r.text(); await Promise.all(waits); return t;
+  };
+  const first = await visit(), again = await visit(), once = files;
+  stamp = "two";
+  const next = await visit();
+  delete globalThis.caches;
+  chk(/content="one"/.test(first) && again === first && once === 1, "the page is kept, and the poem's file is read once");
+  chk(/content="two"/.test(next) && !/content="one"/.test(next) && next.includes("Two roads diverged"), "a page kept from one build is not sent by the next");
 }
 
 console.log("\n## D. The pages");

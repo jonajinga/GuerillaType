@@ -272,20 +272,17 @@ export const GAME_KEYS = {
   storm: ["storm-mixed-90", "storm-prose-90", "storm-code-90", "storm-numbers", "storm", "storm-prose", "storm-code"],
   stars: ["stars-classic", "stars-sprint"],
   golf: ["golf-short", "golf-long", "golf-daily"],
+  skyline: ["skyline-classic", "skyline-sprint"],
   ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
   fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair"],
   fire: ["fire-short", "fire-long", "fire-calm"],
 };
-/* Guard, a mode of Catch the Word since December 22, 2026, and before
-   that a game of its own, Skyline Guard: its two lengths keep the keys
-   they had there, and its achievements ask about them alone. */
-export const GUARD_KEYS = ["skyline-classic", "skyline-sprint"];
-/* Catch the Word's four modes, each in either length. */
-export const CATCH_MODES = [["catch-classic-90", "catch-classic"], ["catch-sprint"], ["catch-defuse-90", "catch-defuse"], GUARD_KEYS];
+/* Catch the Word's three modes, Classic and Defuse in either length. */
+export const CATCH_MODES = [["catch-classic-90", "catch-classic"], ["catch-sprint"], ["catch-defuse-90", "catch-defuse"]];
 /* Punctuation Storm's four modes, each in either length: 90 seconds, or
    endless, as every storm was until December 22, 2026. */
 export const STORM_MODES = [["storm", "storm-mixed-90"], ["storm-prose", "storm-prose-90"], ["storm-code", "storm-code-90"], ["storm-numbers"]];
-const ALL_GAME_KEYS = [...Object.values(GAME_KEYS).flat(), ...GUARD_KEYS];
+const ALL_GAME_KEYS = Object.values(GAME_KEYS).flat();
 /* Every mode of every game, a mode of two lengths being one. */
 export const ALL_MODES = Object.entries(GAME_KEYS).flatMap(([g, keys]) => (g === "catch" ? CATCH_MODES : g === "storm" ? STORM_MODES : keys.map((k) => [k])));
 /* The modes of the games that were retired (Word Stack and Word Snake,
@@ -1475,7 +1472,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "games-rounds-50", name: "Fifty rounds", desc: "Finish 50 rounds of the games.", group: "Games", test: (p) => gameSum(p, GAME_KEYS_EVER, "rounds") >= 50, requires: fromGame },
   { id: "games-rounds-250", name: "Two hundred fifty rounds", desc: "Finish 250 rounds of the games.", group: "Games", test: (p) => gameSum(p, GAME_KEYS_EVER, "rounds") >= 250, requires: fromGame },
   { id: "games-every-game", name: "Every game", desc: `Finish a round of each of the ${countWord(Object.keys(GAME_KEYS).length)} games.`, group: "Games",
-    test: (p) => Object.keys(GAME_KEYS).every((id) => gameSum(p, id === "catch" ? [...keysOfGame(id), ...GUARD_KEYS] : keysOfGame(id), "rounds") > 0), requires: fromGame },
+    test: (p) => Object.keys(GAME_KEYS).every((id) => gameSum(p, keysOfGame(id), "rounds") > 0), requires: fromGame },
   { id: "games-every-mode", name: "Every mode of every game", desc: `Finish a round in each of the ${ALL_MODES.length} modes of the games.`, group: "Games",
     test: (p) => playedEach(p, ALL_MODES), requires: fromGame },
   { id: "games-days-7", name: "A week of games", desc: "Play the games on 7 different days.", group: "Games", test: (p) => gameDays(p) >= 7, requires: fromGame },
@@ -1541,14 +1538,14 @@ export const ALL_ACHIEVEMENTS = [
   /* The two it has always named: the daily course came later, and
      nobody part of the way there loses ground to it. */
   { id: "golf-all-modes", name: "Both courses", desc: "Finish a round on the short course and one on the long course of Typing Golf.", group: "Typing Golf", test: (p) => playedAll(p, ["golf-short", "golf-long"]), requires: fromGame },
-  /* Guard, once Skyline Guard (release 127): bestCount is the words
-     caught in a round, totalCaught their sum over all rounds. */
-  { id: "skyline-20", name: "First defense", desc: "Catch 20 words in one round of Guard in Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, GUARD_KEYS, "bestCount") >= 20, requires: fromGame },
-  { id: "skyline-80", name: "Night watch", desc: "Catch 80 words in one round of Guard in Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, GUARD_KEYS, "bestCount") >= 80, requires: fromGame },
-  { id: "skyline-sprint-60", name: "Sprint guard", desc: "Catch 60 words in one 2-minute round of Guard in Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, ["skyline-sprint"], "bestCount") >= 60, requires: fromGame },
-  { id: "skyline-combo-30", name: "Unbroken watch", desc: "Reach a combo of 30 in Guard in Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, GUARD_KEYS, "bestStreak") >= 30, requires: fromGame },
-  { id: "skyline-total-1000", name: "A thousand held off", desc: "Catch 1,000 words in all in Guard in Catch the Word.", group: "Catch the Word", test: (p) => gameSum(p, GUARD_KEYS, "totalCaught") >= 1000, requires: fromGame },
-  { id: "skyline-all-modes", name: "Both watches", desc: "Finish a 2-minute round and an endless round of Guard in Catch the Word.", group: "Catch the Word", test: (p) => playedAll(p, GUARD_KEYS), requires: fromGame },
+  /* Skyline Guard (release 127): bestCount is the words shot down in a
+     round, totalCaught their sum over all rounds. */
+  { id: "skyline-20", name: "First defense", desc: "Shoot down 20 words in one round of Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, GAME_KEYS.skyline, "bestCount") >= 20, requires: fromGame },
+  { id: "skyline-80", name: "Night watch", desc: "Shoot down 80 words in one round of Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, GAME_KEYS.skyline, "bestCount") >= 80, requires: fromGame },
+  { id: "skyline-sprint-60", name: "Sprint guard", desc: "Shoot down 60 words in one Sprint round of Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, ["skyline-sprint"], "bestCount") >= 60, requires: fromGame },
+  { id: "skyline-combo-30", name: "Unbroken watch", desc: "Reach a combo of 30 in Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, GAME_KEYS.skyline, "bestStreak") >= 30, requires: fromGame },
+  { id: "skyline-total-1000", name: "A thousand words shot down", desc: "Shoot down 1,000 words in all in Skyline Guard.", group: "Skyline Guard", test: (p) => gameSum(p, GAME_KEYS.skyline, "totalCaught") >= 1000, requires: fromGame },
+  { id: "skyline-all-modes", name: "Both watches", desc: `Finish a round in each of the ${countWord(GAME_KEYS.skyline.length)} modes of Skyline Guard.`, group: "Skyline Guard", test: (p) => playedAll(p, GAME_KEYS.skyline), requires: fromGame },
   /* Ciphers (plans/guerrilla-theme.md, item 9): bestCount is the
      dispatches decoded in a round, totalCaught their sum over all rounds. */
   { id: "ciphers-sprint-4", name: "Quick decoder", desc: "Decode four dispatches in one Sprint round of Ciphers.", group: "Ciphers", test: (p) => gameMax(p, ["ciphers-sprint"], "bestCount") >= 4, requires: fromGame },

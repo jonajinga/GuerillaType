@@ -57,6 +57,11 @@
   {{ row.group("background-sound") }}
     {% call row.select("pref-bgSound", { describedby: "bg-now" }) %}
           <option value="off">{{ settingsCopy.choice("pref-bgSound", "off") | safe }}</option>
+          {%- if bgSounds.stations.length %}
+          <optgroup label="Stations">
+            {% for s in bgSounds.stations %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+          </optgroup>
+          {%- endif %}
           <optgroup label="Made in your browser">
             {% for s in bgSounds.noise %}<option value="{{ s.id }}" title="{{ s.name }}: {{ s.note }}">{{ s.name }}</option>{% endfor %}
           </optgroup>
@@ -79,6 +84,7 @@
       <button type="button" class="btn btn--small" id="bg-next" hidden>{% inlineSvg "skip-forward" %}Next track</button>
     </div>
     {{ row.range("pref-bgVolume", { min: 0, max: 100, step: 5, value: 30, out: true }) }}
+    {{ row.select("pref-bgStopAfter") }}
     {{ row.toggle("pref-bgFirstKey") }}
   {{ row.endgroup("background-sound") }}
   {% infoSheet "sound-rights", "About this sound", "key-sounds" %}<p id="sound-rights-text">Where the chosen recorded sound comes from, and the license that lets this site use it.</p>{% endinfoSheet %}

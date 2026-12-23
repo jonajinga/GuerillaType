@@ -267,6 +267,46 @@ for (const c of [CASES[0], CASES[1], CASES[2]]) {
   }
 }
 
+console.log("\nmusic on — the keypress is as fast with a station playing");
+/* plans/music-and-radio.md, section 5. Silence and a station, taken in
+   turn three times each, with the piece changing in the middle of the
+   run. The handler's slowest in a hundred stays in its budget, and the
+   middle key is no more than 0.3 ms slower than in silence. */
+{
+  const took = { silence: [], station: [] };
+  let played = 0;
+  for (const kind of ["silence", "station", "silence", "station", "silence", "station"]) {
+    const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+    try {
+      await page.addInitScript(() => { const A = window.Audio; window.Audio = function (...a) { const e = new A(...a); (window.__els = window.__els || []).push(e); return e; }; });
+      await page.goto(BASE + "/practice/", { waitUntil: "domcontentloaded" });
+      await page.evaluate(async (on) => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { q.preferences.bgSound = on ? "st-lofi" : "off"; return q; }); }, kind === "station");
+      await page.goto(BASE + "/practice/?mode=words&count=100", { waitUntil: "load" });
+      await page.waitForSelector(".tt-char", { timeout: 10000 });
+      if (kind === "station") { await page.click(".bg-float"); await page.waitForFunction(() => (window.__els || []).some((e) => !e.paused && e.currentTime > 0), null, { timeout: 10000 }); }
+      await page.click(".tt-stage").catch(() => {});
+      await page.waitForTimeout(800);
+      await page.evaluate(() => {
+        window.__ks = []; let t = 0;
+        window.addEventListener("keydown", () => { t = performance.now(); }, true);
+        window.addEventListener("keydown", () => { window.__ks.push(performance.now() - t); });
+      });
+      const text = await page.$$eval(".tt-char", (els) => els.slice(0, 160).map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+      await page.keyboard.type(text.slice(0, 80), { delay: 8 });
+      if (kind === "station") await page.evaluate(() => window.__els.filter((e) => !e.paused).pop().dispatchEvent(new Event("ended")));
+      await page.keyboard.type(text.slice(80), { delay: 8 });
+      took[kind].push(await page.evaluate(() => window.__ks));
+      if (kind === "station") played += await page.evaluate(() => (window.__els.some((e) => !e.paused) ? 1 : 0));
+    } catch (e) { console.log(`  FAIL  ${kind}  ${e.message.split("\n")[0]}`); fail++; }
+    await page.close();
+  }
+  const at = (k, q) => { const s = took[k].map((l) => pct(l.slice().sort((a, b) => a - b), q)).sort((a, b) => a - b); return s.length ? s[s.length >> 1] : 99; };
+  const mid = [at("silence", 0.5), at("station", 0.5)], slow = [at("silence", 0.99), at("station", 0.99)];
+  const ok = played === 3 && slow[1] <= P99_BUDGET_MS && mid[1] - mid[0] <= 0.3;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  middle ${mid[0].toFixed(2)} ms in silence, ${mid[1].toFixed(2)} with a station; p99 ${slow[0].toFixed(2)} and ${slow[1].toFixed(2)} (budget ${P99_BUDGET_MS}); playing in ${played} of 3`);
+  ok ? pass++ : fail++;
+}
+
 console.log("\nkeyboard on — the keypress stays fast with the on-screen keyboard showing");
 /* Release 304 (plans/keyboards.md, Speed): the keyboard's script runs in
    the key handler only to pass the key on; the marks (the next key, the
