@@ -80,7 +80,7 @@ console.log("\n## B. Every writing route is the profile's or the account's");
   const idle = PROFILE_ROUTES.filter(([m, re]) => !routes.some((r) => r.method === m && re.test(r.path.replace(/:\w+/g, "x1"))));
   chk(!idle.length, "every line of the profile's list is a route there is", idle.map(([m, re]) => `${m} ${re}`).join(", "));
   chk(!profileRoute("GET", "/me/picture") && profileRoute("POST", "/service/run?x=1") === "count", "reading is never held, and a query changes nothing");
-  chk(/async function request\(path, init, headers\) \{\n  await mayGo\(path, init\);/.test(read("src/assets/js/net/api.js")), "and the one door asks before each request");
+  chk(/async function request\(path, init, headers\) \{\n  const asked = mayGo\(path, init\);\n  if \(asked\) await asked;\n/.test(read("src/assets/js/net/api.js")), "and the one door asks before each request");
 }
 
 const html = (p) => { const f = join(SITE, p); return existsSync(f) ? readFileSync(f, "utf8") : ""; };
@@ -242,6 +242,13 @@ else {
     await Promise.all([x.p.waitForNavigation({ timeout: 10000 }).catch(() => {}), x.p.click(`#confirm-modal ${press}`)]);
     const c = Object.values(await choice(x.p));
     chk(q === "Is Evenings for you or for someone else?" && J(c) === J(["yes", want]), `a new profile, ${want === "yes" ? "for me" : "for someone else"}: ${want === "yes" ? "it speaks" : "it does not"}, and the first goes on speaking`, J([q, c]));
+    await x.ctx.close();
+  }
+  {
+    const x = await open({ profiles: [TWO[0]], active: "p-one", page: "p-one", url: "/privacy/" });
+    await Promise.all([x.p.waitForURL("**/classes/join/", { timeout: 15000 }).catch(() => {}), x.p.evaluate(() => { import("/assets/js/social/not-you.js").then((m) => m.notYou({ say() {} })); })]);
+    const c = Object.values(await choice(x.p));
+    chk(J(c) === J(["yes", "no"]), "a pupil's new profile in a class does not speak, and the first goes on speaking", J(c));
     await x.ctx.close();
   }
   {

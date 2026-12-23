@@ -115,8 +115,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - GET /inbox/count takes ?here=0, which does not list the account under Online now. A page that sends no flag means what it did.
 - The privacy page and the guide's Profiles say all of this, and that a browser with an account signed in is open to whoever uses it.
 
-## Release TBA: join a family without your account (2026-12-22)
-
 ## Release 710: Camps ask before they delete (2026-12-22)
 
 - Close the camp deleted the camp, its races, books, brackets, relays, boss and marks for everyone at one press. It asks first, with the site's own question and a typed word, as a class and a family do, and says how many people are in it.
