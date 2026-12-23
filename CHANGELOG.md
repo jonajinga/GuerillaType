@@ -52,6 +52,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - An answer about a class or a family goes to the profile that asked, whichever is open when it comes (keepPlace takes the profile).
 - check-classes: two pupils in turn in one browser, a run by each under the right one, and back to the first.
 
+## Release 708: join a family without your account (2026-12-22)
+
+- /families/join/, signed in: Join with my account, and Join without my account, which asks which profile joins, a new one or the one open now. The request goes with no cookie, as a signed-out join does, and the profile keeps the key.
+- A new profile is made once the service has said yes, and the page opens again in it.
+- The person who made the family, pressing Join with my account, is told what to press instead.
+- util/open-profile.js holds how a page settles the theme when another profile opens; Settings had it to itself.
+- Gate: families, with both ways and every request watched for the cookie.
+
 ## Release 707: keys that sink, and light that spreads (2026-12-22)
 
 - Every key stands on a base (viz/live-keyboard.js PROFILE), so a press sinks into something and comes up a little past its place (keyboards/build.js PRESS). Low, the free profile, was flat. Sculpted now tilts by its row and has a scooped top, and Round is taller, rounder, and domed, so that the two stay worth buying. Whoever owns them has the new drawing.

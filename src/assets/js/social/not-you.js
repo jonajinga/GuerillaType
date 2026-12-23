@@ -19,9 +19,10 @@
    before that. */
 
 import {
-  NO_ROOM_MESSAGE, addProfile, getActive, getActiveId, getProfiles, runningProfileId, setActiveId,
+  NO_ROOM_MESSAGE, addProfile, getActiveId, getProfiles, runningProfileId, setActiveId,
 } from "../profiles.js";
 import { icon } from "../util/icons.js";
+import { settleTheme, themeOf } from "../util/open-profile.js";
 import { keptPlace, sendSummary } from "./class-place.js";
 
 const JOIN = "/classes/join/";
@@ -45,18 +46,6 @@ export function otherPupils() {
   return getProfiles().filter((p) => p && p.id !== now && !unused(p));
 }
 export const othersInClass = () => otherPupils().filter(placeOf);
-
-/* The theme kept for the first paint follows the profile, as when
-   Settings switches one (pages/settings-boot.js, settleTheme). */
-const themeOf = () => (getActive().preferences || {}).themePreset || "";
-function settleTheme(before) {
-  const now = themeOf();
-  if (now === before) return;
-  try {
-    if (now) localStorage.setItem("tt:theme", now);
-    else localStorage.removeItem("tt:theme");
-  } catch {}
-}
 
 let opening = false;
 async function open(id, say) {
