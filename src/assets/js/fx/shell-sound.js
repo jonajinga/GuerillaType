@@ -16,6 +16,12 @@
    The booms are tuned, low notes of one chord, so that a finish sounds
    like an ending and not like a heap of noise.
 
+   A SHELL MAY SOUND LIKE ITSELF. `pitch` tunes its boom, 1 as every other,
+   and `voices` names what else it does: sizzle, shimmer, whirr, bees,
+   whistle, hum, turn, bell, chime, pop, pops (at the times in `pops`), snap,
+   thump, thumps, rush, and roar (for as long as `lasts`). `bare` leaves out
+   the tube and the climb.
+
    MIXED TO BE LOW. Every shell goes through one compressor and then a soft
    ceiling, so eight at once are fuller, not louder, and cannot clip. The
    whole show is set down on the sound card's own clock when it starts, so
@@ -103,11 +109,11 @@ export function shellSounds(c, { level = LEVEL, out = c.destination, width = 100
     hiss(to, at, 0.1, [[0.004, 0.24 * k], [0.1, 0.0001]], "lowpass", 700);
     hiss(to, at + 0.03, s, [[s * 0.35, 0.075 * k], [s * 0.85, 0.05 * k], [s, 0.0001]], "bandpass", 620, 2300, 2.4);
   };
-  const open = (to, at, k) => {
+  const open = (to, at, k, pitch = 1) => {
     /* The crack goes with the light, the boom a moment behind it. */
     hiss(to, at, 0.05, [[0.001, 0.34 * k], [0.05, 0.0001]], "highpass", 1900);
     hiss(to, at + 0.004, 0.16, [[0.003, 0.3 * k], [0.16, 0.0001]], "bandpass", 900, 380, 0.8);
-    const late = 0.07 + (1 - k) * 0.16, n = NOTES[turn++ % NOTES.length], long = 0.42 + 0.5 * k;
+    const late = 0.07 + (1 - k) * 0.16, n = NOTES[turn++ % NOTES.length] * pitch, long = 0.42 + 0.5 * k;
     tone(to, at + late, long, [[0.006, 0.85 * k], [long, 0.0001]], n * 2.6, n);
     tone(to, at + late, long * 0.6, [[0.005, 0.32 * k], [long * 0.6, 0.0001]], n * 4.4, n * 2, "triangle");
     hiss(to, at + late, long * 0.9, [[0.006, 0.6 * k], [0.09, 0.24 * k], [long * 0.9, 0.0001]], "lowpass", 520, 110);
@@ -122,14 +128,46 @@ export function shellSounds(c, { level = LEVEL, out = c.destination, width = 100
     places.length = 1;
   };
   const places = [place(width / 2)];
+  /* What a shell says beside its crack and its boom. `at` is when it opens. */
+  const small = (to, at, v, f = 1100) => { hiss(to, at, 0.07, [[0.002, 0.3 * v], [0.07, 0.0001]], "bandpass", f, f * 0.4, 0.9); tone(to, at, 0.12, [[0.003, 0.3 * v], [0.12, 0.0001]], f * 0.2, f * 0.09); };
+  /* A hiss or a note that shakes, `rate` times a second. */
+  const shaken = (to, at, s, v, rate, deep, make) => {
+    const g = c.createGain(), o = c.createOscillator(), d = c.createGain();
+    g.gain.value = 1 - deep / 2; d.gain.value = deep / 2; o.frequency.setValueAtTime(rate, at); o.frequency.linearRampToValueAtTime(rate * 0.6, at + s);
+    o.connect(d); d.connect(g.gain); g.connect(to); o.start(at); o.stop(at + s + 0.05); sources.push(o); o.onended = () => { const i = sources.indexOf(o); if (i >= 0) sources.splice(i, 1); };
+    make(g, v);
+  };
+  const VOICES = {
+    sizzle: (to, at, e, v) => { const s = Math.max(1, (e.life || 2) * 0.9); hiss(to, at + 0.12, s, [[0.25, 0.07 * v], [s * 0.6, 0.045 * v], [s, 0.0001]], "highpass", 4200, 6800); },
+    shimmer: (to, at, e, v) => { for (let i = 0; i < 9; i++) { const f = 1568 * [1, 1.125, 1.5, 1.6875, 2][i % 5] * (e.pitch > 1 ? 1.12 : 1), t = at + 0.1 + i * 0.13 + Math.random() * 0.06; tone(to, t, 0.7, [[0.01, 0.05 * v], [0.7, 0.0001]], f, f); } },
+    whirr: (to, at, e, v) => shaken(to, at, 1.4, v, 15, 0.9, (g) => hiss(g, at + 0.03, 1.4, [[0.12, 0.16 * v], [1.4, 0.0001]], "bandpass", 1500, 620, 1.6)),
+    bees: (to, at, e, v) => { for (const f of [196, 247, 262]) shaken(to, at, 1.3, v, 23 + f / 40, 0.8, (g) => tone(g, at + 0.05, 1.3, [[0.15, 0.05 * v], [1.3, 0.0001]], f * 1.4, f * 0.8, "sawtooth")); },
+    whistle: (to, at, e, v) => { for (let i = 0; i < 4; i++) { const t = at + i * 0.07, f = 1500 + i * 260; tone(to, t, 0.85, [[0.03, 0.05 * v], [0.6, 0.035 * v], [0.85, 0.0001]], f, f * 1.9); } },
+    hum: (to, at, e, v) => shaken(to, at, 2, v, 3.4, 0.7, (g) => tone(g, at + 0.05, 2, [[0.3, 0.16 * v], [2, 0.0001]], 147 * (e.pitch || 1), 131 * (e.pitch || 1), "triangle")),
+    turn: (to, at, e, v) => { const t = at + (e.life || 1.8) * (e.turns || 0.4); hiss(to, t, 0.4, [[0.08, 0.1 * v], [0.4, 0.0001]], "bandpass", 900, 3600, 1.4); tone(to, t, 0.5, [[0.01, 0.08 * v], [0.5, 0.0001]], 587, 784, "triangle"); },
+    bell: (to, at, e, v) => { const f = 523 * (e.pitch || 1); [1, 1.5].forEach((q, i) => tone(to, at + 0.04 + i * 0.09, 0.7, [[0.004, 0.09 * v], [0.7, 0.0001]], f * q, f * q, "triangle")); },
+    chime: (to, at, e, v) => { for (const i of [0, 1]) for (const [q, l] of [[1, 0.16], [2.76, 0.05], [5.4, 0.025]]) tone(to, at + 0.05 + i * 0.55, 1.5 / q ** 0.5, [[0.003, l * v], [1.5 / q ** 0.5, 0.0001]], 392 * (e.pitch || 1) * q, 392 * (e.pitch || 1) * q); },
+    pop: (to, at, e, v) => small(to, at, v),
+    pops: (to, at, e, v) => (e.pops || []).forEach((t, i) => small(to, at + t, v * (0.5 + 0.4 * ((i * 0.618) % 1)), 800 + ((i * 7) % 5) * 260)),
+    snap: (to, at, e, v) => { for (let i = 0; i < 9; i++) small(to, at + Math.random() * 0.07, v * 0.5, 1700 + i * 130); },
+    thump: (to, at, e, v) => { tone(to, at, 0.22, [[0.004, 0.7 * v], [0.22, 0.0001]], 120, 44); hiss(to, at, 0.5, [[0.01, 0.2 * v], [0.5, 0.0001]], "bandpass", 700, 2600, 0.8); },
+    thumps: (to, at, e, v) => (e.pops || []).forEach((t) => { tone(to, at + t, 0.14, [[0.004, 0.5 * v], [0.14, 0.0001]], 150, 60); hiss(to, at + t, 0.3, [[0.02, 0.1 * v], [0.3, 0.0001]], "bandpass", 800, 2600, 1.6); }),
+    rush: (to, at, e, v) => hiss(to, at, 1, [[0.3, 0.2 * v], [1, 0.0001]], "bandpass", 420, 2100, 1.1),
+    roar: (to, at, e, v) => { const s = e.lasts || 2; hiss(to, at, s, [[0.3, 0.17 * v], [s * 0.75, 0.13 * v], [s, 0.0001]], "bandpass", 1500, 2200, 0.5); hiss(to, at, s, [[0.3, 0.05 * v], [s * 0.75, 0.04 * v], [s, 0.0001]], "highpass", 5200); },
+  };
+  const speak = (e, to, at) => { if (e.voices) for (const v of e.voices) if (VOICES[v]) VOICES[v](to, at, e, e.kind === "shell" ? 0.45 + 0.55 * e.loud : e.loud ?? 0.5); };
 
   const add = (e, at) => {
     if (e.kind === "shell") {
       const to = place(e.x);
-      lift(to, at, e.lift, 0.35 + 0.65 * e.loud);
-      open(to, at + e.lift, e.loud);
+      if (!e.bare) lift(to, at, e.lift, 0.35 + 0.65 * e.loud);
+      if (e.loud > 0) open(to, at + e.lift, e.loud, e.pitch || 1);
+      speak(e, to, at + e.lift);
       if (e.crackle) crackle(at + e.lift + e.life * 0.62, e.x, 0.9, 0.8);
+    } else if (e.kind === "spray") {
+      speak(e, place(e.x), at);
     } else if (e.kind === "mine") {
+      speak(e, place(e.x), at);
       hiss(place(e.x), at, 0.3, [[0.006, 0.16], [0.3, 0.0001]], "bandpass", 700, 2400, 1);
     } else if (e.kind === "write") {
       /* One soft pop for each sign as it is written, stepping up. */

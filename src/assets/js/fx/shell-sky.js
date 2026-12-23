@@ -17,6 +17,24 @@
    dots) and "figure" (sparks from given points). fx/shell-sound.js sounds
    the same event.
 
+   WHAT ELSE A SHELL MAY ASK FOR, each left out unless it is given (the
+   catalog of the Fireworks game, games/fireworks-shells.js, uses them all):
+
+     dots     its own drawing, in place of `shape`: [x, y, second]
+     bare     no rocket: a second break, or a burst that is lit from another
+     fall, tail, hang   the drawing's own, when `dots` is given
+     loose    how unevenly it spreads; rich: so many sparks inside it
+     speed    how fast it opens, 1 as every other
+     swirl    turns its sparks as they fly, in turns; wind: px a second
+     c3, turns  a third color, taken at this share of its life
+     sweep    its light goes round it, so many times a second (under 1.5)
+     glitter  comes and goes from this share of its life, not only at the end
+     smoke    a night burst leaves smoke, and the next bursts light it
+
+   And one more kind, "spray": sparks that each start at a place and a time of
+   their own (a fountain, a waterfall, a shell that splits). `list` is flat,
+   nine numbers for each: x, y, dx, dy, born, life, color, twinkle, swirl.
+
      load(plan, points)   a whole plan at once, from its seed
      add(event)           one more, for a show made as it goes
      draw(t)              the sky at the moment t; what is over is let go
@@ -59,6 +77,10 @@ export function colorsOn(ground) {
     }),
   };
 }
+/* How far out a spark is at an age, as a share of its throw, and how far it
+   has fallen: for whoever must know where a spark will be. */
+export const going = (a) => (1 - Math.exp(-DRAG * a)) / (1 - Math.exp(-DRAG * 1.6));
+export const drop = (a) => (a / DRAG - (1 - Math.exp(-DRAG * a)) / (DRAG * DRAG)) * 6;
 const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
 /* ── the figures the shells write, each a few strokes in a box 0.62 wide
@@ -148,24 +170,30 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   /* One event made ready. */
   function add(e, points = []) {
     if (e.kind === "shell") {
-      const s = shapeOf(e.shape), loose = e.shape === "plain" || e.shape === "wide" || e.shape === "willow";
+      const s = e.dots ? { dots: e.dots, fall: e.fall ?? 0.09, hang: e.hang ?? 1.2 } : shapeOf(e.shape), loose = e.shape === "plain" || e.shape === "wide" || e.shape === "willow";
       /* A willow is rich and slow: many long gold threads that bend over
          and fall. Its own dots set only the number of colors. */
       const dots = e.shape === "willow"
         ? Array.from({ length: 74 }, (_, i) => { const a = i * 2.39996, k = 0.12 + 0.88 * Math.sqrt((i + 0.5) / 74); return [Math.cos(a) * k, Math.sin(a) * k * 0.86 - 0.12, i % 5 === 0]; })
         : s.dots;
+      const own = e.dots || e.loose != null;
       parts.push({
-        kind: "burst", t: e.t + e.lift, x: e.x, y: e.y, r: e.r, c1: e.c1, c2: e.c2, glow: e.glow, extra: e.extra,
+        kind: "burst", t: e.t + e.lift, speed: e.speed || 1, swirl: (e.swirl || 0) * TAU, wind: e.wind || 0, c3: e.c3, turns: e.turns || 0.45, sweep: e.sweep || 0, glitter: e.glitter ?? 0.62, x: e.x, y: e.y, r: e.r, c1: e.c1, c2: e.c2, glow: e.glow, extra: e.extra,
         life: e.life * (e.shape === "willow" ? 1.75 : Math.min(1.35, s.hang)), fall: e.shape === "willow" ? 0.3 : 0.09 + s.fall * 0.5,
-        tail: e.shape === "willow" ? 0.4 : loose ? 0.24 : 0.13,
-        sparks: ready(dots, e.r, rand, { turn: loose && e.shape !== "willow" ? rand() * TAU : 0, rich: loose && e.shape !== "willow" ? Math.round(e.r / 5) : 0 }),
+        tail: e.tail ?? (e.shape === "willow" ? 0.4 : loose ? 0.24 : 0.13),
+        sparks: own ? ready(dots, e.r, rand, { turn: e.turn || 0, loose: e.loose ?? 0.03, rich: e.rich || 0 }) : ready(dots, e.r, rand, { turn: loose && e.shape !== "willow" ? rand() * TAU : 0, rich: loose && e.shape !== "willow" ? Math.round(e.r / 5) : 0 }),
         crackle: e.crackle, puffs: Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * TAU + rand(); return [Math.cos(a) * (0.3 + rand() * 0.35), Math.sin(a) * (0.3 + rand() * 0.35), 0.4 + rand() * 0.25, i % 3 === 2 ? 1 : 0]; }),
       });
-      parts.push({ kind: "rocket", t: e.t, lift: e.lift, x: e.x, y: e.y, from: e.from, bend: (rand() - 0.5) * 0.05 * g.u, big: e.loud > 0.6, extra: e.extra, seed: rand() });
+      if (e.smoke && night) parts.push({ kind: "smoke", t: e.t + e.lift, x: e.x, y: e.y, r: e.r, wind: (e.wind || 0) * 0.6 + 5, life: 5.5, puffs: Array.from({ length: 6 }, () => [(rand() - 0.5) * 1.3, (rand() - 0.5) * 1.1, 0.42 + rand() * 0.4]) });
+      if (!e.bare) parts.push({ kind: "rocket", t: e.t, lift: e.lift, x: e.x, y: e.y, from: e.from, bend: (rand() - 0.5) * 0.05 * g.u, big: e.loud > 0.6, extra: e.extra, seed: rand() });
     } else if (e.kind === "mine") {
       const n = 26, list = [];
       for (let i = 0; i < n; i++) { const a = -TAU / 4 + (rand() - 0.5) * 0.62, k = 0.4 + rand() * 0.75; list.push(Math.cos(a) * e.r * k, Math.sin(a) * e.r * k, i % 3 ? 0 : 1, 0.7 + rand() * 0.4, rand()); }
       parts.push({ kind: "burst", mine: true, t: e.t, x: e.x, y: h + 4, r: e.r, c1: e.c1, c2: e.c2, life: 0.8, fall: 0.4, tail: 0.12, sparks: Float32Array.from(list), puffs: [] });
+    } else if (e.kind === "spray") {
+      let end = 0;
+      for (let i = 0; i < e.list.length; i += 9) end = Math.max(end, e.list[i + 4] + e.list[i + 5]);
+      parts.push({ kind: "spray", t: e.t, life: end, list: e.list, fall: e.fall ?? 0.3, tail: e.tail ?? 0.14, wind: e.wind || 0, glow: e.glow, x: e.x, y: e.y, r: e.r || 0, c1: e.c1 || 0, extra: e.extra, crackle: e.crackle });
     } else if (e.kind === "figure" && points.length) {
       const list = [];
       let mx = 0, my = 0;
@@ -194,21 +222,28 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     for (const e of plan.events) add(e, points);
   }
 
-  const going = (a) => (1 - Math.exp(-DRAG * a)) / (1 - Math.exp(-DRAG * 1.6));
-  const drop = (a) => (a / DRAG - (1 - Math.exp(-DRAG * a)) / (DRAG * DRAG)) * 6;
-
   function strokes(b, a, alpha, color, second, back, width) {
     ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.lineWidth = width;
     ctx.beginPath();
     const S = b.sparks, step = spare > 1 ? N * 2 : N, late = a / b.life;
     /* A tail is the spark's own path, looked up at a few earlier moments. */
-    const bends = back < 0.05 ? 1 : back > 0.3 ? 5 : 3, P = [], F = [];
-    for (let q = 0; q <= bends; q++) { const t = Math.max(0, a - back * (1 - q / bends)); P.push(going(t)); F.push(drop(t) * b.fall * g.u * 0.62); }
+    const bends = back < 0.05 ? 1 : back > 0.3 || (b.swirl && back > 0.1) ? 5 : 3, P = [], F = [], C = [], Z = [], W = [];
+    for (let q = 0; q <= bends; q++) {
+      const t = Math.max(0, a - back * (1 - q / bends)), out = going(t * (b.speed || 1)), turn = b.swirl ? b.swirl * (1 - Math.exp(-1.3 * t)) : 0;
+      P.push(out); F.push(drop(t) * b.fall * g.u * 0.62); C.push(Math.cos(turn) * out); Z.push(Math.sin(turn) * out); W.push((b.wind || 0) * t);
+    }
+    const glitter = b.glitter ?? 0.62, sweep = b.sweep || 0, bent = b.swirl || b.wind;
     for (let i = 0; i < S.length; i += step) {
       if (second >= 0 && S[i + 2] !== second) continue;
       if (late > S[i + 3]) continue;
       /* The end of a spark is glitter: it comes and goes, each to its own time. */
-      if (late > 0.62 && ((S[i + 4] * 7 + a * (5 + S[i + 4] * 6)) % 1) < 0.4) continue;
+      if (sweep && ((Math.atan2(S[i + 1], S[i]) / TAU + 1 + a * sweep) % 1) > 0.55) continue;
+      if (late > glitter && ((S[i + 4] * 7 + a * (5 + S[i + 4] * 6)) % 1) < 0.4) continue;
+      if (bent) {
+        ctx.moveTo(b.x + S[i] * C[0] - S[i + 1] * Z[0] + W[0], b.y + S[i] * Z[0] + S[i + 1] * C[0] + F[0]);
+        for (let q = 1; q <= bends; q++) ctx.lineTo(b.x + S[i] * C[q] - S[i + 1] * Z[q] + W[q] + (q === bends ? 0.02 : 0), b.y + S[i] * Z[q] + S[i + 1] * C[q] + F[q]);
+        continue;
+      }
       ctx.moveTo(b.x + S[i] * P[0], b.y + S[i + 1] * P[0] + F[0]);
       for (let q = 1; q <= bends; q++) ctx.lineTo(b.x + S[i] * P[q] + (q === bends ? 0.02 : 0), b.y + S[i + 1] * P[q] + F[q]);
     }
@@ -224,7 +259,9 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     } else {
       for (const [x, y, r, s] of b.puffs) spot(s ? b.c2 : b.c1, b.x + x * b.r * going(a), b.y + y * b.r * going(a) + a * 7, b.r * r * (0.5 + 0.75 * going(a)), 0.3 * Math.min(1, a * 9) * (1 - Math.min(1, p)) ** 1.1);
     }
-    const c1 = colors[b.c1], c2 = colors[b.c2];
+    let c1 = colors[b.c1], c2 = colors[b.c2];
+    /* A color taken in flight, over a fifth of a second. */
+    if (b.c3 != null && p > b.turns) { const k = Math.min(1, ((p - b.turns) * b.life) / 0.2); c1 = c1.map((v, i) => Math.round(v + (colors[b.c3][i] - v) * k)); }
     const white = hot && a < 0.2;
     const back = b.tail * (1 + a * 0.5);
     if (!spare && night) { strokes(b, a, 0.2 * fade, css(c1), 0, back, thick * 4.2); strokes(b, a, 0.2 * fade, css(c2), 1, back, thick * 4.2); }
@@ -234,6 +271,52 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     strokes(b, a, fade, white ? css(hot) : css(c1), 0, 0.022, thick * 1.75);
     strokes(b, a, fade, white ? css(hot) : css(c2), 1, 0.022, thick * 1.75);
     if (b.crackle && p > 0.4) crackle(b, a, p);
+  }
+  /* Sparks with a start of their own, drawn in one stroke for each color and
+     each of three strengths. */
+  function spray(b, a) {
+    const L = b.list, back = b.tail, tails = new Map();
+    if (night && b.glow && a < 0.5) spot(b.c1, b.x, b.y, b.r * (0.75 + a), 0.3 * (1 - a / 0.5) ** 1.5);
+    for (let i = 0; i < L.length; i += 9 * (spare > 1 ? 2 : 1)) {
+      const s = a - L[i + 4], p = s / L[i + 5];
+      if (s <= 0 || p >= 1) continue;
+      if (p > 0.6 && ((L[i + 7] * 7 + a * (5 + L[i + 7] * 6)) % 1) < 0.4) continue;
+      const band = p < 0.45 ? 0 : p < 0.75 ? 1 : 2, key = L[i + 6] * 3 + band;
+      if (!tails.has(key)) tails.set(key, []);
+      const seg = [], turn = L[i + 8];
+      for (let q = 0; q <= 3; q++) {
+        const t = Math.max(0, s - back * (1 - q / 3)), out = going(t), w0 = turn * t * TAU, k = turn ? Math.sin(w0) * 0.16 : 0;
+        seg.push(L[i] + L[i + 2] * out - L[i + 3] * k * out + b.wind * t, L[i + 1] + L[i + 3] * out + L[i + 2] * k * out + drop(t) * b.fall * g.u * 0.62);
+      }
+      tails.get(key).push(seg);
+    }
+    for (const [key, segs] of tails) {
+      const c = css(colors[Math.floor(key / 3)]), fade = [1, 0.66, 0.3][key % 3];
+      ctx.strokeStyle = c;
+      if (!spare && night) { ctx.globalAlpha = 0.16 * fade; ctx.lineWidth = thick * 4; ctx.beginPath(); for (const v of segs) { ctx.moveTo(v[2], v[3]); ctx.lineTo(v[6], v[7]); } ctx.stroke(); }
+      ctx.globalAlpha = 0.55 * fade; ctx.lineWidth = thick; ctx.beginPath();
+      for (const v of segs) { ctx.moveTo(v[0], v[1]); ctx.lineTo(v[2], v[3]); ctx.lineTo(v[4], v[5]); ctx.lineTo(v[6], v[7]); }
+      ctx.stroke();
+      ctx.globalAlpha = fade; ctx.lineWidth = thick * 1.75; ctx.beginPath();
+      for (const v of segs) { ctx.moveTo(v[6], v[7]); ctx.lineTo(v[6] + 0.02, v[7]); }
+      ctx.stroke();
+    }
+  }
+  /* Smoke by night is seen only when something lights it: each burst that
+     opens after it, by how near it is. */
+  function smoke(s, a, t) {
+    const p = a / s.life, body = Math.min(1, a / 0.8) * (1 - p) ** 1.2;
+    let light = 0, c = 0;
+    for (const b of parts) {
+      if (b.kind !== "burst" || !b.glow) continue;
+      const d = t - b.t;
+      if (d <= 0 || d > 0.9 || b.t <= s.t) continue;
+      const k = (1 - d / 0.9) ** 1.6 * Math.max(0, 1 - Math.hypot(b.x - s.x, b.y - s.y) / (g.u * 1.1));
+      if (k > light) { light = k; c = b.c1; }
+    }
+    const alpha = body * (0.028 + 0.2 * light);
+    if (alpha < 0.006) return;
+    for (const [x, y, r] of s.puffs) spot(light ? c : 4, s.x + x * s.r * (0.8 + a * 0.12) + s.wind * a, s.y + y * s.r * 0.8 - a * 3, s.r * r * (1 + a * 0.2), alpha);
   }
   /* Crackle: at the end of a shell's life its sparks each snap into a tiny
      star, for a moment, at a time of their own. */
@@ -325,7 +408,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       if (a <= 0 || (spare && b.extra)) continue;
       if (b.kind === "rocket") { if (a < b.lift * 1.5) { rocket(b, a); lit++; } }
       else if (b.kind === "figure") { if (a < 1.4) { figure(b, a); lit++; } }
-      else if (a < b.life) { if (b.kind === "sign") sign(b, a); else burst(b, a); lit++; }
+      else if (a < b.life) { if (b.kind === "sign") sign(b, a); else if (b.kind === "spray") spray(b, a); else if (b.kind === "smoke") smoke(b, a, t); else burst(b, a); lit++; }
     }
     ctx.globalAlpha = 1;
     /* The words' own clearing in the sky. */
