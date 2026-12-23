@@ -34,7 +34,8 @@ export const SITTING_MS = 30 * 60 * 1000;
    spark. The first 0.6 s are the climb, while the card's number counts. */
 export const LASTS = Object.freeze({ first: 2.2, best: 2.7, leap: 3.7, top: 4.6, round: 4.8, place: 5.6 });
 export const LAND = 0.6;
-/* Two glows are never closer than this: under three in a second. */
+/* Two glows are never closer than this: under three in a second. The whole
+   picture is measured for flashes as well (check-best-fireworks, H). */
 export const GLOW_GAP = 0.36;
 
 /* The round numbers of each unit, all worth a show of their own. */
@@ -89,7 +90,9 @@ const GOLD = 0, RED = 1, GREEN = 2, BLUE = 3, WHITE = 4;
    `extra` marks what a slow phone goes without. */
 export function planShow(step, { w, h, fig, room, say = "", seed = 1 }) {
   const rand = mulberry32(seed), out = [], lasts = LASTS[step];
-  const u = Math.max(280, Math.min(780, Math.min(w * 1.05, h)));
+  /* On a tablet, less than the window allows: larger, the finish's shells
+     lay over one another and flashed (check-best-fireworks, H). */
+  const u = Math.max(280, Math.min(780, Math.min(w * 1.05, w < 600 ? h : Math.max(560, w * 0.55), h)));
   const between = (a, b) => a + (b - a) * rand();
   const at = (v, a, b) => Math.max(a, Math.min(b, v));
   const words = say && room.h > 0 ? room : null;
