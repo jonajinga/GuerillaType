@@ -59,12 +59,12 @@ import { quartersShown } from "../util/quarters-switch.js";
 const n = (v) => Number(v).toLocaleString("en-US");
 /* The icon beside each button's words: by what it does, or where it goes. */
 const ICONS = {
-  buy: "shopping-bag", try: "eye", preview: "play", keepon: "check", unkeep: "x", untry: "x", missions: "target",
-  wear: "shirt", wearnow: "shirt", off: "x", use: "check", place: "check", away: "x", hide: "eye-off",
+  buy: "buy", try: "eye", preview: "play", keepon: "check", unkeep: "x", untry: "x", missions: "missions",
+  wear: "wear", wearnow: "wear", off: "x", use: "check", place: "check", away: "x", hide: "eye-off",
   sell: "undo-2", sold: "undo-2", keep: "x", done: "check", close: "x",
-  take: "arrow-left-right", offer: "hand-coins", accept: "check", counter: "hand-coins", decline: "x", withdraw: "undo-2",
+  take: "switch", offer: "offer", accept: "check", counter: "offer", decline: "x", withdraw: "undo-2",
 };
-const PLACES = [["/you/trades/", "store"], ["/you/missions/", "target"], ["/you/shop/", "shopping-bag"], ["/you/items/", "package"], ["/you/room/", "house"], ["/stats/", "trophy"], ["/keyboard/", "keyboard"], ["/settings/sound/", "volume-2"]];
+const PLACES = [["/you/trades/", "trades"], ["/you/missions/", "missions"], ["/you/shop/", "shop"], ["/you/items/", "items"], ["/you/room/", "quarters"], ["/stats/", "achievements"], ["/keyboard/", "workbench"], ["/settings/sound/", "sound"]];
 const iconOf = (b) => b.icon || (b.act === "wish" ? "heart" : "") || ICONS[b.act] || (PLACES.find(([h]) => (b.href || "").startsWith(h)) || [])[1] || "chevron-right";
 const lower = (s) => s.replace(/^./, (c) => c.toLowerCase());
 const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());

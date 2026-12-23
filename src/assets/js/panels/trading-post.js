@@ -459,7 +459,7 @@ function start(root, opts, scope) {
     const cannot = have.has(l.item) || (l.want.item ? !readyItems().some((h) => h.id === l.want.item) : (box.coins < l.want.coins));
     const has = have.has(l.item);
     const buttons = formOpen ? []
-      : own ? [{ label: "Change the price", act: "price", icon: "pencil" }, { label: "Take it down", act: "withdraw" }]
+      : own ? [{ label: "Change the price", act: "price", icon: "edit" }, { label: "Take it down", act: "withdraw" }]
       : has || l.offered ? tries(l.item)
       : [...(cannot ? [] : [{ label: "Trade", act: "take" }]), { label: "Make an offer", act: "offer" }, ...tries(l.item), ...[wishButton(l.item)].filter(Boolean)];
     const over = l.want.coins > coinCap(l.item);
@@ -519,7 +519,7 @@ function start(root, opts, scope) {
   const swapPic = (terms, item, mineOut) => async () => {
     const side = async (t) => `<span>${t && t.coins ? mark("coin") : t && t.item ? await (async () => { const p = picOf(t.item, 110, "tw"); return typeof p === "function" ? p() : p; })() : ""}</span>`;
     const [give, get] = await Promise.all(mineOut ? [side(terms), side({ item })] : [side({ item }), side(terms)]);
-    return `<span class="item-sheet__swap">${give}${core.icon("arrow-left-right")}${get}</span>`;
+    return `<span class="item-sheet__swap">${give}${core.icon("switch")}${get}</span>`;
   };
 
   /* An offer: to you, or your own. */

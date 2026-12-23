@@ -64,8 +64,8 @@ function open(id) {
   const tell = kept && kept.items.find((x) => x.item === id);
   const buttons = [
     !sold ? (ACCOUNTS ? { label: "See Trades", href: "/you/trades/" } : null) : price > have ? { label: "Earn coins", href: "/you/missions/" } : { label: "Buy in the Shop", href: `/you/shop/#item-${id}` },
-    t, { label: "Remove from wishlist", act: "unwish", icon: "heart-off" },
-    tell ? { label: "Tell me when listed", act: "tell", icon: "bell", on: tell.tell } : null,
+    t, { label: "Remove from wishlist", act: "unwish", icon: "unwish" },
+    tell ? { label: "Tell me when listed", act: "tell", icon: "tell-me", on: tell.tell } : null,
   ].filter(Boolean);
   core.show({
     name: nameOf(it), grade: GRADE_NAMES[it.grade] || "", ...(sold ? { ledger: buyRows(price, have) } : { price }), line: sold ? "" : "Not on sale today.",

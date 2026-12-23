@@ -153,7 +153,7 @@ export async function showGift(core, gift, { changed = () => {} } = {}) {
       buttons: [
         g.paid ? null : isKeyboardId(g.item) ? { label: "See it in Your items", href: `/you/items/#${g.item}` } : { label: "Wear it", act: "wear" },
         g.thanked ? null : { label: "Say thank you", act: "thanks", icon: "heart" },
-        g.canGuess ? { label: "Guess who", act: "guess", icon: "user-round" } : null,
+        g.canGuess ? { label: "Guess who", act: "guess", icon: "friends" } : null,
       ].filter(Boolean).concat(g.paid && g.thanked && !g.canGuess ? [{ label: "Close", act: "close" }] : []),
       onAct: act,
     });

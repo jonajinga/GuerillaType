@@ -86,12 +86,12 @@ function paint(v) {
     box.innerHTML = `<div class="exchange-hero"><span class="exchange-pic" aria-hidden="true">${presentHtml()}</span><h2 class="exchange-name">It is off</h2><p>What you set aside is back with you.</p></div>${grid(act("list", "check", "Done", true))}`;
   } else if (v.state === "done") paintOpened(v);
   else if (!v.joined) {
-    box.innerHTML = `<div class="exchange-hero"><div class="exchange-crew">${v.people.map((p) => face(p, "disc--crew")).join("")}</div><p>${v.by ? `${htmlEscape(v.by.handle)} invites you.` : "You are invited."}</p>${line("calendar-days", day)}${line("users", `${n(v.people.length + 1)} people`)}<p class="item-sheet__price">${coin()}<b>${n(v.most)}</b><span class="item-sheet__left">set aside until then</span></p></div>${grid(act("join", "check", "Join", true), act("leave", "x", "No thanks"))}`;
+    box.innerHTML = `<div class="exchange-hero"><div class="exchange-crew">${v.people.map((p) => face(p, "disc--crew")).join("")}</div><p>${v.by ? `${htmlEscape(v.by.handle)} invites you.` : "You are invited."}</p>${line("date", day)}${line("friends", `${n(v.people.length + 1)} people`)}<p class="item-sheet__price">${coin()}<b>${n(v.most)}</b><span class="item-sheet__left">set aside until then</span></p></div>${grid(act("join", "check", "Join", true), act("leave", "x", "No thanks"))}`;
   } else if (v.state === "open") {
     const inIt = v.people.filter((p) => p.joined).length + 1;
-    box.innerHTML = `<div class="exchange-hero"><span class="exchange-pic" aria-hidden="true">${presentHtml()}</span><h2 class="exchange-name">Waiting for answers</h2>${line("calendar-days", day)}${line("users", `${n(inIt)} of ${n(v.people.length + 1)} are in`)}</div>`
+    box.innerHTML = `<div class="exchange-hero"><span class="exchange-pic" aria-hidden="true">${presentHtml()}</span><h2 class="exchange-name">Waiting for answers</h2>${line("date", day)}${line("friends", `${n(inIt)} of ${n(v.people.length + 1)} are in`)}</div>`
       + group("", v.people.map((p) => `<li><span class="glist__row gift-friend"${p.joined ? "" : " data-off"}>${face(p)}<span class="glist__label">${htmlEscape(p.handle)}</span><span class="glist__value">${p.joined ? "In" : "Asked"}</span></span></li>`).join(""))
-      + grid(...(v.mine && inIt >= MIN_PEOPLE ? [act("draw", "shuffle", "Draw the names", true)] : []), act("leave", "log-out", "Leave"));
+      + grid(...(v.mine && inIt >= MIN_PEOPLE ? [act("draw", "shuffle", "Draw the names", true)] : []), act("leave", "leave", "Leave"));
   } else paintPerson(v, day);
   faces(box);
   fillThings(box);
@@ -101,13 +101,13 @@ function paint(v) {
 function paintPerson(v, day) {
   const ready = line("gift", `${n(v.ready)} of ${n(v.count)} presents are in`);
   if (v.present) {
-    box.innerHTML = `<div class="exchange-hero"><span class="exchange-pic" aria-hidden="true">${presentHtml()}</span><p>Your present to ${htmlEscape(v.to.handle)} is wrapped.</p><h2 class="exchange-name">${htmlEscape(nameOf(itemById(v.present.item)))}</h2>${line("calendar-days", day)}${ready}</div>${grid(act("change", "gift", "Change it", true), act("leave", "log-out", "Leave"))}`;
+    box.innerHTML = `<div class="exchange-hero"><span class="exchange-pic" aria-hidden="true">${presentHtml()}</span><p>Your present to ${htmlEscape(v.to.handle)} is wrapped.</p><h2 class="exchange-name">${htmlEscape(nameOf(itemById(v.present.item)))}</h2>${line("date", day)}${ready}</div>${grid(act("change", "gift", "Change it", true), act("leave", "leave", "Leave"))}`;
     return;
   }
-  box.innerHTML = `<div class="exchange-hero">${face(v.to, "disc--person")}<p>You give to</p><h2 class="exchange-name">${htmlEscape(v.to.handle)}</h2>${line("eye-off", "Only you know")}${line("calendar-days", day)}</div>`
+  box.innerHTML = `<div class="exchange-hero">${face(v.to, "disc--person")}<p>You give to</p><h2 class="exchange-name">${htmlEscape(v.to.handle)}</h2>${line("eye-off", "Only you know")}${line("date", day)}</div>`
     + (v.to.wishlist.length ? `<section class="exchange-group" aria-labelledby="exchange-wish-h"><h2 class="glist__title" id="exchange-wish-h">Their wishlist</h2><ul class="wish-tiles">${v.to.wishlist.slice(0, 8).map((id) => tile(id)).join("")}</ul></section>` : "")
     + group("", `<li><button type="button" class="glist__row" data-do="shop"><span class="glist__label">${v.to.wishlist.length ? "More from the Shop" : "From the Shop"}</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></button></li><li><button type="button" class="glist__row" data-do="mine"><span class="glist__label">From your items</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></button></li>`)
-    + grid(act("leave", "log-out", "Leave"));
+    + grid(act("leave", "leave", "Leave"));
 }
 const tile = (id) => { const it = itemById(id); return it ? `<li class="wish-tile"><span class="wish-tile__art" aria-hidden="true">${thingMark(id, 88)}</span><span class="wish-tile__name">${htmlEscape(nameOf(it))}</span><span class="wish-tile__price">${coin()}<b>${n(priceOf(it))}</b></span><button type="button" class="btn wish-tile__give" data-pick="${htmlEscape(id)}" aria-label="Give the ${htmlEscape(nameOf(it))}">${icon("gift")}<span>Give</span></button></li>` : ""; };
 /* The day: your present opens, then everyone's. */
@@ -242,7 +242,7 @@ async function go(what) {
       if (!v.joined) { await out(); return; }
       core.show({
         name: `Leave the ${v.name === "Secret Santa" ? v.name : "gift exchange"}?`, pic: presentHtml(), line: "Your present and your coins come back to you.",
-        buttons: [{ label: "Leave", act: "out", icon: "log-out" }, { label: "Stay", act: "close" }],
+        buttons: [{ label: "Leave", act: "out", icon: "leave" }, { label: "Stay", act: "close" }],
         onAct: async (a) => { if (a !== "out") return; try { await out(); core.close(); } catch (e) { core.set({ line: words(e) }); } },
       });
     }
