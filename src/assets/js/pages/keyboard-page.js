@@ -21,7 +21,7 @@ import { getActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
 import { setSoundPrefs, soundPrefsOf, previewKeyboardKey, playMistake } from "../engine/sounds.js";
 import { keyboardLook, drawnLayout } from "../viz/keyboard-geometry.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat, setKeyboardAlive } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat, setKeyboardAlive, dressKeyboard } from "../viz/live-keyboard.js";
 import { heatLetters } from "../viz/key-fade.js";
 import { mountFnLayer, mountKnob, FN_ACTIONS } from "../keyboards/fn-layer.js";
 import { setSoundOn } from "../util/sound-switch.js";
@@ -58,6 +58,14 @@ let lent = null;             // what a partner keyboard, as the board, lends to 
 let pos = 0;                 // how far along the line to type on
 let owned = new Set();       // the ids the person owns, read again at each redraw
 let skinRun = 0;
+/* The keyboard as it was last drawn: when a choice changes its colors, they
+   cross it; when the board is another one, its keys come up in place. */
+let dressed = null;
+function dress(board, rec) {
+  const now = { board: String(board || ""), colors: JSON.stringify([rec && rec.vars, rec && rec.artisan]) }, was = dressed;
+  dressed = now;
+  if (was && (was.board !== now.board || was.colors !== now.colors)) dressKeyboard(was.board !== now.board ? "board" : "colors");
+}
 let fnSwitch = false;        // the settings keys' layer, shown by the switch
 let fn = null;               // the Fn layer on the drawn keyboard (keyboards/fn-layer.js)
 let knob = null;             // the volume knob of a 75 percent board
@@ -492,7 +500,7 @@ function drawKeyboard() {
   /* What the build wears as colors and as an artisan key: the build's parts
      over its board over the plain one (keyboards/skin.js). */
   const run = ++skinRun;
-  skinOf(who, b).then((rec) => { if (run !== skinRun) return; setKeyboardSkin(rec); wearVars($("wb-rows"), rec); }).catch(() => {});
+  skinOf(who, b).then((rec) => { if (run !== skinRun) return; dress(look.board, rec); setKeyboardSkin(rec); wearVars($("wb-rows"), rec); }).catch(() => {});
   /* What is alive in the board (release K8): it plays here between runs. */
   setKeyboardAlive(aliveOf(who, b));
   colorExtras($("tt-live-keyboard"), w.values);

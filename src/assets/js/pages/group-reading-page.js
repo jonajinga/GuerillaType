@@ -119,7 +119,7 @@ export function mountGroupReading() {
         b.className = "glist__row";
         b.dataset.readingAction = "stop";
         b.append(span("glist__label", "Stop reading"));
-        b.addEventListener("click", () => stop(group, b));
+        b.addEventListener("click", () => stop(group, b, reading));
         add(b);
       }
     } else if (group.mine) {
@@ -216,7 +216,19 @@ export function mountGroupReading() {
     });
   }
 
-  async function stop(group, b) {
+  /* Everyone's place in the book goes (workers/api, social/group-
+     readings.ts, stop): asked first, with a typed word. */
+  async function stop(group, b, reading) {
+    const n = (reading.members || []).length;
+    const { confirmModal } = await import("../util/modal.js");
+    const ok = await confirmModal({
+      title: `Stop reading ${titles.get(reading.book) || "the book"}?`,
+      message: `${group.name} stops reading it, and ${n > 1 ? `the places of all ${n} members` : "your place"} in this reading ${n > 1 ? "are" : "is"} deleted for good. What each person typed stays in their own profile, and the camp's marks stay.`,
+      confirmLabel: "Stop reading",
+      danger: true,
+      typed: "stop",
+    });
+    if (!ok) return;
     b.disabled = true;
     const m = await loadApi();
     try {
