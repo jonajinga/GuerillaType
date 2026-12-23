@@ -404,6 +404,8 @@
   { "q": "What can a teacher see about each pupil?", "article": "classes" },
   { "q": "How does a child join a family without an account?", "article": "families" },
   { "q": "How long does a family code work?", "article": "families" },
+  { "q": "How do I put my account away while a child uses this computer?", "article": "a-childs-place" },
+  { "q": "What happens after five wrong tries at my six numbers?", "article": "a-childs-place" },
   { "q": "Will a normal test on the main page end up on a leaderboard?", "article": "ranked-tests-on-the-main-page" },
   { "q": "Which settings must a test have to post by itself?", "article": "ranked-tests-on-the-main-page" },
   { "q": "How do I post a picture of my Daily result without my name?", "article": "share-the-daily" },

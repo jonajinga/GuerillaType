@@ -22,7 +22,7 @@ Your streak is on the summary, with the longest you have had. The accuracy figur
 | Total | What it counts |
 | --- | --- |
 | **Characters typed** | Every character of your counted runs. |
-| **Time typed** | The time of your counted runs, such as "2 h 5 min". Under a minute it says "Under a minute". |
+| **Time typed** | The time of your counted runs in hours and minutes, such as "2 h 5 min". Under a minute it says "Under a minute". |
 | **Runs started** | A run starts with its first key. |
 | **Runs finished** | A run finishes when it ends without being stopped early. |
 | **Restarts** | A run you began again, while it was running, before its end. |

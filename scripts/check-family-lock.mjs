@@ -273,7 +273,7 @@ await p.setViewportSize({ width: 1280, height: 900 });
 const typeRun = async (q) => {
   await q.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
   await q.click("#tt-text").catch(() => {});
-  await q.keyboard.type(await q.$$eval("#tt-text .tt-char", (c) => c.map((x) => (x.classList.contains("tt-char--space") ? " " : x.textContent)).join("")), { delay: 25 });
+  await q.keyboard.type(await q.$$eval("#tt-text .tt-char", (c) => c.map((x) => (x.classList.contains("tt-char--space") ? " " : x.textContent)).join("")), { delay: 110 }); /* a person's speed: a faster run is not counted for anyone */
   await q.waitForSelector("#tt-share", { state: "attached", timeout: 15000 }).catch(() => {});
   await settle(1500);
 };
