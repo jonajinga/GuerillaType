@@ -6,7 +6,7 @@ Icons should do one job: let a person recognize a control or a state faster than
 
 The October plan below still stands, but for one thing: the family of our own replaces that plan's decision 1, which said Lucide only and no drawing of our own. The October plan's table of meanings, its rule that an icon is never the only cue, and its app icons all stay.
 
-**Where it stands, December 23, 2026.** The owner approved every icon: "I approve all new icons". That is all 251 of them: 168 for places, which cover 176 addresses, and 83 signs, with those drawn that night for the keyboard pages (the two hills for Show as land, Change your layout, Keyboards people made, and Set the keys to your hands). Eleven more, for the wishlist, gifts, and the gift exchange, were drawn the same night and come with those releases. Nothing here waits for review. The family is built into the whole site, and the bar is five keys, which show icons alone by the owner's word of the same day (see "The bar"). An icon drawn from now on follows `art/icons/STANDARD.md`: three drawings, and the owner chooses.
+**Where it stands, December 23, 2026.** The owner approved the icons shown to them by then: "I approve all new icons". Fifteen drawn the night before had not been shown, so that approval does not cover their drawings: four for the keyboard pages (the two hills for Show as land, Change your layout, Keyboards people made, and Set the keys to your hands), and eleven for the wishlist, gifts, and the gift exchange. They are on the owner's page now, hold nothing back from shipping, and may still be drawn again. The family is built into the whole site, and the bar is five keys, which show icons alone by the owner's word of the same day (see "The bar"). An icon drawn from now on follows `art/icons/STANDARD.md`: three drawings, and the owner chooses.
 
 Boards drawn on December 22, 2026. The owner chose the Keycap style and bar 1 on the same day. What follows is the plan as it was made; notes say where the build differs.
 
@@ -22,7 +22,7 @@ The owner, December 22, 2026, on the twelve, the bar of keys, and the four addit
 - Two addresses share an icon only when they lead to one subject, as Proverbs to read and Proverbs to type do. Missions and Today's mission are one address and keep a drawing each, as the owner agreed.
 - `check-family.mjs` measures all of them. Its limits are looser than the twelve masters' and are written in `STANDARD.md`.
 - `family-screens.mjs` puts them into the built pages by address, and `family-board.mjs` writes the page the owner reviews them on.
-- The owner approved them all on December 23, 2026. None is to be drawn again.
+- The owner approved these on December 23, 2026.
 
 ### The twelve masters (second round)
 
