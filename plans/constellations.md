@@ -2,7 +2,7 @@
 
 The owner asked for it on December 23, 2026: "also perhaps a constellation game as a separate game where the users type something related and they send fireworks up that make the points of constellations."
 
-**State.** A playable sketch and the boards. The true sky waits: the file of measured stars was taken off this branch on December 23, 2026, until its terms have been read and allow any use. In its place the sketch has five figures of our own, placed by hand (a gorilla, a key, a beret, a typewriter, and a crow), in `art/constellations/page/ours.js`. The eight true constellations described below are written (`stories.js`) and drawn (`drawings.js`), and come back with the file. Nothing is in the site, and nothing goes in until the owner has chosen. The sketch is in `art/constellations/page/`, and `node art/constellations/page/build.mjs <file>` builds it into one file.
+**State.** A playable sketch of eight constellations and the boards. Nothing is in the site's pages, and nothing goes in until the owner has chosen. The sketch is in `art/constellations/page/`, and `node art/constellations/page/build.mjs <file>` builds it into one file. The star file of both games, `src/assets/js/games/constellation-stars.js`, is made, and no page loads it yet.
 
 ## The game in short
 
@@ -76,13 +76,16 @@ One sky and one figure, with a line for each person, on different stars. A star 
 
 ## The sky's truth
 
-- **Positions, brightness, and color**, if its terms allow it: the Bright Star Catalogue, 5th revised edition (Hoffleit and Warren, 1991), read by `art/constellations/stars.mjs` from a JSON copy of it (`bsc5-orig.json` in the YaleBrightStarCatalog repository, whose own code is under the MIT license).
-- **Checked against the Fireworks data.** Of 173 stars that both have, every place agrees to about a hundredth of its figure's size. In brightness 161 agree to a tenth of a magnitude, and the farthest apart differ by 0.43. Two stars that look like one to the eye are joined here.
-- **The catalogue's license is not confirmed.** Its own notes, which were read, say only that it was made available for the data center's disc. A search summary says that a United States government data site lists it as a government work. That page could not be opened from here. **Nothing uses it until terms that allow any use have been opened and read.** They are on hosts this work could not reach: `heasarc.gsfc.nasa.gov`, `data.nasa.gov`, `cdsarc.cds.unistra.fr`, and `tdc-www.harvard.edu`. The fallback is Wikidata, whose structured data is CC0 (its copyright page, read on December 23, 2026) and whose star data has not been seen.
-- **One star file serves both games**, this one and Fireworks. Its head and `THIRD-PARTY-NOTICES.md` will name the source, where its terms stand, and the day they were read.
-- **The Hipparcos catalogue**, which the constellations of Fireworks were read from, is, by a search summary, under a license that forbids commercial use. That page could not be opened either. The session that owns Fireworks has been told.
+- **Positions, brightness, and color** come from Wikidata's records of the stars, read on December 23, 2026. Its copyright page says: "All structured data from the main, Property, Lexeme, and EntitySchema namespaces is available under the Creative Commons CC0 License" (https://www.wikidata.org/wiki/Wikidata:Copyright).
+- **How they were read.** One star at a time, slowly, at the address that Wikidata's `robots.txt` opens to automated visitors (`art/constellations/gather.mjs`). A star's Wikipedia page gave the number of its record and nothing else. `art/constellations/stars.json` keeps each star's values with that number and the day.
+- **592 of 599 stars stand.** Seven are left out, since their records lack a value or give an odd one: Mu Centauri, Omicron Ceti, Nu Draconis, Theta Hydrae, Omega Piscium, Eta Ursae Minoris, and Delta Velorum. A figure's line runs on past the gap. Nothing was filled in from anywhere else.
+- **Two stars that look like one** are joined, from the records of their parts, and marked so. Three more records were odd and were mended from other records of Wikidata's, each with its reason beside it.
+- **The checks** (`art/constellations/stars.mjs`) use only the records: that a place and a brightness are possible, that the color is, that the record names the star, that no record is used twice, and that no two joined stars stand more than 27 degrees apart. A value that is wrong and yet likely would pass them.
+- **The Bright Star Catalogue is not used.** NASA's page offers it "solely for the purposes of scientific research" and says that Yale or the authors may still hold the copyright (https://heasarc.gsfc.nasa.gov/W3Browse/catalog/bsc5p.html). An earlier version of the sketch was made from it, and the file was taken away the same day.
+- **One star file serves both games**, this one and Fireworks. Its head and `THIRD-PARTY-NOTICES.md` name the source, where its terms stand, and the day they were read.
 - **The lines** were chosen here for all 88, by each star's letter. There is no official set of lines.
-- **The drawings** are our own: eight true constellations, and the five figures of the sketch.
+- **The drawings** are our own, eight so far, each tried over the new places. Every star lies inside its drawing but two that stand apart: the lyre's upper star, and the faint fifth star of the Cross.
+- **The faint stars behind a figure** are its true neighbors, from the same file, so there are few. None is made up. More could be gathered the same way.
 
 ## The stories, and the second reading
 
@@ -107,7 +110,7 @@ One sky and one figure, with a line for each person, on different stars. A star 
 
 ## What was measured
 
-On the sketch while it had the true constellations, with a browser that draws without a graphics chip. The five figures use the same bursts; the note under the table gives what was measured on them.
+On the sketch, with a browser that draws without a graphics chip. The table was measured before the star file changed; the note under it gives what was measured after.
 
 | What | Result |
 |---|---|
@@ -116,7 +119,7 @@ On the sketch while it had the true constellations, with a browser that draws wi
 | Text cut off, at 320, 390, and 1440 points wide, every line and every card | None |
 | Less motion | No rocket and no bursts. The ring fills, and the star appears. |
 
-With the five figures, at 200 wpm, no more than 1.6 percent of the picture on a computer and 2.2 percent on a phone changes at one moment, and no text is cut off at any of the three widths. The key delay was not measured again.
+With the new star file, at 200 wpm, no more than 2.0 percent of the picture on a computer (the Lyre) and 2.7 percent on a phone (the Lion) changes at one moment, and no text is cut off at any of the three widths. The key delay was not measured again.
 
 **Not measured:** a real phone, a real phone's keyboard inside the private page, how it sounds, a screen reader, and whether a story read a second time still pleases.
 
@@ -137,8 +140,7 @@ These hold: no emoji, icons and drawings our own, words that are never cut off, 
 5. Drawings for all 88, by hand, in eight groups. **Recommended.** The other choice is lines alone for the smaller ones.
 6. The colors, as above.
 7. Stories of living peoples, as above.
-8. The catalogue's license, to be settled first.
-9. The sound, by the owner's ear.
+8. The sound, by the owner's ear.
 
 ## Phases, once the owner has chosen
 
