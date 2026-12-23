@@ -111,11 +111,11 @@ export function cut(lines, o = {}) {
     if (gaps.length > 4 && low > 0) ls = ls.map((x, i) => (i && !x.h ? { ...x, gap: x.gap - low } : x));
     else if (gaps.length > 7 && gaps.filter((g) => g === 1).length > gaps.length * 0.8 && gaps.some((g) => g > 1)) ls = ls.map((x, i) => (i && !x.h && x.gap ? { ...x, gap: x.gap - 1 } : x));
     let shut = 0;   // how many brackets an editor's note has open
-    const open = (t) => (t.match(/\[/g) || []).length - (t.match(/\]/g) || []).length;
+    const opened = (t) => (t.match(/\[/g) || []).length - (t.match(/\]/g) || []).length;
     for (const x of ls) {
       // An editor's bracketed note, however many lines it takes; and the notes some editions print after a poem.
-      if (!shut && !o.brackets && x.gap && /^_?\[/.test(x.t)) { flush(); shut = Math.max(0, open(x.t)); if (shut || x.t.length > 4) continue; }
-      if (shut) { shut = Math.max(0, shut + open(x.t)); continue; }
+      if (!shut && !o.brackets && x.gap && /^_?\[/.test(x.t)) { flush(); shut = Math.max(0, opened(x.t)); if (shut || x.t.length > 4) continue; }
+      if (shut) { shut = Math.max(0, shut + opened(x.t)); continue; }
       if (/^(NOTES?|CANCELLED|Notes?)( on .*| to .*)?[:.]?$/.test(x.t) || (x.gap && /^\(?_?(NOTES?|Notes?)( at [^:]{3,30})?:/.test(x.t))) break;
       if (o.gloss && /^\S.{0,60}?\] /.test(x.t)) continue;
       if (/^\*+[\p{L}“‘]/u.test(x.t) && !/\*./.test(x.t.replace(/^\*+/, ""))) { if (x.gap) flush(); continue; }

@@ -249,6 +249,18 @@ export const PG = [
   [8187, "The Complete Poems of Sir Thomas Moore", 1841, "moore", { lv: 1 }],
   [8775, "Poems", 1888, "hugo", { lv: 2, fix: [[/\{[^{}]{1,60}\}\.?/g, ""]], tr: "various hands" }],
   [32553, "A Little Freckled Person", 1919, "davies-mc", { lv: 2, child: 1 }],
+  [6795, "Poems of the Second Period", 1851, "schiller", { lv: 2, tr: "Edgar Alfred Bowring" }],
+  [74883, "Poems from the Divan of Hafiz", 1897, "hafiz", { lv: 3, each: "Ode", tr: "Gertrude Lowthian Bell" }],
+  [6519, "Songs of Kabir", 1915, "kabir", { lv: 3, each: "Song", tr: "Rabindranath Tagore", fix: [[/<p id="id\d+"[^>]*>\s*I+\.\s*\d+\.?\s*<i>[\s\S]*?<\/i>\s*<\/p>/g, ""]] }],
+  [23245, "Ancient Ballads and Legends of Hindustan", 1882, "dutt", { lv: 2 }],
+  [258, "Poems", 1893, "algordon", { lv: 2, from: /^podas okus/i, skip: /ashtaroth|general contents/i, fix: [[/—1(?=<br)/g, "—"]] }],
+  [12384, "Battle-Pieces and Aspects of the War", 1866, "melville", { lv: 3, skip: /^(verses inscriptive|supplement)/i }],
+  [12841, "John Marr and Other Poems", 1922, "melville", { lv: 2 }],
+  [21766, "Ionica", 1905, "cory", { lv: 2 }],
+  [78110, "Verses", 1905, "jacob", { lv: 2 }],
+  [79394, "First Poems", 1920, "pitter", { lv: 2 }],
+  [44778, "Religious Poems", 1867, "stowe", { lv: 2 }],
+  [26611, "Enthusiasm and Other Poems", 1831, "moodie", { lv: 2 }],
   [44593, "The Oxford Book of Ballads", 1910, "ballads", { lv: 2, noNum: 1, brackets: 1 }],
 ];
 
