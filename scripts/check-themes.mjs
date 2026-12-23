@@ -15,8 +15,7 @@
      colour (bad), the caret (accent), good, warn, focus and the rule
      reach 3:1. These are the ratios the original eleven themes met;
    - the focus ring reaches 3:1 on every ground it is drawn on, not only
-     the paper: the panels, and the header's row, Search under the pointer,
-     and the phone bar's plate, which are tints of the ink. The tints are
+     the paper: the panels, and the header's row and the phone bar's plate, which are tints of the ink. The tints are
      read out of navigation.css, so a new one is measured too;
    - ids are unique and kebab-case, since they become attribute values
      and localStorage entries;
@@ -62,11 +61,11 @@ const LEGACY_IDS = ["light", "dark", "solarized-dark", "solarized-light", "dracu
 const TEXT = [["fg-0", 4.5], ["fg-2", 4.5], ["fg-1", 4.5]];
 const UI = [["bad", 3], ["accent", 3], ["good", 3], ["warn", 3], ["focus", 3], ["rule", 3], ["secondary", 3]];
 
-/* The ink in each tinted ground, as the stylesheet has it: --tint, Search
-   under the pointer, and --key-plate in light and in dark. */
+/* The ink in each tinted ground, as the stylesheet has it: --tint, and
+   --key-plate in light and in dark. */
 const navCss = fs.readFileSync(path.join(root, "src/assets/css/partials/navigation.css"), "utf8");
 const inkIn = (part) => [...((navCss.match(part) || [""])[0]).matchAll(/var\(--fg-0\) (\d+)%/g)].map((m) => Number(m[1]) / 100);
-const TINTS = [["the header's row", inkIn(/--tint:[^;}]*/)], ["Search under the pointer", inkIn(/\.header-search:hover\{[^}]*/)], ["the phone bar's plate", inkIn(/--key-plate:color-mix[^;}]*/)]];
+const TINTS = [["the header's row", inkIn(/--tint:[^;}]*/)], ["the phone bar's plate", inkIn(/--key-plate:color-mix[^;}]*/)]];
 function over(bg, fg, k) { const at = (h, s) => (parseInt(h.slice(1), 16) >> s) & 255; return "#" + [16, 8, 0].map((s) => Math.round(at(bg, s) + (at(fg, s) - at(bg, s)) * k).toString(16).padStart(2, "0")).join(""); }
 
 const notices = fs.readFileSync(path.join(root, "THIRD-PARTY-NOTICES.md"), "utf8");
