@@ -42,6 +42,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.
 - 14 medium and 36 long. Its sources are pages of the National Park Service, of NASA, and of the National Archives.
 - The coordinating session read it twice. The first reading found two faults in the sample and was not signed; the second, of all 50 on the next day, found one, in 0048, whose month is left out (notes/long-facts/inventions-1.md).
+## Release TBA (usage-lists): lists for spelling and usage (2026-12-23)
+
+- Twelve English lists under Drills and collections: homophones, words with accents, contractions, hyphenated words, abbreviations, palindromes, words that turn around, sound words, names for groups, word parts, silent letters, and double letters. Written for the site and read by a second reader (notes/wordlist-sources.md, section 13).
+- Spelling lists by grade are left out: no open source says which words belong to a grade.
+
 ## Release TBA (book-lists): lists from the library's own books (2026-12-23)
 
 - 32 English lists in a group of their own, Writers and ages: the words of 24 writers, the words of seven ages from 1500 to 1935, and names from the novels. They are counted from src/data/books/ by scripts/wordlists/build-book-lists.mjs (notes/wordlist-sources.md, section 12).

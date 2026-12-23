@@ -306,3 +306,11 @@ A beginning ends with its hyphen and an ending starts with one. Left out of the 
 - **Names from the novels** (`names-from-novels`): picked by eye from the capitalized words (`scripts/wordlists/book-names.json`), and ordered by use.
 
 A word counts only if five writers of the library or more print it in small letters. The rule passed a good deal that does not belong, so every list was read whole, and what was struck is in `scripts/wordlists/hold/books.json`: spellings that show how someone spoke, pieces of words, foreign words, words that are insults now, and words unfit for a classroom.
+
+## 13. Spelling, usage, and computing (2026-12-23)
+
+Written for the site from general knowledge, copied from no list, and dedicated with the rest of it (CC0). A second reader read every entry; palindromes, reversed pairs, and doubled letters were also checked by script, and no dictionary could be reached, so the rest rests on the two readings.
+
+- **Homophones** are those of most American speech: "which" and "witch" count as alike, "sauce" and "source" do not.
+- **Hyphenated words** leave out those that American dictionaries now write solid or open, as the reader knew them.
+- **Left out of the plan:** spelling lists by grade, since no open source says which words belong to a grade; and a list of British spellings, since the setting British spelling already does that work.
