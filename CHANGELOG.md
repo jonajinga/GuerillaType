@@ -22,6 +22,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.
 - 14 medium and 36 long. Its sources are pages of the National Park Service, of NASA, and of the National Archives.
 - The coordinating session read it twice. The first reading found two faults in the sample and was not signed; the second, of all 50 on the next day, found one, in 0048, whose month is left out (notes/long-facts/inventions-1.md).
+## Release TBA (medical-roots): medical word roots and abbreviations (2026-12-23)
+
+- Two English lists in Medicine and the body: medical-roots (615 beginnings and endings, each with its hyphen) and medical-abbreviations (355). Both were written for the site, since no database holds either under CC0 (notes/wordlist-sources.md, section 10), and a second reader read both whole.
+- Abbreviations that American guidance on safe prescribing asks people not to write are left out.
+
 ## Release TBA (history): history, law, and work (2026-12-23)
 
 - Twelve themes in two families, History and Law and work (scripts/wordlists/themes/history.mjs): 142 lists, 74,732 entries, 10,486 of them in English, by Wikidata's own labels (CC0). A name stands in a language only where that language's Wikipedia has an article on it.
