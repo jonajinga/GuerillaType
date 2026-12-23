@@ -13,7 +13,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A story whose words are a poem's own says so (`poem: true`). The owner's choice: Lear's words stay, and we write "the Cat". The word filter reads only what we wrote.
 - picture-story now types every story to its end on a small phone with its keyboard up, and checks that each page's lines are whole and in view.
 
-## Release TBA (story-salad): a story in the keys of the home row (2026-12-23)
+## Release 796: a story in the keys of the home row (2026-12-23)
 
 - P3 of plans/stories-and-courses.md. A beginner who has met only the home row had nothing to read but drills. A Sad Salad gives them nine lines and 52 words typed with those keys and the space bar.
 - A story may name a lesson. The lessons page then offers it between that lesson and the next, as a row that is no lesson: it has no number, nothing waits on it, and a search, a filter, or another sort leaves it out. It is not offered on a layout whose home row differs (offHome in src/_data/course.js).
