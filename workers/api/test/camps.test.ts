@@ -269,4 +269,17 @@ describe("the camp's fire", () => {
     await call("DELETE", `/groups/${id}`, a.h);
     expect(await row()).toBeNull();
   });
+
+  it("closes a week without a member who turned counting off", async () => {
+    const a = await signIn(), b = await signIn();
+    await campOf(a, b);
+    const last = "2027-01-04";
+    await put(a.u.id, last, 25 * 60);
+    await put(b.u.id, last, 30 * 60);
+    await put(b.u.id, weekOf(), 30 * 60);
+    expect((await call("PUT", "/groups/counting", b.h, { on: false })).status).toBe(200);
+    expect(await closeFires(env as any, weekOf, Date.parse("2027-01-12T06:00:00Z"))).toBe(1);
+    expect((await row()).w1).toBe(25);
+    expect((await fire(a)).mins).toBe(0);
+  });
 });
