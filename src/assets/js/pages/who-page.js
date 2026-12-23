@@ -66,7 +66,7 @@ async function childRoom() {
   (await mover()).settleHighlights().catch(() => {});
   const now = getActiveId(), r = readRoom();
   show([
-    ...r.kids.map((k, i) => face(k.name, k.id === now ? "Open now" : "", () => { setActiveId(k.id); location.assign("/practice/"); }, { tone: i % 3 })),
+    ...r.kids.map((k, i) => face(k.name, k.id === now ? "Open now" : "", () => { setActiveId(k.id); location.assign("/child/"); }, { tone: i % 3 })),
     face(r.who ? r.who.handle : "Your own place", "Put away", () => comeBack(), { tone: 2 }),
   ]);
 
@@ -197,7 +197,7 @@ async function ownRoom() {
     try {
       await (await children()).choose(id);
       await (await mover()).moveTo("child", { owed: true, ...(user ? { who: await whoOf(user) } : {}) });
-      location.assign("/practice/");
+      location.assign("/child/");
     } catch { say(FULL_TEXT); }
   };
   const takeOut = async (k) => {

@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (first-keys): a young child's start (2026-12-24)
+
+- F3 of plans/families.md. /first-keys/ asks for one key at a time: the letters of a name, twice through, or the two keys with bumps and the keys beside them. firstkeys/steps.js says which key and which words, for any layout; pages/first-keys-page.js shows and listens; the voice is the device's own (a11y/speech.js).
+- It writes one preference, firstKeysVoice, and nothing else. It sends nothing, counts nothing, and has no clock.
+- /child/ (accounts only) is what a child's place opens on: the picture book as it stands, letters, lessons, games, and the days of this week. The adult's own place is sent on to Who is typing?
+- The new gate, `child-start`.
+
 ## Release 821: a picture book to type alone or together (2026-12-23)
 
 - "I Saw a Ship A-Sailing" (art/stories/ship.mjs) runs on the picture stories' engine: one drawing whose parts come with the verse. The owner approved the drawings on December 23, 2026.

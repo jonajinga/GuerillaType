@@ -1,0 +1,52 @@
+---
+layout: layouts/base.njk
+title: "First keys"
+description: "For a child who is new to a keyboard. A voice names a key, a hand points to it, and the letters of their own name come first."
+permalink: /first-keys/
+pageSlug: first-keys
+hideBreadcrumbs: true
+hidePageHeader: true
+---
+{#- First keys (plans/families.md, "A young child's start"; F3;
+    pages/first-keys-page.js): one key at a time, for a child who cannot
+    read yet. A voice on the device says which, and a hand on the drawn
+    keyboard points to it. No clock, no speed, and no word for a mistake.
+    Nothing is kept but whether the voice is on. -#}
+<div class="fk" id="fk" data-state="start">
+  <header class="fk__bar">
+    <a class="btn btn--quiet btn--icon" id="fk-leave" href="/lessons/" aria-label="Leave" data-tip="Leave">{% inlineSvg "x" %}</a>
+    <span class="fk__room"></span>
+    <button type="button" class="btn btn--big" id="fk-hear" hidden><span data-with-voice>{% inlineSvg "volume-2" %}</span><span id="fk-hear-label">Hear it again</span></button>
+    <a class="info-btn" href="{{ 'first-keys' | guideHref }}" aria-label="About First keys" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
+  </header>
+  {% infoSheet "page-about", "About First keys", "first-keys" %}<p class="info-sheet__lede">For a child who is new to a keyboard, with a grown-up beside them the first time.</p>{% endinfoSheet %}
+
+  <section class="fk__start" id="fk-start" aria-labelledby="fk-title">
+    <h1 class="fk__title" id="fk-title" tabindex="-1">First keys</h1>
+    <form class="fk__form" id="fk-form" novalidate>
+      <label class="fk__label" for="fk-name">The child's name</label>
+      <input type="text" id="fk-name" class="fk__name" autocomplete="off" maxlength="24" spellcheck="false">
+      <p class="fk__note" id="fk-note" role="status"></p>
+      <button type="submit" class="btn btn--primary btn--big btn--block" id="fk-go" disabled>Find the letters</button>
+      <button type="button" class="btn btn--big btn--block" id="fk-bumps" disabled>Find the two bumps</button>
+    </form>
+    <label class="fk__voice"><input type="checkbox" id="fk-voice" checked> <span>A voice says which key</span></label>
+  </section>
+
+  <section class="fk__play" id="fk-play" aria-labelledby="fk-ask" hidden>
+    <p class="fk__tiles" id="fk-tiles" aria-hidden="true"></p>
+    <p class="fk__key" id="fk-key" aria-hidden="true"><span id="fk-big"></span><small id="fk-small"></small></p>
+    <h2 class="fk__ask" id="fk-ask" tabindex="-1"></h2>
+    <div class="fk__board" id="fk-board"></div>
+  </section>
+
+  <section class="fk__end" id="fk-end" aria-labelledby="fk-done" hidden>
+    <span class="fk__gorilla">{% mascot "proud", 200 %}</span>
+    <h2 class="fk__title" id="fk-done" tabindex="-1"></h2>
+    <div class="fk__acts">
+      <button type="button" class="btn btn--primary btn--big" id="fk-again">Again</button>
+      <a class="btn btn--big" id="fk-out" href="/lessons/">Done for today</a>
+    </div>
+  </section>
+</div>
+<script type="module" src="/assets/js/pages/first-keys-page.js?v={{ cssVersion }}"></script>

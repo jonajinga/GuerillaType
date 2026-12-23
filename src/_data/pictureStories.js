@@ -15,6 +15,10 @@ export default STORIES.map(({ story, scene }) => ({
      the keys taught by then (npm run story-keys). */
   lesson: story.lesson || null,
   words: countWords(story),
+  /* What a child's page says of a picture book, by the verses done, and
+     the words at each verse's end (src/child.njk). */
+  wants: story.wants || null,
+  ends: story.pages.reduce((a, p) => [...a, (a[a.length - 1] || 0) + countWords({ pages: [p] })], []),
   href: `/picture-stories/play/?s=${story.id}`,
   css: scene.css,
   cover: draw(scene, story.cover, { box: "cover", uid: `cover-${story.id}` }),

@@ -1,0 +1,36 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Your page",
+  description: "The page a child's place opens on: the picture book, letters, lessons, and games.",
+  pageSlug: "child",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  noindex: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/child/" : false),
+  },
+}
+---
+{#- A child's page (plans/families.md, `families-child`; F3): what a
+    child's place opens on. The picture book as it stands, and three ways
+    on. Few words, since its reader may be six. Nobody is told how long,
+    how fast, or how often but the child, who sees the days of this week.
+    pages/child-page.js reads the book and the days from this browser. -#}
+{% set ship = null %}{% for s in pictureStories %}{% if s.id == "ship" %}{% set ship = s %}{% endif %}{% endfor %}
+<style>{{ ship.css | safe }}</style>
+<div class="kid" id="kid">
+  <h1 class="kid__name" id="kid-name">Your page</h1>
+  <a class="kid__book" id="kid-book" href="{{ ship.href }}">
+    <span class="kid__picture" id="kid-picture" aria-hidden="true">{{ ship.first | safe }}</span>
+    <span class="kid__words"><span class="kid__wants" id="kid-wants">{{ ship.wants[0] }}</span><span class="btn btn--primary btn--big" id="kid-go">Type a verse</span></span>
+  </a>
+  <script type="application/json" id="kid-says">{{ { wants: ship.wants, ends: ship.ends } | dump | safe }}</script>
+  <ul class="kid__ways">
+    <li><a href="/first-keys/">{% inlineSvg "alphabet" %}<span>Letters</span></a></li>
+    <li><a href="/lessons/">{% inlineSvg "lessons" %}<span>Lessons</span></a></li>
+    <li><a href="/games/">{% inlineSvg "games" %}<span>Play</span></a></li>
+  </ul>
+  <p class="kid__days" id="kid-days" hidden></p>
+</div>
+<script type="module" src="/assets/js/pages/child-page.js?v={{ cssVersion }}"></script>
