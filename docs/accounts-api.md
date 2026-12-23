@@ -362,14 +362,14 @@ To run the service on your own machine, read `workers/api/README.md`.
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/exchanges` | The gift exchanges you are in or asked to, newest first, without those over for a month. |
+| GET | `/exchanges` | The gift exchanges you are in or asked to, newest first, 20 at most, without those called off or over for a month. |
 | POST | `/exchanges` | Starts a gift exchange among friends, with the most a present may cost and the day it opens. |
 | GET | `/exchanges/:id` | One gift exchange, as you may see it. |
 | POST | `/exchanges/:id/draw` | Draws the names now, for whoever started the exchange. |
 | POST | `/exchanges/:id/give` | Chooses the present you give, or another in its place. |
 | POST | `/exchanges/:id/join` | Joins a gift exchange you were asked to. |
 | POST | `/exchanges/:id/leave` | Declines an invitation, or leaves before the exchange opens. |
-| GET | `/gifts` | The gifts the account gave and got, the newest 100 of each. A secret one waits here until it is opened. |
+| GET | `/gifts` | The gifts the account gave and got, the newest 100 of each. A secret one is left out until it is opened; until then it waits in the inbox. |
 | POST | `/gifts` | Gives a friend a thing, from your own items or bought from the Shop. |
 | POST | `/gifts/:id/guess` | Your one guess at which friend gave a secret gift. |
 | POST | `/gifts/:id/name` | Shows your name on a secret gift you gave. |
