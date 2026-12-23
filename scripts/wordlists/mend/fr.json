@@ -3281,5 +3281,83 @@
   "dutch": "",
   "tournay": "",
   "pêche": ""
+ },
+ "greek-heroes": {
+  "Hydre de Lerne": "hydre de Lerne",
+  "Lion de Némée": "lion de Némée",
+  "Biche de Cérynie": "biche de Cérynie",
+  "Sanglier d'Érymanthe": "sanglier d'Érymanthe",
+  "Ajax le petit": "Ajax le Petit",
+  "Phanes": "Phanès",
+  "Aristocrate II": "Aristocrate",
+  "Calamos et Carpos": "Carpos",
+  "Édon": "Aédon",
+  "Teléte": "Télété",
+  "Epipóle de Carystos": "Épipole de Carystos",
+  "Coon": ""
+ },
+ "egyptian-gods": {
+  "Amemet": "Amonet",
+  "Heqat": "Heka",
+  "Amon-Ré": "Amon-Rê"
+ },
+ "norse-names": {
+  "Fille de Billing": "Billing",
+  "Hnoss et Gersimi": "Hnoss",
+  "Hagen von Tronje": "Hagen de Tronje",
+  "Hydromel poétique": "hydromel poétique",
+  "Collier des Brísingar": "collier des Brísingar",
+  "Valkyrie": "valkyrie"
+ },
+ "celtic-names": {
+  "Twrch trwyth": "Twrch Trwyth",
+  "Tarvos trigaranus": "Tarvos Trigaranus",
+  "Gae bolga": "Gae Bolga",
+  "Bleiz": "Bleiddwn",
+  "Saumon de la sagesse": "saumon de la sagesse"
+ },
+ "legendary-creatures": {
+  "échidna": "Échidna",
+  "Lion de Némée": "lion de Némée",
+  "nídhögg": "Nídhögg",
+  "olgoï-Khorkhoï": "olgoï-khorkhoï",
+  "Dragon slave": "dragon slave",
+  "bonnet-Rouge": "bonnet-rouge",
+  "campé": "Campé",
+  "cynocéphalie": "cynocéphale",
+  "cète": "Cétos",
+  "duendecitos": "hobgobelin",
+  "xièzhì": "xiezhi",
+  "báizé": "Bai Ze",
+  "bìxì": "Bixi",
+  "Lion du Cithéron": "lion du Cithéron",
+  "mermecolion": "myrmécoléon",
+  "zmeï Gorynytch": "Zmeï Gorynytch",
+  "pégase": "Pégase",
+  "big foot": "Bigfoot"
+ },
+ "legendary-places": {
+  "Pays de Cocagne": "pays de Cocagne",
+  "Fontaine de Mímir": "fontaine de Mímir",
+  "Champs d'Ialou": "champs d'Ialou",
+  "Atelier du père Noël": "atelier du père Noël",
+  "Himinbjorg": "Himinbjörg",
+  "Enfers grecs": "",
+  "Xibalba": ""
+ },
+ "holy-days": {
+  "hajj": "",
+  "tisha beav": "Tisha BeAv",
+  "jour des morts": "jour des Morts",
+  "nativité de Marie": "Nativité de Marie",
+  "Raksha bandhan": "Raksha Bandhan",
+  "Sant Jordi": "Saint-Georges",
+  "Durgā pūjā": "Durga Puja",
+  "Saint Michel": "Saint-Michel",
+  "Saint David's Day": "Saint-David",
+  "quasimodo": "Quasimodo",
+  "messe de Minuit": "messe de minuit",
+  "Temps de Noël": "temps de Noël",
+  "Anniversaire de Bouddha": "Anniversaire du Bouddha"
  }
 }

@@ -1394,5 +1394,54 @@
  "tools": {
   "mold": "cetakan",
   "perekat": "pengencang"
+ },
+ "greek-heroes": {
+  "Ganimede": "Ganimedes",
+  "Argus Panoptes": "Argos Panoptes",
+  "Faedra": "Faidra",
+  "Hippolitus": "Hippolitos",
+  "Priksos": "Friksos",
+  "Tisifon": "Tisifone",
+  "Eurylochus": "Eurilokhos",
+  "Halkione": "Alkione",
+  "Chrysippus": "Khrisippos",
+  "Arkelaos": "Arkhelaos",
+  "Lelegas": "Leleks",
+  "Pigmalion dari Tirus": "",
+  "Erichthonius dari Dardania": "",
+  "Okhimus": "Okhimos",
+  "Kandalus": "Kandalos",
+  "Makareus dari Rhodes": "Makareus",
+  "Aegipan": "Aigipan",
+  "Triopos": "Triopas",
+  "Pergamus": "Pergamos",
+  "Cestrinus": "Kestrinos",
+  "Kranáin": "Kranae",
+  "Alirrothios": "Halirrothios"
+ },
+ "hindu-gods": {
+  "Budha": "",
+  "Jagatnata": "Jagatnatha",
+  "Yamuna dalam Agama Hindu": "Yamuna",
+  "Anapurna": "Annapurna",
+  "Bairawi": "Bhairawi",
+  "Candi": "Candika",
+  "Dewi Shashthi": "Shashthi",
+  "Baga": "Bhaga"
+ },
+ "holy-days": {
+  "haji": "",
+  "Paskah Yahudi": "Pesakh",
+  "adven": "Adven",
+  "Pra-Paskah": "Prapaskah",
+  "Hari raya Pentahbisan": "Hanukkah",
+  "sabat": "Sabat",
+  "Hari Raya Pondok Daun": "Sukkot",
+  "day of the dead": "Hari Orang Mati",
+  "Maha Shivaratri": "Siwaratri",
+  "Michaelmas": "Hari Santo Mikael",
+  "Nisfu Syaaban": "Nisfu Sya'ban",
+  "Nawrúz": "Naw-Rúz",
+  "Selasa Gemuk": ""
  }
 }

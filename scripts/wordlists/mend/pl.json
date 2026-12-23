@@ -1234,5 +1234,45 @@
   "stanley Rocket": "",
   "dywa": "",
   "romet Jubilat": ""
+ },
+ "greek-heroes": {
+  "Hydra lernejska": "hydra lernejska",
+  "Lew nemejski": "lew nemejski",
+  "Łania kerynejska": "łania kerynejska",
+  "Dzik erymantejski": "dzik erymantejski",
+  "Nissos": "Nisos",
+  "Campe": "Kampe",
+  "Archelaos ze Sparty": "Archelaos",
+  "Nausitus": ""
+ },
+ "norse-names": {
+  "Zygfryd": "Sigurd",
+  "Mjølner": "Mjölnir",
+  "Kvaser": "Kwasir",
+  "Gymer": "Gymir",
+  "Wile": "Wili",
+  "Swadelfari": "Swadilfari",
+  "Walkirie": "walkiria"
+ },
+ "legendary-creatures": {
+  "Chupacabra": "chupacabra",
+  "pyton": "Pyton",
+  "Campe": "Kampe",
+  "Empusa": "Empuza",
+  "Huldra": "huldra",
+  "sahrimnir": "Sahrimnir",
+  "Tatzelwurm": "tatzelwurm",
+  "Serpopard": "serpopard",
+  "lamasztu": "Lamasztu",
+  "Tsukumogami": "tsukumogami",
+  "mormolyke": "Mormolyke",
+  "dullahanowie": "dullahan",
+  "żmij Gorynycz": "Żmij Gorynycz",
+  "Aitvaras": "aitvaras",
+  "Strzyga": "strzyga",
+  "pegaz": "Pegaz",
+  "wielka Stopa": "Wielka Stopa",
+  "centaury": "centaur",
+  "cyklopi": "cyklop"
  }
 }

@@ -36493,6 +36493,2150 @@
      "sameAsEnglish": 0
     }
    }
+  },
+  "greek-heroes": {
+   "retrieved": "2026-12-23",
+   "items": 1107,
+   "lists": {
+    "en-greek-heroes": {
+     "count": 864,
+     "floor": 100,
+     "dropped": {
+      "in another list": 16,
+      "held": 96,
+      "a mark": 5,
+      "not of the theme": 2,
+      "no page in the language": 122,
+      "a duplicate": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "ar-greek-heroes": {
+     "count": 196,
+     "floor": 100,
+     "dropped": {
+      "in another list": 16,
+      "no label": 829,
+      "held": 19,
+      "a mark": 15,
+      "no page in the language": 31,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "nl-greek-heroes": {
+     "count": 403,
+     "floor": 100,
+     "dropped": {
+      "in another list": 16,
+      "no page in the language": 410,
+      "held": 44,
+      "not of the theme": 1,
+      "a duplicate": 6,
+      "no label": 227
+     },
+     "shipped": true
+    },
+    "fr-greek-heroes": {
+     "count": 706,
+     "floor": 100,
+     "dropped": {
+      "in another list": 16,
+      "held": 163,
+      "a duplicate": 26,
+      "not of the theme": 2,
+      "no page in the language": 151,
+      "no label": 41,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "de-greek-heroes": {
+     "count": 734,
+     "floor": 100,
+     "dropped": {
+      "in another list": 16,
+      "held": 189,
+      "not of the theme": 3,
+      "a mark": 12,
+      "a duplicate": 17,
+      "no label": 22,
+      "the word filter": 1,
+      "no page in the language": 113
+     },
+     "shipped": true
+    },
+    "id-greek-heroes": {
+     "count": 238,
+     "floor": 100,
+     "dropped": {
+      "in another list": 16,
+      "no label": 806,
+      "a mark": 8,
+      "held": 15,
+      "no page in the language": 21,
+      "not of the theme": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "it-greek-heroes": {
+     "count": 786,
+     "floor": 100,
+     "dropped": {
+      "in another list": 16,
+      "held": 195,
+      "not of the theme": 2,
+      "a duplicate": 24,
+      "no page in the language": 77,
+      "no label": 7
+     },
+     "shipped": true
+    },
+    "pl-greek-heroes": {
+     "count": 492,
+     "floor": 100,
+     "dropped": {
+      "in another list": 16,
+      "held": 64,
+      "a duplicate": 11,
+      "a mark": 43,
+      "not of the theme": 1,
+      "no label": 447,
+      "no page in the language": 32,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pt-greek-heroes": {
+     "count": 552,
+     "floor": 100,
+     "dropped": {
+      "in another list": 16,
+      "held": 98,
+      "a mark": 32,
+      "not of the theme": 2,
+      "a duplicate": 6,
+      "no label": 375,
+      "no page in the language": 25,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "ru-greek-heroes": {
+     "count": 746,
+     "floor": 100,
+     "dropped": {
+      "in another list": 16,
+      "held": 181,
+      "not of the theme": 3,
+      "no page in the language": 84,
+      "a duplicate": 16,
+      "another script": 6,
+      "a mark": 22,
+      "no label": 31,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "es-greek-heroes": {
+     "count": 755,
+     "floor": 100,
+     "dropped": {
+      "in another list": 16,
+      "held": 159,
+      "no page in the language": 39,
+      "not of the theme": 2,
+      "a duplicate": 10,
+      "no label": 94,
+      "a mark": 32
+     },
+     "shipped": true
+    },
+    "tr-greek-heroes": {
+     "count": 304,
+     "floor": 100,
+     "dropped": {
+      "in another list": 16,
+      "no page in the language": 596,
+      "a mark": 13,
+      "held": 32,
+      "no label": 144,
+      "not of the theme": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 864,
+     "of": 864,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 763,
+     "of": 864,
+     "sharedName": 0,
+     "sameAsEnglish": 100
+    },
+    "pt": {
+     "labels": 557,
+     "of": 864,
+     "sharedName": 0,
+     "sameAsEnglish": 77
+    },
+    "fr": {
+     "labels": 730,
+     "of": 864,
+     "sharedName": 0,
+     "sameAsEnglish": 156
+    },
+    "de": {
+     "labels": 749,
+     "of": 864,
+     "sharedName": 0,
+     "sameAsEnglish": 329
+    },
+    "it": {
+     "labels": 808,
+     "of": 864,
+     "sharedName": 0,
+     "sameAsEnglish": 87
+    },
+    "nl": {
+     "labels": 408,
+     "of": 864,
+     "sharedName": 0,
+     "sameAsEnglish": 275
+    },
+    "pl": {
+     "labels": 504,
+     "of": 864,
+     "sharedName": 0,
+     "sameAsEnglish": 125
+    },
+    "tr": {
+     "labels": 305,
+     "of": 864,
+     "sharedName": 0,
+     "sameAsEnglish": 133
+    },
+    "id": {
+     "labels": 240,
+     "of": 864,
+     "sharedName": 0,
+     "sameAsEnglish": 70
+    },
+    "ru": {
+     "labels": 763,
+     "of": 864,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 196,
+     "of": 864,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "egyptian-gods": {
+   "retrieved": "2026-12-23",
+   "items": 174,
+   "lists": {
+    "en-egyptian-gods": {
+     "count": 145,
+     "floor": 100,
+     "dropped": {
+      "a mark": 2,
+      "no page in the language": 24,
+      "held": 3
+     },
+     "shipped": true
+    },
+    "ar-egyptian-gods": {
+     "count": 130,
+     "floor": 100,
+     "dropped": {
+      "held": 7,
+      "a mark": 2,
+      "no label": 32,
+      "no page in the language": 3
+     },
+     "shipped": true
+    },
+    "nl-egyptian-gods": {
+     "count": 85,
+     "floor": 100,
+     "dropped": {
+      "held": 3,
+      "no page in the language": 36,
+      "no label": 50
+     },
+     "shipped": false
+    },
+    "fr-egyptian-gods": {
+     "count": 132,
+     "floor": 100,
+     "dropped": {
+      "held": 20,
+      "a mark": 2,
+      "no page in the language": 4,
+      "no label": 16
+     },
+     "shipped": true
+    },
+    "de-egyptian-gods": {
+     "count": 128,
+     "floor": 100,
+     "dropped": {
+      "held": 21,
+      "no label": 18,
+      "a mark": 3,
+      "no page in the language": 3,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "id-egyptian-gods": {
+     "count": 62,
+     "floor": 100,
+     "dropped": {
+      "a mark": 2,
+      "no label": 104,
+      "held": 1,
+      "no page in the language": 5
+     },
+     "shipped": false
+    },
+    "it-egyptian-gods": {
+     "count": 124,
+     "floor": 100,
+     "dropped": {
+      "held": 14,
+      "a mark": 1,
+      "no page in the language": 5,
+      "no label": 30
+     },
+     "shipped": true
+    },
+    "pl-egyptian-gods": {
+     "count": 77,
+     "floor": 100,
+     "dropped": {
+      "no label": 83,
+      "held": 6,
+      "no page in the language": 5,
+      "a mark": 2,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "pt-egyptian-gods": {
+     "count": 87,
+     "floor": 100,
+     "dropped": {
+      "a mark": 3,
+      "held": 5,
+      "no label": 76,
+      "no page in the language": 3
+     },
+     "shipped": false
+    },
+    "ru-egyptian-gods": {
+     "count": 120,
+     "floor": 100,
+     "dropped": {
+      "a mark": 5,
+      "held": 7,
+      "no page in the language": 10,
+      "no label": 32
+     },
+     "shipped": true
+    },
+    "es-egyptian-gods": {
+     "count": 115,
+     "floor": 100,
+     "dropped": {
+      "held": 12,
+      "no label": 38,
+      "no page in the language": 7,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "tr-egyptian-gods": {
+     "count": 118,
+     "floor": 100,
+     "dropped": {
+      "no label": 23,
+      "a mark": 5,
+      "no page in the language": 25,
+      "held": 2,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 145,
+     "of": 145,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 115,
+     "of": 145,
+     "sharedName": 0,
+     "sameAsEnglish": 64
+    },
+    "pt": {
+     "labels": 87,
+     "of": 145,
+     "sharedName": 0,
+     "sameAsEnglish": 49
+    },
+    "fr": {
+     "labels": 132,
+     "of": 145,
+     "sharedName": 0,
+     "sameAsEnglish": 42
+    },
+    "de": {
+     "labels": 128,
+     "of": 145,
+     "sharedName": 0,
+     "sameAsEnglish": 74
+    },
+    "it": {
+     "labels": 124,
+     "of": 145,
+     "sharedName": 0,
+     "sameAsEnglish": 68
+    },
+    "nl": {
+     "labels": 85,
+     "of": 145,
+     "sharedName": 0,
+     "sameAsEnglish": 55
+    },
+    "pl": {
+     "labels": 77,
+     "of": 145,
+     "sharedName": 0,
+     "sameAsEnglish": 41
+    },
+    "tr": {
+     "labels": 119,
+     "of": 145,
+     "sharedName": 0,
+     "sameAsEnglish": 89
+    },
+    "id": {
+     "labels": 62,
+     "of": 145,
+     "sharedName": 0,
+     "sameAsEnglish": 55
+    },
+    "ru": {
+     "labels": 120,
+     "of": 145,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 130,
+     "of": 145,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "norse-names": {
+   "retrieved": "2026-12-23",
+   "items": 319,
+   "lists": {
+    "en-norse-names": {
+     "count": 287,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "no page in the language": 16,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "ar-norse-names": {
+     "count": 47,
+     "floor": 100,
+     "dropped": {
+      "no label": 263,
+      "no page in the language": 7,
+      "held": 2
+     },
+     "shipped": false
+    },
+    "nl-norse-names": {
+     "count": 143,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 93,
+      "held": 8,
+      "no label": 75
+     },
+     "shipped": true
+    },
+    "fr-norse-names": {
+     "count": 213,
+     "floor": 100,
+     "dropped": {
+      "held": 14,
+      "no page in the language": 27,
+      "no label": 64,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "de-norse-names": {
+     "count": 192,
+     "floor": 100,
+     "dropped": {
+      "held": 13,
+      "no label": 98,
+      "no page in the language": 12,
+      "a mark": 3,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "id-norse-names": {
+     "count": 30,
+     "floor": 100,
+     "dropped": {
+      "no label": 280,
+      "no page in the language": 6,
+      "a mark": 1,
+      "held": 2
+     },
+     "shipped": false
+    },
+    "it-norse-names": {
+     "count": 192,
+     "floor": 100,
+     "dropped": {
+      "held": 12,
+      "no page in the language": 15,
+      "no label": 99,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "pl-norse-names": {
+     "count": 107,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 10,
+      "no label": 194,
+      "held": 7,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "pt-norse-names": {
+     "count": 168,
+     "floor": 100,
+     "dropped": {
+      "held": 3,
+      "no label": 140,
+      "a mark": 2,
+      "no page in the language": 6
+     },
+     "shipped": true
+    },
+    "ru-norse-names": {
+     "count": 168,
+     "floor": 100,
+     "dropped": {
+      "a mark": 18,
+      "held": 13,
+      "no page in the language": 26,
+      "no label": 92,
+      "another script": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "es-norse-names": {
+     "count": 231,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "no page in the language": 9,
+      "no label": 62
+     },
+     "shipped": true
+    },
+    "tr-norse-names": {
+     "count": 121,
+     "floor": 100,
+     "dropped": {
+      "a mark": 1,
+      "no label": 91,
+      "no page in the language": 100,
+      "held": 5,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 287,
+     "of": 287,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 231,
+     "of": 287,
+     "sharedName": 0,
+     "sameAsEnglish": 154
+    },
+    "pt": {
+     "labels": 168,
+     "of": 287,
+     "sharedName": 0,
+     "sameAsEnglish": 97
+    },
+    "fr": {
+     "labels": 213,
+     "of": 287,
+     "sharedName": 0,
+     "sameAsEnglish": 133
+    },
+    "de": {
+     "labels": 193,
+     "of": 287,
+     "sharedName": 0,
+     "sameAsEnglish": 80
+    },
+    "it": {
+     "labels": 192,
+     "of": 287,
+     "sharedName": 0,
+     "sameAsEnglish": 149
+    },
+    "nl": {
+     "labels": 143,
+     "of": 287,
+     "sharedName": 0,
+     "sameAsEnglish": 92
+    },
+    "pl": {
+     "labels": 107,
+     "of": 287,
+     "sharedName": 0,
+     "sameAsEnglish": 46
+    },
+    "tr": {
+     "labels": 122,
+     "of": 287,
+     "sharedName": 0,
+     "sameAsEnglish": 101
+    },
+    "id": {
+     "labels": 30,
+     "of": 287,
+     "sharedName": 0,
+     "sameAsEnglish": 24
+    },
+    "ru": {
+     "labels": 169,
+     "of": 287,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 47,
+     "of": 287,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "celtic-names": {
+   "retrieved": "2026-12-23",
+   "items": 264,
+   "lists": {
+    "en-celtic-names": {
+     "count": 215,
+     "floor": 100,
+     "dropped": {
+      "held": 29,
+      "a hurtful word": 1,
+      "no page in the language": 12,
+      "too long": 5,
+      "not of the theme": 1,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "ar-celtic-names": {
+     "count": 13,
+     "floor": 100,
+     "dropped": {
+      "held": 8,
+      "no label": 230,
+      "no page in the language": 12,
+      "not of the theme": 1
+     },
+     "shipped": false
+    },
+    "nl-celtic-names": {
+     "count": 56,
+     "floor": 100,
+     "dropped": {
+      "held": 6,
+      "a hurtful word": 1,
+      "too long": 1,
+      "no label": 88,
+      "no page in the language": 112
+     },
+     "shipped": false
+    },
+    "fr-celtic-names": {
+     "count": 162,
+     "floor": 100,
+     "dropped": {
+      "held": 25,
+      "a hurtful word": 1,
+      "no page in the language": 24,
+      "a mark": 1,
+      "no label": 47,
+      "too long": 2,
+      "the word filter": 1,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "de-celtic-names": {
+     "count": 168,
+     "floor": 100,
+     "dropped": {
+      "held": 35,
+      "a hurtful word": 1,
+      "no label": 45,
+      "a mark": 4,
+      "too long": 2,
+      "no page in the language": 9
+     },
+     "shipped": true
+    },
+    "id-celtic-names": {
+     "count": 24,
+     "floor": 100,
+     "dropped": {
+      "held": 8,
+      "no label": 221,
+      "a hurtful word": 1,
+      "no page in the language": 10
+     },
+     "shipped": false
+    },
+    "it-celtic-names": {
+     "count": 132,
+     "floor": 100,
+     "dropped": {
+      "held": 19,
+      "a hurtful word": 1,
+      "no label": 98,
+      "no page in the language": 10,
+      "a mark": 2,
+      "too long": 2
+     },
+     "shipped": true
+    },
+    "pl-celtic-names": {
+     "count": 98,
+     "floor": 100,
+     "dropped": {
+      "held": 8,
+      "a hurtful word": 1,
+      "no page in the language": 9,
+      "a mark": 1,
+      "no label": 147
+     },
+     "shipped": false
+    },
+    "pt-celtic-names": {
+     "count": 102,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "a hurtful word": 1,
+      "no page in the language": 11,
+      "no label": 135
+     },
+     "shipped": true
+    },
+    "ru-celtic-names": {
+     "count": 60,
+     "floor": 100,
+     "dropped": {
+      "held": 18,
+      "a hurtful word": 1,
+      "a mark": 6,
+      "no label": 159,
+      "no page in the language": 20
+     },
+     "shipped": false
+    },
+    "es-celtic-names": {
+     "count": 97,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "a hurtful word": 1,
+      "no page in the language": 15,
+      "no label": 129,
+      "a mark": 4,
+      "too long": 2,
+      "not of the theme": 1
+     },
+     "shipped": false
+    },
+    "tr-celtic-names": {
+     "count": 32,
+     "floor": 100,
+     "dropped": {
+      "held": 7,
+      "no label": 73,
+      "no page in the language": 151,
+      "not of the theme": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 215,
+     "of": 215,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 97,
+     "of": 215,
+     "sharedName": 1,
+     "sameAsEnglish": 64
+    },
+    "pt": {
+     "labels": 102,
+     "of": 215,
+     "sharedName": 1,
+     "sameAsEnglish": 74
+    },
+    "fr": {
+     "labels": 162,
+     "of": 215,
+     "sharedName": 0,
+     "sameAsEnglish": 102
+    },
+    "de": {
+     "labels": 168,
+     "of": 215,
+     "sharedName": 1,
+     "sameAsEnglish": 107
+    },
+    "it": {
+     "labels": 132,
+     "of": 215,
+     "sharedName": 0,
+     "sameAsEnglish": 104
+    },
+    "nl": {
+     "labels": 56,
+     "of": 215,
+     "sharedName": 1,
+     "sameAsEnglish": 45
+    },
+    "pl": {
+     "labels": 98,
+     "of": 215,
+     "sharedName": 1,
+     "sameAsEnglish": 54
+    },
+    "tr": {
+     "labels": 32,
+     "of": 215,
+     "sharedName": 1,
+     "sameAsEnglish": 24
+    },
+    "id": {
+     "labels": 24,
+     "of": 215,
+     "sharedName": 0,
+     "sameAsEnglish": 18
+    },
+    "ru": {
+     "labels": 60,
+     "of": 215,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 13,
+     "of": 215,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "legendary-creatures": {
+   "retrieved": "2026-12-23",
+   "items": 366,
+   "lists": {
+    "en-legendary-creatures": {
+     "count": 194,
+     "floor": 100,
+     "dropped": {
+      "held": 158,
+      "not of the theme": 7,
+      "a hurtful word": 1,
+      "no page in the language": 5,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "nl-legendary-creatures": {
+     "count": 119,
+     "floor": 100,
+     "dropped": {
+      "held": 66,
+      "not of the theme": 4,
+      "the English name": 3,
+      "no page in the language": 105,
+      "a hurtful word": 1,
+      "no label": 66,
+      "too long": 1,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "fr-legendary-creatures": {
+     "count": 168,
+     "floor": 100,
+     "dropped": {
+      "held": 133,
+      "not of the theme": 7,
+      "the English name": 13,
+      "a duplicate": 1,
+      "a hurtful word": 1,
+      "too long": 2,
+      "no page in the language": 18,
+      "no label": 21,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "de-legendary-creatures": {
+     "count": 147,
+     "floor": 100,
+     "dropped": {
+      "held": 103,
+      "not of the theme": 6,
+      "no page in the language": 18,
+      "the English name": 6,
+      "a hurtful word": 1,
+      "no label": 80,
+      "a mark": 5
+     },
+     "shipped": true
+    },
+    "id-legendary-creatures": {
+     "count": 85,
+     "floor": 100,
+     "dropped": {
+      "held": 67,
+      "not of the theme": 7,
+      "the English name": 29,
+      "a duplicate": 1,
+      "no label": 151,
+      "a mark": 6,
+      "a hurtful word": 1,
+      "no page in the language": 12
+     },
+     "shipped": false
+    },
+    "it-legendary-creatures": {
+     "count": 163,
+     "floor": 100,
+     "dropped": {
+      "held": 120,
+      "not of the theme": 5,
+      "no page in the language": 18,
+      "the English name": 4,
+      "a hurtful word": 1,
+      "no label": 51,
+      "a mark": 3,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "pl-legendary-creatures": {
+     "count": 112,
+     "floor": 100,
+     "dropped": {
+      "held": 101,
+      "not of the theme": 7,
+      "no page in the language": 21,
+      "the English name": 7,
+      "a hurtful word": 1,
+      "no label": 115,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "pt-legendary-creatures": {
+     "count": 131,
+     "floor": 100,
+     "dropped": {
+      "held": 108,
+      "not of the theme": 6,
+      "the English name": 4,
+      "no page in the language": 12,
+      "a hurtful word": 1,
+      "no label": 98,
+      "a mark": 4,
+      "too long": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "ru-legendary-creatures": {
+     "count": 163,
+     "floor": 100,
+     "dropped": {
+      "held": 114,
+      "not of the theme": 7,
+      "a hurtful word": 1,
+      "no label": 53,
+      "no page in the language": 18,
+      "a mark": 5,
+      "another script": 1,
+      "the word filter": 1,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "es-legendary-creatures": {
+     "count": 162,
+     "floor": 100,
+     "dropped": {
+      "held": 130,
+      "not of the theme": 6,
+      "the English name": 8,
+      "a duplicate": 2,
+      "a hurtful word": 1,
+      "no page in the language": 12,
+      "no label": 37,
+      "a mark": 4,
+      "too long": 3,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "tr-legendary-creatures": {
+     "count": 70,
+     "floor": 100,
+     "dropped": {
+      "held": 59,
+      "not of the theme": 4,
+      "the English name": 16,
+      "no label": 100,
+      "no page in the language": 103,
+      "a mark": 6
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 194,
+     "of": 194,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 165,
+     "of": 194,
+     "sharedName": 0,
+     "sameAsEnglish": 50
+    },
+    "pt": {
+     "labels": 132,
+     "of": 194,
+     "sharedName": 0,
+     "sameAsEnglish": 37
+    },
+    "fr": {
+     "labels": 169,
+     "of": 194,
+     "sharedName": 0,
+     "sameAsEnglish": 67
+    },
+    "de": {
+     "labels": 147,
+     "of": 194,
+     "sharedName": 1,
+     "sameAsEnglish": 36
+    },
+    "it": {
+     "labels": 163,
+     "of": 194,
+     "sharedName": 1,
+     "sameAsEnglish": 50
+    },
+    "nl": {
+     "labels": 119,
+     "of": 194,
+     "sharedName": 1,
+     "sameAsEnglish": 40
+    },
+    "pl": {
+     "labels": 112,
+     "of": 194,
+     "sharedName": 0,
+     "sameAsEnglish": 27
+    },
+    "tr": {
+     "labels": 78,
+     "of": 194,
+     "sharedName": 0,
+     "sameAsEnglish": 14
+    },
+    "id": {
+     "labels": 93,
+     "of": 194,
+     "sharedName": 1,
+     "sameAsEnglish": 29
+    },
+    "ru": {
+     "labels": 166,
+     "of": 194,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 104,
+     "of": 194,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "legendary-places": {
+   "retrieved": "2026-12-23",
+   "items": 233,
+   "lists": {
+    "en-legendary-places": {
+     "count": 115,
+     "floor": 100,
+     "dropped": {
+      "held": 105,
+      "no page in the language": 12,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "ar-legendary-places": {
+     "count": 38,
+     "floor": 100,
+     "dropped": {
+      "held": 41,
+      "no label": 144,
+      "no page in the language": 7,
+      "a mark": 3
+     },
+     "shipped": false
+    },
+    "nl-legendary-places": {
+     "count": 80,
+     "floor": 100,
+     "dropped": {
+      "held": 31,
+      "no page in the language": 53,
+      "no label": 68,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "fr-legendary-places": {
+     "count": 99,
+     "floor": 100,
+     "dropped": {
+      "held": 76,
+      "no page in the language": 17,
+      "no label": 40,
+      "left out by a reader": 1
+     },
+     "shipped": false
+    },
+    "de-legendary-places": {
+     "count": 96,
+     "floor": 100,
+     "dropped": {
+      "held": 48,
+      "no page in the language": 17,
+      "no label": 69,
+      "a mark": 3
+     },
+     "shipped": false
+    },
+    "id-legendary-places": {
+     "count": 31,
+     "floor": 100,
+     "dropped": {
+      "held": 47,
+      "no label": 144,
+      "no page in the language": 10,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "it-legendary-places": {
+     "count": 92,
+     "floor": 100,
+     "dropped": {
+      "held": 66,
+      "a mark": 1,
+      "no label": 59,
+      "no page in the language": 15
+     },
+     "shipped": false
+    },
+    "pl-legendary-places": {
+     "count": 63,
+     "floor": 100,
+     "dropped": {
+      "held": 44,
+      "no label": 117,
+      "no page in the language": 8,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "pt-legendary-places": {
+     "count": 81,
+     "floor": 100,
+     "dropped": {
+      "held": 42,
+      "no label": 94,
+      "a mark": 2,
+      "no page in the language": 14
+     },
+     "shipped": false
+    },
+    "ru-legendary-places": {
+     "count": 77,
+     "floor": 100,
+     "dropped": {
+      "held": 72,
+      "too long": 1,
+      "a mark": 2,
+      "no label": 66,
+      "no page in the language": 13,
+      "another script": 2
+     },
+     "shipped": false
+    },
+    "es-legendary-places": {
+     "count": 104,
+     "floor": 100,
+     "dropped": {
+      "held": 66,
+      "no page in the language": 15,
+      "no label": 45,
+      "a mark": 2,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "tr-legendary-places": {
+     "count": 61,
+     "floor": 100,
+     "dropped": {
+      "held": 33,
+      "no label": 121,
+      "no page in the language": 16,
+      "a mark": 2
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 115,
+     "of": 115,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 104,
+     "of": 115,
+     "sharedName": 0,
+     "sameAsEnglish": 58
+    },
+    "pt": {
+     "labels": 80,
+     "of": 115,
+     "sharedName": 0,
+     "sameAsEnglish": 39
+    },
+    "fr": {
+     "labels": 99,
+     "of": 115,
+     "sharedName": 0,
+     "sameAsEnglish": 49
+    },
+    "de": {
+     "labels": 95,
+     "of": 115,
+     "sharedName": 0,
+     "sameAsEnglish": 55
+    },
+    "it": {
+     "labels": 91,
+     "of": 115,
+     "sharedName": 0,
+     "sameAsEnglish": 51
+    },
+    "nl": {
+     "labels": 79,
+     "of": 115,
+     "sharedName": 0,
+     "sameAsEnglish": 49
+    },
+    "pl": {
+     "labels": 63,
+     "of": 115,
+     "sharedName": 0,
+     "sameAsEnglish": 27
+    },
+    "tr": {
+     "labels": 60,
+     "of": 115,
+     "sharedName": 0,
+     "sameAsEnglish": 24
+    },
+    "id": {
+     "labels": 30,
+     "of": 115,
+     "sharedName": 0,
+     "sameAsEnglish": 19
+    },
+    "ru": {
+     "labels": 77,
+     "of": 115,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 37,
+     "of": 115,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "bible-books": {
+   "retrieved": "2026-12-23",
+   "items": 66,
+   "lists": {
+    "en-bible-books": {
+     "count": 66,
+     "floor": 66,
+     "dropped": {},
+     "shipped": true
+    },
+    "fr-bible-books": {
+     "count": 66,
+     "floor": 66,
+     "dropped": {},
+     "shipped": true
+    },
+    "de-bible-books": {
+     "count": 66,
+     "floor": 66,
+     "dropped": {},
+     "shipped": true
+    },
+    "it-bible-books": {
+     "count": 66,
+     "floor": 66,
+     "dropped": {},
+     "shipped": true
+    },
+    "pt-bible-books": {
+     "count": 66,
+     "floor": 66,
+     "dropped": {},
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 62,
+     "of": 66,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 62,
+     "of": 66,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 66,
+     "of": 66,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 66,
+     "of": 66,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "de": {
+     "labels": 43,
+     "of": 66,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "it": {
+     "labels": 66,
+     "of": 66,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 47,
+     "of": 66,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "pl": {
+     "labels": 49,
+     "of": 66,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 60,
+     "of": 66,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 49,
+     "of": 66,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 53,
+     "of": 66,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 62,
+     "of": 66,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "hindu-gods": {
+   "retrieved": "2026-12-23",
+   "items": 190,
+   "lists": {
+    "en-hindu-gods": {
+     "count": 117,
+     "floor": 100,
+     "dropped": {
+      "held": 72,
+      "no page in the language": 1
+     },
+     "shipped": true
+    },
+    "ar-hindu-gods": {
+     "count": 77,
+     "floor": 100,
+     "dropped": {
+      "held": 21,
+      "no label": 81,
+      "no page in the language": 5,
+      "a mark": 6
+     },
+     "shipped": false
+    },
+    "nl-hindu-gods": {
+     "count": 48,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 70,
+      "held": 10,
+      "no label": 62
+     },
+     "shipped": false
+    },
+    "fr-hindu-gods": {
+     "count": 82,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 31,
+      "held": 28,
+      "no label": 48,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "de-hindu-gods": {
+     "count": 79,
+     "floor": 100,
+     "dropped": {
+      "held": 28,
+      "no label": 51,
+      "no page in the language": 30,
+      "a mark": 2
+     },
+     "shipped": false
+    },
+    "id-hindu-gods": {
+     "count": 111,
+     "floor": 100,
+     "dropped": {
+      "a mark": 4,
+      "held": 57,
+      "no label": 10,
+      "no page in the language": 7,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "it-hindu-gods": {
+     "count": 67,
+     "floor": 100,
+     "dropped": {
+      "no label": 66,
+      "held": 20,
+      "no page in the language": 37
+     },
+     "shipped": false
+    },
+    "pl-hindu-gods": {
+     "count": 76,
+     "floor": 100,
+     "dropped": {
+      "held": 18,
+      "no label": 66,
+      "no page in the language": 29,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "pt-hindu-gods": {
+     "count": 57,
+     "floor": 100,
+     "dropped": {
+      "a mark": 1,
+      "held": 19,
+      "no page in the language": 37,
+      "no label": 76
+     },
+     "shipped": false
+    },
+    "ru-hindu-gods": {
+     "count": 96,
+     "floor": 100,
+     "dropped": {
+      "held": 38,
+      "a mark": 7,
+      "no page in the language": 10,
+      "no label": 39
+     },
+     "shipped": false
+    },
+    "es-hindu-gods": {
+     "count": 72,
+     "floor": 100,
+     "dropped": {
+      "no label": 48,
+      "held": 36,
+      "no page in the language": 32,
+      "a mark": 2
+     },
+     "shipped": false
+    },
+    "tr-hindu-gods": {
+     "count": 38,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 105,
+      "no label": 40,
+      "held": 7
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 117,
+     "of": 117,
+     "sharedName": 5,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 72,
+     "of": 117,
+     "sharedName": 3,
+     "sameAsEnglish": 31
+    },
+    "pt": {
+     "labels": 57,
+     "of": 117,
+     "sharedName": 3,
+     "sameAsEnglish": 35
+    },
+    "fr": {
+     "labels": 82,
+     "of": 117,
+     "sharedName": 5,
+     "sameAsEnglish": 40
+    },
+    "de": {
+     "labels": 79,
+     "of": 117,
+     "sharedName": 4,
+     "sameAsEnglish": 49
+    },
+    "it": {
+     "labels": 67,
+     "of": 117,
+     "sharedName": 3,
+     "sameAsEnglish": 30
+    },
+    "nl": {
+     "labels": 48,
+     "of": 117,
+     "sharedName": 3,
+     "sameAsEnglish": 31
+    },
+    "pl": {
+     "labels": 76,
+     "of": 117,
+     "sharedName": 3,
+     "sameAsEnglish": 24
+    },
+    "tr": {
+     "labels": 38,
+     "of": 117,
+     "sharedName": 1,
+     "sameAsEnglish": 25
+    },
+    "id": {
+     "labels": 112,
+     "of": 117,
+     "sharedName": 3,
+     "sameAsEnglish": 31
+    },
+    "ru": {
+     "labels": 96,
+     "of": 117,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 77,
+     "of": 117,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "holy-days": {
+   "retrieved": "2026-12-23",
+   "items": 319,
+   "lists": {
+    "en-holy-days": {
+     "count": 155,
+     "floor": 100,
+     "dropped": {
+      "held": 104,
+      "too long": 15,
+      "a mark": 8,
+      "a digit": 15,
+      "no page in the language": 20,
+      "the word filter": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "ar-holy-days": {
+     "count": 90,
+     "floor": 100,
+     "dropped": {
+      "held": 34,
+      "no label": 161,
+      "no page in the language": 20,
+      "a mark": 5,
+      "too long": 1,
+      "a digit": 8
+     },
+     "shipped": false
+    },
+    "nl-holy-days": {
+     "count": 82,
+     "floor": 100,
+     "dropped": {
+      "held": 51,
+      "too long": 11,
+      "no page in the language": 75,
+      "no label": 99,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "fr-holy-days": {
+     "count": 106,
+     "floor": 100,
+     "dropped": {
+      "held": 77,
+      "too long": 10,
+      "no page in the language": 44,
+      "no label": 79,
+      "a digit": 3
+     },
+     "shipped": true
+    },
+    "de-holy-days": {
+     "count": 106,
+     "floor": 100,
+     "dropped": {
+      "held": 72,
+      "too long": 4,
+      "no page in the language": 57,
+      "no label": 74,
+      "a mark": 4,
+      "a digit": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "id-holy-days": {
+     "count": 108,
+     "floor": 100,
+     "dropped": {
+      "held": 38,
+      "too long": 9,
+      "no label": 135,
+      "no page in the language": 24,
+      "a duplicate": 2,
+      "a mark": 2,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "it-holy-days": {
+     "count": 89,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 45,
+      "held": 74,
+      "too long": 8,
+      "no label": 102,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "pl-holy-days": {
+     "count": 85,
+     "floor": 100,
+     "dropped": {
+      "held": 43,
+      "too long": 3,
+      "no page in the language": 33,
+      "no label": 151,
+      "a mark": 3,
+      "a duplicate": 1
+     },
+     "shipped": false
+    },
+    "pt-holy-days": {
+     "count": 91,
+     "floor": 100,
+     "dropped": {
+      "held": 42,
+      "too long": 8,
+      "no label": 143,
+      "no page in the language": 34,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "ru-holy-days": {
+     "count": 107,
+     "floor": 100,
+     "dropped": {
+      "held": 61,
+      "too long": 5,
+      "no page in the language": 43,
+      "a mark": 1,
+      "a duplicate": 1,
+      "no label": 97,
+      "another script": 4
+     },
+     "shipped": true
+    },
+    "es-holy-days": {
+     "count": 107,
+     "floor": 100,
+     "dropped": {
+      "held": 79,
+      "too long": 17,
+      "no label": 64,
+      "no page in the language": 45,
+      "a mark": 3,
+      "a digit": 2,
+      "a duplicate": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "tr-holy-days": {
+     "count": 74,
+     "floor": 100,
+     "dropped": {
+      "held": 31,
+      "no label": 173,
+      "no page in the language": 38,
+      "too long": 1,
+      "a mark": 2
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 155,
+     "of": 155,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 109,
+     "of": 155,
+     "sharedName": 1,
+     "sameAsEnglish": 28
+    },
+    "pt": {
+     "labels": 91,
+     "of": 155,
+     "sharedName": 1,
+     "sameAsEnglish": 22
+    },
+    "fr": {
+     "labels": 106,
+     "of": 155,
+     "sharedName": 0,
+     "sameAsEnglish": 20
+    },
+    "de": {
+     "labels": 106,
+     "of": 155,
+     "sharedName": 0,
+     "sameAsEnglish": 24
+    },
+    "it": {
+     "labels": 89,
+     "of": 155,
+     "sharedName": 0,
+     "sameAsEnglish": 26
+    },
+    "nl": {
+     "labels": 82,
+     "of": 155,
+     "sharedName": 0,
+     "sameAsEnglish": 14
+    },
+    "pl": {
+     "labels": 86,
+     "of": 155,
+     "sharedName": 0,
+     "sameAsEnglish": 13
+    },
+    "tr": {
+     "labels": 74,
+     "of": 155,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "id": {
+     "labels": 111,
+     "of": 155,
+     "sharedName": 0,
+     "sameAsEnglish": 38
+    },
+    "ru": {
+     "labels": 108,
+     "of": 155,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 90,
+     "of": 155,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "places-of-worship": {
+   "retrieved": "2026-12-23",
+   "items": 354,
+   "lists": {
+    "en-places-of-worship": {
+     "count": 104,
+     "floor": 100,
+     "dropped": {
+      "held": 116,
+      "too long": 3,
+      "no page in the language": 126,
+      "a mark": 1,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "ar-places-of-worship": {
+     "count": 37,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "no label": 265,
+      "a duplicate": 2,
+      "no page in the language": 29,
+      "too long": 1,
+      "a mark": 5
+     },
+     "shipped": false
+    },
+    "nl-places-of-worship": {
+     "count": 60,
+     "floor": 100,
+     "dropped": {
+      "held": 64,
+      "no page in the language": 65,
+      "no label": 164,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "fr-places-of-worship": {
+     "count": 71,
+     "floor": 100,
+     "dropped": {
+      "held": 68,
+      "no page in the language": 83,
+      "the English name": 2,
+      "no label": 127,
+      "a mark": 2,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "de-places-of-worship": {
+     "count": 74,
+     "floor": 100,
+     "dropped": {
+      "held": 98,
+      "no page in the language": 44,
+      "no label": 128,
+      "another script": 1,
+      "a mark": 5,
+      "the English name": 4
+     },
+     "shipped": false
+    },
+    "id-places-of-worship": {
+     "count": 45,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 1,
+      "held": 21,
+      "no label": 257,
+      "the English name": 3,
+      "no page in the language": 17,
+      "a mark": 4
+     },
+     "shipped": false
+    },
+    "it-places-of-worship": {
+     "count": 61,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 57,
+      "held": 47,
+      "no label": 182,
+      "a mark": 4,
+      "too long": 1,
+      "the English name": 2
+     },
+     "shipped": false
+    },
+    "pl-places-of-worship": {
+     "count": 53,
+     "floor": 100,
+     "dropped": {
+      "held": 40,
+      "no page in the language": 42,
+      "no label": 213,
+      "too long": 1,
+      "the English name": 5
+     },
+     "shipped": false
+    },
+    "pt-places-of-worship": {
+     "count": 49,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "no label": 237,
+      "no page in the language": 44,
+      "the English name": 2,
+      "a mark": 5
+     },
+     "shipped": false
+    },
+    "ru-places-of-worship": {
+     "count": 57,
+     "floor": 100,
+     "dropped": {
+      "held": 36,
+      "no page in the language": 51,
+      "no label": 207,
+      "another script": 1,
+      "a mark": 2
+     },
+     "shipped": false
+    },
+    "es-places-of-worship": {
+     "count": 62,
+     "floor": 100,
+     "dropped": {
+      "held": 44,
+      "no page in the language": 69,
+      "too long": 4,
+      "no label": 167,
+      "a mark": 3,
+      "the English name": 4,
+      "a duplicate": 1
+     },
+     "shipped": false
+    },
+    "tr-places-of-worship": {
+     "count": 37,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 148,
+      "held": 11,
+      "no label": 151,
+      "the English name": 3,
+      "a mark": 3
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 104,
+     "of": 104,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 59,
+     "of": 104,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "pt": {
+     "labels": 48,
+     "of": 104,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "fr": {
+     "labels": 67,
+     "of": 104,
+     "sharedName": 0,
+     "sameAsEnglish": 15
+    },
+    "de": {
+     "labels": 71,
+     "of": 104,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "it": {
+     "labels": 58,
+     "of": 104,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "nl": {
+     "labels": 58,
+     "of": 104,
+     "sharedName": 0,
+     "sameAsEnglish": 8
+    },
+    "pl": {
+     "labels": 51,
+     "of": 104,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "tr": {
+     "labels": 38,
+     "of": 104,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "id": {
+     "labels": 50,
+     "of": 104,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "ru": {
+     "labels": 55,
+     "of": 104,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 38,
+     "of": 104,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
   }
  }
 }

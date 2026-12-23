@@ -2748,5 +2748,37 @@
   "Parivrtta trikonasana": "parivrtta trikonasana",
   "Parivrtta parsvakonasana": "parivrtta parsvakonasana",
   "zwemdiploma": ""
+ },
+ "greek-heroes": {
+  "Hydra van Lerna": "hydra van Lerna",
+  "Hinde van Keryneia": "hinde van Keryneia",
+  "Apis Koning van Argos": "Apis",
+  "Staphylus en Oenopion": "Oenopion",
+  "Amphianax": "Iobates",
+  "Queen Rhodope": "Rhodope",
+  "Epipole of Carystus": "Epipole van Carystus",
+  "Eurydice of Argos": "Eurydice van Argos",
+  "Eurisace": "Eurysaces",
+  "Argenno": "Argynnus",
+  "Aeode": "Aoide",
+  "Assarakus": "Assaracus"
+ },
+ "legendary-creatures": {
+  "Monster van Loch Ness": "monster van Loch Ness",
+  "chinese draak": "Chinese draak",
+  "japanse draak": "Japanse draak",
+  "mongoolse doodsworm": "Mongoolse doodsworm",
+  "nemeïsche leeuw": "Nemeïsche leeuw",
+  "erymanthische zwijn": "Erymanthische zwijn",
+  "stymphaliden": "Stymphalische vogels",
+  "nidhogg": "Nidhogg",
+  "sirruš": "Mušḫuššu",
+  "de middagheks": "middagheks",
+  "lovelandkikker": "Lovelandkikker",
+  "vossegeest": "vossengeest"
+ },
+ "norse-names": {
+  "Walkure": "walkure",
+  "Norn": "Nornen"
  }
 }

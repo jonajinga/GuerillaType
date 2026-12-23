@@ -3,7 +3,8 @@
    (`paged`). A game that one company sells is left out, since the
    repository names no business, and so are toys, which are nearly all
    products. */
-const EN = `?i rdfs:label ?en . FILTER(LANG(?en) = "en")`;
+/* In English, or under "mul", a label that serves every language. */
+const EN = `FILTER EXISTS { ?i rdfs:label ?en . FILTER(LANG(?en) IN ("en", "mul")) }`;
 const S = (min) => `?i wikibase:sitelinks ?s . FILTER(?s >= ${min}) ${EN}`;
 const near = (id, min = 1) => `?i wdt:P31|wdt:P279|(wdt:P31/wdt:P279)|(wdt:P279/wdt:P279) wd:${id} . ${S(min)}`;
 /* What has a publisher, a maker, a designer, an owner, or a brand. */

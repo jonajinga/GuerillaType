@@ -1388,5 +1388,40 @@
   "Split-Training": "Splittraining",
   "Xingqi": "",
   "Schwimmabzeichen": ""
+ },
+ "greek-heroes": {
+  "Krotopas": "Krotopos",
+  "Phalantos": "Phalanthos"
+ },
+ "norse-names": {
+  "Þórbjörg lítilvölva": "Þorbjörg lítilvölva"
+ },
+ "celtic-names": {
+  "Sir Griflet": "Griflet"
+ },
+ "legendary-creatures": {
+  "nemeischer Löwe": "Nemeischer Löwe",
+  "stymphalische Vögel": "Stymphalische Vögel",
+  "kerynitische Hirschkuh": "Kerynitische Hirschkuh",
+  "erymanthischer Eber": "Erymanthischer Eber",
+  "kithaironischer Löwe": "Kithaironischer Löwe",
+  "wilder Mann": "Wilder Mann",
+  "skythisches Lamm": "Skythisches Lamm",
+  "Síd": "Aos Sí",
+  "Riesenkraken": "Krake"
+ },
+ "holy-days": {
+  "Haddsch": "",
+  "Islamisches Opferfest": "Opferfest",
+  "Himmelfahrt Mohammeds": "Isra und Miradsch",
+  "Maulid an-Nabī": "Maulid an-Nabi",
+  "Sabbat": "Schabbat",
+  "Eid al-Ghadeer": "Eid al-Ghadir",
+  "Heilige Woche": "Karwoche",
+  "Andreasnacht": "Andreastag",
+  "Marias Tempelgang": "Mariä Tempelgang",
+  "Barbarazweig": "Barbaratag",
+  "Ridvan": "Ridván",
+  "Ostersamstag": ""
  }
 }

@@ -42,6 +42,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.
 - 14 medium and 36 long. Its sources are pages of the National Park Service, of NASA, and of the National Archives.
 - The coordinating session read it twice. The first reading found two faults in the sample and was not signed; the second, of all 50 on the next day, found one, in 0048, whose month is left out (notes/long-facts/inventions-1.md).
+## Release TBA (faith): myth and legend, and faith (2026-12-23)
+
+- Ten themes in two families kept apart. Myth and legend: names of the Greek, Norse, and Celtic myths, gods of ancient Egypt, creatures of legend, and places of legend. Faith: books of the Bible, Hindu gods and goddesses, holy days and festivals, and places of worship. They stand in scripts/wordlists/themes/faith.mjs, by Wikidata's own labels (CC0).
+- The books of the Bible are written out in full for five languages (scripts/wordlists/scripture.mjs), and a language has the list only when all 66 are there.
+- Left out: anything of a living faith under myth, names their own people hold should not be written or said, creatures of living peoples' beliefs, demons, and the lists of churches and sects. The surahs of the Quran are written out and held back, for a reason the file gives.
+- Every list was read whole, with the question whether a believer would find an entry careless, and a sample then measured (notes/word-list-readings.md).
+
 ## Release TBA (games): sports and games (2026-12-23)
 
 - Ten themes in a family of their own, Sports and games (scripts/wordlists/themes/games.mjs), by Wikidata's own labels (CC0): board games, card games, children's games, chess openings, words of chess, martial arts, positions in a team, sports equipment, words of sport, and exercises. Sports, which stood in Culture, joins them. A name stands in a language only where that language's Wikipedia has an article on it.

@@ -191,3 +191,13 @@ Every list was read whole, the English first, and what did not belong there was 
 | 6 | 0 | 2 | 1 | 1 | 0 | 5 | 0 | 0 |
 
 They were mended after they were counted. About 160 entries came in after the sample was drawn, when a fault in the query was mended that had kept out chess, whist, and checkmate; they were read by one reader. Arabic, Indonesian, and Turkish have too few names in every theme.
+
+## Myth and legend, and faith, December 23, 2026
+
+12,839 entries in twelve languages were read whole by four readers, who asked of each entry whether a believer would find it careless. They left out or mended about 740. Two labels were a vandal's work. Errors two other readers were certain of, in about 200 entries of each language:
+
+| English | Spanish | French | German | Italian | Portuguese | Dutch | Polish | Russian | Turkish | Indonesian | Arabic |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 2 | 4 | 2 | 0 |
+
+They were mended after they were counted. The first query had missed Shiva and Krishna, whose name Wikidata keeps under a label for all languages and not under an English one. The query now asks for both; the names it added were read by one reader, and some of them stood in the measured samples.

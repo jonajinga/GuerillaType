@@ -539,6 +539,8 @@ function smallMade(family, lang) {
 /* The ordered, deduplicated entries of one theme in one language, and
    what was dropped and why. */
 export function entries(theme, snap, lang) {
+  /* A theme whose names are written out for each language (scripture.mjs). */
+  if (theme.names) return { kept: (theme.names[lang] || []).map((word, i) => ({ word, id: theme.names.ids[i] })), dropped: {} };
   const wd = WIKIDATA_CODE[lang] || lang;
   const items = [...snap.items].sort(theme.order === "fixed"
     ? (a, b) => a.n - b.n
@@ -624,6 +626,7 @@ export function factFor(theme, snap, lang, kept) {
 
 export function floorOf(theme, lang) {
   if (!theme.closed) return MIN;
+  if (theme.names) return theme.closed;
   return lang === "en" ? theme.closed : Math.max(CLOSED_MIN, Math.ceil(theme.closed * CLOSED_SHARE));
 }
 
@@ -648,7 +651,7 @@ export function build() {
       catalog.push({
         id, theme: t.slug, family: t.family, lang, name: lang === "en" ? t.name : `${t.name} in ${LANG_NAMES[lang]}`,
         short: lang === "en" ? t.short : `${t.short} (${lang})`, about: t.about, count: words.length,
-        closed: t.closed || null, order: t.order === "fixed" ? "fixed" : "sitelinks",
+        closed: t.closed || null, order: t.order === "fixed" ? "fixed" : "sitelinks", ...(t.names ? { written: true } : {}),
         retrieved: snap.retrieved, snapshot: snapshotPath(t.slug), snapshotSha256: snap.sha256, ...(snap.itis ? { also: { type: "itis", retrieved: snap.itis.retrieved, released: snap.itis.released, snapshot: snapshotPath(`itis-${t.slug}`), sha256: snap.itis.sha256 } } : {}),
         facts: t.facts ? { has: factFor(t, snap, lang, kept), not: t.facts.not } : null,
       });
