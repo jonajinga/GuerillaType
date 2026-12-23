@@ -309,7 +309,7 @@
    ]
   },
   "lf-space-0069": {
-   "text": "6c9e01da8cde8d5f529d133f96bb3ab3d4be055adbb0f7df85627e58a204d6bc",
+   "text": "c7e0a99ea52dc3ba518ade60a984f8ba3135a08eed75a5c8a0a3a33e95daa54e",
    "revision": "1351995903",
    "article": "e04e037809c1b45717d6e12adeed8b924eb02530d8ba3a558eccf7d017018efe",
    "source": "edd821d746dbbdca9e23548860011270d1e0d09a5b20668cbb8a930c3c14a297",
@@ -326,6 +326,19 @@
     {
      "in": "82 million",
      "quote": "rarified superheated gas. The galaxy, located 82 million light-years away, has taken billions of"
+    }
+   ]
+  },
+  "lf-space-0071": {
+   "text": "a11b5b0af14e9caf48de68a7ebbe93a18ecfbe061812608a24287a941c57f7f1",
+   "revision": "1356885664",
+   "article": "015ff710c1715a38b3261cc3b515288a81d8ec3653978ec28447f8173bf25cdb",
+   "source": "29e2ca113276e7132047c6ae88d88bb78be8bb102e8ce944c37afd197a3e843a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "403,627",
+     "quote": "were able to proliferate even at 403,627 × g. Analysis shows that the"
     }
    ]
   }

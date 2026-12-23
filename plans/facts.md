@@ -118,7 +118,7 @@ No fact comes from memory at any step. What the proof showed:
 - **Fact of the day.** One a day, the same for everyone, dealt from the signed facts as Today's other picks are (`src/_data/dailyPicks.js`). It draws from the short facts now, and would draw from both.
 - **Practice's Facts mode.** A choice of topic, and Next stays inside it.
 - **The ranked boards.** A board is a frozen batch of 50 on one topic, as now. Of the proof's eight batches only animals has 50 or more, so a topic's board opens when its batch has grown to that. Until a board is frozen, a fault can be mended freely.
-- **A new topic, fossils,** needs its name in the five files that `check-long-facts` lists, before its batch is signed. That is a visible change to the topic list.
+- **A new topic, fossils,** is named in the five files that `check-long-facts` lists.
 - **Files.** A fact with its source is about 700 bytes, so 1,000 facts are 0.7 MB and 10,000 are 7 MB. Today `/data/long-facts.json` holds the words of every long fact and loads whole, which suits 650 facts and not 5,000. From about 1,000 on, the facts go to the data host in one file for each topic and hundred, with a small list of ids; no page count grows.
 
 Any new look for these pages comes first as a drawing.
@@ -133,10 +133,23 @@ The machine that made the proof may open about 100 sites. Animals, plants, fossi
 
 So history, the arts, and places will come slowly, a few in each hundred leads. The proof has 17 of them.
 
+## Bringing the cost down
+
+At about 1.3 million tokens for 100 facts, no further batch starts until the coordinating session says so. Most of that is spent before a word is written, on leads that come to nothing and on pages read twice. The ways to spend less, the most promising first; none has been tried yet:
+
+1. **Start from good pages and not from old leads.** Only one lead in 70 served. A page of the Park Service, NASA, or the Geological Survey, or a review paper, is known to open before anyone pays to read it. The old facts then serve as a check on what is still missing.
+2. **Take many facts from one page.** The first nine batches took several facts from each source. Here nearly every fact had a page of its own, so each reading paid for one fact. A page that gives five shares its cost among them, and the reader checks five against one text.
+3. **Give the writer less to read.** Each lead came with up to 3,000 characters of source and article, and more than half the leads were skipped. A program or the smallest model can first answer one question, whether the passage states the point, and pass on only those that do.
+4. **A smaller model for the first reading.** It would mark each claim as found on the page or not, and the middle model would read only what is marked and every "first", "only", and "because". Try it on these 200, whose 60 faults of truth are known: it is good enough only if it finds nearly all of them.
+5. **Smaller tasks.** An agent carries all that it has read through every later step. Ten facts to an agent may cost less than 40, and this can be measured in one trial.
+6. **Never search by hand for a source** for a single old fact. It cost 88,000 tokens a fact.
+
+The second reading of every fact is not a place to save.
+
 ## Phases
 
-- **F1. The proof:** 200 facts across eight topics, with sources and the readings' records. On `task/facts-proof`, unsigned, so that nothing is built from it.
-- **F2. Signing:** the coordinating session reads its samples; the signed batches show at `/facts/` at the next release.
+- **F1. The proof:** 200 facts across eight topics, with sources and the readings' records. Done on December 23, 2026.
+- **F2. Signing:** done the same day. The coordinating session read its samples, and 195 of the 200 stand.
 - **F3. The tools:** the sorting, opening, and checking programs, tidied, with a gate of their own. They are in `scripts/facts/` as they were used, and the briefs are in `notes/facts-briefs.md`.
 - **F4. The rest of nature and science,** a few hundred facts at a time.
 - **F5. History, the arts, and places,** from the sites that open, and from old books in the public domain.

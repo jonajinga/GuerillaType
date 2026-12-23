@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (long-facts-proof): 195 long facts in eight sets, and fossils (2026-12-23)
+
+- The proof of plans/facts.md, read and signed by the coordinating session (notes/facts-proof.md, notes/long-facts/): animals-2, oceans-2, plants-2, fossils-1, space-2, earth-2, science-1, and history-2, built into src/data/long-facts/. None is rated and none has a board. No migration.
+- Fossils is a new topic, named in facts.njk, _data/facts.js, shorts/data.js, search-core.js, and the guide's page on facts.
+- The importer reads a paper through the medical library's service for programs, since its pages turn programs away, and waits when a busy site says how long. The number rule reads "25 Ma" as 25 million.
+
 ## Release 790: a page whose scripts are of two builds puts itself right (2026-12-23)
 
 - In the deploy of December 23 a script's new address was answered with the build before it, and the copy was kept. A page's own scripts asked util/motion.js for motionToken, which it did not have, and the page stood there without them.

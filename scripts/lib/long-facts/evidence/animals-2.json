@@ -741,6 +741,73 @@
      "quote": "perfectly compatible external spiral threads of 410°."
     }
    ]
+  },
+  "lf-animals-0109": {
+   "text": "6cd8ece136584ca6e331a2dabe1aa20eaa3b3af04c29aa6c66a413a4712a27ad",
+   "revision": "1385942803",
+   "article": "435a12168c87888bfb436fdc41f36ae7a96717ed6ca8647ecae57c980781c00d",
+   "source": "31dcbc54f41e74718bfdc1746c668537399a3e5d40c264c7103152fbeaecdce5",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "750",
+     "quote": "ever been described with more than 750 legs. We discovered a new record-setting"
+    },
+    {
+     "in": "1,306",
+     "quote": "new record-setting species of millipede with 1,306 legs, Eumillipes persephone, from Western Australia."
+    },
+    {
+     "in": "95.7",
+     "quote": "This diminutive animal (0.95 mm wide, 95.7 mm long) has 330 segments, a"
+    },
+    {
+     "in": "60",
+     "quote": "a different order, the Polyzoniida. Discovered 60 m below ground in a drill"
+    }
+   ]
+  },
+  "lf-animals-0110": {
+   "text": "eb573c6e45ed250b2d4124dff696d72e36d11db3018d69d221c800607e271c82",
+   "revision": "1314719679",
+   "article": "be47cdc1c3261995cd9d278b66ee6b28261f2f959e138a036185054a83c3bd5f",
+   "source": "bb439e937cb6601fef9083a2d920ce15e3a73151e0f98f516acc1c3bccf80484",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "115",
+     "quote": "of Supersonus spp. call females at 115 kHz, 125 kHz, and 150 kHz."
+    },
+    {
+     "in": "150",
+     "quote": "at 115 kHz, 125 kHz, and 150 kHz. Exceeding the human hearing range"
+    },
+    {
+     "in": "20",
+     "quote": "Exceeding the human hearing range (50 Hz-20 kHz) by an order of magnitude,"
+    }
+   ]
+  },
+  "lf-animals-0111": {
+   "text": "28e9d49e6cda379e606783c38a508fc92e6cb6b12c609acfea3d41cea62fab9e",
+   "revision": "1355339459",
+   "article": "d86e9c382311d9e1a0870de904ed1dc82ae77195abc7f7b9a7f1ca642b7b8fc9",
+   "source": "fe0042185d28374a0d7ae33b3df56111c1f1b7263aaac9b3e0fd658c85f4688f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "kept in a Japanese zoological park. Three strains (JCM 15063(T), JCM 15098 and"
+    }
+   ]
+  },
+  "lf-animals-0112": {
+   "text": "6cbeae99ec8c6954bd46b622856569586f49b24b8fdbdfbbcf68a6d94dd38f4f",
+   "revision": "1391974737",
+   "article": "37b178c7b7ed00cdc449948b8af65044753cbc06c9fc71cb0b23a231a0446323",
+   "source": "e2606f805299ef5bd0fbcb92f32f9ed85dc58c885c41983bff4d1c28b4ea8d2a",
+   "shared8": 0,
+   "numbers": []
   }
  }
 }

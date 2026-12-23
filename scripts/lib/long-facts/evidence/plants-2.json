@@ -14,19 +14,6 @@
     }
    ]
   },
-  "lf-plants-0052": {
-   "text": "244a2d0cda9c99f0240f805518193675d9bca7befc911edd00f7fc2bd17d4873",
-   "revision": "1391181752",
-   "article": "142b0d705bd87512c8ac2624007133f3d9d3c74ff86cdce8262226063b05d575",
-   "source": "74c52f5a23c790c5ba7e4e0308d88861ba28449bf61d31fe0ade775bd0750b42",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "5",
-     "quote": "by gene family expansion. At least 5% of protein-coding genes of G. sulphuraria"
-    }
-   ]
-  },
   "lf-plants-0053": {
    "text": "51d03844f04d3cf90677d96634fedbf4ec5bc14846f4408994007c063e95f6cf",
    "revision": "1259298777",
@@ -34,19 +21,6 @@
    "source": "82308aa6b2e699c68e1af47169c2671b41a0a5ca7ca7a29e46e45184536f8431",
    "shared8": 0,
    "numbers": []
-  },
-  "lf-plants-0054": {
-   "text": "a11b5b0af14e9caf48de68a7ebbe93a18ecfbe061812608a24287a941c57f7f1",
-   "revision": "1356885664",
-   "article": "015ff710c1715a38b3261cc3b515288a81d8ec3653978ec28447f8173bf25cdb",
-   "source": "29e2ca113276e7132047c6ae88d88bb78be8bb102e8ce944c37afd197a3e843a",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "403,627",
-     "quote": "were able to proliferate even at 403,627 × g. Analysis shows that the"
-    }
-   ]
   },
   "lf-plants-0055": {
    "text": "367fba9cc95a7d357aa2c84403723e61580b5c3695716a8dadc2d2a7ba03daac",
@@ -72,31 +46,6 @@
    "shared8": 0,
    "numbers": []
   },
-  "lf-plants-0058": {
-   "text": "6cd8ece136584ca6e331a2dabe1aa20eaa3b3af04c29aa6c66a413a4712a27ad",
-   "revision": "1385942803",
-   "article": "435a12168c87888bfb436fdc41f36ae7a96717ed6ca8647ecae57c980781c00d",
-   "source": "31dcbc54f41e74718bfdc1746c668537399a3e5d40c264c7103152fbeaecdce5",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "750",
-     "quote": "ever been described with more than 750 legs. We discovered a new record-setting"
-    },
-    {
-     "in": "1,306",
-     "quote": "new record-setting species of millipede with 1,306 legs, Eumillipes persephone, from Western Australia."
-    },
-    {
-     "in": "95.7",
-     "quote": "This diminutive animal (0.95 mm wide, 95.7 mm long) has 330 segments, a"
-    },
-    {
-     "in": "60",
-     "quote": "a different order, the Polyzoniida. Discovered 60 m below ground in a drill"
-    }
-   ]
-  },
   "lf-plants-0059": {
    "text": "ab52d304f588b1cb6048185ac6e2aa542193abb452e4909234aa66fe3a3f6f6f",
    "revision": "1304472041",
@@ -104,27 +53,6 @@
    "source": "a1d14bdd61247d45f202a96600cb5f9b3ab259b11024b6372864b01f582f830f",
    "shared8": 0,
    "numbers": []
-  },
-  "lf-plants-0060": {
-   "text": "eb573c6e45ed250b2d4124dff696d72e36d11db3018d69d221c800607e271c82",
-   "revision": "1314719679",
-   "article": "be47cdc1c3261995cd9d278b66ee6b28261f2f959e138a036185054a83c3bd5f",
-   "source": "bb439e937cb6601fef9083a2d920ce15e3a73151e0f98f516acc1c3bccf80484",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "115",
-     "quote": "of Supersonus spp. call females at 115 kHz, 125 kHz, and 150 kHz."
-    },
-    {
-     "in": "150",
-     "quote": "at 115 kHz, 125 kHz, and 150 kHz. Exceeding the human hearing range"
-    },
-    {
-     "in": "20",
-     "quote": "Exceeding the human hearing range (50 Hz-20 kHz) by an order of magnitude,"
-    }
-   ]
   },
   "lf-plants-0061": {
    "text": "08c949a36624e4561d529788e4d339d9aa114e8a8d9f4d060fd3d412abb5139b",
@@ -160,14 +88,6 @@
    "revision": "1348323988",
    "article": "8885dd12d0106874f8bb3b58a46724c4ed6693414023df8e979ab1c09cc224e7",
    "source": "8bd910e3c3c297daecbbff40675b9b6b56853e48e1a6ed3578fa9e54c2ba74a8",
-   "shared8": 0,
-   "numbers": []
-  },
-  "lf-plants-0065": {
-   "text": "f030682c2f4d87f069693afa1dca92919ba6738accfdb29c8417ccebe57364dd",
-   "revision": "1354664992",
-   "article": "a0cfdb0e987a2afac1864df5005f59faef378b80da3aab61af4dfbd800fae71c",
-   "source": "0028d91e2cc586ea427e43c4df2c231307ed3172e5b0c8e82efc24362f9bbf1e",
    "shared8": 0,
    "numbers": []
   },
@@ -213,27 +133,6 @@
      "quote": "the Fertile Crescent indicate that about 10,000 years ago the crop was domesticated"
     }
    ]
-  },
-  "lf-plants-0069": {
-   "text": "28e9d49e6cda379e606783c38a508fc92e6cb6b12c609acfea3d41cea62fab9e",
-   "revision": "1355339459",
-   "article": "d86e9c382311d9e1a0870de904ed1dc82ae77195abc7f7b9a7f1ca642b7b8fc9",
-   "source": "fe0042185d28374a0d7ae33b3df56111c1f1b7263aaac9b3e0fd658c85f4688f",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "three",
-     "quote": "kept in a Japanese zoological park. Three strains (JCM 15063(T), JCM 15098 and"
-    }
-   ]
-  },
-  "lf-plants-0070": {
-   "text": "6cbeae99ec8c6954bd46b622856569586f49b24b8fdbdfbbcf68a6d94dd38f4f",
-   "revision": "1391974737",
-   "article": "37b178c7b7ed00cdc449948b8af65044753cbc06c9fc71cb0b23a231a0446323",
-   "source": "e2606f805299ef5bd0fbcb92f32f9ed85dc58c885c41983bff4d1c28b4ea8d2a",
-   "shared8": 0,
-   "numbers": []
   },
   "lf-plants-0071": {
    "text": "b901f57672acf6d571ba798386a7a42d4377fb1143dc649eba7cf3f41e66feca",

@@ -1,21 +1,20 @@
 # The proof: 200 facts, how they were read
 
-Made on December 23, 2026 by the way of working in plans/facts.md. Eight sets in `scripts/lib/long-facts/`: animals-2 (58), oceans-2 (23), plants-2 (21), fossils-1 (32), space-2 (20), earth-2 (8), science-1 (21, on the body, chemistry, and inventions), and history-2 (17, on history, places, and the arts). None is signed, so nothing is built from them. The coordinating session reads its samples (`npm run long-facts -- --sample=<set>`) and signs, in a note for each set.
+Made on December 23, 2026 by the way of working in plans/facts.md. Eight sets in `scripts/lib/long-facts/`, signed the same day by the coordinating session, which read for sense and not against the sources (`notes/long-facts/`). Of the 200, 195 stand: animals-2 (62), oceans-2 (23), plants-2 (14), fossils-1 (32), space-2 (21), earth-2 (7), science-1 (19, on the body, chemistry, and inventions), and history-2 (17, on history, places, and the arts). Five were taken out at the signing, and six moved to another topic with a new id: plants 0054 is space 0071; plants 0058, 0060, 0069, and 0070 are animals 0109 to 0112; and body 0011 is chemistry 0002. The ids below are the ones the facts had when they were read.
 
 ## The readings
 
 - **Second reading.** 209 facts were read by readers who had not written them, each against its source's page: 129 passed, 60 were mended for truth and 19 for clarity, and 1 was dropped. The last 14 were read by the planning session, which passed 12 and dropped 2.
 - **Third reading.** 40 facts drawn by a seed, read by the planning session against the pages: no fault of truth, and 2 of wording. One was mended (lf-fossils, the snakefly named for the ventolines), and one was dropped as dull, with a few others like it. Those still here: lf-body-0010, lf-fossils-0007, lf-fossils-0014, lf-history-0061, lf-animals-0098, lf-fossils-0009, lf-body-0016, lf-animals-0063, lf-animals-0061, lf-animals-0062, lf-animals-0073, lf-fossils-0008, lf-body-0007, lf-fossils-0001, lf-fossils-0005, lf-animals-0058, lf-animals-0108, lf-earth-0051, lf-animals-0059, lf-body-0006, lf-animals-0092, lf-fossils-0015, lf-oceans-0055, lf-animals-0100, lf-plants-0070, lf-fossils-0016, lf-space-0065, lf-oceans-0054, lf-body-0004, lf-animals-0095, lf-space-0063, lf-body-0014, lf-oceans-0059, lf-animals-0088, lf-arts-0052, lf-body-0015, lf-animals-0056, lf-oceans-0071.
-- The planning session chose the leads and dropped some facts, so it is not a stranger to them. A sample read by the coordinating session is still wanted.
+- The planning session chose the leads and dropped some facts, so it is not a stranger to them.
 
 ## What to look at
 
 - Most sources are papers, cited by their page at PubMed or PubMed Central. Those pages turn programs away, so the importer reads the same abstract or paper from the library's own service for programs. An abstract is a summary by the paper's own authors; where a fact tells a finding, it is the authors' finding, and the fact says so.
 - One study is one study. The facts say "in one study" or "researchers concluded", and should not be hardened into general truths when they are edited.
-- British History Online refused the reader after 25 pages. One fact rests on a page opened before that (Brighton's lost stream), and it cannot be opened by a program again.
+- British History Online refused the reader after 25 pages. The one fact that rested on it was taken out at the signing.
 - The records of 14 facts were made from the pages as the session's own reader opened them that day, because the importer could not reach those sites from the same machine or could not read a PDF: lf-animals-0081, lf-animals-0103, lf-arts-0051, lf-arts-0052, lf-arts-0054, lf-earth-0053, lf-earth-0055, lf-earth-0057, lf-fossils-0003, lf-geography-0001, lf-history-0053, lf-history-0055, lf-history-0058, lf-history-0060. A later fetch may give a record that differs in form.
 - Three facts lost a number that the gate could not match on the page (lf-animals-0083, lf-fossils-0016, and lf-history-0059); nothing else in them changed.
-- Fossils is a new topic, and is named in none of the pages yet.
 
 ## What the second reader mended, for truth
 

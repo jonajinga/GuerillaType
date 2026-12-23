@@ -1,23 +1,6 @@
 {
  "batch": "science-1",
  "facts": {
-  "lf-body-0001": {
-   "text": "d694d7462519b6417aa84326d9ce2e4ba335ca9dcc11ea9b31fab306c6c95b8c",
-   "revision": "1337729379",
-   "article": "d0e96e1d7e77957e6dbf2cc9aa2ae706a07eedd8c262a9393d0d473a46ea75b5",
-   "source": "171d9510c2f4e0d699f2d5562efeb8a652825dae168053811b888f27f9360d1a",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "70",
-     "quote": "art management of egg allergy. Approximately 70% of children will outgrow egg allergy"
-    },
-    {
-     "in": "16",
-     "quote": "children will outgrow egg allergy by 16 years of age and children are"
-    }
-   ]
-  },
   "lf-body-0002": {
    "text": "4975d6e744da0d2691bbd1000df4eecd5a13159058e6a33ed8abac35d1efe0c7",
    "revision": "1392468434",
@@ -49,19 +32,6 @@
    "source": "e10a82d0af09db15ab50e93ae323a2f818eccb50cbb69cf7576b850d3263ee6f",
    "shared8": 0,
    "numbers": []
-  },
-  "lf-body-0006": {
-   "text": "87667772011acf516b005e76c7de17da17d0ad253fba547d28ad6f442af258c3",
-   "revision": "1389690319",
-   "article": "2ae385dffc3b582f7dfd59e3d6709939cbc61577e487177e63845568f890d554",
-   "source": "a0ca5d1deb2dd31df497002ae558434d6697afa770d656370ded5afa28d600ca",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "seven",
-     "quote": "to the classification of viruses into seven \"Baltimore classes\" (BCs) that define the"
-    }
-   ]
   },
   "lf-body-0007": {
    "text": "7794a984bb7d70baff7541a9b9ea4078dde2ef1dd95f30be8aed97bae1e25b5a",
@@ -97,14 +67,6 @@
    "revision": "1387339078",
    "article": "61469d810a5229a51af5324a5ea19c7dfc548621fed7c7a334b82e98870bbe26",
    "source": "7f90faffcf8763b22a31016949c8c8d6b9ede57bb2d62f56b2f6d513745ba169",
-   "shared8": 0,
-   "numbers": []
-  },
-  "lf-body-0011": {
-   "text": "9dcfa4f6174e0cea9a149666b0ea3b4c67ec40ad387024dc3df5dc76c21c287a",
-   "revision": "1199497950",
-   "article": "c209fe0534d87c95127f0a443c35fb72e23c44ab95f2aae75ad5741185b757f1",
-   "source": "01bdaa478cb1ba55c379e837a854849cd792a88a3551c41d6922a7f959922849",
    "shared8": 0,
    "numbers": []
   },
@@ -180,6 +142,14 @@
    "revision": "1380090629",
    "article": "d31c6806c3c6c7896cbfc42b8ebb1171b1a13839e93341bad8e4521edc9b241e",
    "source": "f2348157f32e7d13c5b8828f1686af400b10a70e78a4d4e556d82ac44a03c5fa",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-chemistry-0002": {
+   "text": "9dcfa4f6174e0cea9a149666b0ea3b4c67ec40ad387024dc3df5dc76c21c287a",
+   "revision": "1199497950",
+   "article": "c209fe0534d87c95127f0a443c35fb72e23c44ab95f2aae75ad5741185b757f1",
+   "source": "01bdaa478cb1ba55c379e837a854849cd792a88a3551c41d6922a7f959922849",
    "shared8": 0,
    "numbers": []
   },
