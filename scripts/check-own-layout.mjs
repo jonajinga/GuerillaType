@@ -86,13 +86,16 @@ console.log("\nThe page");
   await p.goto(`${BASE}/practice/?mode=words&words=10`, { waitUntil: "load" });
   await p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 0, null, { timeout: 20000 }); await p.waitForTimeout(500);
   const text = await p.evaluate(() => window.__tt.targetArr.join("")), press = async (ch) => p.keyboard.press(ch === " " ? "Space" : keyCellFor(ch, mine).code);
-  for (const ch of text.slice(0, 5)) await press(ch);
+  /* Stop inside a word: at its end a wrong mark is a letter too many, shown
+     after the word, and the cursor rightly stays (plans/slips.md). */
+  const inside = /\S\S/.exec(text).index + 1;
+  for (const ch of text.slice(0, inside)) await press(ch);
   const c0 = await p.evaluate(() => window.__tt.cursor);
   await raw("F13", "keydown"); await raw("KeyD", "keydown"); await raw("F13", "keyup"); await p.waitForTimeout(100);
   const typed = await p.evaluate((i) => { const e = window.__tt; const t = e.typed || e.typedArr || []; return { c: e.cursor, ch: Array.isArray(t) ? t[i] : null }; }, c0);
   chk(typed.c === c0 + 1 && typed.ch && typed.ch.ch === "'", "with the hold key down a key types its mark, once", JSON.stringify([c0, typed]));
   await p.keyboard.press("Backspace");
-  for (const ch of text.slice(5)) await press(ch);
+  for (const ch of text.slice(inside)) await press(ch);
   await p.waitForTimeout(1500);
   m = await me();
   chk(m.last && m.last.layout === mine && m.last.acc > 85, "a run on it is marked with it, and typed by its keys", JSON.stringify(m.last && [m.last.layout, m.last.acc]));
