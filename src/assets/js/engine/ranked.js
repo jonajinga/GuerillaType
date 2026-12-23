@@ -276,6 +276,19 @@ export const RANKED_PREFS = Object.freeze({
   strictSpace: false,
 });
 
+/* From this moment a ranked run lines up again at each space
+   (engine/word-line.js), as tests on the practice page do (the owner,
+   December 22, 2026; plans/slips.md, S5). It is 00:00 UTC on January 1,
+   2027, when the day, the month, the season and the year turn over
+   together, so each of those boards holds one rule. The account service
+   alone reads it, as it issues a ticket (workers/api/src/lb/ticket.ts): the
+   ticket names the rule and the page types by it, so two clocks can never
+   disagree about a run. */
+export const RANKED_LINES_FROM = Date.UTC(2027, 0, 1);
+/* And 30 days on, a page open since before is no longer taken: a run on a
+   ticket that names the rule must have been typed by it (S6). */
+export const RANKED_LINES_ONLY = RANKED_LINES_FROM + 30 * 86400000;
+
 /* "YYYY-MM-DD" in UTC for a time in ms. */
 export function utcDay(ms) {
   return new Date(ms).toISOString().slice(0, 10);

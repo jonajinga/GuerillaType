@@ -3,6 +3,8 @@ import { VERIFY_LIMITS } from "../../../src/assets/js/engine/verify.js";
 import { GAME_LIMITS } from "../../../src/assets/js/games/game-check.js";
 import { SEQ_LIMITS } from "../../../src/assets/js/sequences/seq-check.js";
 import { FLAG_WPM } from "../../../src/assets/js/engine/limits.js";
+import { RANKED_LINES_FROM, RANKED_LINES_ONLY } from "../../../src/assets/js/engine/ranked.js";
+import { LINES_UP } from "../../../src/assets/js/engine/word-line.js";
 import { NEAR_CORR, REVIEW_WPM } from "./lb/fairness.js";
 
 /* The numbers that set off suspicion, read from the Worker's private
@@ -43,6 +45,11 @@ const SPEC = {
   /* lb/fairness.ts */
   JUDGE_REVIEW_WPM: [REVIEW_WPM, 30, 2000],
   JUDGE_NEAR_CORR: [NEAR_CORR, 0.5, 1],
+  /* lb/ticket.ts: tickets issued from this moment (epoch ms) name the rule
+     that lines up at each space (plans/slips.md, S5) */
+  JUDGE_LINES_FROM: [RANKED_LINES_FROM, 0, 8.64e15],
+  /* lb/routes.ts: from this moment a run on such a ticket must line up */
+  JUDGE_LINES_ONLY: [RANKED_LINES_ONLY, 0, 8.64e15],
 } as const satisfies Record<string, Spec>;
 
 export type JudgeName = keyof typeof SPEC;
@@ -69,6 +76,10 @@ export interface Judge {
   wordsMsTolerance: number;
   reviewWpm: number;
   nearCorr: number;
+  /* Does a ranked run whose ticket is issued at `ms` line up at each space? */
+  linesUp: (ms: number) => boolean;
+  /* And must it, or is a page from before still taken? */
+  linesOnly: (ms: number) => boolean;
 }
 
 export function buildJudge(env: Partial<Record<JudgeName, string>> | Env): Judge {
@@ -90,6 +101,8 @@ export function buildJudge(env: Partial<Record<JudgeName, string>> | Env): Judge
     wordsMsTolerance: n("JUDGE_WORDS_MS_TOLERANCE"),
     reviewWpm: n("JUDGE_REVIEW_WPM"),
     nearCorr: n("JUDGE_NEAR_CORR"),
+    linesUp: (ms) => LINES_UP && ms >= n("JUDGE_LINES_FROM"),
+    linesOnly: (ms) => LINES_UP && ms >= n("JUDGE_LINES_ONLY"),
   };
 }
 
