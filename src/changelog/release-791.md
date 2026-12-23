@@ -1,7 +1,7 @@
 ---
-release: tba-story-crow
+release: 791
 date: 2026-12-23
-order: 9822
+order: 823
 title: "A story whose picture answers each word"
 labels: [lessons, look-and-sound, accessibility]
 ---
