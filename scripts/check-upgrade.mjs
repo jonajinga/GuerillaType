@@ -171,23 +171,28 @@ const B = `http://127.0.0.1:${PORT}`;
 
 // ------------------------------------------------------------------ browser
 const dir = await mkdtemp(join(tmpdir(), "gt-upgrade-"));
-const ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 1280, height: 900 } });
-const page = ctx.pages()[0] || await ctx.newPage();
+let ctx, page;
 let errors = [];
 const isPrefetch = (r) => /prefetch/.test(r.headers()["sec-purpose"] || r.headers()["purpose"] || "");
-page.on("pageerror", (e) => errors.push(`${page.url().replace(B, "")} :: ${String(e.message || e).slice(0, 240)}`));
-page.on("console", (m) => { if (m.type() === "error" && !/status of 503/.test(m.text())) errors.push(`${page.url().replace(B, "")} :: console: ${m.text().slice(0, 240)}`); });
 let used = [];
 /* Each request is marked with the phase it was made in: a script the
    old page asked the live site for just before the switch can answer
    after it, and is not one the new pages ran. */
 const phaseOf = new WeakMap();
-page.on("request", (q) => phaseOf.set(q, phase));
-page.on("response", (r) => {
-  const u = new URL(r.url());
-  if (u.origin !== B || isPrefetch(r.request()) || phaseOf.get(r.request()) !== phase) return;
-  if (u.pathname.startsWith("/assets/js/") || u.pathname.startsWith("/data/")) used.push({ url: u.pathname + u.search, fromCache: r.fromServiceWorker() ? "sw" : (r.status() === 200 && r.request().timing().responseStart <= 0 ? "http" : "net"), status: r.status() });
-});
+/* The browser, with everything the last one kept, and what each page of it is watched for. */
+async function openBrowser() {
+  ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 1280, height: 900 } });
+  page = ctx.pages()[0] || await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(`${page.url().replace(B, "")} :: ${String(e.message || e).slice(0, 240)}`));
+  page.on("console", (m) => { if (m.type() === "error" && !/status of 503/.test(m.text())) errors.push(`${page.url().replace(B, "")} :: console: ${m.text().slice(0, 240)}`); });
+  page.on("request", (q) => phaseOf.set(q, phase));
+  page.on("response", (r) => {
+    const u = new URL(r.url());
+    if (u.origin !== B || isPrefetch(r.request()) || phaseOf.get(r.request()) !== phase) return;
+    if (u.pathname.startsWith("/assets/js/") || u.pathname.startsWith("/data/")) used.push({ url: u.pathname + u.search, fromCache: r.fromServiceWorker() ? "sw" : (r.status() === 200 && r.request().timing().responseStart <= 0 ? "http" : "net"), status: r.status() });
+  });
+}
+await openBrowser();
 
 /* page.evaluate, retried when the service worker handover reloads the
    page under it (pwa.js, controllerchange). */
@@ -350,6 +355,18 @@ for (let i = 0; i < 40; i++) {
 }
 await page.waitForLoadState("load").catch(() => {});
 await page.waitForTimeout(800);
+/* The new worker may still be waiting here, and only in this gate: the
+   test driver attaches a debugger to every worker, an old worker with
+   one never goes idle, and the next page asked of it is lost as it goes
+   (found December 23, 2026). A visitor's old worker is let go once it is
+   idle, and check-handover presses links before, during and after that in
+   a browser with no debugger. So here the person closes the browser and
+   comes back: the same profile, with everything it kept. */
+if (await ev(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting)) {
+  console.log("  ....  the new service worker was still waiting on the debugged old one: the browser is closed and opened again");
+  await ctx.close();
+  await openBrowser();
+}
 
 const newMenu = await menuWorks();
 chk(newMenu.opens, "C. the Learn menu opens");
