@@ -24,6 +24,7 @@ const BASE = process.env.BASE_URL || "http://localhost:8765";
 // and the handler is only part of a frame's work, so 4ms is a deliberately
 // tight ceiling that still leaves headroom on slow CI hardware.
 const P99_BUDGET_MS = Number(process.env.TYPING_P99_BUDGET || 4);
+const TEXT_BUDGET_MS = 10;
 
 const CASES = [
   { name: "time  (scrolling branch)", url: "/practice/?mode=time&duration=60", type: 90 },
@@ -348,6 +349,10 @@ const SOUND_PREFS = { soundTheme: "keyboard", soundVolume: 0.5, soundRelease: tr
 /* "skin" runs the same with a keyboard on the desk (release 306): the colors are custom properties on the box, so the keypress costs what it did. */
 for (const c of KB_CASES) {
   const off = await runKeyboard(c, { showVirtualKeyboard: false }, { mistakes: true }).catch((e) => ({ failed: e.message }));
+  /* The text alone, a fifth of its keys wrong, has a ceiling of its own: the keyboard is held only to 1 ms more than the text, so a slow text would raise its own limit. An extra letter took 14 to 22 ms here before it was drawn in room made for it (December 23, 2026), and takes 2 to 4. */
+  { const p99 = off.hs ? pctOf(off.hs.slice(1), 0.99) : Infinity, ok = p99 <= TEXT_BUDGET_MS;
+    console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, with mistakes, no keyboard: keydown p99=${p99.toFixed(2)} ms (must be <= ${TEXT_BUDGET_MS})${off.failed ? "  " + off.failed : ""}`);
+    ok ? pass++ : fail++; }
   /* "fading" is the fading keyboard with every letter learned and the hidden board on (release 312): blank caps, and the board out of sight and back at each mistake. */
   /* "ripple" and "wave" are the busiest of the lights of release K6, bought, at their fastest and brightest with the underglow on and Effects on: a ring from every key typed at about 160 keys a second, and every key's glow redrawn 30 times a second. The keypress costs what it did, the frame callbacks stay under 4 ms, and the glow is drawn. */
   for (const lights of ["next", "react", "skin", "board", "fading", "sound", "ripple", "wave", "afterglow", "daylight", "carriage", "rhythm"]) {
