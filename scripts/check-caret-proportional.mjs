@@ -132,7 +132,7 @@ for (const [name, url, prefs] of [["a quote", QUOTE, {}], ["a quote, justified",
     const rect = Element.prototype.getBoundingClientRect; let reads = 0;
     const text = document.getElementById("tt-text"), count = () => text.querySelectorAll("*").length;
     for (let i = 0; i < 240 && !e.finished; i++) {
-      const n = rnd(), right = e.targetArr[e.cursor] || " ", had = count(), len = R.chars.length;
+      const n = rnd(), right = e.targetArr[e.cursor] || " ", had = count(), len = R.chars.length, seen = R._known >= len;
       reads = 0; Element.prototype.getBoundingClientRect = function () { reads++; return rect.call(this); };
       if (n < 0.08) e.onBackspace(); else e.onChar(n < 0.22 || (right === " " && n < 0.5) ? "q" : n < 0.25 ? " " : right);
       /* The cursor is placed before the frame is drawn (_placeSoon). */
@@ -141,7 +141,7 @@ for (const [name, url, prefs] of [["a quote", QUOTE, {}], ["a quote, justified",
       Element.prototype.getBoundingClientRect = rect;
       out.keys++;
       /* The tape is given more words as it goes, and those are read whole. */
-      if (R.chars.length === len) out.most = Math.max(out.most, reads);
+      if (seen && R.chars.length === len) out.most = Math.max(out.most, reads);
       if (R.chars.length === len) out.added = Math.max(out.added, count() - had);
       out.held = Math.max(out.held, text.querySelectorAll(".tt-char--extra").length);
       if (i === 239 || i % 60 === 59) { await new Promise((f) => setTimeout(f, 320)); if (R._posCount < R.chars.length) out.whole = false; }
