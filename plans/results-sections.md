@@ -269,18 +269,20 @@ The last row is calm's count of words in opened Details for a new visitor, who h
 - Gates that pin a name: check-results-details, check-results-settings, check-results-faults, check-results-modes, check-results-card-best, check-coach, check-missions, check-screen-reader, check-share-replay, check-settings-pages (and `lib/settings-pages/before.json`), check-practice-followups, and `lib/results-card/parts.mjs`. Each changes in the same commit as its sentence.
 - Anchors: none is lost. A section's id (`results-sec-chart`) and a switch's id (`pref-cardSection-chart`) stay as they are; only the words shown change. `npm run anchors` needs no alias.
 
-**Icons.** The owner said yes to icons beside the headings (section 8, The owner's answers). One for each of the eight, from the family in `art/icons/` and by its standard: 20 px, ink alone, before the name, with 12 px between them, on the heading's own line. The name still leads: the icon is hidden from a screen reader (`aria-hidden`), the heading's words are its whole name, and no heading is ever an icon alone. The same icon stands beside the section's switch in Settings. An icon is not a word, a control, or a piece of text, so calm's figures for Details do not move; check-results-details holds that each heading has one icon of 20 px and that the name's left edge is the same on all eight rows. Where the family already has the picture of the same thing, it is used: the Missions page's for Missions, and the Replay button's for Replay. The other six are new, and the icon session draws them:
+**Icons.** The owner said yes to icons beside the headings (section 8, The owner's answers). One for each of the eight, from the family in `art/icons/` and by its standard: 20 px, ink alone, before the name, with 12 px between them, on the heading's own line. The name still leads: the icon is hidden from a screen reader (`aria-hidden`), the heading's words are its whole name, and no heading is ever an icon alone. The same icon stands beside the section's switch in Settings. An icon is not a word, a control, or a piece of text, so calm's figures for Details do not move; check-results-details holds that each heading has one icon of 20 px and that the name's left edge is the same on all eight rows. Where the family already has the picture of the same thing, it is used: the Missions page's for Missions, and the Replay button's for Replay. The other six are new:
 
-| Section | What the icon shows |
-|---|---|
-| What to train | One key cap with a small target ring on it |
-| Against your record | A level dashed line with one dot above it |
-| Speed | A line that rises, dips, and rises over a foot with three ticks |
-| Words | Three short bars of unequal length, the middle one underlined |
-| Replay | The family's own replay mark, as on the Replay button |
-| Earned | A coin beside a ribbon: what a run pays and what it honors. Not the Pay book's own icon, which is another place |
-| Missions | The Missions page's own icon: the same thing, so the same drawing |
-| Run log | A page with a folded corner and two ruled lines |
+| Section | Icon's name | What it shows, as drawn |
+|---|---|---|
+| What to train | `to-train` | A key in the sights. A target on a key was too near Letter practice's icon. |
+| Against your record | `against-record` | This run beside the taller mark it is set against. A dot over dashes was too thin at 20 px. |
+| Speed | `speed-line` | The line in a frame. Ticks under it were finer than the rest of the family. |
+| Words | `words` | Three short bars of unequal length, the middle one underlined |
+| Replay | `replay` | The site's own drawing: the heading is the same subject |
+| Earned | `earned` | A coin beside a ribbon |
+| Missions | `missions` | The site's own drawing: the heading is the same subject |
+| Run log | `run-log` | A clipboard. A folded page was too near Letter's icon. |
+
+The icon session drew them on December 23, 2026, on `task/icon-results`, and reports that the icons gate, the family's measurements, voice, and public-clean pass there; its sheet is `art/icons/review/2026-12-23-results.png` on that branch. They are not on this plan's branch, and RS7's builder brings that branch in first. A template uses one with `{% inlineSvg "to-train" %}`. Where the card's script draws them, the names go in the `icons:start` line of `util/results-card-view.js`, not `util/icons.js`, so the page loads only those; then `scripts/gen-icons.mjs` and `npm run icons`. The size is written in rem: 1.25rem.
 
 ### This run: what it is for
 
