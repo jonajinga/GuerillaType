@@ -93,6 +93,8 @@ const LAZY_AHEAD = 2000;
 /* The text made past the cursor is kept to about this much, so a chapter of
    hundreds of paragraphs never has all its letters on the page at once. */
 const LAZY_WINDOW = 14000;
+/* The letters that join a lam before them into one shape. */
+const ALEF = /^[\u0622\u0623\u0625\u0627\u0671]$/;
 
 export class Renderer {
   constructor(container, caretStyle = "line", options = {}) {
@@ -566,14 +568,20 @@ export class Renderer {
     }
     if (this._followHandle) return;
     this._followFrames = 0;
-    const step = () => {
+    let last = 0;
+    const step = (now) => {
+      /* By time passed, as the tape is, and the backstop counts 60 Hz
+         frames for the same reason (plans/motion-2.md, fault 10). */
+      const dt = last ? Math.min(now - last, 100) : this._frameMs || 16.667;
+      if (last) this._frameMs = dt;
+      last = now;
       const target = this._wantScrollY;
       const cur = window.scrollY || window.pageYOffset || 0;
       const d = target - cur;
-      const next = Math.abs(d) < 0.5 ? target : cur + d * 0.3;
+      const next = Math.abs(d) < 0.5 ? target : cur + d * (1 - Math.pow(1 - 0.3, dt / 16.667));
       window.scrollTo(0, next);
       const after = window.scrollY || window.pageYOffset || 0;
-      this._followFrames++;
+      this._followFrames += dt / 16.667;
       /* Done when we landed, or when the document refuses to scroll
          any further (target beyond the page end), or as a backstop. */
       const stuck = Math.abs(after - cur) < 0.01 && Math.abs(d) >= 0.5;
@@ -1156,8 +1164,20 @@ export class Renderer {
     if (w < this._posCount) this._posCount = w;
   }
 
+  /* Lam and the alef after it are one shape in Arabic letters. Marked
+     wrong, either is drawn apart from the other, and cleared they join
+     again: the word grows or shrinks by a letter though no letter in it
+     changed. Asked before the mark is written; `wrong` is the mark to be. */
+  _markJoined(i, wrong) {
+    const c = this.chars[i];
+    if (c.el.classList.contains("tt-char--incorrect") === wrong) return;
+    const at = (k) => (this.chars[k] || {}).ch;
+    if ((c.ch === "ل" && ALEF.test(at(i + 1) || "")) || (ALEF.test(c.ch) && at(i - 1) === "ل")) this._glyphChanged(i);
+  }
+
   setCorrect(i) {
     const c = this.chars[i]; if (!c) return;
+    this._markJoined(i, false);
     c.el.classList.remove("tt-char--incorrect", "tt-char--extra");
     c.el.classList.add("tt-char--correct");
     // Restore the original target char in case it was swapped to the
@@ -1170,6 +1190,7 @@ export class Renderer {
   setIncorrect(i, typedCh) {
     if (this.blind) { this.setCorrect(i); return; }
     const c = this.chars[i]; if (!c) return;
+    this._markJoined(i, true);
     c.el.classList.remove("tt-char--correct", "tt-char--extra");
     c.el.classList.add("tt-char--incorrect");
     if (c.isSpace) {
@@ -1198,6 +1219,7 @@ export class Renderer {
      from typed and untyped text, in its own letters. */
   setSkipped(i) {
     const c = this.chars[i]; if (!c) return;
+    this._markJoined(i, false);
     c.el.classList.remove("tt-char--correct", "tt-char--incorrect", "tt-char--extra");
     c.el.classList.add("tt-char--skipped");
     if (!c.isSpace && c.el.textContent !== c.ch) {
@@ -1207,6 +1229,7 @@ export class Renderer {
   }
   setUntyped(i) {
     const c = this.chars[i]; if (!c) return;
+    this._markJoined(i, false);
     c.el.classList.remove("tt-char--correct", "tt-char--incorrect", "tt-char--extra", "tt-char--skipped");
     if (!c.isSpace && c.el.textContent !== c.ch) {
       c.el.textContent = c.ch;
@@ -1256,22 +1279,36 @@ export class Renderer {
      motion"). It starts in the key's own handler, in the same frame as the
      new left and top, so no frame ever draws the new place with the old
      slide's offset, which showed as a second cursor ("sometimes displays a
-     second cursor when going fast"). */
+     second cursor when going fast").
+     When the line changes the cursor is placed and not slid
+     (plans/motion-2.md, M2): the slide flew back across the whole line,
+     over words already typed. */
   moveCaretTo(i) {
     const c = this.caret;
+    const from = this.cursor;
     const x0 = c ? parseFloat(c.style.left) : NaN, y0 = c ? parseFloat(c.style.top) : NaN;
     const out = this._moveCaretTo(i);
-    this._glide(x0, y0);
+    this._glide(x0, y0, this._lineChanged(from, i));
     return out;
   }
 
-  _glide(x0, y0) {
+  /* Whether two places are on different lines, from the position cache: a
+     comparison, no layout read. Half a letter's height is the allowance,
+     for a letter another font draws a little higher on the same line. */
+  _lineChanged(a, b) {
+    const last = this.chars.length - 1;
+    if (last < 0 || !this._pos) return false;
+    const p = Math.max(0, Math.min(a, last)) * 4, q = Math.max(0, Math.min(b, last)) * 4;
+    return Math.abs(this._pos[p + 1] - this._pos[q + 1]) > (this._pos[q + 3] || 0) / 2;
+  }
+
+  _glide(x0, y0, placed = false) {
     const c = this.caret;
     if (!c || typeof c.animate !== "function") return;
     const ms = GLIDE_MS[document.documentElement.getAttribute("data-caret-smooth")] || 0;
     const x1 = parseFloat(c.style.left), y1 = parseFloat(c.style.top);
     const g = this._glideNow;
-    if (!ms || this._quietMove || !motionAllowed() || !Number.isFinite(x0 + y0 + x1 + y1)) {
+    if (!ms || placed || this._quietMove || !motionAllowed() || !Number.isFinite(x0 + y0 + x1 + y1)) {
       if (g) { g.a.cancel(); this._glideNow = null; }
       return;
     }
@@ -1822,8 +1859,21 @@ export class Renderer {
      smooth because there's no CSS transition to restart -- the
      same animation just retargets each frame. */
   _startTapeAnim() {
+    /* With less motion the tape steps to its place at once, as the page
+       follow does (plans/motion-2.md, fault 10). */
+    if (reducedNow()) {
+      if (this._tapeAnimHandle) { cancelAnimationFrame(this._tapeAnimHandle); this._tapeAnimHandle = null; }
+      this._paintTape(this._tapeTarget || 0);
+      return;
+    }
     if (this._tapeAnimHandle) return; // already running
-    const step = () => {
+    let last = 0;
+    const step = (now) => {
+      /* The share of the gap follows the time passed, so a fast screen
+         does not ease faster than a 60 Hz one (plans/motion-2.md, fault 10). */
+      const dt = last ? Math.min(now - last, 100) : this._frameMs || 16.667;
+      if (last) this._frameMs = dt;
+      last = now;
       const target = this._tapeTarget || 0;
       const current = this._tapeShift || 0;
       const delta = target - current;
@@ -1833,13 +1883,8 @@ export class Renderer {
       // forever (sub-pixel rendering blurs the text).
       let next;
       if (Math.abs(delta) < 0.5) next = target;
-      else next = current + delta * 0.28;
-      this._tapeShift = next;
-      this.inner.style.transform = next !== 0 ? `translateX(${-next}px)` : "";
-      // Caret tracks the typed char's POST-transform viewport x.
-      const caretX = (this._tapeCaretContentX || 0) - next;
-      this.caret.style.left = caretX + "px";
-      if (this._tapeAnchorTop != null) this.caret.style.top = this._tapeAnchorTop + "px";
+      else next = current + delta * (1 - Math.pow(1 - 0.28, dt / 16.667));
+      this._paintTape(next);
       if (next === target) {
         this._tapeAnimHandle = null;
         return;
@@ -1847,6 +1892,17 @@ export class Renderer {
       this._tapeAnimHandle = requestAnimationFrame(step);
     };
     this._tapeAnimHandle = requestAnimationFrame(step);
+  }
+
+  /* One place for the eased step and the step taken at once
+     (plans/motion-2.md, fault 10). */
+  _paintTape(next) {
+    this._tapeShift = next;
+    this.inner.style.transform = next !== 0 ? `translateX(${-next}px)` : "";
+    // Caret tracks the typed char's POST-transform viewport x.
+    const caretX = (this._tapeCaretContentX || 0) - next;
+    this.caret.style.left = caretX + "px";
+    if (this._tapeAnchorTop != null) this.caret.style.top = this._tapeAnchorTop + "px";
   }
 
   destroy() {

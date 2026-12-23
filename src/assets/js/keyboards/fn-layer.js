@@ -78,14 +78,17 @@ export function mountFnLayer(env) {
     if (own) { own.classList.add("live-kb__fn"); own.dataset.own = ""; own.setAttribute("data-held", shown ? "true" : "false"); holds(own); }
     const space = own || svg.querySelector('[data-key="_fn"]') ? null : svg.querySelector('.live-kb__key--space .live-kb__cap, [data-key="_space"] .live-kb__cap');
     if (space) {
-      const x = +space.getAttribute("x"), y = +space.getAttribute("y"), w = +space.getAttribute("width"), h = +space.getAttribute("height");
+      /* It stands on a base like the space bar's, in the same profile. */
+      const num = (e, a) => +e.getAttribute(a), base = space.parentNode.querySelector(".live-kb__wall") || space;
+      const x = num(base, "x"), y = num(space, "y"), h = num(space, "height"), side = num(space, "x") - x;
       const keyW = 56, left = x - keyW - 6;
       if (left >= 0) {
         const g = el("g", { class: "live-kb__key live-kb__key--mod live-kb__fn", "data-key": "_fn", "data-finger": "", "data-hand": "left", "data-held": shown ? "true" : "false" });
         /* turned with the space bar beside it (Alice) */
         const turn = space.parentNode.getAttribute("transform");
         if (turn) g.setAttribute("transform", turn);
-        g.appendChild(el("rect", { x: left, y, width: keyW, height: h, rx: 3, ry: 3, class: "live-kb__cap" }));
+        g.appendChild(el("rect", { x: left, y: num(base, "y"), width: keyW, height: num(base, "height"), rx: num(base, "rx"), ry: num(base, "ry"), class: "live-kb__wall" }));
+        g.appendChild(el("rect", { x: left + side, y, width: keyW - 2 * side, height: h, rx: num(space, "rx"), ry: num(space, "ry"), class: "live-kb__cap" }));
         const t = el("text", { x: left + keyW / 2, y: y + h / 2 + 1, "text-anchor": "middle", class: "live-kb__lbl live-kb__lbl--mod" });
         t.textContent = "Fn";
         t.dataset.room = String(keyW - 6);

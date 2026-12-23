@@ -143,6 +143,10 @@ function show(p, from) {
   frame.classList.toggle("pv__frame--mat", !!p.mat);
   img.alt = p.alt || "";
   if (p.w && p.h) { img.width = p.w; img.height = p.h; } else { img.removeAttribute("width"); img.removeAttribute("height"); }
+  /* The picture's own shape before it loads (library-extras.css), so the
+     box opens at the size it keeps and does not grow. */
+  img.toggleAttribute("data-shape", !!(p.w && p.h));
+  if (p.w && p.h) { img.style.setProperty("--pv-w", `${p.w}px`); img.style.setProperty("--pv-ar", String(p.w / p.h)); }
   img.src = p.src;
   setCredit(p);
   rightsEl.textContent = p.license || "";

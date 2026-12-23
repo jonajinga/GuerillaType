@@ -100,6 +100,9 @@
     {%- if lc.summaryLink %}
     <a class="lib-summary__link" id="{{ lc.summaryLink.id }}" href="{{ lc.summaryLink.href }}" hidden>{{ lc.summaryLink.label }}</a>
     {%- endif %}
+    {%- if lc.summaryButton %}
+    <a class="btn lc-summary__btn" href="{{ lc.summaryButton.href }}">{{ lc.summaryButton.label }}</a>
+    {%- endif %}
   </div>
   <p class="visually-hidden" aria-live="polite" data-lc-live></p>
 </div>

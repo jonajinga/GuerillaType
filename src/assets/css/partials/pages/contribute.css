@@ -44,7 +44,7 @@
   border-color:var(--fg-0);
 }
 .contribute-form input:focus-visible, .contribute-form select:focus-visible, .contribute-form textarea:focus-visible{
-  outline:2px solid var(--focus);outline-offset:2px;
+  outline:2px solid var(--ring,var(--focus));outline-offset:2px;
 }
 .contribute-form .field__hint{
   font-size:var(--fs-200);color:var(--fg-2);font-family:var(--font-sans);
@@ -100,7 +100,7 @@
 }
 .rating-input label:hover{transform:scale(1.08)}
 .rating-input input:focus-visible + label{
-  outline:2px solid var(--focus);outline-offset:3px;border-radius:0;
+  outline:2px solid var(--ring,var(--focus));outline-offset:3px;border-radius:0;
 }
 
 .contribute-form__submit{

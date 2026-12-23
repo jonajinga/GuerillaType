@@ -706,6 +706,8 @@ if (BASE && on) {
     const told = await page.$eval("#tt-duel-asked", (e) => e.textContent);
     chk(told === `${FRIEND} has been asked.`, "a friend's row posts the same and the card says \"CedarHeron219 has been asked.\"", told);
     chk(!!friendBody && friendBody.list === DUEL_LIST && friendBody.to === FRIEND && Array.isArray(friendBody.words) && friendBody.words.length === 10 && typeof friendBody.log === "string" && friendBody.board === undefined && JSON.stringify(friendBody.words) === JSON.stringify(openBody.words), "with the handle, the numbers and the log");
+    /* The sheet fades before it leaves the page (plans/motion-2.md, fault 11). */
+    await page.waitForSelector("#duel-sheet", { state: "detached", timeout: 2000 }).catch(() => {});
     chk(navigated === nav0 && !(await page.$("#duel-sheet")), "still no navigation, and the sheet is closed");
     chk(!!(await page.$("#tt-open-share")), "and the link is still on the card");
     chk(!errors.length, "no page errors", errors.join(" | "));

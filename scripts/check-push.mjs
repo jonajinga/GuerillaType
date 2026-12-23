@@ -358,6 +358,14 @@ async function open(path, { notices = [NOTICE], push = "ready", owner = false, d
     await p.waitForURL((u) => u.pathname !== "/settings/", { timeout: 8000 }).catch(() => {});
     await p.waitForSelector("#settings-shell[data-mounted]", { state: "attached", timeout: 15000 }).catch(() => {});
   }
+  /* The inbox asks for its notices, then for this device's subscription.
+     On a busy machine that takes longer than any fixed wait, so the wait
+     is for the list to be drawn, and then for the offer or a quiet
+     second and a half. */
+  if (path === "/you/inbox/") {
+    await p.waitForFunction(() => { const l = document.getElementById("inbox-list"); return l && !l.hasAttribute("aria-busy"); }, null, { timeout: 15000 }).catch(() => {});
+    await p.waitForFunction(() => { const b = document.getElementById("inbox-push"); return b && !b.hidden; }, null, { timeout: 1500 }).catch(() => {});
+  }
   await p.waitForTimeout(900);
   return { ctx, p, asked };
 }

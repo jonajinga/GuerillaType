@@ -419,7 +419,6 @@ html[data-you] .you-disc{
   margin:0;padding:0;border:0;background:transparent;color:var(--fg-0);
   overflow:visible;
 }
-.tab-sheet::backdrop{background:rgba(0,0,0,.35)}
 html:has(.tab-sheet[open]){overflow:hidden}
 .tab-sheet__inner{
   max-width:40rem;margin:0 auto;
@@ -429,23 +428,14 @@ html:has(.tab-sheet[open]){overflow:hidden}
   border-radius:calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;box-shadow:var(--shadow-2);
   touch-action:pan-y;
 }
-@media (prefers-reduced-motion:no-preference){
-  .tab-sheet[open] .tab-sheet__inner{animation:tab-sheet-in var(--t-enter) var(--ease-spring)}
-}
-@keyframes tab-sheet-in{from{transform:translateY(100%)}to{transform:none}}
-@supports (overlay:auto){
-  @media (prefers-reduced-motion:no-preference){
-    dialog.tab-sheet{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
-    dialog.tab-sheet:not([open]){opacity:0}
-    dialog.tab-sheet::backdrop{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
-    dialog.tab-sheet:not([open])::backdrop{opacity:0}
-  }
-}
+/* Its box is as wide as the screen and has no paper of its own, so the
+   whole of it travels (components/sheet.css, "Opening and closing"). */
+.tab-sheet{--from:translateY(100%);--from-o:1;--from-ease:var(--ease)}
 .tab-sheet__handle{display:block;width:36px;height:5px;margin:var(--space-2) auto var(--space-1);border-radius:var(--radius-pill);background:var(--rule-soft)}
 .tab-sheet__top{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding-left:var(--space-3)}
 .tab-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.375rem;font-weight:var(--fw-bold);letter-spacing:-.015em}
 .tab-sheet__title:focus{outline:none}
-.tab-sheet__title:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:2px}
+.tab-sheet__title:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:4px;border-radius:2px}
 .tab-sheet__close{
   display:inline-flex;align-items:center;justify-content:center;
   width:44px;height:44px;border:0;border-radius:999px;
@@ -485,7 +475,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
 .pm-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-2)}
 .pm-card__pic{display:block;width:44px;height:44px;border-radius:50%}
 .pm-card__pic .disc{width:100%;height:100%}
-.pm-card__pic:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:50%}
+.pm-card__pic:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:50%}
 .pm-card__text{min-width:0}
 /* Painted when the menu opens (picture-menu-card.js): until then the
    words wait, so a codename never follows a flash of Signed out. */
@@ -610,13 +600,13 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 /* ---- The footer: the site's directory (plans/apple-sitewide.md, phase 8) ----
    From 768 px, five columns of plain links in the page's column, each
    under its group's name, and one closing line under them. On a phone
-   each group is a row that opens in place, the page's own section's
-   group open (partials/footer/site-footer.njk, whose script sets
+   each group is a row that opens in place, every one closed until a
+   person opens it (partials/footer/site-footer.njk, whose script sets
    data-rows; without it every group stays open). Every link keeps a
    44 px tall target. */
 .site-footer{position:relative;
-  margin-top:var(--space-12);
-  padding:var(--space-2) max(var(--gutter), env(safe-area-inset-right)) var(--space-5) max(var(--gutter), env(safe-area-inset-left));
+  margin-top:var(--space-10);
+  padding:var(--space-2) max(var(--gutter), env(safe-area-inset-right)) var(--space-2) max(var(--gutter), env(safe-area-inset-left));
   border-top:1px solid var(--rule-soft);background:var(--bg-1);color:var(--fg-2);
   font-family:var(--font-sans);font-size:var(--fs-200);text-align:left;
 }
@@ -632,7 +622,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .site-footer__chevron{display:flex;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
 .site-footer__chevron .icon{width:18px;height:18px}
 .site-footer__toggle[aria-expanded="true"] .site-footer__chevron{transform:rotate(180deg)}
-.site-footer__toggle:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius-sm)}
+.site-footer__toggle:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius-sm)}
 .site-footer__name{display:none}
 /* Without the script, every group open and its name plain text. */
 .site-footer:not([data-rows]) .site-footer__toggle{display:none}
@@ -648,7 +638,16 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .site-footer__links a[aria-current="page"]{color:var(--fg-0);font-weight:var(--fw-semibold)}
 .site-footer__end{display:flex;flex-direction:column;gap:var(--space-1);padding-top:var(--space-4)}
 .site-footer__line{margin:0;max-width:none;line-height:1.5;color:var(--fg-2)}
-.site-footer__release{color:inherit;white-space:nowrap}
+/* The release, on its own line: a maker's plate, the word reversed out
+   of ink and the number beside it. The whole plate is the link. */
+.site-footer__stamp{margin:var(--space-1) 0 0;max-width:none;line-height:1}
+/* What's new wears the same plate on its newest entry, and on the one an
+   address leads to (src/changelog.njk; plans/small-details.md, number 6). */
+:is(.site-footer__release,.changelog__no--plate,.changelog__entry:target .changelog__no){display:inline-flex;align-items:stretch;min-height:var(--tap-target);border:1px solid var(--fg-0);border-radius:var(--radius-sm);color:var(--fg-0);text-decoration:none}
+:is(.site-footer__release,.changelog__no--plate,.changelog__entry:target .changelog__no) > *{display:flex;align-items:center}
+:is(.site-footer__release,.changelog__no--plate,.changelog__entry:target .changelog__no) > span{padding:0 var(--space-3);border-radius:calc(var(--radius-sm) - 2px) 0 0 calc(var(--radius-sm) - 2px);background:var(--fg-0);color:var(--bg-0);font-size:var(--fs-100);font-weight:var(--fw-semibold);letter-spacing:.14em;text-transform:uppercase}
+:is(.site-footer__release,.changelog__no--plate,.changelog__entry:target .changelog__no) > b{padding:0 var(--space-4);font-size:var(--fs-500);font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.site-footer__release:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 /* People online (assets/js/online.js), on the home page: under the
    closing line on a phone, and from 768 px at the right of its line.
    Its room is kept while it is empty, and it is only made visible when
@@ -656,7 +655,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .site-footer__online{margin:0;max-width:none;min-height:1.5em;line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums;visibility:hidden}
 .site-footer__online[data-count]{visibility:visible}
 @media (min-width:768px){
-  .site-footer{padding-top:var(--space-8);padding-bottom:var(--space-6)}
+  .site-footer{margin-top:var(--space-12);padding-top:var(--space-8);padding-bottom:var(--space-2)}
   .site-footer__groups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-5)}
   .site-footer__group{border-bottom:0}
   .site-footer__title{font-size:var(--fs-200);margin-bottom:var(--space-1)}
@@ -665,8 +664,9 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
   .site-footer[data-rows] .site-footer__title:has(> [aria-expanded="false"]) + .site-footer__links{display:flex}
   .site-footer__links{padding:0}
   .site-footer__links a{font-size:var(--fs-200);line-height:1.3}
-  .site-footer__end{flex-direction:row;align-items:center;justify-content:space-between;gap:var(--space-4);margin-top:var(--space-5);padding-top:var(--space-4);border-top:1px solid var(--rule-soft)}
+  .site-footer__end{flex-flow:row wrap;align-items:center;justify-content:space-between;gap:var(--space-1) var(--space-4);margin-top:var(--space-2);padding-top:var(--space-2);border-top:1px solid var(--rule-soft)}
   .site-footer__online{white-space:nowrap}
+  .site-footer__stamp{flex:1 0 100%;margin-top:0}
 }
 
 /* ---- Touch screens: a tap leaves no hover fill behind ---- */
@@ -691,7 +691,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .announce__link{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .announce__close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-1);cursor:pointer}
 .announce__close:hover{background:var(--bg-1)}
-.announce__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.announce__close:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .announce__close svg{width:18px;height:18px}
 /* From 768 px (the owner, November 30, 2026: "On desktop the
    announcement should be centered"): the bar keeps to the page's column
@@ -887,3 +887,27 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
    shows from the first frame. */
 html[data-shell-wait] .site-header__inner,
 html[data-shell-wait] .tab-bar{visibility:hidden}
+
+/* Larger letters on a phone: a browser set to half as large again or more
+   (at 24 px letters a phone's 390 px are 16rem wide; the narrowest phone
+   at the usual size is 20rem, so nothing here reaches it). A title fits its longest word, the bar's names and
+   the way back stay whole, a figure goes under its name when the two do not
+   fit side by side, and a full-width choice scrolls sideways
+   rather than laying one name over the next. */
+@media (max-width:18.9rem){
+  :root .page-title__heading{font-size:min(var(--fs-800), 12vw)}
+  :root .tab-bar__label{font-size:min(.75rem, 14px)}
+  :root .site-header .tt-back-link__label{font-size:min(var(--fs-200), 16px);overflow-wrap:break-word}
+  :root .seg--full > .seg__opt{flex:1 0 auto}
+  :root .btn{white-space:normal}
+  :root .next-hero__title{font-size:min(var(--fs-800), 9vw)}
+  :root .page-title__actions:has(> .btn:not(.btn--icon)){grid-column:1 / -1;flex-wrap:wrap}
+  :root .lc-bar .lc-bar__row{flex-wrap:wrap}
+  :root .lc-bar .lib-search{flex-basis:100%}
+  :root .lc-meta > span{white-space:normal}
+  :root .ap-tiles{grid-template-columns:1fr}
+  :root .glist__row > .glist__value{flex-shrink:1;min-width:0}
+  :root .glist__row:has(> .glist__value):not(:has(> .glist__chevron)){flex-wrap:wrap}
+  :root .glist__row:not(:has(> .glist__chevron)) > .glist__value{max-width:100%;margin-left:auto}
+  :root .changelog__no > *{padding-inline:var(--space-2)!important}
+}

@@ -32,7 +32,7 @@
 .tt-welcome__menu .more-menu__item{white-space:normal}
 .tt-welcome__x{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-2);cursor:pointer}
 .tt-welcome__x:hover{background:var(--bg-1);color:var(--fg-0)}
-.tt-welcome__x:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tt-welcome__x:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .tt-welcome__x svg{width:18px;height:18px}
 .practice-page:has(.tt-stage[data-state="running"]) > .tt-welcome{visibility:hidden}
 .practice-page:has(> #tt-results:not([hidden])) > .tt-goal,

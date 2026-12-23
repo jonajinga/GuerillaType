@@ -12,6 +12,9 @@
         hands; a pair's first keys differ; every match ends.
      C. The same messages at the same times give the same room, so two
         browsers never disagree.
+     I. A room that slept in mid-round hurts nobody for the gap. A service
+        that stops answering, in mid-round or before the room opens, ends
+        in words within a minute and a half; a quiet lobby is left alone.
    Browser half, with BASE_URL and a build that has the page (accounts, and
    rooms: scripts/lib/rooms-switch.mjs):
      D. Each game played to its end with real keys, on a phone with its
@@ -27,6 +30,8 @@
         on Play again at the end, whose result is a heading and whose
         table names its rows and columns. */
 import { existsSync } from "node:fs";
+import { mock } from "node:test";
+import { netRoom } from "../src/assets/js/together/net-room.js";
 import { makeRaid, raidState, strikeAt, SETTLE_MS as RAID_SETTLE } from "../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS, HEARTS } from "../src/assets/js/games/boss-rules.js";
 import { makeTug, tugState, wordsOf, lengths, measure, newMeasure, BEAT_MS, SETTLE_MS, WARM } from "../src/assets/js/games/tug-rules.js";
@@ -74,6 +79,33 @@ const chk = (ok, what, seen = "") => { ok ? passed++ : failed++; console.log(`${
   chk(!open, "B. every match ends", open);
   const all = [0, 1].map((k) => { const m = makeTug({ seed: 3, seats: [{ side: 0, game: true }, { side: 1, game: true }] }); for (let x = 0; x < 90000; x += k ? 60 : 4300) m.to(x); m.to(90000); return JSON.stringify(tugState(m)); });
   chk(all[0] === all[1], "C. a match asked seldom and one asked often are the same match");
+}
+
+{
+  const seed = 5, two = () => ({ seed, seats: [{ pace: 50 }, { pace: 50 }] }), at = (i) => ARRIVE_MS + strikeAt(seed, 0, i);
+  const kept = makeRaid(two()); kept.to(ARRIVE_MS + 500);
+  const woke = makeRaid({ ...two(), saved: kept.save() }); woke.woke(at(1) + 500); woke.to(at(1) + 500);
+  chk(woke.s.strike === 2 && woke.s.seats.every((x) => x.hearts === HEARTS) && woke.s.version > kept.s.version + 900, "I. a raid taken up from an older copy costs nobody a heart, and is told as news", JSON.stringify(woke.s.seats.map((x) => x.hearts)));
+  woke.to(at(2) + RAID_SETTLE + 10);
+  chk(woke.s.seats.every((x) => x.hearts === HEARTS - 1), "I. the next strike counts again");
+
+  mock.timers.enable({ apis: ["setTimeout", "setInterval", "Date"], now: 1e12 });
+  const room = (state) => ({ t: "room", game: "raid", size: 2, state, maker: 0, you: { n: 0, token: "t".repeat(20) }, seats: [], round: 1, seed: 1, at: 1, order: [] });
+  /* A room that answers `first`, and then nothing at all. */
+  const silent = (state, answers = 1) => {
+    let made = 0;
+    class Sock { constructor() { made++; this.readyState = 1; this.n = made; setTimeout(() => this.onopen(), 1); } send(raw) { if (this.n <= answers && JSON.parse(raw).t === "hello") setTimeout(() => this.onmessage({ data: JSON.stringify(room(state)) }), 1); } close() {} }
+    const net = netRoom({ code: "X", url: "x", pace: 40, Sock }), saw = [];
+    net.on("status", (s) => saw.push(s));
+    let ms = 0; while (net.status !== "lost" && ms < 300_000) { mock.timers.tick(500); ms += 500; }
+    net.leave();
+    return { saw: saw.join(), ms, made };
+  };
+  const mid = silent("play"), never = silent("play", 0), lobby = silent("lobby");
+  chk(/^open,reconnecting,lost/.test(mid.saw) && mid.ms <= 90_000, "I. a service that stops answering in mid-round is given up, not waited for", JSON.stringify(mid));
+  chk(/^lost/.test(never.saw) && never.ms <= 60_000 && never.made === 3, "I. a room that never answers is given up after three tries", JSON.stringify(never));
+  chk(lobby.saw.startsWith("open") && lobby.ms >= 300_000 && lobby.made === 1, "I. a quiet lobby is left alone, so that it can sleep", JSON.stringify(lobby));
+  mock.timers.reset();
 }
 
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");

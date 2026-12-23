@@ -34,6 +34,7 @@ import { liveSpeed, nobodyLeads } from "./replay-plan.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { spokenTime } from "../util/exact-time.js";
 import { popupButton } from "../util/popup-button.js";
+import { reducedMotion } from "../util/motion.js";
 
 /* Drawn behind the newest position, so a cursor moves and does not jump. */
 const LAG_MS = 250;
@@ -130,7 +131,8 @@ export function createWatchRace({ id, speed, racers, say, goAt, follow = false }
   let lastSay = 0;
   let done = true;
   let resize = null;
-  const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  /* The Motion switch as well as the device (plans/motion-2.md, fault 3). */
+  const reduced = () => reducedMotion();
 
   const track = (n) => { let t = tracks.get(n); if (!t) { t = { samples: [], fin: null, base: null }; tracks.set(n, t); } return t; };
 

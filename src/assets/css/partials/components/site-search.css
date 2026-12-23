@@ -21,12 +21,9 @@
    `dialog:not([open]) { display: none }` rule and the dialog actually
    disappears. */
 .site-search[open]{display:flex;flex-direction:column}
-.site-search::backdrop{background:rgba(0,0,0,.4)}
-@media (prefers-reduced-motion:no-preference){
-  .site-search[open]{animation:site-search-in var(--t-enter) var(--ease-spring)}
-}
-@keyframes site-search-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-/* The fade out. The flex layout moves to the base rule and the closed state
+/* It drops a little into place (components/sheet.css, "Opening and closing"). */
+.site-search{--from:translateY(calc(-1 * var(--move-far)))}
+/* The flex layout moves to the base rule and the closed state
    ends at display:none, so a closing dialog keeps its column for the 130 ms. */
 @supports (overlay:auto){
   @media (prefers-reduced-motion:no-preference){
@@ -34,15 +31,6 @@
     dialog.site-search:not([open]){display:none}
   }
 }
-@supports (overlay:auto){
-  @media (prefers-reduced-motion:no-preference){
-    dialog.site-search{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
-    dialog.site-search:not([open]){opacity:0}
-    dialog.site-search::backdrop{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
-    dialog.site-search:not([open])::backdrop{opacity:0}
-  }
-}
-
 .site-search__head{
   display:flex;align-items:center;gap:.625rem;flex:0 0 auto;
   height:56px;padding:0 .375rem 0 1rem;
@@ -151,7 +139,7 @@
   width:auto;min-height:44px;
 }
 .guide-search .guide-search__input:focus{border:0}
-.guide-search .guide-search__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.guide-search .guide-search__input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 
 /* Chromium paints ::-webkit-search-cancel-button in the system accent
    (bright blue). Repaint it as an ink glyph so the only color in the

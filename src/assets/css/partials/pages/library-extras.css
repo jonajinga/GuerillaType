@@ -42,13 +42,13 @@
 /* ── A picture, larger (only the library's lists and item pages have
    covers and pictures to open) (util/picture-viewer.js) ───────────────────── */
 .item-cover__open{display:block;width:fit-content;max-width:100%;margin:0 auto;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--radius-sm)}
-.item-cover__open:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.item-cover__open:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:3px}
 .lib-item__cover[data-cover]{cursor:zoom-in}
 dialog.pv{max-width:min(56rem,96vw);width:auto;max-height:96vh;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
-dialog.pv::backdrop{background:rgba(0,0,0,.8)}
 .pv__inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--space-3);max-height:96vh;overflow:auto;padding:var(--space-4);background:var(--bg-0);border-radius:var(--radius);box-shadow:var(--shadow-2)}
 .pv__frame{display:flex;justify-content:center;max-width:100%}
-.pv__img{display:block;max-width:min(100%,40rem);max-height:72vh;width:auto;height:auto;object-fit:contain;border-radius:var(--radius-sm);background:var(--bg-1)}
+.pv__img[data-shape]{width:min(var(--pv-w), calc(var(--pv-h, 72vh) * var(--pv-ar)));aspect-ratio:var(--pv-ar)}
+.pv__img{display:block;max-width:min(100%,40rem);max-height:var(--pv-h, 72vh);width:auto;height:auto;object-fit:contain;border-radius:var(--radius-sm);background:var(--bg-1)}
 .pv__text{max-width:min(48rem,100%);font-family:var(--font-sans);text-align:center}
 /* One line of credit and the i button beside it; it wraps under 320 px, never cut. */
 .pv__line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 var(--space-1)}
@@ -61,16 +61,12 @@ dialog.pv::backdrop{background:rgba(0,0,0,.8)}
 .pv__credit i{font-style:italic}
 .pv__close{position:absolute;top:var(--space-2);right:var(--space-2);display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--bg-1);color:var(--fg-0);cursor:pointer}
 .pv__close:hover{background:var(--bg-2)}
-.pv__close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pv__close:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
 .pv__close .icon,.pv__close svg{width:20px;height:20px}
-@media (prefers-reduced-motion:no-preference){
-  dialog.pv[open] .pv__inner{animation:pv-in var(--t-fast) var(--ease)}
-  @keyframes pv-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-}
 @media (max-width:767.98px){
-  dialog.pv{max-width:100vw;margin:auto 0 0;width:100%}
+  dialog.pv{--from:translateY(100%);--from-o:1;--from-ease:var(--ease);max-width:100vw;margin:auto 0 0;width:100%}
   .pv__inner{border-radius:var(--radius) var(--radius) 0 0;padding:var(--space-6) var(--space-3) var(--space-5)}
-  .pv__img{max-height:62vh}
+  .pv__img{--pv-h:62vh}
 }
 
 /* /first-lines/ and /last-lines/ (src/book-lines.njk; release 27): the
@@ -118,7 +114,7 @@ dialog.pv::backdrop{background:rgba(0,0,0,.8)}
 .lib-item__pic--mat{box-sizing:border-box;padding:3px;object-fit:contain;background-color:var(--mat)}
 .myth-pic{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);margin:0 auto var(--space-5);max-width:100%}
 .myth-pic__open{display:block;max-width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--radius-sm)}
-.myth-pic__open:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.myth-pic__open:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:3px}
 .myth-pic__img{display:block;max-width:100%;max-height:26rem;width:auto;height:auto;object-fit:contain;border-radius:var(--radius-sm);background:var(--bg-1)}
 /* The picture's box from its width and height in the list (release 435):
    as wide as the picture, the column, or 26rem of height allow, so the

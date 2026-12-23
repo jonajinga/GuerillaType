@@ -21,7 +21,7 @@
 /* A field and its button in one row. */
 .you-field{gap:var(--space-2);padding-block:5px}
 .you-field input{flex:1 1 auto;min-width:0;width:auto;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;box-shadow:none}
-.you-field input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.you-field input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius-sm)}
 .you-field input::placeholder{color:var(--fg-2)}
 .you-over{margin:0 0 2px}
 .you-handle{display:block;font-weight:var(--fw-medium);overflow-wrap:anywhere}
@@ -70,6 +70,12 @@
 .u-owner__words{margin:0 0 var(--space-2);font-size:var(--fs-200);color:var(--fg-1);text-align:center}
 .u-owner__acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
 .u-owner__acts .btn{height:auto;min-height:var(--tap-target);padding:var(--space-2);white-space:normal;text-align:center;justify-content:center;line-height:1.25}
+/* On a phone each says one word, so no button is two lines; a screen
+   reader has the whole name. */
+@media (max-width:479.98px){
+  .u-owner__acts .btn::before{content:attr(data-short);content:attr(data-short) / ""}
+  .u-owner__acts .btn > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
 @media (min-width:1024px){.u-owner{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin:0}.u-owner__words{margin:0;text-align:left}.u-owner__acts{grid-template-columns:repeat(3,auto)}.u-owner__acts .btn{padding-inline:var(--space-4)}}
 .u-head__blocked{margin-top:var(--space-2);font-size:var(--fs-200);color:var(--fg-1)}
 .u-head__blocked p{margin:0 0 var(--space-2)}
@@ -240,8 +246,6 @@ html[data-age13="no"] .signin-under{display:flex}
 .missions-confirm__actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
 .missions-confirm__actions .btn{min-height:44px}
 
-/* The field report in the Field Post (engine/field-report.js): a
-   briefing, as the welcome's words are drawn. */
 /* The Field Post as a plain mail list (the Apple way, family H; the
    board's H2; pages/inbox-page.js, mailHead). On the page's own paper,
    one hairline under each row: the unread dot, who it is from in bold
@@ -256,7 +260,7 @@ html[data-age13="no"] .signin-under{display:flex}
   color:var(--fg-0);font:inherit;font-family:var(--font-sans);text-align:left;cursor:pointer;
 }
 @media (hover:hover){.inbox__head:hover{background:var(--bg-1)}}
-.inbox__head:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.inbox__head:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}
 .inbox__mark{grid-column:1;grid-row:1;align-self:start;margin-top:6px;width:10px;height:10px;border-radius:50%;background:transparent}
 .inbox__row[data-new] .inbox__mark{background:var(--fg-0)}
 .inbox__line{display:contents}
@@ -272,10 +276,26 @@ html[data-age13="no"] .signin-under{display:flex}
 .inbox__body > .glist__label{flex:1 1 12rem;min-width:0;display:flex;flex-direction:column;gap:2px;align-self:center}
 .inbox__body > .btn{flex:none;min-height:44px}
 .inbox__body > .inbox__icon{margin-right:0}
-.inbox__empty{padding:var(--space-4) 6px;color:var(--fg-2)}
-.inbox__report{flex:1 0 100%;margin:0 0 var(--space-2);padding-left:0;font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
-.inbox__report p{margin:0 0 var(--space-2)}
-.inbox__report p:last-child{margin-bottom:0}
+.inbox__list > .inbox__empty{padding:var(--space-4);color:var(--fg-2)}
+/* The field report: the week as a ledger (engine/field-report.js). */
+.inbox__report{flex:1 0 100%;margin:0}
+.inbox__report .glist__value{flex:none;max-width:60%;color:var(--fg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;overflow-wrap:normal}
+.inbox__report kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;margin-right:var(--space-1);padding:0 6px;border:1.5px solid var(--fg-1);border-radius:var(--radius-sm);background:var(--bg-0);font-family:var(--font-mono);font-size:var(--fs-200)}
+/* A result between two: two names over two figures, the one ahead in
+   bold with a check. */
+.inbox__score{grid-column:2 / 4;grid-row:2;display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-1) var(--space-5);min-width:0;margin-top:2px;font-variant-numeric:tabular-nums}
+.inbox__side{display:flex;flex-direction:column;gap:2px;min-width:6rem}
+.inbox__who,.inbox__unit,.inbox__note{font-size:var(--fs-150);line-height:1.35;color:var(--fg-2)}
+.inbox__who{overflow-wrap:anywhere}
+.inbox__fig{display:flex;align-items:center;gap:6px;font-size:var(--fs-500);line-height:1.2;color:var(--fg-0)}
+.inbox__side[data-won] .inbox__fig{font-weight:var(--fw-bold)}
+.inbox__fig .icon{width:18px;height:18px}
+.inbox__unit{padding-bottom:3px}
+.inbox__note{flex:1 0 100%}
+.inbox__what{font-weight:var(--fw-regular);color:var(--fg-2)}
+/* With no words beside them, its two buttons stand together. */
+.inbox__body:has(> .inbox__report) > .glist__label:empty{display:none}
+@media (max-width:479px){[data-kind="friend_ask"] > .inbox__body > .glist__label:empty{display:none}}
 .inbox__report kbd{font-family:var(--font-mono)}
 
 
@@ -336,7 +356,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-sec{border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
 .depot-sec__sum{display:flex;align-items:center;gap:var(--space-3);min-height:72px;padding:var(--space-2) var(--space-4);cursor:pointer;list-style:none;border-radius:var(--radius)}
 .depot-sec__sum::-webkit-details-marker{display:none}
-.depot-sec__sum:focus-visible{outline:2px solid var(--focus, var(--fg-0));outline-offset:2px}
+.depot-sec__sum:focus-visible{outline:2px solid var(--ring,var(--focus, var(--fg-0)));outline-offset:2px}
 .depot-sec__words{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
 .depot-sec__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25}
 .depot-sec__state{color:var(--fg-1);font-size:var(--fs-200)}
@@ -399,6 +419,8 @@ html[data-age13="no"] .signin-under{display:flex}
 .item-sheet__pic{width:200px;height:200px;display:flex;align-items:center;justify-content:center;line-height:0;border-radius:50%}
 .item-sheet__pic:empty{display:none}
 .item-sheet__pic svg{width:100%;height:100%}
+.item-sheet__pic--got svg{animation:item-land var(--t-enter) var(--ease-spring) both}
+@keyframes item-land{from{translate:0 -14px;scale:.86}}
 .item-sheet__pic--scene{width:min(100%,15rem);height:auto;aspect-ratio:8/5;border-radius:var(--radius);overflow:hidden}
 .item-sheet__pic--try{outline:2px dashed var(--fg-1);outline-offset:4px}
 /* The grade, the price with its coin, where it goes, and its state: one quiet line each. */
@@ -443,7 +465,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .cache-lists .glist__group{margin:0;min-width:0}
 .cache-now{align-items:center;gap:var(--space-3);min-height:60px;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .cache-now .cache-row__art{width:40px;height:40px}
-.cache-now__act{flex:none;display:inline-flex;align-items:center;min-height:var(--tap-target);padding:0;border:0;background:none;color:var(--fg-0);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cache-now__act{flex:none;--btn-small-h:34px}
 .cache-row{align-items:center;gap:var(--space-3);min-height:64px;text-align:left;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .cache-row__name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:var(--fw-medium);color:var(--fg-0)}
 .cache-row__art{flex:none;display:block;width:48px;height:48px;line-height:0}
@@ -475,7 +497,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .cache-tools__find svg{flex:none;width:18px;height:18px}
 .cache-tools__pick{flex:1 1 0;min-width:0}
 .cache-tools input,.cache-tools select{flex:1 1 auto;min-width:0;width:100%;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-size:max(16px,var(--fs-300));box-shadow:none}
-.cache-tools label:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.cache-tools label:focus-within{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .cache-tools input:focus-visible,.cache-tools select:focus-visible{outline:none}
 .cache-tools__found{flex:1 1 100%;margin:0;padding:0 var(--space-4);font-size:var(--fs-200);color:var(--fg-1)}
 .cache-tools__found:empty{display:none}
@@ -502,7 +524,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .cache-empty h2{margin:0 0 var(--space-2);font-size:var(--fs-500);color:var(--fg-0)}
 .cache-empty .glist{margin-top:var(--space-5);text-align:left}
 .cache-page[data-empty] .cache-foot{display:none}
-@media (min-width:560px){.cache-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.cache-tools__find{flex:2 1 14rem}}
+@media (min-width:560px){.cache-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.cache-tools__find{flex:2 1 14rem}.cache-tools__pick{flex:1 1 9.5rem}}
 /* On a computer the picture is a column of its own, held in view beside the rest. */
 @media (min-width:1024px){
   .cache-page:not([data-empty]){--page-col:67rem}
@@ -771,7 +793,7 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .race-code .glist__title label{font:inherit;color:inherit}
 .race-code__line{display:flex;gap:var(--space-2);align-items:stretch;min-width:0}
 .race-code__input{flex:1 1 auto;min-width:0;min-height:44px;font:inherit;font-size:max(16px,1rem);padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius-md,12px);background:var(--bg-0);color:var(--fg-0)}
-.race-code__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.race-code__input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .race-code .btn{flex:none;min-height:44px}
 #race-signin .od-signin-btn{margin-top:var(--space-2)}
 /* Online now (release 539; social/online-now.js): an ask to race that

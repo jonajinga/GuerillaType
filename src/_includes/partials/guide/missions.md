@@ -58,4 +58,4 @@ In your browser, from the runs your profile keeps (the last 1,000) and the total
 
 ### The field report
 
-Each Monday your inbox has a briefing on the week before, if you typed in it: the time you typed and how many runs, with the games' rounds apart, your best run, your rank and where the next one begins, one key to work on, and how many days you finished the daily mission. It is written in your browser from your own runs, and nobody else sees it. A report stays 30 days, as any notice does. Field reports, under What can reach you in the inbox, turns them off.{% endif %}
+Each Monday your inbox has the week before in figures, if you typed in it: the time you typed and how many runs, with the games' rounds apart, your best run, your rank and where the next one begins, one key to work on, and how many days you finished the daily mission. It is written in your browser from your own runs, and nobody else sees it. A report stays 30 days, as any notice does. Field reports, under What can reach you in the inbox, turns them off.{% endif %}

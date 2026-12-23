@@ -35,13 +35,14 @@
 @media (hover:hover){
   .pins-menu__open:hover,.pins-menu__unpin:hover{background:var(--bg-2);color:var(--fg-0)}
 }
-.pins-menu__open:focus-visible,.pins-menu__unpin:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.pins-menu__open:focus-visible,.pins-menu__unpin:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .pins-menu__all{margin:0;font-size:var(--fs-200)}
 .pins-menu__all a{display:inline-flex;align-items:center;min-height:var(--tap-target)}
 /* From 1,024 px: a panel under the button, on the paper with a shadow,
    like Options'. It holds no grip and no Close, and the page under it
    still scrolls. */
 .pins-menu:not(:modal){
+  --from:translateY(calc(-1 * var(--move-near)));--from-o:0;--from-ease:var(--ease-spring);
   position:absolute;inset:calc(100% + 4px) 0 auto auto;z-index:var(--z-popover);
   box-sizing:border-box;width:22rem;max-width:calc(100vw - 2 * var(--space-4));max-height:min(34rem, calc(100dvh - 160px));
   margin:0;padding:var(--space-2) 0;border-radius:var(--radius);box-shadow:var(--shadow-2);animation:none;

@@ -12,7 +12,7 @@
 .stats-view{position:relative;min-width:0}
 .stats-view[data-off]{position:absolute;top:0;left:0;right:0;height:0;overflow:hidden;visibility:hidden}
 .stats-view :is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
-.stats-view :is(h1,h2,h3)[tabindex="-1"]:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+.stats-view :is(h1,h2,h3)[tabindex="-1"]:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:4px}
 .stats-view__head{margin-bottom:var(--space-4)}
 /* Your picture beside Your stats (23 November 2026): the header's own
    disc (navigation.css, .you-disc), 40 px, drawn before the first paint,
@@ -94,7 +94,7 @@ html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-40
 .stats-next[hidden]{display:none}
 .stats-next__row{display:flex;align-items:center;gap:var(--space-2);min-height:56px;padding:var(--space-2) var(--space-3) var(--space-2) var(--space-4);color:var(--fg-0);font-family:var(--font-sans);font-weight:var(--fw-semibold);text-decoration:none}
 .stats-next__row:hover{background:var(--bg-2);color:var(--fg-0)}
-.stats-next__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.stats-next__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}
 .stats-next__label{flex:1 1 auto}
 .stats-next__keys{display:inline-flex;gap:6px}
 .stats-next__go{display:none}
@@ -158,8 +158,18 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-section__actions{margin-top:var(--space-3)}
 .stats-section .glist + .glist,.stats-section .glist__rows + .glist__rows{margin-top:var(--space-3)}
 .stats-section .glist{gap:0}
-/* A figure's row: the value in full, in the figures' own face. */
-.stats-view div.glist__row > .glist__value{flex:none;max-width:none;overflow:visible;color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200)}
+/* A figure's row: the value in full. Figures are in Inter, each as wide
+   as the next, everywhere on the site (P6, November 14, 2026, and
+   plans/small-details.md, number 11); the typing face is for what is
+   typed: words, keys and code. */
+.stats-view div.glist__row > .glist__value{flex:none;max-width:none;overflow:visible;color:var(--fg-0);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+
+/* This month against last: how far a figure moved, before it. */
+.stats-move > [aria-hidden]{display:inline-flex;align-items:center;gap:2px;margin-right:var(--space-3);color:var(--fg-2);font-size:var(--fs-150);font-weight:var(--fw-semibold)}
+.stats-move[data-dir="up"] > [aria-hidden]{color:var(--good)}
+.stats-move .icon{width:14px;height:14px}
+#now-key .key-cap{margin-right:var(--space-2);font-family:var(--font-mono)}
+#now-key[hidden]{display:none}
 
 /* Speed: the choice, the chart, the key and the table. */
 #speed-by{margin-bottom:var(--space-3)}
@@ -195,7 +205,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .month__day[aria-current="date"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .month__day:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--fg-2)}
 .month__day[aria-pressed="true"]{outline:2px solid var(--fg-0);outline-offset:2px}
-.month__day:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.month__day:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .month__legend{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin:var(--space-3) 0 0;max-width:none;font-size:var(--fs-150);color:var(--fg-2)}
 .month__swatch{width:14px;height:14px;border-radius:3px;background:var(--bg-2)}
 .contrib-detail .contrib__svg{max-width:100%;height:auto}
@@ -251,7 +261,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .slow-keys__bar{position:relative;height:6px;border-radius:3px;background:var(--bg-3)}
 .slow-keys__bar > span{display:block;height:100%;border-radius:3px;background:var(--fg-0)}
 .slow-keys__bar > i{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--fg-2)}
-.slow-keys__value{min-width:4.5rem;font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-0);text-align:right;font-variant-numeric:tabular-nums}
+.slow-keys__value{min-width:4.5rem;font-size:var(--fs-200);color:var(--fg-0);text-align:right;font-variant-numeric:tabular-nums}
 .slow-keys__all{border-top:1px solid var(--sep)}
 .slow-keys__go{margin-top:var(--space-3)}
 .slow-keys__go[hidden]{display:none}
@@ -269,12 +279,12 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .kb-legend__swatch[data-status="untyped"]{background:var(--bg-2);border-style:dashed}
 /* A key takes focus (the arrow keys move it): its outline is its cap's. */
 .kb__keygroup{outline:none}
-.kb__keygroup:focus-visible .kb__key{stroke:var(--accent);stroke-width:3}
+.kb__keygroup:focus-visible .kb__key{stroke:var(--ring,var(--accent));stroke-width:3}
 /* The characters table, the keyboard's "Show as a table". */
 .kb-table{margin-top:var(--space-3)}
 .kb-table[open] summary{margin-bottom:var(--space-2)}
-.chart-table__scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.slow-keys__row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.chart-table__scroll:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
+.slow-keys__row:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:-2px}
 
 /* A personal best's own history (release 255). */
 .mode-best__history summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:var(--tap-target);cursor:pointer;color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium)}
@@ -329,7 +339,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .ach-group{position:relative}
 .ach-group__row{display:flex;align-items:center;gap:var(--space-3);min-height:64px;padding:var(--space-2) var(--space-3) var(--space-2) var(--space-4);list-style:none;cursor:pointer}
 .ach-group__row::-webkit-details-marker{display:none}
-.ach-group__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.ach-group__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}
 @media (hover:hover){.ach-group__row:hover{background:var(--bg-2)}}
 .ach-group__name{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0;font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
 .ach-group__count{font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2);font-variant-numeric:tabular-nums}
@@ -373,13 +383,13 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .ach-fold{list-style:none;grid-column:1 / -1}
 .ach-fold__row{cursor:pointer;list-style:none;min-height:44px;gap:var(--space-3)}
 .ach-fold__row::-webkit-details-marker{display:none}
-.ach-fold__row:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius)}
+.ach-fold__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius)}
 .ach-fold__box[open] > summary .icon{transform:rotate(180deg)}
 .ach-list--in{background:transparent}
 .lad-grid{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3);grid-template-columns:minmax(0,1fr)}
 .lad{background:var(--bg-0);border-radius:var(--radius);padding:var(--space-3) var(--space-4);font-family:var(--font-sans);display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
 .lad__head{cursor:default}
-.lad__head:focus-visible,.ach[tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius)}
+.lad__head:focus-visible,.ach[tabindex]:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius)}
 .tiers{list-style:none;margin:0;padding:0;display:flex;gap:3px;align-items:flex-end}
 .tm--seg{flex:1 1 0;min-width:4px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--fg-2)}
 .tm--seg.tm--on{background:var(--warn);box-shadow:none}
@@ -398,7 +408,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .sm i{display:block;width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--fg-2)}
 .sm--on i{background:var(--warn);box-shadow:none}
 .sm--next i{box-shadow:inset 0 0 0 3px var(--fg-0)}
-.sm:focus-visible{outline:2px solid var(--focus);outline-offset:0}
+.sm:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:0}
 @media (min-width:860px){
   .lad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ach-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -425,6 +435,15 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
   .stats-fig dd{font-size:var(--fs-300);font-weight:var(--fw-regular);color:var(--fg-1);text-align:right}
 }
 
+/* By kind of typing: speed and accuracy in two columns, named once at
+   the top. */
+.kind-head{display:flex;gap:var(--space-4);justify-content:flex-end;padding:var(--space-2) var(--space-4) 0;font-size:var(--fs-150);color:var(--fg-2)}
+.kind-head[hidden]{display:none}
+.kind-head > :last-child,.kind-pair > :last-child{min-width:4.5rem;text-align:right}
+.kind-pair{display:inline-flex;align-items:baseline;gap:var(--space-4)}
+.glist__row:has(.kind-pair){flex-wrap:wrap}
+.glist__row:has(.kind-pair) > .glist__label{flex:1 1 6rem}
+.kind-pair b{font-weight:var(--fw-bold)}
 /* ---- The reports of release 30 (stats/reports-paint.js) ---- */
 .stats-range{margin-bottom:var(--space-4)}
 .stats-report__empty{margin:var(--space-3) 0;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
@@ -433,7 +452,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 /* Errors: a kind is a row with its share and a bar under it; a kind
    with mistakes kept opens them. */
 .stats-kind{flex-wrap:wrap;row-gap:6px;padding-bottom:10px}
-.stats-kind .glist__value{color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200)}
+.stats-kind .glist__value{color:var(--fg-0);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 .stats-kind__meter{order:9;flex:1 0 100%;display:block;height:6px;border-radius:3px;background:var(--bg-3);overflow:hidden}
 .stats-kind__meter > span{display:block;height:100%;border-radius:3px;background:var(--fg-0)}
 .stats-kind__more > summary{list-style:none;cursor:pointer}
@@ -451,6 +470,8 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-sitting[hidden]{display:none}
 /* Library: three figures, the longest book, then what was finished. */
 .stats-lib__figs{margin-bottom:var(--space-3);grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3)}
+/* A time such as "1 h 51 min" needs half a phone to stay on one line. */
+@media (max-width:479.98px){.stats-lib__figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:900px){.stats-lib__figs{grid-template-columns:minmax(0,1fr)}}
 .stats-lib__longest{margin:0 0 var(--space-2)}
 .stats-lib__row{gap:var(--space-3)}

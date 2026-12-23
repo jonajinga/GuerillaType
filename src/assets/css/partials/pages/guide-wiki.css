@@ -44,7 +44,7 @@
   font-family:var(--font-sans);font-weight:var(--fw-semibold);
 }
 .article-body .guide-letters a:hover{background:var(--bg-2)}
-.article-body .guide-letters a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.article-body .guide-letters a:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .article-body .guide-group[id]{scroll-margin-top:calc(var(--header-h, 58px) + var(--space-4))}
 
 /* The way in, straight after an article's opening paragraph: the site's

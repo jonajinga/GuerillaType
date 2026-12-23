@@ -13,6 +13,7 @@ import { setCodename, PROVEN } from "../social/rank-tag.js";
 import { discNode } from "../social/person.js";
 import { markName, markNode } from "../util/racer-mark.js";
 import { icon } from "../util/icons.js";
+import { afterClose } from "../util/close-after-fade.js";
 
 const group = (title, rows) => {
   const g = document.createElement("div");
@@ -66,7 +67,7 @@ export function openRaceMore({ id, rows = [], say = null, racers = [], opener = 
   d.querySelector("[data-closes]").addEventListener("click", () => d.close());
   d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   d.addEventListener("close", () => {
-    d.remove();
+    afterClose(d, () => d.remove());
     const back = opener && (opener.isConnected ? opener : opener.id && document.getElementById(opener.id));
     try { if (back && !document.querySelector("dialog[open]")) back.focus({ preventScroll: true }); } catch { /* the page keeps its place */ }
   });

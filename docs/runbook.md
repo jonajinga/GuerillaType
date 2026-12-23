@@ -39,6 +39,8 @@ Start with what changed last, and whether it is the site or the service.
 - `GUIDE_ON` and `GUIDE_DAILY_*`, `COACH_ON` and `COACH_DAILY_*`: the help and coach model calls. `"0"` stops them at once. Past the total, answers are links alone.
 - `CHAT_DAILY_*`: chat messages a day.
 - `LIVE_ON`, `LIVE_ROOMS_DAILY`, `LIVE_RACES_DAILY`, `LIVE_GUEST_DAILY`, `CHALLENGE_DAILY`, `RACE_NOW_DAILY`: live races. With `LIVE_ON` at `"0"`, every `/live/` route answers as unknown.
+- `PLAY_ON`: Boss raid and Tug of War, played together in a room. To shut the rooms, set it to `"0"` and push: every `/play/` route answers as unknown, and the site is built without Play together, its two guide articles and every link to them. The site and the service deploy from the same commit, and until both are done a page may still be there while its rooms are shut; it then says that the room is not open. A round under way stops, since the deploy cuts its connections and no one can come back. Move the What's new entry back to `notes/held/` in the same commit. A guest's rooms count against `LIVE_GUEST_DAILY`.
+- `PLAY_ROOMS_DAILY`, `PLAY_ROUNDS_DAILY`: rooms opened and rounds started in a day, across the site. Together they hold the rooms to half of the service's day; `workers/api/test/play-cost.test.ts` fails if they are raised past that. A round is counted again for each three and a half minutes it runs. Past either, the page says that there are no more rounds with friends today.
 - `INDEXNOW_ON`, `INDEXNOW_DAILY`: the hourly list of changed addresses sent to search engines.
 - Rate limits (`AUTH_LIMIT`, `SYNC_LIMIT` and the rest) are in `ratelimits` in the same file.
 

@@ -7,6 +7,8 @@
 
 import { getActive, updateActive } from "../profiles.js";
 import { settledKeyboard, mirrorBoard, boardIn, withBoard, wornFor } from "../keyboards/parts.js";
+import { myLedger, buyItem, recordBought } from "./my-outfit.js";
+import { priceOf } from "../engine/depot.js";
 import { BUILDS_MAX, buildsOf, defaultBuild, nextName, withActive, withNewBuild } from "../keyboards/build.js";
 
 /* The event the desk of a room listens for (social/my-quarters.js). */
@@ -86,4 +88,32 @@ export function boardArrived(id) {
   if (k.builds.some((b) => boardIn(b) === id) || k.builds.length >= BUILDS_MAX) return false;
   const made = buildFor(k, id);
   return made ? saveKeyboard(made.kb) : false;
+}
+
+/* ---- coins, for buying on the workbench ----
+   The same road as the Shop's: the account service once it keeps a person's
+   coins (social/trade-sync.js, loaded only for someone signed in), else this
+   browser's own count. */
+let sync = null;
+export async function readyCoins() {
+  if (typeof document === "undefined" || !document.querySelector('meta[name="gt-api"]') || !document.documentElement.hasAttribute("data-signed-in")) return false;
+  try { sync = await import("./trade-sync.js"); } catch { sync = null; }
+  return !!(sync && sync.keptPurse());
+}
+const purseNow = () => (sync ? sync.keptPurse() : null);
+export const coinsNow = () => { const v = purseNow(); return v ? v.coins : (myLedger() || { balance: 0 }).balance; };
+/* { ok, reason, text }: reason "short", "not-sold", "service" or "not-saved". */
+export async function buyForKeyboard(it) {
+  if (!it) return { ok: false, reason: "not-sold" };
+  if (!purseNow()) { const r = buyItem(it.id); return { ok: r.ok, reason: r.reason }; }
+  try {
+    const api = await import("../net/trade-api.js");
+    try {
+      sync.fold(await api.buyTrade(it.id));
+      recordBought(it.id, priceOf(it));
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, reason: e && e.code === "short" ? "short" : e && e.code === "not_sold" ? "not-sold" : "service", text: api.tradeErrorText(e) };
+    }
+  } catch { return { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." }; }
 }

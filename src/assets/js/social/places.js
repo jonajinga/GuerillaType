@@ -23,7 +23,7 @@
    key. A place moved in carries an old time, so a join or a leave made
    anywhere since wins over it. */
 
-import { getActive, updateActive, getProfiles, saveProfiles, hasStoredProfiles } from "../profiles.js";
+import { getActive, getActiveId, updateActive, getProfiles, saveProfiles, hasStoredProfiles } from "../profiles.js";
 import { nowIso } from "../util/clock.js";
 
 /* Older than any join or leave made since release 249. */
@@ -31,6 +31,13 @@ export const MOVED_AT = "2026-01-01T00:00:00.000Z";
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 /* The parts that make a place the same place: the service's keys. */
 const sameRoom = (a, b) => ["pupil", "key", "member", "family", "account"].every((k) => obj(a)[k] === obj(b)[k]);
+
+/* A page the browser kept and shows again (Back) was drawn for the
+   profile open then. When another is open now, it is drawn afresh. */
+export function followProfile() {
+  const id = getActiveId();
+  window.addEventListener("pageshow", (e) => { if (e.persisted && getActiveId() !== id) location.reload(); });
+}
 
 export function placeStore(storeKey, kind) {
   /* Places kept by this browser before release 249, into their profiles. */
@@ -76,7 +83,9 @@ export function placeStore(storeKey, kind) {
       moveOnce();
       return live(getActive());
     },
-    keepPlace(place) {
+    /* `id`: the profile the place is for, when an answer from the service
+       comes back after another profile may have been opened. */
+    keepPlace(place, id) {
       moveOnce();
       updateActive((p) => {
         const m = { ...obj(p.memberships) };
@@ -90,7 +99,7 @@ export function placeStore(storeKey, kind) {
         }
         p.memberships = m;
         return p;
-      });
+      }, id ? { id } : {});
     },
   };
 }

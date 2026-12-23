@@ -33,7 +33,7 @@ import themesData from "./src/_data/themes.js";
 import changeLabelsData from "./src/_data/changeLabels.js";
 import settingsGroupsData from "./src/_data/settingsGroups.js";
 import { BOARDS, STATUSES as BOARD_STATUSES, STATUS_ORDER as BOARD_STATUS_ORDER, countLine as boardCountLine, similarIndex as boardSimilarIndex, SIZES as BOARD_SIZES } from "./src/assets/js/board/fields.js";
-import { GROUPS as ROADMAP_GROUPS, roadmapGroups, roadmapMore, roadmapSub, countsText as boardCounts } from "./src/assets/js/board/roadmap.js";
+import { GROUPS as ROADMAP_GROUPS, roadmapGroups, roadmapMore, roadmapSub, roadmapLabels, roadmapDay, entryButton, countsText as boardCounts } from "./src/assets/js/board/roadmap.js";
 const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { mascotSvg, FACES } from "./lib/og/picture.js";
@@ -319,6 +319,7 @@ const CSS_ORDER = [
   /* The About page (the owner's request of December 13, 2026). */
   "pages/about.css",
   "components/social.css",
+  "components/people.css",
   "print.css",
 ];
 
@@ -332,8 +333,9 @@ const CSS_ORDER = [
 
    The cascade is exactly what it was. A bundle holds its partials and,
    after them, a copy of every partial that is not a page partial and
-   comes later in CSS_ORDER (components/xp.css, social.css and
-   print.css), in CSS_ORDER's order. So
+   comes later in CSS_ORDER (components/xp.css, social.css, people.css
+   and print.css), in CSS_ORDER's order; xp.css and people.css are in the
+   bundles alone (PAGE_TAIL, below). So
    for any two rules on a page, the later one in CSS_ORDER is still the
    later one in what the browser reads, and wins as it always did; the
    duplicated rules are identical to the ones in global.css. look.css,
@@ -434,7 +436,15 @@ const PAGE_BUNDLES = {
 /* Every page partial is one: none stays in global.css. */
 const PAGE_PARTIALS = new Set(CSS_ORDER.filter((f) => f.startsWith("pages/")));
 PAGE_BUNDLES.all = [...PAGE_PARTIALS];
-const CORE_ORDER = CSS_ORDER.filter((f) => !PAGE_PARTIALS.has(f));
+/* Partials that every page stylesheet carries after its own, and so are
+   not in global.css as well (December 22, 2026: it was over its 44 KB).
+   Until then global.css held them too, and since the same rules came
+   again later in every page's own file, that first copy did nothing.
+   Only the offline page has no file of its own, and it draws none of
+   what they style (scripts/check-css-split.mjs, C). print.css is
+   repeated too, but the offline page prints, so it stays in both. */
+const PAGE_TAIL = new Set(["components/xp.css", "components/people.css"]);
+const CORE_ORDER = CSS_ORDER.filter((f) => !PAGE_PARTIALS.has(f) && !PAGE_TAIL.has(f));
 function bundleOrder(name) {
   const own = new Set(PAGE_BUNDLES[name]);
   const first = CSS_ORDER.findIndex((f) => own.has(f));
@@ -1467,6 +1477,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("roadmapGroups", (posts) => roadmapGroups(posts, Date.now()));
   eleventyConfig.addFilter("roadmapMore", (posts) => roadmapMore(posts, Date.now()));
   eleventyConfig.addFilter("roadmapSub", (post) => roadmapSub(post, (id) => (changeLabels.find((l) => l.id === id) || { name: id }).name));
+  eleventyConfig.addFilter("roadmapLabels", (post) => roadmapLabels(post, (id) => (changeLabels.find((l) => l.id === id) || { name: id }).name));
+  eleventyConfig.addFilter("roadmapDay", roadmapDay);
+  eleventyConfig.addFilter("entryButton", entryButton);
   eleventyConfig.addFilter("boardCounts", (post) => boardCounts(post));
 
   /* The title of a work in a byline or caption, set as the Standard

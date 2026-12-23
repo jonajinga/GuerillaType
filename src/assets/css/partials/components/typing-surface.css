@@ -302,7 +302,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
 .tt-back-link .icon{flex:none;width:18px;height:18px}
 .tt-back-link__label{min-width:0;overflow-wrap:anywhere}
 .tt-back-link:hover,.tt-back-link:focus-visible{color:var(--fg-0);background:var(--bg-1)}
-.tt-back-link:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.tt-back-link:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .tt-back-link[hidden]{display:none}
 @media (hover:none) and (pointer:coarse){.tt-back-link{min-height:44px}}
 
@@ -373,6 +373,10 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 .tt-caption em{font-style:italic}
 .tt-caption strong{font-weight:var(--fw-semibold);color:var(--fg-1)}
 /* The keys of a lesson are keys to press: the typing font, upright. */
+/* A lesson's pass mark: two figures to find between lines, at the end of
+   the caption (plans/small-details.md, number 13). */
+.tt-lesson-pass{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 .75em;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tt-lesson-pass b{color:var(--fg-0);font-size:var(--fs-400);font-weight:var(--fw-bold)}
 .tt-lesson-keys__set{font-family:var(--font-typing);color:var(--fg-1);letter-spacing:.06em}
 
 .tt-text__inner{display:block;will-change:transform}
@@ -386,7 +390,11 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    inline-block, so it wraps at what is left of the line (an indent takes some) and not at the whole box. */
 .tt-word[data-wide]{display:inline;white-space:normal;overflow-wrap:anywhere}
 
-.tt-char{position:relative;color:var(--fg-2);transition:color 60ms linear}
+/* A typed letter takes its color in the key's own frame, with no
+   transition (plans/motion-2.md, M2): 60 ms of one held back the only
+   answer a typist waits for. The look named Fade, which a person
+   chooses, keeps its own. */
+.tt-char{position:relative;color:var(--fg-2)}
 .tt-char--correct{color:var(--fg-0)}
 .tt-char--incorrect{color:var(--bad);text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:2px}
 .tt-char--extra{color:var(--bad);background:color-mix(in oklab, var(--bad) 15%, transparent)}
@@ -784,15 +792,11 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    out (renderer.js keeps a few and animates opacity only). */
 .tt-caret.tt-caret--trail{animation:none;opacity:0;transition:none}
 
-/* Smooth caret. The renderer sets left/top; a transition on them
-   makes the move glide. Three speeds, and "off" (no attribute) keeps
-   the instant jump. The transition is on the compositor-unfriendly
-   left/top rather than transform because the renderer owns transform
-   for the tape slide; at one element the cost is nil.
-   Each glide is shorter than the time between two keys inside a word
-   at a good pace (about 100 ms at 60 wpm): a longer glide began again
-   at every key before it had arrived, so the cursor trailed the text
-   (owner, December 7, 2026). */
+/* Smooth caret. Three speeds, and "off" (no attribute) keeps the
+   instant jump. Fast, 80 ms, is the one a person starts with
+   (util/cursor-look.js, CARET_SPEED; the owner, December 22, 2026): at
+   180 ms the cursor was still between two letters in nearly every frame
+   at 120 wpm. */
 html[data-caret-smooth] .tt-caret.tt-caret--trail{transition:none}
 /* The glide moves the cursor with a transform (engine/renderer.js). Kept
    on its own layer for the whole run, the browser does not build and

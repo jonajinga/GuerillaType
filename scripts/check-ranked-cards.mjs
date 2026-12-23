@@ -67,17 +67,17 @@ console.log("\n## A. The source");
   const calls = [...njk.matchAll(/\{\{ card\("([a-z0-9-]+)"|\{% call card\("([a-z0-9-]+)"/g)].map((m) => m[1] || m[2]);
   chk(calls.join() === "daily,weekly,time-60,time-15,words-50,year,choice" && /\{% call card\("choice"/.test(njk) && /<ul class="rk-runs" id="ranked-cards">/.test(njk), "seven cards in a list, in order: the Daily, the Weekly challenge, 60 seconds, 15 seconds, 50 words, the Text of the year and Another run", calls.join());
   chk(/<li class="rk-run ranked__run" id="ranked-\{\{ id \}\}" data-ranked-row="\{\{ id \}\}">/.test(macro) && !/rk-group|rk-standing|rk-row|data-ranked-(group|line|goal|when)\b|\/rating\//.test(njk), "each card is one list item, written the same way by one macro, with no group, no standing line and no row", macro.slice(0, 200));
-  const parts = ["name", "reset", "what", "best", "place", "next", "go", "board"];
-  chk(parts.every((x) => (macro.match(new RegExp(`data-ranked-${x}\\b`, "g")) || []).length === 1) && (njk.match(/data-ranked-go\b/g) || []).length === 1 && (njk.match(/data-ranked-board\b/g) || []).length === 1, "the macro writes every card's name, reset, what, best, place, next line, go button and board button", parts.map((x) => `${x}:${(macro.match(new RegExp(`data-ranked-${x}\\b`, "g")) || []).length}`).join(" "));
+  const parts = ["name", "reset", "best", "place", "gap", "next", "go", "board"];
+  chk(parts.every((x) => (macro.match(new RegExp(`data-ranked-${x}\\b`, "g")) || []).length === 1) && (njk.match(/data-ranked-go\b/g) || []).length === 1 && (njk.match(/data-ranked-board\b/g) || []).length === 1, "the macro writes every card's name, reset, three figures, sentence, go button and board button", parts.map((x) => `${x}:${(macro.match(new RegExp(`data-ranked-${x}\\b`, "g")) || []).length}`).join(" "));
   chk(/<h2 class="rk-run__title" id="ranked-\{\{ id \}\}-name" data-ranked-name>/.test(macro) && /<a class="btn btn--primary rk-run__go" data-ranked-go href="[^"]*" aria-describedby="ranked-\{\{ id \}\}-name">/.test(macro) && /<a class="btn rk-run__board" data-ranked-board href="\/leaderboards\/\?board=\{\{ href \}\}" aria-describedby="ranked-\{\{ id \}\}-name">See the board<\/a>/.test(macro), "the name is a heading, and both buttons say which card they belong to");
-  chk(/<a class="info-btn" href="\/guide\/ranked-runs\/" aria-label="How ranked runs work">\{% inlineSvg "info" %\}<\/a>/.test(njk), "the rules are behind the information button");
-  chk(/<p class="rk-intro">The server picks the text and replays every keystroke, so every place is true\./.test(njk) && /<p class="rk-foot">A run under 95% accuracy, or one ended early, is not posted\./.test(njk), "a paragraph says what a ranked run is, and the line under the cards says what keeps a run off a board");
+  chk(/<a class="info-btn" href="\/guide\/ranked-runs\/" aria-label="How ranked runs work" aria-haspopup="dialog" data-opens="ranked-about">\{% inlineSvg "info" %\}<\/a>/.test(njk), "the rules are behind the information button");
+  chk(/infoSheet "ranked-about"[\s\S]*The server picks the text and replays every keystroke, so every place is true\.[\s\S]*endinfoSheet/.test(njk) && !/rk-intro|data-ranked-what/.test(njk) && /<p class="rk-foot">A run under 95% accuracy, or one ended early, is not posted\./.test(njk), "the information window says what a ranked run is, and what each card's run is; the line under the cards says what keeps a run off a board");
   const css = read("src/assets/css/partials/pages/leaderboards.css");
   const rules = css.split("\n").filter((l) => /^(@media[^{]*\{)?\.rk-(run|runs)/.test(l));
   chk(rules.length >= 10 && !rules.some((l) => /white-space:nowrap|text-overflow|overflow:(hidden|clip)|-webkit-line-clamp/.test(l)), "no rule of a card keeps its text to one line or cuts it", rules.filter((l) => /nowrap|text-overflow|overflow:(hidden|clip)|line-clamp/.test(l)).join(" | "));
   chk(/\.rk-run__acts \.btn\{min-height:48px/.test(css), "a card's buttons are at least 48 px tall");
   /* Nothing moves when the script and the service answer (check-first-second, E). */
-  chk(/\.rk-run__next\{min-height:2lh\}/.test(css) && /\.rk-run__next\[hidden\]\{display:block;visibility:hidden\}/.test(css) && /<script>\(function\(\)\{try\{var n=Date\.now\(\).*data-ranked-reset.*<\/script>/.test(njk), "the next line keeps its two lines from the first paint, and each reset is written before the first paint");
+  chk(/:is\(\.rk-run__figs,\.lb-stand__figs\)\{display:grid;grid-template-columns:repeat\(auto-fill,minmax\(min\(100%, max\([\d.]+rem, calc\(\(100% - 2 \* var\(--space-3\)\) \/ 3\)\)\),1fr\)\)/.test(css) && /<script>\(function\(\)\{try\{var n=Date\.now\(\).*data-ranked-reset.*<\/script>/.test(njk), "a card has its three columns from the first paint, and each reset is written before the first paint");
   const boot = read("src/assets/js/pages/ranked-boot.js");
   chk(/s\.rb !== board/.test(boot) && /periodOf\(win, at\) !== period/.test(boot), "the result is your best saved run on the card's board in its period");
   chk(/mine\.got\[b\]\.period === period/.test(boot), "the place is the service's, only for this period");
@@ -209,7 +209,7 @@ if (B && built && API) {
     const t = (s) => { const n = a.querySelector(s); return n && !n.hidden ? n.textContent.trim() : null; };
     const go = a.querySelector("a[data-ranked-go]");
     const bd = a.querySelector("a[data-ranked-board]");
-    return [a.dataset.rankedRow, { name: t("[data-ranked-name]"), nameId: a.querySelector("[data-ranked-name]").id, reset: t("[data-ranked-reset]"), what: t("[data-ranked-what]"), best: t("[data-ranked-best]"), place: t("[data-ranked-place]"), next: t("[data-ranked-next]"), needed: a.classList.contains("is-needed"),
+    return [a.dataset.rankedRow, { name: t("[data-ranked-name]"), nameId: a.querySelector("[data-ranked-name]").id, reset: t("[data-ranked-reset]"), gap: (() => { const g = a.querySelector("[data-ranked-gap]"); return g.hidden ? null : `${g.querySelector("dt").textContent} = ${g.querySelector("dd").textContent}`; })(), best: t("[data-ranked-best]"), place: t("[data-ranked-place]"), next: t("[data-ranked-next]"), needed: a.classList.contains("is-needed"),
       goText: go.textContent.trim(), href: go.getAttribute("href"), goDesc: go.getAttribute("aria-describedby"), boardText: bd.textContent.trim(), boardHref: bd.getAttribute("href"), boardDesc: bd.getAttribute("aria-describedby") }];
   })));
 
@@ -224,7 +224,7 @@ if (B && built && API) {
     chk(c.daily.next === "Needs you today. Not typed today. One run puts you on the board." && c.daily.needed && ids.filter((k) => c[k].needed).length === 1, "the Daily, not yet run today, is marked in words as the run that needs you", JSON.stringify(ids.map((k) => [k, c[k].next, c[k].needed])));
     chk(c.weekly.next === "Not typed this week. One run puts you on the board." && c.year.next === "Not typed this year. One run puts you on the board." && ["time-60", "time-15", "words-50", "choice"].every((k) => c[k].next === "One run puts you on the board."), "every other card's next line says one run puts you on the board", JSON.stringify(Object.values(c).map((x) => x.next)));
     chk(c["time-60"].name === "60 seconds" && c["words-50"].name === "50 words" && c.daily.name === "Daily 50 words" && c.year.name === "Text of the year" && c.weekly.name === "Weekly challenge", "each card names its run", JSON.stringify(ids.map((k) => c[k].name)));
-    chk(c.daily.what === "50 words, the same text for everyone today." && c.year.what === "One passage all year. Your best stands until the year ends." && c["time-60"].what === "Fresh words on every run, from the 1,000-word list.", "each card says what the run is", JSON.stringify(Object.values(c).map((x) => x.what)));
+    chk(Object.values(c).every((x) => x.gap === null), "and no card shows a gap before there is a place", JSON.stringify(Object.values(c).map((x) => x.gap)));
     chk(c.choice && c.choice.goText === "Get ranked" && /\/practice\/\?ranked=time-120$/.test(c.choice.href) && c.choice.boardHref === "/leaderboards/?board=time-120" && c.choice.name === "2 minutes", "Another run opens on 2 minutes, with the same card", JSON.stringify(c.choice));
     chk(Object.values(c).every((x) => x.reset === null || /^Resets in (\d+ h \d+ min|\d+ min|\d+ d( \d+ h)?|\d+ h)$/.test(x.reset)) && /^Resets in /.test(c.daily.reset || "") && /^Resets in /.test(c.weekly.reset || "") && /^Resets in /.test(c.year.reset || ""), "each card says how long its board has left", JSON.stringify([c.daily.reset, c.weekly.reset, c.year.reset]));
     chk(asked.join() === "/lb/mine" && !asked.some((x) => /rating/.test(x)), "it asks for your places only: no board, no rating", asked.join(", "));
@@ -235,6 +235,7 @@ if (B && built && API) {
     const c2 = await cardsOf(p);
     chk(c2.daily.best === speedText(84.3, "wpm") && c2.daily.place === "12th of 340" && c2.daily.goText === "Try for 11th" && c2.daily.href === "/practice/?ranked=daily", "run today: your best, your place, and Try for 11th", JSON.stringify(c2.daily));
     chk(c2.daily.next === gapOf("daily") && /from 11th/.test(c2.daily.next) && /from the top ten/.test(c2.daily.next), "the Daily says what the next place and the top ten take, from the rows around it", JSON.stringify([c2.daily.next, gapOf("daily")]));
+    chk(/^To 11th = \d+\.\d\d wpm$/.test(c2.daily.gap || "") && c2.daily.next.startsWith(c2.daily.gap.split(" = ")[1]) && /^To 2nd = /.test(c2.year.gap || "") && c2.weekly.gap === null, "the third figure is that gap, and only where there is a place", JSON.stringify([c2.daily.gap, c2.year.gap, c2.weekly.gap]));
     chk(c2.weekly.best === speedText(71.8, "wpm") && c2.weekly.place === "Not ranked" && c2.weekly.goText === "Try again" && c2.weekly.next === null, "run this week: the week's best; last week's place is not shown", JSON.stringify(c2.weekly));
     chk(c2.year.best === speedText(92.1, "wpm") && c2.year.place === "3rd of 1,500" && c2.year.goText === "Try for 2nd" && c2.year.next === gapOf("year") && /from 2nd/.test(c2.year.next), "the text of the year: this year's place, never last year's, and what 2nd takes", JSON.stringify(c2.year));
     chk(c2["words-50"].best === speedText(150, "wpm") && c2["words-50"].place === "Not ranked" && c2["time-60"].best === "None yet", "another board's run shows on its own card only", JSON.stringify([c2["words-50"].best, c2["time-60"].best]));
@@ -263,7 +264,7 @@ if (B && built && API) {
       const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       if (!own) continue;
       const cs = getComputedStyle(el);
-      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      if (cs.display === "none" || cs.visibility === "hidden" || el.closest(".visually-hidden")) continue;
       const r = el.getBoundingClientRect();
       if (!r.width) continue;
       const name = `${el.tagName.toLowerCase()}.${[...el.classList].join(".")}"${el.textContent.trim().slice(0, 40)}"`;
@@ -285,7 +286,7 @@ if (B && built && API) {
     };
     const cards = [...document.querySelectorAll(".rk-run")].map((a) => {
       const r = a.getBoundingClientRect();
-      const parts = [...a.querySelectorAll("[data-ranked-name], [data-ranked-reset]:not([hidden]), [data-ranked-what], [data-ranked-best], [data-ranked-place], [data-ranked-next]:not([hidden]), [data-ranked-go], [data-ranked-board], .rk-run__figs")];
+      const parts = [...a.querySelectorAll("[data-ranked-name], [data-ranked-reset]:not([hidden]), [data-ranked-best], [data-ranked-place], [data-ranked-gap]:not([hidden]), [data-ranked-go], [data-ranked-board], .rk-run__figs")];
       const btns = [...a.querySelectorAll(".rk-run__acts .btn")];
       return {
         id: a.dataset.rankedRow, top: Math.round(r.top + scrollY), left: Math.round(r.left),

@@ -61,7 +61,7 @@ const chk = (ok, n, x = "") => {
 };
 const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const squash = (s) => s.replace(/\s+/g, " ");
-const unlink = (s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+const unlink = (s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "");
 const J = JSON.stringify;
 
 const TOLD = "The person who made this family will see your minutes typed this week, your speed and accuracy, and whether you met the family's goal. Nothing you type. You can leave at any time.";
@@ -81,6 +81,7 @@ const GUIDE = [
   "Families, from You → Together, works the same way for a household.",
   "Its code works once and ends in seven days, and New code makes another.",
   "Someone 13 or older types the code on Join a family signed in, with their account; a younger child types it with no account.",
+  "On a computer where your account is signed in, find the family with its code, press Join without my account, and choose the child's profile or make a new one.",
   "Everyone is told before they join that the person who made the family sees their minutes typed this week, speed and accuracy, and whether they met the family's goal, a number of minutes a week each.",
   "Anyone can leave at any time, and their numbers are deleted at once.",
 ];
@@ -238,8 +239,10 @@ const keptIn = (p, kind) => p.evaluate((k) => {
     const cors = { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" };
     const ME = { id: "u-1", handle: "QuietOtter123" };
     const session = () => J({ user: ME, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() });
-    async function open(handler, { signedIn = true, url = "/families/", init = null } = {}) {
+    async function open(handler, { signedIn = true, url = "/families/", init = null, cookie = false } = {}) {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+      /* The session's cookie, so a request that carries it can be told from one that does not. */
+      if (cookie) await ctx.addCookies([{ name: "gate_session", value: "1", url: API }]);
       const p = await ctx.newPage();
       p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
       const asked = [];
@@ -253,7 +256,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
         }
         let body = null;
         try { body = r.request().postDataJSON(); } catch { body = null; }
-        const req = { method: r.request().method(), path: u.pathname, body };
+        const req = { method: r.request().method(), path: u.pathname, body, ...(cookie ? { cookie: /gate_session/.test((await r.request().allHeaders()).cookie || "") } : {}) };
         asked.push(req);
         const out = handler(req) || { status: 404, body: { error: "not_found", message: "No such endpoint." } };
         if (out.status === 204) return r.fulfill({ status: 204, headers: cors });
@@ -412,12 +415,53 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       }, { url: "/families/join/" });
       await findFamily(p, "FAM-2493");
       await p.waitForSelector("#fjoin-found:not([hidden])", { timeout: 5000 }).catch(() => {});
-      chk((await p.textContent("#fjoin-how")) === "You join with your account.", "signed in, you join with your account (70.6 A)");
+      chk((await p.textContent("#fjoin-go")).trim() === "Join with my account" && await p.isVisible("#fjoin-apart") && !(await p.isVisible("#fjoin-who")), "signed in, you join with your account (70.6 A), or without it for somebody else");
       await p.click("#fjoin-go");
       await p.waitForSelector("#fjoin-place:not([hidden])", { timeout: 10000 }).catch(() => {});
       const place = await keptIn(p, "family");
       chk(joinedSigned && place && place.account === ME.id && !place.key, "the place holds the account, and no key");
       chk(mine[0] && J(Object.keys(mine[0].summary).sort()) === J(["acc", "done", "mins", "v", "wpm"]), "and the summary goes with the account", J(mine[0]));
+      await ctx.close();
+    }
+
+    /* Somebody else on a computer where the account that made the family is
+       signed in: their own profile has the place, and no request about it
+       carries the account. */
+    for (const which of ["new", "open"]) {
+      const joins = [], puts = [];
+      const { ctx, p } = await open((q) => {
+        if (q.method === "POST" && q.path === "/families/find") return { body: { name: "Bright Lantern", goal: 60 } };
+        if (q.method === "POST" && q.path === "/families/join") {
+          joins.push(!!q.cookie);
+          if (q.cookie) return { status: 409, body: { error: "own", message: "You made this family. Give the code to someone else." } };
+          return { status: 201, body: { family: "f1", member: "m".repeat(16), key: "k".repeat(43), name: "Bright Lantern", me: "Calm Finch", goal: 60, work: null } };
+        }
+        if (/\/me$/.test(q.path) && q.path !== "/auth/me" && /famil/.test(q.path)) { puts.push([q.method, q.path, !!q.cookie]); return { body: { family: "f1", name: "Bright Lantern", me: "Calm Finch", goal: 60, work: null } }; }
+        return null;
+      }, { url: "/families/join/", cookie: true });
+      const was = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => x); return { id: m.getActiveId(), name: m.getActive().name, n: m.getProfiles().length }; });
+      await findFamily(p, "FAM-2493");
+      await p.waitForSelector("#fjoin-found:not([hidden])", { timeout: 5000 }).catch(() => {});
+      await p.click("#fjoin-go");
+      await p.waitForFunction(() => /You made this family/.test(document.getElementById("fjoin-status").textContent), null, { timeout: 5000 }).catch(() => {});
+      chk((await p.textContent("#fjoin-status")) === F.WORDS.own && await p.isVisible("#fjoin-apart"), `${which}: the maker's own account is refused, and the page says what to press instead`, await p.textContent("#fjoin-status"));
+      await p.click("#fjoin-apart");
+      chk(await p.isVisible("#fjoin-who") && (await p.getAttribute("#fjoin-apart", "aria-expanded")) === "true" && (await p.textContent("#fjoin-open-name")) === was.name
+        && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll("#fjoin-found button, #fjoin-who button")].every((b) => b.getBoundingClientRect().height >= 44)), `${which}: Join without my account asks which profile joins, in rows of 44 px`);
+      if (which === "new") {
+        await p.click("#fjoin-new");
+        await p.waitForSelector("#prompt-modal[open]", { timeout: 5000 }).catch(() => {});
+        await p.fill("#prompt-modal [data-input]", "Evenings");
+        await Promise.all([p.waitForNavigation({ timeout: 10000 }).catch(() => {}), p.click("#prompt-modal [data-ok]")]);
+      } else await p.click("#fjoin-open");
+      await p.waitForSelector("#fjoin-place:not([hidden])", { timeout: 10000 }).catch(() => {});
+      await p.waitForTimeout(500);
+      const now = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return { id: m.getActiveId(), name: m.getActive().name, n: m.getProfiles().length, places: m.getProfiles().map((x) => [x.id, ((x.memberships || {}).family || {}).place || null]) }; });
+      const mine = now.places.filter(([, x]) => x);
+      chk(J(joins) === J([true, false]) && mine.length === 1 && mine[0][0] === now.id && mine[0][1].key === "k".repeat(43) && !mine[0][1].account, `${which}: joined without the account, and one profile holds the place, by a key`, J({ joins, now }));
+      chk(which === "new" ? now.id !== was.id && now.name === "Evenings" && now.n === was.n + 1 && (await p.textContent("#fjoin-status")) === "Evenings joined Bright Lantern, and is the profile open now." && !/joined/.test(p.url())
+        : now.id === was.id && now.n === was.n, which === "new" ? "new: the new profile is open, and the page says so" : "open: the open profile stays open, and no other is made", J([now, await p.textContent("#fjoin-status")]));
+      chk(puts.length > 0 && puts.every(([, path, cookie]) => path === "/family-members/me" && !cookie), `${which}: the summary goes by the key, and never by the account`, J(puts));
       await ctx.close();
     }
 

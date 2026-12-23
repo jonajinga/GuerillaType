@@ -77,9 +77,9 @@ const ready = async (p) => {
 const textOf = (p) => p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
 /* Type the text on the page. `slips` places get a wrong key first, put
    right with Backspace; `left` places keep it. */
-async function type(p, { delay = 60, slips = [], left = [] } = {}) {
+async function type(p, { delay = 60, slips = [], left = [], click = true } = {}) {
   await ready(p);
-  await p.click(".tt-stage").catch(() => {});
+  if (click) await p.click(".tt-stage").catch(() => {});
   const t = await textOf(p);
   const arabic = /\p{Script=Arabic}/u.test(t);
   const wrongFor = (c) => (arabic ? (c === "ث" ? "ض" : "ث") : c === "x" ? "q" : "x");
@@ -321,31 +321,52 @@ const parts = {
       init: () => {
         window.__ttCountUp = true;
         window.__seen = [];
-        const watch = () => { const e = document.querySelector("#tt-results:not([hidden]) .results__title-num"); if (e && window.__seen[window.__seen.length - 1] !== e.textContent.trim()) window.__seen.push(e.textContent.trim()); requestAnimationFrame(watch); };
+        const watch = () => { const e = document.querySelector("#tt-results:not([hidden]) .results__title-num"), u = document.querySelector("#tt-results .results__title-unit"); if (e && u) (window.__at ||= []).push(Math.round((u.getBoundingClientRect().left - e.closest(".results__title").getBoundingClientRect().left) * 10) / 10); if (e && window.__seen[window.__seen.length - 1] !== e.textContent.trim()) window.__seen.push(e.textContent.trim()); requestAnimationFrame(watch); };
         requestAnimationFrame(watch);
       },
     });
     await p.goto(B + "/practice/?mode=words&words=10");
-    /* The count gives way when its script takes over 0.4 s to come, which it
-       may on a busy machine: here it is in the browser's keeping first. */
-    await p.evaluate(() => import("/assets/js/fx/count-up.js").then((m) => m.loadAnime()));
     await type(p);
     await card(p);
     await p.waitForTimeout(1600);
-    const r = await p.evaluate(async () => ({ seen: window.__seen, last: document.querySelector("#tt-results .results__title-num").textContent.trim(), said: document.querySelector("#tt-results .results__title-num").getAttribute("aria-hidden") }));
+    const r = await p.evaluate(async () => ({ seen: window.__seen, at: window.__at, last: document.querySelector("#tt-results .results__title-num").textContent.trim(), said: document.querySelector("#tt-results .results__title-num").getAttribute("aria-hidden") }));
     const v = r.seen.map(num), end = num(r.last);
     chk(v.filter((x) => x < end).length >= 5, "I. the speed counts up on the card", r.seen.slice(0, 12).join(" "));
     chk(v[v.length - 1] === end && end > 0 && r.said === null, "I. and ends on the run's figure, which a screen reader reads", JSON.stringify(r).slice(-200));
+    /* plans/motion-2.md, M4: it showed the true speed for 90 ms, dropped to
+       zero and counted, and its unit stepped sideways with its width. */
+    chk(v.every((x, i) => i === 0 || x >= v[i - 1]) && v[0] < end, "I. and never shows it, takes it away and counts again", r.seen.slice(0, 4).join(" "));
+    chk(Math.max(...r.at) - Math.min(...r.at) <= 1, "I. what stands beside it holds still while it counts", [...new Set(r.at)].slice(0, 6).join(" "));
     await p.context().close();
+    /* On a phone the card is put in its place once: measured while it rose,
+       it was put 16 px too low, and moved up under a thumb 0.7 s later. */
+    const f = await open({ width: 390, height: 760, phone: true, motion: "no-preference" });
+    await f.goto(B + "/practice/?mode=words&words=10");
+    await type(f);
+    await f.waitForSelector("#tt-results:not([hidden])", { timeout: 20000 });
+    const tops = await f.evaluate(() => new Promise((done) => {
+      const out = [], t0 = performance.now();
+      const read = () => {
+        const b = document.querySelector("#tt-results .results__actions .btn"), t = performance.now() - t0;
+        if (b && t > 500) out.push(Math.round(b.getBoundingClientRect().top));
+        if (t < 1500) requestAnimationFrame(read); else done(out);
+      };
+      requestAnimationFrame(read);
+    }));
+    chk(tops.length > 5 && Math.max(...tops) - Math.min(...tops) <= 1, "I. on a phone the card's buttons hold still once it has come", [...new Set(tops)].join(" "));
+    await f.context().close();
   },
 
   async J() {
     const p = await open();
     await p.goto(B + "/practice/?mode=words&words=10");
-    await type(p);
+    /* The ring is for a person who moves by keyboard (partials/base.css). */
+    await p.evaluate(() => sessionStorage.setItem("gt:keys", "1"));
+    await p.reload();
+    await type(p, { click: false });
     await card(p);
-    const ring = await p.evaluate(() => { const c = document.getElementById("tt-results"), s = getComputedStyle(c); return { in: c.contains(document.activeElement), w: parseFloat(s.outlineWidth), style: s.outlineStyle }; });
-    chk(ring.in && ring.style !== "none" && ring.w >= 2, "J. when the card opens after typing, a ring on it shows that the keyboard is there", JSON.stringify(ring));
+    const ring = await p.evaluate(() => { const c = document.getElementById("tt-results"), s = getComputedStyle(c); return { in: c.contains(document.activeElement), w: parseFloat(s.outlineWidth), style: s.outlineStyle, clear: /^(transparent|rgba\(.*, 0\))$/.test(s.outlineColor) }; });
+    chk(ring.in && !ring.clear && ring.style !== "none" && ring.w >= 2, "J. when the card opens after typing, a ring on it shows that the keyboard is there", JSON.stringify(ring));
     await p.keyboard.press("Tab");
     const off = await p.evaluate(() => getComputedStyle(document.getElementById("tt-results")).outlineStyle);
     chk(off === "none", "J. and the ring moves on with Tab", off);

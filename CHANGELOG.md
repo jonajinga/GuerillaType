@@ -37,12 +37,71 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The medical lists of these three languages, 21,693 entries, were read from end to end, the last of the twelve. 752 entries were respelled or left out, and a fresh reading of 200 in each found 1 error in Italian and none in Polish or Russian (notes/word-list-readings.md).
 - Held out in every language: seven conditions and tests of the genitals or of sex, and three names that demean the people who have the condition. "Leprechaun", "harelip", and "eunuch" join the words no list may hold (HURTFUL).
 
-## Release (to be numbered): the words of science (2026-12-22)
+## Release (to be numbered): larger letters, and a few last faults (2026-12-22)
 
-- Eighteen themes (scripts/wordlists/themes/earthlife.mjs and physical.mjs): six of the earth and twelve of physics, mathematics and the sky. 23,639 English entries, 23,319 of them different, 190 lists in all, by Wikidata's own labels (CC0). Chemical compounds, acids and bases are left out, as the owner decided; a mineral stays.
-- Read whole in English, Spanish, Turkish and Indonesian, and by samples of 200 in every language. The last sample had 1 error in English, none in Spanish, and 6 at most in any language (notes/word-list-readings.md).
-- What was held out by cause, in every language: landforms people built, constants listed as units, "unit of" entries, rockets and programs among the spacecraft. A political slogan slipped into a Turkish label at the source was found by reading and left out.
-- Each language's habits are in ofScience (build-themes.mjs): Dutch minerals end in "-iet", Polish ages are small, a unit is small when it is named for a person.
+- Found while the screens named under "Not seen" in plans/small-details.md were looked at: each game's end, a vote with answers, a friend request, a race's finish, the support page, and the pages of the fifteen changes with a browser's text at twice its size.
+- navigation.css: one block, for a page narrower than 18.9rem. The narrowest phone at the usual text size is 20rem, so it reaches only a browser whose own letters are set about a third larger or more. A title fits its longest word, the bar's names and the way back stay whole, a figure goes under its name when the two do not fit side by side, tiles stand one to a row, a full-width choice scrolls sideways, a button's words may wrap, and a page's buttons go under its title. challenges.css: a day's row grows with its words.
+- util/list-controls.js: an address that names a row past the first page of a list (200 on What's new) draws that far and goes to the row. A search kept from last time does not hide it.
+- board.css: a vote's bars were drawn on the color of dividers, nearly as dark as the share itself; they take the ground of the site's other bars. profile.css: the empty inbox's words start with the lines around them. On a phone a friend request's picture, Accept, Decline, and Delete stand on one line. practice.css, share/replay.js: the bar of a race's replay and of a run's is in the site's ink, and no longer a browser's blue. games/race.js: "6.5 s", with a space, as every other time.
+- Calm: the ceilings of What's new, a lesson, Ranked runs, a shared run, and the site's book go down by what the changes above took from them, measured on the base and on the finished build. Ranked runs' controls in the first screen rise, since more of its shorter cards fit there (plans/quiet.md).
+- Gate: small-details has three more parts (unseen, named, large) and runs three parts at a time.
+
+## Release (to be numbered): marks and figures you can find at a glance (2026-12-22)
+
+- plans/small-details.md, numbers 10, 11 and 13.
+- A lesson's pass mark is two bold figures at the end of the caption. The sentence stays for a screen reader, so the caption still describes the typing field as it did. One line of practice-boot.js.
+- Figures are in Inter, each as wide as the next, in every report of Stats, on the leaderboards on a phone, on the Service board, and in the countdown: the typing face is for what is typed (P6, November 14, 2026).
+- The site's book: site-book-boot.js draws the share and the count as figures and the state of each chapter as an icon with its word kept for a screen reader.
+- Gates: small-details (book, figures, lesson), site-book, stats-reports, course.
+
+## Release (to be numbered): where you stand, in figures (2026-12-22)
+
+- plans/small-details.md, numbers 4 and 7. lb/standing.js gapFigures gives the gaps gapLine says in words. A ranked card draws the first; the leaderboards draw both, with the time left. Both sentences stay for a screen reader.
+- The leaderboards' card for the reset, and the dark card's one line, were drawn by the owner on December 1, 2026; their answer of December 22 changes both. With no place, in first place, or signed out, the page is as it was, the reset on its own card. How the period before finished stands under the card.
+- Ranked runs: the opening paragraph, and the line on each card that says what the run is, are in the information window, which the page had not used before. "Needs you today" is a heavier border to the eye and a sentence to a screen reader.
+- "Resets in 5 d 2 h" on Most improved keeps to one line.
+- Gates: small-details (standing), ranked-cards, leaderboards-hub.
+
+## Release (to be numbered): scores and a ledger in the inbox (2026-12-22)
+
+- plans/small-details.md, numbers 2 and 5. This changes the owner's words of November 22, 2026, that the field report be "written as a briefing", by their answer of December 22.
+- engine/field-report.js returns `rows` ({ id, label, value, sub }) in place of `body`, `lead` and `missions`. The rules for what is counted are the same. The Coach's result is a row that links to the Coach, and Open is named This week's missions, under the figures.
+- pages/inbox-page.js: scoreOf reads a race, a duel's result and an open duel that was taken. The figures are drawn for the eye; the sentence stays in the row for a screen reader. A handicap duel keeps its sentence, since it is won by shares of an average and not by the two speeds.
+- Gates: small-details (inbox), missions, progress-math.
+
+## Release (to be numbered): figures said once, and plainly (2026-12-22)
+
+- plans/small-details.md, numbers 8, 9 and 12. stats/now-view.js plainWords is replaced by monthMoves: how far speed and accuracy moved, and the key missed most often, by the same rules the sentences had. stats-boot.js puts an arrow and the change before the figure, with the whole of it in words for a screen reader.
+- The evaluation said this touched no earlier decision. It did: the sentences had a switch, Summary in words (on since November 23, 2026). The switch keeps its id and its value, turns the comparison on and off, and is named Compare months; Settings' search still finds it by the old name.
+- A shared run: the day on a line of its own, "30 seconds" for "30s", and the mistakes as a fourth figure. "180 keystrokes, 7 of them wrong." stays for a screen reader and in the tooltip.
+- You's head no longer names the streak while a level is missing: its tile is just under it. Under 480 px the three buttons over your public page show one word each and keep their whole names.
+- Gates: small-details (month, shared, you), stats-now, you-picture, share-page.
+
+## Release (to be numbered): the release number, where it leads (2026-12-22)
+
+- plans/small-details.md, numbers 6, 14 and 15. The footer's plate and the plate on What's new are one rule in navigation.css. The newest entry wears it, and so does an entry its own address leads to (:target); every other entry has its number, plain, at the end of the date's line. The word Release is there for a screen reader on all of them.
+- The two sentences at the top of What's new are gone; list-controls.njk takes a `summaryButton`, and Roadmap is the first.
+- The roadmap's line "What's new: title" is a small button, "Release 617", beside the day. Its name for a screen reader keeps the entry's title.
+- reader.js: on the last chapter, Next is hidden and The end stands in its place.
+- Gates: small-details (releases, end), roadmap.
+
+## Release (to be numbered): places in a column, and buttons that look like buttons (2026-12-22)
+
+- plans/small-details.md, numbers 1 and 3. lb/place-cell.js sets a place on Rating, Most improved and the weekly leagues: the number drawn from data-n, medals for the first three (P5), the name beside it. A screen reader still hears "4th". The row that is yours is marked as the main boards mark it.
+- The plain button replaces underlined words on: a riddle's answer, a book's Show all, an author's Show all, About's ways out, Ranks' Start typing, the Service book's and a work's Show as a table, and All your typing by work. The list on the comparison page stays a list of links.
+- A riddle's button says Answer, and its chevron and aria-expanded say whether it is open; the words no longer change.
+- plans/apple-sitewide.md, rule 4, is amended by the owner's answer of December 22, 2026.
+- Gates: small-details (places, buttons), riddles.
+
+## Release (to be numbered): six small faults (2026-12-22)
+
+- Found while the site was looked at page by page for plans/small-details.md. All are style alone: no markup and no words change.
+- board.css: a vote's Open or Closed keeps its width, so the question wraps and not the word. totals.css: Type on the site's book loses a margin of its own, and the pair gets one under it. stats-summary.css: the four library figures stand two by two under 480 px. challenges.css: the check in a finished ladder sits on the text's line. profile.css: a field report's empty label no longer pushes Delete to a second line. quotes.css: room under the facts' Short and Long.
+- The evaluation also named How boards work on Leaderboards. That is no fault: the owner drew it so on December 1, 2026.
+- Gate: small-details, new, measures each one at 390 px.
+## Release TBA (Arabic places): the cursor keeps its place at a wrong lam or alef (2026-12-23)
+
+- Lam and the alef after it are one shape. Marked wrong, the browser draws them apart, and the word grows by a letter though no letter in it changed, so engine/renderer.js did not measure again: the letters after it were remembered up to 20 px from where they stood, and the cursor with them. It now measures when either is marked or cleared (_markJoined). check-text-rtl, G, compares every letter's place after each key.
 
 ## The games gate in four parts (2026-12-22)
 
@@ -50,14 +109,103 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
 - K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
 - No What's new entry: a visitor sees nothing new.
+## What the games' rooms cost in a day (2026-12-22)
 
-## Release (to be numbered): Tug of War (2026-12-22)
+- A raid of four writes 47 rows, from 104 as the database counts them, and a Tug of War of eight 51, from 89. The alarm is set once for a strike or a beat, at its own moment, and moved only when that has passed with someone still to be heard; it used to move as each person was. The copy of the round is kept every fifteen seconds and not every five. A person who drops needs only the seats, which are kept as they change.
+- A room taken out of memory in mid-round takes up from its copy, forgives the strikes that fell meanwhile, and numbers what it says next above anything the pages hold. Before, a page would have thrown the older numbers away until they caught up.
+- Limits for a day (src/play/limits.ts): 250 rooms and 330 rounds across the site, 30 and 100 for one person. A round is counted again for each three and a half minutes, and a room for each 2,400 messages. play-cost.test.ts does the sum: all of it, at its dearest, is under half of the service's day in requests and in rows.
+- A room that cannot write ends in words. A page that hears nothing for twelve seconds in mid-round asks, and tries again if nothing answers; a room that does not answer within eight seconds of being opened is tried three times. Then the page says why.
+- A room that waits is asleep after ten seconds, and costs no running time: play-cost.test.ts lets one sleep, with a person connected, and wakes it.
+- No What's new entry: a visitor sees nothing new unless the day's rounds run out.
+
+## The rooms open, with Releases 702 and 703 (2026-12-22)
+
+- PLAY_ON is "1", by the owner's yes. The site's build reads the same line, so Play together, its two guide articles and the links from Games, Camps, Stats and the privacy page come with it, in the build with accounts alone.
+- Ceilings, by the owner's yes: Play together keeps its first ceiling of 18 controls. The rise allowed for Games was not needed, since Skyline Guard's link had left the page.
+- docs/runbook.md says how to shut the rooms again.
+- Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
+
+## Release 710: Camps ask before they delete (2026-12-22)
+
+- Close the camp deleted the camp, its races, books, brackets, relays, boss and marks for everyone at one press. It asks first, with the site's own question and a typed word, as a class and a family do, and says how many people are in it.
+- The same for Leave (what you did in the camp goes), Stop reading (everyone's place in the book), Stop the boss (the week's damage) and turning the camp league off (the week's typing). Leaving a bracket or a relay deletes nothing but cannot be taken back, so it asks once, with no typed word.
+- check-camps reads every such button on Camps, Classes and Families, and presses the first two.
+
+## Release 709: each pupil on a shared computer has a place of their own (2026-12-22)
+
+- Join a class and the class's card on Practice say whose place is open, with Not you? beside the name (social/not-you.js). It opens a new profile, or lists the profiles here by each pupil's name in the class, and leads to Join a class. Nothing of the other profile changes.
+- A profile made there stays in the browser (addProfile, local), since the account signed in on a shared computer may be another person's.
+- An answer about a class or a family goes to the profile that asked, whichever is open when it comes (keepPlace takes the profile).
+- check-classes: two pupils in turn in one browser, a run by each under the right one, and back to the first.
+
+## Release 708: join a family without your account (2026-12-22)
+
+- /families/join/, signed in: Join with my account, and Join without my account, which asks which profile joins, a new one or the one open now. The request goes with no cookie, as a signed-out join does, and the profile keeps the key.
+- A new profile is made once the service has said yes, and the page opens again in it.
+- The person who made the family, pressing Join with my account, is told what to press instead.
+- util/open-profile.js holds how a page settles the theme when another profile opens; Settings had it to itself.
+- Gate: families, with both ways and every request watched for the cookie.
+
+## Release 707: keys that sink, and light that spreads (2026-12-22)
+
+- Every key stands on a base (viz/live-keyboard.js PROFILE), so a press sinks into something and comes up a little past its place (keyboards/build.js PRESS). Low, the free profile, was flat. Sculpted now tilts by its row and has a scooped top, and Round is taller, rounder, and domed, so that the two stay worth buying. Whoever owns them has the new drawing.
+- A key that went down and up inside one frame stayed down until another key came up, since its release was dropped. It is now shown down for that frame and comes up in the next.
+- Ripple and Afterglow answer a press, so they are drawn at the screen's own rate, and at 30 frames a second on a device where a drawing takes more than 3 ms. The ring is wider and slows as it goes out. The flash guard is unchanged.
+- On the workbench, new colors cross the keyboard from left to right, and the keys of another board come up in the same order (dressKeyboard). Nothing moves on the first drawing or with less motion asked for.
+- A thing bought in the Shop lands in its sheet, once (social/item-sheet.js), and its drawing no longer empties while the sheet changes its words. check-depot holds it.
+- check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
+## Release TBA (M4): the card, in turn (2026-12-22)
+
+- plans/motion-2.md, M4. fx/count-up.js counts by itself and no longer waits for anime.js, so the zero is written before the card is painted: it showed the true speed, dropped to 0.00 and counted again. 600 ms (--t-count), at the final number's width, so the unit beside it no longer steps 66 px. The Earned section's tallies still use anime.js.
+- A line that comes late (the rank, the crowd) fills its room and draws nothing else again; any other new layout carries the count on (rebind).
+- In turn: the card, its numbers, then the Earned line, then the supply drop, or the fireworks of a best and then the drop. Fireworks end 2.5 s after the card (they were on for more than 4.6).
+- On a phone the card is placed once. It was measured while it rose, put 16 px too low, and moved up 0.7 s later.
+- By the owner's yes to question 3, Enter waits 0.5 s and not 0.9, and an Enter pressed sooner is kept and acts when the wait ends. It is kept only after a stop of nearly twice the run's time a key (0.2 to 0.4 s), with no key after it, and never in a run where Enter is itself typed, so a typist who overruns the text cannot skip the card.
+- Gates: results-guard has a part G for that typist, results-faults I and best-fireworks A hold the rest.
+
+## Release TBA (M3): one opening, one closing, one dim (2026-12-22)
+
+- plans/motion-2.md, M3. components/sheet.css has one rule for every dialog, sheet and panel, in place of seven copies. Openings were keyframes and closings transitions, so a sheet closed in its first 350 ms vanished in one frame; both are transitions with a starting style now, and each goes from where it is. A frame that stands elsewhere sets --from beside its place.
+- A sheet is solid from its first frame and travels up from below the edge, on --ease, since the spring would lift its lower edge off the screen's. A box on a computer, which opened in one frame, rises 8 px as it fades in.
+- The dim comes and goes with its sheet, at .35 everywhere (dialog.css); it had five strengths. Search on a phone, the settings panel and a place's choices in the room keep their own ground.
+- Share, the tour's card and the picture viewer join. Share keeps the room of its status line and of a short link still being made (data-held), so its buttons do not move when they come. The viewer has the picture's own shape before it loads: it went from 0 by 0 to 455 by 648 in seven steps.
+- A closing dialog takes no presses, so a tap goes to the page behind it.
+- Gate: motion has a part O. On the train it fails 8 of 13.
+
+## Release TBA (M2): the key answers at once (2026-12-22)
+
+- plans/motion-2.md, M2, by the owner's yes to its questions 1 and 2. .tt-char lost its 60 ms color transition, so a letter is drawn typed in the key's own frame; the look named Fade keeps its own.
+- Cursor glide speed starts at Fast (80 ms), not Slow (180 ms). The profile holds caretSmoothSpeed only once a person has picked a speed, so a choice, Slow included, is kept and only those who never chose move. The default has one name now, CARET_SPEED in util/cursor-look.js.
+- renderer.js places the cursor when the line changes (_lineChanged, from the position cache) and does not slide it back across the text.
+- The run's buttons above the text (.tt-live-acts) are clear before a run, so the first key has nothing to fade away.
+- Gates: motion has a part K, which holds all of this, and no longer allows a typed letter a transition; settings-effects expects 80 ms.
+
+## Release 706: fifteen faults of motion (2026-12-22)
+
+- The evaluation of the site's motion (plans/motion-2.md) found sixteen plain faults; fifteen are mended here and one was withdrawn (the replay cursor's glide is meant). Changes of look, M2 and after, wait for the owner.
+- Sheets: a sheet swiped away reopened off the screen (util/sheet-swipe.js clears its own place now); the test sheet left in one frame; others were emptied before they had faded (util/close-after-fade.js, in eight places).
+- Less motion, by the device or the Motion switch: transitions are cut to 0 s and not .01 ms (a change of theme started about 3,000), ::backdrop is named, the pace cursor and the ghost step by the word, and three motions obey the switch that did not.
+- Speed: no blur behind a dialog; the games' strip changes its text in place; the tape and the page's follow go by time and not by frames.
+- Races and games: the countdown pops once for each digit, a rival's first place is no longer taken for a speed, fireworks end when the next run begins, and a paused boss is still.
+- Gates: motion waits for Settings to fill its switches after a reload; open-duels waits for the sheet's fade; leaderboards-hub pins the shared reducedMotion.
+
+## Release 705: no outline after a click (2026-12-22)
+
+- The owner's report: a blue outline stayed on a button or a link after a click. The styles used :focus-visible alone, and some browsers match it on whatever a script focuses, whatever the person used; about 460 places in the site's scripts move focus.
+- layouts/base.njk keeps data-pointer on the root: on from the start and after a pointerdown, off after Tab, an arrow, Home, End or a page key, and kept from page to page in sessionStorage (gt:keys). partials/base.css sets --ring to transparent under it, and every ring in the styles now takes var(--ring, its color). A field to write in keeps its ring. The outline stays in place, clear, so forced colors still paint it.
+- Gates: keyboard-paths has a part N; results-faults J reads the results card's ring as a person who moves by keyboard.
+
+## Release 704: a quote board's answer stays under the card's buttons (2026-12-22)
+
+- util/results-layout.js, arrangeCard: the answer (.results__quote-result, lb/quote-board.js) is put in after the buttons, and the next time the card was laid out it went to the end with whatever had no place of its own, below Details. It now follows the buttons, as the Assembly's line does. check-leaderboards already asks for it there, and failed or passed by which came first.
+
+## Release 703: Tug of War (2026-12-22)
 
 - plans/games.md, G14. The rules are games/tug-rules.js, run by the page, the service's room and `balance`. A heave comes every 3.8 seconds. Words are sized by measuring each person's hands, the time to the first key and the time a key, and not by a grip that rises and falls, so the long word is sometimes a letter longer and sometimes far more: judging it wins 99 matches in 100 against the habit of always taking one or the other.
 - Measured against a typist at 50 wpm: 15 to 130 wpm win 40 to 54 percent alone and 35 to 51 in teams, and typing slowly on purpose wins at most 53. A match lasts about 140 seconds.
 - The rope's sides are turned for a person on the second side, whose own side is always on the left.
 
-## Release (to be numbered): Boss raid, and the room for games (2026-12-22)
+## Release 702: Boss raid, and the room for games (2026-12-22)
 
 - plans/games.md, G13. The service has a second kind of room, GameRoom (workers/api/src/play/), on a base that holds only seats: tokens, takeover, return, blocks, phrases, strikes. The race room is not touched here.
 - The room runs the site's own rules modules through together/acts.js and decides the seed, the start, the state and the result. It has no tick: one alarm rings at the next strike or beat. A copy of the state is stored at most every five seconds, so a room put to sleep wakes where it was.
@@ -65,6 +213,40 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Camps: one room at a time for a camp, seen by its members on the camp's Play together row (src/play/camps.ts, table camp_rooms: the room's code and when, for a day). Nobody is sent anything.
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
+
+## Release 701: your picture on Escape (2026-12-22)
+
+- The artisan key of the gorilla was a head drawn small by dropping half its points, and read as a black shape. It is now the person's own picture (keyboards/face-key.js, lib/og/picture.js): the reader's own in the Shop, Your items, the workbench and under the text, and the other person's on their public page, from the picture id that page already has. With no picture, or a background for one, it is the site's own head.
+- Its id is unchanged, so whoever owns it keeps it. Its name is "Artisan key, your picture"; a public page says "their picture".
+- art/shop/keyboards.mjs draws the site's own head from lib/og/picture.js, for a page that gives no picture.
+
+## Release 700: the keyboard stays in view (2026-12-22)
+
+- src/keyboard.njk is laid out again: the keyboard and the line to type on are held in view, beside the rows on a computer and above them on a phone. Twelve rows are nine, and a row's choices are tiles drawn in the colors they would give (keyboards/swatches.js).
+- Trying: `trial`, in pages/keyboard-page.js, is laid over a copy of the profile for the drawing and the sound, and is never written. Buying goes by the Shop's own road (social/my-keyboard.js `buyForKeyboard`). A thing not owned was a link to the Shop, and is now a choice.
+- The sheet of builds renames, starts over, saves a picture and deletes, and asks its question in place, so no sheet opens another. A saved picture carries the build's name.
+- check-workbench follows the page and holds that a trial leaves the profile byte for byte as it was, that Buy takes the price once, and that Rename, Start over and Undo do what they say.
+
+## Release 699: the release number on a line of its own (2026-12-22)
+
+- partials/footer/site-footer.njk: the number leaves the closing sentence and becomes the last line of the footer, a plate with the word reversed out of ink and the number beside it. The whole plate is the link to that entry, 44 px tall. Its line is paid for on a phone by the gap above the footer, from 104 to 72 px, and from 768 px by the room around the closing line, so no page's ceiling moves.
+- On a phone every group of the footer starts closed on every page. Until now the group of the page's own section stood open, written so by the build and, for an address with a query, by nav.js; both are gone.
+- components/bg-sound.css: while the sound's button floats in the corner, the footer keeps room under its last line, so the button rests on nothing.
+- Gates: changelog reads the plate on every page, and that no group of the footer is written open; menu-coverage opens and closes a group in a browser, on addresses with and without a query.
+
+## Release 698: Continue reading shows its covers with the page (2026-12-22)
+
+- Continue reading waited in turn for its module, for /data/library-list.json, for /data/library-covers.json, and then for the covers, which come from the data host. pages/library-shelves.js now keeps the cards it drew (tt:library-reading: the profile, and each card's address, title, cover and length), and a script beside the shelf draws them with the page, how much is typed reckoned from the profile as it is now. The module leaves the cards that are right where they are.
+- On a first visit the list of covers is asked for beside the list of books, not after it. The first four covers are not lazy.
+- deleteProfile takes the kept cards with it, and the page drops cards kept for another profile.
+- Gate: library-shelves, C6 and C7, with both lists held back.
+
+## Release 697: the words of science (2026-12-22)
+
+- Eighteen themes (scripts/wordlists/themes/earthlife.mjs and physical.mjs): six of the earth and twelve of physics, mathematics and the sky. 23,639 English entries, 23,319 of them different, 190 lists in all, by Wikidata's own labels (CC0). Chemical compounds, acids and bases are left out, as the owner decided; a mineral stays.
+- Read whole in English, Spanish, Turkish and Indonesian, and by samples of 200 in every language. The last sample had 1 error in English, none in Spanish, and 6 at most in any language (notes/word-list-readings.md).
+- What was held out by cause, in every language: landforms people built, constants listed as units, "unit of" entries, rockets and programs among the spacecraft. A political slogan slipped into a Turkish label at the source was found by reading and left out.
+- Each language's habits are in ofScience (build-themes.mjs): Dutch minerals end in "-iet", Polish ages are small, a unit is small when it is named for a person.
 
 ## Release 696: Your items is a fitting page (2026-12-22)
 
@@ -75,6 +257,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The sheet says what a thing would take the place of before the press, and the sale question says whether it is worn and which kits hold it. A thing listed in Trades says Listed, and offers neither sale nor a second listing.
 - Both switches on what others see moved to the foot. The switch of You and Keyboards is gone: a keyboard is one of the kinds. With the room shown, a switch of You and Room comes back.
 - Gates: depot, section H, reads the new page; workbench finds a part without the switch.
+- Take off, Stop using it and Workbench, in Wearing now and In use, are small quiet buttons and no longer underlined words. Each is 34 px high and takes a press over 44.
+- Kind and Sort are wide enough on a computer for their arrows to stand clear of the edge.
 
 ## Release 695: public pages, put in order (2026-12-22)
 

@@ -96,13 +96,14 @@ export const LIGHT_CSS = { accent: "var(--accent)", ink: "var(--fg-0)", amber: "
 export const GLOW = { dim: 0.45, medium: 0.7, bright: 1 };
 /* How far a key goes down, in the drawing's units, and the press of each
    feel (plans/keyboards.md, Switches and sound): linear goes down in 60
-   ms and up in 110, tactile in 70 with a small bump, clicky in 45 and up
-   in 150. */
+   ms and up in 120, tactile in 70 with a small bump, clicky in 45 and up
+   in 150. Each comes up a little past its place and settles, the clicky one
+   most (December 2026). */
 export const TRAVEL = { shallow: 2, normal: 3.5, deep: 5 };
 export const PRESS = {
-  linear: { down: 60, up: 110, easeDown: "linear", easeUp: "ease-out" },
-  tactile: { down: 70, up: 110, easeDown: "cubic-bezier(.3,1.6,.5,1)", easeUp: "ease-out" },
-  clicky: { down: 45, up: 150, easeDown: "linear", easeUp: "ease-out" },
+  linear: { down: 60, up: 120, easeDown: "linear", easeUp: "cubic-bezier(.25,1.3,.45,1)" },
+  tactile: { down: 70, up: 130, easeDown: "cubic-bezier(.3,1.6,.5,1)", easeUp: "cubic-bezier(.25,1.55,.45,1)" },
+  clicky: { down: 45, up: 150, easeDown: "linear", easeUp: "cubic-bezier(.25,1.8,.45,1)" },
 };
 
 /* Words for each choice, for the page and for its text equivalent. */
@@ -303,4 +304,22 @@ export function withoutBuild(kb, id) {
   if (k.builds.length < 2 || !k.builds.some((b) => b.id === id)) return null;
   const builds = k.builds.filter((b) => b.id !== id);
   return { active: k.active === id ? builds[0].id : k.active, builds };
+}
+/* The names a build may take: the one it has, then those no other build holds. */
+export function namesFor(kb, id) {
+  const k = cleanKeyboard(kb) || { active: "b1", builds: [defaultBuild()] };
+  const mine = (k.builds.find((b) => b.id === id) || {}).name, used = new Set(k.builds.map((b) => b.name));
+  return [...(mine ? [mine] : []), ...BUILD_NAMES.filter((n) => !used.has(n))];
+}
+export function withName(kb, id, name) {
+  const k = cleanKeyboard(kb) || { active: "b1", builds: [defaultBuild()] };
+  if (!namesFor(k, id).includes(name)) return null;
+  return cleanKeyboard({ active: k.active, builds: k.builds.map((b) => (b.id === id ? { ...b, name } : b)) });
+}
+/* A build started over: its name and its place stay, and everything on it is
+   the site's own again. What it wore is still the person's. */
+export function startedOver(kb, id) {
+  const k = cleanKeyboard(kb) || { active: "b1", builds: [defaultBuild()] };
+  if (!k.builds.some((b) => b.id === id)) return null;
+  return cleanKeyboard({ active: k.active, builds: k.builds.map((b) => (b.id === id ? { ...b, parts: [], settings: {} } : b)) });
 }

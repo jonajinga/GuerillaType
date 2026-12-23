@@ -421,8 +421,10 @@ export function arrangeCard(card, layout, data) {
     /* New achievements are one line just above Details. */
     if (p.id === "details") { const ach = box.querySelector(":scope > .results__achievements"); if (ach) want.push(ach); }
     want.push(el);
-    /* The Assembly's quiet line sits just below the actions. */
-    if (p.id === "actions") { const a = box.querySelector(":scope > .results__assembly"); if (a) want.push(a); }
+    /* A quote board's answer (lb/quote-board.js) and the Assembly's quiet
+       line sit just below the actions, and stay there when a later line
+       lays the card out again. */
+    if (p.id === "actions") for (const sel of [".results__quote-result", ".results__assembly"]) { const a = box.querySelector(`:scope > ${sel}`); if (a) want.push(a); }
   }
   /* Whatever is left (achievements with Details gone from the list)
      goes last, in the order it had. */

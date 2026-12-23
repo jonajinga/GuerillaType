@@ -51,7 +51,7 @@
 .hl-bar__btn[hidden]{display:none}
 .hl-bar__btn .icon{width:18px;height:18px}
 .hl-bar__btn:hover{background:var(--bg-1)}
-.hl-bar__btn:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.hl-bar__btn:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .hl-bar__style[aria-pressed="true"]{border-color:var(--fg-0);background:var(--bg-1)}
 .hl-bar__attach{margin:0 4px}
 .hl-bar__attach[hidden]{display:none}
@@ -78,7 +78,7 @@
 }
 .hl-note-mark .icon{width:.8em;height:.8em}
 .hl-note-mark:hover{color:var(--fg-0);background:var(--bg-1)}
-.hl-note-mark:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.hl-note-mark:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 @media (pointer:coarse){.hl-note-mark{width:1.6em;height:1.6em}}
 
 /* The reader's row: how many there are. */
@@ -119,9 +119,9 @@
 .hl-note-dialog__gap{flex:1}
 
 /* ── One text's list: a side panel on a wide screen, a sheet on a phone ── */
-.hl-panel{max-width:28rem;width:100%;height:100%;max-height:100%;margin:0 0 0 auto;border-width:0 0 0 1px}
+.hl-panel{--from:translateX(100%);--from-o:1;--from-ease:var(--ease);max-width:28rem;width:100%;height:100%;max-height:100%;margin:0 0 0 auto;border-width:0 0 0 1px}
 @media (max-width:639.98px){
-  .hl-panel{max-width:none;height:auto;max-height:85vh;margin:auto 0 0;border-width:1px 0 0}
+  .hl-panel{--from:translateY(100%);max-width:none;height:auto;max-height:85vh;margin:auto 0 0;border-width:1px 0 0}
 }
 .hl-panel__body{display:flex;flex-direction:column;gap:var(--space-5);overflow:auto}
 .hl-panel__h{margin:0 0 var(--space-2);font-size:var(--fs-300);font-weight:var(--fw-semibold, 600)}
@@ -142,7 +142,7 @@
 a.hl-item__quote{text-decoration:none}
 .hl-item__quote:hover:not(:disabled){background:var(--bg-1)}
 .hl-item__quote:disabled{cursor:default;color:var(--fg-1)}
-.hl-item__quote:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.hl-item__quote:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .hl-item__quote .hl-swatch{flex:none;margin-top:.25em}
 .hl-item__note{margin:var(--space-1) 0 0 calc(1.1em + var(--space-2) + var(--space-1))}
 .hl-item__actions{display:flex;flex-wrap:wrap;gap:var(--space-1);margin:var(--space-2) 0 0 calc(1.1em + var(--space-2) + var(--space-1))}

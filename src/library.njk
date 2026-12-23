@@ -77,7 +77,20 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
     not finished. The script under it opens its room when this browser has
     typed in a book, so the shelf fills without moving the page. -#}
 {% call shelfUi.row("library-reading", "Continue reading", "/library/?status=started", { hidden: true, cls: "shelf--reading", listId: "library-reading-list" }) %}{% endcall %}
-<script>(function(f){try{var k=/[?&](q|sort{% for fl in cfg.filters %}|{{ fl.key }}{% endfor %})=/;if(k.test(location.search)||localStorage.getItem("tt:list:library"))f.hidden=true;var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}var bp=p&&p.bookProgress;if(bp)for(var s in bp)if(bp[s]&&bp[s].typed&&Object.keys(bp[s].typed).length){document.getElementById("library-reading").hidden=false;break}}catch(e){}})(document.currentScript.parentNode)</script>
+<script>(function(f){try{var k=/[?&](q|sort{% for fl in cfg.filters %}|{{ fl.key }}{% endfor %})=/;if(k.test(location.search)||localStorage.getItem("tt:list:library"))f.hidden=true;var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}var bp=p&&p.bookProgress;if(bp)for(var s in bp)if(bp[s]&&bp[s].typed&&Object.keys(bp[s].typed).length){document.getElementById("library-reading").hidden=false;window.__readingNow=p;break}}catch(e){}})(document.currentScript.parentNode)</script>
+{#- The cards it showed last time (tt:library-reading, kept in this
+    browser by pages/library-shelves.js) are drawn here, before the lists
+    of books and covers have come, so the covers are asked for at once;
+    library-shelves.js then sets right whatever has changed. With none
+    kept, the list of covers is asked for now, beside the list of books. -#}
+<script>(function(){try{var p=window.__readingNow,K="tt:library-reading";if(!p){localStorage.removeItem(K);return}
+var r=JSON.parse(localStorage.getItem(K)||"null"),row=document.querySelector("#library-reading [data-shelf-row]"),n=0;
+if(!r||r.id!==p.id||!r.books||!r.books.length){window.__libraryCovers=fetch("/data/library-covers.json?v="+encodeURIComponent(window.__cssVersion||"")).then(function(x){if(!x.ok)throw new Error(String(x.status));return x.json()});window.__libraryCovers.catch(function(){});return}
+var E=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+r.books.forEach(function(b){var bp=p.bookProgress[b[0]],d=bp&&bp.typed?Object.keys(bp.typed).length:0;if(!d||b[3]&&d>=b[3])return;
+var li=E("li","shelf__item"),a=E("a","author-book shelf__card"),c=E("span","author-book__cover"),t=E("span","author-book__title shelf__name");li.dataset.id=b[0];a.href="/library/"+encodeURIComponent(b[0])+"/";c.setAttribute("aria-hidden","true");
+if(b[2]){var i=new Image(140,210);i.alt="";i.decoding="async";i.loading=n<4?"eager":"lazy";i.onerror=function(){i.remove()};c.appendChild(i);i.src=b[2]}else c.appendChild(E("span","author-book__blank",b[1]));
+t.appendChild(E("cite","work",b[1]));a.append(c,t,E("span","author-book__line shelf__line",b[3]?Math.max(1,Math.min(99,Math.floor(d/b[3]*100)))+"% typed":"Started"));li.appendChild(a);row.appendChild(li);n++})}catch(e){}})()</script>
 {%- if held.similar %}
 {#- Recommended for you (pages/library-rec.js): in the HTML, six short,
     well-known books (src/_data/libraryStarters.js), true for anyone;

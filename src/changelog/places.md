@@ -1,6 +1,6 @@
 ---
 date: 2026-12-23
-order: 732
+order: 1000
 title: "Places of the world"
 labels: [typing-test, library]
 ---

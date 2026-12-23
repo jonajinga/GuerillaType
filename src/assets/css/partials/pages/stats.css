@@ -111,7 +111,7 @@
 }
 /* Missed words (release 255): a real list of HTML rows in the box. */
 .missed-list{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
-.missed-d3__scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.missed-d3__scroll:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
 
 /* Session row layout. Each row: date + mode and length + wpm + acc + Share. */
 .session-row{
@@ -236,7 +236,7 @@ td .session-row__link{justify-content:flex-end}
 .game-stats__game + .game-stats__game{margin-top:var(--space-5)}
 .game-stats__title{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:500;color:var(--fg-1);margin:0 0 var(--space-2);text-transform:none;letter-spacing:normal}
 .game-stats__scroll{overflow-x:auto;background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius);padding:.4rem}
-.game-stats__scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.game-stats__scroll:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
 .game-stats__table td,.game-stats__table th{white-space:nowrap}
 .game-stats__table th.chart-table__num{text-align:right}
 .game-stats__table .game-stats__mode{font-size:var(--fs-200);font-weight:500;color:var(--fg-0);text-align:left;border-bottom:1px solid color-mix(in oklab, var(--rule) 40%, transparent)}
@@ -311,7 +311,7 @@ td .session-row__link{justify-content:flex-end}
 .history__table th[aria-sort="descending"] .history__sort::after{content:" \25BC";font-size:.7em}
 .history__table tbody td{white-space:nowrap;font-variant-numeric:tabular-nums}
 .history__wpm{color:var(--accent);font-weight:600}
-.history__cs{font-family:var(--font-mono);color:var(--fg-2)}
+.history__cs{font-variant-numeric:tabular-nums;color:var(--fg-2)}
 .history__pb{display:inline-block;font-family:var(--font-sans);font-size:var(--fs-100);padding:.1em .45em;border:1px solid var(--good, var(--accent));color:var(--good, var(--accent));text-transform:none;letter-spacing:normal}
 .history__table tr[data-pb] td:first-child{box-shadow:inset 3px 0 0 var(--good, var(--accent))}
 .history__pager{display:flex;align-items:center;gap:1rem;justify-content:center;margin-top:var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
@@ -327,8 +327,6 @@ td .session-row__link{justify-content:flex-end}
 /* This month, progress over time and the timeline of records
    (stats/now-view.js; release 20). */
 #now-tiles{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))}
-.stats-now__words{max-width:none;margin:0 0 var(--space-4);color:var(--fg-0);font-size:var(--fs-400);line-height:1.6}
-.stats-now__words p{margin:0 0 .4rem;max-width:none}
 .stats-table{width:100%;border-collapse:collapse;margin-top:var(--space-2);font-variant-numeric:tabular-nums}
 .stats-table th,.stats-table td{padding:.35rem .5rem;border-bottom:1px solid var(--rule);text-align:right}
 .stats-table th:first-child,.stats-table td:first-child{text-align:left}

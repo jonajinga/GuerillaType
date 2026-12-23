@@ -676,13 +676,13 @@ if (B && built) {
         for (let i = 0, n = await ksums.count(); i < n; i++) {
           if (!(await p.locator("[data-depot-keyboards] .depot-sec").nth(i).evaluate((x) => x.open))) await ksums.nth(i).click();
         }
-        await p.waitForFunction(() => document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length >= 49, null, { timeout: 15000 }).catch(() => {});
+        await p.waitForFunction(() => document.querySelectorAll("[data-depot-keyboards] .kb-art > svg").length >= 49, null, { timeout: 15000 }).catch(() => {});
         const kb = await p.evaluate(() => ({
           shown: !document.querySelector('[data-depot-panel="keyboards"]').hidden && document.querySelector('[data-depot-panel="you"]').hidden,
           bench: (() => { const a = document.querySelector('[data-depot-panel="keyboards"] a#depot-workbench'); return a ? `${a.querySelector(".glist__label").textContent}|${a.querySelector(".glist__value").textContent}|${a.getAttribute("href")}|${a.getBoundingClientRect().height >= 44}` : ""; })(),
           heads: [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent),
           cards: document.querySelectorAll("[data-depot-keyboards] .depot-item").length,
-          art: document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length,
+          art: document.querySelectorAll("[data-depot-keyboards] .kb-art > svg").length,
           buys: [...document.querySelectorAll("[data-depot-keyboards] [data-buy-k]")].every((b) => /^Buy .+ for (50|150|400) GuerillaCoin$/.test(b.getAttribute("aria-label"))),
           later: [...document.querySelectorAll("[data-depot-keyboards] .depot-later__item")].map((li) => `${li.querySelector(".depot-item__name").textContent}: ${li.querySelector(".depot-later__when").textContent}`),
           earnedBuy: document.querySelectorAll('[data-depot-keyboards] [data-buy-k="keyboard-caps-gold"], [data-depot-keyboards] [data-buy-k="keyboard-streak-100"], [data-depot-keyboards] [data-buy-k="keyboard-lights-afterglow"]').length,
@@ -869,6 +869,8 @@ if (B && built) {
         }, buyId);
         const t2 = await sheetOf();
         chk(res.owns && res.balance === want.balance - cost && t2.state === "Bought" && t2.line === "It is in Your items." && JSON.stringify(t2.buttons) === '["Your items","Done"]' && !t2.links.length && !/left|Wear|Sell back/.test(t2.line + t2.note + t2.buttons.join()) && /^Bought .+\. It is in Your items\.$/.test(res.status) && res.role === "status", "bought: its price spent once, the sheet says it is in Your items and offers the way there (no Wear, no Sell back in the Shop), and the status says the same", JSON.stringify({ res, t2 }));
+        const lands = await p.evaluate(() => { const s = document.querySelector("#item-sheet [data-item-pic] > svg"); return s ? getComputedStyle(s).animationName : "no drawing"; });
+        chk(lands === "item-land", "what was bought lands in its sheet", lands);
         const toCache = await p.$eval("#item-sheet [data-item-buttons] a.btn", (a) => a.getAttribute("href"));
         chk(toCache === `/you/items/#${buyId}`, "the way there is Your items, at that thing", toCache);
         await p.click("#item-sheet [data-act='done']");
@@ -1052,6 +1054,8 @@ if (B && built) {
         groups: [...document.querySelectorAll("[data-cache-items] h2")].map((h) => h.textContent),
         now: rows("[data-cache-now]"), using: document.querySelector("[data-cache-using]").closest("section").hidden,
         opts: document.querySelectorAll("#cache-part .seg__opt").length,
+        /* Each has a ground of its own, and takes a press over 44 px (its ::after). */
+        acts: [...document.querySelectorAll(".cache-now__act")].map((b) => { const c = getComputedStyle(b), a = getComputedStyle(b, "::after"); return b.matches(".btn--quiet") && c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.textDecorationLine === "none" && (a.content !== "none" ? parseFloat(a.height) : b.offsetHeight) >= 44; }),
         info: [...document.querySelectorAll(".cache-tile__info")].filter((b) => /^About ./.test(b.getAttribute("aria-label")) && b.getBoundingClientRect().height >= 44 && b.getBoundingClientRect().width >= 44).length,
         count: document.querySelector("[data-cache-count]").textContent,
         pic: document.querySelector("[data-cache-preview]").dataset.pic,
@@ -1065,6 +1069,7 @@ if (B && built) {
       `Your items (${where}): a tile for everything you own, each with its information button, what is worn marked, the picture wearing it, and no switch of parts`, JSON.stringify(g1));
     chk(JSON.stringify(g1.groups) === JSON.stringify([`Head, 1 of ${total("head")}`, `Face, 2 of ${total("face")}`, `Neck, 2 of ${total("neck")}`, `Back, 1 of ${total("back")}`, `Face and body, 1 of ${total("look")}`, `Frames, 2 of ${total("frame")}`, `Bandanas, 1 of ${total("bandana")}`]), "each group says how many of its kind are yours, counted from the catalog", JSON.stringify(g1.groups));
     chk(g1.now.join() === "Head:Take off,Neck:Take off,Frame:Take off,Bandana:Take off" && g1.using, "Wearing now has a row for each slot that holds something, each with Take off; In use, with nothing in it, is not there", JSON.stringify([g1.now, g1.using]));
+    chk(g1.acts.length === 4 && g1.acts.every(Boolean), "each Take off is a small quiet button, not underlined, that takes a press over 44 px", JSON.stringify(g1.acts));
     chk(g1.beside === (width === 1440), width === 1440 ? "the picture is in a column beside the collection" : "the picture is over the collection", String(g1.beside));
     /* The picture stays in view: its own column on a computer, a slim bar on a phone. */
     await p.evaluate(() => document.querySelector("[data-cache-items]").lastElementChild.scrollIntoView({ block: "end" }));

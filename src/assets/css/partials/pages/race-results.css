@@ -99,7 +99,7 @@
 .race-slips__row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--space-3);width:100%;min-height:44px;padding:var(--space-1) 0;border:0;border-bottom:1px solid var(--sep);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
 .race-slips__word{font-family:var(--font-mono, ui-monospace, monospace);overflow-wrap:anywhere}
 .race-slips__cost{color:var(--fg-1);font-size:var(--fs-200)}
-.race-slips__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.race-slips__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .race-keys{max-width:34rem;margin:var(--space-2) auto 0}
 .race-keys .replay__kb-svg{display:block;width:100%;height:auto}
 .race-keys .replay__kb-cap{fill:var(--bg-2);stroke:var(--rule);stroke-width:1.5}

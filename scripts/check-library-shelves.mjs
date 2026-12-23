@@ -17,7 +17,8 @@
      C. A book in progress: Continue reading is the first shelf, the
         latest book first, with how much is typed and See all to the list
         of books started and not finished; a book typed to its end is
-        left out; filling it moves nothing.
+        left out; filling it moves nothing. The next visit draws the
+        same cards, their covers asked for, while neither list has come.
      D. The keyboard: Tab reaches each card of a shelf in turn, the
         focused card is in view with a ring, and See all is a stop. On a
         computer with a mouse the arrows move a row, at least 44 px, and
@@ -162,6 +163,20 @@ try {
     chk(JSON.stringify(r.ids) === JSON.stringify(["pride-and-prejudice", "dracula"]), `C2 ${name}: the latest first; a book typed to its end and a story are left out`, r.ids.join(" "));
     chk(r.lines.every((l) => /^\d{1,2}% typed$/.test(l)) && r.all === "/library/?status=started" && r.covers === 2 && r.italic, `C3 ${name}: each says how much is typed, with its cover and its title in italics; See all is the books started and not finished`, JSON.stringify(r));
     chk(r.cls < 0.01, `C4 ${name}: filling it moves nothing`, r.cls.toFixed(4));
+    /* The second visit, with both lists held back. */
+    const hold = [];
+    await p.route(/\/data\/library-(list|covers)\.json/, (route) => { hold.push(route); });
+    await p.goto(`${B}/library/`, { waitUntil: "domcontentloaded" });
+    await p.waitForFunction(() => { const c = [...document.querySelectorAll("#library-reading .author-book__cover img")]; return c.length === 2 && c.every((i) => i.complete && i.naturalWidth > 0); }, null, { timeout: 8000 }).catch(() => {});
+    const early = await p.evaluate(() => ({ ids: [...document.querySelectorAll("#library-reading .shelf__item")].map((li) => li.dataset.id), lines: [...document.querySelectorAll("#library-reading .shelf__line")].map((l) => l.textContent), covers: [...document.querySelectorAll("#library-reading .author-book__cover img")].filter((i) => i.naturalWidth > 0).length }));
+    chk(JSON.stringify(early.ids) === JSON.stringify(r.ids) && JSON.stringify(early.lines) === JSON.stringify(r.lines) && early.covers === 2, `C6 ${name}: the next visit shows the same cards, covers and all, before either list has come`, JSON.stringify(early));
+    await p.evaluate(() => { window.__first = document.querySelector("#library-reading .shelf__item"); });
+    await p.unroute(/\/data\/library-(list|covers)\.json/);
+    for (const route of hold) await route.continue().catch(() => {});
+    await p.waitForFunction(() => document.querySelector(".lc-results:not([data-lc-wait])"), null, { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(800);
+    const late = await p.evaluate(() => ({ kept: window.__first === document.querySelector("#library-reading .shelf__item"), cls: window.__cls }));
+    chk(late.kept && late.cls < 0.01, `C7 ${name}: when the lists come, the cards that are right stay as they are and nothing moves`, JSON.stringify(late));
     if (name === "computer") {
       await p.click("#library-reading .shelf__all");
       await p.waitForFunction(() => /^\d+ of /.test((document.querySelector("[data-lc-count]") || {}).textContent || ""), null, { timeout: 10000 }).catch(() => {});

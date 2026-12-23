@@ -7,8 +7,7 @@
    portrait, and a keyboard made with a partner is drawn from its
    definition by the same code. */
 import { COLORWAYS, CASES, CABLES, RESTS } from "../tokens.mjs";
-import { path } from "../parts/geom.mjs";
-import { LAYERS } from "../parts/mark-points.mjs";
+import { markSvg } from "../../lib/og/picture.js";
 import { EDGE, f, hi, lo, rimOf, rimLine, isDark, ol, p, line, circ, rect, tilt, box, form, cord, metal, declare, mix, BRASS, STEEL, WOOD, SAND, CREAM } from "./kit.mjs";
 
 /* The site's own board is ink and paper: ink caps in a paper case. */
@@ -188,18 +187,39 @@ function caseOf(k, def) {
 
 /* One artisan key: a keycap with its figure on top. */
 const ARTISAN = {
-  gorilla: { cap: "#FAFAF7" }, banana: { cap: "#6E7D2C" }, coin: { cap: "#3A5286" }, leaf: { cap: "#DDE5C8" },
+  gorilla: { cap: "#C9A25A" }, banana: { cap: "#6E7D2C" }, coin: { cap: "#3A5286" }, leaf: { cap: "#DDE5C8" },
 };
-function gorillaHead(cx, cy, size, paper) {
-  const thin = (pts) => pts.filter((q, i) => q[2] !== undefined || i % 2 === 0), P = (id) => path(LAYERS[id].subs[0]);
-  const head = path(thin([...LAYERS.body.subs[0].slice(2, 20), [64.4, 47.4], [57.6, 46.6], [51.4, 43.2], [46.8, 37.8], [44.8, 32.4], [45.6, 27.6]]));
-  const sc = size / 44;
-  /* At a small size, points that would fall closer than a quarter unit are left out. */
-  const far = (pts) => pts.filter((q, i, all) => i === 0 || Math.hypot(q[0] - all[i - 1][0], q[1] - all[i - 1][1]) * sc >= 0.3);
-  if (sc < 0.25) return `<g transform="translate(${f(cx - 63.2 * sc)} ${f(cy - 26.6 * sc)}) scale(${sc.toFixed(4)})"><path d="${path(far(thin([...LAYERS.body.subs[0].slice(2, 20), [64.4, 47.4], [57.6, 46.6], [51.4, 43.2], [46.8, 37.8], [44.8, 32.4], [45.6, 27.6]])))}" fill="#111111"/><path d="${path(far(thin(LAYERS.muzzle.subs[0])))}" fill="${paper}"/></g>`;
-  return `<g transform="translate(${f(cx - 63.2 * sc)} ${f(cy - 26.6 * sc)}) scale(${sc.toFixed(4)})"><path d="${head} ${P("tail-upper")} ${P("tail-lower")}" fill="#111111"/><path d="${P("band-line")} ${path(thin(LAYERS.muzzle.subs[0]))}" fill="${paper}"/></g>`;
+/* The site's own head, for a page that gives no picture: the mark's paths
+   (lib/og/picture.js), each point set to the nearest whole one of the 176
+   the head is drawn across and written as a step from the last, so it is
+   light. The smallest leaves out the parts too fine for it. */
+const FINE = /^(nose|ear|cheek|iris|pupil|glint|nostril-left|nostril-right|crease|lip|eye)$/;
+function steps(d) {
+  let x = 0, y = 0, out = "";
+  for (const [, c, rest] of d.matchAll(/([MLCZ])([^MLCZ]*)/g)) {
+    if (c === "Z") { out += "z"; continue; }
+    const n = (rest.match(/-?[\d.]+/g) || []).map((v) => Math.round(+v)), per = c === "C" ? 6 : 2;
+    for (let i = 0; i < n.length; i += per) {
+      const q = n.slice(i, i + per).map((v, k) => (c === "M" ? v : v - (k % 2 ? y : x)));
+      out += (c === "M" ? "M" : c.toLowerCase()) + q.join(" ").replace(/ -/g, "-");
+      x = n[i + per - 2]; y = n[i + per - 1];
+    }
+  }
+  return out;
 }
-function figure(shape, cx, cy, r, capC, small) {
+let own = null;
+function ownHead(small) {
+  if (!own) own = [...markSvg({ cut: "head", disc: false, ink: "#111111", paper: "#FFFFFF", size: 24 }).matchAll(/<path data-part="([^"]*)" ([^>]*?) ?d="([^"]*)"\/>/g)].map(([, id, paint, d]) => ({ id, paint: paint.replace(/#111111/g, "#111").replace(/#FFFFFF/g, "#FFF"), d: steps(d) }));
+  return `<svg viewBox="250 70 176 176" width="1" height="1"><clipPath id="§c"><circle cx="338" cy="158" r="88"/></clipPath><g clip-path="url(#§c)">${own.filter((q) => !small || !FINE.test(q.id)).map((q) => `<path ${q.paint} d="${q.d}"/>`).join("")}</g></svg>`;
+}
+/* The picture in its circle, `d` across: the one a page gives (the reader's
+   own, keyboards/face-key.js), or the site's own head. */
+function faceOn(cx, cy, d, face, small) {
+  const at = (v) => f(v - d / 2);
+  return `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(d / 2 + 0.5)}" fill="#111111"/><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(d / 2)}" fill="#FFFFFF"/>`
+    + (face || ownHead(small)).replace(/^<svg ([^>]*?)width="[^"]*" height="[^"]*"/, (m, b) => `<svg ${b}x="${at(cx)}" y="${at(cy)}" width="${f(d)}" height="${f(d)}"`);
+}
+function figure(shape, cx, cy, r, small, face) {
   const w = small ? 1 : 1.2;
   if (shape === "banana") {
     const d = `M${f(cx - r)} ${f(cy - r * 0.35)}C${f(cx - r * 0.55)} ${f(cy + r * 1.05)} ${f(cx + r * 0.75)} ${f(cy + r * 0.9)} ${f(cx + r)} ${f(cy - r * 0.75)}C${f(cx + r * 0.45)} ${f(cy + r * 0.2)} ${f(cx - r * 0.4)} ${f(cy + r * 0.25)} ${f(cx - r)} ${f(cy - r * 0.35)}Z`;
@@ -214,11 +234,11 @@ function figure(shape, cx, cy, r, capC, small) {
     return p(`M${a}C${f(cx - r * 1.2)} ${f(cy - r * 0.45)} ${f(cx - r * 0.2)} ${f(cy - r * 0.85)} ${b}C${f(cx + r * 1.05)} ${f(cy + r * 0.5)} ${f(cx + r * 0.3)} ${f(cy + r)} ${a}Z`, G, ol(w))
       + (small ? "" : p(`M${b}C${f(cx + r * 1.05)} ${f(cy + r * 0.5)} ${f(cx + r * 0.3)} ${f(cy + r)} ${a}C${f(cx - r * 0.2)} ${f(cy + r * 0.45)} ${f(cx + r * 0.6)} ${f(cy - r * 0.1)} ${b}Z`, lo(G)) + line(`M${a}L${b}`, hi(G), 0.9));
   }
-  return gorillaHead(cx, cy, r * 2.05, capC);
+  return faceOn(cx, cy, r * 2.3, face, small);
 }
-function artisan(k, def) {
+function artisan(k, def, face) {
   const shape = (def.artisan && def.artisan.shape) || "gorilla", c = (ARTISAN[shape] || ARTISAN.gorilla).cap;
-  return { s: cap(5.4, 7.4, 37.2, 33.2, c, figure(shape, 24, 20, 8.8, c)), s24: cap24(c, figure(shape, 12, 10.1, 4, c, true)), ...declare(c) };
+  return { s: cap(5.4, 7.4, 37.2, 33.2, c, figure(shape, 24, 20, 8.8, false, face)), s24: cap24(c, figure(shape, 12, 10.1, 4, true, face)), ...declare(c) };
 }
 
 /* A coiled cable, with its two plugs. */
@@ -352,5 +372,5 @@ const DRAW = { keycaps, cases: caseOf, artisan, cables: cable, rests: rest, prof
 export { svgOf } from "./kit.mjs";
 export function keyboardPortrait(item) {
   const k = `§${String(item.id).replace(/[^a-z0-9]/gi, "")}`;
-  return (DRAW[item.group] || board)(k, item.def || {});
+  return (DRAW[item.group] || board)(k, item.def || {}, item.face || "");
 }

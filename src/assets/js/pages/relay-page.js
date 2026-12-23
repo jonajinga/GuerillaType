@@ -188,8 +188,14 @@ export function mountRelay() {
     act((m) => m.startRelay(current.group.id), "The relay is on. Each part opens when the one before it is typed.")
       .finally(() => { start.disabled = false; });
   });
-  if (leave) leave.addEventListener("click", () => {
+  if (leave) leave.addEventListener("click", async () => {
     if (!current || !current.relay) return;
+    const { confirmModal } = await import("../util/modal.js");
+    if (!(await confirmModal({
+      title: "Leave the relay?",
+      message: "You cannot come back to it, and the next member takes any part of yours not typed yet.",
+      confirmLabel: "Leave the relay",
+    }))) return;
     act((m) => m.leaveRelay(current.relay.id), "You left the relay. The next member takes your part.");
   });
 
