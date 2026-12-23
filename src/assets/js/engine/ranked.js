@@ -178,8 +178,9 @@ export const TESTS = Object.freeze({
      ticket lasts as long as 500 words' does. */
   "year": T("words", 0, { fixed: "year", english: true, ttlMin: 45 }),
   "time-60-pn": T("time", 60, { decor: "pn" }),
-  /* A 60-second run for each code word list the site shows (the owner's
-     answer of 14 November): "code-js", "code-py"... */
+  /* A 60-second run for each code word list with a board (the owner's
+     answer of 14 November; scripts/build-ranked-quotes.mjs names them):
+     "code-js", "code-py"... */
   ...Object.fromEntries(CODE_LISTS.map((c) => [`code-${c}`, T("time", 60, { list: "code", code: c, english: true })])),
 });
 export { CODE_LISTS, CODE_LIST_NAMES };

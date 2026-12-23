@@ -57,7 +57,9 @@ const EXPECTED_LANGS = [
   // 2026-11-09: three more in Latin script and the first four written right to left.
   "sl", "sq", "bs", "ar", "he", "fa", "ur",
 ];
-const EXPECTED_CODE = ["go", "c", "java", "csharp", "kotlin", "swift", "php", "ruby", "lua", "dart", "yaml", "json"];
+const EXPECTED_CODE = ["go", "c", "java", "csharp", "kotlin", "swift", "php", "ruby", "lua", "dart", "yaml", "json",
+  // December 23, 2026: the forty of plans/word-lists.md, section 4.
+  "haskell", "elixir", "erlang", "scala", "clojure", "commonlisp", "scheme", "ocaml", "fsharp", "nix", "r", "julia", "matlab", "fortran", "cobol", "pascal", "perl", "prolog", "latex", "markdown", "zig", "nim", "crystal", "objectivec", "groovy", "powershell", "visualbasic", "asm", "armasm", "regex", "verilog", "vhdl", "glsl", "wgsl", "graphql", "terraform", "dockerfile", "vim", "git", "unix"];
 /* Licences this project may ship word data under. NonCommercial,
    NoDerivatives and the GPL family (GPL, LGPL, AGPL) are refused by name
    so a careless edit to the language table fails here rather than in a
@@ -288,7 +290,7 @@ for (const l of LANGUAGES) {
 
 console.log("\n## D. Code lists");
 const codeMissing = EXPECTED_CODE.filter((c) => !byId.has(`code-${c}`));
-chk(codeMissing.length === 0, "the twelve new code lists are registered", few(codeMissing));
+chk(codeMissing.length === 0, `the ${EXPECTED_CODE.length} newer code lists are registered`, few(codeMissing));
 const nonAscii = wordlists.filter((l) => l.id.startsWith("code-") && l.words.some((w) => /[^\x20-\x7E]/.test(w))).map((l) => l.id);
 chk(nonAscii.length === 0, "code lists are printable ASCII", few(nonAscii));
 

@@ -287,3 +287,12 @@ The same import checked English 1k to 50k and advanced against the dictionary's 
 `medical-roots` (615 entries) and `medical-abbreviations` (355) were written for the site from general knowledge, since no database holds either under CC0. They carry the site's own CC0. A second reader read both whole: three roots and five abbreviations were mended or left out, and 79 were added.
 
 A beginning ends with its hyphen and an ending starts with one. Left out of the abbreviations: those that American guidance on safe prescribing asks people not to write, as the readers knew them (QHS, SC, SQ, OD, OS, OU, tPA, and MS among them), and any that would be out of place in a classroom. Neither list is a guide to what may be written on a chart, and no page says that it is.
+
+## 11. Forty more code lists (2026-12-23)
+
+`code-haskell` to `code-unix`: 40 lists, 6,717 entries, written fresh from what each language's own specification and manual hold, and copied from no list. They are the project's own work and carry its CC0. A second reader then read every list whole. Perl, Nix, Git, regular expressions, and a part of the Unix and x86 lists were tried on a machine; the rest were judged by reading alone.
+
+- Left out of Git, Unix, Vim, and Dockerfile: commands that destroy files or work if a learner runs them, such as a forced delete, a hard reset, and a forced clean.
+- Some entries belong to one flavor or one version: the regular expressions mix flavors, the Prolog list has names beyond the standard, the x86 list mixes directives of two assemblers, and the Pascal list has Object Pascal's names.
+- Markdown has 92 entries and Dockerfile 107, since the notations are small. Neither was filled out.
+- None of the forty has a leaderboard. A board is a decision of the account service, so `scripts/build-ranked-quotes.mjs` now names the twenty lists that have one. Each new list does bring its challenge ladder and its drills, which are made from the lists.
