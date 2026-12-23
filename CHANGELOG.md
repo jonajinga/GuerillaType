@@ -124,7 +124,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release TBA (M8): the races and the games (2026-12-22)
 
-- plans/motion-2.md, M8. In a live race the other cursor closes the difference between a guess and the place that arrives over 150 ms (live-run.js, theirShown); it hopped 9 to 40 px twice a second. At the finish the line about the racer beside you and the line between races have their room from the first paint, so Race again stays where it is. A replay not yet begun shows the final places, where every racer wore place 1.
+- plans/motion-2.md, M8. In a live race the other cursor closes the difference between a guess and the place that arrives over 150 ms (live-run.js, theirShown); it hopped 9 to 40 px twice a second. At the finish the line about the racer beside you and the line between races have their room from the first paint, so Race again stays where it is.
 - games/shell.js plays a late frame in pieces of 50 ms and draws once, so a round's clock keeps real time on a slow phone: with every frame held up 90 ms it ran at 0.52 to 0.54 of it in Fireworks, Keep the Fire and Star Shooter, and at 1.00 to 1.01 now. A frame more than a quarter of a second late is still not made up.
 - Keep the Fire: a creature thrown back goes out over some 200 ms, with its word; the plates and the keeper ease by time and not by the frame.
 - Typing Race's strip shows a whole speed four times a second. A game's end card arrives as the results card does, and the score alone counts.
