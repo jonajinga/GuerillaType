@@ -159,6 +159,7 @@ describe("a keeper who deletes their account", () => {
     expect((await camps(b)).groups[0]).toMatchObject({ id, mine: false });
     /* b still has the notice of the bracket, now from the new keeper. */
     expect(await count("SELECT COUNT(*) AS n FROM notices WHERE user_id = ? AND from_id = ? AND kind = 'bracket'", b.u.id, c.u.id)).toBe(1);
+    expect(await count("SELECT COUNT(*) AS n FROM notices WHERE user_id = ? AND from_id = ? AND kind = 'camp_keeper'", c.u.id, c.u.id)).toBe(1);
     /* The new keeper can start a race once the old one is over. */
     await env.DB.prepare("UPDATE group_races SET ends_at = ? WHERE group_id = ?").bind(new Date(Date.now() - DAY).toISOString(), id).run();
     expect((await call("POST", `/groups/${id}/race`, c.h)).status).toBe(200);
@@ -193,6 +194,13 @@ describe("a keeper who deletes their account", () => {
     const r = await call("DELETE", `/groups/${id}?pass=1`, a.h);
     expect(await r.json<any>()).toEqual({ ok: true, to: b.u.handle });
     expect((await camps(b)).groups[0]).toMatchObject({ id, mine: true, members: [{ handle: b.u.handle }] });
+    /* b is told, and not who left; nobody else is. */
+    const box = async (w: Who) => (await (await call("GET", "/inbox", w.h)).json<any>()).notices.filter((n: any) => n.kind === "camp_keeper");
+    const word = await box(b);
+    expect(word.length).toBe(1);
+    expect(word[0]).toMatchObject({ from: null, pic: null, data: { name: expect.any(String) } });
+    expect(JSON.stringify(word)).not.toContain(a.u.handle);
+    expect([await box(a), await box(c)]).toEqual([[], []]);
     const left = (await camps(a)).groups;
     expect(left.map((x: any) => [x.id, x.mine])).toEqual([[other, true]]);
     expect(await count("SELECT COUNT(*) AS n FROM group_races WHERE group_id = ? AND starter_id = ?", id, b.u.id)).toBe(1);

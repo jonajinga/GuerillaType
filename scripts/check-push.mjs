@@ -204,7 +204,12 @@ console.log("\n## S. The service's source");
   const deskOk = /INSERT INTO notices/.test(deskNotice) && /await pushNotice\(env, \{ id, user_id: owner, from_id: owner, kind: "desk", data, ref: m\.id \}\)/.test(deskNotice)
     && (desk.match(/INSERT INTO notices/g) || []).length === 1;
   chk(deskOk, "the desk's notice goes to the push hook itself, and is the messages routes' one notice written past putNotice");
-  chk(writes.filter((f) => f !== "messages/routes.ts").length === 0, "nothing else writes a notice past the hook", writes.join(", "));
+  /* Word that a camp is yours is written in the batch that passes it on,
+     and goes to the hook when that batch is done. */
+  const camps = read("workers/api/src/social/groups.ts");
+  chk((camps.match(/INSERT INTO notices/g) || []).length === 1 && /pushStored\(env, \{ kind: "camp_keeper", ref \}\)/.test(camps) && /tellKeepers\(env, \[id\]\)/.test(camps) && /tellKeepers\(env, camps\)/.test(read("workers/api/src/auth/routes.ts")),
+    "a camp's new keeper is told through the hook, once the camp is theirs");
+  chk(writes.filter((f) => f !== "messages/routes.ts" && f !== "social/groups.ts").length === 0, "nothing else writes a notice past the hook", writes.join(", "));
   const send = read("workers/api/src/push/send.ts");
   const payloads = [...send.matchAll(/sendTo\(env, d, ([^,]+\([^)]*\)[^,]*),/g)].map((m) => m[1]);
   chk(payloads.length === 2 && payloads.every((x) => /^payloadFor\(/.test(x)), "what is sent is payloadFor's alone", payloads.join(" | "));

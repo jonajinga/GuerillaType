@@ -1,6 +1,7 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso, randomToken } from "../crypto.js";
+import { pushStored } from "../push/send.js";
 import { generateGroupName } from "../auth/handle.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, putAsk, spendSend } from "./inbox.js";
@@ -223,6 +224,7 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
     /* The others all left in that moment. */
     if (!now || now.owner_id === user.id) throw new HttpError(409, "changed", "The camp changed just now. Reload the page and try again.");
     to = now.handle;
+    ctx.waitUntil(tellKeepers(env, [id]));
   }
   if (g.owner_id === user.id && !others) {
     /* Its races and their runs go with it (release 41e), and its
@@ -442,8 +444,7 @@ async function dropIdleTime(env: Env, userId: string): Promise<void> {
 
    With `only`, that one camp alone: its keeper is leaving it (close). */
 export function passOnStatements(env: Env, userId: string, only: string | null = null): D1PreparedStatement[] {
-  const heir = env.DB.prepare(
-    `UPDATE friend_groups SET owner_id = (
+  const next = `(
        SELECT m.user_id FROM group_members m
         WHERE m.group_id = friend_groups.id AND m.joined = 1 AND m.user_id != ?1
         ORDER BY
@@ -452,7 +453,17 @@ export function passOnStatements(env: Env, userId: string, only: string | null =
                    WHERE o.group_id = m.group_id AND o.joined = 1 AND o.user_id NOT IN (m.user_id, ?1)),
           NOT EXISTS (SELECT 1 FROM week_time w WHERE w.user_id = m.user_id AND w.secs > 0 AND w.week IN (?2, ?3)),
           m.at, m.user_id
-        LIMIT 1)
+        LIMIT 1)`;
+  /* First a line in the inbox of whoever is next, while the camp still
+     says whose it was; it stands once the camp is theirs. */
+  const told = env.DB.prepare(
+    `INSERT INTO notices (id, user_id, from_id, kind, data, ref, at)
+     SELECT lower(hex(randomblob(8))), heir, heir, 'camp_keeper', json_object('name', name), id, ?5
+       FROM (SELECT id, name, ${next} AS heir FROM friend_groups WHERE owner_id = ?1 AND (?4 IS NULL OR id = ?4))
+      WHERE heir IS NOT NULL`,
+  ).bind(userId, weekOf(), weekOf(Date.now() - 7 * DAY_MS), only, nowIso());
+  const heir = env.DB.prepare(
+    `UPDATE friend_groups SET owner_id = ${next}
      WHERE owner_id = ?1 AND (?4 IS NULL OR id = ?4)
        AND EXISTS (SELECT 1 FROM group_members x WHERE x.group_id = friend_groups.id AND x.joined = 1 AND x.user_id != ?1)`,
   ).bind(userId, weekOf(), weekOf(Date.now() - 7 * DAY_MS), only);
@@ -474,8 +485,15 @@ export function passOnStatements(env: Env, userId: string, only: string | null =
                                                       OR (b.blocked_id = notices.user_id AND b.user_id = ${keeper}))`,
       ).bind(userId, only);
     });
-  return [heir, ...started, ...notices];
+  return [told, heir, ...started, ...notices];
 }
+
+/* The new keepers' devices, told once the batch is done. */
+export async function tellKeepers(env: Env, ids: string[]): Promise<void> {
+  for (const ref of ids) await pushStored(env, { kind: "camp_keeper", ref });
+}
+export const campsKept = async (env: Env, userId: string): Promise<string[]> =>
+  ((await env.DB.prepare(`SELECT id FROM friend_groups WHERE owner_id = ?`).bind(userId).all<{ id: string }>()).results ?? []).map((r) => r.id);
 
 export const weekTimeCutoff = () => weekOf(Date.now() - WEEK_TIME_KEEP_DAYS * DAY_MS);
 

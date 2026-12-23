@@ -48,6 +48,6 @@ A camp can also race, play a bracket or a relay, fight a shared boss, and enter 
 {% endif -%}
 ### Leave a camp
 
-Anyone can leave, and the camp goes on. When the person who made it leaves, it passes to another member: one who typed this week or last, and of those the one longest in it. The camp keeps its fire, its books, and its marks. The person who has the camp can also remove someone.
+Anyone can leave, and the camp goes on. When the person who made it leaves, it passes to another member: one who typed this week or last, and of those the one longest in it. A line in their inbox tells them. The camp keeps its fire, its books, and its marks. The person who has the camp can also remove someone.
 
 A camp with others in it cannot be closed. When you are the only one left, **Close the camp** deletes it.

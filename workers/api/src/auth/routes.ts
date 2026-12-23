@@ -10,7 +10,7 @@ import { sweepUserPrefix } from "../sweep.js";
 import { dropSessionDevice, dropUserDevices, dropUserDevicesStep, ensurePushTable } from "../push/store.js";
 import { isOwnerAccount } from "../social/owner-picture.js";
 import { testCoinsOf } from "../social/test-coins.js";
-import { passOnStatements } from "../social/groups.js";
+import { campsKept, passOnStatements, tellKeepers } from "../social/groups.js";
 import type { Env } from "../env.js";
 
 /* Only same-origin app paths.
@@ -254,7 +254,7 @@ export async function deleteAccount(request: Request, env: Env, ctx: ExecutionCo
      table is made first, so a missing one cannot fail the deletion. */
   await ensurePushTable(env);
   /* Its id and codename leave the races that kept them (live/forget.ts). */
-  const races = await forgetRacer(env, user.id);
+  const races = await forgetRacer(env, user.id), camps = await campsKept(env, user.id);
   await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO deleted_users (id, deleted_at) VALUES (?, ?)
@@ -267,6 +267,8 @@ export async function deleteAccount(request: Request, env: Env, ctx: ExecutionCo
     ...passOnStatements(env, user.id),
     env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(user.id),
   ]);
+
+  ctx.waitUntil(tellKeepers(env, camps));
 
   // The account is already gone, and the person has no session left to
   // retry with, so a failure here is not theirs to see: it would only

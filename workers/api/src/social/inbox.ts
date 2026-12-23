@@ -130,7 +130,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "live_duel", "welcome", "owner_friend", "trade", "wish", "gift", "gift_news", "exchange", "chat", "letter", "daily_race", "past_race", "play_ask"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "live_duel", "welcome", "owner_friend", "trade", "wish", "gift", "gift_news", "exchange", "chat", "letter", "daily_race", "past_race", "play_ask", "camp_keeper"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -147,12 +147,17 @@ export type Kind = typeof KINDS[number];
    one notice for the whole race, and shows the race's state as it is
    now: open, typed or ended.
 
+   Word that a camp is yours to keep (social/groups.ts, passOnStatements)
+   stands while it is. It is from nobody: its sender is the person told,
+   so it does not say who left.
+
    A bracket's notice and a relay's (release 68, social/bracket.ts and
    relay.ts) stand the same way, while the bracket or relay is there and
    you are in its group. Each is one notice, which comes back unread when
    a duel of the bracket, or a part of the relay, is yours to type. */
 export const ASK_KINDS = ["group_invite", "partner_ask", "book_ask"] as const;
-const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board', 'bracket', 'relay', 'desk', 'friend_ask', 'owner_friend', 'wish', 'gift', 'exchange')
+const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board', 'bracket', 'relay', 'desk', 'friend_ask', 'owner_friend', 'wish', 'gift', 'exchange', 'camp_keeper')
+  OR (n.kind = 'camp_keeper' AND EXISTS (SELECT 1 FROM friend_groups kg WHERE kg.id = n.ref AND kg.owner_id = n.user_id))
   OR (n.kind = 'exchange' AND EXISTS (SELECT 1 FROM exchanges ex JOIN exchange_people ep ON ep.exchange_id = ex.id
         WHERE ex.id = n.ref AND ep.user_id = n.user_id AND (n.data NOT LIKE '%"invite"%' OR (ep.joined = 0 AND ex.state = 'open'))))
   OR (n.kind = 'gift' AND EXISTS (SELECT 1 FROM gifts gi WHERE gi.id = n.ref AND gi.to_id = n.user_id))

@@ -19,7 +19,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release TBA (camp-keeper): a camp outlives the one who made it (2026-12-23)
 
-- The keeper of a camp can leave it. DELETE /groups/:id?pass=1 hands that one camp on by the rule a deleted account uses (passOnStatements, now with one camp or all), then takes the person out as any member, and says who keeps it. Without pass=1, a camp others are in answers 409 and nothing is done, so an older page cannot close it. With nobody else joined it closes, as before. No migration.
+- The keeper of a camp can leave it. DELETE /groups/:id?pass=1 hands that one camp on by the rule a deleted account uses (passOnStatements, now with one camp or all), then takes the person out as any member, and says who keeps it. Without pass=1, a camp others are in answers 409 and nothing is done, so an older page cannot close it. With nobody else joined it closes, as before. The new keeper has one line in the inbox, a notice of its own kind (camp_keeper), which does not say who left. No migration.
 - A shared boss comes at once, for what is left of the week, and not the next Monday. In a week the camp has already beaten one, the new one waits for Monday, so one mark is never read as another boss's.
 
 ## Release TBA (together): one page for your groups (2026-12-23)
