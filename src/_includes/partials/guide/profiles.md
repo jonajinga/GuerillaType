@@ -19,7 +19,7 @@ Make a profile for each person. With an account signed in, each profile chooses 
 - **One that speaks** counts for the account. Others see its picture, rank and runs, its points and coins are the account's, and its runs go on the boards.
 - **One that does not** keeps its runs, bests and coins to itself. A page where that matters, such as Ranked runs or Race, says so and offers to change profile.
 
-When you make a profile, the site asks whether it is for you or for someone else. Yours speaks, and someone else's does not. If you have a profile for each language or keyboard, turn them all on. The switches are under **Profiles that speak for your account**, on [You → Account](/you/account/#speaks), once this browser has two profiles.
+When you make a profile, the site asks whether it is for you or for someone else. Yours speaks, and someone else's does not. If you have a profile for each language or keyboard, turn them all on. The switches are under **Profiles that speak for your account**, on [You, Account](/you/account/#speaks), once this browser has two profiles.
 
 If you had several profiles before the site asked, the one your public page comes from speaks, and a notice shows once with a switch for each of the others.
 
