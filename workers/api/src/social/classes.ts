@@ -10,6 +10,8 @@ import {
   CLASS_FIELDS, CODE_DIGITS, CODE_LETTERS, KEEP_DAYS, KEY_RE, MAX_CLASSES, MAX_PUPILS, PUPIL_RE,
   checkSummary, checkWork, normalizeCode,
 } from "../../../../src/assets/js/social/classes.js";
+import { pieceOf } from "../../../../src/assets/js/social/class-pieces.js";
+import { stageOf } from "../../../../src/assets/js/engine/course.js";
 
 /* Classes (release 75; plans/boards.md, "School features", S.1 A to
    S.7 A). A teacher's account makes a class after ticking that they are
@@ -90,6 +92,19 @@ export function workOf(row: WorkRow): { id: string; at: string; work: unknown } 
   let w: unknown = null;
   try { w = checkWork(JSON.parse(row.work)); } catch { w = null; }
   return w ? { id: row.work_id, at: row.work_at, work: w } : null;
+}
+
+/* The work for a pupil's or a member's own page. A page opened before
+   there were pieces (social/class-pieces.js) knows only the older kinds
+   and would show a card with no name, so unless the page says that it
+   knows pieces, it is given the stage the piece is part of: its card
+   reads right, and its first lesson not passed is the course's next. The
+   work's id is the same, so nobody does it twice. */
+export function workFor(row: WorkRow, request: Request) {
+  const w = workOf(row), p = w && (w.work as { kind: string; piece?: number });
+  if (!w || !p || p.kind !== "piece" || new URL(request.url).searchParams.has("pieces")) return w;
+  const stage = stageOf(pieceOf(p.piece!)!.ids[0]!);
+  return { ...w, work: { kind: "stage", stage: stage!.index + 1 } };
 }
 
 /* The work a body names, or a refusal. */
@@ -363,7 +378,7 @@ export async function join(request: Request, env: Env): Promise<Response> {
   const me = await addNamed(env, "class_pupils", "class_id", c.id, MAX_PUPILS, { id: pupil, key_hash: await sha256Hex(key), joined_at: at });
   if (!me) throw new HttpError(409, "full", `A class holds up to ${MAX_PUPILS} pupils. Ask your teacher.`);
   await env.DB.prepare(`UPDATE classes SET visited_at = ? WHERE id = ?`).bind(at, c.id).run();
-  return json({ pupil, key, name: c.name, me, work: workOf(c) }, request, env, { status: 201 });
+  return json({ pupil, key, name: c.name, me, work: workFor(c, request) }, request, env, { status: 201 });
 }
 
 type PupilRow = { id: string; class_id: string; key_hash: string; name: string };
@@ -393,7 +408,7 @@ export async function putMe(request: Request, env: Env): Promise<Response> {
       .bind(text, week, at, id, text, week));
   }
   await env.DB.batch(writes);
-  return json({ name: c.name, me: p.name, work: workOf(c) }, request, env, { headers: { "Cache-Control": "no-store" } });
+  return json({ name: c.name, me: p.name, work: workFor(c, request) }, request, env, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function leave(request: Request, env: Env): Promise<Response> {

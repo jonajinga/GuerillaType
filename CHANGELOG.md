@@ -23,7 +23,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A piece of work may be named for its keys (social/class-pieces.js, kind "piece"): 11 pieces, from F and J to every letter. A piece's place in the list is permanent.
 - The bridge is counted from the summaries the class page reads already. The class is read every 10 seconds while it joins (10 minutes at most), every half minute at the bridge, and not at all between.
 - The owner's decision of December 23, 2026: CLAUDE.md and docs/rules.md name the bridge as a stage with its own ground and five colors, where the gorilla may walk, with no sound.
+- A pupil's page from before this release does not know the new kind of work, so the service gives it the stage the piece is part of, under the same id (workFor, social/classes.ts).
 - The new gate, `class-lesson`, reads every key of every piece on every keyboard offered, and plays a lesson in a browser.
+
+## The timing gate looks again before it fails (2026-12-23)
+
+- typing-perf runs a case over its limit twice more and judges it by the middle of the three, and prints all three. One run can stray far: 4.0 ms was read once where the median was 0.9, since the 99th percentile of 145 keys is the second slowest key alone. The limit is still 4.0 ms.
+- So that noise cannot hide a slow drift, a line at the end counts the cases that needed it and names them. More than five fail the gate, whatever the middles say. What is not a time must be right in every run.
+- scripts/lib/second-look.mjs holds the rule, and the gate tries it on made-up readings first.
+- No What's new entry: a visitor sees nothing new.
+
+## A word is learned after its key, not inside it (2026-12-23)
+
+- Since slips S3 the adaptive model learns a word when its space falls, and counted every letter of it inside that one key: 0.8 ms more on the first word of a run. The key ends first now and the word is learned straight after it (typing-engine.js, _feedSoon and _learn), before any other key is read, so the model is told the same things in the same order.
+- Gate: word-line types 600 random runs both ways and asks that the model is told the same, and nothing inside the key that closes a word.
+- No What's new entry: a visitor sees nothing new.
 
 ## Release TBA (long-facts-inventions): fifty long facts about inventions (2026-12-23)
 

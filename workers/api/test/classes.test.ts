@@ -291,4 +291,16 @@ describe("leaving and keeping (S.6 A)", () => {
     const { r } = await joinClass(c.code);
     expect(r.status).toBe(409);
   });
+
+  it("gives a page from before pieces the stage its piece is part of, under the same id", async () => {
+    const t = await signIn();
+    const c = await makeClass(t);
+    const { body: p } = await joinClass(c.code);
+    for (const [piece, stage] of [[2, 1], [11, 2]]) {
+      const set = await (await call("PUT", `/classes/${c.id}/work`, t.h, { work: { kind: "piece", piece } })).json<any>();
+      const ask = async (q: string) => (await (await call("PUT", `/pupils/me${q}`, anonHeaders(), { pupil: p.pupil, key: p.key })).json<any>()).work;
+      expect(await ask("?pieces=1")).toEqual(set.work);
+      expect(await ask("")).toEqual({ ...set.work, work: { kind: "stage", stage } });
+    }
+  });
 });

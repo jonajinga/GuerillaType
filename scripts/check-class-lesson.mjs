@@ -28,7 +28,7 @@ import { handTarget } from "../src/assets/js/viz/hand-guide.js";
 import { PIECES, pieceName } from "../src/assets/js/social/class-pieces.js";
 import * as C from "../src/assets/js/social/classes.js";
 import { PLANKS, bridgeScene, fingerWords, gorillaAt, handsScene, planksFor } from "../src/assets/js/viz/lesson-scenes.js";
-import { KEY, STEPS, keysOn, layoutsFor, nextPiece, taughtBefore, typedSince } from "../src/assets/js/pages/class-lesson.js";
+import { KEY, STEPS, keysOn, layoutsFor, nextPiece, tally, tallyFrom, taughtBefore } from "../src/assets/js/pages/class-lesson.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(join(ROOT, f), "utf8");
@@ -83,7 +83,12 @@ console.log("\n## B. The drawings");
   const at = [0, 1, 13, PLANKS].map(gorillaAt);
   chk(grows && at.every((g, i) => g.x > 0 && g.x < 1 && g.y > 0 && g.y < 1 && (!i || g.x > at[i - 1].x)), "it only grows, and the gorilla goes along it");
   chk((bridgeScene(5, "fj").match(/class="lb-key"/g) || []).length === PLANKS && (bridgeScene(5, "fj").match(/ hidden /g) || []).length === PLANKS - 5, "the keys laid are the ones shown");
-  chk(typedSince([{ id: "a", summary: { mins: 12 } }, { id: "b", summary: null }, { id: "c", summary: { mins: 3 } }, { id: "d", summary: { mins: 1 } }], { a: 10, d: 40 }) === 5, "minutes count from the lesson's start, a late pupil's from none, and a new week takes nothing away");
+  {
+    const at = (o) => Object.entries(o).map(([id, mins]) => ({ id, summary: mins == null ? null : { mins } }));
+    let t = tallyFrom(at({ a: 10, d: 40 }));
+    const sums = [{ a: 12, b: null, d: 40 }, { a: 12, c: 3, d: 41 }, { a: 12, c: 3, d: 41 }, { a: 2, c: 0, d: 1 }, { a: 5 }].map((o) => (t = tally(t, at(o))).sum);
+    chk(J(sums) === J([2, 6, 6, 9, 12]), "minutes count from the start, a late pupil's from none; a Monday, or a pupil taken out, takes nothing away", J(sums));
+  }
   const css = read("src/assets/css/partials/pages/class-lesson.css");
   const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
@@ -194,6 +199,41 @@ if (B) {
       chk(!(await p.$("#class-lesson[open]")) && (await p.evaluate((k) => sessionStorage.getItem(k), KEY)) === null, "End closes it, and the tab forgets it");
       chk(asked.filter((a) => a.startsWith("PUT")).length === 1 && asked.every((a) => /^(GET \/classes\/c1|PUT \/classes\/c1\/work)$/.test(a)), "one thing was set, and nothing else sent", J([...new Set(asked)]));
       chk(!errors.length, "no page errors", errors.join(" | "));
+      await ctx.close();
+    }
+    /* The shapes of many projectors, with a full room, and at 200 percent. */
+    for (const [w, h, what] of [[1024, 768, "1024x768"], [1280, 720, "1280x720"], [640, 360, "1280x720 at 200 percent"]]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
+      const p = await ctx.newPage(), pupils = Array.from({ length: 35 }, (_, i) => ({ id: `p${i}`, name: `Amber ${i}`, summary: null }));
+      let work = null;
+      await p.route(`${API}/**`, async (r) => {
+        const q = r.request(), u = new URL(q.url()), send = (body, status = 200) => r.fulfill({ status, headers: cors, contentType: "application/json", body: J(body) });
+        if (q.method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+        if (u.pathname === "/auth/me") return send({ user: ME, expiresAt: new Date(Date.now() + 864e5).toISOString() });
+        if (u.pathname === "/classes/c1/work") { work = { id: "w".repeat(16), at: new Date().toISOString(), work: q.postDataJSON().work }; return send({ work }); }
+        if (u.pathname === "/classes/c1") return send({ id: "c1", name: "Quiet Otters", code: "QTR-4827", work, pupils, max: 40 });
+        return send({ error: "not_found", message: "No such endpoint." }, 404);
+      });
+      await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+      await p.evaluate((s) => localStorage.setItem("tt:session.v1", s), J({ user: ME, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() }));
+      await p.goto(`${B}/classes/class/?id=c1`, { waitUntil: "load" });
+      await p.waitForSelector("#class-view:not([hidden])", { timeout: 15000 });
+      await p.click("#lesson-open");
+      await p.waitForSelector("#lesson-sheet[open]", { timeout: 10000 });
+      await p.click("#lesson-start");
+      await p.waitForSelector("#class-lesson[open]", { timeout: 10000 });
+      const bad = [];
+      for (let i = 0; i < 6; i++) {
+        const c = await p.evaluate(() => {
+          const d = document.getElementById("class-lesson"), n = document.getElementById("lesson-next").getBoundingClientRect(), box = (e) => e.getBoundingClientRect();
+          const out = [...d.querySelectorAll("p,h2,button,.disc,.ls-hands")].filter((e) => e.offsetParent !== null && !e.classList.contains("visually-hidden") && e.textContent.trim() && (box(e).right > innerWidth + 1 || box(e).left < -1)).map((e) => e.id || e.className);
+          return { at: d.dataset.at, tall: d.scrollHeight - d.clientHeight, wide: d.scrollWidth - d.clientWidth, out, next: n.top >= 0 && n.bottom <= innerHeight };
+        });
+        /* At 200 percent a step may scroll, but never sideways, and Next is in view. */
+        if (c.wide > 0 || c.out.length || !c.next || (w > 700 && c.tall > 1)) bad.push(c);
+        if (i < 5) await p.click("#lesson-next");
+      }
+      chk(!bad.length, `${what}, 35 pupils: every step fits, with Next in view`, J(bad));
       await ctx.close();
     }
     await browser.close();

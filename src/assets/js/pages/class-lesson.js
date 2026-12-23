@@ -50,12 +50,21 @@ export function nextPiece(d) {
   const all = d.pupils.length > 0 && d.pupils.every((p) => didWork(p, d.work));
   return all ? Math.min(PIECES.length, w.piece + 1) : w.piece;
 }
-/* What the class has typed since the lesson began: `since` is each
-   pupil's minutes then, and a pupil who joined later began with none. */
-export function typedSince(pupils, since) {
-  let mins = 0;
-  for (const p of pupils) mins += Math.max(0, ((p.summary && p.summary.mins) || 0) - ((since && since[p.id]) || 0));
-  return mins;
+/* What the class has typed since the lesson began. `last` is each pupil's
+   minutes this week when the class was last read, and `sum` what has been
+   added since the start; a pupil who joined later began with none. The
+   week's minutes begin again on Monday, and a pupil may be taken out:
+   neither takes anything from the sum. */
+const minsOf = (p) => (p.summary && p.summary.mins) || 0;
+export const tallyFrom = (pupils) => ({ sum: 0, last: Object.fromEntries(pupils.map((p) => [p.id, minsOf(p)])) });
+export function tally({ sum, last }, pupils) {
+  const now = { ...last };
+  for (const p of pupils) {
+    const was = last[p.id] || 0, is = minsOf(p);
+    sum += is >= was ? is - was : is;
+    now[p.id] = is;
+  }
+  return { sum, last: now };
 }
 const minutesText = (n) => `${n.toLocaleString()} ${n === 1 ? "minute" : "minutes"}`;
 
@@ -108,7 +117,7 @@ export function wireLesson({ data, read, setWork, head }) {
     try {
       if (!(w && w.kind === "piece" && w.piece === n)) await setWork({ kind: "piece", piece: n });
     } catch (e) { say(e.message); return; } finally { go.disabled = false; }
-    at = { id: d.id, piece: n, layout: layout.value, step: 0, key: 0, done: 0, began: Date.now(), since: Object.fromEntries(d.pupils.map((p) => [p.id, (p.summary && p.summary.mins) || 0])) };
+    at = { id: d.id, piece: n, layout: layout.value, step: 0, key: 0, done: 0, began: Date.now(), typed: tallyFrom(d.pupils) };
     show();
   }
 
@@ -122,7 +131,9 @@ export function wireLesson({ data, read, setWork, head }) {
   const keys = () => keysOn(pieceOf(at.piece), at.layout);
   const count = () => {
     const d = data(), n = d.pupils.length;
-    return { n, mins: typedSince(d.pupils, at.since), done: d.pupils.filter((p) => didWork(p, d.work)).length };
+    at.typed = tally(at.typed, d.pupils);
+    keep();
+    return { n, mins: at.typed.sum, done: d.pupils.filter((p) => didWork(p, d.work)).length };
   };
 
   function draw() {

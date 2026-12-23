@@ -178,6 +178,12 @@ async function pressAuto(pg, { tap = false } = {}) {
     await pg.waitForTimeout(300);
   }
   await openOptions(pg);
+  /* A sheet slides in (M2 to M9), and a forced press does not wait for it:
+     let what moves come to rest, as a person's finger would. */
+  await pg.evaluate(() => {
+    const s = document.querySelector("dialog[open]");
+    return s ? Promise.all(s.getAnimations({ subtree: true }).filter((x) => x.effect && x.effect.getTiming().iterations !== Infinity).map((x) => x.finished.catch(() => {}))).then(() => {}) : null;
+  });
   if (tap) await pg.tap("#tt-autoadvance", { force: true });
   else await pg.click("#tt-autoadvance", { force: true, timeout: 5000 });
   await pg.waitForTimeout(50);

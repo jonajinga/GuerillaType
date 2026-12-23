@@ -198,6 +198,8 @@ import { extname, join, normalize, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { sectionOf } from "../src/assets/js/nav-current.js";
+import { isMoved } from "../lib/data-origin.js";
+import { MAX_FILES, MAX_WHOLE } from "./markdown-copies.mjs";
 
 const TASK = "menu-coverage";
 const PORT = Number(process.env.PORT) || 8100 + ([...TASK].reduce((a, c) => a + c.charCodeAt(0), 0) % 600);
@@ -216,15 +218,18 @@ process.on("unhandledRejection", (err) => {
 });
 
 /* The built site stays under Cloudflare Pages' 20,000 files in one
-   deployment (scripts/check-standard-ebooks.mjs, FILE_LIMIT), with a
-   margin. This check came from check-quarters-quick.mjs, which went with
+   deployment, with a margin. The reading data goes to the data host
+   (lib/data-origin.js), so it is counted by the whole's limit and not
+   among the files sent, as in check-markdown.mjs, F. This check came from check-quarters-quick.mjs, which went with
    the town (plans/back-to-2d.md, release four). It needs no browser. */
 {
-  const SITE_MAX = 19000;
-  const filesIn = (d) => readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? filesIn(join(d, e.name)) : 1), 0);
+  const filesIn = (d, rel = "/") => readdirSync(d, { withFileTypes: true }).reduce(([sent, all], e) => {
+    const [a, b] = e.isDirectory() ? filesIn(join(d, e.name), `${rel}${e.name}/`) : [isMoved(rel + e.name) ? 0 : 1, 1];
+    return [sent + a, all + b];
+  }, [0, 0]);
   if (existsSync(join(ROOT, "index.html"))) {
-    const n = filesIn(ROOT);
-    chk(n < SITE_MAX, `the built site has fewer than ${SITE_MAX.toLocaleString("en-US")} files (Cloudflare Pages takes 20,000 in a deployment)`, `${n.toLocaleString("en-US")} files`);
+    const [sent, all] = filesIn(ROOT), num = (n) => n.toLocaleString("en-US");
+    chk(sent <= MAX_FILES && all <= MAX_WHOLE, `the build sends at most ${num(MAX_FILES)} files, and holds at most ${num(MAX_WHOLE)} with the reading data (Cloudflare Pages takes 20,000 in a deployment)`, `${num(sent)} sent, ${num(all)} in all`);
   } else console.log("  (the built site's file count skipped: there is no _site. Run npm run build to check it.)");
 }
 
@@ -1755,6 +1760,13 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
   }
   const text = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
   const attr = (tag, name) => { const m = tag.match(new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`)); return m ? (m[1] ?? m[2] ?? m[3]) : null; };
+  /* The vote's page (release 633) and the two pages reached from the
+     workbench give their way back over the title. */
+  const OWN_BACK = {
+    "/board/vote/": { href: "/board/", label: index.get("/board/") },
+    "/keyboard/shelf/": { href: "/keyboard/", label: index.get("/keyboard/") },
+    "/keyboard/your-hands/": { href: "/keyboard/", label: index.get("/keyboard/") },
+  };
   const wrongItem = [], strayCrumb = [], wrongLd = [], strayLd = [], wrongGuide = [], wrongBack = [];
   let items = 0, guidePages = 0;
   for (const u of pages) {
@@ -1766,13 +1778,14 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     const named = panelItems.some((i) => i.href === u);
     /* A group's page of Settings (release 128) has its own way back,
        Settings at its top, and no breadcrumb (navigation.js, parentOf).
-       So do the pages under Your texts (release 487), and the vote's page
-       (release 633), whose one link back, over its title, is held here. */
-    if (u === "/board/vote/") {
+       So do the pages under Your texts (release 487), and the pages in
+       OWN_BACK, whose one link back, over the title, is held here. */
+    const own = OWN_BACK[u];
+    if (own) {
       const backs = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter((l) => /\bpage-title__back\b/.test(attr(l[1], "class") || ""));
-      if (!(backs.length === 1 && attr(backs[0][1], "href") === "/board/" && text(backs[0][2]) === index.get("/board/"))) wrongBack.push(`${u} ${backs.map((l) => `${attr(l[1], "href")}="${text(l[2])}"`).join(" ")}`);
+      if (!(backs.length === 1 && attr(backs[0][1], "href") === own.href && text(backs[0][2]) === own.label)) wrongBack.push(`${u} ${backs.map((l) => `${attr(l[1], "href")}="${text(l[2])}"`).join(" ")}`);
     }
-    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" && u !== "/board/vote/" ? { href: m[1], label: index.get(m[1]) } : null;
+    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" && !own ? { href: m[1], label: index.get(m[1]) } : null;
     let ld = null;
     try { ld = JSON.parse((html.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/) || [])[1] || "null"); } catch {}
     const graph = (ld && ld["@graph"]) || [];
@@ -1811,7 +1824,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
   }
   chk(items > 1500 && pages.length > items, "I. the item pages and the rest were read (sanity)", `${items} item pages of ${pages.length}`);
   chk(wrongItem.length === 0, "I. every item page has one link back, to its collection, named as the menu names it", wrongItem.slice(0, 4).join(" | "));
-  chk(wrongBack.length === 0, "I. the vote's page has one link back over its title, to Feedback, named as the menu names it", wrongBack.join(" | "));
+  chk(wrongBack.length === 0, "I. the vote's page and the workbench's two pages have one link back over the title, to the page they came from", wrongBack.join(" | "));
   chk(strayCrumb.length === 0, "I. no other page has a breadcrumb", strayCrumb.slice(0, 8).join(" "));
   chk(wrongLd.length === 0, "I. every item page's BreadcrumbList is Home, its collection and the item", wrongLd.slice(0, 4).join(" | "));
   chk(strayLd.length === 0, "I. no other page carries a BreadcrumbList", strayLd.slice(0, 8).join(" "));

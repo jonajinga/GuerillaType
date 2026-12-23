@@ -18,7 +18,7 @@ const anon = { quiet: true, anonymous: true };
 
 /* The maker's, and an account member's list. */
 /* GET /families -> { made: [{ id, name, members, goal, work }], joined: [{ id, name, me, goal, work }], max } */
-export const getFamilies = () => apiFetch("/families", { quiet: true });
+export const getFamilies = () => apiFetch("/families?pieces=1", { quiet: true });
 /* POST /families { adult: true } -> { id, name, code, until, goal } */
 export const makeFamily = () => apiFetch("/families", { method: "POST", body: JSON.stringify({ adult: true }) });
 /* GET /families/:id -> { id, name, code, until, goal, work, members: [{ id, name, summary, at }], max } */
@@ -40,13 +40,13 @@ export const closeFamily = (id) => apiFetch(`/families/${enc(id)}`, { method: "D
 /* POST /families/find { code } -> { name, goal } */
 export const findFamily = (code) => apiFetch("/families/find", { ...anon, method: "POST", body: JSON.stringify({ code }) });
 /* POST /families/join { code } -> { family, name, me, goal, work } (and { member, key } without an account) */
-export const joinFamily = (code, signedIn) => apiFetch("/families/join", { ...(signedIn ? { quiet: true } : anon), method: "POST", body: JSON.stringify({ code }) });
+export const joinFamily = (code, signedIn) => apiFetch("/families/join?pieces=1", { ...(signedIn ? { quiet: true } : anon), method: "POST", body: JSON.stringify({ code }) });
 /* PUT /families/:id/me { summary? } -> { family, name, me, goal, work }: with an account */
-export const putMine = (id, summary, keepalive = false) => apiFetch(`/families/${enc(id)}/me`, { method: "PUT", quiet: true, keepalive, body: JSON.stringify(summary ? { summary } : {}) });
+export const putMine = (id, summary, keepalive = false) => apiFetch(`/families/${enc(id)}/me?pieces=1`, { method: "PUT", quiet: true, keepalive, body: JSON.stringify(summary ? { summary } : {}) });
 /* DELETE /families/:id/me -> { ok }: with an account */
 export const leaveMine = (id) => apiFetch(`/families/${enc(id)}/me`, { method: "DELETE" });
 /* PUT /family-members/me { member, key, summary? } -> the same: without an account */
-export const putKeyed = (place, summary, keepalive = false) => apiFetch("/family-members/me", {
+export const putKeyed = (place, summary, keepalive = false) => apiFetch("/family-members/me?pieces=1", {
   ...anon, keepalive, method: "PUT", body: JSON.stringify(summary ? { member: place.member, key: place.key, summary } : { member: place.member, key: place.key }),
 });
 /* DELETE /family-members/me { member, key } -> null (204) */

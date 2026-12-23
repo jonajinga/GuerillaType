@@ -4,6 +4,8 @@ The on-screen keyboard under the typing text shows the next key and the key you 
 
 Written December 5, 2026, from the owner's answers of that day. It follows the Quarters wave's keyboards (plans/wave-quarters.md, WQ6 to WQ8) and builds on them; nothing here reopens a decision made there.
 
+What comes next, from the morph to the real keyboard on a desk, is in [a keyboard without limits](keyboards-free.md) (December 22, 2026).
+
 ## The owner's answers (December 5, 2026)
 
 1. **Coins.** A keyboard is personal, like a Supply Depot item, so its parts may be bought with GuerillaCoin, which is earned by typing and never bought with money. "I want this world class." The rule that every feature is free still holds for everything that helps a person type, read or learn (below, "What is never sold").

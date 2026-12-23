@@ -13,10 +13,16 @@
       every keystroke. Handler time is where that cost landed, so it is
       the number that must not regress.
 
+   A case over its limit is run twice more and judged by the middle of the
+   three, all printed. More than five such cases fail the gate
+   (lib/second-look.mjs). What is not a time, such as a layout read or the
+   cursor's place, must be right in every run.
+
    Usage:  node scripts/check-typing-perf.mjs
            BASE_URL=http://localhost:8765 node scripts/check-typing-perf.mjs
 */
 import { chromium } from "./lib/gate-browser.mjs";
+import { SECOND_LOOKS, looksAt, middle } from "./lib/second-look.mjs";
 
 const BASE = process.env.BASE_URL || "http://localhost:8765";
 
@@ -103,7 +109,21 @@ async function runCase(browser, c, { measureLatency = false } = {}) {
 const browser = await chromium.launch();
 let pass = 0, fail = 0;
 
-console.log("correctness — caret vs live glyph position");
+console.log("the second look — how a time over its limit is judged");
+{
+  const take = async (list) => { const left = list.slice(); const got = await looksAt(async () => left.shift(), (x) => x > 4); return { runs: got.length, by: middle(got) }; };
+  for (const [name, list, runs, by] of [
+    ["a time within the limit is run once", [3.9, 9, 9], 1, 3.9],
+    ["one stray of three passes", [6.2, 0.9, 1.1], 3, 1.1],
+    ["two of three over the limit fail", [4.4, 1.0, 4.5], 3, 4.4],
+  ]) {
+    const r = await take(list), ok = r.runs === runs && r.by === by;
+    console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}  ${JSON.stringify(r)}`);
+    ok ? pass++ : fail++;
+  }
+}
+
+console.log("\ncorrectness — caret vs live glyph position");
 for (const c of CASES) {
   try {
     const r = await runCase(browser, c);
@@ -350,54 +370,76 @@ const KB_CASES = [{ ...CASES[0], type: 300 }, { ...LONG_CASE, name: "words (long
 /* "sound" runs it with Your keyboard as the key sound (release K4): a clicky build on a walnut case, with the sound on at half volume and the release sound on. The keypress costs what it did, and the keys do sound. */
 const SOUND_PREFS = { soundTheme: "keyboard", soundVolume: 0.5, soundRelease: true, keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [], settings: { feel: "clicky" } }] } };
 /* "skin" runs the same with a keyboard on the desk (release 306): the colors are custom properties on the box, so the keypress costs what it did. */
+const LIGHTS = ["next", "react", "skin", "board", "fading", "sound", "ripple", "wave", "afterglow", "daylight", "carriage", "rhythm"];
+/* The cases that needed a second look, by name. */
+const again = [];
+const ms3 = (list) => (list.length > 1 ? ` (three runs: ${list.map((x) => x.toFixed(2)).join(", ")}; judged by the middle)` : "");
 for (const c of KB_CASES) {
-  const off = await runKeyboard(c, { showVirtualKeyboard: false }, { mistakes: true }).catch((e) => ({ failed: e.message }));
+  const offLook = () => runKeyboard(c, { showVirtualKeyboard: false }, { mistakes: true }).catch((e) => ({ failed: e.message }));
+  const offTime = (o) => (o.hs ? pctOf(o.hs.slice(1), 0.99) : Infinity);
+  const offs = await looksAt(offLook, (o) => offTime(o) > TEXT_BUDGET_MS);
+  if (offs.length > 1) again.push(`${c.name}, no keyboard`);
+  const offAt = middle(offs.map(offTime)), off = offs.find((o) => offTime(o) === offAt);
   /* The text alone, a fifth of its keys wrong, has a ceiling of its own: the keyboard is held only to 1 ms more than the text, so a slow text would raise its own limit. An extra letter took 14 to 22 ms here before it was drawn in room made for it (December 23, 2026), and takes 2 to 4. */
-  { const p99 = off.hs ? pctOf(off.hs.slice(1), 0.99) : Infinity, ok = p99 <= TEXT_BUDGET_MS;
-    console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, with mistakes, no keyboard: keydown p99=${p99.toFixed(2)} ms (must be <= ${TEXT_BUDGET_MS})${off.failed ? "  " + off.failed : ""}`);
+  { const p99 = offAt, bad = offs.find((o) => o.failed), ok = p99 <= TEXT_BUDGET_MS && !bad;
+    console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, with mistakes, no keyboard: keydown p99=${p99.toFixed(2)} ms (must be <= ${TEXT_BUDGET_MS})${ms3(offs.map(offTime))}${bad ? "  " + bad.failed : ""}`);
     ok ? pass++ : fail++; }
   /* "fading" is the fading keyboard with every letter learned and the hidden board on (release 312): blank caps, and the board out of sight and back at each mistake. */
   /* "ripple" and "wave" are the busiest of the lights of release K6, bought, at their fastest and brightest with the underglow on and Effects on: a ring from every key typed at about 160 keys a second, and every key's glow redrawn 30 times a second. The keypress costs what it did, the frame callbacks stay under 4 ms, and the glow is drawn. */
-  for (const lights of ["next", "react", "skin", "board", "fading", "sound", "ripple", "wave", "afterglow", "daylight", "carriage", "rhythm"]) {
+  for (const lights of LIGHTS) {
     try {
       const board = lights === "board", skin = lights === "skin" || board, fading = lights === "fading", sound = lights === "sound", fx = lights === "ripple" || lights === "wave" || lights === "afterglow", live = lights === "daylight" || lights === "carriage" || lights === "rhythm";
       const deskId = board ? "keyboard-form-full" : skin ? "keyboard-caps-navy" : sound ? "keyboard-case-walnut" : live ? `keyboard-alive-${lights}` : "";
       const FX_PREFS = { keyboardEffects: "effects", keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [`keyboard-lights-${lights}`], settings: { light: { mode: lights, brightness: "bright", speed: "fast", color: "amber", color2: "blue" }, underglow: "green" } }] } };
-      const on = await runKeyboard(c, { showVirtualKeyboard: true, keyboardMode: skin || sound ? "react" : fading || fx || live ? "next" : lights, keyboardFingerColors: true, keyboardStill: false, ...(fading ? { keyboardLabels: "fading", keyboardHidden: true } : {}), ...(sound ? SOUND_PREFS : {}), ...(fx ? FX_PREFS : {}), ...(live ? { keyboardEffects: "effects" } : {}) }, { desk: deskId, learned: fading, own: fx && lights !== "afterglow" ? [`keyboard-lights-${lights}`] : [], earn: lights === "afterglow" ? ["clean-80-100"] : [] });
-      const perKey = on.reads / on.keys, perKeyOff = off.reads != null ? off.reads / off.keys : 0;
-      const hs = on.hs.slice(1), p99 = pctOf(hs, 0.99), raf99 = pctOf(on.raf, 0.99);
-      /* Layout reads: the keyboard adds none. The text's own, with a wrong key now and then, are in the off run too. */
-      const readsOk = perKey <= perKeyOff + 0.1 && perKey < 0.5 && on.kbReads === 0;
-      const why = [];
-      if (!(on.shown > 0 && on.marks >= 2)) why.push("the keyboard was not drawn with its bumps");
-      /* a part put in a keyboard's place is that part, on the plain keyboard (keyboards/parts.js) */
-      if (deskId && on.skinned !== deskId.replace(/^keyboard-(caps|case)-/, "plain-")) why.push(`the desk keyboard's skin was not on (${on.skinned || "none"})`);
-      if (!deskId && on.skinned) why.push("a skin was on with no keyboard on the desk");
-      /* A Unique keyboard on the desk draws its live element, and with Effects on it is written while keys are typed (the carriage and the beat; daylight is still between its minutes). */
-      if (live && !(on.alive.el && on.alive.kind === lights && (lights === "daylight" || on.alive.writes > 10))) why.push(`the live element was not drawn or did not move (${JSON.stringify(on.alive)})`);
-      if (fx && !(on.glow.layer && on.glow.under && on.glow.writes > 20)) why.push(`the glow was not drawn (${JSON.stringify(on.glow)})`);
-      /* Each right key starts a handful of nodes (at least two); a key coming up, a few more. */
-      if (sound && !(on.sounds >= on.keys * 2)) why.push(`Your keyboard made ${on.sounds} sounds for ${on.keys} keys`);
-      if (!sound && on.sounds > 0) why.push(`${on.sounds} sounds with the key sound off`);
-      /* 4 ms, or, where the text alone is slower (the quote's full branch, on a key that wraps a line), 1 ms more than the text alone. */
       const offP99 = off.hs ? pctOf(off.hs.slice(1), 0.99) : 0, offRaf99 = off.raf ? pctOf(off.raf, 0.99) : 0;
+      /* 4 ms, or, where the text alone is slower (the quote's full branch, on a key that wraps a line), 1 ms more than the text alone. */
       const limit = Math.max(P99_BUDGET_MS, offP99 + 1), rafLimit = Math.max(P99_BUDGET_MS, offRaf99 + 1);
+      const look = async () => {
+        const on = await runKeyboard(c, { showVirtualKeyboard: true, keyboardMode: skin || sound ? "react" : fading || fx || live ? "next" : lights, keyboardFingerColors: true, keyboardStill: false, ...(fading ? { keyboardLabels: "fading", keyboardHidden: true } : {}), ...(sound ? SOUND_PREFS : {}), ...(fx ? FX_PREFS : {}), ...(live ? { keyboardEffects: "effects" } : {}) }, { desk: deskId, learned: fading, own: fx && lights !== "afterglow" ? [`keyboard-lights-${lights}`] : [], earn: lights === "afterglow" ? ["clean-80-100"] : [] });
+        const perKey = on.reads / on.keys, perKeyOff = off.reads != null ? off.reads / off.keys : 0;
+        const hs = on.hs.slice(1), p99 = pctOf(hs, 0.99), raf99 = pctOf(on.raf, 0.99);
+        /* Layout reads: the keyboard adds none. The text's own, with a wrong key now and then, are in the off run too. */
+        const readsOk = perKey <= perKeyOff + 0.1 && perKey < 0.5 && on.kbReads === 0;
+        const why = [];
+        if (!(on.shown > 0 && on.marks >= 2)) why.push("the keyboard was not drawn with its bumps");
+        /* a part put in a keyboard's place is that part, on the plain keyboard (keyboards/parts.js) */
+        if (deskId && on.skinned !== deskId.replace(/^keyboard-(caps|case)-/, "plain-")) why.push(`the desk keyboard's skin was not on (${on.skinned || "none"})`);
+        if (!deskId && on.skinned) why.push("a skin was on with no keyboard on the desk");
+        /* A Unique keyboard on the desk draws its live element, and with Effects on it is written while keys are typed (the carriage and the beat; daylight is still between its minutes). */
+        if (live && !(on.alive.el && on.alive.kind === lights && (lights === "daylight" || on.alive.writes > 10))) why.push(`the live element was not drawn or did not move (${JSON.stringify(on.alive)})`);
+        if (fx && !(on.glow.layer && on.glow.under && on.glow.writes > 20)) why.push(`the glow was not drawn (${JSON.stringify(on.glow)})`);
+        /* Each right key starts a handful of nodes (at least two); a key coming up, a few more. */
+        if (sound && !(on.sounds >= on.keys * 2)) why.push(`Your keyboard made ${on.sounds} sounds for ${on.keys} keys`);
+        if (!sound && on.sounds > 0) why.push(`${on.sounds} sounds with the key sound off`);
+        if (!readsOk) why.push(`${perKey.toFixed(2)} layout reads a key, ${perKeyOff.toFixed(2)} with the keyboard off, ${on.kbReads} from the keyboard`);
+        if (!(on.added <= on.keys * 0.05)) why.push(`${on.added} pieces added to the keyboard and the live numbers in ${on.keys} keys`);
+        if (!(on.dx < 3)) why.push(`caret off by ${on.dx.toFixed(1)}px`);
+        if (on.errors.length) why.push(on.errors.join(" | "));
+        if (c.url === LONG_QUOTE && on.keys < 400) why.push(`only ${on.keys} keys of the long quote were typed`);
+        if (!(hs.length >= on.keys * 0.9)) why.push(`only ${hs.length} key events`);
+        return { on, hs, p99, raf99, perKey, perKeyOff, why };
+      };
+      const looks = await looksAt(look, (l) => !(l.p99 <= limit && l.raf99 <= rafLimit));
+      if (looks.length > 1) again.push(`${c.name}, ${lights}`);
+      const p99 = middle(looks.map((l) => l.p99)), raf99 = middle(looks.map((l) => l.raf99));
+      const { on, hs, perKey, perKeyOff } = looks.find((l) => l.p99 === p99);
+      const why = [...new Set(looks.flatMap((l) => l.why))];
       if (!(p99 <= limit)) why.push(`keydown p99 ${p99.toFixed(2)} over ${limit.toFixed(2)}`);
       if (!(raf99 <= rafLimit)) why.push(`frame callbacks p99 ${raf99.toFixed(2)} over ${rafLimit.toFixed(2)}`);
-      if (!readsOk) why.push(`${perKey.toFixed(2)} layout reads a key, ${perKeyOff.toFixed(2)} with the keyboard off, ${on.kbReads} from the keyboard`);
-      if (!(on.added <= on.keys * 0.05)) why.push(`${on.added} pieces added to the keyboard and the live numbers in ${on.keys} keys`);
-      if (!(on.dx < 3)) why.push(`caret off by ${on.dx.toFixed(1)}px`);
-      if (on.errors.length) why.push(on.errors.join(" | "));
-      if (c.url === LONG_QUOTE && on.keys < 400) why.push(`only ${on.keys} keys of the long quote were typed`);
-      if (!(hs.length >= on.keys * 0.9)) why.push(`only ${hs.length} key events`);
       const ok = why.length === 0;
-      console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, keyboard on (${board ? "react, on a full size board, the one with the most keys" : skin ? "react, with a keyboard on the desk" : sound ? "react, Your keyboard sounding, clicky on walnut" : fx ? `${lights}, fastest, with Effects and the underglow on` : lights}), ${on.keys} keys: keydown p50=${pctOf(hs, 0.5).toFixed(2)} p99=${p99.toFixed(2)} ms (off: ${off.hs ? `p50=${pctOf(off.hs.slice(1), 0.5).toFixed(2)} p99=${pctOf(off.hs.slice(1), 0.99).toFixed(2)}` : "n/a"}; must be <= ${limit.toFixed(1)}), frame callbacks p99=${raf99.toFixed(2)} ms (off: ${off.raf ? pctOf(off.raf, 0.99).toFixed(2) : "n/a"}), layout reads ${perKey.toFixed(2)}/key (off: ${perKeyOff.toFixed(2)}), caret dx=${on.dx.toFixed(2)}px, ${on.sounds} sound nodes, ${on.shown} caps, ${on.marks} home bumps${why.length ? "  WHY: " + why.join("; ") : ""}`);
+      console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, keyboard on (${board ? "react, on a full size board, the one with the most keys" : skin ? "react, with a keyboard on the desk" : sound ? "react, Your keyboard sounding, clicky on walnut" : fx ? `${lights}, fastest, with Effects and the underglow on` : lights}), ${on.keys} keys: keydown p50=${pctOf(hs, 0.5).toFixed(2)} p99=${p99.toFixed(2)} ms (off: ${off.hs ? `p50=${pctOf(off.hs.slice(1), 0.5).toFixed(2)} p99=${pctOf(off.hs.slice(1), 0.99).toFixed(2)}` : "n/a"}; must be <= ${limit.toFixed(1)})${ms3(looks.map((l) => l.p99))}, frame callbacks p99=${raf99.toFixed(2)} ms${looks.some((l) => l.raf99 > rafLimit) ? ms3(looks.map((l) => l.raf99)) : ""} (off: ${off.raf ? pctOf(off.raf, 0.99).toFixed(2) : "n/a"}), layout reads ${perKey.toFixed(2)}/key (off: ${perKeyOff.toFixed(2)}), caret dx=${on.dx.toFixed(2)}px, ${on.sounds} sound nodes, ${on.shown} caps, ${on.marks} home bumps${why.length ? "  WHY: " + why.join("; ") : ""}`);
       ok ? pass++ : fail++;
     } catch (e) {
       console.log(`  FAIL  ${c.name}, keyboard on (${lights})  ${e.message.split("\n")[0]}`);
       fail++;
     }
   }
+}
+
+{
+  const cases = KB_CASES.length * (LIGHTS.length + 1), ok = again.length <= SECOND_LOOKS;
+  console.log(`\nsecond looks\n  ${ok ? "PASS" : "FAIL"}  ${again.length} of ${cases} cases needed one (at most ${SECOND_LOOKS})${again.length ? `: ${again.join("; ")}` : ""}${ok ? "" : ". That many is no stray: something is slower, or the machine is not quiet."}`);
+  ok ? pass++ : fail++;
 }
 
 await browser.close();
