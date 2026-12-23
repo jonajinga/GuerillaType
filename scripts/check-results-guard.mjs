@@ -14,6 +14,9 @@
    C. A click on the card's first button in that moment does nothing.
    D. Once the guard ends the buttons wake, and Enter and a click work.
    E. Keys that keep arriving hold the guard, but never past 2.5 s.
+   G. A typist who runs past the end by two or three keys, Enter and
+      space among them, keeps the card. Enter pressed after a stop, but
+      before the guard ends, acts when it ends.
    F. With any layout of the card (util/results-layout.js): its Edit is
       held and dimmed with the buttons, and with the actions hidden,
       Enter right after the run still does nothing. */
@@ -39,9 +42,9 @@ async function openTest(ctxOpts = {}) {
 
 /* Types the whole test fast enough to count and returns once the card
    is showing. */
-async function finishRun(p) {
+async function finishRun(p, delay = 25) {
   const text = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
-  await p.keyboard.type(text, { delay: 25 });
+  await p.keyboard.type(text, { delay });
   await p.waitForFunction(() => {
     const r = document.getElementById("tt-results");
     return r && !r.hidden && document.getElementById("tt-stage").dataset.state === "done";
@@ -120,17 +123,17 @@ console.log("\nB to D. keys and taps meant for the text do not press the card");
   await ctx.close();
 }
 
-console.log("\nD2. a deliberate press after a pause works at once, not only after 2.5 s");
+console.log("\nD2. a deliberate press after a pause works at once");
 {
   const { ctx, p } = await openTest();
   await finishRun(p);
-  await p.waitForTimeout(1150);
+  await p.waitForTimeout(650);
   await p.keyboard.press("Enter");
   await p.waitForTimeout(300);
   const s = await cardState(p);
-  chk(!s.shown && s.state !== "done", "D2. Enter 1.15 s after the last key starts what comes next", JSON.stringify(s));
+  chk(!s.shown && s.state !== "done", "D2. Enter 0.65 s after the last key starts what comes next", JSON.stringify(s));
   await finishRun(p);
-  await p.waitForTimeout(1150);
+  await p.waitForTimeout(650);
   const box = await p.evaluate(() => {
     const b = document.querySelector("#tt-results .results__actions .btn--primary");
     const r = b && b.getBoundingClientRect();
@@ -139,7 +142,7 @@ console.log("\nD2. a deliberate press after a pause works at once, not only afte
   if (box) await p.mouse.click(box.x, box.y);
   await p.waitForTimeout(300);
   const s2 = await cardState(p);
-  chk(!!box && !s2.shown, "D2. and so does a click 1.15 s after the last key", JSON.stringify(s2));
+  chk(!!box && !s2.shown, "D2. and so does a click 0.65 s after the last key", JSON.stringify(s2));
   await ctx.close();
 }
 
@@ -192,6 +195,40 @@ console.log("\nF. any layout keeps the guard");
   await p.waitForTimeout(400);
   const s4 = await cardState(p);
   chk(!s4.shown && s4.state !== "done", "F. and once it wakes, Enter starts what comes next", JSON.stringify(s4));
+  await ctx.close();
+}
+
+/* A person who types past the end, at the pace of the text, and a person
+   who has stopped and presses Enter (plans/motion-2.md, question 3). The
+   keys are timed in the page, so a busy machine cannot stretch them. */
+const keysAfter = (p, keys) => p.evaluate((keys) => new Promise((done) => {
+  const t0 = performance.now(), shown = () => { const r = document.getElementById("tt-results"); return !r.hidden; };
+  const out = { left: null };
+  const watch = () => {
+    const now = performance.now() - t0;
+    if (out.left === null && !shown()) out.left = Math.round(now);
+    if (now < 1600) requestAnimationFrame(watch); else done(out);
+  };
+  requestAnimationFrame(watch);
+  for (const [key, at] of keys) setTimeout(() => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })), at);
+}), keys);
+console.log("\nG. a typist who overruns the text keeps the card; one who stops and presses Enter goes on");
+await Promise.all([
+  ["a letter, a space and Enter, 90 ms apart", [["t", 60], [" ", 150], ["Enter", 240]]],
+  ["Enter and then a letter", [["Enter", 220], ["t", 330]]],
+  ["a slower typist: a space, Enter and a letter, 230 ms apart", [[" ", 60], ["Enter", 290], ["h", 520]], 150],
+].map(async ([what, keys, delay]) => {
+  const { ctx, p } = await openTest();
+  await finishRun(p, delay);
+  const r = await keysAfter(p, keys);
+  chk(r.left === null, `G. ${what}: the card stays`, JSON.stringify(r));
+  await ctx.close();
+}));
+{
+  const { ctx, p } = await openTest();
+  await finishRun(p);
+  const r = await keysAfter(p, [["Enter", 260]]);
+  chk(r.left !== null && r.left >= 260 && r.left < 900, "G. Enter 0.26 s after the card is kept, and acts when the wait ends", JSON.stringify(r));
   await ctx.close();
 }
 
