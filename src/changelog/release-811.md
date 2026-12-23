@@ -1,6 +1,7 @@
 ---
+release: 811
 date: 2026-12-23
-order: 999
+order: 843
 title: "Fireworks worthy of a best"
 labels: [typing-test, games, look-and-sound]
 ---

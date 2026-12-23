@@ -361,6 +361,11 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     "lib/agent-search-keys.js",
     "src/assets/js/search-core.js",
     "src/assets/js/eb1911/slug.js",
+    /* A shared poem's page (functions/poem/): the rules of its id, and
+       its words as HTML. The second imports the first, which imports
+       nothing; checked by scripts/check-poems.mjs. */
+    "src/assets/js/engine/poem-id.js",
+    "src/assets/js/engine/poem-page.js",
   ].map((p) => r(REPO, p));
 
   const walk = async (dir) => {
@@ -448,7 +453,7 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     }
   }
   chk(bad.length === 0,
-    "G. every import under functions/ is lib/og/{validate,labels,theme-labels,r-meta,u-meta,short-run,s-meta,link-meta,picture,characters,rank-art,speed-figure}.js, the share codec, the layout registry, the Wikipedia relay, the people-online count or the search for agents, and nothing else",
+    "G. every import under functions/ is lib/og/{validate,labels,theme-labels,r-meta,u-meta,short-run,s-meta,link-meta,picture,characters,rank-art,speed-figure}.js, the share codec, the layout registry, the Wikipedia relay, the people-online count, the search for agents or a shared poem's page, and nothing else",
     bad.length ? bad.join(" | ") : `${seen.size} files walked, all clean`);
 
   /* Named rather than counted: satori and resvg are the two that

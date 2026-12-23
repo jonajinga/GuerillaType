@@ -315,7 +315,9 @@ console.log("\nF. the reader, poems, parables, stories and speeches");
     await speedNamed(page, "#corpus-list [data-time-type]");
     const basis = await basisInWindow(page);
     chk(BASIS.test(basis.window) && !basis.line, `F. ${item.replace(/\//g, "")} list: the speed is in the information window, not above the list`, JSON.stringify(basis));
-    const href = await page.$eval("#corpus-list .lib-item__type", (a) => a.getAttribute("href"));
+    /* A poem whose page is a built one: those of the shared files are
+       answered by a function (scripts/check-poems.mjs opens them). */
+    const href = await page.$$eval("#corpus-list .lib-item__type", (as, at) => as.map((a) => a.getAttribute("href")).find((h) => h.startsWith(at)), item);
     await page.goto(B + href, { waitUntil: "networkidle" });
     /* The piece's own page has no time line under its title. */
     const lines = await page.$$eval(".corpus-page [data-time-est], .corpus-page [data-time-type]", (ls) => ls.length);

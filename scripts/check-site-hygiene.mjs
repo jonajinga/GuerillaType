@@ -102,7 +102,8 @@ console.log("\nG. every script and stylesheet address carries the build's ?v=");
      is drawn (base.njk, data-late-modules), whose script adds "?v=" to
      each; and a script's import of a path plus its version variable,
      read from window.__cssVersion (or Stats' VQ, made from it), which
-     every page that loads the scripts sets before them. */
+     every page that loads the scripts sets before them, or from the
+     script's own address, which carries the version it was loaded with. */
   const bad = [], noVersion = [], lateBad = [];
   let seen = 0, late = 0;
   for (const f of files) {
@@ -112,7 +113,7 @@ console.log("\nG. every script and stylesheet address carries the build's ?v=");
       text = text.replace(/<script data-late-modules>([\s\S]*?)<\/script>/g, (all, body) => { late++; if (!/v="\?v=[\w.-]+"/.test(body) || !/l\.href=m\[i\]\+v/.test(body)) lateBad.push(f.slice(SITE.length)); return ""; });
       if (/<script type="module" src="\/assets\/js\/main\.js/.test(text) && !/window\.__cssVersion="[\w.-]+"/.test(text)) noVersion.push(f.slice(SITE.length));
     }
-    const runtime = isJs && /window\.__cssVersion|\bVQ\b/.test(text);
+    const runtime = isJs && /window\.__cssVersion|\bVQ\b|new URL\(import\.meta\.url\)\.search/.test(text);
     for (const re of isJs ? [ABS, REL] : [ABS]) {
       for (const m of text.matchAll(re)) {
         seen++;

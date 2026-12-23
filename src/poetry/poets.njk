@@ -1,0 +1,18 @@
+---
+layout: layouts/base.njk
+title: "Poets"
+description: "Every poet in GuerillaType's poetry, with their poems to read or type."
+pageSlug: "poetry-poets"
+permalink: "/poetry/poets/"
+ogImage: "/og/poems.png"
+ogImageAlt: "Poems on GuerillaType: poems in the public domain to type"
+---
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Poets") }}
+<div class="ap-rows glist poets">
+  <div class="glist__group"><ul class="glist__rows">
+    {%- for p in poemsAll.poets %}
+    <li><a class="glist__row" href="/poetry/?by={{ p.slug }}"><span class="glist__label" data-calm-content>{{ p.name }}{% if p.life %}<span class="glist__sub">{{ p.life }}</span>{% endif %}</span><span class="glist__value">{{ p.n | num }}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+    {%- endfor %}
+  </ul></div>
+</div>

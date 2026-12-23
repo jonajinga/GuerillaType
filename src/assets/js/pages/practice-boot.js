@@ -7,6 +7,7 @@
    answer AND the "This device has a physical keyboard" preference:
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
+import { poemHref } from "../engine/poem-id.js";
 import { reducedMotion } from "../util/motion.js";
 import { afterClose } from "../util/close-after-fade.js";
 import { countUp, COUNT_MS } from "../fx/count-up.js";
@@ -496,6 +497,7 @@ import { middleOf, shownGap, gainOver, againstUsual } from "../util/results-verd
 import { readSession } from "../auth/session.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { hiddenParts, hiddenSections, cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
+import { keepRunChoices } from "../util/chart-choices.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
@@ -2808,9 +2810,27 @@ async function buildText() {
   }
   if (state.mode === "poem") {
     try {
-      const res = await fetch("/data/poetry.json", { cache: "default" });
-      const all = await res.json();
-      let item = pinOrFresh(all, "poem", params.get("pid"));
+      /* A poem from the shared files (engine/poem-store.js), a part at a
+         time when it is long: the part the address names, or the one
+         that holds the spot it names, or the one left last time. */
+      const pid = params.get("pid"), store = await import("../engine/poem-store.js");
+      let item = null;
+      if (store.isShared(pid)) {
+        const whole = await store.poemById(pid);
+        if (whole && whole.parts && !params.get("part") && startAt && startAt.key === spotKey({ kind: "poem", id: pid })) {
+          const spot = store.partAt(whole, startAt.at);
+          params.set("part", String(spot.part));
+          startAt = spot.at > 0 ? { ...startAt, key: spotKey({ kind: "poem", id: store.partId(pid, spot.part) }), at: spot.at } : null;
+        }
+        item = store.partOf(whole, params.get("part") || store.lastPart(pid));
+        if (item) { state._lastCorpusId = { ...(state._lastCorpusId || {}), poem: item.id }; if (item.of) store.keepPart(pid, item.part); }
+      }
+      /* In a child's place a poem drawn at random is from the children's shelf. */
+      if (!item && !pid && store.childsPlace()) {
+        const shelf = await store.poemFile("on/children").catch(() => []), row = pickFresh(shelf.map((r) => ({ id: r[0] })), "poem");
+        item = row && store.partOf(await store.poemById(row.id), 1);
+      }
+      if (!item) item = pinOrFresh(await store.firstPoems(), "poem", pid);
       /* A pick of a day before the poem was made whole opens as it was
          that day (engine/poem-before.js). */
       const pickDay = /^(\d{4}-\d{2}-\d{2})\./.exec(params.get("pick") || "");
@@ -2822,6 +2842,8 @@ async function buildText() {
         state._customMeta = {
           kind: "poem",
           sourceId: item.id || null,
+          /* Which part of a long poem this is, and how many there are. */
+          ...(item.of ? { part: item.part, of: item.of, spot: store.partId(item.id, item.part) } : {}),
           author: item.author || null,
           year: item.year || null,
           source: item.source || null,
@@ -2835,7 +2857,7 @@ async function buildText() {
         // places and the user types a space between lines (same
         // mechanic as inter-paragraph spaces in book mode).
         const lines = poemToLines(item.text);
-        return params.get("pid") === item.id || (item.was || []).includes(params.get("pid")) ? resumeAt(spotKey({ kind: "poem", id: item.id }), lines) : lines;
+        return params.get("pid") === item.id || (item.was || []).includes(params.get("pid")) ? resumeAt(spotKey({ kind: "poem", id: store.partId(item.id, item.part || 1) }), lines) : lines;
       }
     } catch {}
     return "Hope is the thing with feathers";
@@ -5010,7 +5032,9 @@ function handleFinish(result) {
   if (cm && cm.kind && cm.sourceId
       && (result.endCursor || 0) >= (result.targetLen || 0)
       && !(result.skipped && result.skipped.chars > 0)
-      && result.accuracy >= 80) {
+      && result.accuracy >= 80
+      /* A poem typed in parts is typed when its last part is. */
+      && !(cm.of && cm.part < cm.of)) {
     updateActive((p) => {
       p.corpusProgress = p.corpusProgress || {};
       const bucket = p.corpusProgress[cm.kind] = p.corpusProgress[cm.kind] || {};
@@ -6710,7 +6734,7 @@ function sourceCreditLines() {
   const pages = { poem: ["poetry", "poem"], parable: ["parables", "parable"] };
   if (meta && pages[meta.kind] && state.mode === meta.kind && meta.source && (meta.credit || workName(meta.source) !== meta.source)) {
     const [dir, noun] = pages[meta.kind];
-    const more = meta.sourceId ? ` <a href="/${dir}/${encodeURIComponent(meta.sourceId)}/" data-credit-more>About this ${noun}</a>` : "";
+    const more = meta.sourceId ? ` <a href="${meta.kind === "poem" ? poemHref(meta.sourceId) : `/${dir}/${encodeURIComponent(meta.sourceId)}/`}" data-credit-more>About this ${noun}</a>` : "";
     /* The edition with its credit (sourceLine), or, for an old source
        written as one string, that string. */
     const full = meta.credit ? sourceLine(meta, true).replace(/^from /, "From ") : htmlEscape(meta.source);
@@ -7145,6 +7169,8 @@ function renderResults(r) {
     }
     for (const [mode, noun, pin] of [["idiom", "idiom", "iid"], ["poem", "poem", "pid"], ["parable", "parable", "pid"]]) {
       if (state.mode !== mode) continue;
+      const cm = state._customMeta;
+      if (mode === "poem" && cm && cm.of && cm.part < cm.of) return link("Next part", `/practice/?mode=poem&pid=${encodeURIComponent(cm.sourceId)}&part=${cm.part + 1}&from=poem`, `Type part ${cm.part + 1} of ${cm.of}.`);
       const tip = `Type another ${noun}, chosen at random.`;
       return params.get(pin) ? link(`Next ${noun}`, `/practice/?mode=${mode}`, tip) : fresh(`Next ${noun}`, tip);
     }
@@ -7741,10 +7767,13 @@ function renderResults(r) {
      the per-word chart takes the first screen instead. */
   let detail = null;
   const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode, plainLetters: engine ? engine.plainLetters : undefined };
-  const chartNow = () => chartInput(cardLayout((getActive() || profile).preferences));
+  const chartNow = () => chartInput((getActive() || profile).preferences);
+  /* A choice made on the chart is kept; the chart has drawn it already, so
+     the card is told not to draw it again (layoutCard). */
+  const onChoice = (next) => { keepRunChoices(next); if (resultsEl._card) resultsEl._card.chart = JSON.stringify(chartNow()); };
   try {
     detail = mountRunDetail(null, {
-      ...runInput, ...chartNow(),
+      ...runInput, ...chartNow(), onChoice,
       slots: {
         chart: document.getElementById("results-speed"),
         chars: document.getElementById("results-chars"),
@@ -7752,33 +7781,16 @@ function renderResults(r) {
       },
     });
   } catch (e) { console.warn("[results] run detail failed", e); }
-  /* The chart again, alone, when the layout asks for other smoothing
-     or another height (layoutCard). */
+  /* The chart again, alone, when Settings asks for other smoothing or other
+     lines while the card shows (layoutCard). It follows its box's width and
+     height by itself (viz/chart.js). */
   resultsEl._card.chart = JSON.stringify(chartNow());
   resultsEl._card.run = runInput;
   resultsEl._card.redrawChart = (opts) => {
     const slot = document.getElementById("results-speed");
     if (!detail || !slot || !slot.querySelector("[data-run-chart]")) return;
-    chartWidth = Math.round(slot.getBoundingClientRect().width);
-    try { mountRunDetail(null, { ...runInput, ...opts, slots: { chart: slot } }); } catch (e) { console.warn("[results] chart", e); }
+    try { mountRunDetail(null, { ...runInput, ...opts, onChoice, slots: { chart: slot } }); } catch (e) { console.warn("[results] chart", e); }
   };
-  /* The chart is drawn at the width its box has, and a closed section
-     has none. It is drawn again, before the next paint, whenever its box
-     gains or changes its width: when the section opens, when the card is
-     shown, when the window resizes. Its height is fixed by the style
-     sheet, so nothing around it moves. */
-  let chartWidth = 0;
-  {
-    const slot = document.getElementById("results-speed");
-    if (slot && typeof ResizeObserver === "function") {
-      const watch = new ResizeObserver(() => {
-        if (!slot.isConnected) { watch.disconnect(); return; }
-        const w = Math.round(slot.getBoundingClientRect().width);
-        if (w > 0 && w !== chartWidth && resultsEl._card && resultsEl._card.redrawChart) resultsEl._card.redrawChart(chartNow());
-      });
-      watch.observe(slot);
-    }
-  }
   /* Missed words: how many of the run's words had a wrong key, as 4/15,
      and each such word once, in the order typed (engine/metrics.js,
      analyseRun); the figure's tooltip names them all. Then the slowest. */
@@ -8235,15 +8247,14 @@ function layoutCard() {
   const data = resultsEl._card;
   if (!data || !resultsEl.querySelector(".results__parts")) return;
   const layout = cardLayout((getActive() || profile).preferences);
-  const had = resultsEl.getAttribute("data-chart-height") || "medium";
   arrangeCard(resultsEl, layout, data);
   if (cardCount) cardCount.rebind(countedOnCard());
   syncSections();
   if (data.who && !resultsEl.hidden) import("../social/run-who.js").then((m) => m.fitWho(resultsEl)).catch(() => {});
   syncChartRow();
-  const want = chartInput(layout);
+  const want = chartInput((getActive() || profile).preferences);
   const key = JSON.stringify(want);
-  if (data.redrawChart && (key !== data.chart || had !== layout.chart.height)) {
+  if (data.redrawChart && key !== data.chart) {
     data.chart = key;
     data.redrawChart(want);
   }
@@ -11394,7 +11405,7 @@ async function typeFromSpot(spec) {
       const q = kind === "quote" ? `mode=quote&quote=id&qid=${encodeURIComponent(sid)}` : `mode=${kind}&${idParam}=${encodeURIComponent(sid)}`;
       try { history.replaceState(null, "", `/practice/?${q}${from ? `&from=${encodeURIComponent(from)}` : ""}`); } catch {}
     }
-    const key = spotKey({ kind, id: sid });
+    const key = spotKey({ kind, id: state._customMeta.spot || sid });
     startAt = at > 0 ? { key, at } : null;
     if (!(at > 0)) lastSpotKey = key;
   } else {

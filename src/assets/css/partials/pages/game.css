@@ -247,17 +247,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-catch__banner[hidden]{display:none}
 .gx-catch__banner .icon{width:1.25rem;height:1.25rem}
 .gx-catch.is-frozen .gx-fall{color:var(--fg-1)}
-/* Guard: six towers along the ground, each a few blocks. One that is down
-   is a low line of rubble, and a word on its way to it is drawn lighter,
-   since it can be let go. */
-.gx-towers{position:absolute;left:0;right:0;bottom:3px;height:var(--gx-tower,48px);display:flex}
-.gx-tower{flex:1 1 0;min-width:0;display:flex;justify-content:center;align-items:flex-end}
-.gx-tower__in{display:flex;align-items:flex-end;gap:2px;width:min(72%,120px);height:100%}
-.gx-tower__in span{display:block;background:var(--fg-0);border-radius:2px 2px 0 0;transform-origin:50% 100%;transition:transform .35s ease-out,background-color .35s}
-.gx-tower.is-down .gx-tower__in span{transform:scaleY(.12);background:var(--fg-2)}
-.gx-tower.is-hit .gx-tower__in span{animation:gx-tower-hit .8s ease-out}
-@keyframes gx-tower-hit{from,40%{background:var(--bad)}}
-.gx-fall.is-spent{color:var(--fg-1);outline:1px dashed var(--rule)}
 /* Defuse: one word in the middle, its bar under it. */
 .gx-fall--single{flex-direction:column;align-items:stretch;gap:var(--space-2);padding:var(--space-2) var(--space-3)}
 .gx-fall--single .gx-fall__done{order:0}
@@ -356,6 +345,11 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-camp__over{flex:0 0 auto;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 .gx-camp__over.is-none{font-weight:var(--fw-regular);color:var(--fg-1)}
 .gx-arena[data-compact] .gx-golf__by,.gx-arena[data-compact] .gx-golf__card{display:none}
+/* ── Skyline Guard (games/skyline.js): one canvas, drawn in the theme's
+   ink and paper, the cities along the ground and the words falling. ── */
+.gx-sky__canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.gx-sky.is-hit{animation:gx-sky-hit .4s ease-out}
+@keyframes gx-sky-hit{from{box-shadow:inset 0 -6px 0 0 var(--bad)}to{box-shadow:inset 0 0 0 0 var(--bad)}}
 /* ── Ciphers (games/ciphers.js): the sentence as cells, the plain letter
    above and the cipher letter small under it; a word never breaks, so a
    line wraps between words; a newly shown letter fades in (opacity
@@ -402,9 +396,9 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 
 /* ── Reduced motion: no decoration moves. The falling and racing that
    are the game still do, smoothly. ── */
-.gx[data-reduced] .gx[data-reduced] .gx-count.is-tick,.gx[data-reduced] .gx-catch__ground.is-hit,.gx[data-reduced] .gx-storm__gutter.is-hit,.gx[data-reduced] .gx-stars.is-hit,.gx[data-reduced] .gx-tower.is-hit .gx-tower__in span,.gx[data-reduced] .gx-ciph__cell.is-new .gx-ciph__p{animation:none}
+.gx[data-reduced] .gx[data-reduced] .gx-count.is-tick,.gx[data-reduced] .gx-catch__ground.is-hit,.gx[data-reduced] .gx-storm__gutter.is-hit,.gx[data-reduced] .gx-stars.is-hit,.gx[data-reduced] .gx-sky.is-hit,.gx[data-reduced] .gx-ciph__cell.is-new .gx-ciph__p{animation:none}
 @media (prefers-reduced-motion:reduce){
-  .gx-count.is-tick,.gx-fall.is-caught,.gx-fall.is-missed,.gx-float,.gx-catch__ground.is-hit,.gx-storm__gutter.is-hit,.gx-stars.is-hit,.gx-tower.is-hit .gx-tower__in span,.gx-ciph__cell.is-new .gx-ciph__p{animation:none}
+  .gx-count.is-tick,.gx-fall.is-caught,.gx-fall.is-missed,.gx-float,.gx-catch__ground.is-hit,.gx-storm__gutter.is-hit,.gx-stars.is-hit,.gx-sky.is-hit,.gx-ciph__cell.is-new .gx-ciph__p{animation:none}
 }
 :root[data-motion="off"] .gx-count.is-tick,
 :root[data-motion="off"] .gx-fall.is-caught,
@@ -413,7 +407,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 :root[data-motion="off"] .gx-catch__ground.is-hit,
 :root[data-motion="off"] .gx-storm__gutter.is-hit,
 :root[data-motion="off"] .gx-stars.is-hit,
-:root[data-motion="off"] .gx-tower.is-hit .gx-tower__in span,
+:root[data-motion="off"] .gx-sky.is-hit,
 :root[data-motion="off"] .gx-ciph__cell.is-new .gx-ciph__p{animation:none}
 
 /* With reduced motion nothing on a game's stage moves or fades: every
@@ -460,8 +454,8 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fw__w.is-now{border-bottom-color:var(--fg-0)}
 .gx-fw__w.is-done,.gx-fw__w .is-done{color:var(--fg-2)}
 .gx-fw__w.is-dud{text-decoration:line-through;text-decoration-thickness:2px}
-.gx-fw__w .is-cur{background:var(--fg-0);color:var(--bg-0)}
-.gx-fw-line[data-bad] .gx-fw__w .is-cur{background:var(--bad)}
+.gx-fw__w .is-cur,.gx-fw__sp.is-cur{background:var(--fg-0);color:var(--bg-0)}
+.gx-fw-line[data-bad] .gx-fw__w .is-cur,.gx-fw-line[data-bad] .gx-fw__sp.is-cur{background:var(--bad)}
 .gx-fw__next{min-height:1.5em;margin-top:var(--space-1);font-size:1rem;line-height:1.5;text-align:center;color:var(--fg-2)}
 .gx-fw-line .gx-fw__off{position:absolute;z-index:1;right:0;top:var(--space-2);min-height:44px}
 .gx-fw-line .gx-fw__off[hidden]{display:none}

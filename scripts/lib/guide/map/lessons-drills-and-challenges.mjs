@@ -65,6 +65,16 @@ export default {
         open: [{ label: "Open Picture stories", href: "/picture-stories/" }],
       },
     ] },
+    { title: "Subjects", articles: [
+      {
+        slug: "subjects", title: "Subjects",
+        summary: "A subject learned by typing it: the sentences and their picture, the words, the check, when it comes back, and how the facts are checked.",
+        asks: ["subjects", "learn biology", "type a course", "the check", "when does the check come back", "stop checks from coming back", "is the biology right", "where do the facts come from"],
+        covers: ["page:/courses/"],
+        also: ["picture-stories", "lessons", "facts", "word-lists"],
+        open: [{ label: "Open Subjects", href: "/courses/" }],
+      },
+    ] },
     { title: "Drills", articles: [
       {
         slug: "drills", title: "Drills",

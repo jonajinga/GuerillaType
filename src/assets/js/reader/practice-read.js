@@ -14,11 +14,14 @@
    already fetched; without it (offline, say), the run's own text and
    what the page knows about it still make a text to read. */
 
+import { isShared, poemById, partOf } from "../engine/poem-store.js";
 import { mountReader } from "./reader.js";
 import { itemDoc, chapterParas, locate, practiceHref, KIND_INFO } from "./doc.js";
 import { isPdKind, loadPdItem } from "./pd-items.js";
 
-async function itemFor(kind, id) {
+async function itemFor(kind, id, part) {
+  /* A poem from the shared files, and the part of it being typed. */
+  if (kind === "poem" && isShared(id)) return poemById(id).then((p) => partOf(p, part)).catch(() => null);
   /* A myth, a recipe or a letter is in files of its own (pd-items.js). */
   if (isPdKind(kind)) {
     try { const got = await loadPdItem(kind, id); return got ? got.item : null; } catch { return null; }
@@ -93,7 +96,7 @@ export async function openRead(ctx) {
     await reader.opened;
     return reader;
   }
-  const item = (await itemFor(kind, id)) || {
+  const item = (await itemFor(kind, id, ctx.meta && ctx.meta.part)) || {
     id,
     text: Array.isArray(ctx.full) ? ctx.full.join("\n") : String(ctx.full || ""),
     title: (ctx.meta && ctx.meta.title) || "",

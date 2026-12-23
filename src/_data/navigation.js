@@ -139,28 +139,28 @@ const ORDER = courseOrder(lessons.map((l) => l.id));
    2026) Play is the games alone, in both builds: every game, Typing
    Race too, then All games. */
 const GAME_WORDS = {
-  catch: "falling words game skyline guard towers cities defend waves defuse",
+  catch: "falling words game defuse",
   race: "race ghost game",
   boss: "boss battle hp game",
   storm: "punctuation storm falling fragments commas quotes dashes game",
   stars: "star shooter asteroids ship space shoot words game",
   golf: "typing golf par strokes holes scorecard backspace proverbs quotes accuracy game",
+  skyline: "skyline guard cities towers missiles defend falling words launcher waves game",
   fire: "keep the fire campfire night watch wood creatures moth beetle boar gnats elder dawn survival waves cards flare game",
   fireworks: "fireworks rockets show sky volley finale town square harbor hill fair game",
   ciphers: "ciphers cipher code decode dispatch secret message cryptogram substitution letters puzzle daily game",
 };
 /* Play's large places, in the board's order (the owner, 22 November
-   2026). The board's "new defense game" was Skyline Guard; Keep the
-   Fire has its place since that became a mode of Catch the Word. */
-const BIG_GAMES = { catch: 2, stars: 3, race: 4, boss: 5, fire: 6 };
+   2026; the board's "new defense game" is Skyline Guard). */
+const BIG_GAMES = { catch: 2, stars: 3, race: 4, boss: 5, skyline: 6 };
 /* Play's panel lists the games in two groups, each with its
    icon (the menus' contents, December 10, 2026): Arcade, the games of
    falling words and aim, and Race and puzzle. A game new to
    src/_data/games.js joins Race and puzzle until it is placed here. A
    block holds four rows, so a game past the fourth of its block is
    reached through All games and by search (IN_PANEL). */
-const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame" };
-const ARCADE = ["catch", "stars", "storm", "fire"];
+const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "skyline", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame" };
+const ARCADE = ["catch", "stars", "skyline", "storm", "fire"];
 const GAME_PLACE = (g) => (ARCADE.includes(g.id) ? { panel: "Arcade", at: ARCADE.indexOf(g.id) + 1 } : { panel: "Race and puzzle", at: games.filter((x) => !ARCADE.includes(x.id)).indexOf(g) + 1 });
 const IN_PANEL = 4;
 const GAME_ROWS = games.map((g) => ({ label: g.title, href: g.url, ...GAME_PLACE(g), icon: GAME_ICONS[g.id] || "gamepad-2", ...(BIG_GAMES[g.id] ? { big: BIG_GAMES[g.id] } : {}), keywords: GAME_WORDS[g.id] || `${g.title.toLowerCase()} game` }));
@@ -657,7 +657,9 @@ const sections = [
           { label: "Start lessons", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", big: 1, keywords: "continue course next lesson start lessons begin" },
           { label: "All lessons", href: "/lessons/", panel: "Lessons", at: 1, icon: "list-ordered", big: 2, keywords: "course curriculum home row lessons in order" },
           /* Picture stories (release story-crow; plans/stories-and-courses.md): a story typed, whose picture answers each word. */
-          { label: "Picture stories", href: "/picture-stories/", panel: "Lessons", at: 3, icon: "picturestories", keywords: "picture story stories crow pitcher salad aesop fable children kids beginner drawing illustrated" },
+          { label: "Picture stories", href: "/picture-stories/", panel: "Lessons", at: 3, icon: "picturestories", keywords: "picture story stories crow pitcher salad owl cat poem lear ozymandias shelley aesop fable children kids beginner drawing illustrated" },
+          /* Subjects (release subjects; plans/stories-and-courses.md, C1): a subject typed, whose picture grows and whose check comes back. */
+          { label: "Subjects", href: "/courses/", panel: "Lessons", at: 4, icon: "subjects", keywords: "subject subjects course courses biology cell science learn school study class unit check" },
           /* The tour moved to the foot of Settings (the owner, 22
              November 2026); ?tour starts it (tour/tour.js). */
         ],
@@ -1087,8 +1089,9 @@ const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)
    484) do the same: each has "Your texts" above its title, and a second
    link of the same words over it said nothing new. So do the drills of
    a language (/drills/fr/), whose title has "Drills" over it. The page
-   that plays a picture story leaves by the button at its top. */
-const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/picture-stories/"]);
+   that plays a picture story, or a unit of a subject, leaves by the button
+   at its top. */
+const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/picture-stories/", "/courses/"]);
 /* A page the menus link is not an item of the page above it: the
    dictionary, A to Z (release 214), at /library/dictionary/, is the
    Library's, not a book's. */

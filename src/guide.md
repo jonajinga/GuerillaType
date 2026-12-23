@@ -119,6 +119,8 @@ crumbs:
 {% include "partials/guide/the-hand-guide.md" %}
 {% include "partials/guide/your-own-lessons.md" %}
 {% include "partials/guide/picture-stories.md" %}
+
+{% include "partials/guide/subjects.md" %}
 {% include "partials/guide/drills.md" %}
 {% include "partials/guide/drills-made-from-your-typing.md" %}
 {% include "partials/guide/drills-by-language.md" %}
@@ -134,6 +136,7 @@ crumbs:
 {% include "partials/guide/punctuation-storm.md" %}
 {% include "partials/guide/star-shooter.md" %}
 {% include "partials/guide/typing-golf.md" %}
+{% include "partials/guide/skyline-guard.md" %}
 {% include "partials/guide/ciphers.md" %}
 {% include "partials/guide/fireworks.md" %}
 {% include "partials/guide/keep-the-fire.md" %}

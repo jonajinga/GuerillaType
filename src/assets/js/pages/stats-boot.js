@@ -704,6 +704,7 @@ async function mountDayRun(li) {
   if (trusted && Array.isArray(replay.keylog) && replay.keylog.length && typeof replay.text === "string" && replay.text) {
     try {
       const { mountRunDetail } = await import("../stats/run-detail.js");
+      const { runChoices, keepRunChoices } = await import("../util/chart-choices.js");
       const drawn = mountRunDetail(host, {
         keylog: replay.keylog,
         target: replay.text,
@@ -713,6 +714,8 @@ async function mountDayRun(li) {
         unit: UNIT,
         fromZero,
         mode: s.mode,
+        choices: runChoices(),
+        onChoice: keepRunChoices,
       });
       if (drawn !== null) return;
     } catch (err) { console.warn("[stats] run detail", err); }

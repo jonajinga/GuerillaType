@@ -48,6 +48,7 @@ import { unpackLog, prefsFromMask } from "../share/codec.js";
 import { openShareSheet, setLocalCard } from "../share/share.js";
 import { mountReplay, reachedText } from "../share/replay.js";
 import { mountRunDetail } from "../stats/run-detail.js";
+import { runChoices, keepRunChoices } from "../util/chart-choices.js";
 import { moralCredit } from "../engine/moral-credit.js";
 import { goneQuoteIds, GONE_MESSAGE } from "../engine/gone-quotes.js";
 import { GONE_BOOK, goneBook } from "../engine/gone-books.js";
@@ -555,6 +556,8 @@ async function boot() {
         target: typedText,
         /* Read exactly as the numbers above are. */
         ...readingOf(model, log.entries, prefs),
+        choices: runChoices(),
+        onChoice: keepRunChoices,
       });
     }
   } catch (err) {
