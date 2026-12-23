@@ -15,7 +15,7 @@
 
 Search the facts by their words. **Filters** keep one topic, one length, or the facts you have typed or not, or read in the reader. The list is in order of topic, and sorts by length or by what you typed last. **Random fact** picks one for you.
 
-{% set topicNames = { "space": "Space", "body": "The human body", "animals": "Animals", "plants": "Plants", "earth": "The earth and weather", "oceans": "Oceans", "physics": "Physics", "chemistry": "Chemistry", "numbers": "Numbers and mathematics", "language": "Language and words", "inventions": "Inventions", "flight": "Flight", "geography": "Geography", "history": "History", "arts": "The arts" } %}{% set topicRows = [] %}{% for k, name in topicNames %}{% if facts.topics[k] %}{% set topicRows = (topicRows.push([name, facts.topics[k]]), topicRows) %}{% endif %}{% endfor %}
+{% set topicNames = { "space": "Space", "body": "The human body", "animals": "Animals", "plants": "Plants", "fossils": "Fossils", "earth": "The earth and weather", "oceans": "Oceans", "physics": "Physics", "chemistry": "Chemistry", "numbers": "Numbers and mathematics", "language": "Language and words", "inventions": "Inventions", "flight": "Flight", "geography": "Geography", "history": "History", "arts": "The arts" } %}{% set topicRows = [] %}{% for k, name in topicNames %}{% if facts.topics[k] %}{% set topicRows = (topicRows.push([name, facts.topics[k]]), topicRows) %}{% endif %}{% endfor %}
 {% guideChart "Facts in each topic", topicRows, "facts", "Topic" %}
 
 {% if facts.long.length -%}

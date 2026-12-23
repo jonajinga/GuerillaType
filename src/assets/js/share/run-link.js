@@ -17,6 +17,7 @@ import { unpackLog, prefsFromMask, MARK_END } from "./codec.js";
 import { poemToLines, parableParts, asTypedString, quoteToTarget } from "../engine/piece-target.js";
 import { MODES } from "../og/labels.js";
 import { dataUrl } from "../engine/data-url.js";
+import { poemBefore } from "../engine/poem-before.js";
 
 /* The kinds whose resolved `text` really is the string the engine was
    typing against. A lesson, a challenge and a drill resolve to a
@@ -76,6 +77,16 @@ export function fetchJson(name) {
   return fetch(dataUrl(`/data/${name}.json`), { cache: "default" }).then((r) => (r.ok ? r.json() : null));
 }
 
+/* The public piece a run names, as it was on the day of the run: a poem
+   made whole since then keeps the words that were typed
+   (engine/poem-before.js). */
+export async function pieceOfRun(model, get = fetchJson) {
+  const piece = await resolveSrc(model.src, get);
+  if (!piece || piece.kind !== "poem" || !model.date) return piece;
+  const was = poemBefore(await get("poetry-before").catch(() => null), model.src.id, model.date);
+  return was ? { ...piece, title: was.title, year: was.year || piece.year, source: was.source || piece.source, lines: was.text.split("\n") } : piece;
+}
+
 /* The fragment of an address, as parameters. Empty when there is none. */
 export function fragmentOf(url) {
   const s = String(url || "");
@@ -101,7 +112,7 @@ export async function readRunLink(url, opts = {}) {
   let piece = null;
   let target = fragText;
   if (!target && model.src && opts.resolve !== false) {
-    try { piece = await resolveSrc(model.src, opts.fetchJson || fetchJson); } catch { piece = null; }
+    try { piece = await pieceOfRun(model, opts.fetchJson || fetchJson); } catch { piece = null; }
     target = targetFromPiece(piece);
   }
   return { model, params, frag, fragText, prefs, mask, log, piece, target };

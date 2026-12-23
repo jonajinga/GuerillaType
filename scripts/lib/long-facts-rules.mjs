@@ -33,14 +33,16 @@ const SMALL = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, sev
 const TENS = "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety";
 const ONES = "one|two|three|four|five|six|seven|eight|nine";
 const WORD_NUM = new RegExp(`\\b(?:(${TENS})[- ](${ONES})|${Object.keys(SMALL).join("|")})\\b`, "gi");
-const DIGIT_NUM = /(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?:\s+(thousand|million|billion|trillion))?(?:\s*(km|kilomet(?:er|re)s?|miles?|mi|°\s?[CF]|degrees\s+(?:Celsius|Fahrenheit)))?(?![A-Za-z\d])/gi;
-const SCALE = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 };
+const DIGIT_NUM = /(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?:\s+(thousand|million|billion|trillion|ma|mya|myr|ka|kyr))?(?:\s*(km|kilomet(?:er|re)s?|miles?|mi|°\s?[CF]|degrees\s+(?:Celsius|Fahrenheit)))?(?![A-Za-z\d])/gi;
+const SCALE = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12, ma: 1e6, mya: 1e6, myr: 1e6, ka: 1e3, kyr: 1e3 };
 const unitOf = (u) => {
   if (!u) return "";
   const l = u.toLowerCase();
   return /^(km|kilomet)/.test(l) ? "km" : /^mi/.test(l) ? "mi" : /celsius|c$/.test(l) ? "C" : "F";
 };
 
+/* A paper on fossils writes "25 Ma" for 25 million years, and "34 ka"
+   for 34,000. */
 /* Every number in a text with where it stands, as { v, unit, at, len,
    text }, unit "" | "km" | "mi" | "C" | "F". For a fact, "one" is not
    counted; for a source it is. */
