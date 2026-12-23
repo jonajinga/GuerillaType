@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (boot-recovery): a page whose scripts are of two builds puts itself right (2026-12-23)
+
+- In the deploy of December 23 a script's new address was answered with the build before it, and the copy was kept. A page's own scripts asked util/motion.js for motionToken, which it did not have, and the page stood there without them.
+- partials/head/boot-recovery.njk, plain script in every page's head, acts on two things only: a name one of our scripts does not have, in the words of Chromium, Firefox, and Safari, and a script of ours that did not come. It fetches the page's scripts again past the browser's copies and loads the page once more. Once for each build, noted for the tab in gt:boot; never after a key, a press, or a field; not without sessionStorage; and nothing at all offline.
+- When it does not help, one line at the top says so, with Try again. A wrong copy that Cloudflare holds is not mended this way; that waits out the five minutes set in src/_headers.
+- main.js and the You pages hand over scripts that failed (util/boot-failed.js). Stats does so for scripts of two builds, and keeps its own message for the rest. The privacy page says what is kept.
+- New gate: boot-recovery serves the site with util/motion.js as it was, once and for good, on the home page, the practice page, and Settings, and shows first that without this the page stays broken through a reload.
+
 ## The offline check sees whether a new release takes over (2026-12-23)
 
 - offline failed now and then: an open page did not reload once hidden after a deploy. The new service worker was held back five minutes, Chromium's own limit, though the old one had nothing open. It was seen under the test tool alone, and only when the new worker came while the page was still loading: 17 of 30, against none of 40 at rest and none of 93 in a browser started plainly. sw.njk is as it was, and the check lets the page come to rest first.

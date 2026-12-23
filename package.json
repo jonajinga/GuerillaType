@@ -71,6 +71,7 @@
     "caret-proportional": "node scripts/check-caret-proportional.mjs",
     "page-marks": "node scripts/check-page-marks.mjs",
     "gate-waits": "node scripts/check-gate-waits.mjs",
+    "boot-recovery": "node scripts/check-boot-recovery.mjs",
     "import-whitespace": "node scripts/check-import-whitespace.mjs",
     "import-extraction": "node scripts/check-import-extraction.mjs",
     "theme-persistence": "node scripts/check-theme-persistence.mjs",
