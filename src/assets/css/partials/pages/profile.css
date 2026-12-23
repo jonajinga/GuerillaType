@@ -339,6 +339,8 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-me__line{margin:var(--space-1) 0 0;color:var(--fg-1);font-family:var(--font-sans)}
 .depot-rows{margin:0 0 var(--space-6)}
 .depot-foot{margin:var(--space-6) 0 0}
+/* A row under a part's shelves stands clear of their cards. */
+.depot-catalog + .depot-rows{margin-top:var(--space-6)}
 .depot-catalog{gap:var(--space-7);margin-top:0;font-family:var(--font-sans)}
 /* The controls, on one line on a computer and two on a phone.
    The field and Show share a line while the hint fits whole, and take one

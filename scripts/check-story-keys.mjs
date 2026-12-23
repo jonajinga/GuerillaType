@@ -74,9 +74,13 @@ else {
     p.on("pageerror", (e) => errors.push(e.message));
     p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     await p.goto(`${B}/lessons/`, { waitUntil: "load" });
+    /* A search typed before the list's controls are up is not read. */
+    const ready = () => p.waitForSelector("[data-lc][data-lc-ready]", { state: "attached" });
+    await ready();
     if (layout) {
       await p.evaluate(async (id) => { const { updateActive } = await import("/assets/js/profiles.js"); updateActive((x) => { x.settings = { ...(x.settings || {}), layout: id }; return x; }); }, layout);
       await p.reload({ waitUntil: "load" });
+      await ready();
     }
     return { p, errors, close: () => c.close() };
   };
