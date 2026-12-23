@@ -18,6 +18,21 @@ The owner, in the coordinating session, after seeing the plan's questions and th
 - **Loudness.** They run from -29.6 to -8.2 LUFS, so each must be brought to one loudness. None ranges more than 14.7 LU. Four of the 120 have a rise of 12 LU or more within three seconds, and should be heard too: "One Night in France", "Forgotten Keep Sakes", "Something in the Air", and "Music Box 14".
 - **So 116 pass every measure**, the pieces already on the site among them. Nobody has listened to the new ones. A measure can miss a voice, and it cannot tell whether a piece is pleasant to type to.
 
+**The classical recordings, measured** (`notes/data/music-classical-measured.tsv`), by the same rules, on December 23, 2026: all 342 files came, 28.3 hours, each as long as its record says, and none twice. **230 pass every measure, 13.9 hours.** Nobody has listened to them.
+
+| Played by | Recordings | Pass |
+|---|---|---|
+| Kimiko Ishizaka, Bach | 99 | 96 |
+| For Musopen, Chopin | 99 | 68 |
+| Shelley Katz, Bach | 32 | 28 |
+| Musopen String Quartet | 37 | 21 |
+| Paul Pitman, Schubert | 26 | 12 |
+| Czech National Symphony Orchestra | 49 | 5 |
+
+- **The other 112 are as free as these.** They rise 12 LU or more within three seconds (70), range more than 15 LU (73), or scored above 0.1 for a voice (27); many do two of these. The voice score is mostly an orchestra taken for a choir. One should be heard: "La Malinconia", in Beethoven's sixth quartet, where the classifier heard speech at the 24th second.
+- **So there is no Orchestra station.** An orchestra goes from a whisper to a shout, by as much as 33 LU at once. Those recordings belong on their composers' shelves, where a person chooses them.
+- **Stations the 230 allow:** Bach at the keyboard (124 pieces), Quiet piano grown with the calm Chopin and Schubert, and Strings (21).
+
 ## To decide
 
 | | Question | Recommended |
