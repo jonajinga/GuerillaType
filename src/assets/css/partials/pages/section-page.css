@@ -30,6 +30,9 @@ html[data-page-has~="section"] .site-main{min-height:0}
   html[data-page-has~="places"] .site-main{padding-top:var(--space-4);padding-bottom:0}
   .section-page--places > .page-title{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+/* Learn's page has seven rows since Picture stories (December 23, 2026).
+   At 48 px each, and not 52, the whole of it stays on one phone screen. */
+@media (max-width:767.98px){.section-page[data-section-page="learn"] .mc--page :is(.mc-row,.mc-all){min-height:48px;padding-block:.25rem}}
 .places{display:flex;flex-direction:column;gap:var(--space-5)}
 .places__title{
   margin:0 0 var(--space-1);max-width:none;

@@ -468,6 +468,7 @@ export function newProfile(name = "Default") {
     // Schema 6. Both used to be device-wide localStorage keys shared by
     // every profile: tt:lesson-best-<n> and tt:collections.
     lessonBests: {},
+    storiesDone: {},           // picture stories finished: { <id>: { wpm, acc, at } }, the best run of each
     collections: [],
     /* Schema 8: XP and levels, measured from skill (engine/skill.js):
        a table per layout and kind of input, the last reading of each
