@@ -2,7 +2,7 @@
 
 Written December 23, 2026, at the owner's request of the same day, with a picture of the Coach page: "there are many instances where we have a great page broght down by plain text like here in the coaching page. surely we can come up with world class design/best in class design here and in other places like this?"
 
-This is a plan and a set of drawings. Nothing here is built. The owner chooses, and each release then takes the next free number; PS1 to PS7 are working names. The boards are a private page; the coordinating session holds its address. The code that draws them is in `notes/boards/plain-to-seen/` and is no part of the built site. Every figure in them comes from the site's own code, run on a made-up history.
+The owner approved it whole on December 23, 2026, with the recommended answer to every question in section 5: "i approve the plain to seen and the footer plans entirely". Each release takes the next free number; PS1 to PS7 are working names. PS2, Coach, is built first and brings the family. The boards are a private page; the coordinating session holds its address. The code that draws them is in `notes/boards/plain-to-seen/` and is no part of the built site. Every figure in them comes from the site's own code, run on a made-up history.
 
 The two faults in the owner's picture, a count of 102.2 presses and mix-ups out of order, were mended apart from this plan, on `task/coach-figures`.
 
@@ -133,7 +133,9 @@ Each is useful alone. The order in the table is by size of change. Decision 7 re
 
 By the counts above, words fall on Coach and on seven of the ten places. They rise by 4 in Accuracy, 7 in By kind, and 2 on Ranks. Controls fall or stay everywhere but Speed by length, which gains the one button. Height rises on Coach (375 px closed), the list of reports (235), Ranks (22), and Errors (15). A ceiling rises only with the owner's word, and only by what `npm run calm` measures once a release is built.
 
-## 5. Open decisions
+## 5. The decisions
+
+Each was answered as recommended (the owner, December 23, 2026).
 
 1. **Coach: direction A or B?** Recommended: A.
 2. **May Coach grow taller once, to what A measures?** Recommended: yes.

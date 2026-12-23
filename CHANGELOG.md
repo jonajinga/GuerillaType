@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the coach shows its figures (2026-12-23)
+
+- The first of `plans/plain-to-seen.md`, approved whole by the owner on December 23, 2026: Coach in direction A. The week comes first and holds the page's one black button; each finding is a card with its drawing, and opens to the small keyboard, the figures the drawing does not hold, its own practice, and Stats.
+- `util/figures.js` and `pages/figures.css` are the family: bars against a usual, keys, pairs, a line, marks, a share, and one large figure, as strings, with no page and no storage. Each finding has a `view` in `engine/coach/words.js`, so no page reads a figure out of a sentence.
+- With no finding the week's plan shows, where the page was empty. Under ten runs, the runs done show as marks.
+- A new rule, one black button on a page, in `CLAUDE.md` and `docs/rules.md`, with the gate `one-button` and its list of pages still to come.
+- `check-coach`, part U, holds every finding's drawing to its own figures in every unit.
+
 ## Release 801: the coach counts in whole presses, and the most comes first (2026-12-23)
 
 - "85% over 102.2 presses", on the Coach page. Since release 510 the coach ranks keys from the skill track, whose counts fade with time, and `weakKeys` showed the faded count as it was. It is rounded where it is said; the ranking still uses it whole. The pairs, triples, keys, fingers and missed words of Stats were read through: those with fading counts were rounded already, and the rest are plain counts.

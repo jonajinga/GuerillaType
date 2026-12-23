@@ -446,6 +446,7 @@
     "guide-shots": "node scripts/guide-shots.mjs",
     "settings-copy": "node scripts/check-settings-copy.mjs",
     "coach": "node scripts/check-coach.mjs",
+    "one-button": "node scripts/check-one-button.mjs",
     "custom-lengths": "node scripts/check-custom-lengths.mjs",
     "zen-bests": "node scripts/check-zen-bests.mjs",
     "wordlist-themes": "node scripts/check-wordlist-themes.mjs",
