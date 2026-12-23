@@ -350,10 +350,9 @@ function paintGoods(p, bal, whole = false) {
     : shelves.length ? "" : show === "coins" ? `Nothing here is within your ${n(bal)} coins yet.` : "Nothing here to show. Choose Everything to see the rest.";
   none.hidden = !none.textContent;
 }
-/* A part's shelves go on the page a few at a time, the first at once, so a
+/* A part's shelves go on the page one at a time, the first at once, so a
    slow phone is never held. What is still to come is put in place at once
    when the shelves are drawn again, or a link names a card. */
-const AT_ONCE = 2;
 const toCome = new WeakMap();
 function lay(cat, shelves, bal, arts, whole) {
   let at = 0;
@@ -366,7 +365,7 @@ function lay(cat, shelves, bal, arts, whole) {
     watchArt(cat);
   };
   const all = () => { toCome.delete(cat); if (at < shelves.length) put(shelves.length); };
-  const next = () => { if (toCome.get(cat) !== all) return; put(AT_ONCE); if (at < shelves.length) scope.later(next, 0); else all(); };
+  const next = () => { if (toCome.get(cat) !== all) return; put(1); if (at < shelves.length) scope.later(next, 0); else all(); };
   cat.textContent = "";
   if (whole) { all(); return; }
   toCome.set(cat, all);
@@ -767,7 +766,7 @@ function start(el, opts, sc) {
   part = "you";
   try { const was = sessionStorage.getItem(PART_KEY); part = PARTS.includes(was) ? was : "you"; } catch { /* storage off */ }
   if (PARTS.includes(opts.part)) part = opts.part;
-  scope.on(root, "click", (e) => { const b = e.target.closest("[data-part]"); if (b) { setPart(b.dataset.part); clearFind(); allOpen = new Set(); paint(); } });
+  scope.on(root, "click", (e) => { const b = e.target.closest("[data-part]"); if (b) { setPart(b.dataset.part); clearFind(); allOpen = new Set(); repaint(); } });
   wireSide();
   /* The controls keep what a reload left in them; the page starts whole. */
   clearFind();

@@ -1015,7 +1015,7 @@ if (B && built) {
       if (width === 1440) chk(lay.beside && lay.held >= 0 && lay.held <= 24 && lay.perRow === 6 && lay.uneven === 1 && lay.lines === 1 && lay.bar1 === "hidden", "at 1440 px two columns, the left held under the header, the controls on one line, six cards to a row, each as tall as the row", JSON.stringify(lay));
       else chk(lay.under && lay.perRow === 6 && lay.uneven === 1 && lay.lines === 2 && lay.bar0 !== "visible" && lay.bar1 === "visible" && lay.barText === `${want.balance.toLocaleString("en-US")} coins` && Math.abs(lay.barTop) <= 1, "at 390 px one column, one row to a shelf, and once the picture has scrolled away a slim bar with your coins under the header", JSON.stringify(lay));
       /* Show, and Find over every part. */
-      /* The shelves go on the page two at a time: read once they are all there. */
+      /* The shelves go on the page one at a time: read once they are all there. */
       const after = () => p.waitForTimeout(400).then(() => p.evaluate(() => ({ heads: [...document.querySelectorAll("[data-depot-panel]:not([hidden]) .depot-sec__title")].map((h) => h.firstChild.textContent.trim()), names: [...document.querySelectorAll("[data-depot-panel]:not([hidden]) .depot-item__name")].map((x) => x.textContent), grades: [...new Set([...document.querySelectorAll("[data-depot-panel]:not([hidden]) .depot-item__grade")].map((x) => x.textContent))], more: document.querySelectorAll("[data-depot-panel]:not([hidden]) .depot-item__price + .depot-item__short").length, found: document.querySelector("[data-depot-found]").textContent, pressed: document.querySelectorAll('#depot-part [aria-pressed="true"]').length })));
       await p.selectOption("#depot-show", "unique");
       const uni = await after();
