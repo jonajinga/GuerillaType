@@ -1,0 +1,813 @@
+{
+ "batch": "animals-2",
+ "facts": {
+  "lf-animals-0051": {
+   "text": "c01a9ac30ccffdbff92f0057f09a8f99689f8a0d2de02b03e0ba6f44e2b39d19",
+   "revision": "1392674289",
+   "article": "f9538e007afbb57a5eb54fab316393c3af3e38880b1507b65e1d743677600164",
+   "source": "26cea8901579aaf1d98a1e443b302d863dd91e1934da57b8c1fa6a1a42e20e22",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0052": {
+   "text": "19283464d79a97faa51e856476d905dcff7a3f75a143ea566dc51cf1cb3da52f",
+   "revision": "1228936163",
+   "article": "9ae0d876aefb417188ce26149949c5dafbbedb1b9d43e99f8c817193d2cd1463",
+   "source": "42cce5be73fc6ffd8d3d610b0deae482d12d7d2925b647e0c7bc75b4ad6f0f84",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0053": {
+   "text": "439e03b069965a53abebc02d982074e3877a99ce23c286e13f14e56d2ddc0ee1",
+   "revision": "1384181932",
+   "article": "c708a40fccc7bf98250be82bc0aa1de9478f21475aacc4a37eaca2ae87312a73",
+   "source": "be6aff1dcd26e283e671c58169fd4cceb4051e1cee3a16c2032690ec500d715b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "368",
+     "quote": "personality in a pet population of 368 dogs from four dog breeds. We"
+    },
+    {
+     "in": "3",
+     "quote": "an early onset of TC at 3-6 months of age and a large"
+    },
+    {
+     "in": "6",
+     "quote": "an early onset of TC at 3-6 months of age and a large"
+    }
+   ]
+  },
+  "lf-animals-0054": {
+   "text": "03425155d1fb4e2f267ca9c67231d4340f823e04ff58b0c4bd6efcf0971fd2bd",
+   "revision": "1391140669",
+   "article": "a31be8c3ef8a7eb55e2f7fdbdb9c6fb4432e1e8e95a5ca9c19109387fa983e24",
+   "source": "8d904e307df4e7538eae6a783fc7fe578aa53bca4a17c81a2377d8a194a4cd0e",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0055": {
+   "text": "f39bac483eec3b7d39acbe260c745652a120e05d4e9af966e38f28fb7542a400",
+   "revision": "1376367182",
+   "article": "32720b9e2b6e223bda94b76205ae6c38eb22cad03efb70eb43afb3d5696c12f4",
+   "source": "b0d19498db7333a6368b1dcab9da502bdb8c0d31af94dc0d44296112a84f6fda",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "9.7",
+     "quote": "reaching an adult body size of 9.7 mm in males and 11.3 mm"
+    }
+   ]
+  },
+  "lf-animals-0056": {
+   "text": "4f599e5b75d517d0ed4447611d3794bf5ab3b130eb73b1e3c106746d0ffbf287",
+   "revision": "1381645539",
+   "article": "276cd749eb3ecec553a65e72b7011cb37fffb0864fe3eb8cab02dc54e1260b2e",
+   "source": "ee67c033978025b90f15f79c2ef06e51ffec2f9327cd11afa54fc7f7b95769b8",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "than at an expected outcome of two objects of the original size. These"
+    },
+    {
+     "in": "three",
+     "quote": "outcome of two objects. In experiment 3, subjects looked reliably longer at an"
+    },
+    {
+     "in": "two",
+     "quote": "than at an expected outcome of two objects of the original size. These"
+    }
+   ]
+  },
+  "lf-animals-0057": {
+   "text": "408b558b488dbef36464d2f24b5068d15f557b3347c52631850a0d3303a39f9f",
+   "revision": "1374565336",
+   "article": "e4def0fc5803a7a7fa100148300a29c6353d2993f6131e601981f7bf1f78acc9",
+   "source": "f7d8a4bce8d276e6e3e1a5b0c1de04707c9e0ef69078753f77bdb8766f5d88d2",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "3,900",
+     "quote": "central Peru. Specimens were collected at 3900 m elevation near Huaytará, Huancavelica, in"
+    }
+   ]
+  },
+  "lf-animals-0058": {
+   "text": "dfaa85c749aad3bb7d25e10e5833b069948e1955ef55bdf81aebc47fe6d99a7b",
+   "revision": "1392798529",
+   "article": "247bf51d49a195a3c3f8fb80a02208f57471246c544f741203baf05bc1b32ff6",
+   "source": "61d47b7f1f113a5a9c4b3fd526b7602eb310ea1d722709acc89d3b4e59a72cfc",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0059": {
+   "text": "cebb8755c1c69c9f0939d393ac96b4d60f597bb15536fc9b8ae607adb8ebb870",
+   "revision": "1388943051",
+   "article": "0e1f4f25f5b2d7c600fd6d7382cf0331ee08f1dfb81168ebe46da09b6b04af05",
+   "source": "c9069f9b31a097e9772f3ce82fdf8201f41140fa33c4e5b16279afe9a752047d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1665",
+     "quote": "to the Britisher Robert Hooke in 1665. A number of zoologists, including Antonie"
+    },
+    {
+     "in": "1624",
+     "quote": "observe the flea with a microscope (1624), but the credit of depicting it"
+    }
+   ]
+  },
+  "lf-animals-0060": {
+   "text": "419afa2215ad0cc4c260d6c0a1a0c89dbc5cfefb356bcd2d8bfaa270b1ac6770",
+   "revision": "1392623195",
+   "article": "3ee4ebb9cef120169ea57e56a00df9a1db5e8a9e0937435c292d68b6ae65f944",
+   "source": "1aeb0401840b7ff74a39388dc1ffb6e4f127755eb851baf5d3c2745cc36f9faa",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0061": {
+   "text": "a58a9bbfcebf5e4ab9313a363f663d423fe4ebf95e5e5ce5284f7340b6a95cb9",
+   "revision": "1385614645",
+   "article": "f4a284f55aa9c6d319ab7dfc09b6e8471ed6017bf74011373a01facd913d70c3",
+   "source": "e323ad8fa82ffdb4cf50486016f89edebeadb79ec4b0fb7d453077ab2e9e2129",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "16",
+     "quote": "a long-term lens regeneration project spanning 16 years that was undertaken to address"
+    },
+    {
+     "in": "18",
+     "quote": "that time, the lens was removed 18 times from the same animals, and"
+    },
+    {
+     "in": "30",
+     "quote": "tissue collection, specimens were at least 30 years old. Regenerated lens tissues number"
+    }
+   ]
+  },
+  "lf-animals-0062": {
+   "text": "1b6b245f2450bb09955d5a2538c34cdeeed92162b4f9ea6cad9b05be5035148e",
+   "revision": "1343491719",
+   "article": "5a342f9f927d88eeefd51c2ff9089d219505c62225ee2c98af06fab8abeae0e4",
+   "source": "cca6be5b332d2522a3adafb5b249d4cb2579f0a4fbd587ca683e1913390dddfe",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0063": {
+   "text": "aae1a55dfcf668f132a4c77dd8968edc3f740147b14602a7373938e73ba52775",
+   "revision": "1380596530",
+   "article": "32c16e5b7624691992f5cefe9bf74ff2254fc3d0238f372f324b566fd24169de",
+   "source": "96738cfe055019bbb5404dbbab8de6c0650482316bd18316b3fd1559cb23aba3",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1.2",
+     "quote": "With a body weight ranging from 1.2 to 2.7 grams and dimensions spanning"
+    },
+    {
+     "in": "2.7",
+     "quote": "body weight ranging from 1.2 to 2.7 grams and dimensions spanning 36 to"
+    },
+    {
+     "in": "36",
+     "quote": "to 2.7 grams and dimensions spanning 36 to 53 mm in length, this"
+    },
+    {
+     "in": "53",
+     "quote": "grams and dimensions spanning 36 to 53 mm in length, this organism exhibits"
+    },
+    {
+     "in": "1.5",
+     "quote": "requires a daily food consumption approximating 1.5 to 2.0 times its body mass."
+    },
+    {
+     "in": "2",
+     "quote": "an average body mass of about 2 grams. The Etruscan shrew’s small body"
+    }
+   ]
+  },
+  "lf-animals-0064": {
+   "text": "3f81574c83a0f2888e02f1f98ad4e4b473dfcc7d2791b2e19bc9a6ca73cd6a4f",
+   "revision": "1381130488",
+   "article": "a59b9c47ea9047c4a2c817b247531a2c301fa00a2a0d929963ea62e9a4e008ca",
+   "source": "01387fbcbeb514a482a463add1ebc66c04e9164b3f2b53048c07560842ca8a68",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "192.4",
+     "quote": "at a mean relative speed of 192.4 ± 2.1 body lengths (BL) s(-1),"
+    }
+   ]
+  },
+  "lf-animals-0065": {
+   "text": "3aaecf5d477caff080d14df7e9affcc1c4867d69d0bb74f88d8ea0ba336db1d3",
+   "revision": "1371424730",
+   "article": "5e89413d76c01974a28cb9b59498cf3c2f091fc89d603108a1ff8bc6a1e61e0a",
+   "source": "1ab5e4dc50367a09d4377b565ff0b41ea0c52b31b2511f1ee5e2712c7ff8e086",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "40",
+     "quote": "to determine relationships between individuals inhabiting 40 mounds in Bulgaria. We show that,"
+    }
+   ]
+  },
+  "lf-animals-0066": {
+   "text": "f4b661ed56b5f6ce7475848e37b01b7657e0dd8cfeea87d99a8868f053afd09c",
+   "revision": "1393007898",
+   "article": "9b05a1e18685d00217b33ab573d79d1da7ab7c34a44b9f2c125426d942469fd9",
+   "source": "82d6e7071b1f34977521adc4d9ca10a500d24c6a3ba7a50f748bdf21825030a1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "45",
+     "quote": "The results showed that at least 45 species of termites, belonging to four"
+    },
+    {
+     "in": "43",
+     "quote": "are used in the world, with 43 species used in human diet and/or"
+    },
+    {
+     "in": "29",
+     "quote": "use of termites was registered in 29 countries over three continents. Africa is"
+    }
+   ]
+  },
+  "lf-animals-0067": {
+   "text": "85d69b80add793d0b549373470080f759540a2433dcafdb836e5ac84a60a5942",
+   "revision": "1313729360",
+   "article": "8f2a06f25ca6ec5e4a0dd6b9c3de36592695643d8e2472317368a163dac2dce2",
+   "source": "fb96e8e44230d7bf74adc105eb2f6a744600762ac485b54ebfb684c319053f3f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1979",
+     "quote": "four samples of bees stored since 1979. The concentrations of DDT (sum of"
+    },
+    {
+     "in": "twelve",
+     "quote": "314 microg/bee which is up to twelve fold higher than the LD(50) value"
+    }
+   ]
+  },
+  "lf-animals-0068": {
+   "text": "574d1b2148121f0dbd28104a90cb26c35c8f3ee1410a05c9925c1601f7abd55e",
+   "revision": "1371228561",
+   "article": "70beb516386efcd6efbe61aa36361de44654fcf623cd04eebe035c373b38fa5c",
+   "source": "c0df5375e45a2bb53f44899cd310a4ae2255ddbb0bf2f1b1a9697adfce536220",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "31",
+     "quote": "emerging from the galleries was about 31:1 (♀: ♂). This value was much"
+    }
+   ]
+  },
+  "lf-animals-0069": {
+   "text": "7da1fe81de4b4d72f2cc1d82ba09d96f4d203fbe2c7ca2467a2dcd2341040ca9",
+   "revision": "1358943118",
+   "article": "99bac13a21bbdb941c309a7ae7e6fd2793bd98bafb911ea89a5a195834179e67",
+   "source": "8f39b60a14cd77093e58b34e58b75c04b53f98ce94d84dce3a23d25ac6861648",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1",
+     "quote": "expected for organisms of this size (<1 mm, 100 microg) and higher than"
+    },
+    {
+     "in": "1,180",
+     "quote": "surfaces (R(a)=30 microm) of up to 1180 times their weight; on vertical rough"
+    },
+    {
+     "in": "530",
+     "quote": "(R(a)=30 microm) they can pull with 530 times their weight, effectively involving only"
+    },
+    {
+     "in": "two",
+     "quote": "times their weight, effectively involving only two pairs of legs. The relative forces"
+    }
+   ]
+  },
+  "lf-animals-0070": {
+   "text": "a254261ee97adc2254251e6d69b37c10fd28d5832bab47ed07234601ba0e6a70",
+   "revision": "1380196306",
+   "article": "5ec2ae9c615ffb24d2682a0b6fd14b9e12c92d83f0fec98aa5f7e7b9a49b125a",
+   "source": "171f6b82115d0e408c676333e3c1fe896fa554be62f522badb32db52096e13ec",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0071": {
+   "text": "ec27174dc50a1230e94dfbefeb86a287ebd20603a92ae9aaf7c6d1e32e9df649",
+   "revision": "1355142712",
+   "article": "1ac125de8515582b019ac306f9a88db66c33737bb95f82a88952b820c0bf1b79",
+   "source": "7c2e176710c90c96a7d68833e6986d7400774ca8c48f13812aae99b80a667411",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "120",
+     "quote": "an initial inoculation rate of approximately 120 copepods per container, M. longisetus populations"
+    },
+    {
+     "in": "14",
+     "quote": "mosquito larvae for a minimum of 14 wk in 30-liter plastic buckets and"
+    },
+    {
+     "in": "29",
+     "quote": "30-liter plastic buckets and up to 29 wk in 0.4-liter ceramic flowerpots and"
+    }
+   ]
+  },
+  "lf-animals-0072": {
+   "text": "dd623c507eb93d017cb204a06b6e30178669b7222ad176a888cd1c618ee46466",
+   "revision": "1360709187",
+   "article": "afd135724e1e482572a8b734e5eff739d35eb55cdae5ac220998df841b86db78",
+   "source": "186673f40827296f368f3062775b02af4150314b889fe8338ad9bc9c94cb83dd",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "34,000",
+     "quote": "mound soil carbonate 14C ages to 34 ka, making these the oldest active termite"
+    },
+    {
+     "in": "40",
+     "quote": "by soil mounds (\"heuweltjies\") up to 40 m diameter, 2 m high, inhabited"
+    },
+    {
+     "in": "2",
+     "quote": "(\"heuweltjies\") up to 40 m diameter, 2 m high, inhabited by the southern"
+    },
+    {
+     "in": "1",
+     "quote": "inject younger organic material around nests >1 m deep, leading to continuous renewal"
+    }
+   ]
+  },
+  "lf-animals-0073": {
+   "text": "8c7b3b37e01ee125858c0c5ccffbea268572fa292db8bd8d4acfedd665d96f20",
+   "revision": "1373412847",
+   "article": "d6dd359ddc597002cb515985842290c9037f496fd783654bcc4d4f9534db8c2c",
+   "source": "c170a4f7a27cbbe38a7e5b055e209a30826cf19a853886806187aa56e7909931",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "northern, central and southern groups. The three OTUs were also supported by our"
+    }
+   ]
+  },
+  "lf-animals-0074": {
+   "text": "59ecf9b47e8712b64de94abd352b9d80c1da4a6ba2502dc42231d25b1be9861f",
+   "revision": "1392706784",
+   "article": "0be1e738ac9de073dc91823d8c8dd26a42d1c31da40b673f07af8f6ff90a7da5",
+   "source": "ab78197f6f4c0cee76192002b09ccc7e00b04d4ec5432ca05052d1d7633ecf47",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0075": {
+   "text": "7fcf9e89959d6fb7bfe6534959179a4774076b714a248b2f85a4395011037e16",
+   "revision": "1324383521",
+   "article": "d7ad1b8d9b6b6c97cc7c7fea62f1e43e5d3c8f5380e091b656e429fc2018d078",
+   "source": "298524d584d487a861f90000d93e1721cf717cb307e9bc34fcbe365ddb9f8100",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "30",
+     "quote": "stinger. The head sting induces first 30 min of intense grooming followed by"
+    },
+    {
+     "in": "eight",
+     "quote": "egg laying to pupation, lasts about 8 days during which the cockroach must"
+    }
+   ]
+  },
+  "lf-animals-0076": {
+   "text": "b57a6ba919948610c6e861a6b7ef9be297688007d4c839491e6e7e8830536610",
+   "revision": "1389230407",
+   "article": "ee1b5b45370801e30ba14e44f27ea99ed76278aa6726578d177635a00ab94a23",
+   "source": "b88fcdcb3a53466933ac22c70a9947771edf147b9c30e415657621dcc5699f69",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "6",
+     "quote": "injury at the high speed of 6-7 m/s with a deceleration of 1000"
+    },
+    {
+     "in": "7",
+     "quote": "injury at the high speed of 6-7 m/s with a deceleration of 1000"
+    },
+    {
+     "in": "1,000",
+     "quote": "6-7 m/s with a deceleration of 1000 g when it drums a tree"
+    },
+    {
+     "in": "two",
+     "quote": "injury. In order to investigate this, two synchronous high-speed video systems were used"
+    }
+   ]
+  },
+  "lf-animals-0077": {
+   "text": "4738b0b980e00d3d71ab3d12a3908ddb6e089579c4a1197cbbe6a0fc37dca14e",
+   "revision": "1375746888",
+   "article": "4845b05640ca491dd26e3cf25d39bae1c285eb3730b6202cb18f61f6afcfa9c0",
+   "source": "b23f347da8225ee223714e0735c3837af21a650bd496434ac4cbe7385295ed51",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0078": {
+   "text": "a6543ac623be48503306c0c294cfa66833cd198a6e04b658f8b1f87cc2fcbc25",
+   "revision": "1322529645",
+   "article": "e446843ee72c307b4c707ff59e96044291c189cbce74f235f011d452887a87dc",
+   "source": "3210855582f1d2ad3f58a859e5f1b04688ecc684cf4a86f6cecbdf4cadfc7098",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0079": {
+   "text": "a01533b8198203a7b6ff791c21af11d0602b141304e7b66c964a25864b59ee23",
+   "revision": "1384671887",
+   "article": "8897bd52dc1c0ecc5ac393411e93fcd50728cbc6f2547899ea6a26a145169979",
+   "source": "9eb1d73a68d8336a8c147fd2ed1342a4bba6320bb33fe88dee4d7f036d1cc18a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0080": {
+   "text": "ce2ad244ec90555374428feaed904992caac4a83c47c1d431417e7217d381765",
+   "revision": "1340360180",
+   "article": "d766c2b6515c6639a7b1028cc9049981ed2957c138c3f5e85b9149bd67c551c2",
+   "source": "10771c893128491f3fb0ab784eb98c7bdaeb06eae1f5069976a424e42342d11c",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "mimicry in aphids. We show that two morphs clonally produced by the aphid"
+    }
+   ]
+  },
+  "lf-animals-0081": {
+   "text": "74381fc3c7aa71522bac934bf234feeb0d54eb9d1b5b6b7bc952e790f8eb5359",
+   "revision": "1373524354",
+   "article": "467116eb07dc73ea996d11ff0ebae464ac225b01843890086e0212c95c4c0866",
+   "source": "eed4d5ececb1d227bb23952100c7d1a54be222edb7153bc12a625bcb39e92502",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0082": {
+   "text": "c7da60fbb493894d2c7dffb3a53363617ddeaf94611ea66bed8e7fda03511097",
+   "revision": "1385822752",
+   "article": "9f01233299663353172cfc340fb202dffff75f514456e5abc2a601a4c6929320",
+   "source": "51fee95e95db73b60111d6e311fe0d870b50f0ed0aae860a65241e49c0fb26c0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0083": {
+   "text": "6ff1b37ad5f6ae779783895331839f4a26eff21cd99797eeaec0ab9c036bceca",
+   "revision": "1253457353",
+   "article": "22a2fe1e7e85f8764247d5c89d7d044ae5d51f1d039b3518931e4d375200114d",
+   "source": "13e3a9e72cd380474b49fa380db43cb1d9d0ed206771052b4ac99509d8a6eff6",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0084": {
+   "text": "1d559eeb5ccfb89ece67d044f57fc94052522e9c09dd2dfd4ab4a8c6415361dc",
+   "revision": "1386776031",
+   "article": "303c9507a29ac4d90e3a5a0440ad1bc909bfd795cb009dc7148bcb5f71a11c8e",
+   "source": "dde04555ef3775c414abb0fda07e995a419ba09d7a100759771d9eecf272dd6c",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0085": {
+   "text": "b42c9ccfcd53a5a2252baea8121f6c5e38a4ceac538c6c7e42cebabc73871433",
+   "revision": "1392662282",
+   "article": "7ce9e683994b5617faba9c941f7695dab389284c3cecfd37a1efc40da77a1218",
+   "source": "fb3f38dfc196558e1c1022e6cc933f1427bf6ed49c9ee513d98691d24899c7dc",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "six",
+     "quote": "in October. We caught chickadees at six different times of the year and"
+    }
+   ]
+  },
+  "lf-animals-0086": {
+   "text": "f1b1485a84a7559202c87af2727bfaa5fb40c6896b3be0ac1a9087d3ed53a0f7",
+   "revision": "1387141713",
+   "article": "908cc1769cedd68b49e0fc7fb0a627da0bf03a246c323ef80d3e3bafab3b9161",
+   "source": "2c6922153e679017eb1b4c5d79b23518d092b39c708bae9f2ab239ef97de743d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0087": {
+   "text": "efdb02a1e611576feeb05033c8f1798e1007bb93d8c10cee1d56c207f892b6e3",
+   "revision": "1388558262",
+   "article": "78becb2b2ee2d19b62986fc1c4fae5863f8671dabd2b7d9957cf47fdc1ea6363",
+   "source": "0a8d8de283f41b3d0104cd9674387b116880bdd7f3c6c0bc223a94f87f2ea55c",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0088": {
+   "text": "8fdff4dfb7dc89877da3b6ff1837a0c499bf138dee222591ec6cf70bc07e4b59",
+   "revision": "1360902044",
+   "article": "7e67e9900f8c3e56241d98b7ffe4362509fed1b0d02897e0705face8a33cec25",
+   "source": "ad21bd9e82f3c2a8fff76c878804480cdb45ed519f1c767404dc0b2f35567e99",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "the lateral line organs, formation of three pairs of external gills, development of"
+    }
+   ]
+  },
+  "lf-animals-0089": {
+   "text": "feb0f04dc97693267af5a5f6eb98752a67efbda459d9971b40255d5ca57e465f",
+   "revision": "1388370953",
+   "article": "0fefb05921682206659b4afb792df739adf2bade0942083c6a4e4753be8340a9",
+   "source": "aadf614aa33f5b33014eaa641124d0b136dfc9e1a01f70e13dffef20d0b7776b",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0090": {
+   "text": "a04fd4d028db565d629249777524e9e34f0b0b8b96390d1fb8fca79bf9cb1daa",
+   "revision": "1390785802",
+   "article": "ded4e6a6b55cb090ce221c581a48e4489115d67c48e12e363dfbf3676bcefb37",
+   "source": "af7a613f6a25cd8192e8a5869ab60dc923dd1e32da697bdcfeed3ee357c3dab3",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "an emergence hole themselves are about three times more likely to die trapped"
+    }
+   ]
+  },
+  "lf-animals-0091": {
+   "text": "1bdc64a81c2f79a54d88e0317cc81736ad73f32d182edbcaa90acc80dbde2e70",
+   "revision": "1366973946",
+   "article": "8f3dbf5fb6ad03c2f932b97948ef163ac98cb15847dc625573243220217e3bb9",
+   "source": "4f47f195375e113710b28e6a8cf99a6f9bbb175259141a0c4dcc231105b3646b",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0092": {
+   "text": "5b7cd084d3cfab28bcdb24a8dbe6cd3b1b2cb72d3c1045b8483d603f1d24a846",
+   "revision": "1390150490",
+   "article": "76f6440b99681db828ed0a3c450061d94050f7da4d64831d785197c88770f654",
+   "source": "43439922a1655ac1bc02aa1cb3340d9d1d872ae41aece0e370561ff7353d2609",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0093": {
+   "text": "166d0fbd7c7cabb6364dff5a4427b01cd20932d6ce203dad639fd6fa3a77a2a4",
+   "revision": "1367303328",
+   "article": "01ff8459c28accf240f691a566cb025544a2772686794f5c6e05c399fa4b4983",
+   "source": "7878b5995f825ab66cf3f3dae63684ea2f5a3ed0b52dcf7298a34dcfc529e3d0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0094": {
+   "text": "5e49d2ae737157c15d7d518a7b614183d847013586f1c976c82c4ad18d9e527b",
+   "revision": "1377481916",
+   "article": "4a48ddc99b9add0244fe196e9d1ac7f823772e2fddbc90274f3940443f78df7a",
+   "source": "07aa17d9e074bab8ddf1070cedd0466e3e15e0879478ced60e78e2a45f596956",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0095": {
+   "text": "28c47f71acda307eef83127706ea092eb9f564bf955b10c64d4a35dd51ecf691",
+   "revision": "1392248122",
+   "article": "ef55eda57f343097e642b833c1c1027fbad29bcffe4c84f84226bc0d7b03c554",
+   "source": "b7e7937cd32c563c6c2a00933b98eaf83f4e6b2004748d8434c05e2559b3cd87",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0096": {
+   "text": "eb4646f5097e0f4a751a0022a9a76139e8c21f89a144b53080a76944417be422",
+   "revision": "1345631975",
+   "article": "5fe08bbee5e7e14859f13c2315edca270243d02ae84c4fd2206646acf5c42ff5",
+   "source": "af534c24f5c0ad80eaaaa7d272e5238ae9d857f57b9decc6c1ef98818cbfab80",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "70",
+     "quote": "endemic, has not been collected for >70 years and was formally declared extinct"
+    },
+    {
+     "in": "2000",
+     "quote": "and was formally declared extinct in 2000. Such gastropod extinctions underscore the imperilment"
+    },
+    {
+     "in": "2011",
+     "quote": "Mobile River Basin. During a May 2011 gastropod survey of the Cahaba River"
+    }
+   ]
+  },
+  "lf-animals-0097": {
+   "text": "24253e8eb513972e2f061b0a09d378d648845a7b436bd47e6e8a26b7c96ae00f",
+   "revision": "1390187275",
+   "article": "7f39776284f64bc785577777416eee2bb4465d09ab96f7fa26bc687e1b033bb5",
+   "source": "d104fc0a5685e942575b1187cefb32494fd98d8f50ef0caffc16f005819fcc62",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0098": {
+   "text": "53b813fa2910a55e038dd5800ac6f45223fbee323def5546beac36e56511f1d0",
+   "revision": "1392766839",
+   "article": "6381daf1f79a06187afd82a104b43e2198ba568a31329263b2d3b8fe7f65dc3d",
+   "source": "94f403f90e7fc7214ab2c2a3586c7d52fed3db5b532fcbbe2d4eff761f1a46c2",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0099": {
+   "text": "265f5d5a689796aac6b4677f0f33d2ba5ddcad216908aa8a6929600becc649f1",
+   "revision": "1324082371",
+   "article": "fd7646c212df580555a3b81c4b24f52d014f75a9597eaf74617517d68a9c9309",
+   "source": "473542c7766d2181665551caf3174ae7a6bfc51242ee76dda5e0ae1bf84be8e6",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "Three",
+     "quote": "Perhaps the least investigated of the three crab flies is the Cayman Island"
+    }
+   ]
+  },
+  "lf-animals-0100": {
+   "text": "796f9b984aac3dcde68e3e65849dc5a444c4e8d03392dc896787c223c6a5a438",
+   "revision": "1368881954",
+   "article": "55537603119673fee10a500e6a64d5194f15dfbe31abdac1d9990da1e048394d",
+   "source": "6b84cf11804ee774765d40c6a07666d6be77ccfcb52f5ff7ccbe5b117d6be1e3",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0101": {
+   "text": "8ed92a4955047c43012963dcb7133418a0a475b51286da15c77896b052640649",
+   "revision": "1381619866",
+   "article": "aec4518300d2a02a034f3d02931abe27dd56fcd3797049a739b4992d55fc23cb",
+   "source": "e8f026612ef520dbfe8ce977189ec09a9b6f409c9e52060997e7a4af20aecb4a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2005",
+     "quote": "Laonastes aenigmamus, first described in early 2005, has been interpreted as the sole"
+    },
+    {
+     "in": "11 million",
+     "quote": "after a temporal gap of roughly 11 million years."
+    }
+   ]
+  },
+  "lf-animals-0102": {
+   "text": "2b5bae991f16afb24beb47b1e08ccb626ce9fb33bce947873f673303b0fc0add",
+   "revision": "1387691340",
+   "article": "ca9da60b3b4c142786077bdc9a538df092157138c3cf61f272b6462603aed42e",
+   "source": "7e61394f27905c4a88320321d43defbf22f74f1b02087ca8ece142b99e2b88c5",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0103": {
+   "text": "285d48c276e4ab725cb82ad66ea450a2a5cb7e780ad1d7ee11667b94e7adb6bb",
+   "revision": "1199097411",
+   "article": "27d687fd3a939562d97d043ef1e8313f0d2a9fb45d9639f2c8844777f6e753a4",
+   "source": "f0027c76f9b0cf5afcd11c897210dc6e5ae531ace0a6be2e0efb9e7f205a3dd0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1972",
+     "quote": "their extirpation throughout this range by 1972 and only zoo populations remained. In"
+    },
+    {
+     "in": "1980",
+     "quote": "and only zoo populations remained. In 1980, a reintroduction project began in the"
+    }
+   ]
+  },
+  "lf-animals-0104": {
+   "text": "1bdd7280c9c145ee33ff2786d2d86ac1edfdf2f41ff5e9ad7ee80a3f08f23351",
+   "revision": "1386917195",
+   "article": "a02d82e5a851a4c880ab054a9f221e13152e7d1fd1ac99454fa013ccf23bfca6",
+   "source": "625c2cb49aa817236bd0160aff18153fca74320d448e79d439397f2ccf6d90ea",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "25 million",
+     "quote": "of fossil fungus gardens, preserved within 25 Ma termite nests from southwestern Tanzania. Using"
+    },
+    {
+     "in": "31 million",
+     "quote": "origins of termite agriculture to around 31 Ma, lending support to hypotheses suggesting an"
+    }
+   ]
+  },
+  "lf-animals-0105": {
+   "text": "87c66c8e0b0db50ba5ab3d5ab38e3b656d5b4ac0a00c24abce4fbd89b949b258",
+   "revision": "1381111950",
+   "article": "608ce78b69d24afe665dbf7c067f50f90f8a987bc19fc5efaba91699d470b6eb",
+   "source": "5a121fab22c58a7d1baa06fc5b6e93da5f16a92a668535fda628872a956d0b6a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0106": {
+   "text": "c6398a0c37781c93f5bfa966be2bca3b42ea4e8cf915461b3cc49a5399957774",
+   "revision": "1385356438",
+   "article": "8077b5c2b758a2bcb1679c39f24bc786ce8fe74aa9e318a1d21d1a9484775b5f",
+   "source": "7f5252bbdf4d033a8b79b8a3993096a9f0a7cffc68432c02ec6aeba041a1a13d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0107": {
+   "text": "8fcad1c3e5d77bf0ab208e801ffccb9db895a3d1d3a8b234ae3010bd32e6e028",
+   "revision": "1390482425",
+   "article": "42602b34681e3dd2bb6bd89ba23ee0756e5a0f80c1f3fdf221664c19c6a01007",
+   "source": "df00589a069dea9d941709e0fcfc04b654682fc6bb7797a47ba8e673d5a7e0d3",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "84",
+     "quote": "indicate that annual adult EIE survivorship (84%) is lower than expected for a"
+    }
+   ]
+  },
+  "lf-animals-0108": {
+   "text": "6b76c05692271ce754a533d2a3152a86ec482391f863ec2d7c400cc20bc57862",
+   "revision": "1383299249",
+   "article": "0141055ed0cf9129057a41d49964d413ab4fad7e53c8a24fcf23c24059b2c2dc",
+   "source": "9420c532ea40c407906c7bf1333511bf6a8139e6d5e29dce52a0e9f4c2496709",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "345",
+     "quote": "nuts with well-defined inner threads covering 345°. The corresponding trochanters have perfectly compatible"
+    },
+    {
+     "in": "410",
+     "quote": "perfectly compatible external spiral threads of 410°."
+    }
+   ]
+  },
+  "lf-animals-0109": {
+   "text": "6cd8ece136584ca6e331a2dabe1aa20eaa3b3af04c29aa6c66a413a4712a27ad",
+   "revision": "1385942803",
+   "article": "435a12168c87888bfb436fdc41f36ae7a96717ed6ca8647ecae57c980781c00d",
+   "source": "31dcbc54f41e74718bfdc1746c668537399a3e5d40c264c7103152fbeaecdce5",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "750",
+     "quote": "ever been described with more than 750 legs. We discovered a new record-setting"
+    },
+    {
+     "in": "1,306",
+     "quote": "new record-setting species of millipede with 1,306 legs, Eumillipes persephone, from Western Australia."
+    },
+    {
+     "in": "95.7",
+     "quote": "This diminutive animal (0.95 mm wide, 95.7 mm long) has 330 segments, a"
+    },
+    {
+     "in": "60",
+     "quote": "a different order, the Polyzoniida. Discovered 60 m below ground in a drill"
+    }
+   ]
+  },
+  "lf-animals-0110": {
+   "text": "eb573c6e45ed250b2d4124dff696d72e36d11db3018d69d221c800607e271c82",
+   "revision": "1314719679",
+   "article": "be47cdc1c3261995cd9d278b66ee6b28261f2f959e138a036185054a83c3bd5f",
+   "source": "bb439e937cb6601fef9083a2d920ce15e3a73151e0f98f516acc1c3bccf80484",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "115",
+     "quote": "of Supersonus spp. call females at 115 kHz, 125 kHz, and 150 kHz."
+    },
+    {
+     "in": "150",
+     "quote": "at 115 kHz, 125 kHz, and 150 kHz. Exceeding the human hearing range"
+    },
+    {
+     "in": "20",
+     "quote": "Exceeding the human hearing range (50 Hz-20 kHz) by an order of magnitude,"
+    }
+   ]
+  },
+  "lf-animals-0111": {
+   "text": "28e9d49e6cda379e606783c38a508fc92e6cb6b12c609acfea3d41cea62fab9e",
+   "revision": "1355339459",
+   "article": "d86e9c382311d9e1a0870de904ed1dc82ae77195abc7f7b9a7f1ca642b7b8fc9",
+   "source": "fe0042185d28374a0d7ae33b3df56111c1f1b7263aaac9b3e0fd658c85f4688f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "kept in a Japanese zoological park. Three strains (JCM 15063(T), JCM 15098 and"
+    }
+   ]
+  },
+  "lf-animals-0112": {
+   "text": "6cbeae99ec8c6954bd46b622856569586f49b24b8fdbdfbbcf68a6d94dd38f4f",
+   "revision": "1391974737",
+   "article": "37b178c7b7ed00cdc449948b8af65044753cbc06c9fc71cb0b23a231a0446323",
+   "source": "e2606f805299ef5bd0fbcb92f32f9ed85dc58c885c41983bff4d1c28b4ea8d2a",
+   "shared8": 0,
+   "numbers": []
+  }
+ }
+}

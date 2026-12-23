@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 799: 195 long facts in eight sets, and fossils (2026-12-23)
+
+- The proof of plans/facts.md, read and signed by the coordinating session (notes/facts-proof.md, notes/long-facts/): animals-2, oceans-2, plants-2, fossils-1, space-2, earth-2, science-1, and history-2, built into src/data/long-facts/. None is rated and none has a board. No migration.
+- Fossils is a new topic, named in facts.njk, _data/facts.js, shorts/data.js, search-core.js, and the guide's page on facts.
+- The importer reads a paper through the medical library's service for programs, since its pages turn programs away, and waits when a busy site says how long. The number rule reads "25 Ma" as 25 million.
+
 ## Release 798: a focus ring that shows on every ground (2026-12-23)
 
 - Every theme's focus ring reached 3 to 1 on its own paper. In 18 of the 190 it fell short on some other ground the ring is drawn on, down to 2.0. `expand` in `src/_data/themes.js` now moves such a ring toward the theme's ink until it reaches 3 to 1 on every one of them. Light and Dark are unchanged, and so are the other 170 themes and every other color.
@@ -20,7 +26,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A story may name a lesson. The lessons page then offers it between that lesson and the next, as a row that is no lesson: it has no number, nothing waits on it, and a search, a filter, or another sort leaves it out. It is not offered on a layout whose home row differs (offHome in src/_data/course.js).
 - New gate: story-keys holds such a story to the keys taught by its lesson, and checks its place in the course.
 - A story written for the site has no "After" line.
-
 ## Release 795: the cards between waves, whole on a phone (2026-12-23)
 
 - In Keep the Fire, with a phone's keyboard up, two cards of two lines made the panel about 22 px taller than the stage. It was centered, so its top went under the figures, where scrolling cannot reach. The panel is centered only while it fits, and its spaces are smaller on any stage under 560 px tall (`game.css`, `games/shell.js`).

@@ -1,0 +1,356 @@
+{
+ "batch": "fossils-1",
+ "facts": {
+  "lf-fossils-0001": {
+   "text": "1e90e2949e14f844514e99a4acf2a28cf72006ad1afb33173a0316e314526c4e",
+   "revision": "1352445385",
+   "article": "af66989061300b1049974976595056187262b7541d62937dc61e47cba16edc16",
+   "source": "2d6c64085566598f5828f773154fe22948141ca4bf5e2b4198a7bf75b7f8ff99",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0002": {
+   "text": "ca2e63b324114af8c8569fc12a903d4a3701d6fd8cad049064542de2e14bf837",
+   "revision": "1381010737",
+   "article": "786942676f95e6d2710608446f4ec65f95ddc34f19a5556b8417d79fa9dbdf64",
+   "source": "d58cdc413a45b482ef69af8ad40c8a57addda3519906e99e0c12dcdfaffa4545",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "3.5",
+     "quote": "a partial skeleton of a new 3.5-m-long snake, Sanajeh indicus gen. et sp."
+    }
+   ]
+  },
+  "lf-fossils-0003": {
+   "text": "10010f32fc69f6865e0bebd1063414450df7d38cef832f738fd8dcd2112912bd",
+   "revision": "1362907406",
+   "article": "958bfda66a2f3daa40726208515493970ccea13b1d48899b382ba4856612629e",
+   "source": "a48cb6669315c7cbea2849614a69cd9af113a8f16fea60614ecf6705c04a330f",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0004": {
+   "text": "5d9d0e70df7779e34b7ab9ab225f835b8a685247422622b3a784d91bd4eb143f",
+   "revision": "1354696157",
+   "article": "3786bfd2c7392f2a97ed99faa86ffda91bb143a9432897bfa0ddcf9cdfa96402",
+   "source": "ab6ad5dc2b22fe0172e06a2b312cea60e7edf05c64a9b042ca27418d7f20bc9b",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0005": {
+   "text": "60956a3987a1ecab175dab7217aa9dbed17a2f548910baf9820db5e651a2ad4a",
+   "revision": "1387256459",
+   "article": "02b0ec3f3abceaf1acfcfbbd56e8810cc48fcf69eb7665383f482cc138812be6",
+   "source": "8dde7ed25f37c1cc9626c437e0ac7f72ef5b1051e2a156e3c49b2acdd19d971e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "220",
+     "quote": "origin. Here we describe a new 220-million-year-old turtle from China, somewhat older than"
+    }
+   ]
+  },
+  "lf-fossils-0006": {
+   "text": "e46dee035db9be508f6610bca92b4e3e381271e39448d4fe853209594ed9d620",
+   "revision": "1392651358",
+   "article": "318c3912ed9a6725dd3197cb7dcf8730c8895859bc0f108607620bb531a9eb27",
+   "source": "2f3e46bf1454c3acb53df34a6e92147d1b835d3211dbe41e952e7f5cd921f9e1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0007": {
+   "text": "b5b4531e0a054e074beb9a629b7c2f9b888afe10379b9f4e60e89261846985e8",
+   "revision": "1248314625",
+   "article": "86d389e09e88361de70ca7ac90cf9d629f149218f729c714b262849cc1436e97",
+   "source": "dfabfd34b86ccd2b7b3bc60a3380e28461b927c6ed75182151f8f72151f3b366",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0008": {
+   "text": "44f192aca2bf380f73b291d9d79ea02f8b09af7f6bc24511d2d11be65303bf29",
+   "revision": "1380514270",
+   "article": "1bd4179cdad3fe10c397d43aad49e4852cec4e7fea7f7a0faa2b615b98ccf7f0",
+   "source": "23999a14848a0f9502e6f81be12bf013dde28c69218f1cbdf7ef7618d63c3029",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "100 million",
+     "quote": "range of these arthropods by approximately 100 million years. Schinderhannes bartelsi shows an unusual"
+    }
+   ]
+  },
+  "lf-fossils-0009": {
+   "text": "093f7e358b29768e72a6bbc01c084cb73abf485662f54e058ce62351d06fa7be",
+   "revision": "1385822352",
+   "article": "83ac29ffb886d977e6c8225ecd0ff8c0b45ee9f76807669a381beada639b7c31",
+   "source": "e826a1805558e17a655401e45bae2534512cfc50b6cf0b558d01db2d8b45747c",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0010": {
+   "text": "f26b9da163dcd0ce58e6b72c21ec43b5ee702a11e2484d8b3478e9228fae6d91",
+   "revision": "1354881814",
+   "article": "6f839ef3effc313701b1973c5ed1679d69b6595062b19e57d815f3cf3b9610df",
+   "source": "b05c7a2a6841d0896025bfb4ebfba70188a740be07bd6cc1e4a3d22573ca9fe9",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0011": {
+   "text": "eadc34ccb7b97c405bff4736bc775bbf3219cf71b19841cf5d261b27fb6590fd",
+   "revision": "1355142770",
+   "article": "ac4751e1bafdca7aff08cc7e74979e12513dd0539e107715472000c4e4c9d57c",
+   "source": "bfbf9235af1f0fe736bc6b0e231947bf3620e56938ecd03971f25e3809ed9ccd",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1997",
+     "quote": "more detail elsewhere (Silverstein and Nascimbene, 1997), but involves embed- ding the amber"
+    }
+   ]
+  },
+  "lf-fossils-0012": {
+   "text": "758b71ea0a2978224c23f3a916a9186180a41a76eb89d8a4444a28fc03f1704e",
+   "revision": "1390606056",
+   "article": "c6e29bdf8ab017e7f70b7aa368d9ed617440e2e71ce9ebeb7dac4a29507ef17d",
+   "source": "383b9817ef14cce2cbbf5bdcd544b096e7a4b2f05ecad0f609e0dfcb53ff2df7",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0013": {
+   "text": "34793597bebda6f7ad9a866f38eaa291ededcd34dee9a68ef8bdbdd6fb9b3a79",
+   "revision": "1384588896",
+   "article": "97c9f3cfd144a289c00c9bd052e5a0f667787b0a525005563d257f7e70202050",
+   "source": "f49cfaa875f4d444e38ce7fda4093156b7f3b775520dcd441b48d307dbb81694",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "47.5",
+     "quote": "tyrannosaurine, with a skull length of 47.5 cm and an estimated total body"
+    },
+    {
+     "in": "3.5",
+     "quote": "an estimated total body length of 3.5-4 m; or around half the size"
+    },
+    {
+     "in": "4",
+     "quote": "an estimated total body length of 3.5-4 m; or around half the size"
+    },
+    {
+     "in": "two",
+     "quote": "Tyrannosauroidea and are characterized by having two body plans: gracile, long-snouted and robust,"
+    }
+   ]
+  },
+  "lf-fossils-0014": {
+   "text": "bfa6c24ad1eac85718e04b0a3c1f60251daaff93eec9731ba9ee0c1fada1adc5",
+   "revision": "1361714583",
+   "article": "8cafc732bbfe8f5c39e4a4c21b4220e6dfdb8c4647af005260f9e876ba66dfdb",
+   "source": "c2bc9c26b0f6244acbc419c6c89558ef3d5d3d2680bfbac66269c33d4b8bb055",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0015": {
+   "text": "f8cf39b59d7c699f7a33cfd95f3d7fe11d135115d2ce38a630033463d064650e",
+   "revision": "1388192772",
+   "article": "664aceb1bd4985c08c6817408a21c60a671538d2506258201c05725d2538b62e",
+   "source": "5f71124c3e882a055d18558bb84fa32471f771dcae20b503b75e045fc2c17e6f",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0016": {
+   "text": "6b1357f0f60c26c0942f4846cb5e336f14b57c59692e85122f5abec4b03988f3",
+   "revision": "1388372648",
+   "article": "6c3b463a5c264262a9915a1e939e9455825ad0381dce112535eefcebc8fa77d3",
+   "source": "6a15ca8f1390c4b097f65b6fee772c198b51e2c6e10f448184e6b93086d12457",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "95 million",
+     "quote": "more specifically from the Late Cretaceous (~95 mya) Hjoûla Lagerstätte of Lebanon. This deposit"
+    }
+   ]
+  },
+  "lf-fossils-0017": {
+   "text": "cc02a2114806a3839a4018828e33293a6e3282059826272a4d3916948246ec1a",
+   "revision": "1359978942",
+   "article": "a4e9cb744094d361e59b4f51d9f3998120a03c5137cffb7774d1d60826f741ca",
+   "source": "bfa32f254afd02fd90b647905aba73e77ffae85c32983d8a0019bf6d91bad607",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "hitherto unplaced genus †Camelomecia, with the two forming a clade which is sister"
+    }
+   ]
+  },
+  "lf-fossils-0018": {
+   "text": "5d7dc1f180280d45d905788a16c27dc199dceb3b471ff2a6fffa9a5e9eae05ed",
+   "revision": "1354881129",
+   "article": "e798ef03f6379f4b7a602e63528b30da25151c3568d6fe5b157f2125b1db8538",
+   "source": "d0c3f87d0aff90b093c8a8e80ad2e97d88e8523981f2017392d682f7f5d7693c",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0019": {
+   "text": "8b48687dff4ef3f7b8fc137d9239c6a4a3a3145f1e1ee001c1fd945aa652a51e",
+   "revision": "1343263490",
+   "article": "a5939a63588d79a6fce8a1d47dd1a5093014c081bc6271388da73efcb65f24fd",
+   "source": "e7b35053a099966f8f8cffb554554c12bf43dcb6b88773e28332bb1bca513066",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0020": {
+   "text": "3484d11ab85599e18676b8eade5a7ce33999f7e002acf4cd591bfe4a6d9e1641",
+   "revision": "1289312152",
+   "article": "24ca1fad56ce36865a4cbe1fa2d944ba73b722df6d764eebe74d979979c62dcf",
+   "source": "eb17523d1bc82de223854f03e3d0c57bc905a4dbd74b8e2b759722d5c4a09567",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "99 million",
+     "quote": "We describe a trap-jaw ant from 99 million-year-old Burmese amber with head structures that"
+    }
+   ]
+  },
+  "lf-fossils-0021": {
+   "text": "105a13d857f1547f93e32a8cf5e09cc27038b1a0df16600ec5b1fbf3cf81aa18",
+   "revision": "1363938472",
+   "article": "3dc5e77777b1b8a35abd05425a89b73b6edb4425966a8370eaa0d704d617df7c",
+   "source": "448dcb870cc1c9bd0fc0f846349c582177ac31da024f0fa6bd677c690731bd81",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2",
+     "quote": "with an unprecedented body length exceeding 2 m, indicating a new direction in"
+    }
+   ]
+  },
+  "lf-fossils-0022": {
+   "text": "e08890583ef85622ac0f871f10314d6608fb19c1f121f2c9aeaf351570f90ecd",
+   "revision": "1272757568",
+   "article": "ed87675fc1c356595f661b3f186be0142537d0755f795fb6ee0a03fd430240c2",
+   "source": "f04a8b12210b8d87b1af1d65cb167b2bd04fed04b5e93358593b8d97c8e7d789",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0023": {
+   "text": "52a0684f08698c6d951f4dcb5328bb524f1a8f868a4bcb3582e29da10fc28823",
+   "revision": "1317696139",
+   "article": "36ebf365c71d5d172c7b4934123f13663c7169157982cafb084ba6cb6eaa75b3",
+   "source": "0170924267c932fc256442568472329917ff390d529cec0c45c0e69c18228e50",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0024": {
+   "text": "00d50d38165a7cb75b75a178e1fd5397fdf971cbdc1ecb98c2b6047b91cdb68b",
+   "revision": "1384665901",
+   "article": "52a3c357a026dffa156d368289f42b85f15191a1b93145ce755633a5457109ea",
+   "source": "3b7a20fe7007097ccce8bcbd283013c71be52fc9b36034ef3f77b012c06e20a1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "15",
+     "quote": "the transition may have extended for 15 to 20 million years and was"
+    },
+    {
+     "in": "20 million",
+     "quote": "may have extended for 15 to 20 million years and was probably diachronous at"
+    }
+   ]
+  },
+  "lf-fossils-0025": {
+   "text": "b67ead7053de483125a33d1f1269e4df7a9176ddec8c656eb57e2f176e9b882b",
+   "revision": "1380718115",
+   "article": "b371d865ebd7a8637e79fd64af36ccbf1a433fdad8c178bccd279f9b13c01e49",
+   "source": "34331e5d778a145a436220c67affbea426d6ac23856316dbe5298092196edca0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0026": {
+   "text": "4d1a1039f667b568fe80b9f15c2716c653d0302cf9a84cdbd8fc22faade1f6ff",
+   "revision": "1353439204",
+   "article": "3d0d7b3c31c34558fda50bb7789970fe4f1e347d230211e71984635f22328de9",
+   "source": "05cabf34734c890ce95714ebd48a1db86dc3689f53fa76af2a2392563f850500",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "ten",
+     "quote": "describe a new \"rauisuchian\" based on ten individuals found in a single locality"
+    },
+    {
+     "in": "nine",
+     "quote": "Santa Maria Formation of southern Brazil. Nine articulated and associated skeletons were discovered,"
+    }
+   ]
+  },
+  "lf-fossils-0027": {
+   "text": "d5bc1067ff62d06326c049c262eb8b895c272454cf1095bb22ba82fcc72fe4e1",
+   "revision": "1378217960",
+   "article": "5c561fa7c6ef94db55080f9f51e87724097050b5954c51e4e4dc68b7640a1db9",
+   "source": "4ca3acb11e0949720b1ceebcc93edcbb6b883762b722912fbc9244b17431e2d0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0028": {
+   "text": "38ec917f03203e9b4f5813da4fd3f2ceeeb9d9b25c0e1b9b5b30bf162677d490",
+   "revision": "1389730802",
+   "article": "e7cdb83779b3999aa2de713d9108ea70d6a0f89480750c96e59568ed3dcb3d0f",
+   "source": "6512383d9a02b1b49e944f22eafef0610c21d21f747d8e05273df5d2f8d9c3d0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1876",
+     "quote": "Nova Scotia as Libellula carbonaria Scudder, 1876 (his Figure 2, referred to as"
+    }
+   ]
+  },
+  "lf-fossils-0029": {
+   "text": "72c31bf64cd981fa2e0c96b1e7ed511e496764fce98bdeae94d8a160887e84a5",
+   "revision": "1329205970",
+   "article": "7494a2e802100d3861e21440bd8af887806b8801161a97075f786d689d5ecdf7",
+   "source": "78c808d59fc42147afba1bd13d0e464f8f68a08fc83365c7fb88b81714eb0c92",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "preserving a marine biota in unusual three-dimensional detail. The specimen is reconstructed three-dimensionally"
+    }
+   ]
+  },
+  "lf-fossils-0030": {
+   "text": "419d59b201a3771f58b320c998786183282505837e4812280874692c5476569a",
+   "revision": "1341127395",
+   "article": "0a139342e076f10476f6c9862442a2d7933129b7ba3cc8a9273c4b9505ba47c2",
+   "source": "26d6631506d625409de1e45befd2a865930e501147c1aad5c1669e59a1cdb4d3",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "17",
+     "quote": "has a neck comprising at least 17 cervical vertebrae. This is eight additional"
+    }
+   ]
+  },
+  "lf-fossils-0031": {
+   "text": "901a5836662bc8ecd09e596c96c8230808856da275202aa93e6ce23bec451c40",
+   "revision": "1392648270",
+   "article": "e1a74db178176b948121f576e85dc324b35015dab141139a0954f91eca92a0cf",
+   "source": "382cb4195f93e895bbc1bfa2d90074c9cf9aa5841f7ecd29fe498ca2c23e0a93",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0032": {
+   "text": "1d143c3518b1fde19ee95cbc5dfceb50d62171213d1913821de007c6838f5c37",
+   "revision": "1312932937",
+   "article": "c7188b87413cfb1b030778f5ae504e91a78702c28132f9d461262d1ec292913a",
+   "source": "ce57a8b3f6e048bc9d3e0c723d1088ea4d84dd149f9833b222046b01b4a3e83e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "four",
+     "quote": "analysis in the software package PAUP 4.0b10 and a Bayesian analysis using the"
+    }
+   ]
+  }
+ }
+}
