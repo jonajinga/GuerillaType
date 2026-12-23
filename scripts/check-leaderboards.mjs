@@ -130,12 +130,21 @@ function rng(seed) {
 /* Type like a person: 70 to 160 ms between keys, never two the same,
    with one slip corrected early on. The verifier's bot checks (median
    gap, bursts, a metronome's evenness) have to see a hand. Stops early
-   when `done()` says the run is over (a time board's bell). */
+   when `done()` says the run is over (a time board's bell).
+
+   RANKED_LINES=now runs the whole gate as it will be from January 1, 2027:
+   the service gives every ticket the rule that lines up at each space
+   (JUDGE_LINES_FROM), and a long run leaves one letter too many after a
+   word. Under the rule before it that run's later keys all count as wrong,
+   so its place on the board and the card's own figures prove the rule. */
+const LINES_NOW = process.env.RANKED_LINES === "now";
 async function typeHonestly(page, text, { seed = 1, done = null, slipAt = 7 } = {}) {
   const r = rng(seed);
   const pause = () => page.waitForTimeout(70 + Math.floor(r() * 90));
   let i = 0;
+  let extra = LINES_NOW && text.length > 150;
   for (const ch of Array.from(text)) {
+    if (extra && ch === " " && i > 12) { extra = false; await page.keyboard.type("x"); await pause(); }
     if (done && i % 8 === 0 && (await done())) return;
     if (i === slipAt && ch !== " ") {
       await page.keyboard.type(ch === "x" ? "z" : "x");
@@ -213,6 +222,7 @@ const api = spawn(process.execPath, [
   "--var", `APP_ORIGIN:${B}`,
   "--var", "STATE_SECRET:local-gate-state-secret-0123456789",
   "--var", "DEV_LINKS:1",
+  ...(LINES_NOW ? ["--var", "JUDGE_LINES_FROM:1"] : []),
   "--show-interactive-dev-session=false",
 ], { cwd: join(ROOT, "workers", "api"), env: wrEnv });
 api.stdout.on("data", (d) => { apiLog += d; });
@@ -452,6 +462,10 @@ try {
   chk(!!vmark && vmark.href === "/guide/how-ranking-works/#verified" && vmark.icon && vmark.word === "Verified", "the card marks the run Verified, the badge beside the word, linked to the guide", JSON.stringify(vmark));
   await pa.waitForTimeout(1000);
   chk(submitSeen === 1, "and it was sent once", String(submitSeen));
+  if (LINES_NOW) {
+    const own = await pa.evaluate(() => ({ lines: window.__tt.lineUp, held: document.querySelectorAll("#tt-text .tt-char--extra").length, rule: !!document.querySelector(".ranked-result__rule") }));
+    chk(t1.lines === true && own.lines === true && subBody.log && !own.rule && card.wpm > 60 && sub.best.acc > 99, "RANKED_LINES=now: the ticket names the rule, the page types by it, and one letter too many cost one word on the card and on the board alike", JSON.stringify({ ticket: t1.lines, own, card: card.wpm, board: sub.best }));
+  }
   const best50 = sub.best;
 
   /* ---- E ---- */
