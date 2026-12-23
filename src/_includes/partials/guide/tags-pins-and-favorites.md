@@ -12,6 +12,12 @@ Once you have used tags, the three you use most stand as buttons, each with the 
 
 **Result tags**, in [Settings, After a run](/settings/after-a-run/), chooses which tags are offered, up to 16 of them.
 
+<h3 id="a-note-on-a-run">A note on a run</h3>
+
+Under the tags in **Run log** is **Note**, a field for a few words of your own: what you changed, how it felt, what to try next. It holds up to 280 characters and saves by itself, a moment after you stop typing or when you leave it. Clear the field to remove the note. Only you see it: it is in nothing you share and on no public page{% if site.accounts.enabled %}. Signed in, it is kept with your runs on your other devices{% endif %}.
+
+In [Stats](/stats/#history), a run with a note says **Note** at the end of its row in History. Press it to open the run, where you can read the note and change it. **With a note**, among the filters, shows those runs alone.
+
 <h3 id="tags-before-a-test">Tags before a test</h3>
 
 You can choose tags before you type, too. In the test bar, open **Options**, then **Tags**, and turn on the tags you want. They go on every run you finish until you turn them off, so a week on a new keyboard needs one press, not one on every card. While any are on, a quiet line above the text names them, with **Change tags** to open the list again. **Turn all off** clears them. A run can carry up to 8.

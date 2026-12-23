@@ -35,11 +35,11 @@ The sections, in order:
 | **Replay** | Your run again, at 0.5x to 4x. Its speed, accuracy and words left show once it plays. With Speed open too, the chart's line follows the replay, and pressing a place on the chart moves the replay there. |
 | **Earned** | The coins, measured speed, service points, and achievements the run earned, and what each was for. |
 | **Missions** | The tasks of your missions that the run moved, the nearest to its end first, each with the mission it belongs to and what that pays. One may have a button that starts the run to finish it. A run that moved none shows the task nearest its end. |
-| **Run log** | The record of the run: the text, with where it comes from, a quote's heart and stars, and the way back to it; the keyboard and the rules you typed it under; the date and time; and its tags. |
+| **Run log** | The record of the run: the text, with where it comes from, a quote's heart and stars, and the way back to it; the keyboard and the rules you typed it under; the date and time; its tags; and a note, if you write one. |
 
 The replay colors each letter by how fast you typed it against the rest of the run; Replay speed colors, in Settings under After a run, switches it to whole words. Under the text, a keyboard warms as keys are pressed, and a list of your mistakes shows what each one cost you; press one to jump the replay to it.
 
-Tags are words such as "warm-up" or "tired" that you put on a run. See [Tags, pins and favorites](/guide/tags-pins-and-favorites/).
+Tags are words such as "warm-up" or "tired" that you put on a run, and a note is a few words of your own. See [Tags, pins and favorites](/guide/tags-pins-and-favorites/).
 
 ### Choose what the card shows
 

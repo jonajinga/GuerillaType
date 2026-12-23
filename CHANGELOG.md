@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (results-note): a private note on a run (2026-12-23)
+
+- The owner asked for it on December 23, 2026 (plans/results-sections.md, section 8). `engine/run-note.js` holds its limit and its cleaning, `run-note-ui.js` its field, on the card and in Stats, and `setSessionNote` in personal.js writes it: `note` and `noteAt` on the run's own record.
+- It syncs as a run's tags do, the later `noteAt` winning, and an emptied note keeps its time so that an older one does not come back. It is in the exported data and comes back on import. It goes with its run.
+- Nothing that leaves the browser reads it but the person's own sync copy. In a child's place the field is not drawn (decision 15).
+- New gate: run-note. The privacy page says what is kept, in both builds.
+
 ## Release 849: the chart and the replay follow each other (2026-12-23)
 
 - `chart.js` tells its caller each place a person reads (`onPlace`) and can be moved from outside (`follow`), which it ignores while a person reads it. `share/replay.js` gains `seekTime(ms)` and `onMove`. `stats/run-detail.js` turns a place into a moment and back, by the second or by the word; a word now carries the moment it began (`at`, engine/metrics.js).
