@@ -21,10 +21,12 @@
    words have theirs: --room is the height above a phone's keyboard
    (pages/story-boot.js). */
 .story{--room:100dvh;--words:15rem;--ratio:2;width:100%;max-width:76rem;margin-inline:auto}
-.story__bar{display:flex;align-items:center;gap:var(--space-1);min-height:var(--tap-target);margin-bottom:var(--space-2)}
+.story__bar{display:flex;align-items:center;gap:var(--space-1);min-height:44px;margin-bottom:var(--space-2)}
 .story__bar .btn--quiet{background:transparent;border-color:transparent;box-shadow:none}
 .story__bar .btn--quiet:hover{background:var(--bg-2)}
-.story__place{flex:1;max-width:none;margin:0;font-size:var(--fs-300);color:var(--fg-1);font-variant-numeric:tabular-nums}
+/* A finger's 44 px whatever the text size, so that at 200 percent the row still fits. */
+.story__bar :is(.btn--icon,.info-btn){flex:none;width:44px;min-width:44px;height:44px;min-height:44px;padding:0}
+.story__place{flex:1;max-width:none;white-space:nowrap;margin:0;font-size:var(--fs-300);color:var(--fg-1);font-variant-numeric:tabular-nums}
 .story__stage{position:relative;width:min(100%,calc(max(12rem,var(--room) - var(--words) - 7rem) * var(--ratio)));margin-inline:auto}
 .story__picture{aspect-ratio:var(--ratio);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-2)}
 /* The gorilla looks up over the foot of the picture, on the first page
@@ -54,16 +56,24 @@
 .story__whole{margin-top:var(--space-4);font-family:var(--font-book);font-size:var(--fs-600);line-height:1.5;color:var(--fg-0)}
 .story__whole p{margin:0 0 .2em}
 
-/* The words: two lines of them, the one being typed and the next. */
-.story__type.tt-stage{width:min(100%,calc(max(12rem,var(--room) - var(--words) - 7rem) * var(--ratio)));max-width:none;margin:var(--space-4) auto 0;padding:0}
-.story__type .tt-text{--text-para-gap:.15em}
-.story__type .tt-text:not(.tt-text--full):not(.tt-text--reader){--tt-lines:3}
-.story__type .tt-focus-prompt{position:absolute;inset-inline:0;top:calc(100% + var(--space-2));margin:0;text-align:center;font-size:var(--fs-300);color:var(--fg-1)}
+/* The words: one page of the story at a time, whole, and large, since a
+   child of seven reads them. Every line has the same place, so the box is
+   as tall as the tallest page and nothing moves when a page turns
+   (story/player.js). The size follows the width; 200 percent text doubles
+   its floor. */
+.story__type.tt-stage{width:100%;max-width:none;margin:var(--space-4) auto 0;padding:0}
+.story__type .tt-text{--fs-typing:max(1.25rem,min(2.75rem,8.6vw));--text-lh:1.35;--text-para-gap:0;text-align:center}
+.story__type .tt-text__inner{display:grid}
+.story__type .tt-paragraph{grid-column:1;visibility:hidden}
+.story__type .tt-paragraph.is-now{visibility:visible}
+/* The Space that turns the page, shown where it is typed. */
+.story__type .tt-paragraph:not(:last-child)::after{content:"";display:inline-block;width:.5em;height:.16em;margin-inline:.08em -.58em;border:solid var(--fg-2);border-width:0 .06em .06em;vertical-align:-.06em}
+.story__type .tt-focus-prompt{position:absolute;inset-inline:0;top:calc(100% + var(--space-1));margin:0;text-align:center;font-size:var(--fs-300);color:var(--fg-1)}
+.story[data-state="run"] .story__stage{width:min(100%,calc(var(--pic,20rem) * var(--ratio)))}
+.story[data-state="run"] .story__caption{margin-top:var(--space-2)}
 
-/* A picture book: a verse of four lines, who types it, and the book kept. */
-.story[data-grain="verse"]{--words:19rem}
+/* A picture book: who types it, and the book kept. */
 .story[data-grain="verse"][data-state="start"]{--words:25rem}
-.story[data-grain="verse"] .story__type .tt-text:not(.tt-text--full):not(.tt-text--reader){--tt-lines:5}
 .story-book{display:grid;justify-items:center;gap:var(--space-2);width:min(100%,24rem)}
 .story-book[hidden]{display:none}
 .story-book__who{display:grid;gap:var(--space-2);width:100%}
@@ -77,17 +87,24 @@
 
 @media (max-width:767.98px){
   .story{--ratio:1;--words:13rem}
-  .story[data-grain="verse"]{--words:17rem}
   .story[data-grain="verse"][data-state="start"]{--ratio:1.6}
-  .story[data-state="run"]{--ratio:1.12}
   .story__go{width:100%}
+  .story__type.tt-stage{margin-top:var(--space-2)}
+}
+/* A small screen gives the whole of itself to a story while it is typed. */
+@media (max-width:767.98px),(max-height:520px){
+  html[data-story-run] .site-header{display:none}
+  html[data-story-run] .site-main{padding-top:var(--space-1);padding-bottom:0}
+  .story[data-state="run"] .story__bar{margin-bottom:var(--space-1)}
+  .story[data-state="run"] .story__stage{width:100%}
+  .story[data-state="run"] .story__picture{aspect-ratio:auto;height:min(var(--pic,20rem),100vw)}
 }
 /* A phone on its side: the picture and the words side by side. */
-@media (orientation:landscape) and (max-height:520px){
-  .story,.story[data-state="run"]{--ratio:1.2;--words:.5rem}
-  .story__type.tt-stage{width:100%;margin-top:0}
+@media (orientation:landscape) and (max-height:520px) and (min-width:560px){
+  .story{--ratio:1.2;--words:.5rem}
   .story__body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-4);align-items:start}
   .story__stage{grid-row:1/span 3}
   .story[data-view="words"] .story__body{display:block}
+  .story__type .tt-text{--fs-typing:max(1.25rem,min(2.75rem,4.2vw))}
 }
 @media print{.story__bar,.story__acts,.story__gorilla{display:none}}

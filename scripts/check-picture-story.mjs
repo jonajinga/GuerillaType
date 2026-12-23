@@ -23,8 +23,10 @@
      F. Nothing moves while nobody types; with motion reduced nothing
         slides; the sounds have a switch and wait for a key.
      G. A story taken up at any word, and stopped after any.
-     H. The whole picture is on the screen at a phone's size, a phone's
-        on its side, and a computer's; an address with no story says so.
+     H. The picture and one whole page of the words are in view together
+        on a computer, on a phone with its keyboard up and on its side,
+        at 360 px, and with text at 200 percent, with the cursor; an
+        address with no story says so.
 
    Usage: node scripts/check-picture-story.mjs     (npm run picture-story)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-picture-story.mjs */
@@ -121,7 +123,7 @@ if (!B) {
   const browser = await chromium.launch();
   const { story } = STORIES[0], LINES = linesOf(story), TEXT = LINES.join(" ");
   const wordEnd = (n) => TEXT.split(" ").slice(0, n).join(" ").length;
-  const open = async ({ prefs = null, go = true, ...ctx } = {}, s = story.id) => {
+  const open = async ({ prefs = null, go = true, big = 0, ...ctx } = {}, s = story.id) => {
     const c = await browser.newContext({ viewport: { width: 1280, height: 860 }, serviceWorkers: "block", ...ctx });
     const p = await c.newPage(), errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
@@ -131,6 +133,7 @@ if (!B) {
       await p.evaluate(async (pr) => { const { updateActive } = await import("/assets/js/profiles.js"); updateActive((x) => { x.preferences = { ...(x.preferences || {}), ...pr }; return x; }); }, prefs);
     }
     await p.goto(`${B}/picture-stories/play/?s=${s}`, { waitUntil: "load" });
+    if (big) await p.addStyleTag({ content: "html{font-size:200%!important}" });
     if (go) { await p.waitForSelector("#story[data-ready]"); await p.click("#story-go"); }
     return { p, errors, close: () => c.close() };
   };
@@ -258,17 +261,29 @@ if (!B) {
     })(),
     (async () => {
       const out = [];
-      for (const [name, width, height] of [["a computer", 1440, 900], ["a phone", 390, 844], ["a phone on its side", 844, 390]]) {
-        const { p, close } = await open({ viewport: { width, height } });
-        await p.keyboard.type(TEXT.slice(0, wordEnd(28)), { delay: 4 });
+      /* The height left above a phone's keyboard is about 480 px of 844. */
+      for (const [name, width, height, big] of [["a computer", 1440, 900], ["a phone", 390, 844], ["a phone with its keyboard up", 390, 480], ["a small phone with its keyboard up", 360, 480], ["a phone on its side", 844, 390], ["a phone with text at 200 percent", 390, 844, 1], ["the same with its keyboard up", 390, 480, 1]]) {
+        const { p, close } = await open({ viewport: { width, height }, big });
+        const n = 26;
+        await p.keyboard.type(TEXT.slice(0, wordEnd(n) - 3) + "#", { delay: 4 });
         await p.waitForTimeout(700);
         const r = await p.evaluate(() => {
-          const box = (s) => document.querySelector(s).getBoundingClientRect(), f = box("#story-picture"), t = box("#story-text");
-          const crow = document.querySelector("#story-picture .c-head").getBoundingClientRect(), jug = document.querySelector("#story-picture .c-water").parentElement.parentElement.getBoundingClientRect();
+          const box = (e) => (typeof e === "string" ? document.querySelector(e) : e).getBoundingClientRect(), f = box("#story-picture"), t = box("#story-text"), c = box("#story-type .tt-caret");
+          const now = [...document.querySelectorAll("#story-text .tt-paragraph")].filter((e) => getComputedStyle(e).visibility !== "hidden");
+          const crow = [...document.querySelectorAll("#story-picture .c-head > :is(path,circle):not(.c-smile)")].map(box), jug = document.querySelector("#story-picture .c-water").parentElement.parentElement.getBoundingClientRect();
           const inside = (b) => b.left >= f.left - 1 && b.right <= f.right + 1 && b.top >= f.top - 1;
-          return { wide: document.documentElement.scrollWidth - innerWidth, crow: inside(crow), jug: inside(jug), line: t.top + 40 <= innerHeight, side: f.width / f.height };
+          const chars = [...now[0].querySelectorAll(".tt-char")].map(box), next = chars.find((b, k) => !now[0].querySelectorAll(".tt-char")[k].classList.contains("tt-char--correct"));
+          return { wide: document.documentElement.scrollWidth - innerWidth, bar: [...document.querySelectorAll(".story__bar > *")].every((e) => box(e).right <= innerWidth + 1), crow: crow.every(inside), jug: inside(jug), pic: Math.round(f.height), top: f.top >= 0,
+            words: chars.every((b) => b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight + 1), now: now.map((e) => e.textContent.replace(/\s/g, " ").trim()), cursor: Math.abs(c.left - next.left) < 4 && c.height > 20 && c.top < next.bottom && c.bottom > next.top, size: parseFloat(getComputedStyle(document.getElementById("story-text")).fontSize) };
         });
-        out.push([r.wide <= 0 && r.crow && r.jug && r.line, `H. on ${name}, the crow, the pitcher, and the line are all in view`, J(r)]);
+        out.push([r.wide <= 0 && r.bar && r.top && r.pic >= 100 && r.crow && r.jug && r.words && r.cursor && r.size >= 28, `H. on ${name}, the picture, the whole of the words, and the cursor are in view together, the words large`, J(r)]);
+        if (name === "a phone") out.push([r.now.length === 1 && r.now[0] === LINES[3], "H. the words are one page of the story, and nothing of another", J(r.now)]);
+        await close();
+      }
+      {
+        const { p, close } = await open({ prefs: { outfit: ["cursor-pencil"] } });
+        const got = await readUntil(() => p.evaluate(() => document.getElementById("story-type").dataset.depotCursor || ""), (v) => v);
+        out.push([got === "cursor-pencil", "H. a cursor worn from the Shop is the cursor here", got]);
         await close();
       }
       const none = await open({ go: false }, "no-such-story");

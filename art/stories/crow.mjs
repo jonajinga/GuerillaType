@@ -30,11 +30,11 @@ const from = (name, n, max) => `:is(${Array.from({ length: max - n + 1 }, (_, i)
 const LIGHT = { sky: "#BFE0DA", dusk: "#FBD3A4", sun: "#FFF4D2", glow: "rgba(255,244,210,.4)", star: "transparent", cloud: "#F1F7EC", far: "#DDECD6", hill: "#C9DDB0", hilld: "#B4CD9A", field: "#EBD596", fieldd: "#DDC27C", ground: "#E0BF78", groundd: "#C9A25B",
   leaf: "#7FA76B", leafd: "#5B8656", trunk: "#A87A4E", wall: "#FFF6E4", walld: "#EADBBF", roof: "#C8553A", roofd: "#A5412B", mortar: "#BDB09A", st1: "#E6DCC9", st2: "#D8CBB4", st3: "#F1EADB", cap: "#F6F0E3", capd: "#CFC2AB",
   gate: "#3E86AE", gated: "#2C6788", clay: "#D0693F", clayl: "#E58A5C", clayd: "#A24A2A", slip: "#FFE9C4", ink: "#26304E", in: "#7C3822", ind: "#6A2D1B", water: "#4FAFC9", waterl: "#B5E4E8", waterd: "#3C97B4",
-  crow: "#232B49", crow2: "#435083", crow3: "#5E6DA6", beak: "#F0A93A", beakd: "#CF8420", eye: "#FFF9E8", leg: "#CF8420", scarf: "#D8432F", scarfd: "#AC2F20", dry: "#C6A05A", stem: "#5B8656", red: "#D8432F", redd: "#AC2F20", gold: "#F2B632", pale: "#FFF6E4", liz: "#6FA24F", lizd: "#4C7C38", fire: "transparent" };
+  crow: "#232B49", crow2: "#435083", belly: "#333C64", crow3: "#5E6DA6", beak: "#F0A93A", beakd: "#CF8420", eye: "#FFF9E8", leg: "#CF8420", scarf: "#D8432F", scarfd: "#AC2F20", dry: "#C6A05A", stem: "#5B8656", red: "#D8432F", redd: "#AC2F20", gold: "#F2B632", pale: "#FFF6E4", liz: "#6FA24F", lizd: "#4C7C38", fire: "transparent" };
 const DARK = { sky: "#24335E", dusk: "#4A3C74", sun: "#F6E7BC", glow: "rgba(246,231,188,.13)", star: "#F6E7BC", cloud: "#3A4C80", far: "#2E4270", hill: "#2C4A68", hilld: "#26415C", field: "#3A5A66", fieldd: "#314E5B", ground: "#34525C", groundd: "#294450",
   leaf: "#35695C", leafd: "#285048", trunk: "#6F5A4C", wall: "#AEB8CC", walld: "#8490AB", roof: "#8E4636", roofd: "#6F3428", mortar: "#46526E", st1: "#75819B", st2: "#66728E", st3: "#8792AA", cap: "#9BA6BC", capd: "#5A6682",
   gate: "#33698F", gated: "#264F70", clay: "#B65E3A", clayl: "#CC7A52", clayd: "#853F26", slip: "#EED9AE", ink: "#1A2344", in: "#4A2219", ind: "#3D1A13", water: "#3F9ABA", waterl: "#A4DAE4", waterd: "#2F7F9F",
-  crow: "#0D1329", crow2: "#3F4F8A", crow3: "#6A7CBD", beak: "#E3A03A", beakd: "#B87420", eye: "#FBF1D3", leg: "#B87420", scarf: "#C93F2E", scarfd: "#962A1D", dry: "#7D8069", stem: "#4B8268", red: "#D24C3A", redd: "#A03223", gold: "#E8B040", pale: "#E9E3D0", liz: "#6B9C5E", lizd: "#47744A", fire: "#FFE58A" };
+  crow: "#0D1329", crow2: "#3F4F8A", belly: "#34437A", crow3: "#6A7CBD", beak: "#E3A03A", beakd: "#B87420", eye: "#FBF1D3", leg: "#B87420", scarf: "#C93F2E", scarfd: "#962A1D", dry: "#7D8069", stem: "#4B8268", red: "#D24C3A", redd: "#A03223", gold: "#E8B040", pale: "#E9E3D0", liz: "#6B9C5E", lizd: "#47744A", fire: "#FFE58A" };
 const vars = (o) => Object.entries(o).map(([k, c]) => `--c-${k}:${c}`).join(";");
 
 /* ---------- The pitcher: half its width at each height above the base ---------- */
@@ -157,7 +157,7 @@ const CROW = `<g transform="translate(${FX} ${FY})"><g class="c-crow">
 <g transform="translate(6-56)"><g class="c-body"><g class="c-breath">
 <g transform="translate(-8-26)"><g class="c-wing c-wingb"><path fill="${v("crow")}" d="${WINGUP}"/></g></g>
 <path fill="${v("crow")}" d="M52-34L186 18L176 28L190 36L172 42L178 54L46 28Z"/>
-<path fill="${v("crow")}" d="M-94-84C-108-46-100 2-62 26C-30 46 24 42 58 22C78 10 92 4 104 2L92-30C62-46 18-60-20-96C-38-116-84-114-94-84Z"/><path class="c-belly" fill="${v("crow2")}" opacity=".55" d="M-96-62C-104-30-92 8-60 24C-38 34-10 38 14 36C-26 28-76-6-96-62Z"/>
+<path fill="${v("crow")}" d="M-94-84C-108-46-100 2-62 26C-30 46 24 42 58 22C78 10 92 4 104 2L92-30C62-46 18-60-20-96C-38-116-84-114-94-84Z"/><path class="c-belly" fill="${v("belly")}" d="M-99.7-35.8C-96.8-11.4-84.8 11.6-62 26C-30 46 24 42 58 22C6 32-62 18-99.7-35.8Z"/>
 <g class="c-fold"><path fill="${v("crow2")}" d="M-50-52C-30-82 26-64 72-24L156 30C132 36 116 36 104 32C100 40 84 40 70 34C62 42 44 40 34 32C2 32-26 16-42-8C-52-24-56-40-50-52Z"/><path fill="${v("crow3")}" d="M-50-52C-30-82 26-64 72-24C40-38 2-46-22-40C-36-36-46-42-50-52Z"/><path fill="none" stroke="${v("crow")}" stroke-width="4" stroke-linecap="round" d="M8-14C40-4 72 12 104 32M-6 4C24 10 48 20 70 34M-14 18C4 20 20 24 34 32"/></g>
 <g transform="translate(-58-86)"><g class="c-head">${HEAD}</g></g>
 <g transform="translate(-34-74)"><g class="c-tails"><path fill="${v("scarfd")}" d="M0-8C24-14 50-6 74 12L66 20L72 30C48 24 20 18-2 10Z"/><path fill="${v("scarf")}" d="M0-4C20 2 40 18 52 42L42 44L40 54C22 40 6 26-6 10Z"/></g></g>

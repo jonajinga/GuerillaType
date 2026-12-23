@@ -16,6 +16,11 @@
    count of finished words is read from the cursor alone. It is read in
    the engine's own frame, never in a keydown.
 
+   One page of the story shows at a time, whole. Every line stays in the
+   text, laid over the others in one place (pages/story.css), so the
+   engine has measured all of them and nothing moves as a page turns:
+   the player only says which are the page's (.is-now).
+
    The player writes nothing to a profile and shows no picture: whoever
    made it decides what a word does and what is kept. A story taken up
    again, or one that several people type by turns, starts at any word
@@ -31,6 +36,7 @@ export function createPlayer({ host, inputEl, textEl, story, engine: options = {
   for (const l of lines) { total += l.words.length; pages[l.page] = total; }
 
   let engine = null, from = 0, done = 0, ends = [], last = -1;
+  let shown = -1, starts = [], blocks = [];     // the page in view; each line's first place; its element
 
   /* How many words end at or before the cursor. */
   const count = (cursor) => {
@@ -39,9 +45,18 @@ export function createPlayer({ host, inputEl, textEl, story, engine: options = {
     while (i < ends.length && ends[i] <= cursor) i++;
     return from + i;
   };
+  const turn = (cursor) => {
+    let i = starts.length - 1;
+    while (i > 0 && starts[i].at > cursor) i--;
+    const page = starts[i].page;
+    if (page === shown) return;
+    shown = page;
+    blocks.forEach((e, k) => e.classList.toggle("is-now", starts[k].page === page));
+  };
   const read = () => {
     if (!engine || engine.cursor === last) return;
     last = engine.cursor;
+    turn(last);
     onMove(engine.targetArr[last]);
     const now = count(last), before = done;
     if (now === before) return;
@@ -61,12 +76,14 @@ export function createPlayer({ host, inputEl, textEl, story, engine: options = {
     from = done = Math.max(0, Math.min(total - 1, Math.floor(at) || 0));
     last = 0;
     ends = [];
+    starts = [];
     const rest = [];
     let seen = 0, place = 0;
     for (const l of lines) {
       const words = l.words.slice(Math.max(0, from - seen));
       seen += l.words.length;
       if (!words.length) continue;
+      starts.push({ at: place, page: l.page });
       rest.push(words.join(" "));
       for (const w of words) { place += [...w].length; ends.push(place); place++; }
     }
@@ -90,6 +107,11 @@ export function createPlayer({ host, inputEl, textEl, story, engine: options = {
       onEscape: () => {},        // a story has no early end to record; Leave leads out
     });
     engine.start(rest);
+    /* A page's lines stand under one another, and each page in the same place. */
+    blocks = [...textEl.querySelectorAll(".tt-paragraph")];
+    blocks.forEach((e, k) => { e.style.gridRow = String(1 + starts.slice(0, k).filter((s) => s.page === starts[k].page).length); });
+    shown = -1;
+    turn(0);
     return engine;
   }
 
