@@ -9255,12 +9255,12 @@
     "file": "picture-story-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 45978,
-    "sha": "dfd9e7ce56669d8f21e5d880d32f48e83c6b17f82ea0a21abb0b073cfe12500b",
+    "bytes": 51322,
+    "sha": "9a9caaa5604c1d3ba89605697802ee20a2e118ab01ac0f24e58c7371e7f27fc1",
     "fp": {
       "off": {
-        "hash": "5aff8d32fa04257976c2d355eaed0609016c00362574f389e8018dab588bea8a",
-        "n": 708,
+        "hash": "ac5c21c232271d7c12a22e59dc36717b2e0603afb34f843fe827ae5118a1024d",
+        "n": 685,
         "texts": [
           ".",
           "2 of 7",
@@ -9293,8 +9293,8 @@
         ]
       },
       "on": {
-        "hash": "9f8d5936cc17f3728aa2d2c5d164249257d1979dde0904439053189e09eb3ea5",
-        "n": 708,
+        "hash": "3a28a766b8ca30f74dc7a19f9431fb7c17cacd489cdd7f641f05542a3979f0a1",
+        "n": 685,
         "texts": [
           ".",
           "2 of 7",
@@ -9332,12 +9332,12 @@
     "file": "picture-story-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 47750,
-    "sha": "383f8ab876837b65ebadcda10255c899f749b15399468153f8d9e501136c5793",
+    "bytes": 52346,
+    "sha": "66acae2c169f63a6d26f976c0d28d7560b5fbbe868039fce4adb0a32eba39d0b",
     "fp": {
       "off": {
-        "hash": "8f6c6d3021c8aec3cc4d1b42c4c4c2ca031116f12789dc922ec1c1b50ed29a87",
-        "n": 708,
+        "hash": "d9753a231c8568d9339430e5cd985c9eae048e40cc4ea74a76b8d68719710605",
+        "n": 685,
         "texts": [
           ".",
           "2 of 7",
@@ -9370,8 +9370,8 @@
         ]
       },
       "on": {
-        "hash": "b9f217d32e35b2d31cc98e8a8532fa0fbc369054a333e7e8e0e3de45917ecf28",
-        "n": 708,
+        "hash": "60d5e7269faa5c194a97b9ebd4b91088df330fdf934e1f74f69e497ba10181db",
+        "n": 685,
         "texts": [
           ".",
           "2 of 7",
