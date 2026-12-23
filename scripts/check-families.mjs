@@ -137,7 +137,7 @@ console.log("\n## B. The account service");
   chk(/UPDATE families SET code = NULL, code_until = NULL, visited_at = \? WHERE id = \? AND code = \?/.test(svc) && /code_until > \?/.test(svc) && /CODE_DAYS \* DAY_MS/.test(svc),
     "the code works once, and ends in seven days (70.4 A)");
   chk(/const session = await authenticate\(request, env, ctx\);/.test(svc) && /const key = session \? null : randomToken\(32\);/.test(svc), "join takes the account when there is one, and a key otherwise (70.6 A)");
-  chk(/import \{ addNamed, keyMatches, randomCode, readKeyed, summaryOf, workFrom, workOf \} from "\.\/classes\.js";/.test(svc) && !/function (addNamed|workFrom|workOf|randomCode|summaryOf|readKeyed)\b/.test(svc),
+  chk(/import \{ addNamed, keyMatches, randomCode, readKeyed, summaryOf, workFor, workFrom, workOf \} from "\.\/classes\.js";/.test(svc) && !/function (addNamed|workFrom|workOf|randomCode|summaryOf|readKeyed)\b/.test(svc),
     "its work, codes, keys, names and summaries come from the class's module, not a copy");
   chk(/checkSummary\(body\.summary, FAMILY_FIELDS\)/.test(svc), "it keeps a summary only as checkSummary has it, with FAMILY_FIELDS");
   chk(!/putNotice|putAsk|spendSend|INSERT INTO notices|INSERT INTO messages|sendMail|sendEmail/.test(svc), "nothing in it sends a notice, an ask or a message");
@@ -377,7 +377,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       await p.selectOption("#work-kind", "training");
       await p.click("#work-set");
       await p.waitForFunction(() => document.getElementById("family-work-what").textContent === "Training: letter practice", null, { timeout: 10000 }).catch(() => {});
-      chk(J(kinds) === J(["A lesson stage", "A test", "Training", "Adaptive practice"]) && work && J(work.work) === J({ kind: "training" }), "the maker sets the same kinds of work as a teacher", J(work));
+      chk(J(kinds) === J(["New keys", "A lesson stage", "A test", "Training", "Adaptive practice"]) && work && J(work.work) === J({ kind: "training" }), "the maker sets the same kinds of work as a teacher", J(work));
       await ctx.close();
     }
 

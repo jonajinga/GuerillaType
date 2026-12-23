@@ -1,6 +1,7 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso, randomToken } from "../crypto.js";
+import { pushStored } from "../push/send.js";
 import { generateGroupName } from "../auth/handle.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, putAsk, spendSend } from "./inbox.js";
@@ -10,6 +11,7 @@ import { bracketStatus } from "./bracket.js";
 import { relayStatus } from "./relay.js";
 import { leagueOn } from "./group-league.js";
 import { bossSummary, dropBossParts, dropGroupBoss } from "./shared-boss.js";
+import { FIRE_CREATE, closeFires, fireFor } from "./camp-fire.js";
 import { notOptedOut, optedOut, setOptOut } from "./defaults.js";
 import { MAX_WEEK_RUNS, MAX_WPM, campColor, campTotals, isCampColor } from "../../../../src/assets/js/social/camps.js";
 import type { Env } from "../env.js";
@@ -22,7 +24,7 @@ import type { Env } from "../env.js";
    at a time; an invitation costs one of the day's 20 sends (Limits),
    shared with race notices, reactions and phrases. An invited friend
    joins or declines on the Groups page. Members see each other's
-   handles and time typed this week (F8), and nothing else. Anyone may
+   handles, and the camp's minutes this week, which are added up. Anyone may
    leave; the maker may remove a member or close the group, which
    deletes it.
 
@@ -69,6 +71,7 @@ const CAMPS_CREATE = [
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     week TEXT NOT NULL, runs INTEGER NOT NULL, best_wpm REAL, at TEXT NOT NULL,
     PRIMARY KEY (user_id, week)) WITHOUT ROWID`,
+  FIRE_CREATE,
 ];
 let campsMade = false;
 export async function ensureCamps(env: Env): Promise<void> {
@@ -90,7 +93,7 @@ export async function groupsIn(env: Env, userId: string): Promise<number> {
 
 /* GET /groups -> { groups, invites, week, counting }
 
-   groups: [{ id, name, mine, color, totals, league, bracket, relay, members: [{ handle, secs, me }], invited: [handle],
+   groups: [{ id, name, mine, color, totals, fire, league, bracket, relay, members: [{ handle, secs, me }], invited: [handle],
    boss, bossWins }] (`invited` only for the maker; `boss` and `bossWins`, release 69, as
    social/shared-boss.ts bossSummary has them); invites: [{ id, name, from }]. A
    member whom the viewer has blocked, or who has blocked the viewer, is
@@ -103,8 +106,10 @@ export async function groupsIn(env: Env, userId: string): Promise<number> {
    Camps (release camps): `color` is the camp's bandana color, chosen or
    the site's pick; `totals` is the camp's week, { secs, runs, best },
    added up over its members who count (camps.js, campTotals), with no
-   member named. A member who turned counting off has `secs` null, and
-   `counting` says whether the viewer counts. Members come in codename
+   member named; `fire` is { mins, goal, lit, founded } (social/
+   camp-fire.ts). Both are the same whoever in the camp looks. `secs` is
+   the viewer's own and null for everyone else: nobody is shown another
+   member's minutes. `counting` says whether the viewer counts. Members come in codename
    order, never by time. */
 export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
@@ -113,13 +118,15 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   /* Whether the viewer counts (and opt_outs made, which the members'
      read below asks). */
   const counting = !(await optedOut(env, user.id, "camp_totals"));
-  const week = weekOf();
+  const week = weekOf(), before = weekOf(Date.now() - 7 * DAY_MS);
   const rows = await env.DB.prepare(
-    `SELECT g.id, g.name, g.owner_id, m.joined, o.handle AS owner_handle, cc.color
+    `SELECT g.id, g.name, g.owner_id, m.joined, o.handle AS owner_handle, cc.color,
+            g.created_at, cf.weeks_lit, cf.w1, cf.w2, cf.w3, cf.w4
        FROM group_members m
        JOIN friend_groups g ON g.id = m.group_id
        JOIN users o ON o.id = g.owner_id
        LEFT JOIN camp_colors cc ON cc.group_id = g.id
+       LEFT JOIN camp_fire cf ON cf.group_id = g.id
       WHERE m.user_id = ?
       ORDER BY g.created_at`,
   ).bind(user.id).all<any>();
@@ -132,33 +139,36 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
       continue;
     }
     const people = await env.DB.prepare(
-      `SELECT u.id, u.handle, m.joined, COALESCE(w.secs, 0) AS secs, cw.runs, cw.best_wpm,
+      `SELECT u.id, u.handle, m.joined, COALESCE(w.secs, 0) AS secs, COALESCE(lw.secs, 0) AS before, cw.runs, cw.best_wpm,
+              EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ? AND b.blocked_id = m.user_id)
+                                                OR (b.user_id = m.user_id AND b.blocked_id = ?)) AS blocked,
               (${notOptedOut("m.user_id", "camp_totals")}) AS counts
          FROM group_members m
          JOIN users u ON u.id = m.user_id
          LEFT JOIN week_time w ON w.user_id = m.user_id AND w.week = ?
+         LEFT JOIN week_time lw ON lw.user_id = m.user_id AND lw.week = ?
          LEFT JOIN camp_week cw ON cw.user_id = m.user_id AND cw.week = ?
         WHERE m.group_id = ?
-          AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ? AND b.blocked_id = m.user_id)
-                                                    OR (b.user_id = m.user_id AND b.blocked_id = ?))
         ORDER BY u.handle`,
-    ).bind(week, week, g.id, user.id, user.id).all<any>();
+    ).bind(user.id, user.id, week, before, week, g.id).all<any>();
     const mine = g.owner_id === user.id;
-    const all = people.results ?? [];
+    /* Everyone counts in the camp's own numbers; a member either has
+       blocked is left out of the list. */
+    const everyone = people.results ?? [], all = everyone.filter((p) => !p.blocked);
     /* Each member's picture as you may see it: a friend's always, anyone
        else's only while their public page is on (social/pictures.ts). */
     const pics = await picturesFor(env, user.id, all.filter((p) => p.joined).map((p) => p.handle));
     /* The group's boss and its marks (release 69). */
     const boss = await bossSummary(env, g.id);
     /* The camp's week: its members who count, added up, nobody named. */
-    const counted = all.filter((p) => p.joined && p.counts);
+    const counted = everyone.filter((p) => p.joined && p.counts);
     const totals = campTotals(counted.map((p) => ({ secs: p.secs, runs: p.runs, best: p.best_wpm })));
     groups.push({
-      id: g.id, name: g.name, mine, color: campColor(g.id, g.color), totals,
+      id: g.id, name: g.name, mine, color: campColor(g.id, g.color), totals, fire: fireFor(g, counted),
       ...(inLeague ? { league: inLeague.has(g.id) } : {}),
       bracket: await bracketStatus(env, g.id, user.id),
       relay: await relayStatus(env, g.id, user.id),
-      members: all.filter((p) => p.joined).map((p) => ({ handle: p.handle, pic: pics.get(p.handle) ?? null, secs: p.counts ? p.secs : null, me: p.id === user.id })),
+      members: all.filter((p) => p.joined).map((p) => ({ handle: p.handle, pic: pics.get(p.handle) ?? null, secs: p.counts && p.id === user.id ? p.secs : null, me: p.id === user.id })),
       ...(mine ? { invited: all.filter((p) => !p.joined).map((p) => p.handle) } : {}),
       ...(boss ? { boss: boss.boss, bossWins: boss.wins } : {}),
     });
@@ -185,22 +195,46 @@ export async function create(request: Request, env: Env, ctx: ExecutionContext):
   return json({ id, name }, request, env);
 }
 
-/* DELETE /groups/:id -> { ok }: the maker closes the group, and it is
-   deleted with its members and invitations. Anyone else leaves it. */
+/* DELETE /groups/:id -> { ok, to? }: anyone leaves the camp. The person
+   who keeps it leaves too, with ?pass=1, and it goes to another member
+   first (passOnStatements); `to` is who. With nobody else joined there
+   is nobody to pass it to, and the keeper closes it: it is deleted with
+   its invitations. A camp that others are in cannot be closed. A page
+   from before that rule asks without ?pass=1, having said "closes for
+   everyone", so it is refused and told, and nothing is done. */
 export async function close(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const g = await groupOf(env, id);
   if (!g) return json({ ok: true }, request, env);
-  if (g.owner_id === user.id) {
+  const others = g.owner_id === user.id && !!(await env.DB.prepare(
+    `SELECT 1 FROM group_members WHERE group_id = ? AND user_id != ? AND joined = 1 LIMIT 1`).bind(id, user.id).first());
+  let to: string | undefined;
+  if (others) {
+    if (new URL(request.url).searchParams.get("pass") !== "1") {
+      throw new HttpError(409, "not_alone", "Others are in this camp, so it stays. Reload the page to leave it and pass it on.");
+    }
+    /* First the camp changes hands, then the person leaves it as any
+       member does. Should the second part fail, they are still in it,
+       and can press again. */
+    await env.DB.batch(passOnStatements(env, user.id, id));
+    const now = await env.DB.prepare(`SELECT g.owner_id, u.handle FROM friend_groups g JOIN users u ON u.id = g.owner_id WHERE g.id = ?`)
+      .bind(id).first<{ owner_id: string; handle: string }>();
+    /* The others all left in that moment. */
+    if (!now || now.owner_id === user.id) throw new HttpError(409, "changed", "The camp changed just now. Reload the page and try again.");
+    to = now.handle;
+    ctx.waitUntil(tellKeepers(env, [id]));
+  }
+  if (g.owner_id === user.id && !others) {
     /* Its races and their runs go with it (release 41e), and its
        readings with their progress and its marks (release 66), and its
        brackets and relays (release 68), and its boss, the damage done to
-       it and its marks (release 69), and its color (camps). */
+       it and its marks (release 69), and its color and its fire (camps). */
     await ensureCamps(env);
     await env.DB.batch([
       env.DB.prepare(`DELETE FROM camp_colors WHERE group_id = ?`).bind(id),
+      env.DB.prepare(`DELETE FROM camp_fire WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM group_reading_progress WHERE reading_id IN (SELECT id FROM group_readings WHERE group_id = ?)`).bind(id),
       env.DB.prepare(`DELETE FROM group_readings WHERE group_id = ?`).bind(id),
       env.DB.prepare(`DELETE FROM group_race_runs WHERE race_id IN (SELECT id FROM group_races WHERE group_id = ?)`).bind(id),
@@ -220,7 +254,7 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
     ]);
   }
   await dropIdleTime(env, user.id);
-  return json({ ok: true }, request, env);
+  return json({ ok: true, ...(to ? { to } : {}) }, request, env);
 }
 
 /* POST /groups/:id/invite { to } -> { ok }: the maker invites a friend. */
@@ -406,10 +440,11 @@ async function dropIdleTime(env: Env, userId: string): Promise<void> {
    member, or is blocked by one, is passed over unless everyone is. A
    camp with nobody else joined goes with the account. The new keeper may
    then keep more than MAX_MADE or be in more than MAX_GROUPS; only
-   making or joining one counts them. */
-export function passOnStatements(env: Env, userId: string): D1PreparedStatement[] {
-  const heir = env.DB.prepare(
-    `UPDATE friend_groups SET owner_id = (
+   making or joining one counts them.
+
+   With `only`, that one camp alone: its keeper is leaving it (close). */
+export function passOnStatements(env: Env, userId: string, only: string | null = null): D1PreparedStatement[] {
+  const next = `(
        SELECT m.user_id FROM group_members m
         WHERE m.group_id = friend_groups.id AND m.joined = 1 AND m.user_id != ?1
         ORDER BY
@@ -418,36 +453,55 @@ export function passOnStatements(env: Env, userId: string): D1PreparedStatement[
                    WHERE o.group_id = m.group_id AND o.joined = 1 AND o.user_id NOT IN (m.user_id, ?1)),
           NOT EXISTS (SELECT 1 FROM week_time w WHERE w.user_id = m.user_id AND w.secs > 0 AND w.week IN (?2, ?3)),
           m.at, m.user_id
-        LIMIT 1)
-     WHERE owner_id = ?1
+        LIMIT 1)`;
+  /* First a line in the inbox of whoever is next, while the camp still
+     says whose it was; it stands once the camp is theirs. */
+  const told = env.DB.prepare(
+    `INSERT INTO notices (id, user_id, from_id, kind, data, ref, at)
+     SELECT lower(hex(randomblob(8))), heir, heir, 'camp_keeper', json_object('name', name), id, ?5
+       FROM (SELECT id, name, ${next} AS heir FROM friend_groups WHERE owner_id = ?1 AND (?4 IS NULL OR id = ?4))
+      WHERE heir IS NOT NULL`,
+  ).bind(userId, weekOf(), weekOf(Date.now() - 7 * DAY_MS), only, nowIso());
+  const heir = env.DB.prepare(
+    `UPDATE friend_groups SET owner_id = ${next}
+     WHERE owner_id = ?1 AND (?4 IS NULL OR id = ?4)
        AND EXISTS (SELECT 1 FROM group_members x WHERE x.group_id = friend_groups.id AND x.joined = 1 AND x.user_id != ?1)`,
-  ).bind(userId, weekOf(), weekOf(Date.now() - 7 * DAY_MS));
+  ).bind(userId, weekOf(), weekOf(Date.now() - 7 * DAY_MS), only);
   /* What the person started, in any camp that stays, is the keeper's. */
   const started = ["group_races", "group_readings", "brackets", "relays"].map((t) => env.DB.prepare(
     `UPDATE ${t} SET starter_id = (SELECT g.owner_id FROM friend_groups g WHERE g.id = ${t}.group_id)
-      WHERE starter_id = ?1 AND EXISTS (SELECT 1 FROM friend_groups g WHERE g.id = ${t}.group_id AND g.owner_id != ?1)`,
-  ).bind(userId));
+      WHERE starter_id = ?1 AND (?2 IS NULL OR group_id = ?2) AND EXISTS (SELECT 1 FROM friend_groups g WHERE g.id = ${t}.group_id AND g.owner_id != ?1)`,
+  ).bind(userId, only));
   /* And the others' notices of them, which name who sent them and would
      go with that account: they are the keeper's too, except to someone
      who has blocked the keeper or is blocked by them. */
   const notices = ([["group_invite", "friend_groups", "id"], ["group_race", "group_races", "group_id"], ["bracket", "brackets", "group_id"], ["relay", "relays", "group_id"]] as const)
     .map(([kind, t, col]) => {
-      const keeper = `(SELECT g.owner_id FROM ${t} t JOIN friend_groups g ON g.id = t.${col} WHERE t.id = notices.ref)`;
+      const keeper = `(SELECT g.owner_id FROM ${t} t JOIN friend_groups g ON g.id = t.${col} WHERE t.id = notices.ref AND (?2 IS NULL OR g.id = ?2))`;
       return env.DB.prepare(
         `UPDATE notices SET from_id = ${keeper}
           WHERE from_id = ?1 AND user_id != ?1 AND kind = '${kind}' AND ${keeper} != ?1
             AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = notices.user_id AND b.blocked_id = ${keeper})
                                                       OR (b.blocked_id = notices.user_id AND b.user_id = ${keeper}))`,
-      ).bind(userId);
+      ).bind(userId, only);
     });
-  return [heir, ...started, ...notices];
+  return [told, heir, ...started, ...notices];
 }
+
+/* The new keepers' devices, told once the batch is done. */
+export async function tellKeepers(env: Env, ids: string[]): Promise<void> {
+  for (const ref of ids) await pushStored(env, { kind: "camp_keeper", ref });
+}
+export const campsKept = async (env: Env, userId: string): Promise<string[]> =>
+  ((await env.DB.prepare(`SELECT id FROM friend_groups WHERE owner_id = ?`).bind(userId).all<{ id: string }>()).results ?? []).map((r) => r.id);
 
 export const weekTimeCutoff = () => weekOf(Date.now() - WEEK_TIME_KEEP_DAYS * DAY_MS);
 
-/* The sweep: a week's runs go when its time does, two weeks after the
-   week began. */
+/* The sweep: each camp's fire for the week that ended, once a quarter of
+   the day (social/camp-fire.ts), then a week's runs go when its time
+   does, two weeks after the week began. */
 export async function sweepCampWeeks(env: Env): Promise<void> {
   await ensureCamps(env);
+  if (new Date().getUTCHours() % 6 === 0) await closeFires(env, weekOf);
   await env.DB.prepare(`DELETE FROM camp_week WHERE week < ?`).bind(weekTimeCutoff()).run();
 }

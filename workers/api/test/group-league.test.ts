@@ -283,6 +283,8 @@ describe("turning it off and the sweep", () => {
   it("closing the group deletes its place in the league", async () => {
     const g = await group(5);
     await turn(g.maker, g.id, true);
+    /* The others are gone by now: a camp with someone in it stays. */
+    await env.DB.prepare("DELETE FROM group_members WHERE group_id = ?1 AND user_id != (SELECT owner_id FROM friend_groups WHERE id = ?1)").bind(g.id).run();
     await call("DELETE", `/groups/${g.id}`, g.maker.h);
     const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM group_league`).first<{ n: number }>();
     expect(n!.n).toBe(0);

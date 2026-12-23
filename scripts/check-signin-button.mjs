@@ -223,9 +223,9 @@ if (!ON) {
   /* Together is You's, beside People, since the owner's answer to the
      menu review (22 November 2026). */
   /* Since release 200 You's links are your picture's menu: its People
-     group holds Friends, Camps, Classes and Families, and You's page the
-     rest (Teams among them). */
-  chk(!c.lgroups.includes("Together") && c.pm.join().includes("Friends,Camps,Classes,Families") && c.pmgroups.join() === "Progress,People,Gear", "your picture's menu has Progress, People (Friends, Camps, Classes and Families) and Gear, and Learn has no Together", JSON.stringify({ learn: c.lgroups, pm: c.pmgroups, links: c.pm }));
+     group holds Friends, Together, Join, and Teams, and You's page the
+     rest. */
+  chk(!c.lgroups.includes("Together") && c.pm.join().includes("Friends,Together,Join,Teams") && c.pmgroups.join() === "Progress,People,Gear", "your picture's menu has Progress, People (Friends, Together, Join, and Teams) and Gear, and Learn has no Together", JSON.stringify({ learn: c.lgroups, pm: c.pmgroups, links: c.pm }));
   chk(!c.race && !c.compete.includes("Site totals"), "no Group race or Site totals row in Compete's panel (M.4, N.1)");
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
   await ctx.close();

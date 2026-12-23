@@ -73,6 +73,7 @@ import * as fixedVotes from "./votes/routes.js";
 import * as progress from "./progress/routes.js";
 import * as classes from "./social/classes.js";
 import * as families from "./social/families.js";
+import * as joining from "./social/join.js";
 import * as push from "./push/routes.js";
 import * as guide from "./help/guide.js";
 import * as coach from "./coach/ask.js";
@@ -573,6 +574,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (classWork && m === "DELETE") return classes.clearWork(request, env, ctx, classWork.id!);
   const classPupil = match(pathname, "/classes/:id/pupils/:pupil");
   if (classPupil && m === "DELETE") return classes.removePupil(request, env, ctx, classPupil.id!, classPupil.pupil!);
+
+  // The one code box: a class's code or a family's. See
+  // src/social/join.ts.
+  if (m === "POST" && pathname === "/join/find") return joining.find(request, env);
 
   // Family groups (release 70), on a class's rules. See
   // src/social/families.ts. Join takes an account when there is one; a

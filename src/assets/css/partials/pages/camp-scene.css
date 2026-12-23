@@ -1,0 +1,43 @@
+/* A camp's picture, the one thing to do, and its three logs (social/
+   camp-scene.js, pages/groups-page.js; plans/camps.md). The picture keeps
+   a dusk of its own in each theme, in about a dozen flat colors (CLAUDE.md,
+   the owner's yes of December 23, 2026), and its flag and tent take the
+   camp's bandana color. The heads follow the theme, as everywhere. */
+.camp-scene{--sky:#F0C49A;--cream:#FFF3DA;--h1:#C98F82;--t1:#6A5470;--gr:#4A4463;--p2:#B8694C;--hood:#2A2740;--wood:#5B3A34;--b1:#8C4A4A;--b2:#4F6A7D;--b3:#7D7350;--f1:#D9482B;--f2:#F59A2E;--f3:#FFE3A3;--staro:0;
+  --p1:color-mix(in srgb,var(--p2) 45%,var(--gr));--moon:var(--cream);--glow:var(--f3);--lit:var(--f2);--iron:var(--hood);--stone:var(--t1);--woodl:color-mix(in srgb,var(--f2) 45%,var(--wood));--shade:rgba(12,16,34,.3);--camp:#1F8585;
+  position:relative;border-radius:var(--radius-lg);overflow:hidden}
+[data-theme="dark"] .camp-scene{--sky:#1C2440;--h1:#28325A;--t1:#4E5478;--gr:#1A1E36;--p2:#93502F;--hood:#0E1122;--wood:#6A463C;--b1:#7A3B40;--b2:#35506A;--b3:#5F5A41;--f2:#FFA552;--staro:.9;--iron:#656C98}
+@supports (color:light-dark(#000,#fff)){.camp-scene{--sky:light-dark(#F0C49A,#1C2440);--h1:light-dark(#C98F82,#28325A);--t1:light-dark(#6A5470,#4E5478);--gr:light-dark(#4A4463,#1A1E36);--p2:light-dark(#B8694C,#93502F);--hood:light-dark(#2A2740,#0E1122);--wood:light-dark(#5B3A34,#6A463C);--b1:light-dark(#8C4A4A,#7A3B40);--b2:light-dark(#4F6A7D,#35506A);--b3:light-dark(#7D7350,#5F5A41);--f2:light-dark(#F59A2E,#FFA552)}}
+.camp-scene__art{display:block;width:100%;height:auto}
+.camp-scene__art--tall,.camp-scene__heads--tall{display:none}
+.camp-scene__heads{position:absolute;inset:0}
+.camp-scene__heads .disc{position:absolute;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);background:none}
+.camp-scene__heads .disc.is-turned{transform:translate(-50%,-50%) scaleX(-1)}
+.camp-scene__more{position:absolute;right:12px;bottom:8px;color:var(--cream);font-weight:var(--fw-semibold);font-size:var(--fs-300)}
+.camp-scene ~ .grp__name{margin-top:var(--space-2)}
+.camp-now{display:grid;gap:var(--space-1);margin-top:var(--space-2);padding:var(--space-4);border-radius:var(--radius-lg);background:var(--fg-0);color:var(--bg-0)}
+.camp-now :is(h2,h3){margin:0;font-size:var(--fs-500);line-height:1.2;color:inherit}
+.camp-now p{margin:0;font-size:var(--fs-300)}
+.camp-now__go.btn{justify-self:start;margin-top:var(--space-2);min-height:var(--tap-target);background:var(--bg-0);color:var(--fg-0)}
+.camp-logs{display:grid;gap:var(--space-1);margin-top:var(--space-1)}
+.camp-logs p{margin:0;font-size:var(--fs-300);color:var(--fg-1)}
+.camp-logs__bar{display:flex;gap:6px}
+.camp-logs__bar i{flex:1;height:14px;border-radius:99px;background:var(--bg-3);overflow:hidden}
+.camp-logs__bar b{display:block;height:100%;border-radius:inherit;background:#C8602A}
+@media (max-width:767px){
+  .camp-scene__art--wide,.camp-scene__heads--wide{display:none}
+  .camp-scene__art--tall,.camp-scene__heads--tall{display:block}
+  .camp-now__go.btn{justify-self:stretch}
+}
+/* Together's cards (src/your-groups.njk). */
+.tog-cards{display:grid;gap:var(--space-3);margin:var(--space-4) 0;padding:0;list-style:none}
+.tog-cards[hidden],.camp-now[hidden]{display:none}
+.tog-card{display:flex;align-items:center;gap:var(--space-3);min-height:var(--tap-target);padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--bg-2);color:var(--fg-0);text-decoration:none}
+.tog-card__mark{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--radius-sm);background:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-0)}
+.tog-card__mark svg{max-width:36px;height:auto}
+.tog-card__words{flex:1;min-width:0;display:grid;gap:2px}
+.tog-card__name{font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;overflow-wrap:anywhere}
+.tog-card__kind,.tog-card__line{font-size:var(--fs-300);color:var(--fg-1)}
+.tog-card__bar{display:block;height:8px;margin-top:4px;border-radius:99px;background:var(--bg-3);overflow:hidden}
+.tog-card__bar b{display:block;height:100%;border-radius:inherit;background:#C8602A}
+#code-box + .glist{margin-top:var(--space-5)}

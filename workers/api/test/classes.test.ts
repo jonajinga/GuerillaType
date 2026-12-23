@@ -185,10 +185,10 @@ describe("the work (S.5 A)", () => {
     const c = await makeClass(t);
     const { body: a } = await joinClass(c.code);
     const { body: b } = await joinClass(c.code);
-    for (const bad of [{ kind: "stage", stage: 0 }, { kind: "stage", stage: STAGES.length + 1 }, { kind: "test", mode: "time", n: 45 }, { kind: "book" }, { kind: "training", extra: 1 }]) {
+    for (const bad of [{ kind: "stage", stage: 0 }, { kind: "piece", piece: 0 }, { kind: "piece", piece: 99 }, { kind: "stage", stage: STAGES.length + 1 }, { kind: "test", mode: "time", n: 45 }, { kind: "book" }, { kind: "training", extra: 1 }]) {
       expect((await call("PUT", `/classes/${c.id}/work`, t.h, { work: bad })).status).toBe(422);
     }
-    for (const ok of [{ kind: "training" }, { kind: "adaptive" }, { kind: "test", mode: "words", n: 25 }]) {
+    for (const ok of [{ kind: "training" }, { kind: "adaptive" }, { kind: "piece", piece: 2 }, { kind: "test", mode: "words", n: 25 }]) {
       expect((await call("PUT", `/classes/${c.id}/work`, t.h, { work: ok })).status).toBe(200);
     }
     const set = await (await call("PUT", `/classes/${c.id}/work`, t.h, { work: { kind: "stage", stage: 1 } })).json<any>();
@@ -290,5 +290,17 @@ describe("leaving and keeping (S.6 A)", () => {
     ).bind(`p${i}`, c.id, `Name ${i}`).run();
     const { r } = await joinClass(c.code);
     expect(r.status).toBe(409);
+  });
+
+  it("gives a page from before pieces the stage its piece is part of, under the same id", async () => {
+    const t = await signIn();
+    const c = await makeClass(t);
+    const { body: p } = await joinClass(c.code);
+    for (const [piece, stage] of [[2, 1], [11, 2]]) {
+      const set = await (await call("PUT", `/classes/${c.id}/work`, t.h, { work: { kind: "piece", piece } })).json<any>();
+      const ask = async (q: string) => (await (await call("PUT", `/pupils/me${q}`, anonHeaders(), { pupil: p.pupil, key: p.key })).json<any>()).work;
+      expect(await ask("?pieces=1")).toEqual(set.work);
+      expect(await ask("")).toEqual({ ...set.work, work: { kind: "stage", stage } });
+    }
   });
 });

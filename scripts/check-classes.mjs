@@ -168,7 +168,7 @@ console.log("## A. The shared rules");
   await new Promise((r) => setTimeout(r, 0));
   chk(first === 30_000 && once === 30_000 && twice === 60_000 && quiet && reads === 4 && timer && timer.ms === 30_000, "it reads while looked at, stops when hidden and reads at once on return", J({ first, once, twice, quiet, reads }));
   const page = read("src/assets/js/pages/classes-page.js");
-  chk(/follow\(read\);/.test(page) && !/\$\("#class-pupils"\)\.replaceChildren/.test(page), "the class page follows, and keeps the rows that did not change");
+  chk(/follow\(\(\) => .*read\(\)\)\);/.test(page) && !/\$\("#class-pupils"\)\.replaceChildren/.test(page), "the class page follows, and keeps the rows that did not change");
 }
 
 /* The small faults of C1. */
@@ -186,7 +186,7 @@ console.log("## A. The shared rules");
 /* The address and the code for the class. */
 {
   const tpl = read("src/classes-class.njk"), page = read("src/assets/js/pages/classes-page.js"), join = read("src/assets/js/pages/class-join-page.js");
-  chk(/set joinHost = site\.url \| replace/.test(tpl) && !/guerillatype\.com/.test(tpl) && tpl.includes('data-join="{{ site.url }}/classes/join/"') && tpl.includes('id="class-large"') && /\?code=\$\{data\.code\}/.test(page),
+  chk(/set joinHost = site\.url \| replace/.test(tpl) && !/guerillatype\.com/.test(tpl) && tpl.includes('data-join="{{ site.url }}/join/"') && tpl.includes('id="class-large"') && /\?code=\$\{data\.code\}/.test(page),
     "the class's page shows the address from the site's own, copies a link with the code, and shows both large");
   chk(/query\.get\("code"\)/.test(join) && /history\.replaceState/.test(join) && /form\.requestSubmit\(\)/.test(join), "that link fills the box, finds the class and takes the code out of the address");
 }
@@ -449,7 +449,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       await p.click("#class-work-open");
       await p.waitForSelector("#work-sheet[open]", { timeout: 5000 });
       const kinds = await p.$$eval("#work-kind option", (os) => os.map((o) => o.textContent));
-      chk(J(kinds) === J(["A lesson stage", "A test", "Training", "Adaptive practice"]), "Set work offers a lesson stage, a test, Training and adaptive practice", J(kinds));
+      chk(J(kinds) === J(["New keys", "A lesson stage", "A test", "Training", "Adaptive practice"]), "Set work offers new keys, a lesson stage, a test, Training and adaptive practice", J(kinds));
       await p.selectOption("#work-kind", "test");
       await p.selectOption("#work-test", { label: "A 25-word test" });
       await p.click("#work-set");

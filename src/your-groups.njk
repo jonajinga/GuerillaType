@@ -1,0 +1,53 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Together",
+  description: "Your camps, classes, and families on one page, with the next thing to do and one box for any code.",
+  pageSlug: "your-groups",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/together/" : false),
+  },
+}
+---
+{#- Together (plans/groups.md, "The pages"; the boards together-a and
+    together-new; the owner's yes of December 23, 2026): one page for
+    camps, classes, and families, in place of their three rows in the You
+    menu. The next thing to do, a card for each group you are in, one box
+    for any code, and the way to each kind. A class or a family joined
+    without an account is this profile's own (social/class-place.js,
+    family-place.js), so the page works signed out. Built only with
+    accounts, and wired by pages/your-groups-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+{% import "partials/you/code-box.njk" as box %}
+<div class="you-page" data-account-root data-you-page="your-groups">
+  {{ you.title("Together", "You", "/menu/you/", "together-help", "How groups work", "camps") }}
+
+  <section class="camp-now" id="tog-next" aria-labelledby="tog-next-h" hidden>
+    <h2 id="tog-next-h"></h2>
+    <p id="tog-next-p"></p>
+    <a class="btn camp-now__go" id="tog-next-go" href="/practice/"></a>
+  </section>
+  <ul class="tog-cards" id="tog-cards" aria-label="Your groups" hidden></ul>
+  <p class="glist__footnote" id="tog-status" role="status" hidden></p>
+
+  {{ box.codeBox("A code you were given") }}
+
+  <div class="glist">
+    <div class="glist__group">
+      <div class="glist__rows">
+        <a class="glist__row" href="/camps/"><span class="glist__label">Camps<span class="glist__sub">Friends who keep a fire lit</span></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+        <a class="glist__row" href="/classes/"><span class="glist__label">Classes<span class="glist__sub">A teacher and pupils</span></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+        <a class="glist__row" href="/families/"><span class="glist__label">Families<span class="glist__sub">A household, of any age</span></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+      </div>
+    </div>
+  </div>
+
+  {{ you.help("together-help", "How groups work", [
+    ["Camps", "Up to eight friends with accounts, who type toward one fire."],
+    ["Classes", "A teacher makes one, and pupils join with its code and no account."],
+    ["Families", "An adult makes one. A child joins with a code and no account."],
+    ["Who sees what", "A camp sees its total and nobody's own minutes. A teacher, and the person who made a family, see each person's minutes, speed, and accuracy. Nobody sees what you type, and no group learns of your others."]
+  ], "", "camps") }}
+</div>

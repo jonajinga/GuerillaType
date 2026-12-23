@@ -62,6 +62,8 @@ export const KIND_GROUP = Object.freeze({
      L2; the owner, December 10, 2026). */
   chat: "replies",
   group_invite: "asks",
+  /* A camp passed to you when the person who kept it left. */
+  camp_keeper: "asks",
   partner_ask: "asks",
   book_ask: "asks",
   /* A friend request (release 83). */
@@ -263,6 +265,7 @@ export function lineFor(n, who) {
     case "duel_result": return `Your duel with ${by === "Someone" ? "a friend" : by} has a result.`;
     case "duel_declined": return `${by} declined your handicap duel.`;
     case "group_invite": return name ? `${by} invites you to the camp ${name}.` : `${by} invites you to a camp.`;
+    case "camp_keeper": return name ? `You now keep the camp ${name}.` : "You now keep your camp.";
     case "partner_ask": return `${by} asks you to be study partners.`;
     case "book_ask": return `${by} asks you to type a book together.`;
     case "friend_ask": return `${by} asks to be your friend.`;

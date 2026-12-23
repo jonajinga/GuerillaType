@@ -210,6 +210,8 @@ describe("stopping and closing", () => {
     await call("DELETE", `/groups/${g.id}/members/${b.u.handle}`, a.h);
     const rows = await env.DB.prepare("SELECT user_id FROM group_reading_progress").all<{ user_id: string }>();
     expect(rows.results.map((r) => r.user_id)).toEqual([c.u.id]);
+    /* The others are gone by now: a camp with someone in it stays. */
+    await env.DB.prepare("DELETE FROM group_members WHERE group_id = ?1 AND user_id != (SELECT owner_id FROM friend_groups WHERE id = ?1)").bind(g.id).run();
     await call("DELETE", `/groups/${g.id}`, a.h);
     const left = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM group_readings) + (SELECT COUNT(*) FROM group_reading_progress) AS n").first<{ n: number }>();
     expect(left?.n).toBe(0);

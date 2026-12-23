@@ -45,7 +45,7 @@
  },
  "/camps/": {
   "title": "Camps",
-  "description": "Make a small camp of friends with its own banner, and see its week's time typed, runs, and best run.",
+  "description": "Make a small camp of friends, and keep its fire lit with what you all type in a week.",
   "accounts": true
  },
  "/camps/race/": {
@@ -79,6 +79,16 @@
  "/classes/join/": {
   "title": "Join a class",
   "description": "Join your teacher's class with its code, with no account needed, and leave it at any time.",
+  "accounts": true
+ },
+ "/join/": {
+  "title": "Join",
+  "description": "Type the code from your teacher or your family, with no account needed, and join.",
+  "accounts": true
+ },
+ "/together/": {
+  "title": "Together",
+  "description": "See your camps, classes, and families on one page, with the next thing to do, and join another with a code.",
   "accounts": true
  },
  "/collections/shared/": {

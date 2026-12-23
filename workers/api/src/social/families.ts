@@ -4,7 +4,7 @@ import { DAY_MS, nowIso, randomToken, sha256Hex } from "../crypto.js";
 import { generateGroupName } from "../auth/handle.js";
 import { limitBy, limitClient, limitUser, readJsonObject } from "./common.js";
 import { weekOf } from "./groups.js";
-import { addNamed, keyMatches, randomCode, readKeyed, summaryOf, workFrom, workOf } from "./classes.js";
+import { addNamed, keyMatches, randomCode, readKeyed, summaryOf, workFor, workFrom, workOf } from "./classes.js";
 import type { WorkRow } from "./classes.js";
 import type { Env } from "../env.js";
 import {
@@ -124,7 +124,7 @@ async function newCode(env: Env, id: string): Promise<{ code: string; until: str
   throw new HttpError(503, "busy", "A code could not be made. Try again.");
 }
 
-const answer = (f: FamilyRow, m: MemberRow) => ({ family: f.id, name: f.name, me: m.name, goal: f.goal, work: workOf(f) });
+const answer = (f: FamilyRow, m: MemberRow, request: Request) => ({ family: f.id, name: f.name, me: m.name, goal: f.goal, work: workFor(f, request) });
 
 /* ------------------------------------------------------------ maker */
 
@@ -141,7 +141,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   ).bind(user.id).all<FamilyRow & { me: string }>();
   return json({
     made: (mine.results ?? []).map((f) => ({ id: f.id, name: f.name, members: f.members, goal: f.goal, work: workOf(f) })),
-    joined: (joined.results ?? []).map((f) => ({ id: f.id, name: f.name, me: f.me, goal: f.goal, work: workOf(f) })),
+    joined: (joined.results ?? []).map((f) => ({ id: f.id, name: f.name, me: f.me, goal: f.goal, work: workFor(f, request) })),
     max: MAX_FAMILIES,
   }, request, env);
 }
@@ -267,7 +267,7 @@ export async function join(request: Request, env: Env, ctx: ExecutionContext): P
   if (session && session.user.id === f.owner_id) throw new HttpError(409, "own", "You made this family. Give the code to someone else.");
   if (session) {
     const there = await env.DB.prepare(`SELECT * FROM family_members WHERE family_id = ? AND user_id = ?`).bind(f.id, session.user.id).first<MemberRow>();
-    if (there) return json(answer(f, there), request, env);
+    if (there) return json(answer(f, there, request), request, env);
   }
   const full = () => new HttpError(409, "full", `A family holds up to ${MAX_MEMBERS} people besides the person who made it.`);
   const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM family_members WHERE family_id = ?`).bind(f.id).first<{ n: number }>();
@@ -287,7 +287,7 @@ export async function join(request: Request, env: Env, ctx: ExecutionContext): P
   });
   if (!me) throw full();
   const m: MemberRow = { id, family_id: f.id, user_id: session ? session.user.id : null, key_hash: null, name: me };
-  return json({ ...answer(f, m), ...(key ? { member: id, key } : {}) }, request, env, { status: 201 });
+  return json({ ...answer(f, m, request), ...(key ? { member: id, key } : {}) }, request, env, { status: 201 });
 }
 
 async function putSummary(env: Env, f: FamilyRow, m: MemberRow, body: Record<string, unknown>): Promise<void> {
@@ -319,7 +319,7 @@ export async function putMine(request: Request, env: Env, ctx: ExecutionContext,
   await ensureFamilies(env);
   const { f, m } = await accountPlace(env, user.id, id);
   await putSummary(env, f, m, await readJsonObject(request, 4096, "That is more than a summary holds."));
-  return json(answer(f, m), request, env, { headers: { "Cache-Control": "no-store" } });
+  return json(answer(f, m, request), request, env, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function leaveMine(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
@@ -346,7 +346,7 @@ export async function putKeyed(request: Request, env: Env): Promise<Response> {
   await limitBy(env, "m:" + id);
   const { f, m } = await keyedPlace(env, id, key);
   await putSummary(env, f, m, body);
-  return json(answer(f, m), request, env, { headers: { "Cache-Control": "no-store" } });
+  return json(answer(f, m, request), request, env, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function leaveKeyed(request: Request, env: Env): Promise<Response> {

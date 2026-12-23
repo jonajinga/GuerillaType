@@ -368,6 +368,9 @@ export function noticeText(n, titles, names) {
     }
     case "group_invite":
       return [`${who} invites you to the camp ${d.name || ""}.`, day];
+    /* It does not say who left. */
+    case "camp_keeper":
+      return [`You now keep the camp ${d.name || ""}.`, day];
     case "partner_ask":
       return [`${who} asks you to be study partners.`, day];
     case "friend_ask":
@@ -696,6 +699,8 @@ export function mountInbox() {
       box.append(action("Type", "bracket", { href: `/practice/?bracket=${encodeURIComponent(n.match)}` }));
     } else if (n.kind === "relay" && n.turn) {
       box.append(action("Type", "relay", { href: `/practice/?relay=${encodeURIComponent(n.relay)}` }));
+    } else if (n.kind === "camp_keeper") {
+      box.append(action("Open", "open", { href: "/camps/", aria: "Open Camps" }));
     } else if ((n.kind === "bracket" || n.kind === "relay") && n.group) {
       box.append(action("Open", "open", { href: `/${n.kind}/?g=${encodeURIComponent(n.group)}`, aria: n.kind === "bracket" ? "Open the bracket" : "Open the relay" }));
     } else if (n.kind === "desk" && n.desk) {

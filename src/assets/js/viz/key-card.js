@@ -29,7 +29,7 @@ const SIGN = { ";": "semicolon", ",": "comma", ".": "period", "'": "apostrophe",
 const capOf = (ch) => (isLetter(ch) ? ch.toUpperCase() : ch);
 const keyHtml = (ch) => `<kbd>${esc(capOf(ch))}</kbd>${SIGN[ch] ? ` (${SIGN[ch]})` : ""}`;
 const list = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")}, and ${a[a.length - 1]}`);
-const FINGER = { L_pinky: "left pinky", L_ring: "left ring finger", L_middle: "left middle finger", L_index: "left index finger", R_index: "right index finger", R_middle: "right middle finger", R_ring: "right ring finger", R_pinky: "right pinky", L_thumb: "left thumb", R_thumb: "right thumb" };
+export const FINGER = { L_pinky: "left pinky", L_ring: "left ring finger", L_middle: "left middle finger", L_index: "left index finger", R_index: "right index finger", R_middle: "right middle finger", R_ring: "right ring finger", R_pinky: "right pinky", L_thumb: "left thumb", R_thumb: "right thumb" };
 const ORDER = Object.keys(FINGER);
 
 /* What the card says, as { title, lines, keys, home, shift }, or null when

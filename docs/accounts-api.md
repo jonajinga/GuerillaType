@@ -299,10 +299,10 @@ To run the service on your own machine, read `workers/api/README.md`.
 | POST | `/group-races/:id/run` | Sends a run for a group race. |
 | GET | `/groups` | The camps the account is in, with members, invitations, and this week's totals. |
 | POST | `/groups` | Makes a camp, with its maker in it. |
-| DELETE | `/groups/:id` | Closes a camp. Its maker only. |
+| DELETE | `/groups/:id` | Leaves a camp. Its maker passes it on with `?pass=1`, or closes it when nobody else is in it. |
 | DELETE | `/groups/:id/boss` | Stops the boss and deletes this week's damage. |
 | GET | `/groups/:id/boss` | The camp's weekly boss. |
-| POST | `/groups/:id/boss` | Starts a boss for the camp from the next Monday. |
+| POST | `/groups/:id/boss` | Starts a boss for the camp, at once. |
 | GET | `/groups/:id/bracket` | The camp's bracket, under way or latest. |
 | POST | `/groups/:id/bracket` | Starts a bracket for the camp. |
 | PUT | `/groups/:id/color` | Sets the camp's banner color. |
@@ -355,6 +355,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | POST | `/families/join` | Joins with a code, signed in or with a key for a young child. |
 | DELETE | `/family-members/me` | A child leaves. |
 | PUT | `/family-members/me` | A child's browser sends their summary. Needs their key. |
+| POST | `/join/find` | Says whether a code is a class's or a family's, and its name. No account. |
 | DELETE | `/pupils/me` | A pupil leaves. Their row is deleted. |
 | PUT | `/pupils/me` | A pupil's browser sends the pupil's summary. Needs the pupil's key. |
 

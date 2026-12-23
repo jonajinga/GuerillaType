@@ -11,7 +11,9 @@ One file for each larger effort, written before the work and kept as its record.
 - [apple-sitewide.md](apple-sitewide.md): the owner's design rules for every page. See the plan.
 - [board.md](board.md): the board of ideas, messages, the roadmap and What's new. See the plan.
 - [boards.md](boards.md): the design boards for releases 30 to 40 and the owner's answers. Done.
+- [camps.md](camps.md): camps as a fire that friends keep lit, with boards. Waiting: the file says nothing is built.
 - [challenges-drills.md](challenges-drills.md): growing the challenges and drills from data. In work: phases 0 and 1 are done.
+- [classes.md](classes.md): a class that joins with no email and a projector that teaches, with boards. Waiting: the file says nothing is built.
 - [coach.md](coach.md): the Coach, which turns stats into advice. In work: C2, C3 and C5 have shipped.
 - [coins.md](coins.md): GuerillaCoin from achievements, challenges and boards. Done in release 270.
 - [compare-sources.md](compare-sources.md): the sources behind the comparison pages. See the plan.
@@ -23,6 +25,8 @@ One file for each larger effort, written before the work and kept as its record.
 - [dictionary.md](dictionary.md): the whole dictionary, A to Z. Done: release 236.
 - [duels-and-live-races.md](duels-and-live-races.md): duels and live races. In work: releases 476 to 484 have shipped.
 - [endurance.md](endurance.md): long runs from five minutes to a whole book. See the plan.
+- [families.md](families.md): a safe start for a child, and a picture book a family types together, with boards. Waiting: the file says nothing is built.
+- [groups.md](groups.md): what camps, classes, and families share: one way in, safety, cost, and the build order. Waiting: the file says nothing is built.
 - [guerrilla-theme.md](guerrilla-theme.md): the owner's decisions of November 22, 2026, item by item. In work: several items are built.
 - [guide-wiki.md](guide-wiki.md): the guide built as a wiki. In work: part of it has shipped.
 - [icons.md](icons.md): one icon set, one meaning for each symbol. See the plan.

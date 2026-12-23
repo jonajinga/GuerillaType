@@ -23,6 +23,34 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What a page has is written on <html> at the build, as data-page-has (lib/page-has.js): a test, its bar, a table of contents, a book's header. What comes and goes is kept in util/page-marks.js alone: data-sheet, data-sheet-menu, data-sheet-pins, data-results-up, data-text-whole, data-tags-open, data-held-header, data-held-bar. A mark is read again from the page whenever the state could have changed, by the attribute itself, by the thing being taken off the page, or by a return to the page, so no way of closing a sheet can leave it behind. The rules on the keyboard, the hands, and a run in progress became plain siblings.
 - New gate: page-marks asks each rule its old way and its new one and holds them to the same elements, on 15 pages and through each way in and out: Escape, a pull, a script, a sheet taken away, the picture menu, the pinned tests, a run and its card, and a page come back to.
 - No What's new entry: a visitor sees nothing new.
+## Release TBA (camp-keeper): a camp outlives the one who made it (2026-12-23)
+
+- The keeper of a camp can leave it. DELETE /groups/:id?pass=1 hands that one camp on by the rule a deleted account uses (passOnStatements, now with one camp or all), then takes the person out as any member, and says who keeps it. Without pass=1, a camp others are in answers 409 and nothing is done, so an older page cannot close it. With nobody else joined it closes, as before. The new keeper has one line in the inbox, a notice of its own kind (camp_keeper), which does not say who left. No migration.
+- A shared boss comes at once, for what is left of the week, and not the next Monday. In a week the camp has already beaten one, the new one waits for Monday, so one mark is never read as another boss's.
+
+## Release TBA (together): one page for your groups (2026-12-23)
+
+- /together/ (src/your-groups.njk, pages/your-groups-page.js): the one next thing, a card for each camp, class, and family, one box for any code, and the way to each kind. It takes the place of the three rows in the You menu, by the owner's decision of December 23, 2026; search still finds each by name. Join and Teams stand beside it, so the menu's two columns stay even.
+- /join/ is one short address for any code. POST /join/find (social/join.ts) says whether a code is a class's or a family's and its name, in one batch of two reads, on the limits a class's code has. The page of that kind then opens with the code in it, since each says what is seen before anyone joins.
+- A class's page, its lesson, and its link give /join/. Join a family takes ?code= as Join a class does.
+- The new gate, `your-groups`.
+
+## Release TBA (camp-fire): a camp around its fire (2026-12-23)
+
+- Each camp opens with its picture (social/camp-scene.js): its people by the fire, its flag in its color, and what it has grown. Then one thing to do, and the fire's three logs (social/camp-fire.js, shared with the service).
+- Migration 0125, camp_fire: one row a camp, its weeks lit and its minutes in its last four weeks with a fire, and nothing about one member. The sweep closes a week a day after it ends (social/camp-fire.ts), one row a camp a week, and nothing for a camp that typed nothing. Safe to run twice; the Worker makes it too.
+- GET /groups gives `fire`, the same for everyone in the camp, and no longer gives any member's minutes but the viewer's own. No query was added to it.
+- Start a race, Camp race, and Reading together are rows now, below the one thing to do.
+- CLAUDE.md and docs/rules.md: a camp's picture may use about a dozen flat colors, by the owner's decision of December 23, 2026.
+
+## Release TBA (class-lesson): a lesson on the big screen (2026-12-23)
+
+- Start the lesson, on a class's page (pages/class-lesson.js, src/classes-class.njk): join, the new keys, a line typed together, the bridge, and stop. The drawings are viz/lesson-scenes.js, from the layout tables, so every keyboard with the letters a to z has them. No migration, no new route, nothing new about a pupil.
+- A piece of work may be named for its keys (social/class-pieces.js, kind "piece"): 11 pieces, from F and J to every letter. A piece's place in the list is permanent.
+- The bridge is counted from the summaries the class page reads already. The class is read every 10 seconds while it joins (10 minutes at most), every half minute at the bridge, and not at all between.
+- The owner's decision of December 23, 2026: CLAUDE.md and docs/rules.md name the bridge as a stage with its own ground and five colors, where the gorilla may walk, with no sound.
+- A pupil's page from before this release does not know the new kind of work, so the service gives it the stage the piece is part of, under the same id (workFor, social/classes.ts).
+- The new gate, `class-lesson`, reads every key of every piece on every keyboard offered, and plays a lesson in a browser.
 
 ## The timing gate looks again before it fails (2026-12-23)
 

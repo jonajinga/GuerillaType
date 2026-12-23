@@ -2,11 +2,11 @@
    boards.md, F7 and F8; camps since release camps, plans/guerrilla-
    theme.md, item 7, and plans/boards.md, "Camps").
 
-   Camps: each camp's section opens with its banner, the bandana in the
-   camp's color (lib/og/picture.js, bannerSvg; social/camps.js), which
-   its maker chooses under Banner; then its name, then This week, the
-   camp's quiet totals (time typed, runs, best run, nobody named), then
-   its members in codename order, each with their own time. At the
+   Camps: each camp's section opens with its picture, its people by the
+   fire (social/camp-scene.js), its flag in the camp's color, which its
+   maker chooses under Banner; then its name, the one thing to do, the
+   fire's three logs (social/camp-fire.js), This week (runs and best run,
+   nobody named), then its members in codename order. At the
    foot, Count me in camp totals, on unless turned off (PUT
    /groups/counting). The account service keeps the routes' old names.
 
@@ -17,7 +17,7 @@
    Signed in: this browser's time typed this week goes to the account
    service first (kept there only while the person is in a group), then
    GET /groups draws the invitations and one group of rows for each
-   group: its members, most time first, then Invite a friend and Close
+   group: its members, then Invite a friend and Close
    for the maker, or Leave for anyone else. Every row is built with DOM
    calls.
 
@@ -82,8 +82,14 @@ import { icon } from "../util/icons.js";
 import { rowText as bossRowText, winsText as bossWinsText } from "../social/shared-boss.js";
 import { iconNode } from "../util/icons.js";
 import { CAMP_COLORS, campColor, campColorName, memberWeek, timeText, totalsRows } from "../social/camps.js";
-import { bannerSvg } from "../og/picture.js";
+import { campWords, fireOf, litText, minsText, nextGrown } from "../social/camp-fire.js";
+import { SEATS, campScene, headsAt } from "../social/camp-scene.js";
+import { bandanaById, bannerSvg } from "../og/picture.js";
+import { defaultPicture } from "../util/default-picture.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
+
+/* A bandana's color, for the camp's flag and tent (lib/og/picture.js). */
+const bandColor = (id) => (bandanaById(id) || {}).color || "";
 
 /* A row's chevron, as the templates draw it. */
 function chevron() {
@@ -189,9 +195,10 @@ export function mountGroups() {
   /* `camp` is the id of the camp it is about, or finds it in the answer. */
   async function act(fn, done, camp) {
     const m = await loadApi();
-    let msg = done || "", out = null, failed = false;
+    let msg = typeof done === "function" ? "" : done || "", out = null, failed = false;
     try {
       out = await fn(m);
+      if (typeof done === "function") msg = done(out);
     } catch (e) {
       msg = m.groupErrorText(e);
       failed = true;
@@ -202,17 +209,18 @@ export function mountGroups() {
     say(msg, typeof camp === "function" ? (out ? camp(out) : null) : camp);
   }
 
-  /* Closing deletes the camp for everyone in it, and leaving deletes what
-     you did in it (workers/api, social/groups.ts, close), so each asks
-     first, with a typed word, as a class and a family do. */
+  /* Closing deletes a camp that only its keeper is in, and leaving deletes
+     what you did in it (workers/api, social/groups.ts, close), so each
+     asks first, with a typed word, as a class and a family do. A keeper
+     whose camp has others in it leaves, and it passes to one of them. */
   async function closeCamp(g) {
-    const n = (g.members || []).length, asked = (g.invited || []).length;
+    const asked = (g.invited || []).length;
     const { confirmModal } = await import("../util/modal.js");
     const ok = await confirmModal({
       title: `Close ${g.name}?`,
       message: [
-        n > 1 ? `The camp closes for ${n === 2 ? "both people" : `all ${n} people`} in it, you included.` : "You are the only person in it.",
-        `Its races, books, brackets, relays, boss, and marks are deleted for good${asked ? `, and ${asked === 1 ? "one invitation" : `${asked} invitations`} not yet answered` : ""}. Everyone keeps their own runs.`,
+        "You are the only person in it.",
+        `Its races, books, brackets, relays, boss, and marks are deleted for good${asked ? `, and ${asked === 1 ? "one invitation" : `${asked} invitations`} not yet answered` : ""}. You keep your own runs.`,
       ],
       confirmLabel: "Close the camp",
       danger: true,
@@ -224,12 +232,15 @@ export function mountGroups() {
     const { confirmModal } = await import("../util/modal.js");
     const ok = await confirmModal({
       title: `Leave ${g.name}?`,
-      message: "What you did in the camp's races, books, and brackets, and to its boss, is deleted for good. You keep your own runs. To come back, you need a new invitation.",
+      message: [
+        ...(g.mine ? ["The camp stays, and passes to someone else in it."] : []),
+        "What you did in the camp's races, books, and brackets, and to its boss, is deleted for good. You keep your own runs. To come back, you need a new invitation.",
+      ],
       confirmLabel: "Leave the camp",
       danger: true,
       typed: "leave",
     });
-    if (ok) act((m) => m.leaveGroup(g.id), `You left ${g.name}.`, g.id);
+    if (ok) act((m) => m.leaveGroup(g.id, !!g.mine), (out) => `You left ${g.name}.${out && out.to ? ` ${out.to} keeps it now.` : ""}`, g.id);
   }
 
   /* The maker takes someone out, or takes an invitation back. What the
@@ -341,11 +352,87 @@ export function mountGroups() {
     pick.showModal();
   }
 
+  /* The top of a camp (plans/camps.md, camps-home-a): its picture with
+     its people by the fire, its name, the one thing to do, and the three
+     logs. An account service from before the fire sends no `fire`, and
+     then the picture shows embers and there are no logs. */
+  function campTop(g, { h, line, said, members, color }) {
+    const fire = g.fire || { mins: 0, goal: 20, lit: 0, founded: "" };
+    const { logs, parts } = fireOf(fire.mins, fire.goal);
+    const art = document.createElement("div");
+    art.className = "camp-scene";
+    art.dataset.camp = color;
+    art.dataset.logs = String(logs);
+    art.style.setProperty("--camp", bandColor(color));
+    /* You sit in the middle, and the others from the fire outward. */
+    const by = [...members.filter((p) => p.me), ...members.filter((p) => !p.me)];
+    const years = fire.founded ? Math.max(0, Math.floor((Date.now() - Date.parse(fire.founded)) / (365.25 * 864e5))) : 0;
+    art.innerHTML = campScene({ logs, lit: fire.lit, people: by.length, years });
+    for (const frame of ["wide", "tall"]) {
+      const heads = document.createElement("div");
+      heads.className = `camp-scene__heads camp-scene__heads--${frame}`;
+      headsAt(frame).slice(0, by.length).forEach((at, i) => {
+        const p = by[i], d = discNode(p.handle, "", p.pic || defaultPicture(p.handle), undefined, { patch: false });
+        d.style.cssText = `left:${(at.x * 100).toFixed(2)}%;top:${(at.y * 100).toFixed(2)}%;width:${(at.w * 100).toFixed(2)}%`;
+        if (at.flip) d.classList.add("is-turned");
+        heads.append(d);
+      });
+      if (by.length > SEATS[frame]) {
+        const more = document.createElement("span");
+        more.className = "camp-scene__more";
+        more.textContent = `and ${by.length - SEATS[frame]} more`;
+        heads.append(more);
+      }
+      heads.setAttribute("aria-hidden", "true");
+      art.append(heads);
+    }
+    art.setAttribute("role", "img");
+    art.setAttribute("aria-label", campWords({ name: g.name, color: campColorName(color), logs, lit: fire.lit, handles: members.filter((p) => !p.me).map((p) => p.handle), me: true }));
+
+    const now = document.createElement("div");
+    now.className = "camp-now";
+    const t = document.createElement("h3"), w = document.createElement("p");
+    const [title, text, label, go] = nextThing(g, members, logs);
+    t.textContent = title;
+    w.textContent = text;
+    let act;
+    if (typeof go === "string") { act = document.createElement("a"); act.href = go; } else { act = document.createElement("button"); act.type = "button"; act.addEventListener("click", go); act.setAttribute("aria-haspopup", "dialog"); }
+    act.className = "btn camp-now__go";
+    act.dataset.groupAction = "now";
+    act.textContent = label;
+    now.append(t, w, act);
+
+    const out = [art, h, line, said, now];
+    if (g.fire) {
+      const box = document.createElement("div");
+      box.className = "camp-logs";
+      const bar = document.createElement("span");
+      bar.className = "camp-logs__bar";
+      bar.setAttribute("aria-hidden", "true");
+      for (const p of parts) { const i = document.createElement("i"), b = document.createElement("b"); b.style.width = `${Math.round(p * 100)}%`; i.append(b); bar.append(i); }
+      const say = document.createElement("p");
+      const next = nextGrown(fire.lit);
+      say.textContent = `${minsText(fire.mins, fire.goal)}.${next ? ` ${next.name[0].toUpperCase()}${next.name.slice(1)} at ${litText(next.at)}.` : ""}`;
+      box.append(bar, say);
+      out.push(box);
+    }
+    return out;
+  }
+  /* The one thing to do: a turn that waits, then a friend for a camp of
+     one, then the fire. */
+  function nextThing(g, members, logs) {
+    const at = (path) => `${path}?g=${encodeURIComponent(g.id)}`;
+    if (g.relay === "turn") return ["The relay is on", "A part is waiting for you.", "Take it", at("/relay/")];
+    if (g.bracket === "turn") return ["Your match is open", "The bracket waits for your run.", "Type it", at("/bracket/")];
+    if (g.mine && members.length < 2 && !(g.invited || []).length) return ["There is room by the fire", "A camp is for friends, two people or more.", "Invite a friend", () => openInvite(g)];
+    if (!logs) return ["Light the fire", "Any 20 minutes this week, from all of you, light the first log.", "Start typing", "/practice/"];
+    return ["Sit by the fire", "Type anything. It all counts.", "Start typing", "/practice/"];
+  }
+
   /* A camp, the Apple way (family F, 23 November 2026; the board's F4),
-     with its banner (camps): the bandana in the camp's color, then its
-     name large, one line that counts its people, two equal buttons
-     (Start a race for its maker, Camp race for everyone else, and
-     Reading together), This week (the camp's totals, nobody named),
+     with its picture, whose flag is in the camp's color, then its
+     name large, one line that counts its people, the one thing to do and
+     the fire's logs (campTop, above), This week (nobody named),
      the members in codename order, then the rest as quiet rows. */
   function drawGroup(g, friends = new Set(), states = null) {
     const sec = document.createElement("section");
@@ -353,9 +440,6 @@ export function mountGroups() {
     const color = campColor(g.id, g.color);
     sec.dataset.campColor = color;
     sec.dataset.camp = g.id;
-    const banner = document.createElement("div");
-    banner.className = "grp__banner";
-    banner.innerHTML = bannerSvg({ band: color, width: 112, label: `${g.name}'s banner, ${campColorName(color).toLowerCase()}` });
     const h = document.createElement("h2");
     h.className = "glist__title grp__name";
     h.id = `group-${g.id}-h`;
@@ -369,45 +453,16 @@ export function mountGroups() {
     const members = (g.members || []).slice().sort(byName);
     const line = document.createElement("p");
     line.className = "grp__line";
-    line.textContent = `${members.length.toLocaleString()} ${members.length === 1 ? "person" : "people"}.`;
-    /* The two buttons. */
-    const pair = document.createElement("div");
-    pair.className = "ap-pair grp__pair";
-    const btnText = (el, text) => { const t = document.createElement("span"); t.textContent = text; el.append(t); return t; };
-    if (g.mine) {
-      /* Start a race (release 41e), the maker's, as on Group race. */
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn btn--primary";
-      b.dataset.groupAction = "race";
-      btnText(b, "Start a race");
-      b.addEventListener("click", (ev) => startRace(g, ev.currentTarget));
-      pair.append(b);
-    } else {
-      const a = document.createElement("a");
-      a.className = "btn btn--primary";
-      a.href = `/camps/race/#race-${encodeURIComponent(g.id)}-h`;
-      a.dataset.groupAction = "race-page";
-      btnText(a, "Camp race");
-      pair.append(a);
-    }
-    /* Reading together (release 66): the group's book, one chapter a
-       week, on its own page, for every member. */
-    const ra = document.createElement("a");
-    ra.className = "btn";
-    ra.href = `/camps/reading/#reading-${encodeURIComponent(g.id)}`;
-    ra.dataset.groupAction = "reading";
-    const rl = document.createElement("span");
-    rl.textContent = "Reading together";
-    ra.append(rl);
-    pair.append(ra);
+    line.textContent = `${members.length.toLocaleString()} ${members.length === 1 ? "person" : "people"}${g.fire && g.fire.lit ? `, ${litText(g.fire.lit)}` : ""}.`;
     /* This week (camps): the camp's time typed, runs and best run, added
        up by the account service over the members who count, with
        nobody named; an account service from before camps sends no
        totals, and there are none. */
     const totals = document.createElement("div");
     totals.className = "glist__group grp__totals";
-    const rows = totalsRows(g.totals, (w) => speedText(w, speedUnit()));
+    /* The time typed is the fire's own line above; an account service
+       from before the fire has only this. */
+    const rows = totalsRows(g.totals, (w) => speedText(w, speedUnit())).slice(g.fire ? 1 : 0);
     if (rows.length) {
       const th = document.createElement("h3");
       th.className = "glist__title";
@@ -417,9 +472,8 @@ export function mountGroups() {
       for (const [label, value] of rows) tul.append(row(label, value));
       totals.append(th, tul);
     } else totals.hidden = true;
-    /* The members, by codename, each with their own time this week (none
-       for one who turned off Count me in camp totals), then anyone
-       invited. */
+    /* The members, by codename, then anyone invited. Nobody is shown
+       another member's minutes: the camp has one total. */
     const week = document.createElement("div");
     week.className = "glist__group grp__week";
     const wh = document.createElement("h3");
@@ -428,16 +482,7 @@ export function mountGroups() {
     const wul = document.createElement("ul");
     wul.className = "glist__rows";
     for (const p of members) {
-      /* The time sits under the codename as a quiet second line, so on a
-         phone neither the codename nor the time is broken or cut short
-         beside Add friend (the owner, 24 November 2026). */
       const li = row(p.me ? `${p.handle} (you)` : p.handle, null, p);
-      if (p.secs != null) {
-        const sub = document.createElement("span");
-        sub.className = "glist__sub";
-        sub.textContent = weekText(p.secs);
-        li.querySelector(".glist__label").append(sub);
-      }
       /* Add friend (release 83), beside each member but you: Friends,
          Request sent, Accept request or Add friend. */
       const add = p.me ? null : friendButton(p.handle, states, (msg) => say(msg, g.id));
@@ -460,21 +505,31 @@ export function mountGroups() {
         ul.append(li);
       }
     }
-    /* Camp race (release 41e): its row moved here from Compete's menu
-       in release 76 (M.4), to the camp's part of the Camp race page.
-       A row for the camp's maker, whose first button is Start a race. */
-    const raceRow = document.createElement("li");
-    const rc = document.createElement("a");
-    rc.className = "glist__row";
-    rc.href = `/camps/race/#race-${encodeURIComponent(g.id)}-h`;
-    rc.dataset.groupAction = "race-page";
-    const rcl = document.createElement("span");
-    rcl.className = "glist__label";
-    rcl.textContent = "Camp race";
-    rc.append(rcl, chevron());
-    raceRow.append(rc);
-    /* Everyone else has it as the first of the two buttons. */
-    if (g.mine) ul.append(raceRow);
+    /* Start a race (release 41e), for the camp's maker; the Camp race page
+       (its row moved here from Compete's menu in release 76, M.4); and
+       Reading together (release 66), the camp's book, a chapter a week. */
+    if (g.mine) {
+      const li = document.createElement("li");
+      li.append(button("Start a race", (ev) => startRace(g, ev.currentTarget)));
+      li.firstChild.dataset.groupAction = "race";
+      ul.append(li);
+    }
+    for (const [label, action, href] of [
+      ["Camp race", "race-page", `/camps/race/#race-${encodeURIComponent(g.id)}-h`],
+      ["Reading together", "reading", `/camps/reading/#reading-${encodeURIComponent(g.id)}`],
+    ]) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.className = "glist__row";
+      a.href = href;
+      a.dataset.groupAction = action;
+      const l = document.createElement("span");
+      l.className = "glist__label";
+      l.textContent = label;
+      a.append(l, chevron());
+      li.append(a);
+      ul.append(li);
+    }
     /* Play together: Boss raid and Tug of War in a room the camp's members
        see, and whether one is open now. Only where rooms are open. */
     if (document.querySelector('[data-you-page="groups"][data-rooms]')) {
@@ -589,15 +644,15 @@ export function mountGroups() {
         out.firstChild.setAttribute("aria-haspopup", "dialog");
         ul.append(out);
       }
-      const close = document.createElement("li");
-      close.append(button("Close the camp", () => closeCamp(g)));
-      ul.append(close);
+      const out = document.createElement("li");
+      out.append(members.length > 1 ? button("Leave", () => leaveCamp(g)) : button("Close the camp", () => closeCamp(g)));
+      ul.append(out);
     } else {
       li.append(button("Leave", () => leaveCamp(g)));
       ul.append(li);
     }
-    sec.append(banner, h, line, pair, totals, week, ul);
-    line.after(said);
+    const top = campTop(g, { h, line, said, members, color });
+    sec.append(...top, totals, week, ul);
     return sec;
   }
 

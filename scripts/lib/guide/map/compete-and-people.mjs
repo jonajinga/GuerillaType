@@ -359,10 +359,10 @@ export default {
       {
         slug: "camps", title: "Camps", accounts: true,
         summary: "How to make a camp of friends, its banner, its week, the switch that counts you in, and reading together.",
-        asks: ["make a group of friends", "camp banner", "camp members", "leave a camp", "count me in camp totals", "how many people in a camp", "reading together"],
-        covers: ["page:/camps/"],
+        asks: ["your groups on one page", "one box for any code", "make a group of friends", "camp banner", "camp members", "leave a camp", "count me in camp totals", "how many people in a camp", "reading together"],
+        covers: ["page:/camps/", "page:/together/", "page:/join/"],
         also: ["camp-races-brackets-and-relays", "a-shared-boss", "camp-league", "friends", "books-together"],
-        open: [{ label: "Open Camps", href: "/camps/" }],
+        open: [{ label: "Open Camps", href: "/camps/" }, { label: "Open Together", href: "/together/" }],
       },
       {
         slug: "camp-races-brackets-and-relays", title: "Camp races, brackets, and relays", accounts: true,

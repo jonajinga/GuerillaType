@@ -33,13 +33,15 @@ export const removePupil = (id, pupil) => apiFetch(`/classes/${enc(id)}/pupils/$
 /* DELETE /classes/:id -> { ok } */
 export const closeClass = (id) => apiFetch(`/classes/${enc(id)}`, { method: "DELETE" });
 
-/* The pupil's, with no account. */
+/* The pupil's, with no account. `pieces` says that this page knows work
+   named for its keys (social/class-pieces.js); a page from before it is
+   given the stage instead. */
 /* POST /classes/find { code } -> { name } */
 export const findClass = (code) => apiFetch("/classes/find", { ...anon, method: "POST", body: JSON.stringify({ code }) });
 /* POST /classes/join { code } -> { pupil, key, name, me, work } */
-export const joinClass = (code) => apiFetch("/classes/join", { ...anon, method: "POST", body: JSON.stringify({ code }) });
+export const joinClass = (code) => apiFetch("/classes/join?pieces=1", { ...anon, method: "POST", body: JSON.stringify({ code }) });
 /* PUT /pupils/me { pupil, key, summary? } -> { name, me, work } */
-export const putPupil = (place, summary, keepalive = false) => apiFetch("/pupils/me", {
+export const putPupil = (place, summary, keepalive = false) => apiFetch("/pupils/me?pieces=1", {
   ...anon, keepalive, method: "PUT", body: JSON.stringify(summary ? { pupil: place.pupil, key: place.key, summary } : { pupil: place.pupil, key: place.key }),
 });
 /* DELETE /pupils/me { pupil, key } -> null (204) */

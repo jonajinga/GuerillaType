@@ -62,7 +62,7 @@ console.log("## A. Who speaks");
    settings, people, messages, the keeping of profiles, and what is sent
    without the account. */
 const ACCOUNT = [
-  /^\w+ \/auth\//, /^\w+ \/sync\//, /^\w+ \/(blocks|friends|messages|board|votes|push|help|coach|support|progress|classes|pupils|families|family-members|totals|suggest)(\/|$)/,
+  /^\w+ \/auth\//, /^\w+ \/sync\//, /^\w+ \/(blocks|friends|messages|board|votes|push|help|coach|support|progress|classes|pupils|families|family-members|join|totals|suggest)(\/|$)/,
   /^PUT \/(honors|rating)\/public$/, /^PUT \/(leagues|rival)$/, /^PUT \/lb\/(posting|stars)$/, /^DELETE \/lb\/me$/, /^POST \/lb\/report$/,
   /^(PUT|DELETE) \/me\/public$/, /^(PUT|DELETE) \/teams\/me$/, /^DELETE \/rival\/pair$/, /^(POST \/partner|DELETE \/partner\/:handle)$/,
   /^DELETE \/feed\/:id$/, /^PUT \/feed\/prefs$/, /^POST \/inbox\/(seen|phrase|:id\/reply)$/, /^PUT \/inbox\/prefs$/, /^DELETE \/inbox\/:id$/,

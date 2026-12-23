@@ -22,7 +22,7 @@ import { $ } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { setCount } from "../util/count.js";
 import {
-  BOSS_LIST, bossById, healthShort, healthText, leftShare, mondayText, perMemberText, stateText, winsText,
+  BOSS_LIST, bossById, healthShort, healthText, leftShare, perMemberText, startsText, stateText, winsText,
 } from "../social/shared-boss.js";
 
 let api = null;
@@ -85,7 +85,7 @@ export function mountBoss() {
     if (!b) {
       if (v.group && v.group.mine) {
         el("boss-per").textContent = perMemberText(v.perMember);
-        el("boss-starts").textContent = mondayText(v.firstWeek);
+        el("boss-starts").textContent = startsText(v.firstWeek);
         go.disabled = false;
         startBox.hidden = false;
       } else {

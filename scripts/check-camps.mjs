@@ -176,7 +176,11 @@ console.log("\n## B. The account service");
   chk(/ORDER BY u\.handle`/.test(list) && !/ORDER BY secs DESC/.test(list), "the members come in codename order, never ranked by time");
   chk(/campTotals\(counted\.map/.test(list) && /p\.joined && p\.counts/.test(list) && /notOptedOut\("m\.user_id", "camp_totals"\)/.test(list) && /color: campColor\(g\.id, g\.color\), totals/.test(list),
     "each camp goes out with its color and its totals over the members who count");
-  chk(/secs: p\.counts \? p\.secs : null/.test(list) && /counting/.test(list), "a member who turned counting off shows no time, and the viewer is told where they stand");
+  chk(/secs: p\.counts && p\.id === user\.id \? p\.secs : null/.test(list) && /counting/.test(list), "nobody is sent another member's minutes, and the viewer is told where they stand");
+  chk(/fire: fireFor\(g, counted\)/.test(list) && !/blocks b WHERE[\s\S]*AND NOT EXISTS/.test(list), "the fire is counted over everyone in the camp, whoever looks");
+  const fsql = read("workers/api/migrations/0125_camp_fire.sql").replace(/--.*$/gm, "");
+  chk(/CREATE TABLE IF NOT EXISTS camp_fire \(/.test(fsql) && !/\b(DROP|ALTER|INSERT|UPDATE)\b/i.test(fsql.replace("ON DELETE CASCADE", "")) && !/user_id|handle/.test(fsql) && /REFERENCES friend_groups\(id\) ON DELETE CASCADE/.test(fsql), "migration 0125 makes one table of the camp's totals, names nobody, and goes with its camp");
+  chk(/DELETE FROM camp_fire WHERE group_id = \?/.test(svc) && /closeFires\(env, weekOf\)/.test(svc), "closing a camp deletes its fire, and the sweep closes each week");
   const counting = svc.slice(svc.indexOf("export async function putCounting"), svc.indexOf("/* A member's runs"));
   chk(/setOptOut\(env, user\.id, "camp_totals", !body\.on\)/.test(counting) && /DELETE FROM week_time WHERE user_id = \?/.test(counting) && /DELETE FROM camp_week WHERE user_id = \?/.test(counting),
     "Count me in camp totals is an opt-out, on unless turned off; off deletes the week's numbers");
@@ -194,6 +198,21 @@ console.log("\n## B. The account service");
   chk(!said.length, "no answer of the service says group", said.join(" | "));
 }
 
+console.log("\n## The fire");
+{
+  const F = await import("../src/assets/js/social/camp-fire.js"), S = await import("../src/assets/js/social/camp-scene.js");
+  chk(F.fireMins([600, 9000]) === 50 && F.fireMins([]) === 0 && F.fireMins([-5, "x", 60]) === 1, "forty minutes at most count from anyone");
+  chk(F.fireGoal([], 0) === 20 && F.fireGoal([], 3) === 60 && F.fireGoal([50, 50], 5) === 55 && F.fireGoal([500], 3) === 60 && F.fireGoal([1], 9) === 20, "the goal is a tenth over the usual week, 20 at least, and 20 for each who types at most");
+  const bad = [];
+  for (let goal = 20; goal <= 240; goal++) { let was = 0; for (let m = 0; m <= goal; m++) { const f = F.fireOf(m, goal); if (f.logs < was || f.parts.some((x) => !(x >= 0 && x <= 1)) || (m >= 20) !== (f.logs > 0)) bad.push([goal, m]); was = f.logs; } if (was !== 3) bad.push([goal, "goal"]); }
+  chk(!bad.length, "twenty minutes light the first log and the goal the third, whatever the goal", JSON.stringify(bad.slice(0, 4)));
+  chk(F.GROWN.every((g, i) => !i || g.at > F.GROWN[i - 1].at) && F.grownBy(13).length === 4 && F.nextGrown(52) === null, "the camp only grows");
+  const worst = [];
+  for (const logs of [0, 1, 2, 3]) for (const lit of [0, 14, 60]) for (const people of [1, 2, 8]) { const v = S.campScene({ logs, lit, people, years: 3 }); if (/NaN|undefined/.test(v) || (v.match(/clip-path="url/g) || []).length !== Math.min(people, S.SEATS.wide) + Math.min(people, S.SEATS.tall)) worst.push([logs, lit, people]); }
+  chk(!worst.length, "the picture draws at every strength, age, and size of camp", JSON.stringify(worst.slice(0, 4)));
+  chk(!/\bmins?\b.*handle|handle.*\bmins?\b/.test(read("src/assets/js/social/camp-fire.js").replace(/\/\*[\s\S]*?\*\//g, "")), "and its words give nobody's minutes");
+}
+
 console.log("\n## C. The site's source");
 {
   for (const [tpl, url] of Object.entries(TEMPLATES)) {
@@ -206,9 +225,9 @@ console.log("\n## C. The site's source");
     chk([from, bare].every((f) => redirects.some((r) => r[0] === f && r[1] === to && r[2] === "301")), `${from} still reaches ${to}`);
   }
   const nav = read("src/_data/navigation.js");
-  chk(/\{ label: "Camps", href: "\/camps\/"/.test(nav) && /line: "Camps, teams, classes, and families"/.test(nav) && !/label: "Groups"/.test(nav), "the menu's row is Camps, at /camps/");
+  chk(/\{ label: "Camps", href: "\/camps\/", searchOnly: true/.test(nav) && /\{ label: "Together", href: "\/together\/", panel: "People"/.test(nav) && !/label: "Groups"/.test(nav), "the menu's row is Together, and search still finds Camps, at /camps/");
   const page = read("src/assets/js/pages/groups-page.js");
-  chk(/bannerSvg\(\{ band: color, width: 112, label: /.test(page) && /sec\.append\(banner, h, line, pair, totals, week, ul\)/.test(page), "each camp opens with its banner, then its name");
+  chk(/const out = \[art, h, line, said, now\];/.test(page) && /sec\.append\(\.\.\.top, totals, week, ul\)/.test(page) && /campWords\(\{ name: g\.name/.test(page), "each camp opens with its picture, said in words, then its name and the one thing to do");
   chk(/totalsRows\(g\.totals, /.test(page) && /th\.textContent = "This week";/.test(page) && /wh\.textContent = "Members";/.test(page) && /\.sort\(byName\)/.test(page) && !/most first/.test(page),
     "This week holds the camp's totals; Members are by codename, nobody ranked");
   chk(/for \(const c of CAMP_COLORS\)/.test(page) && /m\.setCampColor\(target\.id, c\.id\)/.test(page) && /button\("Banner", \(\) => openColor\(g\)\)/.test(page), "Banner, for the maker, offers the bandana colors and sends the choice");
@@ -229,7 +248,7 @@ console.log("\n## C. The site's source");
   chk(/import\("\.\/social\/week-send\.js"\)\.then\(\(m\) => m\.bootWeekSend\(\)\)/.test(read("src/assets/js/main.js")) && /wentNow\("camp"\)/.test(page),
     "every signed-in page loads it, and Camps' own send counts");
   chk(read("src/privacy.md").includes("`tt:owed`"), "the privacy page names what this browser keeps of it");
-  chk(/class(Name)? = "glist__footnote grp__status"/.test(page) && /line\.after\(said\)/.test(page) && /scrollIntoView\(\{ block: "nearest"/.test(page) && /say\(m\.raceErrorText\(e\), g\.id\)/.test(page),
+  chk(/class(Name)? = "glist__footnote grp__status"/.test(page) && /h, line, said, now/.test(page) && /scrollIntoView\(\{ block: "nearest"/.test(page) && /say\(m\.raceErrorText\(e\), g\.id\)/.test(page),
     "a message about one camp shows inside it, under its name, and in view");
   const tpl = read("src/groups.njk");
   chk(/id="camps-counting"/.test(tpl) && /Count me in camp totals/.test(tpl) && /id="camps-counting-on" checked/.test(tpl) && /id="camps-color"/.test(tpl), "Camps has the Banner sheet and Count me in camp totals, on");
@@ -243,7 +262,7 @@ console.log("\n## C. The site's source");
   const guideParas = ["camps", "camp-league", "camp-races-brackets-and-relays", "a-shared-boss"].map(competePart);
   chk(guideParas.length === 4 && guideParas.every((l) => !GROUP.test(l)), "the guide's four camp articles say camp", guideParas.map((l) => l.slice(0, 30)).join(" | "));
   const camps = squash(guideParas[0] || "");
-  chk(/Each has a banner, its bandana in the camp's color/.test(camps) && /This week: the camp's time typed, runs and best run since Monday/.test(camps) && /with no one named or ranked/.test(camps) && /Count me in camp totals, at the foot of Camps, is on until you turn it off/.test(camps),
+  chk(/Each has a banner, its bandana in the camp's color/.test(camps) && /This week: the camp's runs and best run since Monday/.test(camps) && /Any 20 minutes since Monday, from everyone together, light the first log/.test(camps) && /with no one named or ranked/.test(camps) && /Count me in camp totals, at the foot of Camps, is on until you turn it off/.test(camps),
     "the guide says the banner, This week, and the switch");
   const priv = read("src/privacy.md");
   const para = (priv.match(/\*\*Camps\.\*\*[^\n]+/) || [""])[0];
@@ -323,14 +342,14 @@ if (B && built && API) {
   const CAMPS = (o = {}) => ({
     week: "2026-11-23", invites: [], counting: true,
     groups: [
-      { id: "g-1", name: "Calm Elk", mine: true, color: "teal", totals: { secs: 9000, runs: 41, best: 88.4 }, league: true, bracket: "none", relay: "none",
-        members: [{ handle: "QuietOtter", pic: null, secs: 3600, me: true }, { handle: "BraveFinch", pic: null, secs: 5400, me: false }, { handle: "KeenLynx", pic: null, secs: null, me: false }], invited: [] },
-      { id: "g-2", name: "Amber Fox", mine: false, color: "orange", totals: { secs: 0, runs: 0, best: null },
-        members: [{ handle: "QuietOtter", pic: null, secs: 0, me: true }, { handle: "MossyHeron", pic: null, secs: 0, me: false }] },
+      { id: "g-1", name: "Calm Elk", mine: true, color: "teal", totals: { secs: 9000, runs: 41, best: 88.4 }, fire: { mins: 68, goal: 100, lit: 14, founded: "2026-01-10" }, league: true, bracket: "none", relay: "none",
+        members: [{ handle: "QuietOtter", pic: null, secs: 3600, me: true }, { handle: "BraveFinch", pic: null, secs: null, me: false }, { handle: "KeenLynx", pic: null, secs: null, me: false }], invited: [] },
+      { id: "g-2", name: "Amber Fox", mine: false, color: "orange", totals: { secs: 0, runs: 0, best: null }, fire: { mins: 0, goal: 40, lit: 0, founded: "2026-12-01" },
+        members: [{ handle: "QuietOtter", pic: null, secs: 0, me: true }, { handle: "MossyHeron", pic: null, secs: null, me: false }] },
     ],
     ...o,
   });
-  const strip = (g) => { const { color, totals, ...rest } = g; return rest; };
+  const strip = (g) => { const { color, totals, fire, ...rest } = g; return rest; };
 
   async function open(answer, { theme = "light", width = 390 } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
@@ -348,7 +367,7 @@ if (B && built && API) {
       if (u.pathname === "/friends") return send({ body: { following: [], followers: [] } });
       if (/^\/groups(\/|$)/.test(u.pathname)) {
         const body = req.postData() ? JSON.parse(req.postData()) : null;
-        asked.push(`${req.method()} ${u.pathname}${body ? " " + JSON.stringify(body) : ""}`);
+        asked.push(`${req.method()} ${u.pathname}${req.method() === "DELETE" ? u.search : ""}${body ? " " + JSON.stringify(body) : ""}`);
         const out = answer(req.method(), u.pathname, body);
         if (out) return send(out);
       }
@@ -363,10 +382,13 @@ if (B && built && API) {
   }
   const look = (p) => p.evaluate(() => [...document.querySelectorAll("#groups-list > section")].map((s) => ({
     first: s.firstElementChild && s.firstElementChild.className,
-    banner: (s.querySelector(".grp__banner svg") || { dataset: {} }).dataset.banner || null,
-    label: (s.querySelector(".grp__banner svg") || { getAttribute: () => null }).getAttribute("aria-label"),
-    band: (() => { const b = s.querySelector('.grp__banner [data-part="band"]'); return b ? getComputedStyle(b).fill : null; })(),
-    edge: (() => { const e = s.querySelector('.grp__banner [data-part="banner-edge"]'); return e ? getComputedStyle(e).stroke : null; })(),
+    banner: (s.querySelector(".camp-scene") || { dataset: {} }).dataset.camp || null,
+    label: (s.querySelector(".camp-scene") || { getAttribute: () => null }).getAttribute("aria-label"),
+    logs: (s.querySelector(".camp-scene") || { dataset: {} }).dataset.logs,
+    heads: [...s.querySelectorAll(".camp-scene__heads")].filter((e) => getComputedStyle(e).display !== "none").map((e) => e.querySelectorAll(".disc").length),
+    now: [...(s.querySelector(".camp-now") || { children: [] }).children].map((e) => e.textContent),
+    said: (s.querySelector(".camp-logs p") || {}).textContent,
+    band: (() => { const b = [...s.querySelectorAll('.camp-scene__art path')].find((e) => e.getAttribute("fill") === "var(--camp)"); return b ? getComputedStyle(b).fill : null; })(),
     name: (s.querySelector(".grp__name") || {}).textContent,
     week: [...s.querySelectorAll(".grp__totals:not([hidden]) .glist__row")].map((r) => [...r.querySelectorAll(".glist__label, .glist__value")].map((x) => x.textContent.trim()).join(" = ")),
     /* The codename, then its time: the time is a second line under it
@@ -388,15 +410,15 @@ if (B && built && API) {
     const answer = (m, path, body) => (path === "/groups" ? { body: CAMPS() } : path === "/groups/time" ? { body: { ok: true, kept: true } } : null);
     const { ctx, p, asked } = await open(answer, { theme });
     const s = await look(p);
-    chk(s.length === 2 && s[0].first === "grp__banner" && s[0].banner === "teal" && s[1].banner === "orange" && s[0].label === "Calm Elk's banner, teal",
-      `${theme}: each camp opens with its banner, in its color, named for a screen reader`, JSON.stringify(s.map((x) => [x.first, x.banner, x.label])));
+    chk(s.length === 2 && s[0].first === "camp-scene" && s[0].banner === "teal" && s[1].banner === "orange" && s[0].label === "Calm Elk. The fire burns on two logs of three. A tent, a kettle, log benches, a lantern, a watchtower, and a teal flag. By the fire: BraveFinch, KeenLynx, and you.",
+      `${theme}: each camp opens with its picture, in its color, said in words for a screen reader`, JSON.stringify(s.map((x) => [x.first, x.banner, x.label])));
     chk(s[0].band === "rgb(31, 133, 133)", `${theme}: the band keeps the teal bandana's color`, s[0].band);
-    const ink = await p.evaluate(() => getComputedStyle(document.body).color);
-    chk(s[0].edge === ink, `${theme}: its edge is the theme's ink`, `${s[0].edge} vs ${ink}`);
+    chk(s[0].logs === "2" && s[1].logs === "0" && JSON.stringify([s[0].heads, s[1].heads]) === "[[3],[2]]", `${theme}: the fire burns as the week was typed, with everyone by it`, JSON.stringify(s.map((x) => [x.logs, x.heads])));
     if (theme === "light") {
-      chk(JSON.stringify(s[0].week) === JSON.stringify(["Time typed = 2 hr 30 min", "Runs = 41", "Best run = 88.40 wpm"]), "This week: time typed, runs and best run, nobody named", JSON.stringify(s[0].week));
-      chk(JSON.stringify(s[1].week) === JSON.stringify(["Time typed = None yet"]), "a camp with nothing typed: only its time, None yet", JSON.stringify(s[1].week));
-      chk(JSON.stringify(s[0].members) === JSON.stringify(["BraveFinch = 1 hr 30 min", "KeenLynx =", "QuietOtter (you) = 1 hr"]), "Members by codename, each with their own time, none for one who is not counted", JSON.stringify(s[0].members));
+      chk(JSON.stringify(s[0].week) === JSON.stringify(["Runs = 41", "Best run = 88.40 wpm"]), "This week: runs and best run, nobody named", JSON.stringify(s[0].week));
+      chk(!s[1].week.length && s[0].said === "68 of 100 minutes this week. A second tent at 20 weeks lit." && s[1].said === "0 of 40 minutes this week. A kettle at 2 weeks lit.", "the camp's minutes, its goal, and what it grows next", JSON.stringify(s.map((x) => x.said)));
+      chk(JSON.stringify(s.map((x) => [x.now[0], x.now[2]])) === JSON.stringify([["Sit by the fire", "Start typing"], ["Light the fire", "Start typing"]]), "one thing to do", JSON.stringify(s.map((x) => x.now)));
+      chk(JSON.stringify(s[0].members) === JSON.stringify(["BraveFinch =", "KeenLynx =", "QuietOtter (you) ="]), "Members by codename, and nobody's minutes", JSON.stringify(s[0].members));
       chk(s.every((x) => !x.clipped.length && !x.broken.length), "no member's codename or time is cut short or broken", JSON.stringify(s.map((x) => [x.clipped, x.broken])));
       chk(s[0].banner_row === "BannerTeal" && s[1].banner_row === null, "Banner, with its color, for the camp's maker only", JSON.stringify([s[0].banner_row, s[1].banner_row]));
       chk(await p.isVisible("#camps-counting") && await p.isChecked("#camps-counting-on"), "Count me in camp totals shows, on");
@@ -438,15 +460,16 @@ if (B && built && API) {
   }
   /* What deletes for others, or for good, asks first. */
   {
-    const answer = (m, path) => (path === "/groups" ? { body: CAMPS() } : m === "DELETE" ? { body: { ok: true } } : path === "/groups/time" ? { body: { ok: true, kept: true } } : null);
+    const answer = (m, path) => (path === "/groups" ? { body: CAMPS() } : m === "DELETE" ? { body: { ok: true, ...(path === "/groups/g-1" ? { to: "KeenLynx" } : {}) } } : path === "/groups/time" ? { body: { ok: true, kept: true } } : null);
     const { ctx, p, asked } = await open(answer);
     const dels = () => asked.filter((a) => a.startsWith("DELETE"));
+    chk(await p.locator("#groups-list button.glist__row", { hasText: /^Close the camp$/ }).count() === 0, "a camp with others in it has no Close the camp, for anyone");
     for (const [name, word, id, says] of [
-      ["Close the camp", "close", "g-1", [/^Close Calm Elk\?/, /closes for all 3 people in it, you included/, /deleted for good/, /Everyone keeps their own runs/]],
+      ["Leave", "leave", "g-1?pass=1", [/^Leave Calm Elk\?/, /The camp stays, and passes to someone else in it/, /deleted for good/, /You keep your own runs/]],
       ["Leave", "leave", "g-2", [/^Leave Amber Fox\?/, /deleted for good/, /You keep your own runs/, /a new invitation/]],
     ]) {
       const before = dels().length;
-      const press = () => p.locator("#groups-list button.glist__row", { hasText: new RegExp(`^${name}$`) }).click();
+      const press = () => p.locator(`[data-camp="${id.slice(0, 3)}"] button.glist__row`, { hasText: new RegExp(`^${name}$`) }).click();
       await press();
       await p.waitForSelector("#confirm-modal[open]", { timeout: 5000 }).catch(() => {});
       const text = await p.evaluate(() => { const d = document.querySelector("#confirm-modal[open]"); return d ? `${d.querySelector("[data-title]").textContent} ${d.querySelector("[data-message]").textContent}` : ""; });
@@ -459,7 +482,23 @@ if (B && built && API) {
       await p.click("#confirm-modal [data-ok]");
       await p.waitForTimeout(500);
       chk(dels().slice(before).join() === `DELETE /groups/${id}`, `${name}: after the typed word, it goes`, dels().join(" | "));
+      if (id.includes("pass")) chk(/You left Calm Elk\. KeenLynx keeps it now\./.test(await p.textContent("main")), "and the page says who keeps the camp now");
     }
+    await ctx.close();
+  }
+  /* A camp of one is closed, and says so. */
+  {
+    const one = CAMPS();
+    one.groups = [{ ...one.groups[0], members: one.groups[0].members.filter((x) => x.me) }];
+    const { ctx, p, asked } = await open((m, path) => (path === "/groups" ? { body: one } : m === "DELETE" ? { body: { ok: true } } : path === "/groups/time" ? { body: { ok: true, kept: true } } : null));
+    await p.locator("#groups-list button.glist__row", { hasText: /^Close the camp$/ }).click();
+    await p.waitForSelector("#confirm-modal[open]", { timeout: 5000 }).catch(() => {});
+    const text = await p.textContent("#confirm-modal [data-message]");
+    chk(/You are the only person in it/.test(text) && /deleted for good/.test(text) && /You keep your own runs/.test(text), "a camp of one: Close the camp says what goes for good", text);
+    await p.fill("#confirm-modal [data-typed-input]", "close");
+    await p.click("#confirm-modal [data-ok]");
+    await p.waitForTimeout(500);
+    chk(asked.filter((a) => a.startsWith("DELETE")).join() === "DELETE /groups/g-1", "and closes it", asked.join(" | "));
     await ctx.close();
   }
   /* The maker removes someone, asked first; an invitation is just taken back. */

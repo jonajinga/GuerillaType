@@ -139,7 +139,7 @@ console.log("\n## D. The site");
   const nav = read("src/_data/navigation.js");
   chk(!nav.includes("/camps/reading/"), "no menu row names it");
   const groupsPage = read("src/assets/js/pages/groups-page.js");
-  chk(/ra\.href = `\/camps\/reading\/#reading-\$\{encodeURIComponent\(g\.id\)\}`/.test(groupsPage) && groupsPage.includes('rl.textContent = "Reading together";'), "each group on Groups has Reading together, to its part of the page");
+  chk(/\["Reading together", "reading", `\/camps\/reading\/#reading-\$\{encodeURIComponent\(g\.id\)\}`\]/.test(groupsPage), "each group on Groups has Reading together, to its part of the page");
   const feed = read("src/assets/js/social/feed-share.js");
   chk(/import\("\.\/reading-send\.js"\)\.then\(\(m\) => m\.sendReadingProgress\(\)\)/.test(feed), "a run of a book sends the place");
   chk(read("src/assets/js/auth/session.js").includes('localStorage.removeItem("gt:reading")'), "signing out forgets which books the groups are reading");

@@ -12,6 +12,7 @@
 
    /classes/class/: its name, its code with Copy code, the address to
    join at with Copy link and Show large, how many pupils,
+   Start the lesson, for the big screen (pages/class-lesson.js),
    Another name; the work set now and how many have done it, with the
    sheet that sets it (S.5 A: a lesson stage, a test, Training or
    adaptive practice) or takes it away; and the pupils, each with lessons
@@ -25,6 +26,7 @@
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
 import { $ } from "../util/dom.js";
+import { defaultPicture } from "../util/default-picture.js";
 import { follow } from "../util/follow.js";
 import { iconNode } from "../util/icons.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
@@ -150,6 +152,7 @@ export function mountClass() {
   signInBack();
   let data = null;
   let pupilOpen = null;
+  let lesson = null;
   /* What is drawn now, how many reads have been asked, and a row for each
      pupil, kept so that a read only touches what changed. */
   let shown = "", asked = 0, failed = false;
@@ -289,7 +292,7 @@ export function mountClass() {
     data = next;
     if (failed) { failed = false; say(""); }
     const is = JSON.stringify(next);
-    if (is !== shown) { shown = is; draw(); }
+    if (is !== shown) { shown = is; draw(); if (lesson) lesson.update(); }
   }
   const paint = () => read().catch(() => {});
 
@@ -305,6 +308,26 @@ export function mountClass() {
     catch { say(`The link is ${url}`); }
   });
   $("#class-large-open").addEventListener("click", () => { if (data) $("#class-large").showModal(); });
+  /* Start the lesson: the big screen's five steps (pages/class-lesson.js),
+     loaded when it is first pressed. */
+  $("#lesson-open").addEventListener("click", async () => {
+    if (!data) return;
+    if (!lesson) {
+      const [m, { discNode }] = await Promise.all([import("./class-lesson.js"), import("../social/person.js")]);
+      lesson ||= m.wireLesson({
+        data: () => data,
+        read: paint,
+        /* The picture everyone starts with, its bandana from the name. */
+        head: (name) => discNode(name, "", defaultPicture(name), undefined, { patch: false }),
+        setWork: async (w) => {
+          const a = await loadApi();
+          try { await a.setWork(id, w); } catch (e) { throw new Error(a.classErrorText(e)); }
+          await paint();
+        },
+      });
+    }
+    lesson.open();
+  });
   /* The name before the first Another name, kept while the page is open,
      so that Undo gives the pupils back the one they knew. */
   let was = null;
@@ -368,5 +391,5 @@ export function mountClass() {
 
   onAccountChange(paint);
   bootAccount().then(paint);
-  follow(read);
+  follow(() => (lesson && lesson.quiet() ? Promise.resolve() : read()));
 }
