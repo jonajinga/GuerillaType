@@ -126,7 +126,9 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
       g.globalAlpha = (img === self ? 0.66 : L.night ? 0.9 : 0.42) * (1 - p * 0.42); if (img !== self && L.night) g.globalCompositeOperation = "lighter";
       g.drawImage(img, 0, Math.max(0, from) * sy, img.width, (tallest / n) * sy, sway, y, w, deep / n + 0.7); g.globalCompositeOperation = "source-over";
     }
-    g.globalAlpha = 1; g.strokeStyle = css(mix(L.sky[2], "#ffffff", 0.3), L.night ? 0.16 : 0.34); g.lineWidth = 1.1; g.beginPath();
+    g.globalAlpha = 1;
+    if (L.stars > 0.3 || L.hour === "day") { const mx = w * (def.moon ? def.moon[0] : 0.8); g.strokeStyle = "rgba(244,239,220,.5)"; g.lineCap = "round"; for (let i = 0; i < 22; i++) { const p = i / 22, l = (3 + p * 15) * S * (0.4 + Math.abs(Math.sin((reduced ? 0 : t) * 1.4 + i * 2.3))); g.globalAlpha = 0.75 * (1 - p * 0.75); g.lineWidth = (0.8 + p * 1.4) * S; g.beginPath(); g.moveTo(mx - l + Math.sin(i * 5) * 5 * S, top + 3 + p * deep); g.lineTo(mx + l + Math.sin(i * 5) * 5 * S, top + 3 + p * deep); g.stroke(); } g.globalAlpha = 1; }
+    g.strokeStyle = css(mix(L.sky[2], "#ffffff", 0.3), L.night ? 0.16 : 0.34); g.lineWidth = 1.1; g.beginPath();
     for (let i = 0; i < 46; i++) { const p = ((i * 0.618) % 1) ** 1.5, y = top + 2 + p * deep, x = ((i * 0.377) % 1) * w + Math.sin((reduced ? 0 : t) * 0.6 + i) * 8, l = (5 + p * 34) * S; g.moveTo(x - l, y); g.quadraticCurveTo(x, y - 1.4 * S, x + l, y); } g.stroke();
   }
   /* Wet stones: a faint, broken image of what stands behind them. */
@@ -153,7 +155,12 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
     g.globalAlpha = 1;
     const mx = w * (def.moon ? def.moon[0] : 0.8), my = h * (def.moon ? def.moon[1] : 0.16), mr = 19 * Math.max(0.8, S);
     if (!["rain", "snow", "fog"].includes(weather)) { const halo = g.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 7); halo.addColorStop(0, L.night ? "rgba(214,224,255,.26)" : "rgba(255,240,190,.6)"); halo.addColorStop(1, "rgba(214,224,255,0)"); g.fillStyle = halo; g.fillRect(mx - mr * 7, my - mr * 7, mr * 14, mr * 14); g.fillStyle = L.night ? "#f4efdc" : "#fff6d2"; g.beginPath(); g.arc(mx, my, mr, 0, TAU); g.fill(); if (L.night) { g.fillStyle = "rgba(190,186,176,.5)"; for (const [a, b, q] of [[-0.3, -0.2, 0.24], [0.28, 0.1, 0.18], [-0.05, 0.42, 0.2], [0.36, -0.42, 0.1]]) { g.beginPath(); g.arc(mx + a * mr, my + b * mr, q * mr, 0, TAU); g.fill(); } } }
-    for (let i = 0, n = weather === "clear" ? 4 : 9; i < n; i++) { const x = ((i * 0.618 + 0.1) % 1) * w, y = h * (0.1 + ((i * 0.377) % 1) * 0.3), q = (46 + r() * 60) * S, c = mix(L.sky[1], L.night ? "#7d88b4" : "#ffffff", L.night ? 0.2 : 0.65); g.fillStyle = css(c, 0.5); for (let j = 0; j < 7; j++) { g.beginPath(); g.ellipse(x + (j - 3) * q * 0.36, y - Math.sin((j / 6) * Math.PI) * q * 0.2, q * (0.28 + r() * 0.16), q * (0.1 + r() * 0.07), 0, 0, TAU); g.fill(); } }
+    /* Clouds: a flat foot and a few heads, one shape each, so that nothing
+       doubles where the heads meet. */
+    for (let i = 0, n = weather === "clear" ? 4 : 10; i < n; i++) {
+      const x = ((i * 0.618 + 0.12) % 1) * w, y = h * (0.07 + ((i * 0.377 + 0.1) % 1) * 0.3), q = (34 + r() * 44) * S, c = mix(L.sky[1], L.night ? "#7d88b4" : "#ffffff", L.night ? 0.24 : 0.75), heads = 4 + Math.floor(r() * 3);
+      for (const [k, dy, al] of [[1, 0, 0.55], [0.8, q * 0.1, 0.35]]) { g.fillStyle = css(k === 1 ? c : mix(c, L.sky[1], 0.5), al); g.beginPath(); const rr = mulberry32(i * 17 + 3); for (let j = 0; j < heads; j++) { const p2 = (j + 0.5) / heads, a = q * k * (0.2 + 0.3 * Math.sin(p2 * Math.PI) * (0.7 + rr() * 0.6)), cx = x + (p2 - 0.5) * q * 2.4, cy = y - a * 0.35 + dy; g.moveTo(cx + a, cy); g.arc(cx, cy, a, 0, TAU); } g.moveTo(x - q * 1.25, y); g.roundRect(x - q * 1.3, y - q * 0.1 + dy, q * 2.6, q * 0.24, q * 0.12); g.fill(); }
+    }
   }
   return { draw, sky, S, L, W, planes, crowd: (n) => { share = Math.max(0, Math.min(1, n)); }, cheer: (s = 0.9) => { cheer = reduced ? 0 : s; }, get people() { return Math.round(share * crowd.length); } };
 }
