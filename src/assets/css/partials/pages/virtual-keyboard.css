@@ -24,7 +24,7 @@
 }
 .vkbd[hidden]{display:none}
 /* Not while the results card is up: it is the card's turn. */
-body:has(#tt-results:not([hidden])) .vkbd{display:none}
+html[data-results-up] body .vkbd{display:none}
 
 /* The bar above the keys: the layout's name, and Close. */
 .vkbd__bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:32px;padding:0 4px}

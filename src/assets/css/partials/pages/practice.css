@@ -20,9 +20,9 @@
    (a book page, a quote, a lesson's set text, a text of your own) and
    under the on-screen keyboard they would only be pushed down the page
    as the text or the keyboard arrived, so they step aside instead. */
-.practice-page:has(.tt-text--full) > .practice-page__bottom,
-.practice-page:has(> .live-kb:not([hidden])) > .practice-page__bottom,
-.practice-page:has(> .hands:not([hidden])) > .practice-page__bottom{display:none}
+html[data-text-whole] .practice-page > .practice-page__bottom,
+.practice-page > .live-kb:not([hidden]) ~ .practice-page__bottom,
+.practice-page > .hands:not([hidden]) ~ .practice-page__bottom{display:none}
 
 /* The results card takes the text's place, and its width: a card lines
    up by its box, so its edges are the column's (the reading box's, beside
@@ -472,19 +472,19 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
    the first visit since the games have sounds (December 22, 2026), and
    the bar's look for a pressed button made it the darkest thing there. */
 .tt-live-acts .test-bar__btn[aria-pressed="true"]:not(:hover,:focus-visible){color:var(--fg-2);background:transparent}
-body[data-running]:not([data-paused]):not([data-live-fade]):has(#tt-bar) :is(#tt-live,.tt-progress){opacity:.75}
+html[data-page-has~="bar"] body[data-running]:not([data-paused]):not([data-live-fade]) :is(#tt-live,.tt-progress){opacity:.75}
 @media (min-width:768px){
-  body[data-running]:not([data-paused]):has(#tt-bar):not(:has(.site-header:focus-within, .site-header[data-awake], .test-bar:focus-within)) :is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer):not(:focus-within){opacity:0;pointer-events:none}
+  html[data-page-has~="bar"]:not([data-held-header], [data-held-bar]) body[data-running]:not([data-paused]) :is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer):not(:focus-within){opacity:0;pointer-events:none}
 }
 @media (max-width:767.98px){
-  body[data-running]:not([data-paused]):has(#tt-bar):not(:has(.site-header:focus-within, .site-header[data-awake])) :is(.site-header,.tt-mode-row,.tt-caption,.tt-test-link,.announce,.site-footer):not(:focus-within){opacity:.12}
+  html[data-page-has~="bar"]:not([data-held-header]) body[data-running]:not([data-paused]) :is(.site-header,.tt-mode-row,.tt-caption,.tt-test-link,.announce,.site-footer):not(:focus-within){opacity:.12}
 }
 @media (prefers-reduced-motion:reduce){
   :is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer,#tt-live,.tt-progress){transition:none}
 }
 @media (forced-colors:active){
   /* As long a selector as the rule above, or the fainter one wins. */
-  body[data-running]:not([data-paused]):not([data-live-fade]):has(#tt-bar) :is(#tt-live,.tt-progress){opacity:1}
+  html[data-page-has~="bar"] body[data-running]:not([data-paused]):not([data-live-fade]) :is(#tt-live,.tt-progress){opacity:1}
 }
 
 /* Endless runs in the typing area (release 182; shell/endless.njk,

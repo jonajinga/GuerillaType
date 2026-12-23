@@ -83,7 +83,7 @@ dialog.pv{max-width:min(56rem,96vw);width:auto;max-height:96vh;padding:0;border:
    The large title (ap-kind), the search, a shelf of covers or one
    featured piece, then the list under its own heading, in the wide
    column of the Library's front from 1024 px. */
-@media (min-width:1024px){.site-main:has(.ap-kind){--col-list:var(--col-book)}}
+@media (min-width:1024px){html[data-page-has~="kind"] .site-main{--col-list:var(--col-book)}}
 .kind-front{max-width:var(--col-list);margin:var(--space-5) auto 0}
 .kind-front[hidden]{display:none}
 .kind-front__all{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.012em}

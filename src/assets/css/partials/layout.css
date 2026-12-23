@@ -14,9 +14,12 @@
    taller than the window and scrolls the page by design, following the
    cursor with room below it (check-scroll-jolt), so it keeps the usual
    main area and footer. */
-body:has(#tt-stage){min-height:100dvh}
-.site-main:has(#tt-stage):not(:has(.tt-text--full, .tt-text--reader)){min-height:0}
-body:has(#tt-stage):not(:has(#tt-results:not([hidden]), .tt-text--full, .tt-text--reader)) > .site-footer{display:none}
+/* What a page has is written on <html> at the build (lib/page-has.js), and
+   what comes and goes is kept there by util/page-marks.js: a :has() on the
+   page's frame costs every element added anywhere. */
+html[data-page-has~="stage"] body{min-height:100dvh}
+html[data-page-has~="stage"]:not([data-text-whole]) .site-main{min-height:0}
+html[data-page-has~="stage"]:not([data-results-up], [data-text-whole]) body > .site-footer{display:none}
 .page--narrow{max-width:var(--content-width);margin-inline:auto}
 
 /* Page head — centred, like every page header on The Great Agnostic:

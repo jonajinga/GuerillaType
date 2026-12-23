@@ -407,6 +407,7 @@ function mountFloat() {
     if (s.p.sound === "off" || !s.row) shown = false;
     else if (s.playing || s.offer || typing) shown = true;
     if (btn.hidden === shown) btn.hidden = !shown;
+    document.documentElement.toggleAttribute("data-bg-float", shown);
   });
 }
 
