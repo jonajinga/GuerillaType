@@ -15,7 +15,8 @@
    No browser needed. Run: node scripts/check-poetry.mjs */
 
 import { typedOk, typesetProse } from "./lib/typeset.mjs";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
 let pass = 0, fail = 0;
@@ -123,6 +124,18 @@ chk(a.length + a.reduce((n, p) => n + (p.was || []).length, 0) >= 271, "corpus h
   const first = Object.keys(before.poems)[0];
   chk(/^\d{4}-\d{2}-\d{2}$/.test(before.day) && odd.length === 0, "the old words of each mended poem are kept, for days and runs before it was mended", odd.join(", ") || `${Object.keys(before.poems).length}, before ${before.day}`);
   chk(poemBefore(before, first, "2026-11-01")?.text === before.poems[first].text && poemBefore(before, first, before.day) === null && poemBefore(before, "no-such-poem", "2026-11-01") === null && poemBefore(before, first, "") === null && poemBefore(null, first, "2026-11-01") === null, "they answer for a day before the change, and for nothing else");
+  /* A shared run is read against the words of its own day. Its module
+     finds lib/og beside it only in a built site. */
+  const built = resolve(process.env.SITE || "_site", "assets/js/share/run-link.js");
+  if (!existsSync(built)) console.log("  (skipped: no built site, so a shared run's words are not checked)");
+  else {
+  const { pieceOfRun, targetFromPiece } = await import(pathToFileURL(built).href);
+  const { loadData } = await import("./lib/og-node.mjs");
+  const typed = async (date) => targetFromPiece(await pieceOfRun({ src: { kind: "poem", prefix: "po", id: first, parts: [first] }, date }, loadData));
+  const joined = (t) => t.split("\n").map((l) => l.replace(/[ \t]+$/, "")).filter((l) => l.trim()).join(" ");
+  const whole = joined(a.find((p) => p.id === first).text);
+  chk(await typed("2026-11-20") === joined(before.poems[first].text) && await typed(before.day) === whole && await typed(null) === whole, "a shared run typed before the change is read against the old words, and one after it against the whole poem", first);
+  }
 }
 
 /* The poems typed whole from a Standard Ebooks edition

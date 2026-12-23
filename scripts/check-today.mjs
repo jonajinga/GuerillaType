@@ -354,7 +354,7 @@ console.log("\n## O. Days and sharing");
   const withO = all.filter((p) => p.o);
   const badO = withO.filter((p) => p.o.length > picks.openMax || /…$|\.\.\.$/.test(p.o) || p.o !== p.o.trim() || p.o === p.t[0] || (!p.o.includes("\n") && !/[.!?…]["'”’)\]]*$/.test(p.o) && !["riddle", "twister", "rhyme", "song", "poem", "quote", "letter"].includes(p.k)));
   chk(withO.length > all.length / 2 && badO.length === 0, `how a pick opens is whole sentences or whole lines, at most ${picks.openMax} characters, never cut and never its name again (${withO.length} of ${all.length} picks)`, badO.slice(0, 3).map((p) => `${p.day} ${p.k}: ${p.o.slice(-60)}`).join(" | "));
-  const fromText = withO.filter((p) => ["quote", "selftalk", "parable", "poem", "riddle"].includes(p.k)).filter((p) => !srcOf(p).text.startsWith(p.o));
+  const fromText = withO.filter((p) => ["quote", "selftalk", "parable", "poem", "riddle"].includes(p.k)).filter((p) => !srcOf(p).text.trimStart().startsWith(p.o));
   const fromPara = withO.filter((p) => p.k === "book" || p.k === "story").filter((p) => { const e = expected(p); return !e || !e[3] || !e[3].startsWith(p.o); });
   chk(fromText.length === 0 && fromPara.length === 0, "and it is how the text itself begins, as written", fromText.concat(fromPara).slice(0, 3).map((p) => `${p.k} ${p.id}`).join(" | "));
   chk(picks.opening("One. Two. Three.") === "One. Two. Three." && picks.opening(`${"A".repeat(250)}. Two.`) === "" && picks.opening("a\nb\nc\nd\ne") === "a\nb\nc\nd" && picks.opening("First para.\n\nSecond.") === "First para.", "sentences while they fit, nothing where the first is too long, four lines of verse, the first paragraph only");
