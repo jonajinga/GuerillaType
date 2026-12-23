@@ -156,6 +156,7 @@ export function mountGroups() {
   const pick = $("#groups-pick");
   const pickTitle = $("#groups-pick-title");
   const pickRows = $("#groups-pick-list");
+  const byName = (a, b) => (a.handle < b.handle ? -1 : a.handle > b.handle ? 1 : 0);
   const bookSheet = $("#groups-books");
   const bookPick = $("#groups-book-pick");
   const bookAsk = $("#groups-book-ask");
@@ -365,7 +366,6 @@ export function mountGroups() {
     said.className = "glist__footnote grp__status";
     said.setAttribute("role", "status");
     said.hidden = true;
-    const byName = (a, b) => (a.handle < b.handle ? -1 : a.handle > b.handle ? 1 : 0);
     const members = (g.members || []).slice().sort(byName);
     const line = document.createElement("p");
     line.className = "grp__line";
