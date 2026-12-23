@@ -52,6 +52,9 @@ console.log("## A. Who speaks");
   chk(s([P("a", "", { runs: 900 }), P("b"), P("c")], { page: "b", opened: "c" }) === J({ a: "auto-no", b: "auto-yes", c: "auto-no" }), "the public page's profile, however few its runs");
   chk(s([P("a", "", { runs: 900 }), P("b")], { opened: "b" }) === J({ a: "auto-no", b: "auto-yes" }), "with no page, the one open at the first sign-in");
   chk(s([P("a", "", { runs: 9 }), P("b", "", { runs: 10 })], { page: "gone" }) === J({ a: "auto-no", b: "auto-yes" }), "or else the one with the most runs");
+  const here = { sync: { mode: "local" } };
+  chk(s([P("a"), P("b", "", { ...here, runs: 900 })], { opened: "b" }) === J({ a: "auto-yes", b: "auto-no" }), "a pupil's or member's profile, kept on this device only, is not chosen for being open or for its runs");
+  chk(s([P("a", "", here), P("b", "", here)], { opened: "b" }) === J({ a: "auto-no", b: "auto-yes" }), "unless every profile here is kept so");
   chk(s([P("a", "yes"), P("b")], { page: "b" }) === J({ b: "auto-no" }), "a profile that arrives later waits, when another speaks already");
 }
 

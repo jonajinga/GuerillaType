@@ -12,16 +12,16 @@ Press **List something of yours**, under **Yours**, or List in Trades in the she
 
 ### How offers work
 
-**Listed now** holds what others have listed, each with the Shop price beside what is wanted, and once there are more than a few you can find one by name, choose a kind, or sort them. **For you** comes first when a listing asks for something you have. Press one to open its sheet, which says what the Shop asks and what the item sells back for, and leads to the trader's page. **Take it** trades on its terms. **Offer something else** offers an item of yours, or coins, up to twice the Shop price of the item. In 30 days a person can take 1,600 coins from accounts less than 30 days old; past that, trade an item instead. You can have 20 offers waiting at once. An offer made to you opens the same sheet, with Take it and Decline. The trader takes your offer, counters it once with an item or an amount of coins, or declines, and you take a counter or decline it. There is no chat. A notice in your inbox tells you of an offer on your listing, a counter to your offer, and a finished trade.
+**Listed now** holds what others have listed, each with the Shop price beside what is wanted, and once there are more than a few you can find one by name, choose a kind, or sort them. **For you** comes first when a listing asks for something you have. Press one to open its card, which shows what is wanted, the coins you would have left, and the way to the trader's page; the i button says what the Shop asks and what the item sells back for. **Trade** trades on its terms. **Make an offer** offers an item of yours, or coins, up to twice the Shop price of the item. In 30 days a person can take 1,600 coins from accounts less than 30 days old; past that, trade an item instead. You can have 20 offers waiting at once. An offer made to you opens the same card, with Accept, Ask for more and No thanks. The trader accepts your offer, asks once for more, in coins or in items, or says no thanks, and you answer the same way. There is no chat. A notice in your inbox tells you of an offer on your listing, a counter to your offer, and a finished trade.
 
 ### How a trade is made
 
-Both sides confirm: the trader by listing or countering, and you by pressing **Make the trade**, once the sheet has shown what you give, what you get, and your coins after. The account service then swaps the items at once, all together or not at all, after checking that each side still owns what it gives. Coins you receive are yours at once, to spend or to trade. **Yours** has your listings, the offers to you and from you, and the trades you have finished.
+Both sides confirm: the trader by listing, or by asking for more, and you by pressing **Trade** or **Accept**. There is no second question, and a trade cannot be undone; the card says so beside the button. The account service then swaps the items at once, all together or not at all, after checking that each side still owns what it gives. Coins you receive are yours at once, to spend or to trade. **Yours** has your listings, the offers to you and from you, and the trades you have finished.
 
 ### The grades of an item
 
 Every item carries its grade's mark: Standard, Rare, Unique or Revolutionary. Standard, Rare and Unique gear is sold in the Shop; Revolutionary gear is earned by feats, never sold: the Signal flare frame for 100 days of practice, the Aurora effect for reaching Legend rank, and the three keyboard things named in [Gear you earn](/guide/gear-you-earn/). No item is numbered or made scarce: everyone may have any of them.
 
-### How to take a listing down
+### How to change a price, or take a listing down
 
-Nothing of yours is listed until you list it, and **Withdraw** on a listing takes it down at once. The privacy page says what the account service keeps.
+Nothing of yours is listed until you list it, and Press a listing of yours under **Yours**: **Change the price** asks another amount for it, and **Take it down** takes it down at once. The privacy page says what the account service keeps.

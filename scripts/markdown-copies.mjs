@@ -118,11 +118,13 @@ export function pageMarkdown(html, path, td = makeTurndown()) {
    deploy on the free plan (the owner, December 17, 2026), and the site is
    near 16,700, so only pages with real reading do: About, the guide, the
    encyclopedia's letters, plays, poems and parables. Not the app's pages,
-   Settings, word lists or data. check-markdown fails a build of more than
-   MAX_FILES files. */
+   Settings, word lists or data. check-markdown fails a build that
+   would send more than MAX_FILES files to the site's host, or that holds
+   more than MAX_WHOLE with the reading data kept beside the pages. */
 export const COPIED = ["/about/", "/guide/", "/library/encyclopedia/", "/plays/", "/poetry/", "/parables/"];
 export const copied = (p) => COPIED.some((c) => p.startsWith(c));
-export const MAX_FILES = 18500;
+export const MAX_FILES = 13000;
+export const MAX_WHOLE = 20000;
 
 /* Where a sitemap address's page and copy live in _site. */
 const fileOf = (path) => join(SITE, decodeURI(path), "index.html");

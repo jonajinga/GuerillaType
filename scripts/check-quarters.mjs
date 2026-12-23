@@ -618,7 +618,7 @@ if (B && built && !QON) {
          and Get it in the Supply Depot, at its own card there. */
       await p.locator('[data-q-see="kind-tree"]').click();
       await p.waitForSelector("#item-sheet[open] [data-item-pic] svg", { timeout: 5000 }).catch(() => {});
-      const sheetNow = () => p.evaluate(() => { const d = document.getElementById("item-sheet"), a = d.querySelector("[data-item-buttons] a"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.trim() : ""; }; return { open: d.open, name: t("#item-sheet-title"), focus: document.activeElement && document.activeElement.id === "item-sheet-title", meta: t("[data-item-meta]"), price: t("[data-item-price]"), coin: !!d.querySelector("[data-item-price] svg.coin"), art: !!d.querySelector("[data-item-pic] svg path"), where: t("[data-item-where]"), state: t("[data-item-state]"), href: a && a.getAttribute("href"), go: a && a.textContent.trim(), primary: a && a.classList.contains("btn--primary"), look: document.getElementById("quarters-look").open }; });
+      const sheetNow = () => p.evaluate(() => { const d = document.getElementById("item-sheet"), a = d.querySelector("[data-item-buttons] a"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.trim() : ""; }; return { open: d.open, name: t("#item-sheet-title"), focus: document.activeElement && document.activeElement.id === "item-sheet-title", meta: t("[data-item-meta]"), price: t("[data-item-price]"), coin: !!d.querySelector("[data-item-price] svg.coin"), art: !!d.querySelector("[data-item-pic] svg path"), where: ([...d.querySelectorAll("[data-item-about] p")].map((x) => x.textContent)[0] || ""), state: t("[data-item-state]"), href: a && a.getAttribute("href"), go: a && a.textContent.trim(), primary: a && a.classList.contains("btn--primary"), look: document.getElementById("quarters-look").open }; });
       const det = await sheetNow();
       chk(det.open && det.name === "Treehouse village" && det.focus && det.art && det.coin && det.meta === "Rare" && det.price === "150" && det.state === "Not yours yet" && /^At your step, the .+\.$/.test(det.where) && det.look, "pressing a kind on sale opens the one sheet over the choices, the focus on its name: drawn large, Rare, 150 coins, where it goes, its state", JSON.stringify(det));
       chk(det.href === "/you/shop/#item-q-kind-tree" && det.go === "Get it in the Shop" && det.primary, "its one button, Get it in the Shop, goes to its own card there", JSON.stringify(det));
@@ -670,12 +670,12 @@ if (B && built && !QON) {
     const before = Number((await p.locator("[data-depot-balance]").textContent()).replace(/,/g, ""));
     await p.locator('[data-buy-q="shelf-bamboo"]').click();
     await p.waitForSelector("#item-sheet[open] [data-item-pic] svg", { timeout: 5000 }).catch(() => {});
-    const bam = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { meta: d.querySelector("[data-item-meta]").textContent, where: d.querySelector("[data-item-where]").textContent, state: d.querySelector("[data-item-state]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), svg: d.querySelectorAll("[data-item-pic] svg").length, coin: !!d.querySelector("[data-item-price] svg.coin") }; });
+    const bam = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { meta: d.querySelector("[data-item-meta]").textContent, where: ([...d.querySelectorAll("[data-item-about] p")].map((x) => x.textContent)[0] || ""), state: d.querySelector("[data-item-state]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), svg: d.querySelectorAll("[data-item-pic] svg").length, coin: !!d.querySelector("[data-item-price] svg.coin") }; });
     chk(bam.meta === "Standard" && bam.where === "For the trophy shelf place." && bam.state === "Not yours yet" && JSON.stringify(bam.buttons) === '["Buy"]' && bam.svg === 1 && bam.coin, "Buy opens the one sheet, with the thing drawn larger, its grade, its price with the coin, where it goes", JSON.stringify(bam));
     await p.locator("#item-sheet [data-act='buy']").click();
     await p.waitForTimeout(250);
-    const placed = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { state: d.querySelector("[data-item-state]").textContent, line: d.querySelector("[data-item-line]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((l) => l.textContent.trim()) }; });
-    chk(placed.state === "Bought" && placed.line === "It is in Your items." && JSON.stringify(placed.buttons) === '["Your items","Done"]' && !placed.links.length, "bought: the sheet says it is in Your items and offers the way there; the Shop offers no Place and no Sell back for what you own (release 432)", JSON.stringify(placed));
+    const placed = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { state: d.querySelector("[data-item-state]").textContent, line: d.querySelector("[data-item-line]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()) }; });
+    chk(placed.state === "Bought" && placed.line === "It is in Your items." && JSON.stringify(placed.buttons) === '["Your items","Done"]', "bought: the sheet says it is in Your items and offers the way there; the Shop offers no Place and no Sell back for what you own (release 432)", JSON.stringify(placed));
     chk(await p.locator("#item-sheet [data-item-buttons] a.btn").getAttribute("href") === "/you/items/#q-shelf-bamboo", "the way there is Your items, at that thing");
     await p.keyboard.press("Escape");
     await p.waitForTimeout(100);
@@ -692,7 +692,7 @@ if (B && built && !QON) {
     await p.locator('[data-thing="shelf-bamboo"]').click();
     await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
     const mv = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { state: d.querySelector("[data-item-state]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), href: (d.querySelector("[data-item-buttons] a") || {}).href || "" }; });
-    chk(mv.state === "On your trophy shelf" && JSON.stringify(mv.buttons) === '["Move in your room","Put away"]' && /\/you\/room\/$/.test(mv.href), "a placed thing says where it is, and has Move in your room and Put away", JSON.stringify(mv));
+    chk(mv.state === "On your trophy shelf" && JSON.stringify(mv.buttons.slice(0, 2)) === '["Move in your room","Put away"]' && /\/you\/room\/$/.test(mv.href), "a placed thing says where it is, and has Move in your room and Put away", JSON.stringify(mv));
     await p.locator("#item-sheet [data-act='away']").click();
     await p.waitForTimeout(150);
     chk(/^The trophy shelf place is empty\.$/.test(await p.locator("#cache-status").textContent()), "Put away empties the place", await p.locator("#cache-status").textContent());
@@ -758,22 +758,22 @@ if (B && built && !QON) {
     chk(JSON.stringify(g.groups) === JSON.stringify(["Furniture", "Walls and floors", "Outside", "Pets", "Kinds and styles", "Art frames"]) && g.empty && g.youHidden, `${width} px: Your items' Room part lists the groups you own something in, in the one order`, JSON.stringify(g));
     const want = [`shelf-bamboo:Bamboo shelf:Not placed`, `desk-mug:Tin mug:Not placed`, `${wp.id}:${wp.name}:Not placed`, `roof-gorilla:${Q.thingById("roof-gorilla").name}:Not placed`, `animal-panther:${Q.thingById("animal-panther").name}:Not placed`, `home-cot:${Q.thingById("home-cot").name}:Your pet lives in it`, `kind-tree:${Q.kindById("tree").name}:Not placed`, `style-treehut:${Q.styleById("style-treehut").name}:Not placed`, `kind-airship:${Q.kindById("airship").name}:Not placed`, `frame-oak:${Q.frameById("frame-oak").name}:Not placed`];
     chk(g.rows.length === want.length && want.every((w) => g.rows.includes(w)) && g.drawn === g.rows.length, `${width} px: every thing you own is a row, with its drawing, its name and where it is`, JSON.stringify(g.rows));
-    const sheet = () => p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { open: d.open, name: t("#item-sheet-title"), state: t("[data-item-state]"), line: t("[data-item-line]"), note: t("[data-item-note]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((l) => l.textContent.trim()) }; });
+    const sheet = () => p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { open: d.open, name: t("#item-sheet-title"), state: t("[data-item-state]"), line: t("[data-item-line]"), about: [...d.querySelectorAll("[data-item-about] p")].map((x) => x.textContent), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()) }; });
     const rowState = (key) => p.locator(`[data-thing="${key}"] .cache-row__state`).textContent();
     const ledger = () => p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ledgerOf((await import("/assets/js/profiles.js")).getActive()).balance);
     /* Place, move, put away. */
     await p.locator('[data-thing="desk-mug"]').click();
     await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
-    const sellLinks = API ? ["Sell back for 25 GuerillaCoin", "List in Trades"] : ["Sell back for 25 GuerillaCoin"];
+    const sellLinks = API ? ["Sell for 25", "List in Trades"] : ["Sell for 25"];
     let sh = await sheet();
-    chk(sh.name === "Tin mug" && sh.state === "Not placed" && JSON.stringify(sh.buttons) === '["Place in your room"]' && JSON.stringify(sh.links) === JSON.stringify(sellLinks), `${width} px: a thing not placed has Place in your room, and under it Sell back${API ? " and List in Trades" : ""}`, JSON.stringify(sh));
+    chk(sh.name === "Tin mug" && sh.state === "Not placed" && JSON.stringify(sh.buttons) === JSON.stringify(["Place in your room", ...sellLinks]), `${width} px: a thing not placed has Place in your room, then Sell for half${API ? " and List in Trades" : ""}`, JSON.stringify(sh));
     await p.locator("#item-sheet [data-act='place']").click();
     await p.waitForTimeout(250);
     chk((await rowState("desk-mug")) === "On your desk", `${width} px: Place in your room, and the row says On your desk`, await rowState("desk-mug"));
     await p.locator('[data-thing="desk-mug"]').click();
     await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
     sh = await sheet();
-    chk(sh.state === "On your desk" && JSON.stringify(sh.buttons) === '["Move in your room","Put away"]', `${width} px: a thing placed has Move in your room and Put away`, JSON.stringify(sh));
+    chk(sh.state === "On your desk" && JSON.stringify(sh.buttons.slice(0, 2)) === '["Move in your room","Put away"]', `${width} px: a thing placed has Move in your room and Put away`, JSON.stringify(sh));
     await p.locator("#item-sheet [data-act='away']").click();
     await p.waitForTimeout(250);
     chk((await rowState("desk-mug")) === "Not placed", `${width} px: Put away, and the row says Not placed`);
@@ -782,7 +782,7 @@ if (B && built && !QON) {
       await p.locator(`[data-thing="${key}"]`).click();
       await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
       sh = await sheet();
-      chk(sh.note === line && !sh.links.length, `${width} px: ${key} says in one line why it is never sold back, and offers no link`, JSON.stringify(sh));
+      chk(sh.about.includes(line) && !sh.buttons.some((b) => /^Sell|Trades/.test(b)), `${width} px: ${key} says behind the i why it is never sold back, and does not offer it`, JSON.stringify(sh));
       await p.keyboard.press("Escape");
       await p.waitForTimeout(150);
     }

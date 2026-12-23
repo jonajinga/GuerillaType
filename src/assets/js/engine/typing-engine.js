@@ -631,6 +631,7 @@ export class TypingEngine {
                         logic doesn't change. */
   start(target, opts = {}) {
     const paragraphs = Array.isArray(target) ? target : opts.paragraphs;
+    this._learn();
     if (paragraphs && paragraphs.length > 1) {
       // Engine target = paragraphs joined with a single space (the
       // user types one space to cross between paragraphs). The
@@ -744,6 +745,7 @@ export class TypingEngine {
      character: { shift: "left" | "right" | "both" | "none" | null }
      for a key of a physical keyboard, undefined otherwise. */
   onChar(ch, tsRaw, key) {
+    this._learn();
     const ts = this.now();
     // Auto-advance swaps the text in place the instant a run ends. A
     // trailing keystroke from the previous run (the user's hand is
@@ -1094,6 +1096,7 @@ export class TypingEngine {
     // Zen, and a timed test: stream more words as we approach the end
     // (a timed test only when the page hands over nextWords).
     if ((this.mode === "zen" || this.mode === "time") && this.adaptive && this.adaptive.nextWords && this.targetArr.length - this.cursor < 30) {
+      this._learn();
       const more = this.adaptive.nextWords(20);
       if (more) this.appendStream(more);
     }
@@ -1156,7 +1159,7 @@ export class TypingEngine {
     const keyMs = ts - lastTs;
     this._aim.push({ at: r.at, ch, ok: good, ms: keyMs, kind: r.kind, missed: !!r.missed });
     if (this.adaptive && this.adaptive.onKey) this.adaptive.onKey(keyFor(this.targetArr[r.at], this.plainLetters), good, keyMs);
-    if (r.kind === "space" || r.kind === "early" || r.kind === "joined" || r.kind === "parted") this._feedWord(r);
+    if (r.kind === "space" || r.kind === "early" || r.kind === "joined" || r.kind === "parted") this._feedSoon(r);
     let wordWpm = -1;
     if (r.kind === "space") {
       let letters = 0;
@@ -1207,6 +1210,26 @@ export class TypingEngine {
     if (r.kind === "extra") return;
     /* Only the marks of the word in hand can come off. */
     if (r.kind === "space" || r.kind === "early") this._aimMarks = [];
+  }
+
+  /* A word is learned straight after the key that closes it, not inside it:
+     the space of a word of ten letters counted all ten, 1 ms more on the
+     first word of a run and the slowest keys of it after that. Whatever
+     would change what the word was, or ask the model what it knows, has it
+     learned first (_learn), so the model is told the same things in the
+     same order as before. */
+  _feedSoon(r) {
+    this._learn();
+    if (!this.adaptive || !this.adaptive.onChar) { this._feedWord(r); return; }
+    this._due = r;
+    this._dueTimer = setTimeout(() => this._learn(), 0);
+  }
+  _learn() {
+    const r = this._due;
+    if (!r) return;
+    this._due = null;
+    clearTimeout(this._dueTimer);
+    this._feedWord(r);
   }
 
   /* The adaptive model learns a word at a time here, when its space
@@ -1510,6 +1533,7 @@ export class TypingEngine {
   }
 
   onBackspace(wholeWord = false) {
+    this._learn();
     this._dashAt = -1;
     if (this.finished) return;
     if (this._pastDeadline(this.now())) { this.finish(); return; }
@@ -1633,6 +1657,7 @@ export class TypingEngine {
      Logged as one entry with its count (share/codec.js, OP_SKIP). A
      skip that reaches the end of the text ends the run. */
   skip(n, kind = "part") {
+    this._learn();
     if (this.finished) return 0;
     const count = Math.max(0, Math.min(Math.floor(Number(n) || 0), this.targetArr.length - this.cursor));
     if (!count) return 0;
@@ -2008,6 +2033,7 @@ export class TypingEngine {
        endings and look different on screen. */
     if (this._stopped) this._klog(MARK_END, endTs);
     /* The keys of the word the run ended in. */
+    this._learn();
     if (this.wl && this._aim.length) this._feedWord(null);
     const w = netWpm(this.creditedChars(), ms);
     /* Raw counts every key, and the marks Skip punctuation cleared for
@@ -2144,6 +2170,7 @@ export class TypingEngine {
      onFinish, no hint, no change to host.dataset.state: the next
      engine's start() sets all of that. Safe to call twice. */
   destroy() {
+    this._learn();
     if (this._destroyed) return;
     this._destroyed = true;
     if (this.running && this.capturing) setRunning(false);

@@ -318,7 +318,7 @@ export function cleanTrade(id, t) {
   /* The other trader's codename (release 349), as the Trading Post sends
      it; a trade kept before then has none. */
   const handle = typeof r.handle === "string" && HANDLE_RE.test(r.handle) ? r.handle : "";
-  return { at: r.at, in: ids(r.in), out: ids(r.out), coins: Math.abs(coins) <= 1e6 ? coins : 0, ...(handle ? { handle } : {}) };
+  return { at: r.at, in: ids(r.in), out: ids(r.out), coins: Math.abs(coins) <= 1e6 ? coins : 0, ...(handle ? { handle } : {}), ...(r.gift === "given" || r.gift === "got" ? { gift: r.gift } : {}) };
 }
 
 /* Revolutionary gear is earned by a feat, never sold (release 195): the
@@ -678,10 +678,12 @@ export function sellable(profile, id, now = new Date()) {
   let best = null;
   for (const b of q ? purchasesQ(profile) : purchasesOf(dep)) if (b.id === id && (!best || b.at >= best.at)) best = { key: b.key, at: b.at, coins: Math.floor(b.price * SELL_SHARE) };
   for (const c of q ? tradesQ(profile).map((t) => ({ ...t, id: t.tid })) : Object.entries(dep.trades).map(([tid, t]) => ({ ...cleanTrade(tid, t), id: tid }))) {
-    if (c.at && c.in && c.in.includes(id) && (!best || c.at > best.at)) best = { key: `t:${c.id}:${id}`, at: c.at, coins: half, traded: true };
+    if (c.at && c.in && c.in.includes(id) && (!best || c.at > best.at)) best = { key: `t:${c.id}:${id}`, at: c.at, coins: half, traded: true, gift: c.gift === "got" };
   }
   if (!best || (!q && (FEATS[id] || PRICES[it.grade] == null))) return { ok: false, reason: "earned" };
   if (dep.sold[best.key]) return { ok: false, reason: "not-owned" };
+  /* A gift is never sold back (workers/api/src/social/gifts.ts). */
+  if (best.gift) return { ok: false, reason: "gift" };
   if (best.traded && Date.parse(best.at) + COOLDOWN_MS > +new Date(now)) return { ok: false, reason: "cooldown", ready: new Date(Date.parse(best.at) + COOLDOWN_MS).toISOString() };
   return { ok: true, key: best.key, coins: best.coins, at: best.at };
 }

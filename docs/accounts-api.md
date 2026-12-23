@@ -358,6 +358,30 @@ To run the service on your own machine, read `workers/api/README.md`.
 | DELETE | `/pupils/me` | A pupil leaves. Their row is deleted. |
 | PUT | `/pupils/me` | A pupil's browser sends the pupil's summary. Needs the pupil's key. |
 
+### Gifts, gift exchanges and wishlists
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/exchanges` | The gift exchanges you are in or asked to, newest first, 20 at most, without those called off or over for a month. |
+| POST | `/exchanges` | Starts a gift exchange among friends, with the most a present may cost and the day it opens. |
+| GET | `/exchanges/:id` | One gift exchange, as you may see it. |
+| POST | `/exchanges/:id/draw` | Draws the names now, for whoever started the exchange. |
+| POST | `/exchanges/:id/give` | Chooses the present you give, or another in its place. |
+| POST | `/exchanges/:id/join` | Joins a gift exchange you were asked to. |
+| POST | `/exchanges/:id/leave` | Declines an invitation, or leaves before the exchange opens. |
+| GET | `/gifts` | The gifts the account gave and got, the newest 100 of each. A secret one is left out until it is opened; until then it waits in the inbox. |
+| POST | `/gifts` | Gives a friend a thing, from your own items or bought from the Shop. |
+| POST | `/gifts/:id/guess` | Your one guess at which friend gave a secret gift. |
+| POST | `/gifts/:id/name` | Shows your name on a secret gift you gave. |
+| POST | `/gifts/:id/open` | Opens a present, which then joins your items. |
+| POST | `/gifts/:id/thanks` | Says thank you, once, to whoever gave it. |
+| GET | `/gifts/friends` | The friends you may give to, those who wish for the thing first, with the reason when one cannot be given it now. |
+| GET | `/wishlist` | Your wishlist, and whether it shows on your public page. |
+| PUT | `/wishlist` | Saves the whole list, in its order. |
+| GET | `/wishlist/counts` | How many people wish for each thing, once enough do. Anyone may read it, and it names no one. |
+| POST | `/wishlist/shown` | Shows or hides the list on your public page. |
+| POST | `/wishlist/tell` | Turns on or off being told when a thing on your list is listed in Trades. |
+
 ### Trading Post and keyboards
 
 | Method | Path | What it does |
@@ -371,6 +395,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/trade/listings` | The open listings that anyone may see, for a reader who is not signed in: each thing and what is wanted for it. No one is named. |
 | POST | `/trade/listings` | Lists an item for trade. |
 | POST | `/trade/listings/:id/offer` | Makes an offer on a listing. |
+| POST | `/trade/listings/:id/price` | trade/listings/:id/price { want: { coins } } -> the view. |
 | POST | `/trade/listings/:id/withdraw` | Withdraws a listing. |
 | POST | `/trade/offers/:id/accept` | Accepts an offer. |
 | POST | `/trade/offers/:id/counter` | Answers an offer with a counter-offer. |

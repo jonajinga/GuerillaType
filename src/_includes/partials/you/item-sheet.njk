@@ -4,37 +4,44 @@
     nothing else, when a thing is pressed. It is filled by
     social/item-sheet.js, which each page gives what is true there:
 
-      the thing large (inside a dashed ring while it is only tried on),
-      its name, its grade in words (a room has none), its price with the
-      coin drawing, a line on where it goes, its state ("You own this",
-      "Worn", "On your desk", "Not placed"; a thing not yet yours says
-      only the coins you have, and what is left after), then at most two equal
-      buttons that fit the state, and under them plain links.
+      its name; the thing large (inside a dashed ring while it is only
+      tried on); its grade in a word; its price with the coin drawing,
+      or, where coins are about to be spent, a ledger over the buttons of the price, what you have and what is left after; its state when
+      it has one; one short line, only for what must be known before the
+      press; then its buttons, two to a row, each with its icon, the main
+      one first and across the row when their number is odd.
+
+    Everything else (where it goes, how it came, what the Shop asks, when
+    it can be sold back) is behind the i beside Close, in the same sheet
+    (the owner, December 22, 2026: "less explanatory text").
 
     A box in the middle on a computer, a sheet from the bottom on a phone
     (dialog.css, sheet.css). A page that needs a form inside the sheet (the
     Trading Post's offer) puts it in data-item-extra. -#}
-<dialog class="sheet dialog item-sheet" id="item-sheet" aria-labelledby="item-sheet-title" aria-describedby="item-sheet-state item-sheet-line item-sheet-ledger">
+<dialog class="sheet dialog item-sheet" id="item-sheet" aria-labelledby="item-sheet-title" aria-describedby="item-sheet-price item-sheet-state item-sheet-line item-sheet-ledger">
   <div class="sheet__grip" aria-hidden="true"></div>
   <div class="sheet__head dialog__head">
     <h2 class="sheet__title dialog__title" id="item-sheet-title" tabindex="-1" data-item-name>A thing</h2>
+    <button type="button" class="item-sheet__i" aria-label="About this" aria-expanded="false" aria-controls="item-sheet-about" data-item-info hidden>{% inlineSvg "info" %}</button>
     <button type="button" class="sheet__close dialog__close" aria-label="Close" data-item-close>{% inlineSvg "x" %}</button>
   </div>
   <div class="sheet__body item-sheet__body">
+    <div class="item-sheet__about" id="item-sheet-about" data-item-about hidden></div>
     <div class="item-sheet__pic" data-item-pic aria-hidden="true"></div>
     <p class="item-sheet__meta" data-item-meta></p>
-    <p class="item-sheet__price" data-item-price></p>
-    <p class="item-sheet__where" data-item-where></p>
-    <p class="item-sheet__band" data-item-band hidden></p>
     <p class="item-sheet__by" data-item-by hidden></p>
+    <p class="item-sheet__price" id="item-sheet-price" data-item-price></p>
     <p class="item-sheet__state" id="item-sheet-state" data-item-state></p>
-    <dl class="item-sheet__facts" data-item-facts hidden></dl>
-    <p class="item-sheet__line" id="item-sheet-line" role="status" data-item-line hidden></p>
     <div class="item-sheet__extra" data-item-extra></div>
     <dl class="ledger item-sheet__ledger" id="item-sheet-ledger" data-item-ledger hidden></dl>
-    <div class="ap-pair ap-pair--wrap item-sheet__pair" data-item-buttons></div>
-    <div class="item-sheet__more" data-item-more hidden></div>
-    <p class="item-sheet__note" data-item-note hidden></p>
+    <p class="item-sheet__line" id="item-sheet-line" role="status" data-item-line hidden></p>
+    <div class="act-grid" data-item-buttons></div>
+    <ul class="glist__rows item-sheet__rows" data-item-rows hidden></ul>
   </div>
+  <template data-item-icons>
+    {%- for i in ["switch", "check", "chevron-right", "eye", "eye-off", "offer", "heart", "unwish", "gift", "friends", "date", "leave", "minus", "plus", "shuffle", "tell-me", "quarters", "workbench", "items", "edit", "play", "wear", "buy", "shop", "trades", "missions", "achievements", "undo-2", "sound", "x"] %}
+    <span data-icon="{{ i }}">{% inlineSvg i %}</span>
+    {%- endfor %}
+  </template>
   <template data-item-marks>{{ depotArt.coin(16, "GuerillaCoin") | safe }}</template>
 </dialog>

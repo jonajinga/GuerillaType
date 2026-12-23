@@ -25,6 +25,47 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - New gate: page-marks asks each rule its old way and its new one and holds them to the same elements, on 15 pages and through each way in and out: Escape, a pull, a script, a sheet taken away, the picture menu, the pinned tests, a run and its card, and a page come back to.
 - No What's new entry: a visitor sees nothing new.
 
+## The timing gate looks again before it fails (2026-12-23)
+
+- typing-perf runs a case over its limit twice more and judges it by the middle of the three, and prints all three. One run can stray far: 4.0 ms was read once where the median was 0.9, since the 99th percentile of 145 keys is the second slowest key alone. The limit is still 4.0 ms.
+- So that noise cannot hide a slow drift, a line at the end counts the cases that needed it and names them. More than five fail the gate, whatever the middles say. What is not a time must be right in every run.
+- scripts/lib/second-look.mjs holds the rule, and the gate tries it on made-up readings first.
+- No What's new entry: a visitor sees nothing new.
+## Release TBA (chosen): what a round earned, in one list (2026-12-23)
+
+- The owner said yes to ideas A, B, and C of plans/small-details.md on December 23, 2026.
+- A, game.css: the end card's achievements are one list with a line between its rows, and no longer a box each.
+- B, inbox-page.js: Accept is the main button of a friend request. The Requests on Friends keep two equal buttons, the owner's own choice of November 23, 2026.
+- C, support.njk and support-thanks.njk: no contents list on a page with one heading, whose id is now written in the page, and the way back to typing is a button. What's new does not mention it, since those pages are built only while their switch is on.
+- Gate: small-details has one more part, chosen.
+
+## A word is learned after its key, not inside it (2026-12-23)
+
+- Since slips S3 the adaptive model learns a word when its space falls, and counted every letter of it inside that one key: 0.8 ms more on the first word of a run. The key ends first now and the word is learned straight after it (typing-engine.js, _feedSoon and _learn), before any other key is read, so the model is told the same things in the same order.
+- Gate: word-line types 600 random runs both ways and asks that the model is told the same, and nothing inside the key that closes a word.
+- No What's new entry: a visitor sees nothing new.
+## Release TBA (exchange): the gift exchange, Secret Santa in December (2026-12-22)
+
+- The second half of the owner's Secret Santa, approved as redrawn: one person invites 3 to 20 friends and sets the most to spend and the day; joining sets the coins aside; the service draws the names in one circle; each chooses from their person's wishlist, the Shop or their own things; and everything opens at once, with who gave what. It is called Gift exchange the rest of the year.
+- Someone who chooses nothing sends the first thing on their person's wishlist, or a thing from the Shop, from the coins they set aside. Someone who leaves closes the circle behind them. A block never leaves two people drawn for each other. Below three people it is off and everything goes back.
+- Migration 0121 must run before the Worker. The hourly sweep draws a day before and opens on the day; whoever looks first after noon UTC opens it too. Both may run at once, or stop half way, and each present is given once.
+
+## Release TBA (gifts): gifts, and secret presents (2026-12-22)
+
+- The owner: "build a gifting feature where people can gift items", then "give gifts as a secret Santa kinda thing", approved as redrawn. Give to a friend on a thing you own, Buy for a friend in the Shop, and Give on a friend's wishlist; one plain question; a note from the site's list, never free text. The friend finds it in the inbox and in Your items at once.
+- Send it secretly wraps it. The friend opens it, has one guess, and can say thank you; the giver can show their name from Finished in Trades. The opening is an animation of under a second, and is simply open for people who ask for less motion.
+- Three given a day and five received; an account a week old and a friendship a day old to give; never sold back to the Shop. Let friends give me things is a switch, on to begin with, and a block stops gifts both ways. Migration 0117 must run before the Worker. No count of gifts is shown to anyone, and giving earns nothing.
+
+## Release TBA (wishlist): the wishlist (2026-12-22)
+
+- The owner: "build a wishlist feature where people can add things to a their wishlist, could be made public as well", approved as redrawn. Add to wishlist on any thing's card in the Shop and Trades; a page at /you/wishlist/ in the person's own order, with the price and the coins still to go; a section on the public page, on to begin with, with a switch; one notice for each thing when one is listed in Trades; and, behind the i, how many people wish for a thing, from three up. Nothing earned and nothing of the room can be on it, and a thing leaves it when it is owned.
+- The list is a preference, so it syncs as a setting does; signed in, the browser sends it to the account service whole (PUT /wishlist). Migration 0118 must run before the Worker. Listings of things on the wishlist come first in For you, in Trades.
+
+## Release TBA (one-card): the one card (2026-12-22)
+
+- The owner's answer to the drawings of gifts: "We need less explanatory text on these types of cards, use i modals when necessary", and plain underlined text made into buttons. The one sheet for every thing now holds the name, the picture, the grade, the price with the coins left after or still to go, one short line before a press that cannot be undone, and its buttons, two to a row, each with a Lucide icon. Where a thing goes, how it came, and the Shop's price are behind an i beside Close, in the same sheet.
+- The Shop, Your items and Trades all use it. In Trades one press trades, as Buy does, in place of a second question; an offer shows both things; Try on works on a listing; and a listing's price can be changed (POST /trade/listings/:id/price), where it had to be taken down and listed again. A press on a price that has just changed becomes an offer and trades nothing.
+
 ## Release TBA (long-facts-inventions): fifty long facts about inventions (2026-12-23)
 
 - The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.
@@ -247,7 +288,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - A profile either speaks for the account or does not (social/speaks.js; preferences.speaks, so it syncs with the profile and needs no migration). One that does not sends nothing others see and nothing that counts: picture, flag, what it wears, rank, service points, the friends feed, a partner's or rival's day, camp time, reading together, every board, duels, races, rooms, camp runs and coins. It takes nothing either: no rank is folded into it, and its Shop is as it is signed out.
 - One guard, in net/api.js, asks for every writing route that net/profile-routes.js calls the profile's. The new gate, `speaks`, reads the service's routes and fails when one is in neither list, and types as two people in one browser with every request watched.
-- For people with several profiles already: the profile the public page is published from speaks; with no page, the one open at a first sign-in, or the one with the most runs. It is settled once, after a clean sync (social/speaks-settle.js). Until then what a run earns or posts is kept in the browser and sent once it is settled; the page's profile never waits. A person with one profile sees and sends what they did.
+- For people with several profiles already: the profile the public page is published from speaks; with no page, the one open at a first sign-in, or the one with the most runs. Of these two, a profile kept on this device only, as one made by Not you? is, is passed over while there is another. It is settled once, after a clean sync (social/speaks-settle.js). Until then what a run earns or posts is kept in the browser and sent once it is settled; the page's profile never waits. A person with one profile sees and sends what they did.
 - One notice, once, names who speaks and has a switch for each of the others. The switches stay on You, Account, Profiles that speak for your account. A new profile asks whose it is.
 - Nothing published is deleted, no balance falls, and a rank already folded into a second profile stays.
 - GET /inbox/count takes ?here=0, which does not list the account under Online now. A page that sends no flag means what it did.
