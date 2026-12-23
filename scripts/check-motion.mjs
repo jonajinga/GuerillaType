@@ -129,6 +129,14 @@
         opens every stage together, turns no chevron; and the preview in
         Settings slides its cursor as the typing test does, at the speed
         chosen, by a transform.
+     P. Letting go (plans/motion-2.md, M7). On a phone every sheet can be
+        pulled down: the library's Filters, a book's About, the test's
+        setup, its rules and your picture's menu. It follows the finger and
+        its dim goes by the distance; let go early it settles back, and
+        nothing is left written on it; let go past the mark it carries on
+        down, still solid, and opened again it stands on the screen. One
+        that is scrolled down stays put, and so does one whose field is
+        under the finger.
      S. The switch. On /settings/accessibility/ it is there, on, with an
         empty note; turning it off sets the attribute and the stored
         value with no reload, the reload keeps it off (and the attribute
@@ -145,7 +153,7 @@ import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const BASE = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
-const ONLY = new Set((process.env.MOTION_ONLY || "A,B,C,D,E,K,O,Q,T,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
+const ONLY = new Set((process.env.MOTION_ONLY || "A,B,C,D,E,K,O,P,Q,T,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
 const NOTE = "This device asks for less motion, so motion is off.";
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -518,6 +526,63 @@ async function partO(browser) {
     const shown = e.out.filter((r) => r.seen && r.o > 0.02), after = shown.filter((r) => !r.open);
     const { was, starts } = e.from || { was: {}, starts: null };
     chk(starts !== null && Math.abs(starts - was.o) < 0.02 && after.length > 2 && after.every((r) => Math.abs(r.y - was.y) < 0.5), `${label}: closed while it opens, it fades from where it is`, JSON.stringify({ was, starts, after: after.map((r) => [+r.o.toFixed(2), Math.round(r.y)]) }));
+  }));
+}
+
+/* ---- P. letting go ---- */
+/* Pull what `at` names down by dy in five steps, let go, and read the sheet in every frame after. */
+const pullSheet = (p, sel, dy, { at = "", ms = 350 } = {}) => p.evaluate(({ sel, dy, at, ms }) => new Promise((done) => {
+  const d = document.querySelector(sel), el = (at && d.querySelector(at)) || d.querySelector("h2, h3, [data-pm-close]") || d;
+  const r = el.getBoundingClientRect(), x = r.left + Math.min(20, r.width / 2), y0 = r.top + r.height / 2;
+  const fire = (type, y) => { const t = new Touch({ identifier: 3, target: el, clientX: x, clientY: y }); el.dispatchEvent(new TouchEvent(type, { touches: type === "touchend" ? [] : [t], changedTouches: [t], bubbles: true, cancelable: true })); };
+  const read = () => { const c = getComputedStyle(d); return { open: d.open, seen: c.display !== "none", o: +c.opacity, y: c.transform === "none" ? 0 : new DOMMatrix(c.transform).m42, dim: +(+getComputedStyle(d, "::backdrop").opacity).toFixed(2) }; };
+  fire("touchstart", y0);
+  let i = 0;
+  const step = () => {
+    fire("touchmove", y0 + (dy * ++i) / 5);
+    if (i < 5) { setTimeout(step, ms / 5); return; }
+    setTimeout(() => {
+      const held = read(), h = d.offsetHeight, after = [];
+      fire("touchend", y0 + dy);
+      const t0 = performance.now();
+      const watch = () => { after.push(read()); if (performance.now() - t0 < 700) requestAnimationFrame(watch); else done({ held, h, after, left: (d.getAttribute("style") || "") + [...d.attributes].filter((a) => /^data-(pull|settling)/.test(a.name)).map((a) => a.name).join() }); };
+      requestAnimationFrame(watch);
+    }, 150);
+  };
+  step();
+}), { sel, dy, at, ms });
+async function partP(browser) {
+  console.log("P. Letting go");
+  const SHEETS = [["Filters", "/library/", "dialog.lc-sheet"], ["a book's About", "/library/a-christmas-carol/", "dialog.book-about"], ["the test's rules", "/practice/", "dialog.rules-dialog"], ["the test's setup", "/practice/", "dialog.mode-sheet", "#tt-mode-summary"], ["your picture's menu", "/lessons/", "#picture-menu"]];
+  for (const [name, url, sel, opener] of SHEETS) await attempt(`P. ${name}`, () => withPage(browser, SIZES[1], async (p) => {
+    const label = `P. ${name}`;
+    await p.goto(BASE + url, { waitUntil: "load" });
+    await p.waitForSelector(sel, { state: "attached", timeout: 15000 });
+    await p.waitForTimeout(600);
+    const open = async () => { if (opener) await p.tap(opener); else await p.evaluate((s) => { document.querySelector(s).showModal(); }, sel); await p.waitForTimeout(450); };
+    await open();
+    const a = await pullSheet(p, sel, 40);
+    chk(Math.abs(a.held.y - 40) < 1 && Math.abs(a.held.dim - (1 - 40 / a.h)) < 0.03, `${label}: follows the finger, and the dim goes by the distance`, JSON.stringify([a.held, a.h]));
+    const end = a.after.at(-1);
+    chk(end.open && Math.abs(end.y) < 0.5 && end.dim === 1 && !a.left && a.after.some((r) => r.y > 1 && r.y < 39), `${label}: let go early, it settles back and nothing is left on it`, JSON.stringify([end, a.left]));
+    const far = Math.min(Math.round(a.h * 0.6), 150);
+    const b = await pullSheet(p, sel, far);
+    const seen = b.after.filter((r) => r.seen);
+    chk(!b.after.at(-1).open && !b.after.at(-1).seen && seen.length > 1 && seen.every((r, i) => r.o === 1 && (i === 0 || r.y >= seen[i - 1].y - 0.5)) && seen.at(-1).y > far + 10 && !b.left, `${label}: let go past the mark, it carries on down, still solid`, JSON.stringify([far, b.h, seen.map((r) => Math.round(r.y)), b.left]));
+    await open();
+    const back = await p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: r.top, bottom: innerHeight - r.bottom }; }, sel);
+    chk(Math.abs(back.bottom) < 1 && back.top >= 0, `${label}: opened again, it stands on the screen`, JSON.stringify(back));
+  }));
+  await attempt("P. hands off", () => withPage(browser, SIZES[1], async (p) => {
+    await p.goto(`${BASE}/library/a-christmas-carol/`, { waitUntil: "load" });
+    await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const d = document.querySelector("dialog.book-about"); d.showModal(); const f = document.createElement("input"); f.id = "p-field"; d.querySelector("h2").after(f); const tall = document.createElement("div"); tall.style.height = "2000px"; d.append(tall); d.scrollTop = 200; return d.scrollTop; });
+    await p.waitForTimeout(450);
+    const scrolled = await pullSheet(p, "dialog.book-about", 150);
+    chk(r > 0 && scrolled.held.y === 0 && scrolled.after.at(-1).open, "P. a sheet scrolled down stays put", JSON.stringify([r, scrolled.held]));
+    await p.evaluate(() => { document.querySelector("dialog.book-about").scrollTop = 0; });
+    const field = await pullSheet(p, "dialog.book-about", 150, { at: "#p-field" });
+    chk(field.held.y === 0 && field.after.at(-1).open, "P. and one stays put while the finger is on a field", JSON.stringify(field.held));
   }));
 }
 
@@ -1185,7 +1250,7 @@ function partA() {
 
 /* ---- run ---- */
 if (ONLY.has("A")) attempt("A. part", async () => partA());
-const BROWSER_PARTS = [["B", partB], ["C", partC], ["D", partD], ["E", partE], ["K", partK], ["O", partO], ["Q", partQ], ["T", partT], ["S", partS]].filter(([id]) => ONLY.has(id));
+const BROWSER_PARTS = [["B", partB], ["C", partC], ["D", partD], ["E", partE], ["K", partK], ["O", partO], ["P", partP], ["Q", partQ], ["T", partT], ["S", partS]].filter(([id]) => ONLY.has(id));
 if (BROWSER_PARTS.length && !process.env.BASE_URL) console.log("\n(no BASE_URL: the browser parts are skipped)");
 else if (BROWSER_PARTS.length) {
   const browser = await chromium.launch();

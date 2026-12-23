@@ -45,7 +45,6 @@
    time, with Show more; and a draw only moves the rows it shows. */
 
 import { foldText } from "./fold.js";
-import { swipeToClose } from "./sheet-swipe.js";
 
 const NS = "tt:list:";
 const ORDER_NS = "tt:list-order:";
@@ -416,8 +415,6 @@ export function mountListControls(opts) {
     sheet.addEventListener("click", (e) => {
       if (e.target.closest(".lc-sheet__more button") && sheet.open) { returnFocus = false; sheet.close(); }
     }, true);
-    /* The sheet is the box that moves (components/sheet.css). */
-    swipeToClose(sheet, closeSheet);
   }
 
   /* An address that names a row (/changelog/#release-47) shows it, however

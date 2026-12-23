@@ -10153,25 +10153,6 @@ if (sheet) {
   document.getElementById("tt-mode-sheet-close")?.addEventListener("click", () => { closeModeSheet(); });
   /* Done, at the foot (the board's B4): the same as Close. */
   document.getElementById("tt-mode-sheet-done")?.addEventListener("click", () => { closeModeSheet(); });
-  /* A swipe down from the top of the sheet. On a phone the sheet fills
-     the screen and its body is what scrolls, if anything does (under
-     360 px), so both must be at their top. */
-  let y0 = null;
-  sheet.addEventListener("touchstart", (e) => {
-    y0 = !onModePage() && sheet.scrollTop <= 0 && (!sheetBody || sheetBody.scrollTop <= 0) && e.touches.length === 1 ? e.touches[0].clientY : null;
-  }, { passive: true });
-  sheet.addEventListener("touchmove", (e) => {
-    if (y0 == null) return;
-    const dy = e.touches[0].clientY - y0;
-    sheet.style.transform = dy > 0 ? `translateY(${dy}px)` : "";
-  }, { passive: true });
-  sheet.addEventListener("touchend", (e) => {
-    if (y0 == null) return;
-    const dy = (e.changedTouches[0] ? e.changedTouches[0].clientY : y0) - y0;
-    y0 = null;
-    sheet.style.transform = "";
-    if (dy > 80) closeModeSheet();
-  });
   // The phone's back gesture: the sheet's history entry is gone.
   window.addEventListener("popstate", () => {
     if (sheet.open && sheetHistory) { sheetHistory = false; sheet.close(); }
