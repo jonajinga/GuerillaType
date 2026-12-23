@@ -63,6 +63,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - PUT /groups/time overwrote the week it filed under the service's own. It now takes the browser's Monday (400 bad_week unless it is this week somewhere within 14 hours), and keeps the larger of each number.
 - firstRound padded to a power of two, so five made one duel and three byes. Now ceil(n/2) slots, at most one bye a round, never the same person's twice running; rounds are roundsFor(n) as before, and a bracket under way goes on.
 - say() on Camps wrote to one line below every camp. A message about a camp now shows under its name, survives the repaint, and is scrolled into view.
+- Remove someone, for the camp's maker: the guide and the page promised it, the service had the route, and no button did it. It lists the members and those invited; a member is asked about first.
 - Small: the Camp league row says Needs 5 people for a small camp (the league itself already placed none); bracket and relay values break between words; the guide says You, People, Camps.
 
 ## Release TBA: each profile chooses whether it speaks for your account (2026-12-22)
@@ -74,6 +75,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Nothing published is deleted, no balance falls, and a rank already folded into a second profile stays.
 - GET /inbox/count takes ?here=0, which does not list the account under Online now. A page that sends no flag means what it did.
 - The privacy page and the guide's Profiles say all of this, and that a browser with an account signed in is open to whoever uses it.
+
+## Release 710: Camps ask before they delete (2026-12-22)
+
+- Close the camp deleted the camp, its races, books, brackets, relays, boss and marks for everyone at one press. It asks first, with the site's own question and a typed word, as a class and a family do, and says how many people are in it.
+- The same for Leave (what you did in the camp goes), Stop reading (everyone's place in the book), Stop the boss (the week's damage) and turning the camp league off (the week's typing). Leaving a bracket or a relay deletes nothing but cannot be taken back, so it asks once, with no typed word.
+- check-camps reads every such button on Camps, Classes and Families, and presses the first two.
+
+## Release 709: each pupil on a shared computer has a place of their own (2026-12-22)
+
+- Join a class and the class's card on Practice say whose place is open, with Not you? beside the name (social/not-you.js). It opens a new profile, or lists the profiles here by each pupil's name in the class, and leads to Join a class. Nothing of the other profile changes.
+- A profile made there stays in the browser (addProfile, local), since the account signed in on a shared computer may be another person's.
+- An answer about a class or a family goes to the profile that asked, whichever is open when it comes (keepPlace takes the profile).
+- check-classes: two pupils in turn in one browser, a run by each under the right one, and back to the first.
 
 ## Release 708: join a family without your account (2026-12-22)
 

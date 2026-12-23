@@ -58,8 +58,10 @@ export function mountBoss() {
     for (const n of [now, you, startBox, stopBox, groups]) n.hidden = true;
   }
 
+  let size = 0;
   function paint(v) {
     hideAll();
+    size = Number(v.group && v.group.size) || 0;
     if (back && v.group && v.group.name) back.textContent = v.group.name;
     const boss = v.boss;
     const b = boss && bossById(boss.id);
@@ -136,7 +138,18 @@ export function mountBoss() {
     }
   });
 
+  /* This week's damage is everyone's, and goes (workers/api,
+     social/shared-boss.ts, stop): asked first, with a typed word. */
   stop.addEventListener("click", async () => {
+    const { confirmModal } = await import("../util/modal.js");
+    const ok = await confirmModal({
+      title: "Stop the boss?",
+      message: `This week's damage by ${size > 1 ? `the camp's ${size} members` : "everyone in the camp"} is deleted for good. The marks of bosses beaten stay.`,
+      confirmLabel: "Stop the boss",
+      danger: true,
+      typed: "stop",
+    });
+    if (!ok) return;
     stop.disabled = true;
     const m = await loadApi();
     try {

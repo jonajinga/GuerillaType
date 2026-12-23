@@ -201,6 +201,64 @@ export function mountGroups() {
     say(msg, typeof camp === "function" ? (out ? camp(out) : null) : camp);
   }
 
+  /* Closing deletes the camp for everyone in it, and leaving deletes what
+     you did in it (workers/api, social/groups.ts, close), so each asks
+     first, with a typed word, as a class and a family do. */
+  async function closeCamp(g) {
+    const n = (g.members || []).length, asked = (g.invited || []).length;
+    const { confirmModal } = await import("../util/modal.js");
+    const ok = await confirmModal({
+      title: `Close ${g.name}?`,
+      message: [
+        n > 1 ? `The camp closes for ${n === 2 ? "both people" : `all ${n} people`} in it, you included.` : "You are the only person in it.",
+        `Its races, books, brackets, relays, boss, and marks are deleted for good${asked ? `, and ${asked === 1 ? "one invitation" : `${asked} invitations`} not yet answered` : ""}. Everyone keeps their own runs.`,
+      ],
+      confirmLabel: "Close the camp",
+      danger: true,
+      typed: "close",
+    });
+    if (ok) act((m) => m.leaveGroup(g.id), `${g.name} is closed.`, g.id);
+  }
+  async function leaveCamp(g) {
+    const { confirmModal } = await import("../util/modal.js");
+    const ok = await confirmModal({
+      title: `Leave ${g.name}?`,
+      message: "What you did in the camp's races, books, and brackets, and to its boss, is deleted for good. You keep your own runs. To come back, you need a new invitation.",
+      confirmLabel: "Leave the camp",
+      danger: true,
+      typed: "leave",
+    });
+    if (ok) act((m) => m.leaveGroup(g.id), `You left ${g.name}.`, g.id);
+  }
+
+  /* The maker takes someone out, or takes an invitation back. What the
+     person did here goes with them, as when they leave (workers/api,
+     social/groups.ts, removeMember), so that asks first; an invitation
+     can simply be sent again. */
+  async function removeOne(g, handle, invited) {
+    if (!invited) {
+      const { confirmModal } = await import("../util/modal.js");
+      const ok = await confirmModal({
+        title: `Remove ${handle} from ${g.name}?`,
+        message: "What they did in the camp's races, books, and brackets, and to its boss, is deleted for good. They keep their own runs. To come back, they need a new invitation.",
+        confirmLabel: "Remove",
+        danger: true,
+        typed: "remove",
+      });
+      if (!ok) return;
+    }
+    act((m) => m.removeMember(g.id, handle), invited ? `The invitation to ${handle} is taken back.` : `${handle} is out of ${g.name}.`, g.id);
+  }
+  function openRemove(g) {
+    if (!pick || !pickRows) return;
+    pickTitle.textContent = "Remove someone";
+    pickRows.replaceChildren();
+    const add = (handle, invited) => sheetRow(pickRows, invited ? `${handle}, invited` : handle, () => { pick.close(); removeOne(g, handle, invited); }, handle);
+    for (const p of (g.members || []).slice().sort(byName)) if (!p.me) add(p.handle, false);
+    for (const handle of g.invited || []) add(handle, true);
+    pick.showModal();
+  }
+
   /* A friend in a sheet: their disc, then their handle. */
   function sheetRow(ul, label, onClick, handle) {
     const li = document.createElement("li");
@@ -524,11 +582,18 @@ export function mountGroups() {
       li.firstChild.dataset.groupAction = "invite";
       li.firstChild.setAttribute("aria-haspopup", "dialog");
       ul.append(li);
+      if (members.length > 1 || (g.invited || []).length) {
+        const out = document.createElement("li");
+        out.append(button("Remove someone", () => openRemove(g)));
+        out.firstChild.dataset.groupAction = "remove";
+        out.firstChild.setAttribute("aria-haspopup", "dialog");
+        ul.append(out);
+      }
       const close = document.createElement("li");
-      close.append(button("Close the camp", () => act((m) => m.leaveGroup(g.id), `${g.name} is closed.`, g.id)));
+      close.append(button("Close the camp", () => closeCamp(g)));
       ul.append(close);
     } else {
-      li.append(button("Leave", () => act((m) => m.leaveGroup(g.id), `You left ${g.name}.`, g.id)));
+      li.append(button("Leave", () => leaveCamp(g)));
       ul.append(li);
     }
     sec.append(banner, h, line, pair, totals, week, ul);
