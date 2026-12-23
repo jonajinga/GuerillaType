@@ -58,6 +58,7 @@
    the whole sheet as it always has.
 */
 
+import { inChildRoom } from "../room.js";
 import { ownWorn, showWornOn } from "../social/worn.js";
 import { speedFigure } from "../util/speed-figure.js";
 import { toast } from "../util/dom.js";
@@ -1356,6 +1357,9 @@ async function onShareVideo() {
 /* ── public API ────────────────────────────────────────────────── */
 
 export function openShareSheet(opts) {
+  /* A child's place shares nothing (src/_data/childAway.js). Every share
+     on the site comes through here. */
+  if (inChildRoom()) return;
   const o = opts || {};
   ctx = makeCtx(o);
   applyNaming(ctx);
@@ -1434,6 +1438,7 @@ export function openShareSheet(opts) {
 /* Warm the picture before the press lands, on a phone only: that is
    the one place the first press has to carry the file. */
 export function prepareShare(opts) {
+  if (inChildRoom()) return;
   try {
     const o = opts || {};
     if ((o.kind || "page") !== "result") return;

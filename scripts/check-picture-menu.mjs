@@ -167,7 +167,7 @@ console.log("\n## B. Opening");
       under: r.top >= head.bottom - 1 && r.top <= head.bottom + 12, right: Math.abs(r.right - pic.right) <= 12, inside: r.left >= 0 && r.right <= document.documentElement.clientWidth && r.bottom <= innerHeight,
       anim: (() => { const c = getComputedStyle(m), i = c.transitionProperty.split(", ").indexOf("transform"); return i < 0 ? "0s" : c.transitionDuration.split(", ")[i]; })(), kids,
       titles: [...m.querySelectorAll(".pm-group__title")].map((h) => h.textContent.trim()),
-      links: [...m.querySelectorAll(".pm-post a[href], .pm-groups a[href]")].map((a) => a.getAttribute("href")),
+      links: [...m.querySelectorAll(".pm-post li:not([data-kids-only]) a[href], .pm-groups a[href]")].map((a) => a.getAttribute("href")),
       icons: [...m.querySelectorAll(".pm-post a[href], .pm-groups a[href]")].every((a) => a.querySelectorAll("svg").length === 1),
       pair: [...m.querySelectorAll(".pm-pair > button")].map((x) => x.textContent.trim().replace(/\s+/g, " ")),
       pairRow: (() => { const [x, y] = [...m.querySelectorAll(".pm-pair > button")].map((e) => e.getBoundingClientRect()); return x && y && Math.abs(x.top - y.top) < 1 && x.right <= y.left; })(),

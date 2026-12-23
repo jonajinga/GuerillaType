@@ -358,6 +358,8 @@ export const PAGES = [
   { slug: "families", url: "/families/", builds: ON },
   { slug: "families-family", url: "/families/family/", builds: ON },
   { slug: "families-join", url: "/families/join/", builds: ON },
+  /* Who is typing?, a child's place, measured signed out. */
+  { slug: "who", url: "/who/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar,
      five in both builds since release 119 (Play in Compete's place). */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },

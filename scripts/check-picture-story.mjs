@@ -27,6 +27,8 @@
         on a computer, on a phone with its keyboard up and on its side,
         at 360 px, and with text at 200 percent, with the cursor; an
         address with no story says so.
+     I. In a child's place (a build with accounts): it is found, it plays,
+        and nothing is sent.
 
    Usage: node scripts/check-picture-story.mjs     (npm run picture-story)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-picture-story.mjs */
@@ -292,6 +294,31 @@ if (!B) {
       out.push([/no story at this address/.test(said) && !await none.p.locator("#story-go").isVisible(), "H. an address with no story says so, and what to do"]);
       await none.close();
       return out;
+    })(),
+    (async () => {
+      /* A child's place (room.js) is only in a build with accounts. */
+      const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+      const p = await c.newPage(), sent = [];
+      await p.goto(`${B}/menu/learn/`, { waitUntil: "load" });
+      if (!await p.locator('meta[name="gt-api"]').count()) { await c.close(); return []; }
+      await p.evaluate(() => { localStorage.setItem("gt:room", JSON.stringify({ at: "child", kids: [{ id: "k1", name: "Mia" }] })); sessionStorage.setItem("gt:room-tab", "child"); });
+      p.on("request", (r) => { const u = new URL(r.url()); if (/^http/.test(u.protocol) && (r.method() !== "GET" || u.origin !== new URL(B).origin)) sent.push(`${r.method()} ${r.url()}`); });
+      await p.goto(`${B}/menu/learn/`, { waitUntil: "load" });
+      const inside = await p.evaluate(() => document.documentElement.hasAttribute("data-child"));
+      const link = p.locator('main a[href="/picture-stories/"]').first(), seen = await link.isVisible();
+      await link.click();
+      await p.click(".story-cover");
+      await p.waitForSelector("#story[data-ready]", { timeout: 10000 });
+      await p.click("#story-go");
+      await p.keyboard.type(TEXT, { delay: 6 });
+      await p.waitForSelector("#story[data-state=end]", { timeout: 10000 });
+      const end = await p.evaluate(() => ({ child: document.documentElement.hasAttribute("data-child"), at: location.pathname, share: [...document.querySelectorAll("main :is(a,button)")].filter((e) => e.getClientRects().length && /share/i.test(e.textContent + (e.getAttribute("aria-label") || ""))).length }));
+      await p.waitForTimeout(1500);
+      await c.close();
+      return [
+        [inside && seen && end.child && end.at === "/picture-stories/play/", "I. in a child's place Learn leads to the stories, and one plays to its end", J({ inside, seen, end })],
+        [!sent.length && !end.share, "I. there nothing is sent, and there is no Share", J({ sent, share: end.share })],
+      ];
     })(),
   ]).then((parts) => { console.log("\n## The page"); for (const row of parts.flat()) chk(...row); });
   await browser.close();

@@ -1,0 +1,94 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Who is typing?",
+  description: "A child's place on a computer you share. While it is open, your account, messages, texts, and stats are put away.",
+  pageSlug: "who",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/who/" : false),
+  },
+}
+---
+{#- Who is typing? (plans/families.md, "The lock"; the owner's yes of
+    December 23, 2026): the people who share this computer, one press
+    each. An adult makes a child's place here, and comes back to their own
+    here, by a passkey, six numbers, a link by email, or a press on
+    another device. What each part does is in pages/who-page.js; the
+    rooms are room.js and room-move.js, and the lock the account
+    service's (workers/api/src/auth/place.ts). -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page who" data-you-page="who">
+  {{ you.title("Who is typing?", "Together", "/together/", "who-help", "How a child's place works", "a-childs-place") }}
+  <p class="you-notice" id="who-said" role="status" hidden></p>
+
+  <div class="glist" id="who-faces" hidden>
+    <div class="glist__group"><ul class="glist__rows" id="who-list"></ul></div>
+  </div>
+
+  <section class="glist" id="who-back" aria-labelledby="who-back-h" hidden>
+    <div class="glist__group">
+      <h2 class="glist__title" id="who-back-h" tabindex="-1">Open your own place</h2>
+      <div class="glist__rows" id="who-ways">
+        <button type="button" class="glist__row" id="who-in" hidden><span class="glist__label">Open it now</span></button>
+        <button type="button" class="glist__row" id="who-passkey" hidden><span class="glist__label">Use a passkey</span></button>
+        <form class="glist__row you-field" id="who-numbers" novalidate hidden>
+          <label class="visually-hidden" for="who-code">Your six numbers</label>
+          <input type="password" id="who-code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Your six numbers">
+          <button type="submit" class="btn btn--small" id="who-code-go">Open</button>
+        </form>
+        <button type="button" class="glist__row" id="who-mail" hidden><span class="glist__label">Send a link to my email</span></button>
+        {#- A button, since a child's place hides every link to Account. -#}
+        <button type="button" class="glist__row" id="who-sign" hidden><span class="glist__label">Sign in with a link by email</span></button>
+      </div>
+      <p class="glist__footnote" id="who-back-note" role="status"></p>
+    </div>
+  </section>
+
+  <section class="glist" id="who-make" aria-labelledby="who-make-h" hidden>
+    <form class="glist__group" id="who-form" novalidate>
+      <h2 class="glist__title" id="who-make-h">A place for a child</h2>
+      <div class="glist__rows">
+        <label class="glist__row" id="who-from-row" hidden><span class="glist__label">Profile</span><select id="who-from"><option value="">Someone new</option></select></label>
+        <div class="glist__row you-field"><label class="visually-hidden" for="who-name">The child's name</label><input type="text" id="who-name" autocomplete="off" maxlength="40" placeholder="The child's name" required></div>
+        <div class="glist__row you-field" data-numbers><label class="visually-hidden" for="who-six">Six numbers, for you alone</label><input type="password" id="who-six" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Six numbers, for you alone"></div>
+        <div class="glist__row you-field" data-numbers><label class="visually-hidden" for="who-six-again">The six numbers again</label><input type="password" id="who-six-again" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="The six numbers again"></div>
+      </div>
+      <p class="glist__footnote">While a child's place is open, your account, messages, texts, and stats are put away on this computer. You come back with the numbers, a passkey, or your email.</p>
+      <p class="glist__footnote" id="who-no-safe">It keeps a child from wandering in. It is no safe: someone who knows a browser's tools could read what is kept here.</p>
+      <button type="submit" class="btn btn--primary btn--block" id="who-make-go">Make the place</button>
+      <p class="glist__footnote" id="who-make-note" role="status"></p>
+    </form>
+  </section>
+
+  <div class="glist" id="who-first" hidden>
+    <div class="glist__group">
+      <div class="glist__rows"><a class="glist__row" id="who-first-go" href="/you/account/?from=/who/"><span class="glist__label"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></div>
+      <p class="glist__footnote" id="who-first-note"></p>
+    </div>
+  </div>
+
+  <dialog class="dialog" id="who-change" aria-labelledby="who-change-h">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="who-change-h">Six new numbers</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <form class="dialog__body" id="who-change-form" novalidate>
+      <div class="glist glist--inset"><div class="glist__rows">
+        <div class="glist__row you-field"><label class="visually-hidden" for="who-new">Six numbers</label><input type="password" id="who-new" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Six numbers"></div>
+        <div class="glist__row you-field"><label class="visually-hidden" for="who-new-again">The six numbers again</label><input type="password" id="who-new-again" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="The six numbers again"></div>
+      </div></div>
+      <button type="submit" class="btn btn--primary btn--block">Keep these numbers</button>
+      <p class="glist__footnote" id="who-change-note" role="status"></p>
+    </form>
+  </dialog>
+
+  {{ you.help("who-help", "How a child's place works", [
+    ["Their own place", "Lessons, tests, books, games played alone, and their own stats and settings. No boards, no strangers, no chat, and nothing to buy or give."],
+    ["Yours, put away", "Press the child's name, or leave the computer for half an hour, and your own place closes in every tab. Nothing of yours is deleted."],
+    ["Coming back", "A passkey, your six numbers, a link by email, or You → Account on another device where you are signed in. After five wrong tries the numbers stop working, and the other ways still do."],
+    ["What is sent", "Nothing about a child's place. Their name and age are never asked for by the account service, and the name you type here stays in this browser."],
+    ["What it cannot stop", "A child who has seen your numbers or can open your email, who clears the browser, or who opens another one. Where that matters, give the child a user of their own on the computer."]
+  ], "", "a-childs-place") }}
+</div>

@@ -25,6 +25,9 @@
  * GT_GATE_THIRD_PARTY=live lets these hosts through again, for a run on
  * a machine whose network they answer.
  *
+ * One mend besides: waitForFunction given an async question waits for its
+ * answer (heldToItsAnswer, below).
+ *
  * Usage, in place of Playwright:  import { chromium } from "./lib/gate-browser.mjs"; */
 import { chromium as playwrightChromium } from "playwright";
 
@@ -99,6 +102,45 @@ async function stepAside(pages) {
     const cdp = await sessions.get(page);
     if (cdp) await cdp.send("Fetch.disable").catch(() => {});
   }));
+}
+
+/* Playwright's waitForFunction takes the promise an async question gives
+   for a yes, so `waitForFunction(async () => false)` is over at once, and
+   twenty waits in the gates waited for nothing (December 23, 2026). An
+   async question, or one that is a new Promise, is asked here again and
+   again until what it answers is true, and times out as any wait does. A
+   plain question goes to Playwright untouched. */
+const held = new WeakSet();
+const asksLater = (fn) => typeof fn === "function" && (fn.constructor.name === "AsyncFunction" || /^\s*(\([^)]*\)|\w+)\s*=>\s*new Promise\b/.test(String(fn)));
+export function heldToItsAnswer(page) {
+  if (held.has(page)) return page;
+  held.add(page);
+  const wait = page.waitForFunction.bind(page);
+  page.waitForFunction = async (fn, arg, options = {}) => {
+    if (!asksLater(fn)) return wait(fn, arg, options);
+    const { timeout = 30000, polling } = options, every = typeof polling === "number" ? polling : 100;
+    const end = timeout ? Date.now() + timeout : Infinity;
+    const late = () => Object.assign(new Error(`waitForFunction: no yes within ${timeout} ms from ${String(fn).slice(0, 160)}`), { name: "TimeoutError" });
+    for (;;) {
+      let timer;
+      const over = end === Infinity ? new Promise(() => {}) : new Promise((_, no) => { timer = setTimeout(() => no(late()), Math.max(0, end - Date.now())); });
+      try {
+        const answer = await Promise.race([page.evaluateHandle(fn, arg), over]);
+        if (await answer.evaluate((x) => !!x)) return answer;
+      } catch (err) {
+        /* The page moved on while it was asked: ask the next one. */
+        if (!/Execution context was destroyed|Cannot find context|navigat/i.test(String(err && err.message))) throw err;
+      } finally { clearTimeout(timer); }
+      if (Date.now() >= end) throw late();
+      await new Promise((r) => setTimeout(r, every));
+    }
+  };
+  return page;
+}
+function holdPages(context) {
+  context.on("page", heldToItsAnswer);
+  for (const page of context.pages()) heldToItsAnswer(page);
+  return context;
 }
 
 /* Every page a gate opens in one context. */
@@ -206,7 +248,7 @@ function wrapBrowser(browser) {
   const newContext = browser.newContext.bind(browser);
   /* browser.newPage() calls this.newContext(), then context.newPage(),
      so this covers it too. */
-  browser.newContext = async (options) => quietThirdParty(await settingsLaidOut(await newContext(options)));
+  browser.newContext = async (options) => quietThirdParty(holdPages(await settingsLaidOut(await newContext(options))));
   return browser;
 }
 
@@ -222,7 +264,7 @@ export const chromium = new Proxy(playwrightChromium, {
     if (key === "launch") return async (options) => wrapBrowser(await target.launch(withPath(options)));
     if (key === "launchPersistentContext") {
       return async (dir, options) => {
-        const context = quietThirdParty(await settingsLaidOut(await target.launchPersistentContext(dir, withPath(options))));
+        const context = quietThirdParty(holdPages(await settingsLaidOut(await target.launchPersistentContext(dir, withPath(options)))));
         await Promise.all(context.pages().map(quietPage));
         return context;
       };

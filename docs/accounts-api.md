@@ -42,6 +42,14 @@ To run the service on your own machine, read `workers/api/README.md`.
 | POST | `/auth/passkeys` | Keeps the passkey the browser just made. Ten at most. |
 | DELETE | `/auth/passkeys/:id` | Removes one passkey. |
 | POST | `/auth/passkeys/options` | A signed challenge for adding a passkey. Signed in. |
+| GET | `/auth/place` | The places put away in this browser, and how each account could come back. |
+| POST | `/auth/place/away` | Puts this sign-in's place away: its session ends, and the place waits for its owner. |
+| POST | `/auth/place/mail` | Mails a link to the address of an account put away in this browser. |
+| PUT | `/auth/place/numbers` | Keeps the hash of the secret made from this browser's six numbers. Signed in. |
+| POST | `/auth/place/open` | Opens a place with the secret, five tries, or with nothing once its owner has let it in. |
+| GET | `/auth/places` | Where the account is put away. Signed in. |
+| POST | `/auth/places/end` | Forgets a place put away. That browser keeps it closed, and takes only a sign-in that proves who it is. |
+| POST | `/auth/places/let-in` | Lets one of those computers open the place, for a quarter of an hour. |
 | GET | `/health` | Answers `{ ok: true }`. Liveness check. |
 
 ### Sync

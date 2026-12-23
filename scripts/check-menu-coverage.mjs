@@ -1463,7 +1463,7 @@ const ROWS = [
     /* Release 407: the menu's three rows alone come first (panelOnly). */
     ["compete", "Leaderboards", ["60 seconds", "15 seconds", "Daily 50 words", "Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Game boards", "Endless boards"]],
     ["compete", "This week", ["Weekly hour", "Your rival"]],
-    ["you", "Together", ["Together", "Join", "Teams", "Camps", "Classes", "Families"]],
+    ["you", "Together", ["Together", "Join", "Teams", "Camps", "Classes", "Families", "Who is typing?"]],
     ["you", "People", ["Friends", "Duels", "Discover", "Books together", "Your public page"]],
   ] : []),
   /* Ideas and problems is the Assembly since 22 November 2026 (the owner),
@@ -1503,10 +1503,13 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
      So are Camps, Classes, and Families, which Together holds since it
      took the place of their rows (the owner, December 23, 2026), and no
      other item anywhere is. */
-  const VIA_TOGETHER = ["/camps/", "/classes/", "/families/"];
+  const VIA_TOGETHER = ["/camps/", "/classes/", "/families/", "/who/"];
+  /* A child's place is made from Families, and once there is one, your
+     picture's menu opens with it (picture-menu.njk). */
+  if (site.accounts.enabled) chk(/href="\/who\/"/.test(readFileSync(resolve("src/families.njk"), "utf8")) && /data-kids-only><a class="pm-row" href="\/who\/"/.test(readFileSync(resolve("src/_includes/partials/nav/picture-menu.njk"), "utf8")), "G. Who is typing? is a row of Families, and of your picture's menu once a child's place is made");
   const PAST_FOUR = ["fireworks"];
   const quiet = panelItems.filter((i) => i.searchOnly).map((i) => i.href);
-  chk(JSON.stringify(quiet) === JSON.stringify(site.accounts.enabled ? [...want.slice(2).map((g) => g.url), ...VIA_TOGETHER] : want.filter((g) => PAST_FOUR.includes(g.id)).map((g) => g.url)), "G. the only items kept off a section's page are Compete's games after the first two, and Play's past the fourth of a block, which All games holds (release 385), and the three kinds of group, which Together holds", quiet.join(" "));
+  chk(JSON.stringify(quiet) === JSON.stringify(site.accounts.enabled ? [...want.slice(2).map((g) => g.url), ...VIA_TOGETHER] : want.filter((g) => PAST_FOUR.includes(g.id)).map((g) => g.url)), "G. the only items kept off a section's page are Compete's games after the first two, and Play's past the fourth of a block, which All games holds (release 385), the three kinds of group, which Together holds, and Who is typing?, which Families does", quiet.join(" "));
   chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && !inPlay.includes("/you/missions/") && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
     `G. ${HOLDER === "play" ? "Play's" : "Compete's"} Games holds every game, in games.js's order, and All games, and not Missions, which is You's now (release 407; the owner, December 10, 2026), and Learn holds none (release 125)`, gamesRows.join(", "));
   /* What the header's menu shows of the games (release 407): Compete's Games

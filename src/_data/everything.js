@@ -182,6 +182,7 @@ const TIPS = {
   "/teams/": "Four teams by bandana color.",
   "/classes/": "A teacher's class, joined by a code.",
   "/families/": "A household, joined by a code.",
+  "/who/": "A child's place on a shared computer.",
   "/you/pinned/": "The tests you pinned, and recent ones.",
   "/you/collections/": "Your own lists of quotes and poems.",
   "/highlights/": "Passages you marked while reading.",
