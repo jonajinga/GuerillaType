@@ -18,12 +18,17 @@
    person has of the same kind, another build, or leaving the page. */
 
 import { getActive } from "../profiles.js";
-import { writePreference } from "../util/pref-write.js";
+import { writePreference, writeSetting } from "../util/pref-write.js";
 import { setSoundPrefs, soundPrefsOf, previewKeyboardKey, playMistake } from "../engine/sounds.js";
 import { keyboardLook, drawnLayout } from "../viz/keyboard-geometry.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat, setKeyboardAlive, dressKeyboard } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat, setKeyboardAlive, dressKeyboard, keyboardChange, seekKeyboard, setKeyboardWear } from "../viz/live-keyboard.js";
+import { cleanLife, canPlay } from "../keyboards/life.js";
+import { LAYOUT_LIST, LAYOUT_FAMILIES, layoutTitle, getLayout } from "../engine/layouts.js";
 import { heatLetters } from "../viz/key-fade.js";
-import { mountFnLayer, mountKnob, FN_ACTIONS } from "../keyboards/fn-layer.js";
+import { mountFnLayer, mountKnob } from "../keyboards/fn-layer.js";
+import { JOBS, JOB_GROUPS, KNOBS, MAX_JOBS, keyJobsOf, withKeyJobs, actsAlone, canHold, isKey, keyTitle, jobsText, cleanKeyJobs } from "../keyboards/jobs.js";
+import { ownJobs, readKeyJobs, showLayer } from "../keyboards/jobs-keys.js";
+import * as jobsMod from "../keyboards/jobs-run.js";
 import { setSoundOn } from "../util/sound-switch.js";
 import { keyboardInfo, fillKeyboards, isBoard } from "../keyboards/draw.js";
 import { speedUnit, speedValue } from "../util/speed-unit.js";
@@ -31,6 +36,14 @@ import { patchKeyboardBox } from "./settings-keyboard.js";
 import { itemById, priceOf, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, BOARDS, partOf, partsOfKind, wornFor, formOf, withPart, withBoard, ownedSet } from "../keyboards/parts.js";
 import { buildsNow, saveKeyboard, keyboardMark, restoreKeyboard, buyForKeyboard, coinsNow, readyCoins } from "../social/my-keyboard.js";
+import { isFreeId, readPlaces, writePlaces, lineOf, FREE_MAX } from "../viz/free-board.js";
+import { placesOf } from "../viz/board-forms.js";
+import { freeNow, saveFree, newFreeId } from "../social/my-keyboard.js";
+import { wearNow, cleanWear } from "../keyboards/wear.js";
+import { motionAllowed } from "../util/motion.js";
+import { mountFree } from "./keyboard-free.js";
+import { borrow, notYours, kept } from "../keyboards/try-on.js";
+import { canFeel, openMeasure } from "../keyboards/hand-measure.js";
 import { stripPic, boardPic, lightPic, wearVars } from "../keyboards/swatches.js";
 import { soundMuted } from "../util/sound-switch.js";
 import { partnerItems } from "../engine/partner-keyboards.js";
@@ -51,6 +64,7 @@ const UNDO_MAX = 20;
 
 const root = document.querySelector("[data-workbench]");
 let editId = null;           // the build being made
+let lifeDay = null;          // a day of the keyboard's life, while it is played
 let trial = null;            // what is being tried and not owned: { kind, id }
 let undo = [];               // what to put back, newest last (social/my-keyboard.js keyboardMark)
 let boardId = "";            // the board of the build being made, or "" for the plain one
@@ -82,12 +96,15 @@ const current = () => {
 function viewer() {
   const p = getActive() || {};
   if (!trial) return p;
-  return { ...p, preferences: { ...(p.preferences || {}), plainKeyboard: false }, depot: { ...(p.depot || {}), bought: { ...((p.depot || {}).bought || {}), [trial.id]: { at: new Date().toISOString(), price: 0 } } } };
+  const at = new Date().toISOString(), lent = Object.fromEntries((trial.kind === "guest" ? trial.pub.parts : [trial.id]).map((id) => [id, { at, price: 0 }])), own = p.preferences || {};
+  return { ...p, preferences: { ...own, plainKeyboard: false, ...(trial.kind === "guest" && trial.pub.free ? { freeBoards: { [trial.build.parts[0]]: trial.pub.free } } : {}) }, depot: { ...(p.depot || {}), bought: { ...((p.depot || {}).bought || {}), ...lent } } };
 }
 /* The build being made, with the trial laid over it. */
 function shownBuild() {
+  if (lifeDay) return { ...current(), parts: lifeDay.parts, settings: { ...current().settings, form: lifeDay.form || undefined } };
   const b = current();
   if (!trial) return b;
+  if (trial.kind === "guest") return { ...b, parts: trial.build.parts, settings: trial.build.settings };
   let k = { active: b.id, builds: [b] };
   if (trial.kind === "board") k = withSetting(withBoard(k, b.id, trial.id), b.id, { keycaps: null });
   else k = withPart(k, b.id, trial.kind, trial.id);
@@ -215,21 +232,69 @@ const nothing = () => h("span", { class: "wb-none" });
    once; anything else is tried. `keep` does the keeping. */
 function choose(kind, id, name, keepIt) {
   if (id && !owned.has(id)) { startTrial(kind, id); return; }
-  if (trial && trial.kind === kind) trial = null;
+  if (trial && (trial.kind === kind || trial.kind === "guest")) trial = null;
   keepIt();
 }
 
-/* Boards. */
-const boardShort = (id) => boardName(itemById(id));
+/* Boards. A board of the person's own is built key by key (pages/keyboard-free.js). */
+const boardRow = () => root.querySelector('details[data-part="board"]');
+const free = mountFree({
+  h, say, svg: $("tt-live-keyboard-svg"), layout: () => drawnLayout(prefs(), layoutNow()), buildId: () => current().id, mark: () => keyboardMark(),
+  keep: (before) => { undo = [...undo, before].slice(-UNDO_MAX); patchKeyboardBox(); }, refresh: () => refresh(), redraw: () => drawParts(),
+  open: () => boardRow().open && !trial, picker: selectField, seg: segField,
+  measure: (on) => {
+    if (!canFeel()) return h("p", { class: "wb-note", text: "On a tablet or a large phone, you can lay your hands on the screen here and have the keys set to your fingers." });
+    const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-hand-measure", text: "Measure my hands" });
+    b.addEventListener("click", () => openMeasure({ h, dialog: $("wb-hands"), onDone: on }));
+    return b;
+  },
+});
+/* A board the person made has no name of its own: they are told apart by their order. */
+const freeTitle = (id) => { const i = Object.keys(freeNow()).indexOf(id); return i > 0 ? `Your board ${i + 1}` : "Your board"; };
+const boardShort = (id) => (isFreeId(id) ? freeTitle(id) : boardName(itemById(id)));
 function boardChoices() {
   const now = trial && trial.kind === "board" ? trial.id : boardId;
   const one = (it) => ({ kind: "board", v: it.id, id: it.id, name: boardName(it), on: now === it.id, pic: boardPic(formOf(it.id)), pick: () => choose("board", it.id, boardName(it), () => pickBoard(it.id)) });
   const all = [...BOARDS, ...partnerItems()], mine = all.filter((x) => owned.has(x.id)), more = all.filter((x) => !owned.has(x.id) && (priceFor(x.id) || FEATS[x.id]));
   const plain = { kind: "board", v: "plain", name: OWN_NAMES.board, on: !now, pic: boardPic("", resolved().form), pick: () => choose("board", null, "", () => pickBoard(null)) };
-  return [grid("Your boards", [plain, ...mine.map(one)]),
+  const own = Object.keys(freeNow()).map((id) => ({ kind: "board", v: id, id, name: freeTitle(id), on: now === id, pic: boardPic(id), pick: () => choose("board", id, freeTitle(id), () => pickBoard(id)) }));
+  return [layoutField(), changeField(), ...free.fields(), grid("Your boards", [plain, ...own, ...mine.map(one)]),
     /* A whole keyboard has a form of its own; the plain one takes any of the seven shapes. */
     boardId ? null : grid("Shape", FORMS.map((f) => ({ kind: "form", v: f, name: FORM_NAMES[f], on: resolved().form === f, pic: boardPic("", f), pick: () => set({ form: f }, `Shape: ${FORM_NAMES[f]}.`) }))),
-    more.length ? grid("More boards", more.map(one)) : null];
+    more.length ? grid("More boards", more.map(one)) : null,
+    root.dataset.shelf !== undefined ? h("a", { class: "wb-note wb-link", id: "wb-shelf", href: "/keyboard/shelf/", text: "Keyboards people made" }) : null];
+}
+/* The layout is a person's, not a build's: this is the choice Settings,
+   Keyboard layout keeps, shown here because here the keys can be seen to go
+   to their new places (viz/morph.js). */
+const layoutName = layoutTitle;
+function layoutField() {
+  const sel = h("select", { id: "wb-layout", class: "wb-select" });
+  for (const fam of LAYOUT_FAMILIES) {
+    const list = LAYOUT_LIST.filter((l) => l.family === fam && l.id !== "numpad");
+    if (list.length) sel.append(h("optgroup", { label: fam }, list.map((l) => h("option", { value: l.id, text: l.name }))));
+  }
+  /* A step of the bridge is not in the list, so it is shown by its own name. */
+  if (![...sel.options].some((o) => o.value === layoutNow())) sel.prepend(h("option", { value: layoutNow(), text: layoutTitle(layoutNow()) }));
+  sel.value = layoutNow();
+  sel.addEventListener("change", () => {
+    if (!writeSetting("layout", sel.value)) { say("This browser has no room left, so that change was not kept.", true); sel.value = layoutNow(); return; }
+    patchKeyboardBox();
+    refresh();
+    const c = keyboardChange();
+    say(`Layout: ${layoutName(sel.value)}.${c && c.layout ? ` ${movedWords(c)}` : ""}`);
+  });
+  return h("div", { class: "wb-field" }, h("label", { class: "wb-field__name", for: "wb-layout", text: "Layout you type on" }), sel, h("a", { class: "wb-note wb-link", id: "wb-bridge", href: "/lessons/layout/", text: "Learn a new one a few letters at a time" }));
+}
+const movedWords = (c) => (c.moved ? `${n(c.moved)} ${c.moved === 1 ? "key" : "keys"} moved, and ${n(c.stayed)} stayed.` : c.stayed ? "Every key stayed." : "Every key is new.");
+/* After a change, what moved, and a slider back and forth through it. */
+function changeField() {
+  const c = keyboardChange();
+  /* Not for each key moved on a board being built. */
+  if (!c || (!c.layout && !trial && isFreeId(boardId))) return null;
+  const input = h("input", { type: "range", id: "wb-change", min: "0", max: "100", value: "100", class: "wb-range" });
+  input.addEventListener("input", () => { if (!seekKeyboard(Number(input.value) / 100)) input.disabled = true; });
+  return h("div", { class: "wb-field" }, h("label", { class: "wb-field__name", for: "wb-change", text: "Back and forth through the change" }), input, c.layout ? h("p", { class: "wb-note", text: movedWords(c) }) : null);
 }
 /* A board has its own colors, so choosing one puts aside the plain keyboard
    of Settings and the build's ink and paper, as choosing its keycaps does. */
@@ -273,6 +338,77 @@ function partChoices(kind, r, picOf) {
   for (const p of [...all.filter((x) => owned.has(x.id)), ...all.filter((x) => !owned.has(x.id))]) out.push({ kind, v: p.id, id: p.id, name: short(p), on: now === p.id, pic: picOf(p), pick: () => choose(kind, p.id, short(p), () => wear(kind, p.id, `${PART_NAMES[kind]}: ${short(p)}.`)) });
   return out;
 }
+/* The build as a solid thing, turned in the light (keyboards/depth.js), in the
+   colors the drawing has now. Its code loads when it is asked for. */
+let depth = null;
+const DEPTH_VIEWS = { above: [0, 1.5], typing: [0, 0.62], side: [-1.15, 0.32] };
+function depthButton() {
+  const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-depth-open", text: "See it in the light" });
+  b.addEventListener("click", openDepth);
+  return b;
+}
+/* What the solid is made from: the keys, their colors, and the stuff of the case. */
+function solidNow() {
+  const svg = $("tt-live-keyboard-svg"), who = viewer(), p = who.preferences || {}, w = seen(), base = keyboardLook(p);
+  const fill = (sel, dflt) => { const e = svg.querySelector(sel); return e ? getComputedStyle(e).fill : dflt; };
+  const a = fill(".live-kb__key--char .live-kb__cap"), colors = { a, m: fill(".live-kb__key--mod .live-kb__cap", a), s: fill(".live-kb__key--space .live-kb__cap", a), x: fill('.live-kb__key[data-accent] .live-kb__cap, .live-kb__key[data-key="_enter"] .live-kb__cap', a), case: fill(".live-kb__case", "#888") };
+  const look = { ...buildLook(p, { ...base, keys: base.keys === "letters" ? "numbers" : base.keys }, shownBuild(), w), labels: "lower" };
+  readCase();
+  return { layout: drawnLayout(p, layoutNow()), look, colors, material: caseKind, mat: w.values.mat ? getComputedStyle($("tt-live-keyboard")).getPropertyValue("--kb-mat").trim() || "#444" : "", ground: matchMedia("(prefers-color-scheme: dark)").matches || /dark/.test(getComputedStyle(document.documentElement).colorScheme.split(" ")[0]) ? 0.16 : 0.8 };
+}
+async function openDepth() {
+  const dlg = $("wb-depth"), solid = solidNow();
+  dlg.showModal();
+  let mod = null;
+  try { mod = await import("../keyboards/depth.js"); } catch { /* said below */ }
+  if (!dlg.open) return;
+  depth = mod && mod.mountDepth($("wb-depth-glass"), solid, { still: !motionAllowed() });
+  if (!depth) { dlg.close(); say("This browser cannot draw it in depth. The flat drawing shows every color.", true); return; }
+  $("wb-depth-glass").focus({ preventScroll: true });
+}
+/* Make it real (pages/make-real.js): the keyboard's files, for paper, a printer
+   and a phone. */
+let real = null;
+async function openReal() {
+  $("wb-builds").close();
+  if (trial) putBack();
+  try { real = real || await import("./make-real.js").then((m) => { m.mountReal({ $, say, name: () => current().name, places: placesNow, solid: () => { const b = solidNow(); return { ...b, look: { ...b.look, keys: "full" } }; }, picture: () => ({ host: $("tt-live-keyboard"), svg: $("tt-live-keyboard-svg") }), take: takeBoard }); return m; }); } catch { say("That could not be opened. Check your connection and try again.", true); return; }
+  $("wb-real-note").textContent = "";
+  $("wb-real").showModal();
+}
+/* Where the keys of the board on the workbench stand. */
+function placesNow() { const f = seen().form; return (isFreeId(f) && readPlaces(lineOf(f))) || placesOf(f, drawnLayout(prefs(), layoutNow())); }
+/* A board from a file, worn at once and kept with the person's own. Says what went wrong, or nothing. */
+function takeBoard(places) {
+  const before = keyboardMark();
+  if (!saveFree(newFreeId(), writePlaces(places), current().id)) return Object.keys(freeNow()).length >= FREE_MAX ? `You have ${FREE_MAX} boards of your own. Delete one to open another.` : "That board has too few keys, too many, or keys far from the rest. A board has 10 to 120.";
+  undo = [...undo, before].slice(-UNDO_MAX); patchKeyboardBox(); refresh();
+  return "";
+}
+$("wb-depth").addEventListener("close", () => { if (depth) depth.close(); depth = null; const old = $("wb-depth-glass"), fresh = old.cloneNode(false); old.replaceWith(fresh); });
+for (const b of document.querySelectorAll("[data-depth-view]")) b.addEventListener("click", () => depth && depth.view(...DEPTH_VIEWS[b.dataset.depthView]));
+/* Its life, from the first day it was changed to now: each day's keyboard in
+   turn, moving into the next (keyboards/life.js, viz/morph.js). */
+let lifeRun = 0;
+async function playLife() {
+  const mine = ++lifeRun, days = cleanLife(prefs().keyboardLife), wait = (ms) => new Promise((r) => setTimeout(r, ms)), told = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  $("wb-life").setAttribute("aria-pressed", "true");
+  for (const day of days) { if (mine !== lifeRun) return; lifeDay = day; drawKeyboard(); say(`${told(day.d)}.`, false); $("wb-life-day").textContent = told(day.d); await wait(1500); }
+  if (mine === lifeRun) stopLife("That is your keyboard today.");
+}
+function stopLife(words) { lifeRun++; lifeDay = null; drawKeyboard(); const b = $("wb-life"); if (b) { b.setAttribute("aria-pressed", "false"); $("wb-life-day").textContent = ""; } if (words) say(words); }
+function lifeField() {
+  if (!canPlay(prefs().keyboardLife)) return null;
+  const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-life", "aria-pressed": lifeDay ? "true" : "false", text: "Play its life" });
+  b.addEventListener("click", () => (lifeDay ? stopLife("Stopped.") : playLife()));
+  return h("div", { class: "wb-pair" }, b, h("span", { class: "wb-note wb-life-day", id: "wb-life-day", "aria-hidden": "true" }));
+}
+/* The same caps, new again. */
+function freshCaps() {
+  const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-wear-new", text: "Make them new again" });
+  b.addEventListener("click", () => { writePreference("capWear", null, { quiet: true }); say("Your keycaps are new again."); refresh(); });
+  return b;
+}
 /* A strip of three caps in a case, in the colors the choice would give. */
 function capsStrip(over) {
   const v = seen().values, r = seenBuild(), pic = stripPic();
@@ -284,12 +420,14 @@ const lowFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
 const PARTS = {
   board: { value: (r) => (boardId ? boardShort(boardId) : r.form === "staggered" ? OWN_NAMES.board : FORM_NAMES[r.form]), body: () => boardChoices() },
-  case: { value: () => valueOf("case"), body: (r) => [grid("Case", partChoices("case", r, (p) => capsStrip({ case: p ? p.value : "" })))] },
+  case: { value: () => valueOf("case"), body: (r) => [grid("Case", partChoices("case", r, (p) => capsStrip({ case: p ? p.value : "" }))), h("div", { class: "wb-pair" }, depthButton()), lifeField()] },
   keycaps: {
     value: (r) => (worn().ids.keycaps ? valueOf("keycaps") : ownCaps(r) ? BOARD_CAPS : "Ink and paper") + (worn().ids.profile ? `, ${lowFirst(valueOf("profile"))}` : ""),
     body: (r) => [
       grid("Colors", partChoices("keycaps", r, (p, own) => capsStrip(p ? { keycaps: p.value } : { keycaps: "", board: own === "board" ? boardId : "" }))),
       grid("Profile", partChoices("profile", r, (p) => (p ? portrait(p.id) : nothing()))),
+      switchRow("wb-wear", "Let the keycaps wear", prefs().capWearOff !== true, (on) => { writePreference("capWearOff", !on, { quiet: true }); say(on ? "Your keycaps take a slight shine where you type most." : "Your keycaps stay as new."); refresh(); }),
+      Object.keys(cleanWear(prefs().capWear).n).length ? h("div", { class: "wb-pair" }, freshCaps()) : null,
     ],
   },
   legends: {
@@ -302,7 +440,7 @@ const PARTS = {
   },
   keys: {
     value: () => (worn().ids.artisan ? `${valueOf("artisan")} on Escape` : "None"),
-    body: (r) => [grid("On Escape", partChoices("artisan", r, (p) => (p ? portrait(p.id) : nothing())))],
+    body: (r) => [...jobFields(), grid("On Escape", partChoices("artisan", r, (p) => (p ? portrait(p.id) : nothing())))],
   },
   lights: {
     value: (r) => LIGHT_NAMES[r.light.mode],
@@ -319,7 +457,6 @@ const PARTS = {
         MOVING_LIGHTS.includes(m) ? segField(SPEEDS, r.light.speed, SPEED_NAMES, (v) => set({ light: { speed: v } }, `Speed: ${SPEED_NAMES[v]}.`), "Speed") : null,
         switchRow("wb-under", "Underglow", !!r.underglow, (on) => set({ underglow: on ? (r.underglow || "accent") : null }, `Underglow ${on ? "on" : "off"}.`)),
         r.underglow ? swatches(r.underglow, (v) => set({ underglow: v }, `Underglow color: ${COLOR_NAMES[v]}.`), "Underglow color") : null,
-        switchRow("wb-fn", "Show the settings keys", fnSwitch, (on) => { fnSwitch = on; fn.setSwitch(on); say(on ? "Settings keys shown on the number row." : "Settings keys hidden."); }),
       ];
     },
   },
@@ -349,6 +486,7 @@ const PARTS = {
   feel: {
     value: (r) => `${FEEL_NAMES[r.feel]}, ${DEPTH_NAMES[r.depth].toLowerCase()}`,
     body: (r) => [
+      h("a", { class: "wb-note wb-link", id: "wb-hands-link", href: "/keyboard/your-hands/", text: "Set the keys to your hands" }),
       segField(FEELS, r.feel, FEEL_NAMES, (v) => set({ feel: v }, `Feel: ${FEEL_NAMES[v]}.`), "Feel"),
       segField(DEPTHS, r.depth, DEPTH_NAMES, (v) => set({ depth: v }, `Depth: ${DEPTH_NAMES[v]}.`), "Depth"),
     ],
@@ -396,7 +534,14 @@ function putBack(text) {
 function drawTrying() {
   const box = $("wb-trying");
   box.hidden = !trial;
+  $("wb-keep").hidden = !trial || trial.kind !== "guest";
   if (!trial) return;
+  if (trial.kind === "guest") {
+    const rest = notYours(trial, owned), names = rest.map((id) => nameOfThing(id));
+    $("wb-buy").hidden = $("wb-earn").hidden = true;
+    $("wb-trying-line").replaceChildren(h("b", { text: `Trying ${guestName()}.` }), rest.length ? ` ${rest.length === 1 ? "One part is" : `${n(rest.length)} parts are`} not yours: ${names.map(lowFirst).join(", ")}. Keep it, and the rest is a build of your own.` : " Keep it, and it is a build of your own.");
+    return;
+  }
   const price = priceFor(trial.id), feat = FEATS[trial.id], line = $("wb-trying-line"), buy = $("wb-buy"), earn = $("wb-earn");
   const short$ = price ? price - coinsNow() : 0;
   const name = tryName(trial.id);
@@ -404,6 +549,17 @@ function drawTrying() {
   buy.hidden = !price || short$ > 0;
   buy.textContent = price ? `Buy for ${n(price)}` : "";
   earn.hidden = !price || short$ <= 0;
+}
+const guestName = () => (trial.by ? `${trial.by}'s keyboard` : "another person's keyboard");
+/* Keep a lent keyboard as a build of one's own (keyboards/try-on.js). */
+function keepGuest() {
+  const g = trial, before = keyboardMark(); if (!g || g.kind !== "guest") return;
+  const made = kept(buildsNow(), g, owned);
+  if (!made) { say("You have six builds. Delete one to keep this one.", true); return; }
+  if (g.pub.free && Object.keys(freeNow()).length >= FREE_MAX) { say(`You have ${FREE_MAX} boards of your own. Delete one to keep this one.`, true); return; }
+  if (!saveKeyboard(made.kb) || (g.pub.free && !saveFree(newFreeId(), g.pub.free, made.id))) { restoreKeyboard(before); say("This browser could not save that. Try again.", true); return; }
+  trial = null; editId = made.id; undo = [...undo, before].slice(-UNDO_MAX); patchKeyboardBox(); refresh();
+  say(`Kept as ${current().name}. It is a build of your own.`); $("wb-name").focus({ preventScroll: true });
 }
 let buying = false;
 async function buyTrial() {
@@ -480,6 +636,7 @@ function fillPart(d, part, r) {
   if (body.querySelector("[data-kb]")) fillKeyboards(body);
 }
 for (const d of root.querySelectorAll("details[data-part]")) {
+  if (d.dataset.part === "board") d.addEventListener("toggle", () => free.paint());
   d.addEventListener("toggle", () => { if (d.open && d.dataset.stale === "1") fillPart(d, PARTS[d.dataset.part], resolved()); });
 }
 
@@ -490,7 +647,7 @@ function drawKeyboard() {
   /* Every legend shows here: the fading keyboard needs a run's learning.
      The number row always shows, since the settings keys live on it. */
   const look = { ...buildLook(p, { ...base, keys: base.keys === "letters" ? "numbers" : base.keys }, b, w), stage: stageFor(w.values), labels: base.labels === "fading" ? "lower" : base.labels };
-  const layout = drawnLayout(p, layoutNow());
+  const layout = lifeDay && getLayout(lifeDay.layout) ? lifeDay.layout : drawnLayout(p, layoutNow());
   mountLiveKeyboard(layout, look);
   /* Heat reads the profile's key numbers once, as a run does. */
   try { setKeyboardHeat(heatLetters(getActive(), layout)); } catch { setKeyboardHeat({}); }
@@ -504,67 +661,160 @@ function drawKeyboard() {
   /* What is alive in the board (release K8): it plays here between runs. */
   setKeyboardAlive(aliveOf(who, b));
   colorExtras($("tt-live-keyboard"), w.values);
+  /* Caps that are only being tried are new. */
+  setKeyboardWear(trial && ["board", "keycaps", "profile", "guest"].includes(trial.kind) ? null : wearNow(p, w));
   showLiveKeyboard(true);
   highlightChar(LINE[pos] || null);
   drawFn();
   const names = PART_KINDS.filter((k) => w.ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${short(partOf(w.ids[k])).toLowerCase()}`);
   if (w.ids.board) names.unshift(`board ${boardShort(w.ids.board).toLowerCase()}`);
-  $("wb-describe").textContent = `${describeBuild(r, { keys: "Press keys on the line below to see it at work.", parts: names })}${trial ? ` Trying ${tryName(trial.id)}.` : ""}`;
+  $("wb-describe").textContent = `${describeBuild(r, { keys: "Press keys on the line below to see it at work.", parts: names })}${trial ? ` Trying ${trial.kind === "guest" ? guestName() : tryName(trial.id)}.` : ""}`;
   const svg = $("tt-live-keyboard-svg");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-labelledby", "wb-describe");
 }
 
-/* ---- the settings keys: the Fn layer and the knob (release K6) ----
-   Only here: no Fn shortcut exists on the typing page. */
+/* ---- the keys with jobs, and the knob (keyboards/jobs.js) ---- */
 const clamp01 = (v) => Math.max(0, Math.min(1, Math.round(v * 100) / 100));
 const volumeNow = () => (typeof prefs().soundVolume === "number" ? prefs().soundVolume : 0.5);
-const setVolume = (v) => { writePreference("soundVolume", clamp01(v), { quiet: true }); syncSound(); };
 /* The light a person may use, in the list's order: the free ones and the sold ones they own. */
 const usableLights = () => LIGHT_MODES.filter((m) => { const part = soldPart(m); return !part || owned.has(part.id) || deskLight(m); });
-function doFn(i) {
-  const r = seenBuild(), a = FN_ACTIONS[i];
-  if (!a) return;
-  if (i === 0 || i === 1) {
-    const at = BRIGHTNESS.indexOf(r.light.brightness) + (i === 0 ? -1 : 1);
-    const v = BRIGHTNESS[Math.max(0, Math.min(BRIGHTNESS.length - 1, at))];
-    set({ light: { brightness: v } }, `Brightness: ${BRIGHT_NAMES[v]}.`);
-  } else if (i === 2 || i === 3) {
-    const list = usableLights(), at = list.indexOf(r.light.mode);
-    const v = list[(Math.max(0, at) + (i === 2 ? list.length - 1 : 1)) % list.length];
-    if (trial && trial.kind === "lights") trial = null;
-    chooseLight(v, `Lights: ${LIGHT_NAMES[v]}.`);
-  } else if (i === 4 || i === 5) {
-    const v = clamp01(volumeNow() + (i === 4 ? -0.1 : 0.1));
-    setVolume(v);
-    if (knob) knob.refresh();
-    say(`Volume: ${Math.round(v * 100)} percent.`);
-  } else if (i === 6) {
-    writePreference("soundMuted", true); syncSound(); drawSoundLine(); say("Sound off.");
-  } else {
-    turnSoundOn(true);
+const jobsNow = () => keyJobsOf(prefs());
+/* Do a key's jobs here: the lights are those of the build being made, and the
+   rest is done as on any page (keyboards/jobs-run.js). */
+async function doJobs(list) {
+  const words = [];
+  for (const id of list) {
+    const r = seenBuild();
+    if (id === "dim" || id === "lit") {
+      const at = BRIGHTNESS.indexOf(r.light.brightness) + (id === "dim" ? -1 : 1), v = BRIGHTNESS[Math.max(0, Math.min(BRIGHTNESS.length - 1, at))];
+      set({ light: { brightness: v } }, `Brightness: ${BRIGHT_NAMES[v]}.`);
+      words.push(`Brightness: ${BRIGHT_NAMES[v].toLowerCase()}.`);
+    } else if (id === "prev" || id === "next") {
+      const all = usableLights(), at = all.indexOf(r.light.mode), v = all[(Math.max(0, at) + (id === "prev" ? all.length - 1 : 1)) % all.length];
+      if (trial && trial.kind === "lights") trial = null;
+      chooseLight(v, `Lights: ${LIGHT_NAMES[v]}.`);
+      words.push(`Lights: ${LIGHT_NAMES[v].toLowerCase()}.`);
+    } else if (id === "on") { await turnSoundOn(true); words.push("Sound on."); }
+    else if (id === "off") { writePreference("soundMuted", true, { quiet: true }); syncSound(); drawSoundLine(); if (knob) knob.refresh(); words.push("Sound off."); }
+    else {
+      const w = await jobsMod.runJobs([id]);
+      if (w) words.push(w);
+      syncSound(); drawSoundLine(); if (knob) knob.refresh();
+    }
   }
+  say(words.join(" "));
 }
+ownJobs({ run: doJobs, onHold: (on) => fn && fn.setSwitch(on || fnSwitch) });
+
+/* The knob turns one thing, chosen under Single keys. */
+const knobGet = () => { const k = jobsNow().knob; if (k === "light") return BRIGHTNESS.indexOf(seenBuild().light.brightness) / (BRIGHTNESS.length - 1); return k === "volume" ? volumeNow() : jobsMod.KNOB[k].get(); };
+function knobSet(v) {
+  const k = jobsNow().knob;
+  if (k === "light") { const b = BRIGHTNESS[Math.round(v * (BRIGHTNESS.length - 1))]; if (b !== seenBuild().light.brightness) set({ light: { brightness: b } }, `Brightness: ${BRIGHT_NAMES[b]}.`); return; }
+  if (k === "volume") { writePreference("soundVolume", clamp01(v), { quiet: true }); syncSound(); say(`Volume: ${Math.round(v * 100)} percent.`); return; }
+  jobsMod.KNOB[k].set(v).then(say);
+}
+
+/* The choices: a key, its jobs, the key to hold, and what the knob turns. */
+let jobKeyAt = "KeyN", listening = "";
+function saveJobs(next, words) {
+  if (!writePreference("keyJobs", next, { quiet: true })) { say("This browser has no room left, so that change was not kept.", true); return; }
+  readKeyJobs();
+  say(words);
+  drawFn();
+  drawParts();
+}
+/* A drawn key's own letter, where it has one. */
+const capOf = (code) => { const g = document.querySelector(`#tt-live-keyboard-svg [data-code="${CSS.escape(code)}"]`); return g ? { drawn: true, base: g.dataset.base || "" } : { drawn: false, base: "" }; };
+const titleOf = (code) => keyTitle(code, capOf(code).base);
+function selectField(id, label, options, value, onPick) {
+  const sel = h("select", { id, class: "wb-select" }, options);
+  sel.value = value;
+  sel.addEventListener("change", () => onPick(sel.value));
+  return h("div", { class: "wb-field" }, h("label", { class: "wb-field__name", for: id, text: label }), sel);
+}
+const jobOptions = (none) => [h("option", { value: "", text: none }), ...JOB_GROUPS.map(([g, list]) => h("optgroup", { label: g }, Object.entries(list).map(([id, [name]]) => h("option", { value: id, text: name }))))];
+function jobFields() {
+  const { keys, hold, knob: turns } = jobsNow(), kept = cleanKeyJobs(prefs().keyJobs);
+  const drawn = [...document.querySelectorAll("#tt-live-keyboard-svg [data-code]")].map((g) => g.dataset.code).filter((c) => isKey(c) && c !== hold);
+  const codes = [...new Set([...drawn, ...Object.keys(kept.keys), jobKeyAt])].filter((c) => isKey(c) && c !== hold);
+  if (!codes.includes(jobKeyAt)) jobKeyAt = codes[0];
+  const list = keys[jobKeyAt] || [], out = [];
+  const opt = (c) => h("option", { value: c, text: `${titleOf(c)}${keys[c] ? `: ${jobsText(keys[c])}` : ""}` });
+  out.push(selectField("wb-job-key", "Give a key a job", codes.map(opt), jobKeyAt, (v) => { jobKeyAt = v; drawParts(); }));
+  const listen = h("button", { type: "button", class: "btn wb-listen", id: "wb-job-press", "aria-pressed": listening === "key" ? "true" : "false", text: listening === "key" ? "Now press the key" : "Press the key instead" });
+  listen.addEventListener("click", () => listenFor("key"));
+  out.push(listen);
+  for (let i = 0; i <= Math.min(list.length, MAX_JOBS - 1); i++) {
+    out.push(selectField(`wb-job-${i}`, i ? "And then" : "Its job", jobOptions(i ? "Nothing more" : "None"), list[i] || "", (v) => {
+      const next = [...list]; if (v) next[i] = v; else next.splice(i, 1);
+      const done = [...new Set(next)];
+      saveJobs(withKeyJobs(prefs(), jobKeyAt, done), done.length ? `${titleOf(jobKeyAt)}: ${jobsText(done)}.` : `${titleOf(jobKeyAt)} has no job.`);
+    }));
+  }
+  out.push(h("p", { class: "wb-note", id: "wb-job-note", text: !list.length ? "" : actsAlone(jobKeyAt) ? `${titleOf(jobKeyAt)} types nothing, so its job works on every page, whenever you press it.` : `Its job works while ${hold ? `you hold ${titleOf(hold)}, on every page, or while ` : ""}the jobs show here, so your typing is never disturbed.` }));
+  const holdBtn = h("button", { type: "button", class: "btn wb-listen", id: "wb-hold-press", "aria-pressed": listening === "hold" ? "true" : "false", text: listening === "hold" ? "Now press the key to hold" : hold ? "Choose another key to hold" : "Choose a key to hold" });
+  holdBtn.addEventListener("click", () => listenFor("hold"));
+  const off = hold ? h("button", { type: "button", class: "btn wb-listen", id: "wb-hold-off", text: `Stop using ${titleOf(hold)}` }) : null;
+  if (off) off.addEventListener("click", () => { const k = cleanKeyJobs(prefs().keyJobs); delete k.hold; saveJobs(k, "No key is held for the jobs."); });
+  out.push(h("div", { class: "wb-field", role: "group", "aria-label": "A key to hold" }, h("p", { class: "wb-field__name", text: "A key to hold", "aria-hidden": "true" }),
+    h("p", { class: "wb-note", text: hold ? `Hold ${titleOf(hold)} on any page, and the keys do their jobs.` : "Hold one key of your own, such as Menu or a spare F key, and the letters do their jobs on every page. A page cannot see a keyboard's own Fn key." }), h("div", { class: "wb-pair" }, holdBtn, off)));
+  if (seen().form === "75") out.push(selectField("wb-knob-turns", "The knob turns", Object.entries(KNOBS).map(([v, t]) => h("option", { value: v, text: t })), turns, (v) => saveJobs({ ...cleanKeyJobs(prefs().keyJobs), knob: v }, `The knob turns: ${KNOBS[v].toLowerCase()}.`)));
+  if (padMod) out.push(padMod.padField({ h, say, select: selectField, options: jobOptions, redraw: () => drawParts() }));
+  else if (navigator.requestMIDIAccess) { const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-pad", text: "Use a pad of knobs" }); b.addEventListener("click", openPad); out.push(h("div", { class: "wb-field" }, h("p", { class: "wb-note", text: "A pad of knobs made for music can turn the volume and the text size, and its buttons can do jobs." }), b)); }
+  out.push(switchRow("wb-fn", "Show the jobs on the keys", fnSwitch, (on) => { fnSwitch = on; fn.setSwitch(on); say(on ? "The keys show their jobs." : "The keys show their letters."); }));
+  return out;
+}
+/* A pad of knobs made for music (keyboards/knob-pad.js). Its code loads, and the
+   browser asks, when the person presses the button. */
+let padMod = null;
+async function openPad() {
+  try { const m = await import("../keyboards/knob-pad.js"); if (!(await m.askPad())) { say("The browser was not allowed to use it. You can allow it in the browser's settings for this site.", true); return; } padMod = m; }
+  catch { say("That could not be opened. Try again.", true); return; }
+  drawParts(); say(padMod.padNames().length ? `Connected: ${padMod.padNames().join(", ")}.` : "No pad is connected yet. Plug one in.");
+}
+/* Listen for one key of the person's own: what the browser is told of it is
+   what can be used, and some keys never reach a page. */
+function listenFor(what) { listening = listening === what ? "" : what; say(listening ? "Press the key now." : "Stopped listening."); drawParts(); }
+window.addEventListener("keydown", (e) => {
+  if (!listening || e.key === "Tab") return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const what = listening, code = e.code;
+  if (e.key === "Escape") { listenFor(what); return; }
+  if (!isKey(code)) { say("Your computer keeps that key for itself, or a page cannot name it. Try another.", true); return; }
+  if (what === "hold" && !canHold(code)) { say(`${titleOf(code)} is needed for typing. Choose a key that types nothing.`, true); return; }
+  listening = "";
+  if (what === "hold") { saveJobs({ ...cleanKeyJobs(prefs().keyJobs), hold: code }, `Hold ${titleOf(code)} to use the jobs.`); return; }
+  jobKeyAt = code;
+  drawParts();
+  say(`${titleOf(code)} is chosen. Give it a job.`);
+  const s = $("wb-job-0"); if (s) s.focus({ preventScroll: true });
+}, true);
+/* A press on a drawn key chooses it, while its row is open. */
+$("tt-live-keyboard-svg").addEventListener("click", (e) => {
+  const g = e.target.closest && e.target.closest("[data-code]"), row = root.querySelector('details[data-part="keys"]');
+  if (!g || !row || !row.open || (fn && fn.shown) || !isKey(g.dataset.code)) return;
+  jobKeyAt = g.dataset.code;
+  drawParts();
+});
+
 function drawFn() {
   const host = $("tt-live-keyboard"), svg = $("tt-live-keyboard-svg");
   if (!fn) {
-    fn = mountFnLayer({ host, svg, onAction: doFn, onHold: () => {}, onShow: (on) => { const s = $("wb-fn-strip"); if (s) s.hidden = !on; } });
+    fn = mountFnLayer({ host, svg, onAction: (code) => { const l = jobsNow().keys[code]; if (l) doJobs(l); }, onHold: () => {},
+      jobs: () => Object.fromEntries(Object.entries(jobsNow().keys).map(([c, l]) => [c, { short: JOBS[l[0]].short }])),
+      onShow: (on) => { showLayer(on); const s = $("wb-fn-strip"); if (s) s.hidden = !on; } });
     fn.setSwitch(fnSwitch);
-    /* With the layer shown, the real keys 1 to 8 do what their second
-       legends say. Captured before the line to type on sees them. */
-    document.addEventListener("keydown", (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-      const i = fn.actionOf(e.code);
-      if (i < 0) return;
-      e.preventDefault(); e.stopImmediatePropagation();
-      doFn(i);
-    }, true);
   }
+  /* Each word on a cap again, as text: on a phone it is too small to read there. */
+  const strip = $("wb-fn-strip");
+  if (strip) strip.textContent = `With the jobs shown: ${Object.entries(jobsNow().keys).filter(([c]) => capOf(c).drawn).map(([c, l]) => `${titleOf(c)} ${JOBS[l[0]].short}`).join(", ")}.`;
   fn.paint();
   /* The knob belongs to a 75 percent board: it is beside the line when the build has one. */
   const has75 = seen().form === "75";
   if (has75) {
-    if (!knob) knob = mountKnob({ host: $("wb-line-row"), label: "Volume", get: volumeNow, set: (v) => { setVolume(v); say(`Volume: ${Math.round(v * 100)} percent.`); } });
+    if (!knob) knob = mountKnob({ host: $("wb-line-row"), label: () => KNOBS[jobsNow().knob], get: knobGet, set: knobSet });
     knob.draw();
   } else if (knob) knob.remove();
 }
@@ -576,12 +826,12 @@ function drawLine() {
 /* The sound of the build being made (release K4), when Sound is on: the
    feel is the build's and the case is its board's. The code that reads them
    loads here, once, and the case is read again as the page redraws. */
-let caseKind = "plastic", feelNow = "linear", toneNow = "", voiceMod = null;
-const heard = () => ({ feel: feelNow, material: caseKind, tone: toneNow });
+let caseKind = "plastic", feelNow = "linear", toneNow = "", makeNow = {}, voiceMod = null;
+const heard = () => ({ feel: feelNow, material: caseKind, tone: toneNow, make: makeNow });
 /* The case is the build's own where it wears one, else its board's;
    the voice is the one the build wears (release K5). */
 function readCase() {
-  if (voiceMod) { try { const v = voiceMod.voiceOf(viewer(), shownBuild()); caseKind = v.material; toneNow = v.tone; } catch { caseKind = "plastic"; toneNow = ""; } }
+  if (voiceMod) { try { const v = voiceMod.voiceOf(viewer(), shownBuild()); caseKind = v.material; toneNow = v.tone; makeNow = v.make; } catch { caseKind = "plastic"; toneNow = ""; } }
 }
 /* Can the keys be heard here? The games' own sounds do not count. */
 function keysHeard() { const p = prefs(); return !soundMuted(p) && !!p.soundTheme && p.soundTheme !== "off"; }
@@ -675,11 +925,14 @@ function askDelete() {
 
 /* ---- all of it ---- */
 function refresh() {
+  /* A change while its life is played ends the playing. */
+  if (lifeDay) { lifeRun++; lifeDay = null; }
   if (!current()) return;
   editId = current().id;
   owned = ownedSet(getActive());
   readBoard(); readCase(); syncSound(); feelNow = seenBuild().feel;
-  drawKeyboard(); drawParts(); drawName(); drawBuilds(); drawTrying(); drawSoundLine();
+  free.wear(!trial && isFreeId(boardId) ? boardId : "");
+  drawKeyboard(); drawParts(); free.paint(); drawName(); drawBuilds(); drawTrying(); drawSoundLine();
   const on = $("wb-show-kb");
   if (on) on.checked = prefs().showVirtualKeyboard === true;
 }
@@ -696,6 +949,7 @@ function wire() {
     refresh();
   });
   $("wb-buy").addEventListener("click", buyTrial);
+  $("wb-keep").addEventListener("click", keepGuest);
   $("wb-putback").addEventListener("click", () => { const t = trial; putBack(); const b = t && document.querySelector(`#wb-rows .wb-choice[data-k^="${t.kind}:"][aria-pressed="true"]`); (b || $("wb-name")).focus({ preventScroll: true }); });
   $("wb-sound").addEventListener("change", (e) => turnSoundOn(e.target.checked));
   for (const b of document.querySelectorAll("[data-wb-back]")) b.addEventListener("click", () => { showPane("wb-builds-main"); $("wb-rename").focus(); });
@@ -741,6 +995,7 @@ function wire() {
     if (k.active !== current().id) keep(withActive(k, current().id), { canUndo: false });
     if (prefs().showVirtualKeyboard !== true) { writePreference("showVirtualKeyboard", true); patchKeyboardBox(); }
   });
+  $("wb-real-go").addEventListener("click", openReal);
   /* Save a picture (release K7): the keyboard as it is drawn, as a PNG file. */
   $("wb-save").addEventListener("click", async () => {
     const b = current();
@@ -797,7 +1052,10 @@ const learnPartners = () => knowDeskPartner(getActive()).then((known) => { if (k
 
 wire();
 drawLine();
+/* A keyboard lent from a public page is tried as soon as the workbench opens. */
+trial = borrow();
 refresh();
+if (trial) say(`Trying ${guestName()}. Nothing is saved until you keep it.`);
 learnPartners();
 readyCoins().then((kept) => { if (kept && trial) drawTrying(); });
 

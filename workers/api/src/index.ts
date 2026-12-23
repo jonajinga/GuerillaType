@@ -33,6 +33,7 @@ import * as social from "./social/routes.js";
 import * as pictures from "./social/pictures.js";
 import * as codenameFlag from "./social/codename-flag.js";
 import * as worn from "./social/worn.js";
+import * as keyboardShelf from "./social/keyboard-shelf.js";
 import * as inbox from "./social/inbox.js";
 import * as friendAsks from "./social/friend-asks.js";
 import * as duels from "./social/duels.js";
@@ -480,6 +481,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Coins for testing (migration 0082): the owner's desk tool. See
   // src/social/test-coins.ts.
   // Badges the owner gives by hand (migration 0108): src/profile/badges.ts.
+  /* The shelf of keyboards made by people here (social/keyboard-shelf.ts). */
+  if (m === "GET" && pathname === "/keyboards/shelf") return keyboardShelf.list(request, env, ctx);
+  if (m === "GET" && pathname === "/desk/keyboard-shelf") return keyboardShelf.deskList(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/keyboard-shelf") return keyboardShelf.deskPut(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/keyboard-shelf/remove") return keyboardShelf.deskRemove(request, env, ctx);
   if (m === "GET" && pathname === "/desk/badges") return deskBadges.deskList(request, env, ctx);
   if (m === "POST" && pathname === "/desk/badges") return deskBadges.deskGive(request, env, ctx);
   if (m === "DELETE" && pathname === "/desk/badges") return deskBadges.deskTake(request, env, ctx);
@@ -502,6 +508,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/trade/buy") return tradingPost.buy(request, env, ctx);
   if (m === "POST" && pathname === "/trade/quarters") return tradingPost.buyQuarters(request, env, ctx);
   if (m === "POST" && pathname === "/trade/sell") return tradingPost.sell(request, env, ctx);
+  if (m === "GET" && pathname === "/trade/listings") return tradingPost.listed(request, env);
   if (m === "POST" && pathname === "/trade/listings") return tradingPost.list(request, env, ctx);
   const tradeWithdraw = match(pathname, "/trade/listings/:id/withdraw");
   if (tradeWithdraw && m === "POST") return tradingPost.withdraw(request, env, ctx, tradeWithdraw.id!);

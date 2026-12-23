@@ -9,10 +9,13 @@ import { getActive, updateActive } from "../profiles.js";
 import { settledKeyboard, mirrorBoard, boardIn, withBoard, wornFor } from "../keyboards/parts.js";
 import { myLedger, buyItem, recordBought } from "./my-outfit.js";
 import { priceOf } from "../engine/depot.js";
+import { withToday } from "../keyboards/life.js";
+import { isFreeId, readPlaces, cleanFree, know, FREE_MAX } from "../viz/free-board.js";
 import { BUILDS_MAX, buildsOf, defaultBuild, nextName, withActive, withNewBuild } from "../keyboards/build.js";
 
 /* The event the desk of a room listens for (social/my-quarters.js). */
 const announce = () => { try { window.dispatchEvent(new CustomEvent("gt:quarters")); } catch { /* no window */ } };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const copy = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 
 /* The builds as they stand, the one default build where there are none. */
@@ -23,12 +26,13 @@ export const boardNow = (p = getActive()) => wornFor(p).ids.board || "";
 /* What Undo needs to put things back: the builds and the old place. */
 export function keyboardMark(p = getActive()) {
   const prefs = (p && p.preferences) || {};
-  return { keyboard: copy(prefs.keyboard), place: ((prefs.quarters || {}).places || {}).keyboard };
+  return { keyboard: copy(prefs.keyboard), free: copy(prefs.freeBoards), place: ((prefs.quarters || {}).places || {}).keyboard };
 }
 export function restoreKeyboard(mark) {
   const saved = updateActive((p) => {
     p.preferences = p.preferences || {};
     if (mark.keyboard === undefined) delete p.preferences.keyboard; else p.preferences.keyboard = copy(mark.keyboard);
+    if (mark.free === undefined) delete p.preferences.freeBoards; else p.preferences.freeBoards = copy(mark.free);
     const q = p.preferences.quarters || {}, places = { ...(q.places || {}) };
     if (places.keyboard !== mark.place) {
       if (mark.place === undefined) delete places.keyboard; else places.keyboard = mark.place;
@@ -48,6 +52,8 @@ export function saveKeyboard(next, also) {
     p.preferences = p.preferences || {};
     p.preferences.keyboard = next;
     mirrorBoard(p.preferences);
+    /* What it looks like today, for the keyboard's life (keyboards/life.js). */
+    p.preferences.keyboardLife = withToday(p.preferences.keyboardLife, next, (p.settings || {}).layout, today());
     if (also) also(p.preferences);
     return p;
   });
@@ -117,3 +123,29 @@ export async function buyForKeyboard(it) {
     }
   } catch { return { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." }; }
 }
+
+/* The boards a person made (viz/free-board.js), in preferences.freeBoards.
+   A new one is worn by the build in the same write; one deleted is taken off
+   every build, which goes back to the plain keyboard. */
+export const freeNow = (p = getActive()) => cleanFree(((p && p.preferences) || {}).freeBoards);
+export function saveFree(id, line, buildId) {
+  if (!isFreeId(id) || !readPlaces(line)) return false;
+  const have = freeNow();
+  if (!have[id] && Object.keys(have).length >= FREE_MAX) return false;
+  know(id, line);
+  const put = (prefs) => { prefs.freeBoards = { ...cleanFree(prefs.freeBoards), [id]: line }; };
+  if (buildId) return saveKeyboard(withBoard(buildsNow(), buildId, id), (prefs) => { put(prefs); if (prefs.plainKeyboard === true) prefs.plainKeyboard = false; });
+  const saved = updateActive((p) => { p.preferences = p.preferences || {}; put(p.preferences); return p; });
+  if (saved) announce();
+  return !!saved;
+}
+export function dropFree(id) {
+  const k = buildsNow();
+  let next = k;
+  for (const b of k.builds) if (boardIn(b) === id) next = withBoard(next, b.id, null);
+  const ok = saveKeyboard(next, (prefs) => { const all = cleanFree(prefs.freeBoards); delete all[id]; prefs.freeBoards = all; });
+  if (ok) know(id, null);
+  return ok;
+}
+export const newFreeId = () => { const have = freeNow(); for (let i = 0; i < 40; i++) { const id = `free-${Math.random().toString(36).slice(2, 8).padEnd(4, "0")}`; if (!have[id]) return id; } return `free-${Date.now().toString(36)}`; };
+

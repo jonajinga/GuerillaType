@@ -32,7 +32,7 @@
 import { LAYOUTS, NUMPAD_KEYS, layoutRows } from "../engine/layouts.js";
 import { inkMix } from "./ink-ramp.js";
 import { keyMastery } from "./key-numbers.js";
-import { BOARD_FORMS, boardCaps, casesOf } from "../viz/board-forms.js";
+import { isForm, boardCaps, casesOf } from "../viz/board-forms.js";
 
 const GAP = 4;
 const isLetter = (ch) => /\p{L}/u.test(ch);
@@ -68,7 +68,7 @@ export function renderKeyboard(svg, keys, opts = {}) {
   svg.dataset.layered = layered ? opts.layer : "";
   /* A whole keyboard, where each of its keys has room for a letter. */
   const EDGE = 10;
-  const made = !isNumpad && !layered && BOARD_FORMS.includes(opts.form) ? boardCaps(opts.form, LAYOUTS[layout] ? layout : "qwerty") : null;
+  const made = !isNumpad && !layered && isForm(opts.form) ? boardCaps(opts.form, LAYOUTS[layout] ? layout : "qwerty") : null;
   const boardKey = made ? Math.min(52, (avail - 2 * EDGE + GAP) / made.width - GAP) : 0;
   const board = boardKey >= 20 ? made : null;
   if (board) svg.dataset.form = opts.form; else delete svg.dataset.form;

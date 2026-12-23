@@ -102,6 +102,7 @@ const ICONS = {
   "/highlights/": "highlighter",
   "/you/picture/": "image",
   "/keyboard/": "keyboard",
+  "/lessons/layout/": "shuffle",
   "/settings/": "settings",
 };
 
@@ -143,6 +144,7 @@ const TIPS = {
   "/lessons/": "The whole course, in order.",
   "/coach/": "Advice from your own stats, and what to practice next.",
   "/lessons/?view=training": "The letters course and what to train next.",
+  "/lessons/layout/": "Another keyboard layout, a few letters at a time.",
   "/practice/?mode=letters": "One new letter at a time.",
   "/practice/?mode=adaptive": "Words built from the keys you miss.",
   "/drills/": "Drills by row, key, finger, and reach.",
@@ -372,6 +374,7 @@ if (ACCOUNTS) {
         nav("learn", "/coach/"),
         nav("learn", "/practice/?mode=adaptive"),
         nav("learn", "/practice/?mode=letters"),
+        nav("learn", "/lessons/layout/"),
       ]),
       group("drills", "Drills", [
         nav("learn", "/drills/", { count: fig(drills.length) }),

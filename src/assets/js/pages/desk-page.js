@@ -1573,6 +1573,8 @@ function mount() {
       const r = await msgs.deskKeyboards();
       frame("keyboards", "list");
       (await import("../desk/partner-keyboards.js")).drawKeyboards(msgs, r, say);
+      /* An account service from before the shelf leaves its part hidden. */
+      msgs.deskShelf().then(async (s) => (await import("../desk/keyboard-shelf.js")).drawShelf(msgs, s, say)).catch(() => {});
     } catch (e) {
       if (e.status === 404) {
         try { await msgs.deskCount(); } catch { failed(e); return; }

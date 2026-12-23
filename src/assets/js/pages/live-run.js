@@ -1109,10 +1109,15 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       if (trk) trk.destroy();
       trk = form ? trackKit.createTrack({ id: `${P}-track`, racers, form, reduced: reducedMotion() }) : null;
       trkAt = 0;
-      if (trk) { trackHost.replaceChildren(trk.el); trk.measure(); moveTrack(); }
+      if (trk) { trackHost.replaceChildren(trk.el); trk.measure(); moveTrack(); if (form === "lanes") laneBoards(trk, racers); }
     };
     trackBuild = build;
     build();
+  }
+  /* Each typist's own keyboard, in their lane (live/lane-keys.js). A recorded racer has none. */
+  async function laneBoards(t, racers) {
+    let m; try { m = await import("../live/lane-keys.js"); } catch { return; }
+    for (const r of racers) if (!r.rec) (r.you ? m.myKeys() : m.keysOf(r.name)).then((k) => { if (k && trk === t) t.keys(r.n, k); });
   }
   let trackBuild = null;
   function dropTrack() { if (trk) trk.destroy(); trk = null; trackBuild = null; trackHost.replaceChildren(); }
@@ -1129,12 +1134,12 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (tell) trkAt = now;
     const tag = (w) => `${speedFigure(w, 0)} ${speedUnit()}`;
     if (S.own) trk.finish(S.me, S.own.ms);
-    else { trk.move(S.me, e ? e.cursor / total : 0); if (tell) trk.figure(S.me, tag(myWpm())); }
+    else { trk.move(S.me, e ? e.cursor / total : 0); trk.typed(S.me, e ? e.cursor : 0, S.text); if (tell) trk.figure(S.me, tag(myWpm())); }
     for (const t of others()) {
       const tr = track(t.n);
       if (ms > 0 && tr.fin !== null && ms >= tr.fin) { trk.finish(t.n, tr.fin); continue; }
       const i = ms > 0 ? theirShown(ms, tr) : 0;
-      trk.move(t.n, i / total);
+      trk.move(t.n, i / total); trk.typed(t.n, i, S.text);
       if (tell) trk.figure(t.n, tag(tr.rec ? (ms > 0 ? (i / 5) / (ms / 60000) : 0) : theirWpm(tr)));
     }
   }

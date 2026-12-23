@@ -19,6 +19,7 @@ On [Your public page](/you/page/), you choose what the page shows, in four group
 | Show my reading | The books you typed in, and the one you are reading now |
 {% if site.quarters.on %}| Show my room | Your room, with its trophy shelf and library shelf |
 {% endif %}| Show my keyboard | The build you type on, with its board and its parts |
+| Show it on the shelf | The same keyboard on [Keyboards people made](/keyboard/shelf/), if the site picks it |
 | Show what I wear | Your picture as you dressed it, and a list of what it wears. The same switch is in [your items](/guide/your-cache/) |
 | Show my service points | This week's and all time's service points |
 

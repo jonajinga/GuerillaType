@@ -725,8 +725,8 @@ test("a blob carries no bookkeeping from the device that made it", () => {
   /* typedInstead: the keys typed in each key's place (release 256), sums;
      typedInsteadDay: the day each was last typed (release 272), maxes. */
   /* service: each week's service points, time and runs (release 311),
-     sums like the days. */
-  eq(Object.keys(blob.own).sort(), ["daily", "hourly", "lifetime", "perCharDetail", "perFinger", "service", "textCh", "textStats", "typedInstead", "typedInsteadDay", "workCh", "works"]);
+     sums like the days; boardTime: the time typed on each keyboard. */
+  eq(Object.keys(blob.own).sort(), ["boardTime", "daily", "hourly", "lifetime", "perCharDetail", "perFinger", "service", "textCh", "textStats", "typedInstead", "typedInsteadDay", "workCh", "works"]);
 });
 
 test("garbage in the list is skipped, not thrown on", () => {

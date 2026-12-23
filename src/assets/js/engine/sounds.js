@@ -51,6 +51,7 @@
 
 import { liveContext, existingContext, keyOutput, setKeySoundsOn } from "./audio-context.js";
 import { resolveBuild } from "../keyboards/build.js";
+import { tuneOf } from "./tune.js";
 
 /* `kind` is "synth" (made in the browser) or "recorded". A recorded
    row also names its file, the cuts in it ([start, length] in seconds,
@@ -94,6 +95,7 @@ export const SOUND_THEMES = [
   { id: "harpsichord", name: "Harpsichord", note: "a bright plucked string at random notes", kind: "synth" },
   { id: "sonar", name: "Sonar", note: "a soft ping with an echo", kind: "synth" },
   { id: "coin", name: "Coin", note: "a retro game coin, two notes", kind: "synth" },
+  { id: "tune", name: "Tune", note: "each letter a note, so words make a tune, and a slip is a rest", kind: "synth" },
   /* Recorded sets (plans/options.md, section 10). Credits and licenses:
      THIRD-PARTY-NOTICES.md, "Recorded key sounds". */
   { id: "rec-mechanical", name: "Mechanical keyboard", note: "recorded", kind: "recorded",
@@ -253,7 +255,7 @@ export function refreshKeyboardVoice() {
   return import("../keyboards/voice.js").then((m) => m.voiceReady().catch(() => false).then(() => m)).then((m) => {
     if (n !== voiceRun) return;
     const v = m.voiceOf();
-    voice.feel = v.feel; voice.material = v.material; voice.tone = TONE_IDS.includes(v.tone) ? v.tone : "";
+    voice.feel = v.feel; voice.material = v.material; voice.tone = TONE_IDS.includes(v.tone) ? v.tone : ""; shape(v);
   }).catch(() => {});
 }
 
@@ -353,8 +355,19 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 /* One keystroke of a made-in-the-browser theme. Each call is under
    about 100 ms of sound, except the rings of the chime, the kalimba,
    the steel pan and the sonar's echo, and the coin's second note. */
-function synthKey(id) {
+let tuneStep = 0;
+function synthKey(id, key) {
   switch (id) {
+    case "tune": {
+      // A soft struck bar (engine/tune.js says which note): a letter is
+      // the same note each time, and a space is low and moves the chord.
+      const n = tuneOf(key, tuneStep), p = n.soft ? 0.06 : 0.15;
+      if (n.low) tuneStep = (tuneStep + 1) % 4;
+      tone({ freq: n.f, type: n.low ? "triangle" : "sine", attack: 0.002, release: n.low ? 0.5 : 0.34, peak: p });
+      tone({ freq: n.f * 4, type: "sine", attack: 0.001, release: 0.05, peak: p * 0.2 });
+      if (n.low) tone({ freq: n.f * 1.5, type: "sine", attack: 0.004, release: 0.4, peak: 0.05 });
+      return;
+    }
     case "click":
       // Crisp mechanical-keyboard click: short noise burst + a
       // higher tonal tick layered on top.
@@ -660,6 +673,19 @@ const CASE_VOICE = {
   metal: { f: 1.2, body: 0.85, air: 1.15, ring: { freq: 2300, dur: 0.075, peak: 0.028 }, hollow: null },
   acrylic: { f: 1.12, body: 0.75, air: 1.3, ring: null, hollow: { freq: 620, dur: 0.055, peak: 0.05 } },
 };
+/* What else the keyboard is made of (plans/keyboards-free.md, release 7). A tall
+   round cap knocks lower and fuller than a low one, a mat takes the edge off
+   and warms the rest, and a large board sounds a little larger than a small
+   one. Worked out once, when the build is read, and never at a key. */
+const CAP_VOICE = { low: { f: 1, body: 1, air: 1 }, sculpted: { f: 0.94, body: 1.08, air: 0.97 }, round: { f: 0.86, body: 1.18, air: 0.9 } };
+const SIZE_VOICE = { 60: 1.03, typewriter: 0.97, tkl: 0.98, full: 0.95 };
+let made = { ...CASE_VOICE.plastic };
+function shape(v) {
+  const cs = CASE_VOICE[v.material] || CASE_VOICE.plastic, m = v.make || {}, cap = CAP_VOICE[m.profile] || CAP_VOICE.low, size = SIZE_VOICE[m.form] || 1;
+  made = { ...cs, f: cs.f * cap.f * size, body: cs.body * cap.body * (m.mat ? 1.08 : 1), air: cs.air * cap.air * (m.mat ? 0.72 : 1), ring: cs.ring && m.mat ? { ...cs.ring, peak: cs.ring.peak * 0.6 } : cs.ring };
+}
+/* The numbers a build comes to, for the gate. */
+export const soundOf = (v) => { const was = made; shape(v); const out = made; made = was; return out; };
 const BIG_KEYS = { " ": 3, Enter: 2, "\n": 2, Shift: 2, Backspace: 2 };
 /* A short pattern for each feel on a phone that vibrates, in milliseconds. */
 export const FEEL_HAPTICS = { linear: [8], tactile: [10, 16, 6], clicky: [5, 14, 5] };
@@ -769,7 +795,7 @@ function toneUp(c, t, key, cs) {
 
 /* The sound of a key going down, `when` seconds on the audio clock. */
 function keyDown(c, t, key) {
-  const cs = CASE_VOICE[voice.material] || CASE_VOICE.plastic;
+  const cs = made;
   const big = BIG_KEYS[key] || 0;
   if (voice.tone) { toneDown(c, t, key, cs, big); return; }
   const k = cs.f * pitchOf(key) * (big ? 0.62 : 1);
@@ -798,7 +824,7 @@ function keyDown(c, t, key) {
 
 /* The quieter sound as it comes up. */
 function keyUp(c, t, key) {
-  const cs = CASE_VOICE[voice.material] || CASE_VOICE.plastic;
+  const cs = made;
   if (voice.tone) { toneUp(c, t, key, cs); return; }
   const big = BIG_KEYS[key] ? 0.62 : 1;
   const k = cs.f * pitchOf(key) * big;
@@ -828,14 +854,15 @@ export function previewKeyboardKey(key, v, up) {
   if (theme === "off" || volume <= 0 || (up && !release)) return;
   const c = live();
   if (!c) return;
-  const had = { feel: voice.feel, material: voice.material, tone: voice.tone };
+  const had = { feel: voice.feel, material: voice.material, tone: voice.tone }, wasMade = made;
   voice.feel = FEEL_IDS.includes(v.feel) ? v.feel : "linear";
   voice.material = CASE_VOICE[v.material] ? v.material : "plastic";
   voice.tone = TONE_IDS.includes(v.tone) ? v.tone : "";
+  shape(v);
   try {
     if (up) keyUp(c, c.currentTime + 0.001, key);
     else { keyDown(c, c.currentTime + 0.001, key); if (haptics) { try { if (navigator.vibrate) navigator.vibrate(FEEL_HAPTICS[voice.feel]); } catch {} } }
-  } finally { voice.feel = had.feel; voice.material = had.material; voice.tone = had.tone; }
+  } finally { voice.feel = had.feel; voice.material = had.material; voice.tone = had.tone; made = wasMade; }
 }
 /* The carriage's bell (release K8; keyboards/alive.js): a soft ding when a
    carriage returns, made fresh in the browser. Silent when key sounds are off
@@ -859,12 +886,14 @@ export function playKey(key) {
   if (volume <= 0) return;
   const row = themeRow(theme);
   if (row && row.kind === "recorded") { playRecorded(row); return; }
-  synthKey(theme);
+  synthKey(theme, key);
 }
 
 export function playMistake() {
   if (haptics) { try { if (navigator.vibrate) navigator.vibrate(18); } catch {} }
   if (volume <= 0 || errorSound === "off" || (theme === "off" && !errorAlone)) return;
+  /* In the tune a slip is a rest, not a wrong note. */
+  if (theme === "tune" && !errorAlone) return;
   if (errorSound === "drop") {
     tone({ freq: 520, type: "sine", attack: 0.003, release: 0.12, peak: 0.2, slide: 260 });
     return;
@@ -926,11 +955,11 @@ export function playTimeWarning() {
 export function previewTheme(id) {
   const prev = theme;
   theme = id;
-  try { playKey(); } finally { theme = prev; }
+  try { playKey("e"); } finally { theme = prev; }
 }
 export function previewError(id) {
   const prevT = theme, prevE = errorSound;
-  theme = theme === "off" ? "click" : theme;
+  theme = theme === "off" || theme === "tune" ? "click" : theme;
   errorSound = id;
   try { playMistake(); } finally { theme = prevT; errorSound = prevE; }
 }

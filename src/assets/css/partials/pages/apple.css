@@ -112,9 +112,10 @@
 /* ---- Two equal buttons (a book's Continue and Read) ---- */
 .ap-pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);width:100%;max-width:32.5rem;white-space:nowrap}
 .ap-pair .btn{justify-content:center;min-height:52px;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
-/* A pair may wrap to two lines, so a long label such as "Place in your quarters" is never cut off (WQ4, D25 point 5). The button grows to hold it. */
-.ap-pair--wrap,.item-sheet__pair{white-space:normal}
-.ap-pair--wrap .btn,.item-sheet__pair .btn{white-space:normal;height:auto;padding-block:var(--space-2);text-align:center;line-height:1.25;overflow-wrap:anywhere}
+/* A pair whose words do not fit side by side stands one over the other, each on one line, so a button never wraps while there is room for it (the owner, December 22, 2026). A label wider than the row still wraps, and is never cut off (WQ4, D25 point 5). */
+.ap-pair--wrap,.item-sheet__pair{display:flex;flex-wrap:wrap;white-space:normal}
+.ap-pair--wrap .btn,.item-sheet__pair .btn{flex:1 1 auto;min-width:calc(50% - var(--space-3) / 2);max-width:100%}
+.ap-pair--wrap .btn,.item-sheet__pair .btn{white-space:normal;height:auto;padding:var(--space-2);text-align:center;line-height:1.25;overflow-wrap:anywhere}
 .ap-pair .btn .icon{width:1.25rem;height:1.25rem}
 /* ---- A confirmation (apple.confirm; the board's B2): in the middle at
    every width, a phone included, centered words, Cancel first, the

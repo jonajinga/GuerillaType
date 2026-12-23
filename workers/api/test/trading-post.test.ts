@@ -1,8 +1,9 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { runSwap } from "../src/social/trading-post.js";
+import { runSwap, sweepArrivals } from "../src/social/trading-post.js";
 import { HttpError } from "../src/http.js";
-import { COOLDOWN_MS, LISTING_CAP, importPlan, tradable } from "../../../src/assets/js/engine/trading-post.js";
+import { COOLDOWN_MS, LISTING_CAP, creditOf, importPlan, tradable } from "../../../src/assets/js/engine/trading-post.js";
+import { dropCoinsOn, REWARDS } from "../../../src/assets/js/engine/depot.js";
 import { ACHIEVEMENT_IDS } from "../../../src/assets/js/engine/achievement-ids.js";
 import { call, clearAll, signIn } from "./social-helpers.js";
 
@@ -127,12 +128,13 @@ describe("the one import", () => {
     await start(a, { earned: dailies(3) });
     expect(await coins(a)).toBe(30);
     const r = await (await call("POST", "/trade/earn", a.h, { earned: [`daily:${day(0)}`, `daily:${day(0)}`, `daily:${day(1)}`, `daily:${day(6)}`, "daily:2099-01-01"], drops: { [day(0)]: { n: 12 }, [day(1)]: { n: 99 } } })).json<any>();
-    // Today's daily (10) and today's drop (12). daily:yesterday was imported; six days ago is before the import.
-    expect(r.credited).toBe(22);
-    expect(r.coins).toBe(52);
+    // Today's daily (10) and today's drop, as the table counts it. daily:yesterday was imported; six days ago is before the import.
+    const all = 10 + (dropCoinsOn(day(0), 12) as number);
+    expect(r.credited).toBe(all);
+    expect(r.coins).toBe(30 + all);
     const twice = await (await call("POST", "/trade/earn", a.h, { earned: [`daily:${day(0)}`], drops: { [day(0)]: { n: 12 } } })).json<any>();
     expect(twice.credited).toBe(0);
-    expect(twice.coins).toBe(52);
+    expect(twice.coins).toBe(30 + all);
   });
 
   it("a day's drop is the larger of those reported, topped up once (release 243)", async () => {
@@ -141,16 +143,39 @@ describe("the one import", () => {
     expect(await coins(a)).toBe(30);
     // Device B's 7 reaches the service first, then device A's 20 for the same day.
     const b = await (await call("POST", "/trade/earn", a.h, { drops: { [day(0)]: { n: 7 } } })).json<any>();
-    expect(b.credited).toBe(7);
+    const small = dropCoinsOn(day(0), 7) as number, big = dropCoinsOn(day(0), 20) as number;
+    expect(b.credited).toBe(small);
     const up = await (await call("POST", "/trade/earn", a.h, { drops: { [day(0)]: { n: 20 } } })).json<any>();
-    expect(up.credited).toBe(13);
-    expect(up.coins).toBe(50);
+    expect(up.credited).toBe(big - small);
+    expect(up.coins).toBe(30 + big);
     // Reported again, or smaller, it changes nothing; past the largest drop it is refused.
     for (const n of [20, 7, 900]) {
       const again = await (await call("POST", "/trade/earn", a.h, { drops: { [day(0)]: { n } } })).json<any>();
       expect(again.credited).toBe(0);
-      expect(again.coins).toBe(50);
+      expect(again.coins).toBe(30 + big);
     }
+  });
+
+  it("from December 28, 2026 every drop is 15, whatever is reported; an older one keeps its own", () => {
+    const of = (d: string, n: unknown) => creditOf("drop", d, { nowMs: Date.UTC(2027, 0, 5), coins: n })?.coins;
+    expect([of("2026-12-27", 23), of("2026-12-28", 23), of("2027-01-04", 5), of("2027-01-04", 900), of("2027-01-04", undefined)]).toEqual([23, 15, 15, undefined, undefined]);
+  });
+
+  it("the first run finished pays 50, once, whenever it is reported", async () => {
+    const a = await signIn();
+    await start(a, { earned: dailies(3) });
+    for (const credited of [REWARDS.first, 0]) expect((await (await call("POST", "/trade/earn", a.h, { earned: ["first:run", "first:run", "first:two"] })).json<any>()).credited).toBe(credited);
+    expect(await coins(a)).toBe(80);
+    const b = await signIn();
+    expect((await start(b, { earned: ["first:run"] })).coins).toBe(50);
+    expect((await (await call("POST", "/trade/earn", b.h, { earned: ["first:run"] })).json<any>()).credited).toBe(0);
+  });
+
+  it("a year's mission is credited while a person's own year may still run", () => {
+    const at = Date.UTC(2027, 5, 1);
+    expect(creditOf("mission", "annual:2026", { from: "2027-05-01", nowMs: at })?.coins).toBe(1000);
+    expect(creditOf("mission", "annual:2026", { from: "2028-01-01", nowMs: Date.UTC(2028, 0, 2) })).toBeNull();
+    expect(creditOf("mission", "annual:2028", { nowMs: at })).toBeNull();
   });
 
   it("a purchase is checked: on sale, the coins there, bought once", async () => {
@@ -190,15 +215,8 @@ describe("a fair trade", () => {
     expect(typeof after.traded).toBe("string");
     expect(await holdings(a)).toEqual(["head-cap"]);
     expect(await holdings(b)).toEqual(["frame-rope", "neck-tags"]);
-    /* The coins leave B at once and reach A three days later (release 246). */
-    expect(await coins(a)).toBe(100);
+    /* The coins leave B and reach A in the trade itself. */
     expect(await coins(b)).toBe(150 - 30);
-    const waiting = await view(a);
-    expect(waiting.coins).toBe(100);
-    expect(waiting.holdDays).toBe(3);
-    expect(waiting.arriving).toEqual([{ coins: 30, due: expect.any(String), trade: after.traded }]);
-    expect(Date.parse(waiting.arriving[0].due) - Date.now()).toBeGreaterThan(3 * 86_400_000 - 60_000);
-    await env.DB.prepare("UPDATE trade_arrivals SET due = ? WHERE user_id = ?").bind(new Date(Date.now() - 1000).toISOString(), a.u.id).run();
     expect((await view(a)).coins).toBe(100 + 30);
     expect(await coins(a)).toBe(100 + 30);
     expect((await view(a)).arriving).toEqual([]);
@@ -206,6 +224,130 @@ describe("a fair trade", () => {
     expect((await view(a)).trades[0]).toMatchObject({ in: [], out: ["frame-rope"], coins: 30, handle: b.u.handle });
     expect(await dispatches(a)).toEqual(["done"]);
     expect((await view(b)).listings.find((l: any) => l.id === lid)).toBeUndefined();
+  });
+
+  it("coins left waiting by an older trade arrive at the next request, whatever day they were due", async () => {
+    const { a } = await traders();
+    await view(a);
+    await env.DB.prepare("INSERT INTO trade_arrivals (id, user_id, coins, due, ref, at) VALUES ('old1', ?1, 25, '2099-01-01T00:00:00Z', 'T', '2026-12-20T00:00:00Z'), ('old2', ?1, 5, '2099-01-01T00:00:00Z', 'T', '2026-12-20T00:00:00Z')").bind(a.u.id).run();
+    expect(await Promise.all([view(a), view(a)]).then(() => coins(a))).toBe(130);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM trade_arrivals").first<any>()).n).toBe(0);
+    await env.DB.prepare("INSERT INTO trade_arrivals (id, user_id, coins, due, ref, at) VALUES ('old3', ?1, 7, '2099-01-01T00:00:00Z', 'T', '2026-12-20T00:00:00Z')").bind(a.u.id).run();
+    await sweepArrivals(env);
+    expect(await coins(a)).toBe(137);
+  });
+
+  it("the sweep drops each count of coins from newer accounts after 30 days, for people who do not come back too", async () => {
+    const { a, b } = await traders();
+    const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+    await env.DB.prepare("INSERT INTO trade_new_coins (id, user_id, coins, at) VALUES ('old', ?1, 60, ?3), ('kept', ?1, 40, ?4), ('other', ?2, 20, ?3)")
+      .bind(a.u.id, b.u.id, ago(40), ago(29)).run();
+    await sweepArrivals(env);
+    expect((await env.DB.prepare("SELECT id FROM trade_new_coins").all<any>()).results).toEqual([{ id: "kept" }]);
+  });
+
+  it("anyone may read the listings for everyone, with no codename and none for friends", async () => {
+    const { a } = await traders();
+    await listIt(a, "frame-rope", { coins: 30 });
+    await call("POST", "/trade/listings", a.h, { item: "head-cap", want: { item: "neck-tags" }, audience: "friends" });
+    const r = await call("GET", "/trade/listings");
+    expect(r.status).toBe(200);
+    const text = await r.text();
+    expect(JSON.parse(text).listings).toEqual([{ id: expect.any(String), item: "frame-rope", want: { coins: 30 }, at: expect.any(String) }]);
+    expect(text).not.toContain(a.u.handle);
+  });
+
+  it("a trade moves at most twice the Shop's price in coins, however it is made", async () => {
+    const { a, b } = await traders();
+    const over = async (r: Response) => { const j = await r.json<any>(); return [r.status, j.error, j.message]; };
+    const said = [400, "over_cap", "The Shop price is 50. A trade can bring up to 100 coins for it."];
+    expect(await over(await listIt(a, "frame-rope", { coins: 101 }))).toEqual(said);
+    const lid = (await (await listIt(a, "frame-rope", { coins: 100 })).json<any>()).mine[0].id;
+    expect(await over(await offer(b, lid, { coins: 101 }))).toEqual(said);
+    const oid = (await (await offer(b, lid, { coins: 90 })).json<any>()).offered;
+    expect(await over(await answer(a, oid, "counter", { ask: { coins: 101 } }))).toEqual(said);
+    /* Terms agreed before there was a limit. */
+    await env.DB.prepare("UPDATE trade_offers SET give_coins = 140 WHERE id = ?").bind(oid).run();
+    expect(await over(await answer(a, oid, "accept"))).toEqual(said);
+    expect(await holdings(a)).toEqual(["frame-rope", "head-cap"]);
+    expect(await coins(b)).toBe(150);
+  });
+
+  it("newer accounts send one person at most 1,600 coins in 30 days, however many the trades", async () => {
+    const { a, b } = await traders();
+    const c = await signIn();
+    await start(c, { bought: {}, earned: dailies(20) });
+    await env.DB.prepare("INSERT INTO trade_new_coins (id, user_id, coins, at) VALUES ('gone', ?1, 1600, ?2), ('old', ?1, 60, ?3), ('new', ?1, 1450, ?4)")
+      .bind(a.u.id, longAgo(31), longAgo(20), longAgo(3)).run();
+    const lid = (await (await listIt(a, "frame-rope", { coins: 80 })).json<any>()).mine[0].id;
+    expect((await offer(b, lid, { coins: 80 })).status).toBe(200);
+    expect((await env.DB.prepare("SELECT SUM(coins) AS n FROM trade_new_coins WHERE user_id = ?").bind(a.u.id).first<any>()).n).toBe(1590);
+    const cap = (await (await listIt(a, "head-cap", { coins: 20 })).json<any>()).mine[0].id;
+    const had = [await coins(a), await coins(b), await coins(c)];
+    const r = await offer(c, cap, { coins: 20 }), j = await r.json<any>();
+    expect([r.status, j.error]).toEqual([409, "new_sum"]);
+    expect(j.message).toMatch(/^Accounts less than 30 days old can send one person only so many coins\. Offer an item instead, or try again on \w+ \d+, \d{4}, when yours is 30 days old\.$/);
+    /* The trader's own answer, when they take an offer that would pass it. */
+    const oid = (await (await offer(c, cap, { coins: 15 })).json<any>()).offered;
+    const t = await answer(a, oid, "accept"), tj = await t.json<any>();
+    expect([t.status, tj.error]).toEqual([409, "new_sum"]);
+    const lifts = new Date(Date.parse(longAgo(20)) + 31 * DAY).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+    expect(tj.message).toBe(`In 30 days you can take 1,600 coins from accounts less than 30 days old, and this would pass it. Ask for an item instead, or try again on ${lifts}.`);
+    expect([await coins(a), await coins(b), await coins(c)]).toEqual(had);
+    expect(await holdings(a)).toEqual(["head-cap"]);
+    /* What still fits goes through; two at once cannot both. */
+    expect((await answer(c, oid, "decline")).status).toBe(200);
+    expect((await (await offer(c, cap, { coins: 10 })).json<any>()).offered).toBeTruthy();
+  });
+
+  it("two trades at once cannot together pass what newer accounts may send", async () => {
+    const { a, b } = await traders();
+    const c = await signIn();
+    await start(c, { bought: {}, earned: dailies(20) });
+    await view(a);
+    await env.DB.prepare("INSERT INTO trade_new_coins (id, user_id, coins, at) VALUES ('new', ?1, 1500, ?2)").bind(a.u.id, longAgo(3)).run();
+    const one = (await (await listIt(a, "frame-rope", { coins: 70 })).json<any>()).mine[0].id;
+    const two = (await (await listIt(a, "head-cap", { coins: 35 })).json<any>()).mine.find((l: any) => l.item === "head-cap").id;
+    const got = await Promise.all([offer(b, one, { coins: 70 }), offer(c, two, { coins: 35 })]);
+    expect(got.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect((await env.DB.prepare("SELECT SUM(coins) AS n FROM trade_new_coins WHERE user_id = ?").bind(a.u.id).first<any>()).n).toBeLessThanOrEqual(1600);
+  });
+
+  it("the count of coins from newer accounts names nobody, and goes with the account it is of", async () => {
+    const { a, b } = await traders();
+    const lid = (await (await listIt(a, "frame-rope", { coins: 80 })).json<any>()).mine[0].id;
+    expect((await offer(b, lid, { coins: 80 })).status).toBe(200);
+    const rows = async () => (await env.DB.prepare("SELECT * FROM trade_new_coins").all<any>()).results;
+    expect((await call("DELETE", "/auth/account", b.h)).status).toBe(200);
+    expect(JSON.stringify(await rows())).not.toContain(b.u.id);
+    expect((await rows()).map((r) => [Object.keys(r).sort().join(), r.user_id, r.coins])).toEqual([["at,coins,id,user_id", a.u.id, 80]]);
+    expect((await call("DELETE", "/auth/account", a.h)).status).toBe(200);
+    expect(await rows()).toEqual([]);
+  });
+
+  it("two older accounts trade as often as they like: the sum is never counted", async () => {
+    const { a, b } = await traders();
+    await env.DB.prepare("UPDATE users SET created_at = ? WHERE id IN (?, ?)").bind(longAgo(31), a.u.id, b.u.id).run();
+    await env.DB.prepare("INSERT INTO trade_new_coins (id, user_id, coins, at) VALUES ('new', ?1, 1600, ?2)").bind(a.u.id, longAgo(3)).run();
+    for (let i = 0; i < 3; i++) {
+      const lid = (await (await listIt(a, "frame-rope", { coins: 30 })).json<any>()).mine.find((l: any) => l.item === "frame-rope").id;
+      expect((await offer(b, lid, { coins: 30 })).status).toBe(200);
+      const back = (await (await listIt(b, "frame-rope", { coins: 1 })).json<any>()).mine.find((l: any) => l.item === "frame-rope").id;
+      expect((await offer(a, back, { coins: 1 })).status).toBe(200);
+    }
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM trade_new_coins").first<any>()).n).toBe(1);
+  });
+
+  it("a listing or an offer from before the limit, asking more than a trade can bring, shows only to its owner", async () => {
+    const { a, b } = await traders();
+    const lid = (await (await listIt(a, "frame-rope", { coins: 100 })).json<any>()).mine[0].id;
+    const oid = (await (await offer(b, lid, { coins: 90 })).json<any>()).offered;
+    await env.DB.prepare("UPDATE trade_listings SET want_coins = 300 WHERE id = ?").bind(lid).run();
+    await env.DB.prepare("UPDATE trade_offers SET give_coins = 140 WHERE id = ?").bind(oid).run();
+    expect((await view(b)).listings).toEqual([]);
+    expect((await view(a)).mine[0].want).toEqual({ coins: 300 });
+    expect((await view(a)).offersToMe).toEqual([]);
+    expect((await view(b)).myOffers[0].id).toBe(oid);
   });
 
   it("the Trading Post switch off: the trade still happens, and no dispatch is made", async () => {
@@ -238,14 +380,13 @@ describe("a fair trade", () => {
     expect(await holdings(a)).toEqual(["frame-rope"]);
     expect(await holdings(b)).toEqual(["head-cap", "neck-tags"]);
     expect(await coins(b)).toBe(150 - 40);
-    expect(await coins(a)).toBe(100);
-    expect((await view(a)).arriving.map((x: any) => x.coins)).toEqual([40]);
+    expect(await coins(a)).toBe(140);
     expect(await dispatches(a)).toEqual(["offer", "done"]);
   });
 
   it("an offer taken by the trader swaps the items, and decline ends one", async () => {
     const { a, b } = await traders();
-    const lid = (await (await listIt(a, "frame-rope", { coins: 500 })).json<any>()).mine[0].id;
+    const lid = (await (await listIt(a, "frame-rope", { coins: 100 })).json<any>()).mine[0].id;
     const oid = (await (await offer(b, lid, { item: "neck-tags" })).json<any>()).offered;
     const done = await (await answer(a, oid, "accept")).json<any>();
     expect(typeof done.traded).toBe("string");
@@ -253,7 +394,7 @@ describe("a fair trade", () => {
     expect(await holdings(b)).toEqual(["frame-rope"]);
     expect(await dispatches(b)).toEqual(["done"]);
 
-    const lid2 = (await (await listIt(a, "head-cap", { coins: 500 })).json<any>()).mine[0].id;
+    const lid2 = (await (await listIt(a, "head-cap", { coins: 100 })).json<any>()).mine[0].id;
     const oid2 = (await (await offer(b, lid2, { coins: 20 })).json<any>()).offered;
     expect((await answer(a, oid2, "decline")).status).toBe(200);
     expect((await answer(b, oid2, "accept")).status).toBe(404);
@@ -271,7 +412,8 @@ describe("ownership the service checks", () => {
     const o = await offer(b, lid, { item: "head-cap" });
     expect(o.status).toBe(409);
     expect((await o.json<any>()).error).toBe("not_owned");
-    const rich = await offer(b, lid, { coins: 9999 });
+    await env.DB.prepare("UPDATE trade_purses SET coins = 40 WHERE user_id = ?").bind(b.u.id).run();
+    const rich = await offer(b, lid, { coins: 100 });
     expect((await rich.json<any>()).error).toBe("short");
     expect(await holdings(a)).toEqual(["frame-rope", "head-cap"]);
   });

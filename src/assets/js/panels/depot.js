@@ -1,53 +1,42 @@
-/* The Supply Depot, /you/shop/ (src/you-depot.njk; plans/guerrilla-
-   theme.md, items 5 and 6; made again in release 196 by the Depot
-   redesign board, the owner's answers B1 to B24 of November 24, 2026,
-   notes/decisions-2026-11-24.md). Both builds.
+/* The Shop, /you/shop/ (src/you-depot.njk), in both builds, with its
+   goods in view (it replaces the closed shelves of release 196 and the
+   sheet the country flags were found in).
 
-   Release 303 (WQ6): the switch has a third part, Keyboards, between You
-   and Quarters (pages/depot-keyboards.js): whole keyboards, bought and
-   sold back as gear is and put on the desk of your quarters.
+   On the left, or on top on a phone, the stage: your character wearing
+   what you wear, and your coins. Once it has scrolled away on a phone, a
+   slim bar under the header keeps the two in sight.
 
-   Release 301 (WQ4; plans/wave-quarters.md, "The four places as one
-   system"): a switch of two parts on top, You and Quarters, the one
-   shown remembered for the visit (and named by a link's address: an
-   address that names a quarters card opens Quarters). Each part is its
-   groups in the one order everywhere (You: Head, Face, Neck, Back, Flag,
-   Looks; Your picture: Frame, Bandana, Background, Nameplate; Typing:
-   Cursor, Effects; Quarters: Furniture, Walls and floors, Outside, Kinds
-   and styles, Art frames), a shelf with nothing for sale not shown, and a
-   thing pressed opens the one sheet for every thing (social/item-sheet.js).
+   Then one line of controls: the parts (You, Typing, Keyboards), Show
+   (everything, within your coins, a grade, or the holidays), and Find by
+   name, which searches every part at once, the flags among them.
 
-   Your character large, wearing what you wear, with your GuerillaCoin
-   (engine/depot.js, through social/my-outfit.js, which keeps the
-   missions seen done) and one line. Then one section a slot, in a fixed
-   order, each a shelf that starts closed: opened, a row of cards that
-   scrolls sideways, what you do not own first, and See all, which turns
-   the row into the whole grid with the slot's items not on sale today
-   under it.
+   Then the shelves, all open. Each shows its first six cards, in a row
+   that moves sideways below 1024 px, and a button that shows them all in
+   place. A card is one button: the drawing, the name, the grade in words and the
+   price, with how many more coins it takes when it is out of reach. It
+   opens the one sheet for every thing (social/item-sheet.js). First come
+   what is within your coins, one of each kind, and the holiday's own
+   shelf while it is on, with its dates; last, what is earned and never
+   sold, with how. A shelf with nothing for sale is not shown.
 
-   The Depot shows only what is for sale (release 432; the owner,
-   December 11, 2026: "I don't want what someone owns to be shown in the
-   supply depot"). A thing you buy leaves the shelf and is in Your cache
-   (panels/cache.js), where you wear it, place it or sell it back; a link
-   to one you own (#item-<id>) goes there. The one place worn gear still
-   shows is the picture of you at the top and the try-on in the sheet. A section you open or close stays so in this browser until
-   something new goes on sale in it.
+   The Shop shows only what is for sale (release 432; the owner, December
+   11, 2026): a thing you buy leaves its shelf and is in Your items, and a
+   link to one you own goes there. The one exception is the sheet right
+   after a purchase, which offers Wear it.
 
-   A card tries its item on (social/item-sheet.js); its Buy opens the
-   same sheet with Buy ready. Drawings load only as a section opens: each item's
-   own file (lib/og/outfit-lazy.js), never the whole catalog's. Drawn
-   again after every save of the profile (a run in another tab, a
-   sync). */
+   A card's drawing is made only as it comes near the window, one at a
+   time, so a phone is never held. The keyboards' shelves are
+   panels/depot-keyboards.js's, and the room's, while it is shown,
+   panels/depot-quarters.js's. */
 
-import { tipButton } from "../util/tip-button.js";
 import { getActive } from "../profiles.js";
-import { ITEMS, catalogNow, priceOf, owns, ownedIds, itemById, SEASON_NAMES, SEASON_WHEN, FEATS } from "../engine/depot.js";
-import { myLedger, buyItem, recordBought, myWorn } from "../social/my-outfit.js";
+import { ITEMS, PRICES, GRADE_NAMES, SEASON_NAMES, SEASON_WHEN, FEATS, catalogNow, inSeason, priceOf, owns, ownedIds, itemById, tryOn } from "../engine/depot.js";
+import { myLedger, buyItem, recordBought, myWorn, setWorn } from "../social/my-outfit.js";
 import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
+import { buyRows, ledgerHtml } from "../social/ledger.js";
 import { parsePicture } from "../og/picture.js";
-import { loadDepotItems, itemArtLoaded, outfitSvgLoaded } from "../og/outfit-lazy.js";
-import { hasPortrait, portraitSvg } from "../util/shop-portrait.js";
-import { flagSvg } from "../og/flags.js";
+import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
+import { portraitSvg } from "../util/shop-portrait.js";
 import { byName, flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
@@ -55,12 +44,13 @@ import { definePanel } from "./host.js";
 import { quartersShown } from "../util/quarters-switch.js";
 import { room } from "./quarters-part.js";
 import { mountKeyboards, findEntry as findKeyboardEntry } from "./depot-keyboards.js";
-import { knowPartnerKeyboards } from "../keyboards/draw.js";
+import { knowPartnerKeyboards, portraitSvg as keyboardPortrait } from "../keyboards/draw.js";
+
 
 /* site.quarters.shown (put away on December 20, 2026): the room's shelves
    are code of their own, loaded only while the room is shown. With it
-   off, the Shop is two parts (You and Keyboards), no "q:" thing is drawn
-   in either, and an address that names the room opens You. */
+   off, the Shop is three parts (You, Typing and Keyboards), no "q:" thing
+   is drawn in any, and an address that names the room opens You. */
 const QUARTERS = quartersShown();
 const mountQuarters = (o) => room.mod.mountQuarters(o);
 const shelfOf = (x) => room.mod.shelfOf(x);
@@ -103,25 +93,13 @@ const mark = (name) => {
 };
 const COUNT = new Intl.NumberFormat("en-US");
 const n = (v) => COUNT.format(Number(v));
-/* The groups, in the order every place shows them (release 301): each a
-   title and its shelves. Torso has nothing for sale yet, so it is not
-   here; the keyboards have a part of their own; a shelf with nothing in
-   it is not shown. */
-const GROUPS = [
-  { title: "You", slots: ["head", "face", "neck", "back", "flag", "look"] },
-  { title: "Your picture", slots: ["frame", "bandana", "background", "nameplate"] },
-  { title: "Typing", slots: ["cursor", "effect"] },
-];
-const HEADS = { head: "Head", face: "Face", neck: "Neck", back: "Back", flag: "Flag", look: "Looks", frame: "Frame", bandana: "Bandana", background: "Background", nameplate: "Nameplate", cursor: "Cursor", effect: "Effects" };
-const NOTES = {
-  head: "Hats and other gear show wherever your picture does. Four pieces of gear at most, worn at once.",
-  face: "Face paint shows on every picture, even small ones.",
-  look: "Part of your look, not gear: these never count toward the four.",
-  background: "Behind your picture and name, at the head of the You page.",
-  cursor: "Your cursor in the typing test.",
-  nameplate: "What your name sits on, under your picture on the You page.",
-  effect: "Plays once on the results card when you set a new personal best, then holds still. It never moves if your device asks for less motion.",
+/* The shelves of each part, in order: a slot and its name. The country
+   flags are a shelf of their own, after the camp flags. */
+const SHELVES = {
+  you: [["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flag"], ["country", "Country flags"], ["look", "Looks"], ["frame", "Frame"], ["bandana", "Bandana"], ["background", "Background"], ["nameplate", "Nameplate"]],
+  typing: [["cursor", "Cursor"], ["effect", "Effects"]],
 };
+const COUNTRY_NOTE = "Every country and territory in the ISO 3166-1 list. A flag says nothing about where you live.";
 
 /* The character the cards are drawn on. */
 function wearer() {
@@ -130,21 +108,6 @@ function wearer() {
   return pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
 }
 const drawWorn = async (worn, o = {}) => { await loadDepotItems(worn); return outfitSvgLoaded({ ...wearer(), cut: "head", worn, ...o }); };
-/* A thing with a portrait is shown alone, as the thing it is (plans/shop-items.md); the picture beside the shelves shows it worn. */
-const drawItem = async (id, o = {}) => { if (hasPortrait(id)) return portraitSvg(id, o.size || 112); await loadDepotItems([id]); return itemArtLoaded(id, { ...wearer(), cut: "head", tight: true, ...o }); };
-
-/* ---- Open and closed (B7) ----
-   Every section starts closed; one you open or close stays so in this
-   browser, until something new goes on sale in it. */
-const OPEN_KEY = "gt:depot-open";
-let chosen = {};
-const sigOf = (list) => list.map((it) => it.id).join(",");
-function remember(slot, open, sig) {
-  chosen[slot] = { open: !!open, sig };
-  try { localStorage.setItem(OPEN_KEY, JSON.stringify(chosen)); } catch { /* storage off */ }
-}
-const isOpen = (slot, sig) => !!(chosen[slot] && chosen[slot].sig === sig && chosen[slot].open);
-let allOpen = new Set();
 
 /* Coins for testing (plans/test-coins.md): one line in your own ledger,
    only on an account the owner granted some. Made here, so an account
@@ -178,414 +141,316 @@ function paintComing() {
   el.textContent = text;
 }
 
+/* ---- What is on the shelves ---- */
+const cap = (t) => t.replace(/^./, (c) => c.toUpperCase());
+/* One thing for sale, or earned: the same few fields for gear and for a
+   keyboard. `on` is whether it can be bought today. */
+const gearEntry = (it, sale) => ({ key: it.id, name: it.country ? cap(flagOfText(it.country).replace(/^the /, "")) : it.name, grade: it.grade, price: priceOf(it), season: it.season || "", on: sale.has(it.id), earn: FEATS[it.id] ? FEATS[it.id].how : "", slot: it.country ? "country" : it.slot, kb: false });
+const kbEntry = (e, slot) => ({ key: e.key, name: e.name, grade: e.grade, price: PRICES[e.grade] ?? null, season: "", on: !e.earn, earn: e.earn || "", slot, kb: true });
+
+/* Everything in the Shop that is not yours, by part, read once a paint. */
+function stock(p) {
+  const sale = new Set(catalogNow(new Date()).map((it) => it.id));
+  const own = new Set(ownedIds(p));
+  const flags = new Map();
+  const by = { you: [], typing: [], keyboards: [] };
+  for (const it of ITEMS) {
+    if (it.slot === "keyboard" || own.has(it.id)) continue;
+    const e = gearEntry(it, sale);
+    if (it.country) flags.set(it.country, e);
+    else (SHELVES.typing.some(([s]) => s === it.slot) ? by.typing : by.you).push(e);
+  }
+  /* On its own shelf a flag is named by its country alone. */
+  for (const [cc, short] of byName()) if (flags.has(cc)) by.you.push({ ...flags.get(cc), short });
+  const kbShelves = keyboards ? keyboards.sections(p) : [];
+  for (const s of kbShelves) for (const e of [...s.shown, ...s.later]) by.keyboards.push(kbEntry(e, s.slot));
+  return { by, kbShelves, owned: own, all: [...by.you, ...by.typing, ...by.keyboards] };
+}
+const SEASONS = Object.keys(SEASON_NAMES);
+const soldWhen = (s) => `Sold ${SEASON_WHEN[s]}, every year.`;
+/* Does this thing pass Show? */
+const PASS = {
+  all: (e) => e.on,
+  coins: (e, bal) => e.on && e.price <= bal,
+  standard: (e) => e.on && e.grade === "standard",
+  rare: (e) => e.on && e.grade === "rare",
+  unique: (e) => e.on && e.grade === "unique",
+};
+/* One of each kind in turn, so what is within your coins is a mix. */
+function mixed(list, count) {
+  const piles = new Map();
+  for (const e of list) { if (!piles.has(e.slot)) piles.set(e.slot, []); piles.get(e.slot).push(e); }
+  const out = [];
+  for (let k = 0; out.length < count && [...piles.values()].some((x) => x[k]); k++) for (const x of piles.values()) if (x[k] && out.length < count) out.push(x[k]);
+  return out;
+}
+/* The shelves to draw for a part: { id, head, sub, list, named (its cards
+   carry their own ids; a thing has one named card), all (more is one
+   press away, under Show) }. */
+/* A shelf every part has (what is within your coins, a holiday's) takes
+   the part's name after You, so no id is on the page twice. */
+const shelfIn = (which, id) => (which === "you" ? id : `${id}-${which}`);
+function shelvesFor(which, st, bal) {
+  const mine = st.by[which];
+  const bySeason = (list) => SEASONS.map((s) => ({ id: shelfIn(which, `season-${s}`), on: inSeason(s, new Date()), head: SEASON_NAMES[s], sub: soldWhen(s), list: list.filter((e) => e.season === s) }));
+  if (show === "holiday") return bySeason(mine).filter((x) => x.list.length).sort((a, b) => Number(b.on) - Number(a.on)).map((x) => ({ ...x, named: true }));
+  const pass = PASS[show] || PASS.all;
+  const out = [];
+  if (show === "all") {
+    const near = mine.filter((e) => e.on && e.price <= bal);
+    out.push({ id: shelfIn(which, "near"), head: "Within your coins", list: mixed(near, PER_SHELF), all: near.length > PER_SHELF });
+    out.push(...bySeason(mine.filter((e) => e.on)));
+  }
+  const slots = which === "keyboards" ? st.kbShelves.map((s) => [s.slot, s.head]) : SHELVES[which];
+  for (const [slot, head] of slots) out.push({ id: slot, head, sub: slot === "country" ? COUNTRY_NOTE : "", list: mine.filter((e) => e.slot === slot && pass(e, bal)), named: true, count: true });
+  if (show === "all") out.push({ id: `earned-${which}`, head: "Earned, never sold", list: mine.filter((e) => e.earn), named: true });
+  return out.filter((x) => x.list.length);
+}
+/* Found by name, in every part: every word typed is in it. "Cote" finds
+   "Côte". */
+const fold = (t) => String(t).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const folded = new Map();
+const matches = (name, words) => { let t = folded.get(name); if (t == null) folded.set(name, t = fold(name)); return words.every((w) => t.includes(w)); };
+
+/* ---- Drawing them ---- */
+/* A shelf shows this many until it is asked for the rest: a row of six on
+   a computer, and below that one row that moves sideways (profile.css). */
+const PER_SHELF = 6;
+/* A card: one button, read out as the name, the grade, the price and, when
+   it is out of reach, how many more coins it takes. */
+function cardHtml(e, bal, named) {
+  const short = e.price > bal ? e.price - bal : 0;
+  const foot = e.on ? `<span class="depot-item__price">${mark("coin")}<span>${n(e.price)}</span></span>${short ? `<span class="depot-item__short">${n(short)} more</span>` : ""}`
+    : `<span class="depot-item__short">${htmlEscape(e.earn || cap(SEASON_WHEN[e.season] || "Not on sale today"))}</span>`;
+  return `<li class="depot-item"${named ? ` id="item-${htmlEscape(e.key)}"` : ""}><button type="button" class="depot-item__btn" ${e.kb ? "data-see-k" : "data-try"}="${htmlEscape(e.key)}" aria-haspopup="dialog">`
+    + `<span class="depot-item__art" data-art="${htmlEscape(e.key)}"${e.kb ? " data-kb-art" : ""} aria-hidden="true"></span>`
+    + `<span class="depot-item__name">${htmlEscape((named && e.short) || e.name)}</span> <span class="depot-item__grade">${GRADE_NAMES[e.grade] || ""}</span> ${foot}</button></li>`;
+}
+/* A long shelf (the flags) goes in a slice at a time, so no press is held. */
+const SLICE = 16;
+function shelfHtml(sh, bal) {
+  const open = allOpen.has(sh.id);
+  const list = open ? sh.list.slice(0, SLICE) : sh.list.slice(0, PER_SHELF);
+  return `<section class="depot-sec${sh.all || sh.list.length > PER_SHELF ? " depot-sec--long" : ""}" id="depot-sec-${sh.id}" data-slot="${sh.id}" aria-labelledby="depot-${sh.id}-h">`
+    + `<h2 class="depot-sec__title" id="depot-${sh.id}-h" tabindex="-1">${htmlEscape(sh.head)}${sh.count ? ` <span class="depot-sec__count">${n(sh.list.length)}</span>` : ""}</h2>`
+    + (sh.sub ? `<p class="depot-sec__sub">${htmlEscape(sh.sub)}</p>` : "")
+    + `<ul class="depot-row" id="depot-row-${sh.id}"${open ? " data-open" : ""} data-calm-content>${list.map((e) => cardHtml(e, bal, sh.named)).join("")}</ul>`
+    + (sh.all ? `<button type="button" class="depot-sec__all" data-show-near><span>All<span class="visually-hidden"> within your coins</span></span>${icon("chevron-right")}</button>`
+      : sh.list.length > PER_SHELF ? `<button type="button" class="depot-sec__all" data-shelf-all="${sh.id}" aria-expanded="${open}" aria-controls="depot-row-${sh.id}"><span>${open ? "Show fewer" : `All ${n(sh.list.length)}`}</span>${icon("chevron-down")}</button>` : "")
+    + `</section>`;
+}
+let ticket = 0;
+/* The rest of each long shelf that is open, in slices. `whole` makes them
+   now, for a link that names a card in one. */
+function fillRest(cat, shelves, bal, whole = false) {
+  const mine = ++ticket;
+  for (const sh of shelves) {
+    if (!allOpen.has(sh.id) || sh.list.length <= SLICE) continue;
+    let at = cat.querySelector(`#depot-row-${CSS.escape(sh.id)}`).children.length;
+    if (at >= sh.list.length) continue;
+    const next = () => {
+      const row = cat.querySelector(`#depot-row-${CSS.escape(sh.id)}`);
+      if (mine !== ticket || !row) return;
+      const t = document.createElement("template");
+      t.innerHTML = sh.list.slice(at, whole ? undefined : at + SLICE).map((e) => cardHtml(e, bal, sh.named)).join("");
+      row.append(t.content);
+      watchArt(row);
+      at = whole ? sh.list.length : at + SLICE;
+      if (at < sh.list.length) scope.later(next, 0);
+    };
+    if (whole) next(); else scope.later(next, 0);
+  }
+}
+/* A drawing is made as its card comes near the window, one a task, and
+   kept when the shelf is drawn again. */
+let near = null, waiting = [], drawing = false;
+function watchArt(host) {
+  for (const el of host.querySelectorAll("[data-art]:not([data-drawn])")) if (near) near.observe(el); else wantArt(el);
+}
+/* With a card that comes near, the rest of its row, which may stand out
+   of sight to the side. */
+const rowOf = (el) => { const row = el.closest(".depot-row:not([data-open])"); return row ? row.querySelectorAll("[data-art]:not([data-drawn])") : [el]; };
+function wantArt(el) {
+  waiting.push(el);
+  if (drawing) return;
+  drawing = true;
+  const step = async () => {
+    const x = waiting.shift();
+    if (!x) { drawing = false; return; }
+    if (x.isConnected && !x.dataset.drawn) {
+      x.dataset.drawn = "1";
+      const svg = await (x.dataset.kbArt != null ? keyboardPortrait(x.dataset.art, 112) : portraitSvg(x.dataset.art, 112)).catch(() => "");
+      if (svg && x.isConnected) { x.setAttribute("translate", "no"); x.innerHTML = svg; }
+    }
+    if (scope && scope.alive) scope.later(step, 0);
+  };
+  scope.later(step, 0);
+}
+
 /* ---- The page ---- */
-let busy = false;
-let drawnMe = "";
+let drawnMe = "", part = "you", show = "all", term = "";
+let allOpen = new Set();
+let painted = new Map();
+let quarters = null, keyboards = null;
 function paint() {
   if (!scope || !scope.alive) return;
   const p = getActive();
   const l = myLedger();
   if (!l) return;
-  if (purse) l.balance = purse.coins;
-  q("[data-depot-balance]").textContent = n(l.balance);
-  paintGranted(l.granted);
+  const bal = purse ? purse.coins : l.balance;
+  for (const el of root.querySelectorAll("[data-depot-balance]")) el.textContent = n(bal);
   paintComing();
-  const worn = myWorn(p);
-  const w = wearer();
-  const key = JSON.stringify([w, worn]);
+  paintGranted(l.granted);
+  const worn = stageWorn(p), key = JSON.stringify([wearer(), worn]);
   if (key !== drawnMe) {
     drawnMe = key;
     drawWorn(worn, { size: 240, seed: "dme" }).then((svg) => { if (drawnMe === key) q("[data-depot-me]").innerHTML = svg; }).catch(() => {});
+    drawWorn(worn, { size: 96, seed: "dbar" }).then((svg) => { if (drawnMe === key) q("[data-depot-bar-pic]").innerHTML = svg; }).catch(() => {});
   }
-  /* Only the part on show is drawn; the others are drawn when first shown
-     (setPart), so the page's first paint holds one part and no closed
-     shelf's cards. */
-  ready = true;
-  for (const x of PARTS) stale.add(x);
-  paintPart(part, p);
-  if (flagsDrawn) paintFlags();
+  paintStage(bal);
+  goods = stock(p);
+  paintGoods(p, bal);
 }
-let ready = false;
-const stale = new Set();
-function paintPart(which, p) {
-  stale.delete(which);
-  if (which === "you") paintSections(p);
-  else if (which === "keyboards") paintKeyboards(p);
-  else if (QUARTERS) paintQuarters(p);
+/* The shelves alone, after a press or a letter typed here, when nothing
+   owned or earned has changed: the profile is not counted again. */
+let goods = null;
+const repaint = () => { if (scope && scope.alive && goods) paintGoods(getActive(), balanceNow()); };
+/* Which part is on show, or the finding's list. */
+function showPart(finding) {
+  for (const pnl of root.querySelectorAll("[data-depot-panel]")) pnl.hidden = pnl.dataset.depotPanel !== (finding ? "find" : part);
+  for (const b of root.querySelectorAll("[data-part]")) b.setAttribute("aria-pressed", String(!finding && b.dataset.part === part));
 }
-
-/* A card of something for sale: the price and Buy. What you own is not
-   here (it is in Your cache). */
-function cardHtml(it) {
-  const label = it.country ? flagOfText(it.country).replace(/^./, (c) => c.toUpperCase()) : it.name;
-  const season = it.season ? `<span class="depot-item__season">${htmlEscape(SEASON_NAMES[it.season])} only</span>` : "";
-  const price = priceOf(it);
-  const state = `${mark("coin")}<span>${n(price)}</span>`;
-  const buy = price != null ? `<button type="button" class="btn btn--small depot-item__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(label)} for ${n(price)} GuerillaCoin">Buy</button>` : "";
-  return `<li class="shelf__item depot-item" id="item-${htmlEscape(it.id)}">`
-    + `<button type="button" class="depot-item__btn" data-try="${htmlEscape(it.id)}">`
-    + `<span class="depot-item__art" data-art="${htmlEscape(it.id)}" aria-hidden="true"></span>`
-    + `<span class="depot-item__name">${htmlEscape(label)}</span>${season}`
-    + `<span class="depot-item__price">${state}</span></button>${buy}</li>`;
-}
-/* The Flags shelf's first card, with the number of flags still to buy. */
-function findFlagMark(left) {
-  return mark("find-flag").replace(/(data-flag-count(?:="")?>)[^<]*/, `$1${n(left)} ${left === 1 ? "flag" : "flags"}`);
-}
-/* Not on sale today, under See all (B8): when each is sold, or how it is
-   earned. Pressed, it opens the item sheet, as a card does (release 531). */
-const whenOf = (it) => (FEATS[it.id] ? FEATS[it.id].how : it.season ? `Sold ${SEASON_WHEN[it.season]}` : "Not on sale today");
-function laterHtml(it) {
-  return `<li class="depot-later__item"><button type="button" class="depot-later__btn" data-try="${htmlEscape(it.id)}"><span class="depot-item__art" data-art="${htmlEscape(it.id)}" aria-hidden="true"></span>`
-    + `<span class="depot-item__name">${htmlEscape(it.name)}</span><span class="depot-later__when">${htmlEscape(whenOf(it))}</span></button></li>`;
-}
-
-/* The catalog read once for a paint: what is on sale today, what you own
-   (one set), and the items of each slot. */
-function snapshot(p, now) {
-  const sale = new Set(), flagsLeft = { n: 0 };
-  const owned = new Set(ownedIds(p));
-  for (const it of catalogNow(now)) { sale.add(it.id); if (it.country && !owned.has(it.id)) flagsLeft.n++; }
-  const bySlot = new Map();
-  for (const it of ITEMS) {
-    if (it.country) continue;
-    let l = bySlot.get(it.slot);
-    if (!l) bySlot.set(it.slot, (l = []));
-    l.push(it);
-  }
-  return { sale, owned, bySlot, flagsLeft: flagsLeft.n };
-}
-/* A shelf of gear, worked out without drawing anything: its line, and how
-   to make its cards when it opens. Nothing here is HTML until then. */
-function gearShelf(slot, snap) {
-  const all = snap.bySlot.get(slot);
-  /* A shelf with nothing in it is not shown (release 301). */
-  if (!all || !all.length) return null;
-  const sale = all.filter((it) => snap.sale.has(it.id));
-  /* Only what is for sale and not yours. */
-  const fresh = sale.filter((it) => !snap.owned.has(it.id));
-  const later = all.filter((it) => !snap.sale.has(it.id) && !snap.owned.has(it.id));
-  const state = !sale.length ? "Nothing on sale today" : !fresh.length ? "Nothing left to buy" : `${n(fresh.length)} on sale`;
-  const flag = slot === "flag";
-  return {
-    slot, head: HEADS[slot], state, sig: sigOf(sale), flag, note: NOTES[slot],
-    has: flag || fresh.length > 0, hasLater: later.length > 0,
-    key: [state, sigOf(sale), sigOf(fresh), sigOf(later), flag ? snap.flagsLeft : ""].join("#"),
-    build: () => ({
-      cards: (flag ? `<li class="shelf__item depot-item depot-item--find">${findFlagMark(snap.flagsLeft)}</li>` : "") + fresh.map(cardHtml).join(""),
-      later: later.map(laterHtml).join(""),
-    }),
-  };
-}
-/* A shelf of keyboards or of quarters (pages/depot-keyboards.js,
-   pages/depot-quarters.js give `shown` and `later`). */
-function partShelf(s, mod) {
-  const ids = (l) => l.map((e) => e.key).join(",");
-  return {
-    ...s, flag: false, has: s.shown.length > 0, hasLater: s.later.length > 0,
-    key: [s.state, s.sig, ids(s.shown), ids(s.later)].join("#"),
-    build: () => ({ cards: s.shown.map(mod.cardHtml).join(""), later: s.later.map(mod.laterHtml).join("") }),
-  };
-}
-function paintSections(p) {
-  const snap = snapshot(p, new Date());
-  const cat = q("[data-depot-catalog]");
-  paintShelves(cat, GROUPS.map((g) => ({ title: g.title, shelves: g.slots.map((slot) => gearShelf(slot, snap)).filter(Boolean) })));
-}
-/* Keyboards, the middle part of the switch (pages/depot-keyboards.js). */
-function paintKeyboards(p) {
-  const kcat = q("[data-depot-keyboards]");
-  if (kcat && keyboards) paintShelves(kcat, [{ title: "Keyboards", shelves: keyboards.sections(p).map((s) => partShelf(s, keyboards)) }]);
-}
-/* Quarters, the other part of the switch (pages/depot-quarters.js). */
-function paintQuarters(p) {
-  const qcat = q("[data-depot-quarters]");
-  if (qcat && quarters) paintShelves(qcat, [{ title: "Room", shelves: quarters.sections(p).map((s) => partShelf(s, quarters)) }]);
-}
-/* What was drawn last in each part: its shelves in order, and each
-   shelf's key. A paint draws again only the shelves whose key changed (a
-   purchase changes one or two), and a closed shelf is drawn without its
-   cards: they are made when it opens (ensureBuilt). */
-let painted = new Map();
-let models = new Map();
-function paintShelves(cat, groups) {
-  groups = groups.filter((g) => g.shelves.length);
-  const had = document.activeElement && cat.contains(document.activeElement) ? document.activeElement : null;
-  const ds = had ? had.dataset : {};
-  const hadKey = had ? (ds.try ? `[data-try="${ds.try}"]` : ds.buy ? `[data-buy="${ds.buy}"]` : ds.seeQ ? `[data-see-q="${ds.seeQ}"]` : ds.buyQ ? `[data-buy-q="${ds.buyQ}"]` : ds.seeK ? `[data-see-k="${ds.seeK}"]` : ds.buyK ? `[data-buy-k="${ds.buyK}"]` : had.closest("details") ? `#${had.closest("details").id} > summary` : "") : "";
-  const wear = JSON.stringify(wearer());
-  const structure = groups.map((g) => `${g.title}:${g.shelves.map((x) => x.slot).join()}`).join("|");
-  const prev = painted.get(cat);
-  const live = new Set([...cat.querySelectorAll(".depot-sec[open]")].map((d) => d.dataset.slot));
-  const changed = [];
-  for (const g of groups) for (const sh of g.shelves) models.set(sh.slot, sh);
-  if (!prev || prev.structure !== structure) {
-    cat.innerHTML = groups.map((g) => groupHtml(g.title, g.shelves.map((sh) => sectionHtml(sh, live.has(sh.slot))).join(""))).join("");
-    const keys = new Map();
-    for (const g of groups) for (const sh of g.shelves) { keys.set(sh.slot, sh.key + wear); changed.push(sh.slot); }
-    painted.set(cat, { structure, keys });
-  } else {
-    for (const g of groups) for (const sh of g.shelves) {
-      const key = sh.key + wear;
-      if (prev.keys.get(sh.slot) === key) continue;
-      prev.keys.set(sh.slot, key);
-      const old = document.getElementById(`depot-sec-${sh.slot}`);
-      const tpl = document.createElement("template");
-      tpl.innerHTML = sectionHtml(sh, !!(old && old.open));
-      if (old) old.replaceWith(tpl.content.firstElementChild);
-      changed.push(sh.slot);
-    }
-  }
-  if (!cat.closest("[hidden]")) for (const slot of changed) { const d = document.getElementById(`depot-sec-${slot}`); if (d && d.open) fillSection(d); }
-  if (had && !had.isConnected && hadKey) { const again = root.querySelector(hadKey); if (again) again.focus(); }
-}
-/* The cards of a shelf drawn closed, made as it opens. */
-function ensureBuilt(d) {
-  if (d.dataset.built !== "0") return;
-  const sh = models.get(d.dataset.slot);
-  if (!sh) return;
-  d.dataset.built = "1";
-  const { cards, later } = sh.build();
-  const row = d.querySelector("[data-shelf-row]");
-  if (row) row.innerHTML = cards;
-  const list = d.querySelector(".depot-later__list");
-  if (list) list.innerHTML = later;
-}
-/* A group: its title, then its shelves. */
-function groupHtml(title, shelves) {
-  if (!shelves) return "";
-  const id = `depot-group-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
-  return `<section class="depot-group" aria-labelledby="${id}"><h2 class="depot-group__title" id="${id}">${htmlEscape(title)}</h2><div class="depot-group__shelves">${shelves}</div></section>`;
-}
-/* One shelf, closed or open: its title and count, its row of cards,
-   See all, and what is not on sale today under it. A shelf opens in
-   place, so its row shows a chevron down, and up while it is open. */
-function sectionHtml(sh, liveOpen = false) {
-  const { slot, head, state, sig, flag } = sh;
-  const open = liveOpen || isOpen(slot, sig) || openNow === slot;
-  const wide = allOpen.has(slot);
-  const { cards, later } = open ? sh.build() : { cards: "", later: "" };
-  const seeAll = flag
-    ? `<button type="button" class="shelf__all depot-sec__all" data-opens="depot-flags" data-depot-flags-open>See all</button>`
-    : `<button type="button" class="shelf__all depot-sec__all" data-see-all aria-expanded="${wide}" aria-controls="depot-row-${slot}">${wide ? "Show less" : "See all"}</button>`;
-  return `<details class="depot-sec${wide ? " depot-sec--all" : ""}" id="depot-sec-${slot}" data-slot="${slot}" data-sig="${htmlEscape(sig)}" data-was="${+open}" data-built="${+open}"${open ? " open" : ""}>`
-    + `<summary class="depot-sec__sum"><span class="depot-sec__words"><h3 class="depot-sec__title" id="depot-${slot}-h">${htmlEscape(head)}</h3><span class="depot-sec__state">${state}</span></span>`
-    + `<span class="depot-sec__chev" aria-hidden="true">${icon("chevron-down")}</span></summary>`
-    + `<div class="depot-sec__body">`
-    + (sh.has ? `<div class="depot-sec__tools">${sh.note ? tipButton(sh.note, `About ${head}`) : ""}<span class="shelf__arrows" data-shelf-arrows hidden><button type="button" class="shelf__arrow" data-shelf-step="-1" tabindex="-1" aria-hidden="true" aria-label="Back">${icon("chevron-left")}</button><button type="button" class="shelf__arrow" data-shelf-step="1" tabindex="-1" aria-hidden="true" aria-label="More">${icon("chevron-right")}</button></span>${seeAll}</div>`
-      + `<ul class="shelf__row depot-row" id="depot-row-${slot}" data-shelf-row data-calm-content aria-labelledby="depot-${slot}-h">${cards}</ul>` : "")
-    + (sh.hasLater && !flag ? `<div class="depot-later" data-later${wide ? "" : " hidden"}><h4 class="glist__title">Not on sale today</h4><ul class="depot-later__list" data-calm-content>${later}</ul></div>` : "")
-    + `</div></details>`;
-}
-let openNow = "";
-let quarters = null;
-let keyboards = null;
-
-/* A section's drawings, loaded as it opens (only its items' own files),
-   and kept once drawn. */
-let drawn = new Map();
-async function fillSection(d) {
-  ensureBuilt(d);
-  if (d.dataset.slot.startsWith("q-")) { if (quarters) await quarters.fill(d); arrowsFor(d); return; }
-  if (d.dataset.slot.startsWith("k-")) { if (keyboards) await keyboards.fill(d); arrowsFor(d); return; }
-  const spans = [...d.querySelectorAll("[data-art]")].filter((s) => !s.closest("[hidden]"));
-  const w = JSON.stringify(wearer());
-  const ids = [...new Set(spans.map((s) => s.dataset.art))].filter((id) => !hasPortrait(id));
-  try { await loadDepotItems(ids); } catch { /* a drawing that fails to load stays empty */ }
-  for (const s of spans) {
-    const id = s.dataset.art, k = `${w}|${id}`;
-    /* A portrait is drawn once for each place it stands, so no two on a page share an id. */
-    if (hasPortrait(id)) { if (!s.querySelector("svg.shop-art")) { const svg = await portraitSvg(id, 112); if (s.isConnected && svg) s.innerHTML = svg; } continue; }
-    if (!drawn.has(k)) drawn.set(k, itemArtLoaded(id, { ...wearer(), cut: "head", size: 112, seed: `dp${id}`, tight: true }));
-    if (s.isConnected) s.innerHTML = drawn.get(k);
-  }
-  arrowsFor(d);
-}
-
-/* The arrows on a computer with a mouse (as the Library's shelves). */
-const FINE = typeof matchMedia === "function" ? matchMedia("(hover: hover) and (pointer: fine)") : null;
-function arrowsFor(d) {
-  const box = d.querySelector("[data-shelf-arrows]"), row = d.querySelector("[data-shelf-row]");
-  if (!box || !row || !FINE || !FINE.matches) return;
-  const [back, more] = box.querySelectorAll("[data-shelf-step]");
-  const set = () => {
-    const room = d.classList.contains("depot-sec--all") ? 0 : row.scrollWidth - row.clientWidth;
-    back.disabled = row.scrollLeft <= 1;
-    more.disabled = row.scrollLeft >= room - 1;
-    box.hidden = room <= 1;
-  };
-  scope.on(row, "scroll", () => requestAnimationFrame(set), { passive: true });
-  set();
-}
-
-function wireCatalogs() {
-  for (const cat of root.querySelectorAll("[data-depot-catalog], [data-depot-keyboards], [data-depot-quarters]")) {
-  scope.on(cat, "toggle", (e) => {
-    const d = e.target;
-    if (!(d instanceof HTMLDetailsElement)) return;
-    if (d.open) fillSection(d);
-    /* Only a change from how it was drawn is the person's own choice. */
-    if (String(+d.open) !== d.dataset.was) { d.dataset.was = String(+d.open); remember(d.dataset.slot, d.open, d.dataset.sig || ""); }
-  }, true);
-  scope.on(cat, "click", (e) => {
-    const step = e.target.closest("[data-shelf-step]");
-    if (step && !step.disabled) {
-      const row = step.closest("details").querySelector("[data-shelf-row]");
-      const card = row.querySelector(".shelf__item");
-      const w = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap || "0") : 160;
-      row.scrollBy({ left: Number(step.dataset.shelfStep) * Math.max(1, Math.floor((row.clientWidth + 1) / w)) * w });
-      return;
-    }
-    const all = e.target.closest("[data-see-all]");
-    if (all) {
-      const d = all.closest("details");
-      const slot = d.dataset.slot;
-      const wide = !allOpen.has(slot);
-      if (wide) allOpen.add(slot); else allOpen.delete(slot);
-      d.classList.toggle("depot-sec--all", wide);
-      all.setAttribute("aria-expanded", String(wide));
-      all.textContent = wide ? "Show less" : "See all";
-      const later = d.querySelector("[data-later]");
-      if (later) later.hidden = !wide;
-      fillSection(d);
-      return;
-    }
-  });
-  /* A card in the keyboard's reach is brought wholly into view. */
-  scope.on(cat, "focusin", (e) => {
-    const li = e.target.closest && e.target.closest(".shelf__item");
-    const row = li && li.parentElement;
-    if (!row || row.closest(".depot-sec--all")) return;
-    const r = li.getBoundingClientRect(), b = row.getBoundingClientRect(), pad = 12;
-    if (r.left < b.left + pad) row.scrollBy({ left: r.left - b.left - pad });
-    else if (r.right > b.right - pad) row.scrollBy({ left: r.right - b.right + pad });
-  });
-}
-}
-
-/* ---- Country flags (release flags; plans/guerrilla-theme.md, "Country
-   flags") ----
-   Every place in ISO 3166-1 (engine/countries.js), in a sheet: a search
-   box, then rows by first letter, each the flag's drawing from the flags'
-   sprites (lib/og/flags.js), its name, and Buy. A flag you own is not listed (it is in Your cache). Every flag costs the same, which the sheet says once
-   above the list and each Buy says to a screen reader, so no row repeats
-   a price. Drawn on the sheet's first opening, so the Depot itself loads
-   no flag. */
-let flagsSheet = null;
-let flagsDrawn = false;
-/* Letters as a person reads them: "Å" is an A, "Côte" matches "cote". */
-const fold = (s) => String(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-/* The countries by name, with their folded names, made once. */
-let flagNames = null;
-const namesOf = () => (flagNames ||= byName().map(([cc, name]) => { const key = fold(name); return { cc, name, key, letter: key.charAt(0).toUpperCase() }; }));
-/* The list is made in slices (a screenful at once, the rest as the browser
-   is idle), so opening the sheet never holds the page for the whole 249.
-   `flagsBuilt` says what the list on the page holds: the search it was made
-   for, and whether every row is there. A paint for the same search takes
-   away the rows now owned and leaves the rest as they are. */
-let flagsBuilt = null;
-let flagsTicket = 0;
-const FIRST_ROWS = 12, SLICE_ROWS = 20, ALL_AT_ONCE = 60;
-function flagRowHtml(f, it, balance) {
-  const price = priceOf(it);
-  const what = flagOfText(f.cc);
-  return `<li class="glist__row depot-flag" id="item-${htmlEscape(it.id)}">`
-    + flagSvg(f.cc, { cls: "depot-flag__img", w: 32, h: 24 }).replace("<use href=", "<use data-href=")
-    + `<span class="glist__label">${htmlEscape(f.name)}</span>`
-    + `<button type="button" class="btn btn--small depot-flag__buy" data-buy="${htmlEscape(it.id)}" aria-label="Buy ${htmlEscape(what)} for ${n(price)} GuerillaCoin"${balance < price ? " data-short" : ""}>Buy</button></li>`;
-}
-/* A row's flag is drawn as the row comes into view, as its image once
-   loaded (loading="lazy"): drawing every flag of the sheet at once from
-   the sprites held a slow phone for close to a second. */
-let flagSeen = null;
-function drawFlagsInView(box) {
-  const uses = box.querySelectorAll(".depot-flag__img use[data-href]");
-  if (typeof IntersectionObserver !== "function") {
-    for (const u of uses) { u.setAttribute("href", u.dataset.href); delete u.dataset.href; }
+/* The part on show, or what was found. Only what changed is drawn again. */
+function paintGoods(p, bal, whole = false) {
+  const words = fold(term).split(/\s+/).filter(Boolean);
+  const finding = words.length > 0;
+  showPart(finding);
+  const st = goods;
+  const say = q("[data-depot-found]");
+  if (finding) {
+    const list = st.all.filter((e) => matches(e.name, words));
+    const mine = [...st.owned].map(itemById).filter((it) => it && matches(it.country ? flagOfText(it.country) : it.name, words));
+    say.textContent = list.length ? `${n(list.length)} ${list.length === 1 ? "thing" : "things"} found.`
+      : mine.length ? `You own ${mine.length === 1 ? (mine[0].country ? flagOfText(mine[0].country) : `the ${mine[0].name}`) : "those"} already. See Your items.`
+      : "Nothing in the Shop has that name. Try a shorter part of it.";
+    allOpen.add("found");
+    draw(q("[data-depot-find-list]"), list.length ? [{ id: "found", head: "Found", list: list.map((e) => ({ ...e, short: "" })), named: true }] : [], bal);
     return;
   }
-  if (!flagSeen) {
-    flagSeen = new IntersectionObserver((seen) => {
-      for (const e of seen) {
-        if (!e.isIntersecting) continue;
-        const u = e.target.querySelector("use[data-href]");
-        if (u) { u.setAttribute("href", u.dataset.href); delete u.dataset.href; }
-        flagSeen.unobserve(e.target);
-      }
-    }, { rootMargin: "200px 0px" });
-  }
-  for (const u of uses) flagSeen.observe(u.parentNode);
+  say.textContent = "";
+  allOpen.delete("found");
+  if (part === "quarters") { paintQuarters(p); return; }
+  const cat = q(`[data-depot-panel="${part}"] .depot-catalog`);
+  const shelves = shelvesFor(part, st, bal);
+  draw(cat, shelves, bal, whole);
+  /* A word to a newcomer on how coins come; and, when nothing is left to
+     buy, or nothing passes Show, that said plainly. */
+  const cheapest = Math.min(...Object.values(PRICES).filter(Boolean));
+  q("[data-depot-new]").hidden = st.owned.size > 0 || bal >= cheapest;
+  const left = st.all.some((e) => e.on), here = st.by[part].some((e) => e.on);
+  const none = q("[data-depot-none]");
+  none.textContent = !left ? "You own everything the Shop sells today. Your coins keep."
+    : show === "all" ? (here ? "" : "You own everything on these shelves.")
+    : shelves.length ? "" : show === "coins" ? `Nothing here is within your ${n(bal)} coins yet.` : "Nothing here to show. Choose Everything to see the rest.";
+  none.hidden = !none.textContent;
 }
-function paintFlags() {
-  if (!flagsSheet) return;
-  flagsDrawn = true;
-  const p = getActive();
-  const balance = balanceNow();
-  const box = flagsSheet.querySelector("[data-depot-flags-list]");
-  const term = fold(flagsSheet.querySelector("[data-depot-flags-search]").value.trim());
-  const own = new Set(ownedIds(p));
-  const sale = new Map();
-  for (const it of catalogNow(new Date())) if (it.country && !own.has(it.id)) sale.set(it.country, it);
-  const shown = namesOf().filter((f) => sale.has(f.cc) && (!term || f.key.includes(term)));
-  const st = flagsSheet.querySelector("[data-depot-flags-status]");
-  const all = sale.size;
-  st.textContent = !all ? "Nothing left to buy."
-    : !term ? `${n(all)} flags, A to Z.`
-    : shown.length ? `${n(shown.length)} of ${n(all)} ${shown.length === 1 ? "flag matches" : "flags match"}.`
-    : "No country or territory has that name. Try a shorter part of it.";
-  const ticket = ++flagsTicket;
-  if (flagsBuilt && flagsBuilt.term === term && flagsBuilt.done) {
-    /* The same list, after a purchase: take away what is now yours. */
-    const keep = new Set(shown.map((f) => sale.get(f.cc).id));
-    for (const li of box.querySelectorAll(".depot-flag")) if (!keep.has(li.id.replace(/^item-/, ""))) li.remove();
-    for (const g of box.querySelectorAll(".depot-flags__group")) if (!g.querySelector(".depot-flag")) g.remove();
-    /* Every flag costs the same, so one price tells which Buy is out of reach. */
-    const cost = priceOf(sale.values().next().value);
-    for (const b of box.querySelectorAll(".depot-flag__buy")) b.toggleAttribute("data-short", balance < cost);
-    return;
-  }
-  const focusId = document.activeElement && box.contains(document.activeElement) ? document.activeElement.closest(".depot-flag") && document.activeElement.closest(".depot-flag").id : "";
-  const letters = new Map();
-  for (const f of shown) {
-    if (!letters.has(f.letter)) letters.set(f.letter, []);
-    letters.get(f.letter).push(f);
-  }
-  const groups = [...letters];
-  box.innerHTML = "";
-  box.setAttribute("aria-busy", "true");
-  const state = (flagsBuilt = { term, done: false });
+/* A part's shelves go on the page one at a time, the first at once, so a
+   slow phone is never held. What is still to come is put in place at once
+   when the shelves are drawn again, or a link names a card. */
+const toCome = new WeakMap();
+function lay(cat, shelves, bal, arts, whole) {
   let at = 0;
-  const slice = (budget) => {
-    let html = "", rows = 0;
-    while (at < groups.length && rows < budget) {
-      const [L, list] = groups[at++];
-      html += `<section class="glist__group depot-flags__group" aria-labelledby="depot-flags-${L}">`
-        + `<h3 class="glist__title" id="depot-flags-${L}">${L}</h3><ul class="glist__rows">`
-        + list.map((f) => flagRowHtml(f, sale.get(f.cc), balance)).join("") + `</ul></section>`;
-      rows += list.length;
-    }
-    box.insertAdjacentHTML("beforeend", html);
-    drawFlagsInView(box);
-    if (focusId) { const again = document.getElementById(focusId); const b = again && again.querySelector("button, a"); if (b) b.focus(); }
+  const put = (k) => {
+    const t = document.createElement("template");
+    t.innerHTML = shelves.slice(at, at + k).map((sh) => shelfHtml(sh, bal)).join("");
+    at += k;
+    keepArts(t.content, arts);
+    cat.append(t.content);
+    watchArt(cat);
   };
-  const next = () => {
-    if (ticket !== flagsTicket) return;
-    slice(SLICE_ROWS);
-    if (at < groups.length) { scope.later(next, 0); return; }
-    state.done = true;
-    box.removeAttribute("aria-busy");
-  };
-  /* A short list (most searches) is made whole at once; the full one a
-     screenful first. */
-  slice(shown.length <= ALL_AT_ONCE ? Infinity : FIRST_ROWS);
-  if (at < groups.length) scope.later(next, 0);
-  else { state.done = true; box.removeAttribute("aria-busy"); }
+  const all = () => { toCome.delete(cat); if (at < shelves.length) put(shelves.length); };
+  const next = () => { if (toCome.get(cat) !== all) return; put(1); if (at < shelves.length) scope.later(next, 0); else all(); };
+  cat.textContent = "";
+  if (whole) { all(); return; }
+  toCome.set(cat, all);
+  next();
 }
-function wireFlags() {
-  if (!flagsSheet) return;
-  /* The sheet opens first and its rows are made in the next task, so the press is never held for both. */
-  scope.on(root, "click", (e) => { if (e.target.closest("[data-depot-flags-open]") && !flagsDrawn) { flagsDrawn = true; scope.later(paintFlags, 0); } });
-  scope.on(flagsSheet.querySelector("[data-depot-flags-search]"), "input", paintFlags);
+/* A drawing made before goes on its new card. */
+function keepArts(host, arts) {
+  for (const el of host.querySelectorAll("[data-art]:not([data-drawn])")) { const svg = arts.get(el.dataset.art); if (svg) { arts.delete(el.dataset.art); el.dataset.drawn = "1"; el.append(svg); } }
+}
+function draw(cat, shelves, bal, whole = false) {
+  const keys = shelves.map((s) => JSON.stringify([s.id, bal, allOpen.has(s.id), s.list.map((e) => e.key + (e.on ? "" : "-"))]));
+  const was = painted.get(cat), same = !!was && was.ids.join() === shelves.map((s) => s.id).join();
+  if (same && keys.every((k, i) => k === was.keys[i])) { if (whole) { toCome.get(cat)?.(); fillRest(cat, shelves, bal, true); } return; }
+  toCome.get(cat)?.();
+  painted.set(cat, { keys, ids: shelves.map((s) => s.id) });
+  const a = document.activeElement;
+  const had = a && cat.contains(a) ? selOf(a) : "";
+  const arts = new Map(), going = same ? shelves.flatMap((_, i) => (keys[i] === was.keys[i] ? [] : [cat.children[i]])) : [cat];
+  for (const el of going.flatMap((x) => [...x.querySelectorAll("[data-drawn]")])) if (el.firstElementChild && !arts.has(el.dataset.art)) arts.set(el.dataset.art, el.firstElementChild);
+  /* The same shelves in the same order: only those that changed are drawn
+     again, so opening one costs no more than that one. */
+  if (same) shelves.forEach((sh, i) => { if (keys[i] !== was.keys[i]) { const t = document.createElement("template"); t.innerHTML = shelfHtml(sh, bal); cat.children[i].replaceWith(t.content); } });
+  else lay(cat, shelves, bal, arts, whole || !!had || shelves.some((sh) => allOpen.has(sh.id)));
+  if (same) { keepArts(cat, arts); watchArt(cat); }
+  fillRest(cat, shelves, bal, whole);
+  if (had) cat.querySelector(had)?.focus({ preventScroll: true });
+}
+/* The room's shelves, while the room is shown: panels/depot-quarters.js
+   makes their cards and draws them. */
+function paintQuarters(p) {
+  const cat = q("[data-depot-quarters]");
+  if (!cat || !quarters) return;
+  const secs = quarters.sections(p).filter((s) => s.shown.length || s.later.length);
+  const key = JSON.stringify(secs.map((s) => [s.slot, s.shown.map((e) => e.key), s.later.map((e) => e.key)]));
+  if (painted.get(cat) === key) return;
+  painted.set(cat, key);
+  cat.innerHTML = secs.map((s) => `<section class="depot-sec" id="depot-sec-${s.slot}" data-slot="${s.slot}" aria-labelledby="depot-${s.slot}-h"><h2 class="depot-sec__title" id="depot-${s.slot}-h" tabindex="-1">${htmlEscape(s.head)} <span class="depot-sec__count">${n(s.shown.length)}</span></h2>`
+    + `<ul class="depot-row" data-calm-content>${s.shown.map(quarters.cardHtml).join("")}</ul>${s.later.length ? `<ul class="depot-later__list" data-calm-content>${s.later.map(quarters.laterHtml).join("")}</ul>` : ""}</section>`).join("");
+  for (const d of cat.querySelectorAll(".depot-sec")) quarters.fill(d);
+}
+const selOf = (el) => {
+  const d = el.dataset, k = ["try", "seeK", "seeQ", "buyQ", "shelfAll", "showNear"].find((x) => d[x] != null);
+  if (!k) return el.id ? `#${CSS.escape(el.id)}` : "";
+  return `[data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}${d[k] ? `="${CSS.escape(d[k])}"` : ""}]`;
+};
+
+function wireGoods() {
+  scope.on(root, "click", (e) => {
+    const all = e.target.closest("[data-shelf-all]");
+    if (all) {
+      const id = all.dataset.shelfAll, open = !allOpen.has(id);
+      if (open) allOpen.add(id); else allOpen.delete(id);
+      repaint();
+      /* The first card that was not there takes the focus; closed again, the
+         shelf's title comes back into view. */
+      const sec = document.getElementById(`depot-sec-${id}`);
+      if (open) sec.querySelectorAll(".depot-item__btn")[PER_SHELF]?.focus();
+      else sec.querySelector(".depot-sec__title").scrollIntoView({ block: "nearest" });
+      return;
+    }
+    if (e.target.closest("[data-show-near]")) { setShow("coins"); q("#depot-show").focus(); }
+  });
+  const find = q("#depot-find");
+  let typed = 0;
+  scope.on(find, "input", () => { const mine = ++typed; scope.later(() => { if (mine === typed) { term = find.value; repaint(); } }, 80); });
+  scope.on(q("#depot-show"), "change", (e) => setShow(e.target.value));
+}
+function setShow(v) {
+  show = v === "holiday" || PASS[v] ? v : "all";
+  q("#depot-show").value = show;
+  allOpen = new Set();
+  paint();
+}
+function clearFind() { term = ""; const f = q("#depot-find"); if (f) f.value = ""; }
+
+/* On a phone, once the picture and the coins have scrolled away, a slim
+   bar under the header keeps them in sight. */
+function wireBar() {
+  const bar = q("[data-depot-bar]"), side = q(".depot-me");
+  if (!bar || !side || typeof IntersectionObserver !== "function") return;
+  scope.observe(new IntersectionObserver(([e]) => { bar.toggleAttribute("data-on", !e.isIntersecting && e.boundingClientRect.top < 0); }, { rootMargin: "-64px 0px 0px" })).observe(side);
 }
 
 /* ---- Trying on, buying and selling back (social/item-sheet.js) ---- */
@@ -628,174 +493,232 @@ async function sellVia(it) {
   if (purse) purse = (await loadSync()).keptPurse();
   return r;
 }
+
+/* ---- Trying on ----
+   The picture is the stage: a thing kept on from its sheet stays there,
+   with what you wear, so several can be tried together and bought at once.
+   What is tried is kept while the page is open and nowhere else, and
+   nothing you wear changes until you choose it. */
+let tried = [], done = null, buying = false, trouble = "";
+/* `list` over what is worn, by the wearing rules (engine/depot.js tryOn). */
+function outfitWith(p, list) {
+  const own = [...ownedIds(p), ...list];
+  return list.reduce((worn, id) => tryOn(worn, id, own).worn, myWorn(p));
+}
+function stageWorn(p = getActive()) {
+  tried = tried.filter((id) => !owns(p, id));
+  return outfitWith(p, [...tried, ...(done ? done.ids : [])]);
+}
+const stage = {
+  worn: () => stageWorn(), ids: () => tried, has: (id) => tried.includes(id),
+  keep(id) {
+    done = null; trouble = "";
+    const p = getActive(), worn = tryOn(stageWorn(p), id, [...ownedIds(p), ...tried]).worn;
+    tried = [...tried.filter((x) => x !== id && worn.includes(x)), id];
+    say(`Trying on ${listed(tried.map(nameIn))}.`);
+    paint();
+  },
+  drop(id) { tried = tried.filter((x) => x !== id); say(tried.length ? `Trying on ${listed(tried.map(nameIn))}.` : "Your picture is as it was."); paint(); },
+};
+const nameIn = (id) => { const it = itemById(id); return it.country ? flagOfText(it.country) : `the ${it.name.replace(/^./, (c) => c.toLowerCase())}`; };
+const listed = (xs) => (xs.length > 2 ? `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}` : xs.join(" and "));
+const allOf = (k) => (k === 2 ? "both" : `all ${k}`);
+function paintStage(bal) {
+  const box = q("[data-depot-try]"), open = tried.length > 0 || !!done;
+  q("[data-depot-me]").toggleAttribute("data-trying", tried.length > 0);
+  const chip = q("[data-depot-bar-try]");
+  if (chip) { chip.hidden = !open; chip.textContent = !open ? "" : tried.length ? `Trying on ${tried.length}` : "Bought"; }
+  box.hidden = !open;
+  if (!open) return;
+  q("[data-try-title]").textContent = done ? "Bought" : "Trying on";
+  q("[data-try-list]").innerHTML = (done ? done.ids : tried).map((id) => {
+    const it = itemById(id), name = it.country ? cap(flagOfText(it.country).replace(/^the /, "")) : it.name;
+    return `<div class="ledger__row depot-try__row"><dt class="depot-try__name">${htmlEscape(name)}</dt>${done ? "" : `<dd>${mark("coin")}<span>${n(priceOf(it))}</span></dd><dd class="depot-try__do"><button type="button" class="depot-try__off" data-try-off="${htmlEscape(id)}" aria-label="Take off ${htmlEscape(nameIn(id))}">${icon("x")}</button></dd>`}</div>`;
+  }).join("");
+  const total = tried.reduce((a, id) => a + priceOf(itemById(id)), 0), coin = () => mark("coin");
+  /* What it comes to: a total for several, then what you have and what is left. */
+  q("[data-try-sum]").innerHTML = done ? ledgerHtml([{ label: "You have", coins: bal, last: true }], coin, { rule: done.ids.length > 0 }) : ledgerHtml(buyRows(total, bal, tried.length > 1 ? "Total" : ""), coin, { rule: true });
+  q("[data-try-line]").textContent = trouble;
+  q("[data-try-line]").hidden = !trouble;
+  const k = done ? done.ids.length : tried.length;
+  q("[data-try-buttons]").innerHTML = done ? (done.ids.length ? `<button type="button" class="btn btn--primary" data-try-act="wear">Wear ${k === 1 ? "it" : "them"}</button><button type="button" class="btn" data-try-act="done">Done</button>` : `<button type="button" class="btn" data-try-act="done">Done</button>`)
+    : `${total > bal ? `<a class="btn btn--primary" href="/you/missions/">Earn coins</a>` : `<button type="button" class="btn btn--primary" data-try-act="buy"${buying ? " disabled" : ""}>Buy${k === 1 ? "" : ` ${allOf(k)}`}</button>`}<button type="button" class="btn" data-try-act="clear">Take ${k === 1 ? "it" : "them"} off</button>`;
+}
+/* Bought one after another by the one road, so a purchase that cannot be
+   made stops the rest and spends nothing more. */
+async function buyTried() {
+  if (buying) return;
+  buying = true; trouble = "";
+  paintStage(balanceNow());
+  const want = [...tried], got = [];
+  let bad = null;
+  for (const id of want) {
+    const r = await buyVia(itemById(id));
+    if (!r.ok) { bad = { id, r }; break; }
+    got.push(id);
+  }
+  buying = false;
+  if (!scope || !scope.alive) return;
+  tried = want.filter((id) => !got.includes(id));
+  const bal = balanceNow();
+  const why = bad ? ` ${cap(nameIn(bad.id))} was not bought${bad.r.reason === "short" ? ": there are not enough coins" : ""}.${bad.r.text ? ` ${bad.r.text}` : ""}` : "";
+  trouble = why.trim();
+  if (got.length && !bad) done = { ids: got };
+  say(`${got.length ? `Bought ${listed(got.map(nameIn))}. You have ${n(bal)} coins.` : ""}${why}`.trim());
+  paint();
+  focusStage();
+}
+const focusStage = () => { const el = q("[data-try-buttons] .btn"); if (el) el.focus(); };
+function wireStage() {
+  scope.on(q("[data-depot-try]"), "click", (e) => {
+    const off = e.target.closest("[data-try-off]"), b = e.target.closest("[data-try-act]");
+    if (off) { stage.drop(off.dataset.tryOff); (q("[data-try-off]") || q("#depot-show")).focus(); return; }
+    if (!b) return;
+    const act = b.dataset.tryAct;
+    if (act === "buy") { buyTried(); return; }
+    if (act === "wear") {
+      const ids = done.ids, ok = setWorn(outfitWith(getActive(), ids));
+      trouble = ok ? "" : "This browser could not save that. Try again.";
+      say(ok ? `Wearing ${listed(ids.map(nameIn))}.` : trouble);
+      if (!ok) { paint(); return; }
+    }
+    if (act === "clear") { tried = []; say("Your picture is as it was."); }
+    done = null; trouble = "";
+    paint();
+    q("#depot-show").focus({ preventScroll: true });
+  });
+}
+
 let sheet = null;
 /* A thing bought leaves its shelf, so the card that was pressed is gone
    when the sheet closes. Where the focus goes then is worked out when the
-   card is pressed: the next card's button in its row, else the one
-   before, else the shelf's own title (the flags sheet: the next flag,
-   else the search box). */
+   card is pressed: the next card in its shelf, else the one before, else
+   the shelf's own title. */
 let after = null;
-const pressSel = (b) => {
-  const d = b.dataset;
-  const k = ["try", "buy", "seeQ", "buyQ", "seeK", "buyK"].find((x) => d[x] != null);
-  return k ? `[data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${CSS.escape(d[k])}"]` : "";
-};
 function rememberPress(b) {
-  const li = b.closest("li");
-  const self = pressSel(b);
+  const li = b.closest("li"), sec = b.closest(".depot-sec");
   after = null;
-  if (!li || !self) return;
-  const flag = li.classList.contains("depot-flag");
-  const pick = (el) => (el ? (flag ? el.querySelector("[data-buy]") : b.classList.contains("depot-item__buy") ? el.querySelector(".depot-item__buy") : el.querySelector(".depot-item__btn:not(.depot-item__btn--find)")) : null);
-  const near = [li.nextElementSibling, li.previousElementSibling].map(pick).filter(Boolean).map(pressSel).filter(Boolean);
-  const d = li.closest("details");
-  after = { self, next: near, fallback: flag ? "[data-depot-flags-search]" : d && d.id ? `#${d.id} > summary` : "" };
+  if (!li || !sec) return;
+  const near2 = [li.nextElementSibling, li.previousElementSibling].map((x) => x && x.querySelector("button")).filter(Boolean).map(selOf);
+  after = { sec: `#${CSS.escape(sec.id)}`, self: selOf(b), next: near2 };
 }
 function settleFocus() {
   const a = after;
   after = null;
-  if (!a || !root || root.querySelector(a.self)) return;
-  for (const sel of [...a.next, a.fallback]) {
-    const el = sel && root.querySelector(sel);
+  if (!a || !root || root.querySelector(`${a.sec} ${a.self}`)) return;
+  for (const sel of [...a.next.map((x) => `${a.sec} ${x}`), `${a.sec} .depot-sec__title`, "#depot-show"]) {
+    const el = root.querySelector(sel);
     if (el) { el.focus(); return; }
   }
 }
-const sheetClosed = () => { openNow = ""; paint(); settleFocus(); };
+const sheetClosed = () => { paint(); settleFocus(); };
 const comingNow = () => (purse && comingLine ? comingLine(purse) : "");
+/* A thing alone, as the thing it is (plans/shop-items.md). */
+const drawItem = (id, o = {}) => portraitSvg(id, o.size || 112);
 const sheetSpec = () => ({
   comingNow,
   art: (id, o) => drawItem(id, o),
   picture: (worn, o) => drawWorn(worn, o),
   balanceNow, buyVia, sellVia, say,
-  keepOut: true,
+  keepOut: true, stage,
   onChange: () => paint(),
   onClose: sheetClosed,
 });
 function wireSheet() {
   sheet = mountItemSheet(sheetSpec());
+  wireStage();
   scope.add(() => { if (sheet && sheet.core && sheet.core.open) sheet.core.close(); });
   scope.on(root, "click", (e) => {
-    const b = e.target.closest("[data-try], [data-buy], [data-see-q], [data-buy-q], [data-see-k], [data-buy-k]");
+    const b = e.target.closest("[data-try], [data-see-q], [data-buy-q], [data-see-k]");
     if (!b || !sheet) return;
-    const d = b.closest("details");
-    if (d) openNow = d.dataset.slot;
     rememberPress(b);
-    if (b.dataset.seeQ || b.dataset.buyQ || b.dataset.seeK || b.dataset.buyK) return;
-    sheet.tryIt(b.dataset.try || b.dataset.buy, !!b.dataset.buy);
+    if (b.dataset.try) sheet.tryIt(b.dataset.try);
   });
 }
 
-/* ---- Quarters (plans/quarters.md; the owner, November 29, 2026) ----
-   Things, kinds and styles for your quarters, in sections of their own
-   under the Gear (pages/depot-quarters.js); a link to one of them, such
-   as /you/shop/#depot-sec-q-kind from Your quarters, opens it. */
-const mountQuartersHere = () => mountQuarters({
-  signal: scope.signal,
-  balanceNow, purse: () => purse, knowPurse, loadSync, say, mark,
-  sell: (key) => sellVia({ id: key }),
-  onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
-  onClose: sheetClosed,
-});
-/* ---- Keyboards (release 303, WQ6; plans/keyboards.md) ----
-   Whole keyboards in the Keyboards part (pages/depot-keyboards.js), bought
-   and sold back by the gear's own roads. */
-const mountKeyboardsHere = () => mountKeyboards({
+const sheetCtx = () => ({
   signal: scope.signal,
   balanceNow, say, mark,
-  buy: (it, o) => buyVia(it, o),
-  sell: (it) => sellVia(it),
   onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
   onClose: sheetClosed,
 });
-/* Keyboards made with partners (release 307, WQ8): in a build with
-   accounts, the list is read now and the shelf appears when it is here;
-   with accounts off, nothing is asked and nothing shows. */
-/* ---- The switch (release 301, a third part in release 303) ----
-   You, Keyboards and Quarters. The one shown is kept for the visit
-   (sessionStorage, shared with Your cache) and an address that names
-   something in a part opens it: #item-q-kind-tree, #depot-sec-q-kind and
-   #quarters are Quarters; #item-keyboard-form-60 and #depot-sec-k-boards
-   are Keyboards; #you and the gear's own are You. */
+/* The room's things (panels/depot-quarters.js), while the room is shown. */
+const mountQuartersHere = () => mountQuarters({ ...sheetCtx(), purse: () => purse, knowPurse, loadSync, sell: (key) => sellVia({ id: key }) });
+/* Whole keyboards and their parts (panels/depot-keyboards.js), bought and
+   sold back by the gear's own roads. */
+const mountKeyboardsHere = () => mountKeyboards({ ...sheetCtx(), buy: (it, o) => buyVia(it, o), sell: (it) => sellVia(it) });
+
+/* ---- The parts ----
+   You, Typing and Keyboards (and Room while it is shown). The one shown
+   is kept for the visit (sessionStorage, shared with Your items), and an
+   address that names something in a part opens it: #item-cursor-brass and
+   #typing are Typing; #item-keyboard-form-60, #depot-sec-k-boards and
+   #keyboards are Keyboards; #you and the rest of the gear's are You. */
 const PART_KEY = "tt:thing-part";
-const PARTS = QUARTERS ? ["you", "keyboards", "quarters"] : ["you", "keyboards"];
-const partOfHash = (h) => (/^#(item-q-|depot-sec-q-|quarters$)/.test(h) ? (QUARTERS ? "quarters" : "you") : /^#(item-keyboard-|depot-sec-k-|keyboards$)/.test(h) ? "keyboards" : /^#(item-|depot-sec-|you$)/.test(h) ? "you" : "");
-let part = "you";
+const PARTS = QUARTERS ? ["you", "typing", "keyboards", "quarters"] : ["you", "typing", "keyboards"];
+const partOfHash = (h) => (/^#(item-q-|depot-sec-q-|quarters$)/.test(h) ? (QUARTERS ? "quarters" : "you")
+  : /^#(item-(cursor|effect)-|depot-sec-(cursor|effect)$|typing$)/.test(h) ? "typing"
+  : /^#(item-keyboard-|depot-sec-k-|keyboards$)/.test(h) ? "keyboards" : /^#(item-|depot-sec-|you$)/.test(h) ? "you" : "");
 function setPart(next) {
   part = PARTS.includes(next) ? next : "you";
   try { sessionStorage.setItem(PART_KEY, part); } catch { /* storage off */ }
-  if (!root) return;
-  for (const b of root.querySelectorAll("[data-part]")) b.setAttribute("aria-pressed", String(b.dataset.part === part));
-  for (const pnl of root.querySelectorAll("[data-depot-panel]")) pnl.hidden = pnl.dataset.depotPanel !== part;
-  /* A part not drawn yet (or left behind by a change) is drawn now. */
-  if (ready && stale.has(part)) paintPart(part, getActive());
-  for (const d of root.querySelectorAll(".depot-sec[open]")) if (!d.closest("[hidden]")) fillSection(d);
 }
 /* A link to something you own (#item-<id>, #item-q-<key>) goes to Your
-   cache, which is where it is now. */
+   items, which is where it is now. */
 function ownedAddress(hash) {
   const m = /^#item-([a-z0-9-]+)$/.exec(hash);
   if (!m) return "";
   const id = m[1], p = getActive();
   if (id.startsWith("q-")) { if (!QUARTERS) return ""; const e = findQuartersEntry(id.slice(2), p); return e && e.mine ? `/you/items/#${id}` : ""; }
-  if (id.startsWith("keyboard-")) { const e = findKeyboardEntry(id, p); return e && e.mine ? `/you/items/#${id}` : ""; }
   return owns(p, id) ? `/you/items/#${id}` : "";
 }
-/* The shelf a card's id belongs to: a quarters thing's, a keyboard's, or
-   the gear's slot. */
+/* The shelf a card's id belongs to. */
 function shelfOfCard(id) {
   const p = getActive();
-  if (id.startsWith("q-")) { if (!QUARTERS) return ""; const e = findQuartersEntry(id.slice(2), p); return e ? e.slot : ""; }
+  if (id.startsWith("q-")) { const e = QUARTERS ? findQuartersEntry(id.slice(2), p) : null; return e ? e.slot : ""; }
   const k = findKeyboardEntry(id, p);
-  if (k) return k.slot;
+  if (k) return k.earn ? "earned-keyboards" : k.slot;
   const it = itemById(id);
-  return it && !it.country ? it.slot : "";
+  if (!it) return "";
+  return FEATS[id] ? `earned-${it.slot === "effect" || it.slot === "cursor" ? "typing" : "you"}` : it.country ? "country" : it.slot;
 }
 function openFromHash(hash) {
   const mineAt = location.pathname.startsWith("/you/shop") ? ownedAddress(hash) : "";
   if (mineAt) { location.replace(mineAt); return; }
   const want = partOfHash(hash);
-  if (want && want !== part) setPart(want);
-  /* A card of its own, as /you/shop/#item-q-kind-tree from a quarters
-     card not yet yours (release 230), or a gear item's, as
-     /you/shop/#item-band-woodland from the list of coins earned and
-     spent (release 349): its shelf opens, and the card comes into view
-     with the focus on it. */
-  /* Cards are made as a shelf opens, so open the card's shelf first. */
-  if (/^#item-[a-z0-9-]+$/.test(hash)) {
-    const slot = shelfOfCard(hash.slice(6));
-    const shelf = slot ? document.getElementById(`depot-sec-${slot}`) : null;
-    if (shelf) { shelf.open = true; openNow = slot; ensureBuilt(shelf); }
-  }
-  const card = /^#item-[a-z0-9-]+$/.test(hash) ? document.getElementById(hash.slice(1)) : null;
-  if (card) {
-    const sec = card.closest("details");
-    if (sec) { sec.open = true; openNow = sec.dataset.slot; }
-    card.scrollIntoView({ block: "center", inline: "center" });
-    const b = card.querySelector("button");
-    if (b) {
-      b.focus({ preventScroll: true });
-      /* The browser's own jump to the address's card, once the page has
-         loaded, clears the focus when the card itself cannot take it
-         (Chromium does). Put it back once, unless the person has pressed
-         somewhere in the meantime. */
-      const t0 = performance.now();
-      let pressed = false;
-      scope.on(document, "pointerdown", () => { pressed = true; }, { once: true, capture: true });
-      scope.on(b, "blur", () => scope.later(() => {
-        const btn = document.getElementById(card.id)?.querySelector("button");
-        if (!pressed && performance.now() - t0 < 3000 && btn && (!document.activeElement || document.activeElement === document.body)) btn.focus({ preventScroll: true });
-      }, 0), { once: true });
-    }
+  if (!want) return;
+  setPart(want);
+  clearFind();
+  const id = (/^#item-([a-z0-9-]+)$/.exec(hash) || [])[1];
+  const it = id ? itemById(id) : null;
+  /* Out of season, a thing stands on its holiday's shelf. */
+  setShow(it && it.season && !inSeason(it.season, new Date()) ? "holiday" : "all");
+  if (id) {
+    allOpen.add(show === "holiday" ? shelfIn(part, `season-${it.season}`) : shelfOfCard(id));
+    const p = getActive();
+    paintGoods(p, balanceNow(), true);
+    const b = document.getElementById(`item-${id}`)?.querySelector("button");
+    if (!b) return;
+    b.scrollIntoView({ block: "center" });
+    b.focus({ preventScroll: true });
+    /* The browser's own jump to the address's card, once the page has
+       loaded, clears the focus when the card itself cannot take it
+       (Chromium does). Put it back once, unless the person has pressed
+       somewhere in the meantime. */
+    const t0 = performance.now();
+    let pressed = false;
+    scope.on(document, "pointerdown", () => { pressed = true; }, { once: true, capture: true });
+    scope.on(b, "blur", () => scope.later(() => {
+      const again = document.getElementById(`item-${id}`)?.querySelector("button");
+      if (!pressed && performance.now() - t0 < 3000 && again && (!document.activeElement || document.activeElement === document.body)) again.focus({ preventScroll: true });
+    }, 0), { once: true });
     return;
   }
   /* A shelf, by its old or its new name: #depot-sec-q-kind opens the shelf of kinds and styles. */
   const m = /^#depot-sec-(q-[a-z0-9-]+|k-[a-z0-9-]+|[a-z0-9]+)$/.exec(hash);
-  if (m && !QUARTERS && m[1].startsWith("q-")) return;
-  const d = m ? document.getElementById(`depot-sec-${m[1].startsWith("q-") ? shelfOf(m[1]) : m[1]}`) : null;
-  if (!d || !(d instanceof HTMLDetailsElement)) return;
-  d.open = true;
-  ensureBuilt(d);
-  d.scrollIntoView({ block: "start" });
+  if (!m || (!QUARTERS && m[1].startsWith("q-"))) return;
+  paintGoods(getActive(), balanceNow(), true);
+  document.getElementById(`depot-sec-${m[1].startsWith("q-") ? shelfOf(m[1]) : m[1]}`)?.scrollIntoView({ block: "start" });
 }
 
 /* ---- The left column (release 239) ----
@@ -814,22 +737,22 @@ function wireSide() {
   }
 }
 
-/* The panel: paints and wires everything inside `root`. Options: part
-   ("you", "keyboards" or "quarters", the part shown first), hash (the
-   address's fragment, which names a part, a shelf or a card to open).
-   The api has openHash(hash), for the page's hashchange. */
+
+/* The panel: paints and wires everything inside `root`. Options: part (the
+   part shown first), hash (the address's fragment, which names a part, a
+   shelf or a card to open). The api has openHash(hash), for the page's
+   hashchange. */
 function start(el, opts, sc) {
   scope = sc;
   root = el;
   marks = document.getElementById("depot-marks");
-  flagsSheet = document.getElementById("depot-flags");
   status = document.getElementById("depot-status");
-  sync = null; purse = null; copies = 0; busy = false; drawnMe = ""; flagsDrawn = false;
-  openNow = ""; quarters = null; keyboards = null; drawn = new Map(); allOpen = new Set();
-  painted = new Map(); models = new Map(); stale.clear(); ready = false; flagsBuilt = null; flagsTicket++;
-  chosen = {};
-  try { chosen = JSON.parse(localStorage.getItem(OPEN_KEY) || "{}") || {}; } catch { chosen = {}; }
+  sync = null; purse = null; copies = 0; drawnMe = "";
+  quarters = null; keyboards = null; allOpen = new Set(); painted = new Map(); ticket++; show = "all"; term = "";
+  waiting = []; drawing = false;
+  near = typeof IntersectionObserver === "function" ? scope.observe(new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) for (const x of rowOf(e.target)) { near.unobserve(x); wantArt(x); } }, { rootMargin: "300px 0px" })) : null;
   scope.add(() => { if (root === el) { root = null; sheet = null; } });
+  try { localStorage.removeItem("gt:depot-open"); } catch { /* storage off: which shelves were open, from before they all were */ }
   const hash = opts.hash || "";
 
   if (ACCOUNTS) {
@@ -837,25 +760,25 @@ function start(el, opts, sc) {
     refresh();
     scope.on(document, "visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
   }
-  wireCatalogs();
-  wireFlags();
+  wireGoods();
   wireSheet();
+  wireBar();
   quarters = QUARTERS ? mountQuartersHere() : null;
   keyboards = mountKeyboardsHere();
   knowPartnerKeyboards().then((count) => { if (count && scope.alive) paint(); });
 
   part = "you";
   try { const was = sessionStorage.getItem(PART_KEY); part = PARTS.includes(was) ? was : "you"; } catch { /* storage off */ }
-  part = partOfHash(hash) || (PARTS.includes(opts.part) ? opts.part : part);
-  scope.on(root, "click", (e) => { const b = e.target.closest("[data-part]"); if (b) { setPart(b.dataset.part); } });
-  setPart(part);
+  if (PARTS.includes(opts.part)) part = opts.part;
+  scope.on(root, "click", (e) => { const b = e.target.closest("[data-part]"); if (b) { setPart(b.dataset.part); clearFind(); allOpen = new Set(); showPart(false); scope.later(repaint, 0); } });
   wireSide();
-
-  const draw = () => paint();
-  draw();
+  /* The controls keep what a reload left in them; the page starts whole. */
+  clearFind();
+  if (partOfHash(hash)) setPart(partOfHash(hash));
+  setShow("all");
   openFromHash(hash);
   let raf = 0;
-  const again = () => { if (!raf && !(sheet && sheet.open)) raf = scope.frame(() => { raf = 0; draw(); }); };
+  const again = () => { if (!raf && !(sheet && sheet.open)) raf = scope.frame(() => { raf = 0; paint(); }); };
   for (const ev of ["gt:synced", "storage", "gt:picture"]) scope.on(window, ev, again);
   scope.on(document, "visibilitychange", () => { if (document.visibilityState === "visible") again(); });
   return { openHash: openFromHash };

@@ -14,8 +14,11 @@
    already earned are never taken back. There is one mission for
    each day, week (Monday to Sunday), month and year, by the device's own
    calendar, as the daily goal and the streak count days. A campaign is a
-   week: finishing the daily mission on all seven of its days completes
-   it.
+   week: finishing the daily mission on any five of its seven days
+   completes it (from the week of December 21, 2026, CAMPAIGN_FIVE_FROM;
+   a week before it asked for all seven, and still does). The year's
+   mission runs from a person's own first day (yearPeriod), so nobody who
+   starts in the fall is asked for a year's typing in a few weeks.
 
    Nothing is stored. Which mission a period has is worked out from its
    date alone, so everyone sees the same mission on the same day and a
@@ -131,22 +134,48 @@ export function weekStart(d = new Date()) {
   return addDays(x, -((x.getDay() + 6) % 7));
 }
 
+/* The first day a profile keeps with a run in it, or null. */
+export const firstDayOf = (idx) => {
+  let first = null;
+  for (const [d, t] of idx.days) if (t.runs > 0 && (!first || d < first)) first = d;
+  return first;
+};
+/* A person's own year. It begins on the day of the year they first typed
+   and ends the day before that day comes round again; its key is the
+   year it begins in, so its id is the one it always had. 2026 began on
+   January 1 for everyone, and runs on to a person's own day in 2027, so
+   nothing counted toward it is lost; a year before it is the calendar's.
+   With no run yet (`first` null) it is the calendar year. */
+export const YEAR_OWN_FROM = 2026;
+const yearDay = (y, first) => { const [, m, d] = first.split("-").map(Number); return new Date(y, m - 1, d); };
+export function yearPeriod(key, first = null) {
+  const y = Number(key);
+  const own = !!first && y >= YEAR_OWN_FROM;
+  const from = own && y > YEAR_OWN_FROM ? localDayIso(yearDay(y, first)) : `${y}-01-01`;
+  const to = own ? localDayIso(addDays(yearDay(y + 1, first), -1)) : `${y}-12-31`;
+  return { kind: "annual", key: String(y), id: `annual:${y}`, from, to };
+}
+/* The key of the year that holds a day. */
+export function yearKeyOf(day, first = null) {
+  const y = Number(String(day).slice(0, 4));
+  return String(!first || y <= YEAR_OWN_FROM || day >= localDayIso(yearDay(y, first)) ? y : y - 1);
+}
+
 /* The four periods that hold `now`: { kind, key, id, from, to } with
-   `from` and `to` the first and last day, as YYYY-MM-DD. */
-export function periodsOf(now = new Date()) {
+   `from` and `to` the first and last day, as YYYY-MM-DD. `first` is the
+   person's first day (firstDayOf), for the year. */
+export function periodsOf(now = new Date(), first = null) {
   const d = at0(now);
   const w = weekStart(d);
   const m0 = new Date(d.getFullYear(), d.getMonth(), 1);
   const m1 = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-  const y0 = new Date(d.getFullYear(), 0, 1);
-  const y1 = new Date(d.getFullYear(), 11, 31);
   const iso = localDayIso;
   const make = (kind, key, from, to) => ({ kind, key, id: `${kind}:${key}`, from: iso(from), to: iso(to) });
   return {
     daily: make("daily", iso(d), d, d),
     weekly: make("weekly", iso(w), w, addDays(w, 6)),
     monthly: make("monthly", iso(d).slice(0, 7), m0, m1),
-    annual: make("annual", String(d.getFullYear()), y0, y1),
+    annual: yearPeriod(yearKeyOf(iso(d), first), first),
   };
 }
 
@@ -394,8 +423,8 @@ function pickIn(kind, index, eras, total) {
 
 /* From the week of Monday, December 14, 2026, each week's campaign is an
    operation: a name and a shape, such as a different part of the
-   library each day, and a short dispatch when its seven days are done.
-   It is still seven dailies for the campaign's coins (engine/depot.js,
+   library each day, and a short dispatch when the campaign is done.
+   It is still seven dailies, any five of them for the campaign's coins (engine/depot.js,
    REWARDS), under the same id (campaign:<Monday>); the operation only
    chooses which seven. `days` are the week's dailies, Monday first, as
    places in POOLS.daily, so each is a mission of the pool with its
@@ -409,33 +438,33 @@ export const OPS_FROM = "2026-12-14";
 const OP = (id, name, shape, days, dispatch) => Object.freeze({ id, name, shape, days: Object.freeze(days), dispatch });
 export const OPERATIONS = Object.freeze([
   OP("bookshelf", "Operation Bookshelf", "A different part of the library each day.", [5, 6, 10, 11, 13, 14, 15],
-    "Seven days, seven shelves. You typed your way across the library."),
+    "Shelf after shelf. You typed your way across the library."),
   OP("arcade", "Operation Arcade", "A different game each day.", [22, 23, 24, 25, 29, 32, 33],
-    "Seven games in seven days, and every one of them played."),
+    "A different game each day, and you played your way through them."),
   OP("field-notes", "Operation Field Notes", "Facts, numbers, the dictionary, and dictation.", [30, 12, 15, 17, 16, 21, 4],
     "The notes are in. Facts, figures, and words, all typed and filed."),
   OP("steady-hands", "Operation Steady Hands", "Accuracy first, every day.", [4, 10, 13, 25, 31, 37, 27],
-    "Seven days of careful typing. Speed follows accuracy."),
+    "A week of careful typing. Speed follows accuracy."),
   OP("old-ground", "Operation Old Ground", "A week against your own record.", [26, 27, 28, 2, 8, 38, 39],
-    "You met the one opponent who always shows up: yourself. Every day done."),
+    "You met the one opponent who always shows up: yourself."),
   OP("night-watch", "Operation Night Watch", "Time on the keys, every day.", [0, 7, 11, 18, 21, 33, 35],
-    "The watch is over. Your hands were on the keys all week."),
+    "The watch is over. Your hands kept their hours on the keys."),
   OP("signal-corps", "Operation Signal Corps", "Numbers, code, and dictation.", [16, 17, 18, 21, 12, 39, 1],
     "Every signal sent and received: numbers, code, and dictation."),
   OP("quartermaster", "Operation Quartermaster", "A little of everything.", [7, 3, 9, 20, 34, 36, 19],
     "Supplies checked, every kind. The week is stocked."),
   OP("storyteller", "Operation Storyteller", "Fables, rhymes, poems, and books.", [19, 20, 35, 36, 10, 11, 6],
-    "Seven days of stories. The tales are told."),
+    "A week of stories. The tales are told."),
   OP("drill", "Operation Drill", "Lessons, word tests, and your weak keys.", [1, 8, 9, 26, 38, 6, 2],
     "Drill complete. The basics are sharper than they were on Monday."),
   OP("open-road", "Operation Open Road", "Quotes, riddles, and runs, mile after mile.", [0, 3, 22, 34, 14, 17, 5],
-    "The road is behind you. Every mile of it typed."),
+    "The road is behind you, and the miles are typed."),
   OP("wordsmith", "Operation Wordsmith", "Proverbs, idioms, twisters, and the dictionary.", [12, 13, 37, 31, 29, 20, 24],
     "Every word put to work. The forge is cool until next time."),
   OP("record-book", "Operation Record Book", "Personal bests and your usual speed.", [28, 39, 27, 2, 4, 34, 32],
     "The record book is up to date. Stats has every line of it."),
   OP("crossroads", "Operation Crossroads", "A new road each day.", [30, 23, 35, 38, 3, 15, 25],
-    "Seven roads in seven days, and you took every one."),
+    "A new road each day, and you took them as they came."),
 ]);
 
 /* The operation of the week that starts on `monday` (YYYY-MM-DD), or
@@ -788,13 +817,17 @@ export function dailyDone(idx, day) {
 }
 
 /* The campaign of the week that starts on `monday`: its seven marks
-   ({ day, done, future, today }) and whether it is complete. */
+   ({ day, done, future, today }), how many are done, how many it asks
+   for (`need`: any five from the week of December 21, 2026, all seven
+   before it, with no back pay), and whether it is complete. */
+export const CAMPAIGN_FIVE_FROM = "2026-12-21";
 export function campaignOf(idx, monday, now = new Date()) {
   const today = localDayIso(now);
   const days = daysFrom(monday, localDayIso(addDays(dayOf(monday), 6)));
   const marks = days.map((day) => ({ day, today: day === today, future: day > today, done: day <= today && dailyDone(idx, day) }));
   const count = marks.filter((m) => m.done).length;
-  return { id: `campaign:${monday}`, key: monday, from: days[0], to: days[6], marks, count, done: count === 7, operation: operationOf(monday) };
+  const need = monday >= CAMPAIGN_FIVE_FROM ? 5 : 7;
+  return { id: `campaign:${monday}`, key: monday, from: days[0], to: days[6], marks, count, need, done: count >= need, operation: operationOf(monday) };
 }
 
 /* How many campaigns ended (on a Sunday) from `from` to `to` complete. */
@@ -1007,8 +1040,8 @@ export function doneOf(mission, idx, now = null) {
    and someone is signed in, so a ranked task is shown as itself. */
 export function missionsNow(profile, now = new Date(), { accounts = false } = {}) {
   const idx = indexProfile(profile);
-  const per = periodsOf(now);
-  const out = { idx };
+  const per = periodsOf(now, firstDayOf(idx));
+  const out = { idx, first: firstDayOf(idx) };
   for (const k of KINDS) {
     const m = progressOf(missionOf(per[k], accounts, idx), idx, now);
     /* The swap (M1, item 3): once a period, while its mission is not
@@ -1096,7 +1129,7 @@ export function seasonBadgesOf(idx, now = new Date()) {
 /* Campaigns completed, every week from the first day the profile keeps
    to this one. */
 export function campaignsWonOf(idx, now = new Date()) {
-  const first = [...idx.days.keys()].filter((d) => idx.days.get(d).runs > 0).sort()[0];
+  const first = firstDayOf(idx);
   return first ? campaignsIn(idx, first, localDayIso(now), now) : 0;
 }
 
@@ -1105,7 +1138,7 @@ export function campaignsWonOf(idx, now = new Date()) {
    set after it. */
 export function doneIds(profile, now = new Date()) {
   const idx = indexProfile(profile);
-  const per = periodsOf(now);
+  const per = periodsOf(now, firstDayOf(idx));
   const ids = new Set();
   for (const k of KINDS) if (doneOf(missionOf(per[k], false, idx), idx, now)) ids.add(per[k].id);
   const c = campaignOf(idx, per.weekly.key, now);
@@ -1124,7 +1157,7 @@ export function freshIds(before, after) {
 
 /* The one line on the results card for what a run completed, or "".
    Short enough for one line on a phone:
-     "Daily mission done: 4 of 7 days."
+     "Daily mission done: 4 of 5 days."
      "Daily mission done. Campaign complete."
      "Daily and weekly missions done."
    `before` and `after` are doneIds' answers. */
@@ -1138,7 +1171,7 @@ export function missionLine(before, after) {
   const list = names.length > 2 ? `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}` : names.join(" and ");
   const head = names.length ? `${list} ${names.length === 1 ? "mission" : "missions"} done` : "";
   if (campaign) return head ? `${head}. Campaign complete.` : "Campaign complete.";
-  if (kinds.length === 1 && kinds[0] === "daily") return `${head}: ${after.campaign.count} of 7 days.`;
+  if (kinds.length === 1 && kinds[0] === "daily" && !after.campaign.done) return `${head}: ${after.campaign.count} of ${after.campaign.need} days.`;
   return `${head}.`;
 }
 
@@ -1170,7 +1203,7 @@ export const CARD_LINES = 3;
    progress, ... }, with the games played in its period, as of `now`. */
 export function missionSnap(profile, now = new Date(), { accounts = false } = {}) {
   const idx = indexProfile(profile);
-  const per = periodsOf(now);
+  const per = periodsOf(now, firstDayOf(idx));
   const today = localDayIso(now);
   const list = KINDS.map((k) => {
     const m = progressOf(missionOf(per[k], accounts, idx), idx, now);
@@ -1266,10 +1299,11 @@ export function moves(before, after, limit = CARD_LINES) {
 /* "Tuesday's campaign day done.": the line for the run that finished a
    day's daily mission, the day of the week's campaign, or "". Said once,
    by the first run that finishes it, since after that the mission was
-   done before. `before` and `after` are doneIds' answers. */
+   done before; and not at all once the campaign was complete already.
+   `before` and `after` are doneIds' answers. */
 export function campaignDayLine(before, after) {
   const id = freshIds(before, after).find((x) => x.startsWith("daily:"));
-  if (!id) return "";
+  if (!id || before.campaign.done) return "";
   return `${DAY_NAMES[(dayOf(id.slice(6)).getDay() + 6) % 7]}'s campaign day done.`;
 }
 
@@ -1277,9 +1311,10 @@ export function campaignDayLine(before, after) {
    Usually missionLine and campaignDayLine, each as they are. When the
    daily is the only mission finished, and the campaign is not, they would
    say the same thing twice, so there is one line, with the days so far:
-   "Tuesday's campaign day done: 4 of 7 days." and no `day`. */
+   "Tuesday's campaign day done: 4 of 5." and no `day`. */
 export function faceNotes(before, after) {
   const line = missionLine(before, after), day = campaignDayLine(before, after);
-  if (day && /^Daily mission done: \d of 7 days\.$/.test(line)) return { line: day, day: "" };
+  const days = /^Daily mission done(: \d of \d) days\.$/.exec(line);
+  if (day && days) return { line: day.replace(/\.$/, `${days[1]}.`), day: "" };
   return { line, day };
 }

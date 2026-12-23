@@ -1,0 +1,36 @@
+---
+layout: layouts/base.njk
+title: "Change your layout"
+description: "Move from one keyboard layout to another a few letters at a time, and keep typing all the way."
+pageSlug: "bridge"
+permalink: /lessons/layout/
+hideBreadcrumbs: true
+hidePageHeader: true
+---
+{#- The bridge (plans/keyboards-free.md, release 5), in both builds. Before a
+    crossing: from, to, the keyboard with a slider through the steps, and
+    Start. During one: the keyboard as it is typed on, the letters that just
+    moved with how each stands, Practice, and the next step. The steps are
+    engine/bridge.js's; pages/bridge-page.js draws this page. -#}
+{% import "partials/apple.njk" as apple %}
+<div class="bridge" data-bridge>
+  {{ apple.title("Change your layout", {
+    back: "Learn", backHref: "/menu/learn/", id: "br-title",
+    info: { label: "About changing your layout", guide: "change-your-layout" },
+    lede: "Two or three letters move at a time, and the rest stay where your fingers know them.",
+    more: [
+      "Every step is a whole layout, so you can type anything on it. When the letters that moved are as sure as the rest, take the next step.",
+      "The site turns your keys into the layout's as you type. Your computer's own layout stays as it is, so nothing changes in your other programs."
+    ]
+  }) }}
+  <p class="br-line" id="br-line" role="status"></p>
+  <div class="br-board">
+    <aside class="live-kb" id="tt-live-keyboard" aria-label="The layout at this step" hidden>
+      <svg id="tt-live-keyboard-svg" class="live-kb__svg" viewBox="0 0 1060 310"></svg>
+      <p class="live-kb__finger" id="tt-live-keyboard-finger" aria-live="off"></p>
+    </aside>
+  </div>
+  <div class="br-room" id="br-room"></div>
+  <noscript><p class="lib-empty">This page needs JavaScript: your steps are kept in your browser.</p></noscript>
+</div>
+<script type="module" src="/assets/js/pages/bridge-page.js?v={{ cssVersion }}"></script>
