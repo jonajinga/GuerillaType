@@ -11,6 +11,21 @@ import { wholeAccuracy } from "../util/number-look.js";
 
 const root = document.querySelector('[data-lc="lessons"]');
 if (root) {
+  /* A picture story stands after its lesson while the course is whole and
+     in its own order. A search, a filter or another sort lists lessons
+     alone. The page's own script hid it on a layout whose home row
+     differs (src/lessons.njk), and there it stays hidden. */
+  const results = document.querySelector("[data-lc-results]");
+  const stories = [...results.querySelectorAll("[data-story-row]")].filter((el) => !el.hidden);
+  const lessons = results.querySelectorAll(".lesson-row").length;
+  const folds = foldsFollowFilters(root, results);
+  const placeStories = (matched) => {
+    for (const el of stories) {
+      const row = results.querySelector(`.lesson-row[data-lesson="${el.dataset.storyRow}"]`);
+      el.hidden = matched.length < lessons;
+      if (row && row.closest("[data-lc-group]") && row.nextElementSibling !== el) row.after(el);
+    }
+  };
   mountListControls({
     root,
     results: document.querySelector("[data-lc-results]"),
@@ -42,7 +57,7 @@ if (root) {
     },
     /* The stages are folded (release 224): a search or a filter opens
        every stage (util/list-controls.js, foldsFollowFilters). */
-    onRender: foldsFollowFilters(root, document.querySelector("[data-lc-results]")),
+    onRender(matched) { folds(); placeStories(matched); },
     tally(matched) {
       const n = matched.filter((r) => r.prog && r.prog.status.includes("done")).length;
       return n ? ` · ${n} passed` : "";

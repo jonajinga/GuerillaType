@@ -2,6 +2,25 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 798: a focus ring that shows on every ground (2026-12-23)
+
+- Every theme's focus ring reached 3 to 1 on its own paper. In 18 of the 190 it fell short on some other ground the ring is drawn on, down to 2.0. `expand` in `src/_data/themes.js` now moves such a ring toward the theme's ink until it reaches 3 to 1 on every one of them. Light and Dark are unchanged, and so are the other 170 themes and every other color.
+- The gate `themes` asked for 3 to 1 on the paper alone, so it passed them all. It now measures the ring on the paper, the three panels, and the tints of the header's row, Search under the pointer, and the phone bar's plate, and it reads the tints out of `navigation.css`.
+
+## Release 797: two stations that keep to the clock (2026-12-23)
+
+- R1 of plans/music-and-radio.md. engine/bg-stations.js holds each station's list and works out, from the time alone, the round, its shuffled order, the piece, and the second. No server takes part. A list that changes gets a new entry with a start at least two days ahead.
+- engine/bg-sound.js has a station player beside the music's. It reads the date on one answer from the site and corrects a device's clock that is two seconds off or more. The page's head, which starts music before any script, adds the time spent between the pages.
+- Stop after (the preference bgStopAfter) is a moment on the clock that goes from page to page with the sound, with a fade over the last 20 seconds.
+- `background-sound` has a new part, T, and `typing-perf` types with a station on and in silence in turn, and holds the difference.
+
+## Release 796: a story in the keys of the home row (2026-12-23)
+
+- P3 of plans/stories-and-courses.md. A beginner who has met only the home row had nothing to read but drills. A Sad Salad gives them nine lines and 52 words typed with those keys and the space bar.
+- A story may name a lesson. The lessons page then offers it between that lesson and the next, as a row that is no lesson: it has no number, nothing waits on it, and a search, a filter, or another sort leaves it out. It is not offered on a layout whose home row differs (offHome in src/_data/course.js).
+- New gate: story-keys holds such a story to the keys taught by its lesson, and checks its place in the course.
+- A story written for the site has no "After" line.
+
 ## Release 795: the cards between waves, whole on a phone (2026-12-23)
 
 - In Keep the Fire, with a phone's keyboard up, two cards of two lines made the panel about 22 px taller than the stage. It was centered, so its top went under the figures, where scrolling cannot reach. The panel is centered only while it fits, and its spaces are smaller on any stage under 560 px tall (`game.css`, `games/shell.js`).
