@@ -103,6 +103,18 @@ Three things the code does not do today, each to be built in the first release a
 
 The picture book of F4 is a story with `grain: "verse"` and `turns` switched on. Its four-part ship is already the kind of drawing this engine wants: one picture whose parts appear in order. `player`, `scene`, and `tell` are built in the first release below, and `turns` and `print` in the second, with the ship itself. After the second, F4 needs only its page for a child's place. The names of who typed each verse stay in the browser in both.
 
+### What the family's book adds
+
+The families session read this engine against its drawings on December 23, 2026, and named five things it must hold. All five are part of `turns` and `print`, in the second release.
+
+1. **A book begun together has a home.** It is kept on the computer, outside any profile, with each verse and who typed it, so that anyone there can finish it. One person may type a whole book alone, and one person may finish a book begun by turns.
+2. **That record never syncs.** If it did, names would leave the browser with a profile.
+3. **Turns change within a verse too.** A child of five types one word, and an adult the rest.
+4. **In a child's place no speed and no accuracy is kept,** so `storiesDone` leaves both out there.
+5. **Print needs the name for each verse,** and makes the title page from them: "Made by Mia", or "Made by Mia and Dad".
+
+Since a book begun together is open to anyone at that computer, it has a plain Delete this book, and an unfinished one goes by itself 90 days after its last verse. Ninety days is a school term or a long gap between a grandparent's visits, and it is short enough that names typed on a shared computer are not kept for good. The page shows the day it will go, and the privacy page gains a line.
+
 ### Where it keeps its place
 
 In the profile, where lessons' progress is kept today, and nowhere else:
@@ -313,6 +325,8 @@ One agent was set to attack the first draft, and read the code to do it. Its fin
 Not taken: the skeptic would cut the family's turns and printing from the early releases altogether. They stay in P2, since the families plan waits on them.
 
 ## Not verified
+
+- Which subjects the other typing sites offer. The pages that would show it could not be opened from this session, and the owner believes there are more than were found. The private page lists the hosts to allow.
 
 - The findings on learning, which come from summaries.
 - The facts of the sample unit, as said above.
