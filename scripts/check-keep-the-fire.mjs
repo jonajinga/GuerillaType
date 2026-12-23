@@ -26,9 +26,10 @@
         cards; the end card; what the profile keeps; no error.
      8. One at a time by ear: each word, each bunch and each card is said.
      9. The frame: under 4 ms of the round's own work at the 95th
-        percentile, one night alone.
-    10. Reduced motion: no gorilla and no sparks, and the night still
-        plays.
+        percentile, one night alone; and the clearing's kept picture is
+        painted in under a quarter of a second.
+    10. Reduced motion: no sparks, the keeper stands still by the fire,
+        and the night still plays.
     11. A phone with its keyboard up: the cards and the line in view.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-keep-the-fire.mjs */
@@ -298,6 +299,8 @@ console.log("\n## 9. The frame, one night alone");
   }
   const c = await p.evaluate(() => window.__ttGame.frameCosts().sort((x, y) => x - y)), at = (q) => c[Math.floor(c.length * q)];
   chk(from && c.length > 200 && at(0.95) < 4, "the round's own work is under 4 ms a frame at the 95th percentile", `median ${at(0.5).toFixed(2)}, 95th ${at(0.95).toFixed(2)} ms, ${c.length} frames`);
+  const kept = (await snap(p) || {}).baked;
+  chk(kept > 0 && kept < 250, "the clearing's kept picture is painted in under a quarter of a second", `${kept && kept.toFixed(0)} ms`);
   await ctx.close();
 }
 
@@ -305,7 +308,7 @@ console.log("\n## 10. Reduced motion");
 {
   const run = async (reduced) => { const { ctx, p, errors } = await open("short", { reduced, rate: 2 }); let sparks = 0; for (let i = 0; i < 12; i++) { await turn(p); await p.waitForTimeout(60); sparks += (await snap(p)).sparks; } const s = await snap(p); await ctx.close(); return { sparks, keeper: s.keeper, scattered: s.scattered, errors }; };
   const [a, b] = [await run(true), await run(false)];
-  chk(a.sparks === 0 && a.keeper === 0 && a.scattered >= 3 && !a.errors.length, "no sparks and no gorilla, and the night still plays", JSON.stringify(a));
+  chk(a.sparks === 0 && a.keeper > 0 && a.scattered >= 3 && !a.errors.length, "no sparks, the keeper stands by the fire, and the night still plays", JSON.stringify(a));
   chk(b.sparks > 0 && b.keeper > 0, "with motion, both are there", JSON.stringify(b));
 }
 
