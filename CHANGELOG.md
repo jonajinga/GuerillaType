@@ -4,7 +4,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Early marks leave a slip at a word's end to the engine (2026-12-23)
 
-- The small script that marks the letters typed before the engine loads stops marking at a letter past a word's end or a Space inside a word, which `engine/word-line.js` has rules of its own for. Every key is still kept and counted. `check-early-paint` failed about one time in five, whenever its wrong key fell on a space; it now puts that key on a letter, and holds the two new cases by themselves.
+- The small script that marks the letters typed before the engine loads stops marking at a letter past a word's end or a Space inside a word, which `engine/word-line.js` has rules of its own for. Every key is still kept and counted. `check-early-paint` failed whenever its wrong key fell on a space; it now puts that key on a letter, and holds the two new cases by themselves.
 
 ## The offline check sees whether a new release takes over (2026-12-23)
 
