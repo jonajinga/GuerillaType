@@ -962,6 +962,21 @@ The cost is not settled. On a machine with no graphics chip a frame of the new c
 
 The sketch's source is in `notes/boards/keep-the-fire-free/scene/`. It builds against the scenery folder of the Fireworks game's branch: `node notes/boards/keep-the-fire-free/scene/build.mjs <that folder>`.
 
+## 31d. The view: from high up, at a slant
+
+The owner turned the low angle of section 31b down on December 23, 2026. The view is now a high one, looking down at a slant. The ground lies open, so creatures come from every side and distance reads almost as it does from above, yet a tree, a stone, the fire and the keeper stand up with a top, a front and a shadow. What is nearer the bottom passes before what is behind.
+
+What this changes:
+
+- **A world and not a stage.** A place has ground with levels (a bank, steps, a pool, a bridge, roots), old stones, plants that glow, and paths that lead off its edges to the next place.
+- **Light is the chief actor.** The fire, a throw, a creature struck and the glowing plants each color what stands near them. Flowers open where light reaches.
+- **Less to light.** The ground is one surface, lit once. Each standing thing is painted once in the light at its foot, bright toward the fire and dark away from it, and kept. A frame of play lays only the flames, the creatures and the words over that. The aim is 12 thousandths of a second for a frame with the processor slowed four times.
+- **What carries over from the low clearing:** the engine's rule for light and its colors, the kit's way of making a part, coats in three tones, walks whose feet do not slide, eyes in the dark, and where shared code lives. The Fireworks places are seen from the side, so parts for this view are drawn anew.
+
+Where it stands: one still of the clearing in this view is at the top of the second private page (`notes/boards/keep-the-fire-free/scene/slant.js`), for the owner to say yes or no to the view. The low clearing is kept at the foot of that page as not chosen. Sections 31b and 31c describe the low view where they speak of planes and of depth by size; the standard itself, in the owner's words, stands.
+
+Still owed after a yes: the night that can be played in this view, words that act on the world with their costs, how the places join as the keeper walks from one fire to the next, and half a page on a story of our own.
+
 ## 32. Not verified, part three
 
 - No person has played the reworked sketch. Whether throws read at 100 words a minute without clutter is judged from the sketch by eye, at pace 100 with the game typing.

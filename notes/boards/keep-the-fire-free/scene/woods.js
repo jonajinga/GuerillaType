@@ -15,7 +15,7 @@ import { poly, shade, TAU } from "scenery/kit.js";
 
 /* The paint of a face: `fire` from -1 (turned away) to 1 (facing the fire),
    `top` for what the moon touches. */
-export const tone = (p, k, { fire = 0, top = 0 } = {}) => p.f(shade(k, p.bare ? Math.max(0.12, 0.72 + fire * 0.62 + top * 0.08) : 1 + top * 0.3 - (fire < 0 ? 0.12 : 0)));
+export const tone = (p, k, { fire = 0, top = 0 } = {}) => p.f(shade(k, p.bare ? Math.max(0.12, 0.72 + fire * 0.62 + top * (p.topLight ?? 0.08)) : 1 + top * 0.3 - (fire < 0 ? 0.12 : 0)));
 const line = (p, k, t, o) => { tone(p, k, o); p.c.strokeStyle = p.c.fillStyle; p.c.lineWidth = t; };
 
 /* A trunk that goes up out of the picture, lit on the side toward fx. */
