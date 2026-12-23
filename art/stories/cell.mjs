@@ -143,7 +143,7 @@ export const story = {
     { lines: ["DNA carries the instructions the cell uses to build its proteins."], beats: [
       b(0, 0, { nuc: 1, dna: 2 }, "The threads of DNA light up.", "", "pop", 3),
       b(0, 10, { prot: 1 }, "Outside the nucleus a protein is built, a folded chain of small beads.", "The cell with its DNA lit up inside the nucleus. An arrow leads from the nucleus to a protein in the cytoplasm, drawn as a folded chain of beads.", "pop", 6)] },
-    { lines: ["Mitochondria move the energy in food into a small molecule the cell can spend."], beats: [
+    { lines: ["Mitochondria move the energy in food into a small molecule the cell can use."], beats: [
       b(0, 0, { dna: 1, prot: 0, mito: 1 }, "Part 4, the mitochondria: four bean shapes with folds inside.", "", "pop"),
       b(0, 5, { fuel: 1 }, "Yellow crumbs of food come to them.", "", "pop", 2),
       b(0, 9, { fuel: 2 }, "Small green shapes stand beside them, which are the new molecule.", "", "pop", 5),

@@ -338,7 +338,7 @@ About 100 words to type: five minutes at 20 wpm.
 4. The cytoplasm is everything inside the cell membrane except the nucleus. (2a)
 5. The nucleus holds most of the cell's DNA inside a double membrane. (3a)
 6. DNA carries the instructions the cell uses to build its proteins. (3b)
-7. Mitochondria move the energy in food into a small molecule the cell can spend. (4a, written again: the first wording sat within two words of a source's own)
+7. Mitochondria move the energy in food into a small molecule the cell can use. (4a, written again: the first wording sat within two words of a source's own)
 8. Plant cells have these parts too, plus a cell wall, chloroplasts, and a large vacuole. (C1)
 9. Bacteria have no nucleus, so their DNA sits in the cytoplasm. (C2)
 
