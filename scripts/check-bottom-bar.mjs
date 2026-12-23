@@ -83,6 +83,15 @@
         (740x360) it lists the sections first, each to its section's
         page; with the bar they are not shown. Typing in its search
         field opens the search in its place.
+     J. The keys answer at once (December 23, 2026). A key is wholly down
+        in the first frame after the finger lands, and stays so at least
+        80 ms however quick the tap; a key that opens a page lights as it
+        is let go, and the old one comes up, before the page is there;
+        a finger that slides off, or a touch the browser takes for a
+        scroll, lets it up and opens nothing; nothing opens before the
+        finger lifts; You goes down and opens its menu; Back gives a kept
+        page its own key again; Enter and Space do as a finger does; and
+        less motion means no transition.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-bottom-bar.mjs
    (npm run bottom-bar; run with the same GT_ACCOUNTS as the build) */
@@ -795,6 +804,108 @@ console.log("\nI. your picture's menu on a phone");
   await Promise.all([q.waitForURL(/\/menu\/library\/$/, { timeout: 8000 }).catch(() => {}), q.evaluate(() => document.querySelector('#picture-menu [data-menu-section="library"]').click())]);
   chk(/\/menu\/library\/$/.test(q.url()), "a section's row opens its section's page", q.url());
   await land.close();
+}
+
+/* ---------------------------------------------------------------- J */
+console.log("\nJ. the keys answer at once");
+{
+  const ctx = await phoneCtx();
+  const p = await ctx.newPage(); watch(p, "J");
+  const cdp = await ctx.newCDPSession(p);
+  const open = async () => {
+    await p.goto(B + "/lessons/", { waitUntil: "load" });
+    await until(p, () => !!window.__cssVersion && !!document.querySelector("#tab-bar[data-hide]") || document.readyState === "complete");
+    await p.waitForTimeout(300);
+    /* Each frame says how far down each key is, and whether it is lit. */
+    await p.evaluate(() => {
+      const bar = document.getElementById("tab-bar"), keys = [...bar.querySelectorAll(".tab-bar__tab")];
+      window.__log = []; window.__at = 0;
+      bar.addEventListener("pointerdown", () => { window.__at = performance.now(); window.__log.length = 0; }, { capture: true, passive: true });
+      const lit = getComputedStyle(keys.find((k) => k.hasAttribute("aria-current"))).backgroundColor;
+      const look = () => { window.__log.push({ t: performance.now() - window.__at, k: Object.fromEntries(keys.map((k) => { const c = getComputedStyle(k); return [k.dataset.tab, [c.transform === "none" ? 0 : new DOMMatrix(c.transform).m42, c.backgroundColor === lit]]; })) }); requestAnimationFrame(look); };
+      requestAnimationFrame(look);
+    });
+  };
+  const mid = (id) => p.evaluate((x) => { const r = document.querySelector(`#tab-bar [data-tab="${x}"]`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
+  const touch = (type, at) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: at ? [at] : [] });
+  const state = () => p.evaluate(() => window.__log.map((f) => f));
+  const stay = () => p.evaluate(() => { window.__opened = 0; addEventListener("click", (e) => { window.__going = document.querySelector("#tab-bar").hasAttribute("data-going"); window.__opened++; e.preventDefault(); }); });
+
+  /* The page is kept from leaving, so its frames can be read; the bar's own
+     click is asked last of all, so the test's comes after it. */
+  await open(); await stay();
+  let at = await mid("library");
+  await touch("touchStart", at);
+  await p.waitForTimeout(120);
+  const held = await p.evaluate(() => ({ opened: window.__opened, url: location.pathname }));
+  const downLog = await state();
+  chk(downLog[0] && downLog[0].k.library[0] === 3, "a key is wholly down in the first frame after the finger lands", JSON.stringify(downLog.slice(0, 3).map((f) => [Math.round(f.t), f.k.library])));
+  chk(held.opened === 0 && held.url === "/lessons/", "and nothing opens while the finger is down", JSON.stringify(held));
+  await touch("touchEnd");
+  await p.waitForTimeout(250);
+  const lit = (await state()).pop();
+  chk(lit.k.library[0] === 3 && lit.k.library[1] && lit.k.learn[0] === 0 && !lit.k.learn[1], "let go, the key lights and stays down, and the old one comes up, before the page is there", JSON.stringify(lit.k));
+  const shown = await p.evaluate(() => [...document.querySelectorAll('#tab-bar [data-tab="library"] .icon, #tab-bar [data-tab="learn"] .icon')].map((e) => [e.closest("[data-tab]").dataset.tab, e.classList.contains("icon--on"), getComputedStyle(e).display !== "none"]));
+  chk(shown.every(([tab, on, seen]) => seen === (tab === "library" ? on : !on)), "with the filled icon on the lit key and the plain one on the other", JSON.stringify(shown));
+
+  /* A tap with nothing between down and up. You has no page to go to. */
+  await open(); at = await mid("you");
+  /* The time itself, since a busy machine draws few frames in 80 ms. */
+  await p.evaluate(() => { const k = document.getElementById("you-tab"); let on = 0; window.__downFor = 0; new MutationObserver(() => { if (k.hasAttribute("data-down")) on = performance.now(); else if (on) { window.__downFor = performance.now() - on; on = 0; } }).observe(k, { attributes: true, attributeFilter: ["data-down"] }); });
+  await touch("touchStart", at); await touch("touchEnd");
+  await p.waitForTimeout(500);
+  const quick = (await state()).filter((f) => f.t >= 0 && f.t <= 75);
+  const downFor = await p.evaluate(() => Math.round(window.__downFor));
+  chk(quick.length >= 1 && quick.every((f) => f.k.you[0] === 3) && downFor >= 78, "however quick the tap, the key is down for 80 ms", JSON.stringify({ downFor, frames: quick.map((f) => [Math.round(f.t), f.k.you[0]]) }));
+  chk(await p.evaluate(() => !!document.querySelector("#picture-menu[open]") && document.getElementById("you-tab").getAttribute("aria-expanded") === "true" && /dialog/.test(document.getElementById("tab-bar").dataset.hide)), "and You opens its menu, which the bar steps aside for");
+
+  /* Off the key, and a touch taken away. */
+  for (const [what, type] of [["a finger that slides off", "slide"], ["a touch the browser takes for something else", "cancel"]]) {
+    await open(); at = await mid("library");
+    await touch("touchStart", at); await p.waitForTimeout(60);
+    if (type === "slide") { await touch("touchMove", { x: at.x, y: at.y - 40 }); await touch("touchMove", { x: at.x, y: at.y - 90 }); await p.waitForTimeout(150); } else { await touch("touchCancel"); await p.waitForTimeout(150); }
+    const f = (await state()).pop();
+    if (type === "slide") await touch("touchEnd");
+    await p.waitForTimeout(400);
+    const end = await p.evaluate(() => ({ url: location.pathname, going: document.getElementById("tab-bar").hasAttribute("data-going"), down: document.querySelectorAll("#tab-bar [data-down]").length }));
+    chk(f.k.library[0] === 0 && f.k.learn[0] === 3 && end.url === "/lessons/" && !end.going && !end.down, `${what} lets the key up and opens nothing`, JSON.stringify({ key: f.k.library, end }));
+  }
+
+  /* Back: the page as it was left, kept or loaded again, has its own key. */
+  await open();
+  await Promise.all([p.waitForURL(/\/menu\/library\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#tab-bar [data-tab="library"]')]);
+  await p.waitForLoadState("load");
+  await p.goBack({ waitUntil: "load" });
+  await p.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  await p.waitForTimeout(250);
+  const back = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#tab-bar .tab-bar__tab")].map((k) => [k.dataset.tab, k.hasAttribute("data-going") || k.hasAttribute("data-down") || getComputedStyle(k).transform !== "none"])));
+  chk(back.learn && !back.library && !back.practice, "after Back, Learn's key is the one that is down", JSON.stringify(back));
+
+  /* Enter and Space. */
+  for (const key of ["Enter", " "]) {
+    await open(); await stay();
+    await p.focus('#tab-bar [data-tab="library"]');
+    const y0 = await p.evaluate(() => scrollY);
+    await p.keyboard.down(key);
+    const d = await p.evaluate(() => getComputedStyle(document.querySelector('#tab-bar [data-tab="library"]')).transform);
+    await p.keyboard.up(key);
+    await p.waitForTimeout(150);
+    const r = await p.evaluate(() => ({ opened: window.__opened, y: scrollY, lit: document.querySelector('#tab-bar [data-tab="library"]').hasAttribute("data-going") }));
+    chk(/, 3\)$/.test(d) && r.opened === 1 && r.lit && r.y === y0, `${key === " " ? "Space" : key} presses a key as a finger does, once, and the page does not scroll`, JSON.stringify({ d, ...r }));
+  }
+  await ctx.close();
+
+  const calm = await phoneCtx(390, 844, { reducedMotion: "reduce" });
+  const q = await calm.newPage(); watch(q, "J2");
+  await q.goto(B + "/lessons/", { waitUntil: "load" });
+  chk(await q.evaluate(() => [...document.querySelectorAll("#tab-bar .tab-bar__tab")].every((k) => getComputedStyle(k).transitionProperty === "none" || getComputedStyle(k).transitionDuration.split(",").every((x) => parseFloat(x) === 0))), "with less motion no key has a transition");
+  await calm.close();
+  const bare = await phoneCtx(390, 844, { javaScriptEnabled: false });
+  const n = await bare.newPage();
+  await n.goto(B + "/lessons/", { waitUntil: "load" });
+  const css = await (await bare.request.get(B + "/assets/css/global.css")).text();
+  chk(/\.tab-bar__tab:(is|where)?\(?:?active/.test(css) || /\.tab-bar__tab:active/.test(css), "without a script, :active still sends a key down");
+  await bare.close();
 }
 
 chk(errors.length === 0, "no page errors", errors.slice(0, 3).join(" | "));
