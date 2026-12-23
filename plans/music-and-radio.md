@@ -10,9 +10,13 @@ Written December 23, 2026. The owner asked that day for more music and "a 'radio
 
 The owner, in the coordinating session, after seeing the plan's questions and their recommended answers: "I want to maximize the music available and poems available and books available." The owner did not answer the questions one by one. **The coordinating session** took the recommended answers in their place, and asked for more music than the 484: the rest of the CC0 catalog of the maker found, more classical recordings by named players, and the old discs and the bands one by one, each kept only where every author died in 1955 or earlier and the recording is free. Sung and noisy ones go on a shelf of their own, off the stations. All of it stays under 8 GB.
 
-**Built:** release 1, the two stations and Stop after, on `task/music-stations`.
+**Built:** release 1, the two stations and Stop after, joined as release 797 on `task/train-9`.
 
-**Measured, not heard:** the 142 calm pieces (`notes/data/music-measured.tsv`). They run from -29.6 to -8.2 LUFS, so each must be brought to one loudness. None ranges more than 14.7 LU. Five have a rise of 12 LU or more within three seconds: "One Night in France", "Forgotten Keep Sakes", "Something in the Air", "Music Box 14", and "Rain, Sleep, Meditation". A person should hear those first. No voice has been looked for yet, and nobody has listened to any of them.
+**Measured, not heard:** the calm pieces (`notes/data/music-measured.tsv`). **There are 134, not 142.** Eight are the same recording listed twice, sample for sample. So where this plan says 142 below, read 134 pieces and 11.0 hours, and where it says 484, read 476. The full catalog of 742 may hold more repeats.
+
+- **Voices.** A sound classifier listened for speech and singing in all of them. It scored nothing on four recordings known to have no voice, and it found the talk in the cafe recording. In four pieces it heard speech for certain, and they are left out: "Waiting Around", "Puppy Love", "Mixed Signals", and "Not It". The speech may also be borrowed from a film or a record, which CC0 on the music does not free. Ten more may hold a voice, or a synthesizer that sounds like a choir. A person should hear them. The other 120 scored next to nothing.
+- **Loudness.** They run from -29.6 to -8.2 LUFS, so each must be brought to one loudness. None ranges more than 14.7 LU. Four of the 120 have a rise of 12 LU or more within three seconds, and should be heard too: "One Night in France", "Forgotten Keep Sakes", "Something in the Air", and "Music Box 14".
+- **So 116 pass every measure**, the pieces already on the site among them. Nobody has listened to the new ones. A measure can miss a voice, and it cannot tell whether a piece is pleasant to type to.
 
 ## To decide
 
