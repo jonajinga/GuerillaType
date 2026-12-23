@@ -20,7 +20,7 @@ const [W, H, what, seed] = [Number(process.argv[3]), Number(process.argv[4]), pr
   /* each point: the last turn's value, the way it was going, and the times of its changes */
   const track = () => ({ ext: new Float32Array(n).fill(-1), dir: new Int8Array(n), times: Array.from({ length: n }, () => [])}), L = track(), R = track();
   const see = (T, i, v, step, t, ok) => { const e = T.ext[i]; if (e < 0) { T.ext[i] = v; return; } const d = v - e; if (T.dir[i] >= 0 && v > e || T.dir[i] <= 0 && v < e) { if (T.dir[i] !== 0) { T.ext[i] = v; return; } } if (Math.abs(d) >= step && ok(Math.min(v, e))) { const way = d > 0 ? 1 : -1; if (way !== T.dir[i]) { T.times[i].push(t); T.dir[i] = way; } T.ext[i] = v; } };
-  const secs = 18, F = secs * 60; let sent = 0; if (what === "finale" || what === "harbor") { for (const v of words.slice(0, 14)) __fw.word(v, 0); for (let f = 0; f < 240; f++) __fw.stage.step(1 / 60); __fw.finale(); }
+  const secs = 24, F = secs * 60; let sent = 0; if (what === "finale" || what === "harbor") { for (const v of words.slice(0, 14)) __fw.word(v, 0); for (let f = 0; f < 240; f++) __fw.stage.step(1 / 60); __fw.finale(); }
   for (let f = 0; f < F; f++) { if (what === "endless" && f % 19 === 0) __fw.word(words[sent++ % words.length], sent);   // a word each 0.32 s: 150 wpm and more
     __fw.stage.step(1 / 60); for (const [q, v] of [...document.querySelectorAll("#sky canvas")].entries()) if (!only || only.includes(String(q))) { if (only && !only.includes("0") && String(q) === only[0]) { x.fillStyle = "#0c1220"; x.fillRect(0, 0, cw, ch); } x.drawImage(v, 0, 0, cw, ch); }
     const d = x.getImageData(0, 0, cw, ch).data, t = f / 60;

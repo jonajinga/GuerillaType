@@ -148,10 +148,17 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   }
   /* The water: what stands over its line, upside down, in bands that sway
      more the nearer they are. */
+  /* A canvas drawn into itself is copied whole each time, so water and wet
+     stones cut their bands from one copy of it (Star by Star's finding). */
+  let still = null;
+  function copyOf(self) {
+    still ||= document.createElement("canvas"); if (still.width !== self.width || still.height !== self.height) { still.width = self.width; still.height = self.height; }
+    const c = still.getContext("2d"); c.globalCompositeOperation = "copy"; c.drawImage(self, 0, 0); return still;
+  }
   function reflect(g, plane, t, under, dx) {
     const top = h - plane.water * S, deep = h - top; if (deep < 4) return;
     const sky = g.createLinearGradient(0, top, 0, h); sky.addColorStop(0, css(mix(L.sky[2], L.haze, 0.35))); sky.addColorStop(1, css(mix(L.sky[0], "#0d2030", L.night ? 0.3 : 0.12))); g.fillStyle = sky; g.fillRect(0, top, w, deep);
-    const self = g.canvas, kx = self.width / w, ky = self.height / h, n = Math.max(10, Math.min(26, Math.round(deep / 5)));
+    const self = copyOf(g.canvas), kx = self.width / w, ky = self.height / h, n = Math.max(10, Math.min(26, Math.round(deep / 5)));
     for (const img of [...under.slice(1), self]) for (let i = 0; i < n; i++) {
       const p = i / n, y = top + p * deep, tallest = Math.min(top, deep * (1.5 + 1.2 * (img === self ? 0.4 : 1))), from = top - ((i + 1) / n) * tallest, sway = reduced ? 0 : (Math.sin(t * 1.6 + i * 0.8) * (0.8 + p * 5) + Math.sin(t * 0.7 + i * 1.9) * p * 5) * S, sx = img.width / w, sy = img.height / h;
       g.globalAlpha = (img === self ? 0.66 : L.night ? 0.9 : 0.42) * (1 - p * 0.42); if (img !== self && L.night) g.globalCompositeOperation = "lighter";
@@ -164,7 +171,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   }
   /* Wet stones: a faint, broken image of what stands behind them. */
   function wet(g, plane, under, dx) {
-    const top = h - plane.wet.from * S, deep = plane.wet.from * S, self = g.canvas, n = Math.max(6, Math.min(12, Math.round(deep / 5))), much = plane.wet.much * (weather === "rain" ? 2 : 1);
+    const top = h - plane.wet.from * S, deep = plane.wet.from * S, self = copyOf(g.canvas), n = Math.max(6, Math.min(12, Math.round(deep / 5))), much = plane.wet.much * (weather === "rain" ? 2 : 1);
     g.globalCompositeOperation = "lighter";
     for (let i = 0; i < n; i++) { const p = i / n; g.globalAlpha = much * (1 - p * 0.7) * (i % 3 ? 1 : 0.55); g.drawImage(self, 0, (top - ((i + 1) / n) * deep * 1.9) * (self.height / h), self.width, ((deep * 1.9) / n) * (self.height / h), ((i * 37) % 5) - 2, top + p * deep, w, deep / n); }
     g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
