@@ -382,7 +382,7 @@ html[data-you] .you-disc{
   min-width:0;min-height:51px;padding:3px 0;border:0;border-radius:10px;
   background:var(--key-cap);color:var(--fg-0);box-shadow:0 4px 0 var(--key-side);cursor:pointer;text-decoration:none;
   font-family:var(--font-sans);-webkit-tap-highlight-color:transparent;touch-action:manipulation;
-  transition:transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+  transition:transform var(--t-key) var(--ease-exit), box-shadow var(--t-key) var(--ease-exit);
 }
 /* Icons alone (the owner, December 23, 2026). They grow with the text as
    far as a key has room for them, so the bar keeps its height. */
@@ -390,19 +390,28 @@ html[data-you] .you-disc{
 .tab-bar__icon .icon{width:min(1.75rem, 36px);height:min(1.75rem, 36px)}
 /* The key's name, for a screen reader and for a person who speaks to press. */
 .tab-bar__label{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* A key under the thumb goes down, and its icon fills. The key of the
-   part you are on, and You while its menu is open, stays down and lit. */
-.tab-bar__tab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--key-side)}
-.tab-bar__tab:active .icon--rest{display:none}
-.tab-bar__tab:active .icon--on{display:inline}
-.tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{background:var(--fg-0);color:var(--bg-0);transform:translateY(3px);box-shadow:0 1px 0 var(--key-on-side)}
-@media (prefers-reduced-motion:reduce){.tab-bar__tab{transition:none}}
+/* A key goes down in the frame it is touched, with no motion of its own,
+   as a real one does; only its way up takes time (above). nav.js
+   puts data-down on it from the touch, and for a moment at least, however
+   quick the tap; without the script, :active does what it can. */
+.tab-bar__tab:is(:active,[data-down]){transform:translateY(3px);box-shadow:0 1px 0 var(--key-side);transition:none}
+.tab-bar__tab:is(:active,[data-down],[data-going]) .icon--rest{display:none}
+.tab-bar__tab:is(:active,[data-down],[data-going]) .icon--on{display:inline}
+/* The key of the part you are on, and You while its menu is open, stays
+   down and lit. A key that is taking you somewhere (data-going) lights at
+   once and stays so until its page is there, and the old one comes up. */
+.tab-bar__tab:is([aria-current],[data-going]),.tab-bar__you[aria-expanded="true"]{background:var(--fg-0);color:var(--bg-0);transform:translateY(3px);box-shadow:0 1px 0 var(--key-on-side);transition:none}
+.tab-bar[data-going] .tab-bar__tab[aria-current]:not([data-going],[data-down],:active){background:var(--key-cap);color:var(--fg-0);transform:none;box-shadow:0 4px 0 var(--key-side);transition:transform var(--t-key) var(--ease-exit), box-shadow var(--t-key) var(--ease-exit)}
+.tab-bar[data-going] .tab-bar__tab[aria-current]:not([data-going],[data-down],:active) .icon--rest{display:inline}
+.tab-bar[data-going] .tab-bar__tab[aria-current]:not([data-going],[data-down],:active) .icon--on{display:none}
+@media (prefers-reduced-motion:reduce){.tab-bar .tab-bar__tab{transition:none!important}}
+:root[data-motion="off"] .tab-bar .tab-bar__tab{transition:none!important}
 .tab-bar__you .you-disc{width:min(1.875rem, 38px);height:min(1.875rem, 38px)}
 .tab-bar__you .notice-dot{top:-1px;right:calc(50% - 18px)}
 @media (forced-colors:active){
   .tab-bar{border-color:CanvasText}
   .tab-bar__tab{border:1px solid ButtonText}
-  .tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{background:Highlight;color:HighlightText;forced-color-adjust:none}
+  .tab-bar__tab:is([aria-current],[data-going]),.tab-bar__you[aria-expanded="true"]{background:Highlight;color:HighlightText;forced-color-adjust:none}
   .section-nav__button[aria-current="true"]{text-decoration:underline}
   .header-pic[aria-current]::after{background:CanvasText}
 }
