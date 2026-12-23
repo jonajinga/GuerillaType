@@ -6,10 +6,14 @@
    (trade-sync.js, which keeps it). */
 import { readSessionCache } from "../util/session-cache.js";
 import { comingText, earnedPace } from "../engine/trading-post.js";
+import { speaksNot } from "./speaks.js";
 
 export const PURSE_KEY = "tt:trade-purse";
 export const PURSE_EVENT = "gt:purse";
-export const uid = () => { const s = readSessionCache(); return (s && s.user && s.user.id) || null; };
+/* The account whose coins these are: none for a profile that does not
+   speak for it (social/speaks.js), whose Shop then works as it does
+   signed out, on its own coins. */
+export const uid = () => { const s = readSessionCache(); return (s && s.user && s.user.id && !speaksNot() && s.user.id) || null; };
 
 /* The service's coins for the signed-in account, as last seen, or null
    while it has not started (or nobody is signed in). */

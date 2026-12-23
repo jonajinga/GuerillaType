@@ -1,8 +1,9 @@
-import { HttpError, assertTrustedOrigin, corsHeaders, json } from "../http.js";
+import { HttpError, assertTrustedOrigin, corsHeaders, json, readBodyCapped } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso, randomToken, sha256Hex, timingSafeEqual } from "../crypto.js";
-import { generateGroupName } from "../auth/handle.js";
-import { limitBy, limitClient, limitUser, readJsonObject } from "./common.js";
+import { generateGroupName, isGroupName } from "../auth/handle.js";
+import { limitBy, limitUser, readJsonObject } from "./common.js";
+import { clientKey } from "../auth/routes.js";
 import { weekOf } from "./groups.js";
 import type { Env } from "../env.js";
 import {
@@ -30,8 +31,9 @@ import {
    Teacher (signed in):
      GET    /classes                  { classes: [{ id, name, code, pupils, work, done }], max }
      POST   /classes { adult: true }  { id, name, code }
-     GET    /classes/:id              { id, name, code, work, pupils: [{ id, name, summary, at }] }
-     POST   /classes/:id/name         { name }: another name the site picks
+     GET    /classes/:id              { id, name, code, work, pupils: [{ id, name, summary }] }
+     POST   /classes/:id/name         { name }: another name the site picks,
+                                      or with { back } the one it had
      PUT    /classes/:id/work { work } { work }: the work, with a new id
      DELETE /classes/:id/work         { work: null }
      DELETE /classes/:id/pupils/:pid  { ok }: take a pupil out
@@ -130,6 +132,33 @@ export async function freeName(env: Env, table: string, column: string, roomId: 
   throw new HttpError(503, "busy", "A name could not be found. Try again.");
 }
 
+/* A new member of a room, under a name nobody else in it has, while it
+   has a place: one statement, so that two who arrive in the same instant
+   can neither share a name nor pass `max`. `row` is the member's other
+   columns. The name they got, or null when the room is full. */
+export async function addNamed(env: Env, table: string, column: string, roomId: string, max: number, row: Record<string, string | null>): Promise<string | null> {
+  const cols = Object.keys(row);
+  for (let i = 0; i < 8; i++) {
+    const name = await freeName(env, table, column, roomId);
+    /* RETURNING answers only for a row that was written. */
+    const written = await env.DB.prepare(
+      `INSERT INTO ${table} (${cols.join(", ")}, ${column}, name)
+       SELECT ${cols.map(() => "?").join(", ")}, ?, ? WHERE (SELECT COUNT(*) FROM ${table} WHERE ${column} = ?) < ?
+       ON CONFLICT DO NOTHING RETURNING name`,
+    ).bind(...Object.values(row), roomId, name, roomId, max).first();
+    if (written) return name;
+    /* Nothing was written: the room filled, or someone drew that name first. */
+    const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${column} = ?`).bind(roomId).first<{ n: number }>();
+    if ((n?.n ?? 0) >= max) return null;
+  }
+  throw new HttpError(503, "busy", "A name could not be found. Try again.");
+}
+
+/* A visit is kept by its day, since the sweep counts in days (S.6 A):
+   a page that reads every half minute writes the first time only. */
+const visit = (env: Env, id: string, at = nowIso()) =>
+  env.DB.prepare(`UPDATE classes SET visited_at = ? WHERE id = ? AND visited_at < ?`).bind(at, id, at.slice(0, 10));
+
 const gone = () => new HttpError(404, "gone", "This class was closed, or you were taken out of it.");
 const noClass = () => new HttpError(404, "no_class", "No class has that code. Check it with your teacher.");
 const notFound = () => new HttpError(404, "not_found", "That class is gone.");
@@ -145,18 +174,45 @@ async function ownClass(env: Env, id: string, userId: string): Promise<ClassRow>
   return c;
 }
 
-/* A code to a class, with the limiter: a code that matches nothing is
-   counted against the address that tried it, so codes cannot be found by
-   trying; a code that matches is counted against its class, since a
-   class's pupils often share one address. */
-async function classByCode(env: Env, request: Request, body: Record<string, unknown>): Promise<ClassRow> {
+/* A class sits down together: up to MAX_PUPILS browsers, often behind
+   one address, each finding the class and then joining it, within a
+   minute. One key passes 60 a minute, so no key here is asked to take
+   more than a class needs:
+     cj:<class>            joining, which MAX_PUPILS already bounds;
+     cf:<class>:<0-3>      finding, spread at random over four keys, so a
+                           class that presses Find twice still passes;
+     cw:<address>:<0-3>    a code that matches nothing, apart from the
+                           rest of the site's use of the address, about
+                           240 a minute, so a class that mistypes does
+                           not shut its school out.
+   Once an address is refused a wrong code, every code from it is refused
+   for a minute, a right one too, so that trying codes stops paying. A
+   code is one of 23^3 x 8^4, about 50 million: 240 a minute is at most
+   about 350,000 a day from one address, under 1% of them. A code that is
+   found gives only a place under a name the site picks, which the
+   teacher sees and can take out. The limiter and the hold count where
+   the request lands, so these are sizes and not promises. */
+const HOLD_MS = 60_000;
+const held = new Map<string, number>();
+const shard = () => crypto.getRandomValues(new Uint8Array(1))[0]! & 3;
+
+async function classByCode(env: Env, request: Request, body: Record<string, unknown>, step: "find" | "join"): Promise<ClassRow> {
+  const from = clientKey(request.headers.get("CF-Connecting-IP"));
+  if ((held.get(from) ?? 0) > Date.now()) throw new HttpError(429, "rate_limited", "Too many requests. Try again shortly.");
   const code = normalizeCode(body.code);
   const c = code ? await env.DB.prepare(`SELECT * FROM classes WHERE code = ?`).bind(code).first<ClassRow>() : null;
   if (!c) {
-    await limitClient(env, request);
+    try {
+      await limitBy(env, `cw:${from}:${shard()}`);
+    } catch (e) {
+      /* Kept small: an old hold says nothing. */
+      if (held.size >= 1000) held.clear();
+      held.set(from, Date.now() + HOLD_MS);
+      throw e;
+    }
     throw noClass();
   }
-  await limitBy(env, "c:" + c.id);
+  await limitBy(env, step === "join" ? `cj:${c.id}` : `cf:${c.id}:${shard()}`);
   return c;
 }
 
@@ -212,10 +268,10 @@ export async function get(request: Request, env: Env, ctx: ExecutionContext, id:
   await limitUser(env, user.id);
   await ensureClasses(env);
   const c = await ownClass(env, id, user.id);
-  await env.DB.prepare(`UPDATE classes SET visited_at = ? WHERE id = ?`).bind(nowIso(), id).run();
-  const rows = await env.DB.prepare(`SELECT id, name, summary, week, at FROM class_pupils WHERE class_id = ? ORDER BY name`)
-    .bind(id).all<{ id: string; name: string; summary: string | null; week: string | null; at: string | null }>();
-  const pupils = (rows.results ?? []).map((p) => ({ id: p.id, name: p.name, summary: summaryOf(p.summary, p.week), at: p.at }));
+  await visit(env, id).run();
+  const rows = await env.DB.prepare(`SELECT id, name, summary, week FROM class_pupils WHERE class_id = ? ORDER BY name`)
+    .bind(id).all<{ id: string; name: string; summary: string | null; week: string | null }>();
+  const pupils = (rows.results ?? []).map((p) => ({ id: p.id, name: p.name, summary: summaryOf(p.summary, p.week) }));
   return json({ id: c.id, name: c.name, code: c.code, work: workOf(c), pupils, max: MAX_PUPILS }, request, env, {
     headers: { "Cache-Control": "private, no-store" },
   });
@@ -227,7 +283,16 @@ export async function rename(request: Request, env: Env, ctx: ExecutionContext, 
   await limitUser(env, user.id);
   await ensureClasses(env);
   await ownClass(env, id, user.id);
-  const name = generateGroupName();
+  /* No body asks for another; Undo sends back the name it had, which is
+     taken only if the site could have made it. */
+  const bytes = await readBodyCapped(request, 128, "Too much to send.");
+  let back: unknown;
+  if (bytes.byteLength) {
+    try { back = (JSON.parse(new TextDecoder().decode(bytes)) as { back?: unknown } | null)?.back; }
+    catch { throw new HttpError(400, "bad_json", "The request body is not valid JSON."); }
+  }
+  if (back !== undefined && !isGroupName(back)) throw new HttpError(422, "bad_name", "The site picks a class's name. Choose Another name.");
+  const name = isGroupName(back) ? back : generateGroupName();
   await env.DB.prepare(`UPDATE classes SET name = ? WHERE id = ?`).bind(name, id).run();
   return json({ name }, request, env);
 }
@@ -284,25 +349,20 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
 export async function find(request: Request, env: Env): Promise<Response> {
   assertTrustedOrigin(request, env);
   await ensureClasses(env);
-  const c = await classByCode(env, request, await readJsonObject(request, 256, "Too much to send."));
+  const c = await classByCode(env, request, await readJsonObject(request, 256, "Too much to send."), "find");
   return json({ name: c.name }, request, env);
 }
 
 export async function join(request: Request, env: Env): Promise<Response> {
   assertTrustedOrigin(request, env);
   await ensureClasses(env);
-  const c = await classByCode(env, request, await readJsonObject(request, 256, "Too much to send."));
-  const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM class_pupils WHERE class_id = ?`).bind(c.id).first<{ n: number }>();
-  if ((n?.n ?? 0) >= MAX_PUPILS) throw new HttpError(409, "full", `A class holds up to ${MAX_PUPILS} pupils. Ask your teacher.`);
+  const c = await classByCode(env, request, await readJsonObject(request, 256, "Too much to send."), "join");
   const pupil = randomToken(12);
   const key = randomToken(32);
-  const me = await freeName(env, "class_pupils", "class_id", c.id);
   const at = nowIso();
-  await env.DB.batch([
-    env.DB.prepare(`INSERT INTO class_pupils (id, class_id, key_hash, name, joined_at) VALUES (?, ?, ?, ?, ?)`)
-      .bind(pupil, c.id, await sha256Hex(key), me, at),
-    env.DB.prepare(`UPDATE classes SET visited_at = ? WHERE id = ?`).bind(at, c.id),
-  ]);
+  const me = await addNamed(env, "class_pupils", "class_id", c.id, MAX_PUPILS, { id: pupil, key_hash: await sha256Hex(key), joined_at: at });
+  if (!me) throw new HttpError(409, "full", `A class holds up to ${MAX_PUPILS} pupils. Ask your teacher.`);
+  await env.DB.prepare(`UPDATE classes SET visited_at = ? WHERE id = ?`).bind(at, c.id).run();
   return json({ pupil, key, name: c.name, me, work: workOf(c) }, request, env, { status: 201 });
 }
 
@@ -322,11 +382,15 @@ export async function putMe(request: Request, env: Env): Promise<Response> {
   const c = await classOf(env, p.class_id);
   if (!c) throw gone();
   const at = nowIso();
-  const writes = [env.DB.prepare(`UPDATE classes SET visited_at = ? WHERE id = ?`).bind(at, c.id)];
+  const writes = [visit(env, c.id, at)];
   if (body.summary !== undefined) {
     const s = checkSummary(body.summary, CLASS_FIELDS);
     if (!s) throw new HttpError(422, "bad_summary", "A class keeps only lessons passed, speed, accuracy, minutes this week and the weakest keys.");
-    writes.push(env.DB.prepare(`UPDATE class_pupils SET summary = ?, week = ?, at = ? WHERE id = ?`).bind(JSON.stringify(s), weekOf(), at, id));
+    /* The same summary again (Practice opened, nothing typed since)
+       writes nothing. */
+    const text = JSON.stringify(s), week = weekOf();
+    writes.push(env.DB.prepare(`UPDATE class_pupils SET summary = ?, week = ?, at = ? WHERE id = ? AND (summary IS NOT ? OR week IS NOT ?)`)
+      .bind(text, week, at, id, text, week));
   }
   await env.DB.batch(writes);
   return json({ name: c.name, me: p.name, work: workOf(c) }, request, env, { headers: { "Cache-Control": "no-store" } });

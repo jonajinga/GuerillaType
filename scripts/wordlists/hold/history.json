@@ -1,0 +1,6967 @@
+{
+ "_about": "Entries struck from these lists, with the reason. Same shape as first.json.",
+ "historical-states": [
+  {
+   "id": "Q2658454",
+   "label": "Monarchies of Malaysia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2090550",
+   "label": "Soviet empire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1790360",
+   "label": "Colonial empire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2495771",
+   "label": "Nomadic empire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1366407",
+   "label": "Hydraulic empire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q55611244",
+   "label": "Evil empire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q617219",
+   "label": "English overseas possession",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q568452",
+   "label": "Restoration in Switzerland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q826021",
+   "label": "Kenmu Restoration",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1322181",
+   "label": "Government of Meiji Japan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11680900",
+   "label": "Imperial Court in Kyoto",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2631834",
+   "label": "Zvečan Fortress",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q175801",
+   "label": "Sican culture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2460357",
+   "label": "Chincha people",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1477754",
+   "label": "Gonja people",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1406277",
+   "label": "Viscounts of Béarn",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1948254",
+   "label": "Mormaer of Moray",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1042069",
+   "label": "Imam of Yemen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q705240",
+   "label": "House of Hohenlohe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5185064",
+   "label": "House of Zhu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q294652",
+   "label": "House of Ögedei",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q542168",
+   "label": "Pate Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q536476",
+   "label": "Empire Peul",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q214102",
+   "label": "Union",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q965174",
+   "label": "Coalition Provisional Authority",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q156111",
+   "label": "General Government",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q518617",
+   "label": "Third Reich",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q242036",
+   "label": "Tamil Eelam",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16761250",
+   "label": "Republika Srpska",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1539984",
+   "label": "Rimatara",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2641492",
+   "label": "Triveneto",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1368026",
+   "label": "Lingnan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2673403",
+   "label": "Huaxia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2728171",
+   "label": "Leonese Country",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3236650",
+   "label": "Tulu Nadu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q175358",
+   "label": "Swedish overseas colonies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q303598",
+   "label": "Austrian colonies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7382038",
+   "label": "Romanov Empire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q794210",
+   "label": "Aztec Triple Alliance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17319155",
+   "label": "Kingdom of Mewar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6207845",
+   "label": "Kingdom of Marwar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q29075570",
+   "label": "All-Palestine Protectorate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19202067",
+   "label": "global empire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q116080",
+   "label": "Polish Underground State",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4080196",
+   "label": "Bashkiria",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2621587",
+   "label": "North East State of Somalia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q391189",
+   "label": "Taiwan under Qing dynasty rule",
+   "why": "not of the theme"
+  }
+ ],
+ "dynasties": [
+  {
+   "id": "Q159656",
+   "label": "Krupp",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q737685",
+   "label": "Chabad Lubavitch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3490215",
+   "label": "Satmar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2915139",
+   "label": "Breslov",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q816313",
+   "label": "Belz",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1509726",
+   "label": "Ger",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2915711",
+   "label": "Bobov",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2191068",
+   "label": "Toldos Aharon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2909657",
+   "label": "Karlin-Stolin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2369633",
+   "label": "Chernobyl",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2903614",
+   "label": "Skver",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q372658",
+   "label": "Kapust",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2270212",
+   "label": "Sanz",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2893896",
+   "label": "Makarov",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2895827",
+   "label": "Skulen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2898988",
+   "label": "Ruzhin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2916638",
+   "label": "Modzitz",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4995025",
+   "label": "Slonim",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2350589",
+   "label": "Sassov",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2778114",
+   "label": "Lelov",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2778120",
+   "label": "Aleksander",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2778200",
+   "label": "Biala",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2893886",
+   "label": "Porisov",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2893931",
+   "label": "Linsk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2895423",
+   "label": "Deyzh",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2895835",
+   "label": "Apta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2899042",
+   "label": "Bohush",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2899245",
+   "label": "Rachmastrivka",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2903560",
+   "label": "Puppa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2907335",
+   "label": "Amshinov",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2910260",
+   "label": "Vizhnitz",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2912276",
+   "label": "Munkacs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2917943",
+   "label": "Dombrov",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2917954",
+   "label": "Radoshitz",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2918657",
+   "label": "Kozhnitz",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2919755",
+   "label": "Kotsk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6426253",
+   "label": "Koidanov",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6428157",
+   "label": "Komarno",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7281560",
+   "label": "Radomsk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8075530",
+   "label": "Zvhil",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12407574",
+   "label": "Hornsteipl",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14915216",
+   "label": "Spinka",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2129890",
+   "label": "Rama",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1258299",
+   "label": "Thirty Tyrants",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4220705",
+   "label": "Kim family",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12850129",
+   "label": "Aliyev family",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1064438",
+   "label": "Wallenberg family",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1484140",
+   "label": "Protodynastic Period of Egypt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15238138",
+   "label": "Kingdom of Spain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1035157",
+   "label": "Captal de Buch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q653734",
+   "label": "Nakharar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4667447",
+   "label": "Abhira",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2937731",
+   "label": "Capet family",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2261321",
+   "label": "Beylik of Adana",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2122499",
+   "label": "Surakarta Sunanate",
+   "why": "not of the theme"
+  }
+ ],
+ "historical-periods": [
+  {
+   "id": "Q12567",
+   "label": "Vikings",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q186513",
+   "label": "Hispania",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5743",
+   "label": "Ebla",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q193541",
+   "label": "French New Wave",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q167776",
+   "label": "Italian neorealism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q377616",
+   "label": "New Hollywood",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q160476",
+   "label": "German Expressionism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1474763",
+   "label": "Poetic realism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2356541",
+   "label": "Czechoslovak New Wave",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q643782",
+   "label": "New German Cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2166646",
+   "label": "Classical Hollywood cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2724311",
+   "label": "New queer cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2000178",
+   "label": "Telefoni Bianchi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q719868",
+   "label": "Polish Film School",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1092442",
+   "label": "Cinema Novo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3408764",
+   "label": "Pre-Code Hollywood",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q727553",
+   "label": "French Impressionist Cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1259293",
+   "label": "Third Cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1352102",
+   "label": "Free Cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21065894",
+   "label": "Nollywood",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q540580",
+   "label": "ARA General Belgrano",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q840828",
+   "label": "Variscan orogeny",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3266633",
+   "label": "Nakba",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q169072",
+   "label": "Colombian conflict",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q614082",
+   "label": "Carolingian art",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1066218",
+   "label": "Ottonian art",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q621421",
+   "label": "Biblical judge",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q129167",
+   "label": "Barracks emperor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4850939",
+   "label": "Years of Lead",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1373115",
+   "label": "Reiki",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q542291",
+   "label": "Red Terror",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2704093",
+   "label": "Military dictatorship of Chile",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2328052",
+   "label": "Russification of Finland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1200427",
+   "label": "Culture of ancient Rome",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1204808",
+   "label": "History of modern Greece",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3122657",
+   "label": "Andean civilizations",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2474428",
+   "label": "Egypt during British influence",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2037294",
+   "label": "Wu Hu luan hua",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16956210",
+   "label": "New Normal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2507497",
+   "label": "National Legionary State",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7134948",
+   "label": "Parallel Cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17993985",
+   "label": "Guarded Domains of Iran",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q712602",
+   "label": "History of Taiwan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3175210",
+   "label": "Japanese New Wave",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5121159",
+   "label": "Cinéma du look",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2330738",
+   "label": "Yugoslav Black Wave",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4214934",
+   "label": "Karelian Labor Commune",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3178754",
+   "label": "Iranian New Wave",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4220880",
+   "label": "Cinema of moral anxiety",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5185064",
+   "label": "House of Zhu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5291089",
+   "label": "Dominion of Fiji",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6563843",
+   "label": "Nizari Ismaili state",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q668309",
+   "label": "British New Wave",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4086877",
+   "label": "Muhammad in Medina",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5249513",
+   "label": "Decline of Greco-Roman polytheism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7362564",
+   "label": "Romanian New Wave",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q62016685",
+   "label": "Russia under Vladimir Putin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2395755",
+   "label": "El Dorado",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2649012",
+   "label": "ARA Nueve de Julio",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17054964",
+   "label": "White Terror",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q61117528",
+   "label": "Ukrainian poetic cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4725297",
+   "label": "Administrative policies of Ali",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17150160",
+   "label": "Regnal year",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q39501433",
+   "label": "State of Venezuela",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q35560",
+   "label": "Attitude Era",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q319941",
+   "label": "Berlin School",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1606571",
+   "label": "Italian Futurism in cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2251066",
+   "label": "Brighton School",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2886278",
+   "label": "Low Roman Empire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3338945",
+   "label": "New Extremity",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4824505",
+   "label": "Australian New Wave",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15238138",
+   "label": "Kingdom of Spain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17004690",
+   "label": "Hollywood on the Tiber",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2742446",
+   "label": "Cinéma pur",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65122495",
+   "label": "Sudanese transition to democracy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107418888",
+   "label": "Pan-India films",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q837388",
+   "label": "Hong Kong New Wave",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1092461",
+   "label": "Cinema of Transgression",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4344910",
+   "label": "Soviet Parallel Cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11411984",
+   "label": "Taiwanese New Wave",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16534755",
+   "label": "Calligrafismo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17074103",
+   "label": "Modern history of Ukraine",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3393199",
+   "label": "No Wave Cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3409135",
+   "label": "Presidency of Nicolas Sarkozy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4345998",
+   "label": "Liberal Front Party",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4894934",
+   "label": "Bersiap",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5099587",
+   "label": "Showtime",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6889004",
+   "label": "Modern history of Syria",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7871377",
+   "label": "USS Luiseno",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10356223",
+   "label": "Platine Wars",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q132541461",
+   "label": "Ère des attentats",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3577778",
+   "label": "Barcelona School of Film",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3624101",
+   "label": "Augustan and Julio-Claudian art",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4323900",
+   "label": "Nuevo Cine Mexicano",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4653543",
+   "label": "ARA Alférez Sobral",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4870442",
+   "label": "Battle of Beijing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7131604",
+   "label": "Pansy Craze",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7403398",
+   "label": "Saladin in Egypt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16252362",
+   "label": "Malayalam new generation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22249114",
+   "label": "Presidency of François Hollande",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24038083",
+   "label": "New Nigerian Cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1070890",
+   "label": "Georgian civil war of 1991–1993",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2324975",
+   "label": "national foundation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1038653",
+   "label": "Modern animation in the United States",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97323823",
+   "label": "Noisy Intermediate-Scale Quantum Era",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3485980",
+   "label": "Siege of Paris",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4090708",
+   "label": "Boldino autumn",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1415585",
+   "label": "Islamic State of Afghanistan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q29714530",
+   "label": "barbarism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7351999",
+   "label": "Roberts Court",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q784877",
+   "label": "Golden Age of Comic Books",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q784817",
+   "label": "Golden Age of American animation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3305048",
+   "label": "Medical Renaissance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3414272",
+   "label": "Khmer Rouge rule of Cambodia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10352257",
+   "label": "Pre-Roman tribes of Iberia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30686878",
+   "label": "Retail Apocalypse",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5887665",
+   "label": "Transition to the New Order",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18354756",
+   "label": "Far Future",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2519948",
+   "label": "aftermath of World War I",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1349904",
+   "label": "aftermath of World War II",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17163519",
+   "label": "Nadir of American race relations",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4630645",
+   "label": "20th-century events",
+   "why": "not of the theme"
+  }
+ ],
+ "ancient-peoples": [
+  {
+   "id": "Q179733",
+   "label": "Aryan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q879466",
+   "label": "Roman Gaul",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60790100",
+   "label": "Nishadha Kingdom",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97216241",
+   "label": "Galaicos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2659059",
+   "label": "Paleo-Eskimo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14915579",
+   "label": "population of the Byzantine Empire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2845775",
+   "label": "Old Yishuv",
+   "why": "not of the theme"
+  }
+ ],
+ "ancient-cultures": [
+  {
+   "id": "Q39950",
+   "label": "Vedas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q634818",
+   "label": "Culture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2043511",
+   "label": "Franco-Cantabrian region",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2035965",
+   "label": "Llanos de Moxos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124397944",
+   "label": "Women in prehistory",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10520646",
+   "label": "Helwan cemetery",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q930382",
+   "label": "Hombre del Catalanense",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q108730582",
+   "label": "Yoruba architecture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6726965",
+   "label": "Madelenian",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7933879",
+   "label": "Virgin Anasazi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q217050",
+   "label": "Late Antiquity",
+   "why": "not of the theme"
+  }
+ ],
+ "battles": [
+  {
+   "id": "Q2149737",
+   "label": "Turkish Abductions",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2600516",
+   "label": "Kyiv offensive",
+   "why": "not of the theme"
+  }
+ ],
+ "wars": [
+  {
+   "id": "Q8683",
+   "label": "Cold War",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q363",
+   "label": "World War III",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q201424",
+   "label": "Nuclear warfare",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q880629",
+   "label": "Black War",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3365438",
+   "label": "War in southern Vietnam",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2291971",
+   "label": "Battle of Ilerda",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3249599",
+   "label": "Battles of Muhammad",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1747429",
+   "label": "Hungarian-Czechoslovak-România War",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2730371",
+   "label": "Bellum Siculum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3772246",
+   "label": "1860 civil conflict in Mount Lebanon and Damascus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3491398",
+   "label": "Arab–Israeli Wars",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q74109",
+   "label": "World War II in Albania",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q611027",
+   "label": "Castellammarese War",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q333023",
+   "label": "Teutonic Takeover of Danzig",
+   "why": "not of the theme"
+  }
+ ],
+ "treaties": [
+  {
+   "id": "Q150995",
+   "label": "Peace of Westph",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q151187",
+   "label": "Potsdam Conference",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q482407",
+   "label": "Geneva Conference",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q977657",
+   "label": "Nyon Conference",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q188532",
+   "label": "Bretton Woods system",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q157648",
+   "label": "Fourteen Points",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6540361",
+   "label": "Surrender of Japan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q51431",
+   "label": "Yogyakarta Principles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q312388",
+   "label": "Bleiburg repatriations",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2370272",
+   "label": "Unification Act",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q973573",
+   "label": "held out",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1429332",
+   "label": "Convention on Psychotropic Substances",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q751398",
+   "label": "International Opium Convention",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q535536",
+   "label": "Clean development mechanism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q883093",
+   "label": "Mannheimer Akte",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q122624387",
+   "label": "Alliance of Sahel States",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1156738",
+   "label": "Madrid system",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2530294",
+   "label": "Regional Security System",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2092225",
+   "label": "Congress of Arras",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q567459",
+   "label": "Second Congress of Rastatt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1606520",
+   "label": "Plan of ayala",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q661305",
+   "label": "Capitulation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1143371",
+   "label": "Cession",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q957806",
+   "label": "Genuuva Accords",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1284627",
+   "label": "Edict of Amboise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2984056",
+   "label": "Shandong Problem",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q880547",
+   "label": "Black Sea Naval Force",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3062299",
+   "label": "Haiti indemnity controversy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q808091",
+   "label": "Barents Region",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2671292",
+   "label": "Surrender at Perevolochna",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15041707",
+   "label": "Electoral capitulation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18376306",
+   "label": "Single Resolution Mechanism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q896505",
+   "label": "German Confederation Constitution",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2120363",
+   "label": "Istanbul Protocol",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3180568",
+   "label": "Luso Sundanese padrão",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q299104",
+   "label": "ATP",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3825761",
+   "label": "North American Leaders' Summit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2145585",
+   "label": "Reservatum ecclesiasticum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7663260",
+   "label": "Syrian peace process",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5858325",
+   "label": "Colombian peace process",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104865639",
+   "label": "Geneva Consensus Declaration",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6054508",
+   "label": "International child abduction",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2905076",
+   "label": "Hamas-Fatah Mecca Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5692233",
+   "label": "Heart of Borneo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q171374",
+   "label": "Shackamaxon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q452183",
+   "label": "Pan Sahel Initiative",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7205553",
+   "label": "Plurilateral agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7268679",
+   "label": "Qualifying Industrial Zone",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3408093",
+   "label": "Harkin-Engel Protocol",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1082970",
+   "label": "Reducing emissions from deforestation and forest degradation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4231681",
+   "label": "Contract of the century",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q29047890",
+   "label": "International Opium Convention",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q477392",
+   "label": "Plebiscites in the regions of East- and Westprussia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q136540429",
+   "label": "Règlement organique",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1749007",
+   "label": "German–Soviet Axis talks",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q464194",
+   "label": "International Authority for the Ruhr",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q679793",
+   "label": "Lausanne Conference of 1932",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4304204",
+   "label": "Moscow Mechanism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48551",
+   "label": "Lapp Codicil of 1751",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3924287",
+   "label": "Protocol to Prevent, Suppress and Punish Trafficking in Persons, Especially Women and Children",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20526746",
+   "label": "Zulfikarpašić–Karadžić agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4789489",
+   "label": "Argentine surrender in the Falklands War",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2247294",
+   "label": "Article 231 of the Treaty of Versailles",
+   "why": "not of the theme"
+  }
+ ],
+ "law-terms": [
+  {
+   "id": "Q181978",
+   "label": "Atlantic Charter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q193270",
+   "label": "Lateran Treaty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17013132",
+   "label": "Oslo Accords",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q161859",
+   "label": "pact of steel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q472802",
+   "label": "treaty of Waitangi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q154439",
+   "label": "concordat of worms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q719967",
+   "label": "constitution of Italy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q877541",
+   "label": "Olympic Charter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q823464",
+   "label": "law of Jante",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q99495661",
+   "label": "Abraham Accords",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q935881",
+   "label": "treaty of Kars",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q168268",
+   "label": "peace of Prague",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q94568413",
+   "label": "Artemis Accords",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q173210",
+   "label": "Concorde Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q911590",
+   "label": "treaty of Dunkirk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1067813",
+   "label": "Venice Charter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3042723",
+   "label": "ASEAN Declaration",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1392596",
+   "label": "Franco-Italian Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4062556",
+   "label": "treaty of Allahabad",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1481906",
+   "label": "Lucknow Pact",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q700238",
+   "label": "treaty of Adrianople",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q933278",
+   "label": "union of Uzhhorod",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16241869",
+   "label": "Sino-Portuguese Joint Declaration",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1067786",
+   "label": "charter of Amiens",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1961176",
+   "label": "Palestinian National Covenant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2389457",
+   "label": "ASEAN Charter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3686520",
+   "label": "treaty of ganja",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1801770",
+   "label": "Lancaster House Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2754061",
+   "label": "citizenship of Russia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6741681",
+   "label": "Malaysia Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2961191",
+   "label": "Jakarta Charter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15140616",
+   "label": "Cairo Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1627409",
+   "label": "concordat of Bologna",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2331589",
+   "label": "Buttonwood Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8292",
+   "label": "Moncloa Pacts",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q883978",
+   "label": "confederation of Cologne",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1316185",
+   "label": "held out",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2083117",
+   "label": "treaty of Dubysa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q249068",
+   "label": "South Tyrol Option Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q808927",
+   "label": "Barrier Treaty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q867956",
+   "label": "Cleveland Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1040554",
+   "label": "Smithsonian Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1261016",
+   "label": "charter of ban Kulin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1800230",
+   "label": "Spanish nationality law",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2568988",
+   "label": "concordat of Vienna",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2996272",
+   "label": "convention of London",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7878531",
+   "label": "Ukrainian citizenship",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15835442",
+   "label": "Modesto Manifesto",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4270060",
+   "label": "treaty of Lutsk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4423600",
+   "label": "treaty of Chudniv",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4496096",
+   "label": "charter for European security",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q319629",
+   "label": "treaty of Nürtingen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2181368",
+   "label": "charter of Kortenberg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2822854",
+   "label": "Matignon Agreements",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3435643",
+   "label": "Ulster Covenant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6093555",
+   "label": "Italo-Yemeni Treaty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19232729",
+   "label": "CIS Charter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107342171",
+   "label": "New Atlantic Charter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q264027",
+   "label": "Venice Declaration",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q670201",
+   "label": "Sandomierz Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q681014",
+   "label": "Bonn Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1753711",
+   "label": "London Protocol",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2325525",
+   "label": "Paris Protocols",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3742970",
+   "label": "treaty of Stensby",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7135072",
+   "label": "Paralympic Charter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q321904",
+   "label": "Mukje Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q875189",
+   "label": "Wittenberg Concord",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2046726",
+   "label": "pact of Olivos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2109144",
+   "label": "Prussian Concordat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2961182",
+   "label": "charter to the Normans",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5122787",
+   "label": "citizenship in North Korea",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5855438",
+   "label": "treaty of Trodesillas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7837111",
+   "label": "treaty of Königsberg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7837228",
+   "label": "treaty of Seeb",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9054183",
+   "label": "Toledo Pact",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22905856",
+   "label": "International Open Data Charter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q114660969",
+   "label": "Tidö Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q849942",
+   "label": "treaty of Brno",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1699392",
+   "label": "Opposition Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4147671",
+   "label": "charter to the gentry",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4258678",
+   "label": "truce of Łęczyca",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4261518",
+   "label": "treaty of Lyck",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5086775",
+   "label": "charter of hilandar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7157538",
+   "label": "peace of Pressburg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20974201",
+   "label": "Marriage Treaty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q57892570",
+   "label": "Contributor Covenant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q135493254",
+   "label": "July Charter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1382525",
+   "label": "treaty of Landin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2082969",
+   "label": "Wassenaar Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2992078",
+   "label": "concordat in Alsace-Moselle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4426709",
+   "label": "Nunavut Land Claims Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5025349",
+   "label": "Cambridge Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7134722",
+   "label": "Paraguayan nationality law",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7458066",
+   "label": "Seville Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7524756",
+   "label": "Sino-Indonesian Dual Nationality Treaty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7837020",
+   "label": "treaty of Christmemel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7837299",
+   "label": "treaty of Weissenburg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17623241",
+   "label": "Peruvian nationality law",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q961806",
+   "label": "NHL Collective Bargaining Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1869197",
+   "label": "London Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2455291",
+   "label": "constitution of Sint Maarten",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2518830",
+   "label": "treaties of buffalo creek",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2961189",
+   "label": "charter of Grenoble",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3734821",
+   "label": "Riga Charter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4065194",
+   "label": "treaty of saint Petersburg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5035990",
+   "label": "capitulation of Franzburg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6121387",
+   "label": "Jade Treaty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7836988",
+   "label": "treaty of big tree",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7837087",
+   "label": "treaty of Gyalu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16957982",
+   "label": "treaty of Kępno",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17109474",
+   "label": "Massachusetts Charter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17112596",
+   "label": "Tobacco Master Settlement Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23783814",
+   "label": "treaty of Lana",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q812413",
+   "label": "Bavarian Concordat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4065197",
+   "label": "Anglo-Soviet Naval Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5086761",
+   "label": "charter for compassion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5324548",
+   "label": "EUR-OPA Major Hazards Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7048783",
+   "label": "Non-Nuclear Aggression Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7945059",
+   "label": "Vũng Tàu Charter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10539475",
+   "label": "law of Jamte",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11506878",
+   "label": "Nippon Professional Baseball Agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16371641",
+   "label": "treaty of Artaxata",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18410033",
+   "label": "treaty of Weißenfels",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28224793",
+   "label": "Social Pact",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6944180",
+   "label": "Mutual Pact of Succession",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5086766",
+   "label": "charter of alliance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q34623",
+   "label": "Ten Commandments",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q645858",
+   "label": "dietary supplement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q653347",
+   "label": "hate speech",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q40745",
+   "label": "trial by ordeal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q375117",
+   "label": "China Radio International",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18643737",
+   "label": "YouTube Premium",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q616526",
+   "label": "Apache License",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60309635",
+   "label": "Google Stadia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q610292",
+   "label": "Motion Picture Production Code",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6554101",
+   "label": "medical device",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q912951",
+   "label": "persistent organic pollutant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q540951",
+   "label": "Stavka",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1506462",
+   "label": "sports betting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q485544",
+   "label": "CinemaScope",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q721830",
+   "label": "subscription television",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q851422",
+   "label": "China Daily",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q126528",
+   "label": "Reichskonkordat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q62513347",
+   "label": "Apple Arcade",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1755021",
+   "label": "niyama",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15614041",
+   "label": "PlayStation Now",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21086634",
+   "label": "Amazon Prime",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11289",
+   "label": "panavision",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q173370",
+   "label": "FIA Super Licence",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q714457",
+   "label": "percentages agreement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q47521958",
+   "label": "ozempic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1324733",
+   "label": "Imperial House Act",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q99582374",
+   "label": "Amazon Luna",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q671589",
+   "label": "mischling",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1210069",
+   "label": "general manager",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q64487188",
+   "label": "Xbox Cloud Gaming",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1071196",
+   "label": "leased line",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1387974",
+   "label": "United Nations Global Compact",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1071396",
+   "label": "Chevra kadisha",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2085762",
+   "label": "Philadelphia Cream Cheese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60617335",
+   "label": "Google One",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q52619587",
+   "label": "DC Universe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q245653",
+   "label": "Commercial Resupply Services",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1142340",
+   "label": "triple play",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q133859283",
+   "label": "Wegovy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q519611",
+   "label": "Nippon Life Insurance Company",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1343456",
+   "label": "Taarof",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q78079960",
+   "label": "Google Play Pass",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q660236",
+   "label": "pilot licensing and certification",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q830463",
+   "label": "best available technology",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10578348",
+   "label": "meal kit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q115017431",
+   "label": "Deutschlandticket",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2614401",
+   "label": "Jewish and democratic state",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3057299",
+   "label": "Nikah Misyar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7882536",
+   "label": "non-denominational",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17492436",
+   "label": "EA Play",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q99371336",
+   "label": "Apple One",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q133859301",
+   "label": "Rybelsus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1370835",
+   "label": "communist crimes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q605519",
+   "label": "First Employment Contract",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q315250",
+   "label": "Hoover Moratorium",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q978293",
+   "label": "judicial murder",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3046590",
+   "label": "Eastmancolor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q359612",
+   "label": "Todd-AO",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q998421",
+   "label": "book sales club",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1376651",
+   "label": "foreign concession in China",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2083556",
+   "label": "Moetzes Gedolei HaTorah",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6905942",
+   "label": "Creative Commons Attribution-ShareAlike",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106612453",
+   "label": "libertini",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q579433",
+   "label": "International Coach Regulations",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q728255",
+   "label": "Asian option",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2063700",
+   "label": "Chabad house",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6537604",
+   "label": "Lex Ursonensis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15304599",
+   "label": "PlayStation Plus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q137791387",
+   "label": "Apple Creator Studio",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7155051",
+   "label": "Pauline Laws",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q294903",
+   "label": "vegetable box scheme",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q365857",
+   "label": "meals on wheels",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q850692",
+   "label": "controlled substance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2483038",
+   "label": "FastPass",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2880091",
+   "label": "bayrak",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4393554",
+   "label": "paraphrasing of copyrighted material",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4739035",
+   "label": "season ticket",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5009739",
+   "label": "CGTN America",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8352077",
+   "label": "Creand",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16246256",
+   "label": "Model Code of Conduct",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q697853",
+   "label": "Sinckan Manuscripts",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q908967",
+   "label": "Charte d'Alaon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1430772",
+   "label": "International Wagon Regulations",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1750381",
+   "label": "processing aid",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1826286",
+   "label": "religious movement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3397848",
+   "label": "dead pool",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4128554",
+   "label": "Vyborg Treatise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4226132",
+   "label": "Bustamante Code",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7234345",
+   "label": "posting system",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8425767",
+   "label": "petitioning in China",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q100250512",
+   "label": "Exxen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q367815",
+   "label": "Dauerwaldvertrag",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1547776",
+   "label": "Oxford Art Online",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2909843",
+   "label": "Egyptian-Czechoslovak arms deal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3514135",
+   "label": "Croatian state right",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3879967",
+   "label": "Nyatoh",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4697630",
+   "label": "air-rail alliance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5800796",
+   "label": "Montreux Document",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7797551",
+   "label": "Three Judges Cases",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q58531884",
+   "label": "Server Side Public License",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q59348363",
+   "label": "Readly",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60849960",
+   "label": "socialist property",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q462858",
+   "label": "Contrat nouvelle embauche",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q471478",
+   "label": "Super-LumiNova",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q877467",
+   "label": "Dispositio Achillea",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2434335",
+   "label": "golf license",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2505128",
+   "label": "V-Label",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2794572",
+   "label": "Egmont pact",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3001845",
+   "label": "Covéa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3356065",
+   "label": "parachurch organization",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3374457",
+   "label": "Ministerstyre",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3432411",
+   "label": "Leiermål",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3536717",
+   "label": "Vásquez Cobo-Martins treaty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4114497",
+   "label": "martial law in Russia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6509121",
+   "label": "league of peace",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7093340",
+   "label": "One Wales",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7233518",
+   "label": "post-detection policy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7316614",
+   "label": "retail software",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18715549",
+   "label": "volksschädling",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15077740",
+   "label": "Parcelforce",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18026250",
+   "label": "Network Access License",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q55648745",
+   "label": "vehicle subscription",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60966862",
+   "label": "Charterparty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q141204813",
+   "label": "Rasonque",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q779308",
+   "label": "Golden Charter of Bern",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1784037",
+   "label": "Buddhist precepts",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1949217",
+   "label": "studentenreisproduct",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2176243",
+   "label": "Rundfunkstaatsvertrag",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3143519",
+   "label": "Sae Sok O-Gye",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3955005",
+   "label": "Semestre bianco",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4672364",
+   "label": "Acceptable Market Name",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4699219",
+   "label": "Aist Bicycles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4750672",
+   "label": "Anacin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5207133",
+   "label": "D voter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5242982",
+   "label": "day out with Thomas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5243749",
+   "label": "Daṇḍa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5316541",
+   "label": "Durham Palestine Educational Trust",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5519774",
+   "label": "GameFly",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5943798",
+   "label": "Reuter concession",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6034430",
+   "label": "Museo del Estanquillo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6741693",
+   "label": "Malaysia Bill",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7038408",
+   "label": "Nine Noble Virtues",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7262427",
+   "label": "mainland China",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7515645",
+   "label": "Silva-Bet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7843244",
+   "label": "Tripartite Indenture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12406688",
+   "label": "Israeli constitutional revolution",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12409410",
+   "label": "Israeli state of emergency",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16251378",
+   "label": "Microsoft Software Assurance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24962921",
+   "label": "subscription box",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q55642980",
+   "label": "data plan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q64577763",
+   "label": "Napster",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q96379060",
+   "label": "GameClub",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q119475755",
+   "label": "Zimin Foundation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q263895",
+   "label": "Hazchem Emergency Action Code",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1127372",
+   "label": "consideration in English law",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5163196",
+   "label": "consideration under American law",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1970014",
+   "label": "Naturama",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2312946",
+   "label": "samenlevingscontract",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2932760",
+   "label": "cadre d'emplois",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3591581",
+   "label": "territorial basin public establishment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4120713",
+   "label": "Panadol Indonesia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4456446",
+   "label": "Hicklin test",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4809333",
+   "label": "association football contracts",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4819515",
+   "label": "Auckland Energy Consumer Trust",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4825054",
+   "label": "Australian migration zone",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4826032",
+   "label": "Auto-Owners Insurance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4927369",
+   "label": "Blogger's Code of Conduct",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5035006",
+   "label": "Cape Qualified Franchise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5436948",
+   "label": "Fast Lane",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5464022",
+   "label": "fetal impairment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5598952",
+   "label": "Great Charter of Ireland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6033833",
+   "label": "Inhlawulo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6107721",
+   "label": "JAR PPL",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6424087",
+   "label": "Knésetja",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6652925",
+   "label": "Utthalum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7167578",
+   "label": "Percy Sladen Memorial Trust",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7171581",
+   "label": "pet rental",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7238136",
+   "label": "Prajateerpu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7254442",
+   "label": "pseudo-photograph",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7316310",
+   "label": "restricted use pesticide",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7517290",
+   "label": "SIM only",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7913232",
+   "label": "Van Camp accounting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11526594",
+   "label": "TohoScope",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12058039",
+   "label": "franchise stamp",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15790058",
+   "label": "Brun's guild revolution",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21431157",
+   "label": "Grove Art Online",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24083464",
+   "label": "Babylon Health",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25313710",
+   "label": "Concordats of Constance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28957077",
+   "label": "transit app",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q36070946",
+   "label": "IndieBox",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48816842",
+   "label": "Honor Club",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65085083",
+   "label": "exempt volatile organic compound",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q85762406",
+   "label": "GNU All-permissive License",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q93425814",
+   "label": "Passionflix",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97355042",
+   "label": "Clare's Law",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q100290149",
+   "label": "Assault Rifle System tender",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q105728518",
+   "label": "Boosteroid",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106611714",
+   "label": "verna",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q109974815",
+   "label": "Scanner Price Accuracy Code",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q115806013",
+   "label": "agreement on journey continuation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q117303591",
+   "label": "ChatGPT Plus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q121336255",
+   "label": "Origin Access",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q126888567",
+   "label": "Young Classical Artists Trust",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q141763064",
+   "label": "Humble Monthly",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q142420074",
+   "label": "oath of Asaph",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1543809",
+   "label": "Lieber Code",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1095146",
+   "label": "Pacta conventa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q853921",
+   "label": "Peace Treaty of Wiener Neustadt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1778242",
+   "label": "Ottawa Charter for Health Promotion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5086779",
+   "label": "Charter of the Forest",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9057184",
+   "label": "Treaty of Los Realejos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q39076408",
+   "label": "Concordat of Fontainebleau",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6151897",
+   "label": "Treaty of Alaksandu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11912253",
+   "label": "marriage contract of Barbastro",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q67624935",
+   "label": "Lawyer's title (Spain)",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9086057",
+   "label": "after-match party",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q171328",
+   "label": "Charter of the United Nations",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q730037",
+   "label": "Asiento",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1428015",
+   "label": "Concordat of 1801",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q175879",
+   "label": "execution in effigy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23636982",
+   "label": "Russian–Ukrainian Friendship Treaty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4143055",
+   "label": "Gongota Agreement of 1920",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q135402274",
+   "label": "UK–Germany Joint Declaration of Friendship",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3089794",
+   "label": "Peace of Fexhe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2996274",
+   "label": "Treaty of Nyírbátor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3360673",
+   "label": "Agreement Respecting a New Relationship Between the Cree Nation and the Government of Quebec",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3125151",
+   "label": "HONcode",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3731411",
+   "label": "Ergal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2009498",
+   "label": "Convention on the High Seas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2103925",
+   "label": "Treaty of London (1871)",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15942106",
+   "label": "Partition Treaty on the Status and Conditions of the Black Sea Fleet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q753698",
+   "label": "Siebnerkonkordat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3804607",
+   "label": "Concordat of Sutri",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q807760",
+   "label": "privilege of Barbarossa to the city of Lübeck (1188)",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q809255",
+   "label": "Treaty of Bartenstein",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15804132",
+   "label": "Cuxhaven Treaty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1067759",
+   "label": "The Charter of the German Expellees",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22247857",
+   "label": "merge of municipalities in France",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6937225",
+   "label": "Creative Commons Attribution-NonCommercial-NoDerivatives",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q775307",
+   "label": "Golden Bull of 1222",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16294865",
+   "label": "subscription video on demand service",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1296371",
+   "label": "Validation des Acquis de l'Experience",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q662637",
+   "label": "Federal Charter of 1291",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2113136",
+   "label": "women and children first",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1728629",
+   "label": "capitulation treaties of the Ottoman Empire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7836997",
+   "label": "treaty of Brno",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3604182",
+   "label": "Concordat of Villa Madama",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1566329",
+   "label": "International Code of Conduct against Ballistic Missile Proliferation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24939019",
+   "label": "Défense de la forêt française contre les incendies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22868",
+   "label": "RT",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18477324",
+   "label": "Watershed Committee",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16069440",
+   "label": "vegetable subscription",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12519",
+   "label": "Magna Carta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1443926",
+   "label": "Treaty on the Creation of the Union of Soviet Socialist Republics",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1199195",
+   "label": "Hatt-ı Hümayun of 1856",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3308045",
+   "label": "Moral Code of the Builder of Communism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q299104",
+   "label": "ATP",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25226898",
+   "label": "Community Charter of the Fundamental Social Rights of Workers",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4140319",
+   "label": "Hlukhiv Articles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11736564",
+   "label": "Leipzig Charter on Sustainable European Cities",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q66740637",
+   "label": "recharging point",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q969772",
+   "label": "free agent",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7239904",
+   "label": "pregnant patients' rights",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q514629",
+   "label": "exigent circumstance in United States law",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1368",
+   "label": "money",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4830453",
+   "label": "business",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106308",
+   "label": "European Charter for Regional or Minority Languages",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111444006",
+   "label": "Treaty between Ukraine and the Russian Federation on the Ukrainian-Russian State border",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q278815",
+   "label": "Convention for the Extension of Hong Kong Territory",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q647988",
+   "label": "Nunn–Lugar Cooperative Threat Reduction",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2518934",
+   "label": "Treaty of Soldin (1466)",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4099595",
+   "label": "Treaty of Burya",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16665524",
+   "label": "Treaty of Constantinople",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4195032",
+   "label": "Agreement between the Galician Army Command and the Volunteer Army Command",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4228311",
+   "label": "Kolomak Articles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16326438",
+   "label": "Charter of Sevastopol",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24934563",
+   "label": "Karasubazar tractate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q665487",
+   "label": "diocese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q285181",
+   "label": "eparchy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2638480",
+   "label": "church congregation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1261318",
+   "label": "journalism ethics and standards",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1202993",
+   "label": "spot price",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3884263",
+   "label": "American option",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18291239",
+   "label": "protection of classics",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q830400",
+   "label": "Stock maintenance (librarianship)",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q834386",
+   "label": "Hungaricum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2501378",
+   "label": "a moron in a hurry",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6032427",
+   "label": "serhat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q484876",
+   "label": "chief executive officer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1254596",
+   "label": "software as a service",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q992253",
+   "label": "confraternity",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3043172",
+   "label": "disfigurement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7603672",
+   "label": "state continuity of the Baltic states",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5164346",
+   "label": "Constitutive Act of the African Union",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5086771",
+   "label": "Charter of the Arab League",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6721755",
+   "label": "MacBride Principles",
+   "why": "not of the theme"
+  }
+ ],
+ "occupations": [
+  {
+   "id": "Q7553",
+   "label": "translation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q162244",
+   "label": "hero",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q131572",
+   "label": "refugee",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q47805",
+   "label": "Cossacks",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q47315",
+   "label": "cavalry",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q203764",
+   "label": "activism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q133080",
+   "label": "public relations",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22855",
+   "label": "consumer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q58968",
+   "label": "intellectual",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11281",
+   "label": "troll",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q484188",
+   "label": "serial killer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q182687",
+   "label": "palmistry",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q183287",
+   "label": "yakuza",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q211236",
+   "label": "celebrity",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q42759",
+   "label": "mujahid",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q221488",
+   "label": "pedestrian",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q26102",
+   "label": "whistleblower",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q181043",
+   "label": "dissident",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q278368",
+   "label": "user",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q214267",
+   "label": "prophecy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q207175",
+   "label": "bohemianism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q352842",
+   "label": "teaching",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q381142",
+   "label": "intelligentsia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q46961",
+   "label": "gangster",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q193432",
+   "label": "fan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q843926",
+   "label": "child soldier",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48942",
+   "label": "schoolchild",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q782985",
+   "label": "king of the Romans",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1104185",
+   "label": "coaching",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q151092",
+   "label": "pin-up model",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q376924",
+   "label": "courtesan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q625369",
+   "label": "mistress",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1259323",
+   "label": "traditional leader or chief",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q586474",
+   "label": "engineering geology",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2930613",
+   "label": "conscientious objector",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q860918",
+   "label": "Esperantist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1590915",
+   "label": "devadasi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3562775",
+   "label": "thief",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q814356",
+   "label": "call girl",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q744738",
+   "label": "encyclopédistes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1340502",
+   "label": "scab",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4667873",
+   "label": "prisoner of conscience",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q702997",
+   "label": "Kapo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q837999",
+   "label": "novitiate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q728711",
+   "label": "Playboy Playmate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q350347",
+   "label": "heretic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2607241",
+   "label": "mise en scène",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1354480",
+   "label": "slacklining",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q32554",
+   "label": "cracker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q674824",
+   "label": "cenobitic monasticism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q540391",
+   "label": "professional dominatrix",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q542704",
+   "label": "pilgrim",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2509280",
+   "label": "advocacy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q378770",
+   "label": "contract killer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q416718",
+   "label": "vagrant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q989678",
+   "label": "fedayeen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1430956",
+   "label": "charlatan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q45922426",
+   "label": "Lollard",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q129167",
+   "label": "barracks emperor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2159907",
+   "label": "criminal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16919633",
+   "label": "Russian oligarch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q914223",
+   "label": "pen pal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1136723",
+   "label": "usurper",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1145660",
+   "label": "groupie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1246370",
+   "label": "professional mourning",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q33418949",
+   "label": "umarell",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q435989",
+   "label": "old master",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q795980",
+   "label": "faithless elector",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1027930",
+   "label": "webcam model",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1078096",
+   "label": "unlicensed assistive personnel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3743137",
+   "label": "natural resource management",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1591288",
+   "label": "music journalism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1650350",
+   "label": "prospecting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q34168",
+   "label": "trapping",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1413682",
+   "label": "interim management",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2357239",
+   "label": "sports tourism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q34104",
+   "label": "science and technology",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48519",
+   "label": "sport management",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2017602",
+   "label": "pearl hunting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1064289",
+   "label": "design management",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2662841",
+   "label": "videography",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3437271",
+   "label": "educational robotics",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4115400",
+   "label": "metal fabrication",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q278916",
+   "label": "punch cutting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2176252",
+   "label": "broadcast engineering",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11204681",
+   "label": "blacksmithing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1966741",
+   "label": "office management",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1916340",
+   "label": "media relations",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1520089",
+   "label": "horse care",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17023137",
+   "label": "sugar painting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2098937",
+   "label": "groundskeeping",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5097812",
+   "label": "child advocacy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q777376",
+   "label": "school social work",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6735317",
+   "label": "maid service",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1819062",
+   "label": "bodyflight",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3660668",
+   "label": "carp fishing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4499208",
+   "label": "Kholmogory bone carving",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5037272",
+   "label": "car finance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5154973",
+   "label": "community interpreting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7197239",
+   "label": "pipe insulation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16331597",
+   "label": "costume design",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q39086989",
+   "label": "eclipse chasing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2450555",
+   "label": "corporate travel management",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2554857",
+   "label": "cardiac nursing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2746152",
+   "label": "lobster fishing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6060815",
+   "label": "investment advisory",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6522361",
+   "label": "student affairs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7316100",
+   "label": "restaurant management",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5185440",
+   "label": "crime scene cleanup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1886303",
+   "label": "oncology nursing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2594302",
+   "label": "receivership",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4057846",
+   "label": "data administration",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1422683",
+   "label": "engine tuning",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4671161",
+   "label": "academic advising",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5422064",
+   "label": "externship",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5597155",
+   "label": "graphic design occupations",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7248058",
+   "label": "professional audio",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20313142",
+   "label": "Animation Department",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1161855",
+   "label": "French Civil Service",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1902809",
+   "label": "aircraft marshaling",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q903385",
+   "label": "supervision",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21124681",
+   "label": "blogging",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7547759",
+   "label": "sniffing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1369991",
+   "label": "toasting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17146917",
+   "label": "japanning",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3332994",
+   "label": "melomania",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2330979",
+   "label": "polygraph",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3270069",
+   "label": "lecanomancy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7654189",
+   "label": "sweat equity",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3411437",
+   "label": "Pyreneanism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4316669",
+   "label": "necropolis studies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q575929",
+   "label": "Croatian studies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20026809",
+   "label": "Companies law",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q610225",
+   "label": "artist and repertoire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q999897",
+   "label": "middle management",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3312628",
+   "label": "middle office",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q38523",
+   "label": "detection dog",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2088231",
+   "label": "military reserve",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1754994",
+   "label": "second unit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1318959",
+   "label": "toy store",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2632011",
+   "label": "liquor store",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2925872",
+   "label": "second-hand shop",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15206450",
+   "label": "engineer's degree",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q913603",
+   "label": "bachelor of social work",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11965851",
+   "label": "doctor of engineering",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3408743",
+   "label": "seignory",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4207746",
+   "label": "apostolate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1412422",
+   "label": "alta cappella",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q55630100",
+   "label": "planter class",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111914789",
+   "label": "rural women",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7497908",
+   "label": "ship's company",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q388618",
+   "label": "hospital pharmacy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1074258",
+   "label": "pabbajjā",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12886381",
+   "label": "son of emperor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1263187",
+   "label": "script",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1477994",
+   "label": "mit'a",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11938128",
+   "label": "Mutasarrifate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1798550",
+   "label": "petty kingdom",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15055408",
+   "label": "Riksråd",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6190092",
+   "label": "Jewish papercut",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3634580",
+   "label": "Barbapedana",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12485207",
+   "label": "Linmas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6497445",
+   "label": "Latvian diplomatic service",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q290655",
+   "label": "atomic spies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2551347",
+   "label": "Spanish Maquis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q474386",
+   "label": "Fusiliers Marins",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11666059",
+   "label": "retainers in early China",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2911636",
+   "label": "islamic religious leaders",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3400935",
+   "label": "cunning folk in Britain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5139706",
+   "label": "cocktail A",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2276446",
+   "label": "domestic worker cook",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3186699",
+   "label": "go professional",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11446504",
+   "label": "female go player",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7371914",
+   "label": "rower woman",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107230508",
+   "label": "woman poet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17017916",
+   "label": "woman photographer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q53834886",
+   "label": "woman human rights defender",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q121365261",
+   "label": "full time children",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10349745",
+   "label": "racing automobile driver",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2309784",
+   "label": "sport cyclist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2981922",
+   "label": "American pioneer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6441165",
+   "label": "Kuban bandurists",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17026692",
+   "label": "Surfers Paradise Meter Maids",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17085175",
+   "label": "Digital Champions",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q132291404",
+   "label": "Low Level Agent",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q31887345",
+   "label": "Statsepidemiolog",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16254337",
+   "label": "siviløkonom",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q56367826",
+   "label": "Varshosazi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6038504",
+   "label": "inspektor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17048963",
+   "label": "advokat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3247893",
+   "label": "Technicien aéronautique d'exploitation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3248196",
+   "label": "Technicien supérieur de l'aviation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12132454",
+   "label": "People's Deputy of Ukraine",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5280521",
+   "label": "Director General of Forests",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q637960",
+   "label": "Financial Secretary",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5894401",
+   "label": "Hong Kong civil servant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2841897",
+   "label": "FAO Goodwill Ambassador",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19969187",
+   "label": "UNICEF Goodwill Ambassador",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8035807",
+   "label": "WHO Goodwill Ambassador",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7888432",
+   "label": "UNIDO Goodwill Ambassador",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17067229",
+   "label": "UNFPA Goodwill Ambassador",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2560343",
+   "label": "UNESCO Artist for Peace",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7865250",
+   "label": "UNESCO Champion for Sport",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7928606",
+   "label": "Vietnam veteran",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23038345",
+   "label": "Wikipedian",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q41546637",
+   "label": "Wikimedian",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q94791573",
+   "label": "TikToker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23680154",
+   "label": "beauty YouTuber",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q85873795",
+   "label": "Vocaloid producer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6952802",
+   "label": "NBC page",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2301743",
+   "label": "Elvis impersonator",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97163171",
+   "label": "Madonna impersonator",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1412961",
+   "label": "Trekkie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q288463",
+   "label": "Playboy Bunny",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5427621",
+   "label": "Fabergé workmaster",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11679511",
+   "label": "procurer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q130529307",
+   "label": "Geji",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3630457",
+   "label": "Tawaif",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4249929",
+   "label": "köçek",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1012837",
+   "label": "Meshimori onna",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4570229",
+   "label": "sing-song girls",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1328668",
+   "label": "gravure idol",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2071045",
+   "label": "junior idol",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2981374",
+   "label": "Cocotte",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6819068",
+   "label": "meretrix",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3352808",
+   "label": "onsen geisha",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16764901",
+   "label": "travesti",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q713184",
+   "label": "betel nut beauty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4907411",
+   "label": "bikini barista",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6982887",
+   "label": "nawashi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7248101",
+   "label": "professional submissive",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q637304",
+   "label": "pickup artist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15975810",
+   "label": "sugar daddy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1075186",
+   "label": "royal mistress",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5768025",
+   "label": "video vixen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2920595",
+   "label": "sexologist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13167731",
+   "label": "venereologist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30113923",
+   "label": "andrologist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60750837",
+   "label": "intimacy coordinator",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12338229",
+   "label": "held out",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q32859833",
+   "label": "virgin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9304839",
+   "label": "cross-dresser",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q548295",
+   "label": "bargirl",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1888097",
+   "label": "mama-san",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5438405",
+   "label": "faux queen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106837026",
+   "label": "drag queer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2285155",
+   "label": "signare",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q369456",
+   "label": "camp follower",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1720485",
+   "label": "trip sitter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q51875759",
+   "label": "budtender",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1104958",
+   "label": "cocalero",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1756083",
+   "label": "pusher",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q890103",
+   "label": "mule",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4353426",
+   "label": "money mule",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q27431229",
+   "label": "inebriate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1951959",
+   "label": "mui tsai",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1059039",
+   "label": "chain gang",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1201898",
+   "label": "shahidka",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21512362",
+   "label": "jihadist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1154323",
+   "label": "spree killer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q931260",
+   "label": "murderer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1255461",
+   "label": "angel of mercy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15954665",
+   "label": "antisemite",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11075015",
+   "label": "war criminal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16102074",
+   "label": "prisoner functionary",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104080200",
+   "label": "extremist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65622885",
+   "label": "kidnapper",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9008257",
+   "label": "arsonist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q132186454",
+   "label": "harasser",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10659189",
+   "label": "robber",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q989174",
+   "label": "convict",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2917380",
+   "label": "fugitive",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19283707",
+   "label": "inmate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2384039",
+   "label": "habitual offender",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11690405",
+   "label": "hooligan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q846697",
+   "label": "netto-uyoku",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q125909154",
+   "label": "Tokuryū",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17050206",
+   "label": "kankō Ainu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q930402",
+   "label": "witch doctor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q29887242",
+   "label": "anti-vaccine activist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2892828",
+   "label": "copyright troll",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12716225",
+   "label": "counter-revolutionary",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17010072",
+   "label": "militant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q745570",
+   "label": "unlawful combatant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12718299",
+   "label": "Zionist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q131160356",
+   "label": "Islamist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28528560",
+   "label": "communist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12359071",
+   "label": "anarchist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1728568",
+   "label": "capitalist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6505435",
+   "label": "royalist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5440576",
+   "label": "federalist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q34074720",
+   "label": "feminist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20473290",
+   "label": "transfeminist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16003550",
+   "label": "pacifist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q88193198",
+   "label": "anti-fascist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q120115224",
+   "label": "anti-communist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q99761949",
+   "label": "anti-racist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24293741",
+   "label": "anarcho-syndicalist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48705382",
+   "label": "syndicalist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12766392",
+   "label": "gnostic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19831149",
+   "label": "conspiracy theorist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10080014",
+   "label": "tax protester",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14805828",
+   "label": "prisoner of Zion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q126214",
+   "label": "refusenik",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q596759",
+   "label": "Malgré-nous",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1880441",
+   "label": "Engelandvaarder",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q85861026",
+   "label": "crown witness",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1427113",
+   "label": "flâneur",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2311346",
+   "label": "anorak",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q27522900",
+   "label": "vegan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q508230",
+   "label": "castaway",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2303143",
+   "label": "recluse",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1209526",
+   "label": "superstar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1954172",
+   "label": "muse",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3137997",
+   "label": "lone wolf",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1323006",
+   "label": "rail transport fan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1435960",
+   "label": "foodie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1780030",
+   "label": "debutante",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1708232",
+   "label": "medalist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2286542",
+   "label": "silver surfer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6500387",
+   "label": "international student",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107183454",
+   "label": "exchange student",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15360275",
+   "label": "high school student",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q41311803",
+   "label": "held out",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1968442",
+   "label": "held out",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4204239",
+   "label": "research participant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1749879",
+   "label": "pensioner",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q715679",
+   "label": "patent inventor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7140693",
+   "label": "partner",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1965933",
+   "label": "tramp",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10294228",
+   "label": "heckler",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1413522",
+   "label": "impostor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14827916",
+   "label": "sycophant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7448143",
+   "label": "self-made man",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q33483062",
+   "label": "cinephile",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18120029",
+   "label": "bibliophile",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3603995",
+   "label": "philomath",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11327792",
+   "label": "backpacker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13424449",
+   "label": "squatter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q877558",
+   "label": "consignor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4887411",
+   "label": "benefactor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5165738",
+   "label": "contrarian",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2330647",
+   "label": "visionary",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3492227",
+   "label": "innovator",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1078995",
+   "label": "rogue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q419722",
+   "label": "overlord",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3504889",
+   "label": "held out",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2289279",
+   "label": "point of contact",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5908155",
+   "label": "fashion icon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q898031",
+   "label": "space pirate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20950064",
+   "label": "air pirate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2141734",
+   "label": "strawperson",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2409583",
+   "label": "kingmaker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2088191",
+   "label": "philosopher king",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7254445",
+   "label": "pseudo-model",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q933758",
+   "label": "catechumen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24236999",
+   "label": "virtual idol",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q105095276",
+   "label": "virtual influencer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q548135",
+   "label": "coolie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18089644",
+   "label": "guest",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10290445",
+   "label": "gold digger",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q804241",
+   "label": "Black Rod",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2153464",
+   "label": "cattle husbandry",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1617492",
+   "label": "hierodule",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q938705",
+   "label": "EN",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11161560",
+   "label": "Roman usurper",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8193763",
+   "label": "fetish model",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4445088",
+   "label": "perpetrator",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3764113",
+   "label": "dance choreography",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6164118",
+   "label": "black widow",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q26267537",
+   "label": "serial rapist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3286043",
+   "label": "erotic photography model",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q452816",
+   "label": "bringer of preliminary proceedings",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22962951",
+   "label": "rapist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24007807",
+   "label": "nudist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q263804",
+   "label": "Exulant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1402601",
+   "label": "curriculum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3336462",
+   "label": "Parlevinker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q620554",
+   "label": "pharmacy personal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1641418",
+   "label": "master",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q52676286",
+   "label": "public affairs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3649341",
+   "label": "priest hunter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5997995",
+   "label": "Special Investigations Officer (The Netherlands)",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q161850",
+   "label": "nude model",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3630960",
+   "label": "Avanguardista",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q726710",
+   "label": "laic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3842013",
+   "label": "macchietta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q696948",
+   "label": "kisaeng",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q825126",
+   "label": "tricoteuse",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2061864",
+   "label": "caravan dweller",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12336287",
+   "label": "penn",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q558641",
+   "label": "thief in law",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17125263",
+   "label": "YouTuber",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8016361",
+   "label": "Arbeit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4381942",
+   "label": "professiogram",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q882951",
+   "label": "Flakhelfer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11147",
+   "label": "Chief Justice of the United States",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5363158",
+   "label": "genga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18670161",
+   "label": "mascot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2903406",
+   "label": "Master of Science in Engineering",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16124813",
+   "label": "musafir",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q66988957",
+   "label": "hitchhiker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20706626",
+   "label": "arms trafficker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q507830",
+   "label": "consigliere",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2996722",
+   "label": "caporegime",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4947495",
+   "label": "crime boss",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7883466",
+   "label": "underboss",
+   "why": "not of the theme"
+  }
+ ],
+ "tools": [
+  {
+   "id": "Q11460",
+   "label": "clothing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q34379",
+   "label": "musical instrument",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q159172",
+   "label": "open hardware",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q860571",
+   "label": "bait",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q822407",
+   "label": "Meissen porcelain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q178496",
+   "label": "composting toilet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q631359",
+   "label": "brake fluid",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q143977",
+   "label": "dental braces",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q815738",
+   "label": "light fixture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q967352",
+   "label": "smoke bomb",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q785411",
+   "label": "notarial instrument",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1255479",
+   "label": "surgical drain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1892020",
+   "label": "ski binding",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q280271",
+   "label": "Groasis Waterboxx",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q792623",
+   "label": "Arkalochori Ax",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2143500",
+   "label": "fishplate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13533398",
+   "label": "sculling",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q384997",
+   "label": "hitbox",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2093532",
+   "label": "search and rescue transponder",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q905976",
+   "label": "krochmal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q925901",
+   "label": "pizzle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q753204",
+   "label": "Poporo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25068056",
+   "label": "edible tableware",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q494607",
+   "label": "Burdizzo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8078063",
+   "label": "Écraseur",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5182136",
+   "label": "cranioclast",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q921573",
+   "label": "flatrod system",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1396323",
+   "label": "color organ",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1447158",
+   "label": "escape chute",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1759540",
+   "label": "paraphernalia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4224062",
+   "label": "voice changer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1161859",
+   "label": "Wittmann Patch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4937746",
+   "label": "Bogota bag",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2393529",
+   "label": "instruments of labor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q285391",
+   "label": "non-photo blue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16849743",
+   "label": "business management tools",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2151369",
+   "label": "Microplane",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3343650",
+   "label": "Norelco",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6016628",
+   "label": "Independent Forest Monitoring",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6918985",
+   "label": "Mouli grater",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7599836",
+   "label": "Stanley Odd Jobs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17097289",
+   "label": "liquid resistor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17144055",
+   "label": "story generator",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1274041",
+   "label": "eCATT",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4685839",
+   "label": "Adso",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5457561",
+   "label": "flash memory emulator",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7445942",
+   "label": "seer stone",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4922952",
+   "label": "Blackhawk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7757083",
+   "label": "The Pig",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17089636",
+   "label": "Marshalltown trowel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12070326",
+   "label": "surform",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q98861144",
+   "label": "Cebil pipes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10562421",
+   "label": "Breche",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2891650",
+   "label": "beating",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3398118",
+   "label": "Porcelain of Nyon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24841394",
+   "label": "PET bottle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q811909",
+   "label": "physical technological component",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15984860",
+   "label": "transport system",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1551725",
+   "label": "brush drawing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q109370631",
+   "label": "thermi-point pistol",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15699223",
+   "label": "Personal Composite Instrument",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18424725",
+   "label": "Absinthe fountains",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104526",
+   "label": "pipe",
+   "why": "not of the theme"
+  }
+ ],
+ "government": [
+  {
+   "id": "Q819",
+   "label": "Laos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q423",
+   "label": "North Korea",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q170604",
+   "label": "New France",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q58326",
+   "label": "French Second Republic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q69829",
+   "label": "French Fourth Republic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q200686",
+   "label": "French Fifth Republic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q468814",
+   "label": "Dahomey",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q844587",
+   "label": "Prime Minister of Spain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q165008",
+   "label": "German New Guinea",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q746558",
+   "label": "emirate of Bukhara",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q715380",
+   "label": "First Triumvirate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q212079",
+   "label": "Second Triumvirate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6868906",
+   "label": "Mino Triumvirate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q44623",
+   "label": "Three Pashas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q49482",
+   "label": "apostolic succession",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q953903",
+   "label": "Northern Rhodesia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q907234",
+   "label": "French protectorate in Morocco",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1207817",
+   "label": "Putinism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q161062",
+   "label": "Togoland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q501303",
+   "label": "Free City of Kraków",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q457242",
+   "label": "Spanish protectorate in Morocco",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q662653",
+   "label": "British Somaliland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10828323",
+   "label": "French Annam",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2017684",
+   "label": "French protectorate of Tunisia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q589662",
+   "label": "Royal Prussia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q876185",
+   "label": "East Africa Protectorate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1508143",
+   "label": "Ukrainian State",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q146720",
+   "label": "Mandatory Iraq",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q310293",
+   "label": "Saar Protectorate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1077630",
+   "label": "Septinsular Republic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1778994",
+   "label": "Kuban People's Republic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q302958",
+   "label": "monarchy of the Netherlands",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1147441",
+   "label": "British North Borneo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2538511",
+   "label": "Kenya Colony",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q617078",
+   "label": "People's Republic of Mozambique",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3960459",
+   "label": "kingdom of Sikkim",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15240466",
+   "label": "British Cyprus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q706501",
+   "label": "Führerprinzip",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1865132",
+   "label": "Aden Protectorate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1517772",
+   "label": "protectorate of South Arabia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3173090",
+   "label": "French Protectorate of Cambodia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6744683",
+   "label": "Malta Protectorate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3497642",
+   "label": "Tangier International Zone",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3557236",
+   "label": "Gambia Colony and Protectorate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2062030",
+   "label": "Southern Nigeria Protectorate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3271557",
+   "label": "imperial cult",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20969067",
+   "label": "French Tonkin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2734662",
+   "label": "Bourbon Reforms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3028514",
+   "label": "kingdom of Tahiti",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13410267",
+   "label": "British Solomon Islands",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q56282586",
+   "label": "Uryankhay Krai",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17023307",
+   "label": "Herrenvolk democracy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2358315",
+   "label": "government of national defense",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9048751",
+   "label": "narco-state",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1471373",
+   "label": "Saloum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3951019",
+   "label": "Malagasy Protectorate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7251405",
+   "label": "protectorate of San Martín",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65057234",
+   "label": "oriental despotism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4416090",
+   "label": "United States senator",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13218630",
+   "label": "United States representative",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4047513",
+   "label": "Knesset member",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17324844",
+   "label": "member of Rajya Sabha",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q835619",
+   "label": "principality of the Briançonese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1309494",
+   "label": "substitute",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2735904",
+   "label": "master",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2920081",
+   "label": "viceroyalty of Brazil",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17375334",
+   "label": "archbishop of Kraków",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q59781902",
+   "label": "patriarch of Venice",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1937123",
+   "label": "Chief Minister of Sabah",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20312596",
+   "label": "Barotziland-North-Western Rhodesia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1853515",
+   "label": "Lieutenant Governor of Arkansas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2645837",
+   "label": "British New Guinea",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q61874943",
+   "label": "Grand Mufti of India",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3325907",
+   "label": "polysynodal regime",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10825475",
+   "label": "principality of Thuận Thành",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q56271582",
+   "label": "principality of Hà Tiên",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3522748",
+   "label": "Slavocracy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17061755",
+   "label": "Bahrain and its Dependencies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16959217",
+   "label": "cowboy church",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60848340",
+   "label": "Wallis and Futuna protectorate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124589592",
+   "label": "Spanish protectorate in Cambodia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30899490",
+   "label": "Miguel Iglesias government",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q327591",
+   "label": "independent politician",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q579677",
+   "label": "president of Ukraine",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5176750",
+   "label": "president of Brazil",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1209571",
+   "label": "president of the Philippines",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11755916",
+   "label": "president of Indonesia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q886947",
+   "label": "president of Kosovo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q628004",
+   "label": "president of Mexico",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q866680",
+   "label": "president of Vietnam",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q373548",
+   "label": "president of Bolivia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q520765",
+   "label": "president of Hungary",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6085537",
+   "label": "president of Guatemala",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18985034",
+   "label": "president of Zambia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q887010",
+   "label": "governor of California",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6594693",
+   "label": "president of Republika Srpska",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q878151",
+   "label": "president of El Salvador",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4524807",
+   "label": "president of Uruguay",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q886965",
+   "label": "president of Panama",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2347975",
+   "label": "governor of new York",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2660216",
+   "label": "Vice President of Iran",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q887117",
+   "label": "governor of Massachusetts",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3543445",
+   "label": "Vice President of Indonesia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19057827",
+   "label": "president of Burundi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q878942",
+   "label": "governor of Virginia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1837906",
+   "label": "mayor of Moscow",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5589725",
+   "label": "governor of Texas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2276266",
+   "label": "mayor of Jerusalem",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5589682",
+   "label": "governor of Minnesota",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1976028",
+   "label": "mayor of Yerevan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3112719",
+   "label": "governor of Illinois",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q47358",
+   "label": "president of Cantabria",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1540336",
+   "label": "governor of Arkansas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4151335",
+   "label": "governor of Kentucky",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q693032",
+   "label": "governor of Maryland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q880198",
+   "label": "governor of Georgia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3272746",
+   "label": "president of Castile-La Mancha",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3773222",
+   "label": "Vice President of Uruguay",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3773745",
+   "label": "governor of Vermont",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5589655",
+   "label": "governor of Hawaii",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5589680",
+   "label": "governor of Michigan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17089908",
+   "label": "governor of new Mexico",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q29514606",
+   "label": "governor of Arizona",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q29514964",
+   "label": "governor of Colorado",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q52712468",
+   "label": "Vice President of Benin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2626318",
+   "label": "governor of South Dakota",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3112728",
+   "label": "governor of new Jersey",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3753803",
+   "label": "president of Navarre",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3773741",
+   "label": "governor of North Dakota",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5589724",
+   "label": "governor of Tennessee",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16147601",
+   "label": "governor of Indiana",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16202700",
+   "label": "governor of North Carolina",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20765611",
+   "label": "governor of Rhode island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q878632",
+   "label": "governor of Mississippi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3506352",
+   "label": "governor of Maine",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3773752",
+   "label": "governor of South Carolina",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5589687",
+   "label": "governor of new Hampshire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2550683",
+   "label": "governor of oklahoma",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3049413",
+   "label": "president of Extremadura",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12061526",
+   "label": "mayor of gibraltar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16149111",
+   "label": "governor of Oregon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20801647",
+   "label": "governor of wyoming",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20801659",
+   "label": "governor of Pennsylvania",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20801664",
+   "label": "governor of Iowa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1264923",
+   "label": "mayor of Belgrade",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2895612",
+   "label": "governor of saint Petersburg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3112727",
+   "label": "governor of Wisconsin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5589688",
+   "label": "governor of Nebraska",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12685557",
+   "label": "mayor of Kuala Lumpur",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17989863",
+   "label": "governor of Ohio",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20198851",
+   "label": "governor of Florida",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20801651",
+   "label": "governor of Nevada",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q467864",
+   "label": "People's Socialist Republic of Albania",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1448131",
+   "label": "Kingdom of Albania in personal union with Italy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4946327",
+   "label": "borough president",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1063498",
+   "label": "United States of the Ionian Islands",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2381337",
+   "label": "Ukrainian People's Republic of Soviets",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4470663",
+   "label": "Ukrainian national government (1941)",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q149861",
+   "label": "Dithmarschen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1998749",
+   "label": "Northern Territories of the Gold Coast",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q181765",
+   "label": "Holy Roman Emperor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6852041",
+   "label": "Honduran military junta of 1956–1957",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6152960",
+   "label": "triumvirate of 1853",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1479724",
+   "label": "Federation of the Emirates of South Arabia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30607493",
+   "label": "Wituland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1729117",
+   "label": "cardinal vicar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q464103",
+   "label": "Speaker of the House of Commons",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q912994",
+   "label": "Speaker of the United States House of Representatives",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q85776077",
+   "label": "Leader of the Liberal Party of Australia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q59943963",
+   "label": "Coptic Catholic Patriarch of Alexandria",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19546",
+   "label": "pope",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1294433",
+   "label": "Resident Commissioner of Puerto Rico",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3401811",
+   "label": "First Triumvirate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12836422",
+   "label": "Parliament of the Azerbaijan Democratic Republic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22662294",
+   "label": "Sharma/Jethmun coastal area",
+   "why": "not of the theme"
+  }
+ ]
+}

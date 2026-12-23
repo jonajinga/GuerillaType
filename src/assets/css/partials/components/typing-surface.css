@@ -379,6 +379,9 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 /* A lesson's pass mark: two figures to find between lines, at the end of
    the caption (plans/small-details.md, number 13). */
 .tt-lesson-pass{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 .75em;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* A passage names no keys, so the mark is all the caption holds: it
+   starts on the edge the title and the text start on. */
+.tt-lesson-pass:first-child{margin-left:0}
 .tt-lesson-pass b{color:var(--fg-0);font-size:var(--fs-400);font-weight:var(--fw-bold)}
 .tt-lesson-keys__set{font-family:var(--font-typing);color:var(--fg-1);letter-spacing:.06em}
 

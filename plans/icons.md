@@ -6,11 +6,13 @@ Icons should do one job: let a person recognize a control or a state faster than
 
 The October plan below still stands, but for one thing: the family of our own replaces that plan's decision 1, which said Lucide only and no drawing of our own. The October plan's table of meanings, its rule that an icon is never the only cue, and its app icons all stay.
 
-Boards drawn on December 22, 2026. Nothing here is built. The owner chose the Keycap style and bar 1 on the same day.
+**Where it stands, December 23, 2026.** The owner approved every icon: "I approve all new icons". That is all 251 of them: 168 for places, which cover 176 addresses, and 83 signs, with those drawn that night for the keyboard pages (the two hills for Show as land, Change your layout, Keyboards people made, and Set the keys to your hands). Eleven more, for the wishlist, gifts, and the gift exchange, were drawn the same night and come with those releases. Nothing here waits for review. The family is built into the whole site, and the bar is five keys, which show icons alone by the owner's word of the same day (see "The bar"). An icon drawn from now on follows `art/icons/STANDARD.md`: three drawings, and the owner chooses.
+
+Boards drawn on December 22, 2026. The owner chose the Keycap style and bar 1 on the same day. What follows is the plan as it was made; notes say where the build differs.
 
 The owner, December 22, 2026: "I'm wondering about replacing all icons with custom icons we build here just like we've done for our ribbons medals service xp rank icons etc. I feel this would look much better and allow for truly unique icons throughout the site and ensure each matches the links better". Then: "Yes forget my rule and show me design boards. I also wonder if a cool idea would be to shape the bottom mobile navbar buttons to be more key shaped?"
 
-The rule set aside for the boards is "Icons are Lucide only". It stands on the site until the first release of this plan changes it.
+The rule set aside for the boards was "Icons are Lucide only". The release that brought the family changed it.
 
 ### The whole family (third round)
 
@@ -20,7 +22,7 @@ The owner, December 22, 2026, on the twelve, the bar of keys, and the four addit
 - Two addresses share an icon only when they lead to one subject, as Proverbs to read and Proverbs to type do. Missions and Today's mission are one address and keep a drawing each, as the owner agreed.
 - `check-family.mjs` measures all of them. Its limits are looser than the twelve masters' and are written in `STANDARD.md`.
 - `family-screens.mjs` puts them into the built pages by address, and `family-board.mjs` writes the page the owner reviews them on.
-- Waiting on the owner: any of the 241 to redraw. Then the releases begin, in the order below.
+- The owner approved them all on December 23, 2026. None is to be drawn again.
 
 ### The twelve masters (second round)
 
@@ -83,6 +85,7 @@ Today's five misses at 16 px are all places that share a drawing. With no list, 
 | 4. One key in today's bar | 66 px | 71 by 56 | The page you are on looks raised, not pressed |
 
 - The press is 3 px and 60 ms, and there is none with less motion.
+- **Changed on December 23, 2026,** by the owner: "Go ahead and remove the text from the bottom navbar links, I want icons only". The keys show icons alone, larger, and the names stay for a screen reader; the two rows are gone with the words. The next lines tell of the bar as it was first built.
 - At 320 px every label is on one line. With larger text the keys go to two rows, three and two, where today's bar breaks its words. That is 61 px taller, for those people only.
 - The dot on You, the space above a phone's foot, and the hiding of the bar stay as they are.
 - `check-bottom-bar` asks for targets of 56 by 56. It would ask for 48.
@@ -103,6 +106,8 @@ Today's five misses at 16 px are all places that share a drawing. With no list, 
 
 ### The order of releases
 
+**As built:** two releases, not seven. Nearly every icon is drawn by the same code, so a part of them alone would have left two sets side by side in one menu. The first carries the whole family, the rule, and the gate; the second carries the bar. With more contrast asked for, the lines are thicker; the filled form would have put a second drawing beside every icon. The public page that gives the family away is still to be made. The order first planned was:
+
 1. The rule in `CLAUDE.md` and `docs/rules.md`, the kit, the new gate, and the signs, everywhere at once, since every surface holds a chevron.
 2. The bottom bar as keys, with its icons.
 3. The You menu.
@@ -117,7 +122,9 @@ After the last, a public page shows every icon with its name and gives it away a
 
 On press, and only where it says what the press does: the gear turns an eighth, restart turns back, next moves on, share lifts. Icons in rows stay still. None with less motion.
 
-### Open decisions
+### Decisions
+
+All four were settled by the owner as recommended.
 
 1. Which style. Recommended: B.
 2. Which bar. Recommended: 1, with the lit key.

@@ -181,6 +181,9 @@ export function createQualifying() {
     if (!board || !handle || !postingOn(userId)) return null;
     const t = held(board);
     if (!t) { want(board); return null; }
+    /* A board that lines up takes no run typed with Strict matching: the
+       test keeps the page's own words, and the ticket its place. */
+    if (t.lines && setup.engine && setup.engine.lineUp === false) return null;
     if (!hasRankedWords(boardWords(board))) { loadWords(board); return null; }
     let text = "";
     try { text = rankedText(board, t.seed); } catch { return null; }
@@ -220,7 +223,7 @@ export function createQualifying() {
     current = null;
     const mine = ++shown;
     if (!c || !resultsEl || !typedOn(c, r) || qualifyingBoard(setup) !== c.board) return;
-    const check = preflight({ board: c.board, text: c.text, result: r, stopped, expiresAt: c.ticket.expiresAt });
+    const check = preflight({ board: c.board, text: c.text, result: r, stopped, expiresAt: c.ticket.expiresAt, lines: !!c.ticket.lines });
     if (!check.ok && !check.ruled) return;
     const paint = (m) => {
       if (mine !== shown || resultsEl.querySelector("#tt-ranked-result")) return;

@@ -45,9 +45,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  CLASS_FIELDS, doneShort, doneText, checkSummary, checkWork, normalizeCode, pupilLines, stageLessons, workDone, workHref, workText,
+  CLASS_FIELDS, byWork, didWork, doneShort, doneText, checkSummary, checkWork, normalizeCode, miswritten, pupilLines, stageLessons, workDone, workHref, workText,
 } from "../src/assets/js/social/classes.js";
 import { buildSummary } from "../src/assets/js/stats/class-summary.js";
+import { follow, waitAfter } from "../src/assets/js/util/follow.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 import { competeParts } from "./lib/guide-compete.mjs";
 
@@ -134,8 +135,60 @@ console.log("## A. The shared rules");
     "anything more than the summary is a refusal, not something dropped");
   const sp = (w) => `${Math.round(w)} wpm`;
   chk(J(pupilLines({ lessons: 12, mins: 25, wpm: 31.3, acc: 94.4 }, sp)) === J({ sub: "12 lessons, 25 min this week", value: "31 wpm, 94%" })
-    && J(pupilLines(null, sp)) === J({ sub: "Nothing sent yet", value: "" }) && pupilLines({ lessons: 1, mins: 0, wpm: null, acc: null }, sp).sub === "1 lesson, None this week",
+    && J(pupilLines(null, sp)) === J({ sub: "Nothing sent yet", value: "" }) && pupilLines({ lessons: 1, mins: 0, wpm: null, acc: null }, sp).sub === "1 lesson, none this week",
     "a pupil's row, as the teacher sees it (S.4 A)");
+  const piece = { id: "w1" }, who = (name, done) => ({ name, summary: done === undefined ? null : { done } });
+  const list = [who("Amber Otter", "w1"), who("Brisk Heron"), who("Copper Ember", "old"), who("Keen Pine", "w1")];
+  chk(J(byWork(list, piece).map((p) => p.name)) === J(["Brisk Heron", "Copper Ember", "Amber Otter", "Keen Pine"]) && J(byWork(list, null).map((p) => p.name)) === J(list.map((p) => p.name))
+    && didWork(list[0], piece) && !didWork(list[2], piece) && !didWork(list[0], null), "with work set, those who have not done it come first, then by name");
+  const page = read("src/assets/js/pages/classes-page.js");
+  chk(/byWork\(d\.pupils, w\)/.test(page) && /doneMark\(didWork\(p, w\)\)/.test(page) && /iconNode\("check"\)/.test(page) && read("src/classes-class.njk").includes('id="class-pupil-done"'),
+    "each row says whether the work is done, and so does the pupil's sheet");
+}
+
+/* The class page follows the lesson (plans/classes.md, C1): a read every
+   half minute while the page is looked at, one when it comes back, none
+   while it is hidden, and a longer wait after two failures. */
+{
+  chk(J([0, 1, 2, 3, 4, 5, 9].map(waitAfter)) === J([30, 30, 60, 120, 240, 300, 300].map((s) => s * 1000)), "after two failures the wait doubles, to five minutes at most");
+  let timer = null, turned = null, reads = 0, fails = false;
+  const doc = { visibilityState: "visible", addEventListener: (n, f) => { turned = f; } };
+  follow(async () => { reads++; if (fails) throw new Error("down"); }, { doc, later: (f, ms) => (timer = { f, ms }), cancel: () => { timer = null; } });
+  const tick = async () => { const t = timer; timer = null; await t.f(); };
+  const first = timer.ms;
+  await tick();
+  fails = true;
+  await tick();
+  const once = timer.ms;
+  await tick();
+  const twice = timer.ms;
+  doc.visibilityState = "hidden"; turned();
+  const quiet = timer === null;
+  fails = false; doc.visibilityState = "visible"; turned();
+  await new Promise((r) => setTimeout(r, 0));
+  chk(first === 30_000 && once === 30_000 && twice === 60_000 && quiet && reads === 4 && timer && timer.ms === 30_000, "it reads while looked at, stops when hidden and reads at once on return", J({ first, once, twice, quiet, reads }));
+  const page = read("src/assets/js/pages/classes-page.js");
+  chk(/follow\(read\);/.test(page) && !/\$\("#class-pupils"\)\.replaceChildren/.test(page), "the class page follows, and keeps the rows that did not change");
+}
+
+/* The small faults of C1. */
+{
+  chk(["QTR-482O", "QTR 4820", "qtr1827", "lTR-4827", "ITR4827"].every((c) => normalizeCode(c) === null && miswritten(c)) && !miswritten("QTR-4827") && !miswritten("QTR-482"),
+    "a code with a 0, a 1, an I, an L or an O is named as that mistake");
+  chk(read("src/assets/js/pages/class-join-page.js").includes("miswritten(input.value) ? WORDS.miswritten : WORDS.notACode") && read("src/classes-join.njk").includes('placeholder="Such as QTR-4827"'),
+    "Join a class says so, and its sample code does not look filled in");
+  chk(read("src/classes-class.njk").includes('id="class-undo"') && /m\.renameClass\(id, was\)/.test(read("src/assets/js/pages/classes-page.js")), "Another name has an Undo");
+  chk(/#class-view:not\(\[hidden\]\),#family-view:not\(\[hidden\]\)\{[^}]*gap:/.test(read("src/assets/css/partials/components/grouped-list.css")), "the groups of a class and a family keep the list's gap");
+  chk(["classes", "classes-class"].every((n) => /you\.signedOut\("[^"]+", "\/classes\/(class\/)?"\)/.test(read(`src/${n}.njk`))) && /\?from=\{\{ from \| urlencode \}\}/.test(read("src/_includes/partials/you/macros.njk")),
+    "Sign in from Classes leads back");
+}
+
+/* The address and the code for the class. */
+{
+  const tpl = read("src/classes-class.njk"), page = read("src/assets/js/pages/classes-page.js"), join = read("src/assets/js/pages/class-join-page.js");
+  chk(/set joinHost = site\.url \| replace/.test(tpl) && !/guerillatype\.com/.test(tpl) && tpl.includes('data-join="{{ site.url }}/classes/join/"') && tpl.includes('id="class-large"') && /\?code=\$\{data\.code\}/.test(page),
+    "the class's page shows the address from the site's own, copies a link with the code, and shows both large");
+  chk(/query\.get\("code"\)/.test(join) && /history\.replaceState/.test(join) && /form\.requestSubmit\(\)/.test(join), "that link fills the box, finds the class and takes the code out of the address");
 }
 
 /* ================================================================ B */
@@ -174,7 +227,9 @@ console.log("\n## C. The site");
   chk(!groups.includes('id="groups-classes"'), "Camps has no row of its own to Classes: the menu has it");
   chk(["src/classes-class.njk", "src/classes-join.njk"].every((p) => /you\.itemTitle\(/.test(read(p)) && !/hideBreadcrumbs/.test(read(p))), "a class and joining one go back to Classes by the breadcrumb");
   const main = read("src/assets/js/main.js");
-  chk(/inClass = roomIn\("class", "tt:classes"\)/.test(main) && /if \(inClass \|\| inFamily\) \{[\s\S]*?class-work-card\.js[\s\S]*?gt:run-recorded[\s\S]*?class-place\.js/.test(main),
+  const send = read("src/assets/js/social/place-send.js");
+  chk(/inClass = roomIn\("class", "tt:classes"\)/.test(main) && /if \(inClass \|\| inFamily\) \{[\s\S]*?class-work-card\.js[\s\S]*?place-send\.js[\s\S]*?\n  \}\n/.test(main)
+    && /import\("\.\/class-place\.js"\)/.test(send) && /gt:run-recorded/.test(send),
     "the card on Practice and the summary after a run load only with a place kept");
   const meta = main.indexOf("if (document.querySelector('meta[name=\"gt-api\"]')) {");
   chk(meta > 0 && main.indexOf("inClass") > meta, "and only in the build with accounts");
@@ -377,12 +432,20 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       }));
       chk(v.title === "Quiet Otters" && v.code === "QTR-4827" && v.count === "2 of 40", "the class's name, its code and how many pupils", J(v));
       chk(v.work === "Stage 1: Home row" && v.done === "Done by 1/2 | Done by 1 of 2", "the work, and how many have done it, short on screen and in words for a screen reader", J(v));
-      chk(J(v.rows) === J([["Amber Otter", "12 lessons, 25 min this week", "31.30 wpm, 94%"], ["Brisk Heron", "Nothing sent yet", ""]]), "each pupil: lessons, minutes, speed and accuracy, and no run (S.4 A)", J(v.rows));
+      chk(J(v.rows) === J([["Brisk Heron", "Nothing sent yet", ""], ["Amber Otter", "12 lessons, 25 min this week", "31.30 wpm, 94%"]]), "each pupil: lessons, minutes, speed and accuracy, and no run (S.4 A), those still to do the work first", J(v.rows));
+      const marks = await p.$$eval("#class-pupils .class-done", (ms) => ms.map((m) => [m.textContent, !!m.querySelector("svg")]));
+      chk(J(marks) === J([["Not done", false], ["Done", true]]), "and each row says whether the work is done", J(marks));
       await p.click('#class-pupils button[data-pupil="pa"]');
       await p.waitForSelector("#class-pupil[open]", { timeout: 5000 });
       const keys = await p.$$eval("#class-pupil-keys li", (ls) => ls.map((l) => l.textContent.replace(/\s+/g, " ").trim()));
       chk(J(keys) === J(["q81% accurate, 20.30 wpm", ";85% accurate"]), "a pupil's row opens their weakest keys", J(keys));
       await p.click("#class-pupil [data-closes]");
+      await p.click("#class-large-open");
+      await p.waitForSelector("#class-large[open]", { timeout: 5000 });
+      const big = await p.evaluate(() => ({ code: document.getElementById("class-large-code").textContent, w: document.getElementById("class-large").getBoundingClientRect().width, h: document.getElementById("class-large").getBoundingClientRect().height }));
+      chk(big.code === "QTR-4827" && big.w === 390 && big.h === 844, "Show large fills the screen with the code", J(big));
+      await p.keyboard.press("Escape");
+      chk(!(await p.$("#class-large[open]")), "and Escape closes it");
       await p.click("#class-work-open");
       await p.waitForSelector("#work-sheet[open]", { timeout: 5000 });
       const kinds = await p.$$eval("#work-kind option", (os) => os.map((o) => o.textContent));
@@ -413,6 +476,10 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       const sees = await p.evaluate(() => { const l = document.querySelector("#join-sees ul"); return { head: document.getElementById("join-sees-h").textContent.trim(), labelled: l.getAttribute("aria-labelledby") === "join-sees-h", items: [...l.children].map((x) => x.textContent.trim()) }; });
       chk(sees.head === "Your teacher sees:" && sees.labelled && J(sees.items) === J(["Lessons passed", "Speed and accuracy", "Minutes this week", "Five weakest keys"]), "the pupil is told what the teacher will see, before joining, as a short labelled list", J(sees));
       chk(await p.evaluate(() => { const d = document.getElementById("join-help"); return /Nothing you type, and nobody else in the class/.test(d.textContent); }), "the i box holds the rest: nothing they type, and nobody else in the class");
+      await p.goto(`${B}/classes/join/?code=QTR-4827`, { waitUntil: "load" });
+      await p.waitForSelector("#join-found:not([hidden])", { timeout: 5000 }).catch(() => {});
+      chk((await p.inputValue("#join-code")) === "QTR-4827" && found && found.code === "QTR-4827" && !p.url().includes("code="), "a link with the code finds the class, and the code leaves the address", p.url());
+      found = null;
       await p.fill("#join-code", "zzz 9999");
       await p.click("#join-find");
       await p.waitForFunction(() => !document.getElementById("join-status").hidden, null, { timeout: 5000 }).catch(() => {});
@@ -510,6 +577,9 @@ const keptIn = (p, kind) => p.evaluate((k) => {
            out of the numbers (stats/class-summary.js, suspect). */
         for (let i = 0; i < t.length; i++) { await p.keyboard.type(t[i]); await p.waitForTimeout(80 + (i * 37) % 60); }
         await p.waitForFunction((n) => JSON.parse(localStorage.getItem("tt:profiles") || "[]").reduce((k, x) => k + (x.sessions || []).length, 0) > n, had, { timeout: 15000 }).catch(() => {});
+        /* The page put away: a second run within five minutes goes then. */
+        await p.waitForTimeout(500);
+        await p.evaluate(() => window.dispatchEvent(new Event("pagehide")));
         for (let i = 0; i < 100 && puts.length === sent; i++) await p.waitForTimeout(100);
         return puts.slice(sent);
       };
@@ -597,7 +667,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       const { ctx, p } = await open((q) => (q.path === "/pupils/me" ? { status: 404, body: { error: "gone", message: "This class was closed, or you were taken out of it." } } : null),
         { signedIn: false, url: "/classes/join/", init: `localStorage.setItem(${J(PLACE_KEY)}, ${J(J(place))})` });
       await p.waitForFunction(() => !document.getElementById("join-status").hidden, null, { timeout: 10000 }).catch(() => {});
-      chk((await p.textContent("#join-status")) === "This class was closed, or you were taken out of it." && await p.isVisible("#join-form") && (await keptIn(p, "class")) === null && (await p.evaluate((k) => localStorage.getItem(k), PLACE_KEY)) === null,
+      chk((await p.textContent("#join-status")) === "Quiet Otters was closed, or you were taken out of it. Your numbers there are deleted." && await p.isVisible("#join-form") && (await keptIn(p, "class")) === null && (await p.evaluate((k) => localStorage.getItem(k), PLACE_KEY)) === null,
         "a class that was closed says so, and forgets the place");
       await ctx.close();
     }

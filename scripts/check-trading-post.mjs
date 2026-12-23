@@ -786,11 +786,13 @@ if (B && built && API) {
       localStorage.removeItem("tt:trade-added.v1");
       localStorage.setItem("tt:session.v1", JSON.stringify({ ...s, user: { ...s.user, id: "u-2" } }));
       k.keepPurse(300);
-      return k.uid();
+      /* Who is signed in, and whose coins the open profile sees: it is in
+         the first person's account, so it speaks for nobody here. */
+      return [JSON.parse(localStorage.getItem("tt:session.v1")).user.id, k.uid()];
     });
     await sync();
     await p.waitForTimeout(4200);
-    chk(other === "u-2" && adds().length === 2, "and sends nothing once the browser is signed in as somebody else", JSON.stringify([other, adds().length]));
+    chk(other[0] === "u-2" && other[1] === null && adds().length === 2, "and sends nothing once the browser is signed in as somebody else", JSON.stringify([other, adds().length]));
     await ctx.close();
   }
   /* The hand-over by itself, on a page that is not Trades. */

@@ -28,7 +28,7 @@ export const joinGroup = (id) => apiFetch(`/groups/${enc(id)}/join`, { method: "
 export const removeMember = (id, handle) => apiFetch(`/groups/${enc(id)}/members/${enc(handle)}`, { method: "DELETE" });
 /* PUT /groups/time { secs, runs?, best? } -> { ok, kept }: a number, or
    the week camps.js memberWeek counts (camps, with runs and best) */
-export const putWeekTime = (week) => apiFetch("/groups/time", { method: "PUT", body: JSON.stringify(typeof week === "number" ? { secs: week } : week), quiet: true });
+export const putWeekTime = (week, keepalive = false) => apiFetch("/groups/time", { method: "PUT", body: JSON.stringify(typeof week === "number" ? { secs: week } : week), quiet: true, keepalive });
 /* Camps: PUT /groups/:id/color { color } -> { ok, color }: the maker only */
 export const setCampColor = (id, color) => apiFetch(`/groups/${enc(id)}/color`, { method: "PUT", body: JSON.stringify({ color }) });
 /* Camps: PUT /groups/counting { on } -> { ok, on }: Count me in camp totals */

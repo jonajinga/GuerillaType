@@ -16,6 +16,8 @@
    Accounts-on builds only: the callers load this after the gt-api tag
    is found. */
 
+import { speaksNot, notText, SPEAKS_HREF } from "../social/speaks.js";
+
 const KEY = "gt:lb-post";
 
 /* Where the switch is, for the card's link. */
@@ -23,8 +25,9 @@ export const SWITCH_HREF = "/you/account/#post-runs";
 
 /* The card's line when a run was not sent because the switch is off. */
 export const OFF_TEXT = "Not posted: posting to the boards is off.";
-export const offHtml = (esc = (s) => s) =>
-  `${esc(OFF_TEXT)} <a href="${SWITCH_HREF}" data-post-runs-link>Turn it on</a>`;
+export const offHtml = (esc = (s) => s) => (speaksNot()
+  ? `Not posted: ${esc(notText())} <a href="${SPEAKS_HREF}" data-speaks-link>Change this</a>`
+  : `${esc(OFF_TEXT)} <a href="${SWITCH_HREF}" data-post-runs-link>Turn it on</a>`);
 
 function read() {
   try {
@@ -33,8 +36,10 @@ function read() {
   } catch { return null; }
 }
 
-/* The copy for this account: true unless it says off. */
+/* The copy for this account: true unless it says off, or the open
+   profile does not speak for the account (social/speaks.js). */
 export function postingOn(userId) {
+  if (speaksNot()) return false;
   const s = read();
   return !(s && userId && s.u === userId && s.on === false);
 }
@@ -67,6 +72,7 @@ export function checkPosting(userId) {
    says off, the service's word, or the copy if the service is silent. */
 export async function postingNow(userId) {
   if (postingOn(userId)) return true;
+  if (speaksNot()) return false;
   const said = await checkPosting(userId);
   return said === null ? postingOn(userId) : said;
 }

@@ -17,6 +17,7 @@
 
 import { getActive } from "../profiles.js";
 import { readSessionCache } from "../util/session-cache.js";
+import { speaksNot } from "./speaks.js";
 
 const ID = /^[a-z0-9-]{1,64}$/;
 /* A picture wears frames, bandanas, gear and looks. The rest of what is
@@ -52,7 +53,7 @@ export function noteWorn(data, depth = 0) {
 }
 
 export function myCodename() {
-  try { const s = readSessionCache(); return (s && s.user && s.user.handle) || ""; } catch { return ""; }
+  try { const s = readSessionCache(); return (s && s.user && s.user.handle && !speaksNot() && s.user.handle) || ""; } catch { return ""; }
 }
 /* What the person of this codename wears in their picture. */
 export function wornBy(codename) {

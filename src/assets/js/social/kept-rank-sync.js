@@ -18,6 +18,7 @@ import { getActive, updateActive } from "../profiles.js";
 import { cleanKept, mergeKept, keptHasData } from "../engine/rank.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { SENT_KEY } from "./own-standing.js";
+import { speaks, SPEAKS_EVENT } from "./speaks.js";
 
 const EVERY = 10 * 60 * 1000;
 let user = null;
@@ -44,6 +45,9 @@ export async function exchangeNow() {
   if (!user || busy) return null;
   const s = readSessionCache();
   if (!s || !s.user || s.user.id !== user.id) return null;
+  /* The account's rank is not the rank of a profile that does not speak
+     for it, either way. */
+  if (speaks() !== "yes") return null;
   busy = true;
   try {
     const p = getActive();
@@ -87,7 +91,7 @@ export function startKeptRank(u) {
   user = u && u.id ? u : null;
   if (!user) return;
   last = readSent(user.id);
-  if (first) window.addEventListener("gt:synced", soon);
+  if (first) { window.addEventListener("gt:synced", soon); window.addEventListener(SPEAKS_EVENT, soon); }
   soon();
 }
 
@@ -95,4 +99,5 @@ export function stopKeptRank() {
   user = null;
   if (timer) { clearTimeout(timer); timer = 0; }
   window.removeEventListener("gt:synced", soon);
+  window.removeEventListener(SPEAKS_EVENT, soon);
 }

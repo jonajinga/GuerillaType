@@ -607,5 +607,9 @@
   {"q": "How do I get a quick race against people about as fast as me?", "article": "race-now"},
   {"q": "What is a recording in a race, played back from a leaderboard run?", "article": "race-now"},
   {"q": "At what time does the daily race begin each day?", "article": "the-daily-race"},
-  {"q": "How do I stop being reminded about the daily race?", "article": "the-daily-race"}
+  {"q": "How do I stop being reminded about the daily race?", "article": "the-daily-race"},
+  {"q": "How can I type the whole keyboard with only my left hand?", "article": "set-the-keys-to-your-hands"},
+  {"q": "Can I get a capital without holding Shift down?", "article": "set-the-keys-to-your-hands"},
+  {"q": "How do I move to a new keyboard layout without losing all my speed at once?", "article": "change-your-layout"},
+  {"q": "How do I trade the places of two keys to make a layout of my own?", "article": "change-your-layout"}
 ]

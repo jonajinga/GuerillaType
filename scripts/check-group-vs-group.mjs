@@ -161,8 +161,8 @@ console.log("\n## C. The site's source");
   chk(/"Enter the camp league"/.test(script) && /"Get a new name"/.test(script) && /if \(!g\.named\)/.test(script), "a camp you made: Enter the camp league, and Get a new name until it first enters");
   chk(!/\.(size|members|handle)\b/.test(script.replace(/\/\*[\s\S]*?\*\//g, "")), "the page's script reads no size, no member and no handle");
   const groups = read("src/assets/js/pages/groups-page.js");
-  chk(/if \(typeof g\.league === "boolean"\)/.test(groups) && /a\.href = "\/camp-league\/"/.test(groups) && /g\.league \? "On" : "Off"/.test(groups),
-    "Camps draws a Camp league row, On or Off, only when the service says");
+  chk(/if \(typeof g\.league === "boolean"\)/.test(groups) && /a\.href = "\/camp-league\/"/.test(groups) && /!g\.league \? "Off" : members\.length < MIN_MEMBERS \? `Needs \$\{MIN_MEMBERS\} people` : "On"/.test(groups),
+    "Camps draws a Camp league row, only when the service says: Off, On, or how many people a small camp needs");
   const api = read("src/assets/js/net/groups-api.js");
   chk(/"The camp league is not ready yet\. Try again later\."/.test(api), "an older service: the league is not ready, said plainly");
   const guide = squash(competePart("camp-league").replace(/\[Camp league\]\(\/camp-league\/\)/g, "Camp league"));
@@ -329,15 +329,15 @@ if (B && built && API) {
     await ctx.close();
   }
   {
-    const GROUPS = (league) => ({ groups: [{ id: "g-1", name: "Amber Fox", mine: false, ...(league === undefined ? {} : { league }), members: [{ handle: "QuietOtter", pic: null, secs: 60, me: true }] }], invites: [], week: "2026-11-16" });
-    const answer = (league) => (m, path) => {
-      if (path === "/groups") return { body: GROUPS(league) };
+    const GROUPS = (league, size = 5) => ({ groups: [{ id: "g-1", name: "Amber Fox", mine: false, ...(league === undefined ? {} : { league }), members: ["QuietOtter", "BraveFinch", "KeenLynx", "MossyHeron", "CalmElk"].slice(0, size).map((handle, i) => ({ handle, pic: null, secs: 60, me: i === 0 })) }], invites: [], week: "2026-11-16" });
+    const answer = (league, size) => (m, path) => {
+      if (path === "/groups") return { body: GROUPS(league, size) };
       if (path === "/groups/time") return { body: { ok: true, kept: true } };
       if (path === "/friends") return { body: { following: [], followers: [] } };
       return null;
     };
-    for (const [league, value] of [[true, "On"], [false, "Off"]]) {
-      const { ctx, p } = await open(answer(league), { signedIn: true, url: "/camps/" });
+    for (const [league, value, size] of [[true, "On"], [false, "Off"], [true, "Needs 5 people", 1]]) {
+      const { ctx, p } = await open(answer(league, size), { signedIn: true, url: "/camps/" });
       await p.waitForSelector('#groups-list [data-group-action="league"]', { timeout: 5000 }).catch(() => {});
       const row = await p.$eval('#groups-list [data-group-action="league"]', (a) => [a.getAttribute("href"), a.querySelector(".glist__label").textContent, a.querySelector(".glist__value").textContent]).catch(() => null);
       chk(JSON.stringify(row) === JSON.stringify(["/camp-league/", "Camp league", value]), `Camps: a Camp league row, ${value}, to the page`, JSON.stringify(row));

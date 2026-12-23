@@ -43,6 +43,7 @@ import LANGUAGES from "../../src/_data/languages.js";
 import PLANT_THEMES from "./themes/plants.mjs";
 import { livingCase, livingFirst } from "./living-case.mjs";
 import { madeName } from "./made-names.mjs";
+import { ENGLISH_PAST, pastName } from "./past-names.mjs";
 import { notPlace, placeName } from "./place-names.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -168,12 +169,12 @@ function looksLatin(s) {
    stand in the common names of animals and plants (found December 22, 2026,
    when the Dutch lists were read whole). An entry with one is left out in
    every language. The scientific names are fixed by a code and stay. */
-export const HURTFUL = /leprech?aun|лепр[еи]кон|leporin(?!us)|заячь|zajęcz[ae] warg|eunuch|евнух|eunuc|kaffer|kafir(?!i)|(?<![\p{L}])caf(?:re|fre)s?(?![\p{L}])|кафрск|hott?entot|hotentot|готтентот|(?<!stej|[cs]e)neger|joo?denvis|judenfisch|jewfish|eskimo|esquimau|esquim[oó](?![\p{L}])|gyps(?:y|ies)|zigeuner|(?<![\p{L}])gitan[oa](?![\p{L}])|(?<![\p{L}])mohren(?!heim)|moriaan|mulat[oa]s?(?![\p{L}])|mulâtre|squaw|harelip|bec-de-lièvre|kannib|mongolo[iï]d|mongolism|монголизм|mental(?:e|er)? retard/iu;
+export const HURTFUL = /anasazi|анасази|leprech?aun|лепр[еи]кон|leporin(?!us)|заячь|zajęcz[ae] warg|eunuch|евнух|eunuc|kaffer|kafir(?!i)|(?<![\p{L}])caf(?:re|fre)s?(?![\p{L}])|кафрск|hott?entot|hotentot|готтентот|(?<!stej|[cs]e)neger|joo?denvis|judenfisch|jewfish|eskimo|esquimau|esquim[oó](?![\p{L}])|gyps(?:y|ies)|zigeuner|(?<![\p{L}])gitan[oa](?![\p{L}])|(?<![\p{L}])mohren(?!heim)|moriaan|mulat[oa]s?(?![\p{L}])|mulâtre|squaw|harelip|bec-de-lièvre|kannib|mongolo[iï]d|mongolism|монголизм|mental(?:e|er)? retard/iu;
 /* One label, cleaned, or the reason it is dropped. */
 export function clean(label, lang, item, theme) {
   if (!label) return { why: "no label" };
   if (theme.paged && !(item.pages || []).includes(lang)) return { why: "no page in the language" };
-  let s = label.normalize("NFC").replace(/[\u2019\u02bc]/g, "'").replace(/\s+/g, " ").trim();
+  let s = label.normalize("NFC").replace(/[\u2019\u02bc\ua78c\u02b9\u2032\u00b4]/g, "'").replace(/\s+/g, " ").trim();
   /* Arabic script: no vowel marks (harakat, the dagger alef) and no
      tatweel, the stretching stroke; the forms of alef and hamza are
      spelling and stay (plans/word-lists.md, section 5.6). */
@@ -222,6 +223,7 @@ export function clean(label, lang, item, theme) {
     if (foreign && foreign.test(s)) return { why: "the English name" };
   }
   if ((theme.common || theme.terms) && lang !== "en" && /[ ]/.test(s) && item.labels.en && s.toLowerCase() === item.labels.en.toLowerCase()) return { why: "the English name" };
+  if (theme.family === "history" && lang !== "en" && (ENGLISH_PAST.test(s) || (lang === "tr" && / listesi$/.test(s)) || (lang === "nl" && /\b(?:dynasty|culture|Confederation)\b/.test(s)))) return { why: "the English name" };
   if (theme.family === "places") {
     const why = notPlace(s, lang, theme.slug, inEnglish);
     if (why) return { why };
@@ -471,6 +473,7 @@ export function evenCase(out, theme, lang) {
   if (theme.varieties && lang !== "en") return lang === "de" ? out : out.map((e) => { const [w] = e.word.split(" "), low = w.toLocaleLowerCase(lang); return smallIn(lang).has(low) || kindsOfFood(lang).has(low) ? { ...e, word: low + e.word.slice(w.length) } : e; });
   if (theme.slug === "plant-families") return out.map((e) => ({ ...e, word: e.word[0].toLocaleUpperCase(lang) + e.word.slice(1) }));
   if (lang === "de" && theme.terms) return out.map((e) => ({ ...e, word: germanFirst(e.word, theme.family, theme.slug) }));
+  if (theme.family === "history") return out.map((e) => ({ ...e, word: pastName(e.word, lang, theme.slug, smallMade("history", lang)) }));
   if (theme.family === "places") return out.map((e) => ({ ...e, word: placeName(e.word, lang, theme.slug) }));
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
@@ -519,7 +522,7 @@ export function evenCase(out, theme, lang) {
 
 /* The families of made things, and the words a language writes small in
    their names, wherever they stand (made-names.mjs). */
-const MADE = new Set(["arts", "food"]), madeSmall = new Map();
+const MADE = new Set(["arts", "food", "work"]), madeSmall = new Map();
 function smallMade(family, lang) {
   const key = `${family} ${lang}`;
   if (madeSmall.has(key)) return madeSmall.get(key);

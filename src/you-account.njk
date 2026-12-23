@@ -152,6 +152,14 @@
       <ul class="glist__rows" id="sync-profiles"></ul>
     </section>
 
+    {#- Which profiles speak for the account (social/speaks.js): one
+        switch per profile, shown with two or more on this device. -#}
+    <section class="glist__group" id="speaks" aria-labelledby="speaks-h" hidden>
+      <h2 class="glist__title" id="speaks-h">Profiles that speak for your account</h2>
+      <ul class="glist__rows" id="speaks-profiles"></ul>
+      <p class="glist__footnote">Others see the picture, rank, and runs of a profile that speaks, and its coins are your account's. One that does not keeps its runs, bests, and coins to itself.</p>
+    </section>
+
     {#- Post my runs to the boards (24 November 2026; plans/boards.md):
         on unless turned off, kept by the account service, so it holds
         on every device. Wired by pages/post-runs-switch.js; the card of

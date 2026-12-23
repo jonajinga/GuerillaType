@@ -48,6 +48,7 @@ function set(session, opts) {
   followWithKeptRank();
   followWithHandOver();
   followWithLateAddition();
+  followWithSpeaks(opts);
   for (const fn of listeners) { try { fn(current); } catch { /* one bad listener must not stop the rest */ } }
   /* For what follows sign-in without loading this module: the You
      button (social/you-button.js) and the You page's head. */
@@ -122,6 +123,20 @@ function followWithLateAddition() {
     lateAddition.then((m) => { if (m && current === session) m.startLateAddition(session.user); });
   } else if (lateAddition) {
     lateAddition.then((m) => { if (m && !current) m.stopLateAddition(); });
+  }
+}
+
+/* Which profile speaks for the account (social/speaks.js), settled after
+   a sync for a person with several (social/speaks-settle.js). Fetched
+   only while somebody is signed in. */
+let speaking = null;
+function followWithSpeaks(opts) {
+  const session = current;
+  if (session) {
+    if (!speaking) speaking = import("./social/speaks-settle.js").catch(() => { speaking = null; return null; });
+    speaking.then((m) => { if (m && current === session) m.startSpeaks(session.user, opts); });
+  } else if (speaking) {
+    speaking.then((m) => { if (m && !current) m.stopSpeaks(); });
   }
 }
 

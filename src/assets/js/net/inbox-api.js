@@ -10,14 +10,17 @@
    An account service from before release 35 answers 404 to all of
    these; callers treat that as "no inbox here" and show nothing. */
 
+import { speaks } from "../social/speaks.js";
 import { apiFetch } from "./api.js";
 
 const enc = encodeURIComponent;
 
 /* GET /inbox -> { notices, prefs, unseen } */
 export const getInbox = () => apiFetch("/inbox", { quiet: true });
-/* GET /inbox/count -> { unseen } */
-export const getNoticeCount = () => apiFetch("/inbox/count", { quiet: true });
+/* GET /inbox/count -> { unseen }. The question also says the account is
+   here now (workers/api/src/live/online.ts); with ?here=0, from a profile
+   that does not speak for it, it does not. */
+export const getNoticeCount = () => apiFetch(speaks() === "yes" ? "/inbox/count" : "/inbox/count?here=0", { quiet: true });
 /* POST /inbox/seen -> { ok } */
 export const markSeen = () => apiFetch("/inbox/seen", { method: "POST", quiet: true });
 /* DELETE /inbox/:id -> { ok } */

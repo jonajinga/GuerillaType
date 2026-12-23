@@ -228,7 +228,7 @@ function cardHtml(e, bal, named) {
 }
 /* A long shelf (the flags) goes in a slice at a time, a frame between, so
    no press is held. */
-const SLICE = 16;
+const SLICE = 12;
 function shelfHtml(sh, bal) {
   const open = allOpen.has(sh.id);
   const list = open ? sh.list.slice(0, SLICE) : sh.list.slice(0, PER_SHELF);
@@ -237,7 +237,7 @@ function shelfHtml(sh, bal) {
     + (sh.sub ? `<p class="depot-sec__sub">${htmlEscape(sh.sub)}</p>` : "")
     + `<ul class="depot-row" id="depot-row-${sh.id}"${open ? " data-open" : ""} data-calm-content>${list.map((e) => cardHtml(e, bal, sh.named)).join("")}</ul>`
     + (sh.all ? `<button type="button" class="depot-sec__all" data-show-near><span>All<span class="visually-hidden"> within your coins</span></span>${icon("chevron-right")}</button>`
-      : sh.list.length > PER_SHELF ? `<button type="button" class="depot-sec__all" data-shelf-all="${sh.id}" aria-expanded="${open}" aria-controls="depot-row-${sh.id}"><span>${open ? "Show fewer" : `All ${n(sh.list.length)}`}</span>${icon("chevron-down")}</button>` : "")
+      : sh.list.length > PER_SHELF ? `<button type="button" class="depot-sec__all" data-shelf-all="${sh.id}" aria-expanded="${open}" aria-controls="depot-row-${sh.id}"><span>${allText(sh, open)}</span>${icon("chevron-down")}</button>` : "")
     + `</section>`;
 }
 let ticket = 0;
@@ -246,7 +246,7 @@ let ticket = 0;
 function fillRest(cat, shelves, bal, whole = false) {
   const mine = ++ticket;
   for (const sh of shelves) {
-    if (!allOpen.has(sh.id) || sh.list.length <= SLICE) continue;
+    if (!allOpen.has(sh.id)) continue;
     let at = cat.querySelector(`#depot-row-${CSS.escape(sh.id)}`).children.length;
     if (at >= sh.list.length) continue;
     const next = () => {
@@ -254,8 +254,9 @@ function fillRest(cat, shelves, bal, whole = false) {
       if (mine !== ticket || !row) return;
       const t = document.createElement("template");
       t.innerHTML = sh.list.slice(at, whole ? undefined : at + SLICE).map((e) => cardHtml(e, bal, sh.named)).join("");
+      const made = [...t.content.children];
       row.append(t.content);
-      watchArt(row);
+      made.forEach(watchArt);
       at = whole ? sh.list.length : at + SLICE;
       if (at < sh.list.length) scope.frame(() => scope.later(next, 0));
     };
@@ -376,23 +377,38 @@ function lay(cat, shelves, bal, arts, whole) {
   toCome.set(cat, all);
   next();
 }
+/* A shelf opened, or closed, in place. */
+function turn(sec, sh, bal) {
+  const open = allOpen.has(sh.id), row = sec.querySelector(".depot-row"), b = sec.querySelector("[data-shelf-all]");
+  row.toggleAttribute("data-open", open);
+  while (!open && row.children.length > PER_SHELF) row.lastElementChild.remove();
+  if (b) { b.setAttribute("aria-expanded", String(open)); b.firstElementChild.textContent = allText(sh, open); }
+}
+const allText = (sh, open) => (open ? "Show fewer" : `All ${n(sh.list.length)}`);
 /* A drawing made before goes on its new card. */
 function keepArts(host, arts) {
   for (const el of host.querySelectorAll("[data-art]:not([data-drawn])")) { const svg = arts.get(el.dataset.art); if (svg) { arts.delete(el.dataset.art); el.dataset.drawn = "1"; el.append(svg); } }
 }
 function draw(cat, shelves, bal, whole = false) {
-  const keys = shelves.map((s) => JSON.stringify([s.id, bal, allOpen.has(s.id), s.list.map((e) => e.key + (e.on ? "" : "-"))]));
+  const keys = shelves.map((s) => JSON.stringify([s.id, bal, s.list.map((e) => e.key + (e.on ? "" : "-"))])), open = shelves.map((s) => allOpen.has(s.id));
   const was = painted.get(cat), same = !!was && was.ids.join() === shelves.map((s) => s.id).join();
-  if (same && keys.every((k, i) => k === was.keys[i])) { if (whole) { toCome.get(cat)?.(); fillRest(cat, shelves, bal, true); } return; }
+  if (same && keys.every((k, i) => k === was.keys[i] && open[i] === was.open[i])) { if (whole) { toCome.get(cat)?.(); fillRest(cat, shelves, bal, true); } return; }
   toCome.get(cat)?.();
-  painted.set(cat, { keys, ids: shelves.map((s) => s.id) });
+  painted.set(cat, { keys, open, ids: shelves.map((s) => s.id) });
+  /* Only opened or closed: the cards on the page stay where they are, and
+     the button keeps the focus. */
+  if (same && keys.every((k, i) => k === was.keys[i])) {
+    shelves.forEach((sh, i) => { if (open[i] !== was.open[i]) turn(cat.children[i], sh, bal); });
+    fillRest(cat, shelves, bal, whole);
+    return;
+  }
   const a = document.activeElement;
   const had = a && cat.contains(a) ? selOf(a) : "";
-  const arts = new Map(), going = same ? shelves.flatMap((_, i) => (keys[i] === was.keys[i] ? [] : [cat.children[i]])) : [cat];
+  const arts = new Map(), going = same ? shelves.flatMap((_, i) => (keys[i] === was.keys[i] && open[i] === was.open[i] ? [] : [cat.children[i]])) : [cat];
   for (const el of going.flatMap((x) => [...x.querySelectorAll("[data-drawn]")])) if (el.firstElementChild && !arts.has(el.dataset.art)) arts.set(el.dataset.art, el.firstElementChild);
   /* The same shelves in the same order: only those that changed are drawn
      again, so opening one costs no more than that one. */
-  if (same) shelves.forEach((sh, i) => { if (keys[i] !== was.keys[i]) { const t = document.createElement("template"); t.innerHTML = shelfHtml(sh, bal); cat.children[i].replaceWith(t.content); } });
+  if (same) shelves.forEach((sh, i) => { if (keys[i] !== was.keys[i] || open[i] !== was.open[i]) { const t = document.createElement("template"); t.innerHTML = shelfHtml(sh, bal); cat.children[i].replaceWith(t.content); } });
   else lay(cat, shelves, bal, arts, whole || !!had || shelves.some((sh) => allOpen.has(sh.id)));
   if (same) { keepArts(cat, arts); watchArt(cat); }
   fillRest(cat, shelves, bal, whole);

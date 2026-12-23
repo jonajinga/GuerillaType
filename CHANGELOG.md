@@ -23,6 +23,31 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Gate: word-line types 600 random runs both ways and asks that the model is told the same, and nothing inside the key that closes a word.
 - No What's new entry: a visitor sees nothing new.
 
+## Release TBA (long-facts-inventions): fifty long facts about inventions (2026-12-23)
+
+- The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.
+- 14 medium and 36 long. Its sources are pages of the National Park Service, of NASA, and of the National Archives.
+- The coordinating session read it twice. The first reading found two faults in the sample and was not signed; the second, of all 50 on the next day, found one, in 0048, whose month is left out (notes/long-facts/inventions-1.md).
+## Release TBA (history): history, law, and work (2026-12-23)
+
+- Twelve themes in two families, History and Law and work (scripts/wordlists/themes/history.mjs): 142 lists, 74,732 entries, 10,486 of them in English, by Wikidata's own labels (CC0). A name stands in a language only where that language's Wikipedia has an article on it.
+- Wars and battles since 1946 are left out, as are crimes, slavery, and acts of hate. There is no list of rulers, since the repository names no person.
+- English, Spanish, and Portuguese were read whole. In the other languages the words of law and work, the ages, the wars, and the treaties were read whole, and the names of states, dynasties, peoples, cultures, and battles by sample (notes/word-list-readings.md).
+- The word for the kind is small or large by the language's rule, in scripts/wordlists/past-names.mjs. "Anasazi" joins the words no list may hold.
+## Release TBA (slips S4): a phone's two spaces (2026-12-22)
+
+- A phone may write two presses of Space as a period and a space. Read as typed, that was a wrong key and an early space, which since S3 passes over a word. It is read as the one space too many it was (engine/input-capture.js). Tried by sending the phone's own events; a hand test on a real phone is still owed.
+## Release TBA (slips S6): pages from before are asked to reload (2026-12-22)
+
+- 30 days after ranked runs line up, January 31, 2027, a run on a ticket that names the rule must have been typed by it. A page left open since before January 1 is told to reload. The date turns it on (`RANKED_LINES_ONLY`; the service may move it with `JUDGE_LINES_ONLY`), so this can be joined any time before.
+
+## Release TBA (slips S5): ranked runs line up from January 1, 2027 (2026-12-22)
+
+- Ranked runs follow at 00:00 UTC on January 1, 2027, when the day, the month, the season and the year turn over together (the owner, December 22, 2026). It may be joined any time before: the date turns it on (`RANKED_LINES_FROM`, engine/ranked.js).
+- The ticket decides. From that moment the service names the rule in the ticket it signs and in its answer, the page types by it, and the replay reads the log by its own mark. A page open since before sends a log with no mark and is judged one place at a time, as it was typed. A marked log on a ticket that names no rule is refused.
+- The account service can move the moment without a release: `JUDGE_LINES_FROM`, a time in ms. Unset, as it is, the date in the code stands.
+- Every entry already on a board stands, and its replay plays by its own rule. Races and duels do not change.
+
 ## Release TBA (food): food, from breads to soups (2026-12-23)
 
 - Seven themes in a family of their own, Food (scripts/wordlists/themes/food.mjs): 61 lists, 21,044 entries, 5,281 of them in English, by Wikidata's own labels (CC0). A name stands in a language only where that language's Wikipedia has an article on it.
@@ -57,7 +82,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Bar 1 of the boards (plans/icons.md), the owner's choice. The capsule of glass is a plate with five keycaps on it; the current part's key is held down and lit, and so is You while its menu is open.
 - A key is at least 48 by 48 px. It was 56, which the gate check-bottom-bar held. Five keys with a gap between them cannot be 56 wide at 320 px, and a keycap's edge says where to press. This is by the same decision.
 - A press moves a key 3 px, quickly, and its icon fills. With less motion there is no slide. In forced colors a key has the system's border, and the current one the system's highlight.
-- The colors come from the theme's own ink and paper, so every theme has its keys. Below 17.4em of width, which is large text on a narrow phone, the keys stand three and two.
+- The colors come from the theme's own ink and paper, so every theme has its keys.
+- The keys show icons alone, by the owner's word of December 23, 2026: "I want icons only". The icons are larger, and the names stay in the page for a screen reader and for a person who speaks to press. The second row of keys at very large text went with the words.
 
 ## Release TBA (icons): icons of our own (2026-12-23)
 
@@ -103,7 +129,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release (to be numbered): marks and figures you can find at a glance (2026-12-22)
 
 - plans/small-details.md, numbers 10, 11 and 13.
-- A lesson's pass mark is two bold figures at the end of the caption. The sentence stays for a screen reader, so the caption still describes the typing field as it did. One line of practice-boot.js.
+- A lesson's pass mark is two bold figures at the end of the caption, across from the keys. A passage names no keys, so there the mark starts at the left, on the edge of the title and the text; the alignment gate holds that, and small-details holds both. The sentence stays for a screen reader, so the caption still describes the typing field as it did. One line of practice-boot.js.
 - Figures are in Inter, each as wide as the next, in every report of Stats, on the leaderboards on a phone, on the Service board, and in the countdown: the typing face is for what is typed (P6, November 14, 2026).
 - The site's book: site-book-boot.js draws the share and the count as figures and the state of each chapter as an icon with its word kept for a screen reader.
 - Gates: small-details (book, figures, lesson), site-book, stats-reports, course.
@@ -178,6 +204,52 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Ceilings, by the owner's yes: Play together keeps its first ceiling of 18 controls. The rise allowed for Games was not needed, since Skyline Guard's link had left the page.
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
+
+## Release TBA: a closed family says so (2026-12-23)
+
+- A browser that finds its family or class gone keeps the name under tt:closed-places (social/closed-place.js) and says it once, on Practice or the Join page.
+- Join a family has Not you? as Join a class has, for a computer the family shares: social/not-you.js takes the kind of place. Practice says whose place is open whenever one is, work or none, in one row with Not you?.
+- A family's and a class's code no longer breaks over two lines.
+- GET /families/:id no longer answers when each member's summary came; no page used it. The privacy page says what is kept.
+- The maker's You row comes from the profile that speaks for the account, or reads Not on this device.
+- Join a family has a Start typing button for a member: the work set while it is to be done, then the first lesson not passed yet (startHref, social/classes.js).
+
+## Release TBA: summaries go together (2026-12-23)
+
+- A pupil's run wrote three rows (the summary, the class's visit, and the visit's index). The visit is written once a day for a family as for a class (visit(), social/families.ts), the browser sends at most every five minutes (social/send-soon.js), and a summary or a camp week that says nothing new writes no row (classes.ts, families.ts, putTime in groups.ts).
+- GET /classes/:id no longer gives the time of a pupil's last summary, which no page showed.
+- The new gate, `group-cost`, puts a lesson of 30 pupils and 25 runs each through the service's own code on send-soon's times and counts the rows the database says it wrote: at most a dozen requests and a dozen rows a pupil.
+- The privacy page says when a summary goes, and that `tt:owed` is kept for a class and a family too.
+
+## Release TBA: a whole class joins at once (2026-12-23)
+
+- A class code that matches spends a key for its step (cj: and cf: in social/classes.ts, find over four), and a wrong one a key of its own over four (cw:), so 40 pupils behind one address find and join in a minute. An address refused a wrong code is refused every code for a minute. The new gate, `class-rush`, runs the whole class against the limiter's real numbers.
+- A join writes its row in one statement that holds to the name and to the room's size (addNamed, social/classes.ts, for classes and families): two in the same instant draw two names, where one was answered 500, and a class never passes 40.
+- The teacher's rows mark who has done the work set (a check and a hidden word), those who have not come first (byWork, social/classes.js), and a pupil's sheet says it.
+- The class page reads the class every half minute while it is looked at (util/follow.js), draws only what changed, and writes the visit once a day.
+- A class's and a family's summary go on send-soon's times (social/place-send.js): a few seconds after a run, at once when the work set is done, and as the page is left, with keepalive.
+- Small: Another name has an Undo (POST /classes/:id/name takes { back } when the site could have made it), the class's and family's groups keep the list's gap, Sign in from their pages leads back, a row says none this week in lower case, a code with a 0, 1, I, L, or O is named as that, and the sample code reads Such as QTR-4827.
+- The class page shows the address to join at (from site.url), Copy link (the join page with ?code=) and Show large; Join a class reads ?code=, finds the class and takes it out of the address.
+
+## Release TBA: camps mended (2026-12-23)
+
+- A keeper's deleted account took the camp with it: every race, book, bracket, and relay, by cascade. passOnStatements (social/groups.ts) now runs in the deletion's batch before the row in users: the camp goes to another joined member, what the person started is the keeper's, and the others' notices of it stay. No migration.
+- A member's week was sent only from Camps. social/week-send.js registers the "camp" sender of social/send-soon.js on every signed-in page of someone in a camp; Camps still sends as it opens. tt:owed is named on the privacy page.
+- PUT /groups/time overwrote the week it filed under the service's own. It now takes the browser's Monday (400 bad_week unless it is this week somewhere within 14 hours), and keeps the larger of each number.
+- firstRound padded to a power of two, so five made one duel and three byes. Now ceil(n/2) slots, at most one bye a round, never the same person's twice running; rounds are roundsFor(n) as before, and a bracket under way goes on.
+- say() on Camps wrote to one line below every camp. A message about a camp now shows under its name, survives the repaint, and is scrolled into view.
+- Remove someone, for the camp's maker: the guide and the page promised it, the service had the route, and no button did it. It lists the members and those invited; a member is asked about first.
+- Small: the Camp league row says Needs 5 people for a small camp (the league itself already placed none); bracket and relay values break between words; the guide says You, People, Camps.
+
+## Release TBA: each profile chooses whether it speaks for your account (2026-12-22)
+
+- A profile either speaks for the account or does not (social/speaks.js; preferences.speaks, so it syncs with the profile and needs no migration). One that does not sends nothing others see and nothing that counts: picture, flag, what it wears, rank, service points, the friends feed, a partner's or rival's day, camp time, reading together, every board, duels, races, rooms, camp runs and coins. It takes nothing either: no rank is folded into it, and its Shop is as it is signed out.
+- One guard, in net/api.js, asks for every writing route that net/profile-routes.js calls the profile's. The new gate, `speaks`, reads the service's routes and fails when one is in neither list, and types as two people in one browser with every request watched.
+- For people with several profiles already: the profile the public page is published from speaks; with no page, the one open at a first sign-in, or the one with the most runs. Of these two, a profile kept on this device only, as one made by Not you? is, is passed over while there is another. It is settled once, after a clean sync (social/speaks-settle.js). Until then what a run earns or posts is kept in the browser and sent once it is settled; the page's profile never waits. A person with one profile sees and sends what they did.
+- One notice, once, names who speaks and has a switch for each of the others. The switches stay on You, Account, Profiles that speak for your account. A new profile asks whose it is.
+- Nothing published is deleted, no balance falls, and a rank already folded into a second profile stays.
+- GET /inbox/count takes ?here=0, which does not list the account under Online now. A page that sends no flag means what it did.
+- The privacy page and the guide's Profiles say all of this, and that a browser with an account signed in is open to whoever uses it.
 
 ## Release TBA (any hand): the keys set to a person's hands (2026-12-23)
 

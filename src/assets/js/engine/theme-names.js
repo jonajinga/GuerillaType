@@ -3,7 +3,7 @@
    in, then the languages whose list is deep enough to be offered by its
    best known too (engine/themed-lists.js). */
 export const TOP = 300;
-export const FAMILIES = [["medicine","Medicine and the body"],["science","Science"],["nature","Living things"],["places","Places"],["arts","The arts"],["food","Food"],["culture","Culture"]];
+export const FAMILIES = [["medicine","Medicine and the body"],["science","Science"],["nature","Living things"],["places","Places"],["arts","The arts"],["food","Food"],["history","History"],["work","Law and work"],["culture","Culture"]];
 export const LIST_LANGS = {"en":"English","ar":"Arabic","nl":"Dutch","fr":"French","de":"German","id":"Indonesian","it":"Italian","pl":"Polish","pt":"Portuguese","ru":"Russian","es":"Spanish","tr":"Turkish","sci":"Scientific names"};
 export const THEMES = {
   "diseases": ["Diseases and disorders","medicine","en ar nl fr de id it pl pt ru es tr","en ar nl fr de id it pl pt ru es tr"],
@@ -124,5 +124,17 @@ export const THEMES = {
   "pasta": ["Pasta","food","en it"],
   "dishes": ["Dishes of the world","food","en ar nl fr de id it pl pt ru es tr","en"],
   "kitchen-words": ["Words of the kitchen","food","en nl fr de es"],
+  "historical-states": ["Lands and empires of the past","history","en ar nl fr de id it pl pt ru es tr","en ar nl fr de id it pl pt ru es tr"],
+  "dynasties": ["Dynasties","history","en ar nl fr de id it pl pt ru es tr"],
+  "historical-periods": ["Ages and periods","history","en ar nl fr de id it pl pt ru es tr"],
+  "ancient-peoples": ["Peoples of the past","history","en ar nl fr de id it pl pt ru es tr"],
+  "ancient-cultures": ["Cultures of prehistory","history","en ar nl fr de id it pl pt ru es tr"],
+  "battles": ["Battles","history","en ar nl fr de id it pl pt ru es tr"],
+  "wars": ["Wars","history","en ar nl fr de id it pl pt ru es tr"],
+  "treaties": ["Treaties","history","en ar nl fr de id it pl pt ru es tr"],
+  "law-terms": ["Words of the law","work","en ar nl fr de id it pl pt ru es tr"],
+  "occupations": ["Trades and occupations","work","en ar nl fr de id it pl pt ru es tr","en ar fr de ru es"],
+  "tools": ["Tools","work","en ar nl fr de id it pl pt ru es"],
+  "government": ["Government","work","en ar nl fr de it pl pt ru es tr"],
   "element-symbols": ["Element symbols","science",""],
 };
