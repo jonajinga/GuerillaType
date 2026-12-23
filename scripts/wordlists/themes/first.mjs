@@ -76,7 +76,7 @@ export default [
     facts: { has: { en: "Swahili", es: "suajili", de: "Swahili", fr: "swahili", ar: "السواحلية" }, not: "Python" },
   },
   {
-    slug: "sports", family: "culture", name: "Sports", short: "Sports", about: "sports",
+    slug: "sports", family: "sports", name: "Sports", short: "Sports", about: "sports",
     select: "?i wdt:P31 wd:Q31629; wikibase:sitelinks ?s . FILTER(?s >= 15)",
     max: 300,
     facts: { has: { en: "tennis", es: "tenis", de: "Tennis", fr: "tennis", ar: "كرة المضرب" }, not: "violin" },

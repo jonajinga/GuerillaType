@@ -1263,14 +1263,16 @@
   "doornikse steen": "Doornikse steen",
   "lediaanse steen": "Lediaanse steen",
   "romeinse travertijn": "Romeinse travertijn",
-  "ettringer tufsteen": "Ettringer tufsteen"
+  "ettringer tufsteen": "Ettringer tufsteen",
+  "asbaktegel": ""
  },
  "weather": {
   "gota fria": "gota fría",
   "atlantische orkaan": "Atlantische orkaan",
   "atlantische Niña": "Atlantische Niña",
   "arctische zeerook": "Arctische zeerook",
-  "parselena": "paraselene"
+  "parselena": "paraselene",
+  "Mediterranean episode": ""
  },
  "dog-breeds": {
   "dingo": "",
@@ -2136,7 +2138,9 @@
   "Amsterdamse school": "Amsterdamse School",
   "business-art": "business art",
   "belgische affichekunst": "Belgische affichekunst",
-  "Noordelijke School": "noordelijke school"
+  "Noordelijke School": "noordelijke school",
+  "kalmthoutse School": "Kalmthoutse School",
+  "genkse School": "Genkse School"
  },
  "architectural-styles": {
   "bauhaus": "Bauhaus",
@@ -2464,7 +2468,8 @@
  },
  "soups-sauces": {
   "salsa alla Napoletana": "salsa alla napoletana",
-  "joppiesaus": ""
+  "joppiesaus": "",
+  "harīsa": "harissa"
  },
  "dishes": {
   "insalata Caprese": "insalata caprese",
@@ -2658,5 +2663,133 @@
   "Harifian": "",
   "Jabroudian": "",
   "Tahunian": ""
+ },
+ "chess-openings": {
+  "Lettisch gambiet": "Lets gambiet",
+  "Londen systeem": "Londensysteem",
+  "Ben-Oni": "Benoni",
+  "Englund Gambit": "Englundgambiet",
+  "flankspel": "Flankspel",
+  "Blumenfeld Gambit": "Blumenfeldgambiet",
+  "Fuhrergambiet": "Halloweengambiet",
+  "Berlijnse verdediging op Spaans": "Berlijnse verdediging",
+  "Tennison gambiet": "Tennisongambiet",
+  "Licisinggambiet": "Lisitsingambiet",
+  "MacDonnellgambiet": "McDonnellgambiet",
+  "Hollandsgambiet": "Hollands gambiet",
+  "Quadegambiet": "Quaadegambiet",
+  "Peruaansgambiet": "Peruaans gambiet",
+  "Italiaansgambiet": "Italiaans gambiet",
+  "Parijsgambiet": "Parijs gambiet",
+  "Poolsgambiet": "Pools gambiet",
+  "IJslandgambiet": "IJslands gambiet",
+  "Sankt Georgegambiet": "Sint-Jorisgambiet",
+  "Tschigoringambiet": "Tsjigoringambiet",
+  "Verbeterde List": "Verbeterde list",
+  "Damegambiet": "damegambiet",
+  "Koningsgambiet": "koningsgambiet",
+  "Open spel": "open spel",
+  "Loperspel": "loperspel",
+  "Dame-Indisch": "dame-Indisch",
+  "Geweigerd damegambiet": "geweigerd damegambiet",
+  "Koningsindisch": "koningsindisch",
+  "Aangenomen damegambiet": "aangenomen damegambiet",
+  "Koningsfianchetto": "koningsfianchetto",
+  "Halfopen spel": "halfopen spel",
+  "Damepionopening": "damepionopening",
+  "Gesloten spel": "gesloten spel",
+  "Koningspionopening": "koningspionopening",
+  "Halfgesloten spel": "halfgesloten spel",
+  "Gesloten Siciliaans": "gesloten Siciliaans",
+  "Openingsmat": "openingsmat",
+  "Lopergambiet": "lopergambiet",
+  "Klassiek damegambiet": "klassiek damegambiet"
+ },
+ "sports-equipment": {
+  "zwemkleding": "badpak",
+  "paard voltige": "voltigepaard",
+  "kangoeroebal": "skippybal",
+  "zuurstoftent": "hoogtetent",
+  "longboardsurfen": "longboard",
+  "zweedse bank": "Zweedse bank",
+  "hoop": "",
+  "circustent": "",
+  "banderilla": "",
+  "toyota Celica TCT": "",
+  "gaesum": "",
+  "arrenslee": ""
+ },
+ "sports-terms": {
+  "alley Oop": "alley-oop",
+  "quadruple double": "quadruple-double",
+  "double triple double": "double-triple-double",
+  "Open tijdperk": "open tijdperk",
+  "legionnaire": "legionair",
+  "Line score": "boxscore",
+  "dealerbutton": "",
+  "folden": ""
+ },
+ "exercises": {
+  "kleermakerszit": "lotushouding",
+  "anaerobe drempel": "anaerobe training",
+  "dumbbell curls": "bicepscurl",
+  "godhapitham": "vajrasana",
+  "shuttle run test": "shuttleruntest",
+  "sukkasana": "sukhasana",
+  "vinyāsa": "vinyasa",
+  "mantra-yoga": "mantrayoga",
+  "Sarvangasana": "sarvangasana",
+  "Halasana": "halasana",
+  "Dhanurasana": "dhanurasana",
+  "Siddhasana": "siddhasana",
+  "Uttanasana": "uttanasana",
+  "Mayurasana": "mayurasana",
+  "Matsyasana": "matsyasana",
+  "Ashtanga namaskara": "ashtanga namaskara",
+  "Simhasana": "simhasana",
+  "Hanumanasana": "hanumanasana",
+  "Marichyasana": "marichyasana",
+  "Utthita parsvakonasana": "utthita parsvakonasana",
+  "Parivrtta trikonasana": "parivrtta trikonasana",
+  "Parivrtta parsvakonasana": "parivrtta parsvakonasana",
+  "zwemdiploma": ""
+ },
+ "greek-heroes": {
+  "Hydra van Lerna": "hydra van Lerna",
+  "Hinde van Keryneia": "hinde van Keryneia",
+  "Apis Koning van Argos": "Apis",
+  "Staphylus en Oenopion": "Oenopion",
+  "Amphianax": "Iobates",
+  "Queen Rhodope": "Rhodope",
+  "Epipole of Carystus": "Epipole van Carystus",
+  "Eurydice of Argos": "Eurydice van Argos",
+  "Eurisace": "Eurysaces",
+  "Argenno": "Argynnus",
+  "Aeode": "Aoide",
+  "Assarakus": "Assaracus"
+ },
+ "legendary-creatures": {
+  "Monster van Loch Ness": "monster van Loch Ness",
+  "chinese draak": "Chinese draak",
+  "japanse draak": "Japanse draak",
+  "mongoolse doodsworm": "Mongoolse doodsworm",
+  "nemeïsche leeuw": "Nemeïsche leeuw",
+  "erymanthische zwijn": "Erymanthische zwijn",
+  "stymphaliden": "Stymphalische vogels",
+  "nidhogg": "Nidhogg",
+  "sirruš": "Mušḫuššu",
+  "de middagheks": "middagheks",
+  "lovelandkikker": "Lovelandkikker",
+  "vossegeest": "vossengeest"
+ },
+ "norse-names": {
+  "Walkure": "walkure",
+  "Norn": "Nornen"
+ },
+ "songbirds": {
+  "medelhavsstenskvätta": ""
+ },
+ "geologic-time": {
+  "Pridolien": ""
  }
 }

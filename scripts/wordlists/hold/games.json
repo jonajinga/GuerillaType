@@ -1,0 +1,4708 @@
+{
+ "_about": "Entries struck from these lists, with the reason. Same shape as first.json.",
+ "card-games": [
+  {
+   "id": "Q1004599",
+   "label": "professional eater",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5038791",
+   "label": "Cards Against Humanity",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q726633",
+   "label": "Visconti-Sforza tarot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q389410",
+   "label": "Yablon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q750790",
+   "label": "Top Trumps",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q220469",
+   "label": "race for the galaxy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1418082",
+   "label": "Ligretto",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2583634",
+   "label": "Oblique Strategies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1678774",
+   "label": "Jaipur",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1495439",
+   "label": "Kuhn poker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1617036",
+   "label": "visions",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3148583",
+   "label": "Once Upon a Time",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3829836",
+   "label": "legends",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4883368",
+   "label": "Bella Sara",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10934965",
+   "label": "Monopoly Deal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12700235",
+   "label": "Ceki",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111181282",
+   "label": "unmatched",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2048407",
+   "label": "Balloon Cup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2340726",
+   "label": "homelands",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3237349",
+   "label": "lexicon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4781364",
+   "label": "apples to apples",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5571263",
+   "label": "gloom",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15113641",
+   "label": "Living Card Game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17056892",
+   "label": "Independent Chip Model",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17116142",
+   "label": "lemon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22815202",
+   "label": "Limited Edition",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30643169",
+   "label": "Hero Realms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q32064828",
+   "label": "Imperial Settlers",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7504659",
+   "label": "shuffle track",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2127201",
+   "label": "rage",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2502458",
+   "label": "experiment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2914601",
+   "label": "bonking",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3417800",
+   "label": "Eralash",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4684734",
+   "label": "Adrenalyn XL",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4740910",
+   "label": "Amazons",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5223211",
+   "label": "Dark Eden",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5305065",
+   "label": "Dragon's Maze",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5207171",
+   "label": "wild escape",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6888771",
+   "label": "Modern Masters",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7897208",
+   "label": "Uno Attack",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8039493",
+   "label": "Wyatt Earp",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16827890",
+   "label": "Booleo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18210345",
+   "label": "The Bottle Imp",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25058433",
+   "label": "Epic Card Game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q94653204",
+   "label": "sheriff of Nottingham",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q99972596",
+   "label": "Kaldheim",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q114056556",
+   "label": "streets of new Capenna",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q123532556",
+   "label": "Anomia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q136595699",
+   "label": "Bloomburrow",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7798013",
+   "label": "Pop's Card Game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1050367",
+   "label": "online poker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q497397",
+   "label": "video poker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q86520452",
+   "label": "heads up poker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14083198",
+   "label": "illustrated tarot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q26849175",
+   "label": "birthday",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q110625272",
+   "label": "Goldrausch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7439472",
+   "label": "scum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7295370",
+   "label": "rat-a-tat cat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1244600",
+   "label": "Robbers' rummy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16681322",
+   "label": "truc y flou",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6019766",
+   "label": "Indian",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7452452",
+   "label": "sequence",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5039652",
+   "label": "carioca",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3177859",
+   "label": "dedicated deck card game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1703727",
+   "label": "tarot of Marseilles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q55631600",
+   "label": "Rex Bridge",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25383693",
+   "label": "Quadrat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q123153159",
+   "label": "maw",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1543493",
+   "label": "grass",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q857904",
+   "label": "Bierlachs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5315913",
+   "label": "Dupa Biskupa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7092519",
+   "label": "One Card",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12304302",
+   "label": "Brede Mette",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q108428097",
+   "label": "Hoc Mazarin",
+   "why": "not of the theme"
+  }
+ ],
+ "childrens-games": [
+  {
+   "id": "Q1199365",
+   "label": "Kancho",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1731818",
+   "label": "Black Man",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1235127",
+   "label": "playing doctor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5533232",
+   "label": "genital play",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q696775",
+   "label": "pogs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1953402",
+   "label": "Munzee",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1796985",
+   "label": "Gogo's Crazy Bones",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6453221",
+   "label": "Tazos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q795055",
+   "label": "B-Daman",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q750790",
+   "label": "Top Trumps",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1869731",
+   "label": "Looping Louie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5187380",
+   "label": "Crocodile Dentist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q142918",
+   "label": "wiffle ball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21853486",
+   "label": "The Magic Labyrinth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6450426",
+   "label": "Kwik cricket",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6393266",
+   "label": "KerPlunk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q29994984",
+   "label": "Magician's Kitchen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q44660337",
+   "label": "Kraken-Alarm",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22662591",
+   "label": "Up Against Time",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7134022",
+   "label": "paracosm",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7623057",
+   "label": "street skateboarding",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q607557",
+   "label": "letterboxing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q643117",
+   "label": "pasola",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1741793",
+   "label": "Children's street culture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4825168",
+   "label": "Australian rules football culture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7259952",
+   "label": "punch buggy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6818709",
+   "label": "mercy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7616235",
+   "label": "stick gambling",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7538509",
+   "label": "slahal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q217668",
+   "label": "planking",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1318393",
+   "label": "house",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111913442",
+   "label": "Strike Out",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6654433",
+   "label": "live-action wargame",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18389133",
+   "label": "poison",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4187498",
+   "label": "Zarnitsa game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7260089",
+   "label": "Pundo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q537385",
+   "label": "fishing game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30672598",
+   "label": "Thai traditional games",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65089567",
+   "label": "traditional games in Indonesia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17063652",
+   "label": "traditional games of Korea",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q132672495",
+   "label": "Meitei traditional games",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q631306",
+   "label": "Basque rural sports",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4688395",
+   "label": "airplane chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q359049",
+   "label": "Pong Hau K'i",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16982984",
+   "label": "Quaker Meeting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3111240",
+   "label": "woodchopping",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3001413",
+   "label": "snail racing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4853418",
+   "label": "bamboo cannon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1456517",
+   "label": "skyscope",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q852161",
+   "label": "singing game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2354947",
+   "label": "street game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2429272",
+   "label": "La soule",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3294533",
+   "label": "Marn Grook",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q876614",
+   "label": "Štehvanje",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2755259",
+   "label": "greasy pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2483334",
+   "label": "Valencian pilota",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q691389",
+   "label": "exquisite corpse",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12608079",
+   "label": "squid game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q50922911",
+   "label": "tugging rituals and games",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7229002",
+   "label": "Pop Goes the Weasel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2497700",
+   "label": "aizkolaritza",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q627165",
+   "label": "harri-jasotze",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14930",
+   "label": "geocaching",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19729966",
+   "label": "Pacu Jalur",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17041458",
+   "label": "pearl ball",
+   "why": "not of the theme"
+  }
+ ],
+ "chess-openings": [
+  {
+   "id": "Q333738",
+   "label": "Exchange variation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q138641349",
+   "label": "Hillbilly Attack",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q101111977",
+   "label": "Bongcloud Attack",
+   "why": "not of the theme"
+  }
+ ],
+ "chess-terms": [
+  {
+   "id": "Q4036473",
+   "label": "Computer Chess Rating Lists",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q102541060",
+   "label": "hand and brain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q118875752",
+   "label": "Chessplus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1534434",
+   "label": "Goita",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7846734",
+   "label": "Troy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97727365",
+   "label": "Semedo chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23908653",
+   "label": "Paulovits's Game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q960784",
+   "label": "Duell",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5066147",
+   "label": "Chad",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17150693",
+   "label": "Portal Chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17089482",
+   "label": "Falcon-Hunter Chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3517863",
+   "label": "Knightmare Chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13647396",
+   "label": "Masonic Chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6783702",
+   "label": "masonic shogi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48729896",
+   "label": "chakra",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7169276",
+   "label": "permanent brain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1099092",
+   "label": "Jetan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2259233",
+   "label": "Rollerball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14127063",
+   "label": "Four Fronts",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7134989",
+   "label": "Parallel Worlds Chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4780070",
+   "label": "apocalypse",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5192239",
+   "label": "EuroShogi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q490499",
+   "label": "chess boxing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7839655",
+   "label": "Tri-Chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17093123",
+   "label": "Kung-Fu Chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q873325",
+   "label": "Starchess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4850194",
+   "label": "Balbo's Game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q133896154",
+   "label": "Superchess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5305346",
+   "label": "Dragonchess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5093353",
+   "label": "chessence",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q85775346",
+   "label": "La-Trel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16941302",
+   "label": "unachess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7844045",
+   "label": "Trishogi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7321273",
+   "label": "Rhombic Chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7622225",
+   "label": "stratomic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8073201",
+   "label": "Zobrist hashing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1896682",
+   "label": "chess club",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2683596",
+   "label": "chess game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107366040",
+   "label": "duchess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q109547080",
+   "label": "chess piece relative value",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5932888",
+   "label": "philosophy shogi checkers",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1461807",
+   "label": "cheskers",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7835333",
+   "label": "transposition table",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3775931",
+   "label": "board representation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q574587",
+   "label": "anti-computer tactics",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q985834",
+   "label": "shogi variant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2526804",
+   "label": "janggi variant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19579921",
+   "label": "block",
+   "why": "not of the theme"
+  }
+ ],
+ "martial-arts": [
+  {
+   "id": "Q2274126",
+   "label": "Central Guoshu Institute",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q109886627",
+   "label": "LudoSport",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3297316",
+   "label": "Vacón",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5588200",
+   "label": "gouging",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8217659",
+   "label": "side control",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11315024",
+   "label": "Zero Range Combat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2617509",
+   "label": "Chuck Norris System",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4069586",
+   "label": "army hand-to-hand fight",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4782785",
+   "label": "aquathlon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7091718",
+   "label": "Onathallu or Avittathallu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11446540",
+   "label": "women's sumo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97219168",
+   "label": "Sabeni",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16644023",
+   "label": "jutsu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1743439",
+   "label": "kirikaeshi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1484713",
+   "label": "tricking",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11682313",
+   "label": "Haitō",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3305458",
+   "label": "aiki",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12478150",
+   "label": "Caci",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3269682",
+   "label": "Thang-Ta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12481425",
+   "label": "Dhanurveda",
+   "why": "not of the theme"
+  }
+ ],
+ "sports-positions": [
+  {
+   "id": "Q762121",
+   "label": "personal trainer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q694589",
+   "label": "American football position",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4611891",
+   "label": "association football position",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1148974",
+   "label": "basketball position",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1151733",
+   "label": "baseball position",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6583019",
+   "label": "rugby union position",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4825214",
+   "label": "Australian rules football position",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4931509",
+   "label": "boat position",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3067440",
+   "label": "southpaw stance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5470028",
+   "label": "formation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7180605",
+   "label": "phantom ballplayer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q466640",
+   "label": "horse trainer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8563456",
+   "label": "professional fitness coach",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24525604",
+   "label": "quality control coach",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16970462",
+   "label": "interchange",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q42331263",
+   "label": "American football coach",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q628099",
+   "label": "association football coach",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1439280",
+   "label": "forward center",
+   "why": "not of the theme"
+  }
+ ],
+ "sports-equipment": [
+  {
+   "id": "Q44475",
+   "label": "spear",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q255481",
+   "label": "tabernacle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15680",
+   "label": "yurt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q340704",
+   "label": "sleeveless shirt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q924724",
+   "label": "electric bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q274586",
+   "label": "sports car",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1362895",
+   "label": "cycle rickshaw",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2003053",
+   "label": "lance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q684945",
+   "label": "kusarigama",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q879208",
+   "label": "bivouac shelter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5399907",
+   "label": "open-wheel car",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q573863",
+   "label": "cargo bike",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q645292",
+   "label": "sportswear",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q942549",
+   "label": "paramotor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2537977",
+   "label": "stress ball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3826688",
+   "label": "fire lance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q949220",
+   "label": "travois",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12256299",
+   "label": "throwing knife",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1402386",
+   "label": "touring car",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q519174",
+   "label": "Mu ren zhuang",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2335617",
+   "label": "hobby horse",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q381701",
+   "label": "aerosani",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q673687",
+   "label": "racing automobile",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1573950",
+   "label": "World Rally Car",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q384589",
+   "label": "dory",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1326525",
+   "label": "xyston",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q198952",
+   "label": "target drone",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1377570",
+   "label": "motorized bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q262090",
+   "label": "football",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20690",
+   "label": "eel spear",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1003792",
+   "label": "Freeline skates",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q374035",
+   "label": "livestock blanket",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q808116",
+   "label": "minimalist shoe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1503737",
+   "label": "hamster ball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2369442",
+   "label": "paintball marker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q357017",
+   "label": "Adidas Finale",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1182074",
+   "label": "DecoTurf",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2642790",
+   "label": "Kura Test Range",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4063892",
+   "label": "riding habit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4405347",
+   "label": "Airsoft pellet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20909382",
+   "label": "shade balls",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q400558",
+   "label": "Ahlspiess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1585408",
+   "label": "Trevis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1421509",
+   "label": "mere",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1480384",
+   "label": "party bike",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1934940",
+   "label": "military bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17149406",
+   "label": "LM GTE",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q127445",
+   "label": "overcheck",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q320796",
+   "label": "Schöningen Spears",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q417926",
+   "label": "akja",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1126169",
+   "label": "Connaught Type A",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1244165",
+   "label": "Realpha",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2233812",
+   "label": "police bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2467501",
+   "label": "golf equipment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2489216",
+   "label": "qiang",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3407474",
+   "label": "chainless bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3818256",
+   "label": "spear of Fuchai",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7288722",
+   "label": "Ramadan tent",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7676005",
+   "label": "taijijian",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q139555141",
+   "label": "McLaren MCL-HY",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q132008",
+   "label": "Kreier",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q189219",
+   "label": "shelter-half",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q954417",
+   "label": "Migration Period spear",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1035256",
+   "label": "car of tomorrow",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1973340",
+   "label": "sociable",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2032766",
+   "label": "djerid",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2309730",
+   "label": "spiculum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2843028",
+   "label": "American Star Bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3361136",
+   "label": "Universal Sports Palace Molot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3966692",
+   "label": "Spice Engineering",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4697637",
+   "label": "air-tractor sledge",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4813150",
+   "label": "atgeir",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5038254",
+   "label": "cardboard bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11571800",
+   "label": "langxian",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15113997",
+   "label": "amphibious cycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q123551059",
+   "label": "climbing and mountaineering equipment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q604104",
+   "label": "Sibley tent",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q811141",
+   "label": "prone bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q845190",
+   "label": "dangpa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1125101",
+   "label": "Conference Bike",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1660984",
+   "label": "Svea Velocipede",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2252192",
+   "label": "ice hockey equipment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3826680",
+   "label": "Lancia in rallying",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3983403",
+   "label": "Red Tent",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4051802",
+   "label": "Trophy Truck",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5183453",
+   "label": "Creation Autosportif",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6082679",
+   "label": "islamic bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17709287",
+   "label": "Vozok",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1535617",
+   "label": "goldenrod",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2045807",
+   "label": "Duvensee paddle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2452400",
+   "label": "triathlon equipment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2703829",
+   "label": "Formula Mazda",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3501427",
+   "label": "Sibat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4866552",
+   "label": "baseball rubbing mud",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5127877",
+   "label": "Class One Touring Cars",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6924968",
+   "label": "Mountain Hardwear",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7487539",
+   "label": "Shamiana",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q26699982",
+   "label": "Follis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28407399",
+   "label": "Clacton Spear",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134608118",
+   "label": "Ottoman tents",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2637257",
+   "label": "Albano buoy system",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2306405",
+   "label": "Aerotrim",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3945142",
+   "label": "Saintie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4797177",
+   "label": "art bike",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4836680",
+   "label": "BTC-T Proton Impian",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5878224",
+   "label": "hoko yari",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6787431",
+   "label": "Matich",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6952608",
+   "label": "NATO targets",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7092144",
+   "label": "Onda",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7299528",
+   "label": "Razer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7618830",
+   "label": "stone-boat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16070523",
+   "label": "orphan bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18379585",
+   "label": "Whymper tent",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q27628262",
+   "label": "George Washington's tent",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q49000003",
+   "label": "gaelic ball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q131562169",
+   "label": "InfraStar bike",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1120758",
+   "label": "Comoedia Mundi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1734414",
+   "label": "cariole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1750196",
+   "label": "Skatecycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1778758",
+   "label": "Kohte",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2527595",
+   "label": "kliek",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3400937",
+   "label": "Power Plate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3517271",
+   "label": "Teleboard",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4366054",
+   "label": "pneumatic exercise equipment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4665115",
+   "label": "Abdomenizer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4854660",
+   "label": "Bandolero racing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4917076",
+   "label": "birthing ball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5034695",
+   "label": "Cape Cod Melody Tent",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5198978",
+   "label": "Cyclops",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5215429",
+   "label": "dancewear",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5358530",
+   "label": "electropneumatic paintball marker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5479136",
+   "label": "Loue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5958970",
+   "label": "Hypno-Disc",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6350738",
+   "label": "kalaság",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7251374",
+   "label": "protective gear in sports",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7378348",
+   "label": "rugby union equipment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10680386",
+   "label": "bum slider",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16000111",
+   "label": "hiking equipment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17086927",
+   "label": "Mesoamerican rubber balls",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17142749",
+   "label": "seaborne target",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q26961724",
+   "label": "autobike",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30693115",
+   "label": "Flintstone Flier",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q122903198",
+   "label": "ice climbing equipment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124055011",
+   "label": "pedal bus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134892443",
+   "label": "spear bow",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q136358189",
+   "label": "Stance Bike",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q138660632",
+   "label": "stock cars",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q142087425",
+   "label": "autonomous bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q352222",
+   "label": "exercise equipment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1265341",
+   "label": "blinders",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q748773",
+   "label": "ribbon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q635343",
+   "label": "rope",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1422097",
+   "label": "bench",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q170544",
+   "label": "tent",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q192249",
+   "label": "saddle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134932",
+   "label": "tipi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1409050",
+   "label": "pole marquee",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q635699",
+   "label": "roof tent",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q623080",
+   "label": "Flowboard",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q119684045",
+   "label": "surfskating",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q135475829",
+   "label": "hazard",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1515419",
+   "label": "crop",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q830004",
+   "label": "bit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2196000",
+   "label": "rein",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q138238568",
+   "label": "sleigh",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2377717",
+   "label": "Friesian doorloper",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2912124",
+   "label": "rubber band ball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q723258",
+   "label": "belay glasses",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2851448",
+   "label": "iron ring",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10605023",
+   "label": "beaked shoe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q356824",
+   "label": "dragster",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2554731",
+   "label": "safari tent",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11890147",
+   "label": "snow racer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1543881",
+   "label": "club",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2432265",
+   "label": "stump",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18545",
+   "label": "ball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q734898",
+   "label": "snowball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q200199",
+   "label": "marble",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q211003",
+   "label": "balaclava",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17240",
+   "label": "snowmobile",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q572809",
+   "label": "bicycle tool",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8032161",
+   "label": "wooden bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5369840",
+   "label": "small-wheel bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7992286",
+   "label": "wheelie bike",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3514538",
+   "label": "tall bike",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q181388",
+   "label": "sled",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5185000",
+   "label": "cricket cap",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7266433",
+   "label": "Qamutiq",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2356340",
+   "label": "ball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15103818",
+   "label": "club",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2283464",
+   "label": "basket",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q71430564",
+   "label": "base",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q53497891",
+   "label": "balaclava",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4893438",
+   "label": "vaqueta ball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7580001",
+   "label": "sportswear",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q271113",
+   "label": "sarissa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q749087",
+   "label": "yari",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1076351",
+   "label": "hasta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1136299",
+   "label": "soliferrum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3522587",
+   "label": "Vel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11599263",
+   "label": "bamboo spear",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q444741",
+   "label": "Pedersen bicycle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2595019",
+   "label": "Chinese puzzle ball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q93972486",
+   "label": "berserk",
+   "why": "not of the theme"
+  }
+ ],
+ "sports-terms": [
+  {
+   "id": "Q1053525",
+   "label": "blank expression",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q386636",
+   "label": "ultras",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3132582",
+   "label": "Designated Player Rule",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3274951",
+   "label": "The Beautiful Game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q576962",
+   "label": "NBA territorial pick",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q26278",
+   "label": "Herbstmeister",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6578457",
+   "label": "Mickey Mouse cup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q722955",
+   "label": "The Next One",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6330214",
+   "label": "KHL territorial pick",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7858313",
+   "label": "Twin Towers",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1384095",
+   "label": "pest",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28456134",
+   "label": "Pitch Quantification",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q40742",
+   "label": "poker hand",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1050367",
+   "label": "online poker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q886106",
+   "label": "bluff",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3053778",
+   "label": "betting in poker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2106371",
+   "label": "pot odds",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4906711",
+   "label": "big bet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5475672",
+   "label": "four flush",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7635579",
+   "label": "suited connectors",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7233565",
+   "label": "post-oak bluff",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1068746",
+   "label": "check-raise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5104869",
+   "label": "chopping the blinds",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7673288",
+   "label": "table stakes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5038799",
+   "label": "cards speak",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5176957",
+   "label": "counterfeit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3036793",
+   "label": "poker dealer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2786534",
+   "label": "poker tools",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q86520452",
+   "label": "heads up poker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1475835",
+   "label": "pot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q884110",
+   "label": "blind",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3647766",
+   "label": "buying in",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1074522",
+   "label": "chip race",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2635836",
+   "label": "Freeroll",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1047311",
+   "label": "cash game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q674413",
+   "label": "tell",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2433737",
+   "label": "tilt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2279344",
+   "label": "showdown",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5647150",
+   "label": "hand history",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7095703",
+   "label": "open-ended",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17116060",
+   "label": "high card by suit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17116217",
+   "label": "Mechanic's grip",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q778736",
+   "label": "exposure",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2940472",
+   "label": "burn card",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4950052",
+   "label": "bounty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1277511",
+   "label": "slow play",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2310354",
+   "label": "aggression",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1052994",
+   "label": "hit and run",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3337945",
+   "label": "Nelson",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q809809",
+   "label": "Bascule",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5911024",
+   "label": "Hotbox",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7531040",
+   "label": "Sistema Peralta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3938106",
+   "label": "road course ringer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q389753",
+   "label": "Aikido techniques",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111097998",
+   "label": "professional wrestling attack",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5422584",
+   "label": "eye-gouging",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3785511",
+   "label": "high-low split",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7912725",
+   "label": "value",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6917731",
+   "label": "motion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7079009",
+   "label": "off theory",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2279202",
+   "label": "duck",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4839568",
+   "label": "backboard shattering",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7828134",
+   "label": "total player rating",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4927260",
+   "label": "blocker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6407184",
+   "label": "kill game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7251321",
+   "label": "protection",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6517126",
+   "label": "leg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7858458",
+   "label": "twist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q363777",
+   "label": "lead",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q811317",
+   "label": "wrap around",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q721663",
+   "label": "face",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q240936",
+   "label": "travel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5422721",
+   "label": "poking",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3304024",
+   "label": "shoot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4019568",
+   "label": "whitewash",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1641600",
+   "label": "hysplex",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3859777",
+   "label": "mock draft",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3509163",
+   "label": "torpedo system",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106347294",
+   "label": "Blocker-Mover offense",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16983252",
+   "label": "owner-driver",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1756277",
+   "label": "curl",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1206729",
+   "label": "heel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q713493",
+   "label": "hit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1255980",
+   "label": "draw",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3407718",
+   "label": "prospect",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1265152",
+   "label": "Dump'n'Chase",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2591657",
+   "label": "regular stance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2966417",
+   "label": "forcing bid",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65060108",
+   "label": "time line",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2658276",
+   "label": "rake",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4119268",
+   "label": "youth system",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2916881",
+   "label": "individual defense",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5290319",
+   "label": "domination",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3306907",
+   "label": "road",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q478645",
+   "label": "fa jin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17150988",
+   "label": "cycling",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2500495",
+   "label": "co-ownership",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1568233",
+   "label": "opposition",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6085926",
+   "label": "isolation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5460098",
+   "label": "flooding",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6663415",
+   "label": "loafing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1536459",
+   "label": "golf stroke mechanics",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23826330",
+   "label": "eagle",
+   "why": "not of the theme"
+  }
+ ],
+ "exercises": [
+  {
+   "id": "Q82419",
+   "label": "wife carrying",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q813690",
+   "label": "Kegel exercise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4141324",
+   "label": "naked yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6883947",
+   "label": "mixed bathing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6372701",
+   "label": "karmamudrā",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q765304",
+   "label": "Laughter Yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1350700",
+   "label": "cardiac stress test",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1027160",
+   "label": "Callanetics",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q229680",
+   "label": "Zumba",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3484103",
+   "label": "simborgarmärket",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6807027",
+   "label": "meditative posturemed",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97402610",
+   "label": "running while black",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q137835359",
+   "label": "Naruto run",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7996391",
+   "label": "whitey",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7962489",
+   "label": "walking in London",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q136417095",
+   "label": "swimming suffragists",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65090072",
+   "label": "The Ido Portal Method",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7023477",
+   "label": "Nia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10434041",
+   "label": "Boxercise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2963208",
+   "label": "ChiRunning",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2088999",
+   "label": "Phowa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1417053",
+   "label": "dream yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1712272",
+   "label": "Surat Shabd Yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3461475",
+   "label": "Sahaj Marg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1665395",
+   "label": "integral yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q860136",
+   "label": "Bikram Yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5470534",
+   "label": "Forrest Yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4160258",
+   "label": "Jivamukti Yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3483106",
+   "label": "Siddha Yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q591455",
+   "label": "Agni Yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q584528",
+   "label": "Mahamudra",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2403072",
+   "label": "Khecarī mudrā",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1969427",
+   "label": "Swiss national sports",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7249910",
+   "label": "pronation of the foot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30314481",
+   "label": "pelvic lift",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3441522",
+   "label": "TeamGym",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5288297",
+   "label": "Doga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q29025260",
+   "label": "goat yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6819872",
+   "label": "mermaiding",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2311182",
+   "label": "cardiopulmonary exercise test",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30314483",
+   "label": "dirty dog exercise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2545700",
+   "label": "Anusara Yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1123717",
+   "label": "Sivananda Yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4285621",
+   "label": "Mahayoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4777961",
+   "label": "Anuyoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7847650",
+   "label": "Trul khor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1423977",
+   "label": "Kum Nye",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13420377",
+   "label": "Bando yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1839786",
+   "label": "Añjali Mudrā",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q208030",
+   "label": "mudra",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q320555",
+   "label": "Abhayamudra",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3554667",
+   "label": "Varadamudra",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7497757",
+   "label": "Shinshin-tōitsu-dō",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1484713",
+   "label": "tricking",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1415628",
+   "label": "marching",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2801174",
+   "label": "summer biathlon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q43259459",
+   "label": "rondo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6744008",
+   "label": "mall walking",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1132965",
+   "label": "sea bathing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65085388",
+   "label": "yoga for women",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8054334",
+   "label": "yoga for children",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10548194",
+   "label": "Mysore style",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5319027",
+   "label": "dynamic tension",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5624219",
+   "label": "gymnastic formation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1355021",
+   "label": "breathwork",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q130356281",
+   "label": "quadrobics",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q854783",
+   "label": "Bhakti yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1054028",
+   "label": "Jnana yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1054016",
+   "label": "karma yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2128768",
+   "label": "Rāja yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q180678",
+   "label": "Kriya Yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q335429",
+   "label": "Kundalini yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2245741",
+   "label": "Uddiyana bandha",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q577101",
+   "label": "Hojo undō",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5135345",
+   "label": "closed kinetic chain exercises",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5603510",
+   "label": "green exercise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q112340032",
+   "label": "nerve glide",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17061127",
+   "label": "Mahamudra",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22909241",
+   "label": "integral yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15913703",
+   "label": "eyes exercise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21002582",
+   "label": "beach walking",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65072644",
+   "label": "standing asanas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7821491",
+   "label": "toning exercises",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3972196",
+   "label": "long slow distance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7362285",
+   "label": "Roman chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8068985",
+   "label": "Zen yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7238321",
+   "label": "Pranava yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2710606",
+   "label": "dru yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4751318",
+   "label": "Ananda yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q787318",
+   "label": "Viniyoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8054332",
+   "label": "yoga therapy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4205871",
+   "label": "competitive yoga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65091595",
+   "label": "yoga as exercise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104165934",
+   "label": "yoga using props",
+   "why": "not of the theme"
+  }
+ ],
+ "board-games": [
+  {
+   "id": "Q1128406",
+   "label": "correspondence chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q788553",
+   "label": "German-style board game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q643053",
+   "label": "hexagonal chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q229398",
+   "label": "three-dimensional chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5434359",
+   "label": "fantasy sport",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q932940",
+   "label": "Caylus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1637395",
+   "label": "Pentago",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1207836",
+   "label": "Computer Go",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q928584",
+   "label": "Go Fish",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1710069",
+   "label": "Subbuteo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q591813",
+   "label": "Mordheim",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q933844",
+   "label": "three-player chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1783817",
+   "label": "cooperative board game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5557399",
+   "label": "ghosts",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q32510",
+   "label": "shatar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q734162",
+   "label": "GIPF project",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1640788",
+   "label": "Mia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1929001",
+   "label": "San Juan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q589985",
+   "label": "Pente",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q735544",
+   "label": "taboo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q834876",
+   "label": "Phutball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q905441",
+   "label": "Musikalisches Würfelspiel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1374184",
+   "label": "Tigris and Euphrates",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1396294",
+   "label": "pass the pigs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1461807",
+   "label": "cheskers",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q456463",
+   "label": "game of the Amazons",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q574711",
+   "label": "Anti-Monopoly",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q840299",
+   "label": "Trax",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1591462",
+   "label": "Havannah",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1752732",
+   "label": "Saint Petersburg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3100090",
+   "label": "neutron",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3410789",
+   "label": "Bul",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q180138",
+   "label": "score four",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q372134",
+   "label": "The Princes of Florence",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q903935",
+   "label": "breakthrough",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1138894",
+   "label": "cranium",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1433046",
+   "label": "TransAmerica",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1660280",
+   "label": "imperial",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1684168",
+   "label": "Java",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1869731",
+   "label": "Looping Louie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4179291",
+   "label": "dice chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4693335",
+   "label": "Agon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5290335",
+   "label": "domineering",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6825995",
+   "label": "Mexican Train",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30680643",
+   "label": "infinite chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q333677",
+   "label": "Kamisado",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q373777",
+   "label": "Take It Easy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q378234",
+   "label": "qubic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q913720",
+   "label": "war of the ring",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1377685",
+   "label": "Europa Universalis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1426935",
+   "label": "flames of war",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1437815",
+   "label": "formula D",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1888673",
+   "label": "Mexica",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1925687",
+   "label": "metro",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2279754",
+   "label": "shogun",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3032761",
+   "label": "Djambi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3517103",
+   "label": "Teeko",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4157232",
+   "label": "business chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4177597",
+   "label": "terrace",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5187380",
+   "label": "Crocodile Dentist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48997832",
+   "label": "legacy game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q352255",
+   "label": "Malefiz",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q451694",
+   "label": "Hecatomb",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q680491",
+   "label": "fresco",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q692128",
+   "label": "Louis XIV",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q739182",
+   "label": "Britannia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1035253",
+   "label": "Car Wars",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1082969",
+   "label": "Warhammer Quest",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1502489",
+   "label": "Mage Knight",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1740320",
+   "label": "Key Largo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1792503",
+   "label": "balderdash",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2869534",
+   "label": "atmosfear",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2941795",
+   "label": "cathedral",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3195259",
+   "label": "Kensington",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3471556",
+   "label": "San Marco",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3577425",
+   "label": "patrol chess",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5943523",
+   "label": "Hungry Hungry Hippos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7452452",
+   "label": "sequence",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7850251",
+   "label": "Tsuro",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q96742522",
+   "label": "pictures",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q112983138",
+   "label": "Living Forest",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q126366883",
+   "label": "Trench Crusade",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q64507",
+   "label": "pueblo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q364893",
+   "label": "The Mad Magazine Game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q662457",
+   "label": "isolation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q781244",
+   "label": "Australia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q880104",
+   "label": "Black Box",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1126593",
+   "label": "conquest of the Empire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1254280",
+   "label": "Dungeonquest",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1266886",
+   "label": "through the desert",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1585000",
+   "label": "Las Vegas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1739284",
+   "label": "Kremlin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2083824",
+   "label": "Mare Nostrum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2101088",
+   "label": "polarity",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2502021",
+   "label": "Primordial Soup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2513097",
+   "label": "Pylos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2538557",
+   "label": "Push Puppet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2601508",
+   "label": "Yspahan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2911968",
+   "label": "pixel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2966712",
+   "label": "Chromino",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3061638",
+   "label": "Evo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3497062",
+   "label": "Star Wars Miniatures",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4179219",
+   "label": "Santorini",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4686556",
+   "label": "adventure board game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4782769",
+   "label": "Aquarius",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4853883",
+   "label": "Bananagrams",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4994200",
+   "label": "samurai",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6146391",
+   "label": "Shadow Hunters",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7750227",
+   "label": "The Mansion of Happiness",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9443820",
+   "label": "Battle Sheep",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10934965",
+   "label": "Monopoly Deal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11327904",
+   "label": "Battle Dome",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16950477",
+   "label": "Manila",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17040946",
+   "label": "Medici",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23731033",
+   "label": "American-style board game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106513387",
+   "label": "daybreak",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q139794559",
+   "label": "Epic Armageddon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q291330",
+   "label": "speculation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q387466",
+   "label": "Vinci",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1142198",
+   "label": "Cry Havoc",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1186543",
+   "label": "Demonworld",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1254831",
+   "label": "Dragon Dice",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1395568",
+   "label": "Coppit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1972339",
+   "label": "Navia Dratp",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2048407",
+   "label": "Balloon Cup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2294435",
+   "label": "downfall",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2436817",
+   "label": "Titan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3025777",
+   "label": "Diaballik",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3118794",
+   "label": "guardians",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3285119",
+   "label": "man O' war",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3285137",
+   "label": "Mana",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3381489",
+   "label": "So Long Sucker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3602522",
+   "label": "A House Divided",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3837458",
+   "label": "Lost Worlds",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3854831",
+   "label": "merchant of Venus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3936964",
+   "label": "Castle Risk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4459110",
+   "label": "Tobit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4686147",
+   "label": "Advanced Civilization",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4781364",
+   "label": "apples to apples",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4853093",
+   "label": "Balut",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4873087",
+   "label": "Battlecars",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4921439",
+   "label": "Black Path Game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4958489",
+   "label": "Brax",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4959688",
+   "label": "Breakthru",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5037743",
+   "label": "carat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5128099",
+   "label": "BattleTech",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5134759",
+   "label": "clobber",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5210146",
+   "label": "Dala",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5221498",
+   "label": "Dao",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5298095",
+   "label": "Dorn",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5305429",
+   "label": "dragons of Kir",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5315162",
+   "label": "Dungeoneer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5432301",
+   "label": "falling",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5447216",
+   "label": "fields of action",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5551245",
+   "label": "German Solo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5650933",
+   "label": "Hansa Teutonica",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5755777",
+   "label": "high jump",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6428330",
+   "label": "Komikan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7228152",
+   "label": "Ponte del Diavolo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7334945",
+   "label": "Ringo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7379307",
+   "label": "Rumis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7644778",
+   "label": "supremacy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7673170",
+   "label": "tabletop football",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8054852",
+   "label": "Yomi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11143488",
+   "label": "L'Attaque",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11875282",
+   "label": "Lego Heroica",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21853486",
+   "label": "The Magic Labyrinth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22243902",
+   "label": "indigo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q26849168",
+   "label": "Macao",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q56457416",
+   "label": "Onitama",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q59237644",
+   "label": "Pank-a-Squith",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60761580",
+   "label": "Telestrations",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q105300570",
+   "label": "Abilene",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q108899258",
+   "label": "Mage Knight Board Game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q581533",
+   "label": "Marvel Heroes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1136123",
+   "label": "Cosmic Coasters",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1144394",
+   "label": "cups",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1261635",
+   "label": "Piranha Pedro",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1416698",
+   "label": "Finca",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1422190",
+   "label": "Friedrich",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1493077",
+   "label": "Gamemaster",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1856878",
+   "label": "Dingbats",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2016072",
+   "label": "up the creek",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2477995",
+   "label": "To Court the King",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2502250",
+   "label": "The Ungame",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2502458",
+   "label": "experiment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2548921",
+   "label": "WarCry",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2937902",
+   "label": "Karawane",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2984230",
+   "label": "Colonial Diplomacy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3062744",
+   "label": "Eye Know",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3073745",
+   "label": "Flintloque",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3080317",
+   "label": "frag",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3111674",
+   "label": "Gounki",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3307815",
+   "label": "mhing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3331785",
+   "label": "mystery of the abbey",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3497129",
+   "label": "Starfire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3604233",
+   "label": "ace of aces",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3620522",
+   "label": "Anywoli",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3897642",
+   "label": "paths of glory",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3965799",
+   "label": "Space Marines",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3967447",
+   "label": "squander",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3968296",
+   "label": "Star Fleet Battles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4018172",
+   "label": "Warangel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4023884",
+   "label": "Zargo's Lords",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4686107",
+   "label": "advance to boardwalk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4691903",
+   "label": "age of Renaissance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4692235",
+   "label": "aggravation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4720514",
+   "label": "Alexander the Great",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4729664",
+   "label": "All Star Baseball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4750671",
+   "label": "anachronism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4810552",
+   "label": "astar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4827471",
+   "label": "avalanche",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4918285",
+   "label": "Bismarck",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4927217",
+   "label": "block wargame",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4927694",
+   "label": "Blood Royale",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4929406",
+   "label": "Blue Marble Game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4929417",
+   "label": "Blue Max",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5027201",
+   "label": "Camp Granada",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5039339",
+   "label": "Caribbean",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5223239",
+   "label": "Dark Future",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5223322",
+   "label": "Dark Millennium",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5223456",
+   "label": "Dark Tower",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5291661",
+   "label": "Don't Go to Jail",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5353956",
+   "label": "Elder Sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5357597",
+   "label": "electric football",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5370798",
+   "label": "Emergo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5560008",
+   "label": "Gift Trap",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5577033",
+   "label": "Godzilla Game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5587847",
+   "label": "Gother Than Thou",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5689496",
+   "label": "headache",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6002864",
+   "label": "Imaginiff",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6007053",
+   "label": "Imperium",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6021891",
+   "label": "Indian and jackrabbits",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6103625",
+   "label": "J'erin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6407093",
+   "label": "Kill Doctor Lucky",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6439693",
+   "label": "Krypto",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6460635",
+   "label": "La'b Hakimi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6509912",
+   "label": "Leap Frog",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6545072",
+   "label": "life as a BlackMan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6746657",
+   "label": "management",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6785958",
+   "label": "matador",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6812142",
+   "label": "melee",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6839534",
+   "label": "Microgame",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6844221",
+   "label": "Mighty Warriors",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6863425",
+   "label": "MindTrap",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6965067",
+   "label": "Napoleon in Europe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6981767",
+   "label": "Naval Battles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7080230",
+   "label": "ogre",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7111888",
+   "label": "outburst",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7379840",
+   "label": "Runebound",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7428909",
+   "label": "Say Anything",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7432772",
+   "label": "Schotten-Totten",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7535927",
+   "label": "Skirrid",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7600591",
+   "label": "star",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7605009",
+   "label": "Stay Alive",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7673665",
+   "label": "TacTix",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7683686",
+   "label": "Tannhäuser",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7765324",
+   "label": "The Sorcerer's Cave",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7843310",
+   "label": "Triplanetary",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7977909",
+   "label": "we the people",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8028712",
+   "label": "Wiz-War",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8037615",
+   "label": "wrath of Ashardalon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9412343",
+   "label": "Octi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10344258",
+   "label": "Panzer Armee Afrika",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10361299",
+   "label": "Richthofen's War",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11879807",
+   "label": "Lunch Money",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12602446",
+   "label": "Sword Girls",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15937919",
+   "label": "abacus checkers",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16382802",
+   "label": "Bisca",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16681322",
+   "label": "Truc y flou",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16935193",
+   "label": "Triopoly",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16948224",
+   "label": "Mascarade",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17082015",
+   "label": "kismet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17144589",
+   "label": "train game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18210345",
+   "label": "The Bottle Imp",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19607487",
+   "label": "Almirante",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21190066",
+   "label": "Warrior Knights",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22662590",
+   "label": "Trajan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25217291",
+   "label": "Test Match",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25231017",
+   "label": "Gomocup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q29994984",
+   "label": "Magician's Kitchen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q42341640",
+   "label": "Wahoo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q44660337",
+   "label": "Kraken-Alarm",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48997995",
+   "label": "Earth Game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48998450",
+   "label": "Dimension Demons",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q54747807",
+   "label": "axiom",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q55613496",
+   "label": "Havana",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60792430",
+   "label": "Battlesuit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65118305",
+   "label": "Iron Horse",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q84354304",
+   "label": "the X-files trivia game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q94653204",
+   "label": "sheriff of Nottingham",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q96375672",
+   "label": "Crimson Skies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q101598916",
+   "label": "Summoner Wars",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104849183",
+   "label": "drop dead",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111943631",
+   "label": "Chaco",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q118875849",
+   "label": "Can't Stop Express",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q126178422",
+   "label": "Polis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q580993",
+   "label": "Kolejka",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1061250",
+   "label": "Yota",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15891834",
+   "label": "trouble",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4721877",
+   "label": "Alfapet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7132007",
+   "label": "PanzerBlitz",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q61722445",
+   "label": "Brian Clough's Football Fortunes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1786673",
+   "label": "Triominoes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5445895",
+   "label": "Fetaix",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111168475",
+   "label": "Five Lines",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3611194",
+   "label": "Yatzy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3179300",
+   "label": "partaka",
+   "why": "not of the theme"
+  }
+ ]
+}

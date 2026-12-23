@@ -909,7 +909,8 @@
   "sanban-ishi": "",
   "yaku-ishi": "",
   "mármore de Estremoz": "marmer Estremoz",
-  "Pierre de l'Échaillon": "batu Échaillon"
+  "Pierre de l'Échaillon": "batu Échaillon",
+  "asbaktegel": ""
  },
  "landforms": {
   "rongga hidung": "",
@@ -952,14 +953,16 @@
   "stink": "",
   "aliran piroklastik": "",
   "terbang membumbung": "",
-  "hembusan angin": "embusan angin"
+  "hembusan angin": "embusan angin",
+  "Mediterranean episode": ""
  },
  "geologic-time": {
   "mesozoikum": "Mesozoikum",
   "Piacenzian": "Piacenzium",
   "Tournaisian": "Tournaisium",
   "Capitanian": "Kapitanium",
-  "Soinasium": "Koniasium"
+  "Soinasium": "Koniasium",
+  "Pridolien": ""
  },
  "branches-of-science": {
   "linguistika terapan": "linguistik terapan",
@@ -1112,7 +1115,14 @@
  },
  "cities": {
   "Sōka City": "Sōka",
-  "Udǭn Thānī": "Udon Thani"
+  "Udǭn Thānī": "Udon Thani",
+  "Bagiu": "Baguio",
+  "Kukuta": "Cúcuta",
+  "Kota Bacolod": "Bacolod",
+  "Kota Angeles": "Angeles",
+  "Alcála de Henares": "Alcalá de Henares",
+  "Kota Kaohsiung": "Kaohsiung",
+  "Schaerbeek-Schaarbeek": "Schaerbeek"
  },
  "art-movements": {
   "persaudaraan Pra-Raphaelite": "Persaudaraan Pra-Raphaelite",
@@ -1222,7 +1232,8 @@
  "soups-sauces": {
   "minyak asam": "",
   "jenis mi dengan kuah": "",
-  "soto kemiri": "soto Kemiri"
+  "soto kemiri": "soto Kemiri",
+  "harīsa": "harissa"
  },
  "dishes": {
   "salad olivier": "salad Olivier",
@@ -1244,7 +1255,10 @@
   "sate ambal": "sate Ambal",
   "sate matang": "sate Matang",
   "horok-Horok": "horok-horok",
-  "tempe bongkrèk": "tempe bongkrek"
+  "tempe bongkrèk": "tempe bongkrek",
+  "Isombe": "isombe",
+  "bir kotjok": "",
+  "ketupat pitalah": "ketupat Pitalah"
  },
  "historical-states": {
   "Republik Biak-na Bato": "Republik Biak-na-Bato"
@@ -1394,5 +1408,60 @@
  "tools": {
   "mold": "cetakan",
   "perekat": "pengencang"
+ },
+ "greek-heroes": {
+  "Ganimede": "Ganimedes",
+  "Argus Panoptes": "Argos Panoptes",
+  "Faedra": "Faidra",
+  "Hippolitus": "Hippolitos",
+  "Priksos": "Friksos",
+  "Tisifon": "Tisifone",
+  "Eurylochus": "Eurilokhos",
+  "Halkione": "Alkione",
+  "Chrysippus": "Khrisippos",
+  "Arkelaos": "Arkhelaos",
+  "Lelegas": "Leleks",
+  "Pigmalion dari Tirus": "",
+  "Erichthonius dari Dardania": "",
+  "Okhimus": "Okhimos",
+  "Kandalus": "Kandalos",
+  "Makareus dari Rhodes": "Makareus",
+  "Aegipan": "Aigipan",
+  "Triopos": "Triopas",
+  "Pergamus": "Pergamos",
+  "Cestrinus": "Kestrinos",
+  "Kranáin": "Kranae",
+  "Alirrothios": "Halirrothios"
+ },
+ "hindu-gods": {
+  "Budha": "",
+  "Jagatnata": "Jagatnatha",
+  "Yamuna dalam Agama Hindu": "Yamuna",
+  "Anapurna": "Annapurna",
+  "Bairawi": "Bhairawi",
+  "Candi": "Candika",
+  "Dewi Shashthi": "Shashthi",
+  "Baga": "Bhaga"
+ },
+ "holy-days": {
+  "haji": "",
+  "Paskah Yahudi": "Pesakh",
+  "adven": "Adven",
+  "Pra-Paskah": "Prapaskah",
+  "Hari raya Pentahbisan": "Hanukkah",
+  "sabat": "Sabat",
+  "Hari Raya Pondok Daun": "Sukkot",
+  "day of the dead": "Hari Orang Mati",
+  "Maha Shivaratri": "Siwaratri",
+  "Michaelmas": "Hari Santo Mikael",
+  "Nisfu Syaaban": "Nisfu Sya'ban",
+  "Nawrúz": "Naw-Rúz",
+  "Selasa Gemuk": ""
+ },
+ "sports": {
+  "Bersepeda": "bersepeda"
+ },
+ "fruits": {
+  "aagtappel": "Aagtappel"
  }
 }

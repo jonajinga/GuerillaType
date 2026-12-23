@@ -1381,6 +1381,16 @@
    "id": "Q12244832",
    "label": "Negresco pasta",
    "why": "not of the theme"
+  },
+  {
+   "id": "Q9078985",
+   "label": "Sopa boba",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20019099",
+   "label": "Quatschbier",
+   "why": "not of the theme"
   }
  ],
  "pasta": [
@@ -1959,6 +1969,16 @@
   {
    "id": "Q748611",
    "label": "finger food",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9078985",
+   "label": "Sopa boba",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q130389191",
+   "label": "Linopot",
    "why": "not of the theme"
   }
  ],

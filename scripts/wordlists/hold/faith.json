@@ -1,0 +1,6041 @@
+{
+ "_about": "Entries left out of these lists in every language, with the reason. Same shape as first.json.",
+ "legendary-creatures": [
+  {
+   "id": "Q3465",
+   "label": "jinn",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5011",
+   "label": "Cupid",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6674",
+   "label": "devil",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q47534",
+   "label": "Anubis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q108636",
+   "label": "Easter Bunny",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q125696",
+   "label": "Black Tortoise",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q133147",
+   "label": "Loki",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q145983",
+   "label": "Tiamat",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q161936",
+   "label": "Death",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q167681",
+   "label": "Vahana",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q177413",
+   "label": "demon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q179818",
+   "label": "Quetzalcoatl",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q180627",
+   "label": "Lilith",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q194061",
+   "label": "orc",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q204753",
+   "label": "Barong",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q207205",
+   "label": "Goldhorn",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q209758",
+   "label": "Xenomorph",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q212403",
+   "label": "Marid",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q216810",
+   "label": "King Kong",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q235113",
+   "label": "angel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q243362",
+   "label": "Baphomet",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q244392",
+   "label": "leprechaun",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q257275",
+   "label": "Namazu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q271990",
+   "label": "Nāga",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q272805",
+   "label": "Mephistopheles",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q290015",
+   "label": "houri",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q321169",
+   "label": "Eligos",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q321216",
+   "label": "Abiku",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q332242",
+   "label": "Buraq",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q366515",
+   "label": "Adramelech",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q370801",
+   "label": "Wendigo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q378070",
+   "label": "incubus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q378477",
+   "label": "Behemoth",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q380258",
+   "label": "Adze",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q380832",
+   "label": "Aello",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q390597",
+   "label": "Agares",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q403017",
+   "label": "ahuizotl",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q448351",
+   "label": "Apasmara",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q451147",
+   "label": "Al",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q455210",
+   "label": "Amarok",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q466470",
+   "label": "demigod",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q485953",
+   "label": "Ananse",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q490838",
+   "label": "Azrael",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q510798",
+   "label": "táltos",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q515882",
+   "label": "Azure Dragon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q607673",
+   "label": "Malphas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q611361",
+   "label": "chthonic deities",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q629219",
+   "label": "Kur",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q663318",
+   "label": "Mahishasura",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q668330",
+   "label": "Jersey Devil",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q715822",
+   "label": "succubus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q720380",
+   "label": "Asag",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q720853",
+   "label": "Asanbosam",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q732551",
+   "label": "Pazuzu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q733322",
+   "label": "Asmodeus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q747649",
+   "label": "Azhi Dahaka",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q756990",
+   "label": "Uraeus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q766763",
+   "label": "Kurupi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q769739",
+   "label": "Tarvos Trigaranus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q794547",
+   "label": "Bahamut",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q797477",
+   "label": "Bael",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q797498",
+   "label": "Vritra",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q804542",
+   "label": "Baku",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q815594",
+   "label": "Belial",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q816170",
+   "label": "Belphegor",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q830172",
+   "label": "Astaroth",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q847544",
+   "label": "Huang Long",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q855123",
+   "label": "Bhoot",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q871288",
+   "label": "Inkanyamba",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q926429",
+   "label": "Nahuelito Barrera",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q930253",
+   "label": "Buer",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q942519",
+   "label": "Śuri",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q952150",
+   "label": "Beleth",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q973546",
+   "label": "bunyip",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q977164",
+   "label": "Aamon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q988466",
+   "label": "Orang Minyak",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1049467",
+   "label": "Rakshasa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1052353",
+   "label": "Purusha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1067918",
+   "label": "Charun",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1069980",
+   "label": "Pishacha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1072455",
+   "label": "White Tiger",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1078709",
+   "label": "Vidyadhara",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1088867",
+   "label": "Chrysomallos",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1101752",
+   "label": "Clíodhna",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1130107",
+   "label": "Lilin",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1136842",
+   "label": "Makara",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1148977",
+   "label": "Zhu Bajie",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1172906",
+   "label": "Titivillus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1178242",
+   "label": "cattle in religion and mythology",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1187298",
+   "label": "Gyges",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1191044",
+   "label": "The Beast",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1197711",
+   "label": "Sha Wujing",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1206606",
+   "label": "div",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1235270",
+   "label": "Vanth",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1262691",
+   "label": "Snow Lion",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1310564",
+   "label": "Kting voar",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1331128",
+   "label": "Angel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1332306",
+   "label": "preta",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1340960",
+   "label": "Tuchulcha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1348528",
+   "label": "Legion",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1352021",
+   "label": "Māra Pāpīyān",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1387388",
+   "label": "mythical hybrid",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1399453",
+   "label": "nagea",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1425311",
+   "label": "Kinnara",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1433459",
+   "label": "Melek Taus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1463858",
+   "label": "warg",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1493440",
+   "label": "Mogwai",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1516329",
+   "label": "Orobas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1532491",
+   "label": "Glycon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1637262",
+   "label": "asura",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1637847",
+   "label": "hungry ghost",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1707194",
+   "label": "Coco",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1711063",
+   "label": "Ronove",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1761892",
+   "label": "household deity or spirit",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1782342",
+   "label": "Paimon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1791456",
+   "label": "Māui",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1861098",
+   "label": "Lion of Saint Mark",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1930712",
+   "label": "Ayida-Wedo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1964412",
+   "label": "Leyak",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2021531",
+   "label": "Frankenstein's monster",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2026528",
+   "label": "Rangda",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2139336",
+   "label": "Balam",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2141167",
+   "label": "Allocer",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2274704",
+   "label": "vetala",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2307579",
+   "label": "Camazotz",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2339936",
+   "label": "Solomon's shamir",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2344734",
+   "label": "Druk",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2346718",
+   "label": "Gremory",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2357824",
+   "label": "Murmur",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2454771",
+   "label": "Mawu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2458617",
+   "label": "Ryūjin",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2487472",
+   "label": "Cipactli",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2497303",
+   "label": "chort",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2576738",
+   "label": "fravashi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2604867",
+   "label": "Udug",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2608669",
+   "label": "humanzee",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2627316",
+   "label": "Al Basty",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2737829",
+   "label": "Furfur",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2740607",
+   "label": "Glasya-Labolas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2746267",
+   "label": "Caim",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2750219",
+   "label": "Jean de l'Ours",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2875978",
+   "label": "Valac",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2963796",
+   "label": "Chinthe",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3001901",
+   "label": "Coyote",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3051190",
+   "label": "Wolves in folklore, religion and mythology",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3235533",
+   "label": "Forneus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3306791",
+   "label": "psychic vampire",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3499829",
+   "label": "Zduhać",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3656706",
+   "label": "Gallu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3657246",
+   "label": "Goatman",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4066454",
+   "label": "Anqa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4179040",
+   "label": "Iron Wolf",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4383919",
+   "label": "Aghasura",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4410750",
+   "label": "pig-faced women",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4770881",
+   "label": "Antaboga",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4923131",
+   "label": "Mae Nak Phra Khanong",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5196063",
+   "label": "Lotan",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6011093",
+   "label": "yakṣa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6142096",
+   "label": "kijo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6416220",
+   "label": "Kirtimukha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6632346",
+   "label": "Skin-walker",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q8036370",
+   "label": "World Turtle",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q9303881",
+   "label": "hag",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q13114416",
+   "label": "reptilian",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17007342",
+   "label": "churel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17152117",
+   "label": "Blue men of the Minch",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q55606125",
+   "label": "Bull of Heaven",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q107133815",
+   "label": "Blåhaj",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q108086850",
+   "label": "Lai Khutsangbi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q902180",
+   "label": "trickster",
+   "why": "unfit, or careless of a living people"
+  },
+  {
+   "id": "Q2397639",
+   "label": "Trauco",
+   "why": "unfit, or careless of a living people"
+  },
+  {
+   "id": "Q214045",
+   "label": "dwarf",
+   "why": "hurtful as a word for a person"
+  }
+ ],
+ "legendary-places": [
+  {
+   "id": "Q564",
+   "label": "hell",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q566",
+   "label": "purgatory",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q19014",
+   "label": "Garden of Eden",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q23920",
+   "label": "Youdu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q31780",
+   "label": "Sheol",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q175264",
+   "label": "Olam ha-Ba",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q177321",
+   "label": "Sarasvati River",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q246443",
+   "label": "Chinvat Bridge",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q270710",
+   "label": "limbo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q320616",
+   "label": "Abhirati",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q336525",
+   "label": "abyss",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q350669",
+   "label": "Adam Kadmon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q382136",
+   "label": "Iram of the Pillars",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q404513",
+   "label": "Aegospotami",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q409438",
+   "label": "Airyanem Vaejah",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q500454",
+   "label": "Camicus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q507468",
+   "label": "Red Jews",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q518314",
+   "label": "Diamond Realm",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q567888",
+   "label": "New Jerusalem",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q568735",
+   "label": "Dis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q589605",
+   "label": "Wonderstrands",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q591056",
+   "label": "Mictlantecuhtli",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q604102",
+   "label": "Tlillan-Tlapallan",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q628900",
+   "label": "Kumari Kandam",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q629060",
+   "label": "Gog and Magog",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q629219",
+   "label": "Kur",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q644341",
+   "label": "Hel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q652550",
+   "label": "Mount Meru",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q711659",
+   "label": "Hwan-guk",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q732344",
+   "label": "Pure land",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q743325",
+   "label": "Tamoanchan",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q784094",
+   "label": "Ancient Mesopotamian underworld",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q798391",
+   "label": "Mount Penglai",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q842785",
+   "label": "Blockula",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q855739",
+   "label": "Womb Realm",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q927617",
+   "label": "Baralku",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1005956",
+   "label": "Mount Buzhou",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1038508",
+   "label": "Bing Province",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1091243",
+   "label": "Labyrinth of Knossos",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1096244",
+   "label": "Ashihara no Nakatsukuni",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1142558",
+   "label": "Yomi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1145367",
+   "label": "Fusang",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1148498",
+   "label": "Trinovantum",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1187735",
+   "label": "Soul Society",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1201828",
+   "label": "Ryūgū-jō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1274963",
+   "label": "Navan Fort",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1329565",
+   "label": "Sukhavati",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1352587",
+   "label": "Zipangu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1586228",
+   "label": "Jambudvīpa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1591621",
+   "label": "Hawaiki",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1621526",
+   "label": "Chicomoztoc",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1644025",
+   "label": "hellmouth",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1648413",
+   "label": "Pacaritambo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1671400",
+   "label": "Empyrean",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1853612",
+   "label": "Sarras",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1898339",
+   "label": "Sambation",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1929769",
+   "label": "Land of Nod",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1941127",
+   "label": "Suvarnabhumi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2003405",
+   "label": "Tlalocan",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2027037",
+   "label": "Rainbow Bridge",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2068000",
+   "label": "Sanzu River",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2071095",
+   "label": "Atziluth",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2074590",
+   "label": "Bulu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2201663",
+   "label": "Land of Darkness",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2294755",
+   "label": "Hanan Pacha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2351561",
+   "label": "Uku Pacha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2352579",
+   "label": "Mount Mandara",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2362004",
+   "label": "Pātāla",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2377678",
+   "label": "Alatyr",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2402814",
+   "label": "As-Sirāt",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2575677",
+   "label": "Brahmapura",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2661360",
+   "label": "Kay Pacha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2725577",
+   "label": "Svarga",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2894911",
+   "label": "lake of fire",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2919807",
+   "label": "Tehom",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2985158",
+   "label": "Onogoroshima",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3192112",
+   "label": "Kalapa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3231835",
+   "label": "Amano-Iwato",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3356115",
+   "label": "Valland",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3470219",
+   "label": "Salsabil",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3566197",
+   "label": "Waq-Waq",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3595292",
+   "label": "Naraka",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3630026",
+   "label": "Vaitarna River",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3763922",
+   "label": "Garden of the Hesperides",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3783290",
+   "label": "Hara Berezaiti",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3892330",
+   "label": "Pallantium",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3976902",
+   "label": "Sumeru",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4301069",
+   "label": "Ocean of Milk",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4390095",
+   "label": "Rasā",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4705732",
+   "label": "Alaka",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4782937",
+   "label": "Amenti",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4805796",
+   "label": "Ashok Vatika",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4898113",
+   "label": "Bethulia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5174141",
+   "label": "cosmic ocean",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5653199",
+   "label": "happy hunting ground",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5682317",
+   "label": "Al-Kawthar",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6359921",
+   "label": "Kamyaka Forest",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6479809",
+   "label": "Lakshagraha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6544116",
+   "label": "Uçmag",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6568212",
+   "label": "Tamag",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6783223",
+   "label": "Mashu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7555425",
+   "label": "Ne-no-kuni",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7856408",
+   "label": "Turtle Island",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7942277",
+   "label": "Vourukasha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q8195074",
+   "label": "Kunlun",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q8843276",
+   "label": "Styx",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11060259",
+   "label": "Tokoyo no Kuni",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11639175",
+   "label": "Mayoiga",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q13081186",
+   "label": "Acheron",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q15649514",
+   "label": "Dvaita Forest",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q22084535",
+   "label": "Yomotsuhirasaka",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q55675942",
+   "label": "Manidvipa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q60969242",
+   "label": "Rivers of Paradise",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q125758286",
+   "label": "Kailasha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1129970",
+   "label": "Xibalba",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q390719",
+   "label": "Agartha",
+   "why": "unfit, or careless of a living people"
+  },
+  {
+   "id": "Q796020",
+   "label": "Santa's workshop",
+   "why": "unfit, or careless of a living people"
+  }
+ ],
+ "celtic-names": [
+  {
+   "id": "Q174396",
+   "label": "elf",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q244392",
+   "label": "leprechaun",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q256989",
+   "label": "Tochmarc Emire",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q263031",
+   "label": "Celtic polytheism",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q273112",
+   "label": "banshee",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q337619",
+   "label": "Acallam na Senórach",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q392085",
+   "label": "Alcis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q399113",
+   "label": "Táin Bó Cúailnge",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q403966",
+   "label": "Aided Óenfhir Aífe",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q451648",
+   "label": "Brian",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q465434",
+   "label": "Celtic deity",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q572381",
+   "label": "Iseult",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q615537",
+   "label": "Aobh",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q775332",
+   "label": "Fountain of Youth",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q813796",
+   "label": "Bedaius",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q836016",
+   "label": "Danuvius",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q878793",
+   "label": "Bith (mythology)",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q922685",
+   "label": "Cath Maige Tuired",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q992624",
+   "label": "Iarlles y Ffynnon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1026278",
+   "label": "Cailitin",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1121419",
+   "label": "Compert Con Culainn",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1131291",
+   "label": "king asleep in mountain",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1134199",
+   "label": "Ulster Cycle",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1145067",
+   "label": "Vindonnus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1162012",
+   "label": "Liath Macha and Dub Sainglend",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1185608",
+   "label": "Four Treasures of the Tuatha Dé Danann",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1209165",
+   "label": "The Pursuit of Diarmuid and Gráinne",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1326754",
+   "label": "swan maiden",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1427673",
+   "label": "Fled Bricrenn",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1575383",
+   "label": "Hanes Taliesin",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1584396",
+   "label": "Tochmarc Étaíne",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1667032",
+   "label": "Seven Heavens",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1882601",
+   "label": "The Boyhood Deeds of Fionn",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1922301",
+   "label": "Mesca Ulad",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2100426",
+   "label": "Poeninus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2143163",
+   "label": "Remscéla",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2273285",
+   "label": "Serglige Con Culainn",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2301005",
+   "label": "Mythological Cycle",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2463568",
+   "label": "Táin Bó Flidhais",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2577451",
+   "label": "Cycles of the Kings",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2616282",
+   "label": "loathly lady",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2899047",
+   "label": "Lero",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3173830",
+   "label": "Les Lavandières",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3400089",
+   "label": "Thirteen Treasures of the Island of Britain",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3638559",
+   "label": "Bergimus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3848891",
+   "label": "Cantabrian mythology",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7382460",
+   "label": "Fenian Cycle",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q13131031",
+   "label": "Rhita Gawr",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q60845817",
+   "label": "Sidh",
+   "why": "not of the theme, or not ours to list"
+  }
+ ],
+ "norse-names": [
+  {
+   "id": "Q179227",
+   "label": "Kólga",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q446601",
+   "label": "Hyndla",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q572358",
+   "label": "Trebeta",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q587350",
+   "label": "Gandalf",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q609434",
+   "label": "Vé",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q675304",
+   "label": "Muspell",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q688566",
+   "label": "Kári",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1076478",
+   "label": "Sigrdrífa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1152356",
+   "label": "Ninus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1477129",
+   "label": "seeress",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1699370",
+   "label": "Skrymir",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1789846",
+   "label": "Bøyg",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1845668",
+   "label": "Magni",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2039590",
+   "label": "Signy",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2293225",
+   "label": "atter",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2481558",
+   "label": "Fin",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2573198",
+   "label": "Annar",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2646410",
+   "label": "Alfrigg",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2646624",
+   "label": "Váli",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3305838",
+   "label": "Menglöðr",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3612845",
+   "label": "Almáttki áss",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3617431",
+   "label": "Angul",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5213729",
+   "label": "Dan I of Denmark",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5841449",
+   "label": "Humblus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6624619",
+   "label": "list of jötnar in Norse mythology",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6684755",
+   "label": "Lotherus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11969058",
+   "label": "Fjalar",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12318681",
+   "label": "Ivaldi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16513995",
+   "label": "Þorgerðr Hölgabrúðr",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16573492",
+   "label": "Gunnar",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q18211476",
+   "label": "sister-wife of Njörðr",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q80190608",
+   "label": "Ölrún",
+   "why": "not of the theme, or not ours to list"
+  }
+ ],
+ "egyptian-gods": [
+  {
+   "id": "Q319772",
+   "label": "Abesh",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q363767",
+   "label": "Harmachis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q383259",
+   "label": "Amenhotep, son of Hapu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q399759",
+   "label": "Aha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q683820",
+   "label": "Heru-ur",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q810595",
+   "label": "Basty",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1141220",
+   "label": "Hapy (Son of Horus)",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1151016",
+   "label": "Her-sema-tawy",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1386068",
+   "label": "Rekhyt bird",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1411968",
+   "label": "Hauhet",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1417365",
+   "label": "Khor-akhti",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1418931",
+   "label": "Ra-Horakhty",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1493460",
+   "label": "Tenemu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1585275",
+   "label": "Harendotes",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1598263",
+   "label": "Amun-Min",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1627804",
+   "label": "Heru-Behdeti",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1723406",
+   "label": "Kamutef",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1751561",
+   "label": "Kauket",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2271551",
+   "label": "Sepa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2403435",
+   "label": "Tenem",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3070897",
+   "label": "Fetket",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3140782",
+   "label": "Harsiesis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3410234",
+   "label": "Ptah-Sokar-Osiris",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3575327",
+   "label": "Zeus Ammon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7326528",
+   "label": "Aa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q9133532",
+   "label": "Assessors of Maat",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11959424",
+   "label": "Astennu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q21902313",
+   "label": "Behedety",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q104860808",
+   "label": "Perit",
+   "why": "not of the theme, or not ours to list"
+  }
+ ],
+ "greek-heroes": [
+  {
+   "id": "Q31537",
+   "label": "Thurimachus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q40730",
+   "label": "Demeter",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q116437",
+   "label": "Damocles",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q116642",
+   "label": "Polydora",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q142739",
+   "label": "Alcaeus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q166155",
+   "label": "Mestor",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q172549",
+   "label": "Aeolus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q176022",
+   "label": "Charilaus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q185670",
+   "label": "Echidna",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q204857",
+   "label": "Alector",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q206878",
+   "label": "Priapus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q239633",
+   "label": "Baubo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q279566",
+   "label": "Deipyle",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q284487",
+   "label": "Anaxibia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q290144",
+   "label": "Olympus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q305567",
+   "label": "Abaris the Hyperborean",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q305607",
+   "label": "Abas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q305614",
+   "label": "Abas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q311536",
+   "label": "Aristomachus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q337894",
+   "label": "Eteocles",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q368128",
+   "label": "Munitus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q368994",
+   "label": "Aglauros",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q370801",
+   "label": "Wendigo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q390348",
+   "label": "Agamede",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q392617",
+   "label": "Agenor",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q393054",
+   "label": "Agesilaus I",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q394074",
+   "label": "Agis I",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q397395",
+   "label": "Agron",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q406441",
+   "label": "Aepytus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q406443",
+   "label": "Aepytus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q409834",
+   "label": "Battus I of Cyrene",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q415628",
+   "label": "Acamas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q423424",
+   "label": "Actor",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q427171",
+   "label": "Antiphates",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q429064",
+   "label": "Agenor",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q429306",
+   "label": "Pallas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q440230",
+   "label": "Leon of Sparta",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q443432",
+   "label": "Lysimache",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q474879",
+   "label": "Amphilochus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q488558",
+   "label": "Anaxagoras",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q503500",
+   "label": "Andreus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q505171",
+   "label": "Butes",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q539123",
+   "label": "Persian Sibyl",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q575455",
+   "label": "Antigone",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q580862",
+   "label": "Antiope",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q581853",
+   "label": "Antiphates",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q582141",
+   "label": "Antiphus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q584492",
+   "label": "Aglaurus, daughter of Cecrops",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q603537",
+   "label": "Telestes",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q603937",
+   "label": "Aletes",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q604672",
+   "label": "Cycnus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q605797",
+   "label": "Aceso",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q618434",
+   "label": "Apheidas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q625051",
+   "label": "Crotus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q633041",
+   "label": "Archias of Corinth",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q638979",
+   "label": "Ilus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q647496",
+   "label": "Linus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q649476",
+   "label": "Argus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q673432",
+   "label": "Arcesilaus I of Cyrene",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q687206",
+   "label": "Epeius",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q696330",
+   "label": "Iphis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q715705",
+   "label": "Potnia Theron",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q744871",
+   "label": "Menoeceus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q752337",
+   "label": "Astydameia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q765456",
+   "label": "Laodamas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q786573",
+   "label": "Creon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q787120",
+   "label": "Automate",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q788268",
+   "label": "Memphis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q789715",
+   "label": "Auxo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q794091",
+   "label": "Clite",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q833826",
+   "label": "Nauplius",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q838767",
+   "label": "Polites",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q843382",
+   "label": "Psyche",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q858116",
+   "label": "Cepheus, King of Aethiopia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q869665",
+   "label": "Cretheus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q893473",
+   "label": "Calais",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q902517",
+   "label": "Daunus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q917719",
+   "label": "Sarpedon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q938228",
+   "label": "Thymoetes",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q969168",
+   "label": "Plexippus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q978017",
+   "label": "Glaucus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q978079",
+   "label": "Harmonia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q990991",
+   "label": "Astyoche",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1061554",
+   "label": "Polydorus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1066344",
+   "label": "Cycnus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1072573",
+   "label": "Niobe",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1081453",
+   "label": "Glaucus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1088978",
+   "label": "Chthonia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1094710",
+   "label": "Cycnus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1125985",
+   "label": "Snake Goddess",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1128887",
+   "label": "Eurytion",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1142062",
+   "label": "Evadne",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1145956",
+   "label": "Phoenix",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1146978",
+   "label": "Despoina",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1159894",
+   "label": "Sthenelas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1178176",
+   "label": "Menoeceus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1183342",
+   "label": "Deioneus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1186488",
+   "label": "Demonice",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1200671",
+   "label": "Lycus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1226883",
+   "label": "Diocles",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1235584",
+   "label": "Panopea",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1245211",
+   "label": "Thallo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1246185",
+   "label": "Thoas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1247318",
+   "label": "Cypselus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1258032",
+   "label": "Teleclus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1275070",
+   "label": "Larissa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1280725",
+   "label": "Echion",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1286112",
+   "label": "Sybotas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1294888",
+   "label": "Ascalaphus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1301972",
+   "label": "Butes",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1328260",
+   "label": "Eleusis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1331212",
+   "label": "Lycaon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1337820",
+   "label": "Alcmaeon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1340816",
+   "label": "Pheidon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1347046",
+   "label": "Epicaste",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1353815",
+   "label": "Erigone",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1367871",
+   "label": "Thoas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1372323",
+   "label": "Evenus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1378407",
+   "label": "Euryalus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1378556",
+   "label": "Eurypylus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1393416",
+   "label": "Lycus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1408258",
+   "label": "Agenor",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1421896",
+   "label": "Strophius",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1422648",
+   "label": "Aegialeus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1444498",
+   "label": "Cyanippus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1463103",
+   "label": "Medon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1471454",
+   "label": "Phineus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1471633",
+   "label": "Aloeus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1472590",
+   "label": "Leucippus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1474700",
+   "label": "Paphos",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1475386",
+   "label": "Ptolemy",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1477143",
+   "label": "Keltos",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1509662",
+   "label": "Cepheus, King of Tegea",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1513788",
+   "label": "Teucer, king of Troy",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1518328",
+   "label": "Phalces",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1525379",
+   "label": "Iphiclus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1538212",
+   "label": "Gorge",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1539632",
+   "label": "Pothos",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1544642",
+   "label": "Herophile",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1572248",
+   "label": "Protogeneia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1588440",
+   "label": "Eurypylus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1601938",
+   "label": "Laodamia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1606756",
+   "label": "Ancaeus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1636827",
+   "label": "Pelasgus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1638952",
+   "label": "Marathon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1641282",
+   "label": "Zeuxippe",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1657298",
+   "label": "Lelex",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1686620",
+   "label": "Eumelus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1688206",
+   "label": "Strymo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1723235",
+   "label": "Nicomachus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1774178",
+   "label": "Cleopatra",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1782641",
+   "label": "Acamas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1784645",
+   "label": "Coronus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1788541",
+   "label": "Tisamenus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1819543",
+   "label": "Leonteus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1821522",
+   "label": "Leucippus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1886507",
+   "label": "Merope",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1887300",
+   "label": "Mopsus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1919444",
+   "label": "Melissus of Crete",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1920680",
+   "label": "Menoetius",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1995551",
+   "label": "Thessalus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1995961",
+   "label": "Thalpius",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2048018",
+   "label": "Pallas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2067646",
+   "label": "Pisidice",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2071913",
+   "label": "Perses",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2102913",
+   "label": "Polycaon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2103073",
+   "label": "Polypoetes",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2108224",
+   "label": "Praxithea",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2196048",
+   "label": "Creusa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2250469",
+   "label": "Praxidice",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2298655",
+   "label": "Iphitus of Elis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2319713",
+   "label": "Hermanubis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2361827",
+   "label": "Targitaus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2365581",
+   "label": "Talos",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2420316",
+   "label": "Thestor",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2421647",
+   "label": "Thoas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2468258",
+   "label": "Hippodamia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2470261",
+   "label": "Miletus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2473937",
+   "label": "Actor",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2547185",
+   "label": "Agenor",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2597713",
+   "label": "Xanthippe",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2629041",
+   "label": "Phylacus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2632716",
+   "label": "Triopas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2633131",
+   "label": "Elpis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2640841",
+   "label": "Chalcodon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2647407",
+   "label": "Alcathous",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2718734",
+   "label": "Amphinomus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2731769",
+   "label": "Iphitus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2753233",
+   "label": "Corythus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2780953",
+   "label": "Clonius",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2823762",
+   "label": "Actor",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2974445",
+   "label": "Cithaeron",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2980441",
+   "label": "Clymene",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2980443",
+   "label": "Clymenus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3010239",
+   "label": "Cephalus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3028727",
+   "label": "Diomede",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3085116",
+   "label": "Pandora",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3274055",
+   "label": "Macaria",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3294469",
+   "label": "Adrastus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3314305",
+   "label": "Eucleia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3332905",
+   "label": "Melanippus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3539467",
+   "label": "Triopas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3559805",
+   "label": "Phintas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3676567",
+   "label": "Cydon",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3706015",
+   "label": "Dexamenus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3757460",
+   "label": "Galatea",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3874213",
+   "label": "Nephele",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3899862",
+   "label": "Periclymenus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3907401",
+   "label": "Polyxeinus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4056272",
+   "label": "Autolycus, son of Deimachus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4067134",
+   "label": "Antiphus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4089734",
+   "label": "Echion",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5676461",
+   "label": "Amphimachus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5723319",
+   "label": "Cydippe",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6038851",
+   "label": "Nauplius",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6072423",
+   "label": "Periboea",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6072426",
+   "label": "Periboea",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6081792",
+   "label": "Polyphontes",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6809117",
+   "label": "Megistias",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7102883",
+   "label": "Orithyia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7134950",
+   "label": "Nisus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7877819",
+   "label": "Lynceus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q8470507",
+   "label": "Deioneus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q9026462",
+   "label": "Macareus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q10265000",
+   "label": "Demonassa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11938698",
+   "label": "Nicippe",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11941123",
+   "label": "Periclymenus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12760056",
+   "label": "Theiodamas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12878573",
+   "label": "Cilla",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q13156677",
+   "label": "Butes",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q14321610",
+   "label": "Hybris",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q15077045",
+   "label": "Chione",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16516576",
+   "label": "Neileus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16879570",
+   "label": "Sesostris",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17138459",
+   "label": "Emathion",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17561739",
+   "label": "Myrina",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17581463",
+   "label": "Cleito",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q18470264",
+   "label": "Dia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q18551588",
+   "label": "Otus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q22965548",
+   "label": "Phorbas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1173681",
+   "label": "Coön",
+   "why": "unfit, or careless of a living people"
+  }
+ ],
+ "hindu-gods": [
+  {
+   "id": "Q59178",
+   "label": "Mahabali",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q241908",
+   "label": "Marichi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q357630",
+   "label": "Ādityas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q448351",
+   "label": "Apasmara",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q491813",
+   "label": "Andhaka",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q760003",
+   "label": "Bhadra",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q767687",
+   "label": "Ansa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q770448",
+   "label": "Pulastya",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q855089",
+   "label": "Bhrigu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q950298",
+   "label": "Rahu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1157763",
+   "label": "Daksha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1165101",
+   "label": "Danu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1230306",
+   "label": "Diti",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1291498",
+   "label": "gandharva",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1303641",
+   "label": "Namuchi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1324655",
+   "label": "Kāla",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1367259",
+   "label": "Ketu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1368474",
+   "label": "Hiraṇyakaśipu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1400481",
+   "label": "Nirṛti",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1629059",
+   "label": "Ribhus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1656495",
+   "label": "Ila",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1722818",
+   "label": "Kāmākṣī",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1789401",
+   "label": "Matrikas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1939506",
+   "label": "Bhagavatī",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2072991",
+   "label": "Bhārat Mātā",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2118331",
+   "label": "Trisiras",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2342528",
+   "label": "Sarama",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2361316",
+   "label": "Prahlada",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2479214",
+   "label": "Anasuya",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2576197",
+   "label": "Hiraṇyākṣa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2625996",
+   "label": "Taraka",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2628783",
+   "label": "Ammāvaru",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2671565",
+   "label": "Navadurgā",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2723173",
+   "label": "Sudarshana Chakra",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2725716",
+   "label": "Lava",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2725781",
+   "label": "Kusha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2730903",
+   "label": "Janbai",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2769527",
+   "label": "Modheshwari",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2978483",
+   "label": "Khara",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2997716",
+   "label": "Vishvaksena",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3005682",
+   "label": "Namagiri",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3115610",
+   "label": "Kannagi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3181891",
+   "label": "Narakasura",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3269155",
+   "label": "Banasura",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3317166",
+   "label": "Mitra–Varuna",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3333999",
+   "label": "Mushaka",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3345994",
+   "label": "Ashta Lakshmi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3351524",
+   "label": "Alakshmi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3401389",
+   "label": "Prasuti",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3524835",
+   "label": "Karuppannaswamy",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3609023",
+   "label": "Nandni Mata",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3635299",
+   "label": "Ramdev Pir",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3636069",
+   "label": "Holikā",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4076191",
+   "label": "Bala Krishna",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4260579",
+   "label": "Virochana",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4344449",
+   "label": "Panchayatana puja",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4451421",
+   "label": "Tapati",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4682614",
+   "label": "Adi Parashakti",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4682860",
+   "label": "Adimurti",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4784169",
+   "label": "Aranyani",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4803509",
+   "label": "Asanbibi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4804575",
+   "label": "Ashapura Mata",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4849701",
+   "label": "Bala Tripurasundari",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4853335",
+   "label": "Mata Bambar Baini",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4856231",
+   "label": "Banka-Mundi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4902234",
+   "label": "Bhutamata",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4915467",
+   "label": "Bipodtarini Devi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4985071",
+   "label": "Budhi Pallien",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5070988",
+   "label": "Chandbibi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5089803",
+   "label": "Chelamma",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5268237",
+   "label": "Dewi Danu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5350292",
+   "label": "Ekanamsha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5350628",
+   "label": "Ekvira",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5584300",
+   "label": "Gopinath",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5673925",
+   "label": "Harsidhhi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5856796",
+   "label": "Sinivali",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6080729",
+   "label": "Ishwari",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6319254",
+   "label": "Jvarasura",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6432637",
+   "label": "Korravai",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6474325",
+   "label": "Lajja Gauri",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6479899",
+   "label": "Lakshmi Narayan",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6721064",
+   "label": "Maalikapurathamma",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6933407",
+   "label": "Mukasura",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6943907",
+   "label": "Muthyalamma",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6950644",
+   "label": "Mārtanda",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6958886",
+   "label": "Nagnechiya Maa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7168954",
+   "label": "Periyāchī",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7188303",
+   "label": "Phul Mata",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7234931",
+   "label": "Pothuraju",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7289189",
+   "label": "Rambha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7292630",
+   "label": "Ranganayaki",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7377524",
+   "label": "Rudras",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7408523",
+   "label": "Samaleśvarī",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7489026",
+   "label": "Śāntādurgā",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7490588",
+   "label": "Śāstā",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7645419",
+   "label": "Śūrapadmā",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7653985",
+   "label": "Swasthani",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7843885",
+   "label": "Tripurantaka",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7916399",
+   "label": "Vāsavī Kanyakā Parameśvarī",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7932340",
+   "label": "Yogamāyā",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q8054382",
+   "label": "Yogeshwari",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q9249600",
+   "label": "Jyeṣṭhā",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11308666",
+   "label": "Sinhika",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11564663",
+   "label": "Kaushiki",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12422779",
+   "label": "Khyati",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12508163",
+   "label": "Ratih",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12512311",
+   "label": "Shatarupa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12931914",
+   "label": "Pidari",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12974266",
+   "label": "Isakki",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q13009073",
+   "label": "Vakula Devi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q13113963",
+   "label": "Kadangot Makkam",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q14757699",
+   "label": "Devi Kanya Kumari",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q15651202",
+   "label": "Panchakanya",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q15706677",
+   "label": "Ashta Bhairavar",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q15927971",
+   "label": "Parṇa-śāvari",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16041401",
+   "label": "Dhara",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16058229",
+   "label": "Agneya",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16136808",
+   "label": "Ghantakarnan",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16275233",
+   "label": "consorts of Ganesha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16278694",
+   "label": "Mahalasa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16280145",
+   "label": "Nīladevī",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16964006",
+   "label": "Nikumbha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17005399",
+   "label": "Balambika",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17049434",
+   "label": "Batara Guru",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17064714",
+   "label": "Rama in Jainism",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17070267",
+   "label": "Viraj",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17239898",
+   "label": "Gayasura",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q18126247",
+   "label": "Jayanta",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q19595638",
+   "label": "Shivadooti",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q19882230",
+   "label": "Banai",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q19895307",
+   "label": "Polerammā",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q22906043",
+   "label": "Jyoti",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q24912862",
+   "label": "Durgasur",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q24937085",
+   "label": "Maa Shoolini",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q25586678",
+   "label": "Poomala bhagavathy",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q28945644",
+   "label": "Kubjika",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q42309527",
+   "label": "Vallī",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q47142482",
+   "label": "Manda",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q48729340",
+   "label": "Dhisana",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q55614823",
+   "label": "Jaganmata",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q55631138",
+   "label": "Rakteswari",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q56759767",
+   "label": "Mookambika",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q57446991",
+   "label": "Suswani Mata",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q65537499",
+   "label": "Vaishnavi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q106829254",
+   "label": "Momai",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q107537325",
+   "label": "Vrishabhanu",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q112612210",
+   "label": "Raktadantika",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q114088415",
+   "label": "Vyomasura",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q118902899",
+   "label": "Karumariamman",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q123018476",
+   "label": "Angala Devi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q123018609",
+   "label": "Nagalakshmi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q125422957",
+   "label": "Vināyakī",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q126177029",
+   "label": "Akilandeswari",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q134696426",
+   "label": "Taleju bhawani",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q141083934",
+   "label": "Rohini",
+   "why": "not of the theme, or not ours to list"
+  }
+ ],
+ "holy-days": [
+  {
+   "id": "Q12874",
+   "label": "Les Santes",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q26314",
+   "label": "Eleusinian Mysteries",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q29278",
+   "label": "St. Martin's Day",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q75673",
+   "label": "bar and bat mitzvah",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q139758",
+   "label": "Feast of Christ the King",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q152771",
+   "label": "Presentation of Jesus at the Temple",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q153043",
+   "label": "Feast of Saints Peter and Paul",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q188468",
+   "label": "ancient Olympic Games",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q200982",
+   "label": "Walpurgis Night",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q207213",
+   "label": "Saturnalia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q260881",
+   "label": "Kötztinger Pfingstritt",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q339689",
+   "label": "Anthesteria",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q445955",
+   "label": "Fontinalia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q460113",
+   "label": "Amburbia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q474831",
+   "label": "Amphidromia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q475914",
+   "label": "Stations of the Resurrection",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q477741",
+   "label": "Matralia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q527006",
+   "label": "Nemean Games",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q574807",
+   "label": "Dionysia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q600889",
+   "label": "Solemnity of Mary, Mother of God",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q605458",
+   "label": "Heraean Games",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q614734",
+   "label": "Lykaia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q649128",
+   "label": "Pythian Games",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q671192",
+   "label": "Compitalia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q675181",
+   "label": "Isthmian Games",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q685394",
+   "label": "Thargelia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q685602",
+   "label": "Floralia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q719651",
+   "label": "St. Barbara Day",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q829919",
+   "label": "San Fermín",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q901397",
+   "label": "Conversion of Paul the Apostle",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q928653",
+   "label": "Festa del Redentore",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q947100",
+   "label": "Liberalia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q959916",
+   "label": "Equirria",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q972803",
+   "label": "Agonalia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1107928",
+   "label": "Quirinalia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1128065",
+   "label": "Epulum Jovis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1173073",
+   "label": "Navigium Isidis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1221069",
+   "label": "St. Peter in Chains",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1236370",
+   "label": "Bonfires of Saint John in Alicante",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1238731",
+   "label": "vigil",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1323616",
+   "label": "Caprotinia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1358870",
+   "label": "Queen of Heaven",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1359602",
+   "label": "Sports Day",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1367629",
+   "label": "ancient Roman festival",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1369701",
+   "label": "Conversion of St Paul",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1408533",
+   "label": "October Horse",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1418137",
+   "label": "Gelede",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1418787",
+   "label": "St. Knut's Day",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1501703",
+   "label": "Sementivae",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1512337",
+   "label": "Easter Sunday",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1537037",
+   "label": "Feast of the Holy Name of Mary",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1544847",
+   "label": "Regifugium",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1547788",
+   "label": "Mysteries of Osiris",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1595338",
+   "label": "Jacobean Holy Year",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1600879",
+   "label": "Lenaia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1618905",
+   "label": "Skira",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1621783",
+   "label": "Solemnity",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1641521",
+   "label": "Mourning of Muharram",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1730891",
+   "label": "St. Thomas's Day",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1751963",
+   "label": "Feast of the Ass",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1776288",
+   "label": "Poplifugia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1788178",
+   "label": "Finding of the True Cross",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1811302",
+   "label": "Boedromia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1897717",
+   "label": "Marian feast days",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1920049",
+   "label": "Tubilustrium",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1929272",
+   "label": "Carmentalia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1969313",
+   "label": "Ludi Romani",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2032224",
+   "label": "Oculi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2208328",
+   "label": "Fornacalia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2302154",
+   "label": "Misericordia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2307024",
+   "label": "Feast of the Circumcision of Christ",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2391718",
+   "label": "Opiconsivia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2506218",
+   "label": "Descending Day of Lord Buddha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2511873",
+   "label": "Decollation of John the Baptist",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2565716",
+   "label": "Feast of the Sacred Heart",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2576064",
+   "label": "Feast of the Holy Name of Jesus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2629762",
+   "label": "Summer services",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2635159",
+   "label": "Exaudi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2638602",
+   "label": "Memorial of Christ's Death",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2671446",
+   "label": "Sinulog festival",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2703710",
+   "label": "Christmas Day",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2734385",
+   "label": "Apaturia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2742233",
+   "label": "Munichia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2920722",
+   "label": "Nittel Nacht",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2983261",
+   "label": "Soroki",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3025298",
+   "label": "Second Sunday of Advent",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3092917",
+   "label": "Fêtes de Bayonne",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3106381",
+   "label": "Elaphebolia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3145002",
+   "label": "Heracleia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3317559",
+   "label": "Fatimiyya",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3355023",
+   "label": "Pyanopsia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3360406",
+   "label": "Paganalia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3381319",
+   "label": "Second Sunday of Lent",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3413631",
+   "label": "fourth Advent Sunday",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3441599",
+   "label": "Delia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3538509",
+   "label": "Feast of the Immaculate Conception",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3558603",
+   "label": "Diasia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3743957",
+   "label": "Festival of Saint Agatha (Catania)",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3870479",
+   "label": "Nativity of St. John the Baptist",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3899741",
+   "label": "Celestinian Forgiveness",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4069073",
+   "label": "Dormition of the Mother of God",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4087807",
+   "label": "Feast of the Annunciation",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4115762",
+   "label": "Omar Koshan",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4158133",
+   "label": "Peter and Fevronia Day",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4165972",
+   "label": "Fifth Sunday of Easter.",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4981137",
+   "label": "Rogate",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4990671",
+   "label": "Círio de Nazaré",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5256289",
+   "label": "Fourth Sunday of Easter",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5383138",
+   "label": "Epiphany season",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5439547",
+   "label": "Feast of the Guardian Angels(October 2)",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5447340",
+   "label": "Fiesta de la Candelaria",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5620353",
+   "label": "Guru Gaddi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5758552",
+   "label": "Volturnalia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5829324",
+   "label": "Eleutheria",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5907204",
+   "label": "Hosay",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6408072",
+   "label": "Regaip",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6484291",
+   "label": "Islamic holidays",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6505620",
+   "label": "Shab-e-Barat",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6511221",
+   "label": "Eid Al-Mubarak",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7088502",
+   "label": "Olokun Festival",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7278814",
+   "label": "Akhiri Chahar Shambah",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7289735",
+   "label": "Ramman",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7418539",
+   "label": "Sanjhi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q10265934",
+   "label": "Día de Reyes",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12864986",
+   "label": "Saint Theodore's Day",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12877855",
+   "label": "Theoxenia",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q13177238",
+   "label": "April 8, 2012",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q13409860",
+   "label": "Chair of Saint Peter",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q15334955",
+   "label": "Mōdraniht",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q15645154",
+   "label": "Eid",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16113327",
+   "label": "Sudamja",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16345168",
+   "label": "Durga Puja in Kolkata",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16834937",
+   "label": "Elevation of the Holy Cross",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16873812",
+   "label": "Ganga puja",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16963574",
+   "label": "Kandil",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17064941",
+   "label": "Kharchi puja",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17386635",
+   "label": "Perunove",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17923314",
+   "label": "April 20, 2014",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17982857",
+   "label": "March 31, 2013",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q19559318",
+   "label": "Store bededag",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q19617546",
+   "label": "April 8, 2007",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q19618036",
+   "label": "March 23, 2008",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q19764670",
+   "label": "April 5, 2015",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q22663044",
+   "label": "March 27, 2005",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q22663416",
+   "label": "April 16, 2006",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q22663773",
+   "label": "April 12, 2009",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q22664000",
+   "label": "April 4, 2010",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q22664315",
+   "label": "April 24, 2011",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q22907152",
+   "label": "mysteries of Isis",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q24713917",
+   "label": "March 27, 2016",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q28136810",
+   "label": "Galdan Namchot",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q33122540",
+   "label": "April 16, 2017",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q39086559",
+   "label": "Chilam Joshi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q45920074",
+   "label": "April 1, 2018",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q48727124",
+   "label": "Coconut day",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q50360872",
+   "label": "Dosmoche",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q55037361",
+   "label": "Laylat al-Jaiza",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q57350053",
+   "label": "April 21, 2019",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q85769095",
+   "label": "Imoinu Iratpa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q88000458",
+   "label": "Bibi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q120403066",
+   "label": "Cascamorras",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q124328397",
+   "label": "Ram Mandir Prana Pratishtha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q234915",
+   "label": "Hajj",
+   "why": "not of the theme, or not ours to list"
+  }
+ ],
+ "places-of-worship": [
+  {
+   "id": "Q16966",
+   "label": "domus",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q44372",
+   "label": "Five Mountain System",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q44422",
+   "label": "Ten temples",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q94498",
+   "label": "kagura-den",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q125992",
+   "label": "Lantern of the Dead",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q184698",
+   "label": "tithe barn",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q303808",
+   "label": "Holy Sepulchre chapel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q386952",
+   "label": "dzong",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q446828",
+   "label": "chapel of Loreto",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q583098",
+   "label": "Buddha footprint",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q583593",
+   "label": "conjuratory",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q599411",
+   "label": "mine cathedral",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q644930",
+   "label": "mission sui iuris",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q658645",
+   "label": "charnel house",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q661441",
+   "label": "kongsi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q668130",
+   "label": "provosty",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q683038",
+   "label": "pseudobasilica",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q683857",
+   "label": "battle chapel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q684592",
+   "label": "Vajrasana Pagoda",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q693842",
+   "label": "votive church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q723330",
+   "label": "utaki",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q731966",
+   "label": "nymphaeum",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q744296",
+   "label": "wooden church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q746546",
+   "label": "Astana",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q747399",
+   "label": "tekiyeh",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q760273",
+   "label": "Nemeton",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q785675",
+   "label": "road church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q808251",
+   "label": "bark sanctuary",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q831219",
+   "label": "house of prayer",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q836412",
+   "label": "Schoenstatt Shrine",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q846659",
+   "label": "Jewish cemetery",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q925348",
+   "label": "Maria chapel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q974127",
+   "label": "Lak Mueang",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1034612",
+   "label": "Capilla abierta",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1048855",
+   "label": "Teocalli",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1074971",
+   "label": "jingū-ji",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1084697",
+   "label": "bodaiji",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1091037",
+   "label": "chorten",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1094192",
+   "label": "domus ecclesiae",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1102318",
+   "label": "clootie well",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1103381",
+   "label": "Kalachakra stupa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1135214",
+   "label": "wool church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1147328",
+   "label": "Mahavira Hall",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1157739",
+   "label": "Tower of Silence",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1173029",
+   "label": "Palisade church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1207757",
+   "label": "provincial temple",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1225375",
+   "label": "Necessarium",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1227673",
+   "label": "willow church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1244038",
+   "label": "village church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1245527",
+   "label": "dormitorium",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1402845",
+   "label": "fieldstone church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1424583",
+   "label": "sepulchral chapel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1457501",
+   "label": "cemetery chapel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1494386",
+   "label": "garrison church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1589502",
+   "label": "Main Church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1591637",
+   "label": "Havitta",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1594905",
+   "label": "Church of the Holy Spirit",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1617500",
+   "label": "hieron",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1639354",
+   "label": "Simultaneum",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1701174",
+   "label": "monastery ruins",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1708908",
+   "label": "Cyclist churches",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1711334",
+   "label": "youth church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1743078",
+   "label": "church ship",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1744120",
+   "label": "ovoo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1746003",
+   "label": "enclosed religious order",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1752364",
+   "label": "abaton",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1803044",
+   "label": "Gotland country church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1817647",
+   "label": "clandestine church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1824509",
+   "label": "Spanish missions in California",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1868840",
+   "label": "churches of Friesland",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1999361",
+   "label": "Normalkirche of Schinkel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2058687",
+   "label": "temporary church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2142152",
+   "label": "temple",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2151555",
+   "label": "stolp church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2196917",
+   "label": "church chapel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2213652",
+   "label": "sacrament chapel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2228417",
+   "label": "Waterstaat church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2236296",
+   "label": "Leopold Church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2244918",
+   "label": "Walloon church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2262049",
+   "label": "cellarium",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2311284",
+   "label": "hospital church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2361229",
+   "label": "block-pillar church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2495054",
+   "label": "octagonal churches in Norway",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2496382",
+   "label": "university church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2503132",
+   "label": "border church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2538262",
+   "label": "Wabet",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2596189",
+   "label": "calefactory",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2654257",
+   "label": "Triveni Sangam",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2680997",
+   "label": "Hall of Four Heavenly Kings",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2713614",
+   "label": "Marian column",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2871500",
+   "label": "Augusteum",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q2896738",
+   "label": "Benten-dō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3024331",
+   "label": "Templar Commandery",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3141900",
+   "label": "Buddhist temple in Japan",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3192000",
+   "label": "kaisan-dō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3208559",
+   "label": "Candomblé terreiro",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3308336",
+   "label": "Pathi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3352470",
+   "label": "mazar",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3399928",
+   "label": "alcove chapel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3402326",
+   "label": "prepositura",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3586150",
+   "label": "central-plan church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3674539",
+   "label": "Stranger churches",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3699034",
+   "label": "Byzantine cubes in Sicily",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3884394",
+   "label": "parochial patronage",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q3909778",
+   "label": "nuragic holy well",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4144531",
+   "label": "high place",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4357838",
+   "label": "long church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4413022",
+   "label": "Central-plan church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4536559",
+   "label": "Pagan sanctuaries of ancient Slavs",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4586781",
+   "label": "Royal Peculiar",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4846867",
+   "label": "basilica",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q4869092",
+   "label": "Bathtub Madonna",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5065670",
+   "label": "Cetiya",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5127786",
+   "label": "Clas",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5136625",
+   "label": "Cluniac priories in Britain",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5152869",
+   "label": "Commissioners' church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5507555",
+   "label": "Fujizuka",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5748474",
+   "label": "Capilla posa",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q5766476",
+   "label": "Hindu pilgrimage site",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6028970",
+   "label": "namazgâh",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6057310",
+   "label": "peirón",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6163881",
+   "label": "visit",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6409616",
+   "label": "saqanefar",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6451172",
+   "label": "morgue",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6516060",
+   "label": "Calvary in Miadziel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6743471",
+   "label": "Shejitan",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6781031",
+   "label": "Mary garden",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q6800982",
+   "label": "Heroic Martyrs Shrine",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7244730",
+   "label": "Lhakhang",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7250428",
+   "label": "held out",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7289329",
+   "label": "Ramdwara",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7370202",
+   "label": "rota",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7406600",
+   "label": "Salvation Army corps",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7426457",
+   "label": "Satra",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7573425",
+   "label": "Spanish missions in Trinidad",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7654661",
+   "label": "temple",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7673025",
+   "label": "tabernacle",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7883906",
+   "label": "Chaplaincy",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q7990652",
+   "label": "wharenui",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q8256049",
+   "label": "camarín",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q9769742",
+   "label": "tatchū",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q10158536",
+   "label": "Ankoku-ji",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q10296751",
+   "label": "Xi Zi Pagoda",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q10297104",
+   "label": "nagekomi-dera",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q10310653",
+   "label": "Wufengta",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q10565932",
+   "label": "reijō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q10586368",
+   "label": "mission hall",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q10607896",
+   "label": "offering site",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q10631691",
+   "label": "Catholic pilgrimage church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q10691875",
+   "label": "Tegnér church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q10729920",
+   "label": "monastery houses of refuge",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q10901138",
+   "label": "chokugan-ji",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11072327",
+   "label": "martyrs' shrine  in Taiwan",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11283395",
+   "label": "hydrangea temple",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11331347",
+   "label": "calvary",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11357687",
+   "label": "three-storied pagoda",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11372713",
+   "label": "five-storied pagoda",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11377515",
+   "label": "dō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11396755",
+   "label": "bettō-ji",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11435234",
+   "label": "daishi-dō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11458051",
+   "label": "jisha",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11481657",
+   "label": "jōgyō-zanmai-dō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11495906",
+   "label": "ordination platform",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11519671",
+   "label": "matsuji",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11532584",
+   "label": "sotōba",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11547504",
+   "label": "Bishamon-dō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11555314",
+   "label": "hokke-dō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11572011",
+   "label": "Neko-dera",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11582430",
+   "label": "sōrintō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11608094",
+   "label": "enkiri-dera",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11622438",
+   "label": "Yakushidō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11644528",
+   "label": "Shaka-dō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11657414",
+   "label": "Amida-dō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11740167",
+   "label": "kloyz",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11784935",
+   "label": "eastern orthodox monastery",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q11853566",
+   "label": "Abandoned church building",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12150725",
+   "label": "Sataniv Holy Trinity convent",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12539846",
+   "label": "dagoba",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12582345",
+   "label": "gamyo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12661150",
+   "label": "column shrine",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q12810851",
+   "label": "mevlevihane",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q13093353",
+   "label": "Grottoes of Mary",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q13171684",
+   "label": "mugkhona",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q13516779",
+   "label": "Karumadikkuttan",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q14544280",
+   "label": "chantry chapel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q14552192",
+   "label": "chapel-shrine",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q15135589",
+   "label": "pilgrimage site",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16473426",
+   "label": "roofed pole",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16571008",
+   "label": "Leachta",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q16745120",
+   "label": "election church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17194083",
+   "label": "haijo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17269104",
+   "label": "chaplain house",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17485079",
+   "label": "church ruin",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q17992799",
+   "label": "jibutsudō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q18159445",
+   "label": "chedi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q19115949",
+   "label": "Dongyue Temple",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q20064854",
+   "label": "pilgrimage church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q20155602",
+   "label": "Bothros",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q20180957",
+   "label": "cruciform church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q21584825",
+   "label": "auberge",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q21815973",
+   "label": "gate chapel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q21850178",
+   "label": "sanctuary",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q24398318",
+   "label": "religious building",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q24887803",
+   "label": "Taishi-dō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q25391233",
+   "label": "processional chapel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q25520378",
+   "label": "Ottoman tekke",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q26268597",
+   "label": "Hall of Guru",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q28195071",
+   "label": "double church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q30941226",
+   "label": "Ci Shrine",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q31212908",
+   "label": "Verlässlich geöffnete Kirchen",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q35834230",
+   "label": "maqam",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q42307250",
+   "label": "monastery inn",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q55317884",
+   "label": "humilladero",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q55322464",
+   "label": "santuco",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q56750657",
+   "label": "hermitage church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q56750734",
+   "label": "chancel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q61726887",
+   "label": "court church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q63080946",
+   "label": "Bell tower (Chinese Buddhism)",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q65064614",
+   "label": "Hall of Sangharama Palace",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q65064648",
+   "label": "Arhat Hall",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q65156015",
+   "label": "khurul",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q65562265",
+   "label": "Hermitage of San Miguel de Arretxinaga",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q65954323",
+   "label": "tree shrine",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q72926449",
+   "label": "church tower",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q98150223",
+   "label": "Japanese stone pagoda",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q98446088",
+   "label": "Kreuzschlepper",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q102444912",
+   "label": "mandi",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q105213328",
+   "label": "statue of John of Nepomuk",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q106164755",
+   "label": "Marradas's column shrine",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q107632347",
+   "label": "house-shaped shrine",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q108938561",
+   "label": "house of worship",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q109857419",
+   "label": "saqakhaneh",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q111314276",
+   "label": "tree chapel",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q111474217",
+   "label": "pieve",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q113954029",
+   "label": "convict",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q115901913",
+   "label": "Pir",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q116214645",
+   "label": "Benedictine monastery",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q123402576",
+   "label": "meetinghouse of The Church of Jesus Christ of Latter-day Saints",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q124693942",
+   "label": "oku-no-in",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q124833319",
+   "label": "Myo",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q125246073",
+   "label": "sazae-dō",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q125858026",
+   "label": "conventual church",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q127420275",
+   "label": "sacred enclosure",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q135192868",
+   "label": "Keramat",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q139842510",
+   "label": "Ara",
+   "why": "not of the theme, or not ours to list"
+  },
+  {
+   "id": "Q1303187",
+   "label": "held out",
+   "why": "held out by public-clean"
+  }
+ ]
+}

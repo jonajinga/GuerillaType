@@ -16,13 +16,23 @@
    Wikidata's data is CC0 1.0. Requests go one at a time, a few seconds
    apart, with a User-Agent that names the site and its contact page.
 
-   Usage: node scripts/wordlists/fetch-wikidata.mjs [slug ...]   (network) */
-import { writeFileSync, mkdirSync, rmSync } from "node:fs";
-import { gzipSync } from "node:zlib";
+   Wikidata now keeps a name written the same in many languages under
+   "mul", and takes the English label away: Bali, Malta, punk rock. A theme
+   that asks for an English label asks for either (asked). The snapshots
+   made before December 23, 2026 asked for the English one alone; --missed
+   asks only for what they passed over, and adds it, touching nothing that
+   is there. The snapshot then says when and with what query (`missed`),
+   and marks each item `late`, so that the build never lets one take the
+   place of an entry that was there, or push one past a list's end.
+
+   Usage: node scripts/wordlists/fetch-wikidata.mjs [--missed] [slug ...]   (network) */
+import { writeFileSync, mkdirSync, rmSync, existsSync, readFileSync } from "node:fs";
+import { gzipSync, gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { THEMES, LANGS } from "./themes.mjs";
+import { ALSO } from "./also.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENDPOINT = "https://query.wikidata.org/sparql";
@@ -51,11 +61,17 @@ async function sparql(query) {
 }
 const qid = (v) => v.replace("http://www.wikidata.org/entity/", "");
 
+const ENGLISH = 'FILTER(LANG(?en) = "en")';
+const asked = (body) => body.replaceAll(ENGLISH, 'FILTER(LANG(?en) IN ("en", "mul"))');
+/* The same, for the names that have no English label and one under "mul". */
+const named = (t) => (ALSO[t.slug] ? [`${PREFIX} SELECT DISTINCT ?i ?s ?taxon WHERE { VALUES ?i { ${ALSO[t.slug].split(" ").map((q) => "wd:" + q).join(" ")} } ?i wikibase:sitelinks ?s . OPTIONAL { ?i wdt:P225 ?taxon } }`] : []);
+export const missedQuery = (t) => [...named(t), ...[t.select || []].flat().filter((b) => b.includes(ENGLISH)).map((b) => `${PREFIX} SELECT DISTINCT ?i ?s ?n ?sym ?taxon WHERE { ${b.replaceAll(ENGLISH, 'FILTER(LANG(?en) = "mul") FILTER NOT EXISTS { ?i rdfs:label ?eng . FILTER(LANG(?eng) = "en") }')} }`)];
 /* One query, or one for each part of a theme too large for one. */
 export function itemsQuery(t) {
   if (t.clade) return [...cladeQueries(t.clade), ...(t.without ? cladeQueries(t.without) : []), generaQuery(["<each genus>"]).replace("wd:<each genus>", "<each genus, 200 at a time>")];
-  const one = (body) => `${PREFIX} SELECT DISTINCT ?i ?s ?n ?sym ?taxon WHERE { ${body} }`;
-  return Array.isArray(t.select) ? t.select.map(one) : one(t.select);
+  const one = (body) => `${PREFIX} SELECT DISTINCT ?i ?s ?n ?sym ?taxon WHERE { ${asked(body)} }`;
+  const own = [t.select].flat().map(one);
+  return ALSO[t.slug] || Array.isArray(t.select) ? [...own, ...named(t)] : own[0];
 }
 export function labelsQuery(ids) {
   return `${PREFIX} SELECT ?i ?l WHERE { VALUES ?i { ${ids.map((id) => "wd:" + id).join(" ")} } ?i rdfs:label ?l . FILTER(LANG(?l) IN (${CODES.map((c) => `"${c}"`).join(", ")})) }`;
@@ -126,17 +142,20 @@ async function walkClade(clade, without) {
   return rows.filter((b) => !aside.has(qid(b.i.value)));
 }
 
-const wanted = process.argv.slice(2);
+const readSnapshot = (slug) => { const p = join(HERE, "snapshots", `${slug}.json`); return existsSync(p) ? readFileSync(p, "utf8") : gunzipSync(readFileSync(p + ".gz")).toString("utf8"); };
+const missed = process.argv.includes("--missed"), wanted = process.argv.slice(2).filter((a) => a !== "--missed");
 const today = new Date().toISOString().slice(0, 10);
 mkdirSync(join(HERE, "snapshots"), { recursive: true });
-for (const t of THEMES.filter((x) => !wanted.length || wanted.includes(x.slug))) {
+for (const t of THEMES.filter((x) => (!wanted.length || wanted.includes(x.slug)) && (!missed || missedQuery(x).length))) {
   const rows = [];
-  if (t.clade) rows.push(...await walkClade(t.clade, t.without));
+  const before = missed ? JSON.parse(readSnapshot(t.slug)) : null, had = new Set(before ? before.items.map((i) => i.id) : []);
+  if (missed) for (const q of missedQuery(t)) { for (const b of await sparql(q)) if (!had.has(qid(b.i.value))) rows.push(b); await sleep(2000); }
+  else if (t.clade) rows.push(...await walkClade(t.clade, t.without));
   else for (const q of [itemsQuery(t)].flat()) { for (const b of await sparql(q)) rows.push(b); await sleep(2000); }
   const byId = new Map();
   for (const b of rows) {
     const id = qid(b.i.value);
-    const it = byId.get(id) || { id, sitelinks: 0 };
+    const it = byId.get(id) || { id, sitelinks: 0, ...(missed ? { late: true } : {}) };
     it.sitelinks = Math.max(it.sitelinks, Number(b.s ? b.s.value : 0));
     if (b.n) it.n = Number(b.n.value);
     if (b.sym) it.symbol = b.sym.value;
@@ -156,9 +175,11 @@ for (const t of THEMES.filter((x) => !wanted.length || wanted.includes(x.slug)))
     for (const b of await sparql(pagesQuery(ids.slice(k, k + 300)))) (byId.get(qid(b.i.value)).pages ||= []).push(b.w.value.slice(8).split(".")[0]);
   }
   for (const it of byId.values()) if (it.pages) it.pages = [...new Set(it.pages)].sort();
-  const items = [...byId.values()].map((it) => ({ ...it, labels: Object.fromEntries(Object.entries(it.labels || {}).sort(([a], [b]) => a.localeCompare(b))) }))
+  const items = [...(before ? before.items : []), ...[...byId.values()].map((it) => ({ ...it, labels: Object.fromEntries(Object.entries(it.labels || {}).sort(([a], [b]) => a.localeCompare(b))) }))]
     .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
-  const snap = {
+  if (before && !byId.size) { console.log(`${t.slug}: nothing missed`); await sleep(1000); continue; }
+  const { items: _, sha256: __, ...kept } = before || {};
+  const snap = before ? { ...kept, missed: { retrieved: today, itemsQuery: missedQuery(t), added: byId.size + ((before.missed || {}).added || 0) }, sha256: itemsHash(items) } : {
     theme: t.slug,
     source: "Wikidata (https://www.wikidata.org), CC0 1.0",
     endpoint: ENDPOINT,
@@ -175,6 +196,6 @@ for (const t of THEMES.filter((x) => !wanted.length || wanted.includes(x.slug)))
      languages. The SHA-256 is of the items, not of the file. */
   writeFileSync(join(HERE, "snapshots", `${t.slug}.json.gz`), gzipSync(text, { level: 9 }));
   rmSync(join(HERE, "snapshots", `${t.slug}.json`), { force: true });
-  console.log(`${t.slug}: ${items.length} items, ${items.filter((i) => i.labels.en).length} with an English label`);
+  console.log(`${missed ? `added ${byId.size}, ` : ""}${t.slug}: ${items.length} items, ${items.filter((i) => i.labels.en).length} with an English label`);
   await sleep(3000);
 }

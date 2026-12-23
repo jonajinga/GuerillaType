@@ -3,7 +3,7 @@
    in, then the languages whose list is deep enough to be offered by its
    best known too (engine/themed-lists.js). */
 export const TOP = 300;
-export const FAMILIES = [["medicine","Medicine and the body"],["science","Science"],["nature","Living things"],["places","Places"],["arts","The arts"],["food","Food"],["history","History"],["work","Law and work"],["culture","Culture"]];
+export const FAMILIES = [["medicine","Medicine and the body"],["science","Science"],["nature","Living things"],["places","Places"],["arts","The arts"],["food","Food"],["history","History"],["work","Law and work"],["sports","Sports and games"],["myth","Myth and legend"],["faith","Faith"],["culture","Culture"]];
 export const LIST_LANGS = {"en":"English","ar":"Arabic","nl":"Dutch","fr":"French","de":"German","id":"Indonesian","it":"Italian","pl":"Polish","pt":"Portuguese","ru":"Russian","es":"Spanish","tr":"Turkish","sci":"Scientific names"};
 export const THEMES = {
   "diseases": ["Diseases and disorders","medicine","en ar nl fr de id it pl pt ru es tr","en ar nl fr de id it pl pt ru es tr"],
@@ -27,7 +27,7 @@ export const THEMES = {
   "programming-languages": ["Programming languages","culture","en ar nl fr de id it pl pt es tr"],
   "gods": ["Gods of Greece and Rome","culture","en ar nl fr de id it pl pt ru es tr"],
   "languages": ["Languages of the world","culture","en ar nl fr de id it pl pt ru es tr"],
-  "sports": ["Sports","culture","en ar nl fr de id it pl pt ru es tr"],
+  "sports": ["Sports","sports","en ar nl fr de id it pl pt ru es tr"],
   "minerals": ["Minerals","science","en ar nl fr de id it pl pt ru es tr","en fr de it pl es tr"],
   "rocks": ["Rocks","science","en ar nl fr de id it pl pt ru es tr","en"],
   "landforms": ["Landforms","science","en ar nl fr de id it pl pt ru es tr"],
@@ -121,7 +121,7 @@ export const THEMES = {
   "breads": ["Breads","food","en ar fr de it ru es"],
   "cakes-sweets": ["Cakes and sweets","food","en ar nl fr de id it pl pt ru es tr"],
   "soups-sauces": ["Soups and sauces","food","en ar nl fr de id it pl pt ru es tr"],
-  "pasta": ["Pasta","food","en it"],
+  "pasta": ["Pasta","food","en fr it"],
   "dishes": ["Dishes of the world","food","en ar nl fr de id it pl pt ru es tr","en"],
   "kitchen-words": ["Words of the kitchen","food","en nl fr de es"],
   "historical-states": ["Lands and empires of the past","history","en ar nl fr de id it pl pt ru es tr","en ar nl fr de id it pl pt ru es tr"],
@@ -136,5 +136,25 @@ export const THEMES = {
   "occupations": ["Trades and occupations","work","en ar nl fr de id it pl pt ru es tr","en ar fr de ru es"],
   "tools": ["Tools","work","en ar nl fr de id it pl pt ru es"],
   "government": ["Government","work","en ar nl fr de it pl pt ru es tr"],
+  "board-games": ["Board games","sports","en"],
+  "card-games": ["Card games","sports","en de"],
+  "childrens-games": ["Children's games","sports","en"],
+  "chess-openings": ["Chess openings","sports","en nl fr de it ru es"],
+  "chess-terms": ["Words of chess","sports","en de ru"],
+  "martial-arts": ["Martial arts","sports","en fr de it pt ru es"],
+  "sports-positions": ["Positions in a team","sports","en"],
+  "sports-equipment": ["Sports equipment","sports","en nl fr de it pl ru es"],
+  "sports-terms": ["Words of sport","sports","en nl"],
+  "exercises": ["Exercises and gymnastics","sports","en nl de it pt"],
+  "greek-heroes": ["Names of the Greek myths","myth","en ar nl fr de id it pl pt ru es tr"],
+  "egyptian-gods": ["Gods of ancient Egypt","myth","en ar fr de it ru es tr"],
+  "norse-names": ["Names of the Norse myths","myth","en nl fr de it pl pt ru es tr"],
+  "celtic-names": ["Names of the Celtic myths","myth","en fr de it pt"],
+  "legendary-creatures": ["Creatures of legend","myth","en nl fr de it pl pt ru es"],
+  "legendary-places": ["Places of legend","myth","en es"],
+  "bible-books": ["Books of the Bible","faith","en fr de it pt"],
+  "hindu-gods": ["Hindu gods and goddesses","faith","en id"],
+  "holy-days": ["Holy days and festivals","faith","en fr de id ru es"],
+  "places-of-worship": ["Places of worship","faith","en"],
   "element-symbols": ["Element symbols","science",""],
 };

@@ -1218,6 +1218,11 @@
    "id": "Q217050",
    "label": "Late Antiquity",
    "why": "not of the theme"
+  },
+  {
+   "id": "Q139852790",
+   "label": "Horgen occidental",
+   "why": "not of the theme"
   }
  ],
  "battles": [
@@ -3731,6 +3736,21 @@
    "id": "Q6721755",
    "label": "MacBride Principles",
    "why": "not of the theme"
+  },
+  {
+   "id": "Q1131681",
+   "label": "GNU Affero General Public License",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28133964",
+   "label": "GeForce Now",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q133843575",
+   "label": "Verantwortung für Deutschland",
+   "why": "not of the theme"
   }
  ],
  "occupations": [
@@ -6084,6 +6104,11 @@
   {
    "id": "Q104526",
    "label": "pipe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20018402",
+   "label": "Tumi lambayeque",
    "why": "not of the theme"
   }
  ],

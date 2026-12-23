@@ -42,6 +42,67 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - GET /groups gives `fire`, the same for everyone in the camp, and no longer gives any member's minutes but the viewer's own. No query was added to it.
 - Start a race, Camp race, and Reading together are rows now, below the one thing to do.
 - CLAUDE.md and docs/rules.md: a camp's picture may use about a dozen flat colors, by the owner's decision of December 23, 2026.
+- The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.
+- 14 medium and 36 long. Its sources are pages of the National Park Service, of NASA, and of the National Archives.
+- The coordinating session read it twice. The first reading found two faults in the sample and was not signed; the second, of all 50 on the next day, found one, in 0048, whose month is left out (notes/long-facts/inventions-1.md).
+## Release TBA (names): names the older lists had passed over (2026-12-23)
+
+- About 4,200 entries in twelve languages join lists that were already here. No list loses its id, its order, or an entry, but for two Latin names that had stood among the common names of bats and frogs. French gains a list of pasta.
+- Two causes. Wikidata now keeps some names under a label for all languages and no English one, and the queries had asked for the English one alone. And some famous names are filed as something else: Los Angeles as a charter city, Seville as a municipality, Corsica as a region, the dog under a common name (scripts/wordlists/also.mjs).
+- `node scripts/wordlists/fetch-wikidata.mjs --missed` fetches only what was passed over, and marks it, so that the build never lets a late name take an earlier one's place.
+- Every name was read by two readers (notes/word-list-readings.md).
+
+## Release TBA (faith): myth and legend, and faith (2026-12-23)
+
+- Ten themes in two families kept apart. Myth and legend: names of the Greek, Norse, and Celtic myths, gods of ancient Egypt, creatures of legend, and places of legend. Faith: books of the Bible, Hindu gods and goddesses, holy days and festivals, and places of worship. They stand in scripts/wordlists/themes/faith.mjs, by Wikidata's own labels (CC0).
+- The books of the Bible are written out in full for five languages (scripts/wordlists/scripture.mjs), and a language has the list only when all 66 are there.
+- Left out: anything of a living faith under myth, names their own people hold should not be written or said, creatures of living peoples' beliefs, demons, and the lists of churches and sects. The surahs of the Quran are written out and held back, for a reason the file gives.
+- Every list was read whole, with the question whether a believer would find an entry careless, and a sample then measured (notes/word-list-readings.md).
+
+## Release TBA (games): sports and games (2026-12-23)
+
+- Ten themes in a family of their own, Sports and games (scripts/wordlists/themes/games.mjs), by Wikidata's own labels (CC0): board games, card games, children's games, chess openings, words of chess, martial arts, positions in a team, sports equipment, words of sport, and exercises. Sports, which stood in Culture, joins them. A name stands in a language only where that language's Wikipedia has an article on it.
+- A game that one company sells is left out. Toys are left out as a theme, since nearly all are products, and the words of betting are out of the words of sport.
+- Every list was read whole, and a sample then measured (notes/word-list-readings.md).
+
+## Release TBA (computing-lists): computing words (2026-12-23)
+
+- Four English lists: the parts of a computer and networking words, under Science, and file extensions and keyboard words, under Drills and collections. Written for the site and read by a second reader (notes/wordlist-sources.md, section 13). Programming languages by name has been a theme since release 602.
+
+## Release TBA (usage-lists): lists for spelling and usage (2026-12-23)
+
+- Twelve English lists under Drills and collections: homophones, words with accents, contractions, hyphenated words, abbreviations, palindromes, words that turn around, sound words, names for groups, word parts, silent letters, and double letters. Written for the site and read by a second reader (notes/wordlist-sources.md, section 13).
+- Spelling lists by grade are left out: no open source says which words belong to a grade.
+
+## Release TBA (book-lists): lists from the library's own books (2026-12-23)
+
+- 32 English lists in a group of their own, Writers and ages: the words of 24 writers, the words of seven ages from 1500 to 1935, and names from the novels. They are counted from src/data/books/ by scripts/wordlists/build-book-lists.mjs (notes/wordlist-sources.md, section 12).
+- Every list was read whole for insults and fragments; what was struck is in scripts/wordlists/hold/books.json.
+- The filter Kind on Word lists puts a list under Words of a language only when it is one. The medical roots and abbreviations had stood there; they are under Themes now.
+
+## Release TBA (code-lists): forty more code lists (2026-12-23)
+
+- Forty lists, from code-haskell to code-unix (6,717 entries), written fresh and read whole by a second reader (notes/wordlist-sources.md, section 11). Commands that destroy files or work are left out of Git, Unix, Vim, and Dockerfile.
+- None has a leaderboard: scripts/build-ranked-quotes.mjs now names the twenty lists with a board, where it took every code list the site shows. The guide says "a code list that has a board".
+- None has a challenge ladder or drills of its own either: 120 more rungs would make Challenges a third longer. The lists with a board are the ones with a ladder (src/_data/challenges.js, src/_data/drills.js).
+
+## Release TBA (medical-roots): medical word roots and abbreviations (2026-12-23)
+
+- Two English lists in Medicine and the body: medical-roots (615 beginnings and endings, each with its hyphen) and medical-abbreviations (355). Both were written for the site, since no database holds either under CC0 (notes/wordlist-sources.md, section 10), and a second reader read both whole.
+- Abbreviations that American guidance on safe prescribing asks people not to write are left out.
+
+## Release TBA (history): history, law, and work (2026-12-23)
+
+- Twelve themes in two families, History and Law and work (scripts/wordlists/themes/history.mjs): 142 lists, 74,732 entries, 10,486 of them in English, by Wikidata's own labels (CC0). A name stands in a language only where that language's Wikipedia has an article on it.
+- Wars and battles since 1946 are left out, as are crimes, slavery, and acts of hate. There is no list of rulers, since the repository names no person.
+- English, Spanish, and Portuguese were read whole. In the other languages the words of law and work, the ages, the wars, and the treaties were read whole, and the names of states, dynasties, peoples, cultures, and battles by sample (notes/word-list-readings.md).
+- The word for the kind is small or large by the language's rule, in scripts/wordlists/past-names.mjs. "Anasazi" joins the words no list may hold.
+## Release TBA (slips S4): a phone's two spaces (2026-12-22)
+
+- A phone may write two presses of Space as a period and a space. Read as typed, that was a wrong key and an early space, which since S3 passes over a word. It is read as the one space too many it was (engine/input-capture.js). Tried by sending the phone's own events; a hand test on a real phone is still owed.
+## Release TBA (slips S6): pages from before are asked to reload (2026-12-22)
+
+- 30 days after ranked runs line up, January 31, 2027, a run on a ticket that names the rule must have been typed by it. A page left open since before January 1 is told to reload. The date turns it on (`RANKED_LINES_ONLY`; the service may move it with `JUDGE_LINES_ONLY`), so this can be joined any time before.
 
 ## Release TBA (class-lesson): a lesson on the big screen (2026-12-23)
 

@@ -4648,6 +4648,11 @@
    "label": "Geosciurus inauris",
    "why": "a Latin name standing in for a common one",
    "lang": "tr"
+  },
+  {
+   "id": "Q15978631",
+   "label": "Homo sapiens",
+   "why": "not of the theme"
   }
  ],
  "sea-mammals": [
@@ -5581,6 +5586,11 @@
    "label": "Milton's titi",
    "why": "a Latin name standing in for a common one",
    "lang": "pt"
+  },
+  {
+   "id": "Q15978631",
+   "label": "Homo sapiens",
+   "why": "not of the theme"
   }
  ],
  "carnivores": [
@@ -42804,6 +42814,13 @@
    "id": "Q139796",
    "label": "Anophthalmus hitleri",
    "why": "left out by its name, in every language and in the scientific names"
+  }
+ ],
+ "dinosaurs": [
+  {
+   "id": "Q107985855",
+   "label": "Unenlagiinia",
+   "why": "not of the theme"
   }
  ]
 }

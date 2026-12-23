@@ -310,6 +310,11 @@
    "id": "Q1543997",
    "label": "Rock Against Racism",
    "why": "not of the theme"
+  },
+  {
+   "id": "Q136656910",
+   "label": "Yaucromatic",
+   "why": "not of the theme"
   }
  ],
  "architectural-styles": [
@@ -2344,6 +2349,16 @@
    "id": "Q4115878",
    "label": "corners of the Kaaba",
    "why": "not of the theme"
+  },
+  {
+   "id": "Q109063963",
+   "label": "acoustic pod",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q137947807",
+   "label": "Vasistas",
+   "why": "not of the theme"
   }
  ],
  "dances": [
@@ -2917,6 +2932,11 @@
   {
    "id": "Q7179597",
    "label": "peyote song",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q108124565",
+   "label": "incelcore",
    "why": "not of the theme"
   }
  ],
@@ -3791,6 +3811,11 @@
   {
    "id": "Q6189824",
    "label": "Jewish English Bible translations",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q118929562",
+   "label": "Olga-Bolga Dili",
    "why": "not of the theme"
   }
  ],
@@ -5326,6 +5351,21 @@
    "id": "Q8441013",
    "label": "dog collar",
    "why": "not of the theme"
+  },
+  {
+   "id": "Q6903476",
+   "label": "Biberhut",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25424251",
+   "label": "Daisy Dukes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q139821895",
+   "label": "Debt Badge",
+   "why": "not of the theme"
   }
  ],
  "textiles": [
@@ -5617,6 +5657,11 @@
   {
    "id": "Q3503803",
    "label": "Outlast Technologies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q131410449",
+   "label": "Worry Worm",
    "why": "not of the theme"
   }
  ],
