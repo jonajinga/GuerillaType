@@ -1,10 +1,10 @@
-import { SHELLS, SHELL, GROUPS, SETS, C, throwShell, lights, shellFor, lineFor, figureOf, inMonth, FIGURE, LOW, finale } from "/home/user/gt-shells/src/assets/js/games/fireworks-shells.js";
-import { createStage } from "/home/user/gt-shells/src/assets/js/games/fireworks-stage.js";
-import { shellSounds } from "/home/user/gt-shells/src/assets/js/fx/shell-sound.js";
-import { PLACES } from "/home/user/gt-shells/src/assets/js/games/scenery/places.js";
-import { createScenery } from "/home/user/gt-shells/src/assets/js/games/scenery/engine.js";
-import { placeArt } from "/home/user/gt-shells/src/assets/js/games/fireworks-places.js";
-import { mulberry32 } from "/home/user/gt-shells/src/assets/js/util/rng.js";
+import { SHELLS, SHELL, GROUPS, SETS, C, throwShell, lights, shellFor, lineFor, figureOf, inMonth, FIGURE, LOW, finale } from "../../../src/assets/js/games/fireworks-shells.js";
+import { createStage } from "../../../src/assets/js/games/fireworks-stage.js";
+import { shellSounds } from "../../../src/assets/js/fx/shell-sound.js";
+import { PLACES } from "../../../src/assets/js/games/scenery/places.js";
+import { createScenery } from "../../../src/assets/js/games/scenery/engine.js";
+import { placeArt } from "../../../src/assets/js/games/fireworks-places.js";
+import { mulberry32 } from "../../../src/assets/js/util/rng.js";
 const $ = (id) => document.getElementById(id), box = $("sky");
 const dice = () => mulberry32(Math.floor(Math.random() * 2 ** 31));
 let place = "square", hour = "night", season = "summer", weather = "clear", named = true, passing = 0, pass = 0, reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, sound = true, stage = null, ctx = null, mix = null, busy = false, lastGlow = -9, last = null, seen = new Set(), typed = [], over = 0;

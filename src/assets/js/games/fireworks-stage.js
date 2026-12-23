@@ -23,7 +23,7 @@ import { PLACES } from "./scenery/places.js";
 export function createStage(box, { place = "square", hour = "night", season = "summer", weather = "clear", reduced = false } = {}) {
   const make = (inPage = true) => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); if (inPage) { c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); } return c; };
   const back = make(), air = make(), front = make(), low = make(false);
-  let w = 0, h = 0, u = 400, dpr = 1, t = 0, sky = null, ground = null, land = null, glows = [], slow = 0, share = 1, busyLow = false, look = { place, hour, season, weather };
+  let w = 0, h = 0, u = 400, dpr = 1, t = 0, sky = null, ground = null, land = null, glows = [], boards = [], slow = 0, share = 1, busyLow = false, look = { place, hour, season, weather };
   const seed = Math.floor(Math.random() * 2 ** 31), day = () => look.hour === "day" || look.hour === "dawn";
   const engine = (canvas) => { const s = createShellSky(canvas, { ground: day() ? [214, 226, 236] : [12, 18, 32], palette: day() ? DAY_COLORS : NIGHT_COLORS, u, keep: false, seed }); s.resize(w, h); return s; };
 
@@ -40,7 +40,7 @@ export function createStage(box, { place = "square", hour = "night", season = "s
     const b = back.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0); land.sky(b);
     paint(0);
   }
-  const paint = (dt) => land.draw(front.getContext("2d"), t, dt, { glows, u, under: busyLow ? [back, air, low] : [back, air], low: busyLow ? low : null });
+  const paint = (dt) => land.draw(front.getContext("2d"), t, dt, { glows, u, under: busyLow ? [back, air, low] : [back, air], low: busyLow ? low : null, boards });
 
   /* Another place, hour, season, or weather. */
   function move(next) {
@@ -57,7 +57,7 @@ export function createStage(box, { place = "square", hour = "night", season = "s
     t += dt;
     const t0 = performance.now(), n = sky.draw(t), m = ground.draw(t);
     busyLow = m > 0;
-    glows = glows.filter((b) => t - b.at < (b.lasts || 1.9));
+    glows = glows.filter((b) => t - b.at < (b.lasts || 1.9)); boards = boards.filter((b) => t - b.t < b.lasts);
     paint(dt);
     slow = performance.now() - t0 > 14 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 30) { slow = 0; sky.ease(sky.spare + 1); ground.ease(ground.spare + 1); }
@@ -67,6 +67,7 @@ export function createStage(box, { place = "square", hour = "night", season = "s
   function send(events) {
     for (const e of events) {
       const v = { ...e, t: e.t + t };
+      if (e.kind === "board") { boards.push(v); continue; }
       (e.low ? ground : sky).add(v);
       if (e.kind === "shell" && e.r > 20) glows.push({ at: v.t + e.lift, x: e.x, y: e.y, r: e.r, rgb: colorOf(e.c1), k: e.glow ? 0.95 : 0.4 });
       else if (e.low && e.kind === "spray" && e.list.length > 250) {
@@ -83,12 +84,13 @@ export function createStage(box, { place = "square", hour = "night", season = "s
     clearTimeout(hush);
     air.style.transition = "none"; air.style.opacity = "1";
     const a = engine(air), b = engine(low); let at = 0;
-    for (const e of events) { (e.low ? b : a).add({ ...e, smoke: false }); at = Math.max(at, e.kind === "spray" ? e.t + Math.min(1.2, (e.lasts || 1.1) * 0.6) : e.t + (e.lift || 0.5) + (e.kind === "constellation" ? 2 : 0.5)); }
+    boards = events.filter((e) => e.kind === "board").map((e) => ({ ...e, t: t - 1 }));
+    for (const e of events) { if (e.kind === "board") continue; (e.low ? b : a).add({ ...e, smoke: false }); at = Math.max(at, e.kind === "spray" ? e.t + Math.min(1.2, (e.lasts || 1.1) * 0.6) : e.t + (e.lift || 0.5) + (e.kind === "constellation" ? 2 : 0.5)); }
     a.draw(at); busyLow = b.draw(at) > 0; glows = events.filter((e) => e.kind === "shell" && e.r > 20).slice(0, 1).map((e) => ({ at: t - 0.3, x: e.x, y: e.y, r: e.r, rgb: colorOf(e.c1), k: 0.9 }));
     paint(0);
-    hush = setTimeout(() => { air.style.transition = "opacity .8s linear"; air.style.opacity = "0"; glows = []; busyLow = false; paint(0); }, hold);
+    hush = setTimeout(() => { air.style.transition = "opacity .8s linear"; air.style.opacity = "0"; glows = []; boards = []; busyLow = false; paint(0); }, hold);
   }
-  function clear() { clearTimeout(hush); air.style.opacity = "1"; glows = []; busyLow = false; sky = engine(air); ground = engine(low); }
+  function clear() { clearTimeout(hush); air.style.opacity = "1"; glows = []; boards = []; busyLow = false; sky = engine(air); ground = engine(low); }
   resize(box.clientWidth, box.clientHeight);
   return {
     resize, step, send, still, clear, move, forget: (e, age) => sky.forget(e, age), crowd(n) { share = n / 100; land.crowd(share); }, cheer(s) { land.cheer(s); },

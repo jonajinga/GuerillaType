@@ -71,7 +71,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
 
   /* One frame of the ground. `under` are the canvases behind it (the sky,
      the shells), which the water shows upside down. */
-  function draw(g, t, dt, { glows = [], u = 500, under = [], low = null } = {}) {
+  function draw(g, t, dt, { glows = [], u = 500, under = [], low = null, boards = [] } = {}) {
     pour(glows, t, u); cheer = Math.max(0, cheer - dt);
     g.setTransform(res, 0, 0, res, 0, 0); g.clearRect(0, 0, w, h);
     const env = { t, dt, S, W, L, w, h, half: halfW, reduced, tone, lights, lit, season, hour, weather };
@@ -91,6 +91,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
       if (plane.live) live(g, plane, plane.live, env, dx);
       if (plane.wet && !plane.water) wet(g, plane, under, dx);
       /* What burns on the ground: before the houses, behind the crowd. */
+      if (i === planes.length - 1) for (const b of boards) board(g, b, t);
       if (low && i === planes.length - 1) { if (L.night) g.globalCompositeOperation = "lighter"; g.drawImage(low, 0, 0, w, h); g.globalCompositeOperation = "source-over"; }
       if (def.crowd && def.crowd.on === i) people(g, plane, t, dt, dx);
     });
@@ -139,6 +140,13 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
     g.globalCompositeOperation = "lighter";
     for (let i = 0; i < n; i++) { const p = i / n; g.globalAlpha = much * (1 - p * 0.7) * (i % 3 ? 1 : 0.55); g.drawImage(self, 0, (top - ((i + 1) / n) * deep * 1.9) * (self.height / h), self.width, ((deep * 1.9) / n) * (self.height / h), ((i * 37) % 5) - 2, top + p * deep, w, deep / n); }
     g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+  }
+  /* The board behind a word in fire: dark, so that the word is read whatever
+     stands behind it, on two posts. */
+  function board(g, b, t) {
+    const a = t - b.t, k = reduced ? 1 : Math.min(1, a / 0.35) * Math.min(1, Math.max(0, (b.lasts - a) / 0.5)); if (!(k > 0)) return;
+    g.globalAlpha = k; g.fillStyle = "#171a26"; for (const x of [b.x + b.w * 0.08, b.x + b.w * 0.92]) g.fillRect(x - 2.5 * S, b.y, 5 * S, b.foot - b.y + 6 * S);
+    g.globalAlpha = 0.93 * k; g.fillStyle = "#0a0d18"; g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, 6 * S); g.fill(); g.globalAlpha = k; g.strokeStyle = "#4a3a2c"; g.lineWidth = 3 * S; g.stroke(); g.globalAlpha = 1;
   }
   /* What falls: rain, snow, leaves, or blossom. */
   const drops = weather === "rain" ? 90 : weather === "snow" ? 80 : def.falls === false ? 0 : season === "fall" || season === "spring" ? 12 : 0;
