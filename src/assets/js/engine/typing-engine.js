@@ -22,7 +22,8 @@ import { wholeAccuracy } from "../util/number-look.js";
    is pure -- no DOM, no imports of its own -- so this costs the
    practice page nothing but the fetch. */
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP, MARK_RULE } from "../share/codec.js";
-import { WordLine, LINES_UP } from "./word-line.js";
+import { WordLine } from "./word-line.js";
+import { writeText } from "../util/write-text.js";
 import { sentenceEnd } from "./sentences.js";
 import { isPuzzleMode } from "../puzzles/kinds.js";
 import { FLAG_WPM } from "./limits.js";
@@ -94,7 +95,7 @@ export function isMobileLike() {
    pace that work delayed each letter's paint by tens of milliseconds
    on a slower computer. So a figure is written only when it changes. */
 function put(el, txt) {
-  if (el && el.textContent !== txt) el.textContent = txt;
+  writeText(el, txt);
 }
 
 /* The progress line moves by a transform, which needs no layout, and
@@ -331,12 +332,11 @@ export class TypingEngine {
        end it (the owner, December 16, 2026). */
     this.fixToFinish = opts.fixToFinish === true;
     /* Does typing line up again at each space (engine/word-line.js;
-       plans/slips.md)? What the page asks, or LINES_UP when it says
-       nothing; and never where no wrong key is passed (Stop on error,
+       plans/slips.md)? Only when the page asks it to; and never where no wrong key is passed (Stop on error,
        Letter; Delete on error; a race or a duel), or where the place is
        the answer (enterBreaks, the number pad): there one place at a time
        is the same or is right, and the log needs no mark. */
-    this.lineUp = (opts.lineUp !== undefined ? !!opts.lineUp : LINES_UP)
+    this.lineUp = opts.lineUp === true
       && this.freedom && this.deleteOnError === "off" && !this.fixToFinish && !opts.enterBreaks;
     this.wl = null;
     this.underscoreSpace = !!opts.underscoreSpace;
@@ -745,6 +745,10 @@ export class TypingEngine {
     // new one. practice-boot sets _ignoreUntil for a few hundred ms
     // after the swap; keystrokes inside that window are dropped.
     if (this._ignoreUntil && ts < this._ignoreUntil) return;
+    /* A non-breaking space, which Option and Space type on a Mac and some
+       French layouts type by themselves, is a space: held as an extra
+       letter, it would join two words that the person kept apart. */
+    if ((ch === "\u00a0" || ch === "\u202f") && this.targetArr[this.cursor] !== ch) ch = " ";
     /* Underscores for spaces: where a space belongs, "_" is that key and
        a typed space is a wrong one. What is logged is what it read as. */
     if (this.underscoreSpace && this.targetArr[this.cursor] === " ") {

@@ -27,7 +27,7 @@ A test is a timed, word, quote, dialogue, or dictionary test chosen in the test 
 
 - **In a test,** every rule applies.
 - **In practice,** the assists and the rest of Mistakes apply as they do in a test. Difficulty and the minimums apply to a kind of practice only when you add it under **Also in practice**. See [Difficulty and minimums](/guide/difficulty-and-minimums/#where-difficulty-and-the-minimums-apply).
-- **A challenge** is judged by its own rules and goal, with Space skips words, Forgive errors, Ignore capitalization, and Skip punctuation off. Your difficulty and minimums never apply to it. See [Challenges](/guide/challenges/).
+- **A challenge** is judged by its own rules and goal, with Forgive errors, Ignore capitalization, and Skip punctuation off. Your difficulty and minimums never apply to it. See [Challenges](/guide/challenges/).
 - **An endless run** has two rules of its own, Stop on error and Sudden death. See [Endless runs](/guide/endless-runs/).
 {% if site.accounts.enabled %}- **A ranked run** uses the default rules, whatever your settings say.
 {% endif %}

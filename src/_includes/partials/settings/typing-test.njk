@@ -46,7 +46,6 @@
 
   {{ row.group("assists") }}
     {{ row.toggle("pref-forgiveErrors") }}
-    {{ row.toggle("pref-spaceSkipsWords") }}
     {{ row.toggle("pref-ignoreCapitalization") }}
     {{ row.toggle("pref-skipPunctuation") }}
     {{ row.toggle("pref-lazyMode") }}
@@ -89,6 +88,9 @@
     {{ row.group("mistakes-advanced") }}
       {{ row.toggle("pref-blindMode") }}
       {{ row.select("pref-confidenceMode", { selected: "off" }) }}
+      {# Today's rule for everyone was this one until typing lined up at
+         each space (plans/slips.md; engine/word-line.js). #}
+      {{ row.toggle("pref-strictMatching") }}
       {{ row.toggle("pref-strictSpace") }}
       {# The input settings added on 9 November 2026 (
          engine/typing-engine.js). Each default is the test as it was. #}

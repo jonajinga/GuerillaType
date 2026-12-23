@@ -26,7 +26,7 @@ import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
 import { runWpm } from "../util/speed-unit.js";
 import { cleanTags } from "./social.js";
-import { PREF_MASK_MAX } from "../share/codec.js";
+import { PREF_MASK_MAX, linesUp } from "../share/codec.js";
 /* The kinds of word practice a run may be marked as (entry.pk). */
 export const PRACTICE_KINDS = ["missed", "slow", "mixups", "review"];
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
@@ -384,6 +384,11 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      the layout are above. A run recorded before these existed has no
      `rule`, and the stats page says its setup was not kept. */
   if (RULE_WORDS.includes(result.rule)) entry.rule = result.rule;
+  /* A slip spoiled only its own word (engine/word-line.js). Written on
+     such a run alone, since the keys that would say so are not kept with
+     every run and it cannot be worked out later. A run without it was
+     read one place at a time. */
+  if (linesUp(result.keylog)) entry.lu = 1;
   if ((entry.mode === "time" || entry.mode === "words") && /^p?n?b?$/.test(result.extras || "") && result.extras) entry.extras = result.extras;
   /* The test modifiers the run was typed under, as their code
      (engine/modifiers.js, encodeMods): "backward.mirror". Only when

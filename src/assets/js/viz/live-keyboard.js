@@ -63,6 +63,7 @@ import { reducedMotion, onMotionChange } from "../util/motion.js";
 import { fingerForKey, bucketLabel, NUMPAD_KEYS, keyCellFor, getLayout } from "../engine/layouts.js";
 import { capsOf, stageOf, drawnLook, narrowScreen, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y, SHELL_PAD } from "./keyboard-geometry.js";
 import { createFlashGuard } from "./flash-guard.js";
+import { writeText } from "../util/write-text.js";
 import { LIGHT_CSS, GLOW, TRAVEL, PRESS, CALM_LIGHTS, GLOW_LIGHTS, PRESS_LIGHTS } from "../keyboards/build.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -722,9 +723,9 @@ export function highlightChar(ch) {
   }
   if (fingerEl) {
     const f = fingerForKey(ch, currentLayout);
-    fingerEl.textContent = f
+    writeText(fingerEl, f
       ? `Use ${bucketLabel(f)} for ${ch === " " ? "space" : `“${ch}”`}`
-      : "";
+      : "");
   }
 }
 

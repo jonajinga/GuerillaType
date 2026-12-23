@@ -955,6 +955,7 @@ try {
         see: see ? see.getAttribute("href") : "",
         submit: !!document.querySelector("#tt-quote-submit, #tt-quote-see"),
         under: !!(v && acts && acts.nextElementSibling && acts.nextElementSibling.contains(v)),
+        after: acts ? [...acts.parentNode.children].map((e) => e.className || e.id).join(" | ") : "",
       };
     });
     chk(qc.see === `/leaderboards/?board=${QID}`, "the quote run's Details offers See the board (Q1)", JSON.stringify(qc));

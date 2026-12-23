@@ -306,7 +306,6 @@ const TYPING_TEST = {
       guide: "test-assists",
       controls: {
         "pref-forgiveErrors": { label: "Forgive errors", hint: null, guide: "test-assists", oldNames: [] },
-        "pref-spaceSkipsWords": { label: "Space skips words", hint: null, guide: "test-assists", oldNames: [] },
         "pref-ignoreCapitalization": { label: "Ignore capitalization", hint: null, guide: "test-assists", oldNames: [] },
         "pref-skipPunctuation": { label: "Skip punctuation", hint: null, guide: "test-assists", oldNames: [] },
         "pref-lazyMode": { label: "Accents optional", hint: null, guide: "test-assists", oldNames: ["Lazy mode"] },
@@ -403,6 +402,7 @@ const TYPING_TEST = {
             { value: "max", label: "Off" },
           ],
         },
+        "pref-strictMatching": { label: "Strict matching", hint: null, guide: "mistakes", oldNames: ["Space skips words"] },
         "pref-strictSpace": { label: "Space inside a word is a mistake", hint: null, guide: "mistakes", oldNames: ["Strict space"] },
         "pref-ignoreLeadSpace": { label: "Ignore a space before a word", hint: null, guide: "mistakes", oldNames: [] },
         "pref-lockCorrectWords": { label: "Lock words typed right", hint: null, guide: "mistakes", oldNames: [] },

@@ -50,7 +50,7 @@ const barValue = (p) => (p.hideUI ? "hidden" : p.hideToolbar ? "modes" : "shown"
 function levelNow(p) {
   let cfg = {};
   try { cfg = testConfig(getActive()); } catch {}
-  return ruleWord({ ...cfg, forgiveErrors: !!p.forgiveErrors, spaceSkipsWords: !!p.spaceSkipsWords, ignoreCapitalization: !!p.ignoreCapitalization, skipPunctuation: !!p.skipPunctuation });
+  return ruleWord({ ...cfg, forgiveErrors: !!p.forgiveErrors, ignoreCapitalization: !!p.ignoreCapitalization, skipPunctuation: !!p.skipPunctuation });
 }
 
 export function syncTypingSettings() {

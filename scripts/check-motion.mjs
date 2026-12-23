@@ -224,7 +224,9 @@ async function openTest(p, count) {
     return t ? t.join("") : "";
   });
   await p.click("#tt-stage").catch(() => {});
-  return text;
+  /* The space is drawn as one that does not break, and that is no key: sent
+     right after another it is dropped, as an echo of it (input-capture.js). */
+  return text.replace(/\u00a0/g, " ");
 }
 
 /* ---- B. what may start during a run: one entry for each feature that moves today ---- */
@@ -454,8 +456,12 @@ async function partK(browser) {
         chk(shown, `${label}: and come when the mouse moves`);
       }
       /* One wrong key, then on over three line ends. */
-      await p.keyboard.type(text[1] === "q" ? "z" : "q");
-      for (let i = 2, lines = 0; i < text.length - 2 && lines < 3; i++) {
+      let from = 1;
+      while (text[from] === " ") await p.keyboard.type(text[from++]);
+      await p.keyboard.type(text[from] === "q" ? "z" : "q");
+      /* Its own frame, or the next key's look is the only one taken. */
+      await p.waitForTimeout(60);
+      for (let i = from + 1, lines = 0; i < text.length - 2 && lines < 3; i++) {
         await p.keyboard.type(text[i]);
         await p.waitForTimeout(30);
         if (i % 8 === 0) lines = await p.evaluate(() => window.__keys.filter((k) => k.line).length);
@@ -471,6 +477,33 @@ async function partK(browser) {
       const ends = keys.filter((k) => k.line), inside = keys.filter((k) => !k.line);
       chk(ends.length >= 3 && ends.every((k) => !k.slides), `${label}: the cursor is placed, not slid, at ${ends.length} line ends`, JSON.stringify(ends.filter((k) => k.slides).slice(0, 2)));
       chk(inside.filter((k) => k.slides).length > inside.length * 0.8, `${label}: and slides from letter to letter within a line`, `${inside.filter((k) => k.slides).length} of ${inside.length}`);
+    }));
+    /* Extra letters at the end of a word (engine/word-line.js) can push the
+       word to the next line, and the cursor with it. */
+    await attempt(`${label}, extra letters`, () => withPage(browser, sz, async (p) => {
+      const text = await openTest(p, 50);
+      if (!text) { chk(false, `${label}: the words could not be read from the page`); return; }
+      const look = () => p.evaluate(async () => {
+        await new Promise((f) => requestAnimationFrame(() => f()));
+        const R = window.__tt.renderer;
+        return { y: R._pos[R.cursor * 4 + 1], slides: !!R._glideNow && R._glideNow.a.playState === "running" };
+      });
+      let pushed = 0, slid = 0, held = 0;
+      for (let i = 0; i < text.length - 1 && pushed < 2; i++) {
+        if (text[i] === " ") {
+          let was = (await look()).y, n = 0;
+          for (; n < 6; n++) {
+            await p.keyboard.type("q");
+            const now = await look();
+            held++;
+            if (Math.abs(now.y - was) > 4) { pushed++; if (now.slides) slid++; }
+            was = now.y;
+          }
+          for (; n > 0; n--) await p.keyboard.press("Backspace");
+        }
+        await p.keyboard.type(text[i]);
+      }
+      chk(pushed >= 2 && !slid, `${label}: when extra letters push a word to the next line, the cursor is placed there and not slid`, JSON.stringify({ held, pushed, slid }));
     }));
   }
 }
