@@ -1,6 +1,6 @@
 /* What a child's place leaves out (plans/families.md, "Safety"; the
    owner's yes of December 23, 2026): boards, strangers, friends, chat and
-   messages, anything a model answers, a public page, the comparison pages, giving,
+   messages, sharing, anything a model answers, a public page, the comparison pages, giving,
    and the pages an adult runs a household or an account from.
 
    The one list. The layout's first script turns a child away from these
@@ -13,13 +13,17 @@ const AWAY = [
   "camps", "camp-boss", "camp-league", "bracket", "relay", "teams", "together$",
   "classes$", "classes/class", "families$", "families/family",
   "you/friends", "you/books", "you/rival", "you/page", "you/inbox", "you/messages",
-  "you/trades", "you/exchange", "you/wishlist", "you/account",
+  "you/trades", "you/exchange", "you/wishlist", "you/account", "you/progress-link",
   "settings/profile-and-data",
   "contact", "contact-thanks", "board", "reviews", "thanks", "compare", "support", "desk",
 ];
 /* (Only the default is exported: the build takes a file with more as a
    whole module.) A page a child may have, asked to do something a child may not. */
 const QUERIES = ["duel", "open", "live", "room"];
+/* The buttons that share. A run's link carries the words typed and every
+   key pressed, so a child's place has none, and share/share.js opens for
+   nobody there. */
+const SHARES = ["[data-share]", "#tt-share", "#tt-share-test", "#tt-share-setup", "#tt-seq-share", "#tt-quiz-share", "#tt-reshare", "#today-share"];
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const all = AWAY.filter((a) => !a.endsWith("$")), one = AWAY.filter((a) => a.endsWith("$")).map((a) => a.slice(0, -1));
@@ -30,4 +34,5 @@ export default {
   pattern: `/^\\/(?:(?:${all.map((a) => esc(a).replace(/\//g, "\\/")).join("|")})(?:\\/|$)|(?:${one.map((a) => esc(a).replace(/\//g, "\\/")).join("|")})\\/?$)/`,
   queries: QUERIES.join("|"),
   links: links.join(","),
+  shares: SHARES.join(","),
 };

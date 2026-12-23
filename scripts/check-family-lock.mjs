@@ -270,6 +270,33 @@ for (const w of [1280, 390]) {
 }
 chk(true, "fourteen pages and your picture's menu looked over, at 1280 and 390 px");
 await p.setViewportSize({ width: 1280, height: 900 });
+const typeRun = async (q) => {
+  await q.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+  await q.click("#tt-text").catch(() => {});
+  await q.keyboard.type(await q.$$eval("#tt-text .tt-char", (c) => c.map((x) => (x.classList.contains("tt-char--space") ? " " : x.textContent)).join("")), { delay: 25 });
+  await q.waitForSelector("#tt-share", { state: "attached", timeout: 15000 }).catch(() => {});
+  await settle(1500);
+};
+const counted = (q) => { const got = []; q.on("request", (r) => { const u = r.url(); if (/umami/.test(u) || /\/(totals|ticker|passages)\b/.test(u) && r.method() === "POST") got.push(`${r.method()} ${u}`); }); return got; };
+const forChild = counted(p);
+/* Share: a run's link carries the words typed and every key pressed. */
+const shown = () => p.evaluate((sel) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).map((e) => e.id || e.outerHTML.slice(0, 60)), CHILD.shares);
+const book = "/library/moby-dick/";
+for (const path of [book, "/today/", "/stats/", "/practice/?mode=words&words=10"]) {
+  await p.goto(B + path); await settle(700);
+  const s = await shown(); if (s.length) chk(false, `${path} shows no Share`, s.join(", "));
+}
+await typeRun(p);
+chk(!!(await p.$("#tt-share")) && !(await shown()).length, "a run's card has no Share, nor has a book, Today, or Stats", (await shown()).join(", "));
+await p.evaluate(() => { document.getElementById("tt-share")?.click(); window.ttOpenShareSheet({ title: "x", text: "x", fullUrl: "/", kind: "result" }); }); await settle(400);
+chk(!(await p.$("[data-share-heading]")), "and the sheet opens for nobody there");
+chk(!forChild.length, "a child's run and visits are counted nowhere", forChild.join(", "));
+{
+  const v = await browser.newContext(), q = await v.newPage(), got = counted(q);
+  await q.goto(`${B}/practice/?mode=words&words=10`); await typeRun(q);
+  chk(got.some((x) => /\/totals\//.test(x)), "though a visitor's run is", got.join(", "));
+  await v.close();
+}
 await p.goto(`${B}/privacy/`);
 await p.locator('header [aria-controls="picture-menu"]:visible').first().click(); await settle(300);
 chk(await p.isVisible('.picture-menu a[href="/who/"]') && !(await p.isVisible("#header-signin")), "your picture's menu has Who is typing?, and no Sign in");

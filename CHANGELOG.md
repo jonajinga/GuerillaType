@@ -21,7 +21,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - A browser can have two rooms (room.js, room-move.js): the adult's own and the child's. Changing rooms copies every localStorage key of the open one into a database, reads the copy back, and only then puts the other room's keys in place, so no page has to know what to hide. A move cut short is finished by the next page, or undone where the browser has no room. A page can write only while the room it was drawn for is open (the fence in room.js), so a sync that ends late puts nothing back. The seven databases have a name for each room.
 - The lock is the account service's (workers/api/src/auth/place.ts; migration 0126, `places`). Putting a place away takes its row out of sessions, so every account address refuses it, and thirty days or signing out elsewhere do not open it. A passkey that verified the person, six numbers judged and counted in one statement, a link by email, or the person's press on another device opens it; Google or GitHub alone does not.
-- What a child's place leaves out is one list, src/_data/childAway.js, which turns a child away from those addresses and hides every link to them.
+- What a child's place leaves out is one list, src/_data/childAway.js, which turns a child away from those addresses and hides every link to them. Share is out as well, since a run's link carries the words typed and every key, and so are the visit count and the site totals.
 - The owner's decisions of December 23, 2026: rules in CLAUDE.md and docs/rules.md.
 - The new gate, `family-lock`.
 

@@ -505,10 +505,12 @@ export function pbToday(opts = {}) {
 }
 
 /* May this browser send the record? Count my visits on (Settings,
-   Privacy), and neither Do Not Track nor Global Privacy Control. */
+   Privacy), and neither Do Not Track nor Global Privacy Control. A child's
+   place (html[data-child]; room.js) is counted nowhere. */
 export function mayCount(win) {
   const w = win || (typeof window !== "undefined" ? window : null);
   if (!w) return false;
+  if (w.document?.documentElement?.hasAttribute?.("data-child")) return false;
   try { if (w.localStorage.getItem("tt:count-visits") === "0") return false; } catch {}
   const n = w.navigator || {};
   if (n.globalPrivacyControl === true) return false;
