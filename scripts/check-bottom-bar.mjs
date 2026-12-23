@@ -725,7 +725,7 @@ console.log("\nI. your picture's menu on a phone");
   const themeOff = (x) => !x.soundTheme || x.soundTheme === "off";
   chk(fresh === "true" && hush.checked === "false" && hush.prefs.soundMuted === true && back.checked === "true" && back.prefs.soundMuted === false && back.prefs.gameSounds !== false && themeOff(back.prefs),
     "the Sound switch counts the games' sounds: on for someone new, off silences them, and on brings back what was on and nothing more", JSON.stringify({ first: fresh, hush: hush.checked, back }));
-  await p.evaluate(async () => { const m = await import("/assets/js/util/pref-write.js"); m.writePreference("gameSounds", false); });
+  await p.evaluate(async () => { const m = await import("/assets/js/util/pref-write.js"); m.writePreference("gameSounds", false); m.writePreference("bestSound", false); });
   await p.waitForFunction(() => document.getElementById("pm-sound-switch").getAttribute("aria-checked") === "false", null, { timeout: 5000 }).catch(() => {});
   }
   const was = await sw();
