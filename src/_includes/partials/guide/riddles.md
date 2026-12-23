@@ -38,7 +38,7 @@ Some are the riddles among the [rhymes](/rhymes/). The others are true riddles c
 
 ### The list of riddles
 
-The Library menu's **Riddles** opens the [list of riddles](/riddles/). Each riddle shows its book, and its answer stays hidden until you press **Show the answer**. Press a riddle to type its answer. A check marks one you typed to its end at 80% accuracy or better.
+The Library menu's **Riddles** opens the [list of riddles](/riddles/). Each riddle shows its book, and its answer stays hidden until you press **Answer**. Press a riddle to type its answer. A check marks one you typed to its end at 80% accuracy or better.
 
 ### What a riddle run counts for
 

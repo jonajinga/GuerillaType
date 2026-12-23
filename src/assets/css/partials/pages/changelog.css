@@ -29,7 +29,13 @@
 .changelog__entry--lead{margin:0 0 var(--space-3);padding:var(--space-5);border-bottom:0;border-radius:20px;background:var(--bg-1)}
 .changelog__entry--lead .changelog__title{font-size:var(--fs-700);font-weight:var(--fw-bold);letter-spacing:-.02em;line-height:1.15}
 .changelog__title{font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:-.01em}
-.changelog__date{margin:0 0 var(--space-1)}
+.changelog__date{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);max-width:none;margin:0 0 var(--space-1)}
+/* The release's number at the end of the line; the newest entry, and the
+   one an address leads to, wear the footer's plate (navigation.css). */
+.changelog__day{flex:1 1 9rem;min-width:0}
+.changelog__no{flex:none;color:var(--fg-0);font-variant-numeric:tabular-nums;white-space:nowrap}
+.changelog__no b{font-weight:var(--fw-bold)}
+.changelog__entry:not(:target) .changelog__no:not(.changelog__no--plate) > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .changelog__lines{gap:.5rem;margin-top:var(--space-2)}
 .changelog__lines > li{max-width:none;line-height:1.55;color:var(--fg-1)}
 .changelog__kind{border:0;padding:0;margin-right:0;font-size:inherit;line-height:inherit;vertical-align:baseline;color:var(--fg-0)}

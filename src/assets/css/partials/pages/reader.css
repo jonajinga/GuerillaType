@@ -297,6 +297,8 @@ html[data-zen] .bg-corner:focus-visible{outline:2px solid var(--ring,var(--focus
 .reader__done .icon{width:18px;height:18px;flex:none}
 .reader__pager{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap}
 .reader__pager .btn{gap:var(--space-1)}
+.reader__fin{min-height:var(--tap-target);display:inline-flex;align-items:center;font-family:var(--font-reading);font-size:var(--fs-600);font-style:italic;color:var(--fg-0)}
+.reader__fin[hidden]{display:none}
 .reader__pager .btn .icon{width:18px;height:18px}
 .reader__count,.reader__count-short{font-size:var(--fs-200);color:var(--fg-2)}
 .reader__status{margin:var(--space-6) auto;max-width:32rem;text-align:center;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}

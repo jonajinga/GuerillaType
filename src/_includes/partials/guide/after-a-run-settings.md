@@ -69,7 +69,7 @@ Each part also has arrows, or a handle to drag, that move it.
 |---|---|---|
 | **[Show decimals](/settings/after-a-run/#pref-showDecimals)** | Shows every speed to two decimal places, such as 39.47 wpm, on the results card, in Stats, on the boards and everywhere else, and the results card's accuracy and consistency to one. Off, speeds show as whole numbers, such as 39 wpm. | On or off. Starts on. |
 | **[Speed charts start at zero](/settings/after-a-run/#pref-graphsFromZero)** | Starts the scale of the speed charts on the results card and on the stats page at 0 wpm. Off, each chart starts a little under its slowest speed, so small changes look larger. | On or off. Starts on. |
-| **[Summary in words](/settings/after-a-run/#pref-statsSummary)** | A few plain sentences at the top of the stats page: how your speed and accuracy this month compare with last month, and the key you miss most often. | On or off. Starts on. |
+| **[Compare months](/settings/after-a-run/#pref-statsSummary)** | In Stats, under Progress, how far your speed and accuracy moved from last month, and the key you miss most often. | On or off. Starts on. |
 {%- if held.teasing %}
 | **[Teasing remarks](/settings/after-a-run/#pref-teasing)** | A short joke about the run under the numbers, by how it went: fast, slow, careful, careless, a new best or a fail. It teases the run, never you. | On or off. Starts off. |{% endif %}
 | **[Results in the console](/settings/after-a-run/#pref-glarses)** | Hides your speed, accuracy and chart on the card and writes them to your browser's console instead, for when you would rather not see them after each run. The run is saved as usual, and your stats show it. | On or off. Starts off. |

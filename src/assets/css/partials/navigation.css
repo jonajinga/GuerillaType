@@ -651,10 +651,12 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 /* The release, on its own line: a maker's plate, the word reversed out
    of ink and the number beside it. The whole plate is the link. */
 .site-footer__stamp{margin:var(--space-1) 0 0;max-width:none;line-height:1}
-.site-footer__release{display:inline-flex;align-items:stretch;min-height:var(--tap-target);border:1px solid var(--fg-0);border-radius:var(--radius-sm);color:var(--fg-0);text-decoration:none}
-.site-footer__release > *{display:flex;align-items:center}
-.site-footer__release > span{padding:0 var(--space-3);border-radius:calc(var(--radius-sm) - 2px) 0 0 calc(var(--radius-sm) - 2px);background:var(--fg-0);color:var(--bg-0);font-size:var(--fs-100);font-weight:var(--fw-semibold);letter-spacing:.14em;text-transform:uppercase}
-.site-footer__release > b{padding:0 var(--space-4);font-size:var(--fs-500);font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+/* What's new wears the same plate on its newest entry, and on the one an
+   address leads to (src/changelog.njk; plans/small-details.md, number 6). */
+:is(.site-footer__release,.changelog__no--plate,.changelog__entry:target .changelog__no){display:inline-flex;align-items:stretch;min-height:var(--tap-target);border:1px solid var(--fg-0);border-radius:var(--radius-sm);color:var(--fg-0);text-decoration:none}
+:is(.site-footer__release,.changelog__no--plate,.changelog__entry:target .changelog__no) > *{display:flex;align-items:center}
+:is(.site-footer__release,.changelog__no--plate,.changelog__entry:target .changelog__no) > span{padding:0 var(--space-3);border-radius:calc(var(--radius-sm) - 2px) 0 0 calc(var(--radius-sm) - 2px);background:var(--fg-0);color:var(--bg-0);font-size:var(--fs-100);font-weight:var(--fw-semibold);letter-spacing:.14em;text-transform:uppercase}
+:is(.site-footer__release,.changelog__no--plate,.changelog__entry:target .changelog__no) > b{padding:0 var(--space-4);font-size:var(--fs-500);font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .site-footer__release:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 /* People online (assets/js/online.js), on the home page: under the
    closing line on a phone, and from 768 px at the right of its line.
@@ -895,3 +897,27 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
    shows from the first frame. */
 html[data-shell-wait] .site-header__inner,
 html[data-shell-wait] .tab-bar{visibility:hidden}
+
+/* Larger letters on a phone: a browser set to half as large again or more
+   (at 24 px letters a phone's 390 px are 16rem wide; the narrowest phone
+   at the usual size is 20rem, so nothing here reaches it). A title fits its longest word, the bar's names and
+   the way back stay whole, a figure goes under its name when the two do not
+   fit side by side, and a full-width choice scrolls sideways
+   rather than laying one name over the next. */
+@media (max-width:18.9rem){
+  :root .page-title__heading{font-size:min(var(--fs-800), 12vw)}
+  :root .tab-bar__label{font-size:min(.75rem, 14px)}
+  :root .site-header .tt-back-link__label{font-size:min(var(--fs-200), 16px);overflow-wrap:break-word}
+  :root .seg--full > .seg__opt{flex:1 0 auto}
+  :root .btn{white-space:normal}
+  :root .next-hero__title{font-size:min(var(--fs-800), 9vw)}
+  :root .page-title__actions:has(> .btn:not(.btn--icon)){grid-column:1 / -1;flex-wrap:wrap}
+  :root .lc-bar .lc-bar__row{flex-wrap:wrap}
+  :root .lc-bar .lib-search{flex-basis:100%}
+  :root .lc-meta > span{white-space:normal}
+  :root .ap-tiles{grid-template-columns:1fr}
+  :root .glist__row > .glist__value{flex-shrink:1;min-width:0}
+  :root .glist__row:has(> .glist__value):not(:has(> .glist__chevron)){flex-wrap:wrap}
+  :root .glist__row:not(:has(> .glist__chevron)) > .glist__value{max-width:100%;margin-left:auto}
+  :root .changelog__no > *{padding-inline:var(--space-2)!important}
+}

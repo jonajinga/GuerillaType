@@ -12,7 +12,7 @@
 .ranks-you__line{font-size:var(--fs-200);color:var(--fg-2)}
 .ranks-you__none{margin:0;padding:var(--space-3) var(--space-4);color:var(--fg-1)}
 .ranks-you__none[hidden]{display:none}
-.ranks-you__none a{display:inline-flex;align-items:center;min-height:44px;margin-block:-10px;padding:2px 0}
+.ranks-you__none a{display:flex;width:fit-content;margin-top:var(--space-3)}
 .ranks-list{list-style:none;padding:0;margin:0}
 .ranks-row__mark{flex:none;line-height:0}
 .ranks-row__mark svg{display:block;width:32px;height:32px}
