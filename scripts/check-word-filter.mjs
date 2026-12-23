@@ -52,8 +52,11 @@ const { BLOCKED_BY_LANG, langOf } = await mod("src/assets/js/engine/wordfilter-l
 /* Names that contain a blocked word and are not one. Of Human Bondage
    is Maugham's novel (1915), named by its slug in src/_data/bookDrafts.js;
    the filter never touches a public-domain book, and "bondage" joined
-   the blocked words with the new English lists. */
-const NAMES = [/\bMoby[- ]Dick\b/gi, /\bPhilip K\. Dick\b/g, /\bof[- ]human[- ]bondage\b/gi];
+   the blocked words with the new English lists. "The Owl and the
+   Pussy-Cat" is Edward Lear's poem (1871), a picture story typed as he
+   wrote it: only its whole title passes, since every sentence of ours
+   calls her the Cat (the owner, December 23, 2026). */
+const NAMES = [/\bThe Owl and the Pussy-Cat\b/g, /\bMoby[- ]Dick\b/gi, /\bPhilip K\. Dick\b/g, /\bof[- ]human[- ]bondage\b/gi];
 const unname = (t) => NAMES.reduce((s, re) => s.replace(re, " "), String(t));
 
 console.log("\nA. whole words only, by language");

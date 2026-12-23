@@ -657,7 +657,7 @@ const sections = [
           { label: "Start lessons", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", big: 1, keywords: "continue course next lesson start lessons begin" },
           { label: "All lessons", href: "/lessons/", panel: "Lessons", at: 1, icon: "list-ordered", big: 2, keywords: "course curriculum home row lessons in order" },
           /* Picture stories (release story-crow; plans/stories-and-courses.md): a story typed, whose picture answers each word. */
-          { label: "Picture stories", href: "/picture-stories/", panel: "Lessons", at: 3, icon: "picturestories", keywords: "picture story stories crow pitcher salad owl pussy-cat poem lear aesop fable children kids beginner drawing illustrated" },
+          { label: "Picture stories", href: "/picture-stories/", panel: "Lessons", at: 3, icon: "picturestories", keywords: "picture story stories crow pitcher salad owl cat poem lear aesop fable children kids beginner drawing illustrated" },
           /* The tour moved to the foot of Settings (the owner, 22
              November 2026); ?tour starts it (tour/tour.js). */
         ],
