@@ -109,7 +109,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release (to be numbered): marks and figures you can find at a glance (2026-12-22)
 
 - plans/small-details.md, numbers 10, 11 and 13.
-- A lesson's pass mark is two bold figures at the end of the caption. The sentence stays for a screen reader, so the caption still describes the typing field as it did. One line of practice-boot.js.
+- A lesson's pass mark is two bold figures at the end of the caption, across from the keys. A passage names no keys, so there the mark starts at the left, on the edge of the title and the text; the alignment gate holds that, and small-details holds both. The sentence stays for a screen reader, so the caption still describes the typing field as it did. One line of practice-boot.js.
 - Figures are in Inter, each as wide as the next, in every report of Stats, on the leaderboards on a phone, on the Service board, and in the countdown: the typing face is for what is typed (P6, November 14, 2026).
 - The site's book: site-book-boot.js draws the share and the count as figures and the state of each chapter as an icon with its word kept for a screen reader.
 - Gates: small-details (book, figures, lesson), site-book, stats-reports, course.

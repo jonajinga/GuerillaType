@@ -6162,7 +6162,7 @@ function captionParts() {
     return [
       ...(cite ? [["tt-attribution__cite", cite]] : []),
       ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : pairs.length ? `Pairs: <span class="tt-lesson-keys__set">${esc(pairs.join(" "))}</span>` : ""],
-      ["tt-lesson-rule tt-lesson-pass", `<span class="sr-only">Pass at ${ruleSp(passRule(lesson.id).wpm)} and ${passRule(lesson.id).acc}% accuracy.</span><span aria-hidden="true">To pass</span> <b aria-hidden="true">${ruleSp(passRule(lesson.id).wpm)}</b> <b aria-hidden="true">${passRule(lesson.id).acc}%</b>`],
+      ["tt-lesson-rule tt-lesson-pass", `<span aria-hidden="true">To pass</span> <b aria-hidden="true">${ruleSp(passRule(lesson.id).wpm)}</b> <b aria-hidden="true">${passRule(lesson.id).acc}%</b><span class="sr-only">Pass at ${ruleSp(passRule(lesson.id).wpm)} and ${passRule(lesson.id).acc}% accuracy.</span>`],
     ];
   }
   if (state.mode === "book") {

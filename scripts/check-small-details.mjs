@@ -356,6 +356,14 @@ const PARTS = {
       chk(Math.abs(r.right) <= 1 && !r.wide && (await lines(p, ".tt-lesson-pass b")).every((n) => n === 1), `Lesson ${id}, ${width} px: at the end of the caption, on one line`, r);
       await done();
     }
+    /* A lesson that is a passage has no keys beside the mark. */
+    for (const width of [320, 390, 1440]) {
+      const { p, done } = await open("/practice/?lesson=150", { width });
+      await seen(p, ".tt-lesson-pass b");
+      const r = await p.evaluate(() => { const c = document.getElementById("tt-caption"), m = c.querySelector(".tt-lesson-pass"); return { alone: c.children.length === 1, left: m.getBoundingClientRect().left - c.getBoundingClientRect().left, wide: document.documentElement.scrollWidth > innerWidth }; });
+      chk(r.alone && Math.abs(r.left) <= 1 && !r.wide, `Lesson 150, ${width} px: alone in the caption, the mark starts where the text starts`, r);
+      await done();
+    }
   },
 
   /* The screens first seen after the fifteen: a vote's shares, an empty
