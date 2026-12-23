@@ -41,7 +41,7 @@ export const BG_MUSIC = BG_TRACKS.filter((t) => t.kind === "music");
    its stations play the site's own. */
 const ZERO = "https://creativecommons.org/publicdomain/zero/1.0/";
 export const BG_HOSTED = HOSTED.flatMap((s) => s.pieces.map(([id, version, name, seconds, page]) => ({
-  id, kind: "music", hosted: true, name, artist: s.artist, ...(s.composer ? { composer: s.composer } : {}), seconds,
+  id, kind: "music", hosted: true, name: s.work ? `${s.work}: ${name}` : name, artist: s.artist, ...(s.composer ? { composer: s.composer } : {}), seconds,
   get file() { return dataUrl(`/audio/${id}-${version}.m4a`); },
   credit: { title: name, by: s.artist, url: `${s.base}${page}/`, license: s.license, licenseUrl: s.license === "CC0" ? ZERO : "https://creativecommons.org/publicdomain/mark/1.0/" },
 })));

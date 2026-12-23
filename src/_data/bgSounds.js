@@ -12,6 +12,17 @@ out.stations = bgStationsHere();
 /* Those a station plays, not all that the host holds. */
 const onStations = new Set(out.stations.flatMap((s) => s.lists.flatMap((l) => l.pieces)));
 out.hosted = dataOrigin() ? BG_HOSTED.filter((t) => onStations.has(t.id)) : [];
+/* The same, by who made them: for the credits on /license/. */
+const makers = new Map();
+for (const t of out.hosted) {
+  const k = `${t.artist}|${t.credit.license}`;
+  if (!makers.has(k)) makers.set(k, { by: t.artist, of: new Set(), license: t.credit.license, licenseUrl: t.credit.licenseUrl, pages: new Set(), count: 0 });
+  const m = makers.get(k), url = t.credit.url;
+  m.count++;
+  if (t.composer) m.of.add(t.composer);
+  m.pages.add(url.includes("freemusicarchive.org") ? "https://freemusicarchive.org/music/holiznacc0/" : url);
+}
+out.hostedMakers = [...makers.values()].map((m) => ({ ...m, of: [...m.of], pages: [...m.pages] }));
 out.noise = BG_NOISES;
 out.loops = BG_LOOPS;
 out.music = BG_MUSIC;

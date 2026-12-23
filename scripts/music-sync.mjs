@@ -17,7 +17,7 @@
    version, title, work, composer, player, license, the page that shows
    it, the file, and `seconds`, the length once made. Each is made as
    make-bg-audio.mjs makes the site's own: silence at each end trimmed to
-   a quarter second, brought to -20 LUFS by one fixed gain, its peak held
+   a quarter second, which fades at the end, brought to -20 LUFS by one fixed gain, its peak held
    under -1.5 dBTP, and encoded as AAC, 96 kbps. The finished file's peak
    is held under -1 dBTP as well. A length that is not the
    row's own, by more than 5 ms, stops the run: the stations count on it.
@@ -76,7 +76,12 @@ async function make() {
         await sleep(pause);
       }
       const { rate, l, r: right } = await decode({ id: r.id, source: {} }, src);
-      const cut = trimMusic({ rate, l, r: right }), pcm = interleave(cut.l, cut.r);
+      const cut = trimMusic({ rate, l, r: right });
+      /* The last quarter second fades, so a note still faintly ringing
+         where the silence was trimmed does not stop short. */
+      const n = Math.min(cut.l.length, Math.round(rate / 4)), from = cut.l.length - n;
+      for (let i = 0; i < n; i++) { const g = Math.cos((i / n) * Math.PI / 2); cut.l[from + i] *= g; cut.r[from + i] *= g; }
+      const pcm = interleave(cut.l, cut.r);
       if (r.seconds && Math.abs(cut.seconds - r.seconds) > 0.005) throw new Error(`${cut.seconds.toFixed(3)} seconds, and its row says ${r.seconds}`);
       const m = loudness(pcm, rate);
       let gain = Math.min(TARGET_LUFS - m.I, PEAK_CEILING - m.TP);
@@ -102,22 +107,23 @@ async function make() {
 }
 
 /* The site's list, short, as every page that plays music reads it: each
-   maker once, and a line for each piece. A piece whose length is not
+   maker and work once, and a line for each piece. A piece whose length is not
    known yet is left out. */
 export function listModule(all = rows) {
   const sets = new Map();
   for (const r of all) {
     if (!r.seconds) continue;
     const base = r.page.replace(/[^/]+\/[^/]+\/?$/, "");
-    const k = JSON.stringify([r.artist, r.composer || "", r.license, base]);
+    const k = JSON.stringify([r.artist, r.composer || "", r.work || "", r.license, base]);
     if (!sets.has(k)) sets.set(k, []);
     sets.get(k).push(JSON.stringify([r.id, r.version, r.title, r.seconds, r.page.slice(base.length).replace(/\/$/, "")]));
   }
-  const out = [...sets].map(([k, list]) => { const [artist, composer, license, base] = JSON.parse(k); return `  { artist: ${JSON.stringify(artist)}, composer: ${JSON.stringify(composer)}, license: ${JSON.stringify(license)}, base: ${JSON.stringify(base)}, pieces: [\n${list.map((l) => `    ${l},`).join("\n")}\n  ] },`; });
+  const out = [...sets].map(([k, list]) => { const [artist, composer, work, license, base] = JSON.parse(k); return `  { artist: ${JSON.stringify(artist)}, composer: ${JSON.stringify(composer)}, ${work ? `work: ${JSON.stringify(work)}, ` : ""}license: ${JSON.stringify(license)}, base: ${JSON.stringify(base)}, pieces: [\n${list.map((l) => `    ${l},`).join("\n")}\n  ] },`; });
   return `/* The music on the data host, which the stations play. Written by
    "node scripts/music-sync.mjs list" from scripts/music-sources.json;
    do not edit it. A piece: its id, version, title, seconds, and the end
-   of its page's address after the set's \`base\`. */
+   of its page's address after the set's \`base\`. A set's \`work\` goes
+   before each title. */
 export const HOSTED = [
 ${out.join("\n")}
 ];
