@@ -409,7 +409,11 @@ export default {
       ctx.fill();
       ctx.lineWidth = on ? 2 : 1;
       ctx.strokeStyle = on ? col.ink : col.soft;
+      /* A word on its way to a city already down can be let go: its edge is
+         dashed, as it was while the game was Guard. */
+      if (!standing[w.city]) ctx.setLineDash([4, 3]);
       ctx.stroke();
+      ctx.setLineDash([]);
       ctx.font = `${fs}px ${col.font}`;
       ctx.textBaseline = "middle";
       const n = on || doomed.includes(w) ? w.typed : 0;
@@ -570,7 +574,7 @@ export default {
           standing: standing.slice(), cities: standingCount(),
           fontPx: fs, target: target ? target.text : null, width: W, height: H,
           cityTop: cityTop(), ground: groundY(),
-          words: words.map((w) => ({ text: w.text, p: w.p, rate: w.rate, city: w.city, ...posOf(w), drawn: posOf(w, true), label: labelBox(w) })),
+          words: words.map((w) => ({ text: w.text, p: w.p, rate: w.rate, city: w.city, spent: !standing[w.city], ...posOf(w), drawn: posOf(w, true), label: labelBox(w) })),
           fx: { ...fx, live: missiles.length + bursts.length + flashes.length + doomed.length, doomed: doomed.length }, anime: !!A,
         };
       },

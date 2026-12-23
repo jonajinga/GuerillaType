@@ -228,6 +228,26 @@ console.log("\n## 4. Classic: a word that lands, and every city down");
   let under = null;
   if (hit && before) under = hit.standing.filter((x) => !x).length === 1 && hit.cities === 5;
   chk(!!hit && under && hit.lost === 1, "a word that lands knocks down the city under it", JSON.stringify(hit && { landed: hit.landed, standing: hit.standing }));
+  /* The ink along the top edge of each plate, as a share of its width:
+     whole for a word that can do harm, broken for one that cannot. */
+  const edges = { spent: [], live: [] };
+  for (const t0 = Date.now(); Date.now() - t0 < 15000 && (await stateOf(p)) === "play" && !(edges.spent.length >= 3 && edges.live.length >= 3); ) {
+    const seen = await p.evaluate(() => {
+      const c = document.querySelector(".gx-sky__canvas"), x = c.getContext("2d"), k = c.width / c.clientWidth;
+      return window.__ttGame.snapshot().words.filter((w) => w.p > 0.05 && w.p < 0.8).map((w) => {
+        let most = 0;
+        for (let dy = -3; dy <= 3; dy++) {
+          const d = x.getImageData(Math.round((w.label.x + 6) * k), Math.round((w.label.y + dy) * k), Math.round((w.label.w - 12) * k), 1).data; let ink = 0;
+          for (let i = 0; i < d.length; i += 4) if (d[i] < 225) ink++;
+          most = Math.max(most, ink / (d.length / 4));
+        }
+        return [w.spent, most];
+      });
+    });
+    for (const [spent, ink] of seen) edges[spent ? "spent" : "live"].push(ink);
+    await p.waitForTimeout(60);
+  }
+  chk(edges.spent.length >= 1 && edges.spent.every((v) => v < 0.85) && edges.live.length >= 1 && edges.live.every((v) => v > 0.95), "a word on its way to a city already down has a dashed edge, and no other has", JSON.stringify({ spent: edges.spent.slice(0, 5), live: edges.live.slice(0, 5) }));
   const ended = await waitState(p, "end", 60000);
   await p.waitForTimeout(250);
   const e = await p.evaluate(() => ({

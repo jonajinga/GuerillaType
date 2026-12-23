@@ -15,7 +15,7 @@
 
 Six cities stand in a row along the ground, with a launcher in the middle. The first letter you type picks the falling word that starts with it, and the launcher turns to it. No two words in the sky start with the same letter. The last letter fires a missile, and the word bursts.
 
-A word that reaches the ground knocks down the city under it and breaks your combo.
+A word that reaches the ground knocks down the city under it and breaks your combo. A word on its way to a city already down has a dashed edge: it can do no more harm there, though letting it land still breaks your combo.
 
 ### How a round of Skyline Guard begins and ends
 

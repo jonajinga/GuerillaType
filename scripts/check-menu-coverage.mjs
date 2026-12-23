@@ -691,8 +691,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const sorted = (a) => JSON.stringify([...a].sort());
   chk(secPages.every((s) => sorted(s.page.links.map((i) => i.href)) === sorted(s.groups.flatMap((g) => g.items).filter((i) => !i.searchOnly && !i.panelOnly).map((i) => i.href)) && s.page.groups.every((g) => !!g.label && !!g.line)),
     "J. every link of a section is in one of its titled groups, each with its line (the menu's own rows, panelOnly, are in none: release 407)", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
-  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Training", ["Coach", "Letter practice", "Adaptive practice", "Training", "Change your layout"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]]]) && byId.learn.page.lead.id === "lessons",
-    "J. Learn: the large places, then Training whole, and what is left of Drills and Challenges; the games are Play's (release 119), and Together is You's (the owner, 22 November 2026); the lead takes Lessons' anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
+  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Lessons", ["Picture stories"]], ["Training", ["Coach", "Letter practice", "Adaptive practice", "Training", "Change your layout"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]]]) && byId.learn.page.lead.id === "places",
+    "J. Learn: the large places, then Picture stories, what is left of Lessons (December 23, 2026), Training whole, and what is left of Drills and Challenges; the games are Play's (release 119), and Together is You's (the owner, 22 November 2026); Lessons keeps its anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
   /* Browse (The whole site until release 125) comes first (N.1): since
      the menu review of 22 November 2026 it holds Today and Shelves, and
      with accounts This season's book, in both builds, so no group is
@@ -1793,7 +1793,8 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     const named = panelItems.some((i) => i.href === u);
     /* A group's page of Settings (release 128) has its own way back,
        Settings at its top, and no breadcrumb (navigation.js, parentOf).
-       So do the pages under Your texts (release 487), and the pages in
+       So do the pages under Your texts (release 487), the page of a picture
+       story, whose first button leads to the shelf, and the pages in
        OWN_BACK, whose one link back, over the title, is held here. */
     const own = OWN_BACK[u];
     const backs = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter((l) => /\bpage-title__back\b/.test(attr(l[1], "class") || ""));
@@ -1801,7 +1802,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     if (own) {
       if (!(backs.length === 1 && attr(backs[0][1], "href") === own.href && text(backs[0][2]) === own.label)) wrongBack.push(`${u} ${backs.map((l) => `${attr(l[1], "href")}="${text(l[2])}"`).join(" ")}`);
     }
-    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" && !own ? { href: m[1], label: index.get(m[1]) } : null;
+    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" && m[1] !== "/picture-stories/" && !own ? { href: m[1], label: index.get(m[1]) } : null;
     let ld = null;
     try { ld = JSON.parse((html.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/) || [])[1] || "null"); } catch {}
     const graph = (ld && ld["@graph"]) || [];

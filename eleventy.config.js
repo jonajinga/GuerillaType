@@ -207,6 +207,8 @@ const CSS_ORDER = [
   "pages/game-boss.css",
   "pages/together.css",
   "pages/games.css",
+  /* Picture stories: the shelf and the page that plays one. */
+  "pages/story.css",
   "pages/article.css",
   /* The guide's pictures, tabs, charts and flow charts (shortcodes in
      scripts/lib/guide/): a page partial of the article bundle, so only
@@ -396,6 +398,7 @@ const PAGE_BUNDLES = {
   game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css", "pages/game-boss.css"],
   together: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css", "pages/game-boss.css", "pages/racer-mark.css", "pages/together.css"],
   games: ["pages/apple.css", "pages/games.css", "pages/stats.css"],
+  story: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/story.css"],
   /* The library's lists share quotes.css (one row style for books,
      quotes, poems, idioms, parables and word lists, 1 November 2026);
      its item pages share corpus-detail.css and library.css. */
@@ -462,6 +465,7 @@ const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
   [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|guard|ciphers|fireworks|keep-the-fire)\/$/, "game"],
   [/^\/games\/$/, "games"],
+  [/^\/picture-stories\/(play\/)?$/, "story"],
   [/^\/games\/together\/$/, "together"],
   [/^\/(library|quotes|poetry|idioms|parables|proverbs|riddles|dialogue|correspondence|myths|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
   // The dictionary, A to Z (release 214), before the books' own pages.

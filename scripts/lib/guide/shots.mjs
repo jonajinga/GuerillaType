@@ -35,6 +35,7 @@ export const SHOTS = [
   { name: "lesson-page", url: "/practice/?lesson=81", sizes: ["phone", "computer"], steps: [["waitFor", "#tt-hands"], ["wait", 600], ["settle"]] },
   { name: "hand-guide", url: "/practice/?lesson=81", sizes: ["phone", "computer"], frame: "#tt-hands", steps: [["waitFor", "#tt-hands"], ["wait", 600], ["settle"]] },
   { name: "training", url: "/lessons/?view=training", sizes: ["phone", "computer"], steps: [["waitFor", ".train-key"], ["wait", 600]] },
+  { name: "picture-story", url: "/picture-stories/play/?s=crow", sizes: ["phone", "computer"], steps: [["waitFor", "#story[data-ready]"], ["click", "#story-go"], ["type", "#story-input", "A crow flew far in the summer heat. She found a pitcher"], ["wait", 900], ["settle"]] },
   { name: "drills", url: "/drills/", sizes: ["phone", "computer"] },
   { name: "drills-french", url: "/drills/fr/", sizes: ["phone", "computer"] },
   { name: "challenge-ladder", url: "/challenges/", sizes: ["phone", "computer"], frame: ".challenge-row[data-id=\"sp-60\"]", steps: [["click", ".challenge-row[data-id=\"sp-60\"] .ch-ladder__open"], ["wait", 400], ["settle"]] },
