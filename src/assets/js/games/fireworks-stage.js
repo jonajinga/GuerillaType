@@ -30,9 +30,12 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
 
   function resize(nw, nh) {
     if (!nw || !nh) return;
-    w = nw; h = nh; u = Math.max(260, Math.min(760, Math.min(w * 1.05, h))); dpr = Math.min(2, window.devicePixelRatio || 1);
+    const was = u, had = !!sky; w = nw; h = nh; u = Math.max(260, Math.min(760, Math.min(w * 1.05, h))); dpr = Math.min(2, window.devicePixelRatio || 1);
     for (const c of [back, front]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-    glows = []; sky = engine(air); ground = engine(low); low.style.width = low.style.height = "";
+    /* A line of text that goes away makes the stage a little taller: what is
+       in the air stays there. */
+    if (had && Math.abs(u / was - 1) < 0.25) { sky.resize(w, h); ground.resize(w, h); } else { glows = []; sky = engine(air); ground = engine(low); }
+    low.style.width = low.style.height = "";
     build();
   }
   function build() {
@@ -55,7 +58,7 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
 
   /* A frame over 14 ms, thirty times running, gives up some finery. */
   function step(dt) {
-    t += dt;
+    t += dt; if (!sky) return 0;
     /* Before anything is painted, never after: easing empties the canvas, and
        an empty frame in the middle of a show is a flash of the whole sky. */
     if (slow > 30) { slow = 0; sky.ease(sky.spare + 1); ground.ease(ground.spare + 1); }
@@ -100,8 +103,8 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
   function clear() { clearTimeout(hush); air.style.opacity = "1"; glows = []; boards = []; swell = null; busyLow = false; sky = engine(air); ground = engine(low); }
   resize(box.clientWidth, box.clientHeight);
   return {
-    resize, step, send, swell(at) { swell = { t0: t, at }; }, still, clear, move, forget: (e, age) => sky.forget(e, age), crowd(n) { share = n / 100; land.crowd(share); }, cheer(s) { land.cheer(s); },
+    resize, step, send, swell(at) { swell = { t0: t, at }; }, still, clear, move, forget: (e, age) => sky.forget(e, age), release(outward) { if (sky) sky.release(t, outward); }, crowd(n) { share = n / 100; if (land) land.crowd(share); }, cheer(s) { if (land) land.cheer(s); },
     remove() { clearTimeout(hush); for (const c of [back, air, front]) c.remove(); },
-    get now() { return t; }, get size() { return { w, h, u, foot: land.foot, at: land.at }; }, get look() { return look; }, get people() { return land.people; }, reduced, get spare() { return sky.spare; },
+    get now() { return t; }, get size() { return { w, h, u, foot: land ? land.foot : h, at: land ? land.at : null }; }, get look() { return look; }, get people() { return land ? land.people : 0; }, reduced, get spare() { return sky.spare; },
   };
 }

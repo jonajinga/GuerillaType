@@ -1,0 +1,102 @@
+/* What the Fireworks game (games/fireworks.js) says to its stage, and what
+   the stage does about it. The game tells it a few plain things, in shares
+   of the stage and with a seed for each, so that the end card's Watch it
+   again gives the same show at another size:
+
+     throw     one shell, by its name. `held`: it opens and hangs, part of
+               the volley, until release
+     fizz      a word with a wrong key: a poor spark that comes to nothing
+     finale    the great one at the end, made from what was typed
+     release   the volley set off (thrown wide) or lost (let fall)
+
+   The shells are games/fireworks-shells.js, the stage and its place
+   games/fireworks-stage.js, the sound fx/shell-sound.js.
+
+   NOTHING FLASHES. Whatever is asked for goes through space() and lights()
+   first: no part of the sky opens more than twice in a second, so a shell
+   too many moves to a clear place or waits (scripts/check-fireworks-flash.mjs
+   holds the whole game to it).
+
+   A sound is handed to the audio clock only a moment before it is due, so
+   a pause stops the show and its sound together.
+
+   LESS MOTION. Nothing flies: each shell is one still picture of itself, and
+   there is no sound of the shells. */
+
+import { createStage } from "./fireworks-stage.js";
+import { throwShell, space, lights, finale as finaleOf, SHELL, C } from "./fireworks-shells.js";
+import { shellSounds } from "../fx/shell-sound.js";
+import { mulberry32 } from "../util/rng.js";
+
+const HEARD_AHEAD_S = 0.25;
+
+/* `place` is the drawing (games/scenery/places/), `id` its name. `bus`
+   gives { c, out } while sounds are on, or null. */
+export function createShow(box, { place, id = place.id, hour = "night", season = "summer", weather = "clear", reduced = false, bus = () => null }) {
+  const stage = createStage(box, { place, hour, season, weather, reduced });
+  let here = id, opened = [], lastLight = -9, sounds = [], mix = null, mixOn = null, later = [], hangs = 0, stills = 0, stillAt = -9, thrown = 0, ends = 0, watching = 0;
+
+  function up(events, { room = true } = {}) {
+    if (!events.length) return;
+    const now = stage.now, { w, u } = stage.size;
+    if (reduced) { stage.still(events); stills++; stillAt = now; return; }
+    if (room) opened = space(events, { w, u, held: opened.map((v) => ({ ...v, at: v.at - now })).filter((v) => v.at > -1.2) }).map((v) => ({ ...v, at: v.at + now }));
+    lastLight = lights(events, lastLight - now) + now;
+    stage.send(events);
+    for (const e of events) { sounds.push({ e, at: now + e.t }); ends = Math.max(ends, now + e.t + (e.lift || 0) + 1.4); }
+    sounds.sort((a, b) => a.at - b.at);
+  }
+  function hear() {
+    const now = stage.now;
+    if (!sounds.length || sounds[0].at > now + HEARD_AHEAD_S) return;
+    const b = bus();
+    if (b && (!mix || mixOn !== b.c)) { mix = shellSounds(b.c, { out: b.out, width: stage.size.w }); mixOn = b.c; }
+    while (sounds.length && sounds[0].at <= now + HEARD_AHEAD_S) { const { e, at } = sounds.shift(); if (b && mix) mix.add(e, b.c.currentTime + 0.02 + Math.max(0, at - now)); }
+  }
+  function hush() { sounds = []; if (mix) { mix.stop(); mix = null; } }
+
+  const group = () => ++thrown;
+  const show = {
+    throw(o) {
+      const { w, h, u, foot, at } = stage.size, rand = mulberry32(o.seed), low = SHELL[o.id] && SHELL[o.id].group === "ground", one = group();
+      const x = o.x * w, y = o.y * h, lift = o.lead || 0.5;
+      const events = throwShell(o.id, { t: o.wait || 0, x, y, w, h, u, foot, at, rand, colors: o.colors, size: o.size || 1, letter: o.letter || "g", word: o.word || "", wind: 8, lift, from: o.from == null ? null : o.from * w }).map((e) => ({ ...e, group: one, ...(o.held && !low && e.kind === "shell" && !e.holds ? { held: true } : null) }));
+      if (o.held) hangs++;
+      up(events);
+    },
+    fizz(o) {
+      const { w, h, u } = stage.size, x = o.x * w, y = o.y * h;
+      up([{ kind: "shell", t: 0, lift: o.lead || 0.4, from: o.from * w, x, y, r: u * 0.05, shape: "plain", c1: C.SILVER, c2: C.SILVER, life: 0.6, loud: 0.12, glow: false }], { room: false });
+    },
+    finale(o) {
+      const { w, h, u, foot, at } = stage.size;
+      if (reduced) { up(throwShell("brocade", { x: w / 2, y: h * 0.34, w, h, u, foot, at, rand: mulberry32(o.seed), size: 2 })); return 3.9; }
+      show.release(false);
+      const f = finaleOf(o.typed, { w, h, u, foot, at, place: here, rand: mulberry32(o.seed) });
+      opened = []; up(f.events, { room: false }); stage.swell(f.swell);
+      return f.lasts;
+    },
+    release(outward) { hangs = 0; if (!reduced) stage.release(outward); },
+  };
+  return {
+    /* One thing the show was told, live or played again. Gives back how long
+       the finale lasts. */
+    tell(kind, o) { return kind === "off" ? show.release(true) : kind === "lapse" ? show.release(false) : show[kind](o); },
+    step(dt) {
+      const now = stage.now + dt;
+      for (const l of later.filter((v) => v.t <= now)) l.run();
+      later = later.filter((v) => v.t > now);
+      stage.step(dt); hear();
+    },
+    after(s, run) { later.push({ t: stage.now + s, run }); },
+    /* The place changes under the show, and the people stay. */
+    go(next, name) { here = name; opened = []; stage.move(next); },
+    crowd(n) { watching = n; stage.crowd(n); },
+    cheer(s = 0.9) { if (!reduced) stage.cheer(s); },
+    resize(w, h) { stage.resize(w, h); stage.crowd(watching || 100); opened = []; },
+    clear() { hush(); later = []; opened = []; hangs = 0; stage.clear(); },
+    remove() { hush(); later = []; stage.remove(); },
+    get now() { return stage.now; }, get people() { return stage.people; }, get place() { return here; }, get spare() { return stage.spare; },
+    get held() { return hangs; }, get stills() { return reduced && stage.now - stillAt < 3 ? stills : 0; }, get flying() { return !reduced && stage.now < ends ? 1 : 0; }, get stage() { return stage; },
+  };
+}

@@ -5,7 +5,8 @@
    This file joins three parts and holds no rule of its own:
      games/fireworks-rules.js  what a key does, the volley, the fuse,
                                the acts, the score and the twelve shells
-     games/fireworks-sky.js    the canvas: skyline, rockets and bursts
+     games/fireworks-show.js   the stage: the place, the shells, their
+                               sound, and the finale
      games/fireworks-lines.js  the places and what is typed there
 
    Sounds are named calls to the shell's game sounds (api.sound), and
@@ -14,12 +15,20 @@
    ENDLESS plays the three places in turn before a crowd
    (fireworks-rules.js). Its further sentences load with it.
 
-   What the sky was told is kept as a list, so the end card can play the
-   show again in about twenty seconds without the text. An endless show
-   keeps no such list: it would grow for as long as the show does. */
+   WHAT A WORD SENDS UP is chosen by the word (fireworks-shells.js,
+   shellFor): its length, a rare letter, a fast word, a chain of clean ones.
+   The twelve shells of the end card are sent by no word until they are
+   earned, and then come often. A line finished is a piece on the ground,
+   and with every word clean its longest word in fire. The finale is made
+   from what was typed.
+
+   What the stage was told is kept as a list, so the end card can play the
+   show again without the text. An endless show keeps no such list: it would
+   grow for as long as the show does. */
 
 import sounds from "./fireworks-sounds.js";
-import { createSky } from "./fireworks-sky.js";
+import { createShow } from "./fireworks-show.js";
+import { SETS, OWN, LOW, LINE_PIECES, shellFor, lineFor } from "./fireworks-shells.js";
 import { shellSvg } from "./fireworks-shapes.js";
 import { placeOf, PLACES, FINALE_WORDS } from "./fireworks-lines.js";
 import { show, SHELLS, SHELL_ROWS, FUSES, shellFeat, multOf, cleanCareer, afterShow } from "./fireworks-rules.js";
@@ -35,9 +44,16 @@ const times = (m) => `x${Math.round(m * 10) / 10}`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const careerNow = () => cleanCareer(((getActive() || {}).gameStats || {}).fireworks);
 
-/* A few pairs of stage colors for each act, by their place in the stylesheet. */
-const PAIRS = [[[0, 4], [1, 0], [3, 4]], [[2, 4], [3, 0], [4, 2]], [[1, 3], [0, 2], [3, 4], [2, 0]]];
-const REPLAY_ACTS_S = 13, REPLAY_FINALE_S = 5, REPLAY_TAIL_S = 2.5;
+/* The drawing of a place, fetched when a show there begins and not before. */
+const ART = { square: () => import("./scenery/places/square.js"), harbor: () => import("./scenery/places/harbor.js"), fair: () => import("./scenery/places/fair.js") };
+const drawing = async (id) => (await (ART[id] || ART.square)()).default;
+/* The end card's twelve, by their names on the stage. */
+const ON_STAGE = { ring: "two-hoops", cross: "crossette" };
+const staged = (id) => ON_STAGE[id] || id;
+/* Endless goes on through the evening, the night, and the year. */
+const PASSES = [{ hour: "dusk", season: "summer" }, { hour: "night", season: "summer" }, { hour: "night", season: "fall" }, { hour: "dawn", season: "fall" }, { hour: "dusk", season: "winter" }, { hour: "night", season: "winter", weather: "snow" }, { hour: "dawn", season: "spring" }, { hour: "night", season: "spring" }];
+const passOf = (part) => ({ weather: "clear", ...PASSES[(part - 1) % PASSES.length] });
+const REPLAY_ACTS_S = 13, REPLAY_FINALE_S = 5;
 
 let last = null;                 // the show just ended, for its end card
 
@@ -52,6 +68,7 @@ export default {
   async create(api, mode) {
     const endless = mode === "endless";
     const places = endless ? (await import("./fireworks-more.js")).ENDLESS_PLACES : null;
+    const art = await drawing(endless ? places[0].id : mode);
     const place = placeOf(mode), pace = api.pace || PACE.start;
     const rand = api.rand || Math.random;
     const sound = (name, how) => api.sound(name, how);
@@ -63,7 +80,7 @@ export default {
     let deck = [];
 
     stage.classList.add("gx-fw");
-    stage.innerHTML = `<canvas class="gx-fw__sky"></canvas><p class="gx-fw__title" data-fw="title"></p>`;
+    stage.innerHTML = `<div class="gx-fw__sky" aria-hidden="true"></div><p class="gx-fw__title" data-fw="title"></p>`;
     line.classList.add("gx-fw-line");
     typed.innerHTML = `<div class="gx-fw__held"><span data-fw="volley"></span><span class="gx-fw__fuses">${"<i></i>".repeat(FUSES)}</span><span data-fw="points"></span></div>
       <div class="gx-fw__fuse"><i data-fw="fuse"></i></div>
@@ -83,16 +100,18 @@ export default {
     const el = (k) => (k === "title" ? stage : typed).querySelector(`[data-fw="${k}"]`);
     const ui = { title: el("title"), volley: el("volley"), points: el("points"), fuse: el("fuse"), now: el("now"), next: el("next"), pips: [...typed.querySelectorAll(".gx-fw__fuses i")] };
 
-    const sky = createSky(stage.querySelector("canvas"), { place: place.id, reduced: api.reduced, rand });
-    const record = [];
-    const tell = (kind, o) => { if (!endless) record.push({ t: s.t, finale: s.phase !== "acts", kind, o }); play(sky, kind, o); };
+    const sky = createShow(stage.querySelector(".gx-fw__sky"), { place: art, id: endless ? places[0].id : place.id, ...(endless ? passOf(1) : {}), reduced: api.reduced, bus: api.soundBus });
+    const record = [], seen = new Set(), typedWords = [];
+    const tell = (kind, o = {}) => { o = { seed: Math.floor(rand() * 2 ** 31), ...o }; if (!endless) record.push({ t: s.t, finale: s.phase !== "acts", kind, o }); return sky.tell(kind, o); };
+    const locked = () => new Set(SHELLS.map((k) => k.id).filter((id) => !owned.includes(id)).map(staged));
 
-    let lines = 0, colors = PAIRS[0][0], titleLeft = 0;
+    let lines = 0, colors = SETS[0], titleLeft = 0, wordAt = 0, fast = false, cleanLines = 0;
     function title(text) { ui.title.textContent = text; ui.title.classList.add("is-on"); titleLeft = 1900; }
-    /* A shell the person owns, in turn, or one of the two plain bursts. */
-    function shape(volley) {
-      if (owned.length && rand() < 0.7) { if (!deck.length) deck = owned.slice().sort(() => rand() - 0.5); return deck.pop(); }
-      return volley % 3 === 2 ? "wide" : "plain";
+    /* What a clean word sends: one time in five a shell the person has
+       earned, in turn, or else what the word itself asks for. */
+    function shellOf(word, chain) {
+      if (owned.length && rand() < 0.2) { if (!deck.length) deck = owned.slice().sort(() => rand() - 0.5); return { id: staged(deck.pop()) }; }
+      return shellFor(word, { fast, chain, place: endless ? s.place : place.id, seen, locked: locked(), rand });
     }
 
     const on = {
@@ -103,8 +122,7 @@ export default {
         if (n) sound("wave");
       },
       line({ text }) {
-        const pairs = PAIRS[endless ? (s.part - 1) % PAIRS.length : Math.min(2, s.act)];
-        colors = pairs[lines++ % pairs.length];
+        colors = SETS[(lines++ * 5) % SETS.length]; wordAt = s.t;
         api.say(text);
       },
       /* Endless: a part, the rest before it, the crowd, and the end. */
@@ -115,7 +133,7 @@ export default {
       },
       rest({ n, place: id, pace: now }) {
         const name = placeOf(id).name;
-        tell("off", {}); sky.go(id); sky.cheer(2.4); sound("wave");
+        tell("off", {}); drawing(id).then((d) => sky.go({ place: d, ...passOf(n) }, id)).catch(() => {}); sky.cheer(2.4); sound("wave");
         ui.title.innerHTML = `${esc(`Next, the ${name.toLowerCase()}`)}<span class="gx-fw__sub">The pace rises to ${esc(ruleText(now, api.unit))}</span>`;
         ui.title.classList.add("is-on"); titleLeft = Infinity;
         api.say(`Rest. Part ${n} is the ${name.toLowerCase()}, at ${ruleText(now, api.unit)}. ${s.crowd >= 1 ? `${Math.ceil(s.crowd)} are watching.` : ""}`);
@@ -127,35 +145,33 @@ export default {
         if (step !== crowdSaid && n) { api.say(step < crowdSaid ? `People are leaving. ${n} left.` : `${n} are watching.`); crowdSaid = step; }
       },
       home() { tell("lapse", {}); sky.crowd(0); title("Everyone has gone home"); },
-      launch({ letters, at, of, clean, volley, chain, lead }) {
-        const from = padX(at, of), x = clamp(from + between(-0.04, 0.04), 0.1, 0.9);
-        const y = clamp(0.62 - 0.042 * letters + between(-0.04, 0.04), 0.15, 0.62);
-        sound("launch");
-        if (!clean) {
-          tell("launch", { x, y: y + 0.12, from, r: 0.09, shape: "plain", c1: 4, c2: 4, dud: true, lead });
-          sky.after(lead, () => sound("dud"));
-          return;
-        }
-        const big = volley >= 14 ? 1.24 : volley >= 7 ? 1.14 : volley >= 3 ? 1.06 : 1;
-        tell("launch", { x, y, from, r: (0.13 + 0.015 * letters + 0.006 * chain) * big, shape: shape(volley), c1: colors[0], c2: colors[1], rich: chain >= 4, held: true, lead });
-        sky.after(lead, () => {
-          sound(letters >= 8 ? "burstLarge" : letters >= 5 ? "burst" : "burstSmall");
-          if (volley > 1) sound("join", { combo: volley - 1 });
-          if (chain >= 5) sound("crackle");
-        });
+      launch({ word, letters, at, of, clean, volley, chain, lead }) {
+        const from = padX(at, of), x = clamp(from + between(-0.04, 0.04), 0.08, 0.92);
+        if (!clean) { tell("fizz", { x, y: 0.62, from, lead }); sky.after(lead, () => sound("dud")); return; }
+        const plain = word.replace(/[^\p{L}]/gu, ""), pick = shellOf(word, chain), tall = 0.36 - 0.018 * Math.min(9, letters);
+        seen.add(pick.id);
+        typedWords.push({ id: pick.id, word: plain, colors, letter: pick.letter || plain.slice(-1) || "g" }); if (typedWords.length > 60) typedWords.shift();
+        tell("throw", { id: pick.id, x, y: tall + between(-0.03, 0.05), from, size: Math.min(1.25, 0.72 + 0.045 * letters), colors, letter: pick.letter || plain.slice(-1) || "g", word: plain, held: true, lead });
+        if (volley > 1) sky.after(lead, () => sound("join", { combo: volley - 1 }));
       },
-      salute({ n }) {
-        sound("salute");
-        for (let i = 0; i < n; i++) tell("launch", { x: 0.1 + (0.8 * (i + 0.5)) / n, y: between(0.2, 0.34) + (Math.abs(i - (n - 1) / 2) / n) * 0.16, r: 0.12 + 0.008 * n, shape: i % 2 ? shape(0) : "wide", c1: colors[i % 2], c2: colors[1 - (i % 2)], held: i % 2 === 0, lead: 0.5 + i * 0.05 });
+      /* A line finished: a piece on the ground, by how much of it was clean. */
+      salute() {
+        const best = s.words.map((v) => v.text.replace(/[^\p{L}]/gu, "")).sort((p, q) => q.length - p.length)[0], share = s.words.filter((v) => !v.bad).length / s.words.length, here = endless ? s.place : place.id;
+        /* Every third clean line is a word in fire; between them, a piece the
+           person has not seen yet, the place's own among them. */
+        const pieces = [...(OWN[here] || []).filter((k) => LOW.has(k)), ...LINE_PIECES], fresh = pieces.filter((k) => !seen.has(k)), from = fresh.length ? fresh : pieces;
+        const id = share < 1 ? lineFor(share) : cleanLines++ % 3 === 0 ? "set-piece" : from[Math.floor(rand() * from.length)];
+        seen.add(id); sky.cheer(1.6);
+        tell("throw", { id, x: between(0.32, 0.68), y: 0.36, word: best, size: id === "set-piece" ? 0.62 : 1, wait: 0.3, colors: SETS[(lines * 5 + 7) % SETS.length] });
       },
       off({ volley, mult, points }) {
-        tell("off", {});
+        tell("off");
         sound("setOff");
-        sky.cheer();
-        const grand = owned.filter((id) => id !== "comet" && id !== "palm");
-        tell("launch", { x: clamp(padX(s.wi, s.words.length), 0.28, 0.72), y: 0.36, r: Math.min(0.5, 0.2 + 0.025 * volley), shape: volley >= 6 && grand.length ? grand[Math.floor(rand() * grand.length)] : "crown", c1: colors[0], c2: colors[1], rich: true, life: 1.7, lead: 0.24 });
-        const sides = Math.min(8, volley >> 1);
-        for (let i = 0; i < sides; i++) tell("launch", { x: 0.08 + (0.84 * (i + 0.5)) / sides, y: between(0.18, 0.5), r: 0.14, shape: i % 2 ? "wide" : "plain", c1: colors[i % 2], c2: colors[1 - (i % 2)], life: 1.4, lead: 0.36 + i * 0.05 });
+        sky.cheer(2);
+        const grand = owned.filter((id) => id !== "comet"), great = volley >= 6 && grand.length ? staged(grand[Math.floor(rand() * grand.length)]) : ["brocade", "silver-willow", "chrysanthemum"][Math.floor(rand() * 3)];
+        tell("throw", { id: great, x: clamp(padX(s.wi, s.words.length), 0.28, 0.72), y: 0.3, size: Math.min(1.7, 1.1 + 0.05 * volley), colors, lead: 0.4 });
+        const sides = Math.min(6, volley >> 1);
+        for (let i = 0; i < sides; i++) tell("throw", { id: ["peony", "chrysanthemum", "dahlia", "eye"][i % 4], x: 0.08 + (0.84 * (i + 0.5)) / sides, y: between(0.18, 0.4), size: 0.62, colors: SETS[(lines * 5 + i * 7) % SETS.length], lead: 0.6 + i * 0.12 });
         note(`${times(mult)}, ${fmt(points)} points`);
         api.say(`Set off. ${fmt(points)} points.`);
       },
@@ -171,7 +187,7 @@ export default {
         owned.push(id);
         const shell = SHELLS.find((k) => k.id === id);
         title(`New shell: ${shell.name}`);
-        tell("launch", { x: s.wi < s.words.length / 2 ? 0.8 : 0.2, y: 0.28, r: 0.27, shape: id, c1: colors[0], c2: colors[1], life: 1.6, lead: 0.7 });
+        tell("throw", { id: staged(id), x: s.wi < s.words.length / 2 ? 0.78 : 0.22, y: 0.28, size: 1.35, colors, lead: 0.7 });
         sound("shell");
       },
       finale() {
@@ -181,15 +197,15 @@ export default {
         api.say("The finale. Ten seconds, and every right key is a rocket.");
       },
       burst({ end, u, n }) {
-        const lane = ((n * 7) % 11 + 0.5) / 11, c = Math.floor(rand() * 5);
-        const size = end ? 0.2 + 0.05 * u : between(0.1, 0.15) + 0.05 * u;
-        for (let i = 0; i < (end ? 2 : 1); i++) tell("launch", { x: 0.06 + 0.88 * ((lane + i * 0.45) % 1), y: between(0.13, 0.6), r: size, shape: end && !i ? shape(1) : rand() < 0.4 ? "wide" : "plain", c1: c, c2: (c + 1 + Math.floor(rand() * 4)) % 5, small: !end, life: 1.1, lead: 0.28 + rand() * 0.1 });
+        const x = 0.06 + 0.88 * (((n * 7) % 11 + 0.5) / 11);
+        if (end) tell("throw", { id: ["peony", "hoop", "dahlia", "spider", "harlequin", "eye"][n % 6], x, y: between(0.14, 0.42), size: 0.55 + 0.25 * u, colors: SETS[(n * 5) % SETS.length], lead: 0.34 });
+        else tell("throw", { id: "comet", x, y: between(0.4, 0.55), size: 0.5, colors: SETS[(n * 7) % SETS.length], lead: 0.26 });
         if (n === 1) sound("finale");
-        sky.after(0.3, () => sound(end ? "burst" : "burstSmall"));
       },
       close() {
-        title("");
-        for (let i = 0; i < 9; i++) tell("launch", { x: 0.08 + (0.84 * ((i * 4) % 9 + 0.5)) / 9, y: between(0.16, 0.42), r: between(0.22, 0.32), shape: shape(i), c1: i % 5, c2: (i + 4) % 5, rich: true, life: 1.7, lead: 0.4 + i * 0.13 });
+        title(""); sky.cheer(3);
+        const kept = typedWords.length >= 4 ? typedWords : FINALE_WORDS.slice(0, 12).map((word, i) => ({ word, id: shellFor(word, { chain: i, place: place.id, locked: locked(), rand }).id, colors: SETS[(i * 5) % SETS.length] }));
+        game.closeIn(tell("finale", { typed: kept.slice(-24) }) || 3.9);
       },
       end() { api.end({ ...(endless ? { title: "Everyone has gone home" } : {}) }); },
     };
@@ -209,7 +225,7 @@ export default {
         ui.now.innerHTML = s.words.map((w) => `<span class="gx-fw__w">${[...w.text].map((c) => `<span>${esc(c)}</span>`).join("")}</span>`).join(`<span class="gx-fw__sp"> </span>`);
         spans = [...ui.now.querySelectorAll(".gx-fw__w")];
         gaps = [...ui.now.querySelectorAll(".gx-fw__sp")];
-        ui.next.textContent = s.next ? s.next.text : "";
+        ui.next.textContent = s.next && s.words.length ? s.next.text : "";
       }
       spans.forEach((w, i) => {
         const word = s.words[i], now = i === s.wi;
@@ -220,8 +236,6 @@ export default {
       });
       /* The space is a key like any other, so the mark of the next key stands on it. */
       gaps.forEach((g, i) => { g.className = "gx-fw__sp" + (s.gap && i === s.wi - 1 ? " is-cur" : ""); });
-      const w = s.words[s.wi];
-      sky.stand(s.phase === "acts" && w ? { x: padX(s.wi, s.words.length), of: w.text.length, typed: s.gap ? 0 : s.ci, bad: w.bad, color: colors[0] } : null);
     }
     function paintHeld() {
       const acts = s.phase === "acts";
@@ -232,11 +246,13 @@ export default {
         off.disabled = true; off.hidden = false; line.toggleAttribute("data-low", false);
         return;
       }
-      ui.volley.textContent = noteLeft > 0 && !s.volley ? said : acts && s.volley ? `Volley ${s.volley}, ${times(multOf(s.volley))}` : acts ? "Nothing held" : s.phase === "close" ? "The last rockets" : "Every right key is a rocket";
+      ui.volley.textContent = noteLeft > 0 && !s.volley ? said : acts && s.volley ? `Volley ${s.volley}, ${times(multOf(s.volley))}` : acts ? "Nothing held" : s.phase === "close" ? (endless ? "" : "The finale is yours") : "Every right key is a rocket";
       ui.points.textContent = acts && s.volley ? `${fmt(s.held)} held` : s.phase === "finale" ? `${Math.max(0, Math.ceil(game.fuse() * 10))} s` : "";
       ui.pips.forEach((p, i) => p.classList.toggle("is-lit", i < s.chain));
-      off.disabled = !(acts && s.volley);
-      off.hidden = !acts;
+      const over = !endless && s.phase === "close";
+      off.disabled = !over && !(acts && s.volley);
+      off.hidden = !acts && !over;
+      if (off.dataset.over !== String(over)) { off.dataset.over = String(over); off.innerHTML = over ? "See the score <kbd>Enter</kbd>" : "Set off <kbd>Enter</kbd>"; }
       line.toggleAttribute("data-low", acts && s.volley > 0 && game.fuse() < 0.35);
     }
     function paint() { line.toggleAttribute("data-bad", s.err !== null); paintText(); paintHeld(); api.hud("score", fmt(s.score)); }
@@ -244,18 +260,15 @@ export default {
       const w = s.words[s.wi];
       api.nextKey(!w || s.phase === "rest" || s.err !== null ? null : s.gap ? " " : w.text[s.ci]);
     }
-    function setOff() { if (game.setOff()) { paint(); } }
+    function setOff() { if (!endless && s.phase === "close") game.closeIn(0); else if (game.setOff()) paint(); }
 
     return {
       start() { game.start(); paint(); nextKey(); if (endless) { api.hud("time", "0:00"); api.hud("crowd", String(s.seen)); } },
-      frame(dt, _ms, last = true) {
+      frame(dt) {
         const d = dt / 1000, held = s.volley, phase = s.phase;
         game.advance(d);
         if (phase !== "acts" && s.phase === "end") return;
-        const lights = sky.lightsFor(s.phase === "acts" ? s.volley : 14);
-        sky.light(lights);
         sky.step(d);
-        if (last) sky.paint();
         ui.fuse.style.transform = `scaleX(${game.fuse().toFixed(3)})`;
         if (titleLeft > 0 && (titleLeft -= dt) <= 0) ui.title.classList.remove("is-on");
         if (noteLeft > 0 && (noteLeft -= dt) <= 0) paintHeld();
@@ -265,6 +278,9 @@ export default {
         else if (s.phase === "finale" || s.volley) paintHeldLight();
       },
       key(ch) {
+        /* A word typed a third faster than the show's pace sends one that turns. */
+        const w = s.words[s.wi];
+        if (w && s.phase === "acts") { if (s.ci === 0) wordAt = s.t; else if (s.ci === w.text.length - 1) fast = w.letters > 3 && w.letters / 5 / (Math.max(0.05, s.t - wordAt) / 60) > s.P.pace * 1.34; }
         const res = game.key(ch);
         if (res === "ignore") return "ignore";
         if (res === "bad" && !saidErr) { saidErr = true; api.say("Wrong key. Backspace takes it out."); }
@@ -306,6 +322,7 @@ export default {
         };
       },
       destroy() {
+        sky.remove();
         stage.classList.remove("gx-fw");
         line.classList.remove("gx-fw-line");
         line.removeAttribute("data-bad"); line.removeAttribute("data-low");
@@ -318,7 +335,7 @@ export default {
           place: endless ? s.place : place.id, pace, phase: s.phase,
           ...(endless ? { part: s.part, partPace: s.P.pace, crowd: s.crowd, people: sky.people, typed: s.typed, seen: sky.place } : {}), act: s.act, line: s.line, next: s.next ? s.next.text : "", word: w ? w.text : "", at: s.ci, gap: s.gap, err: s.err,
           volley: s.volley, held: s.held, chain: s.chain, points: Math.round(s.score), fuse: game.fuse(), clean: s.clean, total: s.total, duds: s.duds, lost: s.lost, offs: s.offs,
-          shells: s.shells.slice(), sparks: sky.sparks, stills: sky.stills, rockets: sky.rockets, lit: sky.lit, t: s.t,
+          shells: s.shells.slice(), hanging: sky.held, stills: sky.stills, flying: sky.flying, spare: sky.spare, sent: seen.size, t: s.t,
         };
       },
     };
@@ -339,12 +356,6 @@ export default {
   },
 };
 
-/* One thing the sky was told, live or played back. */
-function play(sky, kind, o) {
-  if (kind === "launch") sky.launch(o);
-  else sky.release(kind === "off");
-}
-
 /* The twelve shells: which are the person's, which this show brought,
    and the nearest one left. */
 function shellsCard(done) {
@@ -358,7 +369,7 @@ function shellsCard(done) {
   };
   box.innerHTML = `<div class="gx-shells__head"><h3 class="gx-shells__title" id="gx-shells-title">Shells, ${career.shells.length} of ${SHELLS.length}</h3>
       <button type="button" class="btn" data-fw-replay>Watch it again</button></div>
-    <div class="gx-shells__sky" data-fw-sky hidden><canvas class="gx-fw__sky" role="img" aria-label="The show, played again"></canvas></div>
+    <div class="gx-shells__sky" data-fw-sky role="img" aria-label="The show, played again" hidden></div>
     ${SHELL_ROWS.map((name, row) => `<h4 class="gx-shells__row">${name}</h4><ul class="gx-shells__list">${SHELLS.filter((k) => k.row === row).map(item).join("")}</ul>`).join("")}`;
   box.querySelector("[data-fw-replay]").addEventListener("click", (e) => replay(box, done, e.currentTarget));
   return box;
@@ -376,30 +387,29 @@ export function nextShell(career, pace, s) {
   return `${feat[0].toUpperCase()}${feat.slice(1)} earns the ${k.name}.`;
 }
 
-/* The show's sky again, in the card: the acts in 13 seconds and the
-   finale in 5, whatever they took. */
-let running = 0;
-function replay(box, done, btn) {
-  const mine = ++running, frame = box.querySelector("[data-fw-sky]"), canvas = frame.querySelector("canvas");
+/* The show again, in the card: the acts in 13 seconds and the typed finale
+   in 5, whatever they took, and then the great one whole. */
+let again = null, turn = 0;
+async function replay(box, done, btn) {
+  const mine = ++turn, frame = box.querySelector("[data-fw-sky]"), art = await drawing(done.place);
+  if (again) { again.remove(); again = null; }
+  if (mine !== turn || !done.record.length || !box.isConnected) return;
   frame.hidden = false;
-  const sky = createSky(canvas, { place: done.place, reduced: reducedMotion() });
-  sky.resize(frame.clientWidth, frame.clientHeight);
-  const list = done.record;
-  if (!list.length) return;
-  const t0 = list[0].t, end = list[list.length - 1].t, first = list.find((e) => e.finale), cut = first ? first.t : end;
+  const sky = (again = createShow(frame, { place: art, id: done.place, reduced: reducedMotion() }));
+  const list = done.record, t0 = list[0].t, end = list[list.length - 1].t, first = list.find((e) => e.finale), cut = first ? first.t : end;
   const at = (e) => (e.finale ? REPLAY_ACTS_S + 0.4 + ((e.t - cut) / Math.max(0.01, end - cut)) * REPLAY_FINALE_S : ((e.t - t0) / Math.max(0.01, cut - t0)) * REPLAY_ACTS_S);
   const due = list.map((e) => ({ e, t: 0.4 + at(e) }));
-  let i = 0, t = 0, before = performance.now(), held = 0;
+  let i = 0, t = 0, before = performance.now(), over = 0.4 + REPLAY_ACTS_S + REPLAY_FINALE_S + 2.5;
   btn.textContent = "Watch from the start";
   frame.scrollIntoView({ block: "nearest", behavior: "instant" });
   const tick = (now) => {
-    if (mine !== running || !box.isConnected || box.closest("[hidden]")) return;
+    if (mine !== turn) return;
+    if (!box.isConnected || box.closest("[hidden]")) { sky.remove(); again = null; return; }
     const dt = Math.min(0.05, (now - before) / 1000);
     before = now; t += dt;
-    while (i < due.length && due[i].t <= t) { const { kind, o } = due[i++].e; play(sky, kind, o); held = kind === "launch" ? held + (o.held ? 1 : 0) : 0; }
-    sky.light(sky.lightsFor(i >= due.length ? 14 : held));
-    sky.step(dt); sky.paint();
-    if (t < 0.4 + REPLAY_ACTS_S + REPLAY_FINALE_S + REPLAY_TAIL_S) requestAnimationFrame(tick); else btn.textContent = "Watch it again";
+    while (i < due.length && due[i].t <= t) { const { kind, o } = due[i++].e, lasts = sky.tell(kind, o); if (kind === "finale") over = t + lasts; }
+    sky.step(dt);
+    if (t < over) requestAnimationFrame(tick); else btn.textContent = "Watch it again";
   };
   requestAnimationFrame(tick);
 }
