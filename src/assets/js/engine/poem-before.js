@@ -1,9 +1,9 @@
 /* A poem as it stood before it was made whole.
 
-   Until the day named in /data/poetry-before.json, 42 of the site's
-   poems stopped before their end. Their pages and the Poem mode have the
-   whole poem now, under the same id. Two things still need the words as
-   they were:
+   Until the day named in /data/poetry-before.json, some of the site's
+   poems stopped before their end, and a few had the words of another
+   printing. Each is whole now, under the same id. Two things still need
+   the words as they were:
 
      - a day of Today's picks before that day, which names the pick's
        words and its time (src/_data/dailyPicks.js) and opens it as it
