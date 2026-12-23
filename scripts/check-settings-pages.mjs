@@ -123,7 +123,7 @@ const LATER_WITH = {
   "pref-motion": ["pref-motion-note", "motion"],
   "pref-gameSounds": ["pref-gameSoundVolume"],
   "pref-saveResults": ["result-saving"],
-  "pref-bestSound": ["best-preview"],
+  "pref-bestSound": ["best-preview", "best-show", "best-show-open", "best-show-value", "best-show-page", "best-show-page-title"],
   "own-tag-new": ["own-tags", "own-tag-add", "own-tags-status"],
   "setting-preset-name": ["setting-presets", "setting-preset-save", "setting-presets-note", "setting-presets-status"],
 };

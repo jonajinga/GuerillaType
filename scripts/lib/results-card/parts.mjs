@@ -163,7 +163,6 @@ async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, w
     await p.keyboard.type(t[i], { delay });
   }
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
-  await p.waitForSelector("#results-speed .run-detail__chart svg path", { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(500);
   return t;
 }
@@ -179,7 +178,8 @@ const chartInSection = (p) => p.evaluate(async () => {
   const wasDetails = details.open, wasSec = sec.open;
   details.open = true;
   sec.open = true;
-  await new Promise((r) => setTimeout(r, 450));
+  for (let k = 0; k < 200 && document.querySelector("#results-speed figure") && !document.querySelector("#results-speed .run-detail__chart svg path"); k++) await new Promise((r) => setTimeout(r, 25));
+  await new Promise((r) => setTimeout(r, 100));
   const el = document.querySelector("#results-speed .run-detail__chart");
   const rect = el ? el.getBoundingClientRect() : null;
   const out = {
@@ -187,6 +187,7 @@ const chartInSection = (p) => p.evaluate(async () => {
     ticks: [...document.querySelectorAll("#results-speed .chart__tick")].map((t) => t.getBoundingClientRect().height),
     onFace: !!document.querySelector("#tt-results .results__parts > #results-speed, #tt-results .results__parts > [data-part=\"chart\"]"),
     inSection: !!sec.querySelector("#results-speed"),
+    lines: { wpm: sec.querySelectorAll("#results-speed .run-chart__wpm").length, raw: sec.querySelectorAll("#results-speed .run-chart__raw").length, legend: [...sec.querySelectorAll("#results-speed .run-detail__key")].filter((e) => e.checkVisibility()).map((e) => e.textContent.trim()) },
     raw: /Raw \S+ Consistency \S+ Fastest second \S+/.test((sec.querySelector("#results-figures-row") || { textContent: "" }).textContent.replace(/\s+/g, " ")),
     svgW: (() => { const v = document.querySelector("#results-speed .run-detail__chart svg"); return v ? v.getBoundingClientRect().width : 0; })(),
   };
@@ -798,10 +799,6 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
       missedFig: (card.querySelector("#results-missed-row .results__figure") || {}).textContent || "",
       missedTip: (card.querySelector("#results-missed-row .results__figure") || { getAttribute: () => "" }).getAttribute("data-tip") || "",
       missedInWords: !!card.querySelector("#results-sec-words #results-missed-row:not([hidden])"),
-      raw: card.querySelectorAll("#results-speed .run-chart__raw").length,
-      wpm: card.querySelectorAll("#results-speed .run-chart__wpm").length,
-      legend: [...card.querySelectorAll("#results-speed .run-detail__key")].map((e) => e.textContent.trim()),
-      tip: card.querySelector("#results-speed .run-detail__chart")?.dataset.tip || "",
       cardH: card.getBoundingClientRect().height,
       vh: innerHeight,
     };
@@ -843,8 +840,8 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   const order = cu.parts.filter((x) => x !== "pb" && x !== "earned");
   /* On a touch screen the first button stays: there is no Enter there. */
   chk(JSON.stringify(order) === (size.phone ? '["actions","numbers","details"]' : '["numbers","details"]') && cu.primary && cu.buttons === (size.phone ? 1 : 0), `L. ${size.name}: in the order given, the actions hidden but still on the card${size.phone ? ", the first of them in reach of a finger" : ""}`, JSON.stringify([cu.parts, cu.buttons]));
-  chk(cu.raw === 0 && cu.wpm === 1 && !cu.legend.includes("raw") && !/dashed|raw pace/.test(cu.tip), `L. ${size.name}: the chart draws only the lines chosen, and its words say so`, JSON.stringify({ raw: cu.raw, wpm: cu.wpm, legend: cu.legend, tip: cu.tip }));
-  const tall = await chartInSection(p);
+  const tall = await chartInSection(p), cl = (tall || { lines: {} }).lines;
+  chk(cl.raw === 0 && cl.wpm === 1 && cl.legend.includes("wpm") && !cl.legend.includes("raw"), `L. ${size.name}: a line this layout had off before the chart kept its own is off, and so is its name`, JSON.stringify(cl));
   chk(!!tall && tall.h >= (size.phone ? 200 : 300), `L. ${size.name}: and is tall (Chart height, in Settings, now sets the chart in the Chart section)`, JSON.stringify(tall && tall.h));
   const before = await p.evaluate(() => window.__tt.target);
   await p.waitForTimeout(1100);

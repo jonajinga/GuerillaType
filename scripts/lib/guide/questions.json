@@ -262,6 +262,8 @@
   { "q": "Does the site have letter pair drills for French or other languages?", "article": "drills-by-language" },
   { "q": "How do I follow a picture story if I cannot see the picture?", "article": "picture-stories" },
   { "q": "Does a picture story count toward my stats or my personal bests?", "article": "picture-stories" },
+  { "q": "How do I stop the check of a unit from coming back?", "article": "subjects" },
+  { "q": "How do you know the biology you teach is right?", "article": "subjects" },
   { "q": "Why does a Russian drill say my keyboard cannot type its characters?", "article": "drills-by-language" },
   { "q": "What is a challenge and how is it different from a normal test?", "article": "challenges" },
   { "q": "Does clearing a challenge give me a personal best?", "article": "challenges" },

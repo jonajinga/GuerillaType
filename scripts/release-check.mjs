@@ -252,6 +252,9 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", 
    sheet, the inbox, Friends and Groups: one press sends one request,
    and Request sent, Friends and nothing for someone blocked (release
    83);
+   header-keys holds the header's buttons as keys when touched: quiet at
+   rest, up under the pointer or the focus, down from the press, with
+   nothing moved round them;
    quiet-header holds the quieter test header at 320, 390 and 1440 px:
    the phone's full label, Restart only once typing begins, no More,
    the header and the bar fading on a computer with the run's own line
@@ -289,9 +292,9 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", 
    races: the race room's wiring in the account service, B12's message
    types, B11's numbers, that no page's first load holds live code, and
    with accounts, two signed-in browsers against wrangler dev. */
-const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page", "race-first-frame", "pd-year", "texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "coach", "equal-height", "ribbons", "workbench", "keyboard-morph", "key-jobs", "layout-bridge", "free-board", "own-layout", "keyboard-wear", "keyboard-real", "keyboard-together", "keyboard-tune", "any-hand", "panels", "page-meta", "seo", "agent-search", "markdown", "agent-discovery", "indexnow", "llms", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "service", "layouts", "picture-menu", "search", "site-totals", "text-page", "typing-golf", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
-  "bottom-bar", "signin-button", "nav-scroll", "custom-lengths", "zen-bests", "keyboard-paths", "calm", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "results-verdict", "results-faults", "results-details", "results-modes", "results-layout", "results-ranked", "changelog", "pinned",
-  "shop-previews", "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "rating", "speaks", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "class-lesson", "picture-story", "story-keys", "your-groups", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",
+const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page", "race-first-frame", "pd-year", "texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "coach", "equal-height", "ribbons", "workbench", "keyboard-morph", "key-jobs", "layout-bridge", "free-board", "own-layout", "keyboard-wear", "keyboard-real", "keyboard-together", "keyboard-tune", "any-hand", "panels", "page-meta", "seo", "agent-search", "markdown", "agent-discovery", "indexnow", "llms", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "poems", "service", "layouts", "picture-menu", "search", "site-totals", "text-page", "typing-golf", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
+  "bottom-bar", "header-keys", "signin-button", "nav-scroll", "custom-lengths", "zen-bests", "keyboard-paths", "calm", "one-button", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "results-verdict", "results-faults", "results-details", "results-modes", "results-layout", "results-ranked", "changelog", "pinned",
+  "shop-previews", "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "rating", "speaks", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "class-lesson", "picture-story", "story-keys", "courses", "your-groups", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",
   /* Giving (plans/support.md): off, nothing of it is in the build; on, in a
      copy it builds itself, every place and rule. */
   "support",
@@ -358,6 +361,8 @@ const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page
   "ladders", "recipes",
   /* The race chart (plans/race-results.md, RR4): drawn from a made-up race. */
   "race-chart",
+  /* The chart of a run, its Show list, and its table. */
+  "chart",
   /* Endless runs (plans/boards.md, "Endless runs"): the page in both
      builds, its boards only with accounts. */
   "sequences",
@@ -477,7 +482,7 @@ function gatesFor(files, at = () => "") {
     /* What comes from others, and its notices (check-licenses). */
     if (/^(src\/assets\/vendor\/|src\/data\/words\/|src\/data\/quiz\/|lib\/wordlist-registry\.js|src\/assets\/js\/engine\/(sounds|bg-catalog|backgrounds|space-backgrounds)\.js|workers\/api\/package-lock\.json|THIRD-PARTY-NOTICES\.md|LICENSES\.md)/.test(f)) add("licenses", f);
     if (/^(src\/data\/|src\/_data\/|src\/assets\/js\/engine\/wordfilter)/.test(f)) {
-      for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
+      for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "poems", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }
     /* The Shop's portraits: their drawings and their generated copies. */
     if (/^(art\/shop\/|src\/assets\/js\/shop-art\/|scripts\/shop-art\.mjs$|scripts\/lib\/shop-art-)/.test(f)) add("shop-art", f);
@@ -632,6 +637,7 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
      (December 22, 2026). games, which grew past 15 beside other gates, is four gates since then, each under five side by side. */
   /* cursor-fit (every shape in 100 fonts) and combinations (every display option at six widths) had failed nothing when they were
      stopped at 15 minutes beside two other gates (December 23, 2026); the day before they had passed in 894 and 744 s. */
+  /* poems opens a dozen pages and reads the 24,000 poems' files: under a minute alone, so 15 is ample. */
   const LONG = { "results-card-whole": 25, "cursor-fit": 25, combinations: 25, quarters: 20, "guide-media": 25, "shop-previews": 25 };
   const mins = LONG[g] || 15;
   const timer = setTimeout(() => { out += `\n[release-check] stopped after ${mins} minutes\n`; killTree(child); }, mins * 60 * 1000);

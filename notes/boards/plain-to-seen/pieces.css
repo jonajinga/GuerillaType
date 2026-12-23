@@ -1,0 +1,49 @@
+/* The pieces of plans/plain-to-seen.md, for the boards. Every color is a
+   token of the site's, so both themes follow. */
+.ps-cap{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border:1.5px solid var(--fg-1);border-bottom-width:3px;border-radius:6px;background:var(--bg-0);color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-300);font-weight:600;line-height:1}
+.ps-cap.is-wrong{border-style:dashed;border-bottom-width:1.5px}
+.ps-against > div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px}
+.ps-row{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;font-size:var(--fs-200);color:var(--fg-1)}
+.ps-row__name{display:flex;max-width:7rem;align-items:center;gap:4px;line-height:1.2}
+.ps-row__fig{text-align:right;font-size:var(--fs-500);font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--fg-0);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ps-bar{position:relative;display:flex;height:14px;border-radius:4px;background:var(--bg-3)}
+.ps-bar i{display:block;height:100%;border-radius:4px;background:var(--fg-0)}
+.ps-bar i.is-soft{background:var(--rule)}
+.ps-bar b{display:block;height:100%;margin-left:0;border-radius:0 4px 4px 0;background:repeating-linear-gradient(135deg,var(--fg-0) 0 1.5px,transparent 1.5px 5px)}
+.ps-against:not(.ps-keys) .ps-bar{background:none}
+.ps-keys .ps-bar{background:var(--bg-3)}
+.ps-keys .ps-bar b{position:absolute;top:0;border-radius:0}
+.ps-keys .ps-bar u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--fg-0)}
+.ps-bar--none.ps-bar--none{height:1.1rem;background:none}
+.ps-row--usual{margin-top:-4px}
+.ps-bar em{position:absolute;right:auto;transform:translateX(-100%);font-style:normal;font-size:var(--fs-150);white-space:nowrap;color:var(--fg-2)}
+.ps-board svg{display:block;width:100%;max-width:26rem;height:auto;margin-inline:auto;overflow:visible}
+.ps-board rect{fill:var(--bg-0);stroke:var(--rule);stroke-width:1}
+.ps-board text{font:500 14px var(--font-mono);fill:var(--fg-2);text-anchor:middle}
+.ps-board [class^=m] text{font-weight:700;fill:var(--fg-0)}
+.ps-board .m1 rect{fill:var(--bg-3);stroke:var(--fg-0);stroke-width:1.5}
+.ps-board .m2 rect{fill:var(--fg-1);stroke:var(--fg-0)}
+.ps-board .m3 rect{fill:var(--fg-0);stroke:var(--fg-0);stroke-width:3}
+.ps-board .m2 text,.ps-board .m3 text{fill:var(--bg-0)}
+.ps-path,.ps-head{fill:none;stroke:var(--fg-0);stroke-linecap:round;stroke-linejoin:round}
+.ps-head{stroke-width:2.5}
+.ps-pairs > div{display:flex;flex-wrap:wrap;gap:10px 22px}
+.ps-pair{display:flex;align-items:center;gap:8px}
+.ps-pair__caps{display:flex;align-items:center;gap:5px}
+.ps-pair svg{width:22px;height:11px;fill:none;stroke:var(--fg-0);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ps-pair b{font-size:var(--fs-500);font-weight:700;color:var(--fg-0);font-variant-numeric:tabular-nums}
+.ps-line > div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.ps-line b{font-size:var(--fs-500);color:var(--fg-0)}
+.ps-line svg{display:block;width:100%;height:56px;overflow:visible}
+.ps-line path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.ps-line__now{stroke:var(--fg-0);stroke-width:3}
+.ps-line__was{stroke:var(--rule);stroke-width:1.5;stroke-dasharray:4 5}
+.ps-marks{display:inline-grid;grid-template-columns:repeat(var(--n),1fr);gap:5px;vertical-align:middle}
+.ps-marks i{width:14px;height:14px;border:1.5px solid var(--rule);border-radius:4px}
+.ps-marks i.is-on{border-color:var(--fg-0);background:var(--fg-0)}
+.ps-marks--big{display:grid;gap:6px}
+.ps-marks--big i{width:auto;height:16px}
+.ps-part__names{display:flex;justify-content:space-between;gap:12px;margin-top:7px;font-size:var(--fs-200);color:var(--fg-1)}
+.ps-part__names b{color:var(--fg-0)}
+.ps-part .ps-bar{height:18px}
+.ps-row .ps-row__fig small,.ps-line b small,.cm-last__move small{display:inline;font-size:var(--fs-150);font-weight:500;letter-spacing:0;color:var(--fg-2)}

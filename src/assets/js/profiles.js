@@ -470,6 +470,8 @@ export function newProfile(name = "Default") {
     // every profile: tt:lesson-best-<n> and tt:collections.
     lessonBests: {},
     storiesDone: {},           // picture stories finished: { <id>: { wpm, acc, at } }, the best run of each
+    courseUnits: {},           // units of subjects typed and checked: { <id>: { typed, at, right, of, round, due } }
+    courseTerms: {},           // the words missed in a check, each with its box and its day; never synced
     collections: [],
     /* Schema 8: XP and levels, measured from skill (engine/skill.js):
        a table per layout and kind of input, the last reading of each
@@ -1223,22 +1225,25 @@ const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen"
 export const LEAVE_OUT_OF_PRESET = [...LEAVE_OUT_OF_FILE, "ownTags", "runTags", "saveResults"];
 const FILE_KEY = /^[A-Za-z][A-Za-z0-9]{0,40}$/;
 /* A value a setting can hold: a switch, a number, null, a short string,
-   or a small list or map of those (auto-advance). Anything larger is
-   no setting and is not carried in, whatever the file says. */
-function fileValue(v, nested = false) {
+   or a small list or map of those (auto-advance). What was chosen on the
+   charts is two maps deeper (util/chart-choices.js), `deep`. Anything
+   larger is no setting and is not carried in, whatever the file says. */
+const DEEP_IN_FILE = { charts: 2 };
+function fileValue(v, nested = false, deep = 0) {
   if (v === null || typeof v === "boolean") return true;
   if (typeof v === "number") return Number.isFinite(v);
   if (typeof v === "string") return v.length <= 120;
-  if (nested || !v || typeof v !== "object") return false;
+  if ((nested && !(deep > 0)) || !v || typeof v !== "object") return false;
+  const in1 = nested ? deep - 1 : deep;
   if (Array.isArray(v)) return v.length <= 100 && v.every((x) => fileValue(x, true));
   const ks = Object.keys(v);
-  return ks.length <= 100 && ks.every((k) => FILE_KEY.test(k) && fileValue(v[k], true));
+  return ks.length <= 100 && ks.every((k) => FILE_KEY.test(k) && fileValue(v[k], true, in1));
 }
 function fileGroup(src, leave) {
   const out = {};
   if (!src || typeof src !== "object" || Array.isArray(src)) return out;
   for (const k of Object.keys(src).slice(0, 300)) {
-    if (leave.includes(k) || !FILE_KEY.test(k) || !fileValue(src[k])) continue;
+    if (leave.includes(k) || !FILE_KEY.test(k) || !fileValue(src[k], false, Object.hasOwn(DEEP_IN_FILE, k) ? DEEP_IN_FILE[k] : 0)) continue;
     out[k] = src[k];
   }
   return out;

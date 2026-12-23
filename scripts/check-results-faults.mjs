@@ -29,6 +29,7 @@
    Usage: BASE_URL=http://127.0.0.1:PORT npm run results-faults */
 import { readFileSync } from "node:fs";
 import { chromium } from "./lib/gate-browser.mjs";
+import { openChart } from "./lib/test-bar.mjs";
 
 const B = process.env.BASE_URL || "";
 let pass = 0, fail = 0;
@@ -213,6 +214,7 @@ const parts = {
 
     /* F, on the same run: it was not timed, so its length is its keys'. */
     const speed = await headSpeed(p);
+    await openChart(p);
     const sum = await p.evaluate(() => (document.querySelector('#results-speed [id$="-sum"]') || {}).textContent || "");
     chk(num((/finished at ([^,]+)/.exec(sum) || [])[1]) === num(speed), "F. the chart's summary ends on the speed the card shows", `${speed} / ${sum}`);
     await p.evaluate(() => { const s = document.querySelector("[data-replay-scrub]"); s.value = s.max; s.dispatchEvent(new Event("input", { bubbles: true })); });

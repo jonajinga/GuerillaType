@@ -91,6 +91,10 @@ description: "Every page and section on GuerillaType, in one list."
       {% for s in pictureStories %}
       <li><a href="{{ s.href }}">{{ s.title }}</a>: {{ s.about }}</li>
       {% endfor %}
+      <li><a href="/courses/">Subjects</a>: a subject learned by typing it, with a picture that grows and a check that comes back.</li>
+      {% for s in subjects %}{% for u in s.units %}
+      <li><a href="{{ u.href }}">{{ s.title }}: {{ u.title }}</a>: {{ u.about }}</li>
+      {% endfor %}{% endfor %}
       {% for lesson in lessons %}
       <li><a href="/practice/?lesson={{ lesson.id }}">Lesson {{ lesson.id }}: {{ lesson.title }}</a></li>
       {% endfor %}
@@ -161,7 +165,7 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/rhymes/">Rhymes</a>: {{ rhymes.length | num }} nursery rhymes, limericks, nonsense verse, counting-out rhymes and riddles printed in {{ publicDomain.lastYear }} or earlier, opened in the reader.</li>
       <li><a href="/tongue-twisters/">Tongue twisters</a>: {{ twisters.length | num }} tongue twisters printed in {{ publicDomain.lastYear }} or earlier, opened in the reader.</li>
       <li><a href="/quotes/">Quotes</a>: {{ quotes.length | num }} quotes from books, poems, plays and speeches, opened in the reader, with your own collections.</li>
-      <li><a href="/poetry/">Poetry</a>: {{ poems.length | num }} public-domain poems.</li>
+      <li><a href="/poetry/">Poetry</a>: {{ poemsAll.total | num }} public-domain poems.</li>
       <li><a href="/idioms/">Idioms</a>: {{ idioms.length | num }} English idioms with their meanings.</li>
       <li><a href="/parables/">Fables and parables</a>: {{ parables.length | num }} fables and short moral stories, public domain.</li>
       <li><a href="/correspondence/">Correspondence</a>: {{ correspondence.items.length | num }} famous letters, each whole, from editions printed before {{ publicDomain.before }}.</li>
@@ -371,6 +375,7 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/data/lessons.json">/data/lessons.json</a>: lessons curriculum.</li>
       <li><a href="/data/drills.json">/data/drills.json</a>: drill definitions.</li>
       {% for s in pictureStories %}<li><a href="/data/picture-stories/{{ s.id }}.json">/data/picture-stories/{{ s.id }}.json</a>: a picture story, its words and its drawing.</li>
+      {% endfor %}{% for u in subjectUnits %}<li><a href="/data/courses/{{ u.file }}.json">/data/courses/{{ u.file }}.json</a>: a unit of a subject, its words, its drawing, its check, and its sources.</li>
       {% endfor %}<li><a href="/data/challenges.json">/data/challenges.json</a>: challenge definitions.</li>
       <li><a href="/data/idioms.json">/data/idioms.json</a>: idioms catalog.</li>
       <li><a href="/data/parables.json">/data/parables.json</a>: parables catalog.</li>

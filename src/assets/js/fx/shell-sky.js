@@ -166,7 +166,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   /* How often a spark's end comes and goes, in a second. Quick is prettier
      for a few shells; in a shared sky, full of them, quick would be a strobe,
      so there it is under one and a half. */
-  const blink = (v) => (shared ? 0.6 + v * 0.8 : 5 + v * 6);
+  const blink = (v) => 0.6 + v * 0.8;
 
   /* One soft round spot for each color, drawn once and stamped. */
   const soft = colors.map((c) => {
@@ -258,7 +258,9 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     for (let i = 0; i < S.length; i += step) {
       if (second >= 0 && S[i + 2] !== second) continue;
       if (late > S[i + 3]) continue;
-      /* The end of a spark is glitter: it comes and goes, each to its own time. */
+      /* The end of a spark is glitter: it comes and goes, each to its own time,
+         about once in a second. Quicker, a sky full of them is a strobe
+         (scripts/check-show-flash.mjs). */
       if (sweep && ((Math.atan2(S[i + 1], S[i]) / TAU + 1 + a * sweep) % 1) > 0.55) continue;
       if (late > glitter && ((S[i + 4] * 7 + a * blink(S[i + 4])) % 1) < 0.4) continue;
       if (bent) {
@@ -288,10 +290,12 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     if (b.c3 != null && p > b.turns) { const k = Math.min(1, ((p - b.turns) * b.life) / 0.2); c1 = c1.map((v, i) => Math.round(v + (colors[b.c3][i] - v) * k)); }
     const white = hot && !shared && a < 0.2;
     const back = b.tail * (1 + a * 0.5);
-    if (!spare && night) { const wide = shared ? 0.2 * Math.max(0.4, part) * Math.min(1, 0.2 + a * 0.7) : 0.2; strokes(b, a, wide * fade, css(c1), 0, back, thick * 4.2); strokes(b, a, wide * fade, css(c2), 1, back, thick * 4.2); }
+    /* The threads are faint on purpose, and the soft light round them fainter:
+       brighter, a sky full of shells flashed (scripts/check-show-flash.mjs). */
+    if (!spare && night) { const wide = shared ? 0.06 * Math.max(0.4, part) : 0.06; strokes(b, a, wide * fade, css(c1), 0, back, thick * 4.2); strokes(b, a, wide * fade, css(c2), 1, back, thick * 4.2); }
     /* Where every tail starts from one point they would add up to white, so
        a shared sky lets a thick one begin faint. */
-    const thin = shared ? (w < g.u * 1.25 ? 0.3 : 0.44) * Math.min(1, 0.3 + a * 0.62) * Math.max(0.62, Math.sqrt(part)) : 0.5;
+    const thin = shared ? (w < g.u * 1.25 ? 0.3 : 0.44) * Math.min(1, 0.3 + a * 0.62) * Math.max(0.62, Math.sqrt(part)) : 0.4;
     strokes(b, a, thin * fade, css(c1), 0, back, thick);
     strokes(b, a, thin * fade, css(c2), 1, back, thick);
     /* The head of each spark, brighter and thicker. */
@@ -466,6 +470,8 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     ctx.globalAlpha = 1;
     /* The words' own clearing in the sky. */
     if (veil && lit) { ctx.globalCompositeOperation = "destination-out"; ctx.drawImage(veil.c, veil.x, veil.y, veil.w, veil.h); }
+    /* What is still burning as the show ends goes out softly, not at a stroke. */
+    if (lasts && lit && t > lasts - 0.7) { ctx.globalCompositeOperation = "destination-in"; ctx.fillStyle = `rgba(0,0,0,${Math.max(0, (lasts - t) / 0.7)})`; ctx.fillRect(0, 0, w, h); }
     return lit;
   }
 

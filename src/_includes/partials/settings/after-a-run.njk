@@ -66,15 +66,23 @@
        owner (November 30, 2026) keeps the words alone, so the switch had
        nothing left to turn off. Its address leads to the fireworks
        (settings-page.js, ALIASES). #}
-    {# Fireworks on any new personal best (fx/best-fireworks.js): on. #}
-    {{ row.toggle("pref-bestFireworks") }}
-    {# Their sound (fx/shell-sound.js), on, and one show to look at. #}
-    {{ row.toggle("pref-bestSound", { checked: true }) }}
-    {{ row.action("best-preview", { label: "Show the fireworks" }) }}
+    {# The show for a new best opens one level down: its switch, its sound,
+       and one to look at (plans/quiet.md: the page keeps its ceilings). #}
+    {{ row.opens("best-show-open", { label: settingsCopy.label("pref-bestFireworks"), sub: "best-show-page", value: "best-show-value" }) }}
     {# Replay speed colors (plans/race-and-replay-polish.md, S2): the
        replay tints each letter by its speed, or each whole word. #}
     {{ row.select("pref-replayColors", { selected: "letters" }) }}
   {{ row.endgroup("results-numbers") }}
+
+  {{ row.subpage("best-show-page", settingsCopy.label("pref-bestFireworks")) }}
+  {{ row.group("best-show") }}
+    {# Fireworks on any new personal best (fx/best-fireworks.js): on. #}
+    {{ row.toggle("pref-bestFireworks", { checked: true }) }}
+    {# Their sound (fx/shell-sound.js), on, and one show to look at. #}
+    {{ row.toggle("pref-bestSound", { checked: true }) }}
+    {{ row.action("best-preview", { label: "Show the fireworks" }) }}
+  {{ row.endgroup("best-show") }}
+  {{ row.endsubpage() }}
 
   {# The daily goal (engine/daily-goal.js; the owner's request of 9
      November 2026): off until chosen, and still so when every feature

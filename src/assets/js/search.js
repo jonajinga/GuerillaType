@@ -50,6 +50,7 @@
    setting's name or value offers to change it there. Those results
    are rows like the rest, saying what Enter will do; the module and
    its index arrive the first time the dialog opens. */
+import { poemHref } from "./engine/poem-id.js";
 import { pageEntry, pagesOf, makeIndex, readFiles, readTitles, textEntries, titleEntries, answer, weak, WEAK, KINDS, low, stem } from "./search-core.js";
 import { getActive } from "./profiles.js";
 import { icon } from "./util/icons.js";
@@ -504,7 +505,7 @@ function spotCandidates() {
     if (!r || !(Number(r.offset) > 0) || typeof r.at !== "string") continue;
     let m, url = null;
     if ((m = /^b:([^:]+):/.exec(k)) && m[1] !== "custom") url = `/library/${encodeURIComponent(m[1])}/`;
-    else if ((m = /^poem:(.+)$/.exec(k))) url = `/poetry/${encodeURIComponent(m[1])}/`;
+    else if ((m = /^poem:(.+)$/.exec(k))) url = poemHref(m[1]);
     else if ((m = /^parable:(.+)$/.exec(k))) url = `/parables/${encodeURIComponent(m[1])}/`;
     if (url) found.push({ url, at: r.at });
   }

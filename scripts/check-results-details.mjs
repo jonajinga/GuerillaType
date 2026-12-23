@@ -14,7 +14,8 @@
         closed after any other. Missions left open opens Earned.
      D. Compared with you draws the last runs of the test as a line, the
         usual across it; a new best is not said there again.
-     E. Chart has one line of figures under it, with the fastest second;
+     E. Chart has its Show list and its table over it (check-chart holds the
+        chart itself), and one line of figures under it, with the fastest second;
         its speed line starts at the first whole word, it has eight time
         labels at most, one cross for five seconds of a long run, and it
         is not drawn for a run under five seconds.
@@ -116,6 +117,7 @@ const inside = (p) => p.evaluate(async () => {
   const shown = (e) => !!e && e.checkVisibility();
   const q = (s) => document.querySelector(s);
   const row = (id) => { const r = q(id); return shown(r) ? { words: [...r.querySelectorAll("bdi")].map((b) => b.textContent), text: t(r.querySelector(".results__named-words")), button: t(r.querySelector("[data-practice-words]")) } : null; };
+  for (let k = 0; k < 200 && q("#results-speed figure") && !q("#results-speed .run-chart__wpm"); k++) await new Promise((r) => setTimeout(r, 25));
   const line = q("#results-speed .run-chart__wpm"), raw = q("#results-speed .run-chart__raw");
   const startOf = (e) => (e ? Number((/^M\s*([\d.]+)/.exec(e.getAttribute("d")) || [])[1]) : null), lowest = (e) => (e ? Math.max(...[...e.getAttribute("d").matchAll(/[\d.]+[ ,]([\d.]+)/g)].map((m) => Number(m[1]))) : null);
   const axis = [...document.querySelectorAll("#results-speed .chart__axis")].pop();
@@ -123,6 +125,8 @@ const inside = (p) => p.evaluate(async () => {
   return {
     rows: [...document.querySelectorAll("#results-sec-words .results__row")].filter(shown).map((r) => t(r.querySelector(".results__row-title"))),
     missed: row("#results-missed-row"), slowest: row("#results-slowest-row"), chars: t(q("#results-chars-row .results__row-body")),
+    controls: [...document.querySelectorAll("#results-speed .run-chart__bar .run-chart__btn")].filter(shown).map(t),
+    readingUnder: (() => { const c = q("#results-speed .run-detail__chart"), o = q("#results-speed .run-detail__readout"); return !!c && !!o && o.getBoundingClientRect().top >= c.getBoundingClientRect().bottom - 1; })(),
     figures: t(q("#results-figures-row")), chart: shown(q("#results-chart-row")), startsLater: startOf(line) >= startOf(raw), low: lowest(line), base: axis ? Number(axis.getAttribute("y1")) : null,
     also: [...document.querySelectorAll("#results-sec-run .results__more-btn")].map(t),
     tiles: shown(q("#results-words")), all: shown(all) ? { text: t(all), open: all.getAttribute("aria-expanded") } : null,
@@ -202,6 +206,7 @@ await Promise.all([
     chk(opened.marks.length === 2 && opened.marks.find((m) => m[1])[2] === "wavy" && opened.marks.find((m) => !m[1])[2] === "dotted", "F. a mistake left in and one put right are marked apart", JSON.stringify(opened.marks));
     chk(/^Raw [\d.]+ Consistency [\d.]+% Fastest second [\d.]+ Exact time [\d:.]+$/.test(d.figures), "E. one line of figures under the chart, the fastest second among them", d.figures);
     chk(d.chart && d.startsLater && d.low < d.base - 2, "E. the speed line starts at the first whole word, not at nothing", JSON.stringify([d.startsLater, d.low, d.base]));
+    chk(d.controls.join() === "Show,Table" && d.readingUnder, "E. Show and Table stand over the chart, and a reading under it, never on it", JSON.stringify([d.controls, d.readingUnder]));
     await p.click('[data-practice-words="slow"]');
     await p.waitForFunction((w) => window.__tt && window.__tt.target && !window.__tt.finished && document.getElementById("tt-stage").dataset.state === "ready" && document.getElementById("tt-text").textContent.includes(w), words[c], { timeout: 10000 }).then(() => chk(true, "F. Practice slow words starts a run of them"), () => chk(false, "F. Practice slow words starts a run of them"));
     await go(p, "mode=words&words=10");

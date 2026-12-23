@@ -171,14 +171,16 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
         const read = (r.querySelector("a.lib-item__type") || {}).getAttribute?.("href") || "";
         if (s === "#quotes-list") return h === `/practice/?mode=quote&quote=id&qid=${r.dataset.id}&from=quote` && read === `/read/?quote=${r.dataset.id}`;
         /* A poem's row opens it ready to type, and its Read its page. */
-        if (s === "#corpus-list") return h.startsWith("/practice/?mode=poem&pid=") && /^\/poetry\/[^/]+\/$/.test(read);
+        if (s === "#corpus-list") return h.startsWith("/practice/?mode=poem&pid=") && /^\/(poetry|poem\/[^/]+)\/[^/]+\/$/.test(read);
         return /^\/[a-z]+\/[^/]+\/$/.test(h);
       }).length,
       glyphs: (document.querySelector("main").innerText.match(/[▸▾✓♥♡★☆→←]/g) || []).join(""),
       family: c ? c.fontFamily : "", tr: c ? c.textTransform : "",
     };
   }, sel);
-  chk(got.rows > 50 && got.tables === 0, `D1 ${path}: a list of ${got.rows} rows, no table`, `${got.tables} tables`);
+  /* Poetry's front has a short list, and a search brings the rest
+     (src/poetry.njk; check-poems). */
+  chk(got.rows > (path === "/poetry/" ? 20 : 50) && got.tables === 0, `D1 ${path}: a list of ${got.rows} rows, no table`, `${got.tables} tables`);
   /* In the HTML, not drawn by a script from a JSON file: the rows were
      a phone's largest paint, and it came two seconds late. */
   const raw = await (await p.request.get(B + path)).text();

@@ -22,6 +22,7 @@ All of it:
 - What the Coach says. It reads the stats kept in this browser to work out what to practice. Its findings and its plan are worked out here and sent nowhere{% if site.coach.askOn %}; only a question you ask the coach sends anything, as [Ask the coach](#ask-the-coach) says{% endif %}.
 - Your letter practice: for each language and keyboard layout, the letters you have unlocked and each letter's recent speed and accuracy.
 - The picture stories you finished, with your best speed and accuracy in each.
+- The units you typed in Subjects, how many answers of each check were right, and the day the check comes back. A word you missed in a check is kept too, and never leaves this browser. What you type as an answer is not kept.
 - Theme preference, keyboard layout selection.
 - Your tags: the ones you choose before a test, the ones you write yourself, up to 16 characters each, and the tags on each run. Nobody else sees them{% if site.accounts.enabled %}; signed in, they travel only in your sync copy, below{% endif %}.
 - Your presets: each a name you write and a copy of your settings. Nobody else sees them{% if site.accounts.enabled %}; signed in, they travel only in your sync copy, below{% endif %}.
@@ -52,6 +53,7 @@ All of it:
 {%- if site.help.on %}
 - The id of a conversation with me, for the tab you chatted in only, in its `sessionStorage`.{% endif %}{% endif %}
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
+- When you set personal bests, the times of the last few and how large each one's fireworks were, kept for this tab only, in its `sessionStorage`, so that several bests in one sitting do not each set off a long show.
 - When a page's scripts came from two versions of the site and it loaded itself again, the version it did that for, kept for this tab only, in its `sessionStorage`, so it tries once and no more.
 {%- if site.accounts.enabled %}
 - On a class's page, how far the lesson on the big screen has come, for this tab only, in its `sessionStorage`: the keys, the step, and each pupil's minutes when it began, so the class's own can be counted. It goes when the lesson ends.

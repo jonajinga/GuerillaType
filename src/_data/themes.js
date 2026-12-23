@@ -503,7 +503,7 @@ const TOKEN_NAMES = [
 ];
 
 /* How much ink is in the tinted grounds a focus ring can lie on. */
-const RING_TINTS = [0.07, 0.11, 0.14];
+const RING_TINTS = [0.07, 0.14];
 
 function expand(t) {
   const dark = t.mode === "dark";
@@ -531,8 +531,7 @@ function expand(t) {
   const bg3 = surface(t.bgDeep, tint(bg2, [0.12, 0.08, 0.04]));
   /* The focus ring is drawn round things on every surface, not only on
      the paper: the panels, and the tints of the ink that the header's row
-     (7%), Search under the pointer (11%), and the phone bar's plate (14%)
-     are filled with (navigation.css). It reaches 3:1 on each of them. */
+     (7%) and the phone bar's plate (14%) are filled with (navigation.css). It reaches 3:1 on each of them. */
   const ring = [bg, bg1, bg2, bg3, ...RING_TINTS.map((k) => mix(bg, fg, k))].reduce((c, on) => ensureContrast(c, on, 3, fg), t.focus);
   const tokens = {
     "bg-0": bg,

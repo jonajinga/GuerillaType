@@ -7,7 +7,11 @@
    screen reader. This page joins them, keeps the person's choices (the
    sounds, and Picture, Captions or Words only), and writes down that a
    story was finished: profile.storiesDone, { <id>: { at, wpm, acc } },
-   the best run's speed and accuracy, and nothing else about it. */
+   the best run's speed and accuracy, and nothing else about it.
+
+   A unit of a subject is played here too (src/course-unit.njk): its
+   sentences are a story, and pages/unit-boot.js takes over when the last
+   is typed, with the terms and the check. */
 
 import { getActive, updateActive, testConfig, physicalKeyboardOn } from "../profiles.js";
 import { countWords, linesOf, stateAt } from "../story/shape.js";
@@ -30,6 +34,7 @@ const root = $("story"), picture = $("story-picture"), caption = $("story-captio
 const VIEWS = ["picture", "captions", "words"];
 const prefs = () => (getActive() || {}).preferences || {};
 
+let unit = null;                             // a unit of a subject: pages/unit-boot.js
 let story = null, scene = null, player = null, tell = null, reader = null, sounds = null, reached = 0;
 
 /* ---- the person's choices ---- */
@@ -60,7 +65,7 @@ $("story-sound").addEventListener("click", () => {
 });
 
 function describe() {
-  if (!tell) return;
+  if (!tell || $("story-describe").hidden) return;     // hidden in a check, whose answers it would give
   tell.describe();
   root.dataset.described = "";
   if (root.dataset.state === "run") player.focus();
@@ -152,6 +157,7 @@ function start() {
 }
 
 function finish(result) {
+  if (unit) { unmountVirtualKeyboard(); go("study"); place(); unit.typed(); return; }
   const before = (getActive() || {}).storiesDone || {};
   const run = { wpm: Math.round(result.wpm * 100) / 100, acc: Math.round(result.accuracy * 100) / 100, at: new Date().toISOString() };
   const kept = before[story.id];
@@ -197,15 +203,18 @@ async function boot() {
   paintView();
   paintCursor();
   watchCursorInks($("story-type"), paintCursor);
-  const id = new URLSearchParams(location.search).get("s") || "crow";
+  const ask = new URLSearchParams(location.search), learn = root.dataset.kind === "unit";
+  const id = learn ? `${ask.get("c") || "biology"}-${ask.get("u") || 1}` : ask.get("s") || "crow";
   let data = null, gone = false;
   try {
-    const r = /^[a-z0-9-]+$/.test(id) ? await fetch(`/data/picture-stories/${id}.json`) : null;
+    const r = /^[a-z0-9-]+$/.test(id) ? await fetch(`/data/${learn ? "courses" : "picture-stories"}/${id}.json`) : null;
     gone = !r || r.status === 404;
     if (r && r.ok) data = await r.json();
   } catch { data = null; }
   if (!data || !data.story) {
-    $("story-missing").textContent = gone ? "There is no story at this address. Choose one from all picture stories." : "The story did not load. Check your connection, then load the page again.";
+    $("story-missing").textContent = gone
+      ? learn ? "There is no unit at this address. Choose one from Subjects." : "There is no story at this address. Choose one from all picture stories."
+      : `The ${learn ? "unit" : "story"} did not load. Check your connection, then load the page again.`;
     $("story-missing").hidden = false;
     $("story-go").hidden = true;
     root.dataset.state = "missing";
@@ -224,10 +233,11 @@ async function boot() {
   scene = mountScene(picture, data.scene, { set: story.start.set });
   document.title = document.title.replace(/^[^|·:]*(?=\s[|·:])/, story.title);
   $("story-title").textContent = story.title;
-  $("story-by").textContent = `${story.after ? `After ${story.after}. ` : ""}${countWords(story)} words.`;
+  $("story-by").textContent = `${story.after ? `${story.poem ? "By" : "After"} ${story.after}. ` : ""}${countWords(story)} words.`;
   player = createPlayer({ host: $("story-type"), inputEl: input, textEl: $("story-text"), story, engine: engineOptions(), onWord, onEnd: finish, onMove: (ch) => { if (virtualKeyboardOn()) highlightNextKey(ch); } });
   tell = createTeller({ caption, story });
   tell.from(0);
+  if (data.unit) unit = (await import("./unit-boot.js")).openUnit({ root, unit: data.unit, scene, go, full: stateAt(story, countWords(story)).set, whole: story.cover });
   $("story-go").disabled = false;
   root.dataset.ready = "";
 }

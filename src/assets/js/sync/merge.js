@@ -691,6 +691,9 @@ export function toBlob(profile, deviceId, nowIso) {
     drillBests: obj(p.drillBests),
     lessonBests: obj(p.lessonBests),
     storiesDone: obj(p.storiesDone),
+    /* Units of subjects. The words missed in a check (courseTerms) are
+       left out on purpose: they never leave the browser. */
+    courseUnits: obj(p.courseUnits),
     achievements: arr(p.achievements),
     achievementDates: obj(p.achievementDates),
     lessonResults: arr(p.lessonResults),
@@ -1166,6 +1169,9 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let testBests = obj(L.testBests), challengeBests = obj(L.challengeBests), lessonBests = obj(L.lessonBests);
   /* Picture stories finished, { "crow": { wpm, acc, at } }: the best run of each. */
   let storiesDone = obj(L.storiesDone);
+  /* Units of subjects, { "biology-cell": { typed, at, right, of, round, due } }: the newer of each, since
+     its due day follows from its last check. */
+  let courseUnits = obj(L.courseUnits);
   let challengeTries = obj(L.challengeTries), drillBests = obj(L.drillBests), dailies = obj(L.dailyChallenges);
   /* The best run of each year's text, { year: { id, wpm, acc, at } }
      (engine/periodic.js): the faster per year. */
@@ -1221,6 +1227,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     sequenceBests = maxByField(sequenceBests, r.sequenceBests, "rank");
     lessonBests = maxByField(lessonBests, r.lessonBests);
     storiesDone = maxByField(storiesDone, r.storiesDone);
+    courseUnits = maxByField(courseUnits, r.courseUnits, (u) => Math.max(Date.parse(u.at) || 0, Date.parse(u.typed) || 0));
     achievements = unionSet(achievements, r.achievements);
     achievementDates = earliestDates(achievementDates, obj(r.achievementDates));
     corpus = mergeCorpus(corpus, dropResetCorpus(obj(r.corpusProgress), resets));
@@ -1249,6 +1256,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.drillBests = drillBests;
   P.lessonBests = lessonBests;
   P.storiesDone = storiesDone;
+  P.courseUnits = courseUnits;
   P.achievements = achievements.filter((a) => typeof a === "string").sort();
   /* When each was first earned, on whichever device earned it first. */
   P.achievementDates = Object.fromEntries(Object.entries(achievementDates).filter(([id]) => P.achievements.includes(id)));
