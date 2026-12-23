@@ -24,7 +24,7 @@ export function readRoom() {
 /* The room this page was drawn for (html[data-child], set by the layout's
    first script), which is not always the one now open: a page of the
    adult's may still be finishing something as its place is put away. */
-export const pageRoom = () => (typeof document !== "undefined" && document.documentElement.hasAttribute("data-child") ? "child" : "own");
+export const pageRoom = () => (typeof document !== "undefined" && document.documentElement?.hasAttribute?.("data-child") ? "child" : "own");
 export const inChildRoom = () => pageRoom() === "child";
 
 /* The fence. A page may write in localStorage only while its own room is
