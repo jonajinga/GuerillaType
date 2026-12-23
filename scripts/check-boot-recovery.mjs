@@ -56,7 +56,9 @@ async function open(path, { init, worker = false, wait = 0 } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: worker ? "allow" : "block" });
   const p = await ctx.newPage();
   p.loads = 0; p.said = [];
-  p.on("load", () => { p.loads++; });
+  /* Each time the page is asked for, not each load that ends: a page can
+     load itself again before its pictures are in. */
+  p.on("request", (r) => { if (r.isNavigationRequest() && r.frame() === p.mainFrame()) p.loads++; });
   p.on("console", (m) => { if (/export named/.test(m.text())) p.said.push(m.text().slice(0, 160)); });
   p.on("pageerror", (e) => { if (/export named/.test(e.message)) p.said.push(e.message.slice(0, 160)); });
   if (init) await p.addInitScript(init);
@@ -122,6 +124,9 @@ console.log("\n## B. When it cannot");
   o = await open("/privacy/");
   await comes(o.p, () => !!document.getElementById("boot-note"), 20000);
   chk(o.p.loads === 2 && (await note(o.p))?.text === LINE, "main.js did not come at all: the same", JSON.stringify({ loads: o.p.loads, note: await note(o.p) }));
+  await o.p.evaluate(() => scrollTo(0, 1500)); await o.p.waitForTimeout(400);
+  const seen = await o.p.evaluate(() => { const r = document.getElementById("boot-note").getBoundingClientRect(), b = document.getElementById("boot-again").getBoundingClientRect(); return { y: scrollY, top: r.top, over: document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.id }; });
+  chk(seen.y > 500 && seen.top === 0 && seen.over === "boot-again", "the line stays in view, over the header, on a page scrolled down", JSON.stringify(seen));
   await o.ctx.close();
 }
 
@@ -157,7 +162,7 @@ for (const [what, act] of [["a key", (p) => p.keyboard.press("a")], ["a press", 
   o = await open("/practice/?mode=words&words=10");
   await comes(o.p, () => !!document.getElementById("boot-note"));
   const second = await o.ctx.newPage();
-  let loads = 0; second.on("load", () => { loads++; });
+  let loads = 0; second.on("request", (r) => { if (r.isNavigationRequest() && r.frame() === second.mainFrame()) loads++; });
   await second.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "load" });
   await comes(second, () => !!document.getElementById("boot-note"));
   await second.waitForTimeout(2500);

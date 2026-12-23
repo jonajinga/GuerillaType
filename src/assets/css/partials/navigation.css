@@ -685,7 +685,10 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .announce[hidden]{display:none}
 .announce__text{flex:1 1 auto;margin:0;padding:var(--space-2) 0;font-size:.9375rem;line-height:1.4}
 .announce__link{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
-/* The line of a page that did not start (partials/head/boot-recovery.njk). */
+/* The line of a page that did not start (partials/head/boot-recovery.njk).
+   It stays in view: put in above a page already scrolled, or one the
+   browser holds in place as the line comes, it would be off the top. */
+#boot-note{position:sticky;top:0;z-index:calc(var(--z-header) + 1)}
 #boot-again{flex:none;min-height:44px;margin:var(--space-1) 0;padding:0 var(--space-3);border:1px solid var(--border);background:var(--bg-0);color:var(--fg-0)}
 .announce__close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-1);cursor:pointer}
 .announce__close:hover{background:var(--bg-1)}
