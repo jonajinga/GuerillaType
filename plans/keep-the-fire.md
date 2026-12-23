@@ -981,6 +981,55 @@ What a frame costs. The picture is painted once, in about a tenth of a second, a
 
 Still owed: the keeper drawn from the front and from behind in its outfit, from one place for every game that shows it; words that act on the world, with their costs; how the places join as the keeper walks from one fire to the next; half a page on a story of our own; the other creatures and fires; then the river and the snow.
 
+## 31e. Words that act on the world
+
+So far a word does one thing: it sends an ember at the creature that carries it. In a world with lanterns, stones, thorns and water, some words can belong to the place and change it. These are ideas, each with what it would cost. None is built.
+
+| The word | What it does | What it costs |
+| --- | --- | --- |
+| **On a lantern.** | Typed, the lantern burns for twenty seconds. Creatures inside its ring walk at half speed, and their words are bright from farther off. | The least. One more plate, one more ring of light in the kept picture's second state. It is the one I would build first. |
+| **On an old stone.** | The sign cut in the stone wakes and holds the nearest creature still for three seconds. Each stone wakes once a wave. | A rule for which creature is nearest, a count for each stone, and a sound and a drawing for a held creature. |
+| **On a bank of thorns.** | Thorns rise across one path until the wave ends. Creatures on that path turn and take the next one, which is longer. | The most for the walking: each way in needs a second way round. The thorns are one more kept thing, drawn for each place. |
+| **On the river, in the river place.** | The water freezes for a wave. Creatures at the ford stop on the bank, but the ice lets the quick ones cross anywhere. A trade, not a gift. | Two kept pictures of the place, and creatures that know both. It is a place's own trick, not a general one. |
+| **On a closed flower.** | It opens and stays open: a small score, and the streak is kept through one wrong key. | Little. It gives a slow typist something to reach for between creatures. |
+
+What every one of them costs:
+
+- **Which thing a key belongs to.** A key goes to the word it begins, and a word once begun is finished before another starts. So a word of the place must never begin with the letter of a creature's word on the ground at that moment. The rules pick it so, as they already do between creatures.
+- **Reading.** One word of the place shows at a time, and never in the first wave of a first night. More than that and the ground is a page of text.
+- **Fairness.** Each is a help that costs keys. A person at 20 wpm must be able to win the night without any of them. The 7,680 scripted nights of section 2 are run again with each one on before it ships.
+- **The proof of a round.** A word of the place is an event in the round like any other, at a known moment, so a round can still be played back and checked (section 7, and T1 in `plans/games-together.md`).
+- **The board.** A board compares like with like, so a place with acting words has its own board, as each place does already.
+- **Motion off, sound off, color.** Each effect has a still state that says the same thing: the lantern is drawn lit, the held creature has a ring round it, the thorns stand.
+
+My recommendation: the lantern in the first release of this view, the flower and the stone in the second, the thorns and the river only when there are places that need them.
+
+## 31f. How the places join
+
+A place is one kept picture with ways out of it. The clearing has three: north up the steps, west past the old stones, east over the bridge. A world is places joined at those ways.
+
+- **The road of fires.** Each place has one hearth. A night won leaves its fire lit. The lit fires are the map: a simple drawing of the road with a flame at each place kept, shown between nights.
+- **The walk.** After a night the keeper takes a brand from the fire and walks out by one of the ways. The walk is short, about ten seconds: the keeper crosses the edge of one kept picture and comes in at the edge of the next, and a few easy words on the path are typed as steps, with nothing to lose. It is where a new creature is first seen, at a distance, before it is met.
+- **A fork is a choice.** Where two ways lead on, the person picks one by typing its name on the signpost. The ways differ in what lives there and in the words: one way to the river and short quick words, one to the snow and long slow ones. So the world is also how a person chooses a word list.
+- **In the data.** The scene of section 26 gains `exits`, each with the edge it leaves by and the place it leads to, and `hearth`, where the fire stands. A world is a list of scenes and nothing more, so a world someone builds (section 26) joins the same way.
+- **What is kept.** Which fires are lit is saved on the device, as bests are, and with an account it follows the person to another device. Without an account nothing is lost and nothing is locked.
+- **Tonight and the boards.** Tonight (section 3) is played at one place named for the day, so everyone meets the same night. A board belongs to a place.
+- **What it costs.** One kept picture a place, about a tenth of a second to paint. The walk needs the keeper drawn from the front, from behind and from each side, which is the figure both games are to share.
+
+The first world, in the order they would be drawn: the clearing, the river, the snow, then the old road under the firs, the marsh of lights, and the pass, where the road ends.
+
+## 31g. A story of our own
+
+Long before the keeper, someone kept a road of fires through the wood, from the clearing to the pass. A traveler could walk it by night from one light to the next and never be in the dark. Then the fires went out, one at a time, and the road was lost under the ferns. Nobody now remembers who kept them. The stones along the way still carry their signs.
+
+The gorilla finds the first hearth cold in the clearing, with a stack of split wood beside it that has not rotted, as though someone had only just stepped away. It lights the fire. That night the wood comes to look.
+
+The creatures are not wicked. They are cold, and they are curious, and a fire is the warmest thing they have known. They would crowd it and sit in it and carry it off a log at a time until it was out, and then they would be cold again. An ember thrown at a creature's feet does it no harm. It startles it, and it runs home warm. What the keeper holds off each night is not an enemy. It is the dark that follows a fire nobody tends.
+
+So the keeper goes on up the road, a place at a time, and lights each hearth and holds it through its first night. A fire that lasts till dawn has learned to stay lit. Behind the keeper the road shows again, flame by flame, and the wood changes where the light reaches: flowers open, the old signs wake, and some of the creatures stop running and sit at the edge of the light to watch.
+
+At the pass there is a last hearth, and the largest of the creatures, the Elder, who remembers the road when it burned. What it wants, and whether the first keeper is gone or only waiting, is for the last night to tell. Every line of this is ours, and it asks for no words on the screen during play: the story is told by what the places look like and by a sentence or two on the map between nights.
+
 ## 32. Not verified, part three
 
 - No person has played the reworked sketch. Whether throws read at 100 words a minute without clutter is judged from the sketch by eye, at pace 100 with the game typing.
