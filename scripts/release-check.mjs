@@ -622,7 +622,9 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
   /* shop-previews opens about 2,350 Shop sheets in four views at once (release 531): 735 s alone without accounts, under 25 minutes with. */
   /* results-card-whole types whole long facts key by key, and had passed every part it reached when it was stopped at 15 minutes
      (December 22, 2026). games, which grew past 15 beside other gates, is four gates since then, each under five side by side. */
-  const LONG = { "results-card-whole": 25, quarters: 20, "guide-media": 25, "shop-previews": 25 };
+  /* cursor-fit (every shape in 100 fonts) and combinations (every display option at six widths) had failed nothing when they were
+     stopped at 15 minutes beside two other gates (December 23, 2026); the day before they had passed in 894 and 744 s. */
+  const LONG = { "results-card-whole": 25, "cursor-fit": 25, combinations: 25, quarters: 20, "guide-media": 25, "shop-previews": 25 };
   const mins = LONG[g] || 15;
   const timer = setTimeout(() => { out += `\n[release-check] stopped after ${mins} minutes\n`; killTree(child); }, mins * 60 * 1000);
   const code = await new Promise((r) => child.on("close", (c) => r(c)));
