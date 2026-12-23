@@ -251,6 +251,9 @@ export default withPlaceIcons([
       { id: "square", key: "fireworks-square", label: "Town square", pace: true, line: "The square, the streets and the rooftops of a small town." },
       { id: "harbor", key: "fireworks-harbor", label: "Harbor", pace: true, line: "The pier, the boats and the far shore, over still water." },
       { id: "fair", key: "fireworks-fair", label: "Hill fair", pace: true, line: "The climb, the fair and the way home, under a big wheel." },
+      /* `times`: a mode with two bests, how long a round lasted and its
+         score (games/shell.js). */
+      { id: "endless", key: "fireworks-endless", label: "Endless", pace: true, times: true, line: "The three places in turn, a little faster each time, until the crowd has gone home or you stop." },
     ],
     aliases: {},
     howto: [
@@ -262,7 +265,8 @@ export default withPlaceIcons([
       "Six clean words in a row light six fuses, and each fuse makes the next bursts worth more. A sentence's period fires a salute.",
       "The finale is ten seconds in which every right key is a rocket.",
       "The pace sets how fast the fuse burns, and a harder pace pays more for each rocket that joins in time. Finish a show at your pace or faster and the next one is offered.",
-      "Twelve shells are there to earn, each a burst of its own shape. An earned shell joins your later shows and is yours for good.",
+      "Endless goes on for as long as you keep a crowd. Clean words bring people, and slow typing and duds send them home. The place changes each minute, after a rest, and the pace rises a little. Your longest show and your highest score are both kept, and a show you stop counts.",
+      "Twelve shells are there to earn, each a burst of its own shape. An earned shell joins your later shows and is yours for good. Endless flies the ones you have, and earns none.",
     ],
   },
   {

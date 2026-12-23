@@ -22,6 +22,7 @@
 .gx-mode__label{display:block;max-width:100%;text-wrap:balance}
 .gx-mode__best{display:block;font-size:var(--fs-200);font-weight:var(--fw-regular);font-variant-numeric:tabular-nums;opacity:.8}
 .gx-mode__best:empty{display:none}
+.gx-mode__long{display:block}
 .gx-modes .gx-mode[data-blocked]{color:var(--fg-2)}
 .gx-modes .gx-mode[data-blocked][aria-pressed="true"]{color:var(--bg-0)}
 .gx-start__line{margin:0;color:var(--fg-1);font-size:var(--fs-300)}
@@ -438,11 +439,12 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
    themes, the typed line under it in ink and paper ──
    The five stage colors, --fw-1 to --fw-5, are each 3 to 1 or better on
    --fw-sky and --fw-ground (check-fireworks holds them to it). */
-.gx-fw,.gx-shells__sky{--fw-sky:#0c1220;--fw-ground:#04060c;--fw-edge:#33415f;--fw-sea:#0a1322;--fw-1:#eebb45;--fw-2:#ee6a50;--fw-3:#55c08d;--fw-4:#86b4f4;--fw-5:#f7f4ea}
+.gx-fw,.gx-shells__sky{--fw-sky:#0c1220;--fw-ground:#04060c;--fw-edge:#33415f;--fw-sea:#0a1322;--fw-far:#9aa6c2;--fw-1:#eebb45;--fw-2:#ee6a50;--fw-3:#55c08d;--fw-4:#86b4f4;--fw-5:#f7f4ea}
 .gx-arena > .gx-fw{max-width:none;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));width:auto;background:var(--fw-sky)}
 .gx-fw__sky{position:absolute;inset:0;display:block;width:100%;height:100%}
 .gx-fw__title{position:absolute;left:0;right:0;top:var(--space-4);max-width:none;margin:0;padding:0 var(--space-4);text-align:center;font-size:var(--fs-500);font-weight:var(--fw-semibold);color:var(--fw-5);opacity:0;transition:opacity var(--gx-gone) ease-out}
 .gx-fw__title.is-on{opacity:1}
+.gx-fw__sub{display:block;font-size:var(--fs-300);font-weight:var(--fw-regular)}
 .gx-fw-line .gx-typed{display:block;min-height:0;padding:0;border:0;border-radius:0;background:none;white-space:normal;overflow:visible}
 .gx-fw__held{display:flex;align-items:center;gap:var(--space-3);min-height:44px;font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 .gx-fw__held > :first-child{flex:1 1 auto;white-space:nowrap}

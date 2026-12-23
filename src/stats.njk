@@ -703,7 +703,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       {%- for g in games -%}
       {"id":{{ g.id | dump | safe }},"title":{{ g.title | dump | safe }},"url":{{ g.url | dump | safe }},"wins":{{ "true" if g.wins else "false" }},"modes":[
         {%- for m in g.modes -%}
-        {"key":{{ m.key | dump | safe }},"label":{{ m.label | dump | safe }}{% if m.ghost %},"ghost":{{ m.ghost }}{% endif %}}{% if not loop.last %},{% endif %}
+        {"key":{{ m.key | dump | safe }},"label":{{ m.label | dump | safe }}{% if m.ghost %},"ghost":{{ m.ghost }}{% endif %}{% if m.times %},"times":true{% endif %}}{% if not loop.last %},{% endif %}
         {%- endfor -%}
       ]}{% if not loop.last %},{% endif %}
       {%- endfor -%}
