@@ -21,7 +21,7 @@
 
    Usage: node scripts/check-picture-book.mjs     (npm run picture-book)
           BASE_URL=http://localhost:8765 node scripts/check-picture-book.mjs */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -105,7 +105,9 @@ console.log("\n## D. Where it is kept");
   chk(/"gt:books"/.test(bare("src/assets/js/room-move.js")), "a child's place and the adult's own show the same book");
   chk(!/gt:books/.test(["src/assets/js/sync/keep.js", "src/assets/js/sync/engine.js"].map(bare).join("")), "sync does not know of it");
   chk(/removeItem\("gt:books"\)/.test(bare("src/assets/js/pages/settings-boot.js")), "Delete everything deletes it");
-  const says = [read("src/privacy.md"), read("src/_includes/partials/guide/picture-stories.md"), read("src/changelog/release-tba-picture-book.md"), bare("src/assets/js/pages/story-book.js")];
+  /* By its title, since a join gives the note a number and so another name. */
+  const NOTE = readdirSync(join(ROOT, "src", "changelog")).map((f) => read(`src/changelog/${f}`)).find((n) => /^title: "A picture book to type alone or together"$/m.test(n)) || "";
+  const says = [read("src/privacy.md"), read("src/_includes/partials/guide/picture-stories.md"), NOTE, bare("src/assets/js/pages/story-book.js")];
   chk(says.every((t) => /stays? in (this|that|your) browser until somebody deletes it/.test(t)) && says.slice(0, 2).every((t) => /unfinished[^.]* 90 days after its last word/.test(t)), "the page, the privacy page, the guide, and the release say alike how long a book is kept");
 }
 
