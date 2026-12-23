@@ -1,0 +1,207 @@
+/* The page that plays a picture story (src/picture-story.njk;
+   plans/stories-and-courses.md, P1). ?s= names the story, whose words,
+   beats and drawing are one file, /data/picture-stories/<id>.json.
+
+   The parts: story/player.js types the words, story/scene.js moves the
+   picture, story/tell.js says what happened, under the picture and to a
+   screen reader. This page joins them, keeps the person's choices (the
+   sounds, and Picture, Captions or Words only), and writes down that a
+   story was finished: profile.storiesDone, { <id>: { at, wpm, acc } },
+   the best run's speed and accuracy, and nothing else about it. */
+
+import { getActive, updateActive, testConfig, physicalKeyboardOn } from "../profiles.js";
+import { countWords, linesOf, stateAt } from "../story/shape.js";
+import { mountScene } from "../story/scene.js";
+import { createPlayer } from "../story/player.js";
+import { createTeller } from "../story/tell.js";
+import { attachTestReader, readAloudLevel } from "../a11y/test-reader.js";
+import { gamePlayer } from "../games/sounds.js";
+import { applyCursorLook, cursorLook, rendererCursor } from "../util/cursor-look.js";
+import { createEmulator } from "../engine/layout-emulation.js";
+import { mountVirtualKeyboard, unmountVirtualKeyboard, virtualKeyboardOn, highlightNextKey } from "../engine/virtual-keyboard.js";
+import { writePreference } from "../util/pref-write.js";
+import { speedText, speedUnit } from "../util/speed-unit.js";
+import { shownAccuracy, showDecimals } from "../util/number-look.js";
+import { icon } from "../util/icons.js";
+
+const $ = (id) => document.getElementById(id);
+const root = $("story"), picture = $("story-picture"), caption = $("story-caption"), input = $("story-input");
+const VIEWS = ["picture", "captions", "words"];
+const prefs = () => (getActive() || {}).preferences || {};
+
+let story = null, scene = null, player = null, tell = null, reader = null, sounds = null, reached = 0;
+
+/* ---- the person's choices ---- */
+function paintView() {
+  const view = VIEWS.includes(prefs().storyView) ? prefs().storyView : "picture";
+  root.dataset.view = view;
+  for (const b of root.querySelectorAll("[data-story-view]")) b.setAttribute("aria-pressed", String(b.dataset.storyView === view));
+}
+for (const b of root.querySelectorAll("[data-story-view]")) b.addEventListener("click", () => { writePreference("storyView", b.dataset.storyView); paintView(); });
+
+/* The games' player and volume, with a switch of the stories' own. Mute
+   all sounds silences these too. */
+const soundPrefs = () => ({ ...prefs(), gameSounds: prefs().storySounds !== false });
+function paintSound() {
+  const on = !!sounds && sounds.on;
+  $("story-sound").setAttribute("aria-pressed", String(on));
+  $("story-sound-icon").innerHTML = icon(on ? "volume-2" : "volume-x");
+}
+$("story-sound").addEventListener("click", () => {
+  if (!sounds) return;
+  const on = !sounds.on;
+  writePreference("storySounds", on);
+  if (on && prefs().soundMuted === true) writePreference("soundMuted", false);
+  if (on && prefs().gameSoundVolume === 0) writePreference("gameSoundVolume", 0.3);
+  sounds.set(soundPrefs());
+  paintSound();
+  if (root.dataset.state === "run") player.focus();
+});
+
+function describe() {
+  if (!tell) return;
+  tell.describe();
+  root.dataset.described = "";
+  if (root.dataset.state === "run") player.focus();
+}
+$("story-describe").addEventListener("click", describe);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || !tell) return;
+  if (e.target !== input && e.target !== document.body) return;
+  e.preventDefault();
+  e.stopPropagation();
+  describe();
+}, true);
+
+/* ---- the three states ---- */
+function go(state) {
+  root.dataset.state = state;
+  $("story-start").hidden = state !== "start";
+  $("story-run").hidden = state !== "run";
+  $("story-end").hidden = state !== "end";
+  document.documentElement.toggleAttribute("data-story-run", state === "run");
+}
+const place = () => {
+  const at = linesOf(story);
+  let n = 0, i = 0;
+  while (i < at.length - 1 && n + at[i].split(" ").length <= player.done) n += at[i++].split(" ").length;
+  $("story-place").textContent = root.dataset.state === "run" ? `${i + 1} of ${at.length}` : "";
+};
+
+const beatAt = new Map();
+function onWord(done, before) {
+  const forward = done > before;
+  delete root.dataset.described;
+  scene.show(stateAt(story, done).set, { live: forward });
+  tell.word(done, before);
+  if (forward) {
+    const beat = beatAt.get(done);
+    /* A word typed again after Backspace makes its sound once. */
+    if (beat && done > reached) sounds.play(beat.sound, { combo: beat.step || 0 });
+    reached = Math.max(reached, done);
+  }
+  place();
+}
+
+function engineOptions() {
+  const p = getActive() || {}, c = testConfig(p), pr = prefs(), out = {};
+  /* Another layout than the computer's own, when Settings translates it. */
+  if (pr.layoutEmulate) out.emulateKey = createEmulator({ getLayoutId: () => (getActive() || {}).preferences?.layout || "qwerty", isEnabled: () => true }).translate;
+  return {
+    ...out,
+    ignoreCapitalization: pr.ignoreCapitalization === true,
+    skipPunctuation: pr.skipPunctuation === true,
+    indicateTypos: c.indicateTypos,
+    caret: (p.settings || {}).caret || "line",
+    cursor: rendererCursor(cursorLook(pr, p.settings)),
+    autoScroll: true,
+    physicalKeyboard: () => physicalKeyboardOn(),
+  };
+}
+
+function start() {
+  go("run");
+  reached = 0;
+  scene.show(stateAt(story, 0).set);
+  sounds.set(soundPrefs());
+  player.start({ from: 0 });
+  if (reader) reader.detach();
+  const level = readAloudLevel(prefs());
+  reader = attachTestReader(player.engine, { host: $("story-type"), input, level, label: story.title, queue: true });
+  tell = createTeller({ caption, story, reader, aloud: level !== "results" });
+  tell.from(0);
+  place();
+  if (prefs().mobileKeyboard === true) {
+    mountVirtualKeyboard({ layout: prefs().layout || "qwerty", needed: linesOf(story).join(""), input });
+    highlightNextKey(linesOf(story)[0][0]);
+  }
+  player.focus();
+}
+
+function finish(result) {
+  const before = (getActive() || {}).storiesDone || {};
+  const run = { wpm: Math.round(result.wpm * 100) / 100, acc: Math.round(result.accuracy * 100) / 100, at: new Date().toISOString() };
+  const kept = before[story.id];
+  if (prefs().saveResults !== false && !(kept && (kept.wpm || 0) >= run.wpm)) {
+    updateActive((p) => { p.storiesDone = { ...(p.storiesDone || {}), [story.id]: run }; return p; });
+  }
+  unmountVirtualKeyboard();
+  go("end");
+  place();
+  const line = `${result.words} words at ${speedText(result.wpm, speedUnit())}, ${shownAccuracy(result.accuracy, showDecimals(prefs()))}% accuracy.`;
+  $("story-end-line").textContent = line;
+  $("story-whole").replaceChildren(...linesOf(story).map((l) => { const p = document.createElement("p"); p.textContent = l; return p; }));
+  $("story-end-title").focus({ preventScroll: true });
+}
+
+$("story-go").addEventListener("click", start);
+$("story-again").addEventListener("click", start);
+document.addEventListener("visibilitychange", () => { if (document.hidden && player) player.rest(); });
+input.addEventListener("blur", () => { if (player) player.rest(); });
+input.addEventListener("keydown", () => { if (sounds) sounds.key(); });
+input.addEventListener("input", () => { if (sounds) sounds.key(); });
+
+/* The room there is above a phone's keyboard, for the picture's height. */
+const room = () => root.style.setProperty("--room", `${Math.round((window.visualViewport ? window.visualViewport.height : window.innerHeight) - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vkbd-h")) || 0))}px`);
+room();
+addEventListener("resize", room);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", room);
+
+async function boot() {
+  paintView();
+  applyCursorLook($("story-type"), cursorLook(prefs(), (getActive() || {}).settings));
+  const id = new URLSearchParams(location.search).get("s") || "crow";
+  let data = null, gone = false;
+  try {
+    const r = /^[a-z0-9-]+$/.test(id) ? await fetch(`/data/picture-stories/${id}.json`) : null;
+    gone = !r || r.status === 404;
+    if (r && r.ok) data = await r.json();
+  } catch { data = null; }
+  if (!data || !data.story) {
+    $("story-missing").textContent = gone ? "There is no story at this address. Choose one from all picture stories." : "The story did not load. Check your connection, then load the page again.";
+    $("story-missing").hidden = false;
+    $("story-go").hidden = true;
+    root.dataset.state = "missing";
+    return;
+  }
+  story = data.story;
+  const recipe = (s) => ({ ms: s.ms, long: s.long, make: (v) => { for (const [voice, o] of s.parts) v[voice](o); } });
+  sounds = gamePlayer(Object.fromEntries(Object.entries(story.sounds || {}).map(([k, s]) => [k, recipe(s)])), soundPrefs());
+  $("story-sound").hidden = !story.sounds;
+  paintSound();
+  let n = 0;
+  for (const p of story.pages) for (let i = 0; i < p.lines.length; i++) {
+    for (const b of p.beats) if (b.at[0] === i && b.sound) beatAt.set(n + b.at[1] + 1, b);
+    n += p.lines[i].split(" ").length;
+  }
+  scene = mountScene(picture, data.scene, { set: story.start.set });
+  document.title = document.title.replace(/^[^|·:]*(?=\s[|·:])/, story.title);
+  $("story-title").textContent = story.title;
+  $("story-by").textContent = `After ${story.after}. ${countWords(story)} words.`;
+  player = createPlayer({ host: $("story-type"), inputEl: input, textEl: $("story-text"), story, engine: engineOptions(), onWord, onEnd: finish, onMove: (ch) => { if (virtualKeyboardOn()) highlightNextKey(ch); } });
+  tell = createTeller({ caption, story });
+  tell.from(0);
+  $("story-go").disabled = false;
+  root.dataset.ready = "";
+}
+boot();

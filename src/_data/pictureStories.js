@@ -1,0 +1,20 @@
+/* The picture stories (art/stories/): for the shelf (src/picture-stories.njk),
+   the page that plays one (src/picture-story.njk), and each one's file of
+   data (src/picture-stories-data.njk). A story's shape is in
+   art/stories/README.md. */
+import { STORIES } from "../../art/stories/index.mjs";
+import { countWords, draw } from "../../art/stories/shape.mjs";
+
+export default STORIES.map(({ story, scene }) => ({
+  id: story.id,
+  title: story.title,
+  after: story.after,
+  about: story.about,
+  ages: story.ages,
+  words: countWords(story),
+  href: `/picture-stories/play/?s=${story.id}`,
+  css: scene.css,
+  cover: draw(scene, story.cover, { box: "cover", uid: `cover-${story.id}` }),
+  first: draw(scene, story.start.set, { box: "wide", uid: `first-${story.id}` }),
+  data: JSON.stringify({ story, scene }),
+}));

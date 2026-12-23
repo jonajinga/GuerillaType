@@ -90,6 +90,9 @@ export const PAGES = [
   { slug: "drills", url: "/drills/", builds: BOTH },
   { slug: "drills-language", url: "/drills/es/", builds: BOTH },
   { slug: "challenges", url: "/challenges/", builds: BOTH },
+  /* Picture stories (plans/stories-and-courses.md): the shelf, and a story on its first page. */
+  { slug: "picture-stories", url: "/picture-stories/", builds: BOTH },
+  { slug: "picture-story", url: "/picture-stories/play/?s=crow", builds: BOTH, wait: "#story[data-ready]" },
   { slug: "games", url: "/games/", builds: BOTH },
   { slug: "game", url: "/practice/game/", builds: BOTH },
   { slug: "race", url: "/practice/race/", builds: BOTH },

@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (story-crow): the first picture story, and the engine under it (2026-12-23)
+
+- P1 of plans/stories-and-courses.md, which the owner approved the same day. One engine for picture stories, the family's picture book, and later the subjects: story/shape.js, scene.js, player.js, and tell.js. A story is one module in art/stories/, built to /data/picture-stories/<id>.json.
+- A story is one run of the typing engine, which is unchanged, with wrong keys held. The picture is a function of the count of finished words, read in the engine's own frame and never in a keydown, so Backspace steps it back and it can be taken up at any word.
+- The Crow and the Pitcher is one drawing (art/stories/crow.mjs) whose parts move by the attributes on its root: 15 KB compressed with its words, no picture files, sounds made in the browser.
+- a11y/test-reader.js has a queue, asked for by a story alone, so that the word reached and what the picture did are both said.
+- profile.storiesDone holds each finished story's best speed, its accuracy, and the day, and syncs as lesson bests do. Two choices are kept in preferences: storySounds and storyView. A story adds no run, no XP, and nothing to the stats.
+- Rules loosened with the owner's word, in CLAUDE.md and docs/rules.md: a dozen colors, a few sounds, and the gorilla on the first and last page. New gate: picture-story.
 ## Release TBA (worn-mark): a keyboard's mark on the public page (2026-12-23)
 
 - The last of number 19 of the build order. The public summary's build carries `mark`, 10, 50, or 100, for a whole keyboard of the Shop's (keyboards/public-build.js). The hours stay in the profile and are never sent. The account service keeps those three values and drops any other, and the mark goes when the board does.

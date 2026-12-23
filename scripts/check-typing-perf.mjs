@@ -38,6 +38,10 @@ const CASES = [
   { name: "quote (full branch)",      url: "/practice/?mode=quote",            type: 70 },
   { name: "tape  (tape branch)",      url: "/practice/?mode=tape",             type: 50 },
   { name: "zen   (appendText path)",  url: "/practice/?mode=zen",              type: 120 },
+  /* A picture story: its picture changes about once in five keys, in the
+     frame after the key (story/scene.js), so a change made inside the
+     keydown would show here. */
+  { name: "story (picture answers)",  url: "/picture-stories/play/?s=crow",    type: 235, open: "#story-go" },
 ];
 
 // The long-passage case is the real regression guard: the old code's cost
@@ -77,6 +81,7 @@ async function runCase(browser, c, { measureLatency = false } = {}) {
   page.on("pageerror", e => errors.push(String(e)));
   try {
     await page.goto(BASE + c.url, { waitUntil: "networkidle" });
+    if (c.open) { await page.waitForSelector("#story[data-ready]", { timeout: 10000 }); await page.click(c.open); }
     await page.waitForSelector(".tt-char", { timeout: 10000 });
     await page.click(".tt-stage").catch(() => {});
     await page.waitForTimeout(300);
