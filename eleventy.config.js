@@ -174,8 +174,8 @@ const CSS_ORDER = [
   "components/library-extras.css",
   "components/backdrop.css",
   "components/panel.css",
-  /* The test modifiers: only the typing page draws them, and it and
-     Settings have the picker. Out of global.css, which had come to within
+  /* The test modifiers: the typing page and a shared run draw them, and
+     the typing page and Settings have the picker. Out of global.css, which had come to within
      20 bytes of its 44 KB (December 23, 2026). */
   "pages/modifiers.css",
   /* The run second by second (stats/run-detail.js): only the card, Stats
@@ -443,7 +443,7 @@ const PAGE_BUNDLES = {
   about: ["pages/apple.css", "pages/guide-media.css", "pages/site-pages.css", "pages/about.css"],
   /* A shared run (/r/) draws the results card, which the other site pages
      do not: it keeps the card's stylesheet out of global.css (December 9, 2026). */
-  share: ["pages/apple.css", "pages/article.css", "pages/site-pages.css", "pages/run-detail.css", "pages/results-card.css"],
+  share: ["pages/apple.css", "pages/modifiers.css", "pages/article.css", "pages/site-pages.css", "pages/run-detail.css", "pages/results-card.css"],
   /* The section pages (plans/quiet.md, N7): a grouped list and little else. */
   section: ["pages/apple.css", "pages/section-page.css"],
   /* Endurance, the long run's page and Dictation (the audit of 21
