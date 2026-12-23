@@ -282,7 +282,9 @@
    wraps; none is kept to one line or cut. The run that needs you today
    is marked in words and by its edge. */
 .rk-note{margin:0;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
-.rk-note[hidden]{display:none}
+.rk-note[hidden],.rk-join[hidden],.rk-run__figs[hidden],.rk-run__go[hidden]{display:none}
+.rk-join{display:grid;gap:var(--space-3);justify-items:start}
+@media (min-width:900px){.rk-join .btn--block{width:auto}}
 .rk-choice .glist__row > .pop{margin-left:auto;padding-right:0;background:none}
 .rk-choice .glist__row > .pop > .icon{margin-left:2px}
 .rk-start__note{margin:0;max-width:none;font-size:var(--fs-200);color:var(--fg-2)}

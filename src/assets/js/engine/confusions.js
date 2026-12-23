@@ -146,6 +146,21 @@ export function confusionPairs(map, { layout = "qwerty", floor = CONFUSION_FLOOR
   return rows.slice(0, max);
 }
 
+/* The way round a pair is mixed up most: { want, typed, n }, `n` the
+   times `typed` was pressed where the text had `want`, in either case. */
+export function mixedWay(map, { a, b }) {
+  const times = (want, typed) => {
+    let n = 0;
+    for (const [x, inner] of Object.entries(map && typeof map === "object" ? map : {})) {
+      if (fold(x) !== want || !inner || typeof inner !== "object") continue;
+      for (const [y, c] of Object.entries(inner)) if (fold(y) === typed) n += whole(Number(c));
+    }
+    return n;
+  };
+  const ab = times(a, b), ba = times(b, a);
+  return ab >= ba ? { want: a, typed: b, n: ab } : { want: b, typed: a, n: ba };
+}
+
 /* The pairs of one key, most first: those that hold `ch` in either
    case. */
 export function pairsForKey(map, ch, { max = Infinity, ...opts } = {}) {

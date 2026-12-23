@@ -270,7 +270,7 @@ if (B) {
   };
   let r = await report("errors");
   chk(r.shown && r.range === "30 days" && /Next key\s+A key beside the right one\s+67%/.test(r.text) && /From 18 runs/.test(r.text) && /Runs typed before this report began kept no wrong keys/.test(r.text), "Errors opens on 30 days (the Apple way, phase 4, names the four; release 242 calls them 7 days, 30 days, 12 months and All time, so a rolling 30 days is never a month), the kinds ranked with their shares, and says where it counts from (S3, S9)", r.text.slice(0, 300));
-  chk(/Missed key[^]*33%/.test(r.text) && !/Other/.test(r.text) && /20\.0 per 1,000 keys[^]*30\.0 per 1,000 keys/.test(r.text) && /more errors in the second half/.test(r.text), "with early and late in a run beneath", r.text.slice(0, 600));
+  chk(/Missed key[^]*33%/.test(r.text) && !/Other/.test(r.text) && /First half\s+20\.0\s+Second half\s+30\.0\s+Errors per 1,000 keys/.test(r.text) && /more errors in the second half/.test(r.text), "with early and late in a run beneath", r.text.slice(0, 600));
   await p.click('#errors [data-range="7"]');
   const sevenErrors = await p.evaluate(() => document.querySelector("#errors .page-title__heading").getAttribute("data-tip"));
   chk(/^From 18 runs/.test(sevenErrors) || /^From \d+ runs/.test(sevenErrors), "its range is its own", sevenErrors);

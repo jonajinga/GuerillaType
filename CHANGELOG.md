@@ -2,6 +2,25 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 816: one black button in Your texts (2026-12-23)
+
+- The last three views on `check-one-button`'s list. Continue is the black button while Where you left off is there, and Add when it is not; Type on the sample and Save on a folder's new name are quiet. The list is empty, so every page the gate reads now holds the rule.
+
+## Release 815: one way into ranked runs (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS4. Signed out, seven black Sign in buttons and seven sets of "None yet" and "Not ranked" give way to one button over the cards. Signed in there were seven black buttons too; now only the run that needs you today has one, or the Daily's when none does.
+- The page leaves the list of pages still to come in `check-one-button`.
+
+## Release 814: errors and slow pairs, drawn (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS3. Keys you mix up shows each pair the way round it is made most (`engine/confusions.js`, `mixedWay`, which the coach now shares), a link to its own drill, with one button for all of them. Early and late in a run is two bars on one scale; its sentence is kept for a screen reader.
+- Slowest letter pairs takes the bar and tick of Slowest keys, shows six with a button for the rest, and gains a button to practice them. A pair's presses, errors and threes open under it.
+
+## Release 813: progress at a glance (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS1. This month and Accuracy, eleven rows of label and figure, are bars from `util/figures.js` (`barHtml`). This month ticks each bar at last month's figure, which was only in a tip; each bar has a scale of its own, just past the larger of the two. Accuracy leads with the average, and Accuracy at speed becomes Faster runs and Slower runs, side by side.
+- The tips stay, on the new rows (`stats/quiet-subs.js`), and the guide's two articles name what the page now says.
+
 ## Release 812: eight sections in Details, under new names, and a log of the run (2026-12-23)
 
 - The owner chose the names: What to train, Against your record, Speed, Words, Replay, Earned, Missions, and Run log (plans/results-sections.md, section 8). They are the same in Settings, Search, the guide, and the checks; Search still finds the old ones (`oldNames`). Every id and address is as it was.

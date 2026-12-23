@@ -12,11 +12,11 @@ Open [Stats](/stats/), then **Progress**, and find **Accuracy**. It shows once y
 | --- | --- | --- |
 | **Average accuracy** | The mean accuracy of your last 30 counted runs, or of all of them before you have 30. | One run. Its change from the 30 runs before shows once those hold 10 runs. |
 | **Clean runs** | The share of those runs with no error left in the text. | One run. |
-| **Errors per 1,000 keys** | Every mistake, corrected or not, per 1,000 keys, over those runs. The line under it gives the same over every run kept. | One run. |
-| **Accuracy at speed** | Your accuracy on runs at or above your median speed, with the slower runs' beside it. It shows whether going faster costs you accuracy. | 6 runs. |
+| **errors per 1,000 keys** | Every mistake, corrected or not, per 1,000 keys, over those runs. Point at it, or tap it, for the same over every run kept. | One run. |
+| **Faster runs** and **Slower runs** | Your accuracy on the runs at or above your median speed, and on the rest. Side by side, they show whether going faster costs you accuracy. | 6 runs. |
 | **Mistakes fixed** | The share of your wrong keys in those runs that you fixed before each run ended, with how many you fixed and how many you left in. | 20 mistakes. |
 
-A figure that is not ready says "None yet". The lines under **Accuracy at speed** and **Mistakes fixed** tell what each needs.
+A figure that is not ready says "None yet". Point at **Faster runs** or **Mistakes fixed**, or tap it, to read what each needs.
 
 ### Which runs the figures count
 
@@ -28,4 +28,4 @@ A run's mistakes left in are the characters still wrong when it ended, held to t
 
 ### What to do with the figures
 
-Compare **Accuracy at speed** with **Average accuracy**. If your faster runs are less accurate, going faster is costing you, and [Accuracy before speed](/guide/accuracy-before-speed/) tells how to ease off. If **Mistakes fixed** is low, many of your wrong keys stay in the text; the settings in [Mistakes](/guide/mistakes/) change what a wrong key does. The [Errors](/guide/errors/) report names the kinds of mistake you make.
+Compare **Faster runs** with **Slower runs**. If your faster runs are less accurate, going faster is costing you, and [Accuracy before speed](/guide/accuracy-before-speed/) tells how to ease off. If **Mistakes fixed** is low, many of your wrong keys stay in the text; the settings in [Mistakes](/guide/mistakes/) change what a wrong key does. The [Errors](/guide/errors/) report names the kinds of mistake you make.
