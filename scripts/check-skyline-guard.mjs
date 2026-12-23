@@ -238,7 +238,7 @@ console.log("\n## 4. Classic: a word that lands, and every city down");
         let most = 0;
         for (let dy = -3; dy <= 3; dy++) {
           const d = x.getImageData(Math.round((w.label.x + 6) * k), Math.round((w.label.y + dy) * k), Math.round((w.label.w - 12) * k), 1).data; let ink = 0;
-          for (let i = 0; i < d.length; i += 4) if (d[i] < 225) ink++;
+          for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128 && d[i] < 225) ink++;   // empty canvas reads as black
           most = Math.max(most, ink / (d.length / 4));
         }
         return [w.spent, most];
