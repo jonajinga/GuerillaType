@@ -11,5 +11,5 @@ labels: [games]
 - Better: In Keep the Fire, a creature you throw back moves away smoothly, and the word you are typing goes with it.
 {% if site.accounts.enabled -%}
 - Better: In a live race, the other racer's cursor moves smoothly instead of hopping.
-- Fixed: At the end of a live race, Race again stays where it is, and a replay shows the right places before you play it.
+- Fixed: At the end of a live race, Race again stays where it is.
 {% endif -%}

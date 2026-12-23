@@ -31,6 +31,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - scripts/gen-icons.mjs writes the files the stylesheets mask with and the paths four scripts draw with. No script holds a pasted drawing now. The two forms of an icon, at rest and filled, are both to hand in the bar and the menu's sections, because nav.js moves aria-current there; elsewhere the page is built with the right one.
 - The drawings are filled shapes, not lines. A pressed heart, star or pin is made solid by the other fill rule. Sizes are in rem. With more contrast asked for, a thin line thickens every drawing; the plan had the filled form there, which would have put a second drawing beside every icon on every page.
 - The menus' icons are one file, src/assets/img/menu-icons.svg (18 KB, compressed), which a browser keeps. Drawn in every row, they put 14 KB into every page. The bar on a phone, on the screen from the first paint, draws in the page only the form each tab shows first. A stylesheet's mask and the menus' file carry a mark of their drawing in the address, since pictures are kept for a year.
+- Read again at double the text size on a phone: an icon in a page stops growing at 24 px, a row that opens a page has its value under its name, the games stand one to a row, and Settings' switch goes under its title.
 - npm run icons, new, holds the table of meanings, a link to its own icon, every name asked for, and that nothing pasted comes back. The gates that pinned an old drawing read the family instead.
 - The old set's notice and license file go, since none of its drawings are left.
 
@@ -122,40 +123,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
-## Release TBA (M9): the card comes sooner (2026-12-23)
-
-- plans/motion-2.md, M9. At six times slower, from the last key to the card painted: 3.7 s to 1.6 s with a history of 1,000 runs, and 0.86 s to 0.69 s for a new visitor. Its own drawing went from 1.7 s to 0.3 s.
-- The wait was mostly one thing done over and over: between the last key and the card the stored profiles were read and parsed 123 times. The end of a run and its card are each one pass now, with one reading between saves (profiles.js, readingOnce), and 23 parses. A save made inside a pass reads afresh and lets the shared copy go; everything that listens for a save shares one reading.
-- engine/missions.js wrote out every day of the year for each task of the year's mission, several times a run. The days are kept, and each task asks only for the days that hold something.
-- The store for replays opens a second into the first run, so the card does not wait for it. The words' chart is drawn when its section opens, not while nobody can see it.
-- Not done: a card with the speed alone, painted before the run is saved. On a slow phone its number would stand at 0.00 while the save ran, and on a quick one there is nothing left to gain.
-- Gate: results-guard has a part H. On the train it fails all three.
-
-## Release TBA (M8): the races and the games (2026-12-22)
-
-- plans/motion-2.md, M8. In a live race the other cursor closes the difference between a guess and the place that arrives over 150 ms (live-run.js, theirShown); it hopped 9 to 40 px twice a second. At the finish the line about the racer beside you and the line between races have their room from the first paint, so Race again stays where it is. A replay not yet begun shows the final places, where every racer wore place 1.
-- games/shell.js plays a late frame in pieces of 50 ms and draws once, so a round's clock keeps real time on a slow phone: with every frame held up 90 ms it ran at 0.52 to 0.54 of it in Fireworks, Keep the Fire and Star Shooter, and at 1.00 to 1.01 now. A frame more than a quarter of a second late is still not made up.
-- Keep the Fire: a creature thrown back goes out over some 200 ms, with its word; the plates and the keeper ease by time and not by the frame.
-- Typing Race's strip shows a whole speed four times a second. A game's end card arrives as the results card does, and the score alone counts.
-- Ciphers reads the layout once for each letter shown, not once a cell. Catch, Storm and Star Shooter move by opacity and transform; --gx-hit and --gx-gone take in eight hand-written times.
-- Gate: motion has a part G. On the train it fails all six.
-
-## Release TBA (M7): letting go of a sheet (2026-12-22)
-
-- plans/motion-2.md, M7. util/sheet-swipe.js is one helper for the page, wired once in main.js, in place of three (its own, the test's setup, your picture's menu) and eight calls. Every sheet that rises from the bottom of a phone can be pulled, where most had a grip that did nothing.
-- The sheet follows the finger and its dim goes by the distance. Past a third of its height (120 px at most), or flicked, it carries on down, solid; short of that it settles on the spring. What follows the finger is the stylesheet's rule (sheet.css, "Under the finger"), so there is no timer and nothing left written on the sheet.
-- It closes as Escape does, by a cancel event the sheet may keep. A field, a sheet that is scrolled down, and the test's list of modes keep the finger to themselves.
-- Gates: motion has a part P; picture-menu pulls by touch and not by pointer events, which is how the sheet is pulled now.
-
-## Release TBA (M6): one set of times (2026-12-22)
-
-- plans/motion-2.md, M6 and its section 5. --t-count (600 ms) joins the set and --ease-elastic and --move-near leave it. Every hand-written time in the interface's stylesheets takes a token; the blink, a time to read by, and the step between two places a script writes have names (--blink, --read, --step) in the rule that uses them. Twenty-four transitions that gave no curve take --ease.
-- Bars grow by a transform and not by their width: challenges, the storage bar in Settings, one paragraph at a time in the reader, and the level bar in Earned.
-- engine/caret-glide.js holds the cursor's glide for the test and for the preview in Settings, which eased left and top at times of its own.
-- util/theme-css.js, setThemeAttr: a change of theme starts no transition (363 on the library page before), so no link keeps the old color on the new ground. util/list-controls.js: a search that opens every group turns no chevrons. Both by data-no-ease (reset.css).
-- The on-screen keyboard (live-aids.css) is left to its own branch, and the games to M8.
-- Gate: motion's part A reads all the stylesheets, and what a keyframe moves, where it read eight; OWN names the eight with times of their own and why. Part T is new.
-
 ## Release 710: Camps ask before they delete (2026-12-22)
 
 - Close the camp deleted the camp, its races, books, brackets, relays, boss and marks for everyone at one press. It asks first, with the site's own question and a typed word, as a class and a family do, and says how many people are in it.
@@ -185,6 +152,40 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - On the workbench, new colors cross the keyboard from left to right, and the keys of another board come up in the same order (dressKeyboard). Nothing moves on the first drawing or with less motion asked for.
 - A thing bought in the Shop lands in its sheet, once (social/item-sheet.js), and its drawing no longer empties while the sheet changes its words. check-depot holds it.
 - check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
+## Release TBA (M9): the card comes sooner (2026-12-23)
+
+- plans/motion-2.md, M9. At six times slower, from the last key to the card painted: 3.7 s to 1.6 s with a history of 1,000 runs, and 0.86 s to 0.69 s for a new visitor. Its own drawing went from 1.7 s to 0.3 s.
+- The wait was mostly one thing done over and over: between the last key and the card the stored profiles were read and parsed 123 times. The end of a run and its card are each one pass now, with one reading between saves (profiles.js, readingOnce), and 23 parses. A save made inside a pass reads afresh and lets the shared copy go; everything that listens for a save shares one reading.
+- engine/missions.js wrote out every day of the year for each task of the year's mission, several times a run. The days are kept, and each task asks only for the days that hold something.
+- The store for replays opens a second into the first run, so the card does not wait for it. The words' chart is drawn when its section opens, not while nobody can see it.
+- Not done: a card with the speed alone, painted before the run is saved. On a slow phone its number would stand at 0.00 while the save ran, and on a quick one there is nothing left to gain.
+- Gate: results-guard has a part H. On the train it fails all three.
+
+## Release TBA (M8): the races and the games (2026-12-22)
+
+- plans/motion-2.md, M8. In a live race the other cursor closes the difference between a guess and the place that arrives over 150 ms (live-run.js, theirShown); it hopped 9 to 40 px twice a second. At the finish the line about the racer beside you and the line between races have their room from the first paint, so Race again stays where it is.
+- games/shell.js plays a late frame in pieces of 50 ms and draws once, so a round's clock keeps real time on a slow phone: with every frame held up 90 ms it ran at 0.52 to 0.54 of it in Fireworks, Keep the Fire and Star Shooter, and at 1.00 to 1.01 now. A frame more than a quarter of a second late is still not made up.
+- Keep the Fire: a creature thrown back goes out over some 200 ms, with its word; the plates and the keeper ease by time and not by the frame.
+- Typing Race's strip shows a whole speed four times a second. A game's end card arrives as the results card does, and the score alone counts.
+- Ciphers reads the layout once for each letter shown, not once a cell. Catch, Storm and Star Shooter move by opacity and transform; --gx-hit and --gx-gone take in eight hand-written times.
+- Gate: motion has a part G. On the train it fails all six.
+
+## Release TBA (M7): letting go of a sheet (2026-12-22)
+
+- plans/motion-2.md, M7. util/sheet-swipe.js is one helper for the page, wired once in main.js, in place of three (its own, the test's setup, your picture's menu) and eight calls. Every sheet that rises from the bottom of a phone can be pulled, where most had a grip that did nothing.
+- The sheet follows the finger and its dim goes by the distance. Past a third of its height (120 px at most), or flicked, it carries on down, solid; short of that it settles on the spring. What follows the finger is the stylesheet's rule (sheet.css, "Under the finger"), so there is no timer and nothing left written on the sheet.
+- It closes as Escape does, by a cancel event the sheet may keep. A field, a sheet that is scrolled down, and the test's list of modes keep the finger to themselves.
+- Gates: motion has a part P; picture-menu pulls by touch and not by pointer events, which is how the sheet is pulled now.
+
+## Release TBA (M6): one set of times (2026-12-22)
+
+- plans/motion-2.md, M6 and its section 5. --t-count (600 ms) joins the set and --ease-elastic and --move-near leave it. Every hand-written time in the interface's stylesheets takes a token; the blink, a time to read by, and the step between two places a script writes have names (--blink, --read, --step) in the rule that uses them. Twenty-four transitions that gave no curve take --ease.
+- Bars grow by a transform and not by their width: challenges, the storage bar in Settings, one paragraph at a time in the reader, and the level bar in Earned.
+- engine/caret-glide.js holds the cursor's glide for the test and for the preview in Settings, which eased left and top at times of its own.
+- util/theme-css.js, setThemeAttr: a change of theme starts no transition (363 on the library page before), so no link keeps the old color on the new ground. util/list-controls.js: a search that opens every group turns no chevrons. Both by data-no-ease (reset.css).
+- The on-screen keyboard (live-aids.css) is left to its own branch, and the games to M8.
+- Gate: motion's part A reads all the stylesheets, and what a keyframe moves, where it read eight; OWN names the eight with times of their own and why. Part T is new.
+
 ## Release TBA (M5): the menus are one (2026-12-22)
 
 - plans/motion-2.md, M5. components/sheet.css has the dialogs' rule for menus that use the hidden attribute: Mode, Options, a More menu (New here? among them) and a narrow section's panel. Mode, Options and Pinned had no motion, and New here? had half of one.
