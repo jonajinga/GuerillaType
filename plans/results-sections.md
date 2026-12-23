@@ -2,7 +2,7 @@
 
 Written December 23, 2026, at the owner's request of the same day: "I feel like we can still greatly improve and expand upon the results cards sections (just the sections right now) and I also feel we can use charts.js or whatever we use form much more robust and interactive and customizable graphs/charts/tables etc. thoughts?"
 
-This is a plan and a set of drawings. Nothing here is built. The owner chooses, and each release then takes the next free number; RS1 to RS7 are working names.
+This is a plan and a set of drawings. Nothing here is built. The owner chooses, and each release then takes the next free number; RS1 to RS7 are working names, and section 9 is the builder's brief for RS1, which the owner has approved.
 
 **The scope** is the seven sections that open under Details after a test. The headline figures, a race's finish, and the Stats page are outside it. The shared chart is made so that those can take it later, and section 7 says how.
 
@@ -325,7 +325,139 @@ Missions adds one row to opened Details, and calm holds the controls in its firs
 13. **A note on a run,** typed in Run log and read in Stats. It would be new storage on every kept run. Recommended: not now; tags do this work.
 14. **Icons on the card's section headings.** Recommended: none; in Settings and Search only, if at all.
 
-## 9. How this plan was checked
+## 9. RS1, for its builder
+
+The owner approved RS1 on December 23, 2026: "results card- yes", to the question "may the first release be built while the new names and sections are drawn? It gives the chart section our own chart, a list to turn lines on or off, and a table." Only RS1 is approved. This section is what its builder would otherwise have to guess. Where it and the model disagree, this section holds.
+
+### What RS1 is, and is not
+
+**In:** the Chart section drawn by a shared module; a Show list with a switch for each of its three lines; a Table button; the readout under the chart; the lines' choices kept apart from the layout; d3 no longer fetched by the practice page or a shared run's page.
+
+**Not in, though the model has them:** the strip and every way of looking closer, Seconds or Words, Compare, the level line of the usual (RS2 and RS3). Compared with you, Words, Coaching, Missions, the names, and Run log are other releases. No section's name changes in RS1.
+
+RS1 changes no figure. The line of figures under the chart, the spoken summary, the smoothing, the crosses' rule (`crossesOf`), the labels' rule (`tickSeconds`, `MOST_TICKS`), and "no chart under five seconds" stay exactly as release 683 left them.
+
+### The two modules
+
+`src/assets/js/viz/chart.js`, from `notes/boards/results-sections/chart.js`, which is ours and may be taken as the start:
+
+```
+createChart(host, {
+  id,            // "run": the name its choices are kept under
+  label,         // the slider's name: "Speed per second", as today
+  summary,       // the hidden sentence, as chartLabel() writes it today
+  xs,            // one entry for each place: the seconds 1..n
+  tickX(x),      // a label along the foot: "10s", as secondsLabel() writes
+  sayX(x),       // the start of a reading: "12s"
+  ticks,         // the places that take a label, from tickSeconds()
+  unit,          // the person's unit, for the readout and the table
+  say(v),        // a figure in that unit, with the person's decimals
+  fromZero,      // false to fit the scale to the run, as today
+  series: [{ id, name, short, kind, ys }],
+                 // kind is "line", "raw" or "marks"; `short` is the word
+                 // in the readout ("wpm", "raw")
+  marksAt,       // for "marks": the places that take a cross, and the
+                 // height of each, from crossesOf()
+  from,          // the first place the speed line is drawn from
+  choices,       // { off: [ids], table: false, sort } as read from the profile
+  onChoice(next) // told each change, to be saved
+}) -> { el, setAt(i), redraw(), destroy() }
+```
+
+`src/assets/js/util/data-table.js`, from the model's `table.js`: `dataTable(host, { caption, columns, rows, sort, fold, onSort })`, as its header comment says. It knows nothing of charts, so Words and Coaching can take it in RS5.
+
+The chart module imports nothing from `stats/` or `engine/`; its caller hands it figures already in the person's unit. That is what lets a race, a duel, and Stats take it later. `createChart` leaves `views`, `compare`, `refs`, and the strip for RS2 and RS3 to add; do not build them now, and do not shape the interface so that they cannot be added.
+
+`stats/run-detail.js` keeps `mountRunDetail(host, input)` and every input it takes, so its three callers (`practice-boot.js`, `share-boot.js`, `stats-boot.js`) change only where they pass the kept choices. Its `drawChart`, `wireReadout`, `linear`, and `niceTicks` go; `loadD3` is no longer imported there; `input.d3` is ignored. `crossesOf`, `MOST_TICKS`, and `tickSeconds` are still exported from it, since gates import them.
+
+### The markup the gates read
+
+Seven gates and `lib/results-card/parts.mjs` read the chart by these names. Keep them, and RS1's change to those gates is small:
+
+- `.run-detail__figure[data-run-chart]`, and inside it `.run-detail__chart` with `tabindex="0"`, `role="slider"`, `aria-label`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext`, `aria-describedby` the hidden summary, and `data-axis-min`.
+- `.run-chart__wpm`, `.run-chart__raw`, `.run-chart__err`, `.run-chart__cursor`, `.chart__axis`, `.chart__tick`.
+- `.run-detail__readout`: it moves from the chart's corner to a line under the chart, and keeps its class and its words.
+- `.run-detail__legend` and its three `.run-detail__key` entries stay as the key under the chart. They are not buttons.
+- The heights `short`, `medium`, and `tall` in `results-card.css` act on `.run-detail__chart` and go on working.
+
+### The exact words and keys
+
+| Where | Words |
+|---|---|
+| The pop-up button | Show |
+| Its three switches | Speed, Raw speed, Mistakes. Each wears its line's own stroke. |
+| The table's button | Table. It is pressed (`aria-pressed`) while the table shows. |
+| The table's caption | "This run, second by second, in wpm", with the person's unit |
+| Its columns | Time, Speed, Raw speed, Mistakes. A column whose line is off is left out. |
+| Its fold | "All 95 rows", with the count |
+| A reading | "12s: 58 wpm, 62 raw, 1 wrong key", as today, and the same as the slider's spoken value |
+| At rest, under the chart | nothing. The model's sentence of help is not built; the chart's i keeps what it says today. |
+| The summary | as today: "Speed over 48 seconds: finished at 121.02 wpm, fastest second 216.00 raw, 9 wrong keys." |
+
+The last line left on cannot be turned off: its switch is `aria-disabled`, and a press does nothing. A chart is never empty.
+
+| Key, on the chart | Does |
+|---|---|
+| Right or Up; Left or Down | the next and the last second, as today |
+| Page Up, Page Down | ten seconds on, ten back |
+| Home, End | the first and the last second |
+| Escape | clears the reading, and is claimed only when there is one, as today |
+
+Plus, minus, and 0 are RS2's. In the Show list: Enter or Space turns a switch, Up and Down move, Escape closes and returns focus to Show, and a press outside closes. In the table: a header is a button, Enter or Space sorts, and focus stays on it.
+
+A finger dragged along the chart reads it and the page still scrolls up and down (`touch-action: pan-y`, as today). A mouse reads as it moves; in RS1 a drag does nothing more.
+
+### What is kept in the profile
+
+One new preference, `charts`, an object keyed by a chart's id:
+
+```
+preferences.charts = { run: { off: ["raw"], table: true, sort: { by: "speed", dir: "desc" } } }
+```
+
+Each part is left out when it is the default (every line on, the chart shown, sorted by time), and `charts` itself when it is empty. It syncs and goes into the settings file like any setting; it is not added to `LEAVE_OUT_OF_FILE`. Read it tolerantly: an unknown id, line, or column is dropped.
+
+**How a stored layout reads after the change:**
+
+- `cardChart.smooth` and `cardChart.height` stay where they are, part of the custom layout, read and written as today.
+- The three lines are read from `charts.run.off` once it exists. While it does not, a person whose card is Custom and whose `cardChart` turns a line off starts with that line off, so nothing they chose is lost. A preset's lines were always all on.
+- `writeCardChart("speed" | "raw" | "errors", on)` writes `charts.run.off` and no longer calls `editCardLayout`, so turning a line off does not make the card Custom (decision 4, taken as recommended; if the owner says no, this one function keeps its old body). The three switches in Settings (`pref-cardChartSpeed`, `pref-cardChartRaw`, `pref-cardChartErrors`) read and write through it, by the same ids, so Search and the command line follow.
+- `cardChart`'s own three line values are left as stored and never deleted: an older version of the site on another device still reads them.
+- The editor's preview in Settings draws the same chart from the same choices.
+- `cardWriter`'s undo puts `charts` back too: add it to `CARD_KEYS`.
+
+### What each check must hold
+
+A new gate, `scripts/check-chart.mjs`, with its npm script `chart`, added to `docs/gates.md` and to release-check's lists. It runs on the served build at 320, 390, and 1440 px:
+
+- **A.** The figures: for three fixed keystroke logs (a clean run of ten words, a run of 100 words with mistakes, a timed run of 60 seconds), each point of each line, each cross, and each label equals what `analyseRun`, `crossesOf`, and `tickSeconds` give.
+- **B.** Words: the summary, and the reading at the first, a middle, and the last second, equal today's strings, in wpm and in one other unit.
+- **C.** Keys: every key in the table above, and that Escape is not claimed with no reading.
+- **D.** Show: each switch hides its line, its key, and its column; the last one cannot be turned off; the choice is in the profile after a reload and in an exported settings file; the card's layout is still Standard after it.
+- **E.** A stored Custom layout with `cardChart.raw` false and no `charts` draws no raw line; after one press on the chart, `charts.run` holds the choice and `cardChart` is as it was.
+- **F.** The table: one row for each second, each cell equal to the chart's point, a caption, `aria-sort` on the sorted column alone, focus on the header after a sort, the fold and its count.
+- **G.** Nothing cut: no label overlaps another or leaves the chart's box; no text under 12 px as drawn; the bar's controls on one line at 390 px, each 44 px.
+- **H.** Both themes, and one built theme with a colored accent: each line and the crosses reach 3:1 against the chart's ground, and no line is told from another by color alone.
+- **I.** No request for `/assets/vendor/d3` from the practice page with Chart open, nor from a shared run's page.
+- **J.** Print: the chart prints, and Show and Table do not.
+
+Gates that change with it, each in the same commit as what it pins: check-results-details (E: the readout's place, the Show list), check-results-settings and check-results-layout (the three switches no longer make Custom), check-results-card and `lib/results-card/parts.mjs`, check-stats-history (a history row's chart), check-speed-units, check-look-extras, check-custom-lengths, check-screen-reader, check-tooltips, and calm. Run with them: typing-perf (the practice page), share-replay, voice, changelog, anchors, public-clean. calm's ceilings for the results page must hold as they stand; RS1 has no leave to raise one.
+
+The release needs its What's new entry and its CHANGELOG entry. For a visitor: "New: the chart after a test has a Show list for its lines, and a table of the same figures." and "Better: the chart opens without fetching a library." are the substance; the builder writes them in the voice.
+
+### Still untried
+
+The model proved the drawing, the keys, and the sizes. It did not prove these, and RS1 must:
+
+- **A screen reader, by hand.** The slider's speech is today's and is known to work; the Show list (a menu of switches) and the sortable table are new. Add both to `notes/screen-reader-hand-tests.md` and say on the progress page that they wait for a hand test.
+- **Right-to-left text.** RS1's chart runs by the second, left to right, in every language, as today. What must be checked is that an Arabic or Hebrew test's card still lays the bar, the readout, and the table out correctly in a right-to-left page.
+- **The person's own themes** from the theme builder, and forced colors on Windows.
+- **A long run.** An endurance run of an hour is 3,600 places. The model draws every point. Draw one point for each pixel of width when there are more, keeping each stretch's lowest and highest, and time it at four times slower.
+- **A history row in Stats** and **a shared run's page**, which mount the same chart with other inputs: `slots` absent, `d3: false`, another reader's unit.
+- **The editor's preview in Settings**, at half size on a phone.
+- **Touch tooltips.** The chart carries `data-tip="Speed per second"` today; see that the new bar's buttons do not gain tips they do not need.
+
+## 10. How this plan was checked
 
 - Every statement in section 1 was read from the code or seen in the build; the sizes and times in section 2 were measured as described there, and the two estimates are marked.
 - The model was opened at 390 and 1440 px in both themes, and its states photographed for the boards: at rest, a stretch in view, the Show list, the table, and a comparison.
