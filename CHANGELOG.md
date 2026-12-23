@@ -13,7 +13,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A second reader changed 17 of 51 items before it was drawn for good, and signed it (notes/boards/stories/unit-making-proteins.md).
 - The courses gate types every unit to its end, and not the first alone.
 
-## Release TBA (subjects): a subject learned by typing it (2026-12-23)
+## Release 811: the fireworks on a new best, made again (2026-12-23)
+
+- The owner: "the fireworks when setting a best are underwhelming and lack sound make it world class and worthy of celebration".
+- fx/best-show.js plans a show by what was done (first, best, leap, top, round, place) and says why each gets what it gets. A second show in one sitting that is no larger is a step smaller. fx/shell-sky.js draws it behind the card's words, each moment worked out from its age, as light on a dark ground and colored smoke on a light one. fx/shell-sound.js sounds the same plan, set down on the sound card's clock at the start. fx/best-stage.js puts it on the page.
+- The new preference bestSound, on, obeys Mute all sounds. Settings has it, and a row that plays one show. "New personal best" on the card is a button that plays the show again.
+- With less motion one still shell stands behind the number, silent. A key typed, the next run, and leaving the page end the show at once, picture and sound. A run with its results in the console has none.
+- When frames run long the show drops its glow, its sharpness, its spare shells and then half its sparks.
+- The recorder tells the card the fastest speed before this run and how many kinds of test have a best (meta.prevTop, meta.kinds).
+- fireworks-js has left the site: Star Shooter now has the same show as every game.
+- Nothing of it loads before a best is made. If its modules come a moment late, the show takes itself up at the place the counting number has reached.
+- shell-sky.js and shell-sound.js are the one engine of shells, for the Fireworks game too: each takes a plan whole, or one event at a time.
+- Gate: best-fireworks is rewritten to hold all of this.
+- Two older checks failed on the live version too. `site-hygiene` knew a script's version only from the page; a script that takes it from its own address (`import.meta.url`) passes it on as well. `profile-null` had not been told of `child-room.js`, which reads a child's list of profiles; it now skips an entry that is empty or not a profile, as every other reader does.
+
+## Release 810: a subject learned by typing it (2026-12-23)
 
 - C1 of plans/stories-and-courses.md: Subjects (/courses/), with Biology's first unit, The cell. Its nine sentences are a picture story (art/stories/cell.mjs); art/subjects/biology-cell.mjs holds its terms, its check, and its sources.
 - A unit is played by the story's own page script, which hands over to pages/unit-boot.js when the last sentence is typed: seven terms, then six questions with the sentences and the drawing's names taken away.
@@ -23,17 +37,65 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A drawing is told whether its frame is wide or narrow (data-box), so that a diagram can leave out its small words on a phone.
 - New gate: courses.
 
-## Release TBA (story-ozymandias): a sonnet as a picture story (2026-12-23)
+## Release 809: a sonnet as a picture story (2026-12-23)
 
 - The second story of P4 in plans/stories-and-courses.md: "Ozymandias", 110 words, as the site's own poems have it. What the traveller tells of comes in gold and goes again.
 - A poem may keep its long dash in a story. The gate types it with the hyphen, as the engine does.
 
-## Release TBA (story-owl): a poem as a picture story (2026-12-23)
+## Release 808: a poem as a picture story (2026-12-23)
 
 - The first story of P4 in plans/stories-and-courses.md: The Owl and the Pussy-Cat, 221 words, from Edward Lear's book of 1871. "Dined" loses its accent, which a plain keyboard does not type.
 - A story whose words are a poem's own says so (`poem: true`). The owner's choice: Lear's words stay, and we write "the Cat". The word filter reads only what we wrote.
 - picture-story now types every story to its end on a small phone with its keyboard up, and checks that each page's lines are whole and in view.
 
+## Release 807: the header's buttons are keys when touched (2026-12-23)
+
+- The owner's choice of three boards (art/header-keys, board 1). From 768 px a button in the header comes up as a key under the pointer or the focus, goes down from the press itself, and comes up again. The section a page is in stays down, so its mark is a little smaller and squarer than it was. At rest nothing else changes, and nothing moves round a key.
+- `wireKeys` in `nav.js` takes the row and its keys, and serves the phone's bar and the header. A mouse that slides off a key lets it up and may come back to click; a finger that slides off still opens nothing.
+- Words on a dark key take `--key-word`, since the page's ink fell under 4.5 to 1 there in three themes.
+- Sixteen rules drew their focus ring in the accent. Four stand on a panel where the accent falls under 3 to 1 in a few themes (the keyboard page's pictures, voices, and swatches, and the slowest keys in Stats) and now use `--focus`. The knob's ring on a keyboard with a case takes the case's own ink. `themes` holds the other twelve to the ground each is on, and fails on a new one it does not know.
+- New gate: `header-keys`. It took about 350 bytes of `global.css`, compressed, which stands at 43.4 KB of its 44.
+
+## Release 806: the coach shows its figures (2026-12-23)
+
+- The first of `plans/plain-to-seen.md`, approved whole by the owner on December 23, 2026: Coach in direction A. The week comes first and holds the page's one black button; each finding is a card with its drawing, and opens to the small keyboard, the figures the drawing does not hold, its own practice, and Stats.
+- `util/figures.js` and `pages/figures.css` are the family: bars against a usual, keys, pairs, a line, marks, a share, and one large figure, as strings, with no page and no storage. Each finding has a `view` in `engine/coach/words.js`, so no page reads a figure out of a sentence.
+- With no finding the week's plan shows, where the page was empty. Under ten runs, the runs done show as marks.
+- A new rule, one black button on a page, in `CLAUDE.md` and `docs/rules.md`, with the gate `one-button` and its list of pages still to come.
+- `check-coach`, part U, holds every finding's drawing to its own figures in every unit.
+
+## Release 805: the space and Backspace in Fireworks (2026-12-23)
+
+- The owner, December 23, 2026: "the fireworks game does auto spacing, i don't like that, have them do spaces themselves", and that a wrong key should need Backspace as in races. A letter in place of a space used to be taken as the next word's first; it is a wrong key now, though not one in a word, so it makes no dud. A wrong key stands until Backspace, as in a live race; Typing Race, the game, still refuses a wrong key.
+- The balance gate's typist now spends keys on Backspace. The scores at each pace moved by a few hundredths, so old bests stand.
+
+## Release 804: Skyline Guard is a game of its own again (2026-12-23)
+
+- The owner, December 23, 2026: "bring back guard as a standalone game, i like it better like that." It undoes half of release 676: games/skyline.js, its rules, its page, its article, and its gate come back as they were, and Guard and its towers leave Catch the Word, which keeps its pace, its 90 seconds, Endless, and its fuller Sprint.
+- The address is /practice/guard/, not /practice/skyline-guard/. Release 676 sent the old address to Catch the Word with a 301, which a browser may keep, so a page there could not be reached, or would go round in a circle. The old address leads to the new one, and pages/game-boot.js sends a link to the mode on.
+- The keys (skyline-classic, skyline-sprint, g_skyline) never changed, so bests, boards, missions, and achievements need no move. Every way to catch asks for three modes again.
+- An icon of its own, a missile rising between two towers (art/icons/places.mjs). The other icons are unchanged.
+- check-skyline-guard replaces check-guard and holds what came back.
+
+## Release 803: 24,257 more poems (2026-12-23)
+
+- `scripts/import-verse.mjs` cuts poems out of 254 books of verse from Standard Ebooks (GitHub only), Project Gutenberg, and two books proofread at Wikisource, into `src/data/poems/`, one file for a book. `scripts/verse/` holds the sources, the poets, and the rules. `scripts/check-verse-source.mjs` compares every poem with its book by a reading that shares nothing with the importer, and holds back what does not agree, or stops before the book does (`src/data/poems-held.json`).
+- Read beside their books by second readers (coding agents, not people), in four draws of one poem from each book. The first three found 5 of 272, 4 of 269, and 4 of 251 with a serious fault, and each fault became a rule for every poem. The fourth, after the last rules, found 1 of 126, and 6 with a small one. That is inside the bar of `plans/poems.md` (1 in 100 and 5 in 100), though a sample of 126 cannot show it closely, and the 40 poems a book that the bar asks for were not read.
+- The comparison first held back 463 poems. Two readers (agents again) went through every one beside its book. 330 were whole: what the book had more was a note, a glossary, or a caption. They showed two real faults, a refrain within a quotation that was not read in Yeats, and lines in an editor's brackets that were dropped in the old ballads, Kipling, and Emerson. Both are mended, and 361 poems came back, among them "The Lady of Shalott", "Lycidas", and "The Stolen Child". `poems-read.json` names those judged whole with a sum of their words, so a poem that changes is held again. 102 are still held.
+- They are published as about 360 shared files under `/data/poems/` on the data host (`lib/poems-shared.js`): 256 of the poems, spread by a sum of their ids, and the rest rows for the search, the shelves, and the poets. The site sends three pages more.
+- An id is `<poet>--<title>`, which every rule for an id on the site already takes, and the address is `/poem/<poet>/<title>/`, answered by `functions/poem/[[path]].js` with the poem in the page. The first 267 keep their ids and pages, and a shared copy of one of them is not published.
+- `util/list-controls.js` can take its rows from data files (`load`), so the poetry page searches 24,000 poems and never holds them.
+- A poem over 2,000 characters is typed in parts (`partsOf`, `partOf`). A part's place is kept under `<id>--p<n>`, and the poem is marked typed with its last part.
+- Left out: poems with a slur, unless a Black poet wrote them; a short list made by reading (`poems-left-out.json`); plays; books whose text has lost its stanza breaks. A child's place has the children's shelf alone, less the poems read and taken off it (`poems-grown.json`).
+- `npm run poems` is the new gate.
+
+## Release 802: the run's chart has a list of its lines, and a table (2026-12-23)
+
+- `viz/chart.js`, new: the shared chart of plans/results-sections.md, our own SVG. `util/data-table.js`, new: a table that sorts, which knows nothing of charts. `stats/run-detail.js` gives them the run's figures; its two drawings, by hand and with d3, are gone. The practice page, a shared run's page and a run opened in Stats ask for no library to draw it, 80,970 bytes as sent. The chart's code is asked for when the chart has a width, so on the card not before its section opens; when it does not come, a line says so, with Try again.
+- Show lists the three lines, each a switch beside its own stroke; the last one stays on. Table puts the same figures, a row for each second, in the chart's place. The reading moved from the chart's corner to a line under it, and gives the shown lines alone. No figure changed.
+- What is chosen is kept in `preferences.charts.run` (`util/chart-choices.js`), stamped choice by choice (engine/pref-depth.js) and carried in the settings file. The lines leave the card's layout: turning one off no longer makes it Custom. A Custom card that had a line off starts with it off, and its `cardChart` is left as stored, for an older copy of the site on another device. The three switches in Settings write the same values.
+- The chart stands on the paper, where every theme promises its lines and its red 3 to 1. An hour's run draws two points for each pixel at most, its lowest and its highest.
+- New gate: chart. Six others read the chart once its section is open; results-details, results-card and storage-migrations hold the new rules.
 ## Release 801: the coach counts in whole presses, and the most comes first (2026-12-23)
 
 - "85% over 102.2 presses", on the Coach page. Since release 510 the coach ranks keys from the skill track, whose counts fade with time, and `weakKeys` showed the faded count as it was. It is rounded where it is said; the ranking still uses it whole. The pairs, triples, keys, fingers and missed words of Stats were read through: those with fading counts were rounded already, and the rest are plain counts.
@@ -59,7 +121,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 798: a focus ring that shows on every ground (2026-12-23)
 
 - Every theme's focus ring reached 3 to 1 on its own paper. In 18 of the 190 it fell short on some other ground the ring is drawn on, down to 2.0. `expand` in `src/_data/themes.js` now moves such a ring toward the theme's ink until it reaches 3 to 1 on every one of them. Light and Dark are unchanged, and so are the other 170 themes and every other color.
-- The gate `themes` asked for 3 to 1 on the paper alone, so it passed them all. It now measures the ring on the paper, the three panels, and the tints of the header's row, Search under the pointer, and the phone bar's plate, and it reads the tints out of `navigation.css`.
+- The gate `themes` asked for 3 to 1 on the paper alone, so it passed them all. It now measures the ring on the paper, the three panels, and the tints of the header's row and the phone bar's plate, and it reads the tints out of `navigation.css`.
 
 ## Release 797: two stations that keep to the clock (2026-12-23)
 

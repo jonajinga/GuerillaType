@@ -9,6 +9,7 @@
    own files when the report opens (namesFor below), so a total is a few
    numbers and a title can never go stale. */
 
+import { isShared, poemHref } from "../engine/poem-id.js";
 import { allWorkTotals, kindOfKey, idOfKey } from "../engine/work-stats.js";
 import { timeText } from "./accuracy-view.js";
 import { statsIcon } from "./icons.js";
@@ -106,7 +107,14 @@ export async function namesFor(profile, keys) {
   }
   const lists = { poem: ["/data/poetry.json", "poetry"], parable: ["/data/parables.json", "parables"], idiom: ["/data/idioms.json", "idioms"] };
   for (const [kind, [url, dir]] of Object.entries(lists)) {
-    const want = by(kind);
+    let want = by(kind);
+    const shared = kind === "poem" ? want.filter((key) => isShared(idOfKey(key))) : [];
+    if (shared.length) {
+      want = want.filter((key) => !shared.includes(key));
+      jobs.push(import("../engine/poem-store.js").then((m) => m.poemsByIds(shared.map(idOfKey))).then((map) => {
+        for (const [id, x] of map) out.set(`poem:${id}`, { title: x.title, by: x.author, kind, href: poemHref(id), words: false });
+      }).catch(() => {}));
+    }
     if (!want.length) continue;
     jobs.push(get(url).then((all) => {
       const map = new Map((Array.isArray(all) ? all : []).map((x) => [x.id, x]));

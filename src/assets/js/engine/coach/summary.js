@@ -115,6 +115,9 @@ export function gather(profile, opts = {}) {
   const mins = (from) => sum(all.filter((s) => at(s) >= from).map((s) => (finite(s.am) ? Number(s.am) : Number(s.ms) || 0))) / 60000;
   const runs = { all: all.length, d7: all.filter((s) => at(s) >= t7).length, d28: all.filter((s) => at(s) >= t28).length };
   const days = { d14: dayCount(d14), d28: dayCount(d28) };
+  /* Each of the last 14 days, oldest first: typed or not. */
+  const typedOn = new Set(all.map((s) => localDay(new Date(at(s)))));
+  const last14 = Array.from({ length: 14 }, (_, i) => { const d = new Date(now); d.setDate(d.getDate() - (13 - i)); return typedOn.has(localDay(d)); });
   const minutes = { d7: mins(t7), d28: mins(t28) };
   const since = all.length ? Math.max(0, Math.floor((now - at(all[0])) / DAY)) : null;
   const firstAge = all.length ? Math.floor((now - at(all[all.length - 1])) / DAY) : 0;
@@ -184,16 +187,20 @@ export function gather(profile, opts = {}) {
   /* The speed of the first and last quarter of a run, over the newest
      runs that know it. */
   const quartered = scoped.filter((s) => !Array.isArray(s.sp) && seconds(s) >= FADE_SECONDS && runQ4(s)).slice(0, FADE_RUNS);
-  const fade = { runs: quartered.length, first: null, last: null, pct: null };
+  const fade = { runs: quartered.length, first: null, last: null, pct: null, quarters: [] };
   if (quartered.length) {
     fade.first = mean(quartered.map((s) => s.q4[0]));
     fade.last = mean(quartered.map((s) => s.q4[3]));
+    fade.quarters = [0, 1, 2, 3].map((i) => mean(quartered.map((s) => s.q4[i])));
     fade.pct = fade.first > 0 ? ((fade.first - fade.last) / fade.first) * 100 : null;
   }
 
   /* The trend, from the measured readings Stats draws. */
-  const trendRaw = trendOf(measuredReadings(p, now).points, now);
+  const points = measuredReadings(p, now).points;
+  const trendRaw = trendOf(points, now);
   const trend = trendRaw.state ? { state: trendRaw.state === "steady" ? "flat" : trendRaw.state, weeks: trendRaw.weeks, slopeWeek: trendRaw.slope * 7 } : null;
+  /* The readings the trend was measured on, oldest first, for its drawing. */
+  const trendLine = trend ? points.filter((x) => Date.parse(`${x.day}T00:00:00Z`) > now - (trend.weeks * 7 + 1) * DAY).map((x) => x.w).filter(Number.isFinite) : [];
   const runsInWeeks = (weeks) => scoped.filter((s) => at(s) >= now - weeks * 7 * DAY).length;
 
   /* Endurance runs: the fall across a long run. */
@@ -202,12 +209,17 @@ export function gather(profile, opts = {}) {
     if (!Array.isArray(s.sp) || s.sp.length < 4) continue;
     const { splits, spm } = readSplits(s);
     const f = fatigueOf(splits, Number(s.ms) || 0);
-    if (f) endurance.push({ f, minutes: splits.length * spm });
+    if (f) {
+      /* The mean of each quarter; the first and the last are fatigueOf's. */
+      const q = Math.floor(splits.length / 4), part = (from, to) => mean(splits.slice(from, to).map((x) => x.wpm));
+      endurance.push({ f, minutes: splits.length * spm, quarters: [f.first, part(q, 2 * q), part(2 * q, splits.length - q), f.last] });
+    }
     if (endurance.length >= 3) break;
   }
   let long = { minutes: null, fade: null };
-  const enduro = { runs: endurance.length, minutes: null, first: null, last: null, pct: null };
+  const enduro = { runs: endurance.length, minutes: null, first: null, last: null, pct: null, quarters: [] };
   if (endurance.length) {
+    enduro.quarters = [0, 1, 2, 3].map((i) => mean(endurance.map((e) => e.quarters[i])));
     enduro.minutes = Math.round(mean(endurance.map((e) => e.minutes)));
     enduro.first = mean(endurance.map((e) => e.f.first));
     enduro.last = mean(endurance.map((e) => e.f.last));
@@ -276,10 +288,10 @@ export function gather(profile, opts = {}) {
   return {
     p, now, layout, unit, aim, all, scoped, recent, touch,
     speed, acc, steady, consRuns, speedNow: speed.now, speedRaw: speed.raw,
-    runs, days, minutes, since, last: all[0] || null, firstAge, touchShare, length, modes, plainRuns, textRuns,
+    runs, days, last14, minutes, since, last: all[0] || null, firstAge, touchShare, length, modes, plainRuns, textRuns,
     keyRows, keysAcc, keysScoped: maps.scoped, pairRows, pairsUsual: pairs.usual, mixRows, pauseRows, ownShare,
     counts, mistakeTotal, shares, halves, late, kindRuns: kindRuns.length, noticing, fade,
-    trend, runsInWeeks, enduro, long, lessons, lettersOpen,
+    trend, trendLine, runsInWeeks, enduro, long, lessons, lettersOpen,
     otherLayout, layoutInfo, away, order,
   };
 }

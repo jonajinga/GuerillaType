@@ -56,7 +56,7 @@ export function itemHref(item) {
   switch (it.kind) {
     case "book": return `/library/${e(it.id)}/`;
     case "quote": return `/read/?quote=${e(it.id)}`;
-    case "poem": return `/poetry/${e(it.id)}/`;
+    case "poem": return poemHref(it.id);
     case "shelf": return `/shelves/${e(it.id)}/`;
     case "test": return it.mode === "time" ? `/practice/?mode=time&duration=${it.n}&lang=${e(it.lang)}` : `/practice/?mode=words&words=${it.n}&lang=${e(it.lang)}`;
     default: return null;

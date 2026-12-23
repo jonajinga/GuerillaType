@@ -10,7 +10,8 @@ import { forgetRooms, readAside, writeAside, writeRoom } from "./room-move.js";
 const PROFILES = "tt:profiles", ACTIVE = "tt:active-profile", META = "tt:meta";
 const DBS = ["tt-texts", "tt-custom", "tt-replays", "gt-highlights", "gt-own-picture", "gt-own-font", "gt-wikipedia"];
 
-export const listOf = (aside) => { try { return JSON.parse(aside.keys[PROFILES]) || []; } catch { return []; } };
+/* The list as it was kept, less anything in it that is not a profile. */
+export const listOf = (aside) => { try { const l = JSON.parse(aside.keys[PROFILES]); return Array.isArray(l) ? l.filter((p) => p && typeof p === "object") : []; } catch { return []; } };
 
 /* Profiles that could already be a child's: kept in this browser alone,
    and not the one that is open. */

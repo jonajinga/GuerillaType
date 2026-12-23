@@ -6,8 +6,8 @@
    server does not, and no visit reaches a third party for code.
    instant.page was on the same list and was removed instead, since
    src/assets/js/prefetch.js already did its job. Release 110 added
-   anime.js (motion in Star Shooter) and fireworks-js (its new personal
-   best), both MIT, which never came from another server.
+   anime.js (motion in Star Shooter), MIT, which never came from
+   another server.
 
    esm.sh's builds import their own dependencies from esm.sh, so each
    library is installed from npm at a pinned version into a scratch
@@ -34,7 +34,6 @@ const LIBS = {
   fflate: "0.8.2",
   "pdfjs-dist": "4.5.136",
   animejs: "4.5.0",
-  "fireworks-js": "2.10.8",
   // The text reader for a scanned PDF (release 513; notes/scanned-pdfs.md).
   // The wrapper asks for the engine at ^7.0.0; it is pinned here to the
   // exact version the lock gave, as the data package is.
@@ -74,7 +73,6 @@ await bundle("fflate", LIBS.fflate, 'export * from "fflate";\n', "fflate.js", ["
 // anime.js: only what Star Shooter uses (animate), so the file is a
 // fraction of the whole library. Add a name here before a page imports it.
 await bundle("animejs", LIBS.animejs, 'export { animate } from "animejs";\n', "anime.js", ["animejs"]);
-await bundle("fireworks", LIBS["fireworks-js"], 'export { Fireworks } from "fireworks-js";\n', "fireworks.js", ["fireworks-js"]);
 
 {
   const out = join(VENDOR, `pdfjs-${LIBS["pdfjs-dist"]}`);

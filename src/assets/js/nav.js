@@ -558,29 +558,33 @@ function isTextField(el) {
    between the click and the new page. A key that opens a page stays lit
    until the page is there. Nothing here opens a page: the click does, as it always
    did, when the finger lifts. A finger that slides off the key, or a
-   scroll, lets it up and opens nothing. */
+   scroll, lets it up and opens nothing. A mouse that slides off lets it up
+   too, but may come back and click, as on any button.
+   One function for every row of keys: the phone's bar, and the header's
+   buttons from 768 px. It returns how long the key that is down must still
+   stay so. */
 const DOWN_MS = 80, CLICK_MS = 400;
-let downKey = null, downAt = 0, upTimer = 0;
-const keyLeft = () => (downKey ? Math.max(0, DOWN_MS - (performance.now() - downAt)) : 0);
-function wireKeys() {
-  const keyOf = (e) => (e.target.closest ? e.target.closest(".tab-bar__tab") : null);
+function wireKeys(row, keys) {
+  let downKey = null, downAt = 0, upTimer = 0;
+  const keyLeft = () => (downKey ? Math.max(0, DOWN_MS - (performance.now() - downAt)) : 0);
+  const keyOf = (e) => (e.target.closest ? e.target.closest(keys) : null);
   let press = null, strayed = false, spoken = null, giveUp = 0;
-  const up = () => { clearTimeout(upTimer); delete bar.dataset.pressing; if (downKey) { delete downKey.dataset.down; downKey = null; } };
-  const down = (key) => { up(); downKey = key; downAt = performance.now(); key.dataset.down = ""; if (key.tagName === "A") bar.dataset.pressing = ""; };
+  const up = () => { clearTimeout(upTimer); delete row.dataset.pressing; if (downKey) { delete downKey.dataset.down; downKey = null; } };
+  const down = (key) => { up(); downKey = key; downAt = performance.now(); key.dataset.down = ""; if (key.tagName === "A") row.dataset.pressing = ""; };
   /* The click that follows a lifted finger may come late on a busy phone, so
      the key waits for it (CLICK_MS) and does not blink; the click itself
      lets it up. */
   const letGo = (wait = 20) => { clearTimeout(upTimer); upTimer = setTimeout(up, Math.max(wait, keyLeft())); };
   const off = (key, e) => { const r = key.getBoundingClientRect(), slack = 6; return e.clientX < r.left - slack || e.clientX > r.right + slack || e.clientY < r.top - slack || e.clientY > r.bottom + slack; };
 
-  const moved = (e) => { if (press && e.pointerId === press.id && !strayed && off(press.key, e)) { strayed = true; up(); } };
+  const moved = (e) => { if (press && e.pointerId === press.id && !strayed && off(press.key, e)) { strayed = e.pointerType !== "mouse"; up(); } };
   const ended = (e) => {
     if (!press || e.pointerId !== press.id) return;
     if (e.type === "pointercancel") up(); else if (!strayed) letGo(CLICK_MS);
     press = null;
     for (const t of ["pointermove", "pointerup", "pointercancel"]) window.removeEventListener(t, t === "pointermove" ? moved : ended);
   };
-  bar.addEventListener("pointerdown", (e) => {
+  row.addEventListener("pointerdown", (e) => {
     const key = keyOf(e);
     if (!key || !e.isPrimary || e.button !== 0) return;
     strayed = false;
@@ -593,45 +597,47 @@ function wireKeys() {
 
   /* The keyboard's own keys: Enter, and Space, which opens a tab as it
      opens You, since the bar is a row of keys. */
-  bar.addEventListener("keydown", (e) => {
+  row.addEventListener("keydown", (e) => {
     const key = keyOf(e);
     if (!key || e.altKey || e.ctrlKey || e.metaKey || (e.key !== "Enter" && e.key !== " ")) return;
     if (e.key === " " && key.tagName === "A") e.preventDefault();
     if (!e.repeat) { strayed = false; spoken = key; down(key); }
   });
-  bar.addEventListener("keyup", (e) => {
+  row.addEventListener("keyup", (e) => {
     if (!spoken || (e.key !== "Enter" && e.key !== " ")) return;
     const key = spoken;
     spoken = null; letGo();
     if (e.key === " " && key.tagName === "A" && keyOf(e) === key) key.click();
   });
-  bar.addEventListener("focusout", () => { if (spoken) { spoken = null; letGo(); } });
+  row.addEventListener("focusout", () => { if (spoken) { spoken = null; letGo(); } });
 
   /* The click. One that no finger and no key came before, as a switch or a
      screen reader makes, shows the key going down too. */
-  bar.addEventListener("click", (e) => {
+  row.addEventListener("click", (e) => {
     const key = keyOf(e);
     if (!key) return;
     if (strayed && e.detail > 0) { strayed = false; e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!downKey) down(key);
     letGo();
   }, true);
-  const arrived = () => { clearTimeout(giveUp); delete bar.dataset.going; bar.querySelectorAll("[data-going]").forEach((k) => delete k.dataset.going); };
+  const arrived = () => { clearTimeout(giveUp); delete row.dataset.going; row.querySelectorAll("[data-going]").forEach((k) => delete k.dataset.going); };
   /* Asked last of all, so that a click another script has answered lights nothing. */
   window.addEventListener("click", (e) => {
     const key = keyOf(e);
-    if (!key || !bar.contains(key) || key.tagName !== "A" || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!key || !row.contains(key) || key.tagName !== "A" || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     arrived();
-    bar.dataset.going = ""; key.dataset.going = "";
+    row.dataset.going = ""; key.dataset.going = "";
     /* A page that never comes (the connection went) gives the key back. */
     giveUp = setTimeout(arrived, 12000);
   });
   /* Back to this page as it was left: the key it was left by comes up. */
   window.addEventListener("pageshow", (e) => { if (e.persisted) { arrived(); up(); } });
+  return keyLeft;
 }
+if (header) wireKeys(header, ".section-nav__button, .header-search, .header-pic");
 
 if (bar) {
-  wireKeys();
+  const keyLeft = wireKeys(bar, ".tab-bar__tab");
   /* 1. A text field, text area or select has focus: gone the moment
         someone taps the text, the search box or a form, before the
         keyboard starts to rise. */

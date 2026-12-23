@@ -1,0 +1,26 @@
+/* Header keys: the buttons at the right, which all three boards share. Drawn for the owner to choose
+   from (December 23, 2026) and not part of the site. The colors are the
+   phone bar's own (--key-cap, --key-side, --key-plate, --key-on-side,
+   navigation.css), and so is the time a key takes (--t-key).
+   A name in the row needs names.css beside this file.
+   A button only names its state: how far its cap is moved (--ky), how much
+   of its front edge shows (--ke), and its color (--kc). One rule draws it.
+   Nothing here has a size, so a key that rises moves nothing round it. */
+/* The bar's keys hold icons; these hold words, so on a dark key the ink goes
+   part of the way to white. Without it three dark themes fall under 4.5 to 1. */
+:root{--key-word:var(--fg-0)}
+@supports (color:light-dark(#000,#fff)){:root{--key-word:light-dark(var(--fg-0),color-mix(in srgb,var(--fg-0) 70%,#fff))}}
+@media (min-width:768px){
+.site-header :is(.header-search,.header-pic){position:relative;isolation:isolate;background:none;--ko:1px;--ks:var(--key-side);--kr:10px}
+.header-search::before,.header-pic::before{content:"";position:absolute;inset:5px 4px;z-index:-1}
+.header-search::before,.header-pic::before{background:var(--kc);border-radius:var(--kr);box-shadow:0 var(--ke) 0 var(--ks),0 0 0 var(--ko) var(--sep);transition:translate var(--t-key) var(--ease-exit),box-shadow var(--t-key) var(--ease-exit),background var(--t-key) var(--ease-exit)}
+:is(.header-search,.header-pic)::before,.header-search>*,.header-pic :is(.icon,.you-disc,.notice-dot){translate:0 var(--ky)}
+.header-search>*,.header-pic :is(.icon,.you-disc,.notice-dot){transition:translate var(--t-key) var(--ease-exit)}
+.header-pic[aria-current]::after{content:none}
+.site-header :is(.header-search,.header-pic):focus-visible{border-radius:12px;outline-offset:0}
+/* The way down is at once, as on the phone. */
+.site-header :is(:active,[data-down]):is(.header-search,.header-pic) *,.site-header :is(:active,[data-down]):is(.header-search,.header-pic)::before{transition:none}
+}
+@media (min-width:1024px){.header-search::before{inset:5px 0}}
+@media (prefers-reduced-motion:reduce){.site-header :is(.header-search,.header-pic) *,.site-header :is(.header-search,.header-pic)::before{translate:none!important;transition:none!important}}
+:root[data-motion="off"] .site-header :is(.header-search,.header-pic) *,:root[data-motion="off"] .site-header :is(.header-search,.header-pic)::before{translate:none!important;transition:none!important}

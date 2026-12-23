@@ -36,6 +36,9 @@
         have faded, no finding, here or in Stats' own lists, says a part
         of a press; and the mix-ups lead with the one made most, though a
         newer one weighs more in the drill.
+     U. The drawings (plans/plain-to-seen.md): every finding of every
+        history has one, made of figures its own facts hold; bars are in
+        proportion; and the page draws the week with no finding.
      O. Ask the coach in the browser, with the service stubbed: only in the
         build with accounts. In the build without, the page and the scripts
         and styles it loads hold no word of it.
@@ -803,7 +806,7 @@ console.log("M. Plan voice and purity");
   voice("M. every step label and value of every history keeps the voice", items);
   voice("M. every id's label keeps the voice", PRACTICE_IDS.flatMap((id) => { const w = planWords(id, { keys: ["b", "y"], acc: 96, count: 2, num: 12 }); return [["label", w.label], ["label", w.value || "x"]]; }));
   voice("M. the aims and the page's words keep the voice", [...Object.values(AIM_LABELS).map((x) => ["label", x]), ...Object.values(PAGE).map((x) => ["label", x])]);
-  chk(JSON.stringify(kinds) === JSON.stringify(AIM_IDS) && Object.values(AIM_LABELS).every((x) => typeof x === "string") && AIM_LABELS.auto === "Let the coach choose" && PAGE.start === "Start today's practice" && PAGE.remake === "Make a new plan", "M. every aim has its label; the page's words are the contract's");
+  chk(JSON.stringify(kinds) === JSON.stringify(AIM_IDS) && Object.values(AIM_LABELS).every((x) => typeof x === "string") && AIM_LABELS.auto === "Let the coach choose" && PAGE.start === "Start today's practice" && PAGE.remake === "New plan", "M. every aim has its label; the page's words are the contract's");
   const outs = [{ id: "keys-acc", keys: ["b", "y"], before: 84, after: 88 }, { id: "acc", keys: [], before: 93.2, after: 95.1 }, { id: "speed", keys: [], before: 54, after: 57 }, { id: "late", keys: [], before: 2.2, after: 1.6 }, { id: "mixups", keys: ["rt"], before: 16, after: 9 }];
   const ws = [];
   for (const unit of UNIT_IDS) for (const m of outs) for (const better of [true, false]) for (const after of [m.after, m.before]) for (const followed of [true, false]) {
@@ -1234,6 +1237,37 @@ console.log("R. Keys by layout and input");
   }
 }
 
+/* ---- U. The drawings ---- */
+console.log("U. The drawings");
+{
+  const { viewHtml, boardHtml, barsHtml, marksHtml } = await import("../src/assets/js/util/figures.js");
+  const KINDS_OF = ["bars", "usual", "pairs", "line", "part", "marks", "big"];
+  const bad = [], seen = new Set();
+  for (const h of histories) for (const unit of UNIT_IDS) {
+    for (const f of coach(h.profile, { now: NOW, unit }).findings) {
+      const v = f.view;
+      seen.add(f.id);
+      if (!v || !KINDS_OF.includes(v.kind) || !Array.isArray(v.more)) { bad.push(`${f.id}: no view`); continue; }
+      const html = viewHtml(v, { words: f.sub, tag: "span" });
+      if (/undefined|NaN|null|Infinity/.test(html + boardHtml(h.profile.settings.layout, v.board || {}))) bad.push(`${f.id} ${unit}: a hole in the drawing`);
+      if (/<(div|p|dl|ul)\b/.test(html)) bad.push(`${f.id}: a block inside the summary`);
+      if (!html.includes('class="visually-hidden"') || !html.includes('aria-hidden="true"')) bad.push(`${f.id}: no words for a screen reader`);
+      /* Every figure drawn, or shown once open, is one the finding's own words hold. */
+      const own = `${f.title} ${f.sub} ${f.facts.flat().join(" ")}`.replace(/,/g, "");
+      const texts = [...(v.rows || []).map((r) => r.text), v.usual && v.usual.text, v.from, v.to, v.text, ...v.more.flat()].filter(Boolean).join(" ").replace(/,/g, "");
+      const nums = (texts.match(/\d+(?:\.\d+)?/g) || []).filter((n) => !own.includes(n));
+      if (nums.length && f.id !== "unsteady") bad.push(`${f.id} ${unit}: ${nums} not in its facts`);
+      if ((v.rows || []).some((r) => !(r.v >= 0) || (!r.name && !(r.keys || []).length))) bad.push(`${f.id}: a bar with no name or size`);
+    }
+  }
+  chk(bad.length === 0, "U. every finding of every history, in every unit, has a drawing made of its own figures, with its words", [...new Set(bad)].slice(0, 5).join(" | "));
+  chk(FINDING_IDS.every((id) => seen.has(id)), "U. and all the findings were drawn", FINDING_IDS.filter((id) => !seen.has(id)).join());
+  const two = barsHtml([{ name: "Before", v: 76, text: "76 wpm" }, { name: "After", v: 57, text: "57 wpm" }], { gap: true });
+  chk(/width:100%/.test(two) && /width:75%/.test(two) && /left:75%;width:25%/.test(two), "U. a bar of 57 beside one of 76 is three quarters as long, and the gap is the rest", two);
+  chk((marksHtml(3, 5).match(/is-on/g) || []).length === 3 && (marksHtml([true, false], 2).match(/<i /g) || []).length === 2, "U. three of five marks are filled");
+  chk(["dvorak", "colemak", "azerty"].every((l) => (boardHtml(l, { marks: [["q", 3]] }).match(/is-3/g) || []).length === 1) && boardHtml("numpad", { marks: [["q", 3]] }) === "" && /<text[^>]*>1</.test(boardHtml("qwerty", { marks: [["1", 2]] })) && !/<text[^>]*>1</.test(boardHtml("qwerty", { marks: [["q", 2]] })), "U. the small keyboard is the person's layout, with the number row only when a key on it is meant");
+}
+
 /* ---- H. The browser half ---- */
 /* The histories are written up to NOW, and the engine's findings above are
    read at NOW, so every page of this gate opens at NOW and its clock runs
@@ -1357,18 +1391,32 @@ else {
       await page.evaluate(async (p) => { const m = await import("/assets/js/profiles.js"); m.saveProfiles([p]); m.setActiveId(p.id); }, improver.profile);
       await page.reload({ waitUntil: "load" });
       await page.waitForSelector(".coach-finding", { timeout: 10000 });
-      const shown = await page.evaluate(() => ({ n: document.querySelectorAll(".coach-finding").length, more: document.querySelector("[data-coach-more] .glist__value")?.textContent }));
-      chk(shown.n === 3 && shown.more === String(engineOf.findings.length - 3), `H. ${tag}: three findings and More findings with the rest counted`, JSON.stringify(shown));
+      const shown = await page.evaluate(() => ({ n: document.querySelectorAll(".coach-finding").length, more: document.querySelector("[data-coach-more]")?.textContent, black: [...document.querySelectorAll("main .btn--primary")].filter((b) => b.checkVisibility()).length, drawn: [...document.querySelectorAll(".coach-finding summary")].every((x) => x.querySelector(".fig")) }));
+      chk(shown.n === 3 && shown.more === `Show ${engineOf.findings.length - 3} more` && shown.drawn, `H. ${tag}: three findings, each with its drawing, and a button that counts the rest`, JSON.stringify(shown));
       await page.locator(".coach-finding summary").first().click();
       const f0 = engineOf.findings[0];
-      const body = await page.evaluate(() => { const d = document.querySelector(".coach-finding"); return { open: d.open, facts: [...d.querySelectorAll(".coach-facts dt")].map((x) => x.textContent), go: d.querySelector(".coach-finding__go")?.getAttribute("href"), goText: d.querySelector(".coach-finding__go")?.textContent, stats: d.querySelector(".coach-finding__more")?.getAttribute("href") }; });
-      chk(body.open && body.facts.join() === f0.facts.map((x) => x[0]).join() && body.go === f0.go.href && body.goText === f0.go.label && body.stats === (f0.stats && f0.stats.href), `H. ${tag}: a finding opens with its facts and the button the engine gives`, JSON.stringify(body));
+      const body = await page.evaluate(() => { const d = document.querySelector(".coach-finding"); return { open: d.open, facts: [...d.querySelectorAll(".coach-facts > div")].map((x) => [x.querySelector("dt").textContent, x.querySelector("dd").textContent]), said: d.querySelector("summary .visually-hidden").textContent, black: [...document.querySelectorAll("main .btn--primary")].filter((b) => b.checkVisibility()).length, go: d.querySelector(".coach-finding__go")?.getAttribute("href"), goText: d.querySelector(".coach-finding__go")?.textContent, stats: d.querySelector(".coach-finding__more")?.getAttribute("href") }; });
+      chk(body.open && JSON.stringify(body.facts) === JSON.stringify(f0.view.more) && body.said === f0.sub && body.black === 1 && body.go === f0.go.href && body.goText === f0.go.label && body.stats === (f0.stats && f0.stats.href), `H. ${tag}: a finding opens with the figures its drawing does not hold, keeps its sentence for a screen reader, has the button the engine gives, and the page has one black button`, JSON.stringify(body));
       await page.locator("[data-coach-more]").click();
       const after = await page.evaluate(() => ({ n: document.querySelectorAll(".coach-finding").length, more: !!document.querySelector("[data-coach-more]"), focus: document.activeElement.closest("summary") ? document.activeElement.closest("details").dataset.finding : "" }));
       chk(after.n === engineOf.findings.length && !after.more && after.focus === engineOf.findings[3].id, `H. ${tag}: More findings reveals the rest and moves focus to the first of them`, JSON.stringify(after));
       const g = await geometry(page, "main");
       chk(!g.hs && !g.small.length && !g.clipped.length, `H. ${tag}: the findings have no sideways scroll, every control is 44 px, nothing is cut`, JSON.stringify(g));
       chk(errs.length === 0, `H. ${tag}: no error with findings`, errs.join(" | "));
+      await ctx.close();
+    }
+    /* (b2) four runs, and runs enough with nothing that stands out */
+    for (const [name, want] of [["new-3", "marks"], ["quarters-steady", "week"]]) {
+      const { ctx, page, errs } = await open(size, mobile);
+      await page.goto(BASE + "/coach/", { waitUntil: "load" });
+      await page.evaluate(async (p) => { const m = await import("/assets/js/profiles.js"); m.saveProfiles([p]); m.setActiveId(p.id); }, histories.find((h) => h.name === name).profile);
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(want === "week" ? ".coach-nothing" : "#coach-empty .fig-marks", { timeout: 10000 }).catch(() => {});
+      const st = await page.evaluate(() => ({ line: document.querySelector(".ap-empty__line").textContent, empty: !document.getElementById("coach-empty").hidden, on: document.querySelectorAll("#coach-empty .fig-marks .is-on").length, of: document.querySelectorAll("#coach-empty .fig-marks i").length, week: !!document.querySelector(".coach-step-row"), nothing: (document.querySelector(".coach-nothing") || {}).textContent || "" }));
+      if (want === "marks") chk(st.empty && st.on === 3 && st.of === 10 && st.line === "7 more runs, and the coach can start." && !st.week, `H. ${tag}: three runs show as three of ten marks, and how many are to go`, JSON.stringify(st));
+      else chk(!st.empty && st.week && st.nothing === PAGE.nothing, `H. ${tag}: with nothing that stands out the week's plan still shows`, JSON.stringify(st));
+      const g = await geometry(page, "main");
+      chk(!g.hs && !g.small.length && !g.clipped.length && !errs.length, `H. ${tag}: that page has no sideways scroll, no small control, nothing cut and no error`, JSON.stringify(g) + errs.join());
       await ctx.close();
     }
     /* (c) the results card */
@@ -1434,10 +1482,11 @@ else {
         return o;
       };
       const rowsOf = (page) => page.evaluate(() => ({
-        steps: [...document.querySelectorAll(".coach-step-row")].map((a) => ({ label: a.querySelector(".glist__label").textContent.trim(), href: a.getAttribute("href"), done: !!a.querySelector(".coach-step[data-done]") })),
+        steps: [...document.querySelectorAll(".coach-step-row")].map((a) => ({ label: a.querySelector(".coach-step__label").textContent.trim(), href: a.getAttribute("href"), done: !!a.querySelector(".coach-step[data-done]") })),
         go: (() => { const b = document.querySelector(".coach-week__go"); return b ? { href: b.getAttribute("href"), text: b.textContent.trim() } : null; })(),
         done: (document.querySelector(".coach-week__done") || {}).textContent || "",
-        sittings: [...document.querySelectorAll("[data-coach-steps] .glist__row")].filter((r) => !r.matches("a")).map((r) => [...r.children].map((c) => c.textContent.trim()).join(" "))[0] || "",
+        sittings: (document.querySelector("[data-coach-sit] p") || {}).textContent || "",
+        track: [document.querySelectorAll("[data-coach-sit] .fig-marks .is-on").length, document.querySelectorAll("[data-coach-sit] .fig-marks i").length].join("/"),
         remake: (document.querySelector("[data-coach-remake]") || {}).textContent || "",
         aim: { label: (document.getElementById("coach-aim-label") || {}).textContent, text: (document.querySelector(".coach-aim .pop__text") || {}).textContent, value: (document.getElementById("coach-aim") || {}).value, options: [...document.querySelectorAll("#coach-aim option")].map((o) => o.textContent) },
         weekHidden: document.querySelector("[data-coach-week]").hidden,
@@ -1457,7 +1506,7 @@ else {
       chk(rows.aim.label === expected.page.workingOn && rows.aim.text === "Let the coach choose" && rows.aim.value === "auto" && JSON.stringify(rows.aim.options) === JSON.stringify(Object.values(expected.aims)) && rows.aim.options.length === 5, `H. ${tag}: Working on shows "Let the coach choose" and has the five aims`, JSON.stringify(rows.aim));
       chk(rows.steps.length >= 1 && rows.steps.length <= 3 && JSON.stringify(rows.steps.map((s) => [s.label, s.href])) === JSON.stringify(expected.steps.map((s) => [s.label, s.href])), `H. ${tag}: This week shows the steps makePlan makes, with their links`, JSON.stringify(rows.steps) + " vs " + JSON.stringify(expected.steps));
       chk(rows.go && rows.go.href === expected.start && rows.go.href === expected.steps[0].href && rows.go.text === expected.page.start && !rows.steps.some((s) => s.done), `H. ${tag}: the filled button is Start today's practice and links to the first step`, JSON.stringify(rows.go));
-      chk(rows.sittings === `${expected.page.sittings} 0/${expected.sittings}` && rows.remake === expected.page.remake && rows.lastHidden, `H. ${tag}: a Sittings row at 0/${expected.sittings}, Make a new plan, and no Last week`, JSON.stringify([rows.sittings, rows.remake, rows.lastHidden]));
+      chk(rows.sittings === `0 of ${expected.sittings} sittings` && rows.track === `0/${expected.sittings}` && rows.remake === expected.page.remake && rows.lastHidden, `H. ${tag}: the sittings as a track at 0 of ${expected.sittings}, New plan, and no Last week`, JSON.stringify([rows.sittings, rows.remake, rows.lastHidden]));
       chk(!foreign.length || ACCOUNTS, `H. ${tag}: with a plan, the page makes no request to another host (build without accounts)`, foreign.join(" "));
       /* the plan is stored once and holds across a reload */
       const stored1 = await ev(page, `return JSON.stringify(m.getActive().coach.plan);`);
@@ -1467,7 +1516,7 @@ else {
       /* geometry */
       let g = await geometry(page, "main");
       const small = await page.evaluate(() => [...document.querySelectorAll(".pop, .coach-week .btn")].filter((el) => !el.closest("[hidden]")).map((el) => el.getBoundingClientRect()).filter((b) => b.width < 43.5 || b.height < 43.5).length);
-      const wrapped = await oneLine(page, ".coach-week .btn, .coach-week .glist__value, .coach-aim .pop__text, .coach-aim__label, .coach-week .glist__title");
+      const wrapped = await oneLine(page, ".coach-week .btn, .coach-step__value, .coach-aim .pop__text, .coach-aim__label, .coach-week .coach__title");
       chk(!g.hs && !g.small.length && !g.clipped.length && !small, `H. ${tag}: the plan has no sideways scroll, every control is 44 px, nothing is cut`, JSON.stringify(g) + small);
       chk(wrapped.length === 0, `H. ${tag}: each button and value is on one line`, wrapped.join(" | "));
       /* choosing Accuracy */
@@ -1497,7 +1546,7 @@ else {
       `);
       await page.waitForFunction(() => document.querySelector(".coach-step-row .coach-step[data-done]"), null, { timeout: 5000 });
       rows = await rowsOf(page);
-      chk(rows.steps[0].done && rows.go && rows.go.href === step1.next && (rows.steps.length < 2 || rows.go.href === rows.steps[1].href) && rows.sittings.endsWith(step1.sittings), `H. ${tag}: runs that match step 1 tick it and the button moves to the next step`, JSON.stringify([rows.steps.map((s) => s.done), rows.go, rows.sittings, step1]));
+      chk(rows.steps[0].done && rows.go && rows.go.href === step1.next && (rows.steps.length < 2 || rows.go.href === rows.steps[1].href) && rows.track === step1.sittings, `H. ${tag}: runs that match step 1 tick it and the button moves to the next step`, JSON.stringify([rows.steps.map((s) => s.done), rows.go, rows.sittings, step1]));
       /* the rest of today's steps */
       await ev(page, `
         const { p, now } = view("accuracy");
@@ -1569,7 +1618,7 @@ else {
         const o = P.lastWeek(p.coach, { now: Date.now() });
         const w = o ? W.lastWeekWords(o, speedUnit(p)) : null;
         const sec = document.querySelector("[data-coach-last]");
-        return { have: !!o, want: w, hidden: sec.hidden, title: (sec.querySelector("#coach-last-title") || {}).textContent, row: (sec.querySelector(".glist__label") || {}).firstChild ? sec.querySelector(".glist__label").firstChild.textContent : "", sub: (sec.querySelector(".glist__sub") || {}).textContent || "", log: p.coach.log.length, week: p.coach.plan.week };
+        return { have: !!o, want: w, hidden: sec.hidden, title: (sec.querySelector("#coach-last-title") || {}).textContent, row: (sec.querySelector(".coach-move .visually-hidden, .coach-last__title") || { textContent: "" }).textContent.replace(/\.$/, ""), sub: `You did ${(sec.querySelector(".coach-sit p") || {}).textContent}.${sec.querySelector(".coach-last__also") ? ` ${sec.querySelector(".coach-last__also").textContent}` : ""}`, log: p.coach.log.length, week: p.coach.plan.week };
       });
       chk(lw.have && !lw.hidden && lw.title === "Last week" && lw.row === lw.want.title && lw.sub === lw.want.sub && lw.log === 1, `H. ${tag}: with last week's plan and runs, Last week shows the engine's title and line`, JSON.stringify(lw));
       const g = await geometry(page, "main");

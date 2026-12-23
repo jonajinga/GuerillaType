@@ -1,0 +1,34 @@
+---
+layout: layouts/base.njk
+title: "A poem"
+description: "A poem in the public domain, to read or type on GuerillaType."
+permalink: "/poem/"
+noAnnounce: true
+noindex: true
+pageSlug: "poem-shared"
+eleventyExcludeFromCollections: true
+ogImage: "/og/poems.png"
+ogImageAlt: "Poems on GuerillaType: poems in the public domain to type"
+---
+{# The page of every poem kept in the shared files (plans/poems.md): one
+   page here, drawn for each address /poem/<poet>/<title>/ by
+   functions/poem/[[path]].js, which puts the poem, its title and its
+   canonical address in before it is sent. Where no function runs, as in
+   a local build, or when a function could not have the file,
+   pages/poem-boot.js draws the same words with the same module
+   (engine/poem-page.js). Built as noindex, since the page itself holds
+   no poem; the function takes that off a page that does. #}
+{% set ITEM = { kind: "poem", id: "", later: true } %}
+{% set typeHref = "/practice/?mode=poem" %}
+{% set shareTitle = "A poem on GuerillaType" %}
+{% set shareText = "" %}
+<script type="module" src="/assets/js/pages/poem-boot.js?v={{ cssVersion }}"></script>
+<article class="corpus-page corpus-page--poem corpus-page--shared" data-corpus-kind="poem">
+  <header class="corpus-page__head ap-head">
+    <h1 class="corpus-page__title" data-poem-title>A poem</h1>
+    <p class="corpus-page__byline" data-poem-byline></p>
+  </header>
+  <div class="corpus-page__text corpus-page__text--poem" data-poem-text><noscript><p>This poem needs JavaScript here. The <a href="/poetry/">poetry page</a> lists poems that do not.</p></noscript></div>
+  {% include "partials/corpus/detail-actions.njk" %}
+  <p class="corpus-page__from" data-poem-foot></p>
+</article>

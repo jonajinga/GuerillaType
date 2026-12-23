@@ -11,7 +11,13 @@
    family of its font. fingerprint() hashes the lines. The record keeps
    the hash, the number of elements, and up to 60 of the distinct words
    (40 characters each, sorted), so a mismatch can name what is new or
-   gone. */
+   gone.
+
+   An icon drawn anew in the same place changes none of those lines, so
+   iconsInPage() reads the drawings themselves: the shapes of each
+   small drawing the frame shows, whether it is in the page, in the sprite
+   (menu-icons.svg) or in a stylesheet's mask. The record keeps each
+   as "name:hash", and sameState() asks for both to match. */
 import { createHash } from "node:crypto";
 
 export function inPage(arg) {
@@ -43,22 +49,62 @@ export function inPage(arg) {
   return { lines, texts: [...texts].sort().slice(0, 60) };
 }
 
+/* [name, shapes] of each icon shown. A drawing over 96 px is a picture and
+   not an icon; only shapes are read, never an id made as the page runs. */
+export async function iconsInPage(arg) {
+  const top = (arg && arg.top) || 0, frameEl = arg && arg.frame ? document.querySelector(arg.frame) : null, root = frameEl || document.body;
+  const SHAPE = ["viewBox", "d", "points", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "width", "height", "transform", "fill-rule"];
+  const shapes = (el) => [...el.querySelectorAll("*")].filter((e) => !/^(use|title|desc|style)$/i.test(e.tagName)).map((e) => [e.tagName.toLowerCase(), ...SHAPE.filter((a) => e.hasAttribute(a)).map((a) => `${a}=${e.getAttribute(a)}`)].join(" ")).join(";");
+  const files = new Map(), found = [];
+  const file = (url) => { if (!files.has(url)) files.set(url, fetch(url).then((q) => { if (!q.ok) throw new Error(`${url} answered ${q.status}`); return q.text(); }).then((t) => new DOMParser().parseFromString(t, "image/svg+xml").documentElement)); return files.get(url); };
+  const nameOf = (url) => url.startsWith("data:") ? "drawing" : new URL(url, location.href).pathname.split("/").pop().replace(/\.svg$/, "");
+  const shown = (el, cs) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && cs.visibility !== "hidden" && cs.opacity !== "0" && (frameEl || (b.right > 0 && b.bottom > top && b.left < innerWidth && b.top < innerHeight)); };
+  for (const el of [root, ...root.querySelectorAll("*")]) {
+    if (el.closest("svg") && el.tagName.toLowerCase() !== "svg") continue;
+    const cs = getComputedStyle(el); if (!shown(el, cs)) continue;
+    const b = el.getBoundingClientRect(), small = b.width <= 96 && b.height <= 96, tag = el.tagName.toLowerCase();
+    if (tag === "svg" && small) {
+      let name = ([...el.classList].find((c) => /^icon--(?!on$|rest$)/.test(c)) || "").slice(6), drawn = shapes(el);
+      for (const u of el.querySelectorAll("use")) {
+        const [url, id] = (u.getAttribute("href") || u.getAttribute("xlink:href") || "").split("#"); if (!id) continue;
+        const from = url ? (await file(url)).querySelector(`[id="${CSS.escape(id)}"]`) : document.getElementById(id);
+        name = name || id; drawn += `;${from ? `${from.getAttribute("viewBox") || ""} ${shapes(from)}` : "nothing"}`;
+      }
+      found.push([name || "drawing", drawn]);
+    }
+    if (tag === "img" && small && /\.svg(\?|$)/.test(el.currentSrc)) found.push([nameOf(el.currentSrc), shapes(await file(el.currentSrc))]);
+    for (const part of [null, "::before", "::after"]) {
+      const ps = part ? getComputedStyle(el, part) : cs; if (part && (ps.content === "none" || ps.display === "none")) continue;
+      for (const v of new Set([ps.maskImage, ps.webkitMaskImage, ps.backgroundImage])) for (const [, url] of (v || "").matchAll(/url\("([^"]+)"\)/g)) if (/\.svg(\?|$)|^data:image\/svg/.test(url)) found.push([nameOf(url), shapes(await file(url))]);
+    }
+  }
+  return found;
+}
+
 export const hashLines = (lines) => createHash("sha256").update(lines.join("\n")).digest("hex");
 
 export async function fingerprint(page, frameSel, top = 0) {
   const r = await page.evaluate(inPage, { frame: frameSel || null, top });
   if (r.error) throw new Error(r.error);
-  return { hash: hashLines(r.lines), n: r.lines.length, texts: r.texts };
+  const icons = await page.evaluate(iconsInPage, { frame: frameSel || null, top });
+  return { hash: hashLines(r.lines), n: r.lines.length, texts: r.texts, icons: [...new Set(icons.map(([name, drawn]) => `${name}:${hashLines([drawn]).slice(0, 8)}`))].sort().join(" ") };
 }
+/* Whether two records show the same. */
+export const sameState = (was, now) => !!was && was.hash === now.hash && was.icons === now.icons;
 
-/* What differs between two records, for a message: the counts, and up to
-   three words that are new or gone. */
+/* What differs between two records, for a message: the counts, up to three
+   words that are new or gone, and the icons drawn anew. */
 export function describeDifference(was, now) {
   const a = new Set(was.texts || []), b = new Set(now.texts || []);
   const gone = [...a].filter((t) => !b.has(t)), added = [...b].filter((t) => !a.has(t));
   const bits = [`${was.n} elements when it was made, ${now.n} now`];
   if (added.length) bits.push(`new: ${added.slice(0, 3).map((t) => `"${t}"`).join(", ")}`);
   if (gone.length) bits.push(`gone: ${gone.slice(0, 3).map((t) => `"${t}"`).join(", ")}`);
-  if (!added.length && !gone.length) bits.push("the words are the same; a place, a size or a color moved");
+  if (was.icons === undefined) bits.push("its icons were never recorded");
+  else if (was.icons !== now.icons) {
+    const x = new Set(was.icons.split(" ")), y = new Set((now.icons || "").split(" ")), names = [...new Set([...[...y].filter((i) => !x.has(i)), ...[...x].filter((i) => !y.has(i))].filter(Boolean).map((i) => i.split(":")[0]))];
+    bits.push(`icons drawn anew, new or gone: ${names.slice(0, 6).join(", ")}`);
+  }
+  if (!added.length && !gone.length && was.hash !== now.hash) bits.push("the words are the same; a place, a size or a color moved");
   return bits.join("; ");
 }

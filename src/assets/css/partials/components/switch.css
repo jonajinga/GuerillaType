@@ -63,4 +63,11 @@
 @media (forced-colors:active){
   .switch__track,.toggle__track{border-color:CanvasText}
   .switch__track::after,.toggle__track::after{background:CanvasText}
+  /* On: the knob had the page's own color there, and was not seen. */
+  .switch input:checked + .switch__track,
+  .toggle input:checked + .toggle__track,
+  [aria-checked="true"] > .switch__track{background:Highlight;border-color:Highlight}
+  .switch input:checked + .switch__track::after,
+  .toggle input:checked + .toggle__track::after,
+  [aria-checked="true"] > .switch__track::after{background:HighlightText}
 }

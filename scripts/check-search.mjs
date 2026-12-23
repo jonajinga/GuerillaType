@@ -320,11 +320,13 @@ console.log("\nB. fast to open and type into");
   await p.evaluate(() => window.ttPause && window.ttPause());
   await p.waitForTimeout(150);
   const paused = await p.evaluate(() => document.body.hasAttribute("data-paused"));
+  /* Where the run stood before the key: 3 or 4, by the first word's length. */
+  const held = await p.evaluate(() => ({ cursor: window.__tt.cursor, keys: window.__tt.totalKeystrokes }));
   await p.focus("#tt-input");
   await p.keyboard.press("Slash");
   await p.waitForTimeout(150);
-  t = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open || document.activeElement.id === "pm-search", cursor: window.__tt.cursor }));
-  chk(paused && t.open && t.cursor === 4, "paused, \"/\" opens it, and types nothing", JSON.stringify({ paused, ...t }));
+  t = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open || document.activeElement.id === "pm-search", cursor: window.__tt.cursor, keys: window.__tt.totalKeystrokes }));
+  chk(paused && t.open && t.cursor === held.cursor && t.keys === held.keys, "paused, \"/\" opens it, and types nothing", JSON.stringify({ paused, held, ...t }));
   await p.keyboard.press("Escape");
   await p.waitForTimeout(150);
   await p.keyboard.press("Control+KeyK");

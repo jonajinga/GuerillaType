@@ -90,7 +90,7 @@ export async function postSeqRun(box, start, run, prefs = null) {
     box.hidden = false;
     if (o.top && !box.dataset.top) {
       box.dataset.top = "1";
-      import("../fx/best-fireworks.js").then((fx) => fx.celebrateBest({ prefs })).catch(() => {});
+      import("../fx/best-fireworks.js").then((fx) => fx.celebrateBest({ prefs, deed: { place: 1 } })).catch(() => {});
     }
   };
   if (s.off || (s.me && !(await postingNow(s.me.id)))) { show({ state: "off", reason: "posting_off" }); return; }
