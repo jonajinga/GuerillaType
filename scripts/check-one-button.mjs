@@ -22,11 +22,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 import { PAGES } from "./lib/calm/pages.mjs";
 import { SEEDS } from "./lib/calm/seeds.mjs";
 
-const STILL_TO_COME = {
-  texts: { on: 2, off: 2 },
-  "texts-seeded": { on: 2, off: 2 },
-  "texts-organized": { on: 2, off: 2 },
-};
+const STILL_TO_COME = {};
 
 const BASE = (process.env.BASE_URL || "").replace(/\/$/, "");
 if (!BASE) { console.log("SKIP  no BASE_URL"); process.exit(0); }

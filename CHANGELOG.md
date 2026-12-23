@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: one black button in Your texts (2026-12-23)
+
+- The last three views on `check-one-button`'s list. Continue is the black button while Where you left off is there, and Add when it is not; Type on the sample and Save on a folder's new name are quiet. The list is empty, so every page the gate reads now holds the rule.
+
 ## Release tba: one way into ranked runs (2026-12-23)
 
 - `plans/plain-to-seen.md`, PS4. Signed out, seven black Sign in buttons and seven sets of "None yet" and "Not ranked" give way to one button over the cards. Signed in there were seven black buttons too; now only the run that needs you today has one, or the Daily's when none does.
