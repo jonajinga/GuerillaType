@@ -23,7 +23,11 @@ import { readFileSync } from "node:fs";
      D. Motion: the text follows the finger; with reduced motion nothing
         slides and the text simply changes.
      E. The note "Swipe to turn the page" shows once on a touch screen,
-        never again on that device, and never with a mouse.
+        never again on that device once it has been seen, and never with a
+        mouse. It stands under the text and its Previous and Next, where it
+        covers no words at any width, moves nothing as it comes, and goes at
+        the first swipe. The bar of one paragraph alone stands clear of the
+        phone's tab bar.
      F. Settings, Reading, Swipe to turn pages: on at first, found by
         Settings search and the command line; off, a swipe does nothing.
      G. Focus and what a screen reader hears after a swipe are what the
@@ -380,18 +384,62 @@ console.log("\nE. the one-time note");
   await p.goto(`${B}/read/?book=${BOOK}&ch=0`, { waitUntil: "load" });
   const shown = await p.waitForSelector(".swipe-hint", { timeout: 8000 }).then(() => true, () => false);
   const text = shown ? await p.evaluate(() => document.querySelector(".swipe-hint").textContent) : "";
+  const early = await p.evaluate(() => localStorage.getItem("tt:swipe-hint"));
+  await p.evaluate(() => document.querySelector(".swipe-hint")?.scrollIntoView({ block: "center" }));
+  await p.waitForFunction(() => localStorage.getItem("tt:swipe-hint") === "1", null, { timeout: 5000 }).catch(() => {});
   const kept = await p.evaluate(() => localStorage.getItem("tt:swipe-hint"));
+  chk(early === null, "a note still below the screen is not counted as seen", String(early));
   chk(shown && text === "Swipe to turn the page" && kept === "1", "the first reading on a touch screen shows \"Swipe to turn the page\", and the device remembers it", `${shown} ${text} ${kept}`);
-  const fixed = await p.evaluate(() => { const h = document.querySelector(".swipe-hint"); return h ? getComputedStyle(h).position : ""; });
-  chk(fixed === "fixed", "the note sits over the page (position fixed), so nothing moves for it", fixed);
   await p.waitForTimeout(4500);
-  chk(await p.evaluate(() => !document.querySelector(".swipe-hint")), "it fades and goes by itself");
+  chk(await p.evaluate(() => !!document.querySelector(".swipe-hint")), "it stays while the page is read, with no clock on it");
+  await left(p, await onText(p, ".reader__para"));
+  chk(await chapterOf(p) === 1 && await p.evaluate(() => !document.querySelector(".swipe-hint")), "the first swipe turns the page, and the note goes", `chapter ${await chapterOf(p)}`);
   await p.goto(`${B}/library/${BOOK}/`, { waitUntil: "load" });
   await p.waitForTimeout(1200);
   await p.goto(`${B}/read/?book=${BOOK}&ch=1`, { waitUntil: "load" });
   await p.waitForTimeout(1500);
   chk(await p.evaluate(() => !document.querySelector(".swipe-hint")), "never again on that device, on any reading page");
   await close(p);
+  /* Every page that shows the note, at every width a touch screen has:
+     the note is in the page's flow, under the text, over no words. */
+  const PLACES = { "a book's page": `/library/${BOOK}/`, "the reader, a chapter": `/read/?book=${BOOK}&ch=0`, "the reader, one paragraph": `/read/?book=${BOOK}&ch=0&p=3&view=paragraph`, "a quote": `/read/?quote=${QUOTE}`, "a song": `/read/?song=${SONG}` };
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    const bad = [];
+    for (const [name, url] of Object.entries(PLACES)) {
+      const t = await phone({ withHint: true, viewport: { width, height: 844 }, isMobile: width < 1024 });
+      await t.addInitScript(() => { window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.sources.some((x) => x.node && x.node.nodeType === 1 && (x.node.matches(".swipe-hint") || (x.node.previousElementSibling && x.node.previousElementSibling.matches(".swipe-hint"))))) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+      await t.goto(B + url, { waitUntil: "load" });
+      await t.waitForSelector(".swipe-hint", { state: "attached", timeout: 10000 }).catch(() => {});
+      const r = await t.evaluate(() => {
+        const h = document.querySelector(".swipe-hint");
+        if (!h) return { none: true };
+        /* Words kept for a screen reader alone are clipped to a pixel. */
+        const unseen = (e) => { for (; e; e = e.parentElement) if (e.offsetWidth <= 1 && getComputedStyle(e).overflow !== "visible") return true; return false; };
+        const over = () => {
+          const b = h.getBoundingClientRect(), out = [];
+          const w = document.createTreeWalker(document.getElementById("main"), NodeFilter.SHOW_TEXT);
+          for (let n; (n = w.nextNode());) {
+            if (h.contains(n) || !n.data.trim() || n.parentElement.closest("script, style, option") || unseen(n.parentElement)) continue;
+            const g = document.createRange(); g.selectNodeContents(n);
+            for (const q of g.getClientRects()) if (q.width > 1 && q.height > 1 && q.left < b.right && q.right > b.left && q.top < b.bottom - 1 && q.bottom > b.top + 1) { out.push(n.data.trim().slice(0, 30)); break; }
+          }
+          return out;
+        };
+        scrollTo(0, 0);
+        const first = over();
+        h.scrollIntoView({ block: "center" });
+        const then = over();
+        const text = document.querySelector(".reader__body, #book-page-content");
+        const bar = document.querySelector(".reader__single"), tabs = document.querySelector(".tab-bar");
+        const seen = (e) => e && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden";
+        const gap = seen(bar) && seen(tabs) && document.documentElement.hasAttribute("data-reader-one") ? tabs.getBoundingClientRect().top - bar.getBoundingClientRect().bottom : null;
+        return { first, then, position: getComputedStyle(h).position, under: !text || h.getBoundingClientRect().top >= text.getBoundingClientRect().bottom - 1, gap, wide: h.scrollWidth > h.clientWidth + 1, cls: window.__cls };
+      });
+      if (r.none || r.first.length || r.then.length || r.position !== "static" || !r.under || r.wide || r.cls > 0.001 || (r.gap !== null && r.gap < 0)) bad.push(`${name} ${JSON.stringify(r)}`);
+      await close(t);
+    }
+    chk(bad.length === 0, `at ${width} px the note stands under the text, covers no words and moves nothing, and the reader's bar is clear of the tab bar`, bad.join(" | "));
+  }
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" });
   const d = await ctx.newPage();
   await d.goto(`${B}/read/?book=${BOOK}&ch=0`, { waitUntil: "load" });

@@ -1116,7 +1116,7 @@ export function mountReader(host, opts) {
     flush,
   };
   /* The note that a swipe turns the page, once on a touch screen. */
-  Promise.all([opened, sibsReady]).then(() => { if (!destroyed) swiper.hint(); }).catch(() => {});
+  Promise.all([opened, sibsReady]).then(() => { if (!destroyed) swiper.hint(article.querySelector(".reader__pager")); }).catch(() => {});
   if (o.highlights !== false) {
     opened.then(() => import("../highlights/reader-hl.js")).then((m) => {
       if (destroyed) return;

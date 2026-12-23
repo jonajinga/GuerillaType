@@ -950,7 +950,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     movers: () => [content],
     zone: document.getElementById("main"),
   });
-  swiper.hint();
+  swiper.hint(document.querySelector(".book-reader__pager").closest("footer"));
 
   {#- The read mark: the book read to the end of its last chapter in the
      reader, apart from typed. Its eraser takes it off, and the place in

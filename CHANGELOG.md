@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release tba: four small faults of the page, found in the guide's pictures (2026-12-23)
+
+- Challenges: a tier's words are one run of text, so the row's gap no longer stands before the comma ("40 wpm , Bronze").
+- /drills/<language>/ has its own link back over the title, Drills, and no breadcrumb as well (navigation.js, OWN_WAY_BACK). With the breadcrumb goes the BreadcrumbList for search engines, as on every page with its own way back. The 18 pages of drills were the only ones with both.
+- "Swipe to turn the page" stands in the page, under the text and its Previous and Next, and not over it. It has no clock now: it goes at the first swipe, or when the page is left, and the device remembers it only once it has been on the screen.
+- Stats: a figure and its unit hold to one line. Beside the reports' list no width had room for four, 1440 px included, so the tiles stand two by two, and one under another at 320 px.
+- Also: in the reader, the bar of one paragraph alone stood partly under the new tab bar on a phone. It keeps clear of it by the bar's own height (--bar-clear).
+- Gates: no-cut, I (tiers and Stats' figures at five widths), swipe, E (the note over no words at five widths, the bar clear of the tab bar) and menu-coverage, I (no page with two ways back). Each failed before.
+
 ## The page's frame is styled by marks, not by looking at the whole page (2026-12-23)
 
 - A :has() on html, body, main, or the practice page is looked at again by the browser whenever anything is added anywhere on the page. Together they cost 1.7 ms for one element added to a word on the practice page, and a key could pay it. Now 0.5.

@@ -9,16 +9,7 @@
    around it. */
 .swipe-area{touch-action:pan-y pinch-zoom}
 html[data-zoomed] .swipe-area{touch-action:auto}
-/* The note shown once on a touch screen: over the page, above the
-   phone's tab bar, so nothing moves for it, and gone by itself. */
-.swipe-hint{
-  position:fixed;left:50%;bottom:calc(var(--space-5) + env(safe-area-inset-bottom));z-index:calc(var(--z-notice) + 5);transform:translateX(-50%);
-  max-width:min(320px, 90vw);padding:.5rem 1rem;border:1px solid var(--rule);border-radius:var(--radius-pill);
-  background:var(--bg-0);color:var(--fg-1);box-shadow:var(--shadow-2);
-  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;text-align:center;white-space:nowrap;pointer-events:none;
-}
-@media (max-width:767.98px) and (min-height:500px){html:not([data-zen]) .swipe-hint{bottom:calc(var(--bar-clear, 84px) + env(safe-area-inset-bottom) + var(--space-3))}}
-@media (prefers-reduced-motion:no-preference){.swipe-hint{--read:4s;animation:swipe-hint var(--read) var(--ease) forwards}}
-@keyframes swipe-hint{0%{opacity:0}8%{opacity:1}75%{opacity:1}100%{opacity:0}}
+/* The note shown once on a touch screen: a quiet line in the page, under
+   the text and its Previous and Next, where it covers nothing. */
+.swipe-hint{margin:var(--space-3) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;text-align:center;color:var(--fg-2)}
 @media print{.swipe-hint{display:none}}
-

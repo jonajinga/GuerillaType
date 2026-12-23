@@ -741,12 +741,12 @@
     "file": "book-page-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 51212,
-    "sha": "82eaa30836c0f7771741201f84ac3f7265559fde2ffe0f4c58296e0342853ce4",
+    "bytes": 48906,
+    "sha": "a242384d83192d4e910cc47b219ee11662de2def97824221b00831d8db72ae53",
     "fp": {
       "off": {
-        "hash": "7c77fc400d57d33721c97126f2d12e71373bf4e5952f2600bfd26c124e278d7f",
-        "n": 46,
+        "hash": "f176cac5c937d55d2276bdb22db2083f184e00ca9804a96180cbe7bbf0abfde7",
+        "n": 45,
         "texts": [
           ", 1813",
           "1. Chapter 1",
@@ -762,13 +762,12 @@
           "Jane Austen",
           "Pride and Prejudice",
           "Read",
-          "Swipe to turn the page",
           "Type"
         ]
       },
       "on": {
-        "hash": "7c77fc400d57d33721c97126f2d12e71373bf4e5952f2600bfd26c124e278d7f",
-        "n": 46,
+        "hash": "f176cac5c937d55d2276bdb22db2083f184e00ca9804a96180cbe7bbf0abfde7",
+        "n": 45,
         "texts": [
           ", 1813",
           "1. Chapter 1",
@@ -784,7 +783,6 @@
           "Jane Austen",
           "Pride and Prejudice",
           "Read",
-          "Swipe to turn the page",
           "Type"
         ]
       }
@@ -794,12 +792,12 @@
     "file": "book-page-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 52130,
-    "sha": "2ea306e6253ec2a632bb3533a77e08afbcc85c841d17209c7b1a53d2f026b417",
+    "bytes": 49552,
+    "sha": "3ee78e59fd2eebbcc43fcf259469542055cd0b51a518877c08f20d5c434b446f",
     "fp": {
       "off": {
-        "hash": "db8c55efdc9a97d683261fa9d50490d84379f949199bc64e6bbe38aecde655d2",
-        "n": 46,
+        "hash": "47e738d692024f9b88d5f5128d654e6058a95499e23a965e6ffb13b797f719d6",
+        "n": 45,
         "texts": [
           ", 1813",
           "1. Chapter 1",
@@ -815,13 +813,12 @@
           "Jane Austen",
           "Pride and Prejudice",
           "Read",
-          "Swipe to turn the page",
           "Type"
         ]
       },
       "on": {
-        "hash": "db8c55efdc9a97d683261fa9d50490d84379f949199bc64e6bbe38aecde655d2",
-        "n": 46,
+        "hash": "47e738d692024f9b88d5f5128d654e6058a95499e23a965e6ffb13b797f719d6",
+        "n": 45,
         "texts": [
           ", 1813",
           "1. Chapter 1",
@@ -837,7 +834,6 @@
           "Jane Austen",
           "Pride and Prejudice",
           "Read",
-          "Swipe to turn the page",
           "Type"
         ]
       }
@@ -847,12 +843,12 @@
     "file": "challenge-ladder-computer-dark.webp",
     "width": 1584,
     "height": 600,
-    "bytes": 25940,
-    "sha": "2b48735bb0488cbdfd5315f68a8f0867851ef4c3ac9689843fbab5fee0a6e4dc",
+    "bytes": 25996,
+    "sha": "dd194e917e90a612bd85accdeb0d7b8744ceba3c3d8dfbc3b102876dcf526433",
     "fp": {
       "off": {
-        "hash": "af34cee9799e22195d3bf8d70c256ab323a68657bf43fecc34c6e991bd36cd28",
-        "n": 67,
+        "hash": "5c26546f463279fe0a335748e35289b450c0e7c143d937df1b8bd1dc0d68f840",
+        "n": 81,
         "texts": [
           ", Bronze",
           ", Diamond",
@@ -880,8 +876,8 @@
         ]
       },
       "on": {
-        "hash": "af34cee9799e22195d3bf8d70c256ab323a68657bf43fecc34c6e991bd36cd28",
-        "n": 67,
+        "hash": "5c26546f463279fe0a335748e35289b450c0e7c143d937df1b8bd1dc0d68f840",
+        "n": 81,
         "texts": [
           ", Bronze",
           ", Diamond",
@@ -914,12 +910,12 @@
     "file": "challenge-ladder-computer-light.webp",
     "width": 1584,
     "height": 600,
-    "bytes": 27616,
-    "sha": "379149747c0cd1fd01836ca378c469b5e119593dcb00924516bb20a59fe3fd99",
+    "bytes": 27620,
+    "sha": "f497756e08a18ba0f63f251339f8ffe4be438279fc900987f43c210aa681d7e1",
     "fp": {
       "off": {
-        "hash": "e4f440b1ef2a0addca77fdf9d1ebf7521f5be9e3a68833ddbfe1a179483b9131",
-        "n": 67,
+        "hash": "06f3626fd941fe1bdcec430d5e32b642f3291431d01985615754bd9c4b9411ac",
+        "n": 81,
         "texts": [
           ", Bronze",
           ", Diamond",
@@ -947,8 +943,8 @@
         ]
       },
       "on": {
-        "hash": "e4f440b1ef2a0addca77fdf9d1ebf7521f5be9e3a68833ddbfe1a179483b9131",
-        "n": 67,
+        "hash": "06f3626fd941fe1bdcec430d5e32b642f3291431d01985615754bd9c4b9411ac",
+        "n": 81,
         "texts": [
           ", Bronze",
           ", Diamond",
@@ -981,12 +977,12 @@
     "file": "challenge-ladder-phone-dark.webp",
     "width": 764,
     "height": 912,
-    "bytes": 25732,
-    "sha": "24f497f731a6aabd78b24bf273603af29123e6e4ddc1001c12af683800032d8c",
+    "bytes": 25768,
+    "sha": "7c14061276d4762cf81c9386418a9720391bcf45dd93d2bca71cf14676491b1e",
     "fp": {
       "off": {
-        "hash": "0e00b17892f64caa9347f8250b8f52cc6fe2c6fb45c2a7871eb6d8c3af3650b9",
-        "n": 68,
+        "hash": "f49750b2d8bec94762ce7fa1085a5af9dda3f59b59d59196342bd7777afdac6a",
+        "n": 82,
         "texts": [
           ", Bronze",
           ", Diamond",
@@ -1014,8 +1010,8 @@
         ]
       },
       "on": {
-        "hash": "0e00b17892f64caa9347f8250b8f52cc6fe2c6fb45c2a7871eb6d8c3af3650b9",
-        "n": 68,
+        "hash": "f49750b2d8bec94762ce7fa1085a5af9dda3f59b59d59196342bd7777afdac6a",
+        "n": 82,
         "texts": [
           ", Bronze",
           ", Diamond",
@@ -1048,12 +1044,12 @@
     "file": "challenge-ladder-phone-light.webp",
     "width": 764,
     "height": 912,
-    "bytes": 27274,
-    "sha": "09e0fa2a3d31ba4ddf113da1d4fcdf37eb0565966797ca2243b85dd4c9262cc6",
+    "bytes": 27386,
+    "sha": "aceda2051be6f211d685b986018aef8e0206cbceb27c8da4e3f52cf2c7f3b7ac",
     "fp": {
       "off": {
-        "hash": "28e183af6a562f4ea38708452be39d15861c8383c080ed1fa8c0179976c28c19",
-        "n": 68,
+        "hash": "eab91e64fb77c3a372cc52f898714450e37586aa1c3fdf0889329e3180b6538f",
+        "n": 82,
         "texts": [
           ", Bronze",
           ", Diamond",
@@ -1081,8 +1077,8 @@
         ]
       },
       "on": {
-        "hash": "28e183af6a562f4ea38708452be39d15861c8383c080ed1fa8c0179976c28c19",
-        "n": 68,
+        "hash": "eab91e64fb77c3a372cc52f898714450e37586aa1c3fdf0889329e3180b6538f",
+        "n": 82,
         "texts": [
           ", Bronze",
           ", Diamond",
@@ -2201,21 +2197,21 @@
     "file": "drills-french-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 25788,
-    "sha": "68e56248d12bad6c3f31ae40ce61f226d484cb0ca71d11566d59d7502d1c26ed",
+    "bytes": 25990,
+    "sha": "a53f23c8decafe09893b7e569e0c1f97718e5b0d327abfb22b4108e0412b7ceb",
     "fp": {
       "off": {
-        "hash": "3e7806cc4cb6e6b7b92c9264c8eb860595d91c441755e3704410dbf1fc95ff27",
-        "n": 68,
+        "hash": "a541ad9ac7c57969e7f241a61b0c776ca9780f144f535fdfa985429b39a7e037",
+        "n": 67,
         "texts": [
           "118 drills",
-          "All drills",
           "Drills",
           "Drills in French",
           "Filters",
           "Letter pairs and groups",
           "Pair: en",
           "Pair: er",
+          "Pair: es",
           "Pair: nt",
           "Pair: re",
           "Search drills and keys",
@@ -2227,17 +2223,17 @@
         ]
       },
       "on": {
-        "hash": "62b1fa12469c5b6b04febe0618396200c7a32a8ab8b6afb262f8db4cd2e1fd83",
-        "n": 68,
+        "hash": "a17c4935769b6f495e7f45d0448bc35fc99c34b19b923560f4bbf90ad6c3ce62",
+        "n": 67,
         "texts": [
           "118 drills",
-          "All drills",
           "Drills",
           "Drills in French",
           "Filters",
           "Letter pairs and groups",
           "Pair: en",
           "Pair: er",
+          "Pair: es",
           "Pair: nt",
           "Pair: re",
           "Search drills and keys",
@@ -2254,21 +2250,21 @@
     "file": "drills-french-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 26528,
-    "sha": "c555a7d3d4908ee68ebbb29d530d089c3f2008c35fe2334e185a3ab56df71d4f",
+    "bytes": 26692,
+    "sha": "7fd032bc58b868af3dd595b8f1bdcc243984768e6a980f1b94e849a74df1d4f6",
     "fp": {
       "off": {
-        "hash": "12dd85f5717f581b804093b48536bec14b3fb14a1ec82796bd967dd16e0a9580",
-        "n": 68,
+        "hash": "4dcae0072629c7046fa13091aa6b5752489bf74730ffa2267c2a6bcd34e0dc90",
+        "n": 67,
         "texts": [
           "118 drills",
-          "All drills",
           "Drills",
           "Drills in French",
           "Filters",
           "Letter pairs and groups",
           "Pair: en",
           "Pair: er",
+          "Pair: es",
           "Pair: nt",
           "Pair: re",
           "Search drills and keys",
@@ -2280,17 +2276,17 @@
         ]
       },
       "on": {
-        "hash": "50a4a7001d66544d3e6786f68a8a196d0d91cdcfa27e5541abf1f25ee0c5e46a",
-        "n": 68,
+        "hash": "2f11385008b9bb2c822b5aa7b77d6f543bd3be2a123562b84a7d759bfe310f6f",
+        "n": 67,
         "texts": [
           "118 drills",
-          "All drills",
           "Drills",
           "Drills in French",
           "Filters",
           "Letter pairs and groups",
           "Pair: en",
           "Pair: er",
+          "Pair: es",
           "Pair: nt",
           "Pair: re",
           "Search drills and keys",
@@ -2307,15 +2303,14 @@
     "file": "drills-french-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 27214,
-    "sha": "65c9738d8d3ef9b3e96ccb75cb679fc58d9bc7ecf0d2927abf14c6922db2db2d",
+    "bytes": 28796,
+    "sha": "cc76f59c6dcf14be26ad6ec8bf5374ac92ddab022285de99050856d34cceb6a3",
     "fp": {
       "off": {
-        "hash": "18a16c1a197a5b5b5a3222b8357a39770446c3e7cbb90139c444e6e78b1b3c9b",
+        "hash": "2c3dd6af9ccea1de5e6427c8f04b8755958670ab49073ff97ea4a30a4b7ff577",
         "n": 83,
         "texts": [
           "118 drills",
-          "All drills",
           "Drills",
           "Drills in French",
           "Filters",
@@ -2332,15 +2327,15 @@
           "er",
           "es",
           "nt",
+          "on",
           "re"
         ]
       },
       "on": {
-        "hash": "18a16c1a197a5b5b5a3222b8357a39770446c3e7cbb90139c444e6e78b1b3c9b",
+        "hash": "2c3dd6af9ccea1de5e6427c8f04b8755958670ab49073ff97ea4a30a4b7ff577",
         "n": 83,
         "texts": [
           "118 drills",
-          "All drills",
           "Drills",
           "Drills in French",
           "Filters",
@@ -2357,6 +2352,7 @@
           "er",
           "es",
           "nt",
+          "on",
           "re"
         ]
       }
@@ -2366,15 +2362,14 @@
     "file": "drills-french-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 28136,
-    "sha": "13aaaaaf824f3b61cae41431621ad492bc1feb8752f1690545380f976f3e6dcc",
+    "bytes": 29780,
+    "sha": "bded2fa5ab6b1a2a1ec6866d032cb41d12f68c6a5384e20ceb286b3471bc3666",
     "fp": {
       "off": {
-        "hash": "abb24816b5e89fd3d8c5a1e064a5139b0681d0261f48a5184281ffe01a5ee078",
+        "hash": "0e2a588ea833e9a7cc20a04ef1fc3d33b34e660969e3233289d947611539a660",
         "n": 83,
         "texts": [
           "118 drills",
-          "All drills",
           "Drills",
           "Drills in French",
           "Filters",
@@ -2391,15 +2386,15 @@
           "er",
           "es",
           "nt",
+          "on",
           "re"
         ]
       },
       "on": {
-        "hash": "abb24816b5e89fd3d8c5a1e064a5139b0681d0261f48a5184281ffe01a5ee078",
+        "hash": "0e2a588ea833e9a7cc20a04ef1fc3d33b34e660969e3233289d947611539a660",
         "n": 83,
         "texts": [
           "118 drills",
-          "All drills",
           "Drills",
           "Drills in French",
           "Filters",
@@ -2416,6 +2411,7 @@
           "er",
           "es",
           "nt",
+          "on",
           "re"
         ]
       }
@@ -12678,13 +12674,13 @@
   "stats-computer-dark": {
     "file": "stats-computer-dark.webp",
     "width": 1360,
-    "height": 1248,
-    "bytes": 33850,
-    "sha": "93e90bcdf538df9d416e9719213034bf618a268f6e9593df782c195d5daa2906",
+    "height": 1358,
+    "bytes": 34160,
+    "sha": "95426b87f04fc87a9bd4cdd29365cda3c7ff40d912ed46ed3417111a32713c46",
     "fp": {
       "off": {
-        "hash": "e7080042e8df406daf90324c5899e15accd9f8a0865f0eea35690efdc6bd62d3",
-        "n": 76,
+        "hash": "d6512c7fda0ba2fed8f3aed665995903aacb3653cb6744752db444828d69e365",
+        "n": 77,
         "texts": [
           "%",
           "0",
@@ -12726,8 +12722,8 @@
         ]
       },
       "on": {
-        "hash": "e7080042e8df406daf90324c5899e15accd9f8a0865f0eea35690efdc6bd62d3",
-        "n": 76,
+        "hash": "d6512c7fda0ba2fed8f3aed665995903aacb3653cb6744752db444828d69e365",
+        "n": 77,
         "texts": [
           "%",
           "0",
@@ -12773,13 +12769,13 @@
   "stats-computer-light": {
     "file": "stats-computer-light.webp",
     "width": 1360,
-    "height": 1248,
-    "bytes": 34880,
-    "sha": "8d464660304db98f432b418b73a31c65cb14019a24093aba95b5a78b6207011e",
+    "height": 1358,
+    "bytes": 35288,
+    "sha": "d568cf552415383d72aecb563d37da7771a335faf8b89b055f52e73275e8906b",
     "fp": {
       "off": {
-        "hash": "eb60c9d98cd650f3b6c11f28a06786187ccce64d5d404a3a5f8aa0ef9cd3b2b7",
-        "n": 76,
+        "hash": "7a73c812ec69fa29267e7e23fa9242af146027e8f924b14ed84a268823d738e7",
+        "n": 77,
         "texts": [
           "%",
           "0",
@@ -12821,8 +12817,8 @@
         ]
       },
       "on": {
-        "hash": "eb60c9d98cd650f3b6c11f28a06786187ccce64d5d404a3a5f8aa0ef9cd3b2b7",
-        "n": 76,
+        "hash": "7a73c812ec69fa29267e7e23fa9242af146027e8f924b14ed84a268823d738e7",
+        "n": 77,
         "texts": [
           "%",
           "0",
@@ -12973,8 +12969,8 @@
     "sha": "c46fd88027b766dabcaee7c99298ddbfc08f01b00878dbaab48f43860be2250c",
     "fp": {
       "off": {
-        "hash": "e7efc208e9da81327570792880428f1d6ae6549ad7e1f3da0e3ec472fb383732",
-        "n": 75,
+        "hash": "6d347da681360d978466a08365c7eaa76d81d2a7400ed0bb36e1a0580c9f0c1f",
+        "n": 76,
         "texts": [
           "%",
           "0",
@@ -13015,8 +13011,8 @@
         ]
       },
       "on": {
-        "hash": "e7efc208e9da81327570792880428f1d6ae6549ad7e1f3da0e3ec472fb383732",
-        "n": 75,
+        "hash": "6d347da681360d978466a08365c7eaa76d81d2a7400ed0bb36e1a0580c9f0c1f",
+        "n": 76,
         "texts": [
           "%",
           "0",
@@ -13066,8 +13062,8 @@
     "sha": "7749dabaeb35eec37c41510ae3d96d655fd8d57be9de3e37dfa1c80e4822afdd",
     "fp": {
       "off": {
-        "hash": "2a3716909423fef502b44c1cc9bc60b30743f1b661005da7e4ce0bb9fa8e0e06",
-        "n": 75,
+        "hash": "ab5ff558a61773da3376f45c2dfd0e8f54b2a4485450f0cf168a0583eb3e009d",
+        "n": 76,
         "texts": [
           "%",
           "0",
@@ -13108,8 +13104,8 @@
         ]
       },
       "on": {
-        "hash": "2a3716909423fef502b44c1cc9bc60b30743f1b661005da7e4ce0bb9fa8e0e06",
-        "n": 75,
+        "hash": "ab5ff558a61773da3376f45c2dfd0e8f54b2a4485450f0cf168a0583eb3e009d",
+        "n": 76,
         "texts": [
           "%",
           "0",
