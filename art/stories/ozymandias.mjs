@@ -110,12 +110,15 @@ export const scene = { css, svg, boxes };
 
 /* ---------- The story ---------- */
 const b = (line, word, set, say, look, sound, step) => ({ at: [line, word], set, ...(say ? { say } : {}), ...(look ? { look } : {}), ...(sound ? { sound } : {}), ...(step ? { step } : {}) });
+/* The lines are long, and a small phone with its keyboard up has room for one at a time. They are
+   written here in pairs, as they are read, and each has a page of its own. */
+const apart = (pages) => pages.flatMap((p) => p.lines.map((l, i) => ({ lines: [l], beats: p.beats.filter((x) => x.at[0] === i).map((x) => ({ ...x, at: [0, x.at[1]] })) })));
 export const story = {
   id: "ozymandias", title: "Ozymandias", after: "Percy Bysshe Shelley", ages: "Age 12 and up", grain: "line", poem: true,
   about: "A traveller tells of a broken statue in the desert, and of the king who had it made.",
   start: { set: { man: "alone", trav: "out", legs: 0, stand: 0, head: 0, maker: 0, heart: 0, word: 0, king: 0, city: 0, sky: "day", sand: 0, far: 0 },
     look: "A man in a blue coat and a straw hat stands alone in a desert, under a high sun." },
-  pages: [
+  pages: apart([
     { lines: ["I met a traveller from an antique land,", "Who said\u2014\u201CTwo vast and trunkless legs of stone"], beats: [
       b(0, 3, { trav: "in", man: "hear" }, "A bearded traveller in a white robe comes to him, leading a camel.", "", "step"),
       b(1, 1, { trav: "tell" }, "The traveller spreads his hands and begins to tell what he saw."),
@@ -149,7 +152,7 @@ export const story = {
       b(1, 1, { sky: "night" }, "Night falls. The stars come out.", "", "low"),
       b(1, 4, { sand: 5 }, "The sand has the block now, and most of the face.", "", "sand"),
       b(1, 7, { far: 1 }, "From far away the great legs are two small stones.", "It is night in an empty desert. Far off, under the moon and the stars, the broken legs and the top of the stone head are small as pebbles, and the sand lies level all around them.", "rest")] },
-  ],
+  ]),
   cover: { man: "look", trav: "point", legs: 1, stand: 2, head: 4, maker: 0, heart: 0, word: 3, king: 1, city: 1, sky: "gold", sand: 1, far: 0 },
   sounds: {
     step: { ms: 130, parts: [["noise", { low: 480, ms: 60, peak: 0.1 }], ["noise", { low: 520, ms: 50, peak: 0.08, at: 75 }]] },
