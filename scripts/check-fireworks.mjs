@@ -222,10 +222,11 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
     await p.keyboard.type(w.word); const x = await snap(p), m1 = await mark();
     await p.keyboard.press("Backspace"); await p.keyboard.type(" "); const y = await snap(p), m2 = await mark();
     chk(m0.sp && !m0.red && m0.all === 1 && x.gap && x.at === 0 && x.word === w.word && m1.sp && m1.red && !y.gap && y.err === null && !m2.sp && !m2.red, "the mark stands on the space, and the word cannot be typed until the space is", JSON.stringify([m0, m1, m2]));
+    /* A word of one letter, "a", is done with its one key. */
     const bad = y.word[0].toLowerCase() === "x" ? "v" : "x";
     await p.keyboard.type(bad + y.word); const z = await snap(p), m3 = await mark();
     await p.keyboard.press("Backspace"); const m4 = await mark(); await p.keyboard.type(y.word[0]); const v = await snap(p);
-    chk(z.at === 0 && z.err === bad && m3.text === bad && m3.red && m4.text === y.word[0] && !m4.red && v.at === 1, "a wrong letter shows in red until Backspace takes it out", JSON.stringify([m3, m4]));
+    chk(z.at === 0 && z.err === bad && m3.text === bad && m3.red && m4.text === y.word[0] && !m4.red && (y.word.length > 1 ? v.at === 1 : v.gap || v.word !== y.word), "a wrong letter shows in red until Backspace takes it out", JSON.stringify([m3, m4]));
     await p.keyboard.type(y.word.slice(1));
   }
   chk(d.duds === 1 && d.volley === 0, `${place}: a wrong key makes a dud and loses the volley`, JSON.stringify({ duds: d.duds, lost: d.lost }));
