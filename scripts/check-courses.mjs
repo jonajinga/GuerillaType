@@ -174,6 +174,28 @@ else {
       await close();
       return out;
     })(),
+    ...UNITS.slice(1).map(({ s: s2, u: u2, n: n2 }) => (async () => {
+      /* Every other unit, typed and answered to its end on a small phone. */
+      const c = await browser.newContext({ viewport: { width: 360, height: 640 }, serviceWorkers: "block" }), p = await c.newPage(), errors = [];
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.goto(`${B}/courses/unit/?c=${s2.id}&u=${n2}`, { waitUntil: "load" });
+      await p.waitForSelector("#story[data-ready]");
+      await p.click("#story-go");
+      await p.keyboard.type(linesOf(u2.story).join(" "), { delay: 4 });
+      await readUntil(() => read(p), (r) => r.state === "study" && r.ask);
+      await p.click("#unit-mark");
+      const parts = [], told = [];
+      for (const q of u2.check) {
+        if (q.part) { const r = await readUntil(() => read(p), (v) => v.picture && v.names === "0"); parts.push(r.picture && r.names === "0" && await p.evaluate((k) => { const f = document.getElementById("story-picture").getBoundingClientRect(); return [...document.querySelectorAll('#story-picture [class$="-tags"] text')].some((t) => { let e = t; while (e.id !== "story-picture") { if (getComputedStyle(e).opacity === "0") return false; e = e.parentElement; } const b = t.getBoundingClientRect(); return t.textContent === String(k) && b.left >= f.left && b.right <= f.right && b.top >= f.top && b.bottom <= f.bottom; }); }, q.part)); }
+        told.push((await answer(p, q.answer)).told);
+      }
+      const end = await readUntil(() => read(p), (r) => r.state === "end");
+      await c.close();
+      return [
+        [parts.every(Boolean), `D. ${u2.story.title}: each part asked for is numbered in view, without its name`, J(parts)],
+        [told.every((t) => /^Right\./.test(t)) && end.end.startsWith(`${u2.check.length} of ${u2.check.length} right.`) && end.wide && !errors.length, `D. ${u2.story.title}: it is typed and answered to its end on a small phone`, `${end.end} ${errors.join()}`],
+      ];
+    })()),
     (async () => {
       const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage();
       await p.goto(`${B}/courses/unit/?c=biology&u=99`, { waitUntil: "load" });
