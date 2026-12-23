@@ -84,7 +84,7 @@ function paintWeek(root, c, view, now) {
   title.textContent = next ? PAGE.thisWeek : PAGE.doneToday;
   title.classList.toggle("coach-week__done", !next);
   wrap.querySelector("[data-coach-sit]").innerHTML = sitHtml(pr.sittings);
-  wrap.querySelector("[data-coach-go]").innerHTML = next ? `<a class="btn btn--primary btn--block coach-week__go" href="${esc(next.href)}">${esc(PAGE.start)}</a>` : "";
+  wrap.querySelector("[data-coach-go]").innerHTML = next ? `<a class="btn btn--primary btn--block coach-week__go" data-start-key href="${esc(next.href)}">${esc(PAGE.start)}</a>` : "";
   const counts = (pr.today && pr.today.steps) || [];
   wrap.querySelector("[data-coach-steps]").innerHTML = plan.steps.map((st, i) => stepHtml(st, i, counts[i] || 0)).join("");
   const alt = plan.steps.find((st) => st && st.alt);

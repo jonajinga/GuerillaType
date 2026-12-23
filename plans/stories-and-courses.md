@@ -350,7 +350,6 @@ Written while building, December 23, 2026.
 
 
 - Five of the eighteen papers on learning, which their publishers' hosts still refuse. Each is marked in the table.
-- The second unit of the sample, Making proteins, which is not yet mended.
 - The count of files in a deploy.
 - That the browser's voice and the reader's queue do not talk over each other on each screen reader. To be tried by hand, as `notes/screen-reader-hand-tests.md` lists.
 - That *A Sad Salad* pleases a beginner. To be tried on three.

@@ -9,6 +9,42 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A file that does not come is asked for once more, and then the station is silent until its next piece. A file shorter than its row says does the same.
 - `background-sound` has a part V, which serves the site as its own data host, with files that come and files that do not.
 
+## Release 821: a picture book to type alone or together (2026-12-23)
+
+- "I Saw a Ship A-Sailing" (art/stories/ship.mjs) runs on the picture stories' engine: one drawing whose parts come with the verse. The owner approved the drawings on December 23, 2026.
+- The book is the computer's (story/book.js, gt:books): the count of words done, and each turn as { from, to, who }. It is in no profile, so it never syncs; a child's place and the adult's own show the same book; an unfinished one goes 90 days after its last word, and a finished one stays until it is deleted (the owner's answer of December 23, 2026). No speed is kept of it.
+- pages/story-book.js asks who types and changes a turn at any word; story/print.js lays the finished book on two sheets, in a frame of its own.
+- In a child's place a finished picture story keeps its day alone, with no speed and no accuracy.
+- The new gate, `picture-book`.
+
+## Release 820: the button that starts typing is a key (2026-12-23)
+
+- The first of two releases of plans/keys.md. The one button on a page that starts typing (Start typing, Type, Next test, Play again, and a game's Start) is always up, as a key, and goes down from the press itself. The results card's other buttons come up as keys when touched.
+- It is marked in the markup, data-start-key beside .btn--primary, on some sixty buttons, since Save, Send, and Sign in are filled as well and stay flat.
+- wireKeys in nav.js now serves the whole page for these, beside the bar and the header. A key that is a link stays down until its page is there.
+- The test modifiers' styles left `global.css` for the bundles of the typing page, Settings, and a shared run, the three that use them. It had come to within 20 bytes of its 44 KB.
+- New gate: `start-key`. It reads the source for a filled button that starts typing and is not marked.
+
+## Release 819: key names that fit their keys on a phone (2026-12-23)
+
+- The owner: "Keyboard looks poor on mobile(key text overflows and needs to be made smaller so they fit on each key".
+- fitLegends held every name at 12 px or more, whatever its key. A whole board on a phone has caps of about 13 px, so letters ran over their edges and most words were left off. A letter is now as large as the smallest cap holds, a word as large as its own cap, never under 6 px.
+- centerLegends stands each name in the middle of its key's face, on its baseline, so every browser puts it in the same place. The home bars on F and J are a little higher, clear of the letters.
+- coverCheck hides the drawing while a phone's own keyboard covers more than a quarter of it, and keeps its place.
+- Gate: onscreen-keyboard, parts I and J. Its old line, no legend under 12 px at 390 px, is replaced by the owner's word: inside its key.
+- The guide says that the site's Typing keyboard also does away with the bar an iPhone puts above its own.
+
+## Release 818: what DNA is, and what a gene is (2026-12-23)
+
+- C2 of plans/stories-and-courses.md, its second part: Biology's third unit, DNA and genes, for age 14 and up (art/stories/dna-and-genes.mjs, art/subjects/biology-dna.mjs). Nine sentences, six terms, and six questions, written from the public bodies' pages.
+- A second reader changed 22 of 50 items before it was drawn for good, and signed it (notes/boards/stories/unit-dna-and-genes.md).
+
+## Release 817: how a cell makes a protein (2026-12-23)
+
+- C2 of plans/stories-and-courses.md, its first part: Biology's second unit, Making proteins, for age 14 and up (art/stories/making-proteins.mjs, art/subjects/biology-proteins.mjs). Nine sentences, six terms, and six questions, written from the public bodies' pages.
+- A second reader changed 17 of 51 items before it was drawn for good, and signed it (notes/boards/stories/unit-making-proteins.md).
+- The courses gate types every unit to its end, and not the first alone.
+
 ## Release 816: one black button in Your texts (2026-12-23)
 
 - The last three views on `check-one-button`'s list. Continue is the black button while Where you left off is there, and Add when it is not; Type on the sample and Save on a folder's new name are quiet. The list is empty, so every page the gate reads now holds the rule.
@@ -46,6 +82,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - With less motion one still shell stands behind the number, silent. A key typed, the next run, and leaving the page end the show at once, picture and sound. A run with its results in the console has none.
 - When frames run long the show drops its glow, its sharpness, its spare shells and then half its sparks.
 - The recorder tells the card the fastest speed before this run and how many kinds of test have a best (meta.prevTop, meta.kinds).
+- No show flashes more than three times in a second. The picture is measured for it (new gate: best-flash), after the first build of this reached five on a tablet: the sparks' ends blinked too fast, and a tablet's shells were too large for its width.
 - fireworks-js has left the site: Star Shooter now has the same show as every game.
 - Nothing of it loads before a best is made. If its modules come a moment late, the show takes itself up at the place the counting number has reached.
 - shell-sky.js and shell-sound.js are the one engine of shells, for the Fireworks game too: each takes a plan whole, or one event at a time.

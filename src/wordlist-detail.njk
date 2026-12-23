@@ -25,7 +25,7 @@ eleventyComputed:
     {%- endif %}
   </div>
   <div class="wordlist-detail__actions">
-    <a class="btn btn--primary" id="wordlist-practice" href="{{ list.practiceUrl }}{% if list.versions and list.versions[0].top %}-top{% endif %}">Practice this list</a>
+    <a class="btn btn--primary" id="wordlist-practice" data-start-key href="{{ list.practiceUrl }}{% if list.versions and list.versions[0].top %}-top{% endif %}">Practice this list</a>
   </div>
   {#- One page for a theme, whatever its languages (plans/word-lists.md,
       5.7): the words below are the chosen language's, kept for the next

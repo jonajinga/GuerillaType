@@ -626,32 +626,84 @@ function watchWidth() {
   });
   widthWatch.observe(host);
 }
-/* No word on a key is under 12 px. A letter is set larger where the board is
-   small, up to what its cap holds; a word that would not fit its cap at 12 px
-   is left off, and the key is known by its place, as on a small real board. */
-const MIN_PX = 12;
+/* The names on the keys are 12 px or more where the caps have room for it. On
+   a phone a whole board's caps are smaller than that, so there a name is as
+   large as its own cap holds and no larger (the owner, December 23, 2026: "key
+   text overflows and needs to be made smaller so they fit on each key"). A word
+   that would be under 6 px is left off, and the key is known by its place. */
+const MIN_PX = 12, LEAST_PX = 6;
+const CAP_TALL = 0.68, CAP_WIDE = 0.8; // how much of a cap a letter may take
 /* A saved picture is larger than the page's own drawing, so its words are fitted
    to the keys and not to the screen while `take` reads it, all in one turn, so
    nothing on the page is seen to change. The workbench asks for it. */
 let fullSize = false;
 export function atFullSize(take) { fullSize = true; try { fitLegends(); return take(); } finally { fullSize = false; fitLegends(); } }
+/* A name stands in the middle of the face of its key (the owner, December 23,
+   2026: "Make sure they are actually centered too"). It is set on its baseline,
+   a part of its own size below the middle: half the height of a capital for a
+   figure or a capital, and for small letters halfway between that and half the
+   height of an x, so that a row of them keeps one line. Beside a second mark in
+   the corner a name stands a little lower, clear of it. */
+const LOWER = /\p{Ll}/u;
+function centerLegends(tight) {
+  for (const t of svg.querySelectorAll(".live-kb__lbl[data-mid]")) {
+    const g = t.parentNode, caps = g.querySelectorAll("rect.live-kb__cap"), cap = caps[caps.length - 1];
+    if (!cap) continue;
+    const n = (a) => Number(cap.getAttribute(a)) || 0;
+    const beside = !tight && g.querySelector(".live-kb__shifted") ? 5 : 0;
+    t.setAttribute("x", n("x") + n("width") / 2);
+    t.setAttribute("y", n("y") + n("height") / 2 + beside);
+    t.setAttribute("dy", LOWER.test(t.textContent) ? "0.32em" : "0.365em");
+  }
+}
 function fitLegends() {
   const host = document.getElementById("tt-live-keyboard");
+  if (svg && host) centerLegends(false);
   if (!svg || !host || !(currentLook.board || currentLook.stage)) { if (host) { host.style.removeProperty("--kb-min"); host.removeAttribute("data-tight"); } return; }
   const w = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
   if (!w.width || !w.height || !vb || !vb.width) return;
   /* the drawing keeps its shape, so the tighter of the two sides sets its size */
-  const min = fullSize ? MIN_PX : Math.ceil((MIN_PX * 10) / Math.min(w.width / vb.width, w.height / vb.height)) / 10;
+  const scale = Math.min(w.width / vb.width, w.height / vb.height);
+  /* The narrowest and the lowest cap that types a character sets the letters. */
+  let cw = Infinity, ch = Infinity;
+  for (const g of svg.querySelectorAll(".live-kb__key:not(.live-kb__key--mod):not(.live-kb__key--space)")) {
+    const caps = g.querySelectorAll("rect.live-kb__cap"), cap = caps[caps.length - 1];
+    if (cap) { cw = Math.min(cw, Number(cap.getAttribute("width"))); ch = Math.min(ch, Number(cap.getAttribute("height"))); }
+  }
+  const holds = Math.floor(Math.min(ch * CAP_TALL, (cw * CAP_WIDE) / 0.6) * 10) / 10;
+  const min = fullSize ? MIN_PX : Math.min(holds, Math.ceil((MIN_PX * 10) / scale) / 10);
   host.style.setProperty("--kb-min", `${min}px`);
   /* with letters this large for their caps there is no room for a second mark */
   host.toggleAttribute("data-tight", min > 24);
-  const size = Math.max(14, min);
+  centerLegends(min > 24);
+  const size = Math.max(14, min), least = fullSize ? 0 : LEAST_PX / scale;
   for (const t of svg.querySelectorAll(".live-kb__lbl--mod")) {
-    const room = Number(t.dataset.room) || 0, need = t.textContent.length * size * 0.58;
-    t.toggleAttribute("data-off", need > room && !fullSize);
-    /* In a picture a word too wide for its key is set smaller to fit it. */
-    if (fullSize && need > room && room > 0) t.style.fontSize = `${Math.floor((size * room * 10) / need) / 10}px`; else if (t.style.fontSize) t.style.removeProperty("font-size");
+    /* A word too wide for its key is set smaller to fit it. */
+    const room = Number(t.dataset.room) || 0, need = (t.textContent.length * 0.62 + (t.textContent.match(/[mw]/g) || []).length * 0.34) * size;
+    const fits = need > room && room > 0 ? Math.floor((size * room * 10) / need) / 10 : size;
+    t.toggleAttribute("data-off", !fullSize && (room <= 0 || fits < least));
+    if (fits < size) t.style.fontSize = `${fits}px`; else if (t.style.fontSize) t.style.removeProperty("font-size");
   }
+}
+
+/* A phone's own keyboard comes up over the drawing and leaves a strip of it
+   between the two (the owner's picture, December 23, 2026). Where more than a
+   quarter of the drawing is covered it is out of sight until the keyboard goes;
+   its place is kept, so no text moves. Read when the space changes and once more
+   when the page has settled, never at a key. */
+function coverCheck() {
+  const host = document.getElementById("tt-live-keyboard"), vv = window.visualViewport;
+  if (!host || host.hidden || !vv) return;
+  let covered = false;
+  if (Math.abs((vv.scale || 1) - 1) < 0.05 && vv.height < window.innerHeight * 0.8) {
+    const r = host.getBoundingClientRect();
+    covered = r.height > 0 && r.bottom - (vv.offsetTop + vv.height) > r.height / 4;
+  }
+  host.toggleAttribute("data-covered", covered);
+}
+if (typeof window !== "undefined" && window.visualViewport) {
+  let later = 0;
+  window.visualViewport.addEventListener("resize", () => { coverCheck(); clearTimeout(later); later = setTimeout(coverCheck, 400); });
 }
 
 /* A marked key's legend is bold (live-aids.css: is-next, is-pressed,
@@ -852,7 +904,7 @@ function buildSvg(layoutName) {
         ? { x: x + 9 + side, y: y + 20 + back, "text-anchor": "start", class: "live-kb__lbl" }
         : here === "front"
           ? { x: x + w / 2, y: y + h - 14 - front, "text-anchor": "middle", class: "live-kb__lbl" }
-          : { x: x + w / 2, y: y + (space ? CELL_H / 2 : CELL_H / 2 + 5) - up, "text-anchor": "middle", class: cap.kind === "char" ? "live-kb__lbl" : "live-kb__lbl live-kb__lbl--mod" });
+          : { x: x + w / 2, y: y + (space ? CELL_H / 2 : CELL_H / 2 + 5) - up, "text-anchor": "middle", "data-mid": "", class: cap.kind === "char" ? "live-kb__lbl" : "live-kb__lbl live-kb__lbl--mod" });
       t.textContent = label;
       if (cap.kind !== "char") t.dataset.room = String(Math.round(w - 8 - (round ? 12 : 0)));
       g.appendChild(t);
@@ -969,7 +1021,7 @@ function buildNumpad() {
       g.setAttribute("data-home", "true");
       g.appendChild(bump(x + w / 2, y));
     }
-    const t = el("text", { x: x + w / 2, y: y + (h - front) / 2 + 7, "text-anchor": "middle", class: "live-kb__lbl live-kb__lbl--big" });
+    const t = el("text", { x: x + w / 2, y: y + (h - front) / 2 + 7, "text-anchor": "middle", "data-mid": "", class: "live-kb__lbl live-kb__lbl--big" });
     t.textContent = k.label || k.ch;
     g.appendChild(t);
     svg.appendChild(g);
@@ -979,7 +1031,7 @@ function buildNumpad() {
 /* The home row ridge: a short bar near the top edge of the cap, above
    the letter, where no letter's top or tail reaches it at any size. */
 function bump(cx, top) {
-  return el("rect", { x: cx - 8, y: top + 6, width: 16, height: 4, rx: 2, ry: 2, class: "live-kb__bump" });
+  return el("rect", { x: cx - 8, y: top + 3, width: 16, height: 3, rx: 1.5, ry: 1.5, class: "live-kb__bump" });
 }
 
 function el(tag, attrs = {}) {

@@ -216,6 +216,18 @@
   transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 .results__btn-label{min-width:0}
+/* Keys (plans/keys.md). The first action starts the next run and is always
+   up (components/buttons.css). The others are quiet, come up under the
+   pointer or the focus, and go down with the press itself (data-down,
+   wireKeys in nav.js). They move by translate, so nothing round them does,
+   and the ::before keeps the target where it was. */
+.results__btn:not(.btn--primary){--ky:0px;--ke:0px;--ko:0px;translate:0 var(--ky);box-shadow:0 var(--ke) 0 var(--key-side), 0 0 0 var(--ko) var(--sep);transition:translate var(--t-key) var(--ease-exit), box-shadow var(--t-key) var(--ease-exit), background var(--t-key) var(--ease-exit)}
+.results__btn:not(.btn--primary)::before{content:"";position:absolute;inset:-3px 0}
+.results__btn:not(.btn--primary):focus-visible{--ky:-2px;--ke:3px;--ko:1px;background:var(--key-cap);color:var(--key-word)}
+@media (hover:hover){.results__btn:not(.btn--primary):hover{--ky:-2px;--ke:3px;--ko:1px;background:var(--key-cap);color:var(--key-word)}}
+.results__btn.results__btn:not(.btn--primary):is(:active:hover,[data-down]){--ky:1px;--ke:0px;--ko:1px;background:var(--key-cap);color:var(--key-word);transform:none;transition:none}
+@media (prefers-reduced-motion:reduce){.results__btn:not(.btn--primary){--ky:0px!important}}
+:root[data-motion="off"] .results__btn:not(.btn--primary){--ky:0px!important}
 /* The key that presses the first action, shown where there is a
    keyboard to press it with. */
 .results__key{
@@ -818,7 +830,7 @@
    in two equal columns that line up under Next test and Share. An odd one
    out takes the whole line. */
 :is(#tt-results, .results--run) .results__actions > :not(.btn--primary):not([data-main]){flex:1 1 calc(50% - var(--space-2));min-width:0;margin:0}
-:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]){display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--tap-target);padding:.15rem 2px;box-shadow:none;font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.2;color:var(--fg-0);text-align:center;white-space:normal;overflow-wrap:break-word}
+:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]){display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--tap-target);padding:.15rem 2px;font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.2;color:var(--fg-0);text-align:center;white-space:normal;overflow-wrap:break-word}
 :is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]) svg{display:none}
 @media (max-width:359.98px){:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]){font-size:var(--fs-100)}}
 /* A run that does not count: its figures small and gray, under the
