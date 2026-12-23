@@ -305,6 +305,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Not done: a card with the speed alone, painted before the run is saved. On a slow phone its number would stand at 0.00 while the save ran, and on a quick one there is nothing left to gain.
 - Read on the practice page lost a press made after its script had begun to answer and before the first text was set up (openRead found no text and returned). The press is kept now, as an earlier one already was. It is why check-swipe timed out now and then. Gate: read-mode presses at three moments of loading.
 - look-extras types its second run for six seconds by the clock, so its chart is always there. Nothing it tests was removed.
+- The closed picture menu is painted once after the last save of a run, not after each of three. Opening it paints it, as before.
+- The Shop's new motions take the set: the bar's visibility an easing, and the tried cursor's 90 ms a name (--step), as motion's part A asks.
 - Gate: results-guard has a part H. On the train it fails all three.
 
 ## Release TBA (M8): the races and the games (2026-12-22)
