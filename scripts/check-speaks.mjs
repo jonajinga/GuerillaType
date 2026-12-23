@@ -224,6 +224,13 @@ else {
     chk((await choice(x.p))["p-two"] === "no" && await x.p.evaluate(() => !!document.activeElement.closest('#speaks-profiles li[data-id="p-two"]')), "a switch works from the keyboard, and keeps the focus");
     await x.ctx.close();
   }
+  {
+    const x = await open({ profiles: TWO, active: "p-two", page: "p-one", url: "/you/account/", hint: false });
+    await x.p.waitForFunction(() => /^auto-/.test((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0].preferences || {}).speaks || ""), null, { timeout: 12000 }).catch(() => {});
+    await x.p.waitForTimeout(1500);
+    chk(J(await choice(x.p)) === J({ "p-one": "auto-yes", "p-two": "auto-no" }) && await x.p.isVisible("#speaks") && !(await x.p.$("#speaks-notice")), "no notice opens over You, Account, where the switches are", J(await choice(x.p)));
+    await x.ctx.close();
+  }
   for (const [press, want] of [["[data-ok]", "yes"], ["[data-cancel]", "no"]]) {
     const x = await open({ profiles: [TWO[0]], active: "p-one", page: "p-one", url: "/settings/profile-and-data/" });
     /* The button may be pressed before the page's script has it. */

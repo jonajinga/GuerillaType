@@ -49,9 +49,14 @@ export function setUnauthenticatedHandler(fn) { onUnauthenticated = fn; }
    in, when it may not be the open one; `settled` marks what was kept and
    has been decided. */
 const SETTLE_MS = 4000;
-async function mayGo(path, init) {
+/* null when the request may go now: request() then sends it inside the
+   caller's own event, which a page being left depends on (sync/engine.js,
+   flushOnHide). Otherwise a promise that settles it. */
+function mayGo(path, init) {
   const kind = init.anonymous || init.settled ? null : profileRoute(init.method, path);
-  if (!kind) return;
+  return !kind || speaks(init.profile) === "yes" ? null : decide(kind, path, init);
+}
+async function decide(kind, path, init) {
   let s = speaks(init.profile);
   if (s === "waiting") s = await untilSettled(SETTLE_MS, init.profile);
   if (s === "yes") return;
@@ -65,7 +70,8 @@ async function mayGo(path, init) {
 /* One request, with the session and with every failure turned into an
    ApiError. Returns the Response of a request that succeeded. */
 async function request(path, init, headers) {
-  await mayGo(path, init);
+  const asked = mayGo(path, init);
+  if (asked) await asked;
   const { quiet, anonymous, profile, settled, ...rest } = init;
   let res;
   const sentAt = Date.now();

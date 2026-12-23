@@ -11,8 +11,8 @@
 
    Then what was kept is sent, for the profiles that speak, and one notice
    says who speaks, with a switch for each of the others. It shows once
-   for each person, never over a page where somebody types, and the
-   switches stay on You, Account.
+   for each person, never over a page where somebody types, and not on
+   You, Account, where the switches themselves are.
 
    account.js loads this only while somebody is signed in. */
 
@@ -94,7 +94,7 @@ async function sendHeld() {
 /* The notice, once: a person who chose for every profile never sees it. */
 let shown = false;
 async function notice() {
-  if (!user || shown || document.getElementById("tt-text") || document.querySelector("dialog[open]")) return;
+  if (!user || shown || document.getElementById("tt-text") || document.getElementById("speaks") || document.querySelector("dialog[open]")) return;
   const uid = user.id, list = getProfiles(), mine = candidates(list, uid);
   const auto = mine.filter((p) => /^auto-/.test((p.preferences || {}).speaks || ""));
   if (mine.length < 2 || !auto.length || auto.every((p) => (p.preferences || {}).speaksTold)) return;
