@@ -15,7 +15,7 @@
 
 import { fold, drillHref } from "../confusions.js";
 import { stageOf, passRule } from "../course.js";
-import { LAYOUT_LIST } from "../layouts.js";
+import { layoutTitle } from "../layouts.js";
 import { KINDS } from "../error-kinds.js";
 import { FINDING_IDS } from "./kinds.js";
 import { FADE_MIN } from "./summary.js";
@@ -117,7 +117,7 @@ function make(id, over, ctx, w, href, statsHref, measure) {
   };
 }
 const r1 = (x) => Math.round(x * 10) / 10;
-const layoutName = (id) => { const l = LAYOUT_LIST.find((x) => x.id === id); return (l ? l.name : String(id)).replace(/\s*\(.*\)\s*$/, ""); };
+const layoutName = (id) => { return layoutTitle(id).replace(/\s*\(.*\)\s*$/, ""); };
 
 /* The accuracy a test aims at. */
 export const targetFor = (acc) => (acc < TARGET_ACC ? TARGET_ACC : Math.min(99, Math.floor(acc) + 2));

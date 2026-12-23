@@ -686,7 +686,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const sorted = (a) => JSON.stringify([...a].sort());
   chk(secPages.every((s) => sorted(s.page.links.map((i) => i.href)) === sorted(s.groups.flatMap((g) => g.items).filter((i) => !i.searchOnly && !i.panelOnly).map((i) => i.href)) && s.page.groups.every((g) => !!g.label && !!g.line)),
     "J. every link of a section is in one of its titled groups, each with its line (the menu's own rows, panelOnly, are in none: release 407)", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
-  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Training", ["Coach", "Letter practice", "Adaptive practice", "Training"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]]]) && byId.learn.page.lead.id === "lessons",
+  chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Training", ["Coach", "Letter practice", "Adaptive practice", "Training", "Change your layout"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]]]) && byId.learn.page.lead.id === "lessons",
     "J. Learn: the large places, then Training whole, and what is left of Drills and Challenges; the games are Play's (release 119), and Together is You's (the owner, 22 November 2026); the lead takes Lessons' anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
   /* Browse (The whole site until release 125) comes first (N.1): since
      the menu review of 22 November 2026 it holds Today and Shelves, and
@@ -1451,7 +1451,7 @@ const ROWS = [
   ["practice", "Quizzes", ["Capitals", "Element symbols", "Spelling bee", "Word chain", "Word ladder"]],  // Word ladder since release 263
   /* Proverbs and Riddles went to the Library as lists (release 215). */
   ["practice", "Words and sayings", ["Fill in the blank", "Morse code"]],
-  ["learn", "Training", ["Coach", "Letter practice", "Adaptive practice", "Training"]],
+  ["learn", "Training", ["Coach", "Letter practice", "Adaptive practice", "Training", "Change your layout"]],
   ["library", "Browse", site.accounts.enabled ? ["Today", "Shelves", "This season's book"] : ["Today", "Shelves"]],
   ...(site.accounts.enabled ? [
     ["compete", "Head to head", ["Race", "Duels"]],

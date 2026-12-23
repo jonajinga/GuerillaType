@@ -123,6 +123,77 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (any hand): the keys set to a person's hands (2026-12-23)
+
+- keyboards/any-hand.js: one filter in front of every place the site is typed in, only where a person chose it (preferences.hands). Space held types the key across, Shift pressed once gives a capital, and a press may need holding or a pause before it repeats. What it takes is typed by a key event of the page's own, which the typing input already accepts. The engine changes by one mark on its input.
+- /keyboard/your-hands/ sets it, in both builds, with a line to try it on. The keyboard drawn on the page turns its letters over while Space is held.
+- New gate: any-hand, with a pretend typist for each kind of hand: one hand, a brush, a finger that lands twice, and no held Shift.
+
+## Release TBA (tune, knobs, land): letters as notes, a pad of knobs, and your keys as ground (2026-12-23)
+
+- engine/tune.js, and the key sound Tune: a letter is always the same step of a scale of five notes, the common ones close together, and each space moves to the next of four chords. A slip is a rest: with Tune on, the error sound plays only when Error sound with the key sounds off is on.
+- keyboards/knob-pad.js: a pad of knobs made for music, through Web MIDI, where the browser has it. The workbench asks and teaches it, under Single keys; preferences.pad keeps what each knob and button does; any other page listens only where the person has said yes before.
+- stats/key-land.js: Show as land, in Stats under Keyboard. preferences.keyMonths keeps each letter's sums at the first run of a month, thirteen months at most, so a slider can go back.
+- New gate: keyboard-tune.
+
+## Release TBA (the shelf): keyboards people made, on a page of their own (2026-12-23)
+
+- Migration 0124, keyboard_shelf: whose keyboard the desk put on the shelf, and when. It holds no keyboard. workers/api/src/social/keyboard-shelf.ts reads each from its maker's public page at every request, so a page, Show my keyboard or Show it on the shelf turned off takes it away at once. Blocks hold, and the row goes with the account.
+- A board set out key by key that two or more people reported is held back from the public page and the shelf until the desk clears the page (profile/routes.ts, onlyHeld).
+- /keyboard/shelf/, with accounts, draws them, each with Try it. The desk's Keyboards has the list. The public page's switches gain Show it on the shelf, on from the start.
+
+## Release TBA (keyboards together): try somebody's keyboard, and see everyone's in a race (2026-12-22)
+
+- keyboards/public-build.js: a public build may carry `free`, the line of a board set out key by key, in place of a board's id. Its keys must be a keyboard's own by name, and it is written afresh, so it says only where keys stand. It has the limit of viz/free-board.js; the rest keeps BUILD_MAX. The account service reads the same module, so nothing in it changes. A page is reported as before.
+- keyboards/try-on.js: Try it on your workbench, on a public page, lends the build to the workbench through the tab's own storage. Nothing is saved until Keep it, which leaves out the parts the person does not own.
+- live/lane-keys.js: in a live race with lanes, each typist's own keyboard, small, its last key down. It comes from their public page, so it follows Show my keyboard, and it rests with reduced motion.
+- New gate: keyboard-together.
+
+## Release TBA (make it real): your keyboard on paper, as a maker's files, and on your desk (2026-12-22)
+
+- keyboards/make.js turns the places of any board into the open JSON format for key positions and back, a plate in millimeters, sheets of paper at true size with a 100 mm rule, and closed solids for a 3D printer: a tray for the board and a keycap of each width. It is pure, and a board saved and opened again is the same board.
+- keyboards/phone-model.js makes the solid of keyboards/depth.js into a glTF file and a USDZ file, at true size, with no library. A browser that can open the second one on a table does.
+- keyboards/picture.js also makes a sticker: 10 inches wide at 300 dots to the inch, clear round the keyboard, with a white edge.
+- Every file is made in the browser. Nothing is sent. New gate: keyboard-real.
+
+## Release TBA (wear and depth): a keyboard you can turn in the light, that ages as you use it (2026-12-22)
+
+- keyboards/depth.js draws the build in depth with WebGL 2 and no library, from the same keys, forms, and colors as the flat drawing: caps by their profile, wood, metal, and clear plastic, one lamp, and its shadow. Its code loads when its window opens, and it draws only while something moves.
+- keyboards/wear.js counts the presses of each key since a set of caps was put on, when a run is over, and viz/live-keyboard.js draws a slight shine on the top edge of the most used, never under a letter. preferences.capWearOff turns it off.
+- engine/sounds.js: the shape of the caps, a mat, and the size of the board color the sound, as the case has done. It is worked out when the build is read, never at a key.
+- keyboards/life.js keeps how the build looked on each day it changed, eighty at most, and the workbench plays them through the morph.
+- New gate: keyboard-wear.
+
+## Release TBA (own layout): a layout of your own, judged by your own typing (2026-12-22)
+
+- engine/own-layout.js: a layout with keys that traded places has an address, "qwerty~own~adfj", from which engine/layouts.js makes it anywhere, as it makes a step of the bridge. The same layout has one address only. The bridge can lead to it.
+- engine/layout-judge.js counts what a layout asks of the hands, from the person's own pairs of letters, or from common English until there are 1,500 of them, and finds the single trade that would help most. It never says what speed anyone would reach.
+- Marks on a held key: keyJobs.types gives a key a mark to type with the hold key down. One press types one mark. The practice page asks for it only when a person has one.
+- New gate: own-layout.
+
+## Release TBA (free board): a board built key by key, and one shaped to your hands (2026-12-22)
+
+- viz/free-board.js keeps a board as one line of places, at most 4 KB, in preferences.freeBoards, six at most. viz/board-forms.js draws it like any other form, in any layout. A build wears it by its id, and a page from before it keeps the id and draws the plain keyboard, so no release has to come first.
+- pages/keyboard-free.js, on the workbench under Board: begin from a form, choose a key, a row, a hand, or all, drag or use the buttons or the keys, make it wider or taller, take keys off, add them. Each change is kept at once and can be undone.
+- The case is a piece under each key, wide enough to join, so it fits whatever is made.
+- keyboards/hand-form.js sets out a board shaped to the hands, and keyboards/hand-measure.js reads five touches as a hand. Only the shape is kept.
+- New gate: free-board.
+
+## Release TBA (layout bridge): another layout, a few letters at a time (2026-12-22)
+
+- New page, /lessons/layout/ (src/bridge.njk). engine/bridge.js puts two layouts side by side as rings of letters and takes them apart two letters at a time, the rarest of each ring waiting, so at most three move in a step and a letter that is home stays home. 2,854 pairs of layouts can be crossed, in 16 steps at most.
+- A step is a layout with an address, "qwerty~dvorak~3", from which engine/layouts.js makes it anywhere. It is in no list, it is always translated from the physical key, and a run typed on it is marked with it.
+- The crossing is kept in preferences.bridge (engine/bridge-progress.js). A letter is ready after 20 presses, 95 in 100 right, and no more than a third slower than the person's own letters that stayed. The practice page adds a run's presses when it ends.
+- New gate: layout-bridge.
+
+## Release TBA (keyboard morph): letters that travel, and keys with jobs (2026-12-22)
+
+- A keyboard drawn again in another layout or form moves there (viz/morph.js): each letter keeps its cap and goes to its new place, a key that is gone shrinks away, and the case takes its new shape. viz/live-keyboard.js draws the true keyboard at once and the morph moves what is drawn from where it stood, so nothing on the page is ever false. It runs wherever the keyboard shows, never in a run, while a page is being put together, or with less motion.
+- The workbench's Board row has the layout of Settings, says how many keys moved, and has a slider back and forth through the change.
+- Any key can have up to four jobs from one list (keyboards/jobs.js), kept in preferences.keyJobs. A key that types does its job only with the layer shown or the person's hold key down; any other key does it on every page. In a run only sound, New test, and Same words again are done. shortcuts.js asks once for each key, by a look in a map; what does a job loads with the first.
+- The settings keys of release K6 are the first eight of the layer, and the knob turns one of four things. Show the settings keys, under Lights, is now Show the jobs on the keys, under Single keys.
+- New gates: keyboard-morph (every layout, shape, and board) and key-jobs.
+
 ## Release 720: Trades, rebuilt (2026-12-22)
 
 - Number 16 of the build order for the Shop, the profile, Your items, Trades and keyboards. Three parts: For you (listings that ask for something ready in your items), Listed now (cards with the grade, what is wanted and the Shop price; Find, Kind and Sort from seven listings on), and Yours (Listings, Offers and Finished). With nothing listed the page says so, and what Trades is for.

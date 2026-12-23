@@ -907,6 +907,14 @@ function paintKbLegend() {
     kbLegend.innerHTML = `<span class="kb-legend__lbl">${lo}</span> <span class="kb-legend__bar" aria-hidden="true"></span> <span class="kb-legend__lbl">${hi}</span>`;
   }
 }
+/* The land (stats/key-land.js): the same press times as ground, drawn when it is opened. */
+const landBox = document.getElementById("key-land");
+if (landBox) landBox.addEventListener("toggle", async () => {
+  if (!landBox.open) return;
+  const host = document.getElementById("key-land-host");
+  try { const [m, { motionAllowed }] = await Promise.all([import("../stats/key-land.js"), import("../util/motion.js")]); m.mountLand(host, { keys: boardStats(), months: (profile.preferences || {}).keyMonths, layout: profile.settings.layout, still: !motionAllowed() }); }
+  catch { host.textContent = "That could not be drawn. Check your connection and open it again."; }
+});
 let kbSkin = null;
 let kbForm = "";   // how the build's board is drawn, or "" for the plain keyboard
 function paintKb() {

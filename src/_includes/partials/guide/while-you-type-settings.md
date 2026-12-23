@@ -36,7 +36,7 @@ The pace cursor is fainter than yours and moves at a speed you pick. It is never
 {%- if site.accounts.enabled %}
 | **[Ghosts on the daily text](/settings/while-you-type/#pref-crowdGhosts)** | On the daily text, the same 50 words for everyone today, up to four thin, faint cursors race with you, with no account needed. Each is a run already sent to today's daily board, near your recent speed on word tests, and none has a name. Each moves as its typist did, and with reduced motion it steps a word at a time. With no such run, or when the board cannot be reached, there is none. | On or off. Starts on. |{% endif %}
 {%- if site.accounts.enabled %}
-| **[Race track](/settings/while-you-type/#pref-raceTrack)** | In a live race, a track above the text shows how far each racer is from the flag. **Lanes** gives each racer a line, with their codename and speed so far; on a small screen, or with more than four racers, it is the strip. **Strip** puts every racer's mark on one line. The cursors in the text stay in every choice. | Lanes; Strip; Off. Starts at Lanes. |{% endif %}
+| **[Race track](/settings/while-you-type/#pref-raceTrack)** | In a live race, a track above the text shows how far each racer is from the flag. **Lanes** gives each racer a line, with their codename, their speed so far and, while they show their keyboard, a small picture of it with its keys going down as they type; on a small screen, or with more than four racers, it is the strip. **Strip** puts every racer's mark on one line. The cursors in the text stay in every choice. | Lanes; Strip; Off. Starts at Lanes. |{% endif %}
 
 ### The bar and the page
 

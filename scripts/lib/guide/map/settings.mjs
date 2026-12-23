@@ -197,6 +197,21 @@ export default {
         open: [{ label: "Open Settings, Keyboard", href: "/settings/keyboard/#set-layout" }],
       },
       {
+        slug: "set-the-keys-to-your-hands", title: "Set the keys to your hands",
+        summary: "How to type every key with one hand, press Shift once for a capital, and choose what counts as a press.",
+        asks: ["type with one hand", "one-handed typing", "keys repeat when i do not mean it", "slow keys", "sticky shift", "my hand shakes", "half keyboard"],
+        also: ["keyboard-layouts", "on-screen-keyboard", "the-workbench"],
+        open: [{ label: "Set the keys to your hands", href: "/keyboard/your-hands/" }],
+      },
+      {
+        slug: "change-your-layout", title: "Change your layout",
+        summary: "How to move from one keyboard layout to another a few letters at a time, and keep typing at every step.",
+        asks: ["learn dvorak", "learn colemak", "switch keyboard layout", "change layout a few keys at a time", "learn a new layout without losing speed", "stop learning a layout", "make my own layout", "swap two keys", "type brackets on the home row", "keyboard layer"],
+        covers: ["page:/lessons/layout/"],
+        also: ["keyboard-layouts", "emulate-a-layout", "on-screen-keyboard", "training"],
+        open: [{ label: "Change your layout", href: "/lessons/layout/" }],
+      },
+      {
         slug: "emulate-a-layout", title: "Emulate a layout",
         summary: "How Emulate this layout makes each key type another layout's character, what it covers and what it leaves to your system.",
         asks: ["practice dvorak on qwerty", "learn colemak without installing", "emulate a keyboard layout", "type in another layout", "dead keys", "emulation does not work in games"],

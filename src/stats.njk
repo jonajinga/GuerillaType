@@ -509,6 +509,11 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       <p class="kb-summary" id="kb-summary"></p>
     </div>
     <div class="kb-detail" id="kb-detail" hidden></div>
+    {#- The same press times as ground (stats/key-land.js), drawn when it is opened. -#}
+    <details class="stats-progress__table kb-table" id="key-land">
+      <summary>{% inlineSvg "mountain" %}<span>Show as land</span></summary>
+      <div id="key-land-host"></div>
+    </details>
     {#- "character-report" was its own section, under Letters and words;
         its heading's id leads here too. -#}
     <details class="stats-progress__table kb-table" id="character-report" data-alias="character-report-title">

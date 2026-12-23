@@ -37,7 +37,7 @@ import { PRACTICE_IDS, PER_WPM } from "./kinds.js";
 import { targetFor } from "./findings.js";
 import { drillHref } from "../confusions.js";
 import { MODE_NAMES } from "../../stats/mode-names.js";
-import { LAYOUT_LIST } from "../layouts.js";
+import { layoutTitle } from "../layouts.js";
 import { challengeHref } from "../mode-lists.js";
 
 /* Turns of the conversation sent with a question. */
@@ -99,7 +99,7 @@ export function askSummary(profile, result, { now, unit = "wpm" } = {}) {
 /* ── What is sent, in rows ─────────────────────────────────────────── */
 
 const KIND_NAMES = { new: "new here", learner: "learning the keys", improver: "improving", fast: "fast", returning: "back after a break", layout: "changing layouts", phone: "on a phone", bursts: "short sessions" };
-const layoutName = (id) => { const l = LAYOUT_LIST.find((x) => x.id === id); return l ? l.name : String(id); };
+const layoutName = layoutTitle;
 const has = (v) => v !== null && v !== undefined;
 const n = (v) => (typeof v === "number" ? String(r1(v)) : "");
 const plural = (k, one, many) => (k === 1 ? one : many);
