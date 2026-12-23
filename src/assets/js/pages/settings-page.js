@@ -68,6 +68,7 @@ const ALIASES = {
   "settings-sheet-title": "start-here",
   "theme-grid-hint": "theme-grid",
   "bg-grid-hint": "bg-grid",
+  "bg-grid-scroll": "bg-grid-pictures",
   "own-picture-hint": "own-picture",
   "card-parts-hint": "card-parts",
   /* Release 43: the Presets group is one line to You, then Pinned. */
@@ -363,6 +364,9 @@ export function mountSettingsPage({ signal } = {}) {
   }
   function reveal(target, { focus = true, flash: doFlash = true, smooth = false } = {}) {
     if (!target || !document.contains(target)) return;
+    /* The picture's own control is hidden; the row that opens the chooser
+       and says the choice stands for it. */
+    if (target.id === "pref-background") target = document.getElementById("pref-background-open") || target;
     for (let d = target.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
     const page = target.closest("[data-settings-sub]");
     if (page !== sub) show(page, { top: false });

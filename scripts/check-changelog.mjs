@@ -138,6 +138,8 @@ const BEHIND = [
 /* ── reading an entry ──────────────────────────────────────────────── */
 const KIND_LINE = /^- (New|Better|Fixed): (\S.*)$/;
 const IF_ON = "{% if site.accounts.enabled -%}";
+/* The picture library stands only in a build with a data host. */
+const IF_LIBRARY = "{% if pictureLibrary.on -%}";
 const END_IF = "{% endif -%}";
 function parse(file) {
   const src = read(`${DIR}/${file}`);
@@ -161,10 +163,11 @@ function parse(file) {
     const line = raw.trimEnd();
     if (!line) continue;
     if (line === IF_ON) { if (on) bad.push("an if inside an if"); on = true; continue; }
+    if (line === IF_LIBRARY) { if (on) bad.push("an if inside an if"); on = "library"; continue; }
     if (line === END_IF) { if (!on) bad.push("an endif with no if"); on = false; continue; }
     const k = KIND_LINE.exec(line);
     if (!k) { bad.push(`a line that is not "- New: ", "- Better: " or "- Fixed: ": ${line.slice(0, 60)}`); continue; }
-    lines.push({ kind: k[1], text: k[2], accounts: on });
+    lines.push({ kind: k[1], text: k[2], accounts: on === true });
   }
   if (on) bad.push("an if with no endif");
   return { file, slug: file.replace(/\.md$/, ""), fm, lines, bad, body: m[2] };

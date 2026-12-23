@@ -1059,6 +1059,7 @@
     "pref-countVisits"
   ],
   "aliases": {
+    "bg-grid-scroll": "bg-grid-pictures",
     "pref-cardSection-keys": "pref-cardSection-coaching",
     "pref-cardSection-keys-name": "pref-cardSection-coaching",
     "pref-cardSection-missions": "pref-cardSection-earned",

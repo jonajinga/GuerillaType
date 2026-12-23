@@ -345,6 +345,11 @@ console.log("a new picture each day");
   ];
   const wrong = cases.filter(([, p, want]) => D.dailyOn(p) !== want).map(([n]) => n);
   chk(wrong.length === 0, "who gets one: a person who never chose a picture, None or a random one, and otherwise what the switch says", wrong.join(", "));
+  /* A new game or typed page says so in its front matter, or the day's
+     picture would stand behind it. */
+  const src = path.join(ROOT, "src"), typedPages = ["index.njk", "practice.njk", "picture-story.njk", "dispatcher.njk", "bridge.njk", "together.njk", ...fs.readdirSync(path.join(src, "practice")).filter((n) => n.endsWith(".njk")).map((n) => `practice/${n}`)];
+  const silent = typedPages.filter((n) => !/^\s*typed: true,?$/m.test(fs.readFileSync(path.join(src, n), "utf8").split("\n---")[0]));
+  chk(typedPages.length > 10 && silent.length === 0, "every page a test, a game or a race is typed on says so (typed: true)", silent.join(", "));
   const names = Array.from({ length: 300 }, (_, i) => `picture-${i}-1`);
   const from = D.FIRST_DAY + 40, plan = D.dayPlan(names, from, 200), later = D.dayPlan(names, from + 30, 170);
   chk(plan.length === 200 && plan.every((n) => names.includes(n)) && JSON.stringify(plan.slice(30)) === JSON.stringify(later) && D.pickOfDay(names, from) === D.pickOfDay([...names].reverse(), from),
@@ -909,8 +914,8 @@ if (!BASE) {
     await page.waitForTimeout(800);
     const narrowed = await prefsOf(page);
     const src = (await behind(page)).src;
-    const dark = DATA ? (LIB.find((p) => src.includes(`/${p.id}-${p.v}-`)) || {}).tone === "dark" : true;
-    chk(narrowed.dailyTone === "dark" && narrowed.dailyPicture !== false && dark, `Dark, chosen while it is on, is saved for it${DATA ? ", and the day's picture is a dark one" : ""}`, `${narrowed.dailyTone} ${src}`);
+    const dark = ([...LIB, ...B.BACKGROUNDS].find((p) => src.includes(`/${p.id}-${p.v}-`)) || {}).tone === "dark";
+    chk(narrowed.dailyTone === "dark" && narrowed.dailyPicture !== false && dark, `Dark, chosen while it is on, is saved for it, and the day's picture is a dark one`, `${narrowed.dailyTone} ${src}`);
     await page.click("#bg-grid [data-bg-filter='all']");
     const id = (await cardIds(page))[0];
     await page.click(`#bg-grid [data-background-id="${id}"] .bg-card__pick`);
@@ -932,6 +937,8 @@ if (!BASE) {
   {
     const { context, page, requests, errors } = await fresh();
     await setPrefs(page, { background: "" });
+    /* The page before it, opened with nothing chosen, asks for a picture. */
+    await page.goto("about:blank");
     requests.length = 0;
     await page.goto(BASE + "/practice/");
     await page.waitForTimeout(3500);
@@ -941,7 +948,7 @@ if (!BASE) {
     const st = await page.evaluate(() => ({ attr: document.documentElement.getAttribute("data-backdrop"), layer: !!document.querySelector(".backdrop"), value: document.getElementById("pref-background").value, dimHidden: document.getElementById("pref-backgroundDim-row").hidden }));
     chk(st.attr === null && !st.layer && st.value === "", "with None chosen there is no background, and Settings holds None");
     chk(st.dimHidden, "the dimming and blur rows wait until a picture is chosen");
-    chk(!requests.some((u) => /\/assets\/img\/(backgrounds|pictures)\/|backdrop\.js|picture-days/.test(u)), "no picture, thumbnail or backdrop.js is fetched while it is off and the picker is out of sight");
+    chk(!requests.some((u) => /\/assets\/img\/(backgrounds|pictures)\/|backdrop\.js|picture-days/.test(u)), "no picture, thumbnail or backdrop.js is fetched while it is off and the picker is out of sight", requests.filter((u) => /\/assets\/img\/(backgrounds|pictures)\/|backdrop\.js|picture-days/.test(u)).join(" "));
     hostsOff = externalHosts(requests);
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
@@ -1252,15 +1259,16 @@ if (!BASE) {
     /* Release 296: the picture viewer's rule, in Settings: one line (the work in italics, the artist, the year) and an i button for the source and license. */
     const bl = await page.evaluate((id) => { const l = document.querySelector(`[data-background-credit="${id}"] .background-credit__line`); return { first: l.firstChild.tagName, text: l.textContent.replace(/\s+/g, " ").trim(), btn: !!l.querySelector('a.info-btn[data-opens="bg-rights"][aria-label]'), links: l.querySelectorAll("a:not(.info-btn)").length, h: Math.round(l.getBoundingClientRect().height) }; }, met.id);
     chk(bl.first === "I" && bl.text.includes(met.artist) && bl.btn && bl.links === 0, "a museum picture's credit is one line, the work in italics and the artist, with an i button beside it", JSON.stringify(bl));
-    /* A link to the setting lands on what is chosen, not the hidden select. */
-    for (const [value, what] of [["", "None"], [want[0].ids[0], "the chosen card"]]) {
+    /* A link to the setting lands on the row that opens the chooser and
+       says the choice, not on the hidden select. */
+    for (const [value, what] of [["", "None"], [want[0].ids[0], ""]]) {
       await setPrefs(page, { background: value });
       await page.goto(BASE + "/privacy/");
       await page.goto(BASE + "/settings/#pref-background");
       await settled(page);
       await page.waitForTimeout(800);
-      const landed = await page.evaluate(() => ({ first: document.activeElement.dataset.first || "", id: (document.activeElement.closest(".bg-card") || { dataset: {} }).dataset.backgroundId || "" }));
-      chk(value ? landed.id === value : landed.first === "none", `a link to the setting puts the focus on ${what}`, JSON.stringify(landed));
+      const landed = await page.evaluate(() => ({ id: document.activeElement.id, says: document.getElementById("pref-background-value").textContent }));
+      chk(landed.id === "pref-background-open" && (value ? landed.says && landed.says !== "None" : landed.says === what), `a link to the setting puts the focus on its row, which says ${value ? "the picture" : what}`, JSON.stringify(landed));
     }
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
@@ -1375,7 +1383,7 @@ if (!BASE) {
     await page.evaluate((id) => document.querySelector(`#bg-grid .bg-grid__open[data-kind="${id}"]`).scrollIntoView(), groups[0].id);
     await page.waitForTimeout(900);
     const sheets = coverReq().filter((u) => u.includes("/sheets/"));
-    chk(sheets.length >= 1 && sheets.length <= 3 && sheets.every((u) => /\/sheets\/picker-\d+-/.test(u)) && !coverReq().some((u) => u.endsWith(".avif")),
+    chk(sheets.length >= 1 && sheets.length <= 3 && sheets.every((u) => /\/sheets\/(picker|fables)-\d+-/.test(u)) && !coverReq().some((u) => u.endsWith(".avif")),
       `in view, the covers' thumbnails come from ${sheets.length} sheet${sheets.length === 1 ? "" : "s"} of a hundred`, sheets.join(" "));
     /* A long kind is drawn as it is scrolled to. */
     const long = groups.reduce((a, g) => (g.items.length > a.items.length ? g : a));
@@ -1431,7 +1439,7 @@ if (!BASE) {
     chk(option.includes(pooh[3]), "the hidden select gains an option naming the chosen cover, so the row and Reset know it", option);
     const prof = await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences.background; });
     chk(on.value === id && prof === id && on.layer === id && on.pressed.length === 1 && on.pressed[0] === id, "choosing a cover saves it, marks it, and puts it behind the page", JSON.stringify({ value: on.value, layer: on.layer, pressed: on.pressed }));
-    chk(on.src === origin + B.coverFile(pooh[0], files[pooh[0]]) && on.w === 1000 && on.alt === "", "the background is the cover's own AVIF, 1000 pixels wide, from this site, with an empty alt", `${on.src} ${on.w}`);
+    chk(on.src === new URL(B.coverFile(pooh[0], files[pooh[0]]), DATA || origin).href && on.w === 1000 && on.alt === "", "the background is the cover's own AVIF, 1000 pixels wide, from where this build keeps the covers, with an empty alt", `${on.src} ${on.w}`);
     const fetched = requests.slice(mark).filter((u) => /\/assets\/img\/covers\/[^/]+\.avif/.test(u));
     chk(fetched.length === 1, "one cover file is fetched, no more", fetched.join(" "));
     chk(!!on.credit && on.credit.text.includes(pooh[11] || "") && /CC0/.test(on.credit.text) && on.credit.href === `https://standardebooks.org/ebooks/${pooh[0].replace(/_/g, "/")}` && on.museumCredits === 0,

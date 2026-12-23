@@ -682,7 +682,7 @@ await category("Look", async () => {
   } });
   {
     await openSettings(); await settle();
-    await setPrefs({ background: "twilight" });
+    await setPrefs({ background: "twilight", dailyPicture: false });
     await openSettings();
     const dim0 = await controlValue("pref-backgroundDim");
     const other = await page.evaluate((d) => [...document.getElementById("pref-backgroundDim").options].map((o) => o.value).find((v) => v !== d), dim0);
