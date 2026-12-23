@@ -260,7 +260,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       if (late > S[i + 3]) continue;
       /* The end of a spark is glitter: it comes and goes, each to its own time,
          about once in a second. Quicker, a sky full of them is a strobe
-         (scripts/check-show-flash.mjs). */
+         (scripts/check-best-flash.mjs). */
       if (sweep && ((Math.atan2(S[i + 1], S[i]) / TAU + 1 + a * sweep) % 1) > 0.55) continue;
       if (late > glitter && ((S[i + 4] * 7 + a * blink(S[i + 4])) % 1) < 0.4) continue;
       if (bent) {
@@ -291,11 +291,11 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     const white = hot && !shared && a < 0.2;
     const back = b.tail * (1 + a * 0.5);
     /* The threads are faint on purpose, and the soft light round them fainter:
-       brighter, a sky full of shells flashed (scripts/check-show-flash.mjs). */
-    if (!spare && night) { const wide = shared ? 0.06 * Math.max(0.4, part) : 0.06; strokes(b, a, wide * fade, css(c1), 0, back, thick * 4.2); strokes(b, a, wide * fade, css(c2), 1, back, thick * 4.2); }
+       brighter, a sky full of shells flashed (scripts/check-best-flash.mjs). */
+    if (!spare && night) { const wide = shared ? 0.06 * Math.max(0.4, part) : 0.15; strokes(b, a, wide * fade, css(c1), 0, back, thick * 4.2); strokes(b, a, wide * fade, css(c2), 1, back, thick * 4.2); }
     /* Where every tail starts from one point they would add up to white, so
        a shared sky lets a thick one begin faint. */
-    const thin = shared ? (w < g.u * 1.25 ? 0.3 : 0.44) * Math.min(1, 0.3 + a * 0.62) * Math.max(0.62, Math.sqrt(part)) : 0.4;
+    const thin = shared ? (w < g.u * 1.25 ? 0.3 : 0.44) * Math.min(1, 0.3 + a * 0.62) * Math.max(0.62, Math.sqrt(part)) : 0.34;
     strokes(b, a, thin * fade, css(c1), 0, back, thick);
     strokes(b, a, thin * fade, css(c2), 1, back, thick);
     /* The head of each spark, brighter and thicker. */
@@ -470,8 +470,6 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     ctx.globalAlpha = 1;
     /* The words' own clearing in the sky. */
     if (veil && lit) { ctx.globalCompositeOperation = "destination-out"; ctx.drawImage(veil.c, veil.x, veil.y, veil.w, veil.h); }
-    /* What is still burning as the show ends goes out softly, not at a stroke. */
-    if (lasts && lit && t > lasts - 0.7) { ctx.globalCompositeOperation = "destination-in"; ctx.fillStyle = `rgba(0,0,0,${Math.max(0, (lasts - t) / 0.7)})`; ctx.fillRect(0, 0, w, h); }
     return lit;
   }
 

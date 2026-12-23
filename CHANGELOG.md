@@ -10,11 +10,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - With less motion one still shell stands behind the number, silent. A key typed, the next run, and leaving the page end the show at once, picture and sound. A run with its results in the console has none.
 - When frames run long the show drops its glow, its sharpness, its spare shells and then half its sparks.
 - The recorder tells the card the fastest speed before this run and how many kinds of test have a best (meta.prevTop, meta.kinds).
+- No show flashes more than three times in a second. The picture is measured for it (new gate: best-flash), after the first build of this reached five on a tablet: the sparks' ends blinked too fast, and a tablet's shells were too large for its width.
 - fireworks-js has left the site: Star Shooter now has the same show as every game.
 - Nothing of it loads before a best is made. If its modules come a moment late, the show takes itself up at the place the counting number has reached.
 - shell-sky.js and shell-sound.js are the one engine of shells, for the Fireworks game too: each takes a plan whole, or one event at a time.
 - Gate: best-fireworks is rewritten to hold all of this.
-- Nothing in it flashes. Measured by the WCAG 2.3.1 rule, the largest shows came to three flashes in a second at the worst part of the screen. The glitter at the end of a spark now comes and goes about once a second, the threads and their glow are fainter, the last large shells open 0.8 s apart, and what still burns at the end fades over 0.7 s. All six shows, on a phone and a computer, light and dark, now stay at two or fewer. New gate: show-flash, which also measures the show behind the real results card.
 - Two older checks failed on the live version too. `site-hygiene` knew a script's version only from the page; a script that takes it from its own address (`import.meta.url`) passes it on as well. `profile-null` had not been told of `child-room.js`, which reads a child's list of profiles; it now skips an entry that is empty or not a profile, as every other reader does.
 
 ## Release 810: a subject learned by typing it (2026-12-23)
