@@ -13,7 +13,8 @@
         its time is up. Once for a best.
      B. The switches in Settings: the show and its sound, on by default; off,
         no show and nothing fetched, or a show with no sound; Mute all sounds
-        silences it; and Settings can play one.
+        silences it; and Settings can play one. All of it one level down
+        from After a run.
      C. With less motion: one still mark behind the number, no sound.
      D. A game's new best has it too (through the game shell).
      E. It ends at once, picture and sound: a key typed, the next run. The
@@ -148,8 +149,8 @@ async function partA() {
 
 async function partB() {
   const { ctx, p } = await fresh();
-  await p.goto(B + "/settings/after-a-run/", { waitUntil: "load" });
-  await p.waitForFunction(() => { const i = document.getElementById("pref-bestFireworks"), s = document.getElementById("pref-bestSound"); return !!i && i.checked && !!s && s.checked; }, null, { timeout: 10000 }).catch(() => {});
+  await p.goto(B + "/settings/after-a-run/#pref-bestFireworks", { waitUntil: "load" });
+  await p.waitForFunction(() => { const i = document.getElementById("pref-bestFireworks"), s = document.getElementById("pref-bestSound"); const v = document.getElementById("best-show-value"); return !!i && i.checked && !!s && s.checked && !!v && v.textContent === "On"; }, null, { timeout: 10000 }).catch(() => {});
   const row = await p.evaluate(() => ["pref-bestFireworks", "pref-bestSound"].map((id) => { const i = document.getElementById(id), l = document.getElementById(id + "-name"); return i ? `${i.checked} ${l && l.textContent.trim()}` : "missing"; }).join("; "));
   chk(row === "true Fireworks on a new best; true Sound of the fireworks", "B. Settings has the show and its sound, both on by default", row);
   await p.click("#best-preview").catch(() => {});

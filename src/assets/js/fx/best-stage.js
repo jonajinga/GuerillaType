@@ -74,10 +74,12 @@ function roomFor(host, box, w, h) {
   return room >= 84 ? { x: 14, y, w: w - 28, h: Math.min(room, 230) } : null;
 }
 
-/* With no number, the middle of what can be seen of the host. */
+/* With no number, the clear space under the host where there is some, else
+   the middle of what can be seen of it. */
 function middleOf(host, box, w) {
   const r = host.getBoundingClientRect(), top = Math.max(r.top, 60), end = Math.min(r.bottom, innerHeight);
-  return { x: Math.min(w, r.left + r.width / 2 - box.left), y: (top + Math.max(top + 80, end)) / 2 - box.top };
+  const y = innerHeight - r.bottom > 320 ? r.bottom + 180 : (top + Math.max(top + 80, end)) / 2;
+  return { x: Math.min(w, r.left + r.width / 2 - box.left), y: y - box.top };
 }
 
 /* The layer for a card, laid in it; or over the page with none. */
