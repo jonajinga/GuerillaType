@@ -1,7 +1,7 @@
 ---
-release: tba-story-last-page
+release: 830
 date: 2026-12-23
-order: 9829
+order: 862
 title: "How a picture story went"
 labels: [lessons, stats]
 ---

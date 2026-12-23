@@ -370,7 +370,7 @@ if (!B) {
       return [
         [!short.length, `J. ${s.title}: each page's lines are whole and in view under the picture, above a phone's keyboard`, short.join(" | ")],
         [ended === "end" && Object.entries(last).every(([k, v]) => d[k] === String(v)) && !errors.length, `J. ${s.title}: a plain keyboard types it to its end`, `${ended} ${errors.join()}`],
-        [by === `${s.after ? `${s.poem ? "By" : "After"} ${s.after}. ` : ""}${countWords(s)} words.`, `J. ${s.title}: its first page says whose it is and how long`, by],
+        [by === `${s.from ? `From ${s.from.work}, ${s.from.year}. ` : s.after ? `${s.poem ? "By" : "After"} ${s.after}. ` : ""}${countWords(s)} words.`, `J. ${s.title}: its first page says whose it is and how long`, by],
       ];
     })()),
     (async () => {
@@ -388,14 +388,14 @@ if (!B) {
       await p.click(".story-cover");
       await p.waitForSelector("#story[data-ready]", { timeout: 10000 });
       await p.click("#story-go");
-      await p.keyboard.type(TEXT, { delay: 6 });
+      await p.keyboard.type(TEXT, { delay: 70 });      // as fast as a person: a faster run is flagged, and nothing is kept of it
       await p.waitForSelector("#story[data-state=end]", { timeout: 10000 });
       const end = await p.evaluate(() => ({ child: document.documentElement.hasAttribute("data-child"), at: location.pathname, best: !document.getElementById("story-best").hidden || !!document.querySelector(".story-fig__was"), kept: JSON.parse(localStorage.getItem("tt:profiles") || "[]").map((x) => x.storiesDone).find((x) => x && Object.keys(x).length), form: (document.querySelector("[data-story-figures][aria-pressed=true]") || {}).dataset?.storyFigures, share: [...document.querySelectorAll("main :is(a,button)")].filter((e) => e.getClientRects().length && /share/i.test(e.textContent + (e.getAttribute("aria-label") || ""))).length }));
       await p.waitForTimeout(1500);
       await c.close();
       return [
         [inside && seen && end.child && end.at === "/picture-stories/play/", "I. in a child's place Learn leads to the stories, and one plays to its end", J({ inside, seen, end })],
-        [!end.best && end.kept && Object.values(end.kept).every((k) => J(Object.keys(k)) === J(["at"])), "I. there a story keeps the day it was finished, with no speed, no accuracy, and no best", J(end.kept)],
+        [!end.best && end.kept && Object.values(end.kept).every((k) => J(Object.keys(k)) === J(["at"])), "I. there a story keeps the day it was finished, with no speed, no accuracy, and no best", J(end)],
         [end.form === "words", "I. there the last page starts with the gentler form", String(end.form)],
         [!sent.length && !end.share, "I. there nothing is sent, and there is no Share", J({ sent, share: end.share })],
       ];
