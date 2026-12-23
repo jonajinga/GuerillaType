@@ -724,5 +724,22 @@
   "wzjeżka wijunica": "",
   "wzjeżka łozówka": "",
   "wzjeżka wieszczyca": ""
+ },
+ "waterfalls": {
+  "Hierve el aqua": "Hierve el Agua"
+ },
+ "seas": {
+  "Mar Argentino": "Morze Argentyńskie",
+  "Mont-Saint-Michel": "",
+  "Urup": "Cieśnina Urup"
+ },
+ "mountain-ranges": {
+  "Pir Pandźal": "Pir Pandżal"
+ },
+ "peninsulas": {
+  "Półwysep Kinburnski": "Półwysep Kinburński"
+ },
+ "islands": {
+  "Republika Zielonego Przylądka": "Wyspy Zielonego Przylądka"
  }
 }

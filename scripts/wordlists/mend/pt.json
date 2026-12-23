@@ -817,5 +817,24 @@
   "cuvac eslovaco": "čuvač eslovaco",
   "pequeno munsterlander": "pequeno münsterländer",
   "smalandsstovare": "smålandsstövare"
+ },
+ "mountain-ranges": {
+  "Sete municípios": "",
+  "Highlands tailandeses": ""
+ },
+ "volcanoes": {
+  "Lanin": "Lanín"
+ },
+ "rivers": {
+  "rio Coa": "rio Côa"
+ },
+ "lakes": {
+  "lago bled": "lago Bled",
+  "Açude Pentecoste": "açude Pentecoste"
+ },
+ "seas": {
+  "baía Barcley": "baía Barkley",
+  "canal Kannedy": "canal Kennedy",
+  "mar de d'Urville": "mar de D'Urville"
  }
 }

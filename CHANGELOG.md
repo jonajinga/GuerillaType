@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): places of the world (2026-12-23)
+
+- Thirteen themes in a family of their own, Places (scripts/wordlists/themes/places.mjs): 148 lists in twelve languages, 35,548 entries in English, all by Wikidata's own labels (CC0).
+- A name stands in a language only where that language's Wikipedia has an article on the place (`paged`; fetch-wikidata.mjs asks for the articles, build-themes.mjs reads them). That left out most labels copied from another language.
+- The lists are too long to read whole. Samples of 200 a language were read three times, and the 300 best known of every English and Spanish list were read whole. What each reading showed was mended, by its cause where it had one, in scripts/wordlists/place-names.mjs: the word for the kind of place small or large by the language's rule, an entry in the wrong theme, a kind word left in English, and places on the Moon and other worlds (notes/word-list-readings.md).
+- Deserts are left out in five languages, and waterfalls in three, where fewer than 100 names remain.
+
 ## Release (to be numbered): insects, spiders, and creatures with shells (2026-12-22)
 
 - Nine themes (scripts/wordlists/themes/animals.mjs): spiders, bugs, grasshoppers, crustaceans, mollusks, bees and wasps and ants, flies, beetles, and moths. 48 lists: 10,282 English entries, 64,193 scientific names, and seven languages where enough names are sure. Sources are Wikidata's own labels and ITIS, both CC0.

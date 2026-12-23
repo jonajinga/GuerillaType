@@ -1956,5 +1956,118 @@
   "moro de laguna": "",
   "moro sin boca": "",
   "kril del Norte": "kril del norte"
+ },
+ "rivers": {
+  "río Notec": "río Noteć",
+  "valle bajo del Omo": "río Omo",
+  "río Arges": "río Argeș"
+ },
+ "lakes": {
+  "lago Aksehir": "lago Akşehir",
+  "lago Friedberger Bagger": "Friedberger Baggersee",
+  "Victoria": "lago Victoria",
+  "Neuchâtel": "lago de Neuchâtel",
+  "Neusiedl": "lago Neusiedl",
+  "Thun": "lago de Thun",
+  "Sempach": "lago de Sempach",
+  "Silvaplana": "lago de Silvaplana",
+  "Hallwil": "lago de Hallwil",
+  "Ĳsselmeer": "IJsselmeer",
+  "lago Salton": "mar de Salton",
+  "laguna de Baý": "laguna de Bay",
+  "lago Bodom": "",
+  "lago Birket Qarun": "lago Qarun",
+  "lago Sainte-Claire": "lago Saint Clair",
+  "lago Mana Sarovar": "lago Manasarovar",
+  "Salar de Atacama": "salar de Atacama",
+  "lago Weißer": "Weißer See"
+ },
+ "waterfalls": {
+  "Trummelbach": "Trümmelbach",
+  "Nafa khum": "Nafa Khum",
+  "cascadas Bloody": "",
+  "lago Grüner": "",
+  "cascadas del Río Dunn": "cascadas del río Dunn",
+  "salto la Llovizna": "salto La Llovizna"
+ },
+ "mountain-ranges": {
+  "montes de cristal": "montes de Cristal",
+  "cordillera de Los Andes": "cordillera de los Andes",
+  "Tíbet": "meseta del Tíbet",
+  "montañas de Air": "montañas de Aïr",
+  "Eryri": "Snowdonia",
+  "Páramo de las tinajas": "",
+  "Tierras altas de Guayana": "macizo Guayanés",
+  "Gran Khingan": "Gran Jingán",
+  "Dorsal del Pacífico Oriental": "dorsal del Pacífico Oriental",
+  "Dorsal Central del Índico": "dorsal Central del Índico",
+  "Bosques de Viena": "bosques de Viena",
+  "Alpes marítimos": "Alpes Marítimos"
+ },
+ "ancient-cities": {
+  "Marcianopolis": "Marcianópolis",
+  "Smyrna": "Esmirna",
+  "Calais": "",
+  "Isla de Quíos": "Quíos",
+  "Aleksándrov": "",
+  "Gorojovets": "",
+  "Viázniki": "",
+  "Eburones": "",
+  "Makrónisos": "",
+  "Ciudad de los pilares": "Iram",
+  "Ilida": "Elis",
+  "Ngirsu": "Girsu",
+  "Symi": "Simi",
+  "Anazarbus": "Anazarbo"
+ },
+ "deserts": {
+  "Gran Mar de arena": "Gran Mar de Arena",
+  "desierto arábigo": "desierto Arábigo",
+  "península del Sinaí": "desierto del Sinaí",
+  "desierto de monterrey": ""
+ },
+ "seas": {
+  "golfo del Anádyr": "golfo de Anádir",
+  "mar de Urville": "mar de Dumont d'Urville",
+  "golfo de Kandalakcha": "golfo de Kandalaksha",
+  "ensenada de Tikahtnu": "ensenada de Cook"
+ },
+ "mountains": {
+  "monte Ābū": "monte Abu",
+  "monte Sanqinq": "monte Sanqing",
+  "Sulamain Too": "Sulaiman Too",
+  "monte Michell": "monte Mitchell",
+  "Ulu Dag": "Uludağ",
+  "monte Cassino": "Montecasino"
+ },
+ "volcanoes": {
+  "monte As": "monte Aso",
+  "Nevado del cumbal": "Nevado del Cumbal",
+  "Caldera de Yellowstone": "caldera de Yellowstone",
+  "volcán Nemrut Dagi": "volcán Nemrut",
+  "Española": "isla Española",
+  "Concepción": "volcán Concepción"
+ },
+ "islands": {
+  "Caribe": "",
+  "Sealand": "",
+  "Utøya": "",
+  "Negros": "isla de Negros",
+  "Iōtō": "Iwo Jima",
+  "volcán Krakatoa": "Krakatoa"
+ },
+ "peninsulas": {
+  "Chukchi": "península de Chukotka",
+  "Cabo Verde": "cabo Verde",
+  "Dejima": "",
+  "Landes Du Cap Frehel": "cabo Fréhel",
+  "cabo Beachy": "",
+  "cabo Comorin": "cabo Comorín",
+  "Cap Corse": "cabo Corso",
+  "cabo de la Hague": "cabo de La Hague",
+  "Base Punta Marble": "punta Marble"
+ },
+ "national-parks": {
+  "parque nacional de Kemeri": "parque nacional de Ķemeri"
  }
 }

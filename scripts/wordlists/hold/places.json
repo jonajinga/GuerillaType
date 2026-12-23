@@ -1,0 +1,1058 @@
+{
+ "_about": "Entries struck from the lists of places, with the reason. Same shape as first.json.",
+ "lakes": [
+  {
+   "id": "Q2991625",
+   "label": "Eridania Lake",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q826447",
+   "label": "Lake Bodom",
+   "why": "unfit for a classroom"
+  }
+ ],
+ "mountains": [
+  {
+   "id": "Q127579",
+   "label": "Mons Herodotus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q155275",
+   "label": "Mons Moro",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q284539",
+   "label": "Ausonia Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q284882",
+   "label": "Montes Archimedes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q337946",
+   "label": "Montes Teneriffe",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q374841",
+   "label": "Maxwell Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q498923",
+   "label": "Mons Agnes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q498967",
+   "label": "Montes Agricola",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499058",
+   "label": "Mons Ardeshir",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499132",
+   "label": "Mons Argaeus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499158",
+   "label": "Mont Blanc",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499164",
+   "label": "Ascraeus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499204",
+   "label": "Mons Bradley",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499340",
+   "label": "Montes Caucasus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499360",
+   "label": "Mons Esam",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499490",
+   "label": "Mons Gruithuisen Gamma",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q499521",
+   "label": "Mons Hadley",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500040",
+   "label": "Montes Haemus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500300",
+   "label": "Mons Hansteen",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500351",
+   "label": "Montes Harbinger",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500388",
+   "label": "Mons Huygens",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500521",
+   "label": "Montes Jura",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500562",
+   "label": "Mons La Hire",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500595",
+   "label": "Mons Maraldi",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500635",
+   "label": "Mons Delisle",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500676",
+   "label": "Mons Penck",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500701",
+   "label": "Mons Pico",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500746",
+   "label": "Mons Piton",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500909",
+   "label": "Montes Pyrenaeus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500942",
+   "label": "Montes Recti",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q500982",
+   "label": "Montes Riphaeus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501012",
+   "label": "Montes Rook",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501042",
+   "label": "Mons Rümker",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501066",
+   "label": "Montes Secchi",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501100",
+   "label": "Montes Spitzbergen",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501125",
+   "label": "Montes Taurus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501152",
+   "label": "Mons Vinogradov",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q501224",
+   "label": "Mons Vitruvius",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q569677",
+   "label": "Anseris Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q577987",
+   "label": "Mons Wolff",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q586852",
+   "label": "Ushas Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q608793",
+   "label": "Alba Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q520",
+   "label": "Olympus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q626999",
+   "label": "Mons Dieter",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q627051",
+   "label": "Mons Ampère",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q627081",
+   "label": "Mons Dilip",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q627086",
+   "label": "Mons Ganau",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q627103",
+   "label": "Mons André",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q651908",
+   "label": "Akna Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q704936",
+   "label": "Arsia Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q735657",
+   "label": "Pavonis Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q765048",
+   "label": "Loki Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q924119",
+   "label": "Elysium Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q992791",
+   "label": "Syrtis Major Planum",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1140202",
+   "label": "Tvashtar Paterae",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1320267",
+   "label": "Pele",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472301",
+   "label": "Uranius Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472572",
+   "label": "Mons Usov",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472624",
+   "label": "Mons Hadley Delta",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472688",
+   "label": "Tyrrhenus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472702",
+   "label": "Mons Gruithuisen Delta",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1473902",
+   "label": "Sapas Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1476871",
+   "label": "Sif Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1478283",
+   "label": "Maat Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1478289",
+   "label": "Tupan Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1554199",
+   "label": "Gula Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1567537",
+   "label": "Hadriacus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1751428",
+   "label": "Prometheus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2043117",
+   "label": "Ozza Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2124774",
+   "label": "Ra Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2348570",
+   "label": "Galaxius Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2416495",
+   "label": "Theia Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2422217",
+   "label": "Aeolis Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2617112",
+   "label": "Echus Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2706089",
+   "label": "Libya Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2821560",
+   "label": "Abeona Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2841341",
+   "label": "Amaterasu Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2845142",
+   "label": "Anala Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3019403",
+   "label": "Dazhbog Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3042964",
+   "label": "Masubi",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3107788",
+   "label": "Gish Bar Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3154503",
+   "label": "Irnini Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3296883",
+   "label": "Erebus Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3299733",
+   "label": "Charitum Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3486102",
+   "label": "Skadi Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3499913",
+   "label": "Phlegra Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3506860",
+   "label": "Pindus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3509095",
+   "label": "Tartarus Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q4175490",
+   "label": "Nereidum Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q5059035",
+   "label": "Centauri Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q20652342",
+   "label": "Ahuna Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q20745351",
+   "label": "Kubrick Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q757314",
+   "label": "Atlasov Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1417843",
+   "label": "Hanish Islands",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1340711",
+   "label": "Mehetia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q459948",
+   "label": "Ambrym",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q207323",
+   "label": "Vulcano",
+   "why": "not of the theme"
+  }
+ ],
+ "volcanoes": [
+  {
+   "id": "Q499164",
+   "label": "Ascraeus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q586852",
+   "label": "Ushas Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q704936",
+   "label": "Arsia Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q735657",
+   "label": "Pavonis Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q765048",
+   "label": "Loki Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q924119",
+   "label": "Elysium Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q992791",
+   "label": "Syrtis Major Planum",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1140202",
+   "label": "Tvashtar Paterae",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1320267",
+   "label": "Pele",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472301",
+   "label": "Uranius Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1472688",
+   "label": "Tyrrhenus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1473902",
+   "label": "Sapas Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1476871",
+   "label": "Sif Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1478283",
+   "label": "Maat Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1478289",
+   "label": "Tupan Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1554199",
+   "label": "Gula Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1567537",
+   "label": "Hadriacus Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1751428",
+   "label": "Prometheus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2043117",
+   "label": "Ozza Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2124774",
+   "label": "Ra Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2416495",
+   "label": "Theia Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2841341",
+   "label": "Amaterasu Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3019403",
+   "label": "Dazhbog Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3042964",
+   "label": "Masubi",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3107788",
+   "label": "Gish Bar Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q606769",
+   "label": "Hecates Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q618912",
+   "label": "Apollinaris Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1054706",
+   "label": "Ceraunius Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1147636",
+   "label": "Albor Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1423213",
+   "label": "Tharsis Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1453974",
+   "label": "Jovis Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1548991",
+   "label": "Tharsis Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1589835",
+   "label": "Ulysses Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1725417",
+   "label": "Rhea Mons",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2030398",
+   "label": "Uranius Tholus",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2827394",
+   "label": "Ah Peku Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2844426",
+   "label": "Amphitrites Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2939642",
+   "label": "Carmenta Farra",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3117621",
+   "label": "Uranius group of volcanoes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3192416",
+   "label": "Kami-Nari Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3197148",
+   "label": "Kinich Ahau Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3286723",
+   "label": "Manua Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3391954",
+   "label": "Thor",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3478831",
+   "label": "Seoritsu Farra",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q5157189",
+   "label": "Compton–Belkovich Thorium Anomaly",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q7310040",
+   "label": "Reiden Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q7689271",
+   "label": "Tawhaki Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q7786773",
+   "label": "Thomagata Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q16943879",
+   "label": "Eden Patera",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q24066263",
+   "label": "Biblis Patera",
+   "why": "not on the Earth"
+  }
+ ],
+ "mountain-ranges": [
+  {
+   "id": "Q276754",
+   "label": "Tui Regio",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q618528",
+   "label": "Aphrodite Terra",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q31340",
+   "label": "Caloris Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1087678",
+   "label": "Tempe Terra",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q1355045",
+   "label": "Noachis Terra",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q2368025",
+   "label": "Lakshmi Planum",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q3015753",
+   "label": "Danube Planum",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q5068597",
+   "label": "Chalce Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q5263681",
+   "label": "Descartes Highlands",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q7531497",
+   "label": "Sisyphi Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q7682233",
+   "label": "Tanaica Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q16891607",
+   "label": "Geryon Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q16892268",
+   "label": "Hibes Montes",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q23580634",
+   "label": "Sacra Mensa",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q30597342",
+   "label": "Elysium",
+   "why": "not on the Earth"
+  },
+  {
+   "id": "Q17252",
+   "label": "Tibet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q870258",
+   "label": "Plain of Jars",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q312118",
+   "label": "Glarus thrust",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q842184",
+   "label": "Cilento",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q475623",
+   "label": "Los Doce Apóstoles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q153464",
+   "label": "Condado del Monte",
+   "why": "not of the theme"
+  }
+ ],
+ "islands": [
+  {
+   "id": "Q6651815",
+   "label": "Little Saint James",
+   "why": "known for crimes against children"
+  },
+  {
+   "id": "Q664609",
+   "label": "Caribbean",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13706",
+   "label": "Principality of Sealand",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18783",
+   "label": "Pacific Ring of Fire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106357",
+   "label": "Utøya",
+   "why": "unfit for a classroom"
+  }
+ ],
+ "ancient-cities": [
+  {
+   "id": "Q213246",
+   "label": "Alphen aan den Rijn",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134735",
+   "label": "Gus-Khrustalny",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q103377",
+   "label": "Alexandrov",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134296",
+   "label": "Vyazniki",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134528",
+   "label": "Gorokhovets",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q762099",
+   "label": "Bogolyubovo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6454",
+   "label": "Calais",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q202422",
+   "label": "Salamis Island",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q323500",
+   "label": "Eburones",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q618600",
+   "label": "Makronisos",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q1199713",
+   "label": "Batavia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q844930",
+   "label": "Classical Athens",
+   "why": "not of the theme"
+  }
+ ],
+ "seas": [
+  {
+   "id": "Q208035",
+   "label": "Guantánamo Bay",
+   "why": "unfit for a classroom"
+  }
+ ],
+ "waterfalls": [
+  {
+   "id": "Q291233",
+   "label": "Churchill River",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1539726",
+   "label": "Smallwood Reservoir",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5118378",
+   "label": "Chutes de la Kagera",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7198428",
+   "label": "cataratas Pissing Mare",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q8061385",
+   "label": "montaña Yuntai",
+   "why": "not of the theme"
+  }
+ ],
+ "peninsulas": [
+  {
+   "id": "Q844667",
+   "label": "Vozrozhdeniya Island",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q6453423",
+   "label": "Isle of Lewis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1122196",
+   "label": "Harris",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q640267",
+   "label": "Dejima",
+   "why": "not of the theme"
+  }
+ ],
+ "deserts": [
+  {
+   "id": "Q3364870",
+   "label": "Rangeland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1791634",
+   "label": "Western Desert cultural bloc",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5061426",
+   "label": "Central Mexican matorral",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2630050",
+   "label": "Tehuacán Valley matorral",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q641891",
+   "label": "San Lucan xeric scrub",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3307761",
+   "label": "Tamaulipan mezquital",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5060373",
+   "label": "Central Asian northern Desert",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q56893397",
+   "label": "Bogurar doi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6403250",
+   "label": "Khuzestan Plain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21042291",
+   "label": "Dasht-e Leili",
+   "why": "unfit for a classroom"
+  }
+ ]
+}

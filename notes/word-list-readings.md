@@ -98,3 +98,26 @@ Every list was read whole first; then another reader read a fresh sample of each
 | Spanish | 282 | all but 143 | 0 in 143 |
 
 In English the fault was one of capitals: ITIS writes many rivers, counties, and surnames small. The Russian reader struck every name they could not vouch for, and two languages lost a theme for the same reason: the bugs in Spanish and the mollusks in Russian. The Arabic was not read. A look at a sample showed mostly Latin names spelled in Arabic letters, so it was left out.
+
+## Places, December 23, 2026
+
+Some 210,000 names, too many to read whole. Errors a reader was certain of, in about 208 of each language:
+
+| Language | First | Second | Third |
+|---|---|---|---|
+| English | 1 | 6 | 5 |
+| Spanish | 18 | 8 | 8 |
+| French | 20 | 9 | 5 |
+| German | 4 | 1 | 5 |
+| Italian | 8 | 4 | 6 |
+| Portuguese | 9 | 7 | 9 |
+| Dutch | 12 | 4 | 4 |
+| Polish | 5 | 2 | 3 |
+| Russian | 6 | 7 | 3 |
+| Turkish | 6 | 5 | 5 |
+| Indonesian | 3 | 3 | 8 |
+| Arabic | 11 | 5 | 8 |
+
+The first reading's causes went into `scripts/wordlists/place-names.mjs`: the capital of the word for the kind of place, an entry in the wrong theme, a kind word left in English. After the second the rate stopped falling, at about 3 in 100: what is left is single slips of the source, which rules do not catch. So the 300 best known names of every English and Spanish list, which are the ones offered first, were read whole: 7,476 names, 112 changed in English and 80 in Spanish. What was unfit or in the wrong theme was then held out in every language.
+
+A fourth sample, of English and Spanish alone, found 6 errors in 208 in each. That is above the 2 in 100 those two are aimed at. Only a whole reading of the rest would bring it lower.

@@ -3876,5 +3876,104 @@
   "venus flytrap noctuid": "Venus flytrap noctuid",
   "annointed sallow moth": "anointed sallow moth",
   "false bruce spanworm": "false Bruce spanworm"
+ },
+ "volcanoes": {
+  "Mountain Masurai": "Mount Masurai",
+  "Île Amsterdam": "Amsterdam Island",
+  "Île Saint-Paul": "Saint Paul Island",
+  "Keli Mutubuurai": "Kelimutu",
+  "Yellowstone Volcano": "Yellowstone Caldera",
+  "Gunung Soputanpatepangan": "Mount Soputan",
+  "Kentur Lokon": "Mount Lokon",
+  "Lawu Mountain": "Mount Lawu",
+  "Gunung Galunggung": "Mount Galunggung",
+  "Gunung Raung": "Mount Raung",
+  "Malinche": "La Malinche",
+  "Iztaccihuatl": "Iztaccíhuatl"
+ },
+ "waterfalls": {
+  "The Hermitage": "",
+  "Baatara gorge Waterfall": "Baatara Gorge Waterfall",
+  "Denmark Strait cataract": "Denmark Strait Cataract",
+  "Gljufrafoss": "Gljúfrafoss",
+  "Cascades de Karfiguéla": "Karfiguéla Falls",
+  "Pykara": "Pykara Falls",
+  "Hukou Waterfalls": "Hukou Waterfall",
+  "Barnafossar": "Barnafoss",
+  "Geli Eli Beg Waterfall": "Gali Ali Beg Waterfall"
+ },
+ "ancient-cities": {
+  "Anshan Persia": "Anshan",
+  "Ancient Abdera": "",
+  "Chavin de Huantar": "Chavín de Huántar",
+  "Feodosiia": "Feodosia",
+  "Paphos Archaeological Park": "Paphos"
+ },
+ "rivers": {
+  "Andalien River": "Andalién River"
+ },
+ "lakes": {
+  "Titicaca": "Lake Titicaca",
+  "Taymyr": "Lake Taymyr",
+  "Khanka": "Lake Khanka",
+  "Ilmen": "Lake Ilmen",
+  "Ritsa": "Lake Ritsa",
+  "Seliger": "Lake Seliger",
+  "Nero": "Lake Nero",
+  "Lake Texcocan": "Lake Texcoco",
+  "Poopó Lake": "Lake Poopó",
+  "Urmia Lake": "Lake Urmia",
+  "Kubenskoe": "Lake Kubenskoye",
+  "Narač": "Lake Narach"
+ },
+ "seas": {
+  "Bosporus Strait": "Bosporus",
+  "Syvash Bay": "Syvash",
+  "Danish straits": "Danish Straits",
+  "Florida Strait": "Straits of Florida",
+  "Hari kurk": "Hari Strait"
+ },
+ "mountains": {
+  "Meron": "Mount Meron",
+  "Viso": "Monte Viso",
+  "Keli Mutubuurai": "Kelimutu",
+  "Popa Hill": "Mount Popa",
+  "Yushan Main Peak": "Yushan",
+  "Colima": "Volcán de Colima",
+  "Algar do Carvão": ""
+ },
+ "mountain-ranges": {
+  "Moyen Atlas": "Middle Atlas",
+  "Tianshan Mountains": "Tian Shan",
+  "Sistema Central": "Central System",
+  "Fruška gora": "Fruška Gora",
+  "Southern Ural": "Southern Urals",
+  "Alazeyskoye Ploskogor'ye": "Alazeya Plateau"
+ },
+ "islands": {
+  "Kinmen County": "Kinmen",
+  "Île Amsterdam": "Amsterdam Island",
+  "Île Saint-Paul": "",
+  "Isole Tremiti": "Tremiti Islands",
+  "Hokkaidō": "Hokkaido",
+  "Galapagos Islands": "Galápagos Islands",
+  "Ýdra": "Hydra",
+  "Uros floating Islands": "Uros Floating Islands"
+ },
+ "peninsulas": {
+  "Cape of Creus": "Cap de Creus",
+  "Nordkinnhalvøya": "Nordkinn Peninsula",
+  "Cap Gris Nez": "Cap Gris-Nez"
+ },
+ "deserts": {
+  "Tirari-Sturt stony Desert": "Tirari-Sturt Stony Desert",
+  "Goravan State Nature Reservation": "Goravan Sands",
+  "Coastal desert of Peru": "Coastal Desert of Peru"
+ },
+ "national-parks": {
+  "Yasuni National Park": "Yasuní National Park",
+  "Tübän Kama National Park": "Nizhnyaya Kama National Park",
+  "Quissama National Park": "Quiçama National Park",
+  "Akan Mashu National Park": "Akan-Mashu National Park"
  }
 }
