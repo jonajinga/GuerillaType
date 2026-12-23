@@ -983,7 +983,7 @@ The keeper comes from one place. `lib/og/figure.js` is a draft that no page uses
 
 Owed in the figure: a body of its own for each of the other five characters (they borrow the gorilla's, in their fur's color, from the front and from behind, and have none from a side); a country's flag chosen as a picture is still mirrored; and a gate, before the site uses it, that draws every item of the Supply Depot in every view and finds nothing missing and nothing outside its box.
 
-Still owed in the drawings: the other fifteen creatures and three of the four fires in three views; then the river and the snow.
+Nine creatures stand in three views: the five the present game has (moth, beetle, boar, gnats, the Elder) and four new ones (fox, wolf, hedgehog, toad). Still owed in the drawings: the other twelve creatures and three of the four fires; then the river and the snow.
 
 ## 31e. Words that act on the world
 
@@ -1042,7 +1042,7 @@ This replaces sections 21b and 29 as the plan of the first release. It goes in b
 
 Everything they had. Short night, Long night and One at a time stay, with the same waves, the same five kinds (moth, beetle, boar, gnats, the Elder), the same cards, the same scoring and the same keys. So a personal best of a Short or Long night means what it meant, and the saved bests (`fire-short`, `fire-long`) stand untouched. Only what the night looks and sounds like changes. The rules file, `fire-rules.js`, is not edited for these three.
 
-That decides the creatures. The five present kinds are drawn for the new view first, since a returning player would miss any one of them. I have the moth and the boar; the beetle, the gnats and the Elder are owed, each from the side, the front and behind. The fox, the wolf, the hedgehog and the toad are new kinds, and a new kind changes a night, so they enter only in the two new ways to play below, which have boards of their own.
+That decides the creatures. The five present kinds are drawn for the new view first, since a returning player would miss any one of them. All five now stand in the sketch, each from the side, the front and behind. The fox, the wolf, the hedgehog and the toad are new kinds, and a new kind changes a night, so they enter only in the two new ways to play below, which have boards of their own.
 
 ### What is new in it
 
