@@ -235,6 +235,7 @@ export const PAGES = [
   /* The bridge to another layout, before one is begun. */
   { slug: "lessons-layout", url: "/lessons/layout/", builds: BOTH },
   { slug: "you-cache", url: "/you/items/", builds: BOTH },
+  { slug: "you-wishlist", url: "/you/wishlist/", builds: BOTH },
   /* Your quarters (plans/quarters.md, Q1), in both builds, as a new
      visitor meets it: before a first run, nothing bought. */
   /* Left out while Your room is put away (site.quarters.shown false; December 20, 2026), as Ask the guide's are: its address
@@ -246,6 +247,7 @@ export const PAGES = [
   /* The Trading Post (plans/guerrilla-theme.md), with accounts only:
      signed out, the Sign in row, as each account page meets a visitor. */
   { slug: "you-trading-post", url: "/you/trades/", builds: ON },
+  { slug: "you-exchange", url: "/you/exchange/", builds: ON },
   /* Your picture (release 38): the picture page, in both builds. */
   { slug: "you-picture", url: "/you/picture/", builds: BOTH },
   /* Messages (release 46): a row on You in both builds, as a new

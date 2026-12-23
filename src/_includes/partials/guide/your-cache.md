@@ -8,7 +8,7 @@
 
 ### How to wear a thing
 
-Press a thing to wear it, and press it again to take it off. The page says what you put on and what came off to make room, and **Put it back** undoes your last press. The information button on a thing opens its sheet: what it is, how it came to you, what it would take the place of, and Sell back{% if site.accounts.enabled %} and List in Trades{% endif %}. [Selling back](/guide/selling-back/) tells what a sale returns.{% if site.accounts.enabled %} A thing you have listed in [Trades](/guide/trading-post/) says Listed.{% endif %}
+Press a thing to wear it, and press it again to take it off. The page says what you put on and what came off to make room, and **Put it back** undoes your last press. The information button on a thing opens its card: what it would take the place of, with Sell for{% if site.accounts.enabled %} and List in Trades{% endif %}. The i button on the card says where a thing goes and how it came to you. [Selling back](/guide/selling-back/) tells what a sale returns.{% if site.accounts.enabled %} A thing you have listed in [Trades](/guide/trading-post/) says Listed.{% endif %}
 
 Gear is worn on a character's head, so with no character chosen the page sends you to [Your picture](/you/picture/).
 
@@ -26,9 +26,9 @@ Your picture wears the same things at every size: the small one in the header is
 
 {% if site.quarters.on %}### Things for your room and keyboards
 
-For a thing of your room, **Place in your room** puts it in its place, and a thing already placed has Move in your room and Put away, and a thing or frame you bought has Sell back{% if site.accounts.enabled %} and List in Trades{% endif %} under its buttons. A keyboard goes on the desk of your room, or comes off it, from its sheet; one keyboard sits on the desk at a time, and your gorilla keeps its own.{% else %}### Keyboards in your items
+For a thing of your room, **Place in your room** puts it in its place, and a thing already placed has Move in your room and Put away, and a thing or frame you bought has Sell for{% if site.accounts.enabled %} and List in Trades{% endif %} beside them. A keyboard goes on the desk of your room, or comes off it, from its card; one keyboard sits on the desk at a time, and your gorilla keeps its own.{% else %}### Keyboards in your items
 
-A whole keyboard has **Use it** on its sheet, and **Stop using it** once it is the one in use. One is in use at a time, and your gorilla keeps its own. A part, such as a set of keycaps, has **Fit it on the workbench**, which opens [the workbench](/guide/the-workbench/) at that part.{% endif %}
+A whole keyboard has **Use it** on its card, and **Stop using it** once it is the one in use. One is in use at a time, and your gorilla keeps its own. A part, such as a set of keycaps, has **Fit it on the workbench**, which opens [the workbench](/guide/the-workbench/) at that part.{% endif %}
 
 ### Saving an outfit
 

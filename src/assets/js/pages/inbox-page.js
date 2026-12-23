@@ -43,7 +43,8 @@ import { sharesLine, verdictLine, replayNote } from "../social/handicap.js";
 import { browserAverage } from "../social/my-average.js";
 import { earnedLine } from "../social/shared-achievements.js";
 import { seriesLine } from "../social/best-of.js";
-import { dispatchText } from "../engine/trading-post.js";
+import { dispatchText, termsText } from "../engine/trading-post.js";
+import { noteText } from "../engine/gifts.js";
 
 /* Your average for a handicap duel you were asked to (release 58): the
    one the account service recorded from replayed runs, or this
@@ -462,6 +463,25 @@ export function noticeText(n, titles, names) {
       /* The Trading Post: an offer on your listing, a counter to your
          offer, or a trade finished by the other side. */
       return [dispatchText(d.what, from, d.item), sub("Trades", day)];
+    case "gift": {
+      const g = n.gift || {};
+      if (g.secret && !g.opened) return ["A secret friend sent you a present.", day];
+      const thing = termsText({ item: g.item }) || "present";
+      return [`${g.from || "A secret friend"} gave you ${g.item ? `the ${thing.replace(/^./, (c) => c.toLowerCase())}` : "a present"}.`, sub(noteText(g.note), day)];
+    }
+    case "exchange": {
+      const what = d.name === "Secret Santa" ? "Secret Santa" : "gift exchange";
+      if (d.what === "invite") return [`${who} invites you to a ${what}.`, day];
+      if (d.what === "drawn") return [`The names are drawn for the ${what}. See who you have.`, day];
+      if (d.what === "moved") return [`The names changed in the ${what}. See who you have now.`, day];
+      if (d.what === "open") return [`The ${what} is open. See what you were given.`, day];
+      return [`The ${what} is off. What you set aside is back with you.`, day];
+    }
+    case "gift_news":
+      return [d.what === "guessed" ? `${from || "Someone"} guessed you sent the ${(termsText({ item: d.item }) || "present").replace(/^./, (c) => c.toLowerCase())}.` : `${from || "Someone"} says thank you for the ${(termsText({ item: d.item }) || "present").replace(/^./, (c) => c.toLowerCase())}.`, day];
+    case "wish":
+      /* A thing on your wishlist is listed: which, and what is wanted. */
+      return [`From your wishlist, now listed in Trades: ${termsText({ item: d.item }) || "a thing"}.`, sub(Number(d.coins) > 0 ? `Wants ${Number(d.coins).toLocaleString("en-US")} coins.` : "", day)];
     case "lb_reset": {
       /* Starred boards reset (release 95): one notice for every starred
          board that reset in that hour, named. */
@@ -557,7 +577,7 @@ export function mountInbox() {
     const who = sender(n);
     const title = (n.kind === "book_ask" && titles && titles.get(n.data && n.data.book)) || (sug && sug[1]) || "";
     const head = mailHead(line, {
-      prefix: who && line.startsWith(who) ? who : !who && line.startsWith("Someone") ? "Someone" : "",
+      prefix: who && line.startsWith(who) ? who : !who && line.startsWith("Someone") ? "Someone" : !who && line.startsWith("A secret friend") ? "A secret friend" : "",
       from: who, title, when: whenText(n.at), unread: !n.seen,
     });
     /* The sender's insignia before their rank and codename, in the line
@@ -584,6 +604,15 @@ export function mountInbox() {
        from the site, or from Someone, has no disc: an empty circle told
        nobody anything (the owner, November 30, 2026), and its words
        line up under the title. */
+    /* A present, wrapped until it is opened, and then what it is. */
+    if (n.kind === "gift" && n.gift) {
+      const pic = document.createElement("span");
+      pic.className = "inbox__present";
+      pic.setAttribute("aria-hidden", "true");
+      what.append(pic);
+      if (!n.gift.opened) import("../social/present.js").then((m) => { pic.innerHTML = m.presentHtml(); });
+      else if (n.gift.item) import("../social/thing-pics.js").then((m) => { pic.innerHTML = m.thingMark(n.gift.item, 72); m.fillThings(pic); });
+    }
     const box = mailRow(li, head, n.from ? [discNode(n.from, "", n.pic, n.fromRankNo, { patch: !written }), what] : [what], open);
     if (n.kind === "run" && n.data && n.data.q) {
       box.append(action("Race", "race", { href: `/r/?${n.data.q}${n.data.f ? "#" + n.data.f : ""}` }));
@@ -730,6 +759,17 @@ export function mountInbox() {
       const at = typeof n.trade === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(n.trade) && n.data && n.data.what !== "done"
         ? `#${n.data.what === "counter" ? "out" : "offer"}-${encodeURIComponent(n.trade)}` : "";
       box.append(action("Open", "open", { href: `/you/trades/${at}`, aria: "Open Trades" }));
+    } else if (n.kind === "exchange" && typeof n.exchange === "string" && n.data && n.data.what !== "off") {
+      box.append(action(n.data.what === "invite" ? "Answer" : "Open", "open", { href: `/you/exchange/#${encodeURIComponent(n.exchange)}`, aria: "Open the exchange" }));
+    } else if (n.kind === "gift" && n.gift) {
+      const shut = !n.gift.opened;
+      box.append(action(shut ? "Open it" : "See it", "gift", { aria: shut ? "Open the present" : "See the present", onClick: async () => {
+        const [{ sheetCore }, m] = await Promise.all([import("../social/item-sheet.js"), import("../social/gift-sheet.js")]);
+        const core = sheetCore();
+        if (core) m.showGift(core, n.gift, { changed: (g) => { n.gift = g; if (g.from) n.from = g.from; const at = document.getElementById(`notice-${n.id}`); if (at) at.replaceWith(row(n, true)); } });
+      } }));
+    } else if (n.kind === "wish") {
+      box.append(action("See it", "open", { href: `/you/trades/${typeof n.trade === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(n.trade) ? `#listing-${encodeURIComponent(n.trade)}` : ""}`, aria: "See the listing in Trades" }));
     } else if (n.kind === "lb_reset") {
       box.append(action("Open", "open", { href: "/leaderboards/", aria: "Open the leaderboards" }));
     } else if (n.kind === "shared") {

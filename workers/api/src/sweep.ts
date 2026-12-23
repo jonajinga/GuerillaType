@@ -25,6 +25,7 @@ import { sweepReports } from "./lb/reports.js";
 import { placeLeagues, sweepLeagues } from "./lb/leagues.js";
 import { sweepLogs } from "./lb/fairness.js";
 import { sweepArrivals } from "./social/trading-post.js";
+import { sweepExchanges } from "./social/exchanges.js";
 import { sweepGames } from "./social/group-games.js";
 import { sweepBosses } from "./social/shared-boss.js";
 import { sweepVoteMarks } from "./votes/routes.js";
@@ -334,6 +335,7 @@ export async function runSweep(env: Env): Promise<void> {
   /* Trades' coins that are due (release 246, social/trading-post.ts). */
   try {
     await sweepArrivals(env, runsAt);
+    await sweepExchanges(env, runsAt);
   } catch (e) {
     console.error("[guerillatype-api] the sweep of trades' coins failed; retrying next hour", e);
   }

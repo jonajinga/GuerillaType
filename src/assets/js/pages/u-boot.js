@@ -214,6 +214,7 @@ function paint(data) {
   /* Your room is put away while site.quarters.shown is false (December 20,
      2026): the room is not drawn and its script never loads. */
   if (quartersShown()) parts.push(paintQuarters(s, data, sh).catch(() => { $("u-trophies").hidden = true; $("u-quarters-h").closest("section").hidden = true; }));
+  if (Array.isArray(data.wishlist) && data.wishlist.length) parts.push(import("../social/public-wishlist.js").then((m) => m.paintWishlist(data)).catch(() => { $("u-wishlist").hidden = true; }));
   Promise.all(parts).then(() => settle(data, since, Object.values(sh).every((v) => v !== false)));
 }
 
@@ -1076,7 +1077,11 @@ function paintPeople(data) {
   wireDuel(duel, handle, note);
   const follow = $("u-follow");
   /* Duel shows while the button beside it says Friends. */
-  const showDuel = () => { duel.hidden = follow.dataset.friendState !== "friends" || follow.hidden; };
+  const showDuel = () => {
+    duel.hidden = follow.dataset.friendState !== "friends" || follow.hidden;
+    /* A friend sees Give beside each thing on the wishlist. */
+    document.dispatchEvent(new CustomEvent("gt:friend-here", { detail: { friends: !duel.hidden, handle } }));
+  };
   new MutationObserver(showDuel).observe(follow, { attributes: true, attributeFilter: ["data-friend-state", "hidden"] });
   /* "hidden" is somebody either of you has blocked. One you blocked says
      so, on every visit; one who blocked you is told apart from nobody. */

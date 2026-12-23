@@ -14,8 +14,8 @@ Sell back an item you own for half of what you paid, rounded down.
 
 ### How to sell an item back
 
-1. Open [Your items](/you/items/) and press the information button on the item. A keyboard opens its sheet at a press.
-2. In its sheet, press **Sell back for**, with the coins it returns, under its buttons, and then **Sell back** to confirm. The question says when you are wearing the item, and which of your kits it is in.
+1. Open [Your items](/you/items/) and press the information button on the item. A keyboard opens its card at a press.
+2. On its card, press **Sell for**, with the coins it returns, and then **Sell it** to confirm. The question says when you are wearing the item, and which of your kits it is in.
 
 The item leaves your items, your picture and your kits, and there is no undo: buying it again costs the full price.
 

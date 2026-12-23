@@ -99,7 +99,7 @@ const SHELVES = {
   you: [["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flag"], ["country", "Country flags"], ["look", "Looks"], ["frame", "Frame"], ["bandana", "Bandana"], ["background", "Background"], ["nameplate", "Nameplate"]],
   typing: [["cursor", "Cursor"], ["effect", "Effects"]],
 };
-const COUNTRY_NOTE = "Every country and territory in the ISO 3166-1 list. A flag says nothing about where you live.";
+const COUNTRY_NOTE = "Every country and territory in ISO 3166-1. A flag says nothing about where you live.";
 
 /* The character the cards are drawn on. */
 function wearer() {
@@ -804,6 +804,8 @@ function start(el, opts, sc) {
   let raf = 0;
   const again = () => { if (!raf && !(sheet && sheet.open)) raf = scope.frame(() => { raf = 0; paint(); }); };
   for (const ev of ["gt:synced", "storage", "gt:picture"]) scope.on(window, ev, again);
+  /* Bought for a friend: the coins went from the service's count. */
+  scope.on(window, "gt:gift", () => loadSync().then((m) => { purse = m.keptPurse(); if (scope.alive) paint(); }).catch(() => {}));
   scope.on(document, "visibilitychange", () => { if (document.visibilityState === "visible") again(); });
   return { openHash: openFromHash };
 }
