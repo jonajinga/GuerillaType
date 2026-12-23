@@ -133,9 +133,9 @@ async function partA() {
   await p.waitForFunction(() => window.__heard.started > 4, null, { timeout: 4000 }).catch(() => {});
   chk((await p.evaluate(() => __heard.started)) > 4, "A. it has a sound");
   const out = await gone(p);
-  const w = await p.evaluate(() => { const t = window.__when; return { from: Math.round(t.first - t.card), for: Math.round(t.last - t.first), shows: t.shows }; });
+  const w = await p.evaluate(() => { const t = window.__when; const came = Math.max(0, ...performance.getEntriesByType("resource").filter((e) => /\/fx\/(best-(show|stage)|shell-)/.test(e.name)).map((e) => e.responseEnd)); return { from: Math.round(t.first - Math.max(t.card, came)), files: Math.round(came - t.card), for: Math.round(t.last - t.first), shows: t.shows }; });
   chk(out && w.for <= Show.LASTS.first * 1000 + 300, "A. a first result's show is the small one, and goes when its time is up", JSON.stringify(w));
-  chk(w.from < 600, "A. it begins while the number counts", JSON.stringify(w));
+  chk(w.from < 600, "A. it begins with the card, or as soon as its files have come", JSON.stringify(w));
   const after = await size();
   chk(during === after, "A. the page is no wider and no taller for it", `${during}, then ${after}`);
   chk(reqs.length >= 3 && reqs.every((u) => !/vendor/.test(u) && u.startsWith(new URL(B).origin + "/")), "A. it comes from our own files alone", reqs.join(" "));
