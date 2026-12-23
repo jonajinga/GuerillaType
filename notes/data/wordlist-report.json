@@ -34040,6 +34040,2459 @@
      "sameAsEnglish": 0
     }
    }
+  },
+  "board-games": {
+   "retrieved": "2026-12-23",
+   "items": 720,
+   "lists": {
+    "en-board-games": {
+     "count": 207,
+     "floor": 100,
+     "dropped": {
+      "held": 308,
+      "a digit": 8,
+      "a duplicate": 2,
+      "a mark": 31,
+      "no page in the language": 137,
+      "not of the theme": 15,
+      "too long": 11,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "ar-board-games": {
+     "count": 31,
+     "floor": 100,
+     "dropped": {
+      "held": 10,
+      "no label": 620,
+      "no page in the language": 55,
+      "a mark": 4
+     },
+     "shipped": false
+    },
+    "nl-board-games": {
+     "count": 48,
+     "floor": 100,
+     "dropped": {
+      "held": 19,
+      "no page in the language": 175,
+      "no label": 467,
+      "the English name": 8,
+      "a digit": 2,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "fr-board-games": {
+     "count": 96,
+     "floor": 100,
+     "dropped": {
+      "held": 85,
+      "no page in the language": 153,
+      "too long": 7,
+      "no label": 327,
+      "the English name": 30,
+      "a digit": 3,
+      "a mark": 15,
+      "an acronym alone": 1,
+      "not of the theme": 3
+     },
+     "shipped": false
+    },
+    "de-board-games": {
+     "count": 83,
+     "floor": 100,
+     "dropped": {
+      "held": 89,
+      "no page in the language": 43,
+      "a digit": 5,
+      "the English name": 46,
+      "no label": 363,
+      "a mark": 19,
+      "not of the theme": 2,
+      "too long": 3,
+      "left out by a reader": 66
+     },
+     "shipped": false
+    },
+    "id-board-games": {
+     "count": 14,
+     "floor": 100,
+     "dropped": {
+      "the English name": 4,
+      "no label": 661,
+      "held": 1,
+      "no page in the language": 38,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "it-board-games": {
+     "count": 78,
+     "floor": 100,
+     "dropped": {
+      "held": 42,
+      "no page in the language": 61,
+      "no label": 497,
+      "the English name": 28,
+      "a digit": 1,
+      "a mark": 8,
+      "not of the theme": 3,
+      "too long": 2
+     },
+     "shipped": false
+    },
+    "pl-board-games": {
+     "count": 44,
+     "floor": 100,
+     "dropped": {
+      "no label": 596,
+      "held": 22,
+      "no page in the language": 43,
+      "too long": 1,
+      "a digit": 1,
+      "a mark": 6,
+      "the English name": 5,
+      "not of the theme": 2
+     },
+     "shipped": false
+    },
+    "pt-board-games": {
+     "count": 41,
+     "floor": 100,
+     "dropped": {
+      "held": 13,
+      "no page in the language": 37,
+      "no label": 607,
+      "too long": 3,
+      "a mark": 14,
+      "the English name": 4,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "ru-board-games": {
+     "count": 78,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 60,
+      "held": 20,
+      "no label": 536,
+      "a mark": 15,
+      "another script": 7,
+      "a digit": 2,
+      "a duplicate": 1,
+      "not of the theme": 1
+     },
+     "shipped": false
+    },
+    "es-board-games": {
+     "count": 68,
+     "floor": 100,
+     "dropped": {
+      "held": 34,
+      "no page in the language": 59,
+      "no label": 528,
+      "a mark": 12,
+      "the English name": 14,
+      "a digit": 1,
+      "too long": 1,
+      "not of the theme": 2,
+      "an acronym alone": 1
+     },
+     "shipped": false
+    },
+    "tr-board-games": {
+     "count": 20,
+     "floor": 100,
+     "dropped": {
+      "the English name": 4,
+      "no page in the language": 47,
+      "held": 6,
+      "no label": 638,
+      "a mark": 3
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 207,
+     "of": 207,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 60,
+     "of": 207,
+     "sharedName": 0,
+     "sameAsEnglish": 29
+    },
+    "pt": {
+     "labels": 38,
+     "of": 207,
+     "sharedName": 0,
+     "sameAsEnglish": 16
+    },
+    "fr": {
+     "labels": 71,
+     "of": 207,
+     "sharedName": 0,
+     "sameAsEnglish": 22
+    },
+    "de": {
+     "labels": 77,
+     "of": 207,
+     "sharedName": 0,
+     "sameAsEnglish": 27
+    },
+    "it": {
+     "labels": 67,
+     "of": 207,
+     "sharedName": 0,
+     "sameAsEnglish": 34
+    },
+    "nl": {
+     "labels": 38,
+     "of": 207,
+     "sharedName": 0,
+     "sameAsEnglish": 15
+    },
+    "pl": {
+     "labels": 38,
+     "of": 207,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "tr": {
+     "labels": 22,
+     "of": 207,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "id": {
+     "labels": 15,
+     "of": 207,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "ru": {
+     "labels": 71,
+     "of": 207,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 29,
+     "of": 207,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "card-games": {
+   "retrieved": "2026-12-23",
+   "items": 601,
+   "lists": {
+    "en-card-games": {
+     "count": 426,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 9,
+      "held": 74,
+      "a mark": 15,
+      "the word filter": 1,
+      "a digit": 15,
+      "an acronym alone": 1,
+      "a duplicate": 3,
+      "no page in the language": 54,
+      "too long": 3
+     },
+     "shipped": true
+    },
+    "ar-card-games": {
+     "count": 25,
+     "floor": 100,
+     "dropped": {
+      "no label": 514,
+      "not of the theme": 2,
+      "no page in the language": 57,
+      "held": 1,
+      "a mark": 2
+     },
+     "shipped": false
+    },
+    "nl-card-games": {
+     "count": 46,
+     "floor": 100,
+     "dropped": {
+      "the English name": 9,
+      "not of the theme": 3,
+      "no page in the language": 119,
+      "held": 11,
+      "no label": 407,
+      "a digit": 4,
+      "a mark": 2
+     },
+     "shipped": false
+    },
+    "fr-card-games": {
+     "count": 96,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 5,
+      "held": 14,
+      "no page in the language": 70,
+      "the English name": 10,
+      "no label": 375,
+      "a digit": 9,
+      "a mark": 10,
+      "the word filter": 1,
+      "too long": 1,
+      "left out by a reader": 10
+     },
+     "shipped": false
+    },
+    "de-card-games": {
+     "count": 205,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 6,
+      "held": 19,
+      "no page in the language": 61,
+      "the English name": 26,
+      "no label": 246,
+      "a mark": 16,
+      "the word filter": 1,
+      "a digit": 7,
+      "too long": 1,
+      "left out by a reader": 13
+     },
+     "shipped": true
+    },
+    "id-card-games": {
+     "count": 6,
+     "floor": 100,
+     "dropped": {
+      "the English name": 3,
+      "no label": 542,
+      "a mark": 1,
+      "not of the theme": 2,
+      "no page in the language": 46,
+      "held": 1
+     },
+     "shipped": false
+    },
+    "it-card-games": {
+     "count": 80,
+     "floor": 100,
+     "dropped": {
+      "the English name": 14,
+      "not of the theme": 3,
+      "no page in the language": 52,
+      "held": 13,
+      "no label": 433,
+      "a digit": 2,
+      "a mark": 4
+     },
+     "shipped": false
+    },
+    "pl-card-games": {
+     "count": 54,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 1,
+      "no label": 480,
+      "held": 3,
+      "no page in the language": 52,
+      "a digit": 3,
+      "a mark": 5,
+      "the English name": 3
+     },
+     "shipped": false
+    },
+    "pt-card-games": {
+     "count": 57,
+     "floor": 100,
+     "dropped": {
+      "the English name": 5,
+      "no page in the language": 44,
+      "not of the theme": 5,
+      "held": 6,
+      "a mark": 10,
+      "no label": 473,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "ru-card-games": {
+     "count": 51,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 74,
+      "not of the theme": 2,
+      "no label": 463,
+      "held": 5,
+      "a digit": 1,
+      "another script": 2,
+      "a mark": 3
+     },
+     "shipped": false
+    },
+    "es-card-games": {
+     "count": 74,
+     "floor": 100,
+     "dropped": {
+      "the English name": 8,
+      "not of the theme": 5,
+      "held": 8,
+      "a duplicate": 2,
+      "a mark": 8,
+      "no label": 439,
+      "no page in the language": 51,
+      "too long": 1,
+      "the word filter": 1,
+      "a digit": 4
+     },
+     "shipped": false
+    },
+    "tr-card-games": {
+     "count": 21,
+     "floor": 100,
+     "dropped": {
+      "the English name": 4,
+      "no page in the language": 52,
+      "no label": 513,
+      "not of the theme": 3,
+      "a mark": 5,
+      "held": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 426,
+     "of": 426,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 67,
+     "of": 426,
+     "sharedName": 1,
+     "sameAsEnglish": 31
+    },
+    "pt": {
+     "labels": 55,
+     "of": 426,
+     "sharedName": 1,
+     "sameAsEnglish": 22
+    },
+    "fr": {
+     "labels": 91,
+     "of": 426,
+     "sharedName": 0,
+     "sameAsEnglish": 29
+    },
+    "de": {
+     "labels": 193,
+     "of": 426,
+     "sharedName": 1,
+     "sameAsEnglish": 123
+    },
+    "it": {
+     "labels": 67,
+     "of": 426,
+     "sharedName": 0,
+     "sameAsEnglish": 27
+    },
+    "nl": {
+     "labels": 43,
+     "of": 426,
+     "sharedName": 0,
+     "sameAsEnglish": 20
+    },
+    "pl": {
+     "labels": 53,
+     "of": 426,
+     "sharedName": 0,
+     "sameAsEnglish": 11
+    },
+    "tr": {
+     "labels": 22,
+     "of": 426,
+     "sharedName": 0,
+     "sameAsEnglish": 7
+    },
+    "id": {
+     "labels": 6,
+     "of": 426,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "ru": {
+     "labels": 46,
+     "of": 426,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 24,
+     "of": 426,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "childrens-games": {
+   "retrieved": "2026-12-23",
+   "items": 360,
+   "lists": {
+    "en-childrens-games": {
+     "count": 136,
+     "floor": 100,
+     "dropped": {
+      "held": 65,
+      "a mark": 10,
+      "no page in the language": 140,
+      "the word filter": 1,
+      "too long": 6,
+      "a digit": 1,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "ar-childrens-games": {
+     "count": 29,
+     "floor": 100,
+     "dropped": {
+      "held": 8,
+      "no page in the language": 14,
+      "no label": 308,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "nl-childrens-games": {
+     "count": 34,
+     "floor": 100,
+     "dropped": {
+      "held": 13,
+      "no page in the language": 42,
+      "no label": 266,
+      "the English name": 2,
+      "a mark": 3
+     },
+     "shipped": false
+    },
+    "fr-childrens-games": {
+     "count": 40,
+     "floor": 100,
+     "dropped": {
+      "held": 22,
+      "a mark": 2,
+      "too long": 5,
+      "no page in the language": 68,
+      "the English name": 4,
+      "no label": 219
+     },
+     "shipped": false
+    },
+    "de-childrens-games": {
+     "count": 75,
+     "floor": 100,
+     "dropped": {
+      "held": 25,
+      "the English name": 17,
+      "no label": 199,
+      "no page in the language": 32,
+      "a mark": 11,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "id-childrens-games": {
+     "count": 24,
+     "floor": 100,
+     "dropped": {
+      "held": 10,
+      "no label": 314,
+      "a mark": 2,
+      "no page in the language": 2,
+      "the English name": 7
+     },
+     "shipped": false
+    },
+    "it-childrens-games": {
+     "count": 37,
+     "floor": 100,
+     "dropped": {
+      "held": 14,
+      "too long": 1,
+      "a mark": 4,
+      "no page in the language": 15,
+      "no label": 285,
+      "the English name": 4
+     },
+     "shipped": false
+    },
+    "pl-childrens-games": {
+     "count": 25,
+     "floor": 100,
+     "dropped": {
+      "held": 8,
+      "no label": 315,
+      "no page in the language": 9,
+      "a mark": 2,
+      "the English name": 1
+     },
+     "shipped": false
+    },
+    "pt-childrens-games": {
+     "count": 26,
+     "floor": 100,
+     "dropped": {
+      "held": 11,
+      "no label": 305,
+      "too long": 1,
+      "no page in the language": 8,
+      "a mark": 4,
+      "the English name": 5
+     },
+     "shipped": false
+    },
+    "ru-childrens-games": {
+     "count": 51,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "no label": 269,
+      "no page in the language": 15,
+      "a mark": 6,
+      "another script": 1,
+      "not of the theme": 1
+     },
+     "shipped": false
+    },
+    "es-childrens-games": {
+     "count": 39,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "no page in the language": 37,
+      "too long": 3,
+      "no label": 258,
+      "a mark": 3,
+      "the English name": 3
+     },
+     "shipped": false
+    },
+    "tr-childrens-games": {
+     "count": 16,
+     "floor": 100,
+     "dropped": {
+      "held": 6,
+      "no label": 321,
+      "no page in the language": 15,
+      "the English name": 2
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 136,
+     "of": 136,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 33,
+     "of": 136,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "pt": {
+     "labels": 24,
+     "of": 136,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "fr": {
+     "labels": 35,
+     "of": 136,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "de": {
+     "labels": 42,
+     "of": 136,
+     "sharedName": 0,
+     "sameAsEnglish": 7
+    },
+    "it": {
+     "labels": 35,
+     "of": 136,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "nl": {
+     "labels": 28,
+     "of": 136,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "pl": {
+     "labels": 21,
+     "of": 136,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "tr": {
+     "labels": 15,
+     "of": 136,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "id": {
+     "labels": 20,
+     "of": 136,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "ru": {
+     "labels": 37,
+     "of": 136,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 28,
+     "of": 136,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "chess-openings": {
+   "retrieved": "2026-12-23",
+   "items": 386,
+   "lists": {
+    "en-chess-openings": {
+     "count": 147,
+     "floor": 100,
+     "dropped": {
+      "a mark": 43,
+      "held": 3,
+      "no page in the language": 192,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "ar-chess-openings": {
+     "count": 35,
+     "floor": 100,
+     "dropped": {
+      "no label": 344,
+      "no page in the language": 6,
+      "held": 1
+     },
+     "shipped": false
+    },
+    "nl-chess-openings": {
+     "count": 173,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 23,
+      "no label": 183,
+      "a digit": 1,
+      "a mark": 4,
+      "held": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "fr-chess-openings": {
+     "count": 184,
+     "floor": 100,
+     "dropped": {
+      "too long": 6,
+      "no page in the language": 140,
+      "held": 1,
+      "no label": 55
+     },
+     "shipped": true
+    },
+    "de-chess-openings": {
+     "count": 178,
+     "floor": 100,
+     "dropped": {
+      "no label": 184,
+      "no page in the language": 12,
+      "a duplicate": 2,
+      "held": 2,
+      "a mark": 6,
+      "too long": 2
+     },
+     "shipped": true
+    },
+    "id-chess-openings": {
+     "count": 11,
+     "floor": 100,
+     "dropped": {
+      "no label": 372,
+      "a mark": 1,
+      "no page in the language": 2
+     },
+     "shipped": false
+    },
+    "it-chess-openings": {
+     "count": 136,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 35,
+      "a digit": 2,
+      "a mark": 14,
+      "no label": 194,
+      "held": 1,
+      "a duplicate": 3,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "pl-chess-openings": {
+     "count": 58,
+     "floor": 100,
+     "dropped": {
+      "no label": 321,
+      "no page in the language": 5,
+      "held": 1,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "pt-chess-openings": {
+     "count": 94,
+     "floor": 100,
+     "dropped": {
+      "no label": 277,
+      "no page in the language": 11,
+      "too long": 3,
+      "a duplicate": 1
+     },
+     "shipped": false
+    },
+    "ru-chess-openings": {
+     "count": 185,
+     "floor": 100,
+     "dropped": {
+      "a mark": 7,
+      "no page in the language": 8,
+      "a digit": 1,
+      "no label": 183,
+      "held": 2
+     },
+     "shipped": true
+    },
+    "es-chess-openings": {
+     "count": 101,
+     "floor": 100,
+     "dropped": {
+      "too long": 6,
+      "no label": 269,
+      "no page in the language": 9,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "tr-chess-openings": {
+     "count": 90,
+     "floor": 100,
+     "dropped": {
+      "no label": 292,
+      "held": 1,
+      "a mark": 1,
+      "no page in the language": 2
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 147,
+     "of": 147,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 91,
+     "of": 147,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "pt": {
+     "labels": 87,
+     "of": 147,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 121,
+     "of": 147,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "de": {
+     "labels": 111,
+     "of": 147,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 109,
+     "of": 147,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "nl": {
+     "labels": 82,
+     "of": 147,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "pl": {
+     "labels": 55,
+     "of": 147,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "tr": {
+     "labels": 87,
+     "of": 147,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "id": {
+     "labels": 11,
+     "of": 147,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 111,
+     "of": 147,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 28,
+     "of": 147,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "chess-terms": {
+   "retrieved": "2026-12-23",
+   "items": 408,
+   "lists": {
+    "en-chess-terms": {
+     "count": 221,
+     "floor": 100,
+     "dropped": {
+      "in another list": 15,
+      "a digit": 3,
+      "held": 48,
+      "not of the theme": 2,
+      "no page in the language": 109,
+      "too long": 7,
+      "a mark": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "ar-chess-terms": {
+     "count": 74,
+     "floor": 100,
+     "dropped": {
+      "in another list": 15,
+      "a digit": 1,
+      "held": 3,
+      "no label": 286,
+      "no page in the language": 24,
+      "not of the theme": 1,
+      "a mark": 2,
+      "too long": 2
+     },
+     "shipped": false
+    },
+    "nl-chess-terms": {
+     "count": 80,
+     "floor": 100,
+     "dropped": {
+      "in another list": 15,
+      "a digit": 1,
+      "held": 4,
+      "no page in the language": 22,
+      "no label": 284,
+      "too long": 1,
+      "the English name": 1
+     },
+     "shipped": false
+    },
+    "fr-chess-terms": {
+     "count": 94,
+     "floor": 100,
+     "dropped": {
+      "the English name": 5,
+      "in another list": 15,
+      "held": 5,
+      "no page in the language": 107,
+      "a mark": 6,
+      "no label": 173,
+      "too long": 3
+     },
+     "shipped": false
+    },
+    "de-chess-terms": {
+     "count": 116,
+     "floor": 100,
+     "dropped": {
+      "the English name": 10,
+      "in another list": 15,
+      "a digit": 4,
+      "held": 10,
+      "no label": 235,
+      "a mark": 3,
+      "no page in the language": 12,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "id-chess-terms": {
+     "count": 24,
+     "floor": 100,
+     "dropped": {
+      "the English name": 3,
+      "in another list": 15,
+      "a digit": 1,
+      "held": 2,
+      "a mark": 1,
+      "no label": 357,
+      "no page in the language": 4
+     },
+     "shipped": false
+    },
+    "it-chess-terms": {
+     "count": 62,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 9,
+      "the English name": 1,
+      "in another list": 15,
+      "a digit": 1,
+      "held": 4,
+      "no label": 313,
+      "not of the theme": 1,
+      "too long": 1,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "pl-chess-terms": {
+     "count": 52,
+     "floor": 100,
+     "dropped": {
+      "no label": 325,
+      "in another list": 15,
+      "a digit": 1,
+      "held": 3,
+      "no page in the language": 11,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "pt-chess-terms": {
+     "count": 80,
+     "floor": 100,
+     "dropped": {
+      "the English name": 2,
+      "in another list": 15,
+      "held": 1,
+      "no label": 292,
+      "no page in the language": 12,
+      "not of the theme": 1,
+      "a mark": 5
+     },
+     "shipped": false
+    },
+    "ru-chess-terms": {
+     "count": 163,
+     "floor": 100,
+     "dropped": {
+      "in another list": 15,
+      "a digit": 1,
+      "held": 9,
+      "too long": 4,
+      "another script": 7,
+      "no label": 176,
+      "a mark": 10,
+      "no page in the language": 22,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "es-chess-terms": {
+     "count": 97,
+     "floor": 100,
+     "dropped": {
+      "in another list": 15,
+      "held": 8,
+      "no page in the language": 40,
+      "too long": 3,
+      "no label": 240,
+      "a mark": 3,
+      "the English name": 2
+     },
+     "shipped": false
+    },
+    "tr-chess-terms": {
+     "count": 67,
+     "floor": 100,
+     "dropped": {
+      "the English name": 2,
+      "in another list": 15,
+      "a digit": 1,
+      "held": 1,
+      "a mark": 6,
+      "no label": 302,
+      "not of the theme": 1,
+      "no page in the language": 11
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 221,
+     "of": 221,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 92,
+     "of": 221,
+     "sharedName": 0,
+     "sameAsEnglish": 8
+    },
+    "pt": {
+     "labels": 71,
+     "of": 221,
+     "sharedName": 0,
+     "sameAsEnglish": 7
+    },
+    "fr": {
+     "labels": 82,
+     "of": 221,
+     "sharedName": 0,
+     "sameAsEnglish": 15
+    },
+    "de": {
+     "labels": 83,
+     "of": 221,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "it": {
+     "labels": 51,
+     "of": 221,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "nl": {
+     "labels": 61,
+     "of": 221,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "pl": {
+     "labels": 49,
+     "of": 221,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "tr": {
+     "labels": 69,
+     "of": 221,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "id": {
+     "labels": 25,
+     "of": 221,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "ru": {
+     "labels": 125,
+     "of": 221,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 70,
+     "of": 221,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "martial-arts": {
+   "retrieved": "2026-12-23",
+   "items": 350,
+   "lists": {
+    "en-martial-arts": {
+     "count": 273,
+     "floor": 100,
+     "dropped": {
+      "the word filter": 1,
+      "held": 20,
+      "no page in the language": 50,
+      "too long": 4,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "ar-martial-arts": {
+     "count": 62,
+     "floor": 100,
+     "dropped": {
+      "no label": 266,
+      "no page in the language": 15,
+      "too long": 1,
+      "a mark": 2,
+      "held": 4
+     },
+     "shipped": false
+    },
+    "nl-martial-arts": {
+     "count": 69,
+     "floor": 100,
+     "dropped": {
+      "the English name": 16,
+      "no label": 185,
+      "no page in the language": 79,
+      "held": 1
+     },
+     "shipped": false
+    },
+    "fr-martial-arts": {
+     "count": 134,
+     "floor": 100,
+     "dropped": {
+      "the English name": 30,
+      "held": 6,
+      "no label": 152,
+      "another script": 1,
+      "too long": 2,
+      "no page in the language": 23,
+      "a mark": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "de-martial-arts": {
+     "count": 111,
+     "floor": 100,
+     "dropped": {
+      "the English name": 30,
+      "no page in the language": 22,
+      "no label": 184,
+      "held": 3
+     },
+     "shipped": true
+    },
+    "id-martial-arts": {
+     "count": 46,
+     "floor": 100,
+     "dropped": {
+      "the English name": 28,
+      "no label": 255,
+      "too long": 2,
+      "a mark": 1,
+      "no page in the language": 12,
+      "held": 2
+     },
+     "shipped": false
+    },
+    "it-martial-arts": {
+     "count": 134,
+     "floor": 100,
+     "dropped": {
+      "the English name": 27,
+      "no page in the language": 15,
+      "no label": 167,
+      "held": 4,
+      "too long": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "pl-martial-arts": {
+     "count": 62,
+     "floor": 100,
+     "dropped": {
+      "the English name": 9,
+      "no page in the language": 18,
+      "no label": 257,
+      "held": 3,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "pt-martial-arts": {
+     "count": 111,
+     "floor": 100,
+     "dropped": {
+      "the English name": 21,
+      "no page in the language": 17,
+      "held": 4,
+      "no label": 191,
+      "too long": 5,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "ru-martial-arts": {
+     "count": 108,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 24,
+      "no label": 210,
+      "held": 6,
+      "an acronym alone": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "es-martial-arts": {
+     "count": 105,
+     "floor": 100,
+     "dropped": {
+      "the English name": 30,
+      "no page in the language": 24,
+      "no label": 174,
+      "too long": 7,
+      "held": 9,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "tr-martial-arts": {
+     "count": 34,
+     "floor": 100,
+     "dropped": {
+      "the English name": 18,
+      "a mark": 1,
+      "no page in the language": 100,
+      "no label": 192,
+      "too long": 1,
+      "held": 4
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 273,
+     "of": 273,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 99,
+     "of": 273,
+     "sharedName": 0,
+     "sameAsEnglish": 39
+    },
+    "pt": {
+     "labels": 101,
+     "of": 273,
+     "sharedName": 0,
+     "sameAsEnglish": 35
+    },
+    "fr": {
+     "labels": 124,
+     "of": 273,
+     "sharedName": 0,
+     "sameAsEnglish": 43
+    },
+    "de": {
+     "labels": 99,
+     "of": 273,
+     "sharedName": 0,
+     "sameAsEnglish": 25
+    },
+    "it": {
+     "labels": 123,
+     "of": 273,
+     "sharedName": 0,
+     "sameAsEnglish": 43
+    },
+    "nl": {
+     "labels": 60,
+     "of": 273,
+     "sharedName": 0,
+     "sameAsEnglish": 20
+    },
+    "pl": {
+     "labels": 60,
+     "of": 273,
+     "sharedName": 0,
+     "sameAsEnglish": 18
+    },
+    "tr": {
+     "labels": 32,
+     "of": 273,
+     "sharedName": 0,
+     "sameAsEnglish": 14
+    },
+    "id": {
+     "labels": 44,
+     "of": 273,
+     "sharedName": 0,
+     "sameAsEnglish": 16
+    },
+    "ru": {
+     "labels": 101,
+     "of": 273,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 60,
+     "of": 273,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "sports-positions": {
+   "retrieved": "2026-12-23",
+   "items": 275,
+   "lists": {
+    "en-sports-positions": {
+     "count": 135,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 22,
+      "held": 18,
+      "no page in the language": 94,
+      "a digit": 1,
+      "the word filter": 2,
+      "not of the theme": 1,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "ar-sports-positions": {
+     "count": 42,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 2,
+      "a mark": 2,
+      "held": 8,
+      "no page in the language": 91,
+      "no label": 130
+     },
+     "shipped": false
+    },
+    "nl-sports-positions": {
+     "count": 51,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 79,
+      "held": 1,
+      "the English name": 12,
+      "a duplicate": 4,
+      "no label": 127,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "fr-sports-positions": {
+     "count": 87,
+     "floor": 100,
+     "dropped": {
+      "too long": 4,
+      "a duplicate": 36,
+      "held": 8,
+      "the English name": 15,
+      "no page in the language": 51,
+      "no label": 69,
+      "not of the theme": 1,
+      "a mark": 4
+     },
+     "shipped": false
+    },
+    "de-sports-positions": {
+     "count": 73,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 90,
+      "the English name": 24,
+      "a duplicate": 4,
+      "held": 4,
+      "no label": 78,
+      "a mark": 1,
+      "not of the theme": 1
+     },
+     "shipped": false
+    },
+    "id-sports-positions": {
+     "count": 16,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 2,
+      "the English name": 6,
+      "no label": 225,
+      "held": 4,
+      "no page in the language": 19,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "it-sports-positions": {
+     "count": 71,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 15,
+      "held": 4,
+      "no page in the language": 62,
+      "the English name": 17,
+      "no label": 104,
+      "a mark": 1,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "pl-sports-positions": {
+     "count": 52,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 68,
+      "no label": 134,
+      "the English name": 12,
+      "held": 3,
+      "a duplicate": 3,
+      "too long": 1,
+      "a mark": 2
+     },
+     "shipped": false
+    },
+    "pt-sports-positions": {
+     "count": 57,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 14,
+      "a mark": 6,
+      "held": 9,
+      "the English name": 10,
+      "no label": 172,
+      "a duplicate": 4,
+      "too long": 2,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "ru-sports-positions": {
+     "count": 67,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 13,
+      "no page in the language": 82,
+      "held": 5,
+      "no label": 106,
+      "too long": 1,
+      "another script": 1
+     },
+     "shipped": false
+    },
+    "es-sports-positions": {
+     "count": 66,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 8,
+      "no page in the language": 70,
+      "held": 6,
+      "the English name": 7,
+      "no label": 115,
+      "a mark": 2,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "tr-sports-positions": {
+     "count": 33,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 4,
+      "the English name": 3,
+      "no label": 201,
+      "held": 6,
+      "a mark": 7,
+      "no page in the language": 21
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 135,
+     "of": 135,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 58,
+     "of": 135,
+     "sharedName": 0,
+     "sameAsEnglish": 11
+    },
+    "pt": {
+     "labels": 47,
+     "of": 135,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "fr": {
+     "labels": 73,
+     "of": 135,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "de": {
+     "labels": 49,
+     "of": 135,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "it": {
+     "labels": 57,
+     "of": 135,
+     "sharedName": 0,
+     "sameAsEnglish": 13
+    },
+    "nl": {
+     "labels": 39,
+     "of": 135,
+     "sharedName": 0,
+     "sameAsEnglish": 13
+    },
+    "pl": {
+     "labels": 44,
+     "of": 135,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "tr": {
+     "labels": 33,
+     "of": 135,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "id": {
+     "labels": 15,
+     "of": 135,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 62,
+     "of": 135,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 29,
+     "of": 135,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "sports-equipment": {
+   "retrieved": "2026-12-23",
+   "items": 617,
+   "lists": {
+    "en-sports-equipment": {
+     "count": 225,
+     "floor": 100,
+     "dropped": {
+      "held": 204,
+      "not of the theme": 6,
+      "no page in the language": 125,
+      "a digit": 53,
+      "too long": 2,
+      "an acronym alone": 1,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "ar-sports-equipment": {
+     "count": 83,
+     "floor": 100,
+     "dropped": {
+      "held": 43,
+      "no label": 439,
+      "no page in the language": 47,
+      "not of the theme": 2,
+      "a mark": 3
+     },
+     "shipped": false
+    },
+    "nl-sports-equipment": {
+     "count": 111,
+     "floor": 100,
+     "dropped": {
+      "held": 58,
+      "no page in the language": 100,
+      "a mark": 3,
+      "no label": 331,
+      "the English name": 4,
+      "an acronym alone": 1,
+      "a digit": 3,
+      "left out by a reader": 6
+     },
+     "shipped": true
+    },
+    "fr-sports-equipment": {
+     "count": 154,
+     "floor": 100,
+     "dropped": {
+      "held": 77,
+      "the English name": 12,
+      "no page in the language": 88,
+      "not of the theme": 5,
+      "no label": 250,
+      "a mark": 5,
+      "a digit": 20,
+      "an acronym alone": 1,
+      "left out by a reader": 5
+     },
+     "shipped": true
+    },
+    "de-sports-equipment": {
+     "count": 182,
+     "floor": 100,
+     "dropped": {
+      "held": 89,
+      "no page in the language": 80,
+      "not of the theme": 4,
+      "no label": 209,
+      "the English name": 17,
+      "a mark": 7,
+      "a digit": 18,
+      "an acronym alone": 1,
+      "left out by a reader": 10
+     },
+     "shipped": true
+    },
+    "id-sports-equipment": {
+     "count": 68,
+     "floor": 100,
+     "dropped": {
+      "held": 40,
+      "no page in the language": 12,
+      "a mark": 4,
+      "no label": 488,
+      "not of the theme": 1,
+      "the English name": 4
+     },
+     "shipped": false
+    },
+    "it-sports-equipment": {
+     "count": 114,
+     "floor": 100,
+     "dropped": {
+      "held": 53,
+      "no page in the language": 59,
+      "the English name": 12,
+      "no label": 352,
+      "not of the theme": 3,
+      "a mark": 2,
+      "a digit": 15,
+      "an acronym alone": 1,
+      "a duplicate": 1,
+      "too long": 1,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "pl-sports-equipment": {
+     "count": 113,
+     "floor": 100,
+     "dropped": {
+      "held": 54,
+      "no page in the language": 41,
+      "no label": 375,
+      "a mark": 8,
+      "a duplicate": 2,
+      "not of the theme": 3,
+      "a digit": 12,
+      "the English name": 5,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "pt-sports-equipment": {
+     "count": 84,
+     "floor": 100,
+     "dropped": {
+      "held": 49,
+      "no label": 431,
+      "a mark": 3,
+      "no page in the language": 29,
+      "not of the theme": 3,
+      "the English name": 6,
+      "a duplicate": 1,
+      "a digit": 10,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "ru-sports-equipment": {
+     "count": 121,
+     "floor": 100,
+     "dropped": {
+      "held": 56,
+      "no page in the language": 107,
+      "no label": 305,
+      "not of the theme": 2,
+      "a mark": 5,
+      "another script": 5,
+      "a digit": 8,
+      "an acronym alone": 1,
+      "too long": 3,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "es-sports-equipment": {
+     "count": 117,
+     "floor": 100,
+     "dropped": {
+      "held": 69,
+      "no label": 332,
+      "the English name": 13,
+      "no page in the language": 62,
+      "a mark": 7,
+      "not of the theme": 1,
+      "too long": 5,
+      "a digit": 6,
+      "an acronym alone": 1,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "tr-sports-equipment": {
+     "count": 54,
+     "floor": 100,
+     "dropped": {
+      "held": 34,
+      "no label": 500,
+      "no page in the language": 24,
+      "the English name": 2,
+      "not of the theme": 1,
+      "a mark": 1,
+      "a digit": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 225,
+     "of": 225,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 111,
+     "of": 225,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "pt": {
+     "labels": 83,
+     "of": 225,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "fr": {
+     "labels": 137,
+     "of": 225,
+     "sharedName": 0,
+     "sameAsEnglish": 17
+    },
+    "de": {
+     "labels": 150,
+     "of": 225,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "it": {
+     "labels": 105,
+     "of": 225,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "nl": {
+     "labels": 93,
+     "of": 225,
+     "sharedName": 0,
+     "sameAsEnglish": 12
+    },
+    "pl": {
+     "labels": 101,
+     "of": 225,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "tr": {
+     "labels": 53,
+     "of": 225,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 67,
+     "of": 225,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "ru": {
+     "labels": 111,
+     "of": 225,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 80,
+     "of": 225,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "sports-terms": {
+   "retrieved": "2026-12-23",
+   "items": 615,
+   "lists": {
+    "en-sports-terms": {
+     "count": 235,
+     "floor": 100,
+     "dropped": {
+      "in another list": 151,
+      "held": 103,
+      "not of the theme": 4,
+      "no page in the language": 102,
+      "a mark": 3,
+      "a duplicate": 11,
+      "too long": 3,
+      "a digit": 2,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "ar-sports-terms": {
+     "count": 32,
+     "floor": 100,
+     "dropped": {
+      "in another list": 151,
+      "held": 13,
+      "a mark": 10,
+      "no page in the language": 11,
+      "no label": 396,
+      "not of the theme": 2
+     },
+     "shipped": false
+    },
+    "nl-sports-terms": {
+     "count": 102,
+     "floor": 100,
+     "dropped": {
+      "in another list": 151,
+      "held": 22,
+      "no page in the language": 45,
+      "the English name": 23,
+      "no label": 266,
+      "a mark": 1,
+      "not of the theme": 1,
+      "a duplicate": 2,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "fr-sports-terms": {
+     "count": 98,
+     "floor": 100,
+     "dropped": {
+      "in another list": 151,
+      "held": 26,
+      "no page in the language": 33,
+      "the English name": 13,
+      "no label": 279,
+      "a duplicate": 1,
+      "too long": 3,
+      "not of the theme": 2,
+      "a mark": 5,
+      "a digit": 1,
+      "an acronym alone": 1,
+      "left out by a reader": 2
+     },
+     "shipped": false
+    },
+    "de-sports-terms": {
+     "count": 97,
+     "floor": 100,
+     "dropped": {
+      "in another list": 151,
+      "held": 26,
+      "the English name": 24,
+      "no page in the language": 21,
+      "a mark": 8,
+      "no label": 282,
+      "not of the theme": 3,
+      "a digit": 2,
+      "an acronym alone": 1
+     },
+     "shipped": false
+    },
+    "id-sports-terms": {
+     "count": 23,
+     "floor": 100,
+     "dropped": {
+      "in another list": 151,
+      "an acronym alone": 2,
+      "held": 5,
+      "the English name": 8,
+      "no label": 413,
+      "a mark": 6,
+      "no page in the language": 5,
+      "not of the theme": 2
+     },
+     "shipped": false
+    },
+    "it-sports-terms": {
+     "count": 72,
+     "floor": 100,
+     "dropped": {
+      "in another list": 151,
+      "held": 17,
+      "the English name": 15,
+      "no page in the language": 19,
+      "no label": 337,
+      "not of the theme": 2,
+      "a mark": 2
+     },
+     "shipped": false
+    },
+    "pl-sports-terms": {
+     "count": 60,
+     "floor": 100,
+     "dropped": {
+      "in another list": 151,
+      "no page in the language": 14,
+      "no label": 362,
+      "held": 9,
+      "the English name": 7,
+      "a digit": 4,
+      "a mark": 7,
+      "an acronym alone": 1
+     },
+     "shipped": false
+    },
+    "pt-sports-terms": {
+     "count": 47,
+     "floor": 100,
+     "dropped": {
+      "in another list": 151,
+      "held": 12,
+      "no page in the language": 10,
+      "no label": 375,
+      "the English name": 7,
+      "too long": 3,
+      "a mark": 6,
+      "not of the theme": 3,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "ru-sports-terms": {
+     "count": 60,
+     "floor": 100,
+     "dropped": {
+      "in another list": 151,
+      "held": 16,
+      "too long": 1,
+      "no page in the language": 22,
+      "a mark": 12,
+      "no label": 345,
+      "a digit": 3,
+      "not of the theme": 3,
+      "another script": 2
+     },
+     "shipped": false
+    },
+    "es-sports-terms": {
+     "count": 74,
+     "floor": 100,
+     "dropped": {
+      "in another list": 151,
+      "held": 15,
+      "a duplicate": 2,
+      "no page in the language": 25,
+      "no label": 330,
+      "the English name": 8,
+      "not of the theme": 3,
+      "a mark": 4,
+      "too long": 2,
+      "an acronym alone": 1
+     },
+     "shipped": false
+    },
+    "tr-sports-terms": {
+     "count": 30,
+     "floor": 100,
+     "dropped": {
+      "in another list": 151,
+      "no label": 404,
+      "held": 9,
+      "a mark": 4,
+      "no page in the language": 10,
+      "the English name": 2,
+      "not of the theme": 2,
+      "a duplicate": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 235,
+     "of": 235,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 69,
+     "of": 235,
+     "sharedName": 0,
+     "sameAsEnglish": 15
+    },
+    "pt": {
+     "labels": 45,
+     "of": 235,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "fr": {
+     "labels": 88,
+     "of": 235,
+     "sharedName": 0,
+     "sameAsEnglish": 17
+    },
+    "de": {
+     "labels": 83,
+     "of": 235,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "it": {
+     "labels": 60,
+     "of": 235,
+     "sharedName": 0,
+     "sameAsEnglish": 11
+    },
+    "nl": {
+     "labels": 61,
+     "of": 235,
+     "sharedName": 0,
+     "sameAsEnglish": 20
+    },
+    "pl": {
+     "labels": 52,
+     "of": 235,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "tr": {
+     "labels": 31,
+     "of": 235,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "id": {
+     "labels": 23,
+     "of": 235,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "ru": {
+     "labels": 52,
+     "of": 235,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 30,
+     "of": 235,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "exercises": {
+   "retrieved": "2026-12-23",
+   "items": 409,
+   "lists": {
+    "en-exercises": {
+     "count": 227,
+     "floor": 100,
+     "dropped": {
+      "held": 94,
+      "a mark": 1,
+      "not of the theme": 5,
+      "no page in the language": 76,
+      "a digit": 5,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "ar-exercises": {
+     "count": 86,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "no page in the language": 25,
+      "no label": 276,
+      "a mark": 6,
+      "not of the theme": 1
+     },
+     "shipped": false
+    },
+    "nl-exercises": {
+     "count": 105,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 30,
+      "held": 19,
+      "the English name": 17,
+      "no label": 237,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "fr-exercises": {
+     "count": 91,
+     "floor": 100,
+     "dropped": {
+      "held": 32,
+      "the English name": 13,
+      "no page in the language": 28,
+      "too long": 4,
+      "no label": 240,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "de-exercises": {
+     "count": 104,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 23,
+      "held": 26,
+      "the English name": 11,
+      "no label": 240,
+      "a mark": 2,
+      "not of the theme": 1,
+      "left out by a reader": 2
+     },
+     "shipped": true
+    },
+    "id-exercises": {
+     "count": 62,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "no label": 312,
+      "the English name": 9,
+      "no page in the language": 8,
+      "a mark": 2
+     },
+     "shipped": false
+    },
+    "it-exercises": {
+     "count": 105,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 59,
+      "held": 19,
+      "no label": 202,
+      "the English name": 18,
+      "too long": 4,
+      "not of the theme": 1,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pl-exercises": {
+     "count": 55,
+     "floor": 100,
+     "dropped": {
+      "no page in the language": 12,
+      "held": 19,
+      "the English name": 4,
+      "a duplicate": 1,
+      "no label": 316,
+      "a mark": 1,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "pt-exercises": {
+     "count": 102,
+     "floor": 100,
+     "dropped": {
+      "held": 16,
+      "no label": 266,
+      "the English name": 7,
+      "too long": 2,
+      "a duplicate": 2,
+      "no page in the language": 12,
+      "not of the theme": 2
+     },
+     "shipped": true
+    },
+    "ru-exercises": {
+     "count": 78,
+     "floor": 100,
+     "dropped": {
+      "held": 33,
+      "no page in the language": 94,
+      "no label": 200,
+      "not of the theme": 1,
+      "a mark": 3
+     },
+     "shipped": false
+    },
+    "es-exercises": {
+     "count": 90,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 2,
+      "held": 24,
+      "the English name": 19,
+      "no label": 240,
+      "no page in the language": 31,
+      "too long": 1,
+      "not of the theme": 1,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "tr-exercises": {
+     "count": 39,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 1,
+      "held": 8,
+      "no label": 326,
+      "the English name": 11,
+      "no page in the language": 19,
+      "a mark": 1,
+      "not of the theme": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 227,
+     "of": 227,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 90,
+     "of": 227,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "pt": {
+     "labels": 102,
+     "of": 227,
+     "sharedName": 0,
+     "sameAsEnglish": 14
+    },
+    "fr": {
+     "labels": 85,
+     "of": 227,
+     "sharedName": 0,
+     "sameAsEnglish": 16
+    },
+    "de": {
+     "labels": 96,
+     "of": 227,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "it": {
+     "labels": 98,
+     "of": 227,
+     "sharedName": 0,
+     "sameAsEnglish": 14
+    },
+    "nl": {
+     "labels": 97,
+     "of": 227,
+     "sharedName": 0,
+     "sameAsEnglish": 24
+    },
+    "pl": {
+     "labels": 52,
+     "of": 227,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "tr": {
+     "labels": 42,
+     "of": 227,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "id": {
+     "labels": 62,
+     "of": 227,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "ru": {
+     "labels": 74,
+     "of": 227,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 84,
+     "of": 227,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
   }
  }
 }

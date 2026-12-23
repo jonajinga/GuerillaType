@@ -181,3 +181,13 @@ Errors a separate reader was certain of, in about 204 entries of each language:
 | Arabic | 11 | 3 | |
 
 Spanish and Portuguese came out over 5 in 100 after the first reading, so the rest of their names were read and they were measured again. The errors found last were mended after they were counted.
+
+## Sports and games, December 23, 2026
+
+Every list was read whole, the English first, and what did not belong there was held out in every language. Errors a separate reader was certain of, in about 200 entries of each language (110 in Polish), counted before a last mend:
+
+| English | Spanish | French | German | Italian | Portuguese | Dutch | Polish | Russian |
+|---|---|---|---|---|---|---|---|---|
+| 6 | 0 | 2 | 1 | 1 | 0 | 5 | 0 | 0 |
+
+They were mended after they were counted. About 160 entries came in after the sample was drawn, when a fault in the query was mended that had kept out chess, whist, and checkmate; they were read by one reader. Arabic, Indonesian, and Turkish have too few names in every theme.
