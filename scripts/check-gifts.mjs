@@ -41,7 +41,7 @@ console.log("\n## B. The source");
 {
   const sql = read("workers/api/migrations/0117_gifts.sql"), src = read("workers/api/src/social/gifts.ts"), idx = read("workers/api/src/index.ts");
   chk(/CHECK \(ok = 1\)/.test(sql) && /from_id\s+TEXT REFERENCES users\(id\) ON DELETE SET NULL/.test(sql) && /to_id\s+TEXT NOT NULL REFERENCES users\(id\) ON DELETE CASCADE/.test(sql) && /ADD COLUMN gifts INTEGER NOT NULL DEFAULT 1/.test(sql), "migration 0117: checked as it is written, kept by its receiver, gone with them, and the switch on to begin with");
-  chk(/gifts\.give\(/.test(idx) && /gifts\.friends\(/.test(idx) && /gifts\.list\(/.test(idx) && /"open", "guess", "thanks", "name"/.test(idx), "the routes");
+  chk(/gifts\.give\(/.test(idx) && /gifts\.friends\(/.test(idx) && /gifts\.list\(/.test(idx) && ["open", "guess", "thanks", "name"].every((w) => idx.includes(`"/gifts/:id/${w}"`) && idx.includes(`gifts.${w}(`)), "the routes");
   chk(lineFor({ kind: "gift", data: {} }, "BrassKestrel482") === "A friend gave you a present." && /n\.kind === "gift"\) return null/.test(read("workers/api/src/push/send.ts")), "no notification says who gave a present");
   chk(/env\.DB\.batch\(stmts\)/.test(src) && /AND claim = \?2 AND paid = 0/.test(src), "given in one batch, and received once");
   chk(/\*\*Gifts\.\*\*/.test(read("src/privacy.md")) && existsSync(join(ROOT, "src/_includes/partials/guide/gifts.md")), "the privacy page and the guide tell of it");
