@@ -65,14 +65,22 @@ export function field(at, high, x, y) {
 /* ---- the drawing ---- */
 const LINES = 34, COLS = 150, NS = "http://www.w3.org/2000/svg";
 const mk = (t, a, text) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v)); if (text) e.textContent = text; return e; };
-/* Drawn at the width it is given, so its letters are their true size on a phone too. */
-export function drawLand(svg, layout, high) {
-  const W = Math.round(Math.max(300, Math.min(960, svg.clientWidth || 720))), k = Math.max(0.62, Math.min(1, W / 720)), H = Math.round(330 * k);
-  const put = (x, y, h) => { const near = 0.8 + y * 0.2; return [W / 2 + (x - 0.5) * W * 0.9 * near, (96 + y * 205 - h * 92) * k]; };
-  const at = spots(layout), kids = [], tops = Object.entries(high).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c]) => c);
+/* The ground from one row to the next, and the tallest a hill can be. The rows stand
+   far enough apart that a tall hill never covers a letter behind it. */
+const ROW = 115, TALL = 74, BACK = 0.18, LETTER = 30;
+/* Drawn at the width it is given, so its letters are their true size on a phone too.
+   Nothing is cut off: the drawing is as tall as its highest letter, and the ground
+   behind it, need. `room` is the highest each letter will stand, so the page keeps
+   still as the hills move. */
+export function drawLand(svg, layout, high, room = high) {
+  const W = Math.round(Math.max(300, Math.min(960, svg.clientWidth || 720))), k = Math.max(0.84, Math.min(1, W / 720)), at = spots(layout), DEEP = ROW * Math.max(2, new Set(at.map((s) => s.y)).size - 1);
+  const rise = (x, y) => (field(at, room, x, y) * TALL - y * DEEP) * k;
+  const top = Math.ceil(Math.max(...at.flatMap((s) => [rise(s.x, s.y) + LETTER, ...[0.25, 0.5, 0.75, 1].map((b) => rise(s.x, -BACK * b) + 4)]))), H = Math.ceil(top + (1 + BACK) * DEEP * k + 2);
+  const put = (x, y, h) => { const near = 0.8 + y * 0.2; return [W / 2 + (x - 0.5) * W * 0.87 * near, top + (y * DEEP - h * TALL) * k]; };
+  const kids = [], tops = Object.entries(high).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c]) => c);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   for (let j = 0; j < LINES; j++) {
-    const y = -0.18 + (j / (LINES - 1)) * 1.36, pts = []; for (let i = 0; i <= COLS; i++) { const x = -0.05 + (i / COLS) * 1.1, [X, Y] = put(x, y, field(at, high, x, y)); pts.push(`${X.toFixed(1)} ${Y.toFixed(1)}`); }
+    const y = -BACK + (j / (LINES - 1)) * (1 + 2 * BACK), pts = []; for (let i = 0; i <= COLS; i++) { const x = -0.05 + (i / COLS) * 1.1, [X, Y] = put(x, y, field(at, high, x, y)); pts.push(`${X.toFixed(1)} ${Y.toFixed(1)}`); }
     kids.push(mk("path", { d: `M${pts.join("L")}`, class: "land__line" }));
     /* The letters of a row stand on it once the lines behind them are drawn. */
     for (const s of at) if (Math.abs(s.y - y) < 0.68 / (LINES - 1) && high[s.ch] && !kids.some((k) => k.dataset && k.dataset.ch === s.ch)) { const [X, Y] = put(s.x, s.y, field(at, high, s.x, s.y)), t = mk("text", { x: X.toFixed(1), y: (Y - 7).toFixed(1), class: `land__ch${tops.includes(s.ch) ? " land__ch--top" : ""}` }, s.ch); t.dataset.ch = s.ch; kids.push(t); }
@@ -90,15 +98,16 @@ export function mountLand(host, o) {
   if (Object.keys(now).length < 8) { host.append(p("kb-summary", "Type a little more, and the ground will show your letters.")); return; }
   const steps = [...all.map((m) => ({ name: told(m.month), speeds: m.speeds })), { name: "All your typing", speeds: now }], base = middle(Object.values(steps[0].speeds)), svg = mk("svg", { class: "land", role: "img" }), line = p("kb-summary", "");
   let shown = heights(steps.at(-1).speeds, base), raf = 0;
+  const room = {}; for (const s of steps) for (const [c, v] of Object.entries(heights(s.speeds, base))) room[c] = Math.max(room[c] || 0, v);
   const words = (s) => { const r = Object.entries(s.speeds).sort((a, b) => b[1] - a[1]).map(([c]) => c); return `${s.name}. The highest hills are ${r.slice(0, 3).join(", ")}. The lowest ground is ${r.slice(-3).reverse().join(", ")}.`; };
   const show = (i, move) => {
     const to = heights(steps[i].speeds, base), from = shown, t0 = performance.now(); line.textContent = words(steps[i]); svg.setAttribute("aria-label", words(steps[i])); cancelAnimationFrame(raf);
-    if (!move || o.still) { shown = to; drawLand(svg, o.layout, to); return; }
-    const step = () => { const u = Math.min(1, (performance.now() - t0) / 600), e = 1 - (1 - u) ** 3; shown = Object.fromEntries([...new Set([...Object.keys(from), ...Object.keys(to)])].map((c) => [c, (from[c] || 0) + ((to[c] || 0) - (from[c] || 0)) * e])); drawLand(svg, o.layout, shown); if (u < 1) raf = requestAnimationFrame(step); };
+    if (!move || o.still) { shown = to; drawLand(svg, o.layout, to, room); return; }
+    const step = () => { const u = Math.min(1, (performance.now() - t0) / 600), e = 1 - (1 - u) ** 3; shown = Object.fromEntries([...new Set([...Object.keys(from), ...Object.keys(to)])].map((c) => [c, (from[c] || 0) + ((to[c] || 0) - (from[c] || 0)) * e])); drawLand(svg, o.layout, shown, room); if (u < 1) raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);
   };
   host.append(svg);
   if (steps.length > 2) { const l = document.createElement("label"), r = document.createElement("input"); l.className = "land__when"; l.textContent = "Month "; Object.assign(r, { type: "range", id: "land-when", min: "0", max: String(steps.length - 1), step: "1", value: String(steps.length - 1) }); const said = () => r.setAttribute("aria-valuetext", steps[r.value].name); said(); r.addEventListener("input", () => { said(); show(Number(r.value), true); }); l.append(r); host.append(l); }
-  if (typeof ResizeObserver === "function") { let w = 0; new ResizeObserver(() => { if (svg.clientWidth && svg.clientWidth !== w) { w = svg.clientWidth; drawLand(svg, o.layout, shown); } }).observe(svg); }
+  if (typeof ResizeObserver === "function") { let w = 0; new ResizeObserver(() => { if (svg.clientWidth && svg.clientWidth !== w) { w = svg.clientWidth; drawLand(svg, o.layout, shown, room); } }).observe(svg); }
   host.append(line, p("kb-summary", "A hill is a slow key, measured against your own middle speed.")); show(steps.length - 1, false);
 }

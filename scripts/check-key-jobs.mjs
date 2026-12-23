@@ -115,6 +115,25 @@ await p.focus("#wb-layout"); await p.keyboard.press("KeyN"); await quiet();
 chk(new URL(p.url()).pathname === "/keyboard/", "with the jobs shown, a letter pressed in a list is the list's");
 const targets = await p.evaluate(() => [...document.querySelectorAll("#wb-part-keys select, #wb-part-keys button.btn")].filter((e) => e.getBoundingClientRect().height && e.getBoundingClientRect().height < 43.9).map((e) => e.id));
 chk(!targets.length, "every control there is 44 px tall", targets.join());
+/* The closed row says what is set under it: the key and its job, or how many. */
+for (const width of [320, 1280]) {
+  await p.setViewportSize({ width, height: 900 });
+  for (const [kept, more, want] of [
+    [{}, {}, /^None$/],
+    [{ keys: { F9: ["loud"] } }, {}, /^F9: volume up$/],
+    [{ keys: { F9: ["loud", "theme"] } }, {}, /^F9: 2 jobs$/],
+    [{ keys: { F9: ["loud"], F8: ["soft"], KeyG: ["stats"] } }, {}, /^3 keys with a job$/],
+    [{ keys: { KeyN: [] } }, {}, /^1 key with no job$/],
+    [{ keys: { KeyG: ["stats"] }, hold: "ContextMenu" }, { pad: { knobs: { "0:21": "volume" }, pads: {} } }, /^G: stats, hold Menu, a pad of knobs$/],
+  ]) {
+    await setJobs(kept, { pad: { knobs: {}, pads: {} }, ...more }); await quiet();
+    await p.goto(`${BASE}/keyboard/`, { waitUntil: "load" });
+    await p.waitForFunction(() => document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key").length > 20, null, { timeout: 20000 });
+    const row = () => p.evaluate(() => { const d = document.getElementById("wb-part-keys"), v = d.querySelector("[data-value]"), r = v.getBoundingClientRect(); return { open: d.open, text: v.textContent.trim(), whole: v.scrollWidth <= v.clientWidth + 1 && r.left >= 0 && r.right <= innerWidth, wide: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+    let r = await row(); for (let i = 0; i < 20 && !want.test(r.text); i++) { await p.waitForTimeout(100); r = await row(); }
+    chk(!r.open && want.test(r.text) && r.whole && r.wide, `the closed row names what is set, at ${width} px: ${want.source.replace(/[\^$]/g, "")}`, JSON.stringify(r));
+  }
+}
 chk(!errors.length, "no page error", errors.slice(0, 3).join(" | "));
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);

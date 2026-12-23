@@ -1,7 +1,7 @@
 ---
-release: tba-camp-keeper
+release: 785
 date: 2026-12-23
-order: 9810
+order: 817
 title: "A camp outlives the one who made it"
 labels: [friends, games]
 accounts: true

@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 782
 date: 2026-12-23
-order: 1011
+order: 814
 title: "Names that were missing from the word lists"
 labels: [typing-test, library]
 ---

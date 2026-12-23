@@ -4,7 +4,8 @@
    saved.
 
      cursor      moves along a line of words, as it does in the test
-     effect      plays once, as it does on the results card
+     effect      plays once, as it does on the results card; it plays by
+                 itself, too, as its sheet opens
      background  behind your picture, as at the head of the You page
      nameplate   with your own rank and name on it
      lights      on a keyboard, with a few keys pressed

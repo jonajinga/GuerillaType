@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 778
 date: 2026-12-23
-order: 1007
+order: 810
 title: "Lists for spelling, and for the hyphen and the apostrophe"
 labels: [typing-test, library]
 ---

@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 781
 date: 2026-12-23
-order: 1010
+order: 813
 title: "Lists of myth and legend, and lists of faith"
 labels: [typing-test, library]
 ---

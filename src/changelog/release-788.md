@@ -1,7 +1,7 @@
 ---
-release: tba-together
+release: 788
 date: 2026-12-23
-order: 9809
+order: 820
 title: "Your groups on one page"
 labels: [friends, lessons, sharing]
 accounts: true

@@ -53,6 +53,7 @@ import { flagCode, flagSrc, FLAG_DIR } from "../lib/og/flags.js";
 import { contrast, GROUNDS } from "../art/tokens.mjs";
 import { EDGE, LINE, svgOf } from "../art/shop/kit.mjs";
 import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
+import { openShelves } from "./lib/shop-shelves.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = process.env.SITE_DIR ? resolve(process.env.SITE_DIR) : join(ROOT, "_site");
@@ -342,12 +343,11 @@ else {
     for (const [part, test] of [["you", (k) => !k.startsWith("keyboard-") && !k.startsWith("q-") && !typingKind(k)], ["typing", typingKind], ["keyboards", (k) => k.startsWith("keyboard-")], ...(QUARTERS_SHOWN ? [["quarters", (k) => k.startsWith("q-")]] : [])]) {
       const tab = await p.$(`[data-part="${part}"]`);
       if (tab) await tab.click();
-      /* Every shelf to its last card; a drawing is made as its card comes near, so the window is made tall for a moment. */
-      for (let k = 0; k < 60; k++) if (!(await p.evaluate(() => { const b = document.querySelector('[data-depot-panel]:not([hidden]) [data-shelf-all][aria-expanded="false"]'); if (b) b.click(); return !!b; }))) break;
-      await p.waitForTimeout(400);
+      /* A drawing is made as its card comes near, so the window is made tall for a moment. */
       const size = p.viewportSize();
       await p.setViewportSize({ width: size.width, height: 60000 });
-      await settle();
+      const at = await openShelves(p);
+      chk(at.ok, `the Shop, ${NAME[part]}: every shelf opens to its last card`, JSON.stringify(at));
       await p.setViewportSize(size);
       const shown = (await cards()).filter((c) => SHOP_ART[c.id] && test(SHOP_ART[c.id].kind));
       /* The quarters' shelves follow the person's own quarters (a style is for the step they have reached), so what is shown is held, and at least one card is asked for. */
