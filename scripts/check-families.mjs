@@ -73,6 +73,8 @@ const PRIVACY = [
   "your minutes typed this week, your speed and accuracy over your last 30 runs, and whether you have done the work set.",
   "The service keeps only the last summary, and only the person who made the family sees it.",
   "Leave the family deletes your place and your summary at once",
+  "It also keeps when each member joined and when that summary came, which no page shows.",
+  "The name of a class or a family that was closed, or that you were taken out of, for each profile, until it has been shown to you.",
   "A family nobody has visited for a year is deleted within the hour.",
   "Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account.",
   "Signed out, pressing Share, making a progress link and being in a class or a family are the only ways anything about your typing leaves this device",
@@ -84,6 +86,7 @@ const GUIDE = [
   "On a computer where your account is signed in, find the family with its code, press Join without my account, and choose the child's profile or make a new one.",
   "Everyone is told before they join that the person who made the family sees their minutes typed this week, speed and accuracy, and whether they met the family's goal, a number of minutes a week each.",
   "Anyone can leave at any time, and their numbers are deleted at once.",
+  "Someone whose family was closed, or who was taken out of it, is told the next time they open Practice or Join a family.",
 ];
 
 /* ================================================================ A */
@@ -106,6 +109,17 @@ console.log("## A. The shared rules");
   chk(F.weekLine(25.9, 60) === "25 of 60 min" && F.weekLine(25.9, 60, true) === "25/60 min" && F.weekLine(75, 60) === "Goal met: 75 min" && F.weekLine(75, 60, true) === "Goal met: 75 min", "your own week, on Join a family");
   chk(F.untilText("2026-11-23T10:00:00Z") === "Ends November 23" && F.CODE_DAYS === 7, "a code ends in seven days (70.4 A)");
   chk(F.WORDS.told === TOLD, "every member is told what the maker sees (70.3 A)");
+  const mem = new Map();
+  globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+  const N = await import("../src/assets/js/social/closed-place.js").catch(() => null);
+  let told = [];
+  if (N) {
+    N.keepClosed("family", "Quiet Harbor");
+    N.keepClosed("class", "");
+    told = [N.takeClosed("class"), N.takeClosed("family"), N.takeClosed("family"), mem.get(N.CLOSED_KEY) || ""];
+  }
+  delete globalThis.localStorage;
+  chk(J(told) === J(["", "Quiet Harbor was closed, or you were taken out of it. Your numbers there are deleted.", "", ""]), "a closed family's name is kept until it has been said once, and then forgotten", J(told));
 }
 
 /* ================================================================ B */
@@ -156,6 +170,21 @@ console.log("\n## C. The site");
   chk(/\{% if site\.accounts\.enabled %\}<h2 id="families">Families<\/h2>/.test(priv) && !missing.length, "the privacy page's part on families is as pinned, with accounts only", missing.join(" | "));
   const guide = unlink(squash(competePart("families")));
   chk(GUIDE.every((s) => guide.includes(s)), "the guide's sentences are as pinned", GUIDE.filter((s) => !guide.includes(s)).join(" | "));
+  for (const [kind, f] of [["family", "family"], ["class", "class"]]) {
+    chk(read(`src/assets/js/social/${f}-place.js`).includes(`keepClosed("${kind}", place.name, profile.id); keepPlace(null);`)
+      && read(`src/assets/js/pages/${f}-join-page.js`).includes(`takeClosed("${kind}")`), `a ${kind} found gone keeps its name, and Join a ${kind} says it`);
+  }
+  chk(/tellClosed\(src\)/.test(card) && /close\.textContent = "Close"/.test(card) && read("src/assets/js/main.js").includes('localStorage.getItem("tt:closed-places")'), "and so does Practice, with Close, when no place is left");
+  chk(/\.glist__value\.class-code\{[^}]*white-space:nowrap/.test(read("src/assets/css/partials/components/people.css")), "a code stays on one line");
+  chk(!/summaryOf\(m\.summary, m\.week, FAMILY_FIELDS\), at:/.test(read("workers/api/src/social/families.ts")), "the maker is not sent when a member's summary came");
+  chk(/const who = speaker\(\);/.test(fp) && !/buildSummary\(getActive\(\)/.test(fp) && fp.includes('"Not on this device"'), "You is the profile that speaks for the account, or says it is not on this device");
+  chk(joinTpl.indexOf('id="fjoin-start"') > 0 && joinTpl.indexOf('id="fjoin-start"') < joinTpl.indexOf('id="fjoin-leave"') && joinTpl.includes("lessonStages[0].lessons[0].id") && /class="btn btn--primary[^"]*" id="fjoin-start"/.test(joinTpl),
+    "a joined member has Start typing above Leave: the work, or the next lesson");
+  {
+    const w = { kind: "stage", stage: 1 }, first = F.workHref(w, null), done = { lessonBests: Object.fromEntries(C.stageLessons(1).map((id) => [id, {}])) };
+    chk(F.startHref(null, null, null) === first && F.startHref(w, null, null) === first && F.startHref(w, null, done) !== first && F.startHref(w, null, done) === F.workHref({ kind: "stage", stage: 2 }, done), "work already done leads on to the next lesson");
+  }
+  chk(fp.includes("Each member is told when they next open Practice or Join a family.") && cp.includes("Each pupil is told when they next open Practice or Join a class."), "closing says when the members are told");
   const entry = read("src/changelog/release-70.md");
   chk(/^accounts: true$/m.test(entry) && /^order: 85$/m.test(entry) && /^release: 70$/m.test(entry), "70's entry on What's new is about accounts, order 85");
 }
@@ -306,8 +335,8 @@ const keptIn = (p, kind) => p.evaluate((k) => {
     {
       let goal = 60, work = null, codes = 0;
       const members = [
-        { id: "ma", name: "Amber Otter", at: null, summary: { v: 1, wpm: 31.3, acc: 94.4, mins: 75, done: null } },
-        { id: "mb", name: "Calm Finch", at: null, summary: { v: 1, wpm: 22, acc: 90, mins: 10, done: "x".repeat(16) } },
+        { id: "ma", name: "Amber Otter", summary: { v: 1, wpm: 31.3, acc: 94.4, mins: 75, done: null } },
+        { id: "mb", name: "Calm Finch", summary: { v: 1, wpm: 22, acc: 90, mins: 10, done: "x".repeat(16) } },
       ];
       const { ctx, p } = await open((q) => {
         if (q.method === "GET" && q.path === "/families/f1") return { body: { id: "f1", name: "Bright Lantern", code: codes ? "FAM-3456" : "FAM-2493", until: "2026-11-23T10:00:00Z", goal, work, members, max: 12 } };
@@ -327,6 +356,12 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       chk(v.told === "Everyone here was told that you see their minutes, speed and accuracy, and whether they met the goal.", "the maker's page says everyone was told (70.3 A)");
       chk(v.week === "This week, goal 60 minutes each" && v.rows[0][0] === "You" && J(v.rows.slice(1)) === J([["Amber Otter", "75 min, goal met", "31.30 wpm, 94%"], ["Calm Finch", "10 min, 50 to go", "22.00 wpm, 90%"]]),
         "this week: you, then each member's minutes, the goal, speed and accuracy (70.2 A)", J(v.rows));
+      for (const width of [390, 320]) {
+        await p.setViewportSize({ width, height: 844 });
+        const one = await p.evaluate(() => { const e = document.getElementById("family-code"), r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length === 1 && document.documentElement.scrollWidth <= innerWidth; });
+        chk(one, `the code is on one line at ${width} px`);
+      }
+      await p.setViewportSize({ width: 390, height: 844 });
       await p.click("#family-goal-open");
       await p.waitForSelector("#family-goal-sheet[open]", { timeout: 5000 });
       await p.selectOption("#family-goal-pick", "30");
@@ -401,6 +436,32 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       chk(left && left.member === "m".repeat(16) && (await keptIn(p, "family")) === null, "Leave the family, after a typed word, leaves and forgets the place");
       chk(!asked.some((a) => /^\/families\/[^/]+\/me$/.test(a.path)), "and nothing goes by an account it does not have", J(asked.map((a) => a.path)));
       await ctx.close();
+    }
+
+    /* A family closed since the last visit, and what a joined child can press. */
+    {
+      const place = { v: 1, places: { default: { family: "f1", member: "m".repeat(16), key: "k".repeat(43), name: "Quiet Harbor", me: "Calm Finch", goal: 60, work: null } } };
+      const kept = { signedIn: false, url: "/families/join/", init: `localStorage.setItem(${J(STORE)}, ${J(J(place))})` };
+      const line = "Quiet Harbor was closed, or you were taken out of it. Your numbers there are deleted.";
+      {
+        const { ctx, p } = await open((q) => (q.path === "/family-members/me" ? { body: { family: "f1", name: "Quiet Harbor", me: "Calm Finch", goal: 60, work: null } } : null), kept);
+        await p.waitForSelector("#fjoin-place:not([hidden])", { timeout: 10000 }).catch(() => {});
+        const b = await p.evaluate(() => { const a = document.getElementById("fjoin-start"), l = document.getElementById("fjoin-leave"); return a && { text: a.textContent.trim(), href: a.getAttribute("href"), above: !!(a.compareDocumentPosition(l) & 4), seen: a.offsetParent !== null }; });
+        chk(b && b.text === "Start typing" && b.seen && b.above && b.href === F.startHref(null, null, null), "joined with no work set: Start typing, to the first lesson", J(b));
+        await ctx.close();
+      }
+      {
+        const gone = (q) => (q.path === "/family-members/me" ? { status: 404, body: { error: "gone", message: F.WORDS.gone } } : null);
+        const { ctx, p } = await open(gone, { ...kept, url: "/practice/" });
+        await p.waitForSelector("#family-work-closed", { timeout: 10000 }).catch(() => {});
+        chk((await p.textContent("#family-work-closed p").catch(() => "")) === line, "Practice says once that the family was closed");
+        await p.click("#family-work-closed button").catch(() => {});
+        const left = await p.$("#family-work-closed");
+        await p.goto(`${B}/families/join/`, { waitUntil: "load" });
+        await p.waitForTimeout(500);
+        chk(!left && !(await p.isVisible("#fjoin-status")) && await p.isVisible("#fjoin-form"), "Close takes the line away, and it is not said again");
+        await ctx.close();
+      }
     }
 
     /* A member 13 or older joins with their account. */

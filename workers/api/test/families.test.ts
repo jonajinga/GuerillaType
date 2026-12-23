@@ -128,7 +128,7 @@ describe("what the maker sees (70.2 A)", () => {
     expect(ok.status).toBe(200);
     expect(await ok.json()).toEqual({ family: f.id, name: f.name, me: c.me, goal: 60, work: null });
     const v = await view(t, f.id);
-    expect(v.members).toEqual([{ id: c.member, name: c.me, summary: { v: 1, wpm: 31.3, acc: 94.4, mins: 25, done: null }, at: expect.any(String) }]);
+    expect(v.members).toEqual([{ id: c.member, name: c.me, summary: { v: 1, wpm: 31.3, acc: 94.4, mins: 25, done: null } }]);
     expect((await call("GET", `/families/${f.id}`, o.h)).status).toBe(404);
   });
 

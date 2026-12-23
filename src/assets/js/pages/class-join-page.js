@@ -17,6 +17,7 @@ import { wireOpens } from "../util/opens.js";
 import { getActive } from "../profiles.js";
 import { keepPlace, keptPlace, sendSummary } from "../social/class-place.js";
 import { wentNow } from "../social/send-soon.js";
+import { takeClosed } from "../social/closed-place.js";
 import { WORDS, miswritten, normalizeCode, workDone, workHref, workText } from "../social/classes.js";
 
 let api = null;
@@ -135,7 +136,8 @@ export function mountClassJoin() {
     }
   });
 
-  refresh();
+  /* A closed class, found out now or on an earlier page, named once. */
+  refresh().then(() => { const t = takeClosed("class"); if (t) say(t); });
 
   /* The teacher's link carries the code: the box is filled and the class
      found, and the code leaves the address. */

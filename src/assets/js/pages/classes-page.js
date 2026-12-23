@@ -351,7 +351,7 @@ export function mountClass() {
     const { confirmModal } = await import("../util/modal.js");
     const ok = await confirmModal({
       title: `Close ${data.name}?`,
-      message: "The class and every pupil's numbers are deleted for good. Pupils see that the class was closed.",
+      message: "The class and every pupil's numbers are deleted for good. Each pupil is told when they next open Practice or Join a class.",
       confirmLabel: "Close the class",
       danger: true,
       typed: "close",

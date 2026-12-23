@@ -24,7 +24,7 @@ import {
    with the code and no account, as a pupil joins a class, and their
    browser keeps a key. Each member's browser sends their summary
    (minutes this week, speed and accuracy, and whether the work is done;
-   70.2 A), which only the maker sees; the maker can set the same kinds
+   70.2 A), which only the maker sees, and not when it came; the maker can set the same kinds
    of work as a teacher. Anyone can leave at any time, and their summary
    goes at once. A family is kept until its maker closes it or deletes
    their account, or for KEEP_DAYS days after anyone last visited it.
@@ -171,9 +171,9 @@ export async function get(request: Request, env: Env, ctx: ExecutionContext, id:
   await ensureFamilies(env);
   const f = await ownFamily(env, id, user.id);
   await visit(env, id).run();
-  const rows = await env.DB.prepare(`SELECT id, name, summary, week, at FROM family_members WHERE family_id = ? ORDER BY name`)
-    .bind(id).all<{ id: string; name: string; summary: string | null; week: string | null; at: string | null }>();
-  const members = (rows.results ?? []).map((m) => ({ id: m.id, name: m.name, summary: summaryOf(m.summary, m.week, FAMILY_FIELDS), at: m.at }));
+  const rows = await env.DB.prepare(`SELECT id, name, summary, week FROM family_members WHERE family_id = ? ORDER BY name`)
+    .bind(id).all<{ id: string; name: string; summary: string | null; week: string | null }>();
+  const members = (rows.results ?? []).map((m) => ({ id: m.id, name: m.name, summary: summaryOf(m.summary, m.week, FAMILY_FIELDS) }));
   return json({ id: f.id, name: f.name, ...liveCode(f), goal: f.goal, work: workOf(f), members, max: MAX_MEMBERS }, request, env, {
     headers: { "Cache-Control": "private, no-store" },
   });

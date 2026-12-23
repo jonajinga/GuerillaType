@@ -232,6 +232,8 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
 .class-large .dialog__body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-5);text-align:center}
 .class-large__at{margin:0;font-size:clamp(1.25rem,min(6vw,11vh),4.5rem);line-height:1.2;overflow-wrap:anywhere}
 .class-large__code{margin:0;font-size:clamp(2.75rem,min(15vw,30vh),12rem);font-weight:var(--fw-bold);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+/* A code is read out or copied whole: the name beside it wraps instead. */
+.glist__value.class-code{flex:none;max-width:none;white-space:nowrap}
 .class-work{display:flex;flex-direction:column;gap:var(--space-2);margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--rule);border-radius:var(--radius-lg);background:var(--bg-0)}
 .class-work__top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}
 .class-work__title{margin:0;font-size:var(--fs-300);font-weight:var(--fw-semibold)}

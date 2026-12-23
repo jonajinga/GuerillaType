@@ -39,6 +39,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA: a closed family says so (2026-12-23)
+
+- A browser that finds its family or class gone keeps the name under tt:closed-places (social/closed-place.js) and says it once, on Practice or the Join page.
+- A family's and a class's code no longer breaks over two lines.
+- GET /families/:id no longer answers when each member's summary came; no page used it. The privacy page says what is kept.
+- The maker's You row comes from the profile that speaks for the account, or reads Not on this device.
+- Join a family has a Start typing button for a member: the work set while it is to be done, then the first lesson not passed yet (startHref, social/classes.js).
+
 ## Release TBA: summaries go together (2026-12-23)
 
 - A pupil's run wrote three rows (the summary, the class's visit, and the visit's index). The visit is written once a day for a family as for a class (visit(), social/families.ts), the browser sends at most every five minutes (social/send-soon.js), and a summary or a camp week that says nothing new writes no row (classes.ts, families.ts, putTime in groups.ts).

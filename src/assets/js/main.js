@@ -104,6 +104,14 @@ if (document.querySelector('meta[name="gt-api"]')) {
       if (slug) m.countPassages(slug, d.ch, [d.para]);
     }).catch(() => {});
   });
+  /* A family or a class that was closed is said once on Practice
+     (social/closed-place.js), when no place may be left to load the
+     card below. */
+  if (["practice", "index", "home"].includes(document.body.dataset.page)) {
+    let closed = false;
+    try { closed = !!localStorage.getItem("tt:closed-places"); } catch {}
+    if (closed) import("./social/class-work-card.js").then((m) => m.mountWorkCards()).catch(() => {});
+  }
   /* Classes (release 75): a pupil needs no account, so this is not tied
      to signing in. Only when this browser keeps a place in a class
      (social/class-place.js): the class's work at the top of Practice,

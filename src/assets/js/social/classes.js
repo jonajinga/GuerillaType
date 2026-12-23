@@ -156,6 +156,13 @@ export function workHref(w, profile) {
   if (w.kind === "training") return "/practice/?mode=letters";
   return "/practice/?mode=adaptive";
 }
+/* What to press next: the work while it is still to be done, and then the
+   course's first lesson not passed yet. */
+export function startHref(w, at, profile) {
+  if (w && !workDone(w, at, profile)) return workHref(w, profile);
+  const passed = passedSet(profile), ids = STAGES.flatMap(stageIds);
+  return `/practice/?lesson=${ids.find((id) => !passed.has(id)) ?? ids[0]}`;
+}
 
 /* A summary's parts: a class's (S.4 A), and a family's (70.2 A). */
 export const CLASS_FIELDS = ["acc", "done", "keys", "lessons", "mins", "v", "wpm"];

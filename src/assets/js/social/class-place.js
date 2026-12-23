@@ -11,13 +11,15 @@
    summary.js) and sends it, and keeps what the service says back. It is
    called when the Classes pages and Practice open with a place kept, and
    after a run (main.js); a class that was closed, or a pupil taken out
-   of it, forgets the place. Nothing here loads unless a place is kept,
+   of it, forgets the place, and keeps its name to say so once
+   (social/closed-place.js). Nothing here loads unless a place is kept,
    and the build without accounts has no way to make one. */
 
 import { getActive } from "../profiles.js";
 import { buildSummary } from "../stats/class-summary.js";
 import { workDone } from "./classes.js";
 import { placeStore } from "./places.js";
+import { keepClosed } from "./closed-place.js";
 
 export const STORE_KEY = "tt:classes";
 const store = placeStore(STORE_KEY, "class");
@@ -54,7 +56,7 @@ export async function sendSummary(keepalive = false) {
     keepPlace(next);
     return next;
   } catch (e) {
-    if (m.gone(e)) { keepPlace(null); return { gone: true }; }
+    if (m.gone(e)) { keepClosed("class", place.name, profile.id); keepPlace(null); return { gone: true }; }
     throw e;
   }
 }

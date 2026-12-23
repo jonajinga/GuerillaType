@@ -31,7 +31,7 @@ The teacher can set one piece of work at a time, a lesson stage, a test, Trainin
 
 ### Leave or close a class
 
-A pupil can leave at any time, and their numbers are deleted at once. A class is kept until its teacher closes it, or for a year after anyone last visited it. The teacher can take a pupil out, or close the class, which deletes it and every pupil's numbers for good.
+A pupil can leave at any time, and their numbers are deleted at once. A class is kept until its teacher closes it, or for a year after anyone last visited it. The teacher can take a pupil out, or close the class, which deletes it and every pupil's numbers for good. A pupil whose class was closed, or who was taken out of it, is told the next time they open Practice or Join a class.
 
 ### For pupils under 13
 

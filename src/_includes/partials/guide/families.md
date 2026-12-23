@@ -20,4 +20,4 @@ The person who made it can set one piece of work, as a teacher can. [Classes](/g
 
 ### Leave or close a family
 
-Anyone can leave at any time, and their numbers are deleted at once. Closing the family deletes it and every member's numbers for good. A family is kept until the person who made it closes it, or for a year after anyone last visited it.
+Anyone can leave at any time, and their numbers are deleted at once. Closing the family deletes it and every member's numbers for good. Someone whose family was closed, or who was taken out of it, is told the next time they open Practice or Join a family. A family is kept until the person who made it closes it, or for a year after anyone last visited it.

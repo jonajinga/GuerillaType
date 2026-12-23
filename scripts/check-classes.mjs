@@ -537,7 +537,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       const { ctx, p } = await open((q) => (q.path === "/pupils/me" ? { status: 404, body: { error: "gone", message: "This class was closed, or you were taken out of it." } } : null),
         { signedIn: false, url: "/classes/join/", init: `localStorage.setItem(${J(PLACE_KEY)}, ${J(J(place))})` });
       await p.waitForFunction(() => !document.getElementById("join-status").hidden, null, { timeout: 10000 }).catch(() => {});
-      chk((await p.textContent("#join-status")) === "This class was closed, or you were taken out of it." && await p.isVisible("#join-form") && (await keptIn(p, "class")) === null && (await p.evaluate((k) => localStorage.getItem(k), PLACE_KEY)) === null,
+      chk((await p.textContent("#join-status")) === "Quiet Otters was closed, or you were taken out of it. Your numbers there are deleted." && await p.isVisible("#join-form") && (await keptIn(p, "class")) === null && (await p.evaluate((k) => localStorage.getItem(k), PLACE_KEY)) === null,
         "a class that was closed says so, and forgets the place");
       await ctx.close();
     }

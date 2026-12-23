@@ -10,11 +10,16 @@
    on Practice as it opens with no test named in its address, so a lesson
    or test the card started is not crowded by it. Each card is drawn at
    once from what the service last said, then the summary is sent and
-   the card follows the answer. */
+   the card follows the answer.
+
+   Where the class or the family was closed, or you were taken out, one
+   quiet line takes the card's place, once, with Close
+   (social/closed-place.js). */
 
 import { getActive } from "../profiles.js";
 import { workDone, workHref, workText } from "./classes.js";
 import { wentNow } from "./send-soon.js";
+import { takeClosed } from "./closed-place.js";
 
 const SOURCES = [
   { id: "class-work", key: "tt:classes", kind: "class", title: "From your class", by: "Your teacher set it.", load: () => import("./class-place.js") },
@@ -56,18 +61,45 @@ function draw(src, place) {
   const next = card(src, place);
   if (old && next) { old.replaceWith(next); return; }
   if (old) { old.remove(); return; }
-  if (!next) return;
-  /* Under the heading, and under the class's card when there is one. */
-  const before = src.id === "family-work" && document.getElementById("class-work");
-  const h = document.getElementById("tt-heading");
-  if (before) before.after(next);
-  else if (h && h.parentNode === host) h.after(next);
-  else host.prepend(next);
+  if (next) put(src, host, next);
 }
 
-export async function mountWorkCards() {
+/* Under the heading, and under the class's card when there is one. */
+function put(src, host, el) {
+  const before = src.id === "family-work" && document.getElementById("class-work");
+  const h = document.getElementById("tt-heading");
+  if (before) before.after(el);
+  else if (h && h.parentNode === host) h.after(el);
+  else host.prepend(el);
+}
+
+/* The name is forgotten as the line is drawn, so it shows once. */
+function tellClosed(src) {
+  const host = document.querySelector(".practice-page");
+  const line = host ? takeClosed(src.kind) : "";
+  if (!line) return;
+  const sec = document.createElement("section");
+  sec.className = "class-work";
+  sec.id = `${src.id}-closed`;
+  const what = document.createElement("p");
+  what.className = "class-work__what";
+  what.textContent = line;
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "btn class-work__go";
+  close.textContent = "Close";
+  close.addEventListener("click", () => sec.remove());
+  sec.append(what, close);
+  put(src, host, sec);
+}
+
+/* main.js may ask twice, for a place and for a closed one: once is run. */
+let mounted = null;
+export const mountWorkCards = () => (mounted ||= mount());
+async function mount() {
   if (location.search) return;
   for (const src of SOURCES) {
+    tellClosed(src);
     let has = false;
     try { has = !!localStorage.getItem(src.key); } catch {}
     /* The profile's place (release 249, social/places.js). */
@@ -77,7 +109,7 @@ export async function mountWorkCards() {
     const place = m.keptPlace();
     if (!place) continue;
     draw(src, place);
-    m.sendSummary().then((p) => { if (p) wentNow(src.kind); draw(src, p && !p.gone ? p : null); }).catch(() => {});
+    m.sendSummary().then((p) => { if (p) wentNow(src.kind); draw(src, p && !p.gone ? p : null); tellClosed(src); }).catch(() => {});
   }
 }
 /* Release 75's name for it. */
