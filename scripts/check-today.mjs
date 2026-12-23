@@ -450,7 +450,7 @@ if (B) {
     under: document.getElementById("today-date").getBoundingClientRect().top >= document.getElementById("today-title").getBoundingClientRect().bottom,
     day: document.getElementById("today").dataset.day,
     height: document.querySelector("#today .glist").getBoundingClientRect().height,
-    rows: [...document.querySelectorAll("#today a.glist__row")].map((a) => ({
+    rows: [...document.querySelectorAll("#today .today-page__list a.glist__row")].map((a) => ({
       id: a.id, href: a.getAttribute("href"), kind: a.querySelector("[data-today-kind]").textContent,
       icon: (a.querySelector("[data-today-icon] svg")?.getAttribute("class") || "").replace("icon icon--", ""),
       name: a.querySelector("[data-today-pick]")?.textContent ?? null, cite: a.querySelector("[data-today-pick] cite")?.textContent ?? null,
@@ -548,7 +548,7 @@ if (B) {
         count: document.querySelector("#today-count [aria-hidden]")?.textContent ?? null,
         said: document.querySelector("#today-count .visually-hidden")?.textContent ?? null,
         start: (() => { const a = document.getElementById("today-start"); if (a.hidden) return null; const r = document.createRange(); r.selectNodeContents(a); return [a.textContent.trim(), a.getAttribute("href"), new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1]; })(),
-        rows: [...document.querySelectorAll("#today a.glist__row")].map((a) => ({
+        rows: [...document.querySelectorAll("#today .today-page__list a.glist__row")].map((a) => ({
           slot: a.id.replace("today-", ""), href: a.getAttribute("href"), typed: a.hasAttribute("data-typed"), next: a.hasAttribute("data-next"),
           time: (() => { const t = a.querySelector("[data-today-time]"); return t && !t.hidden ? t.textContent : null; })(),
           said: a.querySelector("[data-today-typed]").textContent, check: !!a.querySelector("[data-today-go] .icon--check"), chevron: !!a.querySelector("[data-today-go] .icon--chevron-right"),
@@ -628,7 +628,7 @@ if (B) {
     await q.goto(`${B}/today/?day=${past}`, { waitUntil: "load" });
     await q.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
     const pastWant = pickOf(JSON.parse(fs.readFileSync(path.join(SITE, monthFile(parseDay(past))), "utf8")), parseDay(past)).p;
-    const pastPage = await q.evaluate(() => ({ date: document.getElementById("today-date").textContent, day: document.getElementById("today").dataset.day, count: document.querySelector("#today-count [aria-hidden]").textContent, hrefs: [...document.querySelectorAll("#today a.glist__row")].map((a) => a.getAttribute("href")), current: document.querySelector("#today-week [aria-current]")?.dataset.day, start: !document.getElementById("today-start").hidden }));
+    const pastPage = await q.evaluate(() => ({ date: document.getElementById("today-date").textContent, day: document.getElementById("today").dataset.day, count: document.querySelector("#today-count [aria-hidden]").textContent, hrefs: [...document.querySelectorAll("#today .today-page__list a.glist__row")].map((a) => a.getAttribute("href")), current: document.querySelector("#today-week [aria-current]")?.dataset.day, start: !document.getElementById("today-start").hidden }));
     chk(pastPage.date === dateLine(parseDay(past)) && pastPage.day === past && pastPage.count === "0/6" && pastPage.start && pastPage.current === past && pastWant.every((w, i) => pastPage.hrefs[i] === withPick(w.href, past, w.s)), "a past day's address shows that day's date, its set, its own marks, and its ring marked", JSON.stringify(pastPage).slice(0, 400));
     const tomorrow = dayKey(new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + 1));
     await q.goto(`${B}/today/?day=${tomorrow}`, { waitUntil: "load" });
