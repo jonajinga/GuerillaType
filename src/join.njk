@@ -4,6 +4,7 @@
   title: "Join",
   description: "Type a code from a teacher or from someone in your family. No account is needed.",
   pageSlug: "join",
+  hideBreadcrumbs: true,
   hidePageHeader: true,
   eleventyComputed: {
     permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/join/" : false),
@@ -19,7 +20,7 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/you/code-box.njk" as box %}
 <div class="you-page" data-you-page="join">
-  {{ you.itemTitle("Join", "anyjoin-help", "How a code works", "classes") }}
+  {{ you.title("Join", "You", "/menu/you/", "anyjoin-help", "How a code works", "classes") }}
   {{ box.codeBox("The code you were given") }}
   {{ you.help("anyjoin-help", "How a code works", [
     ["A code", "Three letters and four numbers, such as QTR-4827, from your teacher or from someone in your family."],

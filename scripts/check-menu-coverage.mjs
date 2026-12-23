@@ -1463,7 +1463,7 @@ const ROWS = [
     /* Release 407: the menu's three rows alone come first (panelOnly). */
     ["compete", "Leaderboards", ["60 seconds", "15 seconds", "Daily 50 words", "Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Game boards", "Endless boards"]],
     ["compete", "This week", ["Weekly hour", "Your rival"]],
-    ["you", "Together", ["Together", "Join with a code", "Teams"]],
+    ["you", "Together", ["Together", "Join", "Teams", "Camps", "Classes", "Families"]],
     ["you", "People", ["Friends", "Duels", "Discover", "Books together", "Your public page"]],
   ] : []),
   /* Ideas and problems is the Assembly since 22 November 2026 (the owner),
@@ -1499,11 +1499,14 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
   const want = games;
   const gamesRows = rowsOf(HOLDER, "Games");
   /* With accounts the group shows the first two games and All games (Missions
-     left it for You, release 407); the other games are marked searchOnly,
-     and no other item anywhere is. */
+     left it for You, release 407); the other games are marked searchOnly.
+     So are Camps, Classes, and Families, which Together holds since it
+     took the place of their rows (the owner, December 23, 2026), and no
+     other item anywhere is. */
+  const VIA_TOGETHER = ["/camps/", "/classes/", "/families/"];
   const PAST_FOUR = ["fireworks"];
   const quiet = panelItems.filter((i) => i.searchOnly).map((i) => i.href);
-  chk(JSON.stringify(quiet) === JSON.stringify(site.accounts.enabled ? want.slice(2).map((g) => g.url) : want.filter((g) => PAST_FOUR.includes(g.id)).map((g) => g.url)), "G. the only items kept off a section's page are Compete's games after the first two, and Play's past the fourth of a block, which All games holds (release 385)", quiet.join(" "));
+  chk(JSON.stringify(quiet) === JSON.stringify(site.accounts.enabled ? [...want.slice(2).map((g) => g.url), ...VIA_TOGETHER] : want.filter((g) => PAST_FOUR.includes(g.id)).map((g) => g.url)), "G. the only items kept off a section's page are Compete's games after the first two, and Play's past the fourth of a block, which All games holds (release 385), and the three kinds of group, which Together holds", quiet.join(" "));
   chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && !inPlay.includes("/you/missions/") && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
     `G. ${HOLDER === "play" ? "Play's" : "Compete's"} Games holds every game, in games.js's order, and All games, and not Missions, which is You's now (release 407; the owner, December 10, 2026), and Learn holds none (release 125)`, gamesRows.join(", "));
   /* What the header's menu shows of the games (release 407): Compete's Games
@@ -1637,8 +1640,14 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
        not grow with every game: each of Compete's games is on Games. */
     const viaGames = (s, g, i) => i.searchOnly || (s.id === "compete" && g.id === "games" && i.href !== "/games/");
     const onGames = hrefsIn(await readFile(join(ROOT, "games", "index.html"), "utf8"));
+    const together = site.accounts.enabled ? hrefsIn(await readFile(join(ROOT, "together", "index.html"), "utf8")) : new Set();
     for (const g of sec.groups) for (const i of g.items) {
       seen++;
+      /* A kind of group is on Together, which the section's page opens. */
+      if (sec.id === "you" && g.id === "together" && i.searchOnly) {
+        if (!(together.has(i.href) && there.has("/together/"))) missingFrom.push(`/together/ lacks ${i.label} (${i.href})`);
+        continue;
+      }
       if (i.panelOnly ? !there.has(i.href) : viaGames(sec, g, i) ? !(onGames.has(i.href) && there.has("/games/")) : i.href !== sec.page.href && !there.has(i.href)) missingFrom.push(`${viaGames(sec, g, i) ? "/games/" : sec.page.all || sec.page.href} lacks ${i.label} (${i.href})`);
     }
   }
@@ -1896,7 +1905,7 @@ console.log("\n## K. One name, one way back");
            lists the games with their modes and your bests. With accounts
            the games are Compete's (release 385): a game and Missions
            still go back to Games, and Games goes back to Compete. */
-        const want = s.id === "play" || (s.id === "compete" && g.id === "games" && i.href !== "/games/") ? ["Games", "/games/"] : [s.label, s.page.href];
+        const want = s.id === "you" && g.id === "together" && i.searchOnly ? ["Together", "/together/"] : s.id === "play" || (s.id === "compete" && g.id === "games" && i.href !== "/games/") ? ["Games", "/games/"] : [s.label, s.page.href];
         if (back[1] !== want[1] || text(back[2]) !== want[0]) wrongBack.push(`${i.label}: ${text(back[2])} -> ${back[1]}, wanted ${want[0]} -> ${want[1]}`);
       }
     }

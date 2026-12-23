@@ -82,7 +82,7 @@
   "accounts": true
  },
  "/join/": {
-  "title": "Join with a code",
+  "title": "Join",
   "description": "Type the code from your teacher or your family, with no account needed, and join.",
   "accounts": true
  },

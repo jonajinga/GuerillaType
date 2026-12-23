@@ -19,7 +19,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release TBA (together): one page for your groups (2026-12-23)
 
-- /together/ (src/your-groups.njk, pages/your-groups-page.js): the one next thing, a card for each camp, class, and family, one box for any code, and the way to each kind. It takes the place of the three rows in the You menu, by the owner's decision of December 23, 2026; search still finds each by name. Join with a code and Teams stand beside it, so the menu's two columns stay even.
+- /together/ (src/your-groups.njk, pages/your-groups-page.js): the one next thing, a card for each camp, class, and family, one box for any code, and the way to each kind. It takes the place of the three rows in the You menu, by the owner's decision of December 23, 2026; search still finds each by name. Join and Teams stand beside it, so the menu's two columns stay even.
 - /join/ is one short address for any code. POST /join/find (social/join.ts) says whether a code is a class's or a family's and its name, in one batch of two reads, on the limits a class's code has. The page of that kind then opens with the code in it, since each says what is seen before anyone joins.
 - A class's page, its lesson, and its link give /join/. Join a family takes ?code= as Join a class does.
 - The new gate, `your-groups`.

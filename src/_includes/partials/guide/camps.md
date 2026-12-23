@@ -4,7 +4,7 @@ A camp is up to eight friends together, and the site names it. [Camps](/camps/) 
 
 ### Camps, classes, and families on one page
 
-[Together](/together/), under You, shows your camps, classes, and families on one page. At the top is the next thing to do: the work your teacher set, your turn in a relay, or a fire that is not lit yet. Each has a card, and one box takes any code, from a teacher or from your family. [Join with a code](/join/) is the same box on a page of its own, and its address is short enough to say aloud. A camp never learns that you are in a class or a family, and they never learn of the camp.
+[Together](/together/), under You, shows your camps, classes, and families on one page. At the top is the next thing to do: the work your teacher set, your turn in a relay, or a fire that is not lit yet. Each has a card, and one box takes any code, from a teacher or from your family. [Join](/join/) is the same box on a page of its own, and its address is short enough to say aloud. A camp never learns that you are in a class or a family, and they never learn of the camp.
 
 ### Make a camp
 
