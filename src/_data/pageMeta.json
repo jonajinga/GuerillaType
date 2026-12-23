@@ -86,6 +86,14 @@
   "description": "Type the code from your teacher or your family, with no account needed, and join.",
   "accounts": true
  },
+ "/picture-stories/": {
+  "title": "Picture stories",
+  "description": "Type a short story and watch its picture answer each word: a crow flies in, a pebble falls, and the water rises. Nothing counts down."
+ },
+ "/picture-stories/play/": {
+  "title": "A picture story",
+  "description": "Type a short story one word at a time while its picture moves with you. A wrong key only waits for the right one."
+ },
  "/together/": {
   "title": "Together",
   "description": "See your camps, classes, and families on one page, with the next thing to do, and join another with a code.",

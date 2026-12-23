@@ -6007,7 +6007,7 @@
     "sha": "20224a23fa1101e3462aaa6eafcf43368900391291e9ef4bf0c0930ed12f4406",
     "fp": {
       "off": {
-        "hash": "b1fd40a3f5be9f104403bc69acc6c0e2a32f3a3d9209511780bf15d8cfd384f6",
+        "hash": "9d2377d95dc2c267588173ff4f1ae5695dddc0109c394657e2abb3766c091892",
         "n": 33,
         "texts": [
           "Course",
@@ -6024,7 +6024,7 @@
         ]
       },
       "on": {
-        "hash": "ac7ec34d63401ca294c1f794b654316c38f843caabc55c620ea53a580c59ccc9",
+        "hash": "b9e3f3bcf19122c0bc31bc8470fa46c492af5cf1d8b54939f9a52c0d0c3093ae",
         "n": 33,
         "texts": [
           "Course",
@@ -6050,7 +6050,7 @@
     "sha": "4b7da9ddbb4721da97d61a55dc7a24b6f8b00895d8d5d508ef23964179ac7065",
     "fp": {
       "off": {
-        "hash": "11838a773ab64a675323a75755303a8148cac78cf4090a6470fbb7073f84ada1",
+        "hash": "ac93d1167c6e55d0f1ed02c2e99076ae6c8ab6196a2d79d19087414371f754b2",
         "n": 33,
         "texts": [
           "Course",
@@ -6067,7 +6067,7 @@
         ]
       },
       "on": {
-        "hash": "a885d5caaac8692777fa2dc4c206321ea6c4c43bb36b573274e58f7dbdef4605",
+        "hash": "3c723090f94d1120c3560be533255461a42468426b2a68ca94f881745475e952",
         "n": 33,
         "texts": [
           "Course",
@@ -6093,7 +6093,7 @@
     "sha": "5d0a83fe61553969e29697406033fbe731f3b5cc1345eb101a0ec1eddc82f00f",
     "fp": {
       "off": {
-        "hash": "f70b0cff70ce91af753efd8cdff86c1b9ffd96fd519eff263652c16defe495c2",
+        "hash": "e458415551c5c68bf7928a78202127a2d2b3c25383e25836c33b3bf4db05a2a2",
         "n": 68,
         "texts": [
           ", a set passage",
@@ -6118,7 +6118,7 @@
         ]
       },
       "on": {
-        "hash": "f70b0cff70ce91af753efd8cdff86c1b9ffd96fd519eff263652c16defe495c2",
+        "hash": "e458415551c5c68bf7928a78202127a2d2b3c25383e25836c33b3bf4db05a2a2",
         "n": 68,
         "texts": [
           ", a set passage",
@@ -6152,7 +6152,7 @@
     "sha": "4a15321350097a9c8ae90d9b9cc683c2453aeeb984f31344f62e24545a9bba20",
     "fp": {
       "off": {
-        "hash": "08fcefe0021125f60ac94340bb87fe6a72855e68c08a25d96ad3921dafbb3dc6",
+        "hash": "cd5f677eddabfd85923def760ae4bf0ba8d2924ddb925068c053ffdb685e62c5",
         "n": 68,
         "texts": [
           ", a set passage",
@@ -6177,7 +6177,7 @@
         ]
       },
       "on": {
-        "hash": "08fcefe0021125f60ac94340bb87fe6a72855e68c08a25d96ad3921dafbb3dc6",
+        "hash": "cd5f677eddabfd85923def760ae4bf0ba8d2924ddb925068c053ffdb685e62c5",
         "n": 68,
         "texts": [
           ", a set passage",
@@ -9247,6 +9247,298 @@
           "Pi · Shown",
           "Type Pi",
           "digits"
+        ]
+      }
+    }
+  },
+  "picture-story-computer-dark": {
+    "file": "picture-story-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 51322,
+    "sha": "9a9caaa5604c1d3ba89605697802ee20a2e118ab01ac0f24e58c7371e7f27fc1",
+    "fp": {
+      "off": {
+        "hash": "ac5c21c232271d7c12a22e59dc36717b2e0603afb34f843fe827ae5118a1024d",
+        "n": 685,
+        "texts": [
+          ".",
+          "2 of 7",
+          "S",
+          "Started. The Crow and the Pitcher.",
+          "The crow beats her wings. The scarecrow ",
+          "Type: pitcher. Next: with.",
+          "a",
+          "c",
+          "crow",
+          "d",
+          "e",
+          "f",
+          "far",
+          "flew",
+          "h",
+          "heat.",
+          "i",
+          "in",
+          "l",
+          "n",
+          "o",
+          "p",
+          "r",
+          "summer",
+          "t",
+          "the",
+          "u",
+          "w"
+        ]
+      },
+      "on": {
+        "hash": "3a28a766b8ca30f74dc7a19f9431fb7c17cacd489cdd7f641f05542a3979f0a1",
+        "n": 685,
+        "texts": [
+          ".",
+          "2 of 7",
+          "S",
+          "Started. The Crow and the Pitcher.",
+          "The crow beats her wings. The scarecrow ",
+          "Type: pitcher. Next: with.",
+          "a",
+          "c",
+          "crow",
+          "d",
+          "e",
+          "f",
+          "far",
+          "flew",
+          "h",
+          "heat.",
+          "i",
+          "in",
+          "l",
+          "n",
+          "o",
+          "p",
+          "r",
+          "summer",
+          "t",
+          "the",
+          "u",
+          "w"
+        ]
+      }
+    }
+  },
+  "picture-story-computer-light": {
+    "file": "picture-story-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 52346,
+    "sha": "66acae2c169f63a6d26f976c0d28d7560b5fbbe868039fce4adb0a32eba39d0b",
+    "fp": {
+      "off": {
+        "hash": "d9753a231c8568d9339430e5cd985c9eae048e40cc4ea74a76b8d68719710605",
+        "n": 685,
+        "texts": [
+          ".",
+          "2 of 7",
+          "S",
+          "Started. The Crow and the Pitcher.",
+          "The crow beats her wings. The scarecrow ",
+          "Type: pitcher. Next: with.",
+          "a",
+          "c",
+          "crow",
+          "d",
+          "e",
+          "f",
+          "far",
+          "flew",
+          "h",
+          "heat.",
+          "i",
+          "in",
+          "l",
+          "n",
+          "o",
+          "p",
+          "r",
+          "summer",
+          "t",
+          "the",
+          "u",
+          "w"
+        ]
+      },
+      "on": {
+        "hash": "60d5e7269faa5c194a97b9ebd4b91088df330fdf934e1f74f69e497ba10181db",
+        "n": 685,
+        "texts": [
+          ".",
+          "2 of 7",
+          "S",
+          "Started. The Crow and the Pitcher.",
+          "The crow beats her wings. The scarecrow ",
+          "Type: pitcher. Next: with.",
+          "a",
+          "c",
+          "crow",
+          "d",
+          "e",
+          "f",
+          "far",
+          "flew",
+          "h",
+          "heat.",
+          "i",
+          "in",
+          "l",
+          "n",
+          "o",
+          "p",
+          "r",
+          "summer",
+          "t",
+          "the",
+          "u",
+          "w"
+        ]
+      }
+    }
+  },
+  "picture-story-phone-dark": {
+    "file": "picture-story-phone-dark.webp",
+    "width": 780,
+    "height": 1688,
+    "bytes": 33444,
+    "sha": "c8302f1f01ff4d1e7ad9e77970f364a0ef6b52d0cf0170117fa832fee1c90988",
+    "fp": {
+      "off": {
+        "hash": "6b6c132b0454a0cf764e3802b704ce03ee7ef8d66691af582769a760b8fc170a",
+        "n": 558,
+        "texts": [
+          ".",
+          "2 of 7",
+          "S",
+          "Started. The Crow and the Pitcher.",
+          "Type: pitcher. Next: with.",
+          "a",
+          "c",
+          "crow",
+          "d",
+          "e",
+          "f",
+          "far",
+          "flew",
+          "h",
+          "i",
+          "in",
+          "l",
+          "n",
+          "o",
+          "p",
+          "r",
+          "t",
+          "u",
+          "w"
+        ]
+      },
+      "on": {
+        "hash": "6b6c132b0454a0cf764e3802b704ce03ee7ef8d66691af582769a760b8fc170a",
+        "n": 558,
+        "texts": [
+          ".",
+          "2 of 7",
+          "S",
+          "Started. The Crow and the Pitcher.",
+          "Type: pitcher. Next: with.",
+          "a",
+          "c",
+          "crow",
+          "d",
+          "e",
+          "f",
+          "far",
+          "flew",
+          "h",
+          "i",
+          "in",
+          "l",
+          "n",
+          "o",
+          "p",
+          "r",
+          "t",
+          "u",
+          "w"
+        ]
+      }
+    }
+  },
+  "picture-story-phone-light": {
+    "file": "picture-story-phone-light.webp",
+    "width": 780,
+    "height": 1688,
+    "bytes": 33814,
+    "sha": "6d99d4aad27e12c15d323c3544aed7cdc44b700cd2ac40b0a155f919dd77bee6",
+    "fp": {
+      "off": {
+        "hash": "3c063ce743adf6c39791730a632dfdc71213908412c7d75efbc88cd04eabd279",
+        "n": 558,
+        "texts": [
+          ".",
+          "2 of 7",
+          "S",
+          "Started. The Crow and the Pitcher.",
+          "Type: pitcher. Next: with.",
+          "a",
+          "c",
+          "crow",
+          "d",
+          "e",
+          "f",
+          "far",
+          "flew",
+          "h",
+          "i",
+          "in",
+          "l",
+          "n",
+          "o",
+          "p",
+          "r",
+          "t",
+          "u",
+          "w"
+        ]
+      },
+      "on": {
+        "hash": "3c063ce743adf6c39791730a632dfdc71213908412c7d75efbc88cd04eabd279",
+        "n": 558,
+        "texts": [
+          ".",
+          "2 of 7",
+          "S",
+          "Started. The Crow and the Pitcher.",
+          "Type: pitcher. Next: with.",
+          "a",
+          "c",
+          "crow",
+          "d",
+          "e",
+          "f",
+          "far",
+          "flew",
+          "h",
+          "i",
+          "in",
+          "l",
+          "n",
+          "o",
+          "p",
+          "r",
+          "t",
+          "u",
+          "w"
         ]
       }
     }

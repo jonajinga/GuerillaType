@@ -112,6 +112,9 @@ Keep means leave it alone. Mend means it is right in kind and wrong in some part
 | The same, on a personal best | the count is cut off after one frame when the service answers, a flicker on the card that matters most | **Mend:** fill the late slot in place; do not redraw the card |
 | Earned, the coin, the supply drop, fireworks | all in the first second, the aircraft and crate crossing accuracy and raw speed as they are read | **Mend:** in turn. Card, then numbers, then the drop; fireworks when the numbers are done |
 | Fireworks | 3.2 s asked, about 4.7 s played | **Mend:** end by 2.5 s |
+
+The fireworks were made again on December 23, 2026 (`fx/best-show.js`). They run behind the card's words and cover nothing, so the owner approved longer times on a page they could press: 2.2 s for a first result, 2.7 for a best by a little, 3.7 for a best by a lot, 4.6 for the fastest of all, 4.8 for a round number, and 5.6 for first on a board. The owner's words: "the fireworks for a best is fantastic. build it like that." The gorilla was shown and is left out.
+
 | Enter on the card | ignored for 0.9 s; each press extends the wait | **The owner's choice** (question 3) |
 | The end of a run | two long tasks follow the last key, 0.5 to 1.3 s on a slow phone before the card | **Mend:** show the card with its numbers first; save, reward and chart after |
 | More about this run | opens in place | **Keep** |

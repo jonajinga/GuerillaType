@@ -5,13 +5,84 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release TBA: the fireworks on a new best, made again (2026-12-23)
 
 - The owner: "the fireworks when setting a best are underwhelming and lack sound make it world class and worthy of celebration".
-- fx/best-show.js plans a show by what was done (first, best, leap, top, round, place) and says why each gets what it gets. A second show in one sitting that is no larger is a step smaller. fx/best-sky.js draws it behind the card's words, each moment worked out from its age, as light on a dark ground and colored smoke on a light one. fx/best-sound.js sounds the same plan, set down on the sound card's clock at the start. fx/best-stage.js puts it on the page.
+- fx/best-show.js plans a show by what was done (first, best, leap, top, round, place) and says why each gets what it gets. A second show in one sitting that is no larger is a step smaller. fx/shell-sky.js draws it behind the card's words, each moment worked out from its age, as light on a dark ground and colored smoke on a light one. fx/shell-sound.js sounds the same plan, set down on the sound card's clock at the start. fx/best-stage.js puts it on the page.
 - The new preference bestSound, on, obeys Mute all sounds. Settings has it, and a row that plays one show. "New personal best" on the card is a button that plays the show again.
 - With less motion one still shell stands behind the number, silent. A key typed, the next run, and leaving the page end the show at once, picture and sound. A run with its results in the console has none.
 - When frames run long the show drops its glow, its sharpness, its spare shells and then half its sparks.
 - The recorder tells the card the fastest speed before this run and how many kinds of test have a best (meta.prevTop, meta.kinds).
 - fireworks-js has left the site: Star Shooter now has the same show as every game.
+- Nothing of it loads before a best is made. If its modules come a moment late, the show takes itself up at the place the counting number has reached.
+- shell-sky.js and shell-sound.js are the one engine of shells, for the Fireworks game too: each takes a plan whole, or one event at a time.
 - Gate: best-fireworks is rewritten to hold all of this.
+
+## Release 801: the coach counts in whole presses, and the most comes first (2026-12-23)
+
+- "85% over 102.2 presses", on the Coach page. Since release 510 the coach ranks keys from the skill track, whose counts fade with time, and `weakKeys` showed the faded count as it was. It is rounded where it is said; the ranking still uses it whole. The pairs, triples, keys, fingers and missed words of Stats were read through: those with fading counts were rounded already, and the rest are plain counts.
+- The mix-ups are chosen by their faded weight, so the newest slips come first, and were said in that order: "You press f for g, t for y", with f for g 4 times and t for y 6. The same three are now said with the most first. The drill's address is as it was.
+- `check-coach`, part T, holds both.
+
+## Release 800: 42 poems made whole (2026-12-23)
+
+- 27 of the 267 poems stopped before their end with nothing in the title to say so, and 48 said they were a part. The 27 are whole, and so are 15 of the 48: those of at most 400 words and 2,000 characters, the longest a pick of Today's may be. 33 keep "(opening)", "(excerpt)" or the like.
+- Ten come from Standard Ebooks (`scripts/lib/se-poems.json`, which may now put right a plain misprint with `fix`), the rest from Project Gutenberg, Wikisource, and our own Merchant of Venice. Each was compared word for word with its source and read whole beside it by a second reader.
+- Ids and addresses are the same, so favorites, ratings, collections, typed marks, and highlights stay. A place saved part way in an old text is passed over by the existing rule (`len` in `engine/resume-spot.js`), and the poem starts at the top. A poem has no personal best and no board. Its best speed in Stats, By work, stays, though it was set on the shorter text.
+- Today's deal is the same for every day built. Days before the change keep the pick as it was, its name, length, and words: `src/data/poetry-before.json` holds the old texts and the day, and `engine/poem-before.js` the rule. A shared run typed before that day is read against the old words too.
+- Seven poems by Emily Dickinson, four of them mended here, were printed in the words of an edition of 1955 while their pages named her books of 1890 to 1896. They have the words of those books now (Project Gutenberg 12242), and their titles follow. The other three were whole. `poetry-before.json` holds 45 poems in all.
+- **When this ships, set `day` in `src/data/poetry-before.json` to the day it goes live.**
+- `check-poetry` fails for a poem that has fewer lines than its source, or ends on another line, unless its title says it is a part (`scripts/lib/poem-wholes.json`).
+
+## Release 799: 195 long facts in eight sets, and fossils (2026-12-23)
+
+- The proof of plans/facts.md, read and signed by the coordinating session (notes/facts-proof.md, notes/long-facts/): animals-2, oceans-2, plants-2, fossils-1, space-2, earth-2, science-1, and history-2, built into src/data/long-facts/. None is rated and none has a board. No migration.
+- Fossils is a new topic, named in facts.njk, _data/facts.js, shorts/data.js, search-core.js, and the guide's page on facts.
+- The importer reads a paper through the medical library's service for programs, since its pages turn programs away, and waits when a busy site says how long. The number rule reads "25 Ma" as 25 million.
+
+## Release 798: a focus ring that shows on every ground (2026-12-23)
+
+- Every theme's focus ring reached 3 to 1 on its own paper. In 18 of the 190 it fell short on some other ground the ring is drawn on, down to 2.0. `expand` in `src/_data/themes.js` now moves such a ring toward the theme's ink until it reaches 3 to 1 on every one of them. Light and Dark are unchanged, and so are the other 170 themes and every other color.
+- The gate `themes` asked for 3 to 1 on the paper alone, so it passed them all. It now measures the ring on the paper, the three panels, and the tints of the header's row, Search under the pointer, and the phone bar's plate, and it reads the tints out of `navigation.css`.
+
+## Release 797: two stations that keep to the clock (2026-12-23)
+
+- R1 of plans/music-and-radio.md. engine/bg-stations.js holds each station's list and works out, from the time alone, the round, its shuffled order, the piece, and the second. No server takes part. A list that changes gets a new entry with a start at least two days ahead.
+- engine/bg-sound.js has a station player beside the music's. It reads the date on one answer from the site and corrects a device's clock that is two seconds off or more. The page's head, which starts music before any script, adds the time spent between the pages.
+- Stop after (the preference bgStopAfter) is a moment on the clock that goes from page to page with the sound, with a fade over the last 20 seconds.
+- `background-sound` has a new part, T, and `typing-perf` types with a station on and in silence in turn, and holds the difference.
+
+## Release 796: a story in the keys of the home row (2026-12-23)
+
+- P3 of plans/stories-and-courses.md. A beginner who has met only the home row had nothing to read but drills. A Sad Salad gives them nine lines and 52 words typed with those keys and the space bar.
+- A story may name a lesson. The lessons page then offers it between that lesson and the next, as a row that is no lesson: it has no number, nothing waits on it, and a search, a filter, or another sort leaves it out. It is not offered on a layout whose home row differs (offHome in src/_data/course.js).
+- New gate: story-keys holds such a story to the keys taught by its lesson, and checks its place in the course.
+- A story written for the site has no "After" line.
+## Release 795: the cards between waves, whole on a phone (2026-12-23)
+
+- In Keep the Fire, with a phone's keyboard up, two cards of two lines made the panel about 22 px taller than the stage. It was centered, so its top went under the figures, where scrolling cannot reach. The panel is centered only while it fits, and its spaces are smaller on any stage under 560 px tall (`game.css`, `games/shell.js`).
+- `check-keep-the-fire`, part 11, puts the two longest descriptions there are on the cards and holds the whole panel at 390 by 460 and 360 by 400.
+
+## Release 794: room above Build your keyboard (2026-12-23)
+
+- In the Shop's Keyboards part, the row Build your keyboard touched the cards above it, because a row under a part's shelves had no margin above (`profile.css`). `check-depot` measures the space.
+## Release 793: a race's results stand in line (2026-12-23)
+
+- On a race's results page the winner's flag lay on the word Recording, and a picture that wears something is drawn larger and pushed its row's name and rating out of line with the others. The word has a column of its own, under the name between 768 and 1023 px, and every picture has one width of column (`race-results.css`).
+- The chart kept room under itself for its reading, which stood as an empty band. With a pointer the reading opens over what follows (`race-chart.css`). By touch it is above the chart, as before.
+- `check-live` lays every part of a finish's row against every other at five widths, and `check-race-chart` measures the room under the chart.
+
+## Release 792: titles in italics again (2026-12-23)
+
+- reset.css turns off every letter a browser can make up for itself: bold, small capitals, and a slant. The interface's font has no italic, so a title or a stressed word set in it (cite, i, em) was drawn upright, though its style said italic. A look at every built page found one or more on 2,001 of 4,930, most of all on Quotes; after the mend, none.
+- typography.css lets those three elements slant where the font has no italic. Bold and small capitals stay off everywhere, nothing else slants, and EB Garamond keeps its own italic. The exception Stats had for itself is gone.
+- `fonts-layout` has a new part, K, that compares the drawn letters and not the style asked for.
+
+## Release 791: the first picture story, and the engine under it (2026-12-23)
+
+- P1 of plans/stories-and-courses.md, which the owner approved the same day. One engine for picture stories, the family's picture book, and later the subjects: story/shape.js, scene.js, player.js, and tell.js. A story is one module in art/stories/, built to /data/picture-stories/<id>.json.
+- A story is one run of the typing engine, which is unchanged, with wrong keys held. The picture is a function of the count of finished words, read in the engine's own frame and never in a keydown, so Backspace steps it back and it can be taken up at any word.
+- The Crow and the Pitcher is one drawing (art/stories/crow.mjs) whose parts move by the attributes on its root: 15 KB compressed with its words, no picture files, sounds made in the browser.
+- a11y/test-reader.js has a queue, asked for by a story alone, so that the word reached and what the picture did are both said.
+- profile.storiesDone holds each finished story's best speed, its accuracy, and the day, and syncs as lesson bests do. Two choices are kept in preferences: storySounds and storyView. A story adds no run, no XP, and nothing to the stats.
+- Rules loosened with the owner's word, in CLAUDE.md and docs/rules.md: a dozen colors, a few sounds, and the gorilla on the first and last page. New gate: picture-story.
 
 ## Release 790: a page whose scripts are of two builds puts itself right (2026-12-23)
 

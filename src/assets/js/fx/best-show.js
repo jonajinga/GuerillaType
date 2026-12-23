@@ -1,7 +1,7 @@
 /* The show for a new best (the owner, December 23, 2026: "make it world
    class and worthy of celebration"): which show a deed gets, and what goes
    up when. Pure: figures in, a list of events out. The picture
-   (fx/best-sky.js) and the sound (fx/best-sound.js) both play this one
+   (fx/shell-sky.js) and the sound (fx/shell-sound.js) both play this one
    list, so what is heard is what is seen.
 
    THE STEPS, smallest first. A show is as large as what was done, so a
@@ -24,6 +24,8 @@
    one already seen is a step smaller, and from the third on it is the
    `first` show, short and soft. A larger deed than any before it in the
    sitting, a round number and a first place are always given whole. */
+
+import { mulberry32 } from "../util/rng.js";
 
 export const STEPS = Object.freeze(["first", "best", "leap", "top", "round", "place"]);
 export const LEAP = 0.05;
@@ -72,18 +74,6 @@ export function inSitting(step, seen, now) {
   return lately.length > 1 ? "first" : STEPS[Math.max(0, rank - 1)];
 }
 
-/* A steady stream of chances from a seed, so a show can be played again
-   exactly, and drawn at any moment of itself. */
-export function chances(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 const GOLD = 0, RED = 1, GREEN = 2, BLUE = 3, WHITE = 4;
 
 /* The show itself. `sky` is { w, h, fig: {x, y}, room: {x, y, w, h} }: the
@@ -98,7 +88,7 @@ const GOLD = 0, RED = 1, GREEN = 2, BLUE = 3, WHITE = 4;
 
    `extra` marks what a slow phone goes without. */
 export function planShow(step, { w, h, fig, room, say = "", seed = 1 }) {
-  const rand = chances(seed), out = [], lasts = LASTS[step];
+  const rand = mulberry32(seed), out = [], lasts = LASTS[step];
   const u = Math.max(280, Math.min(780, Math.min(w * 1.05, h)));
   const between = (a, b) => a + (b - a) * rand();
   const at = (v, a, b) => Math.max(a, Math.min(b, v));

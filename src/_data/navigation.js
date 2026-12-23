@@ -536,7 +536,7 @@ const sections = [
              owner, 29 November 2026; plans/dictionary.md), and the mode
              stays on the mode bar. */
           { label: "Dictionary", href: "/library/dictionary/", panel: "References", at: 1, icon: "book-open", keywords: "dictionary definition definitions words meanings vocabulary webster word of the day today's word" },
-          { label: "Facts", href: "/facts/", panel: "References", at: 4, icon: "info", keywords: "facts science trivia space human body animals plants earth weather oceans physics chemistry numbers inventions arts music painting books flight planes geography history" },
+          { label: "Facts", href: "/facts/", panel: "References", at: 4, icon: "info", keywords: "facts science trivia space human body animals plants fossils dinosaurs earth weather oceans physics chemistry numbers inventions arts music painting books flight planes geography history" },
           /* The recipes, by the book's chapters (release 263; plans/modes.md,
              item 5): a list as the proverbs are, and Recipes mode stays on
              the mode bar and on Every mode. */
@@ -656,6 +656,8 @@ const sections = [
              owner's look-round of 15 November 2026). */
           { label: "Start lessons", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", big: 1, keywords: "continue course next lesson start lessons begin" },
           { label: "All lessons", href: "/lessons/", panel: "Lessons", at: 1, icon: "list-ordered", big: 2, keywords: "course curriculum home row lessons in order" },
+          /* Picture stories (release story-crow; plans/stories-and-courses.md): a story typed, whose picture answers each word. */
+          { label: "Picture stories", href: "/picture-stories/", panel: "Lessons", at: 3, icon: "picturestories", keywords: "picture story stories crow pitcher salad aesop fable children kids beginner drawing illustrated" },
           /* The tour moved to the foot of Settings (the owner, 22
              November 2026); ?tour starts it (tour/tour.js). */
         ],
@@ -1084,8 +1086,9 @@ const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)
    pages under Your texts (Add a text, and a text's own page, release
    484) do the same: each has "Your texts" above its title, and a second
    link of the same words over it said nothing new. So do the drills of
-   a language (/drills/fr/), whose title has "Drills" over it. */
-const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/"]);
+   a language (/drills/fr/), whose title has "Drills" over it. The page
+   that plays a picture story leaves by the button at its top. */
+const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/picture-stories/"]);
 /* A page the menus link is not an item of the page above it: the
    dictionary, A to Z (release 214), at /library/dictionary/, is the
    Library's, not a book's. */

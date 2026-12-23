@@ -3,8 +3,8 @@
    class and worthy of celebration").
 
    The front door: whether there is a show, which one, and when it stops.
-   The shows are named in fx/best-show.js, drawn in fx/best-sky.js, sounded
-   in fx/best-sound.js and put on the page in fx/best-stage.js, all our own
+   The shows are named in fx/best-show.js, drawn in fx/shell-sky.js, sounded
+   in fx/shell-sound.js and put on the page in fx/best-stage.js, all our own
    and loaded only when a best is set.
 
    Called once a best is known: the test's results card (every mode,
@@ -37,10 +37,18 @@ const seenNow = () => { try { const v = JSON.parse(sessionStorage.getItem(SEEN) 
 const remember = (rank) => { try { sessionStorage.setItem(SEEN, JSON.stringify([...seenNow(), { at: Date.now(), rank }].slice(-12))); } catch {} };
 
 let parts = null;
-const load = () => (parts ||= Promise.all([import("./best-show.js"), import("./best-stage.js")]).then(([show, stage]) => ({ show, stage })).catch((e) => { parts = null; throw e; }));
-/* The modules, fetched while nothing is being typed, so the first shell
-   can climb with the card's number. */
-export const warmFireworks = () => { load().catch(() => {}); };
+const load = () => (parts ||= Promise.all([import("./best-show.js"), import("./best-stage.js")])
+  .then(([show, stage]) => ({ show, stage })).catch((e) => { parts = null; throw e; }));
+/* The sound's own, for a show that has one. */
+let ears = null;
+const loadSound = () => (ears ||= Promise.all([import("./shell-sound.js"), import("../engine/audio-context.js")])
+  .then(([sounds, audio]) => ({ sounds, audio })).catch(() => { ears = null; return null; }));
+/* Asked for the moment a best is known, a little before its card is drawn,
+   and never before (the owner, December 23, 2026). */
+export const fetchFireworks = (prefs) => { if (!wanted(prefs)) return; load().catch(() => {}); if (fireworksSound(prefs) && !reducedMotion()) loadSound(); };
+/* A show whose modules came this late, in seconds, takes itself up where the
+   counting number is; later than that it begins at its beginning. */
+const CATCH_UP = 0.35;
 
 const MODIFIERS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab", "AltGraph", "Fn"]);
 function onKey(e) {
@@ -75,23 +83,24 @@ export const fireworksSound = (prefs) => !(prefs && (prefs.bestSound === false |
 /* The card a show belongs to. */
 const cardNow = () => document.querySelector("#tt-results:not([hidden])") || document.querySelector("#gx-end:not([hidden])");
 
-async function play({ step, say, figure, seed, host, sound }) {
+async function play({ step, say, figure, seed, host, sound }, since = 0) {
   const asked = stops;
-  const { stage } = await load();
+  const [{ stage }, ear] = await Promise.all([load(), sound && !reducedMotion() ? loadSound() : null]);
+  const waits = !!running;
   /* One show at a time: a first place that arrives while a best is still in
      the air waits for its last spark. */
   while (running && asked === stops) await running.over;
   if (asked !== stops || (host && !host.isConnected)) return false;
   if (mark) { mark.stop(); mark = null; }
   if (reducedMotion()) { mark = stage.openStage({ host, step, still: true }); return true; }
-  const mine = (running = stage.openStage({ host, step, say, figure, seed }));
+  const behind = since && !waits ? (performance.now() - since) / 1000 : 0;
+  const mine = (running = stage.openStage({ host, step, say, figure, seed, late: behind <= CATCH_UP ? behind : 0 }));
   listen(true);
-  if (sound) {
-    import("./best-sound.js").then(async (m) => {
-      const { liveContext } = await import("../engine/audio-context.js");
-      const c = running === mine ? liveContext() : null;
-      if (c) voice = m.soundShow(c, mine.plan, { width: document.documentElement.clientWidth });
-    }).catch(() => {});
+  if (ear) {
+    try {
+      const c = ear.audio.liveContext();
+      if (c) voice = ear.sounds.soundShow(c, mine.plan, { t0: c.currentTime + 0.02 - mine.clock(), width: document.documentElement.clientWidth });
+    } catch {}
   }
   mine.over.then(() => { if (running === mine) { running = null; voice = null; listen(false); } });
   return true;
@@ -108,6 +117,7 @@ async function play({ step, say, figure, seed, host, sound }) {
    `quiet`: no sound, whatever the switch says (a game whose own are off). */
 export async function celebrateBest({ prefs = null, deed = {}, host = cardNow(), quiet = false } = {}) {
   if (!wanted(prefs)) return false;
+  const since = performance.now();
   let show;
   try { ({ show } = await load()); } catch { return false; }
   const earned = show.stepOf(deed);
@@ -115,7 +125,7 @@ export async function celebrateBest({ prefs = null, deed = {}, host = cardNow(),
   remember(show.STEPS.indexOf(earned.step));
   const say = step !== earned.step ? "" : earned.say === "gain" ? (deed.gain ? `+${deed.gain}` : "") : earned.say;
   last = { step: earned.step, say: earned.say === "gain" ? (deed.gain ? `+${deed.gain}` : "") : earned.say, figure: deed.figure || "", seed: (Math.random() * 2 ** 32) >>> 0, host, sound: fireworksSound(prefs) && !quiet };
-  try { return await play({ ...last, step, say }); } catch { return false; }
+  try { return await play({ ...last, step, say }, since); } catch { return false; }
 }
 
 /* The last show once more, whole, for a press on the card's mark. */

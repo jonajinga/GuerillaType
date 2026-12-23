@@ -25,6 +25,7 @@ Press **Learn**, then **Lessons**, or open the [lessons page](/lessons/). The [L
 - **Next lesson**, in a large card: the first lesson of the course you have not passed, with **Type**. A lesson you missed on an earlier day comes first, marked **Review**. See [Passing a lesson](/guide/passing-a-lesson/).
 - **The course**, with its stages folded under their names. A row shows how many lessons the stage has, or how many you have passed, and a dot marks the stage you are in. Press a stage to open it. The stage of your next lesson starts open.
 - **Search lessons and keys**, and **Filters** for Stage, Text, Difficulty, and Progress. A search or a filter opens every stage it finds. The sort offers Course order; Name, A to Z; Easiest first; Newest first; Your best first; and Recently played.
+- A picture story, *A Sad Salad*, after the lesson on H. It uses only the keys taught by then. Type it or pass it by: nothing waits on it. A layout with another home row does not show it. See [Picture stories](/guide/picture-stories/).
 - **Your custom lessons**, when you have saved a text of your own as a lesson. See [Your own lessons](/guide/your-own-lessons/).
 
 The information button beside the title says what each stage teaches.

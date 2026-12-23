@@ -66,7 +66,7 @@ const dataCache = new Map();
 export async function loadData(name) {
   if (dataCache.has(name)) return dataCache.get(name);
   let value = null;
-  if (name === "quotes" || name === "idioms" || name === "parables" || name === "poetry") {
+  if (name === "quotes" || name === "idioms" || name === "parables" || name === "poetry" || name === "poetry-before") {
     value = JSON.parse(await readFile(join(DATA_DIR, `${name}.json`), "utf8"));
   } else if (name === "library") {
     value = JSON.parse(await readFile(join(DATA_DIR, "library.json"), "utf8"));

@@ -1,6 +1,11 @@
-/* The sound of the show for a new best, made in the browser as it plays:
-   nothing is recorded and nothing downloads. It plays the picture's own
-   plan (fx/best-show.js), so a shell is heard where it is seen.
+/* The sound of the shells, made in the browser as it plays: nothing is
+   recorded and nothing downloads. It takes the picture's own events
+   (fx/shell-sky.js), so a shell is heard where it is seen. A shell's `loud`,
+   0 to 1, is its size to the ear.
+
+     soundShow(context, plan)    a whole plan (fx/best-show.js)
+     shellSounds(context)        a mixer: add(event, at) sounds one event at
+                                 a time, for a show made as it goes
 
    A shell has five sounds, as a real one does: the thump of the tube; the
    lift, a breath of air that rises; the crack as it opens; the boom, which
@@ -52,9 +57,10 @@ function airOf(c) {
   return b;
 }
 
-/* The plan into a context, live or offline, from the time `t0`. Returns
-   { stop }, which ends all of it at once without a click. */
-export function soundShow(c, plan, { t0 = c.currentTime + 0.02, level = LEVEL, out = c.destination, width = 1000 } = {}) {
+/* A mixer in a context, live or offline. add(event, at) sets an event down
+   at a moment of the context's clock; stop() ends all of it at once without
+   a click. */
+export function shellSounds(c, { level = LEVEL, out = c.destination, width = 1000 } = {}) {
   const master = c.createGain(); master.gain.value = level;
   const ceiling = c.createWaveShaper();
   const curve = new Float32Array(1025);
@@ -84,12 +90,12 @@ export function soundShow(c, plan, { t0 = c.currentTime + 0.02, level = LEVEL, o
     s.buffer = noise; s.loop = true; f.type = type; f.Q.value = q;
     f.frequency.setValueAtTime(f0, at); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, at + ms);
     s.connect(f); f.connect(shape(to, at, pairs));
-    s.start(at, Math.random() * 1.8); s.stop(at + ms + 0.02); sources.push(s);
+    s.start(at, Math.random() * 1.8); s.stop(at + ms + 0.02); sources.push(s); s.onended = () => { const i = sources.indexOf(s); if (i >= 0) sources.splice(i, 1); };
   };
   const tone = (to, at, ms, pairs, f0, f1, wave = "sine") => {
     const o = c.createOscillator(); o.type = wave;
     o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + ms * 0.6);
-    o.connect(shape(to, at, pairs)); o.start(at); o.stop(at + ms + 0.02); sources.push(o);
+    o.connect(shape(to, at, pairs)); o.start(at); o.stop(at + ms + 0.02); sources.push(o); o.onended = () => { const i = sources.indexOf(o); if (i >= 0) sources.splice(i, 1); };
   };
 
   const lift = (to, at, s, k) => {
@@ -117,8 +123,7 @@ export function soundShow(c, plan, { t0 = c.currentTime + 0.02, level = LEVEL, o
   };
   const places = [place(width / 2)];
 
-  for (const e of plan.events) {
-    const at = t0 + e.t;
+  const add = (e, at) => {
     if (e.kind === "shell") {
       const to = place(e.x);
       lift(to, at, e.lift, 0.35 + 0.65 * e.loud);
@@ -135,14 +140,27 @@ export function soundShow(c, plan, { t0 = c.currentTime + 0.02, level = LEVEL, o
         hiss(to, t, 0.05, [[0.002, 0.13], [0.05, 0.0001]], "bandpass", 1500);
       });
     }
-  }
+  };
   return {
+    add,
     stop(fade = 0.03) {
       const t = c.currentTime;
       try { master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + fade); } catch {}
-      for (const s of sources) { try { s.stop(t + fade + 0.01); } catch {} }
+      for (const s of [...sources]) { try { s.stop(t + fade + 0.01); } catch {} }
       setTimeout(() => { try { master.disconnect(); } catch {} }, fade * 1000 + 60);
     },
     master,
   };
+}
+
+/* A plan into a context, from the time `t0`. A plan taken up late has a `t0`
+   already past: what is over by now is left out. */
+export function soundShow(c, plan, { t0 = c.currentTime + 0.02, ...o } = {}) {
+  const m = shellSounds(c, o);
+  for (const e of plan.events) {
+    const at = t0 + e.t;
+    if (at >= c.currentTime) m.add(e, at);
+    else if (at + (e.lift || 0) >= c.currentTime) m.add({ ...e, lift: at + e.lift - c.currentTime }, c.currentTime);
+  }
+  return m;
 }

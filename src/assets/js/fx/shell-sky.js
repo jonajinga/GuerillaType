@@ -1,7 +1,26 @@
-/* The picture of the show for a new best: one see-through canvas that
-   plays a plan (fx/best-show.js). It lies behind the card's words and
-   buttons, over its ground, so nothing on the card is ever covered
-   (fx/best-fireworks.js puts it there).
+/* The shells: one see-through canvas that draws fireworks. The show for a
+   new best plays a plan on it (fx/best-show.js, laid behind the card's
+   words by fx/best-stage.js); a game may add one shell at a time.
+
+   HOW A SHELL IS MADE. A shell is one event, all lengths in CSS pixels and
+   all times in seconds of the sky's own clock:
+
+     sky.add({ kind: "shell", t, lift, from, x, y, r, shape, c1, c2, life })
+
+   It leaves the ground at `from` when the clock is `t`, opens at x, y after
+   `lift`, and spreads to the radius r. `shape` is a drawing in dots
+   (games/fireworks-shapes.js), so a new shape there is a new shell here;
+   c1 and c2 are places in the five colors; `life` lengthens or shortens it.
+   crackle: true ends it in small stars, glow: true lights the air round it,
+   and extra: true marks it as one a slow phone may go without. The other
+   kinds are "mine" (a fan of sparks from the ground), "write" (signs in
+   dots) and "figure" (sparks from given points). fx/shell-sound.js sounds
+   the same event.
+
+     load(plan, points)   a whole plan at once, from its seed
+     add(event)           one more, for a show made as it goes
+     draw(t)              the sky at the moment t; what is over is let go
+                          when `keep` is false
 
    EVERY MOMENT IS WORKED OUT, NOT STEPPED. Where a spark is follows from
    its age alone, so a late frame costs nothing but itself: the show never
@@ -20,7 +39,7 @@
    and what is marked `extra`, then every other spark: shells, not frames. */
 
 import { shapeOf } from "../games/fireworks-shapes.js";
-import { chances } from "./best-show.js";
+import { mulberry32 } from "../util/rng.js";
 
 const TAU = Math.PI * 2, DRAG = 3.1;
 const NIGHT = ["#ffcb52", "#ff7a5e", "#5fd79a", "#8fbcff", "#fff4d6"];
@@ -97,12 +116,16 @@ function ready(dots, r, rand, { turn = 0, loose = 0.05, rich = 0 } = {}) {
 }
 const N = 5;
 
-export function createBestSky(canvas, { ground = [255, 255, 255] } = {}) {
+/* `ground` is the color under the canvas; `palette` five colors of the
+   caller's own ([r, g, b]), for a stage that keeps its own; `keep` false
+   lets go of what is over, for a show without an end. */
+export function createShellSky(canvas, { ground = [255, 255, 255], palette = null, u = 400, keep = true, seed = 1 } = {}) {
   const ctx = canvas.getContext("2d");
-  const { night, colors } = colorsOn(ground);
+  const own = colorsOn(ground), night = own.night, colors = palette || own.colors;
   const hot = night ? [255, 252, 240] : null;
-  let w = 0, h = 0, dpr = 1, thick = 1.6, parts = [], lasts = 0, spare = 0, veil = null;
-  const g = { u: 400 };
+  let w = 0, h = 0, dpr = 1, thick = Math.max(1.3, Math.min(2.3, u / 340)), parts = [], lasts = 0, spare = 0, veil = null;
+  const g = { u };
+  let rand = mulberry32(seed);
 
   /* One soft round spot for each color, drawn once and stamped. */
   const soft = colors.map((c) => {
@@ -122,51 +145,53 @@ export function createBestSky(canvas, { ground = [255, 255, 255] } = {}) {
     canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
   }
 
+  /* One event made ready. */
+  function add(e, points = []) {
+    if (e.kind === "shell") {
+      const s = shapeOf(e.shape), loose = e.shape === "plain" || e.shape === "wide" || e.shape === "willow";
+      /* A willow is rich and slow: many long gold threads that bend over
+         and fall. Its own dots set only the number of colors. */
+      const dots = e.shape === "willow"
+        ? Array.from({ length: 74 }, (_, i) => { const a = i * 2.39996, k = 0.12 + 0.88 * Math.sqrt((i + 0.5) / 74); return [Math.cos(a) * k, Math.sin(a) * k * 0.86 - 0.12, i % 5 === 0]; })
+        : s.dots;
+      parts.push({
+        kind: "burst", t: e.t + e.lift, x: e.x, y: e.y, r: e.r, c1: e.c1, c2: e.c2, glow: e.glow, extra: e.extra,
+        life: e.life * (e.shape === "willow" ? 1.75 : Math.min(1.35, s.hang)), fall: e.shape === "willow" ? 0.3 : 0.09 + s.fall * 0.5,
+        tail: e.shape === "willow" ? 0.4 : loose ? 0.24 : 0.13,
+        sparks: ready(dots, e.r, rand, { turn: loose && e.shape !== "willow" ? rand() * TAU : 0, rich: loose && e.shape !== "willow" ? Math.round(e.r / 5) : 0 }),
+        crackle: e.crackle, puffs: Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * TAU + rand(); return [Math.cos(a) * (0.3 + rand() * 0.35), Math.sin(a) * (0.3 + rand() * 0.35), 0.4 + rand() * 0.25, i % 3 === 2 ? 1 : 0]; }),
+      });
+      parts.push({ kind: "rocket", t: e.t, lift: e.lift, x: e.x, y: e.y, from: e.from, bend: (rand() - 0.5) * 0.05 * g.u, big: e.loud > 0.6, extra: e.extra, seed: rand() });
+    } else if (e.kind === "mine") {
+      const n = 26, list = [];
+      for (let i = 0; i < n; i++) { const a = -TAU / 4 + (rand() - 0.5) * 0.62, k = 0.4 + rand() * 0.75; list.push(Math.cos(a) * e.r * k, Math.sin(a) * e.r * k, i % 3 ? 0 : 1, 0.7 + rand() * 0.4, rand()); }
+      parts.push({ kind: "burst", mine: true, t: e.t, x: e.x, y: h + 4, r: e.r, c1: e.c1, c2: e.c2, life: 0.8, fall: 0.4, tail: 0.12, sparks: Float32Array.from(list), puffs: [] });
+    } else if (e.kind === "figure" && points.length) {
+      const list = [];
+      let mx = 0, my = 0;
+      for (const p of points) { mx += p[0] / points.length; my += p[1] / points.length; }
+      const far = Math.max(...points.map((p) => Math.abs(p[0] - mx)), 1);
+      for (const [x, y] of points) {
+        const a = Math.atan2((y - my) * 2.2, x - mx) + (rand() - 0.5) * 0.7, k = (e.big ? 0.13 : 0.085) * g.u * (0.35 + rand());
+        list.push({ x, y, late: (Math.abs(x - mx) / far) * 0.12, dx: Math.cos(a) * k, dy: Math.sin(a) * k - k * 0.25, life: 0.6 + rand() * 0.6, c: rand() < 0.25 ? 4 : 0 });
+      }
+      parts.push({ kind: "figure", t: e.t, list });
+    } else if (e.kind === "write") {
+      const box = writing(e.text), size = Math.min(e.h * 0.86, (e.w * 0.94) / box.wide, g.u * 0.4);
+      const x0 = e.x + e.w / 2 - (box.wide * size) / 2, y0 = e.y + e.h / 2 - size / 2;
+      box.signs.forEach((s, i) => {
+        const x = x0 + s.mid * size, y = y0 + size * 0.5, list = [];
+        for (const [dx, dy] of s.dots) list.push(x0 + dx * size - x, y0 + dy * size - y, 0, 0.94 + rand() * 0.1, rand());
+        parts.push({ kind: "sign", t: e.t + i * 0.09, x, y, size, c1: 0, c2: 4, life: Math.min(2.3, (lasts || Infinity) - e.t - i * 0.09 - 0.25), sparks: Float32Array.from(list) });
+      });
+    }
+  }
   /* `points`: the outline of the card's own number, [x, y] in the layer. */
   function load(plan, points = []) {
-    const rand = chances(plan.seed ^ 0x51ed);
+    rand = mulberry32(plan.seed ^ 0x51ed);
     g.u = plan.u; thick = Math.max(1.3, Math.min(2.3, plan.u / 340)); lasts = plan.lasts;
     parts = [];
-    for (const e of plan.events) {
-      if (e.kind === "shell") {
-        const s = shapeOf(e.shape), loose = e.shape === "plain" || e.shape === "wide" || e.shape === "willow";
-        /* A willow is rich and slow: many long gold threads that bend over
-           and fall. Its own dots set only the number of colors. */
-        const dots = e.shape === "willow"
-          ? Array.from({ length: 74 }, (_, i) => { const a = i * 2.39996, k = 0.12 + 0.88 * Math.sqrt((i + 0.5) / 74); return [Math.cos(a) * k, Math.sin(a) * k * 0.86 - 0.12, i % 5 === 0]; })
-          : s.dots;
-        parts.push({
-          kind: "burst", t: e.t + e.lift, x: e.x, y: e.y, r: e.r, c1: e.c1, c2: e.c2, glow: e.glow, extra: e.extra,
-          life: e.life * (e.shape === "willow" ? 1.75 : Math.min(1.35, s.hang)), fall: e.shape === "willow" ? 0.3 : 0.09 + s.fall * 0.5,
-          tail: e.shape === "willow" ? 0.4 : loose ? 0.24 : 0.13,
-          sparks: ready(dots, e.r, rand, { turn: loose && e.shape !== "willow" ? rand() * TAU : 0, rich: loose && e.shape !== "willow" ? Math.round(e.r / 5) : 0 }),
-          crackle: e.crackle, puffs: Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * TAU + rand(); return [Math.cos(a) * (0.3 + rand() * 0.35), Math.sin(a) * (0.3 + rand() * 0.35), 0.4 + rand() * 0.25, i % 3 === 2 ? 1 : 0]; }),
-        });
-        parts.push({ kind: "rocket", t: e.t, lift: e.lift, x: e.x, y: e.y, from: e.from, bend: (rand() - 0.5) * 0.05 * g.u, big: e.loud > 0.6, extra: e.extra, seed: rand() });
-      } else if (e.kind === "mine") {
-        const n = 26, list = [];
-        for (let i = 0; i < n; i++) { const a = -TAU / 4 + (rand() - 0.5) * 0.62, k = 0.4 + rand() * 0.75; list.push(Math.cos(a) * e.r * k, Math.sin(a) * e.r * k, i % 3 ? 0 : 1, 0.7 + rand() * 0.4, rand()); }
-        parts.push({ kind: "burst", mine: true, t: e.t, x: e.x, y: h + 4, r: e.r, c1: e.c1, c2: e.c2, life: 0.8, fall: 0.4, tail: 0.12, sparks: Float32Array.from(list), puffs: [] });
-      } else if (e.kind === "figure" && points.length) {
-        const list = [];
-        let mx = 0, my = 0;
-        for (const p of points) { mx += p[0] / points.length; my += p[1] / points.length; }
-        const far = Math.max(...points.map((p) => Math.abs(p[0] - mx)), 1);
-        for (const [x, y] of points) {
-          const a = Math.atan2((y - my) * 2.2, x - mx) + (rand() - 0.5) * 0.7, k = (e.big ? 0.13 : 0.085) * g.u * (0.35 + rand());
-          list.push({ x, y, late: (Math.abs(x - mx) / far) * 0.12, dx: Math.cos(a) * k, dy: Math.sin(a) * k - k * 0.25, life: 0.6 + rand() * 0.6, c: rand() < 0.25 ? 4 : 0 });
-        }
-        parts.push({ kind: "figure", t: e.t, list });
-      } else if (e.kind === "write") {
-        const box = writing(e.text), size = Math.min(e.h * 0.86, (e.w * 0.94) / box.wide, g.u * 0.4);
-        const x0 = e.x + e.w / 2 - (box.wide * size) / 2, y0 = e.y + e.h / 2 - size / 2;
-        box.signs.forEach((s, i) => {
-          const x = x0 + s.mid * size, y = y0 + size * 0.5, list = [];
-          for (const [dx, dy] of s.dots) list.push(x0 + dx * size - x, y0 + dy * size - y, 0, 0.94 + rand() * 0.1, rand());
-          parts.push({ kind: "sign", t: e.t + i * 0.09, x, y, size, c1: 0, c2: 4, life: Math.min(2.3, lasts - e.t - i * 0.09 - 0.25), sparks: Float32Array.from(list) });
-        });
-      }
-    }
+    for (const e of plan.events) add(e, points);
   }
 
   const going = (a) => (1 - Math.exp(-DRAG * a)) / (1 - Math.exp(-DRAG * 1.6));
@@ -287,7 +312,9 @@ export function createBestSky(canvas, { ground = [255, 255, 255] } = {}) {
   }
 
   function wipe() { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+  const overAt = (b) => b.t + (b.kind === "rocket" ? b.lift * 1.5 : b.kind === "figure" ? 1.4 : b.life);
   function draw(t) {
+    if (!keep) parts = parts.filter((b) => overAt(b) > t);
     wipe();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -345,5 +372,5 @@ export function createBestSky(canvas, { ground = [255, 255, 255] } = {}) {
     if (veil) { ctx.globalCompositeOperation = "destination-out"; ctx.drawImage(veil.c, veil.x, veil.y, veil.w, veil.h); }
   }
 
-  return { resize, load, draw, still, wipe, clear, ease(n) { if (n <= spare || n > 3) return; spare = n; resize(w, h); }, get spare() { return spare; }, get lasts() { return lasts; }, night, colors };
+  return { resize, load, add, draw, still, wipe, clear, ease(n) { if (n <= spare || n > 3) return; spare = n; resize(w, h); }, get spare() { return spare; }, get lasts() { return lasts; }, night, colors };
 }

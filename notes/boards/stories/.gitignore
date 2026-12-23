@@ -1,0 +1,4 @@
+# Written by faces.mjs and build.mjs.
+faces/
+mark-*.svg
+*.html

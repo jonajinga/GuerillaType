@@ -9,7 +9,7 @@
    fixed over the page. */
 
 import { planShow, LAND } from "./best-show.js";
-import { createBestSky } from "./best-sky.js";
+import { createShellSky } from "./shell-sky.js";
 
 /* What a layer needs to know of a card: where its speed is and where its
    words end. Anything missing is done without. */
@@ -105,16 +105,18 @@ function makeLayer(host) {
   return { canvas, w, h, free() { [host.style.position, host.style.isolation] = was; } };
 }
 
-/* Begin. `figure` is the number as the card will show it when it lands.
+/* Begin. `figure` is the number as the card will show it when it lands, and
+   `late` how far into the show it is already, in seconds: the number did not
+   wait for the modules, and the first shell must open as it lands.
    Returns { plan, over, stop }: `over` settles true when the show played
    to its end, false when it was stopped. */
-export function openStage({ host = null, step, say = "", figure = "", seed = (Math.random() * 2 ** 32) >>> 0, still = false, actor = null } = {}) {
+export function openStage({ host = null, step, say = "", figure = "", seed = (Math.random() * 2 ** 32) >>> 0, still = false, late = 0 } = {}) {
   const { canvas, w, h, free } = makeLayer(host);
   const box = canvas.getBoundingClientRect();
   const num = host && host.querySelector(NUMBER);
   const nr = num && num.getBoundingClientRect();
   const fig = nr && nr.width ? { x: nr.left + nr.width / 2 - box.left, y: nr.top + nr.height / 2 - box.top } : host ? middleOf(host, box, w) : { x: w / 2, y: h * 0.32 };
-  const sky = createBestSky(canvas, { ground: groundOf(host || document.body) });
+  const sky = createShellSky(canvas, { ground: groundOf(host || document.body) });
   sky.resize(w, h);
   if (still) {
     if (host) sky.clear(wordRects(host, box));
@@ -122,7 +124,6 @@ export function openStage({ host = null, step, say = "", figure = "", seed = (Ma
     return { plan: null, over: Promise.resolve(true), sky, stop() { canvas.remove(); free(); } };
   }
   const room = (host && roomFor(host, box, w, h)) || (host ? null : { x: w * 0.1, y: h * 0.5, w: w * 0.8, h: Math.min(200, h * 0.3) });
-  const player = actor ? actor({ host, box, w, h, room }) : null;
   const plan = planShow(step, { w, h, fig, room: room || { x: 0, y: h * 0.8, w, h: 0 }, say: room ? say : "", seed });
   sky.load(plan, num ? numberPoints(num, figure || num.textContent.trim(), box) : []);
 
@@ -136,14 +137,14 @@ export function openStage({ host = null, step, say = "", figure = "", seed = (Ma
   let raf = 0, start = 0, last = 0, done, ended = false, slow = 0;
   const over = new Promise((go) => { done = go; });
   const stats = { frames: 0, long: 0, p95: 0 }, costs = [];
-  const end = (whole) => { if (ended) return; ended = true; costs.sort((a, b) => a - b); stats.p95 = Math.round((costs[Math.floor(costs.length * 0.95)] || 0) * 10) / 10; cancelAnimationFrame(raf); removeEventListener("resize", gone); if (seen) seen.disconnect(); canvas.remove(); if (player) player.leave(); free(); done(whole); };
+  const end = (whole) => { if (ended) return; ended = true; costs.sort((a, b) => a - b); stats.p95 = Math.round((costs[Math.floor(costs.length * 0.95)] || 0) * 10) / 10; cancelAnimationFrame(raf); removeEventListener("resize", gone); if (seen) seen.disconnect(); canvas.remove(); free(); done(whole); };
   /* A window that changes its shape has moved the card from under the show. */
   const gone = () => { if (Math.abs(document.documentElement.clientWidth - w) > 1) end(false); };
   addEventListener("resize", gone);
   let pressed = false;
   const frame = (now) => {
     if (!canvas.isConnected) { end(false); return; }
-    if (!start) start = last = now;
+    if (!start) { start = now - late * 1000; last = now; }
     const t = (now - start) / 1000, gap = now - last;
     last = now;
     /* Late frames: the show makes itself lighter, twice at the most. */
@@ -152,12 +153,11 @@ export function openStage({ host = null, step, say = "", figure = "", seed = (Ma
     const from = performance.now();
     settle();
     sky.draw(t);
-    if (player) player.at(t, plan);
     costs.push(performance.now() - from);
     /* The number lands: a small press outward, and back. */
     if (!pressed && t >= LAND && num) { pressed = true; try { num.closest(".results__title, .gx-end__score")?.animate([{ transform: "scale(1)" }, { transform: `scale(${step === "first" ? 1.02 : 1.045})`, offset: 0.3 }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.2,.7,.2,1)" }); } catch {} }
     raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);
-  return { plan, over, sky, stats, stop: () => end(false) };
+  return { plan, over, sky, stats, clock: () => (start ? (performance.now() - start) / 1000 : late), stop: () => end(false) };
 }

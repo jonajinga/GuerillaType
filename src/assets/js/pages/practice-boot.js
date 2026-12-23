@@ -10,7 +10,7 @@
 import { reducedMotion } from "../util/motion.js";
 import { afterClose } from "../util/close-after-fade.js";
 import { countUp, COUNT_MS } from "../fx/count-up.js";
-import { celebrateBest, stopFireworks, showAgain, warmFireworks } from "../fx/best-fireworks.js";
+import { celebrateBest, stopFireworks, showAgain, fetchFireworks } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { readLog, PIECE_MS } from "../engine/active-time.js";
@@ -2810,7 +2810,14 @@ async function buildText() {
     try {
       const res = await fetch("/data/poetry.json", { cache: "default" });
       const all = await res.json();
-      const item = pinOrFresh(all, "poem", params.get("pid"));
+      let item = pinOrFresh(all, "poem", params.get("pid"));
+      /* A pick of a day before the poem was made whole opens as it was
+         that day (engine/poem-before.js). */
+      const pickDay = /^(\d{4}-\d{2}-\d{2})\./.exec(params.get("pick") || "");
+      if (item && pickDay && item.id === params.get("pid")) {
+        const [{ poemBefore }, before] = await Promise.all([import("../engine/poem-before.js"), fetch("/data/poetry-before.json", { cache: "default" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+        item = { ...item, ...poemBefore(before, item.id, pickDay[1]) };
+      }
       if (item) {
         state._customMeta = {
           kind: "poem",
@@ -6871,14 +6878,6 @@ const FIGURES_TIP = "Speed counts whole words with no mistake left in them. Raw 
   });
   seen.observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
 }
-/* The show's modules (fx/best-fireworks.js), fetched while the page is
-   idle and before a run, never in one: the first shell climbs as the
-   card's number counts, and must not wait for them. */
-{
-  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
-  const warm = () => { if (!document.body.hasAttribute("data-running") && resultPrefs().bestFireworks !== false) warmFireworks(); };
-  if (document.readyState === "complete") idle(warm); else addEventListener("load", () => idle(warm), { once: true });
-}
 /* A press on the words "New personal best" gives the last show again. */
 if (resultsEl) resultsEl.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-best-again]")) showAgain(); });
 /* What the run did, for the show (fx/best-show.js, stepOf). A mode's own
@@ -6896,6 +6895,7 @@ function deedOf(r) {
 const runBest = (r) => !r.failed && !r._notSaved && !!((r._meta && r._meta.newBest) || (r._endurance && r._endurance.best) || (r._puzzle && r._puzzle.best));
 
 function renderResults(r) {
+  if (runBest(r) && !r._showGiven) fetchFireworks(resultPrefs());
   cardCount = null;
   /* The blank room the cursor's follow made below a long text goes with the text. */
   if (engine && engine.renderer && engine.renderer.resetFollow) engine.renderer.resetFollow();
@@ -10338,7 +10338,7 @@ window.addEventListener("gt:settings-changed", (e) => {
 });
 const COMMAND_KEEPS_TEST = new Set(["punctuation", "numbers", "tapeDisplay", "themePreset", "themeFollowSystem", "randomTheme",
   "soundTheme", "errorSound", "soundVolume", "haptics", "timeWarning", "background", "backgroundDim", "backgroundBlur", "randomBackground",
-  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey", "soundMuted",
+  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey", "bgStopAfter", "soundMuted",
   "breakReminder"]);
 window.ttCommandHooks = {
   /* A test from the mode bar: { mode, duration, words, quote }. */

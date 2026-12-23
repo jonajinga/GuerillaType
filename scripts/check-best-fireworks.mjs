@@ -6,7 +6,7 @@
         step and a larger deed never a shorter show; a round number in every
         unit; one sitting; nothing opens before the number has counted;
         glows never three in a second; nothing opens over what is written;
-        and every spark's color stands 3 to 1 on any ground (fx/best-sky.js).
+        and every spark's color stands 3 to 1 on any ground (fx/shell-sky.js).
      A. A first test: a layer behind the card's words and buttons, taking no
         clicks and hidden from screen readers, that adds nothing to the
         page's size, has sound, comes from our own files, and is gone when
@@ -26,7 +26,7 @@
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-best-fireworks.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
 import * as Show from "../src/assets/js/fx/best-show.js";
-import { colorsOn, contrast, writing } from "../src/assets/js/fx/best-sky.js";
+import { colorsOn, contrast, writing } from "../src/assets/js/fx/shell-sky.js";
 import { COUNT_MS } from "../src/assets/js/fx/count-up.js";
 
 let pass = 0, fail = 0;
@@ -96,16 +96,18 @@ async function fresh({ reduced = false, prefs = null, phone = false } = {}) {
   }, prefs);
   const p = await ctx.newPage();
   const reqs = [], errs = [];
-  p.on("response", (r) => { if (/\/vendor\/fireworks|\/fx\/best-(show|sky|stage|sound)/.test(r.url())) reqs.push(r.url()); });
+  p.on("response", (r) => { if (/\/vendor\/fireworks|\/fx\/(best-(show|stage)|shell-)/.test(r.url())) reqs.push(r.url()); });
   p.on("pageerror", (e) => errs.push(String(e)));
   return { ctx, p, reqs, errs };
 }
-async function typeTen(p, delay = 60) {
+async function typeTen(p, delay = 60, last = null) {
   await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" });
   await p.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
   const t = await p.$$eval("#tt-text .tt-char", (e) => e.map((x) => (x.classList.contains("tt-char--space") ? " " : x.textContent)).join(""));
   await p.focus("#tt-input");
-  await p.keyboard.type(t, { delay });
+  await p.keyboard.type(t.slice(0, -1), { delay });
+  if (last) last();
+  await p.keyboard.type(t.slice(-1));
   await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
 }
 const shown = (p) => p.waitForSelector(".tt-fireworks", { state: "attached", timeout: 8000 }).then(() => true, () => false);
@@ -119,8 +121,10 @@ const layer = (p) => p.evaluate(() => {
 
 async function partA() {
   const { ctx, p, reqs, errs } = await fresh();
-  await typeTen(p);
+  let early = -1;
+  await typeTen(p, 60, () => { early = reqs.length; });
   const on = await shown(p);
+  chk(early === 0, "A. nothing of the show is fetched before the best is made", `${early} files at the last key`);
   const l = await layer(p);
   chk(on && l && l.canvas === "canvas" && l.inCard && l.first && l.z === "-1" && l.isolated === "isolate" && l.hidden === "true" && l.pe === "none" && l.focus === -1, "A. a first test: the layer lies behind the card's words, takes no clicks and no focus, and is hidden from screen readers", JSON.stringify(l));
   const size = () => p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight].join(" "));
@@ -247,7 +251,7 @@ async function partG() {
   const { ctx, p } = await fresh();
   await p.goto(B + "/404.html", { waitUntil: "load" });
   const rows = await p.evaluate(async () => {
-    const A = await import("/assets/js/fx/best-show.js"), S = await import("/assets/js/fx/best-sound.js"), out = [];
+    const A = await import("/assets/js/fx/best-show.js"), S = await import("/assets/js/fx/shell-sound.js"), out = [];
     for (const step of A.STEPS) {
       const plan = A.planShow(step, { w: 1440, h: 900, fig: { x: 720, y: 260 }, room: { x: 960, y: 180, w: 270, h: 170 }, say: { leap: "+8.05", round: "100", place: "1st" }[step] || "", seed: 5 });
       const c = new OfflineAudioContext(2, 24000 * 9, 24000);

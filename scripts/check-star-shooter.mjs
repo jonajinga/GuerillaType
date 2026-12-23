@@ -342,7 +342,7 @@ console.log("\n## 7. Sprint: 60 seconds, and a new best");
   /* The show every game has (fx/best-fireworks.js; check-best-fireworks holds the rest of it). */
   const fw = await p.evaluate(() => { const b = document.querySelector("#gx-end .tt-fireworks"); return b ? { canvas: b.localName, hidden: b.getAttribute("aria-hidden"), pe: getComputedStyle(b).pointerEvents, z: getComputedStyle(b).zIndex } : null; });
   chk(!!fw && fw.canvas === "canvas" && fw.hidden === "true" && fw.pe === "none" && fw.z === "-1", "fireworks mark it, behind the card's words, hidden from screen readers and from clicks", JSON.stringify(fw));
-  const others = requests.filter((r) => /fireworks|\/fx\/best-/.test(r.url) && !(r.url.startsWith(ORIGIN + "/assets/js/") && r.status === 200));
+  const others = requests.filter((r) => /fireworks|\/fx\/(best|shell)-/.test(r.url) && !(r.url.startsWith(ORIGIN + "/assets/js/") && r.status === 200));
   chk(others.length === 0, "all of it our own, with no library", JSON.stringify(others));
   await p.clock.runFor(6000);
   await p.waitForTimeout(100);
@@ -387,7 +387,7 @@ console.log("\n## 9. Reduced motion");
   await waitState(p, "end");
   await p.waitForTimeout(500);
   const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, mark: document.querySelectorAll("#gx-end .tt-fireworks").length }));
-  const sound = requests.some((r) => /best-sound/.test(r.url));
+  const sound = requests.some((r) => /shell-sound/.test(r.url));
   chk(/New personal best/.test(e.title) && e.mark === 1 && !sound, "a new personal best is shown with a still mark, and no show or sound", JSON.stringify(e));
   chk(errors.length === 0, "no console errors", errors.join(" | "));
   await ctx.close();
