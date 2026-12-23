@@ -1034,6 +1034,92 @@ So the keeper goes on up the road, a place at a time, and lights each hearth and
 
 At the pass there is a last hearth, and the largest of the creatures, the Elder, who remembers the road when it burned. What it wants, and whether the first keeper is gone or only waiting, is for the last night to tell. Every line of this is ours, and it asks for no words on the screen during play: the story is told by what the places look like and by a sentence or two on the map between nights.
 
+## 33. Release one, in the slanting view
+
+This replaces sections 21b and 29 as the plan of the first release. It goes in behind the present game's address, `/practice/keep-the-fire/`, on the newest train.
+
+### What a returning player keeps
+
+Everything they had. Short night, Long night and One at a time stay, with the same waves, the same five kinds (moth, beetle, boar, gnats, the Elder), the same cards, the same scoring and the same keys. So a personal best of a Short or Long night means what it meant, and the saved bests (`fire-short`, `fire-long`) stand untouched. Only what the night looks and sounds like changes. The rules file, `fire-rules.js`, is not edited for these three.
+
+That decides the creatures. The five present kinds are drawn for the new view first, since a returning player would miss any one of them. I have the moth and the boar; the beetle, the gnats and the Elder are owed, each from the side, the front and behind. The fox, the wolf, the hedgehog and the toad are new kinds, and a new kind changes a night, so they enter only in the two new ways to play below, which have boards of their own.
+
+### What is new in it
+
+1. **The clearing in the slanting view**, painted once and kept, with the hearth, the bank, the pool, the old stones and the ways in. The present game's creatures come from every side, as they do now.
+2. **The player's own gorilla** as the keeper, in what they wear, from `lib/og/figure.js`. With Show what I wear off, or in a child's place, it is the plain gorilla.
+3. **The four fires** (section 25): the wood fire for everyone, and the other three chosen on the start screen. A fire changes the throw and its sound and nothing a best depends on. The three are owed as drawings.
+4. **The choice of word list** (section 27), on the start screen, for Tonight and the watch only. Short and Long keep the list they have, or a best would not compare.
+5. **Tonight** (section 3): one night a day, the same for everyone, from a seed in the date, with the new kinds in it.
+6. **The watch** (section 3): no last wave; it runs until the fire is out.
+
+### What stays out, each a release of its own
+
+In the order that gives a player the most soonest:
+
+1. **The river and the snow**: two more places for Tonight and the watch.
+2. **Words that act on the world** (section 31e), the lantern first.
+3. **The road of fires** (section 31f): the walk, the map and the story's sentences.
+4. **Several players** (`plans/games-together.md`), which waits on the shared base there.
+
+### What it needs from the account service
+
+- **Short, Long, One at a time:** nothing. They save on the device as now.
+- **Tonight and the watch, played alone:** nothing. A best saves on the device.
+- **The boards for Tonight and the watch:** a table for a day's nights and one for the watch, in a migration numbered 0127 or later (the coordinating session gives the number), and the round's proof (section 7): the round is sent as its keys and their moments, and the service plays it again by `game-check.js` before it stands. A board shows a generated handle and never a typed name. A child's place has no board. With accounts off the boards are not drawn, and every sentence on the page stays true.
+- **The keeper's outfit:** what is worn is already saved with the picture; nothing new.
+
+### Files and sizes
+
+| File | What it is | Size, about |
+| --- | --- | --- |
+| `games/fire-rules.js` | the present rules, not edited; Tonight and the watch add a table of their own beside it | 19 KB now |
+| `games/fire.js` | the game's page logic; gains the two new ways to play and the start screen's choices | 15 KB now, about 19 |
+| `games/fire-ground.js` | new: the kept picture of the clearing, from the sketch's `night.js` | about 30 KB |
+| `games/fire-figures.js` | new: the creatures in three views, from the sketch's `creatures.js` | about 34 KB for nine kinds |
+| `games/fire-stage.js` | new: a frame, in place of `fire-scene.js`, which goes | about 14 KB, where 16 goes |
+| `games/scenery/light.js`, `kit.js`, `woods.js` | shared with the Fireworks game; whichever ships first brings them | 4, 12 and 12 KB |
+| `lib/og/figure.js` | the shared figure | 9 KB |
+| `games/fire-sounds.js` | gains the creatures' voices and the fires | 2 KB now, about 6 |
+
+The game's own script roughly doubles, from about 55 KB to about 115 before it is packed. It loads only on the game's page, as now. The kept picture costs about a tenth of a second once, when the stage is sized.
+
+### Sizes, a phone's keyboard, and a screen reader
+
+- **Sizes.** The world is 1280 by 720 units and the fire is its middle. A wide screen sees all of it; a phone sees the middle 570 units at four to five, with the keeper, the hearth and every way in inside it, and a word never smaller than 14 pixels. Checked at 1440 and at 390; the gate adds 360 by 400.
+- **A phone's keyboard.** The stage keeps the present game's field for typing and its rule: when the keyboard opens the stage takes the room that is left and the fire stays in view. Nothing is read from the keyboard's own suggestions.
+- **A screen reader.** As now, each creature is said with its word when it comes, the wave and the logs are said when they change, and the picture has one plain label. The new kinds and the two new ways to play get the same.
+- **Motion off.** The picture is still, creatures move in plain steps without the squeeze of a turn, and there are no sparks. The night plays.
+- **Sound.** On and low with a switch on the start screen, as the rule says.
+
+### Gates, and what the present checks pin
+
+`check-keep-the-fire.mjs` has 45 checks. What they pin that this release touches:
+
+- **"five stage colors, each 3 to 1 or better on the dark."** The new stage has many more colors. This sentence and `docs/rules.md` change in the same commit, to what the owner has since said: the stage keeps its own ground, and a word and what is typed of it stay 4.5 to 1 on their plate in every light.
+- **"the round's own work is under 4 ms a frame at the 95th percentile."** Kept as it is. The sketch measures 4 to 8 with the processor slowed four times, so it is well inside at full speed; the gate also times the painting of the kept picture and holds it under a quarter of a second.
+- **"no sparks and no gorilla, and the night still plays"** with motion off. The keeper now stands still with motion off and does not vanish; the check changes to "no sparks and nothing that turns".
+- **"every word is whole and clear of the fire"** and **"the three cards' words and the line are in view."** Kept. The sketch's rule that no plate lies on another goes in beside them.
+- **The rules checks** (waves, kinds, cards, pace, the Elder, the dare) are not touched, since the rules are not.
+- `check-games.mjs` and `check-games-more.mjs` name the game's three ways to play; they gain the two new ones. `check-game-sounds.mjs` gains the new sounds. `check-motion.mjs`, `check-calm.mjs` and `check-word-filter.mjs` run as they are; the word lists pass the filter.
+- **New gates:** `check-figure.mjs`, every Supply Depot item in every view of the figure, nothing missing and nothing outside its box; and in `check-keep-the-fire.mjs`, each kind in each of its three drawings at both themes of the page round the stage.
+
+A What's new entry and a `CHANGELOG.md` entry go in the same commit. They say what a visitor sees: the clearing, their own gorilla at the fire, Tonight and the watch. A line about the boards sits inside the accounts test.
+
+### The order of building
+
+1. The ground, the stage and the five present kinds, with Short, Long and One at a time unchanged: the game as it is, in the new picture. This alone could ship.
+2. The keeper from the shared figure, and its gate.
+3. The four fires and the start screen's choices.
+4. Tonight and the watch, saved on the device.
+5. The boards, with the migration and the round's proof.
+
+### Open, for the coordinating session
+
+- The train's branch name and the migration's number.
+- Whether step 1 ships by itself if the rest is slow. I would let it.
+- Whether the three new fires wait for release two if their drawings are not at the standard in time. I would let them wait and ship the wood fire.
+
 ## 32. Not verified, part three
 
 - No person has played the reworked sketch. Whether throws read at 100 words a minute without clutter is judged from the sketch by eye, at pace 100 with the game typing.
