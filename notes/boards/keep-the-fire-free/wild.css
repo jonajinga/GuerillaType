@@ -244,3 +244,6 @@ main > header.top + section { margin-top: -1.5rem; }
 .nightpic { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: #070c18; }
 .nightpic:focus-visible { outline: 3px solid #ffb44a; outline-offset: 3px; }
 @media (max-width: 560px) { .nightpic { aspect-ratio: 4 / 5; } }
+.figsheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; background: #4a6a4a; border-radius: 12px; padding: 14px; }
+.figsheet figure { margin: 0; color: #f4f1e6; font-size: .8rem; text-align: center; }
+.figsheet svg { display: block; width: 100%; height: auto; }

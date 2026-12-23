@@ -979,7 +979,9 @@ Where it stands. The clearing can be played for one night of three waves in this
 
 What a frame costs. The picture is painted once, in about a tenth of a second, and kept on a canvas of its own. A frame clears a second canvas and draws only the flames, the keeper, the creatures, embers and words, and again any kept thing a creature has walked behind. The leap of the flames and the sinking of the fire are sheets the browser lays over the kept picture. With the processor slowed four times a frame took a median of 1.8 thousandths of a second at 1440 pixels wide and 3.8 at 390, with 19 frames in 20 under 7.1. The aim was 12. It is not timed on a real phone.
 
-Still owed: the keeper drawn from the front and from behind in its outfit, from one place for every game that shows it; words that act on the world, with their costs; how the places join as the keeper walks from one fire to the next; half a page on a story of our own; the other creatures and fires; then the river and the snow.
+The keeper comes from one place. `lib/og/figure.js` is a draft that no page uses yet: it gives a person's figure in what they wear from a side, from the front and from behind, turned left or right, whole or as a head and shoulders, with the head, the throwing hand and the feet as named points. Every item is drawn for the head as the Supply Depot draws it; from the front the head looks to one side and from behind it looks over the shoulder, so nothing worn vanishes and no item needs a second drawing. The crew game's session agreed to use it and asked for the head-and-shoulders crop. Not done in it: only the gorilla has a body, and a figure turned left mirrors a flag or letters.
+
+Still owed: a second pass on the keeper's front and back bodies and a body for each other character; the other creatures and fires in three views; then the river and the snow; then the plan of the release.
 
 ## 31e. Words that act on the world
 
