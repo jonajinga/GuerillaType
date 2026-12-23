@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (subjects): a subject learned by typing it (2026-12-23)
+
+- C1 of plans/stories-and-courses.md: Subjects (/courses/), with Biology's first unit, The cell. Its nine sentences are a picture story (art/stories/cell.mjs); art/subjects/biology-cell.mjs holds its terms, its check, and its sources.
+- A unit is played by the story's own page script, which hands over to pages/unit-boot.js when the last sentence is typed: seven terms, then six questions with the sentences and the drawing's names taken away.
+- An answer is marked by its key words (story/check.js), so that no sentence has to be matched. A slip of spelling in a long word is right.
+- A check comes back two days later and again a week after that, with the words missed asked first. A switch on /courses/ stops it. profile.courseUnits syncs, the newer check winning; profile.courseTerms, the words missed, never leaves the browser.
+- A second reader read every caption, term, and question against pages of public bodies, and 13 of 50 were changed (notes/boards/stories/unit-the-cell.md).
+- A drawing is told whether its frame is wide or narrow (data-box), so that a diagram can leave out its small words on a phone.
+- New gate: courses.
+
 ## Release TBA (story-ozymandias): a sonnet as a picture story (2026-12-23)
 
 - The second story of P4 in plans/stories-and-courses.md: "Ozymandias", 110 words, as the site's own poems have it. What the traveller tells of comes in gold and goes again.

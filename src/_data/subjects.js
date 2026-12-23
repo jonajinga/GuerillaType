@@ -1,0 +1,42 @@
+/* Subjects (art/subjects/): for their page (src/courses.njk), the page that
+   plays a unit (src/course-unit.njk), and each unit's file of data
+   (src/courses-data.njk). */
+import { SUBJECTS } from "../../art/subjects/index.mjs";
+import { countWords, draw, linesOf } from "../../art/stories/shape.mjs";
+
+/* The sources a unit names, each once, in the order they are first used. */
+const usedBy = (u) => [...new Set([...u.lines.flat(), ...u.terms.flatMap((t) => t.from), ...u.check.flatMap((q) => q.from)])];
+
+export default SUBJECTS.map((s) => ({
+  id: s.id,
+  title: s.title,
+  about: s.about,
+  css: [...new Set(s.units.map((u) => u.scene.css))].join(""),
+  cover: draw(s.units[0].scene, s.units[0].story.cover, { box: "cover", uid: `subject-${s.id}` }),
+  units: s.units.map((u, i) => {
+    const sources = usedBy(u).map((id) => ({ id, ...u.sources[id] }));
+    return {
+      id: u.id,
+      n: i + 1,
+      title: u.story.title,
+      ages: u.story.ages,
+      about: u.story.about,
+      words: countWords(u.story) + u.terms.reduce((n, t) => n + t.term.split(" ").length, 0),
+      chars: linesOf(u.story).join(" ").length + u.terms.reduce((n, t) => n + t.term.length + 1, 0),
+      href: `/courses/unit/?c=${s.id}&u=${i + 1}`,
+      sources,
+      day: u.read.day,
+      data: JSON.stringify({
+        story: u.story,
+        scene: u.scene,
+        unit: {
+          id: u.id, subject: s.title, n: i + 1,
+          terms: u.terms.map(({ term, means }) => ({ term, means })),
+          check: u.check.map(({ from, ...q }) => q),
+          sources, day: u.read.day,
+          next: s.units[i + 1] ? { title: s.units[i + 1].story.title, href: `/courses/unit/?c=${s.id}&u=${i + 2}` } : null,
+        },
+      }),
+    };
+  }),
+}));

@@ -47,6 +47,8 @@ The same rules, in the form the maintainer's coding sessions read, are in `CLAUD
 
 **A picture story is a picture book.** Its drawing may use about a dozen flat colors of its own in each theme. It may have a few low sounds, which start on, with a switch on the story's page. The gorilla stands on the first page and the last, and nowhere between. Nothing in the picture moves unless a word caused it. *Why:* a tale needs a sky and a dusk, which five colors cannot give, and the picture should tell the story and never pull the eye from the next word. *Checked by:* `npm run picture-story`, and review. (CLAUDE.md: "A picture story (`/picture-stories/`)")
 
+**A subject teaches and never advises.** A unit is drawn and sounded as a picture story is, without the gorilla. Every sentence, term, and question names its sources, which are pages of public bodies, and somebody who did not write the unit reads all of it against them before it ships. The page shows the day. *Why:* a person learning a thing for the first time cannot tell when it is wrong. *Checked by:* `npm run courses`. (CLAUDE.md: "A picture story")
+
 **The word filter stops at literature.** It cleans word lists, lessons, drills and games, and never touches public-domain books, quotes, poems or a person's own texts. *Why:* a filter has no business rewriting Dickens or your own words. *Checked by:* `npm run word-filter`. (CLAUDE.md: "The word filter applies")
 
 **Some things are never public.** The owner's desk, internal figures and the owner's notes stay off the public site and out of the repository. Please do not propose adding them.

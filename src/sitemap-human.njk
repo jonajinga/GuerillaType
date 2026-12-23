@@ -91,6 +91,10 @@ description: "Every page and section on GuerillaType, in one list."
       {% for s in pictureStories %}
       <li><a href="{{ s.href }}">{{ s.title }}</a>: {{ s.about }}</li>
       {% endfor %}
+      <li><a href="/courses/">Subjects</a>: a subject learned by typing it, with a picture that grows and a check that comes back.</li>
+      {% for s in subjects %}{% for u in s.units %}
+      <li><a href="{{ u.href }}">{{ s.title }}: {{ u.title }}</a>: {{ u.about }}</li>
+      {% endfor %}{% endfor %}
       {% for lesson in lessons %}
       <li><a href="/practice/?lesson={{ lesson.id }}">Lesson {{ lesson.id }}: {{ lesson.title }}</a></li>
       {% endfor %}
@@ -371,6 +375,7 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/data/lessons.json">/data/lessons.json</a>: lessons curriculum.</li>
       <li><a href="/data/drills.json">/data/drills.json</a>: drill definitions.</li>
       {% for s in pictureStories %}<li><a href="/data/picture-stories/{{ s.id }}.json">/data/picture-stories/{{ s.id }}.json</a>: a picture story, its words and its drawing.</li>
+      {% endfor %}{% for u in subjectUnits %}<li><a href="/data/courses/{{ u.file }}.json">/data/courses/{{ u.file }}.json</a>: a unit of a subject, its words, its drawing, its check, and its sources.</li>
       {% endfor %}<li><a href="/data/challenges.json">/data/challenges.json</a>: challenge definitions.</li>
       <li><a href="/data/idioms.json">/data/idioms.json</a>: idioms catalog.</li>
       <li><a href="/data/parables.json">/data/parables.json</a>: parables catalog.</li>

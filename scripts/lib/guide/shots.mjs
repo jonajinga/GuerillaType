@@ -36,6 +36,7 @@ export const SHOTS = [
   { name: "hand-guide", url: "/practice/?lesson=81", sizes: ["phone", "computer"], frame: "#tt-hands", steps: [["waitFor", "#tt-hands"], ["wait", 600], ["settle"]] },
   { name: "training", url: "/lessons/?view=training", sizes: ["phone", "computer"], steps: [["waitFor", ".train-key"], ["wait", 600]] },
   { name: "picture-story", url: "/picture-stories/play/?s=crow", sizes: ["phone", "computer"], steps: [["waitFor", "#story[data-ready]"], ["click", "#story-go"], ["type", "#story-input", "A crow flew far in the summer heat. She found a pitcher"], ["wait", 900], ["settle"]] },
+  { name: "subjects", url: "/courses/unit/?c=biology&u=1", sizes: ["phone", "computer"], steps: [["waitFor", "#story[data-ready]"], ["click", "#story-go"], ["type", "#story-input", "Every living thing is made of one or more cells, the smallest units of life. The cell membrane is a thin, flexible layer that surrounds the whole cell. It controls which substances enter the cell and which ones leave. The cytoplasm is everything inside the cell membrane except the nucleus. The nucleus holds most of the cell's DNA"], ["wait", 900], ["settle"]] },
   { name: "drills", url: "/drills/", sizes: ["phone", "computer"] },
   { name: "drills-french", url: "/drills/fr/", sizes: ["phone", "computer"] },
   { name: "challenge-ladder", url: "/challenges/", sizes: ["phone", "computer"], frame: ".challenge-row[data-id=\"sp-60\"]", steps: [["click", ".challenge-row[data-id=\"sp-60\"] .ch-ladder__open"], ["wait", 400], ["settle"]] },

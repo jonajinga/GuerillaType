@@ -148,6 +148,7 @@ const TIPS = {
   "/practice/?mode=letters": "One new letter at a time.",
   "/practice/?mode=adaptive": "Words built from the keys you miss.",
   "/picture-stories/": "A story to type, with a picture that answers.",
+  "/courses/": "A subject to type, with a check that comes back.",
   "/drills/": "Drills by row, key, finger, and reach.",
   "/challenges/": "Goals for speed, accuracy, and stamina.",
   "/ranked/": "Runs that count for the leaderboards.",
@@ -374,6 +375,7 @@ if (ACCOUNTS) {
         nav("learn", "/lessons/", { count: fig(lessons.length) }),
         nav("learn", "/lessons/?view=training"),
         nav("learn", "/picture-stories/"),
+        nav("learn", "/courses/"),
       ]),
       group("training", "Weak spots", [
         nav("learn", "/coach/"),

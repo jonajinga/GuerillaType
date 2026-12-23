@@ -93,6 +93,8 @@ export const PAGES = [
   /* Picture stories (plans/stories-and-courses.md): the shelf, and a story on its first page. */
   { slug: "picture-stories", url: "/picture-stories/", builds: BOTH },
   { slug: "picture-story", url: "/picture-stories/play/?s=crow", builds: BOTH, wait: "#story[data-ready]" },
+  { slug: "courses", url: "/courses/", builds: BOTH },
+  { slug: "course-unit", url: "/courses/unit/?c=biology&u=1", builds: BOTH, wait: "#story[data-ready]" },
   { slug: "games", url: "/games/", builds: BOTH },
   { slug: "game", url: "/practice/game/", builds: BOTH },
   { slug: "race", url: "/practice/race/", builds: BOTH },

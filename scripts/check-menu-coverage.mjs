@@ -1802,7 +1802,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     if (own) {
       if (!(backs.length === 1 && attr(backs[0][1], "href") === own.href && text(backs[0][2]) === own.label)) wrongBack.push(`${u} ${backs.map((l) => `${attr(l[1], "href")}="${text(l[2])}"`).join(" ")}`);
     }
-    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" && m[1] !== "/picture-stories/" && !own ? { href: m[1], label: index.get(m[1]) } : null;
+    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" && m[1] !== "/picture-stories/" && m[1] !== "/courses/" && !own ? { href: m[1], label: index.get(m[1]) } : null;
     let ld = null;
     try { ld = JSON.parse((html.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/) || [])[1] || "null"); } catch {}
     const graph = (ld && ld["@graph"]) || [];

@@ -86,6 +86,14 @@
   "description": "Type the code from your teacher or your family, with no account needed, and join.",
   "accounts": true
  },
+ "/courses/": {
+  "title": "Subjects",
+  "description": "Learn biology as you type it, for free. Each sentence draws a part of the picture, and a short check comes back to help you remember."
+ },
+ "/courses/unit/": {
+  "title": "A unit",
+  "description": "Type a unit of a subject one sentence at a time. The picture gains each part as you name it, and a short check follows."
+ },
  "/picture-stories/": {
   "title": "Picture stories",
   "description": "Type a short story and watch its picture answer each word: a crow flies in, a pebble falls, and the water rises. Nothing counts down."

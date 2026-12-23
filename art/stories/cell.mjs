@@ -17,7 +17,8 @@
      data-bact    0 to 2      the bacterium; its DNA lit
 
    The parts carry the numbers that the check asks by. Where the picture is narrow the words are
-   left out, and the numbers stay. The membrane is drawn whole: a gap would teach that it has holes. */
+   left out, and the numbers stay; the check takes them out everywhere (data-names="off"). The membrane is drawn whole: a gap would teach that it has holes. The
+   bacterium has a membrane too, with its wall outside. */
 
 const r1 = (n) => Math.round(n * 10) / 10;
 const v = (n) => `var(--u-${n})`;
@@ -81,8 +82,8 @@ ${k("u-vac", `${p("vacd", "M-34-84C10-112 96-100 108-50C120 6 118 84 90 112C50 1
 ${g("translate(-84 -106)", `${o("nucd", 0, 0, 38)}${o("nucl", 0, 0, 34)}${o("nucd", 0, 0, 30)}${o("nuc", 0, 0, 26)}${threads(0.36, 9)}`)}${mito(4, -134, 6, 0.6)}${mito(-112, 14, 84, 0.55)}${mito(20, 142, 0, 0.5)}
 ${k("u-green", [[78, -132, 16], [113, -74, 82], [113, 60, 96], [92, 138, -12], [-54, 140, 8], [-114, 92, 78]].map((a) => green(...a)).join(""))}`);
 const ROD = "M-86-46H86A46 46 0 0 1 86 46H-86A46 46 0 0 1-86-46Z";
-const BACT = k("u-bact", `${l("bactd", 7, "M130 0q22-26 44 0t44 0t40-6")}${p("bact", ROD)}<path d="${ROD}" fill="none" stroke="${v("bactd")}" stroke-width="13"/>${o("bactd", -92, 20, 5, ' opacity=".6"')}${o("bactd", 96, -20, 5, ' opacity=".6"')}${o("bactd", 88, 22, 5, ' opacity=".6"')}
-<g class="u-lit"><path fill="none" stroke="${v("glow")}" stroke-width="17" stroke-linecap="round" d="M-62 4q10-30 34-10t30-10t30 6t22 14t-26 12t-32-6t-30 12t-26-14"/></g><path fill="none" stroke="${v("dna")}" stroke-width="7" stroke-linecap="round" d="M-62 4q10-30 34-10t30-10t30 6t22 14t-26 12t-32-6t-30 12t-26-14"/>`);
+const BACT = k("u-bact", `${l("bactd", 7, "M130 0q22-26 44 0t44 0t40-6")}${p("bact", ROD)}<path d="${ROD}" fill="none" stroke="${v("bactd")}" stroke-width="16"/><path d="${ROD}" fill="none" stroke="${v("mem")}" stroke-width="7" transform="scale(.91 .82)"/>${o("bactd", -92, 20, 5, ' opacity=".6"')}${o("bactd", 96, -20, 5, ' opacity=".6"')}${o("bactd", 88, 22, 5, ' opacity=".6"')}
+<g class="u-lit"><path fill="none" stroke="${v("glow")}" stroke-width="17" stroke-linecap="round" d="M-60 6C-54-24-34-26-24 0S0 26 8 2S34-26 42-2S20 24 2 12S-30-24-46-12S-34 24-14 18"/></g><path fill="none" stroke="${v("dna")}" stroke-width="7" stroke-linecap="round" d="M-60 6C-54-24-34-26-24 0S0 26 8 2S34-26 42-2S20 24 2 12S-30-24-46-12S-34 24-14 18"/>`);
 
 /* ---------- The names, where there is room ---------- */
 const name = (c, t, x, y, a, d, tx, ty) => k(c, `${say(x, y, t, a)}${l("ink", 3, d, ' opacity=".6"')}${o("ink", tx, ty, 6)}`);
@@ -110,7 +111,7 @@ ${on("dna", [1, 2], ":is(.u-dna,.u-l5)", "opacity:1")}${on("dna", [2], ".u-anima
 .u-mito{transform:scale(.9)}${on("mito", [1], ".u-mito", "opacity:1;transform:none")}${on("mito", [1], ":is(.u-g4,.u-l4)", "opacity:1")}.u-food{transform:scale(1.2)}${on("fuel", [1], ".u-food", "opacity:1;transform:none")}${on("fuel", [2], ".u-fuel", "opacity:1")}.u-work{transform:scale(.7)}${on("fuel", [3], ".u-work", "opacity:1;transform:none")}
 .u-plant{transform:translate(1500px,266px) scale(.95)}${on("plant", [1, 2, 3, 4], ".u-plant", "opacity:1;transform:translate(766px,266px) scale(.95)")}${on("plant", [2, 3, 4], ":is(.u-wall,.u-l7)", "opacity:1")}${on("plant", [3, 4], ":is(.u-green,.u-l8)", "opacity:1")}${on("plant", [4], ":is(.u-vac,.u-l9)", "opacity:1")}
 .u-bact{transform:translate(-400px,524px)}${on("bact", [1, 2], ".u-bact", "opacity:1;transform:translate(470px,524px)")}${on("bact", [1, 2], ".u-kb", "opacity:1")}${on("bact", [2], ".u-bact .u-lit", "opacity:1")}${on("bact", [2], ".u-l0", "opacity:1")}
-${on("view", ["trio"], ":is(.u-ka,.u-kp,.u-scale)", "opacity:1")}${S}${at("view", "trio")} :is(.u-l1,.u-l2,.u-l3,.u-l4,.u-l5,.u-l6){opacity:0}${S}${at("view", "trio")} .u-tags{opacity:0}${S}${at("box", "narrow", "cover")} .u-names{opacity:0}`;
+${on("view", ["trio"], ":is(.u-ka,.u-kp,.u-scale)", "opacity:1")}${S}${at("view", "trio")} :is(.u-l1,.u-l2,.u-l3,.u-l4,.u-l5,.u-l6){opacity:0}${S}${at("view", "trio")} .u-tags{opacity:0}${S}:is(${at("box", "narrow", "cover")},${at("names", "off")}) .u-names{opacity:0}`;
 
 export const boxes = { wide: "0 0 1260 630", narrow: "315 0 630 630", cover: "210 0 840 630" };
 export const scene = { css, svg, boxes };
@@ -124,12 +125,12 @@ export const story = {
   pages: [
     { lines: ["Every living thing is made of one or more cells, the smallest units of life."], beats: [
       b(0, 2, { view: "life" }, "A tree, a daisy, a snail, and a pond stand on the field.", "", "pop"),
-      b(0, 9, { view: "lens" }, "Two magnifying glasses show what is too small to see: a leaf made of many cells, and a living thing in the pond that is one cell alone.", "", "pop", 4),
+      b(0, 9, { view: "lens" }, "Two magnifying glasses bring small things close: part of a leaf, made of many cells, and a living thing in the pond that is one cell alone.", "", "pop", 4),
       b(0, 14, { view: "cell" }, "The field gives way to an empty circle, where one cell will be drawn.", "A round field of view, empty but for a dotted outline where a cell will be drawn.", "turn")] },
     { lines: ["The cell membrane is a thin, flexible layer that surrounds the whole cell."], beats: [
-      b(0, 2, { mem: 1 }, "Part 1, the cell membrane, is drawn: one line, whole, all the way around.", "", "pop"),
+      b(0, 2, { mem: 1 }, "Part 1, the cell membrane, is drawn: one thin band, whole, all the way around.", "", "pop"),
       b(0, 6, { mem: 2 }, "It is pressed from above, and gives.", "", "low"),
-      b(0, 12, { mem: 1 }, "It springs back.", "The cell so far: part 1, the cell membrane, a thin line all the way around, with nothing inside it yet.", "low", 4)] },
+      b(0, 12, { mem: 1 }, "It springs back.", "The cell so far: part 1, the cell membrane, a thin band all the way around, with nothing inside it yet.", "low", 4)] },
     { lines: ["It controls which substances enter the cell and which ones leave."], beats: [
       b(0, 4, { trade: 1 }, "Three yellow dots cross the membrane from outside to inside.", "", "pop", 2),
       b(0, 10, { trade: 2 }, "Three blue dots cross from inside to outside.", "The cell membrane, with three yellow dots that have come in and three blue dots that have gone out.", "pop", 5)] },
@@ -142,21 +143,21 @@ export const story = {
       b(0, 11, { nuc: 2 }, "A ring of light marks its edge, which is two lines, one inside the other.", "The cell so far: the membrane, the cytoplasm, and part 3, the nucleus, a round body with a double line for its edge and threads of DNA inside.", "pop", 5)] },
     { lines: ["DNA carries the instructions the cell uses to build its proteins."], beats: [
       b(0, 0, { nuc: 1, dna: 2 }, "The threads of DNA light up.", "", "pop", 3),
-      b(0, 10, { prot: 1 }, "Outside the nucleus a protein is built, a folded chain of small beads.", "The cell with its DNA lit up inside the nucleus. An arrow leads from the nucleus to a protein in the cytoplasm, drawn as a folded chain of beads.", "pop", 6)] },
+      b(0, 10, { prot: 1 }, "Outside the nucleus a protein is built, a folded chain of small beads.", "The cell with its DNA lit up inside the nucleus. The DNA stays there. An arrow shows its instructions going out to the cytoplasm, where a protein has been built, drawn as a folded chain of beads.", "pop", 6)] },
     { lines: ["Mitochondria move the energy in food into a small molecule the cell can use."], beats: [
       b(0, 0, { dna: 1, prot: 0, mito: 1 }, "Part 4, the mitochondria: four bean shapes with folds inside.", "", "pop"),
-      b(0, 5, { fuel: 1 }, "Yellow crumbs of food come to them.", "", "pop", 2),
+      b(0, 5, { fuel: 1 }, "Yellow dots come to them, which stand for nutrients from food.", "", "pop", 2),
       b(0, 9, { fuel: 2 }, "Small green shapes stand beside them, which are the new molecule.", "", "pop", 5),
-      b(0, 13, { fuel: 3 }, "The green shapes spread through the cell.", "The whole animal cell: 1, the membrane; 2, the cytoplasm; 3, the nucleus with its DNA; and 4, four bean-shaped mitochondria. Small green molecules are spread through it.", "bright")] },
+      b(0, 13, { fuel: 3 }, "The green shapes spread through the cell.", "The animal cell with four of its parts: 1, the membrane; 2, the cytoplasm; 3, the nucleus with its DNA; and 4, four bean-shaped mitochondria. Small green molecules are spread through it.", "bright")] },
     { lines: ["Plant cells have these parts too, plus a cell wall, chloroplasts, and a large vacuole."], beats: [
       b(0, 1, { view: "trio", plant: 1, fuel: 0 }, "The animal cell moves aside, and a plant cell stands beside it with the same four parts.", "", "turn"),
       b(0, 9, { plant: 2 }, "A thick green wall goes around it, outside the membrane.", "", "pop"),
       b(0, 10, { plant: 3 }, "Six green chloroplasts appear inside.", "", "pop", 2),
-      b(0, 14, { plant: 4 }, "A great blue space fills the middle: the vacuole.", "An animal cell and a plant cell side by side, not to scale. The plant cell is boxy. It has a green wall outside its membrane, six green chloroplasts, and a large blue vacuole that takes up most of its inside.", "pop", 5)] },
+      b(0, 14, { plant: 4 }, "A great blue space fills the middle: the vacuole.", "An animal cell and a plant cell side by side, not to scale. The plant cell is boxy. It has a green wall outside its membrane, six green chloroplasts, and a large blue vacuole in the middle.", "pop", 5)] },
     { lines: ["Bacteria have no nucleus, so their DNA sits in the cytoplasm."], beats: [
       b(0, 0, { bact: 1 }, "A bacterium appears below them: a short rod with a thin tail.", "", "pop"),
-      b(0, 6, { bact: 2 }, "Its DNA lights up, a loose tangle with nothing around it.", "", "pop", 4),
-      b(0, 10, { bact: 1 }, "All three stand together.", "An animal cell, a plant cell, and a bacterium, not to scale. The first two keep their DNA in a round nucleus. In the bacterium, a short rod with a tail, it lies loose in the middle.", "bright")] },
+      b(0, 6, { bact: 2 }, "Its DNA lights up, a loose tangle with no membrane around it.", "", "pop", 4),
+      b(0, 10, { bact: 1 }, "All three stand together.", "An animal cell, a plant cell, and a bacterium, not to scale. The first two keep most of their DNA in a round nucleus. The bacterium, a short rod with a tail, has no nucleus, and its DNA lies in the cytoplasm.", "bright")] },
   ],
   cover: { view: "cell", mem: 1, trade: 0, cyto: 1, nuc: 1, dna: 1, prot: 0, mito: 1, fuel: 0, plant: 0, bact: 0 },
   sounds: {
