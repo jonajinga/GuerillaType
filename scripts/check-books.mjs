@@ -144,7 +144,7 @@ chk(step && step.coins === -250 && step.kind === "quarters" && step.what === "Bu
   globalThis.document = { querySelector: () => null };
   let away;
   try { away = BK.payBook(P, NOW).entries.find((e) => e.key === "buy:q:step-2"); } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; }
-  chk(away && away.coins === -250 && away.kind === "quarters" && away.what === "Built step 2 of your room" && away.href === "", "with the room put away, a past room purchase stays as a line at its price and links nowhere", JSON.stringify(away));
+  chk(away && away.coins === -250 && away.kind === "depot" && away.what === "A purchase" && !away.item && away.href === "", "with the room put away, a past room purchase stays as a line at its price, listed with the Shop's, and names, draws and links nothing", JSON.stringify(away));
 }
 const t1 = pb.entries.find((e) => e.key === "trade:tr0001"), t2 = pb.entries.find((e) => e.key === "trade:tr0002");
 chk(t1 && t1.what === "Trade with QuietHeron042" && t1.sub === "Gave the Autumn leaves frame" && t1.href === "/you/trades/", "a trade names the other trader and what changed hands", JSON.stringify(t1));
@@ -165,6 +165,18 @@ chk(BK.PAY_KINDS.map((k) => k[0]).join() === "mission,achievement,drop,service,d
 const pcsv = BK.payCsv(pb.entries).trim().split("\n");
 chk(pcsv[0] === "Date,Time,Kind,What,Detail,Coins,Balance after" && pcsv.length === pb.entries.length + 1, "the Pay book's CSV: its columns, and one row an entry", pcsv[0]);
 chk(BK.payCsv([{ at: "", kind: "trade", what: 'A, "b"', sub: "", coins: 1, bal: 1 }]).includes('"A, ""b"""'), "a CSV cell with a comma or a quote is quoted");
+
+/* One balance everywhere: once the account service keeps the coins, its figure is the balance, what has not arrived is an entry, and so is any difference, so the list still adds up. */
+{
+  const runs = (b) => b.entries.every((e, i) => e.bal === b.summary.balance - b.entries.slice(0, i).reduce((a, x) => a + x.coins, 0));
+  const same = BK.payBook(P, NOW, { account: { coins: L.balance, way: 0 } });
+  chk(same.summary.balance === L.balance && same.entries.length === pb.entries.length && !same.summary.way, "an account that agrees adds no entry");
+  const held = BK.payBook(P, NOW, { account: { coins: L.balance - 150, way: 150 } });
+  chk(held.summary.balance === L.balance - 150 && held.summary.way === 150 && held.entries.length === pb.entries.length + 1 && held.entries[0].what === "On the way" && held.entries[0].coins === -150 && held.entries[0].bal === L.balance - 150 && held.entries[1].bal === L.balance && runs(held), "coins on the way are one entry at the top, and the balance is the account's", JSON.stringify(held.entries.slice(0, 2)));
+  const off = BK.payBook(P, NOW, { account: { coins: L.balance + 20, way: 0 } });
+  chk(off.summary.balance === L.balance + 20 && off.entries[0].what === "Set right by your account" && off.entries[0].coins === 20 && runs(off), "a difference between the two counts is said, once, at the top", JSON.stringify(off.entries[0]));
+  chk([held, off].every((b) => b.entries.every((e) => BK.kindName(e.kind))), "every entry has a kind's name in the CSV");
+}
 
 /* ------------------------------------------------------------ B */
 console.log("\n## B. The Service book");
@@ -359,9 +371,10 @@ if (B && built) {
           chk(QUARTERS_SHOWN ? /Coins paid for gear in the Shop and for your room\./.test(spentHelp) : /Coins paid for things in the Shop\./.test(spentHelp) && !/for your room/.test(spentHelp), `Pay book (${at}): the Spent help line is true in this build`);
           await p.selectOption("[data-book-kind]", "depot");
           const dep = await p.evaluate(() => [...document.querySelectorAll("[data-book-list] .book-row")].map((r) => r.getAttribute("href")));
-          chk(dep.length === 2 && dep.every((h) => h.startsWith("/you/shop/#item-")), `Pay book (${at}): a kind shows only its entries`, dep.join(" "));
+          /* The past room purchase is among them while the room is away, with no link. */
+          chk(dep.length === (QUARTERS_SHOWN ? 2 : 3) && dep.filter(Boolean).length === 2 && dep.filter(Boolean).every((h) => h.startsWith("/you/shop/#item-")), `Pay book (${at}): a kind shows only its entries`, dep.join(" "));
           const c = await csvHead(p);
-          chk(c.head === "Date,Time,Kind,What,Detail,Coins,Balance after" && c.rows === 2 && /^guerillatype-pay-book-\d{4}-\d\d-\d\d\.csv$/.test(c.name), `Pay book (${at}): Export CSV downloads what the filter shows, with its columns`, `${c.name} ${c.head} ${c.rows}`);
+          chk(c.head === "Date,Time,Kind,What,Detail,Coins,Balance after" && c.rows === (QUARTERS_SHOWN ? 2 : 3) && /^guerillatype-pay-book-\d{4}-\d\d-\d\d\.csv$/.test(c.name), `Pay book (${at}): Export CSV downloads what the filter shows, with its columns`, `${c.name} ${c.head} ${c.rows}`);
           await p.selectOption("[data-book-kind]", "achievement");
           await p.click('.seg__opt[data-way="out"]');
           chk(await p.evaluate(() => !document.querySelector("[data-book-none]").hidden && !document.querySelector("[data-book-list] .book-row")), `Pay book (${at}): a filter that matches nothing says so`);

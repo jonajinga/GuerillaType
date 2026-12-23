@@ -11,18 +11,16 @@
   },
 }
 ---
-{#- The Trading Post (plans/guerrilla-theme.md, "The Trading Post";
-    plans/boards.md, "The Trading Post"), in You's Gear group beside
-    the Supply Depot and your cache. Built only with accounts: items
-    change hands between accounts, so the account service keeps who
-    owns what (workers/api/src/social/trading-post.ts). Signed out, the
-    one Sign in row. Signed in: three tiles (your coins, your listings,
-    offers to you), then Offers to you, the open listings with Slot and
-    Grade, Your listings with List an item, and Your offers. A listing,
-    an offer and a new listing each open the shared sheet; a trade asks
-    once more in the shared confirmation. Drawn by
-    pages/trading-post-page.js. The first visit brings this browser's
-    gear and coins to the service, once (social/trade-sync.js). -#}
+{#- Trades, in You's Gear group beside the Shop and your items. Built only
+    with accounts: items change hands between accounts, so the account
+    service keeps who owns what (workers/api/src/social/trading-post.ts).
+    Signed out, the way in and what is listed. Signed in: your coins; For
+    you, the listings that ask for something you have; Listed now, cards
+    with Find, Kind and Sort once there are enough to need them; and Yours,
+    in three parts: Listings, Offers and Finished. A listing and an offer
+    open the one sheet for every thing, which also asks once more before a
+    trade. Drawn by panels/trading-post.js. The first visit brings this
+    browser's gear and coins to the service, once (social/trade-sync.js). -#}
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/apple.njk" as apple %}
 {%- set tradingGroups = [
@@ -36,69 +34,89 @@
 <div class="you-page trading-page" data-account-root data-you-page="trading-post" data-trading>
   {{ you.title("Trades", "You", "/menu/you/", "trading-help", "How Trades works", "trading-post") }}
 
-  {{ you.signedOut("Gear changes hands between accounts, so Trades needs one. The Shop and your items work without.") }}
+  {#- Signed out: the way in, and what is listed, which anyone may read. -#}
+  <div id="account-signed-out" class="trading-out">
+    <div class="trading-signin"><p>Sign in to trade.</p><a class="btn btn--primary" href="/you/account/?from={{ "/you/trades/" | urlencode }}">Sign in</a></div>
+    <section aria-labelledby="trading-read-h" data-trading-read hidden>
+      <h2 class="trading-h" id="trading-read-h">Listed now</h2>
+      <ul class="trading-cards" data-trading-read-list data-calm-content></ul>
+    </section>
+    <p class="glist__footnote">The Shop and your items need no account.</p>
+  </div>
 
-  <div id="account-signed-in" class="glist trading-body" hidden>
-    {% call apple.tiles({ cls: "trading-tiles", id: "trading-tiles" }) %}
-      {{ apple.tile("Your coins", depotArt.coin(24, "GuerillaCoin") + '<span data-trading-coins>0</span>', "", '<a href="/you/shop/">Shop</a>') }}
-      {{ apple.tile("Your listings", '<span data-trading-open>0</span>', "", '<span data-trading-cap>of ' + tradingRules.cap + ' open</span>') }}
-      {{ apple.tile("Offers to you", '<span data-trading-to-me-count>0</span>', "", '<span data-trading-to-me-sub>&nbsp;</span>') }}
-    {% endcall %}
+  <div id="account-signed-in" class="trading-body" hidden>
+    <p class="trading-coins">{{ depotArt.coin(24) | safe }}<span><b><span data-trading-coins>0</span> <span data-trading-unit>coins</span>.</b> <span data-trading-coming></span></span></p>
 
     <p class="you-notice" id="trading-status" role="status" hidden></p>
 
-    {#- Coins on their way (release 246): a trade's arrive {{ tradingRules.holdDays }} days after it. -#}
-    <section class="glist ap-rows trading-group" id="trading-way" aria-labelledby="trading-way-h" hidden>
-      <div class="glist__group">
-        <h2 class="glist__title" id="trading-way-h">Coins on the way</h2>
-        <ul class="glist__rows" data-trading-way-rows></ul>
-        <p class="glist__footnote">Coins you receive in a trade arrive {{ tradingRules.holdDays }} days later, and until then they cannot be spent or traded.</p>
-      </div>
-    </section>
+    <div class="trading-cols">
+    <div class="trading-main">
+      {#- Listings that ask for something you have. Left out when none does. -#}
+      <section class="glist ap-rows" id="trading-for-you" aria-labelledby="trading-for-you-h" hidden>
+        <h2 class="trading-h" id="trading-for-you-h">For you</h2>
+        <ul class="glist__rows" data-trading-for-you data-calm-content></ul>
+      </section>
 
-    <section class="glist ap-rows trading-group" id="trading-to-me" aria-labelledby="trading-to-me-h" hidden>
-      <div class="glist__group">
-        <h2 class="glist__title" id="trading-to-me-h">Offers to you</h2>
-        <ul class="glist__rows" data-trading-to-me-rows></ul>
-      </div>
-    </section>
-
-    <section class="glist ap-rows trading-group" id="trading-open" aria-labelledby="trading-open-h">
-      <div class="glist__group">
-        <h2 class="glist__title" id="trading-open-h">Open offers</h2>
-        <div class="glist__rows trading-filters" data-trading-filters>
-          <label class="glist__row"><span class="glist__label">Slot</span><select id="trading-slot" name="trading-slot" data-trading-slot>
+      <section id="trading-open" aria-labelledby="trading-open-h">
+        <h2 class="trading-h" id="trading-open-h">Listed now</h2>
+        <div class="trading-tools" data-trading-filters hidden>
+          <label class="depot-find"><span class="visually-hidden">Find by name</span>{% inlineSvg "search" %}<input type="search" id="trading-find" name="trading-find" placeholder="Find by name" autocomplete="off" spellcheck="false"></label>
+          <label class="trading-pop"><span>Kind</span><span class="depot-pop"><select id="trading-slot" name="trading-slot" autocomplete="off">
             <option value="all">All</option>
-            {#- The Supply Depot's groups, in its order (release 301, WQ4). -#}
             {%- for g in tradingGroups %}<optgroup label="{{ g[0] }}">{% for s in g[1] %}<option value="{{ s[0] }}">{{ s[1] }}</option>{% endfor %}</optgroup>{% endfor %}
-          </select></label>
-          <label class="glist__row"><span class="glist__label">Grade</span><select id="trading-grade" name="trading-grade" data-trading-grade>
-            <option value="all">All</option>
-            {%- for g in tradingRules.grades %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}
-          </select></label>
+          </select>{% inlineSvg "chevron-down" %}</span></label>
+          <label class="trading-pop"><span>Sort</span><span class="depot-pop"><select id="trading-sort" name="trading-sort" autocomplete="off">
+            <option value="new">Newest</option>
+            <option value="price">Fewest coins</option>
+            <option value="name">Name</option>
+            <option value="grade">Grade</option>
+          </select>{% inlineSvg "chevron-down" %}</span></label>
         </div>
-        <ul class="glist__rows trading-list" data-trading-list aria-busy="true"></ul>
-        <p class="glist__footnote" data-trading-list-note hidden></p>
-      </div>
-    </section>
-    {{ apple.empty("Nothing is listed yet. List a piece of your gear and see what others offer for it.", "List an item", { button: "trading-empty-list", hidden: true, cls: "ap-empty--in trading-empty", attrs: "data-trading-empty" }) }}
+        <ul class="trading-cards" data-trading-list aria-busy="true" data-calm-content></ul>
+        <p class="trading-note" role="status" data-trading-list-note hidden></p>
+      </section>
 
-    <section class="glist ap-rows trading-group" id="trading-mine" aria-labelledby="trading-mine-h">
-      <div class="glist__group">
-        <h2 class="glist__title" id="trading-mine-h">Your listings</h2>
-        <ul class="glist__rows" data-trading-mine-rows></ul>
+      {#- Nothing of anyone's is listed: said plainly, what Trades is for,
+          and the ways on that fit this person. -#}
+      <section class="trading-none" data-trading-empty aria-labelledby="trading-empty-h" hidden>
+        <h2 class="trading-none__h" id="trading-empty-h" data-trading-empty-title>Nothing is listed today</h2>
+        <p data-trading-empty-text></p>
+        <div class="glist ap-rows"><div class="glist__rows">
+          <button type="button" class="glist__row" id="trading-empty-list" data-has-things><span class="glist__icon">{% inlineSvg "plus" %}</span><span class="glist__label">List something of yours</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+          <a class="glist__row" href="/you/missions/" data-has-nothing><span class="glist__icon">{% inlineSvg "target" %}</span><span class="glist__label">Missions<span class="glist__sub">Earn coins.</span></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+          <a class="glist__row" href="/you/shop/"><span class="glist__icon">{% inlineSvg "store" %}</span><span class="glist__label">Shop</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+        </div></div>
+      </section>
+    </div>
+
+    <section class="trading-yours" id="trading-yours" aria-labelledby="trading-yours-h">
+      <h2 class="trading-h" id="trading-yours-h">Yours</h2>
+      {{ apple.seg("Yours", [["mine", "Listings"], ["offers", "Offers"], ["done", "Finished"]], "mine", "yours", { id: "trading-seg" }) }}
+      <div class="glist ap-rows" data-yours-panel="mine">
+        <ul class="glist__rows" data-trading-mine-rows data-calm-content></ul>
         <div class="glist__rows">
-          <button type="button" class="glist__row" id="trading-new-open"><span class="glist__icon">{% inlineSvg "plus" %}</span><span class="glist__label">List an item</span></button>
+          <button type="button" class="glist__row" id="trading-new-open"><span class="glist__icon">{% inlineSvg "plus" %}</span><span class="glist__label">List something of yours</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
         </div>
+        <p class="glist__footnote"><span data-trading-open>0</span> of {{ tradingRules.cap }} listed.</p>
+      </div>
+      <div class="glist ap-rows" data-yours-panel="offers" hidden>
+        <div id="trading-to-me" hidden>
+          <h3 class="trading-h3" id="trading-to-me-h">To you</h3>
+          <ul class="glist__rows" data-trading-to-me-rows aria-labelledby="trading-to-me-h" data-calm-content></ul>
+        </div>
+        <div id="trading-out" hidden>
+          <h3 class="trading-h3" id="trading-out-h">From you</h3>
+          <ul class="glist__rows" data-trading-out-rows aria-labelledby="trading-out-h" data-calm-content></ul>
+        </div>
+        <p class="trading-note" data-offers-none hidden>No offers now. An offer for something you listed shows here and in your inbox.</p>
+      </div>
+      <div class="glist ap-rows" data-yours-panel="done" hidden>
+        <ul class="glist__rows" data-trading-done-rows data-calm-content></ul>
+        <p class="trading-note" data-done-none hidden>No finished trades yet.</p>
+        <div class="glist__rows"><a class="glist__row" href="/you/pay/"><span class="glist__label">Pay book<span class="glist__sub">Every coin in and out.</span></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></div>
       </div>
     </section>
-
-    <section class="glist ap-rows trading-group" id="trading-out" aria-labelledby="trading-out-h" hidden>
-      <div class="glist__group">
-        <h2 class="glist__title" id="trading-out-h">Your offers</h2>
-        <ul class="glist__rows" data-trading-out-rows></ul>
-      </div>
-    </section>
+    </div>
   </div>
 
   {#- The marks rows and sheets copy (pages/trading-post-page.js). -#}
@@ -125,6 +143,8 @@
           <label class="glist__row" data-kind-coins hidden><span class="glist__label">Coins</span><input type="number" id="trading-offer-coins" name="trading-offer-coins" min="1" max="{{ tradingRules.maxCoins }}" step="1" inputmode="numeric"></label>
         </div>
       </fieldset>
+      <p class="trading-form__note" data-cap-line hidden></p>
+      <p class="trading-form__error" role="alert" data-form-error hidden></p>
       <button type="submit" class="btn btn--primary btn--block">Send the offer</button>
     </form>
     <form class="trading-form" id="trading-counter-form" hidden>
@@ -137,6 +157,8 @@
           <label class="glist__row" data-kind-item hidden><span class="glist__label">Item</span><select id="trading-counter-item" name="trading-counter-item"></select></label>
         </div>
       </fieldset>
+      <p class="trading-form__note" data-cap-line hidden></p>
+      <p class="trading-form__error" role="alert" data-form-error hidden></p>
       <button type="submit" class="btn btn--primary btn--block">Send the counter</button>
     </form>
   </div>
@@ -167,19 +189,22 @@
           <label class="glist__row"><span class="glist__label">Friends only</span><input type="radio" name="audience" value="friends"></label>
         </div>
       </fieldset>
-      <p class="trading-form__note" data-new-note></p>
+      <p class="trading-form__note" data-new-note hidden></p>
+      <p class="trading-form__note" data-cap-line hidden></p>
+      <p class="trading-form__error" role="alert" data-form-error hidden></p>
       <button type="submit" class="btn btn--primary btn--block">List it</button>
     </form>
+    <div class="trading-form" data-new-none hidden>
+      <p class="trading-form__note">You have nothing to trade yet. Missions earn coins, and the Shop sells gear for them.</p>
+      <div class="ap-pair"><a class="btn" href="/you/missions/">Missions</a><a class="btn btn--primary" href="/you/shop/">Shop</a></div>
+    </div>
   {% endcall %}
-
-  {#- Both sides confirm: this is the second. -#}
-  {{ apple.confirm("trading-confirm", "Make this trade?", "", { label: "Trade", id: "trading-confirm-yes" }) }}
 
   {%- set tradingHelp = [
     ["Trades", "Trade your gear with other people, item for item or item for GuerillaCoin. Coins are earned, never bought, and nothing here is ever sold for money."],
-    ["A listing", "One item of yours, what you want for it, and whether everyone or only friends see it. Others see the item, what you want, and your codename and rank. Up to " + tradingRules.cap + " open at once."],
+    ["A listing", "One item of yours, what you want for it, and whether everyone or only friends see it. Others see the item, what you want, and your codename and rank; someone not signed in sees no codename. Up to " + tradingRules.cap + " open at once."],
     ["Offers", "Take a listing as it is, or offer something else. The trader accepts, counters once, or declines."],
-    ["The trade", "Both sides confirm, and the items change hands at once. Coins you receive arrive " + tradingRules.holdDays + " days later."],
+    ["The trade", "Both sides confirm, and the items and the coins change hands at once. A trade can bring up to twice the Shop price in coins."],
     ["Grades", "Standard, Rare, Unique and Revolutionary, each with its mark."],
     ["Counted by the service", "Soon after your profile first syncs, your gear and coins move to your account, and from then on the account service keeps them. A new account gets up to " + tradingRules.importStart + " of those coins at first, and " + tradingRules.importDay + " more each day. Achievements and the longer missions it earns after that share the same amount, so many at once arrive over the days that follow. None is lost."]
   ] %}

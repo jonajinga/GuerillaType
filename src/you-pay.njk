@@ -39,6 +39,9 @@
       <div class="ap-tile"><dt>{% if site.accounts.enabled %}Traded or sold{% else %}Sold back{% endif %}</dt><dd class="ap-tile__value" data-fig="traded">0</dd></div>
     </dl>
 
+    {#- Where the coins are spent (plans/coins.md). -#}
+    <div class="glist book-shop"><div class="glist__rows"><a class="glist__row" href="/you/shop/"><span class="glist__label">Shop</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></div></div>
+
     <div class="book-tools">
       <div class="seg seg--full ap-seg" role="group" aria-label="Show">
         <button type="button" class="seg__opt" aria-pressed="true" data-way="all">All</button>
@@ -80,6 +83,10 @@
   <template data-mark="depot">{% inlineSvg "store" %}</template>
   <template data-mark="quarters">{% inlineSvg "quarters" %}</template>
   <template data-mark="trade">{% inlineSvg "arrow-left-right" %}</template>
+  {%- if site.accounts.enabled %}
+  <template data-mark="way">{% inlineSvg "clock" %}</template>
+  <template data-mark="count">{% inlineSvg "check" %}</template>
+  {%- endif %}
   <template data-mark="chevron">{% inlineSvg "chevron-right" %}</template>
 
   {%- set payHelp = [

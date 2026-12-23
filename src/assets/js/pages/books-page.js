@@ -21,6 +21,7 @@ import { modeName } from "../stats/mode-names.js";
 import { htmlEscape } from "../util/dom.js";
 import { hasPortrait, portraitMark, fillPortraits } from "../util/shop-portrait.js";
 import { localDayIso } from "../util/format.js";
+import { coinsNow } from "../social/my-coins.js";
 
 const root = document.querySelector("[data-book]");
 const which = root ? root.dataset.book : "";
@@ -142,7 +143,8 @@ async function paintPay() {
       names = Object.fromEntries(ALL_ACHIEVEMENTS.map((a) => [a.id, a.name]));
     } catch { names = {}; }
   }
-  const book = payBook(p, now, { modeName, names: names || {} });
+  const here = coinsNow();
+  const book = payBook(p, now, { modeName, names: names || {}, account: here.kept ? here : null });
   pay.entries = book.entries;
   setFig("balance", fmt(book.summary.balance));
   setFig("earned", fmt(book.summary.earned));
@@ -153,13 +155,11 @@ async function paintPay() {
   paintSpendable();
 }
 /* Signed in, once the account keeps the coins and some are still on their
-   way (release 612b): the book counts all you earned, so a line under the
-   figures says how many can be spent now. */
+   way (release 612b): a line under the figures says how many, and when. */
 function paintSpendable() {
   if (!document.querySelector('meta[name="gt-api"]')) return;
   import("../social/trade-sync.js").then((m) => {
-    const purse = m.keptPurse(), coming = m.comingLine(purse);
-    const text = coming ? `You can spend ${fmt(purse.coins)} now. ${coming}` : "";
+    const text = m.comingLine(m.keptPurse());
     let el = root.querySelector("[data-pay-coming]");
     if (text && !el) {
       el = document.createElement("p");
@@ -170,7 +170,7 @@ function paintSpendable() {
     if (el) { el.textContent = text; el.hidden = !text; }
   }).catch(() => {});
 }
-const payShown = () => pay.entries.filter((e) => (pay.way === "all" || (pay.way === "in" ? e.coins > 0 : e.coins < 0)) && (!pay.kind || e.kind === pay.kind));
+const payShown = () => pay.entries.filter((e) => (pay.way === "all" || (e.kind !== "way" && e.kind !== "count" && (pay.way === "in" ? e.coins > 0 : e.coins < 0))) && (!pay.kind || e.kind === pay.kind));
 function drawPay() {
   const list = root.querySelector("[data-book-list]");
   const shown = payShown();
@@ -183,7 +183,7 @@ function drawPay() {
     sub: [e.at ? timeOf(e.at) : "", htmlEscape(e.sub)],
     n: signed(e.coins),
     bal: fmt(e.bal),
-    said: `${fmt(e.coins)} ${Math.abs(e.coins) === 1 ? "coin" : "coins"} ${e.coins < 0 ? "spent" : "earned"}, balance ${fmt(e.bal)} after`,
+    said: `${fmt(e.coins)} ${Math.abs(e.coins) === 1 ? "coin" : "coins"} ${e.kind === "way" ? "on the way" : e.kind === "count" ? (e.coins < 0 ? "taken off" : "added") : e.coins < 0 ? "spent" : "earned"}, balance ${fmt(e.bal)} after`,
   }))]);
   list.innerHTML = (some.length ? `<p class="book-heads" aria-hidden="true"><span>Coins<br>Balance after</span></p>` : "")
     + groupsHtml(groups, "pay")
@@ -333,4 +333,9 @@ if (root && (which === "pay" || which === "service")) {
   let busy = false;
   const again = () => { if (busy || ownSave) return; busy = true; setTimeout(() => { busy = false; paint(); }, 50); };
   for (const ev of ["gt:profiles-saved", "gt:synced", "gt:purse", "storage"]) window.addEventListener(ev, again);
+  /* Signed in, the account's own count, asked for as the Shop does, so
+     the balance here is the one there. */
+  if (which === "pay" && document.documentElement.hasAttribute("data-signed-in") && document.querySelector('meta[name="gt-api"]')) {
+    import("../social/trade-sync.js").then((m) => m.refreshFromService()).then((v) => { if (v) again(); }).catch(() => {});
+  }
 }

@@ -11,6 +11,9 @@ wireOpens();
 /* site.quarters.shown (put away on December 20, 2026): the room's code is
    fetched only while it is shown; with it off this does nothing. */
 await loadRoom();
+/* The page is painted in a task of its own, after its code has loaded,
+   so a slow phone is not held by the two together. */
+await new Promise((done) => setTimeout(done, 0));
 
 const el = document.querySelector("[data-depot]");
 if (el) {

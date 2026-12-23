@@ -1,6 +1,7 @@
 /* The account service's count of the signed-in account's coins, as this
-   browser last saw it (tt:trade-purse): { uid, coins, at, coming? }, with
-   the coins still on their way (engine/trading-post.js comingOf). Small,
+   browser last saw it (tt:trade-purse): { uid, coins, at, listed?,
+   coming? }, with the things in an open listing and the coins still on
+   their way (engine/trading-post.js comingOf). Small,
    so the typing page can read it without the rest of Trades
    (trade-sync.js, which keeps it). */
 import { readSessionCache } from "../util/session-cache.js";
@@ -23,10 +24,14 @@ export function keptPurse() {
 /* With the coins, those still on their way (comingOf), so that every
    place that shows the balance can say so under it (comingLine). */
 export const comingLine = (purse, o) => comingText(purse && purse.coming, o);
-export function keepPurse(coins, coming = null, at = new Date().toISOString()) {
+/* `listed` is the ids of the things in an open listing, and `coming` the
+   coins on their way, or null; one left out stands as it was kept. `at` is
+   when the service said it. */
+export function keepPurse(coins, { listed, coming, at = new Date().toISOString() } = {}) {
   const id = uid();
   if (!id || !Number.isInteger(coins)) return;
-  try { localStorage.setItem(PURSE_KEY, JSON.stringify({ uid: id, coins, at, ...(coming ? { coming } : {}) })); } catch { /* storage full or off */ }
+  const was = keptPurse(), l = listed || (was && was.listed), c = coming === undefined ? was && was.coming : coming;
+  try { localStorage.setItem(PURSE_KEY, JSON.stringify({ uid: id, coins, at, ...(l ? { listed: l } : {}), ...(c ? { coming: c } : {}) })); } catch { /* storage full or off */ }
   /* Whatever shows the balance draws it again. */
   if (typeof window !== "undefined") { try { window.dispatchEvent(new CustomEvent(PURSE_EVENT)); } catch { /* no window */ } }
 }
@@ -40,6 +45,12 @@ export function purseStale(p, now = Date.now()) {
 }
 export function forgetPurse() { try { localStorage.removeItem(PURSE_KEY); } catch { /* storage off */ } }
 
+/* Is this thing of yours in an open listing in Trades, as last seen? */
+export function listedHere(id) {
+  const v = keptPurse();
+  return !!(v && Array.isArray(v.listed) && v.listed.includes(id));
+}
+
 /* What a run earned, added to the kept count until the service next says
    its own, for the results card: { before, after, later }, or null while
    this browser alone counts. While coins are on their way to a new
@@ -51,6 +62,6 @@ export function earnedHere(credits) {
   const waits = !!comingLine(p);
   let now = 0, later = 0;
   for (const c of credits) if (waits && earnedPace(c.id) === "age") later += c.coins; else now += c.coins;
-  keepPurse(p.coins + now, p.coming ? { ...p.coming, coins: p.coming.coins + later } : null, p.at);
+  keepPurse(p.coins + now, { at: p.at, ...(p.coming ? { coming: { ...p.coming, coins: p.coming.coins + later } } : {}) });
   return { before: p.coins, after: p.coins + now, later };
 }

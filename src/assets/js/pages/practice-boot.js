@@ -473,7 +473,7 @@ function verdictHtml(pass, word, line) {
 import { runCoaching } from "../engine/coach/run.js";
 import { aimLine } from "../engine/coach/plan.js";
 import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, faceNotes } from "../engine/missions.js";
-import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
+import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS, PRICES, FIRST_RUN } from "../engine/depot.js";
 import { openDrop } from "../fx/supply-drop.js";
 /* Read only once an account's purse has been seen in this browser, so
    nobody else loads it. */
@@ -5115,9 +5115,8 @@ function handleFinish(result) {
       ? missionMoves(missionsSnapBefore, missionSnap(rec.profile, new Date(), { accounts: missionAccounts })) : null;
   } catch { result._missionLine = ""; result._campaignDay = ""; result._missionMoves = null; }
   /* A supply drop (engine/depot.js, plans/guerrilla-theme.md item 6):
-     the day's first good run brings 5 to 25 GuerillaCoin, worked out
-     from the run itself, so a reload changes nothing. Kept in the
-     profile with the run that brought it. */
+     the day's first good run brings the same few GuerillaCoin for
+     everyone. Kept in the profile with the run that brought it. */
   result._drop = null;
   try {
     const run = rec.profile && Array.isArray(rec.profile.sessions) ? rec.profile.sessions[0] : null;
@@ -5287,6 +5286,9 @@ function handleFinish(result) {
         const got = [...purseAfter.earned.filter((e) => !had.has(e.id)), ...purseAfter.drops.filter((d) => !hadDrop.has(d.day)).map((d) => ({ id: `drop:${d.day}`, coins: d.coins }))];
         result._purse = purseKept.earnedHere(got) || result._purse;
       }
+      /* The first run a person finishes pays, and this one card says
+         what the coins are for. */
+      if (purseAfter.earned.some((e) => e.id === FIRST_RUN) && !purseBefore.earned.some((e) => e.id === FIRST_RUN)) result._firstCoins = result._purse.after;
       /* Bank what this run completed (engine/depot.js, banked), so a
          mission done today stays done when a later run changes what it
          was counted from (a personal best beaten again, say). */
@@ -7427,7 +7429,7 @@ function renderResults(r) {
      a run set no best is one of the two. Any other is in Details, under
      This run (the owner, December 22, 2026). */
   const saved = !r.failed && !r._notSaved;
-  const missionLine = (id, text, coins) => `<p class="results__note results__mission" id="${id}"><a class="results__row-link" href="/you/missions/"><span>${htmlEscape(text)}</span>${coins > 0 ? ` ${coinFigure(coins)}` : ""}${icon("chevron-right")}</a></p>`;
+  const missionLine = (id, text, coins, href = "/you/missions/") => `<p class="results__note results__mission" id="${id}"><a class="results__row-link" href="${href}"><span>${htmlEscape(text)}</span>${coins > 0 ? ` ${coinFigure(coins)}` : ""}${icon("chevron-right")}</a></p>`;
   const quiet = quietLines([
     [1, leftInNote ? `<p class="results__note" id="tt-left-in">${leftInNote}</p>` : ""],
     [1, state.lessonId ? lessonVerdictHtml(r) : ""],
@@ -7438,6 +7440,7 @@ function renderResults(r) {
     [goal && goal.met ? 3 : 7, goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""],
     [3, r._missionLine && saved ? missionLine("tt-mission-note", r._missionLine, r._missionCoins) : ""],
     [6, r._campaignDay && saved ? missionLine("tt-campaign-day", r._campaignDay, 0) : ""],
+    [4, r._firstCoins > 0 && saved ? missionLine("tt-first-coins", `The Shop has gear from ${Math.min(...Object.values(PRICES).filter(Boolean))}.`, 0, "/you/shop/") : ""],
     [4, breakRowHtml(r._breakDue)],
     [5, shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""],
     [5, skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""],
