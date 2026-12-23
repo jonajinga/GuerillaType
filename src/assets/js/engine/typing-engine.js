@@ -11,7 +11,7 @@ import { typesAs, plainKey, baseLetter, keyFor, isDash, LIBRARY_MODES } from "./
 import { attachInput } from "./input-capture.js";
 import { sameIgnoringCase } from "./case-fold.js";
 import { Renderer } from "./renderer.js";
-import { netWpm, rawWpm, accuracy, consistency, wordCredit } from "./metrics.js";
+import { netWpm, rawWpm, accuracy, consistency, makeWordCredit } from "./metrics.js";
 import { toast } from "../util/dom.js";
 import { setRunning } from "../util/run-state.js";
 import { speedUnitOf, speedValue } from "../util/speed-unit.js";
@@ -550,29 +550,35 @@ export class TypingEngine {
     this.netAuto = 0;
     /* Per place: 1 credited by a key, 2 cleared for free, else empty. */
     this._cred = [];
-    this._credWords = 0;
-    this._credStale = false;
+    /* The whole-word count, kept from key to key: the places a key changed
+       since it was last read, and whether the text itself is new. */
+    this._credDue = [];
+    this._credNew = true;
   }
   /* What speed counts (release 561): the characters of whole right words
      and the spaces after them, by the rule in metrics.js wordCredit, which
      the replay and the account service use too. `correctChars` reads it,
      so every page that turns the engine's count into speed (the ghost,
      the pace line, a run in parts) counts whole words; `_charCredits`
-     counts every right character on its own. Counted again only after a
-     key changed the text. */
+     counts every right character on its own. A key changes the count by
+     the places it touched, never by a walk of the text: in a chapter of
+     200,000 characters that walk was 8 ms of every key. */
   get correctChars() { return this.creditedChars(); }
   creditedChars() {
-    if (this._credStale) {
-      const c = this._cred || [];
-      const bad = this.wl ? this.wl.spoiled : null;
-      this._credWords = wordCredit(this.targetArr, (i) => !!c[i] && !(bad && bad.has(i)));
-      this._credStale = false;
-    }
-    return this._credWords;
+    if (!this._cred) return 0;
+    const bad = this.wl ? this.wl.spoiled : null;
+    const on = (i) => !!this._cred[i] && !(bad && bad.has(i));
+    if (this._credNew) {
+      this._wc = makeWordCredit(this.targetArr);
+      for (let i = 0; i < this._cred.length; i++) if (on(i)) this._wc.set(i, true);
+      this._credNew = false;
+    } else for (const i of this._credDue) this._wc.set(i, on(i));
+    this._credDue.length = 0;
+    return this._wc.total;
   }
   _credit(pos, auto) {
     if (this._cred[pos]) return;
-    this._credStale = true;
+    this._credDue.push(pos);
     this._cred[pos] = auto ? 2 : 1;
     this._charCredits++;
     if (auto) this.netAuto++;
@@ -580,9 +586,9 @@ export class TypingEngine {
   /* Every place from `pos` on gives its credit back. */
   _uncreditFrom(pos) {
     const c = this._cred;
-    this._credStale = true;
     for (let i = pos; i < c.length; i++) {
       if (!c[i]) continue;
+      this._credDue.push(i);
       this._charCredits--;
       if (c[i] === 2) this.netAuto--;
     }
@@ -636,7 +642,7 @@ export class TypingEngine {
       this._paragraphs = null;
     }
     this.targetArr = Array.from(this.target);
-    this._credStale = true;
+    this._credNew = true;
     this.wl = this.lineUp ? this._newLine() : null;
     this._aim = [];
     this._aimBack = false;
@@ -730,7 +736,7 @@ export class TypingEngine {
     this.target += (this.target.endsWith(" ") || !this.target.length ? "" : " ") + text;
     this.targetArr = Array.from(this.target);
     if (this.wl) this.wl.arr = this.targetArr;
-    this._credStale = true;
+    this._credNew = true;
     this.renderer.appendText(text);
   }
 
@@ -1104,7 +1110,7 @@ export class TypingEngine {
     }, {
       set: (i, rec) => {
         if (this._cred[i]) { this._charCredits--; if (this._cred[i] === 2) this.netAuto--; this._cred[i] = 0; }
-        this._credStale = true;
+        this._credDue.push(i);
         if (!rec) { delete this.typed[i]; this.renderer.setUntyped(i); return; }
         this.typed[i] = { ch: rec.ch, correct: rec.ok, extras: [], ts: this.lastKeyTs, keyMs: 0, ...(rec.skipped ? { skipped: true } : {}) };
         if (rec.skipped) { this.renderer.setSkipped(i); return; }
@@ -1112,7 +1118,7 @@ export class TypingEngine {
         if (rec.ok) this.renderer.setCorrect(i);
         else this.renderer.setIncorrect(i, rec.hole ? "\u00B7" : rec.ch);
       },
-      spoil: () => { this._credStale = true; },
+      spoil: (i) => { this._credDue.push(i); },
       extra: (i, list) => { if (this.renderer.setExtras) this.renderer.setExtras(i, list); },
     });
   }

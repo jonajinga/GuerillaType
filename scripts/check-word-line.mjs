@@ -17,7 +17,7 @@
 
 import { typist, play, noPage, keysOf } from "./lib/typist.mjs";
 import { mulberry32 } from "../src/assets/js/util/rng.js";
-import { analyseRun, mistakeCosts } from "../src/assets/js/engine/metrics.js";
+import { analyseRun, mistakeCosts, wordCredit } from "../src/assets/js/engine/metrics.js";
 import { errorKinds, KINDS } from "../src/assets/js/engine/error-kinds.js";
 import { verifyRun } from "../src/assets/js/engine/verify.js";
 import { activeMsOfLog } from "../src/assets/js/engine/active-time.js";
@@ -82,6 +82,34 @@ console.log("\n## A. The rule, case by case");
   /* Option and Space on a Mac types a non-breaking space, and it is a space. */
   { const plain = run(T, T), odd = run(T, T.replace(/ /g, "\u00a0")), thin = run(T, T.replace(/ /g, "\u202f"));
     chk(odd.errors === 0 && thin.errors === 0 && odd.correctChars === 42 && JSON.stringify(odd.keylog) === JSON.stringify(plain.keylog) && JSON.stringify(thin.keylog) === JSON.stringify(plain.keylog), "a non-breaking space is typed as a space, and logged as one", `${odd.errors} ${thin.errors} ${odd.correctChars}`); }
+  /* The live count of whole right words is kept from key to key, never
+     counted over the text again: the same as a fresh count after every key,
+     under both rules, and as quick in a chapter as in a line. */
+  {
+    const r2 = mulberry32(9), words = "an ox a the then other we see it a b, quick; over.".split(" ");
+    let off = "", n = 0;
+    for (let k = 0; k < 400 && !off; k++) {
+      const text = Array.from({ length: 12 }, () => words[Math.floor(r2() * words.length)]).join(" ");
+      const e = run(text, "", { lineUp: k % 2 === 0, skipPunctuation: k % 5 === 0, forgiveErrors: k % 7 === 0 }).engine;
+      e.finished = false; e.running = false; e._stopped = false; e.start(text);
+      let clock = 5; e.now = () => clock;
+      for (let j = 0; j < 70 && !e.finished && !off; j++) {
+        clock += 90; const x = r2();
+        if (x < 0.1) e.onBackspace(false); else if (x < 0.13) e.onBackspace(true); else e.onChar(x < 0.2 ? "q" : x < 0.24 ? " " : e.targetArr[e.cursor] || " ", clock);
+        if (r2() < 0.3) continue;
+        const bad = e.wl ? e.wl.spoiled : new Set(), fresh = wordCredit(e.targetArr, (i) => !!e._cred[i] && !bad.has(i)); n++;
+        if (e.creditedChars() !== fresh) off = `${e.creditedChars()} for ${fresh} in "${text}"`;
+      }
+    }
+    chk(!off && n > 5000, `the live count of whole words is a fresh count's after each of ${n} keys`, off);
+    const long = "the quick brown fox can jump over ".repeat(6000).trim();
+    const e = run(long, "").engine; e.finished = false; e.running = false; e._stopped = false; e.start(long);
+    let clock = 5; e.now = () => clock; for (let i = 0; i < 50; i++) { clock += 90; e.onChar(long[i], clock); e.creditedChars(); }
+    const t0 = performance.now(); for (let i = 50; i < 2050; i++) { clock += 90; e.onChar(long[i], clock); e.creditedChars(); }
+    const ms = (performance.now() - t0) / 2000;
+    chk(ms < 0.5 && e.cursor === 2050 && e.creditedChars() > 1900, `a key costs the engine no more in ${long.length.toLocaleString("en-US")} characters`, `${ms.toFixed(3)} ms a key, at ${e.cursor}, ${e.creditedChars()} counted`);
+    console.log(`        ${ms.toFixed(3)} ms a key`);
+  }
   /* One key, one Backspace. After any keys, the state before the last one
      comes back when it is taken back. */
   const rnd = mulberry32(5);
