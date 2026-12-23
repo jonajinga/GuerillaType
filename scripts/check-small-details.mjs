@@ -395,6 +395,45 @@ const PARTS = {
       await done();
     }
   },
+  /* Ideas A, B and C (plans/small-details.md, "The screens seen later"):
+     what a round earned as one list, Accept as a friend request's main
+     button, and the support page with no contents list. The support pages
+     are built only while giving is switched on, so their source is read,
+     and the pages too when this build has them. */
+  async chosen() {
+    for (const [width, scheme] of [[390, "light"], [390, "dark"], [1440, "light"], [1440, "dark"]]) {
+      const { p, done } = await open("/practice/game/", { width, scheme });
+      const r = await p.evaluate(() => {
+        const ul = document.getElementById("gx-end-ach"), icon = '<svg class="icon" width="22" height="22" viewBox="0 0 24 24"></svg>';
+        ul.innerHTML = ["First round. Finish a round of any game.", "Word catcher. Catch 50 words in one round of Catch the Word.", "Fifty in a row. Catch 50 words in a row in Catch the Word."].map((t) => `<li>${icon}<span>${t}</span></li>`).join("");
+        for (let e = ul; e; e = e.parentElement) { e.hidden = false; if (getComputedStyle(e).display === "none") e.style.display = "block"; }
+        const c = (e) => getComputedStyle(e), li = [...ul.children], b = li.map((e) => e.getBoundingClientRect()), u = ul.getBoundingClientRect();
+        return { ground: c(ul).backgroundColor !== c(ul.closest("#gx-end")).backgroundColor && !/, 0\)$/.test(c(ul).backgroundColor), tops: li.map((e) => parseFloat(c(e).borderTopWidth)), sides: li.map((e) => parseFloat(c(e).borderLeftWidth) + parseFloat(c(e).borderRightWidth) + parseFloat(c(e).borderBottomWidth)), touch: b.every((x, i) => !i || Math.abs(x.top - b[i - 1].bottom) < 1), inside: b.every((x) => x.left >= u.left && x.right <= u.right + 1), wide: document.documentElement.scrollWidth > innerWidth };
+      });
+      chk(r.ground && r.tops[0] === 0 && r.tops.slice(1).every((n) => n > 0) && r.sides.every((n) => n === 0) && r.touch && r.inside && !r.wide, `A round's end, ${width} px, ${scheme}: what it earned is one list, a line between its rows`, r);
+      await done();
+    }
+    if (ACCOUNTS) for (const width of [390, 1440]) for (const scheme of ["light", "dark"]) {
+      const { p, done } = await open("/you/inbox/", { width, scheme, answers: { "/inbox": { notices: [{ id: "n-ask-00001", kind: "friend_ask", from: "BraveFinch", fromRankNo: 3, pic: null, at: iso(2), seen: true, data: {}, reply: null, canReply: false }], prefs: {}, unseen: 0 }, "/inbox/count": { unseen: 0, groups: 0 } } });
+      await seen(p, "#inbox-list .inbox__head");
+      await p.click("#inbox-list .inbox__head");
+      const r = await p.evaluate(() => { const [a, d] = ["accept", "decline"].map((n) => document.querySelector(`[data-action="${n}"]`)), x = a.getBoundingClientRect(), y = d.getBoundingClientRect(), bg = (e) => getComputedStyle(e).backgroundColor; return { main: a.classList.contains("btn--primary") && !d.classList.contains("btn--primary") && bg(a) !== bg(d), beside: Math.abs(x.top - y.top) < 1 && y.left > x.right, tall: Math.min(x.height, y.height) }; });
+      chk(r.main && r.beside && r.tall >= 44, `A friend request, ${width} px, ${scheme}: Accept is the main button, Decline beside it`, r);
+      await done();
+    }
+    const { readFileSync } = await import("node:fs"), src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
+    chk(/^\s*noToc: true,$/m.test(src("support.njk")) && /<h2 class="gift-other" id="other-ways-to-help">/.test(src("support.njk")), "The support page asks for no contents list, and its heading keeps its address");
+    chk(/<a class="btn btn--primary" href="\/">\{\{ T\.back \}\}<\/a>/.test(src("support-thanks.njk")), "The page after a gift: the way back is a button");
+    if ((await fetch(`${B}/support/`)).ok) for (const width of [390, 1440]) for (const scheme of ["light", "dark"]) {
+      const { p, done } = await open("/support/", { width, scheme });
+      const r = await p.evaluate(() => ({ toc: !!document.querySelector(".article-toc"), first: document.querySelector("main .article-body").firstElementChild.querySelector("h1") !== null, id: !!document.getElementById("other-ways-to-help"), wide: document.documentElement.scrollWidth > innerWidth }));
+      await p.goto(`${B}/support/thanks/`, { waitUntil: "load" });
+      const b = await box(p, '.gift-page a.btn[href="/"]');
+      chk(!r.toc && r.first && r.id && !r.wide && b.height >= 44 && (await lines(p, '.gift-page a.btn[href="/"]'))[0] === 1, `The support pages, ${width} px, ${scheme}: no contents list, and one button back to typing`, { ...r, h: b.height });
+      await done();
+    }
+  },
+
   /* An address that names an entry past the first page of the list. */
   async named() {
     const { p, done } = await open("/changelog/");

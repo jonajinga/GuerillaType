@@ -533,12 +533,12 @@ export function mountInbox() {
     phrasesBox.append(b);
   });
 
-  function action(label, name, { href, onClick, iconName, aria } = {}) {
+  function action(label, name, { href, onClick, iconName, aria, main } = {}) {
     const el = document.createElement(href ? "a" : "button");
     if (href) el.href = href; else el.type = "button";
     /* An icon button weighs what a word button beside it does (release
        568): the same small, filled button, never an outline beside a fill. */
-    el.className = iconName ? "btn btn--small btn--icon inbox__icon" : "btn btn--small";
+    el.className = iconName ? "btn btn--small btn--icon inbox__icon" : `btn btn--small${main ? " btn--primary" : ""}`;
     el.dataset.action = name;
     if (iconName) { el.innerHTML = icon(iconName); el.setAttribute("aria-label", aria || label); }
     else { el.textContent = label; if (aria) el.setAttribute("aria-label", aria); }
@@ -636,7 +636,7 @@ export function mountInbox() {
           say(explain(e));
         }
       };
-      box.append(action("Accept", "accept", { onClick: answer(true), aria: `Accept ${n.from}'s friend request` }),
+      box.append(action("Accept", "accept", { main: true, onClick: answer(true), aria: `Accept ${n.from}'s friend request` }),
         action("Decline", "decline", { onClick: answer(false), aria: `Decline ${n.from}'s friend request` }));
     } else if (n.kind === "duel" && n.open) {
       box.append(action("Type", "duel", { href: `/practice/?duel=${encodeURIComponent(n.duel)}` }));

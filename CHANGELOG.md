@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (chosen): what a round earned, in one list (2026-12-23)
+
+- The owner said yes to ideas A, B, and C of plans/small-details.md on December 23, 2026.
+- A, game.css: the end card's achievements are one list with a line between its rows, and no longer a box each.
+- B, inbox-page.js: Accept is the main button of a friend request. The Requests on Friends keep two equal buttons, the owner's own choice of November 23, 2026.
+- C, support.njk and support-thanks.njk: no contents list on a page with one heading, whose id is now written in the page, and the way back to typing is a button. What's new does not mention it, since those pages are built only while their switch is on.
+- Gate: small-details has one more part, chosen.
+
 ## A word is learned after its key, not inside it (2026-12-23)
 
 - Since slips S3 the adaptive model learns a word when its space falls, and counted every letter of it inside that one key: 0.8 ms more on the first word of a run. The key ends first now and the word is learned straight after it (typing-engine.js, _feedSoon and _learn), before any other key is read, so the model is told the same things in the same order.

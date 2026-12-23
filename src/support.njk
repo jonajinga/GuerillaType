@@ -3,6 +3,8 @@
   layout: "layouts/article.njk",
   title: "Support",
   pageSlug: "support",
+  /* One heading needs no contents list (plans/small-details.md, idea C). */
+  noToc: true,
   /* Built only while the switch in src/_data/support.js is on; off, there
      is no page, and it is in no list. */
   permalink: (data) => (data.support.on ? "/support/" : false),
@@ -30,7 +32,7 @@
     <p class="gift-small">{{ W.PAGE.smallPrint }}</p>
   </div>
 
-  <h2 class="gift-other">{{ W.PAGE.other.heading }}</h2>
+  <h2 class="gift-other" id="other-ways-to-help">{{ W.PAGE.other.heading }}</h2>
   <ul>
     {%- for item in W.PAGE.other.items %}
     <li>{{ item | replace("Feedback", '<a href="/board/">Feedback</a>') | replace("Contact", '<a href="/contact/">Contact</a>') | safe }}</li>
