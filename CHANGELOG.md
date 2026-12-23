@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Keep the Fire in a clearing seen from above, with your own gorilla (2026-12-23)
+
+- Steps 1 and 2 of plans/keep-the-fire.md, section 33. The stage is new and the rules are not: `games/fire-rules.js` is untouched, so Short night, Long night and One at a time keep their waves, their five kinds, their cards and their bests.
+- `games/fire-stage.js` takes the place of `games/fire-scene.js` on the same contract with `games/fire.js`. The clearing is painted once for each size and kept on a canvas under the moving one; a frame draws only the flames, the keeper, the creatures and sparks. The edge of the light and the dawn are sheets the browser lays.
+- `games/fire-figures.js`: the moth, the beetle, the boar, the gnats and the Elder, each from the side, the front and behind, lit from the fire's side. Four more kinds are drawn there for the releases that follow and are not in any night yet.
+- `games/scenery/light.js` and `kit.js` come from the Fireworks game's branch as they are; `scenery/woods.js` is new beside them.
+- `lib/og/figure.js`: a person's figure in what they wear, from a side, the front and behind. The keeper is the player's own picture through it. It has no gate of its own yet; that is owed before another page uses it.
+- The owner set the limit of five stage colors aside for this ground (docs/rules.md, December 23, 2026). The gate's sentence on reduced motion changes with it: the keeper stands still by the fire and no longer vanishes. A new check holds the kept picture's painting under a quarter of a second.
+
 ## Release 818: what DNA is, and what a gene is (2026-12-23)
 
 - C2 of plans/stories-and-courses.md, its second part: Biology's third unit, DNA and genes, for age 14 and up (art/stories/dna-and-genes.mjs, art/subjects/biology-dna.mjs). Nine sentences, six terms, and six questions, written from the public bodies' pages.
