@@ -23,7 +23,6 @@ import { PAGES } from "./lib/calm/pages.mjs";
 import { SEEDS } from "./lib/calm/seeds.mjs";
 
 const STILL_TO_COME = {
-  ranked: { on: 7 },
   texts: { on: 2, off: 2 },
   "texts-seeded": { on: 2, off: 2 },
   "texts-organized": { on: 2, off: 2 },

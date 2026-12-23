@@ -376,14 +376,15 @@ try {
   await ap.goto(B + "/ranked/", { waitUntil: "load" });
   await ap.waitForTimeout(900);
   const rk = await ap.evaluate(() => ({
-    cards: [...document.querySelectorAll(".rk-run [data-ranked-go]")].map((a) => [a.getAttribute("href"), a.textContent.trim()]),
+    cards: [...document.querySelectorAll(".rk-run [data-ranked-go]")].filter((a) => a.checkVisibility()).map((a) => a.getAttribute("href")),
+    join: [...document.querySelectorAll("#ranked-signed-out a")].map((a) => [a.getAttribute("href"), a.textContent.trim()]),
     start: (document.querySelector("#ranked-choice [data-ranked-name]") || {}).textContent || "",
     standing: !document.getElementById("ranked-standing"),
     reset: (document.querySelector("[data-ranked-reset]") || {}).textContent || "",
     signedOut: !document.getElementById("ranked-signed-out").hidden,
     info: (document.querySelector(".page-title .info-btn") || {}).getAttribute?.("href") || "",
   }));
-  chk(rk.cards.length === 7 && rk.cards.every((r) => r[0] === "/you/account/" && r[1] === "Sign in") && rk.start === "2 minutes", "signed out, every card of the Ranked runs page, Another run's too, leads to Sign in and says so", JSON.stringify(rk));
+  chk(rk.cards.length === 0 && JSON.stringify(rk.join) === JSON.stringify([["/you/account/", "Sign in to get ranked"]]) && rk.start === "2 minutes", "signed out, no card of the Ranked runs page starts a run, and one button over them leads to Sign in and says so", JSON.stringify(rk));
   chk(rk.standing, "and shows no standing line");
   chk(/^Resets in (\d+ h \d+ min|\d+ min)$/.test(rk.reset), "the Daily's card says how long its board has left", rk.reset);
   chk(rk.info === await guideHrefAt("ranked-runs", B), "the rules are in the guide, behind the information button", rk.info);

@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: one way into ranked runs (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS4. Signed out, seven black Sign in buttons and seven sets of "None yet" and "Not ranked" give way to one button over the cards. Signed in there were seven black buttons too; now only the run that needs you today has one, or the Daily's when none does.
+- The page leaves the list of pages still to come in `check-one-button`.
+
 ## Release tba: Errors and slow pairs, drawn (2026-12-23)
 
 - `plans/plain-to-seen.md`, PS3. Keys you mix up shows each pair the way round it is made most (`engine/confusions.js`, `mixedWay`, which the coach now shares), a link to its own drill, with one button for all of them. Early and late in a run is two bars on one scale; its sentence is kept for a screen reader.
