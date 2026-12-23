@@ -117,16 +117,17 @@ const consts = { EVERY: 8, FREEZE_MS: 5000, CLEAR_PAYOUT: 0.5 };
   const { ctx, p, errors } = await open("sprint");
   const s0 = await untilPower(p, "freeze");
   if (s0) {
-    const missed0 = s0.missed;
+    /* This one word: another bonus word may come before it has fallen. */
+    const missed0 = s0.missed, it = s0.words.find((x) => x.power === "freeze").text;
     const t0 = Date.now();
     let gone = false;
     while (Date.now() - t0 < 15000) {
       const s = await snap(p);
-      if (!s.words.some((x) => x.power)) { gone = true; break; }
+      if (!s.words.some((x) => x.power && x.text === it)) { gone = true; break; }
       await catchOne(p);
     }
     const s = await snap(p);
-    chk(gone && s.missed === missed0 && !s.frozen, "C. it falls, and no miss is counted and nothing is frozen", JSON.stringify({ gone, missed0, missed: s.missed }));
+    chk(gone && s.missed === missed0 && !s.frozen, "C. it falls, and no miss is counted and nothing is frozen", JSON.stringify({ it, gone, missed0, missed: s.missed, state: s.state, words: s.words.filter((x) => x.power) }));
   } else chk(false, "C. a bonus word came in Sprint");
   chk(errors.length === 0, "no page errors", errors.join(" | "));
   await ctx.close();
