@@ -322,6 +322,7 @@ export default {
        read in full (stars-rules.js, placePlates). One that changes sides
        glides there, and with reduced motion is simply there. */
     const PAD_X = 6;
+    let owed = 0;   // ms since the plates were last laid
     function layPlates(dt = 0) {
       const at = placePlates(rocks.map((r) => ({ ...posOf(r), r: r.r, w: r.labelW + PAD_X * 2, h: Math.round(fs * 1.45), side: r.side })), { w: W, h: H, ship: shipR() });
       rocks.forEach((r, i) => {
@@ -428,7 +429,7 @@ export default {
         makeDots();
         draw();
       },
-      frame(dt) {
+      frame(dt, _ms, last = true) {
         if (sprint && api.gameMs >= SPRINT_MS) { paintHud(); api.end({ title: "Time is up" }); return; }
         for (const r of rocks.slice()) {
           r.p += dt * r.rate;
@@ -438,7 +439,10 @@ export default {
         }
         if (sprint) { since += dt; if (sprintDue(rocks.length, since)) { since = 0; spawnNext(); } }
         else if ((spawnIn -= dt) <= 0) { spawnNext(); spawnIn = gapMs(secs()); }
-        layPlates(dt);
+        owed += dt;
+        if (!last) return;
+        layPlates(owed);
+        owed = 0;
         if (sprint) paintHud();
         draw();
       },

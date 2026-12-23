@@ -137,6 +137,12 @@
         down, still solid, and opened again it stands on the screen. One
         that is scrolled down stays put, and so does one whose field is
         under the finger.
+     G. The games (plans/motion-2.md, M8). With every frame held up by 90
+        ms, as on a slow phone, the round's clock keeps real time within 4
+        percent in Fireworks, Keep the Fire and Star Shooter. Typing Race
+        shows a whole speed, changed at most five times a second. A round's
+        end card rises in, its score counts from its start without being
+        shown first, and nothing else on it counts.
      S. The switch. On /settings/accessibility/ it is there, on, with an
         empty note; turning it off sets the attribute and the stored
         value with no reload, the reload keeps it off (and the attribute
@@ -153,7 +159,7 @@ import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const BASE = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
-const ONLY = new Set((process.env.MOTION_ONLY || "A,B,C,D,E,K,O,P,Q,T,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
+const ONLY = new Set((process.env.MOTION_ONLY || "A,B,C,D,E,G,K,O,P,Q,T,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
 const NOTE = "This device asks for less motion, so motion is off.";
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -721,6 +727,61 @@ async function partT(browser) {
   }));
 }
 
+/* ---- G. the games ---- */
+async function partG(browser) {
+  console.log("G. The games");
+  const play = async (p, slug) => {
+    await p.goto(`${BASE}/practice/${slug}/`, { waitUntil: "load" });
+    await p.waitForSelector(".gx-start__go", { state: "visible", timeout: 15000 });
+    await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 15000 });
+    await p.click(".gx-start__go");
+    await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 15000 });
+  };
+  await Promise.all(["fireworks", "keep-the-fire", "star-shooter"].map((slug) => attempt(`G. ${slug}`, () => withPage(browser, SIZES[0], async (p) => {
+    await play(p, slug);
+    const r = await p.evaluate(() => new Promise((done) => {
+      const ms = () => window.__ttGame.snapshot().gameMs;
+      /* Begun and ended on a frame of the game's own, so no part of a frame is counted. */
+      const t0 = performance.now(), g0 = ms();
+      let n = 0;
+      const hold = () => {
+        const t = performance.now();
+        n++;
+        if (t - t0 > 3000) { done({ ratio: (ms() - g0) / (t - t0), frames: n, state: window.__ttGame.state }); return; }
+        while (performance.now() - t < 90) { /* a slow phone */ }
+        requestAnimationFrame(hold);
+      };
+      requestAnimationFrame(hold);
+    }));
+    chk(r.state === "play" && r.frames < 40 && Math.abs(r.ratio - 1) < 0.04, `G. ${slug}: with every frame held up, the round's clock keeps real time`, JSON.stringify(r));
+  }))));
+  await attempt("G. race", () => withPage(browser, SIZES[0], async (p) => {
+    await p.addInitScript(() => { window.__ttCountUp = true; });
+    await play(p, "race");
+    const seen = p.evaluate(() => new Promise((done) => {
+      const out = [], t0 = performance.now();
+      const read = () => { const v = document.querySelector('[data-hud="speed"] [data-hud-value]').textContent; if (v !== out.at(-1)) out.push(v); if (performance.now() - t0 < 3000) requestAnimationFrame(read); else done(out); };
+      read();
+    }));
+    const text = await p.evaluate(() => window.__ttGame.snapshot().text || "");
+    await p.keyboard.type(text.slice(0, 30), { delay: 90 });
+    const s = await seen;
+    chk(s.length > 3 && s.length <= 16 && s.every((v) => /^\d+ /.test(v)), "G. Typing Race shows a whole speed, changed at most five times a second", s.join(", "));
+    /* The round is ended from its pause menu, and its card read from the first frame. */
+    await p.evaluate(() => {
+      window.__end = [];
+      const read = () => { const e = document.querySelector(".gx-end"), b = e && e.querySelector(".gx-end__big"); if (e && !e.hidden && b) window.__end.push({ n: b.textContent.trim(), o: +getComputedStyle(e).opacity, rows: [...e.querySelectorAll("dd")].map((d) => d.textContent).join("|") }); if (window.__end.length < 120) requestAnimationFrame(read); };
+      requestAnimationFrame(read);
+    });
+    await p.keyboard.press("Escape");
+    await p.click("#gx-quit");
+    await p.waitForFunction(() => window.__end.length > 60, null, { timeout: 15000 });
+    const e = await p.evaluate(() => window.__end), v = e.map((x) => parseFloat(x.n.replace(/,/g, "")));
+    chk(e[0].o < 0.5 && e.at(-1).o === 1, "G. the end card rises in", `${e[0].o}`);
+    chk(v[0] < v.at(-1) * 0.5 && v.every((x, i) => !i || x >= v[i - 1]) && new Set(e.map((x) => x.rows)).size <= 2 && !/\b0(\.00?)?%/.test(e[0].rows), "G. its score counts from its start, and nothing else does", JSON.stringify([e[0], e.at(-1)]));
+  }));
+}
+
 /* ---- E. focus moves at once ---- */
 /* The page's own measure: from the key's event, two frames, then what has focus. */
 const armFocus = (p, key, inside, closedCss) => p.evaluate(({ key, inside, closedCss }) => {
@@ -1250,7 +1311,7 @@ function partA() {
 
 /* ---- run ---- */
 if (ONLY.has("A")) attempt("A. part", async () => partA());
-const BROWSER_PARTS = [["B", partB], ["C", partC], ["D", partD], ["E", partE], ["K", partK], ["O", partO], ["P", partP], ["Q", partQ], ["T", partT], ["S", partS]].filter(([id]) => ONLY.has(id));
+const BROWSER_PARTS = [["B", partB], ["C", partC], ["D", partD], ["E", partE], ["G", partG], ["K", partK], ["O", partO], ["P", partP], ["Q", partQ], ["T", partT], ["S", partS]].filter(([id]) => ONLY.has(id));
 if (BROWSER_PARTS.length && !process.env.BASE_URL) console.log("\n(no BASE_URL: the browser parts are skipped)");
 else if (BROWSER_PARTS.length) {
   const browser = await chromium.launch();

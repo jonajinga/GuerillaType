@@ -4,6 +4,9 @@
    reads in every theme; corners, borders and type are the site's. */
 
 /* ── The page: start screen and end screen ───────────────────── */
+/* A drawn scene keeps its own times. Two of them are the same in every game:
+   a blow, and a thing that is gone. */
+:root{--gx-hit:450ms;--gx-gone:250ms}
 .gx{max-width:var(--col-list);margin:0 auto;padding:0 0 var(--space-8)}
 /* The start screen (the quiet sweep, plans/quiet.md, section 7): the
    page's title (components/page-title.css), then the modes and Start
@@ -27,6 +30,11 @@
 .gx-start__go{min-height:52px;justify-content:center}
 .gx-start__go .icon{width:1.25rem;height:1.25rem}
 
+/* The end card arrives as the results card does (plans/motion-2.md, M8). */
+@media (prefers-reduced-motion:no-preference){
+  .gx-end:not([hidden]){animation:gx-end-in var(--t-enter) var(--ease-spring)}
+}
+@keyframes gx-end-in{from{opacity:0;transform:translateY(16px)}}
 .gx-end{scroll-margin-top:calc(var(--header-h, 64px) + var(--space-4));padding:var(--space-6) var(--space-5);border:1px solid var(--rule);border-radius:var(--radius);text-align:center}
 .gx-end__title{font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-medium);margin:0 0 var(--space-3);text-wrap:balance}
 .gx-end__score{margin:0 0 var(--space-5);font-variant-numeric:tabular-nums}
@@ -211,9 +219,9 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-stage,.gx-typed{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0,"calt" 0,"dlig" 0}
 /* ── Catch the Word ─────────────────────────────────────────────── */
 .gx-catch{--gx-word:22px}
-.gx-catch__ground{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rule)}
-.gx-catch__ground.is-hit{animation:gx-ground .5s ease-out}
-@keyframes gx-ground{from{background:var(--bad);height:6px}to{background:var(--rule);height:3px}}
+.gx-catch__ground{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rule);transform-origin:50% 100%}
+.gx-catch__ground.is-hit{animation:gx-ground var(--gx-hit) ease-out}
+@keyframes gx-ground{from{background:var(--bad);transform:scaleY(2)}to{background:var(--rule);transform:none}}
 .gx-fall{
   position:absolute;left:0;top:0;will-change:transform;
   display:flex;align-items:center;gap:0;
@@ -226,12 +234,12 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fall--power{border:2px dashed var(--fg-0);padding:0 6px}
 .gx-fall__badge{display:inline-flex;margin-right:6px}
 .gx-fall__badge .icon{width:.8em;height:.8em}
-.gx-fall.is-caught{animation:gx-caught .25s ease-out forwards}
-.gx-fall.is-missed{animation:gx-missed .25s ease-out forwards}
-@keyframes gx-caught{to{opacity:0;filter:blur(2px)}}
+.gx-fall.is-caught{animation:gx-caught var(--gx-gone) ease-out forwards}
+.gx-fall.is-missed{animation:gx-missed var(--gx-gone) ease-out forwards}
+@keyframes gx-caught{to{opacity:0}}
 @keyframes gx-missed{to{opacity:0}}
-.gx-float{position:absolute;left:0;top:0;pointer-events:none;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--good);animation:gx-float .7s ease-out forwards;margin-top:-1.2em}
-@keyframes gx-float{to{opacity:0;margin-top:-2.6em}}
+.gx-float{position:absolute;left:0;top:0;pointer-events:none;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--good);animation:gx-float .7s ease-out forwards;translate:0 -1.2em}
+@keyframes gx-float{to{opacity:0;translate:0 -2.6em}}
 .gx-catch__banner{position:absolute;top:var(--space-3);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-3);border:1px solid var(--fg-0);border-radius:var(--radius-pill);background:var(--bg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 .gx-catch__banner[hidden]{display:none}
 .gx-catch__banner .icon{width:1.25rem;height:1.25rem}
@@ -294,14 +302,14 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-storm__hint{position:absolute;left:0;top:0;display:flex;align-items:center;gap:var(--space-2);white-space:nowrap;font-size:var(--fs-200);color:var(--fg-1);will-change:transform}
 .gx-storm__hint kbd{display:grid;place-items:center;min-width:48px;height:48px;padding:0 var(--space-2);border:2px solid var(--fg-0);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font-family:var(--font-typing);font-size:1.75rem;line-height:1}
 .gx-storm__gutter{position:absolute;left:0;right:0;bottom:0;height:var(--gx-gutter,44px);border-top:2px solid var(--fg-0);background:var(--bg-1)}
-.gx-storm__gutter.is-hit{animation:gx-gutter .5s ease-out}
-@keyframes gx-gutter{from{border-top-color:var(--bad);border-top-width:5px}to{border-top-color:var(--fg-0);border-top-width:2px}}
+.gx-storm__gutter.is-hit{animation:gx-gutter var(--gx-hit) ease-out}
+@keyframes gx-gutter{from{border-top-color:var(--bad);box-shadow:0 -3px 0 var(--bad)}to{border-top-color:var(--fg-0);box-shadow:0 0 0 transparent}}
 .gx-fall--frag{border:1px solid var(--rule)}
 
 /* ── Star Shooter (games/stars.js): one canvas, drawn in the theme's
    ink and paper; the banner says which power-up is on. ── */
 .gx-stars__sky{position:absolute;inset:0;display:block;width:100%;height:100%}
-.gx-stars.is-hit{animation:gx-stars-hit .4s ease-out}
+.gx-stars.is-hit{animation:gx-stars-hit var(--gx-hit) ease-out}
 @keyframes gx-stars-hit{from{box-shadow:inset 0 0 0 4px var(--bad)}to{box-shadow:inset 0 0 0 0 var(--bad)}}
 /* A new personal best: fireworks over the end screen, never in the way. */
 .gx-fireworks{position:fixed;inset:0;z-index:60;pointer-events:none}
@@ -367,7 +375,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-ciph__cell.is-hint .gx-ciph__p{text-decoration:underline dotted;text-underline-offset:.15em}
 .gx-ciph__cell.is-cur{background:var(--bg-3);box-shadow:inset 0 -3px 0 var(--fg-0)}
 .gx-ciph__cell.is-cur.is-blank .gx-ciph__p{border-bottom-color:var(--fg-0)}
-.gx-ciph__cell.is-new .gx-ciph__p{animation:gx-ciph-in .4s ease-out}
+.gx-ciph__cell.is-new .gx-ciph__p{animation:gx-ciph-in var(--gx-hit) ease-out}
 @keyframes gx-ciph-in{from{opacity:0}to{opacity:1}}
 .gx-ciph__by{margin:0;font-size:var(--fs-200);color:var(--fg-1)}
 .gx-ciph__by[hidden],.gx-ciph__result[hidden]{display:none}
@@ -436,7 +444,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fw,.gx-shells__sky{--fw-sky:#0c1220;--fw-ground:#04060c;--fw-edge:#33415f;--fw-sea:#0a1322;--fw-1:#eebb45;--fw-2:#ee6a50;--fw-3:#55c08d;--fw-4:#86b4f4;--fw-5:#f7f4ea}
 .gx-arena > .gx-fw{max-width:none;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));width:auto;background:var(--fw-sky)}
 .gx-fw__sky{position:absolute;inset:0;display:block;width:100%;height:100%}
-.gx-fw__title{position:absolute;left:0;right:0;top:var(--space-4);max-width:none;margin:0;padding:0 var(--space-4);text-align:center;font-size:var(--fs-500);font-weight:var(--fw-semibold);color:var(--fw-5);opacity:0;transition:opacity .25s ease-out}
+.gx-fw__title{position:absolute;left:0;right:0;top:var(--space-4);max-width:none;margin:0;padding:0 var(--space-4);text-align:center;font-size:var(--fs-500);font-weight:var(--fw-semibold);color:var(--fw-5);opacity:0;transition:opacity var(--gx-gone) ease-out}
 .gx-fw__title.is-on{opacity:1}
 .gx-fw-line .gx-typed{display:block;min-height:0;padding:0;border:0;border-radius:0;background:none;white-space:normal;overflow:visible}
 .gx-fw__held{display:flex;align-items:center;gap:var(--space-3);min-height:44px;font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
@@ -504,7 +512,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fire__gnat{position:absolute;left:0;top:0;min-width:1.35em;padding:0 .2em;border-radius:50%;background:var(--bg-0);color:var(--fg-0);text-align:center;font-size:1.125rem;line-height:1.35;box-shadow:0 0 0 1px color-mix(in srgb, var(--fire-4) 60%, transparent)}
 .gx-fire__done{color:var(--fg-2);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .gx-fire__left{color:var(--fg-2)}
-.gx-fire__title{position:absolute;left:0;right:0;top:var(--space-3);max-width:none;margin:0;padding:0 var(--space-4);text-align:center;font-size:var(--fs-500);font-weight:var(--fw-semibold);color:var(--fire-3);text-shadow:0 1px 3px var(--fire-tree);opacity:0;transition:opacity .25s ease-out;pointer-events:none}
+.gx-fire__title{position:absolute;left:0;right:0;top:var(--space-3);max-width:none;margin:0;padding:0 var(--space-4);text-align:center;font-size:var(--fs-500);font-weight:var(--fw-semibold);color:var(--fire-3);text-shadow:0 1px 3px var(--fire-tree);opacity:0;transition:opacity var(--gx-gone) ease-out;pointer-events:none}
 .gx-fire__title.is-on{opacity:1}
 .gx-fire__flare{position:absolute;left:var(--space-3);bottom:var(--space-3);margin:0;padding:1px 10px;border:2px dashed var(--fire-2);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font-family:var(--font-typing);font-size:1.25rem;line-height:1.4}
 .gx-fire__flare[hidden],.gx-fire__rest[hidden]{display:none}

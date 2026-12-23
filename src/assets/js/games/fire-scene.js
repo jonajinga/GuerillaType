@@ -50,12 +50,27 @@ export function createWood(canvas, { reduced = false } = {}) {
     img.src = "data:image/svg+xml," + encodeURIComponent(mascotSvg(face, { size: 160, ink: "#0b0f0e", paper: pale }));
     faces[mood] = img;
   }
-  let lean = 0, kept = 0;
+  let lean = 0, leanAt = 0, kept = 0;
 
   /* Where a creature stands: an angle, and how far out, on an ellipse
      that fills the stage. The fire's own room is left clear. */
+  /* How far out a creature is drawn. It comes in as the rules say, and one
+     thrown back goes out over some 200 ms, its word with it: it jumped in
+     one frame, and the word being typed jumped too (plans/motion-2.md,
+     M8). */
+  const outTo = new WeakMap();
+  const settle = (dt, creatures) => {
+    if (reduced) return;
+    for (const c of creatures) {
+      const at = outTo.get(c);
+      if (at === undefined || c.p <= at) { outTo.set(c, c.p); continue; }
+      const next = at + (c.p - at) * (1 - Math.exp(-dt / 0.06));
+      outTo.set(c, c.p - next < 0.003 ? c.p : next);
+    }
+  };
   const place = (c) => {
-    const r = 0.13 + 0.87 * Math.max(0, Math.min(1.05, c.p));
+    const at = outTo.get(c), p = at === undefined ? c.p : Math.min(at, c.p);
+    const r = 0.13 + 0.87 * Math.max(0, Math.min(1.05, p));
     return { x: cx + Math.cos(c.at) * rx * r, y: cy + Math.sin(c.at) * ry * r };
   };
 
@@ -211,7 +226,8 @@ export function createWood(canvas, { reduced = false } = {}) {
     kept++;
     const tall = 62 * k, wide = tall * (img.naturalWidth / img.naturalHeight), x = cx - 82 * k, y = cy + 32 * k;
     const to = target ? Math.max(-0.16, Math.min(0.16, (place(target).x - x) / w * 0.6)) : 0;
-    lean += (to - lean) * 0.12;
+    lean += (to - lean) * (1 - Math.exp(-(t - leanAt) / 0.13));
+    leanAt = t;
     ctx.save();
     ctx.translate(x, y); ctx.rotate(lean);
     ctx.drawImage(img, -wide / 2, -tall, wide, tall);
@@ -271,8 +287,9 @@ export function createWood(canvas, { reduced = false } = {}) {
       ctx.stroke();
     });
   }
-  function step(dt, logs) {
+  function step(dt, logs, creatures = []) {
     t += dt;
+    settle(dt, creatures);
     burn += (logs - burn) * Math.min(1, dt * 4);
     shake = Math.max(0, shake - dt * 2.5); flare = Math.max(0, flare - dt * 1.9);
     for (let i = 0; i < SPARKS; i++) if (LEFT[i] > 0) { LEFT[i] -= dt; const d = Math.exp(-3 * dt); VX[i] *= d; VY[i] = VY[i] * d + 60 * k * dt; X[i] += VX[i] * dt; Y[i] += VY[i] * dt; }
