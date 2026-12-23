@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (history): history, law, and work (2026-12-23)
+
+- Twelve themes in two families, History and Law and work (scripts/wordlists/themes/history.mjs): 142 lists, 74,735 entries, 10,486 of them in English, by Wikidata's own labels (CC0). A name stands in a language only where that language's Wikipedia has an article on it.
+- Wars and battles since 1946 are left out, as are crimes, slavery, and acts of hate. There is no list of rulers, since the repository names no person.
+- English, Spanish, and Portuguese were read whole. In the other languages the words of law and work, the ages, the wars, and the treaties were read whole, and the names of states, dynasties, peoples, cultures, and battles by sample (notes/word-list-readings.md).
+- The word for the kind is small or large by the language's rule, in scripts/wordlists/past-names.mjs. "Anasazi" joins the words no list may hold.
+
 ## Release TBA (food): food, from breads to soups (2026-12-23)
 
 - Seven themes in a family of their own, Food (scripts/wordlists/themes/food.mjs): 61 lists, 21,044 entries, 5,281 of them in English, by Wikidata's own labels (CC0). A name stands in a language only where that language's Wikipedia has an article on it.

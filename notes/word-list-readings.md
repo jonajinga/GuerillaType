@@ -153,3 +153,31 @@ Errors that a separate reader was certain of, in about 200 entries of each langu
 | Arabic | 11 | 4 | 1 |
 
 The errors found last were mended after they were counted. The 26 in Indonesian were one fault, the capitals of cheeses, and a rule now holds them.
+
+## History, law, and work, December 23, 2026
+
+| | Read whole | Mended | Left out |
+|---|---|---|---|
+| English | 11,749 | 676 | 1,161 |
+| Eleven other languages | 38,314 | 2,520 | 698 |
+
+In the eleven other languages the ages, wars, treaties, words of the law, occupations, tools, and forms of government were read whole. The names of states, dynasties, peoples, cultures, and battles were read whole in Spanish and Portuguese, and by sample elsewhere.
+
+Errors a separate reader was certain of, in about 204 entries of each language:
+
+| Language | First | After the reading | Last |
+|---|---|---|---|
+| English | 1 | 3 | |
+| Spanish | 29 | 11 | 7 |
+| French | 19 | 2 | |
+| German | 4 | 2 | |
+| Italian | 22 | 4 | |
+| Portuguese | 33 | 12 | 6 |
+| Dutch | 14 | 5 | |
+| Polish | 26 | 2 | |
+| Russian | 25 | 3 | |
+| Turkish | 13 | 3 | |
+| Indonesian | 10 | 1 | |
+| Arabic | 11 | 3 | |
+
+Spanish and Portuguese came out over 5 in 100 after the first reading, so the rest of their names were read and they were measured again. The errors found last were mended after they were counted.
