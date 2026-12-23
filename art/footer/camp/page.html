@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>GuerillaType: the footer</title>
+<meta name="claude:search" content="A live design board for the footer of a typing site: a camp by a lake that follows the hour, the season, the moon, and the weather, with a gorilla at his fire, the site's links on wooden signs, and a log to type that feeds the fire. Sliders and lists change the light, the day, the width, and who is looking.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>/*TOP*/
+.ctl .wide{flex:1 1 240px}.ctl input[type=range]{width:100%;height:44px;margin:0}.ctl input[type=date]{width:auto;height:44px;font:500 16px Inter,sans-serif;padding:0 10px;border:1px solid var(--mt);border-radius:8px;background:var(--cd);color:var(--tx)}
+.ctl button{min-height:44px;padding:0 16px;font:600 16px Inter,sans-serif;border:0;border-radius:8px;background:var(--tx);color:var(--pg);cursor:pointer}
+#say{min-height:1.6em;margin:0 0 8px}
+/*SHELL*/
+/*CSS*/
+</style></head><body>
+<div class="w"><div class="doc"><h1>The camp at the foot of the page</h1><p class="mt">Drag the hour, change the day, and choose who is looking. Scroll inside the frame to see the depth. Press the log and type.</p></div>
+<div class="ctl" id="ctl">
+<label class="wide"><span id="hourname">Hour</span><input type="range" id="f-hour" min="0" max="23.75" step="0.25" value="19"></label>
+<label>Day<input type="date" id="f-date"></label>
+<label>Weather<select id="f-weather"><option value="">The day's own</option><option value="clear">Clear</option><option value="cloud">Cloud</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option><option value="wind">Wind</option></select></label>
+<label>Who is looking<select id="f-who"><option value="new">Someone new</option><option value="typed" selected>Typed today</option><option value="goal">Met today's goal</option><option value="long">Long here</option><option value="child">A child's place</option></select></label>
+<label>Visitor of the day<select id="f-guest"><option value="">The day's own</option></select></label>
+<label>Width<select id="f-width"><option>1440</option><option>1920</option><option>1024</option><option>768</option><option>390</option></select></label>
+<label>Theme<select id="f-theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Color<select id="f-color"><option value="full">Full light</option><option value="flat">Flat colors only</option></select></label>
+<label>Motion<select id="f-motion"><option value="scene">The scene moves</option><option value="all">He moves too</option><option value="off">Off</option></select></label>
+<label>Page<select id="f-page"><option value="short">Short: About</option><option value="long">Long: Books</option><option value="home">Home, after a test</option></select></label>
+<label class="ck"><input type="checkbox" id="f-acc" checked>Accounts</label>
+<label class="ck"><input type="checkbox" id="f-gift">Campaign</label>
+<button type="button" id="play">Play a day</button>
+</div><p id="say" class="mt" role="status"></p>
+<div class="stage" id="stage"></div>
+<div class="doc">
+<h2>What to look for</h2>
+<ul>
+<li><b>The light is true to the hour.</b> The sun rises and sets by the month, and the moon stands at its real age for the day you choose. In the evening the tent is lit.</li>
+<li><b>Every day differs.</b> The date chooses the weather, and one visitor comes by: an owl, a fox, a canoe, a kite. It is the same for everybody. The site does not know the weather outside, so it never claims to.</li>
+<li><b>It keeps some days.</b> Try December 24, December 31 at night, October 29, and June 23.</li>
+<li><b>It answers the person.</b> The fire is laid until they type that day, lit after a run, and high once they meet their goal. "Long here" adds their keyboard, medal, beret, flag, and friends. Someone new sees a whole camp and is told of nothing missing.</li>
+<li><b>The log is the line to type.</b> The letters burn as you type them, and the finished log lights or feeds the fire.</li>
+<li><b>The links are signs.</b> The one you stand at is lit and carries a lantern. On a phone the five signs stay closed until opened.</li>
+</ul>
+<h2>What it costs</h2>
+<div class="scroll"><table><tr><th></th><th>Today</th><th>The camp</th></tr>
+<tr><td>HTML on every page</td><td>5,392 bytes</td><td>2,867 bytes</td></tr>
+<tr><td>Style</td><td>In the site's one sheet</td><td>A sheet of its own, 3.6 KB compressed</td></tr>
+<tr><td>Script and drawing, only when the footer comes near</td><td>None</td><td>17.1 KB compressed</td></tr>
+<tr><td>Friends and the beret, only for those who have them</td><td>None</td><td>3.8 KB compressed</td></tr>
+<tr><td>Picture files</td><td>None</td><td>None</td></tr>
+<tr><td>Height at 1440 px</td><td>476 px</td><td>838 px</td></tr>
+<tr><td>Height at 768 px</td><td>499 px</td><td>1,002 px</td></tr>
+<tr><td>Height at 390 px, all closed</td><td>398 px</td><td>857 px</td></tr></table></div>
+<p>The height is the real price: the footer becomes about as tall as a screen. I checked 300 states of the board, and the light at every half hour of every month. No word is cut, every word stands at 5.5 to 1 or better, and the drawing moves nothing when it comes. I have not tried it on a real phone, and this machine has no graphics chip, so how smoothly it moves is still to be measured.</p>
+<h2>What I need from you</h2>
+<p>The first five bend a rule.</p>
+<ol>
+<li><b>Full light, or flat colors only?</b> A camp's picture may use about a dozen flat colors today. Full light blends them by the hour and adds a glow. There is a switch above. I recommend full light.</li>
+<li><b>May the scene move without end?</b> The flames, water, clouds, and snow keep moving while they are in view. Nothing in the interface does so today. I recommend yes, with the Motion switch and the device's setting both stilling it.</li>
+<li><b>May he move here?</b> He would nod at each word and wink when the log is done. Choose "He moves too" above. I recommend yes, as a later release.</li>
+<li><b>May he have a paper edge at night?</b> He is black and white, and a black gorilla is lost against a dark tent. I recommend yes.</li>
+<li><b>May each page's limits rise once?</b> The footer adds words and height to every page. I recommend yes, once, by the measured amount.</li>
+<li><b>Is this the right height?</b> The way to shorten it is a lower sky. I recommend this height on a computer, and your own look at it on a phone before we decide there.</li>
+<li><b>May friends sit at the fire?</b> They would come only from what this browser already holds, for a signed-in person whose friends show themselves. I recommend yes, in the last release.</li>
+<li><b>Should the seasons turn over in the south?</b> The browser's time zone says enough to know. I recommend yes.</li>
+<li><b>Does a typed log count in Stats, or toward the day's goal?</b> I recommend neither. It lights the fire and no more.</li>
+<li><b>Which days should the camp keep?</b> I drew the new year, late December, Halloween, and the typewriter's day, June 23. If the site has a birthday, tell me the date.</li>
+</ol></div></div>
+<script>
+/*JS*/
+{
+const $=(i)=>document.getElementById(i),stage=$("stage"),KEYS=["hour","date","weather","who","guest","width","theme","color","motion","page","acc","gift"];
+const today=new Date(),iso=(d)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+$("f-date").value=iso(today);$("f-hour").value=Math.round((today.getHours()+today.getMinutes()/60)*4)/4;
+for(const k in GUESTS)$("f-guest").append(new Option(GUESTS[k].name,k));$("f-guest").append(new Option("Nobody","none"));
+const AWAY=["/ranked/","/leaderboards/","/leagues/","/board/","/contact/","/support/"];
+const read=()=>Object.fromEntries(KEYS.map(k=>{const e=$("f-"+k);return[k,e.type==="checkbox"?e.checked:e.value]}));
+const groups=(s)=>D.dirs[s.acc?"on":"off"].map(g=>({...g,items:(s.gift&&g.id==="site"?[...g.items.slice(0,-1),["Support","/support/"],g.items.at(-1)]:g.items).filter(i=>!(s.who==="child"&&AWAY.includes(i[1])))}));
+const HERE={short:"/about/",long:"/library/",home:"/"};
+const MAIN={short:`<h4>About</h4><p>GuerillaType is a free place to practice typing. This stands in for a short page, so that the footer comes soon after its words.</p>`,
+ long:`<h4>Books</h4>${Array.from({length:26},(_,i)=>`<div class="li"><span>${["Moby-Dick","Walden","Persuasion","The Time Machine","Middlemarch","Flatland"][i%6]}</span><span>Read or type</span></div>`).join("")}`,
+ home:`<h4>Your run</h4><div class="big"><span><b>72</b>wpm</span><span><b>97%</b>accuracy</span><span><b>30</b>seconds</span></div><p>The home page shows its footer only when a test is over, as it does now.</p>`};
+const page=(s)=>`<div class="hd">GuerillaType<i>Practice</i><i>Play</i><i>Library</i><i>Learn</i></div><div class="mn">${MAIN[s.page]}</div>
+<footer class="cs" data-rows><div class="cs__scene"><div class="cs__art" aria-hidden="true"></div><nav class="cs__nav" aria-label="Site directory"><div class="cs__camp" aria-hidden="true"></div>${groups(s).map(g=>`<section class="cs__post"><h5 class="cs__name"><button type="button" aria-expanded="false">${g.label}</button><span>${g.label}</span></h5><ul>${g.items.map(([l,h])=>`<li><a href="${h}"${h===HERE[s.page]?' aria-current="page"':""}>${l}</a></li>`).join("")}</ul></section>`).join("")}</nav></div>
+<div class="cs__near-by"><div class="gf__bar" role="button" tabindex="0" data-line><span class="gf__cue"></span><span class="gf__line"></span></div><div class="cs__words"><p>GuerillaType is a free maximalist typing website that offers the tyranny of choice to all Comrades. Power to the typists!</p>${s.gift&&s.who!=="child"&&s.page==="home"?`<p>GuerillaType is free, with no ads. <a href="/support/">Help it grow.</a></p>`:""}<p class="cs__stake"><a class="plate" href="/changelog/#release-${D.rel}"><span>Release</span> <b>${D.rel}</b></a></p></div></div><div class="cs__over" aria-hidden="true"></div></footer>
+<div class="pad"></div><div class="tb" aria-hidden="true">${D.tabs.filter(t=>s.acc&&s.who!=="child"||t[0]!=="compete").map(t=>`<span><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${t[1]}"/></svg></span>`).join("")}</div>`;
+let fed=0,face="",was="",light=null,seen=null;
+const clock=(h)=>`${Math.floor(h)%12||12}:${String(Math.round(h%1*60)).padStart(2,"0")} ${h<12?"in the morning":h<18?"in the afternoon":h<21?"in the evening":"at night"}`;
+/* The colors change at every hour; the drawing only when what is in it does. */
+function paint(force){
+  const s=read(),foot=stage.querySelector(".cs");if(!foot)return;
+  const [y,m,d]=s.date.split("-").map(Number),date=new Date(y||2026,(m||1)-1,d||1,12),fire=Math.min(2,({typed:1,goal:2,long:2}[s.who]||0)+fed),hour=+s.hour;
+  const season=seasonOf(date.getMonth()+1),weather=s.weather||weatherOf(date,season),L=campLight({hour,month:date.getMonth()+1,weather,dark:s.theme==="dark",flat:s.color==="flat",fire,date});
+  for(const k in L.vars)foot.style.setProperty("--c-"+k,L.vars[k]);
+  foot.toggleAttribute("data-flat",s.color==="flat");foot.toggleAttribute("data-edge",L.edge);foot.toggleAttribute("data-dark",s.theme==="dark");foot.toggleAttribute("data-lively",fire>0);
+  const guest=s.guest==="none"?"":s.guest||guestOf(date,L.night),feast=FEAST(date),mood=face||(hour<5||hour>=23?"sleepy":"calm");
+  const o={fire,who:s.who,guest,feast,weather,face:mood,accounts:s.acc,dark:s.theme==="dark"},key=JSON.stringify([o,L.night,season,L.sun===null,hour,s.date,s.color]);
+  if(force||key!==was){was=key;const a=campScene(D.m,L,o);foot.querySelector(".cs__art").innerHTML=`<div class="cs__heaven"></div>${a.back}${a.air}`;foot.querySelector(".cs__camp").innerHTML=a.camp;}
+  $("hourname").textContent=`Hour: ${clock(hour)}`;
+  const age=L.age,moon=age<.03||age>.97?"new":age<.22?"a waxing crescent":age<.28?"at its first quarter":age<.47?"waxing":age<.53?"full":age<.72?"waning":age<.78?"at its last quarter":"a waning crescent";
+  $("say").textContent=`${season[0].toUpperCase()+season.slice(1)}, ${({clear:"clear",cloud:"cloudy",rain:"rain",snow:"snow",fog:"fog",wind:"windy"})[weather]}. The moon is ${moon}.${guest?" "+GUESTS[guest].name+".":""}${feast?" "+({newyear:"Fireworks at night for the new year.",lights:"Lights on the tent for the holidays.",pumpkin:"A pumpkin for Halloween.",typewriter:"The typewriter's day, June 23."})[feast]:""}`;
+  light=L;
+}
+const CUE=["The fire is laid. Press this log and type it to light the fire.","The fire is lit. Press this log and type it to feed the fire.","The fire is high. Press this log and type it, if you like."];
+function build(){
+  const s=read(),W=+s.width,room=stage.parentElement.clientWidth-32,z=Math.min(1,room/W);fed=0;face="";was="";
+  stage.style.width=Math.min(room,W)+"px";
+  stage.innerHTML=`<div class="site ${s.motion==="off"?"still":"moves"}" data-t="${s.theme}" style="width:${W}px;zoom:${z};height:${W<700?844:W===1920?1080:900}px">${page(s)}</div>`;
+  const box=stage.firstChild;paint(true);
+  const [text,by]=D.lines[today.getDate()%D.lines.length],base={typed:1,goal:2,long:2}[s.who]||0;
+  let t=0;const him={bob(){if(s.motion!=="all")return;const h=box.querySelector(".him");h&&h.animate([{translate:"0 0"},{translate:"0 3px"},{translate:"0 0"}],150)},
+    look(){fed=1;const b=box.querySelector(".blaze");if(s.motion==="all")face="wink";paint(true);if(s.motion!=="off"){const n=box.querySelector(".flames");n&&n.animate([{scale:.2},{scale:1.35},{scale:1}],{duration:900,easing:"cubic-bezier(.22,1,.36,1)"})}clearTimeout(t);t=setTimeout(()=>{if(face){face="";paint(true)}},1500)}};
+  footLine(box.querySelector("[data-line]"),{text,by,art:him,cue:CUE[base]});
+  box.scrollTop=box.scrollHeight;
+  seen&&seen.disconnect();seen=new IntersectionObserver(([e])=>box.querySelector(".cs").toggleAttribute("data-away",!e.isIntersecting),{root:box});seen.observe(box.querySelector(".cs"));
+}
+stage.addEventListener("click",e=>{const g=e.target.closest("[aria-expanded]");if(g)g.setAttribute("aria-expanded",g.getAttribute("aria-expanded")==="true"?"false":"true");if(e.target.closest("a"))e.preventDefault()});
+$("f-hour").addEventListener("input",()=>paint());
+$("ctl").addEventListener("change",e=>{const id=e.target.id;if(id==="f-hour")return;if(["f-date","f-weather","f-guest","f-color"].includes(id))paint(true);else build()});
+let run=0;$("play").addEventListener("click",()=>{if(run){cancelAnimationFrame(run);run=0;$("play").textContent="Play a day";return}$("play").textContent="Stop";let last=0;const h=$("f-hour");let v=+h.value;const step=(t)=>{if(t-last>90){last=t;v=(v+.25)%24;h.value=v;paint()}run=requestAnimationFrame(step)};run=requestAnimationFrame(step)});
+if(innerWidth<700)$("f-width").value="390";
+let last=0;new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!==last){last=w;build()}}).observe(document.body);
+}
+</script></body></html>

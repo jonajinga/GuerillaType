@@ -1,16 +1,104 @@
-# The footer: his keyboard
+# The footer: the camp
 
-Written December 23, 2026, on `task/plan-footer`. A plan with live boards. Nothing is built in the site until the owner chooses.
+Written December 23, 2026, on `task/plan-footer`. A plan with a live board. Nothing is built in the site until the owner answers the decisions below.
+
+The owner's words: first, "the footer is very underwhelming at this time - based on what we've done get back to me with a world class/best in class/sky is the limit footer"; then, of the three directions shown, "the camp, but i want it world class/best in class/sky is the limit there."
+
+The board is `art/footer/camp/`: `node art/footer/camp/board.mjs` writes `board.html`, with a slider for the hour and lists for the day, the weather, who is looking, the width, the theme, and the motion. The owner has it as a private page.
+
+## What it is
+
+The page ends at a camp by a lake, where the gorilla keeps a fire. The links are the camp's signs, and the day's line to type is the next log for the fire.
+
+**The light.** `light.js` works out every color from the hour, the month, the weather, and the theme. Sunrise and sunset are by the month, and the moon stands at its true age. The tent is lit after dark. Dark theme takes the same scene in a lower light.
+
+**The day.** The date chooses the weather, by odds that suit the season, and one visitor: an owl, a fox, a canoe, a balloon, a deer, a kite, a line of bandanas, or a shooting star. It is the same for everybody. It is never presented as the weather outside, which the site does not ask for. The camp keeps the new year, late December, Halloween, and June 23, the typewriter's day.
+
+**The person.** The fire is laid until they type that day, lit after a run, and high once they meet their goal. Someone who has been here long sees the keyboard they own on a crate, their medal in the tent's door, the beret on the gorilla if they own it, their flag, and up to two friends in blankets, as in a camp's own picture. Someone new sees a whole camp, and no word says that anything is missing.
+
+**The links.** Each group is a post and each link a board nailed to it. The board of the page a person is on is lit, bold, and carries a lantern, so color is never the only sign. Two woods, light by day and dark by night, keep the words plain at every hour. From 1340 px the camp stands among its signs; below that the signs stand in front of it; on a phone they are five boards, closed until opened.
+
+**The log.** It takes nothing until it is pressed. The letters burn as they are typed, a wrong one is struck through and reversed, and Escape leaves it. A finished log lights the fire or feeds it, and names the author, the speed, and the accuracy.
+
+**The plate and the closing line** stand on the near ground, the plate on a line of its own.
+
+**Depth.** The layers part as the page scrolls. The browser does it from the stylesheet, and a browser that cannot simply shows them still.
+
+## What stays true
+
+- Every link is there, one press away on a computer. Without scripts every group is open and the picture is absent.
+- Nothing is loaded until the footer is within 600 px of the window. Its room is set by the stylesheet, so nothing moves when it comes. It stops when it leaves the window.
+- The home page hides it during a test.
+- With motion off, by the switch or the device, the scene is one still picture.
+- A screen reader hears the signs, the state of the fire, the line, the closing words, and the plate. The picture is hidden from it.
+- A child's place has no friends, flag, or beret, and the same links as today.
+- In forced colors the picture goes and each sign has an edge.
+- With accounts off there are no friends and no flag.
+
+## What it costs
+
+Measured on December 23, 2026, with `node art/footer/camp/cost.mjs`, on a build with accounts:
+
+| | Today | The camp |
+|---|---|---|
+| HTML on every page, the row script with it | 5,392 bytes | 2,867 bytes |
+| The About page, gzip | 28,627 | 28,486 |
+| Stylesheet | in `global.css` | its own, 10,700 bytes, 3,563 gzip |
+| Script and drawing, near the footer only, gzip | none | 17,085 |
+| Friends and the beret, only where they show, gzip | none | 3,825 |
+| Height at 390, 768, and 1440 px, all closed | 398, 499, 476 | 857, 1,002, 838 |
+
+`theme-grid` holds `global.css` under 44 KB gzip and it has little room, so the footer's rules stand in a file of their own, linked just above it. That is not yet tried in a build.
+
+The scene is about 800 elements. An hour's change takes some 7 ms on the build machine and 28 ms with its processor slowed four times; it happens once when the scene is drawn. While it moves it takes 7 to 10 percent of the main thread, and 35 percent when slowed. The machine has no graphics chip and showed a middle frame of 33 ms at 1440 px in snow, so smoothness must be measured on real devices, and the snow is the first thing to go if a phone struggles.
+
+`node art/footer/camp/check.cjs` holds the board to this: 13,824 lights, where the lowest contrast of any word is 5.51 to 1, and 300 states, with no word cut, no sign over another, every target 44 px or more, every group closed at the start, no move when the drawing comes, and no letter taken unasked.
+
+Not yet tried: a real phone, a screen reader, the site's other themes, text at twice its size, and Safari and Firefox.
+
+## The releases
+
+1. **The signs.** The markup, the stylesheet, the signs, the closing line, and the plate, on plain ground. Gates: `menu-coverage`, `calm`, `no-cut`, `theme-grid`, `screen-reader`, `keyboard-paths`, `bottom-bar`, `small-details`, `support`, `changelog`.
+2. **The camp, still.** The light, the seasons, the moon, the weather, and the gorilla. Gates: `pictures`, `theme-grid`, `no-cut`, and the layout-shift figures.
+3. **The log and the fire.** The lines, the typing, and the fire that knows the day. Gates: `keyboard-paths`, `screen-reader`, `voice`, `calm`.
+4. **It moves.** The flames, water, weather, and depth, after a reading on real phones. Gates: the motion switch and the device's setting.
+5. **The visitors and the days it keeps.**
+6. **What is yours.** The keyboard, medal, beret, and flag, then friends. The privacy page says so. Gates: the ones for accounts, in both builds.
+
+A new gate, `npm run footer`, grows from `check.cjs` and measures the built pages. `icons` is not touched: the signs carry words alone.
+
+## Decisions for the owner
+
+The first five bend a standing rule, and each needs a yes before its release.
+
+| | Question | Recommended |
+|---|---|---|
+| C1 | Full light, or a dozen flat colors? Both are drawn. The rule for a camp's picture is about a dozen flat colors, and the art standard allows no gradient over a whole form. | Full light, for the sky, the glow, and the haze |
+| C2 | May the scene move without end while in view? Nothing in the interface does. | Yes |
+| C3 | May he nod at each word and wink at the end? He acts only in one game and on the bridge of a class's lesson. | Yes, in a later release |
+| C4 | May he have a paper edge at night, so that he is not lost? | Yes |
+| C5 | May the calm ceilings rise once? | Yes, by the measured amount |
+| C6 | Is this the right height? | Yes on a computer; decide for the phone on a real one |
+| C7 | May friends sit at the fire, only from what the browser already holds, and only those who show themselves? | Yes, last |
+| C8 | Should the seasons turn over in the south, by the browser's time zone? | Yes |
+| C9 | Does a typed log count in Stats or toward the goal? | No |
+| C10 | Which days should the camp keep, and has the site a birthday? | The four drawn |
+
+---
+
+## Set aside: his keyboard
+
+Written December 23, 2026, on `task/plan-footer`. A plan with live boards. The owner chose the camp instead that same day. What follows is kept as it was written; the gates named in it apply to the camp too.
 
 The owner's words (December 23, 2026): "the footer is very underwhelming at this time - based on what we've done get back to me with a world class/best in class/sky is the limit footer".
 
 The boards are `art/footer/`: `node art/footer/board.mjs` writes `board.html`, one page where the three directions stand at four widths, in both themes, and in every state, to point at, press, and type in. The owner has it as a private page.
 
-## What the footer is for
+### What the footer is for
 
 A person at the end of a page wants three things: where to go next, given the page they are on; what is new; and a reason to smile. Today's footer gives the first as a list and nothing of the third.
 
-## The three directions
+### The three directions
 
 1. **His keyboard (recommended).** The mark is a gorilla whose body is a keyboard in the shape of a G. The footer is that keyboard grown to the width of the page. Its rows are the five groups, its keys are the links, its space bar holds a line to type each day, and one key beside it says where to go next. The release plate stands between his feet, on a line of its own, and the owner's closing line runs under the ground he stands on. On a phone he is close to the mark's own shape, with five closed keys and the space bar.
 2. **The camp.** A scene in ink that follows the visitor's hour and month. The fire is laid until the person types that day, lit after a run, and high once they meet their goal. The directory stays in columns under it.
@@ -20,7 +108,7 @@ Direction 1 takes in the idea of direction 3. Direction 2 is left out of it on p
 
 **Why 1.** It is made of the site's own mark, so it could stand nowhere else. The phone's bar is keys already, and the header is being drawn as keys on `task/header-keys`, so the page begins and ends as one keyboard. And it is a directory first: every link the footer has now is on it, one press away on a computer.
 
-## How it is drawn
+### How it is drawn
 
 - **One drawing, at any size.** `art/footer/foot.js` reads the mark's own paths (`lib/og/picture.js`) and lengthens them: points to the right of the back and below the belly move, and the rest stay. The head, the face, and the bandana keep their shapes. The back has a dip and a rise added, since a straight one read as a table.
 - **The G.** The board's upper right corner is the mark's own arc, and the notch under it stands beside the second row, as in the mark. The rows shorten to make way for both.
@@ -28,7 +116,7 @@ Direction 1 takes in the idea of direction 3. Direction 2 is left out of it on p
 - **Ink and paper** follow the theme. The board and its keys are an object, so they carry the bar's tones.
 - **No icons on the keys.** Twenty-five words with twenty-five icons is a crowd, and the words are enough.
 
-## How it behaves
+### How it behaves
 
 - **On a phone** every group is closed until a person opens it. It opens in place as keys, two across, and the body grows with it. The page keeps the bottom bar's room under it, as now.
 - **The line.** It takes nothing until the person presses it. Tab goes past it as past any button. Then it is typed in place; Escape leaves it. A wrong letter is struck through and reversed, so color is never the only sign. At the end it names the author and gives the speed and accuracy. Curly quotation marks take the plain key.
@@ -39,7 +127,7 @@ Direction 1 takes in the idea of direction 3. Direction 2 is left out of it on p
 - **Without scripts** the board stands alone with every group open, and the room for the line is kept and empty.
 - **In forced colors** the drawing goes, and each key has an edge.
 
-## What it costs
+### What it costs
 
 Measured on December 23, 2026, on a build of 4,941 pages, with `node art/footer/cost.mjs`:
 
@@ -63,7 +151,7 @@ One drawing takes about half a millisecond on the build machine, and it is made 
 
 Not yet tried: a real phone, a screen reader, the site's other themes, and text at twice its size.
 
-## The releases
+### The releases
 
 Each is on its own branch, in both builds, with its What's new entry.
 
@@ -77,7 +165,7 @@ A new gate, `npm run footer`, grows from `art/footer/check.cjs`, and measures th
 
 **Gates that must change with it.** `menu-coverage` reads `.site-footer`, its toggles, and the release as the last link, and allows no address twice in the footer; the key for where to go next needs one named exception. `support` looks for `site-footer__links`. `small-details` compares the plate with the one in What's new. `calm` holds a ceiling of words and screens on each page, and a ceiling only goes down: the line and the Next key add about 15 words by my estimate, and the height adds about a third of a screen on a phone, so the owner's yes to this plan must cover that one rise, or room must be found on each page. Keeping today's class names in release 1 spares most of this.
 
-## Decisions for the owner
+### Decisions for the owner
 
 | | Question | Recommended |
 |---|---|---|

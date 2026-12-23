@@ -8,7 +8,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [achievements.md](achievements.md): one honest catalog of achievements. In work: phase 1 is on main, phase 2 has begun.
 - [adaptive-training.md](adaptive-training.md): a course that builds itself beside the scripted one. Waiting: only the letters mode is built.
 - [app.md](app.md): making the site feel like an app on a phone and a computer. See the plan.
-- [footer.md](footer.md): the footer as the mark's own keyboard, with two other directions. A plan with boards, waiting for the owner's choice.
+- [footer.md](footer.md): the footer as a camp by a lake, the owner's choice, with the direction set aside. A plan with a live board, waiting for the owner's answers.
 - [apple-sitewide.md](apple-sitewide.md): the owner's design rules for every page. See the plan.
 - [board.md](board.md): the board of ideas, messages, the roadmap and What's new. See the plan.
 - [boards.md](boards.md): the design boards for releases 30 to 40 and the owner's answers. Done.
