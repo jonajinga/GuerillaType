@@ -20,7 +20,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release TBA (long-facts-arts): fifty long facts about the arts (2026-12-23)
 
 - The batch arts-1, read and signed by the coordinating session (notes/long-facts/arts-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/arts-1.js behind a board of its own, fact-arts-1. No migration.
-- 37 medium and 13 long. Its sources are pages of the National Park Service, of the National Archives, and of NASA.
+- 38 medium and 12 long. Its sources are pages of the National Park Service, of the National Archives, and of NASA.
 - The arts is a new topic, with no short facts yet: it is named in facts.njk, _data/facts.js, shorts/data.js, search-core.js, and the guide's page on facts.
 
 ## Release TBA (long-facts-inventions): fifty long facts about inventions (2026-12-23)
