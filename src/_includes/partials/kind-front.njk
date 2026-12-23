@@ -25,11 +25,19 @@
 {%- elif f.feature %}
 {%- set ft = f.feature %}
 {% import "partials/apple.njk" as apple %}
-<section class="kind-feature" aria-labelledby="kind-feature-title">
+<section class="kind-feature" aria-labelledby="kind-feature-title"{% if ft.day %} data-day="{{ ft.day }}"{% endif %}>
+  {%- if ft.over %}
+  <p class="kind-feature__over" data-calm-content>{{ ft.over }}</p>
+  {%- endif %}
   <h2 class="kind-feature__title" id="kind-feature-title" data-calm-content><a href="{{ ft.href }}">{{ ft.title }}</a></h2>
   <p class="kind-feature__by" data-calm-content>{{ ft.by }}</p>
   {%- if ft.line %}
   <p class="kind-feature__line" data-calm-content>{{ ft.line | reading }}</p>
+  {%- endif %}
+  {#- One that is new each day: when the page was built on another date
+      its words wait, in their room, for the reader's own day. -#}
+  {%- if ft.day %}
+  <script>(function(s){var d=new Date();if(s.dataset.day!==("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2))s.classList.add("is-waiting")})(document.currentScript.parentElement)</script>
   {%- endif %}
   {{ apple.pair({ label: "Start typing", href: ft.type, attrs: 'aria-describedby="kind-feature-title"' }, { label: "Read", href: ft.read, icon: "book-open-text", attrs: 'aria-describedby="kind-feature-title"' }, { cls: "kind-feature__go" }) }}
 </section>

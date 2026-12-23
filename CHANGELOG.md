@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (poem-of-the-day): a poem for every date (2026-12-23)
+
+- `src/data/poem-days.json` names one poem for each of the 366 dates, short and in season, no poet more than 12 times. Coding agents chose them, not a person, and the 49 chosen last were each read whole; a person is still wanted for the list.
+- The front of /poetry/ shows it. The page is built with the poem of the build's day; where the reader's date is another, the words wait in their room until `/data/poems/days.json` answers, so no other poem flashes.
+- Today deals it as the verse, with the reason "The poem of the day", from January 1, 2027, on a day when a poem is dealt and it fits one sitting. A poem of an author born or died on the date, and an author's day, stand. No day before is changed, and each poem's own turn in the deal is counted as before.
+- `npm run poems` holds the list, and `npm run today` the rule.
+
 ## Release TBA (poems-shared): 24,257 more poems (2026-12-23)
 
 - `scripts/import-verse.mjs` cuts poems out of 254 books of verse from Standard Ebooks (GitHub only), Project Gutenberg, and two books proofread at Wikisource, into `src/data/poems/`, one file for a book. `scripts/verse/` holds the sources, the poets, and the rules. `scripts/check-verse-source.mjs` compares every poem with its book by a reading that shares nothing with the importer, and holds back what does not agree, or stops before the book does (`src/data/poems-held.json`).

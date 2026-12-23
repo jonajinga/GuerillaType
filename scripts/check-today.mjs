@@ -104,6 +104,7 @@ import riddles from "../src/_data/riddles.js";
 import twisters from "../src/_data/twisters.js";
 import selfTalk from "../src/_data/selfTalk.js";
 import poems from "../src/_data/poems.js";
+import { sharedPoems, poemDays } from "../lib/poems-shared.js";
 import { poemBefore } from "../src/assets/js/engine/poem-before.js";
 import songs from "../src/_data/songs.js";
 import rhymes from "../src/_data/rhymes.js";
@@ -174,7 +175,7 @@ const bySlug = (list) => new Map(list.map((x) => [x.slug, x]));
 const byId = (list) => new Map(list.map((x) => [x.id, x]));
 const SRC = {
   proverb: byId(proverbs.items), idiom: byId(idioms), riddle: byId(riddles.items), twister: byId(twisters), fact: byId(facts.list), selftalk: byId(selfTalk.lines),
-  quote: byId(quotes), poem: byId(poems), song: byId(songs), rhyme: byId(rhymes), book: bySlug(books), story: bySlug(stories), myth: byId(myths.items),
+  quote: byId(quotes), poem: byId([...poems, ...sharedPoems().poems]), song: byId(songs), rhyme: byId(rhymes), book: bySlug(books), story: bySlug(stories), myth: byId(myths.items),
   parable: byId(parables), letter: byId(correspondence.items), speech: bySlug(speeches),
 };
 /* A pick's source. A poem made whole since the pick's day is read as it
@@ -310,6 +311,18 @@ console.log("\n## E. One quote for the day");
   const local = "Math.round(Date.UTC(dn.getFullYear(), dn.getMonth(), dn.getDate()) / 86400000) ^ 0x9e3779b9";
   chk(early.includes(local) && shell.includes(local) && !/Math\.floor\(Date\.now\(\) \/ 86400000\) \^ 0x9e3779b9/.test(early + shell) && shell.includes('!(sel === "daily" && all[i].nf)'), "the first paint's hand copies read the reader's date too, and pass over a quote kept out");
   chk(all.filter((p) => p.k === "quote").every((p) => SRC.quote.get(p.id).text.length < 400), "today's quote is never a passage of 400 characters or more");
+}
+
+console.log("\n## E2. The poem of the day");
+{
+  /* A poem of an author born or died on the date, or on an author's day,
+     says so, and stands. */
+  const { from, days: ofDay } = poemDays();
+  const dealt = days.filter((d) => d.key >= from && d.p[2].k === "poem" && !d.theme && !/^(Born|Died) on this day/.test(d.p[2].why));
+  const fits = (p) => countWords(p.text) <= picks.maxWords && p.text.length <= picks.maxWords * 5;
+  const wrong = dealt.filter((d) => { const p = ofDay.get(d.key.slice(5)); return p && fits(p) && (d.p[2].id !== p.id || d.p[2].why !== "The poem of the day"); });
+  chk(dealt.length > 60 && wrong.length === 0, `from ${from}, a poem dealt for the verse is the poem of the day (${dealt.length} days)`, wrong.slice(0, 4).map((d) => `${d.key} ${d.p[2].id}`).join("; "));
+  chk(days.every((d) => d.key >= from || d.p[2].why !== "The poem of the day"), "and no day before it is changed");
 }
 
 console.log("\n## F. Picks never featured");

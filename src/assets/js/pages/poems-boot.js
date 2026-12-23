@@ -9,6 +9,7 @@ import { toast } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
 import { icon } from "../util/icons.js";
+import { localDayIso } from "../util/format.js";
 import { foldText } from "../util/fold.js";
 import { typeRowHtml } from "../util/time-text.js";
 import { fillTimes } from "../util/time-fill.js";
@@ -79,6 +80,26 @@ async function nameThePoet() {
   const p = (await poemFile("poets").catch(() => [])).find((x) => x[0] === slug);
   if (p) sel.append(new Option(p[1], p[0]));
 }
+
+/* The poem of the reader's own day, where the page was built on another
+   (lib/poems-shared.js, days.json: id, title, poet, first lines). */
+async function poemOfTheDay() {
+  const box = document.querySelector(".kind-feature[data-day]"), day = localDayIso(new Date()).slice(5);
+  if (!box || box.dataset.day === day) return;
+  try {
+    const [id, title, by, line] = (await poemFile("days"))[day], at = (s) => box.querySelector(`.kind-feature__${s}`), a = at("title").querySelector("a");
+    a.textContent = title;
+    a.href = poemHref(id);
+    at("by").textContent = by;
+    at("line").textContent = line;
+    const [type, read] = at("go").querySelectorAll("a");
+    type.href = `/practice/?mode=poem&pid=${id}&from=poem`;
+    read.href = `/read/?poem=${id}&zen=1`;
+    box.dataset.day = day;
+  } catch { /* the poem the page was built with stays */ }
+  box.classList.remove("is-waiting");
+}
+poemOfTheDay();
 
 const progress = () => ((getActive().corpusProgress || {}).poem) || {};
 const mark = (cls, label, tip, name) => `<span class="lib-item__mark lib-item__mark--${cls}" role="img" aria-label="${label}" data-tip="${tip}">${icon(name)}</span>`;

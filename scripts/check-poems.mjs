@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { sharedPoems, writeSharedPoems, typeable, PART } from "../lib/poems-shared.js";
+import { sharedPoems, poemDays, writeSharedPoems, typeable, PART } from "../lib/poems-shared.js";
 import { shardOf, poemHref, idFromPath, partId, splitPart, findKey } from "../src/assets/js/engine/poem-id.js";
 import { partOf, partAt } from "../src/assets/js/engine/poem-store.js";
 import { poemToLines } from "../src/assets/js/engine/piece-target.js";
@@ -51,6 +51,19 @@ console.log("## A. The data");
     const mid = Math.floor(whole.length / 2), at = partAt(p, mid);
     return parts.map((x) => x.trim()).join(" ").replace(/\s+/g, " ") !== whole.replace(/\s+/g, " ") || !parts[at.part - 1];
   }));
+}
+
+console.log("\n## A2. The poem of the day");
+{
+  const { from, days, names } = poemDays(), all = [];
+  for (let i = 0; i < 366; i++) all.push(new Date(Date.UTC(2028, 0, 1 + i)).toISOString().slice(5, 10));
+  const lost = all.filter((d) => !days.has(d)), per = new Map();
+  for (const p of days.values()) per.set(p.author, (per.get(p.author) || 0) + 1);
+  chk(/^\d{4}-\d\d-\d\d$/.test(from) && !lost.length && Object.keys(names).length === 366, "every date of the year has its poem", lost.map((d) => `${d} ${names[d] || ""}`).slice(0, 6).join(", "));
+  chk(new Set([...days.values()].map((p) => p.id)).size === days.size, "no poem has two dates");
+  const many = [...per].filter(([, n]) => n > 12);
+  chk(!many.length, "no poet has more than 12 of them", many.map((x) => x.join(" ")).join(", "));
+  chk([...days.values()].every((p) => p.text.length < 3000 && !p.mute), "each is short, and every key of it can be typed");
 }
 
 console.log("\n## B. The files");

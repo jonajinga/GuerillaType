@@ -100,6 +100,8 @@ dialog.pv{max-width:min(56rem,96vw);width:auto;max-height:96vh;padding:0;border:
 .kind-feature__title{font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
 .kind-feature__title a{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-0);text-decoration:none}
 .kind-feature__title a:hover{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:4px}
+.kind-feature__over{font-size:var(--fs-300);color:var(--fg-2)}
+.kind-feature.is-waiting > :is(h2,p:not(.kind-feature__over)){visibility:hidden}
 .kind-feature__by{font-size:var(--fs-400);color:var(--fg-2)}
 .kind-feature__line{max-width:40rem !important;white-space:pre-line;font-family:var(--font-reading);font-size:var(--fs-400);line-height:1.6;color:var(--fg-1)}
 .kind-feature__go{margin-top:var(--space-3)}
