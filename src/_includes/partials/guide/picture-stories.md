@@ -12,6 +12,15 @@ Press **Learn**, then **Picture stories**, choose a story, and press **Start**. 
 
 At the end the whole story stands under its picture. **Type it again** starts it over.
 
+{% guideTabs "Device" %}
+{% guideTab "On a phone" %}
+{% guideShot "picture-story", "phone", "A picture story on a phone: a crow in a red scarf stands on a stone wall beside a tall pitcher, and the line to type is under the picture.", "The Crow and the Pitcher on a phone." %}
+{% endguideTab %}
+{% guideTab "On a computer" %}
+{% guideShot "picture-story", "computer", "A picture story on a computer: a crow in a red scarf stands on a stone wall beside a tall pitcher in a dry yard, and the line to type is under the picture.", "The Crow and the Pitcher on a computer." %}
+{% endguideTab %}
+{% endguideTabs %}
+
 ### Follow the story without the picture
 
 Before you start, choose what to show:
