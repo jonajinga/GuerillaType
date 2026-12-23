@@ -26,7 +26,7 @@ A **Share** button under the figures shares the run as the results card does. Se
 
 ### The chart and the words
 
-Below the figures, the chart draws your speed second by second, and the words are shown each with its own speed, as in the results card's **Chart** and **Words** sections. The page [The results card](/guide/the-results-card/) says how to read them.
+Below the figures, the chart draws your speed second by second, and the words are shown each with its own speed, as in the results card's **Chart** and **Words** sections. **Table** turns the chart into a table you can sort, to find your fastest second or the one with the most mistakes. The page [The results card](/guide/the-results-card/) says how to read them.
 
 They need the run's keystrokes, which this browser keeps only for its last 50 runs. For an older run the row says so in one line, and the figures stay.
 

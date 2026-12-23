@@ -73,7 +73,7 @@ const askScore = (e, n) => {
    nothing: "what is a pangram" asks for "pangram". */
 const SMALL = new Set("a an the is are was do does did can could will would should i me my you your we it its this that there of for to in on at with and or be how what when where which who why find get show tell".split(" "));
 
-const TOPIC_NAMES = { space: "Space", body: "The human body", animals: "Animals", plants: "Plants", earth: "The earth and weather", oceans: "Oceans", physics: "Physics", chemistry: "Chemistry", numbers: "Numbers and mathematics", language: "Language and words", inventions: "Inventions", flight: "Flight", geography: "Geography", history: "History", arts: "The arts" };
+const TOPIC_NAMES = { space: "Space", body: "The human body", animals: "Animals", plants: "Plants", fossils: "Fossils", earth: "The earth and weather", oceans: "Oceans", physics: "Physics", chemistry: "Chemistry", numbers: "Numbers and mathematics", language: "Language and words", inventions: "Inventions", flight: "Flight", geography: "Geography", history: "History", arts: "The arts" };
 /* The quotes from the quotes list's own rows (src/quotes-list-data.njk),
    which are lighter than every quote's record: a passage, a quote of 400
    characters or more, comes as its opening. */

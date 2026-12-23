@@ -1,7 +1,7 @@
 ---
-release: tba-poems-shared
+release: 803
 date: 2026-12-23
-order: 9831
+order: 835
 title: "Many more poems"
 labels: [library]
 ---

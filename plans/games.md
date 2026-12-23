@@ -111,6 +111,8 @@ Changed when it was built, December 22, 2026: **six towers, not the five first p
 
 ### Skyline Guard: merge
 
+**Undone, December 23, 2026,** by the owner: "bring back guard as a standalone game, i like it better like that." Skyline Guard is a game of its own at `/practice/guard/`, and Guard is no longer a mode of Catch the Word. What follows is the plan as it was carried out the day before.
+
 - **Evidence.** The decision each key is the decision of Catch the Word and Star Shooter: which word next, the first letter picks, the same scoring. Classic lasts 85, 183, 221 and 299 seconds, and at 70 wpm on a phone was still going at six minutes. Sprint shows at most one word at a time and does not separate 70 from 110 wpm. What is its own is the stakes (section 4, Guard).
 - **The move.** Its page answers with a permanent redirect to Catch the Word's Guard. Bests under `skyline-*` stay in profiles and show under Guard. Its six achievements stay earned and are earned in Guard from then on. Its boards carry over under their own ids. The games gate's count of cards changes in the same commit.
 

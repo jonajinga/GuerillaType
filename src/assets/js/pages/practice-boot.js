@@ -497,6 +497,7 @@ import { middleOf, shownGap, gainOver, againstUsual } from "../util/results-verd
 import { readSession } from "../auth/session.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { hiddenParts, hiddenSections, cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
+import { keepRunChoices } from "../util/chart-choices.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
@@ -7748,10 +7749,13 @@ function renderResults(r) {
      the per-word chart takes the first screen instead. */
   let detail = null;
   const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode, plainLetters: engine ? engine.plainLetters : undefined };
-  const chartNow = () => chartInput(cardLayout((getActive() || profile).preferences));
+  const chartNow = () => chartInput((getActive() || profile).preferences);
+  /* A choice made on the chart is kept; the chart has drawn it already, so
+     the card is told not to draw it again (layoutCard). */
+  const onChoice = (next) => { keepRunChoices(next); if (resultsEl._card) resultsEl._card.chart = JSON.stringify(chartNow()); };
   try {
     detail = mountRunDetail(null, {
-      ...runInput, ...chartNow(),
+      ...runInput, ...chartNow(), onChoice,
       slots: {
         chart: document.getElementById("results-speed"),
         chars: document.getElementById("results-chars"),
@@ -7759,33 +7763,16 @@ function renderResults(r) {
       },
     });
   } catch (e) { console.warn("[results] run detail failed", e); }
-  /* The chart again, alone, when the layout asks for other smoothing
-     or another height (layoutCard). */
+  /* The chart again, alone, when Settings asks for other smoothing or other
+     lines while the card shows (layoutCard). It follows its box's width and
+     height by itself (viz/chart.js). */
   resultsEl._card.chart = JSON.stringify(chartNow());
   resultsEl._card.run = runInput;
   resultsEl._card.redrawChart = (opts) => {
     const slot = document.getElementById("results-speed");
     if (!detail || !slot || !slot.querySelector("[data-run-chart]")) return;
-    chartWidth = Math.round(slot.getBoundingClientRect().width);
-    try { mountRunDetail(null, { ...runInput, ...opts, slots: { chart: slot } }); } catch (e) { console.warn("[results] chart", e); }
+    try { mountRunDetail(null, { ...runInput, ...opts, onChoice, slots: { chart: slot } }); } catch (e) { console.warn("[results] chart", e); }
   };
-  /* The chart is drawn at the width its box has, and a closed section
-     has none. It is drawn again, before the next paint, whenever its box
-     gains or changes its width: when the section opens, when the card is
-     shown, when the window resizes. Its height is fixed by the style
-     sheet, so nothing around it moves. */
-  let chartWidth = 0;
-  {
-    const slot = document.getElementById("results-speed");
-    if (slot && typeof ResizeObserver === "function") {
-      const watch = new ResizeObserver(() => {
-        if (!slot.isConnected) { watch.disconnect(); return; }
-        const w = Math.round(slot.getBoundingClientRect().width);
-        if (w > 0 && w !== chartWidth && resultsEl._card && resultsEl._card.redrawChart) resultsEl._card.redrawChart(chartNow());
-      });
-      watch.observe(slot);
-    }
-  }
   /* Missed words: how many of the run's words had a wrong key, as 4/15,
      and each such word once, in the order typed (engine/metrics.js,
      analyseRun); the figure's tooltip names them all. Then the slowest. */
@@ -8241,15 +8228,14 @@ function layoutCard() {
   const data = resultsEl._card;
   if (!data || !resultsEl.querySelector(".results__parts")) return;
   const layout = cardLayout((getActive() || profile).preferences);
-  const had = resultsEl.getAttribute("data-chart-height") || "medium";
   arrangeCard(resultsEl, layout, data);
   if (cardCount) cardCount.rebind(countedOnCard());
   syncSections();
   if (data.who && !resultsEl.hidden) import("../social/run-who.js").then((m) => m.fitWho(resultsEl)).catch(() => {});
   syncChartRow();
-  const want = chartInput(layout);
+  const want = chartInput((getActive() || profile).preferences);
   const key = JSON.stringify(want);
-  if (data.redrawChart && (key !== data.chart || had !== layout.chart.height)) {
+  if (data.redrawChart && key !== data.chart) {
     data.chart = key;
     data.redrawChart(want);
   }
@@ -10344,7 +10330,7 @@ window.addEventListener("gt:settings-changed", (e) => {
 });
 const COMMAND_KEEPS_TEST = new Set(["punctuation", "numbers", "tapeDisplay", "themePreset", "themeFollowSystem", "randomTheme",
   "soundTheme", "errorSound", "soundVolume", "haptics", "timeWarning", "background", "backgroundDim", "backgroundBlur", "randomBackground",
-  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey", "soundMuted",
+  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey", "bgStopAfter", "soundMuted",
   "breakReminder"]);
 window.ttCommandHooks = {
   /* A test from the mode bar: { mode, duration, words, quote }. */

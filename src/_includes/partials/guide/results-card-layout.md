@@ -45,6 +45,8 @@ A number you hide is gone from the top row too.
 
 The chart shows your run second by second. [Speed line on the chart](/settings/after-a-run/#pref-cardChartSpeed) is your net speed so far. [Raw line on the chart](/settings/after-a-run/#pref-cardChartRaw) is the raw pace, with every key counted. [Mistakes on the chart](/settings/after-a-run/#pref-cardChartErrors) marks a cross on each second with a wrong key. All three are on at first.
 
+**Show**, on the chart itself, has the same three switches, and a change in one place is a change in both. They are the chart's own: turning a line off leaves your layout as it is, and the line is off on a run you open in Stats too. The chart in Stats and on a shared run's page always has one line at least.
+
 [**Chart smoothing**](/settings/after-a-run/#pref-cardChartSmooth) sets how much the raw line is evened out: Off draws each second as it was, Light averages over three seconds, and Strong over seven. Light is the first choice. [**Chart height**](/settings/after-a-run/#pref-cardChartHeight) is Short, Medium or Tall, and Medium is the first choice.
 
 ### Show or hide the sections of Details
