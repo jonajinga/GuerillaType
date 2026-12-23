@@ -5,6 +5,7 @@ description: "Type the whole keyboard with one hand, press Shift once for a capi
 pageSlug: "keyboard-hands"
 permalink: /keyboard/your-hands/
 hidePageHeader: true
+hideBreadcrumbs: true
 ---
 {#- The keys set to a person's hands (plans/keyboards-free.md, release 11;
     keyboards/any-hand.js), in both builds. Four choices, each off until it is
@@ -12,6 +13,7 @@ hidePageHeader: true
 {% import "partials/apple.njk" as apple %}
 <div class="hands-page" data-hands>
   {{ apple.title("Set the keys to your hands", {
+    back: "Workbench", backHref: "/keyboard/",
     id: "hands-title",
     info: { label: "About these choices", guide: "set-the-keys-to-your-hands" },
     lede: "Choose what suits you, and try it on the line below.",
