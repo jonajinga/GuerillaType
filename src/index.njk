@@ -27,5 +27,4 @@ headScript: "partials/practice/early-data.njk"
 <p class="pi-day-line" id="pi-day-line" hidden>March 14 is Pi Day. <a href="/practice/?mode=pi">Type pi</a> for as long as you can keep it right.</p>
 <script>(function(){var d=new Date();if(d.getMonth()===2&&d.getDate()===14){var p=document.getElementById("pi-day-line");if(p)p.hidden=false;}})();</script>
 
-<script type="module" src="/assets/js/feedback-modal.js?v={{ cssVersion }}"></script>
 {% if site.umami.enabled %}<script type="module" src="/assets/js/online.js?v={{ cssVersion }}"></script>{% endif %}

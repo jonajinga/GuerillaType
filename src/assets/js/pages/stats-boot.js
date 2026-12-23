@@ -11,6 +11,7 @@
 
 import { reducedMotion } from "../util/motion.js";
 import { keepsPlain, listsParts } from "../keyboards/build.js";
+import { barHtml, capHtml, unitHtml, pairHtml } from "../util/figures.js";
 import { nowSummary, monthMoves, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
 import { quietSubs, tipOn, headingOf } from "../stats/quiet-subs.js";
 import { setCount, countWords } from "../util/short-count.js";
@@ -87,7 +88,7 @@ const PARTS = {
   "../stats/viz-character-table.js": ["renderCharacterTable"],
   "../stats/viz-character-table-d3.js": ["renderCharacterTableD3"],
   "../stats/viz-missed-words-d3.js": ["renderMissedWordsD3"],
-  "../stats/history.js": ["mountHistory", "applyPresetChange", "buildRows"],
+  "../stats/history.js": ["mountHistory", "applyPresetChange", "buildRows", "storyName"],
   "../stats/viz-lesson-trends.js": ["renderLessonTrends"],
   "../stats/key-numbers.js": ["keyNumbers", "letterKeys", "keyName", "keyCapHtml", "keyMastery"],
   "../stats/mode-names.js": ["modeName"],
@@ -107,7 +108,7 @@ const PARTS = {
   "../stats/key-hesitation.js": ["hesitationText"],
   "../engine/typed-instead.js": ["typedFor", "typedText"],
   /* Release 260: the pairs of keys you mix up, and their drill. */
-  "../engine/confusions.js": ["confusionPairs", "pairsForKey", "drillHref"],
+  "../engine/confusions.js": ["confusionPairs", "pairsForKey", "drillHref", "mixedWay"],
 };
 const loaded = new Map();
 const tries = new Map();
@@ -149,6 +150,7 @@ const renderMissedWordsD3 = lazy("../stats/viz-missed-words-d3.js", "renderMisse
 const mountHistory = lazy("../stats/history.js", "mountHistory");
 const applyPresetChange = lazy("../stats/history.js", "applyPresetChange");
 const buildRows = lazy("../stats/history.js", "buildRows");
+const storyName = lazy("../stats/history.js", "storyName");
 const renderLessonTrends = lazy("../stats/viz-lesson-trends.js", "renderLessonTrends");
 const keyNumbers = lazy("../stats/key-numbers.js", "keyNumbers");
 const letterKeys = lazy("../stats/key-numbers.js", "letterKeys");
@@ -176,6 +178,7 @@ const typedText = lazy("../engine/typed-instead.js", "typedText");
 const confusionPairs = lazy("../engine/confusions.js", "confusionPairs");
 const pairsForKey = lazy("../engine/confusions.js", "pairsForKey");
 const drillHref = lazy("../engine/confusions.js", "drillHref");
+const mixedWay = lazy("../engine/confusions.js", "mixedWay");
 
 /* Draw one part of the page; if it throws (its code did not arrive, or
    it met data it did not expect), a short line in its own section says
@@ -279,8 +282,15 @@ function paintAccuracy(a, unit) {
   set("clean", fmtShare(a.clean));
   set("errors", fmtRate(a.errorsRecent));
   set("errorsSub", a.errorsAll == null ? "" : `${fmtRate(a.errorsAll)} over all runs kept.`);
+  /* Each bar out of 100%. */
+  const bar = (k, v) => { const el = sec.querySelector(`[data-bar="${k}"]`); if (el) el.innerHTML = v == null ? "" : barHtml(v, 100); };
   set("fast", fmtPct(a.fast));
-  set("fastSub", a.fast == null ? "Needs six runs." : `On faster runs. ${fmtPct(a.slow)} on slower ones.`);
+  set("slow", fmtPct(a.slow));
+  bar("fast", a.fast);
+  bar("slow", a.slow);
+  bar("clean", a.clean == null ? null : a.clean * 100);
+  bar("fixed", a.fixed ? a.fixed.share * 100 : null);
+  set("fastSub", a.fast == null ? "Needs six runs." : "Your runs at your middle speed or faster.");
   /* Mistakes fixed against left in (release 256). */
   const f = a.fixed;
   set("fixed", f ? fmtShare(f.share) : "None yet");
@@ -302,7 +312,8 @@ function paintNow(p, UNIT) {
   if (head && head.textContent !== `This month (${month})`) head.textContent = `This month (${month})`;
   const fmt = (x) => Math.floor(x).toLocaleString("en-US");
   const hrs = (h) => timeText(h * 3600000);
-  set("wpm", m.wpm == null ? "None yet" : sp(m.wpm));
+  const wpmEl = sec.querySelector('[data-now="wpm"]');
+  if (wpmEl) wpmEl.innerHTML = m.wpm == null ? "None yet" : unitHtml(sp(m.wpm));
   /* Last month's figure is the row's tooltip; with none, the row says
      nothing, since its value already reads none (the declutter,
      December 9, 2026). */
@@ -315,6 +326,17 @@ function paintNow(p, UNIT) {
   set("wordsSub", l.words > 0 ? `Last month: ${fmt(l.words)}.` : "");
   set("days", fmt(m.days));
   set("daysSub", l.days > 0 ? `Last month: ${fmt(l.days)}.` : "");
+  /* Each figure as a bar, with a tick at last month's: every bar is on a
+     scale of its own, just past the larger of the two. */
+  let marked = false;
+  for (const [k, v, was] of [["wpm", m.wpm, l.wpm], ["acc", m.acc, l.acc], ["hours", m.hours, l.hours], ["words", m.words, l.words], ["days", m.days, l.days]]) {
+    const el = sec.querySelector(`[data-bar="${k}"]`), had = Number(was) > 0;
+    if (!el) continue;
+    marked = marked || had;
+    el.innerHTML = Number(v) > 0 || had ? barHtml(Number(v) || 0, Math.max(Number(v) || 0, had ? was : 0) * 1.04, { usual: had ? was : null }) : "";
+  }
+  const mark = document.getElementById("now-mark");
+  if (mark) mark.hidden = !marked;
   const on = p.preferences && p.preferences.statsSummary === true;
   const moves = on ? monthMoves(p, n) : { wpm: null, acc: null, key: null };
   /* An arrow and how far, before the figure; a screen reader hears it
@@ -330,7 +352,7 @@ function paintNow(p, UNIT) {
   const row = document.getElementById("now-key");
   if (row) {
     row.hidden = !moves.key;
-    if (moves.key) row.querySelector("[data-now=key]").innerHTML = `<span class="key-cap">${htmlEscape(moves.key.key)}</span> ${Math.round(moves.key.rate * 100)}%`;
+    if (moves.key) row.querySelector("[data-now=key]").innerHTML = `${capHtml(moves.key.key)} ${Math.round(moves.key.rate * 100)}%`;
   }
 }
 
@@ -654,7 +676,7 @@ function openDay(iso) {
 function dayRunHtml(s, r) {
   let hhmm = "";
   try { hhmm = new Date(s.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); } catch {}
-  const kind = [modeName(s.mode), r && r.lenLabel].filter(Boolean).join(" · ");
+  const kind = [r && r.story ? storyName(r.story) || modeName(s.mode) : modeName(s.mode), r && r.lenLabel].filter(Boolean).join(" · ");
   const fact = (k, v) => (v === "" || v == null ? "" : `<div class="day-run__fact"><dt>${htmlEscape(k)}</dt><dd>${htmlEscape(v)}</dd></div>`);
   const cs = r && r.cs ? `${r.cs[0]} correct, ${r.cs[1]} incorrect, ${r.cs[2]} extra, ${r.cs[3]} missed` : "";
   const secs = Number(s.ms) > 0 ? `${Math.round(Number(s.ms) / 100) / 10} s` : "";
@@ -1132,16 +1154,24 @@ part("#slow-pairs", () => {
     return;
   }
   const presses = (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "press" : "presses"}`;
-  const shown = rows.slice(0, 10);
-  host.innerHTML = `<div class="glist"><ol class="glist__rows slow-pairs__list">${shown.map((r, i) => {
-    const tri = pairTriples(profile.perTrigram || {}, r.ab);
-    const id = `pair-more-${i}`;
-    const label = `<span class="slow-pairs__rank" aria-hidden="true">${i + 1}</span><span class="glist__label"><kbd class="key-cap">${htmlEscape(r.ab)}</kbd><span class="glist__sub">${presses(r.timed)}, ${(r.errorRate * 100).toFixed(1)}% errors</span></span><span class="glist__value">${htmlEscape(sp(12000 / r.shrunkMs))}</span>`;
-    if (!tri.length) return `<li><div class="glist__row slow-pairs__row">${label}</div></li>`;
-    return `<li><button type="button" class="glist__row slow-pairs__row" aria-expanded="false" aria-controls="${id}">${label}<span class="glist__chevron" aria-hidden="true">${statsIcon("chevron-down")}</span></button>`
-      + `<ul class="slow-pairs__triples" id="${id}" aria-label="${htmlEscape(r.ab)} after each key, slowest first" hidden>${tri.map((t) => `<li><kbd class="key-cap">${htmlEscape(t.abc)}</kbd> ${htmlEscape(sp(12000 / t.ms))}, ${presses(t.n)}</li>`).join("")}</ul></li>`;
-  }).join("")}</ol></div>`;
-  host.querySelectorAll(".slow-pairs__row[aria-controls]").forEach((b) => b.addEventListener("click", () => {
+  /* A bar for each pair's speed, with a tick at the usual pair's, as in
+     Slowest keys. A press on a pair opens its presses, its errors and the
+     three-letter runs that end in it. Six show, and a button has the rest. */
+  const shown = rows.slice(0, 10), usualWpm = 12000 / usual, top = Math.max(usualWpm, ...shown.map((r) => 12000 / r.shrunkMs)) * 1.05;
+  host.innerHTML = `<div class="fig-card"><ol class="slow-pairs__list">${shown.map((r, i) => {
+    const tri = pairTriples(profile.perTrigram || {}, r.ab), v = 12000 / r.shrunkMs, id = `pair-more-${i}`;
+    return `<li${i >= 6 ? " hidden" : ""}><button type="button" class="slow-pairs__row" aria-expanded="false" aria-controls="${id}"><span class="slow-pairs__pair">${Array.from(r.ab).map((c) => capHtml(c)).join("")}</span><span class="fig-bar fig-bar--track" aria-hidden="true">${barHtml(v, top, { usual: usualWpm })}</span><span class="fig-row__fig">${unitHtml(sp(v))}</span></button>`
+      + `<div class="slow-pairs__more" id="${id}" hidden><p>${presses(r.timed)}, ${(r.errorRate * 100).toFixed(1)}% errors</p>${tri.length ? `<ul class="slow-pairs__triples" aria-label="${htmlEscape(r.ab)} after each key, slowest first">${tri.map((t) => `<li><kbd class="key-cap">${htmlEscape(t.abc)}</kbd> ${htmlEscape(sp(12000 / t.ms))}, ${presses(t.n)}</li>`).join("")}</ul>` : ""}</div></li>`;
+  }).join("")}</ol><p class="fig-key"><i></i>Your usual pair, ${htmlEscape(sp(usualWpm))}</p></div>
+  <div class="slow-pairs__acts"><a class="btn" href="/practice/?drill=you-pairs">Practice these pairs</a>${shown.length > 6 ? `<button type="button" class="btn" data-pairs-rest>Show ${shown.length - 6} more</button>` : ""}</div>`;
+  const rest = host.querySelector("[data-pairs-rest]");
+  if (rest) rest.addEventListener("click", () => {
+    const more = [...host.querySelectorAll(".slow-pairs__list > li[hidden]")];
+    for (const li of more) li.hidden = false;
+    rest.remove();
+    if (more[0]) more[0].querySelector("button").focus();
+  });
+  host.querySelectorAll(".slow-pairs__row").forEach((b) => b.addEventListener("click", () => {
     const open = b.getAttribute("aria-expanded") !== "true";
     b.setAttribute("aria-expanded", String(open));
     const list = document.getElementById(b.getAttribute("aria-controls"));
@@ -1814,8 +1844,12 @@ part("#mix-ups", () => {
   if (!host) return;
   const pairs = confusionPairs(profile.typedInstead, { layout: profile.settings.layout, last: profile.typedInsteadDay, max: 3 });
   host.hidden = !pairs.length;
+  /* Each pair the way round it is made most, the most first, a link to
+     its own drill; with more than one, a button that drills them all. */
+  const ways = pairs.map((p) => ({ ...p, ...mixedWay(profile.typedInstead, p) })).sort((x, y) => y.n - x.n);
+  const times = (n) => (n === 1 ? "once" : `${n.toLocaleString("en-US")} times`);
   host.innerHTML = pairs.length
-    ? `<span class="mix-ups__label">Keys you mix up</span>${pairs.map((p) => `<a class="btn btn--small" href="${htmlEscape(drillHref([p]))}" aria-label="Practice ${htmlEscape(p.a)} and ${htmlEscape(p.b)}, mixed up ${p.n.toLocaleString("en-US")} times">${htmlEscape(p.a)} and ${htmlEscape(p.b)}</a>`).join("")}`
+    ? `<h3 class="mix-ups__label">Keys you mix up</h3><div class="fig-pairs mix-ups__pairs">${ways.map((p) => `<a class="fig-pair" data-pair="${htmlEscape(p.a)} and ${htmlEscape(p.b)}" href="${htmlEscape(drillHref([p]))}" aria-label="Practice ${htmlEscape(p.a)} and ${htmlEscape(p.b)}. You pressed ${htmlEscape(p.typed)} for ${htmlEscape(p.want)} ${times(p.n)}.">${pairHtml(p)}</a>`).join("")}</div>${ways.length > 1 ? `<a class="btn mix-ups__all" href="${htmlEscape(drillHref(pairs))}">Practice these keys</a>` : ""}`
     : "";
 });
 /* The reports of release 30: Errors, Habits, By kind of typing and
@@ -1873,6 +1907,7 @@ part("#history-root", () => {
     {
       mountHistory(historyRoot, all, {
         unit: UNIT,
+        tag: new URLSearchParams(location.search).get("tag") || "",
         /* After every drawing of the rows: each run's Share button, and
            the short link under it (wireRowShare, above). */
         onRows: (tbody) => { wireRowShare(tbody); },

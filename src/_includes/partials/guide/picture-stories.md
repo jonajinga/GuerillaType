@@ -11,7 +11,15 @@ Press **Learn**, then **Picture stories**, choose a story, and press **Start**. 
 - <kbd>Backspace</kbd> takes a word back, and the picture steps back with it.
 - Nothing counts down. Stop and look for as long as you like.
 
-At the end the whole story stands under its picture. **Type it again** starts it over.
+### When the story ends
+
+Nothing is counted while the story is told. The last page then says how it went: your speed, your accuracy, and your time, beside your best of that story. **Words**, under the figures, shows a gentler form: the words you typed, and how many of them without a slip. The page keeps your choice, and the shelf follows it. In a child's place it starts with **Words**.
+
+- **A slip** is a letter that was wrong at the first press. However many wrong keys you press there, it is one slip.
+- **The time** is time at the keys. A stop of more than three seconds counts as three, so you may look at the picture as long as you like.
+- **Missed words** shows up to three words that slipped, each with a small picture of what it did. Press one, and the large picture goes back to that moment. Press it again for the end.
+
+The whole story stands below. **Type it again** starts it over.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -48,4 +56,4 @@ A story has a few low sounds: a wing, a pebble in water. They start on, and begi
 
 ### What is kept
 
-This browser keeps the day you finished a story, with the speed and the accuracy of your best run. A check then stands by the story's name. A story is not a test: it adds nothing to your stats, and sets no personal best. With [Save results](/settings/after-a-run/#pref-saveResults) off, nothing is kept.
+A finished story counts as other practice does. It is a run in your [stats](/stats/), under **Picture stories** in By kind of typing and by its name in History, and it counts toward your day, your missions, and your achievements. Its best speed is its own, with the accuracy and the time of that run, and stands under the story on the shelf. It sets no personal best of a test, and leaves your measured speed alone. A story you leave halfway keeps nothing. With [Save results](/settings/after-a-run/#pref-saveResults) off, nothing is kept.

@@ -1,4 +1,4 @@
-/* The Coaching section of the results card (plans/coach.md, section 4):
+/* The advice in What to train, on the results card (plans/coach.md, section 4):
    two or three items from ONE finished run, each a short name, one
    figure, the sentence behind the figure (its tooltip) and one press.
 

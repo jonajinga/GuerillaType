@@ -34,13 +34,3 @@
 .char-table__char{font-family:var(--font-mono);font-size:1rem;color:var(--accent);font-weight:600;width:3.5em}
 .char-table__when{color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200)}
 
-/* ── Slowest letter pairs (release 256; stats-boot.js) ─────────────
-   A grouped list, where the bigram chord was: each pair a row, its
-   triples opening under it. */
-.slow-pairs__row{gap:var(--space-3);width:100%;text-align:left}
-.slow-pairs__rank{flex:0 0 1.5em;color:var(--fg-2);font-variant-numeric:tabular-nums}
-.slow-pairs__row .glist__label{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .6rem}
-.slow-pairs__row .glist__sub{flex-basis:100%}
-.slow-pairs__triples{list-style:none;margin:0;padding:var(--space-2) var(--space-4) var(--space-3) calc(var(--space-4) + 1.5em);display:flex;flex-direction:column;gap:.4rem;font-size:var(--fs-200);color:var(--fg-1)}
-.slow-pairs__triples[hidden]{display:none}
-.slow-pairs__row[aria-expanded="true"] .glist__chevron{transform:rotate(180deg)}

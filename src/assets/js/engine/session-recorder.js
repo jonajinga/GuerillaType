@@ -416,6 +416,9 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      run counts toward a mission however short (engine/missions.js,
      countsForMissions; release 206). */
   if (!result.stopped && WHOLE_TEXT_MODES.has(entry.mode)) entry.end = 1;
+  /* Which picture story, or which unit of a subject, by its id, so
+     History can name it (stats/history.js). */
+  if ((entry.mode === "story" || entry.mode === "subject") && /^[a-z0-9-]{1,60}$/.test(String(result.storyId || ""))) entry.st = result.storyId;
   /* A ranked run's board, "daily", "weekly", "year", "time-60" (release
      235): the Ranked runs page shows your best run of the period on the
      board's card. Only a run typed to its end, the kind a board takes. */

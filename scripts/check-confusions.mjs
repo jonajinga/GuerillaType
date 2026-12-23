@@ -210,11 +210,13 @@ if (!B) {
   await p.waitForFunction(() => { const m = document.getElementById("mix-ups"); return m && !m.hidden; }, null, { timeout: 15000 }).catch(() => {});
   const line = await p.evaluate(() => {
     const m = document.getElementById("mix-ups");
-    return { hidden: m ? m.hidden : null, label: (m && m.querySelector(".mix-ups__label") || {}).textContent, links: m ? [...m.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("aria-label")]) : [] };
+    return { hidden: m ? m.hidden : null, label: (m && m.querySelector(".mix-ups__label") || {}).textContent, drawn: m ? [...m.querySelectorAll("[data-pair]")].map((a) => a.textContent.trim()) : [], all: m && m.querySelector(".mix-ups__all") ? m.querySelector(".mix-ups__all").getAttribute("href") : "", links: m ? [...m.querySelectorAll("[data-pair]")].map((a) => [a.dataset.pair, a.getAttribute("href"), a.getAttribute("aria-label")]) : [] };
   });
   chk(line.hidden === false && line.label === "Keys you mix up", "Errors: the line Keys you mix up", JSON.stringify(line));
   chk(JSON.stringify(line.links.map((l) => [l.at(0), l.at(1)])) === JSON.stringify([["r and t", "/practice/?practice=confusions&pairs=rt"], ["e and i", "/practice/?practice=confusions&pairs=ei"]]), "each pair at the floor a link to its drill, most first; none under the floor, of case, or long mended (release 272)", JSON.stringify(line.links));
   chk(line.links.every((l) => l[2] && l[2].includes(l[0])), "each link's name holds its words");
+  chk(JSON.stringify(line.drawn) === JSON.stringify(["rt6", "ei5"]) || JSON.stringify(line.drawn) === JSON.stringify(["rt6", "ie5"]), "each pair is drawn as the key wanted, the key pressed and how often, that way round", JSON.stringify(line.drawn));
+  chk(line.all === "/practice/?practice=confusions&pairs=rt,ei", "with two pairs, one button drills both", line.all);
 
   await p.goto(B + "/stats/#keys-and-fingers", { waitUntil: "networkidle" });
   await p.waitForSelector("#kb-svg rect[data-ch]", { timeout: 15000 });

@@ -178,6 +178,7 @@ const TEXT_KINDS = [
   ["lists", "Word lists"], ["code", "Code"], ["quotes", "Quotes"], ["books", "Books and stories"], ["speeches", "Speeches"],
   ["poems", "Poems"], ["parables", "Parables"], ["idioms", "Idioms"], ["songs", "Songs and rhymes"], ["short", "Self-talk and facts"],
   ["wikipedia", "Wikipedia"], ["custom", "Your texts"], ["lessons", "Lessons"], ["training", "Training"], ["challenges", "Challenges"],
+  ["stories", "Picture stories"], ["subjects", "Subjects"],
 ];
 const TEXT_NAMES = Object.fromEntries(TEXT_KINDS);
 const fromList = (s) => WORD_LIST_MODES.has(s.mode);
@@ -191,6 +192,7 @@ export function textKindOf(s) {
     quote: "quotes", book: "books", speech: "speeches", poem: "poems", parable: "parables", idiom: "idioms",
     song: "songs", rhyme: "songs", twister: "songs", selftalk: "short", fact: "short", wikipedia: "wikipedia",
     custom: "custom", lesson: "lessons", adaptive: "training", drill: "training", letters: "training", challenge: "challenges",
+    story: "stories", subject: "subjects",
   })[m] || null;
 }
 /* The mode, by the name Stats gives it everywhere (stats/mode-names.js);

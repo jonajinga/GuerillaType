@@ -841,6 +841,7 @@ const leftOff = () => page.evaluate(() => ({
   go: document.querySelector("#left-off-go").textContent.trim(),
   bar: document.querySelector("#left-off-bar").getAttribute("aria-valuenow"),
   primaries: [...document.querySelectorAll("#left-off .btn--primary")].length,
+  addQuiet: !document.querySelector("#texts-add").classList.contains("btn--primary"),
   heading: document.querySelector("#left-off-label").textContent.trim(),
   above: document.querySelector("#left-off").getBoundingClientRect().bottom <= document.querySelector("#saved-list").getBoundingClientRect().top + 0.5,
   wide: document.querySelector("#left-off").getBoundingClientRect().right <= document.documentElement.clientWidth + 0.5,
@@ -865,6 +866,7 @@ eq(lo.heading, "Where you left off", "H. under that heading");
 chk(/^Page 2\/81 · (about [\d.,]+ (hours?|minutes?)|under a minute) left$/.test(lo.line), "H. one line: for a text of one chapter, the page it is up to (as its own page says it, release 491; it said Part 12/481), and the time left", JSON.stringify(lo.line));
 eq(lo.go, "Continue", "H. ONE button, Continue");
 eq(lo.primaries, 1, "H. …and it is the only primary one");
+chk(lo.addQuiet, "H. …with Add quiet beside it (one black button on a page)");
 eq(lo.href, "/practice/?book=custom%3Ac_b", "H. …which goes to the same address a row's Continue does");
 eq(lo.bar, "2", "H. the bar says how far (11 of 481 parts typed, 2%)");
 chk(lo.above && lo.wide, "H. it sits above the list, inside the screen");

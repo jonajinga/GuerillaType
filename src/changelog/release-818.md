@@ -1,7 +1,7 @@
 ---
-release: tba-subject-dna
+release: 818
 date: 2026-12-23
-order: 9828
+order: 850
 title: "DNA, its bases, and its genes"
 labels: [lessons]
 ---

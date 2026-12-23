@@ -2,16 +2,53 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release TBA (subject-dna): what DNA is, and what a gene is (2026-12-23)
+## Release TBA (story-last-page): what a story says when it ends (2026-12-23)
+
+- The owner approved the drawings: "yes to both, build the keys and the last page". Speed, accuracy, and time beside the story's best, or the gentler form, words typed and how many without a slip, which a child's place shows first (story/last-page.js, story/last-run.js).
+- A finished story, and the sentences of a unit, are runs: mode "story" or "subject", with `st` for which (story/save-run.js, engine/session-recorder.js). They count as other practice does, set no best of a test, and feed no measured speed. History names them, and By kind of typing has a row for each.
+- A slip is a letter wrong at the first press; a stop counts as three seconds at most; time typed keeps its one second.
+- storiesDone keeps the time of the best run beside its speed and accuracy. The privacy page says so.
+- A unit's last page is the same page, with what to look at again beside its picture.
+
+## Release 818: what DNA is, and what a gene is (2026-12-23)
 
 - C2 of plans/stories-and-courses.md, its second part: Biology's third unit, DNA and genes, for age 14 and up (art/stories/dna-and-genes.mjs, art/subjects/biology-dna.mjs). Nine sentences, six terms, and six questions, written from the public bodies' pages.
 - A second reader changed 22 of 50 items before it was drawn for good, and signed it (notes/boards/stories/unit-dna-and-genes.md).
 
-## Release TBA (subject-proteins): how a cell makes a protein (2026-12-23)
+## Release 817: how a cell makes a protein (2026-12-23)
 
 - C2 of plans/stories-and-courses.md, its first part: Biology's second unit, Making proteins, for age 14 and up (art/stories/making-proteins.mjs, art/subjects/biology-proteins.mjs). Nine sentences, six terms, and six questions, written from the public bodies' pages.
 - A second reader changed 17 of 51 items before it was drawn for good, and signed it (notes/boards/stories/unit-making-proteins.md).
 - The courses gate types every unit to its end, and not the first alone.
+
+## Release 816: one black button in Your texts (2026-12-23)
+
+- The last three views on `check-one-button`'s list. Continue is the black button while Where you left off is there, and Add when it is not; Type on the sample and Save on a folder's new name are quiet. The list is empty, so every page the gate reads now holds the rule.
+
+## Release 815: one way into ranked runs (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS4. Signed out, seven black Sign in buttons and seven sets of "None yet" and "Not ranked" give way to one button over the cards. Signed in there were seven black buttons too; now only the run that needs you today has one, or the Daily's when none does.
+- The page leaves the list of pages still to come in `check-one-button`.
+
+## Release 814: errors and slow pairs, drawn (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS3. Keys you mix up shows each pair the way round it is made most (`engine/confusions.js`, `mixedWay`, which the coach now shares), a link to its own drill, with one button for all of them. Early and late in a run is two bars on one scale; its sentence is kept for a screen reader.
+- Slowest letter pairs takes the bar and tick of Slowest keys, shows six with a button for the rest, and gains a button to practice them. A pair's presses, errors and threes open under it.
+
+## Release 813: progress at a glance (2026-12-23)
+
+- `plans/plain-to-seen.md`, PS1. This month and Accuracy, eleven rows of label and figure, are bars from `util/figures.js` (`barHtml`). This month ticks each bar at last month's figure, which was only in a tip; each bar has a scale of its own, just past the larger of the two. Accuracy leads with the average, and Accuracy at speed becomes Faster runs and Slower runs, side by side.
+- The tips stay, on the new rows (`stats/quiet-subs.js`), and the guide's two articles name what the page now says.
+
+## Release 812: eight sections in Details, under new names, and a log of the run (2026-12-23)
+
+- The owner chose the names: What to train, Against your record, Speed, Words, Replay, Earned, Missions, and Run log (plans/results-sections.md, section 8). They are the same in Settings, Search, the guide, and the checks; Search still finds the old ones (`oldNames`). Every id and address is as it was.
+- Missions is a section again, after Earned, with its own switch. Each task names the mission it belongs to and what that pays, and how much is left; the nearest comes first, then those the run finished. A run that moved none shows the task nearest its end: of today's and this week's, the one begun with the least left (`engine/missions.js`, nearestTask).
+- Run log takes the last section's place and is the record of the run: Text (what was typed, its credit, a quote's marks, the way back to it), Setup, Typed, and Tags. Practice weak keys and Practice the keys you mixed up stand under the keys to work on; View stats is All your runs, in Against your record; Edit this card is Arrange this card. Send feedback and Leave a review left the card, and `feedback-modal.js`, which only that button called, is gone.
+- Against your record waits for three earlier runs of the test. The time typed today is a row of it, so it waits too.
+- Each heading has an icon, and so has its switch in Settings (`SECTION_ICONS` in results-card-view.js; `icon` in the settings row's toggle).
+- The three tags used most are buttons with their counts of runs, and so is any tag the run carries; a pressed one says the usual speed with it and opens those runs in Stats (`/stats/?tag=`). A tag of one's own can be made in the list.
+- Nothing stored is converted. `cardSections` keeps its ids and its mark, so what was hidden is hidden. Earned and Missions, one section for a day, are both open for whoever left either open, until they press one.
 
 ## Release 811: the fireworks on a new best, made again (2026-12-23)
 
@@ -21,6 +58,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - With less motion one still shell stands behind the number, silent. A key typed, the next run, and leaving the page end the show at once, picture and sound. A run with its results in the console has none.
 - When frames run long the show drops its glow, its sharpness, its spare shells and then half its sparks.
 - The recorder tells the card the fastest speed before this run and how many kinds of test have a best (meta.prevTop, meta.kinds).
+- No show flashes more than three times in a second. The picture is measured for it (new gate: best-flash), after the first build of this reached five on a tablet: the sparks' ends blinked too fast, and a tablet's shells were too large for its width.
 - fireworks-js has left the site: Star Shooter now has the same show as every game.
 - Nothing of it loads before a best is made. If its modules come a moment late, the show takes itself up at the place the counting number has reached.
 - shell-sky.js and shell-sound.js are the one engine of shells, for the Fireworks game too: each takes a plan whole, or one event at a time.
@@ -77,17 +115,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - An icon of its own, a missile rising between two towers (art/icons/places.mjs). The other icons are unchanged.
 - check-skyline-guard replaces check-guard and holds what came back.
 
-## Release 803: 24,257 more poems (2026-12-23)
+## Release 803: 24,254 more poems (2026-12-23)
 
 - `scripts/import-verse.mjs` cuts poems out of 254 books of verse from Standard Ebooks (GitHub only), Project Gutenberg, and two books proofread at Wikisource, into `src/data/poems/`, one file for a book. `scripts/verse/` holds the sources, the poets, and the rules. `scripts/check-verse-source.mjs` compares every poem with its book by a reading that shares nothing with the importer, and holds back what does not agree, or stops before the book does (`src/data/poems-held.json`).
-- Read beside their books by second readers (coding agents, not people), in four draws of one poem from each book. The first three found 5 of 272, 4 of 269, and 4 of 251 with a serious fault, and each fault became a rule for every poem. The fourth, after the last rules, found 1 of 126, and 6 with a small one. That is inside the bar of `plans/poems.md` (1 in 100 and 5 in 100), though a sample of 126 cannot show it closely, and the 40 poems a book that the bar asks for were not read.
-- The comparison first held back 463 poems. Two readers (agents again) went through every one beside its book. 330 were whole: what the book had more was a note, a glossary, or a caption. They showed two real faults, a refrain within a quotation that was not read in Yeats, and lines in an editor's brackets that were dropped in the old ballads, Kipling, and Emerson. Both are mended, and 361 poems came back, among them "The Lady of Shalott", "Lycidas", and "The Stolen Child". `poems-read.json` names those judged whole with a sum of their words, so a poem that changes is held again. 102 are still held.
+- Read beside their books by second readers, who were coding agents, not people. Four early draws took one poem from each book, and each fault they found became a rule for every poem. The bar in `plans/poems.md` asked for 40 poems read from every book. The coordinating session, deciding in the owner's place, set this instead: 300 poems drawn at random, none read before, with at most 3 serious faults. The first 300 had 8, so the rule behind each was mended for every poem and 300 others were drawn. Those had 1, and 8 small ones. The true rate could still be more than 1 in 100. Seeds, poems, and faults are in `notes/poem-readings.md`.
+- What the first 300 led to: more than thirty pieces of Burns went back into their poems, which footnotes had cut apart; about 80 poems that ran on from the one before them stand by themselves (`scripts/verse/joined.mjs`), "Fuzzy-Wuzzy" and Hardy's "Afterwards" among them; notes and captions set as verse are out; and 31 poems of Longfellow's whose lines run together in their book are left out.
+- The comparison first held back 463 poems. Two readers (agents again) went through every one beside its book. 330 were whole: what the book had more was a note, a glossary, or a caption. They showed two real faults, a refrain within a quotation that was not read in Yeats, and lines in an editor's brackets that were dropped in the old ballads, Kipling, and Emerson. Both are mended, and 361 poems came back, among them "The Lady of Shalott", "Lycidas", and "The Stolen Child". `poems-read.json` names those judged whole with a sum of their words, so a poem that changes is held again. 101 are still held.
 - They are published as about 360 shared files under `/data/poems/` on the data host (`lib/poems-shared.js`): 256 of the poems, spread by a sum of their ids, and the rest rows for the search, the shelves, and the poets. The site sends three pages more.
 - An id is `<poet>--<title>`, which every rule for an id on the site already takes, and the address is `/poem/<poet>/<title>/`, answered by `functions/poem/[[path]].js` with the poem in the page. The first 267 keep their ids and pages, and a shared copy of one of them is not published.
 - `util/list-controls.js` can take its rows from data files (`load`), so the poetry page searches 24,000 poems and never holds them.
 - A poem over 2,000 characters is typed in parts (`partsOf`, `partOf`). A part's place is kept under `<id>--p<n>`, and the poem is marked typed with its last part.
 - Left out: poems with a slur, unless a Black poet wrote them; a short list made by reading (`poems-left-out.json`); plays; books whose text has lost its stanza breaks. A child's place has the children's shelf alone, less the poems read and taken off it (`poems-grown.json`).
-- `npm run poems` is the new gate.
+- The function keeps a finished page for a day, under its address and a sum of the built page, so a page of one build is not sent by the next.
+- `npm run poems` is the new gate, in both builds of `release-check`.
 
 ## Release 802: the run's chart has a list of its lines, and a table (2026-12-23)
 

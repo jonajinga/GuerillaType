@@ -24,6 +24,8 @@
         12 ms to draw, and it ends on time.
      G. Every step's sound, rendered: heard, under 0.9, and over in time.
 
+   Whether it flashes is a gate of its own, best-flash.
+
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-best-fireworks.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
 import * as Show from "../src/assets/js/fx/best-show.js";

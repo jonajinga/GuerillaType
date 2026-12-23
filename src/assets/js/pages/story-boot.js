@@ -5,9 +5,10 @@
    The parts: story/player.js types the words, story/scene.js moves the
    picture, story/tell.js says what happened, under the picture and to a
    screen reader. This page joins them, keeps the person's choices (the
-   sounds, and Picture, Captions or Words only), and writes down that a
-   story was finished: profile.storiesDone, { <id>: { at, wpm, acc } },
-   the best run's speed and accuracy, and nothing else about it.
+   sounds, and Picture, Captions or Words only), and draws the last page
+   (story/last-page.js). A finished story is a run in Stats
+   (story/save-run.js), and its best is kept by itself:
+   profile.storiesDone, { <id>: { at, wpm, acc, ms } }.
 
    A unit of a subject is played here too (src/course-unit.njk): its
    sentences are a story, and pages/unit-boot.js takes over when the last
@@ -25,9 +26,10 @@ import { showDepotCursor } from "../util/depot-cursor.js";
 import { createEmulator } from "../engine/layout-emulation.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, virtualKeyboardOn, highlightNextKey } from "../engine/virtual-keyboard.js";
 import { writePreference } from "../util/pref-write.js";
-import { speedText, speedUnit } from "../util/speed-unit.js";
-import { shownAccuracy, showDecimals } from "../util/number-look.js";
 import { icon } from "../util/icons.js";
+import { lastPage } from "../story/last-page.js";
+import { against, readRun } from "../story/last-run.js";
+import { FLAG_WPM } from "../engine/limits.js";
 
 const $ = (id) => document.getElementById(id);
 const root = $("story"), picture = $("story-picture"), caption = $("story-caption"), input = $("story-input");
@@ -36,6 +38,7 @@ const prefs = () => (getActive() || {}).preferences || {};
 
 let unit = null;                             // a unit of a subject: pages/unit-boot.js
 let story = null, scene = null, player = null, tell = null, reader = null, sounds = null, reached = 0;
+let last = null, presses = [], saving = null;      // the last page; each press of this run; story/save-run.js
 
 /* ---- the person's choices ---- */
 function paintView() {
@@ -132,12 +135,15 @@ function engineOptions() {
     cursor: rendererCursor(cursorLook(pr, p.settings)),
     autoScroll: false,                          // the page is one screen, and never scrolls by itself
     physicalKeyboard: () => physicalKeyboardOn(),
+    adaptive: { onChar: (prev, ch, ok, ms, prev2) => { if (presses.length < 20000) presses.push([prev, ch, ok, ms, prev2]); } },
   };
 }
 
 function start() {
   go("run");
   reached = 0;
+  presses = [];
+  if (!saving && prefs().saveResults !== false) saving = import("../story/save-run.js").catch(() => (saving = null));
   scene.show(stateAt(story, 0).set);
   sounds.set(soundPrefs());
   player.start({ from: 0 });
@@ -156,25 +162,32 @@ function start() {
   player.focus();
 }
 
-function finish(result) {
-  if (unit) { unmountVirtualKeyboard(); go("study"); place(); unit.typed(); return; }
-  const before = (getActive() || {}).storiesDone || {};
-  const run = { wpm: Math.round(result.wpm * 100) / 100, acc: Math.round(result.accuracy * 100) / 100, at: new Date().toISOString() };
-  const kept = before[story.id];
-  if (prefs().saveResults !== false && !(kept && (kept.wpm || 0) >= run.wpm)) {
-    updateActive((p) => { p.storiesDone = { ...(p.storiesDone || {}), [story.id]: run }; return p; });
-  }
+/* The run is kept once the last page is drawn, so nothing waits for it. */
+function keep(result, run) {
+  if (prefs().saveResults === false) return;
+  const pressed = presses, mode = unit ? "subject" : "story", id = unit ? unit.id : story.id;
+  Promise.resolve(saving || import("../story/save-run.js")).then((m) => m && m.saveRun({ result, run, presses: pressed, mode, id })).catch((err) => console.warn("[story] the run was not kept", err));
+}
+
+function finish({ result }) {
+  const run = readRun(story, result), kept = ((getActive() || {}).storiesDone || {})[story.id];
   unmountVirtualKeyboard();
+  if (unit) { go("study"); place(); unit.typed(run); keep(result, run); return; }
+  const beat = against(kept, run);
+  if (prefs().saveResults !== false && !result.suspect && run.wpm <= FLAG_WPM && (beat.best || !beat.was)) {
+    const best = { wpm: Math.round(run.wpm * 100) / 100, acc: Math.round(run.acc * 100) / 100, ms: Math.round(run.ms), at: new Date().toISOString() };
+    updateActive((p) => { p.storiesDone = { ...(p.storiesDone || {}), [story.id]: best }; return p; });
+  }
   go("end");
   place();
-  const line = `${result.words} words at ${speedText(result.wpm, speedUnit())}, ${shownAccuracy(result.accuracy, showDecimals(prefs()))}% accuracy.`;
-  $("story-end-line").textContent = line;
+  last.show({ run, against: beat, cards: run.missed.map((m) => ({ word: m.word, note: `${m.slips} ${m.slips === 1 ? "slip" : "slips"}`, done: m.done })) });
   $("story-whole").replaceChildren(...linesOf(story).map((l) => { const p = document.createElement("p"); p.textContent = l; return p; }));
   $("story-end-title").focus({ preventScroll: true });
+  keep(result, run);
 }
 
 $("story-go").addEventListener("click", start);
-$("story-again").addEventListener("click", start);
+if ($("story-again")) $("story-again").addEventListener("click", start);
 document.addEventListener("visibilitychange", () => { if (document.hidden && player) player.rest(); });
 input.addEventListener("blur", () => { if (player) player.rest(); });
 input.addEventListener("keydown", () => { if (sounds) sounds.key(); });
@@ -237,7 +250,11 @@ async function boot() {
   player = createPlayer({ host: $("story-type"), inputEl: input, textEl: $("story-text"), story, engine: engineOptions(), onWord, onEnd: finish, onMove: (ch) => { if (virtualKeyboardOn()) highlightNextKey(ch); } });
   tell = createTeller({ caption, story });
   tell.from(0);
-  if (data.unit) unit = (await import("./unit-boot.js")).openUnit({ root, unit: data.unit, scene, go, full: stateAt(story, countWords(story)).set, whole: story.cover });
+  const full = stateAt(story, countWords(story)).set;
+  last = lastPage({ story, drawing: data.scene, scene, whole: learn ? { ...full, names: "on" } : full });
+  if (data.unit) unit = (await import("./unit-boot.js")).openUnit({ root, unit: data.unit, story, scene, go, last, full, whole: story.cover });
+  else if (data.next) { $("story-on").textContent = `Next: ${data.next.title}`; $("story-on").href = data.next.href; $("story-on").hidden = false; }
+  else $("story-all").classList.add("btn--primary");
   $("story-go").disabled = false;
   root.dataset.ready = "";
 }

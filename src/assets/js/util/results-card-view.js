@@ -17,7 +17,7 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
 /* Icons, written here by scripts/gen-icons.mjs. Decorative: every one sits
    beside its label. */
 const PATHS = {
-  /* icons:start next=arrow-right check x repeat=restart target timer share prev=arrow-left skip=skip-track medal chevron=chevron-down suggest lessons link swords */
+  /* icons:start next=arrow-right check x repeat=restart target timer share prev=arrow-left skip=skip-track medal chevron=chevron-down suggest lessons link swords to-train against-record speed-line words replay earned missions run-log */
   "next": "m18 9.3-6.4-6.4-.8-.3q-.3 0-.7.3a1 1 0 0 0 0 1.5L14.8 9H2a1 1 0 1 0 0 2h12.8L10 15.6a1 1 0 0 0 0 1.5l.7.3q.5 0 .8-.3l6.5-6.4q.3-.3.3-.7z",
   "check": "M7.6 14.2 3.3 9.9q-.8-.7-1.6 0-.6.7 0 1.6l5.2 5.1q.7.8 1.6 0l10-11.2q.3-.3.3-.8 0-.5-.4-.8-.8-.5-1.6.1z",
   "x": "M10 8.5 4.6 3a1 1 0 0 0-1.5 0 1 1 0 0 0 0 1.5L8.5 10 3 15.4a1 1 0 0 0 0 1.5 1 1 0 0 0 1.5 0l5.4-5.4 5.4 5.4a1 1 0 0 0 1.5 0 1 1 0 0 0 0-1.5L11.5 10 17 4.6a1 1 0 0 0 0-1.5 1 1 0 0 0-1.5 0z",
@@ -33,15 +33,29 @@ const PATHS = {
   "lessons": "M13.5.9h-7q-.7 0-.7.7 0 .8.8.8h6.9q.6 0 .7-.7 0-.8-.7-.8m2 2.7h-11q-.8 0-.8.7a.7.7 0 0 0 .8.8h11a.7.7 0 0 0 0-1.5M3.8 6.4h12.6c1.3 0 2.4 1 2.4 2.4v7.9c0 1.3-1 2.4-2.4 2.4H3.7c-1.3 0-2.4-1-2.4-2.4V8.8c0-1.3 1-2.4 2.4-2.4m13.5 10-.9.2H3.7l-.9-.2V8.8q0-.9.9-.9h12.6q.9 0 .9.9zM6.9 14.6l2.3-6h1.7l2.2 6h-1.7l-.4-1.2H9l-.4 1.2zm3.6-2.5-.5-1.6-.5 1.6z",
   "link": "M10.11 9.02q-.45-.45-.88-.74-.03-1.09 1.06-2.18l3.06-3.06q2.12-2.11 4.24 0l.12.12q2.11 2.12 0 4.24l-3.06 3.06q-1.58 1.57-3.14.82a4.3 4.3 0 0 0-1.28-2.14zm1.58-1.52q-.72.72 0 1.44l.12.12q.72.72 1.44 0L16.31 6q.72-.72 0-1.44l-.12-.12q-.72-.72-1.44 0zm-9.4 9.34q-2.11-2.12 0-4.24l3.06-3.06q2.12-2.12 4.24 0l.12.12q2.11 2.12 0 4.24l-3.06 3.06q-2.12 2.11-4.24 0zM3.69 14q-.72.72 0 1.44l.12.12q.72.72 1.44 0l3.06-3.06q.72-.72 0-1.44l-.12-.12q-.72-.72-1.44 0z",
   "swords": "m4.44 1.13 4.84 5.22-1.02 1.11-4.52-4.88-1.25-.09.09 1.25 4.91 4.55-.83.89-1.17-1.17a1 1 0 0 0-.84-.31L1.13 4.44.87.87zm14.43 3.31.26-3.57-3.57.26-8.87 9.56-1.94-1.94-1.5 1.5 6.5 6.5 1.5-1.5-1.94-1.94zm-1.45-.7.09-1.25-1.25.09-8.15 8.79.52.52zm-6.6 9.6L15.5 9l1.25 1.25-4.55 4.55a1 1 0 0 0-.21-.29zM7 14.5 5.5 13l-2.78 2.78-.35-.03a1.88 1.88 0 0 0 0 3.75 1.88 1.88 0 0 0 1.85-2.22zm7.5-1.5L13 14.5l2.78 2.78q-.03.17-.03.34a1.88 1.88 0 1 0 1.53-1.84z",
+  "to-train": "M.7 5.3V3.7q0-1.5.8-2.2A3 3 0 0 1 3.7.7h1.6q.9 0 1 .9-.1.8-1 .9H3.7q-.7 0-1 .3l-.2.9v1.6q0 .9-1 1a1 1 0 0 1-.8-1m14-4.6h1.6q3 0 3 3v1.6q0 .9-.9 1a1 1 0 0 1-.9-1V3.7q0-1.2-1.2-1.2h-1.6a1 1 0 0 1-1-1q.1-.7 1-.8m-1.4 3.8H6.7q-1 0-1.6.6-.6.7-.6 1.6v6.6c0 1.2 1 2.2 2.2 2.2h6.6c1.2 0 2.2-1 2.2-2.2V6.7c0-1.2-1-2.2-2.2-2.2m0 8.5.7-.1V6.7q0-.7-.7-.7H6.7q-.3 0-.5.2l-.2.5v6.2l.7.1zM2.5 14.7v1.6q0 1.2 1.2 1.2h1.6q.9 0 1 1-.1.7-1 .8H3.7q-3 0-3-3v-1.6q0-.9.9-1 .8.1.9 1m16.8 1.6q0 3-3 3h-1.6a1 1 0 0 1-1-.9q.1-.8 1-.9h1.6q1.2 0 1.2-1.2v-1.6q0-.9 1-1 .7.1.8 1z",
+  "against-record": "M2.8 2.8H1.3q-.3 0-.3.4v1.1l.1.2.2.1H3V3.1q0-.3-.2-.4m1.9 0H6q.3 0 .3.4v1.3l-.3.1H4.4V3.1q0-.3.3-.4m4.7 0H8l-.2.1-.1.3v1.3l.3.1h1.7V3.1q0-.3-.3-.4m3.3 0h4q.5 0 .8.4.3.3.3.8v13.8q-.1 1.1-1.1 1.2h-4q-1.1 0-1.2-1.2V4q0-1 1.2-1.2m3.6 13.7H13V4.3h3.3zm-13-9h4q1.1 0 1.2 1.2v9.1q0 1.1-1.2 1.2h-4q-1 0-1.1-1.2V8.7q.1-1.1 1.1-1.2M7 9v7.5H3.7V9z",
+  "speed-line": "M2.6 1.3v14.9q0 .9.9.9h15.2q.9 0 1 .9-.1.9-1 1H3.5Q.7 19 .7 16.2V1.3q0-.9 1-1 .9.1 1 1M8 6.5l-3.5 5.8a1 1 0 0 0 .3 1.4q.4.2.8 0 .4 0 .6-.4L9 8.6l2.6 2.6a1 1 0 0 0 1.5 0L18.8 4l.2-.8-.4-.6a1 1 0 0 0-1.4.1l-5 6.3-2.7-2.7-.2-.1a1 1 0 0 0-1.3.3",
+  "words": "M1.83 1.71H9a1 1 0 0 1 1 1v1.24a1 1 0 0 1-1 1H1.83a1 1 0 0 1-1-1V2.71a1 1 0 0 1 1-1m16 5.5h-16a1 1 0 0 0-1 1v1.24a1 1 0 0 0 1 1h16c.56 0 1-.44 1-1V8.21a1 1 0 0 0-1-1m.75 4.57H1.08a.25.25 0 0 0-.25.25v1.03c0 .13.12.25.25.25h17.5c.14 0 .25-.12.25-.25v-1.03a.25.25 0 0 0-.25-.25M12 15.71H1.83a1 1 0 0 0-1 1v1.24a1 1 0 0 0 1 1H12a1 1 0 0 0 1-1v-1.24a1 1 0 0 0-1-1",
+  "replay": "m4.9 4.3-3-2.8v7.2L8.3 8v5.3h.4l3.8-2.4.2-.2-.2-.3-3.7-2.3h-.2l.2-.1-2.4-2.3q1.5-1.2 3.8-1.1 3 0 4.7 2.4a6 6 0 0 1 1 5.2q-.7 3-3.4 4.1-2.7 1.2-5.3-.2A6 6 0 0 1 4 11.8a1 1 0 0 0-1.9-.4l-.1.8A8 8 0 0 0 6.2 18a8 8 0 0 0 7.2.2q3.7-1.6 4.6-5.4 1-4-1.4-7a8 8 0 0 0-6.4-3.3Q7 2.5 4.9 4.3",
+  "earned": "M.7 6.8q0-2.5 1.8-4.3A6.2 6.2 0 0 1 13 6.8h-1.5q0-2-1.4-3.3-1.3-1.3-3.3-1.3-2 0-3.3 1.3Q2.2 5 2.2 6.8q0 2 1.3 3.3 1.4 1.4 3.3 1.4 2 0 3.3-1.4l.5-.5v2.1a6 6 0 0 1-8.1-.5A6 6 0 0 1 .7 6.8m5.2-2.3q0-.3.4-.3h1.3l.1.3v4.9l-.3.1H6.3L6 9.4zm5.8 3.3H19v11.5l-3.7-3-3.6 3zm5.8 8.4V9.3h-4.3v6.9l2.1-1.8z",
+  "missions": "M.8 4.3q0-.6.6-.8l5-1.9h1.2l4.8 1.9h1.2l5-1.9h.5l.1.4v13.6q0 .6-.6.8l-5 1.9h-1.2l-4.8-1.9H6.4l-5 1.9H.9l-.1-.4zm1.5.4 4-1.5V14l-4 1.5zm10.1 11L7.6 14V3.3L12 4.9h.1a3 3 0 0 0 2 0l3.7-1.3v10.7l-4.1 1.5zm.5-10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7m-2.2 3.5c0-1.2 1-2.2 2.2-2.2q.9 0 1.6.6.6.7.6 1.6c0 1.2-1 2.2-2.2 2.2-1.2 0-2.2-1-2.2-2.2m2.2-1a1 1 0 0 0-1 1q0 1 1 1 .9 0 1-1-.1-.9-1-1m-10 4.7q0-.9.9-1 .9.1 1 1-.1.9-1 1a1 1 0 0 1-1-1",
+  "run-log": "M7.5.67h5c.64 0 1.17.52 1.17 1.16v1.84q-.01.48-.35.82-.34.33-.82.34h-5c-.31 0-.61-.12-.82-.34a1.2 1.2 0 0 1-.35-.82V1.83c0-.64.53-1.16 1.17-1.16m.33 1.5h4.34v1.16H7.83zm-3.5.33h.95v1.17l.03.33h-.98a.5.5 0 0 0-.35.15q-.15.14-.15.35v11.94q.25.06.5.06h11.34q.25 0 .5-.06V4.5a.5.5 0 0 0-.15-.35.5.5 0 0 0-.35-.15h-.98q.03-.16.03-.33V2.5h.95c.53 0 1.04.21 1.41.59.38.37.59.88.59 1.41V17c0 .53-.21 1.04-.59 1.41-.37.38-.88.59-1.41.59H4.33c-.53 0-1.04-.21-1.41-.59A2 2 0 0 1 2.33 17V4.5c0-.53.21-1.04.59-1.41.37-.38.88-.59 1.41-.59m9.34 5.77H6.33c-.36 0-.66.3-.66.67v.37c0 .37.3.67.66.67h7.34a.67.67 0 0 0 .66-.67v-.37a.67.67 0 0 0-.66-.67m-7.34 3.5h4.17c.37 0 .67.3.67.67v.37c0 .37-.3.67-.67.67H6.33a.67.67 0 0 1-.66-.67v-.37c0-.37.3-.67.66-.67",
   /* icons:end */
 };
 export const RESULT_ICONS = Object.fromEntries(Object.entries(PATHS).map(([k, d]) => [k, `<svg class="icon results__icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`]));
 
 /* The sections of Details, with their titles, in the order of a person's
    questions (the owner, December 22, 2026): what to practice, was it good
-   for me, its shape, its words, let me watch it, what it earned, and the
-   housekeeping. */
-export const RESULT_SECTIONS = [["coaching", "Coaching"], ["compared", "Compared with you"], ["chart", "Chart"], ["words", "Words"], ["replay", "Replay"], ["earned", "Earned"], ["run", "This run"]];
+   for me, its shape, its words, let me watch it, what it earned, what it
+   moved toward, and the run's own record. Missions stands by itself, and the
+   names are these, since December 23, 2026 (plans/results-sections.md,
+   section 8); each id is as it was. */
+export const RESULT_SECTIONS = [["coaching", "What to train"], ["compared", "Against your record"], ["chart", "Speed"], ["words", "Words"], ["replay", "Replay"], ["earned", "Earned"], ["missions", "Missions"], ["run", "Run log"]];
+
+/* The icon before each section's name, the same one its switch has in Settings
+   (partials/settings/after-a-run.njk). */
+export const SECTION_ICONS = { coaching: "to-train", compared: "against-record", chart: "speed-line", words: "words", replay: "replay", earned: "earned", missions: "missions", run: "run-log" };
 
 /* One of the card's buttons: its icon and its name, which it shows, so
    it has no tooltip. The first action is primary and answers Enter.
@@ -77,7 +91,7 @@ export function slowestHtml(words, say) {
 
 /* One section of Details, closed unless `open`. */
 export const sectionHtml = ({ id, title, rows, open = false, hidden = false }) => `<details class="results__section" id="results-sec-${id}" data-section="${id}"${open ? " open" : ""}${hidden ? " hidden" : ""}>
-          <summary class="results__section-summary"><h3 class="results__section-title" id="results-sec-${id}-title" tabindex="-1">${title}</h3>${RESULT_ICONS.chevron}</summary>
+          <summary class="results__section-summary">${RESULT_ICONS[SECTION_ICONS[id]] || ""}<h3 class="results__section-title" id="results-sec-${id}-title" tabindex="-1">${title}</h3>${RESULT_ICONS.chevron}</summary>
           <div class="results__section-body">${rows.join("")}</div>
         </details>`;
 
@@ -127,7 +141,7 @@ export function earnedStackNode(parts, dropCoins = null) {
   return box;
 }
 
-/* The Coaching section (plans/coach.md, section 4): each item from
+/* The advice in What to train (plans/coach.md, section 4): each item from
    engine/coach/run.js is a name, one figure, one press. The sentence
    behind the figure is its tooltip and, with the figure, its spoken
    label: the figure takes the keyboard's focus so a tip is reachable
