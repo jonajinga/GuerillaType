@@ -373,7 +373,7 @@ const PAGE_BUNDLES = {
   /* The search page (16 November 2026), out of global.css. */
   search: ["pages/apple.css", "pages/search.css"],
   /* The ranks page (release 211). */
-  ranks: ["pages/apple.css", "pages/ranks.css"],
+  ranks: ["pages/apple.css", "pages/figures.css", "pages/ranks.css"],
   /* The Coach (release 408). */
   coach: ["pages/apple.css", "pages/figures.css", "pages/coach.css", "pages/popup.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
@@ -381,7 +381,7 @@ const PAGE_BUNDLES = {
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
-  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
+  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/figures.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
   /* A public page itself (/u/): the same, with the live keyboard's own
      rules (live-aids.css) for the build it draws, without which every key
      is solid black, and the room's two sheets only while the room is

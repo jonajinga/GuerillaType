@@ -66,9 +66,12 @@ await p.setInputFiles("#wb-real-file", { name: "x.json", mimeType: "application/
 await p.waitForFunction(() => /has \d+ keys/.test(document.getElementById("wb-real-note").textContent));
 const worn = await p.evaluate(async () => { const q = (await import(__mod("/assets/js/profiles.js"))).getActive().preferences; return [Object.keys(q.freeBoards || {}).length, document.querySelectorAll("#tt-live-keyboard-svg [data-place]").length]; });
 chk(worn[0] === 1 && worn[1] === handPlaces({}).length && JSON.stringify(M.fromKeys(String(keys)).length) > 40, "a board from a file is on the workbench and kept", JSON.stringify(worn));
-/* On a phone the small words are left off the keys; a saved picture has them. */
+/* On a phone a word that would be under 6 px on its key, on a board this wide,
+   is left off it; a saved picture has every word all the same. */
 await p.evaluate(async () => { const m = await import(__mod("/assets/js/profiles.js")); m.updateActive((q) => { q.preferences = { ...(q.preferences || {}), keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: ["keyboard-form-tkl"], settings: {} }] } }; q.depot = { bought: { "keyboard-form-tkl": { at: "2026-12-01T00:00:00.000Z", price: 50 } } }; return q; }); });
+await p.setViewportSize({ width: 390, height: 844 });
 await p.goto(`${BASE}/keyboard/`, { waitUntil: "load" }); await p.waitForFunction(() => document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key").length > 60, null, { timeout: 20000 });
+await p.waitForFunction(() => document.querySelector("#tt-live-keyboard-svg .live-kb__lbl--mod[data-off]"), null, { timeout: 10000 }).catch(() => {});
 const wordy = await p.evaluate(async () => { const [L, P] = await Promise.all(["/assets/js/viz/live-keyboard.js", "/assets/js/keyboards/picture.js"].map((x) => import(__mod(x)))), svg = document.getElementById("tt-live-keyboard-svg"), host = document.getElementById("tt-live-keyboard"), off = () => svg.querySelectorAll(".live-kb__lbl--mod[data-off]").length, before = off(), text = L.atFullSize(() => P.pictureSvg(host, svg, { bare: true, pad: 0 })); const hidden = [...new DOMParser().parseFromString(text, "image/svg+xml").querySelectorAll("text")].filter((t) => t.textContent.trim() && (/display: *none|visibility: *hidden/.test(t.getAttribute("style") || ""))).length; return { before, hidden, after: off() }; });
 chk(wordy.before > 0 && wordy.hidden === 0 && wordy.after === wordy.before, "a saved picture has every key's word, whatever the screen, and the page stays as it was", JSON.stringify(wordy));
 await p.evaluate(() => document.getElementById("wb-real-go").click()); await p.waitForSelector("#wb-real[open]");

@@ -28,6 +28,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { asks, big, bumpSteps, drawnRows, ends, lettersOf, MOST, nameSteps, shows } from "../src/assets/js/firstkeys/steps.js";
+import CHILD from "../src/_data/childAway.js";
 import { getLayout, LAYOUT_LIST } from "../src/assets/js/engine/layouts.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -95,7 +96,7 @@ else {
     const was = await keep();
     await p.keyboard.press("Tab");
     await p.click("#fk-go");
-    chk(/Type the child's name first/.test(await p.textContent("#fk-note")) && await p.evaluate(() => document.activeElement.id === "fk-name"), "with no name it asks for one");
+    chk(/Type a name first/.test(await p.textContent("#fk-note")) && await p.evaluate(() => document.activeElement.id === "fk-name"), "with no name it asks for one");
     await p.keyboard.type("Mia"); await p.keyboard.press("Enter");
     chk(await until(p, "Find the M.") && await lit(p) === "m" && await p.locator(".fk__cap.is-lit .fk__hand").count() === 1, "the first letter of the name, lit, with a hand on it");
     await p.keyboard.press("k");
@@ -118,7 +119,7 @@ else {
   console.log("\n## D. Without a voice");
   {
     const { p, c } = await open({ voice: "none" });
-    chk(/no voice of its own/.test(await readUntil(() => p.textContent("#fk-note"), (t) => !!t) || ""), "where the device has none, the page says so");
+    chk(/This device has no voice/.test(await readUntil(() => p.textContent("#fk-note"), (t) => !!t) || ""), "where the device has none, the page says so");
     await p.fill("#fk-name", "Al"); await p.click("#fk-go"); await until(p, "Find the A."); await p.keyboard.press("a");
     chk(await until(p, "Find the L.") && !(await said(p)).length, "and it goes on with the hand and the words");
     chk(await p.textContent("#fk-hear-label") === "Show me the key", "and the button does not promise a voice");
@@ -183,6 +184,23 @@ else {
     await p.click('.kid__ways a[href="/first-keys/"]'); await p.waitForSelector("#fk[data-ready]");
     chk(await p.inputValue("#fk-name") === "Mia" && await p.getAttribute("#fk-leave", "href") === "/child/", "Letters begins with the child's own name, and leads back");
     await c.close();
+    /* No way out: every page a child reaches in two presses from the child's
+       own, by a link that shows, and none is an adult's. */
+    {
+      const { p: q, c: k } = await open({ url: "/child/", before: child, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+      const away = eval(CHILD.pattern), seen = new Set(["/child/"]), out = [];
+      const links = async (path) => {
+        await q.goto(B + path, { waitUntil: "load" }); await q.waitForTimeout(250);
+        if (new URL(q.url()).pathname === "/who/" && path !== "/who/") out.push(`${path} turned away`);
+        return q.$$eval("a[href]", (as) => as.filter((a) => a.origin === location.origin && a.getClientRects().length && getComputedStyle(a).visibility !== "hidden").map((a) => a.pathname));
+      };
+      const first = [...new Set([...await links("/child/"), ...await links("/first-keys/"), ...await links("/who/")])];
+      for (const f of first) if (!seen.has(f)) { seen.add(f); for (const l of await links(f)) if (away.test(l)) out.push(`${f} shows ${l}`); }
+      chk(first.length > 8 && !first.some((l) => away.test(l)) && !out.length, `no link shown on the child's page, on First keys, or on the ${first.length} pages they lead to goes to an adult's`, [...new Set(out)].slice(0, 6).join(" | ") || first.filter((l) => away.test(l)).join());
+      for (const path of ["/you/account/", "/you/messages/", "/families/", "/settings/profile-and-data/", "/contact/"]) { await q.goto(B + path); await q.waitForURL("**/who/**", { timeout: 6000 }).catch(() => {}); if (new URL(q.url()).pathname !== "/who/") out.push(`${path} opened`); }
+      chk(!out.length, "and an adult's address typed by hand opens Who is typing? in its place", out.join(" | "));
+      await k.close();
+    }
     const o = await open({ url: "/child/" });
     await o.p.waitForURL("**/who/**", { timeout: 8000 }).catch(() => {});
     chk(new URL(o.p.url()).pathname === "/who/", "in an adult's own place it is not shown", o.p.url());

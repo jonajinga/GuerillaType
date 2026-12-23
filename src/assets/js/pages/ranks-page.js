@@ -15,6 +15,7 @@ import { nextRank, rankFloorWpm, keptProgress, gradeOf } from "../engine/rank.js
 import { ownShown } from "../engine/kept-rank.js";
 import { ownStanding, waitLine } from "../social/own-standing.js";
 import { insigniaSvg } from "../og/rank-art.js";
+import { barHtml } from "../util/figures.js";
 import { speedUnit, floorText, gapText, ruleText } from "../util/speed-unit.js";
 
 const fmt = (n) => Number(n).toLocaleString("en-US");
@@ -37,8 +38,12 @@ export function paintRanks(root = document, profile = getActive()) {
   const cur = tid && profile.skill && profile.skill.tracks && profile.skill.tracks[tid] && profile.skill.tracks[tid].cur;
   const shown = cur && cur.l >= 1 ? ownShown(profile) : null;
   const rank = shown ? shown.rank : null;
+  let past = true;
   for (const row of root.querySelectorAll(".ranks-row")) {
     const mine = !!rank && row.dataset.rank === rank.id;
+    /* The rail: solid up to your rank, dashed past it (ranks.css). */
+    if (rank) row.closest("li").dataset.way = mine ? "here" : past ? "past" : "next"; else delete row.closest("li").dataset.way;
+    if (mine) past = false;
     if (mine) row.setAttribute("aria-current", "true"); else row.removeAttribute("aria-current");
     const y = row.querySelector("[data-ranks-yours]");
     if (y) y.hidden = !mine;
@@ -64,6 +69,14 @@ export function paintRanks(root = document, profile = getActive()) {
   const heldEl = card.querySelector("[data-ranks-you-held]");
   heldEl.textContent = prog && reached ? `${fmt(prog.runs)} of ${fmt(prog.of)} runs toward ${prog.rank.name}` : "";
   heldEl.hidden = !heldEl.textContent;
+  /* The same way, as a bar in your row: your speed between the two ranks'
+     first speeds, or the runs once the speed is reached. */
+  const way = root.querySelector('[aria-current="true"] [data-ranks-way]');
+  for (const el of root.querySelectorAll("[data-ranks-way]")) el.hidden = el !== way || !next;
+  if (way && next) {
+    const from = rankFloorWpm(rank), to = rankFloorWpm(next);
+    way.innerHTML = prog && reached ? barHtml(prog.runs, prog.of) : barHtml(Math.max(0, Math.min(wpm, to) - from), to - from);
+  }
   /* A rank others do not see yet says when they will. */
   const wait = card.querySelector("[data-ranks-you-wait]");
   if (wait) { wait.textContent = waitLine(ownStanding(), rank.n); wait.hidden = !wait.textContent; }

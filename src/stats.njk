@@ -385,16 +385,19 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 </section>
 
 {# ───────────── Endurance (release 33, E7 to E9; stats/endurance-view.js) ─────────────
-   The best speed held for each of six lengths, as one curve, each point
-   a record of its own; then the long runs, each opening its page
+   The best speed held for each of six lengths, as six bars, each a
+   record of its own; then the long runs, each opening its page
    (/long-run/). Its own range (release 30's), all time at first. #}
 <section class="stats-view stats-category" id="endurance-report" data-stats-view data-off aria-labelledby="endurance-report-title">
   {{ topi("endurance-report-title", "Endurance", "endurance-report-in-stats", "Endurance in Stats") }}
   {{ range("endurance-report", "Endurance", "all") }}
   <section class="stats-section" id="speed-by-length">
     {{ head("speed-by-length-title", "Speed by length") }}
-    <div class="stats-chart stats-endurance__chart" aria-hidden="true"><svg id="endurance-curve-svg"></svg></div>
-    <div class="glist"><ul class="glist__rows" id="endurance-curve-rows"></ul></div>
+    <div class="fig-card">
+      <ul class="fig-cols" id="endurance-lengths"></ul>
+      <p class="fig-foot" id="endurance-lengths-note"></p>
+    </div>
+    <a class="btn btn--block" id="endurance-next" hidden></a>
   </section>
   <section class="stats-section" id="long-runs">
     {{ head("long-runs-title", "Long runs") }}
@@ -489,8 +492,10 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       <button type="button" class="seg__opt" data-kind-view="layout" aria-pressed="false" hidden>Layout</button>
     </div>
     <p class="stats-report__empty" data-report-empty="by-kind" hidden>No runs in this time.</p>
-    <div class="kind-head" id="by-kind-head" aria-hidden="true" hidden><span>wpm</span><span>Accuracy</span></div>
-    <div class="glist"><ul class="glist__rows" id="by-kind-list"></ul></div>
+    <div class="fig-card" id="by-kind-card" hidden>
+      <ul class="fig-rows fig-rows--wide" id="by-kind-list"></ul>
+      <p class="fig-key" id="by-kind-usual" hidden><i aria-hidden="true"></i><span></span></p>
+    </div>
     <p class="stats-section__note" id="by-kind-note"></p>
   </section>
 </section>
@@ -691,7 +696,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
    it, and a sort. #}
 <section class="stats-view stats-category" id="by-work" data-stats-view data-off aria-labelledby="by-work-title">
   {{ topi("by-work-title", "By work", "by-work-in-stats", "typing by work") }}
-  <p class="stats-report__empty" data-report-empty="by-work"></p>
+  <p class="stats-report__empty" data-report-empty="by-work" hidden>No works yet.</p>
   <div class="stats-works__tools" id="by-work-tools" hidden>
     <div class="seg seg--full" id="by-work-sort" role="group" aria-label="Sort the works by">
       <button type="button" class="seg__opt" data-sort="recent" aria-pressed="true">Recent</button>
@@ -711,6 +716,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 <section class="stats-view stats-category" id="games" data-stats-view data-off aria-labelledby="games-title">
   {{ top("games-title", "Games") }}
   <section class="stats-section" id="game-stats">
+    <p class="stats-report__empty" id="game-stats-none" hidden>No games yet.</p>
     <div id="game-stats-root" class="game-stats"></div>
     <script type="application/json" id="game-stats-names">[
       {%- for g in games -%}

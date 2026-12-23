@@ -29,7 +29,7 @@ function makeVoice() {
   if (mute || !$("fk-voice").checked) { $("fk-ask").removeAttribute("aria-live"); $("fk-ask").setAttribute("role", "status"); paintHear(); return; }
   $("fk-ask").removeAttribute("role");
   const p = speechPrefs(prefs());
-  voice = createSpeaker({ level: "words", rate: Math.min(p.rate, 1) * .9, volume: p.volume, voices: p.voices, lang: "en", onNoVoice: () => { mute = true; voice = null; paintHear(); $("fk-note").textContent = "This device has no voice of its own, so a hand points to each key."; $("fk-ask").setAttribute("role", "status"); } });
+  voice = createSpeaker({ level: "words", rate: Math.min(p.rate, 1) * .9, volume: p.volume, voices: p.voices, lang: "en", onNoVoice: () => { mute = true; voice = null; paintHear(); $("fk-note").textContent = "This device has no voice. A hand points to each key."; $("fk-ask").setAttribute("role", "status"); } });
   paintHear();
 }
 /* The button says what it does: it lights the key, and says it where there is a voice. */
@@ -136,7 +136,7 @@ function finish() {
 function startName() {
   const who = $("fk-name").value.trim(), list = nameSteps(who, layout);
   if (!list.length) {
-    $("fk-note").textContent = who ? "This keyboard has none of the letters of that name. Try Find the two bumps." : "Type the child's name first.";
+    $("fk-note").textContent = who ? "This keyboard has none of those letters. Try Two bumps." : "Type a name first.";
     $("fk-name").focus();
     return;
   }
@@ -166,7 +166,6 @@ $("fk-voice").checked = prefs().firstKeysVoice !== false;
 if (inChildRoom()) {
   $("fk-name").value = (getActive() || {}).name || "";
   $("fk-leave").href = $("fk-out").href = "/child/";
-  document.querySelector("label[for=fk-name]").textContent = "Your name";
 }
 /* The bumps are felt, so they wait for a real keyboard. */
 $("fk-bumps").hidden = touch;

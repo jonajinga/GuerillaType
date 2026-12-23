@@ -338,9 +338,9 @@ const PARTS = {
   async figures() {
     for (const width of [390, 1440]) {
       const { p, done } = await open("/stats/#by-kind", { width, heavy: true });
-      await seen(p, "#by-kind-list .kind-pair");
-      const r = await p.evaluate(() => { const f = (e) => getComputedStyle(e).fontFamily, body = f(document.querySelector("#by-kind-title")); return { head: document.getElementById("by-kind-head").textContent, text: document.querySelector("#by-kind-list .glist__value").textContent, right: [...document.querySelectorAll("#by-kind-list .kind-pair b")].map((e) => Math.round(e.getBoundingClientRect().right)), odd: [...document.querySelectorAll(".stats-view .glist__value, .slow-keys__value")].filter((e) => f(e) !== body).length }; });
-      chk(r.head === "wpmAccuracy" && /^\d+\.\d\d wpm, \d+%$/.test(r.text) && new Set(r.right).size === 1, `Stats, By kind, ${width} px: speed and accuracy in two columns, named once, and whole to a screen reader`, r);
+      await seen(p, "#by-kind-list .fig-row__fig");
+      const r = await p.evaluate(() => { const f = (e) => getComputedStyle(e).fontFamily, body = f(document.querySelector("#by-kind-title")), figs = [...document.querySelectorAll("#by-kind-list .fig-row__fig")], n = figs.map((e) => parseFloat(e.textContent)); return { row: document.querySelector("#by-kind-list .fig-row").innerText.replace(/\s+/g, " "), right: figs.map((e) => Math.round(e.getBoundingClientRect().right)), down: n.every((x, i) => !i || x <= n[i - 1]), tick: document.querySelectorAll("#by-kind-list .fig-bar u").length === n.length && !document.getElementById("by-kind-usual").hidden, odd: [...document.querySelectorAll(".stats-view .glist__value, .slow-keys__value, .fig-row__fig")].filter((e) => f(e) !== body).length }; });
+      chk(/\d+ runs?, \d+% accuracy \d+\.\d\d wpm$/.test(r.row) && new Set(r.right).size === 1 && r.down && r.tick, `Stats, By kind, ${width} px: the fastest first, its runs and accuracy under its name, and a tick at the average`, r);
       chk(r.odd === 0, `Stats, ${width} px: every report's figures are in Inter`, `${r.odd} are not`);
       await done();
     }
