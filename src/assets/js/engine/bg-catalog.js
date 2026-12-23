@@ -7,6 +7,7 @@
      off      nothing plays
      noise    made in the browser (engine/bg-noise.js); downloads nothing
      loop     a recorded ambience loop, downloaded whole when played
+     station  music that keeps to the clock (engine/bg-stations.js)
      shuffle  every music track, in a shuffled order
      music    one music track, streamed when played
 
@@ -14,6 +15,7 @@
    scripts/make-bg-audio.mjs writes from scripts/bg-audio-sources.json:
    change the music there. */
 import { BG_TRACKS } from "./bg-tracks.js";
+import { STATIONS, onAir } from "./bg-stations.js";
 
 export const BG_DEFAULT_VOLUME = 0.3;
 
@@ -32,7 +34,13 @@ export const BG_SHUFFLE = { id: "music", kind: "shuffle", name: "All music, shuf
 export const BG_LOOPS = BG_TRACKS.filter((t) => t.kind === "loop");
 export const BG_MUSIC = BG_TRACKS.filter((t) => t.kind === "music");
 
-export const BG_SOUNDS = [BG_OFF, ...BG_NOISES, ...BG_LOOPS, ...(BG_MUSIC.length ? [BG_SHUFFLE] : []), ...BG_MUSIC];
+/* A station whose pieces this build holds. */
+const track = (id) => BG_MUSIC.find((t) => t.id === id);
+export const BG_STATIONS = STATIONS.filter((s) => s.lists[0].pieces.some(track)).map((s) => ({ ...s, kind: "station" }));
+/* What is on now, and what comes next. `now` is in seconds. */
+export const bgOnAir = (row, now) => (row && row.kind === "station" ? onAir(row, now, track) : null);
+
+export const BG_SOUNDS = [BG_OFF, ...BG_STATIONS, ...BG_NOISES, ...BG_LOOPS, ...(BG_MUSIC.length ? [BG_SHUFFLE] : []), ...BG_MUSIC];
 
 export const bgById = (id) => BG_SOUNDS.find((s) => s.id === id) || null;
 
@@ -44,8 +52,12 @@ export function bgName(row) {
   return twin && row.kind === "loop" ? `${row.name}, recorded` : row.name;
 }
 
+/* Stop after: the minutes it may be set to, 0 for off. */
+export const BG_STOPS = ["0", "15", "30", "60", "120"];
+
 /* The background choices in a profile's preferences, with their
-   defaults: off, 30%, and "Start with my first key" off. */
+   defaults: off, 30%, "Start with my first key" off, and no time to
+   stop at. */
 export function bgPrefsOf(prefs) {
   const p = prefs || {};
   const sound = typeof p.bgSound === "string" && bgById(p.bgSound) ? p.bgSound : "off";
@@ -54,6 +66,7 @@ export function bgPrefsOf(prefs) {
     sound,
     volume: typeof p.bgVolume === "number" && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : BG_DEFAULT_VOLUME,
     firstKey: p.bgFirstKey === true,
+    stopAfter: BG_STOPS.includes(String(p.bgStopAfter)) ? Number(p.bgStopAfter) : 0,
   };
 }
 
@@ -63,6 +76,7 @@ export function bgCreditParts(row) {
   if (!row || row.kind === "off") return [];
   if (row.kind === "noise") return [`${row.name}, made in your browser.`];
   if (row.kind === "shuffle") return ["All music, shuffled."];
+  if (row.kind === "station") return [`${row.name}, a station that keeps to the clock.`];
   const c = row.credit || {};
   const lic = c.license === "CC0" ? "CC0" : c.license === "Public domain" ? "Public domain" : c.license;
   if (row.kind === "music") {

@@ -23,13 +23,46 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A story whose words are a poem's own says so (`poem: true`). The owner's choice: Lear's words stay, and we write "the Cat". The word filter reads only what we wrote.
 - picture-story now types every story to its end on a small phone with its keyboard up, and checks that each page's lines are whole and in view.
 
+## Release 801: the coach counts in whole presses, and the most comes first (2026-12-23)
+
+- "85% over 102.2 presses", on the Coach page. Since release 510 the coach ranks keys from the skill track, whose counts fade with time, and `weakKeys` showed the faded count as it was. It is rounded where it is said; the ranking still uses it whole. The pairs, triples, keys, fingers and missed words of Stats were read through: those with fading counts were rounded already, and the rest are plain counts.
+- The mix-ups are chosen by their faded weight, so the newest slips come first, and were said in that order: "You press f for g, t for y", with f for g 4 times and t for y 6. The same three are now said with the most first. The drill's address is as it was.
+- `check-coach`, part T, holds both.
+
+## Release 800: 42 poems made whole (2026-12-23)
+
+- 27 of the 267 poems stopped before their end with nothing in the title to say so, and 48 said they were a part. The 27 are whole, and so are 15 of the 48: those of at most 400 words and 2,000 characters, the longest a pick of Today's may be. 33 keep "(opening)", "(excerpt)" or the like.
+- Ten come from Standard Ebooks (`scripts/lib/se-poems.json`, which may now put right a plain misprint with `fix`), the rest from Project Gutenberg, Wikisource, and our own Merchant of Venice. Each was compared word for word with its source and read whole beside it by a second reader.
+- Ids and addresses are the same, so favorites, ratings, collections, typed marks, and highlights stay. A place saved part way in an old text is passed over by the existing rule (`len` in `engine/resume-spot.js`), and the poem starts at the top. A poem has no personal best and no board. Its best speed in Stats, By work, stays, though it was set on the shorter text.
+- Today's deal is the same for every day built. Days before the change keep the pick as it was, its name, length, and words: `src/data/poetry-before.json` holds the old texts and the day, and `engine/poem-before.js` the rule. A shared run typed before that day is read against the old words too.
+- Seven poems by Emily Dickinson, four of them mended here, were printed in the words of an edition of 1955 while their pages named her books of 1890 to 1896. They have the words of those books now (Project Gutenberg 12242), and their titles follow. The other three were whole. `poetry-before.json` holds 45 poems in all.
+- **When this ships, set `day` in `src/data/poetry-before.json` to the day it goes live.**
+- `check-poetry` fails for a poem that has fewer lines than its source, or ends on another line, unless its title says it is a part (`scripts/lib/poem-wholes.json`).
+
+## Release 799: 195 long facts in eight sets, and fossils (2026-12-23)
+
+- The proof of plans/facts.md, read and signed by the coordinating session (notes/facts-proof.md, notes/long-facts/): animals-2, oceans-2, plants-2, fossils-1, space-2, earth-2, science-1, and history-2, built into src/data/long-facts/. None is rated and none has a board. No migration.
+- Fossils is a new topic, named in facts.njk, _data/facts.js, shorts/data.js, search-core.js, and the guide's page on facts.
+- The importer reads a paper through the medical library's service for programs, since its pages turn programs away, and waits when a busy site says how long. The number rule reads "25 Ma" as 25 million.
+
+## Release 798: a focus ring that shows on every ground (2026-12-23)
+
+- Every theme's focus ring reached 3 to 1 on its own paper. In 18 of the 190 it fell short on some other ground the ring is drawn on, down to 2.0. `expand` in `src/_data/themes.js` now moves such a ring toward the theme's ink until it reaches 3 to 1 on every one of them. Light and Dark are unchanged, and so are the other 170 themes and every other color.
+- The gate `themes` asked for 3 to 1 on the paper alone, so it passed them all. It now measures the ring on the paper, the three panels, and the tints of the header's row, Search under the pointer, and the phone bar's plate, and it reads the tints out of `navigation.css`.
+
+## Release 797: two stations that keep to the clock (2026-12-23)
+
+- R1 of plans/music-and-radio.md. engine/bg-stations.js holds each station's list and works out, from the time alone, the round, its shuffled order, the piece, and the second. No server takes part. A list that changes gets a new entry with a start at least two days ahead.
+- engine/bg-sound.js has a station player beside the music's. It reads the date on one answer from the site and corrects a device's clock that is two seconds off or more. The page's head, which starts music before any script, adds the time spent between the pages.
+- Stop after (the preference bgStopAfter) is a moment on the clock that goes from page to page with the sound, with a fade over the last 20 seconds.
+- `background-sound` has a new part, T, and `typing-perf` types with a station on and in silence in turn, and holds the difference.
+
 ## Release 796: a story in the keys of the home row (2026-12-23)
 
 - P3 of plans/stories-and-courses.md. A beginner who has met only the home row had nothing to read but drills. A Sad Salad gives them nine lines and 52 words typed with those keys and the space bar.
 - A story may name a lesson. The lessons page then offers it between that lesson and the next, as a row that is no lesson: it has no number, nothing waits on it, and a search, a filter, or another sort leaves it out. It is not offered on a layout whose home row differs (offHome in src/_data/course.js).
 - New gate: story-keys holds such a story to the keys taught by its lesson, and checks its place in the course.
 - A story written for the site has no "After" line.
-
 ## Release 795: the cards between waves, whole on a phone (2026-12-23)
 
 - In Keep the Fire, with a phone's keyboard up, two cards of two lines made the panel about 22 px taller than the stage. It was centered, so its top went under the figures, where scrolling cannot reach. The panel is centered only while it fits, and its spaces are smaller on any stage under 560 px tall (`game.css`, `games/shell.js`).
@@ -38,7 +71,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 794: room above Build your keyboard (2026-12-23)
 
 - In the Shop's Keyboards part, the row Build your keyboard touched the cards above it, because a row under a part's shelves had no margin above (`profile.css`). `check-depot` measures the space.
-
 ## Release 793: a race's results stand in line (2026-12-23)
 
 - On a race's results page the winner's flag lay on the word Recording, and a picture that wears something is drawn larger and pushed its row's name and rating out of line with the others. The word has a column of its own, under the name between 768 and 1023 px, and every picture has one width of column (`race-results.css`).

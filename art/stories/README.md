@@ -43,5 +43,6 @@ The picture after any number of words is `stateAt(story, words)` (`src/assets/js
 
 - `crow.mjs`: The Crow and the Pitcher, after Aesop, in our own words. Eight pebbles, each its own, so that a child can count them.
 - `salad.mjs`: A Sad Salad, written for the site in the keys of the home row. The same three people and the cat from the first line to the last.
+- `apart.mjs`: gives each line of a poem a page of its own, so that a phone with its keyboard up has room for the picture.
 - `owl.mjs`: The Owl and the Pussy-Cat, Edward Lear's poem as his book of 1871 prints it. We call her the Cat. Night is laid over the sky, the sea, and the land, and never over the four who act.
 - `ozymandias.mjs`: "Ozymandias", Shelley's sonnet as `src/data/poetry.json` has it. The ruin is stone and stays; what is long gone is drawn in gold, and goes again.
