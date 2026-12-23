@@ -1,7 +1,7 @@
 ---
-release: tba-camp-fire
+release: 786
 date: 2026-12-23
-order: 9808
+order: 818
 title: "A camp around its fire"
 labels: [friends, compete]
 accounts: true

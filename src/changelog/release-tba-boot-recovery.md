@@ -1,7 +1,7 @@
 ---
 release: tba
 date: 2026-12-23
-order: 9822
+order: 822
 title: "A page that did not start puts itself right"
 labels: [help]
 ---
